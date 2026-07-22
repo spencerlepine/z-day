@@ -1,0 +1,80 @@
+/**
+ * AnimationSystem — sprite frame sequencing and state machine.
+ *
+ * Each animation set is loaded from a spritesheet JSON atlas.
+ * Frame keys follow the pattern: "{animationName}_{frameIndex}"
+ * Animation names are derived by stripping the trailing _N from frame keys.
+ *
+ * State machine per entity tracks: current animation name, elapsed time, frame index.
+ * Calling play() with a new animation resets the frame counter.
+ * Calling update() advances the frame based on elapsed dt and frameDuration.
+ */
+import { Assets, Spritesheet, Texture } from 'pixi.js';
+
+export interface AnimationSet {
+  textures: Record<string, Texture>;
+  frameCounts: Record<string, number>;
+  frameWidth: number;
+  frameHeight: number;
+}
+
+export class AnimationSystem {
+  private sets = new Map<string, AnimationSet>();
+  private states = new Map<string, { animation: string; elapsed: number; frameIndex: number }>();
+  private frameDuration = 0.12;
+
+  async load(name: string, jsonPath: string) {
+    const response = await fetch(jsonPath);
+    const data = await response.json();
+
+    const imagePath = jsonPath.replace(/[^/]+$/, data.meta.image);
+    const texture = await Assets.load(imagePath);
+    texture.source.scaleMode = 'nearest';
+
+    const sheet = new Spritesheet(texture, data);
+    await sheet.parse();
+
+    const frameCounts: Record<string, number> = {};
+    for (const key of Object.keys(data.frames)) {
+      const animName = key.replace(/_\d+$/, '');
+      frameCounts[animName] = (frameCounts[animName] || 0) + 1;
+    }
+
+    const firstFrame = Object.values(data.frames)[0] as { frame: { w: number; h: number } };
+    const frameWidth = firstFrame.frame.w;
+    const frameHeight = firstFrame.frame.h;
+
+    this.sets.set(name, { textures: sheet.textures, frameCounts, frameWidth, frameHeight });
+  }
+
+  getSet(name: string): AnimationSet | undefined {
+    return this.sets.get(name);
+  }
+
+  play(entityId: string, animation: string) {
+    const current = this.states.get(entityId);
+    if (current?.animation === animation) return;
+    this.states.set(entityId, { animation, elapsed: 0, frameIndex: 0 });
+  }
+
+  update(entityId: string, dt: number): Texture | null {
+    const state = this.states.get(entityId);
+    if (!state) return null;
+
+    const setName = state.animation.split('_')[0];
+    const set = this.sets.get(setName);
+    if (!set) return null;
+
+    const maxFrames = set.frameCounts[state.animation];
+    if (!maxFrames) return null;
+
+    state.elapsed += dt;
+    if (state.elapsed >= this.frameDuration) {
+      state.elapsed = 0;
+      state.frameIndex = (state.frameIndex + 1) % maxFrames;
+    }
+
+    const frameKey = `${state.animation}_${state.frameIndex}`;
+    return set.textures[frameKey] ?? null;
+  }
+}

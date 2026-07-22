@@ -1,3 +1,5 @@
+playwright/*.png
+
 # Logs
 logs
 *.log

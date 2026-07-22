@@ -1,0 +1,128 @@
+/**
+ * MapSystem — chunk-based map loading and tile management.
+ *
+ * Map Chunk Schema (stored in src/assets/maps/ as JSON):
+ *  - id: unique chunk identifier matching filename
+ *  - width/height: tile grid dimensions (columns x rows)
+ *  - tileSize: pixel dimension of each square tile
+ *  - layers: ordered array of named tile layers, drawn bottom-to-top. Each layer
+ *    is a flat array of global tile IDs (GIDs); 0 = empty. Ordering lets you
+ *    stack a real scene — e.g. grass under a path under a fence.
+ *
+ * A cell stores a single GID that references any tile in any tileset (see
+ * TilesetSystem). Collision is NOT tied to a layer's name — it's a property of
+ * the tile ID itself, resolved via TilesetSystem.isSolid across every layer.
+ *
+ * Chunk Loading Strategy:
+ *  - Fetched via HTTP when player crosses boundary thresholds
+ *  - Previously loaded chunks cached in memory
+ *  - Chunks far from player can be unloaded to free memory
+ *  - Only tiles within camera viewport are drawn (frustum culling)
+ *
+ * Tile IDs resolve to spritesheet regions arithmetically via TilesetSystem —
+ * there is no per-tile atlas JSON to maintain.
+ *
+ * IDEA/TODO: migrate map authoring to the Tiled map editor and load its `.tmj`
+ * JSON export directly. Tiled's format is a near drop-in for this layered +
+ * GID schema, and would replace hand-editing grid arrays with a visual brush
+ * editor (plus object layers for spawns/warps/triggers). See TilesetSystem.
+ */
+import { Container, Sprite } from 'pixi.js';
+import { TilesetSystem } from './TilesetSystem';
+
+export interface MapLayer {
+  name: string;
+  data: number[];
+}
+
+export interface MapChunk {
+  id: string;
+  width: number;
+  height: number;
+  tileSize: number;
+  layers: MapLayer[];
+}
+
+export class MapSystem {
+  private loadedChunks = new Map<string, MapChunk>();
+  private loading = new Set<string>();
+  private tilesets: TilesetSystem;
+
+  constructor(tilesets: TilesetSystem) {
+    this.tilesets = tilesets;
+  }
+
+  async loadChunk(chunkId: string): Promise<MapChunk | null> {
+    if (this.loadedChunks.has(chunkId)) {
+      return this.loadedChunks.get(chunkId)!;
+    }
+
+    if (this.loading.has(chunkId)) return null;
+
+    this.loading.add(chunkId);
+
+    try {
+      const response = await fetch(`/maps/${chunkId}.json`);
+      const chunk: MapChunk = await response.json();
+      this.loadedChunks.set(chunkId, chunk);
+      return chunk;
+    } catch {
+      return null;
+    } finally {
+      this.loading.delete(chunkId);
+    }
+  }
+
+  getChunk(chunkId: string): MapChunk | undefined {
+    return this.loadedChunks.get(chunkId);
+  }
+
+  unloadChunk(chunkId: string) {
+    this.loadedChunks.delete(chunkId);
+  }
+
+  getColliders(chunk: MapChunk): { x: number; y: number; width: number; height: number }[] {
+    const colliders: { x: number; y: number; width: number; height: number }[] = [];
+    const { tileSize, width } = chunk;
+
+    for (const layer of chunk.layers) {
+      for (let i = 0; i < layer.data.length; i++) {
+        if (!this.tilesets.isSolid(layer.data[i])) continue;
+        const col = i % width;
+        const row = Math.floor(i / width);
+        colliders.push({
+          x: col * tileSize,
+          y: row * tileSize,
+          width: tileSize,
+          height: tileSize,
+        });
+      }
+    }
+
+    return colliders;
+  }
+
+  /** Draws every layer of a chunk into the container, bottom-to-top. */
+  buildChunk(container: Container, chunk: MapChunk) {
+    for (const layer of chunk.layers) {
+      this.buildTileLayer(container, layer.data, chunk);
+    }
+  }
+
+  private buildTileLayer(container: Container, data: number[], chunk: MapChunk) {
+    for (let i = 0; i < data.length; i++) {
+      const tex = this.tilesets.getTexture(data[i]);
+      if (!tex) continue;
+
+      const col = i % chunk.width;
+      const row = Math.floor(i / chunk.width);
+
+      const sprite = new Sprite(tex);
+      sprite.x = col * chunk.tileSize;
+      sprite.y = row * chunk.tileSize;
+      sprite.width = chunk.tileSize;
+      sprite.height = chunk.tileSize;
+      container.addChild(sprite);
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "version": "2.0.0",
+  "presentation": {
+    "echo": false,
+    "reveal": "always",
+    "focus": false,
+    "panel": "dedicated",
+    "showReuseMessage": true
+  },
+  "tasks": [
+    {
+      "label": "Create terminals",
+      "dependsOn": [
+        "host-game",
+        "cc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    },
+    {
+      "label": "host-game",
+      "type": "shell",
+      "command": "/bin/zsh",
+      "options": {
+        "shell": {
+          "executable": "/bin/zsh",
+          "args": [
+            "-l",
+            "-i",
+            "-c",
+            "open -a 'Google Chrome' 'http://localhost:5173' && npm run dev"
+          ]
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "cc",
+      "type": "shell",
+      "command": "/bin/zsh",
+      "options": {
+        "shell": {
+          "executable": "/bin/zsh",
+          "args": [
+            "-l",
+            "-i",
+            "-c",
+            "claude --dangerously-skip-permissions"
+          ]
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

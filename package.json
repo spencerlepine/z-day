@@ -1,0 +1,22 @@
+{
+  "name": "z-day",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "launch:playwright": "node playwright/launch-game.mjs"
+  },
+  "dependencies": {
+    "howler": "^2.2.4",
+    "pixi.js": "^8.6.6",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "puppeteer": "^25.3.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.3.5"
+  }
+}

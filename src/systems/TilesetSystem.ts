@@ -23,6 +23,12 @@
  * lives on — so a decorative rock on the ground layer can block movement while a
  * wall-textured background tile stays walkable.
  *
+ * Lazy Loading:
+ *  - loadRegistry() fetches the tileset metadata JSON but loads NO images.
+ *  - ensureLoaded(names) loads only the specified tilesets' images on demand.
+ *  - Map chunks declare which tilesets they use; MapSystem calls ensureLoaded()
+ *    before rendering, so only the sheets needed for visible maps are fetched.
+ *
  * Registry format (src/assets/sprites/tilesets.json):
  *  - name: human-readable tileset label
  *  - image: absolute public path to the packed spritesheet PNG
@@ -30,13 +36,6 @@
  *  - columns/rows: grid dimensions of the sheet
  *  - firstgid: first global ID this tileset owns
  *  - solid: array of GLOBAL ids that block movement
- *
- * IDEA/TODO: migrate map + tileset authoring to the Tiled map editor and consume
- * its `.tmj`/`.tsx` JSON export directly. Tiled gives a visual brush/stamp editor,
- * multiple layers, per-tile collision, and object layers (spawns/warps/triggers)
- * out of the box. This system's GID + firstgid model is intentionally
- * Tiled-compatible, so that migration would mostly be swapping the loader, not
- * the runtime resolution logic.
  */
 import { Assets, Rectangle, Texture } from 'pixi.js';
 
@@ -58,34 +57,58 @@ interface LoadedTileset extends TilesetDef {
 }
 
 export class TilesetSystem {
-  private tilesets: LoadedTileset[] = [];
+  private registry: TilesetDef[] = [];
+  private loaded = new Map<string, LoadedTileset>();
+  private loading = new Map<string, Promise<void>>();
   private textureCache = new Map<number, Texture>();
 
-  async load(registryPath: string): Promise<void> {
+  /** Fetches tileset metadata but does NOT load any images. */
+  async loadRegistry(registryPath: string): Promise<void> {
     const response = await fetch(registryPath);
     const data: { tilesets: TilesetDef[] } = await response.json();
-
-    for (const def of data.tilesets) {
-      const texture = await Assets.load(def.image);
-      texture.source.scaleMode = 'nearest';
-
-      this.tilesets.push({
-        ...def,
-        texture,
-        tileCount: def.columns * def.rows,
-        solidSet: new Set(def.solid ?? []),
-      });
-    }
-
-    // Highest firstgid first, so gidToTileset can pick the owning set by finding
-    // the first whose firstgid is <= the queried gid.
-    this.tilesets.sort((a, b) => b.firstgid - a.firstgid);
+    this.registry = data.tilesets;
   }
 
-  /** Returns the tileset that owns a given global id, or undefined for gid 0 / out of range. */
+  /** Loads images for the named tilesets. Skips already-loaded sheets. */
+  async ensureLoaded(names: string[]): Promise<void> {
+    const pending: Promise<void>[] = [];
+
+    for (const name of names) {
+      if (this.loaded.has(name)) continue;
+
+      if (this.loading.has(name)) {
+        pending.push(this.loading.get(name)!);
+        continue;
+      }
+
+      const def = this.registry.find((d) => d.name === name);
+      if (!def) continue;
+
+      const promise = this.loadOne(def);
+      this.loading.set(name, promise);
+      pending.push(promise);
+    }
+
+    await Promise.all(pending);
+  }
+
+  private async loadOne(def: TilesetDef): Promise<void> {
+    const texture = await Assets.load(def.image);
+    texture.source.scaleMode = 'nearest';
+
+    this.loaded.set(def.name, {
+      ...def,
+      texture,
+      tileCount: def.columns * def.rows,
+      solidSet: new Set(def.solid ?? []),
+    });
+    this.loading.delete(def.name);
+  }
+
+  /** Returns the loaded tileset that owns a given GID, or undefined. */
   private gidToTileset(gid: number): LoadedTileset | undefined {
     if (gid <= 0) return undefined;
-    for (const ts of this.tilesets) {
+    for (const ts of this.loaded.values()) {
       if (gid >= ts.firstgid && gid < ts.firstgid + ts.tileCount) {
         return ts;
       }
@@ -118,7 +141,12 @@ export class TilesetSystem {
 
   /** Whether a tile id blocks movement (collision is a per-tile property). */
   isSolid(gid: number): boolean {
-    const ts = this.gidToTileset(gid);
-    return ts ? ts.solidSet.has(gid) : false;
+    if (gid <= 0) return false;
+    for (const ts of this.loaded.values()) {
+      if (gid >= ts.firstgid && gid < ts.firstgid + ts.tileCount) {
+        return ts.solidSet.has(gid);
+      }
+    }
+    return false;
   }
 }

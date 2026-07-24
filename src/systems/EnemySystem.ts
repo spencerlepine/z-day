@@ -1,0 +1,474 @@
+import { Container, Graphics, Sprite } from 'pixi.js';
+import { AnimationSystem } from './AnimationSystem';
+import { MapSystem, MapChunk } from './MapSystem';
+import { Camera } from '../components/Camera';
+import { Physics, AABB } from '../components/Physics';
+import { SoundSystem } from './SoundSystem';
+import { Enemy, EnemyState, Direction } from '../entities/Enemy';
+import {
+  ENEMY_TYPES,
+  SPAWN_WEIGHTS,
+  Difficulty,
+  MAX_ENEMY_COUNT,
+} from '../entities/EnemyTypes';
+import { findPath } from '../components/Pathfinding';
+import { gameStore } from '../state/gameStore';
+
+const TILE_SIZE = 16;
+const SPAWN_SAFETY_RADIUS = 3;
+const WANDER_RANGE = 2;
+const PATH_RECALC_INTERVAL = 0.5;
+
+export class EnemySystem {
+  private enemies: Enemy[] = [];
+  private animationSystem: AnimationSystem;
+  private mapSystem: MapSystem;
+  private camera: Camera;
+  private soundSystem: SoundSystem;
+  private worldContainer: Container;
+  private nextId = 0;
+  private assetsLoaded = false;
+
+  constructor(
+    animationSystem: AnimationSystem,
+    mapSystem: MapSystem,
+    camera: Camera,
+    soundSystem: SoundSystem,
+    worldContainer: Container,
+  ) {
+    this.animationSystem = animationSystem;
+    this.mapSystem = mapSystem;
+    this.camera = camera;
+    this.soundSystem = soundSystem;
+    this.worldContainer = worldContainer;
+  }
+
+  async init() {
+    await this.animationSystem.load('idle', '/sprites/16x16-enemy/idle.json');
+    await this.animationSystem.load('run', '/sprites/16x16-enemy/run.json');
+    await this.animationSystem.load('attack', '/sprites/16x16-enemy/attack.json');
+    await this.animationSystem.load('spawn', '/sprites/16x16-enemy/spawn.json');
+    this.assetsLoaded = true;
+  }
+
+  spawnForChunk(chunk: MapChunk) {
+    this.clearAll();
+    if (!this.assetsLoaded) return;
+
+    const difficulty = (chunk as any).difficulty as string | undefined;
+    const diff = (difficulty as Difficulty) || Difficulty.PEACEFUL;
+    const maxCount = MAX_ENEMY_COUNT[diff] ?? 0;
+    if (maxCount === 0) return;
+
+    const openTiles = this.getOpenTiles(chunk);
+    if (openTiles.length === 0) return;
+
+    const playerPos = gameStore.getState().playerPosition;
+    const playerTileX = Math.floor(playerPos.x / TILE_SIZE);
+    const playerTileY = Math.floor(playerPos.y / TILE_SIZE);
+
+    const safeTiles = openTiles.filter((t) => {
+      const dx = t.col - playerTileX;
+      const dy = t.row - playerTileY;
+      return Math.abs(dx) > SPAWN_SAFETY_RADIUS || Math.abs(dy) > SPAWN_SAFETY_RADIUS;
+    });
+
+    const spawnPool = safeTiles.length > 0 ? safeTiles : openTiles;
+    const count = Math.min(maxCount, spawnPool.length);
+
+    const shuffled = spawnPool.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    for (let i = 0; i < count; i++) {
+      const tile = shuffled[i];
+      const typeName = this.pickRandomType();
+      const typeDef = ENEMY_TYPES[typeName];
+      const id = `enemy_${this.nextId++}`;
+      const enemy = new Enemy(id, typeName, typeDef, tile.col * TILE_SIZE, tile.row * TILE_SIZE);
+
+      const initialTex = this.animationSystem.getSet('spawn')?.textures['spawn_down_0'];
+      if (initialTex) {
+        enemy.sprite = new Sprite(initialTex);
+      } else {
+        const fallback = this.animationSystem.getSet('idle')?.textures['idle_down_0'];
+        enemy.sprite = new Sprite(fallback);
+      }
+      enemy.sprite.x = enemy.x - enemy.hitboxOffsetX;
+      enemy.sprite.y = enemy.y - enemy.hitboxOffsetY;
+      this.worldContainer.addChild(enemy.sprite);
+
+      const awarenessRadius = typeDef.stats.awarenessRadius * TILE_SIZE;
+      enemy.debugRadius = new Graphics();
+      enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, awarenessRadius);
+      enemy.debugRadius.stroke({ color: 0xffff00, width: 0.5, alpha: 0.3 });
+      enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, typeDef.stats.attackRadius * TILE_SIZE);
+      enemy.debugRadius.stroke({ color: 0xff0000, width: 0.5, alpha: 0.5 });
+      enemy.debugRadius.x = enemy.x;
+      enemy.debugRadius.y = enemy.y;
+      this.worldContainer.addChild(enemy.debugRadius);
+
+      enemy.debugBox = new Graphics();
+      enemy.debugBox.rect(0, 0, enemy.hitboxW, enemy.hitboxH);
+      enemy.debugBox.stroke({ color: 0xff0000, width: 0.5 });
+      enemy.debugBox.x = enemy.x;
+      enemy.debugBox.y = enemy.y;
+      this.worldContainer.addChild(enemy.debugBox);
+
+      enemy.healthBar = new Graphics();
+      enemy.healthBar.visible = false;
+      this.worldContainer.addChild(enemy.healthBar);
+
+      this.animationSystem.play(id, 'spawn_down');
+      this.enemies.push(enemy);
+    }
+  }
+
+  clearAll() {
+    for (const enemy of this.enemies) {
+      this.worldContainer.removeChild(enemy.sprite);
+      this.worldContainer.removeChild(enemy.debugBox);
+      this.worldContainer.removeChild(enemy.debugRadius);
+      this.worldContainer.removeChild(enemy.healthBar);
+    }
+    this.enemies = [];
+  }
+
+  getEnemies(): Enemy[] {
+    return this.enemies;
+  }
+
+  update(dt: number) {
+    const playerState = gameStore.getState();
+    const playerCX = playerState.playerPosition.x + 6;
+    const playerCY = playerState.playerPosition.y + 7;
+    const currentChunk = this.mapSystem.getChunk(playerState.currentMap);
+    const colliders = currentChunk ? this.mapSystem.getColliders(currentChunk) : [];
+
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const enemy = this.enemies[i];
+
+      if (!this.isNearCamera(enemy)) continue;
+
+      if (enemy.attackCooldownTimer > 0) {
+        enemy.attackCooldownTimer -= dt;
+      }
+
+      switch (enemy.state) {
+        case 'spawning':
+          this.updateSpawning(enemy, dt);
+          break;
+        case 'idle':
+          this.updateIdle(enemy, dt, playerCX, playerCY);
+          break;
+        case 'wander':
+          this.updateWander(enemy, dt, playerCX, playerCY, colliders);
+          break;
+        case 'chase':
+          this.updateChase(enemy, dt, playerCX, playerCY, colliders);
+          break;
+        case 'attack':
+          this.updateAttack(enemy, dt, playerCX, playerCY);
+          break;
+      }
+
+      enemy.sprite.x = enemy.x - enemy.hitboxOffsetX;
+      enemy.sprite.y = enemy.y - enemy.hitboxOffsetY;
+      enemy.debugBox.x = enemy.x;
+      enemy.debugBox.y = enemy.y;
+      enemy.debugRadius.x = enemy.x;
+      enemy.debugRadius.y = enemy.y;
+
+      if (enemy.healthBarTimer > 0) {
+        enemy.healthBarTimer -= dt;
+        this.drawHealthBar(enemy);
+        enemy.healthBar.visible = true;
+      } else {
+        enemy.healthBar.visible = false;
+      }
+    }
+  }
+
+  private updateSpawning(enemy: Enemy, dt: number) {
+    const tex = this.animationSystem.update(enemy.id, dt);
+    if (tex) enemy.sprite.texture = tex;
+
+    enemy.stateTimer += dt;
+    if (enemy.stateTimer >= 0.6) {
+      this.transition(enemy, 'idle');
+    }
+  }
+
+  private updateIdle(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
+    const dist = this.distTo(enemy, playerCX, playerCY);
+    const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
+
+    if (dist <= awareness) {
+      this.transition(enemy, 'chase');
+      return;
+    }
+
+    enemy.stateTimer += dt;
+    if (enemy.stateTimer >= enemy.idleDuration) {
+      this.pickWanderTarget(enemy);
+      this.transition(enemy, 'wander');
+      return;
+    }
+
+    const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
+    const animKey = `idle_${lookupDir}`;
+    this.animationSystem.play(enemy.id, animKey);
+    const tex = this.animationSystem.update(enemy.id, dt);
+    if (tex) enemy.sprite.texture = tex;
+    this.applyMirror(enemy);
+  }
+
+  private updateWander(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
+    const dist = this.distTo(enemy, playerCX, playerCY);
+    const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
+
+    if (dist <= awareness) {
+      this.transition(enemy, 'chase');
+      return;
+    }
+
+    const dx = enemy.wanderTargetX - enemy.x;
+    const dy = enemy.wanderTargetY - enemy.y;
+    const wanderDist = Math.sqrt(dx * dx + dy * dy);
+
+    if (wanderDist < 1) {
+      enemy.idleDuration = 2 + Math.random() * 3;
+      this.transition(enemy, 'idle');
+      return;
+    }
+
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * 0.5;
+    const nx = dx / wanderDist;
+    const ny = dy / wanderDist;
+    const vx = nx * speed * dt;
+    const vy = ny * speed * dt;
+
+    this.setDirectionFromVelocity(enemy, nx, ny);
+    this.moveWithCollision(enemy, vx, vy, colliders);
+
+    const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
+    this.animationSystem.play(enemy.id, `run_${lookupDir}`);
+    const tex = this.animationSystem.update(enemy.id, dt);
+    if (tex) enemy.sprite.texture = tex;
+    this.applyMirror(enemy);
+
+    if (enemy.typeDef.sounds.walkSound) {
+      enemy.stateTimer += dt;
+      if (enemy.stateTimer >= 0.4) {
+        enemy.stateTimer = 0;
+        this.soundSystem.play(enemy.typeDef.sounds.walkSound);
+      }
+    }
+  }
+
+  private updateChase(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
+    const dist = this.distTo(enemy, playerCX, playerCY);
+    const attackRange = enemy.typeDef.stats.attackRadius * TILE_SIZE;
+
+    if (dist <= attackRange && enemy.attackCooldownTimer <= 0) {
+      this.transition(enemy, 'attack');
+      return;
+    }
+
+    const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
+    if (dist > awareness) {
+      enemy.idleDuration = 2 + Math.random() * 3;
+      this.transition(enemy, 'idle');
+      return;
+    }
+
+    enemy.pathTimer += dt;
+    const currentChunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
+
+    if ((enemy.path === null || enemy.pathTimer >= PATH_RECALC_INTERVAL) && currentChunk) {
+      enemy.pathTimer = 0;
+      const enemyCol = Math.floor(enemy.centerX / TILE_SIZE);
+      const enemyRow = Math.floor(enemy.centerY / TILE_SIZE);
+      const playerCol = Math.floor(playerCX / TILE_SIZE);
+      const playerRow = Math.floor(playerCY / TILE_SIZE);
+
+      enemy.path = findPath(
+        enemyCol, enemyRow, playerCol, playerRow,
+        currentChunk.width, currentChunk.height,
+        (col, row) => {
+          const idx = row * currentChunk.width + col;
+          for (const layer of currentChunk.layers) {
+            if (layer.data[idx] && this.mapSystem.isTileSolid(layer.data[idx])) return true;
+          }
+          return false;
+        },
+      );
+    }
+
+    let targetX = playerCX;
+    let targetY = playerCY;
+
+    if (enemy.path && enemy.path.length > 0) {
+      const next = enemy.path[0];
+      targetX = next.col * TILE_SIZE + TILE_SIZE / 2;
+      targetY = next.row * TILE_SIZE + TILE_SIZE / 2;
+
+      const dxWp = targetX - enemy.centerX;
+      const dyWp = targetY - enemy.centerY;
+      if (Math.abs(dxWp) < 4 && Math.abs(dyWp) < 4) {
+        enemy.path.shift();
+      }
+    }
+
+    const dx = targetX - enemy.centerX;
+    const dy = targetY - enemy.centerY;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    if (len === 0) return;
+
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE;
+    const nx = dx / len;
+    const ny = dy / len;
+    const vx = nx * speed * dt;
+    const vy = ny * speed * dt;
+
+    this.setDirectionFromVelocity(enemy, nx, ny);
+    this.moveWithCollision(enemy, vx, vy, colliders);
+
+    const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
+    this.animationSystem.play(enemy.id, `run_${lookupDir}`);
+    const tex = this.animationSystem.update(enemy.id, dt);
+    if (tex) enemy.sprite.texture = tex;
+    this.applyMirror(enemy);
+
+    if (enemy.typeDef.sounds.walkSound) {
+      enemy.stateTimer += dt;
+      if (enemy.stateTimer >= 0.4) {
+        enemy.stateTimer = 0;
+        this.soundSystem.play(enemy.typeDef.sounds.walkSound);
+      }
+    }
+  }
+
+  private updateAttack(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
+    enemy.stateTimer += dt;
+
+    const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
+    this.animationSystem.play(enemy.id, `attack_${lookupDir}`);
+    const tex = this.animationSystem.update(enemy.id, dt);
+    if (tex) enemy.sprite.texture = tex;
+    this.applyMirror(enemy);
+
+    if (enemy.stateTimer >= 0.08) {
+      if (enemy.attackCooldownTimer <= 0) {
+        gameStore.getState().modifyHealth(-enemy.typeDef.stats.attack);
+        this.soundSystem.play(enemy.typeDef.sounds.attackSound);
+        enemy.attackCooldownTimer = enemy.typeDef.stats.attackCooldown;
+      }
+      this.transition(enemy, 'chase');
+    }
+  }
+
+  killEnemy(index: number) {
+    const enemy = this.enemies[index];
+    this.worldContainer.removeChild(enemy.sprite);
+    this.worldContainer.removeChild(enemy.debugBox);
+    this.worldContainer.removeChild(enemy.debugRadius);
+    this.worldContainer.removeChild(enemy.healthBar);
+    this.enemies.splice(index, 1);
+    console.log(`[EnemySystem] Enemy ${enemy.id} (${enemy.typeName}) died — loot drop placeholder`);
+  }
+
+  private drawHealthBar(enemy: Enemy) {
+    const barW = enemy.hitboxW;
+    const barH = 2;
+    const pct = Math.max(0, enemy.health / enemy.typeDef.stats.health);
+    const fillW = barW * pct;
+
+    enemy.healthBar.clear();
+    enemy.healthBar.rect(0, 0, barW, barH).fill({ color: 0x555555 });
+    if (fillW > 0) {
+      enemy.healthBar.rect(0, 0, fillW, barH).fill({ color: 0xdd2222 });
+    }
+    enemy.healthBar.rect(0, 0, barW, barH).stroke({ color: 0x888888, width: 0.5 });
+    enemy.healthBar.x = enemy.x;
+    enemy.healthBar.y = enemy.y - barH - 1;
+  }
+
+  private transition(enemy: Enemy, newState: EnemyState) {
+    enemy.state = newState;
+    enemy.stateTimer = 0;
+    if (newState !== 'chase') {
+      enemy.path = null;
+      enemy.pathTimer = 0;
+    }
+  }
+
+  private distTo(enemy: Enemy, px: number, py: number): number {
+    const dx = px - enemy.centerX;
+    const dy = py - enemy.centerY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  private pickWanderTarget(enemy: Enemy) {
+    const range = WANDER_RANGE * TILE_SIZE;
+    enemy.wanderTargetX = enemy.x + (Math.random() * 2 - 1) * range;
+    enemy.wanderTargetY = enemy.y + (Math.random() * 2 - 1) * range;
+  }
+
+  private setDirectionFromVelocity(enemy: Enemy, nx: number, ny: number) {
+    if (Math.abs(nx) > Math.abs(ny)) {
+      enemy.direction = nx > 0 ? 'right' : 'left';
+    } else {
+      enemy.direction = ny > 0 ? 'down' : 'up';
+    }
+  }
+
+  private moveWithCollision(enemy: Enemy, vx: number, vy: number, colliders: AABB[]) {
+    const box: AABB = { x: enemy.x, y: enemy.y, width: enemy.hitboxW, height: enemy.hitboxH };
+    const resolved = Physics.resolveCollision(box, { x: vx, y: vy }, colliders);
+    enemy.x += resolved.x;
+    enemy.y += resolved.y;
+  }
+
+  private applyMirror(enemy: Enemy) {
+    enemy.sprite.scale.x = enemy.direction === 'left' ? -1 : 1;
+    enemy.sprite.anchor.x = enemy.direction === 'left' ? 1 : 0;
+  }
+
+  private isNearCamera(enemy: Enemy): boolean {
+    const margin = this.camera.viewportWidth;
+    return this.camera.isVisible(enemy.x - margin, enemy.y - margin, enemy.hitboxW + margin * 2, enemy.hitboxH + margin * 2);
+  }
+
+  private pickRandomType(): string {
+    const r = Math.random();
+    let cumulative = 0;
+    for (const entry of SPAWN_WEIGHTS) {
+      cumulative += entry.weight;
+      if (r <= cumulative) return entry.type;
+    }
+    return SPAWN_WEIGHTS[0].type;
+  }
+
+  private getOpenTiles(chunk: MapChunk): { col: number; row: number }[] {
+    const open: { col: number; row: number }[] = [];
+    const { width, height } = chunk;
+
+    for (let row = 0; row < height; row++) {
+      for (let col = 0; col < width; col++) {
+        const idx = row * width + col;
+        let solid = false;
+        for (const layer of chunk.layers) {
+          if (layer.data[idx] && this.mapSystem.isTileSolid(layer.data[idx])) {
+            solid = true;
+            break;
+          }
+        }
+        if (!solid) open.push({ col, row });
+      }
+    }
+    return open;
+  }
+}

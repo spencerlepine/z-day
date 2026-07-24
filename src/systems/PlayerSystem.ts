@@ -4,15 +4,21 @@ import { MapSystem } from './MapSystem';
 import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
 import { Physics } from '../components/Physics';
+import { PLAYER_ATTACK } from '../entities/EnemyTypes';
 import { gameStore } from '../state/gameStore';
 
 const PLAYER_SPEED = 3;
+const TILE_SIZE = 16;
 
 type Direction = 'down' | 'up' | 'left' | 'right';
 
 export class PlayerSystem {
   private sprite!: Sprite;
   private debugBox!: Graphics;
+  private debugAttackRadius!: Graphics;
+  private healthBar!: Graphics;
+  private healthBarTimer = 0;
+  private lastHealth = 0;
   private animationSystem: AnimationSystem;
   private mapSystem: MapSystem;
   private camera: Camera;
@@ -23,6 +29,7 @@ export class PlayerSystem {
   private hitboxH = 0;
   private hitboxOffsetX = 0;
   private hitboxOffsetY = 0;
+  private isAttacking = false;
 
   constructor(
     animationSystem: AnimationSystem,
@@ -41,6 +48,7 @@ export class PlayerSystem {
   async init(stage: Container) {
     await this.animationSystem.load('idle', '/sprites/16x16-player/idle.json');
     await this.animationSystem.load('run', '/sprites/16x16-player/run.json');
+    await this.animationSystem.load('attack', '/sprites/16x16-player/attack.json');
 
     // Character body within 24x24 frame: x=6..17, y=8..23 (measured from pixel data).
     // Height is inset 1px top+bottom so it's < tileSize (16) — otherwise a 16px-tall
@@ -59,7 +67,18 @@ export class PlayerSystem {
     this.debugBox.rect(0, 0, this.hitboxW * this.scale, this.hitboxH * this.scale).stroke({ color: 0xff0000, width: 1 });
     stage.addChild(this.debugBox);
 
+    const attackRadiusPx = PLAYER_ATTACK.attackRadius * TILE_SIZE * this.scale;
+    this.debugAttackRadius = new Graphics();
+    this.debugAttackRadius.circle(this.hitboxW * this.scale / 2, this.hitboxH * this.scale / 2, attackRadiusPx);
+    this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
+    stage.addChild(this.debugAttackRadius);
+
+    this.healthBar = new Graphics();
+    this.healthBar.visible = false;
+    stage.addChild(this.healthBar);
+
     const initState = gameStore.getState();
+    this.lastHealth = initState.health;
     this.camera.follow(
       initState.playerPosition.x + this.hitboxW / 2,
       initState.playerPosition.y + this.hitboxH / 2,
@@ -67,8 +86,25 @@ export class PlayerSystem {
     this.syncSpritePosition(initState.playerPosition.x, initState.playerPosition.y);
   }
 
+  setAttacking(attacking: boolean) {
+    this.isAttacking = attacking;
+  }
+
   update(dt: number) {
     const state = gameStore.getState();
+
+    if (state.health < this.lastHealth) {
+      this.healthBarTimer = 0.5;
+    }
+    this.lastHealth = state.health;
+
+    if (this.healthBarTimer > 0) {
+      this.healthBarTimer -= dt;
+      this.healthBar.visible = true;
+    } else {
+      this.healthBar.visible = false;
+    }
+
     const movement = this.input.getMovementVector();
 
     const velocity = {
@@ -102,9 +138,16 @@ export class PlayerSystem {
     }
 
     const isMoving = resolved.x !== 0 || resolved.y !== 0;
-    const prefix = isMoving ? 'run' : 'idle';
     const lookupDir = this.currentDir === 'left' ? 'right' : this.currentDir;
-    const animKey = `${prefix}_${lookupDir}`;
+
+    let animKey: string;
+    if (this.isAttacking && !isMoving) {
+      animKey = `attack_${lookupDir}`;
+    } else if (isMoving) {
+      animKey = `run_${lookupDir}`;
+    } else {
+      animKey = `idle_${lookupDir}`;
+    }
 
     this.animationSystem.play('player', animKey);
     const tex = this.animationSystem.update('player', dt);
@@ -126,5 +169,28 @@ export class PlayerSystem {
     this.sprite.y = screenPos.y * this.scale - this.hitboxOffsetY;
     this.debugBox.x = screenPos.x * this.scale;
     this.debugBox.y = screenPos.y * this.scale;
+    this.debugAttackRadius.x = screenPos.x * this.scale;
+    this.debugAttackRadius.y = screenPos.y * this.scale;
+
+    if (this.healthBar.visible) {
+      this.drawPlayerHealthBar(screenPos.x * this.scale, screenPos.y * this.scale);
+    }
+  }
+
+  private drawPlayerHealthBar(screenX: number, screenY: number) {
+    const barW = this.hitboxW * this.scale;
+    const barH = 4;
+    const state = gameStore.getState();
+    const pct = Math.max(0, state.health / state.maxHealth);
+    const fillW = barW * pct;
+
+    this.healthBar.clear();
+    this.healthBar.rect(0, 0, barW, barH).fill({ color: 0x555555 });
+    if (fillW > 0) {
+      this.healthBar.rect(0, 0, fillW, barH).fill({ color: 0xdd2222 });
+    }
+    this.healthBar.rect(0, 0, barW, barH).stroke({ color: 0x888888, width: 1 });
+    this.healthBar.x = screenX;
+    this.healthBar.y = screenY - barH - 2;
   }
 }

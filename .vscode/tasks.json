@@ -11,8 +11,7 @@
     {
       "label": "Create terminals",
       "dependsOn": [
-        "host-game",
-        "cc"
+        "cc",
       ],
       "group": {
         "kind": "build",
@@ -21,24 +20,6 @@
       "runOptions": {
         "runOn": "folderOpen"
       }
-    },
-    {
-      "label": "host-game",
-      "type": "shell",
-      "command": "/bin/zsh",
-      "options": {
-        "shell": {
-          "executable": "/bin/zsh",
-          "args": [
-            "-l",
-            "-i",
-            "-c",
-            "open -a 'Google Chrome' 'http://localhost:5173' && npm run dev"
-          ]
-        }
-      },
-      "isBackground": true,
-      "problemMatcher": []
     },
     {
       "label": "cc",

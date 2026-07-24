@@ -21,6 +21,7 @@ const KEY_MAP: Record<string, Action> = {
   ArrowRight: 'right',
   KeyE: 'interact',
   Space: 'attack',
+  KeyX: 'attack',
 };
 
 export class Input {

@@ -5,6 +5,7 @@
  *  - id: unique chunk identifier matching filename
  *  - width/height: tile grid dimensions (columns x rows)
  *  - tileSize: pixel dimension of each square tile
+ *  - tilesets: array of tileset names this chunk uses (drives lazy loading)
  *  - layers: ordered array of named tile layers, drawn bottom-to-top. Each layer
  *    is a flat array of global tile IDs (GIDs); 0 = empty. Ordering lets you
  *    stack a real scene — e.g. grass under a path under a fence.
@@ -18,14 +19,11 @@
  *  - Previously loaded chunks cached in memory
  *  - Chunks far from player can be unloaded to free memory
  *  - Only tiles within camera viewport are drawn (frustum culling)
+ *  - Each chunk declares its tilesets; TilesetSystem.ensureLoaded() fetches
+ *    only the images needed for that chunk (lazy per-map loading).
  *
  * Tile IDs resolve to spritesheet regions arithmetically via TilesetSystem —
  * there is no per-tile atlas JSON to maintain.
- *
- * IDEA/TODO: migrate map authoring to the Tiled map editor and load its `.tmj`
- * JSON export directly. Tiled's format is a near drop-in for this layered +
- * GID schema, and would replace hand-editing grid arrays with a visual brush
- * editor (plus object layers for spawns/warps/triggers). See TilesetSystem.
  */
 import { Container, Sprite } from 'pixi.js';
 import { TilesetSystem } from './TilesetSystem';
@@ -40,6 +38,7 @@ export interface MapChunk {
   width: number;
   height: number;
   tileSize: number;
+  tilesets: string[];
   layers: MapLayer[];
 }
 
@@ -64,6 +63,11 @@ export class MapSystem {
     try {
       const response = await fetch(`/maps/${chunkId}.json`);
       const chunk: MapChunk = await response.json();
+
+      if (chunk.tilesets?.length) {
+        await this.tilesets.ensureLoaded(chunk.tilesets);
+      }
+
       this.loadedChunks.set(chunkId, chunk);
       return chunk;
     } catch {
@@ -100,6 +104,10 @@ export class MapSystem {
     }
 
     return colliders;
+  }
+
+  isTileSolid(gid: number): boolean {
+    return this.tilesets.isSolid(gid);
   }
 
   /** Draws every layer of a chunk into the container, bottom-to-top. */

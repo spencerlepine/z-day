@@ -3,6 +3,8 @@
   "width": 40,
   "height": 30,
   "tileSize": 16,
+  "difficulty": "dangerous",
+  "tilesets": ["terrain", "buildings", "roofs"],
   "layers": [
     {
       "name": "ground",

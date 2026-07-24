@@ -1,0 +1,14 @@
+{
+  "frames": {
+    "spawn_down_0": { "frame": { "x": 0, "y": 0, "w": 24, "h": 22 } },
+    "spawn_down_1": { "frame": { "x": 24, "y": 0, "w": 24, "h": 22 } },
+    "spawn_down_2": { "frame": { "x": 48, "y": 0, "w": 24, "h": 22 } },
+    "spawn_down_3": { "frame": { "x": 72, "y": 0, "w": 24, "h": 22 } },
+    "spawn_down_4": { "frame": { "x": 96, "y": 0, "w": 24, "h": 22 } }
+  },
+  "meta": {
+    "image": "16x16 Jump-Sheet.png",
+    "size": { "w": 120, "h": 110 },
+    "scale": 1
+  }
+}

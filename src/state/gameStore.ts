@@ -6,62 +6,217 @@
  * Health System:
  *  - Clamped between 0 and maxHealth
  *  - Reaching 0 triggers a reset sequence (respawn at last safe point)
- *  - Food items restore health by their healAmount
+ *  - Consumable items restore health by their healAmount
  *  - Formula: newHealth = clamp(currentHealth + amount, 0, maxHealth)
  *
  * Inventory:
- *  - weapons: item ID strings (equipped weapon tracked separately, future addition)
- *  - ammo: counter-based (standard = default type, special = rare/limited)
- *  - food: consumable items that call modifyHealth(healAmount) on use
+ *  - Slot-based array (max 20 slots)
+ *  - Stackable items share a slot up to maxStack
+ *  - Player always starts with a crowbar (non-droppable)
  */
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { ITEM_REGISTRY } from '../entities/ItemRegistry';
+import { PLAYER_STATS } from '../entities/PlayerConfig';
+
+export interface InventorySlot {
+  itemId: string;
+  quantity: number;
+}
+
+const MAX_INVENTORY_SLOTS = 40;
 
 export interface GameState {
   health: number;
   maxHealth: number;
   currentMap: string;
   playerPosition: { x: number; y: number };
-  inventory: {
-    weapons: string[];
-    ammo: { standard: number; special: number };
-    food: string[];
-  };
+  inventory: InventorySlot[];
+  equippedSlots: (string | null)[];
+  activeSlotIndex: number;
   modifyHealth: (amount: number) => void;
-  addItem: (category: 'weapons' | 'food', item: string) => void;
+  addToInventory: (itemId: string, quantity?: number) => boolean;
+  removeFromInventory: (itemId: string, quantity?: number) => boolean;
+  getItemCount: (itemId: string) => number;
+  hasItem: (itemId: string) => boolean;
+  consumeItem: (itemId: string) => boolean;
+  dropAllDroppable: () => void;
   updatePosition: (coords: { x: number; y: number }) => void;
   setCurrentMap: (mapId: string) => void;
+  equipToSlot: (itemId: string) => void;
+  unequipSlot: (slotIndex: number) => void;
+  cycleActiveSlot: (direction: -1 | 1) => void;
+  getEquippedDamage: () => number;
 }
 
 export const gameStore = createStore<GameState>()(
   persist(
-    (set) => ({
-      health: 100,
-      maxHealth: 100,
+    (set, get) => ({
+      health: PLAYER_STATS.health,
+      maxHealth: PLAYER_STATS.health,
       currentMap: 'overworld_0_0',
       playerPosition: { x: 96, y: 128 },
-      inventory: {
-        weapons: [],
-        ammo: { standard: 30, special: 0 },
-        food: [],
-      },
+      // TEMP-TODO: dev testing - remove hardcoded items before release
+      inventory: [
+        { itemId: 'crowbar', quantity: 1 },
+        { itemId: 'bandage', quantity: 5 },
+        { itemId: 'bread', quantity: 3 },
+        { itemId: 'shotgun', quantity: 1 },
+        { itemId: 'pistol', quantity: 1 },
+        { itemId: 'ammo', quantity: 47 },
+        { itemId: 'grenade', quantity: 3 },
+        { itemId: 'molotov', quantity: 5 },
+        { itemId: 'syringe', quantity: 2 },
+        { itemId: 'barbwire', quantity: 12 },
+        { itemId: 'doorKey', quantity: 1 },
+        { itemId: 'fuelCan', quantity: 6 },
+        { itemId: 'c4', quantity: 2 },
+        { itemId: 'bread', quantity: 7 },
+        { itemId: 'bandage', quantity: 10 },
+        { itemId: 'ammo', quantity: 99 },
+        { itemId: 'syringe', quantity: 4 },
+        { itemId: 'molotov', quantity: 2 },
+        { itemId: 'grenade', quantity: 1 },
+        { itemId: 'fuelCan', quantity: 3 },
+      ],
+      equippedSlots: ['crowbar', null, null, null, null],
+      activeSlotIndex: 0,
 
       modifyHealth: (amount) =>
         set((state) => ({
           health: Math.min(state.maxHealth, Math.max(0, state.health + amount)),
         })),
 
-      addItem: (category, item) =>
-        set((state) => ({
-          inventory: {
-            ...state.inventory,
-            [category]: [...state.inventory[category], item],
-          },
-        })),
+      addToInventory: (itemId, quantity = 1) => {
+        const def = ITEM_REGISTRY[itemId];
+        if (!def) return false;
+
+        const state = get();
+        const inv = [...state.inventory];
+
+        if (def.stackable) {
+          const existing = inv.find((s) => s.itemId === itemId);
+          if (existing) {
+            const space = def.maxStack - existing.quantity;
+            if (space >= quantity) {
+              existing.quantity += quantity;
+              set({ inventory: inv });
+              return true;
+            } else if (space > 0) {
+              existing.quantity = def.maxStack;
+              const remainder = quantity - space;
+              if (inv.length < MAX_INVENTORY_SLOTS) {
+                inv.push({ itemId, quantity: remainder });
+                set({ inventory: inv });
+                return true;
+              }
+              set({ inventory: inv });
+              return false;
+            } else {
+              if (inv.length >= MAX_INVENTORY_SLOTS) return false;
+              inv.push({ itemId, quantity: Math.min(quantity, def.maxStack) });
+              set({ inventory: inv });
+              return true;
+            }
+          } else {
+            if (inv.length >= MAX_INVENTORY_SLOTS) return false;
+            inv.push({ itemId, quantity: Math.min(quantity, def.maxStack) });
+            set({ inventory: inv });
+            return true;
+          }
+        } else {
+          if (inv.length >= MAX_INVENTORY_SLOTS) return false;
+          inv.push({ itemId, quantity: 1 });
+          set({ inventory: inv });
+          return true;
+        }
+      },
+
+      removeFromInventory: (itemId, quantity = 1) => {
+        const state = get();
+        const inv = [...state.inventory];
+        const idx = inv.findIndex((s) => s.itemId === itemId);
+        if (idx === -1) return false;
+
+        inv[idx].quantity -= quantity;
+        if (inv[idx].quantity <= 0) {
+          inv.splice(idx, 1);
+        }
+        set({ inventory: inv });
+        return true;
+      },
+
+      getItemCount: (itemId) => {
+        const state = get();
+        let count = 0;
+        for (const slot of state.inventory) {
+          if (slot.itemId === itemId) count += slot.quantity;
+        }
+        return count;
+      },
+
+      hasItem: (itemId) => {
+        return get().inventory.some((s) => s.itemId === itemId);
+      },
+
+      consumeItem: (itemId) => {
+        const state = get();
+        const inv = [...state.inventory];
+        const idx = inv.findIndex((s) => s.itemId === itemId);
+        if (idx === -1) return false;
+
+        inv[idx].quantity -= 1;
+        if (inv[idx].quantity <= 0) {
+          inv.splice(idx, 1);
+        }
+        set({ inventory: inv });
+        return true;
+      },
+
+      dropAllDroppable: () => {
+        const state = get();
+        const kept = state.inventory.filter((s) => {
+          const def = ITEM_REGISTRY[s.itemId];
+          return def && !def.droppable;
+        });
+        set({ inventory: kept });
+      },
 
       updatePosition: (coords) => set({ playerPosition: coords }),
 
       setCurrentMap: (mapId) => set({ currentMap: mapId }),
+
+      equipToSlot: (itemId) => {
+        const state = get();
+        const slots = [...state.equippedSlots];
+        slots[state.activeSlotIndex] = itemId;
+        set({ equippedSlots: slots });
+      },
+
+      unequipSlot: (slotIndex) => {
+        const state = get();
+        const slots = [...state.equippedSlots];
+        slots[slotIndex] = null;
+        set({ equippedSlots: slots });
+      },
+
+      cycleActiveSlot: (direction) => {
+        const state = get();
+        let next = state.activeSlotIndex + direction;
+        if (next < 0) next = 4;
+        if (next > 4) next = 0;
+        set({ activeSlotIndex: next });
+      },
+
+      getEquippedDamage: () => {
+        const state = get();
+        const equipped = state.equippedSlots[state.activeSlotIndex];
+        if (!equipped) return PLAYER_STATS.damage;
+        const def = ITEM_REGISTRY[equipped];
+        if (!def || !def.metadata?.attackStat) return PLAYER_STATS.damage;
+        if (!state.inventory.some((s) => s.itemId === equipped)) return PLAYER_STATS.damage;
+        return def.metadata.attackStat;
+      },
     }),
     {
       name: 'rpg-game-state',

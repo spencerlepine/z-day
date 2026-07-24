@@ -1,14 +1,12 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { AnimationSystem } from './AnimationSystem';
-import { MapSystem } from './MapSystem';
 import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
 import { Physics } from '../components/Physics';
-import { PLAYER_ATTACK } from '../entities/EnemyTypes';
+import { TILE_SIZE } from '../constants';
+import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
-
-const PLAYER_SPEED = 3;
-const TILE_SIZE = 16;
+import { AnimationSystem } from './AnimationSystem';
+import { MapSystem } from './MapSystem';
 
 type Direction = 'down' | 'up' | 'left' | 'right';
 
@@ -67,7 +65,7 @@ export class PlayerSystem {
     this.debugBox.rect(0, 0, this.hitboxW * this.scale, this.hitboxH * this.scale).stroke({ color: 0xff0000, width: 1 });
     stage.addChild(this.debugBox);
 
-    const attackRadiusPx = PLAYER_ATTACK.attackRadius * TILE_SIZE * this.scale;
+    const attackRadiusPx = PLAYER_STATS.attackRadius * TILE_SIZE * this.scale;
     this.debugAttackRadius = new Graphics();
     this.debugAttackRadius.circle(this.hitboxW * this.scale / 2, this.hitboxH * this.scale / 2, attackRadiusPx);
     this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
@@ -108,8 +106,8 @@ export class PlayerSystem {
     const movement = this.input.getMovementVector();
 
     const velocity = {
-      x: movement.x * PLAYER_SPEED,
-      y: movement.y * PLAYER_SPEED,
+      x: movement.x * PLAYER_STATS.speed,
+      y: movement.y * PLAYER_STATS.speed,
     };
 
     const playerBox = {

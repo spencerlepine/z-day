@@ -31,12 +31,14 @@ import { AnimationSystem } from './systems/AnimationSystem';
 import { PlayerSystem } from './systems/PlayerSystem';
 import { EnemySystem } from './systems/EnemySystem';
 import { CombatSystem } from './systems/CombatSystem';
+import { ItemSystem } from './systems/ItemSystem';
 import { SoundSystem } from './systems/SoundSystem';
 import { Camera } from './components/Camera';
 import { Input } from './components/Input';
+import { HudSlotBar } from './ui/HudSlotBar';
+import { InventoryMenu } from './ui/InventoryMenu';
 import { gameStore } from './state/gameStore';
-
-const SCALE = 2;
+import { SCALE } from './constants';
 
 async function boot() {
   console.log('[DEBUG] Game boot started');
@@ -77,25 +79,57 @@ async function boot() {
   const playerSystem = new PlayerSystem(animationSystem, mapSystem, camera, input, SCALE);
   await playerSystem.init(renderer.stage);
 
-  const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, () => {
+  const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem);
+
+  const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, itemSystem, () => {
+    itemSystem.clearAll();
     const currentChunk = mapSystem.getChunk(gameStore.getState().currentMap);
     if (currentChunk) enemySystem.spawnForChunk(currentChunk);
   });
 
+  const hudSlotBar = new HudSlotBar(input);
+  const inventoryMenu = new InventoryMenu(input);
+  inventoryMenu.setOnDrop((itemId) => {
+    const state = gameStore.getState();
+    const pos = state.playerPosition;
+    itemSystem.spawnDrop(itemId, 1, pos.x + 6, pos.y + 7);
+  });
+
   let lastTime = performance.now();
+  let inventoryOpen = false;
 
   function gameLoop(now: number) {
-    const dt = (now - lastTime) / 1000;
+    const rawDt = (now - lastTime) / 1000;
     lastTime = now;
 
-    combatSystem.update(dt);
-    playerSystem.setAttacking(combatSystem.playerIsAttacking);
-    playerSystem.update(dt);
-    enemySystem.update(dt);
+    if (input.justPressed('inventory_open')) {
+      if (!inventoryOpen) {
+        inventoryOpen = true;
+        input.setMode('inventory');
+        inventoryMenu.open();
+      } else {
+        inventoryOpen = false;
+        input.setMode('gameplay');
+        inventoryMenu.close();
+      }
+    }
 
-    worldContainer.x = -camera.x * SCALE;
-    worldContainer.y = -camera.y * SCALE;
+    if (inventoryOpen) {
+      inventoryMenu.update();
+      hudSlotBar.update();
+    } else {
+      combatSystem.update(rawDt);
+      playerSystem.setAttacking(combatSystem.playerIsAttacking);
+      playerSystem.update(rawDt);
+      enemySystem.update(rawDt);
+      itemSystem.update(rawDt);
+      hudSlotBar.update();
 
+      worldContainer.x = -camera.x * SCALE;
+      worldContainer.y = -camera.y * SCALE;
+    }
+
+    input.clearJustPressed();
     requestAnimationFrame(gameLoop);
   }
 

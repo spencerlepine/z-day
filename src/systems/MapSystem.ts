@@ -44,6 +44,7 @@ export interface MapChunk {
 
 export class MapSystem {
   private loadedChunks = new Map<string, MapChunk>();
+  private colliderCache = new Map<string, { x: number; y: number; width: number; height: number }[]>();
   private loading = new Set<string>();
   private tilesets: TilesetSystem;
 
@@ -83,9 +84,13 @@ export class MapSystem {
 
   unloadChunk(chunkId: string) {
     this.loadedChunks.delete(chunkId);
+    this.colliderCache.delete(chunkId);
   }
 
   getColliders(chunk: MapChunk): { x: number; y: number; width: number; height: number }[] {
+    const cached = this.colliderCache.get(chunk.id);
+    if (cached) return cached;
+
     const colliders: { x: number; y: number; width: number; height: number }[] = [];
     const { tileSize, width } = chunk;
 
@@ -103,6 +108,7 @@ export class MapSystem {
       }
     }
 
+    this.colliderCache.set(chunk.id, colliders);
     return colliders;
   }
 

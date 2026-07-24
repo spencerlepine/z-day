@@ -25,6 +25,12 @@ export interface EnemyStats {
   awarenessRadius: number;
 }
 
+export enum EnemyType {
+  SHAMBLER = 'shambler',
+  BLOATER = 'bloater',
+  REVENANT = 'revenant',
+}
+
 export interface EnemyTypeDef {
   sprite: string;
   attackSprite: string;
@@ -32,8 +38,8 @@ export interface EnemyTypeDef {
   stats: EnemyStats;
 }
 
-export const ENEMY_TYPES: Record<string, EnemyTypeDef> = {
-  joe: {
+export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
+  [EnemyType.SHAMBLER]: {
     sprite: '/sprites/16x16-enemy/',
     attackSprite: '/sprites/16x16-enemy/16x16 Attack-Sheet.png',
     sounds: {
@@ -50,7 +56,7 @@ export const ENEMY_TYPES: Record<string, EnemyTypeDef> = {
       awarenessRadius: 4,
     },
   },
-  bigJoe: {
+  [EnemyType.BLOATER]: {
     sprite: '/sprites/16x16-enemy/',
     attackSprite: '/sprites/16x16-enemy/16x16 Attack-Sheet.png',
     sounds: {
@@ -67,7 +73,7 @@ export const ENEMY_TYPES: Record<string, EnemyTypeDef> = {
       awarenessRadius: 5,
     },
   },
-  megaJoe: {
+  [EnemyType.REVENANT]: {
     sprite: '/sprites/16x16-enemy/',
     attackSprite: '/sprites/16x16-enemy/16x16 Attack-Sheet.png',
     sounds: {
@@ -86,20 +92,9 @@ export const ENEMY_TYPES: Record<string, EnemyTypeDef> = {
   },
 };
 
-export const SPAWN_WEIGHTS: { type: string; weight: number }[] = [
-  { type: 'joe', weight: 0.6 },
-  { type: 'bigJoe', weight: 0.3 },
-  { type: 'megaJoe', weight: 0.1 },
+export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
+  { type: EnemyType.SHAMBLER, weight: 0.6 },
+  { type: EnemyType.BLOATER, weight: 0.3 },
+  { type: EnemyType.REVENANT, weight: 0.1 },
 ];
 
-export const PLAYER_SOUNDS: EntitySounds = {
-  attackSound: '/sfx/battle/swing.wav',
-  hurtSound: '/sfx/NPC/slime/slime3.wav',
-  walkSound: null,
-};
-
-export const PLAYER_ATTACK = {
-  attackRadius: 1.5,
-  attackCooldown: 0.5,
-  damage: 5,
-};

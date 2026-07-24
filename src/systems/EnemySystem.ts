@@ -13,8 +13,8 @@ import {
 } from '../entities/EnemyTypes';
 import { findPath } from '../components/Pathfinding';
 import { gameStore } from '../state/gameStore';
-
-const TILE_SIZE = 16;
+import { TILE_SIZE } from '../constants';
+import { PLAYER_STATS } from '../entities/PlayerConfig';
 const SPAWN_SAFETY_RADIUS = 3;
 const WANDER_RANGE = 2;
 const PATH_RECALC_INTERVAL = 0.5;
@@ -142,8 +142,8 @@ export class EnemySystem {
 
   update(dt: number) {
     const playerState = gameStore.getState();
-    const playerCX = playerState.playerPosition.x + 6;
-    const playerCY = playerState.playerPosition.y + 7;
+    const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
     const currentChunk = this.mapSystem.getChunk(playerState.currentMap);
     const colliders = currentChunk ? this.mapSystem.getColliders(currentChunk) : [];
 
@@ -370,14 +370,14 @@ export class EnemySystem {
     }
   }
 
-  killEnemy(index: number) {
+  killEnemy(index: number): Enemy {
     const enemy = this.enemies[index];
     this.worldContainer.removeChild(enemy.sprite);
     this.worldContainer.removeChild(enemy.debugBox);
     this.worldContainer.removeChild(enemy.debugRadius);
     this.worldContainer.removeChild(enemy.healthBar);
     this.enemies.splice(index, 1);
-    console.log(`[EnemySystem] Enemy ${enemy.id} (${enemy.typeName}) died — loot drop placeholder`);
+    return enemy;
   }
 
   private drawHealthBar(enemy: Enemy) {

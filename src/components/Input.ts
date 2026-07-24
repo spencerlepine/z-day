@@ -1,16 +1,20 @@
 /**
- * Input — keyboard event capture and action mapping.
+ * Input — controller-style input with modal state (mobile-friendly layout).
  *
- * Key bindings:
- *  - WASD / Arrow keys: movement (up/down/left/right)
- *  - E: interact
- *  - Space: attack
- *
- * getMovementVector() returns a normalized {x, y} direction from active keys.
+ * D-Pad: WASD + Arrow keys (movement in gameplay, grid nav in inventory)
+ * X (KeyX/Space): attack / confirm-equip
+ * C (KeyC): consume/use
+ * I (KeyI): open inventory
+ * F (KeyF/Escape): back/close / interact-pickup
+ * LZ (KeyQ): scroll slot left
+ * RZ (KeyE): scroll slot right
  */
-export type Action = 'up' | 'down' | 'left' | 'right' | 'interact' | 'attack';
+export type Action = 'up' | 'down' | 'left' | 'right'
+  | 'attack' | 'consume' | 'inventory_open' | 'back' | 'slot_left' | 'slot_right';
 
-const KEY_MAP: Record<string, Action> = {
+export type InputMode = 'gameplay' | 'inventory';
+
+const GAMEPLAY_KEY_MAP: Record<string, Action> = {
   KeyW: 'up',
   KeyS: 'down',
   KeyA: 'left',
@@ -19,28 +23,76 @@ const KEY_MAP: Record<string, Action> = {
   ArrowDown: 'down',
   ArrowLeft: 'left',
   ArrowRight: 'right',
-  KeyE: 'interact',
-  Space: 'attack',
   KeyX: 'attack',
+  Space: 'attack',
+  KeyC: 'consume',
+  KeyI: 'inventory_open',
+  KeyF: 'back',
+  KeyQ: 'slot_left',
+  KeyE: 'slot_right',
+};
+
+const INVENTORY_KEY_MAP: Record<string, Action> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  KeyX: 'attack',
+  Space: 'attack',
+  KeyC: 'consume',
+  KeyI: 'inventory_open',
+  KeyF: 'back',
+  Escape: 'back',
+  KeyQ: 'slot_left',
+  KeyE: 'slot_right',
 };
 
 export class Input {
   private activeActions = new Set<Action>();
+  private justPressedActions = new Set<Action>();
+  private mode: InputMode = 'gameplay';
 
   constructor() {
     window.addEventListener('keydown', (e) => {
-      const action = KEY_MAP[e.code];
-      if (action) this.activeActions.add(action);
+      const map = this.mode === 'gameplay' ? GAMEPLAY_KEY_MAP : INVENTORY_KEY_MAP;
+      const action = map[e.code];
+      if (action) {
+        e.preventDefault();
+        if (!this.activeActions.has(action)) {
+          this.justPressedActions.add(action);
+        }
+        this.activeActions.add(action);
+      }
     });
 
     window.addEventListener('keyup', (e) => {
-      const action = KEY_MAP[e.code];
-      if (action) this.activeActions.delete(action);
+      const allActions = [GAMEPLAY_KEY_MAP[e.code], INVENTORY_KEY_MAP[e.code]];
+      for (const action of allActions) {
+        if (action) this.activeActions.delete(action);
+      }
     });
+  }
+
+  setMode(mode: InputMode) {
+    this.mode = mode;
+    this.activeActions.clear();
+    this.justPressedActions.clear();
+  }
+
+  getMode(): InputMode {
+    return this.mode;
   }
 
   isActive(action: Action): boolean {
     return this.activeActions.has(action);
+  }
+
+  justPressed(action: Action): boolean {
+    return this.justPressedActions.has(action);
+  }
+
+  clearJustPressed() {
+    this.justPressedActions.clear();
   }
 
   getMovementVector(): { x: number; y: number } {

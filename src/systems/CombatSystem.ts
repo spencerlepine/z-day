@@ -2,16 +2,17 @@ import { Input } from '../components/Input';
 import { SoundSystem } from './SoundSystem';
 import { EnemySystem } from './EnemySystem';
 import { AnimationSystem } from './AnimationSystem';
-import { PLAYER_ATTACK, PLAYER_SOUNDS } from '../entities/EnemyTypes';
+import { ItemSystem } from './ItemSystem';
+import { PLAYER_STATS, PLAYER_SOUNDS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
-
-const TILE_SIZE = 16;
+import { TILE_SIZE } from '../constants';
 
 export class CombatSystem {
   private input: Input;
   private soundSystem: SoundSystem;
   private enemySystem: EnemySystem;
   private animationSystem: AnimationSystem;
+  private itemSystem: ItemSystem;
   private attackCooldownTimer = 0;
   private isAttacking = false;
   private attackAnimTimer = 0;
@@ -22,12 +23,14 @@ export class CombatSystem {
     soundSystem: SoundSystem,
     enemySystem: EnemySystem,
     animationSystem: AnimationSystem,
+    itemSystem: ItemSystem,
     onPlayerDeath: () => void,
   ) {
     this.input = input;
     this.soundSystem = soundSystem;
     this.enemySystem = enemySystem;
     this.animationSystem = animationSystem;
+    this.itemSystem = itemSystem;
     this.onPlayerDeath = onPlayerDeath;
   }
 
@@ -62,13 +65,13 @@ export class CombatSystem {
   private performPlayerAttack() {
     this.isAttacking = true;
     this.attackAnimTimer = 0;
-    this.attackCooldownTimer = PLAYER_ATTACK.attackCooldown;
+    this.attackCooldownTimer = PLAYER_STATS.attackCooldown;
     this.soundSystem.play(PLAYER_SOUNDS.attackSound);
 
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + 6;
-    const playerCY = state.playerPosition.y + 7;
-    const radius = PLAYER_ATTACK.attackRadius * TILE_SIZE;
+    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const radius = PLAYER_STATS.attackRadius * TILE_SIZE;
 
     const enemies = this.enemySystem.getEnemies();
     for (let i = enemies.length - 1; i >= 0; i--) {
@@ -78,17 +81,18 @@ export class CombatSystem {
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= radius) {
-        const dead = enemy.takeDamage(PLAYER_ATTACK.damage);
+        const dead = enemy.takeDamage(state.getEquippedDamage());
         this.soundSystem.play(enemy.typeDef.sounds.hurtSound);
         if (dead) {
-          this.enemySystem.killEnemy(i);
+          const killed = this.enemySystem.killEnemy(i);
+          this.itemSystem.dropEnemyLoot(killed);
         }
       }
     }
   }
 
   private handlePlayerDeath() {
-    console.log('[CombatSystem] Player died — inventory drop placeholder');
+    this.itemSystem.dropPlayerItems();
     const state = gameStore.getState();
     state.modifyHealth(state.maxHealth);
     state.updatePosition({ x: 96, y: 128 });

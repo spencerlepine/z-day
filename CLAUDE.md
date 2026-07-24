@@ -42,6 +42,25 @@ This document serves as the high-level roadmap and architectural index for the 2
 
 ---
 
+## Input Controls (Controller-Style, Mobile-Ready)
+
+Four interaction buttons:
+- **X** (KeyX/Space): attack
+- **C** (KeyC): consume/use
+- **I** (KeyI): inventory
+- **F** (KeyF/Escape): back/close (also pickup in gameplay)
+
+Four directional keys (D-Pad):
+- **Up/Down/Left/Right** (WASD + Arrow keys)
+
+Two shoulder buttons (like Nintendo Switch):
+- **LZ** (KeyQ): scroll slot left
+- **RZ** (KeyE): scroll slot right
+
+Modal input: In gameplay mode, d-pad moves the player. In inventory mode, d-pad navigates the grid and X equips instead of attacking.
+
+---
+
 ## 4. Player Mechanics & State Specifications
 
 ### A. State Blueprint (Zustand Implementation)

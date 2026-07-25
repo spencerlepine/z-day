@@ -294,16 +294,12 @@ export class EnemySystem {
       const playerCol = Math.floor(playerCX / TILE_SIZE);
       const playerRow = Math.floor(playerCY / TILE_SIZE);
 
+      const solidGrid = this.mapSystem.getSolidGrid(currentChunk);
+      const gridWidth = currentChunk.width;
       enemy.path = findPath(
         enemyCol, enemyRow, playerCol, playerRow,
         currentChunk.width, currentChunk.height,
-        (col, row) => {
-          const idx = row * currentChunk.width + col;
-          for (const layer of currentChunk.layers) {
-            if (layer.data[idx] && this.mapSystem.isTileSolid(layer.data[idx])) return true;
-          }
-          return false;
-        },
+        (col, row) => solidGrid[row * gridWidth + col] === 1,
       );
     }
 
@@ -325,7 +321,7 @@ export class EnemySystem {
     const dx = targetX - enemy.centerX;
     const dy = targetY - enemy.centerY;
     const len = Math.sqrt(dx * dx + dy * dy);
-    if (len === 0) return;
+    if (len < 3) return;
 
     const speed = enemy.typeDef.stats.speed * TILE_SIZE;
     const nx = dx / len;

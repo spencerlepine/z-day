@@ -27,7 +27,8 @@ export class Physics {
   static resolveCollision(
     entity: AABB,
     velocity: { x: number; y: number },
-    colliders: AABB[]
+    colliders: AABB[],
+    extraColliders?: AABB[]
   ): { x: number; y: number } {
     const nextX: AABB = { ...entity, x: entity.x + velocity.x };
     const nextY: AABB = { ...entity, y: entity.y + velocity.y };
@@ -36,11 +37,24 @@ export class Physics {
     let resolvedVy = velocity.y;
 
     for (const collider of colliders) {
-      if (Physics.intersects(nextX, collider)) {
+      if (resolvedVx !== 0 && Physics.intersects(nextX, collider)) {
         resolvedVx = 0;
       }
-      if (Physics.intersects(nextY, collider)) {
+      if (resolvedVy !== 0 && Physics.intersects(nextY, collider)) {
         resolvedVy = 0;
+      }
+      if (resolvedVx === 0 && resolvedVy === 0) return { x: 0, y: 0 };
+    }
+
+    if (extraColliders) {
+      for (const collider of extraColliders) {
+        if (resolvedVx !== 0 && Physics.intersects(nextX, collider)) {
+          resolvedVx = 0;
+        }
+        if (resolvedVy !== 0 && Physics.intersects(nextY, collider)) {
+          resolvedVy = 0;
+        }
+        if (resolvedVx === 0 && resolvedVy === 0) return { x: 0, y: 0 };
       }
     }
 

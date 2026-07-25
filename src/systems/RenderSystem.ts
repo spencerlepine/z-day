@@ -23,9 +23,10 @@ export class RenderSystem {
       resizeTo: window,
       backgroundColor: 0x1a1a2e,
       antialias: false,
-      resolution: window.devicePixelRatio || 1,
-      autoDensity: true,
+      resolution: 1,
+      powerPreference: 'high-performance',
     });
+    canvas.style.imageRendering = 'pixelated';
     this.stage = this.app.stage;
   }
 }

@@ -6,6 +6,7 @@ import { TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
+import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
 
 type Direction = 'down' | 'up' | 'left' | 'right';
@@ -28,6 +29,7 @@ export class PlayerSystem {
   private hitboxOffsetX = 0;
   private hitboxOffsetY = 0;
   private isAttacking = false;
+  private interactableSystem: InteractableSystem | null = null;
 
   constructor(
     animationSystem: AnimationSystem,
@@ -41,6 +43,10 @@ export class PlayerSystem {
     this.camera = camera;
     this.input = input;
     this.scale = scale;
+  }
+
+  setInteractableSystem(system: InteractableSystem) {
+    this.interactableSystem = system;
   }
 
   async init(stage: Container) {
@@ -118,8 +124,9 @@ export class PlayerSystem {
     };
 
     const currentChunk = this.mapSystem.getChunk(state.currentMap);
-    const colliders = currentChunk ? this.mapSystem.getColliders(currentChunk) : [];
-    const resolved = Physics.resolveCollision(playerBox, velocity, colliders);
+    const tileColliders = currentChunk ? this.mapSystem.getColliders(currentChunk) : [];
+    const entityColliders = this.interactableSystem ? this.interactableSystem.getColliders() : [];
+    const resolved = Physics.resolveCollision(playerBox, velocity, tileColliders, entityColliders);
 
     if (resolved.x !== 0 || resolved.y !== 0) {
       state.updatePosition({

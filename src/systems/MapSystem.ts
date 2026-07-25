@@ -26,6 +26,7 @@
  * there is no per-tile atlas JSON to maintain.
  */
 import { Container, Sprite } from 'pixi.js';
+import { MapInteractable } from '../entities/InteractableRegistry';
 import { TilesetSystem } from './TilesetSystem';
 
 export interface MapLayer {
@@ -38,13 +39,18 @@ export interface MapChunk {
   width: number;
   height: number;
   tileSize: number;
+  difficulty?: string;
+  spawnX: number;
+  spawnY: number;
   tilesets: string[];
   layers: MapLayer[];
+  interactables?: MapInteractable[];
 }
 
 export class MapSystem {
   private loadedChunks = new Map<string, MapChunk>();
   private colliderCache = new Map<string, { x: number; y: number; width: number; height: number }[]>();
+  private solidGridCache = new Map<string, Uint8Array>();
   private loading = new Set<string>();
   private tilesets: TilesetSystem;
 
@@ -85,6 +91,7 @@ export class MapSystem {
   unloadChunk(chunkId: string) {
     this.loadedChunks.delete(chunkId);
     this.colliderCache.delete(chunkId);
+    this.solidGridCache.delete(chunkId);
   }
 
   getColliders(chunk: MapChunk): { x: number; y: number; width: number; height: number }[] {
@@ -110,6 +117,22 @@ export class MapSystem {
 
     this.colliderCache.set(chunk.id, colliders);
     return colliders;
+  }
+
+  getSolidGrid(chunk: MapChunk): Uint8Array {
+    const cached = this.solidGridCache.get(chunk.id);
+    if (cached) return cached;
+
+    const grid = new Uint8Array(chunk.width * chunk.height);
+    for (const layer of chunk.layers) {
+      for (let i = 0; i < layer.data.length; i++) {
+        if (layer.data[i] && this.tilesets.isSolid(layer.data[i])) {
+          grid[i] = 1;
+        }
+      }
+    }
+    this.solidGridCache.set(chunk.id, grid);
+    return grid;
   }
 
   isTileSolid(gid: number): boolean {

@@ -34,6 +34,8 @@ export interface GameState {
   inventory: InventorySlot[];
   equippedSlots: (string | null)[];
   activeSlotIndex: number;
+  interactedEntities: Record<string, boolean>;
+  visitedLocations: Record<string, boolean>;
   modifyHealth: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
@@ -47,6 +49,10 @@ export interface GameState {
   unequipSlot: (slotIndex: number) => void;
   cycleActiveSlot: (direction: -1 | 1) => void;
   getEquippedDamage: () => number;
+  markLocationVisited: (mapId: string) => void;
+  isLocationVisited: (mapId: string) => boolean;
+  markInteracted: (mapId: string, entityId: string) => void;
+  isInteracted: (mapId: string, entityId: string) => boolean;
 }
 
 export const gameStore = createStore<GameState>()(
@@ -81,6 +87,8 @@ export const gameStore = createStore<GameState>()(
       ],
       equippedSlots: ['crowbar', null, null, null, null],
       activeSlotIndex: 0,
+      interactedEntities: {},
+      visitedLocations: {},
 
       modifyHealth: (amount) =>
         set((state) => ({
@@ -216,6 +224,26 @@ export const gameStore = createStore<GameState>()(
         if (!def || !def.metadata?.attackStat) return PLAYER_STATS.damage;
         if (!state.inventory.some((s) => s.itemId === equipped)) return PLAYER_STATS.damage;
         return def.metadata.attackStat;
+      },
+
+      markLocationVisited: (mapId) => {
+        set((state) => ({
+          visitedLocations: { ...state.visitedLocations, [mapId]: true },
+        }));
+      },
+
+      isLocationVisited: (mapId) => {
+        return !!get().visitedLocations[mapId];
+      },
+
+      markInteracted: (mapId, entityId) => {
+        set((state) => ({
+          interactedEntities: { ...state.interactedEntities, [`${mapId}_${entityId}`]: true },
+        }));
+      },
+
+      isInteracted: (mapId, entityId) => {
+        return !!get().interactedEntities[`${mapId}_${entityId}`];
       },
     }),
     {

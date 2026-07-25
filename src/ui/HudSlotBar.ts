@@ -12,6 +12,7 @@ export class HudSlotBar {
   private container: HTMLDivElement;
   private slots: HTMLDivElement[] = [];
   private input: Input;
+  private lastRenderKey = '';
 
   constructor(input: Input) {
     this.input = input;
@@ -102,6 +103,10 @@ export class HudSlotBar {
   private render() {
     const state = gameStore.getState();
     const { equippedSlots, activeSlotIndex, inventory } = state;
+
+    const key = activeSlotIndex + '|' + equippedSlots.join(',') + '|' + inventory.map(s => s.itemId + s.quantity).join(',');
+    if (key === this.lastRenderKey) return;
+    this.lastRenderKey = key;
 
     for (let i = 0; i < 5; i++) {
       const slot = this.slots[i];

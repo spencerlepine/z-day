@@ -10,9 +10,9 @@
  * RZ (KeyE): scroll slot right
  */
 export type Action = 'up' | 'down' | 'left' | 'right'
-  | 'attack' | 'consume' | 'inventory_open' | 'back' | 'slot_left' | 'slot_right';
+  | 'attack' | 'consume' | 'inventory_open' | 'map_open' | 'back' | 'slot_left' | 'slot_right';
 
-export type InputMode = 'gameplay' | 'inventory';
+export type InputMode = 'gameplay' | 'inventory' | 'map';
 
 const GAMEPLAY_KEY_MAP: Record<string, Action> = {
   KeyW: 'up',
@@ -27,6 +27,7 @@ const GAMEPLAY_KEY_MAP: Record<string, Action> = {
   Space: 'attack',
   KeyC: 'consume',
   KeyI: 'inventory_open',
+  KeyM: 'map_open',
   KeyF: 'back',
   KeyQ: 'slot_left',
   KeyE: 'slot_right',
@@ -47,6 +48,16 @@ const INVENTORY_KEY_MAP: Record<string, Action> = {
   KeyE: 'slot_right',
 };
 
+const MAP_KEY_MAP: Record<string, Action> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  KeyM: 'map_open',
+  KeyF: 'back',
+  Escape: 'back',
+};
+
 export class Input {
   private activeActions = new Set<Action>();
   private justPressedActions = new Set<Action>();
@@ -54,8 +65,9 @@ export class Input {
 
   constructor() {
     window.addEventListener('keydown', (e) => {
-      const map = this.mode === 'gameplay' ? GAMEPLAY_KEY_MAP : INVENTORY_KEY_MAP;
-      const action = map[e.code];
+      const keyMap = this.mode === 'gameplay' ? GAMEPLAY_KEY_MAP
+        : this.mode === 'inventory' ? INVENTORY_KEY_MAP : MAP_KEY_MAP;
+      const action = keyMap[e.code];
       if (action) {
         e.preventDefault();
         if (!this.activeActions.has(action)) {
@@ -66,7 +78,7 @@ export class Input {
     });
 
     window.addEventListener('keyup', (e) => {
-      const allActions = [GAMEPLAY_KEY_MAP[e.code], INVENTORY_KEY_MAP[e.code]];
+      const allActions = [GAMEPLAY_KEY_MAP[e.code], INVENTORY_KEY_MAP[e.code], MAP_KEY_MAP[e.code]];
       for (const action of allActions) {
         if (action) this.activeActions.delete(action);
       }

@@ -3,7 +3,9 @@
   "width": 40,
   "height": 30,
   "tileSize": 16,
-  "difficulty": "dangerous",
+  "difficulty": "peaceful",
+  "spawnX": 6,
+  "spawnY": 9,
   "tilesets": ["terrain", "buildings", "roofs"],
   "layers": [
     {
@@ -76,5 +78,14 @@
         1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746,1746
       ]
     }
+  ],
+  "interactables": [
+    { "id": "barrel_01", "type": "barrel", "x": 5, "y": 12 },
+    { "id": "barrel_02", "type": "barrel", "x": 6, "y": 12 },
+    { "id": "chest_01", "type": "metal_box", "x": 15, "y": 11 },
+    { "id": "door_main", "type": "door", "x": 5, "y": 7, "requiresKey": "doorKey", "destination": "overworld_0_1" },
+    { "id": "wood_door_01", "type": "wooden_door", "x": 26, "y": 8 },
+    { "id": "door_east", "type": "door", "x": 38, "y": 14, "destination": "overworld_1_0" },
+    { "id": "door_south", "type": "door", "x": 20, "y": 28, "destination": "overworld_0_1" }
   ]
 }

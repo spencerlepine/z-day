@@ -1,0 +1,82 @@
+/**
+ * InteractableRegistry — definitions for world interactable entities.
+ *
+ * Each interactable type has a fixed definition controlling its behavior:
+ * breakable vs openable, loot tables, required items, and visual appearance.
+ * Map instances reference these types by key and may override requiresKey.
+ */
+import { LootEntry } from './ItemRegistry';
+
+export type InteractableType = 'door' | 'wooden_door' | 'metal_box' | 'barrel';
+
+export interface InteractableDef {
+  type: InteractableType;
+  breakable: boolean;
+  disappearsOnInteract: boolean;
+  requiresEquipped?: string;
+  requiresKey?: string;
+  interactAction: 'attack' | 'back';
+  lootTable?: LootEntry[];
+  // TODO: replace fallback colors with real sprites
+  closedColor: number;
+  openColor: number;
+  interactSound: string;
+}
+
+export interface MapInteractable {
+  id: string;
+  type: InteractableType;
+  x: number;
+  y: number;
+  requiresKey?: string;
+  destination?: string; // mapId this door leads to (door types only)
+}
+
+export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
+  door: {
+    type: 'door',
+    breakable: false,
+    disappearsOnInteract: false,
+    interactAction: 'back',
+    closedColor: 0x8b4513,
+    openColor: 0x5c3310,
+    interactSound: '/sfx/interact/door-open.wav',
+  },
+  wooden_door: {
+    type: 'wooden_door',
+    breakable: true,
+    disappearsOnInteract: true,
+    interactAction: 'attack',
+    closedColor: 0xa0522d,
+    openColor: 0x654321,
+    interactSound: '/sfx/interact/wood-break.wav',
+  },
+  metal_box: {
+    type: 'metal_box',
+    breakable: false,
+    disappearsOnInteract: false,
+    requiresEquipped: 'crowbar',
+    interactAction: 'back',
+    lootTable: [
+      { itemId: 'ammo', chance: 0.6, minQuantity: 10, maxQuantity: 30 },
+      { itemId: 'bandage', chance: 0.4, minQuantity: 1, maxQuantity: 3 },
+      { itemId: 'pistol', chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+    ],
+    closedColor: 0x556b2f,
+    openColor: 0x3b4a23,
+    interactSound: '/sfx/interact/chest-open.wav',
+  },
+  barrel: {
+    type: 'barrel',
+    breakable: true,
+    disappearsOnInteract: true,
+    interactAction: 'attack',
+    lootTable: [
+      { itemId: 'bread', chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+      { itemId: 'ammo', chance: 0.2, minQuantity: 5, maxQuantity: 10 },
+    ],
+    closedColor: 0x8b6914,
+    openColor: 0x5c4a0e,
+    interactSound: '/sfx/interact/barrel-break.wav',
+  },
+};

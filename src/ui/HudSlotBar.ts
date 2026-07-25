@@ -3,10 +3,44 @@
  *
  * The active slot determines equipped weapon damage. Q/E cycle between slots.
  * Slot contents are references to items in the inventory array.
+ * Also handles "C" consume action in gameplay mode — heals and shows floating text.
  */
 import { gameStore } from '../state/gameStore';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { Input } from '../components/Input';
+
+export function showHealPopup(amount: number) {
+  const el = document.createElement('div');
+  el.textContent = `+${amount}`;
+  el.style.cssText = `
+    position: fixed;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, 0);
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: bold;
+    color: #44ff44;
+    text-shadow: 1px 1px 2px #000;
+    pointer-events: none;
+    z-index: 300;
+    animation: heal-float 0.8s ease-out forwards;
+  `;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 800);
+}
+
+if (!document.getElementById('heal-float-style')) {
+  const style = document.createElement('style');
+  style.id = 'heal-float-style';
+  style.textContent = `
+    @keyframes heal-float {
+      0% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -30px); }
+    }
+  `;
+  document.head.appendChild(style);
+}
 
 export class HudSlotBar {
   private container: HTMLDivElement;
@@ -97,7 +131,40 @@ export class HudSlotBar {
       gameStore.getState().cycleActiveSlot(1);
     }
 
+    if (this.input.justPressed('consume')) {
+      this.tryConsume();
+    }
+
     this.render();
+  }
+
+  private tryConsume() {
+    const state = gameStore.getState();
+    const itemId = state.equippedSlots[state.activeSlotIndex];
+    if (!itemId) return;
+
+    const def = ITEM_REGISTRY[itemId];
+    if (!def || !def.consumable) return;
+    if (!state.inventory.some((s) => s.itemId === itemId)) return;
+
+    const consumed = state.consumeItem(itemId);
+    if (!consumed) return;
+
+    const healAmount = def.metadata?.healAmount ?? 0;
+    if (healAmount > 0 && gameStore.getState().health < state.maxHealth) {
+      const before = gameStore.getState().health;
+      gameStore.getState().modifyHealth(healAmount);
+      const after = gameStore.getState().health;
+      showHealPopup(after - before);
+    }
+
+    if (!gameStore.getState().inventory.some((s) => s.itemId === itemId)) {
+      const slots = [...gameStore.getState().equippedSlots];
+      for (let i = 0; i < slots.length; i++) {
+        if (slots[i] === itemId) slots[i] = null;
+      }
+      gameStore.setState({ equippedSlots: slots });
+    }
   }
 
   private render() {
@@ -130,7 +197,10 @@ export class HudSlotBar {
 
       let html = keySpan;
       html += `<div class="hud-item-icon"><img src="${def.sprite}" alt="${def.name}"></div>`;
-      if (def.stackable && invSlot.quantity > 1) {
+      if (def.metadata?.weaponType === 'ranged' && def.metadata.ammoType) {
+        const ammoCount = state.getItemCount(def.metadata.ammoType as string);
+        html += `<span class="qty-badge">${ammoCount}</span>`;
+      } else if (def.stackable && invSlot.quantity > 1) {
         html += `<span class="qty-badge">${invSlot.quantity}</span>`;
       }
       slot.innerHTML = html;

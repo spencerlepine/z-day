@@ -16,6 +16,7 @@
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { AnimationSystem } from './AnimationSystem';
+import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
 import { MapSystem, MapChunk } from './MapSystem';
 import { Camera } from '../components/Camera';
 import { Physics, AABB } from '../components/Physics';
@@ -37,6 +38,11 @@ import { PLAYER_STATS } from '../entities/PlayerConfig';
 const SPAWN_SAFETY_RADIUS = 3;
 const WANDER_RANGE = 2;
 const PATH_RECALC_INTERVAL = 0.5;
+// Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
+// At AnimationSystem's 0.12s/frame this is 1.2s; hold the enemy in 'spawning'
+// until the full sequence has played before it becomes active.
+const SPAWN_ANIM_FRAMES = 10;
+const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * 0.12;
 
 function getAnimPrefix(spritePath: string): string {
   if (spritePath.includes('16x16-enemy-blue')) return 'enemy_blue_';
@@ -50,6 +56,7 @@ export class EnemySystem {
   private camera: Camera;
   private soundSystem: SoundSystem;
   private worldContainer: Container;
+  private bloodSystem: BloodSystem | null = null;
   private nextId = 0;
   private assetsLoaded = false;
 
@@ -71,6 +78,10 @@ export class EnemySystem {
     this.camera = camera;
     this.soundSystem = soundSystem;
     this.worldContainer = worldContainer;
+  }
+
+  setBloodSystem(bloodSystem: BloodSystem) {
+    this.bloodSystem = bloodSystem;
   }
 
   async init() {
@@ -284,13 +295,18 @@ export class EnemySystem {
   }
 
   private updateSpawning(enemy: Enemy, dt: number) {
+    enemy.stateTimer += dt;
+
+    // Once the emergence has fully played, hold on the last frame and go active.
+    // (Guard the transition before advancing so the looping animation never wraps
+    // back to the empty frame 0 for a flicker.)
+    if (enemy.stateTimer >= SPAWN_ANIM_DURATION) {
+      this.transition(enemy, 'idle');
+      return;
+    }
+
     const tex = this.animationSystem.update(enemy.id, dt);
     if (tex) enemy.sprite.texture = tex;
-
-    enemy.stateTimer += dt;
-    if (enemy.stateTimer >= 0.6) {
-      this.transition(enemy, 'idle');
-    }
   }
 
   private updateIdle(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
@@ -456,6 +472,9 @@ export class EnemySystem {
       if (enemy.attackCooldownTimer <= 0) {
         gameStore.getState().modifyHealth(-enemy.typeDef.stats.attack);
         this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
+        if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
+          this.bloodSystem.spawnOnPlayer(playerCX, playerCY);
+        }
         enemy.attackCooldownTimer = enemy.typeDef.stats.attackCooldown;
       }
       this.transition(enemy, 'chase');

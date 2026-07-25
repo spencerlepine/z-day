@@ -110,6 +110,13 @@ export class InteractableSystem {
       if (dist > radius) continue;
 
       if (def.interactAction === 'attack' && this.input.justPressed('attack')) {
+        if (def.requiresEquipped) {
+          const equipped = state.equippedSlots[state.activeSlotIndex];
+          if (equipped !== def.requiresEquipped) {
+            this.soundSystem.play('/sfx/interface/interface2.wav');
+            continue;
+          }
+        }
         this.executeInteraction(entry);
         return;
       } else if (def.interactAction === 'back' && this.input.justPressed('back')) {

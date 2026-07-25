@@ -1,14 +1,92 @@
 {
   "frames": {
-    "spawn_down_0": { "frame": { "x": 0, "y": 0, "w": 24, "h": 22 } },
-    "spawn_down_1": { "frame": { "x": 24, "y": 0, "w": 24, "h": 22 } },
-    "spawn_down_2": { "frame": { "x": 48, "y": 0, "w": 24, "h": 22 } },
-    "spawn_down_3": { "frame": { "x": 72, "y": 0, "w": 24, "h": 22 } },
-    "spawn_down_4": { "frame": { "x": 96, "y": 0, "w": 24, "h": 22 } }
+    "spawn_down_0": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "spawn_down_1": {
+      "frame": {
+        "x": 24,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "spawn_down_2": {
+      "frame": {
+        "x": 48,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "spawn_down_3": {
+      "frame": {
+        "x": 72,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "spawn_down_4": {
+      "frame": {
+        "x": 96,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "spawn_down_5": {
+      "frame": {
+        "x": 120,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "spawn_down_6": {
+      "frame": {
+        "x": 144,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "spawn_down_7": {
+      "frame": {
+        "x": 168,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "spawn_down_8": {
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "spawn_down_9": {
+      "frame": {
+        "x": 216,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      }
+    }
   },
   "meta": {
-    "image": "16x16 Jump-Sheet.png",
-    "size": { "w": 120, "h": 110 },
+    "image": "16x16 Spawn-Sheet.png",
+    "size": {
+      "w": 240,
+      "h": 24
+    },
     "scale": 1
   }
 }

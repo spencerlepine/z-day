@@ -35,6 +35,8 @@ import { ItemSystem } from './systems/ItemSystem';
 import { InteractableSystem } from './systems/InteractableSystem';
 import { PlacingSystem } from './systems/PlacingSystem';
 import { TransitionSystem } from './systems/TransitionSystem';
+import { ThrowableSystem } from './systems/ThrowableSystem';
+import { BloodSystem } from './systems/BloodSystem';
 import { SoundSystem } from './systems/SoundSystem';
 import { Camera } from './components/Camera';
 import { Input } from './components/Input';
@@ -104,6 +106,20 @@ async function boot() {
     if (currentChunk) enemySystem.spawnForChunk(currentChunk);
   }, worldContainer);
   combatSystem.setPlayerSystem(playerSystem);
+
+  const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, enemySystem, itemSystem, soundSystem, animationSystem);
+  await throwableSystem.init();
+  combatSystem.setThrowableSystem(throwableSystem);
+
+  // BloodSystem is constructed after the player sprite is added to the stage, so
+  // player blood (added to the stage) renders on TOP of the player. Enemy blood
+  // is added to the worldContainer, so it renders in front of the enemy but
+  // behind the player (the world container draws beneath the player sprite).
+  const bloodSystem = new BloodSystem(renderer.stage, worldContainer, camera, animationSystem, SCALE);
+  await bloodSystem.init();
+  combatSystem.setBloodSystem(bloodSystem);
+  throwableSystem.setBloodSystem(bloodSystem);
+  enemySystem.setBloodSystem(bloodSystem);
 
   const hudSlotBar = new HudSlotBar(input);
   const inventoryMenu = new InventoryMenu(input);
@@ -190,6 +206,8 @@ async function boot() {
         return;
       }
       combatSystem.update(rawDt);
+      throwableSystem.update(rawDt);
+      bloodSystem.update(rawDt);
       const t1 = performance.now();
       interactableSystem.update(rawDt);
       const t2 = performance.now();
@@ -229,6 +247,8 @@ async function boot() {
               enemySystem.clearAll();
               itemSystem.clearAll();
               placingSystem.clearAll();
+              throwableSystem.clearAll();
+              bloodSystem.clearAll();
               mapLayer.removeChildren();
             },
             async (mapId) => {

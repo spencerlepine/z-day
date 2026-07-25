@@ -61,9 +61,6 @@ export class ItemSystem {
       this.tryPickup();
     }
 
-    if (this.input.isActive('consume') && this.consumeCooldown <= 0) {
-      this.tryConsume();
-    }
   }
 
   dropEnemyLoot(enemy: Enemy) {

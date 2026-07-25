@@ -12,7 +12,8 @@ export enum ItemId {
   CROWBAR = 'crowbar',
   BANDAGE = 'bandage',
   BREAD = 'bread',
-  AMMO = 'ammo',
+  AMMO_9MM = 'ammo9mm',
+  AMMO_12G = 'ammo12g',
   BARBWIRE = 'barbwire',
   SHOTGUN = 'shotgun',
   PISTOL = 'pistol',
@@ -80,10 +81,19 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 10,
     metadata: { healAmount: 25 },
   },
-  [ItemId.AMMO]: {
-    id: ItemId.AMMO,
-    name: 'Ammo',
-    sprite: '/sprites/items/ammo.png',
+  [ItemId.AMMO_9MM]: {
+    id: ItemId.AMMO_9MM,
+    name: '9mm Ammo',
+    sprite: '/sprites/items/ammo-9mm.png',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 99,
+  },
+  [ItemId.AMMO_12G]: {
+    id: ItemId.AMMO_12G,
+    name: '12 Gauge Shells',
+    sprite: '/sprites/items/ammo-12g.png',
     droppable: true,
     consumable: false,
     stackable: true,
@@ -107,7 +117,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: 'rare', attackStat: 30, ammoType: ItemId.AMMO, weaponType: 'ranged', ammoCost: 2, attackCooldown: 0.8, maxRange: 4, impactRadius: 0.5, fireSound: '/sfx/battle/gunshot-shotgun.wav' },
+    metadata: { rarity: 'rare', attackStat: 30, ammoType: ItemId.AMMO_12G, weaponType: 'ranged', ammoCost: 2, attackCooldown: 0.8, maxRange: 4, detectionRange: 5, impactRadius: 0.5, fireSound: '/sfx/battle/gunshot-shotgun.wav' },
   },
   [ItemId.PISTOL]: {
     id: ItemId.PISTOL,
@@ -117,7 +127,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: 'common', attackStat: 12, ammoType: ItemId.AMMO, weaponType: 'ranged', ammoCost: 1, attackCooldown: 0.4, maxRange: Infinity, impactRadius: 0.2, fireSound: '/sfx/battle/gunshot-pistol.wav' },
+    metadata: { rarity: 'common', attackStat: 12, ammoType: ItemId.AMMO_9MM, weaponType: 'ranged', ammoCost: 1, attackCooldown: 0.4, maxRange: Infinity, detectionRange: 8, impactRadius: 0.2, fireSound: '/sfx/battle/gunshot-pistol.wav' },
   },
   [ItemId.GRENADE]: {
     id: ItemId.GRENADE,
@@ -127,7 +137,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { rarity: 'rare', attackStat: 50, weaponType: 'throwable' },
+    metadata: { rarity: 'rare', attackStat: 50, weaponType: 'throwable', throwType: 'grenade', attackCooldown: 1.0, blastRadius: 2.0, fuseTimer: 1.5, throwRange: 5, throwSpeed: 6 },
   },
   [ItemId.MOLOTOV]: {
     id: ItemId.MOLOTOV,
@@ -137,7 +147,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { rarity: 'common', attackStat: 35, weaponType: 'throwable' },
+    metadata: { rarity: 'common', attackStat: 15, weaponType: 'throwable', throwType: 'molotov', attackCooldown: 1.0, burnRadius: 1.5, burnDuration: 2.0, burnTickRate: 0.3, throwRange: 5, throwSpeed: 6 },
   },
   [ItemId.DOOR_KEY]: {
     id: ItemId.DOOR_KEY,
@@ -176,7 +186,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 3,
-    metadata: { rarity: 'legendary', attackStat: 200, weaponType: 'throwable' },
+    metadata: { rarity: 'legendary', attackStat: 200, weaponType: 'throwable', throwType: 'c4', attackCooldown: 1.0, blastRadius: 2.5, armDelay: 1.0, throwRange: 0, throwSpeed: 0 },
   },
 };
 
@@ -184,15 +194,17 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 export const ENEMY_LOOT_TABLES: Record<EnemyType, LootEntry[]> = {
   [EnemyType.SHAMBLER]: [
     { itemId: ItemId.BREAD, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
-    { itemId: ItemId.AMMO, chance: 0.2, minQuantity: 5, maxQuantity: 15 },
+    { itemId: ItemId.AMMO_9MM, chance: 0.2, minQuantity: 5, maxQuantity: 15 },
   ],
   [EnemyType.BLOATER]: [
     { itemId: ItemId.BREAD, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
-    { itemId: ItemId.AMMO, chance: 0.4, minQuantity: 10, maxQuantity: 30 },
+    { itemId: ItemId.AMMO_9MM, chance: 0.3, minQuantity: 10, maxQuantity: 30 },
+    { itemId: ItemId.AMMO_12G, chance: 0.2, minQuantity: 4, maxQuantity: 10 },
     { itemId: ItemId.SYRINGE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
   ],
   [EnemyType.REVENANT]: [
-    { itemId: ItemId.AMMO, chance: 0.6, minQuantity: 20, maxQuantity: 50 },
+    { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 20, maxQuantity: 50 },
+    { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 10, maxQuantity: 20 },
     { itemId: ItemId.SYRINGE, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
     { itemId: ItemId.GRENADE, chance: 0.15, minQuantity: 1, maxQuantity: 2 },
     { itemId: ItemId.SHOTGUN, chance: 0.05, minQuantity: 1, maxQuantity: 1 },

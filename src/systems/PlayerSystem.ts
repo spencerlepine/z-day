@@ -111,7 +111,7 @@ export class PlayerSystem {
   update(dt: number, extraColliders?: { x: number; y: number; width: number; height: number }[]) {
     const state = gameStore.getState();
 
-    if (state.health < this.lastHealth) {
+    if (state.health !== this.lastHealth) {
       this.healthBarTimer = 0.5;
     }
     this.lastHealth = state.health;

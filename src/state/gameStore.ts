@@ -29,25 +29,19 @@ const MAX_INVENTORY_SLOTS = 40;
 // TODO-TEMP: hard-coded for dev testing
 const DEV_TESTING_INVENTORY = [
         { itemId: ItemId.CROWBAR, quantity: 1 },
-        { itemId: ItemId.BANDAGE, quantity: 5 },
-        { itemId: ItemId.BREAD, quantity: 3 },
         { itemId: ItemId.SHOTGUN, quantity: 1 },
         { itemId: ItemId.PISTOL, quantity: 1 },
-        { itemId: ItemId.AMMO, quantity: 47 },
+        { itemId: ItemId.AMMO_9MM, quantity: 99 },
+        { itemId: ItemId.AMMO_12G, quantity: 99 },
         { itemId: ItemId.GRENADE, quantity: 3 },
         { itemId: ItemId.MOLOTOV, quantity: 5 },
-        { itemId: ItemId.SYRINGE, quantity: 2 },
+        { itemId: ItemId.C4, quantity: 2 },
+        { itemId: ItemId.BANDAGE, quantity: 10 },
+        { itemId: ItemId.BREAD, quantity: 5 },
+        { itemId: ItemId.SYRINGE, quantity: 3 },
         { itemId: ItemId.BARBWIRE, quantity: 12 },
         { itemId: ItemId.DOOR_KEY, quantity: 1 },
         { itemId: ItemId.FUEL_CAN, quantity: 6 },
-        { itemId: ItemId.C4, quantity: 2 },
-        { itemId: ItemId.BREAD, quantity: 7 },
-        { itemId: ItemId.BANDAGE, quantity: 10 },
-        { itemId: ItemId.AMMO, quantity: 99 },
-        { itemId: ItemId.SYRINGE, quantity: 4 },
-        { itemId: ItemId.MOLOTOV, quantity: 2 },
-        { itemId: ItemId.GRENADE, quantity: 1 },
-        { itemId: ItemId.FUEL_CAN, quantity: 3 },
 ];
 
 export interface PlacedObject {
@@ -99,7 +93,7 @@ export const gameStore = createStore<GameState>()(
       currentMap: 'overworld_0_0',
       playerPosition: { x: 96, y: 128 },
       inventory: DEV_TESTING_INVENTORY, // TODO-TEMP: hard-coded for dev testing
-      equippedSlots: [ItemId.CROWBAR, ItemId.BARBWIRE, null, null, null],
+      equippedSlots: [ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE, ItemId.BANDAGE],
       activeSlotIndex: 0,
       interactedEntities: {},
       visitedLocations: {},
@@ -206,7 +200,7 @@ export const gameStore = createStore<GameState>()(
       },
 
       resetInventoryDev: () => {
-        set({ inventory: DEV_TESTING_INVENTORY, equippedSlots: [ItemId.CROWBAR, ItemId.BARBWIRE, null, null, null] });
+        set({ inventory: DEV_TESTING_INVENTORY, equippedSlots: [ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE, ItemId.BANDAGE] });
       },
 
       updatePosition: (coords) => set({ playerPosition: coords }),

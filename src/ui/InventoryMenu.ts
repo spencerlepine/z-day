@@ -7,6 +7,7 @@
 import { gameStore } from '../state/gameStore';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { Input } from '../components/Input';
+import { showHealPopup } from './HudSlotBar';
 
 const GRID_COLS = 5;
 const VISIBLE_ROWS = 4;
@@ -107,10 +108,16 @@ export class InventoryMenu {
 
       if (this.input.justPressed('consume') && def?.consumable) {
         const consumed = state.consumeItem(slot.itemId);
-        if (consumed && def.metadata?.healAmount) {
-          state.modifyHealth(def.metadata.healAmount);
+        if (consumed) {
+          const healAmount = def.metadata?.healAmount ?? 0;
+          if (healAmount > 0 && gameStore.getState().health < state.maxHealth) {
+            const before = gameStore.getState().health;
+            gameStore.getState().modifyHealth(healAmount);
+            const after = gameStore.getState().health;
+            showHealPopup(after - before);
+          }
+          this.cleanEquippedSlots();
         }
-        this.cleanEquippedSlots();
       }
     }
 

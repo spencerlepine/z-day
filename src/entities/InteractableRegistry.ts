@@ -64,9 +64,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     breakable: false,
     disappearsOnInteract: false,
     requiresEquipped: ItemId.CROWBAR,
-    interactAction: 'back',
+    interactAction: 'attack',
     lootTable: [
-      { itemId: ItemId.AMMO, chance: 0.8, minQuantity: 10, maxQuantity: 30 },
+      { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
+      { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
       { itemId: ItemId.BANDAGE, chance: 0.6, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.PISTOL, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
     ],
@@ -84,7 +85,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: 'attack',
     lootTable: [
       { itemId: ItemId.BREAD, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
-      { itemId: ItemId.AMMO, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
+      { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
     ],
     closedSprite: '/sprites/interactables/barrel-closed.png',
     openSprite: '/sprites/interactables/barrel-broken.png',

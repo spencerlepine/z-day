@@ -16,13 +16,15 @@ import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
+import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
 import { EnemySystem } from './EnemySystem';
 import { ItemSystem } from './ItemSystem';
 import { MapSystem } from './MapSystem';
 import { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
+import { ThrowableSystem } from './ThrowableSystem';
 
-const RANGED_DETECTION_RADIUS = 6 * TILE_SIZE;
+const DEFAULT_DETECTION_RADIUS = 6 * TILE_SIZE;
 const RAY_STEP = 4;
 
 const EMPTY_SOUND = '/sfx/battle/gun-empty.wav';
@@ -39,6 +41,8 @@ export class CombatSystem {
   private attackAnimTimer = 0;
   private onPlayerDeath: () => void;
   private playerSystem: PlayerSystem | null = null;
+  private throwableSystem: ThrowableSystem | null = null;
+  private bloodSystem: BloodSystem | null = null;
 
   private worldContainer: Container;
   private debugRangeCircle: Graphics | null = null;
@@ -78,6 +82,20 @@ export class CombatSystem {
     this.playerSystem = playerSystem;
   }
 
+  setThrowableSystem(throwableSystem: ThrowableSystem) {
+    this.throwableSystem = throwableSystem;
+  }
+
+  setBloodSystem(bloodSystem: BloodSystem) {
+    this.bloodSystem = bloodSystem;
+  }
+
+  private maybeSpawnEnemyBlood(centerX: number, centerY: number) {
+    if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
+      this.bloodSystem.spawnOnEnemy(centerX, centerY);
+    }
+  }
+
   get playerIsAttacking(): boolean {
     return this.isAttacking;
   }
@@ -114,18 +132,19 @@ export class CombatSystem {
     const def = equipped ? ITEM_REGISTRY[equipped] : null;
     const isRanged = def?.metadata?.weaponType === 'ranged';
 
-    if (isRanged) {
+    const isThrowable = def?.metadata?.weaponType === 'throwable';
+
+    if (isRanged || isThrowable) {
       const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
       const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
-      const maxRange = (def!.metadata!.maxRange as number) === Infinity ? RANGED_DETECTION_RADIUS : (def!.metadata!.maxRange as number) * TILE_SIZE;
+      const rangeTiles = isRanged
+        ? ((def!.metadata!.detectionRange as number) ?? 6)
+        : ((def!.metadata!.throwRange as number) ?? 5);
+      const rangePx = rangeTiles * TILE_SIZE;
 
       this.debugRangeCircle!.clear();
-      this.debugRangeCircle!.circle(playerCX, playerCY, RANGED_DETECTION_RADIUS);
+      this.debugRangeCircle!.circle(playerCX, playerCY, rangePx);
       this.debugRangeCircle!.stroke({ color: 0x00ffff, width: 0.5, alpha: 0.3 });
-      if (maxRange < RANGED_DETECTION_RADIUS) {
-        this.debugRangeCircle!.circle(playerCX, playerCY, maxRange);
-        this.debugRangeCircle!.stroke({ color: 0xff8800, width: 0.5, alpha: 0.4 });
-      }
       this.debugRangeCircle!.visible = true;
     } else {
       if (this.debugRangeCircle) this.debugRangeCircle.visible = false;
@@ -143,13 +162,19 @@ export class CombatSystem {
   private performPlayerAttack() {
     const state = gameStore.getState();
     const equipped = state.equippedSlots[state.activeSlotIndex];
-    const def = equipped ? ITEM_REGISTRY[equipped] : null;
+    // Treat a slot whose item is no longer in the inventory as empty (matches the
+    // HUD, which renders such a slot blank). An empty slot performs the default
+    // unarmed melee attack rather than a dry weapon click.
+    const hasItem = equipped ? state.inventory.some((s) => s.itemId === equipped) : false;
+    const def = equipped && hasItem ? ITEM_REGISTRY[equipped] : null;
     const weaponType = def?.metadata?.weaponType;
 
     if (!def || !weaponType || weaponType === 'melee') {
       this.performMeleeAttack();
     } else if (weaponType === 'ranged') {
       this.performRangedAttack(equipped!, def);
+    } else if (weaponType === 'throwable') {
+      this.performThrowableAttack(equipped!, def);
     }
   }
 
@@ -174,6 +199,7 @@ export class CombatSystem {
       if (dist <= radius) {
         const dead = enemy.takeDamage(state.getEquippedDamage());
         this.soundSystem.playAt(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY);
+        this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
         if (dead) {
           const killed = this.enemySystem.killEnemy(i);
           this.itemSystem.dropEnemyLoot(killed);
@@ -205,7 +231,8 @@ export class CombatSystem {
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
 
-    const dir = this.getFireDirection(playerCX, playerCY);
+    const detectionRangePx = ((meta.detectionRange as number) ?? 6) * TILE_SIZE;
+    const dir = this.getFireDirection(playerCX, playerCY, detectionRangePx);
     const maxRangePx = (meta.maxRange as number) === Infinity ? 9999 : (meta.maxRange as number) * TILE_SIZE;
     const impactRadiusPx = (meta.impactRadius as number) * TILE_SIZE;
     const damage = meta.attackStat as number;
@@ -214,7 +241,45 @@ export class CombatSystem {
     this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, piercing);
   }
 
-  private getFireDirection(playerCX: number, playerCY: number): { x: number; y: number } {
+  private performThrowableAttack(itemId: string, def: typeof ITEM_REGISTRY[string]) {
+    if (!this.throwableSystem) return;
+
+    const meta = def.metadata!;
+    const cooldown = (meta.attackCooldown as number) ?? 1.0;
+    this.attackCooldownTimer = cooldown;
+
+    const state = gameStore.getState();
+    const itemCount = state.getItemCount(itemId);
+
+    if (itemCount < 1) {
+      this.soundSystem.play(EMPTY_SOUND);
+      return;
+    }
+
+    state.removeFromInventory(itemId, 1);
+
+    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+
+    const throwType = meta.throwType as string;
+
+    if (throwType === 'c4') {
+      this.throwableSystem.placeC4(playerCX, playerCY, { ...meta, sprite: def.sprite });
+      return;
+    }
+
+    const target = this.getThrowTarget(playerCX, playerCY, (meta.throwRange as number) ?? 5);
+    const enrichedMeta = { ...meta, sprite: def.sprite };
+
+    if (throwType === 'grenade') {
+      this.throwableSystem.spawnGrenade(playerCX, playerCY, target.x, target.y, enrichedMeta);
+    } else if (throwType === 'molotov') {
+      this.throwableSystem.spawnMolotov(playerCX, playerCY, target.x, target.y, enrichedMeta);
+    }
+  }
+
+  private getThrowTarget(playerCX: number, playerCY: number, maxRangeTiles: number): { x: number; y: number } {
+    const maxRange = maxRangeTiles * TILE_SIZE;
     const enemies = this.enemySystem.getEnemies();
     let closestDist = Infinity;
     let closestEnemy: { centerX: number; centerY: number } | null = null;
@@ -224,7 +289,35 @@ export class CombatSystem {
       const dx = enemy.centerX - playerCX;
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist <= RANGED_DETECTION_RADIUS && dist < closestDist) {
+      if (dist <= DEFAULT_DETECTION_RADIUS && dist < closestDist) {
+        closestDist = dist;
+        closestEnemy = enemy;
+      }
+    }
+
+    if (closestEnemy) {
+      return { x: closestEnemy.centerX, y: closestEnemy.centerY };
+    }
+
+    const facing = this.playerSystem?.getFacingDirection() ?? 'down';
+    const baseAngle = facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : facing === 'left' ? Math.PI : 0;
+    return {
+      x: playerCX + Math.cos(baseAngle) * maxRange,
+      y: playerCY + Math.sin(baseAngle) * maxRange,
+    };
+  }
+
+  private getFireDirection(playerCX: number, playerCY: number, detectionRadius: number = DEFAULT_DETECTION_RADIUS): { x: number; y: number } {
+    const enemies = this.enemySystem.getEnemies();
+    let closestDist = Infinity;
+    let closestEnemy: { centerX: number; centerY: number } | null = null;
+
+    for (const enemy of enemies) {
+      if (enemy.state === 'spawning') continue;
+      const dx = enemy.centerX - playerCX;
+      const dy = enemy.centerY - playerCY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist <= detectionRadius && dist < closestDist) {
         closestDist = dist;
         closestEnemy = enemy;
       }
@@ -295,6 +388,7 @@ export class CombatSystem {
       const enemy = enemies[i];
       const dead = enemy.takeDamage(damage);
       this.soundSystem.playAt(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY);
+      this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
       if (dead) {
         const killed = this.enemySystem.killEnemy(i);
         this.itemSystem.dropEnemyLoot(killed);

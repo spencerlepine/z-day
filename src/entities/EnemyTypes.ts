@@ -10,6 +10,20 @@ export const MAX_ENEMY_COUNT: Record<Difficulty, number> = {
   [Difficulty.LETHAL]: 99,
 };
 
+export interface SpawnWaveConfig {
+  initialCount: number;
+  batchMin: number;
+  batchMax: number;
+  intervalMin: number;
+  intervalMax: number;
+}
+
+export const SPAWN_WAVE_CONFIG: Record<Difficulty, SpawnWaveConfig> = {
+  [Difficulty.PEACEFUL]: { initialCount: 0, batchMin: 0, batchMax: 0, intervalMin: 0, intervalMax: 0 },
+  [Difficulty.DANGEROUS]: { initialCount: 3, batchMin: 1, batchMax: 3, intervalMin: 4, intervalMax: 8 },
+  [Difficulty.LETHAL]: { initialCount: 6, batchMin: 2, batchMax: 5, intervalMin: 3, intervalMax: 6 },
+};
+
 export interface EntitySounds {
   walkSound: string | null;
   attackSound: string;
@@ -57,8 +71,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
   },
   [EnemyType.BLOATER]: {
-    sprite: '/sprites/16x16-enemy/',
-    attackSprite: '/sprites/16x16-enemy/16x16 Attack-Sheet.png',
+    sprite: '/sprites/16x16-enemy-blue/',
+    attackSprite: '/sprites/16x16-enemy-blue/16x16 Attack-Sheet.png',
     sounds: {
       attackSound: '/sfx/NPC/ogre/ogre1.wav',
       hurtSound: '/sfx/NPC/ogre/ogre3.wav',
@@ -74,8 +88,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
   },
   [EnemyType.REVENANT]: {
-    sprite: '/sprites/16x16-enemy/',
-    attackSprite: '/sprites/16x16-enemy/16x16 Attack-Sheet.png',
+    sprite: '/sprites/16x16-enemy-blue/',
+    attackSprite: '/sprites/16x16-enemy-blue/16x16 Attack-Sheet.png',
     sounds: {
       attackSound: '/sfx/NPC/giant/giant1.wav',
       hurtSound: '/sfx/NPC/giant/giant4.wav',

@@ -32,6 +32,7 @@ export class Enemy {
   healthBar!: Graphics;
   path: { col: number; row: number }[] | null = null;
   pathTimer = 0;
+  walkSoundTimer = 0;
 
   constructor(id: string, typeName: string, typeDef: EnemyTypeDef, x: number, y: number) {
     this.id = id;

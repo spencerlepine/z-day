@@ -7,9 +7,12 @@ import { SoundSystem } from './SoundSystem';
 import { Enemy, EnemyState, Direction } from '../entities/Enemy';
 import {
   ENEMY_TYPES,
+  EnemyType,
   SPAWN_WEIGHTS,
   Difficulty,
   MAX_ENEMY_COUNT,
+  SPAWN_WAVE_CONFIG,
+  SpawnWaveConfig,
 } from '../entities/EnemyTypes';
 import { findPath } from '../components/Pathfinding';
 import { gameStore } from '../state/gameStore';
@@ -18,6 +21,11 @@ import { PLAYER_STATS } from '../entities/PlayerConfig';
 const SPAWN_SAFETY_RADIUS = 3;
 const WANDER_RANGE = 2;
 const PATH_RECALC_INTERVAL = 0.5;
+
+function getAnimPrefix(spritePath: string): string {
+  if (spritePath.includes('16x16-enemy-blue')) return 'enemy_blue_';
+  return 'enemy_';
+}
 
 export class EnemySystem {
   private enemies: Enemy[] = [];
@@ -28,6 +36,12 @@ export class EnemySystem {
   private worldContainer: Container;
   private nextId = 0;
   private assetsLoaded = false;
+
+  private spawnTimer = 0;
+  private nextSpawnDelay = 0;
+  private currentMaxCount = 0;
+  private currentWaveConfig: SpawnWaveConfig | null = null;
+  private currentChunkRef: MapChunk | null = null;
 
   constructor(
     animationSystem: AnimationSystem,
@@ -44,10 +58,14 @@ export class EnemySystem {
   }
 
   async init() {
-    await this.animationSystem.load('idle', '/sprites/16x16-enemy/idle.json');
-    await this.animationSystem.load('run', '/sprites/16x16-enemy/run.json');
-    await this.animationSystem.load('attack', '/sprites/16x16-enemy/attack.json');
-    await this.animationSystem.load('spawn', '/sprites/16x16-enemy/spawn.json');
+    await this.animationSystem.load('enemy_idle', '/sprites/16x16-enemy/idle.json');
+    await this.animationSystem.load('enemy_run', '/sprites/16x16-enemy/run.json');
+    await this.animationSystem.load('enemy_attack', '/sprites/16x16-enemy/attack.json');
+    await this.animationSystem.load('enemy_spawn', '/sprites/16x16-enemy/spawn.json');
+    await this.animationSystem.load('enemy_blue_idle', '/sprites/16x16-enemy-blue/idle.json');
+    await this.animationSystem.load('enemy_blue_run', '/sprites/16x16-enemy-blue/run.json');
+    await this.animationSystem.load('enemy_blue_attack', '/sprites/16x16-enemy-blue/attack.json');
+    await this.animationSystem.load('enemy_blue_spawn', '/sprites/16x16-enemy-blue/spawn.json');
     this.assetsLoaded = true;
   }
 
@@ -58,7 +76,27 @@ export class EnemySystem {
     const difficulty = (chunk as any).difficulty as string | undefined;
     const diff = (difficulty as Difficulty) || Difficulty.PEACEFUL;
     const maxCount = MAX_ENEMY_COUNT[diff] ?? 0;
+    const waveConfig = SPAWN_WAVE_CONFIG[diff];
     if (maxCount === 0) return;
+
+    this.currentMaxCount = maxCount;
+    this.currentWaveConfig = waveConfig;
+    this.currentChunkRef = chunk;
+
+    const initialCount = Math.min(waveConfig.initialCount, maxCount);
+    this.spawnBatch(chunk, initialCount);
+    this.scheduleNextSpawn();
+  }
+
+  private scheduleNextSpawn() {
+    if (!this.currentWaveConfig) return;
+    const { intervalMin, intervalMax } = this.currentWaveConfig;
+    this.spawnTimer = 0;
+    this.nextSpawnDelay = intervalMin + Math.random() * (intervalMax - intervalMin);
+  }
+
+  private spawnBatch(chunk: MapChunk, count: number) {
+    if (count <= 0) return;
 
     const openTiles = this.getOpenTiles(chunk);
     if (openTiles.length === 0) return;
@@ -74,7 +112,7 @@ export class EnemySystem {
     });
 
     const spawnPool = safeTiles.length > 0 ? safeTiles : openTiles;
-    const count = Math.min(maxCount, spawnPool.length);
+    const actual = Math.min(count, spawnPool.length);
 
     const shuffled = spawnPool.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -82,48 +120,53 @@ export class EnemySystem {
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < actual; i++) {
       const tile = shuffled[i];
-      const typeName = this.pickRandomType();
-      const typeDef = ENEMY_TYPES[typeName];
-      const id = `enemy_${this.nextId++}`;
-      const enemy = new Enemy(id, typeName, typeDef, tile.col * TILE_SIZE, tile.row * TILE_SIZE);
-
-      const initialTex = this.animationSystem.getSet('spawn')?.textures['spawn_down_0'];
-      if (initialTex) {
-        enemy.sprite = new Sprite(initialTex);
-      } else {
-        const fallback = this.animationSystem.getSet('idle')?.textures['idle_down_0'];
-        enemy.sprite = new Sprite(fallback);
-      }
-      enemy.sprite.x = enemy.x - enemy.hitboxOffsetX;
-      enemy.sprite.y = enemy.y - enemy.hitboxOffsetY;
-      this.worldContainer.addChild(enemy.sprite);
-
-      const awarenessRadius = typeDef.stats.awarenessRadius * TILE_SIZE;
-      enemy.debugRadius = new Graphics();
-      enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, awarenessRadius);
-      enemy.debugRadius.stroke({ color: 0xffff00, width: 0.5, alpha: 0.3 });
-      enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, typeDef.stats.attackRadius * TILE_SIZE);
-      enemy.debugRadius.stroke({ color: 0xff0000, width: 0.5, alpha: 0.5 });
-      enemy.debugRadius.x = enemy.x;
-      enemy.debugRadius.y = enemy.y;
-      this.worldContainer.addChild(enemy.debugRadius);
-
-      enemy.debugBox = new Graphics();
-      enemy.debugBox.rect(0, 0, enemy.hitboxW, enemy.hitboxH);
-      enemy.debugBox.stroke({ color: 0xff0000, width: 0.5 });
-      enemy.debugBox.x = enemy.x;
-      enemy.debugBox.y = enemy.y;
-      this.worldContainer.addChild(enemy.debugBox);
-
-      enemy.healthBar = new Graphics();
-      enemy.healthBar.visible = false;
-      this.worldContainer.addChild(enemy.healthBar);
-
-      this.animationSystem.play(id, 'spawn_down');
-      this.enemies.push(enemy);
+      this.spawnSingleEnemy(tile.col, tile.row);
     }
+  }
+
+  private spawnSingleEnemy(col: number, row: number) {
+    const typeName = this.pickRandomType();
+    const typeDef = ENEMY_TYPES[typeName];
+    const id = `enemy_${this.nextId++}`;
+    const enemy = new Enemy(id, typeName, typeDef, col * TILE_SIZE, row * TILE_SIZE);
+
+    const prefix = getAnimPrefix(typeDef.sprite);
+    const initialTex = this.animationSystem.getSet(`${prefix}spawn`)?.textures['spawn_down_0'];
+    if (initialTex) {
+      enemy.sprite = new Sprite(initialTex);
+    } else {
+      const fallback = this.animationSystem.getSet(`${prefix}idle`)?.textures['idle_down_0'];
+      enemy.sprite = new Sprite(fallback);
+    }
+    enemy.sprite.x = enemy.x - enemy.hitboxOffsetX;
+    enemy.sprite.y = enemy.y - enemy.hitboxOffsetY;
+    this.worldContainer.addChild(enemy.sprite);
+
+    const awarenessRadius = typeDef.stats.awarenessRadius * TILE_SIZE;
+    enemy.debugRadius = new Graphics();
+    enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, awarenessRadius);
+    enemy.debugRadius.stroke({ color: 0xffff00, width: 0.5, alpha: 0.3 });
+    enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, typeDef.stats.attackRadius * TILE_SIZE);
+    enemy.debugRadius.stroke({ color: 0xff0000, width: 0.5, alpha: 0.5 });
+    enemy.debugRadius.x = enemy.x;
+    enemy.debugRadius.y = enemy.y;
+    this.worldContainer.addChild(enemy.debugRadius);
+
+    enemy.debugBox = new Graphics();
+    enemy.debugBox.rect(0, 0, enemy.hitboxW, enemy.hitboxH);
+    enemy.debugBox.stroke({ color: 0xff0000, width: 0.5 });
+    enemy.debugBox.x = enemy.x;
+    enemy.debugBox.y = enemy.y;
+    this.worldContainer.addChild(enemy.debugBox);
+
+    enemy.healthBar = new Graphics();
+    enemy.healthBar.visible = false;
+    this.worldContainer.addChild(enemy.healthBar);
+
+    this.animationSystem.play(id, 'spawn_down', `${prefix}spawn`);
+    this.enemies.push(enemy);
   }
 
   clearAll() {
@@ -134,6 +177,11 @@ export class EnemySystem {
       this.worldContainer.removeChild(enemy.healthBar);
     }
     this.enemies = [];
+    this.spawnTimer = 0;
+    this.nextSpawnDelay = 0;
+    this.currentWaveConfig = null;
+    this.currentChunkRef = null;
+    this.currentMaxCount = 0;
   }
 
   getEnemies(): Enemy[] {
@@ -141,6 +189,17 @@ export class EnemySystem {
   }
 
   update(dt: number) {
+    if (this.currentWaveConfig && this.currentChunkRef && this.enemies.length < this.currentMaxCount) {
+      this.spawnTimer += dt;
+      if (this.spawnTimer >= this.nextSpawnDelay) {
+        const { batchMin, batchMax } = this.currentWaveConfig;
+        const batchSize = batchMin + Math.floor(Math.random() * (batchMax - batchMin + 1));
+        const remaining = this.currentMaxCount - this.enemies.length;
+        this.spawnBatch(this.currentChunkRef, Math.min(batchSize, remaining));
+        this.scheduleNextSpawn();
+      }
+    }
+
     const playerState = gameStore.getState();
     const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
@@ -217,9 +276,10 @@ export class EnemySystem {
       return;
     }
 
+    const prefix = getAnimPrefix(enemy.typeDef.sprite);
     const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
     const animKey = `idle_${lookupDir}`;
-    this.animationSystem.play(enemy.id, animKey);
+    this.animationSystem.play(enemy.id, animKey, `${prefix}idle`);
     const tex = this.animationSystem.update(enemy.id, dt);
     if (tex) enemy.sprite.texture = tex;
     this.applyMirror(enemy);
@@ -253,16 +313,17 @@ export class EnemySystem {
     this.setDirectionFromVelocity(enemy, nx, ny);
     this.moveWithCollision(enemy, vx, vy, colliders);
 
+    const prefix = getAnimPrefix(enemy.typeDef.sprite);
     const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
-    this.animationSystem.play(enemy.id, `run_${lookupDir}`);
+    this.animationSystem.play(enemy.id, `run_${lookupDir}`, `${prefix}run`);
     const tex = this.animationSystem.update(enemy.id, dt);
     if (tex) enemy.sprite.texture = tex;
     this.applyMirror(enemy);
 
     if (enemy.typeDef.sounds.walkSound) {
-      enemy.stateTimer += dt;
-      if (enemy.stateTimer >= 0.4) {
-        enemy.stateTimer = 0;
+      enemy.walkSoundTimer += dt;
+      if (enemy.walkSoundTimer >= 2.5) {
+        enemy.walkSoundTimer = 0;
         this.soundSystem.play(enemy.typeDef.sounds.walkSound);
       }
     }
@@ -332,16 +393,17 @@ export class EnemySystem {
     this.setDirectionFromVelocity(enemy, nx, ny);
     this.moveWithCollision(enemy, vx, vy, colliders);
 
+    const prefix = getAnimPrefix(enemy.typeDef.sprite);
     const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
-    this.animationSystem.play(enemy.id, `run_${lookupDir}`);
+    this.animationSystem.play(enemy.id, `run_${lookupDir}`, `${prefix}run`);
     const tex = this.animationSystem.update(enemy.id, dt);
     if (tex) enemy.sprite.texture = tex;
     this.applyMirror(enemy);
 
     if (enemy.typeDef.sounds.walkSound) {
-      enemy.stateTimer += dt;
-      if (enemy.stateTimer >= 0.4) {
-        enemy.stateTimer = 0;
+      enemy.walkSoundTimer += dt;
+      if (enemy.walkSoundTimer >= 2.5) {
+        enemy.walkSoundTimer = 0;
         this.soundSystem.play(enemy.typeDef.sounds.walkSound);
       }
     }
@@ -350,8 +412,9 @@ export class EnemySystem {
   private updateAttack(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
     enemy.stateTimer += dt;
 
+    const prefix = getAnimPrefix(enemy.typeDef.sprite);
     const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
-    this.animationSystem.play(enemy.id, `attack_${lookupDir}`);
+    this.animationSystem.play(enemy.id, `attack_${lookupDir}`, `${prefix}attack`);
     const tex = this.animationSystem.update(enemy.id, dt);
     if (tex) enemy.sprite.texture = tex;
     this.applyMirror(enemy);
@@ -438,7 +501,7 @@ export class EnemySystem {
     return this.camera.isVisible(enemy.x - margin, enemy.y - margin, enemy.hitboxW + margin * 2, enemy.hitboxH + margin * 2);
   }
 
-  private pickRandomType(): string {
+  private pickRandomType(): EnemyType {
     const r = Math.random();
     let cumulative = 0;
     for (const entry of SPAWN_WEIGHTS) {

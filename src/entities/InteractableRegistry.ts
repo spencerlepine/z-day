@@ -17,9 +17,11 @@ export interface InteractableDef {
   requiresKey?: string;
   interactAction: 'attack' | 'back';
   lootTable?: LootEntry[];
-  // TODO: replace fallback colors with real sprites
+  closedSprite: string;
+  openSprite: string;
   closedColor: number;
   openColor: number;
+  tileHeight: number; // 1 = 16x16, 2 = 16x32
   interactSound: string;
 }
 
@@ -38,8 +40,11 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     breakable: false,
     disappearsOnInteract: false,
     interactAction: 'back',
+    closedSprite: '/sprites/interactables/door-closed.png',
+    openSprite: '/sprites/interactables/door-open.png',
     closedColor: 0x8b4513,
     openColor: 0x5c3310,
+    tileHeight: 1,
     interactSound: '/sfx/interact/door-open.wav',
   },
   wooden_door: {
@@ -47,8 +52,11 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     breakable: true,
     disappearsOnInteract: true,
     interactAction: 'attack',
+    closedSprite: '/sprites/interactables/wooden-door-closed.png',
+    openSprite: '/sprites/interactables/wooden-door-broken.png',
     closedColor: 0xa0522d,
     openColor: 0x654321,
+    tileHeight: 1,
     interactSound: '/sfx/interact/wood-break.wav',
   },
   metal_box: {
@@ -62,8 +70,11 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: 'bandage', chance: 0.4, minQuantity: 1, maxQuantity: 3 },
       { itemId: 'pistol', chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
+    closedSprite: '/sprites/interactables/metal-box-closed.png',
+    openSprite: '/sprites/interactables/metal-box-open.png',
     closedColor: 0x556b2f,
     openColor: 0x3b4a23,
+    tileHeight: 1,
     interactSound: '/sfx/interact/chest-open.wav',
   },
   barrel: {
@@ -75,8 +86,11 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: 'bread', chance: 0.3, minQuantity: 1, maxQuantity: 2 },
       { itemId: 'ammo', chance: 0.2, minQuantity: 5, maxQuantity: 10 },
     ],
+    closedSprite: '/sprites/interactables/barrel-closed.png',
+    openSprite: '/sprites/interactables/barrel-broken.png',
     closedColor: 0x8b6914,
     openColor: 0x5c4a0e,
+    tileHeight: 1,
     interactSound: '/sfx/interact/barrel-break.wav',
   },
 };

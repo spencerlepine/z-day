@@ -217,7 +217,7 @@ async function boot() {
             },
             async (mapId) => {
               const newChunk = await mapSystem.loadChunk(mapId);
-              if (!newChunk) return;
+              if (!newChunk) return undefined;
               mapSystem.buildChunk(mapLayer, newChunk);
               if (newChunk.interactables) {
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
@@ -235,6 +235,7 @@ async function boot() {
               );
               worldContainer.x = -camera.x * SCALE;
               worldContainer.y = -camera.y * SCALE;
+              return { name: newChunk.name, difficulty: newChunk.difficulty };
             },
           );
           break;

@@ -20,7 +20,7 @@ export interface AnimationSet {
 
 export class AnimationSystem {
   private sets = new Map<string, AnimationSet>();
-  private states = new Map<string, { animation: string; elapsed: number; frameIndex: number }>();
+  private states = new Map<string, { animation: string; setName: string; elapsed: number; frameIndex: number }>();
   private frameDuration = 0.12;
 
   async load(name: string, jsonPath: string) {
@@ -51,18 +51,18 @@ export class AnimationSystem {
     return this.sets.get(name);
   }
 
-  play(entityId: string, animation: string) {
+  play(entityId: string, animation: string, setName?: string) {
     const current = this.states.get(entityId);
     if (current?.animation === animation) return;
-    this.states.set(entityId, { animation, elapsed: 0, frameIndex: 0 });
+    const resolvedSet = setName ?? animation.split('_')[0];
+    this.states.set(entityId, { animation, setName: resolvedSet, elapsed: 0, frameIndex: 0 });
   }
 
   update(entityId: string, dt: number): Texture | null {
     const state = this.states.get(entityId);
     if (!state) return null;
 
-    const setName = state.animation.split('_')[0];
-    const set = this.sets.get(setName);
+    const set = this.sets.get(state.setName);
     if (!set) return null;
 
     const maxFrames = set.frameCounts[state.animation];

@@ -5,7 +5,7 @@
  * their lifecycle (render, collide, interact, mark done). Exposes colliders for
  * PlayerSystem to check during movement.
  */
-import { Container, Sprite, Texture } from 'pixi.js';
+import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { TILE_SIZE } from '../constants';
 import { INTERACTABLE_DEFS, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
@@ -33,6 +33,7 @@ export class InteractableSystem {
   private cachedColliders: AABB[] = [];
   private cachedDoors: { x: number; y: number; destination: string }[] = [];
   private dirty = true;
+  private textureCache = new Map<string, Texture>();
 
   constructor(worldContainer: Container, input: Input, soundSystem: SoundSystem, itemSystem: ItemSystem) {
     this.worldContainer = worldContainer;
@@ -49,18 +50,19 @@ export class InteractableSystem {
       const def = INTERACTABLE_DEFS[instance.type];
       if (!def) continue;
 
-      const persistKey = `${mapId}_${instance.id}`;
       const alreadyInteracted = state.isInteracted(mapId, instance.id);
 
       if (alreadyInteracted && def.disappearsOnInteract) continue;
 
+      const spritePath = alreadyInteracted ? def.openSprite : def.closedSprite;
       const sprite = new Sprite(Texture.WHITE);
       sprite.width = TILE_SIZE;
-      sprite.height = TILE_SIZE;
+      sprite.height = TILE_SIZE * def.tileHeight;
       sprite.tint = alreadyInteracted ? def.openColor : def.closedColor;
       sprite.x = instance.x * TILE_SIZE;
-      sprite.y = instance.y * TILE_SIZE;
+      sprite.y = instance.y * TILE_SIZE - (def.tileHeight - 1) * TILE_SIZE;
       this.worldContainer.addChild(sprite);
+      this.loadSpriteTexture(spritePath, sprite);
 
       this.active.push({
         mapId,
@@ -158,7 +160,7 @@ export class InteractableSystem {
     if (def.disappearsOnInteract) {
       this.worldContainer.removeChild(entry.sprite);
     } else {
-      entry.sprite.tint = def.openColor;
+      this.loadSpriteTexture(def.openSprite, entry.sprite);
     }
 
   }
@@ -191,5 +193,25 @@ export class InteractableSystem {
       });
     }
     this.dirty = false;
+  }
+
+  private async loadSpriteTexture(path: string, sprite: Sprite) {
+    const cached = this.textureCache.get(path);
+    if (cached) {
+      sprite.texture = cached;
+      sprite.tint = 0xffffff;
+      return;
+    }
+    try {
+      const texture = await Assets.load(path);
+      if (texture && texture !== Texture.EMPTY) {
+        texture.source.scaleMode = 'nearest';
+        this.textureCache.set(path, texture);
+        sprite.texture = texture;
+        sprite.tint = 0xffffff;
+      }
+    } catch {
+      // keep fallback color
+    }
   }
 }

@@ -5,7 +5,7 @@
  * Slot contents are references to items in the inventory array.
  */
 import { gameStore } from '../state/gameStore';
-import { ITEM_REGISTRY, ITEM_COLORS } from '../entities/ItemRegistry';
+import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { Input } from '../components/Input';
 
 export class HudSlotBar {
@@ -128,9 +128,8 @@ export class HudSlotBar {
         continue;
       }
 
-      const color = ITEM_COLORS[itemId] || '#555';
       let html = keySpan;
-      html += `<div class="hud-item-icon" style="background:${color}"><img src="${def.sprite}" alt="${def.name}" onerror="this.style.display='none'"></div>`;
+      html += `<div class="hud-item-icon"><img src="${def.sprite}" alt="${def.name}"></div>`;
       if (def.stackable && invSlot.quantity > 1) {
         html += `<span class="qty-badge">${invSlot.quantity}</span>`;
       }

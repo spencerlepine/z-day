@@ -26,44 +26,7 @@ export interface InventorySlot {
 
 const MAX_INVENTORY_SLOTS = 40;
 
-export interface GameState {
-  health: number;
-  maxHealth: number;
-  currentMap: string;
-  playerPosition: { x: number; y: number };
-  inventory: InventorySlot[];
-  equippedSlots: (string | null)[];
-  activeSlotIndex: number;
-  interactedEntities: Record<string, boolean>;
-  visitedLocations: Record<string, boolean>;
-  modifyHealth: (amount: number) => void;
-  addToInventory: (itemId: string, quantity?: number) => boolean;
-  removeFromInventory: (itemId: string, quantity?: number) => boolean;
-  getItemCount: (itemId: string) => number;
-  hasItem: (itemId: string) => boolean;
-  consumeItem: (itemId: string) => boolean;
-  dropAllDroppable: () => void;
-  updatePosition: (coords: { x: number; y: number }) => void;
-  setCurrentMap: (mapId: string) => void;
-  equipToSlot: (itemId: string) => void;
-  unequipSlot: (slotIndex: number) => void;
-  cycleActiveSlot: (direction: -1 | 1) => void;
-  getEquippedDamage: () => number;
-  markLocationVisited: (mapId: string) => void;
-  isLocationVisited: (mapId: string) => boolean;
-  markInteracted: (mapId: string, entityId: string) => void;
-  isInteracted: (mapId: string, entityId: string) => boolean;
-}
-
-export const gameStore = createStore<GameState>()(
-  persist(
-    (set, get) => ({
-      health: PLAYER_STATS.health,
-      maxHealth: PLAYER_STATS.health,
-      currentMap: 'overworld_0_0',
-      playerPosition: { x: 96, y: 128 },
-      // TEMP-TODO: dev testing - remove hardcoded items before release
-      inventory: [
+const DEV_TESTING_INVENTORY = [
         { itemId: 'crowbar', quantity: 1 },
         { itemId: 'bandage', quantity: 5 },
         { itemId: 'bread', quantity: 3 },
@@ -84,7 +47,47 @@ export const gameStore = createStore<GameState>()(
         { itemId: 'molotov', quantity: 2 },
         { itemId: 'grenade', quantity: 1 },
         { itemId: 'fuelCan', quantity: 3 },
-      ],
+];
+
+export interface GameState {
+  health: number;
+  maxHealth: number;
+  currentMap: string;
+  playerPosition: { x: number; y: number };
+  inventory: InventorySlot[];
+  equippedSlots: (string | null)[];
+  activeSlotIndex: number;
+  interactedEntities: Record<string, boolean>;
+  visitedLocations: Record<string, boolean>;
+  modifyHealth: (amount: number) => void;
+  addToInventory: (itemId: string, quantity?: number) => boolean;
+  removeFromInventory: (itemId: string, quantity?: number) => boolean;
+  getItemCount: (itemId: string) => number;
+  hasItem: (itemId: string) => boolean;
+  consumeItem: (itemId: string) => boolean;
+  dropAllDroppable: () => void;
+  resetInventoryDev: () => void;
+  updatePosition: (coords: { x: number; y: number }) => void;
+  setCurrentMap: (mapId: string) => void;
+  equipToSlot: (itemId: string) => void;
+  unequipSlot: (slotIndex: number) => void;
+  cycleActiveSlot: (direction: -1 | 1) => void;
+  getEquippedDamage: () => number;
+  markLocationVisited: (mapId: string) => void;
+  isLocationVisited: (mapId: string) => boolean;
+  markInteracted: (mapId: string, entityId: string) => void;
+  isInteracted: (mapId: string, entityId: string) => boolean;
+}
+
+export const gameStore = createStore<GameState>()(
+  persist(
+    (set, get) => ({
+      health: PLAYER_STATS.health,
+      maxHealth: PLAYER_STATS.health,
+      currentMap: 'overworld_0_0',
+      playerPosition: { x: 96, y: 128 },
+      // TEMP-TODO: dev testing - remove hardcoded items before release
+      inventory: DEV_TESTING_INVENTORY,
       equippedSlots: ['crowbar', null, null, null, null],
       activeSlotIndex: 0,
       interactedEntities: {},
@@ -188,6 +191,10 @@ export const gameStore = createStore<GameState>()(
           return def && !def.droppable;
         });
         set({ inventory: kept });
+      },
+
+      resetInventoryDev: () => {
+        set({ inventory: DEV_TESTING_INVENTORY, equippedSlots: ['crowbar', null, null, null, null] });
       },
 
       updatePosition: (coords) => set({ playerPosition: coords }),

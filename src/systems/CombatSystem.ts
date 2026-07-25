@@ -1,11 +1,11 @@
 import { Input } from '../components/Input';
-import { SoundSystem } from './SoundSystem';
-import { EnemySystem } from './EnemySystem';
-import { AnimationSystem } from './AnimationSystem';
-import { ItemSystem } from './ItemSystem';
-import { PLAYER_STATS, PLAYER_SOUNDS } from '../entities/PlayerConfig';
-import { gameStore } from '../state/gameStore';
 import { TILE_SIZE } from '../constants';
+import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
+import { gameStore } from '../state/gameStore';
+import { AnimationSystem } from './AnimationSystem';
+import { EnemySystem } from './EnemySystem';
+import { ItemSystem } from './ItemSystem';
+import { SoundSystem } from './SoundSystem';
 
 export class CombatSystem {
   private input: Input;
@@ -96,6 +96,7 @@ export class CombatSystem {
     const state = gameStore.getState();
     state.modifyHealth(state.maxHealth);
     state.updatePosition({ x: 96, y: 128 });
+    state.resetInventoryDev();  // TODO-TEMPORARY: repopulate inventory for testing (remove before release)
     this.onPlayerDeath();
   }
 }

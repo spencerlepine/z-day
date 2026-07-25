@@ -36,6 +36,7 @@ export interface MapLayer {
 
 export interface MapChunk {
   id: string;
+  name?: string;
   width: number;
   height: number;
   tileSize: number;

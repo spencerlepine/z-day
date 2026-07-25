@@ -26,21 +26,6 @@ const PICKUP_RADIUS = 24;
 const PICKUP_COOLDOWN = 0.2;
 const CONSUME_COOLDOWN = 0.5;
 
-const ITEM_COLORS: Record<string, number> = {
-  crowbar: 0x888888,
-  bread: 0xdda855,
-  ammo: 0xcccc33,
-  barbwire: 0x666666,
-  shotgun: 0x554433,
-  pistol: 0x333333,
-  grenade: 0x336633,
-  molotov: 0xff6633,
-  doorKey: 0xffdd00,
-  fuelCan: 0xcc3333,
-  syringe: 0x33cccc,
-  c4: 0xff3333,
-};
-
 export class ItemSystem {
   private groundItems: GroundItem[] = [];
   private worldContainer: Container;
@@ -217,9 +202,9 @@ export class ItemSystem {
   private spawnGroundItem(itemId: string, quantity: number, x: number, y: number) {
     const texture = this.getOrCreateTexture(itemId);
     const sprite = new Sprite(texture);
-    sprite.width = 8;
-    sprite.height = 8;
-    sprite.tint = ITEM_COLORS[itemId] ?? 0xffffff;
+    sprite.width = 12;
+    sprite.height = 12;
+    sprite.tint = 0xffffff;
     sprite.x = x;
     sprite.y = y;
     this.worldContainer.addChild(sprite);
@@ -244,6 +229,7 @@ export class ItemSystem {
     try {
       const texture = await Assets.load(def.sprite);
       if (texture && texture !== Texture.EMPTY) {
+        texture.source.scaleMode = 'nearest';
         this.textureCache.set(itemId, texture);
         sprite.texture = texture;
       }

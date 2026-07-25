@@ -5,7 +5,7 @@
  * When cursor moves below visible area, viewport shifts down (and vice versa).
  */
 import { gameStore } from '../state/gameStore';
-import { ITEM_REGISTRY, ITEM_COLORS } from '../entities/ItemRegistry';
+import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { Input } from '../components/Input';
 
 const GRID_COLS = 5;
@@ -148,11 +148,13 @@ export class InventoryMenu {
 
         if (slot) {
           const def = ITEM_REGISTRY[slot.itemId];
-          const color = ITEM_COLORS[slot.itemId] || '#555';
           const qtyBadge = def && def.stackable && slot.quantity > 1
             ? `<span class="qty-badge">${slot.quantity}</span>` : '';
-          const icon = `<div class="item-icon" style="background:${color}"><img src="${def?.sprite}" alt="${def?.name}" onerror="this.style.display='none'"></div>`;
-          gridHtml += `<div class="${cls}">${icon}${qtyBadge}</div>`;
+          const icon = `<div class="item-icon"><img src="${def?.sprite}" alt="${def?.name}"></div>`;
+          const rarity = def?.metadata?.rarity;
+          const outline = rarity && rarity !== 'common'
+            ? `<img class="rarity-outline" src="/sprites/items/outline-${rarity}.png">` : '';
+          gridHtml += `<div class="${cls}">${icon}${outline}${qtyBadge}</div>`;
         } else {
           gridHtml += `<div class="${cls}"></div>`;
         }
@@ -196,8 +198,7 @@ export class InventoryMenu {
       const cls = 'inv-slot-entry' + (isActive ? ' active' : '');
       if (itemId) {
         const def = ITEM_REGISTRY[itemId];
-        const color = ITEM_COLORS[itemId] || '#555';
-        const icon = `<div class="item-icon small" style="background:${color}"><img src="${def?.sprite}" alt="${def?.name}" onerror="this.style.display='none'"></div>`;
+        const icon = `<div class="item-icon small"><img src="${def?.sprite}" alt="${def?.name}"></div>`;
         slotsHtml += `<div class="${cls}">${icon}<span>${i + 1}</span></div>`;
       } else {
         slotsHtml += `<div class="${cls}"><span>${i + 1}</span></div>`;
@@ -287,6 +288,14 @@ export class InventoryMenu {
         width: 100%;
         height: 100%;
         image-rendering: pixelated;
+      }
+      .inv-cell .rarity-outline {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        pointer-events: none;
       }
       .inv-cell .qty-badge {
         position: absolute;

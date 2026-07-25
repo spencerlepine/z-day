@@ -163,22 +163,6 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
 };
 
-// TODO: replace fallback colors with real sprite images
-export const ITEM_COLORS: Record<string, string> = {
-  crowbar: '#888888',
-  bandage: '#eeeeee',
-  bread: '#dda855',
-  ammo: '#cccc33',
-  barbwire: '#666666',
-  shotgun: '#554433',
-  pistol: '#333333',
-  grenade: '#336633',
-  molotov: '#ff6633',
-  doorKey: '#ffdd00',
-  fuelCan: '#cc3333',
-  syringe: '#33cccc',
-  c4: '#ff3333',
-};
 
 export const ENEMY_LOOT_TABLES: Record<EnemyType, LootEntry[]> = {
   [EnemyType.SHAMBLER]: [

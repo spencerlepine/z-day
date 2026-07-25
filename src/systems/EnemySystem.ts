@@ -1,3 +1,19 @@
+/**
+ * EnemySystem — spawning, AI state machine, pathfinding, and death for enemies.
+ *
+ * Spawn Strategy:
+ *  - Each chunk declares a Difficulty; this selects max enemy count and wave config.
+ *  - Initial batch spawns on chunk load, then periodic waves fill to max.
+ *  - Enemies spawn on open tiles outside a safety radius around the player.
+ *
+ * AI State Machine (per enemy): spawning → idle ↔ wander ↔ chase → attack → chase
+ *  - idle: waits, transitions to wander after random duration or chase if player is near
+ *  - wander: moves to random nearby tile, returns to idle on arrival
+ *  - chase: A* pathfinding toward player, recalculated every 0.5s
+ *  - attack: plays attack anim, deals damage, then returns to chase
+ *
+ * Only enemies near the camera are updated (performance cull).
+ */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { AnimationSystem } from './AnimationSystem';
 import { MapSystem, MapChunk } from './MapSystem';
@@ -73,8 +89,7 @@ export class EnemySystem {
     this.clearAll();
     if (!this.assetsLoaded) return;
 
-    const difficulty = (chunk as any).difficulty as string | undefined;
-    const diff = (difficulty as Difficulty) || Difficulty.PEACEFUL;
+    const diff = chunk.difficulty ?? Difficulty.SAFE;
     const maxCount = MAX_ENEMY_COUNT[diff] ?? 0;
     const waveConfig = SPAWN_WAVE_CONFIG[diff];
     if (maxCount === 0) return;
@@ -247,6 +262,15 @@ export class EnemySystem {
       } else {
         enemy.healthBar.visible = false;
       }
+
+      if (enemy.typeDef.sounds.idleSound && enemy.state !== 'spawning') {
+        enemy.idleSoundTimer -= dt;
+        if (enemy.idleSoundTimer <= 0) {
+          this.soundSystem.playAt(enemy.typeDef.sounds.idleSound, enemy.centerX, enemy.centerY);
+          const [min, max] = enemy.typeDef.sounds.idleSoundInterval;
+          enemy.idleSoundTimer = min + Math.random() * (max - min);
+        }
+      }
     }
   }
 
@@ -324,7 +348,7 @@ export class EnemySystem {
       enemy.walkSoundTimer += dt;
       if (enemy.walkSoundTimer >= 2.5) {
         enemy.walkSoundTimer = 0;
-        this.soundSystem.play(enemy.typeDef.sounds.walkSound);
+        this.soundSystem.playAt(enemy.typeDef.sounds.walkSound, enemy.centerX, enemy.centerY);
       }
     }
   }
@@ -404,7 +428,7 @@ export class EnemySystem {
       enemy.walkSoundTimer += dt;
       if (enemy.walkSoundTimer >= 2.5) {
         enemy.walkSoundTimer = 0;
-        this.soundSystem.play(enemy.typeDef.sounds.walkSound);
+        this.soundSystem.playAt(enemy.typeDef.sounds.walkSound, enemy.centerX, enemy.centerY);
       }
     }
   }
@@ -422,7 +446,7 @@ export class EnemySystem {
     if (enemy.stateTimer >= 0.08) {
       if (enemy.attackCooldownTimer <= 0) {
         gameStore.getState().modifyHealth(-enemy.typeDef.stats.attack);
-        this.soundSystem.play(enemy.typeDef.sounds.attackSound);
+        this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
         enemy.attackCooldownTimer = enemy.typeDef.stats.attackCooldown;
       }
       this.transition(enemy, 'chase');

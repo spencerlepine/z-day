@@ -1,3 +1,10 @@
+/**
+ * MapMenu — full-screen map overlay showing discovered locations as a node graph.
+ *
+ * Locations are pins on a stylized island shape, connected by dashed paths.
+ * Unvisited locations show as "?" until the player enters the chunk.
+ * D-pad navigates between pins; difficulty color outlines shown for loaded chunks.
+ */
 import { Input } from '../components/Input';
 import { MapSystem } from '../systems/MapSystem';
 import { gameStore } from '../state/gameStore';

@@ -1,3 +1,13 @@
+/**
+ * CombatSystem — player attack execution, damage resolution, and death handling.
+ *
+ * Attack: radius-based AoE centered on player. Hits all non-spawning enemies within range.
+ * Damage uses the equipped weapon's attackStat (or base player damage if unarmed).
+ * Killed enemies are removed and their loot table is rolled via ItemSystem.
+ *
+ * Death: when player health reaches 0, drops all droppable inventory items on the ground,
+ * respawns at the current chunk's spawn point, and restores full health.
+ */
 import { Input } from '../components/Input';
 import { TILE_SIZE } from '../constants';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
@@ -5,6 +15,7 @@ import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
 import { EnemySystem } from './EnemySystem';
 import { ItemSystem } from './ItemSystem';
+import { MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
 
 export class CombatSystem {
@@ -13,6 +24,7 @@ export class CombatSystem {
   private enemySystem: EnemySystem;
   private animationSystem: AnimationSystem;
   private itemSystem: ItemSystem;
+  private mapSystem: MapSystem;
   private attackCooldownTimer = 0;
   private isAttacking = false;
   private attackAnimTimer = 0;
@@ -24,6 +36,7 @@ export class CombatSystem {
     enemySystem: EnemySystem,
     animationSystem: AnimationSystem,
     itemSystem: ItemSystem,
+    mapSystem: MapSystem,
     onPlayerDeath: () => void,
   ) {
     this.input = input;
@@ -31,6 +44,7 @@ export class CombatSystem {
     this.enemySystem = enemySystem;
     this.animationSystem = animationSystem;
     this.itemSystem = itemSystem;
+    this.mapSystem = mapSystem;
     this.onPlayerDeath = onPlayerDeath;
   }
 
@@ -82,7 +96,7 @@ export class CombatSystem {
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= radius) {
         const dead = enemy.takeDamage(state.getEquippedDamage());
-        this.soundSystem.play(enemy.typeDef.sounds.hurtSound);
+        this.soundSystem.playAt(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY);
         if (dead) {
           const killed = this.enemySystem.killEnemy(i);
           this.itemSystem.dropEnemyLoot(killed);
@@ -94,9 +108,12 @@ export class CombatSystem {
   private handlePlayerDeath() {
     this.itemSystem.dropPlayerItems();
     const state = gameStore.getState();
+    const chunk = this.mapSystem.getChunk(state.currentMap);
+    const spawnX = chunk ? chunk.spawnX * TILE_SIZE : 96;
+    const spawnY = chunk ? chunk.spawnY * TILE_SIZE : 128;
     state.modifyHealth(state.maxHealth);
-    state.updatePosition({ x: 96, y: 128 });
-    state.resetInventoryDev();  // TODO-TEMPORARY: repopulate inventory for testing (remove before release)
+    state.updatePosition({ x: spawnX, y: spawnY });
+    state.resetInventoryDev(); // TODO-TEMP: hard-coded for dev testing
     this.onPlayerDeath();
   }
 }

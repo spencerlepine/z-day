@@ -1,9 +1,20 @@
-export type Difficulty = 'safe' | 'moderate' | 'dangerous';
+/**
+ * MapData — static world graph data for the map menu UI.
+ *
+ * Defines pin positions (as % of the map container) and connections between locations.
+ * DIFFICULTY_COLORS maps each difficulty tier to a display color.
+ */
+import { Difficulty } from '../entities/EnemyTypes';
+
+export { Difficulty };
 
 export const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  safe: '#44cc44',
-  moderate: '#ccaa22',
-  dangerous: '#cc3333',
+  [Difficulty.SAFE]: '#44cc44',
+  [Difficulty.MODERATE]: '#ccaa22',
+  [Difficulty.DANGEROUS]: '#cc6622',
+  [Difficulty.HOSTILE]: '#cc3333',
+  [Difficulty.NIGHTMARE]: '#aa11aa',
+  [Difficulty.HELL]: '#ff0000',
 };
 
 export interface MapLocation {

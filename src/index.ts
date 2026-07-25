@@ -93,7 +93,7 @@ async function boot() {
     interactableSystem.spawnForChunk(chunk.id, chunk.interactables);
   }
 
-  const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, itemSystem, () => {
+  const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, itemSystem, mapSystem, () => {
     itemSystem.clearAll();
     const currentChunk = mapSystem.getChunk(gameStore.getState().currentMap);
     if (currentChunk) enemySystem.spawnForChunk(currentChunk);

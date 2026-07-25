@@ -1,3 +1,11 @@
+/**
+ * PlayerSystem — movement, animation, collision, and camera tracking for the player.
+ *
+ * Reads input vector each frame, applies speed, resolves AABB collision against
+ * tile colliders and entity colliders (interactables). Updates the Zustand store
+ * position, drives animation state (idle/run/attack × direction), and syncs the
+ * camera to keep the player centered.
+ */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';

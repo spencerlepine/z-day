@@ -8,5 +8,6 @@ declare module 'howler' {
     constructor(options: HowlOptions);
     play(): number;
     stop(): void;
+    volume(vol: number, id?: number): this;
   }
 }

@@ -26,6 +26,7 @@
  * there is no per-tile atlas JSON to maintain.
  */
 import { Container, Sprite } from 'pixi.js';
+import { Difficulty } from '../entities/EnemyTypes';
 import { MapInteractable } from '../entities/InteractableRegistry';
 import { TilesetSystem } from './TilesetSystem';
 
@@ -40,7 +41,7 @@ export interface MapChunk {
   width: number;
   height: number;
   tileSize: number;
-  difficulty?: string;
+  difficulty?: Difficulty;
   spawnX: number;
   spawnY: number;
   tilesets: string[];

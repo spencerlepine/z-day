@@ -1,3 +1,11 @@
+/**
+ * Pathfinding — A* grid search for enemy chase behavior.
+ *
+ * 4-directional (no diagonals). Uses Manhattan distance heuristic.
+ * Returns an ordered array of tile coordinates from start to end, or null if
+ * no path exists. Called by EnemySystem every PATH_RECALC_INTERVAL seconds per
+ * chasing enemy.
+ */
 const DIRS = [
   { dx: 0, dy: -1 },
   { dx: 1, dy: 0 },

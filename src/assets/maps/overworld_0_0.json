@@ -4,7 +4,7 @@
   "width": 40,
   "height": 30,
   "tileSize": 16,
-  "difficulty": "peaceful",
+  "difficulty": "safe",
   "spawnX": 6,
   "spawnY": 9,
   "tilesets": ["terrain", "buildings", "roofs"],

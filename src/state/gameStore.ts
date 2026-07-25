@@ -26,6 +26,7 @@ export interface InventorySlot {
 
 const MAX_INVENTORY_SLOTS = 40;
 
+// TODO-TEMP: hard-coded for dev testing
 const DEV_TESTING_INVENTORY = [
         { itemId: 'crowbar', quantity: 1 },
         { itemId: 'bandage', quantity: 5 },
@@ -86,8 +87,7 @@ export const gameStore = createStore<GameState>()(
       maxHealth: PLAYER_STATS.health,
       currentMap: 'overworld_0_0',
       playerPosition: { x: 96, y: 128 },
-      // TEMP-TODO: dev testing - remove hardcoded items before release
-      inventory: DEV_TESTING_INVENTORY,
+      inventory: DEV_TESTING_INVENTORY, // TODO-TEMP: hard-coded for dev testing
       equippedSlots: ['crowbar', null, null, null, null],
       activeSlotIndex: 0,
       interactedEntities: {},

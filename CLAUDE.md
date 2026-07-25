@@ -28,7 +28,7 @@ This document serves as the high-level roadmap and architectural index for the 2
 * **Perspective:** Strict 2D tile-based top-down perspective.
 * **Sprite Sheets:** To optimize GPU draw calls and network overhead, individual tiles and character frames are compiled into unified image textures paired with tracking coordinate `.json` files.
 * **Animations:** Character instances maintain state machine tracking for dynamic visual variations (e.g., `idle`, `running`, `attack`).
-* **Audio Ecosystem:** Positional, loopable background music and low-latency triggerable sound effects (SFX) tied directly to engine events.
+* **Audio Ecosystem:** Low-latency triggerable sound effects (SFX) tied directly to engine events via Howler.js with lazy-loaded audio caching.
 
 ### B. World Map & Navigation Mechanics
 * **Hardcoded Tilesets:** Grid layouts and texture assignments are explicit configurations defined programmatically by the developer.
@@ -63,56 +63,22 @@ Modal input: In gameplay mode, d-pad moves the player. In inventory mode, d-pad 
 
 ## 4. Player Mechanics & State Specifications
 
-### A. State Blueprint (Zustand Implementation)
-The local machine state captures physical progression, inventory snapshots, and vital matrices securely.
+### A. State Blueprint (Zustand Vanilla Store)
+The game state uses `createStore` from `zustand/vanilla` (no React dependency) with localStorage persistence under key `"rpg-game-state"`.
 
-```javascript
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-
-export const useGameStore = create(
-persist(
-(set) => ({
-// Player Vitals
-health: 100,
-maxHealth: 100,
-
-// World Coordinates
-currentMap: 'overworld_0_0',
-playerPosition: { x: 128, y: 256 },
-
-// Inventory Slots
-inventory: {
-weapons: [], // Array of item IDs
-ammo: { standard: 30, special: 0 },
-food: [] // Health replenishment keys
-},
-
-// Actions/Modifiers
-modifyHealth: (amount) => set((state) => ({
-health: Math.min(state.maxHealth, Math.max(0, state.health + amount))
-})),
-
-addItem: (category, item) => set((state) => ({
-inventory: {
-...state.inventory,
-[category]: [...state.inventory[category], item]
-}
-})),
-
-updatePosition: (coords) => set({ playerPosition: coords }),
-}),
-{
-name: 'rpg-game-state',
-storage: createJSONStorage(() => localStorage),
-}
-)
-);
-```
+Key state shape:
+* `health / maxHealth` — clamped vital, reaching 0 triggers death (respawn + drop items)
+* `currentMap` — active chunk ID (e.g. `'overworld_0_0'`)
+* `playerPosition` — `{ x, y }` in world pixels
+* `inventory` — flat array of `{ itemId, quantity }` slots (max 40)
+* `equippedSlots` — 5-slot quick-bar referencing item IDs
+* `activeSlotIndex` — which slot is currently selected
+* `interactedEntities` — persistence for chests/doors already opened
+* `visitedLocations` — fog-of-war tracking for the map menu
 
 ### B. Vital & Inventory Specifications
-* **Health Engine:** Evaluates baseline calculations; reaching 0 triggers localized reset sequences.
-* **Inventory Vault:** Explicitly itemized to securely track categorizations of structural equipment (Weapons), consumption counters (Ammo), and restorative resources (Food).
+* **Health Engine:** Clamped between 0 and maxHealth. Reaching 0 drops all droppable items at the death location, respawns the player at the chunk's spawn point, and restores full health.
+* **Inventory System:** Slot-based array. Stackable items share a slot up to `maxStack`. Items are defined in `ItemRegistry.ts` with metadata (attackStat, healAmount, rarity). Non-droppable items (crowbar) are retained on death.
 
 ---
 

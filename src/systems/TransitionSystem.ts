@@ -10,14 +10,18 @@ import { DIFFICULTY_COLORS } from '../ui/MapData';
 
 interface TransitionInfo {
   name?: string;
-  difficulty?: string;
+  difficulty?: Difficulty;
 }
 
-const DANGER_LABELS: Record<string, string> = {
-  peaceful: 'safe',
-  safe: 'safe',
-  moderate: 'moderate',
-  dangerous: 'lethal',
+import { Difficulty } from '../entities/EnemyTypes';
+
+const DANGER_LABELS: Record<Difficulty, string> = {
+  [Difficulty.SAFE]: 'Safe Zone',
+  [Difficulty.MODERATE]: 'Moderate',
+  [Difficulty.DANGEROUS]: 'Dangerous',
+  [Difficulty.HOSTILE]: 'Hostile',
+  [Difficulty.NIGHTMARE]: 'Nightmare',
+  [Difficulty.HELL]: 'Hell',
 };
 
 export class TransitionSystem {
@@ -71,7 +75,7 @@ export class TransitionSystem {
 
     // Build label from loaded chunk data
     const name = info?.name ?? destination;
-    const dangerLabel = DANGER_LABELS[info?.difficulty ?? ''] ?? info?.difficulty ?? 'unknown';
+    const dangerLabel = info?.difficulty ? DANGER_LABELS[info.difficulty] : 'unknown';
     const dangerColor = this.getDangerColor(info?.difficulty);
 
     this.locationLabel.innerHTML =
@@ -83,19 +87,19 @@ export class TransitionSystem {
     this.overlay.style.opacity = '0';
     await this.wait(400);
 
-    // Text lingers over gameplay for an extra 500ms
-    await this.wait(500);
-    this.locationLabel.style.opacity = '0';
-
+    // Gameplay is visible again — release input immediately.
     this._transitioning = false;
+
+    // Text lingers over gameplay for an extra 500ms, then fades out.
+    // This runs un-awaited so it does not freeze player controls.
+    void this.wait(500).then(() => {
+      this.locationLabel.style.opacity = '0';
+    });
   }
 
-  private getDangerColor(difficulty?: string): string {
+  private getDangerColor(difficulty?: Difficulty): string {
     if (!difficulty) return '#888';
-    if (difficulty === 'peaceful' || difficulty === 'safe') return DIFFICULTY_COLORS.safe;
-    if (difficulty === 'moderate') return DIFFICULTY_COLORS.moderate;
-    if (difficulty === 'dangerous') return DIFFICULTY_COLORS.dangerous;
-    return '#888';
+    return DIFFICULTY_COLORS[difficulty] ?? '#888';
   }
 
   private wait(ms: number): Promise<void> {

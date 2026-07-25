@@ -1,12 +1,19 @@
+/**
+ * Enemy — runtime instance of a spawned enemy entity.
+ *
+ * Holds mutable per-instance state (position, health, AI timers, path cache).
+ * Hitbox dimensions are read from the EnemyTypeDef stats at construction.
+ * Visual state (sprite, debug overlays, health bar) is managed by EnemySystem.
+ */
 import { Graphics, Sprite } from 'pixi.js';
-import { EnemyTypeDef } from './EnemyTypes';
+import { EnemyType, EnemyTypeDef } from './EnemyTypes';
 
 export type EnemyState = 'spawning' | 'idle' | 'wander' | 'chase' | 'attack';
 export type Direction = 'down' | 'up' | 'left' | 'right';
 
 export class Enemy {
   id: string;
-  typeName: string;
+  typeName: EnemyType;
   typeDef: EnemyTypeDef;
   x: number;
   y: number;
@@ -17,10 +24,10 @@ export class Enemy {
   debugBox!: Graphics;
   debugRadius!: Graphics;
 
-  hitboxW = 12;
-  hitboxH = 14;
-  hitboxOffsetX = 6;
-  hitboxOffsetY = 9;
+  hitboxW: number;
+  hitboxH: number;
+  hitboxOffsetX: number;
+  hitboxOffsetY: number;
 
   attackCooldownTimer = 0;
   stateTimer = 0;
@@ -33,15 +40,22 @@ export class Enemy {
   path: { col: number; row: number }[] | null = null;
   pathTimer = 0;
   walkSoundTimer = 0;
+  idleSoundTimer = 0;
 
-  constructor(id: string, typeName: string, typeDef: EnemyTypeDef, x: number, y: number) {
+  constructor(id: string, typeName: EnemyType, typeDef: EnemyTypeDef, x: number, y: number) {
     this.id = id;
     this.typeName = typeName;
     this.typeDef = typeDef;
     this.x = x;
     this.y = y;
     this.health = typeDef.stats.health;
+    this.hitboxW = typeDef.stats.hitboxW;
+    this.hitboxH = typeDef.stats.hitboxH;
+    this.hitboxOffsetX = typeDef.stats.hitboxOffsetX;
+    this.hitboxOffsetY = typeDef.stats.hitboxOffsetY;
     this.idleDuration = 2 + Math.random() * 3;
+    const [min, max] = typeDef.sounds.idleSoundInterval;
+    this.idleSoundTimer = min + Math.random() * (max - min);
   }
 
   get centerX(): number {

@@ -106,7 +106,7 @@ export class MapMenu {
       const fromLoc = MAP_LOCATIONS.find((l) => l.mapId === path.from);
       const toLoc = MAP_LOCATIONS.find((l) => l.mapId === path.to);
       if (fromLoc && toLoc) {
-        pathsSvg += `<line x1="${fromLoc.px}%" y1="${fromLoc.py}%" x2="${toLoc.px}%" y2="${toLoc.py}%" stroke="#555" stroke-width="2" stroke-dasharray="6,4"/>`;
+        pathsSvg += `<line x1="${fromLoc.px}%" y1="${fromLoc.py}%" x2="${toLoc.px}%" y2="${toLoc.py}%" stroke="#8b7355" stroke-width="2" stroke-dasharray="6,4"/>`;
       }
     }
 
@@ -133,17 +133,12 @@ export class MapMenu {
       </div>`;
     }
 
-    const highlighted = MAP_LOCATIONS[this.cursorIndex];
-    const highlightedVisited = state.isLocationVisited(highlighted.mapId);
-    const infoText = highlightedVisited ? highlighted.name : 'Unknown Location';
-
     this.overlay.innerHTML = `
       <div class="map-container">
         <div class="map-island">
           <svg class="map-paths" viewBox="0 0 100 100" preserveAspectRatio="none">${pathsSvg}</svg>
           ${pinsHtml}
         </div>
-        <div class="map-info">${infoText}</div>
         <div class="map-controls">M=Close  Arrows=Navigate</div>
       </div>
     `;
@@ -168,17 +163,19 @@ export class MapMenu {
         flex-direction: column;
         align-items: center;
         gap: 12px;
-        width: 70vmin;
-        height: 70vmin;
+        width: 85vmin;
+        height: 85vmin;
       }
       .map-island {
         position: relative;
         width: 100%;
         height: 100%;
-        background: radial-gradient(ellipse at 45% 50%, #2a4a2a 0%, #1a3a1a 60%, #0f2a0f 100%);
-        border-radius: 45% 55% 50% 45% / 50% 45% 55% 50%;
-        border: 2px solid #3a5a3a;
-        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        background: #fdf6e3;
+        background-image:
+          linear-gradient(rgba(180, 210, 220, 0.3) 1px, transparent 1px);
+        background-size: 100% 24px;
+        border: 2px solid #c9b99a;
+        box-shadow: 2px 3px 12px rgba(0, 0, 0, 0.4);
       }
       .map-paths {
         position: absolute;
@@ -198,46 +195,37 @@ export class MapMenu {
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        background: #666;
-        border: 2px solid #444;
+        background: #aaa;
+        border: 2px solid #888;
       }
       .map-pin.visited .pin-dot {
-        background: #ffcc00;
-        border-color: #cc9900;
+        background: #d44;
+        border-color: #a22;
       }
       .map-pin.current .pin-dot {
-        background: #ffcc00;
-        border-color: #fff;
-        box-shadow: 0 0 8px #ffcc00, 0 0 16px #ffcc0066;
+        background: #d44;
+        border-color: #222;
+        box-shadow: 0 0 8px #d44, 0 0 16px #d4444466;
         animation: pin-pulse 1.5s ease-in-out infinite;
       }
       .map-pin.highlighted .pin-dot {
-        box-shadow: 0 0 0 3px #fff;
+        box-shadow: 0 0 0 3px #333;
       }
       .pin-label {
         font-size: 10px;
-        color: #999;
+        color: #555;
         white-space: nowrap;
-        text-shadow: 1px 1px 2px #000;
       }
       .map-pin.visited .pin-label {
-        color: #ddd;
-      }
-      .map-info {
-        font-size: 14px;
-        padding: 6px 16px;
-        background: rgba(20, 20, 20, 0.9);
-        border: 1px solid #555;
-        min-width: 160px;
-        text-align: center;
+        color: #333;
       }
       .map-controls {
         font-size: 10px;
-        color: #666;
+        color: #888;
       }
       @keyframes pin-pulse {
-        0%, 100% { box-shadow: 0 0 8px #ffcc00, 0 0 16px #ffcc0066; }
-        50% { box-shadow: 0 0 12px #ffcc00, 0 0 24px #ffcc0088; }
+        0%, 100% { box-shadow: 0 0 8px #d44, 0 0 16px #d4444466; }
+        50% { box-shadow: 0 0 12px #d44, 0 0 24px #d4444488; }
       }
     `;
     document.head.appendChild(style);

@@ -4,9 +4,9 @@
  * Visually shows 4 rows at a time. Cursor-driven scroll — no scrollbar.
  * When cursor moves below visible area, viewport shifts down (and vice versa).
  */
-import { gameStore } from '../state/gameStore';
-import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { Input } from '../components/Input';
+import { ITEM_REGISTRY } from '../entities/ItemRegistry';
+import { gameStore } from '../state/gameStore';
 import { showHealPopup } from './HudSlotBar';
 
 const GRID_COLS = 5;
@@ -214,15 +214,28 @@ export class InventoryMenu {
     slotsHtml += '</div>';
 
     this.overlay.innerHTML = `
-      <div class="inv-close-hint">I=Close</div>
-      <div class="inv-left">
-        ${gridHtml}
-        ${scrollIndicator}
-        <div class="inv-actions">X=Equip  C=Use  F=Drop</div>
-        ${detailsHtml}
+      <div class="inv-controls-legend">
+        <div class="ctrl-group">
+          <div class="ctrl-group-row"><div class="ctrl-btn">▲</div></div>
+          <div class="ctrl-group-row"><div class="ctrl-btn">◄</div><div class="ctrl-btn-spacer"></div><div class="ctrl-btn">►</div></div>
+          <div class="ctrl-group-row"><div class="ctrl-btn">▼</div></div>
+        </div>
+        <div class="inv-controls-divider"></div>
+        <div class="ctrl-group">
+          <div class="ctrl-group-row"><span class="ctrl-label invisible">Close</span><div class="ctrl-btn">C</div><span class="ctrl-label">Use</span></div>
+          <div class="ctrl-group-row"><span class="ctrl-label">Close</span><div class="ctrl-btn">I</div><div class="ctrl-btn-spacer"></div><div class="ctrl-btn">X</div><span class="ctrl-label">Equip</span></div>
+          <div class="ctrl-group-row"><span class="ctrl-label invisible">Close</span><div class="ctrl-btn">F</div><span class="ctrl-label">Drop</span></div>
+        </div>
       </div>
-      <div class="inv-right">
-        ${slotsHtml}
+      <div class="inv-main">
+        <div class="inv-left">
+          ${gridHtml}
+          ${scrollIndicator}
+          ${detailsHtml}
+        </div>
+        <div class="inv-right">
+          ${slotsHtml}
+        </div>
       </div>
     `;
   }
@@ -236,18 +249,67 @@ export class InventoryMenu {
         background: rgba(0, 0, 0, 0.85);
         z-index: 200;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
+        gap: 16px;
         font-family: monospace;
         color: #ddd;
         image-rendering: pixelated;
       }
-      .inv-close-hint {
-        position: absolute;
-        top: 12px;
-        left: 14px;
-        font-size: 11px;
-        color: #666;
+      .inv-main {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .inv-controls-legend {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        border: 1px solid #555;
+        background: rgba(10, 10, 10, 0.95);
+        padding: 10px 16px;
+        border-radius: 4px;
+      }
+      .ctrl-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      .ctrl-group-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .ctrl-btn-spacer {
+        width: 22px;
+        height: 22px;
+      }
+      .ctrl-label.invisible {
+        visibility: hidden;
+      }
+      .inv-controls-divider {
+        width: 1px;
+        height: 56px;
+        background: #444;
+      }
+      .ctrl-btn {
+        width: 22px;
+        height: 22px;
+        border: 1px solid #888;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: #fff;
+        background: #222;
+      }
+      .ctrl-label {
+        font-size: 9px;
+        color: #aaa;
+        margin-right: 8px;
       }
       .inv-left {
         display: flex;
@@ -317,16 +379,15 @@ export class InventoryMenu {
         color: #666;
         height: 12px;
       }
-      .inv-actions {
-        font-size: 10px;
-        color: #888;
-      }
       .inv-details {
         border: 1px solid #555;
         padding: 6px 10px;
         min-height: 50px;
-        min-width: 200px;
+        max-width: 228px;
+        width: 228px;
         background: rgba(20, 20, 20, 0.9);
+        word-wrap: break-word;
+        align-self: flex-start;
       }
       .detail-name {
         font-size: 13px;

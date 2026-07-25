@@ -243,21 +243,29 @@ export class ItemSystem {
       y: cy + Math.sin(angle) * radius,
     };
 
-    if (!this.isTileSolidAt(candidate.x, candidate.y)) {
+    if (!this.isDropOverlappingSolid(candidate.x, candidate.y)) {
       return candidate;
     }
 
-    for (let attempt = 0; attempt < 6; attempt++) {
+    for (let attempt = 0; attempt < 8; attempt++) {
       const a = Math.random() * Math.PI * 2;
       const r = 6 + Math.random() * 12;
       const tryX = cx + Math.cos(a) * r;
       const tryY = cy + Math.sin(a) * r;
-      if (!this.isTileSolidAt(tryX, tryY)) {
+      if (!this.isDropOverlappingSolid(tryX, tryY)) {
         return { x: tryX, y: tryY };
       }
     }
 
     return { x: cx, y: cy };
+  }
+
+  private isDropOverlappingSolid(x: number, y: number): boolean {
+    const size = 12;
+    return this.isTileSolidAt(x, y)
+      || this.isTileSolidAt(x + size, y)
+      || this.isTileSolidAt(x, y + size)
+      || this.isTileSolidAt(x + size, y + size);
   }
 
   private isTileSolidAt(x: number, y: number): boolean {

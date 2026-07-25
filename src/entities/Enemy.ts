@@ -21,8 +21,8 @@ export class Enemy {
   state: EnemyState = 'spawning';
   direction: Direction = 'down';
   sprite!: Sprite;
-  debugBox!: Graphics;
-  debugRadius!: Graphics;
+  debugBox: Graphics | null = null;
+  debugRadius: Graphics | null = null;
 
   hitboxW: number;
   hitboxH: number;

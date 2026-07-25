@@ -3,9 +3,26 @@
  *
  * Every item in the game is defined here with its properties (stackable, consumable, droppable).
  * Loot tables reference item IDs from this registry and are attached to enemy types.
+ * Use ItemId enum for all references to avoid magic strings.
  */
 
 import { EnemyType } from './EnemyTypes';
+
+export enum ItemId {
+  CROWBAR = 'crowbar',
+  BANDAGE = 'bandage',
+  BREAD = 'bread',
+  AMMO = 'ammo',
+  BARBWIRE = 'barbwire',
+  SHOTGUN = 'shotgun',
+  PISTOL = 'pistol',
+  GRENADE = 'grenade',
+  MOLOTOV = 'molotov',
+  DOOR_KEY = 'doorKey',
+  FUEL_CAN = 'fuelCan',
+  SYRINGE = 'syringe',
+  C4 = 'c4',
+}
 
 export interface ItemDef {
   id: string;
@@ -33,18 +50,18 @@ export interface LootEntry {
 }
 
 export const ITEM_REGISTRY: Record<string, ItemDef> = {
-  crowbar: {
-    id: 'crowbar',
+  [ItemId.CROWBAR]: {
+    id: ItemId.CROWBAR,
     name: 'Crowbar',
     sprite: '/sprites/items/crowbar.png',
     droppable: false,
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: 'common', attackStat: 8 },
+    metadata: { rarity: 'common', attackStat: 8, weaponType: 'melee' },
   },
-  bandage: {
-    id: 'bandage',
+  [ItemId.BANDAGE]: {
+    id: ItemId.BANDAGE,
     name: 'Bandage',
     sprite: '/sprites/items/bandage.png',
     droppable: true,
@@ -53,8 +70,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 10,
     metadata: { healAmount: 15 },
   },
-  bread: {
-    id: 'bread',
+  [ItemId.BREAD]: {
+    id: ItemId.BREAD,
     name: 'Bread',
     sprite: '/sprites/items/bread.png',
     droppable: true,
@@ -63,8 +80,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 10,
     metadata: { healAmount: 25 },
   },
-  ammo: {
-    id: 'ammo',
+  [ItemId.AMMO]: {
+    id: ItemId.AMMO,
     name: 'Ammo',
     sprite: '/sprites/items/ammo.png',
     droppable: true,
@@ -72,58 +89,58 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 99,
   },
-  barbwire: {
-    id: 'barbwire',
+  [ItemId.BARBWIRE]: {
+    id: ItemId.BARBWIRE,
     name: 'Barbwire',
     sprite: '/sprites/items/barbwire.png',
     droppable: true,
     consumable: false,
     stackable: true,
     maxStack: 20,
-    metadata: { rarity: 'common' },
+    metadata: { rarity: 'common', placeable: true },
   },
-  shotgun: {
-    id: 'shotgun',
+  [ItemId.SHOTGUN]: {
+    id: ItemId.SHOTGUN,
     name: 'Shotgun',
     sprite: '/sprites/items/shotgun.png',
     droppable: true,
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: 'rare', attackStat: 30, ammoType: 'ammo' },
+    metadata: { rarity: 'rare', attackStat: 30, ammoType: ItemId.AMMO, weaponType: 'ranged', ammoCost: 2, attackCooldown: 0.8, maxRange: 4, impactRadius: 0.5, fireSound: '/sfx/battle/gunshot-shotgun.wav' },
   },
-  pistol: {
-    id: 'pistol',
+  [ItemId.PISTOL]: {
+    id: ItemId.PISTOL,
     name: 'Pistol',
     sprite: '/sprites/items/pistol.png',
     droppable: true,
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: 'common', attackStat: 12, ammoType: 'ammo' },
+    metadata: { rarity: 'common', attackStat: 12, ammoType: ItemId.AMMO, weaponType: 'ranged', ammoCost: 1, attackCooldown: 0.4, maxRange: Infinity, impactRadius: 0.2, fireSound: '/sfx/battle/gunshot-pistol.wav' },
   },
-  grenade: {
-    id: 'grenade',
+  [ItemId.GRENADE]: {
+    id: ItemId.GRENADE,
     name: 'Grenade',
     sprite: '/sprites/items/grenade.png',
     droppable: true,
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { rarity: 'rare', attackStat: 50 },
+    metadata: { rarity: 'rare', attackStat: 50, weaponType: 'throwable' },
   },
-  molotov: {
-    id: 'molotov',
+  [ItemId.MOLOTOV]: {
+    id: ItemId.MOLOTOV,
     name: 'Molotov',
     sprite: '/sprites/items/molotov.png',
     droppable: true,
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { rarity: 'common', attackStat: 35 },
+    metadata: { rarity: 'common', attackStat: 35, weaponType: 'throwable' },
   },
-  doorKey: {
-    id: 'doorKey',
+  [ItemId.DOOR_KEY]: {
+    id: ItemId.DOOR_KEY,
     name: 'Door Key',
     sprite: '/sprites/items/door-key.png',
     droppable: true,
@@ -132,8 +149,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: { rarity: 'rare' },
   },
-  fuelCan: {
-    id: 'fuelCan',
+  [ItemId.FUEL_CAN]: {
+    id: ItemId.FUEL_CAN,
     name: 'Fuel Can',
     sprite: '/sprites/items/fuel-can.png',
     droppable: true,
@@ -141,8 +158,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 10,
   },
-  syringe: {
-    id: 'syringe',
+  [ItemId.SYRINGE]: {
+    id: ItemId.SYRINGE,
     name: 'Syringe',
     sprite: '/sprites/items/syringe.png',
     droppable: true,
@@ -151,33 +168,33 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 5,
     metadata: { healAmount: 50, rarity: 'rare' },
   },
-  c4: {
-    id: 'c4',
+  [ItemId.C4]: {
+    id: ItemId.C4,
     name: 'C4',
     sprite: '/sprites/items/c4.png',
     droppable: true,
     consumable: false,
     stackable: true,
     maxStack: 3,
-    metadata: { rarity: 'legendary', attackStat: 200 },
+    metadata: { rarity: 'legendary', attackStat: 200, weaponType: 'throwable' },
   },
 };
 
 
 export const ENEMY_LOOT_TABLES: Record<EnemyType, LootEntry[]> = {
   [EnemyType.SHAMBLER]: [
-    { itemId: 'bread', chance: 0.3, minQuantity: 1, maxQuantity: 2 },
-    { itemId: 'ammo', chance: 0.2, minQuantity: 5, maxQuantity: 15 },
+    { itemId: ItemId.BREAD, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+    { itemId: ItemId.AMMO, chance: 0.2, minQuantity: 5, maxQuantity: 15 },
   ],
   [EnemyType.BLOATER]: [
-    { itemId: 'bread', chance: 0.4, minQuantity: 1, maxQuantity: 3 },
-    { itemId: 'ammo', chance: 0.4, minQuantity: 10, maxQuantity: 30 },
-    { itemId: 'syringe', chance: 0.1, minQuantity: 1, maxQuantity: 1 },
+    { itemId: ItemId.BREAD, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
+    { itemId: ItemId.AMMO, chance: 0.4, minQuantity: 10, maxQuantity: 30 },
+    { itemId: ItemId.SYRINGE, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
   ],
   [EnemyType.REVENANT]: [
-    { itemId: 'ammo', chance: 0.6, minQuantity: 20, maxQuantity: 50 },
-    { itemId: 'syringe', chance: 0.3, minQuantity: 1, maxQuantity: 2 },
-    { itemId: 'grenade', chance: 0.15, minQuantity: 1, maxQuantity: 2 },
-    { itemId: 'shotgun', chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+    { itemId: ItemId.AMMO, chance: 0.6, minQuantity: 20, maxQuantity: 50 },
+    { itemId: ItemId.SYRINGE, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+    { itemId: ItemId.GRENADE, chance: 0.15, minQuantity: 1, maxQuantity: 2 },
+    { itemId: ItemId.SHOTGUN, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
   ],
 };

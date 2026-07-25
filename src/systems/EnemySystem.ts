@@ -32,7 +32,7 @@ import {
 } from '../entities/EnemyTypes';
 import { findPath } from '../components/Pathfinding';
 import { gameStore } from '../state/gameStore';
-import { TILE_SIZE } from '../constants';
+import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 const SPAWN_SAFETY_RADIUS = 3;
 const WANDER_RANGE = 2;
@@ -160,21 +160,23 @@ export class EnemySystem {
     this.worldContainer.addChild(enemy.sprite);
 
     const awarenessRadius = typeDef.stats.awarenessRadius * TILE_SIZE;
-    enemy.debugRadius = new Graphics();
-    enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, awarenessRadius);
-    enemy.debugRadius.stroke({ color: 0xffff00, width: 0.5, alpha: 0.3 });
-    enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, typeDef.stats.attackRadius * TILE_SIZE);
-    enemy.debugRadius.stroke({ color: 0xff0000, width: 0.5, alpha: 0.5 });
-    enemy.debugRadius.x = enemy.x;
-    enemy.debugRadius.y = enemy.y;
-    this.worldContainer.addChild(enemy.debugRadius);
+    if (DEBUG_MODE) {
+      enemy.debugRadius = new Graphics();
+      enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, awarenessRadius);
+      enemy.debugRadius.stroke({ color: 0xffff00, width: 0.5, alpha: 0.3 });
+      enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, typeDef.stats.attackRadius * TILE_SIZE);
+      enemy.debugRadius.stroke({ color: 0xff0000, width: 0.5, alpha: 0.5 });
+      enemy.debugRadius.x = enemy.x;
+      enemy.debugRadius.y = enemy.y;
+      this.worldContainer.addChild(enemy.debugRadius);
 
-    enemy.debugBox = new Graphics();
-    enemy.debugBox.rect(0, 0, enemy.hitboxW, enemy.hitboxH);
-    enemy.debugBox.stroke({ color: 0xff0000, width: 0.5 });
-    enemy.debugBox.x = enemy.x;
-    enemy.debugBox.y = enemy.y;
-    this.worldContainer.addChild(enemy.debugBox);
+      enemy.debugBox = new Graphics();
+      enemy.debugBox.rect(0, 0, enemy.hitboxW, enemy.hitboxH);
+      enemy.debugBox.stroke({ color: 0xff0000, width: 0.5 });
+      enemy.debugBox.x = enemy.x;
+      enemy.debugBox.y = enemy.y;
+      this.worldContainer.addChild(enemy.debugBox);
+    }
 
     enemy.healthBar = new Graphics();
     enemy.healthBar.visible = false;
@@ -187,8 +189,8 @@ export class EnemySystem {
   clearAll() {
     for (const enemy of this.enemies) {
       this.worldContainer.removeChild(enemy.sprite);
-      this.worldContainer.removeChild(enemy.debugBox);
-      this.worldContainer.removeChild(enemy.debugRadius);
+      if (enemy.debugBox) this.worldContainer.removeChild(enemy.debugBox);
+      if (enemy.debugRadius) this.worldContainer.removeChild(enemy.debugRadius);
       this.worldContainer.removeChild(enemy.healthBar);
     }
     this.enemies = [];
@@ -203,7 +205,7 @@ export class EnemySystem {
     return this.enemies;
   }
 
-  update(dt: number) {
+  update(dt: number, extraColliders?: AABB[]) {
     if (this.currentWaveConfig && this.currentChunkRef && this.enemies.length < this.currentMaxCount) {
       this.spawnTimer += dt;
       if (this.spawnTimer >= this.nextSpawnDelay) {
@@ -219,7 +221,10 @@ export class EnemySystem {
     const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
     const currentChunk = this.mapSystem.getChunk(playerState.currentMap);
-    const colliders = currentChunk ? this.mapSystem.getColliders(currentChunk) : [];
+    let colliders = currentChunk ? this.mapSystem.getColliders(currentChunk) : [];
+    if (extraColliders && extraColliders.length > 0) {
+      colliders = colliders.concat(extraColliders);
+    }
 
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const enemy = this.enemies[i];
@@ -250,10 +255,14 @@ export class EnemySystem {
 
       enemy.sprite.x = enemy.x - enemy.hitboxOffsetX;
       enemy.sprite.y = enemy.y - enemy.hitboxOffsetY;
-      enemy.debugBox.x = enemy.x;
-      enemy.debugBox.y = enemy.y;
-      enemy.debugRadius.x = enemy.x;
-      enemy.debugRadius.y = enemy.y;
+      if (enemy.debugBox) {
+        enemy.debugBox.x = enemy.x;
+        enemy.debugBox.y = enemy.y;
+      }
+      if (enemy.debugRadius) {
+        enemy.debugRadius.x = enemy.x;
+        enemy.debugRadius.y = enemy.y;
+      }
 
       if (enemy.healthBarTimer > 0) {
         enemy.healthBarTimer -= dt;
@@ -456,8 +465,8 @@ export class EnemySystem {
   killEnemy(index: number): Enemy {
     const enemy = this.enemies[index];
     this.worldContainer.removeChild(enemy.sprite);
-    this.worldContainer.removeChild(enemy.debugBox);
-    this.worldContainer.removeChild(enemy.debugRadius);
+    if (enemy.debugBox) this.worldContainer.removeChild(enemy.debugBox);
+    if (enemy.debugRadius) this.worldContainer.removeChild(enemy.debugRadius);
     this.worldContainer.removeChild(enemy.healthBar);
     this.enemies.splice(index, 1);
     return enemy;

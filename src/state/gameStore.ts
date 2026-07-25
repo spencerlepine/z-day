@@ -16,7 +16,7 @@
  */
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
-import { ITEM_REGISTRY } from '../entities/ItemRegistry';
+import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 
 export interface InventorySlot {
@@ -28,27 +28,34 @@ const MAX_INVENTORY_SLOTS = 40;
 
 // TODO-TEMP: hard-coded for dev testing
 const DEV_TESTING_INVENTORY = [
-        { itemId: 'crowbar', quantity: 1 },
-        { itemId: 'bandage', quantity: 5 },
-        { itemId: 'bread', quantity: 3 },
-        { itemId: 'shotgun', quantity: 1 },
-        { itemId: 'pistol', quantity: 1 },
-        { itemId: 'ammo', quantity: 47 },
-        { itemId: 'grenade', quantity: 3 },
-        { itemId: 'molotov', quantity: 5 },
-        { itemId: 'syringe', quantity: 2 },
-        { itemId: 'barbwire', quantity: 12 },
-        { itemId: 'doorKey', quantity: 1 },
-        { itemId: 'fuelCan', quantity: 6 },
-        { itemId: 'c4', quantity: 2 },
-        { itemId: 'bread', quantity: 7 },
-        { itemId: 'bandage', quantity: 10 },
-        { itemId: 'ammo', quantity: 99 },
-        { itemId: 'syringe', quantity: 4 },
-        { itemId: 'molotov', quantity: 2 },
-        { itemId: 'grenade', quantity: 1 },
-        { itemId: 'fuelCan', quantity: 3 },
+        { itemId: ItemId.CROWBAR, quantity: 1 },
+        { itemId: ItemId.BANDAGE, quantity: 5 },
+        { itemId: ItemId.BREAD, quantity: 3 },
+        { itemId: ItemId.SHOTGUN, quantity: 1 },
+        { itemId: ItemId.PISTOL, quantity: 1 },
+        { itemId: ItemId.AMMO, quantity: 47 },
+        { itemId: ItemId.GRENADE, quantity: 3 },
+        { itemId: ItemId.MOLOTOV, quantity: 5 },
+        { itemId: ItemId.SYRINGE, quantity: 2 },
+        { itemId: ItemId.BARBWIRE, quantity: 12 },
+        { itemId: ItemId.DOOR_KEY, quantity: 1 },
+        { itemId: ItemId.FUEL_CAN, quantity: 6 },
+        { itemId: ItemId.C4, quantity: 2 },
+        { itemId: ItemId.BREAD, quantity: 7 },
+        { itemId: ItemId.BANDAGE, quantity: 10 },
+        { itemId: ItemId.AMMO, quantity: 99 },
+        { itemId: ItemId.SYRINGE, quantity: 4 },
+        { itemId: ItemId.MOLOTOV, quantity: 2 },
+        { itemId: ItemId.GRENADE, quantity: 1 },
+        { itemId: ItemId.FUEL_CAN, quantity: 3 },
 ];
+
+export interface PlacedObject {
+  itemId: string;
+  mapId: string;
+  tileX: number;
+  tileY: number;
+}
 
 export interface GameState {
   health: number;
@@ -60,6 +67,7 @@ export interface GameState {
   activeSlotIndex: number;
   interactedEntities: Record<string, boolean>;
   visitedLocations: Record<string, boolean>;
+  placedObjects: PlacedObject[];
   modifyHealth: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
@@ -78,6 +86,9 @@ export interface GameState {
   isLocationVisited: (mapId: string) => boolean;
   markInteracted: (mapId: string, entityId: string) => void;
   isInteracted: (mapId: string, entityId: string) => boolean;
+  placeObject: (obj: PlacedObject) => void;
+  removeObject: (mapId: string, tileX: number, tileY: number) => void;
+  getPlacedObjectsForMap: (mapId: string) => PlacedObject[];
 }
 
 export const gameStore = createStore<GameState>()(
@@ -88,10 +99,11 @@ export const gameStore = createStore<GameState>()(
       currentMap: 'overworld_0_0',
       playerPosition: { x: 96, y: 128 },
       inventory: DEV_TESTING_INVENTORY, // TODO-TEMP: hard-coded for dev testing
-      equippedSlots: ['crowbar', null, null, null, null],
+      equippedSlots: [ItemId.CROWBAR, ItemId.BARBWIRE, null, null, null],
       activeSlotIndex: 0,
       interactedEntities: {},
       visitedLocations: {},
+      placedObjects: [],
 
       modifyHealth: (amount) =>
         set((state) => ({
@@ -194,7 +206,7 @@ export const gameStore = createStore<GameState>()(
       },
 
       resetInventoryDev: () => {
-        set({ inventory: DEV_TESTING_INVENTORY, equippedSlots: ['crowbar', null, null, null, null] });
+        set({ inventory: DEV_TESTING_INVENTORY, equippedSlots: [ItemId.CROWBAR, ItemId.BARBWIRE, null, null, null] });
       },
 
       updatePosition: (coords) => set({ playerPosition: coords }),
@@ -251,6 +263,24 @@ export const gameStore = createStore<GameState>()(
 
       isInteracted: (mapId, entityId) => {
         return !!get().interactedEntities[`${mapId}_${entityId}`];
+      },
+
+      placeObject: (obj) => {
+        set((state) => ({
+          placedObjects: [...state.placedObjects, obj],
+        }));
+      },
+
+      removeObject: (mapId, tileX, tileY) => {
+        set((state) => ({
+          placedObjects: state.placedObjects.filter(
+            (o) => !(o.mapId === mapId && o.tileX === tileX && o.tileY === tileY)
+          ),
+        }));
+      },
+
+      getPlacedObjectsForMap: (mapId) => {
+        return get().placedObjects.filter((o) => o.mapId === mapId);
       },
     }),
     {

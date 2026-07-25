@@ -33,6 +33,7 @@ import { EnemySystem } from './systems/EnemySystem';
 import { CombatSystem } from './systems/CombatSystem';
 import { ItemSystem } from './systems/ItemSystem';
 import { InteractableSystem } from './systems/InteractableSystem';
+import { PlacingSystem } from './systems/PlacingSystem';
 import { TransitionSystem } from './systems/TransitionSystem';
 import { SoundSystem } from './systems/SoundSystem';
 import { Camera } from './components/Camera';
@@ -41,11 +42,11 @@ import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
 import { gameStore } from './state/gameStore';
-import { SCALE, TILE_SIZE } from './constants';
+import { DEBUG_MODE, SCALE, TILE_SIZE } from './constants';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 
 async function boot() {
-  console.log('[DEBUG] Game boot started');
+  if (DEBUG_MODE) console.log('[DEBUG] Game boot started');
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 
   const renderer = new RenderSystem();
@@ -87,17 +88,22 @@ async function boot() {
 
   const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem);
   playerSystem.setInteractableSystem(interactableSystem);
+  const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, interactableSystem, soundSystem);
   const transitionSystem = new TransitionSystem();
 
   if (chunk?.interactables) {
     interactableSystem.spawnForChunk(chunk.id, chunk.interactables);
   }
+  placingSystem.spawnForChunk(gameStore.getState().currentMap);
+
+  placingSystem.setEnemySystem(enemySystem);
 
   const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, itemSystem, mapSystem, () => {
     itemSystem.clearAll();
     const currentChunk = mapSystem.getChunk(gameStore.getState().currentMap);
     if (currentChunk) enemySystem.spawnForChunk(currentChunk);
-  });
+  }, worldContainer);
+  combatSystem.setPlayerSystem(playerSystem);
 
   const hudSlotBar = new HudSlotBar(input);
   const inventoryMenu = new InventoryMenu(input);
@@ -176,14 +182,21 @@ async function boot() {
       mapMenu.update();
     } else {
       const t0 = performance.now();
+      placingSystem.update(rawDt);
+      if (placingSystem.isActive()) {
+        hudSlotBar.update();
+        input.clearJustPressed();
+        requestAnimationFrame(gameLoop);
+        return;
+      }
       combatSystem.update(rawDt);
       const t1 = performance.now();
       interactableSystem.update(rawDt);
       const t2 = performance.now();
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
-      playerSystem.update(rawDt);
+      playerSystem.update(rawDt, placingSystem.getColliders());
       const t3 = performance.now();
-      enemySystem.update(rawDt);
+      enemySystem.update(rawDt, placingSystem.getColliders());
       const t4 = performance.now();
       itemSystem.update(rawDt);
       const t5 = performance.now();
@@ -192,13 +205,15 @@ async function boot() {
 
       frameCount++;
       fpsAccum += rawDt;
-      const now2 = performance.now();
-      if (now2 - fpsLastReport >= 2000) {
-        const fps = frameCount / fpsAccum;
-        console.log(`[PERF] FPS=${fps.toFixed(1)} frameTime=${(fpsAccum/frameCount*1000).toFixed(1)}ms | combat=${(t1-t0).toFixed(2)} interact=${(t2-t1).toFixed(2)} player=${(t3-t2).toFixed(2)} enemy=${(t4-t3).toFixed(2)} item=${(t5-t4).toFixed(2)} hud=${(t6-t5).toFixed(2)} logic=${(t6-t0).toFixed(2)}ms | sprites=${worldContainer.children.length}`);
-        frameCount = 0;
-        fpsAccum = 0;
-        fpsLastReport = now2;
+      if (DEBUG_MODE) {
+        const now2 = performance.now();
+        if (now2 - fpsLastReport >= 2000) {
+          const fps = frameCount / fpsAccum;
+          console.log(`[PERF] FPS=${fps.toFixed(1)} frameTime=${(fpsAccum/frameCount*1000).toFixed(1)}ms | combat=${(t1-t0).toFixed(2)} interact=${(t2-t1).toFixed(2)} player=${(t3-t2).toFixed(2)} enemy=${(t4-t3).toFixed(2)} item=${(t5-t4).toFixed(2)} hud=${(t6-t5).toFixed(2)} logic=${(t6-t0).toFixed(2)}ms | sprites=${worldContainer.children.length}`);
+          frameCount = 0;
+          fpsAccum = 0;
+          fpsLastReport = now2;
+        }
       }
 
       worldContainer.x = -camera.x * SCALE;
@@ -213,6 +228,7 @@ async function boot() {
               interactableSystem.clearAll();
               enemySystem.clearAll();
               itemSystem.clearAll();
+              placingSystem.clearAll();
               mapLayer.removeChildren();
             },
             async (mapId) => {
@@ -222,6 +238,7 @@ async function boot() {
               if (newChunk.interactables) {
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
               }
+              placingSystem.spawnForChunk(newChunk.id);
               enemySystem.spawnForChunk(newChunk);
               gameStore.getState().updatePosition({
                 x: newChunk.spawnX * TILE_SIZE,
@@ -253,7 +270,7 @@ async function boot() {
     setTimeout(() => loadingScreen.remove(), 400);
   }
 
-  console.log('[DEBUG] Game loop started');
+  if (DEBUG_MODE) console.log('[DEBUG] Game loop started');
   requestAnimationFrame(gameLoop);
 }
 

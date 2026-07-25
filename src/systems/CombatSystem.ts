@@ -1,22 +1,31 @@
 /**
  * CombatSystem — player attack execution, damage resolution, and death handling.
  *
- * Attack: radius-based AoE centered on player. Hits all non-spawning enemies within range.
- * Damage uses the equipped weapon's attackStat (or base player damage if unarmed).
- * Killed enemies are removed and their loot table is rolled via ItemSystem.
+ * Melee: radius-based AoE centered on player. Hits all non-spawning enemies within range.
+ * Ranged: hitscan ray from player toward closest enemy (or facing direction). Pistol hits
+ * first enemy along ray; shotgun pierces all within impact radius up to max range.
+ * Ammo is consumed from inventory; empty weapons play a dry click and apply cooldown.
  *
  * Death: when player health reaches 0, drops all droppable inventory items on the ground,
  * respawns at the current chunk's spawn point, and restores full health.
  */
+import { Container, Graphics } from 'pixi.js';
 import { Input } from '../components/Input';
-import { TILE_SIZE } from '../constants';
+import { DEBUG_MODE, TILE_SIZE } from '../constants';
+import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
 import { EnemySystem } from './EnemySystem';
 import { ItemSystem } from './ItemSystem';
 import { MapSystem } from './MapSystem';
+import { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
+
+const RANGED_DETECTION_RADIUS = 6 * TILE_SIZE;
+const RAY_STEP = 4;
+
+const EMPTY_SOUND = '/sfx/battle/gun-empty.wav';
 
 export class CombatSystem {
   private input: Input;
@@ -29,6 +38,12 @@ export class CombatSystem {
   private isAttacking = false;
   private attackAnimTimer = 0;
   private onPlayerDeath: () => void;
+  private playerSystem: PlayerSystem | null = null;
+
+  private worldContainer: Container;
+  private debugRangeCircle: Graphics | null = null;
+  private debugRayLine: Graphics | null = null;
+  private rayLineFadeTimer = 0;
 
   constructor(
     input: Input,
@@ -38,6 +53,7 @@ export class CombatSystem {
     itemSystem: ItemSystem,
     mapSystem: MapSystem,
     onPlayerDeath: () => void,
+    worldContainer: Container,
   ) {
     this.input = input;
     this.soundSystem = soundSystem;
@@ -46,6 +62,20 @@ export class CombatSystem {
     this.itemSystem = itemSystem;
     this.mapSystem = mapSystem;
     this.onPlayerDeath = onPlayerDeath;
+    this.worldContainer = worldContainer;
+
+    if (DEBUG_MODE) {
+      this.debugRangeCircle = new Graphics();
+      this.worldContainer.addChild(this.debugRangeCircle);
+
+      this.debugRayLine = new Graphics();
+      this.debugRayLine.visible = false;
+      this.worldContainer.addChild(this.debugRayLine);
+    }
+  }
+
+  setPlayerSystem(playerSystem: PlayerSystem) {
+    this.playerSystem = playerSystem;
   }
 
   get playerIsAttacking(): boolean {
@@ -70,13 +100,60 @@ export class CombatSystem {
       this.performPlayerAttack();
     }
 
+    if (DEBUG_MODE) this.updateDebugVisuals(dt);
+
     const state = gameStore.getState();
     if (state.health <= 0) {
       this.handlePlayerDeath();
     }
   }
 
+  private updateDebugVisuals(dt: number) {
+    const state = gameStore.getState();
+    const equipped = state.equippedSlots[state.activeSlotIndex];
+    const def = equipped ? ITEM_REGISTRY[equipped] : null;
+    const isRanged = def?.metadata?.weaponType === 'ranged';
+
+    if (isRanged) {
+      const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+      const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+      const maxRange = (def!.metadata!.maxRange as number) === Infinity ? RANGED_DETECTION_RADIUS : (def!.metadata!.maxRange as number) * TILE_SIZE;
+
+      this.debugRangeCircle!.clear();
+      this.debugRangeCircle!.circle(playerCX, playerCY, RANGED_DETECTION_RADIUS);
+      this.debugRangeCircle!.stroke({ color: 0x00ffff, width: 0.5, alpha: 0.3 });
+      if (maxRange < RANGED_DETECTION_RADIUS) {
+        this.debugRangeCircle!.circle(playerCX, playerCY, maxRange);
+        this.debugRangeCircle!.stroke({ color: 0xff8800, width: 0.5, alpha: 0.4 });
+      }
+      this.debugRangeCircle!.visible = true;
+    } else {
+      if (this.debugRangeCircle) this.debugRangeCircle.visible = false;
+    }
+
+    if (this.rayLineFadeTimer > 0) {
+      this.rayLineFadeTimer -= dt;
+      this.debugRayLine!.alpha = this.rayLineFadeTimer / 0.15;
+      if (this.rayLineFadeTimer <= 0) {
+        this.debugRayLine!.visible = false;
+      }
+    }
+  }
+
   private performPlayerAttack() {
+    const state = gameStore.getState();
+    const equipped = state.equippedSlots[state.activeSlotIndex];
+    const def = equipped ? ITEM_REGISTRY[equipped] : null;
+    const weaponType = def?.metadata?.weaponType;
+
+    if (!def || !weaponType || weaponType === 'melee') {
+      this.performMeleeAttack();
+    } else if (weaponType === 'ranged') {
+      this.performRangedAttack(equipped!, def);
+    }
+  }
+
+  private performMeleeAttack() {
     this.isAttacking = true;
     this.attackAnimTimer = 0;
     this.attackCooldownTimer = PLAYER_STATS.attackCooldown;
@@ -103,6 +180,138 @@ export class CombatSystem {
         }
       }
     }
+  }
+
+  private performRangedAttack(weaponId: string, def: typeof ITEM_REGISTRY[string]) {
+    const meta = def.metadata!;
+    const ammoCost = meta.ammoCost as number;
+    const ammoType = meta.ammoType as string;
+    const cooldown = (meta.attackCooldown as number) ?? PLAYER_STATS.attackCooldown;
+
+    this.attackCooldownTimer = cooldown;
+
+    const state = gameStore.getState();
+    const ammoCount = state.getItemCount(ammoType);
+
+    if (ammoCount < ammoCost) {
+      this.soundSystem.play(EMPTY_SOUND);
+      return;
+    }
+
+    state.removeFromInventory(ammoType, ammoCost);
+
+    this.soundSystem.play(meta.fireSound as string | null);
+
+    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+
+    const dir = this.getFireDirection(playerCX, playerCY);
+    const maxRangePx = (meta.maxRange as number) === Infinity ? 9999 : (meta.maxRange as number) * TILE_SIZE;
+    const impactRadiusPx = (meta.impactRadius as number) * TILE_SIZE;
+    const damage = meta.attackStat as number;
+    const piercing = weaponId === ItemId.SHOTGUN;
+
+    this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, piercing);
+  }
+
+  private getFireDirection(playerCX: number, playerCY: number): { x: number; y: number } {
+    const enemies = this.enemySystem.getEnemies();
+    let closestDist = Infinity;
+    let closestEnemy: { centerX: number; centerY: number } | null = null;
+
+    for (const enemy of enemies) {
+      if (enemy.state === 'spawning') continue;
+      const dx = enemy.centerX - playerCX;
+      const dy = enemy.centerY - playerCY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist <= RANGED_DETECTION_RADIUS && dist < closestDist) {
+        closestDist = dist;
+        closestEnemy = enemy;
+      }
+    }
+
+    if (closestEnemy) {
+      const dx = closestEnemy.centerX - playerCX;
+      const dy = closestEnemy.centerY - playerCY;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      return { x: dx / len, y: dy / len };
+    }
+
+    const facing = this.playerSystem?.getFacingDirection() ?? 'down';
+    const baseAngle = facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : facing === 'left' ? Math.PI : 0;
+    const spread = (Math.random() - 0.5) * Math.PI;
+    const angle = baseAngle + spread;
+    return { x: Math.cos(angle), y: Math.sin(angle) };
+  }
+
+  private castRay(
+    startX: number, startY: number,
+    dirX: number, dirY: number,
+    maxRange: number, impactRadius: number,
+    damage: number, piercing: boolean,
+  ) {
+    const state = gameStore.getState();
+    const chunk = this.mapSystem.getChunk(state.currentMap);
+    if (!chunk) return;
+
+    const solidGrid = this.mapSystem.getSolidGrid(chunk);
+    const gridWidth = chunk.width;
+    const enemies = this.enemySystem.getEnemies();
+    const hitIndices = new Set<number>();
+
+    let dist = 0;
+    while (dist < maxRange) {
+      dist += RAY_STEP;
+      const rx = startX + dirX * dist;
+      const ry = startY + dirY * dist;
+
+      const col = Math.floor(rx / TILE_SIZE);
+      const row = Math.floor(ry / TILE_SIZE);
+      if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) break;
+      if (solidGrid[row * gridWidth + col] === 1) break;
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        if (hitIndices.has(i)) continue;
+        const enemy = enemies[i];
+        if (enemy.state === 'spawning') continue;
+        const dx = enemy.centerX - rx;
+        const dy = enemy.centerY - ry;
+        const eDist = Math.sqrt(dx * dx + dy * dy);
+        if (eDist <= impactRadius) {
+          hitIndices.add(i);
+          if (!piercing) break;
+        }
+      }
+
+      if (!piercing && hitIndices.size > 0) break;
+    }
+
+    const endX = startX + dirX * dist;
+    const endY = startY + dirY * dist;
+    if (DEBUG_MODE) this.drawDebugRay(startX, startY, endX, endY);
+
+    const sortedIndices = Array.from(hitIndices).sort((a, b) => b - a);
+    for (const i of sortedIndices) {
+      const enemy = enemies[i];
+      const dead = enemy.takeDamage(damage);
+      this.soundSystem.playAt(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY);
+      if (dead) {
+        const killed = this.enemySystem.killEnemy(i);
+        this.itemSystem.dropEnemyLoot(killed);
+      }
+    }
+  }
+
+  private drawDebugRay(startX: number, startY: number, endX: number, endY: number) {
+    this.debugRayLine!.clear();
+    this.debugRayLine!.moveTo(startX, startY);
+    this.debugRayLine!.lineTo(endX, endY);
+    this.debugRayLine!.stroke({ color: 0xffff00, width: 1, alpha: 1 });
+    this.debugRayLine!.circle(endX, endY, 2);
+    this.debugRayLine!.fill({ color: 0xff0000, alpha: 1 });
+    this.debugRayLine!.visible = true;
+    this.debugRayLine!.alpha = 1;
+    this.rayLineFadeTimer = 0.15;
   }
 
   private handlePlayerDeath() {

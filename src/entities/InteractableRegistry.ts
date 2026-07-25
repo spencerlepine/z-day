@@ -5,7 +5,7 @@
  * breakable vs openable, loot tables, required items, and visual appearance.
  * Map instances reference these types by key and may override requiresKey.
  */
-import { LootEntry } from './ItemRegistry';
+import { ItemId, LootEntry } from './ItemRegistry';
 
 export type InteractableType = 'door' | 'wooden_door' | 'metal_box' | 'barrel';
 
@@ -63,12 +63,12 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     type: 'metal_box',
     breakable: false,
     disappearsOnInteract: false,
-    requiresEquipped: 'crowbar',
+    requiresEquipped: ItemId.CROWBAR,
     interactAction: 'back',
     lootTable: [
-      { itemId: 'ammo', chance: 0.8, minQuantity: 10, maxQuantity: 30 },
-      { itemId: 'bandage', chance: 0.6, minQuantity: 1, maxQuantity: 3 },
-      { itemId: 'pistol', chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.AMMO, chance: 0.8, minQuantity: 10, maxQuantity: 30 },
+      { itemId: ItemId.BANDAGE, chance: 0.6, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.PISTOL, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
     ],
     closedSprite: '/sprites/interactables/metal-box-closed.png',
     openSprite: '/sprites/interactables/metal-box-open.png',
@@ -83,8 +83,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     disappearsOnInteract: true,
     interactAction: 'attack',
     lootTable: [
-      { itemId: 'bread', chance: 0.6, minQuantity: 1, maxQuantity: 2 },
-      { itemId: 'ammo', chance: 0.5, minQuantity: 5, maxQuantity: 10 },
+      { itemId: ItemId.BREAD, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.AMMO, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
     ],
     closedSprite: '/sprites/interactables/barrel-closed.png',
     openSprite: '/sprites/interactables/barrel-broken.png',

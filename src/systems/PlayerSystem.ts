@@ -10,7 +10,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
 import { Physics } from '../components/Physics';
-import { TILE_SIZE } from '../constants';
+import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
@@ -21,8 +21,8 @@ type Direction = 'down' | 'up' | 'left' | 'right';
 
 export class PlayerSystem {
   private sprite!: Sprite;
-  private debugBox!: Graphics;
-  private debugAttackRadius!: Graphics;
+  private debugBox: Graphics | null = null;
+  private debugAttackRadius: Graphics | null = null;
   private healthBar!: Graphics;
   private healthBarTimer = 0;
   private lastHealth = 0;
@@ -57,6 +57,10 @@ export class PlayerSystem {
     this.interactableSystem = system;
   }
 
+  getFacingDirection(): Direction {
+    return this.currentDir;
+  }
+
   async init(stage: Container) {
     await this.animationSystem.load('idle', '/sprites/16x16-player/idle.json');
     await this.animationSystem.load('run', '/sprites/16x16-player/run.json');
@@ -75,15 +79,17 @@ export class PlayerSystem {
     this.sprite.scale.set(this.scale);
     stage.addChild(this.sprite);
 
-    this.debugBox = new Graphics();
-    this.debugBox.rect(0, 0, this.hitboxW * this.scale, this.hitboxH * this.scale).stroke({ color: 0xff0000, width: 1 });
-    stage.addChild(this.debugBox);
+    if (DEBUG_MODE) {
+      this.debugBox = new Graphics();
+      this.debugBox.rect(0, 0, this.hitboxW * this.scale, this.hitboxH * this.scale).stroke({ color: 0xff0000, width: 1 });
+      stage.addChild(this.debugBox);
 
-    const attackRadiusPx = PLAYER_STATS.attackRadius * TILE_SIZE * this.scale;
-    this.debugAttackRadius = new Graphics();
-    this.debugAttackRadius.circle(this.hitboxW * this.scale / 2, this.hitboxH * this.scale / 2, attackRadiusPx);
-    this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
-    stage.addChild(this.debugAttackRadius);
+      const attackRadiusPx = PLAYER_STATS.attackRadius * TILE_SIZE * this.scale;
+      this.debugAttackRadius = new Graphics();
+      this.debugAttackRadius.circle(this.hitboxW * this.scale / 2, this.hitboxH * this.scale / 2, attackRadiusPx);
+      this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
+      stage.addChild(this.debugAttackRadius);
+    }
 
     this.healthBar = new Graphics();
     this.healthBar.visible = false;
@@ -102,7 +108,7 @@ export class PlayerSystem {
     this.isAttacking = attacking;
   }
 
-  update(dt: number) {
+  update(dt: number, extraColliders?: { x: number; y: number; width: number; height: number }[]) {
     const state = gameStore.getState();
 
     if (state.health < this.lastHealth) {
@@ -134,7 +140,8 @@ export class PlayerSystem {
     const currentChunk = this.mapSystem.getChunk(state.currentMap);
     const tileColliders = currentChunk ? this.mapSystem.getColliders(currentChunk) : [];
     const entityColliders = this.interactableSystem ? this.interactableSystem.getColliders() : [];
-    const resolved = Physics.resolveCollision(playerBox, velocity, tileColliders, entityColliders);
+    const allExtra = extraColliders ? entityColliders.concat(extraColliders) : entityColliders;
+    const resolved = Physics.resolveCollision(playerBox, velocity, tileColliders, allExtra);
 
     if (resolved.x !== 0 || resolved.y !== 0) {
       state.updatePosition({
@@ -180,10 +187,14 @@ export class PlayerSystem {
     const screenPos = this.camera.worldToScreen(worldX, worldY);
     this.sprite.x = screenPos.x * this.scale - this.hitboxOffsetX;
     this.sprite.y = screenPos.y * this.scale - this.hitboxOffsetY;
-    this.debugBox.x = screenPos.x * this.scale;
-    this.debugBox.y = screenPos.y * this.scale;
-    this.debugAttackRadius.x = screenPos.x * this.scale;
-    this.debugAttackRadius.y = screenPos.y * this.scale;
+    if (this.debugBox) {
+      this.debugBox.x = screenPos.x * this.scale;
+      this.debugBox.y = screenPos.y * this.scale;
+    }
+    if (this.debugAttackRadius) {
+      this.debugAttackRadius.x = screenPos.x * this.scale;
+      this.debugAttackRadius.y = screenPos.y * this.scale;
+    }
 
     if (this.healthBar.visible) {
       this.drawPlayerHealthBar(screenPos.x * this.scale, screenPos.y * this.scale);

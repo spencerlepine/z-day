@@ -6,7 +6,7 @@
  * entities are transient (destroyed on chunk transition).
  */
 import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { TILE_SIZE } from '../constants';
+import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
@@ -54,6 +54,7 @@ interface ThrowableEntity {
 export class ThrowableSystem {
   private entities: ThrowableEntity[] = [];
   private worldContainer: Container;
+  private effectsLayer: Container | null = null;
   private mapSystem: MapSystem;
   private enemySystem: EnemySystem;
   private itemSystem: ItemSystem;
@@ -82,6 +83,15 @@ export class ThrowableSystem {
 
   setBloodSystem(bloodSystem: BloodSystem) {
     this.bloodSystem = bloodSystem;
+  }
+
+  /**
+   * Container drawn between the floor and the walls/buildings. Effect sprites
+   * (molotov fire, explosions) are reparented here so they render below walls,
+   * chests and enemies but above the ground tiles.
+   */
+  setEffectsLayer(effectsLayer: Container) {
+    this.effectsLayer = effectsLayer;
   }
 
   async init() {
@@ -154,7 +164,7 @@ export class ThrowableSystem {
 
   clearAll() {
     for (const e of this.entities) {
-      this.worldContainer.removeChild(e.sprite);
+      e.sprite.parent?.removeChild(e.sprite);
       if (e.debugCircle) this.worldContainer.removeChild(e.debugCircle);
     }
     this.entities = [];
@@ -263,7 +273,7 @@ export class ThrowableSystem {
       case 'grenade':
         e.state = 'fuse';
         e.timer = 0;
-        this.showDebugRadius(e, e.blastRadius, 0xff4400);
+        if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, 0xff4400);
         break;
       case 'molotov':
         e.state = 'burning';
@@ -271,7 +281,7 @@ export class ThrowableSystem {
         e.burnTickTimer = 0;
         this.soundSystem.playAt(SOUNDS.glassBreak, e.x, e.y);
         this.startFireVisual(e);
-        this.showDebugRadius(e, e.burnRadius, 0xff6600);
+        if (DEBUG_MODE) this.showDebugRadius(e, e.burnRadius, 0xff6600);
         break;
       case 'c4':
         e.state = 'arming';
@@ -297,7 +307,7 @@ export class ThrowableSystem {
     if (e.timer >= e.armDelay) {
       e.state = 'armed';
       e.sprite.alpha = 1;
-      this.showDebugRadius(e, e.blastRadius, 0xff0000);
+      if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, 0xff0000);
     }
   }
 
@@ -406,6 +416,9 @@ export class ThrowableSystem {
     e.sprite.tint = 0xffffff;
     e.sprite.alpha = 1;
 
+    // Explosion renders below walls/buildings, chests and enemies but above the floor.
+    this.moveToEffectsLayer(e.sprite);
+
     if (this.explosionLoaded) {
       this.animationSystem.play(e.id, 'explosion_0', 'explosion');
     }
@@ -448,12 +461,26 @@ export class ThrowableSystem {
     }
   }
 
+  /** Reparents a sprite into the ground-level effects layer, if one is set. */
+  private moveToEffectsLayer(sprite: Sprite) {
+    if (this.effectsLayer && sprite.parent !== this.effectsLayer) {
+      this.effectsLayer.addChild(sprite);
+    }
+  }
+
   private startFireVisual(e: ThrowableEntity) {
-    e.sprite.width = 24;
-    e.sprite.height = 24;
-    e.sprite.x = e.x - 12;
-    e.sprite.y = e.y - 12;
+    // Scale the flames to overfill the burn radius so the fire reads as a
+    // real blaze rather than a tiny sprite. Damage radius (burnRadius) is
+    // unchanged — this only affects the visual size.
+    const size = e.burnRadius * 2.4;
+    e.sprite.width = size;
+    e.sprite.height = size;
+    e.sprite.x = e.x - size / 2;
+    e.sprite.y = e.y - size / 2;
     e.sprite.tint = 0xffffff;
+
+    // Flames render below walls/buildings, chests and enemies but above the floor.
+    this.moveToEffectsLayer(e.sprite);
 
     if (this.fireLoaded) {
       this.animationSystem.play(e.id, 'fire_0', 'fire');
@@ -488,7 +515,7 @@ export class ThrowableSystem {
 
   private removeEntity(index: number) {
     const e = this.entities[index];
-    this.worldContainer.removeChild(e.sprite);
+    e.sprite.parent?.removeChild(e.sprite);
     if (e.debugCircle) this.worldContainer.removeChild(e.debugCircle);
     this.entities.splice(index, 1);
   }

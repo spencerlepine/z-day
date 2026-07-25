@@ -141,11 +141,16 @@ export class MapSystem {
     return this.tilesets.isSolid(gid);
   }
 
-  /** Draws every layer of a chunk into the container, bottom-to-top. */
-  buildChunk(container: Container, chunk: MapChunk) {
-    for (const layer of chunk.layers) {
-      this.buildTileLayer(container, layer.data, chunk);
-    }
+  /**
+   * Draws a chunk's layers into two containers so dynamic ground-level effects
+   * (e.g. molotov fire) can be inserted between them. The bottom-most layer is
+   * the floor and goes into `groundContainer`; every layer above it (walls,
+   * buildings, etc.) goes into `overContainer`, which is drawn on top.
+   */
+  buildChunk(groundContainer: Container, overContainer: Container, chunk: MapChunk) {
+    chunk.layers.forEach((layer, index) => {
+      this.buildTileLayer(index === 0 ? groundContainer : overContainer, layer.data, chunk);
+    });
   }
 
   private buildTileLayer(container: Container, data: number[], chunk: MapChunk) {

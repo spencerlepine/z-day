@@ -17,6 +17,7 @@ import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
 import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
+import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { ItemSystem } from './ItemSystem';
 import { MapSystem } from './MapSystem';
@@ -43,6 +44,7 @@ export class CombatSystem {
   private playerSystem: PlayerSystem | null = null;
   private throwableSystem: ThrowableSystem | null = null;
   private bloodSystem: BloodSystem | null = null;
+  private dustSystem: DustSystem | null = null;
 
   private worldContainer: Container;
   private debugRangeCircle: Graphics | null = null;
@@ -88,6 +90,10 @@ export class CombatSystem {
 
   setBloodSystem(bloodSystem: BloodSystem) {
     this.bloodSystem = bloodSystem;
+  }
+
+  setDustSystem(dustSystem: DustSystem) {
+    this.dustSystem = dustSystem;
   }
 
   private maybeSpawnEnemyBlood(centerX: number, centerY: number) {
@@ -219,12 +225,14 @@ export class CombatSystem {
     const state = gameStore.getState();
     const ammoCount = state.getItemCount(ammoType);
 
-    if (ammoCount < ammoCost) {
+    if (ammoCount <= 0) {
       this.soundSystem.play(EMPTY_SOUND);
       return;
     }
 
-    state.removeFromInventory(ammoType, ammoCost);
+    // Fire as long as at least one round is available; if the remaining ammo is
+    // less than the full cost, fire the last shot(s) and consume what's left.
+    state.removeFromInventory(ammoType, Math.min(ammoCost, ammoCount));
 
     this.soundSystem.play(meta.fireSound as string | null);
 
@@ -382,6 +390,7 @@ export class CombatSystem {
     const endX = startX + dirX * dist;
     const endY = startY + dirY * dist;
     if (DEBUG_MODE) this.drawDebugRay(startX, startY, endX, endY);
+    this.dustSystem?.spawn(endX, endY);
 
     const sortedIndices = Array.from(hitIndices).sort((a, b) => b - a);
     for (const i of sortedIndices) {

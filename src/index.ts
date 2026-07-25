@@ -37,6 +37,7 @@ import { PlacingSystem } from './systems/PlacingSystem';
 import { TransitionSystem } from './systems/TransitionSystem';
 import { ThrowableSystem } from './systems/ThrowableSystem';
 import { BloodSystem } from './systems/BloodSystem';
+import { DustSystem } from './systems/DustSystem';
 import { SoundSystem } from './systems/SoundSystem';
 import { Camera } from './components/Camera';
 import { Input } from './components/Input';
@@ -69,11 +70,22 @@ async function boot() {
   worldContainer.scale.set(SCALE);
   renderer.stage.addChild(worldContainer);
 
-  const mapLayer = new Container();
-  worldContainer.addChild(mapLayer);
+  // Layered map rendering so ground-level effects sit between the floor and
+  // the walls/buildings:
+  //   groundLayer (floor tiles) < effectsLayer (fire, explosions, dust…) < wallLayer
+  // Enemies, chests and other dynamic entities are added to worldContainer
+  // after these, so they still draw on top of the walls. Any transient effect
+  // animation (see AnimationSystem effects) can be parented into effectsLayer
+  // to render below walls but above the floor.
+  const groundLayer = new Container();
+  const effectsLayer = new Container();
+  const wallLayer = new Container();
+  worldContainer.addChild(groundLayer);
+  worldContainer.addChild(effectsLayer);
+  worldContainer.addChild(wallLayer);
 
   if (chunk) {
-    mapSystem.buildChunk(mapLayer, chunk);
+    mapSystem.buildChunk(groundLayer, wallLayer, chunk);
   }
 
   const enemySystem = new EnemySystem(animationSystem, mapSystem, camera, soundSystem, worldContainer);
@@ -108,6 +120,7 @@ async function boot() {
   combatSystem.setPlayerSystem(playerSystem);
 
   const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, enemySystem, itemSystem, soundSystem, animationSystem);
+  throwableSystem.setEffectsLayer(effectsLayer);
   await throwableSystem.init();
   combatSystem.setThrowableSystem(throwableSystem);
 
@@ -120,6 +133,11 @@ async function boot() {
   combatSystem.setBloodSystem(bloodSystem);
   throwableSystem.setBloodSystem(bloodSystem);
   enemySystem.setBloodSystem(bloodSystem);
+
+  const dustSystem = new DustSystem(worldContainer, animationSystem);
+  dustSystem.setEffectsLayer(effectsLayer);
+  await dustSystem.init();
+  combatSystem.setDustSystem(dustSystem);
 
   const hudSlotBar = new HudSlotBar(input);
   const inventoryMenu = new InventoryMenu(input);
@@ -208,6 +226,7 @@ async function boot() {
       combatSystem.update(rawDt);
       throwableSystem.update(rawDt);
       bloodSystem.update(rawDt);
+      dustSystem.update(rawDt);
       const t1 = performance.now();
       interactableSystem.update(rawDt);
       const t2 = performance.now();
@@ -249,12 +268,15 @@ async function boot() {
               placingSystem.clearAll();
               throwableSystem.clearAll();
               bloodSystem.clearAll();
-              mapLayer.removeChildren();
+              dustSystem.clearAll();
+              groundLayer.removeChildren();
+              effectsLayer.removeChildren();
+              wallLayer.removeChildren();
             },
             async (mapId) => {
               const newChunk = await mapSystem.loadChunk(mapId);
               if (!newChunk) return undefined;
-              mapSystem.buildChunk(mapLayer, newChunk);
+              mapSystem.buildChunk(groundLayer, wallLayer, newChunk);
               if (newChunk.interactables) {
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
               }

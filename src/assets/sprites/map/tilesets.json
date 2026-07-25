@@ -29,6 +29,16 @@
       "rows": 32,
       "firstgid": 2017,
       "solid": [2785]
+    },
+    {
+      "name": "military",
+      "image": "/sprites/map/military/military_tiles.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 4,
+      "rows": 1,
+      "firstgid": 3041,
+      "solid": [3043]
     }
   ]
 }

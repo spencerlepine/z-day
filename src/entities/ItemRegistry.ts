@@ -204,7 +204,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 25, _consumeSound: '/sfx/misc/eat.wav' }, // TODO: add eat.wav sfx
+    metadata: { healAmount: 25, _consumeSound: '/sfx/misc/eat.wav' },
   },
   [ItemId.AMMO_9MM]: {
     id: ItemId.AMMO_9MM,
@@ -297,7 +297,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/bottle.wav' },
+    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/syringe.wav' },
   },
   [ItemId.C4]: {
     id: ItemId.C4,
@@ -319,8 +319,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 10, _consumeSound: '/sfx/misc/eat.wav' }, // TODO: add eat.wav sfx
-  },
+    metadata: { healAmount: 10, _consumeSound: '/sfx/misc/eat.wav' },  },
   [ItemId.MEDICINE_BOTTLE]: {
     id: ItemId.MEDICINE_BOTTLE,
     name: 'Medicine Bottle',
@@ -416,8 +415,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 20, _consumeSound: '/sfx/misc/eat.wav' }, // TODO: add eat.wav sfx
-  },
+    metadata: { healAmount: 20, _consumeSound: '/sfx/misc/eat.wav' },  },
   [ItemId.AMMO_556]: {
     id: ItemId.AMMO_556,
     name: '.556 Ammo',

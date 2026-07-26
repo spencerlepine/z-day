@@ -168,6 +168,7 @@ async function boot() {
   combatSystem.setDustSystem(dustSystem);
 
   const hudSlotBar = new HudSlotBar(input, soundSystem);
+  hudSlotBar.setItemSystem(itemSystem);
   const inventoryMenu = new InventoryMenu(input, soundSystem);
   inventoryMenu.setOnDrop((itemId) => {
     const state = gameStore.getState();
@@ -180,7 +181,6 @@ async function boot() {
 
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
 
-  // TODO-HUMAN: replace with real inventory/map open-close sounds
   const INVENTORY_OPEN_SOUND = '/sfx/interface/inventory-open.wav';
   const INVENTORY_CLOSE_SOUND = '/sfx/interface/inventory-close.wav';
   const MAP_OPEN_SOUND = '/sfx/interface/map-open.wav';

@@ -31,3 +31,6 @@ Additional:
 
 https://tabletopaudio.com
 
+## Fonts
+
+https://forum.affinity.serif.com/index.php?/topic/55752-curated-list-of-free-for-commercial-use-fonts/

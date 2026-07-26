@@ -9,6 +9,7 @@ import { gameStore } from '../state/gameStore';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { Input } from '../components/Input';
 import { SoundSystem } from '../systems/SoundSystem';
+import { ItemSystem } from '../systems/ItemSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 
 export function showHealPopup(amount: number) {
@@ -19,7 +20,7 @@ export function showHealPopup(amount: number) {
     top: 45%;
     left: 50%;
     transform: translate(-50%, 0);
-    font-family: monospace;
+    font-family: var(--font-game);
     font-size: 18px;
     font-weight: bold;
     color: #44ff44;
@@ -44,7 +45,7 @@ export function showWarningPopup(message: string) {
     top: 42%;
     left: 50%;
     transform: translate(-50%, 0);
-    font-family: monospace;
+    font-family: var(--font-game);
     font-size: 14px;
     font-weight: bold;
     color: #ccc;
@@ -81,6 +82,7 @@ export class HudSlotBar {
   private slots: HTMLDivElement[] = [];
   private input: Input;
   private soundSystem: SoundSystem;
+  private itemSystem: ItemSystem | null = null;
   private lastRenderKey = '';
 
   constructor(input: Input, soundSystem: SoundSystem) {
@@ -130,7 +132,7 @@ export class HudSlotBar {
           bottom: 1px;
           right: 2px;
           font-size: 9px;
-          font-family: monospace;
+          font-family: var(--font-game);
           color: #fff;
           text-shadow: 1px 1px 0 #000;
         }
@@ -139,7 +141,7 @@ export class HudSlotBar {
           top: 1px;
           left: 2px;
           font-size: 8px;
-          font-family: monospace;
+          font-family: var(--font-game);
           color: #888;
         }
       </style>
@@ -157,6 +159,8 @@ export class HudSlotBar {
     this.render();
   }
 
+  setItemSystem(sys: ItemSystem) { this.itemSystem = sys; }
+
   update() {
     if (this.input.getMode() !== 'gameplay') return;
 
@@ -167,7 +171,7 @@ export class HudSlotBar {
       gameStore.getState().cycleActiveSlot(1);
     }
 
-    if (this.input.justPressed('consume')) {
+    if (this.input.justPressed('consume') && !this.itemSystem?.didPickupThisFrame) {
       this.tryConsume();
     }
 

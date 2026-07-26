@@ -373,7 +373,7 @@ export class PlacingSystem {
 
       if (!playerDamaged && this.aabbIntersects(playerBox, objBox)) {
         state.modifyHealth(-5);
-        this.soundSystem.play('/sfx/NPC/slime/slime1.wav');
+        this.soundSystem.play('/sfx/misc/human-injured3.wav');
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
           const cx = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
           const cy = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;

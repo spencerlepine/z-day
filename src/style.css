@@ -1,7 +1,34 @@
+@font-face {
+  font-family: 'GameFont';
+  src: url('/fonts/DotGothic16-Regular.ttf') format('truetype');
+  font-display: block; /* avoid fallback-font flash */
+}
+
+:root {
+  --font-game: 'GameFont', monospace;
+}
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-game);
+}
+
+/* Two-tone pixel-text outline. Default: white fill + black outline.
+   Add .game-text--invert for black fill + white outline. */
+.game-text {
+  color: #fff;
+  -webkit-text-stroke: 2px #000;
+  paint-order: stroke fill;
+}
+
+.game-text--invert {
+  color: #000;
+  -webkit-text-stroke: 2px #fff;
 }
 
 html, body {

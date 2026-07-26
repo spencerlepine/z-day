@@ -44,7 +44,7 @@ export class PlayerSystem {
   private loadingArmorSheet = false;
   private soundSystem: SoundSystem;
   private walkSoundTimer = 0;
-  private static WALK_SOUND = '/sfx/misc/random3.wav';
+  private static WALK_SOUND = '/sfx/misc/footstep-stone.wav';
 
   constructor(
     animationSystem: AnimationSystem,

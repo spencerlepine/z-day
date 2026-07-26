@@ -155,7 +155,7 @@ export class MapMenu {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-family: monospace;
+        font-family: var(--font-game);
         color: #ddd;
       }
       .map-container {

@@ -39,6 +39,7 @@ export class ItemSystem {
   private nextId = 0;
   private pickupCooldown = 0;
   private consumeCooldown = 0;
+  private _didPickupThisFrame = false;
   private textureCache = new Map<string, Texture>();
   private interactableSystem: InteractableSystem | null = null;
   private placingSystem: PlacingSystem | null = null;
@@ -52,8 +53,10 @@ export class ItemSystem {
 
   setInteractableSystem(sys: InteractableSystem) { this.interactableSystem = sys; }
   setPlacingSystem(sys: PlacingSystem) { this.placingSystem = sys; }
+  get didPickupThisFrame() { return this._didPickupThisFrame; }
 
   update(dt: number) {
+    this._didPickupThisFrame = false;
     if (this.pickupCooldown > 0) this.pickupCooldown -= dt;
     if (this.consumeCooldown > 0) this.consumeCooldown -= dt;
 
@@ -81,7 +84,7 @@ export class ItemSystem {
       this.spawnGroundItem(drops[i].itemId, drops[i].quantity, pos.x, pos.y);
     }
 
-    this.soundSystem.play('/sfx/inventory/wood-small.wav');
+    this.soundSystem.play('/sfx/inventory/item-drop.wav');
   }
 
   dropPlayerItems() {
@@ -104,14 +107,14 @@ export class ItemSystem {
 
     if (dropped > 0) {
       state.dropAllDroppable();
-      this.soundSystem.play('/sfx/inventory/wood-small.wav');
+      this.soundSystem.play('/sfx/inventory/item-drop.wav');
     }
   }
 
   spawnDrop(itemId: string, quantity: number, x: number, y: number) {
     const pos = this.findValidDropPosition(x, y, 0);
     this.spawnGroundItem(itemId, quantity, pos.x, pos.y);
-    this.soundSystem.play('/sfx/inventory/wood-small.wav');
+    this.soundSystem.play('/sfx/inventory/item-drop.wav');
   }
 
   clearAll() {
@@ -141,6 +144,7 @@ export class ItemSystem {
 
     if (!closest) return;
 
+    this._didPickupThisFrame = true;
     this.pickupCooldown = PICKUP_COOLDOWN;
     const success = state.addToInventory(closest.itemId, closest.quantity);
 

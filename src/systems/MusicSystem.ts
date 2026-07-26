@@ -146,6 +146,12 @@ export class MusicSystem {
     track.howl.loop(true);
     if (!track.howl.playing()) {
       track.howl.play();
+      const seekRandom = () => {
+        const dur = track.howl.duration();
+        if (dur > 0) track.howl.seek(Math.random() * dur);
+      };
+      if (track.howl.state() === 'loaded') seekRandom();
+      else track.howl.once('load', seekRandom);
       if (DEBUG_MODE) {
         const showWhenReady = () => SoundDebugOverlay.show(track.path, 4000);
         if (track.howl.state() === 'loaded') showWhenReady();

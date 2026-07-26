@@ -50,7 +50,7 @@ export class TransitionSystem {
       display: flex; flex-direction: column;
       align-items: center; justify-content: flex-start;
       padding-top: 25%;
-      color: #fff; font-family: monospace; text-align: center;
+      color: #fff; font-family: var(--font-game); text-align: center;
       text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
       opacity: 0; transition: opacity 300ms ease;
     `;

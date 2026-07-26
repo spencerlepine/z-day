@@ -1,6 +1,8 @@
 {
   "id": "test_map_0_1",
   "name": "Dev Test Arena 2",
+  "ambientMusic": "/sfx/background/bg-ambient-nightlands.mp3",
+  "ambientSounds": ["/sfx/NPC/shade/shade8.wav", "/sfx/NPC/shade/shade9.wav"],
   "width": 50,
   "height": 50,
   "tileSize": 16,

@@ -322,7 +322,7 @@ export class InventoryMenu {
         align-items: center;
         justify-content: center;
         gap: 16px;
-        font-family: monospace;
+        font-family: var(--font-game);
         color: #ddd;
         image-rendering: pixelated;
       }
@@ -493,7 +493,7 @@ export class InventoryMenu {
         bottom: 1px;
         right: 2px;
         font-size: 9px;
-        font-family: monospace;
+        font-family: var(--font-game);
         color: #fff;
         text-shadow: 1px 1px 0 #000;
       }

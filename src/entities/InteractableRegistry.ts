@@ -249,8 +249,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/interact/wire-cutters.wav', // TODO-HUMAN: replace with real wire cutter snip sound
-  },
+    interactSound: '/sfx/interact/wire-cutters.wav',  },
   [InteractableType.METAL_FENCE_TL]: makeFenceDef(InteractableType.METAL_FENCE_TL, 'tl'),
   [InteractableType.METAL_FENCE_T]: makeFenceDef(InteractableType.METAL_FENCE_T, 't'),
   [InteractableType.METAL_FENCE_TR]: makeFenceDef(InteractableType.METAL_FENCE_TR, 'tr'),
@@ -278,6 +277,5 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/interact/wire-cutters.wav', // TODO-HUMAN: replace with real wire cutter snip sound
-  };
+    interactSound: '/sfx/interact/wire-cutters.wav',  };
 }

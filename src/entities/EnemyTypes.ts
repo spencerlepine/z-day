@@ -92,12 +92,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/16x16-enemy-shambler/',
     attackSprite: '/sprites/16x16-enemy-shambler/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/NPC/beetle/bite-small.wav',
-      hurtSound: '/sfx/NPC/slime/slime1.wav',
-      deathSound: '/sfx/NPC/slime/slime4.wav',
-      spawnSound: '/sfx/NPC/slime/slime5.wav',
-      walkSound: '/sfx/misc/random3.wav',
-      idleSound: '/sfx/NPC/slime/slime2.wav',
+      attackSound: '/sfx/battle/punch1.wav',
+      hurtSound: '/sfx/misc/human-injured1.wav',
+      deathSound: '/sfx/misc/human-injured5.wav',
+      spawnSound: '/sfx/misc/human-breath1.wav',
+      walkSound: '/sfx/misc/footstep-twigs.wav',
+      idleSound: '/sfx/misc/human-breath2.wav',
       idleSoundInterval: [4, 8],
     },
     stats: {
@@ -121,11 +121,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sounds: {
       attackSound: '/sfx/NPC/ogre/ogre1.wav',
       hurtSound: '/sfx/NPC/ogre/ogre3.wav',
-      // TODO-HUMAN: no ogre death sound file exists yet
       deathSound: '/sfx/NPC/ogre/ogre-death.wav',
-      // TODO-HUMAN: no ogre spawn sound file exists yet
       spawnSound: '/sfx/NPC/ogre/ogre-spawn.wav',
-      walkSound: '/sfx/misc/random3.wav',
+      walkSound: '/sfx/misc/footstep-concrete.wav',
       idleSound: '/sfx/NPC/ogre/ogre2.wav',
       idleSoundInterval: [4, 9],
     },

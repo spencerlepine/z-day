@@ -29,15 +29,12 @@ export interface MapPath {
   to: string;
 }
 
+// TODO: manually written by human
 export const MAP_LOCATIONS: MapLocation[] = [
-  { mapId: 'overworld_0_0', name: 'Town Square', px: 35, py: 40 },
-  { mapId: 'overworld_1_0', name: 'East District', px: 70, py: 38 },
-  { mapId: 'overworld_0_1', name: 'South Harbor', px: 32, py: 72 },
-  { mapId: 'test_map', name: 'Dev Test Arena', px: 50, py: 15 },
+  { mapId: 'test_map_0_0', name: 'Dev Test Arena 1', px: 50, py: 35 },
+  { mapId: 'test_map_0_1', name: 'Dev Test Arena 2', px: 50, py: 65 },
 ];
 
 export const MAP_PATHS: MapPath[] = [
-  { from: 'overworld_0_0', to: 'overworld_1_0' },
-  { from: 'overworld_0_0', to: 'overworld_0_1' },
-  { from: 'overworld_0_0', to: 'test_map' },
+  { from: 'test_map_0_0', to: 'test_map_0_1' },
 ];

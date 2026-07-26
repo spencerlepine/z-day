@@ -8,7 +8,8 @@
 import { Howl } from 'howler';
 import { gameStore } from '../state/gameStore';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
-import { TILE_SIZE } from '../constants';
+import { TILE_SIZE, DEBUG_MODE } from '../constants';
+import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
 
 export const SOUND_CONFIG = {
   masterVolume: 0.4,
@@ -24,6 +25,7 @@ export class SoundSystem {
     const howl = this.getOrLoad(path);
     const id = howl.play();
     howl.volume(SOUND_CONFIG.masterVolume, id);
+    this.debugPlay(howl, path);
   }
 
   playAt(path: string | null, worldX: number, worldY: number) {
@@ -43,6 +45,7 @@ export class SoundSystem {
     const howl = this.getOrLoad(path);
     const id = howl.play();
     howl.volume(volume, id);
+    this.debugPlay(howl, path);
   }
 
   playAtOnce(path: string | null, worldX: number, worldY: number, key: string) {
@@ -63,7 +66,19 @@ export class SoundSystem {
     const howl = this.getOrLoad(path);
     const id = howl.play();
     howl.volume(volume, id);
+    this.debugPlay(howl, path);
     (howl as any).once('end', () => this.playing.delete(key), id);
+  }
+
+  private debugPlay(howl: Howl, path: string): void {
+    if (!DEBUG_MODE) return;
+    if (howl.state() === 'loaded') {
+      SoundDebugOverlay.show(path, (howl.duration() || 1) * 1000);
+    } else {
+      howl.once('load', () => {
+        SoundDebugOverlay.show(path, (howl.duration() || 1) * 1000);
+      });
+    }
   }
 
   private getOrLoad(path: string): Howl {

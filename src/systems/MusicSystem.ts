@@ -1,5 +1,6 @@
 import { Howl } from 'howler';
 import { DEBUG_MODE } from '../constants';
+import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
 
 export enum MusicPriority {
   AMBIENT = 0,
@@ -121,6 +122,11 @@ export class MusicSystem {
       loop: false,
     });
     howl.play();
+    if (DEBUG_MODE) {
+      const showWhenReady = () => SoundDebugOverlay.show(path, (howl.duration() || 3) * 1000);
+      if (howl.state() === 'loaded') showWhenReady();
+      else howl.once('load', showWhenReady);
+    }
   }
 
   // --- Internals ---
@@ -140,6 +146,11 @@ export class MusicSystem {
     track.howl.loop(true);
     if (!track.howl.playing()) {
       track.howl.play();
+      if (DEBUG_MODE) {
+        const showWhenReady = () => SoundDebugOverlay.show(track.path, 4000);
+        if (track.howl.state() === 'loaded') showWhenReady();
+        else track.howl.once('load', showWhenReady);
+      }
     }
     track.howl.fade(0, MUSIC_VOLUME, FADE_MS);
     this.current = track;

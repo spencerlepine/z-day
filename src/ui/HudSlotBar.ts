@@ -32,7 +32,11 @@ export function showHealPopup(amount: number) {
   setTimeout(() => el.remove(), 800);
 }
 
+let warningPopupActive = false;
+
 export function showWarningPopup(message: string) {
+  if (warningPopupActive) return;
+  warningPopupActive = true;
   const el = document.createElement('div');
   el.textContent = message;
   el.style.cssText = `
@@ -52,7 +56,7 @@ export function showWarningPopup(message: string) {
     animation: warn-float 1.2s ease-out forwards;
   `;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1200);
+  setTimeout(() => { el.remove(); warningPopupActive = false; }, 1200);
 }
 
 if (!document.getElementById('heal-float-style')) {

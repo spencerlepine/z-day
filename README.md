@@ -26,3 +26,8 @@ Two shoulder buttons (like Nintendo Switch):
 
 Additional:
 - **P**: Open Pause Menu
+
+## Sounds Effects
+
+https://tabletopaudio.com
+

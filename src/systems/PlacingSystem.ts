@@ -173,7 +173,7 @@ export class PlacingSystem {
     const equipped = state.equippedSlots[state.activeSlotIndex];
     if (!equipped) return false;
     const def = ITEM_REGISTRY[equipped];
-    if (!def?.metadata?.placeable) return false;
+    if (!def?.metadata?._placeable) return false;
     if (!state.inventory.some((s) => s.itemId === equipped)) return false;
     return true;
   }

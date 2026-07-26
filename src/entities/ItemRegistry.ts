@@ -73,11 +73,12 @@ export interface ItemDef {
   stackable: boolean;
   maxStack: number;
   metadata?: {
-    rarity?: Rarity;
+    _rarity?: Rarity;
     attackStat?: number;
     healAmount?: number;
-    ammoType?: string;
-    fuelCost?: number;
+    _consumeSound?: string;
+    _ammoType?: string;
+    _fuelCost?: number;
     [key: string]: any;
   };
 }
@@ -89,85 +90,85 @@ export interface LootDrop {
 
 const WEAPON_BASE = {
   pistol: {
-    name: 'Pistol',
-    sprite: '/sprites/items/pistol.png',
-    ammoType: ItemId.AMMO_9MM,
-    weaponType: 'ranged',
-    ammoCost: 1,
-    maxRange: Infinity,
-    impactRadius: 0.2,
-    fireSound: '/sfx/battle/gunshot-pistol.wav',
+    _name: 'Pistol',
+    _sprite: '/sprites/items/pistol.png',
+    _ammoType: ItemId.AMMO_9MM,
+    _weaponType: 'ranged',
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.2,
+    _fireSound: '/sfx/battle/gunshot-pistol.wav',
   },
   shotgun: {
-    name: 'Shotgun',
-    sprite: '/sprites/items/shotgun.png',
-    ammoType: ItemId.AMMO_12G,
-    weaponType: 'ranged',
-    ammoCost: 2,
-    maxRange: 4,
-    impactRadius: 0.5,
-    fireSound: '/sfx/battle/gunshot-shotgun.wav',
+    _name: 'Shotgun',
+    _sprite: '/sprites/items/shotgun.png',
+    _ammoType: ItemId.AMMO_12G,
+    _weaponType: 'ranged',
+    _ammoCost: 2,
+    _maxRange: 4,
+    _impactRadius: 0.5,
+    _fireSound: '/sfx/battle/gunshot-shotgun.wav',
   },
   m4a4: {
-    name: 'M4A4',
-    sprite: '/sprites/items/m4a4.png',
-    ammoType: ItemId.AMMO_556,
-    weaponType: 'ranged',
-    ammoCost: 1,
-    maxRange: Infinity,
-    impactRadius: 0.2,
-    fireSound: '/sfx/battle/gunshot-pistol.wav',
+    _name: 'M4A4',
+    _sprite: '/sprites/items/m4a4.png',
+    _ammoType: ItemId.AMMO_556,
+    _weaponType: 'ranged',
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.2,
+    _fireSound: '/sfx/battle/gunshot-pistol.wav',
   },
 };
 
-function makeWeapon(base: typeof WEAPON_BASE[keyof typeof WEAPON_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; detectionRange: number }, description: string): ItemDef {
+function makeWeapon(base: typeof WEAPON_BASE[keyof typeof WEAPON_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; _detectionRange: number }, description: string): ItemDef {
   return {
     id,
-    name: base.name,
+    name: base._name,
     description,
-    sprite: base.sprite,
+    sprite: base._sprite,
     droppable: true,
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity, ...base, ...stats },
+    metadata: { _rarity: rarity, ...base, ...stats },
   };
 }
 
 const MELEE_BASE = {
   axe: {
-    name: 'Axe',
-    sprite: '/sprites/items/axe.png',
-    weaponType: 'melee',
+    _name: 'Axe',
+    _sprite: '/sprites/items/axe.png',
+    _weaponType: 'melee',
   },
   baseballBat: {
-    name: 'Baseball Bat',
-    sprite: '/sprites/items/baseball-bat.png',
-    weaponType: 'melee',
+    _name: 'Baseball Bat',
+    _sprite: '/sprites/items/baseball-bat.png',
+    _weaponType: 'melee',
   },
   knife: {
-    name: 'Knife',
-    sprite: '/sprites/items/knife.png',
-    weaponType: 'melee',
+    _name: 'Knife',
+    _sprite: '/sprites/items/knife.png',
+    _weaponType: 'melee',
   },
   fryingPan: {
-    name: 'Frying Pan',
-    sprite: '/sprites/items/frying-pan.png',
-    weaponType: 'melee',
+    _name: 'Frying Pan',
+    _sprite: '/sprites/items/frying-pan.png',
+    _weaponType: 'melee',
   },
 };
 
 function makeMelee(base: typeof MELEE_BASE[keyof typeof MELEE_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number }, description: string): ItemDef {
   return {
     id,
-    name: base.name,
+    name: base._name,
     description,
-    sprite: base.sprite,
+    sprite: base._sprite,
     droppable: true,
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity, ...base, ...stats },
+    metadata: { _rarity: rarity, ...base, ...stats },
   };
 }
 
@@ -181,7 +182,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: Rarity.COMMON, attackStat: 8, weaponType: 'melee' },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 8, _weaponType: 'melee' },
   },
   [ItemId.BANDAGE]: {
     id: ItemId.BANDAGE,
@@ -192,7 +193,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 15 },
+    metadata: { healAmount: 15, _consumeSound: '/sfx/inventory/cloth.wav' },
   },
   [ItemId.BREAD]: {
     id: ItemId.BREAD,
@@ -203,7 +204,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 25 },
+    metadata: { healAmount: 25, _consumeSound: '/sfx/misc/eat.wav' }, // TODO: add eat.wav sfx
   },
   [ItemId.AMMO_9MM]: {
     id: ItemId.AMMO_9MM,
@@ -234,16 +235,16 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 20,
-    metadata: { rarity: Rarity.COMMON, placeable: true },
+    metadata: { _rarity: Rarity.COMMON, _placeable: true },
   },
-  [ItemId.SHOTGUN]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN, Rarity.COMMON, { attackStat: 20, attackCooldown: 1.0, detectionRange: 4 }, 'A pump-action shotgun. Short range, high spread.'),
-  [ItemId.SHOTGUN_RARE]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_RARE, Rarity.RARE, { attackStat: 30, attackCooldown: 0.8, detectionRange: 5 }, 'A well-maintained shotgun with a tighter choke.'),
-  [ItemId.SHOTGUN_LEGENDARY]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_LEGENDARY, Rarity.LEGENDARY, { attackStat: 45, attackCooldown: 0.6, detectionRange: 6 }, 'A custom-built shotgun. Obliterates anything in its path.'),
-  [ItemId.SHOTGUN_EPIC]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_EPIC, Rarity.EPIC, { attackStat: 65, attackCooldown: 0.4, detectionRange: 8 }, 'A hellfire shotgun forged in the apocalypse. Nothing survives the blast.'),
-  [ItemId.PISTOL]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.5, detectionRange: 6 }, 'A standard 9mm handgun. Reliable and lightweight.'),
-  [ItemId.PISTOL_RARE]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_RARE, Rarity.RARE, { attackStat: 15, attackCooldown: 0.4, detectionRange: 8 }, 'A tuned pistol with an extended barrel.'),
-  [ItemId.PISTOL_LEGENDARY]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_LEGENDARY, Rarity.LEGENDARY, { attackStat: 22, attackCooldown: 0.3, detectionRange: 10 }, 'A legendary sidearm. Fires as fast as you can pull.'),
-  [ItemId.PISTOL_EPIC]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_EPIC, Rarity.EPIC, { attackStat: 32, attackCooldown: 0.2, detectionRange: 12 }, 'A cursed pistol that never misses. Each shot echoes with the screams of the fallen.'),
+  [ItemId.SHOTGUN]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN, Rarity.COMMON, { attackStat: 20, attackCooldown: 1.0, _detectionRange: 4 }, 'A pump-action shotgun. Short range, high spread.'),
+  [ItemId.SHOTGUN_RARE]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_RARE, Rarity.RARE, { attackStat: 30, attackCooldown: 0.8, _detectionRange: 5 }, 'A well-maintained shotgun with a tighter choke.'),
+  [ItemId.SHOTGUN_LEGENDARY]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_LEGENDARY, Rarity.LEGENDARY, { attackStat: 45, attackCooldown: 0.6, _detectionRange: 6 }, 'A custom-built shotgun. Obliterates anything in its path.'),
+  [ItemId.SHOTGUN_EPIC]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_EPIC, Rarity.EPIC, { attackStat: 65, attackCooldown: 0.4, _detectionRange: 8 }, 'A hellfire shotgun forged in the apocalypse. Nothing survives the blast.'),
+  [ItemId.PISTOL]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.5, _detectionRange: 6 }, 'A standard 9mm handgun. Reliable and lightweight.'),
+  [ItemId.PISTOL_RARE]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_RARE, Rarity.RARE, { attackStat: 15, attackCooldown: 0.4, _detectionRange: 8 }, 'A tuned pistol with an extended barrel.'),
+  [ItemId.PISTOL_LEGENDARY]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_LEGENDARY, Rarity.LEGENDARY, { attackStat: 22, attackCooldown: 0.3, _detectionRange: 10 }, 'A legendary sidearm. Fires as fast as you can pull.'),
+  [ItemId.PISTOL_EPIC]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_EPIC, Rarity.EPIC, { attackStat: 32, attackCooldown: 0.2, _detectionRange: 12 }, 'A cursed pistol that never misses. Each shot echoes with the screams of the fallen.'),
   [ItemId.GRENADE]: {
     id: ItemId.GRENADE,
     name: 'Grenade',
@@ -253,7 +254,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { rarity: Rarity.RARE, attackStat: 50, weaponType: 'throwable', throwType: 'grenade', attackCooldown: 1.0, blastRadius: 2.0, fuseTimer: 1.5, throwRange: 5, throwSpeed: 6 },
+    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: 'throwable', _throwType: 'grenade', attackCooldown: 1.0, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6 },
   },
   [ItemId.MOLOTOV]: {
     id: ItemId.MOLOTOV,
@@ -264,7 +265,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { rarity: Rarity.COMMON, attackStat: 15, weaponType: 'throwable', throwType: 'molotov', attackCooldown: 1.0, burnRadius: 1.5, burnDuration: 2.0, burnTickRate: 0.3, throwRange: 5, throwSpeed: 6 },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: 'throwable', _throwType: 'molotov', attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 6 },
   },
   [ItemId.DOOR_KEY]: {
     id: ItemId.DOOR_KEY,
@@ -275,7 +276,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE },
   },
   [ItemId.FUEL_CAN]: {
     id: ItemId.FUEL_CAN,
@@ -296,7 +297,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { healAmount: 50, rarity: Rarity.RARE },
+    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/bottle.wav' },
   },
   [ItemId.C4]: {
     id: ItemId.C4,
@@ -307,7 +308,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 3,
-    metadata: { rarity: Rarity.LEGENDARY, attackStat: 200, weaponType: 'throwable', throwType: 'c4', attackCooldown: 1.0, blastRadius: 2.5, armDelay: 1.0, throwRange: 0, throwSpeed: 0 },
+    metadata: { _rarity: Rarity.LEGENDARY, attackStat: 200, _weaponType: 'throwable', _throwType: 'c4', attackCooldown: 1.0, _blastRadius: 2.5, _armDelay: 1.0, _throwRange: 0, _throwSpeed: 0 },
   },
   [ItemId.CHOCOLATE]: {
     id: ItemId.CHOCOLATE,
@@ -318,7 +319,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 10 },
+    metadata: { healAmount: 10, _consumeSound: '/sfx/misc/eat.wav' }, // TODO: add eat.wav sfx
   },
   [ItemId.MEDICINE_BOTTLE]: {
     id: ItemId.MEDICINE_BOTTLE,
@@ -329,7 +330,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { healAmount: 35, rarity: Rarity.COMMON },
+    metadata: { healAmount: 35, _rarity: Rarity.COMMON, _consumeSound: '/sfx/inventory/bottle.wav' },
   },
   [ItemId.MED_KIT]: {
     id: ItemId.MED_KIT,
@@ -340,7 +341,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 3,
-    metadata: { healAmount: 75, rarity: Rarity.RARE },
+    metadata: { healAmount: 75, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/cloth.wav' },
   },
   [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.5 }, 'A fire axe. Heavy swings that cleave through bone.'),
   [ItemId.AXE_RARE]: makeMelee(MELEE_BASE.axe, ItemId.AXE_RARE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4 }, 'A sharpened axe with a reinforced handle. Cuts deeper.'),
@@ -358,10 +359,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   [ItemId.FRYING_PAN_RARE]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_RARE, Rarity.RARE, { attackStat: 22, attackCooldown: 0.4 }, 'A seasoned cast iron pan. Dents skulls on contact.'),
   [ItemId.FRYING_PAN_LEGENDARY]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_LEGENDARY, Rarity.LEGENDARY, { attackStat: 32, attackCooldown: 0.3 }, 'The legendary skillet. Legends say it never misses.'),
   [ItemId.FRYING_PAN_EPIC]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_EPIC, Rarity.EPIC, { attackStat: 45, attackCooldown: 0.2 }, 'A pan imbued with the fury of a thousand breakfasts. Flattens all.'),
-  [ItemId.M4A4]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.12, detectionRange: 7 }, 'A standard-issue assault rifle. Full auto, moderate recoil.'),
-  [ItemId.M4A4_RARE]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_RARE, Rarity.RARE, { attackStat: 25, attackCooldown: 0.08, detectionRange: 10 }, 'A modified M4 with a foregrip. Tighter groupings.'),
-  [ItemId.M4A4_LEGENDARY]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_LEGENDARY, Rarity.LEGENDARY, { attackStat: 35, attackCooldown: 0.05, detectionRange: 12 }, 'A masterwork rifle. Laser-precise and devastating.'),
-  [ItemId.M4A4_EPIC]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_EPIC, Rarity.EPIC, { attackStat: 50, attackCooldown: 0.03, detectionRange: 15 }, 'A prototype railgun disguised as a rifle. Fires faster than thought.'),
+  [ItemId.M4A4]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.12, _detectionRange: 7 }, 'A standard-issue assault rifle. Full auto, moderate recoil.'),
+  [ItemId.M4A4_RARE]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_RARE, Rarity.RARE, { attackStat: 25, attackCooldown: 0.08, _detectionRange: 10 }, 'A modified M4 with a foregrip. Tighter groupings.'),
+  [ItemId.M4A4_LEGENDARY]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_LEGENDARY, Rarity.LEGENDARY, { attackStat: 35, attackCooldown: 0.05, _detectionRange: 12 }, 'A masterwork rifle. Laser-precise and devastating.'),
+  [ItemId.M4A4_EPIC]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_EPIC, Rarity.EPIC, { attackStat: 50, attackCooldown: 0.03, _detectionRange: 15 }, 'A prototype railgun disguised as a rifle. Fires faster than thought.'),
   [ItemId.WATER_BOTTLE]: {
     id: ItemId.WATER_BOTTLE,
     name: 'Water Bottle',
@@ -371,7 +372,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 8 },
+    metadata: { healAmount: 8, _consumeSound: '/sfx/inventory/bottle.wav' },
   },
   [ItemId.BOOTS]: {
     id: ItemId.BOOTS,
@@ -382,7 +383,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: Rarity.RARE, equipType: 'boots', speedBoost: 1.5 },
+    metadata: { _rarity: Rarity.RARE, _equipType: 'boots', speedBoost: 1.5 },
   },
   [ItemId.CHEM_SUIT]: {
     id: ItemId.CHEM_SUIT,
@@ -393,7 +394,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: Rarity.RARE, equipType: 'armor', damageReduction: 0.3, poisonImmunity: true, armorSpriteSheet: '/sprites/16x16-player-chem-suit/' },
+    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.3, poisonImmunity: true, _armorSpriteSheet: '/sprites/16x16-player-chem-suit/' },
   },
   [ItemId.BODY_ARMOR]: {
     id: ItemId.BODY_ARMOR,
@@ -404,7 +405,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: Rarity.RARE, equipType: 'armor', damageReduction: 0.5, healthBoost: 50, armorSpriteSheet: '/sprites/16x16-player-body-armor/' },
+    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.5, healthBoost: 50, _armorSpriteSheet: '/sprites/16x16-player-body-armor/' },
   },
   [ItemId.TUNA_CAN]: {
     id: ItemId.TUNA_CAN,
@@ -415,7 +416,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 20 },
+    metadata: { healAmount: 20, _consumeSound: '/sfx/misc/eat.wav' }, // TODO: add eat.wav sfx
   },
   [ItemId.AMMO_556]: {
     id: ItemId.AMMO_556,
@@ -436,7 +437,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE },
   },
 };
 
@@ -450,7 +451,7 @@ const RARITY_WEIGHTS: Record<Rarity, number> = {
 
 function getItemsByRarity(rarity: string): ItemDef[] {
   return Object.values(ITEM_REGISTRY).filter(
-    item => item.droppable && item.metadata?.rarity === rarity
+    item => item.droppable && item.metadata?._rarity === rarity
   );
 }
 

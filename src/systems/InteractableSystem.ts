@@ -1,15 +1,17 @@
 /**
  * InteractableSystem — spawning, collision, and interaction for world objects.
  *
- * Reads interactables from map chunk JSON, checks persistence state, and manages
- * their lifecycle (render, collide, interact, mark done). Exposes colliders for
- * PlayerSystem to check during movement.
+ * All interactables use a unified durability model:
+ *  - INTACT → DAMAGED → DESTROYED
+ *  - Player interactions respect `minState` (can't destroy, only damage)
+ *  - Explosives ignore `minState` and can fully destroy
+ *  - Only impacted objects are stored in gameStore; intact = default from map JSON
  */
 import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { TILE_SIZE } from '../constants';
-import { INTERACTABLE_DEFS, MapInteractable } from '../entities/InteractableRegistry';
+import { INTERACTABLE_DEFS, DestroyedBehavior, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
-import { gameStore } from '../state/gameStore';
+import { MapObjectState, gameStore } from '../state/gameStore';
 import { AABB } from '../components/Physics';
 import { Input } from '../components/Input';
 import { SoundSystem } from './SoundSystem';
@@ -20,7 +22,7 @@ interface ActiveInteractable {
   mapId: string;
   instance: MapInteractable;
   sprite: Sprite;
-  interacted: boolean;
+  state: MapObjectState;
 }
 
 const INTERACT_RADIUS = TILE_SIZE * 1.5;
@@ -45,32 +47,30 @@ export class InteractableSystem {
 
   spawnForChunk(mapId: string, interactables: MapInteractable[]) {
     this.clearAll();
-    const state = gameStore.getState();
+    const store = gameStore.getState();
 
     for (const instance of interactables) {
       const def = INTERACTABLE_DEFS[instance.type];
       if (!def) continue;
 
-      const alreadyInteracted = state.isInteracted(mapId, instance.id);
+      const objState = store.getMapObjectState(mapId, instance.id);
 
-      if (alreadyInteracted && def.disappearsOnInteract) continue;
+      if (objState === MapObjectState.DESTROYED && def.destroyedBehavior === DestroyedBehavior.REMOVE) continue;
 
-      const spritePath = alreadyInteracted ? def.openSprite : def.closedSprite;
+      const spritePath = objState === MapObjectState.INTACT
+        ? def.sprites[MapObjectState.INTACT]
+        : def.sprites[MapObjectState.DAMAGED];
+
       const sprite = new Sprite(Texture.WHITE);
       sprite.width = TILE_SIZE;
       sprite.height = TILE_SIZE * def.tileHeight;
-      sprite.tint = alreadyInteracted ? def.openColor : def.closedColor;
+      sprite.tint = objState === MapObjectState.INTACT ? def.fallbackColor.intact : def.fallbackColor.damaged;
       sprite.x = instance.x * TILE_SIZE;
       sprite.y = instance.y * TILE_SIZE - (def.tileHeight - 1) * TILE_SIZE;
       this.worldContainer.addChild(sprite);
       this.loadSpriteTexture(spritePath, sprite);
 
-      this.active.push({
-        mapId,
-        instance,
-        sprite,
-        interacted: alreadyInteracted,
-      });
+      this.active.push({ mapId, instance, sprite, state: objState });
     }
   }
 
@@ -94,12 +94,13 @@ export class InteractableSystem {
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
 
     for (const entry of this.active) {
-      if (entry.interacted) continue;
+      if (entry.state !== MapObjectState.INTACT) continue;
 
       const def = INTERACTABLE_DEFS[entry.instance.type];
+      if (!def.interactAction) continue;
+
       const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
       const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
-
       const dx = entityCX - playerCX;
       const dy = entityCY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -112,23 +113,24 @@ export class InteractableSystem {
 
       if (def.interactAction === 'attack' && this.input.justPressed('attack')) {
         if (def.requiresInventory) {
-          if (!state.hasItem(def.requiresInventory)) {
+          const equipped = state.equippedSlots[state.activeSlotIndex];
+          if (equipped !== def.requiresInventory) {
             showWarningPopup('Unable to break');
             this.soundSystem.play('/sfx/interface/interface2.wav');
             continue;
           }
         }
-        this.executeInteraction(entry);
+        this.damageToMinState(entry, def);
         return;
       } else if (def.interactAction === 'consume' && this.input.justPressed('consume')) {
         if (def.requiresInventory) {
-          if (!state.hasItem(def.requiresInventory)) {
+          const equipped = state.equippedSlots[state.activeSlotIndex];
+          if (equipped !== def.requiresInventory) {
             showWarningPopup('Unable to open');
             this.soundSystem.play('/sfx/interface/interface2.wav');
             continue;
           }
         }
-
         const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
         if (requiresKey) {
           if (!state.hasItem(requiresKey)) {
@@ -138,24 +140,67 @@ export class InteractableSystem {
           }
           state.removeFromInventory(requiresKey, 1);
         }
-
-        this.executeInteraction(entry);
+        this.damageToMinState(entry, def);
         return;
       }
     }
   }
 
-  private executeInteraction(entry: ActiveInteractable) {
-    const def = INTERACTABLE_DEFS[entry.instance.type];
-    entry.interacted = true;
-    this.dirty = true;
+  private damageToMinState(entry: ActiveInteractable, def: InteractableDef) {
+    const store = gameStore.getState();
+    const targetDurability = def.minState === MapObjectState.DAMAGED
+      ? Math.floor(def.durability * 0.5)
+      : 0;
+    const currentDurability = store.mapObjectDurabilities[`${entry.mapId}_${entry.instance.id}`] ?? def.durability;
+    const damage = currentDurability - targetDurability;
+    if (damage <= 0) return;
 
-    const state = gameStore.getState();
-    state.markInteracted(entry.mapId, entry.instance.id);
-
+    const newState = store.damageMapObject(entry.mapId, entry.instance.id, damage, def.durability);
     this.soundSystem.play(def.interactSound);
+    this.applyStateChange(entry, def, newState);
+  }
 
-    if (def.lootTable) {
+  applyExplosionDamage(explosionX: number, explosionY: number, blastRadius: number, damage: number) {
+    const store = gameStore.getState();
+    for (const entry of this.active) {
+      if (entry.state === MapObjectState.DESTROYED) continue;
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+
+      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
+      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
+      const dx = entityCX - explosionX;
+      const dy = entityCY - explosionY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > blastRadius) continue;
+
+      const falloff = 1 - (dist / blastRadius);
+      const actualDamage = Math.round(damage * falloff);
+      if (actualDamage <= 0) continue;
+
+      const newState = store.damageMapObject(entry.mapId, entry.instance.id, actualDamage, def.durability);
+      if (newState !== entry.state) {
+        this.applyStateChange(entry, def, newState);
+      }
+    }
+  }
+
+  private applyStateChange(entry: ActiveInteractable, def: InteractableDef, newState: MapObjectState) {
+    const prevState = entry.state;
+    entry.state = newState;
+
+    if (newState === MapObjectState.DESTROYED) {
+      if (def.destroyedBehavior === DestroyedBehavior.REMOVE) {
+        this.worldContainer.removeChild(entry.sprite);
+      } else {
+        this.loadSpriteTexture(def.sprites[MapObjectState.DAMAGED], entry.sprite);
+      }
+      this.dirty = true;
+    } else if (newState === MapObjectState.DAMAGED) {
+      this.loadSpriteTexture(def.sprites[MapObjectState.DAMAGED], entry.sprite);
+      if (def.removesColliderOnDamage) this.dirty = true;
+    }
+
+    if (prevState === MapObjectState.INTACT && newState !== MapObjectState.INTACT && def.lootTable) {
       const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
       const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
       for (const loot of def.lootTable) {
@@ -165,13 +210,6 @@ export class InteractableSystem {
         }
       }
     }
-
-    if (def.disappearsOnInteract) {
-      this.worldContainer.removeChild(entry.sprite);
-    } else {
-      this.loadSpriteTexture(def.openSprite, entry.sprite);
-    }
-
   }
 
   getOpenedDoorsWithDestination(): { x: number; y: number; destination: string }[] {
@@ -185,15 +223,21 @@ export class InteractableSystem {
     this.cachedDoors = [];
     for (const entry of this.active) {
       const def = INTERACTABLE_DEFS[entry.instance.type];
-      if (entry.interacted && entry.instance.destination && !def.breakable) {
+
+      // Opened doors become walkable transition zones
+      if (entry.state !== MapObjectState.INTACT && entry.instance.destination && def.removesColliderOnDamage) {
         this.cachedDoors.push({
           x: entry.instance.x,
           y: entry.instance.y,
           destination: entry.instance.destination,
         });
       }
-      if (entry.interacted && def.disappearsOnInteract) continue;
-      if (entry.interacted && entry.instance.destination) continue;
+
+      // Skip collider if destroyed+removed
+      if (entry.state === MapObjectState.DESTROYED && def.destroyedBehavior === DestroyedBehavior.REMOVE) continue;
+      // Skip collider if damaged and def says to remove on damage
+      if (entry.state !== MapObjectState.INTACT && def.removesColliderOnDamage) continue;
+
       this.cachedColliders.push({
         x: entry.instance.x * TILE_SIZE,
         y: entry.instance.y * TILE_SIZE,

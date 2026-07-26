@@ -1,11 +1,16 @@
 /**
  * InteractableRegistry — definitions for world interactable entities.
  *
- * Each interactable type has a fixed definition controlling its behavior:
- * breakable vs openable, loot tables, required items, and visual appearance.
- * Map instances reference these types by key and may override requiresKey.
+ * Unified durability model:
+ *  - All objects have durability. Player interaction or explosions reduce it.
+ *  - INTACT (100%) → DAMAGED (50%) → DESTROYED (0%)
+ *  - `minState` caps how far player interaction can reduce durability.
+ *    e.g. barrels can only be damaged (not destroyed) by punching.
+ *  - Explosives ignore `minState` and can fully destroy anything with durability.
+ *  - Only objects whose state has changed from INTACT are stored in gameStore.
  */
 import { ItemId } from './ItemRegistry';
+import { MapObjectState } from '../state/gameStore';
 
 export interface LootEntry {
   itemId: string;
@@ -23,22 +28,39 @@ export enum InteractableType {
   METAL_BARREL = 'metal_barrel',
   WOODEN_CRATE = 'wooden_crate',
   METAL_CRATE = 'metal_crate',
-  METAL_FENCE = 'metal_fence',
+  FENCE_GATE = 'fence_gate',
+  METAL_FENCE_TL = 'metal_fence_tl',
+  METAL_FENCE_T = 'metal_fence_t',
+  METAL_FENCE_TR = 'metal_fence_tr',
+  METAL_FENCE_L = 'metal_fence_l',
+  METAL_FENCE_C = 'metal_fence_c',
+  METAL_FENCE_R = 'metal_fence_r',
+  METAL_FENCE_BL = 'metal_fence_bl',
+  METAL_FENCE_B = 'metal_fence_b',
+  METAL_FENCE_BR = 'metal_fence_br',
+}
+
+export enum DestroyedBehavior {
+  REMOVE = 'remove',
+  PERSIST = 'persist',
 }
 
 export interface InteractableDef {
   type: InteractableType;
-  breakable: boolean;
-  disappearsOnInteract: boolean;
+  durability: number;
+  minState: MapObjectState;
+  destroyedBehavior: DestroyedBehavior;
+  removesColliderOnDamage?: boolean;
   requiresInventory?: string;
   requiresKey?: string;
-  interactAction: 'attack' | 'consume';
+  interactAction?: 'attack' | 'consume';
   lootTable?: LootEntry[];
-  closedSprite: string;
-  openSprite: string;
-  closedColor: number;
-  openColor: number;
-  tileHeight: number; // 1 = 16x16, 2 = 16x32
+  sprites: {
+    [MapObjectState.INTACT]: string;
+    [MapObjectState.DAMAGED]: string;
+  };
+  fallbackColor: { intact: number; damaged: number };
+  tileHeight: number;
   interactSound: string;
 }
 
@@ -48,53 +70,62 @@ export interface MapInteractable {
   x: number;
   y: number;
   requiresKey?: string;
-  destination?: string; // mapId this door leads to (door types only)
+  destination?: string;
 }
 
 
 export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   [InteractableType.METAL_DOOR]: {
     type: InteractableType.METAL_DOOR,
-    breakable: false,
-    disappearsOnInteract: false,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
     requiresInventory: ItemId.CROWBAR,
     interactAction: 'consume',
-    closedSprite: '/sprites/interactables/metal-door-closed.png',
-    openSprite: '/sprites/interactables/metal-door-open.png',
-    closedColor: 0x6b6b6b,
-    openColor: 0x4a4a4a,
+    sprites: {
+      [MapObjectState.INTACT]: '/sprites/interactables/metal-door-closed.png',
+      [MapObjectState.DAMAGED]: '/sprites/interactables/metal-door-open.png',
+    },
+    fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
     tileHeight: 1,
-    interactSound: '/sfx/interact/door-open.wav', // TODO-HUMAN: file does not exist yet
+    interactSound: '/sfx/interact/door-open.wav',
   },
   [InteractableType.INDUSTRIAL_DOOR]: {
     type: InteractableType.INDUSTRIAL_DOOR,
-    breakable: false,
-    disappearsOnInteract: false,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
     requiresKey: ItemId.DOOR_KEY,
     interactAction: 'consume',
-    closedSprite: '/sprites/interactables/industrial-door-closed.png',
-    openSprite: '/sprites/interactables/industrial-door-open.png',
-    closedColor: 0x4a4a4a,
-    openColor: 0x333333,
+    sprites: {
+      [MapObjectState.INTACT]: '/sprites/interactables/industrial-door-closed.png',
+      [MapObjectState.DAMAGED]: '/sprites/interactables/industrial-door-open.png',
+    },
+    fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
     tileHeight: 1,
-    interactSound: '/sfx/interact/door-open.wav', // TODO-HUMAN: file does not exist yet
+    interactSound: '/sfx/interact/door-open.wav',
   },
   [InteractableType.WOODEN_DOOR]: {
     type: InteractableType.WOODEN_DOOR,
-    breakable: true,
-    disappearsOnInteract: true,
+    durability: 50,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.REMOVE,
     interactAction: 'attack',
-    closedSprite: '/sprites/interactables/wooden-door-closed.png',
-    openSprite: '/sprites/interactables/wooden-door-broken.png',
-    closedColor: 0xa0522d,
-    openColor: 0x654321,
+    sprites: {
+      [MapObjectState.INTACT]: '/sprites/interactables/wooden-door-closed.png',
+      [MapObjectState.DAMAGED]: '/sprites/interactables/wooden-door-broken.png',
+    },
+    fallbackColor: { intact: 0xa0522d, damaged: 0x654321 },
     tileHeight: 1,
-    interactSound: '/sfx/interact/wood-break.wav', // TODO-HUMAN: file does not exist yet
+    interactSound: '/sfx/interact/wood-break.wav',
   },
   [InteractableType.METAL_BOX]: {
     type: InteractableType.METAL_BOX,
-    breakable: false,
-    disappearsOnInteract: false,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
     requiresInventory: ItemId.CROWBAR,
     interactAction: 'attack',
     lootTable: [
@@ -103,33 +134,37 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BANDAGE, chance: 0.6, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.PISTOL, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
     ],
-    closedSprite: '/sprites/interactables/metal-box-closed.png',
-    openSprite: '/sprites/interactables/metal-box-open.png',
-    closedColor: 0x556b2f,
-    openColor: 0x3b4a23,
+    sprites: {
+      [MapObjectState.INTACT]: '/sprites/interactables/metal-box-closed.png',
+      [MapObjectState.DAMAGED]: '/sprites/interactables/metal-box-open.png',
+    },
+    fallbackColor: { intact: 0x556b2f, damaged: 0x3b4a23 },
     tileHeight: 1,
-    interactSound: '/sfx/interact/chest-open.wav', // TODO-HUMAN: file does not exist yet
+    interactSound: '/sfx/interact/chest-open.wav',
   },
   [InteractableType.WOODEN_BARREL]: {
     type: InteractableType.WOODEN_BARREL,
-    breakable: true,
-    disappearsOnInteract: true,
+    durability: 50,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
     interactAction: 'attack',
     lootTable: [
       { itemId: ItemId.BREAD, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
     ],
-    closedSprite: '/sprites/interactables/wooden-barrel-closed.png',
-    openSprite: '/sprites/interactables/wooden-barrel-broken.png',
-    closedColor: 0x8b6914,
-    openColor: 0x5c4a0e,
+    sprites: {
+      [MapObjectState.INTACT]: '/sprites/interactables/wooden-barrel-closed.png',
+      [MapObjectState.DAMAGED]: '/sprites/interactables/wooden-barrel-broken.png',
+    },
+    fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e },
     tileHeight: 1,
-    interactSound: '/sfx/interact/barrel-break.wav', // TODO-HUMAN: file does not exist yet
+    interactSound: '/sfx/interact/barrel-break.wav',
   },
   [InteractableType.METAL_BARREL]: {
     type: InteractableType.METAL_BARREL,
-    breakable: false,
-    disappearsOnInteract: false,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
     requiresInventory: ItemId.CROWBAR,
     interactAction: 'attack',
     lootTable: [
@@ -137,34 +172,38 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_12G, chance: 0.3, minQuantity: 2, maxQuantity: 8 },
     ],
-    closedSprite: '/sprites/interactables/metal-barrel-closed.png',
-    openSprite: '/sprites/interactables/metal-barrel-open.png',
-    closedColor: 0x5a5a5a,
-    openColor: 0x3d3d3d,
+    sprites: {
+      [MapObjectState.INTACT]: '/sprites/interactables/metal-barrel-closed.png',
+      [MapObjectState.DAMAGED]: '/sprites/interactables/metal-barrel-open.png',
+    },
+    fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d },
     tileHeight: 1,
-    interactSound: '/sfx/interact/chest-open.wav', // TODO-HUMAN: file does not exist yet
+    interactSound: '/sfx/interact/chest-open.wav',
   },
   [InteractableType.WOODEN_CRATE]: {
     type: InteractableType.WOODEN_CRATE,
-    breakable: true,
-    disappearsOnInteract: true,
+    durability: 50,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
     interactAction: 'attack',
     lootTable: [
       { itemId: ItemId.BREAD, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_9MM, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
     ],
-    closedSprite: '/sprites/interactables/wooden-crate-closed.png',
-    openSprite: '/sprites/interactables/wooden-crate-broken.png',
-    closedColor: 0x9b7b3a,
-    openColor: 0x6b5528,
+    sprites: {
+      [MapObjectState.INTACT]: '/sprites/interactables/wooden-crate-closed.png',
+      [MapObjectState.DAMAGED]: '/sprites/interactables/wooden-crate-broken.png',
+    },
+    fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 },
     tileHeight: 1,
-    interactSound: '/sfx/interact/wood-break.wav', // TODO-HUMAN: file does not exist yet
+    interactSound: '/sfx/interact/wood-break.wav',
   },
   [InteractableType.METAL_CRATE]: {
     type: InteractableType.METAL_CRATE,
-    breakable: false,
-    disappearsOnInteract: false,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
     requiresInventory: ItemId.CROWBAR,
     interactAction: 'attack',
     lootTable: [
@@ -173,24 +212,55 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.SHOTGUN, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
-    closedSprite: '/sprites/interactables/metal-crate-closed.png',
-    openSprite: '/sprites/interactables/metal-crate-open.png',
-    closedColor: 0x4a5a4a,
-    openColor: 0x333d33,
+    sprites: {
+      [MapObjectState.INTACT]: '/sprites/interactables/metal-crate-closed.png',
+      [MapObjectState.DAMAGED]: '/sprites/interactables/metal-crate-open.png',
+    },
+    fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 },
     tileHeight: 1,
-    interactSound: '/sfx/interact/chest-open.wav', // TODO-HUMAN: file does not exist yet
+    interactSound: '/sfx/interact/chest-open.wav',
   },
-  [InteractableType.METAL_FENCE]: {
-    type: InteractableType.METAL_FENCE,
-    breakable: false,
-    disappearsOnInteract: true,
+  [InteractableType.FENCE_GATE]: {
+    type: InteractableType.FENCE_GATE,
+    durability: 50,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
     requiresInventory: ItemId.WIRE_CUTTERS,
     interactAction: 'attack',
-    closedSprite: '/sprites/interactables/metal-fence-closed.png',
-    openSprite: '/sprites/interactables/metal-fence-cut.png',
-    closedColor: 0x7a7a7a,
-    openColor: 0x5a5a5a,
+    sprites: {
+      [MapObjectState.INTACT]: '/sprites/interactables/fence-gate-closed.png',
+      [MapObjectState.DAMAGED]: '/sprites/interactables/fence-gate-cut.png',
+    },
+    fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/interact/metal-cut.wav', // TODO-HUMAN: file does not exist yet
+    interactSound: '/sfx/interact/metal-cut.wav',
   },
+  [InteractableType.METAL_FENCE_TL]: makeFenceDef(InteractableType.METAL_FENCE_TL, 'tl'),
+  [InteractableType.METAL_FENCE_T]: makeFenceDef(InteractableType.METAL_FENCE_T, 't'),
+  [InteractableType.METAL_FENCE_TR]: makeFenceDef(InteractableType.METAL_FENCE_TR, 'tr'),
+  [InteractableType.METAL_FENCE_L]: makeFenceDef(InteractableType.METAL_FENCE_L, 'l'),
+  [InteractableType.METAL_FENCE_C]: makeFenceDef(InteractableType.METAL_FENCE_C, 'c'),
+  [InteractableType.METAL_FENCE_R]: makeFenceDef(InteractableType.METAL_FENCE_R, 'r'),
+  [InteractableType.METAL_FENCE_BL]: makeFenceDef(InteractableType.METAL_FENCE_BL, 'bl'),
+  [InteractableType.METAL_FENCE_B]: makeFenceDef(InteractableType.METAL_FENCE_B, 'b'),
+  [InteractableType.METAL_FENCE_BR]: makeFenceDef(InteractableType.METAL_FENCE_BR, 'br'),
 };
+
+function makeFenceDef(type: InteractableType, variant: string): InteractableDef {
+  return {
+    type,
+    durability: 25,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.REMOVE,
+    requiresInventory: ItemId.WIRE_CUTTERS,
+    interactAction: 'attack',
+    sprites: {
+      [MapObjectState.INTACT]: `/sprites/interactables/metal-fence-${variant}.png`,
+      [MapObjectState.DAMAGED]: `/sprites/interactables/metal-fence-${variant}-damaged.png`,
+    },
+    fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
+    tileHeight: 1,
+    interactSound: '/sfx/interact/metal-cut.wav',
+  };
+}

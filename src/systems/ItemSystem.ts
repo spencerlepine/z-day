@@ -22,6 +22,8 @@ import { Enemy } from '../entities/Enemy';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { TILE_SIZE } from '../constants';
 import { showWarningPopup } from '../ui/HudSlotBar';
+import { InteractableSystem } from './InteractableSystem';
+import { PlacingSystem } from './PlacingSystem';
 
 const PICKUP_RADIUS = 24;
 const PICKUP_COOLDOWN = 0.2;
@@ -37,6 +39,8 @@ export class ItemSystem {
   private pickupCooldown = 0;
   private consumeCooldown = 0;
   private textureCache = new Map<string, Texture>();
+  private interactableSystem: InteractableSystem | null = null;
+  private placingSystem: PlacingSystem | null = null;
 
   constructor(worldContainer: Container, mapSystem: MapSystem, input: Input, soundSystem: SoundSystem) {
     this.worldContainer = worldContainer;
@@ -44,6 +48,9 @@ export class ItemSystem {
     this.input = input;
     this.soundSystem = soundSystem;
   }
+
+  setInteractableSystem(sys: InteractableSystem) { this.interactableSystem = sys; }
+  setPlacingSystem(sys: PlacingSystem) { this.placingSystem = sys; }
 
   update(dt: number) {
     if (this.pickupCooldown > 0) this.pickupCooldown -= dt;
@@ -140,6 +147,10 @@ export class ItemSystem {
       this.worldContainer.removeChild(closest.sprite);
       this.groundItems.splice(this.groundItems.indexOf(closest), 1);
       this.soundSystem.play('/sfx/inventory/cloth.wav');
+      const updatedState = gameStore.getState();
+      if (updatedState.equippedSlots[updatedState.activeSlotIndex] === null) {
+        updatedState.equipToSlot(closest.itemId);
+      }
     } else {
       showWarningPopup('Inventory full');
       this.soundSystem.play('/sfx/interface/interface2.wav');
@@ -188,7 +199,7 @@ export class ItemSystem {
       if (changed) gameStore.setState({ equippedSlots: slots });
     }
 
-    this.soundSystem.play('/sfx/inventory/bottle.wav');
+    this.soundSystem.play(def.metadata?._consumeSound || '/sfx/inventory/bottle.wav');
   }
 
   private spawnGroundItem(itemId: string, quantity: number, x: number, y: number) {
@@ -257,10 +268,19 @@ export class ItemSystem {
 
   private isDropOverlappingSolid(x: number, y: number): boolean {
     const size = 12;
-    return this.isTileSolidAt(x, y)
+    if (this.isTileSolidAt(x, y)
       || this.isTileSolidAt(x + size, y)
       || this.isTileSolidAt(x, y + size)
-      || this.isTileSolidAt(x + size, y + size);
+      || this.isTileSolidAt(x + size, y + size)) return true;
+
+    const colliders = [
+      ...(this.interactableSystem?.getColliders() ?? []),
+      ...(this.placingSystem?.getColliders() ?? []),
+    ];
+    for (const c of colliders) {
+      if (x + size > c.x && x < c.x + c.width && y + size > c.y && y < c.y + c.height) return true;
+    }
+    return false;
   }
 
   private isTileSolidAt(x: number, y: number): boolean {

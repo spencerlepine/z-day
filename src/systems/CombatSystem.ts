@@ -136,16 +136,16 @@ export class CombatSystem {
     const state = gameStore.getState();
     const equipped = state.equippedSlots[state.activeSlotIndex];
     const def = equipped ? ITEM_REGISTRY[equipped] : null;
-    const isRanged = def?.metadata?.weaponType === 'ranged';
+    const isRanged = def?.metadata?._weaponType === 'ranged';
 
-    const isThrowable = def?.metadata?.weaponType === 'throwable';
+    const isThrowable = def?.metadata?._weaponType === 'throwable';
 
     if (isRanged || isThrowable) {
       const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
       const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
       const rangeTiles = isRanged
-        ? ((def!.metadata!.detectionRange as number) ?? 6)
-        : ((def!.metadata!.throwRange as number) ?? 5);
+        ? ((def!.metadata!._detectionRange as number) ?? 6)
+        : ((def!.metadata!._throwRange as number) ?? 5);
       const rangePx = rangeTiles * TILE_SIZE;
 
       this.debugRangeCircle!.clear();
@@ -173,7 +173,7 @@ export class CombatSystem {
     // unarmed melee attack rather than a dry weapon click.
     const hasItem = equipped ? state.inventory.some((s) => s.itemId === equipped) : false;
     const def = equipped && hasItem ? ITEM_REGISTRY[equipped] : null;
-    const weaponType = def?.metadata?.weaponType;
+    const weaponType = def?.metadata?._weaponType;
 
     if (!def || !weaponType || weaponType === 'melee') {
       this.performMeleeAttack(def);
@@ -216,8 +216,8 @@ export class CombatSystem {
 
   private performRangedAttack(weaponId: string, def: typeof ITEM_REGISTRY[string]) {
     const meta = def.metadata!;
-    const ammoCost = meta.ammoCost as number;
-    const ammoType = meta.ammoType as string;
+    const ammoCost = meta._ammoCost as number;
+    const ammoType = meta._ammoType as string;
     const cooldown = (meta.attackCooldown as number) ?? PLAYER_STATS.attackCooldown;
 
     this.attackCooldownTimer = cooldown;
@@ -234,15 +234,15 @@ export class CombatSystem {
     // less than the full cost, fire the last shot(s) and consume what's left.
     state.removeFromInventory(ammoType, Math.min(ammoCost, ammoCount));
 
-    this.soundSystem.play(meta.fireSound as string | null);
+    this.soundSystem.play(meta._fireSound as string | null);
 
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
 
-    const detectionRangePx = ((meta.detectionRange as number) ?? 6) * TILE_SIZE;
+    const detectionRangePx = ((meta._detectionRange as number) ?? 6) * TILE_SIZE;
     const dir = this.getFireDirection(playerCX, playerCY, detectionRangePx);
-    const maxRangePx = (meta.maxRange as number) === Infinity ? 9999 : (meta.maxRange as number) * TILE_SIZE;
-    const impactRadiusPx = (meta.impactRadius as number) * TILE_SIZE;
+    const maxRangePx = (meta._maxRange as number) === Infinity ? 9999 : (meta._maxRange as number) * TILE_SIZE;
+    const impactRadiusPx = (meta._impactRadius as number) * TILE_SIZE;
     const damage = meta.attackStat as number;
     const piercing = weaponId === ItemId.SHOTGUN;
 
@@ -269,15 +269,15 @@ export class CombatSystem {
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
 
-    const throwType = meta.throwType as string;
+    const throwType = meta._throwType as string;
 
     if (throwType === 'c4') {
-      this.throwableSystem.placeC4(playerCX, playerCY, { ...meta, sprite: def.sprite });
+      this.throwableSystem.placeC4(playerCX, playerCY, { ...meta, _sprite: def.sprite });
       return;
     }
 
-    const target = this.getThrowTarget(playerCX, playerCY, (meta.throwRange as number) ?? 5);
-    const enrichedMeta = { ...meta, sprite: def.sprite };
+    const target = this.getThrowTarget(playerCX, playerCY, (meta._throwRange as number) ?? 5);
+    const enrichedMeta = { ...meta, _sprite: def.sprite };
 
     if (throwType === 'grenade') {
       this.throwableSystem.spawnGrenade(playerCX, playerCY, target.x, target.y, enrichedMeta);
@@ -309,9 +309,11 @@ export class CombatSystem {
 
     const facing = this.playerSystem?.getFacingDirection() ?? 'down';
     const baseAngle = facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : facing === 'left' ? Math.PI : 0;
+    const offset = (Math.random() - 0.5) * Math.PI;
+    const angle = baseAngle + offset;
     return {
-      x: playerCX + Math.cos(baseAngle) * maxRange,
-      y: playerCY + Math.sin(baseAngle) * maxRange,
+      x: playerCX + Math.cos(angle) * maxRange,
+      y: playerCY + Math.sin(angle) * maxRange,
     };
   }
 

@@ -14,6 +14,7 @@ import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
 import { EnemySystem } from './EnemySystem';
 import { ItemSystem } from './ItemSystem';
 import { MapSystem } from './MapSystem';
+import { InteractableSystem } from './InteractableSystem';
 import { SoundSystem } from './SoundSystem';
 
 const SOUNDS = {
@@ -48,6 +49,7 @@ interface ThrowableEntity {
   burnTickTimer: number;
   fuseTimer: number;
   armDelay: number;
+  isExplosive: boolean;
   debugCircle: Graphics | null;
 }
 
@@ -61,6 +63,7 @@ export class ThrowableSystem {
   private soundSystem: SoundSystem;
   private animationSystem: AnimationSystem;
   private bloodSystem: BloodSystem | null = null;
+  private interactableSystem: InteractableSystem | null = null;
   private nextId = 0;
   private explosionLoaded = false;
   private fireLoaded = false;
@@ -85,6 +88,10 @@ export class ThrowableSystem {
     this.bloodSystem = bloodSystem;
   }
 
+  setInteractableSystem(interactableSystem: InteractableSystem) {
+    this.interactableSystem = interactableSystem;
+  }
+
   /**
    * Container drawn between the floor and the walls/buildings. Effect sprites
    * (molotov fire, explosions) are reparented here so they render below walls,
@@ -107,17 +114,17 @@ export class ThrowableSystem {
 
   spawnGrenade(fromX: number, fromY: number, toX: number, toY: number, meta: Record<string, any>) {
     const entity = this.createEntity('grenade', fromX, fromY, toX, toY, meta);
-    entity.fuseTimer = meta.fuseTimer ?? 1.5;
-    entity.blastRadius = (meta.blastRadius ?? 2.0) * TILE_SIZE;
+    entity.fuseTimer = meta._fuseTimer ?? 1.5;
+    entity.blastRadius = (meta._blastRadius ?? 2.0) * TILE_SIZE;
     entity.damage = meta.attackStat ?? 50;
     this.soundSystem.play(SOUNDS.throwWhoosh);
   }
 
   spawnMolotov(fromX: number, fromY: number, toX: number, toY: number, meta: Record<string, any>) {
     const entity = this.createEntity('molotov', fromX, fromY, toX, toY, meta);
-    entity.burnRadius = (meta.burnRadius ?? 1.5) * TILE_SIZE;
-    entity.burnDuration = meta.burnDuration ?? 2.0;
-    entity.burnTickRate = meta.burnTickRate ?? 0.3;
+    entity.burnRadius = (meta._burnRadius ?? 1.5) * TILE_SIZE;
+    entity.burnDuration = meta._burnDuration ?? 2.0;
+    entity.burnTickRate = meta._burnTickRate ?? 0.3;
     entity.damage = meta.attackStat ?? 15;
     this.soundSystem.play(SOUNDS.throwWhoosh);
   }
@@ -126,8 +133,8 @@ export class ThrowableSystem {
     const entity = this.createEntity('c4', x, y, x, y, meta);
     entity.speed = 0;
     entity.state = 'arming';
-    entity.armDelay = meta.armDelay ?? 1.0;
-    entity.blastRadius = (meta.blastRadius ?? 2.5) * TILE_SIZE;
+    entity.armDelay = meta._armDelay ?? 1.0;
+    entity.blastRadius = (meta._blastRadius ?? 2.5) * TILE_SIZE;
     entity.damage = meta.attackStat ?? 200;
     entity.timer = 0;
   }
@@ -179,7 +186,7 @@ export class ThrowableSystem {
     const dx = toX - fromX;
     const dy = toY - fromY;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    const maxRange = (meta.throwRange ?? 5) * TILE_SIZE;
+    const maxRange = (meta._throwRange ?? 5) * TILE_SIZE;
     const clampedDist = Math.min(dist, maxRange);
 
     let dirX = 0, dirY = 1;
@@ -196,7 +203,7 @@ export class ThrowableSystem {
     sprite.y = fromY - 4;
     this.worldContainer.addChild(sprite);
 
-    this.loadItemSprite(meta.sprite, sprite);
+    this.loadItemSprite(meta._sprite, sprite);
 
     const id = `throwable_${this.nextId++}`;
     const entity: ThrowableEntity = {
@@ -209,7 +216,7 @@ export class ThrowableSystem {
       targetY: fromY + dirY * clampedDist,
       dirX,
       dirY,
-      speed: (meta.throwSpeed ?? 6) * TILE_SIZE,
+      speed: (meta._throwSpeed ?? 6) * TILE_SIZE,
       distTraveled: 0,
       maxDist: clampedDist,
       sprite,
@@ -222,6 +229,7 @@ export class ThrowableSystem {
       burnTickTimer: 0,
       fuseTimer: 0,
       armDelay: 0,
+      isExplosive: !!meta._blastRadius,
       debugCircle: null,
     };
 
@@ -407,6 +415,10 @@ export class ThrowableSystem {
       state.modifyHealth(-e.damage);
     }
 
+    if (e.isExplosive && this.interactableSystem) {
+      this.interactableSystem.applyExplosionDamage(e.x, e.y, e.blastRadius, e.damage);
+    }
+
     // Switch to explosion animation
     e.state = 'exploding';
     e.timer = 0;
@@ -511,7 +523,15 @@ export class ThrowableSystem {
     const row = Math.floor(y / TILE_SIZE);
     if (col < 0 || row < 0 || col >= chunk.width || row >= chunk.height) return true;
     const grid = this.mapSystem.getSolidGrid(chunk);
-    return grid[row * chunk.width + col] === 1;
+    if (grid[row * chunk.width + col] === 1) return true;
+
+    if (this.interactableSystem) {
+      const colliders = this.interactableSystem.getColliders();
+      for (const c of colliders) {
+        if (x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height) return true;
+      }
+    }
+    return false;
   }
 
   private removeEntity(index: number) {

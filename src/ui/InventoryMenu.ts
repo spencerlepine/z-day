@@ -21,7 +21,7 @@ const TOTAL_SLOT_POSITIONS = 6;
 
 function isArmorItem(itemId: string): boolean {
   const def = ITEM_REGISTRY[itemId];
-  return !!def?.metadata?.equipType;
+  return !!def?.metadata?._equipType;
 }
 
 export class InventoryMenu {
@@ -196,7 +196,7 @@ export class InventoryMenu {
           const qtyBadge = def && def.stackable && slot.quantity > 1
             ? `<span class="qty-badge">${slot.quantity}</span>` : '';
           const icon = `<div class="item-icon"><img src="${def?.sprite}" alt="${def?.name}"></div>`;
-          const rarity = def?.metadata?.rarity;
+          const rarity = def?.metadata?._rarity;
           const outline = rarity && rarity !== 'common'
             ? `<img class="rarity-outline" src="/sprites/items/outline-${rarity}.png">` : '';
           gridHtml += `<div class="${cls}">${icon}${outline}${qtyBadge}</div>`;
@@ -220,17 +220,16 @@ export class InventoryMenu {
     if (highlighted) {
       const def = ITEM_REGISTRY[highlighted.itemId];
       if (def) {
-        const rarityColor = def.metadata?.rarity === 'epic' ? '#a855f7'
-          : def.metadata?.rarity === 'legendary' ? '#ffd700'
-          : def.metadata?.rarity === 'rare' ? '#4488ff' : '#aaa';
+        const rarityColor = def.metadata?._rarity === 'epic' ? '#a855f7'
+          : def.metadata?._rarity === 'legendary' ? '#ffd700'
+          : def.metadata?._rarity === 'rare' ? '#4488ff' : '#aaa';
         detailsHtml += `<div class="detail-name">${def.name}</div>`;
-        if (def.metadata?.rarity) {
-          detailsHtml += `<div class="detail-rarity" style="color:${rarityColor}">[${def.metadata.rarity}]</div>`;
+        if (def.metadata?._rarity) {
+          detailsHtml += `<div class="detail-rarity" style="color:${rarityColor}">[${def.metadata._rarity}]</div>`;
         }
         detailsHtml += `<div class="detail-description">${def.description}</div>`;
         if (def.metadata) {
-          const hiddenKeys = new Set(['rarity', 'armorSpriteSheet', 'name', 'sprite', 'fireSound', 'ammoType']);
-          const visibleEntries = Object.entries(def.metadata).filter(([key]) => !hiddenKeys.has(key));
+          const visibleEntries = Object.entries(def.metadata).filter(([key]) => !key.startsWith('_'));
           if (visibleEntries.length > 0) {
             detailsHtml += '<div class="detail-meta-divider"></div>';
             for (const [key, value] of visibleEntries) {
@@ -251,8 +250,8 @@ export class InventoryMenu {
         const def = ITEM_REGISTRY[itemId];
         const icon = `<div class="item-icon small"><img src="${def?.sprite}" alt="${def?.name}"></div>`;
         let qtyBadge = '';
-        if (def?.metadata?.weaponType === 'ranged' && def.metadata.ammoType) {
-          const ammoCount = state.getItemCount(def.metadata.ammoType as string);
+        if (def?.metadata?._weaponType === 'ranged' && def.metadata._ammoType) {
+          const ammoCount = state.getItemCount(def.metadata._ammoType as string);
           qtyBadge = `<span class="qty-badge">${ammoCount}</span>`;
         } else if (def?.stackable) {
           const totalQty = state.getItemCount(itemId);

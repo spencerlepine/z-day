@@ -230,8 +230,8 @@ export class HudSlotBar {
 
       let html = keySpan;
       html += `<div class="hud-item-icon"><img src="${def.sprite}" alt="${def.name}"></div>`;
-      if (def.metadata?.weaponType === 'ranged' && def.metadata.ammoType) {
-        const ammoCount = state.getItemCount(def.metadata.ammoType as string);
+      if (def.metadata?._weaponType === 'ranged' && def.metadata._ammoType) {
+        const ammoCount = state.getItemCount(def.metadata._ammoType as string);
         html += `<span class="qty-badge">${ammoCount}</span>`;
       } else if (def.stackable) {
         const totalQty = state.getItemCount(itemId);

@@ -38,6 +38,12 @@ export interface PlacedObject {
   tileY: number;
 }
 
+export enum MapObjectState {
+  INTACT = 'intact',
+  DAMAGED = 'damaged',
+  DESTROYED = 'destroyed',
+}
+
 export interface GameState {
   health: number;
   maxHealth: number;
@@ -47,9 +53,10 @@ export interface GameState {
   equippedSlots: (string | null)[];
   activeSlotIndex: number;
   equippedArmor: string | null;
-  interactedEntities: Record<string, boolean>;
   visitedLocations: Record<string, boolean>;
   placedObjects: PlacedObject[];
+  mapObjectDurabilities: Record<string, number>;
+  mapObjectStates: Record<string, MapObjectState>;
   modifyHealth: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
@@ -69,11 +76,11 @@ export interface GameState {
   getPlayerSpeed: () => number;
   markLocationVisited: (mapId: string) => void;
   isLocationVisited: (mapId: string) => boolean;
-  markInteracted: (mapId: string, entityId: string) => void;
-  isInteracted: (mapId: string, entityId: string) => boolean;
   placeObject: (obj: PlacedObject) => void;
   removeObject: (mapId: string, tileX: number, tileY: number) => void;
   getPlacedObjectsForMap: (mapId: string) => PlacedObject[];
+  damageMapObject: (mapId: string, entityId: string, damage: number, maxDurability: number) => MapObjectState;
+  getMapObjectState: (mapId: string, entityId: string) => MapObjectState;
 }
 
 export const gameStore = createStore<GameState>()(
@@ -87,9 +94,10 @@ export const gameStore = createStore<GameState>()(
       equippedSlots: [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE],
       activeSlotIndex: 0,
       equippedArmor: null,
-      interactedEntities: {},
       visitedLocations: {},
       placedObjects: [],
+      mapObjectDurabilities: {},
+      mapObjectStates: {},
 
       modifyHealth: (amount) =>
         set((state) => ({
@@ -216,7 +224,7 @@ export const gameStore = createStore<GameState>()(
 
       equipArmor: (itemId) => {
         const def = ITEM_REGISTRY[itemId];
-        if (!def?.metadata?.equipType) return;
+        if (!def?.metadata?._equipType) return;
         const state = get();
         const updates: Partial<GameState> = { equippedArmor: itemId };
         if (def.metadata.healthBoost) {
@@ -275,15 +283,6 @@ export const gameStore = createStore<GameState>()(
         return !!get().visitedLocations[mapId];
       },
 
-      markInteracted: (mapId, entityId) => {
-        set((state) => ({
-          interactedEntities: { ...state.interactedEntities, [`${mapId}_${entityId}`]: true },
-        }));
-      },
-
-      isInteracted: (mapId, entityId) => {
-        return !!get().interactedEntities[`${mapId}_${entityId}`];
-      },
 
       placeObject: (obj) => {
         set((state) => ({
@@ -301,6 +300,31 @@ export const gameStore = createStore<GameState>()(
 
       getPlacedObjectsForMap: (mapId) => {
         return get().placedObjects.filter((o) => o.mapId === mapId);
+      },
+
+      damageMapObject: (mapId, entityId, damage, maxDurability) => {
+        const key = `${mapId}_${entityId}`;
+        const state = get();
+        const current = state.mapObjectDurabilities[key] ?? maxDurability;
+        const remaining = Math.max(0, current - damage);
+        let newState: MapObjectState;
+        if (remaining <= 0) {
+          newState = MapObjectState.DESTROYED;
+        } else if (remaining <= maxDurability * 0.5) {
+          newState = MapObjectState.DAMAGED;
+        } else {
+          newState = MapObjectState.INTACT;
+        }
+        set({
+          mapObjectDurabilities: { ...state.mapObjectDurabilities, [key]: remaining },
+          mapObjectStates: { ...state.mapObjectStates, [key]: newState },
+        });
+        return newState;
+      },
+
+      getMapObjectState: (mapId, entityId) => {
+        const key = `${mapId}_${entityId}`;
+        return get().mapObjectStates[key] ?? MapObjectState.INTACT;
       },
     }),
     {

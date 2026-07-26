@@ -104,6 +104,8 @@ async function boot() {
   const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem);
   playerSystem.setInteractableSystem(interactableSystem);
   const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, interactableSystem, soundSystem);
+  itemSystem.setInteractableSystem(interactableSystem);
+  itemSystem.setPlacingSystem(placingSystem);
   const transitionSystem = new TransitionSystem();
 
   if (chunk?.interactables) {
@@ -133,6 +135,7 @@ async function boot() {
   await bloodSystem.init();
   combatSystem.setBloodSystem(bloodSystem);
   throwableSystem.setBloodSystem(bloodSystem);
+  throwableSystem.setInteractableSystem(interactableSystem);
   enemySystem.setBloodSystem(bloodSystem);
   placingSystem.setBloodSystem(bloodSystem);
 

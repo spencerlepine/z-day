@@ -227,8 +227,8 @@ export class PlayerSystem {
     let targetSheet: string | null = null;
     if (state.equippedArmor) {
       const def = ITEM_REGISTRY[state.equippedArmor];
-      if (def?.metadata?.armorSpriteSheet && state.inventory.some((s) => s.itemId === state.equippedArmor)) {
-        targetSheet = def.metadata.armorSpriteSheet;
+      if (def?.metadata?._armorSpriteSheet && state.inventory.some((s) => s.itemId === state.equippedArmor)) {
+        targetSheet = def.metadata._armorSpriteSheet;
       }
     }
 

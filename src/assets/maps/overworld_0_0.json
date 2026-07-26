@@ -2497,9 +2497,93 @@
       "y": 15
     },
     {
-      "id": "test_metal_fence",
-      "type": "metal_fence",
+      "id": "test_fence_gate",
+      "type": "fence_gate",
       "x": 18,
+      "y": 15
+    },
+    {
+      "id": "mfence_tl",
+      "type": "metal_fence_tl",
+      "x": 20,
+      "y": 12
+    },
+    {
+      "id": "mfence_t1",
+      "type": "metal_fence_t",
+      "x": 21,
+      "y": 12
+    },
+    {
+      "id": "mfence_t2",
+      "type": "metal_fence_t",
+      "x": 22,
+      "y": 12
+    },
+    {
+      "id": "mfence_t3",
+      "type": "metal_fence_t",
+      "x": 23,
+      "y": 12
+    },
+    {
+      "id": "mfence_tr",
+      "type": "metal_fence_tr",
+      "x": 24,
+      "y": 12
+    },
+    {
+      "id": "mfence_l1",
+      "type": "metal_fence_l",
+      "x": 20,
+      "y": 13
+    },
+    {
+      "id": "mfence_r1",
+      "type": "metal_fence_r",
+      "x": 24,
+      "y": 13
+    },
+    {
+      "id": "mfence_l2",
+      "type": "metal_fence_l",
+      "x": 20,
+      "y": 14
+    },
+    {
+      "id": "mfence_r2",
+      "type": "metal_fence_r",
+      "x": 24,
+      "y": 14
+    },
+    {
+      "id": "mfence_bl",
+      "type": "metal_fence_bl",
+      "x": 20,
+      "y": 15
+    },
+    {
+      "id": "mfence_b1",
+      "type": "metal_fence_b",
+      "x": 21,
+      "y": 15
+    },
+    {
+      "id": "mfence_b2",
+      "type": "metal_fence_b",
+      "x": 22,
+      "y": 15
+    },
+    {
+      "id": "mfence_b3",
+      "type": "metal_fence_b",
+      "x": 23,
+      "y": 15
+    },
+    {
+      "id": "mfence_br",
+      "type": "metal_fence_br",
+      "x": 24,
       "y": 15
     }
   ]

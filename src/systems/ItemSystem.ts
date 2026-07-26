@@ -11,7 +11,8 @@
  *
  * Sprite loading is lazy with fallback colored rectangles.
  */
-import { Container, Sprite, Texture, Assets } from 'pixi.js';
+import { Container, Sprite, Texture } from 'pixi.js';
+import { spriteAtlas } from './SpriteAtlas';
 import { GroundItem } from '../entities/GroundItem';
 import { ITEM_REGISTRY, resolveLoot } from '../entities/ItemRegistry';
 import { MapSystem } from './MapSystem';
@@ -222,6 +223,14 @@ export class ItemSystem {
   private getOrCreateTexture(itemId: string): Texture {
     const cached = this.textureCache.get(itemId);
     if (cached) return cached;
+    const def = ITEM_REGISTRY[itemId];
+    if (def) {
+      const tex = spriteAtlas.getTexture(def.sprite);
+      if (tex) {
+        this.textureCache.set(itemId, tex);
+        return tex;
+      }
+    }
     return Texture.WHITE;
   }
 
@@ -229,15 +238,10 @@ export class ItemSystem {
     const def = ITEM_REGISTRY[itemId];
     if (!def) return;
 
-    try {
-      const texture = await Assets.load(def.sprite);
-      if (texture && texture !== Texture.EMPTY) {
-        texture.source.scaleMode = 'nearest';
-        this.textureCache.set(itemId, texture);
-        sprite.texture = texture;
-      }
-    } catch {
-      // fallback placeholder already set
+    const texture = await spriteAtlas.getTextureAsync(def.sprite);
+    if (texture) {
+      this.textureCache.set(itemId, texture);
+      sprite.texture = texture;
     }
   }
 

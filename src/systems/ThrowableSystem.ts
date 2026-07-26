@@ -5,7 +5,8 @@
  * c4 arming/proximity triggers, and explosion effects. All throwable
  * entities are transient (destroyed on chunk transition).
  */
-import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { spriteAtlas } from './SpriteAtlas';
 import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
@@ -237,15 +238,12 @@ export class ThrowableSystem {
     return entity;
   }
 
-  private async loadItemSprite(spritePath: string | undefined, sprite: Sprite) {
-    if (!spritePath) return;
-    try {
-      const tex = await Assets.load(spritePath);
-      if (tex && tex !== Texture.EMPTY) {
-        tex.source.scaleMode = 'nearest';
-        sprite.texture = tex;
-      }
-    } catch { /* keep fallback */ }
+  private async loadItemSprite(frameName: string | undefined, sprite: Sprite) {
+    if (!frameName) return;
+    const tex = await spriteAtlas.getTextureAsync(frameName);
+    if (tex) {
+      sprite.texture = tex;
+    }
   }
 
   private updateFlying(e: ThrowableEntity, dt: number) {

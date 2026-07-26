@@ -48,6 +48,7 @@ import { PauseMenu } from './ui/PauseMenu';
 import { gameStore } from './state/gameStore';
 import { DEBUG_MODE, SCALE, TILE_SIZE } from './constants';
 import { PLAYER_STATS } from './entities/PlayerConfig';
+import { spriteAtlas } from './systems/SpriteAtlas';
 
 async function boot() {
   if (DEBUG_MODE) console.log('[DEBUG] Game boot started');
@@ -58,6 +59,9 @@ async function boot() {
 
   const tilesetSystem = new TilesetSystem();
   await tilesetSystem.loadRegistry('/sprites/map/tilesets.json');
+
+  await spriteAtlas.load('/sprites/atlas.json');
+  await spriteAtlas.preloadAll();
 
   const mapSystem = new MapSystem(tilesetSystem);
   const animationSystem = new AnimationSystem();

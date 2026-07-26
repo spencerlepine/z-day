@@ -7,7 +7,8 @@
  *  - Explosives ignore `minState` and can fully destroy
  *  - Only impacted objects are stored in gameStore; intact = default from map JSON
  */
-import { Assets, Container, Sprite, Texture } from 'pixi.js';
+import { Container, Sprite, Texture } from 'pixi.js';
+import { spriteAtlas } from './SpriteAtlas';
 import { TILE_SIZE } from '../constants';
 import { INTERACTABLE_DEFS, DestroyedBehavior, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
@@ -112,24 +113,18 @@ export class InteractableSystem {
       if (dist > radius) continue;
 
       if (def.interactAction === 'attack' && this.input.justPressed('attack')) {
-        if (def.requiresInventory) {
-          const equipped = state.equippedSlots[state.activeSlotIndex];
-          if (equipped !== def.requiresInventory) {
-            showWarningPopup('Unable to break');
-            this.soundSystem.play('/sfx/interface/interface2.wav');
-            continue;
-          }
+        if (def.requiresInventory && !this.hasRequiredItem(state, def)) {
+          showWarningPopup('Unable to break');
+          this.soundSystem.play('/sfx/interface/interface2.wav');
+          continue;
         }
         this.damageToMinState(entry, def);
         return;
       } else if (def.interactAction === 'consume' && this.input.justPressed('consume')) {
-        if (def.requiresInventory) {
-          const equipped = state.equippedSlots[state.activeSlotIndex];
-          if (equipped !== def.requiresInventory) {
-            showWarningPopup('Unable to open');
-            this.soundSystem.play('/sfx/interface/interface2.wav');
-            continue;
-          }
+        if (def.requiresInventory && !this.hasRequiredItem(state, def)) {
+          showWarningPopup('Unable to open');
+          this.soundSystem.play('/sfx/interface/interface2.wav');
+          continue;
         }
         const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
         if (requiresKey) {
@@ -144,6 +139,13 @@ export class InteractableSystem {
         return;
       }
     }
+  }
+
+  private hasRequiredItem(state: ReturnType<typeof gameStore.getState>, def: InteractableDef): boolean {
+    if (def.requiresEquipped) {
+      return state.equippedSlots[state.activeSlotIndex] === def.requiresInventory;
+    }
+    return state.hasItem(def.requiresInventory!);
   }
 
   private damageToMinState(entry: ActiveInteractable, def: InteractableDef) {
@@ -248,23 +250,18 @@ export class InteractableSystem {
     this.dirty = false;
   }
 
-  private async loadSpriteTexture(path: string, sprite: Sprite) {
-    const cached = this.textureCache.get(path);
+  private async loadSpriteTexture(frameName: string, sprite: Sprite) {
+    const cached = this.textureCache.get(frameName);
     if (cached) {
       sprite.texture = cached;
       sprite.tint = 0xffffff;
       return;
     }
-    try {
-      const texture = await Assets.load(path);
-      if (texture && texture !== Texture.EMPTY) {
-        texture.source.scaleMode = 'nearest';
-        this.textureCache.set(path, texture);
-        sprite.texture = texture;
-        sprite.tint = 0xffffff;
-      }
-    } catch {
-      // keep fallback color
+    const texture = await spriteAtlas.getTextureAsync(frameName);
+    if (texture) {
+      this.textureCache.set(frameName, texture);
+      sprite.texture = texture;
+      sprite.tint = 0xffffff;
     }
   }
 }

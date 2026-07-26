@@ -52,6 +52,7 @@ export interface InteractableDef {
   destroyedBehavior: DestroyedBehavior;
   removesColliderOnDamage?: boolean;
   requiresInventory?: string;
+  requiresEquipped?: boolean;
   requiresKey?: string;
   interactAction?: 'attack' | 'consume';
   lootTable?: LootEntry[];
@@ -84,8 +85,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresInventory: ItemId.CROWBAR,
     interactAction: 'consume',
     sprites: {
-      [MapObjectState.INTACT]: '/sprites/interactables/metal-door-closed.png',
-      [MapObjectState.DAMAGED]: '/sprites/interactables/metal-door-open.png',
+      [MapObjectState.INTACT]: 'metal-door-closed',
+      [MapObjectState.DAMAGED]: 'metal-door-open',
     },
     fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
     tileHeight: 1,
@@ -100,8 +101,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresKey: ItemId.DOOR_KEY,
     interactAction: 'consume',
     sprites: {
-      [MapObjectState.INTACT]: '/sprites/interactables/industrial-door-closed.png',
-      [MapObjectState.DAMAGED]: '/sprites/interactables/industrial-door-open.png',
+      [MapObjectState.INTACT]: 'industrial-door-closed',
+      [MapObjectState.DAMAGED]: 'industrial-door-open',
     },
     fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
     tileHeight: 1,
@@ -114,8 +115,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     destroyedBehavior: DestroyedBehavior.REMOVE,
     interactAction: 'attack',
     sprites: {
-      [MapObjectState.INTACT]: '/sprites/interactables/wooden-door-closed.png',
-      [MapObjectState.DAMAGED]: '/sprites/interactables/wooden-door-broken.png',
+      [MapObjectState.INTACT]: 'wooden-door-closed',
+      [MapObjectState.DAMAGED]: 'wooden-door-broken',
     },
     fallbackColor: { intact: 0xa0522d, damaged: 0x654321 },
     tileHeight: 1,
@@ -135,8 +136,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.PISTOL, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: '/sprites/interactables/metal-box-closed.png',
-      [MapObjectState.DAMAGED]: '/sprites/interactables/metal-box-open.png',
+      [MapObjectState.INTACT]: 'metal-box-closed',
+      [MapObjectState.DAMAGED]: 'metal-box-open',
     },
     fallbackColor: { intact: 0x556b2f, damaged: 0x3b4a23 },
     tileHeight: 1,
@@ -153,8 +154,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: '/sprites/interactables/wooden-barrel-closed.png',
-      [MapObjectState.DAMAGED]: '/sprites/interactables/wooden-barrel-broken.png',
+      [MapObjectState.INTACT]: 'wooden-barrel-closed',
+      [MapObjectState.DAMAGED]: 'wooden-barrel-broken',
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e },
     tileHeight: 1,
@@ -173,8 +174,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_12G, chance: 0.3, minQuantity: 2, maxQuantity: 8 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: '/sprites/interactables/metal-barrel-closed.png',
-      [MapObjectState.DAMAGED]: '/sprites/interactables/metal-barrel-open.png',
+      [MapObjectState.INTACT]: 'metal-barrel-closed',
+      [MapObjectState.DAMAGED]: 'metal-barrel-open',
     },
     fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d },
     tileHeight: 1,
@@ -192,8 +193,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_9MM, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: '/sprites/interactables/wooden-crate-closed.png',
-      [MapObjectState.DAMAGED]: '/sprites/interactables/wooden-crate-broken.png',
+      [MapObjectState.INTACT]: 'wooden-crate-closed',
+      [MapObjectState.DAMAGED]: 'wooden-crate-broken',
     },
     fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 },
     tileHeight: 1,
@@ -213,8 +214,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.SHOTGUN, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: '/sprites/interactables/metal-crate-closed.png',
-      [MapObjectState.DAMAGED]: '/sprites/interactables/metal-crate-open.png',
+      [MapObjectState.INTACT]: 'metal-crate-closed',
+      [MapObjectState.DAMAGED]: 'metal-crate-open',
     },
     fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 },
     tileHeight: 1,
@@ -227,10 +228,11 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     destroyedBehavior: DestroyedBehavior.PERSIST,
     removesColliderOnDamage: true,
     requiresInventory: ItemId.WIRE_CUTTERS,
+    requiresEquipped: true,
     interactAction: 'attack',
     sprites: {
-      [MapObjectState.INTACT]: '/sprites/interactables/fence-gate-closed.png',
-      [MapObjectState.DAMAGED]: '/sprites/interactables/fence-gate-cut.png',
+      [MapObjectState.INTACT]: 'fence-gate-closed',
+      [MapObjectState.DAMAGED]: 'fence-gate-cut',
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
@@ -254,10 +256,11 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.REMOVE,
     requiresInventory: ItemId.WIRE_CUTTERS,
+    requiresEquipped: true,
     interactAction: 'attack',
     sprites: {
-      [MapObjectState.INTACT]: `/sprites/interactables/metal-fence-${variant}.png`,
-      [MapObjectState.DAMAGED]: `/sprites/interactables/metal-fence-${variant}-damaged.png`,
+      [MapObjectState.INTACT]: `metal-fence-${variant}`,
+      [MapObjectState.DAMAGED]: `metal-fence-${variant}-damaged`,
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,

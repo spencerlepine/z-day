@@ -14,16 +14,49 @@
 - **Style:** Top-down 2D pixel art, 16×16 px base tile size
 - **Format:** `.png` with transparent background
 - **Character/enemy sheets:** multiple animation frames in a horizontal strip; paired with a `.json` atlas describing frame positions
-- **Item sprites:** single 16×16 frame, no sheet needed
-- **Interactable sprites:** one closed state + one open/broken state, no sheet needed
+- **Item/interactable sprites:** packed into category-based spritesheets (see below)
+
+### Spritesheet Architecture
+
+All static sprites (items, interactables) are stored as **spritesheets** — one PNG per category.
+At runtime, `SpriteAtlas` (`src/systems/SpriteAtlas.ts`) loads `sprites/atlas.json` and crops
+individual frames from the sheets using PixiJS `Texture` regions. No individual PNGs are loaded at runtime.
+
+**Sheet locations:**
+```
+src/assets/sprites/items/sheets/
+  weapons.png       — pistol, shotgun, m4a4
+  melee.png         — crowbar, axe, baseball-bat, knife, frying-pan
+  consumables.png   — bandage, bread, syringe, chocolate, medicine-bottle, med-kit, water-bottle, tuna-can
+  ammo.png          — ammo-9mm, ammo-12g, ammo-556
+  throwables.png    — grenade, molotov, c4
+  equipment.png     — boots, chem-suit, body-armor
+  misc.png          — door-key, fuel-can, barbwire, wire-cutters
+  ui.png            — outline-rare, outline-epic, outline-legendary
+
+src/assets/sprites/interactables/sheets/
+  doors.png         — all door closed/open pairs
+  containers.png    — all barrel/crate/box closed/broken pairs
+  fences.png        — all fence variants + damaged states
+```
+
+**Atlas registry:** `src/assets/sprites/atlas.json` — maps frame names to sheet coordinates.
+
+**Packer script:** `scripts/pack-spritesheets.cjs` — reads individual PNGs and regenerates sheets + atlas.
+Run it after adding a new sprite to a category, then delete the source PNG.
 
 ---
 
 ## Adding an Item
 
-**1. Add the sprite**
+**1. Add the sprite to a sheet**
 
-Drop a 16×16 `.png` in `src/assets/sprites/items/`.
+Drop a 16×16 `.png` in `src/assets/sprites/items/`, then:
+1. Add the filename to the appropriate category in `scripts/pack-spritesheets.cjs` (`CATEGORIES.items`)
+2. Run `node scripts/pack-spritesheets.cjs` to regenerate sheets + atlas
+3. Delete the individual `.png` source file
+
+The sprite's **frame name** is the filename without `.png` (e.g. `my-item.png` → `'my-item'`).
 
 **2. Register the item ID**
 
@@ -40,7 +73,7 @@ Add an `ItemDef` entry to the `ITEM_REGISTRY` map in the same file:
   id: ItemId.MY_ITEM,
   name: 'My Item',
   description: 'What it does.',
-  sprite: '/sprites/items/my-item.png',
+  sprite: 'my-item',
   droppable: true,
   consumable: false,
   stackable: true,
@@ -48,6 +81,8 @@ Add an `ItemDef` entry to the `ITEM_REGISTRY` map in the same file:
   metadata: { rarity: Rarity.COMMON },
 },
 ```
+
+The `sprite` field is the **atlas frame name** (not a file path).
 
 Key `metadata` fields: `rarity`, `attackStat`, `attackCooldown`, `healAmount`, `ammoType`, `weaponType`, `fireSound`.
 
@@ -124,9 +159,14 @@ export enum EnemyType {
 
 ## Adding an Interactable
 
-**1. Add sprites**
+**1. Add sprites to a sheet**
 
-Drop a closed and open `.png` pair in `src/assets/sprites/interactables/`. Doors can be `16×32` (2 tiles tall); everything else is `16×16`.
+Drop closed/open `.png` pair in `src/assets/sprites/interactables/`, then:
+1. Add filenames to the appropriate category in `scripts/pack-spritesheets.cjs` (`CATEGORIES.interactables`)
+2. Run `node scripts/pack-spritesheets.cjs` to regenerate sheets + atlas
+3. Delete the individual `.png` source files
+
+Frame names follow the pattern `my-crate-closed` / `my-crate-open` (filename without `.png`).
 
 **2. Register the type**
 
@@ -142,18 +182,20 @@ export enum InteractableType {
 // 2. Add definition to INTERACTABLE_DEFS
 [InteractableType.MY_CRATE]: {
   type: InteractableType.MY_CRATE,
-  breakable: true,          // attack to open
-  disappearsOnInteract: false,
-  interactAction: 'attack', // 'attack' | 'consume'
+  durability: 50,
+  minState: MapObjectState.DAMAGED,
+  destroyedBehavior: DestroyedBehavior.PERSIST,
+  interactAction: 'attack',
   lootTable: [
     { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
   ],
-  closedSprite: '/sprites/interactables/my-crate-closed.png',
-  openSprite: '/sprites/interactables/my-crate-open.png',
-  closedColor: 0xffffff,
-  openColor: 0xffffff,
-  tileHeight: 1,            // 1 = 16x16, 2 = 16x32
-  interactSound: '/sfx/inventory/wood-small.wav',
+  sprites: {
+    [MapObjectState.INTACT]: 'my-crate-closed',
+    [MapObjectState.DAMAGED]: 'my-crate-open',
+  },
+  fallbackColor: { intact: 0xffffff, damaged: 0xcccccc },
+  tileHeight: 1,
+  interactSound: '/sfx/interact/wood-break.wav',
 },
 ```
 

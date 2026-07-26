@@ -14,6 +14,7 @@ import { Input, getKeyForAction } from '../components/Input';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { gameStore } from '../state/gameStore';
 import { showHealPopup } from './HudSlotBar';
+import { spriteIconHtml } from '../systems/SpriteAtlas';
 
 const GRID_COLS = 5;
 const VISIBLE_ROWS = 4;
@@ -195,10 +196,10 @@ export class InventoryMenu {
           const def = ITEM_REGISTRY[slot.itemId];
           const qtyBadge = def && def.stackable && slot.quantity > 1
             ? `<span class="qty-badge">${slot.quantity}</span>` : '';
-          const icon = `<div class="item-icon"><img src="${def?.sprite}" alt="${def?.name}"></div>`;
+          const icon = `<div class="item-icon">${spriteIconHtml(def?.sprite || '')}</div>`;
           const rarity = def?.metadata?._rarity;
           const outline = rarity && rarity !== 'common'
-            ? `<img class="rarity-outline" src="/sprites/items/outline-${rarity}.png">` : '';
+            ? spriteIconHtml(`outline-${rarity}`, 'rarity-outline') : '';
           gridHtml += `<div class="${cls}">${icon}${outline}${qtyBadge}</div>`;
         } else {
           gridHtml += `<div class="${cls}"></div>`;
@@ -248,7 +249,7 @@ export class InventoryMenu {
       const cls = 'inv-slot-entry' + (isActive ? ' active' : '');
       if (itemId) {
         const def = ITEM_REGISTRY[itemId];
-        const icon = `<div class="item-icon small"><img src="${def?.sprite}" alt="${def?.name}"></div>`;
+        const icon = `<div class="item-icon small">${spriteIconHtml(def?.sprite || '')}</div>`;
         let qtyBadge = '';
         if (def?.metadata?._weaponType === 'ranged' && def.metadata._ammoType) {
           const ammoCount = state.getItemCount(def.metadata._ammoType as string);
@@ -267,7 +268,7 @@ export class InventoryMenu {
     const armorCls = 'inv-slot-entry armor-slot' + (armorActive ? ' active' : '');
     if (equippedArmor) {
       const def = ITEM_REGISTRY[equippedArmor];
-      const icon = `<div class="item-icon small"><img src="${def?.sprite}" alt="${def?.name}"></div>`;
+      const icon = `<div class="item-icon small">${spriteIconHtml(def?.sprite || '')}</div>`;
       slotsHtml += `<div class="${armorCls}">${icon}</div>`;
     } else {
       slotsHtml += `<div class="${armorCls}"><div class="armor-silhouette"></div></div>`;

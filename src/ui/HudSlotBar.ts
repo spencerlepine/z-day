@@ -9,6 +9,7 @@ import { gameStore } from '../state/gameStore';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { Input } from '../components/Input';
 import { SoundSystem } from '../systems/SoundSystem';
+import { spriteIconHtml } from '../systems/SpriteAtlas';
 
 export function showHealPopup(amount: number) {
   const el = document.createElement('div');
@@ -229,7 +230,7 @@ export class HudSlotBar {
       }
 
       let html = keySpan;
-      html += `<div class="hud-item-icon"><img src="${def.sprite}" alt="${def.name}"></div>`;
+      html += `<div class="hud-item-icon">${spriteIconHtml(def.sprite)}</div>`;
       if (def.metadata?._weaponType === 'ranged' && def.metadata._ammoType) {
         const ammoCount = state.getItemCount(def.metadata._ammoType as string);
         html += `<span class="qty-badge">${ammoCount}</span>`;

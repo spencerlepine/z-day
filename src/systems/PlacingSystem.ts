@@ -8,7 +8,8 @@
  * Placed objects act as solid colliders and deal proximity damage (5 per second) to
  * any entity whose AABB overlaps or is within 1px of the placed object.
  */
-import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { spriteAtlas } from './SpriteAtlas';
 import { TILE_SIZE } from '../constants';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
@@ -296,23 +297,18 @@ export class PlacingSystem {
     }
   }
 
-  private async loadTexture(path: string, sprite: Sprite) {
-    const cached = this.textureCache.get(path);
+  private async loadTexture(frameName: string, sprite: Sprite) {
+    const cached = this.textureCache.get(frameName);
     if (cached) {
       sprite.texture = cached;
       sprite.tint = 0xffffff;
       return;
     }
-    try {
-      const texture = await Assets.load(path);
-      if (texture && texture !== Texture.EMPTY) {
-        texture.source.scaleMode = 'nearest';
-        this.textureCache.set(path, texture);
-        sprite.texture = texture;
-        sprite.tint = 0xffffff;
-      }
-    } catch {
-      // keep fallback
+    const texture = await spriteAtlas.getTextureAsync(frameName);
+    if (texture) {
+      this.textureCache.set(frameName, texture);
+      sprite.texture = texture;
+      sprite.tint = 0xffffff;
     }
   }
 

@@ -27,6 +27,7 @@ import { Container } from 'pixi.js';
 import { RenderSystem } from './systems/RenderSystem';
 import { TilesetSystem } from './systems/TilesetSystem';
 import { MapSystem } from './systems/MapSystem';
+import { TileCullingSystem } from './systems/TileCullingSystem';
 import { AnimationSystem } from './systems/AnimationSystem';
 import { PlayerSystem } from './systems/PlayerSystem';
 import { EnemySystem } from './systems/EnemySystem';
@@ -76,6 +77,7 @@ async function boot() {
   await spriteAtlas.preloadAll();
 
   const mapSystem = new MapSystem(tilesetSystem);
+  const tileCulling = new TileCullingSystem(tilesetSystem);
   const animationSystem = new AnimationSystem();
   const camera = new Camera(renderer.app.screen.width / SCALE, renderer.app.screen.height / SCALE);
   const input = new Input();
@@ -103,7 +105,7 @@ async function boot() {
   worldContainer.addChild(wallLayer);
 
   if (chunk) {
-    mapSystem.buildChunk(groundLayer, wallLayer, chunk);
+    tileCulling.setChunk(chunk, groundLayer, wallLayer);
     musicSystem.playMusic(chunk.ambientMusic ?? null);
     musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
   }
@@ -121,6 +123,7 @@ async function boot() {
   const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem);
 
   const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem);
+  interactableSystem.setCamera(camera);
   playerSystem.setInteractableSystem(interactableSystem);
   interactableSystem.setFacingGetter(() => playerSystem.getFacingDirection());
   const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, interactableSystem, soundSystem);
@@ -314,6 +317,7 @@ async function boot() {
         }
       }
 
+      tileCulling.update(camera);
       worldContainer.x = -camera.x * SCALE;
       worldContainer.y = -camera.y * SCALE;
 
@@ -330,14 +334,13 @@ async function boot() {
               throwableSystem.clearAll();
               bloodSystem.clearAll();
               dustSystem.clearAll();
-              groundLayer.removeChildren();
+              tileCulling.clear();
               effectsLayer.removeChildren();
-              wallLayer.removeChildren();
             },
             async (mapId) => {
               const newChunk = await mapSystem.loadChunk(mapId);
               if (!newChunk) return undefined;
-              mapSystem.buildChunk(groundLayer, wallLayer, newChunk);
+              tileCulling.setChunk(newChunk, groundLayer, wallLayer);
               if (newChunk.interactables) {
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
               }

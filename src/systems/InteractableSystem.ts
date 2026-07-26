@@ -8,6 +8,7 @@
  *  - Only impacted objects are stored in gameStore; intact = default from map JSON
  */
 import { Container, Sprite, Texture } from 'pixi.js';
+import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
 import { AABB } from '../components/Physics';
 import { TILE_SIZE } from '../constants';
@@ -34,6 +35,7 @@ export class InteractableSystem {
   private input: Input;
   private soundSystem: SoundSystem;
   private itemSystem: ItemSystem;
+  private camera: Camera | null = null;
   private cachedColliders: AABB[] = [];
   private cachedDoors: { x: number; y: number; destination: string }[] = [];
   private dirty = true;
@@ -45,6 +47,10 @@ export class InteractableSystem {
     this.input = input;
     this.soundSystem = soundSystem;
     this.itemSystem = itemSystem;
+  }
+
+  setCamera(camera: Camera) {
+    this.camera = camera;
   }
 
   setFacingGetter(fn: () => string) {
@@ -95,6 +101,19 @@ export class InteractableSystem {
   }
 
   update(_dt: number) {
+    if (this.camera) {
+      const margin = TILE_SIZE * 2;
+      for (const entry of this.active) {
+        const def = INTERACTABLE_DEFS[entry.instance.type];
+        entry.sprite.visible = this.camera.isVisible(
+          entry.instance.x * TILE_SIZE,
+          entry.instance.y * TILE_SIZE - (def.tileHeight - 1) * TILE_SIZE,
+          TILE_SIZE,
+          TILE_SIZE * def.tileHeight + margin,
+        );
+      }
+    }
+
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
@@ -166,7 +185,7 @@ export class InteractableSystem {
     const targetDurability = def.minState === MapObjectState.DAMAGED
       ? Math.floor(def.durability * 0.5)
       : 0;
-    const currentDurability = store.mapObjectDurabilities[`${entry.mapId}_${entry.instance.id}`] ?? def.durability;
+    const currentDurability = store.mapObjectDurabilities[entry.mapId]?.[entry.instance.id] ?? def.durability;
     const damage = currentDurability - targetDurability;
     if (damage <= 0) return;
 

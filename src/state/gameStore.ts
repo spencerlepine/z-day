@@ -54,9 +54,9 @@ export interface GameState {
   activeSlotIndex: number;
   equippedArmor: string | null;
   visitedLocations: Record<string, boolean>;
-  placedObjects: PlacedObject[];
-  mapObjectDurabilities: Record<string, number>;
-  mapObjectStates: Record<string, MapObjectState>;
+  placedObjects: Record<string, PlacedObject[]>;
+  mapObjectDurabilities: Record<string, Record<string, number>>;
+  mapObjectStates: Record<string, Record<string, MapObjectState>>;
   modifyHealth: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
@@ -95,7 +95,7 @@ export const gameStore = createStore<GameState>()(
       activeSlotIndex: 0,
       equippedArmor: null,
       visitedLocations: {},
-      placedObjects: [],
+      placedObjects: {},
       mapObjectDurabilities: {},
       mapObjectStates: {},
 
@@ -286,26 +286,31 @@ export const gameStore = createStore<GameState>()(
 
       placeObject: (obj) => {
         set((state) => ({
-          placedObjects: [...state.placedObjects, obj],
+          placedObjects: {
+            ...state.placedObjects,
+            [obj.mapId]: [...(state.placedObjects[obj.mapId] ?? []), obj],
+          },
         }));
       },
 
       removeObject: (mapId, tileX, tileY) => {
         set((state) => ({
-          placedObjects: state.placedObjects.filter(
-            (o) => !(o.mapId === mapId && o.tileX === tileX && o.tileY === tileY)
-          ),
+          placedObjects: {
+            ...state.placedObjects,
+            [mapId]: (state.placedObjects[mapId] ?? []).filter(
+              (o) => !(o.tileX === tileX && o.tileY === tileY)
+            ),
+          },
         }));
       },
 
       getPlacedObjectsForMap: (mapId) => {
-        return get().placedObjects.filter((o) => o.mapId === mapId);
+        return get().placedObjects[mapId] ?? [];
       },
 
       damageMapObject: (mapId, entityId, damage, maxDurability) => {
-        const key = `${mapId}_${entityId}`;
         const state = get();
-        const current = state.mapObjectDurabilities[key] ?? maxDurability;
+        const current = state.mapObjectDurabilities[mapId]?.[entityId] ?? maxDurability;
         const remaining = Math.max(0, current - damage);
         let newState: MapObjectState;
         if (remaining <= 0) {
@@ -316,20 +321,56 @@ export const gameStore = createStore<GameState>()(
           newState = MapObjectState.INTACT;
         }
         set({
-          mapObjectDurabilities: { ...state.mapObjectDurabilities, [key]: remaining },
-          mapObjectStates: { ...state.mapObjectStates, [key]: newState },
+          mapObjectDurabilities: {
+            ...state.mapObjectDurabilities,
+            [mapId]: { ...state.mapObjectDurabilities[mapId], [entityId]: remaining },
+          },
+          mapObjectStates: {
+            ...state.mapObjectStates,
+            [mapId]: { ...state.mapObjectStates[mapId], [entityId]: newState },
+          },
         });
         return newState;
       },
 
       getMapObjectState: (mapId, entityId) => {
-        const key = `${mapId}_${entityId}`;
-        return get().mapObjectStates[key] ?? MapObjectState.INTACT;
+        return get().mapObjectStates[mapId]?.[entityId] ?? MapObjectState.INTACT;
       },
     }),
     {
       name: 'rpg-game-state',
+      version: 2,
       storage: createJSONStorage(() => localStorage),
+      migrate: (persisted: any, version: number) => {
+        if (version < 2) {
+          const knownMaps = Object.keys(persisted.visitedLocations ?? {});
+
+          function nestByMap(flat: Record<string, any>): Record<string, Record<string, any>> {
+            const nested: Record<string, Record<string, any>> = {};
+            for (const [compoundKey, value] of Object.entries(flat ?? {})) {
+              const mapId = knownMaps.find((m) => compoundKey.startsWith(m + '_'));
+              if (!mapId) continue;
+              const entityId = compoundKey.slice(mapId.length + 1);
+              if (!nested[mapId]) nested[mapId] = {};
+              nested[mapId][entityId] = value;
+            }
+            return nested;
+          }
+
+          persisted.mapObjectDurabilities = nestByMap(persisted.mapObjectDurabilities);
+          persisted.mapObjectStates = nestByMap(persisted.mapObjectStates);
+
+          const placedByMap: Record<string, any[]> = {};
+          for (const obj of persisted.placedObjects ?? []) {
+            if (!placedByMap[obj.mapId]) placedByMap[obj.mapId] = [];
+            placedByMap[obj.mapId].push(obj);
+          }
+          persisted.placedObjects = placedByMap;
+
+          delete persisted.interactedEntities;
+        }
+        return persisted;
+      },
     }
   )
 );

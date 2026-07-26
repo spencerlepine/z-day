@@ -96,7 +96,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hurtSound: '/sfx/NPC/slime/slime1.wav',
       deathSound: '/sfx/NPC/slime/slime4.wav',
       spawnSound: '/sfx/NPC/slime/slime5.wav',
-      walkSound: null,
+      walkSound: '/sfx/misc/random3.wav',
       idleSound: '/sfx/NPC/slime/slime2.wav',
       idleSoundInterval: [4, 8],
     },
@@ -125,7 +125,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       deathSound: '/sfx/NPC/ogre/ogre-death.wav',
       // TODO-HUMAN: no ogre spawn sound file exists yet
       spawnSound: '/sfx/NPC/ogre/ogre-spawn.wav',
-      walkSound: null,
+      walkSound: '/sfx/misc/random3.wav',
       idleSound: '/sfx/NPC/ogre/ogre2.wav',
       idleSoundInterval: [4, 9],
     },

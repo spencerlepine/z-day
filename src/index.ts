@@ -39,6 +39,7 @@ import { ThrowableSystem } from './systems/ThrowableSystem';
 import { BloodSystem } from './systems/BloodSystem';
 import { DustSystem } from './systems/DustSystem';
 import { SoundSystem } from './systems/SoundSystem';
+import { MusicSystem } from './systems/MusicSystem';
 import { Camera } from './components/Camera';
 import { Input } from './components/Input';
 import { HudSlotBar } from './ui/HudSlotBar';
@@ -68,6 +69,7 @@ async function boot() {
   const camera = new Camera(renderer.app.screen.width / SCALE, renderer.app.screen.height / SCALE);
   const input = new Input();
   const soundSystem = new SoundSystem();
+  const musicSystem = new MusicSystem();
 
   const chunk = await mapSystem.loadChunk(gameStore.getState().currentMap);
 
@@ -91,6 +93,7 @@ async function boot() {
 
   if (chunk) {
     mapSystem.buildChunk(groundLayer, wallLayer, chunk);
+    musicSystem.playAmbient(chunk.ambientMusic ?? null);
   }
 
   const enemySystem = new EnemySystem(animationSystem, mapSystem, camera, soundSystem, worldContainer);
@@ -100,7 +103,7 @@ async function boot() {
     enemySystem.spawnForChunk(chunk);
   }
 
-  const playerSystem = new PlayerSystem(animationSystem, mapSystem, camera, input, SCALE);
+  const playerSystem = new PlayerSystem(animationSystem, mapSystem, camera, input, SCALE, soundSystem);
   await playerSystem.init(renderer.stage);
 
   const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem);
@@ -150,7 +153,7 @@ async function boot() {
   combatSystem.setDustSystem(dustSystem);
 
   const hudSlotBar = new HudSlotBar(input, soundSystem);
-  const inventoryMenu = new InventoryMenu(input);
+  const inventoryMenu = new InventoryMenu(input, soundSystem);
   inventoryMenu.setOnDrop((itemId) => {
     const state = gameStore.getState();
     const pos = state.playerPosition;
@@ -161,6 +164,12 @@ async function boot() {
   const pauseMenu = new PauseMenu();
 
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
+
+  // TODO-HUMAN: replace with real inventory/map open-close sounds
+  const INVENTORY_OPEN_SOUND = '/sfx/interface/inventory-open.wav';
+  const INVENTORY_CLOSE_SOUND = '/sfx/interface/inventory-close.wav';
+  const MAP_OPEN_SOUND = '/sfx/interface/map-open.wav';
+  const MAP_CLOSE_SOUND = '/sfx/interface/map-close.wav';
 
   let lastTime = performance.now();
   let inventoryOpen = false;
@@ -205,6 +214,7 @@ async function boot() {
 
     if (mapOpen && input.justPressed('back')) {
       mapOpen = false;
+      soundSystem.play(MAP_CLOSE_SOUND);
       input.setMode('pause');
       mapMenu.close();
       pauseMenu.open();
@@ -218,6 +228,7 @@ async function boot() {
         mapMenu.update();
       } else if (input.justPressed('inventory_open')) {
         mapOpen = true;
+        soundSystem.play(MAP_OPEN_SOUND);
         input.setMode('map');
         pauseMenu.close();
         mapMenu.open();
@@ -235,12 +246,14 @@ async function boot() {
 
     if (input.justPressed('inventory_open') && !inventoryOpen) {
       inventoryOpen = true;
+      soundSystem.play(INVENTORY_OPEN_SOUND);
       input.setMode('inventory');
       inventoryMenu.open();
     }
 
     if (inventoryOpen && input.justPressed('inventory_open')) {
       inventoryOpen = false;
+      soundSystem.play(INVENTORY_CLOSE_SOUND);
       input.setMode('gameplay');
       inventoryMenu.close();
     }
@@ -269,7 +282,7 @@ async function boot() {
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
       playerSystem.update(rawDt, placingSystem.getColliders());
       const t3 = performance.now();
-      enemySystem.update(rawDt, placingSystem.getColliders());
+      enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
       const t4 = performance.now();
       itemSystem.update(rawDt);
       const t5 = performance.now();
@@ -318,6 +331,7 @@ async function boot() {
               }
               placingSystem.spawnForChunk(newChunk.id);
               enemySystem.spawnForChunk(newChunk);
+              musicSystem.playAmbient(newChunk.ambientMusic ?? null);
               gameStore.getState().updatePosition({
                 x: newChunk.spawnX * TILE_SIZE,
                 y: newChunk.spawnY * TILE_SIZE,

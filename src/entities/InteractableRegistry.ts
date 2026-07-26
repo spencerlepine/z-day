@@ -118,7 +118,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     durability: 50,
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.REMOVE,
-    interactAction: 'consume',
+    interactAction: 'attack',
     sprites: {
       [MapObjectState.INTACT]: 'wooden-door-closed',
       [MapObjectState.DAMAGED]: 'wooden-door-broken',
@@ -249,7 +249,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/interact/metal-cut.wav',
+    interactSound: '/sfx/interact/wire-cutters.wav', // TODO-HUMAN: replace with real wire cutter snip sound
   },
   [InteractableType.METAL_FENCE_TL]: makeFenceDef(InteractableType.METAL_FENCE_TL, 'tl'),
   [InteractableType.METAL_FENCE_T]: makeFenceDef(InteractableType.METAL_FENCE_T, 't'),
@@ -278,6 +278,6 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/interact/metal-cut.wav',
+    interactSound: '/sfx/interact/wire-cutters.wav', // TODO-HUMAN: replace with real wire cutter snip sound
   };
 }

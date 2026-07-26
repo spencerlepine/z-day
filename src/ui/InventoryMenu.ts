@@ -13,6 +13,7 @@
 import { Input, getKeyForAction } from '../components/Input';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { gameStore } from '../state/gameStore';
+import { SoundSystem } from '../systems/SoundSystem';
 import { showHealPopup } from './HudSlotBar';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 
@@ -28,6 +29,7 @@ function isArmorItem(itemId: string): boolean {
 export class InventoryMenu {
   private overlay: HTMLDivElement;
   private input: Input;
+  private soundSystem: SoundSystem;
   private cursorCol = 0;
   private cursorRow = 0;
   private scrollOffset = 0;
@@ -35,8 +37,15 @@ export class InventoryMenu {
   private onDrop: ((itemId: string) => void) | null = null;
   private isOpen = false;
 
-  constructor(input: Input) {
+  // TODO-HUMAN: replace with real equip/unequip sounds
+  private static EQUIP_SOUND = '/sfx/inventory/equip.wav';
+  private static UNEQUIP_SOUND = '/sfx/inventory/unequip.wav';
+  private static EQUIP_ARMOR_SOUND = '/sfx/inventory/equip-armor.wav';
+  private static UNEQUIP_ARMOR_SOUND = '/sfx/inventory/unequip-armor.wav';
+
+  constructor(input: Input, soundSystem: SoundSystem) {
     this.input = input;
+    this.soundSystem = soundSystem;
     this.overlay = document.createElement('div');
     this.overlay.id = 'inventory-overlay';
     this.overlay.style.display = 'none';
@@ -120,15 +129,19 @@ export class InventoryMenu {
         if (def) {
           if (isArmorItem(slot.itemId)) {
             state.equipArmor(slot.itemId);
+            this.soundSystem.play(InventoryMenu.EQUIP_ARMOR_SOUND);
           } else {
             state.equipToSlot(slot.itemId);
+            this.soundSystem.play(InventoryMenu.EQUIP_SOUND);
           }
         }
       } else {
         if (this.slotCursor < 5) {
           state.unequipSlot(this.slotCursor);
+          this.soundSystem.play(InventoryMenu.UNEQUIP_SOUND);
         } else {
           state.unequipArmor();
+          this.soundSystem.play(InventoryMenu.UNEQUIP_ARMOR_SOUND);
         }
       }
     }
@@ -145,6 +158,7 @@ export class InventoryMenu {
       if (this.input.justPressed('consume') && def?.consumable) {
         const consumed = state.consumeItem(slot.itemId);
         if (consumed) {
+          this.soundSystem.play(def.metadata?._consumeSound ?? '/sfx/inventory/bottle.wav');
           const healAmount = def.metadata?.healAmount ?? 0;
           if (healAmount > 0 && gameStore.getState().health < state.maxHealth) {
             const before = gameStore.getState().health;

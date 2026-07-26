@@ -47,6 +47,7 @@ export interface MapChunk {
   tilesets: string[];
   layers: MapLayer[];
   interactables?: MapInteractable[];
+  ambientMusic?: string;
 }
 
 export class MapSystem {

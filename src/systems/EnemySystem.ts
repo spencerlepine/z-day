@@ -416,10 +416,16 @@ export class EnemySystem {
 
       const solidGrid = this.mapSystem.getSolidGrid(currentChunk);
       const gridWidth = currentChunk.width;
+      const blockedTiles = new Set<number>();
+      for (const c of colliders) {
+        const tCol = Math.floor(c.x / TILE_SIZE);
+        const tRow = Math.floor(c.y / TILE_SIZE);
+        blockedTiles.add(tRow * gridWidth + tCol);
+      }
       enemy.path = findPath(
         enemyCol, enemyRow, playerCol, playerRow,
         currentChunk.width, currentChunk.height,
-        (col, row) => solidGrid[row * gridWidth + col] === 1,
+        (col, row) => solidGrid[row * gridWidth + col] === 1 || blockedTiles.has(row * gridWidth + col),
       );
     }
 
@@ -579,9 +585,17 @@ export class EnemySystem {
     const open: { col: number; row: number }[] = [];
     const { width, height } = chunk;
 
+    const occupied = new Set<number>();
+    if (chunk.interactables) {
+      for (const obj of chunk.interactables) {
+        occupied.add(obj.y * width + obj.x);
+      }
+    }
+
     for (let row = 0; row < height; row++) {
       for (let col = 0; col < width; col++) {
         const idx = row * width + col;
+        if (occupied.has(idx)) continue;
         let solid = false;
         for (const layer of chunk.layers) {
           if (layer.data[idx] && this.mapSystem.isTileSolid(layer.data[idx])) {

@@ -182,7 +182,7 @@ export class HudSlotBar {
     const consumed = state.consumeItem(itemId);
     if (!consumed) return;
 
-    this.soundSystem.play('/sfx/inventory/bottle.wav');
+    this.soundSystem.play(def.metadata?._consumeSound ?? '/sfx/inventory/bottle.wav');
 
     const healAmount = def.metadata?.healAmount ?? 0;
     if (healAmount > 0 && gameStore.getState().health < state.maxHealth) {

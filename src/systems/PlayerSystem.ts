@@ -17,6 +17,7 @@ import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
 import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
+import { SoundSystem } from './SoundSystem';
 
 type Direction = 'down' | 'up' | 'left' | 'right';
 
@@ -41,6 +42,9 @@ export class PlayerSystem {
   private interactableSystem: InteractableSystem | null = null;
   private currentArmorSpriteSheet: string | null = null;
   private loadingArmorSheet = false;
+  private soundSystem: SoundSystem;
+  private walkSoundTimer = 0;
+  private static WALK_SOUND = '/sfx/misc/random3.wav';
 
   constructor(
     animationSystem: AnimationSystem,
@@ -48,12 +52,14 @@ export class PlayerSystem {
     camera: Camera,
     input: Input,
     scale: number,
+    soundSystem: SoundSystem,
   ) {
     this.animationSystem = animationSystem;
     this.mapSystem = mapSystem;
     this.camera = camera;
     this.input = input;
     this.scale = scale;
+    this.soundSystem = soundSystem;
   }
 
   setInteractableSystem(system: InteractableSystem) {
@@ -163,6 +169,17 @@ export class PlayerSystem {
     }
 
     const isMoving = resolved.x !== 0 || resolved.y !== 0;
+
+    if (isMoving) {
+      this.walkSoundTimer -= dt;
+      if (this.walkSoundTimer <= 0) {
+        this.walkSoundTimer = 0.4;
+        this.soundSystem.playAt(PlayerSystem.WALK_SOUND, state.playerPosition.x, state.playerPosition.y);
+      }
+    } else {
+      this.walkSoundTimer = 0;
+    }
+
     const lookupDir = this.currentDir === 'left' ? 'right' : this.currentDir;
 
     let animKey: string;

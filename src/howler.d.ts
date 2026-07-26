@@ -2,12 +2,20 @@ declare module 'howler' {
   interface HowlOptions {
     src: string[];
     volume?: number;
+    loop?: boolean;
     onloaderror?: (id: number, error: any) => void;
   }
   export class Howl {
     constructor(options: HowlOptions);
     play(): number;
-    stop(): void;
+    stop(id?: number): this;
+    pause(id?: number): this;
     volume(vol: number, id?: number): this;
+    fade(from: number, to: number, duration: number, id?: number): this;
+    loop(loop?: boolean, id?: number): boolean | this;
+    playing(id?: number): boolean;
+    once(event: string, fn: () => void, id?: number): this;
+    on(event: string, fn: () => void, id?: number): this;
+    off(event: string, fn?: () => void, id?: number): this;
   }
 }

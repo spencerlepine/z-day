@@ -1,4 +1,5 @@
 import { Howl } from 'howler';
+import { DEBUG_MODE } from '../constants';
 
 export enum MusicPriority {
   AMBIENT = 0,
@@ -21,38 +22,47 @@ interface MusicTrack {
 
 const FADE_MS = 1500;
 const MUSIC_VOLUME = 0.3;
+const AMBIENT_VOLUME = 0.25;
+const AMBIENT_INTERVAL_MIN = 4000;
+const AMBIENT_INTERVAL_MAX = 12000;
 
 export class MusicSystem {
   private current: MusicTrack | null = null;
-  private ambient: MusicTrack | null = null;
+  private musicAmbient: MusicTrack | null = null;
   private cache = new Map<string, Howl>();
+
+  private ambientSounds: string[] = [];
+  private ambientTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     _instance = this;
   }
 
-  playAmbient(path: string | null) {
+  // --- Music layer (loops forever) ---
+
+  playMusic(path: string | null) {
     if (!path) {
-      this.stopAmbient();
+      this.stopMusic();
       return;
     }
-    if (this.ambient?.path === path) return;
+    if (this.musicAmbient?.path === path) return;
 
-    this.stopAmbient();
+    this.stopMusic();
     const howl = this.getOrLoad(path);
-    this.ambient = { path, howl, priority: MusicPriority.AMBIENT };
+    this.musicAmbient = { path, howl, priority: MusicPriority.AMBIENT };
 
     if (!this.current || this.current.priority <= MusicPriority.AMBIENT) {
-      this.crossfadeTo(this.ambient);
+      if (DEBUG_MODE) console.log(`[MusicSystem] Playing music: ${path}`);
+      this.crossfadeTo(this.musicAmbient);
     }
   }
 
-  stopAmbient() {
-    if (this.ambient) {
-      if (this.current === this.ambient) {
+  stopMusic() {
+    if (this.musicAmbient) {
+      if (this.current === this.musicAmbient) {
         this.fadeOutCurrent();
       }
-      this.ambient = null;
+      this.musicAmbient = null;
     }
   }
 
@@ -67,11 +77,53 @@ export class MusicSystem {
   stopOverride() {
     if (this.current && this.current.priority > MusicPriority.AMBIENT) {
       this.fadeOutCurrent();
-      if (this.ambient) {
-        this.crossfadeTo(this.ambient);
+      if (this.musicAmbient) {
+        this.crossfadeTo(this.musicAmbient);
       }
     }
   }
+
+  // --- Ambient sound layer (intermittent random playback) ---
+
+  setAmbientSounds(paths: string[]) {
+    this.stopAmbientSounds();
+    this.ambientSounds = paths;
+    if (paths.length > 0) {
+      this.scheduleNextAmbient();
+    }
+  }
+
+  stopAmbientSounds() {
+    if (this.ambientTimer !== null) {
+      clearTimeout(this.ambientTimer);
+      this.ambientTimer = null;
+    }
+    this.ambientSounds = [];
+  }
+
+  private scheduleNextAmbient() {
+    const delay = AMBIENT_INTERVAL_MIN + Math.random() * (AMBIENT_INTERVAL_MAX - AMBIENT_INTERVAL_MIN);
+    this.ambientTimer = setTimeout(() => {
+      this.playRandomAmbient();
+      if (this.ambientSounds.length > 0) {
+        this.scheduleNextAmbient();
+      }
+    }, delay);
+  }
+
+  private playRandomAmbient() {
+    if (this.ambientSounds.length === 0) return;
+    const path = this.ambientSounds[Math.floor(Math.random() * this.ambientSounds.length)];
+    if (DEBUG_MODE) console.log(`[MusicSystem] Playing ambient sound: ${path}`);
+    const howl = new Howl({
+      src: [path],
+      volume: AMBIENT_VOLUME,
+      loop: false,
+    });
+    howl.play();
+  }
+
+  // --- Internals ---
 
   private crossfadeTo(track: MusicTrack) {
     if (this.current && this.current !== track) {

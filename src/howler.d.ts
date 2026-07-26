@@ -18,4 +18,7 @@ declare module 'howler' {
     on(event: string, fn: () => void, id?: number): this;
     off(event: string, fn?: () => void, id?: number): this;
   }
+  export const Howler: {
+    ctx: AudioContext;
+  };
 }

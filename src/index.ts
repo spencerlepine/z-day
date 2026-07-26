@@ -40,6 +40,7 @@ import { BloodSystem } from './systems/BloodSystem';
 import { DustSystem } from './systems/DustSystem';
 import { SoundSystem } from './systems/SoundSystem';
 import { MusicSystem } from './systems/MusicSystem';
+import { Howler } from 'howler';
 import { Camera } from './components/Camera';
 import { Input } from './components/Input';
 import { HudSlotBar } from './ui/HudSlotBar';
@@ -50,6 +51,16 @@ import { gameStore } from './state/gameStore';
 import { DEBUG_MODE, SCALE, TILE_SIZE } from './constants';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 import { spriteAtlas } from './systems/SpriteAtlas';
+
+function unlockAudio() {
+  if (Howler.ctx && Howler.ctx.state === 'suspended') {
+    Howler.ctx.resume();
+  }
+  document.removeEventListener('pointerdown', unlockAudio);
+  document.removeEventListener('keydown', unlockAudio);
+}
+document.addEventListener('pointerdown', unlockAudio);
+document.addEventListener('keydown', unlockAudio);
 
 async function boot() {
   if (DEBUG_MODE) console.log('[DEBUG] Game boot started');
@@ -93,7 +104,8 @@ async function boot() {
 
   if (chunk) {
     mapSystem.buildChunk(groundLayer, wallLayer, chunk);
-    musicSystem.playAmbient(chunk.ambientMusic ?? null);
+    musicSystem.playMusic(chunk.ambientMusic ?? null);
+    musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
   }
 
   const enemySystem = new EnemySystem(animationSystem, mapSystem, camera, soundSystem, worldContainer);
@@ -331,7 +343,8 @@ async function boot() {
               }
               placingSystem.spawnForChunk(newChunk.id);
               enemySystem.spawnForChunk(newChunk);
-              musicSystem.playAmbient(newChunk.ambientMusic ?? null);
+              musicSystem.playMusic(newChunk.ambientMusic ?? null);
+              musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
               gameStore.getState().updatePosition({
                 x: newChunk.spawnX * TILE_SIZE,
                 y: newChunk.spawnY * TILE_SIZE,

@@ -44,6 +44,7 @@ import { Input } from './components/Input';
 import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
+import { PauseMenu } from './ui/PauseMenu';
 import { gameStore } from './state/gameStore';
 import { DEBUG_MODE, SCALE, TILE_SIZE } from './constants';
 import { PLAYER_STATS } from './entities/PlayerConfig';
@@ -133,13 +134,14 @@ async function boot() {
   combatSystem.setBloodSystem(bloodSystem);
   throwableSystem.setBloodSystem(bloodSystem);
   enemySystem.setBloodSystem(bloodSystem);
+  placingSystem.setBloodSystem(bloodSystem);
 
   const dustSystem = new DustSystem(worldContainer, animationSystem);
   dustSystem.setEffectsLayer(effectsLayer);
   await dustSystem.init();
   combatSystem.setDustSystem(dustSystem);
 
-  const hudSlotBar = new HudSlotBar(input);
+  const hudSlotBar = new HudSlotBar(input, soundSystem);
   const inventoryMenu = new InventoryMenu(input);
   inventoryMenu.setOnDrop((itemId) => {
     const state = gameStore.getState();
@@ -148,12 +150,14 @@ async function boot() {
   });
 
   const mapMenu = new MapMenu(input, mapSystem);
+  const pauseMenu = new PauseMenu();
 
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
 
   let lastTime = performance.now();
   let inventoryOpen = false;
   let mapOpen = false;
+  let paused = false;
   let frameCount = 0;
   let fpsAccum = 0;
   let fpsLastReport = performance.now();
@@ -173,40 +177,64 @@ async function boot() {
     const rawDt = (now - lastTime) / 1000;
     lastTime = now;
 
+    if (input.justPressed('pause')) {
+      if (mapOpen) {
+        mapOpen = false;
+        mapMenu.close();
+      }
+      paused = !paused;
+      if (paused) {
+        input.setMode('pause');
+        pauseMenu.open();
+      } else {
+        input.setMode('gameplay');
+        pauseMenu.close();
+      }
+      input.clearJustPressed();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
+    if (mapOpen && input.justPressed('back')) {
+      mapOpen = false;
+      input.setMode('pause');
+      mapMenu.close();
+      pauseMenu.open();
+      input.clearJustPressed();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
+    if (paused) {
+      if (mapOpen) {
+        mapMenu.update();
+      } else if (input.justPressed('inventory_open')) {
+        mapOpen = true;
+        input.setMode('map');
+        pauseMenu.close();
+        mapMenu.open();
+      }
+      input.clearJustPressed();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
     if (transitionSystem.transitioning) {
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
     }
 
-    if (input.justPressed('inventory_open')) {
-      if (!inventoryOpen && !mapOpen) {
-        inventoryOpen = true;
-        input.setMode('inventory');
-        inventoryMenu.open();
-      } else if (inventoryOpen) {
-        inventoryOpen = false;
-        input.setMode('gameplay');
-        inventoryMenu.close();
-      }
+    if (input.justPressed('inventory_open') && !inventoryOpen) {
+      inventoryOpen = true;
+      input.setMode('inventory');
+      inventoryMenu.open();
     }
 
-    if (input.justPressed('map_open')) {
-      if (!inventoryOpen && !mapOpen) {
-        mapOpen = true;
-        input.setMode('map');
-        mapMenu.open();
-      } else if (mapOpen) {
-        mapOpen = false;
-        input.setMode('gameplay');
-        mapMenu.close();
-      }
-    }
-
-    if (mapOpen && input.justPressed('back')) {
-      mapOpen = false;
+    if (inventoryOpen && input.justPressed('back')) {
+      inventoryOpen = false;
       input.setMode('gameplay');
-      mapMenu.close();
+      inventoryMenu.close();
     }
 
     if (inventoryOpen) {

@@ -11,6 +11,7 @@ import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
 import { Physics } from '../components/Physics';
 import { DEBUG_MODE, TILE_SIZE } from '../constants';
+import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
@@ -38,6 +39,8 @@ export class PlayerSystem {
   private hitboxOffsetY = 0;
   private isAttacking = false;
   private interactableSystem: InteractableSystem | null = null;
+  private currentArmorSpriteSheet: string | null = null;
+  private loadingArmorSheet = false;
 
   constructor(
     animationSystem: AnimationSystem,
@@ -123,11 +126,13 @@ export class PlayerSystem {
       this.healthBar.visible = false;
     }
 
+    this.syncArmorSpriteSheet(state);
+
     const movement = this.input.getMovementVector();
 
     const velocity = {
-      x: movement.x * PLAYER_STATS.speed,
-      y: movement.y * PLAYER_STATS.speed,
+      x: movement.x * state.getPlayerSpeed(),
+      y: movement.y * state.getPlayerSpeed(),
     };
 
     const playerBox = {
@@ -216,5 +221,30 @@ export class PlayerSystem {
     this.healthBar.rect(0, 0, barW, barH).stroke({ color: 0x888888, width: 1 });
     this.healthBar.x = screenX;
     this.healthBar.y = screenY - barH - 2;
+  }
+
+  private syncArmorSpriteSheet(state: ReturnType<typeof gameStore.getState>) {
+    let targetSheet: string | null = null;
+    if (state.equippedArmor) {
+      const def = ITEM_REGISTRY[state.equippedArmor];
+      if (def?.metadata?.armorSpriteSheet && state.inventory.some((s) => s.itemId === state.equippedArmor)) {
+        targetSheet = def.metadata.armorSpriteSheet;
+      }
+    }
+
+    if (targetSheet === this.currentArmorSpriteSheet) return;
+    if (this.loadingArmorSheet) return;
+
+    this.currentArmorSpriteSheet = targetSheet;
+    this.loadingArmorSheet = true;
+
+    const basePath = targetSheet ?? '/sprites/16x16-player/';
+    Promise.all([
+      this.animationSystem.load('idle', `${basePath}idle.json`),
+      this.animationSystem.load('run', `${basePath}run.json`),
+      this.animationSystem.load('attack', `${basePath}attack.json`),
+    ]).then(() => {
+      this.loadingArmorSheet = false;
+    });
   }
 }

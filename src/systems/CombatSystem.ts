@@ -176,7 +176,7 @@ export class CombatSystem {
     const weaponType = def?.metadata?.weaponType;
 
     if (!def || !weaponType || weaponType === 'melee') {
-      this.performMeleeAttack();
+      this.performMeleeAttack(def);
     } else if (weaponType === 'ranged') {
       this.performRangedAttack(equipped!, def);
     } else if (weaponType === 'throwable') {
@@ -184,10 +184,10 @@ export class CombatSystem {
     }
   }
 
-  private performMeleeAttack() {
+  private performMeleeAttack(def: typeof ITEM_REGISTRY[string] | null) {
     this.isAttacking = true;
     this.attackAnimTimer = 0;
-    this.attackCooldownTimer = PLAYER_STATS.attackCooldown;
+    this.attackCooldownTimer = (def?.metadata?.attackCooldown as number) ?? PLAYER_STATS.attackCooldown;
     this.soundSystem.play(PLAYER_SOUNDS.attackSound);
 
     const state = gameStore.getState();
@@ -418,6 +418,7 @@ export class CombatSystem {
   }
 
   private handlePlayerDeath() {
+    this.soundSystem.play(PLAYER_SOUNDS.deathSound);
     this.itemSystem.dropPlayerItems();
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);

@@ -2428,7 +2428,7 @@
   "interactables": [
     {
       "id": "door_north",
-      "type": "door",
+      "type": "metal_door",
       "x": 20,
       "y": 1,
       "destination": "overworld_0_0"

@@ -351,6 +351,7 @@ export class ThrowableSystem {
 
     if (e.burnTickTimer >= e.burnTickRate) {
       e.burnTickTimer -= e.burnTickRate;
+      this.soundSystem.playAt(SOUNDS.fireCrackle, e.x, e.y);
       this.applyBurnDamage(e);
     }
 

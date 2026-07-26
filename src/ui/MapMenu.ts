@@ -5,7 +5,7 @@
  * Unvisited locations show as "?" until the player enters the chunk.
  * D-pad navigates between pins; difficulty color outlines shown for loaded chunks.
  */
-import { Input } from '../components/Input';
+import { Input, getKeyForAction } from '../components/Input';
 import { MapSystem } from '../systems/MapSystem';
 import { gameStore } from '../state/gameStore';
 import { MAP_LOCATIONS, MAP_PATHS, DIFFICULTY_COLORS, Difficulty } from './MapData';
@@ -139,7 +139,7 @@ export class MapMenu {
           <svg class="map-paths" viewBox="0 0 100 100" preserveAspectRatio="none">${pathsSvg}</svg>
           ${pinsHtml}
         </div>
-        <div class="map-controls">M=Close  Arrows=Navigate</div>
+        <div class="map-controls">${getKeyForAction('back')}=Close  Arrows=Navigate</div>
       </div>
     `;
   }

@@ -1,9 +1,9 @@
 /**
  * PlacingSystem — placement mode UI, placed-object registry, colliders, and damage ticking.
  *
- * When the player's active slot contains a placeable item and presses X, entering placing mode.
- * D-pad changes the highlighted adjacent tile. X confirms placement (consuming 1 item).
- * F picks up existing barbed wire on the highlighted tile. Back/Escape cancels.
+ * Placing mode activates automatically when the player's active slot contains a placeable
+ * item. Scrolling slots (LZ/RZ) enters/exits placing mode. D-pad moves the cursor.
+ * X confirms placement (consuming 1 item). F picks up existing barbed wire.
  *
  * Placed objects act as solid colliders and deal proximity damage (5 per second) to
  * any entity whose AABB overlaps or is within 1px of the placed object.
@@ -19,6 +19,8 @@ import { MapSystem } from './MapSystem';
 import { InteractableSystem } from './InteractableSystem';
 import { EnemySystem } from './EnemySystem';
 import { SoundSystem } from './SoundSystem';
+import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
+import { showWarningPopup } from '../ui/HudSlotBar';
 
 const MAX_PLACE_RANGE = 5;
 
@@ -28,6 +30,7 @@ export class PlacingSystem {
   private mapSystem: MapSystem;
   private interactableSystem: InteractableSystem;
   private enemySystem: EnemySystem | null = null;
+  private bloodSystem: BloodSystem | null = null;
   private soundSystem: SoundSystem;
 
   private placingActive = false;
@@ -40,6 +43,7 @@ export class PlacingSystem {
   private collidersDirty = true;
   private damageTimer = 0;
   private textureCache = new Map<string, Texture>();
+  private lastActiveSlot = -1;
 
   constructor(
     worldContainer: Container,
@@ -60,6 +64,10 @@ export class PlacingSystem {
 
   setEnemySystem(enemySystem: EnemySystem) {
     this.enemySystem = enemySystem;
+  }
+
+  setBloodSystem(bloodSystem: BloodSystem) {
+    this.bloodSystem = bloodSystem;
   }
 
   isActive(): boolean {
@@ -106,13 +114,32 @@ export class PlacingSystem {
   update(dt: number) {
     this.tickDamage(dt);
 
-    if (!this.placingActive) {
-      if (this.input.justPressed('attack') && this.shouldEnterPlacingMode()) {
-        this.enterPlacingMode();
-        return;
-      }
+    const state = gameStore.getState();
+    const slotChanged = state.activeSlotIndex !== this.lastActiveSlot;
+    this.lastActiveSlot = state.activeSlotIndex;
+
+    const inCombat = this.enemySystem?.isInCombat() ?? false;
+
+    if (this.placingActive && inCombat) {
+      this.exitPlacingMode();
+      showWarningPopup('In combat, cannot place!');
       return;
     }
+
+    if (this.placingActive && !this.shouldEnterPlacingMode()) {
+      this.exitPlacingMode();
+      return;
+    }
+
+    if (!this.placingActive && slotChanged && this.shouldEnterPlacingMode()) {
+      if (inCombat) {
+        showWarningPopup('In combat, cannot place!');
+      } else {
+        this.enterPlacingMode();
+      }
+    }
+
+    if (!this.placingActive) return;
 
     if (this.input.justPressed('up')) this.moveCursor(0, -1);
     else if (this.input.justPressed('down')) this.moveCursor(0, 1);
@@ -239,7 +266,6 @@ export class PlacingSystem {
     this.createSprite(tileX, tileY, equipped);
     this.collidersDirty = true;
     this.soundSystem.play('/sfx/interface/interface1.wav');
-    this.exitPlacingMode();
   }
 
   private pickUp(tileX: number, tileY: number) {
@@ -252,7 +278,6 @@ export class PlacingSystem {
     this.removeSpriteAt(tileX, tileY);
     this.collidersDirty = true;
     this.soundSystem.play('/sfx/interface/interface1.wav');
-    this.exitPlacingMode();
   }
 
   private createSprite(tileX: number, tileY: number, itemId: string) {
@@ -341,25 +366,36 @@ export class PlacingSystem {
     };
 
     let playerDamaged = false;
+    const proximity = PLAYER_STATS.speed;
     for (const obj of objects) {
       const objBox: AABB = {
-        x: obj.tileX * TILE_SIZE - 1,
-        y: obj.tileY * TILE_SIZE - 1,
-        width: TILE_SIZE + 2,
-        height: TILE_SIZE + 2,
+        x: obj.tileX * TILE_SIZE - proximity,
+        y: obj.tileY * TILE_SIZE - proximity,
+        width: TILE_SIZE + proximity * 2,
+        height: TILE_SIZE + proximity * 2,
       };
 
       if (!playerDamaged && this.aabbIntersects(playerBox, objBox)) {
         state.modifyHealth(-5);
+        this.soundSystem.play('/sfx/NPC/slime/slime1.wav');
+        if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
+          const cx = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+          const cy = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+          this.bloodSystem.spawnOnPlayer(cx, cy);
+        }
         playerDamaged = true;
       }
 
       if (this.enemySystem) {
         const enemies = this.enemySystem.getEnemies();
-        for (const enemy of enemies) {
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const enemy = enemies[i];
           const enemyBox: AABB = { x: enemy.x, y: enemy.y, width: enemy.hitboxW, height: enemy.hitboxH };
           if (this.aabbIntersects(enemyBox, objBox)) {
-            enemy.takeDamage(5);
+            const dead = enemy.takeDamage(5);
+            if (dead) {
+              this.enemySystem.killEnemy(i);
+            }
           }
         }
       }

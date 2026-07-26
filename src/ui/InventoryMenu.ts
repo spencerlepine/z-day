@@ -3,14 +3,26 @@
  *
  * Visually shows 4 rows at a time. Cursor-driven scroll — no scrollbar.
  * When cursor moves below visible area, viewport shifts down (and vice versa).
+ *
+ * Right panel shows 5 weapon slots + 1 armor slot (separated with spacing).
+ * LZ/RZ cycles through all 6 positions (0-4 weapon, 5 armor).
+ * Pressing X equips the highlighted inventory item to either the active weapon slot
+ * or the armor slot, depending on the item's equipType.
+ * Pressing X on an empty inventory cell unequips the currently highlighted slot.
  */
-import { Input } from '../components/Input';
+import { Input, getKeyForAction } from '../components/Input';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { gameStore } from '../state/gameStore';
 import { showHealPopup } from './HudSlotBar';
 
 const GRID_COLS = 5;
 const VISIBLE_ROWS = 4;
+const TOTAL_SLOT_POSITIONS = 6;
+
+function isArmorItem(itemId: string): boolean {
+  const def = ITEM_REGISTRY[itemId];
+  return !!def?.metadata?.equipType;
+}
 
 export class InventoryMenu {
   private overlay: HTMLDivElement;
@@ -18,6 +30,7 @@ export class InventoryMenu {
   private cursorCol = 0;
   private cursorRow = 0;
   private scrollOffset = 0;
+  private slotCursor = 0;
   private onDrop: ((itemId: string) => void) | null = null;
   private isOpen = false;
 
@@ -37,6 +50,7 @@ export class InventoryMenu {
   open() {
     this.isOpen = true;
     this.overlay.style.display = 'flex';
+    this.slotCursor = gameStore.getState().activeSlotIndex;
     this.render();
   }
 
@@ -52,7 +66,7 @@ export class InventoryMenu {
   private getTotalRows(): number {
     const state = gameStore.getState();
     const occupied = state.inventory.length;
-    return Math.max(VISIBLE_ROWS, Math.ceil(occupied / GRID_COLS) + 1);
+    return Math.max(VISIBLE_ROWS, Math.ceil(occupied / GRID_COLS));
   }
 
   update() {
@@ -83,24 +97,45 @@ export class InventoryMenu {
     }
 
     if (this.input.justPressed('slot_left')) {
-      gameStore.getState().cycleActiveSlot(-1);
+      this.slotCursor = (this.slotCursor - 1 + TOTAL_SLOT_POSITIONS) % TOTAL_SLOT_POSITIONS;
+      if (this.slotCursor < 5) {
+        gameStore.setState({ activeSlotIndex: this.slotCursor });
+      }
     }
     if (this.input.justPressed('slot_right')) {
-      gameStore.getState().cycleActiveSlot(1);
+      this.slotCursor = (this.slotCursor + 1) % TOTAL_SLOT_POSITIONS;
+      if (this.slotCursor < 5) {
+        gameStore.setState({ activeSlotIndex: this.slotCursor });
+      }
     }
 
     const slotIndex = this.cursorRow * GRID_COLS + this.cursorCol;
     const state = gameStore.getState();
     const slot = state.inventory[slotIndex];
 
+    if (this.input.justPressed('attack')) {
+      if (slot) {
+        const def = ITEM_REGISTRY[slot.itemId];
+        if (def) {
+          if (isArmorItem(slot.itemId)) {
+            state.equipArmor(slot.itemId);
+          } else {
+            state.equipToSlot(slot.itemId);
+          }
+        }
+      } else {
+        if (this.slotCursor < 5) {
+          state.unequipSlot(this.slotCursor);
+        } else {
+          state.unequipArmor();
+        }
+      }
+    }
+
     if (slot) {
       const def = ITEM_REGISTRY[slot.itemId];
 
-      if (this.input.justPressed('attack') && def) {
-        state.equipToSlot(slot.itemId);
-      }
-
-      if (this.input.justPressed('back') && def?.droppable) {
+      if (this.input.justPressed('inventory_open') && def?.droppable) {
         if (this.onDrop) this.onDrop(slot.itemId);
         state.removeFromInventory(slot.itemId, 1);
         this.cleanEquippedSlots();
@@ -137,11 +172,14 @@ export class InventoryMenu {
     if (changed) {
       gameStore.setState({ equippedSlots: slots });
     }
+    if (state.equippedArmor && !state.inventory.some((s) => s.itemId === state.equippedArmor)) {
+      gameStore.getState().unequipArmor();
+    }
   }
 
   private render() {
     const state = gameStore.getState();
-    const { inventory, equippedSlots, activeSlotIndex } = state;
+    const { inventory, equippedSlots, equippedArmor } = state;
     const totalRows = this.getTotalRows();
 
     let gridHtml = '<div class="inv-grid">';
@@ -182,16 +220,22 @@ export class InventoryMenu {
     if (highlighted) {
       const def = ITEM_REGISTRY[highlighted.itemId];
       if (def) {
-        const rarityColor = def.metadata?.rarity === 'legendary' ? '#ffd700'
+        const rarityColor = def.metadata?.rarity === 'epic' ? '#a855f7'
+          : def.metadata?.rarity === 'legendary' ? '#ffd700'
           : def.metadata?.rarity === 'rare' ? '#4488ff' : '#aaa';
         detailsHtml += `<div class="detail-name">${def.name}</div>`;
         if (def.metadata?.rarity) {
           detailsHtml += `<div class="detail-rarity" style="color:${rarityColor}">[${def.metadata.rarity}]</div>`;
         }
+        detailsHtml += `<div class="detail-description">${def.description}</div>`;
         if (def.metadata) {
-          for (const [key, value] of Object.entries(def.metadata)) {
-            if (key === 'rarity') continue;
-            detailsHtml += `<div class="detail-stat">${key}: ${value}</div>`;
+          const hiddenKeys = new Set(['rarity', 'armorSpriteSheet', 'name', 'sprite', 'fireSound', 'ammoType']);
+          const visibleEntries = Object.entries(def.metadata).filter(([key]) => !hiddenKeys.has(key));
+          if (visibleEntries.length > 0) {
+            detailsHtml += '<div class="detail-meta-divider"></div>';
+            for (const [key, value] of visibleEntries) {
+              detailsHtml += `<div class="detail-stat">${key}: ${value}</div>`;
+            }
           }
         }
       }
@@ -201,32 +245,43 @@ export class InventoryMenu {
     let slotsHtml = '<div class="inv-slots-panel">';
     for (let i = 0; i < 5; i++) {
       const itemId = equippedSlots[i];
-      const isActive = i === activeSlotIndex;
+      const isActive = this.slotCursor === i;
       const cls = 'inv-slot-entry' + (isActive ? ' active' : '');
       if (itemId) {
         const def = ITEM_REGISTRY[itemId];
         const icon = `<div class="item-icon small"><img src="${def?.sprite}" alt="${def?.name}"></div>`;
-        slotsHtml += `<div class="${cls}">${icon}<span>${i + 1}</span></div>`;
+        let qtyBadge = '';
+        if (def?.metadata?.weaponType === 'ranged' && def.metadata.ammoType) {
+          const ammoCount = state.getItemCount(def.metadata.ammoType as string);
+          qtyBadge = `<span class="qty-badge">${ammoCount}</span>`;
+        } else if (def?.stackable) {
+          const totalQty = state.getItemCount(itemId);
+          qtyBadge = `<span class="qty-badge">${totalQty}</span>`;
+        }
+        slotsHtml += `<div class="${cls}">${icon}${qtyBadge}<span>${i + 1}</span></div>`;
       } else {
         slotsHtml += `<div class="${cls}"><span>${i + 1}</span></div>`;
       }
     }
+    slotsHtml += '<div class="inv-armor-divider"></div>';
+    const armorActive = this.slotCursor === 5;
+    const armorCls = 'inv-slot-entry armor-slot' + (armorActive ? ' active' : '');
+    if (equippedArmor) {
+      const def = ITEM_REGISTRY[equippedArmor];
+      const icon = `<div class="item-icon small"><img src="${def?.sprite}" alt="${def?.name}"></div>`;
+      slotsHtml += `<div class="${armorCls}">${icon}</div>`;
+    } else {
+      slotsHtml += `<div class="${armorCls}"><div class="armor-silhouette"></div></div>`;
+    }
     slotsHtml += '</div>';
 
+    const closeKey = getKeyForAction('back');
+    const useKey = getKeyForAction('consume');
+    const equipKey = getKeyForAction('attack');
+    const dropKey = getKeyForAction('inventory_open');
+
     this.overlay.innerHTML = `
-      <div class="inv-controls-legend">
-        <div class="ctrl-group">
-          <div class="ctrl-group-row"><div class="ctrl-btn">▲</div></div>
-          <div class="ctrl-group-row"><div class="ctrl-btn">◄</div><div class="ctrl-btn-spacer"></div><div class="ctrl-btn">►</div></div>
-          <div class="ctrl-group-row"><div class="ctrl-btn">▼</div></div>
-        </div>
-        <div class="inv-controls-divider"></div>
-        <div class="ctrl-group">
-          <div class="ctrl-group-row"><span class="ctrl-label invisible">Close</span><div class="ctrl-btn">C</div><span class="ctrl-label">Use</span></div>
-          <div class="ctrl-group-row"><span class="ctrl-label">Close</span><div class="ctrl-btn">I</div><div class="ctrl-btn-spacer"></div><div class="ctrl-btn">X</div><span class="ctrl-label">Equip</span></div>
-          <div class="ctrl-group-row"><span class="ctrl-label invisible">Close</span><div class="ctrl-btn">F</div><span class="ctrl-label">Drop</span></div>
-        </div>
-      </div>
+      <div class="inv-hint-bar">[${closeKey}] Close [${useKey}] Use [${equipKey}] Equip [${dropKey}] Drop</div>
       <div class="inv-main">
         <div class="inv-left">
           ${gridHtml}
@@ -262,54 +317,10 @@ export class InventoryMenu {
         align-items: flex-start;
         justify-content: center;
       }
-      .inv-controls-legend {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        border: 1px solid #555;
-        background: rgba(10, 10, 10, 0.95);
-        padding: 10px 16px;
-        border-radius: 4px;
-      }
-      .ctrl-group {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-      }
-      .ctrl-group-row {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-      }
-      .ctrl-btn-spacer {
-        width: 22px;
-        height: 22px;
-      }
-      .ctrl-label.invisible {
-        visibility: hidden;
-      }
-      .inv-controls-divider {
-        width: 1px;
-        height: 56px;
-        background: #444;
-      }
-      .ctrl-btn {
-        width: 22px;
-        height: 22px;
-        border: 1px solid #888;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 10px;
-        color: #fff;
-        background: #222;
-      }
-      .ctrl-label {
-        font-size: 9px;
-        color: #aaa;
-        margin-right: 8px;
+      .inv-hint-bar {
+        font-size: 12px;
+        color: #888;
+        letter-spacing: 1px;
       }
       .inv-left {
         display: flex;
@@ -341,8 +352,8 @@ export class InventoryMenu {
         position: relative;
       }
       .inv-cell.cursor {
-        border-color: #ffcc00;
-        background: rgba(60, 50, 0, 0.9);
+        border-color: #d0d0d0;
+        background: rgba(180, 180, 180, 0.25);
       }
       .item-icon {
         width: 28px;
@@ -398,6 +409,16 @@ export class InventoryMenu {
         font-size: 11px;
         margin-bottom: 4px;
       }
+      .detail-description {
+        font-size: 10px;
+        color: #ccc;
+        margin-bottom: 4px;
+        line-height: 1.3;
+      }
+      .detail-meta-divider {
+        border-top: 1px solid #444;
+        margin: 4px 0;
+      }
       .detail-stat {
         font-size: 10px;
         color: #aaa;
@@ -406,6 +427,9 @@ export class InventoryMenu {
         display: flex;
         flex-direction: column;
         gap: 4px;
+      }
+      .inv-armor-divider {
+        height: 8px;
       }
       .inv-slot-entry {
         width: 44px;
@@ -418,13 +442,46 @@ export class InventoryMenu {
         position: relative;
       }
       .inv-slot-entry.active {
-        border-color: #ffcc00;
-        box-shadow: 0 0 4px #ffcc00;
+        border-color: #d0d0d0;
+        box-shadow: 0 0 4px #d0d0d0;
+      }
+      .inv-slot-entry.armor-slot {
+        border-color: #555;
+        background: rgba(30, 30, 30, 0.9);
+      }
+      .inv-slot-entry.armor-slot.active {
+        border-color: #d0d0d0;
+        box-shadow: 0 0 4px #d0d0d0;
+      }
+      .armor-silhouette {
+        width: 20px;
+        height: 22px;
+        opacity: 0.3;
+        background-color: #888;
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0L3 3v6c0 5 3 9 7 11 4-2 7-6 7-11V3L10 0z'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0L3 3v6c0 5 3 9 7 11 4-2 7-6 7-11V3L10 0z'/%3E%3C/svg%3E");
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
       }
       .inv-slot-entry img {
         width: 28px;
         height: 28px;
         image-rendering: pixelated;
+      }
+      .inv-slot-entry .qty-badge {
+        position: absolute;
+        top: auto;
+        left: auto;
+        bottom: 1px;
+        right: 2px;
+        font-size: 9px;
+        font-family: monospace;
+        color: #fff;
+        text-shadow: 1px 1px 0 #000;
       }
       .inv-slot-entry span {
         position: absolute;

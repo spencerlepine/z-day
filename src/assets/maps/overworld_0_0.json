@@ -2428,13 +2428,13 @@
   "interactables": [
     {
       "id": "barrel_01",
-      "type": "barrel",
+      "type": "wooden_barrel",
       "x": 5,
       "y": 12
     },
     {
       "id": "barrel_02",
-      "type": "barrel",
+      "type": "wooden_barrel",
       "x": 6,
       "y": 12
     },
@@ -2446,7 +2446,7 @@
     },
     {
       "id": "door_main",
-      "type": "door",
+      "type": "metal_door",
       "x": 5,
       "y": 7,
       "requiresKey": "doorKey",
@@ -2460,17 +2460,47 @@
     },
     {
       "id": "door_east",
-      "type": "door",
+      "type": "metal_door",
       "x": 38,
       "y": 14,
       "destination": "overworld_1_0"
     },
     {
       "id": "door_south",
-      "type": "door",
+      "type": "metal_door",
       "x": 20,
       "y": 28,
       "destination": "overworld_0_1"
+    },
+    {
+      "id": "test_industrial_door",
+      "type": "industrial_door",
+      "x": 10,
+      "y": 15
+    },
+    {
+      "id": "test_metal_barrel",
+      "type": "metal_barrel",
+      "x": 12,
+      "y": 15
+    },
+    {
+      "id": "test_wooden_crate",
+      "type": "wooden_crate",
+      "x": 14,
+      "y": 15
+    },
+    {
+      "id": "test_metal_crate",
+      "type": "metal_crate",
+      "x": 16,
+      "y": 15
+    },
+    {
+      "id": "test_metal_fence",
+      "type": "metal_fence",
+      "x": 18,
+      "y": 15
     }
   ]
 }

@@ -13,7 +13,7 @@
  */
 import { Container, Sprite, Texture, Assets } from 'pixi.js';
 import { GroundItem } from '../entities/GroundItem';
-import { ITEM_REGISTRY, ENEMY_LOOT_TABLES } from '../entities/ItemRegistry';
+import { ITEM_REGISTRY, resolveLoot } from '../entities/ItemRegistry';
 import { MapSystem } from './MapSystem';
 import { Input } from '../components/Input';
 import { SoundSystem } from './SoundSystem';
@@ -21,6 +21,7 @@ import { gameStore } from '../state/gameStore';
 import { Enemy } from '../entities/Enemy';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { TILE_SIZE } from '../constants';
+import { showWarningPopup } from '../ui/HudSlotBar';
 
 const PICKUP_RADIUS = 24;
 const PICKUP_COOLDOWN = 0.2;
@@ -57,29 +58,22 @@ export class ItemSystem {
       }
     }
 
-    if (this.input.isActive('back') && this.pickupCooldown <= 0) {
+    if (this.input.isActive('consume') && this.pickupCooldown <= 0) {
       this.tryPickup();
     }
 
   }
 
   dropEnemyLoot(enemy: Enemy) {
-    const lootTable = ENEMY_LOOT_TABLES[enemy.typeName];
-    if (!lootTable) return;
+    const drops = resolveLoot(enemy.typeName);
+    if (drops.length === 0) return;
 
-    let dropped = 0;
-    for (const entry of lootTable) {
-      if (Math.random() < entry.chance) {
-        const qty = this.randomInt(entry.minQuantity, entry.maxQuantity);
-        const pos = this.findValidDropPosition(enemy.centerX, enemy.centerY, dropped);
-        this.spawnGroundItem(entry.itemId, qty, pos.x, pos.y);
-        dropped++;
-      }
+    for (let i = 0; i < drops.length; i++) {
+      const pos = this.findValidDropPosition(enemy.centerX, enemy.centerY, i);
+      this.spawnGroundItem(drops[i].itemId, drops[i].quantity, pos.x, pos.y);
     }
 
-    if (dropped > 0) {
-      this.soundSystem.play('/sfx/inventory/wood-small.wav');
-    }
+    this.soundSystem.play('/sfx/inventory/wood-small.wav');
   }
 
   dropPlayerItems() {
@@ -147,6 +141,7 @@ export class ItemSystem {
       this.groundItems.splice(this.groundItems.indexOf(closest), 1);
       this.soundSystem.play('/sfx/inventory/cloth.wav');
     } else {
+      showWarningPopup('Inventory full');
       this.soundSystem.play('/sfx/interface/interface2.wav');
     }
   }

@@ -10,7 +10,6 @@
  *  - Formula: newHealth = clamp(currentHealth + amount, 0, maxHealth)
  *
  * Inventory:
- *  - Slot-based array (max 20 slots)
  *  - Stackable items share a slot up to maxStack
  *  - Player always starts with a crowbar (non-droppable)
  */
@@ -24,25 +23,13 @@ export interface InventorySlot {
   quantity: number;
 }
 
-const MAX_INVENTORY_SLOTS = 40;
+const MAX_INVENTORY_SLOTS = 100;
 
-// TODO-TEMP: hard-coded for dev testing
-const DEV_TESTING_INVENTORY = [
-        { itemId: ItemId.CROWBAR, quantity: 1 },
-        { itemId: ItemId.SHOTGUN, quantity: 1 },
-        { itemId: ItemId.PISTOL, quantity: 1 },
-        { itemId: ItemId.AMMO_9MM, quantity: 99 },
-        { itemId: ItemId.AMMO_12G, quantity: 99 },
-        { itemId: ItemId.GRENADE, quantity: 3 },
-        { itemId: ItemId.MOLOTOV, quantity: 5 },
-        { itemId: ItemId.C4, quantity: 2 },
-        { itemId: ItemId.BANDAGE, quantity: 10 },
-        { itemId: ItemId.BREAD, quantity: 5 },
-        { itemId: ItemId.SYRINGE, quantity: 3 },
-        { itemId: ItemId.BARBWIRE, quantity: 12 },
-        { itemId: ItemId.DOOR_KEY, quantity: 1 },
-        { itemId: ItemId.FUEL_CAN, quantity: 6 },
-];
+// TODO-TEMP: hard-coded for dev testing - generate full inventory from registry — one slot per item at maxStack quantity
+const DEV_TESTING_INVENTORY: InventorySlot[] = Object.values(ITEM_REGISTRY).map((def) => ({
+  itemId: def.id,
+  quantity: def.maxStack,
+}));
 
 export interface PlacedObject {
   itemId: string;
@@ -59,6 +46,7 @@ export interface GameState {
   inventory: InventorySlot[];
   equippedSlots: (string | null)[];
   activeSlotIndex: number;
+  equippedArmor: string | null;
   interactedEntities: Record<string, boolean>;
   visitedLocations: Record<string, boolean>;
   placedObjects: PlacedObject[];
@@ -74,8 +62,11 @@ export interface GameState {
   setCurrentMap: (mapId: string) => void;
   equipToSlot: (itemId: string) => void;
   unequipSlot: (slotIndex: number) => void;
+  equipArmor: (itemId: string) => void;
+  unequipArmor: () => void;
   cycleActiveSlot: (direction: -1 | 1) => void;
   getEquippedDamage: () => number;
+  getPlayerSpeed: () => number;
   markLocationVisited: (mapId: string) => void;
   isLocationVisited: (mapId: string) => boolean;
   markInteracted: (mapId: string, entityId: string) => void;
@@ -93,8 +84,9 @@ export const gameStore = createStore<GameState>()(
       currentMap: 'overworld_0_0',
       playerPosition: { x: 96, y: 128 },
       inventory: DEV_TESTING_INVENTORY, // TODO-TEMP: hard-coded for dev testing
-      equippedSlots: [ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE, ItemId.BANDAGE],
+      equippedSlots: [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE],
       activeSlotIndex: 0,
+      equippedArmor: null,
       interactedEntities: {},
       visitedLocations: {},
       placedObjects: [],
@@ -112,35 +104,27 @@ export const gameStore = createStore<GameState>()(
         const inv = [...state.inventory];
 
         if (def.stackable) {
-          const existing = inv.find((s) => s.itemId === itemId);
-          if (existing) {
-            const space = def.maxStack - existing.quantity;
-            if (space >= quantity) {
-              existing.quantity += quantity;
-              set({ inventory: inv });
-              return true;
-            } else if (space > 0) {
-              existing.quantity = def.maxStack;
-              const remainder = quantity - space;
-              if (inv.length < MAX_INVENTORY_SLOTS) {
-                inv.push({ itemId, quantity: remainder });
-                set({ inventory: inv });
-                return true;
-              }
+          let remaining = quantity;
+          for (const slot of inv) {
+            if (slot.itemId !== itemId) continue;
+            const space = def.maxStack - slot.quantity;
+            if (space <= 0) continue;
+            const add = Math.min(remaining, space);
+            slot.quantity += add;
+            remaining -= add;
+            if (remaining <= 0) break;
+          }
+          while (remaining > 0) {
+            if (inv.length >= MAX_INVENTORY_SLOTS) {
               set({ inventory: inv });
               return false;
-            } else {
-              if (inv.length >= MAX_INVENTORY_SLOTS) return false;
-              inv.push({ itemId, quantity: Math.min(quantity, def.maxStack) });
-              set({ inventory: inv });
-              return true;
             }
-          } else {
-            if (inv.length >= MAX_INVENTORY_SLOTS) return false;
-            inv.push({ itemId, quantity: Math.min(quantity, def.maxStack) });
-            set({ inventory: inv });
-            return true;
+            const add = Math.min(remaining, def.maxStack);
+            inv.push({ itemId, quantity: add });
+            remaining -= add;
           }
+          set({ inventory: inv });
+          return true;
         } else {
           if (inv.length >= MAX_INVENTORY_SLOTS) return false;
           inv.push({ itemId, quantity: 1 });
@@ -196,11 +180,20 @@ export const gameStore = createStore<GameState>()(
           const def = ITEM_REGISTRY[s.itemId];
           return def && !def.droppable;
         });
-        set({ inventory: kept });
+        const updates: Partial<GameState> = { inventory: kept };
+        if (state.equippedArmor) {
+          const armorDef = ITEM_REGISTRY[state.equippedArmor];
+          if (armorDef?.droppable) {
+            updates.equippedArmor = null;
+            updates.maxHealth = PLAYER_STATS.health;
+            updates.health = Math.min(state.health, PLAYER_STATS.health);
+          }
+        }
+        set(updates as any);
       },
 
       resetInventoryDev: () => {
-        set({ inventory: DEV_TESTING_INVENTORY, equippedSlots: [ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE, ItemId.BANDAGE] });
+        set({ inventory: DEV_TESTING_INVENTORY, equippedSlots: [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE], equippedArmor: null, maxHealth: PLAYER_STATS.health });
       },
 
       updatePosition: (coords) => set({ playerPosition: coords }),
@@ -221,6 +214,30 @@ export const gameStore = createStore<GameState>()(
         set({ equippedSlots: slots });
       },
 
+      equipArmor: (itemId) => {
+        const def = ITEM_REGISTRY[itemId];
+        if (!def?.metadata?.equipType) return;
+        const state = get();
+        const updates: Partial<GameState> = { equippedArmor: itemId };
+        if (def.metadata.healthBoost) {
+          updates.maxHealth = PLAYER_STATS.health + def.metadata.healthBoost;
+          updates.health = Math.min(state.health, PLAYER_STATS.health + def.metadata.healthBoost);
+        }
+        set(updates as any);
+      },
+
+      unequipArmor: () => {
+        const state = get();
+        if (!state.equippedArmor) return;
+        const def = ITEM_REGISTRY[state.equippedArmor];
+        const updates: Partial<GameState> = { equippedArmor: null };
+        if (def?.metadata?.healthBoost) {
+          updates.maxHealth = PLAYER_STATS.health;
+          updates.health = Math.min(state.health, PLAYER_STATS.health);
+        }
+        set(updates as any);
+      },
+
       cycleActiveSlot: (direction) => {
         const state = get();
         let next = state.activeSlotIndex + direction;
@@ -237,6 +254,15 @@ export const gameStore = createStore<GameState>()(
         if (!def || !def.metadata?.attackStat) return PLAYER_STATS.damage;
         if (!state.inventory.some((s) => s.itemId === equipped)) return PLAYER_STATS.damage;
         return def.metadata.attackStat;
+      },
+
+      getPlayerSpeed: () => {
+        const state = get();
+        if (!state.equippedArmor) return PLAYER_STATS.speed;
+        const def = ITEM_REGISTRY[state.equippedArmor];
+        if (!def?.metadata?.speedBoost) return PLAYER_STATS.speed;
+        if (!state.inventory.some((s) => s.itemId === state.equippedArmor)) return PLAYER_STATS.speed;
+        return PLAYER_STATS.speed * def.metadata.speedBoost;
       },
 
       markLocationVisited: (mapId) => {

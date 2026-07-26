@@ -34,7 +34,7 @@ import {
 import { findPath } from '../components/Pathfinding';
 import { gameStore } from '../state/gameStore';
 import { DEBUG_MODE, TILE_SIZE } from '../constants';
-import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 const SPAWN_SAFETY_RADIUS = 3;
 const WANDER_RANGE = 2;
 const PATH_RECALC_INTERVAL = 0.5;
@@ -45,8 +45,9 @@ const SPAWN_ANIM_FRAMES = 10;
 const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * 0.12;
 
 function getAnimPrefix(spritePath: string): string {
-  if (spritePath.includes('16x16-enemy-blue')) return 'enemy_blue_';
-  return 'enemy_';
+  if (spritePath.includes('16x16-enemy-bloater')) return 'enemy_bloater_';
+  if (spritePath.includes('16x16-enemy-revenant')) return 'enemy_revenant_';
+  return 'enemy_shambler_';
 }
 
 export class EnemySystem {
@@ -85,14 +86,18 @@ export class EnemySystem {
   }
 
   async init() {
-    await this.animationSystem.load('enemy_idle', '/sprites/16x16-enemy/idle.json');
-    await this.animationSystem.load('enemy_run', '/sprites/16x16-enemy/run.json');
-    await this.animationSystem.load('enemy_attack', '/sprites/16x16-enemy/attack.json');
-    await this.animationSystem.load('enemy_spawn', '/sprites/16x16-enemy/spawn.json');
-    await this.animationSystem.load('enemy_blue_idle', '/sprites/16x16-enemy-blue/idle.json');
-    await this.animationSystem.load('enemy_blue_run', '/sprites/16x16-enemy-blue/run.json');
-    await this.animationSystem.load('enemy_blue_attack', '/sprites/16x16-enemy-blue/attack.json');
-    await this.animationSystem.load('enemy_blue_spawn', '/sprites/16x16-enemy-blue/spawn.json');
+    await this.animationSystem.load('enemy_shambler_idle', '/sprites/16x16-enemy-shambler/idle.json');
+    await this.animationSystem.load('enemy_shambler_run', '/sprites/16x16-enemy-shambler/run.json');
+    await this.animationSystem.load('enemy_shambler_attack', '/sprites/16x16-enemy-shambler/attack.json');
+    await this.animationSystem.load('enemy_shambler_spawn', '/sprites/16x16-enemy-shambler/spawn.json');
+    await this.animationSystem.load('enemy_bloater_idle', '/sprites/16x16-enemy-bloater/idle.json');
+    await this.animationSystem.load('enemy_bloater_run', '/sprites/16x16-enemy-bloater/run.json');
+    await this.animationSystem.load('enemy_bloater_attack', '/sprites/16x16-enemy-bloater/attack.json');
+    await this.animationSystem.load('enemy_bloater_spawn', '/sprites/16x16-enemy-bloater/spawn.json');
+    await this.animationSystem.load('enemy_revenant_idle', '/sprites/16x16-enemy-revenant/idle.json');
+    await this.animationSystem.load('enemy_revenant_run', '/sprites/16x16-enemy-revenant/run.json');
+    await this.animationSystem.load('enemy_revenant_attack', '/sprites/16x16-enemy-revenant/attack.json');
+    await this.animationSystem.load('enemy_revenant_spawn', '/sprites/16x16-enemy-revenant/spawn.json');
     this.assetsLoaded = true;
   }
 
@@ -194,6 +199,7 @@ export class EnemySystem {
     this.worldContainer.addChild(enemy.healthBar);
 
     this.animationSystem.play(id, 'spawn_down', `${prefix}spawn`);
+    this.soundSystem.playAt(typeDef.sounds.spawnSound, enemy.centerX, enemy.centerY);
     this.enemies.push(enemy);
   }
 
@@ -214,6 +220,10 @@ export class EnemySystem {
 
   getEnemies(): Enemy[] {
     return this.enemies;
+  }
+
+  isInCombat(): boolean {
+    return this.enemies.some((e) => e.state === 'chase' || e.state === 'attack');
   }
 
   update(dt: number, extraColliders?: AABB[]) {
@@ -472,6 +482,7 @@ export class EnemySystem {
       if (enemy.attackCooldownTimer <= 0) {
         gameStore.getState().modifyHealth(-enemy.typeDef.stats.attack);
         this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
+        this.soundSystem.play(PLAYER_SOUNDS.hurtSound);
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
           this.bloodSystem.spawnOnPlayer(playerCX, playerCY);
         }
@@ -483,6 +494,7 @@ export class EnemySystem {
 
   killEnemy(index: number): Enemy {
     const enemy = this.enemies[index];
+    this.soundSystem.playAt(enemy.typeDef.sounds.deathSound, enemy.centerX, enemy.centerY);
     this.worldContainer.removeChild(enemy.sprite);
     if (enemy.debugBox) this.worldContainer.removeChild(enemy.debugBox);
     if (enemy.debugRadius) this.worldContainer.removeChild(enemy.debugRadius);

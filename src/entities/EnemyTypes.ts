@@ -44,6 +44,8 @@ export interface EntitySounds {
   walkSound: string | null;
   attackSound: string;
   hurtSound: string;
+  deathSound: string | null;
+  spawnSound: string | null;
   idleSound: string | null;
   idleSoundInterval: [number, number];
 }
@@ -67,20 +69,33 @@ export enum EnemyType {
   REVENANT = 'revenant',
 }
 
+export enum Rarity {
+  COMMON = 'common',
+  RARE = 'rare',
+  LEGENDARY = 'legendary',
+  EPIC = 'epic',
+}
+
+export type LootTableEntry = Rarity | string;
+
 export interface EnemyTypeDef {
   sprite: string;
   attackSprite: string;
   sounds: EntitySounds;
   stats: EnemyStats;
+  lootTable: LootTableEntry[];
+  maxDrops: number;
 }
 
 export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
   [EnemyType.SHAMBLER]: {
-    sprite: '/sprites/16x16-enemy/',
-    attackSprite: '/sprites/16x16-enemy/16x16 Attack-Sheet.png',
+    sprite: '/sprites/16x16-enemy-shambler/',
+    attackSprite: '/sprites/16x16-enemy-shambler/16x16 Attack-Sheet.png',
     sounds: {
       attackSound: '/sfx/NPC/beetle/bite-small.wav',
       hurtSound: '/sfx/NPC/slime/slime1.wav',
+      deathSound: '/sfx/NPC/slime/slime4.wav',
+      spawnSound: '/sfx/NPC/slime/slime5.wav',
       walkSound: null,
       idleSound: '/sfx/NPC/slime/slime2.wav',
       idleSoundInterval: [4, 8],
@@ -97,13 +112,19 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetX: 6,
       hitboxOffsetY: 9,
     },
+    lootTable: [Rarity.COMMON],
+    maxDrops: 2,
   },
   [EnemyType.BLOATER]: {
-    sprite: '/sprites/16x16-enemy-blue/',
-    attackSprite: '/sprites/16x16-enemy-blue/16x16 Attack-Sheet.png',
+    sprite: '/sprites/16x16-enemy-bloater/',
+    attackSprite: '/sprites/16x16-enemy-bloater/16x16 Attack-Sheet.png',
     sounds: {
       attackSound: '/sfx/NPC/ogre/ogre1.wav',
       hurtSound: '/sfx/NPC/ogre/ogre3.wav',
+      // TODO-HUMAN: no ogre death sound file exists yet
+      deathSound: '/sfx/NPC/ogre/ogre-death.wav',
+      // TODO-HUMAN: no ogre spawn sound file exists yet
+      spawnSound: '/sfx/NPC/ogre/ogre-spawn.wav',
       walkSound: null,
       idleSound: '/sfx/NPC/ogre/ogre2.wav',
       idleSoundInterval: [4, 9],
@@ -120,13 +141,17 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetX: 6,
       hitboxOffsetY: 9,
     },
+    lootTable: [Rarity.COMMON, Rarity.RARE],
+    maxDrops: 3,
   },
   [EnemyType.REVENANT]: {
-    sprite: '/sprites/16x16-enemy-blue/',
-    attackSprite: '/sprites/16x16-enemy-blue/16x16 Attack-Sheet.png',
+    sprite: '/sprites/16x16-enemy-revenant/',
+    attackSprite: '/sprites/16x16-enemy-revenant/16x16 Attack-Sheet.png',
     sounds: {
       attackSound: '/sfx/NPC/giant/giant1.wav',
       hurtSound: '/sfx/NPC/giant/giant4.wav',
+      deathSound: '/sfx/NPC/giant/giant3.wav',
+      spawnSound: '/sfx/NPC/giant/giant2.wav',
       walkSound: '/sfx/NPC/giant/giant5.wav',
       idleSound: '/sfx/NPC/giant/giant2.wav',
       idleSoundInterval: [5, 9],
@@ -143,6 +168,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetX: 6,
       hitboxOffsetY: 9,
     },
+    lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.LEGENDARY, Rarity.EPIC],
+    maxDrops: 5,
   },
 };
 

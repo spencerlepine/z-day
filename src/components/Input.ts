@@ -1,62 +1,70 @@
 /**
  * Input — controller-style input with modal state (mobile-friendly layout).
  *
- * D-Pad: WASD + Arrow keys (movement in gameplay, grid nav in inventory)
- * X (KeyX/Space): attack / confirm-equip
- * C (KeyC): consume/use
- * I (KeyI): open inventory
- * F (KeyF/Escape): back/close / interact-pickup
+ * D-Pad: Arrow keys (movement in gameplay, grid nav in inventory)
+ * D (KeyD): attack / confirm-equip
+ * W (KeyW): consume/use/pickup/interact
+ * A (KeyA): open inventory
+ * X (KeyX/Escape): back/close
  * LZ (KeyQ): scroll slot left
  * RZ (KeyE): scroll slot right
  */
 export type Action = 'up' | 'down' | 'left' | 'right'
-  | 'attack' | 'consume' | 'inventory_open' | 'map_open' | 'back' | 'slot_left' | 'slot_right';
+  | 'attack' | 'consume' | 'inventory_open' | 'back' | 'pause' | 'slot_left' | 'slot_right';
 
-export type InputMode = 'gameplay' | 'inventory' | 'map';
+export type InputMode = 'gameplay' | 'inventory' | 'map' | 'pause';
 
-const GAMEPLAY_KEY_MAP: Record<string, Action> = {
-  KeyW: 'up',
-  KeyS: 'down',
-  KeyA: 'left',
-  KeyD: 'right',
+const ARROW_KEYS: Record<string, Action> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
   ArrowLeft: 'left',
   ArrowRight: 'right',
-  KeyX: 'attack',
-  Space: 'attack',
-  KeyC: 'consume',
-  KeyI: 'inventory_open',
-  KeyM: 'map_open',
-  KeyF: 'back',
+};
+
+export const ACTION_KEYS: Record<string, Action> = {
+  KeyD: 'attack',
+  KeyW: 'consume',
+  KeyA: 'inventory_open',
+  KeyX: 'back',
+};
+
+const SCROLL_KEYS: Record<string, Action> = {
   KeyQ: 'slot_left',
   KeyE: 'slot_right',
+};
+
+const GAMEPLAY_KEY_MAP: Record<string, Action> = {
+  ...ARROW_KEYS,
+  ...ACTION_KEYS,
+  ...SCROLL_KEYS,
+  KeyP: 'pause',
 };
 
 const INVENTORY_KEY_MAP: Record<string, Action> = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  KeyX: 'attack',
-  Space: 'attack',
-  KeyC: 'consume',
-  KeyI: 'inventory_open',
-  KeyF: 'back',
+  ...ARROW_KEYS,
+  ...ACTION_KEYS,
+  ...SCROLL_KEYS,
   Escape: 'back',
-  KeyQ: 'slot_left',
-  KeyE: 'slot_right',
+  KeyP: 'pause',
+};
+
+const PAUSE_KEY_MAP: Record<string, Action> = {
+  KeyP: 'pause',
+  KeyA: 'inventory_open',
 };
 
 const MAP_KEY_MAP: Record<string, Action> = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  KeyM: 'map_open',
-  KeyF: 'back',
+  ...ARROW_KEYS,
+  KeyX: 'back',
   Escape: 'back',
 };
+
+export function getKeyForAction(action: Action): string {
+  for (const [code, act] of Object.entries(ACTION_KEYS)) {
+    if (act === action) return code.replace('Key', '');
+  }
+  return '?';
+}
 
 export class Input {
   private activeActions = new Set<Action>();
@@ -66,7 +74,8 @@ export class Input {
   constructor() {
     window.addEventListener('keydown', (e) => {
       const keyMap = this.mode === 'gameplay' ? GAMEPLAY_KEY_MAP
-        : this.mode === 'inventory' ? INVENTORY_KEY_MAP : MAP_KEY_MAP;
+        : this.mode === 'inventory' ? INVENTORY_KEY_MAP
+        : this.mode === 'pause' ? PAUSE_KEY_MAP : MAP_KEY_MAP;
       const action = keyMap[e.code];
       if (action) {
         e.preventDefault();
@@ -78,7 +87,7 @@ export class Input {
     });
 
     window.addEventListener('keyup', (e) => {
-      const allActions = [GAMEPLAY_KEY_MAP[e.code], INVENTORY_KEY_MAP[e.code], MAP_KEY_MAP[e.code]];
+      const allActions = [GAMEPLAY_KEY_MAP[e.code], INVENTORY_KEY_MAP[e.code], PAUSE_KEY_MAP[e.code], MAP_KEY_MAP[e.code]];
       for (const action of allActions) {
         if (action) this.activeActions.delete(action);
       }

@@ -20,6 +20,9 @@ export const PLAYER_STATS = {
 export const PLAYER_SOUNDS: EntitySounds = {
   attackSound: '/sfx/battle/swing.wav',
   hurtSound: '/sfx/NPC/slime/slime3.wav',
+  // TODO-HUMAN: replace with a real player death sound
+  deathSound: '/sfx/misc/player-death.wav',
+  spawnSound: null,
   walkSound: null,
   idleSound: null,
   idleSoundInterval: [0, 0],

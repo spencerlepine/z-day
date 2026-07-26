@@ -8,6 +8,7 @@
 import { gameStore } from '../state/gameStore';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { Input } from '../components/Input';
+import { SoundSystem } from '../systems/SoundSystem';
 
 export function showHealPopup(amount: number) {
   const el = document.createElement('div');
@@ -30,6 +31,29 @@ export function showHealPopup(amount: number) {
   setTimeout(() => el.remove(), 800);
 }
 
+export function showWarningPopup(message: string) {
+  const el = document.createElement('div');
+  el.textContent = message;
+  el.style.cssText = `
+    position: fixed;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, 0);
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: bold;
+    color: #ccc;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 4px 10px;
+    border: 1px solid #555;
+    pointer-events: none;
+    z-index: 300;
+    animation: warn-float 1.2s ease-out forwards;
+  `;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
 if (!document.getElementById('heal-float-style')) {
   const style = document.createElement('style');
   style.id = 'heal-float-style';
@@ -37,6 +61,11 @@ if (!document.getElementById('heal-float-style')) {
     @keyframes heal-float {
       0% { opacity: 1; transform: translate(-50%, 0); }
       100% { opacity: 0; transform: translate(-50%, -30px); }
+    }
+    @keyframes warn-float {
+      0% { opacity: 1; transform: translate(-50%, 0); }
+      70% { opacity: 1; transform: translate(-50%, -10px); }
+      100% { opacity: 0; transform: translate(-50%, -20px); }
     }
   `;
   document.head.appendChild(style);
@@ -46,10 +75,12 @@ export class HudSlotBar {
   private container: HTMLDivElement;
   private slots: HTMLDivElement[] = [];
   private input: Input;
+  private soundSystem: SoundSystem;
   private lastRenderKey = '';
 
-  constructor(input: Input) {
+  constructor(input: Input, soundSystem: SoundSystem) {
     this.input = input;
+    this.soundSystem = soundSystem;
     this.container = document.createElement('div');
     this.container.id = 'hud-slot-bar';
     this.container.innerHTML = `
@@ -76,8 +107,8 @@ export class HudSlotBar {
           image-rendering: pixelated;
         }
         .hud-slot.active {
-          border-color: #ffcc00;
-          box-shadow: 0 0 6px #ffcc00;
+          border-color: #d0d0d0;
+          box-shadow: 0 0 6px #d0d0d0;
         }
         .hud-item-icon {
           width: 28px;
@@ -150,6 +181,8 @@ export class HudSlotBar {
     const consumed = state.consumeItem(itemId);
     if (!consumed) return;
 
+    this.soundSystem.play('/sfx/inventory/bottle.wav');
+
     const healAmount = def.metadata?.healAmount ?? 0;
     if (healAmount > 0 && gameStore.getState().health < state.maxHealth) {
       const before = gameStore.getState().health;
@@ -200,8 +233,9 @@ export class HudSlotBar {
       if (def.metadata?.weaponType === 'ranged' && def.metadata.ammoType) {
         const ammoCount = state.getItemCount(def.metadata.ammoType as string);
         html += `<span class="qty-badge">${ammoCount}</span>`;
-      } else if (def.stackable && invSlot.quantity > 1) {
-        html += `<span class="qty-badge">${invSlot.quantity}</span>`;
+      } else if (def.stackable) {
+        const totalQty = state.getItemCount(itemId);
+        html += `<span class="qty-badge">${totalQty}</span>`;
       }
       slot.innerHTML = html;
     }

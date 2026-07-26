@@ -14,6 +14,7 @@ import { AABB } from '../components/Physics';
 import { Input } from '../components/Input';
 import { SoundSystem } from './SoundSystem';
 import { ItemSystem } from './ItemSystem';
+import { showWarningPopup } from '../ui/HudSlotBar';
 
 interface ActiveInteractable {
   mapId: string;
@@ -110,19 +111,19 @@ export class InteractableSystem {
       if (dist > radius) continue;
 
       if (def.interactAction === 'attack' && this.input.justPressed('attack')) {
-        if (def.requiresEquipped) {
-          const equipped = state.equippedSlots[state.activeSlotIndex];
-          if (equipped !== def.requiresEquipped) {
+        if (def.requiresInventory) {
+          if (!state.hasItem(def.requiresInventory)) {
+            showWarningPopup('Unable to break');
             this.soundSystem.play('/sfx/interface/interface2.wav');
             continue;
           }
         }
         this.executeInteraction(entry);
         return;
-      } else if (def.interactAction === 'back' && this.input.justPressed('back')) {
-        if (def.requiresEquipped) {
-          const equipped = state.equippedSlots[state.activeSlotIndex];
-          if (equipped !== def.requiresEquipped) {
+      } else if (def.interactAction === 'consume' && this.input.justPressed('consume')) {
+        if (def.requiresInventory) {
+          if (!state.hasItem(def.requiresInventory)) {
+            showWarningPopup('Unable to open');
             this.soundSystem.play('/sfx/interface/interface2.wav');
             continue;
           }
@@ -131,6 +132,7 @@ export class InteractableSystem {
         const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
         if (requiresKey) {
           if (!state.hasItem(requiresKey)) {
+            showWarningPopup('Needs a key');
             this.soundSystem.play('/sfx/interface/interface2.wav');
             continue;
           }

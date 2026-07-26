@@ -12,10 +12,10 @@ npm run preview      # Preview production build locally
 ## Controls
 
 Four interaction buttons:
-- **X** (KeyX/Space): attack
-- **C** (KeyC): consume/use
-- **I** (KeyI): inventory
-- **F** (KeyF/Escape): back/close (also pickup in gameplay)
+- **D** (KeyD/Space): attack
+- **W** (KeyW): consume/use
+- **A** (KeyA): inventory
+- **X** (KeyX/Escape): back/close (also pickup in gameplay)
 
 Four directional keys (D-Pad):
 - **Up/Down/Left/Right** (WASD + Arrow keys)
@@ -23,3 +23,6 @@ Four directional keys (D-Pad):
 Two shoulder buttons (like Nintendo Switch):
 - **LZ** (KeyQ): scroll slot left
 - **RZ** (KeyE): scroll slot right
+
+Additional:
+- **P**: Open Pause Menu

@@ -88,8 +88,8 @@ export const gameStore = createStore<GameState>()(
     (set, get) => ({
       health: PLAYER_STATS.health,
       maxHealth: PLAYER_STATS.health,
-      currentMap: 'overworld_0_0',
-      playerPosition: { x: 96, y: 128 },
+      currentMap: 'test_map_0_0',
+      playerPosition: { x: 400, y: 400 },
       inventory: DEV_TESTING_INVENTORY, // TODO-TEMP: hard-coded for dev testing
       equippedSlots: [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE],
       activeSlotIndex: 0,

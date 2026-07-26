@@ -9,8 +9,8 @@
  *  - Explosives ignore `minState` and can fully destroy anything with durability.
  *  - Only objects whose state has changed from INTACT are stored in gameStore.
  */
-import { ItemId } from './ItemRegistry';
 import { MapObjectState } from '../state/gameStore';
+import { ItemId } from './ItemRegistry';
 
 export interface LootEntry {
   itemId: string;
@@ -55,6 +55,8 @@ export interface InteractableDef {
   requiresEquipped?: boolean;
   requiresKey?: string;
   interactAction?: 'attack' | 'consume';
+  narrowInteract?: boolean;
+  unableToInteractText?: string;
   lootTable?: LootEntry[];
   sprites: {
     [MapObjectState.INTACT]: string;
@@ -83,7 +85,9 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     destroyedBehavior: DestroyedBehavior.PERSIST,
     removesColliderOnDamage: true,
     requiresInventory: ItemId.CROWBAR,
-    interactAction: 'consume',
+    requiresEquipped: true,
+    interactAction: 'attack',
+    unableToInteractText: 'Requires crowbar',
     sprites: {
       [MapObjectState.INTACT]: 'metal-door-closed',
       [MapObjectState.DAMAGED]: 'metal-door-open',
@@ -100,6 +104,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     removesColliderOnDamage: true,
     requiresKey: ItemId.DOOR_KEY,
     interactAction: 'consume',
+    unableToInteractText: 'Needs a key',
     sprites: {
       [MapObjectState.INTACT]: 'industrial-door-closed',
       [MapObjectState.DAMAGED]: 'industrial-door-open',
@@ -113,7 +118,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     durability: 50,
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.REMOVE,
-    interactAction: 'attack',
+    interactAction: 'consume',
     sprites: {
       [MapObjectState.INTACT]: 'wooden-door-closed',
       [MapObjectState.DAMAGED]: 'wooden-door-broken',
@@ -128,7 +133,9 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.PERSIST,
     requiresInventory: ItemId.CROWBAR,
+    requiresEquipped: true,
     interactAction: 'attack',
+    unableToInteractText: 'Requires crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
       { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
@@ -167,7 +174,9 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.PERSIST,
     requiresInventory: ItemId.CROWBAR,
+    requiresEquipped: true,
     interactAction: 'attack',
+    unableToInteractText: 'Requires crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 5, maxQuantity: 15 },
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
@@ -206,7 +215,9 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.PERSIST,
     requiresInventory: ItemId.CROWBAR,
+    requiresEquipped: true,
     interactAction: 'attack',
+    unableToInteractText: 'Requires crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 25 },
       { itemId: ItemId.AMMO_12G, chance: 0.5, minQuantity: 4, maxQuantity: 10 },
@@ -230,6 +241,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresInventory: ItemId.WIRE_CUTTERS,
     requiresEquipped: true,
     interactAction: 'attack',
+    unableToInteractText: 'Requires wire cutters',
+    narrowInteract: true,
     sprites: {
       [MapObjectState.INTACT]: 'fence-gate-closed',
       [MapObjectState.DAMAGED]: 'fence-gate-cut',
@@ -258,6 +271,7 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     requiresInventory: ItemId.WIRE_CUTTERS,
     requiresEquipped: true,
     interactAction: 'attack',
+    narrowInteract: true,
     sprites: {
       [MapObjectState.INTACT]: `metal-fence-${variant}`,
       [MapObjectState.DAMAGED]: `metal-fence-${variant}-damaged`,

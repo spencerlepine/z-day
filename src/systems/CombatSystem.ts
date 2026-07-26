@@ -204,7 +204,7 @@ export class CombatSystem {
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= radius) {
         const dead = enemy.takeDamage(state.getEquippedDamage());
-        this.soundSystem.playAt(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY);
+        this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
         this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
         if (dead) {
           const killed = this.enemySystem.killEnemy(i);
@@ -309,7 +309,7 @@ export class CombatSystem {
 
     const facing = this.playerSystem?.getFacingDirection() ?? 'down';
     const baseAngle = facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : facing === 'left' ? Math.PI : 0;
-    const offset = (Math.random() - 0.5) * Math.PI;
+    const offset = (Math.random() - 0.5) * (100 / 180) * Math.PI;
     const angle = baseAngle + offset;
     return {
       x: playerCX + Math.cos(angle) * maxRange,
@@ -398,7 +398,7 @@ export class CombatSystem {
     for (const i of sortedIndices) {
       const enemy = enemies[i];
       const dead = enemy.takeDamage(damage);
-      this.soundSystem.playAt(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY);
+      this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
       this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
       if (dead) {
         const killed = this.enemySystem.killEnemy(i);

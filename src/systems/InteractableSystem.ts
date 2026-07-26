@@ -8,16 +8,16 @@
  *  - Only impacted objects are stored in gameStore; intact = default from map JSON
  */
 import { Container, Sprite, Texture } from 'pixi.js';
-import { spriteAtlas } from './SpriteAtlas';
+import { Input } from '../components/Input';
+import { AABB } from '../components/Physics';
 import { TILE_SIZE } from '../constants';
-import { INTERACTABLE_DEFS, DestroyedBehavior, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
+import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { MapObjectState, gameStore } from '../state/gameStore';
-import { AABB } from '../components/Physics';
-import { Input } from '../components/Input';
-import { SoundSystem } from './SoundSystem';
-import { ItemSystem } from './ItemSystem';
 import { showWarningPopup } from '../ui/HudSlotBar';
+import { ItemSystem } from './ItemSystem';
+import { SoundSystem } from './SoundSystem';
+import { spriteAtlas } from './SpriteAtlas';
 
 interface ActiveInteractable {
   mapId: string;
@@ -38,12 +38,17 @@ export class InteractableSystem {
   private cachedDoors: { x: number; y: number; destination: string }[] = [];
   private dirty = true;
   private textureCache = new Map<string, Texture>();
+  private getFacing: (() => string) | null = null;
 
   constructor(worldContainer: Container, input: Input, soundSystem: SoundSystem, itemSystem: ItemSystem) {
     this.worldContainer = worldContainer;
     this.input = input;
     this.soundSystem = soundSystem;
     this.itemSystem = itemSystem;
+  }
+
+  setFacingGetter(fn: () => string) {
+    this.getFacing = fn;
   }
 
   spawnForChunk(mapId: string, interactables: MapInteractable[]) {
@@ -106,30 +111,37 @@ export class InteractableSystem {
       const dy = entityCY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
 
-      const radius = def.interactAction === 'attack'
-        ? PLAYER_STATS.attackRadius * TILE_SIZE
-        : INTERACT_RADIUS;
+      const radius = def.narrowInteract
+        ? TILE_SIZE * 1.2
+        : def.interactAction === 'attack'
+          ? PLAYER_STATS.attackRadius * TILE_SIZE
+          : INTERACT_RADIUS;
 
       if (dist > radius) continue;
 
+      if (def.narrowInteract && this.getFacing) {
+        const facing = this.getFacing();
+        const facingDx = facing === 'left' ? -1 : facing === 'right' ? 1 : 0;
+        const facingDy = facing === 'up' ? -1 : facing === 'down' ? 1 : 0;
+        const dot = dx * facingDx + dy * facingDy;
+        if (dot <= 0) continue;
+      }
+
       if (def.interactAction === 'attack' && this.input.justPressed('attack')) {
         if (def.requiresInventory && !this.hasRequiredItem(state, def)) {
-          showWarningPopup('Unable to break');
           this.soundSystem.play('/sfx/interface/interface2.wav');
+          if (def.unableToInteractText) {
+            showWarningPopup(def.unableToInteractText);
+          }
           continue;
         }
         this.damageToMinState(entry, def);
         return;
       } else if (def.interactAction === 'consume' && this.input.justPressed('consume')) {
-        if (def.requiresInventory && !this.hasRequiredItem(state, def)) {
-          showWarningPopup('Unable to open');
-          this.soundSystem.play('/sfx/interface/interface2.wav');
-          continue;
-        }
         const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
         if (requiresKey) {
           if (!state.hasItem(requiresKey)) {
-            showWarningPopup('Needs a key');
+            showWarningPopup(def.unableToInteractText ?? 'Needs a key');
             this.soundSystem.play('/sfx/interface/interface2.wav');
             continue;
           }
@@ -147,6 +159,7 @@ export class InteractableSystem {
     }
     return state.hasItem(def.requiresInventory!);
   }
+
 
   private damageToMinState(entry: ActiveInteractable, def: InteractableDef) {
     const store = gameStore.getState();

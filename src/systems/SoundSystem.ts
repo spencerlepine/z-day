@@ -17,6 +17,7 @@ export const SOUND_CONFIG = {
 
 export class SoundSystem {
   private cache = new Map<string, Howl>();
+  private playing = new Set<string>();
 
   play(path: string | null) {
     if (!path) return;
@@ -42,6 +43,27 @@ export class SoundSystem {
     const howl = this.getOrLoad(path);
     const id = howl.play();
     howl.volume(volume, id);
+  }
+
+  playAtOnce(path: string | null, worldX: number, worldY: number, key: string) {
+    if (!path || this.playing.has(key)) return;
+    this.playing.add(key);
+    const state = gameStore.getState();
+    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const dx = worldX - playerCX;
+    const dy = worldY - playerCY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist >= SOUND_CONFIG.maxHearingDistance) { this.playing.delete(key); return; }
+
+    const falloff = 1 - dist / SOUND_CONFIG.maxHearingDistance;
+    const volume = SOUND_CONFIG.masterVolume * falloff;
+
+    const howl = this.getOrLoad(path);
+    const id = howl.play();
+    howl.volume(volume, id);
+    (howl as any).once('end', () => this.playing.delete(key), id);
   }
 
   private getOrLoad(path: string): Howl {

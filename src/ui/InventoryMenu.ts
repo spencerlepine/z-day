@@ -136,7 +136,7 @@ export class InventoryMenu {
     if (slot) {
       const def = ITEM_REGISTRY[slot.itemId];
 
-      if (this.input.justPressed('inventory_open') && def?.droppable) {
+      if (this.input.justPressed('back') && def?.droppable) {
         if (this.onDrop) this.onDrop(slot.itemId);
         state.removeFromInventory(slot.itemId, 1);
         this.cleanEquippedSlots();
@@ -275,10 +275,10 @@ export class InventoryMenu {
     }
     slotsHtml += '</div>';
 
-    const closeKey = getKeyForAction('back');
+    const closeKey = getKeyForAction('inventory_open');
     const useKey = getKeyForAction('consume');
     const equipKey = getKeyForAction('attack');
-    const dropKey = getKeyForAction('inventory_open');
+    const dropKey = getKeyForAction('back');
 
     this.overlay.innerHTML = `
       <div class="inv-hint-bar">[${closeKey}] Close [${useKey}] Use [${equipKey}] Equip [${dropKey}] Drop</div>

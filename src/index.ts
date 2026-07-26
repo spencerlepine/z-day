@@ -107,6 +107,7 @@ async function boot() {
 
   const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem);
   playerSystem.setInteractableSystem(interactableSystem);
+  interactableSystem.setFacingGetter(() => playerSystem.getFacingDirection());
   const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, interactableSystem, soundSystem);
   itemSystem.setInteractableSystem(interactableSystem);
   itemSystem.setPlacingSystem(placingSystem);
@@ -238,7 +239,7 @@ async function boot() {
       inventoryMenu.open();
     }
 
-    if (inventoryOpen && input.justPressed('back')) {
+    if (inventoryOpen && input.justPressed('inventory_open')) {
       inventoryOpen = false;
       input.setMode('gameplay');
       inventoryMenu.close();

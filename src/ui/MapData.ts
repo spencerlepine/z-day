@@ -33,9 +33,11 @@ export const MAP_LOCATIONS: MapLocation[] = [
   { mapId: 'overworld_0_0', name: 'Town Square', px: 35, py: 40 },
   { mapId: 'overworld_1_0', name: 'East District', px: 70, py: 38 },
   { mapId: 'overworld_0_1', name: 'South Harbor', px: 32, py: 72 },
+  { mapId: 'test_map', name: 'Dev Test Arena', px: 50, py: 15 },
 ];
 
 export const MAP_PATHS: MapPath[] = [
   { from: 'overworld_0_0', to: 'overworld_1_0' },
   { from: 'overworld_0_0', to: 'overworld_0_1' },
+  { from: 'overworld_0_0', to: 'test_map' },
 ];

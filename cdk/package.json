@@ -1,0 +1,29 @@
+{
+  "name": "z-day-hosting",
+  "version": "1.0.0",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "cdk": "cdk",
+    "cdk:synth": "cdk synth",
+    "cdk:bootstrap": "cdk bootstrap",
+    "cdk:deploy": "cdk deploy",
+    "cdk:destroy": "cdk destroy",
+    "deploy": "rm -rf cdk.out dist && npm install && npm run build && ada credentials update --account=112008460156 --role=Admin --once --provider=isengard && npm run cdk:deploy"
+  },
+  "main": "./dist/infra/app.js",
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "aws-cdk": "^2.110.0",
+    "ts-node": "10.9.2",
+    "typescript": "~5.5.4"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.110.0",
+    "constructs": "^10.3.0",
+    "source-map-support": "0.5.21"
+  }
+}

@@ -17,5 +17,5 @@ export const CAMERA_MAX_LAG = 4;
 export const CAMERA_SHAKE_INTENSITY = 3;
 export const CAMERA_SHAKE_DURATION = 0.3;
 
-export const GAME_VERSION = 'v0.1.4';
+export const GAME_VERSION = 'v0.1.5';
 export const RESET_GAME_STORE_ON_VERSION_BUMP = true; // TODO-HUMAN: dev testing only

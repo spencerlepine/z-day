@@ -64,8 +64,19 @@ function unlockAudio() {
 document.addEventListener('pointerdown', unlockAudio);
 document.addEventListener('keydown', unlockAudio);
 
+async function requestPersistentStorage() {
+  if (navigator.storage?.persist) {
+    const persisted = await navigator.storage.persisted();
+    if (!persisted) {
+      const granted = await navigator.storage.persist();
+      if (DEBUG_MODE) console.log(`[Storage] Persistence ${granted ? 'granted' : 'best-effort'}`);
+    }
+  }
+}
+
 async function boot() {
   if (DEBUG_MODE) console.log('[DEBUG] Game boot started');
+  requestPersistentStorage();
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 
   const renderer = new RenderSystem();

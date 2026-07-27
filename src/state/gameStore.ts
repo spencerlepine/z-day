@@ -18,6 +18,7 @@ import { createStore } from 'zustand/vanilla';
 import { GAME_VERSION, RESET_GAME_STORE_ON_VERSION_BUMP } from '../constants';
 import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { indexedDBStorage } from './indexedDBStorage';
 
 export interface InventorySlot {
   itemId: string;
@@ -357,7 +358,7 @@ export const gameStore = createStore<GameState>()(
     {
       name: 'rpg-game-state',
       version: 2,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => indexedDBStorage),
       migrate: (persisted: any, version: number) => {
         if (version < 2) {
           const knownMaps = Object.keys(persisted.visitedLocations ?? {});

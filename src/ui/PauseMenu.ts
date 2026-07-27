@@ -59,6 +59,7 @@ export class PauseMenu {
             <div class="ctrl-diamond-bot"><div class="ctrl-btn">${backKey}</div><span class="ctrl-diamond-label">Back</span></div>
           </div>
         </div>
+        <!-- TODO: Add "Export Save" and "Import Save" buttons here (.json file download/upload) -->
         <span class="pause-version">${GAME_VERSION}</span>
       </div>
     `;

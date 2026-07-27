@@ -60,6 +60,7 @@ export interface GameState {
   modifyHealth: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
+  removeFromInventoryAt: (index: number, quantity?: number) => boolean;
   getItemCount: (itemId: string) => number;
   hasItem: (itemId: string) => boolean;
   consumeItem: (itemId: string) => boolean;
@@ -150,6 +151,19 @@ export const gameStore = createStore<GameState>()(
         inv[idx].quantity -= quantity;
         if (inv[idx].quantity <= 0) {
           inv.splice(idx, 1);
+        }
+        set({ inventory: inv });
+        return true;
+      },
+
+      removeFromInventoryAt: (index, quantity = 1) => {
+        const state = get();
+        const inv = [...state.inventory];
+        if (index < 0 || index >= inv.length) return false;
+
+        inv[index].quantity -= quantity;
+        if (inv[index].quantity <= 0) {
+          inv.splice(index, 1);
         }
         set({ inventory: inv });
         return true;

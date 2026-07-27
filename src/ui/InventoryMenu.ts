@@ -151,7 +151,7 @@ export class InventoryMenu {
 
       if (this.input.justPressed('back') && def?.droppable) {
         if (this.onDrop) this.onDrop(slot.itemId);
-        state.removeFromInventory(slot.itemId, 1);
+        state.removeFromInventoryAt(slotIndex, 1);
         this.cleanEquippedSlots();
       }
 

@@ -360,6 +360,11 @@ async function boot() {
               );
               worldContainer.x = -camera.x * SCALE;
               worldContainer.y = -camera.y * SCALE;
+              // Build the first chunk of tiles while the overlay is still black.
+              // The game loop's tileCulling.update is gated behind `transitioning`,
+              // so without this the screen fades to reveal a blank background before
+              // any tile is drawn. setChunk reset lastRect, so this triggers a full build.
+              tileCulling.update(camera);
               return { name: newChunk.name, difficulty: newChunk.difficulty };
             },
           );

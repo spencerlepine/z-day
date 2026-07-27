@@ -1,0 +1,9 @@
+{
+  "image": "/sprites/items/weapons.png",
+  "size": { "w": 32, "h": 32 },
+  "frames": {
+    "pistol": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "shotgun": { "x": 16, "y": 0, "w": 16, "h": 16 },
+    "m4a4": { "x": 0, "y": 16, "w": 16, "h": 16 }
+  }
+}

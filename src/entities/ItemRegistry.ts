@@ -393,7 +393,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.3, poisonImmunity: true, _armorSpriteSheet: '/sprites/16x16-player-chem-suit/' },
+    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.3, poisonImmunity: true, _armorSpriteSheet: '/sprites/entities/player/chem-suit/' },
   },
   [ItemId.BODY_ARMOR]: {
     id: ItemId.BODY_ARMOR,
@@ -404,7 +404,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.5, healthBoost: 50, _armorSpriteSheet: '/sprites/16x16-player-body-armor/' },
+    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.5, healthBoost: 50, _armorSpriteSheet: '/sprites/entities/player/body-armor/' },
   },
   [ItemId.TUNA_CAN]: {
     id: ItemId.TUNA_CAN,

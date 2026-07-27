@@ -1,0 +1,9 @@
+{
+  "image": "/sprites/items/throwables.png",
+  "size": { "w": 32, "h": 32 },
+  "frames": {
+    "grenade": { "x": 0, "y": 0, "w": 16, "h": 16 },
+    "molotov": { "x": 16, "y": 0, "w": 16, "h": 16 },
+    "c4": { "x": 0, "y": 16, "w": 16, "h": 16 }
+  }
+}

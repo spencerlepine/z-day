@@ -45,8 +45,8 @@ const SPAWN_ANIM_FRAMES = 10;
 const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * 0.12;
 
 function getAnimPrefix(spritePath: string): string {
-  if (spritePath.includes('16x16-enemy-bloater')) return 'enemy_bloater_';
-  if (spritePath.includes('16x16-enemy-revenant')) return 'enemy_revenant_';
+  if (spritePath.includes('entities/enemy/bloater')) return 'enemy_bloater_';
+  if (spritePath.includes('entities/enemy/revenant')) return 'enemy_revenant_';
   return 'enemy_shambler_';
 }
 
@@ -86,18 +86,18 @@ export class EnemySystem {
   }
 
   async init() {
-    await this.animationSystem.load('enemy_shambler_idle', '/sprites/16x16-enemy-shambler/idle.json');
-    await this.animationSystem.load('enemy_shambler_run', '/sprites/16x16-enemy-shambler/run.json');
-    await this.animationSystem.load('enemy_shambler_attack', '/sprites/16x16-enemy-shambler/attack.json');
-    await this.animationSystem.load('enemy_shambler_spawn', '/sprites/16x16-enemy-shambler/spawn.json');
-    await this.animationSystem.load('enemy_bloater_idle', '/sprites/16x16-enemy-bloater/idle.json');
-    await this.animationSystem.load('enemy_bloater_run', '/sprites/16x16-enemy-bloater/run.json');
-    await this.animationSystem.load('enemy_bloater_attack', '/sprites/16x16-enemy-bloater/attack.json');
-    await this.animationSystem.load('enemy_bloater_spawn', '/sprites/16x16-enemy-bloater/spawn.json');
-    await this.animationSystem.load('enemy_revenant_idle', '/sprites/16x16-enemy-revenant/idle.json');
-    await this.animationSystem.load('enemy_revenant_run', '/sprites/16x16-enemy-revenant/run.json');
-    await this.animationSystem.load('enemy_revenant_attack', '/sprites/16x16-enemy-revenant/attack.json');
-    await this.animationSystem.load('enemy_revenant_spawn', '/sprites/16x16-enemy-revenant/spawn.json');
+    await this.animationSystem.load('enemy_shambler_idle', '/sprites/entities/enemy/shambler/idle.json');
+    await this.animationSystem.load('enemy_shambler_run', '/sprites/entities/enemy/shambler/run.json');
+    await this.animationSystem.load('enemy_shambler_attack', '/sprites/entities/enemy/shambler/attack.json');
+    await this.animationSystem.load('enemy_shambler_spawn', '/sprites/entities/enemy/shambler/spawn.json');
+    await this.animationSystem.load('enemy_bloater_idle', '/sprites/entities/enemy/bloater/idle.json');
+    await this.animationSystem.load('enemy_bloater_run', '/sprites/entities/enemy/bloater/run.json');
+    await this.animationSystem.load('enemy_bloater_attack', '/sprites/entities/enemy/bloater/attack.json');
+    await this.animationSystem.load('enemy_bloater_spawn', '/sprites/entities/enemy/bloater/spawn.json');
+    await this.animationSystem.load('enemy_revenant_idle', '/sprites/entities/enemy/revenant/idle.json');
+    await this.animationSystem.load('enemy_revenant_run', '/sprites/entities/enemy/revenant/run.json');
+    await this.animationSystem.load('enemy_revenant_attack', '/sprites/entities/enemy/revenant/attack.json');
+    await this.animationSystem.load('enemy_revenant_spawn', '/sprites/entities/enemy/revenant/spawn.json');
     this.assetsLoaded = true;
   }
 

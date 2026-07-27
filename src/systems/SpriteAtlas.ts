@@ -17,6 +17,14 @@ interface AtlasData {
   sheets: Record<string, SheetDef>;
 }
 
+// Auto-discover every per-sheet JSON at build time. Each sheet PNG has a
+// sibling `.json` (same basename) describing its frames; dropping a new one
+// into these folders registers it automatically — no manifest to maintain.
+const SHEET_MODULES = import.meta.glob<{ default: SheetDef }>(
+  ['/src/assets/sprites/items/*.json', '/src/assets/sprites/world/objects/*.json'],
+  { eager: true }
+);
+
 class SpriteAtlasManager {
   private data: AtlasData | null = null;
   private sheetTextures = new Map<string, Texture>();
@@ -24,11 +32,19 @@ class SpriteAtlasManager {
   private loadingSheets = new Map<string, Promise<Texture>>();
   private frameLookup = new Map<string, { sheet: string; frame: FrameDef }>();
 
-  async load(registryPath: string): Promise<void> {
-    const response = await fetch(registryPath);
-    this.data = await response.json();
+  /**
+   * Builds the frame lookup from every sheet JSON discovered by the glob above.
+   * Sheet definitions are inlined at build time, so this is synchronous work;
+   * the method stays async only to preserve its call-site contract.
+   */
+  async load(): Promise<void> {
+    const sheetDefs = Object.entries(SHEET_MODULES).map(
+      ([path, mod]): [string, SheetDef] => [path, mod.default]
+    );
 
-    for (const [sheetKey, sheetDef] of Object.entries(this.data!.sheets)) {
+    this.data = { sheets: Object.fromEntries(sheetDefs) };
+
+    for (const [sheetKey, sheetDef] of Object.entries(this.data.sheets)) {
       for (const [frameName, frameDef] of Object.entries(sheetDef.frames)) {
         this.frameLookup.set(frameName, { sheet: sheetKey, frame: frameDef });
       }

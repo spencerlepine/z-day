@@ -6,6 +6,7 @@
  * entities are transient (destroyed on chunk transition).
  */
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Camera } from '../components/Camera';
 import { spriteAtlas } from './SpriteAtlas';
 import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
@@ -65,6 +66,7 @@ export class ThrowableSystem {
   private animationSystem: AnimationSystem;
   private bloodSystem: BloodSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
+  private camera: Camera | null = null;
   private nextId = 0;
   private explosionLoaded = false;
   private fireLoaded = false;
@@ -91,6 +93,10 @@ export class ThrowableSystem {
 
   setInteractableSystem(interactableSystem: InteractableSystem) {
     this.interactableSystem = interactableSystem;
+  }
+
+  setCamera(camera: Camera) {
+    this.camera = camera;
   }
 
   /**
@@ -381,6 +387,7 @@ export class ThrowableSystem {
 
   private explode(e: ThrowableEntity) {
     this.soundSystem.playAt(SOUNDS.explosion, e.x, e.y);
+    if (this.camera) this.camera.shake();
 
     // Deal blast damage to enemies
     const enemies = this.enemySystem.getEnemies();

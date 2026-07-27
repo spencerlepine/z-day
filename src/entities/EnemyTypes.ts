@@ -89,8 +89,8 @@ export interface EnemyTypeDef {
 
 export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
   [EnemyType.SHAMBLER]: {
-    sprite: '/sprites/16x16-enemy-shambler/',
-    attackSprite: '/sprites/16x16-enemy-shambler/16x16 Attack-Sheet.png',
+    sprite: '/sprites/entities/enemy/shambler/',
+    attackSprite: '/sprites/entities/enemy/shambler/16x16 Attack-Sheet.png',
     sounds: {
       attackSound: '/sfx/battle/punch1.wav',
       hurtSound: '/sfx/misc/human-injured1.wav',
@@ -116,8 +116,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     maxDrops: 2,
   },
   [EnemyType.BLOATER]: {
-    sprite: '/sprites/16x16-enemy-bloater/',
-    attackSprite: '/sprites/16x16-enemy-bloater/16x16 Attack-Sheet.png',
+    sprite: '/sprites/entities/enemy/bloater/',
+    attackSprite: '/sprites/entities/enemy/bloater/16x16 Attack-Sheet.png',
     sounds: {
       attackSound: '/sfx/NPC/ogre/ogre1.wav',
       hurtSound: '/sfx/NPC/ogre/ogre3.wav',
@@ -143,8 +143,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     maxDrops: 3,
   },
   [EnemyType.REVENANT]: {
-    sprite: '/sprites/16x16-enemy-revenant/',
-    attackSprite: '/sprites/16x16-enemy-revenant/16x16 Attack-Sheet.png',
+    sprite: '/sprites/entities/enemy/revenant/',
+    attackSprite: '/sprites/entities/enemy/revenant/16x16 Attack-Sheet.png',
     sounds: {
       attackSound: '/sfx/NPC/giant/giant1.wav',
       hurtSound: '/sfx/NPC/giant/giant4.wav',

@@ -71,9 +71,9 @@ async function boot() {
   await renderer.init(canvas);
 
   const tilesetSystem = new TilesetSystem();
-  await tilesetSystem.loadRegistry('/sprites/map/tilesets.json');
+  await tilesetSystem.loadRegistry('/sprites/world/map-tiles/tilesets.json');
 
-  await spriteAtlas.load('/sprites/atlas.json');
+  await spriteAtlas.load();
   await spriteAtlas.preloadAll();
 
   const mapSystem = new MapSystem(tilesetSystem);
@@ -159,6 +159,7 @@ async function boot() {
   combatSystem.setBloodSystem(bloodSystem);
   throwableSystem.setBloodSystem(bloodSystem);
   throwableSystem.setInteractableSystem(interactableSystem);
+  throwableSystem.setCamera(camera);
   enemySystem.setBloodSystem(bloodSystem);
   placingSystem.setBloodSystem(bloodSystem);
 
@@ -317,6 +318,7 @@ async function boot() {
         }
       }
 
+      camera.updateShake(rawDt);
       tileCulling.update(camera);
       worldContainer.x = -camera.x * SCALE;
       worldContainer.y = -camera.y * SCALE;

@@ -19,12 +19,28 @@
 ### Spritesheet Architecture
 
 All static sprites (items, interactables) are stored as **spritesheets** — one PNG per category.
-At runtime, `SpriteAtlas` (`src/systems/SpriteAtlas.ts`) loads `sprites/atlas.json` and crops
-individual frames from the sheets using PixiJS `Texture` regions. No individual PNGs are loaded at runtime.
+Each sheet PNG has a **sibling `.json`** of the same basename (e.g. `weapons.png` → `weapons.json`)
+that describes the sheet's image path, dimensions, and the pixel region of every frame. At runtime,
+`SpriteAtlas` (`src/systems/SpriteAtlas.ts`) **auto-discovers** every sheet JSON under `items/` and
+`world/objects/` via Vite's `import.meta.glob`, then crops individual frames using PixiJS `Texture`
+regions. No manifest to maintain, and no individual PNGs are loaded at runtime — drop a new `<name>.png`
++ `<name>.json` pair into one of those folders and it registers automatically.
 
-**Sheet locations:**
+**`src/assets/sprites/` layout:**
 ```
-src/assets/sprites/items/sheets/
+entities/                 — animated characters (per-animation JSON + strip PNGs)
+  enemy/{bloater,revenant,shambler}/
+  player/{default,body-armor,chem-suit}/
+effects/                  — blood, dust, explosion, fire animation sheets
+world/
+  map-tiles/              — tileset PNGs + tilesets.json
+  objects/                — interactable sheets (doors, containers, fences) + JSON
+items/                    — item sheets + JSON (flat, no nested folder)
+```
+
+**Sheet locations** (each `.png` is paired with a same-named `.json`):
+```
+src/assets/sprites/items/
   weapons.png       — pistol, shotgun, m4a4
   melee.png         — crowbar, axe, baseball-bat, knife, frying-pan
   consumables.png   — bandage, bread, syringe, chocolate, medicine-bottle, med-kit, water-bottle, tuna-can
@@ -34,16 +50,29 @@ src/assets/sprites/items/sheets/
   misc.png          — door-key, fuel-can, barbwire, wire-cutters
   ui.png            — outline-rare, outline-epic, outline-legendary
 
-src/assets/sprites/interactables/sheets/
+src/assets/sprites/world/objects/
   doors.png         — all door closed/open pairs
   containers.png    — all barrel/crate/box closed/broken pairs
   fences.png        — all fence variants + damaged states
 ```
 
-**Atlas registry:** `src/assets/sprites/atlas.json` — maps frame names to sheet coordinates.
+New sheets are picked up automatically by the `import.meta.glob` in `SpriteAtlas.ts` — no
+registration step. (If you add a sheet folder *outside* `items/` or `world/objects/`, extend the
+glob patterns there.)
 
-**Packer script:** `scripts/pack-spritesheets.cjs` — reads individual PNGs and regenerates sheets + atlas.
-Run it after adding a new sprite to a category, then delete the source PNG.
+**Per-sheet JSON format** (e.g. `items/weapons.json`):
+```json
+{
+  "image": "/sprites/items/weapons.png",
+  "size": { "w": 32, "h": 32 },
+  "frames": {
+    "pistol":  { "x": 0,  "y": 0, "w": 16, "h": 16 },
+    "shotgun": { "x": 16, "y": 0, "w": 16, "h": 16 }
+  }
+}
+```
+Frame coordinates are pixel offsets into the sheet PNG. To add a sprite, place it on the sheet PNG
+and add a matching `frames` entry to that sheet's `.json` — no central atlas to regenerate.
 
 ---
 
@@ -51,12 +80,16 @@ Run it after adding a new sprite to a category, then delete the source PNG.
 
 **1. Add the sprite to a sheet**
 
-Drop a 16×16 `.png` in `src/assets/sprites/items/`, then:
-1. Add the filename to the appropriate category in `scripts/pack-spritesheets.cjs` (`CATEGORIES.items`)
-2. Run `node scripts/pack-spritesheets.cjs` to regenerate sheets + atlas
-3. Delete the individual `.png` source file
+Paint the 16×16 sprite onto the appropriate category sheet PNG in
+`src/assets/sprites/items/` (e.g. `weapons.png`), then add a matching entry to that sheet's
+sibling `.json` under `frames`, giving the frame name and its pixel `x`/`y`/`w`/`h` on the sheet:
+```json
+"my-item": { "x": 16, "y": 16, "w": 16, "h": 16 }
+```
+If the sprite doesn't fit the sheet's current `size`, enlarge the PNG and bump `size` in the JSON.
 
-The sprite's **frame name** is the filename without `.png` (e.g. `my-item.png` → `'my-item'`).
+The **frame name** is whatever key you choose here (e.g. `'my-item'`) — it's what the item definition
+references via its `sprite` field.
 
 **2. Register the item ID**
 
@@ -94,7 +127,7 @@ Key `metadata` fields: `rarity`, `attackStat`, `attackCooldown`, `healAmount`, `
 
 **1. Add sprite sheets**
 
-Create a folder `src/assets/sprites/16x16-enemy-<name>/` with these files (matching the naming exactly):
+Create a folder `src/assets/sprites/entities/enemy/<name>/` with these files (matching the naming exactly):
 
 ```
 16x16 All Animations-Sheet.png
@@ -122,8 +155,8 @@ export enum EnemyType {
 
 // 2. Add a stat block to ENEMY_TYPES
 [EnemyType.MY_ENEMY]: {
-  sprite: '/sprites/16x16-enemy-my-enemy/',
-  attackSprite: '/sprites/16x16-enemy-my-enemy/16x16 Attack-Sheet.png',
+  sprite: '/sprites/entities/enemy/my-enemy/',
+  attackSprite: '/sprites/entities/enemy/my-enemy/16x16 Attack-Sheet.png',
   sounds: {
     attackSound: '/sfx/NPC/beetle/bite-small.wav',
     hurtSound: '/sfx/NPC/slime/slime1.wav',
@@ -161,12 +194,14 @@ export enum EnemyType {
 
 **1. Add sprites to a sheet**
 
-Drop closed/open `.png` pair in `src/assets/sprites/interactables/`, then:
-1. Add filenames to the appropriate category in `scripts/pack-spritesheets.cjs` (`CATEGORIES.interactables`)
-2. Run `node scripts/pack-spritesheets.cjs` to regenerate sheets + atlas
-3. Delete the individual `.png` source files
-
-Frame names follow the pattern `my-crate-closed` / `my-crate-open` (filename without `.png`).
+Paint the closed/open sprite pair onto the appropriate category sheet PNG in
+`src/assets/sprites/world/objects/` (e.g. `containers.png`), then add matching entries to that
+sheet's sibling `.json` under `frames`, each with its pixel `x`/`y`/`w`/`h`:
+```json
+"my-crate-closed": { "x": 0,  "y": 0, "w": 16, "h": 16 },
+"my-crate-open":   { "x": 16, "y": 0, "w": 16, "h": 16 }
+```
+Frame names follow the pattern `my-crate-closed` / `my-crate-open`.
 
 **2. Register the type**
 

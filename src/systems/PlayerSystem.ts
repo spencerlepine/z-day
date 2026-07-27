@@ -10,7 +10,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
 import { Physics } from '../components/Physics';
-import { DEBUG_MODE, TILE_SIZE } from '../constants';
+import { DEBUG_MODE, SMOOTH_CAMERA, TILE_SIZE } from '../constants';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
@@ -71,9 +71,9 @@ export class PlayerSystem {
   }
 
   async init(stage: Container) {
-    await this.animationSystem.load('idle', '/sprites/16x16-player/idle.json');
-    await this.animationSystem.load('run', '/sprites/16x16-player/run.json');
-    await this.animationSystem.load('attack', '/sprites/16x16-player/attack.json');
+    await this.animationSystem.load('idle', '/sprites/entities/player/default/idle.json');
+    await this.animationSystem.load('run', '/sprites/entities/player/default/run.json');
+    await this.animationSystem.load('attack', '/sprites/entities/player/default/attack.json');
 
     // Character body within 24x24 frame: x=6..17, y=8..23 (measured from pixel data).
     // Height is inset 1px top+bottom so it's < tileSize (16) — otherwise a 16px-tall
@@ -198,10 +198,13 @@ export class PlayerSystem {
     this.sprite.scale.x = this.currentDir === 'left' ? -this.scale : this.scale;
     this.sprite.anchor.x = this.currentDir === 'left' ? 1 : 0;
 
-    this.camera.follow(
-      state.playerPosition.x + this.hitboxW / 2,
-      state.playerPosition.y + this.hitboxH / 2,
-    );
+    const camTargetX = state.playerPosition.x + this.hitboxW / 2;
+    const camTargetY = state.playerPosition.y + this.hitboxH / 2;
+    if (SMOOTH_CAMERA) {
+      this.camera.followSmooth(camTargetX, camTargetY, dt);
+    } else {
+      this.camera.follow(camTargetX, camTargetY);
+    }
     this.syncSpritePosition(state.playerPosition.x, state.playerPosition.y);
   }
 
@@ -255,7 +258,7 @@ export class PlayerSystem {
     this.currentArmorSpriteSheet = targetSheet;
     this.loadingArmorSheet = true;
 
-    const basePath = targetSheet ?? '/sprites/16x16-player/';
+    const basePath = targetSheet ?? '/sprites/entities/player/default/';
     Promise.all([
       this.animationSystem.load('idle', `${basePath}idle.json`),
       this.animationSystem.load('run', `${basePath}run.json`),

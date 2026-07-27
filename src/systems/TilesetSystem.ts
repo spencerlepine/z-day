@@ -29,7 +29,7 @@
  *  - Map chunks declare which tilesets they use; MapSystem calls ensureLoaded()
  *    before rendering, so only the sheets needed for visible maps are fetched.
  *
- * Registry format (src/assets/sprites/tilesets.json):
+ * Registry format (src/assets/sprites/world/map-tiles/tilesets.json):
  *  - name: human-readable tileset label
  *  - image: absolute public path to the packed spritesheet PNG
  *  - tileWidth/tileHeight: pixel size of each tile

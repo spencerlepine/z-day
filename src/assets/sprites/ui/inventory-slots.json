@@ -1,0 +1,8 @@
+{
+  "image": "/sprites/ui/inventory-slots.png",
+  "size": { "w": 32, "h": 16 },
+  "frames": {
+    "inv-slot":          { "x": 0,  "y": 0, "w": 16, "h": 16 },
+    "inv-slot-selected": { "x": 16, "y": 0, "w": 16, "h": 16 }
+  }
+}

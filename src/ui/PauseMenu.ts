@@ -37,12 +37,15 @@ export class PauseMenu {
     const useKey = getKeyForAction('consume');
     const invKey = getKeyForAction('inventory_open');
     const backKey = getKeyForAction('back');
+    const pauseKey = getKeyForAction('pause');
 
     this.overlay.innerHTML = `
       <div class="pause-content">
         <h1 class="pause-title">Z-DAY</h1>
-        <p class="pause-prompt">Press 'P' to play</p>
-        <p class="pause-sub-prompt">Press '${invKey}' to open map</p>
+        <div class="pause-box">
+          <div class="pause-btn">RESUME (${pauseKey})</div>
+          <div class="pause-btn">MAP (${invKey})</div>
+        </div>
         <div class="pause-controls-legend">
           <div class="ctrl-group">
             <div class="ctrl-group-row"><div class="ctrl-btn">▲</div></div>
@@ -59,7 +62,6 @@ export class PauseMenu {
             <div class="ctrl-diamond-bot"><div class="ctrl-btn">${backKey}</div><span class="ctrl-diamond-label">Back</span></div>
           </div>
         </div>
-        <!-- TODO: Add "Export Save" and "Import Save" buttons here (.json file download/upload) -->
         <span class="pause-version">${GAME_VERSION}</span>
       </div>
     `;
@@ -98,21 +100,32 @@ export class PauseMenu {
         letter-spacing: 8px;
         margin: 0;
         color: #fff;
-        text-shadow: 0 0 12px rgba(255, 80, 80, 0.6);
+        -webkit-text-stroke: 3px #000;
+        paint-order: stroke fill;
       }
-      .pause-prompt {
-        font-size: 16px;
-        margin: 0;
-        color: #aaa;
-        animation: pause-blink 1.2s step-end infinite;
+      .pause-box {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 12px 16px;
+        background: #161412 url(/sprites/ui/tactical-background-tile.png) repeat;
+        background-size: 37px 30px;
+        image-rendering: pixelated;
+        border: 3px solid #0f0e06;
+        box-shadow: inset 0 0 0 3px #4a4432;
       }
-      .pause-sub-prompt {
-        font-size: 13px;
-        margin: 0;
-        color: #666;
-      }
-      @keyframes pause-blink {
-        50% { opacity: 0; }
+      .pause-btn {
+        padding: 8px 24px;
+        background: #11100a;
+        border: 3px solid #554b2c;
+        box-shadow: inset 0 0 0 3px #38301c;
+        color: #9b7627;
+        font-family: var(--font-game);
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-align: center;
       }
       .pause-controls-legend {
         display: flex;

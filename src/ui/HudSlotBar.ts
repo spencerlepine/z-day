@@ -105,17 +105,18 @@ export class HudSlotBar {
         .hud-slot {
           width: 40px;
           height: 40px;
-          border: 2px solid #555;
-          background: rgba(0, 0, 0, 0.7);
           display: flex;
           align-items: center;
           justify-content: center;
           position: relative;
           image-rendering: pixelated;
+          background-image: url(/sprites/ui/inventory-slots.png);
+          background-size: 200% 100%;
+          background-position: 0% 0%;
+          background-repeat: no-repeat;
         }
         .hud-slot.active {
-          border-color: #d0d0d0;
-          box-shadow: 0 0 6px #d0d0d0;
+          background-position: 100% 0%;
         }
         .hud-item-icon {
           width: 28px;
@@ -129,8 +130,8 @@ export class HudSlotBar {
         }
         .hud-slot .qty-badge {
           position: absolute;
-          bottom: 1px;
-          right: 2px;
+          bottom: 2px;
+          right: 4px;
           font-size: 9px;
           font-family: var(--font-game);
           color: #fff;
@@ -138,8 +139,8 @@ export class HudSlotBar {
         }
         .hud-slot .slot-key {
           position: absolute;
-          top: 1px;
-          left: 2px;
+          top: 3px;
+          left: 4px;
           font-size: 8px;
           font-family: var(--font-game);
           color: #888;

@@ -216,7 +216,9 @@ function buildPortraitOverlay(): HTMLElement {
     height: 40%;
     z-index: 9999;
     pointer-events: none;
-    background: #1a1a1a;
+    background: #1a1a1a url(/sprites/ui/tactical-background-tile.png) repeat;
+    background-size: 37px 30px;
+    image-rendering: pixelated;
   `;
 
   const { BTN_SIZE, SHOULDER_W, SHOULDER_H, PAD } = computeSizes();

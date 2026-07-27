@@ -21,7 +21,7 @@ interface AtlasData {
 // sibling `.json` (same basename) describing its frames; dropping a new one
 // into these folders registers it automatically — no manifest to maintain.
 const SHEET_MODULES = import.meta.glob<{ default: SheetDef }>(
-  ['/src/assets/sprites/items/*.json', '/src/assets/sprites/world/objects/*.json'],
+  ['/src/assets/sprites/items/*.json', '/src/assets/sprites/world/objects/*.json', '/src/assets/sprites/ui/*.json'],
   { eager: true }
 );
 

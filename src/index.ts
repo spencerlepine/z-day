@@ -277,6 +277,7 @@ async function boot() {
       soundSystem.play(INVENTORY_OPEN_SOUND);
       input.setMode('inventory');
       inventoryMenu.open();
+      hudSlotBar.setVisible(false);
     }
 
     if (inventoryOpen && input.justPressed('inventory_open')) {
@@ -284,6 +285,7 @@ async function boot() {
       soundSystem.play(INVENTORY_CLOSE_SOUND);
       input.setMode('gameplay');
       inventoryMenu.close();
+      hudSlotBar.setVisible(true);
     }
 
     if (inventoryOpen) {

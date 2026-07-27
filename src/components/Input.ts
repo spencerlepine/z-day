@@ -60,7 +60,8 @@ const MAP_KEY_MAP: Record<string, Action> = {
 };
 
 export function getKeyForAction(action: Action): string {
-  for (const [code, act] of Object.entries(ACTION_KEYS)) {
+  const allMaps = { ...ACTION_KEYS, ...SCROLL_KEYS, KeyP: 'pause' as Action };
+  for (const [code, act] of Object.entries(allMaps)) {
     if (act === action) return code.replace('Key', '');
   }
   return '?';

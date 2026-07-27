@@ -14,8 +14,8 @@ import { Input, getKeyForAction } from '../components/Input';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { gameStore } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
-import { showHealPopup } from './HudSlotBar';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
+import { showHealPopup } from './HudSlotBar';
 
 const GRID_COLS = 5;
 const VISIBLE_ROWS = 4;
@@ -197,7 +197,7 @@ export class InventoryMenu {
     const { inventory, equippedSlots, equippedArmor } = state;
     const totalRows = this.getTotalRows();
 
-    let gridHtml = '<div class="inv-grid">';
+    let gridHtml = '<div class="inv-grid-panel"><div class="inv-grid">';
     for (let visRow = 0; visRow < VISIBLE_ROWS; visRow++) {
       const row = visRow + this.scrollOffset;
       for (let col = 0; col < GRID_COLS; col++) {
@@ -220,7 +220,7 @@ export class InventoryMenu {
         }
       }
     }
-    gridHtml += '</div>';
+    gridHtml += '</div></div>';
 
     const canScrollUp = this.scrollOffset > 0;
     const canScrollDown = this.scrollOffset + VISIBLE_ROWS < totalRows;
@@ -296,13 +296,17 @@ export class InventoryMenu {
 
     this.overlay.innerHTML = `
       <div class="inv-hint-bar">[${closeKey}] Close [${useKey}] Use [${equipKey}] Equip [${dropKey}] Drop</div>
-      <div class="inv-main">
-        <div class="inv-left">
-          ${gridHtml}
-          ${scrollIndicator}
-          ${detailsHtml}
+      <div class="inv-content">
+        <div class="inv-main">
+          <div class="inv-left">
+            ${gridHtml}
+            ${scrollIndicator}
+          </div>
+          <div class="inv-right">
+            ${detailsHtml}
+          </div>
         </div>
-        <div class="inv-right">
+        <div class="inv-bottom">
           ${slotsHtml}
         </div>
       </div>
@@ -326,10 +330,15 @@ export class InventoryMenu {
         color: #ddd;
         image-rendering: pixelated;
       }
+      .inv-content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
       .inv-main {
         display: flex;
         align-items: flex-start;
-        justify-content: center;
       }
       .inv-hint-bar {
         font-size: 12px;
@@ -341,13 +350,32 @@ export class InventoryMenu {
         flex-direction: column;
         align-items: center;
         gap: 8px;
-        margin-right: 24px;
+        margin-right: 8px;
       }
       .inv-right {
         display: flex;
         flex-direction: column;
+        align-items: flex-start;
+        margin-left: 8px;
+        background: #181818 url(/sprites/ui/tactical-background-tile.png) repeat;
+        background-size: 37px 30px;
+        image-rendering: pixelated;
+        border: 2px solid #1b1406;
+        outline: 3px solid #464030;
+        outline-offset: -2px;
+        padding: 2px;
+      }
+      .inv-bottom {
+        display: flex;
+        flex-direction: row;
         align-items: center;
-        gap: 4px;
+      }
+      .inv-grid-panel {
+        background: #1d1806;
+        border: 3px solid #1b1406;
+        outline: 3px solid #464030;
+        outline-offset: -2px;
+        padding: 2px;
       }
       .inv-grid {
         display: grid;
@@ -358,16 +386,18 @@ export class InventoryMenu {
       .inv-cell {
         width: 44px;
         height: 44px;
-        border: 2px solid #444;
-        background: rgba(30, 30, 30, 0.9);
         display: flex;
         align-items: center;
         justify-content: center;
         position: relative;
+        image-rendering: pixelated;
+        background-image: url(/sprites/ui/inventory-slots.png);
+        background-size: 200% 100%;
+        background-position: 0% 0%;
+        background-repeat: no-repeat;
       }
       .inv-cell.cursor {
-        border-color: #d0d0d0;
-        background: rgba(180, 180, 180, 0.25);
+        background-position: 100% 0%;
       }
       .item-icon {
         width: 28px;
@@ -405,12 +435,9 @@ export class InventoryMenu {
         height: 12px;
       }
       .inv-details {
-        border: 1px solid #555;
         padding: 6px 10px;
         min-height: 50px;
-        max-width: 228px;
-        width: 228px;
-        background: rgba(20, 20, 20, 0.9);
+        width: 180px;
         word-wrap: break-word;
         align-self: flex-start;
       }
@@ -439,33 +466,30 @@ export class InventoryMenu {
       }
       .inv-slots-panel {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         gap: 4px;
       }
       .inv-armor-divider {
-        height: 8px;
+        width: 8px;
       }
       .inv-slot-entry {
         width: 44px;
         height: 44px;
-        border: 2px solid #555;
-        background: rgba(30, 30, 30, 0.9);
         display: flex;
         align-items: center;
         justify-content: center;
         position: relative;
+        image-rendering: pixelated;
+        background-image: url(/sprites/ui/inventory-slots.png);
+        background-size: 200% 100%;
+        background-position: 0% 0%;
+        background-repeat: no-repeat;
       }
       .inv-slot-entry.active {
-        border-color: #d0d0d0;
-        box-shadow: 0 0 4px #d0d0d0;
-      }
-      .inv-slot-entry.armor-slot {
-        border-color: #555;
-        background: rgba(30, 30, 30, 0.9);
+        background-position: 100% 0%;
       }
       .inv-slot-entry.armor-slot.active {
-        border-color: #d0d0d0;
-        box-shadow: 0 0 4px #d0d0d0;
+        background-position: 100% 0%;
       }
       .armor-silhouette {
         width: 20px;

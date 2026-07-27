@@ -21,7 +21,7 @@ export interface AnimationSet {
 export class AnimationSystem {
   private sets = new Map<string, AnimationSet>();
   private states = new Map<string, { animation: string; setName: string; elapsed: number; frameIndex: number }>();
-  private frameDuration = 0.12;
+  private frameDuration = 0.10;
 
   async load(name: string, jsonPath: string) {
     const response = await fetch(jsonPath);

@@ -17,6 +17,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { GAME_VERSION, RESET_GAME_STORE_ON_VERSION_BUMP } from '../constants';
 
 export interface InventorySlot {
   itemId: string;
@@ -45,6 +46,7 @@ export enum MapObjectState {
 }
 
 export interface GameState {
+  version: string;
   health: number;
   maxHealth: number;
   currentMap: string;
@@ -87,6 +89,7 @@ export interface GameState {
 export const gameStore = createStore<GameState>()(
   persist(
     (set, get) => ({
+      version: GAME_VERSION,
       health: PLAYER_STATS.health,
       maxHealth: PLAYER_STATS.health,
       currentMap: 'test_map_0_0',
@@ -383,6 +386,19 @@ export const gameStore = createStore<GameState>()(
 
           delete persisted.interactedEntities;
         }
+
+        if (RESET_GAME_STORE_ON_VERSION_BUMP && persisted.version !== GAME_VERSION) {
+          console.log(`[DEV] Version bumped (${persisted.version ?? 'none'} → ${GAME_VERSION}): reset inventory & world state`);
+          persisted.version = GAME_VERSION;
+          persisted.inventory = DEV_TESTING_INVENTORY;
+          persisted.equippedSlots = [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE];
+          persisted.equippedArmor = null;
+          persisted.maxHealth = PLAYER_STATS.health;
+          persisted.mapObjectDurabilities = {};
+          persisted.mapObjectStates = {};
+          persisted.placedObjects = {};
+        }
+
         return persisted;
       },
     }

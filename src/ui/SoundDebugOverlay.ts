@@ -18,7 +18,7 @@ export class SoundDebugOverlay {
         'z-index:9999',
         'overflow:visible',
       ].join(';');
-      document.body.appendChild(div);
+      (document.getElementById('game-container') || document.body).appendChild(div);
       this.container = div;
     }
     return this.container;

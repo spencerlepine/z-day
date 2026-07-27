@@ -24,7 +24,7 @@ export class MapMenu {
     this.overlay.id = 'map-overlay';
     this.overlay.style.display = 'none';
     this.injectStyles();
-    document.body.appendChild(this.overlay);
+    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
   }
 
   open() {

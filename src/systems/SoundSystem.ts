@@ -19,9 +19,20 @@ export const SOUND_CONFIG = {
 export class SoundSystem {
   private cache = new Map<string, Howl>();
   private playing = new Set<string>();
+  private unlocked = false;
+
+  constructor() {
+    const unlock = () => {
+      this.unlocked = true;
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+    };
+    document.addEventListener('pointerdown', unlock);
+    document.addEventListener('keydown', unlock);
+  }
 
   play(path: string | null) {
-    if (!path) return;
+    if (!path || !this.unlocked) return;
     const howl = this.getOrLoad(path);
     const id = howl.play();
     howl.volume(SOUND_CONFIG.masterVolume, id);
@@ -29,7 +40,7 @@ export class SoundSystem {
   }
 
   playAt(path: string | null, worldX: number, worldY: number) {
-    if (!path) return;
+    if (!path || !this.unlocked) return;
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
@@ -49,7 +60,7 @@ export class SoundSystem {
   }
 
   playAtOnce(path: string | null, worldX: number, worldY: number, key: string) {
-    if (!path || this.playing.has(key)) return;
+    if (!path || !this.unlocked || this.playing.has(key)) return;
     this.playing.add(key);
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;

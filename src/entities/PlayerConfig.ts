@@ -10,7 +10,7 @@ export const PLAYER_STATS = {
   attackRadius: 1.5,
   attackCooldown: 0.5,
   damage: 25,
-  speed: 1,
+  speed: 0.75,
   hitboxW: 12,
   hitboxH: 14,
   hitboxOffsetX: 6,

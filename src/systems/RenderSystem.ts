@@ -18,15 +18,24 @@ export class RenderSystem {
   }
 
   async init(canvas: HTMLCanvasElement) {
+    const container = canvas.parentElement!;
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
     await this.app.init({
       canvas,
-      resizeTo: window,
+      width: w,
+      height: h,
       backgroundColor: 0x1a1a2e,
       antialias: false,
       resolution: 1,
       powerPreference: 'high-performance',
+      resizeTo: container,
     });
     canvas.style.imageRendering = 'pixelated';
     this.stage = this.app.stage;
+  }
+
+  resize() {
+    this.app.resize();
   }
 }

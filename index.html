@@ -5,13 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Z-Day</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Z-Day" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <div id="loading-screen">
-    <div class="loading-bar"><div class="loading-fill"></div></div>
+  <div id="game-container">
+    <div id="loading-screen">
+      <div class="loading-bar"><div class="loading-fill"></div></div>
+    </div>
+    <canvas id="game-canvas"></canvas>
   </div>
-  <canvas id="game-canvas"></canvas>
   <script type="module" src="/src/index.ts"></script>
 </body>
 </html>

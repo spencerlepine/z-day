@@ -29,7 +29,7 @@ export function showHealPopup(amount: number) {
     z-index: 300;
     animation: heal-float 0.8s ease-out forwards;
   `;
-  document.body.appendChild(el);
+  (document.getElementById('game-container') || document.body).appendChild(el);
   setTimeout(() => el.remove(), 800);
 }
 
@@ -56,7 +56,7 @@ export function showWarningPopup(message: string) {
     z-index: 300;
     animation: warn-float 1.2s ease-out forwards;
   `;
-  document.body.appendChild(el);
+  (document.getElementById('game-container') || document.body).appendChild(el);
   setTimeout(() => { el.remove(); warningPopupActive = false; }, 1200);
 }
 
@@ -155,7 +155,7 @@ export class HudSlotBar {
       this.slots.push(slot);
     }
 
-    document.body.appendChild(this.container);
+    (document.getElementById('game-container') || document.body).appendChild(this.container);
     this.render();
   }
 

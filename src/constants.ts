@@ -16,3 +16,5 @@ export const CAMERA_MAX_LAG = 4;
 // Intensity is the max displacement in world units; duration is in seconds.
 export const CAMERA_SHAKE_INTENSITY = 3;
 export const CAMERA_SHAKE_DURATION = 0.3;
+
+export const GAME_VERSION = 'v0.1.1';

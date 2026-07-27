@@ -52,6 +52,7 @@ import { gameStore } from './state/gameStore';
 import { DEBUG_MODE, SCALE, TILE_SIZE } from './constants';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 import { spriteAtlas } from './systems/SpriteAtlas';
+import { initMobileTouchOverlay } from './ui/MobileTouchOverlay';
 
 function unlockAudio() {
   if (Howler.ctx && Howler.ctx.state === 'suspended') {
@@ -379,6 +380,12 @@ async function boot() {
     requestAnimationFrame(gameLoop);
   }
 
+  window.addEventListener('resize', () => {
+    renderer.resize();
+    camera.viewportWidth = renderer.app.screen.width / SCALE;
+    camera.viewportHeight = renderer.app.screen.height / SCALE;
+  });
+
   const loadingScreen = document.getElementById('loading-screen');
   if (loadingScreen) {
     loadingScreen.classList.add('hidden');
@@ -389,4 +396,5 @@ async function boot() {
   requestAnimationFrame(gameLoop);
 }
 
+initMobileTouchOverlay();
 boot();

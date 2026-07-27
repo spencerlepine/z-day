@@ -3,6 +3,7 @@
  * Toggled by pressing P. While open the game loop is frozen.
  */
 import { getKeyForAction } from '../components/Input';
+import { GAME_VERSION } from '../constants';
 
 export class PauseMenu {
   private overlay: HTMLDivElement;
@@ -13,7 +14,7 @@ export class PauseMenu {
     this.overlay.id = 'pause-overlay';
     this.overlay.style.display = 'none';
     this.injectStyles();
-    document.body.appendChild(this.overlay);
+    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
     this.render();
   }
 
@@ -58,6 +59,7 @@ export class PauseMenu {
             <div class="ctrl-diamond-bot"><div class="ctrl-btn">${backKey}</div><span class="ctrl-diamond-label">Back</span></div>
           </div>
         </div>
+        <span class="pause-version">${GAME_VERSION}</span>
       </div>
     `;
   }
@@ -65,6 +67,14 @@ export class PauseMenu {
   private injectStyles() {
     const style = document.createElement('style');
     style.textContent = `
+      .pause-version {
+        position: fixed;
+        bottom: 12px;
+        right: 16px;
+        font-size: 11px;
+        color: #444;
+        pointer-events: none;
+      }
       #pause-overlay {
         position: fixed;
         inset: 0;

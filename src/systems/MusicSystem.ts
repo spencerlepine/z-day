@@ -35,15 +35,43 @@ export class MusicSystem {
   private ambientSounds: string[] = [];
   private ambientTimer: ReturnType<typeof setTimeout> | null = null;
 
+  private unlocked = false;
+  private pendingMusic: string | null = null;
+  private pendingAmbient: string[] = [];
+
   constructor() {
     _instance = this;
+    this.waitForGesture();
+  }
+
+  private waitForGesture() {
+    const unlock = () => {
+      this.unlocked = true;
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+      if (this.pendingMusic !== null) {
+        this.playMusic(this.pendingMusic);
+        this.pendingMusic = null;
+      }
+      if (this.pendingAmbient.length > 0) {
+        this.setAmbientSounds(this.pendingAmbient);
+        this.pendingAmbient = [];
+      }
+    };
+    document.addEventListener('pointerdown', unlock);
+    document.addEventListener('keydown', unlock);
   }
 
   // --- Music layer (loops forever) ---
 
   playMusic(path: string | null) {
     if (!path) {
+      this.pendingMusic = null;
       this.stopMusic();
+      return;
+    }
+    if (!this.unlocked) {
+      this.pendingMusic = path;
       return;
     }
     if (this.musicAmbient?.path === path) return;
@@ -87,6 +115,10 @@ export class MusicSystem {
   // --- Ambient sound layer (intermittent random playback) ---
 
   setAmbientSounds(paths: string[]) {
+    if (!this.unlocked) {
+      this.pendingAmbient = paths;
+      return;
+    }
     this.stopAmbientSounds();
     this.ambientSounds = paths;
     if (paths.length > 0) {

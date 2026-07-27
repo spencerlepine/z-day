@@ -41,7 +41,7 @@ export class TransitionSystem {
       opacity: 0; pointer-events: none; z-index: 150;
       transition: opacity 400ms ease;
     `;
-    document.body.appendChild(this.overlay);
+    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
 
     this.locationLabel = document.createElement('div');
     this.locationLabel.id = 'transition-location';
@@ -54,7 +54,7 @@ export class TransitionSystem {
       text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
       opacity: 0; transition: opacity 300ms ease;
     `;
-    document.body.appendChild(this.locationLabel);
+    (document.getElementById('game-container') || document.body).appendChild(this.locationLabel);
   }
 
   async transition(

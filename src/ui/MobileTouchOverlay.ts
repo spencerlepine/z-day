@@ -1,0 +1,295 @@
+const HOME_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
+
+interface BtnDef {
+  label: string;
+  code: string;
+  html?: string;
+  w: number;
+  h: number;
+  round?: boolean;
+}
+
+// Tweak these to scale the overlay per orientation
+const SCALE_LANDSCAPE = 14;  // unit: vh (scales with screen height)
+const SCALE_PORTRAIT = 14;  // unit: vw (scales with screen width)
+
+function computeSizes() {
+  const landscape = window.innerWidth > window.innerHeight;
+  const scale = landscape ? SCALE_LANDSCAPE : SCALE_PORTRAIT;
+  const base = landscape
+    ? scale * window.innerHeight / 100
+    : scale * window.innerWidth / 100;
+
+  const BTN_SIZE = base;
+  const SHOULDER_W = base * 1.45;
+  const SHOULDER_H = base * 0.8;
+  const PAD = base * 0.4;
+  return { BTN_SIZE, SHOULDER_W, SHOULDER_H, PAD };
+}
+
+function makeBtnDefs() {
+  const { BTN_SIZE, SHOULDER_W, SHOULDER_H } = computeSizes();
+
+  const DPAD_BUTTONS: BtnDef[] = [
+    { label: '↑', code: 'ArrowUp', w: BTN_SIZE, h: BTN_SIZE, round: true },
+    { label: '↓', code: 'ArrowDown', w: BTN_SIZE, h: BTN_SIZE, round: true },
+    { label: '←', code: 'ArrowLeft', w: BTN_SIZE, h: BTN_SIZE, round: true },
+    { label: '→', code: 'ArrowRight', w: BTN_SIZE, h: BTN_SIZE, round: true },
+  ];
+
+  const ACTION_BUTTONS: BtnDef[] = [
+    { label: 'W', code: 'KeyW', w: BTN_SIZE, h: BTN_SIZE, round: true },
+    { label: 'X', code: 'KeyX', w: BTN_SIZE, h: BTN_SIZE, round: true },
+    { label: 'D', code: 'KeyD', w: BTN_SIZE, h: BTN_SIZE, round: true },
+    { label: 'A', code: 'KeyA', w: BTN_SIZE, h: BTN_SIZE, round: true },
+  ];
+
+  const LZ_BTN: BtnDef = { label: 'LZ', code: 'KeyQ', w: SHOULDER_W, h: SHOULDER_H };
+  const RZ_BTN: BtnDef = { label: 'RZ', code: 'KeyE', w: SHOULDER_W, h: SHOULDER_H };
+  const PAUSE_BTN: BtnDef = { label: '', code: 'KeyP', html: HOME_ICON, w: BTN_SIZE, h: BTN_SIZE, round: true };
+
+  return { DPAD_BUTTONS, ACTION_BUTTONS, LZ_BTN, RZ_BTN, PAUSE_BTN };
+}
+
+function isMobile(): boolean {
+  const userAgent = window.navigator.userAgent;
+  const isMobileDevice = /iPad|iPhone|iPod|android|webOS/i.test(userAgent);
+  return isMobileDevice;
+}
+
+function isLandscape(): boolean {
+  return window.innerWidth > window.innerHeight;
+}
+
+function makeButton(def: BtnDef): HTMLButtonElement {
+  const el = document.createElement('button');
+  if (def.html) {
+    el.innerHTML = def.html;
+  } else {
+    el.textContent = def.label;
+  }
+  el.style.cssText = `
+    position: absolute;
+    width: ${def.w}px;
+    height: ${def.h}px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: ${def.round ? '50%' : '6px'};
+    font-size: 14px;
+    font-weight: bold;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+  `;
+
+  const dispatch = (type: 'keydown' | 'keyup') => {
+    window.dispatchEvent(new KeyboardEvent(type, { code: def.code, bubbles: true }));
+  };
+
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); dispatch('keydown'); });
+  el.addEventListener('pointerup', (e) => { e.preventDefault(); dispatch('keyup'); });
+  el.addEventListener('pointerleave', (e) => { e.preventDefault(); dispatch('keyup'); });
+
+  return el;
+}
+
+function placeDpad(container: HTMLElement, cx: number, cy: number) {
+  const { BTN_SIZE, PAD } = computeSizes();
+  const { DPAD_BUTTONS } = makeBtnDefs();
+  const [up, down, left, right] = DPAD_BUTTONS;
+  const positions = [
+    { def: up, x: cx - BTN_SIZE / 2, y: cy - BTN_SIZE - PAD / 2 },
+    { def: down, x: cx - BTN_SIZE / 2, y: cy + PAD / 2 },
+    { def: left, x: cx - BTN_SIZE - PAD / 2, y: cy - BTN_SIZE / 2 },
+    { def: right, x: cx + PAD / 2, y: cy - BTN_SIZE / 2 },
+  ];
+  for (const { def, x, y } of positions) {
+    const el = makeButton(def);
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    container.appendChild(el);
+  }
+}
+
+function placeActions(container: HTMLElement, cx: number, cy: number) {
+  const { BTN_SIZE, PAD } = computeSizes();
+  const { ACTION_BUTTONS } = makeBtnDefs();
+  const [w, x, d, a] = ACTION_BUTTONS;
+  const positions = [
+    { def: w, x: cx - BTN_SIZE / 2, y: cy - BTN_SIZE - PAD / 2 },
+    { def: x, x: cx - BTN_SIZE / 2, y: cy + PAD / 2 },
+    { def: a, x: cx - BTN_SIZE - PAD / 2, y: cy - BTN_SIZE / 2 },
+    { def: d, x: cx + PAD / 2, y: cy - BTN_SIZE / 2 },
+  ];
+  for (const { def, x, y } of positions) {
+    const el = makeButton(def);
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    container.appendChild(el);
+  }
+}
+
+function buildLandscapeOverlay(): HTMLElement {
+  const overlay = document.createElement('div');
+  overlay.id = 'mobile-touch-overlay';
+  overlay.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    pointer-events: none;
+  `;
+
+  const { BTN_SIZE, SHOULDER_W, SHOULDER_H, PAD } = computeSizes();
+  const { LZ_BTN, RZ_BTN, PAUSE_BTN } = makeBtnDefs();
+
+  const EDGE_PAD = PAD;
+  const BOTTOM_PAD = PAD;
+  const CLUSTER_W = BTN_SIZE * 2 + PAD;
+  const CLUSTER_H = BTN_SIZE * 2 + PAD + SHOULDER_H + PAD;
+
+  // D-pad cluster — bottom left, pinned to left edge
+  const dpadWrapper = document.createElement('div');
+  dpadWrapper.style.cssText = `
+    position: absolute;
+    left: ${EDGE_PAD}px;
+    bottom: ${BOTTOM_PAD}px;
+    width: ${CLUSTER_W}px;
+    height: ${CLUSTER_H}px;
+    pointer-events: none;
+  `;
+  const dpadCenterX = CLUSTER_W / 2;
+  const dpadCenterY = SHOULDER_H + PAD + BTN_SIZE;
+  placeDpad(dpadWrapper, dpadCenterX, dpadCenterY);
+  const lzEl = makeButton(LZ_BTN);
+  lzEl.style.left = `${(CLUSTER_W - SHOULDER_W) / 2}px`;
+  lzEl.style.top = '0px';
+  dpadWrapper.appendChild(lzEl);
+  overlay.appendChild(dpadWrapper);
+
+  // Action cluster — bottom right, pinned to right edge
+  const actWrapper = document.createElement('div');
+  actWrapper.style.cssText = `
+    position: absolute;
+    right: ${EDGE_PAD}px;
+    bottom: ${BOTTOM_PAD}px;
+    width: ${CLUSTER_W}px;
+    height: ${CLUSTER_H}px;
+    pointer-events: none;
+  `;
+  const actCenterX = CLUSTER_W / 2;
+  const actCenterY = SHOULDER_H + PAD + BTN_SIZE;
+  placeActions(actWrapper, actCenterX, actCenterY);
+  const rzEl = makeButton(RZ_BTN);
+  rzEl.style.left = `${(CLUSTER_W - SHOULDER_W) / 2}px`;
+  rzEl.style.top = '0px';
+  actWrapper.appendChild(rzEl);
+  overlay.appendChild(actWrapper);
+
+  // Pause — top right
+  const pauseEl = makeButton(PAUSE_BTN);
+  pauseEl.style.right = `${PAD}px`;
+  pauseEl.style.top = `${PAD}px`;
+  overlay.appendChild(pauseEl);
+
+  return overlay;
+}
+
+function buildPortraitOverlay(): HTMLElement {
+  // Only covers the bottom 40% — does NOT overlap the game canvas
+  const controlPanel = document.createElement('div');
+  controlPanel.id = 'mobile-touch-overlay';
+  controlPanel.style.cssText = `
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40%;
+    z-index: 9999;
+    pointer-events: none;
+    background: #1a1a1a;
+  `;
+
+  const { BTN_SIZE, SHOULDER_W, SHOULDER_H, PAD } = computeSizes();
+  const { LZ_BTN, RZ_BTN, PAUSE_BTN } = makeBtnDefs();
+  const panelWidth = window.innerWidth;
+
+  // Pause — top center of control panel
+  const pauseEl = makeButton(PAUSE_BTN);
+  pauseEl.style.left = '50%';
+  pauseEl.style.top = `${PAD}px`;
+  pauseEl.style.transform = 'translateX(-50%)';
+  controlPanel.appendChild(pauseEl);
+
+  // D-pad — left side of panel
+  const dpadCx = panelWidth * 0.22;
+  const lzBottom = SHOULDER_H + PAD + SHOULDER_H;
+  const dpadCy = lzBottom + PAD + BTN_SIZE + PAD / 2;
+  placeDpad(controlPanel, dpadCx, dpadCy);
+
+  // LZ — above d-pad
+  const lzEl = makeButton(LZ_BTN);
+  lzEl.style.left = `${dpadCx - SHOULDER_W / 2}px`;
+  lzEl.style.top = `${SHOULDER_H + PAD}px`;
+  controlPanel.appendChild(lzEl);
+
+  // Action buttons — right side of panel
+  const actCx = panelWidth * 0.78;
+  const actCy = dpadCy;
+  placeActions(controlPanel, actCx, actCy);
+
+  // RZ — above actions
+  const rzEl = makeButton(RZ_BTN);
+  rzEl.style.left = `${actCx - SHOULDER_W / 2}px`;
+  rzEl.style.top = `${SHOULDER_H + PAD}px`;
+  controlPanel.appendChild(rzEl);
+
+  return controlPanel;
+}
+
+function applyCanvasLayout(): void {
+  const container = document.getElementById('game-container');
+  if (!container) return;
+
+  if (isLandscape()) {
+    container.style.height = '100%';
+  } else {
+    container.style.height = '60%';
+  }
+}
+
+export function initMobileTouchOverlay(): void {
+  if (!isMobile()) return;
+
+  applyCanvasLayout();
+
+  let overlay = isLandscape() ? buildLandscapeOverlay() : buildPortraitOverlay();
+  document.body.appendChild(overlay);
+
+  let lastLandscape = isLandscape();
+  let resizing = false;
+
+  window.addEventListener('resize', () => {
+    if (resizing) return;
+    const nowLandscape = isLandscape();
+    if (nowLandscape === lastLandscape) return;
+    lastLandscape = nowLandscape;
+    resizing = true;
+
+    overlay.remove();
+    applyCanvasLayout();
+    overlay = nowLandscape ? buildLandscapeOverlay() : buildPortraitOverlay();
+    document.body.appendChild(overlay);
+
+    resizing = false;
+  });
+}

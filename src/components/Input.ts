@@ -9,6 +9,8 @@
  * LZ (KeyQ): scroll slot left
  * RZ (KeyE): scroll slot right
  */
+import { DEBUG_MODE } from '../constants';
+
 export type Action = 'up' | 'down' | 'left' | 'right'
   | 'attack' | 'consume' | 'inventory_open' | 'back' | 'pause' | 'slot_left' | 'slot_right';
 
@@ -98,12 +100,18 @@ export class Input {
         }
         this.activeActions.add(action);
       }
+      if (DEBUG_MODE && action) {
+        console.log(`[DEBUG] keydown: ${e.code} → action:${action}  (mode:${this.mode})`);
+      }
     });
 
     window.addEventListener('keyup', (e) => {
       const allActions = [GAMEPLAY_KEY_MAP[e.code], INVENTORY_KEY_MAP[e.code], PAUSE_KEY_MAP[e.code], DIALOG_KEY_MAP[e.code], MAP_KEY_MAP[e.code]];
       for (const action of allActions) {
         if (action) this.activeActions.delete(action);
+      }
+      if (DEBUG_MODE && ARROW_KEYS[e.code]) {
+        console.log(`[DEBUG] keyup: ${e.code}`);
       }
     });
   }

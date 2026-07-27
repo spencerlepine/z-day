@@ -1,6 +1,6 @@
 export const TILE_SIZE = 16;
 export const SCALE = 2;
-export const DEBUG_MODE = false;
+export const DEBUG_MODE = true;
 
 // Smooth camera follow — when true, the camera eases toward the player instead of
 // snapping 1:1, giving a short "catch-up" buffer where the player can start moving

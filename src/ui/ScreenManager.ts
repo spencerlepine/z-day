@@ -270,6 +270,7 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 ```
 */
 import { Howl } from 'howler';
+import { DEBUG_MODE } from '../constants';
 
 export enum ScreenId {
   TITLE = 'title',
@@ -351,13 +352,16 @@ export class ScreenManager {
     this.transitionBackgroundTrack(id);
     const screen = this.screens.get(id);
     if (screen) screen.show();
+    this.logTransition(prev, id);
     this.onChange?.(prev, id);
   }
 
   pushOverlay(id: ScreenId) {
+    const prev = this.getActive();
     this.overlayStack.push(id);
     this.playOpenSound(id);
     this.screens.get(id)?.show();
+    this.logTransition(prev, id);
     this.onChange?.(this.activeScreen, id);
   }
 
@@ -367,7 +371,10 @@ export class ScreenManager {
       this.playCloseSound(id);
       this.screens.get(id)?.hide();
       const top = this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
-      if (top) this.onChange?.(id, top);
+      if (top) {
+        this.logTransition(id, top);
+        this.onChange?.(id, top);
+      }
     }
     return id ?? null;
   }
@@ -377,7 +384,13 @@ export class ScreenManager {
       const id = this.overlayStack.pop()!;
       this.playCloseSound(id);
       this.screens.get(id)?.hide();
+      const top = this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
+      if (top) this.logTransition(id, top);
     }
+  }
+
+  private logTransition(from: ScreenId | null, to: ScreenId) {
+    if (DEBUG_MODE) console.log(`[DEBUG] screen: ${from ?? 'none'} → ${to}`);
   }
 
   getActive(): ScreenId | null {

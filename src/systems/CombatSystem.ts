@@ -13,7 +13,7 @@ import { Container, Graphics } from 'pixi.js';
 import { Input } from '../components/Input';
 import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { ITEM_REGISTRY, ItemId, WeaponType, ThrowType } from '../entities/ItemRegistry';
-import { EnemyState } from '../entities/Enemy';
+import { Enemy, EnemyState } from '../entities/Enemy';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
@@ -51,6 +51,9 @@ export class CombatSystem {
   private debugRangeCircle: Graphics | null = null;
   private debugRayLine: Graphics | null = null;
   private rayLineFadeTimer = 0;
+  // Play-test debug logging — player health is damaged from several systems
+  // (enemy melee, explosions, barbwire), so watch the store value centrally.
+  private debugLastHealth = -1;
 
   constructor(
     input: Input,
@@ -97,6 +100,32 @@ export class CombatSystem {
     this.dustSystem = dustSystem;
   }
 
+  private logDebugPlayerDamage() {
+    const health = gameStore.getState().health;
+    if (this.debugLastHealth < 0) {
+      this.debugLastHealth = health;
+      return;
+    }
+    if (health < this.debugLastHealth) {
+      console.log(`[DEBUG] player took damage: ${this.debugLastHealth - health} (hp:${this.debugLastHealth}→${health})`);
+    }
+    this.debugLastHealth = health;
+  }
+
+  /** Play-test debug log for a landed player hit. Call before `takeDamage`. */
+  private logDebugPlayerHit(enemy: { typeName: string; health: number }, damage: number) {
+    if (!DEBUG_MODE) return;
+    console.log(`[DEBUG] player attacked: ${enemy.typeName} (hp:${enemy.health}→${enemy.health - damage})`);
+  }
+
+  /** Play-test debug log for an enemy death. Call after `killEnemy`. */
+  private logDebugEnemyKilled(enemy: Enemy) {
+    if (!DEBUG_MODE) return;
+    const tileX = Math.floor(enemy.centerX / TILE_SIZE);
+    const tileY = Math.floor(enemy.centerY / TILE_SIZE);
+    console.log(`[DEBUG] enemy killed: ${enemy.typeName} at tile:(${tileX},${tileY})`);
+  }
+
   private maybeSpawnEnemyBlood(centerX: number, centerY: number) {
     if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
       this.bloodSystem.spawnOnEnemy(centerX, centerY);
@@ -125,7 +154,10 @@ export class CombatSystem {
       this.performPlayerAttack();
     }
 
-    if (DEBUG_MODE) this.updateDebugVisuals(dt);
+    if (DEBUG_MODE) {
+      this.updateDebugVisuals(dt);
+      this.logDebugPlayerDamage();
+    }
 
     // Death is handled by the game loop / DeathUI screen now
     // const state = gameStore.getState();
@@ -205,11 +237,13 @@ export class CombatSystem {
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= radius) {
+        this.logDebugPlayerHit(enemy, state.getEquippedDamage());
         const dead = enemy.takeDamage(state.getEquippedDamage());
         this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
         this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
         if (dead) {
           const killed = this.enemySystem.killEnemy(i);
+          this.logDebugEnemyKilled(killed);
           this.itemSystem.dropEnemyLoot(killed);
         }
       }
@@ -399,11 +433,13 @@ export class CombatSystem {
     const sortedIndices = Array.from(hitIndices).sort((a, b) => b - a);
     for (const i of sortedIndices) {
       const enemy = enemies[i];
+      this.logDebugPlayerHit(enemy, damage);
       const dead = enemy.takeDamage(damage);
       this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
       this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
       if (dead) {
         const killed = this.enemySystem.killEnemy(i);
+        this.logDebugEnemyKilled(killed);
         this.itemSystem.dropEnemyLoot(killed);
       }
     }

@@ -11,7 +11,7 @@ import { Container, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
 import { AABB } from '../components/Physics';
-import { TILE_SIZE } from '../constants';
+import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { DestroyedBehavior, InteractAction, INTERACTABLE_DEFS, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { MapObjectState, gameStore } from '../state/gameStore';
@@ -157,6 +157,9 @@ export class InteractableSystem {
           if (def.unableToInteractText) {
             showWarningPopup(def.unableToInteractText);
           }
+          if (DEBUG_MODE) {
+            console.log(`[DEBUG] interact blocked: ${entry.instance.type} (id:${entry.instance.id}) → requires ${def.requiresInventory}${def.requiresEquipped ? ' equipped' : ''}`);
+          }
           continue;
         }
         this.damageToMinState(entry, def);
@@ -176,6 +179,9 @@ export class InteractableSystem {
       } else if (def.interactAction === InteractAction.DIALOG && this.input.justPressed('attack')) {
         const pages = entry.instance.dialog?.pages ?? [];
         const image = entry.instance.dialog?.image;
+        if (DEBUG_MODE) {
+          console.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → dialog opened`);
+        }
         this.onDialog?.(pages, image);
         return;
       }
@@ -200,6 +206,11 @@ export class InteractableSystem {
     if (damage <= 0) return;
 
     const newState = store.damageMapObject(entry.mapId, entry.instance.id, damage, def.durability);
+    if (DEBUG_MODE) {
+      // Doors/gates open (collider removed); everything else is smashed apart.
+      const result = def.removesColliderOnDamage ? 'opened' : 'smashed';
+      console.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → ${result}`);
+    }
     this.soundSystem.play(def.interactSound);
     this.applyStateChange(entry, def, newState);
   }

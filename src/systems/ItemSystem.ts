@@ -21,7 +21,7 @@ import { SoundSystem } from './SoundSystem';
 import { gameStore } from '../state/gameStore';
 import { Enemy } from '../entities/Enemy';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
-import { TILE_SIZE } from '../constants';
+import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { showWarningPopup } from '../ui/HudSlotBar';
 import { InteractableSystem } from './InteractableSystem';
 import { PlacingSystem } from './PlacingSystem';
@@ -84,6 +84,13 @@ export class ItemSystem {
       this.spawnGroundItem(drops[i].itemId, drops[i].quantity, pos.x, pos.y);
     }
 
+    if (DEBUG_MODE) {
+      const tileX = Math.floor(enemy.centerX / TILE_SIZE);
+      const tileY = Math.floor(enemy.centerY / TILE_SIZE);
+      const summary = drops.map(d => `${d.itemId}x${d.quantity}`).join(', ');
+      console.log(`[DEBUG] loot dropped: ${summary} at tile:(${tileX},${tileY})`);
+    }
+
     this.soundSystem.play('/sfx/inventory/item-drop.wav');
   }
 
@@ -102,6 +109,7 @@ export class ItemSystem {
 
       const pos = this.findValidDropPosition(cx, cy, dropped);
       this.spawnGroundItem(slot.itemId, slot.quantity, pos.x, pos.y);
+      if (DEBUG_MODE) console.log(`[DEBUG] item drop: ${slot.itemId}`);
       dropped++;
     }
 
@@ -112,6 +120,7 @@ export class ItemSystem {
   }
 
   spawnDrop(itemId: string, quantity: number, x: number, y: number) {
+    if (DEBUG_MODE) console.log(`[DEBUG] item drop: ${itemId}`);
     const pos = this.findValidDropPosition(x, y, 0);
     this.spawnGroundItem(itemId, quantity, pos.x, pos.y);
     this.soundSystem.play('/sfx/inventory/item-drop.wav');
@@ -149,6 +158,9 @@ export class ItemSystem {
     const success = state.addToInventory(closest.itemId, closest.quantity);
 
     if (success) {
+      if (DEBUG_MODE) {
+        console.log(`[DEBUG] item pickup: ${closest.itemId} x${closest.quantity}`);
+      }
       this.worldContainer.removeChild(closest.sprite);
       this.groundItems.splice(this.groundItems.indexOf(closest), 1);
       this.soundSystem.play('/sfx/inventory/cloth.wav');

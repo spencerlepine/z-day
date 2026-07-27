@@ -11,6 +11,7 @@
  * Pressing X on an empty inventory cell unequips the currently highlighted slot.
  */
 import { Input, getKeyForAction } from '../components/Input';
+import { DEBUG_MODE } from '../constants';
 import { ITEM_REGISTRY, Rarity, WeaponType } from '../entities/ItemRegistry';
 import { gameStore } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
@@ -62,6 +63,7 @@ export class InventoryMenu {
     this.overlay.style.display = 'flex';
     this.slotCursor = gameStore.getState().activeSlotIndex;
     this.render();
+    if (DEBUG_MODE) this.logCursors();
   }
 
   close() {
@@ -81,6 +83,10 @@ export class InventoryMenu {
 
   update() {
     if (!this.isOpen) return;
+
+    const prevCol = this.cursorCol;
+    const prevRow = this.cursorRow;
+    const prevSlotCursor = this.slotCursor;
 
     const totalRows = this.getTotalRows();
 
@@ -123,6 +129,10 @@ export class InventoryMenu {
     const state = gameStore.getState();
     const slot = state.inventory[slotIndex];
 
+    if (DEBUG_MODE && (this.cursorCol !== prevCol || this.cursorRow !== prevRow || this.slotCursor !== prevSlotCursor)) {
+      this.logCursors();
+    }
+
     if (this.input.justPressed('attack')) {
       if (slot) {
         const def = ITEM_REGISTRY[slot.itemId];
@@ -130,18 +140,27 @@ export class InventoryMenu {
           if (isArmorItem(slot.itemId)) {
             state.equipArmor(slot.itemId);
             this.soundSystem.play(InventoryMenu.EQUIP_ARMOR_SOUND);
+            if (DEBUG_MODE) console.log(`[DEBUG] inventory equip armor: ${slot.itemId}`);
           } else {
             state.equipToSlot(slot.itemId);
             this.soundSystem.play(InventoryMenu.EQUIP_SOUND);
+            if (DEBUG_MODE) {
+              // equipToSlot targets activeSlotIndex, which only tracks slotCursor
+              // positions 0-4 — parking the cursor on armor leaves it unchanged.
+              const after = gameStore.getState();
+              console.log(`[DEBUG] inventory equip: ${slot.itemId} → slot:${after.activeSlotIndex} (slots:[${after.equippedSlots.map((s) => s ?? '-').join(',')}])`);
+            }
           }
         }
       } else {
         if (this.slotCursor < 5) {
           state.unequipSlot(this.slotCursor);
           this.soundSystem.play(InventoryMenu.UNEQUIP_SOUND);
+          if (DEBUG_MODE) console.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
         } else {
           state.unequipArmor();
           this.soundSystem.play(InventoryMenu.UNEQUIP_ARMOR_SOUND);
+          if (DEBUG_MODE) console.log('[DEBUG] inventory unequip armor');
         }
       }
     }
@@ -172,6 +191,26 @@ export class InventoryMenu {
     }
 
     this.render();
+  }
+
+  /**
+   * Play-test debug log for the inventory's two independent cursors: the grid cell
+   * (arrow keys) and the slot-bar position (Q/E). Both are always selected, so an
+   * agent driving the menu blind needs to see each one after every move.
+   *
+   * Logs the highlighted item by name only — grid geometry is an implementation
+   * detail, so an agent should navigate by watching the name change, not by
+   * counting cells to a hard-coded coordinate.
+   */
+  private logCursors() {
+    const state = gameStore.getState();
+    const gridIdx = this.cursorRow * GRID_COLS + this.cursorCol;
+    const gridItem = state.inventory[gridIdx]?.itemId ?? 'empty';
+    const slotItem = this.slotCursor < 5
+      ? (state.equippedSlots[this.slotCursor] ?? 'empty')
+      : (state.equippedArmor ?? 'empty');
+    const slotLabel = this.slotCursor < 5 ? `slot:${this.slotCursor}` : 'slot:armor';
+    console.log(`[DEBUG] inventory cursor: highlighted:${gridItem} grid:${gridIdx}/${state.inventory.length - 1} | ${slotLabel} item:${slotItem}`);
   }
 
   private cleanEquippedSlots() {

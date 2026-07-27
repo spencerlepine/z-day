@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "launch:playwright": "node playwright/launch-game.mjs",
+    "playtest": "node puppeteer/playtest.mjs",
     "deploy": "rm -rf dist && npm install && npm run build && cd cdk && npm run deploy"
   },
   "dependencies": {

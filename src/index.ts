@@ -255,6 +255,7 @@ async function bootGame() {
         input.setMode(InputMode.MAP);
         pauseUI.hide();
         mapMenu.open();
+        if (DEBUG_MODE) console.log('[DEBUG] screen: pause → map');
         break;
       case 'quit':
         paused = false;
@@ -360,6 +361,9 @@ async function bootGame() {
         input.setMode(InputMode.GAMEPLAY);
         pauseUI.hide();
       }
+      if (DEBUG_MODE) {
+        console.log(`[DEBUG] screen: ${paused ? 'gameplay → pause' : 'pause → gameplay'}`);
+      }
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -371,6 +375,7 @@ async function bootGame() {
       input.setMode(InputMode.PAUSE);
       mapMenu.close();
       pauseUI.show();
+      if (DEBUG_MODE) console.log('[DEBUG] screen: map → pause');
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -385,6 +390,7 @@ async function bootGame() {
         input.setMode(InputMode.MAP);
         pauseUI.hide();
         mapMenu.open();
+        if (DEBUG_MODE) console.log('[DEBUG] screen: pause → map');
       }
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
@@ -419,6 +425,7 @@ async function bootGame() {
       input.setMode(InputMode.INVENTORY);
       inventoryMenu.open();
       hudSlotBar.setVisible(false);
+      if (DEBUG_MODE) console.log('[DEBUG] screen: gameplay → inventory');
     }
 
     if (inventoryOpen && input.justPressed('inventory_open')) {
@@ -427,6 +434,7 @@ async function bootGame() {
       input.setMode(InputMode.GAMEPLAY);
       inventoryMenu.close();
       hudSlotBar.setVisible(true);
+      if (DEBUG_MODE) console.log('[DEBUG] screen: inventory → gameplay');
     }
 
     if (inventoryOpen) {
@@ -511,6 +519,9 @@ async function bootGame() {
               });
               gameStore.getState().setCurrentMap(newChunk.id);
               gameStore.getState().markLocationVisited(newChunk.id);
+              if (DEBUG_MODE) {
+                console.log(`[DEBUG] map transition: → ${newChunk.id} spawn tile:(${newChunk.spawnX},${newChunk.spawnY})`);
+              }
               camera.follow(
                 newChunk.spawnX * TILE_SIZE + PLAYER_STATS.hitboxW / 2,
                 newChunk.spawnY * TILE_SIZE + PLAYER_STATS.hitboxH / 2,

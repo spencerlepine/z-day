@@ -45,6 +45,12 @@ export class PlayerSystem {
   private soundSystem: SoundSystem;
   private walkSoundTimer = 0;
   private static WALK_SOUND = '/sfx/misc/footstep-stone.wav';
+  // Play-test debug logging — tracks the last logged pose so movement logs only
+  // fire when the tile/direction actually changes, and "stopped" fires once.
+  private debugLastTileX = NaN;
+  private debugLastTileY = NaN;
+  private debugLastDir: Direction | null = null;
+  private debugWasMoving = false;
 
   constructor(
     animationSystem: AnimationSystem,
@@ -175,6 +181,8 @@ export class PlayerSystem {
 
     const isMoving = resolved.x !== 0 || resolved.y !== 0;
 
+    if (DEBUG_MODE) this.logDebugMovement(isMoving);
+
     if (isMoving) {
       this.walkSoundTimer -= dt;
       if (this.walkSoundTimer <= 0) {
@@ -211,6 +219,24 @@ export class PlayerSystem {
       this.camera.follow(camTargetX, camTargetY);
     }
     this.syncSpritePosition(state.playerPosition.x, state.playerPosition.y);
+  }
+
+  private logDebugMovement(isMoving: boolean) {
+    const pos = gameStore.getState().playerPosition;
+    const tileX = Math.floor(pos.x / TILE_SIZE);
+    const tileY = Math.floor(pos.y / TILE_SIZE);
+
+    if (isMoving) {
+      if (tileX !== this.debugLastTileX || tileY !== this.debugLastTileY || this.currentDir !== this.debugLastDir) {
+        console.log(`[DEBUG] player pos: (${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}) tile:(${tileX},${tileY}) facing:${this.currentDir}`);
+        this.debugLastTileX = tileX;
+        this.debugLastTileY = tileY;
+        this.debugLastDir = this.currentDir;
+      }
+    } else if (this.debugWasMoving) {
+      console.log(`[DEBUG] player stopped at tile:(${tileX},${tileY})`);
+    }
+    this.debugWasMoving = isMoving;
   }
 
   private syncSpritePosition(worldX: number, worldY: number) {

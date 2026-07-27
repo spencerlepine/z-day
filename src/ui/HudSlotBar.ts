@@ -11,6 +11,7 @@ import { Input, InputMode } from '../components/Input';
 import { SoundSystem } from '../systems/SoundSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
+import { DEBUG_MODE } from '../constants';
 
 export function showHealPopup(amount: number) {
   const el = document.createElement('div');
@@ -167,9 +168,11 @@ export class HudSlotBar {
 
     if (this.input.justPressed('slot_left')) {
       gameStore.getState().cycleActiveSlot(-1);
+      if (DEBUG_MODE) this.logActiveSlot();
     }
     if (this.input.justPressed('slot_right')) {
       gameStore.getState().cycleActiveSlot(1);
+      if (DEBUG_MODE) this.logActiveSlot();
     }
 
     if (this.input.justPressed('consume') && !this.itemSystem?.didPickupThisFrame) {
@@ -177,6 +180,13 @@ export class HudSlotBar {
     }
 
     this.render();
+  }
+
+  /** Play-test debug log for the gameplay-mode active slot (Q/E scroll). */
+  private logActiveSlot() {
+    const state = gameStore.getState();
+    const itemId = state.equippedSlots[state.activeSlotIndex] ?? 'empty';
+    console.log(`[DEBUG] active slot: ${state.activeSlotIndex} item:${itemId}`);
   }
 
   private tryConsume() {

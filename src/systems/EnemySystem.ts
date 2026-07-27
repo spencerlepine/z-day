@@ -21,7 +21,7 @@ import { MapSystem, MapChunk } from './MapSystem';
 import { Camera } from '../components/Camera';
 import { Physics, AABB } from '../components/Physics';
 import { SoundSystem } from './SoundSystem';
-import { Enemy, EnemyState, Direction } from '../entities/Enemy';
+import { Enemy, EnemyState } from '../entities/Enemy';
 import {
   ENEMY_TYPES,
   EnemyType,
@@ -60,6 +60,7 @@ export class EnemySystem {
   private bloodSystem: BloodSystem | null = null;
   private nextId = 0;
   private assetsLoaded = false;
+  private playerDead = false;
 
   private spawnTimer = 0;
   private nextSpawnDelay = 0;
@@ -83,6 +84,19 @@ export class EnemySystem {
 
   setBloodSystem(bloodSystem: BloodSystem) {
     this.bloodSystem = bloodSystem;
+  }
+
+  setPlayerDead(dead: boolean) {
+    this.playerDead = dead;
+    if (dead) {
+      for (const enemy of this.enemies) {
+        if (enemy.state === EnemyState.CHASE || enemy.state === EnemyState.ATTACK) {
+          enemy.state = EnemyState.WANDER;
+          enemy.stateTimer = 0;
+          enemy.path = null;
+        }
+      }
+    }
   }
 
   async init() {
@@ -223,7 +237,7 @@ export class EnemySystem {
   }
 
   isInCombat(): boolean {
-    return this.enemies.some((e) => e.state === 'chase' || e.state === 'attack');
+    return this.enemies.some((e) => e.state === EnemyState.CHASE || e.state === EnemyState.ATTACK);
   }
 
   update(dt: number, extraColliders?: AABB[]) {
@@ -257,19 +271,19 @@ export class EnemySystem {
       }
 
       switch (enemy.state) {
-        case 'spawning':
+        case EnemyState.SPAWNING:
           this.updateSpawning(enemy, dt);
           break;
-        case 'idle':
+        case EnemyState.IDLE:
           this.updateIdle(enemy, dt, playerCX, playerCY);
           break;
-        case 'wander':
+        case EnemyState.WANDER:
           this.updateWander(enemy, dt, playerCX, playerCY, colliders);
           break;
-        case 'chase':
+        case EnemyState.CHASE:
           this.updateChase(enemy, dt, playerCX, playerCY, colliders);
           break;
-        case 'attack':
+        case EnemyState.ATTACK:
           this.updateAttack(enemy, dt, playerCX, playerCY);
           break;
       }
@@ -293,7 +307,7 @@ export class EnemySystem {
         enemy.healthBar.visible = false;
       }
 
-      if (enemy.typeDef.sounds.idleSound && enemy.state !== 'spawning') {
+      if (enemy.typeDef.sounds.idleSound && enemy.state !== EnemyState.SPAWNING) {
         enemy.idleSoundTimer -= dt;
         if (enemy.idleSoundTimer <= 0) {
           this.soundSystem.playAt(enemy.typeDef.sounds.idleSound, enemy.centerX, enemy.centerY);
@@ -311,7 +325,7 @@ export class EnemySystem {
     // (Guard the transition before advancing so the looping animation never wraps
     // back to the empty frame 0 for a flicker.)
     if (enemy.stateTimer >= SPAWN_ANIM_DURATION) {
-      this.transition(enemy, 'idle');
+      this.transition(enemy, EnemyState.IDLE);
       return;
     }
 
@@ -320,18 +334,19 @@ export class EnemySystem {
   }
 
   private updateIdle(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
-    const dist = this.distTo(enemy, playerCX, playerCY);
-    const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
-
-    if (dist <= awareness) {
-      this.transition(enemy, 'chase');
-      return;
+    if (!this.playerDead) {
+      const dist = this.distTo(enemy, playerCX, playerCY);
+      const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
+      if (dist <= awareness) {
+        this.transition(enemy, EnemyState.CHASE);
+        return;
+      }
     }
 
     enemy.stateTimer += dt;
     if (enemy.stateTimer >= enemy.idleDuration) {
       this.pickWanderTarget(enemy);
-      this.transition(enemy, 'wander');
+      this.transition(enemy, EnemyState.WANDER);
       return;
     }
 
@@ -345,12 +360,13 @@ export class EnemySystem {
   }
 
   private updateWander(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
-    const dist = this.distTo(enemy, playerCX, playerCY);
-    const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
-
-    if (dist <= awareness) {
-      this.transition(enemy, 'chase');
-      return;
+    if (!this.playerDead) {
+      const dist = this.distTo(enemy, playerCX, playerCY);
+      const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
+      if (dist <= awareness) {
+        this.transition(enemy, EnemyState.CHASE);
+        return;
+      }
     }
 
     const dx = enemy.wanderTargetX - enemy.x;
@@ -359,7 +375,7 @@ export class EnemySystem {
 
     if (wanderDist < 1) {
       enemy.idleDuration = 2 + Math.random() * 3;
-      this.transition(enemy, 'idle');
+      this.transition(enemy, EnemyState.IDLE);
       return;
     }
 
@@ -393,14 +409,14 @@ export class EnemySystem {
     const attackRange = enemy.typeDef.stats.attackRadius * TILE_SIZE;
 
     if (dist <= attackRange && enemy.attackCooldownTimer <= 0) {
-      this.transition(enemy, 'attack');
+      this.transition(enemy, EnemyState.ATTACK);
       return;
     }
 
     const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
     if (dist > awareness) {
       enemy.idleDuration = 2 + Math.random() * 3;
-      this.transition(enemy, 'idle');
+      this.transition(enemy, EnemyState.IDLE);
       return;
     }
 
@@ -494,7 +510,7 @@ export class EnemySystem {
         }
         enemy.attackCooldownTimer = enemy.typeDef.stats.attackCooldown;
       }
-      this.transition(enemy, 'chase');
+      this.transition(enemy, EnemyState.CHASE);
     }
   }
 
@@ -528,7 +544,7 @@ export class EnemySystem {
   private transition(enemy: Enemy, newState: EnemyState) {
     enemy.state = newState;
     enemy.stateTimer = 0;
-    if (newState !== 'chase') {
+    if (newState !== EnemyState.CHASE) {
       enemy.path = null;
       enemy.pathTimer = 0;
     }

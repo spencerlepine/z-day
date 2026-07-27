@@ -117,6 +117,11 @@ export class PlayerSystem {
     this.isAttacking = attacking;
   }
 
+  setVisible(visible: boolean) {
+    this.sprite.visible = visible;
+    this.healthBar.visible = false;
+  }
+
   update(dt: number, extraColliders?: { x: number; y: number; width: number; height: number }[]) {
     const state = gameStore.getState();
 

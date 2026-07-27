@@ -38,11 +38,18 @@ export enum InteractableType {
   METAL_FENCE_BL = 'metal_fence_bl',
   METAL_FENCE_B = 'metal_fence_b',
   METAL_FENCE_BR = 'metal_fence_br',
+  WOODEN_SIGN = 'wooden_sign',
 }
 
 export enum DestroyedBehavior {
   REMOVE = 'remove',
   PERSIST = 'persist',
+}
+
+export enum InteractAction {
+  ATTACK = 'attack',
+  CONSUME = 'consume',
+  DIALOG = 'dialog',
 }
 
 export interface InteractableDef {
@@ -54,7 +61,7 @@ export interface InteractableDef {
   requiresInventory?: string;
   requiresEquipped?: boolean;
   requiresKey?: string;
-  interactAction?: 'attack' | 'consume';
+  interactAction?: InteractAction;
   narrowInteract?: boolean;
   unableToInteractText?: string;
   lootTable?: LootEntry[];
@@ -74,6 +81,7 @@ export interface MapInteractable {
   y: number;
   requiresKey?: string;
   destination?: string;
+  dialog?: { pages: string[]; image?: string };
 }
 
 
@@ -86,7 +94,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     removesColliderOnDamage: true,
     requiresInventory: ItemId.CROWBAR,
     requiresEquipped: true,
-    interactAction: 'attack',
+    interactAction: InteractAction.ATTACK,
     unableToInteractText: 'Requires crowbar',
     sprites: {
       [MapObjectState.INTACT]: 'metal-door-closed',
@@ -103,7 +111,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     destroyedBehavior: DestroyedBehavior.PERSIST,
     removesColliderOnDamage: true,
     requiresKey: ItemId.DOOR_KEY,
-    interactAction: 'consume',
+    interactAction: InteractAction.CONSUME,
     unableToInteractText: 'Needs a key',
     sprites: {
       [MapObjectState.INTACT]: 'industrial-door-closed',
@@ -118,7 +126,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     durability: 50,
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.REMOVE,
-    interactAction: 'attack',
+    interactAction: InteractAction.ATTACK,
     sprites: {
       [MapObjectState.INTACT]: 'wooden-door-closed',
       [MapObjectState.DAMAGED]: 'wooden-door-broken',
@@ -134,7 +142,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     destroyedBehavior: DestroyedBehavior.PERSIST,
     requiresInventory: ItemId.CROWBAR,
     requiresEquipped: true,
-    interactAction: 'attack',
+    interactAction: InteractAction.ATTACK,
     unableToInteractText: 'Requires crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
@@ -155,7 +163,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     durability: 50,
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.PERSIST,
-    interactAction: 'attack',
+    interactAction: InteractAction.ATTACK,
     lootTable: [
       { itemId: ItemId.BREAD, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
@@ -175,7 +183,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     destroyedBehavior: DestroyedBehavior.PERSIST,
     requiresInventory: ItemId.CROWBAR,
     requiresEquipped: true,
-    interactAction: 'attack',
+    interactAction: InteractAction.ATTACK,
     unableToInteractText: 'Requires crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 5, maxQuantity: 15 },
@@ -195,7 +203,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     durability: 50,
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.PERSIST,
-    interactAction: 'attack',
+    interactAction: InteractAction.ATTACK,
     lootTable: [
       { itemId: ItemId.BREAD, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
@@ -216,7 +224,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     destroyedBehavior: DestroyedBehavior.PERSIST,
     requiresInventory: ItemId.CROWBAR,
     requiresEquipped: true,
-    interactAction: 'attack',
+    interactAction: InteractAction.ATTACK,
     unableToInteractText: 'Requires crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 25 },
@@ -240,7 +248,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     removesColliderOnDamage: true,
     requiresInventory: ItemId.WIRE_CUTTERS,
     requiresEquipped: true,
-    interactAction: 'attack',
+    interactAction: InteractAction.ATTACK,
     unableToInteractText: 'Requires wire cutters',
     narrowInteract: true,
     sprites: {
@@ -259,6 +267,21 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   [InteractableType.METAL_FENCE_BL]: makeFenceDef(InteractableType.METAL_FENCE_BL, 'bl'),
   [InteractableType.METAL_FENCE_B]: makeFenceDef(InteractableType.METAL_FENCE_B, 'b'),
   [InteractableType.METAL_FENCE_BR]: makeFenceDef(InteractableType.METAL_FENCE_BR, 'br'),
+  [InteractableType.WOODEN_SIGN]: {
+    type: InteractableType.WOODEN_SIGN,
+    durability: 9999,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    interactAction: InteractAction.DIALOG,
+    narrowInteract: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'wooden-barrel-closed',
+      [MapObjectState.DAMAGED]: 'wooden-barrel-closed',
+    },
+    fallbackColor: { intact: 0x8b6914, damaged: 0x8b6914 },
+    tileHeight: 1,
+    interactSound: '/sfx/interact/door-open.wav',
+  },
 };
 
 function makeFenceDef(type: InteractableType, variant: string): InteractableDef {
@@ -269,7 +292,7 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     destroyedBehavior: DestroyedBehavior.REMOVE,
     requiresInventory: ItemId.WIRE_CUTTERS,
     requiresEquipped: true,
-    interactAction: 'attack',
+    interactAction: InteractAction.ATTACK,
     narrowInteract: true,
     sprites: {
       [MapObjectState.INTACT]: `metal-fence-${variant}`,

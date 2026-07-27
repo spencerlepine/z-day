@@ -12,7 +12,13 @@
 export type Action = 'up' | 'down' | 'left' | 'right'
   | 'attack' | 'consume' | 'inventory_open' | 'back' | 'pause' | 'slot_left' | 'slot_right';
 
-export type InputMode = 'gameplay' | 'inventory' | 'map' | 'pause';
+export enum InputMode {
+  GAMEPLAY = 'gameplay',
+  INVENTORY = 'inventory',
+  MAP = 'map',
+  PAUSE = 'pause',
+  DIALOG = 'dialog',
+}
 
 const ARROW_KEYS: Record<string, Action> = {
   ArrowUp: 'up',
@@ -53,6 +59,12 @@ const PAUSE_KEY_MAP: Record<string, Action> = {
   KeyA: 'inventory_open',
 };
 
+const DIALOG_KEY_MAP: Record<string, Action> = {
+  KeyD: 'attack',
+  KeyX: 'back',
+  Escape: 'back',
+};
+
 const MAP_KEY_MAP: Record<string, Action> = {
   ...ARROW_KEYS,
   KeyX: 'back',
@@ -70,13 +82,14 @@ export function getKeyForAction(action: Action): string {
 export class Input {
   private activeActions = new Set<Action>();
   private justPressedActions = new Set<Action>();
-  private mode: InputMode = 'gameplay';
+  private mode: InputMode = InputMode.GAMEPLAY;
 
   constructor() {
     window.addEventListener('keydown', (e) => {
-      const keyMap = this.mode === 'gameplay' ? GAMEPLAY_KEY_MAP
-        : this.mode === 'inventory' ? INVENTORY_KEY_MAP
-        : this.mode === 'pause' ? PAUSE_KEY_MAP : MAP_KEY_MAP;
+      const keyMap = this.mode === InputMode.GAMEPLAY ? GAMEPLAY_KEY_MAP
+        : this.mode === InputMode.INVENTORY ? INVENTORY_KEY_MAP
+        : this.mode === InputMode.PAUSE ? PAUSE_KEY_MAP
+        : this.mode === InputMode.DIALOG ? DIALOG_KEY_MAP : MAP_KEY_MAP;
       const action = keyMap[e.code];
       if (action) {
         e.preventDefault();
@@ -88,7 +101,7 @@ export class Input {
     });
 
     window.addEventListener('keyup', (e) => {
-      const allActions = [GAMEPLAY_KEY_MAP[e.code], INVENTORY_KEY_MAP[e.code], PAUSE_KEY_MAP[e.code], MAP_KEY_MAP[e.code]];
+      const allActions = [GAMEPLAY_KEY_MAP[e.code], INVENTORY_KEY_MAP[e.code], PAUSE_KEY_MAP[e.code], DIALOG_KEY_MAP[e.code], MAP_KEY_MAP[e.code]];
       for (const action of allActions) {
         if (action) this.activeActions.delete(action);
       }

@@ -294,6 +294,12 @@ Reference sounds by path string starting with `/sfx/...` — the same format use
 
 ---
 
+## Code Conventions
+
+- **Always use enums** for fixed sets of values — never hardcode string literals in comparisons or assignments. If no enum exists yet, create one. Convert `type Foo = 'a' | 'b'` union aliases to `enum Foo { A = 'a', B = 'b' }`.
+
+---
+
 ## Input Controls
 
 | Button | Key | Action |

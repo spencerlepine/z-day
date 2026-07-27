@@ -12,7 +12,8 @@
 import { Container, Graphics } from 'pixi.js';
 import { Input } from '../components/Input';
 import { DEBUG_MODE, TILE_SIZE } from '../constants';
-import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
+import { ITEM_REGISTRY, ItemId, WeaponType, ThrowType } from '../entities/ItemRegistry';
+import { EnemyState } from '../entities/Enemy';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
@@ -126,19 +127,20 @@ export class CombatSystem {
 
     if (DEBUG_MODE) this.updateDebugVisuals(dt);
 
-    const state = gameStore.getState();
-    if (state.health <= 0) {
-      this.handlePlayerDeath();
-    }
+    // Death is handled by the game loop / DeathUI screen now
+    // const state = gameStore.getState();
+    // if (state.health <= 0) {
+    //   this.handlePlayerDeath();
+    // }
   }
 
   private updateDebugVisuals(dt: number) {
     const state = gameStore.getState();
     const equipped = state.equippedSlots[state.activeSlotIndex];
     const def = equipped ? ITEM_REGISTRY[equipped] : null;
-    const isRanged = def?.metadata?._weaponType === 'ranged';
+    const isRanged = def?.metadata?._weaponType === WeaponType.RANGED;
 
-    const isThrowable = def?.metadata?._weaponType === 'throwable';
+    const isThrowable = def?.metadata?._weaponType === WeaponType.THROWABLE;
 
     if (isRanged || isThrowable) {
       const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
@@ -175,11 +177,11 @@ export class CombatSystem {
     const def = equipped && hasItem ? ITEM_REGISTRY[equipped] : null;
     const weaponType = def?.metadata?._weaponType;
 
-    if (!def || !weaponType || weaponType === 'melee') {
+    if (!def || !weaponType || weaponType === WeaponType.MELEE) {
       this.performMeleeAttack(def);
-    } else if (weaponType === 'ranged') {
+    } else if (weaponType === WeaponType.RANGED) {
       this.performRangedAttack(equipped!, def);
-    } else if (weaponType === 'throwable') {
+    } else if (weaponType === WeaponType.THROWABLE) {
       this.performThrowableAttack(equipped!, def);
     }
   }
@@ -198,7 +200,7 @@ export class CombatSystem {
     const enemies = this.enemySystem.getEnemies();
     for (let i = enemies.length - 1; i >= 0; i--) {
       const enemy = enemies[i];
-      if (enemy.state === 'spawning') continue;
+      if (enemy.state === EnemyState.SPAWNING) continue;
       const dx = enemy.centerX - playerCX;
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -271,7 +273,7 @@ export class CombatSystem {
 
     const throwType = meta._throwType as string;
 
-    if (throwType === 'c4') {
+    if (throwType === ThrowType.C4) {
       this.throwableSystem.placeC4(playerCX, playerCY, { ...meta, _sprite: def.sprite });
       return;
     }
@@ -279,9 +281,9 @@ export class CombatSystem {
     const target = this.getThrowTarget(playerCX, playerCY, (meta._throwRange as number) ?? 5);
     const enrichedMeta = { ...meta, _sprite: def.sprite };
 
-    if (throwType === 'grenade') {
+    if (throwType === ThrowType.GRENADE) {
       this.throwableSystem.spawnGrenade(playerCX, playerCY, target.x, target.y, enrichedMeta);
-    } else if (throwType === 'molotov') {
+    } else if (throwType === ThrowType.MOLOTOV) {
       this.throwableSystem.spawnMolotov(playerCX, playerCY, target.x, target.y, enrichedMeta);
     }
   }
@@ -293,7 +295,7 @@ export class CombatSystem {
     let closestEnemy: { centerX: number; centerY: number } | null = null;
 
     for (const enemy of enemies) {
-      if (enemy.state === 'spawning') continue;
+      if (enemy.state === EnemyState.SPAWNING) continue;
       const dx = enemy.centerX - playerCX;
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -323,7 +325,7 @@ export class CombatSystem {
     let closestEnemy: { centerX: number; centerY: number } | null = null;
 
     for (const enemy of enemies) {
-      if (enemy.state === 'spawning') continue;
+      if (enemy.state === EnemyState.SPAWNING) continue;
       const dx = enemy.centerX - playerCX;
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -376,7 +378,7 @@ export class CombatSystem {
       for (let i = enemies.length - 1; i >= 0; i--) {
         if (hitIndices.has(i)) continue;
         const enemy = enemies[i];
-        if (enemy.state === 'spawning') continue;
+        if (enemy.state === EnemyState.SPAWNING) continue;
         const dx = enemy.centerX - rx;
         const dy = enemy.centerY - ry;
         const eDist = Math.sqrt(dx * dx + dy * dy);
@@ -419,16 +421,17 @@ export class CombatSystem {
     this.rayLineFadeTimer = 0.15;
   }
 
-  private handlePlayerDeath() {
-    this.soundSystem.play(PLAYER_SOUNDS.deathSound);
-    this.itemSystem.dropPlayerItems();
-    const state = gameStore.getState();
-    const chunk = this.mapSystem.getChunk(state.currentMap);
-    const spawnX = chunk ? chunk.spawnX * TILE_SIZE : 96;
-    const spawnY = chunk ? chunk.spawnY * TILE_SIZE : 128;
-    state.modifyHealth(state.maxHealth);
-    state.updatePosition({ x: spawnX, y: spawnY });
-    state.resetInventoryDev(); // TODO-TEMP: hard-coded for dev testing
-    this.onPlayerDeath();
-  }
+  // TODO-HUMAN: revive logic preserved for potential future use
+  // private handlePlayerDeath() {
+  //   this.soundSystem.play(PLAYER_SOUNDS.deathSound);
+  //   this.itemSystem.dropPlayerItems();
+  //   const state = gameStore.getState();
+  //   const chunk = this.mapSystem.getChunk(state.currentMap);
+  //   const spawnX = chunk ? chunk.spawnX * TILE_SIZE : 96;
+  //   const spawnY = chunk ? chunk.spawnY * TILE_SIZE : 128;
+  //   state.modifyHealth(state.maxHealth);
+  //   state.updatePosition({ x: spawnX, y: spawnY });
+  //   state.resetInventoryDev();
+  //   this.onPlayerDeath();
+  // }
 }

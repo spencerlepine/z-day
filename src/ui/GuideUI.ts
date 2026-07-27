@@ -1,35 +1,33 @@
-/**
- * PauseMenu — full-screen overlay showing the game title, controls legend, and resume prompt.
- * Toggled by pressing P. While open the game loop is frozen.
- */
 import { getKeyForAction } from '../components/Input';
-import { GAME_VERSION } from '../constants';
+import { screenManager, ScreenId } from './ScreenManager';
+import { MenuNavigation } from './MenuNavigation';
+import { injectSharedUIStyles } from './ui-styles';
+import type { Screen } from './ScreenManager';
 
-export class PauseMenu {
+export class GuideUI implements Screen {
+  readonly id = ScreenId.GUIDE;
   private overlay: HTMLDivElement;
-  private isOpen = false;
+  private nav = new MenuNavigation();
 
   constructor() {
+    injectSharedUIStyles();
     this.overlay = document.createElement('div');
-    this.overlay.id = 'pause-overlay';
+    this.overlay.id = 'guide-screen';
+    this.overlay.className = 'ui-panel';
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
     this.render();
   }
 
-  open() {
-    this.isOpen = true;
+  show() {
     this.overlay.style.display = 'flex';
+    this.nav.attach(this.overlay, { onBack: () => screenManager.switchTo(ScreenId.TITLE) });
   }
 
-  close() {
-    this.isOpen = false;
+  hide() {
+    this.nav.detach();
     this.overlay.style.display = 'none';
-  }
-
-  getIsOpen(): boolean {
-    return this.isOpen;
   }
 
   private render() {
@@ -38,21 +36,38 @@ export class PauseMenu {
     const invKey = getKeyForAction('inventory_open');
     const backKey = getKeyForAction('back');
     const pauseKey = getKeyForAction('pause');
+    const slotLeftKey = getKeyForAction('slot_left');
+    const slotRightKey = getKeyForAction('slot_right');
 
     this.overlay.innerHTML = `
-      <div class="pause-content">
-        <h1 class="pause-title">Z-DAY</h1>
-        <div class="pause-box">
-          <div class="pause-btn">RESUME (${pauseKey})</div>
-          <div class="pause-btn">MAP (${invKey})</div>
-        </div>
-        <div class="pause-controls-legend">
-          <div class="ctrl-group">
-            <div class="ctrl-group-row"><div class="ctrl-btn">▲</div></div>
-            <div class="ctrl-group-row"><div class="ctrl-btn">◄</div><div class="ctrl-btn-spacer"></div><div class="ctrl-btn">►</div></div>
-            <div class="ctrl-group-row"><div class="ctrl-btn">▼</div></div>
+      <div class="guide-content">
+        <h2 class="ui-heading">Guide</h2>
+        <div class="guide-body">
+          <div class="guide-section">
+            <h3>Controls</h3>
+            <p>Arrow Keys — Move / Navigate menus</p>
+            <p>${attackKey} — Attack / Select</p>
+            <p>${useKey} — Use / Interact / Pickup</p>
+            <p>${invKey} — Inventory</p>
+            <p>${backKey} — Back / Close</p>
+            <p>${slotLeftKey} / ${slotRightKey} — Cycle slots / Navigate menus</p>
+            <p>${pauseKey} — Pause</p>
           </div>
-          <div class="pause-controls-divider"></div>
+          <div class="guide-section">
+            <h3>Survival Tips</h3>
+            <p>Scavenge containers for supplies.</p>
+            <p>Equip weapons from inventory to fight.</p>
+            <p>Use consumables to heal.</p>
+            <p>Watch your ammo count.</p>
+          </div>
+        </div>
+        <div class="controls-legend">
+          <div class="ctrl-group">
+            <div class="ctrl-group-row"><div class="ctrl-btn">&#9650;</div></div>
+            <div class="ctrl-group-row"><div class="ctrl-btn">&#9664;</div><div class="ctrl-btn-spacer"></div><div class="ctrl-btn">&#9654;</div></div>
+            <div class="ctrl-group-row"><div class="ctrl-btn">&#9660;</div></div>
+          </div>
+          <div class="controls-divider"></div>
           <div class="ctrl-diamond">
             <div class="ctrl-diamond-top"><div class="ctrl-btn">${useKey}</div><span class="ctrl-diamond-label">Use</span></div>
             <div class="ctrl-diamond-mid">
@@ -62,72 +77,60 @@ export class PauseMenu {
             <div class="ctrl-diamond-bot"><div class="ctrl-btn">${backKey}</div><span class="ctrl-diamond-label">Back</span></div>
           </div>
         </div>
-        <span class="pause-version">${GAME_VERSION}</span>
+        <button class="ui-btn" data-action="back">Back</button>
       </div>
     `;
+
+    this.overlay.querySelector('[data-action="back"]')?.addEventListener('click', () => {
+      screenManager.switchTo(ScreenId.TITLE);
+    });
   }
 
   private injectStyles() {
     const style = document.createElement('style');
     style.textContent = `
-      .pause-version {
-        position: fixed;
-        bottom: 12px;
-        right: 16px;
-        font-size: 11px;
-        color: #444;
-        pointer-events: none;
-      }
-      #pause-overlay {
+      #guide-screen {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.88);
-        z-index: 300;
+        z-index: 500;
         display: flex;
         align-items: center;
         justify-content: center;
         font-family: var(--font-game);
         color: #ddd;
       }
-      .pause-content {
+      .guide-content {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 24px;
+        gap: 20px;
+        max-width: 400px;
+        max-height: 80vh;
       }
-      .pause-title {
-        font-size: 48px;
-        letter-spacing: 8px;
-        margin: 0;
-        color: #fff;
-        -webkit-text-stroke: 3px #000;
-        paint-order: stroke fill;
-      }
-      .pause-box {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
+      .guide-body {
+        overflow-y: auto;
+        max-height: 40vh;
         padding: 12px 16px;
-        background: #161412 url(/sprites/ui/tactical-background-tile.png) repeat;
-        background-size: 37px 30px;
-        image-rendering: pixelated;
-        border: 3px solid #0f0e06;
-        box-shadow: inset 0 0 0 3px #4a4432;
+        background: rgba(0, 0, 0, 0.5);
+        border: 2px solid #464030;
       }
-      .pause-btn {
-        padding: 8px 24px;
-        background: #11100a;
-        border: 3px solid #554b2c;
-        box-shadow: inset 0 0 0 3px #38301c;
-        color: #9b7627;
-        font-family: var(--font-game);
+      .guide-section {
+        margin-bottom: 16px;
+      }
+      .guide-section h3 {
         font-size: 14px;
+        color: #c9982f;
+        margin: 0 0 8px;
         text-transform: uppercase;
-        letter-spacing: 2px;
-        text-align: center;
+        letter-spacing: 1px;
       }
-      .pause-controls-legend {
+      .guide-section p {
+        font-size: 12px;
+        color: #bbb;
+        margin: 4px 0;
+        line-height: 1.4;
+      }
+      .controls-legend {
         display: flex;
         align-items: center;
         gap: 16px;
@@ -136,7 +139,7 @@ export class PauseMenu {
         padding: 10px 16px;
         border-radius: 4px;
       }
-      .pause-controls-divider {
+      .controls-divider {
         width: 1px;
         height: 56px;
         background: #444;
@@ -167,14 +170,6 @@ export class PauseMenu {
         font-size: 10px;
         color: #fff;
         background: #222;
-      }
-      .ctrl-label {
-        font-size: 9px;
-        color: #aaa;
-        margin-right: 8px;
-      }
-      .ctrl-label.invisible {
-        visibility: hidden;
       }
       .ctrl-diamond {
         display: flex;

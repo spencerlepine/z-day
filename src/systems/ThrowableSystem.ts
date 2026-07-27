@@ -8,6 +8,8 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { spriteAtlas } from './SpriteAtlas';
+import { ThrowType } from '../entities/ItemRegistry';
+import { EnemyState } from '../entities/Enemy';
 import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
@@ -26,11 +28,19 @@ const SOUNDS = {
   throwWhoosh: '/sfx/battle/throw-whoosh.wav',
 };
 
-type ThrowableState = 'flying' | 'fuse' | 'arming' | 'armed' | 'burning' | 'exploding' | 'done';
+enum ThrowableState {
+  FLYING = 'flying',
+  FUSE = 'fuse',
+  ARMING = 'arming',
+  ARMED = 'armed',
+  BURNING = 'burning',
+  EXPLODING = 'exploding',
+  DONE = 'done',
+}
 
 interface ThrowableEntity {
   id: string;
-  throwType: 'grenade' | 'molotov' | 'c4';
+  throwType: ThrowType;
   state: ThrowableState;
   x: number;
   y: number;
@@ -120,7 +130,7 @@ export class ThrowableSystem {
   }
 
   spawnGrenade(fromX: number, fromY: number, toX: number, toY: number, meta: Record<string, any>) {
-    const entity = this.createEntity('grenade', fromX, fromY, toX, toY, meta);
+    const entity = this.createEntity(ThrowType.GRENADE, fromX, fromY, toX, toY, meta);
     entity.fuseTimer = meta._fuseTimer ?? 1.5;
     entity.blastRadius = (meta._blastRadius ?? 2.0) * TILE_SIZE;
     entity.damage = meta.attackStat ?? 50;
@@ -128,7 +138,7 @@ export class ThrowableSystem {
   }
 
   spawnMolotov(fromX: number, fromY: number, toX: number, toY: number, meta: Record<string, any>) {
-    const entity = this.createEntity('molotov', fromX, fromY, toX, toY, meta);
+    const entity = this.createEntity(ThrowType.MOLOTOV, fromX, fromY, toX, toY, meta);
     entity.burnRadius = (meta._burnRadius ?? 1.5) * TILE_SIZE;
     entity.burnDuration = meta._burnDuration ?? 2.0;
     entity.burnTickRate = meta._burnTickRate ?? 0.3;
@@ -137,9 +147,9 @@ export class ThrowableSystem {
   }
 
   placeC4(x: number, y: number, meta: Record<string, any>) {
-    const entity = this.createEntity('c4', x, y, x, y, meta);
+    const entity = this.createEntity(ThrowType.C4, x, y, x, y, meta);
     entity.speed = 0;
-    entity.state = 'arming';
+    entity.state = ThrowableState.ARMING;
     entity.armDelay = meta._armDelay ?? 1.0;
     entity.blastRadius = (meta._blastRadius ?? 2.5) * TILE_SIZE;
     entity.damage = meta.attackStat ?? 200;
@@ -151,25 +161,25 @@ export class ThrowableSystem {
       const e = this.entities[i];
 
       switch (e.state) {
-        case 'flying':
+        case ThrowableState.FLYING:
           this.updateFlying(e, dt);
           break;
-        case 'fuse':
+        case ThrowableState.FUSE:
           this.updateFuse(e, dt);
           break;
-        case 'arming':
+        case ThrowableState.ARMING:
           this.updateArming(e, dt);
           break;
-        case 'armed':
+        case ThrowableState.ARMED:
           this.updateArmed(e);
           break;
-        case 'burning':
+        case ThrowableState.BURNING:
           this.updateBurning(e, dt);
           break;
-        case 'exploding':
+        case ThrowableState.EXPLODING:
           this.updateExploding(e, dt);
           break;
-        case 'done':
+        case ThrowableState.DONE:
           this.removeEntity(i);
           break;
       }
@@ -185,7 +195,7 @@ export class ThrowableSystem {
   }
 
   private createEntity(
-    throwType: 'grenade' | 'molotov' | 'c4',
+    throwType: ThrowType,
     fromX: number, fromY: number,
     toX: number, toY: number,
     meta: Record<string, any>,
@@ -205,7 +215,7 @@ export class ThrowableSystem {
     const sprite = new Sprite(Texture.WHITE);
     sprite.width = 8;
     sprite.height = 8;
-    sprite.tint = throwType === 'grenade' ? 0x556633 : throwType === 'molotov' ? 0xcc6600 : 0x444444;
+    sprite.tint = throwType === ThrowType.GRENADE ? 0x556633 : throwType === ThrowType.MOLOTOV ? 0xcc6600 : 0x444444;
     sprite.x = fromX - 4;
     sprite.y = fromY - 4;
     this.worldContainer.addChild(sprite);
@@ -216,7 +226,7 @@ export class ThrowableSystem {
     const entity: ThrowableEntity = {
       id,
       throwType,
-      state: 'flying',
+      state: ThrowableState.FLYING,
       x: fromX,
       y: fromY,
       targetX: fromX + dirX * clampedDist,
@@ -282,21 +292,21 @@ export class ThrowableSystem {
     e.sprite.y = e.y - 4;
 
     switch (e.throwType) {
-      case 'grenade':
-        e.state = 'fuse';
+      case ThrowType.GRENADE:
+        e.state = ThrowableState.FUSE;
         e.timer = 0;
         if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, 0xff4400);
         break;
-      case 'molotov':
-        e.state = 'burning';
+      case ThrowType.MOLOTOV:
+        e.state = ThrowableState.BURNING;
         e.timer = 0;
         e.burnTickTimer = 0;
         this.soundSystem.playAt(SOUNDS.glassBreak, e.x, e.y);
         this.startFireVisual(e);
         if (DEBUG_MODE) this.showDebugRadius(e, e.burnRadius, 0xff6600);
         break;
-      case 'c4':
-        e.state = 'arming';
+      case ThrowType.C4:
+        e.state = ThrowableState.ARMING;
         e.timer = 0;
         break;
     }
@@ -317,7 +327,7 @@ export class ThrowableSystem {
     e.sprite.alpha = Math.sin(e.timer * 8) > 0 ? 1 : 0.5;
 
     if (e.timer >= e.armDelay) {
-      e.state = 'armed';
+      e.state = ThrowableState.ARMED;
       e.sprite.alpha = 1;
       if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, 0xff0000);
     }
@@ -341,7 +351,7 @@ export class ThrowableSystem {
     // Check enemy overlap
     const enemies = this.enemySystem.getEnemies();
     for (const enemy of enemies) {
-      if (enemy.state === 'spawning') continue;
+      if (enemy.state === EnemyState.SPAWNING) continue;
       const edx = enemy.centerX - e.x;
       const edy = enemy.centerY - e.y;
       if (Math.sqrt(edx * edx + edy * edy) <= triggerRadius) {
@@ -368,7 +378,7 @@ export class ThrowableSystem {
     }
 
     if (e.timer >= e.burnDuration) {
-      e.state = 'done';
+      e.state = ThrowableState.DONE;
     }
   }
 
@@ -381,7 +391,7 @@ export class ThrowableSystem {
     }
 
     if (e.timer >= 0.6) {
-      e.state = 'done';
+      e.state = ThrowableState.DONE;
     }
   }
 
@@ -393,7 +403,7 @@ export class ThrowableSystem {
     const enemies = this.enemySystem.getEnemies();
     for (let i = enemies.length - 1; i >= 0; i--) {
       const enemy = enemies[i];
-      if (enemy.state === 'spawning') continue;
+      if (enemy.state === EnemyState.SPAWNING) continue;
       const dx = enemy.centerX - e.x;
       const dy = enemy.centerY - e.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -425,7 +435,7 @@ export class ThrowableSystem {
     }
 
     // Switch to explosion animation
-    e.state = 'exploding';
+    e.state = ThrowableState.EXPLODING;
     e.timer = 0;
     e.sprite.width = 32;
     e.sprite.height = 32;
@@ -452,7 +462,7 @@ export class ThrowableSystem {
     const enemies = this.enemySystem.getEnemies();
     for (let i = enemies.length - 1; i >= 0; i--) {
       const enemy = enemies[i];
-      if (enemy.state === 'spawning') continue;
+      if (enemy.state === EnemyState.SPAWNING) continue;
       const dx = enemy.centerX - e.x;
       const dy = enemy.centerY - e.y;
       if (Math.sqrt(dx * dx + dy * dy) <= e.burnRadius) {

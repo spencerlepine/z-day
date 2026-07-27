@@ -6,8 +6,8 @@
  * Also handles "C" consume action in gameplay mode — heals and shows floating text.
  */
 import { gameStore } from '../state/gameStore';
-import { ITEM_REGISTRY } from '../entities/ItemRegistry';
-import { Input } from '../components/Input';
+import { ITEM_REGISTRY, WeaponType } from '../entities/ItemRegistry';
+import { Input, InputMode } from '../components/Input';
 import { SoundSystem } from '../systems/SoundSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
@@ -163,7 +163,7 @@ export class HudSlotBar {
   setItemSystem(sys: ItemSystem) { this.itemSystem = sys; }
 
   update() {
-    if (this.input.getMode() !== 'gameplay') return;
+    if (this.input.getMode() !== InputMode.GAMEPLAY) return;
 
     if (this.input.justPressed('slot_left')) {
       gameStore.getState().cycleActiveSlot(-1);
@@ -240,7 +240,7 @@ export class HudSlotBar {
 
       let html = keySpan;
       html += `<div class="hud-item-icon">${spriteIconHtml(def.sprite)}</div>`;
-      if (def.metadata?._weaponType === 'ranged' && def.metadata._ammoType) {
+      if (def.metadata?._weaponType === WeaponType.RANGED && def.metadata._ammoType) {
         const ammoCount = state.getItemCount(def.metadata._ammoType as string);
         html += `<span class="qty-badge">${ammoCount}</span>`;
       } else if (def.stackable) {

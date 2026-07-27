@@ -6,7 +6,7 @@
 import { EntitySounds } from './EnemyTypes';
 
 export const PLAYER_STATS = {
-  health: 999999, // TODO-TEMP: hard-coded for dev testing
+  health: 10, // TODO-TEMP: hard-coded for dev testing
   attackRadius: 1.5,
   attackCooldown: 0.5,
   damage: 25,

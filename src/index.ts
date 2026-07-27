@@ -1,28 +1,3 @@
-/**
- * Game Entry Point — boots the engine and starts the core loop.
- *
- * Game Loop (runs via requestAnimationFrame each frame):
- *  1. Delta Time Calculation — elapsed time since last frame for frame-rate-independent movement
- *  2. Input Polling — read active keyboard actions
- *  3. Physics Resolution — compute velocity, AABB collision check against solid tiles, resolve
- *  4. State Update — write new player position to Zustand store
- *  5. Animation Tick — advance sprite frame counters
- *  6. Camera Update — center viewport on player world position
- *  7. Enemy AI — update enemy state machines, movement, attacks
- *  8. Combat — process player attacks, damage resolution
- *  9. Render — PixiJS draws visible sprites to canvas
- *
- * System Boundaries:
- *  - RenderSystem: PixiJS app lifecycle, draw calls
- *  - MapSystem: chunk loading, tile data, collider extraction
- *  - AnimationSystem: sprite frame sequencing, state machine
- *  - EnemySystem: enemy spawning, AI state machine, death
- *  - CombatSystem: player attack input, damage resolution
- *  - SoundSystem: Howler.js audio playback
- *  - Camera: viewport offset, frustum culling queries
- *  - Input: keyboard event capture, action mapping
- *  - Physics: AABB intersection tests, velocity resolution
- */
 import { Container } from 'pixi.js';
 import { RenderSystem } from './systems/RenderSystem';
 import { TilesetSystem } from './systems/TilesetSystem';
@@ -43,16 +18,23 @@ import { SoundSystem } from './systems/SoundSystem';
 import { MusicSystem } from './systems/MusicSystem';
 import { Howler } from 'howler';
 import { Camera } from './components/Camera';
-import { Input } from './components/Input';
+import { Input, InputMode } from './components/Input';
 import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
-import { PauseMenu } from './ui/PauseMenu';
 import { gameStore } from './state/gameStore';
 import { DEBUG_MODE, SCALE, TILE_SIZE } from './constants';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 import { spriteAtlas } from './systems/SpriteAtlas';
 import { initMobileTouchOverlay } from './ui/MobileTouchOverlay';
+import { screenManager, ScreenId } from './ui/ScreenManager';
+import { TitleScreenUI } from './ui/TitleScreenUI';
+import { LoadGameUI } from './ui/LoadGameUI';
+import { GuideUI } from './ui/GuideUI';
+import { SettingsUI } from './ui/SettingsUI';
+import { PauseUI, PauseAction } from './ui/PauseUI';
+import { DeathUI } from './ui/DeathUI';
+import { DialogUI } from './ui/DialogUI';
 
 function unlockAudio() {
   if (Howler.ctx && Howler.ctx.state === 'suspended') {
@@ -74,11 +56,59 @@ async function requestPersistentStorage() {
   }
 }
 
-async function boot() {
-  if (DEBUG_MODE) console.log('[DEBUG] Game boot started');
-  requestPersistentStorage();
-  const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
+// Pre-game screens (no engine required)
+const titleScreen = new TitleScreenUI();
+const loadGameScreen = new LoadGameUI();
+const guideScreen = new GuideUI();
+const settingsScreen = new SettingsUI();
+const pauseUI = new PauseUI();
+const deathUI = new DeathUI();
 
+screenManager.register(titleScreen);
+screenManager.register(loadGameScreen);
+screenManager.register(guideScreen);
+screenManager.register(settingsScreen);
+screenManager.register(pauseUI);
+screenManager.register(deathUI);
+
+let gameBooted = false;
+let resumeGameCallback: (() => void) | null = null;
+
+screenManager.setChangeCallback((_from, to) => {
+  if (to === ScreenId.GAME && !gameBooted) {
+    gameBooted = true;
+    bootGame();
+  } else if (to === ScreenId.GAME && gameBooted) {
+    resumeGameCallback?.();
+  }
+});
+
+initMobileTouchOverlay();
+requestPersistentStorage();
+
+function showTitleScreen() {
+  const loadingScreen = document.getElementById('loading-screen');
+  if (loadingScreen) {
+    loadingScreen.classList.add('hidden');
+    setTimeout(() => loadingScreen.remove(), 400);
+  }
+  screenManager.switchTo(ScreenId.TITLE);
+}
+
+// Wait for IndexedDB rehydration before showing title (so save detection works)
+if (gameStore.persist.hasHydrated()) {
+  showTitleScreen();
+} else {
+  const unsub = gameStore.persist.onFinishHydration(() => {
+    unsub();
+    showTitleScreen();
+  });
+}
+
+async function bootGame() {
+  if (DEBUG_MODE) console.log('[DEBUG] Game boot started');
+
+  const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
   const renderer = new RenderSystem();
   await renderer.init(canvas);
 
@@ -102,13 +132,6 @@ async function boot() {
   worldContainer.scale.set(SCALE);
   renderer.stage.addChild(worldContainer);
 
-  // Layered map rendering so ground-level effects sit between the floor and
-  // the walls/buildings:
-  //   groundLayer (floor tiles) < effectsLayer (fire, explosions, dust…) < wallLayer
-  // Enemies, chests and other dynamic entities are added to worldContainer
-  // after these, so they still draw on top of the walls. Any transient effect
-  // animation (see AnimationSystem effects) can be parented into effectsLayer
-  // to render below walls but above the floor.
   const groundLayer = new Container();
   const effectsLayer = new Container();
   const wallLayer = new Container();
@@ -133,6 +156,9 @@ async function boot() {
   await playerSystem.init(renderer.stage);
 
   const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem);
+
+  const dialogUI = new DialogUI();
+  screenManager.register(dialogUI);
 
   const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem);
   interactableSystem.setCamera(camera);
@@ -162,10 +188,6 @@ async function boot() {
   await throwableSystem.init();
   combatSystem.setThrowableSystem(throwableSystem);
 
-  // BloodSystem is constructed after the player sprite is added to the stage, so
-  // player blood (added to the stage) renders on TOP of the player. Enemy blood
-  // is added to the worldContainer, so it renders in front of the enemy but
-  // behind the player (the world container draws beneath the player sprite).
   const bloodSystem = new BloodSystem(renderer.stage, worldContainer, camera, animationSystem, SCALE);
   await bloodSystem.init();
   combatSystem.setBloodSystem(bloodSystem);
@@ -190,9 +212,9 @@ async function boot() {
   });
 
   const mapMenu = new MapMenu(input, mapSystem);
-  const pauseMenu = new PauseMenu();
 
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
+  gameStore.getState().touchSaveTimestamp();
 
   const INVENTORY_OPEN_SOUND = '/sfx/interface/inventory-open.wav';
   const INVENTORY_CLOSE_SOUND = '/sfx/interface/inventory-close.wav';
@@ -203,9 +225,71 @@ async function boot() {
   let inventoryOpen = false;
   let mapOpen = false;
   let paused = false;
+  let dead = false;
+  let dialogOpen = false;
+
+  interactableSystem.setOnDialog((pages, image) => {
+    dialogOpen = true;
+    input.setMode(InputMode.DIALOG);
+    dialogUI.show(pages, image);
+  });
+
+  dialogUI.setOnClose(() => {
+    dialogOpen = false;
+    input.setMode(InputMode.GAMEPLAY);
+  });
   let frameCount = 0;
   let fpsAccum = 0;
   let fpsLastReport = performance.now();
+
+  pauseUI.setOnAction((action: PauseAction) => {
+    switch (action) {
+      case 'resume':
+        paused = false;
+        input.setMode(InputMode.GAMEPLAY);
+        pauseUI.hide();
+        break;
+      case 'map':
+        mapOpen = true;
+        soundSystem.play(MAP_OPEN_SOUND);
+        input.setMode(InputMode.MAP);
+        pauseUI.hide();
+        mapMenu.open();
+        break;
+      case 'quit':
+        paused = false;
+        inventoryOpen = false;
+        mapOpen = false;
+        inventoryMenu.close();
+        mapMenu.close();
+        pauseUI.hide();
+        hudSlotBar.setVisible(false);
+        musicSystem.playMusic(null);
+        musicSystem.setAmbientSounds([]);
+        screenManager.switchTo(ScreenId.TITLE);
+        break;
+    }
+  });
+
+  deathUI.setOnMainMenu(() => {
+    dead = false;
+    deathUI.hide();
+    playerSystem.setVisible(true);
+    enemySystem.setPlayerDead(false);
+    hudSlotBar.setVisible(false);
+    musicSystem.playMusic(null);
+    musicSystem.setAmbientSounds([]);
+    gameStore.getState().clearSave();
+    screenManager.switchTo(ScreenId.TITLE);
+  });
+
+  resumeGameCallback = () => {
+    paused = false;
+    dead = false;
+    playerSystem.setVisible(true);
+    input.setMode(InputMode.GAMEPLAY);
+    hudSlotBar.setVisible(true);
+  };
 
   function playerOverlapsDoor(door: { x: number; y: number }): boolean {
     const state = gameStore.getState();
@@ -218,9 +302,50 @@ async function boot() {
     return px < dx + TILE_SIZE && px + pw > dx && py < dy + TILE_SIZE && py + ph > dy;
   }
 
+  function handleDeath() {
+    if (dead) return;
+    dead = true;
+    itemSystem.dropPlayerItems();
+    playerSystem.setVisible(false);
+    enemySystem.setPlayerDead(true);
+    hudSlotBar.setVisible(false);
+    deathUI.show();
+  }
+
+  // Show the HUD once game boots
+  hudSlotBar.setVisible(true);
+  input.setMode(InputMode.GAMEPLAY);
+
   function gameLoop(now: number) {
+    // If we're on a non-game screen, keep the loop alive but skip everything
+    const activeScreen = screenManager.getActive();
+    if (activeScreen === ScreenId.TITLE || activeScreen === ScreenId.LOAD_GAME || activeScreen === ScreenId.GUIDE || activeScreen === ScreenId.SETTINGS) {
+      lastTime = now;
+      input.clearJustPressed();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
     const rawDt = (now - lastTime) / 1000;
     lastTime = now;
+
+    // Death check
+    if (!dead && gameStore.getState().health <= 0) {
+      handleDeath();
+    }
+
+    if (dead) {
+      enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
+      bloodSystem.update(rawDt);
+      dustSystem.update(rawDt);
+      camera.updateShake(rawDt);
+      tileCulling.update(camera);
+      worldContainer.x = -camera.x * SCALE;
+      worldContainer.y = -camera.y * SCALE;
+      input.clearJustPressed();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
 
     if (input.justPressed('pause')) {
       if (mapOpen) {
@@ -229,11 +354,11 @@ async function boot() {
       }
       paused = !paused;
       if (paused) {
-        input.setMode('pause');
-        pauseMenu.open();
+        input.setMode(InputMode.PAUSE);
+        pauseUI.show();
       } else {
-        input.setMode('gameplay');
-        pauseMenu.close();
+        input.setMode(InputMode.GAMEPLAY);
+        pauseUI.hide();
       }
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
@@ -243,9 +368,9 @@ async function boot() {
     if (mapOpen && input.justPressed('back')) {
       mapOpen = false;
       soundSystem.play(MAP_CLOSE_SOUND);
-      input.setMode('pause');
+      input.setMode(InputMode.PAUSE);
       mapMenu.close();
-      pauseMenu.open();
+      pauseUI.show();
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -257,9 +382,25 @@ async function boot() {
       } else if (input.justPressed('inventory_open')) {
         mapOpen = true;
         soundSystem.play(MAP_OPEN_SOUND);
-        input.setMode('map');
-        pauseMenu.close();
+        input.setMode(InputMode.MAP);
+        pauseUI.hide();
         mapMenu.open();
+      }
+      input.clearJustPressed();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
+    if (dialogOpen) {
+      if (input.justPressed('attack')) {
+        if (dialogUI.isOnLastPage()) {
+          dialogUI.hide();
+        } else {
+          dialogUI.nextPage();
+        }
+      }
+      if (input.justPressed('back')) {
+        dialogUI.hide();
       }
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
@@ -275,7 +416,7 @@ async function boot() {
     if (input.justPressed('inventory_open') && !inventoryOpen) {
       inventoryOpen = true;
       soundSystem.play(INVENTORY_OPEN_SOUND);
-      input.setMode('inventory');
+      input.setMode(InputMode.INVENTORY);
       inventoryMenu.open();
       hudSlotBar.setVisible(false);
     }
@@ -283,7 +424,7 @@ async function boot() {
     if (inventoryOpen && input.justPressed('inventory_open')) {
       inventoryOpen = false;
       soundSystem.play(INVENTORY_CLOSE_SOUND);
-      input.setMode('gameplay');
+      input.setMode(InputMode.GAMEPLAY);
       inventoryMenu.close();
       hudSlotBar.setVisible(true);
     }
@@ -376,10 +517,6 @@ async function boot() {
               );
               worldContainer.x = -camera.x * SCALE;
               worldContainer.y = -camera.y * SCALE;
-              // Build the first chunk of tiles while the overlay is still black.
-              // The game loop's tileCulling.update is gated behind `transitioning`,
-              // so without this the screen fades to reveal a blank background before
-              // any tile is drawn. setChunk reset lastRect, so this triggers a full build.
               tileCulling.update(camera);
               return { name: newChunk.name, difficulty: newChunk.difficulty };
             },
@@ -399,15 +536,6 @@ async function boot() {
     camera.viewportHeight = renderer.app.screen.height / SCALE;
   });
 
-  const loadingScreen = document.getElementById('loading-screen');
-  if (loadingScreen) {
-    loadingScreen.classList.add('hidden');
-    setTimeout(() => loadingScreen.remove(), 400);
-  }
-
   if (DEBUG_MODE) console.log('[DEBUG] Game loop started');
   requestAnimationFrame(gameLoop);
 }
-
-initMobileTouchOverlay();
-boot();

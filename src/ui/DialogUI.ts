@@ -1,0 +1,135 @@
+import { getKeyForAction } from '../components/Input';
+import { ScreenId } from './ScreenManager';
+import { injectSharedUIStyles } from './ui-styles';
+import type { Screen } from './ScreenManager';
+
+/**
+ * DialogUI — paginated text overlay for signs and NPC narration.
+ *
+ * Does NOT listen for keyboard input. The game loop in index.ts drives
+ * pagination via nextPage() / hide(), same as InventoryMenu.update().
+ */
+export class DialogUI implements Screen {
+  readonly id = ScreenId.DIALOG;
+  private overlay: HTMLDivElement;
+  private portrait: HTMLImageElement;
+  private textEl: HTMLDivElement;
+  private nextHintEl: HTMLSpanElement;
+  private pages: string[] = [];
+  private pageIndex = 0;
+  private onClose: (() => void) | null = null;
+
+  constructor() {
+    injectSharedUIStyles();
+    this.overlay = document.createElement('div');
+    this.overlay.id = 'dialog-overlay';
+    this.overlay.style.display = 'none';
+    this.injectStyles();
+
+    this.overlay.innerHTML = `
+      <img class="dialog-portrait" alt="" />
+      <div class="dialog-text"></div>
+      <div class="dialog-footer">
+        <span class="dialog-hint-next"></span>
+        <span class="dialog-hint-back">(${getKeyForAction('back')}) Back</span>
+      </div>
+    `;
+
+    this.portrait = this.overlay.querySelector('.dialog-portrait') as HTMLImageElement;
+    this.textEl = this.overlay.querySelector('.dialog-text') as HTMLDivElement;
+    this.nextHintEl = this.overlay.querySelector('.dialog-hint-next') as HTMLSpanElement;
+
+    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
+  }
+
+  setOnClose(cb: () => void) {
+    this.onClose = cb;
+  }
+
+  /** Overlay is displayed by show(pages, image); Screen.show() re-displays current content. */
+  show(pages?: string[], image?: string) {
+    if (pages) {
+      this.pages = pages;
+      this.pageIndex = 0;
+
+      if (image) {
+        this.portrait.src = image;
+        this.portrait.style.display = 'block';
+      } else {
+        this.portrait.removeAttribute('src');
+        this.portrait.style.display = 'none';
+      }
+    }
+
+    this.render();
+    this.overlay.style.display = 'flex';
+  }
+
+  hide() {
+    this.overlay.style.display = 'none';
+    this.pages = [];
+    this.pageIndex = 0;
+    this.onClose?.();
+  }
+
+  nextPage() {
+    if (this.isOnLastPage()) return;
+    this.pageIndex++;
+    this.render();
+  }
+
+  isOnLastPage(): boolean {
+    return this.pageIndex >= this.pages.length - 1;
+  }
+
+  private render() {
+    this.textEl.textContent = this.pages[this.pageIndex] ?? '';
+    this.nextHintEl.textContent = this.isOnLastPage() ? '' : `(${getKeyForAction('attack')}) Next`;
+  }
+
+  private injectStyles() {
+    const style = document.createElement('style');
+    style.textContent = `
+      #dialog-overlay {
+        position: fixed;
+        bottom: 10%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 400;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        width: 90%;
+        max-width: 480px;
+        box-sizing: border-box;
+        padding: 20px;
+        background: rgba(20, 20, 20, 0.92);
+        border: 2px solid #555;
+        font-family: var(--font-game);
+        color: #eee;
+      }
+      .dialog-portrait {
+        width: 200px;
+        height: 200px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+      .dialog-text {
+        align-self: stretch;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #eee;
+      }
+      .dialog-footer {
+        align-self: stretch;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 11px;
+        color: #999;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}

@@ -8,7 +8,13 @@
 import { Graphics, Sprite } from 'pixi.js';
 import { EnemyType, EnemyTypeDef } from './EnemyTypes';
 
-export type EnemyState = 'spawning' | 'idle' | 'wander' | 'chase' | 'attack';
+export enum EnemyState {
+  SPAWNING = 'spawning',
+  IDLE = 'idle',
+  WANDER = 'wander',
+  CHASE = 'chase',
+  ATTACK = 'attack',
+}
 export type Direction = 'down' | 'up' | 'left' | 'right';
 
 export class Enemy {
@@ -18,7 +24,7 @@ export class Enemy {
   x: number;
   y: number;
   health: number;
-  state: EnemyState = 'spawning';
+  state: EnemyState = EnemyState.SPAWNING;
   direction: Direction = 'down';
   sprite!: Sprite;
   debugBox: Graphics | null = null;

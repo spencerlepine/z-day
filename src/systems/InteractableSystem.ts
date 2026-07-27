@@ -12,7 +12,7 @@ import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
 import { AABB } from '../components/Physics';
 import { TILE_SIZE } from '../constants';
-import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
+import { DestroyedBehavior, InteractAction, INTERACTABLE_DEFS, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { MapObjectState, gameStore } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
@@ -41,6 +41,7 @@ export class InteractableSystem {
   private dirty = true;
   private textureCache = new Map<string, Texture>();
   private getFacing: (() => string) | null = null;
+  private onDialog: ((pages: string[], image?: string) => void) | null = null;
 
   constructor(worldContainer: Container, input: Input, soundSystem: SoundSystem, itemSystem: ItemSystem) {
     this.worldContainer = worldContainer;
@@ -55,6 +56,10 @@ export class InteractableSystem {
 
   setFacingGetter(fn: () => string) {
     this.getFacing = fn;
+  }
+
+  setOnDialog(cb: (pages: string[], image?: string) => void) {
+    this.onDialog = cb;
   }
 
   spawnForChunk(mapId: string, interactables: MapInteractable[]) {
@@ -132,7 +137,7 @@ export class InteractableSystem {
 
       const radius = def.narrowInteract
         ? TILE_SIZE * 1.2
-        : def.interactAction === 'attack'
+        : def.interactAction === InteractAction.ATTACK
           ? PLAYER_STATS.attackRadius * TILE_SIZE
           : INTERACT_RADIUS;
 
@@ -146,7 +151,7 @@ export class InteractableSystem {
         if (dot <= 0) continue;
       }
 
-      if (def.interactAction === 'attack' && this.input.justPressed('attack')) {
+      if (def.interactAction === InteractAction.ATTACK && this.input.justPressed('attack')) {
         if (def.requiresInventory && !this.hasRequiredItem(state, def)) {
           this.soundSystem.play('/sfx/interface/interface2.wav');
           if (def.unableToInteractText) {
@@ -156,7 +161,7 @@ export class InteractableSystem {
         }
         this.damageToMinState(entry, def);
         return;
-      } else if (def.interactAction === 'consume' && this.input.justPressed('consume')) {
+      } else if (def.interactAction === InteractAction.CONSUME && this.input.justPressed('consume')) {
         const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
         if (requiresKey) {
           if (!state.hasItem(requiresKey)) {
@@ -167,6 +172,11 @@ export class InteractableSystem {
           state.removeFromInventory(requiresKey, 1);
         }
         this.damageToMinState(entry, def);
+        return;
+      } else if (def.interactAction === InteractAction.DIALOG && this.input.justPressed('attack')) {
+        const pages = entry.instance.dialog?.pages ?? [];
+        const image = entry.instance.dialog?.image;
+        this.onDialog?.(pages, image);
         return;
       }
     }

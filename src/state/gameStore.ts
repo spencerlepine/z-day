@@ -27,11 +27,31 @@ export interface InventorySlot {
 
 const MAX_INVENTORY_SLOTS = 100;
 
-// TODO-TEMP: hard-coded for dev testing - generate full inventory from registry — one slot per item at maxStack quantity
-const DEV_TESTING_INVENTORY: InventorySlot[] = Object.values(ITEM_REGISTRY).map((def) => ({
+// --- DEV TESTING: initial game state ---
+// Edit this single block to change what a fresh game looks like.
+const DEV_INITIAL_INVENTORY: InventorySlot[] = Object.values(ITEM_REGISTRY).map((def) => ({
   itemId: def.id,
   quantity: def.maxStack,
 }));
+
+const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE];
+
+const DEFAULT_GAME_STATE = {
+  version: GAME_VERSION,
+  health: PLAYER_STATS.health,
+  maxHealth: PLAYER_STATS.health,
+  currentMap: 'test_map_0_1',
+  playerPosition: { x: 400, y: 400 },
+  inventory: DEV_INITIAL_INVENTORY,
+  equippedSlots: DEV_INITIAL_EQUIPPED,
+  activeSlotIndex: 0,
+  equippedArmor: null as string | null,
+  lastSaveTimestamp: null as number | null,
+  visitedLocations: {} as Record<string, boolean>,
+  placedObjects: {} as Record<string, PlacedObject[]>,
+  mapObjectDurabilities: {} as Record<string, Record<string, number>>,
+  mapObjectStates: {} as Record<string, Record<string, MapObjectState>>,
+};
 
 export interface PlacedObject {
   itemId: string;
@@ -56,6 +76,7 @@ export interface GameState {
   equippedSlots: (string | null)[];
   activeSlotIndex: number;
   equippedArmor: string | null;
+  lastSaveTimestamp: number | null;
   visitedLocations: Record<string, boolean>;
   placedObjects: Record<string, PlacedObject[]>;
   mapObjectDurabilities: Record<string, Record<string, number>>;
@@ -85,24 +106,14 @@ export interface GameState {
   getPlacedObjectsForMap: (mapId: string) => PlacedObject[];
   damageMapObject: (mapId: string, entityId: string, damage: number, maxDurability: number) => MapObjectState;
   getMapObjectState: (mapId: string, entityId: string) => MapObjectState;
+  touchSaveTimestamp: () => void;
+  clearSave: () => void;
 }
 
 export const gameStore = createStore<GameState>()(
   persist(
     (set, get) => ({
-      version: GAME_VERSION,
-      health: PLAYER_STATS.health,
-      maxHealth: PLAYER_STATS.health,
-      currentMap: 'test_map_0_1',
-      playerPosition: { x: 400, y: 400 },
-      inventory: DEV_TESTING_INVENTORY, // TODO-TEMP: hard-coded for dev testing
-      equippedSlots: [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE],
-      activeSlotIndex: 0,
-      equippedArmor: null,
-      visitedLocations: {},
-      placedObjects: {},
-      mapObjectDurabilities: {},
-      mapObjectStates: {},
+      ...DEFAULT_GAME_STATE,
 
       modifyHealth: (amount) =>
         set((state) => ({
@@ -219,7 +230,12 @@ export const gameStore = createStore<GameState>()(
       },
 
       resetInventoryDev: () => {
-        set({ inventory: DEV_TESTING_INVENTORY, equippedSlots: [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE], equippedArmor: null, maxHealth: PLAYER_STATS.health });
+        set({
+          inventory: DEFAULT_GAME_STATE.inventory,
+          equippedSlots: DEFAULT_GAME_STATE.equippedSlots,
+          equippedArmor: DEFAULT_GAME_STATE.equippedArmor,
+          maxHealth: DEFAULT_GAME_STATE.maxHealth,
+        });
       },
 
       updatePosition: (coords) => set({ playerPosition: coords }),
@@ -354,6 +370,14 @@ export const gameStore = createStore<GameState>()(
       getMapObjectState: (mapId, entityId) => {
         return get().mapObjectStates[mapId]?.[entityId] ?? MapObjectState.INTACT;
       },
+
+      touchSaveTimestamp: () => {
+        set({ lastSaveTimestamp: Date.now() });
+      },
+
+      clearSave: () => {
+        set({ ...DEFAULT_GAME_STATE });
+      },
     }),
     {
       name: 'rpg-game-state',
@@ -389,14 +413,7 @@ export const gameStore = createStore<GameState>()(
         }
 
         if (RESET_GAME_STORE_ON_VERSION_BUMP && persisted.version !== GAME_VERSION) {
-          persisted.version = GAME_VERSION;
-          persisted.inventory = DEV_TESTING_INVENTORY;
-          persisted.equippedSlots = [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE];
-          persisted.equippedArmor = null;
-          persisted.maxHealth = PLAYER_STATS.health;
-          persisted.mapObjectDurabilities = {};
-          persisted.mapObjectStates = {};
-          persisted.placedObjects = {};
+          Object.assign(persisted, DEFAULT_GAME_STATE);
         }
 
         return persisted;
@@ -404,16 +421,7 @@ export const gameStore = createStore<GameState>()(
       onRehydrateStorage: () => (state) => {
         if (!RESET_GAME_STORE_ON_VERSION_BUMP || !state) return;
         if (state.version !== GAME_VERSION) {
-          gameStore.setState({
-            version: GAME_VERSION,
-            inventory: DEV_TESTING_INVENTORY,
-            equippedSlots: [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE],
-            equippedArmor: null,
-            maxHealth: PLAYER_STATS.health,
-            mapObjectDurabilities: {},
-            mapObjectStates: {},
-            placedObjects: {},
-          });
+          gameStore.setState(DEFAULT_GAME_STATE);
         }
       },
     }

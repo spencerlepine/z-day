@@ -5308,6 +5308,19 @@
       "type": "metal_box",
       "x": 31,
       "y": 33
+    },
+    {
+      "id": "sign_01",
+      "type": "wooden_sign",
+      "x": 27,
+      "y": 23,
+      "dialog": {
+        "pages": [
+          "Welcome to Z-Day. Supplies are scarce. Trust no one.",
+          "If you can read this, the evacuation failed. Good luck out there."
+        ],
+        "image": "/apple-touch-icon.png"
+      }
     }
   ]
 }

@@ -11,7 +11,7 @@
  * Pressing X on an empty inventory cell unequips the currently highlighted slot.
  */
 import { Input, getKeyForAction } from '../components/Input';
-import { ITEM_REGISTRY } from '../entities/ItemRegistry';
+import { ITEM_REGISTRY, Rarity, WeaponType } from '../entities/ItemRegistry';
 import { gameStore } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
@@ -212,7 +212,7 @@ export class InventoryMenu {
             ? `<span class="qty-badge">${slot.quantity}</span>` : '';
           const icon = `<div class="item-icon">${spriteIconHtml(def?.sprite || '')}</div>`;
           const rarity = def?.metadata?._rarity;
-          const outline = rarity && rarity !== 'common'
+          const outline = rarity && rarity !== Rarity.COMMON
             ? spriteIconHtml(`outline-${rarity}`, 'rarity-outline') : '';
           gridHtml += `<div class="${cls}">${icon}${outline}${qtyBadge}</div>`;
         } else {
@@ -235,9 +235,9 @@ export class InventoryMenu {
     if (highlighted) {
       const def = ITEM_REGISTRY[highlighted.itemId];
       if (def) {
-        const rarityColor = def.metadata?._rarity === 'epic' ? '#a855f7'
-          : def.metadata?._rarity === 'legendary' ? '#ffd700'
-          : def.metadata?._rarity === 'rare' ? '#4488ff' : '#aaa';
+        const rarityColor = def.metadata?._rarity === Rarity.EPIC ? '#a855f7'
+          : def.metadata?._rarity === Rarity.LEGENDARY ? '#ffd700'
+          : def.metadata?._rarity === Rarity.RARE ? '#4488ff' : '#aaa';
         detailsHtml += `<div class="detail-name">${def.name}</div>`;
         if (def.metadata?._rarity) {
           detailsHtml += `<div class="detail-rarity" style="color:${rarityColor}">[${def.metadata._rarity}]</div>`;
@@ -265,7 +265,7 @@ export class InventoryMenu {
         const def = ITEM_REGISTRY[itemId];
         const icon = `<div class="item-icon small">${spriteIconHtml(def?.sprite || '')}</div>`;
         let qtyBadge = '';
-        if (def?.metadata?._weaponType === 'ranged' && def.metadata._ammoType) {
+        if (def?.metadata?._weaponType === WeaponType.RANGED && def.metadata._ammoType) {
           const ammoCount = state.getItemCount(def.metadata._ammoType as string);
           qtyBadge = `<span class="qty-badge">${ammoCount}</span>`;
         } else if (def?.stackable) {

@@ -23,5 +23,6 @@ declare module 'howler' {
   }
   export const Howler: {
     ctx: AudioContext;
+    volume(vol?: number): number;
   };
 }

@@ -10,6 +10,18 @@ import { EnemyType, ENEMY_TYPES, LootTableEntry, Rarity } from './EnemyTypes';
 
 export { Rarity };
 
+export enum WeaponType {
+  MELEE = 'melee',
+  RANGED = 'ranged',
+  THROWABLE = 'throwable',
+}
+
+export enum ThrowType {
+  GRENADE = 'grenade',
+  MOLOTOV = 'molotov',
+  C4 = 'c4',
+}
+
 export enum ItemId {
   CROWBAR = 'crowbar',
   BANDAGE = 'bandage',
@@ -93,7 +105,7 @@ const WEAPON_BASE = {
     _name: 'Pistol',
     _sprite: 'pistol',
     _ammoType: ItemId.AMMO_9MM,
-    _weaponType: 'ranged',
+    _weaponType: WeaponType.RANGED,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
@@ -103,7 +115,7 @@ const WEAPON_BASE = {
     _name: 'Shotgun',
     _sprite: 'shotgun',
     _ammoType: ItemId.AMMO_12G,
-    _weaponType: 'ranged',
+    _weaponType: WeaponType.RANGED,
     _ammoCost: 2,
     _maxRange: 4,
     _impactRadius: 0.5,
@@ -113,7 +125,7 @@ const WEAPON_BASE = {
     _name: 'M4A4',
     _sprite: 'm4a4',
     _ammoType: ItemId.AMMO_556,
-    _weaponType: 'ranged',
+    _weaponType: WeaponType.RANGED,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
@@ -139,22 +151,22 @@ const MELEE_BASE = {
   axe: {
     _name: 'Axe',
     _sprite: 'axe',
-    _weaponType: 'melee',
+    _weaponType: WeaponType.MELEE,
   },
   baseballBat: {
     _name: 'Baseball Bat',
     _sprite: 'baseball-bat',
-    _weaponType: 'melee',
+    _weaponType: WeaponType.MELEE,
   },
   knife: {
     _name: 'Knife',
     _sprite: 'knife',
-    _weaponType: 'melee',
+    _weaponType: WeaponType.MELEE,
   },
   fryingPan: {
     _name: 'Frying Pan',
     _sprite: 'frying-pan',
-    _weaponType: 'melee',
+    _weaponType: WeaponType.MELEE,
   },
 };
 
@@ -182,7 +194,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.COMMON, attackStat: 8, _weaponType: 'melee' },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 8, _weaponType: WeaponType.MELEE },
   },
   [ItemId.BANDAGE]: {
     id: ItemId.BANDAGE,
@@ -254,7 +266,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: 'throwable', _throwType: 'grenade', attackCooldown: 1.0, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6 },
+    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 1.0, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6 },
   },
   [ItemId.MOLOTOV]: {
     id: ItemId.MOLOTOV,
@@ -265,7 +277,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: 'throwable', _throwType: 'molotov', attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 6 },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 6 },
   },
   [ItemId.DOOR_KEY]: {
     id: ItemId.DOOR_KEY,
@@ -308,7 +320,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 3,
-    metadata: { _rarity: Rarity.LEGENDARY, attackStat: 200, _weaponType: 'throwable', _throwType: 'c4', attackCooldown: 1.0, _blastRadius: 2.5, _armDelay: 1.0, _throwRange: 0, _throwSpeed: 0 },
+    metadata: { _rarity: Rarity.LEGENDARY, attackStat: 200, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.C4, attackCooldown: 1.0, _blastRadius: 2.5, _armDelay: 1.0, _throwRange: 0, _throwSpeed: 0 },
   },
   [ItemId.CHOCOLATE]: {
     id: ItemId.CHOCOLATE,

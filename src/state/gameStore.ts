@@ -15,9 +15,9 @@
  */
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
+import { GAME_VERSION, RESET_GAME_STORE_ON_VERSION_BUMP } from '../constants';
 import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
-import { GAME_VERSION, RESET_GAME_STORE_ON_VERSION_BUMP } from '../constants';
 
 export interface InventorySlot {
   itemId: string;
@@ -92,7 +92,7 @@ export const gameStore = createStore<GameState>()(
       version: GAME_VERSION,
       health: PLAYER_STATS.health,
       maxHealth: PLAYER_STATS.health,
-      currentMap: 'test_map_0_0',
+      currentMap: 'test_map_0_1',
       playerPosition: { x: 400, y: 400 },
       inventory: DEV_TESTING_INVENTORY, // TODO-TEMP: hard-coded for dev testing
       equippedSlots: [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE],
@@ -388,7 +388,6 @@ export const gameStore = createStore<GameState>()(
         }
 
         if (RESET_GAME_STORE_ON_VERSION_BUMP && persisted.version !== GAME_VERSION) {
-          console.log(`[DEV] Version bumped (${persisted.version ?? 'none'} → ${GAME_VERSION}): reset inventory & world state`);
           persisted.version = GAME_VERSION;
           persisted.inventory = DEV_TESTING_INVENTORY;
           persisted.equippedSlots = [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE];
@@ -400,6 +399,21 @@ export const gameStore = createStore<GameState>()(
         }
 
         return persisted;
+      },
+      onRehydrateStorage: () => (state) => {
+        if (!RESET_GAME_STORE_ON_VERSION_BUMP || !state) return;
+        if (state.version !== GAME_VERSION) {
+          gameStore.setState({
+            version: GAME_VERSION,
+            inventory: DEV_TESTING_INVENTORY,
+            equippedSlots: [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE],
+            equippedArmor: null,
+            maxHealth: PLAYER_STATS.health,
+            mapObjectDurabilities: {},
+            mapObjectStates: {},
+            placedObjects: {},
+          });
+        }
       },
     }
   )

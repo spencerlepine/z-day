@@ -132,7 +132,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
     tileHeight: 1,
     interactSound: '/sfx/interact/door-open.wav',
-    _migrationStatus: 'z-images/full-size-inspo/128x128-metal-door-closed.md',
+    _migrationStatus: 'imageCreated',
   },
   [InteractableType.INDUSTRIAL_DOOR]: {
     type: InteractableType.INDUSTRIAL_DOOR,

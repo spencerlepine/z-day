@@ -298,6 +298,8 @@ function buildLandscapeOverlay(): HTMLElement {
     bottom: 0;
     z-index: 9999;
     pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
   `;
 
   const { BTN_SIZE, SHOULDER_W, SHOULDER_H, PAD } = computeSizes();
@@ -317,6 +319,8 @@ function buildLandscapeOverlay(): HTMLElement {
     width: ${CLUSTER_W}px;
     height: ${CLUSTER_H}px;
     pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
   `;
   const dpadCenterX = CLUSTER_W / 2;
   const dpadCenterY = SHOULDER_H + PAD + BTN_SIZE;
@@ -336,6 +340,8 @@ function buildLandscapeOverlay(): HTMLElement {
     width: ${CLUSTER_W}px;
     height: ${CLUSTER_H}px;
     pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
   `;
   const actCenterX = CLUSTER_W / 2;
   const actCenterY = SHOULDER_H + PAD + BTN_SIZE;
@@ -370,6 +376,8 @@ function buildPortraitOverlay(): HTMLElement {
     background: #1a1a1a url(/sprites/ui/tactical-background-tile.png) repeat;
     background-size: 37px 30px;
     image-rendering: pixelated;
+    user-select: none;
+    -webkit-user-select: none;
   `;
 
   const { BTN_SIZE, SHOULDER_W, SHOULDER_H, PAD } = computeSizes();

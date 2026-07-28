@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/bandage.png",
+  "size": {
+    "w": 1024,
+    "h": 1024
+  },
+  "frames": {
+    "bandage": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024
+    }
+  }
+}

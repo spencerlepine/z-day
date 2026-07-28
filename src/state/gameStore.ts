@@ -265,6 +265,10 @@ export const gameStore = createStore<GameState>()(
       equipToSlot: (itemId) => {
         const state = get();
         const slots = [...state.equippedSlots];
+        // Remove from any existing slot first (move semantics)
+        for (let i = 0; i < slots.length; i++) {
+          if (slots[i] === itemId) slots[i] = null;
+        }
         slots[state.activeSlotIndex] = itemId;
         set({ equippedSlots: slots });
       },

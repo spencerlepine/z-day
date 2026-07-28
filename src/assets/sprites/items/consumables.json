@@ -1,14 +1,8 @@
 {
   "image": "/sprites/items/consumables.png",
-  "size": { "w": 48, "h": 48 },
-  "frames": {
-    "bandage": { "x": 0, "y": 0, "w": 16, "h": 16 },
-    "bread": { "x": 16, "y": 0, "w": 16, "h": 16 },
-    "syringe": { "x": 32, "y": 0, "w": 16, "h": 16 },
-    "chocolate": { "x": 0, "y": 16, "w": 16, "h": 16 },
-    "medicine-bottle": { "x": 16, "y": 16, "w": 16, "h": 16 },
-    "med-kit": { "x": 32, "y": 16, "w": 16, "h": 16 },
-    "water-bottle": { "x": 0, "y": 32, "w": 16, "h": 16 },
-    "tuna-can": { "x": 16, "y": 32, "w": 16, "h": 16 }
-  }
+  "size": {
+    "w": 48,
+    "h": 48
+  },
+  "frames": {}
 }

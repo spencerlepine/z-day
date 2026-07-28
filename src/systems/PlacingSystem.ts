@@ -420,7 +420,7 @@ export class PlacingSystem {
         height: TILE_SIZE + proximity * 2,
       };
 
-      if (!playerDamaged && Physics.intersects(playerBox, objBox)) {
+      if (!playerDamaged && !this.placingActive && Physics.intersects(playerBox, objBox)) {
         state.modifyHealth(-PROXIMITY_DAMAGE);
         this.soundSystem.play(PROXIMITY_HURT_SOUND);
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {

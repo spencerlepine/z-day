@@ -1,2 +1,0 @@
-- You can equip the same item into TWO or more slot bars at once. Make this idempotent
-- Barbwire still hurts the player while in "PLACING" mode

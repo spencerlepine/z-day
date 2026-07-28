@@ -1,9 +1,8 @@
 {
   "image": "/sprites/items/equipment.png",
-  "size": { "w": 32, "h": 32 },
-  "frames": {
-    "boots": { "x": 0, "y": 0, "w": 16, "h": 16 },
-    "chem-suit": { "x": 16, "y": 0, "w": 16, "h": 16 },
-    "body-armor": { "x": 0, "y": 16, "w": 16, "h": 16 }
-  }
+  "size": {
+    "w": 32,
+    "h": 32
+  },
+  "frames": {}
 }

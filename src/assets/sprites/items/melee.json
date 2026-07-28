@@ -1,11 +1,8 @@
 {
   "image": "/sprites/items/melee.png",
-  "size": { "w": 48, "h": 32 },
-  "frames": {
-    "crowbar": { "x": 0, "y": 0, "w": 16, "h": 16 },
-    "axe": { "x": 16, "y": 0, "w": 16, "h": 16 },
-    "baseball-bat": { "x": 32, "y": 0, "w": 16, "h": 16 },
-    "knife": { "x": 0, "y": 16, "w": 16, "h": 16 },
-    "frying-pan": { "x": 16, "y": 16, "w": 16, "h": 16 }
-  }
+  "size": {
+    "w": 48,
+    "h": 32
+  },
+  "frames": {}
 }

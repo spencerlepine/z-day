@@ -1,5 +1,5 @@
 /**
- * InventoryMenu — full-screen overlay with scrollable 5-column inventory grid.
+ * InventoryMenu — full-screen overlay with scrollable 4-column inventory grid.
  *
  * Visually shows 4 rows at a time. Cursor-driven scroll — no scrollbar.
  * When cursor moves below visible area, viewport shifts down (and vice versa).
@@ -26,7 +26,7 @@ import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { showHealPopup } from './HudSlotBar';
 
 /** Grid width in cells. Arrow-right wraps within a row, so reaching lower rows needs down. */
-const GRID_COLS = 5;
+const GRID_COLS = 4;
 
 /** Rows visible at once; the grid scrolls by cursor position rather than a scrollbar. */
 const VISIBLE_ROWS = 4;
@@ -514,7 +514,7 @@ export class InventoryMenu {
       .inv-details {
         padding: 6px 10px;
         min-height: 50px;
-        width: 180px;
+        width: 135px;
         word-wrap: break-word;
         align-self: flex-start;
       }

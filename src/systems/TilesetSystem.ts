@@ -36,6 +36,19 @@
  *  - columns/rows: grid dimensions of the sheet
  *  - firstgid: first global ID this tileset owns
  *  - solid: array of GLOBAL ids that block movement
+ *
+ * Object sheets (self-describing tilesets):
+ *  - A large sprite (a vehicle, a wreck) is too big for one tile, so it ships as a
+ *    sheet sliced into a grid of tiles plus a sibling `<name>.json` that names every
+ *    tile and marks which ones are solid. Those sheets are auto-discovered by the
+ *    glob below and appended to the registry, so dropping in a PNG + JSON pair is
+ *    all that's needed — `tilesets.json` stays reserved for hand-authored terrain.
+ *  - Format: { name, image, tileWidth, tileHeight, size: {x, y}, firstgid,
+ *    objects: { <object>: { position: {x, y}, size: {x, y},
+ *    tiles: { <tile>: { gid, position: {x, y}, size: {x, y}, solid } } } } }
+ *  - `position`/`size` on a tile are pixel offsets into the sheet; `size` on the
+ *    object and the sheet is measured in tiles. Collider tiles are derived from each
+ *    tile's `solid` flag, so no GID list needs maintaining by hand.
  */
 import { Assets, Rectangle, Texture } from 'pixi.js';
 
@@ -50,6 +63,59 @@ interface TilesetDef {
   solid?: number[];
 }
 
+/** One sliced tile of a multi-tile object, as authored in an object sheet JSON. */
+interface ObjectTileDef {
+  gid: number;
+  position: { x: number; y: number };
+  size: { x: number; y: number };
+  solid: boolean;
+}
+
+interface ObjectDef {
+  position: { x: number; y: number };
+  size: { x: number; y: number };
+  tiles: Record<string, ObjectTileDef>;
+}
+
+interface ObjectSheetDef {
+  name: string;
+  image: string;
+  tileWidth: number;
+  tileHeight: number;
+  size: { x: number; y: number };
+  firstgid: number;
+  objects: Record<string, ObjectDef>;
+}
+
+// Auto-discover object sheets sitting alongside the terrain tilesets. `tilesets.json`
+// is excluded — it is the hand-authored registry, not an object sheet.
+const OBJECT_SHEET_MODULES = import.meta.glob<{ default: ObjectSheetDef }>(
+  ['/src/assets/sprites/world/map-tiles/*.json', '!/src/assets/sprites/world/map-tiles/tilesets.json'],
+  { eager: true }
+);
+
+/** Flattens an object sheet into a TilesetDef, deriving `solid` from per-tile flags. */
+function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
+  const solid: number[] = [];
+
+  for (const object of Object.values(sheet.objects)) {
+    for (const tile of Object.values(object.tiles)) {
+      if (tile.solid) solid.push(tile.gid);
+    }
+  }
+
+  return {
+    name: sheet.name,
+    image: sheet.image,
+    tileWidth: sheet.tileWidth,
+    tileHeight: sheet.tileHeight,
+    columns: sheet.size.x,
+    rows: sheet.size.y,
+    firstgid: sheet.firstgid,
+    solid,
+  };
+}
+
 interface LoadedTileset extends TilesetDef {
   texture: Texture;
   tileCount: number;
@@ -62,11 +128,19 @@ export class TilesetSystem {
   private loading = new Map<string, Promise<void>>();
   private textureCache = new Map<number, Texture>();
 
-  /** Fetches tileset metadata but does NOT load any images. */
+  /**
+   * Fetches tileset metadata but does NOT load any images. Object sheets discovered
+   * by the glob above are appended, so they need no entry in `tilesets.json`.
+   */
   async loadRegistry(registryPath: string): Promise<void> {
     const response = await fetch(registryPath);
     const data: { tilesets: TilesetDef[] } = await response.json();
-    this.registry = data.tilesets;
+
+    const objectSheets = Object.values(OBJECT_SHEET_MODULES).map((mod) =>
+      objectSheetToTileset(mod.default)
+    );
+
+    this.registry = [...data.tilesets, ...objectSheets];
   }
 
   /** Loads images for the named tilesets. Skips already-loaded sheets. */

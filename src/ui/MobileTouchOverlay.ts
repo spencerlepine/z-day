@@ -1,5 +1,19 @@
+/**
+ * MobileTouchOverlay — on-screen gamepad for touch devices.
+ *
+ * The game only understands keyboard input, so every button synthesizes real
+ * KeyboardEvents rather than calling into the game directly — the input layer can't
+ * tell touch from a physical key.
+ *
+ * Two layouts: in landscape the controls float over the game canvas at the bottom
+ * corners; in portrait they occupy a solid panel below a shortened canvas, so the
+ * player's thumbs never cover the world. The overlay is rebuilt on orientation change.
+ *
+ * Only installed on mobile user agents; desktop gets nothing.
+ */
 const HOME_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
 
+/** One touch button: its label (or inline SVG), the key code it emits, and its size. */
 interface BtnDef {
   label: string;
   code: string;
@@ -13,6 +27,11 @@ interface BtnDef {
 const SCALE_LANDSCAPE = 14;  // unit: vh (scales with screen height)
 const SCALE_PORTRAIT = 14;  // unit: vw (scales with screen width)
 
+/**
+ * Button metrics derived from the viewport, so controls stay thumb-sized on any screen.
+ * Scaling follows the smaller-feeling axis per orientation: height in landscape, width
+ * in portrait.
+ */
 function computeSizes() {
   const landscape = window.innerWidth > window.innerHeight;
   const scale = landscape ? SCALE_LANDSCAPE : SCALE_PORTRAIT;
@@ -61,6 +80,11 @@ function isLandscape(): boolean {
   return window.innerWidth > window.innerHeight;
 }
 
+/**
+ * Builds a touch button that dispatches synthetic keydown/keyup events.
+ * `pointerleave` also releases the key, so sliding a thumb off a button can't leave
+ * the input stuck down.
+ */
 function makeButton(def: BtnDef): HTMLButtonElement {
   const el = document.createElement('button');
   if (def.html) {
@@ -258,6 +282,7 @@ function buildPortraitOverlay(): HTMLElement {
   return controlPanel;
 }
 
+/** Portrait shrinks the game container to make room for the control panel below it. */
 function applyCanvasLayout(): void {
   const container = document.getElementById('game-container');
   if (!container) return;
@@ -269,6 +294,7 @@ function applyCanvasLayout(): void {
   }
 }
 
+/** Installs the touch overlay on mobile devices and rebuilds it on orientation change. */
 export function initMobileTouchOverlay(): void {
   if (!isMobile()) return;
 

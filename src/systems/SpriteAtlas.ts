@@ -1,3 +1,15 @@
+/**
+ * SpriteAtlas — resolves named sprite frames to cropped PixiJS textures.
+ *
+ * Every static sprite (items, world objects, UI) lives on a category spritesheet
+ * PNG paired with a same-named `.json` listing each frame's pixel region. Sheets are
+ * auto-discovered at build time by the glob below, so adding art is a matter of
+ * dropping a PNG + JSON pair into one of those folders — there is no central
+ * manifest to update.
+ *
+ * Frame names are globally unique across sheets; item and interactable definitions
+ * reference art by frame name rather than by file path.
+ */
 import { Assets, Rectangle, Texture } from 'pixi.js';
 
 interface FrameDef {
@@ -70,6 +82,11 @@ class SpriteAtlasManager {
     return promise;
   }
 
+  /**
+   * Synchronous frame lookup — returns null if the frame's sheet image hasn't been
+   * loaded yet. Callers that can't tolerate a miss should use getTextureAsync, or
+   * rely on preloadAll() having run at boot.
+   */
   getTexture(frameName: string): Texture | null {
     const cached = this.frameTextures.get(frameName);
     if (cached) return cached;
@@ -89,6 +106,7 @@ class SpriteAtlasManager {
     return texture;
   }
 
+  /** Frame lookup that loads the owning sheet on demand. Null only if the frame is unknown. */
   async getTextureAsync(frameName: string): Promise<Texture | null> {
     const cached = this.frameTextures.get(frameName);
     if (cached) return cached;
@@ -127,6 +145,7 @@ class SpriteAtlasManager {
     return this.data!.sheets[lookup.sheet].size;
   }
 
+  /** Loads every discovered sheet image up front so getTexture() never misses. */
   async preloadAll(): Promise<void> {
     if (!this.data) return;
     await Promise.all(
@@ -137,15 +156,25 @@ class SpriteAtlasManager {
 
 export const spriteAtlas = new SpriteAtlasManager();
 
+/**
+ * Renders one atlas frame as a DOM element, for the HTML-based UI (inventory grid,
+ * HUD slot bar) which can't use PixiJS textures.
+ *
+ * The frame is isolated by scaling the whole sheet up as a CSS background and
+ * offsetting it so only the wanted region shows through. Percentage-based
+ * background-position is relative to (sheet size − frame size), hence the divisor.
+ * Returns an empty div if the frame is unknown, so a missing sprite degrades to a
+ * blank cell rather than breaking the layout.
+ */
 export function spriteIconHtml(frameName: string, cssClass = 'sprite-icon'): string {
-  const pos = spriteAtlas.getFramePosition(frameName);
+  const frame = spriteAtlas.getFramePosition(frameName);
   const sheetImage = spriteAtlas.getSheetImage(frameName);
-  if (!pos || !sheetImage) return `<div class="${cssClass}"></div>`;
-  const sheetData = spriteAtlas.getSheetSize(frameName);
-  if (!sheetData) return `<div class="${cssClass}"></div>`;
-  const scaleX = (sheetData.w / pos.w) * 100;
-  const scaleY = (sheetData.h / pos.h) * 100;
-  const posX = pos.x === 0 ? '0' : `${(pos.x / (sheetData.w - pos.w)) * 100}%`;
-  const posY = pos.y === 0 ? '0' : `${(pos.y / (sheetData.h - pos.h)) * 100}%`;
+  if (!frame || !sheetImage) return `<div class="${cssClass}"></div>`;
+  const sheetSize = spriteAtlas.getSheetSize(frameName);
+  if (!sheetSize) return `<div class="${cssClass}"></div>`;
+  const scaleX = (sheetSize.w / frame.w) * 100;
+  const scaleY = (sheetSize.h / frame.h) * 100;
+  const posX = frame.x === 0 ? '0' : `${(frame.x / (sheetSize.w - frame.w)) * 100}%`;
+  const posY = frame.y === 0 ? '0' : `${(frame.y / (sheetSize.h - frame.h)) * 100}%`;
   return `<div class="${cssClass}" style="background-image:url(${sheetImage});background-size:${scaleX}% ${scaleY}%;background-position:${posX} ${posY};width:100%;height:100%;image-rendering:pixelated;"></div>`;
 }

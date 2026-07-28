@@ -5,6 +5,7 @@
  * wave timing, and per-enemy-type stat blocks (health, damage, speed, hitbox, etc.).
  * SPAWN_WEIGHTS controls the probability distribution for random enemy selection.
  */
+/** Danger tier declared per map chunk; drives enemy cap and wave pacing. */
 export enum Difficulty {
   SAFE = 'safe',
   MODERATE = 'moderate',
@@ -14,6 +15,7 @@ export enum Difficulty {
   HELL = 'hell',
 }
 
+/** Ceiling on simultaneously alive enemies per difficulty. SAFE (0) disables spawning. */
 export const MAX_ENEMY_COUNT: Record<Difficulty, number> = {
   [Difficulty.SAFE]: 0,
   [Difficulty.MODERATE]: 6,
@@ -23,6 +25,13 @@ export const MAX_ENEMY_COUNT: Record<Difficulty, number> = {
   [Difficulty.HELL]: 99,
 };
 
+/**
+ * Wave pacing for one difficulty tier.
+ *
+ * `initialCount` spawns immediately on chunk load. Afterwards a batch of
+ * `batchMin`..`batchMax` enemies spawns every `intervalMin`..`intervalMax` seconds
+ * until MAX_ENEMY_COUNT is reached.
+ */
 export interface SpawnWaveConfig {
   initialCount: number;
   batchMin: number;
@@ -40,6 +49,12 @@ export const SPAWN_WAVE_CONFIG: Record<Difficulty, SpawnWaveConfig> = {
   [Difficulty.HELL]: { initialCount: 12, batchMin: 4, batchMax: 8, intervalMin: 2, intervalMax: 4 },
 };
 
+/**
+ * Sound set shared by the player and every enemy type. A `null` entry means the
+ * entity is silent for that event. `idleSoundInterval` is a [min, max] seconds
+ * range — a fresh delay is rolled from it after each idle vocalization so a group
+ * of the same enemy type doesn't chorus in sync.
+ */
 export interface EntitySounds {
   walkSound: string | null;
   attackSound: string;
@@ -50,6 +65,15 @@ export interface EntitySounds {
   idleSoundInterval: [number, number];
 }
 
+/**
+ * Per-enemy-type combat and perception tuning.
+ *
+ * `attack` is damage dealt to the player per hit; `speed` is tiles per second
+ * while chasing (halved while wandering). `attackRadius` and `awarenessRadius` are
+ * in tiles — awareness is the distance at which the enemy starts chasing, and
+ * losing that distance drops it back to idle. The hitbox is smaller than the
+ * sprite frame; the offsets position the frame around the hitbox.
+ */
 export interface EnemyStats {
   health: number;
   attack: number;
@@ -69,6 +93,7 @@ export enum EnemyType {
   REVENANT = 'revenant',
 }
 
+/** Item quality tier — drives loot roll weighting and the inventory outline color. */
 export enum Rarity {
   COMMON = 'common',
   RARE = 'rare',
@@ -76,8 +101,13 @@ export enum Rarity {
   EPIC = 'epic',
 }
 
+/** A loot table slot: a Rarity tier (random item of that tier) or a literal ItemId. */
 export type LootTableEntry = Rarity | string;
 
+/**
+ * Full definition of one enemy type: art, audio, combat stats, and drops.
+ * `maxDrops` caps how many loot rolls a kill makes (1..maxDrops).
+ */
 export interface EnemyTypeDef {
   sprite: string;
   attackSprite: string;
@@ -171,9 +201,35 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
   },
 };
 
+/**
+ * Probability distribution used to pick a type for each spawned enemy.
+ * Weights should sum to ~1.0 across all types.
+ */
 export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
   { type: EnemyType.SHAMBLER, weight: 0.6 },
   { type: EnemyType.BLOATER, weight: 0.3 },
   { type: EnemyType.REVENANT, weight: 0.1 },
 ];
+
+/**
+ * AI behaviour tuning shared by every enemy type. Per-type numbers (health,
+ * damage, speed, perception) live in each EnemyTypeDef's `stats` block above;
+ * these govern the state machine itself.
+ */
+export const ENEMY_AI_CONFIG = {
+  /** Enemies never spawn within this many tiles of the player, in either axis. */
+  spawnSafetyRadius: 3,
+  /** Max tiles from its current position an idle enemy will pick as a wander target. */
+  wanderRange: 2,
+  /** Seconds between A* path recalculations while chasing. */
+  pathRecalcInterval: 0.5,
+  /** [min, max] seconds an enemy stays idle before wandering again. */
+  idleDuration: [2, 5] as [number, number],
+  /** Seconds between footstep sounds while an enemy is moving. */
+  walkSoundInterval: 2.5,
+  /** Seconds into the attack animation at which damage lands. */
+  attackWindup: 0.08,
+  /** Wander movement is this fraction of the type's chase speed. */
+  wanderSpeedFactor: 0.5,
+};
 

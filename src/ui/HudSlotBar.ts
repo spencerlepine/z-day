@@ -1,18 +1,29 @@
 /**
- * HudSlotBar — 5 equipment slots rendered as a DOM overlay at bottom-center.
+ * HudSlotBar — the equipment slot bar rendered as a DOM overlay at bottom-center.
  *
- * The active slot determines equipped weapon damage. Q/E cycle between slots.
- * Slot contents are references to items in the inventory array.
- * Also handles "C" consume action in gameplay mode — heals and shows floating text.
+ * The active slot determines the equipped weapon and its damage; the slot-scroll keys
+ * cycle between slots. Slots hold item *references* — a slot whose item is gone from
+ * the inventory renders blank and behaves as empty.
+ *
+ * Also owns the gameplay-mode consume action, healing the player and showing the
+ * floating heal amount.
  */
-import { gameStore } from '../state/gameStore';
+import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { ITEM_REGISTRY, WeaponType } from '../entities/ItemRegistry';
-import { Input, InputMode } from '../components/Input';
+import { Action, Input, InputMode } from '../components/Input';
 import { SoundSystem } from '../systems/SoundSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { DEBUG_MODE } from '../constants';
 
+/** Milliseconds each floating popup stays on screen; must match its CSS animation. */
+const HEAL_POPUP_DURATION_MS = 800;
+const WARNING_POPUP_DURATION_MS = 1200;
+
+/** Sound used when a consumable declares none of its own. */
+const DEFAULT_CONSUME_SOUND = '/sfx/inventory/bottle.wav';
+
+/** Shows a floating "+N" over the player to confirm a heal landed. */
 export function showHealPopup(amount: number) {
   const el = document.createElement('div');
   el.textContent = `+${amount}`;
@@ -31,11 +42,13 @@ export function showHealPopup(amount: number) {
     animation: heal-float 0.8s ease-out forwards;
   `;
   (document.getElementById('game-container') || document.body).appendChild(el);
-  setTimeout(() => el.remove(), 800);
+  setTimeout(() => el.remove(), HEAL_POPUP_DURATION_MS);
 }
 
+/** Guard so overlapping warnings don't stack into an unreadable pile. */
 let warningPopupActive = false;
 
+/** Shows a transient centered warning (blocked interaction, full inventory, …). */
 export function showWarningPopup(message: string) {
   if (warningPopupActive) return;
   warningPopupActive = true;
@@ -58,7 +71,7 @@ export function showWarningPopup(message: string) {
     animation: warn-float 1.2s ease-out forwards;
   `;
   (document.getElementById('game-container') || document.body).appendChild(el);
-  setTimeout(() => { el.remove(); warningPopupActive = false; }, 1200);
+  setTimeout(() => { el.remove(); warningPopupActive = false; }, WARNING_POPUP_DURATION_MS);
 }
 
 if (!document.getElementById('heal-float-style')) {
@@ -149,7 +162,7 @@ export class HudSlotBar {
       </style>
     `;
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
       const slot = document.createElement('div');
       slot.className = 'hud-slot';
       slot.innerHTML = `<span class="slot-key">${i + 1}</span>`;
@@ -163,19 +176,20 @@ export class HudSlotBar {
 
   setItemSystem(sys: ItemSystem) { this.itemSystem = sys; }
 
+  /** Handles slot cycling and the consume action, then re-renders if anything changed. */
   update() {
     if (this.input.getMode() !== InputMode.GAMEPLAY) return;
 
-    if (this.input.justPressed('slot_left')) {
+    if (this.input.justPressed(Action.SLOT_LEFT)) {
       gameStore.getState().cycleActiveSlot(-1);
       if (DEBUG_MODE) this.logActiveSlot();
     }
-    if (this.input.justPressed('slot_right')) {
+    if (this.input.justPressed(Action.SLOT_RIGHT)) {
       gameStore.getState().cycleActiveSlot(1);
       if (DEBUG_MODE) this.logActiveSlot();
     }
 
-    if (this.input.justPressed('consume') && !this.itemSystem?.didPickupThisFrame) {
+    if (this.input.justPressed(Action.CONSUME) && !this.itemSystem?.didPickupThisFrame) {
       this.tryConsume();
     }
 
@@ -189,6 +203,11 @@ export class HudSlotBar {
     console.log(`[DEBUG] active slot: ${state.activeSlotIndex} item:${itemId}`);
   }
 
+  /**
+   * Consumes the item in the active slot, if it's consumable and still in the
+   * inventory. Healing is skipped at full health so a scarce item isn't wasted, and
+   * the slot is cleared once the last one is used up.
+   */
   private tryConsume() {
     const state = gameStore.getState();
     const itemId = state.equippedSlots[state.activeSlotIndex];
@@ -201,7 +220,7 @@ export class HudSlotBar {
     const consumed = state.consumeItem(itemId);
     if (!consumed) return;
 
-    this.soundSystem.play(def.metadata?._consumeSound ?? '/sfx/inventory/bottle.wav');
+    this.soundSystem.play(def.metadata?._consumeSound ?? DEFAULT_CONSUME_SOUND);
 
     const healAmount = def.metadata?.healAmount ?? 0;
     if (healAmount > 0 && gameStore.getState().health < state.maxHealth) {
@@ -220,6 +239,10 @@ export class HudSlotBar {
     }
   }
 
+  /**
+   * Redraws the slot bar. Guarded by a key built from the rendered state, since this
+   * runs every frame and rebuilding the DOM needlessly is wasteful.
+   */
   private render() {
     const state = gameStore.getState();
     const { equippedSlots, activeSlotIndex, inventory } = state;
@@ -228,7 +251,7 @@ export class HudSlotBar {
     if (key === this.lastRenderKey) return;
     this.lastRenderKey = key;
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
       const slot = this.slots[i];
       const itemId = equippedSlots[i];
       slot.className = i === activeSlotIndex ? 'hud-slot active' : 'hud-slot';

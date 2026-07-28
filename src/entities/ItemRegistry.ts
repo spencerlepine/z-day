@@ -75,6 +75,17 @@ export enum ItemId {
   WIRE_CUTTERS = 'wireCutters',
 }
 
+/**
+ * One item definition.
+ *
+ * `sprite` is a SpriteAtlas frame name, not a file path. `droppable` also gates
+ * whether an item can appear as random loot — non-droppable items (e.g. the
+ * starting crowbar) are excluded from rarity rolls and survive player death.
+ *
+ * Metadata keys prefixed with `_` are engine-internal and hidden from the
+ * inventory stat panel; unprefixed keys (`attackStat`, `healAmount`, …) are shown
+ * to the player.
+ */
 export interface ItemDef {
   id: string;
   name: string;
@@ -100,6 +111,11 @@ export interface LootDrop {
   quantity: number;
 }
 
+/**
+ * Shared per-gun properties that don't vary by rarity tier — art, ammo, sound,
+ * and the ballistics of a shot. `_maxRange` and `_impactRadius` are in tiles;
+ * Infinity range means the hitscan ray only stops at a wall.
+ */
 const WEAPON_BASE = {
   pistol: {
     _name: 'Pistol',
@@ -133,6 +149,10 @@ const WEAPON_BASE = {
   },
 };
 
+/**
+ * Builds one rarity variant of a gun. Rarity tiers differ only in `stats`:
+ * higher tiers raise damage, shorten the cooldown, and widen auto-aim range.
+ */
 function makeWeapon(base: typeof WEAPON_BASE[keyof typeof WEAPON_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; _detectionRange: number }, description: string): ItemDef {
   return {
     id,
@@ -170,6 +190,10 @@ const MELEE_BASE = {
   },
 };
 
+/**
+ * Builds one rarity variant of a melee weapon. Rarity tiers differ only in
+ * `stats`: higher tiers raise damage and shorten the swing cooldown.
+ */
 function makeMelee(base: typeof MELEE_BASE[keyof typeof MELEE_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number }, description: string): ItemDef {
   return {
     id,
@@ -331,7 +355,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 10, _consumeSound: '/sfx/misc/eat.wav' },  },
+    metadata: { healAmount: 10, _consumeSound: '/sfx/misc/eat.wav' },
+  },
   [ItemId.MEDICINE_BOTTLE]: {
     id: ItemId.MEDICINE_BOTTLE,
     name: 'Medicine Bottle',
@@ -427,7 +452,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 20, _consumeSound: '/sfx/misc/eat.wav' },  },
+    metadata: { healAmount: 20, _consumeSound: '/sfx/misc/eat.wav' },
+  },
   [ItemId.AMMO_556]: {
     id: ItemId.AMMO_556,
     name: '.556 Ammo',
@@ -452,12 +478,22 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
 };
 
 
+/** Relative likelihood of each rarity tier when rolling a loot table entry. */
 const RARITY_WEIGHTS: Record<Rarity, number> = {
   [Rarity.COMMON]: 0.55,
   [Rarity.RARE]: 0.28,
   [Rarity.LEGENDARY]: 0.12,
   [Rarity.EPIC]: 0.05,
 };
+
+/**
+ * Weight given to each literal-ItemId entry in a loot table, so a guaranteed-item
+ * entry competes with the rarity-tier entries rather than dominating them.
+ */
+const SPECIFIC_ENTRY_WEIGHT = 0.1;
+
+/** Cap on the quantity rolled for a stackable drop, regardless of its maxStack. */
+const MAX_STACKABLE_DROP_QUANTITY = 5;
 
 function getItemsByRarity(rarity: string): ItemDef[] {
   return Object.values(ITEM_REGISTRY).filter(
@@ -471,7 +507,7 @@ function pickWeightedRarity(entries: LootTableEntry[]): LootTableEntry {
   const specificEntries = entries.filter(e => !rarities.includes(e));
 
   const totalRarityWeight = rarityEntries.reduce((sum, r) => sum + RARITY_WEIGHTS[r], 0);
-  const specificWeight = specificEntries.length * 0.1;
+  const specificWeight = specificEntries.length * SPECIFIC_ENTRY_WEIGHT;
   const totalWeight = totalRarityWeight + specificWeight;
 
   let roll = Math.random() * totalWeight;
@@ -495,18 +531,25 @@ function pickFromEntry(entry: LootTableEntry): ItemDef | null {
   return item && item.droppable ? item : null;
 }
 
+/**
+ * Rolls the drops for a killed enemy: 1..maxDrops rolls against its loot table,
+ * each resolving to a random item of the chosen rarity (or the named item).
+ * Failed rolls are simply skipped, so a kill can yield fewer drops than rolls.
+ */
 export function resolveLoot(enemyType: EnemyType): LootDrop[] {
   const def = ENEMY_TYPES[enemyType];
   if (!def || def.lootTable.length === 0) return [];
 
-  const count = 1 + Math.floor(Math.random() * def.maxDrops);
+  const rollCount = 1 + Math.floor(Math.random() * def.maxDrops);
   const drops: LootDrop[] = [];
 
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < rollCount; i++) {
     const entry = pickWeightedRarity(def.lootTable);
     const item = pickFromEntry(entry);
     if (!item) continue;
-    const quantity = item.stackable ? 1 + Math.floor(Math.random() * Math.min(item.maxStack, 5)) : 1;
+    const quantity = item.stackable
+      ? 1 + Math.floor(Math.random() * Math.min(item.maxStack, MAX_STACKABLE_DROP_QUANTITY))
+      : 1;
     drops.push({ itemId: item.id, quantity });
   }
 

@@ -6,15 +6,28 @@
  * Blocks all gameplay input while transitioning.
  * Displays location name and danger level during transition.
  */
+import { Difficulty } from '../entities/EnemyTypes';
 import { DIFFICULTY_COLORS } from '../ui/MapData';
 
+/** Details of the newly loaded map, shown on the transition card. */
 interface TransitionInfo {
   name?: string;
   difficulty?: Difficulty;
 }
 
-import { Difficulty } from '../entities/EnemyTypes';
+/** Milliseconds for the fade-out and fade-in halves of a transition. */
+const FADE_MS = 400;
 
+/** Milliseconds the location card lingers over gameplay after the fade-in completes. */
+const LABEL_LINGER_MS = 500;
+
+/** Milliseconds the location card takes to fade in/out. */
+const LABEL_FADE_MS = 300;
+
+/** Color used when a map declares no difficulty. */
+const UNKNOWN_DANGER_COLOR = '#888';
+
+/** Player-facing name for each difficulty tier on the transition card. */
 const DANGER_LABELS: Record<Difficulty, string> = {
   [Difficulty.SAFE]: 'Safe Zone',
   [Difficulty.MODERATE]: 'Moderate',
@@ -39,7 +52,7 @@ export class TransitionSystem {
     this.overlay.style.cssText = `
       position: fixed; inset: 0; background: #000;
       opacity: 0; pointer-events: none; z-index: 150;
-      transition: opacity 400ms ease;
+      transition: opacity ${FADE_MS}ms ease;
     `;
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
 
@@ -52,11 +65,20 @@ export class TransitionSystem {
       padding-top: 25%;
       color: #fff; font-family: var(--font-game); text-align: center;
       text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
-      opacity: 0; transition: opacity 300ms ease;
+      opacity: 0; transition: opacity ${LABEL_FADE_MS}ms ease;
     `;
     (document.getElementById('game-container') || document.body).appendChild(this.locationLabel);
   }
 
+  /**
+   * Fades to black, swaps the map via the supplied callbacks, then fades back in and
+   * shows the destination's name and danger level.
+   *
+   * `cleanup` tears down the old map's entities; `load` brings up the new one and
+   * returns its display info. Input stays blocked (via `transitioning`) only until the
+   * fade-in finishes — the location card then lingers un-awaited so it never holds up
+   * player control.
+   */
   async transition(
     destination: string,
     cleanup: () => void,
@@ -65,11 +87,10 @@ export class TransitionSystem {
     if (this._transitioning) return;
     this._transitioning = true;
 
-    // Fade to black (original behavior)
     this.overlay.style.opacity = '1';
-    await this.wait(400);
+    await this.wait(FADE_MS);
 
-    // Swap map while black
+    // Swap the map while the screen is fully black, so no pop is visible.
     cleanup();
     const info = await load(destination);
 
@@ -83,23 +104,22 @@ export class TransitionSystem {
       `<div style="font-size:13px;color:${dangerColor}">Danger level: ${dangerLabel}</div>`;
     this.locationLabel.style.opacity = '1';
 
-    // Fade back in (original behavior)
     this.overlay.style.opacity = '0';
-    await this.wait(400);
+    await this.wait(FADE_MS);
 
     // Gameplay is visible again — release input immediately.
     this._transitioning = false;
 
-    // Text lingers over gameplay for an extra 500ms, then fades out.
-    // This runs un-awaited so it does not freeze player controls.
-    void this.wait(500).then(() => {
+    // The card lingers over live gameplay, then fades out. Deliberately un-awaited so
+    // it does not hold up player control.
+    void this.wait(LABEL_LINGER_MS).then(() => {
       this.locationLabel.style.opacity = '0';
     });
   }
 
   private getDangerColor(difficulty?: Difficulty): string {
-    if (!difficulty) return '#888';
-    return DIFFICULTY_COLORS[difficulty] ?? '#888';
+    if (!difficulty) return UNKNOWN_DANGER_COLOR;
+    return DIFFICULTY_COLORS[difficulty] ?? UNKNOWN_DANGER_COLOR;
   }
 
   private wait(ms: number): Promise<void> {

@@ -15,10 +15,11 @@
  * the tile ID itself, resolved via TilesetSystem.isSolid across every layer.
  *
  * Chunk Loading Strategy:
- *  - Fetched via HTTP when player crosses boundary thresholds
- *  - Previously loaded chunks cached in memory
- *  - Chunks far from player can be unloaded to free memory
- *  - Only tiles within camera viewport are drawn (frustum culling)
+ *  - Fetched via HTTP on demand, when the player walks through a door to a new map
+ *  - Previously loaded chunks are cached in memory, as are their derived collider
+ *    lists and solid grids, so revisiting a map costs nothing
+ *  - unloadChunk() drops a chunk and its caches if memory needs reclaiming
+ *  - Only tiles within the camera viewport are drawn (see TileCullingSystem)
  *  - Each chunk declares its tilesets; TilesetSystem.ensureLoaded() fetches
  *    only the images needed for that chunk (lazy per-map loading).
  *
@@ -35,6 +36,13 @@ export interface MapLayer {
   data: number[];
 }
 
+/**
+ * One map, as authored in `src/assets/maps/<id>.json`.
+ *
+ * `width`/`height` are in tiles and `spawnX`/`spawnY` are tile coordinates of the
+ * arrival point when entering this map. `difficulty` drives enemy caps and wave
+ * pacing (see EnemyTypes); omitting it is treated as SAFE, meaning no enemies.
+ */
 export interface MapChunk {
   id: string;
   name?: string;
@@ -53,7 +61,9 @@ export interface MapChunk {
 
 export class MapSystem {
   private loadedChunks = new Map<string, MapChunk>();
+  /** Per-chunk collider rects, derived from solid tiles on first request. */
   private colliderCache = new Map<string, { x: number; y: number; width: number; height: number }[]>();
+  /** Per-chunk flat solidity grid (1 = blocked), used by pathfinding and hitscan. */
   private solidGridCache = new Map<string, Uint8Array>();
   private loading = new Set<string>();
   private tilesets: TilesetSystem;
@@ -62,6 +72,11 @@ export class MapSystem {
     this.tilesets = tilesets;
   }
 
+  /**
+   * Loads a map by id, returning the cached copy if present. Also loads the
+   * tileset images the chunk declares. Returns null if the fetch fails or if the
+   * same chunk is already mid-load (the caller should not race a second request).
+   */
   async loadChunk(chunkId: string): Promise<MapChunk | null> {
     if (this.loadedChunks.has(chunkId)) {
       return this.loadedChunks.get(chunkId)!;
@@ -98,6 +113,10 @@ export class MapSystem {
     this.solidGridCache.delete(chunkId);
   }
 
+  /**
+   * One AABB per solid tile, across every layer. Cached per chunk — collision
+   * geometry is static, since destructible objects are interactables, not tiles.
+   */
   getColliders(chunk: MapChunk): { x: number; y: number; width: number; height: number }[] {
     const cached = this.colliderCache.get(chunk.id);
     if (cached) return cached;
@@ -123,6 +142,11 @@ export class MapSystem {
     return colliders;
   }
 
+  /**
+   * Flat width×height solidity grid (1 = blocked) for O(1) lookups by tile index.
+   * Preferred over getColliders() for pathfinding and hitscan rays, which sample
+   * single tiles rather than testing box overlap.
+   */
   getSolidGrid(chunk: MapChunk): Uint8Array {
     const cached = this.solidGridCache.get(chunk.id);
     if (cached) return cached;
@@ -148,6 +172,9 @@ export class MapSystem {
    * (e.g. molotov fire) can be inserted between them. The bottom-most layer is
    * the floor and goes into `groundContainer`; every layer above it (walls,
    * buildings, etc.) goes into `overContainer`, which is drawn on top.
+   *
+   * Draws the ENTIRE chunk with no culling. Currently unused — the game renders via
+   * TileCullingSystem instead. Kept as the simple non-culled path for debugging.
    */
   buildChunk(groundContainer: Container, overContainer: Container, chunk: MapChunk) {
     chunk.layers.forEach((layer, index) => {

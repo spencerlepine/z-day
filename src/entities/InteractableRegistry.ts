@@ -12,6 +12,10 @@
 import { MapObjectState } from '../state/gameStore';
 import { ItemId } from './ItemRegistry';
 
+/**
+ * One independent loot roll on a container. Every entry is rolled separately, so a
+ * container can yield all of its entries, some, or none.
+ */
 export interface LootEntry {
   itemId: string;
   chance: number;
@@ -41,17 +45,35 @@ export enum InteractableType {
   WOODEN_SIGN = 'wooden_sign',
 }
 
+/** What happens to the sprite once an object reaches DESTROYED. */
 export enum DestroyedBehavior {
+  /** Sprite and collider are deleted — the tile becomes empty floor. */
   REMOVE = 'remove',
+  /** Sprite stays as visible wreckage (e.g. a smashed barrel). */
   PERSIST = 'persist',
 }
 
+/** Which input the object responds to, and the flavour of that interaction. */
 export enum InteractAction {
+  /** Attack key — damages the object (breaking crates, prying doors). */
   ATTACK = 'attack',
+  /** Use key — consumes a required key item to open. */
   CONSUME = 'consume',
+  /** Attack key — opens a dialog instead of dealing damage (signs, NPCs). */
   DIALOG = 'dialog',
 }
 
+/**
+ * Definition of one interactable type.
+ *
+ * `durability` is the object's full health; `minState` caps how far *player*
+ * interaction can reduce it (explosions ignore the cap). `removesColliderOnDamage`
+ * makes the object walkable once damaged — this is what turns an opened door or cut
+ * gate into a passage. `narrowInteract` requires the player to face the object.
+ * `requiresInventory` names an item the player must carry, and `requiresEquipped`
+ * further demands it sit in the active slot. `tileHeight` lets an object render
+ * taller than one tile while still occupying a single tile of collision.
+ */
 export interface InteractableDef {
   type: InteractableType;
   durability: number;
@@ -74,6 +96,12 @@ export interface InteractableDef {
   interactSound: string;
 }
 
+/**
+ * One placed instance of an interactable, as authored in a map JSON's
+ * `interactables` array. `x`/`y` are tile coordinates and `id` must be unique
+ * within the map — it keys the object's damage state in the save. `destination`
+ * turns an opened door into a map transition.
+ */
 export interface MapInteractable {
   id: string;
   type: InteractableType;
@@ -257,7 +285,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/interact/wire-cutters.wav',  },
+    interactSound: '/sfx/interact/wire-cutters.wav',
+  },
   [InteractableType.METAL_FENCE_TL]: makeFenceDef(InteractableType.METAL_FENCE_TL, 'tl'),
   [InteractableType.METAL_FENCE_T]: makeFenceDef(InteractableType.METAL_FENCE_T, 't'),
   [InteractableType.METAL_FENCE_TR]: makeFenceDef(InteractableType.METAL_FENCE_TR, 'tr'),
@@ -284,6 +313,11 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   },
 };
 
+/**
+ * Builds a fence-segment definition. Every segment behaves identically — cut with
+ * wire cutters while facing it, then removed entirely — and differs only in which
+ * sprite variant it draws, so `variant` is the tileset suffix (`tl`, `t`, `c`, …).
+ */
 function makeFenceDef(type: InteractableType, variant: string): InteractableDef {
   return {
     type,
@@ -300,5 +334,6 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/interact/wire-cutters.wav',  };
+    interactSound: '/sfx/interact/wire-cutters.wav',
+  };
 }

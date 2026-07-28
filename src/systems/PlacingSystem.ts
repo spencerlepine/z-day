@@ -1,12 +1,14 @@
 /**
  * PlacingSystem — placement mode UI, placed-object registry, colliders, and damage ticking.
  *
- * Placing mode activates automatically when the player's active slot contains a placeable
- * item. Scrolling slots (LZ/RZ) enters/exits placing mode. D-pad moves the cursor.
- * X confirms placement (consuming 1 item). F picks up existing barbed wire.
+ * Placing mode activates automatically when the player scrolls to a slot holding a
+ * placeable item, and exits when they scroll away, press back, or combat starts.
+ * D-pad moves the placement cursor; the attack key confirms a placement (consuming 1
+ * item) or picks a placed object back up.
  *
- * Placed objects act as solid colliders and deal proximity damage (5 per second) to
- * any entity whose AABB overlaps or is within 1px of the placed object.
+ * Placed objects act as solid colliders and deal proximity damage once per second to
+ * the player and any enemy overlapping their slightly-expanded footprint — barbwire
+ * hurts whoever walks into it, including you.
  */
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { spriteAtlas } from './SpriteAtlas';
@@ -14,8 +16,8 @@ import { TILE_SIZE } from '../constants';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
-import { AABB } from '../components/Physics';
-import { Input } from '../components/Input';
+import { AABB, Physics } from '../components/Physics';
+import { Action, Input } from '../components/Input';
 import { MapSystem } from './MapSystem';
 import { InteractableSystem } from './InteractableSystem';
 import { EnemySystem } from './EnemySystem';
@@ -23,7 +25,31 @@ import { SoundSystem } from './SoundSystem';
 import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
 import { showWarningPopup } from '../ui/HudSlotBar';
 
+/** Furthest the placement cursor can be moved from the player, in tiles per axis. */
 const MAX_PLACE_RANGE = 5;
+
+/** Damage a placed object deals per tick to anything overlapping it. */
+const PROXIMITY_DAMAGE = 5;
+
+/** Seconds between proximity damage ticks. */
+const DAMAGE_TICK_INTERVAL = 1.0;
+
+/** Highlight colors for the placement cursor: pickup, valid target, blocked target. */
+const HIGHLIGHT_COLORS = {
+  pickup: 0xffff00,
+  valid: 0x00ff00,
+  blocked: 0xff0000,
+};
+
+const HIGHLIGHT_FILL_ALPHA = 0.3;
+const HIGHLIGHT_STROKE_ALPHA = 0.7;
+const HIGHLIGHT_STROKE_WIDTH = 0.5;
+
+/** Inset (px) of the "blocked" X mark from the highlighted tile's edges. */
+const BLOCKED_MARK_INSET = 3;
+
+const PLACE_SOUND = '/sfx/interface/interface1.wav';
+const PROXIMITY_HURT_SOUND = '/sfx/misc/human-injured3.wav';
 
 export class PlacingSystem {
   private worldContainer: Container;
@@ -71,10 +97,12 @@ export class PlacingSystem {
     this.bloodSystem = bloodSystem;
   }
 
+  /** True while placement mode owns input — the game loop pauses combat when set. */
   isActive(): boolean {
     return this.placingActive;
   }
 
+  /** Recreates a map's persisted placed objects on entry. */
   spawnForChunk(mapId: string) {
     this.clearAll();
     this.currentMapId = mapId;
@@ -99,6 +127,7 @@ export class PlacingSystem {
     this.cachedColliders = [];
   }
 
+  /** One solid box per placed object; rebuilt only after a placement or pickup. */
   getColliders(): AABB[] {
     if (!this.collidersDirty) return this.cachedColliders;
     const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
@@ -112,6 +141,11 @@ export class PlacingSystem {
     return this.cachedColliders;
   }
 
+  /**
+   * Ticks proximity damage, then drives placement mode. Mode is entered on a slot
+   * change to a placeable item and force-exited if combat starts, so the player can't
+   * build while under attack.
+   */
   update(dt: number) {
     this.tickDamage(dt);
 
@@ -142,12 +176,12 @@ export class PlacingSystem {
 
     if (!this.placingActive) return;
 
-    if (this.input.justPressed('up')) this.moveCursor(0, -1);
-    else if (this.input.justPressed('down')) this.moveCursor(0, 1);
-    else if (this.input.justPressed('left')) this.moveCursor(-1, 0);
-    else if (this.input.justPressed('right')) this.moveCursor(1, 0);
+    if (this.input.justPressed(Action.UP)) this.moveCursor(0, -1);
+    else if (this.input.justPressed(Action.DOWN)) this.moveCursor(0, 1);
+    else if (this.input.justPressed(Action.LEFT)) this.moveCursor(-1, 0);
+    else if (this.input.justPressed(Action.RIGHT)) this.moveCursor(1, 0);
 
-    if (this.input.justPressed('back')) {
+    if (this.input.justPressed(Action.BACK)) {
       this.exitPlacingMode();
       return;
     }
@@ -158,12 +192,12 @@ export class PlacingSystem {
 
     this.drawHighlight(target.tileX, target.tileY, valid, hasExisting);
 
-    if (this.input.justPressed('attack') && valid && !hasExisting) {
+    if (this.input.justPressed(Action.ATTACK) && valid && !hasExisting) {
       this.confirmPlacement(target.tileX, target.tileY);
       return;
     }
 
-    if (this.input.justPressed('attack') && hasExisting) {
+    if (this.input.justPressed(Action.ATTACK) && hasExisting) {
       this.pickUp(target.tileX, target.tileY);
       return;
     }
@@ -215,6 +249,11 @@ export class PlacingSystem {
     return { tileX: playerTileX + this.cursorOffsetX, tileY: playerTileY + this.cursorOffsetY };
   }
 
+  /**
+   * Whether a tile can accept a placement: in bounds, not a solid tile, not occupied
+   * by an interactable, and not overlapping the player or an enemy (so nothing gets
+   * trapped inside a placed object).
+   */
   private isTileOpen(tileX: number, tileY: number): boolean {
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);
@@ -240,12 +279,12 @@ export class PlacingSystem {
       width: PLAYER_STATS.hitboxW,
       height: PLAYER_STATS.hitboxH,
     };
-    if (this.aabbIntersects(tileBox, playerBox)) return false;
+    if (Physics.intersects(tileBox, playerBox)) return false;
 
     if (this.enemySystem) {
       for (const enemy of this.enemySystem.getEnemies()) {
         const enemyBox: AABB = { x: enemy.x, y: enemy.y, width: enemy.hitboxW, height: enemy.hitboxH };
-        if (this.aabbIntersects(tileBox, enemyBox)) return false;
+        if (Physics.intersects(tileBox, enemyBox)) return false;
       }
     }
 
@@ -266,7 +305,7 @@ export class PlacingSystem {
     state.placeObject({ itemId: equipped, mapId: this.currentMapId, tileX, tileY });
     this.createSprite(tileX, tileY, equipped);
     this.collidersDirty = true;
-    this.soundSystem.play('/sfx/interface/interface1.wav');
+    this.soundSystem.play(PLACE_SOUND);
   }
 
   private pickUp(tileX: number, tileY: number) {
@@ -278,7 +317,7 @@ export class PlacingSystem {
     gameStore.getState().addToInventory(obj.itemId, 1);
     this.removeSpriteAt(tileX, tileY);
     this.collidersDirty = true;
-    this.soundSystem.play('/sfx/interface/interface1.wav');
+    this.soundSystem.play(PLACE_SOUND);
   }
 
   private createSprite(tileX: number, tileY: number, itemId: string) {
@@ -321,34 +360,44 @@ export class PlacingSystem {
     }
   }
 
+  /**
+   * Draws the cursor over the target tile, color-coded so the player can tell at a
+   * glance what pressing attack will do: yellow = pick this object back up,
+   * green = place here, red (with an X) = blocked.
+   */
   private drawHighlight(tileX: number, tileY: number, valid: boolean, hasExisting: boolean) {
     this.highlight.clear();
-    const worldX = tileX * TILE_SIZE;
-    const worldY = tileY * TILE_SIZE;
 
-    if (hasExisting) {
-      // Yellow highlight for pickup
-      this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE).fill({ color: 0xffff00, alpha: 0.3 });
-      this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE).stroke({ color: 0xffff00, width: 0.5, alpha: 0.7 });
-    } else if (valid) {
-      this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE).fill({ color: 0x00ff00, alpha: 0.3 });
-      this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE).stroke({ color: 0x00ff00, width: 0.5, alpha: 0.7 });
-    } else {
-      this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE).fill({ color: 0xff0000, alpha: 0.3 });
-      this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE).stroke({ color: 0xff0000, width: 0.5, alpha: 0.7 });
-      // Draw X
-      this.highlight.moveTo(3, 3).lineTo(TILE_SIZE - 3, TILE_SIZE - 3).stroke({ color: 0xff0000, width: 0.5 });
-      this.highlight.moveTo(TILE_SIZE - 3, 3).lineTo(3, TILE_SIZE - 3).stroke({ color: 0xff0000, width: 0.5 });
+    const color = hasExisting
+      ? HIGHLIGHT_COLORS.pickup
+      : valid
+        ? HIGHLIGHT_COLORS.valid
+        : HIGHLIGHT_COLORS.blocked;
+
+    this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE).fill({ color, alpha: HIGHLIGHT_FILL_ALPHA });
+    this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE)
+      .stroke({ color, width: HIGHLIGHT_STROKE_WIDTH, alpha: HIGHLIGHT_STROKE_ALPHA });
+
+    if (!hasExisting && !valid) {
+      const near = BLOCKED_MARK_INSET;
+      const far = TILE_SIZE - BLOCKED_MARK_INSET;
+      this.highlight.moveTo(near, near).lineTo(far, far).stroke({ color, width: HIGHLIGHT_STROKE_WIDTH });
+      this.highlight.moveTo(far, near).lineTo(near, far).stroke({ color, width: HIGHLIGHT_STROKE_WIDTH });
     }
 
-    this.highlight.x = worldX;
-    this.highlight.y = worldY;
+    this.highlight.x = tileX * TILE_SIZE;
+    this.highlight.y = tileY * TILE_SIZE;
   }
 
+  /**
+   * Applies proximity damage on an interval. The damage box is expanded slightly
+   * beyond the tile so brushing past barbwire still hurts. The player takes damage at
+   * most once per tick regardless of how many objects they touch.
+   */
   private tickDamage(dt: number) {
     this.damageTimer += dt;
-    if (this.damageTimer < 1.0) return;
-    this.damageTimer -= 1.0;
+    if (this.damageTimer < DAMAGE_TICK_INTERVAL) return;
+    this.damageTimer -= DAMAGE_TICK_INTERVAL;
 
     const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
     if (objects.length === 0) return;
@@ -371,9 +420,9 @@ export class PlacingSystem {
         height: TILE_SIZE + proximity * 2,
       };
 
-      if (!playerDamaged && this.aabbIntersects(playerBox, objBox)) {
-        state.modifyHealth(-5);
-        this.soundSystem.play('/sfx/misc/human-injured3.wav');
+      if (!playerDamaged && Physics.intersects(playerBox, objBox)) {
+        state.modifyHealth(-PROXIMITY_DAMAGE);
+        this.soundSystem.play(PROXIMITY_HURT_SOUND);
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
           const cx = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
           const cy = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
@@ -387,8 +436,8 @@ export class PlacingSystem {
         for (let i = enemies.length - 1; i >= 0; i--) {
           const enemy = enemies[i];
           const enemyBox: AABB = { x: enemy.x, y: enemy.y, width: enemy.hitboxW, height: enemy.hitboxH };
-          if (this.aabbIntersects(enemyBox, objBox)) {
-            const dead = enemy.takeDamage(5);
+          if (Physics.intersects(enemyBox, objBox)) {
+            const dead = enemy.takeDamage(PROXIMITY_DAMAGE);
             if (dead) {
               this.enemySystem.killEnemy(i);
             }
@@ -398,7 +447,4 @@ export class PlacingSystem {
     }
   }
 
-  private aabbIntersects(a: AABB, b: AABB): boolean {
-    return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
-  }
 }

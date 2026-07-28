@@ -3,6 +3,13 @@ import { MenuNavigation } from './MenuNavigation';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
 
+/**
+ * DeathUI — shown when the player's health reaches zero.
+ *
+ * Offers only a return to the main menu; the caller is responsible for clearing the
+ * save, since death is permanent.
+ */
+
 export class DeathUI implements Screen {
   readonly id = ScreenId.DEATH;
   private overlay: HTMLDivElement;

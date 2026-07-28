@@ -1,11 +1,23 @@
-import { getKeyForAction } from '../components/Input';
+import { Action, getKeyForAction } from '../components/Input';
 import { GAME_VERSION } from '../constants';
 import { ScreenId } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
 
-export type PauseAction = 'resume' | 'map' | 'quit';
+/**
+ * PauseUI — overlay shown while the game is paused.
+ *
+ * Owns no game state: it reports the chosen action via setOnAction and lets the game
+ * loop decide what resuming, opening the map, or quitting actually does.
+ */
+
+/** Action chosen from the pause menu; handled by the game loop in index.ts. */
+export enum PauseAction {
+  RESUME = 'resume',
+  MAP = 'map',
+  QUIT = 'quit',
+}
 
 export class PauseUI implements Screen {
   readonly id = ScreenId.PAUSE;
@@ -29,7 +41,7 @@ export class PauseUI implements Screen {
   show() {
     this.render();
     this.overlay.style.display = 'flex';
-    this.nav.attach(this.overlay, { onBack: () => this.onAction?.('resume') });
+    this.nav.attach(this.overlay, { onBack: () => this.onAction?.(PauseAction.RESUME) });
   }
 
   hide() {
@@ -38,8 +50,8 @@ export class PauseUI implements Screen {
   }
 
   private render() {
-    const pauseKey = getKeyForAction('pause');
-    const invKey = getKeyForAction('inventory_open');
+    const pauseKey = getKeyForAction(Action.PAUSE);
+    const invKey = getKeyForAction(Action.INVENTORY_OPEN);
 
     this.overlay.innerHTML = `
       <div class="pause-content">

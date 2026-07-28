@@ -1,6 +1,15 @@
+/**
+ * SoundDebugOverlay — DEBUG_MODE-only readout of currently playing audio.
+ *
+ * Lists each sound's filename in a fixed stack of rows for roughly the duration it
+ * plays, making it possible to see what fired (and what's spamming) without a mixer.
+ * Rows occupy fixed slots so entries don't jump around as others expire; once every
+ * slot is taken, further sounds are simply not shown.
+ */
 export class SoundDebugOverlay {
   private static container: HTMLDivElement | null = null;
   private static occupiedSlots = new Set<number>();
+  /** Row height (px), max simultaneous rows, and panel width (px). */
   private static readonly ROW_H = 20;
   private static readonly MAX_SLOTS = 10;
   private static readonly WIDTH = 270;
@@ -31,6 +40,7 @@ export class SoundDebugOverlay {
     return -1;
   }
 
+  /** Displays a sound's filename for `durationMs`. No-ops if every row is occupied. */
   static show(path: string, durationMs: number): void {
     const slot = this.nextFreeSlot();
     if (slot === -1) return;

@@ -1,5 +1,14 @@
+/** Guard so the shared stylesheet is added once no matter how many screens ask for it. */
 let injected = false;
 
+/**
+ * Injects the styles shared by every menu screen: the `.ui-btn` button, `.ui-panel`
+ * background, and `.ui-heading` title treatment.
+ *
+ * `.ui-btn--active` is the keyboard-cursor highlight applied by MenuNavigation, and is
+ * styled identically to `:hover` so mouse and keyboard focus look the same.
+ * Screens call this from their constructor; extra calls are no-ops.
+ */
 export function injectSharedUIStyles() {
   if (injected) return;
   injected = true;

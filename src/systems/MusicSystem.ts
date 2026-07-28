@@ -1,7 +1,21 @@
+/**
+ * MusicSystem — looping background music plus intermittent ambient one-shots.
+ *
+ * Two independent layers:
+ *  - Music: one looping track at a time, crossfaded on change. Each map declares its
+ *    own track, and a higher-priority override (combat, boss) can take over
+ *    temporarily and then hand back to the map's ambient track.
+ *  - Ambient sounds: a pool of one-shots played at random intervals to keep a map
+ *    from feeling static (distant screams, creaking metal).
+ *
+ * Playback is gated on the first user gesture, since browsers block audio before
+ * then; requests made earlier are queued and flushed once unlocked.
+ */
 import { Howl } from 'howler';
-import { DEBUG_MODE } from '../constants';
+import { DEBUG_MODE, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
 import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
 
+/** Higher priority wins the music layer; a track only plays if nothing above it is active. */
 export enum MusicPriority {
   AMBIENT = 0,
   COMBAT = 1,
@@ -21,11 +35,18 @@ interface MusicTrack {
   priority: MusicPriority;
 }
 
-const FADE_MS = 1500;
-const MUSIC_VOLUME = 0.3;
+/** Volume for ambient one-shots — mixed below music so they sit in the background. */
 const AMBIENT_VOLUME = 0.25;
+
+/** [min, max] milliseconds between ambient one-shots. */
 const AMBIENT_INTERVAL_MIN = 4000;
 const AMBIENT_INTERVAL_MAX = 12000;
+
+/** Seconds of a track shown in the debug overlay, since loops have no natural end. */
+const DEBUG_TRACK_DISPLAY_MS = 4000;
+
+/** Fallback duration (s) for the debug overlay if a one-shot's length is unknown. */
+const DEBUG_AMBIENT_FALLBACK_SECONDS = 3;
 
 export class MusicSystem {
   private current: MusicTrack | null = null;
@@ -64,6 +85,10 @@ export class MusicSystem {
 
   // --- Music layer (loops forever) ---
 
+  /**
+   * Sets the map's looping ambient track (null stops music). Crossfades in only if no
+   * higher-priority override is currently playing.
+   */
   playMusic(path: string | null) {
     if (!path) {
       this.pendingMusic = null;
@@ -95,6 +120,7 @@ export class MusicSystem {
     }
   }
 
+  /** Takes over the music layer with a higher-priority track (combat, boss). */
   playOverride(path: string, priority: MusicPriority) {
     if (this.current?.path === path && this.current.priority === priority) return;
 
@@ -103,6 +129,7 @@ export class MusicSystem {
     this.crossfadeTo(track);
   }
 
+  /** Ends an override and restores the map's ambient track, if one is set. */
   stopOverride() {
     if (this.current && this.current.priority > MusicPriority.AMBIENT) {
       this.fadeOutCurrent();
@@ -114,6 +141,7 @@ export class MusicSystem {
 
   // --- Ambient sound layer (intermittent random playback) ---
 
+  /** Replaces the ambient one-shot pool and restarts the random schedule. */
   setAmbientSounds(paths: string[]) {
     if (!this.unlocked) {
       this.pendingAmbient = paths;
@@ -155,7 +183,7 @@ export class MusicSystem {
     });
     howl.play();
     if (DEBUG_MODE) {
-      const showWhenReady = () => SoundDebugOverlay.show(path, (howl.duration() || 3) * 1000);
+      const showWhenReady = () => SoundDebugOverlay.show(path, (howl.duration() || DEBUG_AMBIENT_FALLBACK_SECONDS) * 1000);
       if (howl.state() === 'loaded') showWhenReady();
       else howl.once('load', showWhenReady);
     }
@@ -163,10 +191,14 @@ export class MusicSystem {
 
   // --- Internals ---
 
+  /**
+   * Fades the current track out while fading the new one in. New tracks start at a
+   * random seek position so re-entering a map doesn't always replay the same intro.
+   */
   private crossfadeTo(track: MusicTrack) {
     if (this.current && this.current !== track) {
       const outgoing = this.current;
-      outgoing.howl.fade(MUSIC_VOLUME, 0, FADE_MS);
+      outgoing.howl.fade(MUSIC_VOLUME, 0, MUSIC_FADE_MS);
       outgoing.howl.once('fade', () => {
         if (this.current !== outgoing) {
           outgoing.howl.stop();
@@ -185,19 +217,19 @@ export class MusicSystem {
       if (track.howl.state() === 'loaded') seekRandom();
       else track.howl.once('load', seekRandom);
       if (DEBUG_MODE) {
-        const showWhenReady = () => SoundDebugOverlay.show(track.path, 4000);
+        const showWhenReady = () => SoundDebugOverlay.show(track.path, DEBUG_TRACK_DISPLAY_MS);
         if (track.howl.state() === 'loaded') showWhenReady();
         else track.howl.once('load', showWhenReady);
       }
     }
-    track.howl.fade(0, MUSIC_VOLUME, FADE_MS);
+    track.howl.fade(0, MUSIC_VOLUME, MUSIC_FADE_MS);
     this.current = track;
   }
 
   private fadeOutCurrent() {
     if (!this.current) return;
     const outgoing = this.current;
-    outgoing.howl.fade(MUSIC_VOLUME, 0, FADE_MS);
+    outgoing.howl.fade(MUSIC_VOLUME, 0, MUSIC_FADE_MS);
     outgoing.howl.once('fade', () => {
       outgoing.howl.stop();
     });

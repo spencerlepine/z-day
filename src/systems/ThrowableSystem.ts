@@ -4,6 +4,18 @@
  * Handles projectile flight, wall collision, fuse timers, fire zones,
  * c4 arming/proximity triggers, and explosion effects. All throwable
  * entities are transient (destroyed on chunk transition).
+ *
+ * Each throwable runs a state machine:
+ *  - grenade: flying → fuse (blinking) → exploding
+ *  - molotov: flying → burning (damage ticks over a duration) → done
+ *  - c4:      arming → armed (detonates on player/enemy proximity) → exploding
+ *
+ * Blasts and fire are indiscriminate: they damage the player as readily as enemies,
+ * so throwables carry real risk at close range. Explosives also damage interactables,
+ * ignoring the `minState` cap that limits ordinary player interaction.
+ *
+ * Per-throwable stats come from ITEM_REGISTRY metadata; THROWABLE_DEFAULTS below is
+ * only a fallback.
  */
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../components/Camera';
@@ -26,6 +38,67 @@ const SOUNDS = {
   glassBreak: '/sfx/battle/glass-break.wav',
   fireCrackle: '/sfx/battle/fire-crackle.wav',
   throwWhoosh: '/sfx/battle/throw-whoosh.wav',
+};
+
+/**
+ * Fallback stats used when an item definition omits them. The real values live in
+ * ITEM_REGISTRY metadata per throwable; these only guard against a malformed def.
+ * Radii and range are in tiles, durations in seconds.
+ */
+const THROWABLE_DEFAULTS = {
+  grenadeFuseTimer: 1.5,
+  grenadeBlastRadius: 2.0,
+  grenadeDamage: 50,
+  molotovBurnRadius: 1.5,
+  molotovBurnDuration: 2.0,
+  molotovBurnTickRate: 0.3,
+  molotovDamage: 15,
+  c4ArmDelay: 1.0,
+  c4BlastRadius: 2.5,
+  c4Damage: 200,
+  throwRange: 5,
+  throwSpeed: 6,
+};
+
+/** Size (px) of an in-flight projectile sprite. */
+const PROJECTILE_SIZE = 8;
+
+/** Size (px) of the explosion animation sprite. */
+const EXPLOSION_SIZE = 32;
+
+/** Seconds the explosion animation plays before the entity is removed. */
+const EXPLOSION_DURATION = 0.6;
+
+/** Distance (px) at which armed C4 detects the player or an enemy and detonates. */
+const C4_TRIGGER_RADIUS = 6;
+
+/** Blink rates (radians/sec) for the grenade fuse and C4 arming indicators. */
+const FUSE_BLINK_RATE = 12;
+const ARMING_BLINK_RATE = 8;
+
+/** Alpha the sprite dims to on the "off" half of a blink. */
+const FUSE_BLINK_DIM_ALPHA = 0.4;
+const ARMING_BLINK_DIM_ALPHA = 0.5;
+
+/**
+ * Multiplier on burn radius for the fire visual only — flames are drawn larger than
+ * their damage radius so the blaze reads convincingly. Damage is unaffected.
+ */
+const FIRE_VISUAL_SCALE = 2.4;
+
+/** Fallback tint colors used until each throwable's real sprite loads. */
+const FALLBACK_TINTS = {
+  grenade: 0x556633,
+  molotov: 0xcc6600,
+  c4: 0x444444,
+  fire: 0xff6600,
+};
+
+/** Debug radius outline colors per throwable state. */
+const DEBUG_RADIUS_COLORS = {
+  grenadeBlast: 0xff4400,
+  molotovBurn: 0xff6600,
+  c4Armed: 0xff0000,
 };
 
 enum ThrowableState {
@@ -129,33 +202,40 @@ export class ThrowableSystem {
     } catch { /* fallback */ }
   }
 
+  /** Throws a grenade toward a point; it detonates on a fuse timer after landing. */
   spawnGrenade(fromX: number, fromY: number, toX: number, toY: number, meta: Record<string, any>) {
     const entity = this.createEntity(ThrowType.GRENADE, fromX, fromY, toX, toY, meta);
-    entity.fuseTimer = meta._fuseTimer ?? 1.5;
-    entity.blastRadius = (meta._blastRadius ?? 2.0) * TILE_SIZE;
-    entity.damage = meta.attackStat ?? 50;
+    entity.fuseTimer = meta._fuseTimer ?? THROWABLE_DEFAULTS.grenadeFuseTimer;
+    entity.blastRadius = (meta._blastRadius ?? THROWABLE_DEFAULTS.grenadeBlastRadius) * TILE_SIZE;
+    entity.damage = meta.attackStat ?? THROWABLE_DEFAULTS.grenadeDamage;
     this.soundSystem.play(SOUNDS.throwWhoosh);
   }
 
+  /** Throws a molotov toward a point; it shatters into a timed fire zone on landing. */
   spawnMolotov(fromX: number, fromY: number, toX: number, toY: number, meta: Record<string, any>) {
     const entity = this.createEntity(ThrowType.MOLOTOV, fromX, fromY, toX, toY, meta);
-    entity.burnRadius = (meta._burnRadius ?? 1.5) * TILE_SIZE;
-    entity.burnDuration = meta._burnDuration ?? 2.0;
-    entity.burnTickRate = meta._burnTickRate ?? 0.3;
-    entity.damage = meta.attackStat ?? 15;
+    entity.burnRadius = (meta._burnRadius ?? THROWABLE_DEFAULTS.molotovBurnRadius) * TILE_SIZE;
+    entity.burnDuration = meta._burnDuration ?? THROWABLE_DEFAULTS.molotovBurnDuration;
+    entity.burnTickRate = meta._burnTickRate ?? THROWABLE_DEFAULTS.molotovBurnTickRate;
+    entity.damage = meta.attackStat ?? THROWABLE_DEFAULTS.molotovDamage;
     this.soundSystem.play(SOUNDS.throwWhoosh);
   }
 
+  /**
+   * Places C4 at the player's feet — it isn't thrown. After an arming delay it
+   * detonates on proximity, so the player must clear the blast radius.
+   */
   placeC4(x: number, y: number, meta: Record<string, any>) {
     const entity = this.createEntity(ThrowType.C4, x, y, x, y, meta);
     entity.speed = 0;
     entity.state = ThrowableState.ARMING;
-    entity.armDelay = meta._armDelay ?? 1.0;
-    entity.blastRadius = (meta._blastRadius ?? 2.5) * TILE_SIZE;
-    entity.damage = meta.attackStat ?? 200;
+    entity.armDelay = meta._armDelay ?? THROWABLE_DEFAULTS.c4ArmDelay;
+    entity.blastRadius = (meta._blastRadius ?? THROWABLE_DEFAULTS.c4BlastRadius) * TILE_SIZE;
+    entity.damage = meta.attackStat ?? THROWABLE_DEFAULTS.c4Damage;
     entity.timer = 0;
   }
 
+  /** Advances every live throwable's state machine and reaps finished ones. */
   update(dt: number) {
     for (let i = this.entities.length - 1; i >= 0; i--) {
       const e = this.entities[i];
@@ -186,6 +266,7 @@ export class ThrowableSystem {
     }
   }
 
+  /** Removes every throwable and its visuals — called on map transition. */
   clearAll() {
     for (const e of this.entities) {
       e.sprite.parent?.removeChild(e.sprite);
@@ -203,7 +284,7 @@ export class ThrowableSystem {
     const dx = toX - fromX;
     const dy = toY - fromY;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    const maxRange = (meta._throwRange ?? 5) * TILE_SIZE;
+    const maxRange = (meta._throwRange ?? THROWABLE_DEFAULTS.throwRange) * TILE_SIZE;
     const clampedDist = Math.min(dist, maxRange);
 
     let dirX = 0, dirY = 1;
@@ -213,11 +294,12 @@ export class ThrowableSystem {
     }
 
     const sprite = new Sprite(Texture.WHITE);
-    sprite.width = 8;
-    sprite.height = 8;
-    sprite.tint = throwType === ThrowType.GRENADE ? 0x556633 : throwType === ThrowType.MOLOTOV ? 0xcc6600 : 0x444444;
-    sprite.x = fromX - 4;
-    sprite.y = fromY - 4;
+    sprite.width = PROJECTILE_SIZE;
+    sprite.height = PROJECTILE_SIZE;
+    sprite.tint = throwType === ThrowType.GRENADE ? FALLBACK_TINTS.grenade
+      : throwType === ThrowType.MOLOTOV ? FALLBACK_TINTS.molotov : FALLBACK_TINTS.c4;
+    sprite.x = fromX - PROJECTILE_SIZE / 2;
+    sprite.y = fromY - PROJECTILE_SIZE / 2;
     this.worldContainer.addChild(sprite);
 
     this.loadItemSprite(meta._sprite, sprite);
@@ -233,7 +315,7 @@ export class ThrowableSystem {
       targetY: fromY + dirY * clampedDist,
       dirX,
       dirY,
-      speed: (meta._throwSpeed ?? 6) * TILE_SIZE,
+      speed: (meta._throwSpeed ?? THROWABLE_DEFAULTS.throwSpeed) * TILE_SIZE,
       distTraveled: 0,
       maxDist: clampedDist,
       sprite,
@@ -262,6 +344,7 @@ export class ThrowableSystem {
     }
   }
 
+  /** Moves a projectile along its path, landing early if it hits a wall. */
   private updateFlying(e: ThrowableEntity, dt: number) {
     const step = e.speed * dt;
     e.distTraveled += step;
@@ -283,19 +366,20 @@ export class ThrowableSystem {
 
     e.x = newX;
     e.y = newY;
-    e.sprite.x = e.x - 4;
-    e.sprite.y = e.y - 4;
+    e.sprite.x = e.x - PROJECTILE_SIZE / 2;
+    e.sprite.y = e.y - PROJECTILE_SIZE / 2;
   }
 
+  /** Transitions a landed projectile into its type-specific post-flight state. */
   private land(e: ThrowableEntity) {
-    e.sprite.x = e.x - 4;
-    e.sprite.y = e.y - 4;
+    e.sprite.x = e.x - PROJECTILE_SIZE / 2;
+    e.sprite.y = e.y - PROJECTILE_SIZE / 2;
 
     switch (e.throwType) {
       case ThrowType.GRENADE:
         e.state = ThrowableState.FUSE;
         e.timer = 0;
-        if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, 0xff4400);
+        if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, DEBUG_RADIUS_COLORS.grenadeBlast);
         break;
       case ThrowType.MOLOTOV:
         e.state = ThrowableState.BURNING;
@@ -303,7 +387,7 @@ export class ThrowableSystem {
         e.burnTickTimer = 0;
         this.soundSystem.playAt(SOUNDS.glassBreak, e.x, e.y);
         this.startFireVisual(e);
-        if (DEBUG_MODE) this.showDebugRadius(e, e.burnRadius, 0xff6600);
+        if (DEBUG_MODE) this.showDebugRadius(e, e.burnRadius, DEBUG_RADIUS_COLORS.molotovBurn);
         break;
       case ThrowType.C4:
         e.state = ThrowableState.ARMING;
@@ -315,7 +399,7 @@ export class ThrowableSystem {
   private updateFuse(e: ThrowableEntity, dt: number) {
     e.timer += dt;
     // Blink the sprite while fuse is active
-    e.sprite.alpha = Math.sin(e.timer * 12) > 0 ? 1 : 0.4;
+    e.sprite.alpha = Math.sin(e.timer * FUSE_BLINK_RATE) > 0 ? 1 : FUSE_BLINK_DIM_ALPHA;
 
     if (e.timer >= e.fuseTimer) {
       this.explode(e);
@@ -324,21 +408,22 @@ export class ThrowableSystem {
 
   private updateArming(e: ThrowableEntity, dt: number) {
     e.timer += dt;
-    e.sprite.alpha = Math.sin(e.timer * 8) > 0 ? 1 : 0.5;
+    e.sprite.alpha = Math.sin(e.timer * ARMING_BLINK_RATE) > 0 ? 1 : ARMING_BLINK_DIM_ALPHA;
 
     if (e.timer >= e.armDelay) {
       e.state = ThrowableState.ARMED;
       e.sprite.alpha = 1;
-      if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, 0xff0000);
+      if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, DEBUG_RADIUS_COLORS.c4Armed);
     }
   }
 
+  /** Armed C4 detonates as soon as the player or any awake enemy comes close enough. */
   private updateArmed(e: ThrowableEntity) {
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
 
-    const triggerRadius = 6;
+    const triggerRadius = C4_TRIGGER_RADIUS;
 
     // Check player overlap
     const pdx = playerCX - e.x;
@@ -390,11 +475,15 @@ export class ThrowableSystem {
       if (tex) e.sprite.texture = tex;
     }
 
-    if (e.timer >= 0.6) {
+    if (e.timer >= EXPLOSION_DURATION) {
       e.state = ThrowableState.DONE;
     }
   }
 
+  /**
+   * Applies blast damage to enemies, the player, and nearby interactables, shakes the
+   * camera, then switches the entity to its explosion animation.
+   */
   private explode(e: ThrowableEntity) {
     this.soundSystem.playAt(SOUNDS.explosion, e.x, e.y);
     if (this.camera) this.camera.shake();
@@ -437,10 +526,10 @@ export class ThrowableSystem {
     // Switch to explosion animation
     e.state = ThrowableState.EXPLODING;
     e.timer = 0;
-    e.sprite.width = 32;
-    e.sprite.height = 32;
-    e.sprite.x = e.x - 16;
-    e.sprite.y = e.y - 16;
+    e.sprite.width = EXPLOSION_SIZE;
+    e.sprite.height = EXPLOSION_SIZE;
+    e.sprite.x = e.x - EXPLOSION_SIZE / 2;
+    e.sprite.y = e.y - EXPLOSION_SIZE / 2;
     e.sprite.tint = 0xffffff;
     e.sprite.alpha = 1;
 
@@ -457,6 +546,7 @@ export class ThrowableSystem {
     }
   }
 
+  /** One damage tick of a molotov fire zone, hitting enemies and the player alike. */
   private applyBurnDamage(e: ThrowableEntity) {
     // Damage enemies in burn radius
     const enemies = this.enemySystem.getEnemies();
@@ -500,7 +590,7 @@ export class ThrowableSystem {
     // Scale the flames to overfill the burn radius so the fire reads as a
     // real blaze rather than a tiny sprite. Damage radius (burnRadius) is
     // unchanged — this only affects the visual size.
-    const size = e.burnRadius * 2.4;
+    const size = e.burnRadius * FIRE_VISUAL_SCALE;
     e.sprite.width = size;
     e.sprite.height = size;
     e.sprite.x = e.x - size / 2;
@@ -513,7 +603,7 @@ export class ThrowableSystem {
     if (this.fireLoaded) {
       this.animationSystem.play(e.id, 'fire_0', 'fire');
     } else {
-      e.sprite.tint = 0xff6600;
+      e.sprite.tint = FALLBACK_TINTS.fire;
     }
   }
 
@@ -530,6 +620,7 @@ export class ThrowableSystem {
     e.debugCircle = g;
   }
 
+  /** Whether a world point is blocked by a solid tile, the map edge, or an interactable. */
   private isSolidAt(x: number, y: number): boolean {
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);

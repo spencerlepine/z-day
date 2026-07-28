@@ -11,9 +11,26 @@
  */
 import { DEBUG_MODE } from '../constants';
 
-export type Action = 'up' | 'down' | 'left' | 'right'
-  | 'attack' | 'consume' | 'inventory_open' | 'back' | 'pause' | 'slot_left' | 'slot_right';
+/** Logical input an action key maps to, decoupled from the physical key code. */
+export enum Action {
+  UP = 'up',
+  DOWN = 'down',
+  LEFT = 'left',
+  RIGHT = 'right',
+  ATTACK = 'attack',
+  CONSUME = 'consume',
+  INVENTORY_OPEN = 'inventory_open',
+  BACK = 'back',
+  PAUSE = 'pause',
+  SLOT_LEFT = 'slot_left',
+  SLOT_RIGHT = 'slot_right',
+}
 
+/**
+ * Which key map is live. Each mode exposes a different subset of keys, so e.g.
+ * arrow keys move the player in GAMEPLAY but the grid cursor in INVENTORY, and
+ * gameplay keys are inert while a menu is open.
+ */
 export enum InputMode {
   GAMEPLAY = 'gameplay',
   INVENTORY = 'inventory',
@@ -23,58 +40,70 @@ export enum InputMode {
 }
 
 const ARROW_KEYS: Record<string, Action> = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
+  ArrowUp: Action.UP,
+  ArrowDown: Action.DOWN,
+  ArrowLeft: Action.LEFT,
+  ArrowRight: Action.RIGHT,
 };
 
 export const ACTION_KEYS: Record<string, Action> = {
-  KeyD: 'attack',
-  KeyW: 'consume',
-  KeyA: 'inventory_open',
-  KeyX: 'back',
+  KeyD: Action.ATTACK,
+  KeyW: Action.CONSUME,
+  KeyA: Action.INVENTORY_OPEN,
+  KeyX: Action.BACK,
 };
 
 const SCROLL_KEYS: Record<string, Action> = {
-  KeyQ: 'slot_left',
-  KeyE: 'slot_right',
+  KeyQ: Action.SLOT_LEFT,
+  KeyE: Action.SLOT_RIGHT,
 };
 
 const GAMEPLAY_KEY_MAP: Record<string, Action> = {
   ...ARROW_KEYS,
   ...ACTION_KEYS,
   ...SCROLL_KEYS,
-  KeyP: 'pause',
+  KeyP: Action.PAUSE,
 };
 
 const INVENTORY_KEY_MAP: Record<string, Action> = {
   ...ARROW_KEYS,
   ...ACTION_KEYS,
   ...SCROLL_KEYS,
-  Escape: 'back',
-  KeyP: 'pause',
+  Escape: Action.BACK,
+  KeyP: Action.PAUSE,
 };
 
 const PAUSE_KEY_MAP: Record<string, Action> = {
-  KeyP: 'pause',
-  KeyA: 'inventory_open',
+  KeyP: Action.PAUSE,
+  KeyA: Action.INVENTORY_OPEN,
 };
 
 const DIALOG_KEY_MAP: Record<string, Action> = {
-  KeyD: 'attack',
-  KeyX: 'back',
-  Escape: 'back',
+  KeyD: Action.ATTACK,
+  KeyX: Action.BACK,
+  Escape: Action.BACK,
 };
 
 const MAP_KEY_MAP: Record<string, Action> = {
   ...ARROW_KEYS,
-  KeyX: 'back',
-  Escape: 'back',
+  KeyX: Action.BACK,
+  Escape: Action.BACK,
 };
 
+const KEY_MAPS_BY_MODE: Record<InputMode, Record<string, Action>> = {
+  [InputMode.GAMEPLAY]: GAMEPLAY_KEY_MAP,
+  [InputMode.INVENTORY]: INVENTORY_KEY_MAP,
+  [InputMode.PAUSE]: PAUSE_KEY_MAP,
+  [InputMode.DIALOG]: DIALOG_KEY_MAP,
+  [InputMode.MAP]: MAP_KEY_MAP,
+};
+
+/**
+ * Resolves the display label for an action's key (e.g. ATTACK → "D"), so on-screen
+ * control hints stay correct if a binding above changes.
+ */
 export function getKeyForAction(action: Action): string {
-  const allMaps = { ...ACTION_KEYS, ...SCROLL_KEYS, KeyP: 'pause' as Action };
+  const allMaps = { ...ACTION_KEYS, ...SCROLL_KEYS, KeyP: Action.PAUSE };
   for (const [code, act] of Object.entries(allMaps)) {
     if (act === action) return code.replace('Key', '');
   }
@@ -88,11 +117,7 @@ export class Input {
 
   constructor() {
     window.addEventListener('keydown', (e) => {
-      const keyMap = this.mode === InputMode.GAMEPLAY ? GAMEPLAY_KEY_MAP
-        : this.mode === InputMode.INVENTORY ? INVENTORY_KEY_MAP
-        : this.mode === InputMode.PAUSE ? PAUSE_KEY_MAP
-        : this.mode === InputMode.DIALOG ? DIALOG_KEY_MAP : MAP_KEY_MAP;
-      const action = keyMap[e.code];
+      const action = KEY_MAPS_BY_MODE[this.mode][e.code];
       if (action) {
         e.preventDefault();
         if (!this.activeActions.has(action)) {
@@ -106,8 +131,10 @@ export class Input {
     });
 
     window.addEventListener('keyup', (e) => {
-      const allActions = [GAMEPLAY_KEY_MAP[e.code], INVENTORY_KEY_MAP[e.code], PAUSE_KEY_MAP[e.code], DIALOG_KEY_MAP[e.code], MAP_KEY_MAP[e.code]];
-      for (const action of allActions) {
+      // Release the key in every mode's map, not just the current one — the mode can
+      // change between keydown and keyup, which would otherwise leave the action stuck.
+      for (const keyMap of Object.values(KEY_MAPS_BY_MODE)) {
+        const action = keyMap[e.code];
         if (action) this.activeActions.delete(action);
       }
       if (DEBUG_MODE && ARROW_KEYS[e.code]) {
@@ -116,6 +143,7 @@ export class Input {
     });
   }
 
+  /** Switches the active key map, dropping any held/pending input from the old mode. */
   setMode(mode: InputMode) {
     this.mode = mode;
     this.activeActions.clear();
@@ -126,25 +154,29 @@ export class Input {
     return this.mode;
   }
 
+  /** True while the key is held — use for continuous actions like movement. */
   isActive(action: Action): boolean {
     return this.activeActions.has(action);
   }
 
+  /** True only on the frame the key went down — use for one-shot actions like menus. */
   justPressed(action: Action): boolean {
     return this.justPressedActions.has(action);
   }
 
+  /** Called at the end of every game-loop iteration so justPressed lasts exactly one frame. */
   clearJustPressed() {
     this.justPressedActions.clear();
   }
 
+  /** Held direction keys as an unnormalized vector; diagonals have both axes set. */
   getMovementVector(): { x: number; y: number } {
     let x = 0;
     let y = 0;
-    if (this.isActive('left')) x -= 1;
-    if (this.isActive('right')) x += 1;
-    if (this.isActive('up')) y -= 1;
-    if (this.isActive('down')) y += 1;
+    if (this.isActive(Action.LEFT)) x -= 1;
+    if (this.isActive(Action.RIGHT)) x += 1;
+    if (this.isActive(Action.UP)) y -= 1;
+    if (this.isActive(Action.DOWN)) y += 1;
     return { x, y };
   }
 }

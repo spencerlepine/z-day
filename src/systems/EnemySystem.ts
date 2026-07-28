@@ -9,20 +9,24 @@
  * AI State Machine (per enemy): spawning → idle ↔ wander ↔ chase → attack → chase
  *  - idle: waits, transitions to wander after random duration or chase if player is near
  *  - wander: moves to random nearby tile, returns to idle on arrival
- *  - chase: A* pathfinding toward player, recalculated every 0.5s
+ *  - chase: A* pathfinding toward player, recalculated on an interval
  *  - attack: plays attack anim, deals damage, then returns to chase
  *
  * Only enemies near the camera are updated (performance cull).
+ *
+ * Behaviour tuning (spawn safety, wander range, path interval, timings) lives in
+ * ENEMY_AI_CONFIG; per-type stats live in each EnemyTypeDef — both in EnemyTypes.ts.
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { AnimationSystem } from './AnimationSystem';
+import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
 import { MapSystem, MapChunk } from './MapSystem';
 import { Camera } from '../components/Camera';
 import { Physics, AABB } from '../components/Physics';
 import { SoundSystem } from './SoundSystem';
-import { Enemy, EnemyState } from '../entities/Enemy';
+import { Direction, Enemy, EnemyState } from '../entities/Enemy';
 import {
+  ENEMY_AI_CONFIG,
   ENEMY_TYPES,
   EnemyType,
   SPAWN_WEIGHTS,
@@ -33,17 +37,31 @@ import {
 } from '../entities/EnemyTypes';
 import { findPath } from '../components/Pathfinding';
 import { gameStore } from '../state/gameStore';
-import { DEBUG_MODE, TILE_SIZE } from '../constants';
+import {
+  DEBUG_MODE,
+  HEALTH_BAR_COLORS,
+  TILE_SIZE,
+} from '../constants';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
-const SPAWN_SAFETY_RADIUS = 3;
-const WANDER_RANGE = 2;
-const PATH_RECALC_INTERVAL = 0.5;
-// Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
-// At AnimationSystem's 0.12s/frame this is 1.2s; hold the enemy in 'spawning'
-// until the full sequence has played before it becomes active.
-const SPAWN_ANIM_FRAMES = 10;
-const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * 0.12;
 
+// Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
+// Hold the enemy in 'spawning' until the full sequence has played before it
+// becomes active, so it can't attack while still climbing out of the ground.
+const SPAWN_ANIM_FRAMES = 10;
+const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * FRAME_DURATION;
+
+/** Pixel height of the floating enemy health bar and its gap above the sprite. */
+const HEALTH_BAR_HEIGHT = 2;
+const HEALTH_BAR_GAP = 1;
+
+/** Tolerance (px) for considering a path waypoint reached, and the goal reached. */
+const WAYPOINT_ARRIVAL_TOLERANCE = 4;
+const CHASE_ARRIVAL_TOLERANCE = 3;
+
+/** Tolerance (px) for considering a wander target reached. */
+const WANDER_ARRIVAL_TOLERANCE = 1;
+
+/** Maps an enemy type's sprite folder to its AnimationSystem set-name prefix. */
 function getAnimPrefix(spritePath: string): string {
   if (spritePath.includes('entities/enemy/bloater')) return 'enemy_bloater_';
   if (spritePath.includes('entities/enemy/revenant')) return 'enemy_revenant_';
@@ -86,6 +104,10 @@ export class EnemySystem {
     this.bloodSystem = bloodSystem;
   }
 
+  /**
+   * Suspends aggro while the player is dead. Enemies already chasing or attacking
+   * drop back to wandering so they don't keep swinging at a corpse.
+   */
   setPlayerDead(dead: boolean) {
     this.playerDead = dead;
     if (dead) {
@@ -115,6 +137,11 @@ export class EnemySystem {
     this.assetsLoaded = true;
   }
 
+  /**
+   * Clears any existing enemies and starts populating a chunk per its difficulty:
+   * an initial batch immediately, then recurring waves up to the difficulty's cap.
+   * A SAFE (or difficulty-less) chunk spawns nothing.
+   */
   spawnForChunk(chunk: MapChunk) {
     this.clearAll();
     if (!this.assetsLoaded) return;
@@ -150,14 +177,17 @@ export class EnemySystem {
     const playerTileX = Math.floor(playerPos.x / TILE_SIZE);
     const playerTileY = Math.floor(playerPos.y / TILE_SIZE);
 
-    const safeTiles = openTiles.filter((t) => {
-      const dx = t.col - playerTileX;
-      const dy = t.row - playerTileY;
-      return Math.abs(dx) > SPAWN_SAFETY_RADIUS || Math.abs(dy) > SPAWN_SAFETY_RADIUS;
+    const safeTiles = openTiles.filter((tile) => {
+      const dx = tile.col - playerTileX;
+      const dy = tile.row - playerTileY;
+      const radius = ENEMY_AI_CONFIG.spawnSafetyRadius;
+      return Math.abs(dx) > radius || Math.abs(dy) > radius;
     });
 
+    // On a map with nowhere safe to spawn, fall back to any open tile rather than
+    // silently skipping the wave.
     const spawnPool = safeTiles.length > 0 ? safeTiles : openTiles;
-    const actual = Math.min(count, spawnPool.length);
+    const spawnCount = Math.min(count, spawnPool.length);
 
     const shuffled = spawnPool.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -165,7 +195,7 @@ export class EnemySystem {
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
-    for (let i = 0; i < actual; i++) {
+    for (let i = 0; i < spawnCount; i++) {
       const tile = shuffled[i];
       this.spawnSingleEnemy(tile.col, tile.row);
     }
@@ -236,10 +266,16 @@ export class EnemySystem {
     return this.enemies;
   }
 
+  /** True if any enemy is actively engaged — used to block placing items mid-fight. */
   isInCombat(): boolean {
     return this.enemies.some((e) => e.state === EnemyState.CHASE || e.state === EnemyState.ATTACK);
   }
 
+  /**
+   * Advances wave spawning and every on-screen enemy's AI, movement, and animation.
+   * `extraColliders` carries dynamic obstacles (interactables, placed objects) that
+   * enemies should path around and collide with, in addition to solid tiles.
+   */
   update(dt: number, extraColliders?: AABB[]) {
     if (this.currentWaveConfig && this.currentChunkRef && this.enemies.length < this.currentMaxCount) {
       this.spawnTimer += dt;
@@ -350,13 +386,7 @@ export class EnemySystem {
       return;
     }
 
-    const prefix = getAnimPrefix(enemy.typeDef.sprite);
-    const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
-    const animKey = `idle_${lookupDir}`;
-    this.animationSystem.play(enemy.id, animKey, `${prefix}idle`);
-    const tex = this.animationSystem.update(enemy.id, dt);
-    if (tex) enemy.sprite.texture = tex;
-    this.applyMirror(enemy);
+    this.playDirectionalAnimation(enemy, 'idle', dt);
   }
 
   private updateWander(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
@@ -373,35 +403,20 @@ export class EnemySystem {
     const dy = enemy.wanderTargetY - enemy.y;
     const wanderDist = Math.sqrt(dx * dx + dy * dy);
 
-    if (wanderDist < 1) {
-      enemy.idleDuration = 2 + Math.random() * 3;
+    if (wanderDist < WANDER_ARRIVAL_TOLERANCE) {
+      this.rollIdleDuration(enemy);
       this.transition(enemy, EnemyState.IDLE);
       return;
     }
 
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE * 0.5;
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * ENEMY_AI_CONFIG.wanderSpeedFactor;
     const nx = dx / wanderDist;
     const ny = dy / wanderDist;
-    const vx = nx * speed * dt;
-    const vy = ny * speed * dt;
 
     this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, vx, vy, colliders);
-
-    const prefix = getAnimPrefix(enemy.typeDef.sprite);
-    const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
-    this.animationSystem.play(enemy.id, `run_${lookupDir}`, `${prefix}run`);
-    const tex = this.animationSystem.update(enemy.id, dt);
-    if (tex) enemy.sprite.texture = tex;
-    this.applyMirror(enemy);
-
-    if (enemy.typeDef.sounds.walkSound) {
-      enemy.walkSoundTimer += dt;
-      if (enemy.walkSoundTimer >= 2.5) {
-        enemy.walkSoundTimer = 0;
-        this.soundSystem.playAt(enemy.typeDef.sounds.walkSound, enemy.centerX, enemy.centerY);
-      }
-    }
+    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);
+    this.playDirectionalAnimation(enemy, 'run', dt);
+    this.tickWalkSound(enemy, dt);
   }
 
   private updateChase(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
@@ -415,7 +430,7 @@ export class EnemySystem {
 
     const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
     if (dist > awareness) {
-      enemy.idleDuration = 2 + Math.random() * 3;
+      this.rollIdleDuration(enemy);
       this.transition(enemy, EnemyState.IDLE);
       return;
     }
@@ -423,7 +438,7 @@ export class EnemySystem {
     enemy.pathTimer += dt;
     const currentChunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
 
-    if ((enemy.path === null || enemy.pathTimer >= PATH_RECALC_INTERVAL) && currentChunk) {
+    if ((enemy.path === null || enemy.pathTimer >= ENEMY_AI_CONFIG.pathRecalcInterval) && currentChunk) {
       enemy.pathTimer = 0;
       const enemyCol = Math.floor(enemy.centerX / TILE_SIZE);
       const enemyRow = Math.floor(enemy.centerY / TILE_SIZE);
@@ -445,17 +460,19 @@ export class EnemySystem {
       );
     }
 
+    // Steer toward the next path waypoint if one exists, else straight at the player
+    // (the fallback covers the frame before the first path is computed).
     let targetX = playerCX;
     let targetY = playerCY;
 
     if (enemy.path && enemy.path.length > 0) {
-      const next = enemy.path[0];
-      targetX = next.col * TILE_SIZE + TILE_SIZE / 2;
-      targetY = next.row * TILE_SIZE + TILE_SIZE / 2;
+      const nextWaypoint = enemy.path[0];
+      targetX = nextWaypoint.col * TILE_SIZE + TILE_SIZE / 2;
+      targetY = nextWaypoint.row * TILE_SIZE + TILE_SIZE / 2;
 
-      const dxWp = targetX - enemy.centerX;
-      const dyWp = targetY - enemy.centerY;
-      if (Math.abs(dxWp) < 4 && Math.abs(dyWp) < 4) {
+      const waypointDx = targetX - enemy.centerX;
+      const waypointDy = targetY - enemy.centerY;
+      if (Math.abs(waypointDx) < WAYPOINT_ARRIVAL_TOLERANCE && Math.abs(waypointDy) < WAYPOINT_ARRIVAL_TOLERANCE) {
         enemy.path.shift();
       }
     }
@@ -463,44 +480,26 @@ export class EnemySystem {
     const dx = targetX - enemy.centerX;
     const dy = targetY - enemy.centerY;
     const len = Math.sqrt(dx * dx + dy * dy);
-    if (len < 3) return;
+    if (len < CHASE_ARRIVAL_TOLERANCE) return;
 
     const speed = enemy.typeDef.stats.speed * TILE_SIZE;
     const nx = dx / len;
     const ny = dy / len;
-    const vx = nx * speed * dt;
-    const vy = ny * speed * dt;
 
     this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, vx, vy, colliders);
-
-    const prefix = getAnimPrefix(enemy.typeDef.sprite);
-    const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
-    this.animationSystem.play(enemy.id, `run_${lookupDir}`, `${prefix}run`);
-    const tex = this.animationSystem.update(enemy.id, dt);
-    if (tex) enemy.sprite.texture = tex;
-    this.applyMirror(enemy);
-
-    if (enemy.typeDef.sounds.walkSound) {
-      enemy.walkSoundTimer += dt;
-      if (enemy.walkSoundTimer >= 2.5) {
-        enemy.walkSoundTimer = 0;
-        this.soundSystem.playAt(enemy.typeDef.sounds.walkSound, enemy.centerX, enemy.centerY);
-      }
-    }
+    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);
+    this.playDirectionalAnimation(enemy, 'run', dt);
+    this.tickWalkSound(enemy, dt);
   }
 
   private updateAttack(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
     enemy.stateTimer += dt;
 
-    const prefix = getAnimPrefix(enemy.typeDef.sprite);
-    const lookupDir = enemy.direction === 'left' ? 'right' : enemy.direction;
-    this.animationSystem.play(enemy.id, `attack_${lookupDir}`, `${prefix}attack`);
-    const tex = this.animationSystem.update(enemy.id, dt);
-    if (tex) enemy.sprite.texture = tex;
-    this.applyMirror(enemy);
+    this.playDirectionalAnimation(enemy, 'attack', dt);
 
-    if (enemy.stateTimer >= 0.08) {
+    // Damage lands a moment into the swing, then the enemy always returns to chase —
+    // the cooldown check means a swing on cooldown is a whiff, not a free hit.
+    if (enemy.stateTimer >= ENEMY_AI_CONFIG.attackWindup) {
       if (enemy.attackCooldownTimer <= 0) {
         gameStore.getState().modifyHealth(-enemy.typeDef.stats.attack);
         this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
@@ -514,6 +513,11 @@ export class EnemySystem {
     }
   }
 
+  /**
+   * Removes an enemy and its visuals, returning the dead instance so the caller can
+   * roll its loot. Callers iterating enemies must walk the array backwards, since
+   * this splices by index.
+   */
   killEnemy(index: number): Enemy {
     const enemy = this.enemies[index];
     this.soundSystem.playAt(enemy.typeDef.sounds.deathSound, enemy.centerX, enemy.centerY);
@@ -527,18 +531,49 @@ export class EnemySystem {
 
   private drawHealthBar(enemy: Enemy) {
     const barW = enemy.hitboxW;
-    const barH = 2;
-    const pct = Math.max(0, enemy.health / enemy.typeDef.stats.health);
-    const fillW = barW * pct;
+    const barH = HEALTH_BAR_HEIGHT;
+    const healthFraction = Math.max(0, enemy.health / enemy.typeDef.stats.health);
+    const fillW = barW * healthFraction;
 
     enemy.healthBar.clear();
-    enemy.healthBar.rect(0, 0, barW, barH).fill({ color: 0x555555 });
+    enemy.healthBar.rect(0, 0, barW, barH).fill({ color: HEALTH_BAR_COLORS.background });
     if (fillW > 0) {
-      enemy.healthBar.rect(0, 0, fillW, barH).fill({ color: 0xdd2222 });
+      enemy.healthBar.rect(0, 0, fillW, barH).fill({ color: HEALTH_BAR_COLORS.fill });
     }
-    enemy.healthBar.rect(0, 0, barW, barH).stroke({ color: 0x888888, width: 0.5 });
+    enemy.healthBar.rect(0, 0, barW, barH).stroke({ color: HEALTH_BAR_COLORS.border, width: 0.5 });
     enemy.healthBar.x = enemy.x;
-    enemy.healthBar.y = enemy.y - barH - 1;
+    enemy.healthBar.y = enemy.y - barH - HEALTH_BAR_GAP;
+  }
+
+  /**
+   * Plays the given animation for the enemy's current facing and applies the
+   * resulting frame plus the left-facing mirror. `animation` is the base name
+   * ('idle', 'run', 'attack') — the direction suffix and per-type set are resolved
+   * here, since left reuses the mirrored right-facing art.
+   */
+  private playDirectionalAnimation(enemy: Enemy, animation: string, dt: number) {
+    const prefix = getAnimPrefix(enemy.typeDef.sprite);
+    const lookupDir = enemy.direction === Direction.LEFT ? Direction.RIGHT : enemy.direction;
+    this.animationSystem.play(enemy.id, `${animation}_${lookupDir}`, `${prefix}${animation}`);
+    const tex = this.animationSystem.update(enemy.id, dt);
+    if (tex) enemy.sprite.texture = tex;
+    this.applyMirror(enemy);
+  }
+
+  /** Plays a footstep on the shared interval, if this enemy type has a walk sound. */
+  private tickWalkSound(enemy: Enemy, dt: number) {
+    if (!enemy.typeDef.sounds.walkSound) return;
+    enemy.walkSoundTimer += dt;
+    if (enemy.walkSoundTimer >= ENEMY_AI_CONFIG.walkSoundInterval) {
+      enemy.walkSoundTimer = 0;
+      this.soundSystem.playAt(enemy.typeDef.sounds.walkSound, enemy.centerX, enemy.centerY);
+    }
+  }
+
+  /** Rolls a fresh idle duration from the configured range. */
+  private rollIdleDuration(enemy: Enemy) {
+    const [min, max] = ENEMY_AI_CONFIG.idleDuration;
+    enemy.idleDuration = min + Math.random() * (max - min);
   }
 
   private transition(enemy: Enemy, newState: EnemyState) {
@@ -557,16 +592,17 @@ export class EnemySystem {
   }
 
   private pickWanderTarget(enemy: Enemy) {
-    const range = WANDER_RANGE * TILE_SIZE;
+    const range = ENEMY_AI_CONFIG.wanderRange * TILE_SIZE;
     enemy.wanderTargetX = enemy.x + (Math.random() * 2 - 1) * range;
     enemy.wanderTargetY = enemy.y + (Math.random() * 2 - 1) * range;
   }
 
+  /** Faces the enemy along its dominant axis of travel. */
   private setDirectionFromVelocity(enemy: Enemy, nx: number, ny: number) {
     if (Math.abs(nx) > Math.abs(ny)) {
-      enemy.direction = nx > 0 ? 'right' : 'left';
+      enemy.direction = nx > 0 ? Direction.RIGHT : Direction.LEFT;
     } else {
-      enemy.direction = ny > 0 ? 'down' : 'up';
+      enemy.direction = ny > 0 ? Direction.DOWN : Direction.UP;
     }
   }
 
@@ -577,11 +613,17 @@ export class EnemySystem {
     enemy.y += resolved.y;
   }
 
+  /** Flips the sprite horizontally for left-facing enemies (no dedicated left art). */
   private applyMirror(enemy: Enemy) {
-    enemy.sprite.scale.x = enemy.direction === 'left' ? -1 : 1;
-    enemy.sprite.anchor.x = enemy.direction === 'left' ? 1 : 0;
+    enemy.sprite.scale.x = enemy.direction === Direction.LEFT ? -1 : 1;
+    enemy.sprite.anchor.x = enemy.direction === Direction.LEFT ? 1 : 0;
   }
 
+  /**
+   * Performance cull — enemies well off-screen are skipped entirely. The margin is a
+   * full viewport width on each side so off-screen enemies keep closing in on the
+   * player rather than freezing until they pop into view.
+   */
   private isNearCamera(enemy: Enemy): boolean {
     const margin = this.camera.viewportWidth;
     return this.camera.isVisible(enemy.x - margin, enemy.y - margin, enemy.hitboxW + margin * 2, enemy.hitboxH + margin * 2);
@@ -597,6 +639,7 @@ export class EnemySystem {
     return SPAWN_WEIGHTS[0].type;
   }
 
+  /** Every walkable tile in the chunk, excluding tiles occupied by interactables. */
   private getOpenTiles(chunk: MapChunk): { col: number; row: number }[] {
     const open: { col: number; row: number }[] = [];
     const { width, height } = chunk;

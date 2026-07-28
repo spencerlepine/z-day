@@ -18,7 +18,7 @@ import { SoundSystem } from './systems/SoundSystem';
 import { MusicSystem } from './systems/MusicSystem';
 import { Howler } from 'howler';
 import { Camera } from './components/Camera';
-import { Input, InputMode } from './components/Input';
+import { Action, Input, InputMode } from './components/Input';
 import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
@@ -36,6 +36,22 @@ import { PauseUI, PauseAction } from './ui/PauseUI';
 import { DeathUI } from './ui/DeathUI';
 import { DialogUI } from './ui/DialogUI';
 
+/** Menu open/close sounds for the inventory and map overlays. */
+const INVENTORY_OPEN_SOUND = '/sfx/interface/inventory-open.wav';
+const INVENTORY_CLOSE_SOUND = '/sfx/interface/inventory-close.wav';
+const MAP_OPEN_SOUND = '/sfx/interface/map-open.wav';
+const MAP_CLOSE_SOUND = '/sfx/interface/map-close.wav';
+
+/** Milliseconds between DEBUG_MODE performance reports. */
+const PERF_REPORT_INTERVAL_MS = 2000;
+
+/** Milliseconds the loading screen takes to fade before it's removed from the DOM. */
+const LOADING_SCREEN_FADE_MS = 400;
+
+/**
+ * Browsers suspend the audio context until the user interacts with the page, so
+ * resume it on the first gesture and then stop listening.
+ */
 function unlockAudio() {
   if (Howler.ctx && Howler.ctx.state === 'suspended') {
     Howler.ctx.resume();
@@ -46,6 +62,10 @@ function unlockAudio() {
 document.addEventListener('pointerdown', unlockAudio);
 document.addEventListener('keydown', unlockAudio);
 
+/**
+ * Asks the browser not to evict the game's IndexedDB save under storage pressure.
+ * Best-effort — a denied request just leaves the save evictable.
+ */
 async function requestPersistentStorage() {
   if (navigator.storage?.persist) {
     const persisted = await navigator.storage.persisted();
@@ -86,11 +106,12 @@ screenManager.setChangeCallback((_from, to) => {
 initMobileTouchOverlay();
 requestPersistentStorage();
 
+/** Dismisses the loading screen and shows the title once state has rehydrated. */
 function showTitleScreen() {
   const loadingScreen = document.getElementById('loading-screen');
   if (loadingScreen) {
     loadingScreen.classList.add('hidden');
-    setTimeout(() => loadingScreen.remove(), 400);
+    setTimeout(() => loadingScreen.remove(), LOADING_SCREEN_FADE_MS);
   }
   screenManager.switchTo(ScreenId.TITLE);
 }
@@ -105,6 +126,11 @@ if (gameStore.persist.hasHydrated()) {
   });
 }
 
+/**
+ * One-time engine boot: creates the renderer, loads assets, constructs and wires every
+ * system, then starts the game loop. Called the first time the GAME screen is entered;
+ * later returns to gameplay resume the existing loop instead.
+ */
 async function bootGame() {
   if (DEBUG_MODE) console.log('[DEBUG] Game boot started');
 
@@ -216,11 +242,6 @@ async function bootGame() {
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
   gameStore.getState().touchSaveTimestamp();
 
-  const INVENTORY_OPEN_SOUND = '/sfx/interface/inventory-open.wav';
-  const INVENTORY_CLOSE_SOUND = '/sfx/interface/inventory-close.wav';
-  const MAP_OPEN_SOUND = '/sfx/interface/map-open.wav';
-  const MAP_CLOSE_SOUND = '/sfx/interface/map-close.wav';
-
   let lastTime = performance.now();
   let inventoryOpen = false;
   let mapOpen = false;
@@ -244,12 +265,12 @@ async function bootGame() {
 
   pauseUI.setOnAction((action: PauseAction) => {
     switch (action) {
-      case 'resume':
+      case PauseAction.RESUME:
         paused = false;
         input.setMode(InputMode.GAMEPLAY);
         pauseUI.hide();
         break;
-      case 'map':
+      case PauseAction.MAP:
         mapOpen = true;
         soundSystem.play(MAP_OPEN_SOUND);
         input.setMode(InputMode.MAP);
@@ -257,7 +278,7 @@ async function bootGame() {
         mapMenu.open();
         if (DEBUG_MODE) console.log('[DEBUG] screen: pause → map');
         break;
-      case 'quit':
+      case PauseAction.QUIT:
         paused = false;
         inventoryOpen = false;
         mapOpen = false;
@@ -292,6 +313,7 @@ async function bootGame() {
     hudSlotBar.setVisible(true);
   };
 
+  /** AABB test of the player against a door tile, used to trigger map transitions. */
   function playerOverlapsDoor(door: { x: number; y: number }): boolean {
     const state = gameStore.getState();
     const px = state.playerPosition.x;
@@ -303,6 +325,7 @@ async function bootGame() {
     return px < dx + TILE_SIZE && px + pw > dx && py < dy + TILE_SIZE && py + ph > dy;
   }
 
+  /** Drops the player's items, hides them, and shows the death screen. Idempotent. */
   function handleDeath() {
     if (dead) return;
     dead = true;
@@ -317,6 +340,12 @@ async function bootGame() {
   hudSlotBar.setVisible(true);
   input.setMode(InputMode.GAMEPLAY);
 
+  /**
+   * Main loop. Each frame takes exactly one path depending on the current mode, and most
+   * modes early-return: death, pause, map, dialog, and transitions each run only what
+   * they need and skip gameplay entirely. Only the final branch ticks the full
+   * simulation.
+   */
   function gameLoop(now: number) {
     // If we're on a non-game screen, keep the loop alive but skip everything
     const activeScreen = screenManager.getActive();
@@ -348,7 +377,7 @@ async function bootGame() {
       return;
     }
 
-    if (input.justPressed('pause')) {
+    if (input.justPressed(Action.PAUSE)) {
       if (mapOpen) {
         mapOpen = false;
         mapMenu.close();
@@ -369,7 +398,7 @@ async function bootGame() {
       return;
     }
 
-    if (mapOpen && input.justPressed('back')) {
+    if (mapOpen && input.justPressed(Action.BACK)) {
       mapOpen = false;
       soundSystem.play(MAP_CLOSE_SOUND);
       input.setMode(InputMode.PAUSE);
@@ -384,7 +413,7 @@ async function bootGame() {
     if (paused) {
       if (mapOpen) {
         mapMenu.update();
-      } else if (input.justPressed('inventory_open')) {
+      } else if (input.justPressed(Action.INVENTORY_OPEN)) {
         mapOpen = true;
         soundSystem.play(MAP_OPEN_SOUND);
         input.setMode(InputMode.MAP);
@@ -398,14 +427,14 @@ async function bootGame() {
     }
 
     if (dialogOpen) {
-      if (input.justPressed('attack')) {
+      if (input.justPressed(Action.ATTACK)) {
         if (dialogUI.isOnLastPage()) {
           dialogUI.hide();
         } else {
           dialogUI.nextPage();
         }
       }
-      if (input.justPressed('back')) {
+      if (input.justPressed(Action.BACK)) {
         dialogUI.hide();
       }
       input.clearJustPressed();
@@ -419,7 +448,7 @@ async function bootGame() {
       return;
     }
 
-    if (input.justPressed('inventory_open') && !inventoryOpen) {
+    if (input.justPressed(Action.INVENTORY_OPEN) && !inventoryOpen) {
       inventoryOpen = true;
       soundSystem.play(INVENTORY_OPEN_SOUND);
       input.setMode(InputMode.INVENTORY);
@@ -428,7 +457,7 @@ async function bootGame() {
       if (DEBUG_MODE) console.log('[DEBUG] screen: gameplay → inventory');
     }
 
-    if (inventoryOpen && input.justPressed('inventory_open')) {
+    if (inventoryOpen && input.justPressed(Action.INVENTORY_OPEN)) {
       inventoryOpen = false;
       soundSystem.play(INVENTORY_CLOSE_SOUND);
       input.setMode(InputMode.GAMEPLAY);
@@ -472,7 +501,7 @@ async function bootGame() {
       fpsAccum += rawDt;
       if (DEBUG_MODE) {
         const now2 = performance.now();
-        if (now2 - fpsLastReport >= 2000) {
+        if (now2 - fpsLastReport >= PERF_REPORT_INTERVAL_MS) {
           const fps = frameCount / fpsAccum;
           console.log(`[PERF] FPS=${fps.toFixed(1)} frameTime=${(fpsAccum/frameCount*1000).toFixed(1)}ms | combat=${(t1-t0).toFixed(2)} interact=${(t2-t1).toFixed(2)} player=${(t3-t2).toFixed(2)} enemy=${(t4-t3).toFixed(2)} item=${(t5-t4).toFixed(2)} hud=${(t6-t5).toFixed(2)} logic=${(t6-t0).toFixed(2)}ms | sprites=${worldContainer.children.length}`);
           frameCount = 0;

@@ -4,6 +4,14 @@ import { MenuNavigation } from './MenuNavigation';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
 
+/**
+ * SettingsUI — global options. Currently just master volume, applied straight to
+ * Howler so it affects every sound and music layer at once.
+ *
+ * Reachable from both the title screen and (via setOnBack) the pause menu, so the back
+ * action is injected rather than hardcoded.
+ */
+
 export class SettingsUI implements Screen {
   readonly id = ScreenId.SETTINGS;
   private overlay: HTMLDivElement;

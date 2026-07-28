@@ -5,6 +5,13 @@ import { MenuNavigation } from './MenuNavigation';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
 
+/**
+ * TitleScreenUI — the game's entry screen.
+ *
+ * The first button reads "Play" when a save exists and "New Game" when it doesn't,
+ * which is why the screen re-renders on every show() rather than once at construction.
+ */
+
 export class TitleScreenUI implements Screen {
   readonly id = ScreenId.TITLE;
   private overlay: HTMLDivElement;

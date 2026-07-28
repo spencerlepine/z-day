@@ -6,6 +6,16 @@
  */
 import { Sprite } from 'pixi.js';
 
+/** Seconds a dropped item stays on the ground before despawning. */
+export const GROUND_ITEM_LIFETIME = 30;
+
+/** Idle bob animation — pixels of vertical travel and oscillations per second. */
+const BOB_AMPLITUDE = 1.5;
+const BOB_SPEED = 3;
+
+/** Seconds of fade-out before despawn, warning the player the item is about to vanish. */
+const FADE_OUT_DURATION = 3;
+
 export class GroundItem {
   id: string;
   itemId: string;
@@ -17,7 +27,7 @@ export class GroundItem {
   lifetime: number;
   elapsed = 0;
 
-  constructor(id: string, itemId: string, quantity: number, x: number, y: number, sprite: Sprite, lifetime = 30) {
+  constructor(id: string, itemId: string, quantity: number, x: number, y: number, sprite: Sprite, lifetime = GROUND_ITEM_LIFETIME) {
     this.id = id;
     this.itemId = itemId;
     this.quantity = quantity;
@@ -30,12 +40,13 @@ export class GroundItem {
     sprite.y = y;
   }
 
+  /** Advances the bob and lifetime. Returns true once the item should be despawned. */
   update(dt: number): boolean {
     this.elapsed += dt;
     this.lifetime -= dt;
-    this.sprite.y = this.baseY + Math.sin(this.elapsed * 3) * 1.5;
-    if (this.lifetime <= 3) {
-      this.sprite.alpha = Math.max(0, this.lifetime / 3);
+    this.sprite.y = this.baseY + Math.sin(this.elapsed * BOB_SPEED) * BOB_AMPLITUDE;
+    if (this.lifetime <= FADE_OUT_DURATION) {
+      this.sprite.alpha = Math.max(0, this.lifetime / FADE_OUT_DURATION);
     }
     return this.lifetime <= 0;
   }

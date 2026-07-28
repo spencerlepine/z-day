@@ -10,16 +10,32 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
 import { Physics } from '../components/Physics';
-import { DEBUG_MODE, SMOOTH_CAMERA, TILE_SIZE } from '../constants';
+import {
+  DEBUG_MODE,
+  HEALTH_BAR_COLORS,
+  HEALTH_BAR_VISIBLE_DURATION,
+  SMOOTH_CAMERA,
+  TILE_SIZE,
+} from '../constants';
+import { Direction } from '../entities/Enemy';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
-import { PLAYER_STATS } from '../entities/PlayerConfig';
+import {
+  PLAYER_STATS,
+  PLAYER_WALK_SOUND,
+  PLAYER_WALK_SOUND_INTERVAL,
+} from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
 import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
 
-type Direction = 'down' | 'up' | 'left' | 'right';
+/** Default player animation set, used when no armor sprite sheet is equipped. */
+const DEFAULT_PLAYER_SPRITE_SHEET = '/sprites/entities/player/default/';
+
+/** Pixel height of the floating health bar and its gap above the sprite. */
+const HEALTH_BAR_HEIGHT = 4;
+const HEALTH_BAR_GAP = 2;
 
 export class PlayerSystem {
   private sprite!: Sprite;
@@ -33,7 +49,7 @@ export class PlayerSystem {
   private camera: Camera;
   private input: Input;
   private scale: number;
-  private currentDir: Direction = 'down';
+  private currentDir: Direction = Direction.DOWN;
   private hitboxW = 0;
   private hitboxH = 0;
   private hitboxOffsetX = 0;
@@ -44,7 +60,6 @@ export class PlayerSystem {
   private loadingArmorSheet = false;
   private soundSystem: SoundSystem;
   private walkSoundTimer = 0;
-  private static WALK_SOUND = '/sfx/misc/footstep-stone.wav';
   // Play-test debug logging — tracks the last logged pose so movement logs only
   // fire when the tile/direction actually changes, and "stopped" fires once.
   private debugLastTileX = NaN;
@@ -77,17 +92,17 @@ export class PlayerSystem {
   }
 
   async init(stage: Container) {
-    await this.animationSystem.load('idle', '/sprites/entities/player/default/idle.json');
-    await this.animationSystem.load('run', '/sprites/entities/player/default/run.json');
-    await this.animationSystem.load('attack', '/sprites/entities/player/default/attack.json');
+    await this.animationSystem.load('idle', `${DEFAULT_PLAYER_SPRITE_SHEET}idle.json`);
+    await this.animationSystem.load('run', `${DEFAULT_PLAYER_SPRITE_SHEET}run.json`);
+    await this.animationSystem.load('attack', `${DEFAULT_PLAYER_SPRITE_SHEET}attack.json`);
 
-    // Character body within 24x24 frame: x=6..17, y=8..23 (measured from pixel data).
-    // Height is inset 1px top+bottom so it's < tileSize (16) — otherwise a 16px-tall
-    // hitbox needs pixel-perfect grid alignment to pass through a 1-tile-tall gap.
-    this.hitboxW = 12;
-    this.hitboxH = 14;
-    this.hitboxOffsetX = 6 * this.scale;
-    this.hitboxOffsetY = 9 * this.scale;
+    // Hitbox dimensions are tuned in PLAYER_STATS; see that block for why the box is
+    // inset from the 24x24 sprite frame. Offsets are scaled because they position the
+    // already-scaled sprite around the unscaled world-space hitbox.
+    this.hitboxW = PLAYER_STATS.hitboxW;
+    this.hitboxH = PLAYER_STATS.hitboxH;
+    this.hitboxOffsetX = PLAYER_STATS.hitboxOffsetX * this.scale;
+    this.hitboxOffsetY = PLAYER_STATS.hitboxOffsetY * this.scale;
 
     const initialTexture = this.animationSystem.getSet('idle')!.textures['idle_down_0'];
     this.sprite = new Sprite(initialTexture);
@@ -132,7 +147,7 @@ export class PlayerSystem {
     const state = gameStore.getState();
 
     if (state.health !== this.lastHealth) {
-      this.healthBarTimer = 0.5;
+      this.healthBarTimer = HEALTH_BAR_VISIBLE_DURATION;
     }
     this.lastHealth = state.health;
 
@@ -172,11 +187,12 @@ export class PlayerSystem {
       });
     }
 
+    // Vertical input wins over horizontal, so a diagonal press keeps the up/down pose.
     if (movement.x !== 0 || movement.y !== 0) {
-      if (movement.y > 0) this.currentDir = 'down';
-      else if (movement.y < 0) this.currentDir = 'up';
-      else if (movement.x < 0) this.currentDir = 'left';
-      else if (movement.x > 0) this.currentDir = 'right';
+      if (movement.y > 0) this.currentDir = Direction.DOWN;
+      else if (movement.y < 0) this.currentDir = Direction.UP;
+      else if (movement.x < 0) this.currentDir = Direction.LEFT;
+      else if (movement.x > 0) this.currentDir = Direction.RIGHT;
     }
 
     const isMoving = resolved.x !== 0 || resolved.y !== 0;
@@ -186,14 +202,15 @@ export class PlayerSystem {
     if (isMoving) {
       this.walkSoundTimer -= dt;
       if (this.walkSoundTimer <= 0) {
-        this.walkSoundTimer = 0.4;
-        this.soundSystem.playAt(PlayerSystem.WALK_SOUND, state.playerPosition.x, state.playerPosition.y);
+        this.walkSoundTimer = PLAYER_WALK_SOUND_INTERVAL;
+        this.soundSystem.playAt(PLAYER_WALK_SOUND, state.playerPosition.x, state.playerPosition.y);
       }
     } else {
       this.walkSoundTimer = 0;
     }
 
-    const lookupDir = this.currentDir === 'left' ? 'right' : this.currentDir;
+    // Left-facing art is the right-facing sheet mirrored below, so both share a row.
+    const lookupDir = this.currentDir === Direction.LEFT ? Direction.RIGHT : this.currentDir;
 
     let animKey: string;
     if (this.isAttacking && !isMoving) {
@@ -208,8 +225,8 @@ export class PlayerSystem {
     const tex = this.animationSystem.update('player', dt);
     if (tex) this.sprite.texture = tex;
 
-    this.sprite.scale.x = this.currentDir === 'left' ? -this.scale : this.scale;
-    this.sprite.anchor.x = this.currentDir === 'left' ? 1 : 0;
+    this.sprite.scale.x = this.currentDir === Direction.LEFT ? -this.scale : this.scale;
+    this.sprite.anchor.x = this.currentDir === Direction.LEFT ? 1 : 0;
 
     const camTargetX = state.playerPosition.x + this.hitboxW / 2;
     const camTargetY = state.playerPosition.y + this.hitboxH / 2;
@@ -259,21 +276,26 @@ export class PlayerSystem {
 
   private drawPlayerHealthBar(screenX: number, screenY: number) {
     const barW = this.hitboxW * this.scale;
-    const barH = 4;
+    const barH = HEALTH_BAR_HEIGHT;
     const state = gameStore.getState();
-    const pct = Math.max(0, state.health / state.maxHealth);
-    const fillW = barW * pct;
+    const healthFraction = Math.max(0, state.health / state.maxHealth);
+    const fillW = barW * healthFraction;
 
     this.healthBar.clear();
-    this.healthBar.rect(0, 0, barW, barH).fill({ color: 0x555555 });
+    this.healthBar.rect(0, 0, barW, barH).fill({ color: HEALTH_BAR_COLORS.background });
     if (fillW > 0) {
-      this.healthBar.rect(0, 0, fillW, barH).fill({ color: 0xdd2222 });
+      this.healthBar.rect(0, 0, fillW, barH).fill({ color: HEALTH_BAR_COLORS.fill });
     }
-    this.healthBar.rect(0, 0, barW, barH).stroke({ color: 0x888888, width: 1 });
+    this.healthBar.rect(0, 0, barW, barH).stroke({ color: HEALTH_BAR_COLORS.border, width: 1 });
     this.healthBar.x = screenX;
-    this.healthBar.y = screenY - barH - 2;
+    this.healthBar.y = screenY - barH - HEALTH_BAR_GAP;
   }
 
+  /**
+   * Swaps the player's animation set when equipped armor changes, so the character
+   * visibly wears it. Reloads under the same set names ('idle'/'run'/'attack'), so
+   * the animation keys used during update() are unaffected by which sheet is live.
+   */
   private syncArmorSpriteSheet(state: ReturnType<typeof gameStore.getState>) {
     let targetSheet: string | null = null;
     if (state.equippedArmor) {
@@ -289,7 +311,7 @@ export class PlayerSystem {
     this.currentArmorSpriteSheet = targetSheet;
     this.loadingArmorSheet = true;
 
-    const basePath = targetSheet ?? '/sprites/entities/player/default/';
+    const basePath = targetSheet ?? DEFAULT_PLAYER_SPRITE_SHEET;
     Promise.all([
       this.animationSystem.load('idle', `${basePath}idle.json`),
       this.animationSystem.load('run', `${basePath}run.json`),

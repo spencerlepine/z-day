@@ -270,7 +270,7 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 ```
 */
 import { Howl } from 'howler';
-import { DEBUG_MODE } from '../constants';
+import { DEBUG_MODE, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
 
 export enum ScreenId {
   TITLE = 'title',
@@ -285,6 +285,10 @@ export enum ScreenId {
   DEATH = 'death',
 }
 
+/**
+ * Per-screen audio. Empty strings mean "none" — a screen with no `backgroundTrack`
+ * lets whatever is already playing continue, rather than cutting to silence.
+ */
 export interface ScreenAudio {
   openSound: string;
   closeSound: string;
@@ -304,9 +308,10 @@ const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
   [ScreenId.DEATH]:     { openSound: '', closeSound: '', backgroundTrack: '' },
 };
 
-const FADE_MS = 1500;
-const MUSIC_VOLUME = 0.3;
-
+/**
+ * A screen the manager can show. Screens own their own DOM and are responsible only
+ * for making themselves visible or hidden.
+ */
 export interface Screen {
   readonly id: ScreenId;
   show(): void;
@@ -315,6 +320,14 @@ export interface Screen {
 
 type ScreenChangeCallback = (from: ScreenId | null, to: ScreenId) => void;
 
+/**
+ * ScreenManager — owns which screen is showing, plus the screen-level audio.
+ *
+ * There is one base screen at a time (title, game, …) and a stack of overlays layered
+ * over it (pause, map, dialog). Switching base screens tears down the whole overlay
+ * stack; the base screen underneath is left intact so gameplay can be resumed rather
+ * than rebooted.
+ */
 export class ScreenManager {
   private screens = new Map<ScreenId, Screen>();
   private activeScreen: ScreenId | null = null;
@@ -333,6 +346,10 @@ export class ScreenManager {
     this.onChange = cb;
   }
 
+  /**
+   * Makes `id` the base screen, closing every overlay first. Fires the change
+   * callback, which is how index.ts knows to boot or resume the game.
+   */
   switchTo(id: ScreenId) {
     const prev = this.activeScreen;
 
@@ -356,6 +373,7 @@ export class ScreenManager {
     this.onChange?.(prev, id);
   }
 
+  /** Layers a screen over the current one without hiding what's beneath it. */
   pushOverlay(id: ScreenId) {
     const prev = this.getActive();
     this.overlayStack.push(id);
@@ -365,6 +383,7 @@ export class ScreenManager {
     this.onChange?.(this.activeScreen, id);
   }
 
+  /** Closes the top overlay and reports the screen now in focus. */
   popOverlay(): ScreenId | null {
     const id = this.overlayStack.pop();
     if (id) {
@@ -393,10 +412,12 @@ export class ScreenManager {
     if (DEBUG_MODE) console.log(`[DEBUG] screen: ${from ?? 'none'} → ${to}`);
   }
 
+  /** The screen currently in focus — the top overlay if any, else the base screen. */
   getActive(): ScreenId | null {
     return this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
   }
 
+  /** The base screen, ignoring any overlays stacked on top of it. */
   getBaseScreen(): ScreenId | null {
     return this.activeScreen;
   }
@@ -428,13 +449,18 @@ export class ScreenManager {
     howl.play();
   }
 
+  /**
+   * Crossfades to a screen's background track. Screens that declare no track leave
+   * the current one playing, and re-entering a screen with the same track is a no-op
+   * so the music doesn't restart.
+   */
   private transitionBackgroundTrack(id: ScreenId) {
     const path = SCREEN_AUDIO[id].backgroundTrack;
     if (path === this.bgTrackPath) return;
 
     if (this.bgTrack) {
       const outgoing = this.bgTrack;
-      outgoing.fade(MUSIC_VOLUME, 0, FADE_MS);
+      outgoing.fade(MUSIC_VOLUME, 0, MUSIC_FADE_MS);
       outgoing.once('fade', () => outgoing.stop());
     }
 
@@ -461,7 +487,7 @@ export class ScreenManager {
       if (howl.state() === 'loaded') seekRandom();
       else howl.once('load', seekRandom);
     }
-    howl.fade(0, MUSIC_VOLUME, FADE_MS);
+    howl.fade(0, MUSIC_VOLUME, MUSIC_FADE_MS);
     this.bgTrack = howl;
   }
 }

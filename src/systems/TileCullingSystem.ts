@@ -1,11 +1,32 @@
+/**
+ * TileCullingSystem — draws only the tiles inside the camera view.
+ *
+ * A full map can be tens of thousands of tiles, far more than is worth handing to
+ * the renderer. This keeps sprites for the visible rectangle only, recycling them
+ * through a pool as the camera moves so scrolling allocates nothing.
+ */
 import { Container, Sprite, Texture } from 'pixi.js';
+import { TILE_SIZE } from '../constants';
 import { TilesetSystem } from './TilesetSystem';
 import { MapChunk, MapLayer } from './MapSystem';
 import { Camera } from '../components/Camera';
 
+/** Extra tiles kept beyond each viewport edge so fast movement never shows a gap. */
 const CULL_MARGIN = 2;
+
+/** Tiles the visible rect must shift by before sprites are re-placed. */
 const REBUILD_THRESHOLD = 1;
 
+/**
+ * Assumed viewport size in tiles, used only to size the initial sprite pool.
+ * Overshooting costs a little memory; undershooting just allocates later.
+ */
+const PREWARM_VIEWPORT_TILES = 30 * 22;
+
+/** Safety factor on the prewarm estimate to cover larger-than-assumed viewports. */
+const PREWARM_HEADROOM = 1.5;
+
+/** Recycles tile sprites so camera movement doesn't allocate every frame. */
 class SpritePool {
   private free: Sprite[] = [];
 
@@ -41,7 +62,7 @@ interface VisibleRect {
 
 export class TileCullingSystem {
   private tilesets: TilesetSystem;
-  private tileSize: number = 16;
+  private tileSize: number = TILE_SIZE;
   private chunkWidth: number = 0;
   private chunkHeight: number = 0;
   private layers: CulledTileLayer[] = [];
@@ -52,6 +73,11 @@ export class TileCullingSystem {
     this.tilesets = tilesets;
   }
 
+  /**
+   * Binds a chunk for culling. The bottom-most layer draws into `groundContainer`
+   * and every layer above it into `wallContainer`, so ground-level effects (molotov
+   * fire, explosions) can be inserted between the two.
+   */
   setChunk(chunk: MapChunk, groundContainer: Container, wallContainer: Container): void {
     this.clear();
     this.tileSize = chunk.tileSize;
@@ -64,17 +90,18 @@ export class TileCullingSystem {
       container: index === 0 ? groundContainer : wallContainer,
     }));
 
-    const viewportTiles = 30 * 22;
-    this.pool.prewarm(Math.ceil(viewportTiles * this.layers.length * 1.5));
+    this.pool.prewarm(Math.ceil(PREWARM_VIEWPORT_TILES * this.layers.length * PREWARM_HEADROOM));
 
     this.lastRect = { startCol: -1, startRow: -1, endCol: -1, endRow: -1 };
   }
 
+  /** Call once per frame after the camera moves; re-places sprites only if needed. */
   update(camera: Camera): void {
     if (this.layers.length === 0) return;
 
     const rect = this.computeVisibleRect(camera);
 
+    // Sub-tile camera movement changes nothing about which tiles are visible.
     if (
       Math.abs(rect.startCol - this.lastRect.startCol) < REBUILD_THRESHOLD &&
       Math.abs(rect.startRow - this.lastRect.startRow) < REBUILD_THRESHOLD &&
@@ -110,6 +137,11 @@ export class TileCullingSystem {
     return { startCol, startRow, endCol, endRow };
   }
 
+  /**
+   * Reconciles one layer's sprites against the new visible rect: releases sprites
+   * that scrolled out of view, then fills in newly exposed tiles. A negative
+   * `prev.startCol` marks a fresh chunk, which needs a full build instead.
+   */
   private updateLayer(layer: CulledTileLayer, prev: VisibleRect, next: VisibleRect): void {
     if (prev.startCol < 0) {
       this.fullBuild(layer, next);

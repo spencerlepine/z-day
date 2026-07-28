@@ -5,16 +5,22 @@
  * Ranged: hitscan ray from player toward closest enemy (or facing direction). Pistol hits
  * first enemy along ray; shotgun pierces all within impact radius up to max range.
  * Ammo is consumed from inventory; empty weapons play a dry click and apply cooldown.
+ * Throwables delegate to ThrowableSystem once the throw target is resolved.
  *
- * Death: when player health reaches 0, drops all droppable inventory items on the ground,
- * respawns at the current chunk's spawn point, and restores full health.
+ * Aiming is assisted: ranged and thrown attacks snap to the nearest enemy inside the
+ * weapon's detection range, and only fall back to the player's facing (with random
+ * spread) when nothing is in range.
+ *
+ * Death itself is NOT handled here — the game loop watches player health and shows
+ * the DeathUI screen. The older in-place respawn path is preserved, commented, at the
+ * bottom of this file.
  */
 import { Container, Graphics } from 'pixi.js';
-import { Input } from '../components/Input';
+import { Action, Input } from '../components/Input';
 import { DEBUG_MODE, TILE_SIZE } from '../constants';
 import { ITEM_REGISTRY, ItemId, WeaponType, ThrowType } from '../entities/ItemRegistry';
 import { Enemy, EnemyState } from '../entities/Enemy';
-import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
+import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
 import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
@@ -26,8 +32,30 @@ import { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
 import { ThrowableSystem } from './ThrowableSystem';
 
+/**
+ * Auto-aim radius used when a weapon doesn't declare its own `_detectionRange`.
+ * Ranged attacks snap to the closest enemy inside this radius; beyond it the shot
+ * goes in the player's facing direction with random spread.
+ */
 const DEFAULT_DETECTION_RADIUS = 6 * TILE_SIZE;
+
+/** Pixels advanced per hitscan sample. Smaller is more accurate but costlier. */
 const RAY_STEP = 4;
+
+/** Stand-in for an unbounded weapon range, since a ray can't march to Infinity. */
+const UNLIMITED_RANGE_PX = 9999;
+
+/** Fallback attack cooldown (seconds) for a throwable with no declared cooldown. */
+const DEFAULT_THROWABLE_COOLDOWN = 1.0;
+
+/** Fallback throw distance (tiles) for a throwable with no declared range. */
+const DEFAULT_THROW_RANGE_TILES = 5;
+
+/** Arc (degrees) that an un-aimed throw is randomly deflected within. */
+const THROW_SPREAD_DEGREES = 100;
+
+/** Seconds the debug hitscan ray stays visible before fading out. */
+const DEBUG_RAY_FADE_DURATION = 0.15;
 
 const EMPTY_SOUND = '/sfx/battle/gun-empty.wav';
 
@@ -132,25 +160,28 @@ export class CombatSystem {
     }
   }
 
+  /** Whether the attack pose should be shown; read by PlayerSystem each frame. */
   get playerIsAttacking(): boolean {
     return this.isAttacking;
   }
 
+  /** Ticks cooldowns and fires an attack if the attack key is held and ready. */
   update(dt: number) {
     if (this.attackCooldownTimer > 0) {
       this.attackCooldownTimer -= dt;
     }
 
+    // Moving cancels the attack pose early so the player never looks frozen mid-swing.
     if (this.isAttacking) {
       this.attackAnimTimer += dt;
       const movement = this.input.getMovementVector();
-      if (movement.x !== 0 || movement.y !== 0 || this.attackAnimTimer >= 0.36) {
+      if (movement.x !== 0 || movement.y !== 0 || this.attackAnimTimer >= PLAYER_ATTACK_ANIM_DURATION) {
         this.isAttacking = false;
         this.attackAnimTimer = 0;
       }
     }
 
-    if (this.input.isActive('attack') && this.attackCooldownTimer <= 0 && !this.isAttacking) {
+    if (this.input.isActive(Action.ATTACK) && this.attackCooldownTimer <= 0 && !this.isAttacking) {
       this.performPlayerAttack();
     }
 
@@ -159,11 +190,8 @@ export class CombatSystem {
       this.logDebugPlayerDamage();
     }
 
-    // Death is handled by the game loop / DeathUI screen now
-    // const state = gameStore.getState();
-    // if (state.health <= 0) {
-    //   this.handlePlayerDeath();
-    // }
+    // Death is detected by the game loop and handled by the DeathUI screen — see the
+    // preserved revive path at the bottom of this file.
   }
 
   private updateDebugVisuals(dt: number) {
@@ -178,8 +206,8 @@ export class CombatSystem {
       const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
       const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
       const rangeTiles = isRanged
-        ? ((def!.metadata!._detectionRange as number) ?? 6)
-        : ((def!.metadata!._throwRange as number) ?? 5);
+        ? ((def!.metadata!._detectionRange as number) ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE)
+        : ((def!.metadata!._throwRange as number) ?? DEFAULT_THROW_RANGE_TILES);
       const rangePx = rangeTiles * TILE_SIZE;
 
       this.debugRangeCircle!.clear();
@@ -192,7 +220,7 @@ export class CombatSystem {
 
     if (this.rayLineFadeTimer > 0) {
       this.rayLineFadeTimer -= dt;
-      this.debugRayLine!.alpha = this.rayLineFadeTimer / 0.15;
+      this.debugRayLine!.alpha = this.rayLineFadeTimer / DEBUG_RAY_FADE_DURATION;
       if (this.rayLineFadeTimer <= 0) {
         this.debugRayLine!.visible = false;
       }
@@ -218,6 +246,11 @@ export class CombatSystem {
     }
   }
 
+  /**
+   * Swings at every non-spawning enemy inside the player's attack radius — melee is
+   * an area hit, not a single target. A null `def` is an unarmed swing, which falls
+   * back to the player's base cooldown.
+   */
   private performMeleeAttack(def: typeof ITEM_REGISTRY[string] | null) {
     this.isAttacking = true;
     this.attackAnimTimer = 0;
@@ -250,6 +283,10 @@ export class CombatSystem {
     }
   }
 
+  /**
+   * Fires a gun: consumes ammo and casts a hitscan ray. The cooldown is applied even
+   * on a dry fire, so spamming an empty weapon isn't free. Only the shotgun pierces.
+   */
   private performRangedAttack(weaponId: string, def: typeof ITEM_REGISTRY[string]) {
     const meta = def.metadata!;
     const ammoCost = meta._ammoCost as number;
@@ -275,9 +312,9 @@ export class CombatSystem {
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
 
-    const detectionRangePx = ((meta._detectionRange as number) ?? 6) * TILE_SIZE;
+    const detectionRangePx = ((meta._detectionRange as number) ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE) * TILE_SIZE;
     const dir = this.getFireDirection(playerCX, playerCY, detectionRangePx);
-    const maxRangePx = (meta._maxRange as number) === Infinity ? 9999 : (meta._maxRange as number) * TILE_SIZE;
+    const maxRangePx = (meta._maxRange as number) === Infinity ? UNLIMITED_RANGE_PX : (meta._maxRange as number) * TILE_SIZE;
     const impactRadiusPx = (meta._impactRadius as number) * TILE_SIZE;
     const damage = meta.attackStat as number;
     const piercing = weaponId === ItemId.SHOTGUN;
@@ -285,11 +322,15 @@ export class CombatSystem {
     this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, piercing);
   }
 
+  /**
+   * Consumes one throwable and hands it to ThrowableSystem. C4 is placed at the
+   * player's feet rather than thrown, so it skips target resolution.
+   */
   private performThrowableAttack(itemId: string, def: typeof ITEM_REGISTRY[string]) {
     if (!this.throwableSystem) return;
 
     const meta = def.metadata!;
-    const cooldown = (meta.attackCooldown as number) ?? 1.0;
+    const cooldown = (meta.attackCooldown as number) ?? DEFAULT_THROWABLE_COOLDOWN;
     this.attackCooldownTimer = cooldown;
 
     const state = gameStore.getState();
@@ -312,7 +353,7 @@ export class CombatSystem {
       return;
     }
 
-    const target = this.getThrowTarget(playerCX, playerCY, (meta._throwRange as number) ?? 5);
+    const target = this.getThrowTarget(playerCX, playerCY, (meta._throwRange as number) ?? DEFAULT_THROW_RANGE_TILES);
     const enrichedMeta = { ...meta, _sprite: def.sprite };
 
     if (throwType === ThrowType.GRENADE) {
@@ -322,6 +363,10 @@ export class CombatSystem {
     }
   }
 
+  /**
+   * World point to throw at: the nearest enemy in range, or a randomly deflected
+   * point at max range in the player's facing direction.
+   */
   private getThrowTarget(playerCX: number, playerCY: number, maxRangeTiles: number): { x: number; y: number } {
     const maxRange = maxRangeTiles * TILE_SIZE;
     const enemies = this.enemySystem.getEnemies();
@@ -345,7 +390,7 @@ export class CombatSystem {
 
     const facing = this.playerSystem?.getFacingDirection() ?? 'down';
     const baseAngle = facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : facing === 'left' ? Math.PI : 0;
-    const offset = (Math.random() - 0.5) * (100 / 180) * Math.PI;
+    const offset = (Math.random() - 0.5) * (THROW_SPREAD_DEGREES / 180) * Math.PI;
     const angle = baseAngle + offset;
     return {
       x: playerCX + Math.cos(angle) * maxRange,
@@ -353,6 +398,11 @@ export class CombatSystem {
     };
   }
 
+  /**
+   * Unit vector to shoot along: toward the nearest non-spawning enemy in range, or
+   * the player's facing with random spread when nothing is in range (so blind-firing
+   * doesn't feel laser-accurate).
+   */
   private getFireDirection(playerCX: number, playerCY: number, detectionRadius: number = DEFAULT_DETECTION_RADIUS): { x: number; y: number } {
     const enemies = this.enemySystem.getEnemies();
     let closestDist = Infinity;
@@ -383,6 +433,14 @@ export class CombatSystem {
     return { x: Math.cos(angle), y: Math.sin(angle) };
   }
 
+  /**
+   * Marches a hitscan ray, collecting enemies within `impactRadius` of the path and
+   * stopping at the first solid tile, the map edge, or `maxRange`.
+   *
+   * A non-piercing shot stops at the first enemy it touches; a piercing one (shotgun)
+   * keeps going and hits everything along the way. Damage is applied after the march
+   * in descending index order so removing dead enemies can't shift pending indices.
+   */
   private castRay(
     startX: number, startY: number,
     dirX: number, dirY: number,
@@ -454,7 +512,7 @@ export class CombatSystem {
     this.debugRayLine!.fill({ color: 0xff0000, alpha: 1 });
     this.debugRayLine!.visible = true;
     this.debugRayLine!.alpha = 1;
-    this.rayLineFadeTimer = 0.15;
+    this.rayLineFadeTimer = DEBUG_RAY_FADE_DURATION;
   }
 
   // TODO-HUMAN: revive logic preserved for potential future use

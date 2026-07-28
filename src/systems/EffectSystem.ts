@@ -23,7 +23,9 @@ export interface EffectConfig {
   sheetName: string;
   sheetPath: string;
   animationName: string;
+  /** Seconds before the particle removes itself. */
   duration: number;
+  /** Max pixels a particle is randomly offset from its spawn point, per axis. */
   spread: number;
 }
 
@@ -39,6 +41,7 @@ export class EffectSystem {
     this.config = config;
   }
 
+  /** Loads the effect's spritesheet. Failure is non-fatal — the effect just won't spawn. */
   async init() {
     try {
       await this.animationSystem.load(this.config.sheetName, this.config.sheetPath);
@@ -74,6 +77,7 @@ export class EffectSystem {
     return particle;
   }
 
+  /** Advances every particle's animation and removes those past their duration. */
   update(dt: number) {
     const { duration } = this.config;
     for (let i = this.particles.length - 1; i >= 0; i--) {

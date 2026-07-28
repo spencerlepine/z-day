@@ -6,7 +6,8 @@
  * Visual state (sprite, debug overlays, health bar) is managed by EnemySystem.
  */
 import { Graphics, Sprite } from 'pixi.js';
-import { EnemyType, EnemyTypeDef } from './EnemyTypes';
+import { HEALTH_BAR_VISIBLE_DURATION } from '../constants';
+import { ENEMY_AI_CONFIG, EnemyType, EnemyTypeDef } from './EnemyTypes';
 
 export enum EnemyState {
   SPAWNING = 'spawning',
@@ -15,7 +16,14 @@ export enum EnemyState {
   CHASE = 'chase',
   ATTACK = 'attack',
 }
-export type Direction = 'down' | 'up' | 'left' | 'right';
+
+/** Facing used to pick an animation row. Left reuses the right-facing art mirrored. */
+export enum Direction {
+  DOWN = 'down',
+  UP = 'up',
+  LEFT = 'left',
+  RIGHT = 'right',
+}
 
 export class Enemy {
   id: string;
@@ -25,7 +33,7 @@ export class Enemy {
   y: number;
   health: number;
   state: EnemyState = EnemyState.SPAWNING;
-  direction: Direction = 'down';
+  direction: Direction = Direction.DOWN;
   sprite!: Sprite;
   debugBox: Graphics | null = null;
   debugRadius: Graphics | null = null;
@@ -59,9 +67,10 @@ export class Enemy {
     this.hitboxH = typeDef.stats.hitboxH;
     this.hitboxOffsetX = typeDef.stats.hitboxOffsetX;
     this.hitboxOffsetY = typeDef.stats.hitboxOffsetY;
-    this.idleDuration = 2 + Math.random() * 3;
-    const [min, max] = typeDef.sounds.idleSoundInterval;
-    this.idleSoundTimer = min + Math.random() * (max - min);
+    const [idleMin, idleMax] = ENEMY_AI_CONFIG.idleDuration;
+    this.idleDuration = idleMin + Math.random() * (idleMax - idleMin);
+    const [soundMin, soundMax] = typeDef.sounds.idleSoundInterval;
+    this.idleSoundTimer = soundMin + Math.random() * (soundMax - soundMin);
   }
 
   get centerX(): number {
@@ -72,9 +81,10 @@ export class Enemy {
     return this.y + this.hitboxH / 2;
   }
 
+  /** Applies damage and reveals the health bar. Returns true if this killed the enemy. */
   takeDamage(amount: number): boolean {
     this.health -= amount;
-    this.healthBarTimer = 0.5;
+    this.healthBarTimer = HEALTH_BAR_VISIBLE_DURATION;
     return this.health <= 0;
   }
 }

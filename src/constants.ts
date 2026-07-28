@@ -1,5 +1,17 @@
+/**
+ * Global tuning constants shared across every domain (rendering, world, camera).
+ *
+ * Domain-specific tuning lives next to the system that owns it — player stats in
+ * `entities/PlayerConfig.ts`, enemy stats and spawn rates in `entities/EnemyTypes.ts`,
+ * item stats in `entities/ItemRegistry.ts`, world object durability in
+ * `entities/InteractableRegistry.ts`.
+ */
+
+/** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
+/** Integer zoom applied to the world container — 1 art pixel becomes SCALE screen pixels. */
 export const SCALE = 2;
+/** Enables `[DEBUG]` console logging, hitbox/radius overlays, and the sound overlay. */
 export const DEBUG_MODE = true;
 
 // Smooth camera follow — when true, the camera eases toward the player instead of
@@ -17,5 +29,24 @@ export const CAMERA_MAX_LAG = 4;
 export const CAMERA_SHAKE_INTENSITY = 3;
 export const CAMERA_SHAKE_DURATION = 0.3;
 
-export const GAME_VERSION = 'v0.1.8';
+/**
+ * Looping-music playback tuning, shared by the in-game MusicSystem and the
+ * menu background tracks in ScreenManager so every crossfade feels the same.
+ */
+export const MUSIC_VOLUME = 0.3;
+export const MUSIC_FADE_MS = 1500;
+
+/**
+ * Floating health bar styling, shared by the player and enemy bars so damage
+ * feedback reads identically for both.
+ */
+export const HEALTH_BAR_COLORS = {
+  background: 0x555555,
+  fill: 0xdd2222,
+  border: 0x888888,
+};
+/** Seconds a health bar stays visible after the entity last took or gained health. */
+export const HEALTH_BAR_VISIBLE_DURATION = 0.5;
+
+export const GAME_VERSION = 'v0.1.9';
 export const RESET_GAME_STORE_ON_VERSION_BUMP = true; // TODO-HUMAN: dev testing only

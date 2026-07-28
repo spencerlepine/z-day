@@ -9,6 +9,9 @@
  */
 import { Application, Container } from 'pixi.js';
 
+/** Backdrop shown where no tile is drawn (dark navy). */
+const BACKGROUND_COLOR = 0x1a1a2e;
+
 export class RenderSystem {
   app: Application;
   stage!: Container;
@@ -17,15 +20,21 @@ export class RenderSystem {
     this.app = new Application();
   }
 
+  /**
+   * Boots the PixiJS application onto an existing canvas, sized to its parent.
+   *
+   * Antialiasing and non-integer resolution are both disabled, and the canvas is
+   * flagged `pixelated`, so pixel-art sprites stay crisp instead of being smoothed.
+   */
   async init(canvas: HTMLCanvasElement) {
     const container = canvas.parentElement!;
-    const w = container.clientWidth || window.innerWidth;
-    const h = container.clientHeight || window.innerHeight;
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
     await this.app.init({
       canvas,
-      width: w,
-      height: h,
-      backgroundColor: 0x1a1a2e,
+      width,
+      height,
+      backgroundColor: BACKGROUND_COLOR,
       antialias: false,
       resolution: 1,
       powerPreference: 'high-performance',

@@ -17,6 +17,10 @@ export const DIFFICULTY_COLORS: Record<Difficulty, string> = {
   [Difficulty.HELL]: '#ff0000',
 };
 
+/**
+ * A location pin on the world map. `px`/`py` are percentages of the map container,
+ * not tile or pixel coordinates, so the layout scales with the viewport.
+ */
 export interface MapLocation {
   mapId: string;
   name: string;
@@ -24,6 +28,7 @@ export interface MapLocation {
   py: number;
 }
 
+/** A drawn connection between two locations. Purely cosmetic — travel uses doors. */
 export interface MapPath {
   from: string;
   to: string;

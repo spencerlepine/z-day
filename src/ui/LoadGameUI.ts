@@ -4,6 +4,12 @@ import { MenuNavigation } from './MenuNavigation';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
 
+/**
+ * LoadGameUI — save management: start over, or export/import a save file.
+ *
+ * Export and import are not implemented yet (see the TODO-HUMAN markers below).
+ */
+
 export class LoadGameUI implements Screen {
   readonly id = ScreenId.LOAD_GAME;
   private overlay: HTMLDivElement;

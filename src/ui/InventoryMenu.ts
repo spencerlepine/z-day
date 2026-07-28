@@ -4,24 +4,52 @@
  * Visually shows 4 rows at a time. Cursor-driven scroll — no scrollbar.
  * When cursor moves below visible area, viewport shifts down (and vice versa).
  *
- * Right panel shows 5 weapon slots + 1 armor slot (separated with spacing).
- * LZ/RZ cycles through all 6 positions (0-4 weapon, 5 armor).
- * Pressing X equips the highlighted inventory item to either the active weapon slot
- * or the armor slot, depending on the item's equipType.
- * Pressing X on an empty inventory cell unequips the currently highlighted slot.
+ * Two cursors are live at once and move independently:
+ *  - the grid cursor (arrow keys) picks WHICH item to act on
+ *  - the slot-bar cursor (slot-scroll keys) picks WHERE an equip lands
+ *
+ * The slot bar spans every weapon slot plus a trailing armor slot. Equipping routes by
+ * the item's `_equipType`: armor always goes to the armor slot, everything else to the
+ * active weapon slot. Confirming on an empty grid cell unequips the highlighted slot
+ * instead.
+ *
+ * Note the asymmetry: weapon equips target `activeSlotIndex`, which only tracks weapon
+ * positions — so with the slot cursor parked on armor, a weapon equip lands in whatever
+ * weapon slot was last active.
  */
-import { Input, getKeyForAction } from '../components/Input';
+import { Action, Input, getKeyForAction } from '../components/Input';
 import { DEBUG_MODE } from '../constants';
 import { ITEM_REGISTRY, Rarity, WeaponType } from '../entities/ItemRegistry';
-import { gameStore } from '../state/gameStore';
+import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { showHealPopup } from './HudSlotBar';
 
+/** Grid width in cells. Arrow-right wraps within a row, so reaching lower rows needs down. */
 const GRID_COLS = 5;
-const VISIBLE_ROWS = 4;
-const TOTAL_SLOT_POSITIONS = 6;
 
+/** Rows visible at once; the grid scrolls by cursor position rather than a scrollbar. */
+const VISIBLE_ROWS = 4;
+
+/** Slot-bar cursor positions: every weapon slot plus the armor slot at the end. */
+const TOTAL_SLOT_POSITIONS = WEAPON_SLOT_COUNT + 1;
+
+/** Cell size and gap (px) — kept in sync with the injected grid CSS below. */
+const CELL_SIZE_PX = 44;
+
+/** Rarity tier colors for the item detail panel. */
+const RARITY_TEXT_COLORS: Record<string, string> = {
+  [Rarity.EPIC]: '#a855f7',
+  [Rarity.LEGENDARY]: '#ffd700',
+  [Rarity.RARE]: '#4488ff',
+};
+
+const DEFAULT_RARITY_TEXT_COLOR = '#aaa';
+
+/** Sound used when a consumable declares none of its own. */
+const DEFAULT_CONSUME_SOUND = '/sfx/inventory/bottle.wav';
+
+/** Armor occupies its own slot rather than a weapon slot; `_equipType` marks it. */
 function isArmorItem(itemId: string): boolean {
   const def = ITEM_REGISTRY[itemId];
   return !!def?.metadata?._equipType;
@@ -58,6 +86,7 @@ export class InventoryMenu {
     this.onDrop = cb;
   }
 
+  /** Opens the menu with the slot cursor synced to the live active slot. */
   open() {
     this.isOpen = true;
     this.overlay.style.display = 'flex';
@@ -75,12 +104,17 @@ export class InventoryMenu {
     return this.isOpen;
   }
 
+  /** Row count including empties, so the cursor can wrap over a stable grid. */
   private getTotalRows(): number {
     const state = gameStore.getState();
     const occupied = state.inventory.length;
     return Math.max(VISIBLE_ROWS, Math.ceil(occupied / GRID_COLS));
   }
 
+  /**
+   * Drives both cursors, then handles equip/unequip, drop, and consume for the
+   * highlighted item. Called once per frame while the menu is open.
+   */
   update() {
     if (!this.isOpen) return;
 
@@ -90,18 +124,18 @@ export class InventoryMenu {
 
     const totalRows = this.getTotalRows();
 
-    if (this.input.justPressed('up')) {
+    if (this.input.justPressed(Action.UP)) {
       this.cursorRow--;
       if (this.cursorRow < 0) this.cursorRow = totalRows - 1;
     }
-    if (this.input.justPressed('down')) {
+    if (this.input.justPressed(Action.DOWN)) {
       this.cursorRow++;
       if (this.cursorRow >= totalRows) this.cursorRow = 0;
     }
-    if (this.input.justPressed('left')) {
+    if (this.input.justPressed(Action.LEFT)) {
       this.cursorCol = (this.cursorCol - 1 + GRID_COLS) % GRID_COLS;
     }
-    if (this.input.justPressed('right')) {
+    if (this.input.justPressed(Action.RIGHT)) {
       this.cursorCol = (this.cursorCol + 1) % GRID_COLS;
     }
 
@@ -112,15 +146,15 @@ export class InventoryMenu {
       this.scrollOffset = this.cursorRow;
     }
 
-    if (this.input.justPressed('slot_left')) {
+    if (this.input.justPressed(Action.SLOT_LEFT)) {
       this.slotCursor = (this.slotCursor - 1 + TOTAL_SLOT_POSITIONS) % TOTAL_SLOT_POSITIONS;
-      if (this.slotCursor < 5) {
+      if (this.slotCursor < WEAPON_SLOT_COUNT) {
         gameStore.setState({ activeSlotIndex: this.slotCursor });
       }
     }
-    if (this.input.justPressed('slot_right')) {
+    if (this.input.justPressed(Action.SLOT_RIGHT)) {
       this.slotCursor = (this.slotCursor + 1) % TOTAL_SLOT_POSITIONS;
-      if (this.slotCursor < 5) {
+      if (this.slotCursor < WEAPON_SLOT_COUNT) {
         gameStore.setState({ activeSlotIndex: this.slotCursor });
       }
     }
@@ -133,7 +167,7 @@ export class InventoryMenu {
       this.logCursors();
     }
 
-    if (this.input.justPressed('attack')) {
+    if (this.input.justPressed(Action.ATTACK)) {
       if (slot) {
         const def = ITEM_REGISTRY[slot.itemId];
         if (def) {
@@ -153,7 +187,7 @@ export class InventoryMenu {
           }
         }
       } else {
-        if (this.slotCursor < 5) {
+        if (this.slotCursor < WEAPON_SLOT_COUNT) {
           state.unequipSlot(this.slotCursor);
           this.soundSystem.play(InventoryMenu.UNEQUIP_SOUND);
           if (DEBUG_MODE) console.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
@@ -168,16 +202,16 @@ export class InventoryMenu {
     if (slot) {
       const def = ITEM_REGISTRY[slot.itemId];
 
-      if (this.input.justPressed('back') && def?.droppable) {
+      if (this.input.justPressed(Action.BACK) && def?.droppable) {
         if (this.onDrop) this.onDrop(slot.itemId);
         state.removeFromInventoryAt(slotIndex, 1);
         this.cleanEquippedSlots();
       }
 
-      if (this.input.justPressed('consume') && def?.consumable) {
+      if (this.input.justPressed(Action.CONSUME) && def?.consumable) {
         const consumed = state.consumeItem(slot.itemId);
         if (consumed) {
-          this.soundSystem.play(def.metadata?._consumeSound ?? '/sfx/inventory/bottle.wav');
+          this.soundSystem.play(def.metadata?._consumeSound ?? DEFAULT_CONSUME_SOUND);
           const healAmount = def.metadata?.healAmount ?? 0;
           if (healAmount > 0 && gameStore.getState().health < state.maxHealth) {
             const before = gameStore.getState().health;
@@ -206,13 +240,17 @@ export class InventoryMenu {
     const state = gameStore.getState();
     const gridIdx = this.cursorRow * GRID_COLS + this.cursorCol;
     const gridItem = state.inventory[gridIdx]?.itemId ?? 'empty';
-    const slotItem = this.slotCursor < 5
+    const slotItem = this.slotCursor < WEAPON_SLOT_COUNT
       ? (state.equippedSlots[this.slotCursor] ?? 'empty')
       : (state.equippedArmor ?? 'empty');
-    const slotLabel = this.slotCursor < 5 ? `slot:${this.slotCursor}` : 'slot:armor';
+    const slotLabel = this.slotCursor < WEAPON_SLOT_COUNT ? `slot:${this.slotCursor}` : 'slot:armor';
     console.log(`[DEBUG] inventory cursor: highlighted:${gridItem} grid:${gridIdx}/${state.inventory.length - 1} | ${slotLabel} item:${slotItem}`);
   }
 
+  /**
+   * Clears slot references to items no longer in the inventory, so a used-up stack
+   * doesn't leave a phantom equipped weapon behind.
+   */
   private cleanEquippedSlots() {
     const state = gameStore.getState();
     const slots = [...state.equippedSlots];
@@ -231,6 +269,7 @@ export class InventoryMenu {
     }
   }
 
+  /** Rebuilds the overlay: item grid, detail panel for the highlighted item, slot bar. */
   private render() {
     const state = gameStore.getState();
     const { inventory, equippedSlots, equippedArmor } = state;
@@ -274,9 +313,8 @@ export class InventoryMenu {
     if (highlighted) {
       const def = ITEM_REGISTRY[highlighted.itemId];
       if (def) {
-        const rarityColor = def.metadata?._rarity === Rarity.EPIC ? '#a855f7'
-          : def.metadata?._rarity === Rarity.LEGENDARY ? '#ffd700'
-          : def.metadata?._rarity === Rarity.RARE ? '#4488ff' : '#aaa';
+        const rarityColor = (def.metadata?._rarity && RARITY_TEXT_COLORS[def.metadata._rarity])
+          ?? DEFAULT_RARITY_TEXT_COLOR;
         detailsHtml += `<div class="detail-name">${def.name}</div>`;
         if (def.metadata?._rarity) {
           detailsHtml += `<div class="detail-rarity" style="color:${rarityColor}">[${def.metadata._rarity}]</div>`;
@@ -296,7 +334,7 @@ export class InventoryMenu {
     detailsHtml += '</div>';
 
     let slotsHtml = '<div class="inv-slots-panel">';
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
       const itemId = equippedSlots[i];
       const isActive = this.slotCursor === i;
       const cls = 'inv-slot-entry' + (isActive ? ' active' : '');
@@ -317,7 +355,7 @@ export class InventoryMenu {
       }
     }
     slotsHtml += '<div class="inv-armor-divider"></div>';
-    const armorActive = this.slotCursor === 5;
+    const armorActive = this.slotCursor === WEAPON_SLOT_COUNT;
     const armorCls = 'inv-slot-entry armor-slot' + (armorActive ? ' active' : '');
     if (equippedArmor) {
       const def = ITEM_REGISTRY[equippedArmor];
@@ -328,10 +366,10 @@ export class InventoryMenu {
     }
     slotsHtml += '</div>';
 
-    const closeKey = getKeyForAction('inventory_open');
-    const useKey = getKeyForAction('consume');
-    const equipKey = getKeyForAction('attack');
-    const dropKey = getKeyForAction('back');
+    const closeKey = getKeyForAction(Action.INVENTORY_OPEN);
+    const useKey = getKeyForAction(Action.CONSUME);
+    const equipKey = getKeyForAction(Action.ATTACK);
+    const dropKey = getKeyForAction(Action.BACK);
 
     this.overlay.innerHTML = `
       <div class="inv-hint-bar">[${closeKey}] Close [${useKey}] Use [${equipKey}] Equip [${dropKey}] Drop</div>
@@ -418,13 +456,13 @@ export class InventoryMenu {
       }
       .inv-grid {
         display: grid;
-        grid-template-columns: repeat(5, 44px);
-        grid-template-rows: repeat(${VISIBLE_ROWS}, 44px);
+        grid-template-columns: repeat(${GRID_COLS}, ${CELL_SIZE_PX}px);
+        grid-template-rows: repeat(${VISIBLE_ROWS}, ${CELL_SIZE_PX}px);
         gap: 2px;
       }
       .inv-cell {
-        width: 44px;
-        height: 44px;
+        width: ${CELL_SIZE_PX}px;
+        height: ${CELL_SIZE_PX}px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -512,8 +550,8 @@ export class InventoryMenu {
         width: 8px;
       }
       .inv-slot-entry {
-        width: 44px;
-        height: 44px;
+        width: ${CELL_SIZE_PX}px;
+        height: ${CELL_SIZE_PX}px;
         display: flex;
         align-items: center;
         justify-content: center;

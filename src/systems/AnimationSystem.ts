@@ -11,6 +11,13 @@
  */
 import { Assets, Spritesheet, Texture } from 'pixi.js';
 
+/**
+ * Seconds each animation frame is held — the global playback speed for every
+ * animated sprite. Lower is faster. Callers that need to know how long a whole
+ * sequence runs (e.g. the enemy spawn emergence) multiply this by their frame count.
+ */
+export const FRAME_DURATION = 0.10;
+
 export interface AnimationSet {
   textures: Record<string, Texture>;
   frameCounts: Record<string, number>;
@@ -21,8 +28,9 @@ export interface AnimationSet {
 export class AnimationSystem {
   private sets = new Map<string, AnimationSet>();
   private states = new Map<string, { animation: string; setName: string; elapsed: number; frameIndex: number }>();
-  private frameDuration = 0.10;
+  private frameDuration = FRAME_DURATION;
 
+  /** Loads a spritesheet + JSON atlas pair and registers it under `name`. */
   async load(name: string, jsonPath: string) {
     const response = await fetch(jsonPath);
     const data = await response.json();
@@ -51,6 +59,10 @@ export class AnimationSystem {
     return this.sets.get(name);
   }
 
+  /**
+   * Switches an entity to an animation, restarting from frame 0. Re-requesting the
+   * animation already playing is a no-op, so callers can call this every frame.
+   */
   play(entityId: string, animation: string, setName?: string) {
     const current = this.states.get(entityId);
     if (current?.animation === animation) return;
@@ -58,6 +70,11 @@ export class AnimationSystem {
     this.states.set(entityId, { animation, setName: resolvedSet, elapsed: 0, frameIndex: 0 });
   }
 
+  /**
+   * Advances an entity's animation by `dt` and returns the texture to display,
+   * or null if the entity has no animation or the set/frame is missing.
+   * Animations loop — the frame index wraps back to 0 past the last frame.
+   */
   update(entityId: string, dt: number): Texture | null {
     const state = this.states.get(entityId);
     if (!state) return null;

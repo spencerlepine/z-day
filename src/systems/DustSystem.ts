@@ -9,6 +9,10 @@ import { Container } from 'pixi.js';
 import { AnimationSystem } from './AnimationSystem';
 import { EffectSystem } from './EffectSystem';
 
+/** Seconds a dust puff is visible, and pixel radius it's randomly offset within. */
+const DUST_DURATION = 0.48;
+const DUST_SPREAD = 2;
+
 export class DustSystem extends EffectSystem {
   private worldContainer: Container;
   private effectsLayer: Container | null = null;
@@ -18,16 +22,18 @@ export class DustSystem extends EffectSystem {
       sheetName: 'dust',
       sheetPath: '/sprites/effects/dust.json',
       animationName: 'dust_0',
-      duration: 0.48,
-      spread: 2,
+      duration: DUST_DURATION,
+      spread: DUST_SPREAD,
     });
     this.worldContainer = worldContainer;
   }
 
+  /** Ground-level layer so puffs render beneath walls; falls back to the world container. */
   setEffectsLayer(effectsLayer: Container) {
     this.effectsLayer = effectsLayer;
   }
 
+  /** Spawns a dust puff at a bullet impact point. */
   spawn(x: number, y: number) {
     this.spawnEffect(x, y, this.effectsLayer ?? this.worldContainer);
   }

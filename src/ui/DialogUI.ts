@@ -1,4 +1,4 @@
-import { getKeyForAction } from '../components/Input';
+import { Action, getKeyForAction } from '../components/Input';
 import { ScreenId } from './ScreenManager';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
@@ -31,7 +31,7 @@ export class DialogUI implements Screen {
       <div class="dialog-text"></div>
       <div class="dialog-footer">
         <span class="dialog-hint-next"></span>
-        <span class="dialog-hint-back">(${getKeyForAction('back')}) Back</span>
+        <span class="dialog-hint-back">(${getKeyForAction(Action.BACK)}) Back</span>
       </div>
     `;
 
@@ -84,7 +84,7 @@ export class DialogUI implements Screen {
 
   private render() {
     this.textEl.textContent = this.pages[this.pageIndex] ?? '';
-    this.nextHintEl.textContent = this.isOnLastPage() ? '' : `(${getKeyForAction('attack')}) Next`;
+    this.nextHintEl.textContent = this.isOnLastPage() ? '' : `(${getKeyForAction(Action.ATTACK)}) Next`;
   }
 
   private injectStyles() {

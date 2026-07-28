@@ -15,6 +15,7 @@ export interface AABB {
 }
 
 export class Physics {
+  /** True if two axis-aligned boxes overlap. Edge-touching boxes do not count. */
   static intersects(a: AABB, b: AABB): boolean {
     return (
       a.x < b.x + b.width &&
@@ -24,6 +25,15 @@ export class Physics {
     );
   }
 
+  /**
+   * Returns the movement actually allowed this frame.
+   *
+   * Each axis is tested independently against the entity's would-be position, so
+   * running diagonally into a wall keeps the unblocked axis moving — the entity
+   * slides along the surface instead of stopping dead. `extraColliders` is a second
+   * list (entity-level obstacles like crates or placed barbwire) tested with the
+   * same rules as the static tile colliders.
+   */
   static resolveCollision(
     entity: AABB,
     velocity: { x: number; y: number },
@@ -36,27 +46,22 @@ export class Physics {
     let resolvedVx = velocity.x;
     let resolvedVy = velocity.y;
 
-    for (const collider of colliders) {
-      if (resolvedVx !== 0 && Physics.intersects(nextX, collider)) {
-        resolvedVx = 0;
-      }
-      if (resolvedVy !== 0 && Physics.intersects(nextY, collider)) {
-        resolvedVy = 0;
-      }
-      if (resolvedVx === 0 && resolvedVy === 0) return { x: 0, y: 0 };
-    }
-
-    if (extraColliders) {
-      for (const collider of extraColliders) {
+    const blockAgainst = (list: AABB[]): boolean => {
+      for (const collider of list) {
         if (resolvedVx !== 0 && Physics.intersects(nextX, collider)) {
           resolvedVx = 0;
         }
         if (resolvedVy !== 0 && Physics.intersects(nextY, collider)) {
           resolvedVy = 0;
         }
-        if (resolvedVx === 0 && resolvedVy === 0) return { x: 0, y: 0 };
+        // Fully blocked — no later collider can change the result.
+        if (resolvedVx === 0 && resolvedVy === 0) return true;
       }
-    }
+      return false;
+    };
+
+    if (blockAgainst(colliders)) return { x: 0, y: 0 };
+    if (extraColliders && blockAgainst(extraColliders)) return { x: 0, y: 0 };
 
     return { x: resolvedVx, y: resolvedVy };
   }

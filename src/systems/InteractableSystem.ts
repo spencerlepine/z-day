@@ -9,9 +9,10 @@
  */
 import { Container, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../components/Camera';
-import { Input } from '../components/Input';
+import { Action, Input } from '../components/Input';
 import { AABB } from '../components/Physics';
 import { DEBUG_MODE, TILE_SIZE } from '../constants';
+import { Direction } from '../entities/Enemy';
 import { DestroyedBehavior, InteractAction, INTERACTABLE_DEFS, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { MapObjectState, gameStore } from '../state/gameStore';
@@ -27,7 +28,22 @@ interface ActiveInteractable {
   state: MapObjectState;
 }
 
+/** Default reach (px) for non-attack interactions such as unlocking a door. */
 const INTERACT_RADIUS = TILE_SIZE * 1.5;
+
+/**
+ * Tighter reach (px) for objects flagged `narrowInteract`. These also require the
+ * player to face the object, so signs and gates can't be triggered from beside them.
+ */
+const NARROW_INTERACT_RADIUS = TILE_SIZE * 1.2;
+
+/** Extra height (px) added when visibility-testing tall objects, so they don't pop in. */
+const VISIBILITY_MARGIN = TILE_SIZE * 2;
+
+/** Durability fraction an object is reduced to when its minState is DAMAGED. */
+const DAMAGED_DURABILITY_FRACTION = 0.5;
+
+const INTERACT_BLOCKED_SOUND = '/sfx/interface/interface2.wav';
 
 export class InteractableSystem {
   private active: ActiveInteractable[] = [];
@@ -40,7 +56,7 @@ export class InteractableSystem {
   private cachedDoors: { x: number; y: number; destination: string }[] = [];
   private dirty = true;
   private textureCache = new Map<string, Texture>();
-  private getFacing: (() => string) | null = null;
+  private getFacing: (() => Direction) | null = null;
   private onDialog: ((pages: string[], image?: string) => void) | null = null;
 
   constructor(worldContainer: Container, input: Input, soundSystem: SoundSystem, itemSystem: ItemSystem) {
@@ -54,7 +70,8 @@ export class InteractableSystem {
     this.camera = camera;
   }
 
-  setFacingGetter(fn: () => string) {
+  /** Supplies the player's facing, needed to gate `narrowInteract` objects. */
+  setFacingGetter(fn: () => Direction) {
     this.getFacing = fn;
   }
 
@@ -62,6 +79,10 @@ export class InteractableSystem {
     this.onDialog = cb;
   }
 
+  /**
+   * Instantiates a map's interactables, restoring each one's saved damage state.
+   * Objects already destroyed-and-removed are skipped entirely.
+   */
   spawnForChunk(mapId: string, interactables: MapInteractable[]) {
     this.clearAll();
     const store = gameStore.getState();
@@ -99,15 +120,21 @@ export class InteractableSystem {
     this.dirty = true;
   }
 
+  /** Solid boxes for currently-blocking objects; recomputed only when state changes. */
   getColliders(): AABB[] {
     if (!this.dirty) return this.cachedColliders;
     this.rebuildCaches();
     return this.cachedColliders;
   }
 
+  /**
+   * Culls off-screen sprites and handles interaction input against the nearest
+   * eligible object. Returns after the first successful interaction so one key press
+   * can't trigger two objects.
+   */
   update(_dt: number) {
     if (this.camera) {
-      const margin = TILE_SIZE * 2;
+      const margin = VISIBILITY_MARGIN;
       for (const entry of this.active) {
         const def = INTERACTABLE_DEFS[entry.instance.type];
         entry.sprite.visible = this.camera.isVisible(
@@ -136,7 +163,7 @@ export class InteractableSystem {
       const dist = Math.sqrt(dx * dx + dy * dy);
 
       const radius = def.narrowInteract
-        ? TILE_SIZE * 1.2
+        ? NARROW_INTERACT_RADIUS
         : def.interactAction === InteractAction.ATTACK
           ? PLAYER_STATS.attackRadius * TILE_SIZE
           : INTERACT_RADIUS;
@@ -145,15 +172,16 @@ export class InteractableSystem {
 
       if (def.narrowInteract && this.getFacing) {
         const facing = this.getFacing();
-        const facingDx = facing === 'left' ? -1 : facing === 'right' ? 1 : 0;
-        const facingDy = facing === 'up' ? -1 : facing === 'down' ? 1 : 0;
+        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
+        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
+        // Positive dot product means the object lies ahead of the player, not behind.
         const dot = dx * facingDx + dy * facingDy;
         if (dot <= 0) continue;
       }
 
-      if (def.interactAction === InteractAction.ATTACK && this.input.justPressed('attack')) {
+      if (def.interactAction === InteractAction.ATTACK && this.input.justPressed(Action.ATTACK)) {
         if (def.requiresInventory && !this.hasRequiredItem(state, def)) {
-          this.soundSystem.play('/sfx/interface/interface2.wav');
+          this.soundSystem.play(INTERACT_BLOCKED_SOUND);
           if (def.unableToInteractText) {
             showWarningPopup(def.unableToInteractText);
           }
@@ -164,19 +192,19 @@ export class InteractableSystem {
         }
         this.damageToMinState(entry, def);
         return;
-      } else if (def.interactAction === InteractAction.CONSUME && this.input.justPressed('consume')) {
+      } else if (def.interactAction === InteractAction.CONSUME && this.input.justPressed(Action.CONSUME)) {
         const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
         if (requiresKey) {
           if (!state.hasItem(requiresKey)) {
             showWarningPopup(def.unableToInteractText ?? 'Needs a key');
-            this.soundSystem.play('/sfx/interface/interface2.wav');
+            this.soundSystem.play(INTERACT_BLOCKED_SOUND);
             continue;
           }
           state.removeFromInventory(requiresKey, 1);
         }
         this.damageToMinState(entry, def);
         return;
-      } else if (def.interactAction === InteractAction.DIALOG && this.input.justPressed('attack')) {
+      } else if (def.interactAction === InteractAction.DIALOG && this.input.justPressed(Action.ATTACK)) {
         const pages = entry.instance.dialog?.pages ?? [];
         const image = entry.instance.dialog?.image;
         if (DEBUG_MODE) {
@@ -196,10 +224,15 @@ export class InteractableSystem {
   }
 
 
+  /**
+   * Applies exactly enough damage to take an object to the furthest state player
+   * interaction is allowed to reach — one press opens a door or smashes a crate
+   * rather than requiring repeated hits.
+   */
   private damageToMinState(entry: ActiveInteractable, def: InteractableDef) {
     const store = gameStore.getState();
     const targetDurability = def.minState === MapObjectState.DAMAGED
-      ? Math.floor(def.durability * 0.5)
+      ? Math.floor(def.durability * DAMAGED_DURABILITY_FRACTION)
       : 0;
     const currentDurability = store.mapObjectDurabilities[entry.mapId]?.[entry.instance.id] ?? def.durability;
     const damage = currentDurability - targetDurability;
@@ -215,6 +248,11 @@ export class InteractableSystem {
     this.applyStateChange(entry, def, newState);
   }
 
+  /**
+   * Damages every object in blast range with linear falloff from the center.
+   * Unlike player interaction this ignores `minState`, so explosives can fully
+   * destroy objects that punching only dents.
+   */
   applyExplosionDamage(explosionX: number, explosionY: number, blastRadius: number, damage: number) {
     const store = gameStore.getState();
     for (const entry of this.active) {
@@ -239,6 +277,10 @@ export class InteractableSystem {
     }
   }
 
+  /**
+   * Syncs sprite, collider cache, and loot to a new object state. Loot only drops on
+   * the first transition out of INTACT, so an object can't be farmed repeatedly.
+   */
   private applyStateChange(entry: ActiveInteractable, def: InteractableDef, newState: MapObjectState) {
     const prevState = entry.state;
     entry.state = newState;
@@ -267,6 +309,7 @@ export class InteractableSystem {
     }
   }
 
+  /** Opened doors that lead somewhere — the game loop walks these to trigger transitions. */
   getOpenedDoorsWithDestination(): { x: number; y: number; destination: string }[] {
     if (!this.dirty) return this.cachedDoors;
     this.rebuildCaches();

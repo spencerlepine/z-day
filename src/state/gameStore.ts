@@ -1,17 +1,27 @@
 /**
- * Game State Store — vanilla Zustand with localStorage persistence.
+ * Game State Store — vanilla Zustand persisted to IndexedDB.
+ *
+ * This is the single source of truth for everything that survives a reload:
+ * health, inventory, equipment, position, and per-map world mutations. Systems read
+ * it every frame rather than holding their own copies.
  *
  * Persisted under key "rpg-game-state"; rehydrates automatically on page load.
+ * Because rehydration is async, index.ts waits for it before showing the title
+ * screen so save detection is accurate.
  *
  * Health System:
  *  - Clamped between 0 and maxHealth
  *  - Reaching 0 triggers a reset sequence (respawn at last safe point)
  *  - Consumable items restore health by their healAmount
  *  - Formula: newHealth = clamp(currentHealth + amount, 0, maxHealth)
+ *  - Armor with a healthBoost raises maxHealth while worn
  *
  * Inventory:
  *  - Stackable items share a slot up to maxStack
  *  - Player always starts with a crowbar (non-droppable)
+ *
+ * World mutations are stored per map id, keyed by the interactable's map-unique
+ * `id`, and only for objects that have changed — anything absent is INTACT.
  */
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
@@ -25,7 +35,17 @@ export interface InventorySlot {
   quantity: number;
 }
 
+/** Hard cap on inventory slots; pickups fail with an "Inventory full" warning at this point. */
 const MAX_INVENTORY_SLOTS = 100;
+
+/**
+ * Number of weapon slots on the HUD slot bar. The inventory menu shows one extra
+ * cursor position past these for the armor slot.
+ */
+export const WEAPON_SLOT_COUNT = 5;
+
+/** Durability fraction at or below which an object renders as DAMAGED. */
+const DAMAGED_DURABILITY_THRESHOLD = 0.5;
 
 // --- DEV TESTING: initial game state ---
 // Edit this single block to change what a fresh game looks like.
@@ -283,8 +303,8 @@ export const gameStore = createStore<GameState>()(
       cycleActiveSlot: (direction) => {
         const state = get();
         let next = state.activeSlotIndex + direction;
-        if (next < 0) next = 4;
-        if (next > 4) next = 0;
+        if (next < 0) next = WEAPON_SLOT_COUNT - 1;
+        if (next > WEAPON_SLOT_COUNT - 1) next = 0;
         set({ activeSlotIndex: next });
       },
 
@@ -349,7 +369,7 @@ export const gameStore = createStore<GameState>()(
         let newState: MapObjectState;
         if (remaining <= 0) {
           newState = MapObjectState.DESTROYED;
-        } else if (remaining <= maxDurability * 0.5) {
+        } else if (remaining <= maxDurability * DAMAGED_DURABILITY_THRESHOLD) {
           newState = MapObjectState.DAMAGED;
         } else {
           newState = MapObjectState.INTACT;

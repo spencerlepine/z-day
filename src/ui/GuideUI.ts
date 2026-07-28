@@ -1,8 +1,15 @@
-import { getKeyForAction } from '../components/Input';
+import { Action, getKeyForAction } from '../components/Input';
 import { screenManager, ScreenId } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
+
+/**
+ * GuideUI — controls reference and survival tips.
+ *
+ * Key labels are resolved through getKeyForAction rather than hardcoded, so the guide
+ * stays accurate if a binding changes in Input.ts.
+ */
 
 export class GuideUI implements Screen {
   readonly id = ScreenId.GUIDE;
@@ -31,13 +38,13 @@ export class GuideUI implements Screen {
   }
 
   private render() {
-    const attackKey = getKeyForAction('attack');
-    const useKey = getKeyForAction('consume');
-    const invKey = getKeyForAction('inventory_open');
-    const backKey = getKeyForAction('back');
-    const pauseKey = getKeyForAction('pause');
-    const slotLeftKey = getKeyForAction('slot_left');
-    const slotRightKey = getKeyForAction('slot_right');
+    const attackKey = getKeyForAction(Action.ATTACK);
+    const useKey = getKeyForAction(Action.CONSUME);
+    const invKey = getKeyForAction(Action.INVENTORY_OPEN);
+    const backKey = getKeyForAction(Action.BACK);
+    const pauseKey = getKeyForAction(Action.PAUSE);
+    const slotLeftKey = getKeyForAction(Action.SLOT_LEFT);
+    const slotRightKey = getKeyForAction(Action.SLOT_RIGHT);
 
     this.overlay.innerHTML = `
       <div class="guide-content">

@@ -11,6 +11,11 @@ import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { TILE_SIZE, DEBUG_MODE } from '../constants';
 import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
 
+/**
+ * Global SFX mix. `maxHearingDistance` is the range beyond which a positional sound
+ * is silent (and skipped entirely); volume falls off linearly to zero at that edge,
+ * so distant gunfire and zombie groans stay audible but unobtrusive.
+ */
 export const SOUND_CONFIG = {
   masterVolume: 0.4,
   maxHearingDistance: 8 * TILE_SIZE,
@@ -22,6 +27,8 @@ export class SoundSystem {
   private unlocked = false;
 
   constructor() {
+    // Browsers block audio until the user interacts with the page, so playback is
+    // suppressed entirely until the first gesture rather than failing silently.
     const unlock = () => {
       this.unlocked = true;
       document.removeEventListener('pointerdown', unlock);
@@ -31,6 +38,7 @@ export class SoundSystem {
     document.addEventListener('keydown', unlock);
   }
 
+  /** Plays a sound at full volume, ignoring position — use for UI and player actions. */
   play(path: string | null) {
     if (!path || !this.unlocked) return;
     const howl = this.getOrLoad(path);
@@ -39,19 +47,11 @@ export class SoundSystem {
     this.debugPlay(howl, path);
   }
 
+  /** Plays a sound attenuated by its distance from the player. Out-of-range is silent. */
   playAt(path: string | null, worldX: number, worldY: number) {
     if (!path || !this.unlocked) return;
-    const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
-    const dx = worldX - playerCX;
-    const dy = worldY - playerCY;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-
-    if (dist >= SOUND_CONFIG.maxHearingDistance) return;
-
-    const falloff = 1 - dist / SOUND_CONFIG.maxHearingDistance;
-    const volume = SOUND_CONFIG.masterVolume * falloff;
+    const volume = this.volumeAt(worldX, worldY);
+    if (volume === null) return;
 
     const howl = this.getOrLoad(path);
     const id = howl.play();
@@ -59,9 +59,30 @@ export class SoundSystem {
     this.debugPlay(howl, path);
   }
 
+  /**
+   * Positional playback that won't overlap itself for a given `key` (typically an
+   * entity id) until the current instance finishes — keeps rapid hits on one enemy
+   * from stacking the same hurt sound into a distorted blare.
+   */
   playAtOnce(path: string | null, worldX: number, worldY: number, key: string) {
     if (!path || !this.unlocked || this.playing.has(key)) return;
     this.playing.add(key);
+
+    const volume = this.volumeAt(worldX, worldY);
+    if (volume === null) { this.playing.delete(key); return; }
+
+    const howl = this.getOrLoad(path);
+    const id = howl.play();
+    howl.volume(volume, id);
+    this.debugPlay(howl, path);
+    (howl as any).once('end', () => this.playing.delete(key), id);
+  }
+
+  /**
+   * Volume for a sound at a world position after linear distance falloff, or null if
+   * it's beyond hearing range and shouldn't be played at all.
+   */
+  private volumeAt(worldX: number, worldY: number): number | null {
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
@@ -69,16 +90,10 @@ export class SoundSystem {
     const dy = worldY - playerCY;
     const dist = Math.sqrt(dx * dx + dy * dy);
 
-    if (dist >= SOUND_CONFIG.maxHearingDistance) { this.playing.delete(key); return; }
+    if (dist >= SOUND_CONFIG.maxHearingDistance) return null;
 
     const falloff = 1 - dist / SOUND_CONFIG.maxHearingDistance;
-    const volume = SOUND_CONFIG.masterVolume * falloff;
-
-    const howl = this.getOrLoad(path);
-    const id = howl.play();
-    howl.volume(volume, id);
-    this.debugPlay(howl, path);
-    (howl as any).once('end', () => this.playing.delete(key), id);
+    return SOUND_CONFIG.masterVolume * falloff;
   }
 
   private debugPlay(howl: Howl, path: string): void {

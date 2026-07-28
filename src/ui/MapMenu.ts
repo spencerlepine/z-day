@@ -5,10 +5,18 @@
  * Unvisited locations show as "?" until the player enters the chunk.
  * D-pad navigates between pins; difficulty color outlines shown for loaded chunks.
  */
-import { Input, getKeyForAction } from '../components/Input';
+import { Action, Input, getKeyForAction } from '../components/Input';
 import { MapSystem } from '../systems/MapSystem';
 import { gameStore } from '../state/gameStore';
 import { MAP_LOCATIONS, MAP_PATHS, DIFFICULTY_COLORS, Difficulty } from './MapData';
+
+/** Axis a cursor move travels along when hopping between map pins. */
+enum MapNavDirection {
+  UP = 'up',
+  DOWN = 'down',
+  LEFT = 'left',
+  RIGHT = 'right',
+}
 
 export class MapMenu {
   private overlay: HTMLDivElement;
@@ -27,6 +35,7 @@ export class MapMenu {
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
   }
 
+  /** Opens the map with the cursor on the player's current location, if it's on the map. */
   open() {
     this.isOpen = true;
     const currentMap = gameStore.getState().currentMap;
@@ -45,30 +54,32 @@ export class MapMenu {
     return this.isOpen;
   }
 
+  /** Moves the pin cursor with the arrow keys. */
   update() {
     if (!this.isOpen) return;
 
-    if (this.input.justPressed('up')) {
-      const next = this.findNearest('up');
-      if (next !== -1) this.cursorIndex = next;
-    }
-    if (this.input.justPressed('down')) {
-      const next = this.findNearest('down');
-      if (next !== -1) this.cursorIndex = next;
-    }
-    if (this.input.justPressed('left')) {
-      const next = this.findNearest('left');
-      if (next !== -1) this.cursorIndex = next;
-    }
-    if (this.input.justPressed('right')) {
-      const next = this.findNearest('right');
+    const moves: [Action, MapNavDirection][] = [
+      [Action.UP, MapNavDirection.UP],
+      [Action.DOWN, MapNavDirection.DOWN],
+      [Action.LEFT, MapNavDirection.LEFT],
+      [Action.RIGHT, MapNavDirection.RIGHT],
+    ];
+    for (const [action, direction] of moves) {
+      if (!this.input.justPressed(action)) continue;
+      const next = this.findNearest(direction);
       if (next !== -1) this.cursorIndex = next;
     }
 
     this.render();
   }
 
-  private findNearest(direction: 'up' | 'down' | 'left' | 'right'): number {
+  /**
+   * Nearest pin in a direction, or -1 if none lies that way. Candidates are filtered to
+   * those strictly beyond the current pin on the relevant axis, then the closest by
+   * straight-line distance wins — so navigation follows the visual layout rather than
+   * pin declaration order.
+   */
+  private findNearest(direction: MapNavDirection): number {
     const current = MAP_LOCATIONS[this.cursorIndex];
     let bestIdx = -1;
     let bestDist = Infinity;
@@ -79,10 +90,10 @@ export class MapMenu {
 
       let valid = false;
       switch (direction) {
-        case 'right': valid = loc.px > current.px; break;
-        case 'left': valid = loc.px < current.px; break;
-        case 'down': valid = loc.py > current.py; break;
-        case 'up': valid = loc.py < current.py; break;
+        case MapNavDirection.RIGHT: valid = loc.px > current.px; break;
+        case MapNavDirection.LEFT: valid = loc.px < current.px; break;
+        case MapNavDirection.DOWN: valid = loc.py > current.py; break;
+        case MapNavDirection.UP: valid = loc.py < current.py; break;
       }
 
       if (valid) {
@@ -97,6 +108,11 @@ export class MapMenu {
     return bestIdx;
   }
 
+  /**
+   * Redraws pins and the paths between them. Unvisited locations show as "?" so the
+   * world reveals itself as the player explores; difficulty outlines appear only for
+   * maps already loaded, since that data comes from the chunk.
+   */
   private render() {
     const state = gameStore.getState();
     const currentMap = state.currentMap;
@@ -139,7 +155,7 @@ export class MapMenu {
           <svg class="map-paths" viewBox="0 0 100 100" preserveAspectRatio="none">${pathsSvg}</svg>
           ${pinsHtml}
         </div>
-        <div class="map-controls">${getKeyForAction('back')}=Close  Arrows=Navigate</div>
+        <div class="map-controls">${getKeyForAction(Action.BACK)}=Close  Arrows=Navigate</div>
       </div>
     `;
   }

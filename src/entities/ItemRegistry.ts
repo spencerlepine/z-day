@@ -126,6 +126,7 @@ const WEAPON_BASE = {
     _maxRange: Infinity,
     _impactRadius: 0.2,
     _fireSound: '/sfx/battle/gunshot-pistol.wav',
+    _migrationStatus: 'imageCreated',
   },
   shotgun: {
     _name: 'Shotgun',
@@ -136,6 +137,7 @@ const WEAPON_BASE = {
     _maxRange: 4,
     _impactRadius: 0.5,
     _fireSound: '/sfx/battle/gunshot-shotgun.wav',
+    _migrationStatus: 'imageCreated',
   },
   m4a4: {
     _name: 'M4A4',
@@ -146,6 +148,7 @@ const WEAPON_BASE = {
     _maxRange: Infinity,
     _impactRadius: 0.2,
     _fireSound: '/sfx/battle/gunshot-pistol.wav',
+    _migrationStatus: 'imageCreated',
   },
 };
 
@@ -172,21 +175,25 @@ const MELEE_BASE = {
     _name: 'Axe',
     _sprite: 'axe',
     _weaponType: WeaponType.MELEE,
+    _migrationStatus: 'z-images/full-size-inspo/128x128-axe.md',
   },
   baseballBat: {
     _name: 'Baseball Bat',
     _sprite: 'baseball-bat',
     _weaponType: WeaponType.MELEE,
+    _migrationStatus: 'z-images/full-size-inspo/128x128-baseball-bat.md',
   },
   knife: {
     _name: 'Knife',
     _sprite: 'knife',
     _weaponType: WeaponType.MELEE,
+    _migrationStatus: 'z-images/full-size-inspo/128x128-knife.md',
   },
   fryingPan: {
     _name: 'Frying Pan',
     _sprite: 'frying-pan',
     _weaponType: WeaponType.MELEE,
+    _migrationStatus: 'z-images/full-size-inspo/128x128-frying-pan.md',
   },
 };
 
@@ -218,7 +225,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.COMMON, attackStat: 8, _weaponType: WeaponType.MELEE },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 8, _weaponType: WeaponType.MELEE, _migrationStatus: 'z-images/full-size-inspo/128x128-crowbar.md' },
   },
   [ItemId.BANDAGE]: {
     id: ItemId.BANDAGE,
@@ -229,7 +236,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 15, _consumeSound: '/sfx/inventory/cloth.wav' },
+    metadata: { healAmount: 15, _consumeSound: '/sfx/inventory/cloth.wav', _migrationStatus: 'z-images/full-size-inspo/128x128-bandage.md' },
   },
   [ItemId.BREAD]: {
     id: ItemId.BREAD,
@@ -240,7 +247,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 25, _consumeSound: '/sfx/misc/eat.wav' },
+    metadata: { healAmount: 25, _consumeSound: '/sfx/misc/eat.wav', _migrationStatus: 'z-images/full-size-inspo/128x128-bread.md' },
   },
   [ItemId.AMMO_9MM]: {
     id: ItemId.AMMO_9MM,
@@ -251,6 +258,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 99,
+    metadata: { _migrationStatus: 'z-images/full-size-inspo/128x128-ammo-9mm.md' },
   },
   [ItemId.AMMO_12G]: {
     id: ItemId.AMMO_12G,
@@ -261,6 +269,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 99,
+    metadata: { _migrationStatus: 'z-images/full-size-inspo/128x128-ammo-12g.md' },
   },
   [ItemId.BARBWIRE]: {
     id: ItemId.BARBWIRE,
@@ -271,7 +280,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 20,
-    metadata: { _rarity: Rarity.COMMON, _placeable: true },
+    metadata: { _rarity: Rarity.COMMON, _placeable: true, _migrationStatus: 'z-images/full-size-inspo/128x128-barbwire.md' },
   },
   [ItemId.SHOTGUN]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN, Rarity.COMMON, { attackStat: 20, attackCooldown: 1.0, _detectionRange: 4 }, 'A pump-action shotgun. Short range, high spread.'),
   [ItemId.SHOTGUN_RARE]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_RARE, Rarity.RARE, { attackStat: 30, attackCooldown: 0.8, _detectionRange: 5 }, 'A well-maintained shotgun with a tighter choke.'),
@@ -290,7 +299,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 1.0, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6 },
+    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 1.0, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'z-images/full-size-inspo/128x128-grenade.md' },
   },
   [ItemId.MOLOTOV]: {
     id: ItemId.MOLOTOV,
@@ -301,7 +310,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 6 },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'z-images/full-size-inspo/128x128-molotov.md' },
   },
   [ItemId.DOOR_KEY]: {
     id: ItemId.DOOR_KEY,
@@ -312,7 +321,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'z-images/full-size-inspo/128x128-door-key.md' },
   },
   [ItemId.FUEL_CAN]: {
     id: ItemId.FUEL_CAN,
@@ -323,6 +332,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 10,
+    metadata: { _migrationStatus: 'z-images/full-size-inspo/128x128-fuel-can.md' },
   },
   [ItemId.SYRINGE]: {
     id: ItemId.SYRINGE,
@@ -333,7 +343,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/syringe.wav' },
+    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/syringe.wav', _migrationStatus: 'z-images/full-size-inspo/128x128-syringe.md' },
   },
   [ItemId.C4]: {
     id: ItemId.C4,
@@ -344,7 +354,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 3,
-    metadata: { _rarity: Rarity.LEGENDARY, attackStat: 200, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.C4, attackCooldown: 1.0, _blastRadius: 2.5, _armDelay: 1.0, _throwRange: 0, _throwSpeed: 0 },
+    metadata: { _rarity: Rarity.LEGENDARY, attackStat: 200, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.C4, attackCooldown: 1.0, _blastRadius: 2.5, _armDelay: 1.0, _throwRange: 0, _throwSpeed: 0, _migrationStatus: 'z-images/full-size-inspo/128x128-c4.md' },
   },
   [ItemId.CHOCOLATE]: {
     id: ItemId.CHOCOLATE,
@@ -355,7 +365,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 10, _consumeSound: '/sfx/misc/eat.wav' },
+    metadata: { healAmount: 10, _consumeSound: '/sfx/misc/eat.wav', _migrationStatus: 'z-images/full-size-inspo/128x128-chocolate.md' },
   },
   [ItemId.MEDICINE_BOTTLE]: {
     id: ItemId.MEDICINE_BOTTLE,
@@ -366,7 +376,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { healAmount: 35, _rarity: Rarity.COMMON, _consumeSound: '/sfx/inventory/bottle.wav' },
+    metadata: { healAmount: 35, _rarity: Rarity.COMMON, _consumeSound: '/sfx/inventory/bottle.wav', _migrationStatus: 'z-images/full-size-inspo/128x128-medicine-bottle.md' },
   },
   [ItemId.MED_KIT]: {
     id: ItemId.MED_KIT,
@@ -377,7 +387,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 3,
-    metadata: { healAmount: 75, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/cloth.wav' },
+    metadata: { healAmount: 75, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/cloth.wav', _migrationStatus: 'z-images/full-size-inspo/128x128-med-kit.md' },
   },
   [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.5 }, 'A fire axe. Heavy swings that cleave through bone.'),
   [ItemId.AXE_RARE]: makeMelee(MELEE_BASE.axe, ItemId.AXE_RARE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4 }, 'A sharpened axe with a reinforced handle. Cuts deeper.'),
@@ -408,7 +418,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 8, _consumeSound: '/sfx/inventory/bottle.wav' },
+    metadata: { healAmount: 8, _consumeSound: '/sfx/inventory/bottle.wav', _migrationStatus: 'z-images/full-size-inspo/128x128-water-bottle.md' },
   },
   [ItemId.BOOTS]: {
     id: ItemId.BOOTS,
@@ -419,7 +429,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: 'boots', speedBoost: 1.5 },
+    metadata: { _rarity: Rarity.RARE, _equipType: 'boots', speedBoost: 1.5, _migrationStatus: 'z-images/full-size-inspo/128x128-boots.md' },
   },
   [ItemId.CHEM_SUIT]: {
     id: ItemId.CHEM_SUIT,
@@ -430,7 +440,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.3, poisonImmunity: true, _armorSpriteSheet: '/sprites/entities/player/chem-suit/' },
+    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.3, poisonImmunity: true, _armorSpriteSheet: '/sprites/entities/player/chem-suit/', _migrationStatus: 'z-images/full-size-inspo/128x128-chem-suit.md' },
   },
   [ItemId.BODY_ARMOR]: {
     id: ItemId.BODY_ARMOR,
@@ -441,7 +451,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.5, healthBoost: 50, _armorSpriteSheet: '/sprites/entities/player/body-armor/' },
+    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.5, healthBoost: 50, _armorSpriteSheet: '/sprites/entities/player/body-armor/', _migrationStatus: 'z-images/full-size-inspo/128x128-body-armor.md' },
   },
   [ItemId.TUNA_CAN]: {
     id: ItemId.TUNA_CAN,
@@ -452,7 +462,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 20, _consumeSound: '/sfx/misc/eat.wav' },
+    metadata: { healAmount: 20, _consumeSound: '/sfx/misc/eat.wav', _migrationStatus: 'z-images/full-size-inspo/128x128-tuna-can.md' },
   },
   [ItemId.AMMO_556]: {
     id: ItemId.AMMO_556,
@@ -463,6 +473,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 99,
+    metadata: { _migrationStatus: 'z-images/full-size-inspo/128x128-ammo-556.md' },
   },
   [ItemId.WIRE_CUTTERS]: {
     id: ItemId.WIRE_CUTTERS,
@@ -473,7 +484,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'z-images/full-size-inspo/128x128-wire-cutters.md' },
   },
 };
 

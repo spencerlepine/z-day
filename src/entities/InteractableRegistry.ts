@@ -94,6 +94,7 @@ export interface InteractableDef {
   fallbackColor: { intact: number; damaged: number };
   tileHeight: number;
   interactSound: string;
+  _migrationStatus?: string;
 }
 
 /**
@@ -131,6 +132,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
     tileHeight: 1,
     interactSound: '/sfx/interact/door-open.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-metal-door-closed.md',
   },
   [InteractableType.INDUSTRIAL_DOOR]: {
     type: InteractableType.INDUSTRIAL_DOOR,
@@ -148,6 +150,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
     tileHeight: 1,
     interactSound: '/sfx/interact/door-open.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-industrial-door-closed.md',
   },
   [InteractableType.WOODEN_DOOR]: {
     type: InteractableType.WOODEN_DOOR,
@@ -162,6 +165,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0xa0522d, damaged: 0x654321 },
     tileHeight: 1,
     interactSound: '/sfx/interact/wood-break.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-wooden-door-closed.md',
   },
   [InteractableType.METAL_BOX]: {
     type: InteractableType.METAL_BOX,
@@ -185,6 +189,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x556b2f, damaged: 0x3b4a23 },
     tileHeight: 1,
     interactSound: '/sfx/interact/chest-open.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-metal-box-closed.md',
   },
   [InteractableType.WOODEN_BARREL]: {
     type: InteractableType.WOODEN_BARREL,
@@ -203,6 +208,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e },
     tileHeight: 1,
     interactSound: '/sfx/interact/barrel-break.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-wooden-barrel-closed.md',
   },
   [InteractableType.METAL_BARREL]: {
     type: InteractableType.METAL_BARREL,
@@ -225,6 +231,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d },
     tileHeight: 1,
     interactSound: '/sfx/interact/chest-open.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-metal-barrel-closed.md',
   },
   [InteractableType.WOODEN_CRATE]: {
     type: InteractableType.WOODEN_CRATE,
@@ -244,6 +251,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 },
     tileHeight: 1,
     interactSound: '/sfx/interact/wood-break.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-wooden-crate-closed.md',
   },
   [InteractableType.METAL_CRATE]: {
     type: InteractableType.METAL_CRATE,
@@ -267,6 +275,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 },
     tileHeight: 1,
     interactSound: '/sfx/interact/chest-open.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-metal-crate-closed.md',
   },
   [InteractableType.FENCE_GATE]: {
     type: InteractableType.FENCE_GATE,
@@ -286,6 +295,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
     interactSound: '/sfx/interact/wire-cutters.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-fence-gate-closed.md',
   },
   [InteractableType.METAL_FENCE_TL]: makeFenceDef(InteractableType.METAL_FENCE_TL, 'tl'),
   [InteractableType.METAL_FENCE_T]: makeFenceDef(InteractableType.METAL_FENCE_T, 't'),
@@ -304,12 +314,13 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.DIALOG,
     narrowInteract: true,
     sprites: {
-      [MapObjectState.INTACT]: 'wooden-barrel-closed',
-      [MapObjectState.DAMAGED]: 'wooden-barrel-closed',
+      [MapObjectState.INTACT]: 'wooden-sign',
+      [MapObjectState.DAMAGED]: 'wooden-sign',
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x8b6914 },
     tileHeight: 1,
     interactSound: '/sfx/interact/door-open.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-wooden-sign.md',
   },
 };
 
@@ -335,5 +346,6 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
     interactSound: '/sfx/interact/wire-cutters.wav',
+    _migrationStatus: 'z-images/full-size-inspo/128x128-metal-fence.md',
   };
 }

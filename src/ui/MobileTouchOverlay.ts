@@ -187,10 +187,17 @@ function placeDpad(container: HTMLElement, cx: number, cy: number) {
 
   let originX = 0;
   let originY = 0;
+  let dragged = false;
 
   const updateDirection = (clientX: number, clientY: number) => {
     const dx = clientX - originX;
     const dy = clientY - originY;
+
+    if (!dragged && (Math.abs(dx) > DEADZONE || Math.abs(dy) > DEADZONE)) {
+      dragged = true;
+    }
+
+    if (!dragged) return;
 
     const wantUp = dy < -DEADZONE;
     const wantDown = dy > DEADZONE;
@@ -208,12 +215,27 @@ function placeDpad(container: HTMLElement, cx: number, cy: number) {
     highlightBtn(3, wantRight);
   };
 
+  // Determine tap direction from where within the zone the user touched
+  const getTapDirection = (clientX: number, clientY: number): string => {
+    const rect = zone.getBoundingClientRect();
+    const relX = clientX - (rect.left + rect.width / 2);
+    const relY = clientY - (rect.top + rect.height / 2);
+    if (Math.abs(relX) > Math.abs(relY)) {
+      return relX > 0 ? 'ArrowRight' : 'ArrowLeft';
+    }
+    return relY > 0 ? 'ArrowDown' : 'ArrowUp';
+  };
+
+  const TAP_HIGHLIGHT: Record<string, number> = {
+    ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3,
+  };
+
   zone.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     zone.setPointerCapture(e.pointerId);
     originX = e.clientX;
     originY = e.clientY;
-    updateDirection(e.clientX, e.clientY);
+    dragged = false;
   });
 
   zone.addEventListener('pointermove', (e) => {
@@ -225,7 +247,18 @@ function placeDpad(container: HTMLElement, cx: number, cy: number) {
   zone.addEventListener('pointerup', (e) => {
     e.preventDefault();
     zone.releasePointerCapture(e.pointerId);
-    releaseAll();
+    if (!dragged) {
+      // Tap — fire a single press based on which quadrant was touched
+      const code = getTapDirection(e.clientX, e.clientY);
+      highlightBtn(TAP_HIGHLIGHT[code], true);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
+      setTimeout(() => {
+        window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+        highlightBtn(TAP_HIGHLIGHT[code], false);
+      }, 80);
+    } else {
+      releaseAll();
+    }
   });
 
   zone.addEventListener('pointercancel', (e) => {

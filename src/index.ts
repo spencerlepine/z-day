@@ -134,6 +134,12 @@ if (gameStore.persist.hasHydrated()) {
 async function bootGame() {
   if (DEBUG_MODE) console.log('[DEBUG] Game boot started');
 
+  // Show a loading overlay while the engine initializes
+  const bootOverlay = document.createElement('div');
+  bootOverlay.id = 'loading-screen';
+  bootOverlay.innerHTML = '<div class="loading-bar"><div class="loading-fill"></div></div>';
+  document.getElementById('game-container')!.appendChild(bootOverlay);
+
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
   const renderer = new RenderSystem();
   await renderer.init(canvas);
@@ -336,7 +342,10 @@ async function bootGame() {
     deathUI.show();
   }
 
-  // Show the HUD once game boots
+  // Dismiss boot loading overlay, then show the HUD
+  bootOverlay.classList.add('hidden');
+  setTimeout(() => bootOverlay.remove(), LOADING_SCREEN_FADE_MS);
+
   hudSlotBar.setVisible(true);
   input.setMode(InputMode.GAMEPLAY);
 

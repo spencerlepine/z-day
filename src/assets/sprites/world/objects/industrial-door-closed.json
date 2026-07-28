@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/world/objects/industrial-door-closed.png",
+  "size": {
+    "w": 1024,
+    "h": 1024
+  },
+  "frames": {
+    "industrial-door-closed": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024
+    }
+  }
+}

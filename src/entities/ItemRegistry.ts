@@ -126,7 +126,7 @@ const WEAPON_BASE = {
     _maxRange: Infinity,
     _impactRadius: 0.2,
     _fireSound: '/sfx/battle/gunshot-pistol.wav',
-    _migrationStatus: 'imageCreated',
+
   },
   shotgun: {
     _name: 'Shotgun',
@@ -137,7 +137,7 @@ const WEAPON_BASE = {
     _maxRange: 4,
     _impactRadius: 0.5,
     _fireSound: '/sfx/battle/gunshot-shotgun.wav',
-    _migrationStatus: 'imageCreated',
+
   },
   m4a4: {
     _name: 'M4A4',
@@ -148,7 +148,7 @@ const WEAPON_BASE = {
     _maxRange: Infinity,
     _impactRadius: 0.2,
     _fireSound: '/sfx/battle/gunshot-pistol.wav',
-    _migrationStatus: 'imageCreated',
+
   },
 };
 
@@ -175,25 +175,25 @@ const MELEE_BASE = {
     _name: 'Axe',
     _sprite: 'axe',
     _weaponType: WeaponType.MELEE,
-    _migrationStatus: 'imageCreated',
+
   },
   baseballBat: {
     _name: 'Baseball Bat',
     _sprite: 'baseball-bat',
     _weaponType: WeaponType.MELEE,
-    _migrationStatus: 'imageCreated',
+
   },
   knife: {
     _name: 'Knife',
     _sprite: 'knife',
     _weaponType: WeaponType.MELEE,
-    _migrationStatus: 'imageCreated',
+
   },
   fryingPan: {
     _name: 'Frying Pan',
     _sprite: 'frying-pan',
     _weaponType: WeaponType.MELEE,
-    _migrationStatus: 'imageCreated',
+
   },
 };
 

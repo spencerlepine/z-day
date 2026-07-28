@@ -11,20 +11,8 @@
       "w": 16,
       "h": 16
     },
-    "industrial-door-closed": {
-      "x": 32,
-      "y": 0,
-      "w": 16,
-      "h": 16
-    },
     "industrial-door-open": {
       "x": 0,
-      "y": 16,
-      "w": 16,
-      "h": 16
-    },
-    "wooden-door-closed": {
-      "x": 16,
       "y": 16,
       "w": 16,
       "h": 16

@@ -128,6 +128,8 @@ function placeDpad(container: HTMLElement, cx: number, cy: number) {
   const { BTN_SIZE, PAD } = computeSizes();
   const { DPAD_BUTTONS } = makeBtnDefs();
   const [up, down, left, right] = DPAD_BUTTONS;
+
+  const btnEls: HTMLButtonElement[] = [];
   const positions = [
     { def: up, x: cx - BTN_SIZE / 2, y: cy - BTN_SIZE - PAD / 2 },
     { def: down, x: cx - BTN_SIZE / 2, y: cy + PAD / 2 },
@@ -138,8 +140,100 @@ function placeDpad(container: HTMLElement, cx: number, cy: number) {
     const el = makeButton(def);
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
+    el.style.pointerEvents = 'none';
     container.appendChild(el);
+    btnEls.push(el);
   }
+
+  // Joystick touch zone — covers the full D-pad area and captures pointer for diagonal movement
+  const zoneSize = BTN_SIZE * 2 + PAD * 2;
+  const zone = document.createElement('div');
+  zone.style.cssText = `
+    position: absolute;
+    left: ${cx - zoneSize / 2}px;
+    top: ${cy - zoneSize / 2}px;
+    width: ${zoneSize}px;
+    height: ${zoneSize}px;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    border-radius: 50%;
+  `;
+
+  const DEADZONE = BTN_SIZE * 0.2;
+  const activeKeys = new Set<string>();
+
+  const fireKey = (code: string) => {
+    if (!activeKeys.has(code)) {
+      activeKeys.add(code);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
+    }
+  };
+  const releaseKey = (code: string) => {
+    if (activeKeys.has(code)) {
+      activeKeys.delete(code);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+    }
+  };
+  const releaseAll = () => {
+    for (const code of [...activeKeys]) releaseKey(code);
+    for (const el of btnEls) el.style.background = 'rgba(0, 0, 0, 0.5)';
+  };
+
+  const highlightBtn = (index: number, active: boolean) => {
+    btnEls[index].style.background = active ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0.5)';
+  };
+
+  let originX = 0;
+  let originY = 0;
+
+  const updateDirection = (clientX: number, clientY: number) => {
+    const dx = clientX - originX;
+    const dy = clientY - originY;
+
+    const wantUp = dy < -DEADZONE;
+    const wantDown = dy > DEADZONE;
+    const wantLeft = dx < -DEADZONE;
+    const wantRight = dx > DEADZONE;
+
+    wantUp ? fireKey('ArrowUp') : releaseKey('ArrowUp');
+    wantDown ? fireKey('ArrowDown') : releaseKey('ArrowDown');
+    wantLeft ? fireKey('ArrowLeft') : releaseKey('ArrowLeft');
+    wantRight ? fireKey('ArrowRight') : releaseKey('ArrowRight');
+
+    highlightBtn(0, wantUp);
+    highlightBtn(1, wantDown);
+    highlightBtn(2, wantLeft);
+    highlightBtn(3, wantRight);
+  };
+
+  zone.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    zone.setPointerCapture(e.pointerId);
+    originX = e.clientX;
+    originY = e.clientY;
+    updateDirection(e.clientX, e.clientY);
+  });
+
+  zone.addEventListener('pointermove', (e) => {
+    if (!zone.hasPointerCapture(e.pointerId)) return;
+    e.preventDefault();
+    updateDirection(e.clientX, e.clientY);
+  });
+
+  zone.addEventListener('pointerup', (e) => {
+    e.preventDefault();
+    zone.releasePointerCapture(e.pointerId);
+    releaseAll();
+  });
+
+  zone.addEventListener('pointercancel', (e) => {
+    zone.releasePointerCapture(e.pointerId);
+    releaseAll();
+  });
+
+  container.appendChild(zone);
 }
 
 function placeActions(container: HTMLElement, cx: number, cy: number) {

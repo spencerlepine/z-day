@@ -1,5 +1,5 @@
 import { Howler } from 'howler';
-import { DEBUG_MODE, debugRuntime } from '../constants';
+import { DEBUG_MODE, debugRuntime, screenShakeEnabled, setScreenShakeEnabled } from '../constants';
 import { Action, getKeyForAction } from '../components/Input';
 import { screenManager, ScreenId } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
@@ -54,16 +54,8 @@ export class SettingsUI implements Screen {
   }
 
   private attachNav() {
-    const defaultBack = this.onBack ?? (() => screenManager.switchTo(ScreenId.TITLE));
-    const backAction = () => {
-      const focused = this.overlay.querySelector('.ui-btn--active') as HTMLElement | null;
-      if (focused?.dataset.action === 'debug-toggle') {
-        focused.click();
-      } else {
-        defaultBack();
-      }
-    };
-    this.nav.attach(this.overlay, { onBack: backAction });
+    const onBack = this.onBack ?? (() => screenManager.switchTo(ScreenId.TITLE));
+    this.nav.attach(this.overlay, { onBack });
   }
 
   private render() {
@@ -71,6 +63,12 @@ export class SettingsUI implements Screen {
     const debugOn = debugRuntime.overlayEnabled;
     const selectKey = getKeyForAction(Action.ATTACK);
     const backKey = getKeyForAction(Action.BACK);
+    const shakeOn = screenShakeEnabled;
+    const shakeRow = `
+      <div class="settings-toggle-row">
+        <span class="settings-toggle-label">Screen Shake</span>
+        <button class="ui-btn settings-toggle-pip ${shakeOn ? 'on' : ''}" data-action="shake-toggle">${shakeOn ? 'ON' : 'OFF'}</button>
+      </div>`;
     const debugRow = `
       <div class="settings-toggle-row">
         <span class="settings-toggle-label">Debug Mode</span>
@@ -84,10 +82,11 @@ export class SettingsUI implements Screen {
         <div class="settings-menu">
           <div class="settings-vol-row">
             <span class="settings-label">Master Volume</span>
-            <button class="ui-btn settings-vol-btn" data-action="vol-up">+</button>
-            <span class="settings-value">${pct}%</span>
             <button class="ui-btn settings-vol-btn" data-action="vol-down">-</button>
+            <span class="settings-value">${pct}%</span>
+            <button class="ui-btn settings-vol-btn" data-action="vol-up">+</button>
           </div>
+          ${shakeRow}
           ${debugRow}
           <button class="ui-btn" data-action="back">Back</button>
         </div>
@@ -101,15 +100,20 @@ export class SettingsUI implements Screen {
           case 'vol-up':
             this.volume = Math.min(1.0, this.volume + 0.1);
             Howler.volume(this.volume);
-            this.render();
-            this.attachNav();
+            this.updateVolumeDisplay();
             break;
           case 'vol-down':
             this.volume = Math.max(0, this.volume - 0.1);
             Howler.volume(this.volume);
-            this.render();
-            this.attachNav();
+            this.updateVolumeDisplay();
             break;
+          case 'shake-toggle': {
+            setScreenShakeEnabled(!screenShakeEnabled);
+            const pip = e.currentTarget as HTMLElement;
+            pip.textContent = screenShakeEnabled ? 'ON' : 'OFF';
+            pip.classList.toggle('on', screenShakeEnabled);
+            break;
+          }
           case 'debug-toggle': {
             debugRuntime.overlayEnabled = !debugRuntime.overlayEnabled;
             this.onDebugToggle?.(debugRuntime.overlayEnabled);
@@ -128,6 +132,11 @@ export class SettingsUI implements Screen {
         }
       });
     });
+  }
+
+  private updateVolumeDisplay() {
+    const el = this.overlay.querySelector('.settings-value');
+    if (el) el.textContent = `${Math.round(this.volume * 100)}%`;
   }
 
   private injectStyles() {

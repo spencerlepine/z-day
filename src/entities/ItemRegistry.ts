@@ -201,7 +201,7 @@ const MELEE_BASE = {
  * Builds one rarity variant of a melee weapon. Rarity tiers differ only in
  * `stats`: higher tiers raise damage and shorten the swing cooldown.
  */
-function makeMelee(base: typeof MELEE_BASE[keyof typeof MELEE_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number }, description: string): ItemDef {
+function makeMelee(base: typeof MELEE_BASE[keyof typeof MELEE_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; _critChance?: number; _critMultiplier?: number }, description: string): ItemDef {
   return {
     id,
     name: base._name,
@@ -225,7 +225,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.COMMON, attackStat: 8, _weaponType: WeaponType.MELEE, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 8, _weaponType: WeaponType.MELEE, _critChance: 0.10, _critMultiplier: 1.5, _migrationStatus: 'imageCreated' },
   },
   [ItemId.BANDAGE]: {
     id: ItemId.BANDAGE,
@@ -257,7 +257,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 99,
+    maxStack: 256,
     metadata: { _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_12G]: {
@@ -268,7 +268,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 99,
+    maxStack: 256,
     metadata: { _migrationStatus: 'imageCreated' },
   },
   [ItemId.BARBWIRE]: {
@@ -389,10 +389,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 3,
     metadata: { healAmount: 75, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/cloth.wav', _migrationStatus: 'imageCreated' },
   },
-  [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.5 }, 'A fire axe. Heavy swings that cleave through bone.'),
-  [ItemId.AXE_RARE]: makeMelee(MELEE_BASE.axe, ItemId.AXE_RARE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4 }, 'A sharpened axe with a reinforced handle. Cuts deeper.'),
-  [ItemId.AXE_LEGENDARY]: makeMelee(MELEE_BASE.axe, ItemId.AXE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 38, attackCooldown: 0.3 }, 'A perfectly balanced axe. Splits skulls in one swing.'),
-  [ItemId.AXE_EPIC]: makeMelee(MELEE_BASE.axe, ItemId.AXE_EPIC, Rarity.EPIC, { attackStat: 55, attackCooldown: 0.2 }, 'A blood-soaked executioner axe. Cleaves through hordes like paper.'),
+  [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.5, _critChance: 0.15, _critMultiplier: 1.8 }, 'A fire axe. Heavy swings that cleave through bone.'),
+  [ItemId.AXE_RARE]: makeMelee(MELEE_BASE.axe, ItemId.AXE_RARE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4, _critChance: 0.20, _critMultiplier: 2.0 }, 'A sharpened axe with a reinforced handle. Cuts deeper.'),
+  [ItemId.AXE_LEGENDARY]: makeMelee(MELEE_BASE.axe, ItemId.AXE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 38, attackCooldown: 0.3, _critChance: 0.25, _critMultiplier: 2.2 }, 'A perfectly balanced axe. Splits skulls in one swing.'),
+  [ItemId.AXE_EPIC]: makeMelee(MELEE_BASE.axe, ItemId.AXE_EPIC, Rarity.EPIC, { attackStat: 55, attackCooldown: 0.2, _critChance: 0.30, _critMultiplier: 2.5 }, 'A blood-soaked executioner axe. Cleaves through hordes like paper.'),
   [ItemId.BASEBALL_BAT]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT, Rarity.COMMON, { attackStat: 12, attackCooldown: 0.5 }, 'An aluminum bat. Good reach, satisfying swing.'),
   [ItemId.BASEBALL_BAT_RARE]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT_RARE, Rarity.RARE, { attackStat: 18, attackCooldown: 0.4 }, 'A reinforced bat wrapped in barbed wire. Hits harder.'),
   [ItemId.BASEBALL_BAT_LEGENDARY]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT_LEGENDARY, Rarity.LEGENDARY, { attackStat: 28, attackCooldown: 0.3 }, 'A titanium slugger. One swing sends them flying.'),
@@ -401,10 +401,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   [ItemId.KNIFE_RARE]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE_RARE, Rarity.RARE, { attackStat: 16, attackCooldown: 0.18 }, 'A serrated combat knife. Slices through flesh effortlessly.'),
   [ItemId.KNIFE_LEGENDARY]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 24, attackCooldown: 0.12 }, 'A mastercraft blade. Strikes faster than the eye can follow.'),
   [ItemId.KNIFE_EPIC]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE_EPIC, Rarity.EPIC, { attackStat: 35, attackCooldown: 0.08 }, 'A phantom blade that cuts between heartbeats. Death before they feel it.'),
-  [ItemId.FRYING_PAN]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN, Rarity.COMMON, { attackStat: 14, attackCooldown: 0.5 }, 'A cast iron skillet. Surprisingly effective.'),
-  [ItemId.FRYING_PAN_RARE]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_RARE, Rarity.RARE, { attackStat: 22, attackCooldown: 0.4 }, 'A seasoned cast iron pan. Dents skulls on contact.'),
-  [ItemId.FRYING_PAN_LEGENDARY]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_LEGENDARY, Rarity.LEGENDARY, { attackStat: 32, attackCooldown: 0.3 }, 'The legendary skillet. Legends say it never misses.'),
-  [ItemId.FRYING_PAN_EPIC]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_EPIC, Rarity.EPIC, { attackStat: 45, attackCooldown: 0.2 }, 'A pan imbued with the fury of a thousand breakfasts. Flattens all.'),
+  [ItemId.FRYING_PAN]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN, Rarity.COMMON, { attackStat: 14, attackCooldown: 0.5, _critChance: 0.20, _critMultiplier: 2.0 }, 'A cast iron skillet. Surprisingly effective.'),
+  [ItemId.FRYING_PAN_RARE]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_RARE, Rarity.RARE, { attackStat: 22, attackCooldown: 0.4, _critChance: 0.25, _critMultiplier: 2.2 }, 'A seasoned cast iron pan. Dents skulls on contact.'),
+  [ItemId.FRYING_PAN_LEGENDARY]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_LEGENDARY, Rarity.LEGENDARY, { attackStat: 32, attackCooldown: 0.3, _critChance: 0.30, _critMultiplier: 2.5 }, 'The legendary skillet. Legends say it never misses.'),
+  [ItemId.FRYING_PAN_EPIC]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_EPIC, Rarity.EPIC, { attackStat: 45, attackCooldown: 0.2, _critChance: 0.35, _critMultiplier: 3.0 }, 'A pan imbued with the fury of a thousand breakfasts. Flattens all.'),
   [ItemId.M4A4]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.12, _detectionRange: 7 }, 'A standard-issue assault rifle. Full auto, moderate recoil.'),
   [ItemId.M4A4_RARE]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_RARE, Rarity.RARE, { attackStat: 25, attackCooldown: 0.08, _detectionRange: 10 }, 'A modified M4 with a foregrip. Tighter groupings.'),
   [ItemId.M4A4_LEGENDARY]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_LEGENDARY, Rarity.LEGENDARY, { attackStat: 35, attackCooldown: 0.05, _detectionRange: 12 }, 'A masterwork rifle. Laser-precise and devastating.'),
@@ -472,7 +472,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 99,
+    maxStack: 999,
     metadata: { _migrationStatus: 'imageCreated' },
   },
   [ItemId.WIRE_CUTTERS]: {

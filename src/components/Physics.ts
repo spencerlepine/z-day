@@ -14,6 +14,9 @@ export interface AABB {
   height: number;
 }
 
+/** Maximum pixels the ghost-path nudge will shift the entity to clear a corner. */
+const NUDGE_MAX = 3;
+
 export class Physics {
   /** True if two axis-aligned boxes overlap. Edge-touching boxes do not count. */
   static intersects(a: AABB, b: AABB): boolean {
@@ -63,6 +66,61 @@ export class Physics {
     if (blockAgainst(colliders)) return { x: 0, y: 0 };
     if (extraColliders && blockAgainst(extraColliders)) return { x: 0, y: 0 };
 
+    // Ghost pathing: nudge around corners when one axis is blocked
+    const allColliders = extraColliders ? colliders.concat(extraColliders) : colliders;
+    if (resolvedVx === 0 && velocity.x !== 0 && resolvedVy !== 0) {
+      const nudge = Physics.tryCornerNudge(entity, velocity.x, 'x', resolvedVy, allColliders);
+      if (nudge !== 0) return { x: velocity.x, y: nudge };
+    } else if (resolvedVy === 0 && velocity.y !== 0 && resolvedVx !== 0) {
+      const nudge = Physics.tryCornerNudge(entity, velocity.y, 'y', resolvedVx, allColliders);
+      if (nudge !== 0) return { x: nudge, y: velocity.y };
+    }
+
     return { x: resolvedVx, y: resolvedVy };
+  }
+
+  /**
+   * Ghost-path corner nudge. When one axis is blocked, check if a small perpendicular
+   * shift (up to NUDGE_MAX px) would free the blocked axis. Returns the nudge amount
+   * on the free axis (replacing the original free-axis velocity), or 0 if no nudge helps.
+   *
+   * @param entity       Current entity AABB
+   * @param blockedVel   The velocity on the blocked axis
+   * @param blockedAxis  Which axis is blocked ('x' or 'y')
+   * @param freeVel      The velocity on the free axis (determines nudge direction)
+   * @param colliders    All colliders to test against
+   */
+  private static tryCornerNudge(
+    entity: AABB,
+    blockedVel: number,
+    blockedAxis: 'x' | 'y',
+    freeVel: number,
+    colliders: AABB[]
+  ): number {
+    const freeAxis = blockedAxis === 'x' ? 'y' : 'x';
+    const sign = Math.sign(freeVel);
+
+    // Try increasing nudge amounts until we find one that clears
+    for (let nudge = 1; nudge <= NUDGE_MAX; nudge++) {
+      const shifted: AABB = { ...entity, [freeAxis]: entity[freeAxis] + nudge * sign };
+      // Check the shifted position itself doesn't collide
+      let shiftBlocked = false;
+      for (const c of colliders) {
+        if (Physics.intersects(shifted, c)) { shiftBlocked = true; break; }
+      }
+      if (shiftBlocked) break; // Can't nudge further in this direction
+
+      // Now test if the blocked axis is free from the shifted position
+      const test: AABB = { ...shifted, [blockedAxis]: shifted[blockedAxis] + blockedVel };
+      let stillBlocked = false;
+      for (const c of colliders) {
+        if (Physics.intersects(test, c)) { stillBlocked = true; break; }
+      }
+      if (!stillBlocked) {
+        // Return minimum nudge needed (use nudge amount as the free-axis velocity)
+        return nudge * sign;
+      }
+    }
+    return 0;
   }
 }

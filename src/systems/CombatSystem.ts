@@ -33,6 +33,7 @@ import { SoundSystem } from './SoundSystem';
 import { InteractableSystem } from './InteractableSystem';
 import { ThrowableSystem } from './ThrowableSystem';
 import { KillShotIndicator } from './KillShotIndicator';
+import { DamageNumberSystem } from './DamageNumberSystem';
 
 /**
  * Auto-aim radius used when a weapon doesn't declare its own `_detectionRange`.
@@ -91,6 +92,7 @@ export class CombatSystem {
   private throwableSystem: ThrowableSystem | null = null;
   private bloodSystem: BloodSystem | null = null;
   private dustSystem: DustSystem | null = null;
+  private damageNumbers: DamageNumberSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
 
   private worldContainer: Container;
@@ -164,6 +166,10 @@ export class CombatSystem {
 
   setDustSystem(dustSystem: DustSystem) {
     this.dustSystem = dustSystem;
+  }
+
+  setDamageNumberSystem(dns: DamageNumberSystem) {
+    this.damageNumbers = dns;
   }
 
   private logDebugPlayerDamage() {
@@ -294,6 +300,9 @@ export class CombatSystem {
    * an area hit, not a single target. A null `def` is an unarmed swing, which falls
    * back to the player's base cooldown.
    */
+  /** Whether the most recent melee swing was a critical hit. Read by damage number systems. */
+  lastMeleeWasCrit = false;
+
   private performMeleeAttack(def: typeof ITEM_REGISTRY[string] | null) {
     this.isAttacking = true;
     this.attackAnimTimer = 0;
@@ -301,6 +310,17 @@ export class CombatSystem {
     this.soundSystem.play(PLAYER_SOUNDS.attackSound);
 
     const state = gameStore.getState();
+    const baseDamage = state.getEquippedDamage();
+    let damage = baseDamage;
+    let isCrit = false;
+
+    const critChance = def?.metadata?._critChance as number | undefined;
+    if (critChance && Math.random() < critChance) {
+      isCrit = true;
+      damage = Math.round(baseDamage * ((def!.metadata!._critMultiplier as number) ?? 1.5));
+    }
+    this.lastMeleeWasCrit = isCrit;
+
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
     const radius = PLAYER_STATS.attackRadius * TILE_SIZE;
@@ -313,8 +333,12 @@ export class CombatSystem {
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= radius) {
-        this.logDebugPlayerHit(enemy, state.getEquippedDamage());
-        const dead = enemy.takeDamage(state.getEquippedDamage());
+        if (isCrit && debugRuntime.overlayEnabled) {
+          console.log(`[DEBUG] CRIT! ${damage} damage (base:${baseDamage} x${def!.metadata!._critMultiplier})`);
+        }
+        this.logDebugPlayerHit(enemy, damage);
+        const dead = enemy.takeDamage(damage);
+        this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, damage, isCrit);
         this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
         this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
         if (dead) {
@@ -691,6 +715,7 @@ export class CombatSystem {
       const enemy = enemies[i];
       this.logDebugPlayerHit(enemy, damage);
       const dead = enemy.takeDamage(damage);
+      this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, damage, false);
       this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
       this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
       if (dead) {

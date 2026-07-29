@@ -59,6 +59,8 @@ export class InteractableSystem {
   private textureCache = new Map<string, Texture>();
   private getFacing: (() => Direction) | null = null;
   private onDialog: ((pages: string[], image?: string) => void) | null = null;
+  /** Tracks keyed interactables already auto-processed this proximity visit. */
+  private autoInteracted = new Set<string>();
 
   constructor(worldContainer: Container, input: Input, soundSystem: SoundSystem, itemSystem: ItemSystem) {
     this.worldContainer = worldContainer;
@@ -159,6 +161,7 @@ export class InteractableSystem {
       this.worldContainer.removeChild(entry.sprite);
     }
     this.active = [];
+    this.autoInteracted.clear();
     this.dirty = true;
     if (this.debugGraphics) this.debugGraphics.clear();
   }
@@ -192,6 +195,48 @@ export class InteractableSystem {
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+
+    // Auto-unlock keyed CONSUME interactables on proximity
+    for (const entry of this.active) {
+      if (entry.state !== MapObjectState.INTACT) continue;
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      if (def.interactAction !== InteractAction.CONSUME) continue;
+      const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
+      if (!requiresKey) continue;
+
+      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
+      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
+      const dx = entityCX - playerCX;
+      const dy = entityCY - playerCY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      const radius = def.narrowInteract ? NARROW_INTERACT_RADIUS : INTERACT_RADIUS;
+      if (dist > radius) {
+        // Player left range — allow re-trigger on next approach
+        this.autoInteracted.delete(entry.instance.id);
+        continue;
+      }
+
+      if (def.narrowInteract && this.getFacing) {
+        const facing = this.getFacing();
+        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
+        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
+        const dot = dx * facingDx + dy * facingDy;
+        if (dot <= 0) continue;
+      }
+
+      if (this.autoInteracted.has(entry.instance.id)) continue;
+      this.autoInteracted.add(entry.instance.id);
+
+      if (state.hasItem(requiresKey)) {
+        debugRuntime.log(`[DEBUG] auto-unlock: ${entry.instance.type} (id:${entry.instance.id}) → player has ${requiresKey}`);
+        this.damageToMinState(entry, def);
+        return;
+      } else {
+        showWarningPopup('Requires key..');
+        this.soundSystem.play(INTERACT_BLOCKED_SOUND);
+      }
+    }
 
     for (const entry of this.active) {
       if (entry.state !== MapObjectState.INTACT) continue;
@@ -361,7 +406,7 @@ export class InteractableSystem {
    * Returns the interact action type of the closest interactable in range, or null.
    * Used by the HUD to show contextual key hints.
    */
-  getPlayerProximityHint(): InteractAction | null {
+  getPlayerProximityHint(): { action: Action; label: string } | null {
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
@@ -369,7 +414,7 @@ export class InteractableSystem {
     for (const entry of this.active) {
       if (entry.state !== MapObjectState.INTACT) continue;
       const def = INTERACTABLE_DEFS[entry.instance.type];
-      if (!def.interactAction) continue;
+      if (!def.interactAction || !def.hintLabel) continue;
 
       const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
       const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
@@ -393,7 +438,54 @@ export class InteractableSystem {
         if (dot <= 0) continue;
       }
 
-      return def.interactAction;
+      const action = def.interactAction === InteractAction.CONSUME ? Action.CONSUME : Action.ATTACK;
+      return { action, label: def.hintLabel };
+    }
+    return null;
+  }
+
+  /**
+   * If the player is near an interactable that requiresEquipped a tool AND the player
+   * owns the tool but doesn't have it in the active slot, return that tool's itemId.
+   */
+  getAutoEquipRequirement(): string | null {
+    const state = gameStore.getState();
+    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+
+    for (const entry of this.active) {
+      if (entry.state !== MapObjectState.INTACT) continue;
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      if (!def.requiresEquipped || !def.requiresInventory) continue;
+
+      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
+      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
+      const dx = entityCX - playerCX;
+      const dy = entityCY - playerCY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      const radius = def.narrowInteract
+        ? NARROW_INTERACT_RADIUS
+        : def.interactAction === InteractAction.ATTACK
+          ? PLAYER_STATS.attackRadius * TILE_SIZE
+          : INTERACT_RADIUS;
+
+      if (dist > radius) continue;
+
+      if (def.narrowInteract && this.getFacing) {
+        const facing = this.getFacing();
+        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
+        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
+        const dot = dx * facingDx + dy * facingDy;
+        if (dot <= 0) continue;
+      }
+
+      const requiredId = def.requiresInventory!;
+      const hasIt = state.hasItem(requiredId);
+      const alreadyActive = state.equippedSlots[state.activeSlotIndex] === requiredId;
+      if (hasIt && !alreadyActive) {
+        return requiredId;
+      }
     }
     return null;
   }

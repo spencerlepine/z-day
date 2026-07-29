@@ -45,6 +45,10 @@ export const CAMERA_FOLLOW_SPEED = 8;
 // the framerate the player can never run out of view.
 export const CAMERA_MAX_LAG = 4;
 
+// Screen shake toggle — when false, Camera.shake() is a no-op.
+export let screenShakeEnabled = true;
+export function setScreenShakeEnabled(enabled: boolean) { screenShakeEnabled = enabled; }
+
 // Camera shake defaults (used by explosions and any future trigger).
 // Intensity is the max displacement in world units; duration is in seconds.
 export const CAMERA_SHAKE_INTENSITY = 3;

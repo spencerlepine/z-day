@@ -14,6 +14,7 @@ import { TransitionSystem } from './systems/TransitionSystem';
 import { ThrowableSystem } from './systems/ThrowableSystem';
 import { BloodSystem } from './systems/BloodSystem';
 import { DustSystem } from './systems/DustSystem';
+import { DamageNumberSystem } from './systems/DamageNumberSystem';
 import { SoundSystem } from './systems/SoundSystem';
 import { MusicSystem } from './systems/MusicSystem';
 import { Howler } from 'howler';
@@ -240,6 +241,11 @@ async function bootGame() {
   enemySystem.setThrowableSystem(throwableSystem);
   placingSystem.setBloodSystem(bloodSystem);
 
+  const damageNumbers = new DamageNumberSystem(worldContainer);
+  combatSystem.setDamageNumberSystem(damageNumbers);
+  throwableSystem.setDamageNumberSystem(damageNumbers);
+  enemySystem.setDamageNumberSystem(damageNumbers);
+
   const dustSystem = new DustSystem(worldContainer, animationSystem);
   dustSystem.setEffectsLayer(effectsLayer);
   await dustSystem.init();
@@ -302,6 +308,7 @@ async function bootGame() {
         debugRuntime.log('[DEBUG] screen: pause → map');
         break;
       case PauseAction.SETTINGS:
+        pauseUI.hide();
         settingsScreen.setOnBack(() => {
           screenManager.switchTo(ScreenId.PAUSE);
         });
@@ -350,6 +357,7 @@ async function bootGame() {
     placingSystem.clearAll();
     throwableSystem.clearAll();
     bloodSystem.clearAll();
+    damageNumbers.clearAll();
     dustSystem.clearAll();
     tileCulling.clear();
     effectsLayer.removeChildren();
@@ -555,6 +563,7 @@ async function bootGame() {
       }
       combatSystem.update(rawDt);
       throwableSystem.update(rawDt);
+      damageNumbers.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
       const t1 = performance.now();
@@ -567,6 +576,17 @@ async function bootGame() {
       const t4 = performance.now();
       itemSystem.update(rawDt);
       keyPressLegend.update();
+      // Auto-equip tool when hint is active and BACK (X) pressed
+      const autoEquipId = keyPressLegend.getAutoEquipItemId();
+      if (autoEquipId && input.justPressed(Action.BACK)) {
+        const st = gameStore.getState();
+        const slotIdx = st.equippedSlots.indexOf(autoEquipId);
+        if (slotIdx >= 0) {
+          gameStore.setState({ activeSlotIndex: slotIdx });
+        } else {
+          st.equipToSlot(autoEquipId);
+        }
+      }
       const t5 = performance.now();
       hudSlotBar.update();
       const t6 = performance.now();

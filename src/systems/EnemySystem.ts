@@ -45,6 +45,7 @@ import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { MapChunk, MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
 import { ThrowableSystem } from './ThrowableSystem';
+import { DamageNumberSystem } from './DamageNumberSystem';
 
 // Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
 // Hold the enemy in 'spawning' until the full sequence has played before it
@@ -90,6 +91,7 @@ export class EnemySystem {
   private worldContainer: Container;
   private bloodSystem: BloodSystem | null = null;
   private throwableSystem: ThrowableSystem | null = null;
+  private damageNumbers: DamageNumberSystem | null = null;
   private nextId = 0;
   private assetsLoaded = false;
   private playerDead = false;
@@ -120,6 +122,10 @@ export class EnemySystem {
 
   setThrowableSystem(throwableSystem: ThrowableSystem) {
     this.throwableSystem = throwableSystem;
+  }
+
+  setDamageNumberSystem(dns: DamageNumberSystem) {
+    this.damageNumbers = dns;
   }
 
   /**
@@ -342,6 +348,7 @@ export class EnemySystem {
           break;
       }
 
+      enemy.updateFlash(dt);
       enemy.sprite.x = enemy.x - enemy.hitboxOffsetX;
       enemy.sprite.y = enemy.y - enemy.hitboxOffsetY;
       if (enemy.debugBox) {
@@ -555,6 +562,7 @@ export class EnemySystem {
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
           this.bloodSystem.spawnOnPlayer(playerCX, playerCY);
         }
+        this.damageNumbers?.spawnOnPlayer(playerCX, playerCY, enemy.typeDef.stats.attack);
         enemy.attackCooldownTimer = enemy.typeDef.stats.attackCooldown;
       }
       this.transition(enemy, EnemyState.CHASE);

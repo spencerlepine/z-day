@@ -86,6 +86,8 @@ export interface InteractableDef {
   interactAction?: InteractAction;
   narrowInteract?: boolean;
   unableToInteractText?: string;
+  /** Label shown in the KeyHintHUD when the player is near this object (e.g. 'to open'). */
+  hintLabel?: string;
   lootTable?: LootEntry[];
   sprites: {
     [MapObjectState.INTACT]: string;
@@ -124,6 +126,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresInventory: ItemId.CROWBAR,
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
+    hintLabel: 'to pry open',
     unableToInteractText: 'Requires crowbar',
     sprites: {
       [MapObjectState.INTACT]: 'metal-door-closed',
@@ -142,6 +145,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     removesColliderOnDamage: true,
     requiresKey: ItemId.DOOR_KEY,
     interactAction: InteractAction.CONSUME,
+    hintLabel: 'to open',
     unableToInteractText: 'Needs a key',
     sprites: {
       [MapObjectState.INTACT]: 'industrial-door-closed',
@@ -158,6 +162,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.REMOVE,
     interactAction: InteractAction.ATTACK,
+    hintLabel: 'to smash',
     sprites: {
       [MapObjectState.INTACT]: 'wooden-door-closed',
       [MapObjectState.DAMAGED]: 'wooden-door-broken',
@@ -175,6 +180,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresInventory: ItemId.CROWBAR,
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
+    hintLabel: 'to pry open',
     unableToInteractText: 'Requires crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
@@ -197,6 +203,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.PERSIST,
     interactAction: InteractAction.ATTACK,
+    hintLabel: 'to smash',
     lootTable: [
       { itemId: ItemId.BREAD, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
@@ -218,6 +225,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresInventory: ItemId.CROWBAR,
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
+    hintLabel: 'to pry open',
     unableToInteractText: 'Requires crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 5, maxQuantity: 15 },
@@ -239,6 +247,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     minState: MapObjectState.DAMAGED,
     destroyedBehavior: DestroyedBehavior.PERSIST,
     interactAction: InteractAction.ATTACK,
+    hintLabel: 'to smash',
     lootTable: [
       { itemId: ItemId.BREAD, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
@@ -261,6 +270,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresInventory: ItemId.CROWBAR,
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
+    hintLabel: 'to pry open',
     unableToInteractText: 'Requires crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 25 },
@@ -286,6 +296,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresInventory: ItemId.WIRE_CUTTERS,
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
+    hintLabel: 'to cut',
     unableToInteractText: 'Requires wire cutters',
     narrowInteract: true,
     sprites: {
@@ -312,6 +323,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     minState: MapObjectState.INTACT,
     destroyedBehavior: DestroyedBehavior.PERSIST,
     interactAction: InteractAction.DIALOG,
+    hintLabel: 'to read',
     narrowInteract: true,
     sprites: {
       [MapObjectState.INTACT]: 'wooden-sign',
@@ -338,6 +350,7 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     requiresInventory: ItemId.WIRE_CUTTERS,
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
+    hintLabel: 'to cut',
     narrowInteract: true,
     sprites: {
       [MapObjectState.INTACT]: `metal-fence-${variant}`,

@@ -1,6 +1,17 @@
-Belgian Malinois, attacks for you, follows you.
-Deagle
-Crocs
-Guily suit (invisible to easy zombies unless 2 tiles away?)
-ALerting other zombies nearby, chaing together? Broadcasts to other zombies nearby, need to reduce alert radius though
-Swamp zombie, doesn't move, just popups up and throw posion balls (or brains)
+- Belgian Malinois, attacks for you, follows you.
+- Deagle
+- Crocs
+- Guily suit (invisible to easy zombies unless 2 tiles away?)
+- ALerting other zombies nearby, chaing together? Broadcasts to other zombies nearby, need to reduce alert radius though
+- Swamp zombie, doesn't move, just popups up and throw posion balls (or brains)
+- Place a campfire, keeps Zombies away (can’t pick it up)
+- Stamina bar (maybeee)
+- Dogs that fight for you?
+- Comic book style images (tutorial, cut scenes)
+- Make the text popup a thought bubble (pixelated?)
+- Vehicles/Fences have small hit box, can walk behind
+- Achievements screen?
+- Monster pokédex ?
+- Power up antidotes? timed effects like strength
+- Dash/roll: A short, low-cooldown burst to dodge enemies or travel faster.
+- Death animation (for zombie enemy)

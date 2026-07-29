@@ -7,7 +7,7 @@
  * worldToScreen() converts world coordinates to screen-relative for rendering.
  * isVisible() performs frustum culling — returns whether a rect is within the viewport.
  */
-import { CAMERA_FOLLOW_SPEED, CAMERA_MAX_LAG, CAMERA_SHAKE_INTENSITY, CAMERA_SHAKE_DURATION } from '../constants';
+import { CAMERA_FOLLOW_SPEED, CAMERA_MAX_LAG, CAMERA_SHAKE_INTENSITY, CAMERA_SHAKE_DURATION, screenShakeEnabled } from '../constants';
 
 export class Camera {
   x = 0;
@@ -59,6 +59,7 @@ export class Camera {
    * Uses the global defaults from constants.ts; pass overrides for per-event tuning later.
    */
   shake(intensity: number = CAMERA_SHAKE_INTENSITY, duration: number = CAMERA_SHAKE_DURATION) {
+    if (!screenShakeEnabled) return;
     this.shakeIntensity = intensity;
     this.shakeDuration = duration;
     this.shakeTimeRemaining = duration;

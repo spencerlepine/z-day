@@ -1,37 +1,19 @@
 import { Action, getKeyForAction } from '../components/Input';
-import { InteractAction } from '../entities/InteractableRegistry';
+import { ITEM_REGISTRY, ThrowType } from '../entities/ItemRegistry';
+import { gameStore } from '../state/gameStore';
 import { InteractableSystem } from '../systems/InteractableSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { PlacingSystem } from '../systems/PlacingSystem';
 
-export enum HintType {
-  PICKUP = 'pickup',
-  OPEN_DOOR = 'open_door',
-  SMASH = 'smash',
-  READ_SIGN = 'read_sign',
-  PLACE = 'place',
-  REMOVE = 'remove',
-  CUT_BARBWIRE = 'cut_barbwire',
-}
-
-interface HintDef {
+interface ResolvedHint {
   action: Action;
   label: string;
 }
 
-const HINT_DEFS: Record<HintType, HintDef> = {
-  [HintType.PICKUP]: { action: Action.CONSUME, label: 'to pick up' },
-  [HintType.OPEN_DOOR]: { action: Action.CONSUME, label: 'to open' },
-  [HintType.SMASH]: { action: Action.ATTACK, label: 'to smash' },
-  [HintType.READ_SIGN]: { action: Action.ATTACK, label: 'to read' },
-  [HintType.PLACE]: { action: Action.ATTACK, label: 'Place' },
-  [HintType.REMOVE]: { action: Action.ATTACK, label: 'Remove' },
-  [HintType.CUT_BARBWIRE]: { action: Action.ATTACK, label: 'to cut' },
-};
-
 export class KeyPressLegendHUD {
   private el: HTMLDivElement;
-  private currentHint: HintType | null = null;
+  private currentText: string | null = null;
+  private autoEquipItemId: string | null = null;
   private itemSystem: ItemSystem;
   private interactableSystem: InteractableSystem;
   private placingSystem: PlacingSystem | null = null;
@@ -65,33 +47,61 @@ export class KeyPressLegendHUD {
 
   update() {
     const hint = this.resolveHint();
-    if (hint === this.currentHint) return;
-    this.currentHint = hint;
+    const text = hint ? `(${getKeyForAction(hint.action)}) ${hint.label}` : null;
 
-    if (!hint) {
+    if (text === this.currentText) return;
+    this.currentText = text;
+
+    if (!text) {
       this.el.style.display = 'none';
       return;
     }
 
-    const def = HINT_DEFS[hint];
-    const key = getKeyForAction(def.action);
-    this.el.textContent = `(${key}) ${def.label}`;
+    this.el.textContent = text;
     this.el.style.display = 'block';
   }
 
-  private resolveHint(): HintType | null {
+  /** Returns the itemId that should be auto-equipped, or null if no auto-equip hint is active. */
+  getAutoEquipItemId(): string | null {
+    return this.autoEquipItemId;
+  }
+
+  private resolveHint(): ResolvedHint | null {
+    this.autoEquipItemId = null;
+
     if (this.placingSystem?.isActive()) {
-      return this.placingSystem.isCursorOnExisting() ? HintType.REMOVE : HintType.PLACE;
+      const label = this.placingSystem.isCursorOnExisting() ? 'Remove' : 'Place';
+      return { action: Action.ATTACK, label };
     }
 
-    if (this.placingSystem?.canCutBarbwireInRange()) return HintType.CUT_BARBWIRE;
+    if (this.placingSystem?.canCutBarbwireInRange()) {
+      return { action: Action.ATTACK, label: 'to cut' };
+    }
 
-    if (this.itemSystem.hasLootInRange()) return HintType.PICKUP;
+    const state = gameStore.getState();
+    const equipped = state.equippedSlots[state.activeSlotIndex];
+    if (equipped) {
+      const def = ITEM_REGISTRY[equipped];
+      if (def?.metadata?._throwType === ThrowType.C4) {
+        return { action: Action.ATTACK, label: 'Place C4' };
+      }
+    }
 
+    // Auto-equip: player is near an interactable needing an equipped tool they own but haven't equipped
+    const autoEquipId = this.interactableSystem.getAutoEquipRequirement();
+    if (autoEquipId) {
+      this.autoEquipItemId = autoEquipId;
+      const itemDef = ITEM_REGISTRY[autoEquipId];
+      return { action: Action.BACK, label: `Equip ${itemDef?.name ?? autoEquipId}` };
+    }
+
+    if (this.itemSystem.hasLootInRange()) {
+      return { action: Action.CONSUME, label: 'to pick up' };
+    }
+
+    // Interactable proximity hint — label comes directly from the def
     const interactHint = this.interactableSystem.getPlayerProximityHint();
-    if (interactHint === InteractAction.CONSUME) return HintType.OPEN_DOOR;
-    if (interactHint === InteractAction.ATTACK) return HintType.SMASH;
-    if (interactHint === InteractAction.DIALOG) return HintType.READ_SIGN;
+    if (interactHint) return interactHint;
 
     return null;
   }
@@ -99,7 +109,7 @@ export class KeyPressLegendHUD {
   setVisible(visible: boolean) {
     if (!visible) {
       this.el.style.display = 'none';
-      this.currentHint = null;
+      this.currentText = null;
     }
   }
 }

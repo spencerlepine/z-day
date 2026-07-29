@@ -33,6 +33,7 @@ import { MapSystem } from './MapSystem';
 import { InteractableSystem } from './InteractableSystem';
 import { DustSystem } from './DustSystem';
 import { SoundSystem } from './SoundSystem';
+import { DamageNumberSystem } from './DamageNumberSystem';
 
 const SOUNDS = {
   explosion: '/sfx/battle/explosion.wav',
@@ -160,6 +161,7 @@ export class ThrowableSystem {
   private animationSystem: AnimationSystem;
   private bloodSystem: BloodSystem | null = null;
   private dustSystem: DustSystem | null = null;
+  private damageNumbers: DamageNumberSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
   private camera: Camera | null = null;
   private nextId = 0;
@@ -188,6 +190,10 @@ export class ThrowableSystem {
 
   setDustSystem(dustSystem: DustSystem) {
     this.dustSystem = dustSystem;
+  }
+
+  setDamageNumberSystem(dns: DamageNumberSystem) {
+    this.damageNumbers = dns;
   }
 
   setInteractableSystem(interactableSystem: InteractableSystem) {
@@ -569,6 +575,7 @@ export class ThrowableSystem {
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= e.blastRadius) {
         const dead = enemy.takeDamage(e.damage);
+        this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, e.damage, false);
         this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
           this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY);
@@ -584,9 +591,10 @@ export class ThrowableSystem {
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
-    const dx = playerCX - e.x;
-    const dy = playerCY - e.y;
-    if (Math.sqrt(dx * dx + dy * dy) <= e.blastRadius) {
+    const pdx = playerCX - e.x;
+    const pdy = playerCY - e.y;
+    if (Math.sqrt(pdx * pdx + pdy * pdy) <= e.blastRadius) {
+      this.damageNumbers?.spawnOnPlayer(playerCX, playerCY, e.damage);
       state.modifyHealth(-e.damage);
     }
 
@@ -599,8 +607,9 @@ export class ThrowableSystem {
     e.timer = 0;
     e.sprite.width = EXPLOSION_SIZE;
     e.sprite.height = EXPLOSION_SIZE;
-    e.sprite.x = e.x - EXPLOSION_SIZE / 2;
-    e.sprite.y = e.y - EXPLOSION_SIZE / 2;
+    e.sprite.anchor.set(0.5, 0.5);
+    e.sprite.x = e.x;
+    e.sprite.y = e.y;
     e.sprite.tint = 0xffffff;
     e.sprite.alpha = 1;
 
@@ -629,6 +638,7 @@ export class ThrowableSystem {
       const dy = enemy.centerY - e.y;
       if (Math.sqrt(dx * dx + dy * dy) <= e.burnRadius) {
         const dead = enemy.takeDamage(e.damage);
+        this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, e.damage, false);
         this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
           this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY);
@@ -644,9 +654,10 @@ export class ThrowableSystem {
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
-    const dx = playerCX - e.x;
-    const dy = playerCY - e.y;
-    if (Math.sqrt(dx * dx + dy * dy) <= e.burnRadius) {
+    const bdx = playerCX - e.x;
+    const bdy = playerCY - e.y;
+    if (Math.sqrt(bdx * bdx + bdy * bdy) <= e.burnRadius) {
+      this.damageNumbers?.spawnOnPlayer(playerCX, playerCY, e.damage);
       state.modifyHealth(-e.damage);
     }
   }
@@ -665,8 +676,9 @@ export class ThrowableSystem {
     const size = e.burnRadius * FIRE_VISUAL_SCALE;
     e.sprite.width = size;
     e.sprite.height = size;
-    e.sprite.x = e.x - size / 2;
-    e.sprite.y = e.y - size / 2;
+    e.sprite.anchor.set(0.5, 0.5);
+    e.sprite.x = e.x;
+    e.sprite.y = e.y;
     e.sprite.tint = 0xffffff;
 
     // Flames render below walls/buildings, chests and enemies but above the floor.

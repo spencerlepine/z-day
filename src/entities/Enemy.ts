@@ -5,7 +5,7 @@
  * Hitbox dimensions are read from the EnemyTypeDef stats at construction.
  * Visual state (sprite, debug overlays, health bar) is managed by EnemySystem.
  */
-import { Graphics, Sprite } from 'pixi.js';
+import { ColorMatrixFilter, Graphics, Sprite } from 'pixi.js';
 import { HEALTH_BAR_VISIBLE_DURATION } from '../constants';
 import { ENEMY_AI_CONFIG, EnemyType, EnemyTypeDef } from './EnemyTypes';
 
@@ -58,6 +58,9 @@ export class Enemy {
   wobbleTimer = 0;
   wobbleAngle = 0;
 
+  flashTimer = 0;
+  private hitFlashFilter = new ColorMatrixFilter();
+
   grenadeCount = 0;
   grenadeThrowTimer = 0;
   grenadeNextThrowDelay = 0;
@@ -98,6 +101,26 @@ export class Enemy {
   takeDamage(amount: number): boolean {
     this.health -= amount;
     this.healthBarTimer = HEALTH_BAR_VISIBLE_DURATION;
+    this.flashTimer = 0.05;
     return this.health <= 0;
+  }
+
+  /** Tick the hit-flash timer and toggle the white flash filter on the sprite. */
+  updateFlash(dt: number): void {
+    if (this.flashTimer > 0) {
+      this.flashTimer -= dt;
+      if (!this.sprite.filters || !this.sprite.filters.includes(this.hitFlashFilter)) {
+        // Set matrix to output solid white while preserving alpha
+        this.hitFlashFilter.matrix = [
+          0, 0, 0, 0, 1,
+          0, 0, 0, 0, 1,
+          0, 0, 0, 0, 1,
+          0, 0, 0, 1, 0,
+        ];
+        this.sprite.filters = [this.hitFlashFilter];
+      }
+    } else if (this.sprite.filters && this.sprite.filters.length > 0) {
+      this.sprite.filters = [];
+    }
   }
 }

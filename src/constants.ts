@@ -48,5 +48,5 @@ export const HEALTH_BAR_COLORS = {
 /** Seconds a health bar stays visible after the entity last took or gained health. */
 export const HEALTH_BAR_VISIBLE_DURATION = 0.5;
 
-export const GAME_VERSION = 'v0.1.9';
+export const GAME_VERSION = 'v0.1.11';
 export const RESET_GAME_STORE_ON_VERSION_BUMP = true; // TODO-HUMAN: dev testing only

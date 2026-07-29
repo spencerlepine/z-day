@@ -5,7 +5,8 @@
 ```bash
 npm install          # Install dependencies
 npm run dev          # Start dev server (hot reload)
-npm run build        # Production build → dist/
+npm run gen:map      # Regenerate world minimap from map JSONs
+npm run build        # Production build → dist/ (auto-runs gen:map)
 npm run preview      # Preview production build locally
 npm run deploy       # Deploy the CDK stack
 ```
@@ -38,4 +39,6 @@ https://forum.affinity.serif.com/index.php?/topic/55752-curated-list-of-free-for
 
 ## Pixel Art
 
-https://craftpix.net/product/tds-modern-pixel-game-kit/?srsltid=AfmBOorUx06O7YcvJRJQDew3QZ5dKjUXAAdI3nCZNwcrtvpUtQYYuWWz
+https://craftpix.net/product/tds-modern-pixel-game-kit/?srsltid=AfmBOorUx06O7YcvJRJQDew3QZ5dKjUXAAdI3nCZNwcrtvpUtQYYuWWz (Inspo)
+
+https://www.pixellab.ai (Character Creation)

@@ -294,6 +294,32 @@ Reference sounds by path string starting with `/sfx/...` — the same format use
 
 ---
 
+## World Map (Minimap)
+
+The in-game world map is **generated at build time** from the map JSON files — no hand-authored
+pin positions. The generator reads every `src/assets/maps/*.json`, resolves each tile GID to its
+tileset region, averages the 16×16 pixel block to a single color, and composites all rooms into
+one world PNG positioned by their `globalPosistion` fields.
+
+**Generated artifacts** (committed, regenerated on build):
+- `src/assets/maps/world-minimap.png` — composite world image (1 tile = 1 pixel)
+- `src/assets/maps/world-minimap.json` — manifest with per-room pin coordinates and rects
+
+**Regenerating:** `npm run gen:map` (also runs automatically before `npm run build` via `prebuild`).
+
+**Scale knob:** `TILES_PER_PIXEL` at the top of `scripts/gen-minimap.mjs` — default `1` means
+each tile becomes 1 output pixel.
+
+**Key files:**
+- `scripts/gen-minimap.mjs` — the build-time generator
+- `src/ui/MapMenu.ts` — runtime overlay (renders PNG + pins)
+- `src/ui/MapData.ts` — manifest loader and type definitions
+
+After editing a map JSON (changing layout, adding a room), re-run `npm run gen:map` to update the
+minimap. The generator is idempotent — same inputs produce identical outputs.
+
+---
+
 ## Code Conventions
 
 - **Always use enums** for fixed sets of values — never hardcode string literals in comparisons or assignments. If no enum exists yet, create one. Convert `type Foo = 'a' | 'b'` union aliases to `enum Foo { A = 'a', B = 'b' }`.

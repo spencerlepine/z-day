@@ -1,0 +1,326 @@
+/**
+ * gen-minimap.mjs — Build-time world minimap generator.
+ *
+ * Reads all map JSONs, resolves each tile GID to its tileset region, averages the
+ * 16×16 pixel block to a single color, and composites all rooms into one world PNG
+ * positioned by their globalPosistion fields.
+ *
+ * Outputs:
+ *   src/assets/maps/world-minimap.png  — composite world image
+ *   src/assets/maps/world-minimap.json — manifest with pin coords and room rects
+ *
+ * Usage: node scripts/gen-minimap.mjs
+ */
+import { readdirSync, readFileSync, writeFileSync } from 'fs';
+import { join, resolve } from 'path';
+import { PNG } from 'pngjs'; // used for reading tileset PNGs
+
+// ---------------------------------------------------------------------------
+// Configuration
+// ---------------------------------------------------------------------------
+
+/** How many tiles merge into one output pixel. 1 = each tile is 1px. 3 = a 3×3 tile area averages into 1px. */
+const TILES_PER_PIXEL = 1;
+
+/** Debug PNG scale — multiplies the output image size for easier visual inspection. */
+const DEBUG_PNG_SCALE = 2;
+
+const ROOT = resolve(import.meta.dirname, '..');
+const MAPS_DIR = join(ROOT, 'src/assets/maps');
+const TILES_DIR = join(ROOT, 'src/assets/sprites/world/map-tiles');
+const OUT_JSON = join(MAPS_DIR, 'world-minimap.json');
+const OUT_PNG = join(MAPS_DIR, 'world-minimap.debug.png');
+
+// ---------------------------------------------------------------------------
+// Tileset loading
+// ---------------------------------------------------------------------------
+
+function loadTilesetRegistry() {
+  const registryPath = join(TILES_DIR, 'tilesets.json');
+  const registry = JSON.parse(readFileSync(registryPath, 'utf-8'));
+  const tilesets = [...registry.tilesets];
+
+  // Auto-discover object sheets (same logic as TilesetSystem runtime)
+  const files = readdirSync(TILES_DIR);
+  for (const file of files) {
+    if (file === 'tilesets.json' || !file.endsWith('.json')) continue;
+    const sheet = JSON.parse(readFileSync(join(TILES_DIR, file), 'utf-8'));
+    if (sheet.objects && sheet.firstgid) {
+      tilesets.push({
+        name: sheet.name,
+        image: sheet.image,
+        tileWidth: sheet.tileWidth,
+        tileHeight: sheet.tileHeight,
+        columns: sheet.size.x,
+        rows: sheet.size.y,
+        firstgid: sheet.firstgid,
+      });
+    }
+  }
+
+  return tilesets;
+}
+
+function loadTilesetImage(imagePath) {
+  // imagePath is like "/sprites/world/map-tiles/1_terrain.png"
+  // Resolve relative to src/assets (the publicDir)
+  const diskPath = join(ROOT, 'src/assets', imagePath);
+  const buffer = readFileSync(diskPath);
+  return PNG.sync.read(buffer);
+}
+
+const tilesetRegistry = loadTilesetRegistry();
+const imageCache = new Map();
+
+function getTilesetImage(imagePath) {
+  if (!imageCache.has(imagePath)) {
+    imageCache.set(imagePath, loadTilesetImage(imagePath));
+  }
+  return imageCache.get(imagePath);
+}
+
+function findTilesetForGid(gid) {
+  if (gid <= 0) return null;
+  for (const ts of tilesetRegistry) {
+    const count = ts.columns * ts.rows;
+    if (gid >= ts.firstgid && gid < ts.firstgid + count) {
+      return ts;
+    }
+  }
+  return null;
+}
+
+/**
+ * Returns the average RGBA color of a tile's 16×16 region in its tileset image.
+ */
+function getTileAverageColor(gid) {
+  if (gid <= 0) return null;
+
+  const ts = findTilesetForGid(gid);
+  if (!ts) return null;
+
+  const img = getTilesetImage(ts.image);
+  const local = gid - ts.firstgid;
+  const sx = (local % ts.columns) * ts.tileWidth;
+  const sy = Math.floor(local / ts.columns) * ts.tileHeight;
+
+  let r = 0, g = 0, b = 0, a = 0;
+  let count = 0;
+
+  for (let py = 0; py < ts.tileHeight; py++) {
+    for (let px = 0; px < ts.tileWidth; px++) {
+      const x = sx + px;
+      const y = sy + py;
+      if (x >= img.width || y >= img.height) continue;
+      const idx = (y * img.width + x) * 4;
+      r += img.data[idx];
+      g += img.data[idx + 1];
+      b += img.data[idx + 2];
+      a += img.data[idx + 3];
+      count++;
+    }
+  }
+
+  if (count === 0) return null;
+  return {
+    r: Math.round(r / count),
+    g: Math.round(g / count),
+    b: Math.round(b / count),
+    a: Math.round(a / count),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Map loading
+// ---------------------------------------------------------------------------
+
+function loadAllMaps() {
+  const files = readdirSync(MAPS_DIR).filter((f) => f.endsWith('.json') && !f.startsWith('world-minimap'));
+  return files.map((f) => JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf-8')));
+}
+
+// ---------------------------------------------------------------------------
+// Compositing
+// ---------------------------------------------------------------------------
+
+function generateMinimap() {
+  const maps = loadAllMaps();
+  if (maps.length === 0) {
+    console.error('No map files found.');
+    process.exit(1);
+  }
+
+  // Compute world bounds in tiles
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const map of maps) {
+    const pos = map.globalPosistion || { x: 0, y: 0 };
+    minX = Math.min(minX, pos.x);
+    minY = Math.min(minY, pos.y);
+    maxX = Math.max(maxX, pos.x + map.width);
+    maxY = Math.max(maxY, pos.y + map.height);
+  }
+
+  const worldWidthTiles = maxX - minX;
+  const worldHeightTiles = maxY - minY;
+  const imgWidth = Math.ceil(worldWidthTiles / TILES_PER_PIXEL);
+  const imgHeight = Math.ceil(worldHeightTiles / TILES_PER_PIXEL);
+
+  console.log(`World bounds: ${worldWidthTiles}×${worldHeightTiles} tiles → ${imgWidth}×${imgHeight}px (${TILES_PER_PIXEL} tile(s) per pixel)`);
+
+  const manifest = {
+    imageWidth: imgWidth,
+    imageHeight: imgHeight,
+    tilesPerPixel: TILES_PER_PIXEL,
+    worldOrigin: { x: minX, y: minY },
+    rooms: [],
+  };
+
+  // Tile color cache (gid → {r,g,b,a})
+  const colorCache = new Map();
+  function getCachedColor(gid) {
+    if (gid <= 0) return null;
+    if (colorCache.has(gid)) return colorCache.get(gid);
+    const color = getTileAverageColor(gid);
+    colorCache.set(gid, color);
+    return color;
+  }
+
+  for (const map of maps) {
+    const pos = map.globalPosistion || { x: 0, y: 0 };
+    const offsetX = pos.x - minX;
+    const offsetY = pos.y - minY;
+
+    // Step 1: composite layers per-tile at full resolution (walls over ground)
+    const fullBuf = new Uint8Array(map.width * map.height * 4);
+    for (const layer of map.layers) {
+      for (let ty = 0; ty < map.height; ty++) {
+        for (let tx = 0; tx < map.width; tx++) {
+          const gid = layer.data[ty * map.width + tx];
+          if (gid <= 0) continue;
+
+          const color = getCachedColor(gid);
+          if (!color || color.a === 0) continue;
+
+          const idx = (ty * map.width + tx) * 4;
+          const srcA = color.a / 255;
+          const dstA = fullBuf[idx + 3] / 255;
+          const outA = srcA + dstA * (1 - srcA);
+
+          if (outA > 0) {
+            fullBuf[idx] = Math.round((color.r * srcA + fullBuf[idx] * dstA * (1 - srcA)) / outA);
+            fullBuf[idx + 1] = Math.round((color.g * srcA + fullBuf[idx + 1] * dstA * (1 - srcA)) / outA);
+            fullBuf[idx + 2] = Math.round((color.b * srcA + fullBuf[idx + 2] * dstA * (1 - srcA)) / outA);
+            fullBuf[idx + 3] = Math.round(outA * 255);
+          }
+        }
+      }
+    }
+
+    // Step 2: downsample by averaging TILES_PER_PIXEL × TILES_PER_PIXEL blocks
+    const roomW = Math.ceil(map.width / TILES_PER_PIXEL);
+    const roomH = Math.ceil(map.height / TILES_PER_PIXEL);
+    const roomBuf = new Uint8Array(roomW * roomH * 4);
+
+    for (let oy = 0; oy < roomH; oy++) {
+      for (let ox = 0; ox < roomW; ox++) {
+        let r = 0, g = 0, b = 0, a = 0, count = 0;
+        for (let dy = 0; dy < TILES_PER_PIXEL; dy++) {
+          for (let dx = 0; dx < TILES_PER_PIXEL; dx++) {
+            const tx = ox * TILES_PER_PIXEL + dx;
+            const ty = oy * TILES_PER_PIXEL + dy;
+            if (tx >= map.width || ty >= map.height) continue;
+            const idx = (ty * map.width + tx) * 4;
+            if (fullBuf[idx + 3] === 0) continue;
+            r += fullBuf[idx];
+            g += fullBuf[idx + 1];
+            b += fullBuf[idx + 2];
+            a += fullBuf[idx + 3];
+            count++;
+          }
+        }
+        if (count === 0) continue;
+        const outIdx = (oy * roomW + ox) * 4;
+        roomBuf[outIdx] = Math.round(r / count);
+        roomBuf[outIdx + 1] = Math.round(g / count);
+        roomBuf[outIdx + 2] = Math.round(b / count);
+        roomBuf[outIdx + 3] = Math.round(a / count);
+      }
+    }
+
+    // Encode pixels as compact hex string (RRGGBB per pixel, skip fully transparent)
+    // Use run-length encoding: transparent pixels become "." repeated
+    let pixels = '';
+    for (let i = 0; i < roomW * roomH; i++) {
+      const idx = i * 4;
+      if (roomBuf[idx + 3] === 0) {
+        pixels += '.';
+      } else {
+        const r = roomBuf[idx].toString(16).padStart(2, '0');
+        const g = roomBuf[idx + 1].toString(16).padStart(2, '0');
+        const b = roomBuf[idx + 2].toString(16).padStart(2, '0');
+        pixels += r + g + b;
+      }
+    }
+
+    // Compute pin position (center of room in output pixel coords)
+    const pinPx = Math.floor((offsetX + map.width / 2) / TILES_PER_PIXEL);
+    const pinPy = Math.floor((offsetY + map.height / 2) / TILES_PER_PIXEL);
+
+    // Room rect in output pixel coords
+    const rectX = Math.floor(offsetX / TILES_PER_PIXEL);
+    const rectY = Math.floor(offsetY / TILES_PER_PIXEL);
+
+    manifest.rooms.push({
+      mapId: map.id,
+      name: map.name || map.id,
+      difficulty: map.difficulty || 'safe',
+      pinX: pinPx,
+      pinY: pinPy,
+      rect: { x: rectX, y: rectY, w: roomW, h: roomH },
+      pixels,
+    });
+  }
+
+  // Write manifest
+  writeFileSync(OUT_JSON, JSON.stringify(manifest));
+
+  // Write debug PNG (scaled up for easier visual inspection)
+  const pngW = manifest.imageWidth * DEBUG_PNG_SCALE;
+  const pngH = manifest.imageHeight * DEBUG_PNG_SCALE;
+  const debugPng = new PNG({ width: pngW, height: pngH });
+  debugPng.data.fill(0);
+  for (const room of manifest.rooms) {
+    const { rect, pixels } = room;
+    let pixelIdx = 0;
+    let strIdx = 0;
+    while (strIdx < pixels.length && pixelIdx < rect.w * rect.h) {
+      const tileX = rect.x + (pixelIdx % rect.w);
+      const tileY = rect.y + Math.floor(pixelIdx / rect.w);
+      if (pixels[strIdx] === '.') {
+        strIdx += 1;
+      } else {
+        const r = parseInt(pixels.slice(strIdx, strIdx + 2), 16);
+        const g = parseInt(pixels.slice(strIdx + 2, strIdx + 4), 16);
+        const b = parseInt(pixels.slice(strIdx + 4, strIdx + 6), 16);
+        for (let sy = 0; sy < DEBUG_PNG_SCALE; sy++) {
+          for (let sx = 0; sx < DEBUG_PNG_SCALE; sx++) {
+            const idx = ((tileY * DEBUG_PNG_SCALE + sy) * pngW + (tileX * DEBUG_PNG_SCALE + sx)) * 4;
+            debugPng.data[idx] = r;
+            debugPng.data[idx + 1] = g;
+            debugPng.data[idx + 2] = b;
+            debugPng.data[idx + 3] = 255;
+          }
+        }
+        strIdx += 6;
+      }
+      pixelIdx++;
+    }
+  }
+  writeFileSync(OUT_PNG, PNG.sync.write(debugPng));
+
+  console.log(`Generated: ${OUT_JSON}`);
+  console.log(`Generated: ${OUT_PNG} (debug only)`);
+  console.log(`Rooms: ${manifest.rooms.length}`);
+}
+
+generateMinimap();

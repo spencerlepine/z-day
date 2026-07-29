@@ -57,6 +57,21 @@ const THROW_SPREAD_DEGREES = 100;
 /** Seconds the debug hitscan ray stays visible before fading out. */
 const DEBUG_RAY_FADE_DURATION = 0.15;
 
+/** Pixels per second the bullet tracer head travels along the ray. */
+const TRACER_SPEED = 1200;
+
+/** Length of the tracer line in pixels. */
+const TRACER_LENGTH = 8;
+
+interface BulletTracer {
+  x: number;
+  y: number;
+  dirX: number;
+  dirY: number;
+  maxDist: number;
+  travelDist: number;
+}
+
 const EMPTY_SOUND = '/sfx/battle/gun-empty.wav';
 
 export class CombatSystem {
@@ -79,6 +94,8 @@ export class CombatSystem {
   private debugRangeCircle: Graphics | null = null;
   private debugRayLine: Graphics | null = null;
   private rayLineFadeTimer = 0;
+  private tracerGraphics: Graphics;
+  private activeTracers: BulletTracer[] = [];
   // Play-test debug logging — player health is damaged from several systems
   // (enemy melee, explosions, barbwire), so watch the store value centrally.
   private debugLastHealth = -1;
@@ -101,6 +118,9 @@ export class CombatSystem {
     this.mapSystem = mapSystem;
     this.onPlayerDeath = onPlayerDeath;
     this.worldContainer = worldContainer;
+
+    this.tracerGraphics = new Graphics();
+    this.worldContainer.addChild(this.tracerGraphics);
 
     if (DEBUG_MODE) {
       this.debugRangeCircle = new Graphics();
@@ -184,6 +204,8 @@ export class CombatSystem {
     if (this.input.isActive(Action.ATTACK) && this.attackCooldownTimer <= 0 && !this.isAttacking) {
       this.performPlayerAttack();
     }
+
+    this.updateTracers(dt);
 
     if (DEBUG_MODE) {
       this.updateDebugVisuals(dt);
@@ -363,9 +385,36 @@ export class CombatSystem {
     }
   }
 
+  /** Returns true if no solid tile blocks the straight line from (fromX,fromY) to (toX,toY). */
+  private hasLineOfSight(fromX: number, fromY: number, toX: number, toY: number): boolean {
+    const state = gameStore.getState();
+    const chunk = this.mapSystem.getChunk(state.currentMap);
+    if (!chunk) return false;
+
+    const solidGrid = this.mapSystem.getSolidGrid(chunk);
+    const gridWidth = chunk.width;
+    const dx = toX - fromX;
+    const dy = toY - fromY;
+    const totalDist = Math.sqrt(dx * dx + dy * dy);
+    const dirX = dx / totalDist;
+    const dirY = dy / totalDist;
+
+    let d = 0;
+    while (d < totalDist) {
+      d += RAY_STEP;
+      const rx = fromX + dirX * d;
+      const ry = fromY + dirY * d;
+      const col = Math.floor(rx / TILE_SIZE);
+      const row = Math.floor(ry / TILE_SIZE);
+      if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) return false;
+      if (solidGrid[row * gridWidth + col] === 1) return false;
+    }
+    return true;
+  }
+
   /**
-   * World point to throw at: the nearest enemy in range, or a randomly deflected
-   * point at max range in the player's facing direction.
+   * World point to throw at: the nearest enemy in range with line of sight, or a
+   * randomly deflected point at max range in the player's facing direction.
    */
   private getThrowTarget(playerCX: number, playerCY: number, maxRangeTiles: number): { x: number; y: number } {
     const maxRange = maxRangeTiles * TILE_SIZE;
@@ -378,7 +427,7 @@ export class CombatSystem {
       const dx = enemy.centerX - playerCX;
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist <= DEFAULT_DETECTION_RADIUS && dist < closestDist) {
+      if (dist <= DEFAULT_DETECTION_RADIUS && dist < closestDist && this.hasLineOfSight(playerCX, playerCY, enemy.centerX, enemy.centerY)) {
         closestDist = dist;
         closestEnemy = enemy;
       }
@@ -413,7 +462,7 @@ export class CombatSystem {
       const dx = enemy.centerX - playerCX;
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist <= detectionRadius && dist < closestDist) {
+      if (dist <= detectionRadius && dist < closestDist && this.hasLineOfSight(playerCX, playerCY, enemy.centerX, enemy.centerY)) {
         closestDist = dist;
         closestEnemy = enemy;
       }
@@ -485,6 +534,7 @@ export class CombatSystem {
 
     const endX = startX + dirX * dist;
     const endY = startY + dirY * dist;
+    this.spawnTracer(startX, startY, dirX, dirY, dist);
     if (DEBUG_MODE) this.drawDebugRay(startX, startY, endX, endY);
     this.dustSystem?.spawn(endX, endY);
 
@@ -503,11 +553,32 @@ export class CombatSystem {
     }
   }
 
-  private drawDebugRay(startX: number, startY: number, endX: number, endY: number) {
+  private spawnTracer(startX: number, startY: number, dirX: number, dirY: number, maxDist: number) {
+    this.activeTracers.push({ x: startX, y: startY, dirX, dirY, maxDist, travelDist: 0 });
+  }
+
+  private updateTracers(dt: number) {
+    const advance = TRACER_SPEED * dt;
+    for (const t of this.activeTracers) {
+      t.travelDist = Math.min(t.travelDist + advance, t.maxDist);
+    }
+    this.activeTracers = this.activeTracers.filter((t) => t.travelDist < t.maxDist);
+
+    this.tracerGraphics.clear();
+    for (const t of this.activeTracers) {
+      const headX = t.x + t.dirX * t.travelDist;
+      const headY = t.y + t.dirY * t.travelDist;
+      const tailDist = Math.max(0, t.travelDist - TRACER_LENGTH);
+      const tailX = t.x + t.dirX * tailDist;
+      const tailY = t.y + t.dirY * tailDist;
+      this.tracerGraphics.moveTo(tailX, tailY);
+      this.tracerGraphics.lineTo(headX, headY);
+      this.tracerGraphics.stroke({ color: 0xff8800, width: 2, alpha: 0.9 });
+    }
+  }
+
+  private drawDebugRay(_startX: number, _startY: number, endX: number, endY: number) {
     this.debugRayLine!.clear();
-    this.debugRayLine!.moveTo(startX, startY);
-    this.debugRayLine!.lineTo(endX, endY);
-    this.debugRayLine!.stroke({ color: 0xffff00, width: 1, alpha: 1 });
     this.debugRayLine!.circle(endX, endY, 2);
     this.debugRayLine!.fill({ color: 0xff0000, alpha: 1 });
     this.debugRayLine!.visible = true;

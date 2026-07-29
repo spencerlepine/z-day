@@ -1,16 +1,21 @@
 /**
- * MapMenu — full-screen map overlay showing discovered locations as a node graph.
+ * MapMenu — full-screen map overlay with canvas-rendered minimap.
  *
- * Locations are pins on a stylized island shape, connected by dashed paths.
- * Unvisited locations show as "?" until the player enters the chunk.
- * D-pad navigates between pins; difficulty color outlines shown for loaded chunks.
+ * Only visited rooms are drawn onto the canvas at runtime — unvisited rooms have
+ * no visual presence (pixel data stays in JSON, never rendered until discovered).
+ * Pins overlay the canvas via absolute-positioned HTML.
  */
 import { Action, Input, getKeyForAction } from '../components/Input';
 import { MapSystem } from '../systems/MapSystem';
 import { gameStore } from '../state/gameStore';
-import { MAP_LOCATIONS, MAP_PATHS, DIFFICULTY_COLORS, Difficulty } from './MapData';
+import {
+  DIFFICULTY_COLORS,
+  Difficulty,
+  MinimapManifest,
+  MinimapRoom,
+  loadMinimapManifest,
+} from './MapData';
 
-/** Axis a cursor move travels along when hopping between map pins. */
 enum MapNavDirection {
   UP = 'up',
   DOWN = 'down',
@@ -21,25 +26,39 @@ enum MapNavDirection {
 export class MapMenu {
   private overlay: HTMLDivElement;
   private input: Input;
-  private mapSystem: MapSystem;
   private cursorIndex: number = 0;
   private isOpen: boolean = false;
+  private manifest: MinimapManifest | null = null;
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D;
 
-  constructor(input: Input, mapSystem: MapSystem) {
+  constructor(input: Input, _mapSystem: MapSystem) {
     this.input = input;
-    this.mapSystem = mapSystem;
     this.overlay = document.createElement('div');
     this.overlay.id = 'map-overlay';
     this.overlay.style.display = 'none';
+
+    this.canvas = document.createElement('canvas');
+    this.ctx = this.canvas.getContext('2d')!;
+
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
+    this.loadManifest();
   }
 
-  /** Opens the map with the cursor on the player's current location, if it's on the map. */
+  private async loadManifest() {
+    this.manifest = await loadMinimapManifest();
+    if (this.manifest) {
+      this.canvas.width = this.manifest.imageWidth;
+      this.canvas.height = this.manifest.imageHeight;
+    }
+  }
+
   open() {
     this.isOpen = true;
+    if (!this.manifest) return;
     const currentMap = gameStore.getState().currentMap;
-    const idx = MAP_LOCATIONS.findIndex((loc) => loc.mapId === currentMap);
+    const idx = this.manifest.rooms.findIndex((r) => r.mapId === currentMap);
     this.cursorIndex = idx >= 0 ? idx : 0;
     this.overlay.style.display = 'flex';
     this.render();
@@ -54,9 +73,8 @@ export class MapMenu {
     return this.isOpen;
   }
 
-  /** Moves the pin cursor with the arrow keys. */
   update() {
-    if (!this.isOpen) return;
+    if (!this.isOpen || !this.manifest) return;
 
     const moves: [Action, MapNavDirection][] = [
       [Action.UP, MapNavDirection.UP],
@@ -73,31 +91,27 @@ export class MapMenu {
     this.render();
   }
 
-  /**
-   * Nearest pin in a direction, or -1 if none lies that way. Candidates are filtered to
-   * those strictly beyond the current pin on the relevant axis, then the closest by
-   * straight-line distance wins — so navigation follows the visual layout rather than
-   * pin declaration order.
-   */
   private findNearest(direction: MapNavDirection): number {
-    const current = MAP_LOCATIONS[this.cursorIndex];
+    if (!this.manifest) return -1;
+    const rooms = this.manifest.rooms;
+    const current = rooms[this.cursorIndex];
     let bestIdx = -1;
     let bestDist = Infinity;
 
-    for (let i = 0; i < MAP_LOCATIONS.length; i++) {
+    for (let i = 0; i < rooms.length; i++) {
       if (i === this.cursorIndex) continue;
-      const loc = MAP_LOCATIONS[i];
+      const room = rooms[i];
 
       let valid = false;
       switch (direction) {
-        case MapNavDirection.RIGHT: valid = loc.px > current.px; break;
-        case MapNavDirection.LEFT: valid = loc.px < current.px; break;
-        case MapNavDirection.DOWN: valid = loc.py > current.py; break;
-        case MapNavDirection.UP: valid = loc.py < current.py; break;
+        case MapNavDirection.RIGHT: valid = room.pinX > current.pinX; break;
+        case MapNavDirection.LEFT: valid = room.pinX < current.pinX; break;
+        case MapNavDirection.DOWN: valid = room.pinY > current.pinY; break;
+        case MapNavDirection.UP: valid = room.pinY < current.pinY; break;
       }
 
       if (valid) {
-        const dist = Math.hypot(loc.px - current.px, loc.py - current.py);
+        const dist = Math.hypot(room.pinX - current.pinX, room.pinY - current.pinY);
         if (dist < bestDist) {
           bestDist = dist;
           bestIdx = i;
@@ -108,56 +122,102 @@ export class MapMenu {
     return bestIdx;
   }
 
-  /**
-   * Redraws pins and the paths between them. Unvisited locations show as "?" so the
-   * world reveals itself as the player explores; difficulty outlines appear only for
-   * maps already loaded, since that data comes from the chunk.
-   */
-  private render() {
-    const state = gameStore.getState();
-    const currentMap = state.currentMap;
+  private drawRoomToCanvas(room: MinimapRoom) {
+    const { rect, pixels } = room;
+    const imgData = this.ctx.createImageData(rect.w, rect.h);
+    let pixelIdx = 0;
+    let strIdx = 0;
 
-    let pathsSvg = '';
-    for (const path of MAP_PATHS) {
-      const fromLoc = MAP_LOCATIONS.find((l) => l.mapId === path.from);
-      const toLoc = MAP_LOCATIONS.find((l) => l.mapId === path.to);
-      if (fromLoc && toLoc) {
-        pathsSvg += `<line x1="${fromLoc.px}%" y1="${fromLoc.py}%" x2="${toLoc.px}%" y2="${toLoc.py}%" stroke="#8b7355" stroke-width="2" stroke-dasharray="6,4"/>`;
+    while (strIdx < pixels.length && pixelIdx < rect.w * rect.h) {
+      if (pixels[strIdx] === '.') {
+        // Transparent pixel
+        const base = pixelIdx * 4;
+        imgData.data[base] = 0;
+        imgData.data[base + 1] = 0;
+        imgData.data[base + 2] = 0;
+        imgData.data[base + 3] = 0;
+        strIdx += 1;
+      } else {
+        // 6-char hex RRGGBB
+        const r = parseInt(pixels.slice(strIdx, strIdx + 2), 16);
+        const g = parseInt(pixels.slice(strIdx + 2, strIdx + 4), 16);
+        const b = parseInt(pixels.slice(strIdx + 4, strIdx + 6), 16);
+        const base = pixelIdx * 4;
+        imgData.data[base] = r;
+        imgData.data[base + 1] = g;
+        imgData.data[base + 2] = b;
+        imgData.data[base + 3] = 255;
+        strIdx += 6;
+      }
+      pixelIdx++;
+    }
+
+    this.ctx.putImageData(imgData, rect.x, rect.y);
+  }
+
+  private render() {
+    if (!this.manifest) return;
+    const state = gameStore.getState();
+    const rooms = this.manifest.rooms;
+    const imgW = this.manifest.imageWidth;
+    const imgH = this.manifest.imageHeight;
+
+    // Clear and redraw only visited rooms
+    this.ctx.clearRect(0, 0, imgW, imgH);
+    for (const room of rooms) {
+      if (state.isLocationVisited(room.mapId)) {
+        this.drawRoomToCanvas(room);
       }
     }
 
+    // Build pin overlay HTML
     let pinsHtml = '';
-    for (let i = 0; i < MAP_LOCATIONS.length; i++) {
-      const loc = MAP_LOCATIONS[i];
-      const visited = state.isLocationVisited(loc.mapId);
-      const isCurrent = loc.mapId === currentMap;
+    for (let i = 0; i < rooms.length; i++) {
+      const room = rooms[i];
+      const visited = state.isLocationVisited(room.mapId);
       const isCursor = i === this.cursorIndex;
 
       let pinClass = 'map-pin';
-      if (isCurrent) pinClass += ' current';
       if (visited) pinClass += ' visited';
       if (isCursor) pinClass += ' highlighted';
 
-      const label = visited ? loc.name : '?';
-      const chunk = this.mapSystem.getChunk(loc.mapId);
-      const diffColor = chunk?.difficulty ? DIFFICULTY_COLORS[chunk.difficulty as Difficulty] : null;
-      const diffStyle = diffColor ? `outline: 2px solid ${diffColor}; outline-offset: 2px;` : '';
+      const diffColor = visited ? (DIFFICULTY_COLORS[room.difficulty as Difficulty] || '#666') : '#555';
 
-      pinsHtml += `<div class="${pinClass}" style="left:${loc.px}%;top:${loc.py}%">
-        <div class="pin-dot" style="${diffStyle}"></div>
-        <div class="pin-label">${label}</div>
+      const pxPercent = (room.pinX / imgW) * 100;
+      const pyPercent = (room.pinY / imgH) * 100;
+
+      const label = visited ? `<div class="pin-label">${room.name}</div>` : '';
+
+      pinsHtml += `<div class="${pinClass}" style="left:${pxPercent.toFixed(2)}%;top:${pyPercent.toFixed(2)}%">
+        <div class="pin-outline">
+          <div class="pin-dot" style="background: ${diffColor};">
+            <div class="pin-center"></div>
+          </div>
+        </div>
+        ${label}
       </div>`;
     }
 
+    const aspectRatio = `${imgW} / ${imgH}`;
+
     this.overlay.innerHTML = `
       <div class="map-container">
-        <div class="map-island">
-          <svg class="map-paths" viewBox="0 0 100 100" preserveAspectRatio="none">${pathsSvg}</svg>
-          ${pinsHtml}
+        <div class="map-wrapper" style="aspect-ratio: ${aspectRatio};">
+          <canvas class="map-canvas" width="${imgW}" height="${imgH}"></canvas>
+          <div class="map-pins">
+            ${pinsHtml}
+          </div>
         </div>
         <div class="map-controls">${getKeyForAction(Action.BACK)}=Close  Arrows=Navigate</div>
       </div>
     `;
+
+    // Copy our rendered canvas into the DOM canvas
+    const domCanvas = this.overlay.querySelector('.map-canvas') as HTMLCanvasElement;
+    if (domCanvas) {
+      const domCtx = domCanvas.getContext('2d')!;
+      domCtx.drawImage(this.canvas, 0, 0);
+    }
   }
 
   private injectStyles() {
@@ -179,25 +239,22 @@ export class MapMenu {
         flex-direction: column;
         align-items: center;
         gap: 12px;
-        width: 85vmin;
-        height: 85vmin;
       }
-      .map-island {
+      .map-wrapper {
         position: relative;
+        height: 80vmin;
+        border: 2px solid #555;
+        box-shadow: 2px 3px 12px rgba(0, 0, 0, 0.6);
+      }
+      .map-canvas {
         width: 100%;
         height: 100%;
-        background: #fdf6e3;
-        background-image:
-          linear-gradient(rgba(180, 210, 220, 0.3) 1px, transparent 1px);
-        background-size: 100% 24px;
-        border: 2px solid #c9b99a;
-        box-shadow: 2px 3px 12px rgba(0, 0, 0, 0.4);
+        image-rendering: pixelated;
+        background: #111;
       }
-      .map-paths {
+      .map-pins {
         position: absolute;
         inset: 0;
-        width: 100%;
-        height: 100%;
       }
       .map-pin {
         position: absolute;
@@ -207,41 +264,44 @@ export class MapMenu {
         align-items: center;
         gap: 4px;
       }
-      .pin-dot {
-        width: 12px;
-        height: 12px;
+      .pin-outline {
         border-radius: 50%;
-        background: #aaa;
-        border: 2px solid #888;
+        border: 3px solid #eee;
+        padding: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
-      .map-pin.visited .pin-dot {
-        background: #d44;
-        border-color: #a22;
+      .pin-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
-      .map-pin.current .pin-dot {
-        background: #d44;
-        border-color: #222;
-        box-shadow: 0 0 8px #d44, 0 0 16px #d4444466;
-        animation: pin-pulse 1.5s ease-in-out infinite;
+      .pin-center {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: transparent;
       }
-      .map-pin.highlighted .pin-dot {
-        box-shadow: 0 0 0 3px #333;
+      .map-pin.highlighted .pin-center {
+        background: rgba(0, 0, 0, 0.4);
+      }
+      .map-pin.highlighted .pin-outline {
+        border-color: #fff;
+        box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
       }
       .pin-label {
-        font-size: 10px;
-        color: #555;
+        font-size: 9px;
+        color: #eee;
         white-space: nowrap;
-      }
-      .map-pin.visited .pin-label {
-        color: #333;
+        text-shadow: 1px 1px 2px #000;
       }
       .map-controls {
         font-size: 10px;
         color: #888;
-      }
-      @keyframes pin-pulse {
-        0%, 100% { box-shadow: 0 0 8px #d44, 0 0 16px #d4444466; }
-        50% { box-shadow: 0 0 12px #d44, 0 0 24px #d4444488; }
       }
     `;
     document.head.appendChild(style);

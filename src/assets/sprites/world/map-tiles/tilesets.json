@@ -39,6 +39,16 @@
       "rows": 1,
       "firstgid": 3041,
       "solid": [3043]
+    },
+    {
+      "name": "decorations",
+      "image": "/sprites/world/map-tiles/decorations.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 1,
+      "rows": 1,
+      "firstgid": 3045,
+      "solid": []
     }
   ]
 }

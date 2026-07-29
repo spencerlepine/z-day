@@ -1,8 +1,9 @@
 import { Action, getKeyForAction } from '../components/Input';
-import { screenManager, ScreenId } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
-import { injectSharedUIStyles } from './ui-styles';
+import { isMobile, makeButton } from './MobileTouchOverlay';
 import type { Screen } from './ScreenManager';
+import { ScreenId, screenManager } from './ScreenManager';
+import { injectSharedUIStyles } from './ui-styles';
 
 /**
  * GuideUI — controls reference and survival tips.
@@ -11,10 +12,13 @@ import type { Screen } from './ScreenManager';
  * stays accurate if a binding changes in Input.ts.
  */
 
+const SCROLL_STEP = 60;
+
 export class GuideUI implements Screen {
   readonly id = ScreenId.GUIDE;
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
+  private scrollHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor() {
     injectSharedUIStyles();
@@ -30,10 +34,28 @@ export class GuideUI implements Screen {
   show() {
     this.overlay.style.display = 'flex';
     this.nav.attach(this.overlay, { onBack: () => screenManager.switchTo(ScreenId.TITLE) });
+    const scrollContainer = this.overlay.querySelector('.guide-content') as HTMLElement | null;
+    if (scrollContainer) {
+      scrollContainer.scrollTop = 0;
+      this.scrollHandler = (e: KeyboardEvent) => {
+        if (e.code === 'ArrowDown') {
+          e.preventDefault();
+          scrollContainer.scrollTop += SCROLL_STEP;
+        } else if (e.code === 'ArrowUp') {
+          e.preventDefault();
+          scrollContainer.scrollTop -= SCROLL_STEP;
+        }
+      };
+      window.addEventListener('keydown', this.scrollHandler);
+    }
   }
 
   hide() {
     this.nav.detach();
+    if (this.scrollHandler) {
+      window.removeEventListener('keydown', this.scrollHandler);
+      this.scrollHandler = null;
+    }
     this.overlay.style.display = 'none';
   }
 
@@ -68,29 +90,100 @@ export class GuideUI implements Screen {
             <p>Watch your ammo count.</p>
           </div>
         </div>
-        <div class="controls-legend">
-          <div class="ctrl-group">
-            <div class="ctrl-group-row"><div class="ctrl-btn">&#9650;</div></div>
-            <div class="ctrl-group-row"><div class="ctrl-btn">&#9664;</div><div class="ctrl-btn-spacer"></div><div class="ctrl-btn">&#9654;</div></div>
-            <div class="ctrl-group-row"><div class="ctrl-btn">&#9660;</div></div>
-          </div>
-          <div class="controls-divider"></div>
-          <div class="ctrl-diamond">
-            <div class="ctrl-diamond-top"><div class="ctrl-btn">${useKey}</div><span class="ctrl-diamond-label">Use</span></div>
-            <div class="ctrl-diamond-mid">
-              <div class="ctrl-diamond-left"><div class="ctrl-btn">${invKey}</div><span class="ctrl-diamond-label">Inv</span></div>
-              <div class="ctrl-diamond-right"><div class="ctrl-btn">${attackKey}</div><span class="ctrl-diamond-label">Atk</span></div>
-            </div>
-            <div class="ctrl-diamond-bot"><div class="ctrl-btn">${backKey}</div><span class="ctrl-diamond-label">Back</span></div>
-          </div>
-        </div>
+        <div class="controls-legend" id="guide-controls-legend"></div>
         <button class="ui-btn" data-action="back">Back</button>
       </div>
     `;
 
+    this.buildControllerLegend(useKey, invKey, attackKey, backKey);
+
     this.overlay.querySelector('[data-action="back"]')?.addEventListener('click', () => {
       screenManager.switchTo(ScreenId.TITLE);
     });
+  }
+
+  private buildControllerLegend(useKey: string, invKey: string, attackKey: string, backKey: string) {
+    const legend = this.overlay.querySelector('#guide-controls-legend') as HTMLElement | null;
+    if (!legend) return;
+
+    if (isMobile()) {
+      legend.style.display = 'none';
+      return;
+    }
+
+    const SIZE = 48;
+    const GAP = Math.round(SIZE * 0.5);
+
+    const dpadDefs = [
+      { label: '', code: 'ArrowUp', html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="8,2 14,14 2,14" fill="currentColor"/></svg>' },
+      { label: '', code: 'ArrowDown', html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="8,14 2,2 14,2" fill="currentColor"/></svg>' },
+      { label: '', code: 'ArrowLeft', html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="2,8 14,2 14,14" fill="currentColor"/></svg>' },
+      { label: '', code: 'ArrowRight', html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="14,8 2,2 2,14" fill="currentColor"/></svg>' },
+    ];
+
+    const actionDefs: { label: string; code: string; sublabel: string }[] = [
+      { label: useKey, code: 'KeyW', sublabel: 'Use' },
+      { label: backKey, code: 'KeyX', sublabel: 'Back' },
+      { label: invKey, code: 'KeyA', sublabel: 'Inv' },
+      { label: attackKey, code: 'KeyD', sublabel: 'Atk' },
+    ];
+
+    // D-pad group
+    const dpadGroup = document.createElement('div');
+    dpadGroup.style.cssText = `position: relative; width: ${SIZE * 2 + GAP}px; height: ${SIZE * 2 + GAP}px;`;
+
+    const dpadPositions = [
+      { x: (SIZE + GAP) / 2, y: 0 },
+      { x: (SIZE + GAP) / 2, y: SIZE + GAP },
+      { x: 0, y: (SIZE + GAP) / 2 },
+      { x: SIZE + GAP, y: (SIZE + GAP) / 2 },
+    ];
+
+    for (let i = 0; i < dpadDefs.length; i++) {
+      const btn = makeButton({ ...dpadDefs[i], w: SIZE, h: SIZE, round: true });
+      btn.style.left = `${dpadPositions[i].x}px`;
+      btn.style.top = `${dpadPositions[i].y}px`;
+      btn.style.pointerEvents = 'none';
+      btn.tabIndex = -1;
+      dpadGroup.appendChild(btn);
+    }
+
+    // Divider
+    const divider = document.createElement('div');
+    divider.style.cssText = `width: 1px; height: ${SIZE * 2 + GAP}px; background: #444;`;
+
+    // Action group
+    const actGroup = document.createElement('div');
+    actGroup.style.cssText = `position: relative; width: ${SIZE * 2 + GAP}px; height: ${SIZE * 2 + GAP + 16}px;`;
+
+    const actPositions = [
+      { x: (SIZE + GAP) / 2, y: 0 },
+      { x: (SIZE + GAP) / 2, y: SIZE + GAP },
+      { x: 0, y: (SIZE + GAP) / 2 },
+      { x: SIZE + GAP, y: (SIZE + GAP) / 2 },
+    ];
+
+    for (let i = 0; i < actionDefs.length; i++) {
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = `position: absolute; left: ${actPositions[i].x}px; top: ${actPositions[i].y}px; display: flex; flex-direction: column; align-items: center;`;
+
+      const btn = makeButton({ label: actionDefs[i].label, code: actionDefs[i].code, w: SIZE, h: SIZE, round: true });
+      btn.style.position = 'relative';
+      btn.style.pointerEvents = 'none';
+      btn.tabIndex = -1;
+
+      const sub = document.createElement('span');
+      sub.textContent = actionDefs[i].sublabel;
+      sub.style.cssText = 'font-size: 10px; color: #888; margin-top: 3px; font-family: var(--font-game, monospace);';
+
+      wrapper.appendChild(btn);
+      wrapper.appendChild(sub);
+      actGroup.appendChild(wrapper);
+    }
+
+    legend.appendChild(dpadGroup);
+    legend.appendChild(divider);
+    legend.appendChild(actGroup);
   }
 
   private injectStyles() {
@@ -101,7 +194,7 @@ export class GuideUI implements Screen {
         inset: 0;
         z-index: 500;
         display: flex;
-        align-items: center;
+        align-items: stretch;
         justify-content: center;
         font-family: var(--font-game);
         color: #ddd;
@@ -111,12 +204,19 @@ export class GuideUI implements Screen {
         flex-direction: column;
         align-items: center;
         gap: 20px;
+        width: 100%;
         max-width: 400px;
-        max-height: 80vh;
+        height: 100%;
+        padding: 24px 16px;
+        box-sizing: border-box;
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .guide-content::-webkit-scrollbar {
+        display: none;
       }
       .guide-body {
-        overflow-y: auto;
-        max-height: 40vh;
+        flex-shrink: 0;
         padding: 12px 16px;
         background: rgba(0, 0, 0, 0.5);
         border: 2px solid #464030;
@@ -140,71 +240,12 @@ export class GuideUI implements Screen {
       .controls-legend {
         display: flex;
         align-items: center;
-        gap: 16px;
-        border: 1px solid #555;
-        background: rgba(10, 10, 10, 0.95);
-        padding: 10px 16px;
-        border-radius: 4px;
-      }
-      .controls-divider {
-        width: 1px;
-        height: 56px;
-        background: #444;
-      }
-      .ctrl-group {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-      }
-      .ctrl-group-row {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-      }
-      .ctrl-btn-spacer {
-        width: 22px;
-        height: 22px;
-      }
-      .ctrl-btn {
-        width: 22px;
-        height: 22px;
-        border: 1px solid #888;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
         justify-content: center;
-        font-size: 10px;
-        color: #fff;
-        background: #222;
-      }
-      .ctrl-diamond {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-      }
-      .ctrl-diamond-top,
-      .ctrl-diamond-bot {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      .ctrl-diamond-mid {
-        display: flex;
-        align-items: center;
         gap: 24px;
-      }
-      .ctrl-diamond-left,
-      .ctrl-diamond-right {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      .ctrl-diamond-label {
-        font-size: 8px;
-        color: #888;
-        margin-top: 1px;
+        flex-shrink: 0;
+        border: 2px solid #464030;
+        background: rgba(10, 10, 10, 0.95);
+        padding: 20px 28px;
       }
     `;
     document.head.appendChild(style);

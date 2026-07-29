@@ -165,14 +165,16 @@ async function bootGame() {
   renderer.stage.addChild(worldContainer);
 
   const groundLayer = new Container();
+  const decorationsLayer = new Container();
   const effectsLayer = new Container();
   const wallLayer = new Container();
   worldContainer.addChild(groundLayer);
+  worldContainer.addChild(decorationsLayer);
   worldContainer.addChild(effectsLayer);
   worldContainer.addChild(wallLayer);
 
   if (chunk) {
-    tileCulling.setChunk(chunk, groundLayer, wallLayer);
+    tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer);
     musicSystem.playMusic(chunk.ambientMusic ?? null);
     musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
   }
@@ -543,7 +545,7 @@ async function bootGame() {
             async (mapId) => {
               const newChunk = await mapSystem.loadChunk(mapId);
               if (!newChunk) return undefined;
-              tileCulling.setChunk(newChunk, groundLayer, wallLayer);
+              tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer);
               if (newChunk.interactables) {
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
               }

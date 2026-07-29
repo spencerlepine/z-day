@@ -1,0 +1,36 @@
+{
+  "group_id": null,
+  "states": [
+    {
+      "character": {
+        "id": "520c6f12-4f42-4495-912a-a9723b641a4b",
+        "name": "zombie-walker",
+        "prompt": "Flat 2D orthographic projection, top-down view, 90-degree angle character sprite. A zombie character. No clothes, just standing zombie, a little crippled. Gothic apocalypse survival theme, vibrant clothing colors for high visibility contrast, clean distinct silhouette, thick solid outlines, flat shading, zero perspective depth, no gradients. ",
+        "size": {
+          "width": 256,
+          "height": 256
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-07-28T04:07:26.274702+00:00"
+      },
+      "folder": "zombie-walker",
+      "frames": {
+        "rotations": {
+          "south": "zombie-walker/rotations/south.png",
+          "south-east": "zombie-walker/rotations/south-east.png",
+          "east": "zombie-walker/rotations/east.png",
+          "north-east": "zombie-walker/rotations/north-east.png",
+          "north": "zombie-walker/rotations/north.png",
+          "north-west": "zombie-walker/rotations/north-west.png",
+          "west": "zombie-walker/rotations/west.png",
+          "south-west": "zombie-walker/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-07-28T04:37:31.378864"
+}

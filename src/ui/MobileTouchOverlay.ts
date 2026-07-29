@@ -14,7 +14,7 @@
 const HOME_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
 
 /** One touch button: its label (or inline SVG), the key code it emits, and its size. */
-interface BtnDef {
+export interface BtnDef {
   label: string;
   code: string;
   html?: string;
@@ -50,10 +50,10 @@ function makeBtnDefs() {
   const { BTN_SIZE, SHOULDER_W, SHOULDER_H } = computeSizes();
 
   const DPAD_BUTTONS: BtnDef[] = [
-    { label: '↑', code: 'ArrowUp', w: BTN_SIZE, h: BTN_SIZE, round: true },
-    { label: '↓', code: 'ArrowDown', w: BTN_SIZE, h: BTN_SIZE, round: true },
-    { label: '←', code: 'ArrowLeft', w: BTN_SIZE, h: BTN_SIZE, round: true },
-    { label: '→', code: 'ArrowRight', w: BTN_SIZE, h: BTN_SIZE, round: true },
+    { label: '', code: 'ArrowUp', w: BTN_SIZE, h: BTN_SIZE, round: true, html: '<svg width="28" height="28" viewBox="0 0 16 16"><polygon points="8,2 14,14 2,14" fill="currentColor"/></svg>' },
+    { label: '', code: 'ArrowDown', w: BTN_SIZE, h: BTN_SIZE, round: true, html: '<svg width="28" height="28" viewBox="0 0 16 16"><polygon points="8,14 2,2 14,2" fill="currentColor"/></svg>' },
+    { label: '', code: 'ArrowLeft', w: BTN_SIZE, h: BTN_SIZE, round: true, html: '<svg width="28" height="28" viewBox="0 0 16 16"><polygon points="2,8 14,2 14,14" fill="currentColor"/></svg>' },
+    { label: '', code: 'ArrowRight', w: BTN_SIZE, h: BTN_SIZE, round: true, html: '<svg width="28" height="28" viewBox="0 0 16 16"><polygon points="14,8 2,2 2,14" fill="currentColor"/></svg>' },
   ];
 
   const ACTION_BUTTONS: BtnDef[] = [
@@ -70,7 +70,7 @@ function makeBtnDefs() {
   return { DPAD_BUTTONS, ACTION_BUTTONS, LZ_BTN, RZ_BTN, PAUSE_BTN };
 }
 
-function isMobile(): boolean {
+export function isMobile(): boolean {
   const userAgent = window.navigator.userAgent;
   const isMobileDevice = /iPad|iPhone|iPod|android|webOS/i.test(userAgent);
   return isMobileDevice;
@@ -85,7 +85,7 @@ function isLandscape(): boolean {
  * `pointerleave` also releases the key, so sliding a thumb off a button can't leave
  * the input stuck down.
  */
-function makeButton(def: BtnDef): HTMLButtonElement {
+export function makeButton(def: BtnDef): HTMLButtonElement {
   const el = document.createElement('button');
   if (def.html) {
     el.innerHTML = def.html;
@@ -96,12 +96,17 @@ function makeButton(def: BtnDef): HTMLButtonElement {
     position: absolute;
     width: ${def.w}px;
     height: ${def.h}px;
-    background: rgba(0, 0, 0, 0.5);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: ${def.round ? '50%' : '6px'};
-    font-size: 14px;
+    background: #3e476f;
+    color: #ffffff;
+    border: 3px solid #12172c;
+    border-radius: ${def.round ? '50%' : '0'};
+    box-shadow: inset 2px 2px 0 #6b77a8, inset -2px -2px 0 #1e2340;
+    font-family: var(--font-game, 'GameFont', monospace);
+    font-size: 24px;
     font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    image-rendering: pixelated;
     pointer-events: auto;
     touch-action: none;
     user-select: none;
@@ -178,11 +183,17 @@ function placeDpad(container: HTMLElement, cx: number, cy: number) {
   };
   const releaseAll = () => {
     for (const code of [...activeKeys]) releaseKey(code);
-    for (const el of btnEls) el.style.background = 'rgba(0, 0, 0, 0.5)';
+    for (const el of btnEls) {
+      el.style.background = '#3e476f';
+      el.style.boxShadow = 'inset 2px 2px 0 #6b77a8, inset -2px -2px 0 #1e2340';
+    }
   };
 
   const highlightBtn = (index: number, active: boolean) => {
-    btnEls[index].style.background = active ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0.5)';
+    btnEls[index].style.background = active ? '#5a6494' : '#3e476f';
+    btnEls[index].style.boxShadow = active
+      ? 'inset -2px -2px 0 #6b77a8, inset 2px 2px 0 #1e2340'
+      : 'inset 2px 2px 0 #6b77a8, inset -2px -2px 0 #1e2340';
   };
 
   let originX = 0;

@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "gen:map": "node scripts/gen-minimap.mjs",
+    "prebuild": "node scripts/gen-minimap.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "playtest": "node puppeteer/playtest.mjs",

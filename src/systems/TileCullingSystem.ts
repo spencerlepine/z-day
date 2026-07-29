@@ -78,7 +78,7 @@ export class TileCullingSystem {
    * and every layer above it into `wallContainer`, so ground-level effects (molotov
    * fire, explosions) can be inserted between the two.
    */
-  setChunk(chunk: MapChunk, groundContainer: Container, wallContainer: Container): void {
+  setChunk(chunk: MapChunk, groundContainer: Container, wallContainer: Container, decorationsContainer?: Container): void {
     this.clear();
     this.tileSize = chunk.tileSize;
     this.chunkWidth = chunk.width;
@@ -87,7 +87,9 @@ export class TileCullingSystem {
     this.layers = chunk.layers.map((layer: MapLayer, index: number) => ({
       data: layer.data,
       activeSprites: new Map<number, Sprite>(),
-      container: index === 0 ? groundContainer : wallContainer,
+      container: layer.name === 'decorations' && decorationsContainer
+        ? decorationsContainer
+        : index === 0 ? groundContainer : wallContainer,
     }));
 
     this.pool.prewarm(Math.ceil(PREWARM_VIEWPORT_TILES * this.layers.length * PREWARM_HEADROOM));

@@ -1,8 +1,9 @@
 /**
- * MapData — static world graph data for the map menu UI.
+ * MapData — data-driven world map manifest, loaded from the build-time generated
+ * minimap JSON (see scripts/gen-minimap.mjs).
  *
- * Defines pin positions (as % of the map container) and connections between locations.
- * DIFFICULTY_COLORS maps each difficulty tier to a display color.
+ * Each room carries its own pixel data so the runtime can selectively render only
+ * visited rooms — no composite PNG is served to the client.
  */
 import { Difficulty } from '../entities/EnemyTypes';
 
@@ -17,29 +18,29 @@ export const DIFFICULTY_COLORS: Record<Difficulty, string> = {
   [Difficulty.HELL]: '#ff0000',
 };
 
-/**
- * A location pin on the world map. `px`/`py` are percentages of the map container,
- * not tile or pixel coordinates, so the layout scales with the viewport.
- */
-export interface MapLocation {
+export interface MinimapRoom {
   mapId: string;
   name: string;
-  px: number;
-  py: number;
+  difficulty: string;
+  pinX: number;
+  pinY: number;
+  rect: { x: number; y: number; w: number; h: number };
+  pixels: string;
 }
 
-/** A drawn connection between two locations. Purely cosmetic — travel uses doors. */
-export interface MapPath {
-  from: string;
-  to: string;
+export interface MinimapManifest {
+  imageWidth: number;
+  imageHeight: number;
+  tilesPerPixel: number;
+  worldOrigin: { x: number; y: number };
+  rooms: MinimapRoom[];
 }
 
-// TODO: manually written by human
-export const MAP_LOCATIONS: MapLocation[] = [
-  { mapId: 'test_map_0_0', name: 'Dev Test Arena 1', px: 50, py: 35 },
-  { mapId: 'test_map_0_1', name: 'Dev Test Arena 2', px: 50, py: 65 },
-];
+let cachedManifest: MinimapManifest | null = null;
 
-export const MAP_PATHS: MapPath[] = [
-  { from: 'test_map_0_0', to: 'test_map_0_1' },
-];
+export async function loadMinimapManifest(): Promise<MinimapManifest> {
+  if (cachedManifest) return cachedManifest;
+  const response = await fetch('/maps/world-minimap.json');
+  cachedManifest = await response.json();
+  return cachedManifest!;
+}

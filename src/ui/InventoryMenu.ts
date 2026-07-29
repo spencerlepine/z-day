@@ -18,7 +18,7 @@
  * weapon slot was last active.
  */
 import { Action, getKeyForAction, Input } from '../components/Input';
-import { DEBUG_MODE } from '../constants';
+import { debugRuntime } from '../constants';
 import { ITEM_REGISTRY, Rarity, WeaponType } from '../entities/ItemRegistry';
 import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
@@ -92,7 +92,7 @@ export class InventoryMenu {
     this.overlay.style.display = 'flex';
     this.slotCursor = gameStore.getState().activeSlotIndex;
     this.render();
-    if (DEBUG_MODE) this.logCursors();
+    if (debugRuntime.overlayEnabled) this.logCursors();
   }
 
   close() {
@@ -163,7 +163,7 @@ export class InventoryMenu {
     const state = gameStore.getState();
     const slot = state.inventory[slotIndex];
 
-    if (DEBUG_MODE && (this.cursorCol !== prevCol || this.cursorRow !== prevRow || this.slotCursor !== prevSlotCursor)) {
+    if (debugRuntime.overlayEnabled && (this.cursorCol !== prevCol || this.cursorRow !== prevRow || this.slotCursor !== prevSlotCursor)) {
       this.logCursors();
     }
 
@@ -174,13 +174,11 @@ export class InventoryMenu {
           if (isArmorItem(slot.itemId)) {
             state.equipArmor(slot.itemId);
             this.soundSystem.play(InventoryMenu.EQUIP_ARMOR_SOUND);
-            if (DEBUG_MODE) console.log(`[DEBUG] inventory equip armor: ${slot.itemId}`);
+            debugRuntime.log(`[DEBUG] inventory equip armor: ${slot.itemId}`);
           } else {
             state.equipToSlot(slot.itemId);
             this.soundSystem.play(InventoryMenu.EQUIP_SOUND);
-            if (DEBUG_MODE) {
-              // equipToSlot targets activeSlotIndex, which only tracks slotCursor
-              // positions 0-4 — parking the cursor on armor leaves it unchanged.
+            if (debugRuntime.overlayEnabled) {
               const after = gameStore.getState();
               console.log(`[DEBUG] inventory equip: ${slot.itemId} → slot:${after.activeSlotIndex} (slots:[${after.equippedSlots.map((s) => s ?? '-').join(',')}])`);
             }
@@ -190,11 +188,11 @@ export class InventoryMenu {
         if (this.slotCursor < WEAPON_SLOT_COUNT) {
           state.unequipSlot(this.slotCursor);
           this.soundSystem.play(InventoryMenu.UNEQUIP_SOUND);
-          if (DEBUG_MODE) console.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
+          debugRuntime.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
         } else {
           state.unequipArmor();
           this.soundSystem.play(InventoryMenu.UNEQUIP_ARMOR_SOUND);
-          if (DEBUG_MODE) console.log('[DEBUG] inventory unequip armor');
+          debugRuntime.log('[DEBUG] inventory unequip armor');
         }
       }
     }

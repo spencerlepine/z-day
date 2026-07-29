@@ -1,9 +1,9 @@
 import { Action, getKeyForAction } from '../components/Input';
 import { GAME_VERSION } from '../constants';
-import { ScreenId } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
-import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
+import { ScreenId } from './ScreenManager';
+import { injectSharedUIStyles } from './ui-styles';
 
 /**
  * PauseUI — overlay shown while the game is paused.
@@ -16,6 +16,7 @@ import type { Screen } from './ScreenManager';
 export enum PauseAction {
   RESUME = 'resume',
   MAP = 'map',
+  SETTINGS = 'settings',
   QUIT = 'quit',
 }
 
@@ -52,14 +53,17 @@ export class PauseUI implements Screen {
   private render() {
     const pauseKey = getKeyForAction(Action.PAUSE);
     const invKey = getKeyForAction(Action.INVENTORY_OPEN);
+    const selectKey = getKeyForAction(Action.ATTACK);
+    const backKey = getKeyForAction(Action.BACK);
 
     this.overlay.innerHTML = `
       <div class="pause-content">
-        <h1 class="pause-title">Z-DAY</h1>
-        <div class="pause-box ui-panel">
-          <button class="ui-btn" data-action="resume">Resume (${pauseKey})</button>
-          <button class="ui-btn" data-action="map">Map (${invKey})</button>
-          <button class="ui-btn" data-action="quit">Quit</button>
+        <div class="pause-hint-bar">[${selectKey}] Select  [${backKey}] Back</div>
+<div class="pause-box ui-panel">
+          <button class="ui-btn" data-action="resume">Resume</button>
+          <button class="ui-btn" data-action="map">Map</button>
+          <button class="ui-btn" data-action="settings">Settings</button>
+          <button class="ui-btn" data-action="quit">Main Menu</button>
         </div>
         <span class="pause-version">${GAME_VERSION}</span>
       </div>
@@ -76,6 +80,13 @@ export class PauseUI implements Screen {
   private injectStyles() {
     const style = document.createElement('style');
     style.textContent = `
+      .pause-hint-bar {
+        font-size: 12px;
+        color: #888;
+        letter-spacing: 1px;
+        pointer-events: none;
+        margin-bottom: -16px;
+      }
       .pause-version {
         position: fixed;
         bottom: 12px;
@@ -115,6 +126,7 @@ export class PauseUI implements Screen {
         align-items: stretch;
         gap: 8px;
         padding: 12px 16px;
+        min-width: 200px;
         border: 3px solid #0f0e06;
         box-shadow: inset 0 0 0 3px #4a4432;
       }

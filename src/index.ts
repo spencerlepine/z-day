@@ -36,6 +36,7 @@ import { PauseUI, PauseAction } from './ui/PauseUI';
 import { DeathUI } from './ui/DeathUI';
 import { DialogUI } from './ui/DialogUI';
 import { DebugHud } from './ui/DebugHud';
+import { KeyPressLegendHUD } from './ui/KeyHintHUD';
 
 /** Menu open/close sounds for the inventory and map overlays. */
 const INVENTORY_OPEN_SOUND = '/sfx/interface/inventory-open.wav';
@@ -72,7 +73,7 @@ async function requestPersistentStorage() {
     const persisted = await navigator.storage.persisted();
     if (!persisted) {
       const granted = await navigator.storage.persist();
-      if (DEBUG_MODE) console.log(`[Storage] Persistence ${granted ? 'granted' : 'best-effort'}`);
+      debugRuntime.log(`[Storage] Persistence ${granted ? 'granted' : 'best-effort'}`);
     }
   }
 }
@@ -133,7 +134,7 @@ if (gameStore.persist.hasHydrated()) {
  * later returns to gameplay resume the existing loop instead.
  */
 async function bootGame() {
-  if (DEBUG_MODE) console.log('[DEBUG] Game boot started');
+  debugRuntime.log('[DEBUG] Game boot started');
 
   // Show a loading overlay while the engine initializes
   const bootOverlay = document.createElement('div');
@@ -174,11 +175,9 @@ async function bootGame() {
   worldContainer.addChild(effectsLayer);
   worldContainer.addChild(wallLayer);
 
-  const debugTileColliders = DEBUG_MODE ? new Graphics() : null;
-  if (debugTileColliders) {
-    worldContainer.addChild(debugTileColliders);
-    debugRuntime.register(debugTileColliders);
-  }
+  const debugTileColliders = new Graphics();
+  worldContainer.addChild(debugTileColliders);
+  debugRuntime.register(debugTileColliders);
 
   if (chunk) {
     tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer);
@@ -255,6 +254,8 @@ async function bootGame() {
     itemSystem.spawnDrop(itemId, 1, pos.x + 6, pos.y + 7);
   });
 
+  const keyPressLegend = new KeyPressLegendHUD(itemSystem, interactableSystem);
+
   const mapMenu = new MapMenu(input, mapSystem);
 
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
@@ -296,7 +297,13 @@ async function bootGame() {
         input.setMode(InputMode.MAP);
         pauseUI.hide();
         mapMenu.open();
-        if (DEBUG_MODE) console.log('[DEBUG] screen: pause → map');
+        debugRuntime.log('[DEBUG] screen: pause → map');
+        break;
+      case PauseAction.SETTINGS:
+        settingsScreen.setOnBack(() => {
+          screenManager.switchTo(ScreenId.PAUSE);
+        });
+        screenManager.switchTo(ScreenId.SETTINGS);
         break;
       case PauseAction.QUIT:
         paused = false;
@@ -414,9 +421,7 @@ async function bootGame() {
         input.setMode(InputMode.GAMEPLAY);
         pauseUI.hide();
       }
-      if (DEBUG_MODE) {
-        console.log(`[DEBUG] screen: ${paused ? 'gameplay → pause' : 'pause → gameplay'}`);
-      }
+      debugRuntime.log(`[DEBUG] screen: ${paused ? 'gameplay → pause' : 'pause → gameplay'}`);
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -428,7 +433,7 @@ async function bootGame() {
       input.setMode(InputMode.PAUSE);
       mapMenu.close();
       pauseUI.show();
-      if (DEBUG_MODE) console.log('[DEBUG] screen: map → pause');
+      debugRuntime.log('[DEBUG] screen: map → pause');
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -443,7 +448,7 @@ async function bootGame() {
         input.setMode(InputMode.MAP);
         pauseUI.hide();
         mapMenu.open();
-        if (DEBUG_MODE) console.log('[DEBUG] screen: pause → map');
+        debugRuntime.log('[DEBUG] screen: pause → map');
       }
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
@@ -478,7 +483,8 @@ async function bootGame() {
       input.setMode(InputMode.INVENTORY);
       inventoryMenu.open();
       hudSlotBar.setVisible(false);
-      if (DEBUG_MODE) console.log('[DEBUG] screen: gameplay → inventory');
+      keyPressLegend.setVisible(false);
+      debugRuntime.log('[DEBUG] screen: gameplay → inventory');
     }
 
     if (inventoryOpen && input.justPressed(Action.INVENTORY_OPEN)) {
@@ -487,7 +493,7 @@ async function bootGame() {
       input.setMode(InputMode.GAMEPLAY);
       inventoryMenu.close();
       hudSlotBar.setVisible(true);
-      if (DEBUG_MODE) console.log('[DEBUG] screen: inventory → gameplay');
+      debugRuntime.log('[DEBUG] screen: inventory → gameplay');
     }
 
     if (inventoryOpen) {
@@ -517,13 +523,14 @@ async function bootGame() {
       enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
       const t4 = performance.now();
       itemSystem.update(rawDt);
+      keyPressLegend.update();
       const t5 = performance.now();
       hudSlotBar.update();
       const t6 = performance.now();
 
       frameCount++;
       fpsAccum += rawDt;
-      if (DEBUG_MODE) {
+      if (debugRuntime.overlayEnabled) {
         const now2 = performance.now();
         if (now2 - fpsLastReport >= PERF_REPORT_INTERVAL_MS) {
           const fps = frameCount / fpsAccum;
@@ -547,6 +554,7 @@ async function bootGame() {
             () => {
               interactableSystem.clearAll();
               enemySystem.clearAll();
+              combatSystem.clearAll();
               itemSystem.clearAll();
               placingSystem.clearAll();
               throwableSystem.clearAll();
@@ -573,9 +581,7 @@ async function bootGame() {
               });
               gameStore.getState().setCurrentMap(newChunk.id);
               gameStore.getState().markLocationVisited(newChunk.id);
-              if (DEBUG_MODE) {
-                console.log(`[DEBUG] map transition: → ${newChunk.id} spawn tile:(${newChunk.spawnX},${newChunk.spawnY})`);
-              }
+              debugRuntime.log(`[DEBUG] map transition: → ${newChunk.id} spawn tile:(${newChunk.spawnX},${newChunk.spawnY})`);
               camera.follow(
                 newChunk.spawnX * TILE_SIZE + PLAYER_STATS.hitboxW / 2,
                 newChunk.spawnY * TILE_SIZE + PLAYER_STATS.hitboxH / 2,
@@ -601,6 +607,6 @@ async function bootGame() {
     camera.viewportHeight = renderer.app.screen.height / SCALE;
   });
 
-  if (DEBUG_MODE) console.log('[DEBUG] Game loop started');
+  debugRuntime.log('[DEBUG] Game loop started');
   requestAnimationFrame(gameLoop);
 }

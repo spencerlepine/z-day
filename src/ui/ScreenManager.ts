@@ -270,7 +270,7 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 ```
 */
 import { Howl } from 'howler';
-import { DEBUG_MODE, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
+import { debugRuntime, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
 
 export enum ScreenId {
   TITLE = 'title',
@@ -409,7 +409,7 @@ export class ScreenManager {
   }
 
   private logTransition(from: ScreenId | null, to: ScreenId) {
-    if (DEBUG_MODE) console.log(`[DEBUG] screen: ${from ?? 'none'} → ${to}`);
+    debugRuntime.log(`[DEBUG] screen: ${from ?? 'none'} → ${to}`);
   }
 
   /** The screen currently in focus — the top overlay if any, else the base screen. */

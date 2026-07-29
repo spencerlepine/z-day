@@ -4,7 +4,7 @@
  * Tracks world position, bobbing animation state, and lifetime countdown.
  * Sprite is added to worldContainer so it scrolls with the map.
  */
-import { Sprite } from 'pixi.js';
+import { Graphics, Sprite } from 'pixi.js';
 
 /** Seconds a dropped item stays on the ground before despawning. */
 export const GROUND_ITEM_LIFETIME = 30;
@@ -24,10 +24,11 @@ export class GroundItem {
   y: number;
   baseY: number;
   sprite: Sprite;
+  glow: Graphics | null;
   lifetime: number;
   elapsed = 0;
 
-  constructor(id: string, itemId: string, quantity: number, x: number, y: number, sprite: Sprite, lifetime = GROUND_ITEM_LIFETIME) {
+  constructor(id: string, itemId: string, quantity: number, x: number, y: number, sprite: Sprite, lifetime = GROUND_ITEM_LIFETIME, glow: Graphics | null = null) {
     this.id = id;
     this.itemId = itemId;
     this.quantity = quantity;
@@ -35,6 +36,7 @@ export class GroundItem {
     this.y = y;
     this.baseY = y;
     this.sprite = sprite;
+    this.glow = glow;
     this.lifetime = lifetime;
     sprite.x = x;
     sprite.y = y;
@@ -44,9 +46,15 @@ export class GroundItem {
   update(dt: number): boolean {
     this.elapsed += dt;
     this.lifetime -= dt;
-    this.sprite.y = this.baseY + Math.sin(this.elapsed * BOB_SPEED) * BOB_AMPLITUDE;
+    const bobOffset = Math.sin(this.elapsed * BOB_SPEED) * BOB_AMPLITUDE;
+    this.sprite.y = this.baseY + bobOffset;
+    if (this.glow) {
+      this.glow.y = this.baseY + this.sprite.height / 2 + bobOffset;
+    }
     if (this.lifetime <= FADE_OUT_DURATION) {
-      this.sprite.alpha = Math.max(0, this.lifetime / FADE_OUT_DURATION);
+      const alpha = Math.max(0, this.lifetime / FADE_OUT_DURATION);
+      this.sprite.alpha = alpha;
+      if (this.glow) this.glow.alpha = alpha;
     }
     return this.lifetime <= 0;
   }

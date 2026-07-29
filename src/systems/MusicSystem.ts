@@ -12,7 +12,7 @@
  * then; requests made earlier are queued and flushed once unlocked.
  */
 import { Howl } from 'howler';
-import { DEBUG_MODE, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
+import { debugRuntime, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
 import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
 
 /** Higher priority wins the music layer; a track only plays if nothing above it is active. */
@@ -106,7 +106,7 @@ export class MusicSystem {
     this.musicAmbient = { path, howl, priority: MusicPriority.AMBIENT };
 
     if (!this.current || this.current.priority <= MusicPriority.AMBIENT) {
-      if (DEBUG_MODE) console.log(`[MusicSystem] Playing music: ${path}`);
+      debugRuntime.log(`[MusicSystem] Playing music: ${path}`);
       this.crossfadeTo(this.musicAmbient);
     }
   }
@@ -175,14 +175,14 @@ export class MusicSystem {
   private playRandomAmbient() {
     if (this.ambientSounds.length === 0) return;
     const path = this.ambientSounds[Math.floor(Math.random() * this.ambientSounds.length)];
-    if (DEBUG_MODE) console.log(`[MusicSystem] Playing ambient sound: ${path}`);
+    debugRuntime.log(`[MusicSystem] Playing ambient sound: ${path}`);
     const howl = new Howl({
       src: [path],
       volume: AMBIENT_VOLUME,
       loop: false,
     });
     howl.play();
-    if (DEBUG_MODE) {
+    if (debugRuntime.overlayEnabled) {
       const showWhenReady = () => SoundDebugOverlay.show(path, (howl.duration() || DEBUG_AMBIENT_FALLBACK_SECONDS) * 1000);
       if (howl.state() === 'loaded') showWhenReady();
       else howl.once('load', showWhenReady);
@@ -216,7 +216,7 @@ export class MusicSystem {
       };
       if (track.howl.state() === 'loaded') seekRandom();
       else track.howl.once('load', seekRandom);
-      if (DEBUG_MODE) {
+      if (debugRuntime.overlayEnabled) {
         const showWhenReady = () => SoundDebugOverlay.show(track.path, DEBUG_TRACK_DISPLAY_MS);
         if (track.howl.state() === 'loaded') showWhenReady();
         else track.howl.once('load', showWhenReady);

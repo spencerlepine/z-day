@@ -63,7 +63,18 @@ export interface EntitySounds {
   spawnSound: string | null;
   idleSound: string | null;
   idleSoundInterval: [number, number];
+  /**
+   * Played once when the entity first notices the player and starts chasing. Omit to
+   * use the shared default; set `null` to stay silent on spotting.
+   */
+  spotSound?: string | null;
 }
+
+/**
+ * Fallback "spotted you" vocalization for enemy types that don't declare a `spotSound`.
+ * TODO-HUMAN: add real spot sound effect
+ */
+export const DEFAULT_SPOT_SOUND = '/sfx/NPC/slime/slime9.wav';
 
 /**
  * Per-enemy-type combat and perception tuning.

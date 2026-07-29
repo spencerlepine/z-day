@@ -1,4 +1,4 @@
-import { DEBUG_MODE, debugRuntime } from '../constants';
+import { debugRuntime } from '../constants';
 
 export class DebugHud {
   private static el: HTMLDivElement | null = null;
@@ -31,7 +31,7 @@ export class DebugHud {
   }
 
   static update(now: number): void {
-    if (!DEBUG_MODE || !debugRuntime.overlayEnabled) {
+    if (!debugRuntime.overlayEnabled) {
       if (this.el) {
         this.el.style.display = 'none';
       }

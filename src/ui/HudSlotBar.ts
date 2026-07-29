@@ -14,7 +14,7 @@ import { Action, Input, InputMode } from '../components/Input';
 import { SoundSystem } from '../systems/SoundSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
-import { DEBUG_MODE } from '../constants';
+import { debugRuntime } from '../constants';
 
 /** Milliseconds each floating popup stays on screen; must match its CSS animation. */
 const HEAL_POPUP_DURATION_MS = 800;
@@ -182,14 +182,22 @@ export class HudSlotBar {
 
     if (this.input.justPressed(Action.SLOT_LEFT)) {
       gameStore.getState().cycleActiveSlot(-1);
-      if (DEBUG_MODE) this.logActiveSlot();
+      if (debugRuntime.overlayEnabled) this.logActiveSlot();
     }
     if (this.input.justPressed(Action.SLOT_RIGHT)) {
       gameStore.getState().cycleActiveSlot(1);
-      if (DEBUG_MODE) this.logActiveSlot();
+      if (debugRuntime.overlayEnabled) this.logActiveSlot();
     }
 
-    if (this.input.justPressed(Action.CONSUME) && !this.itemSystem?.didPickupThisFrame) {
+    // Loot takes priority over eating: a press with items underfoot picks them up, and a
+    // hold that's sweeping up a pile never spills into consuming the active slot. Unlike
+    // interactables, consuming needs a genuine new press — silently eating food the moment
+    // the ground runs dry would waste a scarce item.
+    const lootHasPriority = this.itemSystem?.didPickupThisFrame
+      || this.itemSystem?.pickupHoldActive
+      || this.itemSystem?.hasLootInRange();
+
+    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority) {
       this.tryConsume();
     }
 

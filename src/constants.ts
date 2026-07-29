@@ -12,7 +12,7 @@ export const TILE_SIZE = 16;
 /** Integer zoom applied to the world container — 1 art pixel becomes SCALE screen pixels. */
 export const SCALE = 2;
 /** Enables `[DEBUG]` console logging, hitbox/radius overlays, and the sound overlay. */
-export const DEBUG_MODE = false;
+export const DEBUG_MODE = true;
 
 /** Runtime-mutable debug overlay toggle. Seeded from DEBUG_MODE; toggled via Settings. */
 export const debugRuntime = {
@@ -20,6 +20,7 @@ export const debugRuntime = {
   _graphics: new Set<{ visible: boolean }>(),
 
   register(g: { visible: boolean }) {
+    g.visible = this.overlayEnabled;
     this._graphics.add(g);
   },
   deregister(g: { visible: boolean }) {
@@ -28,6 +29,9 @@ export const debugRuntime = {
   setOverlay(enabled: boolean) {
     this.overlayEnabled = enabled;
     for (const g of this._graphics) g.visible = enabled;
+  },
+  log(...args: unknown[]) {
+    if (this.overlayEnabled) console.log(...args);
   },
 };
 
@@ -66,4 +70,3 @@ export const HEALTH_BAR_COLORS = {
 export const HEALTH_BAR_VISIBLE_DURATION = 0.5;
 
 export const GAME_VERSION = 'v0.1.13';
-export const RESET_GAME_STORE_ON_VERSION_BUMP = true; // TODO-HUMAN: dev testing only

@@ -9,7 +9,7 @@
  * LZ (KeyQ): scroll slot left
  * RZ (KeyE): scroll slot right
  */
-import { DEBUG_MODE } from '../constants';
+import { debugRuntime } from '../constants';
 
 /** Logical input an action key maps to, decoupled from the physical key code. */
 export enum Action {
@@ -114,6 +114,12 @@ export class Input {
   private activeActions = new Set<Action>();
   private justPressedActions = new Set<Action>();
   private mode: InputMode = InputMode.GAMEPLAY;
+  /**
+   * Monotonic count of key-down events. Callers that want to know "has the player
+   * done anything lately?" snapshot this and compare — a counter avoids needing a
+   * clock here, and can't drift the way a stored timestamp would across pauses.
+   */
+  private activityCounter = 0;
 
   constructor() {
     window.addEventListener('keydown', (e) => {
@@ -124,8 +130,9 @@ export class Input {
           this.justPressedActions.add(action);
         }
         this.activeActions.add(action);
+        this.activityCounter++;
       }
-      if (DEBUG_MODE && action) {
+      if (debugRuntime.overlayEnabled && action) {
         console.log(`[DEBUG] keydown: ${e.code} → action:${action}  (mode:${this.mode})`);
       }
     });
@@ -137,7 +144,7 @@ export class Input {
         const action = keyMap[e.code];
         if (action) this.activeActions.delete(action);
       }
-      if (DEBUG_MODE && ARROW_KEYS[e.code]) {
+      if (debugRuntime.overlayEnabled && ARROW_KEYS[e.code]) {
         console.log(`[DEBUG] keyup: ${e.code}`);
       }
     });
@@ -162,6 +169,20 @@ export class Input {
   /** True only on the frame the key went down — use for one-shot actions like menus. */
   justPressed(action: Action): boolean {
     return this.justPressedActions.has(action);
+  }
+
+  /**
+   * Snapshot of the key-down count. Compare successive reads to detect that the player
+   * pressed something since the last check — see also `isAnyActionHeld`, since holding
+   * a key fires only one key-down and would otherwise read as going idle.
+   */
+  getActivityCounter(): number {
+    return this.activityCounter;
+  }
+
+  /** True while any mapped key is held down. */
+  isAnyActionHeld(): boolean {
+    return this.activeActions.size > 0;
   }
 
   /** Called at the end of every game-loop iteration so justPressed lasts exactly one frame. */

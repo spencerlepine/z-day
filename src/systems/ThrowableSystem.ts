@@ -382,7 +382,7 @@ export class ThrowableSystem {
       case ThrowType.GRENADE:
         e.state = ThrowableState.FUSE;
         e.timer = 0;
-        if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, DEBUG_RADIUS_COLORS.grenadeBlast);
+        if (debugRuntime.overlayEnabled) this.showDebugRadius(e, e.blastRadius, DEBUG_RADIUS_COLORS.grenadeBlast);
         break;
       case ThrowType.MOLOTOV:
         e.state = ThrowableState.BURNING;
@@ -390,7 +390,7 @@ export class ThrowableSystem {
         e.burnTickTimer = 0;
         this.soundSystem.playAt(SOUNDS.glassBreak, e.x, e.y);
         this.startFireVisual(e);
-        if (DEBUG_MODE) this.showDebugRadius(e, e.burnRadius, DEBUG_RADIUS_COLORS.molotovBurn);
+        if (debugRuntime.overlayEnabled) this.showDebugRadius(e, e.burnRadius, DEBUG_RADIUS_COLORS.molotovBurn);
         break;
       case ThrowType.C4:
         e.state = ThrowableState.ARMING;
@@ -416,7 +416,7 @@ export class ThrowableSystem {
     if (e.timer >= e.armDelay) {
       e.state = ThrowableState.ARMED;
       e.sprite.alpha = 1;
-      if (DEBUG_MODE) this.showDebugRadius(e, e.blastRadius, DEBUG_RADIUS_COLORS.c4Armed);
+      if (debugRuntime.overlayEnabled) this.showDebugRadius(e, e.blastRadius, DEBUG_RADIUS_COLORS.c4Armed);
     }
   }
 

@@ -8,7 +8,7 @@
 import { Howl } from 'howler';
 import { gameStore } from '../state/gameStore';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
-import { TILE_SIZE, DEBUG_MODE } from '../constants';
+import { TILE_SIZE, debugRuntime } from '../constants';
 import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
 
 /**
@@ -97,7 +97,7 @@ export class SoundSystem {
   }
 
   private debugPlay(howl: Howl, path: string): void {
-    if (!DEBUG_MODE) return;
+    if (!debugRuntime.overlayEnabled) return;
     if (howl.state() === 'loaded') {
       SoundDebugOverlay.show(path, (howl.duration() || 1) * 1000);
     } else {

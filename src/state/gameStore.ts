@@ -25,7 +25,7 @@
  */
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
-import { GAME_VERSION, RESET_GAME_STORE_ON_VERSION_BUMP } from '../constants';
+import { GAME_VERSION } from '../constants';
 import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { indexedDBStorage } from './indexedDBStorage';
@@ -437,18 +437,9 @@ export const gameStore = createStore<GameState>()(
           delete persisted.interactedEntities;
         }
 
-        if (RESET_GAME_STORE_ON_VERSION_BUMP && persisted.version !== GAME_VERSION) {
-          Object.assign(persisted, DEFAULT_GAME_STATE);
-        }
-
         return persisted;
       },
-      onRehydrateStorage: () => (state) => {
-        if (!RESET_GAME_STORE_ON_VERSION_BUMP || !state) return;
-        if (state.version !== GAME_VERSION) {
-          gameStore.setState(DEFAULT_GAME_STATE);
-        }
-      },
+      onRehydrateStorage: () => (_state) => {},
     }
   )
 );

@@ -14,29 +14,44 @@
  * Sprite loading is lazy: an item spawns with whatever texture is already cached
  * (falling back to a white square) and swaps in the real one when it resolves.
  */
-import { Container, Sprite, Texture } from 'pixi.js';
-import { spriteAtlas } from './SpriteAtlas';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Action, Input } from '../components/Input';
+import { debugRuntime, TILE_SIZE } from '../constants';
+import { Enemy } from '../entities/Enemy';
 import { GroundItem } from '../entities/GroundItem';
 import { ITEM_REGISTRY, resolveLoot } from '../entities/ItemRegistry';
-import { MapSystem } from './MapSystem';
-import { Action, Input } from '../components/Input';
-import { SoundSystem } from './SoundSystem';
-import { gameStore } from '../state/gameStore';
-import { Enemy } from '../entities/Enemy';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
-import { DEBUG_MODE, TILE_SIZE } from '../constants';
+import { gameStore } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
 import { InteractableSystem } from './InteractableSystem';
+import { MapSystem } from './MapSystem';
 import { PlacingSystem } from './PlacingSystem';
+import { SoundSystem } from './SoundSystem';
+import { spriteAtlas } from './SpriteAtlas';
 
 /** Pixel radius around the player within which a ground item can be picked up. */
 const PICKUP_RADIUS = 24;
 
-/** Seconds between pickups, so holding the use key grabs items one at a time. */
-const PICKUP_COOLDOWN = 0.2;
+/**
+ * Seconds between pickups while the use key is held. Short enough that sweeping up a
+ * pile feels instant, but non-zero so each item still gets its own pickup sound and
+ * inventory event rather than all landing on one frame.
+ */
+const PICKUP_COOLDOWN = 0.1;
+
+/** Outcome of a single pickup attempt, so the caller can drive hold-to-loot behaviour. */
+enum PickupResult {
+  PICKED_UP = 'picked_up',
+  INVENTORY_FULL = 'inventory_full',
+  NOTHING_IN_RANGE = 'nothing_in_range',
+}
 
 /** On-screen size (px) of a ground item sprite; also its footprint for overlap tests. */
 const GROUND_ITEM_SIZE = 12;
+
+/** Radius (world px) of the white glow circle drawn under each ground item. */
+const LOOT_GLOW_RADIUS = 4;
+const LOOT_GLOW_COLOR = 0xffffff;
 
 /**
  * Drop scatter tuning. The first attempt fans drops out at `angleStep` radians apart
@@ -67,6 +82,11 @@ export class ItemSystem {
   private nextId = 0;
   private pickupCooldown = 0;
   private _didPickupThisFrame = false;
+  /** True while the current use-key hold has been grabbing loot, so other actions stay suppressed. */
+  private holdClaimedByPickup = false;
+  private _useKeyFreed = false;
+  /** Set when a pickup failed for lack of space; cleared on key release to avoid warning spam. */
+  private pickupBlocked = false;
   private textureCache = new Map<string, Texture>();
   private interactableSystem: InteractableSystem | null = null;
   private placingSystem: PlacingSystem | null = null;
@@ -82,24 +102,71 @@ export class ItemSystem {
   setPlacingSystem(sys: PlacingSystem) { this.placingSystem = sys; }
   get didPickupThisFrame() { return this._didPickupThisFrame; }
 
+  /**
+   * True while the use key is held and loot is still being collected. Other use-key
+   * consumers (consume food, open doors) check this so a single hold that started as
+   * "grab this pile" never spills over into an unintended interaction.
+   */
+  get pickupHoldActive() { return this.holdClaimedByPickup; }
+
+  /**
+   * One-shot pulse emitted on the frame a hold-to-pickup run empties the ground of
+   * loot while the use key is still down. Interactables treat it like a fresh use
+   * press, so the same hold that swept up a pile then opens the door behind it.
+   */
+  get useKeyFreed() { return this._useKeyFreed; }
+
+  /**
+   * True if there is loot the player could actually pick up right now. Returns false
+   * once a pickup has failed for lack of space, so a full inventory doesn't lock the
+   * player out of eating — which is what frees the space in the first place.
+   */
+  hasLootInRange(): boolean {
+    if (this.pickupBlocked) return false;
+    return this.findClosestInRange() !== null;
+  }
+
   /** Ticks item lifetimes/bobbing and handles pickup input. */
   update(dt: number) {
     this._didPickupThisFrame = false;
+    this._useKeyFreed = false;
     if (this.pickupCooldown > 0) this.pickupCooldown -= dt;
+
+    const useHeld = this.input.isActive(Action.CONSUME);
+    if (!useHeld) {
+      this.holdClaimedByPickup = false;
+      this.pickupBlocked = false;
+      this.pickupCooldown = 0;
+    }
 
     for (let i = this.groundItems.length - 1; i >= 0; i--) {
       const item = this.groundItems[i];
       const expired = item.update(dt);
       if (expired) {
         this.worldContainer.removeChild(item.sprite);
+        if (item.glow) this.worldContainer.removeChild(item.glow);
         this.groundItems.splice(i, 1);
       }
     }
 
-    if (this.input.isActive(Action.CONSUME) && this.pickupCooldown <= 0) {
-      this.tryPickup();
+    if (useHeld && this.pickupCooldown <= 0 && !this.pickupBlocked) {
+      const result = this.tryPickup();
+      if (result === PickupResult.PICKED_UP) {
+        this.holdClaimedByPickup = true;
+      } else if (result === PickupResult.INVENTORY_FULL) {
+        // Stop retrying until the key is released, so the warning doesn't spam. The loot
+        // is unobtainable, so hand the key on rather than letting it swallow every
+        // interaction while the player stands on a pile they can't carry.
+        this.pickupBlocked = true;
+        this.holdClaimedByPickup = false;
+        this._useKeyFreed = true;
+      } else if (this.holdClaimedByPickup) {
+        // The hold cleared every reachable item — hand the still-held key over to
+        // whatever else wants it (doors, consumables) exactly once.
+        this.holdClaimedByPickup = false;
+        this._useKeyFreed = true;
+      }
     }
-
   }
 
   /** Rolls a killed enemy's loot table and scatters the results around its corpse. */
@@ -112,7 +179,7 @@ export class ItemSystem {
       this.spawnGroundItem(drops[i].itemId, drops[i].quantity, pos.x, pos.y);
     }
 
-    if (DEBUG_MODE) {
+    if (debugRuntime.overlayEnabled) {
       const tileX = Math.floor(enemy.centerX / TILE_SIZE);
       const tileY = Math.floor(enemy.centerY / TILE_SIZE);
       const summary = drops.map(d => `${d.itemId}x${d.quantity}`).join(', ');
@@ -141,7 +208,7 @@ export class ItemSystem {
 
       const pos = this.findValidDropPosition(cx, cy, dropped);
       this.spawnGroundItem(slot.itemId, slot.quantity, pos.x, pos.y);
-      if (DEBUG_MODE) console.log(`[DEBUG] item drop: ${slot.itemId}`);
+      debugRuntime.log(`[DEBUG] item drop: ${slot.itemId}`);
       dropped++;
     }
 
@@ -153,7 +220,7 @@ export class ItemSystem {
 
   /** Drops a specific item at a world position (manual drop, container loot). */
   spawnDrop(itemId: string, quantity: number, x: number, y: number) {
-    if (DEBUG_MODE) console.log(`[DEBUG] item drop: ${itemId}`);
+    debugRuntime.log(`[DEBUG] item drop: ${itemId}`);
     const pos = this.findValidDropPosition(x, y, 0);
     this.spawnGroundItem(itemId, quantity, pos.x, pos.y);
     this.soundSystem.play(DROP_SOUND);
@@ -163,6 +230,7 @@ export class ItemSystem {
   clearAll() {
     for (const item of this.groundItems) {
       this.worldContainer.removeChild(item.sprite);
+      if (item.glow) this.worldContainer.removeChild(item.glow);
     }
     this.groundItems = [];
   }
@@ -172,7 +240,36 @@ export class ItemSystem {
    * slot is empty; if the inventory is full the item stays on the ground and a warning
    * is shown.
    */
-  private tryPickup() {
+  private tryPickup(): PickupResult {
+    const state = gameStore.getState();
+    const closest = this.findClosestInRange();
+
+    if (!closest) return PickupResult.NOTHING_IN_RANGE;
+
+    this._didPickupThisFrame = true;
+    this.pickupCooldown = PICKUP_COOLDOWN;
+    const success = state.addToInventory(closest.itemId, closest.quantity);
+
+    if (success) {
+      debugRuntime.log(`[DEBUG] item pickup: ${closest.itemId} x${closest.quantity}`);
+      this.worldContainer.removeChild(closest.sprite);
+      if (closest.glow) this.worldContainer.removeChild(closest.glow);
+      this.groundItems.splice(this.groundItems.indexOf(closest), 1);
+      this.soundSystem.play(PICKUP_SOUND);
+      const updatedState = gameStore.getState();
+      if (updatedState.equippedSlots[updatedState.activeSlotIndex] === null) {
+        updatedState.equipToSlot(closest.itemId);
+      }
+      return PickupResult.PICKED_UP;
+    }
+
+    showWarningPopup('Inventory full');
+    this.soundSystem.play(PICKUP_FAILED_SOUND);
+    return PickupResult.INVENTORY_FULL;
+  }
+
+  /** Nearest ground item within `PICKUP_RADIUS` of the player, or null if none. */
+  private findClosestInRange(): GroundItem | null {
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
@@ -189,28 +286,7 @@ export class ItemSystem {
         closestDist = dist;
       }
     }
-
-    if (!closest) return;
-
-    this._didPickupThisFrame = true;
-    this.pickupCooldown = PICKUP_COOLDOWN;
-    const success = state.addToInventory(closest.itemId, closest.quantity);
-
-    if (success) {
-      if (DEBUG_MODE) {
-        console.log(`[DEBUG] item pickup: ${closest.itemId} x${closest.quantity}`);
-      }
-      this.worldContainer.removeChild(closest.sprite);
-      this.groundItems.splice(this.groundItems.indexOf(closest), 1);
-      this.soundSystem.play(PICKUP_SOUND);
-      const updatedState = gameStore.getState();
-      if (updatedState.equippedSlots[updatedState.activeSlotIndex] === null) {
-        updatedState.equipToSlot(closest.itemId);
-      }
-    } else {
-      showWarningPopup('Inventory full');
-      this.soundSystem.play(PICKUP_FAILED_SOUND);
-    }
+    return closest;
   }
 
   private spawnGroundItem(itemId: string, quantity: number, x: number, y: number) {
@@ -221,10 +297,16 @@ export class ItemSystem {
     sprite.tint = 0xffffff;
     sprite.x = x;
     sprite.y = y;
+
+    const glow = new Graphics();
+    glow.circle(0, 0, LOOT_GLOW_RADIUS).stroke({ color: LOOT_GLOW_COLOR, width: 0.75, alpha: 0.8 });
+    glow.x = x + GROUND_ITEM_SIZE / 2;
+    glow.y = y + GROUND_ITEM_SIZE / 2;
+    this.worldContainer.addChild(glow);
     this.worldContainer.addChild(sprite);
 
     const id = `ground_item_${this.nextId++}`;
-    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite);
+    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, undefined, glow);
     this.groundItems.push(groundItem);
 
     this.tryLoadRealTexture(itemId, sprite);

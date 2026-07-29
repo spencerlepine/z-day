@@ -65,11 +65,9 @@ export class InteractableSystem {
     this.input = input;
     this.soundSystem = soundSystem;
     this.itemSystem = itemSystem;
-    if (DEBUG_MODE) {
-      this.debugGraphics = new Graphics();
-      this.worldContainer.addChild(this.debugGraphics);
-      debugRuntime.register(this.debugGraphics);
-    }
+    this.debugGraphics = new Graphics();
+    this.worldContainer.addChild(this.debugGraphics);
+    debugRuntime.register(this.debugGraphics);
   }
 
   setCamera(camera: Camera) {
@@ -230,14 +228,12 @@ export class InteractableSystem {
           if (def.unableToInteractText) {
             showWarningPopup(def.unableToInteractText);
           }
-          if (DEBUG_MODE) {
-            console.log(`[DEBUG] interact blocked: ${entry.instance.type} (id:${entry.instance.id}) → requires ${def.requiresInventory}${def.requiresEquipped ? ' equipped' : ''}`);
-          }
+          debugRuntime.log(`[DEBUG] interact blocked: ${entry.instance.type} (id:${entry.instance.id}) → requires ${def.requiresInventory}${def.requiresEquipped ? ' equipped' : ''}`);
           continue;
         }
         this.damageToMinState(entry, def);
         return;
-      } else if (def.interactAction === InteractAction.CONSUME && this.input.justPressed(Action.CONSUME)) {
+      } else if (def.interactAction === InteractAction.CONSUME && this.useActionTriggered()) {
         const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
         if (requiresKey) {
           if (!state.hasItem(requiresKey)) {
@@ -251,13 +247,24 @@ export class InteractableSystem {
       } else if (def.interactAction === InteractAction.DIALOG && this.input.justPressed(Action.ATTACK)) {
         const pages = entry.instance.dialog?.pages ?? [];
         const image = entry.instance.dialog?.image;
-        if (DEBUG_MODE) {
-          console.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → dialog opened`);
-        }
+        debugRuntime.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → dialog opened`);
         this.onDialog?.(pages, image);
         return;
       }
     }
+  }
+
+  /**
+   * Whether the use key should drive an interaction this frame. Loot always wins: a
+   * press with items underfoot goes to the pickup, and while a hold is sweeping up a
+   * pile interactions stay suppressed. Once that hold runs the ground dry, ItemSystem
+   * emits a one-shot `useKeyFreed` pulse which counts as a fresh press here, so the
+   * player can loot a corpse and walk through the door in one continuous hold.
+   */
+  private useActionTriggered(): boolean {
+    if (this.itemSystem.useKeyFreed) return true;
+    if (!this.input.justPressed(Action.CONSUME)) return false;
+    return !this.itemSystem.pickupHoldActive && !this.itemSystem.hasLootInRange();
   }
 
   private hasRequiredItem(state: ReturnType<typeof gameStore.getState>, def: InteractableDef): boolean {
@@ -283,11 +290,8 @@ export class InteractableSystem {
     if (damage <= 0) return;
 
     const newState = store.damageMapObject(entry.mapId, entry.instance.id, damage, def.durability);
-    if (DEBUG_MODE) {
-      // Doors/gates open (collider removed); everything else is smashed apart.
-      const result = def.removesColliderOnDamage ? 'opened' : 'smashed';
-      console.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → ${result}`);
-    }
+    // Doors/gates open (collider removed); everything else is smashed apart.
+    debugRuntime.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → ${def.removesColliderOnDamage ? 'opened' : 'smashed'}`);
     this.soundSystem.play(def.interactSound);
     this.applyStateChange(entry, def, newState);
   }
@@ -351,6 +355,47 @@ export class InteractableSystem {
         }
       }
     }
+  }
+
+  /**
+   * Returns the interact action type of the closest interactable in range, or null.
+   * Used by the HUD to show contextual key hints.
+   */
+  getPlayerProximityHint(): InteractAction | null {
+    const state = gameStore.getState();
+    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+
+    for (const entry of this.active) {
+      if (entry.state !== MapObjectState.INTACT) continue;
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      if (!def.interactAction) continue;
+
+      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
+      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
+      const dx = entityCX - playerCX;
+      const dy = entityCY - playerCY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      const radius = def.narrowInteract
+        ? NARROW_INTERACT_RADIUS
+        : def.interactAction === InteractAction.ATTACK
+          ? PLAYER_STATS.attackRadius * TILE_SIZE
+          : INTERACT_RADIUS;
+
+      if (dist > radius) continue;
+
+      if (def.narrowInteract && this.getFacing) {
+        const facing = this.getFacing();
+        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
+        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
+        const dot = dx * facingDx + dy * facingDy;
+        if (dot <= 0) continue;
+      }
+
+      return def.interactAction;
+    }
+    return null;
   }
 
   /** Opened doors that lead somewhere — the game loop walks these to trigger transitions. */

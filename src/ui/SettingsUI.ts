@@ -1,5 +1,6 @@
 import { Howler } from 'howler';
 import { DEBUG_MODE, debugRuntime } from '../constants';
+import { Action, getKeyForAction } from '../components/Input';
 import { screenManager, ScreenId } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
 import { injectSharedUIStyles } from './ui-styles';
@@ -68,6 +69,8 @@ export class SettingsUI implements Screen {
   private render() {
     const pct = Math.round(this.volume * 100);
     const debugOn = debugRuntime.overlayEnabled;
+    const selectKey = getKeyForAction(Action.ATTACK);
+    const backKey = getKeyForAction(Action.BACK);
     const debugRow = `
       <div class="settings-toggle-row">
         <span class="settings-toggle-label">Debug Mode</span>
@@ -77,13 +80,14 @@ export class SettingsUI implements Screen {
     this.overlay.innerHTML = `
       <div class="settings-content">
         <h2 class="ui-heading">Settings</h2>
+        <div class="settings-hint-bar">[${selectKey}] Select  [${backKey}] Back</div>
         <div class="settings-menu">
-          <div class="settings-row">
+          <div class="settings-vol-row">
             <span class="settings-label">Master Volume</span>
+            <button class="ui-btn settings-vol-btn" data-action="vol-up">+</button>
             <span class="settings-value">${pct}%</span>
+            <button class="ui-btn settings-vol-btn" data-action="vol-down">-</button>
           </div>
-          <button class="ui-btn" data-action="vol-up">Volume Up</button>
-          <button class="ui-btn" data-action="vol-down">Volume Down</button>
           ${debugRow}
           <button class="ui-btn" data-action="back">Back</button>
         </div>
@@ -139,6 +143,13 @@ export class SettingsUI implements Screen {
         font-family: var(--font-game);
         color: #ddd;
       }
+      .settings-hint-bar {
+        font-size: 12px;
+        color: #888;
+        letter-spacing: 1px;
+        pointer-events: none;
+        margin-bottom: -16px;
+      }
       .settings-content {
         display: flex;
         flex-direction: column;
@@ -152,22 +163,56 @@ export class SettingsUI implements Screen {
         gap: 8px;
         min-width: 200px;
       }
-      .settings-row {
+      .settings-vol-row {
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        padding: 8px 12px;
-        background: rgba(0, 0, 0, 0.4);
-        border: 1px solid #464030;
+        gap: 8px;
+        padding: 10px 24px;
+        background: #11100a;
+        border: 3px solid #554b2c;
+        box-shadow: inset 0 0 0 3px #38301c;
+        font-family: var(--font-game);
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
       }
       .settings-label {
         font-size: 12px;
-        color: #bbb;
+        color: #9b7627;
+        flex: 1;
       }
       .settings-value {
-        font-size: 14px;
+        font-size: 12px;
         color: #c9982f;
         font-weight: bold;
+        min-width: 42px;
+        text-align: center;
+        letter-spacing: 1px;
+      }
+      .settings-vol-btn {
+        width: 28px;
+        height: 28px;
+        min-width: unset;
+        padding: 0;
+        font-size: 16px;
+        line-height: 1;
+        letter-spacing: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: #aaa;
+        background: #1e2340;
+        border: 2px solid #12172c;
+        box-shadow: inset 2px 2px 0 #2e3560, inset -2px -2px 0 #0a0d1a;
+      }
+      .settings-vol-btn:hover,
+      .settings-vol-btn.ui-btn--active {
+        color: #c9982f;
+        background: #3e476f;
+        border-color: #12172c;
+        box-shadow: inset -2px -2px 0 #6b77a8, inset 2px 2px 0 #1e2340;
+        outline: none;
       }
       .settings-toggle-row {
         display: flex;

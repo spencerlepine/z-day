@@ -18,32 +18,32 @@
  * ENEMY_AI_CONFIG; per-type stats live in each EnemyTypeDef — both in EnemyTypes.ts.
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
-import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
-import { MapSystem, MapChunk } from './MapSystem';
 import { Camera } from '../components/Camera';
-import { Physics, AABB } from '../components/Physics';
-import { SoundSystem } from './SoundSystem';
-import { Direction, Enemy, EnemyState } from '../entities/Enemy';
-import {
-  ENEMY_AI_CONFIG,
-  ENEMY_TYPES,
-  EnemyType,
-  SPAWN_WEIGHTS,
-  Difficulty,
-  MAX_ENEMY_COUNT,
-  SPAWN_WAVE_CONFIG,
-  SpawnWaveConfig,
-} from '../entities/EnemyTypes';
 import { findPath } from '../components/Pathfinding';
-import { gameStore } from '../state/gameStore';
+import { AABB, Physics } from '../components/Physics';
 import {
-  DEBUG_MODE,
   debugRuntime,
   HEALTH_BAR_COLORS,
   TILE_SIZE,
 } from '../constants';
+import { Direction, Enemy, EnemyState } from '../entities/Enemy';
+import {
+  DEFAULT_SPOT_SOUND,
+  Difficulty,
+  ENEMY_AI_CONFIG,
+  ENEMY_TYPES,
+  EnemyType,
+  MAX_ENEMY_COUNT,
+  SPAWN_WAVE_CONFIG,
+  SPAWN_WEIGHTS,
+  SpawnWaveConfig,
+} from '../entities/EnemyTypes';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
+import { gameStore } from '../state/gameStore';
+import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
+import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
+import { MapChunk, MapSystem } from './MapSystem';
+import { SoundSystem } from './SoundSystem';
 import { ThrowableSystem } from './ThrowableSystem';
 
 // Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
@@ -56,9 +56,15 @@ const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * FRAME_DURATION;
 const HEALTH_BAR_HEIGHT = 2;
 const HEALTH_BAR_GAP = 1;
 
-/** Tolerance (px) for considering a path waypoint reached, and the goal reached. */
-const WAYPOINT_ARRIVAL_TOLERANCE = 4;
-const CHASE_ARRIVAL_TOLERANCE = 12;
+/**
+ * Tolerance (px) for considering a path waypoint reached, and the goal reached.
+ *
+ * `CHASE_ARRIVAL_TOLERANCE` is where the enemy stops closing in, measured center to
+ * center — keep it well under the tightest `attackRadius` (see ENEMY_TYPES) or enemies
+ * will park just outside their own strike range and never land a hit.
+ */
+const WAYPOINT_ARRIVAL_TOLERANCE = 2;
+const CHASE_ARRIVAL_TOLERANCE = 5;
 
 /** How often (seconds) each enemy picks a new wobble offset during chase. */
 const WOBBLE_INTERVAL = 0.6;
@@ -232,25 +238,23 @@ export class EnemySystem {
     this.worldContainer.addChild(enemy.sprite);
 
     const awarenessRadius = typeDef.stats.awarenessRadius * TILE_SIZE;
-    if (DEBUG_MODE) {
-      enemy.debugRadius = new Graphics();
-      enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, awarenessRadius);
-      enemy.debugRadius.stroke({ color: 0xffff00, width: 0.5, alpha: 0.3 });
-      enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, typeDef.stats.attackRadius * TILE_SIZE);
-      enemy.debugRadius.stroke({ color: 0xff0000, width: 0.5, alpha: 0.5 });
-      enemy.debugRadius.x = enemy.x;
-      enemy.debugRadius.y = enemy.y;
-      this.worldContainer.addChild(enemy.debugRadius);
-      debugRuntime.register(enemy.debugRadius);
+    enemy.debugRadius = new Graphics();
+    enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, awarenessRadius);
+    enemy.debugRadius.stroke({ color: 0xffff00, width: 0.5, alpha: 0.3 });
+    enemy.debugRadius.circle(enemy.hitboxW / 2, enemy.hitboxH / 2, typeDef.stats.attackRadius * TILE_SIZE);
+    enemy.debugRadius.stroke({ color: 0xff0000, width: 0.5, alpha: 0.5 });
+    enemy.debugRadius.x = enemy.x;
+    enemy.debugRadius.y = enemy.y;
+    this.worldContainer.addChild(enemy.debugRadius);
+    debugRuntime.register(enemy.debugRadius);
 
-      enemy.debugBox = new Graphics();
-      enemy.debugBox.rect(0, 0, enemy.hitboxW, enemy.hitboxH);
-      enemy.debugBox.stroke({ color: 0xff0000, width: 0.5 });
-      enemy.debugBox.x = enemy.x;
-      enemy.debugBox.y = enemy.y;
-      this.worldContainer.addChild(enemy.debugBox);
-      debugRuntime.register(enemy.debugBox);
-    }
+    enemy.debugBox = new Graphics();
+    enemy.debugBox.rect(0, 0, enemy.hitboxW, enemy.hitboxH);
+    enemy.debugBox.stroke({ color: 0xff0000, width: 0.5 });
+    enemy.debugBox.x = enemy.x;
+    enemy.debugBox.y = enemy.y;
+    this.worldContainer.addChild(enemy.debugBox);
+    debugRuntime.register(enemy.debugBox);
 
     enemy.healthBar = new Graphics();
     enemy.healthBar.visible = false;
@@ -663,11 +667,26 @@ export class EnemySystem {
   }
 
   private transition(enemy: Enemy, newState: EnemyState) {
+    // "Spotting" is the moment an unaware enemy starts chasing. Entering CHASE from
+    // ATTACK is just re-closing the gap mid-fight, so it doesn't re-trigger the bark.
+    const spotted = newState === EnemyState.CHASE
+      && enemy.state !== EnemyState.CHASE
+      && enemy.state !== EnemyState.ATTACK;
+
     enemy.state = newState;
     enemy.stateTimer = 0;
     if (newState !== EnemyState.CHASE) {
       enemy.path = null;
       enemy.pathTimer = 0;
+    }
+
+    if (spotted) {
+      const spotSound = enemy.typeDef.sounds.spotSound ?? DEFAULT_SPOT_SOUND;
+      if (spotSound) {
+        // Keyed separately from the enemy's other vocalizations — sharing `enemy.id`
+        // would let an in-flight spot bark swallow a hurt sound, and vice versa.
+        this.soundSystem.playAtOnce(spotSound, enemy.centerX, enemy.centerY, `${enemy.id}-spot`);
+      }
     }
   }
 

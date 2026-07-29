@@ -32,6 +32,7 @@ import { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
 import { InteractableSystem } from './InteractableSystem';
 import { ThrowableSystem } from './ThrowableSystem';
+import { KillShotIndicator } from './KillShotIndicator';
 
 /**
  * Auto-aim radius used when a weapon doesn't declare its own `_detectionRange`.
@@ -98,6 +99,16 @@ export class CombatSystem {
   private rayLineFadeTimer = 0;
   private tracerGraphics: Graphics;
   private activeTracers: BulletTracer[] = [];
+  private killShotIndicator: KillShotIndicator;
+  /**
+   * Scratch buffers reused by `getClosestTarget` so per-frame target resolution
+   * allocates nothing. Parallel arrays: candidate enemies and their squared distances.
+   */
+  private candidates: Enemy[] = [];
+  private candidateDistSq: number[] = [];
+  /** Seconds since the player last pressed anything, and the counter it was read from. */
+  private idleSeconds = 0;
+  private lastActivityCounter = -1;
   // Play-test debug logging — player health is damaged from several systems
   // (enemy melee, explosions, barbwire), so watch the store value centrally.
   private debugLastHealth = -1;
@@ -124,16 +135,15 @@ export class CombatSystem {
     this.tracerGraphics = new Graphics();
     this.worldContainer.addChild(this.tracerGraphics);
 
-    if (DEBUG_MODE) {
-      this.debugRangeCircle = new Graphics();
-      this.worldContainer.addChild(this.debugRangeCircle);
-      debugRuntime.register(this.debugRangeCircle);
+    this.killShotIndicator = new KillShotIndicator(worldContainer);
 
-      this.debugRayLine = new Graphics();
-      this.debugRayLine.visible = false;
-      this.worldContainer.addChild(this.debugRayLine);
-      debugRuntime.register(this.debugRayLine);
-    }
+    this.debugRangeCircle = new Graphics();
+    this.worldContainer.addChild(this.debugRangeCircle);
+    debugRuntime.register(this.debugRangeCircle);
+
+    this.debugRayLine = new Graphics();
+    this.worldContainer.addChild(this.debugRayLine);
+    debugRuntime.register(this.debugRayLine);
   }
 
   setPlayerSystem(playerSystem: PlayerSystem) {
@@ -170,13 +180,13 @@ export class CombatSystem {
 
   /** Play-test debug log for a landed player hit. Call before `takeDamage`. */
   private logDebugPlayerHit(enemy: { typeName: string; health: number }, damage: number) {
-    if (!DEBUG_MODE) return;
+    if (!debugRuntime.overlayEnabled) return;
     console.log(`[DEBUG] player attacked: ${enemy.typeName} (hp:${enemy.health}→${enemy.health - damage})`);
   }
 
   /** Play-test debug log for an enemy death. Call after `killEnemy`. */
   private logDebugEnemyKilled(enemy: Enemy) {
-    if (!DEBUG_MODE) return;
+    if (!debugRuntime.overlayEnabled) return;
     const tileX = Math.floor(enemy.centerX / TILE_SIZE);
     const tileY = Math.floor(enemy.centerY / TILE_SIZE);
     console.log(`[DEBUG] enemy killed: ${enemy.typeName} at tile:(${tileX},${tileY})`);
@@ -216,8 +226,9 @@ export class CombatSystem {
     }
 
     this.updateTracers(dt);
+    this.updateKillShotIndicator(dt);
 
-    if (DEBUG_MODE) {
+    if (debugRuntime.overlayEnabled) {
       this.updateDebugVisuals(dt);
       this.logDebugPlayerDamage();
     }
@@ -423,25 +434,163 @@ export class CombatSystem {
   }
 
   /**
-   * World point to throw at: the nearest enemy in range with line of sight, or a
-   * randomly deflected point at max range in the player's facing direction.
+   * Nearest attackable enemy within `radius` of the player, or null.
+   *
+   * Distances are compared squared (no `sqrt`) and, when `requireLineOfSight` is set,
+   * candidates are LOS-tested in nearest-first order so the expensive ray march runs
+   * only until one passes — usually once. Scratch arrays are reused, so a frame that
+   * resolves a target allocates nothing.
    */
-  private getThrowTarget(playerCX: number, playerCY: number, maxRangeTiles: number): { x: number; y: number } {
-    const maxRange = maxRangeTiles * TILE_SIZE;
+  private getClosestTarget(
+    playerCX: number,
+    playerCY: number,
+    radius: number,
+    requireLineOfSight: boolean,
+  ): Enemy | null {
     const enemies = this.enemySystem.getEnemies();
-    let closestDist = Infinity;
-    let closestEnemy: { centerX: number; centerY: number } | null = null;
+    const radiusSq = radius * radius;
+    const candidates = this.candidates;
+    const distsSq = this.candidateDistSq;
+    let count = 0;
 
     for (const enemy of enemies) {
       if (enemy.state === EnemyState.SPAWNING) continue;
       const dx = enemy.centerX - playerCX;
       const dy = enemy.centerY - playerCY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist <= DEFAULT_DETECTION_RADIUS && dist < closestDist && this.hasLineOfSight(playerCX, playerCY, enemy.centerX, enemy.centerY)) {
-        closestDist = dist;
-        closestEnemy = enemy;
-      }
+      const distSq = dx * dx + dy * dy;
+      if (distSq > radiusSq) continue;
+      candidates[count] = enemy;
+      distsSq[count] = distSq;
+      count++;
     }
+
+    if (count === 0) return null;
+
+    // Nearest-first selection. Without a LOS requirement this exits on the first pass.
+    let remaining = count;
+    while (remaining > 0) {
+      let bestIdx = -1;
+      let bestDistSq = Infinity;
+      for (let i = 0; i < count; i++) {
+        if (distsSq[i] < bestDistSq) {
+          bestDistSq = distsSq[i];
+          bestIdx = i;
+        }
+      }
+      if (bestIdx < 0) break;
+
+      const enemy = candidates[bestIdx];
+      if (!requireLineOfSight || this.hasLineOfSight(playerCX, playerCY, enemy.centerX, enemy.centerY)) {
+        this.releaseCandidates(count);
+        return enemy;
+      }
+      // Blocked — take it out of contention and try the next nearest.
+      distsSq[bestIdx] = Infinity;
+      remaining--;
+    }
+
+    this.releaseCandidates(count);
+    return null;
+  }
+
+  /** Drops scratch-array references so resolved enemies aren't retained until next call. */
+  private releaseCandidates(count: number) {
+    for (let i = 0; i < count; i++) this.candidates[i] = undefined as unknown as Enemy;
+  }
+
+  /**
+   * Striking distance of the currently equipped weapon — the radius within which an
+   * attack would actually land damage — plus whether reaching a target needs clear
+   * line of sight.
+   *
+   * This is deliberately narrower than the auto-aim radius: a gun snaps its aim to any
+   * enemy inside `_detectionRange`, but the hitscan ray only travels `_maxRange`, and a
+   * throw only reaches `_throwRange`. The reticle promises a hit, so it uses the
+   * tighter of the two. Melee is a short-range AoE swing that ignores LOS.
+   */
+  private getEngagementRange(): { radius: number; requireLineOfSight: boolean } {
+    const state = gameStore.getState();
+    const equipped = state.equippedSlots[state.activeSlotIndex];
+    const hasItem = equipped ? state.inventory.some((s) => s.itemId === equipped) : false;
+    const def = equipped && hasItem ? ITEM_REGISTRY[equipped] : null;
+    const meta = def?.metadata;
+    const weaponType = meta?._weaponType;
+
+    if (weaponType === WeaponType.RANGED) {
+      const aimTiles = (meta!._detectionRange as number) ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE;
+      const maxRange = meta!._maxRange as number;
+      // An unbounded `_maxRange` means the ray is only limited by the auto-aim radius.
+      const reachTiles = maxRange === Infinity || maxRange === undefined ? aimTiles : maxRange;
+      return { radius: Math.min(aimTiles, reachTiles) * TILE_SIZE, requireLineOfSight: true };
+    }
+
+    if (weaponType === WeaponType.THROWABLE) {
+      // C4 is placed at the player's feet rather than aimed, so it has no target.
+      if ((meta!._throwType as string) === ThrowType.C4) {
+        return { radius: 0, requireLineOfSight: false };
+      }
+      const throwTiles = (meta!._throwRange as number) ?? DEFAULT_THROW_RANGE_TILES;
+      return {
+        radius: Math.min(DEFAULT_DETECTION_RADIUS, throwTiles * TILE_SIZE),
+        requireLineOfSight: true,
+      };
+    }
+
+    // Melee, unarmed, or a non-weapon item — the player's own swing radius.
+    const meleeTiles = PLAYER_STATS.attackRadius;
+    return { radius: meleeTiles * TILE_SIZE, requireLineOfSight: false };
+  }
+
+  /**
+   * Points the kill-shot reticle at whichever enemy the next attack would damage,
+   * using the same range and line-of-sight rules the attack itself applies.
+   */
+  private updateKillShotIndicator(dt: number) {
+    this.trackInputIdle(dt);
+
+    const { radius, requireLineOfSight } = this.getEngagementRange();
+
+    // A zero radius (C4, which is placed rather than aimed) has no target, same as
+    // nothing being in range — pass null so swapping to it fades the reticle out
+    // instead of cutting it.
+    let target: Enemy | null = null;
+    if (radius > 0) {
+      const state = gameStore.getState();
+      const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+      const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+      target = this.getClosestTarget(playerCX, playerCY, radius, requireLineOfSight);
+    }
+
+    this.killShotIndicator.update(target, dt, this.idleSeconds);
+  }
+
+  /**
+   * Accumulates time since the player's last input, resetting on a fresh key press or
+   * while a key is held. A held key only fires one key-down, so the held check is what
+   * keeps a player walking or leaning on the attack button from reading as idle.
+   */
+  private trackInputIdle(dt: number) {
+    const counter = this.input.getActivityCounter();
+    if (counter !== this.lastActivityCounter || this.input.isAnyActionHeld()) {
+      this.lastActivityCounter = counter;
+      this.idleSeconds = 0;
+    } else {
+      this.idleSeconds += dt;
+    }
+  }
+
+  /** Drops the kill-shot target — call when enemies are wiped (e.g. map transition). */
+  clearAll() {
+    this.killShotIndicator.clearAll();
+  }
+
+  /**
+   * World point to throw at: the nearest enemy in range with line of sight, or a
+   * randomly deflected point at max range in the player's facing direction.
+   */
+  private getThrowTarget(playerCX: number, playerCY: number, maxRangeTiles: number): { x: number; y: number } {
+    const maxRange = maxRangeTiles * TILE_SIZE;
+    const closestEnemy = this.getClosestTarget(playerCX, playerCY, DEFAULT_DETECTION_RADIUS, true);
 
     if (closestEnemy) {
       return { x: closestEnemy.centerX, y: closestEnemy.centerY };
@@ -463,25 +612,11 @@ export class CombatSystem {
    * doesn't feel laser-accurate).
    */
   private getFireDirection(playerCX: number, playerCY: number, detectionRadius: number = DEFAULT_DETECTION_RADIUS): { x: number; y: number } {
-    const enemies = this.enemySystem.getEnemies();
-    let closestDist = Infinity;
-    let closestEnemy: { centerX: number; centerY: number } | null = null;
-
-    for (const enemy of enemies) {
-      if (enemy.state === EnemyState.SPAWNING) continue;
-      const dx = enemy.centerX - playerCX;
-      const dy = enemy.centerY - playerCY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist <= detectionRadius && dist < closestDist && this.hasLineOfSight(playerCX, playerCY, enemy.centerX, enemy.centerY)) {
-        closestDist = dist;
-        closestEnemy = enemy;
-      }
-    }
+    const closestEnemy = this.getClosestTarget(playerCX, playerCY, detectionRadius, true);
 
     if (closestEnemy) {
       const dx = closestEnemy.centerX - playerCX;
       const dy = closestEnemy.centerY - playerCY;
-      const len = Math.sqrt(dx * dx + dy * dy);
       const baseAngle = Math.atan2(dy, dx);
       const aimSpread = (Math.random() - 0.5) * 0.15;
       const angle = baseAngle + aimSpread;
@@ -548,7 +683,7 @@ export class CombatSystem {
     const endX = startX + dirX * dist;
     const endY = startY + dirY * dist;
     this.spawnTracer(startX, startY, dirX, dirY, dist);
-    if (DEBUG_MODE) this.drawDebugRay(startX, startY, endX, endY);
+    if (debugRuntime.overlayEnabled) this.drawDebugRay(startX, startY, endX, endY);
     this.dustSystem?.spawn(endX, endY);
 
     const sortedIndices = Array.from(hitIndices).sort((a, b) => b - a);

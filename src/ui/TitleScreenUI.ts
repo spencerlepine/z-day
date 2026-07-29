@@ -1,9 +1,9 @@
 import { GAME_VERSION } from '../constants';
 import { gameStore } from '../state/gameStore';
-import { screenManager, ScreenId } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
-import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
+import { ScreenId, screenManager } from './ScreenManager';
+import { injectSharedUIStyles } from './ui-styles';
 
 /**
  * TitleScreenUI — the game's entry screen.
@@ -48,8 +48,8 @@ export class TitleScreenUI implements Screen {
         <div class="title-menu">
           <button class="ui-btn" data-action="play">${playLabel}</button>
           <button class="ui-btn" data-action="load">Load Game</button>
-          <button class="ui-btn" data-action="settings">Settings</button>
           <button class="ui-btn" data-action="guide">Guide</button>
+          <button class="ui-btn" data-action="settings">Settings</button>
         </div>
         <span class="title-version">${GAME_VERSION}</span>
       </div>

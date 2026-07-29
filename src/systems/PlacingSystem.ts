@@ -13,7 +13,7 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { spriteAtlas } from './SpriteAtlas';
 import { TILE_SIZE } from '../constants';
-import { ITEM_REGISTRY } from '../entities/ItemRegistry';
+import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AABB, Physics } from '../components/Physics';
@@ -100,6 +100,61 @@ export class PlacingSystem {
   /** True while placement mode owns input — the game loop pauses combat when set. */
   isActive(): boolean {
     return this.placingActive;
+  }
+
+  /** Whether the placement cursor is over an existing placed object (for Remove hint). */
+  isCursorOnExisting(): boolean {
+    if (!this.placingActive) return false;
+    const target = this.getTargetTile();
+    return this.hasPlacedObjectAt(target.tileX, target.tileY);
+  }
+
+  /**
+   * True when the player has wire cutters equipped in the active slot and is adjacent
+   * to a placed barbwire object (not in placing mode). Used for the key hint.
+   */
+  canCutBarbwireInRange(): boolean {
+    if (this.placingActive) return false;
+    const state = gameStore.getState();
+    const equipped = state.equippedSlots[state.activeSlotIndex];
+    if (equipped !== ItemId.WIRE_CUTTERS) return false;
+    return this.getAdjacentBarbwireTile() !== null;
+  }
+
+  /**
+   * Attempt to cut an adjacent barbwire with wire cutters. Called from game loop on attack.
+   * Returns true if barbwire was destroyed.
+   */
+  tryCutBarbwire(): boolean {
+    const state = gameStore.getState();
+    const equipped = state.equippedSlots[state.activeSlotIndex];
+    if (equipped !== ItemId.WIRE_CUTTERS) return false;
+    const tile = this.getAdjacentBarbwireTile();
+    if (!tile) return false;
+    gameStore.getState().removeObject(this.currentMapId, tile.tileX, tile.tileY);
+    this.removeSpriteAt(tile.tileX, tile.tileY);
+    this.collidersDirty = true;
+    this.soundSystem.play('/sfx/interact/wire-cutters.wav');
+    return true;
+  }
+
+  private getAdjacentBarbwireTile(): { tileX: number; tileY: number } | null {
+    const state = gameStore.getState();
+    const objects = state.getPlacedObjectsForMap(this.currentMapId);
+    if (objects.length === 0) return null;
+
+    const px = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const py = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerTileX = Math.floor(px / TILE_SIZE);
+    const playerTileY = Math.floor(py / TILE_SIZE);
+
+    for (const obj of objects) {
+      if (obj.itemId !== ItemId.BARBWIRE) continue;
+      const dx = Math.abs(obj.tileX - playerTileX);
+      const dy = Math.abs(obj.tileY - playerTileY);
+      if (dx <= 1 && dy <= 1 && !(dx === 0 && dy === 0)) return obj;
+    }
+    return null;
   }
 
   /** Recreates a map's persisted placed objects on entry. */
@@ -411,7 +466,7 @@ export class PlacingSystem {
     };
 
     let playerDamaged = false;
-    const proximity = PLAYER_STATS.speed;
+    const proximity = 2;
     for (const obj of objects) {
       const objBox: AABB = {
         x: obj.tileX * TILE_SIZE - proximity,

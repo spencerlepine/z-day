@@ -255,6 +255,7 @@ async function bootGame() {
   });
 
   const keyPressLegend = new KeyPressLegendHUD(itemSystem, interactableSystem);
+  keyPressLegend.setPlacingSystem(placingSystem);
 
   const mapMenu = new MapMenu(input, mapSystem);
 
@@ -332,12 +333,47 @@ async function bootGame() {
     screenManager.switchTo(ScreenId.TITLE);
   });
 
-  resumeGameCallback = () => {
+  resumeGameCallback = async () => {
     paused = false;
     dead = false;
     playerSystem.setVisible(true);
     input.setMode(InputMode.GAMEPLAY);
     hudSlotBar.setVisible(true);
+
+    // Reload the current map from state (handles clearSave resetting to spawn map)
+    const state = gameStore.getState();
+    interactableSystem.clearAll();
+    enemySystem.clearAll();
+    combatSystem.clearAll();
+    itemSystem.clearAll();
+    placingSystem.clearAll();
+    throwableSystem.clearAll();
+    bloodSystem.clearAll();
+    dustSystem.clearAll();
+    tileCulling.clear();
+    effectsLayer.removeChildren();
+
+    const newChunk = await mapSystem.loadChunk(state.currentMap);
+    if (newChunk) {
+      tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer);
+      if (debugTileColliders) mapSystem.drawDebugColliders(debugTileColliders, newChunk);
+      if (newChunk.interactables) {
+        interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
+      }
+      placingSystem.spawnForChunk(newChunk.id);
+      enemySystem.spawnForChunk(newChunk);
+      musicSystem.playMusic(newChunk.ambientMusic ?? null);
+      musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
+      camera.follow(
+        state.playerPosition.x + PLAYER_STATS.hitboxW / 2,
+        state.playerPosition.y + PLAYER_STATS.hitboxH / 2,
+      );
+      worldContainer.x = -camera.x * SCALE;
+      worldContainer.y = -camera.y * SCALE;
+      tileCulling.update(camera);
+    }
+    gameStore.getState().markLocationVisited(state.currentMap);
+    gameStore.getState().touchSaveTimestamp();
   };
 
   /** AABB test of the player against a door tile, used to trigger map transitions. */
@@ -487,7 +523,7 @@ async function bootGame() {
       debugRuntime.log('[DEBUG] screen: gameplay → inventory');
     }
 
-    if (inventoryOpen && input.justPressed(Action.INVENTORY_OPEN)) {
+    if (inventoryOpen && input.justPressed(Action.BACK)) {
       inventoryOpen = false;
       soundSystem.play(INVENTORY_CLOSE_SOUND);
       input.setMode(InputMode.GAMEPLAY);
@@ -505,7 +541,13 @@ async function bootGame() {
       const t0 = performance.now();
       placingSystem.update(rawDt);
       if (placingSystem.isActive()) {
+        keyPressLegend.update();
         hudSlotBar.update();
+        input.clearJustPressed();
+        requestAnimationFrame(gameLoop);
+        return;
+      }
+      if (input.justPressed(Action.ATTACK) && placingSystem.tryCutBarbwire()) {
         input.clearJustPressed();
         requestAnimationFrame(gameLoop);
         return;

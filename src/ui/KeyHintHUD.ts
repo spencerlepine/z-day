@@ -2,11 +2,16 @@ import { Action, getKeyForAction } from '../components/Input';
 import { InteractAction } from '../entities/InteractableRegistry';
 import { InteractableSystem } from '../systems/InteractableSystem';
 import { ItemSystem } from '../systems/ItemSystem';
+import { PlacingSystem } from '../systems/PlacingSystem';
 
 export enum HintType {
   PICKUP = 'pickup',
   OPEN_DOOR = 'open_door',
   SMASH = 'smash',
+  READ_SIGN = 'read_sign',
+  PLACE = 'place',
+  REMOVE = 'remove',
+  CUT_BARBWIRE = 'cut_barbwire',
 }
 
 interface HintDef {
@@ -18,6 +23,10 @@ const HINT_DEFS: Record<HintType, HintDef> = {
   [HintType.PICKUP]: { action: Action.CONSUME, label: 'to pick up' },
   [HintType.OPEN_DOOR]: { action: Action.CONSUME, label: 'to open' },
   [HintType.SMASH]: { action: Action.ATTACK, label: 'to smash' },
+  [HintType.READ_SIGN]: { action: Action.ATTACK, label: 'to read' },
+  [HintType.PLACE]: { action: Action.ATTACK, label: 'Place' },
+  [HintType.REMOVE]: { action: Action.ATTACK, label: 'Remove' },
+  [HintType.CUT_BARBWIRE]: { action: Action.ATTACK, label: 'to cut' },
 };
 
 export class KeyPressLegendHUD {
@@ -25,6 +34,7 @@ export class KeyPressLegendHUD {
   private currentHint: HintType | null = null;
   private itemSystem: ItemSystem;
   private interactableSystem: InteractableSystem;
+  private placingSystem: PlacingSystem | null = null;
 
   constructor(itemSystem: ItemSystem, interactableSystem: InteractableSystem) {
     this.itemSystem = itemSystem;
@@ -49,6 +59,10 @@ export class KeyPressLegendHUD {
     this.el = div;
   }
 
+  setPlacingSystem(placingSystem: PlacingSystem) {
+    this.placingSystem = placingSystem;
+  }
+
   update() {
     const hint = this.resolveHint();
     if (hint === this.currentHint) return;
@@ -66,11 +80,18 @@ export class KeyPressLegendHUD {
   }
 
   private resolveHint(): HintType | null {
+    if (this.placingSystem?.isActive()) {
+      return this.placingSystem.isCursorOnExisting() ? HintType.REMOVE : HintType.PLACE;
+    }
+
+    if (this.placingSystem?.canCutBarbwireInRange()) return HintType.CUT_BARBWIRE;
+
     if (this.itemSystem.hasLootInRange()) return HintType.PICKUP;
 
     const interactHint = this.interactableSystem.getPlayerProximityHint();
     if (interactHint === InteractAction.CONSUME) return HintType.OPEN_DOOR;
     if (interactHint === InteractAction.ATTACK) return HintType.SMASH;
+    if (interactHint === InteractAction.DIALOG) return HintType.READ_SIGN;
 
     return null;
   }

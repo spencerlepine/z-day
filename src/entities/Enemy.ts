@@ -61,6 +61,7 @@ export class Enemy {
   grenadeCount = 0;
   grenadeThrowTimer = 0;
   grenadeNextThrowDelay = 0;
+  chaseWithoutAttackTimer = 0;
 
   constructor(id: string, typeName: EnemyType, typeDef: EnemyTypeDef, x: number, y: number) {
     this.id = id;

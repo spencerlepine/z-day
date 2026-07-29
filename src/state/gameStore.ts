@@ -401,7 +401,16 @@ export const gameStore = createStore<GameState>()(
       },
 
       clearSave: () => {
-        set({ ...DEFAULT_GAME_STATE });
+        set({
+          ...DEFAULT_GAME_STATE,
+          playerPosition: { ...DEFAULT_GAME_STATE.playerPosition },
+          inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })),
+          equippedSlots: [...DEV_INITIAL_EQUIPPED],
+          visitedLocations: {},
+          placedObjects: {},
+          mapObjectDurabilities: {},
+          mapObjectStates: {},
+        });
       },
     }),
     {

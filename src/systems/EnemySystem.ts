@@ -442,7 +442,20 @@ export class EnemySystem {
     const attackRange = enemy.typeDef.stats.attackRadius * TILE_SIZE;
 
     if (dist <= attackRange && enemy.attackCooldownTimer <= 0) {
+      enemy.chaseWithoutAttackTimer = 0;
       this.transition(enemy, EnemyState.ATTACK);
+      return;
+    }
+
+    enemy.chaseWithoutAttackTimer += dt;
+
+    // "Bored" mechanic: if chasing for too long without landing an attack AND
+    // pathfinding explicitly failed (returned null = no route), give up and wander away.
+    if (enemy.chaseWithoutAttackTimer >= ENEMY_AI_CONFIG.boredTimeout && enemy.path === null) {
+      enemy.chaseWithoutAttackTimer = 0;
+      this.pickWanderTarget(enemy);
+      this.rollIdleDuration(enemy);
+      this.transition(enemy, EnemyState.WANDER);
       return;
     }
 
@@ -675,7 +688,9 @@ export class EnemySystem {
 
     enemy.state = newState;
     enemy.stateTimer = 0;
-    if (newState !== EnemyState.CHASE) {
+    if (newState === EnemyState.CHASE) {
+      enemy.chaseWithoutAttackTimer = 0;
+    } else {
       enemy.path = null;
       enemy.pathTimer = 0;
     }

@@ -271,5 +271,7 @@ export const ENEMY_AI_CONFIG = {
   attackWindup: 0.08,
   /** Wander movement is this fraction of the type's chase speed. */
   wanderSpeedFactor: 0.5,
+  /** Seconds chasing without landing an attack before checking if bored. */
+  boredTimeout: 6,
 };
 

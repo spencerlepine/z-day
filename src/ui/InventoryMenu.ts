@@ -1,5 +1,5 @@
 /**
- * InventoryMenu — full-screen overlay with scrollable 4-column inventory grid.
+ * InventoryMenu — full-screen overlay with a scrollable inventory grid (`GRID_COLS` wide).
  *
  * Visually shows 4 rows at a time. Cursor-driven scroll — no scrollbar.
  * When cursor moves below visible area, viewport shifts down (and vice versa).
@@ -8,34 +8,79 @@
  *  - the grid cursor (arrow keys) picks WHICH item to act on
  *  - the slot-bar cursor (slot-scroll keys) picks WHERE an equip lands
  *
- * The slot bar spans every weapon slot plus a trailing armor slot. Equipping routes by
- * the item's `_equipType`: armor always goes to the armor slot, everything else to the
- * active weapon slot. Confirming on an empty grid cell unequips the highlighted slot
- * instead.
+ * The menu has two pages, swapped in place with no transition:
+ *  - INVENTORY: the item grid, item detail panel, and the weapon slot bar
+ *  - STATS: the player portrait (reflecting worn armor), stat/health bars, and the armor slot bar
  *
- * Note the asymmetry: weapon equips target `activeSlotIndex`, which only tracks weapon
- * positions — so with the slot cursor parked on armor, a weapon equip lands in whatever
- * weapon slot was last active.
+ * Scrolling the slot cursor left off weapon slot 0 swaps to the STATS page; scrolling either
+ * direction off the armor slot swaps back to INVENTORY.
+ *
+ * Equipping routes by the item's `_equipType`: armor always goes to the armor slot, everything
+ * else to the active weapon slot. Confirming on an empty grid cell unequips the highlighted slot
+ * instead.
  */
 import { Action, getKeyForAction, Input } from '../components/Input';
 import { debugRuntime } from '../constants';
-import { ITEM_REGISTRY, Rarity, WeaponType } from '../entities/ItemRegistry';
+import { ITEM_REGISTRY, ItemId, Rarity, WeaponType } from '../entities/ItemRegistry';
+import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { showHealPopup } from './HudSlotBar';
 
 /** Grid width in cells. Arrow-right wraps within a row, so reaching lower rows needs down. */
-const GRID_COLS = 4;
+const GRID_COLS = 5;
 
 /** Rows visible at once; the grid scrolls by cursor position rather than a scrollbar. */
 const VISIBLE_ROWS = 4;
 
-/** Slot-bar cursor positions: every weapon slot plus the armor slot at the end. */
-const TOTAL_SLOT_POSITIONS = WEAPON_SLOT_COUNT + 1;
+/** Slot-bar cursor positions on the inventory page — weapon slots only; armor lives on the stats page. */
+const TOTAL_SLOT_POSITIONS = WEAPON_SLOT_COUNT;
+
+/** The two interchangeable pages of the menu, swapped by scrolling the slot cursor off either end. */
+enum InventoryPage {
+  INVENTORY = 'inventory',
+  STATS = 'stats',
+}
+
+/** Sound played when the page swaps between the inventory and stats views. */
+const PAGE_SCROLL_SOUND = '/sfx/interface/interface3.wav';
+
+/** Full-body portraits keyed by equipped armor; `null` key is the unarmored default. */
+const PORTRAIT_SPRITES: Record<string, string> = {
+  [ItemId.BODY_ARMOR]: '/sprites/ui/player-portrait/body-armor.png',
+  [ItemId.CHEM_SUIT]: '/sprites/ui/player-portrait/chem-suit.png',
+};
+
+const DEFAULT_PORTRAIT_SPRITE = '/sprites/ui/player-portrait/default.png';
+
+/** Upper bounds used to scale the stat bars into a 0-100% fill. */
+const STAT_BAR_MAX = {
+  speed: PLAYER_STATS.speed * 2,
+  strength: 100,
+};
 
 /** Cell size and gap (px) — kept in sync with the injected grid CSS below. */
 const CELL_SIZE_PX = 44;
+
+/** Gap between grid cells (px). */
+const CELL_GAP_PX = 2;
+
+/** Grid panel padding + border per side (px), from `.inv-grid-panel`. */
+const GRID_PANEL_CHROME_PX = 5;
+
+/**
+ * Outer height of the grid panel. The detail/stats panel is sized to this rather than
+ * stretched, so the scroll arrows sitting below the grid don't stretch it taller.
+ */
+const GRID_PANEL_HEIGHT_PX =
+  VISIBLE_ROWS * CELL_SIZE_PX + (VISIBLE_ROWS - 1) * CELL_GAP_PX + GRID_PANEL_CHROME_PX * 2;
+
+/**
+ * Width of the page-swap arrow column. `.inv-bottom` pads by the same amount so the
+ * slot bar stays aligned with the grid, which sits after the arrow in `.inv-main`.
+ */
+const PAGE_ARROW_WIDTH_PX = 24;
 
 /** Rarity tier colors for the item detail panel. */
 const RARITY_TEXT_COLORS: Record<string, string> = {
@@ -63,6 +108,7 @@ export class InventoryMenu {
   private cursorRow = 0;
   private scrollOffset = 0;
   private slotCursor = 0;
+  private page = InventoryPage.INVENTORY;
   private onDrop: ((itemId: string) => void) | null = null;
   private isOpen = false;
 
@@ -90,6 +136,7 @@ export class InventoryMenu {
   open() {
     this.isOpen = true;
     this.overlay.style.display = 'flex';
+    this.page = InventoryPage.INVENTORY;
     this.slotCursor = gameStore.getState().activeSlotIndex;
     this.render();
     if (debugRuntime.overlayEnabled) this.logCursors();
@@ -122,6 +169,21 @@ export class InventoryMenu {
     const prevRow = this.cursorRow;
     const prevSlotCursor = this.slotCursor;
 
+    // The stats page only listens for slot scrolls — either direction returns to the grid.
+    if (this.page === InventoryPage.STATS) {
+      if (this.input.justPressed(Action.SLOT_LEFT) || this.input.justPressed(Action.SLOT_RIGHT)) {
+        this.setPage(InventoryPage.INVENTORY);
+      }
+      // The armor slot is only reachable here, so confirming on it unequips the worn armor.
+      if (this.input.justPressed(Action.ATTACK) && gameStore.getState().equippedArmor) {
+        gameStore.getState().unequipArmor();
+        this.soundSystem.play(InventoryMenu.UNEQUIP_ARMOR_SOUND);
+        debugRuntime.log('[DEBUG] inventory unequip armor');
+      }
+      this.render();
+      return;
+    }
+
     const totalRows = this.getTotalRows();
 
     if (this.input.justPressed(Action.UP)) {
@@ -146,17 +208,19 @@ export class InventoryMenu {
       this.scrollOffset = this.cursorRow;
     }
 
+    // Scrolling left off the first weapon slot leaves the grid entirely for the stats page.
     if (this.input.justPressed(Action.SLOT_LEFT)) {
-      this.slotCursor = (this.slotCursor - 1 + TOTAL_SLOT_POSITIONS) % TOTAL_SLOT_POSITIONS;
-      if (this.slotCursor < WEAPON_SLOT_COUNT) {
-        gameStore.setState({ activeSlotIndex: this.slotCursor });
+      if (this.slotCursor === 0) {
+        this.setPage(InventoryPage.STATS);
+        this.render();
+        return;
       }
+      this.slotCursor--;
+      gameStore.setState({ activeSlotIndex: this.slotCursor });
     }
     if (this.input.justPressed(Action.SLOT_RIGHT)) {
       this.slotCursor = (this.slotCursor + 1) % TOTAL_SLOT_POSITIONS;
-      if (this.slotCursor < WEAPON_SLOT_COUNT) {
-        gameStore.setState({ activeSlotIndex: this.slotCursor });
-      }
+      gameStore.setState({ activeSlotIndex: this.slotCursor });
     }
 
     const slotIndex = this.cursorRow * GRID_COLS + this.cursorCol;
@@ -175,6 +239,10 @@ export class InventoryMenu {
             state.equipArmor(slot.itemId);
             this.soundSystem.play(InventoryMenu.EQUIP_ARMOR_SOUND);
             debugRuntime.log(`[DEBUG] inventory equip armor: ${slot.itemId}`);
+            // Jump to the stats page so the new armor is visible on the portrait right away.
+            this.setPage(InventoryPage.STATS, false);
+            this.render();
+            return;
           } else {
             state.equipToSlot(slot.itemId);
             this.soundSystem.play(InventoryMenu.EQUIP_SOUND);
@@ -185,22 +253,16 @@ export class InventoryMenu {
           }
         }
       } else {
-        if (this.slotCursor < WEAPON_SLOT_COUNT) {
-          state.unequipSlot(this.slotCursor);
-          this.soundSystem.play(InventoryMenu.UNEQUIP_SOUND);
-          debugRuntime.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
-        } else {
-          state.unequipArmor();
-          this.soundSystem.play(InventoryMenu.UNEQUIP_ARMOR_SOUND);
-          debugRuntime.log('[DEBUG] inventory unequip armor');
-        }
+        state.unequipSlot(this.slotCursor);
+        this.soundSystem.play(InventoryMenu.UNEQUIP_SOUND);
+        debugRuntime.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
       }
     }
 
     if (slot) {
       const def = ITEM_REGISTRY[slot.itemId];
 
-      if (this.input.justPressed(Action.BACK) && def?.droppable) {
+      if (this.input.justPressed(Action.INVENTORY_OPEN) && def?.droppable) {
         if (this.onDrop) this.onDrop(slot.itemId);
         state.removeFromInventoryAt(slotIndex, 1);
         this.cleanEquippedSlots();
@@ -226,6 +288,17 @@ export class InventoryMenu {
   }
 
   /**
+   * Swaps the visible page in place (no transition). `playSound` is off when the swap
+   * rides along with another action that already plays its own sound.
+   */
+  private setPage(page: InventoryPage, playSound = true) {
+    if (this.page === page) return;
+    this.page = page;
+    if (playSound) this.soundSystem.play(PAGE_SCROLL_SOUND);
+    debugRuntime.log(`[DEBUG] inventory page: ${page}`);
+  }
+
+  /**
    * Play-test debug log for the inventory's two independent cursors: the grid cell
    * (arrow keys) and the slot-bar position (Q/E). Both are always selected, so an
    * agent driving the menu blind needs to see each one after every move.
@@ -238,10 +311,8 @@ export class InventoryMenu {
     const state = gameStore.getState();
     const gridIdx = this.cursorRow * GRID_COLS + this.cursorCol;
     const gridItem = state.inventory[gridIdx]?.itemId ?? 'empty';
-    const slotItem = this.slotCursor < WEAPON_SLOT_COUNT
-      ? (state.equippedSlots[this.slotCursor] ?? 'empty')
-      : (state.equippedArmor ?? 'empty');
-    const slotLabel = this.slotCursor < WEAPON_SLOT_COUNT ? `slot:${this.slotCursor}` : 'slot:armor';
+    const slotItem = state.equippedSlots[this.slotCursor] ?? 'empty';
+    const slotLabel = `slot:${this.slotCursor}`;
     console.log(`[DEBUG] inventory cursor: highlighted:${gridItem} grid:${gridIdx}/${state.inventory.length - 1} | ${slotLabel} item:${slotItem}`);
   }
 
@@ -267,10 +338,75 @@ export class InventoryMenu {
     }
   }
 
-  /** Rebuilds the overlay: item grid, detail panel for the highlighted item, slot bar. */
+  /** Rebuilds the overlay for whichever page is active. */
   private render() {
+    if (this.page === InventoryPage.STATS) {
+      this.renderStatsPage();
+      return;
+    }
+    this.renderInventoryPage();
+  }
+
+  /**
+   * Stats page: full-body portrait reflecting the worn armor on the left, stat and health
+   * bars on the right, and the lone armor slot in the stats panel's bottom-left corner.
+   */
+  private renderStatsPage() {
     const state = gameStore.getState();
-    const { inventory, equippedSlots, equippedArmor } = state;
+    const { equippedArmor } = state;
+
+    const portrait = (equippedArmor && PORTRAIT_SPRITES[equippedArmor]) ?? DEFAULT_PORTRAIT_SPRITE;
+    const speed = state.getPlayerSpeed();
+    const strength = state.getEquippedDamage();
+    const healthPct = Math.max(0, Math.min(100, (state.health / state.maxHealth) * 100));
+
+    const bar = (label: string, value: number, pct: number, color: string) => `
+      <div class="stat-row">
+        <div class="stat-label">${label}</div>
+        <div class="stat-track"><div class="stat-fill" style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></div></div>
+        <div class="stat-value">${Math.round(value)}</div>
+      </div>`;
+
+    let armorHtml = '<div class="inv-slots-panel inv-armor-panel">';
+    const armorCls = 'inv-slot-entry armor-slot active';
+    if (equippedArmor) {
+      const def = ITEM_REGISTRY[equippedArmor];
+      armorHtml += `<div class="${armorCls}"><div class="item-icon small">${spriteIconHtml(def?.sprite || '')}</div></div>`;
+    } else {
+      armorHtml += `<div class="${armorCls}"><div class="armor-silhouette"></div></div>`;
+    }
+    armorHtml += '</div>';
+
+    const closeKey = getKeyForAction(Action.BACK);
+    const equipKey = getKeyForAction(Action.ATTACK);
+    const scrollLeftKey = getKeyForAction(Action.SLOT_LEFT);
+    const scrollRightKey = getKeyForAction(Action.SLOT_RIGHT);
+
+    this.overlay.innerHTML = `
+      <div class="inv-hint-bar">[${equipKey}] Unequip Armor [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
+      <div class="inv-content">
+        <div class="inv-main">
+          <div class="inv-portrait-panel"><img class="inv-portrait" src="${portrait}" alt="player" /></div>
+          <div class="inv-right">
+            <div class="inv-stats">
+              <div class="detail-name">Rambo</div>
+              ${bar('HP', state.health, healthPct, '#c0392b')}
+              ${bar('Attack', strength, (strength / STAT_BAR_MAX.strength) * 100, '#d68910')}
+              ${bar('Speed', speed, (speed / STAT_BAR_MAX.speed) * 100, '#2e86c1')}
+            </div>
+            ${armorHtml}
+          </div>
+          <div class="inv-page-arrow">&gt;</div>
+        </div>
+      </div>
+      <div class="inv-hint-bar">[${closeKey}] Close</div>
+    `;
+  }
+
+  /** Inventory page: item grid, detail panel for the highlighted item, weapon slot bar. */
+  private renderInventoryPage() {
+    const state = gameStore.getState();
+    const { inventory, equippedSlots } = state;
     const totalRows = this.getTotalRows();
 
     let gridHtml = '<div class="inv-grid-panel"><div class="inv-grid">';
@@ -352,27 +488,20 @@ export class InventoryMenu {
         slotsHtml += `<div class="${cls}"><span>${i + 1}</span></div>`;
       }
     }
-    slotsHtml += '<div class="inv-armor-divider"></div>';
-    const armorActive = this.slotCursor === WEAPON_SLOT_COUNT;
-    const armorCls = 'inv-slot-entry armor-slot' + (armorActive ? ' active' : '');
-    if (equippedArmor) {
-      const def = ITEM_REGISTRY[equippedArmor];
-      const icon = `<div class="item-icon small">${spriteIconHtml(def?.sprite || '')}</div>`;
-      slotsHtml += `<div class="${armorCls}">${icon}</div>`;
-    } else {
-      slotsHtml += `<div class="${armorCls}"><div class="armor-silhouette"></div></div>`;
-    }
     slotsHtml += '</div>';
 
-    const closeKey = getKeyForAction(Action.INVENTORY_OPEN);
+    const closeKey = getKeyForAction(Action.BACK);
     const useKey = getKeyForAction(Action.CONSUME);
     const equipKey = getKeyForAction(Action.ATTACK);
-    const dropKey = getKeyForAction(Action.BACK);
+    const dropKey = getKeyForAction(Action.INVENTORY_OPEN);
+    const scrollLeftKey = getKeyForAction(Action.SLOT_LEFT);
+    const scrollRightKey = getKeyForAction(Action.SLOT_RIGHT);
 
     this.overlay.innerHTML = `
-      <div class="inv-hint-bar">[${closeKey}] Close [${useKey}] Use [${equipKey}] Equip [${dropKey}] Drop</div>
+      <div class="inv-hint-bar">[${useKey}] Use [${equipKey}] Equip [${dropKey}] Drop [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
       <div class="inv-content">
         <div class="inv-main">
+          <div class="inv-page-arrow">&lt;</div>
           <div class="inv-left">
             ${gridHtml}
             ${scrollIndicator}
@@ -385,6 +514,7 @@ export class InventoryMenu {
           ${slotsHtml}
         </div>
       </div>
+      <div class="inv-hint-bar">[${closeKey}] Close</div>
     `;
   }
 
@@ -413,7 +543,7 @@ export class InventoryMenu {
       }
       .inv-main {
         display: flex;
-        align-items: flex-start;
+        align-items: stretch;
       }
       .inv-hint-bar {
         font-size: 12px;
@@ -431,6 +561,7 @@ export class InventoryMenu {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
+        height: ${GRID_PANEL_HEIGHT_PX}px;
         margin-left: 8px;
         background: #181818 url(/sprites/ui/tactical-background-tile.png) repeat;
         background-size: 100px 100px;
@@ -444,6 +575,8 @@ export class InventoryMenu {
         display: flex;
         flex-direction: row;
         align-items: center;
+        /* Offset past the page arrow column in .inv-main so the slots line up with the grid. */
+        padding-left: ${PAGE_ARROW_WIDTH_PX}px;
       }
       .inv-grid-panel {
         background: #1d1806;
@@ -496,6 +629,15 @@ export class InventoryMenu {
         image-rendering: pixelated;
         pointer-events: none;
       }
+      .inv-cell.cursor::after {
+        content: '';
+        position: absolute;
+        inset: 2px;
+        border: 2px solid rgba(200, 200, 200, 0.5);
+        border-radius: 3px;
+        pointer-events: none;
+        z-index: 2;
+      }
       .inv-cell .qty-badge {
         position: absolute;
         bottom: 1px;
@@ -503,6 +645,25 @@ export class InventoryMenu {
         font-size: 9px;
         color: #fff;
         text-shadow: 1px 1px 0 #000;
+      }
+      /*
+       * Read-only page-swap indicator: "<" on the inventory page, ">" on the armor page.
+       * Bobs vertically like a ground item drop so it reads as interactive.
+       */
+      .inv-page-arrow {
+        align-self: center;
+        width: ${PAGE_ARROW_WIDTH_PX}px;
+        text-align: center;
+        font-size: 22px;
+        color: #888;
+        text-shadow: 1px 1px 0 #000;
+        animation: inv-arrow-bob 2s ease-in-out infinite;
+        pointer-events: none;
+        user-select: none;
+      }
+      @keyframes inv-arrow-bob {
+        0%, 100% { transform: translateY(-4px); }
+        50% { transform: translateY(4px); }
       }
       .inv-scroll-hint {
         font-size: 10px;
@@ -544,8 +705,61 @@ export class InventoryMenu {
         flex-direction: row;
         gap: 4px;
       }
-      .inv-armor-divider {
-        width: 8px;
+      /* Fills the space under the stat bars and centers the lone armor slot in it. */
+      .inv-armor-panel {
+        flex: 1;
+        align-self: stretch;
+        align-items: center;
+        justify-content: center;
+        padding: 6px;
+      }
+      .inv-portrait-panel {
+        width: ${Math.round(GRID_COLS * (CELL_SIZE_PX + 2) * 0.8)}px;
+        height: ${GRID_PANEL_HEIGHT_PX}px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1d1806;
+        border: 3px solid #1b1406;
+        outline: 3px solid #464030;
+        outline-offset: -2px;
+        margin-right: 8px;
+      }
+      .inv-portrait {
+        max-width: 100%;
+        max-height: 100%;
+        image-rendering: pixelated;
+      }
+      .inv-stats {
+        padding: 6px 10px;
+        width: 135px;
+        min-height: 50px;
+      }
+      .stat-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .stat-label {
+        font-size: 9px;
+        color: #888;
+        width: 24px;
+      }
+      .stat-track {
+        flex: 1;
+        height: 8px;
+        background: #000;
+        border: 1px solid #464030;
+      }
+      .stat-fill {
+        height: 100%;
+      }
+      .stat-value {
+        font-size: 9px;
+        color: #ccc;
+        width: 24px;
+        text-align: right;
       }
       .inv-slot-entry {
         width: ${CELL_SIZE_PX}px;

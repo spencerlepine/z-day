@@ -57,7 +57,7 @@ const HEALTH_BAR_GAP = 1;
 
 /** Tolerance (px) for considering a path waypoint reached, and the goal reached. */
 const WAYPOINT_ARRIVAL_TOLERANCE = 4;
-const CHASE_ARRIVAL_TOLERANCE = 3;
+const CHASE_ARRIVAL_TOLERANCE = 12;
 
 /** How often (seconds) each enemy picks a new wobble offset during chase. */
 const WOBBLE_INTERVAL = 0.6;

@@ -304,8 +304,8 @@ export class ThrowableSystem {
 
     this.loadItemSprite(meta._sprite, sprite);
 
-    const landingOffsetX = (Math.random() - 0.5) * 2 * TILE_SIZE;
-    const landingOffsetY = (Math.random() - 0.5) * 2 * TILE_SIZE;
+    const landingOffsetX = (Math.random() - 0.5) * TILE_SIZE * 0.8;
+    const landingOffsetY = (Math.random() - 0.5) * TILE_SIZE * 0.8;
 
     const id = `throwable_${this.nextId++}`;
     const entity: ThrowableEntity = {

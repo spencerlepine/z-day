@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "playtest": "node puppeteer/playtest.mjs",
     "gemini": "node puppeteer/gemini-image.mjs",
-    "deploy": "rm -rf dist && npm install && npm run build && cd cdk && npm run deploy"
+    "deploy": "rm -rf dist && npm install && npm run prebuild && npm run build && cd cdk && npm run deploy"
   },
   "dependencies": {
     "@google/genai": "^2.13.0",

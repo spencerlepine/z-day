@@ -68,11 +68,11 @@ export class SettingsUI implements Screen {
   private render() {
     const pct = Math.round(this.volume * 100);
     const debugOn = debugRuntime.overlayEnabled;
-    const debugRow = DEBUG_MODE ? `
+    const debugRow = `
       <div class="settings-toggle-row">
         <span class="settings-toggle-label">Debug Mode</span>
         <button class="ui-btn settings-toggle-pip ${debugOn ? 'on' : ''}" data-action="debug-toggle">${debugOn ? 'ON' : 'OFF'}</button>
-      </div>` : '';
+      </div>`;
 
     this.overlay.innerHTML = `
       <div class="settings-content">

@@ -95,11 +95,11 @@ const CONFIG = {
     fenceEnclosures: { min: 1, max: 3 },
   },
 
-  // Vehicles (multi-tile objects from misc.json)
+  // Vehicles (multi-tile objects from map-tiles/*.json, excluding tilesets.json)
   misc: {
     perRoom: { min: 4, max: 8 },
     spacing: 1,
-    tilesetPath: join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'map-tiles', 'misc.json'),
+    tilesetDir: join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'map-tiles'),
   },
 
   // Decorations
@@ -135,17 +135,24 @@ function createRng(seed) {
   };
 }
 
-// Load vehicle definitions
-const vehicleData = JSON.parse(readFileSync(CONFIG.misc.tilesetPath, 'utf-8'));
-const VEHICLE_DEFS = Object.entries(vehicleData.objects).map(([name, obj]) => {
-  const tiles = Object.entries(obj.tiles).map(([key, t]) => {
-    const parts = key.split('-');
-    const col = parseInt(parts[parts.length - 2]);
-    const row = parseInt(parts[parts.length - 1]);
-    return { gid: t.gid, col, row, solid: t.solid };
-  });
-  return { name, width: obj.size.x, height: obj.size.y, tiles };
-});
+// Load vehicle definitions from all object sheet JSONs in map-tiles/
+const VEHICLE_DEFS = [];
+const objectSheetFiles = readdirSync(CONFIG.misc.tilesetDir)
+  .filter(f => f.endsWith('.json') && f !== 'tilesets.json');
+
+for (const file of objectSheetFiles) {
+  const sheetData = JSON.parse(readFileSync(join(CONFIG.misc.tilesetDir, file), 'utf-8'));
+  if (!sheetData.objects) continue;
+  for (const [name, obj] of Object.entries(sheetData.objects)) {
+    const tiles = Object.entries(obj.tiles).map(([key, t]) => {
+      const parts = key.split('-');
+      const col = parseInt(parts[parts.length - 2]);
+      const row = parseInt(parts[parts.length - 1]);
+      return { gid: t.gid, col, row, solid: t.solid };
+    });
+    VEHICLE_DEFS.push({ name, width: obj.size.x, height: obj.size.y, tiles });
+  }
+}
 
 const rngSeed = CONFIG.seed ?? Math.floor(Math.random() * 0xFFFFFFFF);
 console.log(`Using seed: ${rngSeed}`);
@@ -701,6 +708,7 @@ function placeFenceEnclosure(interactables, width, height, occupancy, wallLayer,
 
 // Place misc (multi-tile objects)
 function placeVehicles(wallLayer, groundLayer, width, height, occupancy) {
+  if (VEHICLE_DEFS.length === 0) return;
   const { perRoom, spacing } = CONFIG.misc;
   const count = randInt(perRoom.min, perRoom.max);
 
@@ -942,7 +950,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     difficulty,
     spawnX,
     spawnY,
-    tilesets: ['terrain', 'buildings', 'military', 'decorations', 'misc', 'grass', 'dirt', 'gravel', 'stone-wall', 'rocks'],
+    tilesets: ['terrain', 'buildings', 'military', 'decorations', ...objectSheetFiles.map(f => f.replace('.json', '')), 'grass', 'dirt', 'gravel', 'stone-wall', 'rocks'],
     layers: [
       { name: 'ground', data: groundLayer },
       { name: 'walls', data: wallLayer },

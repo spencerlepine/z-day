@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/world/interactable-objects/wooden-crate-closed.png",
+  "size": {
+    "w": 1024,
+    "h": 1024
+  },
+  "frames": {
+    "wooden-crate-closed": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024
+    }
+  }
+}

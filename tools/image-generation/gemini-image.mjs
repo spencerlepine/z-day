@@ -34,20 +34,22 @@ const DOWNLOADS_DIR = join(process.env.HOME, 'Downloads');
 const CHROME_PATH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PUPPET_PROFILE = join(process.env.HOME, '.chrome-puppeteer-profile');
 
-const promptFile = process.argv[2];
-if (!promptFile) {
-  console.error('Usage: node gemini-image.mjs <prompt-file.md> [output-name]');
+const promptArg = process.argv[2];
+if (!promptArg) {
+  console.error('Usage: node gemini-image.mjs <prompt-text-or-file.md> [output-name]');
   process.exit(1);
 }
 
-const promptPath = resolve(promptFile);
-if (!existsSync(promptPath)) {
-  console.error(`File not found: ${promptPath}`);
-  process.exit(1);
+let prompt;
+let outputName;
+const promptPath = resolve(promptArg);
+if (existsSync(promptPath) && promptArg.endsWith('.md')) {
+  prompt = readFileSync(promptPath, 'utf-8').trim().replace(/\n+/g, ' ');
+  outputName = process.argv[3] || basename(promptArg, '.md');
+} else {
+  prompt = promptArg.trim().replace(/\n+/g, ' ');
+  outputName = process.argv[3] || 'output';
 }
-
-const prompt = readFileSync(promptPath, 'utf-8').trim().replace(/\n+/g, ' ');
-const outputName = process.argv[3] || basename(promptFile, '.md');
 
 console.log(`Prompt file: ${promptPath}`);
 console.log(`Output name: ${outputName}.png`);

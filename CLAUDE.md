@@ -22,7 +22,7 @@ All static sprites (items, interactables) are stored as **spritesheets** — one
 Each sheet PNG has a **sibling `.json`** of the same basename (e.g. `weapons.png` → `weapons.json`)
 that describes the sheet's image path, dimensions, and the pixel region of every frame. At runtime,
 `SpriteAtlas` (`src/systems/SpriteAtlas.ts`) **auto-discovers** every sheet JSON under `items/` and
-`world/objects/` via Vite's `import.meta.glob`, then crops individual frames using PixiJS `Texture`
+`world/interactable-objects/` via Vite's `import.meta.glob`, then crops individual frames using PixiJS `Texture`
 regions. No manifest to maintain, and no individual PNGs are loaded at runtime — drop a new `<name>.png`
 + `<name>.json` pair into one of those folders and it registers automatically.
 
@@ -50,14 +50,14 @@ src/assets/sprites/items/
   misc.png          — door-key, fuel-can, barbwire, wire-cutters
   ui.png            — outline-rare, outline-epic, outline-legendary
 
-src/assets/sprites/world/objects/
+src/assets/sprites/world/interactable-objects/
   doors.png         — all door closed/open pairs
   containers.png    — all barrel/crate/box closed/broken pairs
   fences.png        — all fence variants + damaged states
 ```
 
 New sheets are picked up automatically by the `import.meta.glob` in `SpriteAtlas.ts` — no
-registration step. (If you add a sheet folder *outside* `items/` or `world/objects/`, extend the
+registration step. (If you add a sheet folder *outside* `items/` or `world/interactable-objects/`, extend the
 glob patterns there.)
 
 **Per-sheet JSON format** (e.g. `items/weapons.json`):
@@ -195,7 +195,7 @@ export enum EnemyType {
 **1. Add sprites to a sheet**
 
 Paint the closed/open sprite pair onto the appropriate category sheet PNG in
-`src/assets/sprites/world/objects/` (e.g. `containers.png`), then add matching entries to that
+`src/assets/sprites/world/interactable-objects/` (e.g. `containers.png`), then add matching entries to that
 sheet's sibling `.json` under `frames`, each with its pixel `x`/`y`/`w`/`h`:
 ```json
 "my-crate-closed": { "x": 0,  "y": 0, "w": 16, "h": 16 },

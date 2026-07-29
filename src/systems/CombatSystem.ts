@@ -482,7 +482,10 @@ export class CombatSystem {
       const dx = closestEnemy.centerX - playerCX;
       const dy = closestEnemy.centerY - playerCY;
       const len = Math.sqrt(dx * dx + dy * dy);
-      return { x: dx / len, y: dy / len };
+      const baseAngle = Math.atan2(dy, dx);
+      const aimSpread = (Math.random() - 0.5) * 0.15;
+      const angle = baseAngle + aimSpread;
+      return { x: Math.cos(angle), y: Math.sin(angle) };
     }
 
     const facing = this.playerSystem?.getFacingDirection() ?? 'down';

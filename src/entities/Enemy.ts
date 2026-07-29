@@ -55,6 +55,8 @@ export class Enemy {
   pathTimer = 0;
   walkSoundTimer = 0;
   idleSoundTimer = 0;
+  wobbleTimer = 0;
+  wobbleAngle = 0;
 
   constructor(id: string, typeName: EnemyType, typeDef: EnemyTypeDef, x: number, y: number) {
     this.id = id;

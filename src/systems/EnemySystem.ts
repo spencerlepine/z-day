@@ -59,6 +59,11 @@ const HEALTH_BAR_GAP = 1;
 const WAYPOINT_ARRIVAL_TOLERANCE = 4;
 const CHASE_ARRIVAL_TOLERANCE = 3;
 
+/** How often (seconds) each enemy picks a new wobble offset during chase. */
+const WOBBLE_INTERVAL = 0.6;
+/** Max angle (radians) the wobble can deflect from the true path direction. */
+const WOBBLE_MAX_ANGLE = 0.35;
+
 /** Tolerance (px) for considering a wander target reached. */
 const WANDER_ARRIVAL_TOLERANCE = 1;
 
@@ -486,8 +491,20 @@ export class EnemySystem {
     if (len < CHASE_ARRIVAL_TOLERANCE) return;
 
     const speed = enemy.typeDef.stats.speed * TILE_SIZE;
-    const nx = dx / len;
-    const ny = dy / len;
+    let nx = dx / len;
+    let ny = dy / len;
+
+    enemy.wobbleTimer += dt;
+    if (enemy.wobbleTimer >= WOBBLE_INTERVAL) {
+      enemy.wobbleTimer = 0;
+      enemy.wobbleAngle = (Math.random() - 0.5) * 2 * WOBBLE_MAX_ANGLE;
+    }
+    const cos = Math.cos(enemy.wobbleAngle);
+    const sin = Math.sin(enemy.wobbleAngle);
+    const wnx = nx * cos - ny * sin;
+    const wny = nx * sin + ny * cos;
+    nx = wnx;
+    ny = wny;
 
     this.setDirectionFromVelocity(enemy, nx, ny);
     this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);

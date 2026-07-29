@@ -47,11 +47,11 @@ const GROUND_ITEM_SIZE = 12;
 const DROP_SCATTER = {
   angleStep: 2.4,
   angleJitter: 0.8,
-  minRadius: 8,
-  radiusJitter: 10,
+  minRadius: 4,
+  radiusJitter: 5,
   retryAttempts: 8,
-  retryMinRadius: 6,
-  retryRadiusJitter: 12,
+  retryMinRadius: 3,
+  retryRadiusJitter: 6,
 };
 
 const DROP_SOUND = '/sfx/inventory/item-drop.wav';

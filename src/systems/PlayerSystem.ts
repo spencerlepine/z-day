@@ -166,8 +166,8 @@ export class PlayerSystem {
     const movement = this.input.getMovementVector();
 
     const velocity = {
-      x: movement.x * state.getPlayerSpeed(),
-      y: movement.y * state.getPlayerSpeed(),
+      x: movement.x * state.getPlayerSpeed() * dt,
+      y: movement.y * state.getPlayerSpeed() * dt,
     };
 
     const playerBox = {

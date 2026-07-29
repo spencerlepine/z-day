@@ -6,7 +6,7 @@
  * Use ItemId enum for all references to avoid magic strings.
  */
 
-import { EnemyType, ENEMY_TYPES, LootTableEntry, Rarity } from './EnemyTypes';
+import { ENEMY_TYPES, EnemyType, LootTableEntry, Rarity } from './EnemyTypes';
 
 export { Rarity };
 
@@ -298,7 +298,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 5,
+    maxStack: 99,
     metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 1.0, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'imageCreated' },
   },
   [ItemId.MOLOTOV]: {
@@ -309,7 +309,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 5,
+    maxStack: 99,
     metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'imageCreated' },
   },
   [ItemId.DOOR_KEY]: {
@@ -353,7 +353,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 3,
+    maxStack: 15,
     metadata: { _rarity: Rarity.LEGENDARY, attackStat: 200, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.C4, attackCooldown: 1.0, _blastRadius: 2.5, _armDelay: 1.0, _throwRange: 0, _throwSpeed: 0, _migrationStatus: 'imageCreated' },
   },
   [ItemId.CHOCOLATE]: {

@@ -56,13 +56,13 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = Object.values(ITEM_REGISTRY).map(
 
 const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE];
 
-const DEFAULT_GAME_STATE = {
+export const DEFAULT_GAME_STATE = {
   version: GAME_VERSION,
   health: PLAYER_STATS.health,
   maxHealth: PLAYER_STATS.health,
   // currentMap: 'test_map_0_1', // TODO-DEV-TESTING
   currentMap: 'overworld_0',
-  playerPosition: { x: 200, y: 260 }, // Hard-coded to the spawn X/Y in `overworld_0.json`
+  playerPosition: { x: 624, y: 592 }, // spawnX:39 * 16, spawnY:37 * 16 from overworld_0.json
   inventory: DEV_INITIAL_INVENTORY,
   equippedSlots: DEV_INITIAL_EQUIPPED,
   activeSlotIndex: 0,

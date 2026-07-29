@@ -31,6 +31,7 @@ import { EnemySystem } from './EnemySystem';
 import { ItemSystem } from './ItemSystem';
 import { MapSystem } from './MapSystem';
 import { InteractableSystem } from './InteractableSystem';
+import { DustSystem } from './DustSystem';
 import { SoundSystem } from './SoundSystem';
 
 const SOUNDS = {
@@ -62,6 +63,14 @@ const THROWABLE_DEFAULTS = {
 
 /** Size (px) of an in-flight projectile sprite. */
 const PROJECTILE_SIZE = 8;
+
+/** Peak scale multiplier at the midpoint of the arc (simulates height). */
+const ARC_PEAK_SCALE = 1.6;
+
+/** Shadow ellipse dimensions at rest. */
+const SHADOW_WIDTH = 6;
+const SHADOW_HEIGHT = 3;
+const SHADOW_ALPHA = 0.35;
 
 /** Size (px) of the explosion animation sprite. */
 const EXPLOSION_SIZE = 32;
@@ -136,6 +145,8 @@ interface ThrowableEntity {
   armDelay: number;
   isExplosive: boolean;
   debugCircle: Graphics | null;
+  shadow: Graphics | null;
+  baseScale: number;
 }
 
 export class ThrowableSystem {
@@ -148,6 +159,7 @@ export class ThrowableSystem {
   private soundSystem: SoundSystem;
   private animationSystem: AnimationSystem;
   private bloodSystem: BloodSystem | null = null;
+  private dustSystem: DustSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
   private camera: Camera | null = null;
   private nextId = 0;
@@ -172,6 +184,10 @@ export class ThrowableSystem {
 
   setBloodSystem(bloodSystem: BloodSystem) {
     this.bloodSystem = bloodSystem;
+  }
+
+  setDustSystem(dustSystem: DustSystem) {
+    this.dustSystem = dustSystem;
   }
 
   setInteractableSystem(interactableSystem: InteractableSystem) {
@@ -229,6 +245,7 @@ export class ThrowableSystem {
     const entity = this.createEntity(ThrowType.C4, x, y, x, y, meta);
     entity.speed = 0;
     entity.state = ThrowableState.ARMING;
+    if (entity.shadow) { entity.shadow.parent?.removeChild(entity.shadow); entity.shadow = null; }
     entity.armDelay = meta._armDelay ?? THROWABLE_DEFAULTS.c4ArmDelay;
     entity.blastRadius = (meta._blastRadius ?? THROWABLE_DEFAULTS.c4BlastRadius) * TILE_SIZE;
     entity.damage = meta.attackStat ?? THROWABLE_DEFAULTS.c4Damage;
@@ -270,6 +287,7 @@ export class ThrowableSystem {
   clearAll() {
     for (const e of this.entities) {
       e.sprite.parent?.removeChild(e.sprite);
+      if (e.shadow) { e.shadow.parent?.removeChild(e.shadow); }
       if (e.debugCircle) { this.worldContainer.removeChild(e.debugCircle); debugRuntime.deregister(e.debugCircle); }
     }
     this.entities = [];
@@ -333,7 +351,23 @@ export class ThrowableSystem {
       armDelay: 0,
       isExplosive: !!meta._blastRadius,
       debugCircle: null,
+      shadow: null,
+      baseScale: 1,
     };
+
+    // Ground shadow rendered on the effects layer (above ground, below entities)
+    const shadow = new Graphics();
+    shadow.ellipse(0, 0, SHADOW_WIDTH / 2, SHADOW_HEIGHT / 2);
+    shadow.fill({ color: 0x000000, alpha: SHADOW_ALPHA });
+    shadow.x = fromX;
+    shadow.y = fromY;
+    if (this.effectsLayer) {
+      this.effectsLayer.addChild(shadow);
+    } else {
+      this.worldContainer.addChild(shadow);
+    }
+    entity.shadow = shadow;
+    entity.baseScale = 1;
 
     this.entities.push(entity);
     return entity;
@@ -347,15 +381,18 @@ export class ThrowableSystem {
     }
   }
 
-  /** Moves a projectile along its path, landing early if it hits a wall. */
+  /** Moves a projectile along its path with an arc effect and ease-out speed. */
   private updateFlying(e: ThrowableEntity, dt: number) {
-    const step = e.speed * dt;
+    // Ease-out: fast at start, decelerates toward landing
+    const t = e.distTraveled / e.maxDist;
+    const easedSpeed = e.speed * (1 - t * t * 0.6);
+    const step = easedSpeed * dt;
     e.distTraveled += step;
 
     if (e.distTraveled >= e.maxDist) {
       e.x = e.targetX;
       e.y = e.targetY;
-      this.land(e);
+      this.landArc(e);
       return;
     }
 
@@ -363,20 +400,51 @@ export class ThrowableSystem {
     const newY = e.y + e.dirY * step;
 
     if (this.isSolidAt(newX, newY)) {
-      this.land(e);
+      this.landArc(e);
       return;
     }
 
     e.x = newX;
     e.y = newY;
-    e.sprite.x = e.x - PROJECTILE_SIZE / 2;
-    e.sprite.y = e.y - PROJECTILE_SIZE / 2;
+
+    // Arc scale: peaks at midpoint (sin curve 0→π maps to 0→1→0)
+    const progress = e.distTraveled / e.maxDist;
+    const arcHeight = Math.sin(progress * Math.PI);
+    const scale = 1 + (ARC_PEAK_SCALE - 1) * arcHeight;
+    e.sprite.scale.set(scale, scale);
+    e.sprite.x = e.x - (PROJECTILE_SIZE * scale) / 2;
+    e.sprite.y = e.y - (PROJECTILE_SIZE * scale) / 2;
+
+    // Shadow stays on the ground, moves linearly toward target
+    if (e.shadow) {
+      e.shadow.x = e.x;
+      e.shadow.y = e.y;
+      // Shadow shrinks as projectile rises, grows as it falls
+      const shadowScale = 1 - arcHeight * 0.4;
+      e.shadow.scale.set(shadowScale, shadowScale);
+    }
+  }
+
+  /** Resets sprite scale and removes shadow on landing. */
+  private landArc(e: ThrowableEntity) {
+    e.sprite.scale.set(1, 1);
+    e.sprite.width = PROJECTILE_SIZE;
+    e.sprite.height = PROJECTILE_SIZE;
+    e.sprite.anchor.set(0.5, 0.5);
+    e.sprite.rotation = Math.random() * Math.PI * 2;
+    if (e.shadow) {
+      e.shadow.parent?.removeChild(e.shadow);
+      e.shadow = null;
+    }
+    this.land(e);
   }
 
   /** Transitions a landed projectile into its type-specific post-flight state. */
   private land(e: ThrowableEntity) {
-    e.sprite.x = e.x - PROJECTILE_SIZE / 2;
-    e.sprite.y = e.y - PROJECTILE_SIZE / 2;
+    e.sprite.x = e.x;
+    e.sprite.y = e.y;
+
+    this.dustSystem?.spawn(e.x, e.y);
 
     switch (e.throwType) {
       case ThrowType.GRENADE:
@@ -650,6 +718,7 @@ export class ThrowableSystem {
   private removeEntity(index: number) {
     const e = this.entities[index];
     e.sprite.parent?.removeChild(e.sprite);
+    if (e.shadow) { e.shadow.parent?.removeChild(e.shadow); }
     if (e.debugCircle) { this.worldContainer.removeChild(e.debugCircle); debugRuntime.deregister(e.debugCircle); }
     this.entities.splice(index, 1);
   }

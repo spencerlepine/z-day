@@ -244,6 +244,7 @@ async function bootGame() {
   dustSystem.setEffectsLayer(effectsLayer);
   await dustSystem.init();
   combatSystem.setDustSystem(dustSystem);
+  throwableSystem.setDustSystem(dustSystem);
 
   const hudSlotBar = new HudSlotBar(input, soundSystem);
   hudSlotBar.setItemSystem(itemSystem);

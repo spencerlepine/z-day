@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "rm -rf src/assets/maps/*.json && rm -rf src/assets/maps/*.png && node scripts/generate-maps.mjs && node scripts/gen-minimap.mjs",
+    "regen:maps": "rm -rf src/assets/maps/*.json && rm -rf src/assets/maps/*.png && node scripts/generate-maps.mjs && npm run regen:minimp",
+    "regen:minimp": "node scripts/gen-minimap.mjs",
+    "prebuild": "npm run regen:minimp",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "playtest": "node puppeteer/playtest.mjs",
     "gemini": "node puppeteer/gemini-image.mjs",
+    "test": "vitest run",
     "deploy": "rm -rf dist && npm install && npm run prebuild && npm run build && cd cdk && npm run deploy"
   },
   "dependencies": {
@@ -24,6 +27,7 @@
     "pngjs": "^7.0.0",
     "puppeteer": "^25.3.0",
     "typescript": "^5.7.3",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "vitest": "^4.1.10"
   }
 }

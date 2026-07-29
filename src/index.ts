@@ -144,7 +144,7 @@ async function bootGame() {
   // Show a loading overlay while the engine initializes
   const bootOverlay = document.createElement('div');
   bootOverlay.id = 'loading-screen';
-  bootOverlay.innerHTML = '<div class="loading-bar"><div class="loading-fill"></div></div>';
+  bootOverlay.innerHTML = '<div class="loading-sprite"></div><div class="loading-bar"><div class="loading-fill"></div></div>';
   document.getElementById('game-container')!.appendChild(bootOverlay);
 
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;

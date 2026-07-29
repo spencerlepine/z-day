@@ -2,6 +2,7 @@ import { Action, getKeyForAction } from '../components/Input';
 import { ScreenId } from './ScreenManager';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
+import { resolveAssetPath } from '../utils/assetPath';
 
 /**
  * DialogUI — paginated text overlay for signs and NPC narration.
@@ -53,7 +54,7 @@ export class DialogUI implements Screen {
       this.pageIndex = 0;
 
       if (image) {
-        this.portrait.src = image;
+        this.portrait.src = resolveAssetPath(image);
         this.portrait.style.display = 'block';
       } else {
         this.portrait.removeAttribute('src');

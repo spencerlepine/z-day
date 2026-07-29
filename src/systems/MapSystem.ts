@@ -31,6 +31,7 @@ import { Difficulty } from '../entities/EnemyTypes';
 import { MapInteractable } from '../entities/InteractableRegistry';
 import { debugRuntime } from '../constants';
 import { TilesetSystem } from './TilesetSystem';
+import { resolveAssetPath } from '../utils/assetPath';
 
 export interface MapLayer {
   name: string;
@@ -88,7 +89,7 @@ export class MapSystem {
     this.loading.add(chunkId);
 
     try {
-      const response = await fetch(`/maps/${chunkId}.json`);
+      const response = await fetch(resolveAssetPath(`/maps/${chunkId}.json`));
       const chunk: MapChunk = await response.json();
 
       if (chunk.tilesets?.length) {

@@ -271,6 +271,7 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 */
 import { Howl } from 'howler';
 import { debugRuntime, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
+import { resolveAssetPath } from '../utils/assetPath';
 
 export enum ScreenId {
   TITLE = 'title',
@@ -443,7 +444,7 @@ export class ScreenManager {
   private playSfx(path: string) {
     let howl = this.soundCache.get(path);
     if (!howl) {
-      howl = new Howl({ src: [path] });
+      howl = new Howl({ src: [resolveAssetPath(path)] });
       this.soundCache.set(path, howl);
     }
     howl.play();
@@ -472,7 +473,7 @@ export class ScreenManager {
 
     let howl = this.soundCache.get(path);
     if (!howl) {
-      howl = new Howl({ src: [path], loop: true, volume: 0 });
+      howl = new Howl({ src: [resolveAssetPath(path)], loop: true, volume: 0 });
       this.soundCache.set(path, howl);
     }
 

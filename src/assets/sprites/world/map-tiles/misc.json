@@ -1,0 +1,1381 @@
+{
+  "name": "misc",
+  "image": "/sprites/world/map-tiles/misc.png",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "size": {
+    "x": 7,
+    "y": 18
+  },
+  "firstgid": 3206,
+  "objects": {
+    "humvee-tan": {
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "x": 6,
+        "y": 4
+      },
+      "tiles": {
+        "humvee-tan-0-0": {
+          "gid": 3206,
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "humvee-tan-1-0": {
+          "gid": 3207,
+          "position": {
+            "x": 16,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-2-0": {
+          "gid": 3208,
+          "position": {
+            "x": 32,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-3-0": {
+          "gid": 3209,
+          "position": {
+            "x": 48,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-4-0": {
+          "gid": 3210,
+          "position": {
+            "x": 64,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-5-0": {
+          "gid": 3211,
+          "position": {
+            "x": 80,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "humvee-tan-0-1": {
+          "gid": 3213,
+          "position": {
+            "x": 0,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-1-1": {
+          "gid": 3214,
+          "position": {
+            "x": 16,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-2-1": {
+          "gid": 3215,
+          "position": {
+            "x": 32,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-3-1": {
+          "gid": 3216,
+          "position": {
+            "x": 48,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-4-1": {
+          "gid": 3217,
+          "position": {
+            "x": 64,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-5-1": {
+          "gid": 3218,
+          "position": {
+            "x": 80,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-0-2": {
+          "gid": 3220,
+          "position": {
+            "x": 0,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-1-2": {
+          "gid": 3221,
+          "position": {
+            "x": 16,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-2-2": {
+          "gid": 3222,
+          "position": {
+            "x": 32,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-3-2": {
+          "gid": 3223,
+          "position": {
+            "x": 48,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-4-2": {
+          "gid": 3224,
+          "position": {
+            "x": 64,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-5-2": {
+          "gid": 3225,
+          "position": {
+            "x": 80,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-0-3": {
+          "gid": 3227,
+          "position": {
+            "x": 0,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-1-3": {
+          "gid": 3228,
+          "position": {
+            "x": 16,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-2-3": {
+          "gid": 3229,
+          "position": {
+            "x": 32,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-3-3": {
+          "gid": 3230,
+          "position": {
+            "x": 48,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-4-3": {
+          "gid": 3231,
+          "position": {
+            "x": 64,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-5-3": {
+          "gid": 3232,
+          "position": {
+            "x": 80,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "tank-green": {
+      "position": {
+        "x": 0,
+        "y": 4
+      },
+      "size": {
+        "x": 5,
+        "y": 6
+      },
+      "tiles": {
+        "tank-green-0-0": {
+          "gid": 3234,
+          "position": {
+            "x": 0,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-1-0": {
+          "gid": 3235,
+          "position": {
+            "x": 16,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-2-0": {
+          "gid": 3236,
+          "position": {
+            "x": 32,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-3-0": {
+          "gid": 3237,
+          "position": {
+            "x": 48,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-4-0": {
+          "gid": 3238,
+          "position": {
+            "x": 64,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-0-1": {
+          "gid": 3241,
+          "position": {
+            "x": 0,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-1-1": {
+          "gid": 3242,
+          "position": {
+            "x": 16,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-2-1": {
+          "gid": 3243,
+          "position": {
+            "x": 32,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-3-1": {
+          "gid": 3244,
+          "position": {
+            "x": 48,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-4-1": {
+          "gid": 3245,
+          "position": {
+            "x": 64,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-0-2": {
+          "gid": 3248,
+          "position": {
+            "x": 0,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-1-2": {
+          "gid": 3249,
+          "position": {
+            "x": 16,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-2-2": {
+          "gid": 3250,
+          "position": {
+            "x": 32,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-3-2": {
+          "gid": 3251,
+          "position": {
+            "x": 48,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-4-2": {
+          "gid": 3252,
+          "position": {
+            "x": 64,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-0-3": {
+          "gid": 3255,
+          "position": {
+            "x": 0,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-1-3": {
+          "gid": 3256,
+          "position": {
+            "x": 16,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-2-3": {
+          "gid": 3257,
+          "position": {
+            "x": 32,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-3-3": {
+          "gid": 3258,
+          "position": {
+            "x": 48,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-4-3": {
+          "gid": 3259,
+          "position": {
+            "x": 64,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-0-4": {
+          "gid": 3262,
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-1-4": {
+          "gid": 3263,
+          "position": {
+            "x": 16,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-2-4": {
+          "gid": 3264,
+          "position": {
+            "x": 32,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-3-4": {
+          "gid": 3265,
+          "position": {
+            "x": 48,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-4-4": {
+          "gid": 3266,
+          "position": {
+            "x": 64,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-0-5": {
+          "gid": 3269,
+          "position": {
+            "x": 0,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-1-5": {
+          "gid": 3270,
+          "position": {
+            "x": 16,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "tank-green-2-5": {
+          "gid": 3271,
+          "position": {
+            "x": 32,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "tank-green-3-5": {
+          "gid": 3272,
+          "position": {
+            "x": 48,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "tank-green-4-5": {
+          "gid": 3273,
+          "position": {
+            "x": 64,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "army-truck": {
+      "position": {
+        "x": 0,
+        "y": 10
+      },
+      "size": {
+        "x": 7,
+        "y": 4
+      },
+      "tiles": {
+        "army-truck-0-0": {
+          "gid": 3276,
+          "position": {
+            "x": 0,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-1-0": {
+          "gid": 3277,
+          "position": {
+            "x": 16,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-2-0": {
+          "gid": 3278,
+          "position": {
+            "x": 32,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-3-0": {
+          "gid": 3279,
+          "position": {
+            "x": 48,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-4-0": {
+          "gid": 3280,
+          "position": {
+            "x": 64,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-5-0": {
+          "gid": 3281,
+          "position": {
+            "x": 80,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "army-truck-6-0": {
+          "gid": 3282,
+          "position": {
+            "x": 96,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "army-truck-0-1": {
+          "gid": 3283,
+          "position": {
+            "x": 0,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-1-1": {
+          "gid": 3284,
+          "position": {
+            "x": 16,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-2-1": {
+          "gid": 3285,
+          "position": {
+            "x": 32,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-3-1": {
+          "gid": 3286,
+          "position": {
+            "x": 48,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-4-1": {
+          "gid": 3287,
+          "position": {
+            "x": 64,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-5-1": {
+          "gid": 3288,
+          "position": {
+            "x": 80,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-6-1": {
+          "gid": 3289,
+          "position": {
+            "x": 96,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-0-2": {
+          "gid": 3290,
+          "position": {
+            "x": 0,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-1-2": {
+          "gid": 3291,
+          "position": {
+            "x": 16,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-2-2": {
+          "gid": 3292,
+          "position": {
+            "x": 32,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-3-2": {
+          "gid": 3293,
+          "position": {
+            "x": 48,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-4-2": {
+          "gid": 3294,
+          "position": {
+            "x": 64,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-5-2": {
+          "gid": 3295,
+          "position": {
+            "x": 80,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-6-2": {
+          "gid": 3296,
+          "position": {
+            "x": 96,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-0-3": {
+          "gid": 3297,
+          "position": {
+            "x": 0,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-1-3": {
+          "gid": 3298,
+          "position": {
+            "x": 16,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-2-3": {
+          "gid": 3299,
+          "position": {
+            "x": 32,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-3-3": {
+          "gid": 3300,
+          "position": {
+            "x": 48,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-4-3": {
+          "gid": 3301,
+          "position": {
+            "x": 64,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-5-3": {
+          "gid": 3302,
+          "position": {
+            "x": 80,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "army-truck-6-3": {
+          "gid": 3303,
+          "position": {
+            "x": 96,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "lmtv-west": {
+      "position": {
+        "x": 0,
+        "y": 14
+      },
+      "size": {
+        "x": 7,
+        "y": 4
+      },
+      "tiles": {
+        "lmtv-west-0-0": {
+          "gid": 3304,
+          "position": {
+            "x": 0,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-1-0": {
+          "gid": 3305,
+          "position": {
+            "x": 16,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-2-0": {
+          "gid": 3306,
+          "position": {
+            "x": 32,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-3-0": {
+          "gid": 3307,
+          "position": {
+            "x": 48,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-4-0": {
+          "gid": 3308,
+          "position": {
+            "x": 64,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-5-0": {
+          "gid": 3309,
+          "position": {
+            "x": 80,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-6-0": {
+          "gid": 3310,
+          "position": {
+            "x": 96,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-0-1": {
+          "gid": 3311,
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-1-1": {
+          "gid": 3312,
+          "position": {
+            "x": 16,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-2-1": {
+          "gid": 3313,
+          "position": {
+            "x": 32,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-3-1": {
+          "gid": 3314,
+          "position": {
+            "x": 48,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-4-1": {
+          "gid": 3315,
+          "position": {
+            "x": 64,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-5-1": {
+          "gid": 3316,
+          "position": {
+            "x": 80,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-6-1": {
+          "gid": 3317,
+          "position": {
+            "x": 96,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-0-2": {
+          "gid": 3318,
+          "position": {
+            "x": 0,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-1-2": {
+          "gid": 3319,
+          "position": {
+            "x": 16,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-2-2": {
+          "gid": 3320,
+          "position": {
+            "x": 32,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-3-2": {
+          "gid": 3321,
+          "position": {
+            "x": 48,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-4-2": {
+          "gid": 3322,
+          "position": {
+            "x": 64,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-5-2": {
+          "gid": 3323,
+          "position": {
+            "x": 80,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-6-2": {
+          "gid": 3324,
+          "position": {
+            "x": 96,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-0-3": {
+          "gid": 3325,
+          "position": {
+            "x": 0,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-1-3": {
+          "gid": 3326,
+          "position": {
+            "x": 16,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-2-3": {
+          "gid": 3327,
+          "position": {
+            "x": 32,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-3-3": {
+          "gid": 3328,
+          "position": {
+            "x": 48,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-4-3": {
+          "gid": 3329,
+          "position": {
+            "x": 64,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-5-3": {
+          "gid": 3330,
+          "position": {
+            "x": 80,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "lmtv-west-6-3": {
+          "gid": 3331,
+          "position": {
+            "x": 96,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    }
+  }
+}

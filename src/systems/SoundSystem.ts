@@ -10,6 +10,7 @@ import { gameStore } from '../state/gameStore';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { TILE_SIZE, debugRuntime } from '../constants';
 import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
+import { resolveAssetPath } from '../utils/assetPath';
 
 /**
  * Global SFX mix. `maxHearingDistance` is the range beyond which a positional sound
@@ -111,7 +112,7 @@ export class SoundSystem {
     let howl = this.cache.get(path);
     if (!howl) {
       howl = new Howl({
-        src: [path],
+        src: [resolveAssetPath(path)],
         volume: SOUND_CONFIG.masterVolume,
         onloaderror: () => {
           console.warn(`[SoundSystem] Failed to load: ${path}`);

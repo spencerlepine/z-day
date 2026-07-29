@@ -51,6 +51,7 @@
  *    tile's `solid` flag, so no GID list needs maintaining by hand.
  */
 import { Assets, Rectangle, Texture } from 'pixi.js';
+import { resolveAssetPath } from '../utils/assetPath';
 
 interface TilesetDef {
   name: string;
@@ -133,7 +134,7 @@ export class TilesetSystem {
    * by the glob above are appended, so they need no entry in `tilesets.json`.
    */
   async loadRegistry(registryPath: string): Promise<void> {
-    const response = await fetch(registryPath);
+    const response = await fetch(resolveAssetPath(registryPath));
     const data: { tilesets: TilesetDef[] } = await response.json();
 
     const objectSheets = Object.values(OBJECT_SHEET_MODULES).map((mod) =>
@@ -167,7 +168,7 @@ export class TilesetSystem {
   }
 
   private async loadOne(def: TilesetDef): Promise<void> {
-    const texture = await Assets.load(def.image);
+    const texture = await Assets.load(resolveAssetPath(def.image));
     texture.source.scaleMode = 'nearest';
 
     this.loaded.set(def.name, {

@@ -10,6 +10,7 @@
  * Calling update() advances the frame based on elapsed dt and frameDuration.
  */
 import { Assets, Spritesheet, Texture } from 'pixi.js';
+import { resolveAssetPath } from '../utils/assetPath';
 
 /**
  * Seconds each animation frame is held — the global playback speed for every
@@ -32,11 +33,11 @@ export class AnimationSystem {
 
   /** Loads a spritesheet + JSON atlas pair and registers it under `name`. */
   async load(name: string, jsonPath: string) {
-    const response = await fetch(jsonPath);
+    const response = await fetch(resolveAssetPath(jsonPath));
     const data = await response.json();
 
     const imagePath = jsonPath.replace(/[^/]+$/, data.meta.image);
-    const texture = await Assets.load(imagePath);
+    const texture = await Assets.load(resolveAssetPath(imagePath));
     texture.source.scaleMode = 'nearest';
 
     const sheet = new Spritesheet(texture, data);

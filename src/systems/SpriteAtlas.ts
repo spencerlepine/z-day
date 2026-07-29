@@ -11,6 +11,7 @@
  * reference art by frame name rather than by file path.
  */
 import { Assets, Rectangle, Texture } from 'pixi.js';
+import { resolveAssetPath } from '../utils/assetPath';
 
 interface FrameDef {
   x: number;
@@ -71,7 +72,7 @@ class SpriteAtlasManager {
     if (loading) return loading;
 
     const def = this.data!.sheets[sheetKey];
-    const promise = Assets.load(def.image).then((tex: Texture) => {
+    const promise = Assets.load(resolveAssetPath(def.image)).then((tex: Texture) => {
       tex.source.scaleMode = 'nearest';
       this.sheetTextures.set(sheetKey, tex);
       this.loadingSheets.delete(sheetKey);

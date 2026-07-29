@@ -6,6 +6,7 @@
  * visited rooms — no composite PNG is served to the client.
  */
 import { Difficulty } from '../entities/EnemyTypes';
+import { resolveAssetPath } from '../utils/assetPath';
 
 export { Difficulty };
 
@@ -40,7 +41,7 @@ let cachedManifest: MinimapManifest | null = null;
 
 export async function loadMinimapManifest(): Promise<MinimapManifest> {
   if (cachedManifest) return cachedManifest;
-  const response = await fetch('/maps/world-minimap.json');
+  const response = await fetch(resolveAssetPath('/maps/world-minimap.json'));
   cachedManifest = await response.json();
   return cachedManifest!;
 }

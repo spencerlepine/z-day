@@ -14,6 +14,7 @@
 import { Howl } from 'howler';
 import { debugRuntime, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
 import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
+import { resolveAssetPath } from '../utils/assetPath';
 
 /** Higher priority wins the music layer; a track only plays if nothing above it is active. */
 export enum MusicPriority {
@@ -177,7 +178,7 @@ export class MusicSystem {
     const path = this.ambientSounds[Math.floor(Math.random() * this.ambientSounds.length)];
     debugRuntime.log(`[MusicSystem] Playing ambient sound: ${path}`);
     const howl = new Howl({
-      src: [path],
+      src: [resolveAssetPath(path)],
       volume: AMBIENT_VOLUME,
       loop: false,
     });
@@ -240,7 +241,7 @@ export class MusicSystem {
     let howl = this.cache.get(path);
     if (!howl) {
       howl = new Howl({
-        src: [path],
+        src: [resolveAssetPath(path)],
         volume: 0,
         loop: true,
         onloaderror: () => {

@@ -12,6 +12,7 @@ import { Input } from '../components/Input';
 import { Physics } from '../components/Physics';
 import {
   DEBUG_MODE,
+  debugRuntime,
   HEALTH_BAR_COLORS,
   HEALTH_BAR_VISIBLE_DURATION,
   SMOOTH_CAMERA,
@@ -113,12 +114,14 @@ export class PlayerSystem {
       this.debugBox = new Graphics();
       this.debugBox.rect(0, 0, this.hitboxW * this.scale, this.hitboxH * this.scale).stroke({ color: 0xff0000, width: 1 });
       stage.addChild(this.debugBox);
+      debugRuntime.register(this.debugBox);
 
       const attackRadiusPx = PLAYER_STATS.attackRadius * TILE_SIZE * this.scale;
       this.debugAttackRadius = new Graphics();
       this.debugAttackRadius.circle(this.hitboxW * this.scale / 2, this.hitboxH * this.scale / 2, attackRadiusPx);
       this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
       stage.addChild(this.debugAttackRadius);
+      debugRuntime.register(this.debugAttackRadius);
     }
 
     this.healthBar = new Graphics();

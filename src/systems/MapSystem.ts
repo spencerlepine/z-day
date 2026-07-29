@@ -26,9 +26,10 @@
  * Tile IDs resolve to spritesheet regions arithmetically via TilesetSystem —
  * there is no per-tile atlas JSON to maintain.
  */
-import { Container, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
 import { Difficulty } from '../entities/EnemyTypes';
 import { MapInteractable } from '../entities/InteractableRegistry';
+import { debugRuntime } from '../constants';
 import { TilesetSystem } from './TilesetSystem';
 
 export interface MapLayer {
@@ -180,6 +181,16 @@ export class MapSystem {
     chunk.layers.forEach((layer, index) => {
       this.buildTileLayer(index === 0 ? groundContainer : overContainer, layer.data, chunk);
     });
+  }
+
+  /** Draws solid-tile collider rects into `g` for debug visualization. */
+  drawDebugColliders(g: Graphics, chunk: MapChunk) {
+    g.clear();
+    g.visible = debugRuntime.overlayEnabled;
+    if (!debugRuntime.overlayEnabled) return;
+    for (const c of this.getColliders(chunk)) {
+      g.rect(c.x, c.y, c.width, c.height).stroke({ color: 0xffff00, width: 1, alpha: 0.5 });
+    }
   }
 
   private buildTileLayer(container: Container, data: number[], chunk: MapChunk) {

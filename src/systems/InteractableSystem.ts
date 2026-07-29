@@ -7,11 +7,11 @@
  *  - Explosives ignore `minState` and can fully destroy
  *  - Only impacted objects are stored in gameStore; intact = default from map JSON
  */
-import { Container, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { Action, Input } from '../components/Input';
 import { AABB } from '../components/Physics';
-import { DEBUG_MODE, TILE_SIZE } from '../constants';
+import { DEBUG_MODE, debugRuntime, TILE_SIZE } from '../constants';
 import { Direction } from '../entities/Enemy';
 import { DestroyedBehavior, InteractAction, INTERACTABLE_DEFS, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
@@ -55,6 +55,7 @@ export class InteractableSystem {
   private cachedColliders: AABB[] = [];
   private cachedDoors: { x: number; y: number; destination: string }[] = [];
   private dirty = true;
+  private debugGraphics: Graphics | null = null;
   private textureCache = new Map<string, Texture>();
   private getFacing: (() => Direction) | null = null;
   private onDialog: ((pages: string[], image?: string) => void) | null = null;
@@ -64,6 +65,11 @@ export class InteractableSystem {
     this.input = input;
     this.soundSystem = soundSystem;
     this.itemSystem = itemSystem;
+    if (DEBUG_MODE) {
+      this.debugGraphics = new Graphics();
+      this.worldContainer.addChild(this.debugGraphics);
+      debugRuntime.register(this.debugGraphics);
+    }
   }
 
   setCamera(camera: Camera) {
@@ -77,6 +83,44 @@ export class InteractableSystem {
 
   setOnDialog(cb: (pages: string[], image?: string) => void) {
     this.onDialog = cb;
+  }
+
+  /** Returns true if the player is within interact range of an ATTACK-action interactable. */
+  isPlayerNearAttackInteractable(): boolean {
+    const state = gameStore.getState();
+    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+
+    for (const entry of this.active) {
+      if (entry.state !== MapObjectState.INTACT) continue;
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      if (def.interactAction !== InteractAction.ATTACK && def.interactAction !== InteractAction.DIALOG) continue;
+
+      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
+      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
+      const dx = entityCX - playerCX;
+      const dy = entityCY - playerCY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      const radius = def.narrowInteract
+        ? NARROW_INTERACT_RADIUS
+        : def.interactAction === InteractAction.ATTACK
+          ? PLAYER_STATS.attackRadius * TILE_SIZE
+          : INTERACT_RADIUS;
+
+      if (dist > radius) continue;
+
+      if (def.narrowInteract && this.getFacing) {
+        const facing = this.getFacing();
+        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
+        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
+        const dot = dx * facingDx + dy * facingDy;
+        if (dot <= 0) continue;
+      }
+
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -118,6 +162,7 @@ export class InteractableSystem {
     }
     this.active = [];
     this.dirty = true;
+    if (this.debugGraphics) this.debugGraphics.clear();
   }
 
   /** Solid boxes for currently-blocking objects; recomputed only when state changes. */
@@ -344,6 +389,16 @@ export class InteractableSystem {
       });
     }
     this.dirty = false;
+
+    if (this.debugGraphics) {
+      this.debugGraphics.clear();
+      this.debugGraphics.visible = debugRuntime.overlayEnabled;
+      if (debugRuntime.overlayEnabled) {
+        for (const c of this.cachedColliders) {
+          this.debugGraphics.rect(c.x, c.y, c.width, c.height).stroke({ color: 0x00ffff, width: 1, alpha: 0.8 });
+        }
+      }
+    }
   }
 
   private async loadSpriteTexture(frameName: string, sprite: Sprite) {

@@ -17,7 +17,7 @@
  * positions — so with the slot cursor parked on armor, a weapon equip lands in whatever
  * weapon slot was last active.
  */
-import { Action, Input, getKeyForAction } from '../components/Input';
+import { Action, getKeyForAction, Input } from '../components/Input';
 import { DEBUG_MODE } from '../constants';
 import { ITEM_REGISTRY, Rarity, WeaponType } from '../entities/ItemRegistry';
 import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
@@ -435,7 +435,7 @@ export class InventoryMenu {
         align-items: flex-start;
         margin-left: 8px;
         background: #181818 url(/sprites/ui/tactical-background-tile.png) repeat;
-        background-size: 37px 30px;
+        background-size: 100px 100px;
         image-rendering: pixelated;
         border: 2px solid #1b1406;
         outline: 3px solid #464030;

@@ -22,7 +22,7 @@ import { Camera } from '../components/Camera';
 import { spriteAtlas } from './SpriteAtlas';
 import { ThrowType } from '../entities/ItemRegistry';
 import { EnemyState } from '../entities/Enemy';
-import { DEBUG_MODE, TILE_SIZE } from '../constants';
+import { DEBUG_MODE, debugRuntime, TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
@@ -270,7 +270,7 @@ export class ThrowableSystem {
   clearAll() {
     for (const e of this.entities) {
       e.sprite.parent?.removeChild(e.sprite);
-      if (e.debugCircle) this.worldContainer.removeChild(e.debugCircle);
+      if (e.debugCircle) { this.worldContainer.removeChild(e.debugCircle); debugRuntime.deregister(e.debugCircle); }
     }
     this.entities = [];
   }
@@ -542,6 +542,7 @@ export class ThrowableSystem {
 
     if (e.debugCircle) {
       this.worldContainer.removeChild(e.debugCircle);
+      debugRuntime.deregister(e.debugCircle);
       e.debugCircle = null;
     }
   }
@@ -610,13 +611,16 @@ export class ThrowableSystem {
   private showDebugRadius(e: ThrowableEntity, radius: number, color: number) {
     if (e.debugCircle) {
       this.worldContainer.removeChild(e.debugCircle);
+      debugRuntime.deregister(e.debugCircle);
     }
     const g = new Graphics();
     g.circle(0, 0, radius);
     g.stroke({ color, width: 0.5, alpha: 0.4 });
     g.x = e.x;
     g.y = e.y;
+    g.visible = debugRuntime.overlayEnabled;
     this.worldContainer.addChild(g);
+    debugRuntime.register(g);
     e.debugCircle = g;
   }
 
@@ -643,7 +647,7 @@ export class ThrowableSystem {
   private removeEntity(index: number) {
     const e = this.entities[index];
     e.sprite.parent?.removeChild(e.sprite);
-    if (e.debugCircle) this.worldContainer.removeChild(e.debugCircle);
+    if (e.debugCircle) { this.worldContainer.removeChild(e.debugCircle); debugRuntime.deregister(e.debugCircle); }
     this.entities.splice(index, 1);
   }
 }

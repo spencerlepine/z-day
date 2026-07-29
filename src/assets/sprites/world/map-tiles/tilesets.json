@@ -49,6 +49,56 @@
       "rows": 1,
       "firstgid": 3045,
       "solid": []
+    },
+    {
+      "name": "grass",
+      "image": "/sprites/world/map-tiles/grass.png",
+      "tileWidth": 64,
+      "tileHeight": 64,
+      "columns": 1,
+      "rows": 1,
+      "firstgid": 3201,
+      "solid": []
+    },
+    {
+      "name": "dirt",
+      "image": "/sprites/world/map-tiles/dirt.png",
+      "tileWidth": 64,
+      "tileHeight": 64,
+      "columns": 1,
+      "rows": 1,
+      "firstgid": 3202,
+      "solid": []
+    },
+    {
+      "name": "gravel",
+      "image": "/sprites/world/map-tiles/gravel.png",
+      "tileWidth": 64,
+      "tileHeight": 64,
+      "columns": 1,
+      "rows": 1,
+      "firstgid": 3203,
+      "solid": []
+    },
+    {
+      "name": "stone-wall",
+      "image": "/sprites/world/map-tiles/stone-wall.png",
+      "tileWidth": 64,
+      "tileHeight": 64,
+      "columns": 1,
+      "rows": 1,
+      "firstgid": 3204,
+      "solid": [3204]
+    },
+    {
+      "name": "rocks",
+      "image": "/sprites/world/map-tiles/rocks.png",
+      "tileWidth": 64,
+      "tileHeight": 64,
+      "columns": 1,
+      "rows": 1,
+      "firstgid": 3205,
+      "solid": []
     }
   ]
 }

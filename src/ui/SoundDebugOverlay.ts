@@ -6,6 +6,8 @@
  * Rows occupy fixed slots so entries don't jump around as others expire; once every
  * slot is taken, further sounds are simply not shown.
  */
+import { debugRuntime } from '../constants';
+
 export class SoundDebugOverlay {
   private static container: HTMLDivElement | null = null;
   private static occupiedSlots = new Set<number>();
@@ -40,8 +42,9 @@ export class SoundDebugOverlay {
     return -1;
   }
 
-  /** Displays a sound's filename for `durationMs`. No-ops if every row is occupied. */
+  /** Displays a sound's filename for `durationMs`. No-ops if every row is occupied or overlay is off. */
   static show(path: string, durationMs: number): void {
+    if (!debugRuntime.overlayEnabled) return;
     const slot = this.nextFreeSlot();
     if (slot === -1) return;
 

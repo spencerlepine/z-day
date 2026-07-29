@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { RenderSystem } from './systems/RenderSystem';
 import { TilesetSystem } from './systems/TilesetSystem';
 import { MapSystem } from './systems/MapSystem';
@@ -23,7 +23,7 @@ import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
 import { gameStore } from './state/gameStore';
-import { DEBUG_MODE, SCALE, TILE_SIZE } from './constants';
+import { DEBUG_MODE, debugRuntime, SCALE, TILE_SIZE } from './constants';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 import { spriteAtlas } from './systems/SpriteAtlas';
 import { initMobileTouchOverlay } from './ui/MobileTouchOverlay';
@@ -35,6 +35,7 @@ import { SettingsUI } from './ui/SettingsUI';
 import { PauseUI, PauseAction } from './ui/PauseUI';
 import { DeathUI } from './ui/DeathUI';
 import { DialogUI } from './ui/DialogUI';
+import { DebugHud } from './ui/DebugHud';
 
 /** Menu open/close sounds for the inventory and map overlays. */
 const INVENTORY_OPEN_SOUND = '/sfx/interface/inventory-open.wav';
@@ -173,8 +174,15 @@ async function bootGame() {
   worldContainer.addChild(effectsLayer);
   worldContainer.addChild(wallLayer);
 
+  const debugTileColliders = DEBUG_MODE ? new Graphics() : null;
+  if (debugTileColliders) {
+    worldContainer.addChild(debugTileColliders);
+    debugRuntime.register(debugTileColliders);
+  }
+
   if (chunk) {
     tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer);
+    if (debugTileColliders) mapSystem.drawDebugColliders(debugTileColliders, chunk);
     musicSystem.playMusic(chunk.ambientMusic ?? null);
     musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
   }
@@ -216,6 +224,7 @@ async function bootGame() {
     if (currentChunk) enemySystem.spawnForChunk(currentChunk);
   }, worldContainer);
   combatSystem.setPlayerSystem(playerSystem);
+  combatSystem.setInteractableSystem(interactableSystem);
 
   const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, enemySystem, itemSystem, soundSystem, animationSystem);
   throwableSystem.setEffectsLayer(effectsLayer);
@@ -256,6 +265,10 @@ async function bootGame() {
   let paused = false;
   let dead = false;
   let dialogOpen = false;
+
+  if (DEBUG_MODE) {
+    settingsScreen.setOnDebugToggle((enabled) => debugRuntime.setOverlay(enabled));
+  }
 
   interactableSystem.setOnDialog((pages, image) => {
     dialogOpen = true;
@@ -358,6 +371,7 @@ async function bootGame() {
    * simulation.
    */
   function gameLoop(now: number) {
+    DebugHud.update(now);
     // If we're on a non-game screen, keep the loop alive but skip everything
     const activeScreen = screenManager.getActive();
     if (activeScreen === ScreenId.TITLE || activeScreen === ScreenId.LOAD_GAME || activeScreen === ScreenId.GUIDE || activeScreen === ScreenId.SETTINGS) {
@@ -546,6 +560,7 @@ async function bootGame() {
               const newChunk = await mapSystem.loadChunk(mapId);
               if (!newChunk) return undefined;
               tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer);
+              if (debugTileColliders) mapSystem.drawDebugColliders(debugTileColliders, newChunk);
               if (newChunk.interactables) {
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
               }

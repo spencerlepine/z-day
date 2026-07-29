@@ -385,7 +385,7 @@ function buildPortraitOverlay(): HTMLElement {
     z-index: 9999;
     pointer-events: none;
     background: #1a1a1a url(/sprites/ui/tactical-background-tile.png) repeat;
-    background-size: 37px 30px;
+    background-size: 100px 100px;
     image-rendering: pixelated;
     user-select: none;
     -webkit-user-select: none;

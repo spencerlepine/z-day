@@ -17,7 +17,7 @@
  */
 import { Container, Graphics } from 'pixi.js';
 import { Action, Input } from '../components/Input';
-import { DEBUG_MODE, TILE_SIZE } from '../constants';
+import { DEBUG_MODE, debugRuntime, TILE_SIZE } from '../constants';
 import { ITEM_REGISTRY, ItemId, WeaponType, ThrowType } from '../entities/ItemRegistry';
 import { Enemy, EnemyState } from '../entities/Enemy';
 import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
@@ -30,6 +30,7 @@ import { ItemSystem } from './ItemSystem';
 import { MapSystem } from './MapSystem';
 import { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
+import { InteractableSystem } from './InteractableSystem';
 import { ThrowableSystem } from './ThrowableSystem';
 
 /**
@@ -89,6 +90,7 @@ export class CombatSystem {
   private throwableSystem: ThrowableSystem | null = null;
   private bloodSystem: BloodSystem | null = null;
   private dustSystem: DustSystem | null = null;
+  private interactableSystem: InteractableSystem | null = null;
 
   private worldContainer: Container;
   private debugRangeCircle: Graphics | null = null;
@@ -125,10 +127,12 @@ export class CombatSystem {
     if (DEBUG_MODE) {
       this.debugRangeCircle = new Graphics();
       this.worldContainer.addChild(this.debugRangeCircle);
+      debugRuntime.register(this.debugRangeCircle);
 
       this.debugRayLine = new Graphics();
       this.debugRayLine.visible = false;
       this.worldContainer.addChild(this.debugRayLine);
+      debugRuntime.register(this.debugRayLine);
     }
   }
 
@@ -142,6 +146,10 @@ export class CombatSystem {
 
   setBloodSystem(bloodSystem: BloodSystem) {
     this.bloodSystem = bloodSystem;
+  }
+
+  setInteractableSystem(interactableSystem: InteractableSystem) {
+    this.interactableSystem = interactableSystem;
   }
 
   setDustSystem(dustSystem: DustSystem) {
@@ -202,7 +210,9 @@ export class CombatSystem {
     }
 
     if (this.input.isActive(Action.ATTACK) && this.attackCooldownTimer <= 0 && !this.isAttacking) {
-      this.performPlayerAttack();
+      if (!this.interactableSystem?.isPlayerNearAttackInteractable()) {
+        this.performPlayerAttack();
+      }
     }
 
     this.updateTracers(dt);
@@ -235,7 +245,7 @@ export class CombatSystem {
       this.debugRangeCircle!.clear();
       this.debugRangeCircle!.circle(playerCX, playerCY, rangePx);
       this.debugRangeCircle!.stroke({ color: 0x00ffff, width: 0.5, alpha: 0.3 });
-      this.debugRangeCircle!.visible = true;
+      this.debugRangeCircle!.visible = debugRuntime.overlayEnabled;
     } else {
       if (this.debugRangeCircle) this.debugRangeCircle.visible = false;
     }
@@ -581,7 +591,7 @@ export class CombatSystem {
     this.debugRayLine!.clear();
     this.debugRayLine!.circle(endX, endY, 2);
     this.debugRayLine!.fill({ color: 0xff0000, alpha: 1 });
-    this.debugRayLine!.visible = true;
+    this.debugRayLine!.visible = debugRuntime.overlayEnabled;
     this.debugRayLine!.alpha = 1;
     this.rayLineFadeTimer = DEBUG_RAY_FADE_DURATION;
   }

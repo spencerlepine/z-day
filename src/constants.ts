@@ -12,7 +12,24 @@ export const TILE_SIZE = 16;
 /** Integer zoom applied to the world container — 1 art pixel becomes SCALE screen pixels. */
 export const SCALE = 2;
 /** Enables `[DEBUG]` console logging, hitbox/radius overlays, and the sound overlay. */
-export const DEBUG_MODE = true;
+export const DEBUG_MODE = false;
+
+/** Runtime-mutable debug overlay toggle. Seeded from DEBUG_MODE; toggled via Settings. */
+export const debugRuntime = {
+  overlayEnabled: DEBUG_MODE,
+  _graphics: new Set<{ visible: boolean }>(),
+
+  register(g: { visible: boolean }) {
+    this._graphics.add(g);
+  },
+  deregister(g: { visible: boolean }) {
+    this._graphics.delete(g);
+  },
+  setOverlay(enabled: boolean) {
+    this.overlayEnabled = enabled;
+    for (const g of this._graphics) g.visible = enabled;
+  },
+};
 
 // Smooth camera follow — when true, the camera eases toward the player instead of
 // snapping 1:1, giving a short "catch-up" buffer where the player can start moving

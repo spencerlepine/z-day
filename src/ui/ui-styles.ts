@@ -42,7 +42,7 @@ export function injectSharedUIStyles() {
     }
     .ui-panel {
       background: #0a0a0a url(/sprites/ui/tactical-background-tile.png) repeat;
-      background-size: 37px 30px;
+      background-size: 100px 100px;
       image-rendering: pixelated;
     }
     .ui-heading {

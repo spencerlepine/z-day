@@ -39,6 +39,7 @@ import { findPath } from '../components/Pathfinding';
 import { gameStore } from '../state/gameStore';
 import {
   DEBUG_MODE,
+  debugRuntime,
   HEALTH_BAR_COLORS,
   TILE_SIZE,
 } from '../constants';
@@ -229,6 +230,7 @@ export class EnemySystem {
       enemy.debugRadius.x = enemy.x;
       enemy.debugRadius.y = enemy.y;
       this.worldContainer.addChild(enemy.debugRadius);
+      debugRuntime.register(enemy.debugRadius);
 
       enemy.debugBox = new Graphics();
       enemy.debugBox.rect(0, 0, enemy.hitboxW, enemy.hitboxH);
@@ -236,6 +238,7 @@ export class EnemySystem {
       enemy.debugBox.x = enemy.x;
       enemy.debugBox.y = enemy.y;
       this.worldContainer.addChild(enemy.debugBox);
+      debugRuntime.register(enemy.debugBox);
     }
 
     enemy.healthBar = new Graphics();
@@ -250,8 +253,8 @@ export class EnemySystem {
   clearAll() {
     for (const enemy of this.enemies) {
       this.worldContainer.removeChild(enemy.sprite);
-      if (enemy.debugBox) this.worldContainer.removeChild(enemy.debugBox);
-      if (enemy.debugRadius) this.worldContainer.removeChild(enemy.debugRadius);
+      if (enemy.debugBox) { this.worldContainer.removeChild(enemy.debugBox); debugRuntime.deregister(enemy.debugBox); }
+      if (enemy.debugRadius) { this.worldContainer.removeChild(enemy.debugRadius); debugRuntime.deregister(enemy.debugRadius); }
       this.worldContainer.removeChild(enemy.healthBar);
     }
     this.enemies = [];
@@ -522,8 +525,8 @@ export class EnemySystem {
     const enemy = this.enemies[index];
     this.soundSystem.playAt(enemy.typeDef.sounds.deathSound, enemy.centerX, enemy.centerY);
     this.worldContainer.removeChild(enemy.sprite);
-    if (enemy.debugBox) this.worldContainer.removeChild(enemy.debugBox);
-    if (enemy.debugRadius) this.worldContainer.removeChild(enemy.debugRadius);
+    if (enemy.debugBox) { this.worldContainer.removeChild(enemy.debugBox); debugRuntime.deregister(enemy.debugBox); }
+    if (enemy.debugRadius) { this.worldContainer.removeChild(enemy.debugRadius); debugRuntime.deregister(enemy.debugRadius); }
     this.worldContainer.removeChild(enemy.healthBar);
     this.enemies.splice(index, 1);
     return enemy;

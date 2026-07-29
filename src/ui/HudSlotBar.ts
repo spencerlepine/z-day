@@ -8,13 +8,13 @@
  * Also owns the gameplay-mode consume action, healing the player and showing the
  * floating heal amount.
  */
-import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
-import { ITEM_REGISTRY, WeaponType } from '../entities/ItemRegistry';
 import { Action, Input, InputMode } from '../components/Input';
-import { SoundSystem } from '../systems/SoundSystem';
-import { ItemSystem } from '../systems/ItemSystem';
-import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { debugRuntime } from '../constants';
+import { ITEM_REGISTRY, WeaponType } from '../entities/ItemRegistry';
+import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
+import { ItemSystem } from '../systems/ItemSystem';
+import { SoundSystem } from '../systems/SoundSystem';
+import { spriteIconHtml } from '../systems/SpriteAtlas';
 
 /** Milliseconds each floating popup stays on screen; must match its CSS animation. */
 const HEAL_POPUP_DURATION_MS = 800;
@@ -48,7 +48,7 @@ export function showHealPopup(amount: number) {
 /** Guard so overlapping warnings don't stack into an unreadable pile. */
 let warningPopupActive = false;
 
-/** Shows a transient centered warning (blocked interaction, full inventory, …). */
+/** Shows a transient speech-bubble warning above the player's head. */
 export function showWarningPopup(message: string) {
   if (warningPopupActive) return;
   warningPopupActive = true;
@@ -56,20 +56,47 @@ export function showWarningPopup(message: string) {
   el.textContent = message;
   el.style.cssText = `
     position: fixed;
-    top: 42%;
+    top: 44%;
     left: 50%;
-    transform: translate(-50%, 0);
+    transform: translate(-50%, -100%);
     font-family: var(--font-game);
     font-size: 14px;
     font-weight: bold;
-    color: #ccc;
-    background: rgba(0, 0, 0, 0.7);
+    color: #000;
+    background: #fff;
     padding: 4px 10px;
-    border: 1px solid #555;
+    border: 2px solid #aaa;
+    border-radius: 4px;
     pointer-events: none;
     z-index: 300;
     animation: warn-float 1.2s ease-out forwards;
   `;
+  const triangleBorder = document.createElement('div');
+  triangleBorder.style.cssText = `
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid #aaa;
+  `;
+  el.appendChild(triangleBorder);
+  const triangle = document.createElement('div');
+  triangle.style.cssText = `
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid #fff;
+  `;
+  el.appendChild(triangle);
   (document.getElementById('game-container') || document.body).appendChild(el);
   setTimeout(() => { el.remove(); warningPopupActive = false; }, WARNING_POPUP_DURATION_MS);
 }
@@ -83,9 +110,9 @@ if (!document.getElementById('heal-float-style')) {
       100% { opacity: 0; transform: translate(-50%, -30px); }
     }
     @keyframes warn-float {
-      0% { opacity: 1; transform: translate(-50%, 0); }
-      70% { opacity: 1; transform: translate(-50%, -10px); }
-      100% { opacity: 0; transform: translate(-50%, -20px); }
+      0% { opacity: 1; transform: translate(-50%, -100%); }
+      70% { opacity: 1; transform: translate(-50%, calc(-100% - 3px)); }
+      100% { opacity: 0; transform: translate(-50%, calc(-100% - 3px)); }
     }
   `;
   document.head.appendChild(style);

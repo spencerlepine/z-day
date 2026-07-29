@@ -58,6 +58,9 @@ const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.M4A4, ItemId.SHOTGUN, It
 
 export const DEFAULT_GAME_STATE = {
   version: GAME_VERSION,
+  masterVolume: 1.0,
+  screenShake: true,
+  debugOverlay: false,
   health: PLAYER_STATS.health,
   maxHealth: PLAYER_STATS.health,
   // currentMap: 'test_map_0_1', // TODO-DEV-TESTING
@@ -89,6 +92,9 @@ export enum MapObjectState {
 
 export interface GameState {
   version: string;
+  masterVolume: number;
+  screenShake: boolean;
+  debugOverlay: boolean;
   health: number;
   maxHealth: number;
   currentMap: string;
@@ -127,6 +133,9 @@ export interface GameState {
   getPlacedObjectsForMap: (mapId: string) => PlacedObject[];
   damageMapObject: (mapId: string, entityId: string, damage: number, maxDurability: number) => MapObjectState;
   getMapObjectState: (mapId: string, entityId: string) => MapObjectState;
+  setMasterVolume: (v: number) => void;
+  setScreenShake: (v: boolean) => void;
+  setDebugOverlay: (v: boolean) => void;
   touchSaveTimestamp: () => void;
   clearSave: () => void;
 }
@@ -395,6 +404,10 @@ export const gameStore = createStore<GameState>()(
       getMapObjectState: (mapId, entityId) => {
         return get().mapObjectStates[mapId]?.[entityId] ?? MapObjectState.INTACT;
       },
+
+      setMasterVolume: (v) => set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
+      setScreenShake: (v) => set({ screenShake: v }),
+      setDebugOverlay: (v) => set({ debugOverlay: v }),
 
       touchSaveTimestamp: () => {
         set({ lastSaveTimestamp: Date.now() });

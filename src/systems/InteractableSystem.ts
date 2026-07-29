@@ -11,11 +11,11 @@ import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { Action, Input } from '../components/Input';
 import { AABB } from '../components/Physics';
-import { DEBUG_MODE, debugRuntime, TILE_SIZE } from '../constants';
+import { debugRuntime, TILE_SIZE } from '../constants';
 import { Direction } from '../entities/Enemy';
-import { DestroyedBehavior, InteractAction, INTERACTABLE_DEFS, InteractableDef, MapInteractable } from '../entities/InteractableRegistry';
+import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
-import { MapObjectState, gameStore } from '../state/gameStore';
+import { gameStore, MapObjectState } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
 import { ItemSystem } from './ItemSystem';
 import { SoundSystem } from './SoundSystem';
@@ -282,7 +282,7 @@ export class InteractableSystem {
         const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
         if (requiresKey) {
           if (!state.hasItem(requiresKey)) {
-            showWarningPopup(def.unableToInteractText ?? 'Needs a key');
+            showWarningPopup(def.unableToInteractText ?? '???');
             this.soundSystem.play(INTERACT_BLOCKED_SOUND);
             continue;
           }

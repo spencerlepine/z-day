@@ -24,7 +24,7 @@ import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
 import { gameStore } from './state/gameStore';
-import { DEBUG_MODE, debugRuntime, SCALE, TILE_SIZE } from './constants';
+import { DEBUG_MODE, debugRuntime, setScreenShakeEnabled, SCALE, TILE_SIZE } from './constants';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 import { spriteAtlas } from './systems/SpriteAtlas';
 import { initMobileTouchOverlay } from './ui/MobileTouchOverlay';
@@ -116,6 +116,10 @@ function showTitleScreen() {
     loadingScreen.classList.add('hidden');
     setTimeout(() => loadingScreen.remove(), LOADING_SCREEN_FADE_MS);
   }
+  const { masterVolume, screenShake, debugOverlay } = gameStore.getState();
+  Howler.volume(masterVolume);
+  setScreenShakeEnabled(screenShake);
+  debugRuntime.setOverlay(debugOverlay);
   screenManager.switchTo(ScreenId.TITLE);
 }
 

@@ -127,7 +127,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
-    unableToInteractText: 'Requires crowbar',
+    unableToInteractText: 'Equip a crowbar',
     sprites: {
       [MapObjectState.INTACT]: 'metal-door-closed',
       [MapObjectState.DAMAGED]: 'metal-door-open',
@@ -146,7 +146,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresKey: ItemId.DOOR_KEY,
     interactAction: InteractAction.CONSUME,
     hintLabel: 'to open',
-    unableToInteractText: 'Needs a key',
+    unableToInteractText: 'I need a key',
     sprites: {
       [MapObjectState.INTACT]: 'industrial-door-closed',
       [MapObjectState.DAMAGED]: 'industrial-door-open',
@@ -181,7 +181,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
-    unableToInteractText: 'Requires crowbar',
+    unableToInteractText: 'Equip a crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
       { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
@@ -226,7 +226,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
-    unableToInteractText: 'Requires crowbar',
+    unableToInteractText: 'Equip a crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 5, maxQuantity: 15 },
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
@@ -271,7 +271,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
-    unableToInteractText: 'Requires crowbar',
+    unableToInteractText: 'Equip a crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 25 },
       { itemId: ItemId.AMMO_12G, chance: 0.5, minQuantity: 4, maxQuantity: 10 },
@@ -297,7 +297,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to cut',
-    unableToInteractText: 'Requires wire cutters',
+    unableToInteractText: 'Equip wire cutters',
     narrowInteract: true,
     sprites: {
       [MapObjectState.INTACT]: 'fence-gate-closed',

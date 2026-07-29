@@ -102,6 +102,7 @@ export enum EnemyType {
   SHAMBLER = 'shambler',
   BLOATER = 'bloater',
   REVENANT = 'revenant',
+  SPRINTER = 'sprinter',
 }
 
 /** Item quality tier — drives loot roll weighting and the inventory outline color. */
@@ -144,6 +145,14 @@ export interface EnemyTypeDef {
   lootTable: LootTableEntry[];
   maxDrops: number;
   grenadeConfig?: EnemyGrenadeConfig;
+  /** If true, enemy only uses ranged attacks and stops at throwRange instead of melee attackRadius. */
+  rangedOnly?: boolean;
+  /** If true, enemy never attacks — charges toward player, stops short, pauses, then flees. */
+  passive?: boolean;
+  /** Tiles away from player where a passive enemy stops its charge. */
+  passiveStopDistance?: number;
+  /** Seconds the passive enemy pauses before fleeing. */
+  passivePauseDuration?: number;
 }
 
 export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
@@ -200,6 +209,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE],
     maxDrops: 3,
+    rangedOnly: true,
     grenadeConfig: {
       initialCount: 99,
       throwIntervalMin: 3,
@@ -239,6 +249,36 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.LEGENDARY, Rarity.EPIC],
     maxDrops: 5,
   },
+  [EnemyType.SPRINTER]: {
+    sprite: '/sprites/entities/enemy/shambler/',
+    attackSprite: '/sprites/entities/enemy/shambler/16x16 Attack-Sheet.png',
+    sounds: {
+      attackSound: '/sfx/battle/punch1.wav',
+      hurtSound: '/sfx/misc/human-injured1.wav',
+      deathSound: '/sfx/misc/human-injured5.wav',
+      spawnSound: '/sfx/misc/human-breath1.wav',
+      walkSound: '/sfx/misc/footstep-twigs.wav',
+      idleSound: '/sfx/misc/human-breath2.wav',
+      idleSoundInterval: [3, 6],
+    },
+    stats: {
+      health: 30,
+      attack: 0,
+      speed: 3.0,
+      attackRadius: 1.0,
+      attackCooldown: 1.0,
+      awarenessRadius: 6,
+      hitboxW: 12,
+      hitboxH: 14,
+      hitboxOffsetX: 6,
+      hitboxOffsetY: 9,
+    },
+    lootTable: [Rarity.COMMON, Rarity.RARE],
+    maxDrops: 1,
+    passive: true,
+    passiveStopDistance: 2.5,
+    passivePauseDuration: 1.5,
+  },
 };
 
 /**
@@ -246,8 +286,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
  * Weights should sum to ~1.0 across all types.
  */
 export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
-  { type: EnemyType.SHAMBLER, weight: 0.6 },
-  { type: EnemyType.BLOATER, weight: 0.3 },
+  { type: EnemyType.SHAMBLER, weight: 0.5 },
+  { type: EnemyType.BLOATER, weight: 0.25 },
+  { type: EnemyType.SPRINTER, weight: 0.15 },
   { type: EnemyType.REVENANT, weight: 0.1 },
 ];
 

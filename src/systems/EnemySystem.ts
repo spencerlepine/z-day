@@ -346,6 +346,9 @@ export class EnemySystem {
         case EnemyState.ATTACK:
           this.updateAttack(enemy, dt, playerCX, playerCY);
           break;
+        case EnemyState.FLEE:
+          this.updateFlee(enemy, dt, colliders);
+          break;
       }
 
       enemy.updateFlash(dt);
@@ -395,6 +398,17 @@ export class EnemySystem {
   }
 
   private updateIdle(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
+    if (enemy.fleeTimer > 0) {
+      enemy.fleeTimer -= dt;
+      this.playDirectionalAnimation(enemy, 'idle', dt);
+      if (enemy.fleeTimer <= 0) {
+        this.pickFleeDirection(enemy);
+        enemy.fleeTimer = 0;
+        this.transition(enemy, EnemyState.FLEE);
+      }
+      return;
+    }
+
     if (!this.playerDead) {
       const dist = this.distTo(enemy, playerCX, playerCY);
       const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
@@ -446,9 +460,21 @@ export class EnemySystem {
 
   private updateChase(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
     const dist = this.distTo(enemy, playerCX, playerCY);
-    const attackRange = enemy.typeDef.stats.attackRadius * TILE_SIZE;
+    const isRangedOnly = enemy.typeDef.rangedOnly && enemy.typeDef.grenadeConfig;
+    const isPassive = enemy.typeDef.passive;
+    const stopRange = isPassive
+      ? (enemy.typeDef.passiveStopDistance ?? 2.5) * TILE_SIZE
+      : isRangedOnly
+        ? enemy.typeDef.grenadeConfig!.throwRange * TILE_SIZE
+        : enemy.typeDef.stats.attackRadius * TILE_SIZE;
 
-    if (dist <= attackRange && enemy.attackCooldownTimer <= 0) {
+    if (isPassive && dist <= stopRange) {
+      enemy.fleeTimer = enemy.typeDef.passivePauseDuration ?? 1.5;
+      this.transition(enemy, EnemyState.IDLE);
+      return;
+    }
+
+    if (!isRangedOnly && !isPassive && dist <= stopRange && enemy.attackCooldownTimer <= 0) {
       enemy.chaseWithoutAttackTimer = 0;
       this.transition(enemy, EnemyState.ATTACK);
       return;
@@ -470,6 +496,24 @@ export class EnemySystem {
     if (dist > awareness) {
       this.rollIdleDuration(enemy);
       this.transition(enemy, EnemyState.IDLE);
+      return;
+    }
+
+    if (isPassive) {
+      const dx = playerCX - enemy.centerX;
+      const dy = playerCY - enemy.centerY;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      if (len < CHASE_ARRIVAL_TOLERANCE) {
+        this.playDirectionalAnimation(enemy, 'idle', dt);
+        return;
+      }
+      const speed = enemy.typeDef.stats.speed * TILE_SIZE;
+      const nx = dx / len;
+      const ny = dy / len;
+      this.setDirectionFromVelocity(enemy, nx, ny);
+      this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);
+      this.playDirectionalAnimation(enemy, 'run', dt);
+      this.tickWalkSound(enemy, dt);
       return;
     }
 
@@ -500,8 +544,6 @@ export class EnemySystem {
       );
     }
 
-    // Steer toward the next path waypoint if one exists, else straight at the player
-    // (the fallback covers the frame before the first path is computed).
     let targetX = playerCX;
     let targetY = playerCY;
 
@@ -520,7 +562,8 @@ export class EnemySystem {
     const dx = targetX - enemy.centerX;
     const dy = targetY - enemy.centerY;
     const len = Math.sqrt(dx * dx + dy * dy);
-    if (len < CHASE_ARRIVAL_TOLERANCE) {
+    const arrivalTolerance = isRangedOnly ? stopRange : CHASE_ARRIVAL_TOLERANCE;
+    if (len < arrivalTolerance) {
       this.playDirectionalAnimation(enemy, 'idle', dt);
       return;
     }
@@ -567,6 +610,57 @@ export class EnemySystem {
       }
       this.transition(enemy, EnemyState.CHASE);
     }
+  }
+
+  private updateFlee(enemy: Enemy, dt: number, colliders: AABB[]) {
+    enemy.stateTimer += dt;
+
+    const sprintTiles = 5 + Math.random() * 3;
+    const sprintDuration = sprintTiles / (enemy.typeDef.stats.speed * 1.2);
+    const pauseDuration = 0.2;
+    const totalFleeDuration = 8;
+
+    if (enemy.stateTimer >= totalFleeDuration) {
+      this.rollIdleDuration(enemy);
+      this.transition(enemy, EnemyState.IDLE);
+      return;
+    }
+
+    const legTime = sprintDuration + pauseDuration;
+    const legPhase = enemy.fleeTimer;
+    enemy.fleeTimer += dt;
+
+    if (legPhase >= legTime) {
+      enemy.fleeTimer = 0;
+      this.pickFleeDirection(enemy);
+      return;
+    }
+
+    if (legPhase >= sprintDuration) {
+      this.playDirectionalAnimation(enemy, 'idle', dt);
+      return;
+    }
+
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * 1.2;
+    const nx = enemy.fleeDirX;
+    const ny = enemy.fleeDirY;
+    this.setDirectionFromVelocity(enemy, nx, ny);
+    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);
+    this.playDirectionalAnimation(enemy, 'run', dt);
+    this.tickWalkSound(enemy, dt);
+  }
+
+  private pickFleeDirection(enemy: Enemy) {
+    const playerState = gameStore.getState();
+    const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const dx = enemy.centerX - playerCX;
+    const dy = enemy.centerY - playerCY;
+    const awayAngle = Math.atan2(dy, dx);
+    const coneHalf = (80 * Math.PI / 180) / 2;
+    const angle = awayAngle + (Math.random() - 0.5) * 2 * coneHalf;
+    enemy.fleeDirX = Math.cos(angle);
+    enemy.fleeDirY = Math.sin(angle);
   }
 
   private tryGrenadeThrow(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {

@@ -715,6 +715,7 @@ export class CombatSystem {
       const enemy = enemies[i];
       this.logDebugPlayerHit(enemy, damage);
       const dead = enemy.takeDamage(damage);
+      enemy.alert();
       this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, damage, false);
       this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
       this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);

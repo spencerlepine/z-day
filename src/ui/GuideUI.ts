@@ -91,7 +91,7 @@ export class GuideUI implements Screen {
           </div>
         </div>
         <div class="controls-legend" id="guide-controls-legend"></div>
-        <button class="ui-btn" data-action="back">Back</button>
+        <button class="ui-btn ui-btn--secondary" data-action="back">Back</button>
       </div>
     `;
 

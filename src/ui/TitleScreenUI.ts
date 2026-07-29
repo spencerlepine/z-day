@@ -45,7 +45,7 @@ export class TitleScreenUI implements Screen {
     this.overlay.innerHTML = `
       <div class="title-content">
         <h1 class="title-heading">Z-DAY</h1>
-        <div class="title-menu">
+        <div class="ui-menu">
           <button class="ui-btn" data-action="play">${playLabel}</button>
           <button class="ui-btn" data-action="load">Load Game</button>
           <button class="ui-btn" data-action="guide">Guide</button>
@@ -102,13 +102,6 @@ export class TitleScreenUI implements Screen {
         color: #fff;
         -webkit-text-stroke: 3px #000;
         paint-order: stroke fill;
-      }
-      .title-menu {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        min-width: 200px;
       }
       .title-version {
         font-size: 11px;

@@ -8,6 +8,7 @@
 import { Action, Input, getKeyForAction } from '../components/Input';
 import { MapSystem } from '../systems/MapSystem';
 import { gameStore } from '../state/gameStore';
+import { injectSharedUIStyles } from './ui-styles';
 import {
   DIFFICULTY_COLORS,
   Difficulty,
@@ -33,6 +34,7 @@ export class MapMenu {
   private ctx: CanvasRenderingContext2D;
 
   constructor(input: Input, _mapSystem: MapSystem) {
+    injectSharedUIStyles();
     this.input = input;
     this.overlay = document.createElement('div');
     this.overlay.id = 'map-overlay';
@@ -208,7 +210,7 @@ export class MapMenu {
             ${pinsHtml}
           </div>
         </div>
-        <div class="map-controls">${getKeyForAction(Action.BACK)}=Close  Arrows=Navigate</div>
+        <div class="ui-hint-bar">[${getKeyForAction(Action.BACK)}] Close  [Arrows] Navigate</div>
       </div>
     `;
 
@@ -298,10 +300,6 @@ export class MapMenu {
         color: #eee;
         white-space: nowrap;
         text-shadow: 1px 1px 2px #000;
-      }
-      .map-controls {
-        font-size: 10px;
-        color: #888;
       }
     `;
     document.head.appendChild(style);

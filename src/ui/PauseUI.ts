@@ -58,12 +58,12 @@ export class PauseUI implements Screen {
 
     this.overlay.innerHTML = `
       <div class="pause-content">
-        <div class="pause-hint-bar">[${selectKey}] Select  [${backKey}] Back</div>
-<div class="pause-box ui-panel">
+        <div class="ui-hint-bar">[${selectKey}] Select  [${backKey}] Back</div>
+        <div class="pause-box ui-panel--solid">
           <button class="ui-btn" data-action="resume">Resume</button>
           <button class="ui-btn" data-action="map">Map</button>
           <button class="ui-btn" data-action="settings">Settings</button>
-          <button class="ui-btn" data-action="quit">Main Menu</button>
+          <button class="ui-btn ui-btn--secondary" data-action="quit">Main Menu</button>
         </div>
         <span class="pause-version">${GAME_VERSION}</span>
       </div>
@@ -80,13 +80,6 @@ export class PauseUI implements Screen {
   private injectStyles() {
     const style = document.createElement('style');
     style.textContent = `
-      .pause-hint-bar {
-        font-size: 12px;
-        color: #888;
-        letter-spacing: 1px;
-        pointer-events: none;
-        margin-bottom: -16px;
-      }
       .pause-version {
         position: fixed;
         bottom: 12px;
@@ -112,14 +105,6 @@ export class PauseUI implements Screen {
         align-items: center;
         gap: 24px;
       }
-      .pause-title {
-        font-size: 48px;
-        letter-spacing: 8px;
-        margin: 0;
-        color: #fff;
-        -webkit-text-stroke: 3px #000;
-        paint-order: stroke fill;
-      }
       .pause-box {
         display: flex;
         flex-direction: column;
@@ -127,8 +112,6 @@ export class PauseUI implements Screen {
         gap: 8px;
         padding: 12px 16px;
         min-width: 200px;
-        border: 3px solid #0f0e06;
-        box-shadow: inset 0 0 0 3px #4a4432;
       }
     `;
     document.head.appendChild(style);

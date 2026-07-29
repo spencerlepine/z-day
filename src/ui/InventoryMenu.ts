@@ -27,6 +27,7 @@ import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { showHealPopup } from './HudSlotBar';
+import { injectSharedUIStyles } from './ui-styles';
 
 /** Grid width in cells. Arrow-right wraps within a row, so reaching lower rows needs down. */
 const GRID_COLS = 5;
@@ -119,6 +120,7 @@ export class InventoryMenu {
   private static UNEQUIP_ARMOR_SOUND = '/sfx/inventory/unequip-armor.wav';
 
   constructor(input: Input, soundSystem: SoundSystem) {
+    injectSharedUIStyles();
     this.input = input;
     this.soundSystem = soundSystem;
     this.overlay = document.createElement('div');
@@ -383,7 +385,7 @@ export class InventoryMenu {
     const scrollRightKey = getKeyForAction(Action.SLOT_RIGHT);
 
     this.overlay.innerHTML = `
-      <div class="inv-hint-bar">[${equipKey}] Unequip Armor [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
+      <div class="ui-hint-bar">[${equipKey}] Unequip Armor [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
       <div class="inv-content">
         <div class="inv-main">
           <div class="inv-portrait-panel"><img class="inv-portrait" src="${portrait}" alt="player" /></div>
@@ -399,7 +401,7 @@ export class InventoryMenu {
           <div class="inv-page-arrow">&gt;</div>
         </div>
       </div>
-      <div class="inv-hint-bar">[${closeKey}] Close</div>
+      <div class="ui-hint-bar">[${closeKey}] Close</div>
     `;
   }
 
@@ -498,7 +500,7 @@ export class InventoryMenu {
     const scrollRightKey = getKeyForAction(Action.SLOT_RIGHT);
 
     this.overlay.innerHTML = `
-      <div class="inv-hint-bar">[${useKey}] Use [${equipKey}] Equip [${dropKey}] Drop [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
+      <div class="ui-hint-bar">[${useKey}] Use [${equipKey}] Equip [${dropKey}] Drop [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
       <div class="inv-content">
         <div class="inv-main">
           <div class="inv-page-arrow">&lt;</div>
@@ -514,7 +516,7 @@ export class InventoryMenu {
           ${slotsHtml}
         </div>
       </div>
-      <div class="inv-hint-bar">[${closeKey}] Close</div>
+      <div class="ui-hint-bar">[${closeKey}] Close</div>
     `;
   }
 
@@ -544,11 +546,6 @@ export class InventoryMenu {
       .inv-main {
         display: flex;
         align-items: stretch;
-      }
-      .inv-hint-bar {
-        font-size: 12px;
-        color: #888;
-        letter-spacing: 1px;
       }
       .inv-left {
         display: flex;

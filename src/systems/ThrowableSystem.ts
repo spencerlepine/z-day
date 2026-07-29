@@ -575,6 +575,7 @@ export class ThrowableSystem {
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= e.blastRadius) {
         const dead = enemy.takeDamage(e.damage);
+        enemy.alert();
         this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, e.damage, false);
         this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
@@ -638,6 +639,7 @@ export class ThrowableSystem {
       const dy = enemy.centerY - e.y;
       if (Math.sqrt(dx * dx + dy * dy) <= e.burnRadius) {
         const dead = enemy.takeDamage(e.damage);
+        enemy.alert();
         this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, e.damage, false);
         this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {

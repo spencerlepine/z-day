@@ -15,6 +15,7 @@ export enum EnemyState {
   WANDER = 'wander',
   CHASE = 'chase',
   ATTACK = 'attack',
+  FLEE = 'flee',
 }
 
 /** Facing used to pick an animation row. Left reuses the right-facing art mirrored. */
@@ -65,6 +66,9 @@ export class Enemy {
   grenadeThrowTimer = 0;
   grenadeNextThrowDelay = 0;
   chaseWithoutAttackTimer = 0;
+  fleeTimer = 0;
+  fleeDirX = 0;
+  fleeDirY = 0;
 
   constructor(id: string, typeName: EnemyType, typeDef: EnemyTypeDef, x: number, y: number) {
     this.id = id;
@@ -103,6 +107,14 @@ export class Enemy {
     this.healthBarTimer = HEALTH_BAR_VISIBLE_DURATION;
     this.flashTimer = 0.05;
     return this.health <= 0;
+  }
+
+  /** Forces the enemy into chase state regardless of awareness radius. */
+  alert(): void {
+    if (this.state === EnemyState.SPAWNING || this.state === EnemyState.CHASE || this.state === EnemyState.ATTACK) return;
+    this.state = EnemyState.CHASE;
+    this.path = null;
+    this.pathTimer = 0;
   }
 
   /** Tick the hit-flash timer and toggle the white flash filter on the sprite. */

@@ -52,11 +52,11 @@ export class LoadGameUI implements Screen {
       <div class="load-content">
         <h2 class="ui-heading">Load Game</h2>
         <span class="load-save-info">Last save: ${saveInfo}</span>
-        <div class="load-menu">
+        <div class="ui-menu">
           <button class="ui-btn" data-action="new">New Game</button>
           <button class="ui-btn" data-action="export">Export</button>
           <button class="ui-btn" data-action="import">Import</button>
-          <button class="ui-btn" data-action="back">Back</button>
+          <button class="ui-btn ui-btn--secondary" data-action="back">Back</button>
         </div>
       </div>
     `;
@@ -107,13 +107,6 @@ export class LoadGameUI implements Screen {
         font-size: 11px;
         color: #888;
         letter-spacing: 1px;
-      }
-      .load-menu {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        min-width: 200px;
       }
     `;
     document.head.appendChild(style);

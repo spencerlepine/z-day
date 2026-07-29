@@ -12,7 +12,7 @@ export const TILE_SIZE = 16;
 /** Integer zoom applied to the world container — 1 art pixel becomes SCALE screen pixels. */
 export const SCALE = 2;
 /** Enables `[DEBUG]` console logging, hitbox/radius overlays, and the sound overlay. */
-export const DEBUG_MODE = true;
+export const DEBUG_MODE = false;
 
 /** Runtime-mutable debug overlay toggle. Seeded from DEBUG_MODE; toggled via Settings. */
 export const debugRuntime = {
@@ -69,4 +69,4 @@ export const HEALTH_BAR_COLORS = {
 /** Seconds a health bar stays visible after the entity last took or gained health. */
 export const HEALTH_BAR_VISIBLE_DURATION = 0.5;
 
-export const GAME_VERSION = 'v0.1.13';
+export const GAME_VERSION = 'v0.1.14';

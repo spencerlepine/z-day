@@ -34,16 +34,16 @@ const CONFIG = {
 
   // Room size range
   roomSize: {
-    min: 42,
-    max: 55,
+    min: 60,
+    max: 97,
   },
 
   // Scatter placement — rooms are scattered like towns on a map
   scatter: {
-    worldRadius: 70,
+    worldRadius: 100,
     minDistance: 20,
-    maxOverlap: 8,
-    jitter: 14,
+    maxOverlap: 12,
+    jitter: 16,
   },
 
   // Seed for reproducibility (null = random each run)
@@ -53,10 +53,10 @@ const CONFIG = {
   perimeter: {
     wallGid: 3204,
     edgeSoftness: 3,
-    noiseAmplitude: 4,
+    noiseAmplitude: 3,
     noiseFrequency: 0.12,
     radiusShrink: 0.42,
-    outerGrassFringe: 10,
+    outerGrassFringe: 25,
     outerGrassNoise: 0.08,
   },
 
@@ -86,11 +86,11 @@ const CONFIG = {
 
   // Interactables
   interactables: {
-    containersPerRoom: { min: 5, max: 12 },
+    containersPerRoom: { min: 8, max: 12 },
     containerTypes: ['wooden_barrel', 'metal_barrel', 'wooden_crate', 'metal_crate', 'metal_box'],
     containerWeights: [0.3, 0.15, 0.3, 0.15, 0.1],
-    signsPerRoom: { min: 0, max: 1 },
-    fenceEnclosures: { min: 0, max: 1 },
+    signsPerRoom: { min: 1, max: 3 },
+    fenceEnclosures: { min: 1, max: 3 },
   },
 
   // Vehicles (multi-tile objects from vehicles.json)
@@ -721,6 +721,14 @@ function placeVehicles(wallLayer, groundLayer, width, height, occupancy) {
       }
       if (!fits) continue;
 
+      const coveredSet = new Set(vehicle.tiles.map(t => `${t.col},${t.row}`));
+      for (let x = 0; x < vw; x++) {
+        for (let y = 0; y < vh; y++) {
+          if (!coveredSet.has(`${x},${y}`)) {
+            groundLayer[idx(px + x, py + y, width)] = CONFIG.ground.baseGid;
+          }
+        }
+      }
       for (const tile of vehicle.tiles) {
         const tx = px + tile.col;
         const ty = py + tile.row;

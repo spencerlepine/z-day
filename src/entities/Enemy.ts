@@ -58,6 +58,10 @@ export class Enemy {
   wobbleTimer = 0;
   wobbleAngle = 0;
 
+  grenadeCount = 0;
+  grenadeThrowTimer = 0;
+  grenadeNextThrowDelay = 0;
+
   constructor(id: string, typeName: EnemyType, typeDef: EnemyTypeDef, x: number, y: number) {
     this.id = id;
     this.typeName = typeName;
@@ -73,6 +77,12 @@ export class Enemy {
     this.idleDuration = idleMin + Math.random() * (idleMax - idleMin);
     const [soundMin, soundMax] = typeDef.sounds.idleSoundInterval;
     this.idleSoundTimer = soundMin + Math.random() * (soundMax - soundMin);
+
+    if (typeDef.grenadeConfig) {
+      this.grenadeCount = typeDef.grenadeConfig.initialCount;
+      const { throwIntervalMin, throwIntervalMax } = typeDef.grenadeConfig;
+      this.grenadeNextThrowDelay = throwIntervalMin + Math.random() * (throwIntervalMax - throwIntervalMin);
+    }
   }
 
   get centerX(): number {

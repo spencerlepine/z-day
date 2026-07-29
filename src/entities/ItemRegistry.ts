@@ -319,8 +319,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     sprite: 'door-key',
     droppable: true,
     consumable: false,
-    stackable: false,
-    maxStack: 1,
+    stackable: true,
+    maxStack: 10,
     metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
   },
   [ItemId.FUEL_CAN]: {

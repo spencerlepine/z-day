@@ -105,6 +105,23 @@ export enum Rarity {
 export type LootTableEntry = Rarity | string;
 
 /**
+ * Optional ranged-attack config. Enemies with this throw grenades at the player
+ * during chase. `accuracyRadius` is the scatter (in tiles) around the player —
+ * 0 means perfect aim.
+ */
+export interface EnemyGrenadeConfig {
+  initialCount: number;
+  throwIntervalMin: number;
+  throwIntervalMax: number;
+  accuracyRadius: number;
+  throwRange: number;
+  throwSpeed: number;
+  fuseTimer: number;
+  blastRadius: number;
+  damage: number;
+}
+
+/**
  * Full definition of one enemy type: art, audio, combat stats, and drops.
  * `maxDrops` caps how many loot rolls a kill makes (1..maxDrops).
  */
@@ -115,6 +132,7 @@ export interface EnemyTypeDef {
   stats: EnemyStats;
   lootTable: LootTableEntry[];
   maxDrops: number;
+  grenadeConfig?: EnemyGrenadeConfig;
 }
 
 export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
@@ -171,6 +189,17 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE],
     maxDrops: 3,
+    grenadeConfig: {
+      initialCount: 99,
+      throwIntervalMin: 3,
+      throwIntervalMax: 6,
+      accuracyRadius: 1.5,
+      throwRange: 5,
+      throwSpeed: 5,
+      fuseTimer: 1.5,
+      blastRadius: 2.0,
+      damage: 30,
+    },
   },
   [EnemyType.REVENANT]: {
     sprite: '/sprites/entities/enemy/revenant/',

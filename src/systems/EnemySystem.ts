@@ -44,6 +44,7 @@ import {
   TILE_SIZE,
 } from '../constants';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
+import { ThrowableSystem } from './ThrowableSystem';
 
 // Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
 // Hold the enemy in 'spawning' until the full sequence has played before it
@@ -82,6 +83,7 @@ export class EnemySystem {
   private soundSystem: SoundSystem;
   private worldContainer: Container;
   private bloodSystem: BloodSystem | null = null;
+  private throwableSystem: ThrowableSystem | null = null;
   private nextId = 0;
   private assetsLoaded = false;
   private playerDead = false;
@@ -108,6 +110,10 @@ export class EnemySystem {
 
   setBloodSystem(bloodSystem: BloodSystem) {
     this.bloodSystem = bloodSystem;
+  }
+
+  setThrowableSystem(throwableSystem: ThrowableSystem) {
+    this.throwableSystem = throwableSystem;
   }
 
   /**
@@ -443,6 +449,8 @@ export class EnemySystem {
       return;
     }
 
+    this.tryGrenadeThrow(enemy, dt, playerCX, playerCY);
+
     enemy.pathTimer += dt;
     const currentChunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
 
@@ -488,7 +496,10 @@ export class EnemySystem {
     const dx = targetX - enemy.centerX;
     const dy = targetY - enemy.centerY;
     const len = Math.sqrt(dx * dx + dy * dy);
-    if (len < CHASE_ARRIVAL_TOLERANCE) return;
+    if (len < CHASE_ARRIVAL_TOLERANCE) {
+      this.playDirectionalAnimation(enemy, 'idle', dt);
+      return;
+    }
 
     const speed = enemy.typeDef.stats.speed * TILE_SIZE;
     let nx = dx / len;
@@ -531,6 +542,61 @@ export class EnemySystem {
       }
       this.transition(enemy, EnemyState.CHASE);
     }
+  }
+
+  private tryGrenadeThrow(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
+    const cfg = enemy.typeDef.grenadeConfig;
+    if (!cfg || enemy.grenadeCount <= 0 || !this.throwableSystem) return;
+
+    enemy.grenadeThrowTimer += dt;
+    if (enemy.grenadeThrowTimer < enemy.grenadeNextThrowDelay) return;
+
+    if (!this.hasLineOfSight(enemy.centerX, enemy.centerY, playerCX, playerCY)) return;
+
+    enemy.grenadeThrowTimer = 0;
+    enemy.grenadeCount--;
+    const { throwIntervalMin, throwIntervalMax } = cfg;
+    enemy.grenadeNextThrowDelay = throwIntervalMin + Math.random() * (throwIntervalMax - throwIntervalMin);
+
+    const offsetRadius = cfg.accuracyRadius * TILE_SIZE;
+    const angle = Math.random() * Math.PI * 2;
+    const scatter = Math.random() * offsetRadius;
+    const targetX = playerCX + Math.cos(angle) * scatter;
+    const targetY = playerCY + Math.sin(angle) * scatter;
+
+    const meta = {
+      attackStat: cfg.damage,
+      _blastRadius: cfg.blastRadius,
+      _fuseTimer: cfg.fuseTimer,
+      _throwRange: cfg.throwRange,
+      _throwSpeed: cfg.throwSpeed,
+      _sprite: 'grenade',
+    };
+
+    this.throwableSystem.spawnGrenade(enemy.centerX, enemy.centerY, targetX, targetY, meta);
+  }
+
+  private hasLineOfSight(fromX: number, fromY: number, toX: number, toY: number): boolean {
+    const chunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
+    if (!chunk) return false;
+    const solidGrid = this.mapSystem.getSolidGrid(chunk);
+    const gridWidth = chunk.width;
+    const dx = toX - fromX;
+    const dy = toY - fromY;
+    const totalDist = Math.sqrt(dx * dx + dy * dy);
+    if (totalDist === 0) return true;
+    const dirX = dx / totalDist;
+    const dirY = dy / totalDist;
+    const step = 4;
+    let d = 0;
+    while (d < totalDist) {
+      d += step;
+      const col = Math.floor((fromX + dirX * d) / TILE_SIZE);
+      const row = Math.floor((fromY + dirY * d) / TILE_SIZE);
+      if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) return false;
+      if (solidGrid[row * gridWidth + col] === 1) return false;
+    }
+    return true;
   }
 
   /**

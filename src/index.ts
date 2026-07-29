@@ -238,6 +238,7 @@ async function bootGame() {
   throwableSystem.setInteractableSystem(interactableSystem);
   throwableSystem.setCamera(camera);
   enemySystem.setBloodSystem(bloodSystem);
+  enemySystem.setThrowableSystem(throwableSystem);
   placingSystem.setBloodSystem(bloodSystem);
 
   const dustSystem = new DustSystem(worldContainer, animationSystem);
@@ -266,9 +267,7 @@ async function bootGame() {
   let dead = false;
   let dialogOpen = false;
 
-  if (DEBUG_MODE) {
-    settingsScreen.setOnDebugToggle((enabled) => debugRuntime.setOverlay(enabled));
-  }
+  settingsScreen.setOnDebugToggle((enabled) => debugRuntime.setOverlay(enabled));
 
   interactableSystem.setOnDialog((pages, image) => {
     dialogOpen = true;

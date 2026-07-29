@@ -245,7 +245,6 @@ export class InteractableSystem {
             this.soundSystem.play(INTERACT_BLOCKED_SOUND);
             continue;
           }
-          state.removeFromInventory(requiresKey, 1);
         }
         this.damageToMinState(entry, def);
         return;

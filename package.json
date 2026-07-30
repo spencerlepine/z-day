@@ -5,11 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node development-tools/map-generation/gen-minimap.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "deploy": "rm -rf dist && npm install && npm run prebuild && npm run build && cd cdk && npm run deploy"
+    "deploy": "rm -rf dist && npm install && npm run build && cd cdk && npm run deploy"
   },
   "dependencies": {
     "howler": "^2.2.4",

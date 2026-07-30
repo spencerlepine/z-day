@@ -15,3 +15,4 @@
 - Power up antidotes? timed effects like strength
 - Dash/roll: A short, low-cooldown burst to dodge enemies or travel faster.
 - Death animation (for zombie enemy)
+- Smoke/Smouldering fires

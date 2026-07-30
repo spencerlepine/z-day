@@ -118,8 +118,8 @@ async function removeNeonGreen(inputPath, outputPath) {
     const r = pixels[i];
     const g = pixels[i + 1];
     const b = pixels[i + 2];
-    const isBackground = r < 160 && g > 220 && b < 30;
-    const isFringe = r > 50 && g > 150 && (g - r) > 60;
+    const isBackground = r < 200 && g > 180 && b < 80 && (g - r) > 40 && (g - b) > 40;
+    const isFringe = g > 120 && (g - r) > 30 && (g - b) > 30;
     if (isBackground || isFringe) {
       pixels[i + 3] = 0;
     }
@@ -214,9 +214,13 @@ async function main() {
   await editor.click();
   await sleep(500);
 
-  // Type the prompt
-  console.log('Typing prompt...');
-  await page.keyboard.type(prompt, { delay: 10 });
+  // Paste the prompt directly into the editor (avoids slow character-by-character typing)
+  console.log('Pasting prompt...');
+  await page.evaluate((text) => {
+    const editor = document.querySelector('.ql-editor[contenteditable="true"]');
+    editor.focus();
+    document.execCommand('insertText', false, text);
+  }, prompt);
   await sleep(500);
 
   // Click send button

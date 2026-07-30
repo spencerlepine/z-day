@@ -91,7 +91,7 @@ interface ObjectSheetDef {
 // Auto-discover object sheets sitting alongside the terrain tilesets. `tilesets.json`
 // is excluded — it is the hand-authored registry, not an object sheet.
 const OBJECT_SHEET_MODULES = import.meta.glob<{ default: ObjectSheetDef }>(
-  ['/src/assets/sprites/world/map-tiles/*.json', '!/src/assets/sprites/world/map-tiles/tilesets.json'],
+  ['/src/assets/sprites/world/map-tiles/*.json', '!/src/assets/sprites/world/map-tiles/tilesets.json', '/src/assets/sprites/world/collidable-objects/*.json'],
   { eager: true }
 );
 
@@ -202,12 +202,14 @@ export class TilesetSystem {
     if (!ts) return null;
 
     const local = gid - ts.firstgid;
-    const sx = (local % ts.columns) * ts.tileWidth;
-    const sy = Math.floor(local / ts.columns) * ts.tileHeight;
+    const srcTileW = ts.texture.source.width / ts.columns;
+    const srcTileH = ts.texture.source.height / ts.rows;
+    const sx = (local % ts.columns) * srcTileW;
+    const sy = Math.floor(local / ts.columns) * srcTileH;
 
     const texture = new Texture({
       source: ts.texture.source,
-      frame: new Rectangle(sx, sy, ts.tileWidth, ts.tileHeight),
+      frame: new Rectangle(sx, sy, srcTileW, srcTileH),
     });
 
     this.textureCache.set(gid, texture);

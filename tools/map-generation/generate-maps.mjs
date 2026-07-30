@@ -97,7 +97,7 @@ const CONFIG = {
 
   // Vehicles (multi-tile objects from map-tiles/*.json, excluding tilesets.json)
   misc: {
-    perRoom: { min: 4, max: 8 },
+    perRoom: { min: 6, max: 12 },
     spacing: 1,
     tilesetDir: join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'map-tiles'),
   },
@@ -135,22 +135,33 @@ function createRng(seed) {
   };
 }
 
-// Load vehicle definitions from all object sheet JSONs in map-tiles/
+// Load vehicle definitions from all object sheet JSONs in map-tiles/ and collidable-objects/
 const VEHICLE_DEFS = [];
-const objectSheetFiles = readdirSync(CONFIG.misc.tilesetDir)
-  .filter(f => f.endsWith('.json') && f !== 'tilesets.json');
+const objectSheetNames = [];
+const objectSheetFiles = [];
+const objectSheetDirs = [
+  CONFIG.misc.tilesetDir,
+  join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'collidable-objects'),
+];
 
-for (const file of objectSheetFiles) {
-  const sheetData = JSON.parse(readFileSync(join(CONFIG.misc.tilesetDir, file), 'utf-8'));
-  if (!sheetData.objects) continue;
-  for (const [name, obj] of Object.entries(sheetData.objects)) {
-    const tiles = Object.entries(obj.tiles).map(([key, t]) => {
-      const parts = key.split('-');
-      const col = parseInt(parts[parts.length - 2]);
-      const row = parseInt(parts[parts.length - 1]);
-      return { gid: t.gid, col, row, solid: t.solid };
-    });
-    VEHICLE_DEFS.push({ name, width: obj.size.x, height: obj.size.y, tiles });
+for (const dir of objectSheetDirs) {
+  let files;
+  try { files = readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'tilesets.json'); }
+  catch { continue; }
+  objectSheetFiles.push(...files);
+  for (const file of files) {
+    const sheetData = JSON.parse(readFileSync(join(dir, file), 'utf-8'));
+    if (!sheetData.objects) continue;
+    if (sheetData.name && !objectSheetNames.includes(sheetData.name)) objectSheetNames.push(sheetData.name);
+    for (const [name, obj] of Object.entries(sheetData.objects)) {
+      const tiles = Object.entries(obj.tiles).map(([key, t]) => {
+        const parts = key.split('-');
+        const col = parseInt(parts[parts.length - 2]);
+        const row = parseInt(parts[parts.length - 1]);
+        return { gid: t.gid, col, row, solid: t.solid };
+      });
+      VEHICLE_DEFS.push({ name, width: obj.size.x, height: obj.size.y, tiles });
+    }
   }
 }
 
@@ -950,7 +961,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     difficulty,
     spawnX,
     spawnY,
-    tilesets: ['terrain', 'buildings', 'military', 'decorations', ...objectSheetFiles.map(f => f.replace('.json', '')), 'grass', 'dirt', 'gravel', 'stone-wall', 'rocks'],
+    tilesets: ['terrain', 'buildings', 'military', 'decorations', ...objectSheetNames, 'grass', 'dirt', 'gravel', 'stone-wall', 'rocks'],
     layers: [
       { name: 'ground', data: groundLayer },
       { name: 'walls', data: wallLayer },

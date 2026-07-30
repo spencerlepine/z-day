@@ -1,0 +1,169 @@
+{
+  "name": "humvee-tan-south",
+  "image": "/sprites/world/collidable-objects/humvee-tan-south.png",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "size": {
+    "x": 3,
+    "y": 4
+  },
+  "firstgid": 5028,
+  "objects": {
+    "humvee-tan-south": {
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "tiles": {
+        "humvee-tan-south-0-0": {
+          "gid": 5028,
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-1-0": {
+          "gid": 5029,
+          "position": {
+            "x": 16,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-2-0": {
+          "gid": 5030,
+          "position": {
+            "x": 32,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-0-1": {
+          "gid": 5031,
+          "position": {
+            "x": 0,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-1-1": {
+          "gid": 5032,
+          "position": {
+            "x": 16,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-2-1": {
+          "gid": 5033,
+          "position": {
+            "x": 32,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-0-2": {
+          "gid": 5034,
+          "position": {
+            "x": 0,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-1-2": {
+          "gid": 5035,
+          "position": {
+            "x": 16,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-2-2": {
+          "gid": 5036,
+          "position": {
+            "x": 32,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-0-3": {
+          "gid": 5037,
+          "position": {
+            "x": 0,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-1-3": {
+          "gid": 5038,
+          "position": {
+            "x": 16,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "humvee-tan-south-2-3": {
+          "gid": 5039,
+          "position": {
+            "x": 32,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    }
+  }
+}

@@ -42,10 +42,10 @@ import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
+import { DamageNumberSystem } from './DamageNumberSystem';
 import { MapChunk, MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
 import { ThrowableSystem } from './ThrowableSystem';
-import { DamageNumberSystem } from './DamageNumberSystem';
 
 // Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
 // Hold the enemy in 'spawning' until the full sequence has played before it
@@ -77,8 +77,8 @@ const WANDER_ARRIVAL_TOLERANCE = 1;
 
 /** Maps an enemy type's sprite folder to its AnimationSystem set-name prefix. */
 function getAnimPrefix(spritePath: string): string {
-  if (spritePath.includes('entities/enemy/bloater')) return 'enemy_bloater_';
-  if (spritePath.includes('entities/enemy/revenant')) return 'enemy_revenant_';
+  if (spritePath.includes('characters/enemy/bloater')) return 'enemy_bloater_';
+  if (spritePath.includes('characters/enemy/revenant')) return 'enemy_revenant_';
   return 'enemy_shambler_';
 }
 
@@ -101,6 +101,8 @@ export class EnemySystem {
   private currentMaxCount = 0;
   private currentWaveConfig: SpawnWaveConfig | null = null;
   private currentChunkRef: MapChunk | null = null;
+  /** Reused scratch buffer for the per-enemy tile-collider broadphase query. */
+  private tileColliderBuf: AABB[] = [];
 
   constructor(
     animationSystem: AnimationSystem,
@@ -316,10 +318,10 @@ export class EnemySystem {
     const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
     const currentChunk = this.mapSystem.getChunk(playerState.currentMap);
-    let colliders = currentChunk ? this.mapSystem.getColliders(currentChunk) : [];
-    if (extraColliders && extraColliders.length > 0) {
-      colliders = colliders.concat(extraColliders);
-    }
+    // Only the dynamic (interactable) colliders are threaded through AI. Static tile
+    // colliders are queried per-enemy in moveWithCollision via a broadphase, so we no
+    // longer hand every enemy the full ~600-tile list each frame.
+    const colliders = extraColliders && extraColliders.length > 0 ? extraColliders : [];
 
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const enemy = this.enemies[i];
@@ -830,7 +832,19 @@ export class EnemySystem {
 
   private moveWithCollision(enemy: Enemy, vx: number, vy: number, colliders: AABB[]) {
     const box: AABB = { x: enemy.x, y: enemy.y, width: enemy.hitboxW, height: enemy.hitboxH };
-    const resolved = Physics.resolveCollision(box, { x: vx, y: vy }, colliders);
+    // Static tile colliders in the swept box, padded a tile so a fast step can't tunnel.
+    // `colliders` holds only the dynamic interactable colliders passed down from update().
+    const tileColliders = this.currentChunkRef
+      ? this.mapSystem.getCollidersInRect(
+          this.currentChunkRef,
+          Math.min(enemy.x, enemy.x + vx) - TILE_SIZE,
+          Math.min(enemy.y, enemy.y + vy) - TILE_SIZE,
+          enemy.hitboxW + Math.abs(vx) + TILE_SIZE * 2,
+          enemy.hitboxH + Math.abs(vy) + TILE_SIZE * 2,
+          this.tileColliderBuf,
+        )
+      : [];
+    const resolved = Physics.resolveCollision(box, { x: vx, y: vy }, tileColliders, colliders);
     enemy.x += resolved.x;
     enemy.y += resolved.y;
   }

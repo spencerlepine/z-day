@@ -22,7 +22,7 @@ const CONFIG = {
 
   // Room definitions — positions will be computed by the scatter algorithm
   rooms: [
-    { name: 'Outskirts West', difficulty: 'moderate' },
+    { name: 'Outskirts West', difficulty: 'hostile' },
     { name: 'Outskirts East', difficulty: 'moderate' },
     { name: 'Industrial Zone', difficulty: 'dangerous' },
     { name: 'Suburban West', difficulty: 'moderate' },
@@ -60,12 +60,27 @@ const CONFIG = {
     radiusShrink: 0.42,
     outerGrassFringe: 25,
     outerGrassNoise: 0.08,
+    // Tiles of unbroken grass immediately outside the wall ring before the
+    // patchy fringe starts — guarantees the player never sees the transparent
+    // background right past a wall.
+    outerGrassSolid: 5,
   },
 
   // Ground tiles
   ground: {
     baseGid: 3201,
     pathGid: 3203,
+  },
+
+  // Dirt patches — organic blotches of bare earth over the grass
+  dirt: {
+    gid: 3202,
+    // Noise scale: smaller = larger, smoother patches
+    frequency: 0.09,
+    // Fraction of noise range that becomes dirt (higher = more dirt coverage)
+    threshold: 0.42,
+    // Patches also spread this far past the wall ring into the grass skirt
+    includeOuterSkirt: true,
   },
 
   // Paths
@@ -88,18 +103,29 @@ const CONFIG = {
 
   // Interactables
   interactables: {
-    containersPerRoom: { min: 8, max: 12 },
+    containersPerRoom: { min: 40, max: 60 },
     containerTypes: ['wooden_barrel', 'metal_barrel', 'wooden_crate', 'metal_crate', 'metal_box'],
     containerWeights: [0.3, 0.15, 0.3, 0.15, 0.1],
-    signsPerRoom: { min: 1, max: 3 },
-    fenceEnclosures: { min: 1, max: 3 },
+    signsPerRoom: { min: 2, max: 4 },
+    fenceEnclosures: { min: 3, max: 5 },
   },
 
   // Vehicles (multi-tile objects from map-tiles/*.json, excluding tilesets.json)
   misc: {
-    perRoom: { min: 6, max: 12 },
+    perRoom: { min: 25, max: 40 },
     spacing: 1,
     tilesetDir: join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'map-tiles'),
+  },
+
+  // Walk-behind wall segments — horizontal runs the player can pass behind.
+  // Rendered above entities with a 2px collider at their base (see the
+  // `stone-wall-overhead` tileset), so they block horizontally but not visually.
+  overheadWalls: {
+    gid: 3206,
+    segmentsPerRoom: { min: 6, max: 12 },
+    length: { min: 4, max: 10 },
+    // Tiles of clearance kept above and below a run so it never seals a path
+    clearance: 2,
   },
 
   // Decorations
@@ -154,11 +180,16 @@ for (const dir of objectSheetDirs) {
     if (!sheetData.objects) continue;
     if (sheetData.name && !objectSheetNames.includes(sheetData.name)) objectSheetNames.push(sheetData.name);
     for (const [name, obj] of Object.entries(sheetData.objects)) {
+      // Mirrors objectSheetToTileset() in TilesetSystem.ts: on a multi-row object the
+      // top row is walk-behind (drawn above entities and NOT solid), so the player can
+      // step behind the object's far side. An explicit per-tile `walkBehind` wins.
+      const isMultiRow = obj.size.y > 1;
       const tiles = Object.entries(obj.tiles).map(([key, t]) => {
         const parts = key.split('-');
         const col = parseInt(parts[parts.length - 2]);
         const row = parseInt(parts[parts.length - 1]);
-        return { gid: t.gid, col, row, solid: t.solid };
+        const walkBehind = t.walkBehind ?? (isMultiRow && row === 0);
+        return { gid: t.gid, col, row, solid: t.solid && !walkBehind, walkBehind };
       });
       VEHICLE_DEFS.push({ name, width: obj.size.x, height: obj.size.y, tiles });
     }
@@ -383,7 +414,7 @@ function isPlayable(x, y, width, height, wallLayer) {
 
 // Generate organic circular perimeter using distance-from-center with noise
 function generateCircularPerimeter(wallLayer, groundLayer, width, height) {
-  const { wallGid, noiseAmplitude, noiseFrequency, radiusShrink, outerGrassFringe, outerGrassNoise } = CONFIG.perimeter;
+  const { wallGid, noiseAmplitude, noiseFrequency, radiusShrink, outerGrassFringe, outerGrassNoise, outerGrassSolid } = CONFIG.perimeter;
   const { baseGid } = CONFIG.ground;
 
   const cx = width / 2;
@@ -408,16 +439,21 @@ function generateCircularPerimeter(wallLayer, groundLayer, width, height) {
       const dist = Math.sqrt(dx * dx + dy * dy);
       const radius = getRadius(x, y);
 
-      if (dist > radius + outerGrassFringe) {
+      if (dist > radius + outerGrassSolid + outerGrassFringe) {
         // Far outside — empty
         groundLayer[idx(x, y, width)] = 0;
-      } else if (dist > radius) {
-        // Outer fringe — large grass patches (ground only, no wall overlay)
+      } else if (dist > radius + outerGrassSolid) {
+        // Outer fringe — grass patches thinning out with distance. `t` goes
+        // 0 -> 1 across the fringe band, and the noise threshold rises with it
+        // so coverage is near-total at the solid band and sparse at the far edge.
         const fn = noise(x * outerGrassNoise + 50, y * outerGrassNoise + 50);
-        const fadeOut = 1 - (dist - radius) / outerGrassFringe;
-        if (fn > 0.3 * (1 / fadeOut)) {
+        const t = (dist - radius - outerGrassSolid) / outerGrassFringe;
+        if (fn > t) {
           groundLayer[idx(x, y, width)] = baseGid;
         }
+      } else if (dist > radius) {
+        // Solid grass skirt just past the wall — always filled, no gaps
+        groundLayer[idx(x, y, width)] = baseGid;
       } else if (dist > radius - 3) {
         // Wall ring for sealing
         wallLayer[idx(x, y, width)] = wallGid;
@@ -430,6 +466,38 @@ function generateCircularPerimeter(wallLayer, groundLayer, width, height) {
   }
 
   sealPerimeterGaps(wallLayer, width, height);
+  fillGrassSkirt(wallLayer, groundLayer, width, height);
+}
+
+// Guarantee ground within `outerGrassSolid` tiles of every wall. The radial
+// bands above give the skirt its organic shape, but where a room's noisy radius
+// nearly fills the map the band can get clipped, leaving transparent gaps just
+// past a wall. This BFS dilation from the wall tiles closes those directly.
+function fillGrassSkirt(wallLayer, groundLayer, width, height) {
+  const { outerGrassSolid } = CONFIG.perimeter;
+  const { baseGid } = CONFIG.ground;
+
+  const dist = new Int16Array(width * height).fill(-1);
+  const queue = [];
+  for (let i = 0; i < width * height; i++) {
+    if (wallLayer[i] !== 0) { dist[i] = 0; queue.push(i % width, Math.floor(i / width)); }
+  }
+
+  let qi = 0;
+  while (qi < queue.length) {
+    const qx = queue[qi++];
+    const qy = queue[qi++];
+    const d = dist[idx(qx, qy, width)];
+    if (d >= outerGrassSolid) continue;
+    for (const [nx, ny] of [[qx - 1, qy], [qx + 1, qy], [qx, qy - 1], [qx, qy + 1]]) {
+      if (!inBounds(nx, ny, width, height)) continue;
+      const ni = idx(nx, ny, width);
+      if (dist[ni] !== -1) continue;
+      dist[ni] = d + 1;
+      if (groundLayer[ni] === 0) groundLayer[ni] = baseGid;
+      queue.push(nx, ny);
+    }
+  }
 }
 
 // Flood-fill from all edge tiles inward. Any non-wall tile reachable from the
@@ -489,6 +557,85 @@ function sealPerimeterGaps(wallLayer, width, height) {
   }
 }
 
+// Compute the set of tiles enclosed by the perimeter wall. Flood-fills the
+// non-wall tiles reachable from the map edge (= outside), then everything
+// non-wall that wasn't reached is interior. Also returns the interior bounding
+// box so placement sampling can aim inside the perimeter instead of the whole map.
+function computeInterior(wallLayer, width, height) {
+  const outside = new Uint8Array(width * height);
+  const queue = [];
+
+  const seed = (x, y) => {
+    const i = idx(x, y, width);
+    if (wallLayer[i] === 0 && !outside[i]) { outside[i] = 1; queue.push(x, y); }
+  };
+  for (let x = 0; x < width; x++) { seed(x, 0); seed(x, height - 1); }
+  for (let y = 0; y < height; y++) { seed(0, y); seed(width - 1, y); }
+
+  let qi = 0;
+  while (qi < queue.length) {
+    const qx = queue[qi++];
+    const qy = queue[qi++];
+    for (const [nx, ny] of [[qx - 1, qy], [qx + 1, qy], [qx, qy - 1], [qx, qy + 1]]) {
+      if (!inBounds(nx, ny, width, height)) continue;
+      const ni = idx(nx, ny, width);
+      if (outside[ni] || wallLayer[ni] !== 0) continue;
+      outside[ni] = 1;
+      queue.push(nx, ny);
+    }
+  }
+
+  const mask = new Uint8Array(width * height);
+  let minX = width, maxX = -1, minY = height, maxY = -1;
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      const i = idx(x, y, width);
+      if (wallLayer[i] !== 0 || outside[i]) continue;
+      mask[i] = 1;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+
+  if (maxX < 0) return { mask, minX: 0, maxX: width - 1, minY: 0, maxY: height - 1 };
+  return { mask, minX, maxX, minY, maxY };
+}
+
+// True only if the whole w×h footprint at (x,y) sits inside the perimeter.
+function footprintInside(interior, width, height, x, y, w, h) {
+  for (let ix = x; ix < x + w; ix++) {
+    for (let iy = y; iy < y + h; iy++) {
+      if (!inBounds(ix, iy, width, height)) return false;
+      if (!interior.mask[idx(ix, iy, width)]) return false;
+    }
+  }
+  return true;
+}
+
+// Scatter organic dirt patches over the grass. Uses a second noise field at a
+// low frequency so patches read as large connected blotches rather than static.
+// Only repaints tiles that are currently plain grass — paths, building floors,
+// and vehicle tiles are laid down later or already special-cased.
+function generateDirtPatches(groundLayer, wallLayer, width, height, interior) {
+  const { gid, frequency, threshold, includeOuterSkirt } = CONFIG.dirt;
+  const { baseGid } = CONFIG.ground;
+
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      const i = idx(x, y, width);
+      if (wallLayer[i] !== 0) continue;
+      if (groundLayer[i] !== baseGid) continue;
+      if (!includeOuterSkirt && !interior.mask[i]) continue;
+
+      // Offset the sample origin so dirt doesn't correlate with the grass fringe
+      const n = noise(x * frequency + 300, y * frequency + 300);
+      if (n < threshold) groundLayer[i] = gid;
+    }
+  }
+}
+
 // Generate a curved path between two points
 function generatePath(groundLayer, width, height, wallLayer, startX, startY, endX, endY) {
   const { pathGid } = CONFIG.ground;
@@ -532,22 +679,19 @@ function generatePath(groundLayer, width, height, wallLayer, startX, startY, end
 }
 
 // Generate a building
-function generateBuilding(wallLayer, groundLayer, width, height, occupancy) {
+function generateBuilding(wallLayer, groundLayer, width, height, occupancy, interior) {
   const { minSize, maxSize, wallGid, spacing } = CONFIG.buildings;
 
   const bw = randInt(minSize, maxSize);
   const bh = randInt(minSize, maxSize);
 
-  const cx = width / 2;
-  const cy = height / 2;
-  const baseRadius = Math.min(width, height) * CONFIG.perimeter.radiusShrink;
-  const safeRadius = baseRadius - CONFIG.perimeter.noiseAmplitude - 4;
-
   for (let attempt = 0; attempt < 50; attempt++) {
-    const bx = randInt(Math.floor(cx - safeRadius * 0.6), Math.floor(cx + safeRadius * 0.6) - bw);
-    const by = randInt(Math.floor(cy - safeRadius * 0.6), Math.floor(cy + safeRadius * 0.6) - bh);
+    const bx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - bw));
+    const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - bh));
 
     if (bx < 2 || by < 2 || bx + bw >= width - 2 || by + bh >= height - 2) continue;
+    // Keep the building (plus its spacing margin) fully inside the wall perimeter
+    if (!footprintInside(interior, width, height, bx - spacing, by - spacing, bw + spacing * 2, bh + spacing * 2)) continue;
 
     let fits = true;
     for (let x = bx - spacing; x < bx + bw + spacing && fits; x++) {
@@ -597,16 +741,17 @@ function generateBuilding(wallLayer, groundLayer, width, height, occupancy) {
 }
 
 // Place containers
-function placeContainers(interactables, width, height, occupancy, wallLayer, mapId, idCounter) {
+function placeContainers(interactables, width, height, occupancy, wallLayer, mapId, idCounter, interior) {
   const { containersPerRoom, containerTypes, containerWeights } = CONFIG.interactables;
   const count = randInt(containersPerRoom.min, containersPerRoom.max);
 
   for (let i = 0; i < count; i++) {
-    for (let attempt = 0; attempt < 40; attempt++) {
-      const x = randInt(3, width - 4);
-      const y = randInt(3, height - 4);
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const x = randInt(interior.minX, interior.maxX);
+      const y = randInt(interior.minY, interior.maxY);
 
       if (!isPlayable(x, y, width, height, wallLayer)) continue;
+      if (!interior.mask[idx(x, y, width)]) continue;
       if (occupancy[idx(x, y, width)]) continue;
 
       const type = weightedPick(containerTypes, containerWeights);
@@ -621,13 +766,14 @@ function placeContainers(interactables, width, height, occupancy, wallLayer, map
 }
 
 // Place decorations
-function generateDecorations(decoLayer, groundLayer, width, height, wallLayer, occupancy) {
+function generateDecorations(decoLayer, groundLayer, width, height, wallLayer, occupancy, interior) {
   const { rockGid, density, clusterChance, clusterSize } = CONFIG.decorations;
   const { baseGid } = CONFIG.ground;
 
   for (let x = 0; x < width; x++) {
     for (let y = 0; y < height; y++) {
       if (wallLayer[idx(x, y, width)] !== 0) continue;
+      if (!interior.mask[idx(x, y, width)]) continue;
       if (occupancy[idx(x, y, width)]) continue;
       if (groundLayer[idx(x, y, width)] === 0) continue;
 
@@ -642,6 +788,7 @@ function generateDecorations(decoLayer, groundLayer, width, height, wallLayer, o
             const ncy = y + randInt(-2, 2);
             if (inBounds(ncx, ncy, width, height)
               && wallLayer[idx(ncx, ncy, width)] === 0
+              && interior.mask[idx(ncx, ncy, width)]
               && !occupancy[idx(ncx, ncy, width)]
               && groundLayer[idx(ncx, ncy, width)] !== 0) {
               decoLayer[idx(ncx, ncy, width)] = rockGid;
@@ -655,13 +802,16 @@ function generateDecorations(decoLayer, groundLayer, width, height, wallLayer, o
 }
 
 // Place fence enclosure
-function placeFenceEnclosure(interactables, width, height, occupancy, wallLayer, mapId, idCounter) {
+function placeFenceEnclosure(interactables, width, height, occupancy, wallLayer, mapId, idCounter, interior) {
   const fenceW = randInt(3, 5);
   const fenceH = randInt(3, 5);
 
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const fx = randInt(5, width - fenceW - 5);
-    const fy = randInt(5, height - fenceH - 5);
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const fx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - fenceW));
+    const fy = randInt(interior.minY, Math.max(interior.minY, interior.maxY - fenceH));
+
+    // Enclosure plus its 1-tile margin must sit fully inside the wall perimeter
+    if (!footprintInside(interior, width, height, fx - 1, fy - 1, fenceW + 3, fenceH + 3)) continue;
 
     let fits = true;
     for (let x = fx - 1; x <= fx + fenceW + 1 && fits; x++) {
@@ -717,8 +867,49 @@ function placeFenceEnclosure(interactables, width, height, occupancy, wallLayer,
   return false;
 }
 
+// Place horizontal walk-behind wall runs. These go on the walls layer like any
+// other solid tile — the engine derives both the above-player draw order and the
+// 2px base collider from the tile's tileset, so nothing here is special-cased.
+//
+// Only horizontal runs are generated: the collider sits along the bottom edge, which
+// blocks north/south movement across the run. A vertical run would need a collider on
+// its side edge instead, so those are out of scope.
+function placeOverheadWalls(wallLayer, groundLayer, width, height, occupancy, interior) {
+  const { gid, segmentsPerRoom, length, clearance } = CONFIG.overheadWalls;
+  const count = randInt(segmentsPerRoom.min, segmentsPerRoom.max);
+
+  for (let s = 0; s < count; s++) {
+    const runLength = randInt(length.min, length.max);
+
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const sx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - runLength));
+      const sy = randInt(interior.minY, interior.maxY);
+
+      // The run itself plus vertical clearance must be free interior floor, so a
+      // segment can never wall off a corridor or box in an object.
+      if (!footprintInside(interior, width, height, sx, sy - clearance, runLength, clearance * 2 + 1)) continue;
+
+      let fits = true;
+      for (let x = sx; x < sx + runLength && fits; x++) {
+        for (let y = sy - clearance; y <= sy + clearance && fits; y++) {
+          const i = idx(x, y, width);
+          if (wallLayer[i] !== 0 || occupancy[i]) fits = false;
+        }
+      }
+      if (!fits) continue;
+
+      for (let x = sx; x < sx + runLength; x++) {
+        const i = idx(x, sy, width);
+        wallLayer[i] = gid;
+        occupancy[i] = true;
+      }
+      break;
+    }
+  }
+}
+
 // Place misc (multi-tile objects)
-function placeVehicles(wallLayer, groundLayer, width, height, occupancy) {
+function placeVehicles(wallLayer, groundLayer, width, height, occupancy, interior) {
   if (VEHICLE_DEFS.length === 0) return;
   const { perRoom, spacing } = CONFIG.misc;
   const count = randInt(perRoom.min, perRoom.max);
@@ -728,9 +919,12 @@ function placeVehicles(wallLayer, groundLayer, width, height, occupancy) {
     const vw = vehicle.width;
     const vh = vehicle.height;
 
-    for (let attempt = 0; attempt < 50; attempt++) {
-      const px = randInt(5, width - vw - 5);
-      const py = randInt(5, height - vh - 5);
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const px = randInt(interior.minX, Math.max(interior.minX, interior.maxX - vw));
+      const py = randInt(interior.minY, Math.max(interior.minY, interior.maxY - vh));
+
+      // Vehicle plus its spacing margin must sit fully inside the wall perimeter
+      if (!footprintInside(interior, width, height, px - spacing, py - spacing, vw + spacing * 2, vh + spacing * 2)) continue;
 
       let fits = true;
       for (let x = px - spacing; x < px + vw + spacing && fits; x++) {
@@ -753,7 +947,10 @@ function placeVehicles(wallLayer, groundLayer, width, height, occupancy) {
       for (const tile of vehicle.tiles) {
         const tx = px + tile.col;
         const ty = py + tile.row;
-        if (tile.solid) {
+        // Walk-behind tiles go on the walls layer alongside solid ones: the engine
+        // reparents them to the overhead container so they draw above entities. Putting
+        // them on the ground layer would render them *under* the player instead.
+        if (tile.solid || tile.walkBehind) {
           wallLayer[idx(tx, ty, width)] = tile.gid;
         } else {
           groundLayer[idx(tx, ty, width)] = tile.gid;
@@ -857,6 +1054,14 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
   // 1. Circular perimeter + ground fill
   generateCircularPerimeter(wallLayer, groundLayer, width, height);
 
+  // Interior mask — every object/interactable is placed against this so nothing
+  // lands on or outside the wall perimeter. Computed before doors are punched,
+  // since an open door would let the outside flood-fill leak into the room.
+  const interior = computeInterior(wallLayer, width, height);
+
+  // 1b. Dirt patches over the grass (before paths/buildings so those draw on top)
+  generateDirtPatches(groundLayer, wallLayer, width, height, interior);
+
   // Mark walls as occupied
   for (let i = 0; i < width * height; i++) {
     if (wallLayer[i] !== 0) occupancy[i] = true;
@@ -866,7 +1071,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
   const buildingCount = randInt(CONFIG.buildings.count.min, CONFIG.buildings.count.max);
   const buildings = [];
   for (let b = 0; b < buildingCount; b++) {
-    const building = generateBuilding(wallLayer, groundLayer, width, height, occupancy);
+    const building = generateBuilding(wallLayer, groundLayer, width, height, occupancy, interior);
     if (building) buildings.push(building);
   }
 
@@ -904,25 +1109,30 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     placeConnectionDoor(interactables, wallLayer, groundLayer, width, height, roomConfig, neighbor, destId, mapId, idCounter);
   }
 
-  // 5. Vehicles
-  placeVehicles(wallLayer, groundLayer, width, height, occupancy);
+  // 5. Walk-behind wall runs. Placed before vehicles and containers: they are
+  // structural, and the dense object pass would otherwise leave no free band wide
+  // enough for a run.
+  placeOverheadWalls(wallLayer, groundLayer, width, height, occupancy, interior);
 
-  // 6. Fence enclosures
+  // 6. Vehicles
+  placeVehicles(wallLayer, groundLayer, width, height, occupancy, interior);
+
+  // 7. Fence enclosures
   const fenceCount = randInt(CONFIG.interactables.fenceEnclosures.min, CONFIG.interactables.fenceEnclosures.max);
   for (let f = 0; f < fenceCount; f++) {
-    placeFenceEnclosure(interactables, width, height, occupancy, wallLayer, mapId, idCounter);
+    placeFenceEnclosure(interactables, width, height, occupancy, wallLayer, mapId, idCounter, interior);
   }
 
-  // 7. Containers
-  placeContainers(interactables, width, height, occupancy, wallLayer, mapId, idCounter);
+  // 8. Containers
+  placeContainers(interactables, width, height, occupancy, wallLayer, mapId, idCounter, interior);
 
-  // 8. Signs
+  // 9. Signs
   const signCount = randInt(CONFIG.interactables.signsPerRoom.min, CONFIG.interactables.signsPerRoom.max);
   for (let s = 0; s < signCount; s++) {
     for (let attempt = 0; attempt < 20; attempt++) {
-      const x = randInt(5, width - 6);
-      const y = randInt(5, height - 6);
-      if (isPlayable(x, y, width, height, wallLayer) && !occupancy[idx(x, y, width)]) {
+      const x = randInt(interior.minX, interior.maxX);
+      const y = randInt(interior.minY, interior.maxY);
+      if (isPlayable(x, y, width, height, wallLayer) && interior.mask[idx(x, y, width)] && !occupancy[idx(x, y, width)]) {
         interactables.push({
           id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
           type: 'wooden_sign',
@@ -935,10 +1145,10 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     }
   }
 
-  // 9. Decorations
-  generateDecorations(decoLayer, groundLayer, width, height, wallLayer, occupancy);
+  // 10. Decorations
+  generateDecorations(decoLayer, groundLayer, width, height, wallLayer, occupancy, interior);
 
-  // 10. Spawn point
+  // 11. Spawn point
   let spawnX = Math.floor(width / 2);
   let spawnY = Math.floor(height / 2);
   for (let r = 0; r < 10; r++) {
@@ -961,7 +1171,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     difficulty,
     spawnX,
     spawnY,
-    tilesets: ['terrain', 'buildings', 'military', 'decorations', ...objectSheetNames, 'grass', 'dirt', 'gravel', 'stone-wall', 'rocks'],
+    tilesets: ['terrain', 'buildings', 'military', 'decorations', ...objectSheetNames, 'grass', 'dirt', 'gravel', 'stone-wall', 'stone-wall-overhead', 'rocks'],
     layers: [
       { name: 'ground', data: groundLayer },
       { name: 'walls', data: wallLayer },

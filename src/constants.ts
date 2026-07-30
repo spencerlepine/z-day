@@ -14,10 +14,30 @@ export const SCALE = 2;
 /** Enables `[DEBUG]` console logging, hitbox/radius overlays, and the sound overlay. */
 export const DEBUG_MODE = false;
 
-/** Runtime-mutable debug overlay toggle. Seeded from DEBUG_MODE; toggled via Settings. */
+/**
+ * Radius (in tiles) around the player within which world objects — interactables and
+ * ground loot — are drawn. Deliberately measured from the player in tile space, not
+ * from the camera frustum: a frustum test scales with canvas size and zoom, so on a
+ * large window the viewport can exceed a whole 40x30 room and cull nothing at all.
+ */
+export const OBJECT_CULL_RADIUS_TILES = 16;
+
+/**
+ * Runtime-mutable debug overlay toggle. Seeded from DEBUG_MODE; toggled via Settings.
+ *
+ * `setOverlay` is the single entry point — call it and nothing else. It does two things:
+ * flips `visible` on every registered Graphics, then notifies `onChange` subscribers.
+ *
+ * The subscriber hook exists because flipping `visible` is not enough for overlays whose
+ * geometry is drawn lazily (tile colliders, interactable colliders): those are only
+ * populated on a chunk load or cache rebuild, so toggling the overlay on mid-session
+ * would reveal an empty or stale Graphics. Any system that draws its debug geometry
+ * outside the per-frame update must subscribe and redraw.
+ */
 export const debugRuntime = {
   overlayEnabled: DEBUG_MODE,
   _graphics: new Set<{ visible: boolean }>(),
+  _listeners: new Set<(enabled: boolean) => void>(),
 
   register(g: { visible: boolean }) {
     g.visible = this.overlayEnabled;
@@ -26,9 +46,16 @@ export const debugRuntime = {
   deregister(g: { visible: boolean }) {
     this._graphics.delete(g);
   },
+  /** Subscribes a redraw callback, invoked after every toggle. Returns an unsubscribe fn. */
+  onChange(fn: (enabled: boolean) => void): () => void {
+    this._listeners.add(fn);
+    return () => this._listeners.delete(fn);
+  },
   setOverlay(enabled: boolean) {
     this.overlayEnabled = enabled;
     for (const g of this._graphics) g.visible = enabled;
+    // After the visibility pass, so a subscriber's redraw wins over the blanket flip.
+    for (const fn of this._listeners) fn(enabled);
   },
   log(...args: unknown[]) {
     if (this.overlayEnabled) console.log(...args);

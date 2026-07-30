@@ -9,20 +9,20 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { Input } from '../components/Input';
-import { Physics } from '../components/Physics';
+import { AABB, Physics } from '../components/Physics';
 import {
-  debugRuntime,
-  HEALTH_BAR_COLORS,
-  HEALTH_BAR_VISIBLE_DURATION,
-  SMOOTH_CAMERA,
-  TILE_SIZE,
+    debugRuntime,
+    HEALTH_BAR_COLORS,
+    HEALTH_BAR_VISIBLE_DURATION,
+    SMOOTH_CAMERA,
+    TILE_SIZE,
 } from '../constants';
 import { Direction } from '../entities/Enemy';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import {
-  PLAYER_STATS,
-  PLAYER_WALK_SOUND,
-  PLAYER_WALK_SOUND_INTERVAL,
+    PLAYER_STATS,
+    PLAYER_WALK_SOUND,
+    PLAYER_WALK_SOUND_INTERVAL,
 } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
@@ -52,6 +52,8 @@ export class PlayerSystem {
   private currentDir: Direction = Direction.DOWN;
   private hitboxW = 0;
   private hitboxH = 0;
+  /** Reused scratch buffer for the per-frame tile-collider broadphase query. */
+  private tileColliderBuf: AABB[] = [];
   private hitboxOffsetX = 0;
   private hitboxOffsetY = 0;
   private isAttacking = false;
@@ -175,7 +177,18 @@ export class PlayerSystem {
     };
 
     const currentChunk = this.mapSystem.getChunk(state.currentMap);
-    const tileColliders = currentChunk ? this.mapSystem.getColliders(currentChunk) : [];
+    // Broadphase: only the tiles the swept player box can reach this frame, padded a
+    // tile so a fast step never tunnels past a wall.
+    const tileColliders = currentChunk
+      ? this.mapSystem.getCollidersInRect(
+          currentChunk,
+          Math.min(playerBox.x, playerBox.x + velocity.x) - TILE_SIZE,
+          Math.min(playerBox.y, playerBox.y + velocity.y) - TILE_SIZE,
+          this.hitboxW + Math.abs(velocity.x) + TILE_SIZE * 2,
+          this.hitboxH + Math.abs(velocity.y) + TILE_SIZE * 2,
+          this.tileColliderBuf,
+        )
+      : [];
     const entityColliders = this.interactableSystem ? this.interactableSystem.getColliders() : [];
     const allExtra = extraColliders ? entityColliders.concat(extraColliders) : entityColliders;
     const resolved = Physics.resolveCollision(playerBox, velocity, tileColliders, allExtra);

@@ -16,3 +16,5 @@
 - Dash/roll: A short, low-cooldown burst to dodge enemies or travel faster.
 - Death animation (for zombie enemy)
 - Smoke/Smouldering fires
+-White outline sprite for each image? In addition to the current sprite (MANUAL, HUMAN
+

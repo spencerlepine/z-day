@@ -10,23 +10,28 @@
  *
  * The menu has two pages, swapped in place with no transition:
  *  - INVENTORY: the item grid, item detail panel, and the weapon slot bar
- *  - STATS: the player portrait (reflecting worn armor), stat/health bars, and the armor slot bar
+ *  - STATS: the player portrait (reflecting worn armor), stat/health bars, and the
+ *    equipment slot bar — the armor and backpack slots side by side
  *
- * Scrolling the slot cursor left off weapon slot 0 swaps to the STATS page; scrolling either
- * direction off the armor slot swaps back to INVENTORY.
+ * Scrolling the slot cursor left off weapon slot 0 swaps to the STATS page; on the stats page
+ * the slot cursor moves between the armor and backpack slots and scrolling off either end
+ * returns to INVENTORY.
  *
- * Equipping routes by the item's `_equipType`: armor always goes to the armor slot, everything
- * else to the active weapon slot. Confirming on an empty grid cell unequips the highlighted slot
- * instead.
+ * Equipping routes by the item's `_equipType`: armor goes to the armor slot, backpacks to the
+ * backpack slot, everything else to the active weapon slot. Confirming on an empty grid cell
+ * unequips the highlighted slot instead.
+ *
+ * The grid's row count follows the live inventory capacity, which is set by whichever backpack
+ * is worn (`BASE_INVENTORY_SLOTS` bare-handed).
  */
 import { Action, getKeyForAction, Input } from '../components/Input';
 import { debugRuntime } from '../constants';
-import { ITEM_REGISTRY, ItemId, Rarity, WeaponType } from '../entities/ItemRegistry';
+import { EquipType, ITEM_REGISTRY, ItemId, Rarity, WeaponType } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
-import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
+import { gameStore, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
-import { showHealPopup } from './HudSlotBar';
+import { showHealPopup, showWarningPopup } from './HudSlotBar';
 import { injectSharedUIStyles } from './ui-styles';
 
 /** Grid width in cells. Arrow-right wraps within a row, so reaching lower rows needs down. */
@@ -43,6 +48,9 @@ enum InventoryPage {
   INVENTORY = 'inventory',
   STATS = 'stats',
 }
+
+/** The gear slots on the stats page, in cursor order left to right. */
+const EQUIPMENT_SLOTS = [EquipType.ARMOR, EquipType.BACKPACK] as const;
 
 /** Sound played when the page swaps between the inventory and stats views. */
 const PAGE_SCROLL_SOUND = '/sfx/interface/interface3.wav';
@@ -95,10 +103,14 @@ const DEFAULT_RARITY_TEXT_COLOR = '#aaa';
 /** Sound used when a consumable declares none of its own. */
 const DEFAULT_CONSUME_SOUND = '/sfx/inventory/bottle.wav';
 
-/** Armor occupies its own slot rather than a weapon slot; `_equipType` marks it. */
-function isArmorItem(itemId: string): boolean {
-  const def = ITEM_REGISTRY[itemId];
-  return !!def?.metadata?._equipType;
+/**
+ * Which gear slot an item equips into, or null for a weapon-slot item. Gear is marked
+ * by `_equipType`; boots have no slot of their own yet and fall in with armor.
+ */
+function getEquipSlot(itemId: string): typeof EQUIPMENT_SLOTS[number] | null {
+  const equipType = ITEM_REGISTRY[itemId]?.metadata?._equipType;
+  if (!equipType) return null;
+  return equipType === EquipType.BACKPACK ? EquipType.BACKPACK : EquipType.ARMOR;
 }
 
 export class InventoryMenu {
@@ -109,6 +121,8 @@ export class InventoryMenu {
   private cursorRow = 0;
   private scrollOffset = 0;
   private slotCursor = 0;
+  /** Index into EQUIPMENT_SLOTS — which gear slot is highlighted on the stats page. */
+  private equipCursor = 0;
   private page = InventoryPage.INVENTORY;
   private onDrop: ((itemId: string) => void) | null = null;
   private isOpen = false;
@@ -140,6 +154,14 @@ export class InventoryMenu {
     this.overlay.style.display = 'flex';
     this.page = InventoryPage.INVENTORY;
     this.slotCursor = gameStore.getState().activeSlotIndex;
+    if (lastPickedUpItemId) {
+      const idx = gameStore.getState().inventory.findIndex((s) => s.itemId === lastPickedUpItemId);
+      if (idx !== -1) {
+        this.cursorRow = Math.floor(idx / GRID_COLS);
+        this.cursorCol = idx % GRID_COLS;
+        this.scrollOffset = this.cursorRow;
+      }
+    }
     this.render();
     if (debugRuntime.overlayEnabled) this.logCursors();
   }
@@ -153,11 +175,35 @@ export class InventoryMenu {
     return this.isOpen;
   }
 
-  /** Row count including empties, so the cursor can wrap over a stable grid. */
+  /**
+   * Row count for the grid — enough rows to show the player's whole capacity, so empty
+   * slots earned by a backpack are visible rather than implied.
+   */
   private getTotalRows(): number {
+    const capacity = gameStore.getState().getInventoryCapacity();
+    return Math.max(VISIBLE_ROWS, Math.ceil(capacity / GRID_COLS));
+  }
+
+  /**
+   * Unequips whatever occupies the highlighted gear slot on the stats page. Taking a
+   * backpack off can be refused when the inventory is over the base capacity, in which
+   * case the player is told to drop items first.
+   */
+  private unequipHighlightedGear() {
     const state = gameStore.getState();
-    const occupied = state.inventory.length;
-    return Math.max(VISIBLE_ROWS, Math.ceil(occupied / GRID_COLS));
+    if (EQUIPMENT_SLOTS[this.equipCursor] === EquipType.BACKPACK) {
+      if (!state.equippedBackpack) return;
+      if (!state.unequipBackpack()) {
+        showWarningPopup('Pack too full');
+        return;
+      }
+      debugRuntime.log('[DEBUG] inventory unequip backpack');
+    } else {
+      if (!state.equippedArmor) return;
+      state.unequipArmor();
+      debugRuntime.log('[DEBUG] inventory unequip armor');
+    }
+    this.soundSystem.play(InventoryMenu.UNEQUIP_ARMOR_SOUND);
   }
 
   /**
@@ -171,16 +217,30 @@ export class InventoryMenu {
     const prevRow = this.cursorRow;
     const prevSlotCursor = this.slotCursor;
 
-    // The stats page only listens for slot scrolls — either direction returns to the grid.
+    /*
+     * The stats page walks the gear slots with the slot-scroll keys; scrolling past
+     * either end leaves for the grid. Confirming unequips whatever is in the
+     * highlighted slot — these slots are only reachable from here.
+     */
     if (this.page === InventoryPage.STATS) {
-      if (this.input.justPressed(Action.SLOT_LEFT) || this.input.justPressed(Action.SLOT_RIGHT)) {
-        this.setPage(InventoryPage.INVENTORY);
+      if (this.input.justPressed(Action.SLOT_LEFT)) {
+        if (this.equipCursor === 0) {
+          this.setPage(InventoryPage.INVENTORY);
+          this.render();
+          return;
+        }
+        this.equipCursor--;
       }
-      // The armor slot is only reachable here, so confirming on it unequips the worn armor.
-      if (this.input.justPressed(Action.ATTACK) && gameStore.getState().equippedArmor) {
-        gameStore.getState().unequipArmor();
-        this.soundSystem.play(InventoryMenu.UNEQUIP_ARMOR_SOUND);
-        debugRuntime.log('[DEBUG] inventory unequip armor');
+      if (this.input.justPressed(Action.SLOT_RIGHT)) {
+        if (this.equipCursor === EQUIPMENT_SLOTS.length - 1) {
+          this.setPage(InventoryPage.INVENTORY);
+          this.render();
+          return;
+        }
+        this.equipCursor++;
+      }
+      if (this.input.justPressed(Action.ATTACK)) {
+        this.unequipHighlightedGear();
       }
       this.render();
       return;
@@ -201,6 +261,14 @@ export class InventoryMenu {
     }
     if (this.input.justPressed(Action.RIGHT)) {
       this.cursorCol = (this.cursorCol + 1) % GRID_COLS;
+    }
+
+    // Keep the cursor off void cells past capacity — snap back to the last real slot.
+    const capacity = gameStore.getState().getInventoryCapacity();
+    if (this.cursorRow * GRID_COLS + this.cursorCol >= capacity) {
+      const lastIdx = capacity - 1;
+      this.cursorRow = Math.floor(lastIdx / GRID_COLS);
+      this.cursorCol = lastIdx % GRID_COLS;
     }
 
     if (this.cursorRow >= this.scrollOffset + VISIBLE_ROWS) {
@@ -237,11 +305,18 @@ export class InventoryMenu {
       if (slot) {
         const def = ITEM_REGISTRY[slot.itemId];
         if (def) {
-          if (isArmorItem(slot.itemId)) {
-            state.equipArmor(slot.itemId);
+          const equipSlot = getEquipSlot(slot.itemId);
+          if (equipSlot) {
+            if (equipSlot === EquipType.BACKPACK) {
+              state.equipBackpack(slot.itemId);
+              debugRuntime.log(`[DEBUG] inventory equip backpack: ${slot.itemId}`);
+            } else {
+              state.equipArmor(slot.itemId);
+              debugRuntime.log(`[DEBUG] inventory equip armor: ${slot.itemId}`);
+            }
             this.soundSystem.play(InventoryMenu.EQUIP_ARMOR_SOUND);
-            debugRuntime.log(`[DEBUG] inventory equip armor: ${slot.itemId}`);
-            // Jump to the stats page so the new armor is visible on the portrait right away.
+            // Jump to the stats page so the new gear shows on the portrait right away.
+            this.equipCursor = EQUIPMENT_SLOTS.indexOf(equipSlot);
             this.setPage(InventoryPage.STATS, false);
             this.render();
             return;
@@ -338,6 +413,13 @@ export class InventoryMenu {
     if (state.equippedArmor && !state.inventory.some((s) => s.itemId === state.equippedArmor)) {
       gameStore.getState().unequipArmor();
     }
+    /*
+     * A dropped backpack is gone whether or not capacity allows it, so this clears the
+     * slot directly rather than going through the guarded unequipBackpack action.
+     */
+    if (state.equippedBackpack && !state.inventory.some((s) => s.itemId === state.equippedBackpack)) {
+      gameStore.setState({ equippedBackpack: null });
+    }
   }
 
   /** Rebuilds the overlay for whichever page is active. */
@@ -369,15 +451,19 @@ export class InventoryMenu {
         <div class="stat-value">${Math.round(value)}</div>
       </div>`;
 
-    let armorHtml = '<div class="inv-slots-panel inv-armor-panel">';
-    const armorCls = 'inv-slot-entry armor-slot active';
-    if (equippedArmor) {
-      const def = ITEM_REGISTRY[equippedArmor];
-      armorHtml += `<div class="${armorCls}"><div class="item-icon small">${spriteIconHtml(def?.sprite || '')}</div></div>`;
-    } else {
-      armorHtml += `<div class="${armorCls}"><div class="armor-silhouette"></div></div>`;
-    }
-    armorHtml += '</div>';
+    // The armor and backpack slots sit side by side; only the highlighted one is `active`.
+    let gearHtml = '<div class="inv-slots-panel inv-gear-panel">';
+    EQUIPMENT_SLOTS.forEach((gearSlot, i) => {
+      const isBackpack = gearSlot === EquipType.BACKPACK;
+      const equipped = isBackpack ? state.equippedBackpack : equippedArmor;
+      const cls = `inv-slot-entry gear-slot${this.equipCursor === i ? ' active' : ''}`;
+      const silhouette = isBackpack ? 'backpack-silhouette' : 'armor-silhouette';
+      const inner = equipped
+        ? `<div class="item-icon small">${spriteIconHtml(ITEM_REGISTRY[equipped]?.sprite || '')}</div>`
+        : `<div class="${silhouette}"></div>`;
+      gearHtml += `<div class="${cls}">${inner}</div>`;
+    });
+    gearHtml += '</div>';
 
     const closeKey = getKeyForAction(Action.BACK);
     const equipKey = getKeyForAction(Action.ATTACK);
@@ -385,7 +471,7 @@ export class InventoryMenu {
     const scrollRightKey = getKeyForAction(Action.SLOT_RIGHT);
 
     this.overlay.innerHTML = `
-      <div class="ui-hint-bar">[${equipKey}] Unequip Armor [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
+      <div class="ui-hint-bar">[${equipKey}] Unequip [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
       <div class="inv-content">
         <div class="inv-main">
           <div class="inv-portrait-panel"><img class="inv-portrait" src="${portrait}" alt="player" /></div>
@@ -396,7 +482,7 @@ export class InventoryMenu {
               ${bar('Attack', strength, (strength / STAT_BAR_MAX.strength) * 100, '#d68910')}
               ${bar('Speed', speed, (speed / STAT_BAR_MAX.speed) * 100, '#2e86c1')}
             </div>
-            ${armorHtml}
+            ${gearHtml}
           </div>
           <div class="inv-page-arrow">&gt;</div>
         </div>
@@ -411,11 +497,24 @@ export class InventoryMenu {
     const { inventory, equippedSlots } = state;
     const totalRows = this.getTotalRows();
 
+    const capacity = state.getInventoryCapacity();
+    /*
+     * Shrinking capacity (unequipping a backpack) can leave the viewport scrolled past
+     * the last real row, which would render nothing but void cells. Pull it back in.
+     */
+    this.scrollOffset = Math.max(0, Math.min(this.scrollOffset, totalRows - VISIBLE_ROWS));
+
     let gridHtml = '<div class="inv-grid-panel"><div class="inv-grid">';
     for (let visRow = 0; visRow < VISIBLE_ROWS; visRow++) {
       const row = visRow + this.scrollOffset;
       for (let col = 0; col < GRID_COLS; col++) {
         const idx = row * GRID_COLS + col;
+        // Cells past the current capacity aren't real slots — keep an empty div for grid
+        // layout, but without the slot-box background so they read as unavailable.
+        if (idx >= capacity) {
+          gridHtml += '<div class="inv-cell inv-cell-void"></div>';
+          continue;
+        }
         const slot = inventory[idx];
         const isCursor = row === this.cursorRow && col === this.cursorCol;
         const cls = 'inv-cell' + (isCursor ? ' cursor' : '');
@@ -604,6 +703,10 @@ export class InventoryMenu {
       .inv-cell.cursor {
         background-position: 100% 0%;
       }
+      /* A cell beyond current capacity: no slot box, just the panel backdrop showing through. */
+      .inv-cell-void {
+        background-image: none;
+      }
       .item-icon {
         width: 28px;
         height: 28px;
@@ -702,8 +805,8 @@ export class InventoryMenu {
         flex-direction: row;
         gap: 4px;
       }
-      /* Fills the space under the stat bars and centers the lone armor slot in it. */
-      .inv-armor-panel {
+      /* Fills the space under the stat bars and centers the pair of gear slots in it. */
+      .inv-gear-panel {
         flex: 1;
         align-self: stretch;
         align-items: center;
@@ -774,22 +877,30 @@ export class InventoryMenu {
       .inv-slot-entry.active {
         background-position: 100% 0%;
       }
-      .inv-slot-entry.armor-slot.active {
+      .inv-slot-entry.gear-slot.active {
         background-position: 100% 0%;
       }
-      .armor-silhouette {
+      /* Empty-slot hints: a shield for armor, a rucksack for the backpack. */
+      .armor-silhouette,
+      .backpack-silhouette {
         width: 20px;
         height: 22px;
         opacity: 0.3;
         background-color: #888;
-        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0L3 3v6c0 5 3 9 7 11 4-2 7-6 7-11V3L10 0z'/%3E%3C/svg%3E");
-        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0L3 3v6c0 5 3 9 7 11 4-2 7-6 7-11V3L10 0z'/%3E%3C/svg%3E");
         -webkit-mask-size: contain;
         mask-size: contain;
         -webkit-mask-repeat: no-repeat;
         mask-repeat: no-repeat;
         -webkit-mask-position: center;
         mask-position: center;
+      }
+      .armor-silhouette {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0L3 3v6c0 5 3 9 7 11 4-2 7-6 7-11V3L10 0z'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0L3 3v6c0 5 3 9 7 11 4-2 7-6 7-11V3L10 0z'/%3E%3C/svg%3E");
+      }
+      .backpack-silhouette {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M7 0h6a3 3 0 013 3v1h1a3 3 0 013 3v12a3 3 0 01-3 3H3a3 3 0 01-3-3V7a3 3 0 013-3h1V3a3 3 0 013-3zm0 4h6V3H7v1zm-1 6h8v3H6v-3z'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M7 0h6a3 3 0 013 3v1h1a3 3 0 013 3v12a3 3 0 01-3 3H3a3 3 0 01-3-3V7a3 3 0 013-3h1V3a3 3 0 013-3zm0 4h6V3H7v1zm-1 6h8v3H6v-3z'/%3E%3C/svg%3E");
       }
       .inv-slot-entry img {
         width: 28px;

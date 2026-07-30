@@ -17,7 +17,7 @@
  */
 import { Container, Graphics } from 'pixi.js';
 import { Action, Input } from '../components/Input';
-import { DEBUG_MODE, debugRuntime, TILE_SIZE } from '../constants';
+import { debugRuntime, TILE_SIZE } from '../constants';
 import { ITEM_REGISTRY, ItemId, WeaponType, ThrowType } from '../entities/ItemRegistry';
 import { Enemy, EnemyState } from '../entities/Enemy';
 import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
@@ -146,6 +146,15 @@ export class CombatSystem {
     this.debugRayLine = new Graphics();
     this.worldContainer.addChild(this.debugRayLine);
     debugRuntime.register(this.debugRayLine);
+
+    // The range circle and the hitscan ray marker are both drawn on demand (the ray only
+    // on a shot, and it self-hides once its fade expires), so the blanket visibility flip
+    // in setOverlay would otherwise reveal stale geometry. Redraw the circle immediately
+    // and keep the spent ray marker hidden.
+    debugRuntime.onChange((enabled) => {
+      this.debugRayLine!.visible = enabled && this.rayLineFadeTimer > 0;
+      if (enabled) this.updateDebugVisuals(0);
+    });
   }
 
   setPlayerSystem(playerSystem: PlayerSystem) {

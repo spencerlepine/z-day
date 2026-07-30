@@ -14,9 +14,9 @@
  * Sprite loading is lazy: an item spawns with whatever texture is already cached
  * (falling back to a white square) and swaps in the real one when it resolves.
  */
-import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { Action, Input } from '../components/Input';
-import { debugRuntime, TILE_SIZE } from '../constants';
+import { debugRuntime, SCALE, TILE_SIZE } from '../constants';
 import { Enemy } from '../entities/Enemy';
 import { GroundItem } from '../entities/GroundItem';
 import { ITEM_REGISTRY, resolveLoot } from '../entities/ItemRegistry';
@@ -25,6 +25,7 @@ import { gameStore } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
 import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
+import { isNearPlayer, playerCenter, reportObjectCounts } from './ObjectCulling';
 import { PlacingSystem } from './PlacingSystem';
 import { SoundSystem } from './SoundSystem';
 import { spriteAtlas } from './SpriteAtlas';
@@ -53,6 +54,21 @@ const GROUND_ITEM_SIZE = 12;
 const LOOT_GLOW_RADIUS = 4;
 const LOOT_GLOW_COLOR = 0xffffff;
 
+/** Shared text style for the floating loot name labels. */
+const LOOT_LABEL_STYLE = new TextStyle({
+  fontFamily: 'monospace',
+  fontSize: 6,
+  fill: '#ffffff',
+  stroke: { color: '#000000', width: 1 },
+});
+
+/**
+ * Labels live inside the SCALE-zoomed world container, so a bitmap rasterized at
+ * resolution 1 gets stretched and turns mushy. Rendering at SCALE (times the display
+ * density) makes the glyphs land on real device pixels instead of being upscaled.
+ */
+const LOOT_LABEL_RESOLUTION = SCALE * (window.devicePixelRatio || 1);
+
 /**
  * Drop scatter tuning. The first attempt fans drops out at `angleStep` radians apart
  * so a multi-item drop doesn't stack in one spot; if that lands on something solid,
@@ -61,12 +77,12 @@ const LOOT_GLOW_COLOR = 0xffffff;
  */
 const DROP_SCATTER = {
   angleStep: 2.4,
-  angleJitter: 0.8,
-  minRadius: 4,
-  radiusJitter: 5,
-  retryAttempts: 8,
-  retryMinRadius: 3,
-  retryRadiusJitter: 6,
+  angleJitter: 0.3,
+  minRadius: 10,
+  radiusJitter: 8,
+  retryAttempts: 16,
+  retryMinRadius: 8,
+  retryRadiusJitter: 12,
 };
 
 const DROP_SOUND = '/sfx/inventory/item-drop.wav';
@@ -76,6 +92,8 @@ const PICKUP_FAILED_SOUND = '/sfx/interface/interface2.wav';
 export class ItemSystem {
   private groundItems: GroundItem[] = [];
   private worldContainer: Container;
+  /** Top-most world layer for floating loot name labels. */
+  private labelLayer: Container;
   private mapSystem: MapSystem;
   private input: Input;
   private soundSystem: SoundSystem;
@@ -91,8 +109,9 @@ export class ItemSystem {
   private interactableSystem: InteractableSystem | null = null;
   private placingSystem: PlacingSystem | null = null;
 
-  constructor(worldContainer: Container, mapSystem: MapSystem, input: Input, soundSystem: SoundSystem) {
+  constructor(worldContainer: Container, mapSystem: MapSystem, input: Input, soundSystem: SoundSystem, labelLayer: Container) {
     this.worldContainer = worldContainer;
+    this.labelLayer = labelLayer;
     this.mapSystem = mapSystem;
     this.input = input;
     this.soundSystem = soundSystem;
@@ -143,11 +162,20 @@ export class ItemSystem {
       const item = this.groundItems[i];
       const expired = item.update(dt);
       if (expired) {
-        this.worldContainer.removeChild(item.sprite);
-        if (item.glow) this.worldContainer.removeChild(item.glow);
+        this.removeItemDisplay(item);
         this.groundItems.splice(i, 1);
       }
     }
+
+    // Distance cull from the player (not the camera frustum — see ObjectCulling).
+    const center = playerCenter();
+    let visibleCount = 0;
+    for (const item of this.groundItems) {
+      const visible = isNearPlayer(item.x + GROUND_ITEM_SIZE / 2, item.y + GROUND_ITEM_SIZE / 2, center);
+      item.setVisible(visible);
+      if (visible) visibleCount++;
+    }
+    reportObjectCounts('groundItems', visibleCount, this.groundItems.length);
 
     if (useHeld && this.pickupCooldown <= 0 && !this.pickupBlocked) {
       const result = this.tryPickup();
@@ -174,8 +202,10 @@ export class ItemSystem {
     const drops = resolveLoot(enemy.typeName);
     if (drops.length === 0) return;
 
+    const placed: Array<{ x: number; y: number }> = [];
     for (let i = 0; i < drops.length; i++) {
-      const pos = this.findValidDropPosition(enemy.centerX, enemy.centerY, i);
+      const pos = this.findValidDropPosition(enemy.centerX, enemy.centerY, i, placed);
+      placed.push(pos);
       this.spawnGroundItem(drops[i].itemId, drops[i].quantity, pos.x, pos.y);
     }
 
@@ -200,13 +230,15 @@ export class ItemSystem {
     const cx = playerPos.x + PLAYER_STATS.hitboxW / 2;
     const cy = playerPos.y + PLAYER_STATS.hitboxH / 2;
     let dropped = 0;
+    const placed: Array<{ x: number; y: number }> = [];
 
     for (let i = inventory.length - 1; i >= 0; i--) {
       const slot = inventory[i];
       const def = ITEM_REGISTRY[slot.itemId];
       if (!def || !def.droppable) continue;
 
-      const pos = this.findValidDropPosition(cx, cy, dropped);
+      const pos = this.findValidDropPosition(cx, cy, dropped, placed);
+      placed.push(pos);
       this.spawnGroundItem(slot.itemId, slot.quantity, pos.x, pos.y);
       debugRuntime.log(`[DEBUG] item drop: ${slot.itemId}`);
       dropped++;
@@ -221,7 +253,7 @@ export class ItemSystem {
   /** Drops a specific item at a world position (manual drop, container loot). */
   spawnDrop(itemId: string, quantity: number, x: number, y: number) {
     debugRuntime.log(`[DEBUG] item drop: ${itemId}`);
-    const pos = this.findValidDropPosition(x, y, 0);
+    const pos = this.findValidDropPosition(x, y, 0, []);
     this.spawnGroundItem(itemId, quantity, pos.x, pos.y);
     this.soundSystem.play(DROP_SOUND);
   }
@@ -229,10 +261,16 @@ export class ItemSystem {
   /** Despawns every ground item — called on map transition, since drops don't persist. */
   clearAll() {
     for (const item of this.groundItems) {
-      this.worldContainer.removeChild(item.sprite);
-      if (item.glow) this.worldContainer.removeChild(item.glow);
+      this.removeItemDisplay(item);
     }
     this.groundItems = [];
+  }
+
+  /** Removes a ground item's sprite, glow, and floating name label from the stage. */
+  private removeItemDisplay(item: GroundItem) {
+    this.worldContainer.removeChild(item.sprite);
+    if (item.glow) this.worldContainer.removeChild(item.glow);
+    if (item.label) this.labelLayer.removeChild(item.label);
   }
 
   /**
@@ -252,8 +290,7 @@ export class ItemSystem {
 
     if (success) {
       debugRuntime.log(`[DEBUG] item pickup: ${closest.itemId} x${closest.quantity}`);
-      this.worldContainer.removeChild(closest.sprite);
-      if (closest.glow) this.worldContainer.removeChild(closest.glow);
+      this.removeItemDisplay(closest);
       this.groundItems.splice(this.groundItems.indexOf(closest), 1);
       this.soundSystem.play(PICKUP_SOUND);
       const updatedState = gameStore.getState();
@@ -305,8 +342,18 @@ export class ItemSystem {
     this.worldContainer.addChild(glow);
     this.worldContainer.addChild(sprite);
 
+    // Floating white name label, anchored just above and to the right of the item.
+    const def = ITEM_REGISTRY[itemId];
+    const label = new Text({
+      text: def?.name ?? itemId,
+      style: LOOT_LABEL_STYLE,
+      resolution: LOOT_LABEL_RESOLUTION,
+    });
+    label.anchor.set(0, 1);
+    this.labelLayer.addChild(label);
+
     const id = `ground_item_${this.nextId++}`;
-    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, undefined, glow);
+    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, undefined, glow, label);
     this.groundItems.push(groundItem);
 
     this.tryLoadRealTexture(itemId, sprite);
@@ -342,7 +389,7 @@ export class ItemSystem {
    * always reachable. `index` fans successive drops from the same source apart.
    * Falls back to the exact source point if every attempt is blocked.
    */
-  private findValidDropPosition(cx: number, cy: number, index: number): { x: number; y: number } {
+  private findValidDropPosition(cx: number, cy: number, index: number, placed: Array<{ x: number; y: number }>): { x: number; y: number } {
     const angle = (index * DROP_SCATTER.angleStep) + Math.random() * DROP_SCATTER.angleJitter;
     const radius = DROP_SCATTER.minRadius + Math.random() * DROP_SCATTER.radiusJitter;
     const candidate = {
@@ -350,7 +397,7 @@ export class ItemSystem {
       y: cy + Math.sin(angle) * radius,
     };
 
-    if (!this.isDropOverlappingSolid(candidate.x, candidate.y)) {
+    if (!this.isDropBlocked(candidate.x, candidate.y, placed)) {
       return candidate;
     }
 
@@ -359,7 +406,7 @@ export class ItemSystem {
       const retryRadius = DROP_SCATTER.retryMinRadius + Math.random() * DROP_SCATTER.retryRadiusJitter;
       const retryX = cx + Math.cos(retryAngle) * retryRadius;
       const retryY = cy + Math.sin(retryAngle) * retryRadius;
-      if (!this.isDropOverlappingSolid(retryX, retryY)) {
+      if (!this.isDropBlocked(retryX, retryY, placed)) {
         return { x: retryX, y: retryY };
       }
     }
@@ -367,13 +414,23 @@ export class ItemSystem {
     return { x: cx, y: cy };
   }
 
-  /** Tests all four corners of the item's footprint against tiles and entity colliders. */
-  private isDropOverlappingSolid(x: number, y: number): boolean {
+  /**
+   * Tests whether a candidate drop position is occupied by a wall, interactable,
+   * placed object, or a ground item that was already placed in this batch.
+   */
+  private isDropBlocked(x: number, y: number, placed: Array<{ x: number; y: number }>): boolean {
     const size = GROUND_ITEM_SIZE;
+    const half = size / 2;
+    // Check all four corners AND four edge midpoints so items that straddle a wall
+    // at their centre-edge are caught even when the corners themselves clear.
     if (this.isTileSolidAt(x, y)
       || this.isTileSolidAt(x + size, y)
       || this.isTileSolidAt(x, y + size)
-      || this.isTileSolidAt(x + size, y + size)) return true;
+      || this.isTileSolidAt(x + size, y + size)
+      || this.isTileSolidAt(x + half, y)
+      || this.isTileSolidAt(x + half, y + size)
+      || this.isTileSolidAt(x, y + half)
+      || this.isTileSolidAt(x + size, y + half)) return true;
 
     const colliders = [
       ...(this.interactableSystem?.getColliders() ?? []),
@@ -382,6 +439,12 @@ export class ItemSystem {
     for (const c of colliders) {
       if (x + size > c.x && x < c.x + c.width && y + size > c.y && y < c.y + c.height) return true;
     }
+
+    // Also reject positions that would overlap an already-placed item in this batch.
+    for (const p of placed) {
+      if (Math.abs(x - p.x) < size && Math.abs(y - p.y) < size) return true;
+    }
+
     return false;
   }
 

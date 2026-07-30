@@ -99,6 +99,18 @@
       "rows": 1,
       "firstgid": 3205,
       "solid": []
+    },
+    {
+      "name": "stone-wall-overhead",
+      "image": "/sprites/world/map-tiles/stone-wall.png",
+      "tileWidth": 64,
+      "tileHeight": 64,
+      "columns": 1,
+      "rows": 1,
+      "firstgid": 3206,
+      "solid": [3206],
+      "overhead": true,
+      "tileCollider": { "x": 0, "y": 14, "width": 16, "height": 2 }
     }
   ]
 }

@@ -63,7 +63,7 @@ export class PauseUI implements Screen {
           <button class="ui-btn" data-action="resume">Resume</button>
           <button class="ui-btn" data-action="map">Map</button>
           <button class="ui-btn" data-action="settings">Settings</button>
-          <button class="ui-btn ui-btn--secondary" data-action="quit">Main Menu</button>
+          <button class="ui-btn ui-btn--secondary" data-action="quit">Quit</button>
         </div>
         <span class="pause-version">${GAME_VERSION}</span>
       </div>

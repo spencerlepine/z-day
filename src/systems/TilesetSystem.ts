@@ -36,6 +36,20 @@
  *  - columns/rows: grid dimensions of the sheet
  *  - firstgid: first global ID this tileset owns
  *  - solid: array of GLOBAL ids that block movement
+ *  - overhead: draw above entities so they can walk behind the sprite (optional)
+ *  - tileCollider: sub-tile blocking box in tile-local pixels (optional)
+ *
+ * Walk-behind sprites (overhead tiles):
+ *  In this 3/4 view a wall, fence, or vehicle shows its side face, so an entity
+ *  standing north of it should be hidden by it. Overhead tiles are moved to a
+ *  container drawn above entities. Two ways to flag them, both per-tile like `solid`:
+ *   - `overhead: true` on a tileset — every tile in the sheet (e.g. stone-wall-overhead),
+ *     usually paired with `tileCollider` to shrink the blocking box to the sprite's
+ *     base: { x: 0, y: 14, width: 16, height: 2 } on a 16×16 wall blocks horizontal
+ *     passage while leaving the upper 14px walk-behind space open.
+ *   - `overheadGids: [...]` — individual GIDs. Object sheets populate this
+ *     automatically for each multi-row object's top row, and those GIDs are dropped
+ *     from `solid` so entities can stand where they draw.
  *
  * Object sheets (self-describing tilesets):
  *  - A large sprite (a vehicle, a wreck) is too big for one tile, so it ships as a
@@ -53,6 +67,17 @@
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import { resolveAssetPath } from '../utils/assetPath';
 
+/**
+ * Collider box for a tile, in tile-local pixels. Lets a sprite that draws at full
+ * tile size block only part of its footprint — see `overhead` below.
+ */
+export interface TileCollider {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 interface TilesetDef {
   name: string;
   image: string;
@@ -62,6 +87,21 @@ interface TilesetDef {
   rows: number;
   firstgid: number;
   solid?: number[];
+  /**
+   * Draws above entities instead of below them, so the player can walk behind the
+   * sprite. Pair with `tileCollider` to keep the blocking region at the sprite's
+   * base — otherwise the player is blocked by the very area they should pass behind.
+   *
+   * Applies to every tile in the sheet; use `overheadGids` to flag individual tiles.
+   */
+  overhead?: boolean;
+  /**
+   * GLOBAL ids that are walk-behind, for sheets where only some tiles qualify (e.g.
+   * the top row of a vehicle). Same per-tile model as `solid`.
+   */
+  overheadGids?: number[];
+  /** Applies to every tile in the sheet. Defaults to the full tile when omitted. */
+  tileCollider?: TileCollider;
 }
 
 /** One sliced tile of a multi-tile object, as authored in an object sheet JSON. */
@@ -70,6 +110,11 @@ interface ObjectTileDef {
   position: { x: number; y: number };
   size: { x: number; y: number };
   solid: boolean;
+  /**
+   * Forces walk-behind on or off for this tile. Omit to let the sheet's top row be
+   * detected automatically (see objectSheetToTileset).
+   */
+  walkBehind?: boolean;
 }
 
 interface ObjectDef {
@@ -95,13 +140,38 @@ const OBJECT_SHEET_MODULES = import.meta.glob<{ default: ObjectSheetDef }>(
   { eager: true }
 );
 
-/** Flattens an object sheet into a TilesetDef, deriving `solid` from per-tile flags. */
+/** Trailing `-<col>-<row>` of an object tile key, e.g. `humvee-south-2-1` -> row 1. */
+function parseTileRow(key: string): number {
+  const row = Number(key.slice(key.lastIndexOf('-') + 1));
+  return Number.isFinite(row) ? row : -1;
+}
+
+/**
+ * Flattens an object sheet into a TilesetDef, deriving `solid` and walk-behind from
+ * per-tile flags.
+ *
+ * Walk-behind defaults to the object's TOP ROW: in this 3/4 view the upper tiles of a
+ * vehicle or wreck are its far side, so an entity standing north of it should pass
+ * behind them. Multi-row objects only — a 1-row object is all base, and making it
+ * overhead would let entities walk through it invisibly. A tile's explicit
+ * `walkBehind` always wins, so odd-shaped sprites can opt in or out per tile.
+ *
+ * A walk-behind tile is also dropped from `solid`: the entity has to be able to stand
+ * where that tile draws, or it can never be occluded by it. The rows beneath stay
+ * solid, so the object still blocks passage through its base.
+ */
 function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
   const solid: number[] = [];
+  const overheadGids: number[] = [];
 
   for (const object of Object.values(sheet.objects)) {
-    for (const tile of Object.values(object.tiles)) {
-      if (tile.solid) solid.push(tile.gid);
+    const entries = Object.entries(object.tiles);
+    const isMultiRow = object.size.y > 1;
+
+    for (const [key, tile] of entries) {
+      const walkBehind = tile.walkBehind ?? (isMultiRow && parseTileRow(key) === 0);
+      if (walkBehind) overheadGids.push(tile.gid);
+      else if (tile.solid) solid.push(tile.gid);
     }
   }
 
@@ -114,6 +184,7 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
     rows: sheet.size.y,
     firstgid: sheet.firstgid,
     solid,
+    overheadGids,
   };
 }
 
@@ -121,6 +192,7 @@ interface LoadedTileset extends TilesetDef {
   texture: Texture;
   tileCount: number;
   solidSet: Set<number>;
+  overheadSet: Set<number>;
 }
 
 export class TilesetSystem {
@@ -176,6 +248,7 @@ export class TilesetSystem {
       texture,
       tileCount: def.columns * def.rows,
       solidSet: new Set(def.solid ?? []),
+      overheadSet: new Set(def.overheadGids ?? []),
     });
     this.loading.delete(def.name);
   }
@@ -225,5 +298,26 @@ export class TilesetSystem {
       }
     }
     return false;
+  }
+
+  /**
+   * Whether a tile draws above entities, letting them walk behind it. Used by the
+   * tile renderer to pick a container; has no effect on collision.
+   *
+   * True when the whole sheet is flagged `overhead`, or when this specific GID is
+   * listed in `overheadGids` (e.g. the top row of a vehicle).
+   */
+  isOverhead(gid: number): boolean {
+    const ts = this.gidToTileset(gid);
+    if (!ts) return false;
+    return ts.overhead === true || ts.overheadSet.has(gid);
+  }
+
+  /**
+   * Sub-tile collider box for a solid tile, in tile-local pixels, or null when the
+   * tile blocks its whole footprint. Only meaningful for solid tiles.
+   */
+  getTileCollider(gid: number): TileCollider | null {
+    return this.gidToTileset(gid)?.tileCollider ?? null;
   }
 }

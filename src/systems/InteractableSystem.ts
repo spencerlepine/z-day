@@ -17,6 +17,7 @@ import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, 
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore, MapObjectState } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
+import { isNearPlayer, reportObjectCounts } from './ObjectCulling';
 import { ItemSystem } from './ItemSystem';
 import { SoundSystem } from './SoundSystem';
 import { spriteAtlas } from './SpriteAtlas';
@@ -36,9 +37,6 @@ const INTERACT_RADIUS = TILE_SIZE * 1.5;
  * player to face the object, so signs and gates can't be triggered from beside them.
  */
 const NARROW_INTERACT_RADIUS = TILE_SIZE * 1.2;
-
-/** Extra height (px) added when visibility-testing tall objects, so they don't pop in. */
-const VISIBILITY_MARGIN = TILE_SIZE * 2;
 
 /** Durability fraction an object is reduced to when its minState is DAMAGED. */
 const DAMAGED_DURABILITY_FRACTION = 0.5;
@@ -70,6 +68,10 @@ export class InteractableSystem {
     this.debugGraphics = new Graphics();
     this.worldContainer.addChild(this.debugGraphics);
     debugRuntime.register(this.debugGraphics);
+    debugRuntime.onChange(() => {
+      if (this.dirty) this.rebuildCaches();
+      else this.drawDebugColliders();
+    });
   }
 
   setCamera(camera: Camera) {
@@ -179,22 +181,25 @@ export class InteractableSystem {
    * can't trigger two objects.
    */
   update(_dt: number) {
-    if (this.camera) {
-      const margin = VISIBILITY_MARGIN;
-      for (const entry of this.active) {
-        const def = INTERACTABLE_DEFS[entry.instance.type];
-        entry.sprite.visible = this.camera.isVisible(
-          entry.instance.x * TILE_SIZE,
-          entry.instance.y * TILE_SIZE - (def.tileHeight - 1) * TILE_SIZE,
-          TILE_SIZE,
-          TILE_SIZE * def.tileHeight + margin,
-        );
-      }
-    }
-
     const state = gameStore.getState();
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+
+    // Distance cull, measured from the player in world pixels. Deliberately not a
+    // camera frustum test: the viewport scales with canvas size and zoom, and on a
+    // large window it exceeds a whole room, so a frustum test culls nothing.
+    const center = { x: playerCX, y: playerCY };
+    let visibleCount = 0;
+    for (const entry of this.active) {
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      // Measure from the object's centre so tall objects aren't culled early.
+      const objCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
+      const objCY = entry.instance.y * TILE_SIZE - (def.tileHeight - 1) * TILE_SIZE / 2;
+      const visible = isNearPlayer(objCX, objCY, center);
+      entry.sprite.visible = visible;
+      if (visible) visibleCount++;
+    }
+    reportObjectCounts('interactables', visibleCount, this.active.length);
 
     // Auto-unlock keyed CONSUME interactables on proximity
     for (const entry of this.active) {
@@ -526,14 +531,21 @@ export class InteractableSystem {
     }
     this.dirty = false;
 
-    if (this.debugGraphics) {
-      this.debugGraphics.clear();
-      this.debugGraphics.visible = debugRuntime.overlayEnabled;
-      if (debugRuntime.overlayEnabled) {
-        for (const c of this.cachedColliders) {
-          this.debugGraphics.rect(c.x, c.y, c.width, c.height).stroke({ color: 0x00ffff, width: 1, alpha: 0.8 });
-        }
-      }
+    this.drawDebugColliders();
+  }
+
+  /**
+   * Redraws the collider outlines from `cachedColliders`. Called on every cache rebuild
+   * and on every debug toggle — the cache is only rebuilt when interactables change, so
+   * without the toggle hook enabling the overlay mid-session would show nothing.
+   */
+  private drawDebugColliders() {
+    if (!this.debugGraphics) return;
+    this.debugGraphics.clear();
+    this.debugGraphics.visible = debugRuntime.overlayEnabled;
+    if (!debugRuntime.overlayEnabled) return;
+    for (const c of this.cachedColliders) {
+      this.debugGraphics.rect(c.x, c.y, c.width, c.height).stroke({ color: 0x00ffff, width: 1, alpha: 0.8 });
     }
   }
 

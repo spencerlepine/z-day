@@ -26,7 +26,7 @@
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { GAME_VERSION } from '../constants';
-import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
+import { EquipType, ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { indexedDBStorage } from './indexedDBStorage';
 
@@ -35,8 +35,12 @@ export interface InventorySlot {
   quantity: number;
 }
 
-/** Hard cap on inventory slots; pickups fail with an "Inventory full" warning at this point. */
-const MAX_INVENTORY_SLOTS = 100;
+/**
+ * Slots the player carries with no backpack equipped. Equipping a backpack raises the
+ * cap to that backpack's `inventorySize`; pickups past the cap fail with an
+ * "Inventory full" warning.
+ */
+export const BASE_INVENTORY_SLOTS = 10;
 
 /**
  * Number of weapon slots on the HUD slot bar. The inventory menu shows one extra
@@ -48,13 +52,18 @@ export const WEAPON_SLOT_COUNT = 5;
 const DAMAGED_DURABILITY_THRESHOLD = 0.5;
 
 // --- DEV TESTING: initial game state ---
-// Edit this single block to change what a fresh game looks like.
-const DEV_INITIAL_INVENTORY: InventorySlot[] = Object.values(ITEM_REGISTRY).map((def) => ({
-  itemId: def.id,
-  quantity: def.maxStack,
-}));
+// Edit this single block to change what a fresh game looks like. Keep it within
+// BASE_INVENTORY_SLOTS — the player starts with no backpack, so a longer list would
+// begin the game over capacity.
+const DEV_INITIAL_INVENTORY: InventorySlot[] = [
+  { itemId: ItemId.CROWBAR, quantity: 1 },
+  { itemId: ItemId.ASSAULT_PACK, quantity: 1 },
+  { itemId: ItemId.M4A4, quantity: 1 },
+  { itemId: ItemId.AMMO_556, quantity: ITEM_REGISTRY[ItemId.AMMO_556].maxStack },
+  { itemId: ItemId.BANDAGE, quantity: ITEM_REGISTRY[ItemId.BANDAGE].maxStack },
+];
 
-const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.M4A4, ItemId.SHOTGUN, ItemId.PISTOL, ItemId.MOLOTOV, ItemId.GRENADE];
+const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.M4A4, ItemId.CROWBAR, null, null, null];
 
 export const DEFAULT_GAME_STATE = {
   version: GAME_VERSION,
@@ -70,6 +79,7 @@ export const DEFAULT_GAME_STATE = {
   equippedSlots: DEV_INITIAL_EQUIPPED,
   activeSlotIndex: 0,
   equippedArmor: null as string | null,
+  equippedBackpack: null as string | null,
   lastSaveTimestamp: null as number | null,
   visitedLocations: {} as Record<string, boolean>,
   placedObjects: {} as Record<string, PlacedObject[]>,
@@ -103,6 +113,7 @@ export interface GameState {
   equippedSlots: (string | null)[];
   activeSlotIndex: number;
   equippedArmor: string | null;
+  equippedBackpack: string | null;
   lastSaveTimestamp: number | null;
   visitedLocations: Record<string, boolean>;
   placedObjects: Record<string, PlacedObject[]>;
@@ -123,6 +134,9 @@ export interface GameState {
   unequipSlot: (slotIndex: number) => void;
   equipArmor: (itemId: string) => void;
   unequipArmor: () => void;
+  equipBackpack: (itemId: string) => boolean;
+  unequipBackpack: () => boolean;
+  getInventoryCapacity: () => number;
   cycleActiveSlot: (direction: -1 | 1) => void;
   getEquippedDamage: () => number;
   getPlayerSpeed: () => number;
@@ -140,6 +154,9 @@ export interface GameState {
   clearSave: () => void;
 }
 
+/** The last item ID successfully added to the inventory. Not persisted; resets on page load. */
+export let lastPickedUpItemId: string | null = null;
+
 export const gameStore = createStore<GameState>()(
   persist(
     (set, get) => ({
@@ -156,6 +173,7 @@ export const gameStore = createStore<GameState>()(
 
         const state = get();
         const inv = [...state.inventory];
+        const capacity = state.getInventoryCapacity();
 
         if (def.stackable) {
           let remaining = quantity;
@@ -169,7 +187,7 @@ export const gameStore = createStore<GameState>()(
             if (remaining <= 0) break;
           }
           while (remaining > 0) {
-            if (inv.length >= MAX_INVENTORY_SLOTS) {
+            if (inv.length >= capacity) {
               set({ inventory: inv });
               return false;
             }
@@ -178,11 +196,13 @@ export const gameStore = createStore<GameState>()(
             remaining -= add;
           }
           set({ inventory: inv });
+          lastPickedUpItemId = itemId;
           return true;
         } else {
-          if (inv.length >= MAX_INVENTORY_SLOTS) return false;
+          if (inv.length >= capacity) return false;
           inv.push({ itemId, quantity: 1 });
           set({ inventory: inv });
+          lastPickedUpItemId = itemId;
           return true;
         }
       },
@@ -248,6 +268,11 @@ export const gameStore = createStore<GameState>()(
           return def && !def.droppable;
         });
         const updates: Partial<GameState> = { inventory: kept };
+        // The pack itself is dropped on death, so capacity falls back to the base slots.
+        if (state.equippedBackpack) {
+          const backpackDef = ITEM_REGISTRY[state.equippedBackpack];
+          if (backpackDef?.droppable) updates.equippedBackpack = null;
+        }
         if (state.equippedArmor) {
           const armorDef = ITEM_REGISTRY[state.equippedArmor];
           if (armorDef?.droppable) {
@@ -264,6 +289,7 @@ export const gameStore = createStore<GameState>()(
           inventory: DEFAULT_GAME_STATE.inventory,
           equippedSlots: DEFAULT_GAME_STATE.equippedSlots,
           equippedArmor: DEFAULT_GAME_STATE.equippedArmor,
+          equippedBackpack: DEFAULT_GAME_STATE.equippedBackpack,
           maxHealth: DEFAULT_GAME_STATE.maxHealth,
         });
       },
@@ -300,6 +326,37 @@ export const gameStore = createStore<GameState>()(
           updates.health = Math.min(state.health, PLAYER_STATS.health + def.metadata.healthBoost);
         }
         set(updates as any);
+      },
+
+      /**
+       * Equips a backpack, widening the inventory to its `inventorySize`. Only one is
+       * worn at a time; equipping a second simply replaces the first.
+       */
+      equipBackpack: (itemId) => {
+        const def = ITEM_REGISTRY[itemId];
+        if (def?.metadata?._equipType !== EquipType.BACKPACK) return false;
+        set({ equippedBackpack: itemId });
+        return true;
+      },
+
+      /**
+       * Takes the backpack off, shrinking capacity back to BASE_INVENTORY_SLOTS. Refused
+       * while the inventory holds more than that, so slots can never be stranded.
+       */
+      unequipBackpack: () => {
+        const state = get();
+        if (!state.equippedBackpack) return false;
+        if (state.inventory.length > BASE_INVENTORY_SLOTS) return false;
+        set({ equippedBackpack: null });
+        return true;
+      },
+
+      /** Current inventory slot cap: the worn backpack's size, or the bare-handed base. */
+      getInventoryCapacity: () => {
+        const { equippedBackpack } = get();
+        if (!equippedBackpack) return BASE_INVENTORY_SLOTS;
+        const def = ITEM_REGISTRY[equippedBackpack];
+        return def?.metadata?.inventorySize ?? BASE_INVENTORY_SLOTS;
       },
 
       unequipArmor: () => {
@@ -428,7 +485,7 @@ export const gameStore = createStore<GameState>()(
     }),
     {
       name: 'rpg-game-state',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => indexedDBStorage),
       migrate: (persisted: any, version: number) => {
         if (version < 2) {
@@ -457,6 +514,20 @@ export const gameStore = createStore<GameState>()(
           persisted.placedObjects = placedByMap;
 
           delete persisted.interactedEntities;
+        }
+
+        if (version < 3) {
+          // Backpacks introduced the capacity cap; saves from the old 100-slot dev
+          // inventory are trimmed to what an empty-handed player can actually carry.
+          persisted.equippedBackpack = null;
+          persisted.inventory = (persisted.inventory ?? []).slice(0, BASE_INVENTORY_SLOTS);
+          const kept = new Set(persisted.inventory.map((s: InventorySlot) => s.itemId));
+          persisted.equippedSlots = (persisted.equippedSlots ?? []).map((id: string | null) =>
+            id && kept.has(id) ? id : null
+          );
+          if (persisted.equippedArmor && !kept.has(persisted.equippedArmor)) {
+            persisted.equippedArmor = null;
+          }
         }
 
         return persisted;

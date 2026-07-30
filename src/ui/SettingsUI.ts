@@ -27,7 +27,6 @@ export class SettingsUI implements Screen {
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
   private onBack: (() => void) | null = null;
-  private onDebugToggle: ((enabled: boolean) => void) | null = null;
 
   constructor() {
     injectSharedUIStyles();
@@ -41,10 +40,6 @@ export class SettingsUI implements Screen {
 
   setOnBack(cb: () => void) {
     this.onBack = cb;
-  }
-
-  setOnDebugToggle(cb: (enabled: boolean) => void) {
-    this.onDebugToggle = cb;
   }
 
   show() {
@@ -129,8 +124,9 @@ export class SettingsUI implements Screen {
           case 'debug-toggle': {
             const next = !gameStore.getState().debugOverlay;
             setDebugOverlay(next);
+            // Single entry point — setOverlay flips visibility and fires the redraw
+            // subscribers every debug overlay owner registers.
             debugRuntime.setOverlay(next);
-            this.onDebugToggle?.(next);
             const pip = e.currentTarget as HTMLElement;
             pip.textContent = next ? 'ON' : 'OFF';
             pip.classList.toggle('on', next);

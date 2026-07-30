@@ -73,6 +73,16 @@ export enum ItemId {
   TUNA_CAN = 'tunaCan',
   AMMO_556 = 'ammo556',
   WIRE_CUTTERS = 'wireCutters',
+  SCHOOL_BAG = 'schoolBag',
+  HIKING_BACKPACK = 'hikingBackpack',
+  ASSAULT_PACK = 'assaultPack',
+}
+
+/** Which equipment slot an item occupies when equipped; absent means it isn't equippable gear. */
+export enum EquipType {
+  ARMOR = 'armor',
+  BOOTS = 'boots',
+  BACKPACK = 'backpack',
 }
 
 /**
@@ -429,7 +439,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: 'boots', speedBoost: 1.5, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.BOOTS, speedBoost: 1.5, _migrationStatus: 'imageCreated' },
   },
   [ItemId.CHEM_SUIT]: {
     id: ItemId.CHEM_SUIT,
@@ -440,7 +450,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.3, poisonImmunity: true, _armorSpriteSheet: '/sprites/entities/player/chem-suit/', _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.3, poisonImmunity: true, _armorSpriteSheet: '/sprites/entities/player/chem-suit/', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BODY_ARMOR]: {
     id: ItemId.BODY_ARMOR,
@@ -451,7 +461,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: 'armor', damageReduction: 0.5, healthBoost: 50, _armorSpriteSheet: '/sprites/entities/player/body-armor/', _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.5, healthBoost: 50, _armorSpriteSheet: '/sprites/entities/player/body-armor/', _migrationStatus: 'imageCreated' },
   },
   [ItemId.TUNA_CAN]: {
     id: ItemId.TUNA_CAN,
@@ -485,6 +495,41 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: false,
     maxStack: 1,
     metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.SCHOOL_BAG]: {
+    id: ItemId.SCHOOL_BAG,
+    name: 'School Bag',
+    description: 'A kid\'s nylon backpack. Not much, but better than your pockets.',
+    sprite: 'school-bag',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: replace the placeholder recolor with real school bag art
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.BACKPACK, inventorySize: 20, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.HIKING_BACKPACK]: {
+    id: ItemId.HIKING_BACKPACK,
+    name: 'Hiking Backpack',
+    description: 'A framed trekking pack. Roomy enough for a real haul.',
+    sprite: 'hiking-backpack',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: replace the placeholder recolor with real hiking backpack art
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.BACKPACK, inventorySize: 40, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.ASSAULT_PACK]: {
+    id: ItemId.ASSAULT_PACK,
+    name: 'Assault Pack',
+    description: 'Military MOLLE rucksack. Carries everything you can scavenge.',
+    sprite: 'assault-pack',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BACKPACK, inventorySize: 64, _migrationStatus: 'imageCreated' },
   },
 };
 

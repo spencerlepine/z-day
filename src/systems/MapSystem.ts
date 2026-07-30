@@ -27,10 +27,12 @@
  * there is no per-tile atlas JSON to maintain.
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
+import { AABB } from '../components/Physics';
+import { reportColliderQuery, setChunkColliderTotal } from './ObjectCulling';
 import { Difficulty } from '../entities/EnemyTypes';
 import { MapInteractable } from '../entities/InteractableRegistry';
 import { debugRuntime } from '../constants';
-import { TilesetSystem } from './TilesetSystem';
+import { TileCollider, TilesetSystem } from './TilesetSystem';
 import { resolveAssetPath } from '../utils/assetPath';
 
 export interface MapLayer {
@@ -67,6 +69,12 @@ export class MapSystem {
   private colliderCache = new Map<string, { x: number; y: number; width: number; height: number }[]>();
   /** Per-chunk flat solidity grid (1 = blocked), used by pathfinding and hitscan. */
   private solidGridCache = new Map<string, Uint8Array>();
+  /**
+   * Tile index -> sub-tile collider box, for the few tiles that block only part of
+   * their footprint (walk-behind walls). Absent index = blocks the whole tile.
+   * Built with the solidity grid, since both walk the same layers.
+   */
+  private subTileColliderCache = new Map<string, Map<number, TileCollider>>();
   private loading = new Set<string>();
   private tilesets: TilesetSystem;
 
@@ -113,6 +121,7 @@ export class MapSystem {
     this.loadedChunks.delete(chunkId);
     this.colliderCache.delete(chunkId);
     this.solidGridCache.delete(chunkId);
+    this.subTileColliderCache.delete(chunkId);
   }
 
   /**
@@ -128,14 +137,16 @@ export class MapSystem {
 
     for (const layer of chunk.layers) {
       for (let i = 0; i < layer.data.length; i++) {
-        if (!this.tilesets.isSolid(layer.data[i])) continue;
+        const gid = layer.data[i];
+        if (!this.tilesets.isSolid(gid)) continue;
         const col = i % width;
         const row = Math.floor(i / width);
+        const box = this.tilesets.getTileCollider(gid);
         colliders.push({
-          x: col * tileSize,
-          y: row * tileSize,
-          width: tileSize,
-          height: tileSize,
+          x: col * tileSize + (box?.x ?? 0),
+          y: row * tileSize + (box?.y ?? 0),
+          width: box?.width ?? tileSize,
+          height: box?.height ?? tileSize,
         });
       }
     }
@@ -154,15 +165,81 @@ export class MapSystem {
     if (cached) return cached;
 
     const grid = new Uint8Array(chunk.width * chunk.height);
+    const subTiles = new Map<number, TileCollider>();
+    // Cells blocked across their whole footprint by at least one layer. Tracked
+    // separately so a full-tile solid always wins over a sub-tile box on the same
+    // cell, regardless of which layer is visited first.
+    const fullTile = new Set<number>();
+    let solidCount = 0;
     for (const layer of chunk.layers) {
       for (let i = 0; i < layer.data.length; i++) {
-        if (layer.data[i] && this.tilesets.isSolid(layer.data[i])) {
+        const gid = layer.data[i];
+        if (gid && this.tilesets.isSolid(gid)) {
+          if (grid[i] !== 1) solidCount++;
           grid[i] = 1;
+          const box = this.tilesets.getTileCollider(gid);
+          if (box) {
+            if (!fullTile.has(i)) subTiles.set(i, box);
+          } else {
+            fullTile.add(i);
+            subTiles.delete(i);
+          }
         }
       }
     }
     this.solidGridCache.set(chunk.id, grid);
+    this.subTileColliderCache.set(chunk.id, subTiles);
+    setChunkColliderTotal(solidCount);
     return grid;
+  }
+
+  /**
+   * Solid tile colliders overlapping a world-pixel rect, reusing the cached solidity
+   * grid as a broadphase. A map has ~500-700 solid tiles and both the player and every
+   * enemy resolve collisions each frame, so handing the whole list to Physics costs
+   * thousands of AABB tests per frame; a moving entity can only ever touch the handful
+   * of tiles its swept box covers.
+   *
+   * Deliberately keyed to the query rect rather than to the player: enemies are
+   * simulated well beyond the player's cull radius, and a player-centred collider cull
+   * would let those enemies walk through walls.
+   *
+   * `out` is reused across calls to keep this allocation-free on the hot path — the
+   * returned array is only valid until the next call with the same buffer.
+   */
+  getCollidersInRect(
+    chunk: MapChunk,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    out: AABB[] = [],
+  ): AABB[] {
+    out.length = 0;
+    const grid = this.getSolidGrid(chunk);
+    const subTiles = this.subTileColliderCache.get(chunk.id);
+    const { tileSize } = chunk;
+
+    const startCol = Math.max(0, Math.floor(x / tileSize));
+    const startRow = Math.max(0, Math.floor(y / tileSize));
+    const endCol = Math.min(chunk.width - 1, Math.floor((x + width) / tileSize));
+    const endRow = Math.min(chunk.height - 1, Math.floor((y + height) / tileSize));
+
+    for (let row = startRow; row <= endRow; row++) {
+      for (let col = startCol; col <= endCol; col++) {
+        const index = row * chunk.width + col;
+        if (grid[index] !== 1) continue;
+        const box = subTiles?.get(index);
+        out.push({
+          x: col * tileSize + (box?.x ?? 0),
+          y: row * tileSize + (box?.y ?? 0),
+          width: box?.width ?? tileSize,
+          height: box?.height ?? tileSize,
+        });
+      }
+    }
+    reportColliderQuery(out.length);
+    return out;
   }
 
   isTileSolid(gid: number): boolean {

@@ -1,4 +1,5 @@
-import { debugRuntime } from '../constants';
+import { debugRuntime, OBJECT_CULL_RADIUS_TILES } from '../constants';
+import { getColliderCounts, getObjectCounts, getTileCounts } from '../systems/ObjectCulling';
 
 export class DebugHud {
   private static el: HTMLDivElement | null = null;
@@ -59,6 +60,24 @@ export class DebugHud {
       const total = (mem.totalJSHeapSize / 1048576).toFixed(1);
       text += `\nMEM: ${used} / ${total} MB`;
     }
+
+    // Post-cull object tally. If visible ~= total the distance cull isn't doing
+    // anything — either the radius is too large or nothing is reporting.
+    // Tile sprites in the display list, plus the visible rect in tiles. If view is
+    // wider than the map, tileCount == total is correct, not a cull failure.
+    const tiles = getTileCounts();
+    text += `\ntileCount: ${tiles.visible} / ${tiles.total}  view:${tiles.cols}x${tiles.rows}t`;
+
+    const objects = getObjectCounts();
+    text += `\nobjectCount: ${objects.visible} / ${objects.total}  (r=${OBJECT_CULL_RADIUS_TILES}t)`;
+    for (const [source, entry] of objects.bySource) {
+      text += `\n  ${source}: ${entry.visible} / ${entry.total}`;
+    }
+
+    // Tile colliders fed to the physics broadphase this frame (summed over player +
+    // every enemy) vs. the active chunk's full solid-tile count.
+    const colliders = getColliderCounts();
+    text += `\ncolliders: ${colliders.tested} tested / ${colliders.total} in map`;
     div.textContent = text;
   }
 }

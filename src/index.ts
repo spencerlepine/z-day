@@ -1,8 +1,9 @@
 import { Container, Graphics } from 'pixi.js';
 import { RenderSystem } from './systems/RenderSystem';
 import { TilesetSystem } from './systems/TilesetSystem';
-import { MapSystem } from './systems/MapSystem';
+import { MapSystem, type MapChunk } from './systems/MapSystem';
 import { TileCullingSystem } from './systems/TileCullingSystem';
+import { resetColliderCounter } from './systems/ObjectCulling';
 import { AnimationSystem } from './systems/AnimationSystem';
 import { PlayerSystem } from './systems/PlayerSystem';
 import { EnemySystem } from './systems/EnemySystem';
@@ -15,6 +16,7 @@ import { ThrowableSystem } from './systems/ThrowableSystem';
 import { BloodSystem } from './systems/BloodSystem';
 import { DustSystem } from './systems/DustSystem';
 import { DamageNumberSystem } from './systems/DamageNumberSystem';
+import { speechBubbleSystem } from './systems/SpeechBubbleSystem';
 import { SoundSystem } from './systems/SoundSystem';
 import { MusicSystem } from './systems/MusicSystem';
 import { Howler } from 'howler';
@@ -24,7 +26,7 @@ import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
 import { gameStore } from './state/gameStore';
-import { DEBUG_MODE, debugRuntime, setScreenShakeEnabled, SCALE, TILE_SIZE } from './constants';
+import { debugRuntime, setScreenShakeEnabled, SCALE, TILE_SIZE } from './constants';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 import { spriteAtlas } from './systems/SpriteAtlas';
 import { initMobileTouchOverlay } from './ui/MobileTouchOverlay';
@@ -180,13 +182,42 @@ async function bootGame() {
   worldContainer.addChild(effectsLayer);
   worldContainer.addChild(wallLayer);
 
+  // Loot label layer lives on the stage (above the player sprite) but mirrors
+  // worldContainer's scroll and scale so labels track world coordinates.
+  renderer.stage.sortableChildren = true;
+  const lootLabelLayer = new Container();
+  lootLabelLayer.scale.set(SCALE);
+  lootLabelLayer.zIndex = 500;
+  renderer.stage.addChild(lootLabelLayer);
+
+  // Walk-behind tiles (walls, fences) draw above the player and enemies, which are
+  // stage children, so this layer must sit on the stage too — a child of
+  // worldContainer can never outrank them. It mirrors worldContainer's transform,
+  // the same trick lootLabelLayer uses, so tiles stay in world coordinates.
+  const overheadLayer = new Container();
+  overheadLayer.scale.set(SCALE);
+  overheadLayer.zIndex = 100;
+  renderer.stage.addChild(overheadLayer);
+
   const debugTileColliders = new Graphics();
   worldContainer.addChild(debugTileColliders);
   debugRuntime.register(debugTileColliders);
 
+  /**
+   * Tile collider outlines are static per chunk, so they're only redrawn on a chunk
+   * change — and on a debug toggle, since enabling the overlay mid-session would
+   * otherwise reveal an empty Graphics until the next map transition.
+   */
+  let debugCollidersChunk: MapChunk | null = null;
+  function redrawDebugTileColliders(newChunk?: MapChunk) {
+    if (newChunk) debugCollidersChunk = newChunk;
+    if (debugCollidersChunk) mapSystem.drawDebugColliders(debugTileColliders, debugCollidersChunk);
+  }
+  debugRuntime.onChange(() => redrawDebugTileColliders());
+
   if (chunk) {
-    tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer);
-    if (debugTileColliders) mapSystem.drawDebugColliders(debugTileColliders, chunk);
+    tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer, overheadLayer);
+    redrawDebugTileColliders(chunk);
     musicSystem.playMusic(chunk.ambientMusic ?? null);
     musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
   }
@@ -201,7 +232,7 @@ async function bootGame() {
   const playerSystem = new PlayerSystem(animationSystem, mapSystem, camera, input, SCALE, soundSystem);
   await playerSystem.init(renderer.stage);
 
-  const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem);
+  const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem, lootLabelLayer);
 
   const dialogUI = new DialogUI();
   screenManager.register(dialogUI);
@@ -250,6 +281,8 @@ async function bootGame() {
   throwableSystem.setDamageNumberSystem(damageNumbers);
   enemySystem.setDamageNumberSystem(damageNumbers);
 
+  speechBubbleSystem.init(worldContainer);
+
   const dustSystem = new DustSystem(worldContainer, animationSystem);
   dustSystem.setEffectsLayer(effectsLayer);
   await dustSystem.init();
@@ -279,8 +312,6 @@ async function bootGame() {
   let paused = false;
   let dead = false;
   let dialogOpen = false;
-
-  settingsScreen.setOnDebugToggle((enabled) => debugRuntime.setOverlay(enabled));
 
   interactableSystem.setOnDialog((pages, image) => {
     dialogOpen = true;
@@ -362,14 +393,15 @@ async function bootGame() {
     throwableSystem.clearAll();
     bloodSystem.clearAll();
     damageNumbers.clearAll();
+    speechBubbleSystem.clear();
     dustSystem.clearAll();
     tileCulling.clear();
     effectsLayer.removeChildren();
 
     const newChunk = await mapSystem.loadChunk(state.currentMap);
     if (newChunk) {
-      tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer);
-      if (debugTileColliders) mapSystem.drawDebugColliders(debugTileColliders, newChunk);
+      tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, overheadLayer);
+      redrawDebugTileColliders(newChunk);
       if (newChunk.interactables) {
         interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
       }
@@ -383,6 +415,10 @@ async function bootGame() {
       );
       worldContainer.x = -camera.x * SCALE;
       worldContainer.y = -camera.y * SCALE;
+      lootLabelLayer.x = worldContainer.x;
+      lootLabelLayer.y = worldContainer.y;
+      overheadLayer.x = worldContainer.x;
+      overheadLayer.y = worldContainer.y;
       tileCulling.update(camera);
     }
     gameStore.getState().markLocationVisited(state.currentMap);
@@ -426,7 +462,10 @@ async function bootGame() {
    * simulation.
    */
   function gameLoop(now: number) {
+    // Read last frame's collider tally into the HUD, then zero it so this frame's
+    // per-entity broadphase queries accumulate cleanly.
     DebugHud.update(now);
+    resetColliderCounter();
     // If we're on a non-game screen, keep the loop alive but skip everything
     const activeScreen = screenManager.getActive();
     if (activeScreen === ScreenId.TITLE || activeScreen === ScreenId.LOAD_GAME || activeScreen === ScreenId.GUIDE || activeScreen === ScreenId.SETTINGS) {
@@ -452,6 +491,10 @@ async function bootGame() {
       tileCulling.update(camera);
       worldContainer.x = -camera.x * SCALE;
       worldContainer.y = -camera.y * SCALE;
+      lootLabelLayer.x = worldContainer.x;
+      lootLabelLayer.y = worldContainer.y;
+      overheadLayer.x = worldContainer.x;
+      overheadLayer.y = worldContainer.y;
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -575,6 +618,8 @@ async function bootGame() {
       const t2 = performance.now();
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
       playerSystem.update(rawDt, placingSystem.getColliders());
+      // After playerSystem so the bubble re-anchors to this frame's player position.
+      speechBubbleSystem.update(rawDt);
       const t3 = performance.now();
       enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
       const t4 = performance.now();
@@ -612,6 +657,10 @@ async function bootGame() {
       tileCulling.update(camera);
       worldContainer.x = -camera.x * SCALE;
       worldContainer.y = -camera.y * SCALE;
+      lootLabelLayer.x = worldContainer.x;
+      lootLabelLayer.y = worldContainer.y;
+      overheadLayer.x = worldContainer.x;
+      overheadLayer.y = worldContainer.y;
 
       const openedDoors = interactableSystem.getOpenedDoorsWithDestination();
       for (const door of openedDoors) {
@@ -633,8 +682,8 @@ async function bootGame() {
             async (mapId) => {
               const newChunk = await mapSystem.loadChunk(mapId);
               if (!newChunk) return undefined;
-              tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer);
-              if (debugTileColliders) mapSystem.drawDebugColliders(debugTileColliders, newChunk);
+              tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, overheadLayer);
+              redrawDebugTileColliders(newChunk);
               if (newChunk.interactables) {
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
               }

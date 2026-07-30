@@ -14,6 +14,7 @@ import { ITEM_REGISTRY, WeaponType } from '../entities/ItemRegistry';
 import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { ItemSystem } from '../systems/ItemSystem';
 import { SoundSystem } from '../systems/SoundSystem';
+import { speechBubbleSystem } from '../systems/SpeechBubbleSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 
 /** Milliseconds each floating popup stays on screen; must match its CSS animation. */
@@ -45,60 +46,14 @@ export function showHealPopup(amount: number) {
   setTimeout(() => el.remove(), HEAL_POPUP_DURATION_MS);
 }
 
-/** Guard so overlapping warnings don't stack into an unreadable pile. */
-let warningPopupActive = false;
-
-/** Shows a transient speech-bubble warning above the player's head. */
+/**
+ * Shows a transient speech-bubble warning anchored above the player's head.
+ *
+ * Rendered in world space by SpeechBubbleSystem (not as a DOM overlay) so the bubble
+ * tracks the player every frame instead of being pinned to fixed screen coordinates.
+ */
 export function showWarningPopup(message: string) {
-  if (warningPopupActive) return;
-  warningPopupActive = true;
-  const el = document.createElement('div');
-  el.textContent = message;
-  el.style.cssText = `
-    position: fixed;
-    top: 44%;
-    left: 50%;
-    transform: translate(-50%, -100%);
-    font-family: var(--font-game);
-    font-size: 14px;
-    font-weight: bold;
-    color: #000;
-    background: #fff;
-    padding: 4px 10px;
-    border: 2px solid #aaa;
-    border-radius: 4px;
-    pointer-events: none;
-    z-index: 300;
-    animation: warn-float 1.2s ease-out forwards;
-  `;
-  const triangleBorder = document.createElement('div');
-  triangleBorder.style.cssText = `
-    position: absolute;
-    bottom: -10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-top: 8px solid #aaa;
-  `;
-  el.appendChild(triangleBorder);
-  const triangle = document.createElement('div');
-  triangle.style.cssText = `
-    position: absolute;
-    bottom: -6px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-    border-top: 6px solid #fff;
-  `;
-  el.appendChild(triangle);
-  (document.getElementById('game-container') || document.body).appendChild(el);
-  setTimeout(() => { el.remove(); warningPopupActive = false; }, WARNING_POPUP_DURATION_MS);
+  speechBubbleSystem.showOnPlayer(message, WARNING_POPUP_DURATION_MS / 1000);
 }
 
 if (!document.getElementById('heal-float-style')) {
@@ -108,11 +63,6 @@ if (!document.getElementById('heal-float-style')) {
     @keyframes heal-float {
       0% { opacity: 1; transform: translate(-50%, 0); }
       100% { opacity: 0; transform: translate(-50%, -30px); }
-    }
-    @keyframes warn-float {
-      0% { opacity: 1; transform: translate(-50%, -100%); }
-      70% { opacity: 1; transform: translate(-50%, calc(-100% - 3px)); }
-      100% { opacity: 0; transform: translate(-50%, calc(-100% - 3px)); }
     }
   `;
   document.head.appendChild(style);

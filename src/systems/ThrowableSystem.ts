@@ -22,7 +22,7 @@ import { Camera } from '../components/Camera';
 import { spriteAtlas } from './SpriteAtlas';
 import { ThrowType } from '../entities/ItemRegistry';
 import { EnemyState } from '../entities/Enemy';
-import { DEBUG_MODE, debugRuntime, TILE_SIZE } from '../constants';
+import { debugRuntime, TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';

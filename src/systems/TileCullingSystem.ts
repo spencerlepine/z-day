@@ -9,6 +9,7 @@ import { Container, Sprite, Texture } from 'pixi.js';
 import { TILE_SIZE } from '../constants';
 import { TilesetSystem } from './TilesetSystem';
 import { MapChunk, MapLayer } from './MapSystem';
+import { reportTileCounts } from './ObjectCulling';
 import { Camera } from '../components/Camera';
 
 /** Extra tiles kept beyond each viewport edge so fast movement never shows a gap. */
@@ -51,6 +52,13 @@ interface CulledTileLayer {
   data: number[];
   activeSprites: Map<number, Sprite>;
   container: Container;
+  /**
+   * Tiles flagged `overhead` in their tileset go here instead of `container`, so
+   * entities can walk behind them. Overhead is a per-tile property rather than a
+   * per-layer one, so the target is chosen per sprite. Null when no overhead
+   * container was supplied, in which case those tiles draw normally.
+   */
+  overheadContainer: Container | null;
 }
 
 interface VisibleRect {
@@ -68,6 +76,8 @@ export class TileCullingSystem {
   private layers: CulledTileLayer[] = [];
   private pool = new SpritePool();
   private lastRect: VisibleRect = { startCol: -1, startRow: -1, endCol: -1, endRow: -1 };
+  /** Non-empty tile count for the bound chunk; -1 until counted lazily. */
+  private totalTiles = -1;
 
   constructor(tilesets: TilesetSystem) {
     this.tilesets = tilesets;
@@ -77,8 +87,17 @@ export class TileCullingSystem {
    * Binds a chunk for culling. The bottom-most layer draws into `groundContainer`
    * and every layer above it into `wallContainer`, so ground-level effects (molotov
    * fire, explosions) can be inserted between the two.
+   *
+   * `overheadContainer` is drawn above entities and receives any tile whose tileset
+   * is flagged `overhead` (walk-behind walls and fences).
    */
-  setChunk(chunk: MapChunk, groundContainer: Container, wallContainer: Container, decorationsContainer?: Container): void {
+  setChunk(
+    chunk: MapChunk,
+    groundContainer: Container,
+    wallContainer: Container,
+    decorationsContainer?: Container,
+    overheadContainer?: Container,
+  ): void {
     this.clear();
     this.tileSize = chunk.tileSize;
     this.chunkWidth = chunk.width;
@@ -90,11 +109,13 @@ export class TileCullingSystem {
       container: layer.name === 'decorations' && decorationsContainer
         ? decorationsContainer
         : index === 0 ? groundContainer : wallContainer,
+      overheadContainer: overheadContainer ?? null,
     }));
 
     this.pool.prewarm(Math.ceil(PREWARM_VIEWPORT_TILES * this.layers.length * PREWARM_HEADROOM));
 
     this.lastRect = { startCol: -1, startRow: -1, endCol: -1, endRow: -1 };
+    this.totalTiles = -1;
   }
 
   /** Call once per frame after the camera moves; re-places sprites only if needed. */
@@ -118,6 +139,29 @@ export class TileCullingSystem {
     }
 
     this.lastRect = rect;
+    this.reportCounts(rect);
+  }
+
+  /**
+   * Publishes live sprite counts to the debug HUD. `visible` is what's actually in the
+   * display list; `total` is every non-empty tile in the chunk. When the viewport grows
+   * past the chunk (large window, or browser zoom shrinking CSS pixels) these converge
+   * legitimately — the whole map really is on screen.
+   */
+  private reportCounts(rect: VisibleRect): void {
+    let visible = 0;
+    for (const layer of this.layers) visible += layer.activeSprites.size;
+
+    if (this.totalTiles < 0) {
+      this.totalTiles = 0;
+      for (const layer of this.layers) {
+        for (const gid of layer.data) if (gid) this.totalTiles++;
+      }
+    }
+
+    const cols = rect.endCol - rect.startCol + 1;
+    const rows = rect.endRow - rect.startRow + 1;
+    reportTileCounts(visible, this.totalTiles, cols, rows);
   }
 
   clear(): void {
@@ -168,7 +212,7 @@ export class TileCullingSystem {
         const tex = this.tilesets.getTexture(gid);
         if (!tex) continue;
 
-        this.placeSprite(layer, index, col, row, tex);
+        this.placeSprite(layer, index, col, row, tex, gid);
       }
     }
   }
@@ -181,19 +225,23 @@ export class TileCullingSystem {
         const tex = this.tilesets.getTexture(gid);
         if (!tex) continue;
 
-        this.placeSprite(layer, index, col, row, tex);
+        this.placeSprite(layer, index, col, row, tex, gid);
       }
     }
   }
 
-  private placeSprite(layer: CulledTileLayer, index: number, col: number, row: number, tex: Texture): void {
+  private placeSprite(layer: CulledTileLayer, index: number, col: number, row: number, tex: Texture, gid: number): void {
     const sprite = this.pool.acquire();
     sprite.texture = tex;
     sprite.x = col * this.tileSize;
     sprite.y = row * this.tileSize;
     sprite.width = this.tileSize;
     sprite.height = this.tileSize;
-    layer.container.addChild(sprite);
+
+    const target = layer.overheadContainer && this.tilesets.isOverhead(gid)
+      ? layer.overheadContainer
+      : layer.container;
+    target.addChild(sprite);
     layer.activeSprites.set(index, sprite);
   }
 }

@@ -25,7 +25,7 @@ import {
     PLAYER_WALK_SOUND_INTERVAL,
 } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
-import { AnimationSystem } from './AnimationSystem';
+import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
@@ -235,7 +235,11 @@ export class PlayerSystem {
     }
 
     this.animationSystem.play('player', animKey);
-    const tex = this.animationSystem.update('player', dt);
+    const isRunAnim = animKey.startsWith('run_');
+    const runFrameDuration = isRunAnim
+      ? FRAME_DURATION * (PLAYER_STATS.speed / state.getPlayerSpeed())
+      : undefined;
+    const tex = this.animationSystem.update('player', dt, runFrameDuration);
     if (tex) this.sprite.texture = tex;
 
     this.sprite.scale.x = this.currentDir === Direction.LEFT ? -this.scale : this.scale;

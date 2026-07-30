@@ -1,0 +1,4 @@
+Object: [PLACEHOLDER]
+[EXAMPLE: humvee-tan-south,3,4,Military Humvee vehicle,  Roof-mounted machine gun and rear equipment packs visible,tan desert color, boxy angular shape. Front view. facing directly toward the viewer (south).]
+---
+Pixel art, top-down RPG sprite (like SNES-era Zelda or Pokemon). Camera is tilted about the front face (grill, bumper, headlights) visible at the bottom edge. The sides of the vehicle are perfectly vertical lines in the image. The front and rear edges are perfectly horizontal lines. Absolutely no isometric rotation or diagonal skew. Orthographic, grid-aligned. 1990s military post-apocalyptic style — desert tan, rust stains, worn gear. Muted earth tones, thick solid outlines, flat color blocks, no gradients. Isolated on flat solid neon green background. 64x64 pixel art.

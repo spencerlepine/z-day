@@ -1,5 +1,4 @@
-- Belgian Malinois, attacks for you, follows you.
-- Deagle
+- Belgian Malinois, attacks for you, follows you. Fights zombies that are weaker than it. Runs from zombies and whimpers when it runs into STRONGER zombie. Helps you progress in the game and you can run through OLD towns to pick up extra loot.
 - Crocs
 - Guily suit (invisible to easy zombies unless 2 tiles away?)
 - ALerting other zombies nearby, chaing together? Broadcasts to other zombies nearby, need to reduce alert radius though
@@ -16,5 +15,5 @@
 - Dash/roll: A short, low-cooldown burst to dodge enemies or travel faster.
 - Death animation (for zombie enemy)
 - Smoke/Smouldering fires
--White outline sprite for each image? In addition to the current sprite (MANUAL, HUMAN
+- White outline sprite for each image? In addition to the current sprite (MANUAL, HUMAN
 

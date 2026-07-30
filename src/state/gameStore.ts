@@ -59,11 +59,14 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.CROWBAR, quantity: 1 },
   { itemId: ItemId.ASSAULT_PACK, quantity: 1 },
   { itemId: ItemId.M4A4, quantity: 1 },
+  { itemId: ItemId.DEAGLE, quantity: 1 },
+  { itemId: ItemId.AMMO_9MM, quantity: ITEM_REGISTRY[ItemId.AMMO_9MM].maxStack },
   { itemId: ItemId.AMMO_556, quantity: ITEM_REGISTRY[ItemId.AMMO_556].maxStack },
   { itemId: ItemId.BANDAGE, quantity: ITEM_REGISTRY[ItemId.BANDAGE].maxStack },
+  { itemId: ItemId.BOOTS, quantity: 1 },
 ];
 
-const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.M4A4, ItemId.CROWBAR, null, null, null];
+const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.DEAGLE, ItemId.CROWBAR, null, null, null];
 
 export const DEFAULT_GAME_STATE = {
   version: GAME_VERSION,
@@ -78,7 +81,7 @@ export const DEFAULT_GAME_STATE = {
   inventory: DEV_INITIAL_INVENTORY,
   equippedSlots: DEV_INITIAL_EQUIPPED,
   activeSlotIndex: 0,
-  equippedArmor: null as string | null,
+  equippedArmor: ItemId.BOOTS as string | null,
   equippedBackpack: null as string | null,
   lastSaveTimestamp: null as number | null,
   visitedLocations: {} as Record<string, boolean>,

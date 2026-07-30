@@ -37,6 +37,10 @@ export enum ItemId {
   PISTOL_RARE = 'pistolRare',
   PISTOL_LEGENDARY = 'pistolLegendary',
   PISTOL_EPIC = 'pistolEpic',
+  DEAGLE = 'deagle',
+  DEAGLE_RARE = 'deagleRare',
+  DEAGLE_LEGENDARY = 'deagleLegendary',
+  DEAGLE_EPIC = 'deagleEpic',
   GRENADE = 'grenade',
   MOLOTOV = 'molotov',
   DOOR_KEY = 'doorKey',
@@ -159,6 +163,16 @@ const WEAPON_BASE = {
     _impactRadius: 0.2,
     _fireSound: '/sfx/battle/gunshot-pistol.wav',
 
+  },
+  deagle: {
+    _name: 'Desert Eagle',
+    _sprite: 'deagle',
+    _ammoType: ItemId.AMMO_9MM,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.4,
+    _fireSound: '/sfx/battle/gunshot-pistol.wav',
   },
 };
 
@@ -300,6 +314,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   [ItemId.PISTOL_RARE]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_RARE, Rarity.RARE, { attackStat: 15, attackCooldown: 0.4, _detectionRange: 8 }, 'A tuned pistol with an extended barrel.'),
   [ItemId.PISTOL_LEGENDARY]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_LEGENDARY, Rarity.LEGENDARY, { attackStat: 22, attackCooldown: 0.3, _detectionRange: 10 }, 'A legendary sidearm. Fires as fast as you can pull.'),
   [ItemId.PISTOL_EPIC]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_EPIC, Rarity.EPIC, { attackStat: 32, attackCooldown: 0.2, _detectionRange: 12 }, 'A cursed pistol that never misses. Each shot echoes with the screams of the fallen.'),
+  [ItemId.DEAGLE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE, Rarity.COMMON, { attackStat: 60, attackCooldown: 2.5, _detectionRange: 8 }, 'A .50 caliber hand cannon. Devastating power, slow as a sledgehammer.'),
+  [ItemId.DEAGLE_RARE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE_RARE, Rarity.RARE, { attackStat: 85, attackCooldown: 2.0, _detectionRange: 10 }, 'A polished Desert Eagle. Still slow, but every shot is worth the wait.'),
+  [ItemId.DEAGLE_LEGENDARY]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 120, attackCooldown: 1.5, _detectionRange: 12 }, 'A legendary hand cannon. One shot, one kill.'),
+  [ItemId.DEAGLE_EPIC]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE_EPIC, Rarity.EPIC, { attackStat: 175, attackCooldown: 1.0, _detectionRange: 15 }, 'A cursed Desert Eagle. The barrel glows red between shots. Worth every second.'),
   [ItemId.GRENADE]: {
     id: ItemId.GRENADE,
     name: 'Grenade',

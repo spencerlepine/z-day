@@ -76,7 +76,7 @@ export class AnimationSystem {
    * or null if the entity has no animation or the set/frame is missing.
    * Animations loop — the frame index wraps back to 0 past the last frame.
    */
-  update(entityId: string, dt: number): Texture | null {
+  update(entityId: string, dt: number, frameDuration?: number): Texture | null {
     const state = this.states.get(entityId);
     if (!state) return null;
 
@@ -86,8 +86,9 @@ export class AnimationSystem {
     const maxFrames = set.frameCounts[state.animation];
     if (!maxFrames) return null;
 
+    const duration = frameDuration ?? this.frameDuration;
     state.elapsed += dt;
-    if (state.elapsed >= this.frameDuration) {
+    if (state.elapsed >= duration) {
       state.elapsed = 0;
       state.frameIndex = (state.frameIndex + 1) % maxFrames;
     }

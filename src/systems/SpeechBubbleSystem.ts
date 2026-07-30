@@ -1,8 +1,10 @@
 /**
  * SpeechBubbleSystem — transient speech bubbles anchored to the player in world space.
  *
- * Bubbles live in the world container (the same one DamageNumberSystem uses), so the
- * camera transform applied each frame keeps them locked to the player's head. Position
+ * Bubbles live in a dedicated stage layer that mirrors the world container's transform
+ * (see `speechBubbleLayer` in index.ts) so they draw above every other world visual —
+ * enemies, walk-behind tiles, and loot labels — while still tracking world coordinates.
+ * The camera transform applied each frame keeps them locked to the player's head. Position
  * is recomputed from the live store position every update, which means the bubble
  * follows the player if they move while it is still on screen.
  *
@@ -52,7 +54,7 @@ export class SpeechBubbleSystem {
   private lifetime = 0;
   private maxLifetime = 0;
 
-  /** Called once at boot with the camera-transformed world container. */
+  /** Called once at boot with the camera-transformed speech bubble layer. */
   init(worldContainer: Container) {
     this.worldContainer = worldContainer;
   }
@@ -99,7 +101,6 @@ export class SpeechBubbleSystem {
     // Anchor at the tail tip so positioning only needs the player's head point.
     // Rounded for the same pixel-alignment reason as syncPosition().
     bubble.pivot.set(Math.round(boxW / 2), boxH + TAIL_HEIGHT);
-
 
     this.worldContainer.addChild(bubble);
     this.bubble = bubble;

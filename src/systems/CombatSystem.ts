@@ -234,7 +234,13 @@ export class CombatSystem {
       }
     }
 
-    if (this.input.isActive(Action.ATTACK) && this.attackCooldownTimer <= 0 && !this.isAttacking) {
+    // Attacking is forfeited for the duration of a roll — no punching or shooting mid-roll.
+    if (
+      this.input.isActive(Action.ATTACK) &&
+      this.attackCooldownTimer <= 0 &&
+      !this.isAttacking &&
+      !this.playerSystem?.isRolling
+    ) {
       if (!this.interactableSystem?.isPlayerNearAttackInteractable()) {
         this.performPlayerAttack();
       }

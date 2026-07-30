@@ -72,6 +72,14 @@ export class AnimationSystem {
   }
 
   /**
+   * Drops an entity's animation state so the next play() starts from frame 0 even if
+   * it requests the animation that was already running (which play() otherwise skips).
+   */
+  reset(entityId: string) {
+    this.states.delete(entityId);
+  }
+
+  /**
    * Advances an entity's animation by `dt` and returns the texture to display,
    * or null if the entity has no animation or the set/frame is missing.
    * Animations loop — the frame index wraps back to 0 past the last frame.

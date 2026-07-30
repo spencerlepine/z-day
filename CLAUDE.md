@@ -14,17 +14,13 @@
 - **Style:** Top-down 2D pixel art, 16×16 px base tile size
 - **Format:** `.png` with transparent background
 - **Character/enemy sheets:** multiple animation frames in a horizontal strip; paired with a `.json` atlas describing frame positions
-- **Item/interactable sprites:** packed into category-based spritesheets (see below)
+- **Item sprites:** one PNG + one JSON per item (see below)
 
-### Spritesheet Architecture
+### Sprite Architecture
 
-All static sprites (items, interactables) are stored as **spritesheets** — one PNG per category.
-Each sheet PNG has a **sibling `.json`** of the same basename (e.g. `weapons.png` → `weapons.json`)
-that describes the sheet's image path, dimensions, and the pixel region of every frame. At runtime,
-`SpriteAtlas` (`src/systems/SpriteAtlas.ts`) **auto-discovers** every sheet JSON under `items/` and
-`world/interactable-objects/` via Vite's `import.meta.glob`, then crops individual frames using PixiJS `Texture`
-regions. No manifest to maintain, and no individual PNGs are loaded at runtime — drop a new `<name>.png`
-+ `<name>.json` pair into one of those folders and it registers automatically.
+Each item has its own dedicated `.png` and a sibling `.json` of the same basename (e.g. `bone.png` → `bone.json`).
+At runtime, `SpriteAtlas` (`src/systems/SpriteAtlas.ts`) **auto-discovers** every JSON under `items/` via
+Vite's `import.meta.glob`. Drop a new `<name>.png` + `<name>.json` pair into `items/` and it registers automatically — no manifest to maintain.
 
 **`src/assets/sprites/` layout:**
 ```
@@ -35,61 +31,39 @@ effects/                  — blood, dust, explosion, fire animation sheets
 world/
   map-tiles/              — tileset PNGs + tilesets.json
   objects/                — interactable sheets (doors, containers, fences) + JSON
-items/                    — item sheets + JSON (flat, no nested folder)
+items/                    — one .png + one .json per item (flat, no nested folder)
 ```
 
-**Sheet locations** (each `.png` is paired with a same-named `.json`):
-```
-src/assets/sprites/items/
-  weapons.png       — pistol, shotgun, m4a4
-  melee.png         — crowbar, axe, baseball-bat, knife, frying-pan
-  consumables.png   — bandage, bread, syringe, chocolate, medicine-bottle, med-kit, water-bottle, tuna-can
-  ammo.png          — ammo-9mm, ammo-12g, ammo-556
-  throwables.png    — grenade, molotov, c4
-  equipment.png     — boots, chem-suit, body-armor
-  misc.png          — door-key, fuel-can, barbwire, wire-cutters
-  ui.png            — outline-rare, outline-epic, outline-legendary
-
-src/assets/sprites/world/interactable-objects/
-  doors.png         — all door closed/open pairs
-  containers.png    — all barrel/crate/box closed/broken pairs
-  fences.png        — all fence variants + damaged states
-```
-
-New sheets are picked up automatically by the `import.meta.glob` in `SpriteAtlas.ts` — no
-registration step. (If you add a sheet folder *outside* `items/` or `world/interactable-objects/`, extend the
-glob patterns there.)
-
-**Per-sheet JSON format** (e.g. `items/weapons.json`):
+**Per-item JSON format** (e.g. `items/bone.json`):
 ```json
 {
-  "image": "/sprites/items/weapons.png",
-  "size": { "w": 32, "h": 32 },
+  "image": "/sprites/items/bone.png",
+  "size": { "w": 16, "h": 16 },
   "frames": {
-    "pistol":  { "x": 0,  "y": 0, "w": 16, "h": 16 },
-    "shotgun": { "x": 16, "y": 0, "w": 16, "h": 16 }
+    "bone": { "x": 0, "y": 0, "w": 16, "h": 16 }
   }
 }
 ```
-Frame coordinates are pixel offsets into the sheet PNG. To add a sprite, place it on the sheet PNG
-and add a matching `frames` entry to that sheet's `.json` — no central atlas to regenerate.
+The single frame name in `frames` is the atlas key referenced by the item's `sprite` field.
 
 ---
 
 ## Adding an Item
 
-**1. Add the sprite to a sheet**
+**1. Add the sprite**
 
-Paint the 16×16 sprite onto the appropriate category sheet PNG in
-`src/assets/sprites/items/` (e.g. `weapons.png`), then add a matching entry to that sheet's
-sibling `.json` under `frames`, giving the frame name and its pixel `x`/`y`/`w`/`h` on the sheet:
+Create `src/assets/sprites/items/my-item.png` (16×16, transparent background) and a sibling
+`src/assets/sprites/items/my-item.json`:
 ```json
-"my-item": { "x": 16, "y": 16, "w": 16, "h": 16 }
+{
+  "image": "/sprites/items/my-item.png",
+  "size": { "w": 16, "h": 16 },
+  "frames": {
+    "my-item": { "x": 0, "y": 0, "w": 16, "h": 16 }
+  }
+}
 ```
-If the sprite doesn't fit the sheet's current `size`, enlarge the PNG and bump `size` in the JSON.
-
-The **frame name** is whatever key you choose here (e.g. `'my-item'`) — it's what the item definition
-references via its `sprite` field.
+The frame name (e.g. `'my-item'`) is what the item definition references via its `sprite` field.
 
 **2. Register the item ID**
 

@@ -52,6 +52,11 @@ export class Enemy {
   spawnAnimDone = false;
   healthBarTimer = 0;
   healthBar!: Graphics;
+  /** Countdown while the red "!" spotted icon is on screen. */
+  alertIconTimer = 0;
+  /** Blocks re-showing the "!" until it expires (anti in/out-of-radius spam). */
+  alertIconCooldown = 0;
+  alertIcon!: Graphics;
   path: { col: number; row: number }[] | null = null;
   pathTimer = 0;
   walkSoundTimer = 0;
@@ -67,8 +72,13 @@ export class Enemy {
   grenadeNextThrowDelay = 0;
   chaseWithoutAttackTimer = 0;
   fleeTimer = 0;
-  fleeDirX = 0;
-  fleeDirY = 0;
+  /** Tile the enemy is currently fleeing toward (-1 = none picked yet). */
+  fleeTargetCol = -1;
+  fleeTargetRow = -1;
+  /** Seconds spent making no real progress on the current flee leg (wall-hug detector). */
+  fleeStuckTimer = 0;
+  fleeLastX = 0;
+  fleeLastY = 0;
 
   constructor(id: string, typeName: EnemyType, typeDef: EnemyTypeDef, x: number, y: number) {
     this.id = id;

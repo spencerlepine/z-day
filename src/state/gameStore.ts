@@ -63,10 +63,11 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.AMMO_9MM, quantity: ITEM_REGISTRY[ItemId.AMMO_9MM].maxStack },
   { itemId: ItemId.AMMO_556, quantity: ITEM_REGISTRY[ItemId.AMMO_556].maxStack },
   { itemId: ItemId.BANDAGE, quantity: ITEM_REGISTRY[ItemId.BANDAGE].maxStack },
+  { itemId: ItemId.BONE, quantity: 5 },
   { itemId: ItemId.BOOTS, quantity: 1 },
 ];
 
-const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.DEAGLE, ItemId.CROWBAR, null, null, null];
+const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.DEAGLE, ItemId.CROWBAR, ItemId.BONE, ItemId.M4A4, null];
 
 export const DEFAULT_GAME_STATE = {
   version: GAME_VERSION,

@@ -92,7 +92,7 @@ export class KeyPressLegendHUD {
     if (autoEquipId) {
       this.autoEquipItemId = autoEquipId;
       const itemDef = ITEM_REGISTRY[autoEquipId];
-      return { action: Action.BACK, label: `Equip ${itemDef?.name ?? autoEquipId}` };
+      return { action: Action.MISC, label: `Equip ${itemDef?.name ?? autoEquipId}` };
     }
 
     if (this.itemSystem.hasLootInRange()) {

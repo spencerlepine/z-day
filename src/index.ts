@@ -199,6 +199,14 @@ async function bootGame() {
   overheadLayer.zIndex = 100;
   renderer.stage.addChild(overheadLayer);
 
+  // Speech bubbles (warning popups) must sit above every other world visual, including
+  // loot labels, so they get their own stage layer with the highest zIndex — same
+  // transform-mirroring trick as lootLabelLayer.
+  const speechBubbleLayer = new Container();
+  speechBubbleLayer.scale.set(SCALE);
+  speechBubbleLayer.zIndex = 600;
+  renderer.stage.addChild(speechBubbleLayer);
+
   const debugTileColliders = new Graphics();
   worldContainer.addChild(debugTileColliders);
   debugRuntime.register(debugTileColliders);
@@ -231,6 +239,8 @@ async function bootGame() {
 
   const playerSystem = new PlayerSystem(animationSystem, mapSystem, camera, input, SCALE, soundSystem);
   await playerSystem.init(renderer.stage);
+
+  playerSystem.setEnemySystem(enemySystem);
 
   const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem, lootLabelLayer);
 
@@ -281,7 +291,7 @@ async function bootGame() {
   throwableSystem.setDamageNumberSystem(damageNumbers);
   enemySystem.setDamageNumberSystem(damageNumbers);
 
-  speechBubbleSystem.init(worldContainer);
+  speechBubbleSystem.init(speechBubbleLayer);
 
   const dustSystem = new DustSystem(worldContainer, animationSystem);
   dustSystem.setEffectsLayer(effectsLayer);
@@ -419,6 +429,8 @@ async function bootGame() {
       lootLabelLayer.y = worldContainer.y;
       overheadLayer.x = worldContainer.x;
       overheadLayer.y = worldContainer.y;
+      speechBubbleLayer.x = worldContainer.x;
+      speechBubbleLayer.y = worldContainer.y;
       tileCulling.update(camera);
     }
     gameStore.getState().markLocationVisited(state.currentMap);
@@ -483,6 +495,15 @@ async function bootGame() {
       handleDeath();
     }
 
+    // Single choke point for roll cancellation: anything that isn't live gameplay ends an
+    // in-progress roll, so a mode added later can't leave a roll running across the gap
+    // where its branch early-returns before playerSystem.update(). The player keeps
+    // whatever position the roll reached — no rewind, no snap to a tile.
+    if (dead || paused || mapOpen || inventoryOpen || dialogOpen || transitionSystem.transitioning
+        || placingSystem.isActive() || input.getMode() !== InputMode.GAMEPLAY) {
+      playerSystem.cancelRoll();
+    }
+
     if (dead) {
       enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
       bloodSystem.update(rawDt);
@@ -495,6 +516,8 @@ async function bootGame() {
       lootLabelLayer.y = worldContainer.y;
       overheadLayer.x = worldContainer.x;
       overheadLayer.y = worldContainer.y;
+      speechBubbleLayer.x = worldContainer.x;
+      speechBubbleLayer.y = worldContainer.y;
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -625,9 +648,13 @@ async function bootGame() {
       const t4 = performance.now();
       itemSystem.update(rawDt);
       keyPressLegend.update();
-      // Auto-equip tool when hint is active and BACK (X) pressed
+      // Auto-equip tool when the hint is active. Shares X with the roll: a roll needs a
+      // held movement key, so a stationary press can only mean equip and the two uses
+      // never contend. KeyHintHUD labels the same Action, so they can't disagree.
       const autoEquipId = keyPressLegend.getAutoEquipItemId();
-      if (autoEquipId && input.justPressed(Action.BACK)) {
+      const movement = input.getMovementVector();
+      const standingStill = movement.x === 0 && movement.y === 0;
+      if (autoEquipId && standingStill && input.justPressed(Action.MISC)) {
         const st = gameStore.getState();
         const slotIdx = st.equippedSlots.indexOf(autoEquipId);
         if (slotIdx >= 0) {
@@ -661,6 +688,8 @@ async function bootGame() {
       lootLabelLayer.y = worldContainer.y;
       overheadLayer.x = worldContainer.x;
       overheadLayer.y = worldContainer.y;
+      speechBubbleLayer.x = worldContainer.x;
+      speechBubbleLayer.y = worldContainer.y;
 
       const openedDoors = interactableSystem.getOpenedDoorsWithDestination();
       for (const door of openedDoors) {

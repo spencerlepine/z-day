@@ -33,6 +33,25 @@ export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
 export const PLAYER_WALK_SOUND = '/sfx/misc/footstep-stone.wav';
 
 /**
+ * Roll tuning. Distance is in tiles and speed in world units per second, so the roll
+ * lasts `distance * TILE_SIZE / speed` seconds — roughly 0.2s at these values. Speed is
+ * well above `PLAYER_STATS.speed` so the roll reads as a burst rather than a sprint.
+ * Travel is stepped through the normal collision path, so a roll into a wall stops short.
+ */
+export const PLAYER_ROLL_DISTANCE_TILES = 2;
+export const PLAYER_ROLL_SPEED = 160;
+
+/** Whoosh played once at the start of a roll. */
+export const PLAYER_ROLL_SOUND = '/sfx/battle/throw-whoosh.wav';
+
+/**
+ * Seconds after a roll finishes before another can start. A small bar above the
+ * player's head refills over this window, then hides — so the value doubles as the
+ * refill animation duration.
+ */
+export const PLAYER_ROLL_COOLDOWN = 1.2;
+
+/**
  * Seconds the attack animation holds before the player returns to idle/run.
  * Moving cancels it early, so this only caps a stationary attack.
  */

@@ -8,7 +8,7 @@
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
-import { Input } from '../components/Input';
+import { Action, Input } from '../components/Input';
 import { AABB, Physics } from '../components/Physics';
 import {
     debugRuntime,
@@ -20,12 +20,17 @@ import {
 import { Direction } from '../entities/Enemy';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import {
+    PLAYER_ROLL_COOLDOWN,
+    PLAYER_ROLL_DISTANCE_TILES,
+    PLAYER_ROLL_SOUND,
+    PLAYER_ROLL_SPEED,
     PLAYER_STATS,
     PLAYER_WALK_SOUND,
     PLAYER_WALK_SOUND_INTERVAL,
 } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
+import { EnemySystem } from './EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
@@ -36,6 +41,17 @@ const DEFAULT_PLAYER_SPRITE_SHEET = '/sprites/entities/player/default/';
 /** Pixel height of the floating health bar and its gap above the sprite. */
 const HEALTH_BAR_HEIGHT = 4;
 const HEALTH_BAR_GAP = 2;
+
+/**
+ * Roll-cooldown bar — thinner than the health bar. Empty state is white, refilling
+ * with green as the cooldown elapses.
+ */
+const ROLL_COOLDOWN_BAR_HEIGHT = 2;
+const ROLL_COOLDOWN_BAR_COLORS = {
+  background: 0xffffff,
+  fill: 0x44dd44,
+  border: 0x000000,
+};
 
 export class PlayerSystem {
   private sprite!: Sprite;
@@ -61,7 +77,23 @@ export class PlayerSystem {
   private currentArmorSpriteSheet: string | null = null;
   private loadingArmorSheet = false;
   private soundSystem: SoundSystem;
+  private enemySystem: EnemySystem | null = null;
   private walkSoundTimer = 0;
+  /**
+   * Roll state. `rolling` gates the whole feature; the direction vector and remaining
+   * distance are captured at roll start so movement input can't steer mid-roll.
+   */
+  private rolling = false;
+  private rollDirX = 0;
+  private rollDirY = 0;
+  private rollRemaining = 0;
+  /**
+   * Roll cooldown. `rollCooldownTimer` counts down from PLAYER_ROLL_COOLDOWN after a
+   * roll ends; a roll is blocked while it's above zero. The same timer drives the
+   * small refill bar above the player's head, which hides once it hits zero.
+   */
+  private rollCooldownTimer = 0;
+  private rollCooldownBar!: Graphics;
   // Play-test debug logging — tracks the last logged pose so movement logs only
   // fire when the tile/direction actually changes, and "stopped" fires once.
   private debugLastTileX = NaN;
@@ -89,6 +121,26 @@ export class PlayerSystem {
     this.interactableSystem = system;
   }
 
+  /** Enemies are colliders for the roll only — see `enemyColliders`. */
+  setEnemySystem(system: EnemySystem) {
+    this.enemySystem = system;
+  }
+
+  /** True while a roll is in progress; the game loop suppresses attacks during it. */
+  get isRolling(): boolean {
+    return this.rolling;
+  }
+
+  /**
+   * Ends any in-progress roll without moving the player, leaving them wherever the roll
+   * got to. Called from the game loop's single mode-transition choke point so opening a
+   * menu, dying, or a map transition can't leave a roll half-run across the gap.
+   */
+  cancelRoll() {
+    this.rolling = false;
+    this.rollRemaining = 0;
+  }
+
   getFacingDirection(): Direction {
     return this.currentDir;
   }
@@ -97,6 +149,7 @@ export class PlayerSystem {
     await this.animationSystem.load('idle', `${DEFAULT_PLAYER_SPRITE_SHEET}idle.json`);
     await this.animationSystem.load('run', `${DEFAULT_PLAYER_SPRITE_SHEET}run.json`);
     await this.animationSystem.load('attack', `${DEFAULT_PLAYER_SPRITE_SHEET}attack.json`);
+    await this.animationSystem.load('roll', `${DEFAULT_PLAYER_SPRITE_SHEET}roll.json`);
 
     // Hitbox dimensions are tuned in PLAYER_STATS; see that block for why the box is
     // inset from the 24x24 sprite frame. Offsets are scaled because they position the
@@ -127,6 +180,10 @@ export class PlayerSystem {
     this.healthBar.visible = false;
     stage.addChild(this.healthBar);
 
+    this.rollCooldownBar = new Graphics();
+    this.rollCooldownBar.visible = false;
+    stage.addChild(this.rollCooldownBar);
+
     const initState = gameStore.getState();
     this.lastHealth = initState.health;
     this.camera.follow(
@@ -143,6 +200,7 @@ export class PlayerSystem {
   setVisible(visible: boolean) {
     this.sprite.visible = visible;
     this.healthBar.visible = false;
+    this.rollCooldownBar.visible = false;
   }
 
   update(dt: number, extraColliders?: { x: number; y: number; width: number; height: number }[]) {
@@ -164,10 +222,27 @@ export class PlayerSystem {
 
     const movement = this.input.getMovementVector();
 
-    const velocity = {
-      x: movement.x * state.getPlayerSpeed() * dt,
-      y: movement.y * state.getPlayerSpeed() * dt,
-    };
+    // Vertical input wins over horizontal, so a diagonal press keeps the up/down pose.
+    // Resolved before the roll check below so a roll starting this frame locks onto the
+    // direction the player is actually pressing.
+    if (movement.x !== 0 || movement.y !== 0) {
+      if (movement.y > 0) this.currentDir = Direction.DOWN;
+      else if (movement.y < 0) this.currentDir = Direction.UP;
+      else if (movement.x < 0) this.currentDir = Direction.LEFT;
+      else if (movement.x > 0) this.currentDir = Direction.RIGHT;
+    }
+
+    this.updateRollState(movement);
+
+    const velocity = this.rolling
+      ? {
+          x: this.rollDirX * PLAYER_ROLL_SPEED * dt,
+          y: this.rollDirY * PLAYER_ROLL_SPEED * dt,
+        }
+      : {
+          x: movement.x * state.getPlayerSpeed() * dt,
+          y: movement.y * state.getPlayerSpeed() * dt,
+        };
 
     const playerBox = {
       x: state.playerPosition.x,
@@ -190,7 +265,10 @@ export class PlayerSystem {
         )
       : [];
     const entityColliders = this.interactableSystem ? this.interactableSystem.getColliders() : [];
-    const allExtra = extraColliders ? entityColliders.concat(extraColliders) : entityColliders;
+    let allExtra = extraColliders ? entityColliders.concat(extraColliders) : entityColliders;
+    // Enemies block the roll but not a walk, so they're only appended while rolling —
+    // walking through an enemy stays as-is.
+    if (this.rolling) allExtra = allExtra.concat(this.enemyColliders());
     const resolved = Physics.resolveCollision(playerBox, velocity, tileColliders, allExtra);
 
     if (resolved.x !== 0 || resolved.y !== 0) {
@@ -200,12 +278,22 @@ export class PlayerSystem {
       });
     }
 
-    // Vertical input wins over horizontal, so a diagonal press keeps the up/down pose.
-    if (movement.x !== 0 || movement.y !== 0) {
-      if (movement.y > 0) this.currentDir = Direction.DOWN;
-      else if (movement.y < 0) this.currentDir = Direction.UP;
-      else if (movement.x < 0) this.currentDir = Direction.LEFT;
-      else if (movement.x > 0) this.currentDir = Direction.RIGHT;
+    if (this.rolling) {
+      const travelled = Math.hypot(resolved.x, resolved.y);
+      this.rollRemaining -= travelled;
+      // A fully-blocked frame ends the roll on the spot, cutting the animation abruptly.
+      // TODO: scale the roll animation's frame duration to the distance actually
+      // travelled so a short roll plays out fully instead of visually truncating.
+      if (travelled === 0 || this.rollRemaining <= 0) {
+        this.cancelRoll();
+        // Cooldown starts only on a roll that ran to its natural end (or hit a wall),
+        // not on a UI cancel — so opening a menu mid-roll doesn't burn the cooldown.
+        this.rollCooldownTimer = PLAYER_ROLL_COOLDOWN;
+      }
+    }
+
+    if (this.rollCooldownTimer > 0) {
+      this.rollCooldownTimer = Math.max(0, this.rollCooldownTimer - dt);
     }
 
     const isMoving = resolved.x !== 0 || resolved.y !== 0;
@@ -226,7 +314,9 @@ export class PlayerSystem {
     const lookupDir = this.currentDir === Direction.LEFT ? Direction.RIGHT : this.currentDir;
 
     let animKey: string;
-    if (this.isAttacking && !isMoving) {
+    if (this.rolling) {
+      animKey = `roll_${lookupDir}`;
+    } else if (this.isAttacking && !isMoving) {
       animKey = `attack_${lookupDir}`;
     } else if (isMoving) {
       animKey = `run_${lookupDir}`;
@@ -253,6 +343,40 @@ export class PlayerSystem {
       this.camera.follow(camTargetX, camTargetY);
     }
     this.syncSpritePosition(state.playerPosition.x, state.playerPosition.y);
+  }
+
+  /**
+   * Starts a roll on the roll key, but only from a standing-still-is-not-allowed rule:
+   * the player must already be moving, so the roll always has a direction the player
+   * chose. The direction vector is the held input (diagonals travel diagonally) while
+   * the animation uses the 4-way `currentDir` resolved by the caller.
+   */
+  private updateRollState(movement: { x: number; y: number }) {
+    if (this.rolling) return;
+    if (this.rollCooldownTimer > 0) return;
+    if (!this.input.justPressed(Action.MISC)) return;
+    if (movement.x === 0 && movement.y === 0) return;
+
+    const len = Math.hypot(movement.x, movement.y);
+    this.rolling = true;
+    this.rollDirX = movement.x / len;
+    this.rollDirY = movement.y / len;
+    this.rollRemaining = PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE;
+    // play() ignores a re-request of the animation already running, so rolling twice in
+    // the same direction would otherwise resume mid-sequence instead of restarting.
+    this.animationSystem.reset('player');
+    this.soundSystem.play(PLAYER_ROLL_SOUND);
+  }
+
+  /** Enemy AABBs, used as roll-only obstacles so the player can't roll through one. */
+  private enemyColliders(): AABB[] {
+    if (!this.enemySystem) return [];
+    return this.enemySystem.getEnemies().map((e) => ({
+      x: e.x,
+      y: e.y,
+      width: e.hitboxW,
+      height: e.hitboxH,
+    }));
   }
 
   private logDebugMovement(isMoving: boolean) {
@@ -290,6 +414,35 @@ export class PlayerSystem {
     if (this.healthBar.visible) {
       this.drawPlayerHealthBar(screenPos.x * this.scale, screenPos.y * this.scale);
     }
+
+    this.drawRollCooldownBar(screenPos.x * this.scale, screenPos.y * this.scale);
+  }
+
+  /**
+   * Small bar above the head that refills left-to-right as the roll cooldown elapses,
+   * then hides. Fill fraction is inverted from the timer: full timer = empty bar.
+   */
+  private drawRollCooldownBar(screenX: number, screenY: number) {
+    if (this.rollCooldownTimer <= 0) {
+      this.rollCooldownBar.visible = false;
+      return;
+    }
+    this.rollCooldownBar.visible = true;
+
+    const barW = this.hitboxW * this.scale;
+    const barH = ROLL_COOLDOWN_BAR_HEIGHT;
+    const fillFraction = 1 - this.rollCooldownTimer / PLAYER_ROLL_COOLDOWN;
+    const fillW = barW * fillFraction;
+
+    this.rollCooldownBar.clear();
+    this.rollCooldownBar.rect(0, 0, barW, barH).fill({ color: ROLL_COOLDOWN_BAR_COLORS.background });
+    if (fillW > 0) {
+      this.rollCooldownBar.rect(0, 0, fillW, barH).fill({ color: ROLL_COOLDOWN_BAR_COLORS.fill });
+    }
+    this.rollCooldownBar.rect(0, 0, barW, barH).stroke({ color: ROLL_COOLDOWN_BAR_COLORS.border, width: 1 });
+    this.rollCooldownBar.x = screenX;
+    // Sits just above the health-bar slot so the two never overlap when both show.
+    this.rollCooldownBar.y = screenY - barH - HEALTH_BAR_GAP - HEALTH_BAR_HEIGHT - HEALTH_BAR_GAP;
   }
 
   private drawPlayerHealthBar(screenX: number, screenY: number) {
@@ -313,6 +466,7 @@ export class PlayerSystem {
    * Swaps the player's animation set when equipped armor changes, so the character
    * visibly wears it. Reloads under the same set names ('idle'/'run'/'attack'), so
    * the animation keys used during update() are unaffected by which sheet is live.
+   * 'roll' is reloaded alongside them so armor doesn't leave a stale roll sheet.
    */
   private syncArmorSpriteSheet(state: ReturnType<typeof gameStore.getState>) {
     let targetSheet: string | null = null;
@@ -334,6 +488,7 @@ export class PlayerSystem {
       this.animationSystem.load('idle', `${basePath}idle.json`),
       this.animationSystem.load('run', `${basePath}run.json`),
       this.animationSystem.load('attack', `${basePath}attack.json`),
+      this.animationSystem.load('roll', `${basePath}roll.json`),
     ]).then(() => {
       this.loadingArmorSheet = false;
     });

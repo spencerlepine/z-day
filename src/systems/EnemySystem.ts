@@ -23,6 +23,9 @@ import { findPath } from '../components/Pathfinding';
 import { AABB, Physics } from '../components/Physics';
 import {
   debugRuntime,
+  ALERT_ICON_COLORS,
+  ALERT_ICON_COOLDOWN,
+  ALERT_ICON_VISIBLE_DURATION,
   HEALTH_BAR_COLORS,
   TILE_SIZE,
 } from '../constants';
@@ -57,6 +60,12 @@ const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * FRAME_DURATION;
 const HEALTH_BAR_HEIGHT = 2;
 const HEALTH_BAR_GAP = 1;
 
+/** Pixel footprint of the red "!" spotted icon (3px stem, 1px gap, 2px dot). */
+const ALERT_ICON_WIDTH = 3;
+const ALERT_ICON_STEM_HEIGHT = 4;
+const ALERT_ICON_DOT_HEIGHT = 2;
+const ALERT_ICON_HEIGHT = ALERT_ICON_STEM_HEIGHT + 1 + ALERT_ICON_DOT_HEIGHT;
+
 /**
  * Tolerance (px) for considering a path waypoint reached, and the goal reached.
  *
@@ -74,6 +83,31 @@ const WOBBLE_MAX_ANGLE = 0.35;
 
 /** Tolerance (px) for considering a wander target reached. */
 const WANDER_ARRIVAL_TOLERANCE = 1;
+
+/**
+ * Flee tuning. A fleeing enemy picks a tile roughly FLEE_DISTANCE_TILES away in the
+ * direction opposite the player and A*-paths to it, so it rounds walls instead of
+ * grinding into them. Candidates are sampled in a cone around the "away" heading,
+ * widening outward, and the first reachable one wins.
+ */
+const FLEE_DISTANCE_TILES = 8;
+const FLEE_CONE_HALF_ANGLE = (100 * Math.PI) / 180 / 2;
+/** Angle offsets (fractions of the cone half-angle) tried in order when picking a target. */
+const FLEE_ANGLE_SAMPLES = [0, 0.4, -0.4, 0.75, -0.75, 1, -1];
+/** Shorter fallback distances tried when the full-distance target is unreachable. */
+const FLEE_DISTANCE_FALLBACKS = [1, 0.7, 0.45, 0.25];
+/** Total seconds an enemy stays in FLEE before settling back to idle. */
+const FLEE_TOTAL_DURATION = 8;
+/** Speed multiplier applied to the enemy's base speed while fleeing. */
+const FLEE_SPEED_FACTOR = 1.2;
+/** How often (seconds) a fleeing enemy re-rolls its jitter deflection. */
+const FLEE_JITTER_INTERVAL = 0.25;
+/** Max angle (radians) the flee jitter can deflect from the path direction. */
+const FLEE_JITTER_MAX_ANGLE = 0.3;
+/** Seconds of no meaningful movement before a fleeing enemy re-targets. */
+const FLEE_STUCK_TIMEOUT = 0.4;
+/** Min pixels of travel per stuck-check window to count as progress. */
+const FLEE_STUCK_MIN_TRAVEL = 1;
 
 /** Maps an enemy type's sprite folder to its AnimationSystem set-name prefix. */
 function getAnimPrefix(spritePath: string): string {
@@ -268,6 +302,11 @@ export class EnemySystem {
     enemy.healthBar.visible = false;
     this.worldContainer.addChild(enemy.healthBar);
 
+    enemy.alertIcon = new Graphics();
+    enemy.alertIcon.visible = false;
+    this.drawAlertIcon(enemy);
+    this.worldContainer.addChild(enemy.alertIcon);
+
     this.animationSystem.play(id, 'spawn_down', `${prefix}spawn`);
     this.soundSystem.playAt(typeDef.sounds.spawnSound, enemy.centerX, enemy.centerY);
     this.enemies.push(enemy);
@@ -279,6 +318,7 @@ export class EnemySystem {
       if (enemy.debugBox) { this.worldContainer.removeChild(enemy.debugBox); debugRuntime.deregister(enemy.debugBox); }
       if (enemy.debugRadius) { this.worldContainer.removeChild(enemy.debugRadius); debugRuntime.deregister(enemy.debugRadius); }
       this.worldContainer.removeChild(enemy.healthBar);
+      this.worldContainer.removeChild(enemy.alertIcon);
     }
     this.enemies = [];
     this.spawnTimer = 0;
@@ -373,6 +413,17 @@ export class EnemySystem {
         enemy.healthBar.visible = false;
       }
 
+      if (enemy.alertIconCooldown > 0) enemy.alertIconCooldown -= dt;
+      if (enemy.alertIconTimer > 0) {
+        enemy.alertIconTimer -= dt;
+        // Sits above the health bar so the two never overlap when both are up.
+        enemy.alertIcon.x = enemy.x + enemy.hitboxW / 2 - ALERT_ICON_WIDTH / 2;
+        enemy.alertIcon.y = enemy.y - ALERT_ICON_HEIGHT - HEALTH_BAR_HEIGHT - HEALTH_BAR_GAP * 2;
+        enemy.alertIcon.visible = true;
+      } else {
+        enemy.alertIcon.visible = false;
+      }
+
       if (enemy.typeDef.sounds.idleSound && enemy.state !== EnemyState.SPAWNING) {
         enemy.idleSoundTimer -= dt;
         if (enemy.idleSoundTimer <= 0) {
@@ -404,9 +455,9 @@ export class EnemySystem {
       enemy.fleeTimer -= dt;
       this.playDirectionalAnimation(enemy, 'idle', dt);
       if (enemy.fleeTimer <= 0) {
-        this.pickFleeDirection(enemy);
         enemy.fleeTimer = 0;
         this.transition(enemy, EnemyState.FLEE);
+        this.pickFleeTarget(enemy, []);
       }
       return;
     }
@@ -614,55 +665,132 @@ export class EnemySystem {
     }
   }
 
+  /**
+   * Flees by A*-pathing to a tile several tiles away from the player, following the
+   * route waypoint by waypoint (same movement model as chase) so walls get rounded
+   * instead of run into. On arrival — or if the enemy stops making progress — a fresh
+   * escape tile is picked. A small re-rolled jitter keeps the run from looking rigid.
+   */
   private updateFlee(enemy: Enemy, dt: number, colliders: AABB[]) {
     enemy.stateTimer += dt;
 
-    const sprintTiles = 5 + Math.random() * 3;
-    const sprintDuration = sprintTiles / (enemy.typeDef.stats.speed * 1.2);
-    const pauseDuration = 0.2;
-    const totalFleeDuration = 8;
-
-    if (enemy.stateTimer >= totalFleeDuration) {
+    if (enemy.stateTimer >= FLEE_TOTAL_DURATION) {
       this.rollIdleDuration(enemy);
       this.transition(enemy, EnemyState.IDLE);
       return;
     }
 
-    const legTime = sprintDuration + pauseDuration;
-    const legPhase = enemy.fleeTimer;
-    enemy.fleeTimer += dt;
+    // No reachable escape tile at all (boxed in) — stand still rather than grind a wall,
+    // and only re-attempt the search on the path interval instead of every frame.
+    if (!enemy.path || enemy.path.length === 0) {
+      enemy.pathTimer += dt;
+      if (enemy.fleeTargetCol < 0 || enemy.pathTimer >= ENEMY_AI_CONFIG.pathRecalcInterval) {
+        enemy.pathTimer = 0;
+        this.pickFleeTarget(enemy, colliders);
+      }
+      if (!enemy.path || enemy.path.length === 0) {
+        this.playDirectionalAnimation(enemy, 'idle', dt);
+        return;
+      }
+    }
 
-    if (legPhase >= legTime) {
-      enemy.fleeTimer = 0;
-      this.pickFleeDirection(enemy);
+    const waypoint = enemy.path[0];
+    const targetX = waypoint.col * TILE_SIZE + TILE_SIZE / 2;
+    const targetY = waypoint.row * TILE_SIZE + TILE_SIZE / 2;
+    const dx = targetX - enemy.centerX;
+    const dy = targetY - enemy.centerY;
+    if (Math.abs(dx) < WAYPOINT_ARRIVAL_TOLERANCE && Math.abs(dy) < WAYPOINT_ARRIVAL_TOLERANCE) {
+      enemy.path.shift();
+      if (enemy.path.length === 0) this.pickFleeTarget(enemy, colliders);
       return;
     }
 
-    if (legPhase >= sprintDuration) {
-      this.playDirectionalAnimation(enemy, 'idle', dt);
-      return;
-    }
+    const len = Math.sqrt(dx * dx + dy * dy) || 1;
+    let nx = dx / len;
+    let ny = dy / len;
 
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE * 1.2;
-    const nx = enemy.fleeDirX;
-    const ny = enemy.fleeDirY;
+    enemy.wobbleTimer += dt;
+    if (enemy.wobbleTimer >= FLEE_JITTER_INTERVAL) {
+      enemy.wobbleTimer = 0;
+      enemy.wobbleAngle = (Math.random() - 0.5) * 2 * FLEE_JITTER_MAX_ANGLE;
+    }
+    const cos = Math.cos(enemy.wobbleAngle);
+    const sin = Math.sin(enemy.wobbleAngle);
+    const jnx = nx * cos - ny * sin;
+    const jny = nx * sin + ny * cos;
+    nx = jnx;
+    ny = jny;
+
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * FLEE_SPEED_FACTOR;
     this.setDirectionFromVelocity(enemy, nx, ny);
     this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);
     this.playDirectionalAnimation(enemy, 'run', dt);
     this.tickWalkSound(enemy, dt);
+
+    // Jitter (or a corner) can wedge the enemy against geometry the path assumed clear.
+    // If it barely moves for a moment, re-path to a new escape tile.
+    enemy.fleeStuckTimer += dt;
+    if (enemy.fleeStuckTimer >= FLEE_STUCK_TIMEOUT) {
+      const travelled = Math.hypot(enemy.x - enemy.fleeLastX, enemy.y - enemy.fleeLastY);
+      enemy.fleeStuckTimer = 0;
+      enemy.fleeLastX = enemy.x;
+      enemy.fleeLastY = enemy.y;
+      if (travelled < FLEE_STUCK_MIN_TRAVEL) this.pickFleeTarget(enemy, colliders);
+    }
   }
 
-  private pickFleeDirection(enemy: Enemy) {
+  /**
+   * Picks and paths to an escape tile: samples angles in a cone pointing away from the
+   * player (straight-back first, then progressively wider), at the full flee distance
+   * then shorter fallbacks, and takes the first candidate A* can actually reach.
+   */
+  private pickFleeTarget(enemy: Enemy, colliders: AABB[]) {
+    enemy.path = null;
+    enemy.fleeTargetCol = -1;
+    enemy.fleeTargetRow = -1;
+    enemy.fleeStuckTimer = 0;
+    enemy.fleeLastX = enemy.x;
+    enemy.fleeLastY = enemy.y;
+
+    const chunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
+    if (!chunk) return;
+
     const playerState = gameStore.getState();
     const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
-    const dx = enemy.centerX - playerCX;
-    const dy = enemy.centerY - playerCY;
-    const awayAngle = Math.atan2(dy, dx);
-    const coneHalf = (80 * Math.PI / 180) / 2;
-    const angle = awayAngle + (Math.random() - 0.5) * 2 * coneHalf;
-    enemy.fleeDirX = Math.cos(angle);
-    enemy.fleeDirY = Math.sin(angle);
+    const awayAngle = Math.atan2(enemy.centerY - playerCY, enemy.centerX - playerCX);
+
+    const solidGrid = this.mapSystem.getSolidGrid(chunk);
+    const gridWidth = chunk.width;
+    const blockedTiles = new Set<number>();
+    for (const c of colliders) {
+      blockedTiles.add(Math.floor(c.y / TILE_SIZE) * gridWidth + Math.floor(c.x / TILE_SIZE));
+    }
+    const isSolid = (col: number, row: number) =>
+      solidGrid[row * gridWidth + col] === 1 || blockedTiles.has(row * gridWidth + col);
+
+    const startCol = Math.floor(enemy.centerX / TILE_SIZE);
+    const startRow = Math.floor(enemy.centerY / TILE_SIZE);
+    // Break ties between the mirrored samples so enemies don't all veer the same way.
+    const flip = Math.random() < 0.5 ? 1 : -1;
+
+    for (const distScale of FLEE_DISTANCE_FALLBACKS) {
+      const dist = FLEE_DISTANCE_TILES * distScale;
+      for (const sample of FLEE_ANGLE_SAMPLES) {
+        const angle = awayAngle + sample * flip * FLEE_CONE_HALF_ANGLE;
+        const col = Math.round(startCol + Math.cos(angle) * dist);
+        const row = Math.round(startRow + Math.sin(angle) * dist);
+        if (col < 0 || col >= chunk.width || row < 0 || row >= chunk.height) continue;
+        if (isSolid(col, row)) continue;
+        const path = findPath(startCol, startRow, col, row, chunk.width, chunk.height, isSolid);
+        if (path && path.length > 0) {
+          enemy.path = path;
+          enemy.fleeTargetCol = col;
+          enemy.fleeTargetRow = row;
+          return;
+        }
+      }
+    }
   }
 
   private tryGrenadeThrow(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
@@ -732,8 +860,22 @@ export class EnemySystem {
     if (enemy.debugBox) { this.worldContainer.removeChild(enemy.debugBox); debugRuntime.deregister(enemy.debugBox); }
     if (enemy.debugRadius) { this.worldContainer.removeChild(enemy.debugRadius); debugRuntime.deregister(enemy.debugRadius); }
     this.worldContainer.removeChild(enemy.healthBar);
+    this.worldContainer.removeChild(enemy.alertIcon);
     this.enemies.splice(index, 1);
     return enemy;
+  }
+
+  /**
+   * Draws the mini pixel-art "!" once at construction — the shape never changes, only
+   * its visibility and position, so there's no need to redraw it per frame.
+   */
+  private drawAlertIcon(enemy: Enemy) {
+    const dotY = ALERT_ICON_STEM_HEIGHT + 1;
+    enemy.alertIcon.clear();
+    enemy.alertIcon.rect(0, 0, ALERT_ICON_WIDTH, ALERT_ICON_STEM_HEIGHT).fill({ color: ALERT_ICON_COLORS.fill });
+    enemy.alertIcon.rect(0.5, dotY, ALERT_ICON_WIDTH - 1, ALERT_ICON_DOT_HEIGHT).fill({ color: ALERT_ICON_COLORS.fill });
+    enemy.alertIcon.rect(0, 0, ALERT_ICON_WIDTH, ALERT_ICON_STEM_HEIGHT).stroke({ color: ALERT_ICON_COLORS.border, width: 0.5 });
+    enemy.alertIcon.rect(0.5, dotY, ALERT_ICON_WIDTH - 1, ALERT_ICON_DOT_HEIGHT).stroke({ color: ALERT_ICON_COLORS.border, width: 0.5 });
   }
 
   private drawHealthBar(enemy: Enemy) {
@@ -800,6 +942,10 @@ export class EnemySystem {
     }
 
     if (spotted) {
+      if (enemy.alertIconCooldown <= 0) {
+        enemy.alertIconTimer = ALERT_ICON_VISIBLE_DURATION;
+        enemy.alertIconCooldown = ALERT_ICON_COOLDOWN;
+      }
       const spotSound = enemy.typeDef.sounds.spotSound ?? DEFAULT_SPOT_SOUND;
       if (spotSound) {
         // Keyed separately from the enemy's other vocalizations — sharing `enemy.id`

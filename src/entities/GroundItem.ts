@@ -71,10 +71,14 @@ export class GroundItem {
     return this.lifetime <= 0;
   }
 
-  /** Shows or hides every display part of the item together (used by distance culling). */
-  setVisible(visible: boolean): void {
+  /**
+   * Shows or hides the item's display parts (used by distance culling). The name label is
+   * gated separately so only the item the player would pick up next shows its text —
+   * otherwise stacked drops render labels on top of each other and become unreadable.
+   */
+  setVisible(visible: boolean, labelVisible = visible): void {
     this.sprite.visible = visible;
     if (this.glow) this.glow.visible = visible;
-    if (this.label) this.label.visible = visible;
+    if (this.label) this.label.visible = visible && labelVisible;
   }
 }

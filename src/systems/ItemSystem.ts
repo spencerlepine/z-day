@@ -169,10 +169,12 @@ export class ItemSystem {
 
     // Distance cull from the player (not the camera frustum — see ObjectCulling).
     const center = playerCenter();
+    // Only the next pickup target gets a name label, so piles of loot stay readable.
+    const labelled = this.findClosestInRange();
     let visibleCount = 0;
     for (const item of this.groundItems) {
       const visible = isNearPlayer(item.x + GROUND_ITEM_SIZE / 2, item.y + GROUND_ITEM_SIZE / 2, center);
-      item.setVisible(visible);
+      item.setVisible(visible, item === labelled);
       if (visible) visibleCount++;
     }
     reportObjectCounts('groundItems', visibleCount, this.groundItems.length);

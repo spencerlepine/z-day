@@ -286,10 +286,11 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
  * Weights should sum to ~1.0 across all types.
  */
 export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
-  { type: EnemyType.SHAMBLER, weight: 0.5 },
-  { type: EnemyType.BLOATER, weight: 0.25 },
-  { type: EnemyType.SPRINTER, weight: 0.15 },
-  { type: EnemyType.REVENANT, weight: 0.1 },
+  // TESTING: temporarily forced to 100% sprinter to exercise the flee pathfinding.
+  { type: EnemyType.SPRINTER, weight: 1.0 },
+  { type: EnemyType.SHAMBLER, weight: 0 },
+  { type: EnemyType.BLOATER, weight: 0 },
+  { type: EnemyType.REVENANT, weight: 0 },
 ];
 
 /**

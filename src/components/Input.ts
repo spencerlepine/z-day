@@ -5,7 +5,7 @@
  * D (KeyD): attack / confirm-equip
  * W (KeyW): consume/use/pickup/interact
  * A (KeyA): open inventory
- * X (KeyX/Escape): back/close
+ * X (KeyX): roll in gameplay (equip when standing still), back/close in menus
  * LZ (KeyQ): scroll slot left
  * RZ (KeyE): scroll slot right
  */
@@ -21,6 +21,8 @@ export enum Action {
   CONSUME = 'consume',
   INVENTORY_OPEN = 'inventory_open',
   BACK = 'back',
+  /** Context-dependent gameplay key: rolls when moving, auto-equips when stationary. */
+  MISC = 'misc',
   PAUSE = 'pause',
   SLOT_LEFT = 'slot_left',
   SLOT_RIGHT = 'slot_right',
@@ -58,10 +60,21 @@ const SCROLL_KEYS: Record<string, Action> = {
   KeyE: Action.SLOT_RIGHT,
 };
 
+/**
+ * Keys that only exist during gameplay. `KeyX` is a roll here rather than BACK —
+ * there is nothing to back out of while playing. It doubles as the auto-equip key:
+ * a roll requires movement, so a stationary player next to an interactable can only
+ * mean equip, and the two uses can never both apply on the same frame.
+ */
+const GAMEPLAY_ONLY_KEYS: Record<string, Action> = {
+  KeyX: Action.MISC,
+};
+
 const GAMEPLAY_KEY_MAP: Record<string, Action> = {
   ...ARROW_KEYS,
   ...ACTION_KEYS,
   ...SCROLL_KEYS,
+  ...GAMEPLAY_ONLY_KEYS,
   KeyP: Action.PAUSE,
 };
 
@@ -103,9 +116,13 @@ const KEY_MAPS_BY_MODE: Record<InputMode, Record<string, Action>> = {
  * control hints stay correct if a binding above changes.
  */
 export function getKeyForAction(action: Action): string {
-  const allMaps = { ...ACTION_KEYS, ...SCROLL_KEYS, KeyP: Action.PAUSE };
-  for (const [code, act] of Object.entries(allMaps)) {
-    if (act === action) return code.replace('Key', '');
+  // Searched as separate maps, not merged: KeyX is BACK in menus and MISC in gameplay,
+  // and a merged object could only hold one of the two.
+  const maps: Record<string, Action>[] = [ACTION_KEYS, SCROLL_KEYS, GAMEPLAY_ONLY_KEYS, { KeyP: Action.PAUSE }];
+  for (const map of maps) {
+    for (const [code, act] of Object.entries(map)) {
+      if (act === action) return code.replace('Key', '');
+    }
   }
   return '?';
 }

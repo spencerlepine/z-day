@@ -100,4 +100,16 @@ export const HEALTH_BAR_COLORS = {
 /** Seconds a health bar stays visible after the entity last took or gained health. */
 export const HEALTH_BAR_VISIBLE_DURATION = 0.5;
 
+/**
+ * Red "!" alert icon that pops above an enemy the moment it first spots the player.
+ * The cooldown keeps players from farming the pop by stepping in and out of the
+ * awareness radius.
+ */
+export const ALERT_ICON_COLORS = {
+  fill: 0xdd2222,
+  border: 0x551111,
+};
+export const ALERT_ICON_VISIBLE_DURATION = 0.8;
+export const ALERT_ICON_COOLDOWN = 8;
+
 export const GAME_VERSION = 'v0.1.16';

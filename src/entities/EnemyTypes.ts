@@ -287,15 +287,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
  */
 export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
   // TODO-DEV-TESTING: all-shambler while play-testing ghillie-suit camouflage.
-  { type: EnemyType.SHAMBLER, weight: 1.0 },
-  // { type: EnemyType.SPRINTER, weight: 0.2 },
-  // { type: EnemyType.SHAMBLER, weight: 0.4 },
-  // { type: EnemyType.BLOATER, weight: 0.2 },
-  // { type: EnemyType.REVENANT, weight: 0.2 },
-  // { type: EnemyType.SPRINTER, weight: 0.2 },
-  // { type: EnemyType.SHAMBLER, weight: 0.2 },
-  // { type: EnemyType.BLOATER, weight: 0.2 },
-  // { type: EnemyType.REVENANT, weight: 0.4 },
+  { type: EnemyType.SPRINTER, weight: 0.16 },
+  { type: EnemyType.SHAMBLER, weight: 0.16 },
+  { type: EnemyType.BLOATER, weight: 0.5 },
+  { type: EnemyType.REVENANT, weight: 0.16 },
 ];
 
 /**

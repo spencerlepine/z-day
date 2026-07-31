@@ -99,6 +99,7 @@ const DIALOG_KEY_MAP: Record<string, Action> = {
 
 const MAP_KEY_MAP: Record<string, Action> = {
   ...ARROW_KEYS,
+  KeyD: Action.ATTACK, // Toggles the map between room view and world view.
   KeyX: Action.BACK,
   Escape: Action.BACK,
 };

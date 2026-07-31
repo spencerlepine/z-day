@@ -738,13 +738,13 @@ async function bootGame() {
               }
               placingSystem.spawnForChunk(newChunk.id);
               enemySystem.spawnForChunk(newChunk);
-              dogSystem.spawnForChunk(newChunk);
-              musicSystem.playMusic(newChunk.ambientMusic ?? null);
-              musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
               gameStore.getState().updatePosition({
                 x: newChunk.spawnX * TILE_SIZE,
                 y: newChunk.spawnY * TILE_SIZE,
               });
+              dogSystem.spawnForChunk(newChunk);
+              musicSystem.playMusic(newChunk.ambientMusic ?? null);
+              musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
               gameStore.getState().setCurrentMap(newChunk.id);
               gameStore.getState().markLocationVisited(newChunk.id);
               debugRuntime.log(`[DEBUG] map transition: → ${newChunk.id} spawn tile:(${newChunk.spawnX},${newChunk.spawnY})`);

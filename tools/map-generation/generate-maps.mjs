@@ -22,7 +22,7 @@ const CONFIG = {
 
   // Room definitions — positions will be computed by the scatter algorithm
   rooms: [
-    { name: 'Outskirts West', difficulty: 'hostile' },
+    { name: 'Outskirts West', difficulty: 'nightmare' },
     { name: 'Outskirts East', difficulty: 'moderate' },
     { name: 'Industrial Zone', difficulty: 'dangerous' },
     { name: 'Suburban West', difficulty: 'moderate' },

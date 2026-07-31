@@ -1,3 +1,5 @@
+## Ideas
+
 - Variation door keys (new sprites, digital key card looking..)
 - Better walls, see this prompt: /Users/spenlep/workplace/z-day/tmp/ROUNDED-WALL-EDGES.md (needs a tilesheet though..)
 - Belgian Malinois dog sprite

@@ -260,6 +260,8 @@ async function bootGame() {
   playerSystem.setEnemySystem(enemySystem);
 
   const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem, lootLabelLayer);
+  // Test hook: lets the perf harness drop loot at a known position to verify pickup.
+  (window as unknown as { __itemSystem: ItemSystem }).__itemSystem = itemSystem;
   dogSystem.setItemSystem(itemSystem);
 
   const dialogUI = new DialogUI();

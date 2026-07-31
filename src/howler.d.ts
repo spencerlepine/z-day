@@ -17,6 +17,8 @@ declare module 'howler' {
     duration(id?: number): number;
     seek(seek?: number, id?: number): number | this;
     state(): 'unloaded' | 'loading' | 'loaded';
+    /** Frees the decoded buffer and drops the Howl from Howler's global registry. */
+    unload(): void;
     once(event: string, fn: () => void, id?: number): this;
     on(event: string, fn: () => void, id?: number): this;
     off(event: string, fn?: () => void, id?: number): this;

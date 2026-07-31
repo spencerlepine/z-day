@@ -182,6 +182,11 @@ export class MusicSystem {
       volume: AMBIENT_VOLUME,
       loop: false,
     });
+    // One-shot: Howler retains every constructed Howl in its global registry, so an
+    // ambient that is never unloaded leaks its decoded buffer for the whole session.
+    // Release it once it finishes (or fails to load) — nothing reuses this instance.
+    howl.once('end', () => howl.unload());
+    howl.once('loaderror', () => howl.unload());
     howl.play();
     if (debugRuntime.overlayEnabled) {
       const showWhenReady = () => SoundDebugOverlay.show(path, (howl.duration() || DEBUG_AMBIENT_FALLBACK_SECONDS) * 1000);

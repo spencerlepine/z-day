@@ -20,15 +20,15 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { findPath } from '../components/Pathfinding';
-import { AABB, Physics } from '../components/Physics';
+import { AABB } from '../components/Physics';
 import {
   debugRuntime,
-  ALERT_ICON_COLORS,
   ALERT_ICON_COOLDOWN,
   ALERT_ICON_VISIBLE_DURATION,
   HEALTH_BAR_COLORS,
   TILE_SIZE,
 } from '../constants';
+import { drawAlertIcon, positionAlertIcon } from './AlertIcon';
 import { Direction, Enemy, EnemyState } from '../entities/Enemy';
 import {
   DEFAULT_SPOT_SOUND,
@@ -43,6 +43,15 @@ import {
 } from '../entities/EnemyTypes';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
+import {
+  applyDirectionalMirror,
+  buildIsSolid,
+  facingFromVelocity,
+  getOpenTiles,
+  moveWithCollision,
+  pickFleeRoute,
+  shuffled,
+} from './AiShared';
 import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { DamageNumberSystem } from './DamageNumberSystem';
@@ -60,11 +69,6 @@ const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * FRAME_DURATION;
 const HEALTH_BAR_HEIGHT = 2;
 const HEALTH_BAR_GAP = 1;
 
-/** Pixel footprint of the red "!" spotted icon (3px stem, 1px gap, 2px dot). */
-const ALERT_ICON_WIDTH = 3;
-const ALERT_ICON_STEM_HEIGHT = 4;
-const ALERT_ICON_DOT_HEIGHT = 2;
-const ALERT_ICON_HEIGHT = ALERT_ICON_STEM_HEIGHT + 1 + ALERT_ICON_DOT_HEIGHT;
 
 /**
  * Tolerance (px) for considering a path waypoint reached, and the goal reached.
@@ -85,17 +89,9 @@ const WOBBLE_MAX_ANGLE = 0.35;
 const WANDER_ARRIVAL_TOLERANCE = 1;
 
 /**
- * Flee tuning. A fleeing enemy picks a tile roughly FLEE_DISTANCE_TILES away in the
- * direction opposite the player and A*-paths to it, so it rounds walls instead of
- * grinding into them. Candidates are sampled in a cone around the "away" heading,
- * widening outward, and the first reachable one wins.
+ * Flee tuning. The escape-tile search itself (distance, cone, fallbacks) lives in
+ * AiShared.pickFleeRoute, shared with the dog; the timings below are enemy-specific.
  */
-const FLEE_DISTANCE_TILES = 8;
-const FLEE_CONE_HALF_ANGLE = (100 * Math.PI) / 180 / 2;
-/** Angle offsets (fractions of the cone half-angle) tried in order when picking a target. */
-const FLEE_ANGLE_SAMPLES = [0, 0.4, -0.4, 0.75, -0.75, 1, -1];
-/** Shorter fallback distances tried when the full-distance target is unreachable. */
-const FLEE_DISTANCE_FALLBACKS = [1, 0.7, 0.45, 0.25];
 /** Total seconds an enemy stays in FLEE before settling back to idle. */
 const FLEE_TOTAL_DURATION = 8;
 /** Speed multiplier applied to the enemy's base speed while fleeing. */
@@ -249,14 +245,10 @@ export class EnemySystem {
     const spawnPool = safeTiles.length > 0 ? safeTiles : openTiles;
     const spawnCount = Math.min(count, spawnPool.length);
 
-    const shuffled = spawnPool.slice();
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
+    const pool = shuffled(spawnPool);
 
     for (let i = 0; i < spawnCount; i++) {
-      const tile = shuffled[i];
+      const tile = pool[i];
       this.spawnSingleEnemy(tile.col, tile.row);
     }
   }
@@ -304,7 +296,7 @@ export class EnemySystem {
 
     enemy.alertIcon = new Graphics();
     enemy.alertIcon.visible = false;
-    this.drawAlertIcon(enemy);
+    drawAlertIcon(enemy.alertIcon);
     this.worldContainer.addChild(enemy.alertIcon);
 
     this.animationSystem.play(id, 'spawn_down', `${prefix}spawn`);
@@ -416,9 +408,8 @@ export class EnemySystem {
       if (enemy.alertIconCooldown > 0) enemy.alertIconCooldown -= dt;
       if (enemy.alertIconTimer > 0) {
         enemy.alertIconTimer -= dt;
-        // Sits above the health bar so the two never overlap when both are up.
-        enemy.alertIcon.x = enemy.x + enemy.hitboxW / 2 - ALERT_ICON_WIDTH / 2;
-        enemy.alertIcon.y = enemy.y - ALERT_ICON_HEIGHT - HEALTH_BAR_HEIGHT - HEALTH_BAR_GAP * 2;
+        // Clears the health bar so the two never overlap when both are up.
+        positionAlertIcon(enemy.alertIcon, enemy.x, enemy.y, enemy.hitboxW, HEALTH_BAR_HEIGHT + HEALTH_BAR_GAP * 2);
         enemy.alertIcon.visible = true;
       } else {
         enemy.alertIcon.visible = false;
@@ -582,18 +573,10 @@ export class EnemySystem {
       const playerCol = Math.floor(playerCX / TILE_SIZE);
       const playerRow = Math.floor(playerCY / TILE_SIZE);
 
-      const solidGrid = this.mapSystem.getSolidGrid(currentChunk);
-      const gridWidth = currentChunk.width;
-      const blockedTiles = new Set<number>();
-      for (const c of colliders) {
-        const tCol = Math.floor(c.x / TILE_SIZE);
-        const tRow = Math.floor(c.y / TILE_SIZE);
-        blockedTiles.add(tRow * gridWidth + tCol);
-      }
       enemy.path = findPath(
         enemyCol, enemyRow, playerCol, playerRow,
         currentChunk.width, currentChunk.height,
-        (col, row) => solidGrid[row * gridWidth + col] === 1 || blockedTiles.has(row * gridWidth + col),
+        buildIsSolid(this.mapSystem, currentChunk, colliders),
       );
     }
 
@@ -739,11 +722,7 @@ export class EnemySystem {
     }
   }
 
-  /**
-   * Picks and paths to an escape tile: samples angles in a cone pointing away from the
-   * player (straight-back first, then progressively wider), at the full flee distance
-   * then shorter fallbacks, and takes the first candidate A* can actually reach.
-   */
+  /** Points the enemy at a fresh escape tile away from the player (see AiShared). */
   private pickFleeTarget(enemy: Enemy, colliders: AABB[]) {
     enemy.path = null;
     enemy.fleeTargetCol = -1;
@@ -758,38 +737,12 @@ export class EnemySystem {
     const playerState = gameStore.getState();
     const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
-    const awayAngle = Math.atan2(enemy.centerY - playerCY, enemy.centerX - playerCX);
 
-    const solidGrid = this.mapSystem.getSolidGrid(chunk);
-    const gridWidth = chunk.width;
-    const blockedTiles = new Set<number>();
-    for (const c of colliders) {
-      blockedTiles.add(Math.floor(c.y / TILE_SIZE) * gridWidth + Math.floor(c.x / TILE_SIZE));
-    }
-    const isSolid = (col: number, row: number) =>
-      solidGrid[row * gridWidth + col] === 1 || blockedTiles.has(row * gridWidth + col);
-
-    const startCol = Math.floor(enemy.centerX / TILE_SIZE);
-    const startRow = Math.floor(enemy.centerY / TILE_SIZE);
-    // Break ties between the mirrored samples so enemies don't all veer the same way.
-    const flip = Math.random() < 0.5 ? 1 : -1;
-
-    for (const distScale of FLEE_DISTANCE_FALLBACKS) {
-      const dist = FLEE_DISTANCE_TILES * distScale;
-      for (const sample of FLEE_ANGLE_SAMPLES) {
-        const angle = awayAngle + sample * flip * FLEE_CONE_HALF_ANGLE;
-        const col = Math.round(startCol + Math.cos(angle) * dist);
-        const row = Math.round(startRow + Math.sin(angle) * dist);
-        if (col < 0 || col >= chunk.width || row < 0 || row >= chunk.height) continue;
-        if (isSolid(col, row)) continue;
-        const path = findPath(startCol, startRow, col, row, chunk.width, chunk.height, isSolid);
-        if (path && path.length > 0) {
-          enemy.path = path;
-          enemy.fleeTargetCol = col;
-          enemy.fleeTargetRow = row;
-          return;
-        }
-      }
+    const isSolid = buildIsSolid(this.mapSystem, chunk, colliders);
+    const target = pickFleeRoute(enemy, chunk, isSolid, playerCX, playerCY);
+    if (target) {
+      enemy.fleeTargetCol = target.col;
+      enemy.fleeTargetRow = target.row;
     }
   }
 
@@ -865,18 +818,6 @@ export class EnemySystem {
     return enemy;
   }
 
-  /**
-   * Draws the mini pixel-art "!" once at construction — the shape never changes, only
-   * its visibility and position, so there's no need to redraw it per frame.
-   */
-  private drawAlertIcon(enemy: Enemy) {
-    const dotY = ALERT_ICON_STEM_HEIGHT + 1;
-    enemy.alertIcon.clear();
-    enemy.alertIcon.rect(0, 0, ALERT_ICON_WIDTH, ALERT_ICON_STEM_HEIGHT).fill({ color: ALERT_ICON_COLORS.fill });
-    enemy.alertIcon.rect(0.5, dotY, ALERT_ICON_WIDTH - 1, ALERT_ICON_DOT_HEIGHT).fill({ color: ALERT_ICON_COLORS.fill });
-    enemy.alertIcon.rect(0, 0, ALERT_ICON_WIDTH, ALERT_ICON_STEM_HEIGHT).stroke({ color: ALERT_ICON_COLORS.border, width: 0.5 });
-    enemy.alertIcon.rect(0.5, dotY, ALERT_ICON_WIDTH - 1, ALERT_ICON_DOT_HEIGHT).stroke({ color: ALERT_ICON_COLORS.border, width: 0.5 });
-  }
 
   private drawHealthBar(enemy: Enemy) {
     const barW = enemy.hitboxW;
@@ -969,36 +910,18 @@ export class EnemySystem {
 
   /** Faces the enemy along its dominant axis of travel. */
   private setDirectionFromVelocity(enemy: Enemy, nx: number, ny: number) {
-    if (Math.abs(nx) > Math.abs(ny)) {
-      enemy.direction = nx > 0 ? Direction.RIGHT : Direction.LEFT;
-    } else {
-      enemy.direction = ny > 0 ? Direction.DOWN : Direction.UP;
-    }
+    enemy.direction = facingFromVelocity(nx, ny);
   }
 
   private moveWithCollision(enemy: Enemy, vx: number, vy: number, colliders: AABB[]) {
-    const box: AABB = { x: enemy.x, y: enemy.y, width: enemy.hitboxW, height: enemy.hitboxH };
-    // Static tile colliders in the swept box, padded a tile so a fast step can't tunnel.
-    // `colliders` holds only the dynamic interactable colliders passed down from update().
-    const tileColliders = this.currentChunkRef
-      ? this.mapSystem.getCollidersInRect(
-          this.currentChunkRef,
-          Math.min(enemy.x, enemy.x + vx) - TILE_SIZE,
-          Math.min(enemy.y, enemy.y + vy) - TILE_SIZE,
-          enemy.hitboxW + Math.abs(vx) + TILE_SIZE * 2,
-          enemy.hitboxH + Math.abs(vy) + TILE_SIZE * 2,
-          this.tileColliderBuf,
-        )
-      : [];
-    const resolved = Physics.resolveCollision(box, { x: vx, y: vy }, tileColliders, colliders);
-    enemy.x += resolved.x;
-    enemy.y += resolved.y;
+    // `colliders` holds only the dynamic interactable colliders passed down from
+    // update(); static tile colliders are broadphase-queried inside the helper.
+    moveWithCollision(enemy, vx, vy, this.mapSystem, this.currentChunkRef, colliders, this.tileColliderBuf);
   }
 
   /** Flips the sprite horizontally for left-facing enemies (no dedicated left art). */
   private applyMirror(enemy: Enemy) {
-    enemy.sprite.scale.x = enemy.direction === Direction.LEFT ? -1 : 1;
-    enemy.sprite.anchor.x = enemy.direction === Direction.LEFT ? 1 : 0;
+    applyDirectionalMirror(enemy.sprite, enemy.direction);
   }
 
   /**
@@ -1023,30 +946,6 @@ export class EnemySystem {
 
   /** Every walkable tile in the chunk, excluding tiles occupied by interactables. */
   private getOpenTiles(chunk: MapChunk): { col: number; row: number }[] {
-    const open: { col: number; row: number }[] = [];
-    const { width, height } = chunk;
-
-    const occupied = new Set<number>();
-    if (chunk.interactables) {
-      for (const obj of chunk.interactables) {
-        occupied.add(obj.y * width + obj.x);
-      }
-    }
-
-    for (let row = 0; row < height; row++) {
-      for (let col = 0; col < width; col++) {
-        const idx = row * width + col;
-        if (occupied.has(idx)) continue;
-        let solid = false;
-        for (const layer of chunk.layers) {
-          if (layer.data[idx] && this.mapSystem.isTileSolid(layer.data[idx])) {
-            solid = true;
-            break;
-          }
-        }
-        if (!solid) open.push({ col, row });
-      }
-    }
-    return open;
+    return getOpenTiles(this.mapSystem, chunk);
   }
 }

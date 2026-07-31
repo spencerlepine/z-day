@@ -1,17 +1,17 @@
+- converting those .wav files to .ogg/.mp3 - typically cuts them 8–10×, which on a 182 MB build
+- Import/Export functionality to .json file in SetingsUI for gameState
 - Belgian Malinois sprite
-- Crocs
-- Guily suit (invisible to easy zombies unless 2 tiles away?)
+- Crocs (boot type) - rename the source code to use "footwear" instead of "boot" specifically
+- Guily suit armor (invisible to easy zombies unless 2 tiles away?)
 - ALerting other zombies nearby, chaing together? Broadcasts to other zombies nearby, need to reduce alert radius though
 - Swamp zombie, doesn't move, just popups up and throw posion balls (or brains)
-- Place a campfire, keeps Zombies away (can’t pick it up)
-- Stamina bar (maybeee)
 - Comic book style images (tutorial, cut scenes)
 - Vehicles/Fences have small hit box, can walk behind
 - Achievements screen?
+- XP? Boost stats?
 - Monster pokédex ?
 - Power up antidotes? timed effects like strength
-- Dash/roll: A short, low-cooldown burst to dodge enemies or travel faster.
 - Death animation (for zombie enemy)
-- Smoke/Smouldering fires
-- White outline sprite for each image? In addition to the current sprite (MANUAL, HUMAN
+- Smoke/Smouldering fire object (static world object with animation!) - zombies avoid them?
+- White outline sprite for each image? In addition to the current sprite (MANUAL, HUMAN)
 

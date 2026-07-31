@@ -27,3 +27,26 @@ https://forum.affinity.serif.com/index.php?/topic/55752-curated-list-of-free-for
 https://craftpix.net/product/tds-modern-pixel-game-kit/?srsltid=AfmBOorUx06O7YcvJRJQDew3QZ5dKjUXAAdI3nCZNwcrtvpUtQYYuWWz (Inspo)
 
 https://www.pixellab.ai (Character Creation)
+
+## Size Recommendation
+
+`vite build` warns that the main chunk exceeds 500 kB. **Safe to ignore.** The chunk is
+~611 kB (~175 kB gzipped), mostly PixiJS, which is needed on frame one — code-splitting it
+would only delay first render. The 500 kB default is tuned for content sites, not games.
+
+The real payload is assets: `dist/` is ~182 MB of sprites, maps, and `.wav` files. JS is
+<1% of it.
+
+**When to act:**
+- Main chunk > ~1.5 MB → `import()` genuinely lazy features (level editor, debug overlay).
+- Load times feel slow → convert `.wav` → `.ogg`/`.mp3` (typically 8–10× smaller). This is
+  the highest-leverage fix by far.
+
+**To silence the warning** (cosmetic only, no effect on output):
+```js
+// vite.config.ts
+build: { chunkSizeWarningLimit: 1000 }
+```
+
+Avoid `manualChunks` on PixiJS — splitting it can reorder module init and break its
+extension registration.

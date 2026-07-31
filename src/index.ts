@@ -7,6 +7,7 @@ import { resetColliderCounter } from './systems/ObjectCulling';
 import { AnimationSystem } from './systems/AnimationSystem';
 import { PlayerSystem } from './systems/PlayerSystem';
 import { EnemySystem } from './systems/EnemySystem';
+import { DogSystem } from './systems/DogSystem';
 import { CombatSystem } from './systems/CombatSystem';
 import { ItemSystem } from './systems/ItemSystem';
 import { InteractableSystem } from './systems/InteractableSystem';
@@ -233,8 +234,12 @@ async function bootGame() {
   const enemySystem = new EnemySystem(animationSystem, mapSystem, camera, soundSystem, worldContainer);
   await enemySystem.init();
 
+  const dogSystem = new DogSystem(animationSystem, mapSystem, camera, soundSystem, worldContainer, enemySystem);
+  await dogSystem.init();
+
   if (chunk) {
     enemySystem.spawnForChunk(chunk);
+    dogSystem.spawnForChunk(chunk);
   }
 
   const playerSystem = new PlayerSystem(animationSystem, mapSystem, camera, input, SCALE, soundSystem);
@@ -243,6 +248,7 @@ async function bootGame() {
   playerSystem.setEnemySystem(enemySystem);
 
   const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem, lootLabelLayer);
+  dogSystem.setItemSystem(itemSystem);
 
   const dialogUI = new DialogUI();
   screenManager.register(dialogUI);
@@ -266,7 +272,10 @@ async function bootGame() {
   const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, itemSystem, mapSystem, () => {
     itemSystem.clearAll();
     const currentChunk = mapSystem.getChunk(gameStore.getState().currentMap);
-    if (currentChunk) enemySystem.spawnForChunk(currentChunk);
+    if (currentChunk) {
+      enemySystem.spawnForChunk(currentChunk);
+      dogSystem.spawnForChunk(currentChunk);
+    }
   }, worldContainer);
   combatSystem.setPlayerSystem(playerSystem);
   combatSystem.setInteractableSystem(interactableSystem);
@@ -284,12 +293,14 @@ async function bootGame() {
   throwableSystem.setCamera(camera);
   enemySystem.setBloodSystem(bloodSystem);
   enemySystem.setThrowableSystem(throwableSystem);
+  dogSystem.setBloodSystem(bloodSystem);
   placingSystem.setBloodSystem(bloodSystem);
 
   const damageNumbers = new DamageNumberSystem(worldContainer);
   combatSystem.setDamageNumberSystem(damageNumbers);
   throwableSystem.setDamageNumberSystem(damageNumbers);
   enemySystem.setDamageNumberSystem(damageNumbers);
+  dogSystem.setDamageNumberSystem(damageNumbers);
 
   speechBubbleSystem.init(speechBubbleLayer);
 
@@ -397,6 +408,7 @@ async function bootGame() {
     const state = gameStore.getState();
     interactableSystem.clearAll();
     enemySystem.clearAll();
+    dogSystem.clearAll();
     combatSystem.clearAll();
     itemSystem.clearAll();
     placingSystem.clearAll();
@@ -417,6 +429,7 @@ async function bootGame() {
       }
       placingSystem.spawnForChunk(newChunk.id);
       enemySystem.spawnForChunk(newChunk);
+      dogSystem.spawnForChunk(newChunk);
       musicSystem.playMusic(newChunk.ambientMusic ?? null);
       musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
       camera.follow(
@@ -506,6 +519,7 @@ async function bootGame() {
 
     if (dead) {
       enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
+      dogSystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
       camera.updateShake(rawDt);
@@ -645,6 +659,7 @@ async function bootGame() {
       speechBubbleSystem.update(rawDt);
       const t3 = performance.now();
       enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
+      dogSystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
       const t4 = performance.now();
       itemSystem.update(rawDt);
       keyPressLegend.update();
@@ -699,6 +714,7 @@ async function bootGame() {
             () => {
               interactableSystem.clearAll();
               enemySystem.clearAll();
+              dogSystem.clearAll();
               combatSystem.clearAll();
               itemSystem.clearAll();
               placingSystem.clearAll();
@@ -718,6 +734,7 @@ async function bootGame() {
               }
               placingSystem.spawnForChunk(newChunk.id);
               enemySystem.spawnForChunk(newChunk);
+              dogSystem.spawnForChunk(newChunk);
               musicSystem.playMusic(newChunk.ambientMusic ?? null);
               musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
               gameStore.getState().updatePosition({

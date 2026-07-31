@@ -234,7 +234,7 @@ async function bootGame() {
   const enemySystem = new EnemySystem(animationSystem, mapSystem, camera, soundSystem, worldContainer);
   await enemySystem.init();
 
-  const dogSystem = new DogSystem(animationSystem, mapSystem, camera, soundSystem, worldContainer, enemySystem);
+  const dogSystem = new DogSystem(animationSystem, mapSystem, camera, soundSystem, worldContainer, enemySystem, input);
   await dogSystem.init();
 
   if (chunk) {
@@ -308,10 +308,12 @@ async function bootGame() {
   dustSystem.setEffectsLayer(effectsLayer);
   await dustSystem.init();
   combatSystem.setDustSystem(dustSystem);
+  playerSystem.setDustSystem(dustSystem);
   throwableSystem.setDustSystem(dustSystem);
 
   const hudSlotBar = new HudSlotBar(input, soundSystem);
   hudSlotBar.setItemSystem(itemSystem);
+  hudSlotBar.setDogSystem(dogSystem);
   const inventoryMenu = new InventoryMenu(input, soundSystem);
   inventoryMenu.setOnDrop((itemId) => {
     const state = gameStore.getState();
@@ -321,6 +323,7 @@ async function bootGame() {
 
   const keyPressLegend = new KeyPressLegendHUD(itemSystem, interactableSystem);
   keyPressLegend.setPlacingSystem(placingSystem);
+  keyPressLegend.setDogSystem(dogSystem);
 
   const mapMenu = new MapMenu(input, mapSystem);
 

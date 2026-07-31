@@ -19,24 +19,24 @@
  */
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../components/Camera';
-import { spriteAtlas } from './SpriteAtlas';
-import { ThrowType } from '../entities/ItemRegistry';
-import { EnemyState } from '../entities/Enemy';
 import { debugRuntime, TILE_SIZE } from '../constants';
+import { EnemyState } from '../entities/Enemy';
+import { ThrowType } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
-import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
+import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
+import { DamageNumberSystem } from './DamageNumberSystem';
+import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
+import { InteractableSystem } from './InteractableSystem';
 import { ItemSystem } from './ItemSystem';
 import { MapSystem } from './MapSystem';
-import { InteractableSystem } from './InteractableSystem';
-import { DustSystem } from './DustSystem';
 import { SoundSystem } from './SoundSystem';
-import { DamageNumberSystem } from './DamageNumberSystem';
+import { spriteAtlas } from './SpriteAtlas';
 
 const SOUNDS = {
-  explosion: '/sfx/battle/explosion.wav',
+  explosion: '/sfx/manually-added/weapons/grenade-explosion.mp3',
   glassBreak: '/sfx/battle/glass-break.wav',
   fireCrackle: '/sfx/battle/fire-crackle.wav',
   throwWhoosh: '/sfx/battle/throw-whoosh.wav',

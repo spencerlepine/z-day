@@ -9,6 +9,67 @@
 
 ---
 
+## Where Things Live
+
+Start here. Almost every "where do I change X?" question is answered by this table.
+
+| I want to change… | File |
+|---|---|
+| Anything that survives a reload (health, inventory, position, world state, tamed dogs) | `src/state/gameStore.ts` |
+| Item definitions, stats, rarity, ammo, weapons | `src/entities/ItemRegistry.ts` |
+| Enemy types, stats, sounds, loot tables, spawn weights | `src/entities/EnemyTypes.ts` |
+| Player speed / damage / health / hitbox / roll / attack timing | `src/entities/PlayerConfig.ts` |
+| Dog stats, breeds, AI timings, tamed-dog cap | `src/entities/DogTypes.ts` |
+| Destructible & interactable world objects (crates, doors, signs) | `src/entities/InteractableRegistry.ts` |
+| Key bindings and the `Action` enum | `src/components/Input.ts` |
+| Globals: tile size, zoom, camera, debug overlay, health-bar colors | `src/constants.ts` |
+| UI colors / shared CSS component classes | `src/ui/ui-styles.ts` |
+| Which menu or overlay is showing | `src/ui/ScreenManager.ts` |
+| Wiring — every system is constructed and the game loop lives here | `src/index.ts` |
+
+**Layering convention:**
+`entities/` = data & tuning (registries, stat blocks, plain runtime classes — no PixiJS
+systems). `systems/` = behavior that runs per frame and owns PixiJS display objects.
+`components/` = reusable engine primitives (`Camera`, `Input`, `Physics`, `Pathfinding`).
+`ui/` = DOM-based menus and HUD. `state/` = the persisted store.
+
+Tuning numbers belong beside the thing they tune (`entities/`), not in `constants.ts` —
+that file is only for values genuinely shared across domains.
+
+---
+
+## Game State (`src/state/gameStore.ts`)
+
+A **vanilla Zustand** store (not the React binding) wrapped in `persist`, saved to
+**IndexedDB** under the key `rpg-game-state` via `src/state/indexedDBStorage.ts`.
+
+```ts
+import { gameStore } from '../state/gameStore';
+
+const hp = gameStore.getState().health;        // read
+gameStore.getState().modifyHealth(-10);        // mutate through an action
+```
+
+**Rules of the road:**
+
+- **Systems read the store every frame rather than caching copies.** It's the single
+  source of truth; a local mirror will drift.
+- **Mutate only through the actions on the store**, never by `set`-ing from outside.
+- **Rehydration is async.** `index.ts` awaits it before showing the title screen, so
+  save detection is accurate. Don't read persisted state before that point.
+- **There is no `migrate` function and no persist `version`.** This is deliberate —
+  adding a field means giving it a default in `DEFAULT_GAME_STATE`, nothing more. Prefer
+  additive, self-defaulting fields over reintroducing migrations.
+- `clearSave()` resets to `DEFAULT_GAME_STATE` — **every new persisted field must be
+  reset there too**, or it survives a "new game".
+- The `DEV_INITIAL_INVENTORY` / `DEV_INITIAL_EQUIPPED` block at the top of the file is
+  what a fresh game starts with. Keep it within `BASE_INVENTORY_SLOTS`.
+- **World mutations are stored sparsely per map id** (`mapObjectStates`,
+  `mapObjectDurabilities`) keyed by the interactable's map-unique `id`. Anything absent
+  is `INTACT` — so don't write default values into the save.
+
+---
+
 ## Art Guidelines
 
 - **Style:** Top-down 2D pixel art, 16×16 px base tile size
@@ -164,6 +225,53 @@ export enum EnemyType {
 
 ---
 
+## The Companion Dog
+
+A non-hostile NPC that hunts zombies on its own and, once tamed with a bone, follows the player
+between rooms and across save/load. It's the only friendly entity, so it's worth knowing where its
+pieces live before changing it.
+
+**Files:**
+
+| File | Role |
+|---|---|
+| `src/entities/DogTypes.ts` | **All tuning.** Per-breed stats (`DOG_TYPES`), state-machine timings (`DOG_AI_CONFIG`), `MAX_TAMED_DOGS`, spawn knobs. No tuning numbers live anywhere else. |
+| `src/entities/Dog.ts` | Runtime instance + the `DogState` enum. |
+| `src/systems/DogSystem.ts` | Spawning, AI state machine, combat, and taming. |
+| `src/systems/DogTargetMarker.ts` | Cyan reticle over the enemy the dog is chewing on. |
+| `src/systems/AiShared.ts` | Pathing/movement/flee helpers **shared with `EnemySystem`**. |
+| `src/systems/AlertIcon.ts` | The `(!)` pop, **shared with `EnemySystem`**. |
+
+**Key design points:**
+
+- **The dog has no health and cannot be damaged.** There is deliberately no `health` field, no
+  `takeDamage`, no health bar, and no hit flash. Enemies ignore it entirely. Don't add these
+  without an explicit decision to make the dog killable.
+- **`AiShared.ts` and `AlertIcon.ts` are shared with `EnemySystem`** — they're verbatim extractions
+  of logic that used to be inline there. Changing them changes enemy behavior too. Add a parameter
+  rather than special-casing one caller.
+- **Wild dogs are ephemeral; tamed dogs are persisted.** Wild ones are re-rolled on every chunk
+  change and never saved. A tamed dog lives in `gameStore.dogs` as a `DogSave` (`id`, `attackStat`,
+  `tameDate` only — never a position) and is respawned beside the player by
+  `DogSystem.spawnForChunk`, the single choke point for populating a chunk. New room-transition
+  paths get dog restoration for free by calling it.
+- **The tamed-dog cap goes through one predicate.** `DogSystem.canTameAnotherDog()` is the only
+  place `MAX_TAMED_DOGS` is compared outside the store's own `tameDog` guard. Don't add `=== 1` or
+  `.length > 0` checks elsewhere. Raising the cap for a pack needs one other change: the single
+  shared `DogTargetMarker` (see the `dogs[0]` line in `DogSystem.update`) would become one marker
+  per dog. Everything else — persistence, spawning, following — already iterates.
+- **Taming outranks eating.** A bone is `consumable`, so `HudSlotBar.update` offers the use press to
+  `tryTameNearbyDog()` before `tryConsume()`, or a press next to a dog would eat the bone. Loot
+  pickup still outranks both.
+- **The sprite sheets have no `left` row** — left is the `right` row mirrored via a `lookupDir` remap
+  plus negative `sprite.scale.x`. Same trick the enemy sheets use.
+- **Spawn positions must be AABB-tested, not just tile-tested.** Tilesets declare *sub-tile*
+  colliders, so a tile that `getOpenTiles` reports as open can still have a neighbour's collider
+  reaching a pixel into it — and landing 1px inside one wedges the dog permanently. Use
+  `isSpawnBoxClear`.
+
+---
+
 ## Adding an Interactable
 
 **1. Add sprites to a sheet**
@@ -300,17 +408,89 @@ minimap. The generator is idempotent — same inputs produce identical outputs.
 
 ---
 
-## Input Controls
+## Input & Interaction
 
-| Button | Key | Action |
-|---|---|---|
-| D | KeyD | Attack |
-| W | KeyW | Use / interact / pickup |
-| A | KeyA | Inventory (gameplay) / Map (pause) |
-| X | Escape | Back / close |
-| P | KeyP | Pause |
-| LZ | KeyQ | Scroll slot left |
-| RZ | KeyE | Scroll slot right |
-| D-Pad | Arrow keys | Move (gameplay) / Navigate grid (inventory) |
+### Controls
+
+| Button | Key | `Action` | Does |
+|---|---|---|---|
+| D | `KeyD` | `ATTACK` | Attack / confirm-equip |
+| W | `KeyW` | `CONSUME` | Use / interact / pickup / consume / tame |
+| A | `KeyA` | `INVENTORY_OPEN` | Inventory (gameplay) / Map (pause) |
+| X | `KeyX` | `BACK` / `MISC` | Back+close in menus; **roll** in gameplay (auto-equip when stationary) |
+| P | `KeyP` | `PAUSE` | Pause |
+| LZ | `KeyQ` | `SLOT_LEFT` | Scroll slot left |
+| RZ | `KeyE` | `SLOT_RIGHT` | Scroll slot right |
+| D-Pad | Arrow keys | `UP`/`DOWN`/`LEFT`/`RIGHT` | Move (gameplay) / navigate grid (inventory) |
+
+`Escape` is an additional binding for `BACK` in menus only.
+
+### How input works (`src/components/Input.ts`)
+
+- **Never compare against raw key codes outside this file.** Systems ask for logical
+  actions: `input.justPressed(Action.CONSUME)`. The physical key is an implementation
+  detail, and rebinding must stay a one-line edit here.
+- **Input is modal.** `InputMode` (`GAMEPLAY` · `INVENTORY` · `MAP` · `PAUSE` · `DIALOG`)
+  selects which key map is live, so arrow keys move the player during gameplay but drive
+  the grid cursor in the inventory, and gameplay keys go inert while a menu is open.
+- `KeyX` is intentionally **two different actions** depending on mode (`MISC` in
+  gameplay, `BACK` in menus). That's why the maps are kept separate rather than merged.
+- **On-screen key hints must resolve the letter via `getKeyForAction(action)`** — never
+  hardcode `"(X)"` in a hint string, or rebinding silently makes the UI lie.
+
+### Wiring an interaction to a key press
+
+Proximity interactions converge on the `CONSUME` (W) press, and the **priority order is
+resolved in `src/ui/HudSlotBar.ts`**, not by each system independently:
+
+```
+loot pickup  →  tame dog  →  consume item
+```
+
+That order matters because one item can be valid for several actions (a bone is both
+consumable and the taming item, so taming must be offered the press before eating).
+When adding a new W-press behavior, insert it into that chain and have your system
+**return whether it claimed the press** so the fallbacks are skipped.
+
+The matching prompt (`(W) to tame`) is produced by `src/ui/KeyHintHUD.ts`, which asks
+each system for a hint each frame and renders the first match. A hint should only be
+returned when the action would actually succeed — the tame getter returns `null` once
+the dog cap is reached, so the HUD never advertises an action that will fail.
+
+Reach for `INTERACT_RADIUS`, exported from `src/systems/InteractableSystem.ts`, rather
+than declaring a second proximity radius that can drift from it.
+
+---
+
+## UI Components
+
+The UI is **DOM/CSS, not PixiJS** — only the game world is rendered by Pixi. Menus and
+HUD are plain HTML elements layered over the canvas.
+
+There's no component framework. Sharing happens through three files:
+
+| File | Provides |
+|---|---|
+| `src/ui/ui-styles.ts` | `UI_THEME` color tokens + `injectSharedUIStyles()`, which registers the shared CSS classes (`.ui-btn`, `.ui-panel`, `.ui-heading`, `.ui-hint-bar`, `.ui-menu`). Screens call it from their constructor; repeat calls are no-ops. |
+| `src/ui/ScreenManager.ts` | The `ScreenId` enum, the `Screen` interface, per-screen audio, and the singleton `screenManager`. |
+| `src/ui/MenuNavigation.ts` | Reusable keyboard/D-pad cursor for any vertical button list. |
+
+**Conventions:**
+
+- **Take colors from `UI_THEME`, and structural styling from the shared classes** — don't
+  hand-roll a new button or panel. If a style is needed twice, promote it to
+  `ui-styles.ts` rather than copying the CSS.
+- **A screen owns its own DOM** and implements only `show()` / `hide()`. It does not
+  decide when it is visible.
+- **Base screen vs. overlay:** there is one base screen (title, game) plus a *stack* of
+  overlays over it (pause, map, inventory, dialog). Use `switchTo` for a base change and
+  `pushOverlay` / `popOverlay` for overlays — `switchTo` tears the whole overlay stack
+  down. This is what lets the pause menu open over live gameplay without rebooting it.
+- **Screens that need a system get it injected after construction** (`setDogSystem`,
+  `setPlacingSystem`) rather than via the constructor. That keeps `index.ts` free to
+  build systems in dependency order, and breaks import cycles — where a cycle would
+  still close, use `import type`.
+- Adding a screen: add a `ScreenId`, give it a `SCREEN_AUDIO` entry, implement `Screen`,
+  and `register()` it in `index.ts`.
 
 ---

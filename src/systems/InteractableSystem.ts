@@ -29,8 +29,12 @@ interface ActiveInteractable {
   state: MapObjectState;
 }
 
-/** Default reach (px) for non-attack interactions such as unlocking a door. */
-const INTERACT_RADIUS = TILE_SIZE * 1.5;
+/**
+ * Default reach (px) for non-attack interactions such as unlocking a door. Exported so
+ * other proximity interactions (taming a dog) share one definition of "in range" rather
+ * than declaring a second radius that can drift from this one.
+ */
+export const INTERACT_RADIUS = TILE_SIZE * 1.5;
 
 /**
  * Tighter reach (px) for objects flagged `narrowInteract`. These also require the

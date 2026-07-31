@@ -30,6 +30,7 @@ import {
 } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
+import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
@@ -78,6 +79,7 @@ export class PlayerSystem {
   private loadingArmorSheet = false;
   private soundSystem: SoundSystem;
   private enemySystem: EnemySystem | null = null;
+  private dustSystem: DustSystem | null = null;
   private walkSoundTimer = 0;
   /**
    * Roll state. `rolling` gates the whole feature; the direction vector and remaining
@@ -124,6 +126,11 @@ export class PlayerSystem {
   /** Enemies are colliders for the roll only — see `enemyColliders`. */
   setEnemySystem(system: EnemySystem) {
     this.enemySystem = system;
+  }
+
+  /** Optional — used only to kick up a dust puff where a roll starts. */
+  setDustSystem(system: DustSystem) {
+    this.dustSystem = system;
   }
 
   /** True while a roll is in progress; the game loop suppresses attacks during it. */
@@ -366,6 +373,10 @@ export class PlayerSystem {
     // the same direction would otherwise resume mid-sequence instead of restarting.
     this.animationSystem.reset('player');
     this.soundSystem.play(PLAYER_ROLL_SOUND);
+
+    // Kick up ground dust at the spot the roll launched from, at the player's feet.
+    const pos = gameStore.getState().playerPosition;
+    this.dustSystem?.spawn(pos.x + this.hitboxW / 2, pos.y + this.hitboxH);
   }
 
   /** Enemy AABBs, used as roll-only obstacles so the player can't roll through one. */

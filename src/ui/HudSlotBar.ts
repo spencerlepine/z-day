@@ -12,6 +12,9 @@ import { Action, Input, InputMode } from '../components/Input';
 import { debugRuntime } from '../constants';
 import { ITEM_REGISTRY, WeaponType } from '../entities/ItemRegistry';
 import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
+// Type-only: DogSystem imports showWarningPopup from this module, so a value import here
+// would close a runtime cycle.
+import type { DogSystem } from '../systems/DogSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { SoundSystem } from '../systems/SoundSystem';
 import { speechBubbleSystem } from '../systems/SpeechBubbleSystem';
@@ -74,6 +77,7 @@ export class HudSlotBar {
   private input: Input;
   private soundSystem: SoundSystem;
   private itemSystem: ItemSystem | null = null;
+  private dogSystem: DogSystem | null = null;
   private lastRenderKey = '';
 
   constructor(input: Input, soundSystem: SoundSystem) {
@@ -153,6 +157,8 @@ export class HudSlotBar {
 
   setItemSystem(sys: ItemSystem) { this.itemSystem = sys; }
 
+  setDogSystem(sys: DogSystem) { this.dogSystem = sys; }
+
   /** Handles slot cycling and the consume action, then re-renders if anything changed. */
   update() {
     if (this.input.getMode() !== InputMode.GAMEPLAY) return;
@@ -174,7 +180,12 @@ export class HudSlotBar {
       || this.itemSystem?.pickupHoldActive
       || this.itemSystem?.hasLootInRange();
 
-    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority) {
+    // Taming outranks eating: a bone is both consumable and the taming item, so without
+    // this a press next to a dog would eat the bone instead of befriending the dog. The
+    // dog system owns the press when it takes it (it also warns when no bone is held).
+    const tamed = !lootHasPriority && this.dogSystem?.tryTameNearbyDog();
+
+    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority && !tamed) {
       this.tryConsume();
     }
 

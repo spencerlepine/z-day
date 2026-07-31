@@ -48,12 +48,17 @@ export class LoadGameUI implements Screen {
   private render() {
     const saveInfo = this.getLastSaveDate();
 
+    const isEmpty = !gameStore.getState().lastSaveTimestamp;
+    const newGameBtn = isEmpty
+      ? `<button class="ui-btn ui-btn--secondary" data-action="new" disabled>New Game</button>`
+      : `<button class="ui-btn" data-action="new">New Game</button>`;
+
     this.overlay.innerHTML = `
       <div class="load-content">
         <h2 class="ui-heading">Load Game</h2>
         <span class="load-save-info">Last save: ${saveInfo}</span>
         <div class="ui-menu">
-          <button class="ui-btn" data-action="new">New Game</button>
+          ${newGameBtn}
           <button class="ui-btn" data-action="export">Export</button>
           <button class="ui-btn" data-action="import">Import</button>
           <button class="ui-btn ui-btn--secondary" data-action="back">Back</button>

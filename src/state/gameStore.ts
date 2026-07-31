@@ -26,6 +26,7 @@
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { GAME_VERSION } from '../constants';
+import { MAX_TAMED_DOGS } from '../entities/DogTypes';
 import { EquipType, ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { indexedDBStorage } from './indexedDBStorage';
@@ -64,10 +65,12 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.AMMO_556, quantity: ITEM_REGISTRY[ItemId.AMMO_556].maxStack },
   { itemId: ItemId.BANDAGE, quantity: ITEM_REGISTRY[ItemId.BANDAGE].maxStack },
   { itemId: ItemId.BONE, quantity: 5 },
-  { itemId: ItemId.BOOTS, quantity: 1 },
+  { itemId: ItemId.MOLOTOV, quantity: 3 },
+  { itemId: ItemId.GRENADE, quantity: 3 },
+  { itemId: ItemId.DOOR_KEY, quantity: 1 },
 ];
 
-const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.DEAGLE, ItemId.CROWBAR, ItemId.BONE, ItemId.M4A4, null];
+const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.M4A4, ItemId.DEAGLE, ItemId.BONE, ItemId.MOLOTOV, ItemId.GRENADE];
 
 export const DEFAULT_GAME_STATE = {
   version: GAME_VERSION,
@@ -83,13 +86,26 @@ export const DEFAULT_GAME_STATE = {
   equippedSlots: DEV_INITIAL_EQUIPPED,
   activeSlotIndex: 0,
   equippedArmor: ItemId.BOOTS as string | null,
-  equippedBackpack: null as string | null,
+  equippedBackpack: ItemId.ASSAULT_PACK as string | null,
   lastSaveTimestamp: null as number | null,
   visitedLocations: {} as Record<string, boolean>,
   placedObjects: {} as Record<string, PlacedObject[]>,
   mapObjectDurabilities: {} as Record<string, Record<string, number>>,
   mapObjectStates: {} as Record<string, Record<string, MapObjectState>>,
+  dogs: [] as DogSave[],
 };
+
+/**
+ * A tamed dog, as persisted. Deliberately minimal: everything else about a dog (speed,
+ * radii, sounds, sprite) is looked up from DogTypes.ts at spawn time, and its position is
+ * never saved — a tamed dog is always respawned next to the player.
+ */
+export interface DogSave {
+  /** Stable identifier, so a future multi-dog build can tell one entry from another. */
+  id: string;
+  attackStat: number;
+  tameDate: number;
+}
 
 export interface PlacedObject {
   itemId: string;
@@ -123,6 +139,11 @@ export interface GameState {
   placedObjects: Record<string, PlacedObject[]>;
   mapObjectDurabilities: Record<string, Record<string, number>>;
   mapObjectStates: Record<string, Record<string, MapObjectState>>;
+  /**
+   * Tamed dogs. 0 or 1 entry today — `MAX_TAMED_DOGS` caps it. The array shape is
+   * deliberate: raising that cap must not require another persist migration.
+   */
+  dogs: DogSave[];
   modifyHealth: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
@@ -154,6 +175,9 @@ export interface GameState {
   setMasterVolume: (v: number) => void;
   setScreenShake: (v: boolean) => void;
   setDebugOverlay: (v: boolean) => void;
+  tameDog: (dog: DogSave) => boolean;
+  removeDog: (id: string) => void;
+  getTamedDogs: () => DogSave[];
   touchSaveTimestamp: () => void;
   clearSave: () => void;
 }
@@ -470,6 +494,24 @@ export const gameStore = createStore<GameState>()(
       setScreenShake: (v) => set({ screenShake: v }),
       setDebugOverlay: (v) => set({ debugOverlay: v }),
 
+      /**
+       * Records a newly tamed dog. Returns false and changes nothing when the player is
+       * already at `MAX_TAMED_DOGS` — this is the persistence-side half of the cap, so a
+       * save can never end up holding more dogs than the game allows.
+       */
+      tameDog: (dog) => {
+        const state = get();
+        if (state.dogs.length >= MAX_TAMED_DOGS) return false;
+        set({ dogs: [...state.dogs, dog] });
+        return true;
+      },
+
+      removeDog: (id) => {
+        set({ dogs: get().dogs.filter((d) => d.id !== id) });
+      },
+
+      getTamedDogs: () => get().dogs,
+
       touchSaveTimestamp: () => {
         set({ lastSaveTimestamp: Date.now() });
       },
@@ -484,58 +526,13 @@ export const gameStore = createStore<GameState>()(
           placedObjects: {},
           mapObjectDurabilities: {},
           mapObjectStates: {},
+          dogs: [],
         });
       },
     }),
     {
       name: 'rpg-game-state',
-      version: 3,
       storage: createJSONStorage(() => indexedDBStorage),
-      migrate: (persisted: any, version: number) => {
-        if (version < 2) {
-          const knownMaps = Object.keys(persisted.visitedLocations ?? {});
-
-          function nestByMap(flat: Record<string, any>): Record<string, Record<string, any>> {
-            const nested: Record<string, Record<string, any>> = {};
-            for (const [compoundKey, value] of Object.entries(flat ?? {})) {
-              const mapId = knownMaps.find((m) => compoundKey.startsWith(m + '_'));
-              if (!mapId) continue;
-              const entityId = compoundKey.slice(mapId.length + 1);
-              if (!nested[mapId]) nested[mapId] = {};
-              nested[mapId][entityId] = value;
-            }
-            return nested;
-          }
-
-          persisted.mapObjectDurabilities = nestByMap(persisted.mapObjectDurabilities);
-          persisted.mapObjectStates = nestByMap(persisted.mapObjectStates);
-
-          const placedByMap: Record<string, any[]> = {};
-          for (const obj of persisted.placedObjects ?? []) {
-            if (!placedByMap[obj.mapId]) placedByMap[obj.mapId] = [];
-            placedByMap[obj.mapId].push(obj);
-          }
-          persisted.placedObjects = placedByMap;
-
-          delete persisted.interactedEntities;
-        }
-
-        if (version < 3) {
-          // Backpacks introduced the capacity cap; saves from the old 100-slot dev
-          // inventory are trimmed to what an empty-handed player can actually carry.
-          persisted.equippedBackpack = null;
-          persisted.inventory = (persisted.inventory ?? []).slice(0, BASE_INVENTORY_SLOTS);
-          const kept = new Set(persisted.inventory.map((s: InventorySlot) => s.itemId));
-          persisted.equippedSlots = (persisted.equippedSlots ?? []).map((id: string | null) =>
-            id && kept.has(id) ? id : null
-          );
-          if (persisted.equippedArmor && !kept.has(persisted.equippedArmor)) {
-            persisted.equippedArmor = null;
-          }
-        }
-
-        return persisted;
-      },
       onRehydrateStorage: () => (_state) => {},
     }
   )

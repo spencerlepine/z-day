@@ -10,6 +10,10 @@
  * AI State Machine: wander ↔ chase → attack → chase, with flee reachable from wander
  * and chase. The between-legs standing pause is folded into WANDER (see DogState).
  *
+ * Wild dogs are ephemeral — re-rolled on every chunk change and never saved. A dog tamed
+ * with a bone is persisted (see `DogSave` in gameStore) and respawned beside the player on
+ * load and on every room change, where it follows its owner instead of roaming freely.
+ *
  * Movement, flee-route search, collision, spawn-tile selection, and facing/mirroring are
  * shared with EnemySystem via AiShared — not reimplemented here.
  *
@@ -18,6 +22,7 @@
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
+import { Action, Input } from '../components/Input';
 import { findPath } from '../components/Pathfinding';
 import { AABB, Physics } from '../components/Physics';
 import { ALERT_ICON_COOLDOWN, ALERT_ICON_VISIBLE_DURATION, debugRuntime, TILE_SIZE } from '../constants';
@@ -27,13 +32,16 @@ import {
   DOG_SPAWN_WEIGHTS,
   DOG_TYPES,
   DogType,
-  DEV_FORCE_TAME_WILD_DOGS,
+  MAX_TAMED_DOGS,
+  TAME_NEEDS_BONE_WARNING,
   WILD_DOG_SPAWN_CHANCE,
   WILD_DOG_SPAWN_COUNT,
 } from '../entities/DogTypes';
 import { Direction, Enemy, EnemyState } from '../entities/Enemy';
+import { ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
+import { showWarningPopup } from '../ui/HudSlotBar';
 import {
   applyDirectionalMirror,
   buildIsSolid,
@@ -49,6 +57,7 @@ import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { DamageNumberSystem } from './DamageNumberSystem';
 import { DogTargetMarker } from './DogTargetMarker';
 import { EnemySystem } from './EnemySystem';
+import { INTERACT_RADIUS } from './InteractableSystem';
 import { ItemSystem } from './ItemSystem';
 import { MapChunk, MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
@@ -67,6 +76,12 @@ enum DogAnim {
 const DEBUG_DETECTION_COLOR = 0x44ddff;
 const DEBUG_REACH_COLOR = 0xff9900;
 const DEBUG_HITBOX_COLOR = 0x44ddff;
+
+/**
+ * Prefix for persisted `DogSave.id`s, keeping them in a separate namespace from the
+ * per-session `dog_N` runtime ids.
+ */
+const TAMED_DOG_ID_PREFIX = 'tamed_dog_';
 
 /** Pixels between the dog's hitbox top and the "!" alert icon (no health bar to clear). */
 const ALERT_ICON_GAP = 2;
@@ -93,6 +108,7 @@ export class DogSystem {
   private soundSystem: SoundSystem;
   private worldContainer: Container;
   private enemySystem: EnemySystem;
+  private input: Input;
   private itemSystem: ItemSystem | null = null;
   private bloodSystem: BloodSystem | null = null;
   private damageNumbers: DamageNumberSystem | null = null;
@@ -111,6 +127,7 @@ export class DogSystem {
     soundSystem: SoundSystem,
     worldContainer: Container,
     enemySystem: EnemySystem,
+    input: Input,
   ) {
     this.animationSystem = animationSystem;
     this.mapSystem = mapSystem;
@@ -118,6 +135,7 @@ export class DogSystem {
     this.soundSystem = soundSystem;
     this.worldContainer = worldContainer;
     this.enemySystem = enemySystem;
+    this.input = input;
     this.targetMarker = new DogTargetMarker(worldContainer);
   }
 
@@ -142,16 +160,77 @@ export class DogSystem {
   }
 
   /**
-   * Clears any existing dogs and rolls this chunk's wild-dog population. Dogs are
-   * ephemeral in Phase 1 — never persisted, always re-rolled on chunk change.
+   * Clears any existing dogs, restores the player's tamed dog(s) beside them, and rolls
+   * this chunk's wild-dog population.
+   *
+   * This is the one choke point for populating a chunk with dogs — index.ts already calls
+   * it on load and on every room/door transition, so restoring tamed dogs here means a
+   * future transition path can't add a way to lose your dog. Wild dogs stay ephemeral
+   * (re-rolled every chunk); tamed dogs come from the save.
    */
   spawnForChunk(chunk: MapChunk) {
     this.clearAll();
     if (!this.assetsLoaded) return;
 
     this.currentChunkRef = chunk;
+
+    this.spawnTamedDogs(chunk);
+
     if (Math.random() > WILD_DOG_SPAWN_CHANCE) return;
     this.spawnBatch(chunk, WILD_DOG_SPAWN_COUNT);
+  }
+
+  /**
+   * Re-materialises every persisted tamed dog next to the player, already tamed so it
+   * starts following immediately. Iterates the save array rather than assuming one entry —
+   * raising MAX_TAMED_DOGS needs no change here.
+   */
+  private spawnTamedDogs(chunk: MapChunk) {
+    for (const saved of gameStore.getState().getTamedDogs()) {
+      // Only one type exists, so the breed isn't persisted — a restored dog rolls a type
+      // the same way a wild one does. Persisting `DogSave.type` is the extension point if
+      // breeds ever differ visually.
+      const typeName = this.pickRandomType();
+      const placement = this.findPlacementNearPlayer(chunk, typeName);
+      if (!placement) {
+        // Nowhere clear within range (a tight doorway, say). Skipping this chunk is safe:
+        // the save still holds the dog, so the next transition tries again.
+        debugRuntime.log(`[DEBUG] tamed dog ${saved.id}: no clear spawn near player, skipped`);
+        continue;
+      }
+      const dog = this.spawnSingleDog(typeName, placement.x, placement.y);
+      dog.tamed = true;
+      dog.saveId = saved.id;
+      dog.attackStat = saved.attackStat;
+    }
+  }
+
+  /**
+   * Random collider-free spot `tamedSpawnDistanceRange` tiles from the player, or null if
+   * none of `tamedSpawnAttempts` tries lands clear. Random angle per attempt rather than a
+   * fixed ring so a dog restored repeatedly in the same doorway doesn't always appear in
+   * the same corner.
+   */
+  private findPlacementNearPlayer(chunk: MapChunk, typeName: DogType): { x: number; y: number } | null {
+    const stats = DOG_TYPES[typeName].stats;
+    const player = gameStore.getState().playerPosition;
+    const playerCX = player.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = player.y + PLAYER_STATS.hitboxH / 2;
+    const [minTiles, maxTiles] = DOG_AI_CONFIG.tamedSpawnDistanceRange;
+
+    for (let attempt = 0; attempt < DOG_AI_CONFIG.tamedSpawnAttempts; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = (minTiles + Math.random() * (maxTiles - minTiles)) * TILE_SIZE;
+      const x = playerCX + Math.cos(angle) * dist - stats.hitboxW / 2;
+      const y = playerCY + Math.sin(angle) * dist - stats.hitboxH / 2;
+      // Off-map positions have no colliders and would read as "clear", so bounds are
+      // checked explicitly rather than relying on the collider test.
+      if (x < 0 || y < 0) continue;
+      if (x + stats.hitboxW > chunk.width * TILE_SIZE) continue;
+      if (y + stats.hitboxH > chunk.height * TILE_SIZE) continue;
+      if (this.isSpawnBoxClear(chunk, typeName, x, y)) return { x, y };
+    }
+    return null;
   }
 
   /** Same open-tile pool + safety-radius approach EnemySystem uses for its waves. */
@@ -184,23 +263,24 @@ export class DogSystem {
       // Type is rolled before the clearance test so the test measures the hitbox of the
       // dog that will actually be placed.
       const typeName = this.pickRandomType();
-      if (!this.isSpawnBoxClear(chunk, typeName, tile.col, tile.row)) continue;
-      this.spawnSingleDog(typeName, tile.col, tile.row);
+      const stats = DOG_TYPES[typeName].stats;
+      const pos = tileCenteredSpawnPosition(tile.col, tile.row, stats.hitboxW, stats.hitboxH);
+      if (!this.isSpawnBoxClear(chunk, typeName, pos.x, pos.y)) continue;
+      this.spawnSingleDog(typeName, pos.x, pos.y);
       spawned++;
     }
   }
 
   /**
-   * True if the dog's hitbox, placed centred on this tile, touches no solid geometry.
+   * True if the dog's hitbox, placed at this pixel position, touches no solid geometry.
    *
    * `getOpenTiles` only tests whole-tile solidity, which isn't enough: tilesets can
    * declare sub-tile colliders, so a neighbouring "solid" tile's box may reach a pixel
    * or two into an open one. Landing even 1px inside a collider wedges the dog, since
    * Physics resolves against the overlap rather than pushing free of it.
    */
-  private isSpawnBoxClear(chunk: MapChunk, typeName: DogType, col: number, row: number): boolean {
+  private isSpawnBoxClear(chunk: MapChunk, typeName: DogType, x: number, y: number): boolean {
     const stats = DOG_TYPES[typeName].stats;
-    const { x, y } = tileCenteredSpawnPosition(col, row, stats.hitboxW, stats.hitboxH);
     const box: AABB = { x, y, width: stats.hitboxW, height: stats.hitboxH };
     const nearby = this.mapSystem.getCollidersInRect(
       chunk, x - TILE_SIZE, y - TILE_SIZE,
@@ -210,12 +290,10 @@ export class DogSystem {
     return !nearby.some((c) => Physics.intersects(box, c));
   }
 
-  private spawnSingleDog(typeName: DogType, col: number, row: number): Dog | null {
+  private spawnSingleDog(typeName: DogType, x: number, y: number): Dog {
     const typeDef = DOG_TYPES[typeName];
     const id = `dog_${this.nextId++}`;
-    const spawn = tileCenteredSpawnPosition(col, row, typeDef.stats.hitboxW, typeDef.stats.hitboxH);
-    const dog = new Dog(id, typeName, typeDef, spawn.x, spawn.y);
-    dog.tamed = DEV_FORCE_TAME_WILD_DOGS;
+    const dog = new Dog(id, typeName, typeDef, x, y);
 
     const idleSet = this.animationSystem.getSet(`${DOG_ANIM_PREFIX}${DogAnim.IDLE}`);
     dog.sprite = new Sprite(idleSet?.textures[`${DogAnim.IDLE}_${Direction.DOWN}_0`]);
@@ -263,8 +341,108 @@ export class DogSystem {
     this.targetMarker.clearAll();
   }
 
-  getDogs(): Dog[] {
-    return this.dogs;
+  /**
+   * The single authority on the tamed-dog cap. Every call site — the key hint, the
+   * interact handler, and load-time spawning — asks this rather than counting
+   * dogs itself, so raising MAX_TAMED_DOGS is a one-line change with no stragglers.
+   *
+   * Counts the *persisted* set rather than live dogs: that's what survives a reload, so
+   * it's the only count that can't disagree with the save. `store.tameDog` re-checks the
+   * same cap, so the two halves can't drift.
+   */
+  canTameAnotherDog(): boolean {
+    return gameStore.getState().getTamedDogs().length < MAX_TAMED_DOGS;
+  }
+
+  /**
+   * The closest untamed dog within interact reach, or null. Shared by the hint resolver
+   * and the interact handler so the thing being offered is always the thing that gets
+   * tamed. Returns null when the cap is reached — at that point there is no tameable dog,
+   * so the hint disappears and the keypress falls through to nothing.
+   */
+  getTameableDogInRange(): Dog | null {
+    if (!this.canTameAnotherDog()) return null;
+
+    const player = gameStore.getState().playerPosition;
+    const playerCX = player.x + PLAYER_STATS.hitboxW / 2;
+    const playerCY = player.y + PLAYER_STATS.hitboxH / 2;
+
+    let closest: Dog | null = null;
+    let closestDist = Infinity;
+    for (const dog of this.dogs) {
+      if (dog.tamed) continue;
+      const dist = this.distTo(dog, playerCX, playerCY);
+      if (dist > INTERACT_RADIUS || dist >= closestDist) continue;
+      closest = dog;
+      closestDist = dist;
+    }
+    return closest;
+  }
+
+  /**
+   * True when the player holds a bone in the *active* slot — the state that lets a use
+   * press actually tame. A bone elsewhere in the inventory routes through the auto-equip
+   * hint instead.
+   */
+  private hasBoneEquipped(): boolean {
+    const state = gameStore.getState();
+    return state.equippedSlots[state.activeSlotIndex] === ItemId.BONE
+      && state.inventory.some((s) => s.itemId === ItemId.BONE);
+  }
+
+  /**
+   * Bone the player owns but hasn't got in the active slot while standing next to a
+   * tameable dog — the HUD turns this into the standard auto-equip hint, so the label and
+   * the key that actions it come from the same Action.
+   */
+  getTameAutoEquipRequirement(): string | null {
+    if (!this.getTameableDogInRange()) return null;
+    if (this.hasBoneEquipped()) return null;
+    return gameStore.getState().hasItem(ItemId.BONE) ? ItemId.BONE : null;
+  }
+
+  /**
+   * Handles a use press aimed at a nearby untamed dog. Tames when all four conditions
+   * hold: a tameable dog is in interact range (which already encodes the cap), the use
+   * action was just pressed, a bone is in the active slot, and that bone is really in the
+   * inventory. Without a bone the press only warns. Returns true if it consumed the press.
+   */
+  tryTameNearbyDog(): boolean {
+    const dog = this.getTameableDogInRange();
+    if (!dog) return false;
+    if (!this.input.justPressed(Action.CONSUME)) return false;
+
+    if (!this.hasBoneEquipped()) {
+      showWarningPopup(TAME_NEEDS_BONE_WARNING);
+      return true;
+    }
+
+    // Persisted ids carry their own prefix and tame timestamp. Runtime ids (`dog_N`) come
+    // from a counter that restarts each session, so a reloaded save entry and a freshly
+    // spawned wild dog could otherwise end up sharing one — this keeps the two namespaces
+    // from ever colliding.
+    const tameDate = Date.now();
+    const saveId = `${TAMED_DOG_ID_PREFIX}${tameDate}`;
+
+    // Record it in the save before consuming the bone, so a rejected tame (cap raced by
+    // something else) can't cost the player the item.
+    const recorded = gameStore.getState().tameDog({
+      id: saveId,
+      attackStat: dog.typeDef.stats.attackStat,
+      tameDate,
+    });
+    if (!recorded) return true;
+
+    if (!gameStore.getState().consumeItem(ItemId.BONE)) {
+      gameStore.getState().removeDog(saveId);
+      return true;
+    }
+
+    dog.tamed = true;
+    dog.saveId = saveId;
+    this.soundSystem.playAt(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY);
+    debugRuntime.log(`[DEBUG] dog tamed: ${dog.id} (save:${saveId})`);
+    return true;
   }
 
   /**
@@ -318,7 +496,7 @@ export class DogSystem {
 
       dog.barkTimer -= dt;
       if (dog.barkTimer <= 0) {
-        this.soundSystem.playAt(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY); // TODO-HUMAN: placeholder sfx (see DogTypes.ts)
+        this.soundSystem.playAt(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY);
         const [min, max] = dog.typeDef.sounds.barkIntervalRange;
         dog.barkTimer = min + Math.random() * (max - min);
       }
@@ -333,7 +511,7 @@ export class DogSystem {
    * Wanders to a random nearby tile with a standing pause between legs, watching for a
    * zombie to hunt or run from the whole time.
    *
-   * A following dog (Phase 2) that has strayed past `maxPreferredTileDistanceFromPlayer`
+   * A tamed dog that has strayed past `maxPreferredTileDistanceFromPlayer`
    * abandons both free wandering *and* enemy detection to close the gap — returning to
    * the player takes precedence over hunting. Detection re-enables once it's back inside.
    */
@@ -363,8 +541,8 @@ export class DogSystem {
   }
 
   /**
-   * A tamed dog follows its owner; an untamed wild dog just wanders. Phase 3 sets the
-   * `tamed` flag — until then this is always false and the dog never follows.
+   * A tamed dog follows its owner; an untamed wild dog just wanders. The `tamed` flag is
+   * set by taming with a bone, and restored from the save on load.
    */
   private shouldFollowPlayer(dog: Dog): boolean {
     return dog.tamed;
@@ -514,14 +692,15 @@ export class DogSystem {
   /** Applies one bite's damage, feedback, and (on a kill) loot drop. */
   private bite(dog: Dog, enemy: Enemy, index: number) {
     const stats = dog.typeDef.stats;
-    let damage = stats.attackStat;
+    // Per-instance attackStat, not the type's — a restored tamed dog carries its own.
+    let damage = dog.attackStat;
     let isCrit = false;
     if (Math.random() < stats.critChance) {
       isCrit = true;
-      damage = Math.round(stats.attackStat * stats.critMultiplier);
+      damage = Math.round(dog.attackStat * stats.critMultiplier);
     }
 
-    this.soundSystem.playAt(dog.typeDef.sounds.biteSound, dog.centerX, dog.centerY); // TODO-HUMAN: placeholder sfx (see DogTypes.ts)
+    this.soundSystem.playAt(dog.typeDef.sounds.biteSound, dog.centerX, dog.centerY);
     const dead = enemy.takeDamage(damage);
     this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, damage, isCrit);
     this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
@@ -614,7 +793,7 @@ export class DogSystem {
   private tryEngageNearbyEnemy(dog: Dog, colliders: AABB[]): boolean {
     const stats = dog.typeDef.stats;
     const detection = stats.enemyDetectionRadius * TILE_SIZE;
-    const fleeThreshold = stats.attackStat * stats.fleeHealthThresholdMultiplier;
+    const fleeThreshold = dog.attackStat * stats.fleeHealthThresholdMultiplier;
 
     for (const enemy of this.enemySystem.getEnemies()) {
       if (enemy.state === EnemyState.SPAWNING) continue;
@@ -628,11 +807,11 @@ export class DogSystem {
         dog.alertIconCooldown = ALERT_ICON_COOLDOWN;
       }
       if (enemy.health > fleeThreshold) {
-        this.soundSystem.playAt(dog.typeDef.sounds.whimperSound, dog.centerX, dog.centerY); // TODO-HUMAN: placeholder sfx (see DogTypes.ts)
+        this.soundSystem.playAt(dog.typeDef.sounds.whimperSound, dog.centerX, dog.centerY);
         this.transition(dog, DogState.FLEE);
         this.pickFleeTarget(dog, colliders);
       } else {
-        this.soundSystem.playAt(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY); // TODO-HUMAN: placeholder sfx (see DogTypes.ts)
+        this.soundSystem.playAt(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY);
         this.transition(dog, DogState.CHASE);
       }
       return true;
@@ -705,7 +884,7 @@ export class DogSystem {
     dog.walkSoundTimer += dt;
     if (dog.walkSoundTimer >= DOG_AI_CONFIG.walkSoundInterval) {
       dog.walkSoundTimer = 0;
-      this.soundSystem.playAt(dog.typeDef.sounds.walkSound, dog.centerX, dog.centerY); // TODO-HUMAN: placeholder sfx (see DogTypes.ts)
+      this.soundSystem.playAt(dog.typeDef.sounds.walkSound, dog.centerX, dog.centerY);
     }
   }
 

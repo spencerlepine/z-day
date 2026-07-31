@@ -18,22 +18,22 @@
 import { Container, Graphics } from 'pixi.js';
 import { Action, Input } from '../components/Input';
 import { debugRuntime, TILE_SIZE } from '../constants';
-import { ITEM_REGISTRY, ItemId, WeaponType, ThrowType } from '../entities/ItemRegistry';
 import { Enemy, EnemyState } from '../entities/Enemy';
+import { ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../entities/ItemRegistry';
 import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
-import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
+import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
+import { DamageNumberSystem } from './DamageNumberSystem';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
+import { InteractableSystem } from './InteractableSystem';
 import { ItemSystem } from './ItemSystem';
+import { KillShotIndicator } from './KillShotIndicator';
 import { MapSystem } from './MapSystem';
 import { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
-import { InteractableSystem } from './InteractableSystem';
 import { ThrowableSystem } from './ThrowableSystem';
-import { KillShotIndicator } from './KillShotIndicator';
-import { DamageNumberSystem } from './DamageNumberSystem';
 
 /**
  * Auto-aim radius used when a weapon doesn't declare its own `_detectionRange`.
@@ -75,7 +75,7 @@ interface BulletTracer {
   travelDist: number;
 }
 
-const EMPTY_SOUND = '/sfx/battle/gun-empty.wav';
+const EMPTY_SOUND = '/sfx/manually-added/weapons/gun-empty.wav';
 
 export class CombatSystem {
   private input: Input;

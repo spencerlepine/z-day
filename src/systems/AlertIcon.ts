@@ -15,10 +15,10 @@ import { Graphics } from 'pixi.js';
 import { ALERT_ICON_COLORS } from '../constants';
 
 /** Pixel footprint of the "!" icon (4px stem, 1px gap, 2px dot). */
-export const ALERT_ICON_WIDTH = 3;
-export const ALERT_ICON_STEM_HEIGHT = 4;
-export const ALERT_ICON_DOT_HEIGHT = 2;
-export const ALERT_ICON_HEIGHT = ALERT_ICON_STEM_HEIGHT + 1 + ALERT_ICON_DOT_HEIGHT;
+const ALERT_ICON_WIDTH = 3;
+const ALERT_ICON_STEM_HEIGHT = 4;
+const ALERT_ICON_DOT_HEIGHT = 2;
+const ALERT_ICON_HEIGHT = ALERT_ICON_STEM_HEIGHT + 1 + ALERT_ICON_DOT_HEIGHT;
 
 /**
  * Draws the mini "!" once into `g`. The shape never changes, so callers draw at spawn

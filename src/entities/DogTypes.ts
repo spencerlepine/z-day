@@ -12,19 +12,22 @@ export enum DogType {
   STRAY = 'stray',
 }
 
+const DOG_BARK_SOUND = '/sfx/manually-added/dog/bark.mp3';
+const DOG_WHIMPER_SOUND = '/sfx/manually-added/dog/howl.mp3';
+// TODO-HUMAN: borrowed from the existing banks — no dog-specific bite or footstep asset
+// exists yet. Swapping them is a one-line edit here.
+const DOG_BITE_SOUND = '/sfx/NPC/beetle/bite-small.wav';
+const DOG_WALK_SOUND = '/sfx/misc/footstep-twigs.wav';
+
 /**
- * TODO-HUMAN: no dog sounds exist in the asset set yet. These are placeholders drawn
- * from the existing NPC/misc banks so the audio hooks are wired and swapping in real
- * barks is a one-line edit here.
+ * How many dogs the player may have tamed at once, globally — not per map, not per chunk.
+ *
+ * 1 is a deliberate current-scope decision, not a structural one: nothing in DogSystem or
+ * the store assumes a single dog (tamed dogs are tracked as a collection and the cap is
+ * read through one predicate, `DogSystem.canTameAnotherDog`). Raising this number is the
+ * intended extension path for a pack.
  */
-// TODO-HUMAN: replace with a real dog bite sfx
-const PLACEHOLDER_BITE_SOUND = '/sfx/NPC/beetle/bite-small.wav';
-// TODO-HUMAN: replace with a real dog bark sfx (wolfman is noticeably wrong)
-const PLACEHOLDER_BARK_SOUND = '/sfx/NPC/misc/wolfman.wav';
-// TODO-HUMAN: replace with a real dog whimper sfx
-const PLACEHOLDER_WHIMPER_SOUND = '/sfx/NPC/shade/shade3.wav';
-// TODO-HUMAN: replace with a real dog footstep sfx
-const PLACEHOLDER_WALK_SOUND = '/sfx/misc/footstep-twigs.wav';
+export const MAX_TAMED_DOGS = 1;
 
 /** Audio for one dog type. Shaped after EntitySounds but only the events a dog has. */
 export interface DogSounds {
@@ -70,7 +73,7 @@ export interface DogStats {
   wanderRadius: number;
   /**
    * Tiles from the player beyond which a tamed dog abandons wandering (and enemy
-   * detection) to close the gap. Phase 2 behaviour.
+   * detection) to close the gap.
    */
   maxPreferredTileDistanceFromPlayer: number;
   /**
@@ -97,16 +100,16 @@ export const DOG_TYPES: Record<DogType, DogTypeDef> = {
   [DogType.STRAY]: {
     sprite: '/sprites/entities/dog/',
     sounds: {
-      biteSound: PLACEHOLDER_BITE_SOUND, // TODO-HUMAN: placeholder sfx
-      barkSound: PLACEHOLDER_BARK_SOUND, // TODO-HUMAN: placeholder sfx
-      walkSound: PLACEHOLDER_WALK_SOUND, // TODO-HUMAN: placeholder sfx
-      whimperSound: PLACEHOLDER_WHIMPER_SOUND, // TODO-HUMAN: placeholder sfx
+      biteSound: DOG_BITE_SOUND,
+      barkSound: DOG_BARK_SOUND,
+      walkSound: DOG_WALK_SOUND,
+      whimperSound: DOG_WHIMPER_SOUND,
       barkIntervalRange: [6, 12],
     },
     stats: {
       speed: 1.6,
       runSpeed: 1.6,
-      attackStat: 15,
+      attackStat: 25,
       attackCooldown: 0.4,
       critChance: 0.2,
       critMultiplier: 1.5,
@@ -169,7 +172,24 @@ export const DOG_AI_CONFIG = {
    * explicitly failed, before the dog gives up and goes back to wandering.
    */
   boredTimeout: 6,
+  /**
+   * [min, max] tiles from the player a restored tamed dog appears at, on load and on
+   * every room change. Close enough to read as "your dog followed you through the door",
+   * far enough not to spawn on top of the player.
+   */
+  tamedSpawnDistanceRange: [0.5, 2] as [number, number],
+  /**
+   * Candidate placements tried when restoring a tamed dog. Each is a fresh random angle
+   * and distance within the range above; the first one clear of colliders wins. A generous
+   * count because a doorway can leave most directions blocked.
+   */
+  tamedSpawnAttempts: 24,
 };
+
+/** Hint text shown next to the resolved use key when an untamed dog is in range. */
+export const TAME_HINT_LABEL = 'to tame';
+/** Warning shown when the player presses use on a dog without a bone equipped. */
+export const TAME_NEEDS_BONE_WARNING = 'Need a bone';
 
 /**
  * How many wild dogs a chunk gets, and the odds it gets any at all.
@@ -178,10 +198,3 @@ export const DOG_AI_CONFIG = {
  */
 export const WILD_DOG_SPAWN_CHANCE = 1.0;
 export const WILD_DOG_SPAWN_COUNT = 2;
-
-/**
- * TODO-HUMAN: dev-only. Spawns wild dogs already tamed so Phase 2 follow behaviour can be
- * play-tested before taming (Phase 3) exists. Set to false — taming is the real path to a
- * following dog.
- */
-export const DEV_FORCE_TAME_WILD_DOGS = true;

@@ -16,7 +16,7 @@ import { DOG_AI_CONFIG, DogType, DogTypeDef } from './DogTypes';
  * Dog AI states. IDLE is deliberately absent — the between-legs pause is folded into
  * WANDER via `wanderPauseTimer`, since a dog standing still is still "wandering" as far
  * as every transition out of the state is concerned, and one fewer state means one
- * fewer place the return-to-player rule (Phase 2) has to be repeated.
+ * fewer place the return-to-player rule has to be repeated.
  */
 export enum DogState {
   WANDER = 'wander',
@@ -44,13 +44,27 @@ export class Dog {
   /** Blocks re-showing the "!" until it expires, so re-engaging doesn't spam it. */
   alertIconCooldown = 0;
 
+  /**
+   * Damage per bite. Seeded from the type's `attackStat`, but held per-instance because a
+   * tamed dog's is persisted — a restored dog bites exactly as hard as it did before the
+   * reload, even if the type's default is later retuned.
+   */
+  attackStat: number;
+
   hitboxW: number;
   hitboxH: number;
   hitboxOffsetX: number;
   hitboxOffsetY: number;
 
-  /** Set once the player tames this dog with a bone (Phase 3). */
+  /** Set once the player tames this dog with a bone, or on restore from the save. */
   tamed = false;
+
+  /**
+   * `DogSave.id` of the persisted entry backing this dog, or null for a wild one. Kept
+   * separate from `id` because `id` is a per-session runtime handle (animation keys, target
+   * lookups) while this one has to survive a reload.
+   */
+  saveId: string | null = null;
 
   /**
    * Enemy the dog has committed to. Held by id as well as by reference so a target that
@@ -85,6 +99,7 @@ export class Dog {
     this.typeDef = typeDef;
     this.x = x;
     this.y = y;
+    this.attackStat = typeDef.stats.attackStat;
     this.hitboxW = typeDef.stats.hitboxW;
     this.hitboxH = typeDef.stats.hitboxH;
     this.hitboxOffsetX = typeDef.stats.hitboxOffsetX;

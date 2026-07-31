@@ -1,6 +1,8 @@
 import { Action, getKeyForAction } from '../components/Input';
+import { TAME_HINT_LABEL } from '../entities/DogTypes';
 import { ITEM_REGISTRY, ThrowType } from '../entities/ItemRegistry';
 import { gameStore } from '../state/gameStore';
+import { DogSystem } from '../systems/DogSystem';
 import { InteractableSystem } from '../systems/InteractableSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { PlacingSystem } from '../systems/PlacingSystem';
@@ -17,6 +19,7 @@ export class KeyPressLegendHUD {
   private itemSystem: ItemSystem;
   private interactableSystem: InteractableSystem;
   private placingSystem: PlacingSystem | null = null;
+  private dogSystem: DogSystem | null = null;
 
   constructor(itemSystem: ItemSystem, interactableSystem: InteractableSystem) {
     this.itemSystem = itemSystem;
@@ -43,6 +46,10 @@ export class KeyPressLegendHUD {
 
   setPlacingSystem(placingSystem: PlacingSystem) {
     this.placingSystem = placingSystem;
+  }
+
+  setDogSystem(dogSystem: DogSystem) {
+    this.dogSystem = dogSystem;
   }
 
   update() {
@@ -87,8 +94,11 @@ export class KeyPressLegendHUD {
       }
     }
 
-    // Auto-equip: player is near an interactable needing an equipped tool they own but haven't equipped
-    const autoEquipId = this.interactableSystem.getAutoEquipRequirement();
+    // Auto-equip: player is near an interactable needing an equipped tool they own but
+    // haven't equipped — or next to a tameable dog with a bone stowed rather than held.
+    const autoEquipId = this.interactableSystem.getAutoEquipRequirement()
+      ?? this.dogSystem?.getTameAutoEquipRequirement()
+      ?? null;
     if (autoEquipId) {
       this.autoEquipItemId = autoEquipId;
       const itemDef = ITEM_REGISTRY[autoEquipId];
@@ -97,6 +107,12 @@ export class KeyPressLegendHUD {
 
     if (this.itemSystem.hasLootInRange()) {
       return { action: Action.CONSUME, label: 'to pick up' };
+    }
+
+    // Untamed dog in reach (the getter returns null once the tamed-dog cap is reached, so
+    // an action that would fail is never offered).
+    if (this.dogSystem?.getTameableDogInRange()) {
+      return { action: Action.CONSUME, label: TAME_HINT_LABEL };
     }
 
     // Interactable proximity hint — label comes directly from the def

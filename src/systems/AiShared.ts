@@ -34,12 +34,12 @@ export interface PathAgent {
  * instead of grinding into them. Candidates are sampled in a cone around the "away"
  * heading, widening outward, and the first reachable one wins.
  */
-export const FLEE_DISTANCE_TILES = 8;
-export const FLEE_CONE_HALF_ANGLE = (100 * Math.PI) / 180 / 2;
+const FLEE_DISTANCE_TILES = 8;
+const FLEE_CONE_HALF_ANGLE = (100 * Math.PI) / 180 / 2;
 /** Angle offsets (fractions of the cone half-angle) tried in order when picking a target. */
-export const FLEE_ANGLE_SAMPLES = [0, 0.4, -0.4, 0.75, -0.75, 1, -1];
+const FLEE_ANGLE_SAMPLES = [0, 0.4, -0.4, 0.75, -0.75, 1, -1];
 /** Shorter fallback distances tried when the full-distance target is unreachable. */
-export const FLEE_DISTANCE_FALLBACKS = [1, 0.7, 0.45, 0.25];
+const FLEE_DISTANCE_FALLBACKS = [1, 0.7, 0.45, 0.25];
 
 /**
  * Builds the `isSolid` predicate A* needs for a chunk: static solid tiles plus one

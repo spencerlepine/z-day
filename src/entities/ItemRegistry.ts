@@ -140,7 +140,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
-    _fireSound: '/sfx/battle/gunshot-pistol.wav',
+    _fireSound: '/sfx/manually-added/weapons/pistol-shot.mp3',
 
   },
   shotgun: {
@@ -151,7 +151,7 @@ const WEAPON_BASE = {
     _ammoCost: 2,
     _maxRange: 4,
     _impactRadius: 0.5,
-    _fireSound: '/sfx/battle/gunshot-shotgun.wav',
+    _fireSound: '/sfx/manually-added/weapons/shotgun-shot.mp3',
 
   },
   m4a4: {
@@ -162,7 +162,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
-    _fireSound: '/sfx/battle/gunshot-pistol.wav',
+    _fireSound: '/sfx/manually-added/weapons/gunshot-pistol.wav',
 
   },
   deagle: {
@@ -173,7 +173,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.4,
-    _fireSound: '/sfx/battle/gunshot-pistol.wav',
+    _fireSound: '/sfx/manually-added/weapons/deagle-shot.mp3',
   },
 };
 
@@ -246,7 +246,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     name: 'Crowbar',
     description: 'A sturdy iron crowbar. Your trusty companion since day one.',
     sprite: 'crowbar',
-    droppable: false,
+    droppable: true,
     consumable: false,
     stackable: false,
     maxStack: 1,

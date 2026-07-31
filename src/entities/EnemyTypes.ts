@@ -160,12 +160,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/entities/enemy/shambler/',
     attackSprite: '/sprites/entities/enemy/shambler/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/battle/punch1.wav',
+      attackSound: '/sfx/manually-added/enemy/zombie-bite-attack.mp3',
       hurtSound: '/sfx/misc/human-injured1.wav',
       deathSound: '/sfx/misc/human-injured5.wav',
       spawnSound: '/sfx/misc/human-breath1.wav',
       walkSound: '/sfx/misc/footstep-twigs.wav',
-      idleSound: '/sfx/misc/human-breath2.wav',
+      idleSound: 'src/assets/sfx/manually-added/enemy/zombie-growl.mp3',
       idleSoundInterval: [4, 8],
     },
     stats: {
@@ -286,10 +286,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
  * Weights should sum to ~1.0 across all types.
  */
 export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
-  { type: EnemyType.SPRINTER, weight: 0 },
-  { type: EnemyType.SHAMBLER, weight: 0 },
-  { type: EnemyType.BLOATER, weight: 0 },
-  { type: EnemyType.REVENANT, weight: 1 },
+  { type: EnemyType.SPRINTER, weight: 0.2 },
+  { type: EnemyType.SHAMBLER, weight: 0.4 },
+  { type: EnemyType.BLOATER, weight: 0.2 },
+  { type: EnemyType.REVENANT, weight: 0.2 },
   // { type: EnemyType.SPRINTER, weight: 0.2 },
   // { type: EnemyType.SHAMBLER, weight: 0.2 },
   // { type: EnemyType.BLOATER, weight: 0.2 },

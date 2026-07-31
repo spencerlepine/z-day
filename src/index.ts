@@ -113,6 +113,12 @@ screenManager.setChangeCallback((_from, to) => {
 initMobileTouchOverlay();
 requestPersistentStorage();
 
+// Test hook: lets the perf harness in tools/play-tester toggle the debug overlay
+// before entering the game. Read-only handle on the store — mutations still go
+// through store actions.
+(window as unknown as { __gameStore: typeof gameStore }).__gameStore = gameStore;
+(window as unknown as { __debugRuntime: typeof debugRuntime }).__debugRuntime = debugRuntime;
+
 /** Dismisses the loading screen and shows the title once state has rehydrated. */
 function showTitleScreen() {
   const loadingScreen = document.getElementById('loading-screen');
@@ -234,6 +240,11 @@ async function bootGame() {
 
   const enemySystem = new EnemySystem(animationSystem, mapSystem, camera, soundSystem, worldContainer);
   await enemySystem.init();
+
+  // Test hooks: let the perf harness stress-spawn enemies past the difficulty cap
+  // and sample the animation-state count for leak detection.
+  (window as unknown as { __enemySystem: EnemySystem }).__enemySystem = enemySystem;
+  (window as unknown as { __animationSystem: AnimationSystem }).__animationSystem = animationSystem;
 
   const dogSystem = new DogSystem(animationSystem, mapSystem, camera, soundSystem, worldContainer, enemySystem, input);
   await dogSystem.init();

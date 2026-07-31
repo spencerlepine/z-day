@@ -75,6 +75,11 @@ export class AnimationSystem {
    * Drops an entity's animation state so the next play() starts from frame 0 even if
    * it requests the animation that was already running (which play() otherwise skips).
    */
+  /** Test-only: live animation-state count, used by the perf harness to detect leaks. */
+  debugStateCount(): number {
+    return this.states.size;
+  }
+
   reset(entityId: string) {
     this.states.delete(entityId);
   }

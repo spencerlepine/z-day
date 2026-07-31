@@ -325,6 +325,17 @@ export class EnemySystem {
     return this.enemies;
   }
 
+  /**
+   * Test-only: spawns `count` extra enemies on the current chunk, ignoring the
+   * difficulty cap, so the perf harness can measure high enemy counts. Returns the
+   * resulting live enemy count, or -1 if there is no chunk loaded to spawn into.
+   */
+  debugSpawnMany(count: number): number {
+    if (!this.currentChunkRef || !this.assetsLoaded) return -1;
+    this.spawnBatch(this.currentChunkRef, count);
+    return this.enemies.length;
+  }
+
   /** True if any enemy is actively engaged — used to block placing items mid-fight. */
   isInCombat(): boolean {
     return this.enemies.some((e) => e.state === EnemyState.CHASE || e.state === EnemyState.ATTACK);

@@ -112,4 +112,4 @@ export const ALERT_ICON_COLORS = {
 export const ALERT_ICON_VISIBLE_DURATION = 0.8;
 export const ALERT_ICON_COOLDOWN = 8;
 
-export const GAME_VERSION = 'v0.1.18';
+export const GAME_VERSION = 'v1.0.0';

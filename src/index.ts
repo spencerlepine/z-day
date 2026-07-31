@@ -646,7 +646,11 @@ async function bootGame() {
     } else if (mapOpen) {
       mapMenu.update();
     } else {
-      const t0 = performance.now();
+      // The t0..t6 stamps feed the [PERF] line below, which only prints when the
+      // overlay is on — so skip the clock reads entirely when it's off.
+      const perf = debugRuntime.overlayEnabled;
+      const stamp = () => (perf ? performance.now() : 0);
+      const t0 = stamp();
       placingSystem.update(rawDt);
       if (placingSystem.isActive()) {
         keyPressLegend.update();
@@ -665,17 +669,17 @@ async function bootGame() {
       damageNumbers.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
-      const t1 = performance.now();
+      const t1 = stamp();
       interactableSystem.update(rawDt);
-      const t2 = performance.now();
+      const t2 = stamp();
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
       playerSystem.update(rawDt, placingSystem.getColliders());
       // After playerSystem so the bubble re-anchors to this frame's player position.
       speechBubbleSystem.update(rawDt);
-      const t3 = performance.now();
+      const t3 = stamp();
       enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
       dogSystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
-      const t4 = performance.now();
+      const t4 = stamp();
       itemSystem.update(rawDt);
       keyPressLegend.update();
       // Auto-equip tool when the hint is active. Shares X with the roll: a roll needs a
@@ -693,9 +697,9 @@ async function bootGame() {
           st.equipToSlot(autoEquipId);
         }
       }
-      const t5 = performance.now();
+      const t5 = stamp();
       hudSlotBar.update();
-      const t6 = performance.now();
+      const t6 = stamp();
 
       frameCount++;
       fpsAccum += rawDt;

@@ -312,6 +312,7 @@ export class EnemySystem {
       if (enemy.debugRadius) { this.worldContainer.removeChild(enemy.debugRadius); debugRuntime.deregister(enemy.debugRadius); }
       this.worldContainer.removeChild(enemy.healthBar);
       this.worldContainer.removeChild(enemy.alertIcon);
+      this.animationSystem.reset(enemy.id);
     }
     this.enemies = [];
     this.spawnTimer = 0;
@@ -828,6 +829,9 @@ export class EnemySystem {
     if (enemy.debugRadius) { this.worldContainer.removeChild(enemy.debugRadius); debugRuntime.deregister(enemy.debugRadius); }
     this.worldContainer.removeChild(enemy.healthBar);
     this.worldContainer.removeChild(enemy.alertIcon);
+    // Enemy ids are unique per spawn and never reused, so the animation state must be
+    // released or AnimationSystem.states grows for the life of the session.
+    this.animationSystem.reset(enemy.id);
     this.enemies.splice(index, 1);
     return enemy;
   }

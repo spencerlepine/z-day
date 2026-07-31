@@ -335,6 +335,9 @@ export class DogSystem {
       if (dog.debugBox) { this.worldContainer.removeChild(dog.debugBox); debugRuntime.deregister(dog.debugBox); }
       if (dog.debugRadius) { this.worldContainer.removeChild(dog.debugRadius); debugRuntime.deregister(dog.debugRadius); }
       this.worldContainer.removeChild(dog.alertIcon);
+      // Dog ids are unique per spawn and never reused — release the animation state
+      // or AnimationSystem.states grows with every chunk transition.
+      this.animationSystem.reset(dog.id);
     }
     this.dogs = [];
     this.currentChunkRef = null;

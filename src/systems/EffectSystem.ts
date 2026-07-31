@@ -91,6 +91,9 @@ export class EffectSystem {
 
       if (p.timer >= duration) {
         p.sprite.parent?.removeChild(p.sprite);
+        // Particle ids are unique and never reused, so the animation state must be
+        // released here or AnimationSystem.states grows for the life of the session.
+        this.animationSystem.reset(p.id);
         this.particles.splice(i, 1);
       }
     }
@@ -102,6 +105,7 @@ export class EffectSystem {
   clearAll() {
     for (const p of this.particles) {
       p.sprite.parent?.removeChild(p.sprite);
+      this.animationSystem.reset(p.id);
     }
     this.particles = [];
   }

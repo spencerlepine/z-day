@@ -5,6 +5,7 @@ export class DebugHud {
   private static el: HTMLDivElement | null = null;
   private static frames: number[] = [];
   private static lastUpdate = 0;
+  private static hidden = false;
 
   private static init(): HTMLDivElement {
     if (!this.el) {
@@ -33,11 +34,15 @@ export class DebugHud {
 
   static update(now: number): void {
     if (!debugRuntime.overlayEnabled) {
-      if (this.el) {
+      // Write the style once on the transition, not every frame — this runs from the
+      // game loop before its early-outs, so it is the hottest path in the file.
+      if (this.el && !this.hidden) {
         this.el.style.display = 'none';
+        this.hidden = true;
       }
       return;
     }
+    this.hidden = false;
 
     this.frames.push(now);
     // Keep only last 1s of frame timestamps

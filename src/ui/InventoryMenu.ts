@@ -28,7 +28,7 @@ import { Action, getKeyForAction, Input } from '../components/Input';
 import { debugRuntime } from '../constants';
 import { EquipType, ITEM_REGISTRY, ItemId, Rarity, WeaponType } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
-import { gameStore, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../state/gameStore';
+import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { showHealPopup, showWarningPopup } from './HudSlotBar';
@@ -59,6 +59,7 @@ const PAGE_SCROLL_SOUND = '/sfx/interface/interface3.wav';
 const PORTRAIT_SPRITES: Record<string, string> = {
   [ItemId.BODY_ARMOR]: '/sprites/ui/player-portrait/body-armor.png',
   [ItemId.CHEM_SUIT]: '/sprites/ui/player-portrait/chem-suit.png',
+  [ItemId.GHILLIE_SUIT]: '/sprites/ui/player-portrait/ghille-suit.png',
 };
 
 const DEFAULT_PORTRAIT_SPRITE = '/sprites/ui/player-portrait/default.png';
@@ -124,7 +125,11 @@ export class InventoryMenu {
   /** Index into EQUIPMENT_SLOTS — which gear slot is highlighted on the stats page. */
   private equipCursor = 0;
   private page = InventoryPage.INVENTORY;
-  private onDrop: ((itemId: string) => void) | null = null;
+  /**
+   * Puts items on the ground. Takes a list rather than one item because unequipping a
+   * backpack can evict several at once, and the order matters — see `dropSlots`.
+   */
+  private onDrop: ((drops: InventorySlot[]) => void) | null = null;
   private isOpen = false;
 
   // TODO-HUMAN: replace with real equip/unequip sounds
@@ -144,8 +149,13 @@ export class InventoryMenu {
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
   }
 
-  setOnDrop(cb: (itemId: string) => void) {
+  setOnDrop(cb: (drops: InventorySlot[]) => void) {
     this.onDrop = cb;
+  }
+
+  /** Hands a batch of slots to the drop callback, if one is wired up. */
+  private dropSlots(drops: InventorySlot[]) {
+    if (drops.length > 0) this.onDrop?.(drops);
   }
 
   /** Opens the menu with the slot cursor synced to the live active slot. */
@@ -186,18 +196,21 @@ export class InventoryMenu {
 
   /**
    * Unequips whatever occupies the highlighted gear slot on the stats page. Taking a
-   * backpack off can be refused when the inventory is over the base capacity, in which
-   * case the player is told to drop items first.
+   * backpack off shrinks capacity, so anything that no longer fits is spilled onto the
+   * ground — the player has nowhere else to put it.
    */
   private unequipHighlightedGear() {
     const state = gameStore.getState();
     if (EQUIPMENT_SLOTS[this.equipCursor] === EquipType.BACKPACK) {
       if (!state.equippedBackpack) return;
-      if (!state.unequipBackpack()) {
-        showWarningPopup('Pack too full');
-        return;
+      const evicted = state.unequipBackpack();
+      if (!evicted) return;
+      if (evicted.length > 0) {
+        this.dropSlots(evicted);
+        showWarningPopup(`Dropped ${evicted.length} item${evicted.length === 1 ? '' : 's'}`);
       }
-      debugRuntime.log('[DEBUG] inventory unequip backpack');
+      this.cleanEquippedSlots();
+      debugRuntime.log(`[DEBUG] inventory unequip backpack (evicted:${evicted.length})`);
     } else {
       if (!state.equippedArmor) return;
       state.unequipArmor();
@@ -309,7 +322,14 @@ export class InventoryMenu {
           if (equipSlot) {
             if (equipSlot === EquipType.BACKPACK) {
               state.equipBackpack(slot.itemId);
-              debugRuntime.log(`[DEBUG] inventory equip backpack: ${slot.itemId}`);
+              // Swapping down to a smaller pack shrinks capacity, so spill the overflow.
+              const evicted = gameStore.getState().evictInventoryOverflow();
+              if (evicted.length > 0) {
+                this.dropSlots(evicted);
+                showWarningPopup(`Dropped ${evicted.length} item${evicted.length === 1 ? '' : 's'}`);
+                this.cleanEquippedSlots();
+              }
+              debugRuntime.log(`[DEBUG] inventory equip backpack: ${slot.itemId} (evicted:${evicted.length})`);
             } else {
               state.equipArmor(slot.itemId);
               debugRuntime.log(`[DEBUG] inventory equip armor: ${slot.itemId}`);
@@ -340,9 +360,17 @@ export class InventoryMenu {
       const def = ITEM_REGISTRY[slot.itemId];
 
       if (this.input.justPressed(Action.INVENTORY_OPEN) && def?.droppable) {
-        if (this.onDrop) this.onDrop(slot.itemId);
         state.removeFromInventoryAt(slotIndex, 1);
+        // cleanEquippedSlots takes the pack off if that's what was just dropped, which
+        // shrinks capacity — so evict the overflow before deciding what hits the ground.
         this.cleanEquippedSlots();
+        const evicted = gameStore.getState().evictInventoryOverflow();
+        // The dropped item goes last so it lands nearest the player and is the first
+        // thing picked back up, rather than sitting behind the pile it displaced.
+        this.dropSlots([...evicted, { itemId: slot.itemId, quantity: 1 }]);
+        if (evicted.length > 0) {
+          showWarningPopup(`Dropped ${evicted.length} more item${evicted.length === 1 ? '' : 's'}`);
+        }
       }
 
       if (this.input.justPressed(Action.CONSUME) && def?.consumable) {

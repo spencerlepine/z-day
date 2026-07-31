@@ -68,6 +68,8 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.MOLOTOV, quantity: 3 },
   { itemId: ItemId.GRENADE, quantity: 3 },
   { itemId: ItemId.DOOR_KEY, quantity: 1 },
+  { itemId: ItemId.TACTICAL_CROCS, quantity: 1 },
+  { itemId: ItemId.GHILLIE_SUIT, quantity: 1 },
 ];
 
 const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.M4A4, ItemId.DEAGLE, ItemId.BONE, ItemId.MOLOTOV, ItemId.GRENADE];
@@ -81,11 +83,11 @@ export const DEFAULT_GAME_STATE = {
   maxHealth: PLAYER_STATS.health,
   // currentMap: 'test_map_0_1', // TODO-DEV-TESTING
   currentMap: 'overworld_0',
-  playerPosition: { x: 600, y: 530 }, // spawnX:39 * 16, spawnY:37 * 16 from overworld_0.json
+  playerPosition: { x: 550, y: 530 }, // spawnX:39 * 16, spawnY:37 * 16 from overworld_0.json
   inventory: DEV_INITIAL_INVENTORY,
   equippedSlots: DEV_INITIAL_EQUIPPED,
   activeSlotIndex: 0,
-  equippedArmor: ItemId.BOOTS as string | null,
+  equippedArmor: ItemId.GHILLIE_SUIT as string | null,
   equippedBackpack: ItemId.ASSAULT_PACK as string | null,
   lastSaveTimestamp: null as number | null,
   visitedLocations: {} as Record<string, boolean>,
@@ -160,7 +162,8 @@ export interface GameState {
   equipArmor: (itemId: string) => void;
   unequipArmor: () => void;
   equipBackpack: (itemId: string) => boolean;
-  unequipBackpack: () => boolean;
+  unequipBackpack: () => InventorySlot[] | null;
+  evictInventoryOverflow: () => InventorySlot[];
   getInventoryCapacity: () => number;
   cycleActiveSlot: (direction: -1 | 1) => void;
   getEquippedDamage: () => number;
@@ -180,6 +183,7 @@ export interface GameState {
   getTamedDogs: () => DogSave[];
   touchSaveTimestamp: () => void;
   clearSave: () => void;
+  replaceSave: (snapshot: typeof DEFAULT_GAME_STATE) => void;
 }
 
 /** The last item ID successfully added to the inventory. Not persisted; resets on page load. */
@@ -368,15 +372,41 @@ export const gameStore = createStore<GameState>()(
       },
 
       /**
-       * Takes the backpack off, shrinking capacity back to BASE_INVENTORY_SLOTS. Refused
-       * while the inventory holds more than that, so slots can never be stranded.
+       * Takes the backpack off, shrinking capacity back to BASE_INVENTORY_SLOTS. Anything
+       * that no longer fits is evicted and handed back to the caller, whose job it is to
+       * put those slots on the ground — the player has no storage, so silently keeping
+       * them would leave items in slots the grid can't show.
+       *
+       * Returns null when no backpack was worn.
        */
       unequipBackpack: () => {
         const state = get();
-        if (!state.equippedBackpack) return false;
-        if (state.inventory.length > BASE_INVENTORY_SLOTS) return false;
+        if (!state.equippedBackpack) return null;
         set({ equippedBackpack: null });
-        return true;
+        return get().evictInventoryOverflow();
+      },
+
+      /**
+       * Trims the inventory down to the current capacity, removing from the last slot
+       * backwards, and returns the removed slots in removal order (last slot first).
+       * Called whenever capacity shrinks; a no-op returning `[]` when it already fits.
+       *
+       * The worn backpack is skipped over — evicting the very pack that grants the
+       * capacity would cascade into another shrink.
+       */
+      evictInventoryOverflow: () => {
+        const state = get();
+        const capacity = state.getInventoryCapacity();
+        if (state.inventory.length <= capacity) return [];
+        const inv = [...state.inventory];
+        const evicted: InventorySlot[] = [];
+        for (let i = inv.length - 1; i >= 0 && inv.length > capacity; i--) {
+          if (inv[i].itemId === state.equippedBackpack) continue;
+          evicted.push(inv[i]);
+          inv.splice(i, 1);
+        }
+        set({ inventory: inv });
+        return evicted;
       },
 
       /** Current inventory slot cap: the worn backpack's size, or the bare-handed base. */
@@ -528,6 +558,15 @@ export const gameStore = createStore<GameState>()(
           mapObjectStates: {},
           dogs: [],
         });
+      },
+
+      /**
+       * Overwrites every persisted field from an imported save. The snapshot is
+       * expected to already be merged against DEFAULT_GAME_STATE (see
+       * saveTransfer.ts), so this trusts it and does no validation of its own.
+       */
+      replaceSave: (snapshot) => {
+        set({ ...snapshot });
       },
     }),
     {

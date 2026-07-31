@@ -6,6 +6,7 @@ import { TileCullingSystem } from './systems/TileCullingSystem';
 import { resetColliderCounter } from './systems/ObjectCulling';
 import { AnimationSystem } from './systems/AnimationSystem';
 import { PlayerSystem } from './systems/PlayerSystem';
+import { resetCamouflage } from './systems/PlayerCamouflage';
 import { EnemySystem } from './systems/EnemySystem';
 import { DogSystem } from './systems/DogSystem';
 import { CombatSystem } from './systems/CombatSystem';
@@ -315,10 +316,9 @@ async function bootGame() {
   hudSlotBar.setItemSystem(itemSystem);
   hudSlotBar.setDogSystem(dogSystem);
   const inventoryMenu = new InventoryMenu(input, soundSystem);
-  inventoryMenu.setOnDrop((itemId) => {
-    const state = gameStore.getState();
-    const pos = state.playerPosition;
-    itemSystem.spawnDrop(itemId, 1, pos.x + 6, pos.y + 7);
+  inventoryMenu.setOnDrop((drops) => {
+    const pos = gameStore.getState().playerPosition;
+    itemSystem.spawnDropBatch(drops, pos.x + 6, pos.y + 7);
   });
 
   const keyPressLegend = new KeyPressLegendHUD(itemSystem, interactableSystem);
@@ -397,6 +397,7 @@ async function bootGame() {
     musicSystem.playMusic(null);
     musicSystem.setAmbientSounds([]);
     gameStore.getState().clearSave();
+    resetCamouflage();
     screenManager.switchTo(ScreenId.TITLE);
   });
 

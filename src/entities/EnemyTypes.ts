@@ -286,10 +286,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
  * Weights should sum to ~1.0 across all types.
  */
 export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
-  { type: EnemyType.SPRINTER, weight: 0.2 },
-  { type: EnemyType.SHAMBLER, weight: 0.4 },
-  { type: EnemyType.BLOATER, weight: 0.2 },
-  { type: EnemyType.REVENANT, weight: 0.2 },
+  // TODO-DEV-TESTING: all-shambler while play-testing ghillie-suit camouflage.
+  { type: EnemyType.SHAMBLER, weight: 1.0 },
+  // { type: EnemyType.SPRINTER, weight: 0.2 },
+  // { type: EnemyType.SHAMBLER, weight: 0.4 },
+  // { type: EnemyType.BLOATER, weight: 0.2 },
+  // { type: EnemyType.REVENANT, weight: 0.2 },
   // { type: EnemyType.SPRINTER, weight: 0.2 },
   // { type: EnemyType.SHAMBLER, weight: 0.2 },
   // { type: EnemyType.BLOATER, weight: 0.2 },

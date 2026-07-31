@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/ghillie-suit.png",
+  "size": {
+    "w": 128,
+    "h": 128
+  },
+  "frames": {
+    "ghillie-suit": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    }
+  }
+}

@@ -45,8 +45,8 @@ export class GroundItem {
     sprite.y = y;
     if (label) {
       // Rounded to whole world pixels — a label on a half-pixel renders smeared.
-      label.x = Math.round(x + sprite.width);
-      label.y = Math.round(y);
+      label.x = Math.round(x + sprite.width - 2);
+      label.y = Math.round(y + 6);
     }
   }
 
@@ -60,7 +60,7 @@ export class GroundItem {
       this.glow.y = this.baseY + this.sprite.height / 2 + bobOffset;
     }
     if (this.label) {
-      this.label.y = Math.round(this.baseY + bobOffset);
+      this.label.y = Math.round(this.baseY + bobOffset + 6);
     }
     if (this.lifetime <= FADE_OUT_DURATION) {
       const alpha = Math.max(0, this.lifetime / FADE_OUT_DURATION);

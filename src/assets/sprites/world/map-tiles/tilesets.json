@@ -111,6 +111,126 @@
       "solid": [3206],
       "overhead": true,
       "tileCollider": { "x": 0, "y": 14, "width": 16, "height": 2 }
+    },
+    {
+      "name": "dirt-rounded",
+      "image": "/sprites/world/map-tiles/48x48-dirt-rounded.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3211,
+      "solid": []
+    },
+    {
+      "name": "dirt-donut",
+      "image": "/sprites/world/map-tiles/48x48-dirt-donut.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3221,
+      "solid": []
+    },
+    {
+      "name": "grass-rounded",
+      "image": "/sprites/world/map-tiles/48x48-grass-rounded.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3231,
+      "solid": []
+    },
+    {
+      "name": "grass-donut",
+      "image": "/sprites/world/map-tiles/48x48-grass-donut.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3241,
+      "solid": []
+    },
+    {
+      "name": "gravel-rounded",
+      "image": "/sprites/world/map-tiles/48x48-gravel-rounded.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3251,
+      "solid": []
+    },
+    {
+      "name": "gravel-donut",
+      "image": "/sprites/world/map-tiles/48x48-gravel-donut.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3261,
+      "solid": []
+    },
+    {
+      "name": "grass-donut-with-dirt",
+      "image": "/sprites/world/map-tiles/48x48-grass-donut-with-dirt.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3271,
+      "solid": []
+    },
+    {
+      "name": "grass-rounded-with-dirt",
+      "image": "/sprites/world/map-tiles/48x48-grass-rounded-with-dirt.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3281,
+      "solid": []
+    },
+    {
+      "name": "dirt-donut-with-gravel",
+      "image": "/sprites/world/map-tiles/48x48-dirt-donut-with-gravel.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3291,
+      "solid": []
+    },
+    {
+      "name": "dirt-rounded-with-gravel",
+      "image": "/sprites/world/map-tiles/48x48-dirt-rounded-with-gravel.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3301,
+      "solid": []
+    },
+    {
+      "name": "grass-donut-with-gravel",
+      "image": "/sprites/world/map-tiles/48x48-grass-donut-with-gravel.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3311,
+      "solid": []
+    },
+    {
+      "name": "grass-rounded-with-gravel",
+      "image": "/sprites/world/map-tiles/48x48-grass-rounded-with-gravel.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "firstgid": 3321,
+      "solid": []
     }
   ]
 }

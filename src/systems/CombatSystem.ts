@@ -27,6 +27,7 @@ import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { DamageNumberSystem } from './DamageNumberSystem';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
+import { breakCamouflage, updateCamouflage } from './PlayerCamouflage';
 import { InteractableSystem } from './InteractableSystem';
 import { ItemSystem } from './ItemSystem';
 import { KillShotIndicator } from './KillShotIndicator';
@@ -220,6 +221,10 @@ export class CombatSystem {
 
   /** Ticks cooldowns and fires an attack if the attack key is held and ready. */
   update(dt: number) {
+    // Ticked once per frame here rather than per enemy — the camouflage checks in
+    // EnemySystem are then pure reads.
+    updateCamouflage(dt);
+
     if (this.attackCooldownTimer > 0) {
       this.attackCooldownTimer -= dt;
     }
@@ -300,6 +305,10 @@ export class CombatSystem {
     const hasItem = equipped ? state.inventory.some((s) => s.itemId === equipped) : false;
     const def = equipped && hasItem ? ITEM_REGISTRY[equipped] : null;
     const weaponType = def?.metadata?._weaponType;
+
+    // Any attack blows camouflage cover for a while, so a hidden player can't farm
+    // camouflaged enemies with impunity.
+    breakCamouflage();
 
     if (!def || !weaponType || weaponType === WeaponType.MELEE) {
       this.performMeleeAttack(def);

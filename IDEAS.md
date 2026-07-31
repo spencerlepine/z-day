@@ -1,12 +1,10 @@
+ghillie suit, rounded map tiles, crocs, import/export
+
 - converting those .wav files to .ogg/.mp3 - typically cuts them 8–10×, which on a 182 MB build
-- Import/Export functionality to .json file in SetingsUI for gameState
 - Belgian Malinois sprite
-- Crocs (boot type) - rename the source code to use "footwear" instead of "boot" specifically
 - Guily suit armor (invisible to easy zombies unless 2 tiles away?)
-- ALerting other zombies nearby, chaing together? Broadcasts to other zombies nearby, need to reduce alert radius though
 - Swamp zombie, doesn't move, just popups up and throw posion balls (or brains)
 - Comic book style images (tutorial, cut scenes)
-- Vehicles/Fences have small hit box, can walk behind
 - Achievements screen?
 - XP? Boost stats?
 - Monster pokédex ?

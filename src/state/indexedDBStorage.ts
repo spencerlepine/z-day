@@ -18,6 +18,3 @@ export const indexedDBStorage: StateStorage = {
     await del(name);
   },
 };
-
-// TODO: Export save — read 'rpg-game-state' from IndexedDB, trigger a .json file download
-// TODO: Import save — accept a .json file via <input type="file">, validate, write to IndexedDB, reload

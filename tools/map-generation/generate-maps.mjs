@@ -66,15 +66,63 @@ const CONFIG = {
     outerGrassSolid: 5,
   },
 
-  // Ground tiles
+  // Ground tiles.
+  //
+  // These are the solid-fill centers of the 3x3 rounded sheets, NOT the old
+  // standalone grass.png / dirt.png / gravel.png (3201 / 3202 / 3203). Those
+  // were single 64x64 images declared as `columns: 1` tilesets, so the engine
+  // squeezed them into one 16px cell and rendered them downscaled 4x — which is
+  // where their coarse, obviously-repeating motif came from.
+  //
+  // Taking the fill from the same sheets that supply the transition tiles also
+  // guarantees seamlessness: the center tile of `*-rounded` is pixel-identical
+  // to the interior of the corresponding `*-rounded-with-*` sheet, so a plain
+  // fill cell and its rounded neighbour share the exact same texture. The old
+  // gravel.png was noticeably darker than the gravel baked into the `-with-`
+  // sheet backgrounds, so this switch also removes a real seam.
+  //
+  // The plain (transparent-background) `-rounded` sheets are used here rather
+  // than a `-with-` variant precisely because a fill tile has no second
+  // material to blend against — their centers are fully opaque, so the
+  // transparent edges of those sheets are never sampled.
   ground: {
-    baseGid: 3201,
-    pathGid: 3203,
+    baseGid: 3235,  // grass-rounded   (3231) center — row 1, col 1
+    pathGid: 3255,  // gravel-rounded  (3251) center — row 1, col 1
+  },
+
+  // Rounded / transitional ground tiles.
+  //
+  // The generation stages below all write plain whole-tile material GIDs
+  // (grass / dirt / gravel). `applyGroundTransitions` then runs as a final
+  // post-pass over the finished ground layer and rewrites each cell to a
+  // rounded (convex) or donut (concave) transition tile based on its
+  // 8-neighbourhood. See TERRAIN_PRECEDENCE / SHEET_SHAPE below.
+  groundTransitions: {
+    // Master switch. Set false to reproduce the old blocky output exactly.
+    enabled: true,
+    // Connected material blobs smaller than this are not worth rounding — a
+    // single stray tile rounded on all four corners reads as a blob of mush.
+    // Measured in tiles.
+    minFeatureSize: 4,
+    // What to do with a blob below `minFeatureSize`:
+    //   true  — erase it, repainting it with its most common neighbour material
+    //   false — keep it, but leave it as plain square tiles (no rounding)
+    // Erasing looks distinctly better for the noise-generated dirt speckle.
+    eraseUndersizedFeatures: true,
+    // Round the diagonal-only cases using the DONUT sheet's inner corners.
+    // These are the tiles that make an enclosed hole read as a smooth circle
+    // rather than a square notch. Disable to see the difference.
+    roundDiagonalCorners: true,
+    // NOTE on path width: `CONFIG.paths.width` must be >= 2 for a path to show
+    // two rounded grass banks — at width 1 every path tile has differing
+    // neighbours on both sides at once (the N|S / E|W mask cases), which no
+    // 3x3 sheet can express, so the whole path falls back to plain tiles and
+    // looks exactly like it does today.
   },
 
   // Dirt patches — organic blotches of bare earth over the grass
   dirt: {
-    gid: 3202,
+    gid: 3215,  // dirt-rounded (3211) center — row 1, col 1 (see CONFIG.ground)
     // Noise scale: smaller = larger, smoother patches
     frequency: 0.09,
     // Fraction of noise range that becomes dirt (higher = more dirt coverage)
@@ -1037,6 +1085,371 @@ function placeConnectionDoor(interactables, wallLayer, groundLayer, width, heigh
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Rounded / transitional ground tiles
+//
+// Every generation stage above writes only plain whole-tile material GIDs. This
+// section is the single post-pass that turns those hard 90° stair-steps into
+// rounded blobs, by inspecting each cell's 8-neighbourhood and swapping in a
+// tile from one of the 3×3 transition sheets registered in tilesets.json.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// The three whole-tile ground materials, and the only consistent stacking order
+// the painted art supports: grass rounds over dirt and gravel, dirt rounds over
+// gravel, gravel is never the top material. Higher rank = drawn on top.
+const Material = {
+  GRAVEL: 'gravel',
+  DIRT: 'dirt',
+  GRASS: 'grass',
+};
+
+const TERRAIN_PRECEDENCE = {
+  [Material.GRAVEL]: 0,
+  [Material.DIRT]: 1,
+  [Material.GRASS]: 2,
+};
+
+const MATERIAL_GIDS = {
+  [Material.GRASS]: CONFIG.ground.baseGid,
+  [Material.DIRT]: CONFIG.dirt.gid,
+  [Material.GRAVEL]: CONFIG.ground.pathGid,
+};
+
+const GID_TO_MATERIAL = new Map(
+  Object.entries(MATERIAL_GIDS).map(([material, gid]) => [gid, material])
+);
+
+// Sheets that supply the plain solid-fill center tile for each material (the
+// GIDs in CONFIG.ground / CONFIG.dirt). These replace the old standalone
+// grass / dirt / gravel tilesets — see the comment on CONFIG.ground.
+const FILL_TILESET_NAMES = ['grass-rounded', 'dirt-rounded', 'gravel-rounded'];
+
+// Which 3×3 sheet to use for a given (top material over background material)
+// pair. Only the opaque `-with-` sheets are listed: their background is baked
+// into the pixels, which is what lets the whole map stay on one ground layer.
+// The transparent-background variants in tilesets.json are a fallback for a
+// future layered-floor design and are deliberately unused here.
+const TRANSITION_SHEETS = {
+  [`${Material.GRASS}|${Material.DIRT}`]: {
+    rounded: { name: 'grass-rounded-with-dirt', firstgid: 3281 },
+    donut: { name: 'grass-donut-with-dirt', firstgid: 3271 },
+  },
+  [`${Material.GRASS}|${Material.GRAVEL}`]: {
+    rounded: { name: 'grass-rounded-with-gravel', firstgid: 3321 },
+    donut: { name: 'grass-donut-with-gravel', firstgid: 3311 },
+  },
+  [`${Material.DIRT}|${Material.GRAVEL}`]: {
+    rounded: { name: 'dirt-rounded-with-gravel', firstgid: 3301 },
+    donut: { name: 'dirt-donut-with-gravel', firstgid: 3291 },
+  },
+};
+
+const TRANSITION_TILESET_NAMES = Object.values(TRANSITION_SHEETS)
+  .flatMap((pair) => [pair.rounded.name, pair.donut.name]);
+
+const SheetShape = {
+  ROUNDED: 'rounded',
+  DONUT: 'donut',
+};
+
+// Both sheets are 3 columns × 3 rows of 16×16 tiles, row-major.
+const SHEET_COLUMNS = 3;
+
+function sheetGid(sheet, row, col) {
+  return sheet.firstgid + row * SHEET_COLUMNS + col;
+}
+
+// Cardinal neighbour bits. A bit is SET when that neighbour belongs to the same
+// blob (same-or-higher precedence material, or a non-material tile we must not
+// cut into). It is CLEAR when the neighbour is background.
+const N = 1, E = 2, S = 4, W = 8;
+
+// BITMASK -> {shape, row, col}, keyed by the 4-bit cardinal mask.
+//
+// ROUNDED sheet layout          DONUT sheet layout
+//   0,0 tl_round  0,1 top     0,0 tl_inner  0,1 top_inner
+//   1,0 left      1,1 fill    1,0 l_inner   1,1 hole
+//   2,0 bl_round  2,1 bottom  2,2 br_inner  ...
+//
+// A cleared cardinal bit means "background lies that way", so we want the
+// ROUNDED tile whose open side faces it. Two adjacent cleared bits give a
+// convex corner. Opposite cleared bits (N+S or E+W) and three-or-more cleared
+// bits describe a one-tile-wide spur that no 3×3 sheet can draw — those map to
+// null and fall back to the plain whole tile.
+const CARDINAL_TILE_TABLE = {
+  [N | E | S | W]: null,                                   // fully enclosed — diagonals decide
+  [E | S | W]: { shape: SheetShape.ROUNDED, row: 0, col: 1 }, // open north
+  [N | S | W]: { shape: SheetShape.ROUNDED, row: 1, col: 2 }, // open east
+  [N | E | W]: { shape: SheetShape.ROUNDED, row: 2, col: 1 }, // open south
+  [N | E | S]: { shape: SheetShape.ROUNDED, row: 1, col: 0 }, // open west
+  [S | W]: { shape: SheetShape.ROUNDED, row: 0, col: 2 },     // open north+east
+  [S | E]: { shape: SheetShape.ROUNDED, row: 0, col: 0 },     // open north+west
+  [N | W]: { shape: SheetShape.ROUNDED, row: 2, col: 2 },     // open south+east
+  [N | E]: { shape: SheetShape.ROUNDED, row: 2, col: 0 },     // open south+west
+  [E | W]: null,                                             // open N+S — 1-wide spur
+  [N | S]: null,                                             // open E+W — 1-wide spur
+  [N]: null, [E]: null, [S]: null, [W]: null, 0: null,       // 3+ open sides — stray tile
+};
+
+// When all four cardinals belong to the blob but a diagonal does not, the
+// background pokes in as a concave notch — that is what the DONUT sheet's inner
+// corners are for. The donut sheet is drawn as a hole at (1,1) surrounded by
+// eight wrapping tiles, so the tile we want sits *opposite* the notch: a cell
+// with background to its north-west is the sheet's bottom-right inner corner.
+const DIAGONAL_TILE_TABLE = [
+  { dx: -1, dy: -1, tile: { shape: SheetShape.DONUT, row: 2, col: 2 } }, // NW notch
+  { dx: 1, dy: -1, tile: { shape: SheetShape.DONUT, row: 2, col: 0 } },  // NE notch
+  { dx: -1, dy: 1, tile: { shape: SheetShape.DONUT, row: 0, col: 2 } },  // SW notch
+  { dx: 1, dy: 1, tile: { shape: SheetShape.DONUT, row: 0, col: 0 } },   // SE notch
+];
+
+const CARDINAL_OFFSETS = [
+  { dx: 0, dy: -1, bit: N },
+  { dx: 1, dy: 0, bit: E },
+  { dx: 0, dy: 1, bit: S },
+  { dx: -1, dy: 0, bit: W },
+];
+
+function materialOf(gid) {
+  return GID_TO_MATERIAL.get(gid) ?? null;
+}
+
+/**
+ * Label 4-connected components of each plain material across the ground layer.
+ * Returns { label, sizes } where `label` is a per-cell component id (-1 for
+ * cells holding something that is not a plain material) and `sizes[id]` is that
+ * component's tile count.
+ */
+function labelMaterialBlobs(groundLayer, width, height) {
+  const label = new Int32Array(width * height).fill(-1);
+  const sizes = [];
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const start = idx(x, y, width);
+      if (label[start] !== -1) continue;
+      const material = materialOf(groundLayer[start]);
+      if (!material) continue;
+
+      const id = sizes.length;
+      let size = 0;
+      const queue = [x, y];
+      label[start] = id;
+
+      let qi = 0;
+      while (qi < queue.length) {
+        const qx = queue[qi++];
+        const qy = queue[qi++];
+        size++;
+        for (const { dx, dy } of CARDINAL_OFFSETS) {
+          const nx = qx + dx;
+          const ny = qy + dy;
+          if (!inBounds(nx, ny, width, height)) continue;
+          const ni = idx(nx, ny, width);
+          if (label[ni] !== -1) continue;
+          if (materialOf(groundLayer[ni]) !== material) continue;
+          label[ni] = id;
+          queue.push(nx, ny);
+        }
+      }
+      sizes.push(size);
+    }
+  }
+
+  return { label, sizes };
+}
+
+/**
+ * Repaint every blob smaller than `minFeatureSize` with its most common
+ * neighbouring material. Single stray tiles look worse rounded than square, and
+ * erasing them also stops the noise speckle from producing a field of unpaired
+ * convex corners. Returns the number of tiles repainted.
+ */
+function eraseUndersizedBlobs(groundLayer, width, height, blobs, minFeatureSize) {
+  const replacement = new Map(); // blob id -> gid
+  const votes = new Map();       // blob id -> Map<gid, count>
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      const id = blobs.label[i];
+      if (id === -1 || blobs.sizes[id] >= minFeatureSize) continue;
+
+      if (!votes.has(id)) votes.set(id, new Map());
+      const tally = votes.get(id);
+      for (const { dx, dy } of CARDINAL_OFFSETS) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (!inBounds(nx, ny, width, height)) continue;
+        const ni = idx(nx, ny, width);
+        if (blobs.label[ni] === id) continue;
+        const material = materialOf(groundLayer[ni]);
+        if (!material) continue;
+        tally.set(groundLayer[ni], (tally.get(groundLayer[ni]) ?? 0) + 1);
+      }
+    }
+  }
+
+  for (const [id, tally] of votes) {
+    let bestGid = null;
+    let bestCount = 0;
+    for (const [gid, count] of tally) {
+      if (count > bestCount) { bestCount = count; bestGid = gid; }
+    }
+    if (bestGid !== null) replacement.set(id, bestGid);
+  }
+
+  let repainted = 0;
+  for (let i = 0; i < width * height; i++) {
+    const id = blobs.label[i];
+    if (id === -1) continue;
+    const gid = replacement.get(id);
+    if (gid === undefined) continue;
+    groundLayer[i] = gid;
+    repainted++;
+  }
+  return repainted;
+}
+
+/**
+ * Final ground pass: rewrite plain material GIDs to rounded / donut transition
+ * GIDs. Runs over the whole ground layer, so dirt blotches, gravel paths,
+ * building pads and door aprons are all covered in one place.
+ *
+ * A neighbour counts as "part of this blob" when it holds a material of the
+ * same or higher precedence, when it is empty, or when it holds a tile that is
+ * not a plain material at all (a vehicle decal, say) — we must not carve a
+ * rounded edge against something we don't understand.
+ */
+function applyGroundTransitions(groundLayer, width, height, mapId) {
+  const { enabled, minFeatureSize, eraseUndersizedFeatures, roundDiagonalCorners } = CONFIG.groundTransitions;
+  if (!enabled) return { rounded: 0, donut: 0, fallback: 0, erased: 0, ambiguousDiagonals: 0 };
+
+  const blobs = labelMaterialBlobs(groundLayer, width, height);
+
+  let erased = 0;
+  let smallBlobs = blobs;
+  if (eraseUndersizedFeatures && minFeatureSize > 1) {
+    erased = eraseUndersizedBlobs(groundLayer, width, height, blobs, minFeatureSize);
+    // Erasing merges blobs, so re-label before deciding what to round.
+    smallBlobs = labelMaterialBlobs(groundLayer, width, height);
+  }
+
+  const source = groundLayer.slice();
+  const stats = { rounded: 0, donut: 0, fallback: 0, erased, ambiguousDiagonals: 0 };
+  const unsupportedPairs = new Set();
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      const material = materialOf(source[i]);
+      if (!material) continue;
+
+      // Leave features we chose not to round as plain square tiles.
+      const id = smallBlobs.label[i];
+      if (id !== -1 && smallBlobs.sizes[id] < minFeatureSize) continue;
+
+      const rank = TERRAIN_PRECEDENCE[material];
+
+      // Classify the 8 neighbours and find the background material to blend
+      // against — the lowest-precedence foreign neighbour, for most contrast.
+      let mask = 0;
+      let background = null;
+      const neighbourMaterial = (nx, ny) => {
+        if (!inBounds(nx, ny, width, height)) return material;
+        const ng = source[idx(nx, ny, width)];
+        if (ng === 0) return material;
+        return materialOf(ng) ?? material;
+      };
+
+      const consider = (nx, ny) => {
+        const nm = neighbourMaterial(nx, ny);
+        if (TERRAIN_PRECEDENCE[nm] >= rank) return true;
+        if (background === null || TERRAIN_PRECEDENCE[nm] < TERRAIN_PRECEDENCE[background]) {
+          background = nm;
+        }
+        return false;
+      };
+
+      for (const { dx, dy, bit } of CARDINAL_OFFSETS) {
+        if (consider(x + dx, y + dy)) mask |= bit;
+      }
+      const openDiagonals = [];
+      for (const entry of DIAGONAL_TILE_TABLE) {
+        if (!consider(x + entry.dx, y + entry.dy)) openDiagonals.push(entry);
+      }
+
+      if (background === null) continue; // interior fill — plain tile is correct
+
+      const pair = TRANSITION_SHEETS[`${material}|${background}`];
+      if (!pair) {
+        // No painted sheet covers this adjacency. Keep the plain tile.
+        unsupportedPairs.add(`${material} over ${background}`);
+        stats.fallback++;
+        continue;
+      }
+
+      let tile = CARDINAL_TILE_TABLE[mask] ?? null;
+      if (!tile && mask === (N | E | S | W)) {
+        if (!roundDiagonalCorners || openDiagonals.length === 0) continue;
+        // More than one open diagonal is a notch no single tile can draw; take
+        // the first in a fixed order so the result stays deterministic.
+        if (openDiagonals.length > 1) stats.ambiguousDiagonals++;
+        tile = openDiagonals[0].tile;
+      }
+      if (!tile) { stats.fallback++; continue; }
+
+      groundLayer[i] = sheetGid(pair[tile.shape], tile.row, tile.col);
+      if (tile.shape === SheetShape.DONUT) stats.donut++;
+      else stats.rounded++;
+    }
+  }
+
+  for (const combo of unsupportedPairs) {
+    console.warn(`  WARN: ${mapId}: no transition sheet for ${combo} — using plain tiles`);
+  }
+
+  return stats;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FUTURE: rounded walls
+//
+// Walls are deliberately out of scope for this pass, but the machinery above
+// generalises to them with no changes to the bitmask logic itself. When round
+// wall art exists, the recipe is:
+//
+//  1. Paint two 3×3 sheets per wall material, exactly like the ground ones:
+//     a ROUNDED sheet (convex outer corners — the outside of a wall ring) and a
+//     DONUT sheet (concave inner corners — where a wall wraps a courtyard).
+//     Register them in tilesets.json with `columns: 3, rows: 3`.
+//  2. Add a `WALL_TRANSITION_SHEETS` map keyed the same way, for
+//     `perimeter.wallGid` (3204) and `overheadWalls.gid` (3206).
+//  3. Run a second post-pass over `wallLayer` with the same
+//     CARDINAL_TILE_TABLE / DIAGONAL_TILE_TABLE, treating "is a wall" as the
+//     in-blob predicate instead of terrain precedence. The perimeter ring is
+//     ~3 tiles thick (see generateCircularPerimeter), so both the outer and the
+//     inner face need rounding, which is why both sheet shapes are required.
+//
+// Two things must change outside the generator:
+//
+//  - `sealPerimeterGaps` runs BEFORE any such pass and must keep doing so: it
+//     asserts the ring is watertight by writing `wallGid` into gaps. A rounded
+//     pass has to be strictly cosmetic and run after it, or a re-rounded tile
+//     could reopen a gap the sealer just closed. It also means the sealer's
+//     `wallLayer[i] === 0` / `!== 0` tests stay valid — never compare against
+//     `wallGid` directly once multiple wall GIDs exist. `placeConnectionDoor`
+//     already does compare `=== wallGid`, so it must either run before the pass
+//     (it does today) or be widened to a set membership test.
+//  - Every new wall GID needs a `solid` entry in tilesets.json, and the corner
+//     tiles want a `tileCollider` box matching their painted extent — a convex
+//     corner tile is only ~half solid, so reusing the full-tile collider would
+//     leave an invisible square lip. `stone-wall-overhead` already shows the
+//     shape of that (`{x:0, y:14, width:16, height:2}`); corners would need
+//     per-GID colliders, which today are per-tileset. Making `tileCollider`
+//     accept a `{ [gid]: box }` map is the smallest change that unblocks it.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Main generation
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -1148,6 +1561,13 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
   // 10. Decorations
   generateDecorations(decoLayer, groundLayer, width, height, wallLayer, occupancy, interior);
 
+  // 10b. Rounded / transitional ground tiles. Runs last over the finished ground
+  // layer so dirt blotches, paths, building pads and door aprons are all smoothed
+  // by the same pass — see applyGroundTransitions.
+  const t = applyGroundTransitions(groundLayer, width, height, mapId);
+  console.log(`  ${mapId}: transitions — ${t.rounded} rounded, ${t.donut} donut, `
+    + `${t.erased} tiles erased (undersized), ${t.fallback} plain fallback`);
+
   // 11. Spawn point
   let spawnX = Math.floor(width / 2);
   let spawnY = Math.floor(height / 2);
@@ -1171,7 +1591,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     difficulty,
     spawnX,
     spawnY,
-    tilesets: ['terrain', 'buildings', 'military', 'decorations', ...objectSheetNames, 'grass', 'dirt', 'gravel', 'stone-wall', 'stone-wall-overhead', 'rocks'],
+    tilesets: ['terrain', 'buildings', 'military', 'decorations', ...objectSheetNames, 'stone-wall', 'stone-wall-overhead', 'rocks', ...FILL_TILESET_NAMES, ...TRANSITION_TILESET_NAMES],
     layers: [
       { name: 'ground', data: groundLayer },
       { name: 'walls', data: wallLayer },

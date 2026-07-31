@@ -34,14 +34,17 @@ export class MenuNavigation {
   /**
    * Takes over keyboard navigation for a screen. Must be re-attached after any
    * re-render, since it captures the button elements as they exist at attach time.
-   * The cursor always starts on the first entry.
+   * The cursor starts on the first entry unless `startIndex` says otherwise.
    */
-  attach(container: HTMLElement, opts?: { onSelect?: (btn: HTMLElement) => void; onBack?: () => void }) {
+  attach(
+    container: HTMLElement,
+    opts?: { onSelect?: (btn: HTMLElement) => void; onBack?: () => void; startIndex?: number },
+  ) {
     this.detach();
     this.onSelect = opts?.onSelect ?? null;
     this.onBack = opts?.onBack ?? null;
     this.buttons = Array.from(container.querySelectorAll(`.${MENU_BUTTON_CLASS}`));
-    this.cursor = 0;
+    this.cursor = Math.min(Math.max(opts?.startIndex ?? 0, 0), Math.max(this.buttons.length - 1, 0));
     this.active = true;
     this.updateHighlight();
 

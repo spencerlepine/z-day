@@ -260,6 +260,25 @@ export class ItemSystem {
     this.soundSystem.play(DROP_SOUND);
   }
 
+  /**
+   * Drops several items at once, ringing them outwards so the *last* entry lands
+   * closest to (x, y). Pickup always grabs the nearest item, so the caller puts the
+   * item the player most likely wants back — the backpack whose removal evicted the
+   * rest — at the end of the list rather than behind the pile it displaced.
+   */
+  spawnDropBatch(drops: Array<{ itemId: string; quantity: number }>, x: number, y: number) {
+    const placed: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i < drops.length; i++) {
+      // Ring index counted from the end: the final drop gets the innermost ring.
+      const ring = drops.length - 1 - i;
+      const pos = this.findValidDropPosition(x, y, i, placed, ring * GROUND_ITEM_SIZE);
+      placed.push(pos);
+      this.spawnGroundItem(drops[i].itemId, drops[i].quantity, pos.x, pos.y);
+      debugRuntime.log(`[DEBUG] item drop: ${drops[i].itemId}`);
+    }
+    if (drops.length > 0) this.soundSystem.play(DROP_SOUND);
+  }
+
   /** Despawns every ground item — called on map transition, since drops don't persist. */
   clearAll() {
     for (const item of this.groundItems) {
@@ -388,12 +407,13 @@ export class ItemSystem {
 
   /**
    * Picks a spot near (cx, cy) that isn't inside a wall or solid object, so loot is
-   * always reachable. `index` fans successive drops from the same source apart.
+   * always reachable. `index` fans successive drops from the same source apart, and
+   * `extraRadius` pushes a drop further out so callers can order a pile by distance.
    * Falls back to the exact source point if every attempt is blocked.
    */
-  private findValidDropPosition(cx: number, cy: number, index: number, placed: Array<{ x: number; y: number }>): { x: number; y: number } {
+  private findValidDropPosition(cx: number, cy: number, index: number, placed: Array<{ x: number; y: number }>, extraRadius = 0): { x: number; y: number } {
     const angle = (index * DROP_SCATTER.angleStep) + Math.random() * DROP_SCATTER.angleJitter;
-    const radius = DROP_SCATTER.minRadius + Math.random() * DROP_SCATTER.radiusJitter;
+    const radius = DROP_SCATTER.minRadius + extraRadius + Math.random() * DROP_SCATTER.radiusJitter;
     const candidate = {
       x: cx + Math.cos(angle) * radius,
       y: cy + Math.sin(angle) * radius,

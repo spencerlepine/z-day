@@ -30,6 +30,7 @@ import {
 } from '../constants';
 import { drawAlertIcon, positionAlertIcon } from './AlertIcon';
 import { Direction, Enemy, EnemyState } from '../entities/Enemy';
+import { isHiddenFrom } from './PlayerCamouflage';
 import {
   DEFAULT_SPOT_SOUND,
   Difficulty,
@@ -453,7 +454,7 @@ export class EnemySystem {
       return;
     }
 
-    if (!this.playerDead) {
+    if (!this.playerDead && !isHiddenFrom(enemy.typeName)) {
       const dist = this.distTo(enemy, playerCX, playerCY);
       const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
       if (dist <= awareness) {
@@ -473,7 +474,7 @@ export class EnemySystem {
   }
 
   private updateWander(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
-    if (!this.playerDead) {
+    if (!this.playerDead && !isHiddenFrom(enemy.typeName)) {
       const dist = this.distTo(enemy, playerCX, playerCY);
       const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
       if (dist <= awareness) {
@@ -536,8 +537,10 @@ export class EnemySystem {
       return;
     }
 
+    // Losing the player also covers regaining camouflage mid-chase (the break timer
+    // expiring), so a shot-at shambler goes back to unaware rather than chasing forever.
     const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
-    if (dist > awareness) {
+    if (dist > awareness || isHiddenFrom(enemy.typeName)) {
       this.rollIdleDuration(enemy);
       this.transition(enemy, EnemyState.IDLE);
       return;

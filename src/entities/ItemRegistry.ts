@@ -72,8 +72,10 @@ export enum ItemId {
   M4A4_EPIC = 'm4a4Epic',
   WATER_BOTTLE = 'waterBottle',
   BOOTS = 'boots',
+  TACTICAL_CROCS = 'tacticalCrocs',
   CHEM_SUIT = 'chemSuit',
   BODY_ARMOR = 'bodyArmor',
+  GHILLIE_SUIT = 'ghillieSuit',
   TUNA_CAN = 'tunaCan',
   AMMO_556 = 'ammo556',
   WIRE_CUTTERS = 'wireCutters',
@@ -117,6 +119,8 @@ export interface ItemDef {
     _consumeSound?: string;
     _ammoType?: string;
     _fuelCost?: number;
+    /** Enemy types this item hides the player from while worn. See PlayerCamouflage.ts. */
+    _camouflageFrom?: EnemyType[];
     [key: string]: any;
   };
 }
@@ -471,6 +475,17 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: { _rarity: Rarity.RARE, _equipType: EquipType.BOOTS, speedBoost: 1.5, _migrationStatus: 'imageCreated' },
   },
+  [ItemId.TACTICAL_CROCS]: {
+    id: ItemId.TACTICAL_CROCS,
+    name: 'Tactical Crocs',
+    description: 'Ventilated foam footwear optimized for combat. Sport mode activated. Expectedly fast.',
+    sprite: 'tactical-crocs',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BOOTS, speedBoost: 2.5 },
+  },
   [ItemId.CHEM_SUIT]: {
     id: ItemId.CHEM_SUIT,
     name: 'Chem Suit',
@@ -492,6 +507,23 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: false,
     maxStack: 1,
     metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.5, healthBoost: 50, _armorSpriteSheet: '/sprites/entities/player/body-armor/', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.GHILLIE_SUIT]: {
+    id: ItemId.GHILLIE_SUIT,
+    name: 'Ghillie Suit',
+    description: 'A shaggy net of burlap and foliage. Pure camouflage — it stops nothing.',
+    sprite: 'ghillie-suit',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // `_camouflageFrom` lists the enemy types this armor hides from — see PlayerCamouflage.ts.
+    metadata: {
+      _rarity: Rarity.LEGENDARY,
+      _equipType: EquipType.ARMOR,
+      _armorSpriteSheet: '/sprites/entities/player/ghillie-suit/',
+      _camouflageFrom: [EnemyType.SHAMBLER],
+    },
   },
   [ItemId.TUNA_CAN]: {
     id: ItemId.TUNA_CAN,

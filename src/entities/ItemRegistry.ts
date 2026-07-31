@@ -121,6 +121,14 @@ export interface ItemDef {
     _fuelCost?: number;
     /** Enemy types this item hides the player from while worn. See PlayerCamouflage.ts. */
     _camouflageFrom?: EnemyType[];
+    /**
+     * Stat multipliers applied while the item is worn — 1.5 is +50%, 0.8 is -20%.
+     * Read through `getStatMultiplier` rather than directly, so the "absent means 1"
+     * rule lives in one place. Unprefixed, so the inventory detail panel lists them.
+     */
+    speedMultiplier?: number;
+    healthMultiplier?: number;
+    attackMultiplier?: number;
     [key: string]: any;
   };
 }
@@ -128,6 +136,26 @@ export interface ItemDef {
 export interface LootDrop {
   itemId: string;
   quantity: number;
+}
+
+/** The three stats an item can scale while worn. */
+export enum StatMultiplier {
+  SPEED = 'speedMultiplier',
+  HEALTH = 'healthMultiplier',
+  ATTACK = 'attackMultiplier',
+}
+
+/** A multiplier of 1 leaves the stat untouched — the value used whenever none is declared. */
+export const NEUTRAL_MULTIPLIER = 1;
+
+/**
+ * The named multiplier declared by an item, or `NEUTRAL_MULTIPLIER` when the item
+ * declares none (or there's no item). Every read of these fields goes through here so
+ * the absent-means-1 rule isn't restated at each call site.
+ */
+export function getStatMultiplier(itemId: string | null | undefined, stat: StatMultiplier): number {
+  if (!itemId) return NEUTRAL_MULTIPLIER;
+  return ITEM_REGISTRY[itemId]?.metadata?.[stat] ?? NEUTRAL_MULTIPLIER;
 }
 
 /**
@@ -342,7 +370,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 99,
+    maxStack: 99, // TODO-DEV-TESTING
     metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 1.0, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'imageCreated' },
   },
   [ItemId.MOLOTOV]: {
@@ -353,7 +381,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     droppable: true,
     consumable: false,
     stackable: true,
-    maxStack: 99,
+    maxStack: 99, // TODO-DEV-TESTING
     metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'imageCreated' },
   },
   [ItemId.DOOR_KEY]: {
@@ -473,7 +501,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.BOOTS, speedBoost: 1.5, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.BOOTS, speedMultiplier: 1.5, _migrationStatus: 'imageCreated' },
   },
   [ItemId.TACTICAL_CROCS]: {
     id: ItemId.TACTICAL_CROCS,
@@ -484,7 +512,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BOOTS, speedBoost: 2.5 },
+    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BOOTS, speedMultiplier: 2.5 },
   },
   [ItemId.CHEM_SUIT]: {
     id: ItemId.CHEM_SUIT,
@@ -495,7 +523,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.3, poisonImmunity: true, _armorSpriteSheet: '/sprites/entities/player/chem-suit/', _migrationStatus: 'imageCreated' },
+    // Bulky rubber — protective but slow. No health change, so no healthMultiplier.
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.3, poisonImmunity: true, speedMultiplier: 0.8, _armorSpriteSheet: '/sprites/entities/player/chem-suit/', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BODY_ARMOR]: {
     id: ItemId.BODY_ARMOR,
@@ -506,7 +535,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.5, healthBoost: 50, _armorSpriteSheet: '/sprites/entities/player/body-armor/', _migrationStatus: 'imageCreated' },
+    // healthMultiplier 1.5 replaces the old `healthBoost: 50` — at the base 100 health
+    // it lands on the same 150 max HP, but as a multiplier the stats page can show it.
+    // Plate carrier weight costs a little speed.
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.5, healthMultiplier: 1.5, speedMultiplier: 0.9, _armorSpriteSheet: '/sprites/entities/player/body-armor/', _migrationStatus: 'imageCreated' },
   },
   [ItemId.GHILLIE_SUIT]: {
     id: ItemId.GHILLIE_SUIT,
@@ -523,6 +555,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       _equipType: EquipType.ARMOR,
       _armorSpriteSheet: '/sprites/entities/player/ghillie-suit/',
       _camouflageFrom: [EnemyType.SHAMBLER],
+      // Ambush bonus: striking from cover hits harder. Offers no protection at all.
+      attackMultiplier: 1.25,
     },
   },
   [ItemId.TUNA_CAN]: {

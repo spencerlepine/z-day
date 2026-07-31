@@ -277,7 +277,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     maxDrops: 1,
     passive: true,
     passiveStopDistance: 2.5,
-    passivePauseDuration: 1.5,
+    passivePauseDuration: 0.5,
   },
 };
 

@@ -27,7 +27,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { GAME_VERSION } from '../constants';
 import { MAX_TAMED_DOGS } from '../entities/DogTypes';
-import { EquipType, ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
+import { EquipType, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, StatMultiplier } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { indexedDBStorage } from './indexedDBStorage';
 
@@ -65,8 +65,8 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.AMMO_556, quantity: ITEM_REGISTRY[ItemId.AMMO_556].maxStack },
   { itemId: ItemId.BANDAGE, quantity: ITEM_REGISTRY[ItemId.BANDAGE].maxStack },
   { itemId: ItemId.BONE, quantity: 5 },
-  { itemId: ItemId.MOLOTOV, quantity: 3 },
-  { itemId: ItemId.GRENADE, quantity: 3 },
+  { itemId: ItemId.MOLOTOV, quantity: 99 },
+  { itemId: ItemId.GRENADE, quantity: 99 },
   { itemId: ItemId.DOOR_KEY, quantity: 1 },
   { itemId: ItemId.TACTICAL_CROCS, quantity: 1 },
   { itemId: ItemId.GHILLIE_SUIT, quantity: 1 },
@@ -168,6 +168,8 @@ export interface GameState {
   cycleActiveSlot: (direction: -1 | 1) => void;
   getEquippedDamage: () => number;
   getPlayerSpeed: () => number;
+  getPlayerMaxHealth: () => number;
+  getArmorMultiplier: (stat: StatMultiplier) => number;
   markLocationVisited: (mapId: string) => void;
   isLocationVisited: (mapId: string) => boolean;
   placeObject: (obj: PlacedObject) => void;
@@ -352,12 +354,12 @@ export const gameStore = createStore<GameState>()(
         const def = ITEM_REGISTRY[itemId];
         if (!def?.metadata?._equipType) return;
         const state = get();
-        const updates: Partial<GameState> = { equippedArmor: itemId };
-        if (def.metadata.healthBoost) {
-          updates.maxHealth = PLAYER_STATS.health + def.metadata.healthBoost;
-          updates.health = Math.min(state.health, PLAYER_STATS.health + def.metadata.healthBoost);
-        }
-        set(updates as any);
+        // Commit the armor first so `getPlayerMaxHealth` sees it, then resize max HP from
+        // the newly worn armor. Current health is only ever clamped down, never topped up,
+        // so swapping into roomier armor doesn't act as a free heal.
+        set({ equippedArmor: itemId } as any);
+        const maxHealth = get().getPlayerMaxHealth();
+        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
       },
 
       /**
@@ -420,13 +422,11 @@ export const gameStore = createStore<GameState>()(
       unequipArmor: () => {
         const state = get();
         if (!state.equippedArmor) return;
-        const def = ITEM_REGISTRY[state.equippedArmor];
-        const updates: Partial<GameState> = { equippedArmor: null };
-        if (def?.metadata?.healthBoost) {
-          updates.maxHealth = PLAYER_STATS.health;
-          updates.health = Math.min(state.health, PLAYER_STATS.health);
-        }
-        set(updates as any);
+        set({ equippedArmor: null } as any);
+        // Bare-handed max HP is the unmodified base; clamp current health into it so
+        // taking off health-granting armor can't leave the player above their ceiling.
+        const maxHealth = get().getPlayerMaxHealth();
+        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
       },
 
       cycleActiveSlot: (direction) => {
@@ -437,23 +437,51 @@ export const gameStore = createStore<GameState>()(
         set({ activeSlotIndex: next });
       },
 
+      /**
+       * The multiplier the worn armor applies to a stat, or 1 when nothing relevant is
+       * worn. Armor whose item has fallen out of the inventory counts as unequipped —
+       * the same rule the HUD and the armor sprite sync already use.
+       */
+      getArmorMultiplier: (stat) => {
+        const state = get();
+        if (!state.equippedArmor) return NEUTRAL_MULTIPLIER;
+        if (!state.inventory.some((s) => s.itemId === state.equippedArmor)) return NEUTRAL_MULTIPLIER;
+        return getStatMultiplier(state.equippedArmor, stat);
+      },
+
       getEquippedDamage: () => {
         const state = get();
         const equipped = state.equippedSlots[state.activeSlotIndex];
-        if (!equipped) return PLAYER_STATS.damage;
-        const def = ITEM_REGISTRY[equipped];
-        if (!def || !def.metadata?.attackStat) return PLAYER_STATS.damage;
-        if (!state.inventory.some((s) => s.itemId === equipped)) return PLAYER_STATS.damage;
-        return def.metadata.attackStat;
+        const base = (() => {
+          if (!equipped) return PLAYER_STATS.damage;
+          const def = ITEM_REGISTRY[equipped];
+          if (!def || !def.metadata?.attackStat) return PLAYER_STATS.damage;
+          if (!state.inventory.some((s) => s.itemId === equipped)) return PLAYER_STATS.damage;
+          return def.metadata.attackStat;
+        })();
+        return base * state.getArmorMultiplier(StatMultiplier.ATTACK);
       },
 
       getPlayerSpeed: () => {
         const state = get();
-        if (!state.equippedArmor) return PLAYER_STATS.speed;
-        const def = ITEM_REGISTRY[state.equippedArmor];
-        if (!def?.metadata?.speedBoost) return PLAYER_STATS.speed;
-        if (!state.inventory.some((s) => s.itemId === state.equippedArmor)) return PLAYER_STATS.speed;
-        return PLAYER_STATS.speed * def.metadata.speedBoost;
+        // One armor slot holds both armor and boots today, so this is a single lookup;
+        // it reads as a product so a future dedicated boots slot is just a second factor.
+        return PLAYER_STATS.speed * state.getArmorMultiplier(StatMultiplier.SPEED);
+      },
+
+      /**
+       * Max HP from the worn armor: the health multiplier applied to the base, plus any
+       * legacy flat `healthBoost` on top. Both are supported because `healthBoost` was
+       * the original spelling and may still sit in a persisted save's armor.
+       */
+      getPlayerMaxHealth: () => {
+        const state = get();
+        const scaled = PLAYER_STATS.health * state.getArmorMultiplier(StatMultiplier.HEALTH);
+        const worn = state.equippedArmor
+          && state.inventory.some((s) => s.itemId === state.equippedArmor)
+          ? ITEM_REGISTRY[state.equippedArmor]
+          : null;
+        return Math.round(scaled + (worn?.metadata?.healthBoost ?? 0));
       },
 
       markLocationVisited: (mapId) => {

@@ -26,7 +26,7 @@
  */
 import { Action, getKeyForAction, Input } from '../components/Input';
 import { debugRuntime } from '../constants';
-import { EquipType, ITEM_REGISTRY, ItemId, Rarity, WeaponType } from '../entities/ItemRegistry';
+import { EquipType, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier, WeaponType } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
@@ -69,6 +69,18 @@ const STAT_BAR_MAX = {
   speed: PLAYER_STATS.speed * 2,
   strength: 100,
 };
+
+/** Player-facing name for each stat multiplier, used by the item detail lines. */
+const MULTIPLIER_LABELS: Record<StatMultiplier, string> = {
+  [StatMultiplier.SPEED]: 'Speed',
+  [StatMultiplier.HEALTH]: 'Health',
+  [StatMultiplier.ATTACK]: 'Attack',
+};
+
+/** Renders a multiplier as `\u00d71.5`. One decimal place, so 1.25 reads as \u00d71.3. */
+function formatMultiplier(multiplier: number): string {
+  return `\u00d7${multiplier.toFixed(1)}`;
+}
 
 /** Cell size and gap (px) — kept in sync with the injected grid CSS below. */
 const CELL_SIZE_PX = 44;
@@ -302,7 +314,12 @@ export class InventoryMenu {
       gameStore.setState({ activeSlotIndex: this.slotCursor });
     }
     if (this.input.justPressed(Action.SLOT_RIGHT)) {
-      this.slotCursor = (this.slotCursor + 1) % TOTAL_SLOT_POSITIONS;
+      if (this.slotCursor === TOTAL_SLOT_POSITIONS - 1) {
+        this.setPage(InventoryPage.STATS);
+        this.render();
+        return;
+      }
+      this.slotCursor++;
       gameStore.setState({ activeSlotIndex: this.slotCursor });
     }
 
@@ -472,12 +489,24 @@ export class InventoryMenu {
     const strength = state.getEquippedDamage();
     const healthPct = Math.max(0, Math.min(100, (state.health / state.maxHealth) * 100));
 
-    const bar = (label: string, value: number, pct: number, color: string) => `
+    /**
+     * One stat row. `multiplier` is only labelled when it actually changes the stat, so
+     * a neutral 1 renders no badge rather than a noise-adding "\u00d71.0". The badge is
+     * absolutely positioned above the track's right edge so it overlays the row without
+     * shifting the label, the bar, or the row's height. A multiplier above 1 also outlines
+     * the filled part of the bar, so a boosted stat is readable from the bar alone.
+     */
+    const bar = (label: string, value: number, pct: number, color: string, multiplier?: number) => {
+      const isModified = multiplier !== undefined && multiplier !== NEUTRAL_MULTIPLIER;
+      const badge = isModified ? `<div class="stat-multiplier">${formatMultiplier(multiplier!)}</div>` : '';
+      const fillCls = isModified && multiplier! > NEUTRAL_MULTIPLIER ? 'stat-fill boosted' : 'stat-fill';
+      return `
       <div class="stat-row">
         <div class="stat-label">${label}</div>
-        <div class="stat-track"><div class="stat-fill" style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></div></div>
+        <div class="stat-track">${badge}<div class="${fillCls}" style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></div></div>
         <div class="stat-value">${Math.round(value)}</div>
       </div>`;
+    };
 
     // The armor and backpack slots sit side by side; only the highlighted one is `active`.
     let gearHtml = '<div class="inv-slots-panel inv-gear-panel">';
@@ -506,9 +535,9 @@ export class InventoryMenu {
           <div class="inv-right">
             <div class="inv-stats">
               <div class="detail-name">Rambo</div>
-              ${bar('HP', state.health, healthPct, '#c0392b')}
-              ${bar('Attack', strength, (strength / STAT_BAR_MAX.strength) * 100, '#d68910')}
-              ${bar('Speed', speed, (speed / STAT_BAR_MAX.speed) * 100, '#2e86c1')}
+              ${bar('HP', state.health, healthPct, '#c0392b', state.getArmorMultiplier(StatMultiplier.HEALTH))}
+              ${bar('Attack', strength, (strength / STAT_BAR_MAX.strength) * 100, '#d68910', state.getArmorMultiplier(StatMultiplier.ATTACK))}
+              ${bar('Speed', speed, (speed / STAT_BAR_MAX.speed) * 100, '#2e86c1', state.getArmorMultiplier(StatMultiplier.SPEED))}
             </div>
             ${gearHtml}
           </div>
@@ -583,8 +612,19 @@ export class InventoryMenu {
           detailsHtml += `<div class="detail-rarity" style="color:${rarityColor}">[${def.metadata._rarity}]</div>`;
         }
         detailsHtml += `<div class="detail-description">${def.description}</div>`;
+        // Multipliers get their own readable lines ("Speed \u00d71.5") ahead of the raw
+        // metadata dump below, so gear can be compared before it's equipped.
+        for (const stat of Object.values(StatMultiplier)) {
+          const multiplier = def.metadata?.[stat];
+          if (multiplier === undefined || multiplier === NEUTRAL_MULTIPLIER) continue;
+          detailsHtml += `<div class="detail-description">${MULTIPLIER_LABELS[stat]} ${formatMultiplier(multiplier)}</div>`;
+        }
         if (def.metadata) {
-          const visibleEntries = Object.entries(def.metadata).filter(([key]) => !key.startsWith('_'));
+          // Multipliers are excluded here — they're already shown as formatted lines
+          // above, and would otherwise repeat as raw `speedMultiplier: 1.5` entries.
+          const multiplierKeys = Object.values(StatMultiplier) as string[];
+          const visibleEntries = Object.entries(def.metadata)
+            .filter(([key]) => !key.startsWith('_') && !multiplierKeys.includes(key));
           if (visibleEntries.length > 0) {
             detailsHtml += '<div class="detail-meta-divider"></div>';
             for (const [key, value] of visibleEntries) {
@@ -867,14 +907,33 @@ export class InventoryMenu {
         display: flex;
         align-items: center;
         gap: 4px;
-        margin-top: 6px;
+        /* Leaves room for the multiplier badge, which overlays the gap above the bar. */
+        margin-top: 9px;
       }
       .stat-label {
         font-size: 9px;
         color: #888;
         width: 24px;
       }
+      /*
+       * Sits just above the track, right edges flush. Taken out of flow entirely so it
+       * can't shift the label, the bar, or the row height — it overlays whatever is above
+       * it. Outlined to stay legible against both the panel and the portrait.
+       */
+      .stat-multiplier {
+        position: absolute;
+        right: 0;
+        bottom: 100%;
+        /* A touch smaller than the row labels so it clears the row above it. */
+        font-size: 7px;
+        line-height: 1;
+        color: #fff;
+        text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
+        white-space: nowrap;
+        pointer-events: none;
+      }
       .stat-track {
+        position: relative;
         flex: 1;
         height: 8px;
         background: #000;
@@ -882,6 +941,13 @@ export class InventoryMenu {
       }
       .stat-fill {
         height: 100%;
+      }
+      /*
+       * Boosted stats get a light rim on the filled portion only. An inset shadow keeps it
+       * within the fill's own width so it traces the value, not the whole track.
+       */
+      .stat-fill.boosted {
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
       }
       .stat-value {
         font-size: 9px;

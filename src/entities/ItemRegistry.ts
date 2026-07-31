@@ -512,7 +512,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BOOTS, speedMultiplier: 2.5 },
+    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BOOTS, speedMultiplier: 1.3 },
   },
   [ItemId.CHEM_SUIT]: {
     id: ItemId.CHEM_SUIT,
@@ -625,7 +625,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BACKPACK, inventorySize: 64, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BACKPACK, inventorySize: 128, _migrationStatus: 'imageCreated' },
   },
 };
 

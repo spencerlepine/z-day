@@ -6,18 +6,12 @@
  * Selection is delivered by synthesizing a click on the focused button, so screens
  * only need ordinary click handlers.
  *
- * Menus deliberately use the slot-scroll keys rather than the arrow keys to move
- * between entries, keeping arrows free for gameplay and grid cursors.
+ * Entries are stepped by both the slot-scroll keys (Q/E) and the arrow keys, so a
+ * controller D-pad or stick works without any menu-specific mapping. The bindings
+ * themselves live in `components/Input` — see `MENU_KEY_MAP` — so no raw key code
+ * appears here.
  */
-import { Action } from '../components/Input';
-
-const MENU_KEY_MAP: Record<string, Action> = {
-  KeyQ: Action.SLOT_LEFT,
-  KeyE: Action.SLOT_RIGHT,
-  KeyD: Action.ATTACK,
-  KeyX: Action.BACK,
-  Escape: Action.BACK,
-};
+import { Action, MENU_KEY_MAP, MENU_KEY_MAP_NO_ARROWS } from '../components/Input';
 
 /** CSS class marking a focusable menu entry, and the class applied to the focused one. */
 const MENU_BUTTON_CLASS = 'ui-btn';
@@ -35,10 +29,18 @@ export class MenuNavigation {
    * Takes over keyboard navigation for a screen. Must be re-attached after any
    * re-render, since it captures the button elements as they exist at attach time.
    * The cursor starts on the first entry unless `startIndex` says otherwise.
+   *
+   * Pass `arrowKeysStepCursor: false` when the screen needs the arrow keys for something
+   * else (a scrollable content pane, say); Q/E still step the cursor.
    */
   attach(
     container: HTMLElement,
-    opts?: { onSelect?: (btn: HTMLElement) => void; onBack?: () => void; startIndex?: number },
+    opts?: {
+      onSelect?: (btn: HTMLElement) => void;
+      onBack?: () => void;
+      startIndex?: number;
+      arrowKeysStepCursor?: boolean;
+    },
   ) {
     this.detach();
     this.onSelect = opts?.onSelect ?? null;
@@ -48,18 +50,18 @@ export class MenuNavigation {
     this.active = true;
     this.updateHighlight();
 
+    const keyMap = opts?.arrowKeysStepCursor === false ? MENU_KEY_MAP_NO_ARROWS : MENU_KEY_MAP;
+
     this.keyHandler = (e: KeyboardEvent) => {
       if (!this.active) return;
-      const action = MENU_KEY_MAP[e.code];
+      const action = keyMap[e.code];
       if (!action) return;
 
       e.preventDefault();
       if (action === Action.SLOT_LEFT) {
-        this.cursor = (this.cursor - 1 + this.buttons.length) % this.buttons.length;
-        this.updateHighlight();
+        this.step(-1);
       } else if (action === Action.SLOT_RIGHT) {
-        this.cursor = (this.cursor + 1) % this.buttons.length;
-        this.updateHighlight();
+        this.step(1);
       } else if (action === Action.ATTACK) {
         const btn = this.buttons[this.cursor];
         if (btn) {
@@ -74,6 +76,15 @@ export class MenuNavigation {
     window.addEventListener('keydown', this.keyHandler);
   }
 
+  /**
+   * Index of the focused entry. Pass it back as `startIndex` when re-attaching after a
+   * re-render, so a rebuild (e.g. hints relabelling for a new input source) doesn't throw
+   * the player back to the first entry.
+   */
+  getCursor(): number {
+    return this.cursor;
+  }
+
   /** Releases the key listener and clears highlighting. Safe to call when not attached. */
   detach() {
     this.active = false;
@@ -85,6 +96,16 @@ export class MenuNavigation {
       btn.classList.remove(MENU_BUTTON_ACTIVE_CLASS);
     }
     this.buttons = [];
+  }
+
+  /**
+   * Moves the cursor by `delta` entries, wrapping at both ends. Every key that changes
+   * the selection goes through here, so arrow keys and Q/E can never drift apart.
+   */
+  private step(delta: number) {
+    if (this.buttons.length === 0) return;
+    this.cursor = (this.cursor + delta + this.buttons.length) % this.buttons.length;
+    this.updateHighlight();
   }
 
   private updateHighlight() {

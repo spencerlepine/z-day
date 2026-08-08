@@ -371,7 +371,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 99, // TODO-DEV-TESTING
-    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 1.0, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'imageCreated' },
   },
   [ItemId.MOLOTOV]: {
     id: ItemId.MOLOTOV,

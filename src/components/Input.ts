@@ -113,19 +113,185 @@ const KEY_MAPS_BY_MODE: Record<InputMode, Record<string, Action>> = {
 };
 
 /**
+ * Bindings for the DOM-based menu screens (`ui/MenuNavigation`), which listen for
+ * `keydown` on `window` directly rather than going through the `Input` instance — they
+ * run before `bootGame` creates one.
+ *
+ * It lives here, not in the UI layer, so this file stays the only place a raw key code
+ * appears and rebinding remains a one-line edit.
+ *
+ * Both the slot-scroll keys and the arrow keys step the cursor. Arrows are deliberately
+ * mapped to the same prev/next step rather than to spatial up/down/left/right movement:
+ * menu entries are a flat list, so any arrow direction resolving to ±1 lets a player use
+ * the D-pad or stick without having to know the list's layout.
+ */
+export const MENU_KEY_MAP: Record<string, Action> = {
+  KeyQ: Action.SLOT_LEFT,
+  KeyE: Action.SLOT_RIGHT,
+  ArrowUp: Action.SLOT_LEFT,
+  ArrowLeft: Action.SLOT_LEFT,
+  ArrowDown: Action.SLOT_RIGHT,
+  ArrowRight: Action.SLOT_RIGHT,
+  KeyD: Action.ATTACK,
+  KeyX: Action.BACK,
+  Escape: Action.BACK,
+};
+
+/**
+ * Menu bindings minus the arrow keys, for screens that need arrows for their own purpose
+ * (e.g. `GuideUI` scrolls a long content pane with them).
+ */
+export const MENU_KEY_MAP_NO_ARROWS: Record<string, Action> = {
+  KeyQ: Action.SLOT_LEFT,
+  KeyE: Action.SLOT_RIGHT,
+  KeyD: Action.ATTACK,
+  KeyX: Action.BACK,
+  Escape: Action.BACK,
+};
+
+/** Resolves a raw key code to a vertical scroll direction, or null if it isn't one. */
+export function getScrollDirectionForKey(code: string): Action.UP | Action.DOWN | null {
+  if (ARROW_KEYS[code] === Action.UP) return Action.UP;
+  if (ARROW_KEYS[code] === Action.DOWN) return Action.DOWN;
+  return null;
+}
+
+/**
+ * Which physical device the player last used. Drives the letters shown in on-screen
+ * hints, so a controller player reads `(X) to pick up` rather than the keyboard's `(W)`.
+ */
+export enum InputSource {
+  KEYBOARD = 'keyboard',
+  GAMEPAD = 'gamepad',
+}
+
+/**
+ * Controller face-button label per action, for the Nintendo layout `GamepadInput` maps.
+ *
+ * Only the four face buttons differ meaningfully from their keyboard letters, and getting
+ * this wrong is worse than showing nothing — `X` and `A` exist on both layouts but mean
+ * different actions, so a half-applied swap would actively mislead. Actions absent here
+ * fall back to the keyboard letter, which is correct for shoulders and D-pad.
+ */
+const GAMEPAD_LABELS: Partial<Record<Action, string>> = {
+  [Action.ATTACK]: 'A',
+  [Action.CONSUME]: 'X',
+  [Action.INVENTORY_OPEN]: 'Y',
+  [Action.BACK]: 'B',
+  [Action.MISC]: 'B',
+  [Action.PAUSE]: '+',
+  [Action.SLOT_LEFT]: 'L',
+  [Action.SLOT_RIGHT]: 'R',
+};
+
+/**
+ * Last-input-wins, rather than sticky-once-connected: a connected-but-idle controller
+ * must not relabel hints for someone typing, and many players use both.
+ *
+ * Module-level state, not a field on `Input`, because hint consumers are spread across
+ * screens that render before `bootGame` constructs an `Input` — the same reason
+ * `MENU_KEY_MAP` lives here.
+ */
+let activeInputSource = InputSource.KEYBOARD;
+const sourceListeners = new Set<(source: InputSource) => void>();
+
+/** Called by whichever layer observed real input. Notifies listeners only on a change. */
+export function setActiveInputSource(source: InputSource) {
+  if (activeInputSource === source) return;
+  activeInputSource = source;
+  for (const listener of sourceListeners) listener(source);
+}
+
+export function getActiveInputSource(): InputSource {
+  return activeInputSource;
+}
+
+/**
+ * Subscribes to source changes so hints rendered once on `show()` can re-render. Returns
+ * an unsubscribe function.
+ */
+export function onInputSourceChange(listener: (source: InputSource) => void): () => void {
+  sourceListeners.add(listener);
+  return () => sourceListeners.delete(listener);
+}
+
+/**
+ * Property stamped on the synthetic `KeyboardEvent`s `GamepadInput` dispatches.
+ *
+ * Needed because those events are indistinguishable from real key presses by design —
+ * that is what makes the whole game controller-aware for free. Without this marker, a
+ * controller press would be read as keyboard input and immediately flip hints back to
+ * keyboard letters. `isTrusted` is not usable here: the mobile touch overlay also
+ * synthesizes events, and those should keep reading as keyboard.
+ */
+export const SYNTHETIC_GAMEPAD_FLAG = '__zdayGamepad';
+
+/** True if this event came from `GamepadInput` rather than a physical key or touch. */
+export function isGamepadEvent(e: KeyboardEvent): boolean {
+  return (e as unknown as Record<string, unknown>)[SYNTHETIC_GAMEPAD_FLAG] === true;
+}
+
+/**
+ * Starts tracking the active input source. Call once at page load.
+ *
+ * Installed as its own `window` listener rather than folded into `Input`'s handler,
+ * because menus are driven before `bootGame` constructs an `Input` — a controller press
+ * on the title screen must still relabel that screen's hints. Capture phase, so it runs
+ * even where a handler calls `stopPropagation`.
+ */
+export function installInputSourceTracking() {
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      setActiveInputSource(isGamepadEvent(e) ? InputSource.GAMEPAD : InputSource.KEYBOARD);
+    },
+    true,
+  );
+}
+
+/**
  * Resolves the display label for an action's key (e.g. ATTACK → "D"), so on-screen
  * control hints stay correct if a binding above changes.
+ *
+ * Returns the controller label instead when a controller was used last, so every existing
+ * caller adapts without changing — this is why hints resolve through here rather than
+ * hardcoding letters.
  */
 export function getKeyForAction(action: Action): string {
+  if (activeInputSource === InputSource.GAMEPAD) {
+    const label = GAMEPAD_LABELS[action];
+    if (label) return label;
+  }
+  const code = getKeyCodeForAction(action);
+  return code ? code.replace('Key', '') : '?';
+}
+
+/**
+ * Resolves the raw key code bound to an action (e.g. ATTACK → "KeyD"), for the few
+ * callers that must emit or match a real code — such as the guide's on-screen buttons,
+ * which synthesize key events the way the mobile overlay does.
+ *
+ * Prefer `getKeyForAction` for anything the player reads, and the `Action` enum for
+ * anything the game reacts to. Returns null when the action has no bound key.
+ */
+export function getKeyCodeForAction(action: Action): string | null {
   // Searched as separate maps, not merged: KeyX is BACK in menus and MISC in gameplay,
   // and a merged object could only hold one of the two.
   const maps: Record<string, Action>[] = [ACTION_KEYS, SCROLL_KEYS, GAMEPLAY_ONLY_KEYS, { KeyP: Action.PAUSE }];
   for (const map of maps) {
     for (const [code, act] of Object.entries(map)) {
-      if (act === action) return code.replace('Key', '');
+      if (act === action) return code;
     }
   }
-  return '?';
+  return null;
+}
+
+/** Raw key code for a direction, for callers that must emit a real event (guide D-pad). */
+export function getKeyCodeForDirection(direction: Action): string | null {
+  for (const [code, act] of Object.entries(ARROW_KEYS)) {
+    if (act === direction) return code;
+  }
+  return null;
 }
 
 export class Input {

@@ -46,8 +46,34 @@ export const BASE_INVENTORY_SLOTS = 10;
 /**
  * Number of weapon slots on the HUD slot bar. The inventory menu shows one extra
  * cursor position past these for the armor slot.
+ *
+ * This is the single knob for the slot-bar size — the HUD, the inventory slot panel,
+ * slot cycling, and the persisted `equippedSlots` array all derive from it. Changing it
+ * is safe for existing saves: `normalizeSlots` pads or truncates on load.
  */
 export const WEAPON_SLOT_COUNT = 5;
+
+/**
+ * Reconciles a persisted `equippedSlots` array with the current `WEAPON_SLOT_COUNT`, so
+ * a save written under a different count stays loadable. Growing pads with empty slots;
+ * shrinking drops the trailing ones (their items are still in the inventory, just no
+ * longer equipped). Also clamps `activeSlotIndex` — an out-of-range index would leave a
+ * weapon live in combat that the HUD never draws.
+ */
+export function normalizeSlots(
+  slots: (string | null)[] | undefined,
+  activeSlotIndex: number | undefined,
+): { equippedSlots: (string | null)[]; activeSlotIndex: number } {
+  const source = Array.isArray(slots) ? slots : [];
+  const next: (string | null)[] = [];
+  for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
+    next.push(source[i] ?? null);
+  }
+  const index = typeof activeSlotIndex === 'number' && Number.isFinite(activeSlotIndex)
+    ? Math.min(Math.max(Math.trunc(activeSlotIndex), 0), WEAPON_SLOT_COUNT - 1)
+    : 0;
+  return { equippedSlots: next, activeSlotIndex: index };
+}
 
 /** Durability fraction at or below which an object renders as DAMAGED. */
 const DAMAGED_DURABILITY_THRESHOLD = 0.5;
@@ -123,7 +149,12 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.HIKING_BACKPACK, quantity: 1 },
 ];
 
-const DEV_INITIAL_EQUIPPED: (string | null)[] = [ItemId.M4A4, ItemId.DEAGLE, ItemId.BONE, ItemId.MOLOTOV, ItemId.GRENADE];
+// Padded/truncated to WEAPON_SLOT_COUNT, so this list doesn't have to be re-edited when
+// the slot count changes.
+const DEV_INITIAL_EQUIPPED: (string | null)[] = normalizeSlots(
+  [ItemId.M4A4, ItemId.DEAGLE, ItemId.BONE, ItemId.MOLOTOV, ItemId.GRENADE],
+  0,
+).equippedSlots;
 
 export const DEFAULT_GAME_STATE = {
   version: GAME_VERSION,
@@ -645,13 +676,27 @@ export const gameStore = createStore<GameState>()(
        * saveTransfer.ts), so this trusts it and does no validation of its own.
        */
       replaceSave: (snapshot) => {
-        set({ ...snapshot });
+        // Slot reconciliation happens here rather than in saveTransfer's merge, which
+        // replaces arrays wholesale and so can't resize one against WEAPON_SLOT_COUNT.
+        set({
+          ...snapshot,
+          ...normalizeSlots(snapshot.equippedSlots, snapshot.activeSlotIndex),
+        });
       },
     }),
     {
       name: 'rpg-game-state',
       storage: createJSONStorage(() => indexedDBStorage),
-      onRehydrateStorage: () => (_state) => {},
+      // Resizes a save written under a different WEAPON_SLOT_COUNT. Persist merges the
+      // stored object over the defaults key-by-key, so a shorter/longer stored
+      // `equippedSlots` array arrives verbatim and has to be reconciled here.
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const { equippedSlots, activeSlotIndex } = normalizeSlots(state.equippedSlots, state.activeSlotIndex);
+        if (equippedSlots.length !== state.equippedSlots.length || activeSlotIndex !== state.activeSlotIndex) {
+          gameStore.setState({ equippedSlots, activeSlotIndex });
+        }
+      },
     }
   )
 );

@@ -1,4 +1,11 @@
-import { Action, getKeyForAction } from '../components/Input';
+import {
+  Action,
+  getKeyCodeForAction,
+  getKeyCodeForDirection,
+  getKeyForAction,
+  getScrollDirectionForKey,
+  onInputSourceChange,
+} from '../components/Input';
 import { MenuNavigation } from './MenuNavigation';
 import { isMobile, makeButton } from './MobileTouchOverlay';
 import type { Screen } from './ScreenManager';
@@ -19,6 +26,7 @@ export class GuideUI implements Screen {
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
   private scrollHandler: ((e: KeyboardEvent) => void) | null = null;
+  private unsubSource: (() => void) | null = null;
 
   constructor() {
     injectSharedUIStyles();
@@ -33,18 +41,22 @@ export class GuideUI implements Screen {
 
   show() {
     this.overlay.style.display = 'flex';
-    this.nav.attach(this.overlay, { onBack: () => screenManager.switchTo(ScreenId.TITLE) });
+    this.attachNav();
+    // The guide is rendered once in the constructor, so a keyboard↔controller switch has
+    // to rebuild it for the legend and hint letters to follow.
+    this.unsubSource = onInputSourceChange(() => {
+      const cursor = this.nav.getCursor();
+      this.render();
+      this.attachNav(cursor);
+    });
     const scrollContainer = this.overlay.querySelector('.guide-content') as HTMLElement | null;
     if (scrollContainer) {
       scrollContainer.scrollTop = 0;
       this.scrollHandler = (e: KeyboardEvent) => {
-        if (e.code === 'ArrowDown') {
-          e.preventDefault();
-          scrollContainer.scrollTop += SCROLL_STEP;
-        } else if (e.code === 'ArrowUp') {
-          e.preventDefault();
-          scrollContainer.scrollTop -= SCROLL_STEP;
-        }
+        const direction = getScrollDirectionForKey(e.code);
+        if (!direction) return;
+        e.preventDefault();
+        scrollContainer.scrollTop += direction === Action.DOWN ? SCROLL_STEP : -SCROLL_STEP;
       };
       window.addEventListener('keydown', this.scrollHandler);
     }
@@ -52,11 +64,22 @@ export class GuideUI implements Screen {
 
   hide() {
     this.nav.detach();
+    this.unsubSource?.();
+    this.unsubSource = null;
     if (this.scrollHandler) {
       window.removeEventListener('keydown', this.scrollHandler);
       this.scrollHandler = null;
     }
     this.overlay.style.display = 'none';
+  }
+
+  private attachNav(startIndex = 0) {
+    // Arrows scroll the guide's content pane, so they must not also step the cursor.
+    this.nav.attach(this.overlay, {
+      onBack: () => screenManager.switchTo(ScreenId.TITLE),
+      arrowKeysStepCursor: false,
+      startIndex,
+    });
   }
 
   private render() {
@@ -114,18 +137,20 @@ export class GuideUI implements Screen {
     const SIZE = 48;
     const GAP = Math.round(SIZE * 0.5);
 
+    // Codes are resolved from the bindings rather than written out, so a rebind moves
+    // these buttons with it instead of leaving them emitting a stale key.
     const dpadDefs = [
-      { label: '', code: 'ArrowUp', html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="8,2 14,14 2,14" fill="currentColor"/></svg>' },
-      { label: '', code: 'ArrowDown', html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="8,14 2,2 14,2" fill="currentColor"/></svg>' },
-      { label: '', code: 'ArrowLeft', html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="2,8 14,2 14,14" fill="currentColor"/></svg>' },
-      { label: '', code: 'ArrowRight', html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="14,8 2,2 2,14" fill="currentColor"/></svg>' },
+      { label: '', code: getKeyCodeForDirection(Action.UP)!, html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="8,2 14,14 2,14" fill="currentColor"/></svg>' },
+      { label: '', code: getKeyCodeForDirection(Action.DOWN)!, html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="8,14 2,2 14,2" fill="currentColor"/></svg>' },
+      { label: '', code: getKeyCodeForDirection(Action.LEFT)!, html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="2,8 14,2 14,14" fill="currentColor"/></svg>' },
+      { label: '', code: getKeyCodeForDirection(Action.RIGHT)!, html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="14,8 2,2 2,14" fill="currentColor"/></svg>' },
     ];
 
     const actionDefs: { label: string; code: string; sublabel: string }[] = [
-      { label: useKey, code: 'KeyW', sublabel: 'Use' },
-      { label: backKey, code: 'KeyX', sublabel: 'Back' },
-      { label: invKey, code: 'KeyA', sublabel: 'Inv' },
-      { label: attackKey, code: 'KeyD', sublabel: 'Atk' },
+      { label: useKey, code: getKeyCodeForAction(Action.CONSUME)!, sublabel: 'Use' },
+      { label: backKey, code: getKeyCodeForAction(Action.BACK)!, sublabel: 'Back' },
+      { label: invKey, code: getKeyCodeForAction(Action.INVENTORY_OPEN)!, sublabel: 'Inv' },
+      { label: attackKey, code: getKeyCodeForAction(Action.ATTACK)!, sublabel: 'Atk' },
     ];
 
     // D-pad group

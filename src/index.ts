@@ -23,7 +23,8 @@ import { SoundSystem } from './systems/SoundSystem';
 import { MusicSystem } from './systems/MusicSystem';
 import { Howler } from 'howler';
 import { Camera } from './components/Camera';
-import { Action, Input, InputMode } from './components/Input';
+import { GamepadInput } from './components/GamepadInput';
+import { Action, Input, InputMode, installInputSourceTracking } from './components/Input';
 import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
@@ -132,6 +133,17 @@ function showTitleScreen() {
   debugRuntime.setOverlay(debugOverlay);
   screenManager.switchTo(ScreenId.TITLE);
 }
+
+/**
+ * Controller polling starts at page load, not in `bootGame`, so the pad drives the title
+ * and settings menus too. It re-emits buttons as key events, leaving `Input` and every
+ * screen unaware there's a third input source.
+ */
+const gamepadInput = new GamepadInput();
+gamepadInput.start();
+// Tracks whether the player last used keyboard or controller, so on-screen hints show the
+// matching letters. Must be installed before any screen renders its hints.
+installInputSourceTracking();
 
 // Wait for IndexedDB rehydration before showing title (so save detection works)
 if (gameStore.persist.hasHydrated()) {

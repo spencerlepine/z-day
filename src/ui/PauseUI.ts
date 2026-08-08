@@ -1,4 +1,4 @@
-import { Action, getKeyForAction } from '../components/Input';
+import { Action, getKeyForAction, onInputSourceChange } from '../components/Input';
 import { GAME_VERSION } from '../constants';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
@@ -25,6 +25,7 @@ export class PauseUI implements Screen {
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
   private onAction: ((action: PauseAction) => void) | null = null;
+  private unsubSource: (() => void) | null = null;
 
   constructor() {
     injectSharedUIStyles();
@@ -42,11 +43,24 @@ export class PauseUI implements Screen {
   show() {
     this.render();
     this.overlay.style.display = 'flex';
-    this.nav.attach(this.overlay, { onBack: () => this.onAction?.(PauseAction.RESUME) });
+    this.attachNav();
+    // Hints are baked in by render(), so switching keyboard↔controller while the menu is
+    // open needs an explicit rebuild; the cursor is carried across it.
+    this.unsubSource = onInputSourceChange(() => {
+      const cursor = this.nav.getCursor();
+      this.render();
+      this.attachNav(cursor);
+    });
+  }
+
+  private attachNav(startIndex = 0) {
+    this.nav.attach(this.overlay, { onBack: () => this.onAction?.(PauseAction.RESUME), startIndex });
   }
 
   hide() {
     this.nav.detach();
+    this.unsubSource?.();
+    this.unsubSource = null;
     this.overlay.style.display = 'none';
   }
 

@@ -1,6 +1,6 @@
 import { Howler } from 'howler';
 import { debugRuntime, setScreenShakeEnabled } from '../constants';
-import { Action, getKeyForAction } from '../components/Input';
+import { Action, getKeyForAction, onInputSourceChange } from '../components/Input';
 import { screenManager, ScreenId } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
 import { injectSharedUIStyles } from './ui-styles';
@@ -27,6 +27,7 @@ export class SettingsUI implements Screen {
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
   private onBack: (() => void) | null = null;
+  private unsubSource: (() => void) | null = null;
 
   constructor() {
     injectSharedUIStyles();
@@ -47,16 +48,25 @@ export class SettingsUI implements Screen {
     this.render();
     this.overlay.style.display = 'flex';
     this.attachNav();
+    // render() bakes the hint letters in, so a keyboard↔controller switch while this
+    // screen is open needs an explicit rebuild; the cursor is carried across it.
+    this.unsubSource = onInputSourceChange(() => {
+      const cursor = this.nav.getCursor();
+      this.render();
+      this.attachNav(cursor);
+    });
   }
 
   hide() {
     this.nav.detach();
+    this.unsubSource?.();
+    this.unsubSource = null;
     this.overlay.style.display = 'none';
   }
 
-  private attachNav() {
+  private attachNav(startIndex = 0) {
     const onBack = this.onBack ?? (() => screenManager.switchTo(ScreenId.TITLE));
-    this.nav.attach(this.overlay, { onBack });
+    this.nav.attach(this.overlay, { onBack, startIndex });
   }
 
   private render() {

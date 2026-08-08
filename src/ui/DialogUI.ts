@@ -1,4 +1,4 @@
-import { Action, getKeyForAction } from '../components/Input';
+import { Action, getKeyForAction, onInputSourceChange } from '../components/Input';
 import { ScreenId } from './ScreenManager';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
@@ -19,6 +19,8 @@ export class DialogUI implements Screen {
   private pages: string[] = [];
   private pageIndex = 0;
   private onClose: (() => void) | null = null;
+  private backHintEl: HTMLSpanElement;
+  private unsubSource: (() => void) | null = null;
 
   constructor() {
     injectSharedUIStyles();
@@ -32,13 +34,14 @@ export class DialogUI implements Screen {
       <div class="dialog-text"></div>
       <div class="dialog-footer">
         <span class="dialog-hint-next"></span>
-        <span class="dialog-hint-back">(${getKeyForAction(Action.BACK)}) Back</span>
+        <span class="dialog-hint-back"></span>
       </div>
     `;
 
     this.portrait = this.overlay.querySelector('.dialog-portrait') as HTMLImageElement;
     this.textEl = this.overlay.querySelector('.dialog-text') as HTMLDivElement;
     this.nextHintEl = this.overlay.querySelector('.dialog-hint-next') as HTMLSpanElement;
+    this.backHintEl = this.overlay.querySelector('.dialog-hint-back') as HTMLSpanElement;
 
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
   }
@@ -64,9 +67,14 @@ export class DialogUI implements Screen {
 
     this.render();
     this.overlay.style.display = 'flex';
+    // Dialogs only re-render on a page turn, so a mid-dialog switch to the controller
+    // needs an explicit nudge for the hint letters to follow.
+    this.unsubSource ??= onInputSourceChange(() => this.render());
   }
 
   hide() {
+    this.unsubSource?.();
+    this.unsubSource = null;
     this.overlay.style.display = 'none';
     this.pages = [];
     this.pageIndex = 0;
@@ -83,9 +91,14 @@ export class DialogUI implements Screen {
     return this.pageIndex >= this.pages.length - 1;
   }
 
+  /**
+   * Both hints are written here rather than baked into the constructor's markup, so they
+   * pick up the current input source's letters every time the dialog is shown or paged.
+   */
   private render() {
     this.textEl.textContent = this.pages[this.pageIndex] ?? '';
     this.nextHintEl.textContent = this.isOnLastPage() ? '' : `(${getKeyForAction(Action.ATTACK)}) Next`;
+    this.backHintEl.textContent = `(${getKeyForAction(Action.BACK)}) Back`;
   }
 
   private injectStyles() {

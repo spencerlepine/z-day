@@ -22,6 +22,14 @@ https://tabletopaudio.com
 
 https://forum.affinity.serif.com/index.php?/topic/55752-curated-list-of-free-for-commercial-use-fonts/
 
+https://yukipixels.itch.io/boldpixels
+
+https://www.dafont.com/es/press-start.font
+
+### UIs
+
+https://layerlab.itch.io/gui-pro-minimal-game-light
+
 ### Pixel Art
 
 https://craftpix.net/product/tds-modern-pixel-game-kit/?srsltid=AfmBOorUx06O7YcvJRJQDew3QZ5dKjUXAAdI3nCZNwcrtvpUtQYYuWWz (Inspo)

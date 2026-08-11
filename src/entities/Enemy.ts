@@ -70,6 +70,11 @@ export class Enemy {
   grenadeCount = 0;
   grenadeThrowTimer = 0;
   grenadeNextThrowDelay = 0;
+  /** Remaining pixels of the post-throw shuffle; > 0 means the thrower is moving. */
+  grenadeRepositionRemaining = 0;
+  /** Unit direction of the current post-throw shuffle. */
+  grenadeRepositionDirX = 0;
+  grenadeRepositionDirY = 0;
   chaseWithoutAttackTimer = 0;
   fleeTimer = 0;
   /** Tile the enemy is currently fleeing toward (-1 = none picked yet). */

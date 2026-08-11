@@ -131,6 +131,13 @@ export interface EnemyGrenadeConfig {
   fuseTimer: number;
   blastRadius: number;
   damage: number;
+  /** Min/max distance (tiles) of the shuffle step taken after each throw. */
+  repositionDistanceMin: number;
+  repositionDistanceMax: number;
+  /** Chance (0..1) the shuffle heads toward the player instead of a random direction. */
+  repositionTowardPlayerChance: number;
+  /** Multiplier on the enemy's walk speed while shuffling between throws. */
+  repositionSpeedFactor: number;
 }
 
 /**
@@ -212,14 +219,18 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     rangedOnly: true,
     grenadeConfig: {
       initialCount: 99,
-      throwIntervalMin: 3,
-      throwIntervalMax: 6,
+      throwIntervalMin: 1.2,
+      throwIntervalMax: 2.5,
       accuracyRadius: 1.5,
       throwRange: 5,
       throwSpeed: 5,
       fuseTimer: 1.5,
       blastRadius: 2.0,
       damage: 30,
+      repositionDistanceMin: 0.5,
+      repositionDistanceMax: 1.5,
+      repositionTowardPlayerChance: 0.5,
+      repositionSpeedFactor: 1.4,
     },
   },
   [EnemyType.REVENANT]: {

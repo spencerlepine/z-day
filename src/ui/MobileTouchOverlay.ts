@@ -9,8 +9,14 @@
  * corners; in portrait they occupy a solid panel below a shortened canvas, so the
  * player's thumbs never cover the world. The overlay is rebuilt on orientation change.
  *
+ * Button letters are resolved through `getKeyForAction` / `getKeyCodeForAction` rather than
+ * hardcoded, so the overlay relabels itself when a game controller becomes the active input
+ * source — the same way `KeyPressLegendHUD` does. The overlay is rebuilt on that change.
+ *
  * Only installed on mobile user agents; desktop gets nothing.
  */
+import { Action, getKeyCodeForAction, getKeyForAction, onInputSourceChange } from '../components/Input';
+
 const HOME_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
 
 /** One touch button: its label (or inline SVG), the key code it emits, and its size. */
@@ -46,6 +52,17 @@ function computeSizes() {
   return { BTN_SIZE, SHOULDER_W, SHOULDER_H, PAD };
 }
 
+/**
+ * Label and emitted key code for an action, both resolved from the live bindings.
+ *
+ * The label follows the active input source (controller letters when a pad was used last);
+ * the code stays the keyboard code, because the game only understands keyboard input and
+ * these buttons synthesize real `KeyboardEvent`s.
+ */
+function actionBtn(action: Action, rest: Omit<BtnDef, 'label' | 'code'>): BtnDef {
+  return { label: getKeyForAction(action), code: getKeyCodeForAction(action) ?? '', ...rest };
+}
+
 function makeBtnDefs() {
   const { BTN_SIZE, SHOULDER_W, SHOULDER_H } = computeSizes();
 
@@ -56,16 +73,20 @@ function makeBtnDefs() {
     { label: '', code: 'ArrowRight', w: BTN_SIZE, h: BTN_SIZE, round: true, html: '<svg width="28" height="28" viewBox="0 0 16 16"><polygon points="14,8 2,2 2,14" fill="currentColor"/></svg>' },
   ];
 
+  const round = { w: BTN_SIZE, h: BTN_SIZE, round: true };
+  const shoulder = { w: SHOULDER_W, h: SHOULDER_H };
+
   const ACTION_BUTTONS: BtnDef[] = [
-    { label: 'W', code: 'KeyW', w: BTN_SIZE, h: BTN_SIZE, round: true },
-    { label: 'X', code: 'KeyX', w: BTN_SIZE, h: BTN_SIZE, round: true },
-    { label: 'D', code: 'KeyD', w: BTN_SIZE, h: BTN_SIZE, round: true },
-    { label: 'A', code: 'KeyA', w: BTN_SIZE, h: BTN_SIZE, round: true },
+    actionBtn(Action.CONSUME, round),
+    actionBtn(Action.MISC, round),
+    actionBtn(Action.ATTACK, round),
+    actionBtn(Action.INVENTORY_OPEN, round),
   ];
 
-  const LZ_BTN: BtnDef = { label: 'LZ', code: 'KeyQ', w: SHOULDER_W, h: SHOULDER_H };
-  const RZ_BTN: BtnDef = { label: 'RZ', code: 'KeyE', w: SHOULDER_W, h: SHOULDER_H };
-  const PAUSE_BTN: BtnDef = { label: '', code: 'KeyP', html: HOME_ICON, w: BTN_SIZE, h: BTN_SIZE, round: true };
+  const LZ_BTN: BtnDef = actionBtn(Action.SLOT_LEFT, shoulder);
+  const RZ_BTN: BtnDef = actionBtn(Action.SLOT_RIGHT, shoulder);
+  // Pause shows the home icon rather than a letter, so only its code needs resolving.
+  const PAUSE_BTN: BtnDef = { ...actionBtn(Action.PAUSE, round), label: '', html: HOME_ICON };
 
   return { DPAD_BUTTONS, ACTION_BUTTONS, LZ_BTN, RZ_BTN, PAUSE_BTN };
 }
@@ -465,5 +486,13 @@ export function initMobileTouchOverlay(): void {
     document.body.appendChild(overlay);
 
     resizing = false;
+  });
+
+  // A controller connected alongside a touch device changes every button letter, so rebuild
+  // in place rather than leaving keyboard letters on screen.
+  onInputSourceChange(() => {
+    overlay.remove();
+    overlay = isLandscape() ? buildLandscapeOverlay() : buildPortraitOverlay();
+    document.body.appendChild(overlay);
   });
 }

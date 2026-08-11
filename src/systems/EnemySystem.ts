@@ -36,6 +36,7 @@ import {
   Difficulty,
   ENEMY_AI_CONFIG,
   ENEMY_TYPES,
+  EnemyGrenadeConfig,
   EnemyType,
   MAX_ENEMY_COUNT,
   SPAWN_WAVE_CONFIG,
@@ -105,6 +106,8 @@ const FLEE_JITTER_MAX_ANGLE = 0.3;
 const FLEE_STUCK_TIMEOUT = 0.4;
 /** Min pixels of travel per stuck-check window to count as progress. */
 const FLEE_STUCK_MIN_TRAVEL = 1;
+/** Fraction of an intended shuffle step that must land, else the shuffle is called blocked. */
+const REPOSITION_BLOCKED_FRACTION = 0.5;
 
 /** Maps an enemy type's sprite folder to its AnimationSystem set-name prefix. */
 function getAnimPrefix(spritePath: string): string {
@@ -576,7 +579,14 @@ export class EnemySystem {
       return;
     }
 
-    this.tryGrenadeThrow(enemy, dt, playerCX, playerCY);
+    this.tryGrenadeThrow(enemy, dt, playerCX, playerCY, colliders);
+
+    // A thrower mid-shuffle owns its own movement — skip pathing for this frame so the
+    // two don't fight over the velocity.
+    if (isRangedOnly && enemy.grenadeRepositionRemaining > 0) {
+      this.updateGrenadeReposition(enemy, dt, colliders);
+      return;
+    }
 
     enemy.pathTimer += dt;
     const currentChunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
@@ -761,14 +771,17 @@ export class EnemySystem {
     }
   }
 
-  private tryGrenadeThrow(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
+  private tryGrenadeThrow(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
     const cfg = enemy.typeDef.grenadeConfig;
     if (!cfg || enemy.grenadeCount <= 0 || !this.throwableSystem) return;
+
+    // Never throw while shuffling — the cooldown only ticks once the enemy is planted.
+    if (enemy.grenadeRepositionRemaining > 0) return;
 
     enemy.grenadeThrowTimer += dt;
     if (enemy.grenadeThrowTimer < enemy.grenadeNextThrowDelay) return;
 
-    if (!this.hasLineOfSight(enemy.centerX, enemy.centerY, playerCX, playerCY)) return;
+    if (!this.hasLineOfSight(enemy.centerX, enemy.centerY, playerCX, playerCY, colliders)) return;
 
     enemy.grenadeThrowTimer = 0;
     enemy.grenadeCount--;
@@ -791,9 +804,68 @@ export class EnemySystem {
     };
 
     this.throwableSystem.spawnGrenade(enemy.centerX, enemy.centerY, targetX, targetY, meta);
+
+    this.rollGrenadeReposition(enemy, cfg, playerCX, playerCY);
   }
 
-  private hasLineOfSight(fromX: number, fromY: number, toX: number, toY: number): boolean {
+  /**
+   * Picks the short shuffle the thrower takes after a throw — either straight at the
+   * player or off in a random direction — so it reads as repositioning rather than
+   * standing in one spot lobbing grenades.
+   */
+  private rollGrenadeReposition(enemy: Enemy, cfg: EnemyGrenadeConfig, playerCX: number, playerCY: number) {
+    const { repositionDistanceMin, repositionDistanceMax, repositionTowardPlayerChance } = cfg;
+    const distTiles = repositionDistanceMin + Math.random() * (repositionDistanceMax - repositionDistanceMin);
+    enemy.grenadeRepositionRemaining = distTiles * TILE_SIZE;
+
+    let angle: number;
+    if (Math.random() < repositionTowardPlayerChance) {
+      angle = Math.atan2(playerCY - enemy.centerY, playerCX - enemy.centerX);
+    } else {
+      angle = Math.random() * Math.PI * 2;
+    }
+    enemy.grenadeRepositionDirX = Math.cos(angle);
+    enemy.grenadeRepositionDirY = Math.sin(angle);
+  }
+
+  /**
+   * Walks out the rolled shuffle a frame at a time. A wall that eats the step ends the
+   * shuffle early (via the no-progress check) so the enemy plants and throws again
+   * instead of grinding into geometry.
+   */
+  private updateGrenadeReposition(enemy: Enemy, dt: number, colliders: AABB[]) {
+    const cfg = enemy.typeDef.grenadeConfig!;
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * cfg.repositionSpeedFactor;
+    const step = Math.min(speed * dt, enemy.grenadeRepositionRemaining);
+    const nx = enemy.grenadeRepositionDirX;
+    const ny = enemy.grenadeRepositionDirY;
+
+    const beforeX = enemy.x;
+    const beforeY = enemy.y;
+    this.setDirectionFromVelocity(enemy, nx, ny);
+    this.moveWithCollision(enemy, nx * step, ny * step, colliders);
+    this.playDirectionalAnimation(enemy, 'run', dt);
+    this.tickWalkSound(enemy, dt);
+
+    const travelled = Math.hypot(enemy.x - beforeX, enemy.y - beforeY);
+    if (travelled < step * REPOSITION_BLOCKED_FRACTION) {
+      enemy.grenadeRepositionRemaining = 0;
+      return;
+    }
+    enemy.grenadeRepositionRemaining -= travelled;
+  }
+
+  /**
+   * Whether a straight line from (fromX,fromY) to (toX,toY) is clear of solid tiles and,
+   * when `colliders` is supplied, of interactable objects too.
+   *
+   * Throwers must pass the colliders: a grenade stops on crates and chests just as it does
+   * on walls, so a tiles-only check would clear the throw and the grenade would detonate at
+   * the enemy's own feet. Sampling every 4px, a worst-case awareness radius of ~8 tiles is
+   * ~32 samples — and only for an enemy whose throw cooldown has already elapsed, so this
+   * runs rarely rather than per-enemy per-frame.
+   */
+  private hasLineOfSight(fromX: number, fromY: number, toX: number, toY: number, colliders?: AABB[]): boolean {
     const chunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
     if (!chunk) return false;
     const solidGrid = this.mapSystem.getSolidGrid(chunk);
@@ -808,10 +880,17 @@ export class EnemySystem {
     let d = 0;
     while (d < totalDist) {
       d += step;
-      const col = Math.floor((fromX + dirX * d) / TILE_SIZE);
-      const row = Math.floor((fromY + dirY * d) / TILE_SIZE);
+      const rx = fromX + dirX * d;
+      const ry = fromY + dirY * d;
+      const col = Math.floor(rx / TILE_SIZE);
+      const row = Math.floor(ry / TILE_SIZE);
       if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) return false;
       if (solidGrid[row * gridWidth + col] === 1) return false;
+      if (colliders) {
+        for (const c of colliders) {
+          if (rx >= c.x && rx < c.x + c.width && ry >= c.y && ry < c.y + c.height) return false;
+        }
+      }
     }
     return true;
   }
@@ -898,6 +977,7 @@ export class EnemySystem {
     } else {
       enemy.path = null;
       enemy.pathTimer = 0;
+      enemy.grenadeRepositionRemaining = 0;
     }
 
     if (spotted) {

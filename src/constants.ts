@@ -7,6 +7,8 @@
  * `entities/InteractableRegistry.ts`.
  */
 
+export const GAME_VERSION = 'v1.0.4';
+
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
 /** Integer zoom applied to the world container — 1 art pixel becomes SCALE screen pixels. */
@@ -112,4 +114,3 @@ export const ALERT_ICON_COLORS = {
 export const ALERT_ICON_VISIBLE_DURATION = 0.8;
 export const ALERT_ICON_COOLDOWN = 8;
 
-export const GAME_VERSION = 'v1.0.4';

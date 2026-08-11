@@ -65,6 +65,19 @@ const THROWABLE_DEFAULTS = {
 /** Size (px) of an in-flight projectile sprite. */
 const PROJECTILE_SIZE = 8;
 
+/**
+ * Every throwable collides with the world as an 8x8 AABB centered on its position,
+ * so it stops against a wall instead of sliding a pixel inside one. Deliberately
+ * hard-coded rather than per-item tuning — all throwables behave the same.
+ */
+const THROWABLE_HITBOX = 8;
+
+/** Minimum clearance (px) kept between a landed throwable's box and a solid. */
+const THROWABLE_WALL_CLEARANCE = 4;
+
+/** Debug outline color for the throwable collision box. */
+const DEBUG_HITBOX_COLOR = 0x00ffff;
+
 /** Peak scale multiplier at the midpoint of the arc (simulates height). */
 const ARC_PEAK_SCALE = 1.6;
 
@@ -146,6 +159,7 @@ interface ThrowableEntity {
   armDelay: number;
   isExplosive: boolean;
   debugCircle: Graphics | null;
+  debugHitbox: Graphics | null;
   shadow: Graphics | null;
   baseScale: number;
 }
@@ -295,6 +309,7 @@ export class ThrowableSystem {
       e.sprite.parent?.removeChild(e.sprite);
       if (e.shadow) { e.shadow.parent?.removeChild(e.shadow); }
       if (e.debugCircle) { this.worldContainer.removeChild(e.debugCircle); debugRuntime.deregister(e.debugCircle); }
+      this.clearDebugHitbox(e);
     }
     this.entities = [];
   }
@@ -357,6 +372,7 @@ export class ThrowableSystem {
       armDelay: 0,
       isExplosive: !!meta._blastRadius,
       debugCircle: null,
+      debugHitbox: null,
       shadow: null,
       baseScale: 1,
     };
@@ -375,16 +391,25 @@ export class ThrowableSystem {
     entity.shadow = shadow;
     entity.baseScale = 1;
 
+    if (debugRuntime.overlayEnabled) this.showDebugHitbox(entity);
+
     this.entities.push(entity);
     return entity;
   }
 
+  /**
+   * Swaps in the item's real art. `width`/`height` are scale setters in Pixi, so the
+   * scale left over from sizing the 1x1 placeholder has to be re-derived against the
+   * new texture — item art is 1024px, so keeping it would render the projectile
+   * thousands of pixels wide.
+   */
   private async loadItemSprite(frameName: string | undefined, sprite: Sprite) {
     if (!frameName) return;
     const tex = await spriteAtlas.getTextureAsync(frameName);
-    if (tex) {
-      sprite.texture = tex;
-    }
+    if (!tex) return;
+    sprite.texture = tex;
+    sprite.width = PROJECTILE_SIZE;
+    sprite.height = PROJECTILE_SIZE;
   }
 
   /** Moves a projectile along its path with an arc effect and ease-out speed. */
@@ -396,8 +421,7 @@ export class ThrowableSystem {
     e.distTraveled += step;
 
     if (e.distTraveled >= e.maxDist) {
-      e.x = e.targetX;
-      e.y = e.targetY;
+      this.settleAt(e, e.targetX, e.targetY);
       this.landArc(e);
       return;
     }
@@ -405,7 +429,10 @@ export class ThrowableSystem {
     const newX = e.x + e.dirX * step;
     const newY = e.y + e.dirY * step;
 
-    if (this.isSolidAt(newX, newY)) {
+    // Hitbox collision: the 8x8 box hits the wall rather than the center point, so the
+    // projectile stops short of the wall instead of resting a pixel inside it.
+    if (this.isBoxSolid(newX, newY, THROWABLE_WALL_CLEARANCE)) {
+      this.settleAt(e, newX, newY);
       this.landArc(e);
       return;
     }
@@ -417,7 +444,10 @@ export class ThrowableSystem {
     const progress = e.distTraveled / e.maxDist;
     const arcHeight = Math.sin(progress * Math.PI);
     const scale = 1 + (ARC_PEAK_SCALE - 1) * arcHeight;
-    e.sprite.scale.set(scale, scale);
+    // Sized in pixels, not via scale.set — the sprite's scale is relative to its texture
+    // size, which differs between the 1x1 placeholder and the loaded item art.
+    e.sprite.width = PROJECTILE_SIZE * scale;
+    e.sprite.height = PROJECTILE_SIZE * scale;
     e.sprite.x = e.x - (PROJECTILE_SIZE * scale) / 2;
     e.sprite.y = e.y - (PROJECTILE_SIZE * scale) / 2;
 
@@ -429,11 +459,34 @@ export class ThrowableSystem {
       const shadowScale = 1 - arcHeight * 0.4;
       e.shadow.scale.set(shadowScale, shadowScale);
     }
+
+    this.moveDebugHitbox(e);
+  }
+
+  /**
+   * Places a throwable at a landing point that keeps its 8x8 box clear of solids,
+   * walking back along the throw ray a pixel at a time until nothing overlaps. Falls
+   * back to the original point if even the throw origin is blocked.
+   */
+  private settleAt(e: ThrowableEntity, x: number, y: number) {
+    e.x = x;
+    e.y = y;
+    if (!this.isBoxSolid(x, y, THROWABLE_WALL_CLEARANCE)) return;
+
+    const maxBackstep = Math.ceil(e.distTraveled);
+    for (let back = 1; back <= maxBackstep; back++) {
+      const bx = x - e.dirX * back;
+      const by = y - e.dirY * back;
+      if (!this.isBoxSolid(bx, by, THROWABLE_WALL_CLEARANCE)) {
+        e.x = bx;
+        e.y = by;
+        return;
+      }
+    }
   }
 
   /** Resets sprite scale and removes shadow on landing. */
   private landArc(e: ThrowableEntity) {
-    e.sprite.scale.set(1, 1);
     e.sprite.width = PROJECTILE_SIZE;
     e.sprite.height = PROJECTILE_SIZE;
     e.sprite.anchor.set(0.5, 0.5);
@@ -449,6 +502,7 @@ export class ThrowableSystem {
   private land(e: ThrowableEntity) {
     e.sprite.x = e.x;
     e.sprite.y = e.y;
+    this.moveDebugHitbox(e);
 
     this.dustSystem?.spawn(e.x, e.y);
 
@@ -626,6 +680,7 @@ export class ThrowableSystem {
       debugRuntime.deregister(e.debugCircle);
       e.debugCircle = null;
     }
+    this.clearDebugHitbox(e);
   }
 
   /** One damage tick of a molotov fire zone, hitting enemies and the player alike. */
@@ -709,6 +764,46 @@ export class ThrowableSystem {
     e.debugCircle = g;
   }
 
+  /**
+   * Whether the 8x8 hitbox centered on (x, y), grown by `padding` px on every side,
+   * overlaps anything solid. Corners are sampled because sub-tile colliders mean a
+   * center-point test can miss a wall the box is already inside.
+   */
+  private isBoxSolid(x: number, y: number, padding = 0): boolean {
+    const half = THROWABLE_HITBOX / 2 + padding;
+    return this.isSolidAt(x - half, y - half)
+      || this.isSolidAt(x + half, y - half)
+      || this.isSolidAt(x - half, y + half)
+      || this.isSolidAt(x + half, y + half)
+      || this.isSolidAt(x, y);
+  }
+
+  /** Cyan 8x8 outline showing the collision box; only drawn while the debug overlay is on. */
+  private showDebugHitbox(e: ThrowableEntity) {
+    const g = new Graphics();
+    g.rect(-THROWABLE_HITBOX / 2, -THROWABLE_HITBOX / 2, THROWABLE_HITBOX, THROWABLE_HITBOX);
+    g.stroke({ color: DEBUG_HITBOX_COLOR, width: 0.5, alpha: 0.7 });
+    g.x = e.x;
+    g.y = e.y;
+    g.visible = debugRuntime.overlayEnabled;
+    this.worldContainer.addChild(g);
+    debugRuntime.register(g);
+    e.debugHitbox = g;
+  }
+
+  private moveDebugHitbox(e: ThrowableEntity) {
+    if (!e.debugHitbox) return;
+    e.debugHitbox.x = e.x;
+    e.debugHitbox.y = e.y;
+  }
+
+  private clearDebugHitbox(e: ThrowableEntity) {
+    if (!e.debugHitbox) return;
+    this.worldContainer.removeChild(e.debugHitbox);
+    debugRuntime.deregister(e.debugHitbox);
+    e.debugHitbox = null;
+  }
+
   /** Whether a world point is blocked by a solid tile, the map edge, or an interactable. */
   private isSolidAt(x: number, y: number): boolean {
     const state = gameStore.getState();
@@ -734,6 +829,7 @@ export class ThrowableSystem {
     e.sprite.parent?.removeChild(e.sprite);
     if (e.shadow) { e.shadow.parent?.removeChild(e.shadow); }
     if (e.debugCircle) { this.worldContainer.removeChild(e.debugCircle); debugRuntime.deregister(e.debugCircle); }
+    this.clearDebugHitbox(e);
     this.entities.splice(index, 1);
   }
 }

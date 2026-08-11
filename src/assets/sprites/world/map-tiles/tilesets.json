@@ -110,7 +110,7 @@
       "firstgid": 3206,
       "solid": [3206],
       "overhead": true,
-      "tileCollider": { "x": 0, "y": 14, "width": 16, "height": 2 }
+      "tileCollider": { "x": 0, "y": 10, "width": 16, "height": 6 }
     },
     {
       "name": "dirt-rounded",

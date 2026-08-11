@@ -30,11 +30,21 @@ https://www.dafont.com/es/press-start.font
 
 https://layerlab.itch.io/gui-pro-minimal-game-light
 
+## Color Palletes
+
+https://lospec.com/palette-list/ink
+
 ### Pixel Art
 
 https://craftpix.net/product/tds-modern-pixel-game-kit/?srsltid=AfmBOorUx06O7YcvJRJQDew3QZ5dKjUXAAdI3nCZNwcrtvpUtQYYuWWz (Inspo)
 
-https://www.pixellab.ai (Character Creation)
+https://www.youtube.com/watch?v=2JCG4fCmeHk
+
+https://www.youtube.com/watch?v=LfTiws-0Vss&pp=ugUEEgJlbg%3D%3D
+
+## Tilesheets
+
+https://www.purezc.net/index.php?page=tiles&title=lttp&tags=Structure&sort=rating#
 
 ## Size Recommendation
 

@@ -96,6 +96,12 @@ export class PlayerSystem {
    */
   private rollCooldownTimer = 0;
   private rollCooldownBar!: Graphics;
+  /**
+   * Seconds left on the one-shot interact pose (opening a door, looting, handing a dog a
+   * bone). Purely cosmetic — it gates no gameplay, and anything that actually moves the
+   * player (walking, a roll) cuts it short so the pose never slides across the ground.
+   */
+  private interactTimer = 0;
   // Play-test debug logging — tracks the last logged pose so movement logs only
   // fire when the tile/direction actually changes, and "stopped" fires once.
   private debugLastTileX = NaN;
@@ -152,11 +158,28 @@ export class PlayerSystem {
     return this.currentDir;
   }
 
+  /**
+   * Plays the interact pose once, held for the sheet's own frame count so the animation
+   * never outlives its sequence. Callers are the systems that own an interaction the
+   * player visibly reaches for — opening containers and doors, picking loot up, taming a
+   * dog. Deliberately *not* wired to eating, attacking, or throwing.
+   */
+  playInteractAnimation() {
+    if (this.rolling) return;
+    const frames = this.animationSystem.getSet('interact')?.frameCounts['interact_down'] ?? 0;
+    if (frames === 0) return;
+    this.interactTimer = frames * FRAME_DURATION;
+    // play() ignores a re-request of the animation already running, so two interactions in
+    // a row would otherwise resume mid-sequence instead of restarting.
+    this.animationSystem.reset('player');
+  }
+
   async init(stage: Container) {
     await this.animationSystem.load('idle', `${DEFAULT_PLAYER_SPRITE_SHEET}idle.json`);
     await this.animationSystem.load('run', `${DEFAULT_PLAYER_SPRITE_SHEET}run.json`);
     await this.animationSystem.load('attack', `${DEFAULT_PLAYER_SPRITE_SHEET}attack.json`);
     await this.animationSystem.load('roll', `${DEFAULT_PLAYER_SPRITE_SHEET}roll.json`);
+    await this.loadInteractSet(DEFAULT_PLAYER_SPRITE_SHEET);
 
     // Hitbox dimensions are tuned in PLAYER_STATS; see that block for why the box is
     // inset from the 24x24 sprite frame. Offsets are scaled because they position the
@@ -305,6 +328,11 @@ export class PlayerSystem {
 
     const isMoving = resolved.x !== 0 || resolved.y !== 0;
 
+    // Moving or rolling out of an interaction drops the pose immediately.
+    if (this.interactTimer > 0) {
+      this.interactTimer = isMoving || this.rolling ? 0 : Math.max(0, this.interactTimer - dt);
+    }
+
     this.logDebugMovement(isMoving);
 
     if (isMoving) {
@@ -323,6 +351,8 @@ export class PlayerSystem {
     let animKey: string;
     if (this.rolling) {
       animKey = `roll_${lookupDir}`;
+    } else if (this.interactTimer > 0) {
+      animKey = `interact_${lookupDir}`;
     } else if (this.isAttacking && !isMoving) {
       animKey = `attack_${lookupDir}`;
     } else if (isMoving) {
@@ -500,8 +530,21 @@ export class PlayerSystem {
       this.animationSystem.load('run', `${basePath}run.json`),
       this.animationSystem.load('attack', `${basePath}attack.json`),
       this.animationSystem.load('roll', `${basePath}roll.json`),
+      this.loadInteractSet(basePath),
     ]).then(() => {
       this.loadingArmorSheet = false;
     });
+  }
+
+  /**
+   * Loads the interact set for a sprite sheet, falling back to the default body's sheet
+   * when that armor ships no `interact.json` (the ghillie suit's interact strip has a
+   * different row layout). Without the fallback the pose would silently go missing for
+   * that armor instead of just being un-armored for a few frames.
+   */
+  private loadInteractSet(basePath: string): Promise<void> {
+    return this.animationSystem.load('interact', `${basePath}interact.json`).catch(() =>
+      this.animationSystem.load('interact', `${DEFAULT_PLAYER_SPRITE_SHEET}interact.json`),
+    );
   }
 }

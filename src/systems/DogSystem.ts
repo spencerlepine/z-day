@@ -60,6 +60,8 @@ import { EnemySystem } from './EnemySystem';
 import { INTERACT_RADIUS } from './InteractableSystem';
 import { ItemSystem } from './ItemSystem';
 import { MapChunk, MapSystem } from './MapSystem';
+// Type-only, to stay clear of an import cycle through the systems that own the player.
+import type { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
 
 /** AnimationSystem set-name prefix for the dog's animation sets. */
@@ -112,6 +114,7 @@ export class DogSystem {
   private itemSystem: ItemSystem | null = null;
   private bloodSystem: BloodSystem | null = null;
   private damageNumbers: DamageNumberSystem | null = null;
+  private playerSystem: PlayerSystem | null = null;
   private targetMarker: DogTargetMarker;
   private nextId = 0;
   private assetsLoaded = false;
@@ -150,6 +153,11 @@ export class DogSystem {
   /** Needed so a dog's kill drops loot exactly as a player kill does. */
   setItemSystem(itemSystem: ItemSystem) {
     this.itemSystem = itemSystem;
+  }
+
+  /** Injected only to play the interact pose when the player hands over a bone. */
+  setPlayerSystem(playerSystem: PlayerSystem) {
+    this.playerSystem = playerSystem;
   }
 
   async init() {
@@ -443,6 +451,7 @@ export class DogSystem {
 
     dog.tamed = true;
     dog.saveId = saveId;
+    this.playerSystem?.playInteractAnimation();
     this.soundSystem.playAt(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY);
     debugRuntime.log(`[DEBUG] dog tamed: ${dog.id} (save:${saveId})`);
     return true;

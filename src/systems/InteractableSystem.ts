@@ -19,6 +19,8 @@ import { gameStore, MapObjectState } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
 import { isNearPlayer, reportObjectCounts } from './ObjectCulling';
 import { ItemSystem } from './ItemSystem';
+// Type-only: PlayerSystem imports this module, so a value import would close a cycle.
+import type { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
 import { spriteAtlas } from './SpriteAtlas';
 
@@ -60,6 +62,7 @@ export class InteractableSystem {
   private debugGraphics: Graphics | null = null;
   private textureCache = new Map<string, Texture>();
   private getFacing: (() => Direction) | null = null;
+  private playerSystem: PlayerSystem | null = null;
   private onDialog: ((pages: string[], image?: string) => void) | null = null;
   /** Tracks keyed interactables already auto-processed this proximity visit. */
   private autoInteracted = new Set<string>();
@@ -85,6 +88,11 @@ export class InteractableSystem {
   /** Supplies the player's facing, needed to gate `narrowInteract` objects. */
   setFacingGetter(fn: () => Direction) {
     this.getFacing = fn;
+  }
+
+  /** Injected only to play the interact pose on a use-key interaction. */
+  setPlayerSystem(system: PlayerSystem) {
+    this.playerSystem = system;
   }
 
   setOnDialog(cb: (pages: string[], image?: string) => void) {
@@ -296,6 +304,9 @@ export class InteractableSystem {
             continue;
           }
         }
+        // Only the use-key branch poses; the ATTACK branch above is a punch, which keeps
+        // its own attack animation.
+        this.playerSystem?.playInteractAnimation();
         this.damageToMinState(entry, def);
         return;
       } else if (def.interactAction === InteractAction.DIALOG && this.input.justPressed(Action.ATTACK)) {

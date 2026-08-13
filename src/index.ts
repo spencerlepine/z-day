@@ -270,11 +270,13 @@ async function bootGame() {
   await playerSystem.init(renderer.stage);
 
   playerSystem.setEnemySystem(enemySystem);
+  dogSystem.setPlayerSystem(playerSystem);
 
   const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem, lootLabelLayer);
   // Test hook: lets the perf harness drop loot at a known position to verify pickup.
   (window as unknown as { __itemSystem: ItemSystem }).__itemSystem = itemSystem;
   dogSystem.setItemSystem(itemSystem);
+  itemSystem.setPlayerSystem(playerSystem);
 
   const dialogUI = new DialogUI();
   screenManager.register(dialogUI);
@@ -283,6 +285,7 @@ async function bootGame() {
   interactableSystem.setCamera(camera);
   playerSystem.setInteractableSystem(interactableSystem);
   interactableSystem.setFacingGetter(() => playerSystem.getFacingDirection());
+  interactableSystem.setPlayerSystem(playerSystem);
   const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, interactableSystem, soundSystem);
   itemSystem.setInteractableSystem(interactableSystem);
   itemSystem.setPlacingSystem(placingSystem);

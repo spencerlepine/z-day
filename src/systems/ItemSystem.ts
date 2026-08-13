@@ -27,6 +27,9 @@ import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
 import { isNearPlayer, playerCenter, reportObjectCounts } from './ObjectCulling';
 import { PlacingSystem } from './PlacingSystem';
+// Type-only: PlayerSystem reaches this module through InteractableSystem, so a value
+// import would risk closing a cycle.
+import type { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
 import { spriteAtlas } from './SpriteAtlas';
 
@@ -108,6 +111,7 @@ export class ItemSystem {
   private textureCache = new Map<string, Texture>();
   private interactableSystem: InteractableSystem | null = null;
   private placingSystem: PlacingSystem | null = null;
+  private playerSystem: PlayerSystem | null = null;
 
   constructor(worldContainer: Container, mapSystem: MapSystem, input: Input, soundSystem: SoundSystem, labelLayer: Container) {
     this.worldContainer = worldContainer;
@@ -119,6 +123,8 @@ export class ItemSystem {
 
   setInteractableSystem(sys: InteractableSystem) { this.interactableSystem = sys; }
   setPlacingSystem(sys: PlacingSystem) { this.placingSystem = sys; }
+  /** Injected only to play the interact pose when loot is picked up. */
+  setPlayerSystem(sys: PlayerSystem) { this.playerSystem = sys; }
   get didPickupThisFrame() { return this._didPickupThisFrame; }
 
   /**
@@ -314,6 +320,7 @@ export class ItemSystem {
       this.removeItemDisplay(closest);
       this.groundItems.splice(this.groundItems.indexOf(closest), 1);
       this.soundSystem.play(PICKUP_SOUND);
+      this.playerSystem?.playInteractAnimation();
       const updatedState = gameStore.getState();
       if (updatedState.equippedSlots[updatedState.activeSlotIndex] === null) {
         updatedState.equipToSlot(closest.itemId);

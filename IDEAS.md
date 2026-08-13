@@ -1,3 +1,12 @@
+## Animation
+
+Idle
+Walk
+Interact
+Roll (TODO)
+Attack
+Shoot (TODO)
+
 ## Ideas
 
 - Variation door keys (new sprites, digital key card looking..)

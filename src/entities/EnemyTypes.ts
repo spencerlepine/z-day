@@ -163,6 +163,28 @@ export interface EnemyTypeDef {
   passivePauseDuration?: number;
 }
 
+/**
+ * AnimationSystem set-name prefix for an enemy type's animation sets, derived from the
+ * last segment of its `sprite` folder — `/sprites/entities/enemy/bloater/` becomes
+ * `enemy_bloater_`.
+ *
+ * Derived rather than declared so it cannot fall out of sync with the folder the art
+ * actually lives in. It previously *was* a hand-written string match against
+ * `characters/enemy/<name>`, and when that folder was renamed to `entities/` every type
+ * silently fell through to the shambler's animations. Two enemy types may legitimately
+ * share one folder (the sprinter reuses the shambler's art), which is why the prefix is
+ * keyed on the folder and not on the EnemyType.
+ */
+export function enemyAnimPrefix(spritePath: string): string {
+  const folder = spritePath.replace(/\/+$/, '').split('/').pop() ?? '';
+  return `enemy_${folder}_`;
+}
+
+/** Every distinct sprite folder across all enemy types, for bulk animation loading. */
+export function enemySpriteFolders(): string[] {
+  return [...new Set(Object.values(ENEMY_TYPES).map((def) => def.sprite))];
+}
+
 export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
   [EnemyType.SHAMBLER]: {
     sprite: '/sprites/entities/enemy/shambler/',

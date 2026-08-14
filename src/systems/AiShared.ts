@@ -11,7 +11,6 @@
 import { findPath } from '../components/Pathfinding';
 import { AABB, Physics } from '../components/Physics';
 import { TILE_SIZE } from '../constants';
-import { Direction } from '../entities/Enemy';
 import { MapChunk, MapSystem } from './MapSystem';
 
 /**
@@ -131,22 +130,12 @@ export function moveWithCollision(
   agent.y += resolved.y;
 }
 
-/** Faces an entity along its dominant axis of travel. */
-export function facingFromVelocity(nx: number, ny: number): Direction {
-  if (Math.abs(nx) > Math.abs(ny)) {
-    return nx > 0 ? Direction.RIGHT : Direction.LEFT;
-  }
-  return ny > 0 ? Direction.DOWN : Direction.UP;
-}
-
-/** Flips a sprite horizontally for left-facing entities (no dedicated left art). */
-export function applyDirectionalMirror(
-  sprite: { scale: { x: number }; anchor: { x: number } },
-  direction: Direction,
-) {
-  sprite.scale.x = direction === Direction.LEFT ? -1 : 1;
-  sprite.anchor.x = direction === Direction.LEFT ? 1 : 0;
-}
+/**
+ * Facing helpers now live in `entities/Direction.ts` alongside the enum, since the
+ * player needs them too and it is not an AI agent. Re-exported here so the AI systems
+ * can keep taking all their movement helpers from one import.
+ */
+export { applyDirectionalMirror, facingFromVelocity } from '../entities/Direction';
 
 /** Every walkable tile in the chunk, excluding tiles occupied by interactables. */
 export function getOpenTiles(mapSystem: MapSystem, chunk: MapChunk): { col: number; row: number }[] {

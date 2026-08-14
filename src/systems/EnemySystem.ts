@@ -36,6 +36,8 @@ import {
   Difficulty,
   ENEMY_AI_CONFIG,
   ENEMY_TYPES,
+  enemyAnimPrefix,
+  enemySpriteFolders,
   EnemyGrenadeConfig,
   EnemyType,
   MAX_ENEMY_COUNT,
@@ -109,12 +111,8 @@ const FLEE_STUCK_MIN_TRAVEL = 1;
 /** Fraction of an intended shuffle step that must land, else the shuffle is called blocked. */
 const REPOSITION_BLOCKED_FRACTION = 0.5;
 
-/** Maps an enemy type's sprite folder to its AnimationSystem set-name prefix. */
-function getAnimPrefix(spritePath: string): string {
-  if (spritePath.includes('characters/enemy/bloater')) return 'enemy_bloater_';
-  if (spritePath.includes('characters/enemy/revenant')) return 'enemy_revenant_';
-  return 'enemy_shambler_';
-}
+/** The four animations every enemy sprite folder ships, as `<folder><name>.json`. */
+const ENEMY_ANIMATIONS = ['idle', 'run', 'attack', 'spawn'] as const;
 
 export class EnemySystem {
   private enemies: Enemy[] = [];
@@ -181,19 +179,18 @@ export class EnemySystem {
     }
   }
 
+  /**
+   * Loads every animation set for every distinct enemy sprite folder. Driven off
+   * ENEMY_TYPES rather than a hand-written list, so registering a new enemy type needs
+   * no change here — its art is picked up from its own `sprite` field.
+   */
   async init() {
-    await this.animationSystem.load('enemy_shambler_idle', '/sprites/entities/enemy/shambler/idle.json');
-    await this.animationSystem.load('enemy_shambler_run', '/sprites/entities/enemy/shambler/run.json');
-    await this.animationSystem.load('enemy_shambler_attack', '/sprites/entities/enemy/shambler/attack.json');
-    await this.animationSystem.load('enemy_shambler_spawn', '/sprites/entities/enemy/shambler/spawn.json');
-    await this.animationSystem.load('enemy_bloater_idle', '/sprites/entities/enemy/bloater/idle.json');
-    await this.animationSystem.load('enemy_bloater_run', '/sprites/entities/enemy/bloater/run.json');
-    await this.animationSystem.load('enemy_bloater_attack', '/sprites/entities/enemy/bloater/attack.json');
-    await this.animationSystem.load('enemy_bloater_spawn', '/sprites/entities/enemy/bloater/spawn.json');
-    await this.animationSystem.load('enemy_revenant_idle', '/sprites/entities/enemy/revenant/idle.json');
-    await this.animationSystem.load('enemy_revenant_run', '/sprites/entities/enemy/revenant/run.json');
-    await this.animationSystem.load('enemy_revenant_attack', '/sprites/entities/enemy/revenant/attack.json');
-    await this.animationSystem.load('enemy_revenant_spawn', '/sprites/entities/enemy/revenant/spawn.json');
+    for (const folder of enemySpriteFolders()) {
+      const prefix = enemyAnimPrefix(folder);
+      for (const anim of ENEMY_ANIMATIONS) {
+        await this.animationSystem.load(`${prefix}${anim}`, `${folder}${anim}.json`);
+      }
+    }
     this.assetsLoaded = true;
   }
 
@@ -263,7 +260,7 @@ export class EnemySystem {
     const id = `enemy_${this.nextId++}`;
     const enemy = new Enemy(id, typeName, typeDef, col * TILE_SIZE, row * TILE_SIZE);
 
-    const prefix = getAnimPrefix(typeDef.sprite);
+    const prefix = enemyAnimPrefix(typeDef.sprite);
     const initialTex = this.animationSystem.getSet(`${prefix}spawn`)?.textures['spawn_down_0'];
     if (initialTex) {
       enemy.sprite = new Sprite(initialTex);
@@ -365,7 +362,6 @@ export class EnemySystem {
     const playerState = gameStore.getState();
     const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
-    const currentChunk = this.mapSystem.getChunk(playerState.currentMap);
     // Only the dynamic (interactable) colliders are threaded through AI. Static tile
     // colliders are queried per-enemy in moveWithCollision via a broadphase, so we no
     // longer hand every enemy the full ~600-tile list each frame.
@@ -965,7 +961,7 @@ export class EnemySystem {
    * here, since left reuses the mirrored right-facing art.
    */
   private playDirectionalAnimation(enemy: Enemy, animation: string, dt: number) {
-    const prefix = getAnimPrefix(enemy.typeDef.sprite);
+    const prefix = enemyAnimPrefix(enemy.typeDef.sprite);
     const lookupDir = enemy.direction === Direction.LEFT ? Direction.RIGHT : enemy.direction;
     this.animationSystem.play(enemy.id, `${animation}_${lookupDir}`, `${prefix}${animation}`);
     const tex = this.animationSystem.update(enemy.id, dt);

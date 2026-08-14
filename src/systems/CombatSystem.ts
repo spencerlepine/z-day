@@ -18,6 +18,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { Action, Input } from '../components/Input';
 import { debugRuntime, TILE_SIZE } from '../constants';
+import { angleFromDirection, Direction } from '../entities/Direction';
 import { Enemy, EnemyState } from '../entities/Enemy';
 import { ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../entities/ItemRegistry';
 import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
@@ -278,8 +279,8 @@ export class CombatSystem {
       const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
       const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
       const rangeTiles = isRanged
-        ? ((def!.metadata!._detectionRange as number) ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE)
-        : ((def!.metadata!._throwRange as number) ?? DEFAULT_THROW_RANGE_TILES);
+        ? (def!.metadata!._detectionRange ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE)
+        : (def!.metadata!._throwRange ?? DEFAULT_THROW_RANGE_TILES);
       const rangePx = rangeTiles * TILE_SIZE;
 
       this.debugRangeCircle!.clear();
@@ -333,7 +334,7 @@ export class CombatSystem {
   private performMeleeAttack(def: typeof ITEM_REGISTRY[string] | null) {
     this.isAttacking = true;
     this.attackAnimTimer = 0;
-    this.attackCooldownTimer = (def?.metadata?.attackCooldown as number) ?? PLAYER_STATS.attackCooldown;
+    this.attackCooldownTimer = def?.metadata?.attackCooldown ?? PLAYER_STATS.attackCooldown;
     this.soundSystem.play(PLAYER_SOUNDS.attackSound);
 
     const state = gameStore.getState();
@@ -341,10 +342,10 @@ export class CombatSystem {
     let damage = baseDamage;
     let isCrit = false;
 
-    const critChance = def?.metadata?._critChance as number | undefined;
+    const critChance = def?.metadata?._critChance;
     if (critChance && Math.random() < critChance) {
       isCrit = true;
-      damage = Math.round(baseDamage * ((def!.metadata!._critMultiplier as number) ?? 1.5));
+      damage = Math.round(baseDamage * (def!.metadata!._critMultiplier ?? 1.5));
     }
     this.lastMeleeWasCrit = isCrit;
 
@@ -383,9 +384,9 @@ export class CombatSystem {
    */
   private performRangedAttack(weaponId: string, def: typeof ITEM_REGISTRY[string]) {
     const meta = def.metadata!;
-    const ammoCost = meta._ammoCost as number;
-    const ammoType = meta._ammoType as string;
-    const cooldown = (meta.attackCooldown as number) ?? PLAYER_STATS.attackCooldown;
+    const ammoCost = meta._ammoCost!;
+    const ammoType = meta._ammoType!;
+    const cooldown = meta.attackCooldown ?? PLAYER_STATS.attackCooldown;
 
     this.attackCooldownTimer = cooldown;
 
@@ -401,16 +402,16 @@ export class CombatSystem {
     // less than the full cost, fire the last shot(s) and consume what's left.
     state.removeFromInventory(ammoType, Math.min(ammoCost, ammoCount));
 
-    this.soundSystem.play(meta._fireSound as string | null);
+    this.soundSystem.play(meta._fireSound ?? null);
 
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
 
-    const detectionRangePx = ((meta._detectionRange as number) ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE) * TILE_SIZE;
+    const detectionRangePx = (meta._detectionRange ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE) * TILE_SIZE;
     const dir = this.getFireDirection(playerCX, playerCY, detectionRangePx);
-    const maxRangePx = (meta._maxRange as number) === Infinity ? UNLIMITED_RANGE_PX : (meta._maxRange as number) * TILE_SIZE;
-    const impactRadiusPx = (meta._impactRadius as number) * TILE_SIZE;
-    const damage = meta.attackStat as number;
+    const maxRangePx = meta._maxRange === Infinity ? UNLIMITED_RANGE_PX : meta._maxRange! * TILE_SIZE;
+    const impactRadiusPx = meta._impactRadius! * TILE_SIZE;
+    const damage = meta.attackStat!;
     const piercing = weaponId === ItemId.SHOTGUN;
 
     this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, piercing);
@@ -424,7 +425,7 @@ export class CombatSystem {
     if (!this.throwableSystem) return;
 
     const meta = def.metadata!;
-    const cooldown = (meta.attackCooldown as number) ?? DEFAULT_THROWABLE_COOLDOWN;
+    const cooldown = meta.attackCooldown ?? DEFAULT_THROWABLE_COOLDOWN;
     this.attackCooldownTimer = cooldown;
     this.isAttacking = true;
     this.attackAnimTimer = 0;
@@ -442,14 +443,14 @@ export class CombatSystem {
     const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
     const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
 
-    const throwType = meta._throwType as string;
+    const throwType = meta._throwType;
 
     if (throwType === ThrowType.C4) {
       this.throwableSystem.placeC4(playerCX, playerCY, { ...meta, _sprite: def.sprite });
       return;
     }
 
-    const target = this.getThrowTarget(playerCX, playerCY, (meta._throwRange as number) ?? DEFAULT_THROW_RANGE_TILES);
+    const target = this.getThrowTarget(playerCX, playerCY, meta._throwRange ?? DEFAULT_THROW_RANGE_TILES);
     const enrichedMeta = { ...meta, _sprite: def.sprite };
 
     if (throwType === ThrowType.GRENADE) {
@@ -570,8 +571,8 @@ export class CombatSystem {
     const weaponType = meta?._weaponType;
 
     if (weaponType === WeaponType.RANGED) {
-      const aimTiles = (meta!._detectionRange as number) ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE;
-      const maxRange = meta!._maxRange as number;
+      const aimTiles = meta!._detectionRange ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE;
+      const maxRange = meta!._maxRange;
       // An unbounded `_maxRange` means the ray is only limited by the auto-aim radius.
       const reachTiles = maxRange === Infinity || maxRange === undefined ? aimTiles : maxRange;
       return { radius: Math.min(aimTiles, reachTiles) * TILE_SIZE, requireLineOfSight: true };
@@ -579,10 +580,10 @@ export class CombatSystem {
 
     if (weaponType === WeaponType.THROWABLE) {
       // C4 is placed at the player's feet rather than aimed, so it has no target.
-      if ((meta!._throwType as string) === ThrowType.C4) {
+      if (meta!._throwType === ThrowType.C4) {
         return { radius: 0, requireLineOfSight: false };
       }
-      const throwTiles = (meta!._throwRange as number) ?? DEFAULT_THROW_RANGE_TILES;
+      const throwTiles = meta!._throwRange ?? DEFAULT_THROW_RANGE_TILES;
       return {
         radius: Math.min(DEFAULT_DETECTION_RADIUS, throwTiles * TILE_SIZE),
         requireLineOfSight: true,
@@ -649,8 +650,8 @@ export class CombatSystem {
       return { x: closestEnemy.centerX, y: closestEnemy.centerY };
     }
 
-    const facing = this.playerSystem?.getFacingDirection() ?? 'down';
-    const baseAngle = facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : facing === 'left' ? Math.PI : 0;
+    const facing = this.playerSystem?.getFacingDirection() ?? Direction.DOWN;
+    const baseAngle = angleFromDirection(facing);
     const offset = (Math.random() - 0.5) * (THROW_SPREAD_DEGREES / 180) * Math.PI;
     const angle = baseAngle + offset;
     return {
@@ -676,8 +677,8 @@ export class CombatSystem {
       return { x: Math.cos(angle), y: Math.sin(angle) };
     }
 
-    const facing = this.playerSystem?.getFacingDirection() ?? 'down';
-    const baseAngle = facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : facing === 'left' ? Math.PI : 0;
+    const facing = this.playerSystem?.getFacingDirection() ?? Direction.DOWN;
+    const baseAngle = angleFromDirection(facing);
     const spread = (Math.random() - 0.5) * (BLIND_FIRE_SPREAD_DEGREES / 180) * Math.PI;
     const angle = baseAngle + spread;
     return { x: Math.cos(angle), y: Math.sin(angle) };

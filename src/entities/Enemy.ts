@@ -7,6 +7,7 @@
  */
 import { ColorMatrixFilter, Graphics, Sprite } from 'pixi.js';
 import { HEALTH_BAR_VISIBLE_DURATION } from '../constants';
+import { Direction as DirectionEnum } from './Direction';
 import { ENEMY_AI_CONFIG, EnemyType, EnemyTypeDef } from './EnemyTypes';
 
 export enum EnemyState {
@@ -18,13 +19,12 @@ export enum EnemyState {
   FLEE = 'flee',
 }
 
-/** Facing used to pick an animation row. Left reuses the right-facing art mirrored. */
-export enum Direction {
-  DOWN = 'down',
-  UP = 'up',
-  LEFT = 'left',
-  RIGHT = 'right',
-}
+/**
+ * Re-exported so the many modules that import `Direction` from here keep working; the
+ * enum and its geometry helpers now live in `Direction.ts`, since the player, dog, and
+ * interactables all need them and none of them are enemies.
+ */
+export { Direction } from './Direction';
 
 export class Enemy {
   id: string;
@@ -34,7 +34,7 @@ export class Enemy {
   y: number;
   health: number;
   state: EnemyState = EnemyState.SPAWNING;
-  direction: Direction = Direction.DOWN;
+  direction: DirectionEnum = DirectionEnum.DOWN;
   sprite!: Sprite;
   debugBox: Graphics | null = null;
   debugRadius: Graphics | null = null;

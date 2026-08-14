@@ -103,6 +103,107 @@ export enum EquipType {
  * inventory stat panel; unprefixed keys (`attackStat`, `healAmount`, …) are shown
  * to the player.
  */
+/**
+ * Every property an item may declare beyond its identity.
+ *
+ * Fully enumerated on purpose: there is deliberately **no index signature**. These keys
+ * are read all over the combat, throwable, placing, and camouflage systems, and while
+ * this was `[key: string]: any` every one of those reads needed an `as number` cast that
+ * the compiler could not check — a typo in a key name, or a tier that forgot to declare
+ * `_detectionRange`, produced `undefined` at runtime rather than an error at build time.
+ * Adding a new item property means adding it here first, which is the intended friction.
+ *
+ * Keys prefixed with `_` are engine-internal and hidden from the inventory stat panel;
+ * unprefixed keys (`attackStat`, `healAmount`, …) are shown to the player. That prefix
+ * is load-bearing — see the `visibleEntries` filter in InventoryMenu.
+ */
+export interface ItemMetadata {
+  // --- Player-visible stats ---
+  attackStat?: number;
+  healAmount?: number;
+  /** Seconds between attacks with this weapon. Falls back to PLAYER_STATS.attackCooldown. */
+  attackCooldown?: number;
+  /**
+   * Stat multipliers applied while the item is worn — 1.5 is +50%, 0.8 is -20%.
+   * Read through `getStatMultiplier` rather than directly, so the "absent means 1"
+   * rule lives in one place. Unprefixed, so the inventory detail panel lists them.
+   */
+  speedMultiplier?: number;
+  healthMultiplier?: number;
+  attackMultiplier?: number;
+
+  // --- Identity / presentation ---
+  _rarity?: Rarity;
+  /** Display name override used by the rarity-variant helpers. */
+  _name?: string;
+  /** SpriteAtlas frame name, shared across an item's rarity tiers. */
+  _sprite?: string;
+  _consumeSound?: string;
+  /** Set on items whose art has been through the sprite pipeline. Non-functional. */
+  _migrationStatus?: string;
+
+  // --- Weapons, all ranges in tiles ---
+  _weaponType?: WeaponType;
+  _ammoType?: ItemId;
+  _ammoCost?: number;
+  _fireSound?: string;
+  /** How far the hitscan ray travels. `Infinity` means it stops only at a wall. */
+  _maxRange?: number;
+  /** Radius around the ray path within which an enemy is hit. */
+  _impactRadius?: number;
+  /** Auto-aim radius — deliberately wider than `_maxRange`. See getEngagementRange. */
+  _detectionRange?: number;
+  _critChance?: number;
+  _critMultiplier?: number;
+
+  // --- Throwables ---
+  _throwType?: ThrowType;
+  _throwRange?: number;
+  _throwSpeed?: number;
+  _blastRadius?: number;
+  _fuseTimer?: number;
+  /** Seconds a placed C4 charge waits before it can detonate. */
+  _armDelay?: number;
+  _burnRadius?: number;
+  _burnDuration?: number;
+  _burnTickRate?: number;
+
+  // --- Equipment & worn effects ---
+  _equipType?: EquipType;
+  /** Inventory slot count granted by a backpack. See getInventorySlots in gameStore. */
+  inventorySize?: number;
+  /**
+   * Fraction of incoming damage this armor absorbs (0.3 = -30%).
+   *
+   * DECLARED BUT NOT YET IMPLEMENTED — the chem suit and body armor both set it, but
+   * nothing reads it, so it currently has no effect. Wiring it up means applying it
+   * inside `modifyHealth` in gameStore, which is the single point all damage passes
+   * through. Typed here rather than left untyped so the gap is visible.
+   */
+  damageReduction?: number;
+  /**
+   * DECLARED BUT NOT YET IMPLEMENTED — set by the chem suit; nothing reads it. Intended
+   * to make the wearer immune to a poison/gas damage source that doesn't exist yet.
+   */
+  poisonImmunity?: boolean;
+  /**
+   * @deprecated Superseded by `healthMultiplier`. No item declares this any more, and
+   * because metadata is always read from ITEM_REGISTRY (never persisted in a save) the
+   * fallback that reads it in `getMaxHealth` can no longer fire. Kept typed so that
+   * dead branch is traceable rather than mysterious.
+   */
+  healthBoost?: number;
+  /** Sprite-sheet folder the player wears while this armor is equipped. */
+  _armorSpriteSheet?: string;
+  /** Enemy types this item hides the player from while worn. See PlayerCamouflage.ts. */
+  _camouflageFrom?: EnemyType[];
+
+  // --- World placement ---
+  /** Placeable in the world via PlacingSystem (barbwire, traps). */
+  _placeable?: boolean;
+  _fuelCost?: number;
+}
+
 export interface ItemDef {
   id: string;
   name: string;
@@ -112,25 +213,7 @@ export interface ItemDef {
   consumable: boolean;
   stackable: boolean;
   maxStack: number;
-  metadata?: {
-    _rarity?: Rarity;
-    attackStat?: number;
-    healAmount?: number;
-    _consumeSound?: string;
-    _ammoType?: string;
-    _fuelCost?: number;
-    /** Enemy types this item hides the player from while worn. See PlayerCamouflage.ts. */
-    _camouflageFrom?: EnemyType[];
-    /**
-     * Stat multipliers applied while the item is worn — 1.5 is +50%, 0.8 is -20%.
-     * Read through `getStatMultiplier` rather than directly, so the "absent means 1"
-     * rule lives in one place. Unprefixed, so the inventory detail panel lists them.
-     */
-    speedMultiplier?: number;
-    healthMultiplier?: number;
-    attackMultiplier?: number;
-    [key: string]: any;
-  };
+  metadata?: ItemMetadata;
 }
 
 export interface LootDrop {

@@ -12,7 +12,7 @@ import { Camera } from '../components/Camera';
 import { Action, Input } from '../components/Input';
 import { AABB } from '../components/Physics';
 import { debugRuntime, TILE_SIZE } from '../constants';
-import { Direction } from '../entities/Enemy';
+import { Direction, vectorFromDirection } from '../entities/Direction';
 import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
@@ -100,40 +100,76 @@ export class InteractableSystem {
     this.onDialog = cb;
   }
 
-  /** Returns true if the player is within interact range of an ATTACK-action interactable. */
-  isPlayerNearAttackInteractable(): boolean {
-    const state = gameStore.getState();
-    const playerCX = player.centerX;
-    const playerCY = player.centerY;
+  /**
+   * Centre of an interactable in world pixels. Placement is by tile, so this is derived
+   * rather than stored.
+   */
+  private objectCenter(instance: MapInteractable): { x: number; y: number } {
+    return {
+      x: instance.x * TILE_SIZE + TILE_SIZE / 2,
+      y: instance.y * TILE_SIZE + TILE_SIZE / 2,
+    };
+  }
 
+  /**
+   * How close the player must be to interact with this object.
+   *
+   * Three tiers, and which one applies is a property of the definition, not the caller:
+   * `narrowInteract` objects use the tightest radius (signs, gates — things you shouldn't
+   * trigger from beside them), ATTACK objects use the player's own swing reach so punching a
+   * crate matches punching an enemy, and everything else uses the default interact reach.
+   */
+  private interactRadius(def: InteractableDef): number {
+    if (def.narrowInteract) return NARROW_INTERACT_RADIUS;
+    if (def.interactAction === InteractAction.ATTACK) return PLAYER_STATS.attackRadius * TILE_SIZE;
+    return INTERACT_RADIUS;
+  }
+
+  /**
+   * Whether the player is close enough to this object to interact with it, and — for a
+   * `narrowInteract` object — actually facing it.
+   *
+   * **The single definition of "in range" for interactables.** This test was previously
+   * written out five times in this file (the attack-proximity check, the keyed auto-unlock
+   * loop, the main interaction loop, the key-hint resolver, and the auto-equip resolver),
+   * each re-deriving the radius tier and re-computing the facing dot product. Five copies of
+   * a reach rule means the prompt the HUD shows and the action a key press performs could
+   * disagree, which is exactly the bug class this removes.
+   */
+  private isInReach(instance: MapInteractable, def: InteractableDef): boolean {
+    const center = this.objectCenter(instance);
+    const dx = center.x - player.centerX;
+    const dy = center.y - player.centerY;
+
+    if (Math.sqrt(dx * dx + dy * dy) > this.interactRadius(def)) return false;
+
+    if (def.narrowInteract && this.getFacing) {
+      // Positive dot product means the object lies ahead of the player, not behind.
+      const facing = vectorFromDirection(this.getFacing());
+      if (dx * facing.x + dy * facing.y <= 0) return false;
+    }
+    return true;
+  }
+
+  /**
+   * Every still-intact interactable currently within the player's reach, paired with its
+   * definition. Callers add their own predicate (has a hint label, requires a tool, …)
+   * rather than repeating the proximity test.
+   */
+  private *intactInReach(): Generator<{ entry: ActiveInteractable; def: InteractableDef }> {
     for (const entry of this.active) {
       if (entry.state !== MapObjectState.INTACT) continue;
       const def = INTERACTABLE_DEFS[entry.instance.type];
-      if (def.interactAction !== InteractAction.ATTACK && def.interactAction !== InteractAction.DIALOG) continue;
+      if (!def) continue;
+      if (!this.isInReach(entry.instance, def)) continue;
+      yield { entry, def };
+    }
+  }
 
-      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
-      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
-      const dx = entityCX - playerCX;
-      const dy = entityCY - playerCY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      const radius = def.narrowInteract
-        ? NARROW_INTERACT_RADIUS
-        : def.interactAction === InteractAction.ATTACK
-          ? PLAYER_STATS.attackRadius * TILE_SIZE
-          : INTERACT_RADIUS;
-
-      if (dist > radius) continue;
-
-      if (def.narrowInteract && this.getFacing) {
-        const facing = this.getFacing();
-        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
-        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
-        const dot = dx * facingDx + dy * facingDy;
-        if (dot <= 0) continue;
-      }
-
-      return true;
+  /** Returns true if the player is within interact range of an ATTACK-action interactable. */
+  isPlayerNearAttackInteractable(): boolean {
+    for (const { def } of this.intactInReach()) {
+      if (def.interactAction === InteractAction.ATTACK || def.interactAction === InteractAction.DIALOG) return true;
     }
     return false;
   }
@@ -214,7 +250,9 @@ export class InteractableSystem {
     }
     reportObjectCounts('interactables', visibleCount, this.active.length);
 
-    // Auto-unlock keyed CONSUME interactables on proximity
+    // Auto-unlock keyed CONSUME interactables on proximity. This loop can't use
+    // `intactInReach`, because it needs the out-of-range case too — leaving range is what
+    // re-arms the object for the next approach.
     for (const entry of this.active) {
       if (entry.state !== MapObjectState.INTACT) continue;
       const def = INTERACTABLE_DEFS[entry.instance.type];
@@ -222,25 +260,10 @@ export class InteractableSystem {
       const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
       if (!requiresKey) continue;
 
-      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
-      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
-      const dx = entityCX - playerCX;
-      const dy = entityCY - playerCY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      const radius = def.narrowInteract ? NARROW_INTERACT_RADIUS : INTERACT_RADIUS;
-      if (dist > radius) {
+      if (!this.isInReach(entry.instance, def)) {
         // Player left range — allow re-trigger on next approach
         this.autoInteracted.delete(entry.instance.id);
         continue;
-      }
-
-      if (def.narrowInteract && this.getFacing) {
-        const facing = this.getFacing();
-        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
-        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
-        const dot = dx * facingDx + dy * facingDy;
-        if (dot <= 0) continue;
       }
 
       if (this.autoInteracted.has(entry.instance.id)) continue;
@@ -256,34 +279,8 @@ export class InteractableSystem {
       }
     }
 
-    for (const entry of this.active) {
-      if (entry.state !== MapObjectState.INTACT) continue;
-
-      const def = INTERACTABLE_DEFS[entry.instance.type];
+    for (const { entry, def } of this.intactInReach()) {
       if (!def.interactAction) continue;
-
-      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
-      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
-      const dx = entityCX - playerCX;
-      const dy = entityCY - playerCY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      const radius = def.narrowInteract
-        ? NARROW_INTERACT_RADIUS
-        : def.interactAction === InteractAction.ATTACK
-          ? PLAYER_STATS.attackRadius * TILE_SIZE
-          : INTERACT_RADIUS;
-
-      if (dist > radius) continue;
-
-      if (def.narrowInteract && this.getFacing) {
-        const facing = this.getFacing();
-        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
-        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
-        // Positive dot product means the object lies ahead of the player, not behind.
-        const dot = dx * facingDx + dy * facingDy;
-        if (dot <= 0) continue;
-      }
 
       if (def.interactAction === InteractAction.ATTACK && this.input.justPressed(Action.ATTACK)) {
         if (def.requiresInventory && !this.hasRequiredItem(state, def)) {
@@ -373,10 +370,9 @@ export class InteractableSystem {
       if (entry.state === MapObjectState.DESTROYED) continue;
       const def = INTERACTABLE_DEFS[entry.instance.type];
 
-      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
-      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
-      const dx = entityCX - explosionX;
-      const dy = entityCY - explosionY;
+      const center = this.objectCenter(entry.instance);
+      const dx = center.x - explosionX;
+      const dy = center.y - explosionY;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist > blastRadius) continue;
 
@@ -412,12 +408,11 @@ export class InteractableSystem {
     }
 
     if (prevState === MapObjectState.INTACT && newState !== MapObjectState.INTACT && def.lootTable) {
-      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
-      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
+      const center = this.objectCenter(entry.instance);
       for (const loot of def.lootTable) {
         if (Math.random() < loot.chance) {
           const qty = Math.floor(Math.random() * (loot.maxQuantity - loot.minQuantity + 1)) + loot.minQuantity;
-          this.itemSystem.spawnDrop(loot.itemId, qty, entityCX, entityCY);
+          this.itemSystem.spawnDrop(loot.itemId, qty, center.x, center.y);
         }
       }
     }
@@ -428,37 +423,8 @@ export class InteractableSystem {
    * Used by the HUD to show contextual key hints.
    */
   getPlayerProximityHint(): { action: Action; label: string } | null {
-    const state = gameStore.getState();
-    const playerCX = player.centerX;
-    const playerCY = player.centerY;
-
-    for (const entry of this.active) {
-      if (entry.state !== MapObjectState.INTACT) continue;
-      const def = INTERACTABLE_DEFS[entry.instance.type];
+    for (const { def } of this.intactInReach()) {
       if (!def.interactAction || !def.hintLabel) continue;
-
-      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
-      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
-      const dx = entityCX - playerCX;
-      const dy = entityCY - playerCY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      const radius = def.narrowInteract
-        ? NARROW_INTERACT_RADIUS
-        : def.interactAction === InteractAction.ATTACK
-          ? PLAYER_STATS.attackRadius * TILE_SIZE
-          : INTERACT_RADIUS;
-
-      if (dist > radius) continue;
-
-      if (def.narrowInteract && this.getFacing) {
-        const facing = this.getFacing();
-        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
-        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
-        const dot = dx * facingDx + dy * facingDy;
-        if (dot <= 0) continue;
-      }
-
       const action = def.interactAction === InteractAction.CONSUME ? Action.CONSUME : Action.ATTACK;
       return { action, label: def.hintLabel };
     }
@@ -471,42 +437,12 @@ export class InteractableSystem {
    */
   getAutoEquipRequirement(): string | null {
     const state = gameStore.getState();
-    const playerCX = player.centerX;
-    const playerCY = player.centerY;
 
-    for (const entry of this.active) {
-      if (entry.state !== MapObjectState.INTACT) continue;
-      const def = INTERACTABLE_DEFS[entry.instance.type];
+    for (const { def } of this.intactInReach()) {
       if (!def.requiresEquipped || !def.requiresInventory) continue;
-
-      const entityCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
-      const entityCY = entry.instance.y * TILE_SIZE + TILE_SIZE / 2;
-      const dx = entityCX - playerCX;
-      const dy = entityCY - playerCY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      const radius = def.narrowInteract
-        ? NARROW_INTERACT_RADIUS
-        : def.interactAction === InteractAction.ATTACK
-          ? PLAYER_STATS.attackRadius * TILE_SIZE
-          : INTERACT_RADIUS;
-
-      if (dist > radius) continue;
-
-      if (def.narrowInteract && this.getFacing) {
-        const facing = this.getFacing();
-        const facingDx = facing === Direction.LEFT ? -1 : facing === Direction.RIGHT ? 1 : 0;
-        const facingDy = facing === Direction.UP ? -1 : facing === Direction.DOWN ? 1 : 0;
-        const dot = dx * facingDx + dy * facingDy;
-        if (dot <= 0) continue;
-      }
-
-      const requiredId = def.requiresInventory!;
-      const hasIt = state.hasItem(requiredId);
+      const requiredId = def.requiresInventory;
       const alreadyActive = state.equippedSlots[state.activeSlotIndex] === requiredId;
-      if (hasIt && !alreadyActive) {
-        return requiredId;
-      }
+      if (state.hasItem(requiredId) && !alreadyActive) return requiredId;
     }
     return null;
   }

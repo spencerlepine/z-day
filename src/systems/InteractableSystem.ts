@@ -8,7 +8,6 @@
  *  - Only impacted objects are stored in gameStore; intact = default from map JSON
  */
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { Camera } from '../components/Camera';
 import { Action, Input } from '../components/Input';
 import { AABB } from '../components/Physics';
 import { debugRuntime, TILE_SIZE } from '../constants';
@@ -56,7 +55,6 @@ export class InteractableSystem {
   private input: Input;
   private soundSystem: SoundSystem;
   private itemSystem: ItemSystem;
-  private camera: Camera | null = null;
   private cachedColliders: AABB[] = [];
   private cachedDoors: { x: number; y: number; destination: string }[] = [];
   private dirty = true;
@@ -80,10 +78,6 @@ export class InteractableSystem {
       if (this.dirty) this.rebuildCaches();
       else this.drawDebugColliders();
     });
-  }
-
-  setCamera(camera: Camera) {
-    this.camera = camera;
   }
 
   /** Supplies the player's facing, needed to gate `narrowInteract` objects. */

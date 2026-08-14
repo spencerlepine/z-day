@@ -6,8 +6,6 @@
  * the player using linear falloff: volume = masterVolume * (1 - dist/maxDistance).
  */
 import { Howl } from 'howler';
-import { gameStore } from '../state/gameStore';
-import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
 import { TILE_SIZE, debugRuntime } from '../constants';
 import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
@@ -85,7 +83,6 @@ export class SoundSystem {
    * it's beyond hearing range and shouldn't be played at all.
    */
   private volumeAt(worldX: number, worldY: number): number | null {
-    const state = gameStore.getState();
     const playerCX = player.centerX;
     const playerCY = player.centerY;
     const dx = worldX - playerCX;

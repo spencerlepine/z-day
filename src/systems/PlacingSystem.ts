@@ -296,7 +296,6 @@ export class PlacingSystem {
   }
 
   private getTargetTile(): { tileX: number; tileY: number } {
-    const state = gameStore.getState();
     const px = player.centerX;
     const py = player.centerY;
     const playerTileX = Math.floor(px / TILE_SIZE);

@@ -275,7 +275,7 @@ async function bootGame() {
     dogSystem.spawnForChunk(chunk);
   }
 
-  const playerSystem = new PlayerSystem(animationSystem, mapSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
+  const playerSystem = new PlayerSystem(animationSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
   await playerSystem.init(renderer.stage);
 
   playerSystem.setEnemySystem(enemySystem);
@@ -290,7 +290,6 @@ async function bootGame() {
   screenManager.register(dialogUI);
 
   const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem);
-  interactableSystem.setCamera(camera);
   interactableSystem.setFacingGetter(() => playerSystem.getFacingDirection());
   interactableSystem.setPlayerSystem(playerSystem);
   const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, interactableSystem, soundSystem);
@@ -321,14 +320,13 @@ async function bootGame() {
   combatSystem.setPlayerSystem(playerSystem);
   combatSystem.setInteractableSystem(interactableSystem);
 
-  const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, enemySystem, itemSystem, soundSystem, animationSystem);
+  const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, enemySystem, soundSystem, animationSystem);
   throwableSystem.setEffectsLayer(effectsLayer);
   await throwableSystem.init();
   combatSystem.setThrowableSystem(throwableSystem);
 
   const bloodSystem = new BloodSystem(renderer.stage, worldContainer, camera, animationSystem, viewport.scale);
   await bloodSystem.init();
-  throwableSystem.setBloodSystem(bloodSystem);
   throwableSystem.setInteractableSystem(interactableSystem);
   throwableSystem.setCamera(camera);
   enemySystem.setBloodSystem(bloodSystem);

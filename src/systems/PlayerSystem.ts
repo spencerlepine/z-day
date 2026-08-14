@@ -47,7 +47,6 @@ import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { drawBar } from './BarRenderer';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
-import { MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
 
 /** Default player animation set, used when no armor sprite sheet is equipped. */
@@ -76,7 +75,6 @@ export class PlayerSystem {
   private healthBarTimer = 0;
   private lastHealth = 0;
   private animationSystem: AnimationSystem;
-  private mapSystem: MapSystem;
   private collisionWorld: CollisionWorld;
   private camera: Camera;
   private input: Input;
@@ -127,7 +125,6 @@ export class PlayerSystem {
 
   constructor(
     animationSystem: AnimationSystem,
-    mapSystem: MapSystem,
     collisionWorld: CollisionWorld,
     camera: Camera,
     input: Input,
@@ -135,7 +132,6 @@ export class PlayerSystem {
     soundSystem: SoundSystem,
   ) {
     this.animationSystem = animationSystem;
-    this.mapSystem = mapSystem;
     this.collisionWorld = collisionWorld;
     this.camera = camera;
     this.input = input;

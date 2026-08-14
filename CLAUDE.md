@@ -5,7 +5,13 @@
 2D top-down zombie survival RPG running entirely in the browser. Single-player, no backend.
 
 **Stack:** Vite · PixiJS (rendering) · Howler.js (audio) · Zustand vanilla (state)
-**Dev server:** `npm run dev` · **Build:** `npm run build`
+**Dev server:** `npm run dev` · **Build:** `npm run build` · **Tests:** `npm test`
+
+**Dead code fails the build.** `npm run build` runs `tsc` before vite, and `tsconfig.json`
+sets `noUnusedLocals` + `noUnusedParameters` — so an unused import, local, or private field
+is a build error, not something that quietly accumulates. If a parameter is deliberately
+unused (interface conformance, or a dependency kept for a documented future use), prefix it
+with `_`. There is no such escape hatch for fields: an unread private field must be deleted.
 
 ---
 

@@ -22,16 +22,13 @@ import { Camera } from '../components/Camera';
 import { debugRuntime, TILE_SIZE } from '../constants';
 import { EnemyState } from '../entities/Enemy';
 import { ThrowType } from '../entities/ItemRegistry';
-import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
-import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { DamageNumberSystem } from './DamageNumberSystem';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
-import { ItemSystem } from './ItemSystem';
 import { MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
 import { spriteAtlas } from './SpriteAtlas';
@@ -171,10 +168,8 @@ export class ThrowableSystem {
   private effectsLayer: Container | null = null;
   private mapSystem: MapSystem;
   private enemySystem: EnemySystem;
-  private itemSystem: ItemSystem;
   private soundSystem: SoundSystem;
   private animationSystem: AnimationSystem;
-  private bloodSystem: BloodSystem | null = null;
   private dustSystem: DustSystem | null = null;
   private damageNumbers: DamageNumberSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
@@ -187,20 +182,14 @@ export class ThrowableSystem {
     worldContainer: Container,
     mapSystem: MapSystem,
     enemySystem: EnemySystem,
-    itemSystem: ItemSystem,
     soundSystem: SoundSystem,
     animationSystem: AnimationSystem,
   ) {
     this.worldContainer = worldContainer;
     this.mapSystem = mapSystem;
     this.enemySystem = enemySystem;
-    this.itemSystem = itemSystem;
     this.soundSystem = soundSystem;
     this.animationSystem = animationSystem;
-  }
-
-  setBloodSystem(bloodSystem: BloodSystem) {
-    this.bloodSystem = bloodSystem;
   }
 
   setDustSystem(dustSystem: DustSystem) {
@@ -551,7 +540,6 @@ export class ThrowableSystem {
 
   /** Armed C4 detonates as soon as the player or any awake enemy comes close enough. */
   private updateArmed(e: ThrowableEntity) {
-    const state = gameStore.getState();
     const playerCX = player.centerX;
     const playerCY = player.centerY;
 

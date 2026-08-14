@@ -42,7 +42,6 @@ import {
 } from '../entities/DogTypes';
 import { Direction, Enemy, EnemyState } from '../entities/Enemy';
 import { ItemId } from '../entities/ItemRegistry';
-import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
@@ -505,7 +504,7 @@ export class DogSystem {
     }
 
     const speed = dog.typeDef.stats.speed * TILE_SIZE * DOG_AI_CONFIG.wanderSpeedFactor;
-    this.step(dog, dx / dist, dy / dist, speed, dt, colliders);
+    this.step(dog, dx / dist, dy / dist, speed, dt);
   }
 
   /**
@@ -545,7 +544,7 @@ export class DogSystem {
     const dx = target.x - dog.centerX;
     const dy = target.y - dog.centerY;
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    this.step(dog, dx / len, dy / len, dog.typeDef.stats.speed * TILE_SIZE, dt, colliders);
+    this.step(dog, dx / len, dy / len, dog.typeDef.stats.speed * TILE_SIZE, dt);
     return true;
   }
 
@@ -608,7 +607,7 @@ export class DogSystem {
       return;
     }
 
-    this.step(dog, dx / len, dy / len, stats.speed * TILE_SIZE, dt, colliders);
+    this.step(dog, dx / len, dy / len, stats.speed * TILE_SIZE, dt);
   }
 
   /**
@@ -696,7 +695,7 @@ export class DogSystem {
     );
 
     const speed = dog.typeDef.stats.speed * TILE_SIZE * DOG_AI_CONFIG.fleeSpeedFactor;
-    this.step(dog, jittered.nx, jittered.ny, speed, dt, colliders);
+    this.step(dog, jittered.nx, jittered.ny, speed, dt);
 
     if (hasStalled(dog, dt, DOG_AI_CONFIG.fleeStuckTimeout, DOG_AI_CONFIG.fleeStuckMinTravel)) {
       this.pickFleeTarget(dog, colliders);
@@ -766,7 +765,7 @@ export class DogSystem {
   }
 
   /** Applies one frame of movement along a unit heading, with facing, anim, and sound. */
-  private step(dog: Dog, nx: number, ny: number, speed: number, dt: number, colliders: AABB[]) {
+  private step(dog: Dog, nx: number, ny: number, speed: number, dt: number) {
     dog.direction = facingFromVelocity(nx, ny);
     moveWithCollision(dog, nx * speed * dt, ny * speed * dt, this.collisionWorld, this.tileColliderBuf);
     // Play the run legs at a cadence proportional to the actual ground speed this frame

@@ -4,6 +4,12 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
+    // Dead-code guard. `npm run build` runs `tsc` before vite, so an unused import,
+    // local, or private field fails the build rather than accumulating quietly.
+    // Prefix a parameter with `_` to keep it deliberately (interface conformance, or a
+    // dependency retained for a documented future use).
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,

@@ -48,7 +48,7 @@ import {
   SPAWN_WEIGHTS,
   SpawnWaveConfig,
 } from '../entities/EnemyTypes';
-import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
+import { PLAYER_SOUNDS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import {
@@ -402,7 +402,6 @@ export class EnemySystem {
       }
     }
 
-    const playerState = gameStore.getState();
     const playerCX = player.centerX;
     const playerCY = player.centerY;
     // Dynamic obstacles only. Static tile colliders are broadphase-queried per enemy
@@ -429,7 +428,7 @@ export class EnemySystem {
           this.updateIdle(enemy, dt, playerCX, playerCY);
           break;
         case EnemyState.WANDER:
-          this.updateWander(enemy, dt, playerCX, playerCY, colliders);
+          this.updateWander(enemy, dt, playerCX, playerCY);
           break;
         case EnemyState.CHASE:
           this.updateChase(enemy, dt, playerCX, playerCY, colliders);
@@ -513,7 +512,7 @@ export class EnemySystem {
     this.playDirectionalAnimation(enemy, 'idle', dt);
   }
 
-  private updateWander(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
+  private updateWander(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
     if (!this.playerDead && !isHiddenFrom(enemy.typeName)) {
       const dist = enemy.distanceTo(playerCX, playerCY);
       const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
@@ -614,12 +613,12 @@ export class EnemySystem {
       return;
     }
 
-    this.tryGrenadeThrow(enemy, dt, playerCX, playerCY, colliders);
+    this.tryGrenadeThrow(enemy, dt, playerCX, playerCY);
 
     // A thrower mid-shuffle owns its own movement — skip pathing for this frame so the
     // two don't fight over the velocity.
     if (isRangedOnly && enemy.grenadeRepositionRemaining > 0) {
-      this.updateGrenadeReposition(enemy, dt, colliders);
+      this.updateGrenadeReposition(enemy, dt);
       return;
     }
 
@@ -802,7 +801,6 @@ export class EnemySystem {
     const chunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
     if (!chunk) return;
 
-    const playerState = gameStore.getState();
     const playerCX = player.centerX;
     const playerCY = player.centerY;
 
@@ -814,7 +812,7 @@ export class EnemySystem {
     }
   }
 
-  private tryGrenadeThrow(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
+  private tryGrenadeThrow(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
     const cfg = enemy.typeDef.grenadeConfig;
     if (!cfg || enemy.grenadeCount <= 0 || !this.throwableSystem) return;
 
@@ -887,7 +885,7 @@ export class EnemySystem {
    * shuffle early (via the no-progress check) so the enemy plants and throws again
    * instead of grinding into geometry.
    */
-  private updateGrenadeReposition(enemy: Enemy, dt: number, colliders: AABB[]) {
+  private updateGrenadeReposition(enemy: Enemy, dt: number) {
     const cfg = enemy.typeDef.grenadeConfig!;
     const speed = enemy.typeDef.stats.speed * TILE_SIZE * cfg.repositionSpeedFactor;
     const step = Math.min(speed * dt, enemy.grenadeRepositionRemaining);

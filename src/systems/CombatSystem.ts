@@ -25,12 +25,12 @@ import { ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../entities/ItemRe
 import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
-import { AnimationSystem } from './AnimationSystem';
+import type { AnimationSystem } from './AnimationSystem';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { breakCamouflage, updateCamouflage } from './PlayerCamouflage';
 import { InteractableSystem } from './InteractableSystem';
-import { ItemSystem } from './ItemSystem';
+import type { ItemSystem } from './ItemSystem';
 import { KillShotIndicator } from './KillShotIndicator';
 import { MapSystem } from './MapSystem';
 import { PlayerSystem } from './PlayerSystem';
@@ -86,14 +86,11 @@ export class CombatSystem {
   private input: Input;
   private soundSystem: SoundSystem;
   private enemySystem: EnemySystem;
-  private animationSystem: AnimationSystem;
-  private itemSystem: ItemSystem;
   private mapSystem: MapSystem;
   private collisionWorld: CollisionWorld;
   private attackCooldownTimer = 0;
   private isAttacking = false;
   private attackAnimTimer = 0;
-  private onPlayerDeath: () => void;
   private playerSystem: PlayerSystem | null = null;
   private throwableSystem: ThrowableSystem | null = null;
   private dustSystem: DustSystem | null = null;
@@ -123,21 +120,22 @@ export class CombatSystem {
     input: Input,
     soundSystem: SoundSystem,
     enemySystem: EnemySystem,
-    animationSystem: AnimationSystem,
-    itemSystem: ItemSystem,
+    _animationSystem: AnimationSystem,
+    // Retained as parameters, not fields: both are referenced only by the preserved
+    // in-place revive path at the bottom of this file, which nothing currently calls.
+    // Keeping them in the signature keeps index.ts's respawn callback as live
+    // documentation of what a revive would need to do. Re-add the fields to use them.
+    _itemSystem: ItemSystem,
     mapSystem: MapSystem,
     collisionWorld: CollisionWorld,
-    onPlayerDeath: () => void,
+    _onPlayerDeath: () => void,
     worldContainer: Container,
   ) {
     this.input = input;
     this.soundSystem = soundSystem;
     this.enemySystem = enemySystem;
-    this.animationSystem = animationSystem;
-    this.itemSystem = itemSystem;
     this.mapSystem = mapSystem;
     this.collisionWorld = collisionWorld;
-    this.onPlayerDeath = onPlayerDeath;
     this.worldContainer = worldContainer;
 
     this.tracerGraphics = new Graphics();
@@ -547,7 +545,6 @@ export class CombatSystem {
     // instead of cutting it.
     let target: Enemy | null = null;
     if (radius > 0) {
-      const state = gameStore.getState();
       const playerCX = player.centerX;
       const playerCY = player.centerY;
       target = this.getClosestTarget(playerCX, playerCY, radius, requireLineOfSight);

@@ -713,13 +713,16 @@ export class EnemySystem {
     let nx = dx / len;
     let ny = dy / len;
 
-    enemy.wobbleTimer += dt;
-    if (enemy.wobbleTimer >= FLEE_JITTER_INTERVAL) {
-      enemy.wobbleTimer = 0;
-      enemy.wobbleAngle = (Math.random() - 0.5) * 2 * FLEE_JITTER_MAX_ANGLE;
+    // Flee uses the dedicated jitter pair, not the chase `wobble*` fields. Sharing them
+    // meant a flee left a stale deflection behind that the next chase inherited until its
+    // own interval elapsed — the dog already kept the two separate.
+    enemy.jitterTimer += dt;
+    if (enemy.jitterTimer >= FLEE_JITTER_INTERVAL) {
+      enemy.jitterTimer = 0;
+      enemy.jitterAngle = (Math.random() - 0.5) * 2 * FLEE_JITTER_MAX_ANGLE;
     }
-    const cos = Math.cos(enemy.wobbleAngle);
-    const sin = Math.sin(enemy.wobbleAngle);
+    const cos = Math.cos(enemy.jitterAngle);
+    const sin = Math.sin(enemy.jitterAngle);
     const jnx = nx * cos - ny * sin;
     const jny = nx * sin + ny * cos;
     nx = jnx;
@@ -733,12 +736,12 @@ export class EnemySystem {
 
     // Jitter (or a corner) can wedge the enemy against geometry the path assumed clear.
     // If it barely moves for a moment, re-path to a new escape tile.
-    enemy.fleeStuckTimer += dt;
-    if (enemy.fleeStuckTimer >= FLEE_STUCK_TIMEOUT) {
-      const travelled = Math.hypot(enemy.x - enemy.fleeLastX, enemy.y - enemy.fleeLastY);
-      enemy.fleeStuckTimer = 0;
-      enemy.fleeLastX = enemy.x;
-      enemy.fleeLastY = enemy.y;
+    enemy.stuckTimer += dt;
+    if (enemy.stuckTimer >= FLEE_STUCK_TIMEOUT) {
+      const travelled = Math.hypot(enemy.x - enemy.stuckLastX, enemy.y - enemy.stuckLastY);
+      enemy.stuckTimer = 0;
+      enemy.stuckLastX = enemy.x;
+      enemy.stuckLastY = enemy.y;
       if (travelled < FLEE_STUCK_MIN_TRAVEL) this.pickFleeTarget(enemy, colliders);
     }
   }
@@ -748,9 +751,9 @@ export class EnemySystem {
     enemy.path = null;
     enemy.fleeTargetCol = -1;
     enemy.fleeTargetRow = -1;
-    enemy.fleeStuckTimer = 0;
-    enemy.fleeLastX = enemy.x;
-    enemy.fleeLastY = enemy.y;
+    enemy.stuckTimer = 0;
+    enemy.stuckLastX = enemy.x;
+    enemy.stuckLastY = enemy.y;
 
     const chunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
     if (!chunk) return;

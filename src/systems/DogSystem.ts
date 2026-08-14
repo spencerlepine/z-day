@@ -770,13 +770,13 @@ export class DogSystem {
     let nx = dx / len;
     let ny = dy / len;
 
-    dog.fleeJitterTimer += dt;
-    if (dog.fleeJitterTimer >= DOG_AI_CONFIG.fleeJitterInterval) {
-      dog.fleeJitterTimer = 0;
-      dog.fleeJitterAngle = (Math.random() - 0.5) * 2 * DOG_AI_CONFIG.fleeJitterMaxAngle;
+    dog.jitterTimer += dt;
+    if (dog.jitterTimer >= DOG_AI_CONFIG.fleeJitterInterval) {
+      dog.jitterTimer = 0;
+      dog.jitterAngle = (Math.random() - 0.5) * 2 * DOG_AI_CONFIG.fleeJitterMaxAngle;
     }
-    const cos = Math.cos(dog.fleeJitterAngle);
-    const sin = Math.sin(dog.fleeJitterAngle);
+    const cos = Math.cos(dog.jitterAngle);
+    const sin = Math.sin(dog.jitterAngle);
     const jnx = nx * cos - ny * sin;
     const jny = nx * sin + ny * cos;
     nx = jnx;
@@ -787,12 +787,12 @@ export class DogSystem {
 
     // Jitter (or a corner) can wedge the dog against geometry the path assumed clear.
     // If it barely moves for a moment, re-path to a new escape tile.
-    dog.fleeStuckTimer += dt;
-    if (dog.fleeStuckTimer >= DOG_AI_CONFIG.fleeStuckTimeout) {
-      const travelled = Math.hypot(dog.x - dog.fleeLastX, dog.y - dog.fleeLastY);
-      dog.fleeStuckTimer = 0;
-      dog.fleeLastX = dog.x;
-      dog.fleeLastY = dog.y;
+    dog.stuckTimer += dt;
+    if (dog.stuckTimer >= DOG_AI_CONFIG.fleeStuckTimeout) {
+      const travelled = Math.hypot(dog.x - dog.stuckLastX, dog.y - dog.stuckLastY);
+      dog.stuckTimer = 0;
+      dog.stuckLastX = dog.x;
+      dog.stuckLastY = dog.y;
       if (travelled < DOG_AI_CONFIG.fleeStuckMinTravel) this.pickFleeTarget(dog, colliders);
     }
   }
@@ -849,9 +849,9 @@ export class DogSystem {
   /** Points the dog at a fresh escape tile away from its current threat (see AiShared). */
   private pickFleeTarget(dog: Dog, colliders: AABB[]) {
     dog.path = null;
-    dog.fleeStuckTimer = 0;
-    dog.fleeLastX = dog.x;
-    dog.fleeLastY = dog.y;
+    dog.stuckTimer = 0;
+    dog.stuckLastX = dog.x;
+    dog.stuckLastY = dog.y;
 
     const chunk = this.currentChunkRef;
     if (!chunk) return;

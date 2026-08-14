@@ -9,7 +9,7 @@
  * Visual state (sprite textures, debug overlay geometry, health bar drawing) is managed
  * by EnemySystem; this class holds the data those visuals are derived from.
  */
-import { AiActor, CombatEntity } from './Entity';
+import { AiActor, CombatEntity, HeadingJitter } from './Entity';
 import { ENEMY_AI_CONFIG, EnemyType, EnemyTypeDef } from './EnemyTypes';
 
 export enum EnemyState {
@@ -37,9 +37,11 @@ export class Enemy extends AiActor(CombatEntity) {
   idleDuration = 0;
   idleSoundTimer = 0;
 
-  /** Chase-only heading deflection, kept separate from the shared flee jitter. */
-  wobbleTimer = 0;
-  wobbleAngle = 0;
+  /**
+   * Chase-only heading deflection, deliberately separate from the inherited flee `jitter`.
+   * Sharing one pair meant a flee left a stale deflection that the next chase inherited.
+   */
+  wobble: HeadingJitter = { timer: 0, angle: 0 };
 
   grenadeCount = 0;
   grenadeThrowTimer = 0;

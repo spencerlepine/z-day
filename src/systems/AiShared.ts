@@ -1,17 +1,31 @@
 /**
- * AiShared — movement/perception helpers shared by every pathing NPC system.
+ * AiShared — the mechanics every pathing NPC system shares.
  *
- * These are verbatim extractions of logic that already lived in EnemySystem, lifted
- * here so DogSystem can reuse it instead of duplicating it. Everything operates on the
- * structural `PathAgent` shape rather than a concrete entity class, so an agent only
- * has to expose a position, a hitbox, and a path cache to participate.
+ * Extractions of logic that EnemySystem and DogSystem had each written separately. They
+ * operate on the structural `PathAgent` / `AiActorAgent` shapes rather than concrete entity
+ * classes, so `Enemy` and `Dog` both participate without either importing the other.
  *
- * Nothing here makes a behavioural decision — state machines stay in the owning system.
+ * What lives here: route following, flee-route search, collision-resolved movement,
+ * heading jitter, stall detection, the alert icon, directional animation, walk sounds, the
+ * camera cull, weighted type rolls, spawn-tile selection, and debug-overlay build/teardown.
+ *
+ * **Nothing here makes a behavioural decision.** State machines — when to chase, when to
+ * flee, what counts as a target — stay in the owning system. That boundary is what lets the
+ * two systems share mechanics while remaining opposites: the enemy hunts the player, the dog
+ * hunts the enemies.
+ *
+ * Changing anything here changes both the enemy and the dog. Add a parameter rather than
+ * special-casing one caller.
  */
 import { findPath } from '../components/Pathfinding';
+import { Container, Graphics, Sprite } from 'pixi.js';
 import { CollisionWorld } from '../components/CollisionWorld';
 import { AABB } from '../components/Physics';
-import { TILE_SIZE } from '../constants';
+import { ALERT_ICON_COOLDOWN, ALERT_ICON_VISIBLE_DURATION, debugRuntime, TILE_SIZE } from '../constants';
+import { animationRow, applyDirectionalMirror, Direction } from '../entities/Direction';
+import { HeadingJitter } from '../entities/Entity';
+import { positionAlertIcon } from './AlertIcon';
+import { AnimationSystem } from './AnimationSystem';
 import { MapChunk, MapSystem } from './MapSystem';
 
 /**
@@ -166,4 +180,297 @@ export function shuffled<T>(items: T[]): T[] {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
+}
+
+/**
+ * The runtime surface an `AiActor` exposes to the helpers below — the mixin's fields plus
+ * the `Entity` basics. Structural rather than a class type, so `Enemy` and `Dog` both
+ * satisfy it without either importing the other.
+ */
+export interface AiActorAgent extends PathAgent {
+  direction: Direction;
+  sprite: Sprite;
+  hitboxOffsetX: number;
+  hitboxOffsetY: number;
+  debugBox: Graphics | null;
+  debugRadius: Graphics | null;
+  alertIcon: Graphics;
+  alertIconTimer: number;
+  alertIconCooldown: number;
+  jitter: HeadingJitter;
+  stuckTimer: number;
+  stuckLastX: number;
+  stuckLastY: number;
+  wanderTargetX: number;
+  wanderTargetY: number;
+  walkSoundTimer: number;
+}
+
+/**
+ * Picks an entry from a weight table. Weights are expected to sum to ~1; the last entry
+ * is the fallback if rounding leaves the roll unmatched.
+ *
+ * Shared because EnemySystem and DogSystem each had a byte-identical `pickRandomType`.
+ */
+export function rollWeighted<T>(entries: ReadonlyArray<{ type: T; weight: number }>): T {
+  const r = Math.random();
+  let cumulative = 0;
+  for (const entry of entries) {
+    cumulative += entry.weight;
+    if (r <= cumulative) return entry.type;
+  }
+  return entries[0].type;
+}
+
+/** Points an agent at a random spot within `rangePx` of where it stands. */
+export function pickWanderTarget(agent: AiActorAgent, rangePx: number) {
+  agent.wanderTargetX = agent.x + (Math.random() * 2 - 1) * rangePx;
+  agent.wanderTargetY = agent.y + (Math.random() * 2 - 1) * rangePx;
+}
+
+/**
+ * Resolves the world point an agent should currently steer toward, consuming waypoints as
+ * it arrives at them.
+ *
+ * Returns the next waypoint's centre when a route is held, or `fallback` (the ultimate
+ * goal) when there is none — which is what lets an agent close the final gap directly once
+ * its path runs out. `arrived` reports that the last waypoint was just consumed, so a
+ * caller that needs to re-target on arrival (fleeing) can.
+ *
+ * This loop — read `path[0]`, convert to pixel centre, `shift()` when within tolerance —
+ * was written out five times across the two AI systems (enemy chase, enemy flee, dog chase,
+ * dog follow-the-player, dog flee).
+ */
+export function followPath(
+  agent: PathAgent,
+  tolerance: number,
+  fallback: { x: number; y: number },
+): { x: number; y: number; arrived: boolean } {
+  if (!agent.path || agent.path.length === 0) {
+    return { x: fallback.x, y: fallback.y, arrived: false };
+  }
+
+  const waypoint = agent.path[0];
+  const targetX = waypoint.col * TILE_SIZE + TILE_SIZE / 2;
+  const targetY = waypoint.row * TILE_SIZE + TILE_SIZE / 2;
+
+  if (Math.abs(targetX - agent.centerX) < tolerance && Math.abs(targetY - agent.centerY) < tolerance) {
+    agent.path.shift();
+    return { x: targetX, y: targetY, arrived: agent.path.length === 0 };
+  }
+  return { x: targetX, y: targetY, arrived: false };
+}
+
+/**
+ * Rotates a unit heading by a small re-rolled deflection, so travel reads as organic
+ * rather than laser-straight. The angle is re-rolled every `interval` seconds and held in
+ * between, which is what makes it look like a decision rather than per-frame noise.
+ *
+ * Used by the enemy's chase wobble and by both flee jitters. Note the enemy chase wobble
+ * keeps its own `wobbleTimer`/`wobbleAngle` pair rather than sharing `jitter*`, so a flee
+ * can't leave a stale deflection behind for the next chase.
+ */
+export function jitterHeading(
+  nx: number,
+  ny: number,
+  dt: number,
+  interval: number,
+  maxAngle: number,
+  state: HeadingJitter,
+): { nx: number; ny: number } {
+  state.timer += dt;
+  if (state.timer >= interval) {
+    state.timer = 0;
+    state.angle = (Math.random() - 0.5) * 2 * maxAngle;
+  }
+  const cos = Math.cos(state.angle);
+  const sin = Math.sin(state.angle);
+  return { nx: nx * cos - ny * sin, ny: nx * sin + ny * cos };
+}
+
+/**
+ * Wall-hug detector. Returns true once per `timeout` window in which the agent travelled
+ * less than `minTravel` pixels — meaning it is wedged against geometry its path assumed
+ * clear, and should re-route.
+ *
+ * Needed because jitter (or a corner) can push an agent into a collider the A* route
+ * considered passable, and without this the agent grinds against it until the state times
+ * out. Resets its own baseline, so the caller only has to react to `true`.
+ */
+export function hasStalled(
+  agent: AiActorAgent,
+  dt: number,
+  timeout: number,
+  minTravel: number,
+): boolean {
+  agent.stuckTimer += dt;
+  if (agent.stuckTimer < timeout) return false;
+
+  const travelled = Math.hypot(agent.x - agent.stuckLastX, agent.y - agent.stuckLastY);
+  agent.stuckTimer = 0;
+  agent.stuckLastX = agent.x;
+  agent.stuckLastY = agent.y;
+  return travelled < minTravel;
+}
+
+/** Re-baselines the stall detector. Call when starting a fresh leg. */
+export function resetStallDetector(agent: AiActorAgent) {
+  agent.stuckTimer = 0;
+  agent.stuckLastX = agent.x;
+  agent.stuckLastY = agent.y;
+}
+
+/**
+ * Pops the "!" icon, unless it is still on cooldown. The cooldown is what stops the icon
+ * re-firing every time an agent re-engages after a wander leg.
+ */
+export function triggerAlertIcon(agent: AiActorAgent) {
+  if (agent.alertIconCooldown > 0) return;
+  agent.alertIconTimer = ALERT_ICON_VISIBLE_DURATION;
+  agent.alertIconCooldown = ALERT_ICON_COOLDOWN;
+}
+
+/**
+ * Ticks both alert-icon timers and positions/shows the icon. `clearance` is the gap above
+ * the hitbox: the enemy passes its health bar's height so the two never overlap, the dog a
+ * flat gap since it has no bar.
+ */
+export function tickAlertIcon(agent: AiActorAgent, dt: number, clearance: number) {
+  if (agent.alertIconCooldown > 0) agent.alertIconCooldown -= dt;
+  if (agent.alertIconTimer > 0) {
+    agent.alertIconTimer -= dt;
+    positionAlertIcon(agent.alertIcon, agent.x, agent.y, agent.hitboxW, clearance);
+    agent.alertIcon.visible = true;
+  } else {
+    agent.alertIcon.visible = false;
+  }
+}
+
+/**
+ * Plays `animation` for the agent's current facing, applies the resulting frame, and
+ * mirrors the sprite for a left-facing agent.
+ *
+ * The direction suffix and the left-mirror are resolved here because no sprite sheet in the
+ * game ships a `left` row — see `animationRow`. `frameDuration` overrides the global
+ * cadence, used to scale a run animation to actual ground speed.
+ */
+export function playDirectionalAnimation(
+  animationSystem: AnimationSystem,
+  agent: AiActorAgent & { id: string },
+  setPrefix: string,
+  animation: string,
+  dt: number,
+  frameDuration?: number,
+) {
+  animationSystem.play(agent.id, `${animation}_${animationRow(agent.direction)}`, `${setPrefix}${animation}`);
+  const tex = animationSystem.update(agent.id, dt, frameDuration);
+  if (tex) agent.sprite.texture = tex;
+  applyDirectionalMirror(agent.sprite, agent.direction);
+}
+
+/**
+ * Plays a footstep on a fixed interval, if this agent type has a walk sound at all.
+ * A null `sound` is the "this type is silent" case, not an error.
+ */
+export function tickWalkSound(
+  agent: AiActorAgent,
+  dt: number,
+  sound: string | null,
+  interval: number,
+  soundSystem: { playAt: (s: string, x: number, y: number) => void },
+) {
+  if (!sound) return;
+  agent.walkSoundTimer += dt;
+  if (agent.walkSoundTimer >= interval) {
+    agent.walkSoundTimer = 0;
+    soundSystem.playAt(sound, agent.centerX, agent.centerY);
+  }
+}
+
+/**
+ * Performance cull: whether an agent is close enough to the camera to be worth simulating.
+ *
+ * The margin is a full viewport width on every side rather than a strict frustum test, so
+ * off-screen agents keep closing in on the player instead of freezing until they pop into
+ * view — a strict test makes enemies visibly "wake up" at the screen edge.
+ */
+export function isNearCamera(
+  agent: PathAgent,
+  camera: { viewportWidth: number; isVisible: (x: number, y: number, w: number, h: number) => boolean },
+): boolean {
+  const margin = camera.viewportWidth;
+  return camera.isVisible(
+    agent.x - margin, agent.y - margin,
+    agent.hitboxW + margin * 2, agent.hitboxH + margin * 2,
+  );
+}
+
+/** One labelled debug circle: a radius in tiles plus how to stroke it. */
+export interface DebugRadiusSpec {
+  radiusTiles: number;
+  color: number;
+  alpha: number;
+}
+
+/**
+ * Builds an agent's debug overlays — a hitbox outline and a set of concentric range circles
+ * — and registers them with the debug runtime so the overlay toggle drives them.
+ *
+ * Both AI systems built these by hand in their spawn methods with the same six-line
+ * incantation per shape, and both had to remember the matching `debugRuntime.deregister`
+ * in teardown. `destroyAgentDisplay` is the other half.
+ */
+export function createDebugOverlays(
+  agent: AiActorAgent,
+  worldContainer: Container,
+  hitboxColor: number,
+  radii: ReadonlyArray<DebugRadiusSpec>,
+) {
+  const radius = new Graphics();
+  for (const spec of radii) {
+    radius.circle(agent.hitboxW / 2, agent.hitboxH / 2, spec.radiusTiles * TILE_SIZE);
+    radius.stroke({ color: spec.color, width: 0.5, alpha: spec.alpha });
+  }
+  radius.x = agent.x;
+  radius.y = agent.y;
+  worldContainer.addChild(radius);
+  debugRuntime.register(radius);
+  agent.debugRadius = radius;
+
+  const box = new Graphics();
+  box.rect(0, 0, agent.hitboxW, agent.hitboxH);
+  box.stroke({ color: hitboxColor, width: 0.5 });
+  box.x = agent.x;
+  box.y = agent.y;
+  worldContainer.addChild(box);
+  debugRuntime.register(box);
+  agent.debugBox = box;
+}
+
+/**
+ * Removes every display object an agent owns and releases its animation state.
+ *
+ * The `animationSystem.reset` is not optional: agent ids are unique per spawn and never
+ * reused, so a missed reset leaks one animation state per spawn for the life of the
+ * session — which on the dog meant a leak on every single chunk transition.
+ *
+ * `extras` covers display objects only some agent types have (the enemy's health bar).
+ */
+export function destroyAgentDisplay(
+  agent: AiActorAgent & { id: string },
+  worldContainer: Container,
+  animationSystem: AnimationSystem,
+  extras: ReadonlyArray<Graphics | null> = [],
+) {
+  worldContainer.removeChild(agent.sprite);
+  for (const g of [agent.debugBox, agent.debugRadius]) {
+    if (!g) continue;
+    worldContainer.removeChild(g);
+    debugRuntime.deregister(g);
+  }
+  worldContainer.removeChild(agent.alertIcon);
+  for (const g of extras) {
+    if (g) worldContainer.removeChild(g);
+  }
+  animationSystem.reset(agent.id);
 }

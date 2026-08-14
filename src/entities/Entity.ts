@@ -223,6 +223,15 @@ export class CombatEntity extends Entity {
 /** Constructor shape the `AiActor` mixin can be applied on top of. */
 type EntityConstructor = new (...args: any[]) => Entity;
 
+/**
+ * A held heading deflection: the angle currently applied, and time until it is re-rolled.
+ * Mutated in place by `AiShared.jitterHeading`.
+ */
+export interface HeadingJitter {
+  timer: number;
+  angle: number;
+}
+
 /** One step of an A* route, in tile coordinates. */
 export interface PathStep {
   col: number;
@@ -264,9 +273,13 @@ export function AiActor<TBase extends EntityConstructor>(Base: TBase) {
     /** Blocks re-showing the "!" until it expires, so re-engaging doesn't spam it. */
     alertIconCooldown = 0;
 
-    /** Re-rolled deflection applied while moving, so travel doesn't look rigid. */
-    jitterTimer = 0;
-    jitterAngle = 0;
+    /**
+     * Re-rolled deflection applied while moving, so travel doesn't look rigid. Held as an
+     * object rather than two loose fields so `jitterHeading` can mutate it in place — an
+     * actor with more than one independent deflection (the enemy has a separate chase
+     * wobble) just holds a second `HeadingJitter`.
+     */
+    jitter: HeadingJitter = { timer: 0, angle: 0 };
 
     /** Wall-hug detector: seconds spent making no real progress on the current leg. */
     stuckTimer = 0;

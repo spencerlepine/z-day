@@ -14,8 +14,10 @@
  * with a bone is persisted (see `DogSave` in gameStore) and respawned beside the player on
  * load and on every room change, where it follows its owner instead of roaming freely.
  *
- * Movement, flee-route search, collision, spawn-tile selection, and facing/mirroring are
- * shared with EnemySystem via AiShared — not reimplemented here.
+ * Movement, route following, flee-route search, collision, spawn-tile selection, heading
+ * jitter, stall detection, the alert icon, directional animation, walk sounds, the camera
+ * cull, the weighted breed roll, and debug-overlay build/teardown are all shared with
+ * EnemySystem via AiShared — none of it is reimplemented here.
  *
  * Behaviour tuning lives in DOG_AI_CONFIG; per-type stats in each DogTypeDef — both in
  * DogTypes.ts. There are no tuning numbers in this file.
@@ -26,7 +28,7 @@ import { CollisionWorld } from '../components/CollisionWorld';
 import { Action, Input } from '../components/Input';
 import { findPath } from '../components/Pathfinding';
 import { AABB } from '../components/Physics';
-import { ALERT_ICON_COOLDOWN, ALERT_ICON_VISIBLE_DURATION, debugRuntime, TILE_SIZE } from '../constants';
+import { debugRuntime, TILE_SIZE } from '../constants';
 import { Dog, DogState } from '../entities/Dog';
 import {
   DOG_AI_CONFIG,
@@ -45,15 +47,27 @@ import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
 import {
-  applyDirectionalMirror,
   buildIsSolid,
+  createDebugOverlays,
+  destroyAgentDisplay,
   facingFromVelocity,
+  followPath,
   getOpenTiles,
+  hasStalled,
+  isNearCamera,
+  jitterHeading,
   moveWithCollision,
   pickFleeRoute,
+  pickWanderTarget as pickWanderTargetShared,
+  playDirectionalAnimation,
+  resetStallDetector,
+  rollWeighted,
   shuffled,
+  tickAlertIcon,
+  tickWalkSound,
+  triggerAlertIcon,
 } from './AiShared';
-import { drawAlertIcon, positionAlertIcon } from './AlertIcon';
+import { drawAlertIcon } from './AlertIcon';
 import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { DogTargetMarker } from './DogTargetMarker';
 import { EnemySystem } from './EnemySystem';
@@ -286,23 +300,10 @@ export class DogSystem {
     dog.sprite.y = dog.y - dog.hitboxOffsetY;
     this.worldContainer.addChild(dog.sprite);
 
-    dog.debugRadius = new Graphics();
-    dog.debugRadius.circle(dog.hitboxW / 2, dog.hitboxH / 2, typeDef.stats.enemyDetectionRadius * TILE_SIZE);
-    dog.debugRadius.stroke({ color: DEBUG_DETECTION_COLOR, width: 0.5, alpha: 0.3 });
-    dog.debugRadius.circle(dog.hitboxW / 2, dog.hitboxH / 2, typeDef.stats.attackReachRadius * TILE_SIZE);
-    dog.debugRadius.stroke({ color: DEBUG_REACH_COLOR, width: 0.5, alpha: 0.5 });
-    dog.debugRadius.x = dog.x;
-    dog.debugRadius.y = dog.y;
-    this.worldContainer.addChild(dog.debugRadius);
-    debugRuntime.register(dog.debugRadius);
-
-    dog.debugBox = new Graphics();
-    dog.debugBox.rect(0, 0, dog.hitboxW, dog.hitboxH);
-    dog.debugBox.stroke({ color: DEBUG_HITBOX_COLOR, width: 0.5 });
-    dog.debugBox.x = dog.x;
-    dog.debugBox.y = dog.y;
-    this.worldContainer.addChild(dog.debugBox);
-    debugRuntime.register(dog.debugBox);
+    createDebugOverlays(dog, this.worldContainer, DEBUG_HITBOX_COLOR, [
+      { radiusTiles: typeDef.stats.enemyDetectionRadius, color: DEBUG_DETECTION_COLOR, alpha: 0.3 },
+      { radiusTiles: typeDef.stats.attackReachRadius, color: DEBUG_REACH_COLOR, alpha: 0.5 },
+    ]);
 
     dog.alertIcon = new Graphics();
     dog.alertIcon.visible = false;
@@ -316,13 +317,7 @@ export class DogSystem {
 
   clearAll() {
     for (const dog of this.dogs) {
-      this.worldContainer.removeChild(dog.sprite);
-      if (dog.debugBox) { this.worldContainer.removeChild(dog.debugBox); debugRuntime.deregister(dog.debugBox); }
-      if (dog.debugRadius) { this.worldContainer.removeChild(dog.debugRadius); debugRuntime.deregister(dog.debugRadius); }
-      this.worldContainer.removeChild(dog.alertIcon);
-      // Dog ids are unique per spawn and never reused — release the animation state
-      // or AnimationSystem.states grows with every chunk transition.
-      this.animationSystem.reset(dog.id);
+      destroyAgentDisplay(dog, this.worldContainer, this.animationSystem);
     }
     this.dogs = [];
     this.currentChunkRef = null;
@@ -358,7 +353,7 @@ export class DogSystem {
     let closestDist = Infinity;
     for (const dog of this.dogs) {
       if (dog.tamed) continue;
-      const dist = this.distTo(dog, playerCX, playerCY);
+      const dist = dog.distanceTo(playerCX, playerCY);
       if (dist > INTERACT_RADIUS || dist >= closestDist) continue;
       closest = dog;
       closestDist = dist;
@@ -444,7 +439,7 @@ export class DogSystem {
     const colliders = this.collisionWorld.dynamicColliders as AABB[];
 
     for (const dog of this.dogs) {
-      if (!this.isNearCamera(dog)) continue;
+      if (!isNearCamera(dog, this.camera)) continue;
 
       if (dog.attackCooldownTimer > 0) dog.attackCooldownTimer -= dt;
 
@@ -463,26 +458,9 @@ export class DogSystem {
           break;
       }
 
-      dog.sprite.x = dog.x - dog.hitboxOffsetX;
-      dog.sprite.y = dog.y - dog.hitboxOffsetY;
-      if (dog.debugBox) {
-        dog.debugBox.x = dog.x;
-        dog.debugBox.y = dog.y;
-      }
-      if (dog.debugRadius) {
-        dog.debugRadius.x = dog.x;
-        dog.debugRadius.y = dog.y;
-      }
-
-      if (dog.alertIconCooldown > 0) dog.alertIconCooldown -= dt;
-      if (dog.alertIconTimer > 0) {
-        dog.alertIconTimer -= dt;
-        // No health bar to clear, so it sits a flat gap above the hitbox.
-        positionAlertIcon(dog.alertIcon, dog.x, dog.y, dog.hitboxW, ALERT_ICON_GAP);
-        dog.alertIcon.visible = true;
-      } else {
-        dog.alertIcon.visible = false;
-      }
+      dog.syncSpriteToPosition();
+      // No health bar to clear, so the "!" sits a flat gap above the hitbox.
+      tickAlertIcon(dog, dt, ALERT_ICON_GAP);
 
       dog.barkTimer -= dt;
       if (dog.barkTimer <= 0) {
@@ -512,7 +490,7 @@ export class DogSystem {
 
     if (dog.wanderPauseTimer > 0) {
       dog.wanderPauseTimer -= dt;
-      this.playDirectionalAnimation(dog, DogAnim.IDLE, dt);
+      playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.IDLE, dt);
       return;
     }
 
@@ -549,7 +527,7 @@ export class DogSystem {
     const playerCY = player.centerY;
 
     const preferred = dog.typeDef.stats.maxPreferredTileDistanceFromPlayer * TILE_SIZE;
-    if (this.distTo(dog, playerCX, playerCY) <= preferred) return false;
+    if (dog.distanceTo(playerCX, playerCY) <= preferred) return false;
 
     dog.pathTimer += dt;
     if ((dog.path === null || dog.pathTimer >= DOG_AI_CONFIG.pathRecalcInterval) && this.currentChunkRef) {
@@ -563,20 +541,9 @@ export class DogSystem {
       );
     }
 
-    let targetX = playerCX;
-    let targetY = playerCY;
-    if (dog.path && dog.path.length > 0) {
-      const waypoint = dog.path[0];
-      targetX = waypoint.col * TILE_SIZE + TILE_SIZE / 2;
-      targetY = waypoint.row * TILE_SIZE + TILE_SIZE / 2;
-      if (Math.abs(targetX - dog.centerX) < DOG_AI_CONFIG.waypointArrivalTolerance
-          && Math.abs(targetY - dog.centerY) < DOG_AI_CONFIG.waypointArrivalTolerance) {
-        dog.path.shift();
-      }
-    }
-
-    const dx = targetX - dog.centerX;
-    const dy = targetY - dog.centerY;
+    const target = followPath(dog, DOG_AI_CONFIG.waypointArrivalTolerance, { x: playerCX, y: playerCY });
+    const dx = target.x - dog.centerX;
+    const dy = target.y - dog.centerY;
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
     this.step(dog, dx / len, dy / len, dog.typeDef.stats.speed * TILE_SIZE, dt, colliders);
     return true;
@@ -595,7 +562,7 @@ export class DogSystem {
     }
 
     const stats = dog.typeDef.stats;
-    const dist = this.distTo(dog, target.centerX, target.centerY);
+    const dist = dog.distanceTo(target.centerX, target.centerY);
 
     if (dist > stats.enemyDetectionRadius * TILE_SIZE) {
       this.releaseTarget(dog);
@@ -629,27 +596,15 @@ export class DogSystem {
       );
     }
 
-    let targetX = target.centerX;
-    let targetY = target.centerY;
-
-    if (dog.path && dog.path.length > 0) {
-      const waypoint = dog.path[0];
-      targetX = waypoint.col * TILE_SIZE + TILE_SIZE / 2;
-      targetY = waypoint.row * TILE_SIZE + TILE_SIZE / 2;
-      if (Math.abs(targetX - dog.centerX) < DOG_AI_CONFIG.waypointArrivalTolerance
-          && Math.abs(targetY - dog.centerY) < DOG_AI_CONFIG.waypointArrivalTolerance) {
-        dog.path.shift();
-      }
-    }
-
-    const dx = targetX - dog.centerX;
-    const dy = targetY - dog.centerY;
+    const step = followPath(dog, DOG_AI_CONFIG.waypointArrivalTolerance, { x: target.centerX, y: target.centerY });
+    const dx = step.x - dog.centerX;
+    const dy = step.y - dog.centerY;
     const len = Math.sqrt(dx * dx + dy * dy);
     // Stop short of the target's exact centre so the two sprites don't merge. Only
     // applies on the final approach — waypoints en route are passed through.
     const standoff = dog.path && dog.path.length > 0 ? 0 : stats.biteStandoffPx;
     if (len <= standoff) {
-      this.playDirectionalAnimation(dog, DogAnim.IDLE, dt);
+      playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.IDLE, dt);
       return;
     }
 
@@ -663,7 +618,7 @@ export class DogSystem {
    */
   private updateAttack(dog: Dog, dt: number) {
     dog.stateTimer += dt;
-    this.playDirectionalAnimation(dog, DogAnim.ATTACK, dt);
+    playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.ATTACK, dt);
 
     if (dog.stateTimer < DOG_AI_CONFIG.biteWindup) return;
 
@@ -720,50 +675,31 @@ export class DogSystem {
         this.pickFleeTarget(dog, colliders);
       }
       if (!dog.path || dog.path.length === 0) {
-        this.playDirectionalAnimation(dog, DogAnim.IDLE, dt);
+        playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.IDLE, dt);
         return;
       }
     }
 
-    const waypoint = dog.path[0];
-    const targetX = waypoint.col * TILE_SIZE + TILE_SIZE / 2;
-    const targetY = waypoint.row * TILE_SIZE + TILE_SIZE / 2;
-    const dx = targetX - dog.centerX;
-    const dy = targetY - dog.centerY;
-    if (Math.abs(dx) < DOG_AI_CONFIG.waypointArrivalTolerance && Math.abs(dy) < DOG_AI_CONFIG.waypointArrivalTolerance) {
-      dog.path.shift();
-      if (dog.path.length === 0) this.pickFleeTarget(dog, colliders);
+    const waypoint = followPath(dog, DOG_AI_CONFIG.waypointArrivalTolerance, { x: dog.centerX, y: dog.centerY });
+    if (waypoint.arrived) {
+      this.pickFleeTarget(dog, colliders);
       return;
     }
+    const dx = waypoint.x - dog.centerX;
+    const dy = waypoint.y - dog.centerY;
 
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    let nx = dx / len;
-    let ny = dy / len;
-
-    dog.jitterTimer += dt;
-    if (dog.jitterTimer >= DOG_AI_CONFIG.fleeJitterInterval) {
-      dog.jitterTimer = 0;
-      dog.jitterAngle = (Math.random() - 0.5) * 2 * DOG_AI_CONFIG.fleeJitterMaxAngle;
-    }
-    const cos = Math.cos(dog.jitterAngle);
-    const sin = Math.sin(dog.jitterAngle);
-    const jnx = nx * cos - ny * sin;
-    const jny = nx * sin + ny * cos;
-    nx = jnx;
-    ny = jny;
+    const jittered = jitterHeading(
+      dx / len, dy / len, dt,
+      DOG_AI_CONFIG.fleeJitterInterval, DOG_AI_CONFIG.fleeJitterMaxAngle,
+      dog.jitter,
+    );
 
     const speed = dog.typeDef.stats.speed * TILE_SIZE * DOG_AI_CONFIG.fleeSpeedFactor;
-    this.step(dog, nx, ny, speed, dt, colliders);
+    this.step(dog, jittered.nx, jittered.ny, speed, dt, colliders);
 
-    // Jitter (or a corner) can wedge the dog against geometry the path assumed clear.
-    // If it barely moves for a moment, re-path to a new escape tile.
-    dog.stuckTimer += dt;
-    if (dog.stuckTimer >= DOG_AI_CONFIG.fleeStuckTimeout) {
-      const travelled = Math.hypot(dog.x - dog.stuckLastX, dog.y - dog.stuckLastY);
-      dog.stuckTimer = 0;
-      dog.stuckLastX = dog.x;
-      dog.stuckLastY = dog.y;
-      if (travelled < DOG_AI_CONFIG.fleeStuckMinTravel) this.pickFleeTarget(dog, colliders);
+    if (hasStalled(dog, dt, DOG_AI_CONFIG.fleeStuckTimeout, DOG_AI_CONFIG.fleeStuckMinTravel)) {
+      this.pickFleeTarget(dog, colliders);
     }
   }
 
@@ -779,15 +715,11 @@ export class DogSystem {
 
     for (const enemy of this.enemySystem.getEnemies()) {
       if (enemy.state === EnemyState.SPAWNING) continue;
-      if (this.distTo(dog, enemy.centerX, enemy.centerY) > detection) continue;
+      if (dog.distanceTo(enemy.centerX, enemy.centerY) > detection) continue;
 
       dog.targetEnemyId = enemy.id;
-      // Pop the "!" the moment the dog notices a zombie — whether it hunts or flees. The
-      // cooldown stops it re-firing every time the dog re-engages after a wander leg.
-      if (dog.alertIconCooldown <= 0) {
-        dog.alertIconTimer = ALERT_ICON_VISIBLE_DURATION;
-        dog.alertIconCooldown = ALERT_ICON_COOLDOWN;
-      }
+      // Pop the "!" the moment the dog notices a zombie — whether it hunts or flees.
+      triggerAlertIcon(dog);
       if (enemy.health > fleeThreshold) {
         this.soundSystem.playAt(dog.typeDef.sounds.whimperSound, dog.centerX, dog.centerY);
         this.transition(dog, DogState.FLEE);
@@ -819,9 +751,7 @@ export class DogSystem {
   /** Points the dog at a fresh escape tile away from its current threat (see AiShared). */
   private pickFleeTarget(dog: Dog, colliders: AABB[]) {
     dog.path = null;
-    dog.stuckTimer = 0;
-    dog.stuckLastX = dog.x;
-    dog.stuckLastY = dog.y;
+    resetStallDetector(dog);
 
     const chunk = this.currentChunkRef;
     if (!chunk) return;
@@ -843,31 +773,8 @@ export class DogSystem {
     // (`speed` is px/s), authored against `runSpeed`, so wandering doesn't skate and
     // fleeing doesn't moonwalk — mirrors PlayerSystem's speed-scaled run animation.
     const runFrameDuration = FRAME_DURATION * ((dog.typeDef.stats.runSpeed * TILE_SIZE) / speed);
-    this.playDirectionalAnimation(dog, DogAnim.RUN, dt, runFrameDuration);
-    this.tickWalkSound(dog, dt);
-  }
-
-  /**
-   * Plays the given animation for the dog's current facing and applies the resulting
-   * frame plus the left-facing mirror — the sheets have no `left` row, so left reuses
-   * the mirrored right-facing art. `frameDuration` overrides the global cadence (used to
-   * speed-scale the run animation).
-   */
-  private playDirectionalAnimation(dog: Dog, animation: DogAnim, dt: number, frameDuration?: number) {
-    const lookupDir = dog.direction === Direction.LEFT ? Direction.RIGHT : dog.direction;
-    this.animationSystem.play(dog.id, `${animation}_${lookupDir}`, `${DOG_ANIM_PREFIX}${animation}`);
-    const tex = this.animationSystem.update(dog.id, dt, frameDuration);
-    if (tex) dog.sprite.texture = tex;
-    applyDirectionalMirror(dog.sprite, dog.direction);
-  }
-
-  private tickWalkSound(dog: Dog, dt: number) {
-    if (!dog.typeDef.sounds.walkSound) return;
-    dog.walkSoundTimer += dt;
-    if (dog.walkSoundTimer >= DOG_AI_CONFIG.walkSoundInterval) {
-      dog.walkSoundTimer = 0;
-      this.soundSystem.playAt(dog.typeDef.sounds.walkSound, dog.centerX, dog.centerY);
-    }
+    playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.RUN, dt, runFrameDuration);
+    tickWalkSound(dog, dt, dog.typeDef.sounds.walkSound, DOG_AI_CONFIG.walkSoundInterval, this.soundSystem);
   }
 
   private transition(dog: Dog, newState: DogState) {
@@ -880,9 +787,7 @@ export class DogSystem {
   }
 
   private pickWanderTarget(dog: Dog) {
-    const range = dog.typeDef.stats.wanderRadius * TILE_SIZE;
-    dog.wanderTargetX = dog.x + (Math.random() * 2 - 1) * range;
-    dog.wanderTargetY = dog.y + (Math.random() * 2 - 1) * range;
+    pickWanderTargetShared(dog, dog.typeDef.stats.wanderRadius * TILE_SIZE);
   }
 
   private rollWanderPause(dog: Dog) {
@@ -890,25 +795,7 @@ export class DogSystem {
     dog.wanderPauseTimer = min + Math.random() * (max - min);
   }
 
-  private distTo(dog: Dog, px: number, py: number): number {
-    const dx = px - dog.centerX;
-    const dy = py - dog.centerY;
-    return Math.sqrt(dx * dx + dy * dy);
-  }
-
-  /** Performance cull, matching EnemySystem's — dogs well off-screen are skipped. */
-  private isNearCamera(dog: Dog): boolean {
-    const margin = this.camera.viewportWidth;
-    return this.camera.isVisible(dog.x - margin, dog.y - margin, dog.hitboxW + margin * 2, dog.hitboxH + margin * 2);
-  }
-
   private pickRandomType(): DogType {
-    const r = Math.random();
-    let cumulative = 0;
-    for (const entry of DOG_SPAWN_WEIGHTS) {
-      cumulative += entry.weight;
-      if (r <= cumulative) return entry.type;
-    }
-    return DOG_SPAWN_WEIGHTS[0].type;
+    return rollWeighted(DOG_SPAWN_WEIGHTS);
   }
 }

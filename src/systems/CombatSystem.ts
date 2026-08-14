@@ -25,8 +25,6 @@ import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../ent
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
-import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
-import { DamageNumberSystem } from './DamageNumberSystem';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { breakCamouflage, updateCamouflage } from './PlayerCamouflage';
@@ -96,9 +94,7 @@ export class CombatSystem {
   private onPlayerDeath: () => void;
   private playerSystem: PlayerSystem | null = null;
   private throwableSystem: ThrowableSystem | null = null;
-  private bloodSystem: BloodSystem | null = null;
   private dustSystem: DustSystem | null = null;
-  private damageNumbers: DamageNumberSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
 
   private worldContainer: Container;
@@ -171,20 +167,12 @@ export class CombatSystem {
     this.throwableSystem = throwableSystem;
   }
 
-  setBloodSystem(bloodSystem: BloodSystem) {
-    this.bloodSystem = bloodSystem;
-  }
-
   setInteractableSystem(interactableSystem: InteractableSystem) {
     this.interactableSystem = interactableSystem;
   }
 
   setDustSystem(dustSystem: DustSystem) {
     this.dustSystem = dustSystem;
-  }
-
-  setDamageNumberSystem(dns: DamageNumberSystem) {
-    this.damageNumbers = dns;
   }
 
   private logDebugPlayerDamage() {
@@ -197,26 +185,6 @@ export class CombatSystem {
       console.log(`[DEBUG] player took damage: ${this.debugLastHealth - health} (hp:${this.debugLastHealth}→${health})`);
     }
     this.debugLastHealth = health;
-  }
-
-  /** Play-test debug log for a landed player hit. Call before `takeDamage`. */
-  private logDebugPlayerHit(enemy: { typeName: string; health: number }, damage: number) {
-    if (!debugRuntime.overlayEnabled) return;
-    console.log(`[DEBUG] player attacked: ${enemy.typeName} (hp:${enemy.health}→${enemy.health - damage})`);
-  }
-
-  /** Play-test debug log for an enemy death. Call after `killEnemy`. */
-  private logDebugEnemyKilled(enemy: Enemy) {
-    if (!debugRuntime.overlayEnabled) return;
-    const tileX = Math.floor(enemy.centerX / TILE_SIZE);
-    const tileY = Math.floor(enemy.centerY / TILE_SIZE);
-    console.log(`[DEBUG] enemy killed: ${enemy.typeName} at tile:(${tileX},${tileY})`);
-  }
-
-  private maybeSpawnEnemyBlood(centerX: number, centerY: number) {
-    if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
-      this.bloodSystem.spawnOnEnemy(centerX, centerY);
-    }
   }
 
   /** Whether the attack pose should be shown; read by PlayerSystem each frame. */
@@ -365,16 +333,8 @@ export class CombatSystem {
         if (isCrit && debugRuntime.overlayEnabled) {
           console.log(`[DEBUG] CRIT! ${damage} damage (base:${baseDamage} x${def!.metadata!._critMultiplier})`);
         }
-        this.logDebugPlayerHit(enemy, damage);
-        const dead = enemy.takeDamage(damage);
-        this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, damage, isCrit);
-        this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
-        this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
-        if (dead) {
-          const killed = this.enemySystem.killEnemy(i);
-          this.logDebugEnemyKilled(killed);
-          this.itemSystem.dropEnemyLoot(killed);
-        }
+        // A melee swing lands inside the enemy's own awareness radius, so no `alert`.
+        this.enemySystem.damageEnemy(i, damage, { crit: isCrit });
       }
     }
   }
@@ -743,18 +703,8 @@ export class CombatSystem {
 
     const sortedIndices = Array.from(hitIndices).sort((a, b) => b - a);
     for (const i of sortedIndices) {
-      const enemy = enemies[i];
-      this.logDebugPlayerHit(enemy, damage);
-      const dead = enemy.takeDamage(damage);
-      enemy.alert();
-      this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, damage, false);
-      this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
-      this.maybeSpawnEnemyBlood(enemy.centerX, enemy.centerY);
-      if (dead) {
-        const killed = this.enemySystem.killEnemy(i);
-        this.logDebugEnemyKilled(killed);
-        this.itemSystem.dropEnemyLoot(killed);
-      }
+      // Gunfire can land from well beyond the enemy's awareness radius, so it alerts.
+      this.enemySystem.damageEnemy(i, damage, { alert: true });
     }
   }
 

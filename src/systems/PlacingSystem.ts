@@ -491,12 +491,11 @@ export class PlacingSystem {
         const enemies = this.enemySystem.getEnemies();
         for (let i = enemies.length - 1; i >= 0; i--) {
           const enemy = enemies[i];
-          const enemyBox: AABB = { x: enemy.x, y: enemy.y, width: enemy.hitboxW, height: enemy.hitboxH };
-          if (Physics.intersects(enemyBox, objBox)) {
-            const dead = enemy.takeDamage(PROXIMITY_DAMAGE);
-            if (dead) {
-              this.enemySystem.killEnemy(i);
-            }
+          if (Physics.intersects(enemy.bounds, objBox)) {
+            // Routed through damageEnemy like every other damage source. This path used to
+            // call killEnemy directly and skip dropEnemyLoot, so an enemy that bled out on
+            // barbwire dropped nothing.
+            this.enemySystem.damageEnemy(i, PROXIMITY_DAMAGE, { alert: true });
           }
         }
       }

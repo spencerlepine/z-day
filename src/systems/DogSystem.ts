@@ -54,12 +54,9 @@ import {
 } from './AiShared';
 import { drawAlertIcon, positionAlertIcon } from './AlertIcon';
 import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
-import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
-import { DamageNumberSystem } from './DamageNumberSystem';
 import { DogTargetMarker } from './DogTargetMarker';
 import { EnemySystem } from './EnemySystem';
 import { INTERACT_RADIUS } from './InteractableSystem';
-import { ItemSystem } from './ItemSystem';
 import { MapChunk, MapSystem } from './MapSystem';
 // Type-only, to stay clear of an import cycle through the systems that own the player.
 import type { PlayerSystem } from './PlayerSystem';
@@ -112,9 +109,6 @@ export class DogSystem {
   private worldContainer: Container;
   private enemySystem: EnemySystem;
   private input: Input;
-  private itemSystem: ItemSystem | null = null;
-  private bloodSystem: BloodSystem | null = null;
-  private damageNumbers: DamageNumberSystem | null = null;
   private playerSystem: PlayerSystem | null = null;
   private targetMarker: DogTargetMarker;
   private nextId = 0;
@@ -141,19 +135,6 @@ export class DogSystem {
     this.enemySystem = enemySystem;
     this.input = input;
     this.targetMarker = new DogTargetMarker(worldContainer);
-  }
-
-  setBloodSystem(bloodSystem: BloodSystem) {
-    this.bloodSystem = bloodSystem;
-  }
-
-  setDamageNumberSystem(dns: DamageNumberSystem) {
-    this.damageNumbers = dns;
-  }
-
-  /** Needed so a dog's kill drops loot exactly as a player kill does. */
-  setItemSystem(itemSystem: ItemSystem) {
-    this.itemSystem = itemSystem;
   }
 
   /** Injected only to play the interact pose when the player hands over a bone. */
@@ -711,19 +692,12 @@ export class DogSystem {
     }
 
     this.soundSystem.playAt(dog.typeDef.sounds.biteSound, dog.centerX, dog.centerY);
-    const dead = enemy.takeDamage(damage);
-    this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, damage, isCrit);
-    this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
-    if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
-      this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY);
-    }
     debugRuntime.log(`[DEBUG] dog bite: ${damage}${isCrit ? ' CRIT' : ''} → ${enemy.typeName} (id:${enemy.id})`);
 
-    if (dead) {
-      const killed = this.enemySystem.killEnemy(index);
-      this.itemSystem?.dropEnemyLoot(killed);
-      this.releaseTarget(dog);
-    }
+    // A bite lands at contact range, so it doesn't need to alert. Damage feedback, the
+    // kill, and the loot drop all belong to EnemySystem.damageEnemy.
+    const { killed } = this.enemySystem.damageEnemy(index, damage, { crit: isCrit });
+    if (killed) this.releaseTarget(dog);
   }
 
   /**

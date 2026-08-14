@@ -629,17 +629,8 @@ export class ThrowableSystem {
       const dy = enemy.centerY - e.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= e.blastRadius) {
-        const dead = enemy.takeDamage(e.damage);
-        enemy.alert();
-        this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, e.damage, false);
-        this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
-        if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
-          this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY);
-        }
-        if (dead) {
-          const killed = this.enemySystem.killEnemy(i);
-          this.itemSystem.dropEnemyLoot(killed);
-        }
+        // A blast reaches past the enemy's awareness radius, so it alerts survivors.
+        this.enemySystem.damageEnemy(i, e.damage, { alert: true });
       }
     }
 
@@ -694,17 +685,7 @@ export class ThrowableSystem {
       const dx = enemy.centerX - e.x;
       const dy = enemy.centerY - e.y;
       if (Math.sqrt(dx * dx + dy * dy) <= e.burnRadius) {
-        const dead = enemy.takeDamage(e.damage);
-        enemy.alert();
-        this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, e.damage, false);
-        this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
-        if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
-          this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY);
-        }
-        if (dead) {
-          const killed = this.enemySystem.killEnemy(i);
-          this.itemSystem.dropEnemyLoot(killed);
-        }
+        this.enemySystem.damageEnemy(i, e.damage, { alert: true });
       }
     }
 

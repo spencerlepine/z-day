@@ -61,6 +61,7 @@ import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { drawBar } from './BarRenderer';
 import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { DamageNumberSystem } from './DamageNumberSystem';
+import type { ItemSystem } from './ItemSystem';
 import { MapChunk, MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
 import { ThrowableSystem, THROWABLE_HITBOX } from './ThrowableSystem';
@@ -116,6 +117,24 @@ const REPOSITION_BLOCKED_FRACTION = 0.5;
 /** The four animations every enemy sprite folder ships, as `<folder><name>.json`. */
 const ENEMY_ANIMATIONS = ['idle', 'run', 'attack', 'spawn'] as const;
 
+/** Per-hit modifiers for `EnemySystem.damageEnemy`. */
+export interface DamageOptions {
+  /** Renders the floating damage number as a critical hit. */
+  crit?: boolean;
+  /**
+   * Forces the enemy into CHASE regardless of its awareness radius. Set by attacks that
+   * can land from beyond it — gunfire, explosions, burning ground — so a hit from cover
+   * still draws aggro. Melee doesn't need it; the enemy is already aware at that range.
+   */
+  alert?: boolean;
+}
+
+/** Outcome of a `damageEnemy` call. `enemy` stays valid even when it was killed. */
+export interface DamageResult {
+  killed: boolean;
+  enemy: Enemy;
+}
+
 export class EnemySystem {
   private enemies: Enemy[] = [];
   private animationSystem: AnimationSystem;
@@ -126,6 +145,7 @@ export class EnemySystem {
   private bloodSystem: BloodSystem | null = null;
   private throwableSystem: ThrowableSystem | null = null;
   private damageNumbers: DamageNumberSystem | null = null;
+  private itemSystem: ItemSystem | null = null;
   private nextId = 0;
   private assetsLoaded = false;
   private playerDead = false;
@@ -162,6 +182,11 @@ export class EnemySystem {
 
   setDamageNumberSystem(dns: DamageNumberSystem) {
     this.damageNumbers = dns;
+  }
+
+  /** Needed so a kill drops loot — see `damageEnemy`, the only caller. */
+  setItemSystem(itemSystem: ItemSystem) {
+    this.itemSystem = itemSystem;
   }
 
   /**
@@ -923,11 +948,74 @@ export class EnemySystem {
   }
 
   /**
-   * Removes an enemy and its visuals, returning the dead instance so the caller can
-   * roll its loot. Callers iterating enemies must walk the array backwards, since
-   * this splices by index.
+   * **The one way to damage an enemy.** Applies the hit and everything that goes with it:
+   * the white flash and health bar (via `takeDamage`), the floating damage number, the
+   * hurt vocalization, a blood splat, the optional aggro wake-up, and — on a kill — the
+   * despawn and the loot drop.
+   *
+   * This exists because that sequence used to be hand-written at six call sites (melee,
+   * hitscan, dog bite, grenade blast, molotov burn, barbwire proximity) and had already
+   * drifted: the barbwire path called `killEnemy` without `dropEnemyLoot`, so an enemy that
+   * bled out on barbwire dropped nothing while the same enemy killed any other way dropped
+   * normally. Nobody noticed because the sequence looked plausible in isolation.
+   *
+   * It is also the extension point for new attacks. A boss ground-smash, a shockwave, or a
+   * damage-over-time aura only needs to work out *which* enemies it hits and how hard —
+   * everything that happens to an enemy as a result is already correct here.
+   *
+   * Callers iterating the enemy array must walk it **backwards**, since a kill splices by
+   * index.
+   *
+   * @param index Index into `getEnemies()`.
+   * @param amount Damage to apply.
+   * @returns Whether the hit killed, plus the enemy — which stays valid after a kill, so
+   *          the caller can react (e.g. the dog dropping its committed target).
    */
-  killEnemy(index: number): Enemy {
+  damageEnemy(index: number, amount: number, opts: DamageOptions = {}): DamageResult {
+    const enemy = this.enemies[index];
+
+    if (debugRuntime.overlayEnabled) {
+      console.log(`[DEBUG] enemy damaged: ${enemy.typeName} ${amount}${opts.crit ? ' CRIT' : ''} (hp:${enemy.health}→${enemy.health - amount})`);
+    }
+
+    const killed = enemy.takeDamage(amount);
+
+    // Wakes an unaware enemy. Set by attacks that can land from outside its awareness
+    // radius (gunfire, explosions), so being shot from cover still draws aggro.
+    if (opts.alert) enemy.alert();
+
+    this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, amount, opts.crit ?? false);
+    // Keyed on the enemy id so a rapid second hit re-triggers rather than stacking.
+    this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
+    if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
+      this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY);
+    }
+
+    if (killed) {
+      this.killEnemy(index);
+      if (debugRuntime.overlayEnabled) {
+        const tileX = Math.floor(enemy.centerX / TILE_SIZE);
+        const tileY = Math.floor(enemy.centerY / TILE_SIZE);
+        console.log(`[DEBUG] enemy killed: ${enemy.typeName} at tile:(${tileX},${tileY})`);
+      }
+      this.itemSystem?.dropEnemyLoot(enemy);
+    }
+
+    return { killed, enemy };
+  }
+
+  /**
+   * Removes an enemy and its visuals, returning the dead instance.
+   *
+   * **Private on purpose.** This is the despawn half only — it plays the death sound and
+   * tears down the display objects, but drops no loot and shows no damage feedback. It used
+   * to be public, and the barbwire damage path called it directly and so silently skipped
+   * the loot drop. `damageEnemy` is now the only caller, which is what makes that class of
+   * bug unrepresentable. Bulk teardown goes through `clearAll` instead.
+   *
+   * Callers iterating enemies must walk the array backwards, since this splices by index.
+   */
+  private killEnemy(index: number): Enemy {
     const enemy = this.enemies[index];
     this.soundSystem.playAt(enemy.typeDef.sounds.deathSound, enemy.centerX, enemy.centerY);
     this.worldContainer.removeChild(enemy.sprite);

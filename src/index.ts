@@ -280,7 +280,6 @@ async function bootGame() {
   const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem, lootLabelLayer);
   // Test hook: lets the perf harness drop loot at a known position to verify pickup.
   (window as unknown as { __itemSystem: ItemSystem }).__itemSystem = itemSystem;
-  dogSystem.setItemSystem(itemSystem);
   itemSystem.setPlayerSystem(playerSystem);
 
   const dialogUI = new DialogUI();
@@ -321,20 +320,19 @@ async function bootGame() {
 
   const bloodSystem = new BloodSystem(renderer.stage, worldContainer, camera, animationSystem, viewport.scale);
   await bloodSystem.init();
-  combatSystem.setBloodSystem(bloodSystem);
   throwableSystem.setBloodSystem(bloodSystem);
   throwableSystem.setInteractableSystem(interactableSystem);
   throwableSystem.setCamera(camera);
   enemySystem.setBloodSystem(bloodSystem);
   enemySystem.setThrowableSystem(throwableSystem);
-  dogSystem.setBloodSystem(bloodSystem);
   placingSystem.setBloodSystem(bloodSystem);
 
   const damageNumbers = new DamageNumberSystem(worldContainer);
-  combatSystem.setDamageNumberSystem(damageNumbers);
   throwableSystem.setDamageNumberSystem(damageNumbers);
   enemySystem.setDamageNumberSystem(damageNumbers);
-  dogSystem.setDamageNumberSystem(damageNumbers);
+  // Required by EnemySystem.damageEnemy — the single choke point every damage source now
+  // routes through — so a kill from any source drops loot.
+  enemySystem.setItemSystem(itemSystem);
 
   speechBubbleSystem.init(speechBubbleLayer);
 

@@ -231,6 +231,9 @@ export class EnemySystem {
           enemy.state = EnemyState.WANDER;
           enemy.stateTimer = 0;
           enemy.path = null;
+          // Drop any half-performed strike, so a swing committed at the moment the player
+          // died can't land on the next thing this enemy attacks.
+          enemy.activeAbility = null;
         }
       }
     }

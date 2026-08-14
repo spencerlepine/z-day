@@ -1,9 +1,9 @@
 /**
  * PlayerSystem — movement, animation, collision, and camera tracking for the player.
  *
- * Reads input vector each frame, applies speed, resolves AABB collision against
- * tile colliders and entity colliders (interactables), then writes the result through
- * the `player` entity. Drives animation state (idle/run/attack/roll/interact × direction)
+ * Reads input vector each frame, applies speed, resolves collision through CollisionWorld
+ * (static tiles plus every dynamic obstacle), then writes the result through the `player`
+ * entity. Drives animation state (idle/run/attack/roll/interact × direction)
  * and syncs the camera to keep the player centered.
  *
  * **This system owns the player's *presentation*, not its state.** Position, facing,
@@ -20,8 +20,9 @@
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
+import { CollisionWorld } from '../components/CollisionWorld';
 import { Action, Input } from '../components/Input';
-import { AABB, Physics } from '../components/Physics';
+import { AABB } from '../components/Physics';
 import {
     debugRuntime,
     HEALTH_BAR_COLORS,
@@ -46,7 +47,6 @@ import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { drawBar } from './BarRenderer';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
-import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
 
@@ -77,6 +77,7 @@ export class PlayerSystem {
   private lastHealth = 0;
   private animationSystem: AnimationSystem;
   private mapSystem: MapSystem;
+  private collisionWorld: CollisionWorld;
   private camera: Camera;
   private input: Input;
   private scale: number;
@@ -90,7 +91,6 @@ export class PlayerSystem {
   private hitboxOffsetX = 0;
   private hitboxOffsetY = 0;
   private isAttacking = false;
-  private interactableSystem: InteractableSystem | null = null;
   private currentArmorSpriteSheet: string | null = null;
   private loadingArmorSheet = false;
   private soundSystem: SoundSystem;
@@ -128,6 +128,7 @@ export class PlayerSystem {
   constructor(
     animationSystem: AnimationSystem,
     mapSystem: MapSystem,
+    collisionWorld: CollisionWorld,
     camera: Camera,
     input: Input,
     scale: number,
@@ -135,14 +136,11 @@ export class PlayerSystem {
   ) {
     this.animationSystem = animationSystem;
     this.mapSystem = mapSystem;
+    this.collisionWorld = collisionWorld;
     this.camera = camera;
     this.input = input;
     this.scale = scale;
     this.soundSystem = soundSystem;
-  }
-
-  setInteractableSystem(system: InteractableSystem) {
-    this.interactableSystem = system;
   }
 
   /** Enemies are colliders for the roll only — see `enemyColliders`. */
@@ -277,7 +275,7 @@ export class PlayerSystem {
     this.rollCooldownBar.visible = false;
   }
 
-  update(dt: number, extraColliders?: { x: number; y: number; width: number; height: number }[]) {
+  update(dt: number) {
     const state = gameStore.getState();
 
     if (player.health !== this.lastHealth) {
@@ -325,25 +323,10 @@ export class PlayerSystem {
       height: player.hitboxH,
     };
 
-    const currentChunk = this.mapSystem.getChunk(state.currentMap);
-    // Broadphase: only the tiles the swept player box can reach this frame, padded a
-    // tile so a fast step never tunnels past a wall.
-    const tileColliders = currentChunk
-      ? this.mapSystem.getCollidersInRect(
-          currentChunk,
-          Math.min(playerBox.x, playerBox.x + velocity.x) - TILE_SIZE,
-          Math.min(playerBox.y, playerBox.y + velocity.y) - TILE_SIZE,
-          player.hitboxW + Math.abs(velocity.x) + TILE_SIZE * 2,
-          player.hitboxH + Math.abs(velocity.y) + TILE_SIZE * 2,
-          this.tileColliderBuf,
-        )
-      : [];
-    const entityColliders = this.interactableSystem ? this.interactableSystem.getColliders() : [];
-    let allExtra = extraColliders ? entityColliders.concat(extraColliders) : entityColliders;
-    // Enemies block the roll but not a walk, so they're only appended while rolling —
-    // walking through an enemy stays as-is.
-    if (this.rolling) allExtra = allExtra.concat(this.enemyColliders());
-    const resolved = Physics.resolveCollision(playerBox, velocity, tileColliders, allExtra);
+    // Enemies block the roll but not a walk, so they are the one obstacle passed in per
+    // mover rather than read from CollisionWorld's shared list.
+    const rollOnly = this.rolling ? this.enemyColliders() : undefined;
+    const resolved = this.collisionWorld.resolve(playerBox, velocity, this.tileColliderBuf, rollOnly);
 
     if (resolved.x !== 0 || resolved.y !== 0) {
       player.setPosition(player.x + resolved.x, player.y + resolved.y);

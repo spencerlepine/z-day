@@ -15,6 +15,7 @@
  * (falling back to a white square) and swaps in the real one when it resolves.
  */
 import { Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import { CollisionWorld } from '../components/CollisionWorld';
 import { Action, Input } from '../components/Input';
 import { debugRuntime, TILE_SIZE } from '../constants';
 import { viewport } from './ViewportSystem';
@@ -25,10 +26,8 @@ import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
-import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
 import { isNearPlayer, playerCenter, reportObjectCounts } from './ObjectCulling';
-import { PlacingSystem } from './PlacingSystem';
 // Type-only: PlayerSystem reaches this module through InteractableSystem, so a value
 // import would risk closing a cycle.
 import type { PlayerSystem } from './PlayerSystem';
@@ -103,6 +102,7 @@ export class ItemSystem {
   /** Top-most world layer for floating loot name labels. */
   private labelLayer: Container;
   private mapSystem: MapSystem;
+  private collisionWorld: CollisionWorld;
   private input: Input;
   private soundSystem: SoundSystem;
   private nextId = 0;
@@ -114,20 +114,17 @@ export class ItemSystem {
   /** Set when a pickup failed for lack of space; cleared on key release to avoid warning spam. */
   private pickupBlocked = false;
   private textureCache = new Map<string, Texture>();
-  private interactableSystem: InteractableSystem | null = null;
-  private placingSystem: PlacingSystem | null = null;
   private playerSystem: PlayerSystem | null = null;
 
-  constructor(worldContainer: Container, mapSystem: MapSystem, input: Input, soundSystem: SoundSystem, labelLayer: Container) {
+  constructor(worldContainer: Container, mapSystem: MapSystem, collisionWorld: CollisionWorld, input: Input, soundSystem: SoundSystem, labelLayer: Container) {
     this.worldContainer = worldContainer;
     this.labelLayer = labelLayer;
     this.mapSystem = mapSystem;
+    this.collisionWorld = collisionWorld;
     this.input = input;
     this.soundSystem = soundSystem;
   }
 
-  setInteractableSystem(sys: InteractableSystem) { this.interactableSystem = sys; }
-  setPlacingSystem(sys: PlacingSystem) { this.placingSystem = sys; }
   /** Injected only to play the interact pose when loot is picked up. */
   setPlayerSystem(sys: PlayerSystem) { this.playerSystem = sys; }
   get didPickupThisFrame() { return this._didPickupThisFrame; }
@@ -466,11 +463,7 @@ export class ItemSystem {
       || this.isTileSolidAt(x, y + half)
       || this.isTileSolidAt(x + size, y + half)) return true;
 
-    const colliders = [
-      ...(this.interactableSystem?.getColliders() ?? []),
-      ...(this.placingSystem?.getColliders() ?? []),
-    ];
-    for (const c of colliders) {
+    for (const c of this.collisionWorld.dynamicColliders) {
       if (x + size > c.x && x < c.x + c.width && y + size > c.y && y < c.y + c.height) return true;
     }
 

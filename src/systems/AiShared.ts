@@ -9,7 +9,8 @@
  * Nothing here makes a behavioural decision — state machines stay in the owning system.
  */
 import { findPath } from '../components/Pathfinding';
-import { AABB, Physics } from '../components/Physics';
+import { CollisionWorld } from '../components/CollisionWorld';
+import { AABB } from '../components/Physics';
 import { TILE_SIZE } from '../constants';
 import { MapChunk, MapSystem } from './MapSystem';
 
@@ -100,32 +101,23 @@ export function pickFleeRoute(
 }
 
 /**
- * Applies a velocity to an agent through Physics, resolving against the static tile
- * colliders in the swept box (padded a tile so a fast step can't tunnel) plus the
- * dynamic colliders the caller passes down. `buf` is reused to keep this
- * allocation-free on the hot path.
+ * Applies a velocity to an agent, resolving against the whole world — static tiles in the
+ * swept box plus every dynamic obstacle. `buf` is the caller's reused scratch array, which
+ * keeps this allocation-free on the hot path.
+ *
+ * The dynamic colliders are no longer threaded in by the caller: CollisionWorld holds the
+ * merged list, so an agent moves against the same obstacles the player does without either
+ * system having to know what those obstacles are.
  */
 export function moveWithCollision(
   agent: PathAgent,
   vx: number,
   vy: number,
-  mapSystem: MapSystem,
-  chunk: MapChunk | null,
-  dynamicColliders: AABB[],
+  collisionWorld: CollisionWorld,
   buf: AABB[],
 ) {
   const box: AABB = { x: agent.x, y: agent.y, width: agent.hitboxW, height: agent.hitboxH };
-  const tileColliders = chunk
-    ? mapSystem.getCollidersInRect(
-        chunk,
-        Math.min(agent.x, agent.x + vx) - TILE_SIZE,
-        Math.min(agent.y, agent.y + vy) - TILE_SIZE,
-        agent.hitboxW + Math.abs(vx) + TILE_SIZE * 2,
-        agent.hitboxH + Math.abs(vy) + TILE_SIZE * 2,
-        buf,
-      )
-    : [];
-  const resolved = Physics.resolveCollision(box, { x: vx, y: vy }, tileColliders, dynamicColliders);
+  const resolved = collisionWorld.resolve(box, { x: vx, y: vy }, buf);
   agent.x += resolved.x;
   agent.y += resolved.y;
 }

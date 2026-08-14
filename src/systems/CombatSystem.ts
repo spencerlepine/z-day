@@ -16,6 +16,7 @@
  * bottom of this file.
  */
 import { Container, Graphics } from 'pixi.js';
+import { CollisionWorld } from '../components/CollisionWorld';
 import { Action, Input } from '../components/Input';
 import { debugRuntime, TILE_SIZE } from '../constants';
 import { angleFromDirection, Direction } from '../entities/Direction';
@@ -88,6 +89,7 @@ export class CombatSystem {
   private animationSystem: AnimationSystem;
   private itemSystem: ItemSystem;
   private mapSystem: MapSystem;
+  private collisionWorld: CollisionWorld;
   private attackCooldownTimer = 0;
   private isAttacking = false;
   private attackAnimTimer = 0;
@@ -124,6 +126,7 @@ export class CombatSystem {
     animationSystem: AnimationSystem,
     itemSystem: ItemSystem,
     mapSystem: MapSystem,
+    collisionWorld: CollisionWorld,
     onPlayerDeath: () => void,
     worldContainer: Container,
   ) {
@@ -133,6 +136,7 @@ export class CombatSystem {
     this.animationSystem = animationSystem;
     this.itemSystem = itemSystem;
     this.mapSystem = mapSystem;
+    this.collisionWorld = collisionWorld;
     this.onPlayerDeath = onPlayerDeath;
     this.worldContainer = worldContainer;
 
@@ -421,33 +425,6 @@ export class CombatSystem {
     }
   }
 
-  /** Returns true if no solid tile blocks the straight line from (fromX,fromY) to (toX,toY). */
-  private hasLineOfSight(fromX: number, fromY: number, toX: number, toY: number): boolean {
-    const state = gameStore.getState();
-    const chunk = this.mapSystem.getChunk(state.currentMap);
-    if (!chunk) return false;
-
-    const solidGrid = this.mapSystem.getSolidGrid(chunk);
-    const gridWidth = chunk.width;
-    const dx = toX - fromX;
-    const dy = toY - fromY;
-    const totalDist = Math.sqrt(dx * dx + dy * dy);
-    const dirX = dx / totalDist;
-    const dirY = dy / totalDist;
-
-    let d = 0;
-    while (d < totalDist) {
-      d += RAY_STEP;
-      const rx = fromX + dirX * d;
-      const ry = fromY + dirY * d;
-      const col = Math.floor(rx / TILE_SIZE);
-      const row = Math.floor(ry / TILE_SIZE);
-      if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) return false;
-      if (solidGrid[row * gridWidth + col] === 1) return false;
-    }
-    return true;
-  }
-
   /**
    * Nearest attackable enemy within `radius` of the player, or null.
    *
@@ -495,7 +472,7 @@ export class CombatSystem {
       if (bestIdx < 0) break;
 
       const enemy = candidates[bestIdx];
-      if (!requireLineOfSight || this.hasLineOfSight(playerCX, playerCY, enemy.centerX, enemy.centerY)) {
+      if (!requireLineOfSight || this.collisionWorld.hasLineOfSight(playerCX, playerCY, enemy.centerX, enemy.centerY)) {
         this.releaseCandidates(count);
         return enemy;
       }

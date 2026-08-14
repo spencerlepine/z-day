@@ -22,9 +22,10 @@
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
+import { CollisionWorld } from '../components/CollisionWorld';
 import { Action, Input } from '../components/Input';
 import { findPath } from '../components/Pathfinding';
-import { AABB, Physics } from '../components/Physics';
+import { AABB } from '../components/Physics';
 import { ALERT_ICON_COOLDOWN, ALERT_ICON_VISIBLE_DURATION, debugRuntime, TILE_SIZE } from '../constants';
 import { Dog, DogState } from '../entities/Dog';
 import {
@@ -104,6 +105,7 @@ export class DogSystem {
   private dogs: Dog[] = [];
   private animationSystem: AnimationSystem;
   private mapSystem: MapSystem;
+  private collisionWorld: CollisionWorld;
   private camera: Camera;
   private soundSystem: SoundSystem;
   private worldContainer: Container;
@@ -121,6 +123,7 @@ export class DogSystem {
   constructor(
     animationSystem: AnimationSystem,
     mapSystem: MapSystem,
+    collisionWorld: CollisionWorld,
     camera: Camera,
     soundSystem: SoundSystem,
     worldContainer: Container,
@@ -129,6 +132,7 @@ export class DogSystem {
   ) {
     this.animationSystem = animationSystem;
     this.mapSystem = mapSystem;
+    this.collisionWorld = collisionWorld;
     this.camera = camera;
     this.soundSystem = soundSystem;
     this.worldContainer = worldContainer;
@@ -217,7 +221,7 @@ export class DogSystem {
       if (x < 0 || y < 0) continue;
       if (x + stats.hitboxW > chunk.width * TILE_SIZE) continue;
       if (y + stats.hitboxH > chunk.height * TILE_SIZE) continue;
-      if (this.isSpawnBoxClear(chunk, typeName, x, y)) return { x, y };
+      if (this.isSpawnBoxClear(typeName, x, y)) return { x, y };
     }
     return null;
   }
@@ -254,7 +258,7 @@ export class DogSystem {
       const typeName = this.pickRandomType();
       const stats = DOG_TYPES[typeName].stats;
       const pos = tileCenteredSpawnPosition(tile.col, tile.row, stats.hitboxW, stats.hitboxH);
-      if (!this.isSpawnBoxClear(chunk, typeName, pos.x, pos.y)) continue;
+      if (!this.isSpawnBoxClear(typeName, pos.x, pos.y)) continue;
       this.spawnSingleDog(typeName, pos.x, pos.y);
       spawned++;
     }
@@ -263,20 +267,12 @@ export class DogSystem {
   /**
    * True if the dog's hitbox, placed at this pixel position, touches no solid geometry.
    *
-   * `getOpenTiles` only tests whole-tile solidity, which isn't enough: tilesets can
-   * declare sub-tile colliders, so a neighbouring "solid" tile's box may reach a pixel
-   * or two into an open one. Landing even 1px inside a collider wedges the dog, since
-   * Physics resolves against the overlap rather than pushing free of it.
+   * The sub-tile-collider reasoning behind needing a box test rather than a tile test lives
+   * on `CollisionWorld.isBoxClear`; this just supplies the box for the breed being placed.
    */
-  private isSpawnBoxClear(chunk: MapChunk, typeName: DogType, x: number, y: number): boolean {
+  private isSpawnBoxClear(typeName: DogType, x: number, y: number): boolean {
     const stats = DOG_TYPES[typeName].stats;
-    const box: AABB = { x, y, width: stats.hitboxW, height: stats.hitboxH };
-    const nearby = this.mapSystem.getCollidersInRect(
-      chunk, x - TILE_SIZE, y - TILE_SIZE,
-      stats.hitboxW + TILE_SIZE * 2, stats.hitboxH + TILE_SIZE * 2,
-      this.tileColliderBuf,
-    );
-    return !nearby.some((c) => Physics.intersects(box, c));
+    return this.collisionWorld.isBoxClear({ x, y, width: stats.hitboxW, height: stats.hitboxH });
   }
 
   private spawnSingleDog(typeName: DogType, x: number, y: number): Dog {
@@ -438,12 +434,14 @@ export class DogSystem {
   }
 
   /**
-   * Advances every on-screen dog's AI, movement, and animation. `extraColliders` carries
-   * the dynamic obstacles (interactables, placed objects) dogs path around and collide
-   * with, in addition to solid tiles — the same list EnemySystem receives.
+   * Advances every on-screen dog's AI, movement, and animation.
+   *
+   * Dynamic obstacles come from CollisionWorld, so a dog paths around exactly what the
+   * enemies and the player collide with — previously the caller assembled that list and
+   * had to pass an identical copy to both AI systems.
    */
-  update(dt: number, extraColliders?: AABB[]) {
-    const colliders = extraColliders && extraColliders.length > 0 ? extraColliders : [];
+  update(dt: number) {
+    const colliders = this.collisionWorld.dynamicColliders as AABB[];
 
     for (const dog of this.dogs) {
       if (!this.isNearCamera(dog)) continue;
@@ -840,7 +838,7 @@ export class DogSystem {
   /** Applies one frame of movement along a unit heading, with facing, anim, and sound. */
   private step(dog: Dog, nx: number, ny: number, speed: number, dt: number, colliders: AABB[]) {
     dog.direction = facingFromVelocity(nx, ny);
-    moveWithCollision(dog, nx * speed * dt, ny * speed * dt, this.mapSystem, this.currentChunkRef, colliders, this.tileColliderBuf);
+    moveWithCollision(dog, nx * speed * dt, ny * speed * dt, this.collisionWorld, this.tileColliderBuf);
     // Play the run legs at a cadence proportional to the actual ground speed this frame
     // (`speed` is px/s), authored against `runSpeed`, so wandering doesn't skate and
     // fleeing doesn't moonwalk — mirrors PlayerSystem's speed-scaled run animation.

@@ -19,6 +19,7 @@
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
+import { CollisionWorld } from '../components/CollisionWorld';
 import { findPath } from '../components/Pathfinding';
 import { AABB } from '../components/Physics';
 import {
@@ -139,6 +140,7 @@ export class EnemySystem {
   private enemies: Enemy[] = [];
   private animationSystem: AnimationSystem;
   private mapSystem: MapSystem;
+  private collisionWorld: CollisionWorld;
   private camera: Camera;
   private soundSystem: SoundSystem;
   private worldContainer: Container;
@@ -161,12 +163,14 @@ export class EnemySystem {
   constructor(
     animationSystem: AnimationSystem,
     mapSystem: MapSystem,
+    collisionWorld: CollisionWorld,
     camera: Camera,
     soundSystem: SoundSystem,
     worldContainer: Container,
   ) {
     this.animationSystem = animationSystem;
     this.mapSystem = mapSystem;
+    this.collisionWorld = collisionWorld;
     this.camera = camera;
     this.soundSystem = soundSystem;
     this.worldContainer = worldContainer;
@@ -371,10 +375,12 @@ export class EnemySystem {
 
   /**
    * Advances wave spawning and every on-screen enemy's AI, movement, and animation.
-   * `extraColliders` carries dynamic obstacles (interactables, placed objects) that
-   * enemies should path around and collide with, in addition to solid tiles.
+   *
+   * Dynamic obstacles are read from CollisionWorld rather than passed in — the caller used
+   * to hand-assemble that list, which meant the game loop had to know which systems produce
+   * obstacles and rebuilt two arrays every frame to say so.
    */
-  update(dt: number, extraColliders?: AABB[]) {
+  update(dt: number) {
     if (this.currentWaveConfig && this.currentChunkRef && this.enemies.length < this.currentMaxCount) {
       this.spawnTimer += dt;
       if (this.spawnTimer >= this.nextSpawnDelay) {
@@ -389,10 +395,9 @@ export class EnemySystem {
     const playerState = gameStore.getState();
     const playerCX = player.centerX;
     const playerCY = player.centerY;
-    // Only the dynamic (interactable) colliders are threaded through AI. Static tile
-    // colliders are queried per-enemy in moveWithCollision via a broadphase, so we no
-    // longer hand every enemy the full ~600-tile list each frame.
-    const colliders = extraColliders && extraColliders.length > 0 ? extraColliders : [];
+    // Dynamic obstacles only. Static tile colliders are broadphase-queried per enemy
+    // inside moveWithCollision rather than handed over as one ~600-entry list.
+    const colliders = this.collisionWorld.dynamicColliders as AABB[];
 
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const enemy = this.enemies[i];
@@ -536,7 +541,7 @@ export class EnemySystem {
     const ny = dy / wanderDist;
 
     this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);
+    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
     this.playDirectionalAnimation(enemy, 'run', dt);
     this.tickWalkSound(enemy, dt);
   }
@@ -596,7 +601,7 @@ export class EnemySystem {
       const nx = dx / len;
       const ny = dy / len;
       this.setDirectionFromVelocity(enemy, nx, ny);
-      this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);
+      this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
       this.playDirectionalAnimation(enemy, 'run', dt);
       this.tickWalkSound(enemy, dt);
       return;
@@ -669,7 +674,7 @@ export class EnemySystem {
     ny = wny;
 
     this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);
+    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
     this.playDirectionalAnimation(enemy, 'run', dt);
     this.tickWalkSound(enemy, dt);
   }
@@ -757,7 +762,7 @@ export class EnemySystem {
 
     const speed = enemy.typeDef.stats.speed * TILE_SIZE * FLEE_SPEED_FACTOR;
     this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt, colliders);
+    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
     this.playDirectionalAnimation(enemy, 'run', dt);
     this.tickWalkSound(enemy, dt);
 
@@ -818,8 +823,13 @@ export class EnemySystem {
 
     // Swept at the throwable's own half-extent so the check matches how the grenade
     // collides in flight, rather than clearing a gap the 8x8 box can't fit through.
+    // Swept at the throwable's own half-extent, and against dynamic colliders too, so the
+    // check matches how the grenade actually collides in flight.
     const clearance = THROWABLE_HITBOX / 2;
-    if (!this.hasLineOfSight(enemy.centerX, enemy.centerY, targetX, targetY, colliders, clearance)) return;
+    if (!this.collisionWorld.hasLineOfSight(enemy.centerX, enemy.centerY, targetX, targetY, {
+      halfExtent: clearance,
+      includeDynamic: true,
+    })) return;
 
     enemy.grenadeThrowTimer = 0;
     enemy.grenadeCount--;
@@ -875,7 +885,7 @@ export class EnemySystem {
     const beforeX = enemy.x;
     const beforeY = enemy.y;
     this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, nx * step, ny * step, colliders);
+    this.moveWithCollision(enemy, nx * step, ny * step);
     this.playDirectionalAnimation(enemy, 'run', dt);
     this.tickWalkSound(enemy, dt);
 
@@ -885,66 +895,6 @@ export class EnemySystem {
       return;
     }
     enemy.grenadeRepositionRemaining -= travelled;
-  }
-
-  /**
-   * Whether a straight line from (fromX,fromY) to (toX,toY) is clear of solid tiles and,
-   * when `colliders` is supplied, of interactable objects too.
-   *
-   * Throwers must pass the colliders: a grenade stops on crates and chests just as it does
-   * on walls, so a tiles-only check would clear the throw and the grenade would detonate at
-   * the enemy's own feet. Sampling every 4px, a worst-case awareness radius of ~8 tiles is
-   * ~32 samples — and only for an enemy whose throw cooldown has already elapsed, so this
-   * runs rarely rather than per-enemy per-frame.
-   *
-   * `halfExtent` sweeps a corridor that wide instead of a zero-width line, so a caller can
-   * ask the question the way the moving thing actually collides. A grenade travels as an
-   * 8x8 AABB, and a hairline ray happily threads past a chest corner that the box then
-   * catches a few pixels later — which is how a throw ended up detonating at the thrower's
-   * own feet.
-   */
-  private hasLineOfSight(
-    fromX: number, fromY: number, toX: number, toY: number,
-    colliders?: AABB[], halfExtent = 0,
-  ): boolean {
-    const chunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
-    if (!chunk) return false;
-    const solidGrid = this.mapSystem.getSolidGrid(chunk);
-    const gridWidth = chunk.width;
-    const dx = toX - fromX;
-    const dy = toY - fromY;
-    const totalDist = Math.sqrt(dx * dx + dy * dy);
-    if (totalDist === 0) return true;
-    const dirX = dx / totalDist;
-    const dirY = dy / totalDist;
-    const step = 4;
-
-    // Corners of the swept box plus its center. Sub-tile colliders mean a center-only
-    // test can miss a wall the box is already overlapping.
-    const offsets: Array<[number, number]> = halfExtent > 0
-      ? [[0, 0], [-halfExtent, -halfExtent], [halfExtent, -halfExtent], [-halfExtent, halfExtent], [halfExtent, halfExtent]]
-      : [[0, 0]];
-
-    let d = 0;
-    while (d < totalDist) {
-      d += step;
-      const cx = fromX + dirX * d;
-      const cy = fromY + dirY * d;
-      for (const [ox, oy] of offsets) {
-        const rx = cx + ox;
-        const ry = cy + oy;
-        const col = Math.floor(rx / TILE_SIZE);
-        const row = Math.floor(ry / TILE_SIZE);
-        if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) return false;
-        if (solidGrid[row * gridWidth + col] === 1) return false;
-        if (colliders) {
-          for (const c of colliders) {
-            if (rx >= c.x && rx < c.x + c.width && ry >= c.y && ry < c.y + c.height) return false;
-          }
-        }
-      }
-    }
-    return true;
   }
 
   /**
@@ -1119,10 +1069,8 @@ export class EnemySystem {
     enemy.direction = facingFromVelocity(nx, ny);
   }
 
-  private moveWithCollision(enemy: Enemy, vx: number, vy: number, colliders: AABB[]) {
-    // `colliders` holds only the dynamic interactable colliders passed down from
-    // update(); static tile colliders are broadphase-queried inside the helper.
-    moveWithCollision(enemy, vx, vy, this.mapSystem, this.currentChunkRef, colliders, this.tileColliderBuf);
+  private moveWithCollision(enemy: Enemy, vx: number, vy: number) {
+    moveWithCollision(enemy, vx, vy, this.collisionWorld, this.tileColliderBuf);
   }
 
   /** Flips the sprite horizontally for left-facing enemies (no dedicated left art). */

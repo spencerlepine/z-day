@@ -23,6 +23,7 @@ import { SoundSystem } from './systems/SoundSystem';
 import { MusicSystem } from './systems/MusicSystem';
 import { Howler } from 'howler';
 import { Camera } from './components/Camera';
+import { CollisionWorld } from './components/CollisionWorld';
 import { GamepadInput } from './components/GamepadInput';
 import { Action, Input, InputMode, installInputSourceTracking } from './components/Input';
 import { HudSlotBar } from './ui/HudSlotBar';
@@ -182,6 +183,9 @@ async function bootGame() {
   await spriteAtlas.preloadAll();
 
   const mapSystem = new MapSystem(tilesetSystem);
+  // The single authority on "what is solid here" — static tiles plus every registered
+  // dynamic collider source. Providers are registered below, once each system exists.
+  const collisionWorld = new CollisionWorld(mapSystem);
   const tileCulling = new TileCullingSystem(tilesetSystem);
   const animationSystem = new AnimationSystem();
   // Seed the zoom before anything reads it — every layer scale and the camera viewport
@@ -255,7 +259,7 @@ async function bootGame() {
     musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
   }
 
-  const enemySystem = new EnemySystem(animationSystem, mapSystem, camera, soundSystem, worldContainer);
+  const enemySystem = new EnemySystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer);
   await enemySystem.init();
 
   // Test hooks: let the perf harness stress-spawn enemies past the difficulty cap
@@ -263,7 +267,7 @@ async function bootGame() {
   (window as unknown as { __enemySystem: EnemySystem }).__enemySystem = enemySystem;
   (window as unknown as { __animationSystem: AnimationSystem }).__animationSystem = animationSystem;
 
-  const dogSystem = new DogSystem(animationSystem, mapSystem, camera, soundSystem, worldContainer, enemySystem, input);
+  const dogSystem = new DogSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, enemySystem, input);
   await dogSystem.init();
 
   if (chunk) {
@@ -271,13 +275,13 @@ async function bootGame() {
     dogSystem.spawnForChunk(chunk);
   }
 
-  const playerSystem = new PlayerSystem(animationSystem, mapSystem, camera, input, viewport.scale, soundSystem);
+  const playerSystem = new PlayerSystem(animationSystem, mapSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
   await playerSystem.init(renderer.stage);
 
   playerSystem.setEnemySystem(enemySystem);
   dogSystem.setPlayerSystem(playerSystem);
 
-  const itemSystem = new ItemSystem(worldContainer, mapSystem, input, soundSystem, lootLabelLayer);
+  const itemSystem = new ItemSystem(worldContainer, mapSystem, collisionWorld, input, soundSystem, lootLabelLayer);
   // Test hook: lets the perf harness drop loot at a known position to verify pickup.
   (window as unknown as { __itemSystem: ItemSystem }).__itemSystem = itemSystem;
   itemSystem.setPlayerSystem(playerSystem);
@@ -287,12 +291,9 @@ async function bootGame() {
 
   const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem);
   interactableSystem.setCamera(camera);
-  playerSystem.setInteractableSystem(interactableSystem);
   interactableSystem.setFacingGetter(() => playerSystem.getFacingDirection());
   interactableSystem.setPlayerSystem(playerSystem);
   const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, interactableSystem, soundSystem);
-  itemSystem.setInteractableSystem(interactableSystem);
-  itemSystem.setPlacingSystem(placingSystem);
   const transitionSystem = new TransitionSystem();
 
   if (chunk?.interactables) {
@@ -300,9 +301,16 @@ async function bootGame() {
   }
   placingSystem.spawnForChunk(gameStore.getState().currentMap);
 
+  // Every dynamic obstacle source registers exactly once. Collision, pathfinding, and
+  // line-of-sight all read the merged list, so adding a source later is a one-line change
+  // here rather than an edit at each collision call site.
+  collisionWorld.registerColliderProvider('interactables', () => interactableSystem.getColliders());
+  collisionWorld.registerColliderProvider('placedObjects', () => placingSystem.getColliders());
+  if (chunk) collisionWorld.setActiveChunk(chunk);
+
   placingSystem.setEnemySystem(enemySystem);
 
-  const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, itemSystem, mapSystem, () => {
+  const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, itemSystem, mapSystem, collisionWorld, () => {
     itemSystem.clearAll();
     const currentChunk = mapSystem.getChunk(gameStore.getState().currentMap);
     if (currentChunk) {
@@ -526,6 +534,9 @@ async function bootGame() {
     // per-entity broadphase queries accumulate cleanly.
     DebugHud.update(now);
     resetColliderCounter();
+    // Re-merge the dynamic collider sources for this frame. Must run before any system
+    // resolves movement, pathfinds, or casts a line of sight.
+    collisionWorld.refresh();
     // If we're on a non-game screen, keep the loop alive but skip everything
     const activeScreen = screenManager.getActive();
     if (activeScreen === ScreenId.TITLE || activeScreen === ScreenId.LOAD_GAME || activeScreen === ScreenId.GUIDE || activeScreen === ScreenId.SETTINGS) {
@@ -553,8 +564,8 @@ async function bootGame() {
     }
 
     if (dead) {
-      enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
-      dogSystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
+      enemySystem.update(rawDt);
+      dogSystem.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
       camera.updateShake(rawDt);
@@ -693,12 +704,12 @@ async function bootGame() {
       interactableSystem.update(rawDt);
       const t2 = stamp();
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
-      playerSystem.update(rawDt, placingSystem.getColliders());
+      playerSystem.update(rawDt);
       // After playerSystem so the bubble re-anchors to this frame's player position.
       speechBubbleSystem.update(rawDt);
       const t3 = stamp();
-      enemySystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
-      dogSystem.update(rawDt, interactableSystem.getColliders().concat(placingSystem.getColliders()));
+      enemySystem.update(rawDt);
+      dogSystem.update(rawDt);
       const t4 = stamp();
       itemSystem.update(rawDt);
       keyPressLegend.update();
@@ -767,6 +778,7 @@ async function bootGame() {
               const newChunk = await mapSystem.loadChunk(mapId);
               if (!newChunk) return undefined;
               tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, overheadLayer);
+              collisionWorld.setActiveChunk(newChunk);
               redrawDebugTileColliders(newChunk);
               if (newChunk.interactables) {
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);

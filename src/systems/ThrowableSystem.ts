@@ -23,6 +23,7 @@ import { debugRuntime, TILE_SIZE } from '../constants';
 import { EnemyState } from '../entities/Enemy';
 import { ThrowType } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
 import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
@@ -551,8 +552,8 @@ export class ThrowableSystem {
   /** Armed C4 detonates as soon as the player or any awake enemy comes close enough. */
   private updateArmed(e: ThrowableEntity) {
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     const triggerRadius = C4_TRIGGER_RADIUS;
 
@@ -644,8 +645,8 @@ export class ThrowableSystem {
 
     // Blast damages the player too
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
     const pdx = playerCX - e.x;
     const pdy = playerCY - e.y;
     if (Math.sqrt(pdx * pdx + pdy * pdy) <= e.blastRadius) {
@@ -709,8 +710,8 @@ export class ThrowableSystem {
 
     // Damage player if in radius (molotov friendly fire)
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
     const bdx = playerCX - e.x;
     const bdy = playerCY - e.y;
     if (Math.sqrt(bdx * bdx + bdy * bdy) <= e.burnRadius) {

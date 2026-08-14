@@ -22,6 +22,7 @@ import { angleFromDirection, Direction } from '../entities/Direction';
 import { Enemy, EnemyState } from '../entities/Enemy';
 import { ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../entities/ItemRegistry';
 import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
 import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
@@ -276,8 +277,8 @@ export class CombatSystem {
     const isThrowable = def?.metadata?._weaponType === WeaponType.THROWABLE;
 
     if (isRanged || isThrowable) {
-      const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-      const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+      const playerCX = player.centerX;
+      const playerCY = player.centerY;
       const rangeTiles = isRanged
         ? (def!.metadata!._detectionRange ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE)
         : (def!.metadata!._throwRange ?? DEFAULT_THROW_RANGE_TILES);
@@ -349,8 +350,8 @@ export class CombatSystem {
     }
     this.lastMeleeWasCrit = isCrit;
 
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
     const radius = PLAYER_STATS.attackRadius * TILE_SIZE;
 
     const enemies = this.enemySystem.getEnemies();
@@ -404,8 +405,8 @@ export class CombatSystem {
 
     this.soundSystem.play(meta._fireSound ?? null);
 
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     const detectionRangePx = (meta._detectionRange ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE) * TILE_SIZE;
     const dir = this.getFireDirection(playerCX, playerCY, detectionRangePx);
@@ -440,8 +441,8 @@ export class CombatSystem {
 
     state.removeFromInventory(itemId, 1);
 
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     const throwType = meta._throwType;
 
@@ -610,8 +611,8 @@ export class CombatSystem {
     let target: Enemy | null = null;
     if (radius > 0) {
       const state = gameStore.getState();
-      const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-      const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+      const playerCX = player.centerX;
+      const playerCY = player.centerY;
       target = this.getClosestTarget(playerCX, playerCY, radius, requireLineOfSight);
     }
 

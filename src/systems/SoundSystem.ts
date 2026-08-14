@@ -8,6 +8,7 @@
 import { Howl } from 'howler';
 import { gameStore } from '../state/gameStore';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { TILE_SIZE, debugRuntime } from '../constants';
 import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
 import { resolveAssetPath } from '../utils/assetPath';
@@ -85,8 +86,8 @@ export class SoundSystem {
    */
   private volumeAt(worldX: number, worldY: number): number | null {
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
     const dx = worldX - playerCX;
     const dy = worldY - playerCY;
     const dist = Math.sqrt(dx * dx + dy * dy);

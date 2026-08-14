@@ -46,6 +46,7 @@ import {
   SpawnWaveConfig,
 } from '../entities/EnemyTypes';
 import { PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import {
   applyDirectionalMirror,
@@ -57,6 +58,7 @@ import {
   shuffled,
 } from './AiShared';
 import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
+import { drawBar } from './BarRenderer';
 import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { DamageNumberSystem } from './DamageNumberSystem';
 import { MapChunk, MapSystem } from './MapSystem';
@@ -360,8 +362,8 @@ export class EnemySystem {
     }
 
     const playerState = gameStore.getState();
-    const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
     // Only the dynamic (interactable) colliders are threaded through AI. Static tile
     // colliders are queried per-enemy in moveWithCollision via a broadphase, so we no
     // longer hand every enemy the full ~600-tile list each frame.
@@ -759,8 +761,8 @@ export class EnemySystem {
     if (!chunk) return;
 
     const playerState = gameStore.getState();
-    const playerCX = playerState.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = playerState.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     const isSolid = buildIsSolid(this.mapSystem, chunk, colliders);
     const target = pickFleeRoute(enemy, chunk, isSolid, playerCX, playerCY);
@@ -944,15 +946,8 @@ export class EnemySystem {
   private drawHealthBar(enemy: Enemy) {
     const barW = enemy.hitboxW;
     const barH = HEALTH_BAR_HEIGHT;
-    const healthFraction = Math.max(0, enemy.health / enemy.typeDef.stats.health);
-    const fillW = barW * healthFraction;
 
-    enemy.healthBar.clear();
-    enemy.healthBar.rect(0, 0, barW, barH).fill({ color: HEALTH_BAR_COLORS.background });
-    if (fillW > 0) {
-      enemy.healthBar.rect(0, 0, fillW, barH).fill({ color: HEALTH_BAR_COLORS.fill });
-    }
-    enemy.healthBar.rect(0, 0, barW, barH).stroke({ color: HEALTH_BAR_COLORS.border, width: 0.5 });
+    drawBar(enemy.healthBar, barW, barH, enemy.healthFraction, HEALTH_BAR_COLORS, 0.5);
     enemy.healthBar.x = enemy.x;
     enemy.healthBar.y = enemy.y - barH - HEALTH_BAR_GAP;
   }

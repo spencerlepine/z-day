@@ -2,9 +2,21 @@
  * PlayerSystem — movement, animation, collision, and camera tracking for the player.
  *
  * Reads input vector each frame, applies speed, resolves AABB collision against
- * tile colliders and entity colliders (interactables). Updates the Zustand store
- * position, drives animation state (idle/run/attack × direction), and syncs the
- * camera to keep the player centered.
+ * tile colliders and entity colliders (interactables), then writes the result through
+ * the `player` entity. Drives animation state (idle/run/attack/roll/interact × direction)
+ * and syncs the camera to keep the player centered.
+ *
+ * **This system owns the player's *presentation*, not its state.** Position, facing,
+ * health, and the hitbox live on the `player` entity (see entities/Player.ts), which is
+ * itself a façade over `gameStore`. What lives here is the sprite, the animation set, the
+ * debug overlays, the two floating bars, and the roll/interact timers — none of which are
+ * persisted. The split matters because other systems read the player's position constantly
+ * and must not have to know which system happens to own it.
+ *
+ * The player is the one entity drawn in *screen* space: its sprite is parented to the
+ * stage and positioned through `camera.worldToScreen` at the world zoom scale, rather than
+ * being parented to the world container like every enemy and dog. That's why the scaled
+ * sprite offsets stay here and `Player.syncSpriteToPosition` is a deliberate no-op.
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
@@ -28,8 +40,10 @@ import {
     PLAYER_WALK_SOUND,
     PLAYER_WALK_SOUND_INTERVAL,
 } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
+import { drawBar } from './BarRenderer';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
@@ -66,11 +80,13 @@ export class PlayerSystem {
   private camera: Camera;
   private input: Input;
   private scale: number;
-  private currentDir: Direction = Direction.DOWN;
-  private hitboxW = 0;
-  private hitboxH = 0;
   /** Reused scratch buffer for the per-frame tile-collider broadphase query. */
   private tileColliderBuf: AABB[] = [];
+  /**
+   * Sprite offsets, scaled by the world zoom. These are the one piece of hitbox geometry
+   * that does NOT live on the `player` entity: the entity's `hitboxOffsetX/Y` are unscaled
+   * world-space values, while these position an already-scaled sprite in screen space.
+   */
   private hitboxOffsetX = 0;
   private hitboxOffsetY = 0;
   private isAttacking = false;
@@ -155,7 +171,7 @@ export class PlayerSystem {
   }
 
   getFacingDirection(): Direction {
-    return this.currentDir;
+    return player.direction;
   }
 
   /**
@@ -184,8 +200,6 @@ export class PlayerSystem {
     // Hitbox dimensions are tuned in PLAYER_STATS; see that block for why the box is
     // inset from the 24x24 sprite frame. Offsets are scaled because they position the
     // already-scaled sprite around the unscaled world-space hitbox.
-    this.hitboxW = PLAYER_STATS.hitboxW;
-    this.hitboxH = PLAYER_STATS.hitboxH;
     this.hitboxOffsetX = PLAYER_STATS.hitboxOffsetX * this.scale;
     this.hitboxOffsetY = PLAYER_STATS.hitboxOffsetY * this.scale;
 
@@ -195,13 +209,13 @@ export class PlayerSystem {
     stage.addChild(this.sprite);
 
     this.debugBox = new Graphics();
-    this.debugBox.rect(0, 0, this.hitboxW * this.scale, this.hitboxH * this.scale).stroke({ color: 0xff0000, width: 1 });
+    this.debugBox.rect(0, 0, player.hitboxW * this.scale, player.hitboxH * this.scale).stroke({ color: 0xff0000, width: 1 });
     stage.addChild(this.debugBox);
     debugRuntime.register(this.debugBox);
 
     const attackRadiusPx = PLAYER_STATS.attackRadius * TILE_SIZE * this.scale;
     this.debugAttackRadius = new Graphics();
-    this.debugAttackRadius.circle(this.hitboxW * this.scale / 2, this.hitboxH * this.scale / 2, attackRadiusPx);
+    this.debugAttackRadius.circle(player.hitboxW * this.scale / 2, player.hitboxH * this.scale / 2, attackRadiusPx);
     this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
     stage.addChild(this.debugAttackRadius);
     debugRuntime.register(this.debugAttackRadius);
@@ -214,13 +228,12 @@ export class PlayerSystem {
     this.rollCooldownBar.visible = false;
     stage.addChild(this.rollCooldownBar);
 
-    const initState = gameStore.getState();
-    this.lastHealth = initState.health;
+    this.lastHealth = player.health;
     this.camera.follow(
-      initState.playerPosition.x + this.hitboxW / 2,
-      initState.playerPosition.y + this.hitboxH / 2,
+      player.centerX,
+      player.centerY,
     );
-    this.syncSpritePosition(initState.playerPosition.x, initState.playerPosition.y);
+    this.syncSpritePosition(player.x, player.y);
   }
 
   /**
@@ -237,22 +250,21 @@ export class PlayerSystem {
     this.hitboxOffsetY = PLAYER_STATS.hitboxOffsetY * scale;
     // Preserve facing: the sprite's x-scale encodes the LEFT mirror.
     this.sprite.scale.set(scale);
-    this.sprite.scale.x = this.currentDir === Direction.LEFT ? -scale : scale;
+    this.sprite.scale.x = player.direction === Direction.LEFT ? -scale : scale;
 
     if (this.debugBox) {
       this.debugBox.clear();
-      this.debugBox.rect(0, 0, this.hitboxW * scale, this.hitboxH * scale).stroke({ color: 0xff0000, width: 1 });
+      this.debugBox.rect(0, 0, player.hitboxW * scale, player.hitboxH * scale).stroke({ color: 0xff0000, width: 1 });
     }
 
     if (this.debugAttackRadius) {
       const attackRadiusPx = PLAYER_STATS.attackRadius * TILE_SIZE * scale;
       this.debugAttackRadius.clear();
-      this.debugAttackRadius.circle(this.hitboxW * scale / 2, this.hitboxH * scale / 2, attackRadiusPx);
+      this.debugAttackRadius.circle(player.hitboxW * scale / 2, player.hitboxH * scale / 2, attackRadiusPx);
       this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
     }
 
-    const pos = gameStore.getState().playerPosition;
-    this.syncSpritePosition(pos.x, pos.y);
+    this.syncSpritePosition(player.x, player.y);
   }
 
   setAttacking(attacking: boolean) {
@@ -268,10 +280,10 @@ export class PlayerSystem {
   update(dt: number, extraColliders?: { x: number; y: number; width: number; height: number }[]) {
     const state = gameStore.getState();
 
-    if (state.health !== this.lastHealth) {
+    if (player.health !== this.lastHealth) {
       this.healthBarTimer = HEALTH_BAR_VISIBLE_DURATION;
     }
-    this.lastHealth = state.health;
+    this.lastHealth = player.health;
 
     if (this.healthBarTimer > 0) {
       this.healthBarTimer -= dt;
@@ -288,10 +300,10 @@ export class PlayerSystem {
     // Resolved before the roll check below so a roll starting this frame locks onto the
     // direction the player is actually pressing.
     if (movement.x !== 0 || movement.y !== 0) {
-      if (movement.y > 0) this.currentDir = Direction.DOWN;
-      else if (movement.y < 0) this.currentDir = Direction.UP;
-      else if (movement.x < 0) this.currentDir = Direction.LEFT;
-      else if (movement.x > 0) this.currentDir = Direction.RIGHT;
+      if (movement.y > 0) player.direction = Direction.DOWN;
+      else if (movement.y < 0) player.direction = Direction.UP;
+      else if (movement.x < 0) player.direction = Direction.LEFT;
+      else if (movement.x > 0) player.direction = Direction.RIGHT;
     }
 
     this.updateRollState(movement);
@@ -307,10 +319,10 @@ export class PlayerSystem {
         };
 
     const playerBox = {
-      x: state.playerPosition.x,
-      y: state.playerPosition.y,
-      width: this.hitboxW,
-      height: this.hitboxH,
+      x: player.x,
+      y: player.y,
+      width: player.hitboxW,
+      height: player.hitboxH,
     };
 
     const currentChunk = this.mapSystem.getChunk(state.currentMap);
@@ -321,8 +333,8 @@ export class PlayerSystem {
           currentChunk,
           Math.min(playerBox.x, playerBox.x + velocity.x) - TILE_SIZE,
           Math.min(playerBox.y, playerBox.y + velocity.y) - TILE_SIZE,
-          this.hitboxW + Math.abs(velocity.x) + TILE_SIZE * 2,
-          this.hitboxH + Math.abs(velocity.y) + TILE_SIZE * 2,
+          player.hitboxW + Math.abs(velocity.x) + TILE_SIZE * 2,
+          player.hitboxH + Math.abs(velocity.y) + TILE_SIZE * 2,
           this.tileColliderBuf,
         )
       : [];
@@ -334,10 +346,7 @@ export class PlayerSystem {
     const resolved = Physics.resolveCollision(playerBox, velocity, tileColliders, allExtra);
 
     if (resolved.x !== 0 || resolved.y !== 0) {
-      state.updatePosition({
-        x: state.playerPosition.x + resolved.x,
-        y: state.playerPosition.y + resolved.y,
-      });
+      player.setPosition(player.x + resolved.x, player.y + resolved.y);
     }
 
     if (this.rolling) {
@@ -371,14 +380,14 @@ export class PlayerSystem {
       this.walkSoundTimer -= dt;
       if (this.walkSoundTimer <= 0) {
         this.walkSoundTimer = PLAYER_WALK_SOUND_INTERVAL;
-        this.soundSystem.playAt(PLAYER_WALK_SOUND, state.playerPosition.x, state.playerPosition.y);
+        this.soundSystem.playAt(PLAYER_WALK_SOUND, player.x, player.y);
       }
     } else {
       this.walkSoundTimer = 0;
     }
 
     // Left-facing art is the right-facing sheet mirrored below, so both share a row.
-    const lookupDir = this.currentDir === Direction.LEFT ? Direction.RIGHT : this.currentDir;
+    const lookupDir = player.direction === Direction.LEFT ? Direction.RIGHT : player.direction;
 
     let animKey: string;
     if (this.rolling) {
@@ -401,17 +410,17 @@ export class PlayerSystem {
     const tex = this.animationSystem.update('player', dt, runFrameDuration);
     if (tex) this.sprite.texture = tex;
 
-    this.sprite.scale.x = this.currentDir === Direction.LEFT ? -this.scale : this.scale;
-    this.sprite.anchor.x = this.currentDir === Direction.LEFT ? 1 : 0;
+    this.sprite.scale.x = player.direction === Direction.LEFT ? -this.scale : this.scale;
+    this.sprite.anchor.x = player.direction === Direction.LEFT ? 1 : 0;
 
-    const camTargetX = state.playerPosition.x + this.hitboxW / 2;
-    const camTargetY = state.playerPosition.y + this.hitboxH / 2;
+    const camTargetX = player.centerX;
+    const camTargetY = player.centerY;
     if (SMOOTH_CAMERA) {
       this.camera.followSmooth(camTargetX, camTargetY, dt);
     } else {
       this.camera.follow(camTargetX, camTargetY);
     }
-    this.syncSpritePosition(state.playerPosition.x, state.playerPosition.y);
+    this.syncSpritePosition(player.x, player.y);
   }
 
   /**
@@ -437,8 +446,7 @@ export class PlayerSystem {
     this.soundSystem.play(PLAYER_ROLL_SOUND);
 
     // Kick up ground dust at the spot the roll launched from, at the player's feet.
-    const pos = gameStore.getState().playerPosition;
-    this.dustSystem?.spawn(pos.x + this.hitboxW / 2, pos.y + this.hitboxH);
+    this.dustSystem?.spawn(player.centerX, player.y + player.hitboxH);
   }
 
   /** Enemy AABBs, used as roll-only obstacles so the player can't roll through one. */
@@ -454,16 +462,15 @@ export class PlayerSystem {
 
   private logDebugMovement(isMoving: boolean) {
     if (!debugRuntime.overlayEnabled) { this.debugWasMoving = isMoving; return; }
-    const pos = gameStore.getState().playerPosition;
-    const tileX = Math.floor(pos.x / TILE_SIZE);
-    const tileY = Math.floor(pos.y / TILE_SIZE);
+    const tileX = Math.floor(player.x / TILE_SIZE);
+    const tileY = Math.floor(player.y / TILE_SIZE);
 
     if (isMoving) {
-      if (tileX !== this.debugLastTileX || tileY !== this.debugLastTileY || this.currentDir !== this.debugLastDir) {
-        console.log(`[DEBUG] player pos: (${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}) tile:(${tileX},${tileY}) facing:${this.currentDir}`);
+      if (tileX !== this.debugLastTileX || tileY !== this.debugLastTileY || player.direction !== this.debugLastDir) {
+        console.log(`[DEBUG] player pos: (${player.x.toFixed(1)}, ${player.y.toFixed(1)}) tile:(${tileX},${tileY}) facing:${player.direction}`);
         this.debugLastTileX = tileX;
         this.debugLastTileY = tileY;
-        this.debugLastDir = this.currentDir;
+        this.debugLastDir = player.direction;
       }
     } else if (this.debugWasMoving) {
       console.log(`[DEBUG] player stopped at tile:(${tileX},${tileY})`);
@@ -502,35 +509,22 @@ export class PlayerSystem {
     }
     this.rollCooldownBar.visible = true;
 
-    const barW = this.hitboxW * this.scale;
+    const barW = player.hitboxW * this.scale;
     const barH = ROLL_COOLDOWN_BAR_HEIGHT;
+    // Inverted from the timer: a full timer is an empty bar.
     const fillFraction = 1 - this.rollCooldownTimer / PLAYER_ROLL_COOLDOWN;
-    const fillW = barW * fillFraction;
 
-    this.rollCooldownBar.clear();
-    this.rollCooldownBar.rect(0, 0, barW, barH).fill({ color: ROLL_COOLDOWN_BAR_COLORS.background });
-    if (fillW > 0) {
-      this.rollCooldownBar.rect(0, 0, fillW, barH).fill({ color: ROLL_COOLDOWN_BAR_COLORS.fill });
-    }
-    this.rollCooldownBar.rect(0, 0, barW, barH).stroke({ color: ROLL_COOLDOWN_BAR_COLORS.border, width: 1 });
+    drawBar(this.rollCooldownBar, barW, barH, fillFraction, ROLL_COOLDOWN_BAR_COLORS, 1);
     this.rollCooldownBar.x = screenX;
     // Sits just above the health-bar slot so the two never overlap when both show.
     this.rollCooldownBar.y = screenY - barH - HEALTH_BAR_GAP - HEALTH_BAR_HEIGHT - HEALTH_BAR_GAP;
   }
 
   private drawPlayerHealthBar(screenX: number, screenY: number) {
-    const barW = this.hitboxW * this.scale;
+    const barW = player.hitboxW * this.scale;
     const barH = HEALTH_BAR_HEIGHT;
-    const state = gameStore.getState();
-    const healthFraction = Math.max(0, state.health / state.maxHealth);
-    const fillW = barW * healthFraction;
 
-    this.healthBar.clear();
-    this.healthBar.rect(0, 0, barW, barH).fill({ color: HEALTH_BAR_COLORS.background });
-    if (fillW > 0) {
-      this.healthBar.rect(0, 0, fillW, barH).fill({ color: HEALTH_BAR_COLORS.fill });
-    }
-    this.healthBar.rect(0, 0, barW, barH).stroke({ color: HEALTH_BAR_COLORS.border, width: 1 });
+    drawBar(this.healthBar, barW, barH, player.healthFraction, HEALTH_BAR_COLORS, 1);
     this.healthBar.x = screenX;
     this.healthBar.y = screenY - barH - HEALTH_BAR_GAP;
   }

@@ -32,6 +32,7 @@ import { gameStore } from './state/gameStore';
 import { debugRuntime, setScreenShakeEnabled, TILE_SIZE } from './constants';
 import { viewport } from './systems/ViewportSystem';
 import { PLAYER_STATS } from './entities/PlayerConfig';
+import { player } from './entities/Player';
 import { spriteAtlas } from './systems/SpriteAtlas';
 import { initMobileTouchOverlay } from './ui/MobileTouchOverlay';
 import { screenManager, ScreenId } from './ui/ScreenManager';
@@ -469,8 +470,8 @@ async function bootGame() {
       musicSystem.playMusic(newChunk.ambientMusic ?? null);
       musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
       camera.follow(
-        state.playerPosition.x + PLAYER_STATS.hitboxW / 2,
-        state.playerPosition.y + PLAYER_STATS.hitboxH / 2,
+        player.centerX,
+        player.centerY,
       );
       worldContainer.x = -camera.x * viewport.scale;
       worldContainer.y = -camera.y * viewport.scale;

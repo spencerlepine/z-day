@@ -11,6 +11,7 @@
  */
 import { OBJECT_CULL_RADIUS_TILES, TILE_SIZE } from '../constants';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 
 const CULL_RADIUS_PX = OBJECT_CULL_RADIUS_TILES * TILE_SIZE;
@@ -20,8 +21,8 @@ const CULL_RADIUS_SQ = CULL_RADIUS_PX * CULL_RADIUS_PX;
 export function playerCenter(): { x: number; y: number } {
   const { playerPosition } = gameStore.getState();
   return {
-    x: playerPosition.x + PLAYER_STATS.hitboxW / 2,
-    y: playerPosition.y + PLAYER_STATS.hitboxH / 2,
+    x: player.centerX,
+    y: player.centerY,
   };
 }
 

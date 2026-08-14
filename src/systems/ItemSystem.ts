@@ -22,6 +22,7 @@ import { Enemy } from '../entities/Enemy';
 import { GroundItem } from '../entities/GroundItem';
 import { ITEM_REGISTRY, resolveLoot } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
 import { InteractableSystem } from './InteractableSystem';
@@ -239,8 +240,8 @@ export class ItemSystem {
     const state = gameStore.getState();
     const inventory = state.inventory;
     const playerPos = state.playerPosition;
-    const cx = playerPos.x + PLAYER_STATS.hitboxW / 2;
-    const cy = playerPos.y + PLAYER_STATS.hitboxH / 2;
+    const cx = player.centerX;
+    const cy = player.centerY;
     let dropped = 0;
     const placed: Array<{ x: number; y: number }> = [];
 
@@ -340,8 +341,8 @@ export class ItemSystem {
   /** Nearest ground item within `PICKUP_RADIUS` of the player, or null if none. */
   private findClosestInRange(): GroundItem | null {
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     let closest: GroundItem | null = null;
     let closestDist = Infinity;

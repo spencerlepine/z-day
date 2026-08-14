@@ -15,6 +15,7 @@ import { spriteAtlas } from './SpriteAtlas';
 import { TILE_SIZE } from '../constants';
 import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { AABB, Physics } from '../components/Physics';
 import { Action, Input } from '../components/Input';
@@ -143,8 +144,8 @@ export class PlacingSystem {
     const objects = state.getPlacedObjectsForMap(this.currentMapId);
     if (objects.length === 0) return null;
 
-    const px = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const py = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const px = player.centerX;
+    const py = player.centerY;
     const playerTileX = Math.floor(px / TILE_SIZE);
     const playerTileY = Math.floor(py / TILE_SIZE);
 
@@ -296,8 +297,8 @@ export class PlacingSystem {
 
   private getTargetTile(): { tileX: number; tileY: number } {
     const state = gameStore.getState();
-    const px = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const py = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const px = player.centerX;
+    const py = player.centerY;
     const playerTileX = Math.floor(px / TILE_SIZE);
     const playerTileY = Math.floor(py / TILE_SIZE);
 
@@ -479,8 +480,8 @@ export class PlacingSystem {
         state.modifyHealth(-PROXIMITY_DAMAGE);
         this.soundSystem.play(PROXIMITY_HURT_SOUND);
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
-          const cx = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-          const cy = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+          const cx = player.centerX;
+          const cy = player.centerY;
           this.bloodSystem.spawnOnPlayer(cx, cy);
         }
         playerDamaged = true;

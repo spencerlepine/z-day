@@ -15,6 +15,7 @@ import { debugRuntime, TILE_SIZE } from '../constants';
 import { Direction } from '../entities/Enemy';
 import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, MapInteractable } from '../entities/InteractableRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { gameStore, MapObjectState } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
 import { isNearPlayer, reportObjectCounts } from './ObjectCulling';
@@ -102,8 +103,8 @@ export class InteractableSystem {
   /** Returns true if the player is within interact range of an ATTACK-action interactable. */
   isPlayerNearAttackInteractable(): boolean {
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     for (const entry of this.active) {
       if (entry.state !== MapObjectState.INTACT) continue;
@@ -194,8 +195,8 @@ export class InteractableSystem {
    */
   update(_dt: number) {
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     // Distance cull, measured from the player in world pixels. Deliberately not a
     // camera frustum test: the viewport scales with canvas size and zoom, and on a
@@ -428,8 +429,8 @@ export class InteractableSystem {
    */
   getPlayerProximityHint(): { action: Action; label: string } | null {
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     for (const entry of this.active) {
       if (entry.state !== MapObjectState.INTACT) continue;
@@ -470,8 +471,8 @@ export class InteractableSystem {
    */
   getAutoEquipRequirement(): string | null {
     const state = gameStore.getState();
-    const playerCX = state.playerPosition.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = state.playerPosition.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     for (const entry of this.active) {
       if (entry.state !== MapObjectState.INTACT) continue;

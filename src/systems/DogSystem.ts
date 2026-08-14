@@ -40,6 +40,7 @@ import {
 import { Direction, Enemy, EnemyState } from '../entities/Enemy';
 import { ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
 import {
@@ -221,9 +222,8 @@ export class DogSystem {
    */
   private findPlacementNearPlayer(chunk: MapChunk, typeName: DogType): { x: number; y: number } | null {
     const stats = DOG_TYPES[typeName].stats;
-    const player = gameStore.getState().playerPosition;
-    const playerCX = player.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = player.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
     const [minTiles, maxTiles] = DOG_AI_CONFIG.tamedSpawnDistanceRange;
 
     for (let attempt = 0; attempt < DOG_AI_CONFIG.tamedSpawnAttempts; attempt++) {
@@ -374,9 +374,8 @@ export class DogSystem {
   getTameableDogInRange(): Dog | null {
     if (!this.canTameAnotherDog()) return null;
 
-    const player = gameStore.getState().playerPosition;
-    const playerCX = player.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = player.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     let closest: Dog | null = null;
     let closestDist = Infinity;
@@ -567,9 +566,8 @@ export class DogSystem {
    * back inside the preferred distance and free to resume normal behaviour.
    */
   private returnToPlayer(dog: Dog, dt: number, colliders: AABB[]): boolean {
-    const player = gameStore.getState().playerPosition;
-    const playerCX = player.x + PLAYER_STATS.hitboxW / 2;
-    const playerCY = player.y + PLAYER_STATS.hitboxH / 2;
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
 
     const preferred = dog.typeDef.stats.maxPreferredTileDistanceFromPlayer * TILE_SIZE;
     if (this.distTo(dog, playerCX, playerCY) <= preferred) return false;

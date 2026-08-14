@@ -97,6 +97,18 @@ export class Entity {
   get y(): number { return this._y; }
   set y(value: number) { this._y = value; }
 
+  /**
+   * Moves to an absolute position in one call.
+   *
+   * Prefer this over assigning `x` and `y` separately: `Player` overrides it to write
+   * `gameStore` once, whereas two assignments would mean two store updates (and two
+   * persist writes) for a single frame's movement.
+   */
+  setPosition(x: number, y: number): void {
+    this.x = x;
+    this.y = y;
+  }
+
   get centerX(): number { return this.x + this.hitboxW / 2; }
   get centerY(): number { return this.y + this.hitboxH / 2; }
 
@@ -152,8 +164,8 @@ export class Entity {
  * reparent it here without an explicit decision to make the dog killable.
  */
 export class CombatEntity extends Entity {
-  health: number;
-  readonly maxHealth: number;
+  protected _health: number;
+  protected _maxHealth: number;
 
   /** Seconds the floating health bar stays visible after the last change. */
   healthBarTimer = 0;
@@ -164,9 +176,18 @@ export class CombatEntity extends Entity {
 
   constructor(id: string, x: number, y: number, hitbox: HitboxSpec, maxHealth: number) {
     super(id, x, y, hitbox);
-    this.maxHealth = maxHealth;
-    this.health = maxHealth;
+    // Assigned to the backing fields rather than through the accessors: `Player` overrides
+    // those to proxy gameStore, which must not be written during construction.
+    this._maxHealth = maxHealth;
+    this._health = maxHealth;
   }
+
+  /** Current health. Overridden by `Player` to read gameStore. */
+  get health(): number { return this._health; }
+  set health(value: number) { this._health = value; }
+
+  /** Max health. Overridden by `Player`, whose max varies with worn equipment. */
+  get maxHealth(): number { return this._maxHealth; }
 
   get isDead(): boolean {
     return this.health <= 0;

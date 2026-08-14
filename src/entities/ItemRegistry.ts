@@ -172,7 +172,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
-    _fireSound: '/sfx/manually-added/weapons/pistol-shot.mp3',
+    _fireSound: '/sfx/manually-added/firearms/pistol.mp3',
 
   },
   shotgun: {
@@ -183,7 +183,7 @@ const WEAPON_BASE = {
     _ammoCost: 2,
     _maxRange: 4,
     _impactRadius: 0.5,
-    _fireSound: '/sfx/manually-added/weapons/shotgun-shot.mp3',
+    _fireSound: '/sfx/manually-added/firearms/shotgun.mp3',
 
   },
   m4a4: {
@@ -194,7 +194,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
-    _fireSound: '/sfx/manually-added/weapons/gunshot-pistol.wav',
+    _fireSound: '/sfx/manually-added/firearms/m4a4.wav',
 
   },
   deagle: {
@@ -205,7 +205,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.4,
-    _fireSound: '/sfx/manually-added/weapons/deagle-shot.mp3',
+    _fireSound: '/sfx/manually-added/firearms/deagle.mp3',
   },
 };
 
@@ -293,7 +293,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 15, _consumeSound: '/sfx/inventory/cloth.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 15, _consumeSound: '/sfx/manually-added/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BREAD]: {
     id: ItemId.BREAD,
@@ -304,7 +304,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 25, _consumeSound: '/sfx/misc/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 25, _consumeSound: '/sfx/manually-added/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BONE]: {
     id: ItemId.BONE,
@@ -315,7 +315,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { _rarity: Rarity.COMMON, attackStat: 3, healAmount: 5, _consumeSound: '/sfx/misc/eat.wav' },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 3, healAmount: 5, _consumeSound: '/sfx/manually-added/items/eat.wav' },
   },
   [ItemId.AMMO_9MM]: {
     id: ItemId.AMMO_9MM,
@@ -415,7 +415,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/syringe.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/manually-added/items/syringe-inject.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.C4]: {
     id: ItemId.C4,
@@ -437,7 +437,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 10, _consumeSound: '/sfx/misc/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 10, _consumeSound: '/sfx/manually-added/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.MEDICINE_BOTTLE]: {
     id: ItemId.MEDICINE_BOTTLE,
@@ -448,7 +448,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { healAmount: 35, _rarity: Rarity.COMMON, _consumeSound: '/sfx/inventory/bottle.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 35, _rarity: Rarity.COMMON, _consumeSound: '/sfx/manually-added/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.MED_KIT]: {
     id: ItemId.MED_KIT,
@@ -459,7 +459,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 3,
-    metadata: { healAmount: 75, _rarity: Rarity.RARE, _consumeSound: '/sfx/inventory/cloth.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 75, _rarity: Rarity.RARE, _consumeSound: '/sfx/manually-added/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.5, _critChance: 0.15, _critMultiplier: 1.8 }, 'A fire axe. Heavy swings that cleave through bone.'),
   [ItemId.AXE_RARE]: makeMelee(MELEE_BASE.axe, ItemId.AXE_RARE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4, _critChance: 0.20, _critMultiplier: 2.0 }, 'A sharpened axe with a reinforced handle. Cuts deeper.'),
@@ -490,7 +490,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 8, _consumeSound: '/sfx/inventory/bottle.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 8, _consumeSound: '/sfx/manually-added/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BOOTS]: {
     id: ItemId.BOOTS,
@@ -568,7 +568,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 20, _consumeSound: '/sfx/misc/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 20, _consumeSound: '/sfx/manually-added/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_556]: {
     id: ItemId.AMMO_556,

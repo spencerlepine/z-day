@@ -3,7 +3,9 @@
  * Checks the V2 ground invariants on every generated map. Run after
  * generate-maps.mjs; exits non-zero if anything is violated.
  *
- *  1. `ground-base` is the grass center tile in EVERY cell — no transparent gaps.
+ *  1. `ground-base` is either the grass center tile or empty, and is never empty
+ *     under a tile of any layer above it — no transparent gaps where it matters.
+ *     (The base layer is a shell now, so the map corners are legitimately empty.)
  *  2. Every `ground-overlay` gid belongs to a known material sheet.
  *  3. No two DIFFERENT overlay materials are ever adjacent. This is the invariant
  *     that makes two ground layers sufficient (see MapSystem's layer docblock), so
@@ -43,9 +45,23 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => /^overworld_\d+\.json$/.t
     continue;
   }
 
-  const holes = base.filter((gid) => gid !== GRASS_CENTER_GID).length;
-  if (holes > 0) {
-    console.log(`${file}: ${holes} ground-base cells are not the grass center tile`);
+  const wrongTile = base.filter((gid) => gid !== 0 && gid !== GRASS_CENTER_GID).length;
+  if (wrongTile > 0) {
+    console.log(`${file}: ${wrongTile} ground-base cells are neither grass center nor empty`);
+    problems++;
+  }
+
+  // A tile on any layer above the base must have grass under it, or it floats over
+  // the transparent background.
+  let floating = 0;
+  for (const layer of map.layers) {
+    if (layer.name === 'ground-base') continue;
+    for (let i = 0; i < base.length; i++) {
+      if (layer.data[i] && !base[i]) floating++;
+    }
+  }
+  if (floating > 0) {
+    console.log(`${file}: ${floating} tiles sit above an empty ground-base cell`);
     problems++;
   }
 

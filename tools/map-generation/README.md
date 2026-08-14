@@ -35,7 +35,7 @@ the container routing in `src/systems/TileCullingSystem.ts`.
 
 | # | Layer | Contents | Container | Collision |
 |---|---|---|---|---|
-| 1 | `ground-base` | Grass center tile, in **every** cell | ground | none |
+| 1 | `ground-base` | Grass center tile, wall ring + a noisy margin outside it | ground | none |
 | 2 | `ground-overlay` | Dirt / gravel / water blobs and paths | ground | water only |
 | 3 | `ground-decor` | Cosmetics: rocks (pebbles, flowers, stairs to come) | decorations | none |
 | 4 | `objects` | Non-destructible tile colliders | wall | blocks |
@@ -48,9 +48,22 @@ painted. In V2 each material is one self-contained 80×48 sheet with transparent
 deliberately ragged edges, so stacking layer 2 over layer 1 blends any material over
 any other with O(n) art.
 
-Layer 1 is filled unconditionally, including outside the wall ring. That is what makes
-a transparent gap in the ground structurally impossible, and it is why V1's grass
-fringe/skirt passes are gone.
+Layer 1 is a **shell**, not a full rectangle: grass is filled everywhere inside the
+wall ring plus a noisy band `CONFIG.groundBase.outerMargin` tiles wide outside it, and
+cells past that are left empty. That makes a transparent gap impossible anywhere the
+player can stand — which is why V1's grass fringe/skirt passes are gone — while keeping
+the map corners empty, so a room draws on the world minimap as its own silhouette
+instead of as a solid green square overlapping its neighbours' bounding boxes.
+
+The margin has to stay wider than half a viewport (~13 tiles at the default zoom, minus
+the 3-tile wall the player cannot cross) or the edge of the fill becomes visible from
+inside the room.
+
+| Knob | Default | Effect |
+|---|---|---|
+| `outerMargin` | `10` | Tiles of grass kept outside the wall ring |
+| `noiseAmplitude` | `3` | Raggedness of the shell's outer edge, in tiles |
+| `noiseFrequency` | `0.09` | Noise scale for that edge (smaller = longer wobbles) |
 
 ### The 15-tile material sheet
 

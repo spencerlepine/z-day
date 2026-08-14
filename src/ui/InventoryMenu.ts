@@ -53,7 +53,7 @@ enum InventoryPage {
 const EQUIPMENT_SLOTS = [EquipType.ARMOR, EquipType.BACKPACK] as const;
 
 /** Sound played when the page swaps between the inventory and stats views. */
-const PAGE_SCROLL_SOUND = '/sfx/interface/interface3.wav';
+const PAGE_SCROLL_SOUND = '/sfx/manually-added/ui/page-scroll.wav';
 
 /** Full-body portraits keyed by equipped armor; `null` key is the unarmored default. */
 const PORTRAIT_SPRITES: Record<string, string> = {
@@ -117,7 +117,7 @@ const RARITY_TEXT_COLORS: Record<string, string> = {
 const DEFAULT_RARITY_TEXT_COLOR = '#aaa';
 
 /** Sound used when a consumable declares none of its own. */
-const DEFAULT_CONSUME_SOUND = '/sfx/inventory/bottle.wav';
+const DEFAULT_CONSUME_SOUND = '/sfx/manually-added/items/bottle-drink.wav';
 
 /**
  * Which gear slot an item equips into, or null for a weapon-slot item. Gear is marked
@@ -147,11 +147,11 @@ export class InventoryMenu {
   private onDrop: ((drops: InventorySlot[]) => void) | null = null;
   private isOpen = false;
 
-  // TODO-HUMAN: replace with real equip/unequip sounds
-  private static EQUIP_SOUND = '/sfx/inventory/equip.wav';
-  private static UNEQUIP_SOUND = '/sfx/inventory/unequip.wav';
-  private static EQUIP_ARMOR_SOUND = '/sfx/inventory/equip-armor.wav';
-  private static UNEQUIP_ARMOR_SOUND = '/sfx/inventory/unequip-armor.wav';
+  // TODO-HUMAN-ADD-SFX: replace with real equip/unequip sounds
+  private static EQUIP_SOUND = '/sfx/manually-added/items/equip-weapon.wav';
+  private static UNEQUIP_SOUND = '/sfx/manually-added/items/unequip-weapon.wav';
+  private static EQUIP_ARMOR_SOUND = '/sfx/manually-added/items/equip-armor.wav';
+  private static UNEQUIP_ARMOR_SOUND = '/sfx/manually-added/items/unequip-armor.wav';
 
   constructor(input: Input, soundSystem: SoundSystem) {
     injectSharedUIStyles();

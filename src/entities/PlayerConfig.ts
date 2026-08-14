@@ -30,7 +30,7 @@ export const PLAYER_STATS = {
 export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
 
 /** Footstep sound played on the interval above. */
-export const PLAYER_WALK_SOUND = '/sfx/misc/footstep-stone.wav';
+export const PLAYER_WALK_SOUND = '/sfx/manually-added/footsteps/stone.wav';
 
 /**
  * Roll tuning. Distance is in tiles and speed in world units per second, so the roll
@@ -42,7 +42,7 @@ export const PLAYER_ROLL_DISTANCE_TILES = 2;
 export const PLAYER_ROLL_SPEED = 160;
 
 /** Whoosh played once at the start of a roll. */
-export const PLAYER_ROLL_SOUND = '/sfx/battle/throw-whoosh.wav';
+export const PLAYER_ROLL_SOUND = '/sfx/manually-added/melee/whoosh.wav';
 
 /**
  * Seconds after a roll finishes before another can start. A small bar above the
@@ -58,9 +58,9 @@ export const PLAYER_ROLL_COOLDOWN = 1.2;
 export const PLAYER_ATTACK_ANIM_DURATION = 0.36;
 
 export const PLAYER_SOUNDS: EntitySounds = {
-  attackSound: '/sfx/battle/swing.wav',
-  hurtSound: '/sfx/misc/human-injured2.wav',
-  deathSound: '/sfx/misc/human-injured4.wav',
+  attackSound: '/sfx/manually-added/melee/swing.wav',
+  hurtSound: '/sfx/manually-added/voice/human/injured-2.wav',
+  deathSound: '/sfx/manually-added/voice/human/injured-4.wav',
   spawnSound: null,
   walkSound: null,
   idleSound: null,

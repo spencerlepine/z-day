@@ -92,9 +92,9 @@ const DROP_SCATTER = {
   retryRadiusJitter: 12,
 };
 
-const DROP_SOUND = '/sfx/inventory/item-drop.wav';
-const PICKUP_SOUND = '/sfx/inventory/cloth.wav';
-const PICKUP_FAILED_SOUND = '/sfx/interface/interface2.wav';
+const DROP_SOUND = '/sfx/manually-added/items/drop.wav';
+const PICKUP_SOUND = '/sfx/manually-added/items/cloth-rustle.wav';
+const PICKUP_FAILED_SOUND = '/sfx/manually-added/ui/action-blocked.wav';
 
 export class ItemSystem {
   private groundItems: GroundItem[] = [];

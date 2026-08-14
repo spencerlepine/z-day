@@ -47,7 +47,7 @@ const NARROW_INTERACT_RADIUS = TILE_SIZE * 1.2;
 /** Durability fraction an object is reduced to when its minState is DAMAGED. */
 const DAMAGED_DURABILITY_FRACTION = 0.5;
 
-const INTERACT_BLOCKED_SOUND = '/sfx/interface/interface2.wav';
+const INTERACT_BLOCKED_SOUND = '/sfx/manually-added/ui/action-blocked.wav';
 
 export class InteractableSystem {
   private active: ActiveInteractable[] = [];

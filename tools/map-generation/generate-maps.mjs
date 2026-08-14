@@ -8,8 +8,11 @@
  * ── V2 layer model ──────────────────────────────────────────────────────────
  * Ground is TWO layers rather than one:
  *
- *   ground-base     grass center tile, every cell, no exceptions. Guarantees the
- *                   player can never see through the ground.
+ *   ground-base     grass center tile, filled out to `CONFIG.groundBase.outerMargin`
+ *                   tiles past the perimeter wall and empty beyond that. Guarantees
+ *                   the player can never see through the ground anywhere they can
+ *                   stand, while leaving the map corners transparent so a room's
+ *                   minimap footprint is its silhouette rather than a green square.
  *   ground-overlay  dirt / gravel / water blobs and paths, drawn with the 15-tile
  *                   edge schema. Those tiles have transparent, deliberately ragged
  *                   border pixels, so the grass beneath shows through and the
@@ -187,13 +190,29 @@ const CONFIG = {
   // null picks a random seed and logs it.
   seed: 1337,
 
-  // Circular perimeter — organic rounded boundary.
+  // Layer 1 — the grass shell around the room.
   //
-  // V2: the ground no longer thins out past the wall ring. `ground-base` fills
-  // every cell of the map with grass, so there is nothing to fringe — the old
-  // outerGrassFringe / outerGrassSolid / fillGrassSkirt machinery existed purely
-  // to stop the player seeing transparent background past a wall, and the base
-  // layer now guarantees that by construction.
+  // The base fill is NOT the whole rectangle. It is the wall ring plus a noisy
+  // band of grass `outerMargin` tiles wide outside it; everything past that is
+  // left empty (gid 0). Filling the rectangle made every room read as a solid
+  // green square on the world minimap, so neighbouring rooms whose bounding
+  // boxes overlap painted over each other. An outlined shell keeps the corners
+  // transparent, so only the actual room silhouettes can ever overlap.
+  //
+  // The margin still has to be wide enough that the player, standing against the
+  // inside of the wall with the camera looking past it, never sees the edge of the
+  // fill — that is what the unconditional rectangle fill used to guarantee. Keep
+  // `outerMargin` above roughly half a viewport in tiles.
+  groundBase: {
+    // Tiles of grass kept outside the wall ring.
+    outerMargin: 10,
+    // Ragged outer edge of that band, so the shell is not a clean circle.
+    noiseAmplitude: 3,
+    noiseFrequency: 0.09,
+    noiseOffset: 2300,
+  },
+
+  // Circular perimeter — organic rounded boundary.
   perimeter: {
     wallGid: 4081,
     noiseAmplitude: 3,
@@ -295,8 +314,8 @@ const CONFIG = {
   },
 
   // Ambient
-  ambientMusic: '/sfx/background/bg-ambient-nightlands.mp3',
-  ambientSounds: ['/sfx/NPC/shade/shade8.wav', '/sfx/NPC/shade/shade9.wav'],
+  ambientMusic: '/sfx/manually-added/ambient/music/outdoor-night.mp3',
+  ambientSounds: ['/sfx/manually-added/ambient/oneshots/eerie-1.wav', '/sfx/manually-added/ambient/oneshots/eerie-2.wav'],
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -637,17 +656,18 @@ const CARDINAL_OFFSETS = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Fills `baseLayer` with the grass center tile everywhere, then stamps an organic
- * circular wall ring into `structureLayer`.
+ * Stamps an organic circular wall ring into `structureLayer`, and fills `baseLayer`
+ * with grass out to `groundBase.outerMargin` tiles past that ring.
  *
- * The base fill is unconditional: every cell of every map gets grass, including
- * outside the wall ring and in the corners. That is what makes transparent gaps
- * structurally impossible in V2, and it is why the V1 fringe/skirt passes are gone.
+ * The fill is a shell, not the whole rectangle: cells beyond the margin stay empty,
+ * which is what keeps a room's minimap footprint the shape of the room instead of a
+ * solid green square. Inside the ring it is still unconditional, so the player can
+ * never see through the ground anywhere they can stand — see the note on
+ * `CONFIG.groundBase` for the margin that guarantees it.
  */
 function generateBaseAndPerimeter(baseLayer, structureLayer, width, height) {
   const { wallGid, noiseAmplitude, noiseFrequency, radiusShrink, thickness } = CONFIG.perimeter;
-
-  baseLayer.fill(GRASS_CENTER_GID);
+  const base = CONFIG.groundBase;
 
   const cx = width / 2;
   const cy = height / 2;
@@ -664,12 +684,22 @@ function generateBaseAndPerimeter(baseLayer, structureLayer, width, height) {
     return baseRadius + (n - 0.5) * noiseAmplitude * 2;
   }
 
+  /** Outer edge of the grass shell: the wall radius plus a noisy margin. */
+  function getBaseRadius(x, y) {
+    const n = groundNoise(x, y, base.noiseFrequency, base.noiseOffset);
+    return getRadius(x, y) + base.outerMargin + (n - 0.5) * base.noiseAmplitude * 2;
+  }
+
   for (let x = 0; x < width; x++) {
     for (let y = 0; y < height; y++) {
       const dx = x - cx;
       const dy = y - cy;
       const dist = Math.sqrt(dx * dx + dy * dy);
       const radius = getRadius(x, y);
+
+      if (dist <= getBaseRadius(x, y)) {
+        baseLayer[idx(x, y, width)] = GRASS_CENTER_GID;
+      }
 
       if (dist <= radius && dist > radius - thickness) {
         structureLayer[idx(x, y, width)] = wallGid;

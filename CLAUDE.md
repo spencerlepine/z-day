@@ -361,8 +361,11 @@ hand-authored** — edit `tools/map-generation/generate-maps.mjs` and regenerate
 **The five layers are a fixed contract** — see `MapLayerName` in `src/systems/MapSystem.ts`, whose
 docblock documents what each holds, and the routing table in `src/systems/TileCullingSystem.ts`
 that maps each name to a render container. Layers are drawn bottom-to-top. `ground-base` must be
-filled in every cell; that is what makes a transparent gap in the ground impossible, so nothing
-above it needs an opaque fallback. Collision is a property of the tile ID, not the layer name.
+filled under every cell the player can reach, plus a margin beyond the map's perimeter wall
+(`CONFIG.groundBase.outerMargin` in the generator); that is what makes a transparent gap in the
+ground impossible, so nothing above it needs an opaque fallback. Cells outside that margin are
+deliberately empty, which is what keeps rooms from drawing as overlapping green squares on the
+world map. Collision is a property of the tile ID, not the layer name.
 
 **Difficulty values:** `safe` · `moderate` · `dangerous` · `hostile` · `nightmare` · `hell`
 
@@ -380,18 +383,18 @@ smashing one clears it at runtime; tile colliders are cached as static geometry.
 
 ## Adding Sound Effects
 
-Drop `.wav` files into the appropriate subfolder under `src/assets/sfx/`:
+Every shipped sound lives under `src/assets/sfx/manually-added/`, grouped into subfolders by what
+the sound is. **That folder holds exactly the files the game references — there are no spare or
+unused assets in it**, so an audit is just a diff of referenced paths against the tree. Anything
+harvested from a sound pack but not yet wired up belongs in `.dev/assets/unused-sfx/`, not here.
 
-| Folder | Use for |
-|---|---|
-| `sfx/battle/` | Weapons, explosions, impacts |
-| `sfx/inventory/` | Item pickup / equip sounds |
-| `sfx/interface/` | UI feedback |
-| `sfx/world/` | Doors, environment |
-| `sfx/NPC/<creature>/` | Enemy voice lines (attack, hurt, death, idle) |
-| `sfx/misc/` | One-offs that don't fit elsewhere |
+Reference sounds by a **root-relative** path string starting with `/sfx/...` — the same format used
+in `EnemyTypes.ts` and `ItemRegistry.ts`. The leading slash is load-bearing: `resolveAssetPath`
+(`src/utils/assetPath.ts`) only rebases paths that start with `/`, so a `src/assets/...`-style
+literal silently 404s under the desktop build instead of failing loudly.
 
-Reference sounds by path string starting with `/sfx/...` — the same format used in `EnemyTypes.ts` and `ItemRegistry.ts`.
+Mark any sound that is a stand-in awaiting a real recording with a `// TODO-HUMAN-ADD-SFX`
+comment, so the placeholders stay greppable.
 
 ---
 

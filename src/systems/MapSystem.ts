@@ -12,8 +12,11 @@
  * Layer model (see MapLayerName). Every generated map has exactly these five
  * layers, in this order:
  *
- *   1 ground-base     Grass, the full center tile only, in EVERY cell. This is
- *                     what guarantees the player can never see through the
+ *   1 ground-base     Grass, the full center tile only. Filled in every cell the
+ *                     player can reach plus a margin past the perimeter wall, and
+ *                     empty beyond that (the generator draws a shell, not a full
+ *                     rectangle, so a room's world-map footprint is its silhouette).
+ *                     This is what guarantees the player can never see through the
  *                     ground, so no layer above it needs an opaque fallback.
  *   2 ground-overlay  Dirt / gravel / water blobs and paths. These tiles have
  *                     transparent ragged edges, so layer 1 shows through and the

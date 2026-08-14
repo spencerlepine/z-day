@@ -12,12 +12,13 @@ export enum DogType {
   STRAY = 'stray',
 }
 
-const DOG_BARK_SOUND = '/sfx/manually-added/dog/bark.mp3';
-const DOG_WHIMPER_SOUND = '/sfx/manually-added/dog/howl.mp3';
-// TODO-HUMAN: borrowed from the existing banks — no dog-specific bite or footstep asset
-// exists yet. Swapping them is a one-line edit here.
-const DOG_BITE_SOUND = '/sfx/NPC/beetle/bite-small.wav';
-const DOG_WALK_SOUND = '/sfx/misc/footstep-twigs.wav';
+const DOG_BARK_SOUND = '/sfx/manually-added/voice/dog/bark.mp3';
+const DOG_WHIMPER_SOUND = '/sfx/manually-added/voice/dog/howl.mp3';
+// TODO-HUMAN-ADD-SFX: `bite.wav` is a repurposed generic creature bite, and the walk sound
+// is the shared twigs footstep — neither is a dog-specific recording. Dropping in real
+// assets is a one-line edit here.
+const DOG_BITE_SOUND = '/sfx/manually-added/voice/dog/bite.wav';
+const DOG_WALK_SOUND = '/sfx/manually-added/footsteps/twigs.wav';
 
 /**
  * How many dogs the player may have tamed at once, globally — not per map, not per chunk.

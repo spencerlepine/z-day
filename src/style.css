@@ -69,10 +69,10 @@ html, body {
 }
 
 .loading-sprite {
-  width: 192px;
-  height: 138px;
+  width: 115px;
+  height: 83px;
   background-image: url('/src/assets/sprites/ui/loading-chase.png');
-  background-size: 192px 414px;
+  background-size: 115px 249px;
   background-position: 0 0;
   background-repeat: no-repeat;
   image-rendering: pixelated;
@@ -81,8 +81,8 @@ html, body {
 
 @keyframes loading-sprite-frames {
   0%   { background-position: 0 0; }
-  33%  { background-position: 0 -138px; }
-  66%  { background-position: 0 -276px; }
+  33%  { background-position: 0 -83px; }
+  66%  { background-position: 0 -166px; }
 }
 
 #loading-screen.hidden {
@@ -101,7 +101,7 @@ html, body {
 .loading-fill {
   height: 100%;
   width: 30%;
-  background: #8af;
+  background: #a0845c;
   animation: loading-pulse 1s ease-in-out infinite;
 }
 

@@ -79,7 +79,7 @@ interface BulletTracer {
   travelDist: number;
 }
 
-const EMPTY_SOUND = '/sfx/manually-added/weapons/gun-empty.wav';
+const EMPTY_SOUND = '/sfx/manually-added/firearms/dry-fire.wav';
 
 export class CombatSystem {
   private input: Input;
@@ -426,6 +426,8 @@ export class CombatSystem {
     const meta = def.metadata!;
     const cooldown = (meta.attackCooldown as number) ?? DEFAULT_THROWABLE_COOLDOWN;
     this.attackCooldownTimer = cooldown;
+    this.isAttacking = true;
+    this.attackAnimTimer = 0;
 
     const state = gameStore.getState();
     const itemCount = state.getItemCount(itemId);

@@ -46,10 +46,10 @@ import { DebugHud } from './ui/DebugHud';
 import { KeyPressLegendHUD } from './ui/KeyHintHUD';
 
 /** Menu open/close sounds for the inventory and map overlays. */
-const INVENTORY_OPEN_SOUND = '/sfx/interface/inventory-open.wav';
-const INVENTORY_CLOSE_SOUND = '/sfx/interface/inventory-close.wav';
-const MAP_OPEN_SOUND = '/sfx/interface/map-open.wav';
-const MAP_CLOSE_SOUND = '/sfx/interface/map-close.wav';
+const INVENTORY_OPEN_SOUND = '/sfx/manually-added/ui/inventory-open.wav';
+const INVENTORY_CLOSE_SOUND = '/sfx/manually-added/ui/inventory-close.wav';
+const MAP_OPEN_SOUND = '/sfx/manually-added/ui/map-open.wav';
+const MAP_CLOSE_SOUND = '/sfx/manually-added/ui/map-close.wav';
 
 /** Milliseconds between DEBUG_MODE performance reports. */
 const PERF_REPORT_INTERVAL_MS = 2000;

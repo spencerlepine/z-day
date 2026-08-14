@@ -85,7 +85,7 @@ export class TitleScreenUI implements Screen {
         display: flex;
         font-family: var(--font-game);
         color: #ddd;
-        background: #94a7b3 url('/sprites/ui/title-screen-bg-flipped.jpeg') left center / auto 100% no-repeat;
+        background: #94a7b3 url('/sprites/ui/title-screen-bg.jpeg') left center / auto 100% no-repeat;
       }
       /* One centered column — logo, buttons, version — sitting in the right half, over the
          part of the background that has scrolled off-screen. (auto 100% above keeps the

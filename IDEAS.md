@@ -1,11 +1,19 @@
-## Animation
+Game theme:
+---
+Apocalypse survival game
+Military base, forest, underground
+Gothic
+Rainy
+Dark/gray theme
+Upgrade gear, move through the map. Move towards center of military base, find scientist zombies, and huge oozing tentacles like stranger things growing, then we find the center pit where zombies come out.
+Boss fights
+Use stationary weapons like tanks and machine guns in military base to fight bosses
+Find keys to unlock doors, new map areas
+Build farms to collect loot and xp?
+60s music? Play music on a record player??
 
-Idle
-Walk
-Interact
-Roll (TODO)
-Attack
-Shoot (TODO)
+Place gas can for bigger explosion??
+Wake up in bunker/cabin in woods?
 
 ## Ideas
 
@@ -22,23 +30,12 @@ Shoot (TODO)
 - Smoke/Smouldering fire object (static world object with animation!) - zombies avoid them?
 - White outline sprite for each image? In addition to the current sprite
 
-## Content Checklist
-
-- [ ] Build out the Guide page (with real screenshots?)
-- [ ] Build intro cut scene when it's a new game (skippable by pressing "D")
-
 ## Production Checklist
 
-- [ ] Convert everything to tilesheets, group the .png images
 - [ ] Convert all .wav files to .ogg/.mp3, typically cuts them 8–10× (already >182 MB of the build)
-- [ ] Add sound effects for everything
-- [ ] Draw player sprites
-- [ ] Draw sprites for all world tiles
-- [ ] Draw sprite for all world items
-- [ ] Draw spritesheet for all effects/animations
 - [ ] Properly lazy-load everything? Mark essential assets? Sounds are fetching at runtime!
 
-## Sprite Ideas
+## Tile Ideas
 
 - Grass
 - Dirt

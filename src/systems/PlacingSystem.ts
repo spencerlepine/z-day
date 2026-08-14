@@ -48,8 +48,8 @@ const HIGHLIGHT_STROKE_WIDTH = 0.5;
 /** Inset (px) of the "blocked" X mark from the highlighted tile's edges. */
 const BLOCKED_MARK_INSET = 3;
 
-const PLACE_SOUND = '/sfx/interface/interface1.wav';
-const PROXIMITY_HURT_SOUND = '/sfx/misc/human-injured3.wav';
+const PLACE_SOUND = '/sfx/manually-added/world/place-object.wav';
+const PROXIMITY_HURT_SOUND = '/sfx/manually-added/voice/human/injured-3.wav';
 
 export class PlacingSystem {
   private worldContainer: Container;
@@ -134,7 +134,7 @@ export class PlacingSystem {
     gameStore.getState().removeObject(this.currentMapId, tile.tileX, tile.tileY);
     this.removeSpriteAt(tile.tileX, tile.tileY);
     this.collidersDirty = true;
-    this.soundSystem.play('/sfx/interact/wire-cutters.wav');
+    this.soundSystem.play('/sfx/manually-added/world/wire-cut.wav');
     return true;
   }
 

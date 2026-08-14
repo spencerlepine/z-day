@@ -72,9 +72,10 @@ export interface EntitySounds {
 
 /**
  * Fallback "spotted you" vocalization for enemy types that don't declare a `spotSound`.
- * TODO-HUMAN: add real spot sound effect
+ * TODO-HUMAN-ADD-SFX: this is a repurposed generic creature sound, not a real "spotted you"
+ * vocalization.
  */
-export const DEFAULT_SPOT_SOUND = '/sfx/NPC/slime/slime9.wav';
+export const DEFAULT_SPOT_SOUND = '/sfx/manually-added/voice/enemy-spot.wav';
 
 /**
  * Per-enemy-type combat and perception tuning.
@@ -167,12 +168,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/entities/enemy/shambler/',
     attackSprite: '/sprites/entities/enemy/shambler/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/manually-added/enemy/zombie-bite-attack.mp3',
-      hurtSound: '/sfx/misc/human-injured1.wav',
-      deathSound: '/sfx/misc/human-injured5.wav',
-      spawnSound: '/sfx/misc/human-breath1.wav',
-      walkSound: '/sfx/misc/footstep-twigs.wav',
-      idleSound: 'src/assets/sfx/manually-added/enemy/zombie-growl.mp3',
+      attackSound: '/sfx/manually-added/voice/zombie/bite.mp3',
+      hurtSound: '/sfx/manually-added/voice/human/injured-1.wav',
+      deathSound: '/sfx/manually-added/voice/human/injured-5.wav',
+      spawnSound: '/sfx/manually-added/voice/human/breath-1.wav',
+      walkSound: '/sfx/manually-added/footsteps/twigs.wav',
+      idleSound: '/sfx/manually-added/voice/zombie/growl.mp3',
       idleSoundInterval: [4, 8],
     },
     stats: {
@@ -194,12 +195,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/entities/enemy/bloater/',
     attackSprite: '/sprites/entities/enemy/bloater/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/NPC/ogre/ogre1.wav',
-      hurtSound: '/sfx/NPC/ogre/ogre3.wav',
-      deathSound: '/sfx/NPC/ogre/ogre-death.wav',
-      spawnSound: '/sfx/NPC/ogre/ogre-spawn.wav',
-      walkSound: '/sfx/misc/footstep-concrete.wav',
-      idleSound: '/sfx/NPC/ogre/ogre2.wav',
+      attackSound: '/sfx/manually-added/voice/bloater/attack.wav',
+      hurtSound: '/sfx/manually-added/voice/bloater/hurt.wav',
+      deathSound: '/sfx/manually-added/voice/bloater/death.wav',
+      spawnSound: '/sfx/manually-added/voice/bloater/spawn.wav',
+      walkSound: '/sfx/manually-added/footsteps/concrete.wav',
+      idleSound: '/sfx/manually-added/voice/bloater/idle.wav',
       idleSoundInterval: [4, 9],
     },
     stats: {
@@ -237,12 +238,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/entities/enemy/revenant/',
     attackSprite: '/sprites/entities/enemy/revenant/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/NPC/giant/giant1.wav',
-      hurtSound: '/sfx/NPC/giant/giant4.wav',
-      deathSound: '/sfx/NPC/giant/giant3.wav',
-      spawnSound: '/sfx/NPC/giant/giant2.wav',
-      walkSound: '/sfx/NPC/giant/giant5.wav',
-      idleSound: '/sfx/NPC/giant/giant2.wav',
+      attackSound: '/sfx/manually-added/voice/revenant/attack.wav',
+      hurtSound: '/sfx/manually-added/voice/revenant/hurt.wav',
+      deathSound: '/sfx/manually-added/voice/revenant/death.wav',
+      spawnSound: '/sfx/manually-added/voice/revenant/idle.wav',
+      walkSound: '/sfx/manually-added/voice/revenant/walk.wav',
+      idleSound: '/sfx/manually-added/voice/revenant/idle.wav',
       idleSoundInterval: [5, 9],
     },
     stats: {
@@ -264,12 +265,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/entities/enemy/shambler/',
     attackSprite: '/sprites/entities/enemy/shambler/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/battle/punch1.wav',
-      hurtSound: '/sfx/misc/human-injured1.wav',
-      deathSound: '/sfx/misc/human-injured5.wav',
-      spawnSound: '/sfx/misc/human-breath1.wav',
-      walkSound: '/sfx/misc/footstep-twigs.wav',
-      idleSound: '/sfx/misc/human-breath2.wav',
+      attackSound: '/sfx/manually-added/melee/punch.wav',
+      hurtSound: '/sfx/manually-added/voice/human/injured-1.wav',
+      deathSound: '/sfx/manually-added/voice/human/injured-5.wav',
+      spawnSound: '/sfx/manually-added/voice/human/breath-1.wav',
+      walkSound: '/sfx/manually-added/footsteps/twigs.wav',
+      idleSound: '/sfx/manually-added/voice/human/breath-2.wav',
       idleSoundInterval: [3, 6],
     },
     stats: {

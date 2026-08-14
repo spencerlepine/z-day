@@ -4,7 +4,12 @@
  * Defines the Difficulty enum (used by map chunks), per-difficulty enemy caps and
  * wave timing, and per-enemy-type stat blocks (health, damage, speed, hitbox, etc.).
  * SPAWN_WEIGHTS controls the probability distribution for random enemy selection.
+ *
+ * What a type can *do* once it reaches the player is declared separately, as an ability
+ * list — see EnemyAbilities.ts.
  */
+import type { EnemyAbility } from './EnemyAbilities';
+
 /** Danger tier declared per map chunk; drives enemy cap and wave pacing. */
 export enum Difficulty {
   SAFE = 'safe',
@@ -152,6 +157,16 @@ export interface EnemyTypeDef {
   stats: EnemyStats;
   lootTable: LootTableEntry[];
   maxDrops: number;
+  /**
+   * The strikes this type can perform once it has closed on the player, with per-ability
+   * range, cooldown, and windup. See EnemyAbilities.ts.
+   *
+   * Omit it and the type gets a single melee ability synthesized from `stats.attack`,
+   * `stats.attackRadius`, and `stats.attackCooldown` — which is what every enemy did before
+   * abilities existed, so leaving this absent changes nothing. Declare it to give a type
+   * more than one attack (a boss with a ground smash *and* a filler swing).
+   */
+  abilities?: EnemyAbility[];
   grenadeConfig?: EnemyGrenadeConfig;
   /** If true, enemy only uses ranged attacks and stops at throwRange instead of melee attackRadius. */
   rangedOnly?: boolean;

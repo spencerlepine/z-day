@@ -25,6 +25,14 @@ import { AABB } from '../components/Physics';
 import { debugRuntime, HEALTH_BAR_COLORS, TILE_SIZE } from '../constants';
 import { drawAlertIcon } from './AlertIcon';
 import { Enemy, EnemyState } from '../entities/Enemy';
+import {
+  AbilityKind,
+  DEFAULT_ABILITY_ANIMATION,
+  defaultMeleeAbility,
+  EnemyAbility,
+  maxAbilityRangeTiles,
+  selectAbility,
+} from '../entities/EnemyAbilities';
 import { isHiddenFrom } from './PlayerCamouflage';
 import {
   DEFAULT_SPOT_SOUND,
@@ -68,6 +76,7 @@ import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { drawBar } from './BarRenderer';
 import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { DamageNumberSystem } from './DamageNumberSystem';
+import type { DustSystem } from './DustSystem';
 import type { ItemSystem } from './ItemSystem';
 import { MapChunk, MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
@@ -159,6 +168,7 @@ export class EnemySystem {
   private throwableSystem: ThrowableSystem | null = null;
   private damageNumbers: DamageNumberSystem | null = null;
   private itemSystem: ItemSystem | null = null;
+  private dustSystem: DustSystem | null = null;
   private nextId = 0;
   private assetsLoaded = false;
   private playerDead = false;
@@ -197,6 +207,11 @@ export class EnemySystem {
 
   setDamageNumberSystem(dns: DamageNumberSystem) {
     this.damageNumbers = dns;
+  }
+
+  /** Optional — used only for the ground-smash impact puff. */
+  setDustSystem(dustSystem: DustSystem) {
+    this.dustSystem = dustSystem;
   }
 
   /** Needed so a kill drops loot — see `damageEnemy`, the only caller. */
@@ -399,6 +414,9 @@ export class EnemySystem {
       if (enemy.attackCooldownTimer > 0) {
         enemy.attackCooldownTimer -= dt;
       }
+      for (const id in enemy.abilityCooldowns) {
+        if (enemy.abilityCooldowns[id] > 0) enemy.abilityCooldowns[id] -= dt;
+      }
 
       switch (enemy.state) {
         case EnemyState.SPAWNING:
@@ -530,7 +548,9 @@ export class EnemySystem {
       ? (enemy.typeDef.passiveStopDistance ?? 2.5) * TILE_SIZE
       : isRangedOnly
         ? enemy.typeDef.grenadeConfig!.throwRange * TILE_SIZE
-        : enemy.typeDef.stats.attackRadius * TILE_SIZE;
+        // The furthest any of this type's abilities reaches — a boss whose smash outranges
+        // its swing stops at smash range rather than walking into melee first.
+        : maxAbilityRangeTiles(this.abilitiesFor(enemy)) * TILE_SIZE;
 
     if (isPassive && dist <= stopRange) {
       enemy.fleeTimer = enemy.typeDef.passivePauseDuration ?? 1.5;
@@ -538,10 +558,18 @@ export class EnemySystem {
       return;
     }
 
-    if (!isRangedOnly && !isPassive && dist <= stopRange && enemy.attackCooldownTimer <= 0) {
-      enemy.chaseWithoutAttackTimer = 0;
-      this.transition(enemy, EnemyState.ATTACK);
-      return;
+    if (!isRangedOnly && !isPassive) {
+      // Commit to whichever ability is in range and ready. For a type with only the default
+      // melee this is the same condition as the old `attackCooldownTimer <= 0` check; for a
+      // boss it's what lets a longer-reaching smash fire before the enemy has closed to
+      // swinging distance.
+      const ability = selectAbility(this.abilitiesFor(enemy), dist, enemy.abilityCooldowns, TILE_SIZE);
+      if (ability) {
+        enemy.activeAbility = ability;
+        enemy.chaseWithoutAttackTimer = 0;
+        this.transition(enemy, EnemyState.ATTACK);
+        return;
+      }
     }
 
     enemy.chaseWithoutAttackTimer += dt;
@@ -629,26 +657,80 @@ export class EnemySystem {
     tickWalkSound(enemy, dt, enemy.typeDef.sounds.walkSound, ENEMY_AI_CONFIG.walkSoundInterval, this.soundSystem);
   }
 
+  /** The ability list for a type — declared, or the melee default synthesized from stats. */
+  private abilitiesFor(enemy: Enemy): ReadonlyArray<EnemyAbility> {
+    return enemy.typeDef.abilities
+      ?? defaultMeleeAbility(enemy.typeDef.stats, ENEMY_AI_CONFIG.attackWindup);
+  }
+
+  /**
+   * Performs the committed ability once its windup has elapsed, then always returns to
+   * chase. An ability found to be on cooldown at the moment of impact is a whiff rather
+   * than a free hit — the same rule the single hardcoded swing used to apply.
+   */
   private updateAttack(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
     enemy.stateTimer += dt;
 
-    this.playDirectionalAnimation(enemy, 'attack', dt);
+    const ability = enemy.activeAbility;
+    const animation = ability?.animation ?? DEFAULT_ABILITY_ANIMATION;
+    this.playDirectionalAnimation(enemy, animation, dt);
 
-    // Damage lands a moment into the swing, then the enemy always returns to chase —
-    // the cooldown check means a swing on cooldown is a whiff, not a free hit.
-    if (enemy.stateTimer >= ENEMY_AI_CONFIG.attackWindup) {
-      if (enemy.attackCooldownTimer <= 0) {
-        gameStore.getState().modifyHealth(-enemy.typeDef.stats.attack);
-        this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
-        this.soundSystem.play(PLAYER_SOUNDS.hurtSound);
-        if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
-          this.bloodSystem.spawnOnPlayer(playerCX, playerCY);
-        }
-        this.damageNumbers?.spawnOnPlayer(playerCX, playerCY, enemy.typeDef.stats.attack);
-        enemy.attackCooldownTimer = enemy.typeDef.stats.attackCooldown;
-      }
-      this.transition(enemy, EnemyState.CHASE);
+    const windup = ability?.windup ?? ENEMY_AI_CONFIG.attackWindup;
+    if (enemy.stateTimer < windup) return;
+
+    if (ability && (enemy.abilityCooldowns[ability.id] ?? 0) <= 0) {
+      this.executeAbility(enemy, ability, playerCX, playerCY);
+      enemy.abilityCooldowns[ability.id] = ability.cooldown;
+      // Mirrored onto the legacy shared timer, which the chase archetypes still gate on.
+      enemy.attackCooldownTimer = ability.cooldown;
     }
+    enemy.activeAbility = null;
+    this.transition(enemy, EnemyState.CHASE);
+  }
+
+  /**
+   * Applies one ability's effect. **This switch is the extension point for new enemy
+   * attacks** — a new attack is a new `AbilityKind`, a new options interface, and a new case
+   * here. It needs no new fields on `Enemy` and no new branches in the chase logic.
+   */
+  private executeAbility(enemy: Enemy, ability: EnemyAbility, playerCX: number, playerCY: number) {
+    switch (ability.kind) {
+      case AbilityKind.MELEE:
+        this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
+        this.damagePlayer(ability.damage, playerCX, playerCY);
+        break;
+
+      case AbilityKind.GROUND_SMASH: {
+        this.soundSystem.playAt(ability.sound ?? enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
+        if (ability.shakesCamera !== false) this.camera.shake();
+        this.dustSystem?.spawn(enemy.centerX, enemy.centerY + enemy.hitboxH / 2);
+
+        // Linear falloff from the centre, so backing off during the windup reduces the hit
+        // rather than being all-or-nothing at the rim.
+        const radiusPx = ability.radiusTiles * TILE_SIZE;
+        const dist = enemy.distanceTo(playerCX, playerCY);
+        if (dist > radiusPx) break;
+        const damage = Math.round(ability.damage * (1 - dist / radiusPx));
+        if (damage > 0) this.damagePlayer(damage, playerCX, playerCY);
+        break;
+      }
+    }
+  }
+
+  /**
+   * Applies damage to the player with the full feedback set — the store write, the hurt
+   * vocalization, a blood splat, and the floating number.
+   *
+   * The counterpart to `damageEnemy`: every enemy attack goes through here, so a new
+   * ability can't accidentally ship without the feedback that makes a hit legible.
+   */
+  private damagePlayer(amount: number, playerCX: number, playerCY: number) {
+    player.takeDamage(amount);
+    this.soundSystem.play(PLAYER_SOUNDS.hurtSound);
+    if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
+      this.bloodSystem.spawnOnPlayer(playerCX, playerCY);
+    }
+    this.damageNumbers?.spawnOnPlayer(playerCX, playerCY, amount);
   }
 
   /**
@@ -932,6 +1014,7 @@ export class EnemySystem {
       && enemy.state !== EnemyState.CHASE
       && enemy.state !== EnemyState.ATTACK;
 
+    if (newState !== EnemyState.ATTACK) enemy.activeAbility = null;
     enemy.state = newState;
     enemy.stateTimer = 0;
     if (newState === EnemyState.CHASE) {

@@ -1,14 +1,15 @@
 /**
  * Enemy — runtime instance of a spawned enemy entity.
  *
- * Holds only what is specific to being an enemy: its type, AI state, per-type sound
- * timers, and the chase/grenade bookkeeping. Position, hitbox, facing, sprite, debug
+ * Holds only what is specific to being an enemy: its type, AI state, per-type sound timers,
+ * per-ability cooldowns, and the chase/grenade bookkeeping. Position, hitbox, facing, sprite, debug
  * overlays, health, hit flash, and the pathing/wander/flee state all come from
  * `AiActor(CombatEntity)` — see Entity.ts for why that split exists.
  *
  * Visual state (sprite textures, debug overlay geometry, health bar drawing) is managed
  * by EnemySystem; this class holds the data those visuals are derived from.
  */
+import { EnemyAbility } from './EnemyAbilities';
 import { AiActor, CombatEntity, HeadingJitter } from './Entity';
 import { ENEMY_AI_CONFIG, EnemyType, EnemyTypeDef } from './EnemyTypes';
 
@@ -51,6 +52,21 @@ export class Enemy extends AiActor(CombatEntity) {
   /** Unit direction of the current post-throw shuffle. */
   grenadeRepositionDirX = 0;
   grenadeRepositionDirY = 0;
+
+  /**
+   * Remaining cooldown per ability id. Keyed rather than one field per ability, so a type
+   * with four attacks needs no more entity state than one with a single swing. Absent or
+   * <= 0 means ready. Ticked in EnemySystem.update.
+   */
+  abilityCooldowns: Record<string, number> = {};
+
+  /**
+   * The ability being performed while in ATTACK state, chosen on entry. Held for the
+   * duration so the windup and effect can't disagree about which attack is happening —
+   * re-selecting per frame would let a higher-priority ability coming off cooldown mid-swing
+   * hijack an attack already in progress.
+   */
+  activeAbility: EnemyAbility | null = null;
 
   chaseWithoutAttackTimer = 0;
   /** Pre-flee pause used by passive types: counts down in IDLE, then enters FLEE. */

@@ -18,9 +18,12 @@ Start here. Almost every "where do I change X?" question is answered by this tab
 | Anything that survives a reload (health, inventory, position, world state, tamed dogs) | `src/state/gameStore.ts` |
 | Item definitions, stats, rarity, ammo, weapons | `src/entities/ItemRegistry.ts` |
 | Enemy types, stats, sounds, loot tables, spawn weights | `src/entities/EnemyTypes.ts` |
+| Enemy attacks (melee, ground smash) — what a boss *does* | `src/entities/EnemyAbilities.ts` |
 | Player speed / damage / health / hitbox / roll / attack timing | `src/entities/PlayerConfig.ts` |
 | Dog stats, breeds, AI timings, tamed-dog cap | `src/entities/DogTypes.ts` |
 | Destructible & interactable world objects (crates, doors, signs) | `src/entities/InteractableRegistry.ts` |
+| Shared entity state (position, hitbox, health, AI fields) | `src/entities/Entity.ts` |
+| Collision, line-of-sight, "what is solid here" | `src/components/CollisionWorld.ts` |
 | Key bindings and the `Action` enum | `src/components/Input.ts` |
 | Globals: tile size, zoom, camera, debug overlay, health-bar colors | `src/constants.ts` |
 | UI colors / shared CSS component classes | `src/ui/ui-styles.ts` |
@@ -30,8 +33,110 @@ Start here. Almost every "where do I change X?" question is answered by this tab
 **Layering convention:**
 `entities/` = data & tuning (registries, stat blocks, plain runtime classes — no PixiJS
 systems). `systems/` = behavior that runs per frame and owns PixiJS display objects.
-`components/` = reusable engine primitives (`Camera`, `Input`, `Physics`, `Pathfinding`).
-`ui/` = DOM-based menus and HUD. `state/` = the persisted store.
+`components/` = reusable engine primitives (`Camera`, `Input`, `Physics`, `CollisionWorld`,
+`Pathfinding`). `ui/` = DOM-based menus and HUD. `state/` = the persisted store.
+
+---
+
+## Entities
+
+Every positioned, drawable thing derives from `Entity` (`src/entities/Entity.ts`):
+
+```
+Entity                  position, hitbox, centerX/Y, bounds, facing, sprite, debug overlays
+ ├─ CombatEntity        health, takeDamage, hit flash, health bar
+ │   ├─ Enemy           (+ AiActor mixin)
+ │   └─ Player          position & health proxied to gameStore
+ └─ Dog                 (+ AiActor mixin)
+```
+
+- **`AiActor` is a mixin, not a base class.** Pathing state is orthogonal to being
+  damageable — the enemy needs both, the dog needs pathing without health, the player needs
+  health without pathing. Applied as `AiActor(CombatEntity)` / `AiActor(Entity)`.
+- **`Entity.x` / `.y` are accessors, not fields.** That's load-bearing: `Player` overrides
+  them to read/write `gameStore`, so the store stays the single source of truth for the one
+  entity that gets persisted. Don't convert them to plain fields.
+- **`player` (`src/entities/Player.ts`) is a module singleton** and a thin façade over the
+  store — it caches nothing. Use `player.centerX` / `player.bounds` rather than recomputing
+  from `playerPosition` and `PLAYER_STATS`. In a per-frame loop, hoist it into a local so the
+  store read happens once.
+- **The dog deliberately isn't a `CombatEntity`.** It's invulnerable by design: no health, no
+  `takeDamage`, no health bar. Reparenting it under `CombatEntity` is the decision to make
+  the dog killable.
+
+---
+
+## Damage
+
+**All damage to an enemy goes through `EnemySystem.damageEnemy(index, amount, opts)`.**
+It owns the whole sequence: hit flash and health bar, floating damage number, hurt
+vocalization, blood splat, optional aggro wake-up, and — on a kill — the despawn and the
+loot drop. `killEnemy` is private precisely so this can't be bypassed.
+
+That sequence used to be hand-written at six call sites, and one of them (barbwire) had
+silently dropped the loot call. **A new attack only has to decide who it hits and how hard.**
+
+`opts.alert` wakes an unaware enemy — set it for anything that can land from beyond the
+enemy's awareness radius (gunfire, explosions, burning ground), not for melee.
+
+Damage to the *player* goes through `EnemySystem.damagePlayer`, the counterpart, so a new
+enemy ability can't ship without the feedback that makes a hit legible.
+
+---
+
+## Collision
+
+`CollisionWorld` (`src/components/CollisionWorld.ts`) is the single authority on what is
+solid. `Physics` stays the pure AABB maths; `MapSystem` still owns static tile geometry.
+
+- **Dynamic collider sources register once**, in `index.ts`
+  (`collisionWorld.registerColliderProvider(...)`). Nothing hand-assembles collider lists
+  any more — adding a new kind of world obstacle is one registration, not an edit at every
+  collision call site.
+- **`refresh()` is called once per frame** at the top of the game loop, before anything
+  queries. `dynamicColliders` is a reused array valid only for the current frame — don't
+  retain it.
+- **One `hasLineOfSight`.** Pass `halfExtent` when the thing travelling has a body (a
+  grenade flies as an 8×8 box, and a hairline ray threads past corners the box catches), and
+  `includeDynamic` when it should stop on crates as well as walls.
+- **Use `isBoxClear`, not a tile-solidity test, for spawn/placement.** Tilesets declare
+  *sub-tile* colliders, so a tile that reads as open can have a neighbour's collider reaching
+  a pixel into it — and landing 1px inside one wedges the entity permanently.
+- The active chunk is set once per transition via `setActiveChunk`.
+
+---
+
+## Adding an Enemy Attack
+
+Attacks are data. `EnemyTypeDef.abilities` is a list of `EnemyAbility`, each with its own
+range, cooldown, windup, animation, and priority. Runtime cooldowns are keyed by ability
+`id` in `Enemy.abilityCooldowns`, so **a type with four attacks needs no more entity state
+than one with a single swing**.
+
+A type that declares no `abilities` gets a melee ability synthesized from `stats.attack` /
+`attackRadius` / `attackCooldown` — identical to the pre-ability behaviour, so existing
+types need no change.
+
+To add an attack:
+1. Add a value to `AbilityKind` in `src/entities/EnemyAbilities.ts`.
+2. Add its options interface to the `EnemyAbility` union.
+3. Add a `case` to `EnemySystem.executeAbility` — **the extension point**.
+
+Then it's data on whichever types should have it:
+```ts
+abilities: [
+  { kind: AbilityKind.MELEE, id: 'swing', damage: 20, rangeTiles: 1.5, cooldown: 1.0, windup: 0.25 },
+  { kind: AbilityKind.GROUND_SMASH, id: 'smash', damage: 60, rangeTiles: 3, radiusTiles: 4,
+    cooldown: 6, windup: 0.6, priority: 10 },
+],
+```
+`selectAbility` picks the highest-priority ability in range and off cooldown, so a boss's
+signature attack fires the moment it's ready and the filler melee covers the gaps. An enemy
+closes to `maxAbilityRangeTiles`, not to melee range, so a longer-reaching attack is used
+from where it actually reaches.
+
+**Movement archetypes are separate from abilities.** `rangedOnly` / `passive` (and grenade
+throwing) shape how a type *approaches*; abilities are what it does once committed.
 
 Tuning numbers belong beside the thing they tune (`entities/`), not in `constants.ts` —
 that file is only for values genuinely shared across domains.
@@ -239,7 +344,7 @@ pieces live before changing it.
 | `src/entities/Dog.ts` | Runtime instance + the `DogState` enum. |
 | `src/systems/DogSystem.ts` | Spawning, AI state machine, combat, and taming. |
 | `src/systems/DogTargetMarker.ts` | Cyan reticle over the enemy the dog is chewing on. |
-| `src/systems/AiShared.ts` | Pathing/movement/flee helpers **shared with `EnemySystem`**. |
+| `src/systems/AiShared.ts` | Route following, movement, flee search, jitter, stall detection, alert icon, directional animation, walk sounds, camera cull, weighted rolls, debug overlays — **all shared with `EnemySystem`**. |
 | `src/systems/AlertIcon.ts` | The `(!)` pop, **shared with `EnemySystem`**. |
 
 **Key design points:**
@@ -247,9 +352,11 @@ pieces live before changing it.
 - **The dog has no health and cannot be damaged.** There is deliberately no `health` field, no
   `takeDamage`, no health bar, and no hit flash. Enemies ignore it entirely. Don't add these
   without an explicit decision to make the dog killable.
-- **`AiShared.ts` and `AlertIcon.ts` are shared with `EnemySystem`** — they're verbatim extractions
-  of logic that used to be inline there. Changing them changes enemy behavior too. Add a parameter
-  rather than special-casing one caller.
+- **`AiShared.ts` and `AlertIcon.ts` are shared with `EnemySystem`.** Changing them changes enemy
+  behavior too. Add a parameter rather than special-casing one caller. Nothing in `AiShared`
+  makes a behavioural decision — state machines stay in the owning system, which is what lets
+  the two systems share mechanics while remaining opposites (the enemy hunts the player, the
+  dog hunts the enemies).
 - **Wild dogs are ephemeral; tamed dogs are persisted.** Wild ones are re-rolled on every chunk
   change and never saved. A tamed dog lives in `gameStore.dogs` as a `DogSave` (`id`, `attackStat`,
   `tameDate` only — never a position) and is respawned beside the player by
@@ -265,10 +372,8 @@ pieces live before changing it.
   pickup still outranks both.
 - **The sprite sheets have no `left` row** — left is the `right` row mirrored via a `lookupDir` remap
   plus negative `sprite.scale.x`. Same trick the enemy sheets use.
-- **Spawn positions must be AABB-tested, not just tile-tested.** Tilesets declare *sub-tile*
-  colliders, so a tile that `getOpenTiles` reports as open can still have a neighbour's collider
-  reaching a pixel into it — and landing 1px inside one wedges the dog permanently. Use
-  `isSpawnBoxClear`.
+- **Spawn positions must be AABB-tested, not just tile-tested.** See `CollisionWorld.isBoxClear`
+  under Collision above — `getOpenTiles` only tests whole-tile solidity, which isn't enough.
 
 ---
 
@@ -435,6 +540,12 @@ minimap. Both generators are deterministic — same inputs produce byte-identica
 
 ## Code Conventions
 
+- **Item metadata is fully typed** — `ItemMetadata` in `ItemRegistry.ts` has **no index
+  signature**, deliberately. Adding a new item property means declaring it there first, which
+  is the intended friction; it replaces ~15 undeclared keys read through `as number` casts.
+- **Take `Direction` and its helpers from `src/entities/Direction.ts`** (`facingFromVelocity`,
+  `animationRow`, `applyDirectionalMirror`, `angleFromDirection`, `vectorFromDirection`) —
+  never compare a facing against a string literal.
 - **Always use enums** for fixed sets of values — never hardcode string literals in comparisons or assignments. If no enum exists yet, create one. Convert `type Foo = 'a' | 'b'` union aliases to `enum Foo { A = 'a', B = 'b' }`.
 
 ---

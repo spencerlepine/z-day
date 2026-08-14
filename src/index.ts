@@ -348,6 +348,7 @@ async function bootGame() {
   dustSystem.setEffectsLayer(effectsLayer);
   await dustSystem.init();
   combatSystem.setDustSystem(dustSystem);
+  enemySystem.setDustSystem(dustSystem);
   playerSystem.setDustSystem(dustSystem);
   throwableSystem.setDustSystem(dustSystem);
 

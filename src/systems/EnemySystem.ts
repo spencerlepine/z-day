@@ -59,7 +59,7 @@ import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { DamageNumberSystem } from './DamageNumberSystem';
 import { MapChunk, MapSystem } from './MapSystem';
 import { SoundSystem } from './SoundSystem';
-import { ThrowableSystem } from './ThrowableSystem';
+import { ThrowableSystem, THROWABLE_HITBOX } from './ThrowableSystem';
 
 // Spawn sheets are a 10-frame emergence (empty → dirt mound → zombie crawls up).
 // Hold the enemy in 'spawning' until the full sequence has played before it
@@ -781,18 +781,24 @@ export class EnemySystem {
     enemy.grenadeThrowTimer += dt;
     if (enemy.grenadeThrowTimer < enemy.grenadeNextThrowDelay) return;
 
-    if (!this.hasLineOfSight(enemy.centerX, enemy.centerY, playerCX, playerCY, colliders)) return;
-
-    enemy.grenadeThrowTimer = 0;
-    enemy.grenadeCount--;
-    const { throwIntervalMin, throwIntervalMax } = cfg;
-    enemy.grenadeNextThrowDelay = throwIntervalMin + Math.random() * (throwIntervalMax - throwIntervalMin);
-
+    // Roll the scattered aim point *before* the sight check: the grenade flies to this
+    // point, not to the player, so an off-axis throw is the one that has to be clear.
+    // Re-rolled on the next frame if it isn't, since the cooldown stays elapsed.
     const offsetRadius = cfg.accuracyRadius * TILE_SIZE;
     const angle = Math.random() * Math.PI * 2;
     const scatter = Math.random() * offsetRadius;
     const targetX = playerCX + Math.cos(angle) * scatter;
     const targetY = playerCY + Math.sin(angle) * scatter;
+
+    // Swept at the throwable's own half-extent so the check matches how the grenade
+    // collides in flight, rather than clearing a gap the 8x8 box can't fit through.
+    const clearance = THROWABLE_HITBOX / 2;
+    if (!this.hasLineOfSight(enemy.centerX, enemy.centerY, targetX, targetY, colliders, clearance)) return;
+
+    enemy.grenadeThrowTimer = 0;
+    enemy.grenadeCount--;
+    const { throwIntervalMin, throwIntervalMax } = cfg;
+    enemy.grenadeNextThrowDelay = throwIntervalMin + Math.random() * (throwIntervalMax - throwIntervalMin);
 
     const meta = {
       attackStat: cfg.damage,
@@ -864,8 +870,17 @@ export class EnemySystem {
    * the enemy's own feet. Sampling every 4px, a worst-case awareness radius of ~8 tiles is
    * ~32 samples — and only for an enemy whose throw cooldown has already elapsed, so this
    * runs rarely rather than per-enemy per-frame.
+   *
+   * `halfExtent` sweeps a corridor that wide instead of a zero-width line, so a caller can
+   * ask the question the way the moving thing actually collides. A grenade travels as an
+   * 8x8 AABB, and a hairline ray happily threads past a chest corner that the box then
+   * catches a few pixels later — which is how a throw ended up detonating at the thrower's
+   * own feet.
    */
-  private hasLineOfSight(fromX: number, fromY: number, toX: number, toY: number, colliders?: AABB[]): boolean {
+  private hasLineOfSight(
+    fromX: number, fromY: number, toX: number, toY: number,
+    colliders?: AABB[], halfExtent = 0,
+  ): boolean {
     const chunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
     if (!chunk) return false;
     const solidGrid = this.mapSystem.getSolidGrid(chunk);
@@ -877,18 +892,29 @@ export class EnemySystem {
     const dirX = dx / totalDist;
     const dirY = dy / totalDist;
     const step = 4;
+
+    // Corners of the swept box plus its center. Sub-tile colliders mean a center-only
+    // test can miss a wall the box is already overlapping.
+    const offsets: Array<[number, number]> = halfExtent > 0
+      ? [[0, 0], [-halfExtent, -halfExtent], [halfExtent, -halfExtent], [-halfExtent, halfExtent], [halfExtent, halfExtent]]
+      : [[0, 0]];
+
     let d = 0;
     while (d < totalDist) {
       d += step;
-      const rx = fromX + dirX * d;
-      const ry = fromY + dirY * d;
-      const col = Math.floor(rx / TILE_SIZE);
-      const row = Math.floor(ry / TILE_SIZE);
-      if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) return false;
-      if (solidGrid[row * gridWidth + col] === 1) return false;
-      if (colliders) {
-        for (const c of colliders) {
-          if (rx >= c.x && rx < c.x + c.width && ry >= c.y && ry < c.y + c.height) return false;
+      const cx = fromX + dirX * d;
+      const cy = fromY + dirY * d;
+      for (const [ox, oy] of offsets) {
+        const rx = cx + ox;
+        const ry = cy + oy;
+        const col = Math.floor(rx / TILE_SIZE);
+        const row = Math.floor(ry / TILE_SIZE);
+        if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) return false;
+        if (solidGrid[row * gridWidth + col] === 1) return false;
+        if (colliders) {
+          for (const c of colliders) {
+            if (rx >= c.x && rx < c.x + c.width && ry >= c.y && ry < c.y + c.height) return false;
+          }
         }
       }
     }

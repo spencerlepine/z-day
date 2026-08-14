@@ -2,12 +2,23 @@
  * gen-minimap.mjs — Build-time world minimap generator.
  *
  * Reads all map JSONs, resolves each tile GID to its tileset region, averages the
- * 16×16 pixel block to a single color, and composites all rooms into one world PNG
+ * 16×16 pixel block to a single color, and composites all rooms into one world image
  * positioned by their globalPosistion fields.
  *
+ * Layers are composited bottom-to-top with src-over alpha, which the V2 ground
+ * system depends on: `ground-overlay` tiles are partially transparent, so a dirt
+ * edge has to blend with the `ground-base` grass beneath it rather than replace it.
+ * Compositing top-down, or treating each tile as opaque, would leave the minimap
+ * ground full of holes and hard-edged blobs.
+ *
  * Outputs:
- *   ../../src/assets/maps/world-minimap.png  — composite world image
- *   ../../src/assets/maps/world-minimap.json — manifest with pin coords and room rects
+ *   ../../src/assets/maps/world-minimap.json      — manifest: pin coords, room
+ *                                                   rects, and each room's pixels
+ *                                                   as a compact hex string. This
+ *                                                   is what the game loads.
+ *   ../../src/assets/maps/world-minimap.debug.png — scaled composite image, for
+ *                                                   eyeballing only; not shipped to
+ *                                                   the runtime.
  *
  * Usage: node gen-minimap.mjs
  */
@@ -91,7 +102,14 @@ function findTilesetForGid(gid) {
 }
 
 /**
- * Returns the average RGBA color of a tile's 16×16 region in its tileset image.
+ * Returns the average RGBA color of a tile's region in its tileset image.
+ *
+ * RGB is weighted BY ALPHA, while alpha is a plain mean over the region. Most V2
+ * ground-overlay tiles are partially transparent by design, and a transparent PNG
+ * pixel usually stores rgb(0,0,0) — averaging those in unweighted would drag every
+ * ragged edge toward black, so a dirt path would render with a dark halo.
+ * Weighting by alpha makes the color that of the material actually painted there,
+ * and the mean alpha then blends it over the layer below by exactly its coverage.
  */
 function getTileAverageColor(gid) {
   if (gid <= 0) return null;
@@ -106,6 +124,7 @@ function getTileAverageColor(gid) {
 
   let r = 0, g = 0, b = 0, a = 0;
   let count = 0;
+  let alphaWeight = 0;
 
   for (let py = 0; py < ts.tileHeight; py++) {
     for (let px = 0; px < ts.tileWidth; px++) {
@@ -113,19 +132,21 @@ function getTileAverageColor(gid) {
       const y = sy + py;
       if (x >= img.width || y >= img.height) continue;
       const idx = (y * img.width + x) * 4;
-      r += img.data[idx];
-      g += img.data[idx + 1];
-      b += img.data[idx + 2];
-      a += img.data[idx + 3];
+      const pixelA = img.data[idx + 3];
+      r += img.data[idx] * pixelA;
+      g += img.data[idx + 1] * pixelA;
+      b += img.data[idx + 2] * pixelA;
+      a += pixelA;
+      alphaWeight += pixelA;
       count++;
     }
   }
 
-  if (count === 0) return null;
+  if (count === 0 || alphaWeight === 0) return null;
   return {
-    r: Math.round(r / count),
-    g: Math.round(g / count),
-    b: Math.round(b / count),
+    r: Math.round(r / alphaWeight),
+    g: Math.round(g / alphaWeight),
+    b: Math.round(b / alphaWeight),
     a: Math.round(a / count),
   };
 }

@@ -3,7 +3,7 @@ import { gameStore } from '../state/gameStore';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
-import { injectSharedUIStyles } from './ui-styles';
+import { UI_THEME, injectSharedUIStyles } from './ui-styles';
 
 /**
  * TitleScreenUI — the game's entry screen.
@@ -21,7 +21,6 @@ export class TitleScreenUI implements Screen {
     injectSharedUIStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'title-screen';
-    this.overlay.className = 'ui-panel';
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
@@ -43,13 +42,13 @@ export class TitleScreenUI implements Screen {
     const playLabel = hasExistingSave ? 'Play' : 'New Game';
 
     this.overlay.innerHTML = `
-      <div class="title-content">
-        <h1 class="title-heading">Z-DAY</h1>
+      <div class="title-panel">
+        <img class="title-logo" src="/sprites/ui/logo.png" alt="Z-Day New Dawn" />
         <div class="ui-menu">
           <button class="ui-btn" data-action="play">${playLabel}</button>
           <button class="ui-btn" data-action="load">Load Game</button>
-          <button class="ui-btn" data-action="guide">Guide</button>
           <button class="ui-btn" data-action="settings">Settings</button>
+          <button class="ui-btn" data-action="guide">How to Play</button>
         </div>
         <span class="title-version">${GAME_VERSION}</span>
       </div>
@@ -84,28 +83,51 @@ export class TitleScreenUI implements Screen {
         inset: 0;
         z-index: 500;
         display: flex;
-        align-items: center;
-        justify-content: center;
         font-family: var(--font-game);
         color: #ddd;
+        background: #94a7b3 url('/sprites/ui/title-screen-bg-flipped.jpeg') left center / auto 100% no-repeat;
       }
-      .title-content {
+      /* One centered column — logo, buttons, version — sitting in the right half, over the
+         part of the background that has scrolled off-screen. (auto 100% above keeps the
+         source aspect ratio and anchors the survivor to the left edge.) */
+      .title-panel {
+        margin-left: auto;
+        width: max(50vw, 200px);
+        box-sizing: border-box;
+        padding: clamp(16px, 4vh, 40px) clamp(20px, 3vw, 32px);
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 32px;
+        justify-content: center;
+        gap: clamp(12px, 4vh, 28px);
       }
-      .title-heading {
-        font-size: 56px;
-        letter-spacing: 10px;
-        margin: 0;
-        color: #fff;
-        -webkit-text-stroke: 3px #000;
-        paint-order: stroke fill;
+      .title-logo {
+        /* Wider than tall, so width is the binding constraint. Matched to the .ui-menu
+           button-stack cap so the two read as one column. */
+        width: min(100%, clamp(120px, 15vw, 200px));
+        image-rendering: pixelated;
+        animation: logo-hover 2.4s ease-in-out infinite;
+      }
+      @keyframes logo-hover {
+        0%, 100% { transform: rotate(-4deg) translateY(0); }
+        50%      { transform: rotate(-4deg) translateY(-10px); }
       }
       .title-version {
         font-size: 11px;
-        color: #444;
+        color: ${UI_THEME.textDim};
+      }
+      /* Mobile (narrow portrait or short landscape) — a half-width panel is too cramped to
+         read, and on landscape phones the right edge is where the touch controls live. So
+         center the panel over a cover-cropped background instead of pinning it right. */
+      @media (max-width: 820px), (max-height: 520px) {
+        #title-screen {
+          background-size: cover;
+          background-position: center;
+        }
+        .title-panel {
+          margin: 0 auto;
+          width: min(100%, 460px);
+        }
       }
     `;
     document.head.appendChild(style);

@@ -1,8 +1,31 @@
 #!/usr/bin/env node
 /**
- * World Map Generator for Z-Day
- * Generates 10 interconnected map rooms with organic circular shapes,
- * scattered across the world like towns rather than a grid.
+ * World Map Generator for Z-Day — V2 layered ground system.
+ *
+ * Generates 10 interconnected map rooms with organic circular shapes, scattered
+ * across the world like towns rather than a grid.
+ *
+ * ── V2 layer model ──────────────────────────────────────────────────────────
+ * Ground is TWO layers rather than one:
+ *
+ *   ground-base     grass center tile, every cell, no exceptions. Guarantees the
+ *                   player can never see through the ground.
+ *   ground-overlay  dirt / gravel / water blobs and paths, drawn with the 15-tile
+ *                   edge schema. Those tiles have transparent, deliberately ragged
+ *                   border pixels, so the grass beneath shows through and the
+ *                   transition reads as organic instead of as a stair-step.
+ *
+ * This replaces V1's single `ground` layer plus `applyGroundTransitions`, which
+ * needed one hand-painted OPAQUE sheet per material *pair* (grass+dirt,
+ * dirt+gravel, …) — O(n²) art, with a blocky fallback for every pair nobody had
+ * painted yet. Each V2 material is self-contained on its own transparent sheet, so
+ * any material blends over any other with O(n) art.
+ *
+ * The generator enforces a >= 1 tile grass gap between dirt, gravel and water
+ * (see `separateMaterials`). That means the only transition that ever occurs is
+ * material-over-grass, which is exactly why two ground layers suffice — the layer
+ * beneath any overlay edge tile is always the `ground-base` grass fill. There is
+ * deliberately no general n-layer blending engine here.
  *
  * Usage: node generate-maps.mjs
  * Output: ../../src/assets/maps/overworld_N.json (10 files)
@@ -12,6 +35,118 @@ import { readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 
 const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Layer names — must match MapLayerName in src/systems/MapSystem.ts, which is
+// what routes each layer to its render container.
+// ─────────────────────────────────────────────────────────────────────────────
+const LayerName = {
+  GROUND_BASE: 'ground-base',
+  GROUND_OVERLAY: 'ground-overlay',
+  GROUND_DECOR: 'ground-decor',
+  OBJECTS: 'objects',
+  STRUCTURES: 'structures',
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// V2 tilesheet schema
+//
+// Each ground material is one 80×48 PNG: 5 columns × 3 rows of 16×16 tiles.
+// Only the center tile is fully opaque; every other tile has transparent,
+// ragged border pixels so the layer beneath shows through.
+//
+//   Group 1 — edges (cols 0-2, rows 0-2), a standard 3×3 block
+//   Group 2 — inner (concave) corners (cols 3-4, rows 0-1)
+//   Group 3 — diagonals (cols 3-4, row 2): back slash, forward slash
+//
+// NOTE ON GROUP 2: the sheet spec names these tiles by the corner the *material*
+// occupies; this generator keys them by the corner that is CUT AWAY, which is
+// what the neighbour test actually produces. Verified against the sheets' alpha:
+// tile (3,0) is opaque in NW/NE/SW and ~48% in SE, i.e. its bottom-right corner
+// is the transparent one, so it is the tile for a notch to the SOUTH-EAST.
+// ─────────────────────────────────────────────────────────────────────────────
+const SHEET_COLUMNS = 5;
+
+/** Local tile index within a material sheet, from its grid position. */
+function sheetTile(col, row) {
+  return row * SHEET_COLUMNS + col;
+}
+
+const Tile = {
+  // Group 1 — edges. Named for the side(s) the background lies on.
+  CORNER_NW: sheetTile(0, 0),
+  EDGE_N: sheetTile(1, 0),
+  CORNER_NE: sheetTile(2, 0),
+  EDGE_W: sheetTile(0, 1),
+  CENTER: sheetTile(1, 1),
+  EDGE_E: sheetTile(2, 1),
+  CORNER_SW: sheetTile(0, 2),
+  EDGE_S: sheetTile(1, 2),
+  CORNER_SE: sheetTile(2, 2),
+
+  // Group 2 — inner/concave corners, named for the notched diagonal.
+  INNER_SE: sheetTile(3, 0),
+  INNER_SW: sheetTile(4, 0),
+  INNER_NE: sheetTile(3, 1),
+  INNER_NW: sheetTile(4, 1),
+
+  // Group 3 — diagonals, for two opposite diagonal notches at once.
+  BACK_SLASH: sheetTile(3, 2),     // ╲ — cut at NE and SW
+  FORWARD_SLASH: sheetTile(4, 2),  // ╱ — cut at NW and SE
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GID allocation. Contiguous per sheet; must match tilesets.json.
+//
+//   grass  4001-4015    dirt  4021-4035    gravel 4041-4055   water 4061-4075
+//   wall   4081         wall-overhead 4082
+//   door   4091         chest 4092
+//   rocks  3205  (V1 sheet, retained for ground-decor)
+// ─────────────────────────────────────────────────────────────────────────────
+const Material = {
+  GRASS: 'grass',
+  DIRT: 'dirt',
+  GRAVEL: 'gravel',
+  WATER: 'water',
+};
+
+const MATERIAL_FIRSTGID = {
+  [Material.GRASS]: 4001,
+  [Material.DIRT]: 4021,
+  [Material.GRAVEL]: 4041,
+  [Material.WATER]: 4061,
+};
+
+/** Resolve a material + local sheet tile to a global tile id. */
+function gidFor(material, tile) {
+  return MATERIAL_FIRSTGID[material] + tile;
+}
+
+const GRASS_CENTER_GID = gidFor(Material.GRASS, Tile.CENTER);
+
+/**
+ * Water is IMPASSABLE — every tile of the water sheet has a `colliders` entry in
+ * tilesets.json, so the player, enemies and dogs are all blocked by it.
+ *
+ * It is the one exception to "ground layers don't collide", and it works because
+ * collision is a property of the tile ID rather than of the layer (MapSystem walks
+ * every layer). Each of the 8 ragged edge tiles narrows its box to the half of the
+ * cell the water actually covers; the center and the mostly-water group 2/3 tiles
+ * block their whole footprint.
+ *
+ * Everything the generator places must therefore avoid water, or it lands somewhere
+ * the player can never reach. `markWaterOccupied` is what enforces that.
+ */
+const WATER_FIRSTGID = MATERIAL_FIRSTGID[Material.WATER];
+const TILES_PER_SHEET = SHEET_COLUMNS * 3;
+
+function isWaterGid(gid) {
+  return gid >= WATER_FIRSTGID && gid < WATER_FIRSTGID + TILES_PER_SHEET;
+}
+
+// Overlay materials, i.e. everything that is painted ON grass. Grass itself is
+// never an overlay — it is the base layer, so it never needs an edge tile.
+const OVERLAY_MATERIALS = [Material.DIRT, Material.GRAVEL, Material.WATER];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIG — tweak these to control generation
@@ -48,105 +183,80 @@ const CONFIG = {
     jitter: 16,
   },
 
-  // Seed for reproducibility (null = random each run)
-  seed: null,
+  // Seed for reproducibility. Set to a number for byte-identical reruns;
+  // null picks a random seed and logs it.
+  seed: 1337,
 
-  // Circular perimeter — organic rounded boundary
+  // Circular perimeter — organic rounded boundary.
+  //
+  // V2: the ground no longer thins out past the wall ring. `ground-base` fills
+  // every cell of the map with grass, so there is nothing to fringe — the old
+  // outerGrassFringe / outerGrassSolid / fillGrassSkirt machinery existed purely
+  // to stop the player seeing transparent background past a wall, and the base
+  // layer now guarantees that by construction.
   perimeter: {
-    wallGid: 3204,
-    edgeSoftness: 3,
+    wallGid: 4081,
     noiseAmplitude: 3,
     noiseFrequency: 0.12,
     radiusShrink: 0.42,
-    outerGrassFringe: 25,
-    outerGrassNoise: 0.08,
-    // Tiles of unbroken grass immediately outside the wall ring before the
-    // patchy fringe starts — guarantees the player never sees the transparent
-    // background right past a wall.
-    outerGrassSolid: 5,
+    // Thickness of the wall ring, in tiles.
+    thickness: 3,
   },
 
-  // Ground tiles.
-  //
-  // These are the solid-fill centers of the 3x3 rounded sheets, NOT the old
-  // standalone grass.png / dirt.png / gravel.png (3201 / 3202 / 3203). Those
-  // were single 64x64 images declared as `columns: 1` tilesets, so the engine
-  // squeezed them into one 16px cell and rendered them downscaled 4x — which is
-  // where their coarse, obviously-repeating motif came from.
-  //
-  // Taking the fill from the same sheets that supply the transition tiles also
-  // guarantees seamlessness: the center tile of `*-rounded` is pixel-identical
-  // to the interior of the corresponding `*-rounded-with-*` sheet, so a plain
-  // fill cell and its rounded neighbour share the exact same texture. The old
-  // gravel.png was noticeably darker than the gravel baked into the `-with-`
-  // sheet backgrounds, so this switch also removes a real seam.
-  //
-  // The plain (transparent-background) `-rounded` sheets are used here rather
-  // than a `-with-` variant precisely because a fill tile has no second
-  // material to blend against — their centers are fully opaque, so the
-  // transparent edges of those sheets are never sampled.
-  ground: {
-    baseGid: 3235,  // grass-rounded   (3231) center — row 1, col 1
-    pathGid: 3255,  // gravel-rounded  (3251) center — row 1, col 1
+  // Layer 2 — dirt / gravel / water blobs and paths.
+  groundOverlay: {
+    // Organic blotches, per material. `frequency` is the noise scale (smaller =
+    // larger, smoother patches) and `threshold` the fraction of the noise range
+    // that becomes material (higher = more coverage).
+    patches: [
+      // Thresholds are calibrated for the TWO-octave `groundNoise`, whose values
+      // cluster nearer 0.5 than a single octave's — retune them if the octave
+      // weighting changes, or coverage collapses.
+      { material: Material.DIRT, frequency: 0.10, threshold: 0.44, noiseOffset: 300 },
+      { material: Material.GRAVEL, frequency: 0.12, threshold: 0.36, noiseOffset: 700 },
+      { material: Material.WATER, frequency: 0.07, threshold: 0.31, noiseOffset: 1100 },
+    ],
+    // Blobs smaller than this are erased rather than drawn. A 1-2 tile speckle
+    // reads as noise, not as terrain, and rounding it produces mush.
+    minFeatureSize: 6,
+    // Narrowest a patch or path may be, in tiles. Must be >= 2: a 1-tile-wide
+    // run is a "peninsula" that needs ragged edges on two OPPOSITE sides at once,
+    // which no tile in the 15-tile sheet has, so it can only be drawn with a hard
+    // seam down one bank. `enforceMinThickness` erases anything narrower.
+    minThickness: 2,
+    // Boundary roughening. Long axis-aligned edges are the tell-tale of a noise
+    // threshold on a square grid (and of the square path brush); this perturbs the
+    // outline with a high-frequency noise so it wobbles instead. Higher amplitude =
+    // more wobble; frequency is the noise scale, and should stay high so the
+    // wobble is per-tile rather than a slow bulge.
+    edgeJitter: { amplitude: 0.5, frequency: 0.65, noiseOffset: 1900 },
+    // Passes of the round/thicken cleanup. Each pass shaves protruding knobs and
+    // fills single-tile notches, so more passes = rounder but smaller blobs.
+    smoothPasses: 3,
+    // Curvature smoothing (a 3×3 majority filter) — the main roundness control.
+    // Each pass chamfers convex corners and fills concave dents while leaving
+    // straight edges put, so more passes = rounder outlines at roughly constant
+    // area. `threshold` is how many of the 9 neighbours must be material for a cell
+    // to stay: 5 rounds aggressively, 6 is gentler.
+    curvaturePasses: 4,
+    curvatureThreshold: 5,
+    // Tiles of grass kept between any two different overlay materials. Must be
+    // >= 1: it is what guarantees every transition is material-over-grass, which
+    // is what makes two ground layers sufficient.
+    materialGap: 1,
   },
 
-  // Rounded / transitional ground tiles.
-  //
-  // The generation stages below all write plain whole-tile material GIDs
-  // (grass / dirt / gravel). `applyGroundTransitions` then runs as a final
-  // post-pass over the finished ground layer and rewrites each cell to a
-  // rounded (convex) or donut (concave) transition tile based on its
-  // 8-neighbourhood. See TERRAIN_PRECEDENCE / SHEET_SHAPE below.
-  groundTransitions: {
-    // Master switch. Set false to reproduce the old blocky output exactly.
-    enabled: true,
-    // Connected material blobs smaller than this are not worth rounding — a
-    // single stray tile rounded on all four corners reads as a blob of mush.
-    // Measured in tiles.
-    minFeatureSize: 4,
-    // What to do with a blob below `minFeatureSize`:
-    //   true  — erase it, repainting it with its most common neighbour material
-    //   false — keep it, but leave it as plain square tiles (no rounding)
-    // Erasing looks distinctly better for the noise-generated dirt speckle.
-    eraseUndersizedFeatures: true,
-    // Round the diagonal-only cases using the DONUT sheet's inner corners.
-    // These are the tiles that make an enclosed hole read as a smooth circle
-    // rather than a square notch. Disable to see the difference.
-    roundDiagonalCorners: true,
-    // NOTE on path width: `CONFIG.paths.width` must be >= 2 for a path to show
-    // two rounded grass banks — at width 1 every path tile has differing
-    // neighbours on both sides at once (the N|S / E|W mask cases), which no
-    // 3x3 sheet can express, so the whole path falls back to plain tiles and
-    // looks exactly like it does today.
-  },
-
-  // Dirt patches — organic blotches of bare earth over the grass
-  dirt: {
-    gid: 3215,  // dirt-rounded (3211) center — row 1, col 1 (see CONFIG.ground)
-    // Noise scale: smaller = larger, smoother patches
-    frequency: 0.09,
-    // Fraction of noise range that becomes dirt (higher = more dirt coverage)
-    threshold: 0.42,
-    // Patches also spread this far past the wall ring into the grass skirt
-    includeOuterSkirt: true,
-  },
-
-  // Paths
+  // Paths — walkable routes across the room.
   paths: {
-    count: { min: 2, max: 3 },
-    width: 2,
+    count: { min: 2, max: 4 },
+    // Must stay >= groundOverlay.minThickness. A 1-wide path cannot be ragged on
+    // BOTH banks — that needs a tile with two opposite transparent edges, which the
+    // 15-tile sheet does not contain — so it would draw with a hard seam down one
+    // side. Painting one anyway just gets it erased by enforceMinThickness.
+    width: { min: 2, max: 3 },
+    material: [Material.DIRT, Material.GRAVEL],
     curveStrength: 0.3,
     curveSegments: 10,
-  },
-
-  // Buildings
-  buildings: {
-    count: { min: 2, max: 5 },
-    minSize: 4,
-    maxSize: 8,
-    wallGid: 1746,
-    spacing: 2,
-    doorChance: 0.7,
   },
 
   // Interactables
@@ -158,26 +268,19 @@ const CONFIG = {
     fenceEnclosures: { min: 3, max: 5 },
   },
 
-  // Vehicles (multi-tile objects from map-tiles/*.json, excluding tilesets.json)
-  misc: {
-    perRoom: { min: 25, max: 40 },
-    spacing: 1,
-    tilesetDir: join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'map-tiles'),
-  },
-
   // Walk-behind wall segments — horizontal runs the player can pass behind.
-  // Rendered above entities with a 2px collider at their base (see the
-  // `stone-wall-overhead` tileset), so they block horizontally but not visually.
+  // Rendered above entities with a 6px collider at their base (see the
+  // `wall-overhead` tileset), so they block horizontally but not visually.
   overheadWalls: {
-    gid: 3206,
+    gid: 4082,
     segmentsPerRoom: { min: 6, max: 12 },
     length: { min: 4, max: 10 },
     // Tiles of clearance kept above and below a run so it never seals a path
     clearance: 2,
   },
 
-  // Decorations
-  decorations: {
+  // Layer 3 — non-collider cosmetics. Only rocks exist as V2-era art so far.
+  decor: {
     rockGid: 3205,
     density: 0.04,
     clusterChance: 0.4,
@@ -197,6 +300,37 @@ const CONFIG = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// DEFERRED — code kept for revival, not run in this pass
+//
+// Buildings, vehicles / military props and the map border are all out of scope
+// for V2 because no V2 art exists for them yet. Rather than delete the working
+// generation code, the pieces are parked here.
+//
+// 1. BUILDINGS — see `generateBuilding` further down, which is retained but
+//    never called. It painted a rectangular wall ring (V1 gid 1746, from the
+//    `buildings` sheet) with a floor pad and a random door gap. To revive:
+//    give CONFIG a `buildings` block back ({count, minSize, maxSize, wallGid,
+//    spacing, doorChance}), add the wall gid to the STRUCTURES layer, and call
+//    it from generateRoom between the perimeter and the paths.
+//
+// 2. VEHICLES / MILITARY PROPS — the multi-tile object sheets in
+//    world/collidable-objects/*.json (humvee, tank, helicopter, shipping
+//    container, sandbag wall, lmtv). Their loader and placement pass are
+//    retained below as `loadObjectSheets` / `placeVehicles`, both uncalled. They
+//    are self-describing sheets with their own firstgids (5001-5081), so they
+//    need no tilesets.json entry — only a name in the map's `tilesets` array and
+//    a call from generateRoom. Solid tiles go on STRUCTURES; walk-behind tiles
+//    also go on STRUCTURES (the engine reparents them to the overhead
+//    container); everything else on GROUND_DECOR.
+//
+// 3. MAP BORDER — the world should eventually be ringed by fence or tree art so
+//    the edge of a room reads as deliberate rather than as the map running out.
+//    That art does not exist. The circular stone wall ring
+//    (`generateCircularPerimeter`) is the stand-in. When border art lands, it
+//    replaces the ring rather than adding to it.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Seeded PRNG (mulberry32)
 // ─────────────────────────────────────────────────────────────────────────────
 function createRng(seed) {
@@ -209,39 +343,45 @@ function createRng(seed) {
   };
 }
 
-// Load vehicle definitions from all object sheet JSONs in map-tiles/ and collidable-objects/
-const VEHICLE_DEFS = [];
-const objectSheetNames = [];
-const objectSheetFiles = [];
-const objectSheetDirs = [
-  CONFIG.misc.tilesetDir,
-  join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'collidable-objects'),
-];
+/**
+ * DEFERRED (see note 2 above) — loads multi-tile object definitions from the
+ * object sheet JSONs. Uncalled in this pass; kept so vehicles can be revived.
+ */
+function loadObjectSheets() {
+  const defs = [];
+  const sheetNames = [];
+  const dirs = [
+    join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'map-tiles'),
+    join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'collidable-objects'),
+  ];
 
-for (const dir of objectSheetDirs) {
-  let files;
-  try { files = readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'tilesets.json'); }
-  catch { continue; }
-  objectSheetFiles.push(...files);
-  for (const file of files) {
-    const sheetData = JSON.parse(readFileSync(join(dir, file), 'utf-8'));
-    if (!sheetData.objects) continue;
-    if (sheetData.name && !objectSheetNames.includes(sheetData.name)) objectSheetNames.push(sheetData.name);
-    for (const [name, obj] of Object.entries(sheetData.objects)) {
-      // Mirrors objectSheetToTileset() in TilesetSystem.ts: on a multi-row object the
-      // top row is walk-behind (drawn above entities and NOT solid), so the player can
-      // step behind the object's far side. An explicit per-tile `walkBehind` wins.
-      const isMultiRow = obj.size.y > 1;
-      const tiles = Object.entries(obj.tiles).map(([key, t]) => {
-        const parts = key.split('-');
-        const col = parseInt(parts[parts.length - 2]);
-        const row = parseInt(parts[parts.length - 1]);
-        const walkBehind = t.walkBehind ?? (isMultiRow && row === 0);
-        return { gid: t.gid, col, row, solid: t.solid && !walkBehind, walkBehind };
-      });
-      VEHICLE_DEFS.push({ name, width: obj.size.x, height: obj.size.y, tiles });
+  for (const dir of dirs) {
+    let files;
+    try { files = readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'tilesets.json'); }
+    catch { continue; }
+    for (const file of files) {
+      const sheetData = JSON.parse(readFileSync(join(dir, file), 'utf-8'));
+      if (!sheetData.objects) continue;
+      if (sheetData.name && !sheetNames.includes(sheetData.name)) sheetNames.push(sheetData.name);
+      for (const [name, obj] of Object.entries(sheetData.objects)) {
+        // Mirrors objectSheetToTileset() in TilesetSystem.ts: on a multi-row object
+        // the top row is walk-behind (drawn above entities and NOT solid), so the
+        // player can step behind the object's far side. Explicit per-tile
+        // `walkBehind` wins.
+        const isMultiRow = obj.size.y > 1;
+        const tiles = Object.entries(obj.tiles).map(([key, t]) => {
+          const parts = key.split('-');
+          const col = parseInt(parts[parts.length - 2]);
+          const row = parseInt(parts[parts.length - 1]);
+          const walkBehind = t.walkBehind ?? (isMultiRow && row === 0);
+          return { gid: t.gid, col, row, solid: t.solid && !walkBehind, walkBehind };
+        });
+        defs.push({ name, width: obj.size.x, height: obj.size.y, tiles });
+      }
     }
   }
+
+  return { defs, sheetNames };
 }
 
 const rngSeed = CONFIG.seed ?? Math.floor(Math.random() * 0xFFFFFFFF);
@@ -303,6 +443,31 @@ function createNoise2D() {
 }
 
 const noise = createNoise2D();
+
+// Rotation applied before sampling noise for ground materials. Value noise is built
+// on an integer lattice, so its iso-contours — and therefore every blob outline
+// traced from a threshold — tend to run along the X and Y axes, which is what makes
+// untreated patches look square. Sampling in a rotated frame tilts those contours
+// off-grid so no long edge lines up with the tile grid. The angle is deliberately
+// irrational-ish (not 30/45/60°) so the contours never re-align with the axes.
+const NOISE_ROTATION = 0.4014; // ~23°
+const NOISE_COS = Math.cos(NOISE_ROTATION);
+const NOISE_SIN = Math.sin(NOISE_ROTATION);
+
+/**
+ * Two-octave rotated value noise in [0,1].
+ *
+ * The second octave, at double frequency and half weight, adds fine wobble to the
+ * outline so a boundary never follows a single smooth contour for long. Combined
+ * with the rotation above, this is what breaks up long straight edges — a single
+ * octave of axis-aligned noise produces exactly the blocky, squared-off blobs this
+ * replaces.
+ */
+function groundNoise(x, y, frequency, offset) {
+  const rx = (x * NOISE_COS - y * NOISE_SIN) * frequency + offset;
+  const ry = (x * NOISE_SIN + y * NOISE_COS) * frequency + offset;
+  return noise(rx, ry) * (2 / 3) + noise(rx * 2 + 13.7, ry * 2 + 7.3) * (1 / 3);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Scatter placement — position rooms like towns on a map
@@ -441,7 +606,7 @@ function findConnections(placedRooms) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Map Generation Helpers
+// Grid helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
 function createLayer(width, height, fill = 0) {
@@ -456,14 +621,33 @@ function inBounds(x, y, width, height) {
   return x >= 0 && x < width && y >= 0 && y < height;
 }
 
-function isPlayable(x, y, width, height, wallLayer) {
-  return inBounds(x, y, width, height) && wallLayer[idx(x, y, width)] === 0;
+function isPlayable(x, y, width, height, structureLayer) {
+  return inBounds(x, y, width, height) && structureLayer[idx(x, y, width)] === 0;
 }
 
-// Generate organic circular perimeter using distance-from-center with noise
-function generateCircularPerimeter(wallLayer, groundLayer, width, height) {
-  const { wallGid, noiseAmplitude, noiseFrequency, radiusShrink, outerGrassFringe, outerGrassNoise, outerGrassSolid } = CONFIG.perimeter;
-  const { baseGid } = CONFIG.ground;
+const CARDINAL_OFFSETS = [
+  { dx: 0, dy: -1 },
+  { dx: 1, dy: 0 },
+  { dx: 0, dy: 1 },
+  { dx: -1, dy: 0 },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Layer 1 — ground base + perimeter wall
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Fills `baseLayer` with the grass center tile everywhere, then stamps an organic
+ * circular wall ring into `structureLayer`.
+ *
+ * The base fill is unconditional: every cell of every map gets grass, including
+ * outside the wall ring and in the corners. That is what makes transparent gaps
+ * structurally impossible in V2, and it is why the V1 fringe/skirt passes are gone.
+ */
+function generateBaseAndPerimeter(baseLayer, structureLayer, width, height) {
+  const { wallGid, noiseAmplitude, noiseFrequency, radiusShrink, thickness } = CONFIG.perimeter;
+
+  baseLayer.fill(GRASS_CENTER_GID);
 
   const cx = width / 2;
   const cy = height / 2;
@@ -487,135 +671,82 @@ function generateCircularPerimeter(wallLayer, groundLayer, width, height) {
       const dist = Math.sqrt(dx * dx + dy * dy);
       const radius = getRadius(x, y);
 
-      if (dist > radius + outerGrassSolid + outerGrassFringe) {
-        // Far outside — empty
-        groundLayer[idx(x, y, width)] = 0;
-      } else if (dist > radius + outerGrassSolid) {
-        // Outer fringe — grass patches thinning out with distance. `t` goes
-        // 0 -> 1 across the fringe band, and the noise threshold rises with it
-        // so coverage is near-total at the solid band and sparse at the far edge.
-        const fn = noise(x * outerGrassNoise + 50, y * outerGrassNoise + 50);
-        const t = (dist - radius - outerGrassSolid) / outerGrassFringe;
-        if (fn > t) {
-          groundLayer[idx(x, y, width)] = baseGid;
-        }
-      } else if (dist > radius) {
-        // Solid grass skirt just past the wall — always filled, no gaps
-        groundLayer[idx(x, y, width)] = baseGid;
-      } else if (dist > radius - 3) {
-        // Wall ring for sealing
-        wallLayer[idx(x, y, width)] = wallGid;
-        groundLayer[idx(x, y, width)] = baseGid;
-      } else {
-        // Interior — always base floor tile
-        groundLayer[idx(x, y, width)] = baseGid;
+      if (dist <= radius && dist > radius - thickness) {
+        structureLayer[idx(x, y, width)] = wallGid;
       }
     }
   }
 
-  sealPerimeterGaps(wallLayer, width, height);
-  fillGrassSkirt(wallLayer, groundLayer, width, height);
+  sealPerimeterGaps(structureLayer, width, height);
 }
 
-// Guarantee ground within `outerGrassSolid` tiles of every wall. The radial
-// bands above give the skirt its organic shape, but where a room's noisy radius
-// nearly fills the map the band can get clipped, leaving transparent gaps just
-// past a wall. This BFS dilation from the wall tiles closes those directly.
-function fillGrassSkirt(wallLayer, groundLayer, width, height) {
-  const { outerGrassSolid } = CONFIG.perimeter;
-  const { baseGid } = CONFIG.ground;
-
-  const dist = new Int16Array(width * height).fill(-1);
-  const queue = [];
-  for (let i = 0; i < width * height; i++) {
-    if (wallLayer[i] !== 0) { dist[i] = 0; queue.push(i % width, Math.floor(i / width)); }
-  }
-
-  let qi = 0;
-  while (qi < queue.length) {
-    const qx = queue[qi++];
-    const qy = queue[qi++];
-    const d = dist[idx(qx, qy, width)];
-    if (d >= outerGrassSolid) continue;
-    for (const [nx, ny] of [[qx - 1, qy], [qx + 1, qy], [qx, qy - 1], [qx, qy + 1]]) {
-      if (!inBounds(nx, ny, width, height)) continue;
-      const ni = idx(nx, ny, width);
-      if (dist[ni] !== -1) continue;
-      dist[ni] = d + 1;
-      if (groundLayer[ni] === 0) groundLayer[ni] = baseGid;
-      queue.push(nx, ny);
-    }
-  }
-}
-
-// Flood-fill from all edge tiles inward. Any non-wall tile reachable from the
-// edge without crossing a wall is outside the room — if it's also not already
-// walled and is adjacent to the interior, it's a gap. We seal those.
-function sealPerimeterGaps(wallLayer, width, height) {
+/**
+ * Flood-fill from all edge tiles inward. Any non-wall tile reachable from the map
+ * edge without crossing a wall is outside the room — if it also borders the
+ * interior, it is a hole in the ring, so seal it.
+ */
+function sealPerimeterGaps(structureLayer, width, height) {
   const { wallGid } = CONFIG.perimeter;
   const visited = new Uint8Array(width * height);
 
-  // BFS from all edge tiles that are not walls
   const queue = [];
   for (let x = 0; x < width; x++) {
-    if (wallLayer[idx(x, 0, width)] === 0) { queue.push(x, 0); visited[idx(x, 0, width)] = 1; }
-    if (wallLayer[idx(x, height - 1, width)] === 0) { queue.push(x, height - 1); visited[idx(x, height - 1, width)] = 1; }
+    if (structureLayer[idx(x, 0, width)] === 0) { queue.push(x, 0); visited[idx(x, 0, width)] = 1; }
+    if (structureLayer[idx(x, height - 1, width)] === 0) { queue.push(x, height - 1); visited[idx(x, height - 1, width)] = 1; }
   }
   for (let y = 1; y < height - 1; y++) {
-    if (wallLayer[idx(0, y, width)] === 0) { queue.push(0, y); visited[idx(0, y, width)] = 1; }
-    if (wallLayer[idx(width - 1, y, width)] === 0) { queue.push(width - 1, y); visited[idx(width - 1, y, width)] = 1; }
+    if (structureLayer[idx(0, y, width)] === 0) { queue.push(0, y); visited[idx(0, y, width)] = 1; }
+    if (structureLayer[idx(width - 1, y, width)] === 0) { queue.push(width - 1, y); visited[idx(width - 1, y, width)] = 1; }
   }
 
   let qi = 0;
   while (qi < queue.length) {
     const qx = queue[qi++];
     const qy = queue[qi++];
-    for (const [nx, ny] of [[qx-1,qy],[qx+1,qy],[qx,qy-1],[qx,qy+1]]) {
+    for (const { dx, dy } of CARDINAL_OFFSETS) {
+      const nx = qx + dx;
+      const ny = qy + dy;
       if (!inBounds(nx, ny, width, height)) continue;
       const ni = idx(nx, ny, width);
-      if (visited[ni] || wallLayer[ni] !== 0) continue;
+      if (visited[ni] || structureLayer[ni] !== 0) continue;
       visited[ni] = 1;
       queue.push(nx, ny);
     }
   }
 
-  // Any non-wall tile NOT visited from the edge is interior (good).
-  // Any non-wall tile that IS visited but has an interior (non-visited, non-wall)
-  // neighbor is a gap — seal it.
   for (let x = 1; x < width - 1; x++) {
     for (let y = 1; y < height - 1; y++) {
       const i = idx(x, y, width);
-      if (wallLayer[i] !== 0) continue;
+      if (structureLayer[i] !== 0) continue;
       if (!visited[i]) continue; // interior tile, fine
 
-      // This tile is reachable from outside. Check if it borders interior.
       let bordersInterior = false;
-      for (const [nx, ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]) {
+      for (const { dx, dy } of CARDINAL_OFFSETS) {
+        const nx = x + dx;
+        const ny = y + dy;
         if (!inBounds(nx, ny, width, height)) continue;
         const ni = idx(nx, ny, width);
-        if (wallLayer[ni] === 0 && !visited[ni]) {
+        if (structureLayer[ni] === 0 && !visited[ni]) {
           bordersInterior = true;
           break;
         }
       }
-      if (bordersInterior) {
-        wallLayer[i] = wallGid;
-      }
+      if (bordersInterior) structureLayer[i] = wallGid;
     }
   }
 }
 
-// Compute the set of tiles enclosed by the perimeter wall. Flood-fills the
-// non-wall tiles reachable from the map edge (= outside), then everything
-// non-wall that wasn't reached is interior. Also returns the interior bounding
-// box so placement sampling can aim inside the perimeter instead of the whole map.
-function computeInterior(wallLayer, width, height) {
+/**
+ * Tiles enclosed by the perimeter wall, plus the interior bounding box so
+ * placement sampling can aim inside the ring instead of across the whole map.
+ */
+function computeInterior(structureLayer, width, height) {
   const outside = new Uint8Array(width * height);
   const queue = [];
 
   const seed = (x, y) => {
     const i = idx(x, y, width);
-    if (wallLayer[i] === 0 && !outside[i]) { outside[i] = 1; queue.push(x, y); }
+    if (structureLayer[i] === 0 && !outside[i]) { outside[i] = 1; queue.push(x, y); }
   };
   for (let x = 0; x < width; x++) { seed(x, 0); seed(x, height - 1); }
   for (let y = 0; y < height; y++) { seed(0, y); seed(width - 1, y); }
@@ -624,10 +755,12 @@ function computeInterior(wallLayer, width, height) {
   while (qi < queue.length) {
     const qx = queue[qi++];
     const qy = queue[qi++];
-    for (const [nx, ny] of [[qx - 1, qy], [qx + 1, qy], [qx, qy - 1], [qx, qy + 1]]) {
+    for (const { dx, dy } of CARDINAL_OFFSETS) {
+      const nx = qx + dx;
+      const ny = qy + dy;
       if (!inBounds(nx, ny, width, height)) continue;
       const ni = idx(nx, ny, width);
-      if (outside[ni] || wallLayer[ni] !== 0) continue;
+      if (outside[ni] || structureLayer[ni] !== 0) continue;
       outside[ni] = 1;
       queue.push(nx, ny);
     }
@@ -638,7 +771,7 @@ function computeInterior(wallLayer, width, height) {
   for (let x = 0; x < width; x++) {
     for (let y = 0; y < height; y++) {
       const i = idx(x, y, width);
-      if (wallLayer[i] !== 0 || outside[i]) continue;
+      if (structureLayer[i] !== 0 || outside[i]) continue;
       mask[i] = 1;
       if (x < minX) minX = x;
       if (x > maxX) maxX = x;
@@ -651,7 +784,7 @@ function computeInterior(wallLayer, width, height) {
   return { mask, minX, maxX, minY, maxY };
 }
 
-// True only if the whole w×h footprint at (x,y) sits inside the perimeter.
+/** True only if the whole w×h footprint at (x,y) sits inside the perimeter. */
 function footprintInside(interior, width, height, x, y, w, h) {
   for (let ix = x; ix < x + w; ix++) {
     for (let iy = y; iy < y + h; iy++) {
@@ -662,32 +795,44 @@ function footprintInside(interior, width, height, x, y, w, h) {
   return true;
 }
 
-// Scatter organic dirt patches over the grass. Uses a second noise field at a
-// low frequency so patches read as large connected blotches rather than static.
-// Only repaints tiles that are currently plain grass — paths, building floors,
-// and vehicle tiles are laid down later or already special-cased.
-function generateDirtPatches(groundLayer, wallLayer, width, height, interior) {
-  const { gid, frequency, threshold, includeOuterSkirt } = CONFIG.dirt;
-  const { baseGid } = CONFIG.ground;
+// ─────────────────────────────────────────────────────────────────────────────
+// Layer 2 — ground overlay
+//
+// Built in three stages over a per-cell MATERIAL grid (not GIDs):
+//   1. paint   — noise blobs + curved paths write material names
+//   2. clean   — erase undersized blobs, then force a grass gap between
+//                different materials (separateMaterials)
+//   3. resolve — turn the material grid into GIDs by picking an edge tile per
+//                cell from its 8-neighbourhood (pickOverlayTile)
+//
+// Keeping paint and resolve apart is what lets stage 3 assume a clean invariant:
+// every neighbour of an overlay cell is either the same material or grass.
+// ─────────────────────────────────────────────────────────────────────────────
 
-  for (let x = 0; x < width; x++) {
-    for (let y = 0; y < height; y++) {
-      const i = idx(x, y, width);
-      if (wallLayer[i] !== 0) continue;
-      if (groundLayer[i] !== baseGid) continue;
-      if (!includeOuterSkirt && !interior.mask[i]) continue;
-
-      // Offset the sample origin so dirt doesn't correlate with the grass fringe
-      const n = noise(x * frequency + 300, y * frequency + 300);
-      if (n < threshold) groundLayer[i] = gid;
+/** Scatter organic noise blobs of each overlay material across the interior. */
+function paintMaterialPatches(materials, width, height, interior) {
+  for (const patch of CONFIG.groundOverlay.patches) {
+    const { material, frequency, threshold, noiseOffset } = patch;
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) {
+        const i = idx(x, y, width);
+        if (!interior.mask[i]) continue;
+        if (materials[i] !== null) continue;
+        const n = groundNoise(x, y, frequency, noiseOffset);
+        if (n < threshold) materials[i] = material;
+      }
     }
   }
 }
 
-// Generate a curved path between two points
-function generatePath(groundLayer, width, height, wallLayer, startX, startY, endX, endY) {
-  const { pathGid } = CONFIG.ground;
-  const { width: pathWidth, curveStrength, curveSegments } = CONFIG.paths;
+/**
+ * Paint one curved path of `material` between two points.
+ *
+ * Width comes from CONFIG.paths.width. A width of 1 is allowed but cannot be
+ * ragged on both banks — see the note on that config field.
+ */
+function paintPath(materials, width, height, interior, material, pathWidth, startX, startY, endX, endY) {
+  const { curveStrength, curveSegments } = CONFIG.paths;
 
   const midX = (startX + endX) / 2 + randFloat(-curveStrength * width * 0.5, curveStrength * width * 0.5);
   const midY = (startY + endY) / 2 + randFloat(-curveStrength * height * 0.5, curveStrength * height * 0.5);
@@ -701,6 +846,11 @@ function generatePath(groundLayer, width, height, wallLayer, startX, startY, end
     points.push({ x: Math.round(px), y: Math.round(py) });
   }
 
+  // Offsets covering a pathWidth×pathWidth brush centred on the spine. For even
+  // widths the brush is biased one tile up/left, which is arbitrary but stable.
+  const lo = -Math.floor((pathWidth - 1) / 2);
+  const hi = lo + pathWidth - 1;
+
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[i];
     const p1 = points[i + 1];
@@ -713,12 +863,581 @@ function generatePath(groundLayer, width, height, wallLayer, startX, startY, end
       const pcx = Math.round(p0.x + ddx * t);
       const pcy = Math.round(p0.y + ddy * t);
 
-      for (let pw = -Math.floor(pathWidth / 2); pw <= Math.floor(pathWidth / 2); pw++) {
-        for (let ph = -Math.floor(pathWidth / 2); ph <= Math.floor(pathWidth / 2); ph++) {
+      for (let pw = lo; pw <= hi; pw++) {
+        for (let ph = lo; ph <= hi; ph++) {
           const px = pcx + pw;
           const py = pcy + ph;
-          if (inBounds(px, py, width, height) && wallLayer[idx(px, py, width)] === 0) {
-            groundLayer[idx(px, py, width)] = pathGid;
+          if (!inBounds(px, py, width, height)) continue;
+          const pi = idx(px, py, width);
+          if (!interior.mask[pi]) continue;
+          materials[pi] = material;
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Label 4-connected components of each material. Returns per-cell component ids
+ * (-1 for grass) and each component's tile count.
+ */
+function labelMaterialBlobs(materials, width, height) {
+  const label = new Int32Array(width * height).fill(-1);
+  const sizes = [];
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const start = idx(x, y, width);
+      if (label[start] !== -1) continue;
+      const material = materials[start];
+      if (material === null) continue;
+
+      const id = sizes.length;
+      let size = 0;
+      const queue = [x, y];
+      label[start] = id;
+
+      let qi = 0;
+      while (qi < queue.length) {
+        const qx = queue[qi++];
+        const qy = queue[qi++];
+        size++;
+        for (const { dx, dy } of CARDINAL_OFFSETS) {
+          const nx = qx + dx;
+          const ny = qy + dy;
+          if (!inBounds(nx, ny, width, height)) continue;
+          const ni = idx(nx, ny, width);
+          if (label[ni] !== -1) continue;
+          if (materials[ni] !== material) continue;
+          label[ni] = id;
+          queue.push(nx, ny);
+        }
+      }
+      sizes.push(size);
+    }
+  }
+
+  return { label, sizes };
+}
+
+/** Erase blobs below `minFeatureSize` back to grass. Returns tiles erased. */
+function eraseUndersizedBlobs(materials, width, height, minFeatureSize) {
+  const blobs = labelMaterialBlobs(materials, width, height);
+  let erased = 0;
+  for (let i = 0; i < width * height; i++) {
+    const id = blobs.label[i];
+    if (id === -1 || blobs.sizes[id] >= minFeatureSize) continue;
+    materials[i] = null;
+    erased++;
+  }
+  return erased;
+}
+
+/**
+ * Force at least `gap` tiles of grass between any two DIFFERENT overlay
+ * materials, by erasing cells that sit too close to a foreign material.
+ *
+ * This is the invariant the whole two-layer design rests on: with no
+ * material-vs-material adjacency anywhere, every overlay edge tile is guaranteed
+ * to have the `ground-base` grass fill beneath it, so a single overlay layer can
+ * express every transition on the map. It also means `pickOverlayTile` only ever
+ * has to answer "same material or grass?" about a neighbour.
+ *
+ * Erasing the higher-indexed material rather than both keeps the result
+ * deterministic and stops two adjacent blobs from mutually annihilating.
+ */
+function separateMaterials(materials, width, height, gap) {
+  const priority = new Map(OVERLAY_MATERIALS.map((m, i) => [m, i]));
+  const doomed = [];
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      const material = materials[i];
+      if (material === null) continue;
+
+      let foreignNearby = false;
+      for (let dy = -gap; dy <= gap && !foreignNearby; dy++) {
+        for (let dx = -gap; dx <= gap && !foreignNearby; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (!inBounds(nx, ny, width, height)) continue;
+          const other = materials[idx(nx, ny, width)];
+          if (other === null || other === material) continue;
+          // Only the lower-priority material yields, so exactly one side erases.
+          if (priority.get(other) < priority.get(material)) foreignNearby = true;
+        }
+      }
+      if (foreignNearby) doomed.push(i);
+    }
+  }
+
+  for (const i of doomed) materials[i] = null;
+  return doomed.length;
+}
+
+/**
+ * Roughen every material outline with a high-frequency noise, so boundaries wobble
+ * per-tile instead of running straight.
+ *
+ * Without this, edges follow either a noise iso-contour or the square path brush,
+ * and both produce long axis-aligned runs that read as machine-made. Only BOUNDARY
+ * cells are touched — interiors are left alone, so blobs keep their mass — and a
+ * cell is only added where two or more cardinal neighbours already share the
+ * material, which keeps additions attached rather than sprouting speckles.
+ */
+function jitterBoundaries(materials, width, height, interior) {
+  const { amplitude, frequency, noiseOffset } = CONFIG.groundOverlay.edgeJitter;
+  const source = materials.slice();
+
+  const countSame = (x, y, material) => {
+    let n = 0;
+    for (const { dx, dy } of CARDINAL_OFFSETS) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (!inBounds(nx, ny, width, height)) continue;
+      if (source[idx(nx, ny, width)] === material) n++;
+    }
+    return n;
+  };
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (!interior.mask[i]) continue;
+
+      // Signed offset in [-amplitude/2, +amplitude/2]: positive grows, negative eats.
+      const n = (groundNoise(x, y, frequency, noiseOffset) - 0.5) * amplitude;
+      const material = source[i];
+
+      if (material !== null) {
+        // Erode only where the cell is already on the outline.
+        if (n < -0.1 && countSame(x, y, material) < 4) materials[i] = null;
+        continue;
+      }
+
+      // Grow into grass, but only alongside an existing edge, and never into the
+      // gap between two materials — separateMaterials reopens those below, and
+      // filling one here would only be undone.
+      if (n <= 0.1) continue;
+      let candidate = null;
+      let mixed = false;
+      for (const { dx, dy } of CARDINAL_OFFSETS) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (!inBounds(nx, ny, width, height)) continue;
+        const other = source[idx(nx, ny, width)];
+        if (other === null) continue;
+        if (candidate !== null && other !== candidate) mixed = true;
+        candidate = other;
+      }
+      if (candidate === null || mixed) continue;
+      if (countSame(x, y, candidate) >= 2) materials[i] = candidate;
+    }
+  }
+}
+
+/**
+ * Curvature smoothing — a majority filter over the 3×3 neighbourhood.
+ *
+ * Each cell takes whatever most of its nine neighbours are. This is the main
+ * roundness lever: on a convex corner only 4 of 9 neighbours are material, so the
+ * corner is cut; on a concave dent 6 of 9 are, so the dent fills; along a straight
+ * edge it is exactly 6 of 9 either way and nothing moves. Iterating therefore
+ * chamfers a square blob toward a circle while leaving overall mass alone — which is
+ * why this rounds without eroding the way a plain shave-and-fill pass does.
+ *
+ * `threshold` is how many of the nine must be material for a cell to be material.
+ * 5 = round aggressively, 6 = gentler (a corner needs a clearer majority to survive).
+ *
+ * Only ONE material is considered per cell — the dominant neighbouring one — and a
+ * cell is never filled where two materials compete, so the grass gap is preserved.
+ */
+function smoothCurvature(materials, width, height, interior, threshold) {
+  const source = materials.slice();
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (!interior.mask[i]) continue;
+
+      // Tally the 3×3 block, including the cell itself.
+      const tally = new Map();
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          // Off-map mirrors the cell itself, so an edge-touching blob is neither
+          // eaten nor grown by the map boundary.
+          const material = inBounds(nx, ny, width, height) ? source[idx(nx, ny, width)] : source[i];
+          if (material === null) continue;
+          tally.set(material, (tally.get(material) ?? 0) + 1);
+        }
+      }
+
+      if (tally.size !== 1) continue; // grass gap, or a tie — leave it alone
+      const [[material, count]] = [...tally];
+      materials[i] = count >= threshold ? material : null;
+    }
+  }
+}
+
+/**
+ * Round blobs off: shave protruding knobs, then fill single-tile notches.
+ *
+ * A cell with at most one same-material cardinal neighbour is a spike or a lone
+ * speckle — erasing it is what turns a jagged outline into a curved one. Filling a
+ * grass cell that has three or more material neighbours closes the matching concave
+ * dent, so rounding does not just eat the blob from outside.
+ *
+ * Both halves read from a snapshot so the result does not depend on scan order.
+ */
+function roundBlobs(materials, width, height, interior) {
+  const source = materials.slice();
+
+  const sameCount = (x, y, material) => {
+    let n = 0;
+    for (const { dx, dy } of CARDINAL_OFFSETS) {
+      const nx = x + dx;
+      const ny = y + dy;
+      // Off-map counts as same, so a blob touching the edge is not shaved away.
+      if (!inBounds(nx, ny, width, height)) { n++; continue; }
+      if (source[idx(nx, ny, width)] === material) n++;
+    }
+    return n;
+  };
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (!interior.mask[i]) continue;
+      const material = source[i];
+
+      if (material !== null) {
+        if (sameCount(x, y, material) <= 1) materials[i] = null;
+        continue;
+      }
+
+      // Concave notch: pick the dominant neighbouring material, and only if it is
+      // unambiguous — filling between two materials would break the grass gap.
+      const tally = new Map();
+      for (const { dx, dy } of CARDINAL_OFFSETS) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (!inBounds(nx, ny, width, height)) continue;
+        const other = source[idx(nx, ny, width)];
+        if (other === null) continue;
+        tally.set(other, (tally.get(other) ?? 0) + 1);
+      }
+      if (tally.size !== 1) continue;
+      const [[material2, count]] = [...tally];
+      if (count >= 3) materials[i] = material2;
+    }
+  }
+}
+
+/**
+ * Erase anything narrower than `minThickness`, measured per axis.
+ *
+ * A cell is too thin when it has background on BOTH sides along either axis, which
+ * is exactly the geometry the tilesheet cannot draw — a 1-tile peninsula, spur or
+ * path. `pickOverlayTile` would fall back to a single edge tile there, leaving one
+ * bank hard-seamed against the grass. Iterated to a fixed point, since erasing one
+ * cell can expose its neighbour as thin in turn.
+ */
+function enforceMinThickness(materials, width, height, minThickness) {
+  if (minThickness <= 1) return 0;
+  let erased = 0;
+
+  for (let pass = 0; pass < width + height; pass++) {
+    const doomed = [];
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = idx(x, y, width);
+        const material = materials[i];
+        if (material === null) continue;
+
+        // Off-map counts as same material — the wall ring hides that boundary, so
+        // a blob running off the edge is not actually a thin spur.
+        const same = (nx, ny) => {
+          if (!inBounds(nx, ny, width, height)) return true;
+          return materials[idx(nx, ny, width)] === material;
+        };
+
+        const thinHorizontally = !same(x - 1, y) && !same(x + 1, y);
+        const thinVertically = !same(x, y - 1) && !same(x, y + 1);
+        if (thinHorizontally || thinVertically) doomed.push(i);
+      }
+    }
+
+    if (doomed.length === 0) break;
+    for (const i of doomed) materials[i] = null;
+    erased += doomed.length;
+  }
+
+  return erased;
+}
+
+// Cardinal bits used by the overlay tile picker. A bit is SET when that
+// neighbour is the SAME material (so no edge is needed on that side) and CLEAR
+// when it is grass (so the tile must be ragged that way).
+const N = 1, E = 2, S = 4, W = 8;
+
+/**
+ * BITMASK -> group 1 edge tile, keyed by the 4-bit cardinal mask of same-material
+ * neighbours. A cleared bit means grass lies that way, so we want the tile whose
+ * ragged side faces it.
+ *
+ * Two entries are unrepresentable and deliberately absent:
+ *   E|W  (grass to N and S)  — a 1-tile-tall horizontal strip
+ *   N|S  (grass to E and W)  — a 1-tile-wide vertical strip
+ * No tile in the 15-tile sheet has two OPPOSITE transparent edges. Those cells,
+ * and the 0-3 bit cases below them, fall through to the single-side fallback in
+ * pickOverlayTile.
+ */
+const CARDINAL_TILE_TABLE = {
+  [N | E | S | W]: Tile.CENTER,      // fully surrounded — diagonals decide
+  [E | S | W]: Tile.EDGE_N,          // grass north
+  [N | S | W]: Tile.EDGE_E,          // grass east
+  [N | E | W]: Tile.EDGE_S,          // grass south
+  [N | E | S]: Tile.EDGE_W,          // grass west
+  [S | W]: Tile.CORNER_NE,           // grass north + east
+  [S | E]: Tile.CORNER_NW,           // grass north + west
+  [N | W]: Tile.CORNER_SE,           // grass south + east
+  [N | E]: Tile.CORNER_SW,           // grass south + west
+};
+
+/**
+ * When all four cardinals are the same material but a DIAGONAL is grass, the
+ * grass pokes in as a concave notch — that is what the group 2 inner corners are
+ * for. Two opposite notches at once are covered by the group 3 slashes.
+ */
+const DIAGONAL_TILES = [
+  { dx: -1, dy: -1, key: 'NW', tile: Tile.INNER_NW },
+  { dx: 1, dy: -1, key: 'NE', tile: Tile.INNER_NE },
+  { dx: -1, dy: 1, key: 'SW', tile: Tile.INNER_SW },
+  { dx: 1, dy: 1, key: 'SE', tile: Tile.INNER_SE },
+];
+
+/**
+ * Pick the sheet tile for one overlay cell from its 8 neighbours.
+ *
+ * Out-of-bounds and non-interior neighbours count as SAME material, so a blob
+ * running into the map edge or the wall ring is not given a pointless ragged
+ * edge against something the player cannot see past.
+ *
+ * `stats.hardEdge` counts cells that fell back to a single-side tile because the
+ * geometry needs two opposite ragged edges (1-wide paths and spurs). Those cells
+ * are ragged on one side and hard-edged on the other — a known limitation of the
+ * art, not a bug. See CONFIG.paths.width.
+ */
+function pickOverlayTile(materials, width, height, x, y, material, stats) {
+  const sameAt = (nx, ny) => {
+    if (!inBounds(nx, ny, width, height)) return true;
+    return materials[idx(nx, ny, width)] === material;
+  };
+
+  let mask = 0;
+  if (sameAt(x, y - 1)) mask |= N;
+  if (sameAt(x + 1, y)) mask |= E;
+  if (sameAt(x, y + 1)) mask |= S;
+  if (sameAt(x - 1, y)) mask |= W;
+
+  const tile = CARDINAL_TILE_TABLE[mask];
+
+  if (tile === Tile.CENTER) {
+    // Fully surrounded: only the diagonals can still need cutting.
+    const open = DIAGONAL_TILES.filter((d) => !sameAt(x + d.dx, y + d.dy));
+    if (open.length === 0) return Tile.CENTER;
+    if (open.length === 1) return open[0].tile;
+
+    const keys = new Set(open.map((d) => d.key));
+    if (open.length === 2) {
+      if (keys.has('NE') && keys.has('SW')) return Tile.BACK_SLASH;
+      if (keys.has('NW') && keys.has('SE')) return Tile.FORWARD_SLASH;
+    }
+    // Three or four open diagonals, or two adjacent ones: no single tile draws
+    // it. Cut the first in a fixed order so output stays deterministic.
+    stats.ambiguousDiagonals++;
+    return open[0].tile;
+  }
+
+  if (tile !== undefined) return tile;
+
+  // Unrepresentable: grass on two opposite sides, or on three or four sides.
+  // Fall back to the edge tile for one of the open sides, preferring west then
+  // north so a 1-wide vertical path is consistently ragged on its west bank and
+  // a 1-wide horizontal path on its north bank.
+  stats.hardEdge++;
+  if (!(mask & W)) return Tile.EDGE_W;
+  if (!(mask & N)) return Tile.EDGE_N;
+  if (!(mask & E)) return Tile.EDGE_E;
+  return Tile.EDGE_S;
+}
+
+/**
+ * Turn the cleaned material grid into overlay GIDs. Runs after
+ * separateMaterials, so every neighbour of an overlay cell is either the same
+ * material or grass.
+ */
+function resolveOverlayGids(materials, overlayLayer, width, height) {
+  const stats = { cells: 0, hardEdge: 0, ambiguousDiagonals: 0 };
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      const material = materials[i];
+      if (material === null) continue;
+      const tile = pickOverlayTile(materials, width, height, x, y, material, stats);
+      overlayLayer[i] = gidFor(material, tile);
+      stats.cells++;
+    }
+  }
+
+  return stats;
+}
+
+/**
+ * Full Layer 2 build: paint blobs and paths, clean up, resolve to GIDs.
+ *
+ * `spine` points are returned so the spawn point can be dropped on a path.
+ */
+function generateGroundOverlay(overlayLayer, width, height, interior) {
+  const { minFeatureSize, materialGap } = CONFIG.groundOverlay;
+  const materials = new Array(width * height).fill(null);
+
+  paintMaterialPatches(materials, width, height, interior);
+
+  // Paths go on after the blobs so a route is never chopped up by a patch.
+  const pathCount = randInt(CONFIG.paths.count.min, CONFIG.paths.count.max);
+  const spanX = Math.floor(width * 0.3);
+  const spanY = Math.floor(height * 0.3);
+  const mcx = Math.floor(width / 2);
+  const mcy = Math.floor(height / 2);
+
+  for (let p = 0; p < pathCount; p++) {
+    const pathWidth = randInt(CONFIG.paths.width.min, CONFIG.paths.width.max);
+    const material = pick(CONFIG.paths.material);
+    const sx = mcx + randInt(-spanX, spanX);
+    const sy = mcy + randInt(-spanY, spanY);
+    const ex = mcx + randInt(-spanX, spanX);
+    const ey = mcy + randInt(-spanY, spanY);
+    paintPath(materials, width, height, interior, material, pathWidth, sx, sy, ex, ey);
+  }
+
+  // Cleanup. Order matters: roughen the outlines first so the rounding passes have
+  // something irregular to round, and run the thickness rule LAST of the shape
+  // passes, since jitter and rounding can both leave a 1-tile spur behind.
+  jitterBoundaries(materials, width, height, interior);
+  for (let pass = 0; pass < CONFIG.groundOverlay.curvaturePasses; pass++) {
+    smoothCurvature(materials, width, height, interior, CONFIG.groundOverlay.curvatureThreshold);
+  }
+  for (let pass = 0; pass < CONFIG.groundOverlay.smoothPasses; pass++) {
+    roundBlobs(materials, width, height, interior);
+  }
+
+  let erased = eraseUndersizedBlobs(materials, width, height, minFeatureSize);
+  let separated = 0;
+  let thinned = 0;
+
+  // Separation only erases, which can expose a thin spur; thinning only erases,
+  // which can widen a gap but never close one. So a couple of rounds reach a fixed
+  // point where both invariants hold at once.
+  for (let round = 0; round < 3; round++) {
+    const s = separateMaterials(materials, width, height, materialGap);
+    const t = enforceMinThickness(materials, width, height, CONFIG.groundOverlay.minThickness);
+    separated += s;
+    thinned += t;
+    if (s === 0 && t === 0) break;
+  }
+
+  // Both passes can strand fragments below the size floor.
+  erased += eraseUndersizedBlobs(materials, width, height, minFeatureSize);
+  thinned += enforceMinThickness(materials, width, height, CONFIG.groundOverlay.minThickness);
+
+  const stats = resolveOverlayGids(materials, overlayLayer, width, height);
+  return { ...stats, erased, separated, thinned };
+}
+
+/**
+ * Marks water as occupied so nothing is ever placed in it, and reports which cells
+ * it covers.
+ *
+ * Water is solid (see isWaterGid), so a container, sign or rock sitting in it would
+ * be unreachable, and a spawn point in it would trap the player. Occupancy is the
+ * single gate every placement pass already checks, so flagging water here means none
+ * of them need to know about water individually.
+ */
+function markWaterOccupied(overlayLayer, occupancy) {
+  let count = 0;
+  for (let i = 0; i < overlayLayer.length; i++) {
+    if (!isWaterGid(overlayLayer[i])) continue;
+    occupancy[i] = true;
+    count++;
+  }
+  return count;
+}
+
+/** True if the cell is free of water — i.e. actually standable. */
+function isDryLand(overlayLayer, width, x, y) {
+  return !isWaterGid(overlayLayer[idx(x, y, width)]);
+}
+
+/**
+ * Clears water from a door tile and the corridor behind it.
+ *
+ * A door punched through the perimeter can land on a water blob, and since water
+ * blocks, that would make the connection impassable — the map would look connected
+ * while being a dead end.
+ */
+function clearWaterAroundDoor(overlayLayer, width, height, doorX, doorY, inwardX, inwardY) {
+  for (let step = -1; step <= 3; step++) {
+    const px = doorX + inwardX * step;
+    const py = doorY + inwardY * step;
+    // Clear the corridor and one tile to either side, so the player can't be
+    // pinched by water lapping against the doorway.
+    for (let side = -1; side <= 1; side++) {
+      const sx = px + (inwardY === 0 ? 0 : side);
+      const sy = py + (inwardX === 0 ? 0 : side);
+      if (!inBounds(sx, sy, width, height)) continue;
+      const i = idx(sx, sy, width);
+      if (isWaterGid(overlayLayer[i])) overlayLayer[i] = 0;
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Layers 3-5 — decor, objects, structures
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Layer 3 — scatter cosmetic rocks. No collision: the player draws on top of
+ * these. Only `rocks.png` exists as decor art so far, so this is deliberately
+ * thin; pebbles, flower patches and stairs land in the next pass.
+ */
+function generateDecor(decorLayer, width, height, structureLayer, occupancy, interior) {
+  const { rockGid, density, clusterChance, clusterSize } = CONFIG.decor;
+
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      const i = idx(x, y, width);
+      if (structureLayer[i] !== 0) continue;
+      if (!interior.mask[i]) continue;
+      if (occupancy[i]) continue;
+
+      if (rng() < density) {
+        decorLayer[i] = rockGid;
+
+        if (rng() < clusterChance) {
+          const cSize = randInt(clusterSize.min, clusterSize.max);
+          for (let c = 0; c < cSize; c++) {
+            const ncx = x + randInt(-2, 2);
+            const ncy = y + randInt(-2, 2);
+            if (!inBounds(ncx, ncy, width, height)) continue;
+            const ni = idx(ncx, ncy, width);
+            if (structureLayer[ni] !== 0 || !interior.mask[ni] || occupancy[ni]) continue;
+            decorLayer[ni] = rockGid;
           }
         }
       }
@@ -726,70 +1445,170 @@ function generatePath(groundLayer, width, height, wallLayer, startX, startY, end
   }
 }
 
-// Generate a building
-function generateBuilding(wallLayer, groundLayer, width, height, occupancy, interior) {
-  const { minSize, maxSize, wallGid, spacing } = CONFIG.buildings;
+/**
+ * Layer 5 — horizontal walk-behind wall runs. These go on the structures layer
+ * like any other solid tile; the engine derives both the above-player draw order
+ * and the sub-tile base collider from the tile's tileset, so nothing here is
+ * special-cased.
+ *
+ * Only horizontal runs are generated: the collider sits along the bottom edge,
+ * which blocks north/south movement across the run. A vertical run would need a
+ * collider on its side edge instead, so those are out of scope.
+ */
+function placeOverheadWalls(structureLayer, width, height, occupancy, interior) {
+  const { gid, segmentsPerRoom, length, clearance } = CONFIG.overheadWalls;
+  const count = randInt(segmentsPerRoom.min, segmentsPerRoom.max);
 
-  const bw = randInt(minSize, maxSize);
-  const bh = randInt(minSize, maxSize);
+  for (let s = 0; s < count; s++) {
+    const runLength = randInt(length.min, length.max);
 
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const bx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - bw));
-    const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - bh));
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const sx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - runLength));
+      const sy = randInt(interior.minY, interior.maxY);
 
-    if (bx < 2 || by < 2 || bx + bw >= width - 2 || by + bh >= height - 2) continue;
-    // Keep the building (plus its spacing margin) fully inside the wall perimeter
-    if (!footprintInside(interior, width, height, bx - spacing, by - spacing, bw + spacing * 2, bh + spacing * 2)) continue;
+      // The run plus vertical clearance must be free interior floor, so a segment
+      // can never wall off a corridor or box in an object.
+      if (!footprintInside(interior, width, height, sx, sy - clearance, runLength, clearance * 2 + 1)) continue;
 
-    let fits = true;
-    for (let x = bx - spacing; x < bx + bw + spacing && fits; x++) {
-      for (let y = by - spacing; y < by + bh + spacing && fits; y++) {
-        if (!inBounds(x, y, width, height)) { fits = false; break; }
-        if (wallLayer[idx(x, y, width)] !== 0) { fits = false; break; }
-        if (occupancy[idx(x, y, width)]) { fits = false; break; }
-      }
-    }
-    if (!fits) continue;
-
-    for (let x = bx; x < bx + bw; x++) {
-      for (let y = by; y < by + bh; y++) {
-        if (x === bx || x === bx + bw - 1 || y === by || y === by + bh - 1) {
-          wallLayer[idx(x, y, width)] = wallGid;
-        } else {
-          groundLayer[idx(x, y, width)] = CONFIG.ground.baseGid;
-        }
-        occupancy[idx(x, y, width)] = true;
-      }
-    }
-
-    for (let x = bx - spacing; x < bx + bw + spacing; x++) {
-      for (let y = by - spacing; y < by + bh + spacing; y++) {
-        if (inBounds(x, y, width, height)) {
-          occupancy[idx(x, y, width)] = true;
+      let fits = true;
+      for (let x = sx; x < sx + runLength && fits; x++) {
+        for (let y = sy - clearance; y <= sy + clearance && fits; y++) {
+          const i = idx(x, y, width);
+          if (structureLayer[i] !== 0 || occupancy[i]) fits = false;
         }
       }
-    }
+      if (!fits) continue;
 
-    if (rng() < CONFIG.buildings.doorChance) {
-      const side = randInt(0, 3);
-      let doorX, doorY;
-      switch (side) {
-        case 0: doorX = randInt(bx + 1, bx + bw - 2); doorY = by; break;
-        case 1: doorX = randInt(bx + 1, bx + bw - 2); doorY = by + bh - 1; break;
-        case 2: doorX = bx; doorY = randInt(by + 1, by + bh - 2); break;
-        case 3: doorX = bx + bw - 1; doorY = randInt(by + 1, by + bh - 2); break;
+      for (let x = sx; x < sx + runLength; x++) {
+        const i = idx(x, sy, width);
+        structureLayer[i] = gid;
+        occupancy[i] = true;
       }
-      wallLayer[idx(doorX, doorY, width)] = 0;
-      groundLayer[idx(doorX, doorY, width)] = CONFIG.ground.baseGid;
+      break;
     }
-
-    return { x: bx, y: by, w: bw, h: bh };
   }
-  return null;
 }
 
-// Place containers
-function placeContainers(interactables, width, height, occupancy, wallLayer, mapId, idCounter, interior) {
+/**
+ * DEFERRED (see note 1 above) — paints a rectangular building: a wall ring with a
+ * floor pad and one random door gap. Uncalled in this pass; no V2 building art
+ * exists yet. Kept intact so it can be revived by restoring CONFIG.buildings and
+ * calling this from generateRoom.
+ *
+ * function generateBuilding(structureLayer, width, height, occupancy, interior) {
+ *   const { minSize, maxSize, wallGid, spacing } = CONFIG.buildings;
+ *   const bw = randInt(minSize, maxSize);
+ *   const bh = randInt(minSize, maxSize);
+ *
+ *   for (let attempt = 0; attempt < 50; attempt++) {
+ *     const bx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - bw));
+ *     const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - bh));
+ *     if (bx < 2 || by < 2 || bx + bw >= width - 2 || by + bh >= height - 2) continue;
+ *     if (!footprintInside(interior, width, height, bx - spacing, by - spacing,
+ *                          bw + spacing * 2, bh + spacing * 2)) continue;
+ *
+ *     let fits = true;
+ *     for (let x = bx - spacing; x < bx + bw + spacing && fits; x++) {
+ *       for (let y = by - spacing; y < by + bh + spacing && fits; y++) {
+ *         if (!inBounds(x, y, width, height)) { fits = false; break; }
+ *         if (structureLayer[idx(x, y, width)] !== 0) { fits = false; break; }
+ *         if (occupancy[idx(x, y, width)]) { fits = false; break; }
+ *       }
+ *     }
+ *     if (!fits) continue;
+ *
+ *     for (let x = bx; x < bx + bw; x++) {
+ *       for (let y = by; y < by + bh; y++) {
+ *         const edge = x === bx || x === bx + bw - 1 || y === by || y === by + bh - 1;
+ *         if (edge) structureLayer[idx(x, y, width)] = wallGid;
+ *         occupancy[idx(x, y, width)] = true;
+ *       }
+ *     }
+ *     for (let x = bx - spacing; x < bx + bw + spacing; x++) {
+ *       for (let y = by - spacing; y < by + bh + spacing; y++) {
+ *         if (inBounds(x, y, width, height)) occupancy[idx(x, y, width)] = true;
+ *       }
+ *     }
+ *
+ *     if (rng() < CONFIG.buildings.doorChance) {
+ *       const side = randInt(0, 3);
+ *       let doorX, doorY;
+ *       switch (side) {
+ *         case 0: doorX = randInt(bx + 1, bx + bw - 2); doorY = by; break;
+ *         case 1: doorX = randInt(bx + 1, bx + bw - 2); doorY = by + bh - 1; break;
+ *         case 2: doorX = bx; doorY = randInt(by + 1, by + bh - 2); break;
+ *         case 3: doorX = bx + bw - 1; doorY = randInt(by + 1, by + bh - 2); break;
+ *       }
+ *       structureLayer[idx(doorX, doorY, width)] = 0;
+ *     }
+ *     return { x: bx, y: by, w: bw, h: bh };
+ *   }
+ *   return null;
+ * }
+ */
+
+/**
+ * DEFERRED (see note 2 above) — places multi-tile vehicle / military props from
+ * the object sheets. Uncalled in this pass; no V2 art for these yet. Revive by
+ * calling loadObjectSheets(), passing its `defs` here, and adding its
+ * `sheetNames` to the map's `tilesets` array.
+ *
+ * function placeVehicles(structureLayer, decorLayer, width, height, occupancy, interior, defs) {
+ *   if (defs.length === 0) return;
+ *   const { perRoom, spacing } = CONFIG.misc;
+ *   const count = randInt(perRoom.min, perRoom.max);
+ *
+ *   for (let v = 0; v < count; v++) {
+ *     const vehicle = defs[randInt(0, defs.length - 1)];
+ *     const vw = vehicle.width;
+ *     const vh = vehicle.height;
+ *
+ *     for (let attempt = 0; attempt < 80; attempt++) {
+ *       const px = randInt(interior.minX, Math.max(interior.minX, interior.maxX - vw));
+ *       const py = randInt(interior.minY, Math.max(interior.minY, interior.maxY - vh));
+ *       if (!footprintInside(interior, width, height, px - spacing, py - spacing,
+ *                            vw + spacing * 2, vh + spacing * 2)) continue;
+ *
+ *       let fits = true;
+ *       for (let x = px - spacing; x < px + vw + spacing && fits; x++) {
+ *         for (let y = py - spacing; y < py + vh + spacing && fits; y++) {
+ *           if (!inBounds(x, y, width, height)) { fits = false; break; }
+ *           if (structureLayer[idx(x, y, width)] !== 0) { fits = false; break; }
+ *           if (occupancy[idx(x, y, width)]) { fits = false; break; }
+ *         }
+ *       }
+ *       if (!fits) continue;
+ *
+ *       for (const tile of vehicle.tiles) {
+ *         const i = idx(px + tile.col, py + tile.row, width);
+ *         // Walk-behind tiles go on STRUCTURES alongside solid ones: the engine
+ *         // reparents them to the overhead container so they draw above entities.
+ *         // On GROUND_DECOR they would render UNDER the player instead.
+ *         if (tile.solid || tile.walkBehind) structureLayer[i] = tile.gid;
+ *         else decorLayer[i] = tile.gid;
+ *       }
+ *       for (let x = px - spacing; x < px + vw + spacing; x++) {
+ *         for (let y = py - spacing; y < py + vh + spacing; y++) {
+ *           if (inBounds(x, y, width, height)) occupancy[idx(x, y, width)] = true;
+ *         }
+ *       }
+ *       break;
+ *     }
+ *   }
+ * }
+ */
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Interactables
+//
+// Chests, doors, fences and every other destructible stay in `interactables[]`,
+// NOT on a tile layer. Their colliders are dynamic — smashing a fence clears its
+// collider at runtime — whereas tile colliders are cached as static geometry in
+// MapSystem. Moving a destructible onto Layer 4 would break smash-to-clear.
+// Layer 4 (`objects`) is reserved for non-destructible tile colliders.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function placeContainers(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior) {
   const { containersPerRoom, containerTypes, containerWeights } = CONFIG.interactables;
   const count = randInt(containersPerRoom.min, containersPerRoom.max);
 
@@ -798,7 +1617,7 @@ function placeContainers(interactables, width, height, occupancy, wallLayer, map
       const x = randInt(interior.minX, interior.maxX);
       const y = randInt(interior.minY, interior.maxY);
 
-      if (!isPlayable(x, y, width, height, wallLayer)) continue;
+      if (!isPlayable(x, y, width, height, structureLayer)) continue;
       if (!interior.mask[idx(x, y, width)]) continue;
       if (occupancy[idx(x, y, width)]) continue;
 
@@ -813,44 +1632,7 @@ function placeContainers(interactables, width, height, occupancy, wallLayer, map
   }
 }
 
-// Place decorations
-function generateDecorations(decoLayer, groundLayer, width, height, wallLayer, occupancy, interior) {
-  const { rockGid, density, clusterChance, clusterSize } = CONFIG.decorations;
-  const { baseGid } = CONFIG.ground;
-
-  for (let x = 0; x < width; x++) {
-    for (let y = 0; y < height; y++) {
-      if (wallLayer[idx(x, y, width)] !== 0) continue;
-      if (!interior.mask[idx(x, y, width)]) continue;
-      if (occupancy[idx(x, y, width)]) continue;
-      if (groundLayer[idx(x, y, width)] === 0) continue;
-
-      if (rng() < density) {
-        decoLayer[idx(x, y, width)] = rockGid;
-        if (groundLayer[idx(x, y, width)] === 0) groundLayer[idx(x, y, width)] = baseGid;
-
-        if (rng() < clusterChance) {
-          const cSize = randInt(clusterSize.min, clusterSize.max);
-          for (let c = 0; c < cSize; c++) {
-            const ncx = x + randInt(-2, 2);
-            const ncy = y + randInt(-2, 2);
-            if (inBounds(ncx, ncy, width, height)
-              && wallLayer[idx(ncx, ncy, width)] === 0
-              && interior.mask[idx(ncx, ncy, width)]
-              && !occupancy[idx(ncx, ncy, width)]
-              && groundLayer[idx(ncx, ncy, width)] !== 0) {
-              decoLayer[idx(ncx, ncy, width)] = rockGid;
-              if (groundLayer[idx(ncx, ncy, width)] === 0) groundLayer[idx(ncx, ncy, width)] = baseGid;
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-// Place fence enclosure
-function placeFenceEnclosure(interactables, width, height, occupancy, wallLayer, mapId, idCounter, interior) {
+function placeFenceEnclosure(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior) {
   const fenceW = randInt(3, 5);
   const fenceH = randInt(3, 5);
 
@@ -858,13 +1640,12 @@ function placeFenceEnclosure(interactables, width, height, occupancy, wallLayer,
     const fx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - fenceW));
     const fy = randInt(interior.minY, Math.max(interior.minY, interior.maxY - fenceH));
 
-    // Enclosure plus its 1-tile margin must sit fully inside the wall perimeter
     if (!footprintInside(interior, width, height, fx - 1, fy - 1, fenceW + 3, fenceH + 3)) continue;
 
     let fits = true;
     for (let x = fx - 1; x <= fx + fenceW + 1 && fits; x++) {
       for (let y = fy - 1; y <= fy + fenceH + 1 && fits; y++) {
-        if (!isPlayable(x, y, width, height, wallLayer) || occupancy[idx(x, y, width)]) {
+        if (!isPlayable(x, y, width, height, structureLayer) || occupancy[idx(x, y, width)]) {
           fits = false;
         }
       }
@@ -915,110 +1696,8 @@ function placeFenceEnclosure(interactables, width, height, occupancy, wallLayer,
   return false;
 }
 
-// Place horizontal walk-behind wall runs. These go on the walls layer like any
-// other solid tile — the engine derives both the above-player draw order and the
-// 2px base collider from the tile's tileset, so nothing here is special-cased.
-//
-// Only horizontal runs are generated: the collider sits along the bottom edge, which
-// blocks north/south movement across the run. A vertical run would need a collider on
-// its side edge instead, so those are out of scope.
-function placeOverheadWalls(wallLayer, groundLayer, width, height, occupancy, interior) {
-  const { gid, segmentsPerRoom, length, clearance } = CONFIG.overheadWalls;
-  const count = randInt(segmentsPerRoom.min, segmentsPerRoom.max);
-
-  for (let s = 0; s < count; s++) {
-    const runLength = randInt(length.min, length.max);
-
-    for (let attempt = 0; attempt < 60; attempt++) {
-      const sx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - runLength));
-      const sy = randInt(interior.minY, interior.maxY);
-
-      // The run itself plus vertical clearance must be free interior floor, so a
-      // segment can never wall off a corridor or box in an object.
-      if (!footprintInside(interior, width, height, sx, sy - clearance, runLength, clearance * 2 + 1)) continue;
-
-      let fits = true;
-      for (let x = sx; x < sx + runLength && fits; x++) {
-        for (let y = sy - clearance; y <= sy + clearance && fits; y++) {
-          const i = idx(x, y, width);
-          if (wallLayer[i] !== 0 || occupancy[i]) fits = false;
-        }
-      }
-      if (!fits) continue;
-
-      for (let x = sx; x < sx + runLength; x++) {
-        const i = idx(x, sy, width);
-        wallLayer[i] = gid;
-        occupancy[i] = true;
-      }
-      break;
-    }
-  }
-}
-
-// Place misc (multi-tile objects)
-function placeVehicles(wallLayer, groundLayer, width, height, occupancy, interior) {
-  if (VEHICLE_DEFS.length === 0) return;
-  const { perRoom, spacing } = CONFIG.misc;
-  const count = randInt(perRoom.min, perRoom.max);
-
-  for (let v = 0; v < count; v++) {
-    const vehicle = VEHICLE_DEFS[randInt(0, VEHICLE_DEFS.length - 1)];
-    const vw = vehicle.width;
-    const vh = vehicle.height;
-
-    for (let attempt = 0; attempt < 80; attempt++) {
-      const px = randInt(interior.minX, Math.max(interior.minX, interior.maxX - vw));
-      const py = randInt(interior.minY, Math.max(interior.minY, interior.maxY - vh));
-
-      // Vehicle plus its spacing margin must sit fully inside the wall perimeter
-      if (!footprintInside(interior, width, height, px - spacing, py - spacing, vw + spacing * 2, vh + spacing * 2)) continue;
-
-      let fits = true;
-      for (let x = px - spacing; x < px + vw + spacing && fits; x++) {
-        for (let y = py - spacing; y < py + vh + spacing && fits; y++) {
-          if (!inBounds(x, y, width, height)) { fits = false; break; }
-          if (wallLayer[idx(x, y, width)] !== 0) { fits = false; break; }
-          if (occupancy[idx(x, y, width)]) { fits = false; break; }
-        }
-      }
-      if (!fits) continue;
-
-      const coveredSet = new Set(vehicle.tiles.map(t => `${t.col},${t.row}`));
-      for (let x = 0; x < vw; x++) {
-        for (let y = 0; y < vh; y++) {
-          if (!coveredSet.has(`${x},${y}`)) {
-            groundLayer[idx(px + x, py + y, width)] = CONFIG.ground.baseGid;
-          }
-        }
-      }
-      for (const tile of vehicle.tiles) {
-        const tx = px + tile.col;
-        const ty = py + tile.row;
-        // Walk-behind tiles go on the walls layer alongside solid ones: the engine
-        // reparents them to the overhead container so they draw above entities. Putting
-        // them on the ground layer would render them *under* the player instead.
-        if (tile.solid || tile.walkBehind) {
-          wallLayer[idx(tx, ty, width)] = tile.gid;
-        } else {
-          groundLayer[idx(tx, ty, width)] = tile.gid;
-        }
-      }
-
-      for (let x = px - spacing; x < px + vw + spacing; x++) {
-        for (let y = py - spacing; y < py + vh + spacing; y++) {
-          if (inBounds(x, y, width, height)) {
-            occupancy[idx(x, y, width)] = true;
-          }
-        }
-      }
-      break;
-    }
-  }
-}
-
-// Place connection door — finds edge of circular room facing the neighbor
-function placeConnectionDoor(interactables, wallLayer, groundLayer, width, height, room, neighbor, destId, mapId, idCounter) {
+/** Punch a door through the perimeter ring on the side facing `neighbor`. */
+function placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height, room, neighbor, destId, mapId, idCounter) {
   const { wallGid } = CONFIG.perimeter;
   const cx = width / 2;
   const cy = height / 2;
@@ -1034,7 +1713,7 @@ function placeConnectionDoor(interactables, wallLayer, groundLayer, width, heigh
     const tx = Math.round(cx + Math.cos(angle) * r);
     const ty = Math.round(cy + Math.sin(angle) * r);
     if (!inBounds(tx, ty, width, height)) break;
-    if (wallLayer[idx(tx, ty, width)] === wallGid) {
+    if (structureLayer[idx(tx, ty, width)] === wallGid) {
       doorX = tx;
       doorY = ty;
       break;
@@ -1043,25 +1722,20 @@ function placeConnectionDoor(interactables, wallLayer, groundLayer, width, heigh
     doorY = ty;
   }
 
-  // Clear only the door tile and the tile behind it (toward interior).
+  // Clear the door tile and the two tiles behind it, toward the interior.
   const inwardX = Math.round(Math.cos(angle + Math.PI));
   const inwardY = Math.round(Math.sin(angle + Math.PI));
 
-  wallLayer[idx(doorX, doorY, width)] = 0;
-  if (groundLayer[idx(doorX, doorY, width)] === 0) {
-    groundLayer[idx(doorX, doorY, width)] = CONFIG.ground.baseGid;
-  }
-
+  structureLayer[idx(doorX, doorY, width)] = 0;
   for (let step = 1; step <= 2; step++) {
     const px = doorX + inwardX * step;
     const py = doorY + inwardY * step;
-    if (inBounds(px, py, width, height)) {
-      wallLayer[idx(px, py, width)] = 0;
-      if (groundLayer[idx(px, py, width)] === 0) {
-        groundLayer[idx(px, py, width)] = CONFIG.ground.baseGid;
-      }
-    }
+    if (inBounds(px, py, width, height)) structureLayer[idx(px, py, width)] = 0;
   }
+
+  // Water is solid, so a blob lapping over the doorway would make the connection a
+  // dead end while still looking connected.
+  clearWaterAroundDoor(overlayLayer, width, height, doorX, doorY, inwardX, inwardY);
 
   // Ensure walls flank the door on both perpendicular sides
   const perpX = Math.round(Math.cos(angle + Math.PI / 2));
@@ -1069,8 +1743,8 @@ function placeConnectionDoor(interactables, wallLayer, groundLayer, width, heigh
   for (const sign of [-1, 1]) {
     const wx = doorX + perpX * sign;
     const wy = doorY + perpY * sign;
-    if (inBounds(wx, wy, width, height) && wallLayer[idx(wx, wy, width)] === 0) {
-      wallLayer[idx(wx, wy, width)] = wallGid;
+    if (inBounds(wx, wy, width, height) && structureLayer[idx(wx, wy, width)] === 0) {
+      structureLayer[idx(wx, wy, width)] = wallGid;
     }
   }
 
@@ -1085,371 +1759,6 @@ function placeConnectionDoor(interactables, wallLayer, groundLayer, width, heigh
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Rounded / transitional ground tiles
-//
-// Every generation stage above writes only plain whole-tile material GIDs. This
-// section is the single post-pass that turns those hard 90° stair-steps into
-// rounded blobs, by inspecting each cell's 8-neighbourhood and swapping in a
-// tile from one of the 3×3 transition sheets registered in tilesets.json.
-// ─────────────────────────────────────────────────────────────────────────────
-
-// The three whole-tile ground materials, and the only consistent stacking order
-// the painted art supports: grass rounds over dirt and gravel, dirt rounds over
-// gravel, gravel is never the top material. Higher rank = drawn on top.
-const Material = {
-  GRAVEL: 'gravel',
-  DIRT: 'dirt',
-  GRASS: 'grass',
-};
-
-const TERRAIN_PRECEDENCE = {
-  [Material.GRAVEL]: 0,
-  [Material.DIRT]: 1,
-  [Material.GRASS]: 2,
-};
-
-const MATERIAL_GIDS = {
-  [Material.GRASS]: CONFIG.ground.baseGid,
-  [Material.DIRT]: CONFIG.dirt.gid,
-  [Material.GRAVEL]: CONFIG.ground.pathGid,
-};
-
-const GID_TO_MATERIAL = new Map(
-  Object.entries(MATERIAL_GIDS).map(([material, gid]) => [gid, material])
-);
-
-// Sheets that supply the plain solid-fill center tile for each material (the
-// GIDs in CONFIG.ground / CONFIG.dirt). These replace the old standalone
-// grass / dirt / gravel tilesets — see the comment on CONFIG.ground.
-const FILL_TILESET_NAMES = ['grass-rounded', 'dirt-rounded', 'gravel-rounded'];
-
-// Which 3×3 sheet to use for a given (top material over background material)
-// pair. Only the opaque `-with-` sheets are listed: their background is baked
-// into the pixels, which is what lets the whole map stay on one ground layer.
-// The transparent-background variants in tilesets.json are a fallback for a
-// future layered-floor design and are deliberately unused here.
-const TRANSITION_SHEETS = {
-  [`${Material.GRASS}|${Material.DIRT}`]: {
-    rounded: { name: 'grass-rounded-with-dirt', firstgid: 3281 },
-    donut: { name: 'grass-donut-with-dirt', firstgid: 3271 },
-  },
-  [`${Material.GRASS}|${Material.GRAVEL}`]: {
-    rounded: { name: 'grass-rounded-with-gravel', firstgid: 3321 },
-    donut: { name: 'grass-donut-with-gravel', firstgid: 3311 },
-  },
-  [`${Material.DIRT}|${Material.GRAVEL}`]: {
-    rounded: { name: 'dirt-rounded-with-gravel', firstgid: 3301 },
-    donut: { name: 'dirt-donut-with-gravel', firstgid: 3291 },
-  },
-};
-
-const TRANSITION_TILESET_NAMES = Object.values(TRANSITION_SHEETS)
-  .flatMap((pair) => [pair.rounded.name, pair.donut.name]);
-
-const SheetShape = {
-  ROUNDED: 'rounded',
-  DONUT: 'donut',
-};
-
-// Both sheets are 3 columns × 3 rows of 16×16 tiles, row-major.
-const SHEET_COLUMNS = 3;
-
-function sheetGid(sheet, row, col) {
-  return sheet.firstgid + row * SHEET_COLUMNS + col;
-}
-
-// Cardinal neighbour bits. A bit is SET when that neighbour belongs to the same
-// blob (same-or-higher precedence material, or a non-material tile we must not
-// cut into). It is CLEAR when the neighbour is background.
-const N = 1, E = 2, S = 4, W = 8;
-
-// BITMASK -> {shape, row, col}, keyed by the 4-bit cardinal mask.
-//
-// ROUNDED sheet layout          DONUT sheet layout
-//   0,0 tl_round  0,1 top     0,0 tl_inner  0,1 top_inner
-//   1,0 left      1,1 fill    1,0 l_inner   1,1 hole
-//   2,0 bl_round  2,1 bottom  2,2 br_inner  ...
-//
-// A cleared cardinal bit means "background lies that way", so we want the
-// ROUNDED tile whose open side faces it. Two adjacent cleared bits give a
-// convex corner. Opposite cleared bits (N+S or E+W) and three-or-more cleared
-// bits describe a one-tile-wide spur that no 3×3 sheet can draw — those map to
-// null and fall back to the plain whole tile.
-const CARDINAL_TILE_TABLE = {
-  [N | E | S | W]: null,                                   // fully enclosed — diagonals decide
-  [E | S | W]: { shape: SheetShape.ROUNDED, row: 0, col: 1 }, // open north
-  [N | S | W]: { shape: SheetShape.ROUNDED, row: 1, col: 2 }, // open east
-  [N | E | W]: { shape: SheetShape.ROUNDED, row: 2, col: 1 }, // open south
-  [N | E | S]: { shape: SheetShape.ROUNDED, row: 1, col: 0 }, // open west
-  [S | W]: { shape: SheetShape.ROUNDED, row: 0, col: 2 },     // open north+east
-  [S | E]: { shape: SheetShape.ROUNDED, row: 0, col: 0 },     // open north+west
-  [N | W]: { shape: SheetShape.ROUNDED, row: 2, col: 2 },     // open south+east
-  [N | E]: { shape: SheetShape.ROUNDED, row: 2, col: 0 },     // open south+west
-  [E | W]: null,                                             // open N+S — 1-wide spur
-  [N | S]: null,                                             // open E+W — 1-wide spur
-  [N]: null, [E]: null, [S]: null, [W]: null, 0: null,       // 3+ open sides — stray tile
-};
-
-// When all four cardinals belong to the blob but a diagonal does not, the
-// background pokes in as a concave notch — that is what the DONUT sheet's inner
-// corners are for. The donut sheet is drawn as a hole at (1,1) surrounded by
-// eight wrapping tiles, so the tile we want sits *opposite* the notch: a cell
-// with background to its north-west is the sheet's bottom-right inner corner.
-const DIAGONAL_TILE_TABLE = [
-  { dx: -1, dy: -1, tile: { shape: SheetShape.DONUT, row: 2, col: 2 } }, // NW notch
-  { dx: 1, dy: -1, tile: { shape: SheetShape.DONUT, row: 2, col: 0 } },  // NE notch
-  { dx: -1, dy: 1, tile: { shape: SheetShape.DONUT, row: 0, col: 2 } },  // SW notch
-  { dx: 1, dy: 1, tile: { shape: SheetShape.DONUT, row: 0, col: 0 } },   // SE notch
-];
-
-const CARDINAL_OFFSETS = [
-  { dx: 0, dy: -1, bit: N },
-  { dx: 1, dy: 0, bit: E },
-  { dx: 0, dy: 1, bit: S },
-  { dx: -1, dy: 0, bit: W },
-];
-
-function materialOf(gid) {
-  return GID_TO_MATERIAL.get(gid) ?? null;
-}
-
-/**
- * Label 4-connected components of each plain material across the ground layer.
- * Returns { label, sizes } where `label` is a per-cell component id (-1 for
- * cells holding something that is not a plain material) and `sizes[id]` is that
- * component's tile count.
- */
-function labelMaterialBlobs(groundLayer, width, height) {
-  const label = new Int32Array(width * height).fill(-1);
-  const sizes = [];
-
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const start = idx(x, y, width);
-      if (label[start] !== -1) continue;
-      const material = materialOf(groundLayer[start]);
-      if (!material) continue;
-
-      const id = sizes.length;
-      let size = 0;
-      const queue = [x, y];
-      label[start] = id;
-
-      let qi = 0;
-      while (qi < queue.length) {
-        const qx = queue[qi++];
-        const qy = queue[qi++];
-        size++;
-        for (const { dx, dy } of CARDINAL_OFFSETS) {
-          const nx = qx + dx;
-          const ny = qy + dy;
-          if (!inBounds(nx, ny, width, height)) continue;
-          const ni = idx(nx, ny, width);
-          if (label[ni] !== -1) continue;
-          if (materialOf(groundLayer[ni]) !== material) continue;
-          label[ni] = id;
-          queue.push(nx, ny);
-        }
-      }
-      sizes.push(size);
-    }
-  }
-
-  return { label, sizes };
-}
-
-/**
- * Repaint every blob smaller than `minFeatureSize` with its most common
- * neighbouring material. Single stray tiles look worse rounded than square, and
- * erasing them also stops the noise speckle from producing a field of unpaired
- * convex corners. Returns the number of tiles repainted.
- */
-function eraseUndersizedBlobs(groundLayer, width, height, blobs, minFeatureSize) {
-  const replacement = new Map(); // blob id -> gid
-  const votes = new Map();       // blob id -> Map<gid, count>
-
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = idx(x, y, width);
-      const id = blobs.label[i];
-      if (id === -1 || blobs.sizes[id] >= minFeatureSize) continue;
-
-      if (!votes.has(id)) votes.set(id, new Map());
-      const tally = votes.get(id);
-      for (const { dx, dy } of CARDINAL_OFFSETS) {
-        const nx = x + dx;
-        const ny = y + dy;
-        if (!inBounds(nx, ny, width, height)) continue;
-        const ni = idx(nx, ny, width);
-        if (blobs.label[ni] === id) continue;
-        const material = materialOf(groundLayer[ni]);
-        if (!material) continue;
-        tally.set(groundLayer[ni], (tally.get(groundLayer[ni]) ?? 0) + 1);
-      }
-    }
-  }
-
-  for (const [id, tally] of votes) {
-    let bestGid = null;
-    let bestCount = 0;
-    for (const [gid, count] of tally) {
-      if (count > bestCount) { bestCount = count; bestGid = gid; }
-    }
-    if (bestGid !== null) replacement.set(id, bestGid);
-  }
-
-  let repainted = 0;
-  for (let i = 0; i < width * height; i++) {
-    const id = blobs.label[i];
-    if (id === -1) continue;
-    const gid = replacement.get(id);
-    if (gid === undefined) continue;
-    groundLayer[i] = gid;
-    repainted++;
-  }
-  return repainted;
-}
-
-/**
- * Final ground pass: rewrite plain material GIDs to rounded / donut transition
- * GIDs. Runs over the whole ground layer, so dirt blotches, gravel paths,
- * building pads and door aprons are all covered in one place.
- *
- * A neighbour counts as "part of this blob" when it holds a material of the
- * same or higher precedence, when it is empty, or when it holds a tile that is
- * not a plain material at all (a vehicle decal, say) — we must not carve a
- * rounded edge against something we don't understand.
- */
-function applyGroundTransitions(groundLayer, width, height, mapId) {
-  const { enabled, minFeatureSize, eraseUndersizedFeatures, roundDiagonalCorners } = CONFIG.groundTransitions;
-  if (!enabled) return { rounded: 0, donut: 0, fallback: 0, erased: 0, ambiguousDiagonals: 0 };
-
-  const blobs = labelMaterialBlobs(groundLayer, width, height);
-
-  let erased = 0;
-  let smallBlobs = blobs;
-  if (eraseUndersizedFeatures && minFeatureSize > 1) {
-    erased = eraseUndersizedBlobs(groundLayer, width, height, blobs, minFeatureSize);
-    // Erasing merges blobs, so re-label before deciding what to round.
-    smallBlobs = labelMaterialBlobs(groundLayer, width, height);
-  }
-
-  const source = groundLayer.slice();
-  const stats = { rounded: 0, donut: 0, fallback: 0, erased, ambiguousDiagonals: 0 };
-  const unsupportedPairs = new Set();
-
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = idx(x, y, width);
-      const material = materialOf(source[i]);
-      if (!material) continue;
-
-      // Leave features we chose not to round as plain square tiles.
-      const id = smallBlobs.label[i];
-      if (id !== -1 && smallBlobs.sizes[id] < minFeatureSize) continue;
-
-      const rank = TERRAIN_PRECEDENCE[material];
-
-      // Classify the 8 neighbours and find the background material to blend
-      // against — the lowest-precedence foreign neighbour, for most contrast.
-      let mask = 0;
-      let background = null;
-      const neighbourMaterial = (nx, ny) => {
-        if (!inBounds(nx, ny, width, height)) return material;
-        const ng = source[idx(nx, ny, width)];
-        if (ng === 0) return material;
-        return materialOf(ng) ?? material;
-      };
-
-      const consider = (nx, ny) => {
-        const nm = neighbourMaterial(nx, ny);
-        if (TERRAIN_PRECEDENCE[nm] >= rank) return true;
-        if (background === null || TERRAIN_PRECEDENCE[nm] < TERRAIN_PRECEDENCE[background]) {
-          background = nm;
-        }
-        return false;
-      };
-
-      for (const { dx, dy, bit } of CARDINAL_OFFSETS) {
-        if (consider(x + dx, y + dy)) mask |= bit;
-      }
-      const openDiagonals = [];
-      for (const entry of DIAGONAL_TILE_TABLE) {
-        if (!consider(x + entry.dx, y + entry.dy)) openDiagonals.push(entry);
-      }
-
-      if (background === null) continue; // interior fill — plain tile is correct
-
-      const pair = TRANSITION_SHEETS[`${material}|${background}`];
-      if (!pair) {
-        // No painted sheet covers this adjacency. Keep the plain tile.
-        unsupportedPairs.add(`${material} over ${background}`);
-        stats.fallback++;
-        continue;
-      }
-
-      let tile = CARDINAL_TILE_TABLE[mask] ?? null;
-      if (!tile && mask === (N | E | S | W)) {
-        if (!roundDiagonalCorners || openDiagonals.length === 0) continue;
-        // More than one open diagonal is a notch no single tile can draw; take
-        // the first in a fixed order so the result stays deterministic.
-        if (openDiagonals.length > 1) stats.ambiguousDiagonals++;
-        tile = openDiagonals[0].tile;
-      }
-      if (!tile) { stats.fallback++; continue; }
-
-      groundLayer[i] = sheetGid(pair[tile.shape], tile.row, tile.col);
-      if (tile.shape === SheetShape.DONUT) stats.donut++;
-      else stats.rounded++;
-    }
-  }
-
-  for (const combo of unsupportedPairs) {
-    console.warn(`  WARN: ${mapId}: no transition sheet for ${combo} — using plain tiles`);
-  }
-
-  return stats;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// FUTURE: rounded walls
-//
-// Walls are deliberately out of scope for this pass, but the machinery above
-// generalises to them with no changes to the bitmask logic itself. When round
-// wall art exists, the recipe is:
-//
-//  1. Paint two 3×3 sheets per wall material, exactly like the ground ones:
-//     a ROUNDED sheet (convex outer corners — the outside of a wall ring) and a
-//     DONUT sheet (concave inner corners — where a wall wraps a courtyard).
-//     Register them in tilesets.json with `columns: 3, rows: 3`.
-//  2. Add a `WALL_TRANSITION_SHEETS` map keyed the same way, for
-//     `perimeter.wallGid` (3204) and `overheadWalls.gid` (3206).
-//  3. Run a second post-pass over `wallLayer` with the same
-//     CARDINAL_TILE_TABLE / DIAGONAL_TILE_TABLE, treating "is a wall" as the
-//     in-blob predicate instead of terrain precedence. The perimeter ring is
-//     ~3 tiles thick (see generateCircularPerimeter), so both the outer and the
-//     inner face need rounding, which is why both sheet shapes are required.
-//
-// Two things must change outside the generator:
-//
-//  - `sealPerimeterGaps` runs BEFORE any such pass and must keep doing so: it
-//     asserts the ring is watertight by writing `wallGid` into gaps. A rounded
-//     pass has to be strictly cosmetic and run after it, or a re-rounded tile
-//     could reopen a gap the sealer just closed. It also means the sealer's
-//     `wallLayer[i] === 0` / `!== 0` tests stay valid — never compare against
-//     `wallGid` directly once multiple wall GIDs exist. `placeConnectionDoor`
-//     already does compare `=== wallGid`, so it must either run before the pass
-//     (it does today) or be widened to a set membership test.
-//  - Every new wall GID needs a `solid` entry in tilesets.json, and the corner
-//     tiles want a `tileCollider` box matching their painted extent — a convex
-//     corner tile is only ~half solid, so reusing the full-tile collider would
-//     leave an invisible square lip. `stone-wall-overhead` already shows the
-//     shape of that (`{x:0, y:14, width:16, height:2}`); corners would need
-//     per-GID colliders, which today are per-tileset. Making `tileCollider`
-//     accept a `{ [gid]: box }` map is the smallest change that unblocks it.
-// ─────────────────────────────────────────────────────────────────────────────
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Main generation
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -1457,95 +1766,68 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
   const { width, height, difficulty, name, globalX, globalY } = roomConfig;
   const mapId = `${CONFIG.mapPrefix}_${roomIdx}`;
 
-  const groundLayer = createLayer(width, height, 0);
-  const wallLayer = createLayer(width, height, 0);
-  const decoLayer = createLayer(width, height, 0);
+  const baseLayer = createLayer(width, height, 0);
+  const overlayLayer = createLayer(width, height, 0);
+  const decorLayer = createLayer(width, height, 0);
+  const objectLayer = createLayer(width, height, 0);
+  const structureLayer = createLayer(width, height, 0);
   const occupancy = new Array(width * height).fill(false);
   const interactables = [];
   const idCounter = [1];
 
-  // 1. Circular perimeter + ground fill
-  generateCircularPerimeter(wallLayer, groundLayer, width, height);
+  // 1. Layer 1 — grass base fill + perimeter wall ring on Layer 5.
+  generateBaseAndPerimeter(baseLayer, structureLayer, width, height);
 
-  // Interior mask — every object/interactable is placed against this so nothing
-  // lands on or outside the wall perimeter. Computed before doors are punched,
+  // Interior mask — every object and interactable is placed against this so
+  // nothing lands on or outside the wall ring. Computed before doors are punched,
   // since an open door would let the outside flood-fill leak into the room.
-  const interior = computeInterior(wallLayer, width, height);
+  const interior = computeInterior(structureLayer, width, height);
 
-  // 1b. Dirt patches over the grass (before paths/buildings so those draw on top)
-  generateDirtPatches(groundLayer, wallLayer, width, height, interior);
+  // 2. Layer 2 — dirt / gravel / water blobs and paths.
+  const overlay = generateGroundOverlay(overlayLayer, width, height, interior);
+  console.log(`  ${mapId}: overlay — ${overlay.cells} cells, ${overlay.erased} erased (undersized), `
+    + `${overlay.separated} erased (material gap), ${overlay.thinned} erased (too thin), `
+    + `${overlay.hardEdge} single-side fallback, ${overlay.ambiguousDiagonals} ambiguous diagonals`);
 
-  // Mark walls as occupied
+  // Walls are occupied ground for placement purposes.
   for (let i = 0; i < width * height; i++) {
-    if (wallLayer[i] !== 0) occupancy[i] = true;
+    if (structureLayer[i] !== 0) occupancy[i] = true;
   }
 
-  // 2. Buildings
-  const buildingCount = randInt(CONFIG.buildings.count.min, CONFIG.buildings.count.max);
-  const buildings = [];
-  for (let b = 0; b < buildingCount; b++) {
-    const building = generateBuilding(wallLayer, groundLayer, width, height, occupancy, interior);
-    if (building) buildings.push(building);
-  }
+  // Water blocks movement, so treat it as occupied too — nothing may be placed in
+  // it, or it would be unreachable.
+  const waterCells = markWaterOccupied(overlayLayer, occupancy);
+  console.log(`  ${mapId}: ${waterCells} impassable water cells`);
 
-  // 3. Paths
-  const pathCount = randInt(CONFIG.paths.count.min, CONFIG.paths.count.max);
-  const halfW = Math.floor(width * 0.3);
-  const halfH = Math.floor(height * 0.3);
-  const mcx = Math.floor(width / 2);
-  const mcy = Math.floor(height / 2);
-
-  for (let p = 0; p < pathCount; p++) {
-    const sx = mcx + randInt(-halfW, halfW);
-    const sy = mcy + randInt(-halfH, halfH);
-    const ex = mcx + randInt(-halfW, halfW);
-    const ey = mcy + randInt(-halfH, halfH);
-    if (isPlayable(sx, sy, width, height, wallLayer) && isPlayable(ex, ey, width, height, wallLayer)) {
-      generatePath(groundLayer, width, height, wallLayer, sx, sy, ex, ey);
-    }
-  }
-
-  for (let i = 0; i < buildings.length - 1; i++) {
-    const a = buildings[i];
-    const b = buildings[i + 1];
-    generatePath(groundLayer, width, height, wallLayer,
-      a.x + Math.floor(a.w / 2), a.y + a.h,
-      b.x + Math.floor(b.w / 2), b.y);
-  }
-
-  // 4. Connection doors
+  // 3. Connection doors (interactables, punched through the ring).
   const myConnections = connections.filter(([a, b]) => a === roomIdx || b === roomIdx);
   for (const [a, b] of myConnections) {
     const neighborIdx = a === roomIdx ? b : a;
     const neighbor = allRooms[neighborIdx];
     const destId = `${CONFIG.mapPrefix}_${neighborIdx}`;
-    placeConnectionDoor(interactables, wallLayer, groundLayer, width, height, roomConfig, neighbor, destId, mapId, idCounter);
+    placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height, roomConfig, neighbor, destId, mapId, idCounter);
   }
 
-  // 5. Walk-behind wall runs. Placed before vehicles and containers: they are
-  // structural, and the dense object pass would otherwise leave no free band wide
-  // enough for a run.
-  placeOverheadWalls(wallLayer, groundLayer, width, height, occupancy, interior);
+  // 4. Walk-behind wall runs. Placed before containers: they are structural, and
+  // the dense object pass would otherwise leave no free band wide enough.
+  placeOverheadWalls(structureLayer, width, height, occupancy, interior);
 
-  // 6. Vehicles
-  placeVehicles(wallLayer, groundLayer, width, height, occupancy, interior);
-
-  // 7. Fence enclosures
+  // 5. Fence enclosures
   const fenceCount = randInt(CONFIG.interactables.fenceEnclosures.min, CONFIG.interactables.fenceEnclosures.max);
   for (let f = 0; f < fenceCount; f++) {
-    placeFenceEnclosure(interactables, width, height, occupancy, wallLayer, mapId, idCounter, interior);
+    placeFenceEnclosure(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior);
   }
 
-  // 8. Containers
-  placeContainers(interactables, width, height, occupancy, wallLayer, mapId, idCounter, interior);
+  // 6. Containers
+  placeContainers(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior);
 
-  // 9. Signs
+  // 7. Signs
   const signCount = randInt(CONFIG.interactables.signsPerRoom.min, CONFIG.interactables.signsPerRoom.max);
   for (let s = 0; s < signCount; s++) {
     for (let attempt = 0; attempt < 20; attempt++) {
       const x = randInt(interior.minX, interior.maxX);
       const y = randInt(interior.minY, interior.maxY);
-      if (isPlayable(x, y, width, height, wallLayer) && interior.mask[idx(x, y, width)] && !occupancy[idx(x, y, width)]) {
+      if (isPlayable(x, y, width, height, structureLayer) && interior.mask[idx(x, y, width)] && !occupancy[idx(x, y, width)]) {
         interactables.push({
           id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
           type: 'wooden_sign',
@@ -1558,28 +1840,45 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     }
   }
 
-  // 10. Decorations
-  generateDecorations(decoLayer, groundLayer, width, height, wallLayer, occupancy, interior);
+  // 8. Layer 3 — cosmetic decor.
+  generateDecor(decorLayer, width, height, structureLayer, occupancy, interior);
 
-  // 10b. Rounded / transitional ground tiles. Runs last over the finished ground
-  // layer so dirt blotches, paths, building pads and door aprons are all smoothed
-  // by the same pass — see applyGroundTransitions.
-  const t = applyGroundTransitions(groundLayer, width, height, mapId);
-  console.log(`  ${mapId}: transitions — ${t.rounded} rounded, ${t.donut} donut, `
-    + `${t.erased} tiles erased (undersized), ${t.fallback} plain fallback`);
+  // 9. Spawn point. Must be dry land AND unoccupied — water is solid, so spawning in
+  // it would wedge the player inside a collider on a fresh game.
+  const isValidSpawn = (x, y) =>
+    isPlayable(x, y, width, height, structureLayer)
+    && !occupancy[idx(x, y, width)]
+    && isDryLand(overlayLayer, width, x, y);
 
-  // 11. Spawn point
   let spawnX = Math.floor(width / 2);
   let spawnY = Math.floor(height / 2);
-  for (let r = 0; r < 10; r++) {
+  let spawnFound = false;
+
+  for (let r = 0; r < 10 && !spawnFound; r++) {
     const tx = spawnX + randInt(-r, r);
     const ty = spawnY + randInt(-r, r);
-    if (isPlayable(tx, ty, width, height, wallLayer)) {
-      spawnX = tx;
-      spawnY = ty;
-      break;
+    if (!isValidSpawn(tx, ty)) continue;
+    spawnX = tx;
+    spawnY = ty;
+    spawnFound = true;
+  }
+
+  // Fallback: the random probes above can all miss on a crowded map, and the map
+  // center itself may be water or a container. Sweep the interior for the valid tile
+  // nearest the center rather than shipping a spawn point inside a collider.
+  if (!spawnFound) {
+    let bestDist = Infinity;
+    for (let y = interior.minY; y <= interior.maxY; y++) {
+      for (let x = interior.minX; x <= interior.maxX; x++) {
+        if (!isValidSpawn(x, y)) continue;
+        const dx = x - width / 2;
+        const dy = y - height / 2;
+        const dist = dx * dx + dy * dy;
+        if (dist < bestDist) { bestDist = dist; spawnX = x; spawnY = y; spawnFound = true; }
+      }
     }
   }
+  if (!spawnFound) console.warn(`  ${mapId}: WARNING no valid spawn tile found`);
 
   return {
     id: mapId,
@@ -1589,13 +1888,30 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     height,
     tileSize: 16,
     difficulty,
+    // Reserved for indoor rooms, which do not exist yet. The minimap gates
+    // zoom-out on this: an indoor room opens in ROOM view and must not escalate
+    // to WORLD view (see MapMenu.ts). Overworld chunks are always false.
+    indoor: false,
     spawnX,
     spawnY,
-    tilesets: ['terrain', 'buildings', 'military', 'decorations', ...objectSheetNames, 'stone-wall', 'stone-wall-overhead', 'rocks', ...FILL_TILESET_NAMES, ...TRANSITION_TILESET_NAMES],
+    tilesets: [
+      Material.GRASS,
+      Material.DIRT,
+      Material.GRAVEL,
+      Material.WATER,
+      'rocks',
+      'wall',
+      'wall-overhead',
+      // 'door' and 'chest' are registered in tilesets.json for Layer 4, but no
+      // tile-based objects are generated yet — doors and chests are still
+      // interactables. Add them here when Layer 4 gets populated.
+    ],
     layers: [
-      { name: 'ground', data: groundLayer },
-      { name: 'walls', data: wallLayer },
-      { name: 'decorations', data: decoLayer },
+      { name: LayerName.GROUND_BASE, data: baseLayer },
+      { name: LayerName.GROUND_OVERLAY, data: overlayLayer },
+      { name: LayerName.GROUND_DECOR, data: decorLayer },
+      { name: LayerName.OBJECTS, data: objectLayer },
+      { name: LayerName.STRUCTURES, data: structureLayer },
     ],
     interactables,
     ambientMusic: CONFIG.ambientMusic,

@@ -8,7 +8,7 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { TILE_SIZE } from '../constants';
 import { TilesetSystem } from './TilesetSystem';
-import { MapChunk, MapLayer } from './MapSystem';
+import { MapChunk, MapLayer, MapLayerName } from './MapSystem';
 import { reportTileCounts } from './ObjectCulling';
 import { Camera } from '../components/Camera';
 
@@ -61,6 +61,25 @@ interface CulledTileLayer {
   overheadContainer: Container | null;
 }
 
+/** Which of setChunk's containers a layer draws into. */
+enum LayerSlot {
+  /** Floor. Ground-level effects are inserted above this, so both ground layers use it. */
+  GROUND = 'ground',
+  /** Above the floor and behind entities. */
+  DECOR = 'decor',
+  /** Above entities' feet — walls and structures. */
+  WALL = 'wall',
+}
+
+/** Layer name -> container slot. Every MapLayerName must appear here. */
+const LAYER_CONTAINERS: Record<MapLayerName, LayerSlot> = {
+  [MapLayerName.GROUND_BASE]: LayerSlot.GROUND,
+  [MapLayerName.GROUND_OVERLAY]: LayerSlot.GROUND,
+  [MapLayerName.GROUND_DECOR]: LayerSlot.DECOR,
+  [MapLayerName.OBJECTS]: LayerSlot.WALL,
+  [MapLayerName.STRUCTURES]: LayerSlot.WALL,
+};
+
 interface VisibleRect {
   startCol: number;
   startRow: number;
@@ -84,9 +103,14 @@ export class TileCullingSystem {
   }
 
   /**
-   * Binds a chunk for culling. The bottom-most layer draws into `groundContainer`
-   * and every layer above it into `wallContainer`, so ground-level effects (molotov
-   * fire, explosions) can be inserted between the two.
+   * Binds a chunk for culling, routing each layer to a container by NAME (see
+   * LAYER_CONTAINERS) rather than by index, so reordering or inserting a layer
+   * cannot silently misfile it.
+   *
+   * Both ground layers go into `groundContainer`, so ground-level effects (molotov
+   * fire, explosions) still composite above all of the floor. In particular
+   * `ground-overlay` is floor, not scenery — putting it in `wallContainer` would
+   * draw dirt and water on top of those effects.
    *
    * `overheadContainer` is drawn above entities and receives any tile whose tileset
    * is flagged `overhead` (walk-behind walls and fences).
@@ -103,12 +127,19 @@ export class TileCullingSystem {
     this.chunkWidth = chunk.width;
     this.chunkHeight = chunk.height;
 
-    this.layers = chunk.layers.map((layer: MapLayer, index: number) => ({
+    // `decorationsContainer` is optional; decor falls back to the wall container so
+    // it still renders (just without its own draw slot) when one isn't supplied.
+    const containerForSlot: Record<LayerSlot, Container> = {
+      [LayerSlot.GROUND]: groundContainer,
+      [LayerSlot.DECOR]: decorationsContainer ?? wallContainer,
+      [LayerSlot.WALL]: wallContainer,
+    };
+
+    this.layers = chunk.layers.map((layer: MapLayer) => ({
       data: layer.data,
       activeSprites: new Map<number, Sprite>(),
-      container: layer.name === 'decorations' && decorationsContainer
-        ? decorationsContainer
-        : index === 0 ? groundContainer : wallContainer,
+      // An unrecognized layer name is treated as scenery rather than dropped.
+      container: containerForSlot[LAYER_CONTAINERS[layer.name as MapLayerName] ?? LayerSlot.WALL],
       overheadContainer: overheadContainer ?? null,
     }));
 

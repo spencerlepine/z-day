@@ -1,11 +1,11 @@
 import { Howler } from 'howler';
+import { onInputSourceChange } from '../components/Input';
 import { debugRuntime, setScreenShakeEnabled } from '../constants';
-import { Action, getKeyForAction, onInputSourceChange } from '../components/Input';
-import { screenManager, ScreenId } from './ScreenManager';
-import { MenuNavigation } from './MenuNavigation';
-import { injectSharedUIStyles } from './ui-styles';
 import { gameStore } from '../state/gameStore';
+import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
+import { ScreenId, screenManager } from './ScreenManager';
+import { injectSharedUIStyles } from './ui-styles';
 
 /**
  * SettingsUI — global options (volume, screen shake, debug overlay).
@@ -72,8 +72,6 @@ export class SettingsUI implements Screen {
   private render() {
     const { masterVolume, screenShake, debugOverlay } = gameStore.getState();
     const pct = Math.round(masterVolume * 100);
-    const selectKey = getKeyForAction(Action.ATTACK);
-    const backKey = getKeyForAction(Action.BACK);
     const shakeRow = `
       <div class="ui-settings-row">
         <span class="ui-settings-row__label">Screen Shake</span>
@@ -88,7 +86,6 @@ export class SettingsUI implements Screen {
     this.overlay.innerHTML = `
       <div class="settings-content">
         <h2 class="ui-heading">Settings</h2>
-        <div class="ui-hint-bar">[${selectKey}] Select  [${backKey}] Back</div>
         <div class="ui-menu">
           <div class="ui-settings-row">
             <span class="ui-settings-row__label">Master Volume</span>

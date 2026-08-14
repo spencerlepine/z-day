@@ -16,7 +16,8 @@
  */
 import { Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { Action, Input } from '../components/Input';
-import { debugRuntime, SCALE, TILE_SIZE } from '../constants';
+import { debugRuntime, TILE_SIZE } from '../constants';
+import { viewport } from './ViewportSystem';
 import { Enemy } from '../entities/Enemy';
 import { GroundItem } from '../entities/GroundItem';
 import { ITEM_REGISTRY, resolveLoot } from '../entities/ItemRegistry';
@@ -66,11 +67,14 @@ const LOOT_LABEL_STYLE = new TextStyle({
 });
 
 /**
- * Labels live inside the SCALE-zoomed world container, so a bitmap rasterized at
- * resolution 1 gets stretched and turns mushy. Rendering at SCALE (times the display
- * density) makes the glyphs land on real device pixels instead of being upscaled.
+ * Labels live inside the zoomed world container, so a bitmap rasterized at resolution 1
+ * gets stretched and turns mushy. Rendering at the world zoom (times the display density)
+ * makes the glyphs land on real device pixels instead of being upscaled.
+ *
+ * Read at label-creation time rather than module load because the zoom is viewport-derived
+ * and changes on resize; a captured constant would rasterize for the wrong zoom.
  */
-const LOOT_LABEL_RESOLUTION = SCALE * (window.devicePixelRatio || 1);
+const lootLabelResolution = () => viewport.scale * (window.devicePixelRatio || 1);
 
 /**
  * Drop scatter tuning. The first attempt fans drops out at `angleStep` radians apart
@@ -375,7 +379,7 @@ export class ItemSystem {
     const label = new Text({
       text: def?.name ?? itemId,
       style: LOOT_LABEL_STYLE,
-      resolution: LOOT_LABEL_RESOLUTION,
+      resolution: lootLabelResolution(),
     });
     label.anchor.set(0, 1);
     this.labelLayer.addChild(label);

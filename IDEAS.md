@@ -36,3 +36,28 @@ Shoot (TODO)
 - [ ] Draw sprites for all world tiles
 - [ ] Draw sprite for all world items
 - [ ] Draw spritesheet for all effects/animations
+- [ ] Properly lazy-load everything? Mark essential assets? Sounds are fetching at runtime!
+
+## Sprite Ideas
+
+- Grass
+- Dirt
+- Gravel
+- Water
+- Sand (?)
+- Tree
+- Bush
+- Rock
+- Dead log
+- Building wall
+- Building roof
+- Small wall
+- Stair N/S
+- Stair E/W
+- Door N/S
+- Car
+- Shipping Container
+- Chest
+- Lamp post
+- Wall ladder
+- Ladder hole

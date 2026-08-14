@@ -29,7 +29,8 @@ import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
 import { gameStore } from './state/gameStore';
-import { debugRuntime, setScreenShakeEnabled, SCALE, TILE_SIZE } from './constants';
+import { debugRuntime, setScreenShakeEnabled, TILE_SIZE } from './constants';
+import { viewport } from './systems/ViewportSystem';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 import { spriteAtlas } from './systems/SpriteAtlas';
 import { initMobileTouchOverlay } from './ui/MobileTouchOverlay';
@@ -182,7 +183,10 @@ async function bootGame() {
   const mapSystem = new MapSystem(tilesetSystem);
   const tileCulling = new TileCullingSystem(tilesetSystem);
   const animationSystem = new AnimationSystem();
-  const camera = new Camera(renderer.app.screen.width / SCALE, renderer.app.screen.height / SCALE);
+  // Seed the zoom before anything reads it — every layer scale and the camera viewport
+  // below are derived from it, so a stale default here would misize the whole stage.
+  viewport.recompute(renderer.app.screen.width, renderer.app.screen.height);
+  const camera = new Camera(renderer.app.screen.width / viewport.scale, renderer.app.screen.height / viewport.scale);
   const input = new Input();
   const soundSystem = new SoundSystem();
   const musicSystem = new MusicSystem();
@@ -190,7 +194,7 @@ async function bootGame() {
   const chunk = await mapSystem.loadChunk(gameStore.getState().currentMap);
 
   const worldContainer = new Container();
-  worldContainer.scale.set(SCALE);
+  worldContainer.scale.set(viewport.scale);
   renderer.stage.addChild(worldContainer);
 
   const groundLayer = new Container();
@@ -206,7 +210,7 @@ async function bootGame() {
   // worldContainer's scroll and scale so labels track world coordinates.
   renderer.stage.sortableChildren = true;
   const lootLabelLayer = new Container();
-  lootLabelLayer.scale.set(SCALE);
+  lootLabelLayer.scale.set(viewport.scale);
   lootLabelLayer.zIndex = 500;
   renderer.stage.addChild(lootLabelLayer);
 
@@ -215,7 +219,7 @@ async function bootGame() {
   // worldContainer can never outrank them. It mirrors worldContainer's transform,
   // the same trick lootLabelLayer uses, so tiles stay in world coordinates.
   const overheadLayer = new Container();
-  overheadLayer.scale.set(SCALE);
+  overheadLayer.scale.set(viewport.scale);
   overheadLayer.zIndex = 100;
   renderer.stage.addChild(overheadLayer);
 
@@ -223,7 +227,7 @@ async function bootGame() {
   // loot labels, so they get their own stage layer with the highest zIndex — same
   // transform-mirroring trick as lootLabelLayer.
   const speechBubbleLayer = new Container();
-  speechBubbleLayer.scale.set(SCALE);
+  speechBubbleLayer.scale.set(viewport.scale);
   speechBubbleLayer.zIndex = 600;
   renderer.stage.addChild(speechBubbleLayer);
 
@@ -266,7 +270,7 @@ async function bootGame() {
     dogSystem.spawnForChunk(chunk);
   }
 
-  const playerSystem = new PlayerSystem(animationSystem, mapSystem, camera, input, SCALE, soundSystem);
+  const playerSystem = new PlayerSystem(animationSystem, mapSystem, camera, input, viewport.scale, soundSystem);
   await playerSystem.init(renderer.stage);
 
   playerSystem.setEnemySystem(enemySystem);
@@ -314,7 +318,7 @@ async function bootGame() {
   await throwableSystem.init();
   combatSystem.setThrowableSystem(throwableSystem);
 
-  const bloodSystem = new BloodSystem(renderer.stage, worldContainer, camera, animationSystem, SCALE);
+  const bloodSystem = new BloodSystem(renderer.stage, worldContainer, camera, animationSystem, viewport.scale);
   await bloodSystem.init();
   combatSystem.setBloodSystem(bloodSystem);
   throwableSystem.setBloodSystem(bloodSystem);
@@ -468,8 +472,8 @@ async function bootGame() {
         state.playerPosition.x + PLAYER_STATS.hitboxW / 2,
         state.playerPosition.y + PLAYER_STATS.hitboxH / 2,
       );
-      worldContainer.x = -camera.x * SCALE;
-      worldContainer.y = -camera.y * SCALE;
+      worldContainer.x = -camera.x * viewport.scale;
+      worldContainer.y = -camera.y * viewport.scale;
       lootLabelLayer.x = worldContainer.x;
       lootLabelLayer.y = worldContainer.y;
       overheadLayer.x = worldContainer.x;
@@ -556,8 +560,8 @@ async function bootGame() {
       dustSystem.update(rawDt);
       camera.updateShake(rawDt);
       tileCulling.update(camera);
-      worldContainer.x = -camera.x * SCALE;
-      worldContainer.y = -camera.y * SCALE;
+      worldContainer.x = -camera.x * viewport.scale;
+      worldContainer.y = -camera.y * viewport.scale;
       lootLabelLayer.x = worldContainer.x;
       lootLabelLayer.y = worldContainer.y;
       overheadLayer.x = worldContainer.x;
@@ -733,8 +737,8 @@ async function bootGame() {
 
       camera.updateShake(rawDt);
       tileCulling.update(camera);
-      worldContainer.x = -camera.x * SCALE;
-      worldContainer.y = -camera.y * SCALE;
+      worldContainer.x = -camera.x * viewport.scale;
+      worldContainer.y = -camera.y * viewport.scale;
       lootLabelLayer.x = worldContainer.x;
       lootLabelLayer.y = worldContainer.y;
       overheadLayer.x = worldContainer.x;
@@ -784,8 +788,8 @@ async function bootGame() {
                 newChunk.spawnX * TILE_SIZE + PLAYER_STATS.hitboxW / 2,
                 newChunk.spawnY * TILE_SIZE + PLAYER_STATS.hitboxH / 2,
               );
-              worldContainer.x = -camera.x * SCALE;
-              worldContainer.y = -camera.y * SCALE;
+              worldContainer.x = -camera.x * viewport.scale;
+              worldContainer.y = -camera.y * viewport.scale;
               tileCulling.update(camera);
               return { name: newChunk.name, difficulty: newChunk.difficulty };
             },
@@ -799,10 +803,25 @@ async function bootGame() {
     requestAnimationFrame(gameLoop);
   }
 
+  // Every layer and system that bakes in the zoom is re-synced here. Order matters:
+  // the scale must be recomputed before the camera viewport is derived from it.
+  viewport.onScaleChange((scale) => {
+    worldContainer.scale.set(scale);
+    lootLabelLayer.scale.set(scale);
+    overheadLayer.scale.set(scale);
+    speechBubbleLayer.scale.set(scale);
+    playerSystem.setScale(scale);
+    bloodSystem.setScale(scale);
+    // Static per-chunk debug collider outlines still reflect the old zoom until the next
+    // chunk load. Left alone deliberately: they're dev-only, and forcing a rebuild here
+    // would mean a second entry point into debugRuntime beyond setOverlay.
+  });
+
   window.addEventListener('resize', () => {
     renderer.resize();
-    camera.viewportWidth = renderer.app.screen.width / SCALE;
-    camera.viewportHeight = renderer.app.screen.height / SCALE;
+    viewport.recompute(renderer.app.screen.width, renderer.app.screen.height);
+    camera.viewportWidth = renderer.app.screen.width / viewport.scale;
+    camera.viewportHeight = renderer.app.screen.height / viewport.scale;
   });
 
   debugRuntime.log('[DEBUG] Game loop started');

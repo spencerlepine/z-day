@@ -12,7 +12,7 @@
  * than stacking into an unreadable pile.
  */
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
-import { SCALE } from '../constants';
+import { viewport } from './ViewportSystem';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 
@@ -35,12 +35,12 @@ const BUBBLE_TEXT_STYLE = new TextStyle({
 });
 
 /**
- * The bubble lives inside the SCALE-zoomed world container, so a bitmap rasterized at
- * resolution 1 gets stretched and turns mushy. Rendering at SCALE (times the display
- * density) makes the glyphs land on real device pixels instead of being upscaled —
- * same reasoning as LOOT_LABEL_RESOLUTION in ItemSystem.
+ * The bubble lives inside the zoomed world container, so a bitmap rasterized at
+ * resolution 1 gets stretched and turns mushy. Rendering at the world zoom (times the
+ * display density) makes the glyphs land on real device pixels instead of being upscaled —
+ * same reasoning as lootLabelResolution in ItemSystem, and read live for the same reason.
  */
-const BUBBLE_TEXT_RESOLUTION = SCALE * (window.devicePixelRatio || 1);
+const bubbleTextResolution = () => viewport.scale * (window.devicePixelRatio || 1);
 
 /** Seconds of the bubble's lifetime spent fading out at the end. */
 const FADE_DURATION = 0.25;
@@ -71,7 +71,7 @@ export class SpeechBubbleSystem {
     const text = new Text({
       text: message,
       style: BUBBLE_TEXT_STYLE,
-      resolution: BUBBLE_TEXT_RESOLUTION,
+      resolution: bubbleTextResolution(),
     });
     text.x = PADDING_X;
     text.y = PADDING_Y;

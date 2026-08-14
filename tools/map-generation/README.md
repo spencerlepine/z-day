@@ -1,44 +1,204 @@
 # Map Generation
 
-Tools for generating and regenerating game maps and the world minimap.
+Offline tools that generate the game's maps and world minimap. Nothing here runs at
+runtime — the game only ever reads the committed JSON these scripts produce.
 
 ## Commands
 
 ```bash
-# Install dependencies
+# Install dependencies (pngjs, for the minimap)
 npm install
 
-# Remove all current map files
-rm -rf ../../src/assets/maps/*.json ../../src/assets/maps/*.png
-
-# Generate new map files
+# Generate the 10 overworld maps (deletes the old overworld_*.json first)
 node generate-maps.mjs
 
-# Generate minimap from existing map files
+# Check the V2 ground invariants on the generated maps
+node verify-maps.mjs
+
+# Rebuild the minimap manifest + debug PNG from the generated maps
 node gen-minimap.mjs
 ```
 
-## Rounded ground tiles
+Run them in that order: the minimap is derived from the map JSON, so regenerating
+maps without regenerating the minimap leaves the in-game map screen stale.
 
-Ground is a single `ground` layer. The generation stages write only the three plain
-material GIDs (grass `3201`, dirt `3202`, gravel `3203`); a final post-pass,
-`applyGroundTransitions`, then walks the finished layer and rewrites each cell to a
-rounded (convex) or donut (concave) tile from the opaque `*-with-*` 3×3 transition
-sheets, based on an 8-neighbour bitmask.
+Output is **deterministic** — `CONFIG.seed` in `generate-maps.mjs` is a fixed number,
+and re-running produces byte-identical JSON. Every `rng()` call feeds one stream, so
+adding, removing or reordering calls changes all downstream output; a diff touching
+maps you didn't mean to change usually means an rng call moved.
 
-Materials stack in one fixed order — `TERRAIN_PRECEDENCE`: gravel < dirt < grass. Grass
-rounds over dirt and gravel, dirt rounds over gravel, gravel is never the top material.
-An adjacency no painted sheet covers falls back to the plain whole tile and logs a
-warning.
+## The layered ground system (V2)
 
-Knobs live in `CONFIG.groundTransitions`:
+Every map has exactly five tile layers, in bottom-to-top draw order. The names are
+the contract between the generator, `MapLayerName` in `src/systems/MapSystem.ts`, and
+the container routing in `src/systems/TileCullingSystem.ts`.
+
+| # | Layer | Contents | Container | Collision |
+|---|---|---|---|---|
+| 1 | `ground-base` | Grass center tile, in **every** cell | ground | none |
+| 2 | `ground-overlay` | Dirt / gravel / water blobs and paths | ground | water only |
+| 3 | `ground-decor` | Cosmetics: rocks (pebbles, flowers, stairs to come) | decorations | none |
+| 4 | `objects` | Non-destructible tile colliders | wall | blocks |
+| 5 | `structures` | Walls, fences, trees; `overhead` tiles walk-behind | wall / overhead | blocks |
+
+Layers 1–2 are what replaced V1's single `ground` layer. In V1 every material
+boundary needed a hand-painted **opaque** sheet per material *pair* (`grass-with-dirt`,
+`dirt-with-gravel`, …) — O(n²) art, with a blocky fallback for any pair nobody had
+painted. In V2 each material is one self-contained 80×48 sheet with transparent,
+deliberately ragged edges, so stacking layer 2 over layer 1 blends any material over
+any other with O(n) art.
+
+Layer 1 is filled unconditionally, including outside the wall ring. That is what makes
+a transparent gap in the ground structurally impossible, and it is why V1's grass
+fringe/skirt passes are gone.
+
+### The 15-tile material sheet
+
+5 columns × 3 rows of 16×16 tiles. Only the center tile is fully opaque.
+
+```
+col:    0        1        2        3          4
+row 0   ┌ NW     ─ N      ┐ NE     inner SE   inner SW
+row 1   │ W      █ CENTER │ E      inner NE   inner NW
+row 2   └ SW     ─ S      ┘ SE     ╲ back     ╱ forward
+```
+
+`pickOverlayTile` chooses one per cell from the 8-neighbourhood: group 1 for straight
+edges and convex corners, group 2 for a concave notch where a single diagonal is
+grass, group 3 for two opposite diagonal notches at once.
+
+> **Deviation from the sheet spec:** group 2 tiles are named here by the corner that
+> is **cut away**, which is the opposite of the spec's naming. Verified against the
+> art's alpha — tile (3,0) is opaque in NW/NE/SW and ~48% in SE, so it is the tile for
+> a notch to the south-east.
+
+### The grass-gap invariant
+
+The generator keeps at least `CONFIG.groundOverlay.materialGap` (default 1) tiles of
+grass between any two *different* overlay materials. Consequently the only transition
+that ever occurs is **material-over-grass**, so the layer beneath any overlay edge tile
+is always the layer-1 grass fill — which is exactly why two ground layers suffice.
+There is deliberately no general n-layer blending engine. `verify-maps.mjs` asserts
+this invariant; don't relax it without re-deriving the layer count.
+
+### Water is solid
+
+All 15 water gids (4061–4075) have a `colliders` entry in `tilesets.json`, so the
+player, enemies and dogs cannot enter water — collision is per-*tile*, not per-layer,
+which is what lets a "ground" layer block.
+
+The 8 group-1 edge tiles are part grass, so each narrows its box to the half the water
+actually covers — 8px wide for the E/W edges, 8px tall for N/S, an 8×8 quadrant for the
+four corners. The center tile and the group 2/3 tiles are (nearly) all water, so they
+declare `true` and block their whole footprint:
+
+```json
+"colliders": {
+  "4061": { "x": 8, "y": 8, "width": 8, "height": 8 },
+  "4062": { "x": 0, "y": 8, "width": 16, "height": 8 },
+  "4067": true
+}
+```
+
+That is the whole collision model, for every sheet: presence of a GID key means the
+tile blocks, and the value says how much of it. Sub-tile boxes used to require a second
+field declared per *sheet* rather than per tile, which couldn't express 15 different
+shapes; both it and the old parallel `solid` id list are gone.
+
+Note this only affects *physics*. `getSolidGrid` is a per-cell boolean, so pathfinding
+still treats a half-covered water tile as fully blocked and routes enemies around it —
+the same conservative approximation walk-behind walls already get.
+
+Three knock-on rules the generator enforces, all easy to break by accident:
+
+- Nothing is placed in water — water cells are marked in the occupancy grid before any
+  decor, rock, fence, container or overhead wall is scattered.
+- `clearWaterAroundDoor` scrubs water from each door's approach corridor, or a
+  connection becomes a dead end.
+- The spawn point must be dry land; failing the random probes, a deterministic
+  nearest-to-center interior sweep picks one.
+
+`verify-maps.mjs` checks all three, plus a flood fill from the spawn point proving no
+blob strands an interactable behind itself.
+
+### Overlay generation stages
+
+`generateGroundOverlay` builds a per-cell *material* grid, cleans it, and only then
+resolves GIDs. Keeping paint and resolve apart lets the tile picker assume the clean
+invariant above.
+
+1. `paintMaterialPatches` — noise blobs per material
+2. `paintPath` × N — curved routes, painted after the blobs so a route is never chopped up
+3. `jitterBoundaries` — high-frequency noise wobble on the outlines, so edges don't run straight
+4. `smoothCurvature` × `curvaturePasses` — 3×3 majority filter; the main roundness lever
+5. `roundBlobs` × `smoothPasses` — shave protruding knobs, fill single-tile notches
+6. `eraseUndersizedBlobs` / `separateMaterials` / `enforceMinThickness`, iterated to a fixed point
+7. `resolveOverlayGids` — 8-neighbour bitmask → sheet tile
+
+**Why patches come out round rather than square.** Three things fight grid-alignment, and
+all three are needed:
+
+- `groundNoise` samples in a frame rotated ~23° and sums **two octaves**. Value noise
+  lives on an integer lattice, so a single axis-aligned octave gives iso-contours — and
+  therefore blob outlines — that run along X and Y. That alone is what made early output
+  look squared-off.
+- `jitterBoundaries` perturbs only boundary cells, breaking up any edge that still
+  follows one smooth contour.
+- `smoothCurvature` is a majority filter: on a convex corner 4 of 9 neighbours are
+  material so the corner is cut, in a concave dent 6 of 9 are so it fills, and along a
+  straight edge it's 6 either way so nothing moves. Iterating chamfers a square toward a
+  circle at roughly constant area — unlike a shave-only pass, which just erodes.
+
+Patch `threshold` values are calibrated for the two-octave noise, whose values cluster
+nearer 0.5 than a single octave's. Change the octave weighting and coverage collapses
+until you retune them.
+
+Knobs in `CONFIG.groundOverlay`:
 
 | Knob | Default | Effect |
 |---|---|---|
-| `enabled` | `true` | Set `false` to reproduce the old blocky output |
-| `minFeatureSize` | `4` | Blobs smaller than this (in tiles) are not rounded |
-| `eraseUndersizedFeatures` | `true` | Repaint undersized blobs with their dominant neighbour instead of leaving them square |
-| `roundDiagonalCorners` | `true` | Use the donut sheet's inner corners for enclosed notches |
+| `patches[]` | — | Per material: noise `frequency` (smaller = larger patches) and `threshold` (higher = more coverage) |
+| `minFeatureSize` | `6` | Blobs smaller than this are erased; a 1–2 tile speckle reads as noise |
+| `minThickness` | `2` | Narrowest a patch or path may be. **Must stay >= 2** (see below) |
+| `materialGap` | `1` | Grass tiles kept between two different materials |
+| `edgeJitter` | — | Outline roughening: `amplitude`, `frequency`, `noiseOffset` |
+| `curvaturePasses` | `4` | Majority-filter passes; **the knob to turn for roundness** |
+| `curvatureThreshold` | `5` | Of 9 neighbours: `5` rounds aggressively, `6` is gentler |
+| `smoothPasses` | `3` | More passes = rounder, but smaller, blobs |
 
-`CONFIG.paths.width` must stay >= 2 — at width 1 every path tile has differing neighbours
-on both sides at once, which no 3×3 sheet can express, so paths fall back to plain tiles.
+`CONFIG.paths.width.min` must stay `>= minThickness`. A 1-tile-wide run needs ragged
+edges on two **opposite** sides at once, and no tile in the sheet has that — it could
+only be drawn with a hard seam down one bank. `enforceMinThickness` erases anything
+narrower, so lowering the path width just deletes the path. The generator logs a
+`single-side fallback` count per map; it should be **0**, and a non-zero value means
+some geometry slipped past the thickness rule.
+
+## Deferred
+
+Commented out in `generate-maps.mjs`, not deleted, because no V2 art exists yet:
+
+- **Buildings** — `generateBuilding`, retained and uncalled
+- **Vehicles / military props** — `loadObjectSheets` + `placeVehicles`, retained and uncalled
+- **Map border** — the world should eventually be ringed by fence or tree art; the
+  circular wall ring (`generateCircularPerimeter`-style logic in
+  `generateBaseAndPerimeter`) is the stand-in until then
+
+Each has a note at its definition explaining what to restore to revive it.
+
+## Minimap
+
+`gen-minimap.mjs` resolves every tile to its average color and composites the layers
+**bottom-to-top with src-over alpha**. That is load-bearing for V2: overlay tiles are
+partially transparent, so a dirt edge has to blend with the grass beneath it. Tile
+color is averaged **weighted by alpha**, because a transparent PNG pixel usually
+stores `rgb(0,0,0)` and averaging those in unweighted would give every ragged edge a
+dark halo.
+
+Outputs into `src/assets/maps/`:
+
+- `world-minimap.json` — the manifest the game loads (`src/ui/MapData.ts`): per-room
+  pin coordinates, rects, and pixels as a compact hex string
+- `world-minimap.debug.png` — scaled composite for eyeballing only; not read at runtime
+
+`TILES_PER_PIXEL` (default `1`) sets how many tiles merge into one output pixel;
+`DEBUG_PNG_SCALE` (default `2`) only affects the debug image.

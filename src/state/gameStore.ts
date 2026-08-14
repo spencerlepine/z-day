@@ -165,7 +165,7 @@ export const DEFAULT_GAME_STATE = {
   maxHealth: PLAYER_STATS.health,
   // currentMap: 'test_map_0_1', // TODO-DEV-TESTING
   currentMap: 'overworld_0',
-  playerPosition: { x: 550, y: 530 }, // spawnX:39 * 16, spawnY:37 * 16 from overworld_0.json
+  playerPosition: { x: 576, y: 496 }, // spawnX:36 * 16, spawnY:31 * 16 from overworld_0.json
   inventory: DEV_INITIAL_INVENTORY,
   equippedSlots: DEV_INITIAL_EQUIPPED,
   activeSlotIndex: 0,

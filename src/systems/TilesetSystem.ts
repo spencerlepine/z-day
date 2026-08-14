@@ -19,7 +19,7 @@
  *    sx = (local % columns) * tileWidth
  *    sy = floor(local / columns) * tileHeight
  *
- * Collision is a property of the tile ID (see `solid`), not of the map layer it
+ * Collision is a property of the tile ID (see `colliders`), not of the map layer it
  * lives on — so a decorative rock on the ground layer can block movement while a
  * wall-textured background tile stays walkable.
  *
@@ -35,21 +35,25 @@
  *  - tileWidth/tileHeight: pixel size of each tile
  *  - columns/rows: grid dimensions of the sheet
  *  - firstgid: first global ID this tileset owns
- *  - solid: array of GLOBAL ids that block movement
+ *  - colliders: per-GID collision, inline. `true` blocks the whole tile, a
+ *    { x, y, width, height } box in tile-local pixels blocks only part of it, and an
+ *    absent GID is walkable. This one field is all of collision — there is
+ *    deliberately no separate solid-id list and no sheet-wide collider box, because
+ *    with three fields it was possible to mark a tile solid in one and shape it in
+ *    another and have them disagree.
  *  - overhead: draw above entities so they can walk behind the sprite (optional)
- *  - tileCollider: sub-tile blocking box in tile-local pixels (optional)
  *
  * Walk-behind sprites (overhead tiles):
  *  In this 3/4 view a wall, fence, or vehicle shows its side face, so an entity
  *  standing north of it should be hidden by it. Overhead tiles are moved to a
- *  container drawn above entities. Two ways to flag them, both per-tile like `solid`:
- *   - `overhead: true` on a tileset — every tile in the sheet (e.g. stone-wall-overhead),
- *     usually paired with `tileCollider` to shrink the blocking box to the sprite's
- *     base: { x: 0, y: 14, width: 16, height: 2 } on a 16×16 wall blocks horizontal
- *     passage while leaving the upper 14px walk-behind space open.
+ *  container drawn above entities. Two ways to flag them, both per-tile:
+ *   - `overhead: true` on a tileset — every tile in the sheet (e.g. wall-overhead),
+ *     usually paired with a `colliders` box shrinking the blocking region to the
+ *     sprite's base: { x: 0, y: 10, width: 16, height: 6 } on a 16×16 wall blocks
+ *     horizontal passage while leaving the upper 10px walk-behind space open.
  *   - `overheadGids: [...]` — individual GIDs. Object sheets populate this
- *     automatically for each multi-row object's top row, and those GIDs are dropped
- *     from `solid` so entities can stand where they draw.
+ *     automatically for each multi-row object's top row, and those GIDs are left out
+ *     of `colliders` so entities can stand where they draw.
  *
  * Object sheets (self-describing tilesets):
  *  - A large sprite (a vehicle, a wreck) is too big for one tile, so it ships as a
@@ -61,8 +65,10 @@
  *    objects: { <object>: { position: {x, y}, size: {x, y},
  *    tiles: { <tile>: { gid, position: {x, y}, size: {x, y}, solid } } } } }
  *  - `position`/`size` on a tile are pixel offsets into the sheet; `size` on the
- *    object and the sheet is measured in tiles. Collider tiles are derived from each
- *    tile's `solid` flag, so no GID list needs maintaining by hand.
+ *    object and the sheet is measured in tiles. Each tile's `solid` flag is flattened
+ *    into a whole-tile `colliders` rule, so no GID list needs maintaining by hand — a
+ *    sliced object shapes its footprint by choosing which cells block, and so never
+ *    needs a sub-tile box.
  */
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import { resolveAssetPath } from '../utils/assetPath';
@@ -78,6 +84,12 @@ export interface TileCollider {
   height: number;
 }
 
+/**
+ * How one tile blocks: `true` for its whole footprint, or a box for part of it.
+ * Anything not listed in `colliders` doesn't block at all.
+ */
+export type ColliderRule = true | TileCollider;
+
 interface TilesetDef {
   name: string;
   image: string;
@@ -86,7 +98,21 @@ interface TilesetDef {
   columns: number;
   rows: number;
   firstgid: number;
-  solid?: number[];
+  /**
+   * The sheet's collision, declared inline per tile and keyed by GLOBAL id (keys are
+   * strings because they come from JSON). This is the ONLY place collision is
+   * declared — both whether a tile blocks and, when it doesn't block its whole 16×16
+   * cell, the exact box:
+   *
+   *   "colliders": {
+   *     "4067": true,                                        // whole tile
+   *     "4062": { "x": 0, "y": 8, "width": 16, "height": 8 }  // lower half only
+   *   }
+   *
+   * A GID absent from the map is walkable, so a purely decorative sheet omits the
+   * field entirely.
+   */
+  colliders?: Record<string, ColliderRule>;
   /**
    * Draws above entities instead of below them, so the player can walk behind the
    * sprite. Pair with `tileCollider` to keep the blocking region at the sprite's
@@ -100,8 +126,6 @@ interface TilesetDef {
    * the top row of a vehicle). Same per-tile model as `solid`.
    */
   overheadGids?: number[];
-  /** Applies to every tile in the sheet. Defaults to the full tile when omitted. */
-  tileCollider?: TileCollider;
 }
 
 /** One sliced tile of a multi-tile object, as authored in an object sheet JSON. */
@@ -161,7 +185,7 @@ function parseTileRow(key: string): number {
  * solid, so the object still blocks passage through its base.
  */
 function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
-  const solid: number[] = [];
+  const colliders: Record<string, ColliderRule> = {};
   const overheadGids: number[] = [];
 
   for (const object of Object.values(sheet.objects)) {
@@ -170,8 +194,10 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
 
     for (const [key, tile] of entries) {
       const walkBehind = tile.walkBehind ?? (isMultiRow && parseTileRow(key) === 0);
+      // A sliced object shapes its footprint by choosing which whole cells block, so
+      // it only ever needs the `true` rule — never a sub-tile box.
       if (walkBehind) overheadGids.push(tile.gid);
-      else if (tile.solid) solid.push(tile.gid);
+      else if (tile.solid) colliders[String(tile.gid)] = true;
     }
   }
 
@@ -183,7 +209,7 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
     columns: sheet.size.x,
     rows: sheet.size.y,
     firstgid: sheet.firstgid,
-    solid,
+    colliders,
     overheadGids,
   };
 }
@@ -191,8 +217,13 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
 interface LoadedTileset extends TilesetDef {
   texture: Texture;
   tileCount: number;
-  solidSet: Set<number>;
   overheadSet: Set<number>;
+  /**
+   * GID -> collider box, or null when the tile blocks its whole footprint. Presence of
+   * the key IS solidity, so `isSolid` and `getTileCollider` read one structure and
+   * cannot disagree about whether a tile blocks.
+   */
+  colliderMap: Map<number, TileCollider | null>;
 }
 
 export class TilesetSystem {
@@ -247,8 +278,13 @@ export class TilesetSystem {
       ...def,
       texture,
       tileCount: def.columns * def.rows,
-      solidSet: new Set(def.solid ?? []),
       overheadSet: new Set(def.overheadGids ?? []),
+      colliderMap: new Map(
+        Object.entries(def.colliders ?? {}).map(([gid, rule]) => [
+          Number(gid),
+          rule === true ? null : rule,
+        ])
+      ),
     });
     this.loading.delete(def.name);
   }
@@ -291,13 +327,7 @@ export class TilesetSystem {
 
   /** Whether a tile id blocks movement (collision is a per-tile property). */
   isSolid(gid: number): boolean {
-    if (gid <= 0) return false;
-    for (const ts of this.loaded.values()) {
-      if (gid >= ts.firstgid && gid < ts.firstgid + ts.tileCount) {
-        return ts.solidSet.has(gid);
-      }
-    }
-    return false;
+    return this.gidToTileset(gid)?.colliderMap.has(gid) ?? false;
   }
 
   /**
@@ -315,9 +345,10 @@ export class TilesetSystem {
 
   /**
    * Sub-tile collider box for a solid tile, in tile-local pixels, or null when the
-   * tile blocks its whole footprint. Only meaningful for solid tiles.
+   * tile blocks its whole footprint. Only meaningful for solid tiles — a walkable tile
+   * also answers null, so callers must gate on `isSolid` first, as MapSystem does.
    */
   getTileCollider(gid: number): TileCollider | null {
-    return this.gidToTileset(gid)?.tileCollider ?? null;
+    return this.gidToTileset(gid)?.colliderMap.get(gid) ?? null;
   }
 }

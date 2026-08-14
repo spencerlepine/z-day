@@ -223,6 +223,38 @@ export class PlayerSystem {
     this.syncSpritePosition(initState.playerPosition.x, initState.playerPosition.y);
   }
 
+  /**
+   * Re-applies the world zoom after a viewport change.
+   *
+   * The scale is baked into the sprite transform, the hitbox pixel offsets, and the
+   * debug geometry, all of which are computed once in the constructor — so a resize
+   * needs them recomputed or the player renders at the previous zoom.
+   */
+  setScale(scale: number) {
+    if (scale === this.scale) return;
+    this.scale = scale;
+    this.hitboxOffsetX = PLAYER_STATS.hitboxOffsetX * scale;
+    this.hitboxOffsetY = PLAYER_STATS.hitboxOffsetY * scale;
+    // Preserve facing: the sprite's x-scale encodes the LEFT mirror.
+    this.sprite.scale.set(scale);
+    this.sprite.scale.x = this.currentDir === Direction.LEFT ? -scale : scale;
+
+    if (this.debugBox) {
+      this.debugBox.clear();
+      this.debugBox.rect(0, 0, this.hitboxW * scale, this.hitboxH * scale).stroke({ color: 0xff0000, width: 1 });
+    }
+
+    if (this.debugAttackRadius) {
+      const attackRadiusPx = PLAYER_STATS.attackRadius * TILE_SIZE * scale;
+      this.debugAttackRadius.clear();
+      this.debugAttackRadius.circle(this.hitboxW * scale / 2, this.hitboxH * scale / 2, attackRadiusPx);
+      this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
+    }
+
+    const pos = gameStore.getState().playerPosition;
+    this.syncSpritePosition(pos.x, pos.y);
+  }
+
   setAttacking(attacking: boolean) {
     this.isAttacking = attacking;
   }

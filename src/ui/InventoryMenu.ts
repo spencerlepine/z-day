@@ -32,7 +32,7 @@ import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from 
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { showHealPopup, showWarningPopup } from './HudSlotBar';
-import { injectSharedUIStyles } from './ui-styles';
+import { injectSharedUIStyles, UI_THEME } from './ui-styles';
 
 /** Grid width in cells. Arrow-right wraps within a row, so reaching lower rows needs down. */
 const GRID_COLS = 5;
@@ -103,6 +103,9 @@ const GRID_PANEL_HEIGHT_PX =
  * slot bar stays aligned with the grid, which sits after the arrow in `.inv-main`.
  */
 const PAGE_ARROW_WIDTH_PX = 24;
+
+/** How much of the portrait panel's height the figure fills. */
+const PORTRAIT_HEIGHT_PCT = 88;
 
 /** Rarity tier colors for the item detail panel. */
 const RARITY_TEXT_COLORS: Record<string, string> = {
@@ -508,8 +511,12 @@ export class InventoryMenu {
       </div>`;
     };
 
-    // The armor and backpack slots sit side by side; only the highlighted one is `active`.
-    let gearHtml = '<div class="inv-slots-panel inv-gear-panel">';
+    /*
+     * The armor and backpack slots sit side by side in the bottom row, mirroring the weapon
+     * slot bar on the inventory page — they are a slot bar, not a stat, so they live outside
+     * the stats panel.
+     */
+    let gearHtml = '<div class="inv-slots-panel">';
     EQUIPMENT_SLOTS.forEach((gearSlot, i) => {
       const isBackpack = gearSlot === EquipType.BACKPACK;
       const equipped = isBackpack ? state.equippedBackpack : equippedArmor;
@@ -522,29 +529,36 @@ export class InventoryMenu {
     });
     gearHtml += '</div>';
 
-    const closeKey = getKeyForAction(Action.BACK);
-    const equipKey = getKeyForAction(Action.ATTACK);
-    const scrollLeftKey = getKeyForAction(Action.SLOT_LEFT);
-    const scrollRightKey = getKeyForAction(Action.SLOT_RIGHT);
+    // Unequip is only offered when the highlighted gear slot actually holds something.
+    const highlightedGear = EQUIPMENT_SLOTS[this.equipCursor] === EquipType.BACKPACK
+      ? state.equippedBackpack
+      : equippedArmor;
+    const gearHints = this.hintList([
+      ...(highlightedGear ? [`[${getKeyForAction(Action.ATTACK)}] Unequip`] : []),
+      ...this.globalHintLines(),
+    ]);
 
     this.overlay.innerHTML = `
-      <div class="ui-hint-bar">[${equipKey}] Unequip [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
       <div class="inv-content">
         <div class="inv-main">
           <div class="inv-portrait-panel"><img class="inv-portrait" src="${portrait}" alt="player" /></div>
-          <div class="inv-right">
-            <div class="inv-stats">
-              <div class="detail-name">Rambo</div>
-              ${bar('HP', state.health, healthPct, '#c0392b', state.getArmorMultiplier(StatMultiplier.HEALTH))}
-              ${bar('Attack', strength, (strength / STAT_BAR_MAX.strength) * 100, '#d68910', state.getArmorMultiplier(StatMultiplier.ATTACK))}
-              ${bar('Speed', speed, (speed / STAT_BAR_MAX.speed) * 100, '#2e86c1', state.getArmorMultiplier(StatMultiplier.SPEED))}
+          <div class="inv-right-col">
+            <div class="inv-right">
+              <div class="inv-stats">
+                <div class="detail-name">Rambo</div>
+                ${bar('HP', state.health, healthPct, '#c0392b', state.getArmorMultiplier(StatMultiplier.HEALTH))}
+                ${bar('Attack', strength, (strength / STAT_BAR_MAX.strength) * 100, '#d68910', state.getArmorMultiplier(StatMultiplier.ATTACK))}
+                ${bar('Speed', speed, (speed / STAT_BAR_MAX.speed) * 100, '#2e86c1', state.getArmorMultiplier(StatMultiplier.SPEED))}
+              </div>
             </div>
-            ${gearHtml}
+            ${gearHints}
           </div>
           <div class="inv-page-arrow">&gt;</div>
         </div>
+        <div class="inv-bottom inv-bottom-stats">
+          ${gearHtml}
+        </div>
       </div>
-      <div class="ui-hint-bar">[${closeKey}] Close</div>
     `;
   }
 
@@ -636,6 +650,8 @@ export class InventoryMenu {
     }
     detailsHtml += '</div>';
 
+    const hintsHtml = this.renderActionHints(highlighted);
+
     let slotsHtml = '<div class="inv-slots-panel">';
     for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
       const itemId = equippedSlots[i];
@@ -659,15 +675,7 @@ export class InventoryMenu {
     }
     slotsHtml += '</div>';
 
-    const closeKey = getKeyForAction(Action.BACK);
-    const useKey = getKeyForAction(Action.CONSUME);
-    const equipKey = getKeyForAction(Action.ATTACK);
-    const dropKey = getKeyForAction(Action.INVENTORY_OPEN);
-    const scrollLeftKey = getKeyForAction(Action.SLOT_LEFT);
-    const scrollRightKey = getKeyForAction(Action.SLOT_RIGHT);
-
     this.overlay.innerHTML = `
-      <div class="ui-hint-bar">[${useKey}] Use [${equipKey}] Equip [${dropKey}] Drop [${scrollLeftKey} | ${scrollRightKey}] Scroll</div>
       <div class="inv-content">
         <div class="inv-main">
           <div class="inv-page-arrow">&lt;</div>
@@ -675,16 +683,59 @@ export class InventoryMenu {
             ${gridHtml}
             ${scrollIndicator}
           </div>
-          <div class="inv-right">
-            ${detailsHtml}
+          <div class="inv-right-col">
+            <div class="inv-right">
+              ${detailsHtml}
+            </div>
+            ${hintsHtml}
           </div>
         </div>
         <div class="inv-bottom">
           ${slotsHtml}
         </div>
       </div>
-      <div class="ui-hint-bar">[${closeKey}] Close</div>
     `;
+  }
+
+  /**
+   * The action hints for the highlighted cell, one line each, rendered under the item
+   * detail panel and left-aligned with it. This is the menu's only key-hint surface —
+   * there is no hint bar above or below the content.
+   *
+   * The item-specific lines are gated on the press actually doing something for this item,
+   * mirroring the guards in `update()` — a non-consumable shows no Use line, an undroppable
+   * item no Drop line. An empty cell offers Unequip instead, since that is what confirm
+   * does there. Scroll and Close always apply, so they always render.
+   */
+  private renderActionHints(highlighted: InventorySlot | undefined): string {
+    const lines: string[] = [];
+
+    if (highlighted) {
+      const def = ITEM_REGISTRY[highlighted.itemId];
+      if (def?.consumable) lines.push(`[${getKeyForAction(Action.CONSUME)}] Use`);
+      if (def) lines.push(`[${getKeyForAction(Action.ATTACK)}] Equip`);
+      if (def?.droppable) lines.push(`[${getKeyForAction(Action.INVENTORY_OPEN)}] Drop`);
+    } else if (gameStore.getState().equippedSlots[this.slotCursor]) {
+      lines.push(`[${getKeyForAction(Action.ATTACK)}] Unequip`);
+    }
+
+    return this.hintList([...lines, ...this.globalHintLines()]);
+  }
+
+  /** The hints that hold on both pages: slot scrolling and closing the menu. */
+  private globalHintLines(): string[] {
+    const scrollLeft = getKeyForAction(Action.SLOT_LEFT);
+    const scrollRight = getKeyForAction(Action.SLOT_RIGHT);
+    return [
+      `[${scrollLeft}/${scrollRight}] Scroll`,
+      `[${getKeyForAction(Action.BACK)}] Close`,
+    ];
+  }
+
+  /** Wraps hint lines in the out-of-flow hint block; empty in, empty out. */
+  private hintList(lines: string[]): string {
+    if (lines.length === 0) return '';
+    return `<div class="inv-action-hints">${lines.map((l) => `<div>${l}</div>`).join('')}</div>`;
   }
 
   private injectStyles() {
@@ -741,6 +792,14 @@ export class InventoryMenu {
         align-items: center;
         /* Offset past the page arrow column in .inv-main so the slots line up with the grid. */
         padding-left: ${PAGE_ARROW_WIDTH_PX}px;
+      }
+      /*
+       * Stats-page variant: no left offset, because the page arrow sits on the right on that
+       * page rather than ahead of the content — so the gear slots line up with the portrait
+       * panel above them.
+       */
+      .inv-bottom-stats {
+        padding-left: 0;
       }
       .inv-grid-panel {
         background: #1d1806;
@@ -860,6 +919,38 @@ export class InventoryMenu {
         margin-bottom: 4px;
         line-height: 1.3;
       }
+      /* Stacks the item detail panel and the bare action-hint list beneath it. */
+      /*
+       * Positioning context for the action hints. Only the detail panel contributes height
+       * here — see .inv-action-hints.
+       */
+      .inv-right-col {
+        position: relative;
+        /* flex-start, not the row's default stretch, so top:100% is the panel's own bottom. */
+        align-self: flex-start;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      /*
+       * Action hints, one per line, sitting outside the detail panel with no background or
+       * border of its own.
+       *
+       * Taken out of flow and hung off the bottom of the column, so a list that grows by a
+       * line can't change .inv-main's height and shove the slot bar below it down. The hint
+       * count varies per item, and the slot bar has to stay put.
+       */
+      .inv-action-hints {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        padding: 6px 0 0 10px;
+        font-size: 10px;
+        line-height: 1.6;
+        color: ${UI_THEME.textMuted};
+        letter-spacing: 1px;
+        pointer-events: none;
+      }
       .detail-meta-divider {
         border-top: 1px solid #444;
         margin: 4px 0;
@@ -873,14 +964,6 @@ export class InventoryMenu {
         flex-direction: row;
         gap: 4px;
       }
-      /* Fills the space under the stat bars and centers the pair of gear slots in it. */
-      .inv-gear-panel {
-        flex: 1;
-        align-self: stretch;
-        align-items: center;
-        justify-content: center;
-        padding: 6px;
-      }
       .inv-portrait-panel {
         width: ${Math.round(GRID_COLS * (CELL_SIZE_PX + 2) * 0.8)}px;
         height: ${GRID_PANEL_HEIGHT_PX}px;
@@ -893,9 +976,14 @@ export class InventoryMenu {
         outline-offset: -2px;
         margin-right: 8px;
       }
+      /*
+       * Capped a little short of the panel so the figure sits inside its frame with some
+       * breathing room, rather than filling it edge to edge. The panel keeps its full height
+       * so it stays flush with the stats panel beside it.
+       */
       .inv-portrait {
         max-width: 100%;
-        max-height: 100%;
+        max-height: ${PORTRAIT_HEIGHT_PCT}%;
         image-rendering: pixelated;
       }
       .inv-stats {

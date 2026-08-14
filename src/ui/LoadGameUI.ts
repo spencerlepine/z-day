@@ -1,9 +1,9 @@
 import { gameStore } from '../state/gameStore';
 import { exportSave, importSave, pickSaveFile } from '../state/saveTransfer';
-import { screenManager, ScreenId } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
-import { injectSharedUIStyles, UI_THEME } from './ui-styles';
 import type { Screen } from './ScreenManager';
+import { ScreenId, screenManager } from './ScreenManager';
+import { injectSharedUIStyles, UI_THEME } from './ui-styles';
 
 /**
  * LoadGameUI — save management: start over, or export/import a save file.
@@ -140,10 +140,10 @@ export class LoadGameUI implements Screen {
     // No timestamp means no save worth wiping or exporting.
     const isEmpty = !gameStore.getState().lastSaveTimestamp;
     const newGameBtn = isEmpty
-      ? `<button class="ui-btn ui-btn--secondary" data-action="new" disabled>New Game</button>`
+      ? `<button class="ui-btn ui-btn--disabled" data-action="new" disabled>New Game</button>`
       : `<button class="ui-btn" data-action="new">New Game</button>`;
     const exportBtn = isEmpty
-      ? `<button class="ui-btn ui-btn--secondary" data-action="export" disabled>Export</button>`
+      ? `<button class="ui-btn ui-btn--disabled" data-action="export" disabled>Export</button>`
       : `<button class="ui-btn" data-action="export">Export</button>`;
 
     const feedbackLine = this.feedback

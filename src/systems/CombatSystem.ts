@@ -58,6 +58,9 @@ const DEFAULT_THROW_RANGE_TILES = 5;
 /** Arc (degrees) that an un-aimed throw is randomly deflected within. */
 const THROW_SPREAD_DEGREES = 100;
 
+/** Arc (degrees) that an un-aimed shot is randomly deflected within, around the player's facing. */
+const BLIND_FIRE_SPREAD_DEGREES = 60;
+
 /** Seconds the debug hitscan ray stays visible before fading out. */
 const DEBUG_RAY_FADE_DURATION = 0.15;
 
@@ -673,7 +676,7 @@ export class CombatSystem {
 
     const facing = this.playerSystem?.getFacingDirection() ?? 'down';
     const baseAngle = facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : facing === 'left' ? Math.PI : 0;
-    const spread = (Math.random() - 0.5) * Math.PI;
+    const spread = (Math.random() - 0.5) * (BLIND_FIRE_SPREAD_DEGREES / 180) * Math.PI;
     const angle = baseAngle + spread;
     return { x: Math.cos(angle), y: Math.sin(angle) };
   }

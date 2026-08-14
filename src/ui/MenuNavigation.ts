@@ -45,7 +45,9 @@ export class MenuNavigation {
     this.detach();
     this.onSelect = opts?.onSelect ?? null;
     this.onBack = opts?.onBack ?? null;
-    this.buttons = Array.from(container.querySelectorAll(`.${MENU_BUTTON_CLASS}`));
+    this.buttons = Array.from(container.querySelectorAll(`.${MENU_BUTTON_CLASS}`)).filter(
+      (el) => !(el as HTMLButtonElement).disabled,
+    ) as HTMLElement[];
     this.cursor = Math.min(Math.max(opts?.startIndex ?? 0, 0), Math.max(this.buttons.length - 1, 0));
     this.active = true;
     this.updateHighlight();

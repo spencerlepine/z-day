@@ -11,8 +11,11 @@ export const GAME_VERSION = 'v1.0.4';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
-/** Integer zoom applied to the world container — 1 art pixel becomes SCALE screen pixels. */
-export const SCALE = 2;
+/**
+ * The world zoom is no longer a constant — it's derived from the canvas size so the
+ * visible tile count stays playable on both phones and large monitors. Read
+ * `viewport.scale` from `systems/ViewportSystem.ts`, which also holds the tuning band.
+ */
 /** Enables `[DEBUG]` console logging, hitbox/radius overlays, and the sound overlay. */
 export const DEBUG_MODE = false;
 

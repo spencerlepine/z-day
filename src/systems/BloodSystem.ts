@@ -68,6 +68,16 @@ export class BloodSystem extends EffectSystem {
   }
 
   /**
+   * Updates the world zoom used to size and place screen-space particles.
+   *
+   * Only affects particles spawned from here on; any already in flight keep the old
+   * scale for their remaining lifetime, which is a few hundred milliseconds.
+   */
+  setScale(scale: number) {
+    this.scale = scale;
+  }
+
+  /**
    * Splatter for a hit on the player. Lives on the screen-space stage so it draws on
    * top of the player sprite, which means it must be repositioned every frame as the
    * camera moves (see updateParticle).

@@ -70,7 +70,7 @@ const PROJECTILE_SIZE = 8;
  * so it stops against a wall instead of sliding a pixel inside one. Deliberately
  * hard-coded rather than per-item tuning — all throwables behave the same.
  */
-const THROWABLE_HITBOX = 8;
+export const THROWABLE_HITBOX = 8;
 
 /** Minimum clearance (px) kept between a landed throwable's box and a solid. */
 const THROWABLE_WALL_CLEARANCE = 4;

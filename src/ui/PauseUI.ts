@@ -1,5 +1,4 @@
-import { Action, getKeyForAction, onInputSourceChange } from '../components/Input';
-import { GAME_VERSION } from '../constants';
+import { onInputSourceChange } from '../components/Input';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId } from './ScreenManager';
@@ -65,21 +64,14 @@ export class PauseUI implements Screen {
   }
 
   private render() {
-    const pauseKey = getKeyForAction(Action.PAUSE);
-    const invKey = getKeyForAction(Action.INVENTORY_OPEN);
-    const selectKey = getKeyForAction(Action.ATTACK);
-    const backKey = getKeyForAction(Action.BACK);
-
     this.overlay.innerHTML = `
       <div class="pause-content">
-        <div class="ui-hint-bar">[${selectKey}] Select  [${backKey}] Back</div>
         <div class="pause-box ui-panel--solid">
           <button class="ui-btn" data-action="resume">Resume</button>
           <button class="ui-btn" data-action="map">Map</button>
           <button class="ui-btn" data-action="settings">Settings</button>
           <button class="ui-btn" data-action="quit">Quit</button>
         </div>
-        <span class="pause-version">${GAME_VERSION}</span>
       </div>
     `;
 
@@ -94,14 +86,6 @@ export class PauseUI implements Screen {
   private injectStyles() {
     const style = document.createElement('style');
     style.textContent = `
-      .pause-version {
-        position: fixed;
-        bottom: 12px;
-        right: 16px;
-        font-size: 11px;
-        color: #444;
-        pointer-events: none;
-      }
       #pause-overlay {
         position: fixed;
         inset: 0;

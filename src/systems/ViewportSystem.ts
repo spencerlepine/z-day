@@ -27,12 +27,12 @@
 import { TILE_SIZE } from '../constants';
 
 /** Fewest tiles across the viewport — the zoom-in limit. Seeing less than this is unfair. */
-export const MIN_VISIBLE_TILES_X = 20;
+export const MIN_VISIBLE_TILES_X = 16;
 /** Most tiles across the viewport — the zoom-out limit. Seeing more trivializes encounters. */
-export const MAX_VISIBLE_TILES_X = 40;
+export const MAX_VISIBLE_TILES_X = 32;
 /** Vertical band, derived from the horizontal one at roughly 16:9. */
-export const MIN_VISIBLE_TILES_Y = 11;
-export const MAX_VISIBLE_TILES_Y = 23;
+export const MIN_VISIBLE_TILES_Y = 9;
+export const MAX_VISIBLE_TILES_Y = 18;
 
 /** Hard zoom floor. Below 1, art would be downsampled and pixel detail lost outright. */
 export const MIN_SCALE = 1;

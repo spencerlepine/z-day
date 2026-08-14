@@ -29,7 +29,7 @@ import { setTimeout as sleep } from 'timers/promises';
 import { spawn } from 'child_process';
 
 const TOOL_DIR = resolve(import.meta.dirname);
-const OUTPUT_DIR = join(TOOL_DIR, 'output');
+const OUTPUT_DIR = process.argv[4] ? resolve(process.argv[4]) : join(TOOL_DIR, 'output');
 const DOWNLOADS_DIR = join(process.env.HOME, 'Downloads');
 const CHROME_PATH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PUPPET_PROFILE = join(process.env.HOME, '.chrome-puppeteer-profile');
@@ -56,16 +56,18 @@ console.log(`Output name: ${outputName}.png`);
 console.log(`Prompt (first 80 chars): ${prompt.slice(0, 80)}...`);
 console.log('');
 
-async function getExistingPngs() {
+const IMAGE_EXTS = ['.png', '.jpg', '.jpeg', '.webp'];
+
+async function getExistingImages() {
   return new Set(
-    readdirSync(DOWNLOADS_DIR).filter(f => f.endsWith('.png'))
+    readdirSync(DOWNLOADS_DIR).filter(f => IMAGE_EXTS.some(ext => f.endsWith(ext)))
   );
 }
 
-async function waitForNewPng(beforeSet, timeoutMs = 30000) {
+async function waitForNewImage(beforeSet, timeoutMs = 30000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
-    const current = readdirSync(DOWNLOADS_DIR).filter(f => f.endsWith('.png'));
+    const current = readdirSync(DOWNLOADS_DIR).filter(f => IMAGE_EXTS.some(ext => f.endsWith(ext)));
     const newFiles = current.filter(f => !beforeSet.has(f));
     if (newFiles.length > 0) {
       // Wait a bit for file to finish writing
@@ -253,8 +255,8 @@ async function main() {
   console.log('Image generated! Downloading via more menu...');
   await sleep(1000);
 
-  // Snapshot current PNGs before download
-  const beforePngs = await getExistingPngs();
+  // Snapshot current images before download
+  const beforePngs = await getExistingImages();
 
   // Click the "more options" menu button on the image
   const moreBtn = await page.$('[data-test-id="more-menu-button"] button');
@@ -287,7 +289,7 @@ async function main() {
 
   // Wait for the new PNG to appear in Downloads
   console.log('Waiting for download...');
-  const newFile = await waitForNewPng(beforePngs, 15000);
+  const newFile = await waitForNewImage(beforePngs, 15000);
 
   if (!newFile) {
     console.error('Download did not complete within timeout.');

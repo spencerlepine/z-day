@@ -1,5 +1,3 @@
-puppeteer/*.png
-z-images/
 # Logs
 logs
 *.log

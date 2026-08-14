@@ -36,6 +36,9 @@ systems). `systems/` = behavior that runs per frame and owns PixiJS display obje
 `components/` = reusable engine primitives (`Camera`, `Input`, `Physics`, `CollisionWorld`,
 `Pathfinding`). `ui/` = DOM-based menus and HUD. `state/` = the persisted store.
 
+Tuning numbers belong beside the thing they tune (`entities/`), not in `constants.ts` —
+that file is only for values genuinely shared across domains.
+
 ---
 
 ## Entities
@@ -137,9 +140,6 @@ from where it actually reaches.
 
 **Movement archetypes are separate from abilities.** `rangedOnly` / `passive` (and grenade
 throwing) shape how a type *approaches*; abilities are what it does once committed.
-
-Tuning numbers belong beside the thing they tune (`entities/`), not in `constants.ts` —
-that file is only for values genuinely shared across domains.
 
 ---
 

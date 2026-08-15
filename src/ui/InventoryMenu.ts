@@ -29,7 +29,7 @@
  */
 import { Action, getKeyForAction, Input } from '../components/Input';
 import { debugRuntime } from '../constants';
-import { EquipType, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier, WeaponType } from '../entities/ItemRegistry';
+import { EquipType, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
@@ -886,7 +886,8 @@ export class InventoryMenu {
         const def = ITEM_REGISTRY[itemId];
         const icon = `<div class="item-icon small">${spriteIconHtml(def?.sprite || '')}</div>`;
         let qtyBadge = '';
-        if (def?.metadata?._weaponType === WeaponType.RANGED && def.metadata._ammoType) {
+        // Any weapon that feeds on ammo (guns, the grenade launcher) shows its ammo count.
+        if (def?.metadata?._weaponType !== undefined && def.metadata._ammoType) {
           const ammoCount = state.getItemCount(def.metadata._ammoType as string);
           qtyBadge = `<span class="qty-badge">${ammoCount}</span>`;
         } else if (def?.stackable) {

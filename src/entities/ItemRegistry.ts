@@ -14,11 +14,24 @@ export enum WeaponType {
   MELEE = 'melee',
   RANGED = 'ranged',
   THROWABLE = 'throwable',
+  /**
+   * Fires a throwable item as ammo (M320 grenade launcher, and any future mounted
+   * weapon that lobs projectiles). The launched round's behavior — blast, fuse, fire —
+   * comes entirely from the ammo item's own metadata; the launcher only overrides the
+   * flight (`_throwRange` / `_throwSpeed`), so a launched grenade is the same entity a
+   * thrown one is and inherits water sinking, wall collision, and chain blasts for free.
+   */
+  LAUNCHER = 'launcher',
 }
 
 export enum ThrowType {
   GRENADE = 'grenade',
   MOLOTOV = 'molotov',
+  /**
+   * A blunt projectile (potato): damages whatever it lands on and is spent — no fuse,
+   * no blast, no fire, no player friendly fire. Hit radius comes from `_impactRadius`.
+   */
+  IMPACT = 'impact',
   /**
    * Not thrown: a placed container cooking off inside someone else's blast. It reuses the
    * throwable entity so the damage sweep, camera shake, and explosion animation stay one
@@ -47,6 +60,9 @@ export enum ItemId {
   DEAGLE_LEGENDARY = 'deagleLegendary',
   DEAGLE_EPIC = 'deagleEpic',
   GRENADE = 'grenade',
+  GRENADE_LAUNCHER = 'grenadeLauncher',
+  POTATO = 'potato',
+  POTATO_LAUNCHER = 'potatoLauncher',
   DYNAMITE = 'dynamite',
   MOLOTOV = 'molotov',
   DOOR_KEY = 'doorKey',
@@ -156,7 +172,10 @@ export interface ItemMetadata {
   _fireSound?: string;
   /** How far the hitscan ray travels. `Infinity` means it stops only at a wall. */
   _maxRange?: number;
-  /** Radius around the ray path within which an enemy is hit. */
+  /**
+   * Radius within which an enemy is hit — around the ray path for a gun, around the
+   * landing point for a `ThrowType.IMPACT` round.
+   */
   _impactRadius?: number;
   /** Auto-aim radius — deliberately wider than `_maxRange`. See getEngagementRange. */
   _detectionRange?: number;
@@ -519,6 +538,46 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 99, // TODO-DEV-TESTING
     metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 15, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.GRENADE_LAUNCHER]: {
+    id: ItemId.GRENADE_LAUNCHER,
+    name: 'M320 Grenade Launcher',
+    description: 'A hand-held grenade launcher. Fires your grenades much further than an arm can throw them.',
+    sprite: 'grenade-launcher',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // Ammo is the grenade item itself: the round's blast/fuse come from the grenade's own
+    // metadata, and only the flight is the launcher's — a longer `_throwRange` and a much
+    // faster, flatter `_throwSpeed` than a hand throw.
+    // TODO-HUMAN-ADD-SFX: real launcher thump; shotgun fire is a stand-in.
+    metadata: { _rarity: Rarity.EPIC, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.GRENADE, _ammoCost: 1, attackCooldown: 1.5, _throwRange: 12, _throwSpeed: 30, _detectionRange: 12, _fireSound: '/sfx/firearms/shotgun.mp3' },
+  },
+  [ItemId.POTATO]: {
+    id: ItemId.POTATO,
+    name: 'Potato',
+    description: 'A tactical potato. Zombies hate potatoes.',
+    sprite: 'potato',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 99,
+    // Ammo for the potato launcher, not a hand weapon (no `_weaponType`). The round's
+    // hit lives here: 25 damage to anything within a tile of where it lands, no blast.
+    metadata: { _rarity: Rarity.COMMON, attackStat: 25, _throwType: ThrowType.IMPACT, _impactRadius: 1.0 },
+  },
+  [ItemId.POTATO_LAUNCHER]: {
+    id: ItemId.POTATO_LAUNCHER,
+    name: 'Potato Launcher',
+    description: 'A homemade spud gun. Fires potatoes hard enough to drop a zombie.',
+    sprite: 'potato-launcher',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-SFX: real spud-gun thump; the throw whoosh is a stand-in.
+    metadata: { _rarity: Rarity.RARE, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.POTATO, _ammoCost: 1, attackCooldown: 0.7, _throwRange: 10, _throwSpeed: 25, _detectionRange: 10, _fireSound: '/sfx/melee/whoosh.wav' },
   },
   [ItemId.DYNAMITE]: {
     id: ItemId.DYNAMITE,

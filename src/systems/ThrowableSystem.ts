@@ -286,6 +286,19 @@ export class ThrowableSystem {
   }
 
   /**
+   * Launches an impact round (potato) toward a point; it damages enemies around where
+   * it lands and is spent — no fuse, no blast, no fire. `_impactRadius` (tiles) is the
+   * hit radius; kept in `blastRadius` on the entity, but `isExplosive` stays false so
+   * nothing chains or damages interactables.
+   */
+  spawnImpact(fromX: number, fromY: number, toX: number, toY: number, meta: Record<string, any>) {
+    const entity = this.createEntity(ThrowType.IMPACT, fromX, fromY, toX, toY, meta);
+    entity.blastRadius = (meta._impactRadius ?? 1.0) * TILE_SIZE;
+    entity.damage = meta.attackStat ?? 0;
+    this.soundSystem.play(SOUNDS.throwWhoosh);
+  }
+
+  /**
    * Detonates a blast that no thrown weapon owns — a fuel can cooking off, a placed C4
    * charge triggered by proximity, and the hook any future world explosive should call
    * instead of reimplementing a blast. Damage and the chain sweep land immediately; the
@@ -599,6 +612,13 @@ export class ThrowableSystem {
     this.dustSystem?.spawn(e.x, e.y);
 
     switch (e.throwType) {
+      case ThrowType.IMPACT:
+        // Hits on landing and is spent — the auto-aimed flight lands on the enemy's
+        // center, so the impact radius only has to absorb the small landing scatter.
+        // TODO-HUMAN-ADD-SFX: potato thud on impact.
+        this.applyImpactDamage(e);
+        e.state = ThrowableState.DONE;
+        break;
       case ThrowType.GRENADE:
         e.state = ThrowableState.FUSE;
         e.timer = 0;
@@ -730,6 +750,24 @@ export class ThrowableSystem {
     // and cooks off in turn. Every explosive reaches this line, so a new one gets chaining
     // for free.
     this.triggerChainBlasts(e.x, e.y, e.blastRadius);
+  }
+
+  /**
+   * Damage sweep of an impact round's landing: enemies only — a potato is no threat to
+   * the player, interactables, or fuel containers.
+   */
+  private applyImpactDamage(e: ThrowableEntity) {
+    const enemies = this.enemySystem.getEnemies();
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const enemy = enemies[i];
+      if (enemy.state === EnemyState.SPAWNING) continue;
+      const dx = enemy.centerX - e.x;
+      const dy = enemy.centerY - e.y;
+      if (Math.sqrt(dx * dx + dy * dy) <= e.blastRadius) {
+        // A launched round lands from well beyond awareness range, so it alerts.
+        this.enemySystem.damageEnemy(i, e.damage, { alert: true });
+      }
+    }
   }
 
   /** One damage tick of a molotov fire zone, hitting enemies and the player alike. */

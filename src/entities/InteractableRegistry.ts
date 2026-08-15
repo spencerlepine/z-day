@@ -129,25 +129,33 @@ export interface MapInteractable {
 /**
  * Blocking box per fence variant, in tile-local pixels.
  *
- * A fence is a rail one tile thick, not a cube, so each segment blocks only the half of
- * its cell the rail is drawn on — 8×16 for the vertical runs and posts, 16×8 for the
- * horizontal ones. The halves are chosen so that consecutive segments of a ring share an
- * edge: the corners and side runs all sit on the same 8px column as their neighbours, and
- * the top/bottom runs on the same 8px row as the corners cover, so the enclosure has no
- * diagonal gap to squeeze through.
+ * A fence is a rail one tile thick, not a cube, so each segment blocks only the part of
+ * its cell the rail is drawn on. **The boxes are the wall autotile's, piece for piece** —
+ * see the `solid` boxes in `world/objects/walls.json`, which the perimeter walls have been
+ * tuned against: corners and side runs block the 8px half their rail is drawn on across the
+ * full height, the north run a 6px strip at its base, the south run a 12px band. Matching
+ * the wall means a fence ring seals the same way a wall ring does and reads the same when
+ * an entity walks past it.
+ *
+ * Each box's BOTTOM is the rail's bottom pixel row, because that bottom edge is also the
+ * depth baseline (`InteractableSystem.depthBaseline`) — the line an entity is sorted
+ * against. The fence's north run is drawn 4px higher in its cell than the wall's, so the
+ * 6px strip sits at y6 rather than the wall's y10; the size is the wall's, the anchor is
+ * this art's.
  *
  * The side the box sits on follows the art: a left-hand segment is drawn toward the RIGHT
  * of its cell (the rail faces the enclosure's interior), so its box is the right half.
  */
 const FENCE_COLLIDERS: Record<string, { x: number; y: number; width: number; height: number }> = {
   tl: { x: 8, y: 0, width: 8, height: 16 },
-  t: { x: 0, y: 8, width: 16, height: 8 },
+  t: { x: 0, y: 6, width: 16, height: 6 },
   tr: { x: 0, y: 0, width: 8, height: 16 },
   l: { x: 8, y: 0, width: 8, height: 16 },
-  c: { x: 0, y: 0, width: 16, height: 8 },
+  // `c` shares the south run's art, so it shares its box.
+  c: { x: 0, y: 4, width: 16, height: 12 },
   r: { x: 0, y: 0, width: 8, height: 16 },
   bl: { x: 8, y: 0, width: 8, height: 16 },
-  b: { x: 0, y: 0, width: 16, height: 8 },
+  b: { x: 0, y: 4, width: 16, height: 12 },
   br: { x: 0, y: 0, width: 8, height: 16 },
 };
 
@@ -253,6 +261,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     hintLabel: 'to smash',
     lootTable: [
       { itemId: ItemId.BREAD, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.POTATO, chance: 0.5, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
     ],
     sprites: {
@@ -297,6 +306,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     hintLabel: 'to smash',
     lootTable: [
       { itemId: ItemId.BREAD, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.POTATO, chance: 0.4, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_9MM, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
     ],

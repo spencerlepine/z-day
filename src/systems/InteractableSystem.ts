@@ -60,6 +60,12 @@ const BEHIND_TOLERANCE = TILE_SIZE / 2;
 export class InteractableSystem {
   private active: ActiveInteractable[] = [];
   private worldContainer: Container;
+  /**
+   * The depth-sorted layer entities draw into (`entityLayer` in `index.ts`), or null.
+   * An interactable with a depth baseline goes here instead of `worldContainer` so it
+   * y-sorts against the player exactly as a wall tile does — see `depthBaseline`.
+   */
+  private sortedContainer: Container | null;
   private input: Input;
   private soundSystem: SoundSystem;
   private itemSystem: ItemSystem;
@@ -74,8 +80,15 @@ export class InteractableSystem {
   /** Tracks keyed interactables already auto-processed this proximity visit. */
   private autoInteracted = new Set<string>();
 
-  constructor(worldContainer: Container, input: Input, soundSystem: SoundSystem, itemSystem: ItemSystem) {
+  constructor(
+    worldContainer: Container,
+    input: Input,
+    soundSystem: SoundSystem,
+    itemSystem: ItemSystem,
+    sortedContainer?: Container,
+  ) {
     this.worldContainer = worldContainer;
+    this.sortedContainer = sortedContainer ?? null;
     this.input = input;
     this.soundSystem = soundSystem;
     this.itemSystem = itemSystem;
@@ -100,6 +113,21 @@ export class InteractableSystem {
 
   setOnDialog(cb: (pages: string[], image?: string) => void) {
     this.onDialog = cb;
+  }
+
+  /**
+   * Tile-local y of the object's ground line — the depth baseline — or null when it has
+   * none. Derived from the collider exactly as `TilesetSystem.getDepthBaseline` derives a
+   * tile's, so the one authored fact (where the art meets the ground) carries both
+   * collision and depth and the two cannot disagree.
+   *
+   * No `collider`, or one starting at y0, means nothing can stand in the cell in front of
+   * the art (a crate, a door, a fence post) and there is nothing to sort against.
+   */
+  private depthBaseline(def: InteractableDef): number | null {
+    const box = def.collider;
+    if (!box || box.y <= 0) return null;
+    return box.y + box.height;
   }
 
   /**
@@ -205,7 +233,16 @@ export class InteractableSystem {
       sprite.tint = objState === MapObjectState.INTACT ? def.fallbackColor.intact : def.fallbackColor.damaged;
       sprite.x = instance.x * TILE_SIZE;
       sprite.y = instance.y * TILE_SIZE - (def.tileHeight - 1) * TILE_SIZE;
-      this.worldContainer.addChild(sprite);
+
+      // Same rule the wall tiles follow: an object that leaves standable space in its own
+      // cell is y-sorted against the entities, not drawn unconditionally beneath them.
+      const baseline = this.depthBaseline(def);
+      if (baseline !== null && this.sortedContainer) {
+        sprite.zIndex = instance.y * TILE_SIZE + baseline;
+        this.sortedContainer.addChild(sprite);
+      } else {
+        this.worldContainer.addChild(sprite);
+      }
       this.loadSpriteTexture(spritePath, sprite);
 
       this.active.push({ mapId, instance, sprite, state: objState });
@@ -214,7 +251,9 @@ export class InteractableSystem {
 
   clearAll() {
     for (const entry of this.active) {
-      this.worldContainer.removeChild(entry.sprite);
+      // The sprite's parent is worldContainer OR the sorted layer, depending on whether it
+      // has a depth baseline, so detach it from whichever adopted it.
+      entry.sprite.removeFromParent();
     }
     this.active = [];
     this.autoInteracted.clear();
@@ -402,7 +441,7 @@ export class InteractableSystem {
 
     if (newState === MapObjectState.DESTROYED) {
       if (def.destroyedBehavior === DestroyedBehavior.REMOVE) {
-        this.worldContainer.removeChild(entry.sprite);
+        entry.sprite.removeFromParent();
       } else {
         this.loadSpriteTexture(def.sprites[MapObjectState.DAMAGED], entry.sprite);
       }

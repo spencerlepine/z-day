@@ -117,6 +117,9 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.BONE, quantity: 5 },
   { itemId: ItemId.MOLOTOV, quantity: 99 },
   { itemId: ItemId.GRENADE, quantity: 99 },
+  { itemId: ItemId.GRENADE_LAUNCHER, quantity: 1 },
+  { itemId: ItemId.POTATO_LAUNCHER, quantity: 1 },
+  { itemId: ItemId.POTATO, quantity: 99 },
   { itemId: ItemId.DYNAMITE, quantity: 99 },
   // Equipped gear
   { itemId: ItemId.ASSAULT_PACK, quantity: 1 },

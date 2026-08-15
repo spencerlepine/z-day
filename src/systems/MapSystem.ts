@@ -293,6 +293,33 @@ export class MapSystem {
   }
 
   /**
+   * Whether a world-pixel point is on the water surface itself, sub-tile accurate.
+   *
+   * The liquid grid is tile-granular, but the 8 ragged edge tiles are half shore: each
+   * narrows its collider box to the half the water actually covers. So the box, where one
+   * exists, is the true water footprint — a throwable landing on the dry half of an edge
+   * tile lands on the shore instead of sinking. A boxless liquid tile is water throughout.
+   */
+  isLiquidAtPixel(chunk: MapChunk, x: number, y: number): boolean {
+    const col = Math.floor(x / chunk.tileSize);
+    const row = Math.floor(y / chunk.tileSize);
+    if (!this.isLiquidTile(chunk, col, row)) return false;
+    const i = row * chunk.width + col;
+    for (const layer of chunk.layers) {
+      const gid = layer.data[i];
+      if (!gid || !this.tilesets.isLiquid(gid)) continue;
+      const box = this.tilesets.getTileCollider(gid);
+      if (!box) return true;
+      const lx = x - col * chunk.tileSize;
+      const ly = y - row * chunk.tileSize;
+      if (lx >= box.x && lx < box.x + box.width && ly >= box.y && ly < box.y + box.height) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
    * Solid tile colliders overlapping a world-pixel rect, reusing the cached solidity
    * grid as a broadphase. A map has ~500-700 solid tiles and both the player and every
    * enemy resolve collisions each frame, so handing the whole list to Physics costs

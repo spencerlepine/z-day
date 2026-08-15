@@ -248,7 +248,8 @@ export class CombatSystem {
     const def = equipped ? ITEM_REGISTRY[equipped] : null;
     const isRanged = def?.metadata?._weaponType === WeaponType.RANGED;
 
-    const isThrowable = def?.metadata?._weaponType === WeaponType.THROWABLE;
+    const weaponType = def?.metadata?._weaponType;
+    const isThrowable = weaponType === WeaponType.THROWABLE || weaponType === WeaponType.LAUNCHER;
 
     if (isRanged || isThrowable) {
       const playerCX = player.centerX;
@@ -295,6 +296,8 @@ export class CombatSystem {
       this.performRangedAttack(equipped!, def);
     } else if (weaponType === WeaponType.THROWABLE) {
       this.performThrowableAttack(equipped!, def);
+    } else if (weaponType === WeaponType.LAUNCHER) {
+      this.performLauncherAttack(def);
     }
   }
 
@@ -422,6 +425,58 @@ export class CombatSystem {
   }
 
   /**
+   * Fires a launcher: consumes one round of its throwable ammo and lobs that item as a
+   * projectile. The round's behavior (blast radius, fuse, damage) is entirely the ammo
+   * item's metadata — the launcher only overrides the flight, so a launched grenade lands
+   * exactly like a thrown one, just further and faster. Cooldown applies even on a dry
+   * fire, matching guns.
+   */
+  private performLauncherAttack(def: typeof ITEM_REGISTRY[string]) {
+    if (!this.throwableSystem) return;
+
+    const meta = def.metadata!;
+    this.attackCooldownTimer = meta.attackCooldown ?? PLAYER_STATS.attackCooldown;
+    this.isAttacking = true;
+    this.attackAnimTimer = 0;
+
+    const state = gameStore.getState();
+    const ammoType = meta._ammoType!;
+    const ammoCount = state.getItemCount(ammoType);
+
+    if (ammoCount < 1) {
+      this.soundSystem.play(EMPTY_SOUND);
+      return;
+    }
+
+    state.removeFromInventory(ammoType, Math.min(meta._ammoCost ?? 1, ammoCount));
+    this.soundSystem.play(meta._fireSound ?? null);
+
+    const ammoDef = ITEM_REGISTRY[ammoType];
+    const ammoMeta = ammoDef.metadata!;
+
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
+    const rangeTiles = meta._throwRange ?? DEFAULT_THROW_RANGE_TILES;
+    const detectionPx = (meta._detectionRange ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE) * TILE_SIZE;
+    const target = this.getThrowTarget(playerCX, playerCY, rangeTiles, detectionPx);
+
+    const launchMeta = {
+      ...ammoMeta,
+      _sprite: ammoDef.sprite,
+      _throwRange: rangeTiles,
+      _throwSpeed: meta._throwSpeed ?? ammoMeta._throwSpeed,
+    };
+
+    if (ammoMeta._throwType === ThrowType.MOLOTOV) {
+      this.throwableSystem.spawnMolotov(playerCX, playerCY, target.x, target.y, launchMeta);
+    } else if (ammoMeta._throwType === ThrowType.IMPACT) {
+      this.throwableSystem.spawnImpact(playerCX, playerCY, target.x, target.y, launchMeta);
+    } else {
+      this.throwableSystem.spawnGrenade(playerCX, playerCY, target.x, target.y, launchMeta);
+    }
+  }
+
+  /**
    * Nearest attackable enemy within `radius` of the player, or null.
    *
    * Distances are compared squared (no `sqrt`) and, when `requireLineOfSight` is set,
@@ -515,10 +570,13 @@ export class CombatSystem {
       return { radius: Math.min(aimTiles, reachTiles) * TILE_SIZE, requireLineOfSight: true };
     }
 
-    if (weaponType === WeaponType.THROWABLE) {
+    if (weaponType === WeaponType.THROWABLE || weaponType === WeaponType.LAUNCHER) {
       const throwTiles = meta!._throwRange ?? DEFAULT_THROW_RANGE_TILES;
+      const aimRadius = weaponType === WeaponType.LAUNCHER && meta!._detectionRange !== undefined
+        ? meta!._detectionRange * TILE_SIZE
+        : DEFAULT_DETECTION_RADIUS;
       return {
-        radius: Math.min(DEFAULT_DETECTION_RADIUS, throwTiles * TILE_SIZE),
+        radius: Math.min(aimRadius, throwTiles * TILE_SIZE),
         requireLineOfSight: true,
       };
     }
@@ -573,9 +631,12 @@ export class CombatSystem {
    * World point to throw at: the nearest enemy in range with line of sight, or a
    * randomly deflected point at max range in the player's facing direction.
    */
-  private getThrowTarget(playerCX: number, playerCY: number, maxRangeTiles: number): { x: number; y: number } {
+  private getThrowTarget(
+    playerCX: number, playerCY: number, maxRangeTiles: number,
+    detectionRadius: number = DEFAULT_DETECTION_RADIUS,
+  ): { x: number; y: number } {
     const maxRange = maxRangeTiles * TILE_SIZE;
-    const closestEnemy = this.getClosestTarget(playerCX, playerCY, DEFAULT_DETECTION_RADIUS, true);
+    const closestEnemy = this.getClosestTarget(playerCX, playerCY, detectionRadius, true);
 
     if (closestEnemy) {
       return { x: closestEnemy.centerX, y: closestEnemy.centerY };
@@ -653,7 +714,13 @@ export class CombatSystem {
 
       // A shootable container (propane tank) stops the bullet and cooks off. The blast is
       // queued rather than immediate, so it can't disturb the enemy indices collected below.
+      // Checked before the plain collider test below, or the tank's own collider would stop
+      // the bullet without setting it off.
       if (this.throwableSystem?.tryShootDetonate(rx, ry)) break;
+
+      // Dynamic obstacles — crates, chests, barrels, placed objects — stop a bullet the
+      // same way a wall does; the shared impact dust spawns at the stop point below.
+      if (this.isDynamicColliderAt(rx, ry)) break;
 
       for (let i = enemies.length - 1; i >= 0; i--) {
         if (hitIndices.has(i)) continue;
@@ -682,6 +749,14 @@ export class CombatSystem {
       // Gunfire can land from well beyond the enemy's awareness radius, so it alerts.
       this.enemySystem.damageEnemy(i, damage, { alert: true });
     }
+  }
+
+  /** Whether a world point is inside any dynamic collider (crate, barrel, placed object). */
+  private isDynamicColliderAt(x: number, y: number): boolean {
+    for (const c of this.collisionWorld.dynamicColliders) {
+      if (x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height) return true;
+    }
+    return false;
   }
 
   private spawnTracer(startX: number, startY: number, dirX: number, dirY: number, maxDist: number) {

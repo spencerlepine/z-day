@@ -10,7 +10,7 @@
  */
 import { Action, Input, InputMode } from '../components/Input';
 import { debugRuntime } from '../constants';
-import { ITEM_REGISTRY, WeaponType } from '../entities/ItemRegistry';
+import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
 // Type-only: DogSystem imports showWarningPopup from this module, so a value import here
 // would close a runtime cycle.
@@ -307,7 +307,8 @@ export class HudSlotBar {
 
       let html = keySpan;
       html += `<div class="hud-item-icon">${spriteIconHtml(def.sprite)}</div>`;
-      if (def.metadata?._weaponType === WeaponType.RANGED && def.metadata._ammoType) {
+      // Any weapon that feeds on ammo (guns, the grenade launcher) shows its ammo count.
+      if (def.metadata?._weaponType !== undefined && def.metadata._ammoType) {
         const ammoCount = state.getItemCount(def.metadata._ammoType as string);
         html += `<span class="qty-badge">${ammoCount}</span>`;
       } else if (def.stackable) {

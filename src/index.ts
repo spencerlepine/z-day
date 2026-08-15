@@ -303,7 +303,10 @@ async function bootGame() {
   const dialogUI = new DialogUI();
   screenManager.register(dialogUI);
 
-  const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem);
+  // `entityLayer` is passed for the same reason the tile culling system gets it: a fence
+  // rail leaves standable ground in its own cell, so it has to y-sort against the player
+  // rather than always drawing beneath them.
+  const interactableSystem = new InteractableSystem(worldContainer, input, soundSystem, itemSystem, entityLayer);
   interactableSystem.setFacingGetter(() => playerSystem.getFacingDirection());
   interactableSystem.setPlayerSystem(playerSystem);
   const placingSystem = new PlacingSystem(worldContainer, input, mapSystem, interactableSystem, soundSystem);
@@ -593,6 +596,12 @@ async function bootGame() {
     if (input.justPressed(Action.PAUSE)) {
       paused = !paused;
       if (paused) {
+        if (inventoryOpen) {
+          inventoryOpen = false;
+          soundSystem.play(INVENTORY_CLOSE_SOUND);
+          inventoryMenu.close();
+          hudSlotBar.setVisible(true);
+        }
         input.setMode(InputMode.PAUSE);
         pauseUI.show();
       } else {

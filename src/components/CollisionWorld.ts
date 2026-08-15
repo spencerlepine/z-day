@@ -189,11 +189,9 @@ export class CollisionWorld {
    */
   isLiquidAt(x: number, y: number): boolean {
     if (!this.activeChunk) return false;
-    return this.mapSystem.isLiquidTile(
-      this.activeChunk,
-      Math.floor(x / TILE_SIZE),
-      Math.floor(y / TILE_SIZE),
-    );
+    // Sub-tile accurate: the ragged shore tiles are half dry, and only the water's own
+    // collider footprint counts — see isLiquidAtPixel.
+    return this.mapSystem.isLiquidAtPixel(this.activeChunk, x, y);
   }
 
   /**

@@ -117,6 +117,14 @@ interface TilesetDef {
    * field entirely.
    */
   colliders?: Record<string, ColliderRule>;
+  /**
+   * The sheet paints a liquid surface (water). Its tiles still collide, so nothing walks
+   * into them, but they are transparent to anything that travels *over* the surface —
+   * bullets, sight lines, and thrown explosives. See `MapSystem.getProjectileSolidGrid`.
+   *
+   * A sheet-wide flag rather than per-GID, because a liquid sheet is liquid throughout.
+   */
+  liquid?: boolean;
 }
 
 /** One sliced tile of a multi-tile object, as authored in an object sheet JSON. */
@@ -327,6 +335,14 @@ export class TilesetSystem {
   /** Whether a tile id blocks movement (collision is a per-tile property). */
   isSolid(gid: number): boolean {
     return this.gidToTileset(gid)?.colliderMap.has(gid) ?? false;
+  }
+
+  /**
+   * Whether a tile id is a liquid surface — solid to walking, transparent to projectiles
+   * and sight lines. See the `liquid` flag on the tileset definition.
+   */
+  isLiquid(gid: number): boolean {
+    return this.gidToTileset(gid)?.liquid === true;
   }
 
   /**

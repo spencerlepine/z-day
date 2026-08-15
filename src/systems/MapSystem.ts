@@ -30,6 +30,9 @@
  *                     to the half of the tile the water actually covers, via the
  *                     per-GID `tileColliders` map — the sheet-wide `tileCollider`
  *                     could not, being one box for all 15 tiles.
+ *                     That collider is for WALKING ONLY: the sheet is flagged `liquid`, so
+ *                     bullets, sight lines and thrown explosives pass over it — see
+ *                     `getProjectileSolidGrid`.
  *   3 ground-decor    Non-collider cosmetics (rocks, pebbles). Entities draw over.
  *   4 objects         Non-destructible tile colliders. Destructibles are NOT here
  *                     — they live in `interactables`, whose colliders are dynamic.
@@ -127,8 +130,15 @@ export class MapSystem {
   private loadedChunks = new Map<string, MapChunk>();
   /** Per-chunk collider rects, derived from solid tiles on first request. */
   private colliderCache = new Map<string, { x: number; y: number; width: number; height: number }[]>();
-  /** Per-chunk flat solidity grid (1 = blocked), used by pathfinding and hitscan. */
+  /** Per-chunk flat solidity grid (1 = blocked), used by pathfinding and movement. */
   private solidGridCache = new Map<string, Uint8Array>();
+  /**
+   * Per-chunk solidity grid with liquid-only cells cleared (1 = blocked), for anything
+   * that travels *over* a water surface — bullets, sight lines, thrown explosives.
+   */
+  private projectileSolidGridCache = new Map<string, Uint8Array>();
+  /** Per-chunk grid of liquid surface cells (1 = water), built with the solidity grid. */
+  private liquidGridCache = new Map<string, Uint8Array>();
   /**
    * Tile index -> sub-tile collider box, for the few tiles that block only part of
    * their footprint (walk-behind walls). Absent index = blocks the whole tile.
@@ -181,6 +191,8 @@ export class MapSystem {
     this.loadedChunks.delete(chunkId);
     this.colliderCache.delete(chunkId);
     this.solidGridCache.delete(chunkId);
+    this.projectileSolidGridCache.delete(chunkId);
+    this.liquidGridCache.delete(chunkId);
     this.subTileColliderCache.delete(chunkId);
   }
 
@@ -225,6 +237,11 @@ export class MapSystem {
     if (cached) return cached;
 
     const grid = new Uint8Array(chunk.width * chunk.height);
+    // Water blocks walking but not shooting, so solidity is derived twice in this one
+    // walk: `grid` for movement, `projectileGrid` for anything that travels over the
+    // surface. A cell holding both water and a wall stays blocked in both.
+    const projectileGrid = new Uint8Array(chunk.width * chunk.height);
+    const liquidGrid = new Uint8Array(chunk.width * chunk.height);
     const subTiles = new Map<number, TileCollider>();
     // Cells blocked across their whole footprint by at least one layer. Tracked
     // separately so a full-tile solid always wins over a sub-tile box on the same
@@ -234,9 +251,11 @@ export class MapSystem {
     for (const layer of chunk.layers) {
       for (let i = 0; i < layer.data.length; i++) {
         const gid = layer.data[i];
+        if (gid && this.tilesets.isLiquid(gid)) liquidGrid[i] = 1;
         if (gid && this.tilesets.isSolid(gid)) {
           if (grid[i] !== 1) solidCount++;
           grid[i] = 1;
+          if (!this.tilesets.isLiquid(gid)) projectileGrid[i] = 1;
           const box = this.tilesets.getTileCollider(gid);
           if (box) {
             if (!fullTile.has(i)) subTiles.set(i, box);
@@ -248,9 +267,29 @@ export class MapSystem {
       }
     }
     this.solidGridCache.set(chunk.id, grid);
+    this.projectileSolidGridCache.set(chunk.id, projectileGrid);
+    this.liquidGridCache.set(chunk.id, liquidGrid);
     this.subTileColliderCache.set(chunk.id, subTiles);
     setChunkColliderTotal(solidCount);
     return grid;
+  }
+
+  /**
+   * Like `getSolidGrid`, but water reads as open. Use this for anything that passes *over*
+   * a liquid surface rather than through it: hitscan rays, sight lines, and thrown
+   * explosives all clear a river the player cannot wade into — which is also what makes a
+   * zombie standing in the water shootable.
+   */
+  getProjectileSolidGrid(chunk: MapChunk): Uint8Array {
+    if (!this.projectileSolidGridCache.has(chunk.id)) this.getSolidGrid(chunk);
+    return this.projectileSolidGridCache.get(chunk.id)!;
+  }
+
+  /** Whether the tile at a column/row is a liquid surface. Out-of-bounds is not liquid. */
+  isLiquidTile(chunk: MapChunk, col: number, row: number): boolean {
+    if (col < 0 || row < 0 || col >= chunk.width || row >= chunk.height) return false;
+    if (!this.liquidGridCache.has(chunk.id)) this.getSolidGrid(chunk);
+    return this.liquidGridCache.get(chunk.id)![row * chunk.width + col] === 1;
   }
 
   /**

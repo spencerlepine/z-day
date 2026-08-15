@@ -587,6 +587,15 @@ export class ThrowableSystem {
     e.sprite.y = e.y;
     this.moveDebugHitbox(e);
 
+    // Landed in water: the throwable is lost, with no fuse, no blast and no fire. Marked
+    // DONE so the update loop reaps it, and hidden immediately so it isn't drawn floating
+    // for the one frame before that. TODO-HUMAN-ADD-SFX: splash sound + ripple effect.
+    if (this.collisionWorld.isLiquidAt(e.x, e.y)) {
+      e.sprite.visible = false;
+      e.state = ThrowableState.DONE;
+      return;
+    }
+
     this.dustSystem?.spawn(e.x, e.y);
 
     switch (e.throwType) {
@@ -846,7 +855,9 @@ export class ThrowableSystem {
     const col = Math.floor(x / TILE_SIZE);
     const row = Math.floor(y / TILE_SIZE);
     if (col < 0 || row < 0 || col >= chunk.width || row >= chunk.height) return true;
-    const grid = this.mapSystem.getSolidGrid(chunk);
+    // Water reads as open: a throwable arcs over a river and only then sinks on landing
+    // (see `land`), rather than bouncing off the surface as if it were a wall.
+    const grid = this.mapSystem.getProjectileSolidGrid(chunk);
     if (grid[row * chunk.width + col] === 1) return true;
 
     // Every dynamic obstacle, from the one registry — crates, placed barbwire, and the fuel

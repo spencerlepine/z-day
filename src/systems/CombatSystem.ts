@@ -468,7 +468,10 @@ export class CombatSystem {
       if (bestIdx < 0) break;
 
       const enemy = candidates[bestIdx];
-      if (!requireLineOfSight || this.collisionWorld.hasLineOfSight(playerCX, playerCY, enemy.centerX, enemy.centerY)) {
+      if (!requireLineOfSight
+        || this.collisionWorld.hasLineOfSight(
+          playerCX, playerCY, enemy.centerX, enemy.centerY, { ignoreLiquid: true },
+        )) {
         this.releaseCandidates(count);
         return enemy;
       }
@@ -630,7 +633,9 @@ export class CombatSystem {
     const chunk = this.mapSystem.getChunk(state.currentMap);
     if (!chunk) return;
 
-    const solidGrid = this.mapSystem.getSolidGrid(chunk);
+    // Water is solid to walking but not to a bullet, so the projectile grid is the right
+    // one here — a shot crosses a river and reaches whatever is standing in it.
+    const solidGrid = this.mapSystem.getProjectileSolidGrid(chunk);
     const gridWidth = chunk.width;
     const enemies = this.enemySystem.getEnemies();
     const hitIndices = new Set<number>();

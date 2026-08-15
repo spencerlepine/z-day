@@ -60,6 +60,13 @@ export interface LineOfSightOptions {
    * it stops on a wall. Sight checks generally want tiles only.
    */
   includeDynamic?: boolean;
+  /**
+   * Treat water as open. Water is the one ground tile that collides, so nothing can wade
+   * into it — but a bullet, a sight line and a thrown grenade all cross a river, and a
+   * zombie standing in one has to be shootable. Default false, so movement-facing callers
+   * are unaffected.
+   */
+  ignoreLiquid?: boolean;
 }
 
 export class CollisionWorld {
@@ -177,6 +184,19 @@ export class CollisionWorld {
   }
 
   /**
+   * Whether a world point sits on a liquid surface (water). Used by anything that flies
+   * over water and must not survive landing in it — a grenade sinks instead of exploding.
+   */
+  isLiquidAt(x: number, y: number): boolean {
+    if (!this.activeChunk) return false;
+    return this.mapSystem.isLiquidTile(
+      this.activeChunk,
+      Math.floor(x / TILE_SIZE),
+      Math.floor(y / TILE_SIZE),
+    );
+  }
+
+  /**
    * Whether a straight line from (fromX,fromY) to (toX,toY) is unobstructed.
    *
    * Marches in `LOS_STEP` increments. With a non-zero `halfExtent` it tests the four corners
@@ -193,8 +213,10 @@ export class CollisionWorld {
     const chunk = this.activeChunk;
     if (!chunk) return false;
 
-    const { halfExtent = 0, includeDynamic = false } = opts;
-    const solidGrid = this.mapSystem.getSolidGrid(chunk);
+    const { halfExtent = 0, includeDynamic = false, ignoreLiquid = false } = opts;
+    const solidGrid = ignoreLiquid
+      ? this.mapSystem.getProjectileSolidGrid(chunk)
+      : this.mapSystem.getSolidGrid(chunk);
     const gridWidth = chunk.width;
 
     const dx = toX - fromX;

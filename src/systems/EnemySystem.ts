@@ -876,6 +876,8 @@ export class EnemySystem {
     return this.collisionWorld.hasLineOfSight(enemy.centerX, enemy.centerY, targetX, targetY, {
       halfExtent: THROWABLE_HITBOX / 2,
       includeDynamic: true,
+      // A grenade flies over water; it just sinks if it lands in it.
+      ignoreLiquid: true,
     });
   }
 

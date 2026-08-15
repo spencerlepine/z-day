@@ -111,6 +111,12 @@ solid. `Physics` stays the pure AABB maths; `MapSystem` still owns static tile g
 - **Use `isBoxClear`, not a tile-solidity test, for spawn/placement.** Tilesets declare
   *sub-tile* colliders, so a tile that reads as open can have a neighbour's collider reaching
   a pixel into it — and landing 1px inside one wedges the entity permanently.
+- **Water is solid to walking only.** The water tileset is flagged `liquid` in
+  `tilesets.json`, and `MapSystem` derives a second grid — `getProjectileSolidGrid` — where
+  liquid-only cells read as open. Anything that travels *over* the surface uses it: hitscan
+  rays, `hasLineOfSight({ ignoreLiquid: true })`, and throwable flight. So a river blocks
+  movement but not shooting, which is what makes a zombie standing in one shootable. A
+  throwable that lands on water is deleted without exploding (`ThrowableSystem.land`).
 - The active chunk is set once per transition via `setActiveChunk`.
 
 ---

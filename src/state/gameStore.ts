@@ -75,6 +75,17 @@ export function normalizeSlots(
   return { equippedSlots: next, activeSlotIndex: index };
 }
 
+/**
+ * The stat-bearing gear the player is actually wearing: the armor and shoe slots, minus
+ * anything whose item has since left the inventory. The single place that knows which
+ * slots contribute stats, so adding a fourth gear slot is one entry here.
+ */
+function wornGear(state: Pick<GameState, 'equippedArmor' | 'equippedShoes' | 'inventory'>): string[] {
+  return [state.equippedArmor, state.equippedShoes].filter(
+    (itemId): itemId is string => !!itemId && state.inventory.some((s) => s.itemId === itemId),
+  );
+}
+
 /** Durability fraction at or below which an object renders as DAMAGED. */
 const DAMAGED_DURABILITY_THRESHOLD = 0.5;
 
@@ -170,7 +181,8 @@ export const DEFAULT_GAME_STATE = {
   inventory: DEV_INITIAL_INVENTORY,
   equippedSlots: DEV_INITIAL_EQUIPPED,
   activeSlotIndex: 0,
-  equippedArmor: ItemId.TACTICAL_CROCS as string | null,
+  equippedArmor: null as string | null,
+  equippedShoes: ItemId.TACTICAL_CROCS as string | null,
   equippedBackpack: ItemId.ASSAULT_PACK as string | null,
   lastSaveTimestamp: null as number | null,
   visitedLocations: {} as Record<string, boolean>,
@@ -217,7 +229,10 @@ export interface GameState {
   inventory: InventorySlot[];
   equippedSlots: (string | null)[];
   activeSlotIndex: number;
+  /** Body armor only (`EquipType.ARMOR`) — footwear lives in `equippedShoes`. */
   equippedArmor: string | null;
+  /** Footwear (`EquipType.BOOTS`) — its own gear slot, stacking with the armor slot. */
+  equippedShoes: string | null;
   equippedBackpack: string | null;
   lastSaveTimestamp: number | null;
   visitedLocations: Record<string, boolean>;
@@ -244,6 +259,8 @@ export interface GameState {
   unequipSlot: (slotIndex: number) => void;
   equipArmor: (itemId: string) => void;
   unequipArmor: () => void;
+  equipShoes: (itemId: string) => void;
+  unequipShoes: () => void;
   equipBackpack: (itemId: string) => boolean;
   unequipBackpack: () => InventorySlot[] | null;
   evictInventoryOverflow: () => InventorySlot[];
@@ -390,15 +407,16 @@ export const gameStore = createStore<GameState>()(
           const backpackDef = ITEM_REGISTRY[state.equippedBackpack];
           if (backpackDef?.droppable) updates.equippedBackpack = null;
         }
-        if (state.equippedArmor) {
-          const armorDef = ITEM_REGISTRY[state.equippedArmor];
-          if (armorDef?.droppable) {
-            updates.equippedArmor = null;
-            updates.maxHealth = PLAYER_STATS.health;
-            updates.health = Math.min(state.health, PLAYER_STATS.health);
-          }
+        if (state.equippedArmor && ITEM_REGISTRY[state.equippedArmor]?.droppable) {
+          updates.equippedArmor = null;
+        }
+        if (state.equippedShoes && ITEM_REGISTRY[state.equippedShoes]?.droppable) {
+          updates.equippedShoes = null;
         }
         set(updates as any);
+        // Losing gear can lower the HP ceiling; recompute from whatever is still worn.
+        const maxHealth = get().getPlayerMaxHealth();
+        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
       },
 
       resetInventoryDev: () => {
@@ -406,6 +424,7 @@ export const gameStore = createStore<GameState>()(
           inventory: DEFAULT_GAME_STATE.inventory,
           equippedSlots: DEFAULT_GAME_STATE.equippedSlots,
           equippedArmor: DEFAULT_GAME_STATE.equippedArmor,
+          equippedShoes: DEFAULT_GAME_STATE.equippedShoes,
           equippedBackpack: DEFAULT_GAME_STATE.equippedBackpack,
           maxHealth: DEFAULT_GAME_STATE.maxHealth,
         });
@@ -435,12 +454,33 @@ export const gameStore = createStore<GameState>()(
 
       equipArmor: (itemId) => {
         const def = ITEM_REGISTRY[itemId];
-        if (!def?.metadata?._equipType) return;
+        if (def?.metadata?._equipType !== EquipType.ARMOR) return;
         const state = get();
         // Commit the armor first so `getPlayerMaxHealth` sees it, then resize max HP from
         // the newly worn armor. Current health is only ever clamped down, never topped up,
         // so swapping into roomier armor doesn't act as a free heal.
         set({ equippedArmor: itemId } as any);
+        const maxHealth = get().getPlayerMaxHealth();
+        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
+      },
+
+      /**
+       * Equips footwear into the shoe slot. Separate from `equipArmor` so a pair of boots
+       * can't displace body armor (and vice versa); the two slots stack.
+       */
+      equipShoes: (itemId) => {
+        const def = ITEM_REGISTRY[itemId];
+        if (def?.metadata?._equipType !== EquipType.BOOTS) return;
+        const state = get();
+        set({ equippedShoes: itemId } as any);
+        const maxHealth = get().getPlayerMaxHealth();
+        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
+      },
+
+      unequipShoes: () => {
+        const state = get();
+        if (!state.equippedShoes) return;
+        set({ equippedShoes: null } as any);
         const maxHealth = get().getPlayerMaxHealth();
         set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
       },
@@ -521,15 +561,17 @@ export const gameStore = createStore<GameState>()(
       },
 
       /**
-       * The multiplier the worn armor applies to a stat, or 1 when nothing relevant is
-       * worn. Armor whose item has fallen out of the inventory counts as unequipped —
-       * the same rule the HUD and the armor sprite sync already use.
+       * The combined multiplier the worn gear applies to a stat, or 1 when nothing
+       * relevant is worn. The armor and shoe slots stack multiplicatively. Gear whose item
+       * has fallen out of the inventory counts as unequipped — the same rule the HUD and
+       * the armor sprite sync already use.
        */
       getArmorMultiplier: (stat) => {
         const state = get();
-        if (!state.equippedArmor) return NEUTRAL_MULTIPLIER;
-        if (!state.inventory.some((s) => s.itemId === state.equippedArmor)) return NEUTRAL_MULTIPLIER;
-        return getStatMultiplier(state.equippedArmor, stat);
+        return wornGear(state).reduce(
+          (product, itemId) => product * getStatMultiplier(itemId, stat),
+          NEUTRAL_MULTIPLIER,
+        );
       },
 
       getEquippedDamage: () => {
@@ -547,24 +589,22 @@ export const gameStore = createStore<GameState>()(
 
       getPlayerSpeed: () => {
         const state = get();
-        // One armor slot holds both armor and boots today, so this is a single lookup;
-        // it reads as a product so a future dedicated boots slot is just a second factor.
         return PLAYER_STATS.speed * state.getArmorMultiplier(StatMultiplier.SPEED);
       },
 
       /**
-       * Max HP from the worn armor: the health multiplier applied to the base, plus any
+       * Max HP from the worn gear: the health multiplier applied to the base, plus any
        * legacy flat `healthBoost` on top. Both are supported because `healthBoost` was
        * the original spelling and may still sit in a persisted save's armor.
        */
       getPlayerMaxHealth: () => {
         const state = get();
         const scaled = PLAYER_STATS.health * state.getArmorMultiplier(StatMultiplier.HEALTH);
-        const worn = state.equippedArmor
-          && state.inventory.some((s) => s.itemId === state.equippedArmor)
-          ? ITEM_REGISTRY[state.equippedArmor]
-          : null;
-        return Math.round(scaled + (worn?.metadata?.healthBoost ?? 0));
+        const boost = wornGear(state).reduce(
+          (sum, itemId) => sum + (ITEM_REGISTRY[itemId]?.metadata?.healthBoost ?? 0),
+          0,
+        );
+        return Math.round(scaled + boost);
       },
 
       markLocationVisited: (mapId) => {

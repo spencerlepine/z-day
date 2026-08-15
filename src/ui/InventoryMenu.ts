@@ -8,14 +8,14 @@
  * slot-scroll keys (Q/E), which do nothing else:
  *  - INVENTORY: the item grid, item detail panel, and the weapon slot bar
  *  - PLAYER: the player portrait (reflecting worn armor), stat/health bars, and the
- *    equipment slot bar — the armor and backpack slots side by side
+ *    equipment slot bar — the armor, shoe, and backpack slots side by side
  *
  * Exactly one cursor context is live at a time:
  *  - INVENTORY tab: the grid cursor (arrow keys) — the weapon slot bar is display-only
  *  - INVENTORY tab, select mode: the weapon slot bar; the grid is greyed out and frozen
- *  - PLAYER tab: the gear slot cursor (arrow keys) across armor and backpack
+ *  - PLAYER tab: the gear slot cursor (arrow keys) across armor, shoes, and backpack
  *
- * Equipping routes by the item's `_equipType`. Armor and backpacks equip in a single confirm
+ * Equipping routes by the item's `_equipType`. Gear equips in a single confirm
  * press and jump to the PLAYER tab. Everything else is a two-press action: confirm on the
  * grid enters select mode, arrows pick the weapon slot, and a second confirm equips there
  * (BACK cancels — see `tryCancelSelectMode`). Confirming on an empty grid cell enters select
@@ -55,8 +55,11 @@ const TABS: readonly { tab: InventoryTab; label: string }[] = [
   { tab: InventoryTab.PLAYER, label: 'Player' },
 ];
 
-/** The gear slots on the player tab, in cursor order left to right. */
-const EQUIPMENT_SLOTS = [EquipType.ARMOR, EquipType.BACKPACK] as const;
+/**
+ * The gear slots on the player tab, in cursor order left to right. One entry per
+ * `EquipType`, so an item's `_equipType` *is* its slot — see `getEquipSlot`.
+ */
+const EQUIPMENT_SLOTS = [EquipType.ARMOR, EquipType.BOOTS, EquipType.BACKPACK] as const;
 
 /** Sound played when the active tab changes. */
 const PAGE_SCROLL_SOUND = '/sfx/manually-added/ui/page-scroll.wav';
@@ -128,13 +131,26 @@ const DEFAULT_RARITY_TEXT_COLOR = '#aaa';
 const DEFAULT_CONSUME_SOUND = '/sfx/manually-added/items/bottle-drink.wav';
 
 /**
- * Which gear slot an item equips into, or null for a weapon-slot item. Gear is marked
- * by `_equipType`; boots have no slot of their own yet and fall in with armor.
+ * Which gear slot an item equips into, or null for a weapon-slot item. Gear is marked by
+ * `_equipType`, and every equip type has its own slot — body armor can't land in the shoe
+ * slot and footwear can't displace armor.
  */
 function getEquipSlot(itemId: string): typeof EQUIPMENT_SLOTS[number] | null {
   const equipType = ITEM_REGISTRY[itemId]?.metadata?._equipType;
   if (!equipType) return null;
-  return equipType === EquipType.BACKPACK ? EquipType.BACKPACK : EquipType.ARMOR;
+  return EQUIPMENT_SLOTS.find((slot) => slot === equipType) ?? null;
+}
+
+/** The item worn in a gear slot, or null when it's empty. */
+function equippedInSlot(
+  state: ReturnType<typeof gameStore.getState>,
+  slot: typeof EQUIPMENT_SLOTS[number],
+): string | null {
+  switch (slot) {
+    case EquipType.ARMOR: return state.equippedArmor;
+    case EquipType.BOOTS: return state.equippedShoes;
+    case EquipType.BACKPACK: return state.equippedBackpack;
+  }
 }
 
 export class InventoryMenu {
@@ -255,8 +271,9 @@ export class InventoryMenu {
    */
   private unequipHighlightedGear() {
     const state = gameStore.getState();
-    if (EQUIPMENT_SLOTS[this.equipCursor] === EquipType.BACKPACK) {
-      if (!state.equippedBackpack) return;
+    const slot = EQUIPMENT_SLOTS[this.equipCursor];
+    if (!equippedInSlot(state, slot)) return;
+    if (slot === EquipType.BACKPACK) {
       const evicted = state.unequipBackpack();
       if (!evicted) return;
       if (evicted.length > 0) {
@@ -265,8 +282,10 @@ export class InventoryMenu {
       }
       this.cleanEquippedSlots();
       debugRuntime.log(`[DEBUG] inventory unequip backpack (evicted:${evicted.length})`);
+    } else if (slot === EquipType.BOOTS) {
+      state.unequipShoes();
+      debugRuntime.log('[DEBUG] inventory unequip shoes');
     } else {
-      if (!state.equippedArmor) return;
       state.unequipArmor();
       debugRuntime.log('[DEBUG] inventory unequip armor');
     }
@@ -387,6 +406,9 @@ export class InventoryMenu {
                 this.cleanEquippedSlots();
               }
               debugRuntime.log(`[DEBUG] inventory equip backpack: ${slot.itemId} (evicted:${evicted.length})`);
+            } else if (equipSlot === EquipType.BOOTS) {
+              state.equipShoes(slot.itemId);
+              debugRuntime.log(`[DEBUG] inventory equip shoes: ${slot.itemId}`);
             } else {
               state.equipArmor(slot.itemId);
               debugRuntime.log(`[DEBUG] inventory equip armor: ${slot.itemId}`);
@@ -548,6 +570,9 @@ export class InventoryMenu {
     if (state.equippedArmor && !state.inventory.some((s) => s.itemId === state.equippedArmor)) {
       gameStore.getState().unequipArmor();
     }
+    if (state.equippedShoes && !state.inventory.some((s) => s.itemId === state.equippedShoes)) {
+      gameStore.getState().unequipShoes();
+    }
     /*
      * A dropped backpack is gone whether or not capacity allows it, so this clears the
      * slot directly rather than going through the guarded unequipBackpack action.
@@ -608,16 +633,15 @@ export class InventoryMenu {
     };
 
     /*
-     * The armor and backpack slots sit side by side in the bottom row, mirroring the weapon
-     * slot bar on the inventory tab — they are a slot bar, not a stat, so they live outside
-     * the stats panel.
+     * The armor, shoe, and backpack slots sit side by side in the bottom row, mirroring the
+     * weapon slot bar on the inventory tab — they are a slot bar, not a stat, so they live
+     * outside the stats panel. The shoe slot reuses the armor silhouette for now.
      */
     let gearHtml = '<div class="inv-slots-panel">';
     EQUIPMENT_SLOTS.forEach((gearSlot, i) => {
-      const isBackpack = gearSlot === EquipType.BACKPACK;
-      const equipped = isBackpack ? state.equippedBackpack : equippedArmor;
+      const equipped = equippedInSlot(state, gearSlot);
       const cls = `inv-slot-entry gear-slot${this.equipCursor === i ? ' active' : ''}`;
-      const silhouette = isBackpack ? 'backpack-silhouette' : 'armor-silhouette';
+      const silhouette = gearSlot === EquipType.BACKPACK ? 'backpack-silhouette' : 'armor-silhouette';
       const inner = equipped
         ? `<div class="item-icon small">${spriteIconHtml(ITEM_REGISTRY[equipped]?.sprite || '')}</div>`
         : `<div class="${silhouette}"></div>`;
@@ -626,9 +650,7 @@ export class InventoryMenu {
     gearHtml += '</div>';
 
     // Unequip is only offered when the highlighted gear slot actually holds something.
-    const highlightedGear = EQUIPMENT_SLOTS[this.equipCursor] === EquipType.BACKPACK
-      ? state.equippedBackpack
-      : equippedArmor;
+    const highlightedGear = equippedInSlot(state, EQUIPMENT_SLOTS[this.equipCursor]);
     const gearHints = this.hintList([
       ...(highlightedGear ? [`[${getKeyForAction(Action.ATTACK)}] Unequip`] : []),
       ...this.globalHintLines(),

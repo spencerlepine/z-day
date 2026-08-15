@@ -11,10 +11,10 @@
  * A single bubble is shown at a time — a new message replaces the current one rather
  * than stacking into an unreadable pile.
  */
-import { Container, Graphics, Text, TextStyle } from 'pixi.js';
-import { viewport } from './ViewportSystem';
+import { Container, Graphics } from 'pixi.js';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
+import { createWorldText, WorldTextSize, worldTextStyle } from '../ui/game-text';
 
 /** Gap in world pixels between the player's sprite top and the bubble's tail tip. */
 const HEAD_GAP = 1;
@@ -26,21 +26,16 @@ const TAIL_WIDTH = 6;
 const TAIL_HEIGHT = 4;
 const CORNER_RADIUS = 3;
 
-/** Shared text style for the bubble message. */
-const BUBBLE_TEXT_STYLE = new TextStyle({
-  fontFamily: 'monospace',
-  fontSize: 7,
-  fontWeight: 'bold',
-  fill: '#000000',
-});
-
 /**
- * The bubble lives inside the zoomed world container, so a bitmap rasterized at
- * resolution 1 gets stretched and turns mushy. Rendering at the world zoom (times the
- * display density) makes the glyphs land on real device pixels instead of being upscaled —
- * same reasoning as lootLabelResolution in ItemSystem, and read live for the same reason.
+ * Shared text style for the bubble message. Outline off — the text sits on the bubble's
+ * opaque white fill, so it reads as dark-on-light without one.
  */
-const bubbleTextResolution = () => viewport.scale * (window.devicePixelRatio || 1);
+const BUBBLE_TEXT_STYLE = worldTextStyle({
+  size: WorldTextSize.SMALL,
+  fill: '#000000',
+  bold: true,
+  outline: false,
+});
 
 /** Seconds of the bubble's lifetime spent fading out at the end. */
 const FADE_DURATION = 0.25;
@@ -68,11 +63,7 @@ export class SpeechBubbleSystem {
 
     this.clear();
 
-    const text = new Text({
-      text: message,
-      style: BUBBLE_TEXT_STYLE,
-      resolution: bubbleTextResolution(),
-    });
+    const text = createWorldText(message, BUBBLE_TEXT_STYLE);
     text.x = PADDING_X;
     text.y = PADDING_Y;
 

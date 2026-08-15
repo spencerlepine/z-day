@@ -613,7 +613,7 @@ Proximity interactions converge on the `CONSUME` (W) press, and the **priority o
 resolved in `src/ui/HudSlotBar.ts`**, not by each system independently:
 
 ```
-loot pickup  →  tame dog  →  consume item
+loot pickup  →  tame dog  →  enter build mode  →  consume item
 ```
 
 That order matters because one item can be valid for several actions (a bone is both

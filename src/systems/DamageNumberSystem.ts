@@ -1,4 +1,13 @@
-import { Container, Text, TextStyle } from 'pixi.js';
+import { Container, Text } from 'pixi.js';
+import { createWorldText, WorldTextSize, worldTextStyle } from '../ui/game-text';
+
+/**
+ * One style per flavour, built once. These used to be allocated per spawn, which meant a
+ * fresh TextStyle for every hit landed in a fight.
+ */
+const CRIT_STYLE = worldTextStyle({ size: WorldTextSize.LARGE, fill: '#ffcc00', bold: true });
+const PLAYER_STYLE = worldTextStyle({ fill: '#ff4444' });
+const ENEMY_STYLE = worldTextStyle({ fill: '#ffffff' });
 
 interface DamageNumber {
   text: Text;
@@ -33,14 +42,11 @@ export class DamageNumberSystem {
   }
 
   private spawn(x: number, y: number, damage: number, isCrit: boolean, isPlayer = false) {
-    const style = new TextStyle({
-      fontFamily: 'monospace',
-      fontSize: isCrit ? 10 : 8,
-      fontWeight: isCrit ? 'bold' : 'normal',
-      fill: isCrit ? '#ffcc00' : isPlayer ? '#ff4444' : '#ffffff',
-      stroke: { color: '#000000', width: 2 },
-    });
-    const text = new Text({ text: `${damage}`, style });
+    const style = isCrit ? CRIT_STYLE : isPlayer ? PLAYER_STYLE : ENEMY_STYLE;
+    // createWorldText, not `new Text`, so the glyphs are rasterized for the current camera
+    // zoom — these numbers live in the zoomed world container and were the one world-space
+    // pop-up still being drawn at resolution 1 and upscaled into a blur.
+    const text = createWorldText(`${damage}`, style);
     text.anchor.set(0.5, 1);
     text.x = x + (Math.random() - 0.5) * 6;
     text.y = y - 4;

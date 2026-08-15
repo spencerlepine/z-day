@@ -26,6 +26,7 @@ import { Camera } from './components/Camera';
 import { CollisionWorld } from './components/CollisionWorld';
 import { GamepadInput } from './components/GamepadInput';
 import { Action, Input, InputMode, installInputSourceTracking } from './components/Input';
+import { loadGameFont } from './ui/game-text';
 import { HudSlotBar } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { MapMenu } from './ui/MapMenu';
@@ -40,6 +41,7 @@ import { screenManager, ScreenId } from './ui/ScreenManager';
 import { TitleScreenUI } from './ui/TitleScreenUI';
 import { LoadGameUI } from './ui/LoadGameUI';
 import { GuideUI } from './ui/GuideUI';
+import { CreditsUI } from './ui/CreditsUI';
 import { SettingsUI } from './ui/SettingsUI';
 import { PauseUI, PauseAction } from './ui/PauseUI';
 import { DeathUI } from './ui/DeathUI';
@@ -91,6 +93,7 @@ async function requestPersistentStorage() {
 const titleScreen = new TitleScreenUI();
 const loadGameScreen = new LoadGameUI();
 const guideScreen = new GuideUI();
+const creditsScreen = new CreditsUI();
 const settingsScreen = new SettingsUI();
 const pauseUI = new PauseUI();
 const deathUI = new DeathUI();
@@ -98,6 +101,7 @@ const deathUI = new DeathUI();
 screenManager.register(titleScreen);
 screenManager.register(loadGameScreen);
 screenManager.register(guideScreen);
+screenManager.register(creditsScreen);
 screenManager.register(settingsScreen);
 screenManager.register(pauseUI);
 screenManager.register(deathUI);
@@ -175,6 +179,11 @@ async function bootGame() {
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
   const renderer = new RenderSystem();
   await renderer.init(canvas);
+
+  // Before anything can create a PixiJS Text. Pixi rasterizes a Text once, at construction,
+  // with whatever font resolves at that moment — a damage number spawned before the pixel
+  // font arrives would be permanently baked in the monospace fallback.
+  await loadGameFont();
 
   const tilesetSystem = new TilesetSystem();
   await tilesetSystem.loadRegistry('/sprites/world/map-tiles/tilesets.json');
@@ -329,6 +338,8 @@ async function bootGame() {
   await bloodSystem.init();
   throwableSystem.setInteractableSystem(interactableSystem);
   throwableSystem.setCamera(camera);
+  // Lets a blast cook off placed fuel cans, which chain into further blasts.
+  throwableSystem.setPlacingSystem(placingSystem);
   enemySystem.setBloodSystem(bloodSystem);
   enemySystem.setThrowableSystem(throwableSystem);
   placingSystem.setBloodSystem(bloodSystem);
@@ -353,6 +364,7 @@ async function bootGame() {
   const hudSlotBar = new HudSlotBar(input, soundSystem);
   hudSlotBar.setItemSystem(itemSystem);
   hudSlotBar.setDogSystem(dogSystem);
+  hudSlotBar.setPlacingSystem(placingSystem);
   const inventoryMenu = new InventoryMenu(input, soundSystem);
   inventoryMenu.setOnDrop((drops) => {
     const pos = gameStore.getState().playerPosition;
@@ -538,7 +550,7 @@ async function bootGame() {
     collisionWorld.refresh();
     // If we're on a non-game screen, keep the loop alive but skip everything
     const activeScreen = screenManager.getActive();
-    if (activeScreen === ScreenId.TITLE || activeScreen === ScreenId.LOAD_GAME || activeScreen === ScreenId.GUIDE || activeScreen === ScreenId.SETTINGS) {
+    if (activeScreen === ScreenId.TITLE || activeScreen === ScreenId.LOAD_GAME || activeScreen === ScreenId.GUIDE || activeScreen === ScreenId.CREDITS || activeScreen === ScreenId.SETTINGS) {
       lastTime = now;
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
@@ -661,7 +673,9 @@ async function bootGame() {
       debugRuntime.log('[DEBUG] screen: gameplay → inventory');
     }
 
-    if (inventoryOpen && input.justPressed(Action.BACK)) {
+    // The menu claims the Back press while it's mid-equip, so cancelling a slot selection
+    // doesn't also tear the whole inventory down.
+    if (inventoryOpen && input.justPressed(Action.BACK) && !inventoryMenu.tryCancelSelectMode()) {
       inventoryOpen = false;
       soundSystem.play(INVENTORY_CLOSE_SOUND);
       input.setMode(InputMode.GAMEPLAY);

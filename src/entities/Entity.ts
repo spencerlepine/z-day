@@ -26,9 +26,10 @@
  * single source of truth for the one entity that gets persisted. Don't convert these
  * back to plain fields.
  */
-import { ColorMatrixFilter, Graphics, Sprite } from 'pixi.js';
+import { Graphics, Sprite } from 'pixi.js';
 import { AABB } from '../components/Physics';
 import { HEALTH_BAR_VISIBLE_DURATION } from '../constants';
+import { HitFlash, HitFlashColor } from '../components/HitFlash';
 import { Direction } from './Direction';
 
 /** The four hitbox numbers every entity type declares in its stat block. */
@@ -39,21 +40,6 @@ export interface HitboxSpec {
   hitboxOffsetX: number;
   hitboxOffsetY: number;
 }
-
-/** Seconds the white hit-flash stays on after taking damage. */
-const HIT_FLASH_DURATION = 0.05;
-
-/**
- * ColorMatrix that outputs solid white while preserving alpha — the hit flash. Shared
- * across all entities because a filter with a constant matrix holds no per-entity state,
- * and one instance lets Pixi batch the flashing sprites together.
- */
-const HIT_FLASH_MATRIX: ColorMatrixFilter['matrix'] = [
-  0, 0, 0, 0, 1,
-  0, 0, 0, 0, 1,
-  0, 0, 0, 0, 1,
-  0, 0, 0, 1, 0,
-];
 
 /**
  * Not marked `abstract` even though nothing should construct one directly: TypeScript
@@ -171,8 +157,11 @@ export class CombatEntity extends Entity {
   healthBarTimer = 0;
   healthBar!: Graphics;
 
-  protected flashTimer = 0;
-  private hitFlashFilter = new ColorMatrixFilter();
+  /**
+   * White, because this is what the *enemy* flashes. The player flashes red, driven by
+   * `PlayerSystem` rather than from here — see `takeDamage` below for why.
+   */
+  protected hitFlash = new HitFlash(HitFlashColor.WHITE);
 
   constructor(id: string, x: number, y: number, hitbox: HitboxSpec, maxHealth: number) {
     super(id, x, y, hitbox);
@@ -202,21 +191,13 @@ export class CombatEntity extends Entity {
   takeDamage(amount: number): boolean {
     this.health -= amount;
     this.healthBarTimer = HEALTH_BAR_VISIBLE_DURATION;
-    this.flashTimer = HIT_FLASH_DURATION;
+    this.hitFlash.trigger();
     return this.isDead;
   }
 
-  /** Ticks the hit-flash timer and toggles the white flash filter on the sprite. */
+  /** Ticks the hit-flash timer and toggles the flash filter on the sprite. */
   updateFlash(dt: number): void {
-    if (this.flashTimer > 0) {
-      this.flashTimer -= dt;
-      if (!this.sprite.filters || !(this.sprite.filters as unknown[]).includes(this.hitFlashFilter)) {
-        this.hitFlashFilter.matrix = HIT_FLASH_MATRIX;
-        this.sprite.filters = [this.hitFlashFilter];
-      }
-    } else if (this.sprite.filters && (this.sprite.filters as unknown[]).length > 0) {
-      this.sprite.filters = [];
-    }
+    this.hitFlash.update(dt, this.sprite);
   }
 }
 

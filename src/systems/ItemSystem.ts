@@ -14,11 +14,11 @@
  * Sprite loading is lazy: an item spawns with whatever texture is already cached
  * (falling back to a white square) and swaps in the real one when it resolves.
  */
-import { Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { CollisionWorld } from '../components/CollisionWorld';
 import { Action, Input } from '../components/Input';
 import { debugRuntime, TILE_SIZE } from '../constants';
-import { viewport } from './ViewportSystem';
+import { createWorldText, WorldTextSize, worldTextStyle } from '../ui/game-text';
 import { Enemy } from '../entities/Enemy';
 import { GroundItem } from '../entities/GroundItem';
 import { ITEM_REGISTRY, resolveLoot } from '../entities/ItemRegistry';
@@ -58,22 +58,7 @@ const LOOT_GLOW_RADIUS = 4;
 const LOOT_GLOW_COLOR = 0xffffff;
 
 /** Shared text style for the floating loot name labels. */
-const LOOT_LABEL_STYLE = new TextStyle({
-  fontFamily: 'monospace',
-  fontSize: 6,
-  fill: '#ffffff',
-  stroke: { color: '#000000', width: 1 },
-});
-
-/**
- * Labels live inside the zoomed world container, so a bitmap rasterized at resolution 1
- * gets stretched and turns mushy. Rendering at the world zoom (times the display density)
- * makes the glyphs land on real device pixels instead of being upscaled.
- *
- * Read at label-creation time rather than module load because the zoom is viewport-derived
- * and changes on resize; a captured constant would rasterize for the wrong zoom.
- */
-const lootLabelResolution = () => viewport.scale * (window.devicePixelRatio || 1);
+const LOOT_LABEL_STYLE = worldTextStyle({ size: WorldTextSize.SMALL });
 
 /**
  * Drop scatter tuning. The first attempt fans drops out at `angleStep` radians apart
@@ -371,11 +356,7 @@ export class ItemSystem {
 
     // Floating white name label, anchored just above and to the right of the item.
     const def = ITEM_REGISTRY[itemId];
-    const label = new Text({
-      text: def?.name ?? itemId,
-      style: LOOT_LABEL_STYLE,
-      resolution: lootLabelResolution(),
-    });
+    const label = createWorldText(def?.name ?? itemId, LOOT_LABEL_STYLE);
     label.anchor.set(0, 1);
     this.labelLayer.addChild(label);
 

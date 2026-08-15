@@ -1,10 +1,10 @@
 /**
  * PlacingSystem — placement mode UI, placed-object registry, colliders, and damage ticking.
  *
- * Placing mode activates automatically when the player scrolls to a slot holding a
- * placeable item, and exits when they scroll away, press back, or combat starts.
- * D-pad moves the placement cursor; the attack key confirms a placement (consuming 1
- * item) or picks a placed object back up.
+ * Placing mode is entered with the use key while a placeable item is in the active slot,
+ * and exits when they scroll away, press back, or combat starts. D-pad moves the
+ * placement cursor; the attack key confirms a placement (consuming 1 item) or picks a
+ * placed object back up.
  *
  * Placed objects act as solid colliders and deal proximity damage once per second to
  * the player and any enemy overlapping their slightly-expanded footprint — barbwire
@@ -29,8 +29,13 @@ import { showWarningPopup } from '../ui/HudSlotBar';
 /** Furthest the placement cursor can be moved from the player, in tiles per axis. */
 const MAX_PLACE_RANGE = 5;
 
-/** Damage a placed object deals per tick to anything overlapping it. */
-const PROXIMITY_DAMAGE = 5;
+/**
+ * How close (tiles per axis) a reclaimable object must be for it to open build mode on its
+ * own. Deliberately much tighter than `MAX_PLACE_RANGE`: the cursor may *reach* five tiles
+ * out, but offering `(W) to build` from that far away means the prompt follows the player
+ * around half a room and steals the use press from everything else.
+ */
+const RETRIEVE_ENTRY_RANGE = 1;
 
 /** Seconds between proximity damage ticks. */
 const DAMAGE_TICK_INTERVAL = 1.0;
@@ -48,6 +53,14 @@ const HIGHLIGHT_STROKE_WIDTH = 0.5;
 
 /** Inset (px) of the "blocked" X mark from the highlighted tile's edges. */
 const BLOCKED_MARK_INSET = 3;
+
+/** A cook-off owed by a container that a blast just consumed. Radius is in pixels. */
+export interface ChainBlast {
+  x: number;
+  y: number;
+  radius: number;
+  damage: number;
+}
 
 const PLACE_SOUND = '/sfx/manually-added/world/place-object.wav';
 const PROXIMITY_HURT_SOUND = '/sfx/manually-added/voice/human/injured-3.wav';
@@ -71,7 +84,6 @@ export class PlacingSystem {
   private collidersDirty = true;
   private damageTimer = 0;
   private textureCache = new Map<string, Texture>();
-  private lastActiveSlot = -1;
 
   constructor(
     worldContainer: Container,
@@ -103,11 +115,11 @@ export class PlacingSystem {
     return this.placingActive;
   }
 
-  /** Whether the placement cursor is over an existing placed object (for Remove hint). */
+  /** Whether the cursor is over an object that can be reclaimed (for the Remove hint). */
   isCursorOnExisting(): boolean {
     if (!this.placingActive) return false;
     const target = this.getTargetTile();
-    return this.hasPlacedObjectAt(target.tileX, target.tileY);
+    return this.getRetrievableAt(target.tileX, target.tileY) !== null;
   }
 
   /**
@@ -158,6 +170,80 @@ export class PlacingSystem {
     return null;
   }
 
+  /**
+   * Consumes every placed container inside a blast and reports the cook-off blasts it owes.
+   *
+   * Each container is deleted from the store and the world *before* any of the returned
+   * blasts are applied, and that ordering is the whole "detonates once" guarantee: a
+   * container already swept up can't be found by a second sweep, so two grenades landing
+   * half a second apart set a can off once, and one grenade catching two cans produces
+   * exactly `Grenade1 -> Can1, Can2` — never `Can1 -> Can2` on top of it. Cans outside
+   * this blast but inside a cook-off's own radius still chain, because the caller feeds
+   * each returned blast back through here.
+   */
+  detonateInBlast(x: number, y: number, radius: number): ChainBlast[] {
+    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
+    const blasts: ChainBlast[] = [];
+
+    for (const obj of objects) {
+      const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
+      if (!meta?._chainBlastRadius) continue;
+
+      const cx = obj.tileX * TILE_SIZE + TILE_SIZE / 2;
+      const cy = obj.tileY * TILE_SIZE + TILE_SIZE / 2;
+      const dx = cx - x;
+      const dy = cy - y;
+      if (Math.sqrt(dx * dx + dy * dy) > radius) continue;
+
+      gameStore.getState().removeObject(this.currentMapId, obj.tileX, obj.tileY);
+      this.removeSpriteAt(obj.tileX, obj.tileY);
+      this.collidersDirty = true;
+
+      blasts.push({
+        x: cx,
+        y: cy,
+        radius: meta._chainBlastRadius * TILE_SIZE,
+        damage: meta._chainBlastDamage ?? 0,
+      });
+    }
+
+    return blasts;
+  }
+
+  /**
+   * Claims the shootable container a bullet just struck, if any, and returns the blast it
+   * owes. Only containers declaring `_shootable` respond, so gunfire still passes through a
+   * fuel can without setting it off.
+   *
+   * The hit box is the same `_placedThrowableHitbox` a grenade bumps against — one declared
+   * size for "the part of this object something can strike", rather than a second number
+   * that could drift from it. Claiming removes it immediately, exactly like a cook-off, so
+   * a burst of fire can't detonate the same tank twice.
+   */
+  claimShootableAt(x: number, y: number): ChainBlast | null {
+    for (const obj of gameStore.getState().getPlacedObjectsForMap(this.currentMapId)) {
+      const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
+      if (!meta?._shootable || !meta._chainBlastRadius) continue;
+
+      const size = meta._placedThrowableHitbox ?? TILE_SIZE;
+      const left = obj.tileX * TILE_SIZE + (TILE_SIZE - size) / 2;
+      const top = obj.tileY * TILE_SIZE + (TILE_SIZE - size) / 2;
+      if (x < left || x > left + size || y < top || y > top + size) continue;
+
+      gameStore.getState().removeObject(this.currentMapId, obj.tileX, obj.tileY);
+      this.removeSpriteAt(obj.tileX, obj.tileY);
+      this.collidersDirty = true;
+
+      return {
+        x: obj.tileX * TILE_SIZE + TILE_SIZE / 2,
+        y: obj.tileY * TILE_SIZE + TILE_SIZE / 2,
+        radius: meta._chainBlastRadius * TILE_SIZE,
+        damage: meta._chainBlastDamage ?? 0,
+      };
+    }
+    return null;
+  }
+
   /** Recreates a map's persisted placed objects on entry. */
   spawnForChunk(mapId: string) {
     this.clearAll();
@@ -183,10 +269,15 @@ export class PlacingSystem {
     this.cachedColliders = [];
   }
 
-  /** One solid box per placed object; rebuilt only after a placement or pickup. */
+  /**
+   * One solid box per placed object that declares `_placedSolid`; rebuilt only after a
+   * placement or pickup. Objects without it contribute no collider at all, so a fuel can
+   * doesn't stop bullets, throwables, or bodies.
+   */
   getColliders(): AABB[] {
     if (!this.collidersDirty) return this.cachedColliders;
-    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
+    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId)
+      .filter((obj) => ITEM_REGISTRY[obj.itemId]?.metadata?._placedSolid);
     this.cachedColliders = objects.map((obj) => ({
       x: obj.tileX * TILE_SIZE,
       y: obj.tileY * TILE_SIZE,
@@ -198,73 +289,134 @@ export class PlacingSystem {
   }
 
   /**
-   * Ticks proximity damage, then drives placement mode. Mode is entered on a slot
-   * change to a placeable item and force-exited if combat starts, so the player can't
-   * build while under attack.
+   * True when a use press would open build mode: a placeable item is held, combat is
+   * quiet, and nothing nearer wants the press. Drives the `(W) to build` hint, so the
+   * prompt never advertises an entry that would be refused.
+   */
+  canEnterBuildMode(): boolean {
+    if (this.placingActive) return false;
+    if (!this.hasPlaceableEquipped() && !this.hasRetrievableInRange()) return false;
+    if (this.enemySystem?.isInCombat()) return false;
+    // An interactable in reach owns the use press (it reads CONSUME itself), so opening
+    // build mode from the same press would fire both.
+    if (this.interactableSystem.getPlayerProximityHint()) return false;
+    return true;
+  }
+
+  /**
+   * Claims a use press to open build mode. Returns whether the press was claimed —
+   * including while build mode is already open, since this system reads its own keys and
+   * the press must not fall through to consuming the held item.
+   */
+  tryEnterBuildMode(): boolean {
+    if (this.placingActive) return true;
+    if (!this.input.justPressed(Action.CONSUME)) return false;
+    if (!this.hasPlaceableEquipped() && !this.hasRetrievableInRange()) return false;
+    if (this.interactableSystem.getPlayerProximityHint()) return false;
+
+    if (this.enemySystem?.isInCombat()) {
+      showWarningPopup('In combat, cannot build!');
+      return true;
+    }
+
+    this.enterPlacingMode();
+    return true;
+  }
+
+  /**
+   * Colliders as a *thrown object* sees them: everything solid, plus the small
+   * `_placedThrowableHitbox` box of things that only stop throwables. Not cached — this is
+   * queried a handful of times per throw rather than every frame like `getColliders`.
+   */
+  getThrowableColliders(): AABB[] {
+    const boxes = [...this.getColliders()];
+
+    for (const obj of gameStore.getState().getPlacedObjectsForMap(this.currentMapId)) {
+      const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
+      const size = meta?._placedThrowableHitbox;
+      // Anything already solid contributed a full-tile box above.
+      if (!size || meta?._placedSolid) continue;
+      boxes.push({
+        x: obj.tileX * TILE_SIZE + (TILE_SIZE - size) / 2,
+        y: obj.tileY * TILE_SIZE + (TILE_SIZE - size) / 2,
+        width: size,
+        height: size,
+      });
+    }
+
+    return boxes;
+  }
+
+  /**
+   * Ticks proximity damage, then drives placement mode. Mode is opened by
+   * `tryEnterBuildMode` and force-exited if combat starts, so the player can't build
+   * while under attack.
    */
   update(dt: number) {
     this.tickDamage(dt);
 
-    const state = gameStore.getState();
-    const slotChanged = state.activeSlotIndex !== this.lastActiveSlot;
-    this.lastActiveSlot = state.activeSlotIndex;
-
-    const inCombat = this.enemySystem?.isInCombat() ?? false;
-
-    if (this.placingActive && inCombat) {
-      this.exitPlacingMode();
-      showWarningPopup('In combat, cannot place!');
-      return;
-    }
-
-    if (this.placingActive && !this.shouldEnterPlacingMode()) {
-      this.exitPlacingMode();
-      return;
-    }
-
-    if (!this.placingActive && slotChanged && this.shouldEnterPlacingMode()) {
-      if (inCombat) {
-        showWarningPopup('In combat, cannot place!');
-      } else {
-        this.enterPlacingMode();
-      }
-    }
-
     if (!this.placingActive) return;
+
+    if (this.enemySystem?.isInCombat()) {
+      this.exitPlacingMode();
+      showWarningPopup('In combat, cannot build!');
+      return;
+    }
+
+    // Running out of stock deliberately does not close the mode — otherwise spending the
+    // last barbwire would kick the player out before they could reclaim any of it. The
+    // mode only ends once there is nothing left to place *and* nothing left to reclaim.
+    if (!this.isPlaceableInActiveSlot() && !this.hasRetrievableInRange()) {
+      this.exitPlacingMode();
+      return;
+    }
 
     if (this.input.justPressed(Action.UP)) this.moveCursor(0, -1);
     else if (this.input.justPressed(Action.DOWN)) this.moveCursor(0, 1);
     else if (this.input.justPressed(Action.LEFT)) this.moveCursor(-1, 0);
     else if (this.input.justPressed(Action.RIGHT)) this.moveCursor(1, 0);
 
-    if (this.input.justPressed(Action.BACK)) {
+    // MISC, not BACK: the gameplay key map binds KeyX to MISC (a roll), so a BACK check
+    // here never fires and the mode had no exit key. Rolling is suppressed while build
+    // mode owns input, so the two uses can't collide.
+    if (this.input.justPressed(Action.MISC)) {
       this.exitPlacingMode();
       return;
     }
 
     const target = this.getTargetTile();
-    const valid = this.isTileOpen(target.tileX, target.tileY);
-    const hasExisting = this.hasPlacedObjectAt(target.tileX, target.tileY);
+    const occupied = this.hasPlacedObjectAt(target.tileX, target.tileY);
+    // A placed object that isn't retrievable (a C4 charge) reads as blocked rather than as
+    // a pickup, so attack never offers to reclaim something that can't be reclaimed.
+    const canRetrieve = this.getRetrievableAt(target.tileX, target.tileY) !== null;
+    const valid = !occupied && this.hasPlaceableEquipped() && this.isTileOpen(target.tileX, target.tileY);
 
-    this.drawHighlight(target.tileX, target.tileY, valid, hasExisting);
+    this.drawHighlight(target.tileX, target.tileY, valid, canRetrieve);
 
-    if (this.input.justPressed(Action.ATTACK) && valid && !hasExisting) {
+    if (this.input.justPressed(Action.ATTACK) && valid) {
       this.confirmPlacement(target.tileX, target.tileY);
       return;
     }
 
-    if (this.input.justPressed(Action.ATTACK) && hasExisting) {
+    if (this.input.justPressed(Action.ATTACK) && canRetrieve) {
       this.pickUp(target.tileX, target.tileY);
       return;
     }
   }
 
-  private shouldEnterPlacingMode(): boolean {
+  /** Whether the active slot holds a placeable item, regardless of remaining stock. */
+  private isPlaceableInActiveSlot(): boolean {
     const state = gameStore.getState();
     const equipped = state.equippedSlots[state.activeSlotIndex];
     if (!equipped) return false;
-    const def = ITEM_REGISTRY[equipped];
-    if (!def?.metadata?._placeable) return false;
+    return ITEM_REGISTRY[equipped]?.metadata?._placeable === true;
+  }
+
+  /** Whether the active slot holds a placeable item the player still has stock of. */
+  private hasPlaceableEquipped(): boolean {
+    if (!this.isPlaceableInActiveSlot()) return false;
+    const state = gameStore.getState();
+    const equipped = state.equippedSlots[state.activeSlotIndex]!;
     if (!state.inventory.some((s) => s.itemId === equipped)) return false;
     return true;
   }
@@ -351,6 +503,33 @@ export class PlacingSystem {
     return objects.some((o) => o.tileX === tileX && o.tileY === tileY);
   }
 
+  /** The placed object on a tile if its item declares `_retrievable`, else null. */
+  private getRetrievableAt(tileX: number, tileY: number) {
+    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
+    const obj = objects.find((o) => o.tileX === tileX && o.tileY === tileY);
+    if (!obj) return null;
+    return ITEM_REGISTRY[obj.itemId]?.metadata?._retrievable ? obj : null;
+  }
+
+  /**
+   * Whether a reclaimable object is close enough to open build mode on its own — roughly
+   * "standing next to it", per `RETRIEVE_ENTRY_RANGE`. This is what lets build mode be
+   * opened, and stay open, with an empty inventory, so placed barbwire is always
+   * recoverable.
+   */
+  private hasRetrievableInRange(): boolean {
+    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
+    if (objects.length === 0) return false;
+
+    const playerTileX = Math.floor(player.centerX / TILE_SIZE);
+    const playerTileY = Math.floor(player.centerY / TILE_SIZE);
+
+    return objects.some((obj) =>
+      ITEM_REGISTRY[obj.itemId]?.metadata?._retrievable
+      && Math.abs(obj.tileX - playerTileX) <= RETRIEVE_ENTRY_RANGE
+      && Math.abs(obj.tileY - playerTileY) <= RETRIEVE_ENTRY_RANGE);
+  }
+
   private confirmPlacement(tileX: number, tileY: number) {
     const state = gameStore.getState();
     const equipped = state.equippedSlots[state.activeSlotIndex];
@@ -363,16 +542,30 @@ export class PlacingSystem {
     this.soundSystem.play(PLACE_SOUND);
   }
 
+  /**
+   * Reclaims a retrievable object into the inventory. The inventory add comes first: if
+   * there's no room the object stays in the world rather than being deleted for nothing.
+   * The slot bar only picks it up when the active slot is empty, mirroring ground loot —
+   * otherwise it just lands in the inventory.
+   */
   private pickUp(tileX: number, tileY: number) {
-    const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
-    const obj = objects.find((o) => o.tileX === tileX && o.tileY === tileY);
+    const obj = this.getRetrievableAt(tileX, tileY);
     if (!obj) return;
 
+    if (!gameStore.getState().addToInventory(obj.itemId, 1)) {
+      showWarningPopup('Inventory full');
+      return;
+    }
+
     gameStore.getState().removeObject(this.currentMapId, tileX, tileY);
-    gameStore.getState().addToInventory(obj.itemId, 1);
     this.removeSpriteAt(tileX, tileY);
     this.collidersDirty = true;
     this.soundSystem.play(PLACE_SOUND);
+
+    const state = gameStore.getState();
+    if (state.equippedSlots[state.activeSlotIndex] === null) {
+      state.equipToSlot(obj.itemId);
+    }
   }
 
   private createSprite(tileX: number, tileY: number, itemId: string) {
@@ -420,10 +613,10 @@ export class PlacingSystem {
    * glance what pressing attack will do: yellow = pick this object back up,
    * green = place here, red (with an X) = blocked.
    */
-  private drawHighlight(tileX: number, tileY: number, valid: boolean, hasExisting: boolean) {
+  private drawHighlight(tileX: number, tileY: number, valid: boolean, canRetrieve: boolean) {
     this.highlight.clear();
 
-    const color = hasExisting
+    const color = canRetrieve
       ? HIGHLIGHT_COLORS.pickup
       : valid
         ? HIGHLIGHT_COLORS.valid
@@ -433,7 +626,7 @@ export class PlacingSystem {
     this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE)
       .stroke({ color, width: HIGHLIGHT_STROKE_WIDTH, alpha: HIGHLIGHT_STROKE_ALPHA });
 
-    if (!hasExisting && !valid) {
+    if (!canRetrieve && !valid) {
       const near = BLOCKED_MARK_INSET;
       const far = TILE_SIZE - BLOCKED_MARK_INSET;
       this.highlight.moveTo(near, near).lineTo(far, far).stroke({ color, width: HIGHLIGHT_STROKE_WIDTH });
@@ -447,7 +640,9 @@ export class PlacingSystem {
   /**
    * Applies proximity damage on an interval. The damage box is expanded slightly
    * beyond the tile so brushing past barbwire still hurts. The player takes damage at
-   * most once per tick regardless of how many objects they touch.
+   * most once per tick regardless of how many objects they touch. How much each object
+   * hurts is its `_placedContactDamage`; an object without it is safe to stand on, which
+   * is what lets a fuel can sit underfoot harmlessly until something sets it off.
    */
   private tickDamage(dt: number) {
     this.damageTimer += dt;
@@ -468,6 +663,9 @@ export class PlacingSystem {
     let playerDamaged = false;
     const proximity = 2;
     for (const obj of objects) {
+      const contactDamage = ITEM_REGISTRY[obj.itemId]?.metadata?._placedContactDamage ?? 0;
+      if (contactDamage <= 0) continue;
+
       const objBox: AABB = {
         x: obj.tileX * TILE_SIZE - proximity,
         y: obj.tileY * TILE_SIZE - proximity,
@@ -476,7 +674,7 @@ export class PlacingSystem {
       };
 
       if (!playerDamaged && !this.placingActive && Physics.intersects(playerBox, objBox)) {
-        state.modifyHealth(-PROXIMITY_DAMAGE);
+        state.modifyHealth(-contactDamage);
         this.soundSystem.play(PROXIMITY_HURT_SOUND);
         if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
           const cx = player.centerX;
@@ -494,7 +692,7 @@ export class PlacingSystem {
             // Routed through damageEnemy like every other damage source. This path used to
             // call killEnemy directly and skip dropEnemyLoot, so an enemy that bled out on
             // barbwire dropped nothing.
-            this.enemySystem.damageEnemy(i, PROXIMITY_DAMAGE, { alert: true });
+            this.enemySystem.damageEnemy(i, contactDamage, { alert: true });
           }
         }
       }

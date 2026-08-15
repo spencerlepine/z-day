@@ -30,6 +30,9 @@ import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
 import { MapSystem } from './MapSystem';
+// Type-only: PlacingSystem imports showWarningPopup from HudSlotBar, and a value import
+// here would drag that DOM module into the throwable path.
+import type { PlacingSystem } from './PlacingSystem';
 import { SoundSystem } from './SoundSystem';
 import { spriteAtlas } from './SpriteAtlas';
 
@@ -120,7 +123,29 @@ const DEBUG_RADIUS_COLORS = {
   grenadeBlast: 0xff4400,
   molotovBurn: 0xff6600,
   c4Armed: 0xff0000,
+  /** Radius of a blast that is going off right now, drawn for the whole animation. */
+  detonation: 0xffff00,
 };
+
+/**
+ * Seconds a cooked-off container waits before it actually goes off, interpolated by its
+ * distance from the blast that claimed it: a container at the trigger's feet fires at MIN,
+ * one at the rim of the blast at MAX. Without this the whole chain resolves on one frame and
+ * reads as a single bang; with it the cascade travels outward from the trigger. The
+ * container is still removed from the world the instant the first blast reaches it, so the
+ * delay can't let anything detonate twice.
+ */
+const CHAIN_DELAY_MIN = 0.1;
+const CHAIN_DELAY_MAX = 0.3;
+
+/** A cook-off that has been claimed and is counting down to its blast. */
+interface PendingBlast {
+  x: number;
+  y: number;
+  radius: number;
+  damage: number;
+  delay: number;
+}
 
 enum ThrowableState {
   FLYING = 'flying',
@@ -164,6 +189,7 @@ interface ThrowableEntity {
 
 export class ThrowableSystem {
   private entities: ThrowableEntity[] = [];
+  private pendingBlasts: PendingBlast[] = [];
   private worldContainer: Container;
   private effectsLayer: Container | null = null;
   private mapSystem: MapSystem;
@@ -173,6 +199,7 @@ export class ThrowableSystem {
   private dustSystem: DustSystem | null = null;
   private damageNumbers: DamageNumberSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
+  private placingSystem: PlacingSystem | null = null;
   private camera: Camera | null = null;
   private nextId = 0;
   private explosionLoaded = false;
@@ -202,6 +229,11 @@ export class ThrowableSystem {
 
   setInteractableSystem(interactableSystem: InteractableSystem) {
     this.interactableSystem = interactableSystem;
+  }
+
+  /** Needed so blasts can cook off placed fuel containers. */
+  setPlacingSystem(placingSystem: PlacingSystem) {
+    this.placingSystem = placingSystem;
   }
 
   setCamera(camera: Camera) {
@@ -262,8 +294,79 @@ export class ThrowableSystem {
     entity.timer = 0;
   }
 
+  /**
+   * Detonates a blast that no thrown weapon owns — a fuel can cooking off, and the hook
+   * any future world explosive (a fuel drum, a car, a shot propane tank) should call
+   * instead of reimplementing a blast. Damage and the chain sweep land immediately; the
+   * explosion animation plays out as its own transient entity. `blastRadius` is in pixels,
+   * matching the entity field of the same name.
+   */
+  detonateAt(x: number, y: number, blastRadius: number, damage: number) {
+    const entity = this.createEntity(ThrowType.CHAIN_BLAST, x, y, x, y, {});
+    entity.speed = 0;
+    entity.blastRadius = blastRadius;
+    entity.damage = damage;
+    entity.isExplosive = true;
+    // Nothing is in flight, so the arc shadow would just sit under the fireball.
+    if (entity.shadow) { entity.shadow.parent?.removeChild(entity.shadow); entity.shadow = null; }
+    this.explode(entity);
+  }
+
+  /**
+   * Claims every placed fuel container inside a blast and queues its cook-off.
+   *
+   * The claim is immediate but the blast is not: containers are consumed the moment the
+   * first blast reaches them (see `PlacingSystem.detonateInBlast`), then each fires on a
+   * delay scaled by how far it sits from the trigger, so the cascade ripples outward like a
+   * shockwave instead of landing as one flat bang. Scaling by distance rather than by rank
+   * keeps the whole round inside the delay window no matter how many containers it caught.
+   * Because the claim happens up front, a container can never be set off twice — two
+   * grenades landing half a second apart blow one can once, and a single grenade covering
+   * two cans yields `Grenade1 -> Can1, Can2` with no `Can1 -> Can2` double-up. The cascade
+   * also terminates for that reason: every pass permanently removes what it claims.
+   */
+  private triggerChainBlasts(x: number, y: number, radius: number) {
+    if (radius <= 0 || !this.placingSystem) return;
+    for (const blast of this.placingSystem.detonateInBlast(x, y, radius)) {
+      // Anything the sweep returned is inside `radius`, so this is already 0..1.
+      const distanceFraction = Math.hypot(blast.x - x, blast.y - y) / radius;
+      this.pendingBlasts.push({
+        ...blast,
+        delay: CHAIN_DELAY_MIN + distanceFraction * (CHAIN_DELAY_MAX - CHAIN_DELAY_MIN),
+      });
+    }
+  }
+
+  /**
+   * Trigger for gunfire: detonates a shootable container at a bullet's impact point and
+   * reports whether one was there, so the shooter can stop its ray at the tank.
+   *
+   * The blast is queued on the same short fuse as a cook-off rather than fired inline, which
+   * is deliberate — a hitscan ray is mid-march when this is called, and detonating
+   * synchronously would kill enemies out from under the indices it has already collected.
+   */
+  tryShootDetonate(x: number, y: number): boolean {
+    const blast = this.placingSystem?.claimShootableAt(x, y);
+    if (!blast) return false;
+    this.pendingBlasts.push({ ...blast, delay: CHAIN_DELAY_MIN });
+    return true;
+  }
+
+  /** Fires queued cook-offs as their delays expire; each may queue further blasts. */
+  private updatePendingBlasts(dt: number) {
+    for (let i = this.pendingBlasts.length - 1; i >= 0; i--) {
+      const pending = this.pendingBlasts[i];
+      pending.delay -= dt;
+      if (pending.delay > 0) continue;
+      this.pendingBlasts.splice(i, 1);
+      this.detonateAt(pending.x, pending.y, pending.radius, pending.damage);
+    }
+  }
+
   /** Advances every live throwable's state machine and reaps finished ones. */
   update(dt: number) {
+    this.updatePendingBlasts(dt);
+
     for (let i = this.entities.length - 1; i >= 0; i--) {
       const e = this.entities[i];
 
@@ -302,6 +405,10 @@ export class ThrowableSystem {
       this.clearDebugHitbox(e);
     }
     this.entities = [];
+    // A queued cook-off belongs to the map that spawned it — its container is already gone
+    // from that map's store entry, so firing it after a transition would be a blast in the
+    // wrong room.
+    this.pendingBlasts = [];
   }
 
   private createEntity(
@@ -655,12 +762,22 @@ export class ThrowableSystem {
       this.animationSystem.play(e.id, 'explosion_0', 'explosion');
     }
 
-    if (e.debugCircle) {
+    // Redraw the radius rather than dropping it, so with the overlay on the actual damage
+    // circle stays visible for the whole explosion animation. This is the only way to see a
+    // fuel can's much larger blast, which has no fuse or armed state to draw it during.
+    if (debugRuntime.overlayEnabled) {
+      this.showDebugRadius(e, e.blastRadius, DEBUG_RADIUS_COLORS.detonation);
+    } else if (e.debugCircle) {
       this.worldContainer.removeChild(e.debugCircle);
       debugRuntime.deregister(e.debugCircle);
       e.debugCircle = null;
     }
     this.clearDebugHitbox(e);
+
+    // Last, once this blast is fully committed: any fuel container it caught is consumed
+    // and cooks off in turn. Every explosive reaches this line, so a new one gets chaining
+    // for free.
+    this.triggerChainBlasts(e.x, e.y, e.blastRadius);
   }
 
   /** One damage tick of a molotov fire zone, hitting enemies and the player alike. */
@@ -687,6 +804,10 @@ export class ThrowableSystem {
       this.damageNumbers?.spawnOnPlayer(playerCX, playerCY, e.damage);
       state.modifyHealth(-e.damage);
     }
+
+    // Fire sets fuel off too. Only the first tick can find a can — the sweep consumes it —
+    // so a burning molotov doesn't detonate the same can once per tick.
+    this.triggerChainBlasts(e.x, e.y, e.burnRadius);
   }
 
   /** Reparents a sprite into the ground-level effects layer, if one is set. */
@@ -788,6 +909,15 @@ export class ThrowableSystem {
     if (this.interactableSystem) {
       const colliders = this.interactableSystem.getColliders();
       for (const c of colliders) {
+        if (x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height) return true;
+      }
+    }
+
+    // Placed objects as a throwable sees them — which includes the fuel can's small
+    // throwable-only box, so a grenade comes to rest against the can instead of sliding
+    // underneath it. Movement and gunfire use the narrower `getColliders` list.
+    if (this.placingSystem) {
+      for (const c of this.placingSystem.getThrowableColliders()) {
         if (x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height) return true;
       }
     }

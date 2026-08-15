@@ -15,10 +15,14 @@ import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
 // Type-only: DogSystem imports showWarningPopup from this module, so a value import here
 // would close a runtime cycle.
 import type { DogSystem } from '../systems/DogSystem';
+// Type-only for the same reason as DogSystem above — PlacingSystem imports
+// showWarningPopup from this module.
+import type { PlacingSystem } from '../systems/PlacingSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { SoundSystem } from '../systems/SoundSystem';
 import { speechBubbleSystem } from '../systems/SpeechBubbleSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
+import { GAME_TEXT_CLASS } from './game-text';
 
 /** Milliseconds each floating popup stays on screen; must match its CSS animation. */
 const HEAL_POPUP_DURATION_MS = 800;
@@ -31,16 +35,15 @@ const DEFAULT_CONSUME_SOUND = '/sfx/manually-added/items/bottle-drink.wav';
 export function showHealPopup(amount: number) {
   const el = document.createElement('div');
   el.textContent = `+${amount}`;
+  // Font, size, and outline come from GAME_TEXT_CLASS; the green fill overrides its white.
+  el.className = GAME_TEXT_CLASS;
   el.style.cssText = `
     position: fixed;
     top: 45%;
     left: 50%;
     transform: translate(-50%, 0);
-    font-family: var(--font-game);
-    font-size: 18px;
     font-weight: bold;
     color: #44ff44;
-    text-shadow: 1px 1px 2px #000;
     pointer-events: none;
     z-index: 300;
     animation: heal-float 0.8s ease-out forwards;
@@ -78,6 +81,7 @@ export class HudSlotBar {
   private soundSystem: SoundSystem;
   private itemSystem: ItemSystem | null = null;
   private dogSystem: DogSystem | null = null;
+  private placingSystem: PlacingSystem | null = null;
   private lastRenderKey = '';
 
   constructor(input: Input, soundSystem: SoundSystem) {
@@ -159,6 +163,8 @@ export class HudSlotBar {
 
   setDogSystem(sys: DogSystem) { this.dogSystem = sys; }
 
+  setPlacingSystem(sys: PlacingSystem) { this.placingSystem = sys; }
+
   /** Handles slot cycling and the consume action, then re-renders if anything changed. */
   update() {
     if (this.input.getMode() !== InputMode.GAMEPLAY) return;
@@ -185,7 +191,12 @@ export class HudSlotBar {
     // dog system owns the press when it takes it (it also warns when no bone is held).
     const tamed = !lootHasPriority && this.dogSystem?.tryTameNearbyDog();
 
-    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority && !tamed) {
+    // Build mode outranks eating: a press with a placeable held opens placement instead,
+    // and while it's open the placing system owns the press entirely (it reads its own
+    // keys) so W can't also consume the held item.
+    const building = !lootHasPriority && !tamed && this.placingSystem?.tryEnterBuildMode();
+
+    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority && !tamed && !building) {
       this.tryConsume();
     }
 

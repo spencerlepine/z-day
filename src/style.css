@@ -21,9 +21,21 @@ body {
   font-family: var(--font-game);
 }
 
-/* Two-tone pixel-text outline. Default: white fill + black outline.
-   Add .game-text--invert for black fill + white outline. */
+/* The shared look for every transient screen-space text pop-up — the key hint bar and
+   the floating heal amount. Two-tone pixel-text outline: white fill + black outline by
+   default, add .game-text--invert for black fill + white outline.
+
+   The 16px size is load-bearing, not a preference: DotGothic16 is drawn on a 16px em
+   grid, so its glyphs land on whole pixels at 16px and its multiples, and get resampled
+   into a blur at in-between sizes like the 12px and 18px these pop-ups used to pick.
+   Override the size only with a multiple of 16.
+
+   src/ui/game-text.ts exports these class names, and the matching PixiJS styles for the
+   pop-ups that live in world space instead. */
 .game-text {
+  font-family: var(--font-game);
+  font-size: 16px;
+  line-height: 1;
   color: #fff;
   -webkit-text-stroke: 2px #000;
   paint-order: stroke fill;

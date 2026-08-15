@@ -653,6 +653,10 @@ export class CombatSystem {
       if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) break;
       if (solidGrid[row * gridWidth + col] === 1) break;
 
+      // A shootable container (propane tank) stops the bullet and cooks off. The blast is
+      // queued rather than immediate, so it can't disturb the enemy indices collected below.
+      if (this.throwableSystem?.tryShootDetonate(rx, ry)) break;
+
       for (let i = enemies.length - 1; i >= 0; i--) {
         if (hitIndices.has(i)) continue;
         const enemy = enemies[i];

@@ -4,22 +4,22 @@
  * Visually shows 4 rows at a time. Cursor-driven scroll — no scrollbar.
  * When cursor moves below visible area, viewport shifts down (and vice versa).
  *
- * Two cursors are live at once and move independently:
- *  - the grid cursor (arrow keys) picks WHICH item to act on
- *  - the slot-bar cursor (slot-scroll keys) picks WHERE an equip lands
- *
- * The menu has two pages, swapped in place with no transition:
+ * The menu is a tab strip over two tabs, swapped in place with no transition by the
+ * slot-scroll keys (Q/E), which do nothing else:
  *  - INVENTORY: the item grid, item detail panel, and the weapon slot bar
- *  - STATS: the player portrait (reflecting worn armor), stat/health bars, and the
+ *  - PLAYER: the player portrait (reflecting worn armor), stat/health bars, and the
  *    equipment slot bar — the armor and backpack slots side by side
  *
- * Scrolling the slot cursor left off weapon slot 0 swaps to the STATS page; on the stats page
- * the slot cursor moves between the armor and backpack slots and scrolling off either end
- * returns to INVENTORY.
+ * Exactly one cursor context is live at a time:
+ *  - INVENTORY tab: the grid cursor (arrow keys) — the weapon slot bar is display-only
+ *  - INVENTORY tab, select mode: the weapon slot bar; the grid is greyed out and frozen
+ *  - PLAYER tab: the gear slot cursor (arrow keys) across armor and backpack
  *
- * Equipping routes by the item's `_equipType`: armor goes to the armor slot, backpacks to the
- * backpack slot, everything else to the active weapon slot. Confirming on an empty grid cell
- * unequips the highlighted slot instead.
+ * Equipping routes by the item's `_equipType`. Armor and backpacks equip in a single confirm
+ * press and jump to the PLAYER tab. Everything else is a two-press action: confirm on the
+ * grid enters select mode, arrows pick the weapon slot, and a second confirm equips there
+ * (BACK cancels — see `tryCancelSelectMode`). Confirming on an empty grid cell enters select
+ * mode with no pending item, where confirming unequips the highlighted slot instead.
  *
  * The grid's row count follows the live inventory capacity, which is set by whichever backpack
  * is worn (`BASE_INVENTORY_SLOTS` bare-handed).
@@ -40,19 +40,25 @@ const GRID_COLS = 5;
 /** Rows visible at once; the grid scrolls by cursor position rather than a scrollbar. */
 const VISIBLE_ROWS = 4;
 
-/** Slot-bar cursor positions on the inventory page — weapon slots only; armor lives on the stats page. */
-const TOTAL_SLOT_POSITIONS = WEAPON_SLOT_COUNT;
-
-/** The two interchangeable pages of the menu, swapped by scrolling the slot cursor off either end. */
-enum InventoryPage {
+/** The tabs of the menu, switched with the slot-scroll keys. */
+enum InventoryTab {
   INVENTORY = 'inventory',
-  STATS = 'stats',
+  PLAYER = 'player',
 }
 
-/** The gear slots on the stats page, in cursor order left to right. */
+/**
+ * The tab strip, in cursor order left to right. Adding a tab here widens the strip and
+ * extends the Q/E walk — the tab widths are derived from this length, not hardcoded.
+ */
+const TABS: readonly { tab: InventoryTab; label: string }[] = [
+  { tab: InventoryTab.INVENTORY, label: 'Inventory' },
+  { tab: InventoryTab.PLAYER, label: 'Player' },
+];
+
+/** The gear slots on the player tab, in cursor order left to right. */
 const EQUIPMENT_SLOTS = [EquipType.ARMOR, EquipType.BACKPACK] as const;
 
-/** Sound played when the page swaps between the inventory and stats views. */
+/** Sound played when the active tab changes. */
 const PAGE_SCROLL_SOUND = '/sfx/manually-added/ui/page-scroll.wav';
 
 /** Full-body portraits keyed by equipped armor; `null` key is the unarmored default. */
@@ -99,10 +105,12 @@ const GRID_PANEL_HEIGHT_PX =
   VISIBLE_ROWS * CELL_SIZE_PX + (VISIBLE_ROWS - 1) * CELL_GAP_PX + GRID_PANEL_CHROME_PX * 2;
 
 /**
- * Width of the page-swap arrow column. `.inv-bottom` pads by the same amount so the
- * slot bar stays aligned with the grid, which sits after the arrow in `.inv-main`.
+ * Outer width of the grid panel. The portrait panel takes the same width so the frame is
+ * exactly as wide on both tabs — a portrait sized to its own content made the whole overlay
+ * jump sideways when the tab changed.
  */
-const PAGE_ARROW_WIDTH_PX = 24;
+const GRID_PANEL_WIDTH_PX =
+  GRID_COLS * CELL_SIZE_PX + (GRID_COLS - 1) * CELL_GAP_PX + GRID_PANEL_CHROME_PX * 2;
 
 /** How much of the portrait panel's height the figure fills. */
 const PORTRAIT_HEIGHT_PCT = 88;
@@ -137,9 +145,19 @@ export class InventoryMenu {
   private cursorRow = 0;
   private scrollOffset = 0;
   private slotCursor = 0;
-  /** Index into EQUIPMENT_SLOTS — which gear slot is highlighted on the stats page. */
+  /** Index into EQUIPMENT_SLOTS — which gear slot is highlighted on the player tab. */
   private equipCursor = 0;
-  private page = InventoryPage.INVENTORY;
+  private tab = InventoryTab.INVENTORY;
+  /**
+   * True while the weapon slot bar owns the cursor and the grid is frozen, waiting for
+   * the player to pick a destination slot.
+   */
+  private selectMode = false;
+  /**
+   * The item the pending select-mode confirm will equip, or null when select mode was
+   * entered from an empty cell — in which case confirming unequips instead.
+   */
+  private pendingItemId: string | null = null;
   /**
    * Puts items on the ground. Takes a list rather than one item because unequipping a
    * backpack can evict several at once, and the order matters — see `dropSlots`.
@@ -173,11 +191,12 @@ export class InventoryMenu {
     if (drops.length > 0) this.onDrop?.(drops);
   }
 
-  /** Opens the menu with the slot cursor synced to the live active slot. */
+  /** Opens the menu on the Inventory tab, with the slot cursor synced to the live active slot. */
   open() {
     this.isOpen = true;
     this.overlay.style.display = 'flex';
-    this.page = InventoryPage.INVENTORY;
+    this.tab = InventoryTab.INVENTORY;
+    this.exitSelectMode();
     this.slotCursor = gameStore.getState().activeSlotIndex;
     if (lastPickedUpItemId) {
       const idx = gameStore.getState().inventory.findIndex((s) => s.itemId === lastPickedUpItemId);
@@ -193,7 +212,27 @@ export class InventoryMenu {
 
   close() {
     this.isOpen = false;
+    this.exitSelectMode();
     this.overlay.style.display = 'none';
+  }
+
+  /**
+   * Claims the BACK press when it means "cancel select mode" rather than "close the menu".
+   * `index.ts` gates its close on this returning false — the same claim-the-press pattern
+   * the W-press chain uses. Cancelling leaves `activeSlotIndex` untouched.
+   */
+  tryCancelSelectMode(): boolean {
+    if (!this.isOpen || !this.selectMode) return false;
+    this.exitSelectMode();
+    debugRuntime.log('[DEBUG] inventory select mode: cancelled');
+    this.render();
+    return true;
+  }
+
+  /** Leaves select mode, handing the cursor back to the grid. */
+  private exitSelectMode() {
+    this.selectMode = false;
+    this.pendingItemId = null;
   }
 
   getIsOpen(): boolean {
@@ -235,8 +274,8 @@ export class InventoryMenu {
   }
 
   /**
-   * Drives both cursors, then handles equip/unequip, drop, and consume for the
-   * highlighted item. Called once per frame while the menu is open.
+   * Drives whichever cursor context is live, then handles equip/unequip, drop, and
+   * consume for the highlighted item. Called once per frame while the menu is open.
    */
   update() {
     if (!this.isOpen) return;
@@ -245,30 +284,48 @@ export class InventoryMenu {
     const prevRow = this.cursorRow;
     const prevSlotCursor = this.slotCursor;
 
+    // Tab switching is the slot-scroll keys' only job now. It doesn't wrap, and it's
+    // suppressed mid-select so a pending equip can't be stranded on the other tab.
+    if (!this.selectMode) {
+      if (this.input.justPressed(Action.SLOT_LEFT)) this.stepTab(-1);
+      if (this.input.justPressed(Action.SLOT_RIGHT)) this.stepTab(1);
+    }
+
     /*
-     * The stats page walks the gear slots with the slot-scroll keys; scrolling past
-     * either end leaves for the grid. Confirming unequips whatever is in the
-     * highlighted slot — these slots are only reachable from here.
+     * The player tab walks the gear slots with the arrow keys, clamped at both ends —
+     * Q/E is the only way off the tab. Confirming unequips whatever is in the highlighted
+     * slot; these slots are only reachable from here.
      */
-    if (this.page === InventoryPage.STATS) {
-      if (this.input.justPressed(Action.SLOT_LEFT)) {
-        if (this.equipCursor === 0) {
-          this.setPage(InventoryPage.INVENTORY);
-          this.render();
-          return;
-        }
-        this.equipCursor--;
+    if (this.tab === InventoryTab.PLAYER) {
+      if (this.input.justPressed(Action.LEFT)) {
+        this.equipCursor = Math.max(0, this.equipCursor - 1);
       }
-      if (this.input.justPressed(Action.SLOT_RIGHT)) {
-        if (this.equipCursor === EQUIPMENT_SLOTS.length - 1) {
-          this.setPage(InventoryPage.INVENTORY);
-          this.render();
-          return;
-        }
-        this.equipCursor++;
+      if (this.input.justPressed(Action.RIGHT)) {
+        this.equipCursor = Math.min(EQUIPMENT_SLOTS.length - 1, this.equipCursor + 1);
       }
       if (this.input.justPressed(Action.ATTACK)) {
         this.unequipHighlightedGear();
+      }
+      this.render();
+      return;
+    }
+
+    /*
+     * Select mode: the weapon slot bar owns the arrow keys and the grid is frozen, so the
+     * confirm below lands in a slot the player actually chose. `activeSlotIndex` is only
+     * written on confirm — cancelling has to leave the live slot alone.
+     */
+    if (this.selectMode) {
+      if (this.input.justPressed(Action.LEFT)) {
+        this.slotCursor = Math.max(0, this.slotCursor - 1);
+      }
+      if (this.input.justPressed(Action.RIGHT)) {
+        this.slotCursor = Math.min(WEAPON_SLOT_COUNT - 1, this.slotCursor + 1);
+      }
+      if (this.input.justPressed(Action.ATTACK)) {
+        this.confirmSelectMode();
+      } else if (debugRuntime.overlayEnabled && this.slotCursor !== prevSlotCursor) {
+        this.logCursors();
       }
       this.render();
       return;
@@ -306,31 +363,11 @@ export class InventoryMenu {
       this.scrollOffset = this.cursorRow;
     }
 
-    // Scrolling left off the first weapon slot leaves the grid entirely for the stats page.
-    if (this.input.justPressed(Action.SLOT_LEFT)) {
-      if (this.slotCursor === 0) {
-        this.setPage(InventoryPage.STATS);
-        this.render();
-        return;
-      }
-      this.slotCursor--;
-      gameStore.setState({ activeSlotIndex: this.slotCursor });
-    }
-    if (this.input.justPressed(Action.SLOT_RIGHT)) {
-      if (this.slotCursor === TOTAL_SLOT_POSITIONS - 1) {
-        this.setPage(InventoryPage.STATS);
-        this.render();
-        return;
-      }
-      this.slotCursor++;
-      gameStore.setState({ activeSlotIndex: this.slotCursor });
-    }
-
     const slotIndex = this.cursorRow * GRID_COLS + this.cursorCol;
     const state = gameStore.getState();
     const slot = state.inventory[slotIndex];
 
-    if (debugRuntime.overlayEnabled && (this.cursorCol !== prevCol || this.cursorRow !== prevRow || this.slotCursor !== prevSlotCursor)) {
+    if (debugRuntime.overlayEnabled && (this.cursorCol !== prevCol || this.cursorRow !== prevRow)) {
       this.logCursors();
     }
 
@@ -355,24 +392,23 @@ export class InventoryMenu {
               debugRuntime.log(`[DEBUG] inventory equip armor: ${slot.itemId}`);
             }
             this.soundSystem.play(InventoryMenu.EQUIP_ARMOR_SOUND);
-            // Jump to the stats page so the new gear shows on the portrait right away.
+            // Jump to the player tab so the new gear shows on the portrait right away,
+            // with the cursor on the slot it landed in rather than the default first slot.
+            this.setTab(InventoryTab.PLAYER, false);
             this.equipCursor = EQUIPMENT_SLOTS.indexOf(equipSlot);
-            this.setPage(InventoryPage.STATS, false);
             this.render();
             return;
-          } else {
-            state.equipToSlot(slot.itemId);
-            this.soundSystem.play(InventoryMenu.EQUIP_SOUND);
-            if (debugRuntime.overlayEnabled) {
-              const after = gameStore.getState();
-              console.log(`[DEBUG] inventory equip: ${slot.itemId} → slot:${after.activeSlotIndex} (slots:[${after.equippedSlots.map((s) => s ?? '-').join(',')}])`);
-            }
           }
+          // Non-gear items pick their destination slot first — see `confirmSelectMode`.
+          this.enterSelectMode(slot.itemId);
+          this.render();
+          return;
         }
       } else {
-        state.unequipSlot(this.slotCursor);
-        this.soundSystem.play(InventoryMenu.UNEQUIP_SOUND);
-        debugRuntime.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
+        // An empty cell still means "unequip", but which slot is now an explicit choice.
+        this.enterSelectMode(null);
+        this.render();
+        return;
       }
     }
 
@@ -412,21 +448,68 @@ export class InventoryMenu {
     this.render();
   }
 
-  /**
-   * Swaps the visible page in place (no transition). `playSound` is off when the swap
-   * rides along with another action that already plays its own sound.
-   */
-  private setPage(page: InventoryPage, playSound = true) {
-    if (this.page === page) return;
-    this.page = page;
-    if (playSound) this.soundSystem.play(PAGE_SCROLL_SOUND);
-    debugRuntime.log(`[DEBUG] inventory page: ${page}`);
+  /** Moves the active tab by `delta` without wrapping — two tabs would make Q and E identical. */
+  private stepTab(delta: number) {
+    const next = TABS[Math.min(TABS.length - 1, Math.max(0, this.activeTabIndex() + delta))];
+    this.setTab(next.tab);
+  }
+
+  private activeTabIndex(): number {
+    return TABS.findIndex((t) => t.tab === this.tab);
   }
 
   /**
-   * Play-test debug log for the inventory's two independent cursors: the grid cell
-   * (arrow keys) and the slot-bar position (Q/E). Both are always selected, so an
-   * agent driving the menu blind needs to see each one after every move.
+   * Swaps the visible tab in place (no transition). `playSound` is off when the swap
+   * rides along with another action that already plays its own sound. Arriving on the
+   * player tab seeds the gear cursor on the first (armor) slot; the gear-equip path
+   * overrides that afterwards with the slot it actually filled.
+   */
+  private setTab(tab: InventoryTab, playSound = true) {
+    if (this.tab === tab) return;
+    this.tab = tab;
+    if (tab === InventoryTab.PLAYER) this.equipCursor = 0;
+    if (playSound) this.soundSystem.play(PAGE_SCROLL_SOUND);
+    debugRuntime.log(`[DEBUG] inventory tab: ${tab}`);
+  }
+
+  /**
+   * Hands the cursor to the weapon slot bar, seeded from the live active slot. A null
+   * `itemId` is the unequip flavour, entered from an empty grid cell.
+   */
+  private enterSelectMode(itemId: string | null) {
+    this.selectMode = true;
+    this.pendingItemId = itemId;
+    this.slotCursor = gameStore.getState().activeSlotIndex;
+    debugRuntime.log(`[DEBUG] inventory select mode: ${itemId ?? 'unequip'}`);
+  }
+
+  /**
+   * Commits the highlighted slot. `equipToSlot` writes into `activeSlotIndex` rather than
+   * a slot passed to it, so the chosen slot has to become the active one first — which
+   * also matches the old behaviour of the live slot following an equip.
+   */
+  private confirmSelectMode() {
+    const state = gameStore.getState();
+    if (this.pendingItemId) {
+      gameStore.setState({ activeSlotIndex: this.slotCursor });
+      gameStore.getState().equipToSlot(this.pendingItemId);
+      this.soundSystem.play(InventoryMenu.EQUIP_SOUND);
+      if (debugRuntime.overlayEnabled) {
+        const after = gameStore.getState();
+        console.log(`[DEBUG] inventory equip: ${this.pendingItemId} → slot:${after.activeSlotIndex} (slots:[${after.equippedSlots.map((s) => s ?? '-').join(',')}])`);
+      }
+    } else {
+      state.unequipSlot(this.slotCursor);
+      this.soundSystem.play(InventoryMenu.UNEQUIP_SOUND);
+      debugRuntime.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
+    }
+    this.exitSelectMode();
+  }
+
+  /**
+   * Play-test debug log for whichever cursor context is live. Only one is at a time now,
+   * so this reports the active tab and, in select mode, the item awaiting a slot — an
+   * agent driving the menu blind needs to know which keys are doing what.
    *
    * Logs the highlighted item by name only — grid geometry is an implementation
    * detail, so an agent should navigate by watching the name change, not by
@@ -436,9 +519,13 @@ export class InventoryMenu {
     const state = gameStore.getState();
     const gridIdx = this.cursorRow * GRID_COLS + this.cursorCol;
     const gridItem = state.inventory[gridIdx]?.itemId ?? 'empty';
-    const slotItem = state.equippedSlots[this.slotCursor] ?? 'empty';
-    const slotLabel = `slot:${this.slotCursor}`;
-    console.log(`[DEBUG] inventory cursor: highlighted:${gridItem} grid:${gridIdx}/${state.inventory.length - 1} | ${slotLabel} item:${slotItem}`);
+    if (this.selectMode) {
+      const slotItem = state.equippedSlots[this.slotCursor] ?? 'empty';
+      const pending = this.pendingItemId ?? 'unequip';
+      console.log(`[DEBUG] inventory cursor: tab:${this.tab} select-mode pending:${pending} slot:${this.slotCursor} item:${slotItem}`);
+      return;
+    }
+    console.log(`[DEBUG] inventory cursor: tab:${this.tab} highlighted:${gridItem} grid:${gridIdx}/${state.inventory.length - 1}`);
   }
 
   /**
@@ -470,20 +557,29 @@ export class InventoryMenu {
     }
   }
 
-  /** Rebuilds the overlay for whichever page is active. */
+  /** Rebuilds the overlay for whichever tab is active. */
   private render() {
-    if (this.page === InventoryPage.STATS) {
-      this.renderStatsPage();
+    if (this.tab === InventoryTab.PLAYER) {
+      this.renderPlayerTab();
       return;
     }
-    this.renderInventoryPage();
+    this.renderInventoryTab();
+  }
+
+  /** The tab strip, highlighting the active tab. Widths follow the tab count. */
+  private renderTabBar(): string {
+    const tabs = TABS.map(({ tab, label }) => {
+      const cls = 'inv-tab' + (tab === this.tab ? ' active' : '');
+      return `<div class="${cls}" style="width:${(100 / TABS.length).toFixed(4)}%">${label}</div>`;
+    }).join('');
+    return `<div class="inv-tab-bar">${tabs}</div>`;
   }
 
   /**
-   * Stats page: full-body portrait reflecting the worn armor on the left, stat and health
-   * bars on the right, and the lone armor slot in the stats panel's bottom-left corner.
+   * Player tab: full-body portrait reflecting the worn armor on the left, stat and health
+   * bars on the right, and the gear slot bar beneath.
    */
-  private renderStatsPage() {
+  private renderPlayerTab() {
     const state = gameStore.getState();
     const { equippedArmor } = state;
 
@@ -513,7 +609,7 @@ export class InventoryMenu {
 
     /*
      * The armor and backpack slots sit side by side in the bottom row, mirroring the weapon
-     * slot bar on the inventory page — they are a slot bar, not a stat, so they live outside
+     * slot bar on the inventory tab — they are a slot bar, not a stat, so they live outside
      * the stats panel.
      */
     let gearHtml = '<div class="inv-slots-panel">';
@@ -540,6 +636,7 @@ export class InventoryMenu {
 
     this.overlay.innerHTML = `
       <div class="inv-content">
+        ${this.renderTabBar()}
         <div class="inv-main">
           <div class="inv-portrait-panel"><img class="inv-portrait" src="${portrait}" alt="player" /></div>
           <div class="inv-right-col">
@@ -553,17 +650,16 @@ export class InventoryMenu {
             </div>
             ${gearHints}
           </div>
-          <div class="inv-page-arrow">&gt;</div>
         </div>
-        <div class="inv-bottom inv-bottom-stats">
+        <div class="inv-bottom">
           ${gearHtml}
         </div>
       </div>
     `;
   }
 
-  /** Inventory page: item grid, detail panel for the highlighted item, weapon slot bar. */
-  private renderInventoryPage() {
+  /** Inventory tab: item grid, detail panel for the highlighted item, weapon slot bar. */
+  private renderInventoryTab() {
     const state = gameStore.getState();
     const { inventory, equippedSlots } = state;
     const totalRows = this.getTotalRows();
@@ -575,7 +671,9 @@ export class InventoryMenu {
      */
     this.scrollOffset = Math.max(0, Math.min(this.scrollOffset, totalRows - VISIBLE_ROWS));
 
-    let gridHtml = '<div class="inv-grid-panel"><div class="inv-grid">';
+    // Select mode freezes the grid, so it's greyed out to show the cursor has moved on.
+    const gridPanelCls = 'inv-grid-panel' + (this.selectMode ? ' disabled' : '');
+    let gridHtml = `<div class="${gridPanelCls}"><div class="inv-grid">`;
     for (let visRow = 0; visRow < VISIBLE_ROWS; visRow++) {
       const row = visRow + this.scrollOffset;
       for (let col = 0; col < GRID_COLS; col++) {
@@ -606,12 +704,17 @@ export class InventoryMenu {
     }
     gridHtml += '</div></div>';
 
+    /*
+     * Hung off the grid panel's top-left corner and out of flow, so the panel sits flush
+     * against the slot bar below it — the same edge-to-edge fit the portrait panel has with
+     * the gear slots. Stacked vertically because the column beside the grid is narrow.
+     */
     const canScrollUp = this.scrollOffset > 0;
     const canScrollDown = this.scrollOffset + VISIBLE_ROWS < totalRows;
-    let scrollIndicator = '<div class="inv-scroll-hint">';
-    scrollIndicator += canScrollUp ? '▲' : ' ';
-    scrollIndicator += canScrollDown ? ' ▼' : '';
-    scrollIndicator += '</div>';
+    const scrollIndicator = '<div class="inv-scroll-hint">'
+      + `<div>${canScrollUp ? '▲' : ''}</div>`
+      + `<div>${canScrollDown ? '▼' : ''}</div>`
+      + '</div>';
 
     const cursorIdx = this.cursorRow * GRID_COLS + this.cursorCol;
     const highlighted = inventory[cursorIdx];
@@ -652,10 +755,16 @@ export class InventoryMenu {
 
     const hintsHtml = this.renderActionHints(highlighted);
 
-    let slotsHtml = '<div class="inv-slots-panel">';
+    /*
+     * Outside select mode the bar is display-only and just marks the live active slot;
+     * in select mode it is the cursor, and `selecting` gives the highlight extra weight
+     * so it reads as the thing arrow keys are driving.
+     */
+    let slotsHtml = `<div class="inv-slots-panel${this.selectMode ? ' selecting' : ''}">`;
+    const highlightedSlot = this.selectMode ? this.slotCursor : state.activeSlotIndex;
     for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
       const itemId = equippedSlots[i];
-      const isActive = this.slotCursor === i;
+      const isActive = highlightedSlot === i;
       const cls = 'inv-slot-entry' + (isActive ? ' active' : '');
       if (itemId) {
         const def = ITEM_REGISTRY[itemId];
@@ -677,8 +786,8 @@ export class InventoryMenu {
 
     this.overlay.innerHTML = `
       <div class="inv-content">
+        ${this.renderTabBar()}
         <div class="inv-main">
-          <div class="inv-page-arrow">&lt;</div>
           <div class="inv-left">
             ${gridHtml}
             ${scrollIndicator}
@@ -706,23 +815,36 @@ export class InventoryMenu {
    * mirroring the guards in `update()` — a non-consumable shows no Use line, an undroppable
    * item no Drop line. An empty cell offers Unequip instead, since that is what confirm
    * does there. Scroll and Close always apply, so they always render.
+   *
+   * Select mode replaces the list outright: Drop and Use do nothing there, and Back means
+   * cancel rather than close, so advertising them would be a lie.
    */
   private renderActionHints(highlighted: InventorySlot | undefined): string {
     const lines: string[] = [];
+
+    if (this.selectMode) {
+      const confirm = this.pendingItemId ? 'Select slot' : 'Unequip';
+      return this.hintList([
+        `[${getKeyForAction(Action.ATTACK)}] ${confirm}`,
+        `[${getKeyForAction(Action.BACK)}] Cancel`,
+      ]);
+    }
 
     if (highlighted) {
       const def = ITEM_REGISTRY[highlighted.itemId];
       if (def?.consumable) lines.push(`[${getKeyForAction(Action.CONSUME)}] Use`);
       if (def) lines.push(`[${getKeyForAction(Action.ATTACK)}] Equip`);
       if (def?.droppable) lines.push(`[${getKeyForAction(Action.INVENTORY_OPEN)}] Drop`);
-    } else if (gameStore.getState().equippedSlots[this.slotCursor]) {
+    } else if (gameStore.getState().equippedSlots.some((s) => s)) {
+      // Confirm here opens select mode to pick which slot to clear, so only offer it
+      // while at least one slot actually holds something.
       lines.push(`[${getKeyForAction(Action.ATTACK)}] Unequip`);
     }
 
     return this.hintList([...lines, ...this.globalHintLines()]);
   }
 
-  /** The hints that hold on both pages: slot scrolling and closing the menu. */
+  /** The hints that hold on both tabs: tab switching and closing the menu. */
   private globalHintLines(): string[] {
     const scrollLeft = getKeyForAction(Action.SLOT_LEFT);
     const scrollRight = getKeyForAction(Action.SLOT_RIGHT);
@@ -765,11 +887,13 @@ export class InventoryMenu {
         display: flex;
         align-items: stretch;
       }
+      /* Positioning context for the out-of-flow scroll arrows; no gap, so the grid panel's
+         bottom edge is the row's bottom edge and the slot bar sits flush under it. */
       .inv-left {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 8px;
         margin-right: 8px;
       }
       .inv-right {
@@ -790,16 +914,36 @@ export class InventoryMenu {
         display: flex;
         flex-direction: row;
         align-items: center;
-        /* Offset past the page arrow column in .inv-main so the slots line up with the grid. */
-        padding-left: ${PAGE_ARROW_WIDTH_PX}px;
       }
       /*
-       * Stats-page variant: no left offset, because the page arrow sits on the right on that
-       * page rather than ahead of the content — so the gear slots line up with the portrait
-       * panel above them.
+       * Tab strip across the top of the frame, sharing the panel chrome so it reads as part
+       * of the same window. Tab widths come from the tab count, not a hardcoded fraction.
        */
-      .inv-bottom-stats {
-        padding-left: 0;
+      .inv-tab-bar {
+        display: flex;
+        flex-direction: row;
+        align-self: stretch;
+        width: 100%;
+        border: 2px solid ${UI_THEME.panelInnerBorder};
+        outline: 3px solid ${UI_THEME.panelBorderLight};
+        outline-offset: -2px;
+        background: ${UI_THEME.panelBg};
+      }
+      .inv-tab {
+        box-sizing: border-box;
+        padding: 5px 0;
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 1px;
+        color: ${UI_THEME.textMuted};
+        background: ${UI_THEME.panelBg};
+        user-select: none;
+      }
+      /* The active tab lifts out of the strip like a browser tab: lit fill and gold text. */
+      .inv-tab.active {
+        color: ${UI_THEME.textGold};
+        background: ${UI_THEME.panelInner};
+        box-shadow: inset 0 2px 0 ${UI_THEME.panelBorderLight};
       }
       .inv-grid-panel {
         background: #1d1806;
@@ -873,29 +1017,24 @@ export class InventoryMenu {
         color: #fff;
         text-shadow: 1px 1px 0 #000;
       }
-      /*
-       * Read-only page-swap indicator: "<" on the inventory page, ">" on the armor page.
-       * Bobs vertically like a ground item drop so it reads as interactive.
-       */
-      .inv-page-arrow {
-        align-self: center;
-        width: ${PAGE_ARROW_WIDTH_PX}px;
-        text-align: center;
-        font-size: 22px;
-        color: #888;
-        text-shadow: 1px 1px 0 #000;
-        animation: inv-arrow-bob 2s ease-in-out infinite;
-        pointer-events: none;
-        user-select: none;
-      }
-      @keyframes inv-arrow-bob {
-        0%, 100% { transform: translateY(-4px); }
-        50% { transform: translateY(4px); }
+      /* Select mode: the grid is frozen, so it dims and desaturates out of the way. */
+      .inv-grid-panel.disabled {
+        opacity: 0.35;
+        filter: grayscale(1);
       }
       .inv-scroll-hint {
+        position: absolute;
+        right: 100%;
+        top: 0;
+        margin-right: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        line-height: 1;
         font-size: 10px;
         color: #666;
-        height: 12px;
+        pointer-events: none;
+        user-select: none;
       }
       .inv-details {
         padding: 6px 10px;
@@ -965,7 +1104,8 @@ export class InventoryMenu {
         gap: 4px;
       }
       .inv-portrait-panel {
-        width: ${Math.round(GRID_COLS * (CELL_SIZE_PX + 2) * 0.8)}px;
+        box-sizing: border-box;
+        width: ${GRID_PANEL_WIDTH_PX}px;
         height: ${GRID_PANEL_HEIGHT_PX}px;
         display: flex;
         align-items: center;
@@ -1061,6 +1201,19 @@ export class InventoryMenu {
       }
       .inv-slot-entry.gear-slot.active {
         background-position: 100% 0%;
+      }
+      /*
+       * Select mode: the bar has the cursor, so the highlighted slot gets the same rim the
+       * grid cursor uses — the display-only highlight alone doesn't read as "you are here".
+       */
+      .inv-slots-panel.selecting .inv-slot-entry.active::after {
+        content: '';
+        position: absolute;
+        inset: 2px;
+        border: 2px solid rgba(200, 200, 200, 0.5);
+        border-radius: 3px;
+        pointer-events: none;
+        z-index: 2;
       }
       /* Empty-slot hints: a shield for armor, a rucksack for the backpack. */
       .armor-silhouette,

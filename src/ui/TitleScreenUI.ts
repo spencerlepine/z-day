@@ -47,8 +47,9 @@ export class TitleScreenUI implements Screen {
         <div class="ui-menu">
           <button class="ui-btn" data-action="play">${playLabel}</button>
           <button class="ui-btn" data-action="load">Load Game</button>
-          <button class="ui-btn" data-action="settings">Settings</button>
           <button class="ui-btn" data-action="guide">How to Play</button>
+          <button class="ui-btn" data-action="credits">Credits</button>
+          <button class="ui-btn" data-action="settings">Settings</button>
         </div>
         <span class="title-version">${GAME_VERSION}</span>
       </div>
@@ -66,6 +67,9 @@ export class TitleScreenUI implements Screen {
             break;
           case 'settings':
             screenManager.switchTo(ScreenId.SETTINGS);
+            break;
+          case 'credits':
+            screenManager.switchTo(ScreenId.CREDITS);
             break;
           case 'guide':
             screenManager.switchTo(ScreenId.GUIDE);

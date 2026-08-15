@@ -20,6 +20,12 @@ export enum ThrowType {
   GRENADE = 'grenade',
   MOLOTOV = 'molotov',
   C4 = 'c4',
+  /**
+   * Not thrown: a placed container cooking off inside someone else's blast. It reuses the
+   * throwable entity so the damage sweep, camera shake, and explosion animation stay one
+   * code path rather than a second implementation of "something exploded here".
+   */
+  CHAIN_BLAST = 'chainBlast',
 }
 
 export enum ItemId {
@@ -45,6 +51,7 @@ export enum ItemId {
   MOLOTOV = 'molotov',
   DOOR_KEY = 'doorKey',
   FUEL_CAN = 'fuelCan',
+  PROPANE_TANK = 'propaneTank',
   SYRINGE = 'syringe',
   C4 = 'c4',
   CHOCOLATE = 'chocolate',
@@ -201,6 +208,47 @@ export interface ItemMetadata {
   // --- World placement ---
   /** Placeable in the world via PlacingSystem (barbwire, traps). */
   _placeable?: boolean;
+  /**
+   * Once placed, this object can be reclaimed into the inventory from build mode.
+   * Absent means the placement is permanent — a spent C4 charge is gone, barbwire is not.
+   * Also what lets build mode be opened with none of the item left in the inventory,
+   * so the last barbwire you place is never stranded in the world.
+   */
+  _retrievable?: boolean;
+  /**
+   * A placed instance blocks movement. Absent means everything passes straight through —
+   * a fuel can is scenery you can walk over and shoot across, barbwire is not.
+   */
+  _placedSolid?: boolean;
+  /**
+   * Damage a placed instance deals to anything overlapping it, once per damage tick.
+   * Absent means the placement is harmless to touch.
+   */
+  _placedContactDamage?: number;
+  /**
+   * Size (px) of a box, centered on the placed tile, that *throwables only* stop against —
+   * a grenade or molotov hits the can and lands beside it instead of sliding underneath.
+   * Kept separate from `_placedSolid` on purpose: this box is invisible to movement,
+   * pathfinding, and gunfire, so a fuel can is still walked over and shot through.
+   */
+  _placedThrowableHitbox?: number;
+  /**
+   * Presence makes a placed instance cook off when caught in any blast — the container is
+   * consumed and detonates with this radius (tiles) and `_chainBlastDamage`. This is the
+   * single hook for chain explosions: every explosive already routes through
+   * `ThrowableSystem.explode`, and a future one can call `ThrowableSystem.detonateAt`, so
+   * declaring this on an item is all a new container needs. (A propane tank would add a
+   * "shootable" trigger on top of this.)
+   */
+  _chainBlastRadius?: number;
+  /** Damage of the cook-off blast. Required alongside `_chainBlastRadius`. */
+  _chainBlastDamage?: number;
+  /**
+   * A placed instance detonates when hit by gunfire, on top of the blast trigger every
+   * container shares. Absent means bullets pass through harmlessly — the difference between
+   * a propane tank you can snipe and a fuel can you can't.
+   */
+  _shootable?: boolean;
   _fuelCost?: number;
 }
 
@@ -431,7 +479,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 20,
-    metadata: { _rarity: Rarity.COMMON, _placeable: true, _migrationStatus: 'imageCreated' },
+    metadata: {
+      _rarity: Rarity.COMMON, _placeable: true, _retrievable: true,
+      _placedSolid: true, _placedContactDamage: 5,
+      _migrationStatus: 'imageCreated',
+    },
   },
   [ItemId.SHOTGUN]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN, Rarity.COMMON, { attackStat: 20, attackCooldown: 1.0, _detectionRange: 4 }, 'A pump-action shotgun. Short range, high spread.'),
   [ItemId.SHOTGUN_RARE]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_RARE, Rarity.RARE, { attackStat: 30, attackCooldown: 0.8, _detectionRange: 5 }, 'A well-maintained shotgun with a tighter choke.'),
@@ -481,13 +533,44 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   [ItemId.FUEL_CAN]: {
     id: ItemId.FUEL_CAN,
     name: 'Fuel Can',
-    description: 'A jerry can of gasoline. Used to power generators.',
+    description: 'A jerry can of gasoline. Place it as a bomb — any blast sets it off.',
+    // TODO-HUMAN-ADD-ART: no world-object sprite for a placed fuel can yet, so the 16x16
+    // inventory icon is reused as the placed sprite. Same for the cook-off blast, which
+    // plays the standard explosion animation at its unchanged size despite the much
+    // larger damage radius.
     sprite: 'fuel-can',
     droppable: true,
     consumable: false,
     stackable: true,
     maxStack: 10,
-    metadata: { _migrationStatus: 'imageCreated' },
+    metadata: {
+      _placeable: true, _retrievable: true,
+      // No _placedSolid: movement and gunfire pass straight through. Throwables do get a
+      // small box to bump against, so a grenade lands beside the can rather than under it.
+      _placedThrowableHitbox: 8,
+      _chainBlastRadius: 4.0, _chainBlastDamage: 120,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.PROPANE_TANK]: {
+    id: ItemId.PROPANE_TANK,
+    name: 'Propane Tank',
+    description: 'A pressurized propane cylinder. Shoot it from cover and take the street with it.',
+    sprite: 'propane',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 5,
+    metadata: {
+      _rarity: Rarity.RARE,
+      // Everything the fuel can has, plus a bullet trigger — the tank is the version you
+      // can set off from across the room instead of having to throw something at it.
+      _placeable: true, _retrievable: true,
+      _placedThrowableHitbox: 8,
+      _shootable: true,
+      _chainBlastRadius: 5.0, _chainBlastDamage: 150,
+      _migrationStatus: 'imageCreated',
+    },
   },
   [ItemId.SYRINGE]: {
     id: ItemId.SYRINGE,

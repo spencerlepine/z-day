@@ -18,7 +18,7 @@ import { resolveAssetPath } from '../utils/assetPath';
  */
 export const SOUND_CONFIG = {
   masterVolume: 0.4,
-  maxHearingDistance: 8 * TILE_SIZE,
+  maxHearingDistance: 10 * TILE_SIZE,
 };
 
 export class SoundSystem {

@@ -22,6 +22,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
 import { CollisionWorld } from '../components/CollisionWorld';
 import { Action, Input } from '../components/Input';
+import { HitFlash, HitFlashColor } from '../components/HitFlash';
 import { AABB } from '../components/Physics';
 import {
     debugRuntime,
@@ -74,6 +75,17 @@ export class PlayerSystem {
   private healthBar!: Graphics;
   private healthBarTimer = 0;
   private lastHealth = 0;
+  /**
+   * Red, where the enemy's is white — the color is the tell for who got hit, so a flash at
+   * the center of the screen isn't mistaken for a hit landing on something else.
+   *
+   * Driven from here rather than from `Player.takeDamage` for the same reason the health bar
+   * is: `PlayerSystem` owns the player's sprite, because the player is the one entity drawn
+   * in screen space. It's triggered off a drop in the store's health rather than off the
+   * damage call, so chip damage from any source — enemies, explosions, burning ground —
+   * flashes without each having to remember to ask.
+   */
+  private hitFlash = new HitFlash(HitFlashColor.RED);
   private animationSystem: AnimationSystem;
   private collisionWorld: CollisionWorld;
   private camera: Camera;
@@ -276,8 +288,11 @@ export class PlayerSystem {
 
     if (player.health !== this.lastHealth) {
       this.healthBarTimer = HEALTH_BAR_VISIBLE_DURATION;
+      // Strictly less-than: the bar shows for heals too, but only damage flashes.
+      if (player.health < this.lastHealth) this.hitFlash.trigger();
     }
     this.lastHealth = player.health;
+    this.hitFlash.update(dt, this.sprite);
 
     if (this.healthBarTimer > 0) {
       this.healthBarTimer -= dt;

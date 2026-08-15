@@ -6,6 +6,7 @@ import { DogSystem } from '../systems/DogSystem';
 import { InteractableSystem } from '../systems/InteractableSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { PlacingSystem } from '../systems/PlacingSystem';
+import { GAME_TEXT_CLASS } from './game-text';
 
 interface ResolvedHint {
   action: Action;
@@ -26,17 +27,15 @@ export class KeyPressLegendHUD {
     this.interactableSystem = interactableSystem;
 
     const div = document.createElement('div');
+    // Font, size, and outline come from GAME_TEXT_CLASS — only the placement is local.
+    div.className = GAME_TEXT_CLASS;
     div.style.cssText = [
       'position:fixed',
       'bottom:60px',
       'left:50%',
       'transform:translateX(-50%)',
-      'color:#fff',
-      'font-family:monospace',
-      'font-size:12px',
       'pointer-events:none',
       'z-index:100',
-      'text-shadow:-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000',
       'white-space:nowrap',
       'display:none',
     ].join(';');
@@ -77,8 +76,10 @@ export class KeyPressLegendHUD {
     this.autoEquipItemId = null;
 
     if (this.placingSystem?.isActive()) {
+      // Build mode is the one hint that shows two keys: without the exit key spelled out
+      // the player has no way to discover how to leave the mode.
       const label = this.placingSystem.isCursorOnExisting() ? 'Remove' : 'Place';
-      return { action: Action.ATTACK, label };
+      return { action: Action.ATTACK, label: `${label}   (${getKeyForAction(Action.MISC)}) Exit` };
     }
 
     if (this.placingSystem?.canCutBarbwireInRange()) {
@@ -113,6 +114,11 @@ export class KeyPressLegendHUD {
     // an action that would fail is never offered).
     if (this.dogSystem?.getTameableDogInRange()) {
       return { action: Action.CONSUME, label: TAME_HINT_LABEL };
+    }
+
+    // Placeable held and combat quiet — the use press opens build mode.
+    if (this.placingSystem?.canEnterBuildMode()) {
+      return { action: Action.CONSUME, label: 'to build' };
     }
 
     // Interactable proximity hint — label comes directly from the def

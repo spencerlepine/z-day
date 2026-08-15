@@ -1,0 +1,77 @@
+import { MenuNavigation } from './MenuNavigation';
+import type { Screen } from './ScreenManager';
+import { ScreenId, screenManager } from './ScreenManager';
+import { injectSharedUIStyles } from './ui-styles';
+
+/**
+ * CreditsUI — static attribution text. Same panel/background treatment as LoadGameUI.
+ */
+
+export class CreditsUI implements Screen {
+  readonly id = ScreenId.CREDITS;
+  private overlay: HTMLDivElement;
+  private nav = new MenuNavigation();
+
+  constructor() {
+    injectSharedUIStyles();
+    this.overlay = document.createElement('div');
+    this.overlay.id = 'credits-screen';
+    this.overlay.className = 'ui-panel';
+    this.overlay.style.display = 'none';
+    this.injectStyles();
+    (document.getElementById('game-container') || document.body).appendChild(this.overlay);
+
+    this.overlay.innerHTML = `
+      <div class="credits-content">
+        <h2 class="ui-heading">Credits</h2>
+        <p>(c) Spencer Lepine 2026</p>
+        <p>[PLACEHOLDER CC-BY (Attribution)]</p>
+        <div class="ui-menu">
+          <button class="ui-btn ui-btn--secondary" data-action="back">Back</button>
+        </div>
+      </div>
+    `;
+
+    this.overlay.querySelector('[data-action="back"]')?.addEventListener('click', () => {
+      screenManager.switchTo(ScreenId.TITLE);
+    });
+  }
+
+  show() {
+    this.overlay.style.display = 'flex';
+    this.nav.attach(this.overlay, { onBack: () => screenManager.switchTo(ScreenId.TITLE) });
+  }
+
+  hide() {
+    this.nav.detach();
+    this.overlay.style.display = 'none';
+  }
+
+  private injectStyles() {
+    const style = document.createElement('style');
+    style.textContent = `
+      #credits-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-game);
+        color: #ddd;
+      }
+      .credits-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .credits-content p {
+        margin: 0;
+        font-size: 11px;
+        letter-spacing: 1px;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}

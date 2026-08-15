@@ -315,7 +315,7 @@ export class PlacingSystem {
     if (this.interactableSystem.getPlayerProximityHint()) return false;
 
     if (this.enemySystem?.isInCombat()) {
-      showWarningPopup('In combat, cannot build!');
+      showWarningPopup('In combat, cannot build!', { hideWhileInCombat: false });
       return true;
     }
 
@@ -359,7 +359,7 @@ export class PlacingSystem {
 
     if (this.enemySystem?.isInCombat()) {
       this.exitPlacingMode();
-      showWarningPopup('In combat, cannot build!');
+      showWarningPopup('In combat, cannot build!', { hideWhileInCombat: false });
       return;
     }
 

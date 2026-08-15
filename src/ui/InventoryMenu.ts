@@ -4,16 +4,19 @@
  * Visually shows 4 rows at a time. Cursor-driven scroll — no scrollbar.
  * When cursor moves below visible area, viewport shifts down (and vice versa).
  *
- * The menu is a tab strip over two tabs, swapped in place with no transition by the
+ * The menu is a tab strip over three tabs, swapped in place with no transition by the
  * slot-scroll keys (Q/E), which do nothing else:
  *  - INVENTORY: the item grid, item detail panel, and the weapon slot bar
  *  - PLAYER: the player portrait (reflecting worn armor), stat/health bars, and the
  *    equipment slot bar — the armor, shoe, and backpack slots side by side
+ *  - MAP: the world/room map, owned by `MapMenu` (`./MapMenu`) and sized to this frame.
+ *    This is the only way into the map — it used to be its own screen off the pause menu.
  *
  * Exactly one cursor context is live at a time:
  *  - INVENTORY tab: the grid cursor (arrow keys) — the weapon slot bar is display-only
  *  - INVENTORY tab, select mode: the weapon slot bar; the grid is greyed out and frozen
  *  - PLAYER tab: the gear slot cursor (arrow keys) across armor, shoes, and backpack
+ *  - MAP tab: the map's own cursor — arrows walk the room pins, confirm zooms in and out
  *
  * Equipping routes by the item's `_equipType`. Gear equips in a single confirm
  * press and jump to the PLAYER tab. Everything else is a two-press action: confirm on the
@@ -32,6 +35,7 @@ import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from 
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { showHealPopup, showWarningPopup } from './HudSlotBar';
+import { MapMenu } from './MapMenu';
 import { injectSharedUIStyles, UI_THEME } from './ui-styles';
 
 /** Grid width in cells. Arrow-right wraps within a row, so reaching lower rows needs down. */
@@ -44,6 +48,7 @@ const VISIBLE_ROWS = 4;
 enum InventoryTab {
   INVENTORY = 'inventory',
   PLAYER = 'player',
+  MAP = 'map',
 }
 
 /**
@@ -53,6 +58,7 @@ enum InventoryTab {
 const TABS: readonly { tab: InventoryTab; label: string }[] = [
   { tab: InventoryTab.INVENTORY, label: 'Inventory' },
   { tab: InventoryTab.PLAYER, label: 'Player' },
+  { tab: InventoryTab.MAP, label: 'Map' },
 ];
 
 /**
@@ -63,6 +69,14 @@ const EQUIPMENT_SLOTS = [EquipType.ARMOR, EquipType.BOOTS, EquipType.BACKPACK] a
 
 /** Sound played when the active tab changes. */
 const PAGE_SCROLL_SOUND = '/sfx/manually-added/ui/page-scroll.wav';
+
+/**
+ * The map tab keeps the map's own open/close stings rather than the page-scroll click —
+ * it used to be a screen of its own, and unfolding a map is a louder act than flipping
+ * to the player sheet.
+ */
+const MAP_OPEN_SOUND = '/sfx/manually-added/ui/map-open.wav';
+const MAP_CLOSE_SOUND = '/sfx/manually-added/ui/map-close.wav';
 
 /** Full-body portraits keyed by equipped armor; `null` key is the unarmored default. */
 const PORTRAIT_SPRITES: Record<string, string> = {
@@ -117,6 +131,33 @@ const GRID_PANEL_WIDTH_PX =
 
 /** How much of the portrait panel's height the figure fills. */
 const PORTRAIT_HEIGHT_PCT = 88;
+
+/** Width of the detail/stats panel's text column (px), from `.inv-details` / `.inv-stats`. */
+const DETAIL_PANEL_WIDTH_PX = 135;
+
+/** Horizontal padding per side inside the detail/stats panel (px). */
+const DETAIL_PANEL_PADDING_PX = 10;
+
+/** Gap between the two columns of `.inv-main` (px), applied as a margin on each side. */
+const COLUMN_GAP_PX = 8;
+
+/** Vertical gap between the frame's stacked rows (px), from `.inv-content`. */
+const CONTENT_GAP_PX = 8;
+
+/**
+ * Full width of the frame's content row — the grid/portrait panel, both column margins, and
+ * the detail panel. The map tab is one panel spanning all of it, so it's derived here rather
+ * than guessed: a tab that measured its own width would make the overlay jump on every Q/E.
+ */
+const FRAME_WIDTH_PX =
+  GRID_PANEL_WIDTH_PX + COLUMN_GAP_PX * 2 + DETAIL_PANEL_WIDTH_PX + DETAIL_PANEL_PADDING_PX * 2;
+
+/**
+ * Height of the map panel: the content row plus the slot bar the other tabs carry below it,
+ * gap included. The map tab has no slot bar, so it spends that space on map instead and the
+ * frame stays exactly as tall on all three tabs.
+ */
+const MAP_PANEL_HEIGHT_PX = GRID_PANEL_HEIGHT_PX + CONTENT_GAP_PX + CELL_SIZE_PX;
 
 /** Rarity tier colors for the item detail panel. */
 const RARITY_TEXT_COLORS: Record<string, string> = {
@@ -180,6 +221,11 @@ export class InventoryMenu {
    */
   private onDrop: ((drops: InventorySlot[]) => void) | null = null;
   private isOpen = false;
+  /**
+   * The map tab's content. Constructed here rather than injected, because the panel's size
+   * is this frame's business — the map is a component of this menu, not a peer system.
+   */
+  private mapPanel: MapMenu;
 
   // TODO-HUMAN-ADD-SFX: replace with real equip/unequip sounds
   private static EQUIP_SOUND = '/sfx/manually-added/items/equip-weapon.wav';
@@ -191,6 +237,7 @@ export class InventoryMenu {
     injectSharedUIStyles();
     this.input = input;
     this.soundSystem = soundSystem;
+    this.mapPanel = new MapMenu(input, FRAME_WIDTH_PX, MAP_PANEL_HEIGHT_PX);
     this.overlay = document.createElement('div');
     this.overlay.id = 'inventory-overlay';
     this.overlay.style.display = 'none';
@@ -308,6 +355,16 @@ export class InventoryMenu {
     if (!this.selectMode) {
       if (this.input.justPressed(Action.SLOT_LEFT)) this.stepTab(-1);
       if (this.input.justPressed(Action.SLOT_RIGHT)) this.stepTab(1);
+    }
+
+    /*
+     * The map tab hands its whole cursor context to the panel: arrows walk the room pins and
+     * confirm zooms between room and world view. Only Q/E and BACK stay with the menu.
+     */
+    if (this.tab === InventoryTab.MAP) {
+      this.mapPanel.update();
+      this.render();
+      return;
     }
 
     /*
@@ -470,7 +527,7 @@ export class InventoryMenu {
     this.render();
   }
 
-  /** Moves the active tab by `delta` without wrapping — two tabs would make Q and E identical. */
+  /** Moves the active tab by `delta`, clamped at both ends rather than wrapping. */
   private stepTab(delta: number) {
     const next = TABS[Math.min(TABS.length - 1, Math.max(0, this.activeTabIndex() + delta))];
     this.setTab(next.tab);
@@ -488,9 +545,17 @@ export class InventoryMenu {
    */
   private setTab(tab: InventoryTab, playSound = true) {
     if (this.tab === tab) return;
+    const leavingMap = this.tab === InventoryTab.MAP;
     this.tab = tab;
     if (tab === InventoryTab.PLAYER) this.equipCursor = 0;
-    if (playSound) this.soundSystem.play(PAGE_SCROLL_SOUND);
+    // Arriving on the map re-seeds it on the player's room, so a walk away and back doesn't
+    // leave the view parked on wherever the pin cursor was left.
+    if (tab === InventoryTab.MAP) this.mapPanel.open();
+    if (playSound) {
+      if (tab === InventoryTab.MAP) this.soundSystem.play(MAP_OPEN_SOUND);
+      else if (leavingMap) this.soundSystem.play(MAP_CLOSE_SOUND);
+      else this.soundSystem.play(PAGE_SCROLL_SOUND);
+    }
     debugRuntime.log(`[DEBUG] inventory tab: ${tab}`);
   }
 
@@ -584,11 +649,33 @@ export class InventoryMenu {
 
   /** Rebuilds the overlay for whichever tab is active. */
   private render() {
-    if (this.tab === InventoryTab.PLAYER) {
-      this.renderPlayerTab();
-      return;
+    switch (this.tab) {
+      case InventoryTab.PLAYER: this.renderPlayerTab(); return;
+      case InventoryTab.MAP: this.renderMapTab(); return;
+      case InventoryTab.INVENTORY: this.renderInventoryTab(); return;
     }
-    this.renderInventoryTab();
+  }
+
+  /**
+   * Map tab: the map panel spanning the frame's full width, with the panel's own key hints
+   * hung beneath it. The panel is a single row rather than the two-column-plus-slot-bar
+   * layout of the other tabs, and is sized to match their combined footprint so the frame
+   * doesn't resize as the player scrolls onto it.
+   *
+   * `paint()` has to follow the innerHTML write, not precede it — the canvas it blits into
+   * only exists once the markup is live.
+   */
+  private renderMapTab() {
+    this.overlay.innerHTML = `
+      <div class="inv-content">
+        ${this.renderTabBar()}
+        <div class="inv-map-tab">
+          ${this.mapPanel.renderHtml()}
+          ${this.hintList([...this.mapPanel.hintLines(), ...this.globalHintLines()], true)}
+        </div>
+      </div>
+    `;
+    this.mapPanel.paint(this.overlay);
   }
 
   /** The tab strip, highlighting the active tab. Widths follow the tab count. */
@@ -718,9 +805,16 @@ export class InventoryMenu {
           const rarity = def?.metadata?._rarity;
           const outline = rarity && rarity !== Rarity.COMMON
             ? spriteIconHtml(`outline-${rarity}`, 'rarity-outline') : '';
-          gridHtml += `<div class="${cls}">${icon}${outline}${qtyBadge}</div>`;
+          const isArmorEquipped =
+            slot.itemId === state.equippedArmor ||
+            slot.itemId === state.equippedShoes ||
+            slot.itemId === state.equippedBackpack;
+          const equippedBadge = isArmorEquipped ? '<div class="equipped-overlay"></div>' : '';
+          const cursorOverlay = isCursor ? '<div class="cell-cursor-overlay"></div>' : '';
+          gridHtml += `<div class="${cls}">${icon}${outline}${qtyBadge}${equippedBadge}${cursorOverlay}</div>`;
         } else {
-          gridHtml += `<div class="${cls}"></div>`;
+          const cursorOverlay = isCursor ? '<div class="cell-cursor-overlay"></div>' : '';
+          gridHtml += `<div class="${cls}">${cursorOverlay}</div>`;
         }
       }
     }
@@ -876,10 +970,15 @@ export class InventoryMenu {
     ];
   }
 
-  /** Wraps hint lines in the out-of-flow hint block; empty in, empty out. */
-  private hintList(lines: string[]): string {
+  /**
+   * Wraps hint lines in the out-of-flow hint block; empty in, empty out. `alignRight` hangs
+   * the block off the frame's right edge instead of its left — used by the map tab, whose
+   * panel spans the whole frame and so has no narrow column to sit under.
+   */
+  private hintList(lines: string[], alignRight = false): string {
     if (lines.length === 0) return '';
-    return `<div class="inv-action-hints">${lines.map((l) => `<div>${l}</div>`).join('')}</div>`;
+    const cls = 'inv-action-hints' + (alignRight ? ' align-right' : '');
+    return `<div class="${cls}">${lines.map((l) => `<div>${l}</div>`).join('')}</div>`;
   }
 
   private injectStyles() {
@@ -903,7 +1002,14 @@ export class InventoryMenu {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 8px;
+        gap: ${CONTENT_GAP_PX}px;
+      }
+      /*
+       * The map tab's only row. Relative so the shared out-of-flow hint block hangs off its
+       * bottom edge, exactly as it does off the detail column on the other tabs.
+       */
+      .inv-map-tab {
+        position: relative;
       }
       .inv-main {
         display: flex;
@@ -916,14 +1022,14 @@ export class InventoryMenu {
         display: flex;
         flex-direction: column;
         align-items: center;
-        margin-right: 8px;
+        margin-right: ${COLUMN_GAP_PX}px;
       }
       .inv-right {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
         height: ${GRID_PANEL_HEIGHT_PX}px;
-        margin-left: 8px;
+        margin-left: ${COLUMN_GAP_PX}px;
         background: #181818 url(/sprites/ui/tactical-background-tile.png) repeat;
         background-size: 100px 100px;
         image-rendering: pixelated;
@@ -988,13 +1094,11 @@ export class InventoryMenu {
         justify-content: center;
         position: relative;
         image-rendering: pixelated;
+        background-color: #1d1806;
         background-image: url(/sprites/ui/inventory-slots.png);
         background-size: 200% 100%;
         background-position: 0% 0%;
         background-repeat: no-repeat;
-      }
-      .inv-cell.cursor {
-        background-position: 100% 0%;
       }
       /* A cell beyond current capacity: no slot box, just the panel backdrop showing through. */
       .inv-cell-void {
@@ -1022,14 +1126,15 @@ export class InventoryMenu {
         image-rendering: pixelated;
         pointer-events: none;
       }
-      .inv-cell.cursor::after {
-        content: '';
+      .cell-cursor-overlay {
         position: absolute;
-        inset: 2px;
-        border: 2px solid rgba(200, 200, 200, 0.5);
-        border-radius: 3px;
+        inset: 0;
+        background-image: url(/sprites/ui/inventory-slots.png);
+        background-size: 200% 100%;
+        background-position: 100% 0%;
+        background-repeat: no-repeat;
         pointer-events: none;
-        z-index: 2;
+        z-index: 3;
       }
       .inv-cell .qty-badge {
         position: absolute;
@@ -1038,6 +1143,13 @@ export class InventoryMenu {
         font-size: 9px;
         color: #fff;
         text-shadow: 1px 1px 0 #000;
+      }
+      .equipped-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(200, 200, 200, 0.18);
+        pointer-events: none;
+        z-index: 1;
       }
       /* Select mode: the grid is frozen, so it dims and desaturates out of the way. */
       .inv-grid-panel.disabled {
@@ -1059,9 +1171,9 @@ export class InventoryMenu {
         user-select: none;
       }
       .inv-details {
-        padding: 6px 10px;
+        padding: 6px ${DETAIL_PANEL_PADDING_PX}px;
         min-height: 50px;
-        width: 135px;
+        width: ${DETAIL_PANEL_WIDTH_PX}px;
         word-wrap: break-word;
         align-self: flex-start;
       }
@@ -1105,12 +1217,18 @@ export class InventoryMenu {
         position: absolute;
         top: 100%;
         left: 0;
-        padding: 6px 0 0 10px;
+        padding: 6px 0 0 ${DETAIL_PANEL_PADDING_PX}px;
         font-size: 10px;
         line-height: 1.6;
         color: ${UI_THEME.textMuted};
         letter-spacing: 1px;
         pointer-events: none;
+      }
+      .inv-action-hints.align-right {
+        left: auto;
+        right: 0;
+        padding: 6px ${DETAIL_PANEL_PADDING_PX}px 0 0;
+        text-align: right;
       }
       .detail-meta-divider {
         border-top: 1px solid #444;
@@ -1136,7 +1254,7 @@ export class InventoryMenu {
         border: 3px solid #1b1406;
         outline: 3px solid #464030;
         outline-offset: -2px;
-        margin-right: 8px;
+        margin-right: ${COLUMN_GAP_PX}px;
       }
       /*
        * Capped a little short of the panel so the figure sits inside its frame with some
@@ -1149,8 +1267,8 @@ export class InventoryMenu {
         image-rendering: pixelated;
       }
       .inv-stats {
-        padding: 6px 10px;
-        width: 135px;
+        padding: 6px ${DETAIL_PANEL_PADDING_PX}px;
+        width: ${DETAIL_PANEL_WIDTH_PX}px;
         min-height: 50px;
       }
       .stat-row {
@@ -1213,6 +1331,7 @@ export class InventoryMenu {
         justify-content: center;
         position: relative;
         image-rendering: pixelated;
+        background-color: #1d1806;
         background-image: url(/sprites/ui/inventory-slots.png);
         background-size: 200% 100%;
         background-position: 0% 0%;

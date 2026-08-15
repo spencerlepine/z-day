@@ -8,13 +8,13 @@ import { injectSharedUIStyles } from './ui-styles';
  * PauseUI — overlay shown while the game is paused.
  *
  * Owns no game state: it reports the chosen action via setOnAction and lets the game
- * loop decide what resuming, opening the map, or quitting actually does.
+ * loop decide what resuming or quitting actually does. The map is not here — it is a tab
+ * of the inventory (`ui/MapMenu`, hosted by `ui/InventoryMenu`).
  */
 
 /** Action chosen from the pause menu; handled by the game loop in index.ts. */
 export enum PauseAction {
   RESUME = 'resume',
-  MAP = 'map',
   SETTINGS = 'settings',
   QUIT = 'quit',
 }
@@ -68,7 +68,6 @@ export class PauseUI implements Screen {
       <div class="pause-content">
         <div class="pause-box ui-panel--solid">
           <button class="ui-btn" data-action="resume">Resume</button>
-          <button class="ui-btn" data-action="map">Map</button>
           <button class="ui-btn" data-action="settings">Settings</button>
           <button class="ui-btn" data-action="quit">Quit</button>
         </div>

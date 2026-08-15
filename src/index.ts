@@ -27,9 +27,8 @@ import { CollisionWorld } from './components/CollisionWorld';
 import { GamepadInput } from './components/GamepadInput';
 import { Action, Input, InputMode, installInputSourceTracking } from './components/Input';
 import { loadGameFont } from './ui/game-text';
-import { HudSlotBar } from './ui/HudSlotBar';
+import { HudSlotBar, setWarningPopupCombatProvider } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
-import { MapMenu } from './ui/MapMenu';
 import { gameStore } from './state/gameStore';
 import { debugRuntime, setScreenShakeEnabled, TILE_SIZE } from './constants';
 import { viewport } from './systems/ViewportSystem';
@@ -52,8 +51,6 @@ import { KeyPressLegendHUD } from './ui/KeyHintHUD';
 /** Menu open/close sounds for the inventory and map overlays. */
 const INVENTORY_OPEN_SOUND = '/sfx/manually-added/ui/inventory-open.wav';
 const INVENTORY_CLOSE_SOUND = '/sfx/manually-added/ui/inventory-close.wav';
-const MAP_OPEN_SOUND = '/sfx/manually-added/ui/map-open.wav';
-const MAP_CLOSE_SOUND = '/sfx/manually-added/ui/map-close.wav';
 
 /** Milliseconds between DEBUG_MODE performance reports. */
 const PERF_REPORT_INTERVAL_MS = 2000;
@@ -361,6 +358,9 @@ async function bootGame() {
   playerSystem.setDustSystem(dustSystem);
   throwableSystem.setDustSystem(dustSystem);
 
+  // Warning bubbles stay quiet mid-fight unless they opt out — see WarningPopupOptions.
+  setWarningPopupCombatProvider(() => enemySystem.isInCombat());
+
   const hudSlotBar = new HudSlotBar(input, soundSystem);
   hudSlotBar.setItemSystem(itemSystem);
   hudSlotBar.setDogSystem(dogSystem);
@@ -375,14 +375,11 @@ async function bootGame() {
   keyPressLegend.setPlacingSystem(placingSystem);
   keyPressLegend.setDogSystem(dogSystem);
 
-  const mapMenu = new MapMenu(input, mapSystem);
-
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
   gameStore.getState().touchSaveTimestamp();
 
   let lastTime = performance.now();
   let inventoryOpen = false;
-  let mapOpen = false;
   let paused = false;
   let dead = false;
   let dialogOpen = false;
@@ -408,14 +405,6 @@ async function bootGame() {
         input.setMode(InputMode.GAMEPLAY);
         pauseUI.hide();
         break;
-      case PauseAction.MAP:
-        mapOpen = true;
-        soundSystem.play(MAP_OPEN_SOUND);
-        input.setMode(InputMode.MAP);
-        pauseUI.hide();
-        mapMenu.open();
-        debugRuntime.log('[DEBUG] screen: pause → map');
-        break;
       case PauseAction.SETTINGS:
         pauseUI.hide();
         settingsScreen.setOnBack(() => {
@@ -426,9 +415,7 @@ async function bootGame() {
       case PauseAction.QUIT:
         paused = false;
         inventoryOpen = false;
-        mapOpen = false;
         inventoryMenu.close();
-        mapMenu.close();
         pauseUI.hide();
         hudSlotBar.setVisible(false);
         musicSystem.playMusic(null);
@@ -569,7 +556,7 @@ async function bootGame() {
     // in-progress roll, so a mode added later can't leave a roll running across the gap
     // where its branch early-returns before playerSystem.update(). The player keeps
     // whatever position the roll reached — no rewind, no snap to a tile.
-    if (dead || paused || mapOpen || inventoryOpen || dialogOpen || transitionSystem.transitioning
+    if (dead || paused || inventoryOpen || dialogOpen || transitionSystem.transitioning
         || placingSystem.isActive() || input.getMode() !== InputMode.GAMEPLAY) {
       playerSystem.cancelRoll();
     }
@@ -595,10 +582,6 @@ async function bootGame() {
     }
 
     if (input.justPressed(Action.PAUSE)) {
-      if (mapOpen) {
-        mapOpen = false;
-        mapMenu.close();
-      }
       paused = !paused;
       if (paused) {
         input.setMode(InputMode.PAUSE);
@@ -613,29 +596,7 @@ async function bootGame() {
       return;
     }
 
-    if (mapOpen && input.justPressed(Action.BACK)) {
-      mapOpen = false;
-      soundSystem.play(MAP_CLOSE_SOUND);
-      input.setMode(InputMode.PAUSE);
-      mapMenu.close();
-      pauseUI.show();
-      debugRuntime.log('[DEBUG] screen: map → pause');
-      input.clearJustPressed();
-      requestAnimationFrame(gameLoop);
-      return;
-    }
-
     if (paused) {
-      if (mapOpen) {
-        mapMenu.update();
-      } else if (input.justPressed(Action.INVENTORY_OPEN)) {
-        mapOpen = true;
-        soundSystem.play(MAP_OPEN_SOUND);
-        input.setMode(InputMode.MAP);
-        pauseUI.hide();
-        mapMenu.open();
-        debugRuntime.log('[DEBUG] screen: pause → map');
-      }
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -687,8 +648,6 @@ async function bootGame() {
     if (inventoryOpen) {
       inventoryMenu.update();
       hudSlotBar.update();
-    } else if (mapOpen) {
-      mapMenu.update();
     } else {
       // The t0..t6 stamps feed the [PERF] line below, which only prints when the
       // overlay is on — so skip the clock reads entirely when it's off.

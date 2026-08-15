@@ -36,7 +36,6 @@ export enum Action {
 export enum InputMode {
   GAMEPLAY = 'gameplay',
   INVENTORY = 'inventory',
-  MAP = 'map',
   PAUSE = 'pause',
   DIALOG = 'dialog',
 }
@@ -88,18 +87,10 @@ const INVENTORY_KEY_MAP: Record<string, Action> = {
 
 const PAUSE_KEY_MAP: Record<string, Action> = {
   KeyP: Action.PAUSE,
-  KeyA: Action.INVENTORY_OPEN,
 };
 
 const DIALOG_KEY_MAP: Record<string, Action> = {
   KeyD: Action.ATTACK,
-  KeyX: Action.BACK,
-  Escape: Action.BACK,
-};
-
-const MAP_KEY_MAP: Record<string, Action> = {
-  ...ARROW_KEYS,
-  KeyD: Action.ATTACK, // Toggles the map between room view and world view.
   KeyX: Action.BACK,
   Escape: Action.BACK,
 };
@@ -109,7 +100,6 @@ const KEY_MAPS_BY_MODE: Record<InputMode, Record<string, Action>> = {
   [InputMode.INVENTORY]: INVENTORY_KEY_MAP,
   [InputMode.PAUSE]: PAUSE_KEY_MAP,
   [InputMode.DIALOG]: DIALOG_KEY_MAP,
-  [InputMode.MAP]: MAP_KEY_MAP,
 };
 
 /**

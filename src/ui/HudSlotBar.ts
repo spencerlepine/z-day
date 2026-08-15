@@ -52,13 +52,39 @@ export function showHealPopup(amount: number) {
   setTimeout(() => el.remove(), HEAL_POPUP_DURATION_MS);
 }
 
+/** Options for {@link showWarningPopup}. */
+export interface WarningPopupOptions {
+  /**
+   * Suppress the bubble while enemies are actively fighting the player. Defaults to
+   * `true`: warnings are informational chatter ("Requires crowbar") and reading them
+   * mid-fight is noise, since the same key doubles as the attack. Pass `false` for a
+   * warning that explains why a deliberate action was refused *because* of combat.
+   */
+  hideWhileInCombat?: boolean;
+}
+
+/**
+ * Reads whether the player is currently in combat. Registered by `index.ts` rather than
+ * imported, so this module doesn't depend on EnemySystem (which would close a cycle).
+ */
+let combatStateProvider: (() => boolean) | null = null;
+
+/** Wires the combat check used to suppress warnings mid-fight. Called once from `index.ts`. */
+export function setWarningPopupCombatProvider(provider: () => boolean) {
+  combatStateProvider = provider;
+}
+
 /**
  * Shows a transient speech-bubble warning anchored above the player's head.
  *
  * Rendered in world space by SpeechBubbleSystem (not as a DOM overlay) so the bubble
  * tracks the player every frame instead of being pinned to fixed screen coordinates.
+ *
+ * Suppressed during combat unless `hideWhileInCombat: false` — see the option's docs.
  */
-export function showWarningPopup(message: string) {
+export function showWarningPopup(message: string, options: WarningPopupOptions = {}) {
+  const { hideWhileInCombat = true } = options;
+  if (hideWhileInCombat && combatStateProvider?.()) return;
   speechBubbleSystem.showOnPlayer(message, WARNING_POPUP_DURATION_MS / 1000);
 }
 
@@ -109,6 +135,7 @@ export class HudSlotBar {
           justify-content: center;
           position: relative;
           image-rendering: pixelated;
+          background-color: #1d1806;
           background-image: url(/sprites/ui/inventory-slots.png);
           background-size: 200% 100%;
           background-position: 0% 0%;

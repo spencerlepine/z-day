@@ -7,7 +7,7 @@
  * `entities/InteractableRegistry.ts`.
  */
 
-export const GAME_VERSION = 'v1.0.6';
+export const GAME_VERSION = 'v0.2.0';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
@@ -26,6 +26,17 @@ export const DEBUG_MODE = false;
  * large window the viewport can exceed a whole 40x30 room and cull nothing at all.
  */
 export const OBJECT_CULL_RADIUS_TILES = 16;
+
+/**
+ * Stage zIndex of the depth-sorted entity layer, which holds the player's sprite and every
+ * walk-behind tile (see `TilesetSystem.getDepthBaseline`).
+ *
+ * Shared because anything drawn on the stage has to declare whether it belongs above or
+ * below the player, and a bare number at each site could not be checked against this one.
+ * Inside the layer, zIndex means a world Y coordinate, so these two scales must not be
+ * confused: this value orders the layer among its stage siblings, nothing more.
+ */
+export const ENTITY_LAYER_Z = 100;
 
 /**
  * Runtime-mutable debug overlay toggle. Seeded from DEBUG_MODE; toggled via Settings.

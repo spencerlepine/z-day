@@ -47,7 +47,15 @@ const NARROW_INTERACT_RADIUS = TILE_SIZE * 1.2;
 /** Durability fraction an object is reduced to when its minState is DAMAGED. */
 const DAMAGED_DURABILITY_FRACTION = 0.5;
 
-const INTERACT_BLOCKED_SOUND = '/sfx/manually-added/ui/action-blocked.wav';
+const INTERACT_BLOCKED_SOUND = '/sfx/ui/action-blocked.wav';
+
+/**
+ * How far behind the player (px, measured along the facing axis) an object may sit and
+ * still count as interactable. Hitboxes overlap slightly — standing a tile below a chest
+ * leaves the player's head touching it — so a small tolerance keeps that case working
+ * while a swing clearly aimed away from the object no longer opens it.
+ */
+const BEHIND_TOLERANCE = TILE_SIZE / 2;
 
 export class InteractableSystem {
   private active: ActiveInteractable[] = [];
@@ -137,10 +145,13 @@ export class InteractableSystem {
 
     if (Math.sqrt(dx * dx + dy * dy) > this.interactRadius(def)) return false;
 
-    if (def.narrowInteract && this.getFacing) {
-      // Positive dot product means the object lies ahead of the player, not behind.
+    if (this.getFacing) {
+      // Signed distance along the facing axis: positive is ahead, negative is behind.
       const facing = vectorFromDirection(this.getFacing());
-      if (dx * facing.x + dy * facing.y <= 0) return false;
+      const ahead = dx * facing.x + dy * facing.y;
+      // `narrowInteract` objects must be strictly ahead; everything else only has to not
+      // be squarely behind, so front and side approaches both still interact.
+      if (def.narrowInteract ? ahead <= 0 : ahead < -BEHIND_TOLERANCE) return false;
     }
     return true;
   }
@@ -468,11 +479,14 @@ export class InteractableSystem {
       // Skip collider if damaged and def says to remove on damage
       if (entry.state !== MapObjectState.INTACT && def.removesColliderOnDamage) continue;
 
+      // `collider` narrows the box for objects whose art does not fill the cell (fence
+      // rails); everything else blocks its whole tile.
+      const box = def.collider;
       this.cachedColliders.push({
-        x: entry.instance.x * TILE_SIZE,
-        y: entry.instance.y * TILE_SIZE,
-        width: TILE_SIZE,
-        height: TILE_SIZE,
+        x: entry.instance.x * TILE_SIZE + (box?.x ?? 0),
+        y: entry.instance.y * TILE_SIZE + (box?.y ?? 0),
+        width: box?.width ?? TILE_SIZE,
+        height: box?.height ?? TILE_SIZE,
       });
     }
     this.dirty = false;

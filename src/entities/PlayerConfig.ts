@@ -10,9 +10,9 @@ import { EntitySounds } from './EnemyTypes';
  *
  * `attackRadius` is in tiles (melee reach and the radius used for `attack`
  * interactables); `speed` is world units per second; `damage` is the fallback used
- * when no weapon is equipped. The hitbox is smaller than the 24×24 sprite frame:
- * the body occupies x=6..17, y=8..23, and the height is inset 1px top and bottom
- * so a 14px-tall box fits through a 1-tile gap without pixel-perfect alignment.
+ * when no weapon is equipped. The hitbox is much smaller than the 24×24 sprite frame:
+ * it's a feet box, 14×10 flush to the frame's bottom row (x=5..18, y=14..23), so
+ * collision is decided by where the player is standing rather than by the whole body.
  */
 export const PLAYER_STATS = {
   health: 999999, // TODO-TEMP: hard-coded for dev testing
@@ -20,17 +20,17 @@ export const PLAYER_STATS = {
   attackCooldown: 0.5,
   damage: 25,
   speed: 45,
-  hitboxW: 12,
-  hitboxH: 14,
-  hitboxOffsetX: 6,
-  hitboxOffsetY: 9,
+  hitboxW: 14,
+  hitboxH: 10,
+  hitboxOffsetX: 5,
+  hitboxOffsetY: 14,
 };
 
 /** Seconds between footstep sounds while the player is moving. */
 export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
 
 /** Footstep sound played on the interval above. */
-export const PLAYER_WALK_SOUND = '/sfx/manually-added/footsteps/stone.wav';
+export const PLAYER_WALK_SOUND = '/sfx/footsteps/stone.wav';
 
 /**
  * Roll tuning. Distance is in tiles and speed in world units per second, so the roll
@@ -42,7 +42,7 @@ export const PLAYER_ROLL_DISTANCE_TILES = 2;
 export const PLAYER_ROLL_SPEED = 160;
 
 /** Whoosh played once at the start of a roll. */
-export const PLAYER_ROLL_SOUND = '/sfx/manually-added/melee/whoosh.wav';
+export const PLAYER_ROLL_SOUND = '/sfx/melee/whoosh.wav';
 
 /**
  * Seconds after a roll finishes before another can start. A small bar above the
@@ -58,9 +58,9 @@ export const PLAYER_ROLL_COOLDOWN = 1.2;
 export const PLAYER_ATTACK_ANIM_DURATION = 0.36;
 
 export const PLAYER_SOUNDS: EntitySounds = {
-  attackSound: '/sfx/manually-added/melee/swing.wav',
-  hurtSound: '/sfx/manually-added/voice/human/injured-2.wav',
-  deathSound: '/sfx/manually-added/voice/human/injured-4.wav',
+  attackSound: '/sfx/melee/swing.wav',
+  hurtSound: '/sfx/voice/human/injured-2.wav',
+  deathSound: '/sfx/voice/human/injured-4.wav',
   spawnSound: null,
   walkSound: null,
   idleSound: null,

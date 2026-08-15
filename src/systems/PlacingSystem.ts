@@ -76,8 +76,8 @@ const DEBUG_COLLIDER_COLOR = 0x00ffff;
 const ARMING_BLINK_RATE = 8;
 const ARMING_BLINK_DIM_ALPHA = 0.5;
 
-const PLACE_SOUND ='/sfx/manually-added/world/place-object.wav';
-const PROXIMITY_HURT_SOUND = '/sfx/manually-added/voice/human/injured-3.wav';
+const PLACE_SOUND ='/sfx/world/place-object.wav';
+const PROXIMITY_HURT_SOUND = '/sfx/voice/human/injured-3.wav';
 
 export class PlacingSystem {
   private worldContainer: Container;
@@ -194,7 +194,7 @@ export class PlacingSystem {
     const tile = this.getAdjacentBarbwireTile();
     if (!tile) return false;
     this.removePlaced(tile.tileX, tile.tileY);
-    this.soundSystem.play('/sfx/manually-added/world/wire-cut.wav');
+    this.soundSystem.play('/sfx/world/wire-cut.wav');
     return true;
   }
 

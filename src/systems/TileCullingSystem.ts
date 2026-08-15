@@ -53,12 +53,13 @@ interface CulledTileLayer {
   activeSprites: Map<number, Sprite>;
   container: Container;
   /**
-   * Tiles flagged `overhead` in their tileset go here instead of `container`, so
-   * entities can walk behind them. Overhead is a per-tile property rather than a
-   * per-layer one, so the target is chosen per sprite. Null when no overhead
-   * container was supplied, in which case those tiles draw normally.
+   * Depth-sorted layer, shared with the entities. A tile goes here instead of
+   * `container` when it has a depth baseline (see `TilesetSystem.getDepthBaseline`), so
+   * an entity can be drawn either side of it depending on where its feet are. Sorting is
+   * a per-tile property rather than a per-layer one, so the target is chosen per sprite.
+   * Null when no sorted layer was supplied, in which case those tiles draw normally.
    */
-  overheadContainer: Container | null;
+  sortedContainer: Container | null;
 }
 
 /** Which of setChunk's containers a layer draws into. */
@@ -112,15 +113,16 @@ export class TileCullingSystem {
    * `ground-overlay` is floor, not scenery — putting it in `wallContainer` would
    * draw dirt and water on top of those effects.
    *
-   * `overheadContainer` is drawn above entities and receives any tile whose tileset
-   * is flagged `overhead` (walk-behind walls and fences).
+   * `sortedContainer` is the layer the entities also draw into, and receives any tile
+   * with a depth baseline — walls, fences, ledges. Those are y-sorted against the
+   * entities rather than being unconditionally above or below them.
    */
   setChunk(
     chunk: MapChunk,
     groundContainer: Container,
     wallContainer: Container,
     decorationsContainer?: Container,
-    overheadContainer?: Container,
+    sortedContainer?: Container,
   ): void {
     this.clear();
     this.tileSize = chunk.tileSize;
@@ -140,7 +142,7 @@ export class TileCullingSystem {
       activeSprites: new Map<number, Sprite>(),
       // An unrecognized layer name is treated as scenery rather than dropped.
       container: containerForSlot[LAYER_CONTAINERS[layer.name as MapLayerName] ?? LayerSlot.WALL],
-      overheadContainer: overheadContainer ?? null,
+      sortedContainer: sortedContainer ?? null,
     }));
 
     this.pool.prewarm(Math.ceil(PREWARM_VIEWPORT_TILES * this.layers.length * PREWARM_HEADROOM));
@@ -269,9 +271,14 @@ export class TileCullingSystem {
     sprite.width = this.tileSize;
     sprite.height = this.tileSize;
 
-    const target = layer.overheadContainer && this.tilesets.isOverhead(gid)
-      ? layer.overheadContainer
-      : layer.container;
+    // Baseline is tile-local, so lift it into world space. Entities in the sorted layer
+    // key off their feet in the same units, which is what makes the comparison work.
+    // Assigned unconditionally because sprites come from a pool and would otherwise
+    // inherit the zIndex of whatever tile used them last.
+    const baseline = layer.sortedContainer ? this.tilesets.getDepthBaseline(gid) : null;
+    sprite.zIndex = baseline === null ? 0 : row * this.tileSize + baseline;
+
+    const target = baseline === null ? layer.container : layer.sortedContainer!;
     target.addChild(sprite);
     layer.activeSprites.set(index, sprite);
   }

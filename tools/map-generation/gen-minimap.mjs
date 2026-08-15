@@ -38,7 +38,8 @@ const DEBUG_PNG_SCALE = 2;
 
 const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
 const MAPS_DIR = join(GAME_ROOT, 'src/assets/maps');
-const TILES_DIR = join(GAME_ROOT, 'src/assets/sprites/world/map-tiles');
+const GROUND_DIR = join(GAME_ROOT, 'src/assets/sprites/world/ground');
+const OBJECTS_DIR = join(GAME_ROOT, 'src/assets/sprites/world/objects');
 const OUT_JSON = join(MAPS_DIR, 'world-minimap.json');
 const OUT_PNG = join(MAPS_DIR, 'world-minimap.debug.png');
 
@@ -47,15 +48,15 @@ const OUT_PNG = join(MAPS_DIR, 'world-minimap.debug.png');
 // ---------------------------------------------------------------------------
 
 function loadTilesetRegistry() {
-  const registryPath = join(TILES_DIR, 'tilesets.json');
+  const registryPath = join(GROUND_DIR, 'tilesets.json');
   const registry = JSON.parse(readFileSync(registryPath, 'utf-8'));
   const tilesets = [...registry.tilesets];
 
-  // Auto-discover object sheets (same logic as TilesetSystem runtime)
-  const files = readdirSync(TILES_DIR);
-  for (const file of files) {
-    if (file === 'tilesets.json' || !file.endsWith('.json')) continue;
-    const sheet = JSON.parse(readFileSync(join(TILES_DIR, file), 'utf-8'));
+  // Auto-discover object sheets, the same way TilesetSystem does: by SHAPE, not by folder.
+  // `world/objects/` also holds sprite atlases, which have `frames` instead of `objects`.
+  for (const file of readdirSync(OBJECTS_DIR)) {
+    if (!file.endsWith('.json')) continue;
+    const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, file), 'utf-8'));
     if (sheet.objects && sheet.firstgid) {
       tilesets.push({
         name: sheet.name,
@@ -73,7 +74,7 @@ function loadTilesetRegistry() {
 }
 
 function loadTilesetImage(imagePath) {
-  // imagePath is like "/sprites/world/map-tiles/1_terrain.png"
+  // imagePath is like "/sprites/world/ground/grass-16x16.png"
   // Resolve relative to src/assets (the publicDir)
   const diskPath = join(GAME_ROOT, 'src/assets', imagePath);
   const buffer = readFileSync(diskPath);
@@ -155,9 +156,19 @@ function getTileAverageColor(gid) {
 // Map loading
 // ---------------------------------------------------------------------------
 
+/**
+ * Every map that belongs on the WORLD minimap, i.e. the outdoor chunks.
+ *
+ * Indoor rooms are excluded. They have no meaningful `globalPosistion` — a room is behind a
+ * door, not at a place in the world — so including them stacked every one of them at the world
+ * origin and painted a block of interior floor over whatever chunk happens to be there. The
+ * in-game map shows an indoor room in MapView.ROOM instead, rendered from the live chunk.
+ */
 function loadAllMaps() {
   const files = readdirSync(MAPS_DIR).filter((f) => f.endsWith('.json') && !f.startsWith('world-minimap'));
-  return files.map((f) => JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf-8')));
+  return files
+    .map((f) => JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf-8')))
+    .filter((map) => !map.indoor);
 }
 
 // ---------------------------------------------------------------------------

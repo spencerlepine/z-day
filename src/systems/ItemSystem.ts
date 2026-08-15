@@ -76,9 +76,9 @@ const DROP_SCATTER = {
   retryRadiusJitter: 12,
 };
 
-const DROP_SOUND = '/sfx/manually-added/items/drop.wav';
-const PICKUP_SOUND = '/sfx/manually-added/items/cloth-rustle.wav';
-const PICKUP_FAILED_SOUND = '/sfx/manually-added/ui/action-blocked.wav';
+const DROP_SOUND = '/sfx/items/drop.wav';
+const PICKUP_SOUND = '/sfx/items/cloth-rustle.wav';
+const PICKUP_FAILED_SOUND = '/sfx/ui/action-blocked.wav';
 
 export class ItemSystem {
   private groundItems: GroundItem[] = [];
@@ -286,9 +286,10 @@ export class ItemSystem {
   }
 
   /**
-   * Picks up the closest item in range. On success the item auto-equips if the active
-   * slot is empty; if the inventory is full the item stays on the ground and a warning
-   * is shown.
+   * Picks up the closest item in range. On success the item merges into an existing stack
+   * (see `addToInventory`) and claims a free slot-bar slot if it's usable from the bar
+   * (see `autoEquipToSlot`); if the inventory is full the item stays on the ground and a
+   * warning is shown.
    */
   private tryPickup(): PickupResult {
     const state = gameStore.getState();
@@ -306,10 +307,7 @@ export class ItemSystem {
       this.groundItems.splice(this.groundItems.indexOf(closest), 1);
       this.soundSystem.play(PICKUP_SOUND);
       this.playerSystem?.playInteractAnimation();
-      const updatedState = gameStore.getState();
-      if (updatedState.equippedSlots[updatedState.activeSlotIndex] === null) {
-        updatedState.equipToSlot(closest.itemId);
-      }
+      gameStore.getState().autoEquipToSlot(closest.itemId);
       return PickupResult.PICKED_UP;
     }
 

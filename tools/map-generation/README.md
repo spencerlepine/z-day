@@ -12,7 +12,7 @@ npm install
 # Generate the 10 overworld maps (deletes the old overworld_*.json first)
 node generate-maps.mjs
 
-# Check the V2 ground invariants on the generated maps
+# Check the ground invariants, reachability, and that the player can't leave the map
 node verify-maps.mjs
 
 # Rebuild the minimap manifest + debug PNG from the generated maps
@@ -39,7 +39,7 @@ the container routing in `src/systems/TileCullingSystem.ts`.
 | 2 | `ground-overlay` | Dirt / gravel / water blobs and paths | ground | water only |
 | 3 | `ground-decor` | Cosmetics: rocks (pebbles, flowers, stairs to come) | decorations | none |
 | 4 | `objects` | Non-destructible tile colliders | wall | blocks |
-| 5 | `structures` | Walls, fences, trees; `overhead` tiles walk-behind | wall / overhead | blocks |
+| 5 | `structures` | Perimeter ring, buildings, wall compounds; `overhead` tiles walk-behind | wall / overhead | blocks |
 
 Layers 1–2 are what replaced V1's single `ground` layer. In V1 every material
 boundary needed a hand-painted **opaque** sheet per material *pair* (`grass-with-dirt`,
@@ -186,17 +186,109 @@ narrower, so lowering the path width just deletes the path. The generator logs a
 `single-side fallback` count per map; it should be **0**, and a non-zero value means
 some geometry slipped past the thickness rule.
 
-## Deferred
+## Structures: the perimeter, buildings and wall compounds
 
-Commented out in `generate-maps.mjs`, not deleted, because no V2 art exists yet:
+All three are drawn from **nine-slice object sheets** in
+`src/assets/sprites/world/objects/` (`walls.json`, `building-and-door.json`). Those are
+self-describing — they carry their own per-tile collider boxes and walk-behind flags — so
+they need no `tilesets.json` entry, only a name in the map's `tilesets` array.
 
-- **Buildings** — `generateBuilding`, retained and uncalled
-- **Vehicles / military props** — `loadObjectSheets` + `placeVehicles`, retained and uncalled
-- **Map border** — the world should eventually be ringed by fence or tree art; the
-  circular wall ring (`generateCircularPerimeter`-style logic in
-  `generateBaseAndPerimeter`) is the stand-in until then
+**Buildings** (`placeBuildings`) are squares, minimum 3×3, because that is what a
+nine-slice can draw: every cell of a 3×3 is a corner or an edge, and a bigger building
+repeats the middle row and column. The roof fill is solid — there are no interiors yet —
+and a door tile swapped into the bottom run marks where an entrance will go.
 
-Each has a note at its definition explaining what to restore to revive it.
+**Wall compounds** (`placeWallCompounds`) are the large rectangular enclosures — parking
+lots, walled yards, and the alleys between a pair of them. They replaced free-floating
+horizontal wall runs, which read as a generator artefact: nothing in a real town builds a
+wall that encloses nothing, so the unit of generation is an **enclosure**, and every wall
+tile belongs to one. Three rules keep them plausible:
+
+- **Rectangles only** — never a circle or a blob. Two irregularities are allowed, both
+  rectilinear and both drawn with the step pieces the map perimeter already uses: one whole
+  corner squared off (`cornerCutChance`), and a shallow 1–2 tile staircase at any corner
+  (`cornerRounding`), so four identical right-angle turns don't make every compound look
+  stamped from the same die. Any notch leaves the two arms touching only diagonally, which
+  the autotile cannot join — so an **elbow cell is filled in from the courtyard side**, the
+  same fix `fillDiagonalElbows` applies to the perimeter.
+- **Long walls, small openings.** Entrances are 2–4 tile gaps cut only from the middle of a
+  *straight* run (`straightWallRuns`), never within `cornerClearance` of a turn, so a gap
+  can never eat a corner or read as a missing side. One or two entrances is the common case
+  and a third is rare (`gapCountWeights`) — more than that reads as an unfinished wall.
+- **The courtyard is left as open floor** and is not marked occupied, so the later building,
+  container and sign passes fill it exactly as they fill open ground.
+
+They are placed **before** buildings — a compound is several times a building's footprint
+and finds a spot last if it goes second.
+
+The art comes from the same `autotileWallCells` that draws the perimeter, but with the
+**courtyard** as the interior mask rather than the room. That matters: a compound's south
+run has open floor on both sides, and only the courtyard says which side is inside, hence
+which of the two 3/4-view faces the run should show.
+
+**The perimeter** is the disc's boundary, one tile thick, with its piece chosen per cell by
+`resolveWallGids`. Three things had to be true at once, and each was a bug first:
+
+1. **The ring is the boundary of the filled disc, not an annulus.** `dist <= r && dist > r - 1`
+   leaks: the noisy radius can jump more than a tile between neighbouring cells, the
+   outside flood-fill escapes through the gap, and the room ends up with no interior at
+   all. Taking every inside cell that has an outside cardinal neighbour is watertight by
+   construction at exactly one tile.
+2. **Diagonal steps get an elbow cell.** The boundary has one cell per row down its side,
+   so where that shifts a column the two cells touch only at their corners. That is
+   airtight for movement but leaves nowhere for a corner piece to live, and the art draws
+   as a ladder of disconnected rails. The elbow is taken from the inside, so the wall
+   thickens inward rather than out over unfilled ground.
+3. **The piece is chosen by wall connectivity first, interior side second.** Which piece
+   joins a run to its neighbours is a fact about the NEIGHBOURS; choosing by interior side
+   alone gives corners of the wrong handedness, whose rail ends in mid-air. The interior
+   side then picks between the two pieces that share a shape, because the art is a 3/4
+   view: the north arc is the far face (walk-behind, collider at its base) and the south
+   arc is the near face.
+
+### The wall sheet is a 4x4 autotile, not a nine-slice
+
+`walls.json` has 13 pieces, and each addition past the original nine fixed a specific visible
+defect. Worth knowing before editing either the art or `resolveWallGids`:
+
+- **Handedness.** Every left-handed piece draws its cream stroke at x9-11 and every
+  right-handed one at x5-7, 4px apart, so both sides of a rectangle hug their interior. The two
+  cannot be mixed along one run.
+- **Four step pieces (row 3).** A nine-slice has one corner per turn direction, each with its
+  arm locked to one column. A step turns *twice*, so the second turn needs the same connection
+  set with the arm on the other column. Without those the rail jumped 4px mid-wall.
+- **Two end caps.** A band's vertical edges carry no outline because a band is drawn to
+  continue. A decorative run has to stop, and a dead-end beside a door has to stop, so both
+  ends need closing or they show raw fill against the ground.
+- **Three tones.** cream = top cap, mid grey = fill, **dark grey = the outline against the
+  world**. The outline is only drawn on edges that do NOT continue into a neighbour, and on a
+  connected edge only the stroke's cream core stays open — leave the stroke's own border open
+  and a step gets a mid-grey dot where its outline should run.
+
+The colliders are 8px halves rather than whole tiles for the same reason the art is: the wall
+is one tile thick and should read that way.
+
+### Why the ring is a simple closed curve
+
+Every piece connects exactly two sides, so a cell with one neighbour has no piece (it draws as
+an uncapped tick) and a cell with three gets drawn as a turn that abandons one of its arms (a
+tick poking out of the wall). Rather than author T-junctions, a cross and four caps, the
+generator makes the ring a curve: `pruneWallStubs` removes cells with fewer than two
+neighbours and `thinWallBlocks` reduces the 2x2 squares the elbow pass creates.
+
+**Both check every removal against `isRingClosed` instead of arguing for it.** "A cell with one
+neighbour cannot be part of a closed curve, so it holds nothing shut" sounds right and is
+false — watertightness is a property of the blocking set, not of a curve, so a lone cell can be
+the only thing capping a one-cell channel. Reasoned through rather than tested, that pass
+opened the perimeter on 8 of 10 maps.
+
+### Deferred
+
+Still commented out in `generate-maps.mjs`, not deleted:
+
+- **Vehicles / military props** — `loadObjectSheets` + `placeVehicles`, retained and
+  uncalled, because no V2 art exists for them yet. There is a note at the definition
+  explaining what to restore.
 
 ## Minimap
 
@@ -215,3 +307,21 @@ Outputs into `src/assets/maps/`:
 
 `TILES_PER_PIXEL` (default `1`) sets how many tiles merge into one output pixel;
 `DEBUG_PNG_SCALE` (default `2`) only affects the debug image.
+
+## What `verify-maps.mjs` checks
+
+The ground invariants (base fill, one material per transition, nothing in water) plus two
+things about whether a map is *playable*:
+
+- **Reachability** — every interactable is walkable-to from the spawn point. Conservative:
+  a walk-behind run counts as fully blocking, so it over-reports rather than under-reports.
+  Buildings are what made this bite: a solid shell plus a water blob can pinch off a pocket
+  of floor, and a container dropped in one is loot nobody can reach. The generator now folds
+  the unreachable region into its occupancy grid (`markUnreachableOccupied`), which every
+  placement pass already respects.
+- **Containment** — the player cannot walk out of the map. This one runs in **pixel space**
+  against the real sub-tile collider boxes and a 12×14 player, because no tile-level check
+  can see the failure it is looking for: collision is sub-tile, so a one-course perimeter can
+  be watertight tile-by-tile and still have a 10px slot at a corner where two pieces block
+  different strips. Interactable colliders are included — the connection doors are
+  interactables, and without them the fill walks straight out through every doorway.

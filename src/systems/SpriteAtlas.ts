@@ -33,10 +33,27 @@ interface AtlasData {
 // Auto-discover every per-sheet JSON at build time. Each sheet PNG has a
 // sibling `.json` (same basename) describing its frames; dropping a new one
 // into these folders registers it automatically — no manifest to maintain.
+//
+// `world/objects/` also holds the tile OBJECT SHEETS that TilesetSystem reads, which describe
+// a grid of gids rather than named frames. The glob is therefore filtered by shape, not by
+// folder: a sheet is an atlas if it declares `frames`.
+//
+// The two shapes are not exclusive. `building-and-door.json` declares BOTH, because the same
+// door pixels are needed as a map tile (by gid, from the generator) and as an interactable
+// sprite (by frame name, from InteractableRegistry). Registering it in both systems is how one
+// PNG serves both without duplicating the art, and is why this filter tests only for `frames`
+// rather than for the absence of `objects`. Such a sheet must carry pixel `w`/`h` on `size`
+// alongside the tile-grid `x`/`y` that TilesetSystem reads.
 const SHEET_MODULES = import.meta.glob<{ default: SheetDef }>(
-  ['/src/assets/sprites/items/*.json', '/src/assets/sprites/world/interactable-objects/*.json', '/src/assets/sprites/ui/*.json'],
+  ['/src/assets/sprites/items/*.json', '/src/assets/sprites/world/objects/*.json', '/src/assets/sprites/ui/*.json'],
   { eager: true }
 );
+
+/** A sprite atlas declares `frames`; a tile object sheet declares `objects` instead. */
+function isSpriteSheet(sheet: unknown): sheet is SheetDef {
+  const candidate = sheet as SheetDef | null;
+  return !!candidate && !!candidate.frames;
+}
 
 class SpriteAtlasManager {
   private data: AtlasData | null = null;
@@ -51,9 +68,9 @@ class SpriteAtlasManager {
    * the method stays async only to preserve its call-site contract.
    */
   async load(): Promise<void> {
-    const sheetDefs = Object.entries(SHEET_MODULES).map(
-      ([path, mod]): [string, SheetDef] => [path, mod.default]
-    );
+    const sheetDefs = Object.entries(SHEET_MODULES)
+      .filter(([, mod]) => isSpriteSheet(mod.default))
+      .map(([path, mod]): [string, SheetDef] => [path, mod.default]);
 
     this.data = { sheets: Object.fromEntries(sheetDefs) };
 

@@ -1,0 +1,33 @@
+{
+  "image": "/sprites/world/objects/grayscale-containers.png",
+  "size": {
+    "w": 64,
+    "h": 16
+  },
+  "frames": {
+    "grayscale-box-closed": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "grayscale-box-open": {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "grayscale-barrel-closed": {
+      "x": 32,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "grayscale-barrel-open": {
+      "x": 48,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

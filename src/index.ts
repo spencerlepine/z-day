@@ -30,7 +30,7 @@ import { loadGameFont } from './ui/game-text';
 import { HudSlotBar, setWarningPopupCombatProvider } from './ui/HudSlotBar';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { gameStore } from './state/gameStore';
-import { debugRuntime, setScreenShakeEnabled, TILE_SIZE } from './constants';
+import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE } from './constants';
 import { viewport } from './systems/ViewportSystem';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 import { player } from './entities/Player';
@@ -49,8 +49,8 @@ import { DebugHud } from './ui/DebugHud';
 import { KeyPressLegendHUD } from './ui/KeyHintHUD';
 
 /** Menu open/close sounds for the inventory and map overlays. */
-const INVENTORY_OPEN_SOUND = '/sfx/manually-added/ui/inventory-open.wav';
-const INVENTORY_CLOSE_SOUND = '/sfx/manually-added/ui/inventory-close.wav';
+const INVENTORY_OPEN_SOUND = '/sfx/ui/inventory-open.wav';
+const INVENTORY_CLOSE_SOUND = '/sfx/ui/inventory-close.wav';
 
 /** Milliseconds between DEBUG_MODE performance reports. */
 const PERF_REPORT_INTERVAL_MS = 2000;
@@ -183,7 +183,7 @@ async function bootGame() {
   await loadGameFont();
 
   const tilesetSystem = new TilesetSystem();
-  await tilesetSystem.loadRegistry('/sprites/world/map-tiles/tilesets.json');
+  await tilesetSystem.loadRegistry('/sprites/world/ground/tilesets.json');
 
   await spriteAtlas.load();
   await spriteAtlas.preloadAll();
@@ -225,14 +225,22 @@ async function bootGame() {
   lootLabelLayer.zIndex = 500;
   renderer.stage.addChild(lootLabelLayer);
 
-  // Walk-behind tiles (walls, fences) draw above the player and enemies, which are
-  // stage children, so this layer must sit on the stage too — a child of
-  // worldContainer can never outrank them. It mirrors worldContainer's transform,
-  // the same trick lootLabelLayer uses, so tiles stay in world coordinates.
-  const overheadLayer = new Container();
-  overheadLayer.scale.set(viewport.scale);
-  overheadLayer.zIndex = 100;
-  renderer.stage.addChild(overheadLayer);
+  // Depth-sorted layer: the player's sprite plus every tile that can be walked behind
+  // (walls, fences, ledges), y-sorted against each other by `zIndex` so a wall draws in
+  // front of the player only when its base is below the player's feet. See
+  // `TilesetSystem.getDepthBaseline` for how a tile earns a place in here.
+  //
+  // It sits on the stage rather than inside worldContainer because it has to outrank
+  // worldContainer's contents wholesale, and a child can never outrank its parent's
+  // siblings. That keeps enemies, dogs, loot and effects at exactly the depth they had
+  // before — they stay in worldContainer and so remain below this layer, as they were
+  // below the overhead layer this replaced. It mirrors worldContainer's transform, the
+  // same trick lootLabelLayer uses, so its children stay in world coordinates.
+  const entityLayer = new Container();
+  entityLayer.scale.set(viewport.scale);
+  entityLayer.zIndex = ENTITY_LAYER_Z;
+  entityLayer.sortableChildren = true;
+  renderer.stage.addChild(entityLayer);
 
   // Speech bubbles (warning popups) must sit above every other world visual, including
   // loot labels, so they get their own stage layer with the highest zIndex — same
@@ -259,7 +267,7 @@ async function bootGame() {
   debugRuntime.onChange(() => redrawDebugTileColliders());
 
   if (chunk) {
-    tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer, overheadLayer);
+    tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
     redrawDebugTileColliders(chunk);
     musicSystem.playMusic(chunk.ambientMusic ?? null);
     musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
@@ -282,7 +290,7 @@ async function bootGame() {
   }
 
   const playerSystem = new PlayerSystem(animationSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
-  await playerSystem.init(renderer.stage);
+  await playerSystem.init(renderer.stage, entityLayer);
 
   playerSystem.setEnemySystem(enemySystem);
   dogSystem.setPlayerSystem(playerSystem);
@@ -464,7 +472,7 @@ async function bootGame() {
 
     const newChunk = await mapSystem.loadChunk(state.currentMap);
     if (newChunk) {
-      tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, overheadLayer);
+      tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
       redrawDebugTileColliders(newChunk);
       if (newChunk.interactables) {
         interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
@@ -482,8 +490,8 @@ async function bootGame() {
       worldContainer.y = -camera.y * viewport.scale;
       lootLabelLayer.x = worldContainer.x;
       lootLabelLayer.y = worldContainer.y;
-      overheadLayer.x = worldContainer.x;
-      overheadLayer.y = worldContainer.y;
+      entityLayer.x = worldContainer.x;
+      entityLayer.y = worldContainer.y;
       speechBubbleLayer.x = worldContainer.x;
       speechBubbleLayer.y = worldContainer.y;
       tileCulling.update(camera);
@@ -573,8 +581,8 @@ async function bootGame() {
       worldContainer.y = -camera.y * viewport.scale;
       lootLabelLayer.x = worldContainer.x;
       lootLabelLayer.y = worldContainer.y;
-      overheadLayer.x = worldContainer.x;
-      overheadLayer.y = worldContainer.y;
+      entityLayer.x = worldContainer.x;
+      entityLayer.y = worldContainer.y;
       speechBubbleLayer.x = worldContainer.x;
       speechBubbleLayer.y = worldContainer.y;
       input.clearJustPressed();
@@ -724,8 +732,8 @@ async function bootGame() {
       worldContainer.y = -camera.y * viewport.scale;
       lootLabelLayer.x = worldContainer.x;
       lootLabelLayer.y = worldContainer.y;
-      overheadLayer.x = worldContainer.x;
-      overheadLayer.y = worldContainer.y;
+      entityLayer.x = worldContainer.x;
+      entityLayer.y = worldContainer.y;
       speechBubbleLayer.x = worldContainer.x;
       speechBubbleLayer.y = worldContainer.y;
 
@@ -750,7 +758,7 @@ async function bootGame() {
             async (mapId) => {
               const newChunk = await mapSystem.loadChunk(mapId);
               if (!newChunk) return undefined;
-              tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, overheadLayer);
+              tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
               collisionWorld.setActiveChunk(newChunk);
               redrawDebugTileColliders(newChunk);
               if (newChunk.interactables) {
@@ -792,7 +800,7 @@ async function bootGame() {
   viewport.onScaleChange((scale) => {
     worldContainer.scale.set(scale);
     lootLabelLayer.scale.set(scale);
-    overheadLayer.scale.set(scale);
+    entityLayer.scale.set(scale);
     speechBubbleLayer.scale.set(scale);
     playerSystem.setScale(scale);
     bloodSystem.setScale(scale);

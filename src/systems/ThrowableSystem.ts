@@ -37,10 +37,10 @@ import { SoundSystem } from './SoundSystem';
 import { spriteAtlas } from './SpriteAtlas';
 
 const SOUNDS = {
-  explosion: '/sfx/manually-added/explosives/grenade-blast.mp3',
-  glassBreak: '/sfx/manually-added/explosives/molotov-shatter.wav',
-  fireCrackle: '/sfx/manually-added/explosives/fire-crackle.wav',
-  throwWhoosh: '/sfx/manually-added/melee/whoosh.wav',
+  explosion: '/sfx/explosives/grenade-blast.mp3',
+  glassBreak: '/sfx/explosives/molotov-shatter.wav',
+  fireCrackle: '/sfx/explosives/fire-crackle.wav',
+  throwWhoosh: '/sfx/melee/whoosh.wav',
 };
 
 /**

@@ -86,6 +86,23 @@ function wornGear(state: Pick<GameState, 'equippedArmor' | 'equippedShoes' | 'in
   );
 }
 
+/**
+ * Whether an item is worth putting on the slot bar. The bar holds things the player
+ * *uses* — weapons, melee, throwables, placeables, consumables. Gear belongs in its own
+ * equipment slot, and ammo is spent by the weapon that needs it, so neither should ever
+ * be auto-assigned a slot by `autoEquipToSlot`.
+ */
+function isSlotBarItem(itemId: string): boolean {
+  const def = ITEM_REGISTRY[itemId];
+  if (!def) return false;
+  const meta = def.metadata;
+  if (meta?._equipType) return false;
+  return def.consumable
+    || meta?.attackStat !== undefined
+    || meta?._throwType !== undefined
+    || meta?._placeable === true;
+}
+
 /** Durability fraction at or below which an object renders as DAMAGED. */
 const DAMAGED_DURABILITY_THRESHOLD = 0.5;
 
@@ -257,6 +274,7 @@ export interface GameState {
   updatePosition: (coords: { x: number; y: number }) => void;
   setCurrentMap: (mapId: string) => void;
   equipToSlot: (itemId: string) => void;
+  autoEquipToSlot: (itemId: string) => boolean;
   unequipSlot: (slotIndex: number) => void;
   equipArmor: (itemId: string) => void;
   unequipArmor: () => void;
@@ -444,6 +462,46 @@ export const gameStore = createStore<GameState>()(
         }
         slots[state.activeSlotIndex] = itemId;
         set({ equippedSlots: slots });
+      },
+
+      /**
+       * Gives a just-acquired item a free slot so early-game pickups are usable without a
+       * trip through the inventory. Gear goes to its own equipment slot when that slot is
+       * empty; everything else goes to the slot bar. There it prefers the active slot when it's empty —
+       * that makes the pickup immediately usable — otherwise the first empty slot.
+       * Returns false (leaving the bar alone) when the bar is full, when the item is
+       * already on it, or when it isn't slot-bar material. Never displaces an equipped
+       * item, so it can't take a weapon out of the player's hands mid-fight.
+       */
+      autoEquipToSlot: (itemId) => {
+        const state = get();
+        // Gear has its own slot; fill it only while it's empty, so a pickup never
+        // silently swaps out armor the player chose to wear.
+        const equipType = ITEM_REGISTRY[itemId]?.metadata?._equipType;
+        if (equipType) {
+          if (equipType === EquipType.ARMOR && !state.equippedArmor) {
+            state.equipArmor(itemId);
+            return true;
+          }
+          if (equipType === EquipType.BOOTS && !state.equippedShoes) {
+            state.equipShoes(itemId);
+            return true;
+          }
+          if (equipType === EquipType.BACKPACK && !state.equippedBackpack) {
+            return state.equipBackpack(itemId);
+          }
+          return false;
+        }
+        if (!isSlotBarItem(itemId)) return false;
+        if (state.equippedSlots.includes(itemId)) return false;
+        const target = state.equippedSlots[state.activeSlotIndex] === null
+          ? state.activeSlotIndex
+          : state.equippedSlots.indexOf(null);
+        if (target === -1) return false;
+        const slots = [...state.equippedSlots];
+        slots[target] = itemId;
+        set({ equippedSlots: slots });
+        return true;
       },
 
       unequipSlot: (slotIndex) => {

@@ -16,7 +16,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "template-grayscale-16x16.png"
-OUTPUT_DIR = HERE.parent.parent / "src/assets/sprites/world/map-tiles"
+OUTPUT_DIR = HERE.parent.parent / "src/assets/sprites/world/ground"
 
 # The flat gray in the template that becomes the terrain color.
 SOURCE_COLOR = "#96a2b3"
@@ -33,14 +33,21 @@ MID_DARKEN = 0.7
 TOLERANCE = 8
 
 # terrain name -> replacement color. Output file is "<name>-color-temp-16x16.png".
+# REPLACEMENTS = {
+#     "dirt": "#453b2e",
+#     "water": "#40696c",
+#     "gravel": "#7e7b79",
+#     "grass": "#445e4e",
+# }
+# Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 REPLACEMENTS = {
-    "dirt": "#453b2e",
-    "water": "#40696c",
-    "gravel": "#7e7b79",
-    "grass": "#445e4e",
+    "dirt": "#3d3d3d",
+    "water": "#5c5c5c",
+    "gravel": "#7b7b7b",
+    "grass": "#545454",
 }
 
-OUTPUT_SUFFIX = "-color-temp-16x16.png"
+OUTPUT_SUFFIX = "-16x16.png"
 
 # -------------------------------------------------------------------------
 

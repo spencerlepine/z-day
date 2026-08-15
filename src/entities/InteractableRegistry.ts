@@ -89,6 +89,16 @@ export interface InteractableDef {
   /** Label shown in the KeyHintHUD when the player is near this object (e.g. 'to open'). */
   hintLabel?: string;
   lootTable?: LootEntry[];
+  /**
+   * Blocking box in tile-local pixels, for an object that does not fill its cell.
+   * Omitted means the whole 16×16 tile blocks, which is right for a crate or a door.
+   *
+   * A fence segment is the reason this exists: its art is a thin rail, so a full-tile
+   * collider made a 5-wide enclosure feel like a wall of invisible boxes. Same model as
+   * a tileset's `colliders` box — see TilesetSystem — just declared per type rather than
+   * per GID, since an interactable's sprite is chosen by type.
+   */
+  collider?: { x: number; y: number; width: number; height: number };
   sprites: {
     [MapObjectState.INTACT]: string;
     [MapObjectState.DAMAGED]: string;
@@ -116,7 +126,39 @@ export interface MapInteractable {
 }
 
 
+/**
+ * Blocking box per fence variant, in tile-local pixels.
+ *
+ * A fence is a rail one tile thick, not a cube, so each segment blocks only the half of
+ * its cell the rail is drawn on — 8×16 for the vertical runs and posts, 16×8 for the
+ * horizontal ones. The halves are chosen so that consecutive segments of a ring share an
+ * edge: the corners and side runs all sit on the same 8px column as their neighbours, and
+ * the top/bottom runs on the same 8px row as the corners cover, so the enclosure has no
+ * diagonal gap to squeeze through.
+ *
+ * The side the box sits on follows the art: a left-hand segment is drawn toward the RIGHT
+ * of its cell (the rail faces the enclosure's interior), so its box is the right half.
+ */
+const FENCE_COLLIDERS: Record<string, { x: number; y: number; width: number; height: number }> = {
+  tl: { x: 8, y: 0, width: 8, height: 16 },
+  t: { x: 0, y: 8, width: 16, height: 8 },
+  tr: { x: 0, y: 0, width: 8, height: 16 },
+  l: { x: 8, y: 0, width: 8, height: 16 },
+  c: { x: 0, y: 0, width: 16, height: 8 },
+  r: { x: 0, y: 0, width: 8, height: 16 },
+  bl: { x: 8, y: 0, width: 8, height: 16 },
+  b: { x: 0, y: 0, width: 16, height: 8 },
+  br: { x: 0, y: 0, width: 8, height: 16 },
+};
+
 export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
+  // ── Doors ──
+  // All three door types share ONE sprite pair, `door-south-closed` / `door-south-open`, from
+  // `world/objects/building-and-door.json`. There is only south-facing door art, so a door is
+  // only ever drawn in a south-facing wall run; the map generator enforces that when placing
+  // them. The types still differ in how you get through one — a crowbar, a key, or brute force —
+  // which is the part that matters to the player. Per-material door art can reintroduce
+  // per-type sprites later without touching anything else here.
   [InteractableType.METAL_DOOR]: {
     type: InteractableType.METAL_DOOR,
     durability: 100,
@@ -129,12 +171,12 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     hintLabel: 'to pry open',
     unableToInteractText: 'Equip a crowbar',
     sprites: {
-      [MapObjectState.INTACT]: 'metal-door-closed',
-      [MapObjectState.DAMAGED]: 'metal-door-open',
+      [MapObjectState.INTACT]: 'door-south-closed',
+      [MapObjectState.DAMAGED]: 'door-south-open',
     },
     fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/door-open.wav',
+    interactSound: '/sfx/world/door-open.wav',
 
   },
   [InteractableType.INDUSTRIAL_DOOR]: {
@@ -148,28 +190,33 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     hintLabel: 'to open',
     unableToInteractText: 'I need a key',
     sprites: {
-      [MapObjectState.INTACT]: 'industrial-door-closed',
-      [MapObjectState.DAMAGED]: 'industrial-door-open',
+      [MapObjectState.INTACT]: 'door-south-closed',
+      [MapObjectState.DAMAGED]: 'door-south-open',
     },
     fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/door-open.wav',
+    interactSound: '/sfx/world/door-open.wav',
 
   },
   [InteractableType.WOODEN_DOOR]: {
     type: InteractableType.WOODEN_DOOR,
     durability: 50,
     minState: MapObjectState.DAMAGED,
-    destroyedBehavior: DestroyedBehavior.REMOVE,
+    // PERSIST, not REMOVE: a smashed door has to stay as the open-doorway sprite. It also has
+    // to keep its entry alive, because `getOpenedDoorsWithDestination` reads the surviving
+    // instance to find the `destination` — a removed door would render nothing and, worse,
+    // silently stop being a map transition.
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to smash',
     sprites: {
-      [MapObjectState.INTACT]: 'wooden-door-closed',
-      [MapObjectState.DAMAGED]: 'wooden-door-broken',
+      [MapObjectState.INTACT]: 'door-south-closed',
+      [MapObjectState.DAMAGED]: 'door-south-open',
     },
     fallbackColor: { intact: 0xa0522d, damaged: 0x654321 },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/wood-break.wav',
+    interactSound: '/sfx/world/wood-break.wav',
 
   },
   [InteractableType.METAL_BOX]: {
@@ -189,12 +236,12 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.PISTOL, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: 'metal-box-closed',
-      [MapObjectState.DAMAGED]: 'metal-box-open',
+      [MapObjectState.INTACT]: 'grayscale-box-closed',
+      [MapObjectState.DAMAGED]: 'grayscale-box-open',
     },
     fallbackColor: { intact: 0x556b2f, damaged: 0x3b4a23 },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/container-open.wav',
+    interactSound: '/sfx/world/container-open.wav',
 
   },
   [InteractableType.WOODEN_BARREL]: {
@@ -209,12 +256,12 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: 'wooden-barrel-closed',
-      [MapObjectState.DAMAGED]: 'wooden-barrel-broken',
+      [MapObjectState.INTACT]: 'grayscale-barrel-closed',
+      [MapObjectState.DAMAGED]: 'grayscale-barrel-open',
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/barrel-break.wav',
+    interactSound: '/sfx/world/barrel-break.wav',
 
   },
   [InteractableType.METAL_BARREL]: {
@@ -233,12 +280,12 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_12G, chance: 0.3, minQuantity: 2, maxQuantity: 8 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: 'metal-barrel-closed',
-      [MapObjectState.DAMAGED]: 'metal-barrel-open',
+      [MapObjectState.INTACT]: 'grayscale-barrel-closed',
+      [MapObjectState.DAMAGED]: 'grayscale-barrel-open',
     },
     fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/container-open.wav',
+    interactSound: '/sfx/world/container-open.wav',
 
   },
   [InteractableType.WOODEN_CRATE]: {
@@ -254,12 +301,12 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_9MM, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: 'wooden-crate-closed',
-      [MapObjectState.DAMAGED]: 'wooden-crate-broken',
+      [MapObjectState.INTACT]: 'grayscale-box-closed',
+      [MapObjectState.DAMAGED]: 'grayscale-box-open',
     },
     fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/wood-break.wav',
+    interactSound: '/sfx/world/wood-break.wav',
 
   },
   [InteractableType.METAL_CRATE]: {
@@ -279,12 +326,12 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.SHOTGUN, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
     sprites: {
-      [MapObjectState.INTACT]: 'metal-crate-closed',
-      [MapObjectState.DAMAGED]: 'metal-crate-open',
+      [MapObjectState.INTACT]: 'grayscale-box-closed',
+      [MapObjectState.DAMAGED]: 'grayscale-box-open',
     },
     fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/container-open.wav',
+    interactSound: '/sfx/world/container-open.wav',
 
   },
   [InteractableType.FENCE_GATE]: {
@@ -299,13 +346,18 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     hintLabel: 'to cut',
     unableToInteractText: 'Equip wire cutters',
     narrowInteract: true,
+    // TODO-HUMAN-ADD-ART: no grayscale gate art exists, so both states borrow the plain fence
+    // run. The gate reads as a section of fence until then, which is why the generator no
+    // longer places one — a fence enclosure gets an open gap instead (see
+    // `placeFenceEnclosure`). This definition is kept for when the art and the open/close
+    // behaviour land; nothing on a map references it today.
     sprites: {
-      [MapObjectState.INTACT]: 'fence-gate-closed',
-      [MapObjectState.DAMAGED]: 'fence-gate-cut',
+      [MapObjectState.INTACT]: 'grayscale-fence-b',
+      [MapObjectState.DAMAGED]: 'grayscale-fence-b',
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/wire-cut.wav',
+    interactSound: '/sfx/world/wire-cut.wav',
 
   },
   [InteractableType.METAL_FENCE_TL]: makeFenceDef(InteractableType.METAL_FENCE_TL, 'tl'),
@@ -326,12 +378,12 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     hintLabel: 'to read',
     narrowInteract: true,
     sprites: {
-      [MapObjectState.INTACT]: 'wooden-sign',
-      [MapObjectState.DAMAGED]: 'wooden-sign',
+      [MapObjectState.INTACT]: 'grayscale-sign',
+      [MapObjectState.DAMAGED]: 'grayscale-sign',
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x8b6914 },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/door-open.wav',
+    interactSound: '/sfx/world/door-open.wav',
 
   },
 };
@@ -339,7 +391,12 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
 /**
  * Builds a fence-segment definition. Every segment behaves identically — cut with
  * wire cutters while facing it, then removed entirely — and differs only in which
- * sprite variant it draws, so `variant` is the tileset suffix (`tl`, `t`, `c`, …).
+ * sprite variant it draws and where it blocks, so `variant` is the atlas frame suffix
+ * (`tl`, `t`, `c`, …) and the key into FENCE_COLLIDERS.
+ *
+ * DAMAGED reuses the intact frame: the grayscale art has no cut variant yet, and the
+ * cut is already legible from the collider dropping out. Give it its own frame when
+ * damaged art lands.
  */
 function makeFenceDef(type: InteractableType, variant: string): InteractableDef {
   return {
@@ -352,13 +409,14 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to cut',
     narrowInteract: true,
+    collider: FENCE_COLLIDERS[variant],
     sprites: {
-      [MapObjectState.INTACT]: `metal-fence-${variant}`,
-      [MapObjectState.DAMAGED]: `metal-fence-${variant}-damaged`,
+      [MapObjectState.INTACT]: `grayscale-fence-${variant}`,
+      [MapObjectState.DAMAGED]: `grayscale-fence-${variant}`,
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/manually-added/world/wire-cut.wav',
+    interactSound: '/sfx/world/wire-cut.wav',
 
   };
 }

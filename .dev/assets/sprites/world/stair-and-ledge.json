@@ -1,0 +1,229 @@
+{
+  "name": "stair-and-ledge",
+  "description": "Elevation change pieces. STAIR tiles are walkable (solid: false) \u2014 they are the traversable route between two heights. LEDGE tiles are the raised lip beside a stair and block only their lower 6px, so an entity can stand behind the lip and be drawn in front of it.",
+  "image": "/sprites/world/map-tiles/stair-and-ledge-grayscale-16x16.png",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "size": {
+    "x": 6,
+    "y": 2
+  },
+  "firstgid": 4121,
+  "objects": {
+    "ledge-corner-left": {
+      "description": "Left end cap of a raised ledge. Blocks only the lower 6px so an entity can stand behind the lip.",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "tiles": {
+        "ledge-corner-left-0-0": {
+          "gid": 4121,
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 10,
+            "width": 16,
+            "height": 6
+          }
+        }
+      }
+    },
+    "ledge-corner-right": {
+      "description": "Right end cap of a raised ledge. Mirror of ledge-corner-left.",
+      "position": {
+        "x": 1,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "tiles": {
+        "ledge-corner-right-0-0": {
+          "gid": 4122,
+          "position": {
+            "x": 16,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 10,
+            "width": 16,
+            "height": 6
+          }
+        }
+      }
+    },
+    "stair-with-ledges": {
+      "description": "Stair run with a ledge lip on both sides. Walkable \u2014 this is the tile an entity climbs.",
+      "position": {
+        "x": 2,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "tiles": {
+        "stair-with-ledges-0-0": {
+          "gid": 4123,
+          "position": {
+            "x": 32,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    },
+    "ledge-middle": {
+      "description": "Repeating middle section of a raised ledge. Tile horizontally between the two corner caps.",
+      "position": {
+        "x": 3,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "tiles": {
+        "ledge-middle-0-0": {
+          "gid": 4124,
+          "position": {
+            "x": 48,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 10,
+            "width": 16,
+            "height": 6
+          }
+        }
+      }
+    },
+    "stair-no-edge": {
+      "description": "Bare stair run, no side lip. Walkable. Use where the stair meets open ground.",
+      "position": {
+        "x": 4,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "tiles": {
+        "stair-no-edge-0-0": {
+          "gid": 4125,
+          "position": {
+            "x": 64,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    },
+    "stair-with-edge": {
+      "description": "Stair run with a lip on one side. Walkable. Use at the end of a run that abuts a ledge.",
+      "position": {
+        "x": 5,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "tiles": {
+        "stair-with-edge-0-0": {
+          "gid": 4126,
+          "position": {
+            "x": 80,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    },
+    "stair-east-facing": {
+      "description": "Stair viewed from the east side, treads running vertically. Walkable.",
+      "position": {
+        "x": 0,
+        "y": 1
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "tiles": {
+        "stair-east-facing-0-0": {
+          "gid": 4127,
+          "position": {
+            "x": 0,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    },
+    "stair-west-facing": {
+      "description": "Stair viewed from the west side. Mirror of stair-east-facing. Walkable.",
+      "position": {
+        "x": 1,
+        "y": 1
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "tiles": {
+        "stair-west-facing-0-0": {
+          "gid": 4128,
+          "position": {
+            "x": 16,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    }
+  }
+}

@@ -84,7 +84,7 @@ interface BulletTracer {
   travelDist: number;
 }
 
-const EMPTY_SOUND = '/sfx/manually-added/firearms/dry-fire.wav';
+const EMPTY_SOUND = '/sfx/firearms/dry-fire.wav';
 
 export class CombatSystem {
   private input: Input;

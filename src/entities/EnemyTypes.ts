@@ -80,7 +80,7 @@ export interface EntitySounds {
  * TODO-HUMAN-ADD-SFX: this is a repurposed generic creature sound, not a real "spotted you"
  * vocalization.
  */
-export const DEFAULT_SPOT_SOUND = '/sfx/manually-added/voice/enemy-spot.wav';
+export const DEFAULT_SPOT_SOUND = '/sfx/voice/enemy-spot.wav';
 
 /**
  * Per-enemy-type combat and perception tuning.
@@ -182,12 +182,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/entities/enemy/shambler/',
     attackSprite: '/sprites/entities/enemy/shambler/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/manually-added/voice/zombie/bite.mp3',
-      hurtSound: '/sfx/manually-added/voice/human/injured-1.wav',
-      deathSound: '/sfx/manually-added/voice/human/injured-5.wav',
-      spawnSound: '/sfx/manually-added/voice/human/breath-1.wav',
-      walkSound: '/sfx/manually-added/footsteps/twigs.wav',
-      idleSound: '/sfx/manually-added/voice/zombie/growl.mp3',
+      attackSound: '/sfx/voice/zombie/bite.mp3',
+      hurtSound: '/sfx/voice/human/injured-1.wav',
+      deathSound: '/sfx/voice/human/injured-5.wav',
+      spawnSound: '/sfx/voice/human/breath-1.wav',
+      walkSound: '/sfx/footsteps/twigs.wav',
+      idleSound: '/sfx/voice/zombie/growl.mp3',
       idleSoundInterval: [4, 8],
     },
     stats: {
@@ -209,12 +209,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/entities/enemy/bloater/',
     attackSprite: '/sprites/entities/enemy/bloater/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/manually-added/voice/bloater/attack.wav',
-      hurtSound: '/sfx/manually-added/voice/bloater/hurt.wav',
-      deathSound: '/sfx/manually-added/voice/bloater/death.wav',
-      spawnSound: '/sfx/manually-added/voice/bloater/spawn.wav',
-      walkSound: '/sfx/manually-added/footsteps/concrete.wav',
-      idleSound: '/sfx/manually-added/voice/bloater/idle.wav',
+      attackSound: '/sfx/voice/bloater/attack.wav',
+      hurtSound: '/sfx/voice/bloater/hurt.wav',
+      deathSound: '/sfx/voice/bloater/death.wav',
+      spawnSound: '/sfx/voice/bloater/spawn.wav',
+      walkSound: '/sfx/footsteps/concrete.wav',
+      idleSound: '/sfx/voice/bloater/idle.wav',
       idleSoundInterval: [4, 9],
     },
     stats: {
@@ -278,12 +278,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/entities/enemy/revenant/',
     attackSprite: '/sprites/entities/enemy/revenant/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/manually-added/voice/revenant/attack.wav',
-      hurtSound: '/sfx/manually-added/voice/revenant/hurt.wav',
-      deathSound: '/sfx/manually-added/voice/revenant/death.wav',
-      spawnSound: '/sfx/manually-added/voice/revenant/idle.wav',
-      walkSound: '/sfx/manually-added/voice/revenant/walk.wav',
-      idleSound: '/sfx/manually-added/voice/revenant/idle.wav',
+      attackSound: '/sfx/voice/revenant/attack.wav',
+      hurtSound: '/sfx/voice/revenant/hurt.wav',
+      deathSound: '/sfx/voice/revenant/death.wav',
+      spawnSound: '/sfx/voice/revenant/idle.wav',
+      walkSound: '/sfx/voice/revenant/walk.wav',
+      idleSound: '/sfx/voice/revenant/idle.wav',
       idleSoundInterval: [5, 9],
     },
     stats: {
@@ -305,12 +305,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/entities/enemy/shambler/',
     attackSprite: '/sprites/entities/enemy/shambler/16x16 Attack-Sheet.png',
     sounds: {
-      attackSound: '/sfx/manually-added/melee/punch.wav',
-      hurtSound: '/sfx/manually-added/voice/human/injured-1.wav',
-      deathSound: '/sfx/manually-added/voice/human/injured-5.wav',
-      spawnSound: '/sfx/manually-added/voice/human/breath-1.wav',
-      walkSound: '/sfx/manually-added/footsteps/twigs.wav',
-      idleSound: '/sfx/manually-added/voice/human/breath-2.wav',
+      attackSound: '/sfx/melee/punch.wav',
+      hurtSound: '/sfx/voice/human/injured-1.wav',
+      deathSound: '/sfx/voice/human/injured-5.wav',
+      spawnSound: '/sfx/voice/human/breath-1.wav',
+      walkSound: '/sfx/footsteps/twigs.wav',
+      idleSound: '/sfx/voice/human/breath-2.wav',
       idleSoundInterval: [3, 6],
     },
     stats: {

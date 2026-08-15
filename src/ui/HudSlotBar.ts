@@ -29,7 +29,7 @@ const HEAL_POPUP_DURATION_MS = 800;
 const WARNING_POPUP_DURATION_MS = 1200;
 
 /** Sound used when a consumable declares none of its own. */
-const DEFAULT_CONSUME_SOUND = '/sfx/manually-added/items/bottle-drink.wav';
+const DEFAULT_CONSUME_SOUND = '/sfx/items/bottle-drink.wav';
 
 /** Shows a floating "+N" over the player to confirm a heal landed. */
 export function showHealPopup(amount: number) {

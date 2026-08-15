@@ -297,7 +297,7 @@ export interface ScreenAudio {
 }
 
 const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
-  [ScreenId.TITLE]:     { openSound: '', closeSound: '', backgroundTrack: '/sfx/manually-added/ambient/music/indoor-warehouse.mp3' },
+  [ScreenId.TITLE]:     { openSound: '', closeSound: '', backgroundTrack: '/sfx/ambient/music/indoor-warehouse.mp3' },
   [ScreenId.LOAD_GAME]: { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.GUIDE]:     { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.CREDITS]:   { openSound: '', closeSound: '', backgroundTrack: '' },

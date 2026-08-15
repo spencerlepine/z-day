@@ -1,11 +1,11 @@
 {
-  "image": "/sprites/world/interactable-objects/fence-gate-closed.png",
+  "image": "/sprites/world/objects/metal-door-closed.png",
   "size": {
     "w": 1024,
     "h": 1024
   },
   "frames": {
-    "fence-gate-closed": {
+    "metal-door-closed": {
       "x": 0,
       "y": 0,
       "w": 1024,

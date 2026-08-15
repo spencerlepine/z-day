@@ -68,15 +68,15 @@ const TABS: readonly { tab: InventoryTab; label: string }[] = [
 const EQUIPMENT_SLOTS = [EquipType.ARMOR, EquipType.BOOTS, EquipType.BACKPACK] as const;
 
 /** Sound played when the active tab changes. */
-const PAGE_SCROLL_SOUND = '/sfx/manually-added/ui/page-scroll.wav';
+const PAGE_SCROLL_SOUND = '/sfx/ui/page-scroll.wav';
 
 /**
  * The map tab keeps the map's own open/close stings rather than the page-scroll click —
  * it used to be a screen of its own, and unfolding a map is a louder act than flipping
  * to the player sheet.
  */
-const MAP_OPEN_SOUND = '/sfx/manually-added/ui/map-open.wav';
-const MAP_CLOSE_SOUND = '/sfx/manually-added/ui/map-close.wav';
+const MAP_OPEN_SOUND = '/sfx/ui/map-open.wav';
+const MAP_CLOSE_SOUND = '/sfx/ui/map-close.wav';
 
 /** Full-body portraits keyed by equipped armor; `null` key is the unarmored default. */
 const PORTRAIT_SPRITES: Record<string, string> = {
@@ -169,7 +169,7 @@ const RARITY_TEXT_COLORS: Record<string, string> = {
 const DEFAULT_RARITY_TEXT_COLOR = '#aaa';
 
 /** Sound used when a consumable declares none of its own. */
-const DEFAULT_CONSUME_SOUND = '/sfx/manually-added/items/bottle-drink.wav';
+const DEFAULT_CONSUME_SOUND = '/sfx/items/bottle-drink.wav';
 
 /**
  * Which gear slot an item equips into, or null for a weapon-slot item. Gear is marked by
@@ -228,10 +228,10 @@ export class InventoryMenu {
   private mapPanel: MapMenu;
 
   // TODO-HUMAN-ADD-SFX: replace with real equip/unequip sounds
-  private static EQUIP_SOUND = '/sfx/manually-added/items/equip-weapon.wav';
-  private static UNEQUIP_SOUND = '/sfx/manually-added/items/unequip-weapon.wav';
-  private static EQUIP_ARMOR_SOUND = '/sfx/manually-added/items/equip-armor.wav';
-  private static UNEQUIP_ARMOR_SOUND = '/sfx/manually-added/items/unequip-armor.wav';
+  private static EQUIP_SOUND = '/sfx/items/equip-weapon.wav';
+  private static UNEQUIP_SOUND = '/sfx/items/unequip-weapon.wav';
+  private static EQUIP_ARMOR_SOUND = '/sfx/items/equip-armor.wav';
+  private static UNEQUIP_ARMOR_SOUND = '/sfx/items/unequip-armor.wav';
 
   constructor(input: Input, soundSystem: SoundSystem) {
     injectSharedUIStyles();

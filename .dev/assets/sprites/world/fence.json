@@ -1,0 +1,193 @@
+{
+  "name": "fence",
+  "description": "Nine-slice wooden fence. Corners and the north/south runs are distinct sprites; the east and west runs are narrow 4px vertical colliders. The north run is walk-behind with a 6px base collider so entities pass behind it; the south run is the near side and blocks its full art height.",
+  "image": "/sprites/world/map-tiles/fence-grayscale-16x16.png",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "size": {
+    "x": 3,
+    "y": 3
+  },
+  "firstgid": 4141,
+  "objects": {
+    "fence": {
+      "description": "3x3 nine-slice fence ring. Tile the middle row/column to grow it to any size.",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "x": 3,
+        "y": 3
+      },
+      "tiles": {
+        "fence-0-0": {
+          "name": "top_left_fence_corner",
+          "description": "North-west corner post of a fence ring. The art sits in the right 7px of the cell; the collider matches, full height.",
+          "gid": 4141,
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 9,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        },
+        "fence-1-0": {
+          "name": "top_middle_fence_edge",
+          "description": "North fence run, repeat horizontally. Walk-behind: draws above entities and blocks only a 6px band at its base, so the player can stand north of it and be occluded.",
+          "gid": 4142,
+          "position": {
+            "x": 16,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 7,
+            "width": 16,
+            "height": 6
+          }
+        },
+        "fence-2-0": {
+          "name": "top_right_fence_corner",
+          "description": "North-east corner post. Mirror of top_left_fence_corner.",
+          "gid": 4143,
+          "position": {
+            "x": 32,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        },
+        "fence-0-1": {
+          "name": "middle_left_fence_edge",
+          "description": "West fence run, repeat vertically. A 4px-wide full-height collider \u2014 a vertical hotdog, not a whole tile \u2014 so the ring encloses tightly.",
+          "gid": 4144,
+          "position": {
+            "x": 0,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 9,
+            "y": 0,
+            "width": 4,
+            "height": 16
+          }
+        },
+        "fence-1-1": {
+          "name": "fence_interior",
+          "description": "Empty interior cell of the ring. Nothing drawn, nothing blocked. Fill the enclosed area with a ground tile instead.",
+          "gid": 4145,
+          "position": {
+            "x": 16,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "fence-2-1": {
+          "name": "middle_right_fence_edge",
+          "description": "East fence run, repeat vertically. Mirror of middle_left_fence_edge.",
+          "gid": 4146,
+          "position": {
+            "x": 32,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 0,
+            "width": 4,
+            "height": 16
+          }
+        },
+        "fence-0-2": {
+          "name": "bottom_left_fence_corner",
+          "description": "South-west corner post.",
+          "gid": 4147,
+          "position": {
+            "x": 0,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 9,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        },
+        "fence-1-2": {
+          "name": "bottom_middle_fence_edge",
+          "description": "South fence run, repeat horizontally. This is the near side, so it draws below entities and blocks its full art height.",
+          "gid": 4148,
+          "position": {
+            "x": 16,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 3,
+            "width": 16,
+            "height": 13
+          }
+        },
+        "fence-2-2": {
+          "name": "bottom_right_fence_corner",
+          "description": "South-east corner post.",
+          "gid": 4149,
+          "position": {
+            "x": 32,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        }
+      }
+    }
+  }
+}

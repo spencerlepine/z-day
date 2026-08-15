@@ -29,7 +29,7 @@
  *  - Map chunks declare which tilesets they use; MapSystem calls ensureLoaded()
  *    before rendering, so only the sheets needed for visible maps are fetched.
  *
- * Registry format (src/assets/sprites/world/map-tiles/tilesets.json):
+ * Registry format (src/assets/sprites/world/ground/tilesets.json):
  *  - name: human-readable tileset label
  *  - image: absolute public path to the packed spritesheet PNG
  *  - tileWidth/tileHeight: pixel size of each tile
@@ -41,34 +41,38 @@
  *    deliberately no separate solid-id list and no sheet-wide collider box, because
  *    with three fields it was possible to mark a tile solid in one and shape it in
  *    another and have them disagree.
- *  - overhead: draw above entities so they can walk behind the sprite (optional)
  *
- * Walk-behind sprites (overhead tiles):
- *  In this 3/4 view a wall, fence, or vehicle shows its side face, so an entity
- *  standing north of it should be hidden by it. Overhead tiles are moved to a
- *  container drawn above entities. Two ways to flag them, both per-tile:
- *   - `overhead: true` on a tileset — every tile in the sheet (e.g. wall-overhead),
- *     usually paired with a `colliders` box shrinking the blocking region to the
- *     sprite's base: { x: 0, y: 10, width: 16, height: 6 } on a 16×16 wall blocks
- *     horizontal passage while leaving the upper 10px walk-behind space open.
- *   - `overheadGids: [...]` — individual GIDs. Object sheets populate this
- *     automatically for each multi-row object's top row, and those GIDs are left out
- *     of `colliders` so entities can stand where they draw.
+ * Walk-behind sprites:
+ *  In this 3/4 view a wall, fence, or ledge shows its side face, so an entity standing
+ *  north of it should be hidden by it — and an entity standing south of it must NOT be.
+ *  Which of the two applies depends on where the entity is *this frame*, so it cannot be
+ *  authored per tile. It is derived instead, from the collider, by `getDepthBaseline`.
+ *
+ *  This replaced an `overhead` / `overheadGids` / `walkBehind` flag trio that declared
+ *  "draws above entities" statically per tile ID. A static flag can only ever be right
+ *  from one side. It looked correct on buildings purely because a building's lower rows
+ *  are `solid: true`, making the south side unreachable; walls enclose walkable floor,
+ *  so both sides are reachable and the flag covered an entity standing inside the room.
  *
  * Object sheets (self-describing tilesets):
- *  - A large sprite (a vehicle, a wreck) is too big for one tile, so it ships as a
- *    sheet sliced into a grid of tiles plus a sibling `<name>.json` that names every
- *    tile and marks which ones are solid. Those sheets are auto-discovered by the
- *    glob below and appended to the registry, so dropping in a PNG + JSON pair is
- *    all that's needed — `tilesets.json` stays reserved for hand-authored terrain.
+ *  - A large sprite (a vehicle, a wreck) or a nine-slice is too big for one tile, so it
+ *    ships as a sheet sliced into a grid of tiles plus a sibling `<name>.json` that names
+ *    every tile and marks which ones are solid. Those sheets live in `world/objects/` and
+ *    are auto-discovered by the glob below, so dropping in a PNG + JSON pair is all that
+ *    is needed — `world/ground/tilesets.json` stays reserved for hand-authored terrain.
  *  - Format: { name, image, tileWidth, tileHeight, size: {x, y}, firstgid,
  *    objects: { <object>: { position: {x, y}, size: {x, y},
  *    tiles: { <tile>: { gid, position: {x, y}, size: {x, y}, solid } } } } }
  *  - `position`/`size` on a tile are pixel offsets into the sheet; `size` on the
  *    object and the sheet is measured in tiles. Each tile's `solid` flag is flattened
- *    into a whole-tile `colliders` rule, so no GID list needs maintaining by hand — a
- *    sliced object shapes its footprint by choosing which cells block, and so never
- *    needs a sub-tile box.
+ *    into a `colliders` rule, so no GID list needs maintaining by hand — a sliced
+ *    object shapes its footprint mostly by choosing which whole cells block.
+ *  - `solid` may also be a { x, y, width, height } box for the cases a whole cell is
+ *    too coarse: a nine-slice fence or wall is one tile thick, so its side runs block
+ *    a 5px vertical strip and its top run a 6px strip at the base. A box whose `y` is
+ *    above 0 is also what makes a tile walk-behind — see `getDepthBaseline`.
+ *  - `name`/`description` on a tile or object are documentation for humans and agents.
+ *    Nothing reads them at runtime.
  */
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import { resolveAssetPath } from '../utils/assetPath';
@@ -113,19 +117,6 @@ interface TilesetDef {
    * field entirely.
    */
   colliders?: Record<string, ColliderRule>;
-  /**
-   * Draws above entities instead of below them, so the player can walk behind the
-   * sprite. Pair with `tileCollider` to keep the blocking region at the sprite's
-   * base — otherwise the player is blocked by the very area they should pass behind.
-   *
-   * Applies to every tile in the sheet; use `overheadGids` to flag individual tiles.
-   */
-  overhead?: boolean;
-  /**
-   * GLOBAL ids that are walk-behind, for sheets where only some tiles qualify (e.g.
-   * the top row of a vehicle). Same per-tile model as `solid`.
-   */
-  overheadGids?: number[];
 }
 
 /** One sliced tile of a multi-tile object, as authored in an object sheet JSON. */
@@ -133,18 +124,23 @@ interface ObjectTileDef {
   gid: number;
   position: { x: number; y: number };
   size: { x: number; y: number };
-  solid: boolean;
   /**
-   * Forces walk-behind on or off for this tile. Omit to let the sheet's top row be
-   * detected automatically (see objectSheetToTileset).
+   * `true` blocks the whole cell, `false` blocks nothing, and a box blocks part of it —
+   * needed by the one-tile-thick nine-slice sheets, whose side and top runs cover only
+   * a strip of their cell.
    */
-  walkBehind?: boolean;
+  solid: boolean | TileCollider;
+  /** Documentation only — never read at runtime. */
+  name?: string;
+  description?: string;
 }
 
 interface ObjectDef {
   position: { x: number; y: number };
   size: { x: number; y: number };
   tiles: Record<string, ObjectTileDef>;
+  /** Documentation only — never read at runtime. */
+  description?: string;
 }
 
 interface ObjectSheetDef {
@@ -155,49 +151,54 @@ interface ObjectSheetDef {
   size: { x: number; y: number };
   firstgid: number;
   objects: Record<string, ObjectDef>;
-}
-
-// Auto-discover object sheets sitting alongside the terrain tilesets. `tilesets.json`
-// is excluded — it is the hand-authored registry, not an object sheet.
-const OBJECT_SHEET_MODULES = import.meta.glob<{ default: ObjectSheetDef }>(
-  ['/src/assets/sprites/world/map-tiles/*.json', '!/src/assets/sprites/world/map-tiles/tilesets.json', '/src/assets/sprites/world/collidable-objects/*.json'],
-  { eager: true }
-);
-
-/** Trailing `-<col>-<row>` of an object tile key, e.g. `humvee-south-2-1` -> row 1. */
-function parseTileRow(key: string): number {
-  const row = Number(key.slice(key.lastIndexOf('-') + 1));
-  return Number.isFinite(row) ? row : -1;
+  /** Documentation only — never read at runtime. */
+  description?: string;
 }
 
 /**
- * Flattens an object sheet into a TilesetDef, deriving `solid` and walk-behind from
- * per-tile flags.
+ * Auto-discover object sheets in `world/objects/`.
  *
- * Walk-behind defaults to the object's TOP ROW: in this 3/4 view the upper tiles of a
- * vehicle or wreck are its far side, so an entity standing north of it should pass
- * behind them. Multi-row objects only — a 1-row object is all base, and making it
- * overhead would let entities walk through it invisibly. A tile's explicit
- * `walkBehind` always wins, so odd-shaped sprites can opt in or out per tile.
+ * That folder also holds the interactable sprite ATLASES that SpriteAtlas reads, and the two
+ * formats are not interchangeable — an atlas addresses art by frame name, an object sheet by
+ * gid — so the glob is filtered by shape rather than by folder. Filtering by folder is what
+ * makes a misfiled sheet a boot crash; filtering by shape makes it a no-op.
  *
- * A walk-behind tile is also dropped from `solid`: the entity has to be able to stand
- * where that tile draws, or it can never be occluded by it. The rows beneath stay
- * solid, so the object still blocks passage through its base.
+ * A sheet may legitimately be BOTH: `building-and-door.json` declares `objects` and `frames`,
+ * because its door pixels are placed as a tile by the map generator and drawn as an
+ * interactable sprite by InteractableRegistry. So this test asks for `objects` + `firstgid`
+ * and says nothing about `frames`.
+ */
+const OBJECT_SHEET_MODULES = import.meta.glob<{ default: ObjectSheetDef }>(
+  '/src/assets/sprites/world/objects/*.json',
+  { eager: true }
+);
+
+/** An object sheet declares `objects` and a `firstgid`; a sprite atlas declares `frames`. */
+function isObjectSheet(sheet: unknown): sheet is ObjectSheetDef {
+  const candidate = sheet as ObjectSheetDef | null;
+  return !!candidate && typeof candidate.firstgid === 'number' && !!candidate.objects;
+}
+
+/**
+ * Flattens an object sheet into a TilesetDef, turning each tile's `solid` flag into a
+ * collider rule. `solid: false` contributes nothing, so the tile stays walkable.
+ *
+ * Nothing here decides draw order. A tile that should be walk-behind says so by putting
+ * its collider box at its base (`y > 0`), leaving standable space above it in the same
+ * cell; `getDepthBaseline` reads that back. So the one authored fact — where this sprite
+ * meets the ground — carries both its collision and its depth, and the two cannot
+ * disagree.
  */
 function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
   const colliders: Record<string, ColliderRule> = {};
-  const overheadGids: number[] = [];
 
   for (const object of Object.values(sheet.objects)) {
-    const entries = Object.entries(object.tiles);
-    const isMultiRow = object.size.y > 1;
-
-    for (const [key, tile] of entries) {
-      const walkBehind = tile.walkBehind ?? (isMultiRow && parseTileRow(key) === 0);
-      // A sliced object shapes its footprint by choosing which whole cells block, so
-      // it only ever needs the `true` rule — never a sub-tile box.
-      if (walkBehind) overheadGids.push(tile.gid);
-      else if (tile.solid) colliders[String(tile.gid)] = true;
+    for (const tile of Object.values(object.tiles)) {
+      if (tile.solid === true) {
+        colliders[String(tile.gid)] = true;
+      } else if (tile.solid) {
+        colliders[String(tile.gid)] = tile.solid;
+      }
     }
   }
 
@@ -210,14 +211,12 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
     rows: sheet.size.y,
     firstgid: sheet.firstgid,
     colliders,
-    overheadGids,
   };
 }
 
 interface LoadedTileset extends TilesetDef {
   texture: Texture;
   tileCount: number;
-  overheadSet: Set<number>;
   /**
    * GID -> collider box, or null when the tile blocks its whole footprint. Presence of
    * the key IS solidity, so `isSolid` and `getTileCollider` read one structure and
@@ -240,9 +239,10 @@ export class TilesetSystem {
     const response = await fetch(resolveAssetPath(registryPath));
     const data: { tilesets: TilesetDef[] } = await response.json();
 
-    const objectSheets = Object.values(OBJECT_SHEET_MODULES).map((mod) =>
-      objectSheetToTileset(mod.default)
-    );
+    const objectSheets = Object.values(OBJECT_SHEET_MODULES)
+      .map((mod) => mod.default)
+      .filter(isObjectSheet)
+      .map(objectSheetToTileset);
 
     this.registry = [...data.tilesets, ...objectSheets];
   }
@@ -278,7 +278,6 @@ export class TilesetSystem {
       ...def,
       texture,
       tileCount: def.columns * def.rows,
-      overheadSet: new Set(def.overheadGids ?? []),
       colliderMap: new Map(
         Object.entries(def.colliders ?? {}).map(([gid, rule]) => [
           Number(gid),
@@ -331,16 +330,36 @@ export class TilesetSystem {
   }
 
   /**
-   * Whether a tile draws above entities, letting them walk behind it. Used by the
-   * tile renderer to pick a container; has no effect on collision.
+   * Where this tile meets the ground, in tile-local pixels — its depth-sort baseline —
+   * or null for a tile that can never occlude an entity and so needs no sorting.
    *
-   * True when the whole sheet is flagged `overhead`, or when this specific GID is
-   * listed in `overheadGids` (e.g. the top row of a vehicle).
+   * An entity is drawn behind the tile when its feet are ABOVE this line and in front
+   * when they are below, which is the whole of walk-behind. Because the line comes from
+   * the collider, it is exactly the boundary the entity cannot cross, so the sprite
+   * swaps over at the one position where the swap is invisible.
+   *
+   * Null in the two cases with no standable space inside the cell, where draw order is
+   * therefore unobservable:
+   *  - no collider — the tile is walkable, so an entity stands ON it and must be in
+   *    front; leaving it unsorted keeps it in the normal below-entities container.
+   *  - a collider covering the cell's full height (`y === 0`, including the whole-tile
+   *    `true` rule) — nothing can stand inside it at all.
+   *
+   * So a tile opts into walk-behind by shrinking its collider to its base, e.g.
+   * { x: 0, y: 10, width: 16, height: 6 } on a 16×16 wall: 6px blocks passage and the
+   * 10px above it is the space to be occluded in. There is no separate flag to set, and
+   * none to forget.
    */
-  isOverhead(gid: number): boolean {
+  getDepthBaseline(gid: number): number | null {
     const ts = this.gidToTileset(gid);
-    if (!ts) return false;
-    return ts.overhead === true || ts.overheadSet.has(gid);
+    if (!ts) return null;
+
+    // Absent key = walkable; a null value = blocks the whole cell. Neither leaves
+    // standable space, so neither is sorted.
+    const collider = ts.colliderMap.get(gid);
+    if (collider == null || collider.y <= 0) return null;
+
+    return collider.y + collider.height;
   }
 
   /**

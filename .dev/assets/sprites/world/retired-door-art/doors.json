@@ -1,5 +1,5 @@
 {
-  "image": "/sprites/world/interactable-objects/doors.png",
+  "image": "/sprites/world/objects/doors.png",
   "size": {
     "w": 48,
     "h": 32

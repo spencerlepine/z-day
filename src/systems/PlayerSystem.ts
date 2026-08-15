@@ -13,10 +13,16 @@
  * persisted. The split matters because other systems read the player's position constantly
  * and must not have to know which system happens to own it.
  *
- * The player is the one entity drawn in *screen* space: its sprite is parented to the
- * stage and positioned through `camera.worldToScreen` at the world zoom scale, rather than
- * being parented to the world container like every enemy and dog. That's why the scaled
- * sprite offsets stay here and `Player.syncSpriteToPosition` is a deliberate no-op.
+ * **The sprite draws in world space; everything attached to it draws in screen space.**
+ * The sprite is parented to the depth-sorted entity layer in world units, because it has
+ * to y-sort against wall and fence tiles — see `TilesetSystem.getDepthBaseline`. Its
+ * `zIndex` is the player's FEET (hitbox bottom), so a wall whose base is below the feet
+ * draws in front and one whose base is above draws behind.
+ *
+ * The health bar, roll bar, and debug overlays stay parented to the stage and positioned
+ * through `camera.worldToScreen` at the world zoom scale. They are readouts, not part of
+ * the scene, so they must never be occluded by a wall — which is also why they keep the
+ * scaled geometry below, and why `Player.syncSpriteToPosition` is still a no-op.
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../components/Camera';
@@ -26,6 +32,7 @@ import { HitFlash, HitFlashColor } from '../components/HitFlash';
 import { AABB } from '../components/Physics';
 import {
     debugRuntime,
+    ENTITY_LAYER_Z,
     HEALTH_BAR_COLORS,
     HEALTH_BAR_VISIBLE_DURATION,
     SMOOTH_CAMERA,
@@ -61,6 +68,15 @@ const HEALTH_BAR_GAP = 2;
  * Roll-cooldown bar — thinner than the health bar. Empty state is white, refilling
  * with green as the cooldown elapses.
  */
+/**
+ * Stage zIndex for the player's screen-space readouts (bars, debug overlays).
+ *
+ * Above ENTITY_LAYER_Z so a wall the player is standing behind cannot hide their health,
+ * and below the loot-label and speech-bubble layers, which is the order these had when
+ * they were all plain stage children at zIndex 0 and sorted by insertion.
+ */
+const PLAYER_READOUT_Z = ENTITY_LAYER_Z + 10;
+
 const ROLL_COOLDOWN_BAR_HEIGHT = 2;
 const ROLL_COOLDOWN_BAR_COLORS = {
   background: 0xffffff,
@@ -93,13 +109,6 @@ export class PlayerSystem {
   private scale: number;
   /** Reused scratch buffer for the per-frame tile-collider broadphase query. */
   private tileColliderBuf: AABB[] = [];
-  /**
-   * Sprite offsets, scaled by the world zoom. These are the one piece of hitbox geometry
-   * that does NOT live on the `player` entity: the entity's `hitboxOffsetX/Y` are unscaled
-   * world-space values, while these position an already-scaled sprite in screen space.
-   */
-  private hitboxOffsetX = 0;
-  private hitboxOffsetY = 0;
   private isAttacking = false;
   private currentArmorSpriteSheet: string | null = null;
   private loadingArmorSheet = false;
@@ -196,26 +205,29 @@ export class PlayerSystem {
     this.animationSystem.reset('player');
   }
 
-  async init(stage: Container) {
+  /**
+   * `entityLayer` is the depth-sorted world-space layer the sprite is parented to;
+   * `stage` takes the screen-space readouts. The two are separate parameters rather than
+   * one because the split is the point — see the class docblock.
+   */
+  async init(stage: Container, entityLayer: Container) {
     await this.animationSystem.load('idle', `${DEFAULT_PLAYER_SPRITE_SHEET}idle.json`);
     await this.animationSystem.load('run', `${DEFAULT_PLAYER_SPRITE_SHEET}run.json`);
     await this.animationSystem.load('attack', `${DEFAULT_PLAYER_SPRITE_SHEET}attack.json`);
     await this.animationSystem.load('roll', `${DEFAULT_PLAYER_SPRITE_SHEET}roll.json`);
     await this.loadInteractSet(DEFAULT_PLAYER_SPRITE_SHEET);
 
-    // Hitbox dimensions are tuned in PLAYER_STATS; see that block for why the box is
-    // inset from the 24x24 sprite frame. Offsets are scaled because they position the
-    // already-scaled sprite around the unscaled world-space hitbox.
-    this.hitboxOffsetX = PLAYER_STATS.hitboxOffsetX * this.scale;
-    this.hitboxOffsetY = PLAYER_STATS.hitboxOffsetY * this.scale;
-
     const initialTexture = this.animationSystem.getSet('idle')!.textures['idle_down_0'];
     this.sprite = new Sprite(initialTexture);
-    this.sprite.scale.set(this.scale);
-    stage.addChild(this.sprite);
+    // Scale 1: the entity layer already carries the world zoom, so the sprite lives in
+    // unscaled world units like every enemy and dog sprite. The x-scale sign is the
+    // LEFT mirror, which is why it is set rather than left at the default.
+    this.sprite.scale.set(1);
+    entityLayer.addChild(this.sprite);
 
     this.debugBox = new Graphics();
     this.debugBox.rect(0, 0, player.hitboxW * this.scale, player.hitboxH * this.scale).stroke({ color: 0xff0000, width: 1 });
+    this.debugBox.zIndex = PLAYER_READOUT_Z;
     stage.addChild(this.debugBox);
     debugRuntime.register(this.debugBox);
 
@@ -223,15 +235,18 @@ export class PlayerSystem {
     this.debugAttackRadius = new Graphics();
     this.debugAttackRadius.circle(player.hitboxW * this.scale / 2, player.hitboxH * this.scale / 2, attackRadiusPx);
     this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
+    this.debugAttackRadius.zIndex = PLAYER_READOUT_Z;
     stage.addChild(this.debugAttackRadius);
     debugRuntime.register(this.debugAttackRadius);
 
     this.healthBar = new Graphics();
     this.healthBar.visible = false;
+    this.healthBar.zIndex = PLAYER_READOUT_Z;
     stage.addChild(this.healthBar);
 
     this.rollCooldownBar = new Graphics();
     this.rollCooldownBar.visible = false;
+    this.rollCooldownBar.zIndex = PLAYER_READOUT_Z;
     stage.addChild(this.rollCooldownBar);
 
     this.lastHealth = player.health;
@@ -245,18 +260,13 @@ export class PlayerSystem {
   /**
    * Re-applies the world zoom after a viewport change.
    *
-   * The scale is baked into the sprite transform, the hitbox pixel offsets, and the
-   * debug geometry, all of which are computed once in the constructor — so a resize
-   * needs them recomputed or the player renders at the previous zoom.
+   * Only the screen-space readouts need this. The sprite is parented to the entity layer,
+   * which carries the zoom on its own transform, so it is deliberately untouched here —
+   * rescaling it would apply the zoom twice.
    */
   setScale(scale: number) {
     if (scale === this.scale) return;
     this.scale = scale;
-    this.hitboxOffsetX = PLAYER_STATS.hitboxOffsetX * scale;
-    this.hitboxOffsetY = PLAYER_STATS.hitboxOffsetY * scale;
-    // Preserve facing: the sprite's x-scale encodes the LEFT mirror.
-    this.sprite.scale.set(scale);
-    this.sprite.scale.x = player.direction === Direction.LEFT ? -scale : scale;
 
     if (this.debugBox) {
       this.debugBox.clear();
@@ -404,7 +414,7 @@ export class PlayerSystem {
     const tex = this.animationSystem.update('player', dt, runFrameDuration);
     if (tex) this.sprite.texture = tex;
 
-    this.sprite.scale.x = player.direction === Direction.LEFT ? -this.scale : this.scale;
+    this.sprite.scale.x = player.direction === Direction.LEFT ? -1 : 1;
     this.sprite.anchor.x = player.direction === Direction.LEFT ? 1 : 0;
 
     const camTargetX = player.centerX;
@@ -473,9 +483,14 @@ export class PlayerSystem {
   }
 
   private syncSpritePosition(worldX: number, worldY: number) {
+    // World space, unscaled — the entity layer applies the zoom and the camera scroll.
+    this.sprite.x = worldX - PLAYER_STATS.hitboxOffsetX;
+    this.sprite.y = worldY - PLAYER_STATS.hitboxOffsetY;
+    // Depth key is the FEET, not the sprite origin: it's the hitbox's bottom edge, the
+    // same quantity a tile's baseline measures, so the two are directly comparable.
+    this.sprite.zIndex = worldY + player.hitboxH;
+
     const screenPos = this.camera.worldToScreen(worldX, worldY);
-    this.sprite.x = screenPos.x * this.scale - this.hitboxOffsetX;
-    this.sprite.y = screenPos.y * this.scale - this.hitboxOffsetY;
     if (this.debugBox) {
       this.debugBox.x = screenPos.x * this.scale;
       this.debugBox.y = screenPos.y * this.scale;

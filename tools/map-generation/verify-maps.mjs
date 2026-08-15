@@ -12,13 +12,19 @@
  *     it is worth asserting rather than trusting.
  *  4. Nothing is stranded in water. Water is solid, so an interactable standing in it
  *     is unreachable and a spawn point in it wedges the player inside a collider.
+ *  5. The player cannot walk out of the map. Checked in PIXEL space against the real
+ *     sub-tile colliders, because the tile-level checks above cannot see this class of
+ *     bug at all — see `checkContainment`.
  *
  * Usage: node verify-maps.mjs
  */
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
-const MAPS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets', 'maps');
+const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
+const MAPS_DIR = join(ASSETS_DIR, 'maps');
+const GROUND_DIR = join(ASSETS_DIR, 'sprites', 'world', 'ground');
+const OBJECTS_DIR = join(ASSETS_DIR, 'sprites', 'world', 'objects');
 
 const MATERIAL_FIRSTGID = { grass: 4001, dirt: 4021, gravel: 4041, water: 4061 };
 const TILES_PER_SHEET = 15;
@@ -173,3 +179,275 @@ if (unreachable > 0) {
   process.exit(1);
 }
 console.log('All interactables are reachable from their spawn point.');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Containment — can the player walk out of the map?
+//
+// Every check above works on whole tiles, so none of them can see this. Collision is
+// SUB-TILE: a fence rail blocks 8px of its cell, a wall's side run 5px, a walk-behind
+// top run only the 6px at its base. The player hitbox is 12px wide, so a one-course
+// perimeter can be watertight tile-by-tile and still have a 10px slot at a corner where
+// two pieces block different strips — and the tile-level reachability fill, which treats
+// every structure cell as fully solid, reports it as sealed.
+//
+// So this runs the real thing: the actual collider boxes from tilesets.json and the object
+// sheets, the actual interactable boxes, and a flood fill over PLAYER-SIZED positions.
+// Escape means reaching the outermost 2 tiles of the map, which is well outside any room.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const PLAYER_W = 12;
+const PLAYER_H = 14;
+/** Positions are sampled every 2px. Finer only slows it down; the gaps that matter are >= 8px. */
+const PROBE_STEP = 2;
+const ESCAPE_MARGIN_TILES = 2;
+
+/** Fence-segment collider boxes — must match FENCE_COLLIDERS in InteractableRegistry.ts. */
+const FENCE_COLLIDERS = {
+  tl: { x: 8, y: 0, width: 8, height: 16 },
+  t: { x: 0, y: 8, width: 16, height: 8 },
+  tr: { x: 0, y: 0, width: 8, height: 16 },
+  l: { x: 8, y: 0, width: 8, height: 16 },
+  c: { x: 0, y: 0, width: 16, height: 8 },
+  r: { x: 0, y: 0, width: 8, height: 16 },
+  bl: { x: 8, y: 0, width: 8, height: 16 },
+  b: { x: 0, y: 0, width: 16, height: 8 },
+  br: { x: 0, y: 0, width: 8, height: 16 },
+};
+
+/**
+ * GID -> collider rule, gathered the way TilesetSystem does it: the hand-authored
+ * registry, plus every object sheet beside it. A boolean `solid` is dropped under
+ * walk-behind (the entity has to be able to stand there); a box survives it, since a box
+ * is how a tile says which part of itself is its base.
+ */
+function loadColliderRules() {
+  const rules = new Map();
+
+  for (const ts of JSON.parse(readFileSync(join(GROUND_DIR, 'tilesets.json'), 'utf-8')).tilesets) {
+    for (const [gid, rule] of Object.entries(ts.colliders ?? {})) rules.set(Number(gid), rule);
+  }
+
+  for (const file of readdirSync(OBJECTS_DIR)) {
+    if (!file.endsWith('.json')) continue;
+    const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, file), 'utf-8'));
+    // Filtered by shape: `world/objects/` also holds sprite atlases, which have no `objects`.
+    if (!sheet.objects || !sheet.firstgid) continue;
+
+    for (const object of Object.values(sheet.objects)) {
+      const multiRow = object.size.y > 1;
+      for (const [key, tile] of Object.entries(object.tiles)) {
+        const row = Number(key.slice(key.lastIndexOf('-') + 1));
+        const walkBehind = tile.walkBehind ?? (multiRow && row === 0);
+        if (tile.solid === true) {
+          if (!walkBehind) rules.set(tile.gid, true);
+        } else if (tile.solid) {
+          rules.set(tile.gid, tile.solid);
+        }
+      }
+    }
+  }
+
+  return rules;
+}
+
+function checkContainment(file, map, rules) {
+  const { width: W, height: H, tileSize: TS } = map;
+  const pxW = W * TS;
+  const pxH = H * TS;
+
+  const blocked = new Uint8Array(pxW * pxH);
+  const mark = (x, y, w, h) => {
+    for (let py = Math.max(0, y); py < Math.min(pxH, y + h); py++) {
+      blocked.fill(1, py * pxW + Math.max(0, x), py * pxW + Math.min(pxW, x + w));
+    }
+  };
+
+  for (const layer of map.layers) {
+    for (let i = 0; i < layer.data.length; i++) {
+      const rule = rules.get(layer.data[i]);
+      if (!rule) continue;
+      const tx = (i % W) * TS;
+      const ty = Math.floor(i / W) * TS;
+      if (rule === true) mark(tx, ty, TS, TS);
+      else mark(tx + rule.x, ty + rule.y, rule.width, rule.height);
+    }
+  }
+
+  // Interactables block too, and the connection doors are interactables — without them the
+  // fill walks straight out through every doorway and every map looks broken.
+  for (const it of map.interactables ?? []) {
+    const tx = it.x * TS;
+    const ty = it.y * TS;
+    const fence = it.type.startsWith('metal_fence_') ? FENCE_COLLIDERS[it.type.slice('metal_fence_'.length)] : null;
+    if (fence) mark(tx + fence.x, ty + fence.y, fence.width, fence.height);
+    else mark(tx, ty, TS, TS);
+  }
+
+  // Summed-area table over blocked pixels, so testing a player-sized box is 4 lookups
+  // instead of 168. Without it the fill is minutes rather than milliseconds.
+  const sumW = pxW + 1;
+  const sum = new Int32Array(sumW * (pxH + 1));
+  for (let y = 0; y < pxH; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < pxW; x++) {
+      rowSum += blocked[y * pxW + x];
+      sum[(y + 1) * sumW + (x + 1)] = sum[y * sumW + (x + 1)] + rowSum;
+    }
+  }
+  const boxClear = (x, y) => {
+    if (x < 0 || y < 0 || x + PLAYER_W > pxW || y + PLAYER_H > pxH) return false;
+    const x2 = x + PLAYER_W;
+    const y2 = y + PLAYER_H;
+    return sum[y2 * sumW + x2] - sum[y * sumW + x2] - sum[y2 * sumW + x] + sum[y * sumW + x] === 0;
+  };
+
+  const startX = map.spawnX * TS + Math.floor((TS - PLAYER_W) / 2);
+  const startY = map.spawnY * TS + Math.floor((TS - PLAYER_H) / 2);
+  if (!boxClear(startX, startY)) {
+    console.log(`${file}: spawn point (${map.spawnX}, ${map.spawnY}) is inside a collider`);
+    return 1;
+  }
+
+  const cols = Math.ceil(pxW / PROBE_STEP);
+  const seen = new Uint8Array(cols * Math.ceil(pxH / PROBE_STEP));
+  const key = (x, y) => (y / PROBE_STEP) * cols + x / PROBE_STEP;
+  const escapeX = ESCAPE_MARGIN_TILES * TS;
+  const escapeY = ESCAPE_MARGIN_TILES * TS;
+
+  const queue = [startX - (startX % PROBE_STEP), startY - (startY % PROBE_STEP)];
+  seen[key(queue[0], queue[1])] = 1;
+
+  for (let qi = 0; qi < queue.length; qi += 2) {
+    const x = queue[qi];
+    const y = queue[qi + 1];
+
+    if (x < escapeX || y < escapeY || x + PLAYER_W > pxW - escapeX || y + PLAYER_H > pxH - escapeY) {
+      console.log(`${file}: the player can leave the map — reached tile (${Math.floor(x / TS)}, ${Math.floor(y / TS)})`);
+      return 1;
+    }
+
+    for (const [dx, dy] of [[PROBE_STEP, 0], [-PROBE_STEP, 0], [0, PROBE_STEP], [0, -PROBE_STEP]]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx + PLAYER_W > pxW || ny + PLAYER_H > pxH) continue;
+      const k = key(nx, ny);
+      if (seen[k] || !boxClear(nx, ny)) continue;
+      seen[k] = 1;
+      queue.push(nx, ny);
+    }
+  }
+
+  return 0;
+}
+
+const colliderRules = loadColliderRules();
+let escapes = 0;
+for (const file of readdirSync(MAPS_DIR).filter((f) => /^overworld_\d+\.json$/.test(f))) {
+  escapes += checkContainment(file, JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8')), colliderRules);
+}
+if (escapes > 0) {
+  console.log(`\n${escapes} map(s) the player can escape from.`);
+  process.exit(1);
+}
+console.log('All maps contain the player.');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Door orientation — is there walkable floor DIRECTLY BELOW every door?
+//
+// The door sprite is drawn face-on from the south, so the player stands on the cell BELOW a
+// doorway to look at it. That makes "floor below" the one invariant every door placement has to
+// satisfy, whether it sits in the map perimeter's north arc, a building's south wall run, or an
+// indoor room's north edge row.
+//
+// Worth asserting rather than trusting, because getting it backwards is invisible to every other
+// check here: a door on the ring's SOUTH arc is still reachable, still contained, still links to a
+// real map. It just faces the wrong way — you meet its back from inside the room, and its face
+// looks out over ground you can never stand on.
+//
+// A box collider does NOT count as blocking: a walk-behind wall top blocks only the 6px at its
+// base, and the space above it is exactly where an entity is meant to stand.
+// ─────────────────────────────────────────────────────────────────────────────
+function checkDoorOrientation(file, map, rules) {
+  const { width: W, height: H } = map;
+  const layers = map.layers.map((l) => l.data);
+  const overlay = Object.fromEntries(map.layers.map((l) => [l.name, l.data]))['ground-overlay'];
+
+  const fullyBlocked = (i) => layers.some((data) => rules.get(data[i]) === true);
+  const isWater = (i) => overlay && materialOf(overlay[i]) === 'water';
+
+  let bad = 0;
+  for (const door of (map.interactables ?? []).filter((it) => it.destination)) {
+    // The door's own cell must be clear of tiles. A door draws its own sprite and owns a dynamic
+    // collider, so a tile here both hides it and blocks the doorway permanently — which is what a
+    // flanking run piece written over a neighbouring door would do.
+    const self = door.y * W + door.x;
+    if (layers.some((data) => data[self] !== 0 && rules.get(data[self]) !== undefined)) {
+      console.log(`${file}: door ${door.id} at (${door.x}, ${door.y}) has a solid tile on its own cell — buried`);
+      bad++;
+      continue;
+    }
+
+    const below = door.y + 1;
+    if (below >= H) {
+      console.log(`${file}: door ${door.id} at (${door.x}, ${door.y}) is on the last row — nothing below it to stand on`);
+      bad++;
+      continue;
+    }
+    const i = below * W + door.x;
+    if (fullyBlocked(i) || isWater(i)) {
+      console.log(`${file}: door ${door.id} at (${door.x}, ${door.y}) has no walkable tile below it — it faces somewhere the player cannot stand`);
+      bad++;
+    }
+  }
+  return bad;
+}
+
+let misfacing = 0;
+for (const file of readdirSync(MAPS_DIR).filter((f) => f.endsWith('.json') && !f.startsWith('world-minimap'))) {
+  misfacing += checkDoorOrientation(file, JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8')), colliderRules);
+}
+if (misfacing > 0) {
+  console.log(`\n${misfacing} door(s) with no floor below them.`);
+  process.exit(1);
+}
+console.log('Every door has walkable floor below it.');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Door links — does every `destination` name a map that exists?
+//
+// Covers indoor rooms too, unlike every check above, because this is the one class of bug the
+// room wiring can introduce: the graph of chunk -> building -> room -> nested room is built from
+// map ids generated in three different places, and a typo or an exhausted interior budget turns
+// a door into a transition that fades to black and fetches a 404. MapSystem.loadChunk swallows
+// that failure and returns null, so in game it reads as a door that simply does nothing.
+//
+// Also flags rooms with no way out, since a room's exit door is what makes it not a trap.
+// ─────────────────────────────────────────────────────────────────────────────
+const allMapFiles = readdirSync(MAPS_DIR).filter(
+  (f) => f.endsWith('.json') && !f.startsWith('world-minimap')
+);
+const knownMapIds = new Set(allMapFiles.map((f) => f.replace(/\.json$/, '')));
+
+let linkProblems = 0;
+for (const file of allMapFiles) {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+  const doors = (map.interactables ?? []).filter((it) => it.destination);
+
+  for (const door of doors) {
+    if (!knownMapIds.has(door.destination)) {
+      console.log(`${file}: door ${door.id} points at "${door.destination}", which does not exist`);
+      linkProblems++;
+    }
+  }
+
+  if (map.indoor && doors.length === 0) {
+    console.log(`${file}: indoor room has no door out — the player would be trapped`);
+    linkProblems++;
+  }
+}
+
+if (linkProblems > 0) {
+  console.log(`\n${linkProblems} broken door link(s).`);
+  process.exit(1);
+}
+console.log(`All ${knownMapIds.size} maps' door links resolve.`);

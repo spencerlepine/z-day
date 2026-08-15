@@ -104,11 +104,14 @@ export interface MapChunk {
   tileSize: number;
   difficulty?: Difficulty;
   /**
-   * Interior room rather than an overworld chunk. Reserved — no indoor maps exist
-   * yet, and nothing reads this. When they land, MapMenu must gate its zoom-out on
-   * it: an indoor map opens in MapView.ROOM and the ATTACK press must NOT escalate
-   * to MapView.WORLD, with the "Zoom In" hint suppressed. Defaults to false when
-   * absent, so existing saves and maps need no migration.
+   * Interior room rather than an overworld chunk — the `room_*` maps behind a building door.
+   *
+   * MapMenu must gate its zoom-out on this: an indoor map opens in MapView.ROOM and the ATTACK
+   * press must NOT escalate to MapView.WORLD, with the "Zoom In" hint suppressed. A room has no
+   * meaningful place in the world, which is also why `tools/map-generation/gen-minimap.mjs`
+   * leaves indoor maps out of the world minimap entirely.
+   *
+   * Defaults to false when absent, so overworld chunks need not declare it.
    */
   indoor?: boolean;
   spawnX: number;

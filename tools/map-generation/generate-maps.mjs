@@ -2,8 +2,17 @@
 /**
  * World Map Generator for Z-Day — V2 layered ground system.
  *
- * Generates 10 interconnected map rooms with organic circular shapes, scattered
- * across the world like towns rather than a grid.
+ * Generates 10 interconnected map chunks with organic circular shapes, scattered
+ * across the world like towns rather than a grid, plus the indoor `room_*` maps behind their
+ * building doors (see the "Indoor rooms" section).
+ *
+ * ── Doors face SOUTH, so they need FLOOR BELOW them ─────────────────────────
+ * There is one door sprite and it is drawn face-on from the south, so the player stands on the
+ * cell BELOW a doorway to face it. Every placement follows from that: the map perimeter's NORTH
+ * arc (`doorwayRingCells`, floor below is the room) or a building's SOUTH wall run
+ * (`placeBuildings`, floor below is the open ground outside). Nothing places a door anywhere else,
+ * which is why the old radial "march toward the neighbour" side-picking is gone — it put
+ * south-facing art into east, west and north walls indiscriminately.
  *
  * ── V2 layer model ──────────────────────────────────────────────────────────
  * Ground is TWO layers rather than one:
@@ -102,9 +111,11 @@ const Tile = {
 // GID allocation. Contiguous per sheet; must match tilesets.json.
 //
 //   grass  4001-4015    dirt  4021-4035    gravel 4041-4055   water 4061-4075
-//   wall   4081         wall-overhead 4082
-//   door   4091         chest 4092
 //   rocks  3205  (V1 sheet, retained for ground-decor)
+//
+// The single-tile `wall` / `wall-overhead` / `door` / `chest` sheets (4081-4092) are
+// superseded by the nine-slice sheets below and no longer emitted. They stay
+// registered in tilesets.json for hand-authored maps.
 // ─────────────────────────────────────────────────────────────────────────────
 const Material = {
   GRASS: 'grass',
@@ -150,6 +161,76 @@ function isWaterGid(gid) {
 // Overlay materials, i.e. everything that is painted ON grass. Grass itself is
 // never an overlay — it is the base layer, so it never needs an edge tile.
 const OVERLAY_MATERIALS = [Material.DIRT, Material.GRAVEL, Material.WATER];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Nine-slice structure sheets
+//
+//   walls              4181-4196   4×4 autotile: 3×3 ring + 4 step pieces
+//   building-and-door  4161-4172   3×3 shell, then door (4170) and sign (4171)
+//
+// Both are self-describing object sheets in world/objects/, auto-discovered by
+// TilesetSystem, so they need no tilesets.json entry — only a name in the map's
+// `tilesets` array. Each declares its own collision per tile: the top runs draw
+// above entities with a 6px collider at their base, and the side runs block a 5px
+// vertical strip rather than a whole cell, so a one-tile-thick wall reads as thin.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** The 9 gids of a 3-column nine-slice block, keyed by position. */
+function nineSlice(firstgid) {
+  return {
+    TL: firstgid, T: firstgid + 1, TR: firstgid + 2,
+    L: firstgid + 3, CENTER: firstgid + 4, R: firstgid + 5,
+    BL: firstgid + 6, B: firstgid + 7, BR: firstgid + 8,
+  };
+}
+
+/**
+ * The wall sheet is a 4x4 AUTOTILE, not a nine-slice: the ring occupies rows 0-2 and row 3
+ * holds four step pieces. Four columns, so the gid stride is 4.
+ *
+ * Row 3 exists because a nine-slice cannot draw a stepped wall. The art is handed — every
+ * left-handed piece draws its cream stroke at x9-11 and every right-handed one at x5-7 — and
+ * a step turns twice in a row, so both turns must be the same handedness. The nine-slice has
+ * only one corner per turn direction, so the second turn came out 4px off-column with an
+ * uncapped band end. STEP_* are those four missing turns.
+ */
+const WALL = {
+  TL: 4181, T: 4182, TR: 4183,
+  L: 4185, CENTER: 4186, R: 4187,
+  BL: 4189, B: 4190, BR: 4191,
+  // Band arrives from one side and turns; the suffix is the arm's handedness.
+  STEP_W_TO_S: 4193, STEP_W_TO_N: 4194,
+  STEP_E_TO_S: 4195, STEP_E_TO_N: 4196,
+  // A band's vertical edges carry no outline, because a band is drawn to continue. A run that
+  // stops needs these, or its end cells show raw fill against the world.
+  BAND_END_W: 4184, BAND_END_E: 4188,
+};
+
+const BUILDING = { ...nineSlice(4161), DOOR: 4170 };
+
+/**
+ * Interior floor — the one tile of `walls-palette` (4201-4300) declared so far, at sheet
+ * row 6 / column 6. An indoor room is currently a flat field of it with NO wall ring, because
+ * the interior wall art does not exist yet; the room is bounded by the map edge instead. Give
+ * rooms a real perimeter once that art lands, the same way `resolveWallGids` does outdoors.
+ */
+const INDOOR_FLOOR_GID = 4256;
+const INDOOR_TILESET = 'walls-palette';
+
+/**
+ * Sentinel written into the structures layer while the perimeter ring is being
+ * built, and replaced with a real nine-slice gid by `resolveWallGids` once the
+ * interior is known — which piece a cell needs depends on which side the room is
+ * on, and that is not known until the ring is closed and flood-filled.
+ *
+ * Deliberately not a valid gid: anything left unresolved throws rather than
+ * shipping as a wrong or invisible tile.
+ */
+const PERIMETER_MARK = -1;
+
+/** Which column a vertical cream stroke sits in. Left is x9-11, right is x5-7. */
+const HAND_LEFT = 'left';
+const HAND_RIGHT = 'right';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIG — tweak these to control generation
@@ -212,14 +293,17 @@ const CONFIG = {
     noiseOffset: 2300,
   },
 
-  // Circular perimeter — organic rounded boundary.
+  // Circular perimeter — organic rounded boundary, drawn with real nine-slice wall
+  // pieces (see `resolveWallGids`). The gid per cell is derived, not configured.
   perimeter: {
-    wallGid: 4081,
     noiseAmplitude: 3,
     noiseFrequency: 0.12,
     radiusShrink: 0.42,
-    // Thickness of the wall ring, in tiles.
-    thickness: 3,
+    // Thickness of the wall ring, in tiles. ONE tile now that the ring is drawn with
+    // real wall art: each piece already blocks only the strip its rail covers (5px on
+    // the sides, 6px at the base of a top run), so a single course is impassable while
+    // reading as a wall rather than as a 3-deep block of stone.
+    thickness: 1,
   },
 
   // Layer 2 — dirt / gravel / water blobs and paths.
@@ -287,15 +371,59 @@ const CONFIG = {
     fenceEnclosures: { min: 3, max: 5 },
   },
 
-  // Walk-behind wall segments — horizontal runs the player can pass behind.
-  // Rendered above entities with a 6px collider at their base (see the
-  // `wall-overhead` tileset), so they block horizontally but not visually.
-  overheadWalls: {
-    gid: 4082,
-    segmentsPerRoom: { min: 6, max: 12 },
-    length: { min: 4, max: 10 },
-    // Tiles of clearance kept above and below a run so it never seals a path
-    clearance: 2,
+  // Buildings — square shells stamped from the `building-and-door` nine-slice.
+  //
+  // Square and at least 3×3 because that is the smallest footprint the nine-slice can
+  // draw: every cell of a 3×3 is a corner or an edge, and anything larger just repeats
+  // the middle row and column. There are no interiors yet, so the roof fill is solid
+  // and a door is decoration — the tile that marks where an entrance will go.
+  buildings: {
+    perRoom: { min: 2, max: 5 },
+    size: { min: 3, max: 7 },
+    // Free tiles kept around a building, so two never share a wall and the player can
+    // always walk round one.
+    spacing: 2,
+    doorChance: 0.65,
+  },
+
+  // Walled compounds — large rectangular enclosures of the `walls` autotile: a parking
+  // lot, a yard fenced off in concrete, the alley between two of them.
+  //
+  // These replaced the free-floating horizontal wall runs that used to be scattered here.
+  // A lone straight strand in the middle of a field reads as a generator artefact, because
+  // nothing in a real town builds a wall that encloses nothing; a wall is only ever there
+  // to keep something in or out. So the unit of generation is an ENCLOSURE, and every wall
+  // tile belongs to one.
+  //
+  // Rectangles only, and never a circle or a blob — a poured-concrete boundary follows a
+  // property line. The deviation is a CORNER CUT (`cornerCutChance`), the one irregularity
+  // that stays rectilinear, and the autotile already has the step pieces to draw it since
+  // the map perimeter descends in the same staircase.
+  wallCompounds: {
+    perRoom: { min: 3, max: 6 },
+    // Large, so the inside is usable space rather than a box. Squarish: `aspectSkew` is the
+    // most either side may deviate from the other, in tiles.
+    size: { min: 10, max: 20 },
+    aspectSkew: 4,
+    // Entrances. Long walls, small openings — so a few short gaps per compound, never one
+    // wide enough to read as a missing wall. Kept `cornerClearance` tiles clear of the
+    // corners, or the enclosure loses its shape.
+    //
+    // Weighted rather than a uniform range: one or two ways in is what a yard has, and a
+    // third opening starts to read as a wall with pieces missing, so it stays rare.
+    gapCounts: [1, 2, 3],
+    gapCountWeights: [0.45, 0.45, 0.1],
+    gapLength: { min: 2, max: 4 },
+    cornerClearance: 3,
+    // How much of one corner is squared off, in tiles, when a compound takes the cut.
+    cornerCutChance: 0.35,
+    cornerCut: { min: 3, max: 6 },
+    // Per-corner chance of a shallow staircase instead of a square turn, and how deep it
+    // goes. Shallow on purpose — this is a rounded-off corner, not a chamfer.
+    cornerRounding: { chance: 0.4, depth: { min: 1, max: 2 } },
+    // Free tiles kept around a compound, so two never share a wall — the gap between a
+    // pair of them is what makes an alley.
+    spacing: 2,
   },
 
   // Layer 3 — non-collider cosmetics. Only rocks exist as V2-era art so far.
@@ -306,34 +434,70 @@ const CONFIG = {
     clusterSize: { min: 2, max: 4 },
   },
 
-  // Doors between rooms
+  // Doors between rooms.
+  //
+  // Every door faces SOUTH — that is the only door art there is — and so needs floor below it,
+  // which puts all of a room's outbound links on the ring's NORTH arc rather than spread around
+  // the compass. See `doorwayRingCells`.
   connections: {
     doorType: 'industrial_door',
     requiresKey: 'doorKey',
     maxConnectionDist: 55,
+    // Columns kept between two doors on the same arc, so a room with three links reads as three
+    // gates rather than as one long hole. A PREFERENCE — relaxed when the arc is too short for it,
+    // since losing a connection is worse than crowding one.
+    minSeparation: 6,
+    // Columns between two doors on the SAME ROW, as a hard floor. Below 3, the run pieces
+    // `squareDoorwayFlanks` writes would land on a neighbouring door and bury it under solid wall.
+    // Unlike `minSeparation` this is never relaxed — a dropped link is recoverable, a door silently
+    // replaced by wall is not.
+    minDoorGap: 3,
+  },
+
+  // Indoor rooms — the interiors behind building doors.
+  //
+  // A room is a flat floor rectangle: no wall ring, no terrain, no perimeter art, because the
+  // interior wall tileset is not built yet. What IS here is the WIRING — a room knows its parent
+  // and can hold a door back to it plus a door deeper in, so the graph of overworld chunk ->
+  // building -> room -> nested room is exercised end to end. Layout comes later and changes
+  // nothing about the links.
+  interiors: {
+    size: { min: 10, max: 16 },
+    // Total rooms across the whole world, counting nested ones. Building doors left over once it
+    // is spent are sealed back up — see `attachBuildingInteriors`.
+    maxTotal: 12,
+    // Interiors any ONE chunk may claim. This is what makes the global cap fair: chunks are
+    // generated in order and drain the same budget, so without a per-map limit the first few
+    // chunks took all of it — the last three got nothing and, because every depth-1 room is
+    // queued before any nested one is processed, NO nested room was ever reached. Capping per
+    // chunk leaves headroom for the deeper rooms.
+    maxPerMap: 1,
+    // Chance a room also holds a door to a DEEPER room, and how deep the chain may go.
+    // Depth 1 is a room off the street; depth 2 is the back room behind it.
+    nestedChance: 0.45,
+    maxDepth: 2,
+    // Doors are smash-to-open rather than key-locked: a locked building would need a key drop
+    // wired up to be enterable at all, and there is none yet.
+    doorType: 'wooden_door',
+    // Columns between the door back out and the door deeper in, so the two never touch.
+    doorSpacing: 4,
   },
 
   // Ambient
-  ambientMusic: '/sfx/manually-added/ambient/music/outdoor-night.mp3',
-  ambientSounds: ['/sfx/manually-added/ambient/oneshots/eerie-1.wav', '/sfx/manually-added/ambient/oneshots/eerie-2.wav'],
+  ambientMusic: '/sfx/ambient/music/outdoor-night.mp3',
+  ambientSounds: ['/sfx/ambient/oneshots/eerie-1.wav', '/sfx/ambient/oneshots/eerie-2.wav'],
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DEFERRED — code kept for revival, not run in this pass
 //
-// Buildings, vehicles / military props and the map border are all out of scope
-// for V2 because no V2 art exists for them yet. Rather than delete the working
-// generation code, the pieces are parked here.
+// Vehicles / military props are still out of scope for V2 because no V2 art exists
+// for them yet. Rather than delete the working generation code, it is parked here.
+// Buildings and the map border are LIVE again — see `placeBuildings` and
+// `resolveWallGids`, both fed by the nine-slice sheets.
 //
-// 1. BUILDINGS — see `generateBuilding` further down, which is retained but
-//    never called. It painted a rectangular wall ring (V1 gid 1746, from the
-//    `buildings` sheet) with a floor pad and a random door gap. To revive:
-//    give CONFIG a `buildings` block back ({count, minSize, maxSize, wallGid,
-//    spacing, doorChance}), add the wall gid to the STRUCTURES layer, and call
-//    it from generateRoom between the perimeter and the paths.
-//
-// 2. VEHICLES / MILITARY PROPS — the multi-tile object sheets in
-//    world/collidable-objects/*.json (humvee, tank, helicopter, shipping
+// VEHICLES / MILITARY PROPS — the multi-tile object sheets in
+//    world/objects/*.json (humvee, tank, helicopter, shipping
 //    container, sandbag wall, lmtv). Their loader and placement pass are
 //    retained below as `loadObjectSheets` / `placeVehicles`, both uncalled. They
 //    are self-describing sheets with their own firstgids (5001-5081), so they
@@ -342,11 +506,8 @@ const CONFIG = {
 //    also go on STRUCTURES (the engine reparents them to the overhead
 //    container); everything else on GROUND_DECOR.
 //
-// 3. MAP BORDER — the world should eventually be ringed by fence or tree art so
-//    the edge of a room reads as deliberate rather than as the map running out.
-//    That art does not exist. The circular stone wall ring
-//    (`generateCircularPerimeter`) is the stand-in. When border art lands, it
-//    replaces the ring rather than adding to it.
+// (The map border is no longer deferred: the ring is drawn with real nine-slice wall
+// pieces, one tile thick, picked per cell by `resolveWallGids`.)
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -363,20 +524,19 @@ function createRng(seed) {
 }
 
 /**
- * DEFERRED (see note 2 above) — loads multi-tile object definitions from the
+ * DEFERRED (see the note above) — loads multi-tile object definitions from the
  * object sheet JSONs. Uncalled in this pass; kept so vehicles can be revived.
  */
 function loadObjectSheets() {
   const defs = [];
   const sheetNames = [];
   const dirs = [
-    join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'map-tiles'),
-    join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'collidable-objects'),
+    join(GAME_ROOT, 'src', 'assets', 'sprites', 'world', 'objects'),
   ];
 
   for (const dir of dirs) {
     let files;
-    try { files = readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'tilesets.json'); }
+    try { files = readdirSync(dir).filter(f => f.endsWith('.json')); }
     catch { continue; }
     for (const file of files) {
       const sheetData = JSON.parse(readFileSync(join(dir, file), 'utf-8'));
@@ -651,6 +811,14 @@ const CARDINAL_OFFSETS = [
   { dx: -1, dy: 0 },
 ];
 
+/** The four corners of a rectangle, as which side of each axis they sit on. */
+const CORNER_SIGNS = [
+  { east: false, south: false },
+  { east: true, south: false },
+  { east: false, south: true },
+  { east: true, south: true },
+];
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Layer 1 — ground base + perimeter wall
 // ─────────────────────────────────────────────────────────────────────────────
@@ -666,7 +834,7 @@ const CARDINAL_OFFSETS = [
  * `CONFIG.groundBase` for the margin that guarantees it.
  */
 function generateBaseAndPerimeter(baseLayer, structureLayer, width, height) {
-  const { wallGid, noiseAmplitude, noiseFrequency, radiusShrink, thickness } = CONFIG.perimeter;
+  const { noiseAmplitude, noiseFrequency, radiusShrink, thickness } = CONFIG.perimeter;
   const base = CONFIG.groundBase;
 
   const cx = width / 2;
@@ -690,24 +858,387 @@ function generateBaseAndPerimeter(baseLayer, structureLayer, width, height) {
     return getRadius(x, y) + base.outerMargin + (n - 0.5) * base.noiseAmplitude * 2;
   }
 
+  // The ring is derived from the filled disc rather than stamped as an annulus.
+  //
+  // An annulus (`dist <= r && dist > r - thickness`) is only watertight if it is thicker
+  // than the per-tile jump in the noisy radius, which is why the wall used to be 3 tiles
+  // deep. A one-tile ring stamped that way leaks: two adjacent cells can differ by more
+  // than a tile of radius, the flood fill escapes through the gap, and the room ends up
+  // with no interior at all.
+  //
+  // Taking the disc's boundary instead — every inside cell with an outside cardinal
+  // neighbour — is airtight BY CONSTRUCTION at exactly one tile: any 4-connected path
+  // from inside to outside must step through a cell that has an outside neighbour, and
+  // every such cell is wall.
+  const inside = new Uint8Array(width * height);
+
   for (let x = 0; x < width; x++) {
     for (let y = 0; y < height; y++) {
       const dx = x - cx;
       const dy = y - cy;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      const radius = getRadius(x, y);
 
       if (dist <= getBaseRadius(x, y)) {
         baseLayer[idx(x, y, width)] = GRASS_CENTER_GID;
       }
-
-      if (dist <= radius && dist > radius - thickness) {
-        structureLayer[idx(x, y, width)] = wallGid;
-      }
+      if (dist <= getRadius(x, y)) inside[idx(x, y, width)] = 1;
     }
   }
 
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      const i = idx(x, y, width);
+      if (!inside[i]) continue;
+
+      // Deeper courses for a thickness above 1: the boundary shell, then the shell of
+      // what it encloses, and so on. `thickness` is 1, so this runs once.
+      let onBoundary = false;
+      for (const { dx, dy } of CARDINAL_OFFSETS) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (!inBounds(nx, ny, width, height) || !inside[idx(nx, ny, width)]) {
+          onBoundary = true;
+          break;
+        }
+      }
+      if (onBoundary) structureLayer[i] = PERIMETER_MARK;
+    }
+  }
+
+  fillDiagonalElbows(structureLayer, inside, width, height);
+
+  for (let course = 1; course < thickness; course++) {
+    const next = [];
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) {
+        const i = idx(x, y, width);
+        if (!inside[i] || structureLayer[i] !== 0) continue;
+        for (const { dx, dy } of CARDINAL_OFFSETS) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (inBounds(nx, ny, width, height) && structureLayer[idx(nx, ny, width)] === PERIMETER_MARK) {
+            next.push(i);
+            break;
+          }
+        }
+      }
+    }
+    for (const i of next) structureLayer[i] = PERIMETER_MARK;
+  }
+
   sealPerimeterGaps(structureLayer, width, height);
+  pruneWallStubs(structureLayer, width, height);
+  thinWallBlocks(structureLayer, width, height);
+  // Thinning can open a diagonal seam, and an undrawable seam costs more than a surviving 2x2.
+  // Thinning can open a diagonal seam, and an undrawable seam costs more than a stray 2x2.
+  fillDiagonalElbows(structureLayer, inside, width, height);
+  // ...but the elbows may have rebuilt a square, which shows up as a CROSS junction: four
+  // neighbours, no piece, and the two arms the through-line abandons left hanging. So thin once
+  // more, this time refusing any removal that would re-open a seam.
+  thinWallBlocks(structureLayer, width, height, true);
+  pruneWallStubs(structureLayer, width, height);
+  pruneWallBranches(structureLayer, width, height);
+  simplifyRing(structureLayer, width, height);
+}
+
+/**
+ * Fills the elbow at every diagonal step, so the ring is 4-CONNECTED and not merely watertight.
+ *
+ * The boundary of a disc has one cell per row down its side, and where that row's leftmost cell
+ * shifts a column the two cells touch only at their corners. That is airtight for a player
+ * moving on four directions — which is why the shell is built this way — but there is no cell
+ * between them for a turn to occupy, so the art draws a ladder of disconnected rails no matter
+ * which piece is chosen. The elbow gives the turn somewhere to live.
+ *
+ * The elbow is taken from the INSIDE of the disc, so the wall thickens inward at a step rather
+ * than growing out over ground that may not be filled.
+ *
+ * Runs twice: once when the ring is stamped, and again after `thinWallBlocks`, because removing
+ * a corner from a 2x2 can leave a fresh diagonal seam. 4-connectivity has to be the LAST word —
+ * a diagonal break is undrawable (two dead-end stubs pointing at each other), while a surviving
+ * 2x2 only costs a 1px sliver where a 3-neighbour cell keeps its through-line.
+ */
+function fillDiagonalElbows(structureLayer, inside, width, height) {
+  const DIAGONALS = [
+    { dx: 1, dy: 1 }, { dx: -1, dy: 1 }, { dx: 1, dy: -1 }, { dx: -1, dy: -1 },
+  ];
+  const isMark = (x, y) =>
+    inBounds(x, y, width, height) && structureLayer[idx(x, y, width)] === PERIMETER_MARK;
+
+  const elbows = [];
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      if (!isMark(x, y)) continue;
+      for (const { dx, dy } of DIAGONALS) {
+        if (!isMark(x + dx, y + dy)) continue;
+        // Already joined through a shared cardinal cell — nothing to add.
+        if (isMark(x + dx, y) || isMark(x, y + dy)) continue;
+
+        const horizontalFirst = inBounds(x + dx, y, width, height) && inside[idx(x + dx, y, width)];
+        const elbow = horizontalFirst ? idx(x + dx, y, width) : idx(x, y + dy, width);
+        if (inBounds(x, y + dy, width, height) || horizontalFirst) elbows.push(elbow);
+      }
+    }
+  }
+  for (const i of elbows) structureLayer[i] = PERIMETER_MARK;
+  return elbows.length;
+}
+
+/**
+ * Final simplification: try removing each ring cell SPECULATIVELY, cascade the stub prune, and
+ * keep the result only if the ring is still closed and strictly closer to a simple curve.
+ *
+ * "Closer to a simple curve" means fewer cells whose degree is not 2. That is the property the
+ * art needs — every piece connects exactly two sides — so it is the thing worth optimising
+ * directly rather than approximating with shape-specific rules.
+ *
+ * The shape this exists for is a 2-cell bulb hanging off the ring: two cells forming a little
+ * loop with the path, which reads as a CROSS junction where it attaches. Neither cell can be
+ * removed on its own — drop one and its partner becomes a dead end, so the count gets worse, and
+ * every one-cell-at-a-time rule refuses. Removing one and letting the stub prune cascade takes
+ * both, which is why the trial has to be speculative: the win only appears after the cascade.
+ */
+function simplifyRing(structureLayer, width, height) {
+  const isMark = (x, y) =>
+    inBounds(x, y, width, height) && structureLayer[idx(x, y, width)] === PERIMETER_MARK;
+
+  const countIrregular = () => {
+    let bad = 0;
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) {
+        if (!isMark(x, y)) continue;
+        let n = 0;
+        for (const { dx, dy } of CARDINAL_OFFSETS) if (isMark(x + dx, y + dy)) n++;
+        if (n !== 2) bad++;
+      }
+    }
+    return bad;
+  };
+
+  let removed = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    let changed = false;
+    const before = countIrregular();
+    if (before === 0) break;
+
+    for (let x = 0; x < width && !changed; x++) {
+      for (let y = 0; y < height && !changed; y++) {
+        if (!isMark(x, y)) continue;
+
+        const snapshot = structureLayer.slice();
+        structureLayer[idx(x, y, width)] = 0;
+        pruneWallStubs(structureLayer, width, height);
+
+        if (isRingClosed(structureLayer, width, height) && countIrregular() < before) {
+          removed++;
+          changed = true;
+        } else {
+          for (let i = 0; i < structureLayer.length; i++) structureLayer[i] = snapshot[i];
+        }
+      }
+    }
+    if (!changed) break;
+  }
+  return removed;
+}
+
+/**
+ * Removes a cell that hangs off the ring as a BRANCH: it has two neighbours, but both of them
+ * are junctions with three or more of their own.
+ *
+ * Such a cell is drawn connecting to two neighbours that both abandon it — a junction keeps its
+ * through-line, so the branch's stroke runs into a tile that has no stroke there, and the wall
+ * shows a stub joined to nothing at both ends. It is the last shape `pruneWallStubs` and
+ * `thinWallBlocks` leave behind, because it is neither a stub (it has two neighbours) nor part
+ * of a 2x2 square.
+ *
+ * Deleting it is safe by the same test as the other passes: the through-lines carry the ring, so
+ * closure survives, and if it does not the cell stays.
+ */
+function pruneWallBranches(structureLayer, width, height) {
+  const isMark = (x, y) =>
+    inBounds(x, y, width, height) && structureLayer[idx(x, y, width)] === PERIMETER_MARK;
+  const degree = (x, y) => {
+    let n = 0;
+    for (const { dx, dy } of CARDINAL_OFFSETS) if (isMark(x + dx, y + dy)) n++;
+    return n;
+  };
+
+  let removed = 0;
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      if (!isMark(x, y) || degree(x, y) !== 2) continue;
+
+      let allJunctions = true;
+      for (const { dx, dy } of CARDINAL_OFFSETS) {
+        if (!isMark(x + dx, y + dy)) continue;
+        if (degree(x + dx, y + dy) < 3) { allJunctions = false; break; }
+      }
+      if (!allJunctions) continue;
+
+      const i = idx(x, y, width);
+      structureLayer[i] = 0;
+      if (isRingClosed(structureLayer, width, height)) removed++;
+      else structureLayer[i] = PERIMETER_MARK;
+    }
+  }
+  return removed;
+}
+
+/**
+ * Removes ring cells with fewer than two ring neighbours, repeatedly, until none are left —
+ * but only where the ring stays closed without them.
+ *
+ * Every piece of the wall art connects exactly two sides, so a cell with one neighbour or none
+ * has no piece: it draws as an uncapped tick of rail or a lone floating block. Authoring end
+ * caps would cover it, but a perimeter is a simple closed curve, and on a closed curve every
+ * cell has exactly two neighbours — these are litter from `sealPerimeterGaps`, which plugs
+ * holes without caring whether the plug is load-bearing.
+ *
+ * Each removal is CHECKED rather than argued for. "A cell with one neighbour cannot be part of
+ * a closed curve, so it holds nothing shut" sounds right and is false: watertightness is a
+ * property of the blocking SET, not of a curve, so a lone cell can be the only thing capping a
+ * one-cell channel into the room. Reasoned through instead of tested, this pass opened the
+ * perimeter on 8 of 10 maps.
+ *
+ * Must run BEFORE the doors are punched — a door leaves two legitimate open ends, and pruning
+ * from those would unravel the whole ring one cell per pass.
+ */
+function pruneWallStubs(structureLayer, width, height) {
+  const isMark = (x, y) =>
+    inBounds(x, y, width, height) && structureLayer[idx(x, y, width)] === PERIMETER_MARK;
+
+  let removed = 0;
+  for (;;) {
+    const doomed = [];
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) {
+        if (!isMark(x, y)) continue;
+        let neighbours = 0;
+        for (const { dx, dy } of CARDINAL_OFFSETS) {
+          if (isMark(x + dx, y + dy)) neighbours++;
+        }
+        if (neighbours < 2) doomed.push(idx(x, y, width));
+      }
+    }
+    if (doomed.length === 0) return removed;
+
+    let any = false;
+    for (const i of doomed) {
+      structureLayer[i] = 0;
+      if (isRingClosed(structureLayer, width, height)) { removed++; any = true; }
+      else structureLayer[i] = PERIMETER_MARK;
+    }
+    if (!any) return removed;
+  }
+}
+
+/**
+ * True while the map centre cannot be reached from the map border without crossing ring.
+ * The gate both cleanup passes check every candidate removal against.
+ */
+function isRingClosed(structureLayer, width, height) {
+  const seen = new Uint8Array(width * height);
+  const queue = [];
+  const seed = (x, y) => {
+    const i = idx(x, y, width);
+    if (structureLayer[i] !== PERIMETER_MARK && !seen[i]) { seen[i] = 1; queue.push(x, y); }
+  };
+  for (let x = 0; x < width; x++) { seed(x, 0); seed(x, height - 1); }
+  for (let y = 0; y < height; y++) { seed(0, y); seed(width - 1, y); }
+
+  const centre = idx(Math.floor(width / 2), Math.floor(height / 2), width);
+  if (seen[centre]) return false;
+
+  for (let qi = 0; qi < queue.length; qi += 2) {
+    const x = queue[qi];
+    const y = queue[qi + 1];
+    for (const { dx, dy } of CARDINAL_OFFSETS) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (!inBounds(nx, ny, width, height)) continue;
+      const ni = idx(nx, ny, width);
+      if (seen[ni] || structureLayer[ni] === PERIMETER_MARK) continue;
+      if (ni === centre) return false;
+      seen[ni] = 1;
+      queue.push(nx, ny);
+    }
+  }
+  return true;
+}
+
+/**
+ * Thins the ring wherever it has doubled into a 2x2 block, so every cell keeps exactly two
+ * neighbours and the art always has a piece for it.
+ *
+ * The elbow pass adds a cell at each diagonal step; two steps in a row put those elbows corner
+ * to corner and the four cells form a square. A square is not a curve — its cells have three
+ * neighbours — and three is the one case runs and turns cannot draw, so it renders as a tick
+ * of rail poking out of the wall with nothing to join. That is the last visible artefact on an
+ * otherwise continuous ring.
+ *
+ * A curve only needs an L through the block, so one of the four is redundant. Which one
+ * depends on how the ring approaches, so each is tried and the deletion kept only if the ring
+ * still encloses the map centre — the property the ring exists for. This pass therefore
+ * cannot open the wall, whatever the geometry.
+ */
+function thinWallBlocks(structureLayer, width, height, requireConnected = false) {
+  const isMark = (x, y) =>
+    inBounds(x, y, width, height) && structureLayer[idx(x, y, width)] === PERIMETER_MARK;
+
+  /**
+   * Whether a removal left every nearby cell with two neighbours still.
+   *
+   * Taking a corner out of a 2x2 can leave the cells that met through it touching only
+   * DIAGONALLY. That is still watertight — a 4-connected walker cannot cross a diagonal seam,
+   * which is the property the ring is built on — so `isRingClosed` accepts it. But the art has
+   * no piece for a diagonal seam: both cells become dead ends pointing at each other. Requiring
+   * two neighbours rules it out, since a seam is exactly what makes a one-neighbour cell.
+   *
+   * Only the SECOND thinning pass needs this. The first runs before the elbow fill, which
+   * repairs any seam it opens; the second runs after, so it has to leave the ring drawable.
+   */
+  function keepsRingConnected(rx, ry) {
+    for (const { dx, dy } of CARDINAL_OFFSETS) {
+      const nx = rx + dx;
+      const ny = ry + dy;
+      if (!isMark(nx, ny)) continue;
+      let neighbours = 0;
+      for (const step of CARDINAL_OFFSETS) {
+        if (isMark(nx + step.dx, ny + step.dy)) neighbours++;
+      }
+      if (neighbours < 2) return false;
+    }
+    return true;
+  }
+
+  let thinned = 0;
+  for (let pass = 0; pass < 4; pass++) {
+    let changed = false;
+
+    for (let x = 0; x < width - 1; x++) {
+      for (let y = 0; y < height - 1; y++) {
+        if (!isMark(x, y) || !isMark(x + 1, y) || !isMark(x, y + 1) || !isMark(x + 1, y + 1)) continue;
+
+        for (const [cx, cy] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) {
+          const i = idx(cx, cy, width);
+          structureLayer[i] = 0;
+          if (isRingClosed(structureLayer, width, height)
+              && (!requireConnected || keepsRingConnected(cx, cy))) {
+            thinned++;
+            changed = true;
+            break;
+          }
+          structureLayer[i] = PERIMETER_MARK;
+        }
+      }
+    }
+
+    // Thinning can strand a cell that was only held on by the one just deleted.
+    if (changed) pruneWallStubs(structureLayer, width, height);
+    else break;
+  }
+  return thinned;
 }
 
 /**
@@ -716,7 +1247,6 @@ function generateBaseAndPerimeter(baseLayer, structureLayer, width, height) {
  * interior, it is a hole in the ring, so seal it.
  */
 function sealPerimeterGaps(structureLayer, width, height) {
-  const { wallGid } = CONFIG.perimeter;
   const visited = new Uint8Array(width * height);
 
   const queue = [];
@@ -761,9 +1291,189 @@ function sealPerimeterGaps(structureLayer, width, height) {
           break;
         }
       }
-      if (bordersInterior) structureLayer[i] = wallGid;
+      if (bordersInterior) structureLayer[i] = PERIMETER_MARK;
     }
   }
+}
+
+/**
+ * Replaces every `PERIMETER_MARK` cell with the nine-slice wall piece that joins it to
+ * its neighbours, so the ring flows around a corner instead of repeating one stone tile.
+ *
+ * The piece is chosen by WALL CONNECTIVITY — which of the four cardinal neighbours are
+ * also ring — and only then disambiguated by which side the interior is on. Getting that
+ * order right is the whole job:
+ *
+ *   Choosing by interior side alone reads plausibly and draws a broken wall. The ring is
+ *   an organic circle, so it descends in a staircase, and at every step the run has to
+ *   hand off to a run one column over. Which piece does that is a fact about the
+ *   NEIGHBOURS, not about where the room is: a cell whose neighbours are south and east
+ *   needs the corner whose vertical arm points down and whose face reaches right. Pick by
+ *   interior side and you get a corner of the wrong handedness — its 5px rail ends in
+ *   mid-air and the next run starts 16px away, which is exactly what a jogging,
+ *   disconnected perimeter looks like.
+ *
+ * The interior side still decides between the two pieces that share a shape, because the
+ * art is a 3/4 view and the two are not interchangeable: the north arc is the wall's far
+ * face, drawn above entities with its collider at the base so they can pass behind it,
+ * while the south arc is the near face, drawn below them.
+ *
+ * Must run AFTER the doors are punched and the ring sealed, since it reads the final
+ * shape, and after `computeInterior`, whose mask it consumes.
+ */
+function resolveWallGids(structureLayer, interior, width, height) {
+  const isInterior = (x, y) =>
+    inBounds(x, y, width, height) && interior.mask[idx(x, y, width)] === 1;
+  const isRing = (x, y) =>
+    inBounds(x, y, width, height) && structureLayer[idx(x, y, width)] === PERIMETER_MARK;
+
+  const bounds = { minX: 0, minY: 0, maxX: width - 1, maxY: height - 1 };
+  const { resolved, unresolved } = autotileWallCells(bounds, isRing, isInterior, width);
+
+  for (let k = 0; k < resolved.length; k += 2) {
+    structureLayer[resolved[k]] = resolved[k + 1];
+  }
+
+  return unresolved;
+}
+
+/**
+ * Picks the wall piece for every wall cell in `bounds` from its wall connectivity, and
+ * returns them as a flat `[layerIndex, gid, …]` list rather than writing them, so the
+ * caller decides what to do with the result.
+ *
+ * Shared by the map perimeter and the wall compounds (`placeWallCompounds`): both are
+ * rectilinear runs of the same autotile, and only what counts as *wall* and what counts
+ * as *inside* differs. Passing those in as predicates is what lets a compound be
+ * autotiled against its own courtyard instead of the whole room — the compound's south
+ * run has open floor on BOTH sides, so the room-wide interior mask cannot tell which
+ * face it should show.
+ */
+function autotileWallCells(bounds, isRing, isInterior, width) {
+  /**
+   * Which column a cell's vertical cream stroke sits in: LEFT is x9-11, RIGHT is x5-7. The two
+   * are 4px apart, so a vertical stretch of wall must be all one or all the other.
+   *
+   * For a RAIL the answer is the side the room is on — the stroke hugs the interior. For a TURN
+   * it is whatever the vertical stretch the turn joins uses, which is why callers pass the
+   * VERTICAL NEIGHBOUR'S coordinates rather than the turn's own: a turn's room side is
+   * ambiguous (on a north arc the room is south of both cells of a step) and reading it per
+   * cell is what produced a TR stacked directly above a BL — a 4px jog with the cream ending
+   * in mid-air at every step down.
+   *
+   * When the neighbour is itself a turn, the pair IS the whole vertical stretch — a one-cell
+   * connector — so either column works as long as both agree. Falling through to the same
+   * room-side test for both cells of the pair gives that agreement, since they read the same
+   * wider neighbourhood.
+   */
+  /**
+   * Handedness is a property of a whole VERTICAL STRETCH, not of a cell.
+   *
+   * A left-handed piece draws its cream stroke at x9-11 and a right-handed one at x5-7, 4px
+   * apart, so every cell of one vertical stretch must agree or the stroke jogs mid-wall and ends
+   * in mid-air. Deciding per cell cannot deliver that: two cells of the same stretch read
+   * different room sides (on a north arc the room is south of both cells of a step), and every
+   * local rule tried — the cell's own room side, then its vertical partner's — left some pair
+   * disagreeing, just in fewer places each time.
+   *
+   * So the stretches are labelled first: every maximal chain of cells linked north-south gets
+   * one id, and one handedness for the whole chain by majority vote of its cells' room sides.
+   * A vote rather than any single cell's reading because a stretch usually has a few cells with
+   * an ambiguous side (a one-cell step connector has nothing but ambiguous cells, and any
+   * consistent answer is correct there).
+   */
+  const stretchOf = new Map();
+  const stretchHand = [];
+
+  for (let x = bounds.minX; x <= bounds.maxX; x++) {
+    for (let y = bounds.minY; y <= bounds.maxY; y++) {
+      const i = idx(x, y, width);
+      if (!isRing(x, y)) continue;
+      if (stretchOf.has(i)) continue;
+      // Only cells with a vertical link belong to a stretch; a purely horizontal run has no
+      // vertical stroke to place.
+      if (!isRing(x, y - 1) && !isRing(x, y + 1)) continue;
+
+      const id = stretchHand.length;
+      let votesLeft = 0;
+      let votesRight = 0;
+      const queue = [x, y];
+      stretchOf.set(i, id);
+
+      for (let qi = 0; qi < queue.length; qi += 2) {
+        const cx = queue[qi];
+        const cy = queue[qi + 1];
+        const roomEast = isInterior(cx + 1, cy) || isInterior(cx + 1, cy - 1) || isInterior(cx + 1, cy + 1);
+        const roomWest = isInterior(cx - 1, cy) || isInterior(cx - 1, cy - 1) || isInterior(cx - 1, cy + 1);
+        if (roomEast && !roomWest) votesLeft++;
+        else if (roomWest && !roomEast) votesRight++;
+
+        for (const dy of [-1, 1]) {
+          const ny = cy + dy;
+          if (!isRing(cx, ny)) continue;
+          const ni = idx(cx, ny, width);
+          if (stretchOf.has(ni)) continue;
+          stretchOf.set(ni, id);
+          queue.push(cx, ny);
+        }
+      }
+
+      stretchHand.push(votesRight > votesLeft ? HAND_RIGHT : HAND_LEFT);
+    }
+  }
+
+  /** The handedness of the vertical stretch this cell belongs to. */
+  function handOf(hx, hy) {
+    const id = stretchOf.get(idx(hx, hy, width));
+    return id === undefined ? HAND_LEFT : stretchHand[id];
+  }
+
+  let unresolved = 0;
+  const resolved = [];
+
+  for (let x = bounds.minX; x <= bounds.maxX; x++) {
+    for (let y = bounds.minY; y <= bounds.maxY; y++) {
+      const i = idx(x, y, width);
+      if (!isRing(x, y)) continue;
+
+      // Neighbours to connect TO...
+      const ringN = isRing(x, y - 1);
+      const ringS = isRing(x, y + 1);
+      const ringE = isRing(x + 1, y);
+      const ringW = isRing(x - 1, y);
+
+      const roomNorth = isInterior(x, y - 1);
+      const horizontal = roomNorth ? WALL.B : WALL.T;
+
+      let gid;
+      // Straight first, and deliberately NOT gated on the perpendicular sides being clear: a
+      // 3-neighbour cell should keep its through-line and leave the odd arm unjoined, rather
+      // than be drawn as a turn that abandons one of two collinear neighbours.
+      const hand = handOf(x, y);
+      if (ringN && ringS) gid = hand === HAND_LEFT ? WALL.L : WALL.R;
+      else if (ringE && ringW) gid = horizontal;
+      // A turn takes its own stretch's handedness, which is the same value every other cell of
+      // that stretch reads.
+      else if (ringS && ringE) gid = hand === HAND_LEFT ? WALL.TL : WALL.STEP_E_TO_S;
+      else if (ringS && ringW) gid = hand === HAND_LEFT ? WALL.STEP_W_TO_S : WALL.TR;
+      else if (ringN && ringE) gid = hand === HAND_LEFT ? WALL.BL : WALL.STEP_E_TO_N;
+      else if (ringN && ringW) gid = hand === HAND_LEFT ? WALL.STEP_W_TO_N : WALL.BR;
+      // A dead end. Punching a door adds flanking wall AFTER the cleanup passes, so one
+      // survives beside every doorway — and an uncapped band there shows raw fill against the
+      // ground. The caps close it. A vertical dead end needs nothing: a rail is all stroke and
+      // outline, with no fill to expose.
+      else if (ringE) gid = WALL.BAND_END_W;
+      else if (ringW) gid = WALL.BAND_END_E;
+      else if (ringN || ringS) gid = hand === HAND_LEFT ? WALL.L : WALL.R;
+      else { gid = horizontal; unresolved++; }
+
+      // Buffered: `isRing` must keep seeing the sentinel while the pass is in flight, or
+      // cells resolved early would stop counting as neighbours for the ones after them.
+      resolved.push(i, gid);
+    }
+  }
+
+  return { resolved, unresolved };
 }
 
 /**
@@ -1476,109 +2186,371 @@ function generateDecor(decorLayer, width, height, structureLayer, occupancy, int
 }
 
 /**
- * Layer 5 — horizontal walk-behind wall runs. These go on the structures layer
- * like any other solid tile; the engine derives both the above-player draw order
- * and the sub-tile base collider from the tile's tileset, so nothing here is
- * special-cased.
+ * Marks every interior cell the player cannot walk to as occupied, so no later pass
+ * places anything there.
  *
- * Only horizontal runs are generated: the collider sits along the bottom edge,
- * which blocks north/south movement across the run. A vertical run would need a
- * collider on its side edge instead, so those are out of scope.
+ * Water is solid and buildings are solid, so between them they can pinch off a pocket
+ * of floor — a few tiles of grass with water on two sides and a wall run on the third.
+ * A container dropped in one is loot nobody can ever reach. Rather than have each
+ * placement pass reason about reachability, the unreachable region is folded into the
+ * occupancy grid, which they all already respect; the spawn search reads it too.
+ *
+ * Conservative in the same way `verify-maps.mjs` is: a walk-behind run only blocks a 6px
+ * strip in the real collision world, but is counted here as blocking its whole cell. That
+ * can only over-report, which costs a little placement area and never strands anything.
+ *
+ * Must run after every solid-placing pass (buildings, wall runs, doors) and before the
+ * first pass that places loot.
  */
-function placeOverheadWalls(structureLayer, width, height, occupancy, interior) {
-  const { gid, segmentsPerRoom, length, clearance } = CONFIG.overheadWalls;
-  const count = randInt(segmentsPerRoom.min, segmentsPerRoom.max);
+function markUnreachableOccupied(structureLayer, overlayLayer, occupancy, width, height, interior) {
+  const free = (i) => interior.mask[i] === 1 && structureLayer[i] === 0 && !isWaterGid(overlayLayer[i]);
 
-  for (let s = 0; s < count; s++) {
-    const runLength = randInt(length.min, length.max);
+  // Seed from the free interior cell nearest the map center — the same place the spawn
+  // search starts, so the region kept is the one the player actually wakes up in.
+  let start = -1;
+  let bestDist = Infinity;
+  for (let x = interior.minX; x <= interior.maxX; x++) {
+    for (let y = interior.minY; y <= interior.maxY; y++) {
+      const i = idx(x, y, width);
+      if (!free(i) || occupancy[i]) continue;
+      const dx = x - width / 2;
+      const dy = y - height / 2;
+      const dist = dx * dx + dy * dy;
+      if (dist < bestDist) { bestDist = dist; start = i; }
+    }
+  }
+  if (start < 0) return 0;
 
-    for (let attempt = 0; attempt < 60; attempt++) {
-      const sx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - runLength));
-      const sy = randInt(interior.minY, interior.maxY);
+  const seen = new Uint8Array(width * height);
+  const queue = [start];
+  seen[start] = 1;
+  for (let qi = 0; qi < queue.length; qi++) {
+    const i = queue[qi];
+    const x = i % width;
+    const y = (i - x) / width;
+    for (const { dx, dy } of CARDINAL_OFFSETS) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (!inBounds(nx, ny, width, height)) continue;
+      const ni = idx(nx, ny, width);
+      if (seen[ni] || !free(ni)) continue;
+      seen[ni] = 1;
+      queue.push(ni);
+    }
+  }
 
-      // The run plus vertical clearance must be free interior floor, so a segment
-      // can never wall off a corridor or box in an object.
-      if (!footprintInside(interior, width, height, sx, sy - clearance, runLength, clearance * 2 + 1)) continue;
+  let stranded = 0;
+  for (let i = 0; i < width * height; i++) {
+    if (!free(i) || seen[i] || occupancy[i]) continue;
+    occupancy[i] = true;
+    stranded++;
+  }
+  return stranded;
+}
+
+/**
+ * Layer 5 — walled compounds: large rectangular enclosures of the `walls` autotile, the
+ * parking lots and fenced-off yards of the town. See `CONFIG.wallCompounds` for why the
+ * unit of generation is an enclosure rather than a wall segment.
+ *
+ * Wall tiles go on the structures layer like any other solid tile; the engine derives both
+ * the above-player draw order and the sub-tile base collider from the tile's tileset, so
+ * nothing here is special-cased.
+ *
+ * The COURTYARD is left as free floor and is not marked occupied, so the later container,
+ * sign and enemy passes fill it exactly as they fill open ground — a compound reads as
+ * somewhere with stuff in it, for free.
+ */
+function placeWallCompounds(structureLayer, width, height, occupancy, interior) {
+  const { perRoom, size, aspectSkew, spacing } = CONFIG.wallCompounds;
+  const count = randInt(perRoom.min, perRoom.max);
+  let placed = 0;
+
+  for (let c = 0; c < count; c++) {
+    const cw = randInt(size.min, size.max);
+    // Squarish: the second side is drawn independently, then pulled back to within
+    // `aspectSkew` of the first, so a compound is never a long thin corridor.
+    const ch = Math.min(cw + aspectSkew, Math.max(cw - aspectSkew, randInt(size.min, size.max)));
+
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const ox = randInt(interior.minX, Math.max(interior.minX, interior.maxX - cw));
+      const oy = randInt(interior.minY, Math.max(interior.minY, interior.maxY - ch));
+
+      // The footprint plus its spacing ring must all be free interior floor, so a compound
+      // can never overlap a building, sit in water, or share a wall with another compound.
+      if (!footprintInside(interior, width, height, ox - spacing, oy - spacing,
+                           cw + spacing * 2, ch + spacing * 2)) continue;
 
       let fits = true;
-      for (let x = sx; x < sx + runLength && fits; x++) {
-        for (let y = sy - clearance; y <= sy + clearance && fits; y++) {
+      for (let x = ox - spacing; x < ox + cw + spacing && fits; x++) {
+        for (let y = oy - spacing; y < oy + ch + spacing && fits; y++) {
           const i = idx(x, y, width);
           if (structureLayer[i] !== 0 || occupancy[i]) fits = false;
         }
       }
       if (!fits) continue;
 
-      for (let x = sx; x < sx + runLength; x++) {
-        const i = idx(x, sy, width);
-        structureLayer[i] = gid;
-        occupancy[i] = true;
-      }
+      stampWallCompound(structureLayer, width, occupancy, ox, oy, cw, ch);
+      placed++;
       break;
     }
+  }
+
+  return placed;
+}
+
+/**
+ * Stamps one compound: derives its wall ring from a rectilinear footprint, punches the
+ * entrance gaps, and hands the survivors to `autotileWallCells` to be drawn.
+ *
+ * The ring is derived rather than written corner-by-corner because of the corner cut: once
+ * the footprint is not a plain rectangle, "which piece goes here" is a question about
+ * neighbours and step handedness, and that answer already exists in the autotiler that
+ * draws the map perimeter. So this function's only job is the SHAPE — which cells are wall
+ * and which are courtyard — and the art follows.
+ */
+function stampWallCompound(structureLayer, width, occupancy, ox, oy, cw, ch) {
+  const { gapCounts, gapCountWeights, gapLength, cornerClearance,
+          cornerCutChance, cornerCut, cornerRounding } = CONFIG.wallCompounds;
+
+  // 1. Footprint. A full rectangle, optionally with one corner squared off — the only large
+  //    irregularity allowed, since a property boundary stays rectilinear.
+  const inFootprint = new Uint8Array(cw * ch).fill(1);
+
+  /** Removes a `notchW`×`notchH` block from one corner of the footprint. */
+  const notchCorner = (notchW, notchH, east, south) => {
+    if (notchW <= 0 || notchH <= 0) return;
+    for (let lx = 0; lx < notchW; lx++) {
+      for (let ly = 0; ly < notchH; ly++) {
+        const fx = east ? cw - 1 - lx : lx;
+        const fy = south ? ch - 1 - ly : ly;
+        inFootprint[fy * cw + fx] = 0;
+      }
+    }
+  };
+
+  const cutEast = rng() < 0.5;
+  const cutSouth = rng() < 0.5;
+  if (rng() < cornerCutChance) {
+    // Bounded so the cut can never eat a whole side and leave an L of wall.
+    notchCorner(Math.min(randInt(cornerCut.min, cornerCut.max), cw - cornerClearance - 2),
+                Math.min(randInt(cornerCut.min, cornerCut.max), ch - cornerClearance - 2),
+                cutEast, cutSouth);
+  }
+
+  // Corner rounding. Four perfectly square corners on every compound looks stamped, so a
+  // corner sometimes loses a 1–2 tile block instead, which the autotile draws as a short
+  // staircase — the wall bends round the corner rather than turning on a dime. Kept shallow
+  // and rectilinear: a wall is poured, so it steps, it never curves.
+  for (const corner of CORNER_SIGNS) {
+    if (rng() >= cornerRounding.chance) continue;
+    // Never the corner the big cut already took — it has no square corner left to round.
+    if (corner.east === cutEast && corner.south === cutSouth) continue;
+    const depth = randInt(cornerRounding.depth.min, cornerRounding.depth.max);
+    notchCorner(depth, depth, corner.east, corner.south);
+  }
+
+  const has = (lx, ly) => lx >= 0 && ly >= 0 && lx < cw && ly < ch && inFootprint[ly * cw + lx] === 1;
+
+  // 2. The wall is the footprint's edge; everything it encloses is courtyard.
+  const wall = new Set();
+  const yard = new Set();
+  for (let lx = 0; lx < cw; lx++) {
+    for (let ly = 0; ly < ch; ly++) {
+      if (!has(lx, ly)) continue;
+      const edge = CARDINAL_OFFSETS.some(({ dx, dy }) => !has(lx + dx, ly + dy));
+      (edge ? wall : yard).add(idx(ox + lx, oy + ly, width));
+    }
+  }
+
+  const isWall = (x, y) => wall.has(idx(x, y, width));
+  const isYard = (x, y) => yard.has(idx(x, y, width));
+
+  // Any notched corner leaves the two arms of the wall touching only at their corners, and
+  // the autotile has no piece that joins a diagonal: each arm ends capped, 16px from the
+  // other, which is the same ladder-of-disconnected-rails the map perimeter used to draw.
+  // The elbow cell is taken from the COURTYARD, so the wall thickens inward at the step
+  // rather than out over open ground. Same fix as `fillDiagonalElbows`, on a local mask.
+  for (const i of [...wall]) {
+    const x = i % width;
+    const y = (i - x) / width;
+    for (const dx of [-1, 1]) {
+      for (const dy of [-1, 1]) {
+        if (!isWall(x + dx, y + dy)) continue;
+        if (isWall(x + dx, y) || isWall(x, y + dy)) continue;
+        const elbow = isYard(x + dx, y) ? idx(x + dx, y, width)
+          : isYard(x, y + dy) ? idx(x, y + dy, width) : -1;
+        if (elbow < 0) continue;
+        yard.delete(elbow);
+        wall.add(elbow);
+      }
+    }
+  }
+
+  // 3. Entrances. Cut only from the middle of a STRAIGHT run — a chain of wall cells with
+  //    no turn in it — so a gap never eats a corner or a step and the enclosure keeps its
+  //    shape. Long walls, short openings: that is what reads as a gate rather than as a
+  //    wall the generator forgot to finish.
+  const runs = straightWallRuns(wall, isWall, width);
+  const gapCount = weightedPick(gapCounts, gapCountWeights);
+  for (let g = 0; g < gapCount; g++) {
+    const length = randInt(gapLength.min, gapLength.max);
+    const usable = runs.filter((run) => run.length >= length + cornerClearance * 2);
+    if (usable.length === 0) break;
+    const run = pick(usable);
+    const start = randInt(cornerClearance, run.length - cornerClearance - length);
+    for (let k = 0; k < length; k++) wall.delete(run[start + k]);
+    // One opening per run, so two gaps never merge into a missing side.
+    runs.splice(runs.indexOf(run), 1);
+  }
+
+  // 4. Art. Autotiled against the COURTYARD, not the room: the south run has open floor on
+  //    both sides, and only the yard says which side is inside.
+  const bounds = { minX: ox, minY: oy, maxX: ox + cw - 1, maxY: oy + ch - 1 };
+  const { resolved } = autotileWallCells(bounds, isWall, isYard, width);
+  for (let k = 0; k < resolved.length; k += 2) {
+    structureLayer[resolved[k]] = resolved[k + 1];
+    occupancy[resolved[k]] = true;
   }
 }
 
 /**
- * DEFERRED (see note 1 above) — paints a rectangular building: a wall ring with a
- * floor pad and one random door gap. Uncalled in this pass; no V2 building art
- * exists yet. Kept intact so it can be revived by restoring CONFIG.buildings and
- * calling this from generateRoom.
- *
- * function generateBuilding(structureLayer, width, height, occupancy, interior) {
- *   const { minSize, maxSize, wallGid, spacing } = CONFIG.buildings;
- *   const bw = randInt(minSize, maxSize);
- *   const bh = randInt(minSize, maxSize);
- *
- *   for (let attempt = 0; attempt < 50; attempt++) {
- *     const bx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - bw));
- *     const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - bh));
- *     if (bx < 2 || by < 2 || bx + bw >= width - 2 || by + bh >= height - 2) continue;
- *     if (!footprintInside(interior, width, height, bx - spacing, by - spacing,
- *                          bw + spacing * 2, bh + spacing * 2)) continue;
- *
- *     let fits = true;
- *     for (let x = bx - spacing; x < bx + bw + spacing && fits; x++) {
- *       for (let y = by - spacing; y < by + bh + spacing && fits; y++) {
- *         if (!inBounds(x, y, width, height)) { fits = false; break; }
- *         if (structureLayer[idx(x, y, width)] !== 0) { fits = false; break; }
- *         if (occupancy[idx(x, y, width)]) { fits = false; break; }
- *       }
- *     }
- *     if (!fits) continue;
- *
- *     for (let x = bx; x < bx + bw; x++) {
- *       for (let y = by; y < by + bh; y++) {
- *         const edge = x === bx || x === bx + bw - 1 || y === by || y === by + bh - 1;
- *         if (edge) structureLayer[idx(x, y, width)] = wallGid;
- *         occupancy[idx(x, y, width)] = true;
- *       }
- *     }
- *     for (let x = bx - spacing; x < bx + bw + spacing; x++) {
- *       for (let y = by - spacing; y < by + bh + spacing; y++) {
- *         if (inBounds(x, y, width, height)) occupancy[idx(x, y, width)] = true;
- *       }
- *     }
- *
- *     if (rng() < CONFIG.buildings.doorChance) {
- *       const side = randInt(0, 3);
- *       let doorX, doorY;
- *       switch (side) {
- *         case 0: doorX = randInt(bx + 1, bx + bw - 2); doorY = by; break;
- *         case 1: doorX = randInt(bx + 1, bx + bw - 2); doorY = by + bh - 1; break;
- *         case 2: doorX = bx; doorY = randInt(by + 1, by + bh - 2); break;
- *         case 3: doorX = bx + bw - 1; doorY = randInt(by + 1, by + bh - 2); break;
- *       }
- *       structureLayer[idx(doorX, doorY, width)] = 0;
- *     }
- *     return { x: bx, y: by, w: bw, h: bh };
- *   }
- *   return null;
- * }
+ * Groups a compound's wall cells into maximal straight runs — horizontal or vertical
+ * chains containing no turn — as ordered arrays of layer indices. Turn cells (a corner or
+ * a step) belong to no run, which is what makes them uncuttable by the gap pass.
  */
+function straightWallRuns(wall, isWall, width) {
+  const straightDir = (i) => {
+    const x = i % width;
+    const y = (i - x) / width;
+    const horizontal = isWall(x - 1, y) || isWall(x + 1, y);
+    const vertical = isWall(x, y - 1) || isWall(x, y + 1);
+    if (horizontal === vertical) return null; // a turn, or an isolated cell
+    return horizontal ? { dx: 1, dy: 0 } : { dx: 0, dy: 1 };
+  };
+
+  const runs = [];
+  const seen = new Set();
+
+  for (const i of wall) {
+    if (seen.has(i)) continue;
+    const dir = straightDir(i);
+    if (!dir) continue;
+
+    const x = i % width;
+    const y = (i - x) / width;
+    // Walk back to the run's head first, so the run comes out in order and the gap pass can
+    // measure `cornerClearance` from either end.
+    let hx = x;
+    let hy = y;
+    while (isWall(hx - dir.dx, hy - dir.dy) && straightDir(idx(hx - dir.dx, hy - dir.dy, width))) {
+      hx -= dir.dx;
+      hy -= dir.dy;
+    }
+
+    const run = [];
+    for (let cx = hx, cy = hy; isWall(cx, cy) && straightDir(idx(cx, cy, width)); cx += dir.dx, cy += dir.dy) {
+      const ri = idx(cx, cy, width);
+      run.push(ri);
+      seen.add(ri);
+    }
+    runs.push(run);
+  }
+
+  return runs;
+}
 
 /**
- * DEFERRED (see note 2 above) — places multi-tile vehicle / military props from
+ * Stamps square buildings from the `building-and-door` nine-slice.
+ *
+ * Square, and at least 3×3, because that is what the art can draw: every cell of a 3×3
+ * is a corner or an edge piece, and a larger building is the same ring with the middle
+ * row and column repeated. A non-square footprint would need no new art, but a 2-wide
+ * one has no middle row at all, so the shell would be corners only.
+ *
+ * A building's door goes in its BOTTOM (south) wall run and nowhere else, because that is the
+ * only face the door art is drawn for — the same rule the perimeter follows. It is no longer a
+ * decorative tile: the cell is left EMPTY on the structures layer and a real door interactable
+ * is placed on it by the caller, which is what lets the door open, block while closed, and carry
+ * a `destination` into an interior room. The building's own `BUILDING.DOOR` tile survives in the
+ * sheet only as the source of the `door-south-closed` frame the interactable draws.
+ *
+ * Returns the cells that want a door, in placement order, so `generateRoom` can decide which
+ * ones get an interior wired up.
+ */
+function placeBuildings(structureLayer, width, height, occupancy, interior) {
+  const { perRoom, size, spacing, doorChance } = CONFIG.buildings;
+  const count = randInt(perRoom.min, perRoom.max);
+  const doorCells = [];
+
+  for (let b = 0; b < count; b++) {
+    const side = randInt(size.min, size.max);
+
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const bx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - side));
+      const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - side));
+
+      // The footprint plus its spacing ring must all be free interior floor, so a
+      // building can never seal a corridor, overlap water or swallow a container.
+      if (!footprintInside(interior, width, height, bx - spacing, by - spacing,
+                           side + spacing * 2, side + spacing * 2)) continue;
+
+      let fits = true;
+      for (let x = bx - spacing; x < bx + side + spacing && fits; x++) {
+        for (let y = by - spacing; y < by + side + spacing && fits; y++) {
+          const i = idx(x, y, width);
+          if (structureLayer[i] !== 0 || occupancy[i]) fits = false;
+        }
+      }
+      if (!fits) continue;
+
+      // One bottom-run cell becomes the door. Chosen before the stamp so the loop can
+      // just look the gid up per cell rather than overwriting afterwards.
+      const doorX = rng() < doorChance ? randInt(bx + 1, bx + side - 2) : -1;
+
+      for (let x = bx; x < bx + side; x++) {
+        for (let y = by; y < by + side; y++) {
+          const north = y === by;
+          const south = y === by + side - 1;
+          const west = x === bx;
+          const east = x === bx + side - 1;
+
+          let gid;
+          if (north && west) gid = BUILDING.TL;
+          else if (north && east) gid = BUILDING.TR;
+          else if (south && west) gid = BUILDING.BL;
+          else if (south && east) gid = BUILDING.BR;
+          else if (north) gid = BUILDING.T;
+          // The door cell stays EMPTY. A door is an interactable, so its collider is dynamic and
+          // clears when it opens; a tile here would block forever behind it.
+          else if (south) gid = x === doorX ? 0 : BUILDING.B;
+          else if (west) gid = BUILDING.L;
+          else if (east) gid = BUILDING.R;
+          else gid = BUILDING.CENTER;
+
+          structureLayer[idx(x, y, width)] = gid;
+        }
+      }
+
+      // Reserve the spacing ring too, so the next building keeps its distance.
+      for (let x = bx - spacing; x < bx + side + spacing; x++) {
+        for (let y = by - spacing; y < by + side + spacing; y++) {
+          if (inBounds(x, y, width, height)) occupancy[idx(x, y, width)] = true;
+        }
+      }
+
+      // Reported after the occupancy sweep, which marks the whole footprint including the
+      // doorway — nothing else may spawn on a door cell and block the entrance.
+      if (doorX >= 0) doorCells.push({ x: doorX, y: by + side - 1 });
+      break;
+    }
+  }
+
+  return doorCells;
+}
+
+/**
+ * DEFERRED (see the note above) — places multi-tile vehicle / military props from
  * the object sheets. Uncalled in this pass; no V2 art for these yet. Revive by
  * calling loadObjectSheets(), passing its `defs` here, and adding its
  * `sheetNames` to the map's `tilesets` array.
@@ -1701,7 +2673,18 @@ function placeFenceEnclosure(interactables, width, height, occupancy, structureL
         else if (isLeft) type = 'metal_fence_l';
         else if (isRight) type = 'metal_fence_r';
 
-        if (isBot && x === fx + Math.floor(fenceW / 2)) type = 'fence_gate';
+        // The middle of the south run is the way in, and it is left as an OPEN GAP rather
+        // than a gate. There is no grayscale gate art and no open/close behaviour yet, so a
+        // `fence_gate` here would draw as a section of fence that merely looks cuttable —
+        // worse than an obvious doorway. Restore the line below once both exist:
+        //
+        //   if (isBot && x === fx + Math.floor(fenceW / 2)) type = 'fence_gate';
+        //
+        // The cell is still marked occupied so nothing spawns in the doorway and blocks it.
+        if (isBot && x === fx + Math.floor(fenceW / 2)) {
+          occupancy[idx(x, y, width)] = true;
+          continue;
+        }
 
         interactables.push({
           id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
@@ -1726,73 +2709,340 @@ function placeFenceEnclosure(interactables, width, height, occupancy, structureL
   return false;
 }
 
-/** Punch a door through the perimeter ring on the side facing `neighbor`. */
-function placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height, room, neighbor, destId, mapId, idCounter) {
-  const { wallGid } = CONFIG.perimeter;
-  const cx = width / 2;
-  const cy = height / 2;
+/**
+ * Every cell of the perimeter ring a door may be punched through, in map order.
+ *
+ * ── THE RULE: a door needs WALKABLE FLOOR DIRECTLY BELOW IT ──────────────────
+ * There is one door sprite and it is drawn face-on, from the south. The player therefore has to
+ * stand SOUTH of it to be looking at its face — so the cell below a doorway must be floor the
+ * player can occupy. That single requirement decides every placement in the generator:
+ *
+ *   map perimeter, NORTH arc    floor below is the room interior          ✓ doors go here
+ *   map perimeter, SOUTH arc    below is the world outside the wall       ✗
+ *   building, SOUTH wall run    floor below is the open ground outside    ✓ doors go here
+ *
+ * The two that work look like opposite faces but they are the same thing: in both, the wall has
+ * the space the player stands in on its south side. A door on the ring's south arc is the case
+ * that reads wrong — you approach it from inside, so you only ever see its back, and there is no
+ * standing room on the face it presents.
+ *
+ * ── ...AND A FLAT THREE-CELL RUN ─────────────────────────────────────────────
+ * The door must also sit in the middle of a FLAT horizontal stretch of top run: three ring cells
+ * side by side, all three with interior below and no ring above any of them.
+ *
+ * "Both my flanks are wall" is not enough, and was the bug. The ring is a noisy circle, so it
+ * descends in STAIRCASES — at a step, a cell's left and right neighbours are both wall, but they
+ * belong to VERTICAL arms of the staircase. The autotiler then correctly resolves them to vertical
+ * side-run pieces (`middle_left_wall_edge` / `middle_right_wall_edge`), whose cream stroke is a
+ * thin vertical line, and butting that against the doorway's horizontal band is the visible
+ * mismatch: a vertical stroke meeting a horizontal one at the wrong offset. Requiring no ring
+ * ABOVE the three cells is what excludes a rising arm and guarantees the flanks are genuine top
+ * run — which is in turn what lets `squareDoorwayFlanks` carry the run straight through.
+ *
+ * Computed from PERIMETER_MARK, before `resolveWallGids` runs — at door-punching time the ring
+ * has no real gids yet, so "which arc is this" has to come from the geometry, which is the same
+ * thing the autotiler reads later.
+ */
+function doorwayRingCells(structureLayer, interior, width, height) {
+  const isRing = (x, y) => inBounds(x, y, width, height)
+    && structureLayer[idx(x, y, width)] === PERIMETER_MARK;
+  const isInterior = (x, y) => inBounds(x, y, width, height)
+    && interior.mask[idx(x, y, width)] === 1;
 
-  const dx = neighbor.centerX - room.centerX;
-  const dy = neighbor.centerY - room.centerY;
-  const angle = Math.atan2(dy, dx);
-
-  let doorX = Math.round(cx);
-  let doorY = Math.round(cy);
-
-  for (let r = 1; r < Math.max(width, height); r++) {
-    const tx = Math.round(cx + Math.cos(angle) * r);
-    const ty = Math.round(cy + Math.sin(angle) * r);
-    if (!inBounds(tx, ty, width, height)) break;
-    if (structureLayer[idx(tx, ty, width)] === wallGid) {
-      doorX = tx;
-      doorY = ty;
-      break;
+  const cells = [];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      // Three ring cells in a row, the door in the middle.
+      if (!isRing(x - 1, y) || !isRing(x, y) || !isRing(x + 1, y)) continue;
+      // Interior BELOW all three — the tiles the player stands on to face the door. This is what
+      // restricts doors to the ring's north arc.
+      if (!isInterior(x - 1, y + 1) || !isInterior(x, y + 1) || !isInterior(x + 1, y + 1)) continue;
+      // No ring ABOVE any of them: no vertical staircase arm rising out of the run, and no pinch
+      // between two lobes of interior.
+      if (isRing(x - 1, y - 1) || isRing(x, y - 1) || isRing(x + 1, y - 1)) continue;
+      if (isInterior(x, y - 1)) continue;
+      cells.push({ x, y });
     }
-    doorX = tx;
-    doorY = ty;
+  }
+  return cells;
+}
+
+/**
+ * Forces the two cells flanking each doorway to the FULL `top_middle_wall_edge` piece, so the wall
+ * run carries straight on through the opening.
+ *
+ * A door is a full-height segment set INTO a wall run, not a gap between two things. So its
+ * neighbours must be the same full-height run piece it interrupts — then the door's mass lines up
+ * with the wall's mass and the horizontal band reads as continuous, with a doorway in it.
+ *
+ * Left to itself the autotiler gives the flanks something else, because it sees the punched cell as
+ * a place the run STOPS: a band-end cap, or a vertical side-run piece. Band ends exist for a run
+ * that genuinely stops in open ground, and neither lines up with a door.
+ *
+ * Corner pieces were tried here and rejected — they turn the wall down on each side into a jamb,
+ * which is a different (and louder) idea than a run with a door in it.
+ *
+ * Must run AFTER `resolveWallGids`, which would otherwise overwrite these with its own choice.
+ */
+function squareDoorwayFlanks(structureLayer, doors, width, height) {
+  // `CONFIG.connections.minDoorGap` should already keep doors far enough apart for this never to
+  // matter, but a wall tile written over a door cell would silently replace a map link with solid
+  // wall — cheap enough to make impossible here rather than only unlikely upstream.
+  const doorCells = new Set(doors.map((d) => idx(d.x, d.y, width)));
+
+  for (const door of doors) {
+    for (const dx of [-1, 1]) {
+      if (!inBounds(door.x + dx, door.y, width, height)) continue;
+      const i = idx(door.x + dx, door.y, width);
+      if (doorCells.has(i)) continue;
+      structureLayer[i] = WALL.T;
+    }
+  }
+}
+
+/**
+ * Punch a door through the ring's north arc, linking this room to `neighbor`.
+ *
+ * Which SIDE is no longer a choice — a door needs floor below it, which only the north arc offers
+ * (see `doorwayRingCells`) — so the only decision left is where along that arc. The candidate
+ * nearest the neighbour's bearing wins, which keeps a link leaning toward the room it leads to
+ * even though they all share one face. `used` carries the doors already placed on this map so two
+ * links can neither land on the same cell nor crowd into one another.
+ *
+ * Returns true when a door was placed. False means the room had no usable south run left, which
+ * is a dead connection and is reported by the caller.
+ */
+function placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height, room, neighbor, destId, mapId, idCounter, candidates, used) {
+  // The neighbour's bearing in this map's tile space. Rooms sit far apart in world tiles, so
+  // this routinely lands outside the map — clamped, it just means "as far that way as the arc
+  // goes", which is the intent.
+  const aimX = Math.max(0, Math.min(width - 1,
+    Math.round(width / 2 + (neighbor.centerX - room.centerX))));
+
+  const farEnough = (cell) => used.every((u) => Math.abs(u.x - cell.x) >= CONFIG.connections.minSeparation);
+
+  const free = candidates.filter((c) => !used.some((u) => u.x === c.x && u.y === c.y));
+
+  // HARD constraint first: two doors on one row must not sit close enough for one's flanking run
+  // piece to land on the other.
+  const gapSafe = free.filter((c) => used.every(
+    (u) => u.y !== c.y || Math.abs(u.x - c.x) >= CONFIG.connections.minDoorGap));
+  if (gapSafe.length === 0) return false;
+
+  // Then prefer a well-spaced cell, falling back to merely gap-safe rather than dropping the
+  // link — a small room's north arc can be shorter than the spacing wants.
+  const spaced = gapSafe.filter(farEnough);
+  const pool = spaced.length > 0 ? spaced : gapSafe;
+
+  let door = pool[0];
+  for (const cell of pool) {
+    if (Math.abs(cell.x - aimX) < Math.abs(door.x - aimX)) door = cell;
   }
 
-  // Clear the door tile and the two tiles behind it, toward the interior.
-  const inwardX = Math.round(Math.cos(angle + Math.PI));
-  const inwardY = Math.round(Math.sin(angle + Math.PI));
+  // Inward is SOUTH, always: the room is below a north-arc wall. No direction to derive now that
+  // the arc is fixed.
+  const inwardX = 0;
+  const inwardY = 1;
 
-  structureLayer[idx(doorX, doorY, width)] = 0;
+  structureLayer[idx(door.x, door.y, width)] = 0;
   for (let step = 1; step <= 2; step++) {
-    const px = doorX + inwardX * step;
-    const py = doorY + inwardY * step;
-    if (inBounds(px, py, width, height)) structureLayer[idx(px, py, width)] = 0;
+    const py = door.y + inwardY * step;
+    if (inBounds(door.x, py, width, height)) structureLayer[idx(door.x, py, width)] = 0;
   }
 
   // Water is solid, so a blob lapping over the doorway would make the connection a
   // dead end while still looking connected.
-  clearWaterAroundDoor(overlayLayer, width, height, doorX, doorY, inwardX, inwardY);
+  clearWaterAroundDoor(overlayLayer, width, height, door.x, door.y, inwardX, inwardY);
 
-  // Ensure walls flank the door on both perpendicular sides
-  const perpX = Math.round(Math.cos(angle + Math.PI / 2));
-  const perpY = Math.round(Math.sin(angle + Math.PI / 2));
-  for (const sign of [-1, 1]) {
-    const wx = doorX + perpX * sign;
-    const wy = doorY + perpY * sign;
-    if (inBounds(wx, wy, width, height) && structureLayer[idx(wx, wy, width)] === 0) {
-      structureLayer[idx(wx, wy, width)] = wallGid;
-    }
-  }
+  // No flanking wall is added. It made sense when the ring was three courses deep and clearing
+  // the door left a ragged mouth; on a one-course ring the door already sits IN the wall, so a
+  // flank is a spur hanging off the ring — and a spur is a dead end, which the art cannot cap
+  // vertically. `verify-maps.mjs` proves the doorway still contains the player.
 
   interactables.push({
     id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
     type: CONFIG.connections.doorType,
-    x: doorX,
-    y: doorY,
+    x: door.x,
+    y: door.y,
     destination: destId,
     requiresKey: CONFIG.connections.requiresKey,
   });
+  used.push(door);
+  return true;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Indoor rooms
+//
+// The map graph has three kinds of edge, and all of them are the same mechanism — a door
+// interactable carrying a `destination` map id:
+//
+//   overworld_N  ->  overworld_M    perimeter door, punched through the ring's north arc
+//   overworld_N  ->  room_N_i       building door, in a building's south wall run
+//   room_N_i     ->  room_N_i_j     a door deeper in
+//   room_*       ->  its parent     the door back out
+//
+// Nothing in the engine distinguishes them: `TransitionSystem` takes a map id, and MapSystem
+// fetches `/maps/<id>.json`. So a room needs no new runtime support — only a map file.
+//
+// KNOWN LIMITATION: a map has ONE `spawnX`/`spawnY`, so every door into it lands the player at
+// that single point. Walking back out of a room therefore arrives at the parent chunk's spawn
+// tile rather than on the building's doorstep. Fixing it means a per-door arrival point (an
+// `entryX`/`entryY` on the door instance, read where `index.ts` applies `newChunk.spawnX`),
+// which is an engine change and deliberately out of scope here.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Turns a building's cleared door cell into either a real door into a fresh interior, or back
+ * into plain wall.
+ *
+ * `placeBuildings` clears every door cell it picks but does not know the interior budget, so the
+ * decision lands here. A door with no interior behind it is worse than no door: it opens onto the
+ * building's solid roof fill, so the player smashes it and walks into a wall. Those cells are
+ * therefore SEALED with the south wall run piece rather than left as a hole.
+ *
+ * Returns the specs for the rooms that now need generating.
+ */
+function attachBuildingInteriors(interactables, structureLayer, width, doorCells, mapId, roomIdx, difficulty, name, idCounter, budget) {
+  const specs = [];
+
+  for (const cell of doorCells) {
+    if (budget.remaining <= 0 || specs.length >= CONFIG.interiors.maxPerMap) {
+      structureLayer[idx(cell.x, cell.y, width)] = BUILDING.B;
+      budget.sealed++;
+      continue;
+    }
+    budget.remaining--;
+
+    const destId = `room_${roomIdx}_${specs.length}`;
+    interactables.push({
+      id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
+      type: CONFIG.interiors.doorType,
+      x: cell.x,
+      y: cell.y,
+      destination: destId,
+    });
+    specs.push({
+      id: destId,
+      parentId: mapId,
+      depth: 1,
+      difficulty,
+      name: `${name} — Interior ${specs.length + 1}`,
+      // Rooms are not on the world minimap (gen-minimap.mjs skips anything `indoor`), but the
+      // field is part of the map format, so it inherits the parent's slot rather than defaulting
+      // to a meaningless (0, 0).
+      globalX: 0,
+      globalY: 0,
+    });
+  }
+
+  return specs;
+}
+
+/**
+ * Builds one interior room: a flat floor with a door back to its parent and, sometimes, a door
+ * deeper in.
+ *
+ * The floor goes on GROUND_BASE, the bottom-most layer, because that is what it is — the ground.
+ * The other four layers are emitted empty to honour the five-layer contract (`MapLayerName` in
+ * MapSystem.ts), not because anything is expected to fill them yet.
+ *
+ * Both doors sit on the room's NORTH edge row — row 0 — because a door needs walkable floor
+ * DIRECTLY BELOW it for the player to stand on and face it, exactly as outdoors
+ * (see `doorwayRingCells`). Row 0 has the room's own floor below it; the bottom row has nothing,
+ * so a door there would present its face to the void.
+ *
+ * A room has no wall ring yet, so row 0 is currently plain floor and the doors read as standing
+ * on it. They are placed as IF the north wall were already there, so that when the interior wall
+ * art lands and row 0 becomes a real wall, every existing room's doors are already in it and
+ * nothing needs moving.
+ *
+ * Returns the map plus the specs for any deeper room it just linked to.
+ */
+function generateInteriorRoom(spec, budget) {
+  const { size, nestedChance, maxDepth, doorType, doorSpacing } = CONFIG.interiors;
+  const width = randInt(size.min, size.max);
+  const height = randInt(size.min, size.max);
+
+  const baseLayer = createLayer(width, height, INDOOR_FLOOR_GID);
+  const interactables = [];
+  const idCounter = [1];
+  const childSpecs = [];
+
+  // Row 0 is the (future) north wall. Floor below it is what makes the door usable.
+  const doorY = 0;
+  const centerX = Math.floor(width / 2);
+
+  // The way back out. Always present — a room with no exit is a trap.
+  const exitX = Math.max(1, centerX - Math.floor(doorSpacing / 2));
+  interactables.push({
+    id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
+    type: doorType,
+    x: exitX,
+    y: doorY,
+    destination: spec.parentId,
+  });
+
+  // A door deeper in, budget and depth permitting.
+  const nestedX = Math.min(width - 2, exitX + doorSpacing);
+  if (spec.depth < maxDepth && budget.remaining > 0 && nestedX > exitX && rng() < nestedChance) {
+    budget.remaining--;
+    const childId = `${spec.id}_0`;
+    interactables.push({
+      id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
+      type: doorType,
+      x: nestedX,
+      y: doorY,
+      destination: childId,
+    });
+    childSpecs.push({
+      id: childId,
+      parentId: spec.id,
+      depth: spec.depth + 1,
+      difficulty: spec.difficulty,
+      name: `${spec.name} — Back Room`,
+      globalX: spec.globalX,
+      globalY: spec.globalY,
+    });
+  }
+
+  const map = {
+    id: spec.id,
+    globalPosistion: { x: spec.globalX, y: spec.globalY },
+    name: spec.name,
+    width,
+    height,
+    tileSize: 16,
+    difficulty: spec.difficulty,
+    // The flag that makes this a room rather than a chunk. MapMenu opens an indoor map in
+    // MapView.ROOM and refuses to escalate to WORLD view, and gen-minimap.mjs skips it, so a
+    // room never appears as a green square on the world map.
+    indoor: true,
+    // Spawn in the middle, clear of the door row.
+    spawnX: centerX,
+    spawnY: Math.floor(height / 2),
+    tilesets: [INDOOR_TILESET],
+    layers: [
+      { name: LayerName.GROUND_BASE, data: baseLayer },
+      { name: LayerName.GROUND_OVERLAY, data: createLayer(width, height, 0) },
+      { name: LayerName.GROUND_DECOR, data: createLayer(width, height, 0) },
+      { name: LayerName.OBJECTS, data: createLayer(width, height, 0) },
+      { name: LayerName.STRUCTURES, data: createLayer(width, height, 0) },
+    ],
+    interactables,
+    // TODO-HUMAN-ADD-SFX: reusing the outdoor night bed until an interior ambience exists.
+    ambientMusic: CONFIG.ambientMusic,
+    ambientSounds: CONFIG.ambientSounds,
+  };
+
+  return { map, childSpecs };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main generation
 // ─────────────────────────────────────────────────────────────────────────────
 
-function generateRoom(roomConfig, allRooms, roomIdx, connections) {
+function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget) {
   const { width, height, difficulty, name, globalX, globalY } = roomConfig;
   const mapId = `${CONFIG.mapPrefix}_${roomIdx}`;
 
@@ -1829,29 +3079,74 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
   const waterCells = markWaterOccupied(overlayLayer, occupancy);
   console.log(`  ${mapId}: ${waterCells} impassable water cells`);
 
-  // 3. Connection doors (interactables, punched through the ring).
+  // 3. Connection doors (interactables, punched through the ring's NORTH arc only — a door needs
+  // floor below it, see `doorwayRingCells`).
+  //
+  // Candidates are enumerated ONCE, before any door is punched. Punching clears ring cells, so
+  // re-deriving the arc per door would let the second door see the first one's opening as a gap
+  // and disqualify the cells beside it.
+  const doorArc = doorwayRingCells(structureLayer, interior, width, height);
+  const placedDoors = [];
   const myConnections = connections.filter(([a, b]) => a === roomIdx || b === roomIdx);
   for (const [a, b] of myConnections) {
     const neighborIdx = a === roomIdx ? b : a;
     const neighbor = allRooms[neighborIdx];
     const destId = `${CONFIG.mapPrefix}_${neighborIdx}`;
-    placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height, roomConfig, neighbor, destId, mapId, idCounter);
+    const ok = placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height,
+      roomConfig, neighbor, destId, mapId, idCounter, doorArc, placedDoors);
+    if (!ok) {
+      console.warn(`  ${mapId}: no usable north-arc wall run left for the link to ${destId} — connection dropped`);
+    }
+  }
+  console.log(`  ${mapId}: ${placedDoors.length}/${myConnections.length} connection doors on a ${doorArc.length}-cell north arc`);
+
+  // Punching a door clears its cell plus two inward and can leave a one-cell fragment of
+  // ring stranded beside it, which draws as a lone floating block. Only fully isolated cells
+  // go — a door legitimately leaves TWO open ends, and pruning those would unravel the ring.
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      const i = idx(x, y, width);
+      if (structureLayer[i] !== PERIMETER_MARK) continue;
+      const attached = CARDINAL_OFFSETS.some(({ dx, dy }) =>
+        inBounds(x + dx, y + dy, width, height)
+        && structureLayer[idx(x + dx, y + dy, width)] === PERIMETER_MARK);
+      if (!attached) structureLayer[i] = 0;
+    }
   }
 
-  // 4. Walk-behind wall runs. Placed before containers: they are structural, and
-  // the dense object pass would otherwise leave no free band wide enough.
-  placeOverheadWalls(structureLayer, width, height, occupancy, interior);
+  // 4. Walled compounds. First of the structural passes, since they are the largest thing
+  // placed and the least able to find a gap once the room is busy — a compound is several
+  // times a building's footprint, so going second left most rooms with one or none.
+  const compoundCount = placeWallCompounds(structureLayer, width, height, occupancy, interior);
+  console.log(`  ${mapId}: ${compoundCount} wall compounds`);
 
-  // 5. Fence enclosures
+  // 5. Buildings. After the compounds and before containers: still structural, but small
+  // enough to find a spot in what is left — including inside a compound's courtyard, which
+  // is what turns one into a walled yard rather than an empty lot.
+  const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior);
+
+  // 5b. Interiors behind those doors. Runs here, immediately after the buildings, because a
+  // sealed-up door cell has to go back to being wall BEFORE `resolveWallGids` and the
+  // reachability sweep read the final structure layer.
+  const interiorSpecs = attachBuildingInteriors(interactables, structureLayer, width,
+    buildingDoorCells, mapId, roomIdx, difficulty, name, idCounter, interiorBudget);
+  console.log(`  ${mapId}: ${buildingDoorCells.length} building doors — ${interiorSpecs.length} lead to interiors, `
+    + `${buildingDoorCells.length - interiorSpecs.length} sealed`);
+
+  // 6. Seal off any floor the player cannot reach, so nothing below is placed there.
+  const strandedCells = markUnreachableOccupied(structureLayer, overlayLayer, occupancy, width, height, interior);
+  if (strandedCells > 0) console.log(`  ${mapId}: ${strandedCells} unreachable floor cells sealed`);
+
+  // 7. Fence enclosures
   const fenceCount = randInt(CONFIG.interactables.fenceEnclosures.min, CONFIG.interactables.fenceEnclosures.max);
   for (let f = 0; f < fenceCount; f++) {
     placeFenceEnclosure(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior);
   }
 
-  // 6. Containers
+  // 8. Containers
   placeContainers(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior);
 
-  // 7. Signs
+  // 9. Signs
   const signCount = randInt(CONFIG.interactables.signsPerRoom.min, CONFIG.interactables.signsPerRoom.max);
   for (let s = 0; s < signCount; s++) {
     for (let attempt = 0; attempt < 20; attempt++) {
@@ -1870,10 +3165,21 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     }
   }
 
-  // 8. Layer 3 — cosmetic decor.
-  generateDecor(decorLayer, width, height, structureLayer, occupancy, interior);
+  // 10. Perimeter wall art. Last of the structure passes: the piece each ring cell
+  // needs depends on the final shape, after doors are punched and gaps sealed.
+  const unresolvedWalls = resolveWallGids(structureLayer, interior, width, height);
+  if (unresolvedWalls > 0) {
+    console.log(`  ${mapId}: ${unresolvedWalls} wall cells with no drawable piece`);
+  }
 
-  // 9. Spawn point. Must be dry land AND unoccupied — water is solid, so spawning in
+  // 10b. Squares up each doorway's neighbours. After the autotiler, which treats the punched cell
+  // as a place the run stops and caps it — see `squareDoorwayFlanks`.
+  squareDoorwayFlanks(structureLayer, placedDoors, width, height);
+
+  // 11. Layer 3 — cosmetic decor.
+  // generateDecor(decorLayer, width, height, structureLayer, occupancy, interior); // disabled: rocks/pebbles look bad
+
+  // 12. Spawn point. Must be dry land AND unoccupied — water is solid, so spawning in
   // it would wedge the player inside a collider on a fresh game.
   const isValidSpawn = (x, y) =>
     isPlayable(x, y, width, height, structureLayer)
@@ -1911,6 +3217,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
   if (!spawnFound) console.warn(`  ${mapId}: WARNING no valid spawn tile found`);
 
   return {
+    interiorSpecs,
     id: mapId,
     globalPosistion: { x: globalX, y: globalY },
     name,
@@ -1918,9 +3225,9 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
     height,
     tileSize: 16,
     difficulty,
-    // Reserved for indoor rooms, which do not exist yet. The minimap gates
-    // zoom-out on this: an indoor room opens in ROOM view and must not escalate
-    // to WORLD view (see MapMenu.ts). Overworld chunks are always false.
+    // Always false here — this is an outdoor chunk. The interior rooms generated by
+    // `generateInteriorRoom` set it true, which keeps them off the world minimap and opens them
+    // in ROOM view (see MapMenu.ts).
     indoor: false,
     spawnX,
     spawnY,
@@ -1930,11 +3237,11 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
       Material.GRAVEL,
       Material.WATER,
       'rocks',
-      'wall',
-      'wall-overhead',
-      // 'door' and 'chest' are registered in tilesets.json for Layer 4, but no
-      // tile-based objects are generated yet — doors and chests are still
-      // interactables. Add them here when Layer 4 gets populated.
+      // Nine-slice structure sheets. `walls` draws the perimeter ring and the
+      // walk-behind runs; `building-and-door` draws the buildings. Both are object
+      // sheets, so they carry their own per-tile collision and overhead flags.
+      'walls',
+      'building-and-door',
     ],
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
@@ -1953,9 +3260,11 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections) {
 // Execute
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Delete existing overworld map files before regenerating
+// Delete existing generated map files before regenerating. Rooms are matched too — their count
+// and ids depend on where buildings land, so a stale room from a previous seed would linger as an
+// orphan that no door points at.
 readdirSync(CONFIG.outputDir)
-  .filter((f) => /^overworld_\d+\.json$/.test(f))
+  .filter((f) => /^overworld_\d+\.json$/.test(f) || /^room_[\d_]+\.json$/.test(f))
   .forEach((f) => rmSync(join(CONFIG.outputDir, f)));
 
 console.log(`Generating ${CONFIG.rooms.length} maps...`);
@@ -1972,19 +3281,45 @@ console.log(`\nConnections: ${connections.map(([a, b]) => `${a}<>${b}`).join(', 
 
 const generatedMaps = [];
 
+// Shared across every chunk, so `maxTotal` is a world-wide ceiling rather than a per-chunk one.
+const interiorBudget = { remaining: CONFIG.interiors.maxTotal, sealed: 0 };
+const interiorQueue = [];
+
 for (let i = 0; i < placedRooms.length; i++) {
   const roomConfig = placedRooms[i];
-  const mapData = generateRoom(roomConfig, placedRooms, i, connections);
+  const { interiorSpecs, ...mapData } = generateRoom(roomConfig, placedRooms, i, connections, interiorBudget);
   generatedMaps.push(mapData);
+  interiorQueue.push(...interiorSpecs);
 
   const filename = `${mapData.id}.json`;
-  const filepath = join(CONFIG.outputDir, filename);
-
-  writeFileSync(filepath, JSON.stringify(mapData));
+  writeFileSync(join(CONFIG.outputDir, filename), JSON.stringify(mapData));
   console.log(`  WROTE: ${filename} (${roomConfig.name}, ${roomConfig.width}x${roomConfig.height})`);
+}
+
+// Interiors, breadth-first. A room can queue a deeper room, so this drains rather than iterates
+// a fixed list; `interiorBudget` is what terminates it.
+console.log(`\nGenerating interior rooms (budget ${CONFIG.interiors.maxTotal})...`);
+const generatedRooms = [];
+while (interiorQueue.length > 0) {
+  const spec = interiorQueue.shift();
+  const { map, childSpecs } = generateInteriorRoom(spec, interiorBudget);
+  generatedRooms.push(map);
+  interiorQueue.push(...childSpecs);
+
+  writeFileSync(join(CONFIG.outputDir, `${map.id}.json`), JSON.stringify(map));
+  console.log(`  WROTE: ${map.id}.json (depth ${spec.depth}, ${map.width}x${map.height}, back to ${spec.parentId})`);
+}
+
+if (interiorBudget.sealed > 0) {
+  console.log(`\n${interiorBudget.sealed} building door(s) sealed back into wall — capped by `
+    + `CONFIG.interiors.maxPerMap (${CONFIG.interiors.maxPerMap}) or maxTotal `
+    + `(${CONFIG.interiors.maxTotal}). Raise either for more interiors.`);
 }
 
 console.log('\nDone! Generated map IDs:');
 generatedMaps.forEach(m => {
   console.log(`  ${m.id} — "${m.name}" at global (${m.globalPosistion.x}, ${m.globalPosistion.y}), size ${m.width}x${m.height}`);
+});
+generatedRooms.forEach(m => {
+  console.log(`  ${m.id} — "${m.name}" (indoor), size ${m.width}x${m.height}`);
 });

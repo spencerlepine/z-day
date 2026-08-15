@@ -222,8 +222,18 @@ entities/                 — animated characters (per-animation JSON + strip PN
   player/{default,body-armor,chem-suit}/
 effects/                  — blood, dust, explosion, fire animation sheets
 world/
-  map-tiles/              — tileset PNGs + tilesets.json
-  objects/                — interactable sheets (doors, containers, fences) + JSON
+  ground/                 — terrain tileset PNGs + tilesets.json (the hand-authored registry)
+  objects/                — everything that sits ON the ground, in TWO formats:
+                              • tile object sheets (walls, buildings): a grid of gids,
+                                auto-discovered by TilesetSystem — they declare `objects`
+                              • sprite atlases (containers, fences, signs): named
+                                frames, auto-discovered by SpriteAtlas — they declare `frames`
+                            Both globs filter by shape, not by folder, so the two coexist —
+                            and a sheet may be BOTH. `building-and-door.json` declares
+                            `objects` AND `frames`, because its door pixels are placed as a
+                            tile by the map generator and drawn as an interactable sprite by
+                            InteractableRegistry. Such a sheet needs pixel `w`/`h` on `size`
+                            alongside the tile-grid `x`/`y`.
 items/                    — one .png + one .json per item (flat, no nested folder)
 ```
 
@@ -409,7 +419,7 @@ pieces live before changing it.
 **1. Add sprites to a sheet**
 
 Paint the closed/open sprite pair onto the appropriate category sheet PNG in
-`src/assets/sprites/world/interactable-objects/` (e.g. `containers.png`), then add matching entries to that
+`src/assets/sprites/world/objects/` (e.g. `grayscale-containers.png`), then add matching entries to that
 sheet's sibling `.json` under `frames`, each with its pixel `x`/`y`/`w`/`h`:
 ```json
 "my-crate-closed": { "x": 0,  "y": 0, "w": 16, "h": 16 },
@@ -456,11 +466,13 @@ Optional fields: `requiresInventory` (item ID the player must hold), `requiresKe
 
 ## Adding a Map
 
-Maps live in `src/assets/maps/` as `.json` files. The overworld maps are **generated, not
-hand-authored** — edit `tools/map-generation/generate-maps.mjs` and regenerate rather than editing
-`overworld_*.json` by hand, or your change is lost on the next run.
+Maps live in `src/assets/maps/` as `.json` files. Both the overworld chunks and the indoor rooms
+are **generated, not hand-authored** — edit `tools/map-generation/generate-maps.mjs` and
+regenerate rather than editing `overworld_*.json` or `room_*.json` by hand, or your change is lost
+on the next run (the generator deletes both patterns before writing).
 
-**Naming convention:** `overworld_N` for world chunks, `room_<name>` for interior sub-rooms.
+**Naming convention:** `overworld_N` for world chunks, `room_N_i` for an interior off chunk N, and
+`room_N_i_j` for a room nested behind that one.
 
 **Minimal map template:**
 
@@ -503,11 +515,52 @@ world map. Collision is a property of the tile ID, not the layer name.
 
 Tile IDs reference the tilesets listed. `spawnX`/`spawnY` are tile coordinates (not pixels).
 `globalPosistion` (typo is the real field name) places the map in world space for the minimap.
-`indoor` is reserved for interior rooms and currently always `false`. Each interactable `id` must be
-unique within the map — it's used to track open/looted state across sessions.
+`indoor` is `true` for the `room_*` interiors and `false` for overworld chunks; it keeps a room off
+the world minimap and opens the map menu in ROOM view. Each interactable `id` must be unique within
+the map — it's used to track open/looted state across sessions.
 
 **Destructibles belong in `interactables`, never on a tile layer.** Their colliders are dynamic, so
 smashing one clears it at runtime; tile colliders are cached as static geometry.
+
+### Doors and indoor rooms
+
+**There is one door sprite pair and it faces south** — `door-south-closed` / `door-south-open`, both
+frames of `world/objects/building-and-door.json`. All three door types (`metal_door`,
+`industrial_door`, `wooden_door`) share it; they differ only in how you get through one (crowbar,
+key, brute force).
+
+**So every door needs walkable floor directly BELOW it.** The sprite is drawn face-on from the
+south, so that's where the player stands to use it. This one rule decides every placement — it's why
+perimeter doors are on the ring's *north* arc but building doors are in the building's *south* wall:
+both put the player's standing room on the wall's south side. `doorwayRingCells` enforces it,
+`squareDoorwayFlanks` makes the wall run carry straight through the opening, and `verify-maps.mjs`
+asserts it on every map. Don't place a door on another face without adding the art for it.
+
+**A door is an interactable, never a tile.** Its cell is left empty on the `structures` layer so its
+collider can clear when it opens. A door only becomes a map transition once opened — see
+`getOpenedDoorsWithDestination`, which requires `removesColliderOnDamage`.
+
+**All four kinds of map link are the same mechanism** — a `destination` map id on a door:
+
+| From | To | Where the door sits |
+|---|---|---|
+| `overworld_N` | `overworld_M` | perimeter ring, north arc |
+| `overworld_N` | `room_N_i` | a building's south wall run |
+| `room_N_i` | `room_N_i_j` | the room's north edge row |
+| `room_*` | its parent | the room's north edge row |
+
+Nothing in the engine distinguishes them: `TransitionSystem` takes a map id and `MapSystem` fetches
+`/maps/<id>.json`. **A new kind of room needs no runtime support, only a map file.**
+
+Indoor rooms are currently a **flat floor and nothing else** — one tile (`INDOOR_FLOOR_GID`, from
+the `walls-palette` sheet) filling `ground-base`, with no wall ring, because the interior wall art
+does not exist yet; the room is bounded by the map edge. Their doors still go on **row 0 as if the
+north wall were there**, so nothing moves when that art lands. Tuning lives in `CONFIG.interiors`.
+
+**Known limitation:** a map has ONE `spawnX`/`spawnY`, so every door into it lands the player at
+that single tile. Walking back out of a room arrives at the parent chunk's spawn point rather than
+on the building's doorstep. Fixing it needs a per-door arrival point (an `entryX`/`entryY` on the
+door instance, read where `index.ts` applies `newChunk.spawnX`).
 
 **Doors between maps:** add `"destination": "overworld_2"` to a door interactable entry.
 
@@ -546,9 +599,9 @@ committed field name).
 **Regenerating** — there is no root npm script; the tools live in `tools/map-generation/`:
 ```bash
 cd tools/map-generation
-node generate-maps.mjs   # regenerate the maps themselves
-node verify-maps.mjs     # assert the ground-layer invariants
-node gen-minimap.mjs     # then rebuild the minimap from them
+node generate-maps.mjs   # regenerate the chunks AND the room_* interiors
+node verify-maps.mjs     # ground-layer invariants, containment, and door-link integrity
+node gen-minimap.mjs     # then rebuild the minimap from them (skips indoor rooms)
 ```
 
 **Scale knob:** `TILES_PER_PIXEL` at the top of `tools/map-generation/gen-minimap.mjs` — default

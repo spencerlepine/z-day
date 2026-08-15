@@ -12,6 +12,9 @@
  * `grenadeRepositionRemaining`, `grenadeRepositionDirX/Y`), a `grenadeConfig` block, two
  * boolean type flags, and three new branches inside `updateChase`. A second such attack
  * would have cost the same again, and a boss with four attacks is not writable that way.
+ * It has since been migrated onto this model as `AbilityKind.THROW_GRENADE`, which is what
+ * `maxUses`, `holdAtRange`, `cooldownJitter`, and `repositionAfterUse` below exist to
+ * express — each of them generic, rather than a grenade special case.
  *
  * **The contract.** A type declares `abilities: EnemyAbility[]`. Each entry carries its own
  * range, cooldown, and windup, and the runtime cooldown state is keyed by the ability's `id`
@@ -26,7 +29,9 @@
  * A type that declares no `abilities` gets `defaultMeleeAbility` synthesized from its
  * `stats`, which is exactly the behaviour every enemy had before this file existed.
  */
-import { EnemyStats } from './EnemyTypes';
+// Type-only: EnemyTypes imports `AbilityKind` as a value from here, so importing it back as
+// a value would close a runtime cycle.
+import type { EnemyStats } from './EnemyTypes';
 
 export enum AbilityKind {
   /** Single-target hit on the player at contact range. The historical default. */
@@ -37,6 +42,29 @@ export enum AbilityKind {
    * leaving the radius during the windup, which is what makes the windup readable.
    */
   GROUND_SMASH = 'groundSmash',
+  /**
+   * Lobs a fused grenade at a scattered point near the player. The only ability that
+   * reaches across the room, so it is also the only one that needs a line-of-sight gate —
+   * see `EnemySystem.canUseAbility`.
+   */
+  THROW_GRENADE = 'throwGrenade',
+}
+
+/**
+ * The short shuffle an enemy takes immediately after using an ability, so a thrower reads
+ * as repositioning rather than standing in one spot lobbing grenades.
+ *
+ * This is *movement*, not part of the strike, which is why it is declared here but applied
+ * by the chase logic rather than by `executeAbility`.
+ */
+export interface AbilityReposition {
+  /** Min/max distance (tiles) of the shuffle step. */
+  distanceMin: number;
+  distanceMax: number;
+  /** Chance (0..1) the shuffle heads toward the player instead of a random direction. */
+  towardPlayerChance: number;
+  /** Multiplier on the enemy's walk speed while shuffling. */
+  speedFactor: number;
 }
 
 /** Properties every ability shares, regardless of what its effect does. */
@@ -50,6 +78,26 @@ interface AbilityBase {
   rangeTiles: number;
   /** Seconds before this ability may be used again. */
   cooldown: number;
+  /**
+   * Seconds of random spread either side of `cooldown`, re-rolled per use. Without it a
+   * group of the same enemy type attacks in chorus, since they all cool down at the same
+   * rate — the grenade throw carried a random interval range for exactly this reason.
+   */
+  cooldownJitter?: number;
+  /**
+   * Total uses per enemy lifetime. Omit for unlimited. Once exhausted the ability drops out
+   * of selection, so a type with a second attack falls back to it automatically.
+   */
+  maxUses?: number;
+  /**
+   * If true, the enemy stops closing once inside this ability's range instead of walking
+   * into contact — the "holds at throwing range" archetype, expressed as data on the attack
+   * that does the holding rather than as a flag on the type. Only counted while the ability
+   * is actually usable, so a thrower with no line of sight resumes closing.
+   */
+  holdAtRange?: boolean;
+  /** Shuffle taken right after this ability lands. Omit for none. */
+  repositionAfterUse?: AbilityReposition;
   /**
    * Seconds into the attack animation before the effect lands. This is the player's window
    * to react, so a heavier attack should have a longer windup than a light one.
@@ -86,7 +134,18 @@ export interface GroundSmashAbility extends AbilityBase {
   sound?: string;
 }
 
-export type EnemyAbility = MeleeAbility | GroundSmashAbility;
+/** A thrown, fused explosive aimed at a scattered point near the player. */
+export interface ThrowGrenadeAbility extends AbilityBase {
+  kind: AbilityKind.THROW_GRENADE;
+  /** Scatter (tiles) around the player. 0 is perfect aim. */
+  accuracyRadius: number;
+  throwSpeed: number;
+  fuseTimer: number;
+  blastRadius: number;
+  damage: number;
+}
+
+export type EnemyAbility = MeleeAbility | GroundSmashAbility | ThrowGrenadeAbility;
 
 /** Animation set base name used when an ability declares none. */
 export const DEFAULT_ABILITY_ANIMATION = 'attack';
@@ -130,12 +189,15 @@ export function defaultMeleeAbility(stats: EnemyStats, windup: number): EnemyAbi
  * @param distancePx  Centre-to-centre distance to the target.
  * @param cooldowns   Remaining cooldown per ability id; absent or <= 0 means ready.
  * @param tileSize    Pixels per tile, for converting `rangeTiles`.
+ * @param isUsable    Optional extra gate for conditions the data can't express — remaining
+ *                    charges, or a thrown ability's line of sight. Absent means "always".
  */
 export function selectAbility(
   abilities: ReadonlyArray<EnemyAbility>,
   distancePx: number,
   cooldowns: Record<string, number>,
   tileSize: number,
+  isUsable?: (ability: EnemyAbility) => boolean,
 ): EnemyAbility | null {
   let best: EnemyAbility | null = null;
   let bestPriority = -Infinity;
@@ -143,6 +205,7 @@ export function selectAbility(
   for (const ability of abilities) {
     if ((cooldowns[ability.id] ?? 0) > 0) continue;
     if (distancePx > ability.rangeTiles * tileSize) continue;
+    if (isUsable && !isUsable(ability)) continue;
     const priority = ability.priority ?? 0;
     if (priority > bestPriority) {
       best = ability;
@@ -159,4 +222,32 @@ export function maxAbilityRangeTiles(abilities: ReadonlyArray<EnemyAbility>): nu
     if (ability.rangeTiles > max) max = ability.rangeTiles;
   }
   return max;
+}
+
+/**
+ * Distance (tiles) at which the enemy should stop closing, from the abilities that declare
+ * `holdAtRange` — 0 if none do, meaning "walk all the way in", which is what every type
+ * without a ranged attack does.
+ *
+ * `isUsable` is applied here too (ignoring cooldown): a thrower whose only hold-at-range
+ * attack is blocked or spent has no reason to stand off, so it resumes closing.
+ */
+export function holdRangeTiles(
+  abilities: ReadonlyArray<EnemyAbility>,
+  isUsable?: (ability: EnemyAbility) => boolean,
+): number {
+  let max = 0;
+  for (const ability of abilities) {
+    if (!ability.holdAtRange) continue;
+    if (isUsable && !isUsable(ability)) continue;
+    if (ability.rangeTiles > max) max = ability.rangeTiles;
+  }
+  return max;
+}
+
+/** This use's cooldown, with the ability's random spread applied. */
+export function rollAbilityCooldown(ability: EnemyAbility): number {
+  const jitter = ability.cooldownJitter ?? 0;
+  if (jitter <= 0) return ability.cooldown;
+  return Math.max(0, ability.cooldown + (Math.random() * 2 - 1) * jitter);
 }

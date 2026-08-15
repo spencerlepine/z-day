@@ -144,8 +144,29 @@ signature attack fires the moment it's ready and the filler melee covers the gap
 closes to `maxAbilityRangeTiles`, not to melee range, so a longer-reaching attack is used
 from where it actually reaches.
 
-**Movement archetypes are separate from abilities.** `rangedOnly` / `passive` (and grenade
-throwing) shape how a type *approaches*; abilities are what it does once committed.
+**Movement archetypes are separate from abilities.** `passive` shapes how a type
+*approaches*; abilities are what it does once committed.
+
+**But "holds at range" is ability data, not an archetype.** `holdAtRange: true` on an ability
+stops the enemy closing once inside *that ability's* `rangeTiles` — it's how the bloater
+stands off and lobs grenades, and it collapses automatically when the ability isn't usable
+(no line of sight, out of charges) so a blocked thrower resumes closing. It replaced a
+`rangedOnly` type flag that could disagree with the attack it existed to serve.
+
+Four other options on `AbilityBase` exist because grenade throwing needed them, and each is
+generic rather than a grenade special case:
+
+| Option | Does |
+|---|---|
+| `cooldownJitter` | ± seconds re-rolled per use, so a group of one type doesn't attack in chorus |
+| `maxUses` | Finite charges; the ability drops out of selection when spent, falling back to the type's other attacks |
+| `holdAtRange` | The stand-off distance, above |
+| `repositionAfterUse` | A short post-attack shuffle. **Applied by the chase logic, not `executeAbility`** — it's movement, not part of the strike |
+
+Two conditions can't be expressed as data, and live in `EnemySystem.canUseAbility`: remaining
+charges (state on the enemy) and a throw's clearance (needs `CollisionWorld`). It's passed to
+`selectAbility` as the `isUsable` gate, so a blocked ability is never committed to — the enemy
+keeps chasing rather than entering ATTACK to whiff.
 
 ---
 

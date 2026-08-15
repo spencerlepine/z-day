@@ -1,7 +1,28 @@
 # Task: migrate grenade throwing onto the ability system
 
-**Status:** not started · **Needs play-testing:** yes, that's the whole reason it was deferred
+**Status:** implemented, awaiting play-test · **Needs play-testing:** yes, that's the whole
+reason it was deferred — the structural criteria below pass; the observational ones are open.
 **Est. size:** one focused session · **Risk:** medium (behaviour is easy to change by accident)
+
+**Decisions taken** (the four open questions at the bottom, answered by the human):
+
+1. Cooldown range preserved as `cooldownJitter` on `AbilityBase` — bloater throws at
+   1.85 ± 0.65s, the old 1.2–2.5s interval.
+2. The bloater **now also melees** — a priority-0 `swing` (15 dmg, 1.5 tiles) beside the
+   priority-10 grenade. Cornering it is no longer free. This is a deliberate balance change
+   on top of the refactor.
+3. Windup **0.3s**, up from the legacy zero. Telegraphs the throw. Retune by feel.
+4. `maxUses: 99` carried across unchanged — effectively infinite.
+
+Two things to watch for specifically, since they're where behaviour could have shifted:
+
+- **Cadence.** Ability cooldowns are frozen while an enemy is mid-shuffle, mirroring the
+  legacy early-return. Without that freeze the 0.6–3.6s shuffle would have counted against
+  the cooldown and throws would come noticeably faster.
+- **Aim rolling moved later.** The scatter point is now rolled at release (after the windup)
+  rather than at cooldown-expiry, and up to `THROW_SCATTER_ATTEMPTS` candidates are tried
+  before falling back to the straight line at the player. A throw with nowhere clear is
+  abandoned and costs no charge and no shuffle.
 
 ---
 

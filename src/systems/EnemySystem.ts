@@ -27,11 +27,14 @@ import { drawAlertIcon } from './AlertIcon';
 import { Enemy, EnemyState } from '../entities/Enemy';
 import {
   AbilityKind,
+  AbilityReposition,
   DEFAULT_ABILITY_ANIMATION,
   defaultMeleeAbility,
   EnemyAbility,
-  maxAbilityRangeTiles,
+  holdRangeTiles,
+  rollAbilityCooldown,
   selectAbility,
+  ThrowGrenadeAbility,
 } from '../entities/EnemyAbilities';
 import { isHiddenFrom } from './PlayerCamouflage';
 import {
@@ -41,7 +44,6 @@ import {
   ENEMY_TYPES,
   enemyAnimPrefix,
   enemySpriteFolders,
-  EnemyGrenadeConfig,
   EnemyType,
   MAX_ENEMY_COUNT,
   SPAWN_WAVE_CONFIG,
@@ -129,6 +131,12 @@ const FLEE_STUCK_TIMEOUT = 0.4;
 const FLEE_STUCK_MIN_TRAVEL = 1;
 /** Fraction of an intended shuffle step that must land, else the shuffle is called blocked. */
 const REPOSITION_BLOCKED_FRACTION = 0.5;
+/**
+ * Scattered aim points a throw tries before falling back to the straight line at the player.
+ * More attempts means fewer abandoned throws in cluttered rooms, at the cost of that many
+ * swept line-of-sight casts on the frame the grenade is released.
+ */
+const THROW_SCATTER_ATTEMPTS = 4;
 
 /** Debug overlay colours — yellow for awareness, red for strike reach and the hitbox. */
 const DEBUG_AWARENESS_COLOR = 0xffff00;
@@ -416,8 +424,13 @@ export class EnemySystem {
       if (enemy.attackCooldownTimer > 0) {
         enemy.attackCooldownTimer -= dt;
       }
-      for (const id in enemy.abilityCooldowns) {
-        if (enemy.abilityCooldowns[id] > 0) enemy.abilityCooldowns[id] -= dt;
+      // Frozen mid-shuffle: an enemy committed to repositioning can't attack, so letting the
+      // cooldown run there would make it throw the instant it plants and shorten the cadence
+      // by however long the shuffle took.
+      if (enemy.reposition.remaining <= 0) {
+        for (const id in enemy.abilityCooldowns) {
+          if (enemy.abilityCooldowns[id] > 0) enemy.abilityCooldowns[id] -= dt;
+        }
       }
 
       switch (enemy.state) {
@@ -544,28 +557,33 @@ export class EnemySystem {
 
   private updateChase(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
     const dist = enemy.distanceTo(playerCX, playerCY);
-    const isRangedOnly = enemy.typeDef.rangedOnly && enemy.typeDef.grenadeConfig;
     const isPassive = enemy.typeDef.passive;
-    const stopRange = isPassive
-      ? (enemy.typeDef.passiveStopDistance ?? 2.5) * TILE_SIZE
-      : isRangedOnly
-        ? enemy.typeDef.grenadeConfig!.throwRange * TILE_SIZE
-        // The furthest any of this type's abilities reaches — a boss whose smash outranges
-        // its swing stops at smash range rather than walking into melee first.
-        : maxAbilityRangeTiles(this.abilitiesFor(enemy)) * TILE_SIZE;
 
-    if (isPassive && dist <= stopRange) {
-      enemy.fleeTimer = enemy.typeDef.passivePauseDuration ?? 1.5;
-      this.transition(enemy, EnemyState.IDLE);
+    if (isPassive) {
+      const stopRange = (enemy.typeDef.passiveStopDistance ?? 2.5) * TILE_SIZE;
+      if (dist <= stopRange) {
+        enemy.fleeTimer = enemy.typeDef.passivePauseDuration ?? 1.5;
+        this.transition(enemy, EnemyState.IDLE);
+        return;
+      }
+    }
+
+    // A shuffling enemy owns its own movement, and doesn't attack while doing it — skip both
+    // so the shuffle and the pathing can't fight over the velocity.
+    if (enemy.reposition.remaining > 0) {
+      this.updateReposition(enemy, dt);
       return;
     }
 
-    if (!isRangedOnly && !isPassive) {
+    if (!isPassive) {
       // Commit to whichever ability is in range and ready. For a type with only the default
       // melee this is the same condition as the old `attackCooldownTimer <= 0` check; for a
       // boss it's what lets a longer-reaching smash fire before the enemy has closed to
       // swinging distance.
-      const ability = selectAbility(this.abilitiesFor(enemy), dist, enemy.abilityCooldowns, TILE_SIZE);
+      const ability = selectAbility(
+        this.abilitiesFor(enemy), dist, enemy.abilityCooldowns, TILE_SIZE,
+        (a) => this.canUseAbility(enemy, a, playerCX, playerCY),
+      );
       if (ability) {
         enemy.activeAbility = ability;
         enemy.chaseWithoutAttackTimer = 0;
@@ -613,15 +631,6 @@ export class EnemySystem {
       return;
     }
 
-    this.tryGrenadeThrow(enemy, dt, playerCX, playerCY);
-
-    // A thrower mid-shuffle owns its own movement — skip pathing for this frame so the
-    // two don't fight over the velocity.
-    if (isRangedOnly && enemy.grenadeRepositionRemaining > 0) {
-      this.updateGrenadeReposition(enemy, dt);
-      return;
-    }
-
     enemy.pathTimer += dt;
     const currentChunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
 
@@ -643,7 +652,15 @@ export class EnemySystem {
     const dx = waypoint.x - enemy.centerX;
     const dy = waypoint.y - enemy.centerY;
     const len = Math.sqrt(dx * dx + dy * dy);
-    const arrivalTolerance = isRangedOnly ? stopRange : CHASE_ARRIVAL_TOLERANCE;
+    // A thrower stands off at its grenade's range; everything else closes to contact. The
+    // stand-off collapses to the normal tolerance the moment the throw isn't usable (no line
+    // of sight, out of grenades), so a blocked thrower keeps closing instead of standing
+    // still lobbing into a wall.
+    const holdRangePx = holdRangeTiles(
+      this.abilitiesFor(enemy),
+      (a) => this.canUseAbility(enemy, a, playerCX, playerCY),
+    ) * TILE_SIZE;
+    const arrivalTolerance = holdRangePx > 0 ? holdRangePx : CHASE_ARRIVAL_TOLERANCE;
     if (len < arrivalTolerance) {
       this.playDirectionalAnimation(enemy, 'idle', dt);
       return;
@@ -681,10 +698,20 @@ export class EnemySystem {
     if (enemy.stateTimer < windup) return;
 
     if (ability && (enemy.abilityCooldowns[ability.id] ?? 0) <= 0) {
-      this.executeAbility(enemy, ability, playerCX, playerCY);
-      enemy.abilityCooldowns[ability.id] = ability.cooldown;
+      const landed = this.executeAbility(enemy, ability, playerCX, playerCY);
+      const cooldown = rollAbilityCooldown(ability);
+      enemy.abilityCooldowns[ability.id] = cooldown;
       // Mirrored onto the legacy shared timer, which the chase archetypes still gate on.
-      enemy.attackCooldownTimer = ability.cooldown;
+      enemy.attackCooldownTimer = cooldown;
+
+      // A charge and a shuffle are only spent by an attack that actually happened — a throw
+      // abandoned because the player ducked behind cover mid-windup costs neither.
+      if (landed) {
+        if (ability.maxUses !== undefined) enemy.abilityUses[ability.id]--;
+        if (ability.repositionAfterUse) {
+          this.startReposition(enemy, ability.repositionAfterUse, playerCX, playerCY);
+        }
+      }
     }
     enemy.activeAbility = null;
     this.transition(enemy, EnemyState.CHASE);
@@ -694,13 +721,20 @@ export class EnemySystem {
    * Applies one ability's effect. **This switch is the extension point for new enemy
    * attacks** — a new attack is a new `AbilityKind`, a new options interface, and a new case
    * here. It needs no new fields on `Enemy` and no new branches in the chase logic.
+   *
+   * @returns Whether the attack happened. False only for an attack that can still fail at
+   *          the moment of release (a throw with nowhere clear to throw); a melee that misses
+   *          on distance still counts as performed.
    */
-  private executeAbility(enemy: Enemy, ability: EnemyAbility, playerCX: number, playerCY: number) {
+  private executeAbility(enemy: Enemy, ability: EnemyAbility, playerCX: number, playerCY: number): boolean {
     switch (ability.kind) {
       case AbilityKind.MELEE:
         this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
         this.damagePlayer(ability.damage, playerCX, playerCY);
-        break;
+        return true;
+
+      case AbilityKind.THROW_GRENADE:
+        return this.throwGrenade(enemy, ability, playerCX, playerCY);
 
       case AbilityKind.GROUND_SMASH: {
         this.soundSystem.playAt(ability.sound ?? enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
@@ -711,10 +745,10 @@ export class EnemySystem {
         // rather than being all-or-nothing at the rim.
         const radiusPx = ability.radiusTiles * TILE_SIZE;
         const dist = enemy.distanceTo(playerCX, playerCY);
-        if (dist > radiusPx) break;
+        if (dist > radiusPx) return true;
         const damage = Math.round(ability.damage * (1 - dist / radiusPx));
         if (damage > 0) this.damagePlayer(damage, playerCX, playerCY);
-        break;
+        return true;
       }
     }
   }
@@ -812,85 +846,109 @@ export class EnemySystem {
     }
   }
 
-  private tryGrenadeThrow(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
-    const cfg = enemy.typeDef.grenadeConfig;
-    if (!cfg || enemy.grenadeCount <= 0 || !this.throwableSystem) return;
+  /**
+   * Conditions an ability's own data can't express, checked at selection time so a blocked
+   * ability is simply not chosen — the enemy keeps chasing rather than committing to an
+   * attack that will whiff.
+   *
+   * Kept out of `selectAbility` because both cases need the world: remaining charges live on
+   * the enemy, and the throw's clearance needs CollisionWorld.
+   */
+  private canUseAbility(enemy: Enemy, ability: EnemyAbility, playerCX: number, playerCY: number): boolean {
+    if (ability.maxUses !== undefined && (enemy.abilityUses[ability.id] ?? 0) <= 0) return false;
 
-    // Never throw while shuffling — the cooldown only ticks once the enemy is planted.
-    if (enemy.grenadeRepositionRemaining > 0) return;
-
-    enemy.grenadeThrowTimer += dt;
-    if (enemy.grenadeThrowTimer < enemy.grenadeNextThrowDelay) return;
-
-    // Roll the scattered aim point *before* the sight check: the grenade flies to this
-    // point, not to the player, so an off-axis throw is the one that has to be clear.
-    // Re-rolled on the next frame if it isn't, since the cooldown stays elapsed.
-    const offsetRadius = cfg.accuracyRadius * TILE_SIZE;
-    const angle = Math.random() * Math.PI * 2;
-    const scatter = Math.random() * offsetRadius;
-    const targetX = playerCX + Math.cos(angle) * scatter;
-    const targetY = playerCY + Math.sin(angle) * scatter;
-
-    // Swept at the throwable's own half-extent so the check matches how the grenade
-    // collides in flight, rather than clearing a gap the 8x8 box can't fit through.
-    // Swept at the throwable's own half-extent, and against dynamic colliders too, so the
-    // check matches how the grenade actually collides in flight.
-    const clearance = THROWABLE_HITBOX / 2;
-    if (!this.collisionWorld.hasLineOfSight(enemy.centerX, enemy.centerY, targetX, targetY, {
-      halfExtent: clearance,
-      includeDynamic: true,
-    })) return;
-
-    enemy.grenadeThrowTimer = 0;
-    enemy.grenadeCount--;
-    const { throwIntervalMin, throwIntervalMax } = cfg;
-    enemy.grenadeNextThrowDelay = throwIntervalMin + Math.random() * (throwIntervalMax - throwIntervalMin);
-
-    const meta = {
-      attackStat: cfg.damage,
-      _blastRadius: cfg.blastRadius,
-      _fuseTimer: cfg.fuseTimer,
-      _throwRange: cfg.throwRange,
-      _throwSpeed: cfg.throwSpeed,
-      _sprite: 'grenade',
-    };
-
-    this.throwableSystem.spawnGrenade(enemy.centerX, enemy.centerY, targetX, targetY, meta);
-
-    this.rollGrenadeReposition(enemy, cfg, playerCX, playerCY);
+    if (ability.kind === AbilityKind.THROW_GRENADE) {
+      if (!this.throwableSystem) return false;
+      return this.hasThrowClearance(enemy, playerCX, playerCY);
+    }
+    return true;
   }
 
   /**
-   * Picks the short shuffle the thrower takes after a throw — either straight at the
-   * player or off in a random direction — so it reads as repositioning rather than
+   * Whether a grenade could travel from the enemy to a point without hitting geometry first.
+   *
+   * **Both options are load-bearing.** Swept at the throwable's own half-extent, because a
+   * hairline ray threads past a chest corner that the 8x8 grenade box then catches — which is
+   * how throws once detonated at the thrower's own feet. And against dynamic colliders,
+   * because crates and chests stop a grenade exactly as walls do.
+   */
+  private hasThrowClearance(enemy: Enemy, targetX: number, targetY: number): boolean {
+    return this.collisionWorld.hasLineOfSight(enemy.centerX, enemy.centerY, targetX, targetY, {
+      halfExtent: THROWABLE_HITBOX / 2,
+      includeDynamic: true,
+    });
+  }
+
+  /**
+   * Spawns the grenade at a scattered aim point near the player, or returns false if no
+   * scattered point this frame has clearance.
+   *
+   * The scatter is rolled *before* the clearance check and the check is made against the
+   * scattered point, not the player: the grenade flies to that point, so that is the line
+   * that has to be clear. A few candidates are tried, then the un-scattered line to the
+   * player — which selection already verified — as the fallback, so a throw is only
+   * abandoned if the player moved behind cover during the windup.
+   */
+  private throwGrenade(enemy: Enemy, ability: ThrowGrenadeAbility, playerCX: number, playerCY: number): boolean {
+    const offsetRadius = ability.accuracyRadius * TILE_SIZE;
+
+    let targetX = playerCX;
+    let targetY = playerCY;
+    let clear = false;
+    for (let attempt = 0; attempt < THROW_SCATTER_ATTEMPTS; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const scatter = Math.random() * offsetRadius;
+      targetX = playerCX + Math.cos(angle) * scatter;
+      targetY = playerCY + Math.sin(angle) * scatter;
+      if (this.hasThrowClearance(enemy, targetX, targetY)) {
+        clear = true;
+        break;
+      }
+    }
+    if (!clear) {
+      targetX = playerCX;
+      targetY = playerCY;
+      if (!this.hasThrowClearance(enemy, targetX, targetY)) return false;
+    }
+
+    this.throwableSystem!.spawnGrenade(enemy.centerX, enemy.centerY, targetX, targetY, {
+      attackStat: ability.damage,
+      _blastRadius: ability.blastRadius,
+      _fuseTimer: ability.fuseTimer,
+      _throwRange: ability.rangeTiles,
+      _throwSpeed: ability.throwSpeed,
+      _sprite: 'grenade',
+    });
+    return true;
+  }
+
+  /**
+   * Picks the short shuffle an enemy takes after using an ability — either straight at the
+   * player or off in a random direction — so a thrower reads as repositioning rather than
    * standing in one spot lobbing grenades.
    */
-  private rollGrenadeReposition(enemy: Enemy, cfg: EnemyGrenadeConfig, playerCX: number, playerCY: number) {
-    const { repositionDistanceMin, repositionDistanceMax, repositionTowardPlayerChance } = cfg;
-    const distTiles = repositionDistanceMin + Math.random() * (repositionDistanceMax - repositionDistanceMin);
-    enemy.grenadeRepositionRemaining = distTiles * TILE_SIZE;
+  private startReposition(enemy: Enemy, cfg: AbilityReposition, playerCX: number, playerCY: number) {
+    const distTiles = cfg.distanceMin + Math.random() * (cfg.distanceMax - cfg.distanceMin);
+    const angle = Math.random() < cfg.towardPlayerChance
+      ? Math.atan2(playerCY - enemy.centerY, playerCX - enemy.centerX)
+      : Math.random() * Math.PI * 2;
 
-    let angle: number;
-    if (Math.random() < repositionTowardPlayerChance) {
-      angle = Math.atan2(playerCY - enemy.centerY, playerCX - enemy.centerX);
-    } else {
-      angle = Math.random() * Math.PI * 2;
-    }
-    enemy.grenadeRepositionDirX = Math.cos(angle);
-    enemy.grenadeRepositionDirY = Math.sin(angle);
+    enemy.reposition.remaining = distTiles * TILE_SIZE;
+    enemy.reposition.dirX = Math.cos(angle);
+    enemy.reposition.dirY = Math.sin(angle);
+    enemy.reposition.speedFactor = cfg.speedFactor;
   }
 
   /**
    * Walks out the rolled shuffle a frame at a time. A wall that eats the step ends the
-   * shuffle early (via the no-progress check) so the enemy plants and throws again
+   * shuffle early (via the no-progress check) so the enemy plants and attacks again
    * instead of grinding into geometry.
    */
-  private updateGrenadeReposition(enemy: Enemy, dt: number) {
-    const cfg = enemy.typeDef.grenadeConfig!;
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE * cfg.repositionSpeedFactor;
-    const step = Math.min(speed * dt, enemy.grenadeRepositionRemaining);
-    const nx = enemy.grenadeRepositionDirX;
-    const ny = enemy.grenadeRepositionDirY;
+  private updateReposition(enemy: Enemy, dt: number) {
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * enemy.reposition.speedFactor;
+    const step = Math.min(speed * dt, enemy.reposition.remaining);
+    const nx = enemy.reposition.dirX;
+    const ny = enemy.reposition.dirY;
 
     const beforeX = enemy.x;
     const beforeY = enemy.y;
@@ -901,10 +959,10 @@ export class EnemySystem {
 
     const travelled = Math.hypot(enemy.x - beforeX, enemy.y - beforeY);
     if (travelled < step * REPOSITION_BLOCKED_FRACTION) {
-      enemy.grenadeRepositionRemaining = 0;
+      enemy.reposition.remaining = 0;
       return;
     }
-    enemy.grenadeRepositionRemaining -= travelled;
+    enemy.reposition.remaining -= travelled;
   }
 
   /**
@@ -1023,7 +1081,7 @@ export class EnemySystem {
     } else {
       enemy.path = null;
       enemy.pathTimer = 0;
-      enemy.grenadeRepositionRemaining = 0;
+      enemy.reposition.remaining = 0;
     }
 
     if (spotted) {

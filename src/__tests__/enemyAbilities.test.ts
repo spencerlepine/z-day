@@ -4,8 +4,11 @@ import {
   DEFAULT_MELEE_ABILITY_ID,
   defaultMeleeAbility,
   EnemyAbility,
+  holdRangeTiles,
   maxAbilityRangeTiles,
+  rollAbilityCooldown,
   selectAbility,
+  ThrowGrenadeAbility,
 } from '../entities/EnemyAbilities';
 import { ENEMY_TYPES, EnemyStats, enemyAnimPrefix, enemySpriteFolders } from '../entities/EnemyTypes';
 
@@ -70,6 +73,68 @@ describe('selectAbility', () => {
 describe('maxAbilityRangeTiles', () => {
   it('spans the whole list, so an enemy stops at its furthest attack', () => {
     expect(maxAbilityRangeTiles([melee, smash])).toBe(3);
+  });
+});
+
+describe('the grenade throw ability', () => {
+  const grenade = ENEMY_TYPES.bloater.abilities!
+    .find((a): a is ThrowGrenadeAbility => a.kind === AbilityKind.THROW_GRENADE)!;
+  const bloater = ENEMY_TYPES.bloater.abilities!;
+
+  it('is declared by the bloater with a finite charge count and a post-throw shuffle', () => {
+    expect(grenade.maxUses).toBeGreaterThan(0);
+    expect(grenade.repositionAfterUse).toBeDefined();
+    expect(grenade.holdAtRange).toBe(true);
+  });
+
+  it('is selected at throwing range, where the filler melee cannot reach', () => {
+    expect(selectAbility(bloater, 4 * TILE_SIZE, {}, TILE_SIZE)).toBe(grenade);
+  });
+
+  it('outranks the filler melee even at contact range, on priority', () => {
+    expect(selectAbility(bloater, 0.5 * TILE_SIZE, {}, TILE_SIZE)).toBe(grenade);
+  });
+
+  it('falls back to the melee while the throw is cooling down', () => {
+    const melee = selectAbility(bloater, 1 * TILE_SIZE, { grenade: 1.2 }, TILE_SIZE);
+    expect(melee?.kind).toBe(AbilityKind.MELEE);
+  });
+
+  // Out of grenades is expressed through the `isUsable` gate, since the remaining charge
+  // count lives on the enemy rather than in the ability data.
+  it('is not selected once the enemy is out of grenades', () => {
+    const notThrowable = (a: EnemyAbility) => a.kind !== AbilityKind.THROW_GRENADE;
+    expect(selectAbility(bloater, 4 * TILE_SIZE, {}, TILE_SIZE, notThrowable)).toBeNull();
+    // At contact range the enemy is still dangerous — it swings instead.
+    expect(selectAbility(bloater, 1 * TILE_SIZE, {}, TILE_SIZE, notThrowable)?.kind)
+      .toBe(AbilityKind.MELEE);
+  });
+
+  it('stops the enemy at throwing range, and at contact range once the throw is unusable', () => {
+    expect(holdRangeTiles(bloater)).toBe(grenade.rangeTiles);
+    // A blocked or spent throw collapses the stand-off, so the enemy resumes closing.
+    expect(holdRangeTiles(bloater, (a) => a.kind !== AbilityKind.THROW_GRENADE)).toBe(0);
+    // Nothing holds a melee-only type back.
+    expect(holdRangeTiles([melee, smash])).toBe(0);
+  });
+});
+
+describe('rollAbilityCooldown', () => {
+  it('returns the flat cooldown when no jitter is declared', () => {
+    expect(rollAbilityCooldown(melee)).toBe(melee.cooldown);
+  });
+
+  it('stays inside the declared spread, so throwers de-sync without drifting', () => {
+    const jittered: EnemyAbility = { ...melee, cooldown: 1.85, cooldownJitter: 0.65 };
+    const rolls = Array.from({ length: 200 }, () => rollAbilityCooldown(jittered));
+    expect(Math.min(...rolls)).toBeGreaterThanOrEqual(1.2);
+    expect(Math.max(...rolls)).toBeLessThanOrEqual(2.5);
+    expect(new Set(rolls).size).toBeGreaterThan(1);
+  });
+
+  it('never returns a negative cooldown, however wide the jitter', () => {
+    const wild: EnemyAbility = { ...melee, cooldown: 0.1, cooldownJitter: 5 };
+    for (let i = 0; i < 50; i++) expect(rollAbilityCooldown(wild)).toBeGreaterThanOrEqual(0);
   });
 });
 

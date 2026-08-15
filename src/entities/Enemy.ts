@@ -2,7 +2,7 @@
  * Enemy — runtime instance of a spawned enemy entity.
  *
  * Holds only what is specific to being an enemy: its type, AI state, per-type sound timers,
- * per-ability cooldowns, and the chase/grenade bookkeeping. Position, hitbox, facing, sprite, debug
+ * per-ability cooldowns and charges, and the chase bookkeeping. Position, hitbox, facing, sprite, debug
  * overlays, health, hit flash, and the pathing/wander/flee state all come from
  * `AiActor(CombatEntity)` — see Entity.ts for why that split exists.
  *
@@ -12,6 +12,16 @@
 import { EnemyAbility } from './EnemyAbilities';
 import { AiActor, CombatEntity, HeadingJitter } from './Entity';
 import { ENEMY_AI_CONFIG, EnemyType, EnemyTypeDef } from './EnemyTypes';
+
+/** Live state of a post-ability shuffle. `remaining` is pixels left; 0 means not moving. */
+export interface RepositionState {
+  remaining: number;
+  /** Unit heading of the shuffle. */
+  dirX: number;
+  dirY: number;
+  /** Multiplier on the enemy's walk speed, copied from the ability that started it. */
+  speedFactor: number;
+}
 
 export enum EnemyState {
   SPAWNING = 'spawning',
@@ -44,14 +54,19 @@ export class Enemy extends AiActor(CombatEntity) {
    */
   wobble: HeadingJitter = { timer: 0, angle: 0 };
 
-  grenadeCount = 0;
-  grenadeThrowTimer = 0;
-  grenadeNextThrowDelay = 0;
-  /** Remaining pixels of the post-throw shuffle; > 0 means the thrower is moving. */
-  grenadeRepositionRemaining = 0;
-  /** Unit direction of the current post-throw shuffle. */
-  grenadeRepositionDirX = 0;
-  grenadeRepositionDirY = 0;
+  /**
+   * The post-ability shuffle in progress, or `remaining: 0` when planted. One object rather
+   * than three loose fields, mirroring how `HeadingJitter` was consolidated in Entity.ts —
+   * and keyed to no particular ability, so any attack that declares `repositionAfterUse`
+   * gets it.
+   */
+  reposition: RepositionState = { remaining: 0, dirX: 0, dirY: 0, speedFactor: 1 };
+
+  /**
+   * Remaining uses for abilities that declare `maxUses`, keyed by ability id. Absent means
+   * the ability is unlimited — the common case, so most enemies never populate this.
+   */
+  abilityUses: Record<string, number> = {};
 
   /**
    * Remaining cooldown per ability id. Keyed rather than one field per ability, so a type
@@ -84,10 +99,8 @@ export class Enemy extends AiActor(CombatEntity) {
     const [soundMin, soundMax] = typeDef.sounds.idleSoundInterval;
     this.idleSoundTimer = soundMin + Math.random() * (soundMax - soundMin);
 
-    if (typeDef.grenadeConfig) {
-      this.grenadeCount = typeDef.grenadeConfig.initialCount;
-      const { throwIntervalMin, throwIntervalMax } = typeDef.grenadeConfig;
-      this.grenadeNextThrowDelay = throwIntervalMin + Math.random() * (throwIntervalMax - throwIntervalMin);
+    for (const ability of typeDef.abilities ?? []) {
+      if (ability.maxUses !== undefined) this.abilityUses[ability.id] = ability.maxUses;
     }
   }
 

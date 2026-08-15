@@ -8,7 +8,7 @@
  * What a type can *do* once it reaches the player is declared separately, as an ability
  * list — see EnemyAbilities.ts.
  */
-import type { EnemyAbility } from './EnemyAbilities';
+import { AbilityKind, type EnemyAbility } from './EnemyAbilities';
 
 /** Danger tier declared per map chunk; drives enemy cap and wave pacing. */
 export enum Difficulty {
@@ -123,30 +123,6 @@ export enum Rarity {
 export type LootTableEntry = Rarity | string;
 
 /**
- * Optional ranged-attack config. Enemies with this throw grenades at the player
- * during chase. `accuracyRadius` is the scatter (in tiles) around the player —
- * 0 means perfect aim.
- */
-export interface EnemyGrenadeConfig {
-  initialCount: number;
-  throwIntervalMin: number;
-  throwIntervalMax: number;
-  accuracyRadius: number;
-  throwRange: number;
-  throwSpeed: number;
-  fuseTimer: number;
-  blastRadius: number;
-  damage: number;
-  /** Min/max distance (tiles) of the shuffle step taken after each throw. */
-  repositionDistanceMin: number;
-  repositionDistanceMax: number;
-  /** Chance (0..1) the shuffle heads toward the player instead of a random direction. */
-  repositionTowardPlayerChance: number;
-  /** Multiplier on the enemy's walk speed while shuffling between throws. */
-  repositionSpeedFactor: number;
-}
-
-/**
  * Full definition of one enemy type: art, audio, combat stats, and drops.
  * `maxDrops` caps how many loot rolls a kill makes (1..maxDrops).
  */
@@ -165,11 +141,12 @@ export interface EnemyTypeDef {
    * `stats.attackRadius`, and `stats.attackCooldown` — which is what every enemy did before
    * abilities existed, so leaving this absent changes nothing. Declare it to give a type
    * more than one attack (a boss with a ground smash *and* a filler swing).
+   *
+   * "Stops at throwing range instead of walking into melee" is not a type flag either — it
+   * is `holdAtRange` on the ability that reaches, so the stand-off distance can never
+   * disagree with the attack it exists to serve.
    */
   abilities?: EnemyAbility[];
-  grenadeConfig?: EnemyGrenadeConfig;
-  /** If true, enemy only uses ranged attacks and stops at throwRange instead of melee attackRadius. */
-  rangedOnly?: boolean;
   /** If true, enemy never attacks — charges toward player, stops short, pauses, then flees. */
   passive?: boolean;
   /** Tiles away from player where a passive enemy stops its charge. */
@@ -254,22 +231,46 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE],
     maxDrops: 3,
-    rangedOnly: true,
-    grenadeConfig: {
-      initialCount: 99,
-      throwIntervalMin: 1.2,
-      throwIntervalMax: 2.5,
-      accuracyRadius: 1.5,
-      throwRange: 5,
-      throwSpeed: 5,
-      fuseTimer: 1.5,
-      blastRadius: 2.0,
-      damage: 30,
-      repositionDistanceMin: 0.5,
-      repositionDistanceMax: 1.5,
-      repositionTowardPlayerChance: 0.5,
-      repositionSpeedFactor: 1.4,
-    },
+    abilities: [
+      // The signature attack: holds at 5 tiles and lobs, shuffling between throws. The
+      // cooldown range (1.85 ± 0.65s) is the old throwInterval min/max, kept as a range so a
+      // group of bloaters doesn't throw in chorus.
+      {
+        kind: AbilityKind.THROW_GRENADE,
+        id: 'grenade',
+        rangeTiles: 5,
+        cooldown: 1.85,
+        cooldownJitter: 0.65,
+        windup: 0.3,
+        // The attack sheet is a melee swing, which reads wrong for an overarm lob.
+        // TODO-HUMAN-ADD-ART: a throw pose for the bloater.
+        animation: 'idle',
+        priority: 10,
+        holdAtRange: true,
+        maxUses: 99,
+        accuracyRadius: 1.5,
+        throwSpeed: 5,
+        fuseTimer: 1.5,
+        blastRadius: 2.0,
+        damage: 30,
+        repositionAfterUse: {
+          distanceMin: 0.5,
+          distanceMax: 1.5,
+          towardPlayerChance: 0.5,
+          speedFactor: 1.4,
+        },
+      },
+      // Filler swing, so closing to contact with a thrower is no longer free. Lower priority
+      // than the grenade, so it only fires when the player is inside 1.5 tiles.
+      {
+        kind: AbilityKind.MELEE,
+        id: 'swing',
+        damage: 15,
+        rangeTiles: 1.5,
+        cooldown: 1.5,
+        windup: 0.08,
+      },
+    ],
   },
   [EnemyType.REVENANT]: {
     sprite: '/sprites/entities/enemy/revenant/',

@@ -11,6 +11,8 @@ declare module 'howler' {
     stop(id?: number): this;
     pause(id?: number): this;
     volume(vol: number, id?: number): this;
+    /** Playback rate (1 = normal). Pitch and speed shift together. */
+    rate(rate: number, id?: number): this;
     fade(from: number, to: number, duration: number, id?: number): this;
     loop(loop?: boolean, id?: number): boolean | this;
     playing(id?: number): boolean;

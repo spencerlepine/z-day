@@ -1,7 +1,6 @@
 import { Action, getKeyForAction } from '../components/Input';
 import { TAME_HINT_LABEL } from '../entities/DogTypes';
-import { ITEM_REGISTRY, ThrowType } from '../entities/ItemRegistry';
-import { gameStore } from '../state/gameStore';
+import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { DogSystem } from '../systems/DogSystem';
 import { InteractableSystem } from '../systems/InteractableSystem';
 import { ItemSystem } from '../systems/ItemSystem';
@@ -84,15 +83,6 @@ export class KeyPressLegendHUD {
 
     if (this.placingSystem?.canCutBarbwireInRange()) {
       return { action: Action.ATTACK, label: 'to cut' };
-    }
-
-    const state = gameStore.getState();
-    const equipped = state.equippedSlots[state.activeSlotIndex];
-    if (equipped) {
-      const def = ITEM_REGISTRY[equipped];
-      if (def?.metadata?._throwType === ThrowType.C4) {
-        return { action: Action.ATTACK, label: 'Place C4' };
-      }
     }
 
     // Auto-equip: player is near an interactable needing an equipped tool they own but

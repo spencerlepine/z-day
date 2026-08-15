@@ -12,7 +12,8 @@
  */
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { spriteAtlas } from './SpriteAtlas';
-import { TILE_SIZE } from '../constants';
+import { debugRuntime, TILE_SIZE } from '../constants';
+import { EnemyState } from '../entities/Enemy';
 import { ITEM_REGISTRY, ItemId } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
@@ -24,6 +25,9 @@ import { InteractableSystem } from './InteractableSystem';
 import { EnemySystem } from './EnemySystem';
 import { SoundSystem } from './SoundSystem';
 import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
+// Type-only: ThrowableSystem is injected after construction, and a value import here
+// would close the cycle with its own type-only import of this module.
+import type { ThrowableSystem } from './ThrowableSystem';
 import { showWarningPopup } from '../ui/HudSlotBar';
 
 /** Furthest the placement cursor can be moved from the player, in tiles per axis. */
@@ -62,7 +66,17 @@ export interface ChainBlast {
   damage: number;
 }
 
-const PLACE_SOUND = '/sfx/manually-added/world/place-object.wav';
+/** Debug outline color for placed-object colliders — matches the interactable overlay. */
+const DEBUG_COLLIDER_COLOR = 0x00ffff;
+
+/**
+ * Blink rate (radians/sec) and dim alpha of an arming proximity charge — the same pulse
+ * the charge had while it was a thrown entity.
+ */
+const ARMING_BLINK_RATE = 8;
+const ARMING_BLINK_DIM_ALPHA = 0.5;
+
+const PLACE_SOUND ='/sfx/manually-added/world/place-object.wav';
 const PROXIMITY_HURT_SOUND = '/sfx/manually-added/voice/human/injured-3.wav';
 
 export class PlacingSystem {
@@ -72,6 +86,7 @@ export class PlacingSystem {
   private interactableSystem: InteractableSystem;
   private enemySystem: EnemySystem | null = null;
   private bloodSystem: BloodSystem | null = null;
+  private throwableSystem: ThrowableSystem | null = null;
   private soundSystem: SoundSystem;
 
   private placingActive = false;
@@ -83,7 +98,14 @@ export class PlacingSystem {
   private cachedColliders: AABB[] = [];
   private collidersDirty = true;
   private damageTimer = 0;
+  /**
+   * Seconds of arming left per live proximity charge, keyed by `tileKey`. Only charges
+   * placed this session appear here — anything restored from a save is already armed,
+   * which is why an absent entry means "live" rather than "not a charge".
+   */
+  private armingTimers = new Map<string, number>();
   private textureCache = new Map<string, Texture>();
+  private debugGraphics: Graphics;
 
   constructor(
     worldContainer: Container,
@@ -100,6 +122,28 @@ export class PlacingSystem {
 
     this.highlight = new Graphics();
     this.highlight.visible = false;
+
+    this.debugGraphics = new Graphics();
+    this.worldContainer.addChild(this.debugGraphics);
+    debugRuntime.register(this.debugGraphics);
+    // The collider cache only rebuilds on a placement or pickup, so without the toggle
+    // hook, enabling the overlay mid-session would draw nothing.
+    debugRuntime.onChange(() => this.drawDebugColliders());
+  }
+
+  /**
+   * Redraws the outlines of the placed-object colliders. Called on every debug toggle and
+   * once per frame from `update`, so a sub-tile box like the fuel can's is visible in the
+   * overlay exactly as an interactable's collider is.
+   */
+  private drawDebugColliders() {
+    this.debugGraphics.clear();
+    this.debugGraphics.visible = debugRuntime.overlayEnabled;
+    if (!debugRuntime.overlayEnabled) return;
+    for (const c of this.getColliders()) {
+      this.debugGraphics.rect(c.x, c.y, c.width, c.height)
+        .stroke({ color: DEBUG_COLLIDER_COLOR, width: 1, alpha: 0.8 });
+    }
   }
 
   setEnemySystem(enemySystem: EnemySystem) {
@@ -108,6 +152,11 @@ export class PlacingSystem {
 
   setBloodSystem(bloodSystem: BloodSystem) {
     this.bloodSystem = bloodSystem;
+  }
+
+  /** Needed so a placed charge can detonate through the one blast implementation. */
+  setThrowableSystem(throwableSystem: ThrowableSystem) {
+    this.throwableSystem = throwableSystem;
   }
 
   /** True while placement mode owns input — the game loop pauses combat when set. */
@@ -144,11 +193,26 @@ export class PlacingSystem {
     if (equipped !== ItemId.WIRE_CUTTERS) return false;
     const tile = this.getAdjacentBarbwireTile();
     if (!tile) return false;
-    gameStore.getState().removeObject(this.currentMapId, tile.tileX, tile.tileY);
-    this.removeSpriteAt(tile.tileX, tile.tileY);
-    this.collidersDirty = true;
+    this.removePlaced(tile.tileX, tile.tileY);
     this.soundSystem.play('/sfx/manually-added/world/wire-cut.wav');
     return true;
+  }
+
+  /** Key a placed object is tracked under in `armingTimers`. */
+  private tileKey(tileX: number, tileY: number): string {
+    return `${tileX},${tileY}`;
+  }
+
+  /**
+   * Deletes a placed object from the store and the world. Every removal path — pickup,
+   * wire cutting, a cook-off, a bullet, a charge going off — goes through here, so a
+   * charge's arming timer can't outlive the charge it belongs to.
+   */
+  private removePlaced(tileX: number, tileY: number) {
+    gameStore.getState().removeObject(this.currentMapId, tileX, tileY);
+    this.removeSpriteAt(tileX, tileY);
+    this.armingTimers.delete(this.tileKey(tileX, tileY));
+    this.collidersDirty = true;
   }
 
   private getAdjacentBarbwireTile(): { tileX: number; tileY: number } | null {
@@ -195,9 +259,7 @@ export class PlacingSystem {
       const dy = cy - y;
       if (Math.sqrt(dx * dx + dy * dy) > radius) continue;
 
-      gameStore.getState().removeObject(this.currentMapId, obj.tileX, obj.tileY);
-      this.removeSpriteAt(obj.tileX, obj.tileY);
-      this.collidersDirty = true;
+      this.removePlaced(obj.tileX, obj.tileY);
 
       blasts.push({
         x: cx,
@@ -215,7 +277,7 @@ export class PlacingSystem {
    * owes. Only containers declaring `_shootable` respond, so gunfire still passes through a
    * fuel can without setting it off.
    *
-   * The hit box is the same `_placedThrowableHitbox` a grenade bumps against — one declared
+   * The hit box is the same `_placedHitbox` collider a grenade bumps against — one declared
    * size for "the part of this object something can strike", rather than a second number
    * that could drift from it. Claiming removes it immediately, exactly like a cook-off, so
    * a burst of fire can't detonate the same tank twice.
@@ -225,14 +287,12 @@ export class PlacingSystem {
       const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
       if (!meta?._shootable || !meta._chainBlastRadius) continue;
 
-      const size = meta._placedThrowableHitbox ?? TILE_SIZE;
+      const size = meta._placedHitbox ?? TILE_SIZE;
       const left = obj.tileX * TILE_SIZE + (TILE_SIZE - size) / 2;
       const top = obj.tileY * TILE_SIZE + (TILE_SIZE - size) / 2;
       if (x < left || x > left + size || y < top || y > top + size) continue;
 
-      gameStore.getState().removeObject(this.currentMapId, obj.tileX, obj.tileY);
-      this.removeSpriteAt(obj.tileX, obj.tileY);
-      this.collidersDirty = true;
+      this.removePlaced(obj.tileX, obj.tileY);
 
       return {
         x: obj.tileX * TILE_SIZE + TILE_SIZE / 2,
@@ -267,23 +327,29 @@ export class PlacingSystem {
     this.placingActive = false;
     this.collidersDirty = true;
     this.cachedColliders = [];
+    // Arming state belongs to the objects that just left the world; a charge that survives
+    // in the save reads as armed when the map is re-entered.
+    this.armingTimers.clear();
   }
 
   /**
-   * One solid box per placed object that declares `_placedSolid`; rebuilt only after a
-   * placement or pickup. Objects without it contribute no collider at all, so a fuel can
-   * doesn't stop bullets, throwables, or bodies.
+   * One solid box per placed object that declares `_placedSolid`, sized by `_placedHitbox`
+   * and centered on its tile; rebuilt only after a placement or pickup. Objects without it
+   * contribute no collider at all.
    */
   getColliders(): AABB[] {
     if (!this.collidersDirty) return this.cachedColliders;
     const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId)
       .filter((obj) => ITEM_REGISTRY[obj.itemId]?.metadata?._placedSolid);
-    this.cachedColliders = objects.map((obj) => ({
-      x: obj.tileX * TILE_SIZE,
-      y: obj.tileY * TILE_SIZE,
-      width: TILE_SIZE,
-      height: TILE_SIZE,
-    }));
+    this.cachedColliders = objects.map((obj) => {
+      const size = ITEM_REGISTRY[obj.itemId]?.metadata?._placedHitbox ?? TILE_SIZE;
+      return {
+        x: obj.tileX * TILE_SIZE + (TILE_SIZE - size) / 2,
+        y: obj.tileY * TILE_SIZE + (TILE_SIZE - size) / 2,
+        width: size,
+        height: size,
+      };
+    });
     this.collidersDirty = false;
     return this.cachedColliders;
   }
@@ -324,36 +390,16 @@ export class PlacingSystem {
   }
 
   /**
-   * Colliders as a *thrown object* sees them: everything solid, plus the small
-   * `_placedThrowableHitbox` box of things that only stop throwables. Not cached — this is
-   * queried a handful of times per throw rather than every frame like `getColliders`.
-   */
-  getThrowableColliders(): AABB[] {
-    const boxes = [...this.getColliders()];
-
-    for (const obj of gameStore.getState().getPlacedObjectsForMap(this.currentMapId)) {
-      const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
-      const size = meta?._placedThrowableHitbox;
-      // Anything already solid contributed a full-tile box above.
-      if (!size || meta?._placedSolid) continue;
-      boxes.push({
-        x: obj.tileX * TILE_SIZE + (TILE_SIZE - size) / 2,
-        y: obj.tileY * TILE_SIZE + (TILE_SIZE - size) / 2,
-        width: size,
-        height: size,
-      });
-    }
-
-    return boxes;
-  }
-
-  /**
    * Ticks proximity damage, then drives placement mode. Mode is opened by
    * `tryEnterBuildMode` and force-exited if combat starts, so the player can't build
    * while under attack.
    */
   update(dt: number) {
     this.tickDamage(dt);
+    this.tickProximityCharges(dt);
+    // Cheap while off (the early return), and keeps the outlines following placements,
+    // pickups, and cook-offs without each of those having to redraw.
+    if (debugRuntime.overlayEnabled) this.drawDebugColliders();
 
     if (!this.placingActive) return;
 
@@ -540,6 +586,11 @@ export class PlacingSystem {
     this.createSprite(tileX, tileY, equipped);
     this.collidersDirty = true;
     this.soundSystem.play(PLACE_SOUND);
+
+    // A proximity charge starts inert so the player can walk out of its own blast; only a
+    // charge placed this session arms, because one loaded from a save was armed long ago.
+    const armDelay = ITEM_REGISTRY[equipped]?.metadata?._armDelay;
+    if (armDelay) this.armingTimers.set(this.tileKey(tileX, tileY), armDelay);
   }
 
   /**
@@ -557,9 +608,7 @@ export class PlacingSystem {
       return;
     }
 
-    gameStore.getState().removeObject(this.currentMapId, tileX, tileY);
-    this.removeSpriteAt(tileX, tileY);
-    this.collidersDirty = true;
+    this.removePlaced(tileX, tileY);
     this.soundSystem.play(PLACE_SOUND);
 
     const state = gameStore.getState();
@@ -635,6 +684,80 @@ export class PlacingSystem {
 
     this.highlight.x = tileX * TILE_SIZE;
     this.highlight.y = tileY * TILE_SIZE;
+  }
+
+  /**
+   * Arms placed proximity charges, then detonates any that the player or an awake enemy has
+   * walked into. The blast is the object's own `_chainBlastRadius` / `_chainBlastDamage`, so
+   * a charge going off by itself and the same charge cooking off inside someone else's blast
+   * are the same explosion, fired through `ThrowableSystem.detonateAt`.
+   *
+   * The charge is removed before the blast is fired, the same "detonates once" ordering
+   * `detonateInBlast` relies on — the sweep that blast triggers can't find it again.
+   */
+  private tickProximityCharges(dt: number) {
+    if (!this.throwableSystem) return;
+
+    for (const obj of gameStore.getState().getPlacedObjectsForMap(this.currentMapId)) {
+      const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
+      if (!meta?._placedTriggerRadius || !meta._chainBlastRadius) continue;
+
+      const key = this.tileKey(obj.tileX, obj.tileY);
+      const arming = this.armingTimers.get(key);
+      if (arming !== undefined) {
+        const remaining = arming - dt;
+        if (remaining > 0) {
+          this.armingTimers.set(key, remaining);
+          this.blinkArming(obj.tileX, obj.tileY, remaining);
+          continue;
+        }
+        this.armingTimers.delete(key);
+        this.setSpriteAlpha(obj.tileX, obj.tileY, 1);
+      }
+
+      const cx = obj.tileX * TILE_SIZE + TILE_SIZE / 2;
+      const cy = obj.tileY * TILE_SIZE + TILE_SIZE / 2;
+      const triggerRadius = meta._placedTriggerRadius * TILE_SIZE;
+      if (!this.isSomethingWithin(cx, cy, triggerRadius)) continue;
+
+      this.removePlaced(obj.tileX, obj.tileY);
+      this.throwableSystem.detonateAt(
+        cx, cy,
+        meta._chainBlastRadius * TILE_SIZE,
+        meta._chainBlastDamage ?? 0,
+      );
+      // One detonation per frame: the blast just resolved damage against enemy indices, and
+      // the object list this loop is walking is now stale.
+      return;
+    }
+  }
+
+  /** Whether the player or any awake enemy is inside `radius` of a point. */
+  private isSomethingWithin(x: number, y: number, radius: number): boolean {
+    const radiusSq = radius * radius;
+    const pdx = player.centerX - x;
+    const pdy = player.centerY - y;
+    if (pdx * pdx + pdy * pdy <= radiusSq) return true;
+
+    for (const enemy of this.enemySystem?.getEnemies() ?? []) {
+      if (enemy.state === EnemyState.SPAWNING) continue;
+      const edx = enemy.centerX - x;
+      const edy = enemy.centerY - y;
+      if (edx * edx + edy * edy <= radiusSq) return true;
+    }
+    return false;
+  }
+
+  /** Pulses an arming charge's sprite so the player can see it isn't live yet. */
+  private blinkArming(tileX: number, tileY: number, remaining: number) {
+    const alpha = Math.sin(remaining * ARMING_BLINK_RATE) > 0 ? 1 : ARMING_BLINK_DIM_ALPHA;
+    this.setSpriteAlpha(tileX, tileY, alpha);
+  }
+
+  private setSpriteAlpha(tileX: number, tileY: number, alpha: number) {
+    const label = `placed_${tileX}_${tileY}`;
+    const sprite = this.sprites.find((s) => s.label === label);
+    if (sprite) sprite.alpha = alpha;
   }
 
   /**

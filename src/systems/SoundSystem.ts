@@ -47,8 +47,14 @@ export class SoundSystem {
     this.debugPlay(howl, path);
   }
 
-  /** Plays a sound attenuated by its distance from the player. Out-of-range is silent. */
-  playAt(path: string | null, worldX: number, worldY: number) {
+  /**
+   * Plays a sound attenuated by its distance from the player. Out-of-range is silent.
+   *
+   * `pitchVariation` re-pitches each playback by ±that fraction (0.1 = ±10%), so a sound
+   * fired repeatedly — an explosion, a gunshot — doesn't read as the same sample on loop.
+   * It's Howler's per-instance playback rate, so it shifts speed with pitch; keep it small.
+   */
+  playAt(path: string | null, worldX: number, worldY: number, pitchVariation = 0) {
     if (!path || !this.unlocked) return;
     const volume = this.volumeAt(worldX, worldY);
     if (volume === null) return;
@@ -56,6 +62,7 @@ export class SoundSystem {
     const howl = this.getOrLoad(path);
     const id = howl.play();
     howl.volume(volume, id);
+    if (pitchVariation > 0) howl.rate(1 + (Math.random() * 2 - 1) * pitchVariation, id);
     this.debugPlay(howl, path);
   }
 

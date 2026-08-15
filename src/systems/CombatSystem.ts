@@ -22,17 +22,17 @@ import { debugRuntime, TILE_SIZE } from '../constants';
 import { angleFromDirection, Direction } from '../entities/Direction';
 import { Enemy, EnemyState } from '../entities/Enemy';
 import { ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../entities/ItemRegistry';
-import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
+import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
 import type { AnimationSystem } from './AnimationSystem';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
-import { breakCamouflage, updateCamouflage } from './PlayerCamouflage';
 import { InteractableSystem } from './InteractableSystem';
 import type { ItemSystem } from './ItemSystem';
 import { KillShotIndicator } from './KillShotIndicator';
 import { MapSystem } from './MapSystem';
+import { breakCamouflage, updateCamouflage } from './PlayerCamouflage';
 import { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from './SoundSystem';
 import { ThrowableSystem } from './ThrowableSystem';
@@ -56,8 +56,12 @@ const DEFAULT_THROWABLE_COOLDOWN = 1.0;
 /** Fallback throw distance (tiles) for a throwable with no declared range. */
 const DEFAULT_THROW_RANGE_TILES = 5;
 
-/** Arc (degrees) that an un-aimed throw is randomly deflected within. */
-const THROW_SPREAD_DEGREES = 100;
+/**
+ * Full width (degrees) of the cone an un-aimed throw scatters within, centered on the
+ * player's facing — so the deflection is ±half this. Tightening it makes a blind throw
+ * land closer to where the player is looking.
+ */
+const THROW_SPREAD_DEGREES = 60;
 
 /** Arc (degrees) that an un-aimed shot is randomly deflected within, around the player's facing. */
 const BLIND_FIRE_SPREAD_DEGREES = 60;
@@ -381,8 +385,7 @@ export class CombatSystem {
   }
 
   /**
-   * Consumes one throwable and hands it to ThrowableSystem. C4 is placed at the
-   * player's feet rather than thrown, so it skips target resolution.
+   * Consumes one throwable and hands it to ThrowableSystem.
    */
   private performThrowableAttack(itemId: string, def: typeof ITEM_REGISTRY[string]) {
     if (!this.throwableSystem) return;
@@ -407,11 +410,6 @@ export class CombatSystem {
     const playerCY = player.centerY;
 
     const throwType = meta._throwType;
-
-    if (throwType === ThrowType.C4) {
-      this.throwableSystem.placeC4(playerCX, playerCY, { ...meta, _sprite: def.sprite });
-      return;
-    }
 
     const target = this.getThrowTarget(playerCX, playerCY, meta._throwRange ?? DEFAULT_THROW_RANGE_TILES);
     const enrichedMeta = { ...meta, _sprite: def.sprite };
@@ -515,10 +513,6 @@ export class CombatSystem {
     }
 
     if (weaponType === WeaponType.THROWABLE) {
-      // C4 is placed at the player's feet rather than aimed, so it has no target.
-      if (meta!._throwType === ThrowType.C4) {
-        return { radius: 0, requireLineOfSight: false };
-      }
       const throwTiles = meta!._throwRange ?? DEFAULT_THROW_RANGE_TILES;
       return {
         radius: Math.min(DEFAULT_DETECTION_RADIUS, throwTiles * TILE_SIZE),
@@ -540,9 +534,8 @@ export class CombatSystem {
 
     const { radius, requireLineOfSight } = this.getEngagementRange();
 
-    // A zero radius (C4, which is placed rather than aimed) has no target, same as
-    // nothing being in range — pass null so swapping to it fades the reticle out
-    // instead of cutting it.
+    // A zero radius has no target, same as nothing being in range — pass null so the
+    // reticle fades out instead of being cut.
     let target: Enemy | null = null;
     if (radius > 0) {
       const playerCX = player.centerX;

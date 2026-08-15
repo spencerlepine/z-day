@@ -7,7 +7,15 @@
  * worldToScreen() converts world coordinates to screen-relative for rendering.
  * isVisible() performs frustum culling — returns whether a rect is within the viewport.
  */
-import { CAMERA_FOLLOW_SPEED, CAMERA_MAX_LAG, CAMERA_SHAKE_INTENSITY, CAMERA_SHAKE_DURATION, screenShakeEnabled } from '../constants';
+import {
+  CAMERA_FOLLOW_SPEED,
+  CAMERA_MAX_LAG,
+  CAMERA_SHAKE_INTENSITY,
+  CAMERA_SHAKE_DURATION,
+  CAMERA_SHAKE_MAX_DISTANCE,
+  screenShakeEnabled,
+} from '../constants';
+import { player } from '../entities/Player';
 
 export class Camera {
   x = 0;
@@ -55,11 +63,48 @@ export class Camera {
   }
 
   /**
-   * Trigger a camera shake. Any system can call this (explosions, boss attacks, etc.).
-   * Uses the global defaults from constants.ts; pass overrides for per-event tuning later.
+   * Trigger a camera shake at full strength, regardless of where the player is.
+   * Reserve this for events that are about the player rather than about a place;
+   * anything that happens *somewhere* in the world should use `shakeAt`.
    */
   shake(intensity: number = CAMERA_SHAKE_INTENSITY, duration: number = CAMERA_SHAKE_DURATION) {
     if (!screenShakeEnabled) return;
+    this.applyShake(intensity, duration);
+  }
+
+  /**
+   * Trigger a shake for something that happened at a world position — an explosion, a
+   * boss's ground smash. Intensity falls off linearly with the player's distance from
+   * the source and is fully suppressed past `CAMERA_SHAKE_MAX_DISTANCE`, the same way
+   * `SoundSystem.playAt` suppresses a sound you're too far away to hear. `intensity` is
+   * therefore the *maximum* — a hit at the player's feet — never exceeded.
+   */
+  shakeAt(
+    worldX: number,
+    worldY: number,
+    intensity: number = CAMERA_SHAKE_INTENSITY,
+    duration: number = CAMERA_SHAKE_DURATION,
+  ) {
+    if (!screenShakeEnabled) return;
+    const dx = player.centerX - worldX;
+    const dy = player.centerY - worldY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist >= CAMERA_SHAKE_MAX_DISTANCE) return;
+    this.applyShake(intensity * (1 - dist / CAMERA_SHAKE_MAX_DISTANCE), duration);
+  }
+
+  /**
+   * Shakes deliberately do **not** stack: two grenades landing together shake as hard as
+   * the nearer one alone, not twice as hard. A new shake restarts the effect only if it
+   * is at least as strong as what the current one has left to give, so a closer/bigger
+   * blast takes over mid-shake while a distant one can't cut a violent shake short.
+   */
+  private applyShake(intensity: number, duration: number) {
+    if (intensity <= 0) return;
+    if (this.shakeTimeRemaining > 0) {
+      const remaining = this.shakeIntensity * (this.shakeTimeRemaining / this.shakeDuration);
+      if (intensity < remaining) return;
+    }
     this.shakeIntensity = intensity;
     this.shakeDuration = duration;
     this.shakeTimeRemaining = duration;

@@ -85,6 +85,10 @@ export function setScreenShakeEnabled(enabled: boolean) { screenShakeEnabled = e
 // Intensity is the max displacement in world units; duration is in seconds.
 export const CAMERA_SHAKE_INTENSITY = 3;
 export const CAMERA_SHAKE_DURATION = 0.3;
+// Range beyond which a positional shake is fully suppressed. Mirrors the audio
+// falloff in SOUND_CONFIG.maxHearingDistance so a blast you can't hear can't rock
+// the screen either — intensity scales linearly to zero at this distance.
+export const CAMERA_SHAKE_MAX_DISTANCE = 10 * TILE_SIZE;
 
 /**
  * Looping-music playback tuning, shared by the in-game MusicSystem and the

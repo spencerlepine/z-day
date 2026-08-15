@@ -326,7 +326,7 @@ async function bootGame() {
   combatSystem.setPlayerSystem(playerSystem);
   combatSystem.setInteractableSystem(interactableSystem);
 
-  const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, enemySystem, soundSystem, animationSystem);
+  const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, collisionWorld, enemySystem, soundSystem, animationSystem);
   throwableSystem.setEffectsLayer(effectsLayer);
   await throwableSystem.init();
   combatSystem.setThrowableSystem(throwableSystem);
@@ -337,6 +337,7 @@ async function bootGame() {
   throwableSystem.setCamera(camera);
   // Lets a blast cook off placed fuel cans, which chain into further blasts.
   throwableSystem.setPlacingSystem(placingSystem);
+  placingSystem.setThrowableSystem(throwableSystem);
   enemySystem.setBloodSystem(bloodSystem);
   enemySystem.setThrowableSystem(throwableSystem);
   placingSystem.setBloodSystem(bloodSystem);

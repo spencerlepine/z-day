@@ -1143,6 +1143,7 @@ export class InventoryMenu {
         font-size: 9px;
         color: #fff;
         text-shadow: 1px 1px 0 #000;
+        z-index: 4;
       }
       .equipped-overlay {
         position: absolute;
@@ -1151,8 +1152,9 @@ export class InventoryMenu {
         pointer-events: none;
         z-index: 1;
       }
-      /* Select mode: the grid is frozen, so it dims and desaturates out of the way. */
-      .inv-grid-panel.disabled {
+      /* Select mode: the grid is frozen, so it dims and desaturates out of the way.
+         The cursor cell stays full color so the pending item remains readable. */
+      .inv-grid-panel.disabled .inv-cell:not(.cursor) {
         opacity: 0.35;
         filter: grayscale(1);
       }

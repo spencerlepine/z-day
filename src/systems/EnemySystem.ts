@@ -738,7 +738,7 @@ export class EnemySystem {
 
       case AbilityKind.GROUND_SMASH: {
         this.soundSystem.playAt(ability.sound ?? enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
-        if (ability.shakesCamera !== false) this.camera.shake();
+        if (ability.shakesCamera !== false) this.camera.shakeAt(enemy.centerX, enemy.centerY);
         this.dustSystem?.spawn(enemy.centerX, enemy.centerY + enemy.hitboxH / 2);
 
         // Linear falloff from the centre, so backing off during the windup reduces the hit

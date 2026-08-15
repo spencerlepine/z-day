@@ -249,7 +249,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
         holdAtRange: true,
         maxUses: 99,
         accuracyRadius: 1.5,
-        throwSpeed: 5,
+        // Deliberately a little slower than the player's throw — the lob stays readable
+        // enough to break line of sight or roll away from.
+        throwSpeed: 12,
         fuseTimer: 1.5,
         blastRadius: 2.0,
         damage: 30,

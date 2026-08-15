@@ -19,7 +19,6 @@ export enum WeaponType {
 export enum ThrowType {
   GRENADE = 'grenade',
   MOLOTOV = 'molotov',
-  C4 = 'c4',
   /**
    * Not thrown: a placed container cooking off inside someone else's blast. It reuses the
    * throwable entity so the damage sweep, camera shake, and explosion animation stay one
@@ -48,6 +47,7 @@ export enum ItemId {
   DEAGLE_LEGENDARY = 'deagleLegendary',
   DEAGLE_EPIC = 'deagleEpic',
   GRENADE = 'grenade',
+  DYNAMITE = 'dynamite',
   MOLOTOV = 'molotov',
   DOOR_KEY = 'doorKey',
   FUEL_CAN = 'fuelCan',
@@ -169,8 +169,6 @@ export interface ItemMetadata {
   _throwSpeed?: number;
   _blastRadius?: number;
   _fuseTimer?: number;
-  /** Seconds a placed C4 charge waits before it can detonate. */
-  _armDelay?: number;
   _burnRadius?: number;
   _burnDuration?: number;
   _burnTickRate?: number;
@@ -216,8 +214,8 @@ export interface ItemMetadata {
    */
   _retrievable?: boolean;
   /**
-   * A placed instance blocks movement. Absent means everything passes straight through —
-   * a fuel can is scenery you can walk over and shoot across, barbwire is not.
+   * A placed instance contributes a collider to `CollisionWorld`. Absent means everything
+   * passes straight through. Sized by `_placedHitbox`.
    */
   _placedSolid?: boolean;
   /**
@@ -226,12 +224,14 @@ export interface ItemMetadata {
    */
   _placedContactDamage?: number;
   /**
-   * Size (px) of a box, centered on the placed tile, that *throwables only* stop against —
-   * a grenade or molotov hits the can and lands beside it instead of sliding underneath.
-   * Kept separate from `_placedSolid` on purpose: this box is invisible to movement,
-   * pathfinding, and gunfire, so a fuel can is still walked over and shot through.
+   * Size (px) of the `_placedSolid` collider, centered on the placed tile. Absent means the
+   * full tile (barbwire). A small box is how a fuel can behaves like a wall's sub-tile
+   * collider: a grenade comes to rest against it rather than sliding underneath, and a body
+   * bumps its edge instead of the whole tile. Because it's a normal collider, throwables and
+   * line-of-sight pick it up for free — bullets are the deliberate exception, since hitscan
+   * tests tiles only and shootable containers are triggered by `claimShootableAt`.
    */
-  _placedThrowableHitbox?: number;
+  _placedHitbox?: number;
   /**
    * Presence makes a placed instance cook off when caught in any blast — the container is
    * consumed and detonates with this radius (tiles) and `_chainBlastDamage`. This is the
@@ -249,6 +249,18 @@ export interface ItemMetadata {
    * a propane tank you can snipe and a fuel can you can't.
    */
   _shootable?: boolean;
+  /**
+   * A placed instance detonates on its own — with the `_chainBlastRadius` blast every
+   * container shares — as soon as the player or an awake enemy comes within this many
+   * tiles of it. Absent means the placement only goes off when something else sets it
+   * off, which is the difference between a C4 charge and a fuel can.
+   */
+  _placedTriggerRadius?: number;
+  /**
+   * Seconds a `_placedTriggerRadius` placement stays inert after being placed, so the
+   * player can walk clear of their own charge. Absent means it is live immediately.
+   */
+  _armDelay?: number;
   _fuelCost?: number;
 }
 
@@ -506,7 +518,22 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 99, // TODO-DEV-TESTING
-    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 15, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.DYNAMITE]: {
+    id: ItemId.DYNAMITE,
+    name: 'Dynamite',
+    description: 'A taped bundle of dynamite sticks. Twice the bang of a grenade, and a fuse that makes you live with it.',
+    sprite: 'dynamite',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // Mechanically a grenade — thrown, then a fuse, then a blast — so it declares
+    // ThrowType.GRENADE rather than a type of its own, and shares the whoosh, blast sound
+    // and explosion animation. Only the numbers differ: a bigger, harder-hitting blast,
+    // bought with a longer fuse, a shorter throw and a slower re-throw.
+    metadata: { _rarity: Rarity.EPIC, attackStat: 110, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.6, _blastRadius: 3.0, _fuseTimer: 2.2, _throwRange: 4, _throwSpeed: 13 },
   },
   [ItemId.MOLOTOV]: {
     id: ItemId.MOLOTOV,
@@ -517,7 +544,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 99, // TODO-DEV-TESTING
-    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 6, _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 15, _migrationStatus: 'imageCreated' },
   },
   [ItemId.DOOR_KEY]: {
     id: ItemId.DOOR_KEY,
@@ -545,9 +572,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 10,
     metadata: {
       _placeable: true, _retrievable: true,
-      // No _placedSolid: movement and gunfire pass straight through. Throwables do get a
-      // small box to bump against, so a grenade lands beside the can rather than under it.
-      _placedThrowableHitbox: 8,
+      // A small collider rather than a full tile, so the can reads as an object you bump
+      // and a grenade lands beside it rather than under it.
+      _placedSolid: true, _placedHitbox: 8,
       _chainBlastRadius: 4.0, _chainBlastDamage: 120,
       _migrationStatus: 'imageCreated',
     },
@@ -566,7 +593,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       // Everything the fuel can has, plus a bullet trigger — the tank is the version you
       // can set off from across the room instead of having to throw something at it.
       _placeable: true, _retrievable: true,
-      _placedThrowableHitbox: 8,
+      _placedSolid: true, _placedHitbox: 8,
       _shootable: true,
       _chainBlastRadius: 5.0, _chainBlastDamage: 150,
       _migrationStatus: 'imageCreated',
@@ -586,13 +613,26 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   [ItemId.C4]: {
     id: ItemId.C4,
     name: 'C4',
-    description: 'Military-grade plastic explosive. Place and detonate remotely.',
+    description: 'Military-grade plastic explosive. Place it, back off, and let something walk into it.',
     sprite: 'c4',
     droppable: true,
     consumable: false,
     stackable: true,
     maxStack: 15,
-    metadata: { _rarity: Rarity.LEGENDARY, attackStat: 200, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.C4, attackCooldown: 1.0, _blastRadius: 2.5, _armDelay: 1.0, _throwRange: 0, _throwSpeed: 0, _migrationStatus: 'imageCreated' },
+    metadata: {
+      _rarity: Rarity.LEGENDARY,
+      // Placed from build mode like barbwire, but it is a bomb, not a wall: the charge
+      // arms a moment after being set down and then goes off on proximity. Not
+      // retrievable — once armed, a charge is committed.
+      _placeable: true,
+      _placedSolid: true, _placedHitbox: 8,
+      _armDelay: 1.0, _placedTriggerRadius: 0.4,
+      // The same cook-off hook every placed explosive uses, so C4 caught in another blast
+      // (or shot) detonates through exactly one code path.
+      _shootable: true,
+      _chainBlastRadius: 2.5, _chainBlastDamage: 200,
+      _migrationStatus: 'imageCreated',
+    },
   },
   [ItemId.CHOCOLATE]: {
     id: ItemId.CHOCOLATE,

@@ -1,8 +1,8 @@
 import { onInputSourceChange } from '../components/Input';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
-import { ScreenId } from './ScreenManager';
-import { injectSharedUIStyles } from './ui-styles';
+import { ScreenId, screenManager } from './ScreenManager';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
 
 /**
  * PauseUI — overlay shown while the game is paused.
@@ -15,6 +15,7 @@ import { injectSharedUIStyles } from './ui-styles';
 /** Action chosen from the pause menu; handled by the game loop in index.ts. */
 export enum PauseAction {
   RESUME = 'resume',
+  GUIDE = 'guide',
   SETTINGS = 'settings',
   QUIT = 'quit',
 }
@@ -30,6 +31,8 @@ export class PauseUI implements Screen {
     injectSharedUIStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'pause-overlay';
+    // Shared screen fade-in — see .ui-screen in ui-styles.ts.
+    this.overlay.classList.add('ui-screen');
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
@@ -42,6 +45,9 @@ export class PauseUI implements Screen {
   show() {
     this.render();
     this.overlay.style.display = 'flex';
+    // index.ts shows the pause menu directly rather than through the manager, so no screen
+    // transition runs to publish the hint for us.
+    screenManager.setKeyHintsFor(ScreenId.PAUSE);
     this.attachNav();
     // Hints are baked in by render(), so switching keyboard↔controller while the menu is
     // open needs an explicit rebuild; the cursor is carried across it.
@@ -60,6 +66,7 @@ export class PauseUI implements Screen {
     this.nav.detach();
     this.unsubSource?.();
     this.unsubSource = null;
+    screenManager.setKeyHintsFor(null);
     this.overlay.style.display = 'none';
   }
 
@@ -67,9 +74,11 @@ export class PauseUI implements Screen {
     this.overlay.innerHTML = `
       <div class="pause-content">
         <div class="pause-box ui-panel--solid">
-          <button class="ui-btn" data-action="resume">Resume</button>
-          <button class="ui-btn" data-action="settings">Settings</button>
-          <button class="ui-btn" data-action="quit">Quit</button>
+          <h2 class="section-title">Paused</h2>
+          ${menuEntryHtml({ label: 'Resume', data: { action: PauseAction.RESUME }, variant: ButtonVariant.CONFIRM })}
+          ${menuEntryHtml({ label: 'How to Play', data: { action: PauseAction.GUIDE } })}
+          ${menuEntryHtml({ label: 'Settings', data: { action: PauseAction.SETTINGS } })}
+          ${menuEntryHtml({ label: 'Quit', data: { action: PauseAction.QUIT }, variant: ButtonVariant.DANGER })}
         </div>
       </div>
     `;
@@ -88,13 +97,13 @@ export class PauseUI implements Screen {
       #pause-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.88);
+        background: rgba(7, 8, 4, 0.9);
         z-index: 300;
         display: flex;
         align-items: center;
         justify-content: center;
         font-family: var(--font-game);
-        color: #ddd;
+        color: var(--ui-text);
       }
       .pause-content {
         display: flex;
@@ -106,9 +115,15 @@ export class PauseUI implements Screen {
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 8px;
-        padding: 12px 16px;
+        gap: 6px;
+        padding: 10px 12px;
         min-width: 200px;
+      }
+      /* Centered over the stack it heads, and tighter than the default section title —
+         this is a small overlay panel, not a full console section. */
+      .pause-box .section-title {
+        padding: 2px 0 8px;
+        text-align: center;
       }
     `;
     document.head.appendChild(style);

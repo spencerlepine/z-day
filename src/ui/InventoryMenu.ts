@@ -29,14 +29,23 @@
  */
 import { Action, getKeyForAction, Input } from '../components/Input';
 import { debugRuntime } from '../constants';
-import { EquipType, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/ItemRegistry';
+import { EquipType, ITEM_REGISTRY, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../state/gameStore';
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
+import { globalKeyHint, HintSource } from './GlobalKeyHintHUD';
 import { showHealPopup, showWarningPopup } from './HudSlotBar';
 import { MapMenu } from './MapMenu';
-import { injectSharedUIStyles, UI_THEME } from './ui-styles';
+import { portraitForArmor } from './player-portrait';
+import {
+  injectSharedUIStyles,
+  keycapHtml,
+  KeycapPlacement,
+  UI_BG_TILE,
+  UI_BG_TILE_PROPS,
+  UI_THEME,
+} from './ui-styles';
 
 /** Grid width in cells. Arrow-right wraps within a row, so reaching lower rows needs down. */
 const GRID_COLS = 5;
@@ -77,15 +86,6 @@ const PAGE_SCROLL_SOUND = '/sfx/ui/page-scroll.wav';
  */
 const MAP_OPEN_SOUND = '/sfx/ui/map-open.wav';
 const MAP_CLOSE_SOUND = '/sfx/ui/map-close.wav';
-
-/** Full-body portraits keyed by equipped armor; `null` key is the unarmored default. */
-const PORTRAIT_SPRITES: Record<string, string> = {
-  [ItemId.BODY_ARMOR]: '/sprites/ui/player-portrait/body-armor.png',
-  [ItemId.CHEM_SUIT]: '/sprites/ui/player-portrait/chem-suit.png',
-  [ItemId.GHILLIE_SUIT]: '/sprites/ui/player-portrait/ghille-suit.png',
-};
-
-const DEFAULT_PORTRAIT_SPRITE = '/sprites/ui/player-portrait/default.png';
 
 /** Upper bounds used to scale the stat bars into a 0-100% fill. */
 const STAT_BAR_MAX = {
@@ -159,14 +159,18 @@ const FRAME_WIDTH_PX =
  */
 const MAP_PANEL_HEIGHT_PX = GRID_PANEL_HEIGHT_PX + CONTENT_GAP_PX + CELL_SIZE_PX;
 
-/** Rarity tier colors for the item detail panel. */
+/*
+ * Rarity tier colors for the item detail panel. Desaturated from the usual
+ * purple/gold/blue so they sit inside the muted palette while keeping the tier order
+ * players already recognise.
+ */
 const RARITY_TEXT_COLORS: Record<string, string> = {
-  [Rarity.EPIC]: '#a855f7',
-  [Rarity.LEGENDARY]: '#ffd700',
-  [Rarity.RARE]: '#4488ff',
+  [Rarity.EPIC]: '#8b7bb0',
+  [Rarity.LEGENDARY]: '#c3a34e',
+  [Rarity.RARE]: '#6d8ba8',
 };
 
-const DEFAULT_RARITY_TEXT_COLOR = '#aaa';
+const DEFAULT_RARITY_TEXT_COLOR = UI_THEME.textMuted;
 
 /** Sound used when a consumable declares none of its own. */
 const DEFAULT_CONSUME_SOUND = '/sfx/items/bottle-drink.wav';
@@ -276,6 +280,8 @@ export class InventoryMenu {
   close() {
     this.isOpen = false;
     this.exitSelectMode();
+    // Closing doesn't re-render, so the strip has to be released explicitly.
+    this.syncGlobalKeyHint();
     this.overlay.style.display = 'none';
   }
 
@@ -290,6 +296,21 @@ export class InventoryMenu {
     debugRuntime.log('[DEBUG] inventory select mode: cancelled');
     this.render();
     return true;
+  }
+
+  /**
+   * Claims the global hint strip while the menu is open. Every render passes through here,
+   * so the strip can't disagree with the state that's on screen.
+   *
+   * Select mode releases it: the whole strip would be wrong there — Back means "cancel the
+   * slot pick", not "close the inventory" — and the in-panel action hints already spell out
+   * both keys for that mode, so a second, contradictory prompt is worse than none.
+   */
+  private syncGlobalKeyHint() {
+    const hints = this.isOpen && !this.selectMode
+      ? [{ action: Action.BACK, label: 'Close' }]
+      : null;
+    globalKeyHint.set(HintSource.INVENTORY, hints);
   }
 
   /** Leaves select mode, handing the cursor back to the grid. */
@@ -649,6 +670,7 @@ export class InventoryMenu {
 
   /** Rebuilds the overlay for whichever tab is active. */
   private render() {
+    this.syncGlobalKeyHint();
     switch (this.tab) {
       case InventoryTab.PLAYER: this.renderPlayerTab(); return;
       case InventoryTab.MAP: this.renderMapTab(); return;
@@ -678,13 +700,22 @@ export class InventoryMenu {
     this.mapPanel.paint(this.overlay);
   }
 
-  /** The tab strip, highlighting the active tab. Widths follow the tab count. */
+  /**
+   * The tab strip, highlighting the active tab. Widths follow the tab count.
+   *
+   * The Q/E keycaps hang off the two ends, overlapping the outermost tabs in the direction
+   * each key travels — they are the strip's only affordance, since Q/E do nothing else in
+   * this menu and the tabs aren't clickable. Unlike a menu entry's cap these are always
+   * visible: the keys are live on every tab, not just a selected one.
+   */
   private renderTabBar(): string {
     const tabs = TABS.map(({ tab, label }) => {
-      const cls = 'inv-tab' + (tab === this.tab ? ' active' : '');
+      const cls = 'inv-tab ui-corner-marks' + (tab === this.tab ? ' active' : '');
       return `<div class="${cls}" style="width:${(100 / TABS.length).toFixed(4)}%">${label}</div>`;
     }).join('');
-    return `<div class="inv-tab-bar">${tabs}</div>`;
+    const scrollLeft = keycapHtml(Action.SLOT_LEFT, { placement: KeycapPlacement.EDGE_LEFT, small: true });
+    const scrollRight = keycapHtml(Action.SLOT_RIGHT, { placement: KeycapPlacement.EDGE_RIGHT, small: true });
+    return `<div class="inv-tab-bar">${tabs}${scrollLeft}${scrollRight}</div>`;
   }
 
   /**
@@ -695,7 +726,7 @@ export class InventoryMenu {
     const state = gameStore.getState();
     const { equippedArmor } = state;
 
-    const portrait = (equippedArmor && PORTRAIT_SPRITES[equippedArmor]) ?? DEFAULT_PORTRAIT_SPRITE;
+    const portrait = portraitForArmor(equippedArmor);
     const speed = state.getPlayerSpeed();
     const strength = state.getEquippedDamage();
     const healthPct = Math.max(0, Math.min(100, (state.health / state.maxHealth) * 100));
@@ -752,9 +783,9 @@ export class InventoryMenu {
             <div class="inv-right">
               <div class="inv-stats">
                 <div class="detail-name">Rambo</div>
-                ${bar('HP', state.health, healthPct, '#c0392b', state.getArmorMultiplier(StatMultiplier.HEALTH))}
-                ${bar('Attack', strength, (strength / STAT_BAR_MAX.strength) * 100, '#d68910', state.getArmorMultiplier(StatMultiplier.ATTACK))}
-                ${bar('Speed', speed, (speed / STAT_BAR_MAX.speed) * 100, '#2e86c1', state.getArmorMultiplier(StatMultiplier.SPEED))}
+                ${bar('HP', state.health, healthPct, UI_THEME.health, state.getArmorMultiplier(StatMultiplier.HEALTH))}
+                ${bar('Attack', strength, (strength / STAT_BAR_MAX.strength) * 100, UI_THEME.damage, state.getArmorMultiplier(StatMultiplier.ATTACK))}
+                ${bar('Speed', speed, (speed / STAT_BAR_MAX.speed) * 100, UI_THEME.textAccent, state.getArmorMultiplier(StatMultiplier.SPEED))}
               </div>
             </div>
             ${gearHints}
@@ -961,14 +992,13 @@ export class InventoryMenu {
     return this.hintList([...lines, ...this.globalHintLines()]);
   }
 
-  /** The hints that hold on both tabs: tab switching and closing the menu. */
+  /**
+   * The hints that hold on every tab. Tab switching isn't among them: the Q/E keycaps on
+   * the tab strip say it in place, right next to the tabs they move between, so a text
+   * line would repeat what the strip already shows.
+   */
   private globalHintLines(): string[] {
-    const scrollLeft = getKeyForAction(Action.SLOT_LEFT);
-    const scrollRight = getKeyForAction(Action.SLOT_RIGHT);
-    return [
-      `[${scrollLeft}/${scrollRight}] Scroll`,
-      `[${getKeyForAction(Action.BACK)}] Close`,
-    ];
+    return [`[${getKeyForAction(Action.BACK)}] Close`];
   }
 
   /**
@@ -988,7 +1018,7 @@ export class InventoryMenu {
       #inventory-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.85);
+        background: rgba(7, 8, 4, 0.9);
         z-index: 200;
         display: flex;
         flex-direction: column;
@@ -996,7 +1026,7 @@ export class InventoryMenu {
         justify-content: center;
         gap: 16px;
         font-family: var(--font-game);
-        color: #ddd;
+        color: var(--ui-text);
         image-rendering: pixelated;
       }
       .inv-content {
@@ -1031,12 +1061,11 @@ export class InventoryMenu {
         align-items: flex-start;
         height: ${GRID_PANEL_HEIGHT_PX}px;
         margin-left: ${COLUMN_GAP_PX}px;
-        background: #181818 url(/sprites/ui/tactical-background-tile.png) repeat;
-        background-size: 100px 100px;
-        image-rendering: pixelated;
-        border: 2px solid #1b1406;
-        outline: 3px solid #464030;
-        outline-offset: -2px;
+        background: var(--ui-panel) ${UI_BG_TILE};${UI_BG_TILE_PROPS}
+        border: 2px solid var(--ui-border-dark);
+        box-shadow:
+          inset 0 0 0 1px var(--ui-border),
+          inset 0 1px 0 var(--ui-border-light);
         padding: 2px;
       }
       .inv-bottom {
@@ -1048,38 +1077,56 @@ export class InventoryMenu {
        * Tab strip across the top of the frame, sharing the panel chrome so it reads as part
        * of the same window. Tab widths come from the tab count, not a hardcoded fraction.
        */
+      /* Relative so the Q/E keycaps position against the strip; they are absolute, so
+         they stay out of the flex flow and can't disturb the tab widths. */
       .inv-tab-bar {
+        position: relative;
         display: flex;
         flex-direction: row;
         align-self: stretch;
         width: 100%;
-        border: 2px solid ${UI_THEME.panelInnerBorder};
-        outline: 3px solid ${UI_THEME.panelBorderLight};
-        outline-offset: -2px;
-        background: ${UI_THEME.panelBg};
+        border: 2px solid var(--ui-border-dark);
+        box-shadow: inset 0 0 0 1px var(--ui-border);
+        background: var(--ui-panel-dark);
       }
+      /*
+       * Relative so the shared corner marks position against the tab. They are tucked
+       * *inside* it (a positive --corner-inset) because the tabs sit flush against each
+       * other — an outside frame would spill over its neighbours — and shortened to suit a
+       * control this small.
+       */
       .inv-tab {
+        position: relative;
+        --corner-inset: 2px;
+        --corner-arm: 6px;
         box-sizing: border-box;
         padding: 5px 0;
         text-align: center;
         font-size: 11px;
         letter-spacing: 1px;
-        color: ${UI_THEME.textMuted};
-        background: ${UI_THEME.panelBg};
+        text-transform: uppercase;
+        color: var(--ui-text-muted);
+        background: var(--ui-panel-dark);
         user-select: none;
       }
-      /* The active tab lifts out of the strip like a browser tab: lit fill and gold text. */
+      /* The active tab lifts out of the strip like a browser tab: lit fill and accent text. */
       .inv-tab.active {
-        color: ${UI_THEME.textGold};
-        background: ${UI_THEME.panelInner};
-        box-shadow: inset 0 2px 0 ${UI_THEME.panelBorderLight};
+        color: var(--ui-text-accent-light);
+        background: var(--ui-panel);
+        box-shadow: inset 0 2px 0 var(--ui-border-light);
       }
+      /* The tab strip is the menu's cursor, so the active tab carries the same corner
+         marks a selected button does. */
+      .inv-tab.active::before {
+        opacity: 1;
+      }
+      /* The grid recess — deliberately darker than any panel, so the matrix of cells inside
+         it reads as physically sunk into the console rather than laid on top of it. */
       .inv-grid-panel {
-        background: #1d1806;
-        border: 3px solid #1b1406;
-        outline: 3px solid #464030;
-        outline-offset: -2px;
-        padding: 2px;
+        background: ${UI_THEME.inventoryRecess};
+        border: 2px solid var(--ui-border-dark);
+        box-shadow: inset 0 0 0 1px var(--ui-inner-line);
+        padding: 3px;
       }
       .inv-grid {
         display: grid;
@@ -1095,15 +1142,34 @@ export class InventoryMenu {
         justify-content: center;
         position: relative;
         image-rendering: pixelated;
-        background-color: #1d1806;
+        background-color: ${UI_THEME.inventoryCellEmpty};
         background-image: url(/sprites/ui/inventory-slots.png);
         background-size: 200% 100%;
         background-position: 0% 0%;
         background-repeat: no-repeat;
       }
-      /* A cell beyond current capacity: no slot box, just the panel backdrop showing through. */
+      /*
+       * Fill hierarchy behind the slot art: an occupied cell reads a shade lighter than an
+       * empty one, hover lighter again, and the cursor cell lightest. That, not an
+       * alternating checkerboard, is what makes the matrix legible at a glance — a
+       * checkerboard would fight the item icons sitting on top of it.
+       *
+       * An empty cell is never transparent: the visible empty box is the whole point of a
+       * grid that shows the capacity a backpack bought you.
+       */
+      .inv-cell:has(.item-icon) {
+        background-color: ${UI_THEME.inventoryCell};
+      }
+      .inv-cell:hover {
+        background-color: ${UI_THEME.inventoryCellHover};
+      }
+      .inv-cell.cursor {
+        background-color: ${UI_THEME.inventoryCellSelected};
+      }
+      /* A cell beyond current capacity: no slot box, just the recess showing through. */
       .inv-cell-void {
         background-image: none;
+        background-color: transparent;
       }
       .item-icon {
         width: 28px;
@@ -1142,14 +1208,14 @@ export class InventoryMenu {
         bottom: 1px;
         right: 2px;
         font-size: 9px;
-        color: #fff;
-        text-shadow: 1px 1px 0 #000;
+        color: var(--ui-text);
+        text-shadow: 1px 1px 0 var(--ui-bg-black);
         z-index: 4;
       }
       .equipped-overlay {
         position: absolute;
         inset: 0;
-        background: rgba(200, 200, 200, 0.18);
+        background: rgba(219, 218, 189, 0.16);
         pointer-events: none;
         z-index: 1;
       }
@@ -1169,7 +1235,7 @@ export class InventoryMenu {
         align-items: center;
         line-height: 1;
         font-size: 10px;
-        color: #666;
+        color: var(--ui-text-dim);
         pointer-events: none;
         user-select: none;
       }
@@ -1181,8 +1247,9 @@ export class InventoryMenu {
         align-self: flex-start;
       }
       .detail-name {
-        font-size: 13px;
-        font-weight: bold;
+        font-size: 14px;
+        color: var(--ui-text);
+        text-transform: uppercase;
         margin-bottom: 2px;
       }
       .detail-rarity {
@@ -1190,8 +1257,8 @@ export class InventoryMenu {
         margin-bottom: 4px;
       }
       .detail-description {
-        font-size: 10px;
-        color: #ccc;
+        font-size: 11px;
+        color: var(--ui-text-primary);
         margin-bottom: 4px;
         line-height: 1.3;
       }
@@ -1223,7 +1290,7 @@ export class InventoryMenu {
         padding: 6px 0 0 ${DETAIL_PANEL_PADDING_PX}px;
         font-size: 10px;
         line-height: 1.6;
-        color: ${UI_THEME.textMuted};
+        color: var(--ui-text-muted);
         letter-spacing: 1px;
         pointer-events: none;
       }
@@ -1234,12 +1301,12 @@ export class InventoryMenu {
         text-align: right;
       }
       .detail-meta-divider {
-        border-top: 1px solid #444;
+        border-top: 1px solid var(--ui-inner-line);
         margin: 4px 0;
       }
       .detail-stat {
         font-size: 10px;
-        color: #aaa;
+        color: var(--ui-text-muted);
       }
       .inv-slots-panel {
         display: flex;
@@ -1253,10 +1320,9 @@ export class InventoryMenu {
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #1d1806;
-        border: 3px solid #1b1406;
-        outline: 3px solid #464030;
-        outline-offset: -2px;
+        background: ${UI_THEME.inventoryRecess};
+        border: 2px solid var(--ui-border-dark);
+        box-shadow: inset 0 0 0 1px var(--ui-inner-line);
         margin-right: ${COLUMN_GAP_PX}px;
       }
       /*
@@ -1282,9 +1348,10 @@ export class InventoryMenu {
         margin-top: 9px;
       }
       .stat-label {
-        font-size: 9px;
-        color: #888;
-        width: 24px;
+        font-size: 10px;
+        color: var(--ui-text-accent);
+        text-transform: uppercase;
+        width: 26px;
       }
       /*
        * Sits just above the track, right edges flush. Taken out of flow entirely so it
@@ -1298,17 +1365,19 @@ export class InventoryMenu {
         /* A touch smaller than the row labels so it clears the row above it. */
         font-size: 7px;
         line-height: 1;
-        color: #fff;
+        color: var(--ui-text);
         text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
         white-space: nowrap;
         pointer-events: none;
       }
+      /* Recessed track, matching .ui-meter — the fill color is the semantic part. */
       .stat-track {
         position: relative;
         flex: 1;
-        height: 8px;
-        background: #000;
-        border: 1px solid #464030;
+        height: 9px;
+        background: var(--ui-bg-deep);
+        border: 1px solid var(--ui-bg-black);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
       }
       .stat-fill {
         height: 100%;
@@ -1318,11 +1387,11 @@ export class InventoryMenu {
        * within the fill's own width so it traces the value, not the whole track.
        */
       .stat-fill.boosted {
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+        box-shadow: inset 0 0 0 1px rgba(235, 236, 215, 0.85);
       }
       .stat-value {
-        font-size: 9px;
-        color: #ccc;
+        font-size: 10px;
+        color: var(--ui-text-primary);
         width: 24px;
         text-align: right;
       }
@@ -1334,7 +1403,7 @@ export class InventoryMenu {
         justify-content: center;
         position: relative;
         image-rendering: pixelated;
-        background-color: #1d1806;
+        background-color: ${UI_THEME.inventoryCell};
         background-image: url(/sprites/ui/inventory-slots.png);
         background-size: 200% 100%;
         background-position: 0% 0%;
@@ -1354,8 +1423,7 @@ export class InventoryMenu {
         content: '';
         position: absolute;
         inset: 2px;
-        border: 2px solid rgba(200, 200, 200, 0.5);
-        border-radius: 3px;
+        border: 1px solid var(--ui-border-highlight);
         pointer-events: none;
         z-index: 2;
       }
@@ -1364,8 +1432,8 @@ export class InventoryMenu {
       .backpack-silhouette {
         width: 20px;
         height: 22px;
-        opacity: 0.3;
-        background-color: #888;
+        opacity: 0.35;
+        background-color: ${UI_THEME.textDim};
         -webkit-mask-size: contain;
         mask-size: contain;
         -webkit-mask-repeat: no-repeat;
@@ -1394,15 +1462,15 @@ export class InventoryMenu {
         right: 2px;
         font-size: 9px;
         font-family: var(--font-game);
-        color: #fff;
-        text-shadow: 1px 1px 0 #000;
+        color: var(--ui-text);
+        text-shadow: 1px 1px 0 var(--ui-bg-black);
       }
       .inv-slot-entry span {
         position: absolute;
         top: 1px;
         left: 2px;
         font-size: 8px;
-        color: #888;
+        color: var(--ui-text-dim);
       }
     `;
     document.head.appendChild(style);

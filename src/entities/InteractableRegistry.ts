@@ -86,7 +86,7 @@ export interface InteractableDef {
   interactAction?: InteractAction;
   narrowInteract?: boolean;
   unableToInteractText?: string;
-  /** Label shown in the KeyHintHUD when the player is near this object (e.g. 'to open'). */
+  /** Label shown in the world tooltip when the player is near this object (e.g. 'to open'). */
   hintLabel?: string;
   lootTable?: LootEntry[];
   /**
@@ -102,6 +102,12 @@ export interface InteractableDef {
   sprites: {
     [MapObjectState.INTACT]: string;
     [MapObjectState.DAMAGED]: string;
+    /**
+     * White-outlined copy of the INTACT frame, drawn while the player is in reach so the
+     * object telegraphs that it can be interacted with. Baked by
+     * `tools/generate-highlights/generate-highlights.py`; omitted means no highlight.
+     */
+    highlight?: string;
   };
   fallbackColor: { intact: number; damaged: number };
   tileHeight: number;
@@ -177,10 +183,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
-    unableToInteractText: 'Equip a crowbar',
     sprites: {
       [MapObjectState.INTACT]: 'door-south-closed',
       [MapObjectState.DAMAGED]: 'door-south-open',
+      highlight: 'door-south-closed-highlight',
     },
     fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
     tileHeight: 1,
@@ -200,6 +206,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     sprites: {
       [MapObjectState.INTACT]: 'door-south-closed',
       [MapObjectState.DAMAGED]: 'door-south-open',
+      highlight: 'door-south-closed-highlight',
     },
     fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
     tileHeight: 1,
@@ -221,6 +228,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     sprites: {
       [MapObjectState.INTACT]: 'door-south-closed',
       [MapObjectState.DAMAGED]: 'door-south-open',
+      highlight: 'door-south-closed-highlight',
     },
     fallbackColor: { intact: 0xa0522d, damaged: 0x654321 },
     tileHeight: 1,
@@ -236,7 +244,6 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
-    unableToInteractText: 'Equip a crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
       { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
@@ -246,6 +253,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-box-closed',
       [MapObjectState.DAMAGED]: 'grayscale-box-open',
+      highlight: 'grayscale-box-closed-highlight',
     },
     fallbackColor: { intact: 0x556b2f, damaged: 0x3b4a23 },
     tileHeight: 1,
@@ -267,6 +275,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-barrel-closed',
       [MapObjectState.DAMAGED]: 'grayscale-barrel-open',
+      highlight: 'grayscale-barrel-closed-highlight',
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e },
     tileHeight: 1,
@@ -282,7 +291,6 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
-    unableToInteractText: 'Equip a crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 5, maxQuantity: 15 },
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
@@ -291,6 +299,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-barrel-closed',
       [MapObjectState.DAMAGED]: 'grayscale-barrel-open',
+      highlight: 'grayscale-barrel-closed-highlight',
     },
     fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d },
     tileHeight: 1,
@@ -313,6 +322,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-box-closed',
       [MapObjectState.DAMAGED]: 'grayscale-box-open',
+      highlight: 'grayscale-box-closed-highlight',
     },
     fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 },
     tileHeight: 1,
@@ -328,7 +338,6 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
-    unableToInteractText: 'Equip a crowbar',
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 25 },
       { itemId: ItemId.AMMO_12G, chance: 0.5, minQuantity: 4, maxQuantity: 10 },
@@ -338,6 +347,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-box-closed',
       [MapObjectState.DAMAGED]: 'grayscale-box-open',
+      highlight: 'grayscale-box-closed-highlight',
     },
     fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 },
     tileHeight: 1,
@@ -354,7 +364,6 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresEquipped: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to cut',
-    unableToInteractText: 'Equip wire cutters',
     narrowInteract: true,
     // TODO-HUMAN-ADD-ART: no grayscale gate art exists, so both states borrow the plain fence
     // run. The gate reads as a section of fence until then, which is why the generator no
@@ -390,6 +399,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-sign',
       [MapObjectState.DAMAGED]: 'grayscale-sign',
+      highlight: 'grayscale-sign-highlight',
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x8b6914 },
     tileHeight: 1,

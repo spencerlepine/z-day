@@ -257,6 +257,24 @@ The single frame name in `frames` is the atlas key referenced by the item's `spr
 
 ---
 
+### Unused assets fail the build
+
+`npm run build` is `tsc && npm run test && vite build`, so the whole test suite gates the
+build. `src/__tests__/assetUsage.test.ts` walks `src/assets/` and fails on any file nothing
+references, and on any rooted `/sprites/...`-style path pointing at a file that doesn't exist.
+
+The test holds **no list** of assets or references — both are derived by scanning, and
+references are followed transitively (source → asset JSON → the paths that JSON names), so
+it needs no upkeep as art is added. Three shapes count as a reference: a literal path, a
+template literal (`` `${folder}idle.json` `` → a wildcard, which is what covers the
+per-animation sheets and `/maps/${id}.json`), and a **directory** literal — an
+`EnemyTypeDef.sprite` of `'/sprites/entities/enemy/bloater/'` marks that whole folder used.
+A frame declared in a sheet's JSON counts as used even if no code draws it yet.
+
+So reference art, mockups, and screenshots belong in `.dev/assets/`, not `src/assets/` —
+the latter holds exactly what ships. Comments are stripped before scanning, so a path in a
+docblock is not a reference.
+
 ## Adding an Item
 
 **1. Add the sprite**
@@ -699,15 +717,80 @@ There's no component framework. Sharing happens through three files:
 
 | File | Provides |
 |---|---|
-| `src/ui/ui-styles.ts` | `UI_THEME` color tokens + `injectSharedUIStyles()`, which registers the shared CSS classes (`.ui-btn`, `.ui-panel`, `.ui-heading`, `.ui-hint-bar`, `.ui-menu`). Screens call it from their constructor; repeat calls are no-ops. |
+| `src/ui/ui-styles.ts` | `UI_THEME` color tokens + `injectSharedUIStyles()`, which registers the shared CSS classes. Screens call it from their constructor; repeat calls are no-ops. See below. |
 | `src/ui/ScreenManager.ts` | The `ScreenId` enum, the `Screen` interface, per-screen audio, and the singleton `screenManager`. |
 | `src/ui/MenuNavigation.ts` | Reusable keyboard/D-pad cursor for any vertical button list. |
 
+### The visual language
+
+The interface is a **retro tactical terminal**: dark olive-green and charcoal surfaces,
+warm off-white type, thin layered borders, pixel-chamfered corners, dense information.
+`UI-COMPONENTS-PLAN.md` is the design document; `ui-styles.ts` is its implementation.
+
+Five rules carry most of it, and breaking one is what makes an addition look foreign:
+
+1. **Nothing is pure black or pure white.** Every dark surface carries an olive tint and
+   text tops out at a warm ivory (`--ui-text`). Pure white reads as modern web, not
+   hardware. This is also why the near-black `tactical-background-tile.png` texture is
+   composited with `background-blend-mode: screen` — laid on top it flattens a whole
+   screen to black.
+2. **Red and green are semantic only.** Red = cancel/back/danger/damage, green =
+   confirm/safe/health. Neither is a decorative accent, and both stay dark and
+   desaturated — no saturated modern UI reds.
+3. **Depth comes from borders, not shadows.** 2px dark outer border + a 1px lit inner
+   line via `inset` box-shadow. No blur, no glow, no glassmorphism, no floating cards.
+4. **Corners are chamfered, not rounded.** Use `pixelCorners(n)` / the `.pixel-corners`
+   utilities — 3px for small controls, 5px for normal, 7px for large panels. Note that
+   `clip-path` clips an `outline` away, which is why hover and focus states are drawn
+   with inset shadows instead.
+5. **Hover means brighter, never glowing.** No neon, no large outline.
+
+**Hover and cursor are different states**, and the corner marks are the difference:
+
+| State | Means | Shows |
+|---|---|---|
+| `:hover` | the pointer is over this | brighter fill |
+| `.ui-btn--active` | the *cursor* is on this (`MenuNavigation` applies it) | brighter fill **+** `.ui-corner-marks` **+** `.ui-keycap` |
+
+`.ui-corner-marks` draws four light pixel brackets as eight hard-edged gradient arms on a
+`::before`. Add the class to a **positioned host** and reveal it from that host's own
+selected-state rule — `menuEntryHtml()` puts it on the `.ui-menu-row` wrapper, and the
+inventory puts it on `.inv-tab` (revealed by `.active`). It goes on the host rather than on
+`.ui-btn` for the same reason the keycap does: `.ui-btn` is clipped to its chamfer and would
+cut off anything drawn outside it. Place it with `--corner-inset` (negative hangs the frame
+outside a standalone control; positive tucks it inside one that sits flush against its
+neighbours, like a tab) and `--corner-arm` (arm length).
+
+**Tokens live in one place.** `UI_THEME` holds every hex; `injectSharedUIStyles()` emits
+each key as a `--ui-*` custom property (`bgDeep` → `--ui-bg-deep`). So **use
+`var(--ui-*)` in CSS and `UI_THEME.x` only where a color must reach JS** (inline styles,
+canvas draws). Don't write a raw hex into a component.
+
+**Components provided:** `.ui-section` + `.section-title` (a top-level region of the
+console — connected panels of one machine, deliberately not floating cards) ·
+`.ui-panel` (screen backdrop) / `--solid` / `--inner` / `--nested` + `.ui-panel-title` /
+`.ui-panel-content` (the darker, more strongly bordered box used *inside* a section) ·
+`.ui-icon-box` (+ `--small`) · `.ui-help-box` · `.ui-btn` + `--confirm` / `--danger` /
+`--small` / `--mini` / `--disabled` (there is no `--secondary`: every back/cancel is a
+retreat, so it takes `--danger`) · `.ui-menu-row` + `.ui-keycap` + `.ui-corner-marks` ·
+`.ui-heading` ·
+`.ui-hint-bar` · `.ui-menu` · `.ui-settings-row` · `.ui-meter` + `.ui-meter__fill`
+(recessed track, set `--value` to a percentage).
+
+**Build menu buttons with `menuEntryHtml()`, never by hand.** It emits the `.ui-btn` *and*
+the `.ui-keycap` — the badge showing the confirm key, which appears on whichever entry the
+cursor is on and replaces a standing "navigation help" line. Take the flavour from the
+`ButtonVariant` enum. Two things fall out of the helper worth knowing: the keycap is a
+*sibling* of the button (`.ui-btn` is clipped to its chamfer and would cut off a child),
+and a `disabled: true` entry never shows one, because `MenuNavigation` skips disabled
+buttons so they never become the cursor. The only hand-written `.ui-btn`s left are the
+28px `--mini` toggles in `.ui-settings-row`, where a keycap would outweigh its control.
+
 **Conventions:**
 
-- **Take colors from `UI_THEME`, and structural styling from the shared classes** — don't
-  hand-roll a new button or panel. If a style is needed twice, promote it to
-  `ui-styles.ts` rather than copying the CSS.
+- **Take colors from `var(--ui-*)` / `UI_THEME`, and structural styling from the shared
+  classes** — don't hand-roll a new button or panel. If a style is needed twice, promote
+  it to `ui-styles.ts` rather than copying the CSS.
 - **A screen owns its own DOM** and implements only `show()` / `hide()`. It does not
   decide when it is visible.
 - **Base screen vs. overlay:** there is one base screen (title, game) plus a *stack* of

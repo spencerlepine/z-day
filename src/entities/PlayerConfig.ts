@@ -15,7 +15,7 @@ import { EntitySounds } from './EnemyTypes';
  * collision is decided by where the player is standing rather than by the whole body.
  */
 export const PLAYER_STATS = {
-  health: 999999, // TODO-TEMP: hard-coded for dev testing
+  health: 250, // TODO-TEMP: hard-coded for dev testing
   attackRadius: 1.5,
   attackCooldown: 0.5,
   damage: 25,

@@ -6,6 +6,7 @@
  * Use ItemId enum for all references to avoid magic strings.
  */
 
+import { Action } from '../components/Input';
 import { ENEMY_TYPES, EnemyType, LootTableEntry, Rarity } from './EnemyTypes';
 
 export { Rarity };
@@ -268,6 +269,8 @@ export interface ItemMetadata {
    * a propane tank you can snipe and a fuel can you can't.
    */
   _shootable?: boolean;
+  /** A placed instance is destroyed when caught inside an explosion radius. */
+  _destroyedByBlast?: boolean;
   /**
    * A placed instance detonates on its own — with the `_chainBlastRadius` blast every
    * container shares — as soon as the player or an awake enemy comes within this many
@@ -512,7 +515,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 20,
     metadata: {
       _rarity: Rarity.COMMON, _placeable: true, _retrievable: true,
-      _placedSolid: true, _placedContactDamage: 5,
+      _placedSolid: true, _placedContactDamage: 5, _destroyedByBlast: true,
       _migrationStatus: 'imageCreated',
     },
   },
@@ -953,6 +956,26 @@ function pickFromEntry(entry: LootTableEntry): ItemDef | null {
  * each resolving to a random item of the chosen rarity (or the named item).
  * Failed rolls are simply skipped, so a kill can yield fewer drops than rolls.
  */
+/**
+ * The one key press an item responds to when it's the active slot, or null if it has none.
+ *
+ * Deliberately **static** — a property of the item, not of where the player is standing.
+ * Proximity actions (crowbar at a door, bone beside a dog) are advertised by the transient
+ * hint HUD instead; a badge that flickered as the player walked would be worse than none.
+ *
+ * `_weaponType` is tested first because a throwable is both attack-capable and stackable,
+ * and `_placeable` before `consumable` because build mode outranks eating on the CONSUME
+ * press (see the priority chain in `HudSlotBar.update`).
+ */
+export function getPrimaryActionForItem(itemId: ItemId): Action | null {
+  const def = ITEM_REGISTRY[itemId];
+  if (!def) return null;
+  if (def.metadata?._weaponType !== undefined) return Action.ATTACK;
+  if (def.metadata?._placeable) return Action.CONSUME;
+  if (def.consumable) return Action.CONSUME;
+  return null;
+}
+
 export function resolveLoot(enemyType: EnemyType): LootDrop[] {
   const def = ENEMY_TYPES[enemyType];
   if (!def || def.lootTable.length === 0) return [];

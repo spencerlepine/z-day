@@ -1,6 +1,6 @@
-import { ScreenId } from './ScreenManager';
+import { ScreenId, screenManager } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
-import { injectSharedUIStyles } from './ui-styles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
 import type { Screen } from './ScreenManager';
 
 /**
@@ -20,6 +20,8 @@ export class DeathUI implements Screen {
     injectSharedUIStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'death-screen';
+    // Shared screen fade-in — see .ui-screen in ui-styles.ts.
+    this.overlay.classList.add('ui-screen');
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
@@ -32,11 +34,15 @@ export class DeathUI implements Screen {
 
   show() {
     this.overlay.style.display = 'flex';
+    // Shown directly by index.ts on death, not through a screen transition — so the hint
+    // has to be published here. Same reason as PauseUI.
+    screenManager.setKeyHintsFor(ScreenId.DEATH);
     this.nav.attach(this.overlay);
   }
 
   hide() {
     this.nav.detach();
+    screenManager.setKeyHintsFor(null);
     this.overlay.style.display = 'none';
   }
 
@@ -44,7 +50,7 @@ export class DeathUI implements Screen {
     this.overlay.innerHTML = `
       <div class="death-content">
         <h1 class="death-heading">You Died</h1>
-        <button class="ui-btn" data-action="menu">Main Menu</button>
+        ${menuEntryHtml({ label: 'Main Menu', data: { action: 'menu' }, variant: ButtonVariant.DANGER })}
       </div>
     `;
 
@@ -59,13 +65,13 @@ export class DeathUI implements Screen {
       #death-screen {
         position: fixed;
         inset: 0;
-        background: rgba(20, 0, 0, 0.85);
+        background: rgba(23, 9, 7, 0.88);
         z-index: 400;
         display: flex;
         align-items: center;
         justify-content: center;
         font-family: var(--font-game);
-        color: #ddd;
+        color: var(--ui-text);
       }
       .death-content {
         display: flex;
@@ -77,7 +83,7 @@ export class DeathUI implements Screen {
         font-size: 48px;
         letter-spacing: 6px;
         margin: 0;
-        color: #cc2222;
+        color: var(--ui-rift);
         text-transform: uppercase;
         -webkit-text-stroke: 2px #000;
         paint-order: stroke fill;

@@ -160,9 +160,13 @@ export class DogSystem {
   }
 
   async init() {
-    await this.animationSystem.load(`${DOG_ANIM_PREFIX}${DogAnim.IDLE}`, '/sprites/entities/dog/idle.json');
-    await this.animationSystem.load(`${DOG_ANIM_PREFIX}${DogAnim.RUN}`, '/sprites/entities/dog/run.json');
-    await this.animationSystem.load(`${DOG_ANIM_PREFIX}${DogAnim.ATTACK}`, '/sprites/entities/dog/attack.json');
+    // Concurrent: each set registers under its own key, so serializing them only added
+    // round trips to boot.
+    await Promise.all([
+      this.animationSystem.load(`${DOG_ANIM_PREFIX}${DogAnim.IDLE}`, '/sprites/entities/dog/idle.json'),
+      this.animationSystem.load(`${DOG_ANIM_PREFIX}${DogAnim.RUN}`, '/sprites/entities/dog/run.json'),
+      this.animationSystem.load(`${DOG_ANIM_PREFIX}${DogAnim.ATTACK}`, '/sprites/entities/dog/attack.json'),
+    ]);
     this.assetsLoaded = true;
   }
 

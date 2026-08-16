@@ -1,0 +1,172 @@
+import { Action } from '../components/Input';
+import { injectSharedUIStyles, keycapHtml, KeycapPlacement } from './ui-styles';
+
+/**
+ * GlobalKeyHintHUD — the one key-hint strip, pinned to the bottom-right of the screen.
+ *
+ * It replaced the per-button keycap that used to hang off the menu cursor. That badge had
+ * to overlap the button it labelled to read as "this key drives this control", and the
+ * overlap is exactly what cluttered every menu. Hoisting the hint to a fixed corner means
+ * one hint for the whole screen instead of one per control, and it can then say what the
+ * *screen* does — including keys that belong to no button at all, like Close.
+ *
+ * ### Sources and priority
+ *
+ * Several owners can want the strip at once — a menu is open over live gameplay, say — so
+ * each writes its own {@link HintSource} slot and never touches another's. The rendered
+ * hint is the first non-empty slot in {@link SOURCE_PRIORITY} order, which is what makes
+ * an open menu's hint automatically suppress the gameplay one without either side knowing
+ * about the other.
+ *
+ * Pass `null` to release a slot; that is how a screen stops advertising itself on close.
+ *
+ * The DOM is built lazily on first use, because this is a module singleton and
+ * `#game-container` does not exist yet at import time.
+ */
+
+/** One `[key] Label` pair. The letter is resolved at render time, never hardcoded. */
+export interface KeyHint {
+  action: Action;
+  label: string;
+}
+
+/**
+ * Who is asking for the strip. Listed here in no particular order — the precedence is
+ * {@link SOURCE_PRIORITY}, so that one array is the only place to look.
+ */
+export enum HintSource {
+  /** A menu screen, driven by `ScreenManager` from its `SCREEN_KEY_HINTS` table. */
+  SCREEN = 'screen',
+  /** The inventory menu, which is not a `ScreenManager` screen and so drives its own. */
+  INVENTORY = 'inventory',
+  /** In-world modes with no menu attached (build mode). */
+  GAMEPLAY = 'gameplay',
+}
+
+/** Highest priority first: a menu overrides the inventory, which overrides gameplay. */
+const SOURCE_PRIORITY: HintSource[] = [HintSource.SCREEN, HintSource.INVENTORY, HintSource.GAMEPLAY];
+
+const CONTAINER_ID = 'global-key-hint';
+
+class GlobalKeyHintHUD {
+  private el: HTMLDivElement | null = null;
+  private slots = new Map<HintSource, KeyHint[]>();
+  /** Rendered markup, kept so an unchanged hint doesn't touch the DOM every frame. */
+  private currentHtml: string | null = null;
+
+  /**
+   * Claims or releases `source`'s slot. Safe to call every frame — the DOM is only
+   * touched when the resulting hint actually changes.
+   */
+  set(source: HintSource, hints: KeyHint[] | null) {
+    if (hints && hints.length > 0) this.slots.set(source, hints);
+    else this.slots.delete(source);
+    this.render();
+  }
+
+  private render() {
+    const hints = this.resolve();
+    // Labels are written in Title Case at the call site and rendered as-is — no
+    // text-transform, so `Place/Pickup` keeps its capital P and reads as prose.
+    const html = hints
+      .map(
+        (h) =>
+          `<span class="global-key-hint__pair">${keycapHtml(h.action, {
+            placement: KeycapPlacement.STATIC,
+            small: true,
+          })}<span class="global-key-hint__label">${h.label}</span></span>`,
+      )
+      .join('');
+
+    if (html === this.currentHtml) return;
+    this.currentHtml = html;
+
+    const el = this.ensureElement();
+    el.innerHTML = html;
+    el.style.display = html ? 'flex' : 'none';
+  }
+
+  /** The winning slot's hints, or an empty list when nothing is claiming the strip. */
+  private resolve(): KeyHint[] {
+    for (const source of SOURCE_PRIORITY) {
+      const hints = this.slots.get(source);
+      if (hints) return hints;
+    }
+    return [];
+  }
+
+  private ensureElement(): HTMLDivElement {
+    if (this.el) return this.el;
+    injectSharedUIStyles();
+    injectStyles();
+
+    const div = document.createElement('div');
+    div.id = CONTAINER_ID;
+    /*
+     * No panel behind the strip — a filled container reads as a button and invites a click
+     * on something that is only a caption. The key badges keep their own chrome (they are
+     * standing in for a physical key, so they should look like one) and the labels get a
+     * black outline instead, which is what keeps them legible over both a lit menu panel
+     * and a dark world tile.
+     */
+    div.style.display = 'none';
+    (document.getElementById('game-container') || document.body).appendChild(div);
+    this.el = div;
+    return div;
+  }
+}
+
+let stylesInjected = false;
+
+function injectStyles() {
+  if (stylesInjected) return;
+  stylesInjected = true;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    /*
+     * Pinned above everything: it labels whichever screen is on top, so it has to outrank
+     * them all rather than sit inside any one of them. That means clearing the whole screen
+     * range — the menu panels are 300–500 and the load-game confirmation modal is 600 — so
+     * anything below ~600 renders the strip invisible behind the very screen it describes.
+     */
+    #${CONTAINER_ID} {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 900;
+      align-items: center;
+      /* Wide enough that two hints read as separate pairs, not one run-on line. */
+      gap: 14px;
+      pointer-events: none;
+    }
+    /* Horizontal, left to right: badge then label, in reading order. */
+    .global-key-hint__pair {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    /*
+     * Deliberately smaller than the 16px screen-space pop-ups: this is an ambient caption
+     * that should sit under the interface, not compete with it. Title Case as authored —
+     * no text-transform.
+     *
+     * The outline is the contrast, standing in for the removed background, and it is 1px
+     * rather than the 2px of .game-text: at this size a 2px stroke is a third of the
+     * glyph height and closes up the counters of letters like "e" and "a".
+     */
+    .global-key-hint__label {
+      font-family: var(--font-game);
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: 0.5px;
+      color: var(--ui-text);
+      -webkit-text-stroke: 1px #000;
+      paint-order: stroke fill;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+export const globalKeyHint = new GlobalKeyHintHUD();

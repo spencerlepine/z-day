@@ -6,14 +6,30 @@
   "tileHeight": 16,
   "size": {
     "x": 3,
-    "y": 4,
+    "y": 5,
     "w": 48,
-    "h": 64
+    "h": 80
   },
   "firstgid": 4161,
   "frames": {
-    "door-south-closed": { "x": 0, "y": 48, "w": 16, "h": 16 },
-    "door-south-open": { "x": 32, "y": 48, "w": 16, "h": 16 }
+    "door-south-closed": {
+      "x": 0,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "door-south-open": {
+      "x": 32,
+      "y": 48,
+      "w": 16,
+      "h": 16
+    },
+    "door-south-closed-highlight": {
+      "x": 0,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    }
   },
   "objects": {
     "building": {

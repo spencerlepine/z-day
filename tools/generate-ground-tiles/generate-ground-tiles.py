@@ -41,10 +41,10 @@ TOLERANCE = 8
 # }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 REPLACEMENTS = {
-    "dirt": "#3d3d3d",
-    "water": "#5c5c5c",
-    "gravel": "#7b7b7b",
-    "grass": "#545454",
+    "dirt": "#596070",
+    "water": "#557C99",
+    "gravel": "#96a2b3",
+    "grass": "#eaf0d8",
 }
 
 OUTPUT_SUFFIX = "-16x16.png"

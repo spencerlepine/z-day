@@ -1,3 +1,10 @@
+- Rat
+- Crow
+- Rocket Launcher
+- Backpack icon in slot bar UI? with "A" key icon
+- Cabinet/Chest system (open and drag/drop items into inventory), instead of dropping loot items on the ground
+- Icons for buttons in LoadUI
+
 Game theme:
 ---
 Apocalypse survival game

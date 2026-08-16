@@ -70,7 +70,7 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 |                     [ MY RPG TITLE ]                      |
 |                                                           |
 |                    +-----------------+                    |
-|                    |    New Game     |                    |
+|                    |   New Mission   |                    |
 |                    +-----------------+                    |
 |                    |    Load Game    |                    |
 |                    +-----------------+                    |
@@ -270,8 +270,10 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 ```
 */
 import { Howl } from 'howler';
+import { Action } from '../components/Input';
 import { debugRuntime, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
 import { resolveAssetPath } from '../utils/assetPath';
+import { globalKeyHint, HintSource, type KeyHint } from './GlobalKeyHintHUD';
 
 export enum ScreenId {
   TITLE = 'title',
@@ -310,8 +312,47 @@ const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
 };
 
 /**
+ * The bottom-right hint strip's content, per screen — the counterpart to SCREEN_AUDIO, and
+ * for the same reason: it is one screen-level property of a screen, so it belongs in one
+ * table here rather than duplicated across every screen class.
+ *
+ * A screen may be absent, which hides the strip while it is on top. That is right for the
+ * ones navigated by something other than a button list (the map and the dialog box, which
+ * carry their own inline prompts).
+ *
+ * Keys are named by `Action`, never by letter, so a rebind relabels the strip. GAME is
+ * absent because gameplay hints come from the in-world systems instead — see
+ * `HintSource.GAMEPLAY`.
+ *
+ * The inventory is absent for a different reason: it is not a ScreenManager screen at all,
+ * and drives `HintSource.INVENTORY` itself.
+ */
+const SELECT_HINT: KeyHint = { action: Action.ATTACK, label: 'Select' };
+const CLOSE_HINT: KeyHint = { action: Action.BACK, label: 'Close' };
+
+const SCREEN_KEY_HINTS: Partial<Record<ScreenId, KeyHint[]>> = {
+  [ScreenId.TITLE]: [SELECT_HINT],
+  [ScreenId.PAUSE]: [SELECT_HINT],
+  [ScreenId.LOAD_GAME]: [SELECT_HINT],
+  [ScreenId.SETTINGS]: [SELECT_HINT, CLOSE_HINT],
+  [ScreenId.GUIDE]: [CLOSE_HINT],
+  [ScreenId.CREDITS]: [SELECT_HINT],
+  [ScreenId.DEATH]: [SELECT_HINT],
+};
+
+/**
  * A screen the manager can show. Screens own their own DOM and are responsible only
  * for making themselves visible or hidden.
+ *
+ * **Put `.ui-screen` on the root element to opt into the shared fade-in.** That is the whole
+ * of it: a CSS animation restarts when an element goes from `display: none` back to rendered,
+ * so `show()` triggers it with no code here.
+ *
+ * **Opt in only for an overlay** (`pushOverlay`-style: pause, dialog, death) — something is
+ * meant to show through it. A base screen (`switchTo`: title, settings, guide, load game,
+ * credits) must stay opaque from frame one: the outgoing screen is gone on the same frame, so
+ * a fade exposes the bare page, or the lit game world the pause dim had been covering. See
+ * `.ui-screen` in `ui-styles.ts` for that rule and for why the hide stays instant.
  */
 export interface Screen {
   readonly id: ScreenId;
@@ -370,6 +411,7 @@ export class ScreenManager {
     this.transitionBackgroundTrack(id);
     const screen = this.screens.get(id);
     if (screen) screen.show();
+    this.refreshKeyHints();
     this.logTransition(prev, id);
     this.onChange?.(prev, id);
   }
@@ -380,6 +422,7 @@ export class ScreenManager {
     this.overlayStack.push(id);
     this.playOpenSound(id);
     this.screens.get(id)?.show();
+    this.refreshKeyHints();
     this.logTransition(prev, id);
     this.onChange?.(this.activeScreen, id);
   }
@@ -390,6 +433,7 @@ export class ScreenManager {
     if (id) {
       this.playCloseSound(id);
       this.screens.get(id)?.hide();
+      this.refreshKeyHints();
       const top = this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
       if (top) {
         this.logTransition(id, top);
@@ -407,6 +451,28 @@ export class ScreenManager {
       const top = this.overlayStack[this.overlayStack.length - 1] ?? this.activeScreen;
       if (top) this.logTransition(id, top);
     }
+    this.refreshKeyHints();
+  }
+
+  /**
+   * Publishes `id`'s entry from SCREEN_KEY_HINTS to the global strip, or clears it for null.
+   *
+   * Public because two screens — pause and death — are shown by calling `show()` on them
+   * directly rather than through `switchTo`/`pushOverlay`, so no transition runs and
+   * `getActive()` still reports GAME. They call this from their own `show()`/`hide()`
+   * instead. Going through here rather than touching `globalKeyHint` themselves keeps
+   * SCREEN_KEY_HINTS the single place any screen's hint is written down.
+   */
+  setKeyHintsFor(id: ScreenId | null) {
+    globalKeyHint.set(HintSource.SCREEN, id ? SCREEN_KEY_HINTS[id] ?? null : null);
+  }
+
+  /**
+   * Points the global hint strip at whichever screen is now in focus. Every transition
+   * ends here, so the strip can't be left advertising a screen that has closed.
+   */
+  private refreshKeyHints() {
+    this.setKeyHintsFor(this.getActive());
   }
 
   private logTransition(from: ScreenId | null, to: ScreenId) {

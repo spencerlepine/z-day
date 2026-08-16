@@ -18,7 +18,6 @@ import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { CollisionWorld } from '../components/CollisionWorld';
 import { Action, Input } from '../components/Input';
 import { debugRuntime, TILE_SIZE } from '../constants';
-import { createWorldText, WorldTextSize, worldTextStyle } from '../ui/game-text';
 import { Enemy } from '../entities/Enemy';
 import { GroundItem } from '../entities/GroundItem';
 import { ITEM_REGISTRY, resolveLoot } from '../entities/ItemRegistry';
@@ -57,9 +56,6 @@ const GROUND_ITEM_SIZE = 12;
 const LOOT_GLOW_RADIUS = 4;
 const LOOT_GLOW_COLOR = 0xffffff;
 
-/** Shared text style for the floating loot name labels. */
-const LOOT_LABEL_STYLE = worldTextStyle({ size: WorldTextSize.SMALL });
-
 /**
  * Drop scatter tuning. The first attempt fans drops out at `angleStep` radians apart
  * so a multi-item drop doesn't stack in one spot; if that lands on something solid,
@@ -83,8 +79,6 @@ const PICKUP_FAILED_SOUND = '/sfx/ui/action-blocked.wav';
 export class ItemSystem {
   private groundItems: GroundItem[] = [];
   private worldContainer: Container;
-  /** Top-most world layer for floating loot name labels. */
-  private labelLayer: Container;
   private mapSystem: MapSystem;
   private collisionWorld: CollisionWorld;
   private input: Input;
@@ -100,9 +94,8 @@ export class ItemSystem {
   private textureCache = new Map<string, Texture>();
   private playerSystem: PlayerSystem | null = null;
 
-  constructor(worldContainer: Container, mapSystem: MapSystem, collisionWorld: CollisionWorld, input: Input, soundSystem: SoundSystem, labelLayer: Container) {
+  constructor(worldContainer: Container, mapSystem: MapSystem, collisionWorld: CollisionWorld, input: Input, soundSystem: SoundSystem) {
     this.worldContainer = worldContainer;
-    this.labelLayer = labelLayer;
     this.mapSystem = mapSystem;
     this.collisionWorld = collisionWorld;
     this.input = input;
@@ -133,8 +126,17 @@ export class ItemSystem {
    * player out of eating — which is what frees the space in the first place.
    */
   hasLootInRange(): boolean {
-    if (this.pickupBlocked) return false;
-    return this.findClosestInRange() !== null;
+    return this.getPickupTarget() !== null;
+  }
+
+  /**
+   * The item a use press would actually pick up, or null. Exposed — rather than just the
+   * boolean above — so the interaction prompt can name it and anchor over it without
+   * repeating the proximity search.
+   */
+  getPickupTarget(): GroundItem | null {
+    if (this.pickupBlocked) return null;
+    return this.findClosestInRange();
   }
 
   /** Ticks item lifetimes/bobbing and handles pickup input. */
@@ -161,12 +163,10 @@ export class ItemSystem {
 
     // Distance cull from the player (not the camera frustum — see ObjectCulling).
     const center = playerCenter();
-    // Only the next pickup target gets a name label, so piles of loot stay readable.
-    const labelled = this.findClosestInRange();
     let visibleCount = 0;
     for (const item of this.groundItems) {
       const visible = isNearPlayer(item.x + GROUND_ITEM_SIZE / 2, item.y + GROUND_ITEM_SIZE / 2, center);
-      item.setVisible(visible, item === labelled);
+      item.setVisible(visible);
       if (visible) visibleCount++;
     }
     reportObjectCounts('groundItems', visibleCount, this.groundItems.length);
@@ -278,11 +278,10 @@ export class ItemSystem {
     this.groundItems = [];
   }
 
-  /** Removes a ground item's sprite, glow, and floating name label from the stage. */
+  /** Removes a ground item's sprite and glow from the stage. */
   private removeItemDisplay(item: GroundItem) {
     this.worldContainer.removeChild(item.sprite);
     if (item.glow) this.worldContainer.removeChild(item.glow);
-    if (item.label) this.labelLayer.removeChild(item.label);
   }
 
   /**
@@ -352,14 +351,8 @@ export class ItemSystem {
     this.worldContainer.addChild(glow);
     this.worldContainer.addChild(sprite);
 
-    // Floating white name label, anchored just above and to the right of the item.
-    const def = ITEM_REGISTRY[itemId];
-    const label = createWorldText(def?.name ?? itemId, LOOT_LABEL_STYLE);
-    label.anchor.set(0, 1);
-    this.labelLayer.addChild(label);
-
     const id = `ground_item_${this.nextId++}`;
-    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, undefined, glow, label);
+    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, undefined, glow);
     this.groundItems.push(groundItem);
 
     this.tryLoadRealTexture(itemId, sprite);

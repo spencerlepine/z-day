@@ -10,13 +10,16 @@ import { MenuNavigation } from './MenuNavigation';
 import { isMobile, makeButton } from './MobileTouchOverlay';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
-import { injectSharedUIStyles } from './ui-styles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
 
 /**
  * GuideUI — controls reference and survival tips.
  *
  * Key labels are resolved through getKeyForAction rather than hardcoded, so the guide
  * stays accurate if a binding changes in Input.ts.
+ *
+ * Reached from the pause menu, which sets a one-shot back target via setOnBack so Back
+ * returns to the paused game; with none set, Back falls through to the title screen.
  */
 
 const SCROLL_STEP = 60;
@@ -27,16 +30,33 @@ export class GuideUI implements Screen {
   private nav = new MenuNavigation();
   private scrollHandler: ((e: KeyboardEvent) => void) | null = null;
   private unsubSource: (() => void) | null = null;
+  private onBack: (() => void) | null = null;
 
   constructor() {
     injectSharedUIStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'guide-screen';
+    // Deliberately NO .ui-screen fade-in: this screen can replace live gameplay (quit from
+    // the pause menu), and fading in over it flashes the lit world for the fade's duration —
+    // the pause dim is already gone by then. See .ui-screen in ui-styles.ts.
     this.overlay.className = 'ui-panel';
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
     this.render();
+  }
+
+  /** Overrides where Back goes, for the next visit only. */
+  setOnBack(cb: () => void) {
+    this.onBack = cb;
+  }
+
+  /** Consumes the override so a later visit from the title screen isn't sent to the caller. */
+  private goBack() {
+    const back = this.onBack;
+    this.onBack = null;
+    if (back) back();
+    else screenManager.switchTo(ScreenId.TITLE);
   }
 
   show() {
@@ -76,7 +96,7 @@ export class GuideUI implements Screen {
   private attachNav(startIndex = 0) {
     // Arrows scroll the guide's content pane, so they must not also step the cursor.
     this.nav.attach(this.overlay, {
-      onBack: () => screenManager.switchTo(ScreenId.TITLE),
+      onBack: () => this.goBack(),
       arrowKeysStepCursor: false,
       startIndex,
     });
@@ -114,14 +134,14 @@ export class GuideUI implements Screen {
           </div>
         </div>
         <div class="controls-legend" id="guide-controls-legend"></div>
-        <button class="ui-btn ui-btn--secondary" data-action="back">Back</button>
+        ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
       </div>
     `;
 
     this.buildControllerLegend(useKey, invKey, attackKey, backKey);
 
     this.overlay.querySelector('[data-action="back"]')?.addEventListener('click', () => {
-      screenManager.switchTo(ScreenId.TITLE);
+      this.goBack();
     });
   }
 
@@ -175,7 +195,7 @@ export class GuideUI implements Screen {
 
     // Divider
     const divider = document.createElement('div');
-    divider.style.cssText = `width: 1px; height: ${SIZE * 2 + GAP}px; background: #444;`;
+    divider.style.cssText = `width: 1px; height: ${SIZE * 2 + GAP}px; background: var(--ui-inner-line);`;
 
     // Action group
     const actGroup = document.createElement('div');
@@ -199,7 +219,7 @@ export class GuideUI implements Screen {
 
       const sub = document.createElement('span');
       sub.textContent = actionDefs[i].sublabel;
-      sub.style.cssText = 'font-size: 10px; color: #888; margin-top: 3px; font-family: var(--font-game, monospace);';
+      sub.style.cssText = 'font-size: 10px; color: var(--ui-text-muted); margin-top: 3px; font-family: var(--font-game, monospace);';
 
       wrapper.appendChild(btn);
       wrapper.appendChild(sub);
@@ -222,7 +242,7 @@ export class GuideUI implements Screen {
         align-items: stretch;
         justify-content: center;
         font-family: var(--font-game);
-        color: #ddd;
+        color: var(--ui-text);
       }
       .guide-content {
         display: flex;
@@ -242,25 +262,28 @@ export class GuideUI implements Screen {
       }
       .guide-body {
         flex-shrink: 0;
-        padding: 12px 16px;
-        background: rgba(0, 0, 0, 0.5);
-        border: 2px solid #464030;
+        padding: 10px 12px;
+        background: var(--ui-panel);
+        border: 2px solid var(--ui-border-dark);
+        box-shadow:
+          inset 0 0 0 1px var(--ui-border),
+          inset 0 1px 0 var(--ui-border-light);
       }
       .guide-section {
         margin-bottom: 16px;
       }
       .guide-section h3 {
         font-size: 14px;
-        color: #c9982f;
+        color: var(--ui-text-accent);
         margin: 0 0 8px;
         text-transform: uppercase;
         letter-spacing: 1px;
       }
       .guide-section p {
         font-size: 12px;
-        color: #bbb;
-        margin: 4px 0;
-        line-height: 1.4;
+        color: var(--ui-text-primary);
+        margin: 3px 0;
+        line-height: 1.3;
       }
       .controls-legend {
         display: flex;
@@ -268,9 +291,10 @@ export class GuideUI implements Screen {
         justify-content: center;
         gap: 24px;
         flex-shrink: 0;
-        border: 2px solid #464030;
-        background: rgba(10, 10, 10, 0.95);
-        padding: 20px 28px;
+        border: 2px solid var(--ui-border-dark);
+        box-shadow: inset 0 0 0 1px var(--ui-border);
+        background: var(--ui-panel-dark);
+        padding: 16px 24px;
       }
     `;
     document.head.appendChild(style);

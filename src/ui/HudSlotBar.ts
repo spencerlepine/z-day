@@ -8,9 +8,9 @@
  * Also owns the gameplay-mode consume action, healing the player and showing the
  * floating heal amount.
  */
-import { Action, Input, InputMode } from '../components/Input';
+import { Action, Input, InputMode, getKeyForAction, onInputSourceChange } from '../components/Input';
 import { debugRuntime } from '../constants';
-import { ITEM_REGISTRY } from '../entities/ItemRegistry';
+import { getPrimaryActionForItem, ItemId, ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { gameStore, WEAPON_SLOT_COUNT } from '../state/gameStore';
 // Type-only: DogSystem imports showWarningPopup from this module, so a value import here
 // would close a runtime cycle.
@@ -20,13 +20,14 @@ import type { DogSystem } from '../systems/DogSystem';
 import type { PlacingSystem } from '../systems/PlacingSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { SoundSystem } from '../systems/SoundSystem';
-import { speechBubbleSystem } from '../systems/SpeechBubbleSystem';
+import { worldTooltipSystem } from '../systems/WorldTooltipSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
+import { resolveAssetPath } from '../utils/assetPath';
 import { GAME_TEXT_CLASS } from './game-text';
+import { UI_THEME } from './ui-styles';
 
-/** Milliseconds each floating popup stays on screen; must match its CSS animation. */
+/** Milliseconds the floating heal popup stays on screen; must match its CSS animation. */
 const HEAL_POPUP_DURATION_MS = 800;
-const WARNING_POPUP_DURATION_MS = 1200;
 
 /** Sound used when a consumable declares none of its own. */
 const DEFAULT_CONSUME_SOUND = '/sfx/items/bottle-drink.wav';
@@ -43,7 +44,7 @@ export function showHealPopup(amount: number) {
     left: 50%;
     transform: translate(-50%, 0);
     font-weight: bold;
-    color: #44ff44;
+    color: ${UI_THEME.confirmText};
     pointer-events: none;
     z-index: 300;
     animation: heal-float 0.8s ease-out forwards;
@@ -75,17 +76,18 @@ export function setWarningPopupCombatProvider(provider: () => boolean) {
 }
 
 /**
- * Shows a transient speech-bubble warning anchored above the player's head.
+ * Shows a transient warning tooltip anchored above the player's head.
  *
- * Rendered in world space by SpeechBubbleSystem (not as a DOM overlay) so the bubble
- * tracks the player every frame instead of being pinned to fixed screen coordinates.
+ * Rendered in world space by WorldTooltipSystem (not as a DOM overlay) so the bubble tracks
+ * the player every frame instead of being pinned to fixed screen coordinates, and so a
+ * warning pre-empts whatever proximity prompt was showing.
  *
  * Suppressed during combat unless `hideWhileInCombat: false` — see the option's docs.
  */
 export function showWarningPopup(message: string, options: WarningPopupOptions = {}) {
   const { hideWhileInCombat = true } = options;
   if (hideWhileInCombat && combatStateProvider?.()) return;
-  speechBubbleSystem.showOnPlayer(message, WARNING_POPUP_DURATION_MS / 1000);
+  worldTooltipSystem.showWarning(message);
 }
 
 if (!document.getElementById('heal-float-style')) {
@@ -100,8 +102,22 @@ if (!document.getElementById('heal-float-style')) {
   document.head.appendChild(style);
 }
 
+/**
+ * The slot bar's backing panel art (`ui/slot-bar-hud-frame.png`), drawn as a `border-image`
+ * so the decorated corners stay intact while the middle stretches to however many slots the
+ * bar has. `FRAME_SLICE_PX` is the border thickness measured in the PNG's own pixels;
+ * `FRAME_BORDER_PX` is what it renders at on screen. Re-measure both together.
+ */
+const FRAME_SRC = '/sprites/ui/slot-bar-hud-frame.png';
+const FRAME_SLICE_PX = 40;
+const FRAME_BORDER_PX = 7;
+
+/** Gap between the frame's inner edge and the slot cells, matching the source mockup's inset. */
+const FRAME_PADDING_PX = 5;
+
 export class HudSlotBar {
   private container: HTMLDivElement;
+  private row: HTMLDivElement;
   private slots: HTMLDivElement[] = [];
   private input: Input;
   private soundSystem: SoundSystem;
@@ -109,6 +125,17 @@ export class HudSlotBar {
   private dogSystem: DogSystem | null = null;
   private placingSystem: PlacingSystem | null = null;
   private lastRenderKey = '';
+  /**
+   * What each slot's count badge said last render, keyed by slot index, so the *direction* of
+   * a change is known. `lastRenderKey` only reports that something changed, not what — and
+   * only a rise gets the pop.
+   *
+   * The itemId is stored alongside the count because a slot swapping to a different item is
+   * not a quantity change: equipping 30 rounds over a stack of 2 bandages would otherwise
+   * pop as though something had been picked up. Absent means "nothing to compare against",
+   * which is what keeps the first render after boot or a save load silent.
+   */
+  private lastSlotCounts = new Map<number, { itemId: string; count: number }>();
 
   constructor(input: Input, soundSystem: SoundSystem) {
     this.input = input;
@@ -117,15 +144,25 @@ export class HudSlotBar {
     this.container.id = 'hud-slot-bar';
     this.container.innerHTML = `
       <style>
+        /*
+         * The panel. It sits FRAME_BORDER_PX below the viewport edge so its bottom border —
+         * and the rounded bottom corners with it — is clipped away, leaving the panel reading
+         * as flush with the bottom of the screen; only the top corners round.
+         */
         #hud-slot-bar {
           position: fixed;
-          bottom: 12px;
+          bottom: -${FRAME_BORDER_PX}px;
           left: 50%;
           transform: translateX(-50%);
-          display: flex;
-          gap: 4px;
+          padding: ${FRAME_PADDING_PX}px;
+          border: ${FRAME_BORDER_PX}px solid transparent;
+          border-image: url(${resolveAssetPath(FRAME_SRC)}) ${FRAME_SLICE_PX} fill stretch;
           z-index: 100;
           pointer-events: none;
+        }
+        #hud-slot-bar .hud-slot-row {
+          display: flex;
+          gap: 4px;
         }
         .hud-slot {
           width: 40px;
@@ -135,7 +172,7 @@ export class HudSlotBar {
           justify-content: center;
           position: relative;
           image-rendering: pixelated;
-          background-color: #1d1806;
+          background-color: ${UI_THEME.inventoryCell};
           background-image: url(/sprites/ui/inventory-slots.png);
           background-size: 200% 100%;
           background-position: 0% 0%;
@@ -160,8 +197,29 @@ export class HudSlotBar {
           right: 4px;
           font-size: 9px;
           font-family: var(--font-game);
-          color: #fff;
-          text-shadow: 1px 1px 0 #000;
+          color: ${UI_THEME.text};
+          text-shadow: 1px 1px 0 ${UI_THEME.bgBlack};
+        }
+        /*
+         * A one-shot pop when the count goes UP, so a pickup that stacks into a slot the
+         * player isn't looking at still registers. The class is baked into the badge's
+         * markup by render(), and the badge is rebuilt from scratch on every render — so
+         * the animation replays with no timer to own and nothing to clean up.
+         *
+         * Transform-origin is bottom-right: the badge is pinned to that corner and scaling
+         * from the centre would push it off the slot.
+         */
+        .hud-slot .qty-badge.qty-bump {
+          transform-origin: bottom right;
+          animation: qty-bump 260ms ease-out;
+        }
+        @keyframes qty-bump {
+          0%   { transform: scale(1);   color: ${UI_THEME.text}; }
+          30%  { transform: scale(1.6); color: ${UI_THEME.confirmText}; }
+          100% { transform: scale(1);   color: ${UI_THEME.text}; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hud-slot .qty-badge.qty-bump { animation: none; }
         }
         .hud-slot .slot-key {
           position: absolute;
@@ -169,20 +227,54 @@ export class HudSlotBar {
           left: 4px;
           font-size: 8px;
           font-family: var(--font-game);
-          color: #888;
+          color: ${UI_THEME.textDim};
+        }
+        /*
+         * The item's primary key, hung off the top-right corner — the one corner not
+         * already taken by the index number (top-left) or the quantity/ammo count
+         * (bottom-right). Round, so it reads as a distinct badge from the
+         * chamfered-square menu keycap.
+         */
+        .hud-slot .action-key {
+          position: absolute;
+          top: -4px;
+          right: -4px;
+          width: 13px;
+          height: 13px;
+          display: grid;
+          place-items: center;
+          border-radius: 50%;
+          box-sizing: border-box;
+          background: ${UI_THEME.buttonHover};
+          border: 1px solid ${UI_THEME.borderDark};
+          box-shadow: inset 0 0 0 1px ${UI_THEME.borderHighlight};
+          color: ${UI_THEME.textAccentLight};
+          font-family: var(--font-game);
+          font-size: 8px;
+          line-height: 1;
+          text-transform: uppercase;
         }
       </style>
     `;
+
+    this.row = document.createElement('div');
+    this.row.className = 'hud-slot-row';
+    this.container.appendChild(this.row);
 
     for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
       const slot = document.createElement('div');
       slot.className = 'hud-slot';
       slot.innerHTML = `<span class="slot-key">${i + 1}</span>`;
-      this.container.appendChild(slot);
+      this.row.appendChild(slot);
       this.slots.push(slot);
     }
 
     (document.getElementById('game-container') || document.body).appendChild(this.container);
+
+    // The render key is built from store state only, so a keyboard→gamepad switch would
+    // leave stale key letters on the badges. Invalidate it so the next update() redraws.
+    onInputSourceChange(() => { this.lastRenderKey = ''; });
+
     this.render();
   }
 
@@ -294,6 +386,7 @@ export class HudSlotBar {
 
       if (!itemId) {
         slot.innerHTML = keySpan;
+        this.lastSlotCounts.delete(i);
         continue;
       }
 
@@ -302,24 +395,47 @@ export class HudSlotBar {
 
       if (!def || !invSlot) {
         slot.innerHTML = keySpan;
+        this.lastSlotCounts.delete(i);
         continue;
       }
 
       let html = keySpan;
+      // Only the active slot is badged: the key applies to whatever is equipped right
+      // now, so labelling every slot would advertise presses that do nothing yet.
+      const primaryAction = i === activeSlotIndex ? getPrimaryActionForItem(itemId as ItemId) : null;
+      if (primaryAction !== null) {
+        html += `<span class="action-key">${getKeyForAction(primaryAction)}</span>`;
+      }
       html += `<div class="hud-item-icon">${spriteIconHtml(def.sprite)}</div>`;
       // Any weapon that feeds on ammo (guns, the grenade launcher) shows its ammo count.
       if (def.metadata?._weaponType !== undefined && def.metadata._ammoType) {
         const ammoCount = state.getItemCount(def.metadata._ammoType as string);
-        html += `<span class="qty-badge">${ammoCount}</span>`;
+        html += this.qtyBadgeHtml(i, itemId, ammoCount);
       } else if (def.stackable) {
         const totalQty = state.getItemCount(itemId);
-        html += `<span class="qty-badge">${totalQty}</span>`;
+        html += this.qtyBadgeHtml(i, itemId, totalQty);
+      } else {
+        this.lastSlotCounts.delete(i);
       }
       slot.innerHTML = html;
     }
   }
 
+  /**
+   * The count badge for slot `index`, popping when the count has risen since the last render.
+   *
+   * Only a rise on a slot that already held *this same item* pops. A slot changing item, a
+   * count falling, and the very first render each pass silently — the effect is there to
+   * confirm a pickup landed, and firing it on an equip or a reload would spend its meaning.
+   */
+  private qtyBadgeHtml(index: number, itemId: string, count: number): string {
+    const previous = this.lastSlotCounts.get(index);
+    const increased = previous?.itemId === itemId && count > previous.count;
+    this.lastSlotCounts.set(index, { itemId, count });
+    return `<span class="qty-badge${increased ? ' qty-bump' : ''}">${count}</span>`;
+  }
+
   setVisible(visible: boolean) {
-    this.container.style.display = visible ? 'flex' : 'none';
+    this.container.style.display = visible ? 'block' : 'none';
   }
 }

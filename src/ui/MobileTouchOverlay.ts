@@ -11,11 +11,12 @@
  *
  * Button letters are resolved through `getKeyForAction` / `getKeyCodeForAction` rather than
  * hardcoded, so the overlay relabels itself when a game controller becomes the active input
- * source — the same way `KeyPressLegendHUD` does. The overlay is rebuilt on that change.
+ * source — the same way `InteractionPromptDriver` does. The overlay is rebuilt on that change.
  *
  * Only installed on mobile user agents; desktop gets nothing.
  */
 import { Action, getKeyCodeForAction, getKeyForAction, onInputSourceChange } from '../components/Input';
+import { UI_BG_TILE, UI_BG_TILE_PROPS, UI_THEME } from './ui-styles';
 
 const HOME_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
 
@@ -102,6 +103,21 @@ function isLandscape(): boolean {
 }
 
 /**
+ * The two appearances a touch button has. Named rather than inlined because `makeButton`,
+ * `releaseAll`, and `highlightBtn` all have to agree on them — they drifted apart when each
+ * spelled the colors out for itself.
+ */
+const BTN_IDLE = {
+  background: UI_THEME.buttonBg,
+  boxShadow: `inset 0 0 0 1px ${UI_THEME.border}, inset 0 1px 0 ${UI_THEME.borderHighlight}`,
+};
+
+const BTN_PRESSED = {
+  background: UI_THEME.buttonHover,
+  boxShadow: `inset 0 0 0 1px ${UI_THEME.buttonHoverInner}, inset 0 1px 0 ${UI_THEME.borderDark}`,
+};
+
+/**
  * Builds a touch button that dispatches synthetic keydown/keyup events.
  * `pointerleave` also releases the key, so sliding a thumb off a button can't leave
  * the input stuck down.
@@ -117,11 +133,11 @@ export function makeButton(def: BtnDef): HTMLButtonElement {
     position: absolute;
     width: ${def.w}px;
     height: ${def.h}px;
-    background: #3e476f;
-    color: #ffffff;
-    border: 3px solid #12172c;
+    background: ${BTN_IDLE.background};
+    color: ${UI_THEME.text};
+    border: 2px solid ${UI_THEME.borderDark};
     border-radius: ${def.round ? '50%' : '0'};
-    box-shadow: inset 2px 2px 0 #6b77a8, inset -2px -2px 0 #1e2340;
+    box-shadow: ${BTN_IDLE.boxShadow};
     font-family: var(--font-game, 'GameFont', monospace);
     font-size: 24px;
     font-weight: bold;
@@ -205,16 +221,15 @@ function placeDpad(container: HTMLElement, cx: number, cy: number) {
   const releaseAll = () => {
     for (const code of [...activeKeys]) releaseKey(code);
     for (const el of btnEls) {
-      el.style.background = '#3e476f';
-      el.style.boxShadow = 'inset 2px 2px 0 #6b77a8, inset -2px -2px 0 #1e2340';
+      el.style.background = BTN_IDLE.background;
+      el.style.boxShadow = BTN_IDLE.boxShadow;
     }
   };
 
   const highlightBtn = (index: number, active: boolean) => {
-    btnEls[index].style.background = active ? '#5a6494' : '#3e476f';
-    btnEls[index].style.boxShadow = active
-      ? 'inset -2px -2px 0 #6b77a8, inset 2px 2px 0 #1e2340'
-      : 'inset 2px 2px 0 #6b77a8, inset -2px -2px 0 #1e2340';
+    const look = active ? BTN_PRESSED : BTN_IDLE;
+    btnEls[index].style.background = look.background;
+    btnEls[index].style.boxShadow = look.boxShadow;
   };
 
   let originX = 0;
@@ -405,9 +420,7 @@ function buildPortraitOverlay(): HTMLElement {
     height: 40%;
     z-index: 9999;
     pointer-events: none;
-    background: #1a1a1a url(/sprites/ui/tactical-background-tile.png) repeat;
-    background-size: 100px 100px;
-    image-rendering: pixelated;
+    background: ${UI_THEME.bg} ${UI_BG_TILE};${UI_BG_TILE_PROPS}
     user-select: none;
     -webkit-user-select: none;
   `;

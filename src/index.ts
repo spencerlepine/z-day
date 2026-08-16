@@ -18,7 +18,8 @@ import { ThrowableSystem } from './systems/ThrowableSystem';
 import { BloodSystem } from './systems/BloodSystem';
 import { DustSystem } from './systems/DustSystem';
 import { DamageNumberSystem } from './systems/DamageNumberSystem';
-import { speechBubbleSystem } from './systems/SpeechBubbleSystem';
+import { hitStop } from './systems/HitStop';
+import { worldTooltipSystem } from './systems/WorldTooltipSystem';
 import { SoundSystem } from './systems/SoundSystem';
 import { MusicSystem } from './systems/MusicSystem';
 import { Howler } from 'howler';
@@ -26,8 +27,11 @@ import { Camera } from './components/Camera';
 import { CollisionWorld } from './components/CollisionWorld';
 import { GamepadInput } from './components/GamepadInput';
 import { Action, Input, InputMode, installInputSourceTracking } from './components/Input';
+import { BootProgress, BootPhase } from './ui/BootProgress';
 import { loadGameFont } from './ui/game-text';
 import { HudSlotBar, setWarningPopupCombatProvider } from './ui/HudSlotBar';
+import { portraitForArmor } from './ui/player-portrait';
+import { StatHud, StatHudAnchor } from './ui/StatHud';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { gameStore } from './state/gameStore';
 import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE } from './constants';
@@ -46,7 +50,7 @@ import { PauseUI, PauseAction } from './ui/PauseUI';
 import { DeathUI } from './ui/DeathUI';
 import { DialogUI } from './ui/DialogUI';
 import { DebugHud } from './ui/DebugHud';
-import { KeyPressLegendHUD } from './ui/KeyHintHUD';
+import { InteractionPromptDriver } from './ui/InteractionPrompt';
 
 /** Menu open/close sounds for the inventory and map overlays. */
 const INVENTORY_OPEN_SOUND = '/sfx/ui/inventory-open.wav';
@@ -167,26 +171,29 @@ if (gameStore.persist.hasHydrated()) {
 async function bootGame() {
   debugRuntime.log('[DEBUG] Game boot started');
 
-  // Show a loading overlay while the engine initializes
-  const bootOverlay = document.createElement('div');
-  bootOverlay.id = 'loading-screen';
-  bootOverlay.innerHTML = '<div class="loading-sprite"></div><div class="loading-bar"><div class="loading-fill"></div></div>';
-  document.getElementById('game-container')!.appendChild(bootOverlay);
+  // Shows real progress while the engine initializes — see BootProgress.ts for how the bar
+  // is driven. Each `progress.begin` below names the stage that follows it.
+  const progress = new BootProgress(document.getElementById('game-container')!);
+  const bootOverlay = progress.element;
 
+  progress.begin(BootPhase.RENDERER);
   const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
   const renderer = new RenderSystem();
   await renderer.init(canvas);
 
-  // Before anything can create a PixiJS Text. Pixi rasterizes a Text once, at construction,
-  // with whatever font resolves at that moment — a damage number spawned before the pixel
-  // font arrives would be permanently baked in the monospace fallback.
-  await loadGameFont();
-
+  progress.begin(BootPhase.ASSETS);
   const tilesetSystem = new TilesetSystem();
-  await tilesetSystem.loadRegistry('/sprites/world/ground/tilesets.json');
-
-  await spriteAtlas.load();
-  await spriteAtlas.preloadAll();
+  // These share no dependency, so they load together rather than in a chain — this batch is
+  // the bulk of a cold boot. The font must still be resolved before anything can create a
+  // PixiJS Text: Pixi rasterizes a Text once, at construction, with whatever font resolves at
+  // that moment — a damage number spawned before the pixel font arrives would be permanently
+  // baked in the monospace fallback. The first Text is created by a system constructor further
+  // down, well after this await.
+  await Promise.all([
+    loadGameFont(),
+    tilesetSystem.loadRegistry('/sprites/world/ground/tilesets.json'),
+    spriteAtlas.load().then(() => spriteAtlas.preloadAll()),
+  ]);
 
   const mapSystem = new MapSystem(tilesetSystem);
   // The single authority on "what is solid here" — static tiles plus every registered
@@ -202,6 +209,7 @@ async function bootGame() {
   const soundSystem = new SoundSystem();
   const musicSystem = new MusicSystem();
 
+  progress.begin(BootPhase.MAP);
   const chunk = await mapSystem.loadChunk(gameStore.getState().currentMap);
 
   const worldContainer = new Container();
@@ -217,13 +225,7 @@ async function bootGame() {
   worldContainer.addChild(effectsLayer);
   worldContainer.addChild(wallLayer);
 
-  // Loot label layer lives on the stage (above the player sprite) but mirrors
-  // worldContainer's scroll and scale so labels track world coordinates.
   renderer.stage.sortableChildren = true;
-  const lootLabelLayer = new Container();
-  lootLabelLayer.scale.set(viewport.scale);
-  lootLabelLayer.zIndex = 500;
-  renderer.stage.addChild(lootLabelLayer);
 
   // Depth-sorted layer: the player's sprite plus every tile that can be walked behind
   // (walls, fences, ledges), y-sorted against each other by `zIndex` so a wall draws in
@@ -242,13 +244,15 @@ async function bootGame() {
   entityLayer.sortableChildren = true;
   renderer.stage.addChild(entityLayer);
 
-  // Speech bubbles (warning popups) must sit above every other world visual, including
-  // loot labels, so they get their own stage layer with the highest zIndex — same
-  // transform-mirroring trick as lootLabelLayer.
-  const speechBubbleLayer = new Container();
-  speechBubbleLayer.scale.set(viewport.scale);
-  speechBubbleLayer.zIndex = 600;
-  renderer.stage.addChild(speechBubbleLayer);
+  // World tooltips (proximity prompts and warnings) must sit above every other world
+  // visual — enemies, walls, walk-behind tiles — so they get their own stage layer with the
+  // highest zIndex. It mirrors worldContainer's transform, the same trick entityLayer uses,
+  // so its children stay in world coordinates. This layer also replaced the separate loot
+  // label layer, whose floating item names the tooltip now draws.
+  const tooltipLayer = new Container();
+  tooltipLayer.scale.set(viewport.scale);
+  tooltipLayer.zIndex = 600;
+  renderer.stage.addChild(tooltipLayer);
 
   const debugTileColliders = new Graphics();
   worldContainer.addChild(debugTileColliders);
@@ -273,8 +277,8 @@ async function bootGame() {
     musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
   }
 
+  progress.begin(BootPhase.ENTITIES);
   const enemySystem = new EnemySystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer);
-  await enemySystem.init();
 
   // Test hooks: let the perf harness stress-spawn enemies past the difficulty cap
   // and sample the animation-state count for leak detection.
@@ -282,20 +286,27 @@ async function bootGame() {
   (window as unknown as { __animationSystem: AnimationSystem }).__animationSystem = animationSystem;
 
   const dogSystem = new DogSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, enemySystem, input);
-  await dogSystem.init();
+  const playerSystem = new PlayerSystem(animationSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
+
+  // All three load their animation sets together — every constructor above is pure, and the
+  // sets register under disjoint keys, so the only ordering that matters is that all three
+  // finish before the spawns below. Serially these were the other half of a slow boot.
+  await Promise.all([
+    enemySystem.init(),
+    dogSystem.init(),
+    playerSystem.init(renderer.stage, entityLayer),
+  ]);
 
   if (chunk) {
     enemySystem.spawnForChunk(chunk);
     dogSystem.spawnForChunk(chunk);
   }
 
-  const playerSystem = new PlayerSystem(animationSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
-  await playerSystem.init(renderer.stage, entityLayer);
-
   playerSystem.setEnemySystem(enemySystem);
   dogSystem.setPlayerSystem(playerSystem);
 
-  const itemSystem = new ItemSystem(worldContainer, mapSystem, collisionWorld, input, soundSystem, lootLabelLayer);
+  progress.begin(BootPhase.WIRING);
+  const itemSystem = new ItemSystem(worldContainer, mapSystem, collisionWorld, input, soundSystem);
   // Test hook: lets the perf harness drop loot at a known position to verify pickup.
   (window as unknown as { __itemSystem: ItemSystem }).__itemSystem = itemSystem;
   itemSystem.setPlayerSystem(playerSystem);
@@ -339,11 +350,15 @@ async function bootGame() {
 
   const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, collisionWorld, enemySystem, soundSystem, animationSystem);
   throwableSystem.setEffectsLayer(effectsLayer);
-  await throwableSystem.init();
+  // The effect sheets (explosion, fire, blood, dust) are started here and awaited once, below,
+  // just before the loop starts. Nothing between this point and there spawns an effect, and
+  // each system already no-ops until its own sheet has arrived, so overlapping the three loads
+  // with the remaining wiring is free.
+  const effectAssetsReady: Promise<void>[] = [throwableSystem.init()];
   combatSystem.setThrowableSystem(throwableSystem);
 
   const bloodSystem = new BloodSystem(renderer.stage, worldContainer, camera, animationSystem, viewport.scale);
-  await bloodSystem.init();
+  effectAssetsReady.push(bloodSystem.init());
   throwableSystem.setInteractableSystem(interactableSystem);
   throwableSystem.setCamera(camera);
   // Lets a blast cook off placed fuel cans, which chain into further blasts.
@@ -360,11 +375,11 @@ async function bootGame() {
   // routes through — so a kill from any source drops loot.
   enemySystem.setItemSystem(itemSystem);
 
-  speechBubbleSystem.init(speechBubbleLayer);
+  worldTooltipSystem.init(tooltipLayer);
 
   const dustSystem = new DustSystem(worldContainer, animationSystem);
   dustSystem.setEffectsLayer(effectsLayer);
-  await dustSystem.init();
+  effectAssetsReady.push(dustSystem.init());
   combatSystem.setDustSystem(dustSystem);
   enemySystem.setDustSystem(dustSystem);
   playerSystem.setDustSystem(dustSystem);
@@ -377,15 +392,53 @@ async function bootGame() {
   hudSlotBar.setItemSystem(itemSystem);
   hudSlotBar.setDogSystem(dogSystem);
   hudSlotBar.setPlacingSystem(placingSystem);
-  const inventoryMenu = new InventoryMenu(input, soundSystem);
+
+  /**
+   * The player's stat card, top-left. Both providers are re-read every frame: the portrait so
+   * it tracks a change of armor, the stats so nothing here caches a copy of the store.
+   *
+   * `boosts` is deliberately an empty list — no buff system exists yet, and StatHud reserves
+   * the row's space either way. A boss card would be a second `new StatHud(...)` reading that
+   * enemy instead; see the StatHud docblock.
+   */
+  /**
+   * Boss stat card — hidden until a boss is active in the room.
+   *
+   * TODO: wire this up when bosses are added. On boss spawn: call bossStatHud.show() and point
+   * the providers at the boss enemy. On boss death or room transition: call bossStatHud.hide().
+   * The card itself needs no structural change — just supply a real portrait path and live health.
+   */
+  const bossStatHud = new StatHud({
+    anchor: StatHudAnchor.TOP_CENTER,
+    initiallyVisible: false,
+    portraitProvider: () => '',
+    statsProvider: () => ({ health: 0, maxHealth: 1, staminaFraction: 0, label: 'BOSS', boosts: [] }),
+  });
+  // Keep the linter happy until the boss system wires this up.
+  void bossStatHud;
+
+  const statHud = new StatHud({
+    portraitProvider: () => portraitForArmor(gameStore.getState().equippedArmor),
+    statsProvider: () => {
+      const st = gameStore.getState();
+      return {
+        health: st.health,
+        maxHealth: st.maxHealth,
+        // "Stamina" is the roll cooldown — see PlayerSystem.staminaFraction.
+        staminaFraction: playerSystem.staminaFraction,
+        boosts: [],
+      };
+    },
+  });
+const inventoryMenu = new InventoryMenu(input, soundSystem);
   inventoryMenu.setOnDrop((drops) => {
     const pos = gameStore.getState().playerPosition;
     itemSystem.spawnDropBatch(drops, pos.x + 6, pos.y + 7);
   });
 
-  const keyPressLegend = new KeyPressLegendHUD(itemSystem, interactableSystem);
-  keyPressLegend.setPlacingSystem(placingSystem);
-  keyPressLegend.setDogSystem(dogSystem);
+  const interactionPrompt = new InteractionPromptDriver(itemSystem, interactableSystem);
+  interactionPrompt.setPlacingSystem(placingSystem);
+  interactionPrompt.setDogSystem(dogSystem);
 
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
   gameStore.getState().touchSaveTimestamp();
@@ -417,6 +470,13 @@ async function bootGame() {
         input.setMode(InputMode.GAMEPLAY);
         pauseUI.hide();
         break;
+      case PauseAction.GUIDE:
+        pauseUI.hide();
+        guideScreen.setOnBack(() => {
+          screenManager.switchTo(ScreenId.PAUSE);
+        });
+        screenManager.switchTo(ScreenId.GUIDE);
+        break;
       case PauseAction.SETTINGS:
         pauseUI.hide();
         settingsScreen.setOnBack(() => {
@@ -430,6 +490,7 @@ async function bootGame() {
         inventoryMenu.close();
         pauseUI.hide();
         hudSlotBar.setVisible(false);
+        statHud.setVisible(false);
         musicSystem.playMusic(null);
         musicSystem.setAmbientSounds([]);
         screenManager.switchTo(ScreenId.TITLE);
@@ -443,6 +504,7 @@ async function bootGame() {
     playerSystem.setVisible(true);
     enemySystem.setPlayerDead(false);
     hudSlotBar.setVisible(false);
+    statHud.setVisible(false);
     musicSystem.playMusic(null);
     musicSystem.setAmbientSounds([]);
     gameStore.getState().clearSave();
@@ -456,6 +518,7 @@ async function bootGame() {
     playerSystem.setVisible(true);
     input.setMode(InputMode.GAMEPLAY);
     hudSlotBar.setVisible(true);
+    statHud.setVisible(true);
 
     // Reload the current map from state (handles clearSave resetting to spawn map)
     const state = gameStore.getState();
@@ -468,7 +531,7 @@ async function bootGame() {
     throwableSystem.clearAll();
     bloodSystem.clearAll();
     damageNumbers.clearAll();
-    speechBubbleSystem.clear();
+    worldTooltipSystem.clear();
     dustSystem.clearAll();
     tileCulling.clear();
     effectsLayer.removeChildren();
@@ -491,12 +554,10 @@ async function bootGame() {
       );
       worldContainer.x = -camera.x * viewport.scale;
       worldContainer.y = -camera.y * viewport.scale;
-      lootLabelLayer.x = worldContainer.x;
-      lootLabelLayer.y = worldContainer.y;
       entityLayer.x = worldContainer.x;
       entityLayer.y = worldContainer.y;
-      speechBubbleLayer.x = worldContainer.x;
-      speechBubbleLayer.y = worldContainer.y;
+      tooltipLayer.x = worldContainer.x;
+      tooltipLayer.y = worldContainer.y;
       tileCulling.update(camera);
     }
     gameStore.getState().markLocationVisited(state.currentMap);
@@ -523,14 +584,39 @@ async function bootGame() {
     playerSystem.setVisible(false);
     enemySystem.setPlayerDead(true);
     hudSlotBar.setVisible(false);
+    statHud.setVisible(false);
     deathUI.show();
   }
 
-  // Dismiss boot loading overlay, then show the HUD
-  bootOverlay.classList.add('hidden');
+  // The effect sheets started further up. Awaiting them here rather than at each construction
+  // is what let the three loads overlap the wiring in between.
+  progress.begin(BootPhase.EFFECTS);
+  await Promise.all(effectAssetsReady);
+  progress.complete();
+
+  // Dismiss boot loading overlay, then show the HUD.
+  //
+  // A boot that finishes inside the 120ms fade-in leaves that animation still running, and a
+  // running animation outranks #loading-screen's own opacity transition — so `hidden` would be
+  // ignored until the fade-in ended and the overlay would snap to fully opaque for a frame
+  // first, which is the flash this was meant to remove. Pinning the opacity it has reached
+  // right now, and dropping the class, hands the fade-out a correct starting point.
+  bootOverlay.style.opacity = getComputedStyle(bootOverlay).opacity;
+  bootOverlay.classList.remove('ui-screen');
+  // Two frames, not one: the pinned value has to be *rendered* before it changes, or the
+  // browser folds the pin and the 0 into one style recalculation and the fade-out becomes an
+  // instant jump. Measured — one frame jumps, two frames ease.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    // `hidden` is still what kills pointer-events, but the fade itself is driven by the inline
+    // opacity. Clearing it instead of setting 0 would hand the transition `hidden`'s own 0 in
+    // the same recalculation, which is the jump described above.
+    bootOverlay.classList.add('hidden');
+    bootOverlay.style.opacity = '0';
+  }));
   setTimeout(() => bootOverlay.remove(), LOADING_SCREEN_FADE_MS);
 
   hudSlotBar.setVisible(true);
+  statHud.setVisible(true);
   input.setMode(InputMode.GAMEPLAY);
 
   /**
@@ -571,6 +657,9 @@ async function bootGame() {
     if (dead || paused || inventoryOpen || dialogOpen || transitionSystem.transitioning
         || placingSystem.isActive() || input.getMode() !== InputMode.GAMEPLAY) {
       playerSystem.cancelRoll();
+      // Same reasoning as the roll: a freeze belongs to live gameplay only, so anything that
+      // isn't live gameplay ends it here rather than letting it thaw into a later frame.
+      hitStop.clear();
     }
 
     if (dead) {
@@ -582,12 +671,10 @@ async function bootGame() {
       tileCulling.update(camera);
       worldContainer.x = -camera.x * viewport.scale;
       worldContainer.y = -camera.y * viewport.scale;
-      lootLabelLayer.x = worldContainer.x;
-      lootLabelLayer.y = worldContainer.y;
       entityLayer.x = worldContainer.x;
       entityLayer.y = worldContainer.y;
-      speechBubbleLayer.x = worldContainer.x;
-      speechBubbleLayer.y = worldContainer.y;
+      tooltipLayer.x = worldContainer.x;
+      tooltipLayer.y = worldContainer.y;
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -601,6 +688,7 @@ async function bootGame() {
           soundSystem.play(INVENTORY_CLOSE_SOUND);
           inventoryMenu.close();
           hudSlotBar.setVisible(true);
+          statHud.setVisible(true);
         }
         input.setMode(InputMode.PAUSE);
         pauseUI.show();
@@ -648,7 +736,8 @@ async function bootGame() {
       input.setMode(InputMode.INVENTORY);
       inventoryMenu.open();
       hudSlotBar.setVisible(false);
-      keyPressLegend.setVisible(false);
+      statHud.setVisible(false);
+      interactionPrompt.setVisible(false);
       debugRuntime.log('[DEBUG] screen: gameplay → inventory');
     }
 
@@ -660,13 +749,33 @@ async function bootGame() {
       input.setMode(InputMode.GAMEPLAY);
       inventoryMenu.close();
       hudSlotBar.setVisible(true);
+      statHud.setVisible(true);
       debugRuntime.log('[DEBUG] screen: inventory → gameplay');
     }
 
     if (inventoryOpen) {
       inventoryMenu.update();
       hudSlotBar.update();
+      statHud.update(rawDt);
     } else {
+      // Hit-stop: the world holds still for a few frames after the player is hit, but the
+      // camera keeps shaking — a fully frozen screen reads as a stutter, not as an impact.
+      // Placed at the top of this branch, so the freeze covers the whole simulation and
+      // cannot be reached by the branches above, which have already returned.
+      if (hitStop.consume(rawDt)) {
+        camera.updateShake(rawDt);
+        tileCulling.update(camera);
+        worldContainer.x = -camera.x * viewport.scale;
+        worldContainer.y = -camera.y * viewport.scale;
+        entityLayer.x = worldContainer.x;
+        entityLayer.y = worldContainer.y;
+        tooltipLayer.x = worldContainer.x;
+        tooltipLayer.y = worldContainer.y;
+        input.clearJustPressed();
+        requestAnimationFrame(gameLoop);
+        return;
+      }
+
       // The t0..t6 stamps feed the [PERF] line below, which only prints when the
       // overlay is on — so skip the clock reads entirely when it's off.
       const perf = debugRuntime.overlayEnabled;
@@ -674,8 +783,10 @@ async function bootGame() {
       const t0 = stamp();
       placingSystem.update(rawDt);
       if (placingSystem.isActive()) {
-        keyPressLegend.update();
+        interactionPrompt.update();
+        worldTooltipSystem.update(rawDt);
         hudSlotBar.update();
+        statHud.update(rawDt);
         input.clearJustPressed();
         requestAnimationFrame(gameLoop);
         return;
@@ -695,18 +806,19 @@ async function bootGame() {
       const t2 = stamp();
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
       playerSystem.update(rawDt);
-      // After playerSystem so the bubble re-anchors to this frame's player position.
-      speechBubbleSystem.update(rawDt);
       const t3 = stamp();
       enemySystem.update(rawDt);
       dogSystem.update(rawDt);
       const t4 = stamp();
       itemSystem.update(rawDt);
-      keyPressLegend.update();
+      interactionPrompt.update();
+      // After playerSystem and itemSystem so the tooltip re-anchors to this frame's
+      // player and loot positions, and after the driver so a new prompt shows the same frame.
+      worldTooltipSystem.update(rawDt);
       // Auto-equip tool when the hint is active. Shares X with the roll: a roll needs a
       // held movement key, so a stationary press can only mean equip and the two uses
-      // never contend. KeyHintHUD labels the same Action, so they can't disagree.
-      const autoEquipId = keyPressLegend.getAutoEquipItemId();
+      // never contend. InteractionPromptDriver labels the same Action, so they can't disagree.
+      const autoEquipId = interactionPrompt.getAutoEquipItemId();
       const movement = input.getMovementVector();
       const standingStill = movement.x === 0 && movement.y === 0;
       if (autoEquipId && standingStill && input.justPressed(Action.MISC)) {
@@ -720,6 +832,7 @@ async function bootGame() {
       }
       const t5 = stamp();
       hudSlotBar.update();
+      statHud.update(rawDt);
       const t6 = stamp();
 
       frameCount++;
@@ -739,12 +852,10 @@ async function bootGame() {
       tileCulling.update(camera);
       worldContainer.x = -camera.x * viewport.scale;
       worldContainer.y = -camera.y * viewport.scale;
-      lootLabelLayer.x = worldContainer.x;
-      lootLabelLayer.y = worldContainer.y;
       entityLayer.x = worldContainer.x;
       entityLayer.y = worldContainer.y;
-      speechBubbleLayer.x = worldContainer.x;
-      speechBubbleLayer.y = worldContainer.y;
+      tooltipLayer.x = worldContainer.x;
+      tooltipLayer.y = worldContainer.y;
 
       const openedDoors = interactableSystem.getOpenedDoorsWithDestination();
       for (const door of openedDoors) {
@@ -761,6 +872,7 @@ async function bootGame() {
               throwableSystem.clearAll();
               bloodSystem.clearAll();
               dustSystem.clearAll();
+              worldTooltipSystem.clear();
               tileCulling.clear();
               effectsLayer.removeChildren();
             },
@@ -791,6 +903,14 @@ async function bootGame() {
               );
               worldContainer.x = -camera.x * viewport.scale;
               worldContainer.y = -camera.y * viewport.scale;
+              // entityLayer/tooltipLayer sit on the stage and mirror worldContainer's
+              // transform by hand. The loop's sync is skipped while `transitioning`, so
+              // without this the depth-sorted wall tiles, interactables and the player
+              // draw at the OLD camera offset for the whole fade-in and then snap.
+              entityLayer.x = worldContainer.x;
+              entityLayer.y = worldContainer.y;
+              tooltipLayer.x = worldContainer.x;
+              tooltipLayer.y = worldContainer.y;
               tileCulling.update(camera);
               return { name: newChunk.name, difficulty: newChunk.difficulty };
             },
@@ -808,9 +928,8 @@ async function bootGame() {
   // the scale must be recomputed before the camera viewport is derived from it.
   viewport.onScaleChange((scale) => {
     worldContainer.scale.set(scale);
-    lootLabelLayer.scale.set(scale);
     entityLayer.scale.set(scale);
-    speechBubbleLayer.scale.set(scale);
+    tooltipLayer.scale.set(scale);
     playerSystem.setScale(scale);
     bloodSystem.setScale(scale);
     // Static per-chunk debug collider outlines still reflect the old zoom until the next

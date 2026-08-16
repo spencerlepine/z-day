@@ -256,14 +256,16 @@ export class ThrowableSystem {
   }
 
   async init() {
-    try {
-      await this.animationSystem.load('explosion', '/sprites/effects/explosion.json');
-      this.explosionLoaded = true;
-    } catch { /* fallback to no-animation */ }
-    try {
-      await this.animationSystem.load('fire', '/sprites/effects/fire.json');
-      this.fireLoaded = true;
-    } catch { /* fallback */ }
+    // Concurrent, but each keeps its own catch: one missing sheet must not cost the other
+    // its animation, so this can't collapse into a single `Promise.all` with one handler.
+    await Promise.all([
+      this.animationSystem.load('explosion', '/sprites/effects/explosion.json')
+        .then(() => { this.explosionLoaded = true; })
+        .catch(() => { /* fallback to no-animation */ }),
+      this.animationSystem.load('fire', '/sprites/effects/fire.json')
+        .then(() => { this.fireLoaded = true; })
+        .catch(() => { /* fallback */ }),
+    ]);
   }
 
   /** Throws a grenade toward a point; it detonates on a fuse timer after landing. */

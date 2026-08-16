@@ -24,6 +24,13 @@ const LABEL_LINGER_MS = 500;
 /** Milliseconds the location card takes to fade in/out. */
 const LABEL_FADE_MS = 300;
 
+/**
+ * Rendered frames to let pass, still fully black, after the new map is built. Two is the
+ * minimum that guarantees a complete frame was presented: the first flushes the new
+ * display list and texture uploads, the second confirms it reached the screen.
+ */
+const SETTLE_FRAMES = 2;
+
 /** Color used when a map declares no difficulty. */
 const UNKNOWN_DANGER_COLOR = '#888';
 
@@ -94,6 +101,13 @@ export class TransitionSystem {
     cleanup();
     const info = await load(destination);
 
+    // `load` only builds the display list — the renderer hasn't drawn it yet, and a
+    // newly loaded tileset's texture isn't uploaded to the GPU until the first frame
+    // that samples it. Yielding for a couple of frames while the overlay is still fully
+    // opaque means the first frame the player can see is already complete, instead of
+    // the new map's walls popping in a frame or two into the fade.
+    await this.waitFrames(SETTLE_FRAMES);
+
     // Build label from loaded chunk data
     const name = info?.name ?? destination;
     const dangerLabel = info?.difficulty ? DANGER_LABELS[info.difficulty] : 'unknown';
@@ -120,6 +134,15 @@ export class TransitionSystem {
   private getDangerColor(difficulty?: Difficulty): string {
     if (!difficulty) return UNKNOWN_DANGER_COLOR;
     return DIFFICULTY_COLORS[difficulty] ?? UNKNOWN_DANGER_COLOR;
+  }
+
+  /** Resolves after `count` animation frames have been presented. */
+  private waitFrames(count: number): Promise<void> {
+    return new Promise((resolve) => {
+      let remaining = count;
+      const step = () => (--remaining > 0 ? requestAnimationFrame(step) : resolve());
+      requestAnimationFrame(step);
+    });
   }
 
   private wait(ms: number): Promise<void> {

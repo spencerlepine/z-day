@@ -1,7 +1,7 @@
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
-import { injectSharedUIStyles } from './ui-styles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
 
 /**
  * CreditsUI — static attribution text. Same panel/background treatment as LoadGameUI.
@@ -16,6 +16,9 @@ export class CreditsUI implements Screen {
     injectSharedUIStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'credits-screen';
+    // Deliberately NO .ui-screen fade-in: this is a base screen, and a base switch has
+    // nothing behind it — fading in reveals the empty page for the fade's duration. See
+    // .ui-screen in ui-styles.ts.
     this.overlay.className = 'ui-panel';
     this.overlay.style.display = 'none';
     this.injectStyles();
@@ -27,7 +30,7 @@ export class CreditsUI implements Screen {
         <p>(c) Spencer Lepine 2026</p>
         <p>[PLACEHOLDER CC-BY (Attribution)]</p>
         <div class="ui-menu">
-          <button class="ui-btn ui-btn--secondary" data-action="back">Back</button>
+          ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
         </div>
       </div>
     `;
@@ -58,7 +61,7 @@ export class CreditsUI implements Screen {
         align-items: center;
         justify-content: center;
         font-family: var(--font-game);
-        color: #ddd;
+        color: var(--ui-text);
       }
       .credits-content {
         display: flex;
@@ -68,8 +71,9 @@ export class CreditsUI implements Screen {
       }
       .credits-content p {
         margin: 0;
-        font-size: 11px;
+        font-size: 12px;
         letter-spacing: 1px;
+        color: var(--ui-text-secondary);
       }
     `;
     document.head.appendChild(style);

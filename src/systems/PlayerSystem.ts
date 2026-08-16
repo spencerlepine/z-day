@@ -9,7 +9,7 @@
  * **This system owns the player's *presentation*, not its state.** Position, facing,
  * health, and the hitbox live on the `player` entity (see entities/Player.ts), which is
  * itself a façade over `gameStore`. What lives here is the sprite, the animation set, the
- * debug overlays, the two floating bars, and the roll/interact timers — none of which are
+ * debug overlays, the floating health bar, and the roll/interact timers — none of which are
  * persisted. The split matters because other systems read the player's position constantly
  * and must not have to know which system happens to own it.
  *
@@ -19,7 +19,7 @@
  * `zIndex` is the player's FEET (hitbox bottom), so a wall whose base is below the feet
  * draws in front and one whose base is above draws behind.
  *
- * The health bar, roll bar, and debug overlays stay parented to the stage and positioned
+ * The debug overlays stay parented to the stage and positioned
  * through `camera.worldToScreen` at the world zoom scale. They are readouts, not part of
  * the scene, so they must never be occluded by a wall — which is also why they keep the
  * scaled geometry below, and why `Player.syncSpriteToPosition` is still a no-op.
@@ -33,8 +33,6 @@ import { AABB } from '../components/Physics';
 import {
     debugRuntime,
     ENTITY_LAYER_Z,
-    HEALTH_BAR_COLORS,
-    HEALTH_BAR_VISIBLE_DURATION,
     SMOOTH_CAMERA,
     TILE_SIZE,
 } from '../constants';
@@ -52,44 +50,27 @@ import {
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
-import { drawBar } from './BarRenderer';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
+import { hitStop } from './HitStop';
 import { SoundSystem } from './SoundSystem';
 
 /** Default player animation set, used when no armor sprite sheet is equipped. */
 const DEFAULT_PLAYER_SPRITE_SHEET = '/sprites/entities/player/default/';
 
-/** Pixel height of the floating health bar and its gap above the sprite. */
-const HEALTH_BAR_HEIGHT = 4;
-const HEALTH_BAR_GAP = 2;
-
 /**
- * Roll-cooldown bar — thinner than the health bar. Empty state is white, refilling
- * with green as the cooldown elapses.
- */
-/**
- * Stage zIndex for the player's screen-space readouts (bars, debug overlays).
+ * Stage zIndex for the player's screen-space readouts (the debug overlays).
  *
- * Above ENTITY_LAYER_Z so a wall the player is standing behind cannot hide their health,
+ * Above ENTITY_LAYER_Z so a wall the player is standing behind cannot hide them,
  * and below the loot-label and speech-bubble layers, which is the order these had when
  * they were all plain stage children at zIndex 0 and sorted by insertion.
  */
 const PLAYER_READOUT_Z = ENTITY_LAYER_Z + 10;
 
-const ROLL_COOLDOWN_BAR_HEIGHT = 2;
-const ROLL_COOLDOWN_BAR_COLORS = {
-  background: 0xffffff,
-  fill: 0x44dd44,
-  border: 0x000000,
-};
-
 export class PlayerSystem {
   private sprite!: Sprite;
   private debugBox: Graphics | null = null;
   private debugAttackRadius: Graphics | null = null;
-  private healthBar!: Graphics;
-  private healthBarTimer = 0;
   private lastHealth = 0;
   /**
    * Red, where the enemy's is white — the color is the tell for who got hit, so a flash at
@@ -126,11 +107,10 @@ export class PlayerSystem {
   private rollRemaining = 0;
   /**
    * Roll cooldown. `rollCooldownTimer` counts down from PLAYER_ROLL_COOLDOWN after a
-   * roll ends; a roll is blocked while it's above zero. The same timer drives the
-   * small refill bar above the player's head, which hides once it hits zero.
+   * roll ends; a roll is blocked while it's above zero. It is also the whole of the
+   * player's "stamina" — see `staminaFraction`.
    */
   private rollCooldownTimer = 0;
-  private rollCooldownBar!: Graphics;
   /**
    * Seconds left on the one-shot interact pose (opening a door, looting, handing a dog a
    * bone). Purely cosmetic — it gates no gameplay, and anything that actually moves the
@@ -176,6 +156,24 @@ export class PlayerSystem {
   }
 
   /**
+   * The player's "stamina", 0..1 — full means a roll is available.
+   *
+   * There is no stamina resource in the game: rolling is the only thing that costs anything,
+   * so the roll cooldown *is* the bar. Exposed as a read-only fraction rather than the raw
+   * timer so `StatHud` never touches this system's private state, and so a real stamina pool
+   * could replace the body without the HUD changing.
+   *
+   * Drains to empty for the duration of the roll itself — the cooldown timer only starts once
+   * the roll ends, so without the `rolling` case the bar would read full mid-roll — then
+   * refills smoothly as the timer counts down.
+   */
+  get staminaFraction(): number {
+    if (this.rolling) return 0;
+    if (this.rollCooldownTimer <= 0) return 1;
+    return 1 - this.rollCooldownTimer / PLAYER_ROLL_COOLDOWN;
+  }
+
+  /**
    * Ends any in-progress roll without moving the player, leaving them wherever the roll
    * got to. Called from the game loop's single mode-transition choke point so opening a
    * menu, dying, or a map transition can't leave a roll half-run across the gap.
@@ -211,11 +209,16 @@ export class PlayerSystem {
    * one because the split is the point — see the class docblock.
    */
   async init(stage: Container, entityLayer: Container) {
-    await this.animationSystem.load('idle', `${DEFAULT_PLAYER_SPRITE_SHEET}idle.json`);
-    await this.animationSystem.load('run', `${DEFAULT_PLAYER_SPRITE_SHEET}run.json`);
-    await this.animationSystem.load('attack', `${DEFAULT_PLAYER_SPRITE_SHEET}attack.json`);
-    await this.animationSystem.load('roll', `${DEFAULT_PLAYER_SPRITE_SHEET}roll.json`);
-    await this.loadInteractSet(DEFAULT_PLAYER_SPRITE_SHEET);
+    // Concurrent: each set registers under its own key, so serializing them only added
+    // round trips to boot. The 'idle' set is read immediately below, so this must still
+    // complete before the sprite is created.
+    await Promise.all([
+      this.animationSystem.load('idle', `${DEFAULT_PLAYER_SPRITE_SHEET}idle.json`),
+      this.animationSystem.load('run', `${DEFAULT_PLAYER_SPRITE_SHEET}run.json`),
+      this.animationSystem.load('attack', `${DEFAULT_PLAYER_SPRITE_SHEET}attack.json`),
+      this.animationSystem.load('roll', `${DEFAULT_PLAYER_SPRITE_SHEET}roll.json`),
+      this.loadInteractSet(DEFAULT_PLAYER_SPRITE_SHEET),
+    ]);
 
     const initialTexture = this.animationSystem.getSet('idle')!.textures['idle_down_0'];
     this.sprite = new Sprite(initialTexture);
@@ -238,16 +241,6 @@ export class PlayerSystem {
     this.debugAttackRadius.zIndex = PLAYER_READOUT_Z;
     stage.addChild(this.debugAttackRadius);
     debugRuntime.register(this.debugAttackRadius);
-
-    this.healthBar = new Graphics();
-    this.healthBar.visible = false;
-    this.healthBar.zIndex = PLAYER_READOUT_Z;
-    stage.addChild(this.healthBar);
-
-    this.rollCooldownBar = new Graphics();
-    this.rollCooldownBar.visible = false;
-    this.rollCooldownBar.zIndex = PLAYER_READOUT_Z;
-    stage.addChild(this.rollCooldownBar);
 
     this.lastHealth = player.health;
     this.camera.follow(
@@ -289,27 +282,21 @@ export class PlayerSystem {
 
   setVisible(visible: boolean) {
     this.sprite.visible = visible;
-    this.healthBar.visible = false;
-    this.rollCooldownBar.visible = false;
   }
 
   update(dt: number) {
     const state = gameStore.getState();
 
-    if (player.health !== this.lastHealth) {
-      this.healthBarTimer = HEALTH_BAR_VISIBLE_DURATION;
-      // Strictly less-than: the bar shows for heals too, but only damage flashes.
-      if (player.health < this.lastHealth) this.hitFlash.trigger();
+    // Strictly less-than: only damage flashes the sprite. The readout for both damage and
+    // healing is the StatHud card — the player has no floating bar of their own.
+    // The freeze rides the same check as the flash, and for the same reason: every source of
+    // incoming damage converges on a drop in the store's health, so neither can be skipped.
+    if (player.health < this.lastHealth) {
+      this.hitFlash.trigger();
+      hitStop.trigger();
     }
     this.lastHealth = player.health;
     this.hitFlash.update(dt, this.sprite);
-
-    if (this.healthBarTimer > 0) {
-      this.healthBarTimer -= dt;
-      this.healthBar.visible = true;
-    } else {
-      this.healthBar.visible = false;
-    }
 
     this.syncArmorSpriteSheet(state);
 
@@ -499,43 +486,6 @@ export class PlayerSystem {
       this.debugAttackRadius.x = screenPos.x * this.scale;
       this.debugAttackRadius.y = screenPos.y * this.scale;
     }
-
-    if (this.healthBar.visible) {
-      this.drawPlayerHealthBar(screenPos.x * this.scale, screenPos.y * this.scale);
-    }
-
-    this.drawRollCooldownBar(screenPos.x * this.scale, screenPos.y * this.scale);
-  }
-
-  /**
-   * Small bar above the head that refills left-to-right as the roll cooldown elapses,
-   * then hides. Fill fraction is inverted from the timer: full timer = empty bar.
-   */
-  private drawRollCooldownBar(screenX: number, screenY: number) {
-    if (this.rollCooldownTimer <= 0) {
-      this.rollCooldownBar.visible = false;
-      return;
-    }
-    this.rollCooldownBar.visible = true;
-
-    const barW = player.hitboxW * this.scale;
-    const barH = ROLL_COOLDOWN_BAR_HEIGHT;
-    // Inverted from the timer: a full timer is an empty bar.
-    const fillFraction = 1 - this.rollCooldownTimer / PLAYER_ROLL_COOLDOWN;
-
-    drawBar(this.rollCooldownBar, barW, barH, fillFraction, ROLL_COOLDOWN_BAR_COLORS, 1);
-    this.rollCooldownBar.x = screenX;
-    // Sits just above the health-bar slot so the two never overlap when both show.
-    this.rollCooldownBar.y = screenY - barH - HEALTH_BAR_GAP - HEALTH_BAR_HEIGHT - HEALTH_BAR_GAP;
-  }
-
-  private drawPlayerHealthBar(screenX: number, screenY: number) {
-    const barW = player.hitboxW * this.scale;
-    const barH = HEALTH_BAR_HEIGHT;
-
-    drawBar(this.healthBar, barW, barH, player.healthFraction, HEALTH_BAR_COLORS, 1);
-    this.healthBar.x = screenX;
-    this.healthBar.y = screenY - barH - HEALTH_BAR_GAP;
   }
 
   /**

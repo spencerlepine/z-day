@@ -253,12 +253,17 @@ export class EnemySystem {
    * no change here — its art is picked up from its own `sprite` field.
    */
   async init() {
+    // Loaded concurrently: every set registers under its own key, so there is no ordering
+    // between them, and awaiting one sheet at a time made boot a chain of round trips
+    // (folders × animations) rather than one batch.
+    const loads: Promise<void>[] = [];
     for (const folder of enemySpriteFolders()) {
       const prefix = enemyAnimPrefix(folder);
       for (const anim of ENEMY_ANIMATIONS) {
-        await this.animationSystem.load(`${prefix}${anim}`, `${folder}${anim}.json`);
+        loads.push(this.animationSystem.load(`${prefix}${anim}`, `${folder}${anim}.json`));
       }
     }
+    await Promise.all(loads);
     this.assetsLoaded = true;
   }
 

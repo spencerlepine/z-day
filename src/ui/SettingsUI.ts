@@ -5,7 +5,7 @@ import { gameStore } from '../state/gameStore';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
-import { injectSharedUIStyles } from './ui-styles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
 
 /**
  * SettingsUI — global options (volume, screen shake, debug overlay).
@@ -22,6 +22,9 @@ import { injectSharedUIStyles } from './ui-styles';
  *    apply the same side-effect so the previous session's setting is restored on reload.
  */
 
+/** The shared inactive-button class — see `.ui-btn--disabled` in `ui-styles.ts`. */
+const DISABLED_CLASS = 'ui-btn--disabled';
+
 export class SettingsUI implements Screen {
   readonly id = ScreenId.SETTINGS;
   private overlay: HTMLDivElement;
@@ -33,6 +36,9 @@ export class SettingsUI implements Screen {
     injectSharedUIStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'settings-screen';
+    // Deliberately NO .ui-screen fade-in: this screen can replace live gameplay (quit from
+    // the pause menu), and fading in over it flashes the lit world for the fade's duration —
+    // the pause dim is already gone by then. See .ui-screen in ui-styles.ts.
     this.overlay.className = 'ui-panel';
     this.overlay.style.display = 'none';
     this.injectStyles();
@@ -72,6 +78,8 @@ export class SettingsUI implements Screen {
   private render() {
     const { masterVolume, screenShake, debugOverlay } = gameStore.getState();
     const pct = Math.round(masterVolume * 100);
+    const volumeAtMin = masterVolume <= 0;
+    const volumeAtMax = masterVolume >= 1;
     const shakeRow = `
       <div class="ui-settings-row">
         <span class="ui-settings-row__label">Screen Shake</span>
@@ -89,13 +97,13 @@ export class SettingsUI implements Screen {
         <div class="ui-menu">
           <div class="ui-settings-row">
             <span class="ui-settings-row__label">Master Volume</span>
-            <button class="ui-btn ui-btn--mini" data-action="vol-down">-</button>
+            <button class="ui-btn ui-btn--mini ${volumeAtMin ? DISABLED_CLASS : ''}" data-action="vol-down">-</button>
             <span class="ui-settings-row__value">${pct}%</span>
-            <button class="ui-btn ui-btn--mini" data-action="vol-up">+</button>
+            <button class="ui-btn ui-btn--mini ${volumeAtMax ? DISABLED_CLASS : ''}" data-action="vol-up">+</button>
           </div>
           ${shakeRow}
           ${debugRow}
-          <button class="ui-btn ui-btn--secondary" data-action="back">Back</button>
+          ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
         </div>
       </div>
     `;
@@ -151,9 +159,22 @@ export class SettingsUI implements Screen {
     });
   }
 
+  /**
+   * Repaints the percentage and, with it, the two steppers' availability — the volume is
+   * clamped to 0…1, so at either end one of them is a no-op and must stop looking live.
+   *
+   * Only the class is applied, never the `disabled` attribute: `MenuNavigation` captures its
+   * entries at attach time, so disabling one of these mid-screen would leave the cursor able
+   * to land on a button whose click event the attribute then swallows. The class alone makes
+   * the state legible, and the handler's own `Math.min`/`Math.max` already makes the press
+   * harmless.
+   */
   private updateVolumeDisplay() {
+    const volume = gameStore.getState().masterVolume;
     const el = this.overlay.querySelector('.ui-settings-row__value');
-    if (el) el.textContent = `${Math.round(gameStore.getState().masterVolume * 100)}%`;
+    if (el) el.textContent = `${Math.round(volume * 100)}%`;
+    this.overlay.querySelector('[data-action="vol-down"]')?.classList.toggle(DISABLED_CLASS, volume <= 0);
+    this.overlay.querySelector('[data-action="vol-up"]')?.classList.toggle(DISABLED_CLASS, volume >= 1);
   }
 
   private injectStyles() {
@@ -167,7 +188,7 @@ export class SettingsUI implements Screen {
         align-items: center;
         justify-content: center;
         font-family: var(--font-game);
-        color: #ddd;
+        color: var(--ui-text);
       }
       .settings-content {
         display: flex;

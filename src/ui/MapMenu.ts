@@ -21,7 +21,7 @@
 import { Action, Input, getKeyForAction } from '../components/Input';
 import { gameStore } from '../state/gameStore';
 import { TILE_SIZE } from '../constants';
-import { injectSharedUIStyles } from './ui-styles';
+import { injectSharedUIStyles, UI_THEME } from './ui-styles';
 import {
   DIFFICULTY_COLORS,
   Difficulty,
@@ -322,7 +322,7 @@ export class MapMenu {
       </div>`;
     }
 
-    const diffColor = DIFFICULTY_COLORS[room.difficulty as Difficulty] || '#666';
+    const diffColor = DIFFICULTY_COLORS[room.difficulty as Difficulty] || UI_THEME.textDim;
     const title = `<div class="map-room-title" style="border-color:${diffColor}">${room.name}</div>`;
     return this.renderViewport(w, h, layout, markerHtml, title);
   }
@@ -353,7 +353,9 @@ export class MapMenu {
       if (visited) pinClass += ' visited';
       if (isCursor) pinClass += ' highlighted';
 
-      const diffColor = visited ? (DIFFICULTY_COLORS[room.difficulty as Difficulty] || '#666') : '#555';
+      const diffColor = visited
+        ? (DIFFICULTY_COLORS[room.difficulty as Difficulty] || UI_THEME.textDim)
+        : UI_THEME.innerLine;
 
       const pxPercent = (room.pinX / imgW) * 100;
       const pyPercent = (room.pinY / imgH) * 100;
@@ -413,12 +415,11 @@ export class MapMenu {
         width: ${this.panelW}px;
         height: ${this.panelH}px;
         overflow: hidden;
-        background: #111;
-        border: 3px solid #1b1406;
-        outline: 3px solid #464030;
-        outline-offset: -2px;
+        background: var(--ui-bg-deep);
+        border: 2px solid var(--ui-border-dark);
+        box-shadow: inset 0 0 0 1px var(--ui-border);
         font-family: var(--font-game);
-        color: #ddd;
+        color: var(--ui-text);
       }
       /* The scaled map, shifted by the crop offset. */
       .map-content {
@@ -441,34 +442,34 @@ export class MapMenu {
         align-items: center;
         gap: 2px;
       }
+      /* Square, hard-edged pins — the map is part of the same pixel console as the panels
+         around it, so nothing here is a smooth circle. */
       .pin-outline {
-        border-radius: 50%;
-        border: 2px solid #eee;
+        border: 2px solid var(--ui-bg-black);
+        box-shadow: inset 0 0 0 1px var(--ui-border-light);
         padding: 1px;
         display: flex;
         align-items: center;
         justify-content: center;
       }
       .pin-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
+        width: 8px;
+        height: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
       }
       .pin-center {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
+        width: 4px;
+        height: 4px;
         background: transparent;
       }
       .map-pin.highlighted .pin-center {
-        background: rgba(0, 0, 0, 0.4);
+        background: rgba(7, 8, 4, 0.5);
       }
+      /* The cursor pin is picked out by a brighter rim, not by a glow. */
       .map-pin.highlighted .pin-outline {
-        border-color: #fff;
-        box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+        box-shadow: inset 0 0 0 1px var(--ui-text-accent-light);
       }
       /* Room name, over the map rather than above it — the panel height is fixed. */
       .map-room-title {
@@ -476,10 +477,12 @@ export class MapMenu {
         left: 0;
         top: 0;
         font-size: 10px;
-        color: #eee;
+        color: var(--ui-text);
+        letter-spacing: 1px;
+        text-transform: uppercase;
         padding: 2px 8px;
-        background: rgba(0, 0, 0, 0.6);
-        border-bottom: 2px solid #666;
+        background: rgba(7, 8, 4, 0.72);
+        border-bottom: 2px solid var(--ui-border);
         text-shadow: 1px 1px 2px #000;
         pointer-events: none;
       }
@@ -499,7 +502,7 @@ export class MapMenu {
         height: 28px;
         margin: -14px 0 0 -14px;
         border-radius: 50%;
-        border: 2px solid rgba(120, 220, 255, 0.9);
+        border: 2px solid rgba(169, 199, 155, 0.9);
         animation: player-ping 1.6s ease-out infinite;
       }
       @keyframes player-ping {
@@ -510,22 +513,20 @@ export class MapMenu {
         display: flex;
         flex-direction: column;
         align-items: center;
-        filter: drop-shadow(0 0 4px rgba(120, 220, 255, 0.9));
+        filter: drop-shadow(0 0 3px rgba(169, 199, 155, 0.8));
       }
       .player-head {
         width: 8px;
         height: 8px;
-        border-radius: 50%;
-        background: #fff;
-        border: 2px solid #123;
+        background: var(--ui-text);
+        border: 2px solid var(--ui-bg-black);
       }
       .player-body {
         width: 14px;
         height: 9px;
         margin-top: -1px;
-        background: #fff;
-        border: 2px solid #123;
-        border-radius: 5px 5px 3px 3px;
+        background: var(--ui-text);
+        border: 2px solid var(--ui-bg-black);
       }
       /* Absolute so it doesn't shift the figure off the player's actual tile. */
       .player-label {
@@ -534,12 +535,12 @@ export class MapMenu {
         white-space: nowrap;
         font-size: 8px;
         letter-spacing: 1px;
-        color: #9fe8ff;
+        color: var(--ui-confirm-text);
         text-shadow: 1px 1px 2px #000;
       }
       .pin-label {
         font-size: 8px;
-        color: #eee;
+        color: var(--ui-text-primary);
         white-space: nowrap;
         text-shadow: 1px 1px 2px #000;
       }

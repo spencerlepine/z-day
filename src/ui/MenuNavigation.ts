@@ -17,6 +17,18 @@ import { Action, MENU_KEY_MAP, MENU_KEY_MAP_NO_ARROWS } from '../components/Inpu
 const MENU_BUTTON_CLASS = 'ui-btn';
 const MENU_BUTTON_ACTIVE_CLASS = 'ui-btn--active';
 
+/**
+ * The press-feedback class and how long it stays on.
+ *
+ * A confirm keypress never triggers `:active`, so the 1px depress that a mouse click gets
+ * for free has to be applied by hand here. Doing it in the one place every menu is driven
+ * from is what gives every screen the feedback without a per-screen edit. ~90ms is long
+ * enough to register at 60fps (5–6 frames) and short enough that it has already sprung back
+ * by the time a screen transition finishes.
+ */
+const MENU_BUTTON_PRESSED_CLASS = 'ui-btn--pressed';
+const PRESS_FEEDBACK_MS = 90;
+
 export class MenuNavigation {
   private buttons: HTMLElement[] = [];
   private cursor = 0;
@@ -67,6 +79,7 @@ export class MenuNavigation {
       } else if (action === Action.ATTACK) {
         const btn = this.buttons[this.cursor];
         if (btn) {
+          this.flashPress(btn);
           btn.click();
           this.onSelect?.(btn);
         }
@@ -108,6 +121,18 @@ export class MenuNavigation {
     if (this.buttons.length === 0) return;
     this.cursor = (this.cursor + delta + this.buttons.length) % this.buttons.length;
     this.updateHighlight();
+  }
+
+  /**
+   * Depresses a button for a few frames so a keyboard confirm feels like a press.
+   *
+   * The class is removed on a timer rather than on keyup: a menu entry usually tears its own
+   * screen down on the click below, and a keyup handler on a detached element would never
+   * run — leaving the next screen's button stuck in the pressed state.
+   */
+  private flashPress(btn: HTMLElement) {
+    btn.classList.add(MENU_BUTTON_PRESSED_CLASS);
+    setTimeout(() => btn.classList.remove(MENU_BUTTON_PRESSED_CLASS), PRESS_FEEDBACK_MS);
   }
 
   private updateHighlight() {

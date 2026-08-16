@@ -26,6 +26,8 @@ export class DialogUI implements Screen {
     injectSharedUIStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'dialog-overlay';
+    // Shared screen fade-in — see .ui-screen in ui-styles.ts.
+    this.overlay.classList.add('ui-screen');
     this.overlay.style.display = 'none';
     this.injectStyles();
 
@@ -118,10 +120,13 @@ export class DialogUI implements Screen {
         max-width: 480px;
         box-sizing: border-box;
         padding: 20px;
-        background: rgba(20, 20, 20, 0.92);
-        border: 2px solid #555;
+        background: var(--ui-panel);
+        border: 2px solid var(--ui-border-dark);
+        box-shadow:
+          inset 0 0 0 1px var(--ui-border),
+          inset 0 1px 0 var(--ui-border-light);
         font-family: var(--font-game);
-        color: #eee;
+        color: var(--ui-text);
       }
       .dialog-portrait {
         width: 200px;
@@ -131,9 +136,9 @@ export class DialogUI implements Screen {
       }
       .dialog-text {
         align-self: stretch;
-        font-size: 13px;
-        line-height: 1.6;
-        color: #eee;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ui-text-primary);
       }
       .dialog-footer {
         align-self: stretch;
@@ -141,7 +146,7 @@ export class DialogUI implements Screen {
         justify-content: space-between;
         gap: 12px;
         font-size: 11px;
-        color: #999;
+        color: var(--ui-text-muted);
       }
     `;
     document.head.appendChild(style);

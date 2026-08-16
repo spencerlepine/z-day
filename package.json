@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && npm run test && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "deploy": "rm -rf dist && npm install && npm run build && cd cdk && npm run deploy"

@@ -10,13 +10,20 @@ import { resolveAssetPath } from '../utils/assetPath';
 
 export { Difficulty };
 
+/**
+ * Pin color per difficulty tier — a single ramp from the palette's safe green through
+ * warm ochre to its danger red, deliberately low-saturation so a map full of pins still
+ * reads as one tactical display rather than a set of traffic lights. The two worst tiers
+ * push past the standard red instead of leaving the family, since red *is* the danger
+ * color here.
+ */
 export const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  [Difficulty.SAFE]: '#44cc44',
-  [Difficulty.MODERATE]: '#ccaa22',
-  [Difficulty.DANGEROUS]: '#cc6622',
-  [Difficulty.HOSTILE]: '#cc3333',
-  [Difficulty.NIGHTMARE]: '#aa11aa',
-  [Difficulty.HELL]: '#ff0000',
+  [Difficulty.SAFE]: '#8f9c7d',
+  [Difficulty.MODERATE]: '#c3bd94',
+  [Difficulty.DANGEROUS]: '#b57d61',
+  [Difficulty.HOSTILE]: '#a74743',
+  [Difficulty.NIGHTMARE]: '#814539',
+  [Difficulty.HELL]: '#5d302d',
 };
 
 export interface MinimapRoom {

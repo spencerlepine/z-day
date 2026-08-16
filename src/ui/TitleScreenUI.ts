@@ -3,7 +3,7 @@ import { gameStore } from '../state/gameStore';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
-import { UI_THEME, injectSharedUIStyles } from './ui-styles';
+import { injectSharedUIStyles, menuEntryHtml, UI_THEME } from './ui-styles';
 
 /**
  * TitleScreenUI — the game's entry screen.
@@ -21,6 +21,9 @@ export class TitleScreenUI implements Screen {
     injectSharedUIStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'title-screen';
+    // Deliberately NO .ui-screen fade-in: this screen can replace live gameplay (quit from
+    // the pause menu), and fading in over it flashes the lit world for the fade's duration —
+    // the pause dim is already gone by then. See .ui-screen in ui-styles.ts.
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
@@ -32,6 +35,19 @@ export class TitleScreenUI implements Screen {
     this.nav.attach(this.overlay);
   }
 
+  /**
+   * Instant, like every other screen's hide.
+   *
+   * This screen briefly had a fade-out, to crossfade into the pre-game loading overlay that
+   * appears beneath it. It was removed: the title also exits to Load Game, Settings, and
+   * Credits, and against a screen that fades *in*, two elements are mid-fade at once and the
+   * near-black backdrop shows through the pair of them — a visible dip. One animation per
+   * screen change is the rule that keeps every path clean, so the incoming screen owns it.
+   *
+   * The loading overlay needs nothing from here anyway: its own background is the same
+   * #0a0f09 as the page behind this screen, so it has nothing to fade in *from* except its
+   * sprite and progress bar, and the handover is already seamless.
+   */
   hide() {
     this.nav.detach();
     this.overlay.style.display = 'none';
@@ -39,17 +55,18 @@ export class TitleScreenUI implements Screen {
 
   private render() {
     const hasExistingSave = gameStore.getState().visitedLocations && Object.keys(gameStore.getState().visitedLocations).length > 0;
-    const playLabel = hasExistingSave ? 'Play' : 'New Game';
+    const playLabel = hasExistingSave ? 'Play' : 'New Mission';
+
+    const entry = (action: string, label: string) => menuEntryHtml({ label, data: { action } });
 
     this.overlay.innerHTML = `
       <div class="title-panel">
         <img class="title-logo" src="/sprites/ui/logo.png" alt="Z-Day New Dawn" />
         <div class="ui-menu">
-          <button class="ui-btn" data-action="play">${playLabel}</button>
-          <button class="ui-btn" data-action="load">Load Game</button>
-          <button class="ui-btn" data-action="guide">How to Play</button>
-          <button class="ui-btn" data-action="credits">Credits</button>
-          <button class="ui-btn" data-action="settings">Settings</button>
+          ${entry('play', playLabel)}
+          ${entry('load', 'Load Game')}
+          ${entry('settings', 'Settings')}
+          ${entry('credits', 'Credits')}
         </div>
         <span class="title-version">${GAME_VERSION}</span>
       </div>
@@ -71,9 +88,6 @@ export class TitleScreenUI implements Screen {
           case 'credits':
             screenManager.switchTo(ScreenId.CREDITS);
             break;
-          case 'guide':
-            screenManager.switchTo(ScreenId.GUIDE);
-            break;
         }
       });
     });
@@ -88,8 +102,8 @@ export class TitleScreenUI implements Screen {
         z-index: 500;
         display: flex;
         font-family: var(--font-game);
-        color: #ddd;
-        background: #94a7b3 url('/sprites/ui/title-screen-bg.jpeg') left center / auto 100% no-repeat;
+        color: var(--ui-text);
+        background: var(--ui-bg) url('/sprites/ui/title-screen-bg.jpg') left center / auto 100% no-repeat;
       }
       /* One centered column — logo, buttons, version — sitting in the right half, over the
          part of the background that has scrolled off-screen. (auto 100% above keeps the

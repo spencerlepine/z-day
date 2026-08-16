@@ -251,7 +251,7 @@ export class PlacingSystem {
 
     for (const obj of objects) {
       const meta = ITEM_REGISTRY[obj.itemId]?.metadata;
-      if (!meta?._chainBlastRadius) continue;
+      if (!meta?._chainBlastRadius && !meta?._destroyedByBlast) continue;
 
       const cx = obj.tileX * TILE_SIZE + TILE_SIZE / 2;
       const cy = obj.tileY * TILE_SIZE + TILE_SIZE / 2;
@@ -261,6 +261,7 @@ export class PlacingSystem {
 
       this.removePlaced(obj.tileX, obj.tileY);
 
+      if (!meta._chainBlastRadius) continue;
       blasts.push({
         x: cx,
         y: cy,
@@ -355,21 +356,6 @@ export class PlacingSystem {
   }
 
   /**
-   * True when a use press would open build mode: a placeable item is held, combat is
-   * quiet, and nothing nearer wants the press. Drives the `(W) to build` hint, so the
-   * prompt never advertises an entry that would be refused.
-   */
-  canEnterBuildMode(): boolean {
-    if (this.placingActive) return false;
-    if (!this.hasPlaceableEquipped() && !this.hasRetrievableInRange()) return false;
-    if (this.enemySystem?.isInCombat()) return false;
-    // An interactable in reach owns the use press (it reads CONSUME itself), so opening
-    // build mode from the same press would fire both.
-    if (this.interactableSystem.getPlayerProximityHint()) return false;
-    return true;
-  }
-
-  /**
    * Claims a use press to open build mode. Returns whether the press was claimed —
    * including while build mode is already open, since this system reads its own keys and
    * the press must not fall through to consuming the held item.
@@ -380,10 +366,9 @@ export class PlacingSystem {
     if (!this.hasPlaceableEquipped() && !this.hasRetrievableInRange()) return false;
     if (this.interactableSystem.getPlayerProximityHint()) return false;
 
-    if (this.enemySystem?.isInCombat()) {
-      showWarningPopup('In combat, cannot build!', { hideWhileInCombat: false });
-      return true;
-    }
+    // Refused while zombies are on the player. No warning: the slot badge already implies
+    // the press exists, and this fires on every attempt for as long as the fight lasts.
+    if (this.enemySystem?.isInCombat()) return true;
 
     this.enterPlacingMode();
     return true;
@@ -405,7 +390,6 @@ export class PlacingSystem {
 
     if (this.enemySystem?.isInCombat()) {
       this.exitPlacingMode();
-      showWarningPopup('In combat, cannot build!', { hideWhileInCombat: false });
       return;
     }
 

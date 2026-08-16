@@ -1,7 +1,7 @@
 /**
  * game-text.ts — the single source of truth for the game's transient text pop-ups:
- * the key hint bar, the heal amount, the player and enemy damage numbers, the loot name
- * label, and the player warning bubble.
+ * the heal amount, the player and enemy damage numbers, and the world tooltip (proximity
+ * prompts, loot names, and warnings).
  *
  * Each of those used to declare its own font, size, and outline inline. Three of them
  * asked for `monospace`, so they ignored the pixel font entirely, across five different

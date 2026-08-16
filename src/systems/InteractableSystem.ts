@@ -17,6 +17,7 @@ import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
 import { gameStore, MapObjectState } from '../state/gameStore';
 import { showWarningPopup } from '../ui/HudSlotBar';
+import { type AnchorProvider, tileObjectAnchor, type TooltipPrompt } from './WorldTooltipSystem';
 import { isNearPlayer, reportObjectCounts } from './ObjectCulling';
 import { ItemSystem } from './ItemSystem';
 // Type-only: PlayerSystem imports this module, so a value import would close a cycle.
@@ -79,6 +80,12 @@ export class InteractableSystem {
   private onDialog: ((pages: string[], image?: string) => void) | null = null;
   /** Tracks keyed interactables already auto-processed this proximity visit. */
   private autoInteracted = new Set<string>();
+  /**
+   * The entry currently drawn with its white-outline highlight frame, or null. Held so the
+   * previous one can be restored to its normal INTACT frame when the player walks out of
+   * range or on to a different object.
+   */
+  private highlightedEntry: ActiveInteractable | null = null;
 
   constructor(
     worldContainer: Container,
@@ -256,6 +263,7 @@ export class InteractableSystem {
       entry.sprite.removeFromParent();
     }
     this.active = [];
+    this.highlightedEntry = null;
     this.autoInteracted.clear();
     this.dirty = true;
     if (this.debugGraphics) this.debugGraphics.clear();
@@ -293,6 +301,8 @@ export class InteractableSystem {
       if (visible) visibleCount++;
     }
     reportObjectCounts('interactables', visibleCount, this.active.length);
+
+    this.updateHighlight();
 
     // Auto-unlock keyed CONSUME interactables on proximity. This loop can't use
     // `intactInReach`, because it needs the out-of-range case too — leaving range is what
@@ -358,6 +368,48 @@ export class InteractableSystem {
         this.onDialog?.(pages, image);
         return;
       }
+    }
+  }
+
+  /**
+   * Draws the white-outline highlight on the nearest intact interactable in reach, and only
+   * that one — the standard "this can be interacted with" telegraph.
+   *
+   * The old highlight is always cleared before the new one is set, so walking from one crate
+   * straight to the next can't leave two outlined. A definition without a `highlight` frame
+   * simply gets no outline; nothing else about it changes.
+   */
+  private updateHighlight() {
+    let nearest: { entry: ActiveInteractable; def: InteractableDef } | null = null;
+    let nearestDist = Infinity;
+    for (const candidate of this.intactInReach()) {
+      if (!candidate.def.sprites.highlight) continue;
+      const center = this.objectCenter(candidate.entry.instance);
+      const dx = center.x - player.centerX;
+      const dy = center.y - player.centerY;
+      const dist = dx * dx + dy * dy;
+      if (dist < nearestDist) {
+        nearestDist = dist;
+        nearest = candidate;
+      }
+    }
+
+    if (this.highlightedEntry === nearest?.entry) return;
+
+    const previous = this.highlightedEntry;
+    if (previous) {
+      this.highlightedEntry = null;
+      // Only an entry still INTACT gets its closed frame back — one that was opened or
+      // smashed while highlighted has already been given its DAMAGED frame.
+      if (previous.state === MapObjectState.INTACT) {
+        const prevDef = INTERACTABLE_DEFS[previous.instance.type];
+        if (prevDef) this.loadSpriteTexture(prevDef.sprites[MapObjectState.INTACT], previous.sprite);
+      }
+    }
+
+    if (nearest) {
+      this.highlightedEntry = nearest.entry;
+      this.loadSpriteTexture(nearest.def.sprites.highlight!, nearest.entry.sprite);
     }
   }
 
@@ -463,32 +515,43 @@ export class InteractableSystem {
   }
 
   /**
-   * Returns the interact action type of the closest interactable in range, or null.
-   * Used by the HUD to show contextual key hints.
+   * The prompt for the closest interactable in range, or null. Carries its own anchor so
+   * the tooltip sits over the object it is talking about rather than over the player.
    */
-  getPlayerProximityHint(): { action: Action; label: string } | null {
-    for (const { def } of this.intactInReach()) {
+  getPlayerProximityHint(): TooltipPrompt | null {
+    for (const { entry, def } of this.intactInReach()) {
       if (!def.interactAction || !def.hintLabel) continue;
       const action = def.interactAction === InteractAction.CONSUME ? Action.CONSUME : Action.ATTACK;
-      return { action, label: def.hintLabel };
+      return { action, label: def.hintLabel, anchor: this.tooltipAnchor(entry, def) };
     }
     return null;
   }
 
   /**
    * If the player is near an interactable that requiresEquipped a tool AND the player
-   * owns the tool but doesn't have it in the active slot, return that tool's itemId.
+   * owns the tool but doesn't have it in the active slot, return that tool's itemId
+   * together with an anchor over the object that wants it.
    */
-  getAutoEquipRequirement(): string | null {
+  getAutoEquipRequirement(): { itemId: string; anchor: AnchorProvider } | null {
     const state = gameStore.getState();
 
-    for (const { def } of this.intactInReach()) {
+    for (const { entry, def } of this.intactInReach()) {
       if (!def.requiresEquipped || !def.requiresInventory) continue;
       const requiredId = def.requiresInventory;
       const alreadyActive = state.equippedSlots[state.activeSlotIndex] === requiredId;
-      if (state.hasItem(requiredId) && !alreadyActive) return requiredId;
+      if (state.hasItem(requiredId) && !alreadyActive) {
+        return { itemId: requiredId, anchor: this.tooltipAnchor(entry, def) };
+      }
     }
     return null;
+  }
+
+  /** Anchor over an object's top edge, for a tooltip that talks about it. */
+  private tooltipAnchor(entry: ActiveInteractable, def: InteractableDef): AnchorProvider {
+    const { x, y } = tileObjectAnchor(entry.instance.x, entry.instance.y, def.tileHeight);
+    // Interactables are tile-placed and never move, so the point is resolved once here
+    // rather than recomputed per frame.
+    return () => ({ x, y });
   }
 
   /** Opened doors that lead somewhere — the game loop walks these to trigger transitions. */

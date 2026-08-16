@@ -1,12 +1,18 @@
 {
   "image": "/sprites/world/objects/grayscale-sign.png",
   "size": {
-    "w": 16,
+    "w": 32,
     "h": 16
   },
   "frames": {
     "grayscale-sign": {
       "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    },
+    "grayscale-sign-highlight": {
+      "x": 16,
       "y": 0,
       "w": 16,
       "h": 16

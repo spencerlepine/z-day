@@ -121,8 +121,40 @@ export interface MapChunk {
   tilesets: string[];
   layers: MapLayer[];
   interactables?: MapInteractable[];
+  /**
+   * The one boss standing on this map, or absent for the overwhelming majority of maps that
+   * have none. At most one per map by design — the boss health bar, the music override and the
+   * stat card all assume a single occupant.
+   */
+  boss?: MapBoss;
   ambientMusic?: string;
   ambientSounds?: string[];
+}
+
+/**
+ * An authored boss placement: which boss type, where it stands, and the id its
+ * defeated-forever flag and persisted health are stored under.
+ *
+ * This is the same precedent as `interactables` — authored per-map content that needs no
+ * runtime plumbing beyond being read. It sits on the map rather than on the enemy type
+ * because placement and behaviour are independent: `EnemyType.BRUTE` says what a boss does,
+ * this says which room it headlines.
+ *
+ * **It must be emitted by `tools/map-generation/generate-maps.mjs`, not typed into a map
+ * JSON.** The generator deletes and rewrites every `overworld_*` and `room_*` file, so a
+ * hand-edited placement is lost on the next run.
+ */
+export interface MapBoss {
+  /**
+   * Unique across every map — it keys `gameStore.defeatedBosses` and `gameStore.bossHealth`,
+   * the same way an interactable's id keys its open/looted state.
+   */
+  id: string;
+  /** An `EnemyType`; typed loosely because the value comes from JSON. */
+  type: string;
+  /** Tile coordinates, not pixels. */
+  x: number;
+  y: number;
 }
 
 export class MapSystem {

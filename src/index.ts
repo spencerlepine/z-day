@@ -8,6 +8,7 @@ import { AnimationSystem } from './systems/AnimationSystem';
 import { PlayerSystem } from './systems/PlayerSystem';
 import { resetCamouflage } from './systems/PlayerCamouflage';
 import { EnemySystem } from './systems/EnemySystem';
+import { EnemyState } from './entities/Enemy';
 import { DogSystem } from './systems/DogSystem';
 import { CombatSystem } from './systems/CombatSystem';
 import { ItemSystem } from './systems/ItemSystem';
@@ -383,6 +384,9 @@ async function bootGame() {
   // Required by EnemySystem.damageEnemy — the single choke point every damage source now
   // routes through — so a kill from any source drops loot.
   enemySystem.setItemSystem(itemSystem);
+  // Boss battle music: EnemySystem owns the trigger, because it is the boss noticing the
+  // player — a transition its state machine already detects.
+  enemySystem.setMusicSystem(musicSystem);
 
   worldTooltipSystem.init(tooltipLayer);
 
@@ -403,20 +407,44 @@ async function bootGame() {
   hudSlotBar.setPlacingSystem(placingSystem);
 
   /**
-   * Boss stat card — hidden until a boss is active in the room.
+   * Boss stat card — hidden unless the current map's boss is alive and awake.
    *
-   * TODO: wire this up when bosses are added. On boss spawn: call bossStatHud.show() and point
-   * the providers at the boss enemy. On boss death or room transition: call bossStatHud.hide().
-   * The card itself needs no structural change — just supply a real portrait path and live health.
+   * Both providers read `enemySystem.getBoss()` fresh each frame and hold no reference, so the
+   * card cannot outlive the boss or show a stale bar: the frame after a kill or a room
+   * transition there is no boss, and `syncBossStatHud` hides it. It reads the boss's health
+   * rather than keeping a copy, per the store-vs-entity split documented on `bossHealth`.
+   *
+   * DORMANT is excluded on purpose — the card appearing is part of the same "a hard fight
+   * starts now" beat as the music, so it waits for the boss to actually wake up.
    */
   const bossStatHud = new StatHud({
     anchor: StatHudAnchor.TOP_CENTER,
     initiallyVisible: false,
-    portraitProvider: () => '',
-    statsProvider: () => ({ health: 0, maxHealth: 1, staminaFraction: 0, label: 'BOSS', boosts: [] }),
+    // TODO-HUMAN-ADD-ART: no boss portraits exist, so the portrait hole is left empty.
+    portraitProvider: () => enemySystem.getBoss()?.typeDef.boss?.portrait ?? '',
+    statsProvider: () => {
+      const boss = enemySystem.getBoss();
+      return {
+        health: boss?.health ?? 0,
+        maxHealth: boss?.maxHealth ?? 1,
+        // The boss has no stamina analogue; the bar is left empty rather than repurposed.
+        staminaFraction: 0,
+        label: boss?.typeDef.boss?.label ?? '',
+        boosts: [],
+      };
+    },
   });
-  // Keep the linter happy until the boss system wires this up.
-  void bossStatHud;
+
+  /**
+   * Shows or hides the boss card and ticks it. Called from every place the player's card is
+   * updated, so the two can never disagree about whether the HUD is up.
+   */
+  const syncBossStatHud = (dt: number) => {
+    const boss = enemySystem.getBoss();
+    const visible = boss !== null && boss.state !== EnemyState.DORMANT;
+    bossStatHud.setVisible(visible);
+    if (visible) bossStatHud.update(dt);
+  };
 
   /**
    * The player's stat card, top-left. Both providers are re-read every frame: the portrait so
@@ -500,6 +528,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
         pauseUI.hide();
         hudSlotBar.setVisible(false);
         statHud.setVisible(false);
+    bossStatHud.hide();
         musicSystem.playMusic(null);
         musicSystem.setAmbientSounds([]);
         screenManager.switchTo(ScreenId.TITLE);
@@ -514,6 +543,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     enemySystem.setPlayerDead(false);
     hudSlotBar.setVisible(false);
     statHud.setVisible(false);
+    bossStatHud.hide();
     musicSystem.playMusic(null);
     musicSystem.setAmbientSounds([]);
     gameStore.getState().clearSave();
@@ -592,6 +622,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     enemySystem.setPlayerDead(true);
     hudSlotBar.setVisible(false);
     statHud.setVisible(false);
+    bossStatHud.hide();
     deathUI.show();
   }
 
@@ -739,6 +770,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       inventoryMenu.open();
       hudSlotBar.setVisible(false);
       statHud.setVisible(false);
+    bossStatHud.hide();
       interactionPrompt.setVisible(false);
       debugRuntime.log('[DEBUG] screen: gameplay → inventory');
     }
@@ -784,6 +816,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
         worldTooltipSystem.update(rawDt);
         hudSlotBar.update();
         statHud.update(rawDt);
+        syncBossStatHud(rawDt);
         input.clearJustPressed();
         requestAnimationFrame(gameLoop);
         return;
@@ -830,6 +863,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       const t5 = stamp();
       hudSlotBar.update();
       statHud.update(rawDt);
+      syncBossStatHud(rawDt);
       const t6 = stamp();
 
       frameCount++;

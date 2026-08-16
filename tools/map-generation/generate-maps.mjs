@@ -483,6 +483,28 @@ const CONFIG = {
     doorSpacing: 4,
   },
 
+  // ───────────────────────────────────────────────────────────────────────────
+  // BOSSES — authored placements, keyed by chunk index (`overworld_<index>`).
+  //
+  // A boss is hand-assigned, not rolled: at most one per map, on a chosen tile, and it must
+  // live HERE rather than in the map JSON, because the generator deletes and rewrites every
+  // `overworld_*` / `room_*` file. Editing a placement into a generated file loses it on the
+  // next run — this config is the only durable home for one.
+  //
+  // `type` is an `EnemyType` whose definition carries a `boss` block (see EnemyTypes.ts).
+  // `offsetX` / `offsetY` are tiles from the map's own spawn point, so a boss sits a fixed
+  // distance from where the player arrives however the terrain scattered this seed. The
+  // generator searches outward from that tile for a valid one, and warns if it finds none.
+  // ───────────────────────────────────────────────────────────────────────────
+  bosses: {
+    // TODO-DEV-TESTING: the Brute is pinned to the starting chunk so the fight is reachable
+    // without crossing the map. Move or remove this once boss rooms are placed properly.
+    0: { type: 'brute', offsetX: 8, offsetY: -6 },
+  },
+
+  // Rings (in tiles) searched outward from a boss's requested tile for a valid placement.
+  bossPlacementSearchRadius: 12,
+
   // Ambient
   ambientMusic: '/sfx/ambient/music/outdoor-night.mp3',
   ambientSounds: ['/sfx/ambient/oneshots/eerie-1.wav', '/sfx/ambient/oneshots/eerie-2.wav'],
@@ -3216,6 +3238,11 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   }
   if (!spawnFound) console.warn(`  ${mapId}: WARNING no valid spawn tile found`);
 
+  // The authored boss for this chunk, if CONFIG.bosses names one. Placed against the same
+  // `isValidSpawn` predicate the player's arrival tile uses — a boss dropped into a collider
+  // or a river wedges permanently, and its hitbox is the largest in the game.
+  const boss = placeBoss(mapId, roomIdx, spawnX, spawnY, isValidSpawn);
+
   return {
     interiorSpecs,
     id: mapId,
@@ -3251,9 +3278,51 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
       { name: LayerName.STRUCTURES, data: structureLayer },
     ],
     interactables,
+    // Omitted entirely on the maps with no boss, so the field's absence stays the default —
+    // the same sparse convention the persisted world-object state follows.
+    ...(boss ? { boss } : {}),
     ambientMusic: CONFIG.ambientMusic,
     ambientSounds: CONFIG.ambientSounds,
   };
+}
+
+/**
+ * Resolves this chunk's authored boss placement into a concrete tile, or returns null when
+ * CONFIG.bosses assigns none.
+ *
+ * The requested tile is `CONFIG.bosses[index]`'s offset from the map's spawn point. Terrain
+ * varies per seed, so that tile can land in a wall or a river — hence the outward ring search
+ * for the nearest valid one rather than trusting the offset. Returning null with a warning is
+ * the right failure: a map with no boss still plays.
+ */
+function placeBoss(mapId, roomIdx, spawnX, spawnY, isValidSpawn) {
+  const spec = CONFIG.bosses[roomIdx];
+  if (!spec) return null;
+
+  const wantX = spawnX + spec.offsetX;
+  const wantY = spawnY + spec.offsetY;
+
+  for (let r = 0; r <= CONFIG.bossPlacementSearchRadius; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        // Ring only — the interior of this square was covered by a smaller r, so the first
+        // hit is the nearest valid tile rather than merely a valid one.
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = wantX + dx;
+        const y = wantY + dy;
+        if (!isValidSpawn(x, y)) continue;
+        if (r > 0) {
+          console.log(`  ${mapId}: boss nudged ${r} tile(s) from (${wantX},${wantY}) to (${x},${y})`);
+        }
+        // The id must be unique across every map, since it keys the defeated-forever flag and
+        // the persisted health — deriving it from the map id guarantees that.
+        return { id: `${mapId}_boss`, type: spec.type, x, y };
+      }
+    }
+  }
+
+  console.warn(`  ${mapId}: WARNING no valid boss tile within ${CONFIG.bossPlacementSearchRadius} of (${wantX},${wantY}) — no boss placed`);
+  return null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

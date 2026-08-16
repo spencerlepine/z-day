@@ -25,6 +25,8 @@ Start here. Almost every "where do I change X?" question is answered by this tab
 | Item definitions, stats, rarity, ammo, weapons | `src/entities/ItemRegistry.ts` |
 | Enemy types, stats, sounds, loot tables, spawn weights | `src/entities/EnemyTypes.ts` |
 | Enemy attacks (melee, ground smash) — what a boss *does* | `src/entities/EnemyAbilities.ts` |
+| Boss stats, abilities, auto-heal, battle music (`BossDef`) | `src/entities/EnemyTypes.ts` |
+| Which map a boss stands on, and where | `tools/map-generation/generate-maps.mjs` (`CONFIG.bosses`) |
 | Player speed / damage / health / hitbox / roll / attack timing | `src/entities/PlayerConfig.ts` |
 | Dog stats, breeds, AI timings, tamed-dog cap | `src/entities/DogTypes.ts` |
 | Destructible & interactable world objects (crates, doors, signs) | `src/entities/InteractableRegistry.ts` |
@@ -388,6 +390,58 @@ export enum EnemyType {
 ```
 
 **Loot table** entries are either a `Rarity` tier (picks a random item of that rarity) or a literal `ItemId` string for a guaranteed drop.
+
+---
+
+## Bosses
+
+A boss is **an enemy type with a `boss` block, not a subclass**. Everything that differs from an
+ordinary enemy is a field, and every behavioural difference is a conditional in an update path
+`EnemySystem` already runs — so the fight itself (abilities, pathing, damage, loot) is the
+unmodified enemy code. `EnemyType.BRUTE` is the first one.
+
+**Where the pieces live:**
+
+| Concern | Where |
+|---|---|
+| Stats, abilities, loot, auto-heal rate, battle music, card label | `BossDef` + the type's entry in `src/entities/EnemyTypes.ts` |
+| Which map, which tile | `CONFIG.bosses` in `tools/map-generation/generate-maps.mjs` |
+| Spawning, activation gate, auto-heal, music, defeat record | `src/systems/EnemySystem.ts` |
+| Defeated-forever flag, persisted health | `defeatedBosses` / `bossHealth` in `src/state/gameStore.ts` |
+| The screen-anchored health card | the `bossStatHud` + `syncBossStatHud` pair in `src/index.ts` |
+
+**Key design points:**
+
+- **At most one boss per map.** The card, the music override and `EnemySystem.getBoss()` all
+  assume a single occupant.
+- **Placement must be authored in the generator, never in a map JSON.** The generator deletes and
+  rewrites every `overworld_*` / `room_*` file, so a hand-typed `boss` field is lost on the next
+  run. `CONFIG.bosses` gives an offset from the map's spawn point; the generator searches outward
+  for a valid tile and `verify-maps.mjs` asserts the boss's box is clear of colliders.
+- **Health authority is split, deliberately.** The store wins on spawn, the entity wins for the
+  rest of the fight. That's what stops the player resetting the bar by walking out: `spawnBoss`
+  seeds health from `gameStore.bossHealth`, not from `stats.health`. Writes go back on damage, on
+  a coarse auto-heal interval (IndexedDB), and on leaving the map.
+- **Regeneration is tied to the player being on the map, not to the boss being visible** — it is
+  ticked ahead of the near-camera cull and continues while the boss is `DORMANT`. Backing off out
+  of render range is not a safe place to heal from, for either side. Leaving the map destroys the
+  entity, which is what makes health pause.
+- **`EnemyState.DORMANT` is the activation gate.** A boss spawns on map entry but holds
+  completely still — no movement, no attacks, not even its emergence — until it is inside the
+  shared `AiShared.isNearCamera` window, so it never walks against unrendered geometry. Reuse
+  that predicate rather than inventing a third notion of "nearby". `alert()` ignores DORMANT for
+  the same reason.
+- **The defeat record lives inside `damageEnemy`'s kill path**, next to the loot drop, so an
+  attack added later cannot kill a boss without recording it. Don't add a second call site.
+- **Battle music has two triggers and one idempotent starter.** The boss spotting the player
+  (`transition`'s `spotted` branch) and the boss taking damage — the second is needed because
+  `alert()` sets state directly and bypasses `transition`. It ends on death, on the player's
+  death, and on leaving the map.
+- **A boss's "unique AI" is mostly ability priorities.** The Brute closes while lobbing fireballs,
+  slams the moment the smash is off cooldown, and swings in the gaps — that is three ability
+  entries with three priorities, no new state machine. See Adding an Enemy Attack above.
+- **Per-attack animations need `extraAnimations`.** An ability's `animation` names a set that
+  must be loaded; declare it there or the attack silently falls back to the generic swing.
 
 ---
 

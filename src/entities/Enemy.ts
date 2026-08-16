@@ -24,6 +24,19 @@ export interface RepositionState {
 }
 
 export enum EnemyState {
+  /**
+   * Spawned but inert — no movement, no attacks, not even its emergence animation. Only
+   * bosses start here.
+   *
+   * It exists because a boss is placed on map entry but must not walk before the geometry
+   * around it has rendered in, and a state is the honest way to say that: the alternative was
+   * an `if (!activated)` guard in every movement path. It is the same shape as SPAWNING, which
+   * already holds an enemy still until a condition is met.
+   *
+   * `EnemySystem.updateDormant` promotes it to SPAWNING once the boss is near the camera, so
+   * the emergence plays as the player arrives rather than off-screen.
+   */
+  DORMANT = 'dormant',
   SPAWNING = 'spawning',
   IDLE = 'idle',
   WANDER = 'wander',
@@ -76,6 +89,26 @@ export class Enemy extends AiActor(CombatEntity) {
    */
   activeAbility: EnemyAbility | null = null;
 
+  /**
+   * The `MapBoss.id` this enemy was spawned from, or null for every ordinary enemy.
+   *
+   * The single flag that marks an instance as *the* boss of the current map. It is also the
+   * persistence key: `EnemySystem` reads and writes `gameStore.bossHealth[bossId]` and records
+   * the defeat under it. Non-null implies `typeDef.boss` is set — the two always arrive
+   * together, from `EnemySystem.spawnBoss`.
+   */
+  bossId: string | null = null;
+
+  /**
+   * Seconds since this boss's health was last written to the store. Coarse on purpose: the
+   * save lives in IndexedDB, so auto-heal persists on an interval rather than every frame.
+   * Damage and map exit write immediately regardless.
+   */
+  bossHealthWriteTimer = 0;
+
+  /** True once this boss's music override has been started, so it isn't re-triggered per frame. */
+  bossMusicPlaying = false;
+
   chaseWithoutAttackTimer = 0;
   /** Pre-flee pause used by passive types: counts down in IDLE, then enters FLEE. */
   fleeTimer = 0;
@@ -96,9 +129,15 @@ export class Enemy extends AiActor(CombatEntity) {
     }
   }
 
-  /** Forces the enemy into chase state regardless of awareness radius. */
+  /**
+   * Forces the enemy into chase state regardless of awareness radius.
+   *
+   * DORMANT is ignored along with SPAWNING: both mean "not yet allowed to move", so a boss
+   * sniped from across the map before its geometry has rendered stays put rather than
+   * charging through unrendered walls. It aggros the moment it activates anyway.
+   */
   alert(): void {
-    if (this.state === EnemyState.SPAWNING || this.state === EnemyState.CHASE || this.state === EnemyState.ATTACK) return;
+    if (this.state === EnemyState.DORMANT || this.state === EnemyState.SPAWNING || this.state === EnemyState.CHASE || this.state === EnemyState.ATTACK) return;
     this.state = EnemyState.CHASE;
     this.path = null;
     this.pathTimer = 0;

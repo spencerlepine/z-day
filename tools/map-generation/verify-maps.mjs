@@ -451,3 +451,82 @@ if (linkProblems > 0) {
   process.exit(1);
 }
 console.log(`All ${knownMapIds.size} maps' door links resolve.`);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Boss placements — is every authored boss standing somewhere it can actually stand?
+//
+// A boss is placed on a hand-picked tile (CONFIG.bosses in generate-maps.mjs), and its hitbox is
+// the largest in the game. A tile that reads as open can still have a neighbour's sub-tile
+// collider reaching into it, and landing a pixel inside one wedges the boss permanently — so the
+// test is the boss's own box against the pixel collider map, not tile solidity.
+//
+// Worth asserting here rather than only at runtime: EnemySystem refuses to spawn a boss inside a
+// collider, which turns a bad authored tile into a boss that silently never appears. Catching it
+// at generation time is the difference between a build-time error and a missing boss fight.
+//
+// Ids must also be unique across every map, since they key the defeated-forever flag and the
+// persisted health — two maps sharing one id would have their bosses share a death.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Widest boss hitbox in EnemyTypes.ts, plus the offsets its sprite is registered at. */
+const BOSS_W = 18;
+const BOSS_H = 20;
+
+function checkBossPlacement(file, map, rules, seenIds) {
+  const boss = map.boss;
+  if (!boss) return 0;
+
+  const { width: W, height: H, tileSize: TS } = map;
+  let bad = 0;
+
+  if (seenIds.has(boss.id)) {
+    console.log(`${file}: boss id "${boss.id}" is already used by another map`);
+    bad++;
+  }
+  seenIds.add(boss.id);
+
+  if (boss.x < 0 || boss.y < 0 || boss.x >= W || boss.y >= H) {
+    console.log(`${file}: boss "${boss.id}" at (${boss.x}, ${boss.y}) is outside the map`);
+    return bad + 1;
+  }
+
+  // Only the tiles the box can touch are worth resolving — one tile of slack on each side, the
+  // same margin CollisionWorld.isBoxClear queries with.
+  const bx = boss.x * TS;
+  const by = boss.y * TS;
+  for (let ty = Math.floor(by / TS) - 1; ty <= Math.floor((by + BOSS_H) / TS) + 1; ty++) {
+    for (let tx = Math.floor(bx / TS) - 1; tx <= Math.floor((bx + BOSS_W) / TS) + 1; tx++) {
+      if (tx < 0 || ty < 0 || tx >= W || ty >= H) continue;
+      const i = ty * W + tx;
+      for (const layer of map.layers) {
+        const rule = rules.get(layer.data[i]);
+        if (!rule) continue;
+        const cx = rule === true ? tx * TS : tx * TS + rule.x;
+        const cy = rule === true ? ty * TS : ty * TS + rule.y;
+        const cw = rule === true ? TS : rule.width;
+        const ch = rule === true ? TS : rule.height;
+        if (bx < cx + cw && bx + BOSS_W > cx && by < cy + ch && by + BOSS_H > cy) {
+          console.log(`${file}: boss "${boss.id}" at (${boss.x}, ${boss.y}) overlaps a collider — it would never spawn`);
+          return bad + 1;
+        }
+      }
+    }
+  }
+
+  return bad;
+}
+
+let bossProblems = 0;
+const seenBossIds = new Set();
+let bossCount = 0;
+for (const file of allMapFiles) {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+  if (map.boss) bossCount++;
+  bossProblems += checkBossPlacement(file, map, colliderRules, seenBossIds);
+}
+
+if (bossProblems > 0) {
+  console.log(`\n${bossProblems} bad boss placement(s).`);
+  process.exit(1);
+}
+console.log(`All ${bossCount} boss placement(s) are clear of colliders.`);

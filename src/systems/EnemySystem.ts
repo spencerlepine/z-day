@@ -31,6 +31,7 @@ import {
   DEFAULT_ABILITY_ANIMATION,
   defaultMeleeAbility,
   EnemyAbility,
+  FireballAbility,
   holdRangeTiles,
   rollAbilityCooldown,
   selectAbility,
@@ -80,7 +81,8 @@ import { BLOOD_CHANCE, BloodSystem } from './BloodSystem';
 import { DamageNumberSystem } from './DamageNumberSystem';
 import type { DustSystem } from './DustSystem';
 import type { ItemSystem } from './ItemSystem';
-import { MapChunk, MapSystem } from './MapSystem';
+import { MapBoss, MapChunk, MapSystem } from './MapSystem';
+import { MusicPriority, MusicSystem } from './MusicSystem';
 import { SoundSystem } from './SoundSystem';
 import { ThrowableSystem, THROWABLE_HITBOX } from './ThrowableSystem';
 
@@ -99,8 +101,37 @@ const DEBUG_AWARENESS_COLOR = 0xffff00;
 const DEBUG_ATTACK_COLOR = 0xff0000;
 const DEBUG_HITBOX_COLOR = 0xff0000;
 
-/** The four animations every enemy sprite folder ships, as `<folder><name>.json`. */
+/**
+ * The four animations every enemy sprite folder ships, as `<folder><name>.json`. A type may
+ * declare more via `EnemyTypeDef.extraAnimations` — the boss's per-attack sheets.
+ */
 const ENEMY_ANIMATIONS = ['idle', 'run', 'attack', 'spawn'] as const;
+
+/**
+ * Seconds between persisted writes of a boss's health while it is only auto-healing.
+ *
+ * Coarse because the save is IndexedDB and the fight is minutes long; the cost of being up to
+ * this far out of date is at most this many seconds of regeneration lost on a reload. Damage
+ * and leaving the map write immediately, so nothing the player *does* is ever missed.
+ */
+const BOSS_HEALTH_WRITE_INTERVAL = 2;
+
+/**
+ * Every animation set a sprite folder must load: the four standard ones plus the
+ * `extraAnimations` of every type that draws from this folder.
+ *
+ * Unioned across types rather than read off one, because a folder can be shared (the sprinter
+ * reuses the shambler's art) and a set missing from the load is a silent animation fallback,
+ * not an error.
+ */
+function animationsForFolder(folder: string): string[] {
+  const anims = new Set<string>(ENEMY_ANIMATIONS);
+  for (const def of Object.values(ENEMY_TYPES)) {
+    if (def.sprite !== folder) continue;
+    for (const extra of def.extraAnimations ?? []) anims.add(extra);
+  }
+  return [...anims];
+}
 
 /** Per-hit modifiers for `EnemySystem.damageEnemy`. */
 export interface DamageOptions {
@@ -133,6 +164,7 @@ export class EnemySystem {
   private damageNumbers: DamageNumberSystem | null = null;
   private itemSystem: ItemSystem | null = null;
   private dustSystem: DustSystem | null = null;
+  private musicSystem: MusicSystem | null = null;
   private nextId = 0;
   private assetsLoaded = false;
   private playerDead = false;
@@ -184,6 +216,17 @@ export class EnemySystem {
   }
 
   /**
+   * Optional — used only for the boss battle track.
+   *
+   * The override lives here rather than in the game loop because the trigger is the boss
+   * *noticing the player*, which is a transition this system already owns; asking the loop to
+   * detect it would mean re-deriving awareness outside the state machine.
+   */
+  setMusicSystem(musicSystem: MusicSystem) {
+    this.musicSystem = musicSystem;
+  }
+
+  /**
    * Suspends aggro while the player is dead. Enemies already chasing or attacking
    * drop back to wandering so they don't keep swinging at a corpse.
    */
@@ -198,6 +241,9 @@ export class EnemySystem {
           // Drop any half-performed strike, so a swing committed at the moment the player
           // died can't land on the next thing this enemy attacks.
           enemy.activeAbility = null;
+          // The fight is over, so the battle track hands back to the map's ambient — the
+          // death screen over boss music would read as still being in combat.
+          if (enemy.bossId !== null) this.endBossMusic(enemy);
         }
       }
     }
@@ -215,7 +261,9 @@ export class EnemySystem {
     const loads: Promise<void>[] = [];
     for (const folder of enemySpriteFolders()) {
       const prefix = enemyAnimPrefix(folder);
-      for (const anim of ENEMY_ANIMATIONS) {
+      // Keyed by folder rather than by type, because two types may share one folder — and
+      // `extraAnimations` is declared per type, so the sets are unioned per folder here.
+      for (const anim of animationsForFolder(folder)) {
         loads.push(this.animationSystem.load(`${prefix}${anim}`, `${folder}${anim}.json`));
       }
     }
@@ -231,6 +279,12 @@ export class EnemySystem {
   spawnForChunk(chunk: MapChunk) {
     this.clearAll();
     if (!this.assetsLoaded) return;
+
+    // Before the difficulty gate, deliberately: a boss is authored content, not part of the
+    // wave roll, so it stands on a SAFE map exactly as it does on a HELL one. This is also the
+    // single choke point that gives every room-transition path boss spawning for free — the
+    // same arrangement DogSystem.spawnForChunk uses for tamed dogs.
+    this.spawnBoss(chunk);
 
     const diff = chunk.difficulty ?? Difficulty.SAFE;
     const maxCount = MAX_ENEMY_COUNT[diff] ?? 0;
@@ -284,10 +338,59 @@ export class EnemySystem {
   }
 
   private spawnSingleEnemy(col: number, row: number) {
-    const typeName = this.pickRandomType();
+    this.createEnemy(this.pickRandomType(), col * TILE_SIZE, row * TILE_SIZE);
+  }
+
+  /**
+   * Spawns this map's authored boss, if it has one and the player hasn't already killed it.
+   *
+   * Three things make it different from a wave spawn, and all three are here rather than in
+   * `createEnemy`: the defeated-forever check, seeding health from the store so walking out and
+   * back can't reset the bar, and starting DORMANT so it can't move before its surroundings
+   * have rendered.
+   */
+  private spawnBoss(chunk: MapChunk) {
+    const placement: MapBoss | undefined = chunk.boss;
+    if (!placement) return;
+    if (gameStore.getState().isBossDefeated(placement.id)) return;
+
+    const typeName = placement.type as EnemyType;
+    const typeDef = ENEMY_TYPES[typeName];
+    if (!typeDef?.boss) {
+      console.warn(`[EnemySystem] ${chunk.id} declares boss type "${placement.type}", which is not a boss type`);
+      return;
+    }
+
+    const x = placement.x * TILE_SIZE;
+    const y = placement.y * TILE_SIZE;
+    // The placement is authored, but a boss hitbox is large and landing a pixel inside a
+    // sub-tile collider wedges it permanently — so it is AABB-tested, not tile-tested, exactly
+    // as dog and enemy spawns are. `verify-maps.mjs` catches a bad position at generation time;
+    // this is the runtime backstop for a tileset whose colliders changed since.
+    const { stats } = typeDef;
+    if (!this.collisionWorld.isBoxClear({ x, y, width: stats.hitboxW, height: stats.hitboxH })) {
+      console.warn(`[EnemySystem] boss "${placement.id}" placement (${placement.x},${placement.y}) is inside a collider — not spawning`);
+      return;
+    }
+
+    const enemy = this.createEnemy(typeName, x, y);
+    enemy.bossId = placement.id;
+    // Store wins on spawn; the entity wins for the rest of the fight. See `bossHealth` in
+    // gameStore for why that split is the load-bearing half of this feature.
+    enemy.health = gameStore.getState().getBossHealth(placement.id) ?? stats.health;
+    this.transition(enemy, EnemyState.DORMANT);
+  }
+
+  /**
+   * Builds one enemy, its sprite, health bar, alert icon and debug overlays, and registers it.
+   *
+   * Shared by the wave spawner and the boss spawner so the two cannot drift in what an enemy
+   * arrives with — the boss then adjusts only the three things that are actually different.
+   */
+  private createEnemy(typeName: EnemyType, x: number, y: number): Enemy {
     const typeDef = ENEMY_TYPES[typeName];
     const id = `enemy_${this.nextId++}`;
-    const enemy = new Enemy(id, typeName, typeDef, col * TILE_SIZE, row * TILE_SIZE);
+    const enemy = new Enemy(id, typeName, typeDef, x, y);
 
     const prefix = enemyAnimPrefix(typeDef.sprite);
     const initialTex = this.animationSystem.getSet(`${prefix}spawn`)?.textures['spawn_down_0'];
@@ -318,10 +421,37 @@ export class EnemySystem {
     this.animationSystem.play(id, 'spawn_down', `${prefix}spawn`);
     this.soundSystem.playAt(typeDef.sounds.spawnSound, enemy.centerX, enemy.centerY);
     this.enemies.push(enemy);
+    return enemy;
+  }
+
+  /**
+   * The map's live boss, or null. Read by the boss stat card each frame rather than handed to
+   * it once, so the card can never hold a stale reference to a killed boss.
+   */
+  getBoss(): Enemy | null {
+    return this.enemies.find((e) => e.bossId !== null) ?? null;
+  }
+
+  /**
+   * Enemies that count against the difficulty's cap — everything except the boss.
+   *
+   * A boss is authored content and shouldn't quietly cost the room one of its wave slots,
+   * which is what comparing `enemies.length` against the cap would do.
+   */
+  private waveEnemyCount(): number {
+    let count = 0;
+    for (const enemy of this.enemies) if (enemy.bossId === null) count++;
+    return count;
   }
 
   clearAll() {
     for (const enemy of this.enemies) {
+      // Leaving the map is the other guaranteed write point for boss health (damage being the
+      // first), so the coarse auto-heal interval can never lose regeneration on a transition.
+      // Regeneration then stops entirely until the player comes back, because the entity — the
+      // only thing that heals — no longer exists.
+      this.persistBossHealth(enemy);
+      this.endBossMusic(enemy);
       destroyAgentDisplay(enemy, this.worldContainer, this.animationSystem, [enemy.healthBar]);
     }
     this.enemies = [];
@@ -360,12 +490,12 @@ export class EnemySystem {
    * obstacles and rebuilt two arrays every frame to say so.
    */
   update(dt: number) {
-    if (this.currentWaveConfig && this.currentChunkRef && this.enemies.length < this.currentMaxCount) {
+    if (this.currentWaveConfig && this.currentChunkRef && this.waveEnemyCount() < this.currentMaxCount) {
       this.spawnTimer += dt;
       if (this.spawnTimer >= this.nextSpawnDelay) {
         const { batchMin, batchMax } = this.currentWaveConfig;
         const batchSize = batchMin + Math.floor(Math.random() * (batchMax - batchMin + 1));
-        const remaining = this.currentMaxCount - this.enemies.length;
+        const remaining = this.currentMaxCount - this.waveEnemyCount();
         this.spawnBatch(this.currentChunkRef, Math.min(batchSize, remaining));
         this.scheduleNextSpawn();
       }
@@ -379,6 +509,12 @@ export class EnemySystem {
 
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const enemy = this.enemies[i];
+
+      // Deliberately ahead of the camera cull: the boss regenerates for as long as the player
+      // is on its map, whether or not it is on screen or still DORMANT. Backing off just out of
+      // render range must not be a safe place to heal up from, so it isn't one for the boss
+      // either. Leaving the map removes the entity, which is what makes health pause there.
+      if (enemy.bossId !== null) this.updateBossHealth(enemy, dt);
 
       if (!isNearCamera(enemy, this.camera)) continue;
 
@@ -395,6 +531,9 @@ export class EnemySystem {
       }
 
       switch (enemy.state) {
+        case EnemyState.DORMANT:
+          this.updateDormant(enemy, dt);
+          break;
         case EnemyState.SPAWNING:
           this.updateSpawning(enemy, dt);
           break;
@@ -429,7 +568,9 @@ export class EnemySystem {
       // Clearance is the health bar's slot, so the two never overlap when both are up.
       tickAlertIcon(enemy, dt, HEALTH_BAR_HEIGHT + HEALTH_BAR_GAP * 2);
 
-      if (enemy.typeDef.sounds.idleSound && enemy.state !== EnemyState.SPAWNING) {
+      // Silent while it isn't yet allowed to act — a dormant boss growling from behind
+      // unrendered walls would announce it before its emergence does.
+      if (enemy.typeDef.sounds.idleSound && enemy.state !== EnemyState.SPAWNING && enemy.state !== EnemyState.DORMANT) {
         enemy.idleSoundTimer -= dt;
         if (enemy.idleSoundTimer <= 0) {
           this.soundSystem.playAt(enemy.typeDef.sounds.idleSound, enemy.centerX, enemy.centerY);
@@ -438,6 +579,67 @@ export class EnemySystem {
         }
       }
     }
+  }
+
+  /**
+   * The boss activation gate: hold completely still until the player is close enough, then play
+   * the emergence and join the normal state machine.
+   *
+   * Reaching this at all *is* the gate. The per-enemy `isNearCamera` cull above already skips
+   * every enemy outside the shared near-camera window — the same predicate `AiShared` uses to
+   * decide whether AI work is worth doing — so a boss too far away never gets here and cannot
+   * move. That reuse is the point: a third notion of "nearby" would be one more thing to keep in
+   * step with the tile culling that renders the walls the boss would otherwise walk through.
+   *
+   * `dt` is unused because a dormant boss has nothing to advance; its regeneration is ticked by
+   * `updateBossHealth`, before the cull.
+   */
+  private updateDormant(enemy: Enemy, _dt: number) {
+    this.transition(enemy, EnemyState.SPAWNING);
+  }
+
+  /**
+   * Ticks a boss's slow regeneration and writes its health back to the store.
+   *
+   * The entity's `health` is authoritative here and the store is the mirror; `spawnBoss` is the
+   * one place the direction reverses. Writes are on an interval because the store persists to
+   * IndexedDB — see BOSS_HEALTH_WRITE_INTERVAL.
+   */
+  private updateBossHealth(enemy: Enemy, dt: number) {
+    const rate = enemy.typeDef.boss?.autoHealPerSecond ?? 0;
+    if (rate > 0 && enemy.health < enemy.maxHealth) {
+      enemy.health = Math.min(enemy.maxHealth, enemy.health + rate * dt);
+      enemy.bossHealthWriteTimer += dt;
+      if (enemy.bossHealthWriteTimer >= BOSS_HEALTH_WRITE_INTERVAL) {
+        this.persistBossHealth(enemy);
+      }
+    }
+  }
+
+  /** Mirrors a boss's live health into the store. A no-op for every ordinary enemy. */
+  private persistBossHealth(enemy: Enemy) {
+    if (enemy.bossId === null) return;
+    enemy.bossHealthWriteTimer = 0;
+    gameStore.getState().setBossHealth(enemy.bossId, enemy.health);
+  }
+
+  /**
+   * Hands the music layer to the boss battle track. Guarded on the enemy's own flag rather than
+   * on what the music system is playing, so it fires once on the transition instead of every
+   * frame the player stays in range.
+   */
+  private startBossMusic(enemy: Enemy) {
+    const track = enemy.typeDef.boss?.music;
+    if (!track || enemy.bossMusicPlaying) return;
+    enemy.bossMusicPlaying = true;
+    this.musicSystem?.playOverride(track, MusicPriority.BOSS);
+  }
+
+  /** Ends the boss override so the map's ambient track resumes. Idempotent. */
+  private endBossMusic(enemy: Enemy) {
+    if (!enemy.bossMusicPlaying) return;
+    enemy.bossMusicPlaying = false;
+    this.musicSystem?.stopOverride();
   }
 
   private updateSpawning(enemy: Enemy, dt: number) {
@@ -697,7 +899,11 @@ export class EnemySystem {
         return true;
 
       case AbilityKind.THROW_GRENADE:
-        return this.throwGrenade(enemy, ability, playerCX, playerCY);
+      case AbilityKind.FIREBALL:
+        // One release path for both: a fireball *is* a thrown explosive with a short fuse and
+        // its own sprite, so it takes the same scatter-then-clearance treatment rather than a
+        // parallel implementation that would have to relearn water, cover and cook-offs.
+        return this.throwExplosive(enemy, ability, playerCX, playerCY);
 
       case AbilityKind.GROUND_SMASH: {
         this.soundSystem.playAt(ability.sound ?? enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
@@ -826,7 +1032,7 @@ export class EnemySystem {
   private canUseAbility(enemy: Enemy, ability: EnemyAbility, playerCX: number, playerCY: number): boolean {
     if (ability.maxUses !== undefined && (enemy.abilityUses[ability.id] ?? 0) <= 0) return false;
 
-    if (ability.kind === AbilityKind.THROW_GRENADE) {
+    if (ability.kind === AbilityKind.THROW_GRENADE || ability.kind === AbilityKind.FIREBALL) {
       if (!this.throwableSystem) return false;
       return this.hasThrowClearance(enemy, playerCX, playerCY);
     }
@@ -851,8 +1057,11 @@ export class EnemySystem {
   }
 
   /**
-   * Spawns the grenade at a scattered aim point near the player, or returns false if no
+   * Spawns a thrown explosive at a scattered aim point near the player, or returns false if no
    * scattered point this frame has clearance.
+   *
+   * Serves both `THROW_GRENADE` and `FIREBALL`: the two differ only in fuse length and sprite,
+   * which is why they share this rather than the aim/clearance logic existing twice.
    *
    * The scatter is rolled *before* the clearance check and the check is made against the
    * scattered point, not the player: the grenade flies to that point, so that is the line
@@ -860,7 +1069,12 @@ export class EnemySystem {
    * player — which selection already verified — as the fallback, so a throw is only
    * abandoned if the player moved behind cover during the windup.
    */
-  private throwGrenade(enemy: Enemy, ability: ThrowGrenadeAbility, playerCX: number, playerCY: number): boolean {
+  private throwExplosive(
+    enemy: Enemy,
+    ability: ThrowGrenadeAbility | FireballAbility,
+    playerCX: number,
+    playerCY: number,
+  ): boolean {
     const offsetRadius = ability.accuracyRadius * TILE_SIZE;
 
     let targetX = playerCX;
@@ -888,7 +1102,10 @@ export class EnemySystem {
       _fuseTimer: ability.fuseTimer,
       _throwRange: ability.rangeTiles,
       _throwSpeed: ability.throwSpeed,
-      _sprite: 'grenade',
+      // TODO-HUMAN-ADD-ART: the fireball borrows the molotov's lit-bottle sprite. There is no
+      // fireball art yet, and a real path is required — an invented one would 404 silently and
+      // fall back to a tinted white square.
+      _sprite: ability.kind === AbilityKind.FIREBALL ? 'molotov' : 'grenade',
     });
     return true;
   }
@@ -973,6 +1190,13 @@ export class EnemySystem {
     // radius (gunfire, explosions), so being shot from cover still draws aggro.
     if (opts.alert) enemy.alert();
 
+    // The second trigger for the battle track, and it is needed: `alert()` sets the state
+    // directly rather than going through `transition()`, so a boss shot from beyond its
+    // awareness radius aggros without ever passing the "spotted" branch that starts the music.
+    // Being hit is as unambiguous a start to the fight as being seen. `startBossMusic` is
+    // idempotent, so the two triggers cannot double up.
+    if (enemy.bossId !== null && enemy.state !== EnemyState.DORMANT) this.startBossMusic(enemy);
+
     this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, amount, opts.crit ?? false);
     // Keyed on the enemy id so a rapid second hit re-triggers rather than stacking.
     this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
@@ -980,7 +1204,19 @@ export class EnemySystem {
       this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY);
     }
 
+    // Persisted immediately on damage, so what the player actually did to the boss survives a
+    // reload however long the coarse auto-heal interval has left to run.
+    if (enemy.bossId !== null && !killed) this.persistBossHealth(enemy);
+
     if (killed) {
+      // **The defeated-forever record belongs here, inside the one kill path**, not at a call
+      // site that happens to kill bosses today. `killEnemy` is private precisely so an attack
+      // added later cannot kill a boss without this running — the same reasoning that made the
+      // loot drop unbypassable after barbwire silently skipped it.
+      if (enemy.bossId !== null) {
+        gameStore.getState().recordBossDefeated(enemy.bossId);
+        this.endBossMusic(enemy);
+      }
       this.killEnemy(index);
       if (debugRuntime.overlayEnabled) {
         const tileX = Math.floor(enemy.centerX / TILE_SIZE);
@@ -1056,6 +1292,10 @@ export class EnemySystem {
     }
 
     if (spotted) {
+      // The boss battle track starts on the same event the alert icon does — the boss noticing
+      // the player. That is deliberate feedback that a hard fight has begun, and hanging it on
+      // this one transition is why nothing has to poll the awareness radius separately.
+      if (enemy.bossId !== null) this.startBossMusic(enemy);
       triggerAlertIcon(enemy);
       const spotSound = enemy.typeDef.sounds.spotSound ?? DEFAULT_SPOT_SOUND;
       if (spotSound) {

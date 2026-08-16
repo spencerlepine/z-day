@@ -50,6 +50,14 @@ export enum AbilityKind {
    * see `EnemySystem.canUseAbility`.
    */
   THROW_GRENADE = 'throwGrenade',
+  /**
+   * A hurled ball of fire that bursts almost as soon as it lands. Mechanically a grenade with
+   * a near-zero fuse and its own sprite, which is exactly why it is *not* a new projectile
+   * system: it goes through `ThrowableSystem` like every other thrown explosive, so it
+   * already sinks in water, stops on crates, and chains fuel cans. It shares the grenade's
+   * line-of-sight gate in `EnemySystem.canUseAbility` for the same reason.
+   */
+  FIREBALL = 'fireball',
 }
 
 /**
@@ -147,7 +155,24 @@ export interface ThrowGrenadeAbility extends AbilityBase {
   damage: number;
 }
 
-export type EnemyAbility = MeleeAbility | GroundSmashAbility | ThrowGrenadeAbility;
+/**
+ * A lobbed fireball that detonates on landing.
+ *
+ * Deliberately a thin set of options over the throwable machinery rather than a new entity
+ * type — `EnemySystem` releases it through `ThrowableSystem.spawnGrenade` with a short fuse.
+ */
+export interface FireballAbility extends AbilityBase {
+  /** Scatter (tiles) around the player. 0 is perfect aim. */
+  accuracyRadius: number;
+  kind: AbilityKind.FIREBALL;
+  throwSpeed: number;
+  /** Seconds between landing and the burst. Keep it short — a fireball is not a grenade. */
+  fuseTimer: number;
+  blastRadius: number;
+  damage: number;
+}
+
+export type EnemyAbility = MeleeAbility | GroundSmashAbility | ThrowGrenadeAbility | FireballAbility;
 
 /** Animation set base name used when an ability declares none. */
 export const DEFAULT_ABILITY_ANIMATION = 'attack';

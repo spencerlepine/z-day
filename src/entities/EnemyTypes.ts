@@ -109,6 +109,45 @@ export enum EnemyType {
   BLOATER = 'bloater',
   REVENANT = 'revenant',
   SPRINTER = 'sprinter',
+  /** The boss. Authored onto a map by id, never rolled from SPAWN_WEIGHTS — see BossDef. */
+  BRUTE = 'brute',
+}
+
+/**
+ * What makes an enemy type a *boss*, as a block on its type definition.
+ *
+ * **A boss is deliberately not a subclass.** Everything a boss has that a shambler doesn't is
+ * a field, and every behavioural difference is a conditional in an update path `EnemySystem`
+ * already runs. The fight itself — abilities, pathing, damage, loot — is the ordinary enemy
+ * code, unchanged; a `Boss extends Enemy` layer would have overridden nearly all of it to
+ * change none of it.
+ *
+ * The presence of this block is what flips those conditionals on. Placement is separate and
+ * lives on the map (`MapBoss` in MapSystem.ts), because *which* map a boss stands on and
+ * *what* it does are independent questions — the same type could headline two rooms.
+ */
+export interface BossDef {
+  /**
+   * Health regained per second while the player is on the boss's map. Slow on purpose: it
+   * punishes a stalled fight without ever out-healing sustained damage.
+   *
+   * It keeps ticking while the boss is DORMANT (before the player has come close enough for
+   * its geometry to render). That is deliberate — backing off just out of range must not be a
+   * safe place to heal up from, and the boss doing the same is the symmetric rule.
+   */
+  autoHealPerSecond: number;
+  /**
+   * Track that takes over the music layer at MusicPriority.BOSS when the boss first notices
+   * the player, and hands back to the map's ambient on its death or on leaving the map.
+   */
+  music: string;
+  /** Caption on the boss's stat card. */
+  label: string;
+  /**
+   * Portrait for the boss's stat card, or omitted to leave the portrait hole empty.
+   * TODO-HUMAN-ADD-ART: no boss portraits are drawn yet.
+   */
+  portrait?: string;
 }
 
 /** Item quality tier — drives loot roll weighting and the inventory outline color. */
@@ -147,6 +186,21 @@ export interface EnemyTypeDef {
    * disagree with the attack it exists to serve.
    */
   abilities?: EnemyAbility[];
+  /**
+   * Animation sets this type ships beyond the four every enemy folder has ('idle', 'run',
+   * 'attack', 'spawn') — loaded by `EnemySystem.init` alongside them.
+   *
+   * It exists so an ability can name its own animation: the boss's ground smash plays
+   * `'smash'`, a sheet only its folder has. Without this the animation would silently fall
+   * back and every one of the boss's attacks would look like the same swing.
+   */
+  extraAnimations?: string[];
+  /**
+   * Present only on boss types. Carries the persisted-health, auto-heal, music and
+   * activation-gate behaviour; see BossDef. Absent on every ordinary enemy, and its absence
+   * is what keeps all of that off their update path.
+   */
+  boss?: BossDef;
   /** If true, enemy never attacks — charges toward player, stops short, pauses, then flees. */
   passive?: boolean;
   /** Tiles away from player where a passive enemy stops its charge. */
@@ -331,12 +385,114 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     passiveStopDistance: 2.5,
     passivePauseDuration: 0.5,
   },
+  /**
+   * The Brute — the first boss. A slow, enormously durable bruiser with three attacks whose
+   * priorities *are* its AI: it lobs fireballs while closing, slams the ground the moment that
+   * comes off cooldown, and swings between the two.
+   *
+   * Nothing here is boss-specific machinery. The stats, abilities and loot table are the same
+   * fields every type declares; the `boss` block is what adds persisted health, auto-heal,
+   * music and the movement gate.
+   */
+  [EnemyType.BRUTE]: {
+    sprite: '/sprites/entities/enemy/zombie-big/',
+    attackSprite: '/sprites/entities/enemy/zombie-big/32x32 Attack-Sheet.png',
+    sounds: {
+      // TODO-HUMAN-ADD-SFX: the whole set is the revenant's, pitched for a normal-sized
+      // enemy. A boss this size wants its own heavier vocalizations.
+      attackSound: '/sfx/voice/revenant/attack.wav',
+      hurtSound: '/sfx/voice/revenant/hurt.wav',
+      deathSound: '/sfx/voice/revenant/death.wav',
+      spawnSound: '/sfx/voice/revenant/idle.wav',
+      walkSound: '/sfx/footsteps/concrete.wav',
+      idleSound: '/sfx/voice/revenant/idle.wav',
+      idleSoundInterval: [3, 6],
+    },
+    stats: {
+      // Long by design — see BossDef. At the player's rifle DPS this is a minutes-long fight,
+      // which is the whole reason the health is persisted rather than transient.
+      health: 2000,
+      // Mirrors the 'swing' ability below. Unused while `abilities` is declared (the synthesized
+      // default melee is what reads these), but kept consistent so the two can't disagree.
+      attack: 25,
+      speed: 0.7,
+      attackRadius: 1.8,
+      attackCooldown: 1.2,
+      // Doubles as the boss-music trigger: the override starts when the boss first notices the
+      // player, which is this radius.
+      awarenessRadius: 7,
+      // Sized to the 32x32 cell rather than the 16x16 one every other enemy uses: the body
+      // occupies the lower-middle of the frame, registered on its feet by the sheet builder.
+      hitboxW: 18,
+      hitboxH: 20,
+      hitboxOffsetX: 7,
+      hitboxOffsetY: 12,
+    },
+    lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.LEGENDARY],
+    maxDrops: 6,
+    // The pack's Second-Attack, built as its own sheet so the smash doesn't reuse the swing's
+    // animation — see tools/sprite-generation/build-zombie-big-sheets.py.
+    extraAnimations: ['smash'],
+    boss: {
+      autoHealPerSecond: 4,
+      // TODO-HUMAN-ADD-SFX: a stand-in. This is the interior ambience, not a boss battle
+      // track — it is here so the priority override is wired and audible, not because it fits.
+      music: '/sfx/ambient/music/indoor-warehouse.mp3',
+      label: 'THE BRUTE',
+    },
+    abilities: [
+      // Signature attack, and the highest priority, so it fires the instant it is ready and
+      // the other two cover the long cooldown. Its radius exceeds its range, so committing to
+      // it is a guaranteed hit unless the player leaves during the (deliberately long) windup.
+      {
+        kind: AbilityKind.GROUND_SMASH,
+        id: 'smash',
+        damage: 45,
+        rangeTiles: 3,
+        radiusTiles: 4,
+        cooldown: 7,
+        cooldownJitter: 1,
+        windup: 0.7,
+        animation: 'smash',
+        priority: 20,
+      },
+      // Reaches most of the way across a room, so it is what the boss does on the approach.
+      // No `holdAtRange`: unlike the bloater the Brute is meant to close, and the fireball is
+      // pressure while it does, not a reason to stand still.
+      {
+        kind: AbilityKind.FIREBALL,
+        id: 'fireball',
+        damage: 25,
+        rangeTiles: 8,
+        cooldown: 3,
+        cooldownJitter: 0.8,
+        windup: 0.4,
+        priority: 10,
+        accuracyRadius: 1.2,
+        throwSpeed: 14,
+        // Near-instant on landing — a fireball that sat fizzing would read as a grenade.
+        fuseTimer: 0.15,
+        blastRadius: 1.8,
+      },
+      // Filler, at the default priority: it only wins when both of the above are cooling down.
+      {
+        kind: AbilityKind.MELEE,
+        id: 'swing',
+        damage: 25,
+        rangeTiles: 1.8,
+        cooldown: 1.2,
+        windup: 0.15,
+      },
+    ],
+  },
 };
 
 /**
  * Probability distribution used to pick a type for each spawned enemy.
  * Weights should sum to ~1.0 across all types.
  */
+// Boss types are deliberately absent: a boss is placed on a specific tile of a specific map
+// (see MapBoss in MapSystem.ts) and must never turn up in a random wave.
 export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
   // TODO-DEV-TESTING: bloater-heavy weights while play-testing.
   { type: EnemyType.SPRINTER, weight: 0.16 },

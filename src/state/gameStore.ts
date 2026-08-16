@@ -217,6 +217,8 @@ export function freshDefaultState() {
     mapObjectDurabilities: {} as Record<string, Record<string, number>>,
     mapObjectStates: {} as Record<string, Record<string, MapObjectState>>,
     dogs: [] as DogSave[],
+    defeatedBosses: {} as Record<string, boolean>,
+    bossHealth: {} as Record<string, number>,
   };
 }
 
@@ -282,6 +284,24 @@ export interface GameState {
    * deliberate: raising that cap must not require another persist migration.
    */
   dogs: DogSave[];
+  /**
+   * Bosses the player has killed, keyed by the boss's map-unique id (`MapBoss.id`). Sparse,
+   * like `mapObjectStates`: absence means "not defeated", so nothing is written until a boss
+   * actually dies and a fresh save starts with an empty record.
+   *
+   * A defeated boss never respawns — `EnemySystem.spawnBoss` skips it on every later entry.
+   */
+  defeatedBosses: Record<string, boolean>;
+  /**
+   * A boss's current health, keyed the same way. **The store is authoritative across a map
+   * transition; the entity is authoritative during the fight** — the boss's `health` field is
+   * where the combat math happens, and this record is written back from it on damage, on each
+   * auto-heal tick, and on leaving the map. Absence means "full health, never engaged".
+   *
+   * The point is that walking out mid-fight cannot reset the bar: `spawnBoss` seeds the
+   * entity's health from here rather than from the type's `stats.health`.
+   */
+  bossHealth: Record<string, number>;
   modifyHealth: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
@@ -319,6 +339,10 @@ export interface GameState {
   setMasterVolume: (v: number) => void;
   setScreenShake: (v: boolean) => void;
   setDebugOverlay: (v: boolean) => void;
+  recordBossDefeated: (bossId: string) => void;
+  isBossDefeated: (bossId: string) => boolean;
+  setBossHealth: (bossId: string, health: number) => void;
+  getBossHealth: (bossId: string) => number | null;
   tameDog: (dog: DogSave) => boolean;
   removeDog: (id: string) => void;
   getTamedDogs: () => DogSave[];
@@ -744,6 +768,35 @@ export const gameStore = createStore<GameState>()(
       getMapObjectState: (mapId, entityId) => {
         return get().mapObjectStates[mapId]?.[entityId] ?? MapObjectState.INTACT;
       },
+
+      /**
+       * Marks a boss dead forever, and drops its health entry — a defeated boss is never
+       * spawned again, so a stored health value for it would only be dead weight in the save.
+       *
+       * Called from inside `EnemySystem.damageEnemy`'s kill path, never from a new call site,
+       * so an attack added later cannot kill a boss without recording it.
+       */
+      recordBossDefeated: (bossId) => {
+        const state = get();
+        const { [bossId]: _dropped, ...remainingHealth } = state.bossHealth;
+        set({
+          defeatedBosses: { ...state.defeatedBosses, [bossId]: true },
+          bossHealth: remainingHealth,
+        });
+      },
+
+      isBossDefeated: (bossId) => get().defeatedBosses[bossId] === true,
+
+      setBossHealth: (bossId, health) => {
+        const state = get();
+        // Nothing to remember about a boss that is already recorded dead, and writing here
+        // after the kill would resurrect a health entry `recordBossDefeated` just cleared.
+        if (state.defeatedBosses[bossId]) return;
+        set({ bossHealth: { ...state.bossHealth, [bossId]: health } });
+      },
+
+      /** Null when the boss has never been engaged — the caller falls back to full health. */
+      getBossHealth: (bossId) => get().bossHealth[bossId] ?? null,
 
       setMasterVolume: (v) => set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
       setScreenShake: (v) => set({ screenShake: v }),

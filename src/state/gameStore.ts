@@ -14,11 +14,10 @@
  *  - Reaching 0 triggers a reset sequence (respawn at last safe point)
  *  - Consumable items restore health by their healAmount
  *  - Formula: newHealth = clamp(currentHealth + amount, 0, maxHealth)
- *  - Armor with a healthBoost raises maxHealth while worn
  *
  * Inventory:
  *  - Stackable items share a slot up to maxStack
- *  - Player always starts with a crowbar (non-droppable)
+ *  - Player always starts with a crowbar
  *
  * World mutations are stored per map id, keyed by the interactable's map-unique
  * `id`, and only for objects that have changed — anything absent is INTACT.
@@ -189,28 +188,47 @@ const DEV_INITIAL_EQUIPPED: (string | null)[] = normalizeSlots(
   0,
 ).equippedSlots;
 
-export const DEFAULT_GAME_STATE = {
-  version: GAME_VERSION,
-  masterVolume: 1.0,
-  screenShake: true,
-  debugOverlay: false,
-  health: PLAYER_STATS.health,
-  maxHealth: PLAYER_STATS.health,
-  currentMap: 'overworld_0', // TODO-DEV-TESTING
-  playerPosition: { x: 576, y: 496 }, // spawnX:36 * 16, spawnY:31 * 16 from overworld_0.json
-  inventory: DEV_INITIAL_INVENTORY,
-  equippedSlots: DEV_INITIAL_EQUIPPED,
-  activeSlotIndex: 0,
-  equippedArmor: null as string | null,
-  equippedShoes: ItemId.TACTICAL_CROCS as string | null,
-  equippedBackpack: ItemId.ASSAULT_PACK as string | null,
-  lastSaveTimestamp: null as number | null,
-  visitedLocations: {} as Record<string, boolean>,
-  placedObjects: {} as Record<string, PlacedObject[]>,
-  mapObjectDurabilities: {} as Record<string, Record<string, number>>,
-  mapObjectStates: {} as Record<string, Record<string, MapObjectState>>,
-  dogs: [] as DogSave[],
-};
+/**
+ * Builds a fresh, unshared copy of the default state. A factory rather than a shared
+ * constant because the inventory actions mutate slot objects in place — handing the
+ * same slot objects to the live store, `clearSave`, and `resetInventoryDev` would let
+ * first-session play (before a rehydrate replaces the array) pollute the defaults
+ * themselves, so a later "new game" would inherit the drained quantities.
+ */
+export function freshDefaultState() {
+  return {
+    version: GAME_VERSION,
+    masterVolume: 1.0,
+    screenShake: true,
+    debugOverlay: false,
+    health: PLAYER_STATS.health,
+    maxHealth: PLAYER_STATS.health,
+    currentMap: 'overworld_0', // TODO-DEV-TESTING
+    playerPosition: { x: 576, y: 496 }, // spawnX:36 * 16, spawnY:31 * 16 from overworld_0.json
+    inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })),
+    equippedSlots: [...DEV_INITIAL_EQUIPPED],
+    activeSlotIndex: 0,
+    equippedArmor: null as string | null,
+    equippedShoes: ItemId.TACTICAL_CROCS as string | null,
+    equippedBackpack: ItemId.ASSAULT_PACK as string | null,
+    lastSaveTimestamp: null as number | null,
+    visitedLocations: {} as Record<string, boolean>,
+    placedObjects: {} as Record<string, PlacedObject[]>,
+    mapObjectDurabilities: {} as Record<string, Record<string, number>>,
+    mapObjectStates: {} as Record<string, Record<string, MapObjectState>>,
+    dogs: [] as DogSave[],
+  };
+}
+
+/**
+ * Canonical default shape, kept for key iteration and typing (see saveTransfer.ts).
+ * Never hand this instance (or its inventory/position objects) to the store — take a
+ * fresh copy from `freshDefaultState()` instead.
+ */
+export const DEFAULT_GAME_STATE = freshDefaultState();
+
+/** The persisted half of the store — what an export writes and an import reads. */
+export type SaveSnapshot = typeof DEFAULT_GAME_STATE;
 
 /**
  * A tamed dog, as persisted. Deliberately minimal: everything else about a dog (speed,
@@ -306,7 +324,7 @@ export interface GameState {
   getTamedDogs: () => DogSave[];
   touchSaveTimestamp: () => void;
   clearSave: () => void;
-  replaceSave: (snapshot: typeof DEFAULT_GAME_STATE) => void;
+  replaceSave: (snapshot: SaveSnapshot) => void;
 }
 
 /** The last item ID successfully added to the inventory. Not persisted; resets on page load. */
@@ -314,8 +332,19 @@ export let lastPickedUpItemId: string | null = null;
 
 export const gameStore = createStore<GameState>()(
   persist(
-    (set, get) => ({
-      ...DEFAULT_GAME_STATE,
+    (set, get) => {
+      /**
+       * Recomputes the max-HP ceiling from the currently worn gear and clamps current
+       * health down into it. Current health is only ever clamped down, never topped up,
+       * so a gear change can't act as a free heal.
+       */
+      const reclampHealthToGear = () => {
+        const maxHealth = get().getPlayerMaxHealth();
+        set({ maxHealth, health: Math.min(get().health, maxHealth) });
+      };
+
+      return {
+      ...freshDefaultState(),
 
       modifyHealth: (amount) =>
         set((state) => ({
@@ -403,17 +432,7 @@ export const gameStore = createStore<GameState>()(
       },
 
       consumeItem: (itemId) => {
-        const state = get();
-        const inv = [...state.inventory];
-        const idx = inv.findIndex((s) => s.itemId === itemId);
-        if (idx === -1) return false;
-
-        inv[idx].quantity -= 1;
-        if (inv[idx].quantity <= 0) {
-          inv.splice(idx, 1);
-        }
-        set({ inventory: inv });
-        return true;
+        return get().removeFromInventory(itemId, 1);
       },
 
       dropAllDroppable: () => {
@@ -434,20 +453,20 @@ export const gameStore = createStore<GameState>()(
         if (state.equippedShoes && ITEM_REGISTRY[state.equippedShoes]?.droppable) {
           updates.equippedShoes = null;
         }
-        set(updates as any);
+        set(updates);
         // Losing gear can lower the HP ceiling; recompute from whatever is still worn.
-        const maxHealth = get().getPlayerMaxHealth();
-        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
+        reclampHealthToGear();
       },
 
       resetInventoryDev: () => {
+        const defaults = freshDefaultState();
         set({
-          inventory: DEFAULT_GAME_STATE.inventory,
-          equippedSlots: DEFAULT_GAME_STATE.equippedSlots,
-          equippedArmor: DEFAULT_GAME_STATE.equippedArmor,
-          equippedShoes: DEFAULT_GAME_STATE.equippedShoes,
-          equippedBackpack: DEFAULT_GAME_STATE.equippedBackpack,
-          maxHealth: DEFAULT_GAME_STATE.maxHealth,
+          inventory: defaults.inventory,
+          equippedSlots: defaults.equippedSlots,
+          equippedArmor: defaults.equippedArmor,
+          equippedShoes: defaults.equippedShoes,
+          equippedBackpack: defaults.equippedBackpack,
+          maxHealth: defaults.maxHealth,
         });
       },
 
@@ -516,13 +535,11 @@ export const gameStore = createStore<GameState>()(
       equipArmor: (itemId) => {
         const def = ITEM_REGISTRY[itemId];
         if (def?.metadata?._equipType !== EquipType.ARMOR) return;
-        const state = get();
         // Commit the armor first so `getPlayerMaxHealth` sees it, then resize max HP from
         // the newly worn armor. Current health is only ever clamped down, never topped up,
         // so swapping into roomier armor doesn't act as a free heal.
-        set({ equippedArmor: itemId } as any);
-        const maxHealth = get().getPlayerMaxHealth();
-        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
+        set({ equippedArmor: itemId });
+        reclampHealthToGear();
       },
 
       /**
@@ -532,18 +549,15 @@ export const gameStore = createStore<GameState>()(
       equipShoes: (itemId) => {
         const def = ITEM_REGISTRY[itemId];
         if (def?.metadata?._equipType !== EquipType.BOOTS) return;
-        const state = get();
-        set({ equippedShoes: itemId } as any);
-        const maxHealth = get().getPlayerMaxHealth();
-        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
+        set({ equippedShoes: itemId });
+        reclampHealthToGear();
       },
 
       unequipShoes: () => {
         const state = get();
         if (!state.equippedShoes) return;
-        set({ equippedShoes: null } as any);
-        const maxHealth = get().getPlayerMaxHealth();
-        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
+        set({ equippedShoes: null });
+        reclampHealthToGear();
       },
 
       /**
@@ -606,11 +620,10 @@ export const gameStore = createStore<GameState>()(
       unequipArmor: () => {
         const state = get();
         if (!state.equippedArmor) return;
-        set({ equippedArmor: null } as any);
+        set({ equippedArmor: null });
         // Bare-handed max HP is the unmodified base; clamp current health into it so
         // taking off health-granting armor can't leave the player above their ceiling.
-        const maxHealth = get().getPlayerMaxHealth();
-        set({ maxHealth, health: Math.min(state.health, maxHealth) } as any);
+        reclampHealthToGear();
       },
 
       cycleActiveSlot: (direction) => {
@@ -759,17 +772,8 @@ export const gameStore = createStore<GameState>()(
       },
 
       clearSave: () => {
-        set({
-          ...DEFAULT_GAME_STATE,
-          playerPosition: { ...DEFAULT_GAME_STATE.playerPosition },
-          inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })),
-          equippedSlots: [...DEV_INITIAL_EQUIPPED],
-          visitedLocations: {},
-          placedObjects: {},
-          mapObjectDurabilities: {},
-          mapObjectStates: {},
-          dogs: [],
-        });
+        // freshDefaultState deep-copies everything mutable, so no per-field copies here.
+        set(freshDefaultState());
       },
 
       /**
@@ -785,7 +789,8 @@ export const gameStore = createStore<GameState>()(
           ...normalizeSlots(snapshot.equippedSlots, snapshot.activeSlotIndex),
         });
       },
-    }),
+      };
+    },
     {
       name: 'rpg-game-state',
       storage: createJSONStorage(() => indexedDBStorage),

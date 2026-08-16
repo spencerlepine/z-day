@@ -338,7 +338,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
  * Weights should sum to ~1.0 across all types.
  */
 export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
-  // TODO-DEV-TESTING: all-shambler while play-testing ghillie-suit camouflage.
+  // TODO-DEV-TESTING: bloater-heavy weights while play-testing.
   { type: EnemyType.SPRINTER, weight: 0.16 },
   { type: EnemyType.SHAMBLER, weight: 0.16 },
   { type: EnemyType.BLOATER, weight: 0.5 },
@@ -367,5 +367,42 @@ export const ENEMY_AI_CONFIG = {
   wanderSpeedFactor: 0.5,
   /** Seconds chasing without landing an attack before checking if bored. */
   boredTimeout: 6,
+  /** Tolerance (px) for considering a path waypoint reached. */
+  waypointArrivalTolerance: 2,
+  /**
+   * Tolerance (px) for considering the chase goal reached — where the enemy stops
+   * closing in, measured center to center. Keep it well under the tightest
+   * `attackRadius` (see ENEMY_TYPES) or enemies will park just outside their own
+   * strike range and never land a hit.
+   */
+  chaseArrivalTolerance: 5,
+  /** How often (seconds) each enemy picks a new wobble offset during chase. */
+  wobbleInterval: 0.6,
+  /** Max angle (radians) the wobble can deflect from the true path direction. */
+  wobbleMaxAngle: 0.35,
+  /** Tolerance (px) for considering a wander target reached. */
+  wanderArrivalTolerance: 1,
+  // Flee tuning. The escape-tile search itself (distance, cone, fallbacks) lives in
+  // AiShared.pickFleeRoute, shared with the dog; the timings below are enemy-specific.
+  /** Total seconds an enemy stays in FLEE before settling back to idle. */
+  fleeTotalDuration: 8,
+  /** Speed multiplier applied to the enemy's base speed while fleeing. */
+  fleeSpeedFactor: 1.2,
+  /** How often (seconds) a fleeing enemy re-rolls its jitter deflection. */
+  fleeJitterInterval: 0.25,
+  /** Max angle (radians) the flee jitter can deflect from the path direction. */
+  fleeJitterMaxAngle: 0.3,
+  /** Seconds of no meaningful movement before a fleeing enemy re-targets. */
+  fleeStuckTimeout: 0.4,
+  /** Min pixels of travel per stuck-check window to count as progress. */
+  fleeStuckMinTravel: 1,
+  /** Fraction of an intended shuffle step that must land, else the shuffle is called blocked. */
+  repositionBlockedFraction: 0.5,
+  /**
+   * Scattered aim points a throw tries before falling back to the straight line at the player.
+   * More attempts means fewer abandoned throws in cluttered rooms, at the cost of that many
+   * swept line-of-sight casts on the frame the grenade is released.
+   */
+  throwScatterAttempts: 4,
 };
 

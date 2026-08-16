@@ -51,16 +51,6 @@ export function isHiddenFrom(enemyType: EnemyType): boolean {
   return hidden !== NO_CAMOUFLAGE && hidden.has(enemyType);
 }
 
-/** True if any camouflage is worn at all — cheap enough for a per-frame HUD check. */
-export function hasCamouflage(): boolean {
-  return getHiddenFromSet() !== NO_CAMOUFLAGE;
-}
-
-/** Seconds of blown cover remaining; 0 when camouflage is intact. */
-export function getCamouflageBreakRemaining(): number {
-  return breakTimer;
-}
-
 /** Called when the player attacks: suppresses camouflage for `CAMOUFLAGE_BREAK_DURATION`. */
 export function breakCamouflage() {
   breakTimer = CAMOUFLAGE_BREAK_DURATION;

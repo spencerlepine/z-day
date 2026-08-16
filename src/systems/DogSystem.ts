@@ -40,7 +40,8 @@ import {
   WILD_DOG_SPAWN_CHANCE,
   WILD_DOG_SPAWN_COUNT,
 } from '../entities/DogTypes';
-import { Direction, Enemy, EnemyState } from '../entities/Enemy';
+import { Direction } from '../entities/Direction';
+import { Enemy, EnemyState } from '../entities/Enemy';
 import { ItemId } from '../entities/ItemRegistry';
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';

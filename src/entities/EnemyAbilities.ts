@@ -1,9 +1,11 @@
 /**
  * EnemyAbilities — the attacks an enemy can perform, as data.
  *
- * An enemy's *movement* archetype (chase to melee range, hold at throwing range, charge and
- * flee) lives in EnemyTypes as behaviour flags. This file covers the other half: what
- * actually happens at the moment of the strike, once the enemy has closed and committed.
+ * An enemy's *movement* archetype (chase to melee range, charge and flee) lives in
+ * EnemyTypes as behaviour flags. Stand-off behaviour is ability data here instead:
+ * `holdAtRange` on an ability replaced a `rangedOnly` type flag, so it collapses when the
+ * ability isn't usable. This file covers what actually happens at the moment of the
+ * strike, once the enemy has closed and committed.
  *
  * **Why this exists.** Before it, the strike was hardcoded: `updateAttack` applied
  * `stats.attack` to the player and nothing else was possible. The one attack that *was*

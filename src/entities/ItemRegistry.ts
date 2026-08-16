@@ -120,8 +120,8 @@ export enum EquipType {
  * One item definition.
  *
  * `sprite` is a SpriteAtlas frame name, not a file path. `droppable` also gates
- * whether an item can appear as random loot — non-droppable items (e.g. the
- * starting crowbar) are excluded from rarity rolls and survive player death.
+ * whether an item can appear as random loot — non-droppable items are excluded
+ * from rarity rolls and survive player death.
  *
  * Metadata keys prefixed with `_` are engine-internal and hidden from the
  * inventory stat panel; unprefixed keys (`attackStat`, `healAmount`, …) are shown
@@ -952,11 +952,6 @@ function pickFromEntry(entry: LootTableEntry): ItemDef | null {
 }
 
 /**
- * Rolls the drops for a killed enemy: 1..maxDrops rolls against its loot table,
- * each resolving to a random item of the chosen rarity (or the named item).
- * Failed rolls are simply skipped, so a kill can yield fewer drops than rolls.
- */
-/**
  * The one key press an item responds to when it's the active slot, or null if it has none.
  *
  * Deliberately **static** — a property of the item, not of where the player is standing.
@@ -976,6 +971,11 @@ export function getPrimaryActionForItem(itemId: ItemId): Action | null {
   return null;
 }
 
+/**
+ * Rolls the drops for a killed enemy: 1..maxDrops rolls against its loot table,
+ * each resolving to a random item of the chosen rarity (or the named item).
+ * Failed rolls are simply skipped, so a kill can yield fewer drops than rolls.
+ */
 export function resolveLoot(enemyType: EnemyType): LootDrop[] {
   const def = ENEMY_TYPES[enemyType];
   if (!def || def.lootTable.length === 0) return [];

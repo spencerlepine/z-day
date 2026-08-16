@@ -206,7 +206,11 @@ export class InteractableSystem {
     }
   }
 
-  /** Returns true if the player is within interact range of an ATTACK-action interactable. */
+  /**
+   * Returns true if the player is within interact range of an ATTACK-action interactable.
+   * DIALOG interactables count too — both consume the attack key press, so CombatSystem
+   * must suppress a weapon swing next to either.
+   */
   isPlayerNearAttackInteractable(): boolean {
     for (const { def } of this.intactInReach()) {
       if (def.interactAction === InteractAction.ATTACK || def.interactAction === InteractAction.DIALOG) return true;

@@ -36,7 +36,7 @@ import {
     SMOOTH_CAMERA,
     TILE_SIZE,
 } from '../constants';
-import { Direction } from '../entities/Enemy';
+import { Direction } from '../entities/Direction';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import {
     PLAYER_ROLL_COOLDOWN,

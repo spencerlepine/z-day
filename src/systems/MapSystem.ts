@@ -55,7 +55,6 @@
  *  - Fetched via HTTP on demand, when the player walks through a door to a new map
  *  - Previously loaded chunks are cached in memory, as are their derived collider
  *    lists and solid grids, so revisiting a map costs nothing
- *  - unloadChunk() drops a chunk and its caches if memory needs reclaiming
  *  - Only tiles within the camera viewport are drawn (see TileCullingSystem)
  *  - Each chunk declares its tilesets; TilesetSystem.ensureLoaded() fetches
  *    only the images needed for that chunk (lazy per-map loading).
@@ -185,15 +184,6 @@ export class MapSystem {
 
   getChunk(chunkId: string): MapChunk | undefined {
     return this.loadedChunks.get(chunkId);
-  }
-
-  unloadChunk(chunkId: string) {
-    this.loadedChunks.delete(chunkId);
-    this.colliderCache.delete(chunkId);
-    this.solidGridCache.delete(chunkId);
-    this.projectileSolidGridCache.delete(chunkId);
-    this.liquidGridCache.delete(chunkId);
-    this.subTileColliderCache.delete(chunkId);
   }
 
   /**

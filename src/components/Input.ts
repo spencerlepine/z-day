@@ -192,9 +192,6 @@ export function setActiveInputSource(source: InputSource) {
   for (const listener of sourceListeners) listener(source);
 }
 
-export function getActiveInputSource(): InputSource {
-  return activeInputSource;
-}
 
 /**
  * Subscribes to source changes so hints rendered once on `show()` can re-render. Returns

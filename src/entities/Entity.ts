@@ -99,20 +99,10 @@ export class Entity {
   get centerY(): number { return this.y + this.hitboxH / 2; }
 
   /**
-   * The entity's collision box. Allocates — fine for one-off checks, but on a per-frame
-   * per-entity path prefer `writeBounds` with a reused buffer.
+   * The entity's collision box. Allocates — fine for one-off checks.
    */
   get bounds(): AABB {
     return { x: this.x, y: this.y, width: this.hitboxW, height: this.hitboxH };
-  }
-
-  /** Fills `out` with this entity's collision box and returns it. Allocation-free. */
-  writeBounds(out: AABB): AABB {
-    out.x = this.x;
-    out.y = this.y;
-    out.width = this.hitboxW;
-    out.height = this.hitboxH;
-    return out;
   }
 
   /** Straight-line distance from this entity's centre to a world point. */

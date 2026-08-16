@@ -306,9 +306,6 @@ export class CombatSystem {
    * an area hit, not a single target. A null `def` is an unarmed swing, which falls
    * back to the player's base cooldown.
    */
-  /** Whether the most recent melee swing was a critical hit. Read by damage number systems. */
-  lastMeleeWasCrit = false;
-
   private performMeleeAttack(def: typeof ITEM_REGISTRY[string] | null) {
     this.isAttacking = true;
     this.attackAnimTimer = 0;
@@ -325,7 +322,6 @@ export class CombatSystem {
       isCrit = true;
       damage = Math.round(baseDamage * (def!.metadata!._critMultiplier ?? 1.5));
     }
-    this.lastMeleeWasCrit = isCrit;
 
     const playerCX = player.centerX;
     const playerCY = player.centerY;
@@ -683,6 +679,9 @@ export class CombatSystem {
    * A non-piercing shot stops at the first enemy it touches; a piercing one (shotgun)
    * keeps going and hits everything along the way. Damage is applied after the march
    * in descending index order so removing dead enemies can't shift pending indices.
+   *
+   * Can't be CollisionWorld.hasLineOfSight: this needs the ordered hits along the path
+   * (and to stop on shootable containers, detonating them), not a boolean.
    */
   private castRay(
     startX: number, startY: number,

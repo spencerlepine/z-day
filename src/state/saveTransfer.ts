@@ -14,11 +14,10 @@
  * `version` rides along in the file so future builds can branch on it if the schema
  * ever changes in a way merging can't absorb. Nothing reads it today.
  */
-import { DEFAULT_GAME_STATE, gameStore } from './gameStore';
+import { DEFAULT_GAME_STATE, freshDefaultState, gameStore, SaveSnapshot } from './gameStore';
 import { resetCamouflage } from '../systems/PlayerCamouflage';
 
-/** The persisted half of the store — what an export writes and an import reads. */
-export type SaveSnapshot = typeof DEFAULT_GAME_STATE;
+export type { SaveSnapshot };
 
 export interface ImportResult {
   ok: boolean;
@@ -119,7 +118,9 @@ export async function importSave(file: File): Promise<ImportResult> {
     return { ok: false, message: 'Import failed: not a Z-Day save file.' };
   }
 
-  const merged = mergeWithDefaults(DEFAULT_GAME_STATE, parsed) as SaveSnapshot;
+  // Merge against a fresh copy: mergeWithDefaults hands back the default sub-objects
+  // where the incoming save is missing a field, and those must not be shared instances.
+  const merged = mergeWithDefaults(freshDefaultState(), parsed) as SaveSnapshot;
   gameStore.getState().replaceSave(merged);
   resetCamouflage();
   return { ok: true, message: `Imported ${file.name}` };

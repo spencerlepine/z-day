@@ -27,15 +27,15 @@
 import { TILE_SIZE } from '../constants';
 
 /** Fewest tiles across the viewport — the zoom-in limit. Seeing less than this is unfair. */
-export const MIN_VISIBLE_TILES_X = 16;
+const MIN_VISIBLE_TILES_X = 16;
 /** Most tiles across the viewport — the zoom-out limit. Seeing more trivializes encounters. */
-export const MAX_VISIBLE_TILES_X = 32;
+const MAX_VISIBLE_TILES_X = 32;
 /** Vertical band, derived from the horizontal one at roughly 16:9. */
-export const MIN_VISIBLE_TILES_Y = 9;
-export const MAX_VISIBLE_TILES_Y = 18;
+const MIN_VISIBLE_TILES_Y = 9;
+const MAX_VISIBLE_TILES_Y = 18;
 
 /** Hard zoom floor. Below 1, art would be downsampled and pixel detail lost outright. */
-export const MIN_SCALE = 1;
+const MIN_SCALE = 1;
 
 /**
  * Hard zoom ceiling — a backstop, not a tuning knob.
@@ -44,17 +44,17 @@ export const MIN_SCALE = 1;
  * silently overrides the band: a 4K display needs 12 to hold a 20-tile-wide view, so a
  * ceiling of 8 would quietly show 30 tiles there instead.
  */
-export const MAX_SCALE = 12;
+const MAX_SCALE = 12;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 /**
  * Picks the integer zoom for a canvas size.
  *
- * Pure and exported for testing — it takes sizes rather than reading the canvas so the
+ * Pure — it takes sizes rather than reading the canvas so the
  * band can be verified without a DOM.
  */
-export function computeScale(canvasWidth: number, canvasHeight: number): number {
+function computeScale(canvasWidth: number, canvasHeight: number): number {
   // Most zoomed-in scale that still shows at least MIN tiles on both axes. Floored, so
   // the tile count only ever lands at or above the minimum, never a fraction below it.
   const zoomedIn = Math.floor(

@@ -25,9 +25,6 @@ import { viewport } from '../systems/ViewportSystem';
 /** CSS class for a screen-space pop-up: pixel font, 16px, white fill + black outline. */
 export const GAME_TEXT_CLASS = 'game-text';
 
-/** Modifier on `GAME_TEXT_CLASS` that swaps to a black fill + white outline. */
-export const GAME_TEXT_INVERT_CLASS = 'game-text--invert';
-
 /**
  * The pixel font, as PixiJS wants it. Pixi measures with the Canvas 2D font shorthand
  * rather than CSS, so it needs the family name — `var(--font-game)` means nothing to it.

@@ -71,6 +71,3 @@ class PlayerEntity extends CombatEntity {
 
 /** The single player instance. See the class docblock for why this is a singleton. */
 export const player = new PlayerEntity();
-
-/** Exported for typing only — construct nothing else. */
-export type Player = PlayerEntity;

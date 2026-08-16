@@ -23,13 +23,6 @@ export enum MusicPriority {
   BOSS = 2,
 }
 
-let _instance: MusicSystem | null = null;
-
-export function getMusicSystem(): MusicSystem {
-  if (!_instance) throw new Error('MusicSystem not initialized');
-  return _instance;
-}
-
 interface MusicTrack {
   path: string;
   howl: Howl;
@@ -62,7 +55,6 @@ export class MusicSystem {
   private pendingAmbient: string[] = [];
 
   constructor() {
-    _instance = this;
     this.waitForGesture();
   }
 

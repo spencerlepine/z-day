@@ -25,7 +25,6 @@ import { ThrowType } from '../entities/ItemRegistry';
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
 import { AnimationSystem } from './AnimationSystem';
-import { DamageNumberSystem } from './DamageNumberSystem';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
@@ -201,7 +200,6 @@ export class ThrowableSystem {
   private soundSystem: SoundSystem;
   private animationSystem: AnimationSystem;
   private dustSystem: DustSystem | null = null;
-  private damageNumbers: DamageNumberSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
   private placingSystem: PlacingSystem | null = null;
   private camera: Camera | null = null;
@@ -227,10 +225,6 @@ export class ThrowableSystem {
 
   setDustSystem(dustSystem: DustSystem) {
     this.dustSystem = dustSystem;
-  }
-
-  setDamageNumberSystem(dns: DamageNumberSystem) {
-    this.damageNumbers = dns;
   }
 
   setInteractableSystem(interactableSystem: InteractableSystem) {
@@ -690,28 +684,16 @@ export class ThrowableSystem {
     if (this.camera) this.camera.shakeAt(e.x, e.y);
 
     // Deal blast damage to enemies
-    const enemies = this.enemySystem.getEnemies();
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const enemy = enemies[i];
-      if (enemy.state === EnemyState.SPAWNING) continue;
-      const dx = enemy.centerX - e.x;
-      const dy = enemy.centerY - e.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist <= e.blastRadius) {
-        // A blast reaches past the enemy's awareness radius, so it alerts survivors.
-        this.enemySystem.damageEnemy(i, e.damage, { alert: true });
-      }
-    }
+    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage);
 
-    // Blast damages the player too
-    const state = gameStore.getState();
+    // Blast damages the player too — through damagePlayer, so it carries the full
+    // feedback set (this path used to write the store directly and skip sound/blood).
     const playerCX = player.centerX;
     const playerCY = player.centerY;
     const pdx = playerCX - e.x;
     const pdy = playerCY - e.y;
     if (Math.sqrt(pdx * pdx + pdy * pdy) <= e.blastRadius) {
-      this.damageNumbers?.spawnOnPlayer(playerCX, playerCY, e.damage);
-      state.modifyHealth(-e.damage);
+      this.enemySystem.damagePlayer(e.damage, playerCX, playerCY);
     }
 
     if (e.isExplosive && this.interactableSystem) {
@@ -759,15 +741,23 @@ export class ThrowableSystem {
    * the player, interactables, or fuel containers.
    */
   private applyImpactDamage(e: ThrowableEntity) {
+    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage);
+  }
+
+  /**
+   * Damages every spawned enemy within `radius` of (x, y). Always alerts: a blast, a
+   * launched round, or burning ground can land from well beyond the enemy's awareness
+   * radius, so any survivor is woken up.
+   */
+  private damageEnemiesInRadius(x: number, y: number, radius: number, damage: number) {
     const enemies = this.enemySystem.getEnemies();
     for (let i = enemies.length - 1; i >= 0; i--) {
       const enemy = enemies[i];
       if (enemy.state === EnemyState.SPAWNING) continue;
-      const dx = enemy.centerX - e.x;
-      const dy = enemy.centerY - e.y;
-      if (Math.sqrt(dx * dx + dy * dy) <= e.blastRadius) {
-        // A launched round lands from well beyond awareness range, so it alerts.
-        this.enemySystem.damageEnemy(i, e.damage, { alert: true });
+      const dx = enemy.centerX - x;
+      const dy = enemy.centerY - y;
+      if (Math.sqrt(dx * dx + dy * dy) <= radius) {
+        this.enemySystem.damageEnemy(i, damage, { alert: true });
       }
     }
   }
@@ -775,26 +765,16 @@ export class ThrowableSystem {
   /** One damage tick of a molotov fire zone, hitting enemies and the player alike. */
   private applyBurnDamage(e: ThrowableEntity) {
     // Damage enemies in burn radius
-    const enemies = this.enemySystem.getEnemies();
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const enemy = enemies[i];
-      if (enemy.state === EnemyState.SPAWNING) continue;
-      const dx = enemy.centerX - e.x;
-      const dy = enemy.centerY - e.y;
-      if (Math.sqrt(dx * dx + dy * dy) <= e.burnRadius) {
-        this.enemySystem.damageEnemy(i, e.damage, { alert: true });
-      }
-    }
+    this.damageEnemiesInRadius(e.x, e.y, e.burnRadius, e.damage);
 
-    // Damage player if in radius (molotov friendly fire)
-    const state = gameStore.getState();
+    // Damage player if in radius (molotov friendly fire). Sound is silenced: a burn
+    // ticks every interval, and a hurt cry per tick would be spam.
     const playerCX = player.centerX;
     const playerCY = player.centerY;
     const bdx = playerCX - e.x;
     const bdy = playerCY - e.y;
     if (Math.sqrt(bdx * bdx + bdy * bdy) <= e.burnRadius) {
-      this.damageNumbers?.spawnOnPlayer(playerCX, playerCY, e.damage);
-      state.modifyHealth(-e.damage);
+      this.enemySystem.damagePlayer(e.damage, playerCX, playerCY, { sound: null });
     }
 
     // Fire sets fuel off too. Only the first tick can find a can — the sweep consumes it —

@@ -38,12 +38,6 @@ import { createWorldText, WorldTextSize, worldTextStyle } from '../ui/game-text'
  */
 export type AnchorProvider = () => { x: number; y: number };
 
-/** Which kind of thing a tooltip is saying. A WARNING pre-empts a PROMPT. */
-export enum TooltipTier {
-  PROMPT,
-  WARNING,
-}
-
 /** A prompt: a key press that would succeed right now, and what it does. */
 export interface TooltipPrompt {
   /** `null` renders the label alone, with no `(K)` prefix. */

@@ -2,10 +2,10 @@
  * RenderSystem — PixiJS WebGL/Canvas 2D renderer lifecycle.
  *
  * Canvas Setup:
- *  - Resolution matches window.devicePixelRatio for crisp HiDPI rendering
- *  - Auto-resizes to fill window via resizeTo: window
+ *  - Resolution fixed at 1 (no devicePixelRatio scaling) for pixel-art rendering
+ *  - Auto-resizes to fill the canvas's parent container via resizeTo
  *  - Background color: 0x1a1a2e (dark navy)
- *  - Antialias disabled for pixel-art rendering
+ *  - Antialias disabled and canvas flagged `pixelated` so sprites stay crisp
  */
 import { Application, Container } from 'pixi.js';
 

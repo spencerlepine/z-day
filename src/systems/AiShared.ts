@@ -207,7 +207,7 @@ export interface AiActorAgent extends PathAgent {
 }
 
 /**
- * Picks an entry from a weight table. Weights are expected to sum to ~1; the last entry
+ * Picks an entry from a weight table. Weights are expected to sum to ~1; the first entry
  * is the fallback if rounding leaves the roll unmatched.
  *
  * Shared because EnemySystem and DogSystem each had a byte-identical `pickRandomType`.

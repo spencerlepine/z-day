@@ -94,50 +94,6 @@ const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * FRAME_DURATION;
 const HEALTH_BAR_HEIGHT = 2;
 const HEALTH_BAR_GAP = 1;
 
-
-/**
- * Tolerance (px) for considering a path waypoint reached, and the goal reached.
- *
- * `CHASE_ARRIVAL_TOLERANCE` is where the enemy stops closing in, measured center to
- * center — keep it well under the tightest `attackRadius` (see ENEMY_TYPES) or enemies
- * will park just outside their own strike range and never land a hit.
- */
-const WAYPOINT_ARRIVAL_TOLERANCE = 2;
-const CHASE_ARRIVAL_TOLERANCE = 5;
-
-/** How often (seconds) each enemy picks a new wobble offset during chase. */
-const WOBBLE_INTERVAL = 0.6;
-/** Max angle (radians) the wobble can deflect from the true path direction. */
-const WOBBLE_MAX_ANGLE = 0.35;
-
-/** Tolerance (px) for considering a wander target reached. */
-const WANDER_ARRIVAL_TOLERANCE = 1;
-
-/**
- * Flee tuning. The escape-tile search itself (distance, cone, fallbacks) lives in
- * AiShared.pickFleeRoute, shared with the dog; the timings below are enemy-specific.
- */
-/** Total seconds an enemy stays in FLEE before settling back to idle. */
-const FLEE_TOTAL_DURATION = 8;
-/** Speed multiplier applied to the enemy's base speed while fleeing. */
-const FLEE_SPEED_FACTOR = 1.2;
-/** How often (seconds) a fleeing enemy re-rolls its jitter deflection. */
-const FLEE_JITTER_INTERVAL = 0.25;
-/** Max angle (radians) the flee jitter can deflect from the path direction. */
-const FLEE_JITTER_MAX_ANGLE = 0.3;
-/** Seconds of no meaningful movement before a fleeing enemy re-targets. */
-const FLEE_STUCK_TIMEOUT = 0.4;
-/** Min pixels of travel per stuck-check window to count as progress. */
-const FLEE_STUCK_MIN_TRAVEL = 1;
-/** Fraction of an intended shuffle step that must land, else the shuffle is called blocked. */
-const REPOSITION_BLOCKED_FRACTION = 0.5;
-/**
- * Scattered aim points a throw tries before falling back to the straight line at the player.
- * More attempts means fewer abandoned throws in cluttered rooms, at the cost of that many
- * swept line-of-sight casts on the frame the grenade is released.
- */
-const THROW_SCATTER_ATTEMPTS = 4;
-
 /** Debug overlay colours — yellow for awareness, red for strike reach and the hitbox. */
 const DEBUG_AWARENESS_COLOR = 0xffff00;
 const DEBUG_ATTACK_COLOR = 0xff0000;
@@ -506,7 +462,9 @@ export class EnemySystem {
       if (enemy.fleeTimer <= 0) {
         enemy.fleeTimer = 0;
         this.transition(enemy, EnemyState.FLEE);
-        this.pickFleeTarget(enemy, []);
+        // Same collider set every other flee-target pick uses — an empty list here let
+        // the initial escape route path through crates until the stall check caught it.
+        this.pickFleeTarget(enemy, this.collisionWorld.dynamicColliders as AABB[]);
       }
       return;
     }
@@ -544,7 +502,7 @@ export class EnemySystem {
     const dy = enemy.wanderTargetY - enemy.y;
     const wanderDist = Math.sqrt(dx * dx + dy * dy);
 
-    if (wanderDist < WANDER_ARRIVAL_TOLERANCE) {
+    if (wanderDist < ENEMY_AI_CONFIG.wanderArrivalTolerance) {
       this.rollIdleDuration(enemy);
       this.transition(enemy, EnemyState.IDLE);
       return;
@@ -622,7 +580,7 @@ export class EnemySystem {
       const dx = playerCX - enemy.centerX;
       const dy = playerCY - enemy.centerY;
       const len = Math.sqrt(dx * dx + dy * dy);
-      if (len < CHASE_ARRIVAL_TOLERANCE) {
+      if (len < ENEMY_AI_CONFIG.chaseArrivalTolerance) {
         this.playDirectionalAnimation(enemy, 'idle', dt);
         return;
       }
@@ -653,7 +611,7 @@ export class EnemySystem {
       );
     }
 
-    const waypoint = followPath(enemy, WAYPOINT_ARRIVAL_TOLERANCE, { x: playerCX, y: playerCY });
+    const waypoint = followPath(enemy, ENEMY_AI_CONFIG.waypointArrivalTolerance, { x: playerCX, y: playerCY });
     const dx = waypoint.x - enemy.centerX;
     const dy = waypoint.y - enemy.centerY;
     const len = Math.sqrt(dx * dx + dy * dy);
@@ -665,7 +623,7 @@ export class EnemySystem {
       this.abilitiesFor(enemy),
       (a) => this.canUseAbility(enemy, a, playerCX, playerCY),
     ) * TILE_SIZE;
-    const arrivalTolerance = holdRangePx > 0 ? holdRangePx : CHASE_ARRIVAL_TOLERANCE;
+    const arrivalTolerance = holdRangePx > 0 ? holdRangePx : ENEMY_AI_CONFIG.chaseArrivalTolerance;
     if (len < arrivalTolerance) {
       this.playDirectionalAnimation(enemy, 'idle', dt);
       return;
@@ -673,7 +631,7 @@ export class EnemySystem {
 
     const speed = enemy.typeDef.stats.speed * TILE_SIZE;
     // The chase wobble uses `enemy.wobble`, not the inherited flee `jitter`.
-    const { nx, ny } = jitterHeading(dx / len, dy / len, dt, WOBBLE_INTERVAL, WOBBLE_MAX_ANGLE, enemy.wobble);
+    const { nx, ny } = jitterHeading(dx / len, dy / len, dt, ENEMY_AI_CONFIG.wobbleInterval, ENEMY_AI_CONFIG.wobbleMaxAngle, enemy.wobble);
 
     this.setDirectionFromVelocity(enemy, nx, ny);
     this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
@@ -762,12 +720,20 @@ export class EnemySystem {
    * Applies damage to the player with the full feedback set — the store write, the hurt
    * vocalization, a blood splat, and the floating number.
    *
-   * The counterpart to `damageEnemy`: every enemy attack goes through here, so a new
-   * ability can't accidentally ship without the feedback that makes a hit legible.
+   * The counterpart to `damageEnemy`: every source of player damage routes through here —
+   * enemy abilities, blasts and burns (ThrowableSystem), barbwire (PlacingSystem) — so a
+   * new hazard can't accidentally ship without the feedback that makes a hit legible.
+   * (Hit-stop is deliberately NOT here; see HitStop.ts for why it triggers off the
+   * store's health drop instead.)
+   *
+   * `opts.sound` swaps the hurt vocalization for a source-specific one (barbwire's
+   * prick), or silences it with `null` for repeating tick damage (burning ground),
+   * where a cry per tick would be spam.
    */
-  private damagePlayer(amount: number, playerCX: number, playerCY: number) {
+  damagePlayer(amount: number, playerCX: number, playerCY: number, opts: { sound?: string | null } = {}) {
     player.takeDamage(amount);
-    this.soundSystem.play(PLAYER_SOUNDS.hurtSound);
+    const sound = opts.sound === undefined ? PLAYER_SOUNDS.hurtSound : opts.sound;
+    if (sound) this.soundSystem.play(sound);
     if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
       this.bloodSystem.spawnOnPlayer(playerCX, playerCY);
     }
@@ -783,7 +749,7 @@ export class EnemySystem {
   private updateFlee(enemy: Enemy, dt: number, colliders: AABB[]) {
     enemy.stateTimer += dt;
 
-    if (enemy.stateTimer >= FLEE_TOTAL_DURATION) {
+    if (enemy.stateTimer >= ENEMY_AI_CONFIG.fleeTotalDuration) {
       this.rollIdleDuration(enemy);
       this.transition(enemy, EnemyState.IDLE);
       return;
@@ -803,7 +769,7 @@ export class EnemySystem {
       }
     }
 
-    const waypoint = followPath(enemy, WAYPOINT_ARRIVAL_TOLERANCE, { x: enemy.centerX, y: enemy.centerY });
+    const waypoint = followPath(enemy, ENEMY_AI_CONFIG.waypointArrivalTolerance, { x: enemy.centerX, y: enemy.centerY });
     if (waypoint.arrived) {
       this.pickFleeTarget(enemy, colliders);
       return;
@@ -816,16 +782,16 @@ export class EnemySystem {
     // flee left a stale deflection that the next chase inherited until its own interval
     // elapsed. The dog already kept the two separate.
     const { nx, ny } = jitterHeading(
-      dx / len, dy / len, dt, FLEE_JITTER_INTERVAL, FLEE_JITTER_MAX_ANGLE, enemy.jitter,
+      dx / len, dy / len, dt, ENEMY_AI_CONFIG.fleeJitterInterval, ENEMY_AI_CONFIG.fleeJitterMaxAngle, enemy.jitter,
     );
 
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE * FLEE_SPEED_FACTOR;
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * ENEMY_AI_CONFIG.fleeSpeedFactor;
     this.setDirectionFromVelocity(enemy, nx, ny);
     this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
     this.playDirectionalAnimation(enemy, 'run', dt);
     tickWalkSound(enemy, dt, enemy.typeDef.sounds.walkSound, ENEMY_AI_CONFIG.walkSoundInterval, this.soundSystem);
 
-    if (hasStalled(enemy, dt, FLEE_STUCK_TIMEOUT, FLEE_STUCK_MIN_TRAVEL)) {
+    if (hasStalled(enemy, dt, ENEMY_AI_CONFIG.fleeStuckTimeout, ENEMY_AI_CONFIG.fleeStuckMinTravel)) {
       this.pickFleeTarget(enemy, colliders);
     }
   }
@@ -834,7 +800,6 @@ export class EnemySystem {
   private pickFleeTarget(enemy: Enemy, colliders: AABB[]) {
     enemy.path = null;
     enemy.fleeTargetCol = -1;
-    enemy.fleeTargetRow = -1;
     resetStallDetector(enemy);
 
     const chunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
@@ -847,7 +812,6 @@ export class EnemySystem {
     const target = pickFleeRoute(enemy, chunk, isSolid, playerCX, playerCY);
     if (target) {
       enemy.fleeTargetCol = target.col;
-      enemy.fleeTargetRow = target.row;
     }
   }
 
@@ -902,7 +866,7 @@ export class EnemySystem {
     let targetX = playerCX;
     let targetY = playerCY;
     let clear = false;
-    for (let attempt = 0; attempt < THROW_SCATTER_ATTEMPTS; attempt++) {
+    for (let attempt = 0; attempt < ENEMY_AI_CONFIG.throwScatterAttempts; attempt++) {
       const angle = Math.random() * Math.PI * 2;
       const scatter = Math.random() * offsetRadius;
       targetX = playerCX + Math.cos(angle) * scatter;
@@ -965,7 +929,7 @@ export class EnemySystem {
     tickWalkSound(enemy, dt, enemy.typeDef.sounds.walkSound, ENEMY_AI_CONFIG.walkSoundInterval, this.soundSystem);
 
     const travelled = Math.hypot(enemy.x - beforeX, enemy.y - beforeY);
-    if (travelled < step * REPOSITION_BLOCKED_FRACTION) {
+    if (travelled < step * ENEMY_AI_CONFIG.repositionBlockedFraction) {
       enemy.reposition.remaining = 0;
       return;
     }

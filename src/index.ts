@@ -34,7 +34,7 @@ import { portraitForArmor } from './ui/player-portrait';
 import { StatHud, StatHudAnchor } from './ui/StatHud';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { gameStore } from './state/gameStore';
-import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE } from './constants';
+import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
 import { viewport } from './systems/ViewportSystem';
 import { PLAYER_STATS } from './entities/PlayerConfig';
 import { player } from './entities/Player';
@@ -251,8 +251,19 @@ async function bootGame() {
   // label layer, whose floating item names the tooltip now draws.
   const tooltipLayer = new Container();
   tooltipLayer.scale.set(viewport.scale);
-  tooltipLayer.zIndex = 600;
+  tooltipLayer.zIndex = TOOLTIP_LAYER_Z;
   renderer.stage.addChild(tooltipLayer);
+
+  // Mirror the camera transform onto worldContainer and the stage layers that track it
+  // by hand (entityLayer, tooltipLayer sit on the stage, not inside worldContainer).
+  const syncCameraTransform = () => {
+    worldContainer.x = -camera.x * viewport.scale;
+    worldContainer.y = -camera.y * viewport.scale;
+    entityLayer.x = worldContainer.x;
+    entityLayer.y = worldContainer.y;
+    tooltipLayer.x = worldContainer.x;
+    tooltipLayer.y = worldContainer.y;
+  };
 
   const debugTileColliders = new Graphics();
   worldContainer.addChild(debugTileColliders);
@@ -366,10 +377,8 @@ async function bootGame() {
   placingSystem.setThrowableSystem(throwableSystem);
   enemySystem.setBloodSystem(bloodSystem);
   enemySystem.setThrowableSystem(throwableSystem);
-  placingSystem.setBloodSystem(bloodSystem);
 
   const damageNumbers = new DamageNumberSystem(worldContainer);
-  throwableSystem.setDamageNumberSystem(damageNumbers);
   enemySystem.setDamageNumberSystem(damageNumbers);
   // Required by EnemySystem.damageEnemy — the single choke point every damage source now
   // routes through — so a kill from any source drops loot.
@@ -394,14 +403,6 @@ async function bootGame() {
   hudSlotBar.setPlacingSystem(placingSystem);
 
   /**
-   * The player's stat card, top-left. Both providers are re-read every frame: the portrait so
-   * it tracks a change of armor, the stats so nothing here caches a copy of the store.
-   *
-   * `boosts` is deliberately an empty list — no buff system exists yet, and StatHud reserves
-   * the row's space either way. A boss card would be a second `new StatHud(...)` reading that
-   * enemy instead; see the StatHud docblock.
-   */
-  /**
    * Boss stat card — hidden until a boss is active in the room.
    *
    * TODO: wire this up when bosses are added. On boss spawn: call bossStatHud.show() and point
@@ -417,6 +418,14 @@ async function bootGame() {
   // Keep the linter happy until the boss system wires this up.
   void bossStatHud;
 
+  /**
+   * The player's stat card, top-left. Both providers are re-read every frame: the portrait so
+   * it tracks a change of armor, the stats so nothing here caches a copy of the store.
+   *
+   * `boosts` is deliberately an empty list — no buff system exists yet, and StatHud reserves
+   * the row's space either way. A boss card would be a second `new StatHud(...)` reading that
+   * enemy instead; see the StatHud docblock.
+   */
   const statHud = new StatHud({
     portraitProvider: () => portraitForArmor(gameStore.getState().equippedArmor),
     statsProvider: () => {
@@ -539,6 +548,9 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     const newChunk = await mapSystem.loadChunk(state.currentMap);
     if (newChunk) {
       tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
+      // Same as boot and door transitions — without it, a resume that lands on a
+      // different map (Quit → New Game → resume) would collide against the old chunk.
+      collisionWorld.setActiveChunk(newChunk);
       redrawDebugTileColliders(newChunk);
       if (newChunk.interactables) {
         interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
@@ -552,12 +564,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
         player.centerX,
         player.centerY,
       );
-      worldContainer.x = -camera.x * viewport.scale;
-      worldContainer.y = -camera.y * viewport.scale;
-      entityLayer.x = worldContainer.x;
-      entityLayer.y = worldContainer.y;
-      tooltipLayer.x = worldContainer.x;
-      tooltipLayer.y = worldContainer.y;
+      syncCameraTransform();
       tileCulling.update(camera);
     }
     gameStore.getState().markLocationVisited(state.currentMap);
@@ -669,12 +676,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       dustSystem.update(rawDt);
       camera.updateShake(rawDt);
       tileCulling.update(camera);
-      worldContainer.x = -camera.x * viewport.scale;
-      worldContainer.y = -camera.y * viewport.scale;
-      entityLayer.x = worldContainer.x;
-      entityLayer.y = worldContainer.y;
-      tooltipLayer.x = worldContainer.x;
-      tooltipLayer.y = worldContainer.y;
+      syncCameraTransform();
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -765,12 +767,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       if (hitStop.consume(rawDt)) {
         camera.updateShake(rawDt);
         tileCulling.update(camera);
-        worldContainer.x = -camera.x * viewport.scale;
-        worldContainer.y = -camera.y * viewport.scale;
-        entityLayer.x = worldContainer.x;
-        entityLayer.y = worldContainer.y;
-        tooltipLayer.x = worldContainer.x;
-        tooltipLayer.y = worldContainer.y;
+        syncCameraTransform();
         input.clearJustPressed();
         requestAnimationFrame(gameLoop);
         return;
@@ -850,12 +847,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
 
       camera.updateShake(rawDt);
       tileCulling.update(camera);
-      worldContainer.x = -camera.x * viewport.scale;
-      worldContainer.y = -camera.y * viewport.scale;
-      entityLayer.x = worldContainer.x;
-      entityLayer.y = worldContainer.y;
-      tooltipLayer.x = worldContainer.x;
-      tooltipLayer.y = worldContainer.y;
+      syncCameraTransform();
 
       const openedDoors = interactableSystem.getOpenedDoorsWithDestination();
       for (const door of openedDoors) {
@@ -871,6 +863,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
               placingSystem.clearAll();
               throwableSystem.clearAll();
               bloodSystem.clearAll();
+              damageNumbers.clearAll();
               dustSystem.clearAll();
               worldTooltipSystem.clear();
               tileCulling.clear();
@@ -901,16 +894,11 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
                 newChunk.spawnX * TILE_SIZE + PLAYER_STATS.hitboxW / 2,
                 newChunk.spawnY * TILE_SIZE + PLAYER_STATS.hitboxH / 2,
               );
-              worldContainer.x = -camera.x * viewport.scale;
-              worldContainer.y = -camera.y * viewport.scale;
               // entityLayer/tooltipLayer sit on the stage and mirror worldContainer's
               // transform by hand. The loop's sync is skipped while `transitioning`, so
               // without this the depth-sorted wall tiles, interactables and the player
               // draw at the OLD camera offset for the whole fade-in and then snap.
-              entityLayer.x = worldContainer.x;
-              entityLayer.y = worldContainer.y;
-              tooltipLayer.x = worldContainer.x;
-              tooltipLayer.y = worldContainer.y;
+              syncCameraTransform();
               tileCulling.update(camera);
               return { name: newChunk.name, difficulty: newChunk.difficulty };
             },

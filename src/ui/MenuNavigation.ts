@@ -34,7 +34,6 @@ export class MenuNavigation {
   private cursor = 0;
   private active = false;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
-  private onSelect: ((btn: HTMLElement) => void) | null = null;
   private onBack: (() => void) | null = null;
 
   /**
@@ -48,14 +47,12 @@ export class MenuNavigation {
   attach(
     container: HTMLElement,
     opts?: {
-      onSelect?: (btn: HTMLElement) => void;
       onBack?: () => void;
       startIndex?: number;
       arrowKeysStepCursor?: boolean;
     },
   ) {
     this.detach();
-    this.onSelect = opts?.onSelect ?? null;
     this.onBack = opts?.onBack ?? null;
     this.buttons = Array.from(container.querySelectorAll(`.${MENU_BUTTON_CLASS}`)).filter(
       (el) => !(el as HTMLButtonElement).disabled,
@@ -81,7 +78,6 @@ export class MenuNavigation {
         if (btn) {
           this.flashPress(btn);
           btn.click();
-          this.onSelect?.(btn);
         }
       } else if (action === Action.BACK) {
         this.onBack?.();

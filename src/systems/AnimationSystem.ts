@@ -29,7 +29,6 @@ export interface AnimationSet {
 export class AnimationSystem {
   private sets = new Map<string, AnimationSet>();
   private states = new Map<string, { animation: string; setName: string; elapsed: number; frameIndex: number }>();
-  private frameDuration = FRAME_DURATION;
 
   /** Loads a spritesheet + JSON atlas pair and registers it under `name`. */
   async load(name: string, jsonPath: string) {
@@ -71,15 +70,15 @@ export class AnimationSystem {
     this.states.set(entityId, { animation, setName: resolvedSet, elapsed: 0, frameIndex: 0 });
   }
 
-  /**
-   * Drops an entity's animation state so the next play() starts from frame 0 even if
-   * it requests the animation that was already running (which play() otherwise skips).
-   */
   /** Test-only: live animation-state count, used by the perf harness to detect leaks. */
   debugStateCount(): number {
     return this.states.size;
   }
 
+  /**
+   * Drops an entity's animation state so the next play() starts from frame 0 even if
+   * it requests the animation that was already running (which play() otherwise skips).
+   */
   reset(entityId: string) {
     this.states.delete(entityId);
   }
@@ -99,7 +98,7 @@ export class AnimationSystem {
     const maxFrames = set.frameCounts[state.animation];
     if (!maxFrames) return null;
 
-    const duration = frameDuration ?? this.frameDuration;
+    const duration = frameDuration ?? FRAME_DURATION;
     state.elapsed += dt;
     if (state.elapsed >= duration) {
       state.elapsed = 0;

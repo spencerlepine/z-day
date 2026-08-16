@@ -100,6 +100,17 @@ class SpriteAtlasManager {
     return promise;
   }
 
+  /** Crops one frame out of a loaded sheet texture and caches the result. */
+  private sliceFrame(frameName: string, sheetTex: Texture, frame: FrameDef): Texture {
+    const { x, y, w, h } = frame;
+    const texture = new Texture({
+      source: sheetTex.source,
+      frame: new Rectangle(x, y, w, h),
+    });
+    this.frameTextures.set(frameName, texture);
+    return texture;
+  }
+
   /**
    * Synchronous frame lookup — returns null if the frame's sheet image hasn't been
    * loaded yet. Callers that can't tolerate a miss should use getTextureAsync, or
@@ -115,13 +126,7 @@ class SpriteAtlasManager {
     const sheetTex = this.sheetTextures.get(lookup.sheet);
     if (!sheetTex) return null;
 
-    const { x, y, w, h } = lookup.frame;
-    const texture = new Texture({
-      source: sheetTex.source,
-      frame: new Rectangle(x, y, w, h),
-    });
-    this.frameTextures.set(frameName, texture);
-    return texture;
+    return this.sliceFrame(frameName, sheetTex, lookup.frame);
   }
 
   /** Frame lookup that loads the owning sheet on demand. Null only if the frame is unknown. */
@@ -133,20 +138,10 @@ class SpriteAtlasManager {
     if (!lookup) return null;
 
     const sheetTex = await this.ensureSheet(lookup.sheet);
-    const { x, y, w, h } = lookup.frame;
-    const texture = new Texture({
-      source: sheetTex.source,
-      frame: new Rectangle(x, y, w, h),
-    });
-    this.frameTextures.set(frameName, texture);
-    return texture;
+    return this.sliceFrame(frameName, sheetTex, lookup.frame);
   }
 
-  hasFrame(frameName: string): boolean {
-    return this.frameLookup.has(frameName);
-  }
-
-  getFramePosition(frameName: string): FrameDef | null {
+getFramePosition(frameName: string): FrameDef | null {
     const lookup = this.frameLookup.get(frameName);
     return lookup ? lookup.frame : null;
   }

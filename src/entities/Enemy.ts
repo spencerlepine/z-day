@@ -32,13 +32,6 @@ export enum EnemyState {
   FLEE = 'flee',
 }
 
-/**
- * Re-exported so the many modules that import `Direction` from here keep working; the
- * enum and its geometry helpers now live in `Direction.ts`, since the player, dog, and
- * interactables all need them and none of them are enemies.
- */
-export { Direction } from './Direction';
-
 export class Enemy extends AiActor(CombatEntity) {
   typeName: EnemyType;
   typeDef: EnemyTypeDef;
@@ -88,7 +81,6 @@ export class Enemy extends AiActor(CombatEntity) {
   fleeTimer = 0;
   /** Tile the enemy is currently fleeing toward (-1 = none picked yet). */
   fleeTargetCol = -1;
-  fleeTargetRow = -1;
 
   constructor(id: string, typeName: EnemyType, typeDef: EnemyTypeDef, x: number, y: number) {
     super(id, x, y, typeDef.stats, typeDef.stats.health);

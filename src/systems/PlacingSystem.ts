@@ -24,7 +24,6 @@ import { MapSystem } from './MapSystem';
 import { InteractableSystem } from './InteractableSystem';
 import { EnemySystem } from './EnemySystem';
 import { SoundSystem } from './SoundSystem';
-import { BloodSystem, BLOOD_CHANCE } from './BloodSystem';
 // Type-only: ThrowableSystem is injected after construction, and a value import here
 // would close the cycle with its own type-only import of this module.
 import type { ThrowableSystem } from './ThrowableSystem';
@@ -85,7 +84,6 @@ export class PlacingSystem {
   private mapSystem: MapSystem;
   private interactableSystem: InteractableSystem;
   private enemySystem: EnemySystem | null = null;
-  private bloodSystem: BloodSystem | null = null;
   private throwableSystem: ThrowableSystem | null = null;
   private soundSystem: SoundSystem;
 
@@ -148,10 +146,6 @@ export class PlacingSystem {
 
   setEnemySystem(enemySystem: EnemySystem) {
     this.enemySystem = enemySystem;
-  }
-
-  setBloodSystem(bloodSystem: BloodSystem) {
-    this.bloodSystem = bloodSystem;
   }
 
   /** Needed so a placed charge can detonate through the one blast implementation. */
@@ -781,12 +775,15 @@ export class PlacingSystem {
       };
 
       if (!playerDamaged && !this.placingActive && Physics.intersects(playerBox, objBox)) {
-        state.modifyHealth(-contactDamage);
-        this.soundSystem.play(PROXIMITY_HURT_SOUND);
-        if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
-          const cx = player.centerX;
-          const cy = player.centerY;
-          this.bloodSystem.spawnOnPlayer(cx, cy);
+        // Routed through damagePlayer like every other player-damage source, keeping
+        // barbwire's own prick sound; this path used to hand-roll the feedback and had
+        // silently dropped the floating damage number.
+        if (this.enemySystem) {
+          this.enemySystem.damagePlayer(contactDamage, player.centerX, player.centerY, {
+            sound: PROXIMITY_HURT_SOUND,
+          });
+        } else {
+          state.modifyHealth(-contactDamage);
         }
         playerDamaged = true;
       }

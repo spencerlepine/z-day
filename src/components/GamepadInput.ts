@@ -72,27 +72,19 @@ const STICK_DEADZONE = 0.5;
 export class GamepadInput {
   /** Key codes held as of the previous poll, used for edge detection. */
   private held = new Set<GamepadKeyCode>();
-  private connected = false;
   /** Button indices already logged once, so the console shows each button one time. */
   private rawSeen = new Set<number>();
 
   constructor() {
     window.addEventListener('gamepadconnected', (e) => {
-      this.connected = true;
       const pad = (e as GamepadEvent).gamepad;
       debugRuntime.log(`[GAMEPAD] connected: id="${pad.id}" mapping="${pad.mapping}" buttons=${pad.buttons.length}`);
     });
     window.addEventListener('gamepaddisconnected', (e) => {
-      this.connected = false;
       debugRuntime.log(`[GAMEPAD] disconnected: id="${(e as GamepadEvent).gamepad.id}"`);
       // Release anything still down, or a direction held at unplug would stick forever.
       this.applyHeld(new Set());
     });
-  }
-
-  /** True once a pad has announced itself — useful for UI that adapts to the input source. */
-  isConnected(): boolean {
-    return this.connected;
   }
 
   /**

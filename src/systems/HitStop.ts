@@ -12,10 +12,9 @@
  * it never accumulates), so a crowd of zombies can't stall the game into a slideshow.
  *
  * **Triggered from `PlayerSystem`'s health-drop check**, alongside the red hit flash, rather than
- * from `EnemySystem.damagePlayer`. That check is the one place every source of incoming damage
- * converges — enemy abilities go through `damagePlayer`, but barbwire (`PlacingSystem`) and
- * explosions (`ThrowableSystem`) write to the store directly — so nothing that hurts the
- * player can ship without the freeze.
+ * from `EnemySystem.damagePlayer`. Damage sources now all route through `damagePlayer`, but the
+ * store's health drop remains the more conservative convergence point — any future writer that
+ * bypasses the helper still gets the freeze — so the trigger stays here.
  *
  * Incoming damage only. The player's own attacks landing on an enemy are not hit-stopped.
  */

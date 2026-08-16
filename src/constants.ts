@@ -7,7 +7,7 @@
  * `entities/InteractableRegistry.ts`.
  */
 
-export const GAME_VERSION = 'v0.2.3';
+export const GAME_VERSION = 'v0.2.4';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
@@ -37,6 +37,13 @@ export const OBJECT_CULL_RADIUS_TILES = 16;
  * confused: this value orders the layer among its stage siblings, nothing more.
  */
 export const ENTITY_LAYER_Z = 100;
+
+/**
+ * Stage zIndex of the world-tooltip layer (proximity prompts, warnings, floating loot
+ * labels). Must sit above the entity layer — and every other world visual — so prompts are
+ * never hidden behind walls or sprites; hence it is well above `ENTITY_LAYER_Z`.
+ */
+export const TOOLTIP_LAYER_Z = 600;
 
 /**
  * Runtime-mutable debug overlay toggle. Seeded from DEBUG_MODE; toggled via Settings.

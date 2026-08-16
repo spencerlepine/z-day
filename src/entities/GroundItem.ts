@@ -7,7 +7,7 @@
 import { Graphics, Sprite } from 'pixi.js';
 
 /** Seconds a dropped item stays on the ground before despawning. */
-export const GROUND_ITEM_LIFETIME = 30;
+const GROUND_ITEM_LIFETIME = 30;
 
 /** Idle bob animation — pixels of vertical travel and oscillations per second. */
 const BOB_AMPLITUDE = 1.5;

@@ -186,6 +186,14 @@ export interface StatHudStats {
   /** 0..1, where 1 is a full bar. For the player this is the stamina pool the dash and sprint share. */
   staminaFraction: number;
   /**
+   * The owner is mid-breather — run the pool dry and this is what says so. **This is where the
+   * exhaustion tell lives**, rather than on the sprite: a gray pulse on the character reads as a
+   * status effect (petrified, dying) instead of "winded", and it fought the damage tint for the
+   * sprite's one filter slot. Confined to the bar, the warning is unambiguous and points at the
+   * resource that ran out. Omit it for a card whose owner has no pool.
+   */
+  staminaExhausted?: boolean;
+  /**
    * Optional small caption in the bottom-right of the third row — the boss mockup's
    * "ENEMY DATA CARD". Omit it for the player, which the player mockup leaves blank.
    */
@@ -410,6 +418,26 @@ function injectStatHudStyles() {
       pointer-events: none;
     }
     .stat-hud__bar--heal-flash::after { opacity: 1; }
+    /*
+     * Exhaustion: the same ::after outline, blinking — so the "your stamina is gone" warning is a
+     * second use of the heal outline's machinery rather than a third flash mechanism. It's a blink
+     * and not a fill change because an empty bar has almost no fill left to recolor.
+     *
+     * Ivory rather than red: red is reserved for damage, and this is a spent resource, not a
+     * wound. Two blinks a second — under the photosensitivity guideline, and slow enough to read
+     * as pulsing rather than flickering.
+     */
+    .stat-hud__bar--exhaust-flash::after {
+      animation: stat-hud-exhaust 500ms steps(1, end) infinite;
+    }
+    @keyframes stat-hud-exhaust {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    /* Same accommodation the debuff badges make: a steady outline still carries the warning. */
+    @media (prefers-reduced-motion: reduce) {
+      .stat-hud__bar--exhaust-flash::after { animation: none; opacity: 0.7; }
+    }
 
     /* ═══ Boost row ═══
      * Above the frame: the third row is solid panel art, not a punched hole.
@@ -626,6 +654,9 @@ export class StatHud {
       : 0;
     this.hpFill.style.width = `${healthPct}%`;
     this.stamFill.style.width = `${Math.max(0, Math.min(1, stats.staminaFraction)) * 100}%`;
+    // No timer: the breather's length is the owner's business, and the class is simply on for as
+    // long as it lasts. The blink itself is CSS, so it costs nothing per frame.
+    this.stamBar.classList.toggle('stat-hud__bar--exhaust-flash', !!stats.staminaExhausted);
 
     this.renderBoosts(stats.boosts ?? []);
     this.renderDebuffs(stats.debuffs ?? []);

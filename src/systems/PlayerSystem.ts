@@ -90,6 +90,8 @@ export class PlayerSystem {
    * flashes without each having to remember to ask.
    */
   private hitFlash = new HitFlash(HitFlashColor.RED);
+  /** Last frame's breather verdict, published through `staminaExhausted` for the HUD. */
+  private exhausted = false;
   private animationSystem: AnimationSystem;
   private collisionWorld: CollisionWorld;
   private camera: Camera;
@@ -201,6 +203,15 @@ export class PlayerSystem {
    */
   get staminaFraction(): number {
     return player.stamina?.fraction ?? 1;
+  }
+
+  /**
+   * Whether the breather is currently rooting the player — the same verdict that discards input,
+   * so the HUD's warning and the loss of control can't disagree. Read by `StatHud` to blink the
+   * stamina bar; see the note in `update` about why this isn't drawn on the sprite.
+   */
+  get staminaExhausted(): boolean {
+    return this.exhausted;
   }
 
   /**
@@ -370,11 +381,13 @@ export class PlayerSystem {
     stamina?.update(dt, this.rolling);
     const exhausted = !!stamina?.isExhausted && !this.rolling;
 
-    // The gray pulse is the tell for the rooted breather, so it's driven off the same
-    // `exhausted` verdict that discards input — the two can't disagree. Ticked after it for
-    // that reason, and after the armor-sheet sync so the filter lands on the live sprite.
-    this.hitFlash.setPulsing(exhausted);
+    // Ticked after the armor-sheet sync so the filter lands on the live sprite.
     this.hitFlash.update(dt, this.sprite);
+
+    // The tell for the rooted breather is UI-side — the stamina bar, via `staminaExhausted`
+    // below. It used to be a gray pulse on the sprite, which read as a status effect (petrified,
+    // dying) rather than as "winded", and competed with the damage tint for the same filter slot.
+    this.exhausted = exhausted;
 
     const movement = exhausted ? { x: 0, y: 0 } : this.input.getMovementVector();
 

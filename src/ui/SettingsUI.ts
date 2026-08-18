@@ -106,6 +106,7 @@ export class SettingsUI implements Screen {
           </div>
           ${shakeRow}
           ${debugRow}
+          ${menuEntryHtml({ label: 'Credits', data: { action: 'credits' } })}
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
         </div>
       </div>
@@ -150,6 +151,10 @@ export class SettingsUI implements Screen {
             pip.classList.toggle('on', next);
             break;
           }
+          case 'credits':
+            // CreditsUI's Back returns here, so no back target has to be injected.
+            screenManager.switchTo(ScreenId.CREDITS);
+            break;
           case 'back':
             if (this.onBack) {
               this.onBack();

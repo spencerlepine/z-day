@@ -8,6 +8,12 @@
  * swapped out between frames — which the player's is, every time armor changes.
  *
  * The color is the tell for *who* got hit: enemies flash white, the player flashes red.
+ *
+ * **The flash is a tint, not a silhouette, and it will refuse to strobe.** Both of those are
+ * deliberate and documented on `FLASH_MATRIX_*` and `trigger` below — a horde being shredded by
+ * automatic fire is the case that decides them, and it's the reason there is no "solid color"
+ * option to reach for. Nothing about exhaustion lives here any more: that tell is UI-side, on the
+ * stamina bar (`StatHud`), because greying out a character reads as petrification or death.
  */
 import { ColorMatrixFilter, Sprite } from 'pixi.js';
 
@@ -15,29 +21,38 @@ import { ColorMatrixFilter, Sprite } from 'pixi.js';
 export const HIT_FLASH_DURATION = 0.05;
 
 /**
- * ColorMatrices that output a solid color while preserving alpha, so the sprite reads as a
- * flat silhouette of its own shape. Module constants because a matrix holds no per-entity
- * state.
+ * Seconds after a flash ends before another may start. A hit landing inside this window is still
+ * damage — it just doesn't get its own flash, so sustained fire reads as one tinted enemy plus
+ * damage numbers and blood rather than a strobing one. Long enough that the worst case (a hit
+ * every frame) can't exceed ~3 flashes a second, the photosensitivity guideline.
  */
+const FLASH_COOLDOWN = 0.28;
+
+/**
+ * ColorMatrices that lift the sprite toward a color while preserving alpha.
+ *
+ * **These deliberately keep `KEEP` of the original pixel rather than replacing it.** A solid-color
+ * silhouette is the 16-bit standard and it is genuinely harsh: at full white the sprite's shape,
+ * facing and animation frame all vanish for the flash's duration, which on a screen full of
+ * overlapping zombies is where the eye strain comes from. Keeping a third of the source means the
+ * hit still reads instantly but the enemy stays a recognisable enemy.
+ *
+ * Module constants because a matrix holds no per-entity state.
+ */
+const KEEP = 0.35;
+const LIFT = 0.6;
+
 const FLASH_MATRIX_WHITE: ColorMatrixFilter['matrix'] = [
-  0, 0, 0, 0, 1,
-  0, 0, 0, 0, 1,
-  0, 0, 0, 0, 1,
+  KEEP, 0, 0, 0, LIFT,
+  0, KEEP, 0, 0, LIFT,
+  0, 0, KEEP, 0, LIFT,
   0, 0, 0, 1, 0,
 ];
 
 const FLASH_MATRIX_RED: ColorMatrixFilter['matrix'] = [
-  0, 0, 0, 0, 1,
-  0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0,
-  0, 0, 0, 1, 0,
-];
-
-/** Medium gray — the pulse that reads as "winded", deliberately duller than either hit color. */
-const FLASH_MATRIX_GRAY: ColorMatrixFilter['matrix'] = [
-  0, 0, 0, 0, 0.45,
-  0, 0, 0, 0, 0.45,
-  0, 0, 0, 0, 0.45,
+  KEEP, 0, 0, 0, LIFT,
+  0, KEEP, 0, 0, 0,
+  0, 0, KEEP, 0, 0,
   0, 0, 0, 1, 0,
 ];
 
@@ -51,41 +66,33 @@ const FLASH_MATRICES: Record<HitFlashColor, ColorMatrixFilter['matrix']> = {
   [HitFlashColor.RED]: FLASH_MATRIX_RED,
 };
 
-/** Seconds of one full off/on cycle of the exhaustion pulse. */
-export const EXHAUST_PULSE_PERIOD = 0.24;
-
 export class HitFlash {
   private timer = 0;
+  /** Counts down through the flash AND the dead window after it — see FLASH_COOLDOWN. */
+  private cooldown = 0;
   private filter = new ColorMatrixFilter();
-  /**
-   * The exhaustion pulse. It shares this class rather than living in its own component
-   * because a sprite has one `filters` array: two owners writing it would fight, each
-   * clearing the other's filter every frame. A landed hit outranks the pulse, so damage
-   * stays legible mid-breather.
-   */
-  private pulseFilter = new ColorMatrixFilter();
-  private pulsing = false;
-  private pulseTimer = 0;
 
   constructor(color: HitFlashColor = HitFlashColor.WHITE) {
     this.filter.matrix = FLASH_MATRICES[color];
-    this.pulseFilter.matrix = FLASH_MATRIX_GRAY;
-  }
-
-  /** Starts (or restarts) the flash. Call from wherever damage is applied. */
-  trigger(): void {
-    this.timer = HIT_FLASH_DURATION;
   }
 
   /**
-   * Turns the sustained gray pulse on or off — call it every frame with the owner's
-   * exhaustion state. The phase restarts on each rising edge, so the breather always begins
-   * on a visible gray frame rather than wherever the cycle happened to be.
+   * Starts the flash, or *holds* one already running. Call from wherever damage is applied.
+   *
+   * Three cases, and the middle one is the whole point: a hit while the tint is already up
+   * extends it rather than restarting the on/off cycle, so back-to-back hits become one sustained
+   * tint instead of a strobe. A hit in the dead window after that gets no flash at all — the
+   * damage number and the blood carry it.
    */
-  setPulsing(active: boolean): void {
-    if (active === this.pulsing) return;
-    this.pulsing = active;
-    this.pulseTimer = 0;
+  trigger(): void {
+    if (this.timer > 0) {
+      this.timer = HIT_FLASH_DURATION;
+      this.cooldown = HIT_FLASH_DURATION + FLASH_COOLDOWN;
+      return;
+    }
+    if (this.cooldown > 0) return;
+    this.timer = HIT_FLASH_DURATION;
+    this.cooldown = HIT_FLASH_DURATION + FLASH_COOLDOWN;
   }
 
   /**
@@ -96,14 +103,9 @@ export class HitFlash {
    */
   update(dt: number, sprite: Sprite): void {
     if (this.timer > 0) this.timer -= dt;
-    if (this.pulsing) this.pulseTimer += dt;
+    if (this.cooldown > 0) this.cooldown -= dt;
 
-    let active: ColorMatrixFilter | null = null;
-    if (this.timer > 0) {
-      active = this.filter;
-    } else if (this.pulsing && this.pulseTimer % EXHAUST_PULSE_PERIOD < EXHAUST_PULSE_PERIOD / 2) {
-      active = this.pulseFilter;
-    }
+    const active: ColorMatrixFilter | null = this.timer > 0 ? this.filter : null;
 
     const filters = sprite.filters as unknown[] | undefined;
     if (active) {

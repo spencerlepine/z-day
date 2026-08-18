@@ -77,7 +77,7 @@ export class InteractableSystem {
   private textureCache = new Map<string, Texture>();
   private getFacing: (() => Direction) | null = null;
   private playerSystem: PlayerSystem | null = null;
-  private onDialog: ((pages: string[], image?: string) => void) | null = null;
+  private onDialog: ((pages: string[]) => void) | null = null;
   /** Tracks keyed interactables already auto-processed this proximity visit. */
   private autoInteracted = new Set<string>();
   /**
@@ -118,7 +118,7 @@ export class InteractableSystem {
     this.playerSystem = system;
   }
 
-  setOnDialog(cb: (pages: string[], image?: string) => void) {
+  setOnDialog(cb: (pages: string[]) => void) {
     this.onDialog = cb;
   }
 
@@ -367,9 +367,8 @@ export class InteractableSystem {
         return;
       } else if (def.interactAction === InteractAction.DIALOG && this.input.justPressed(Action.ATTACK)) {
         const pages = entry.instance.dialog?.pages ?? [];
-        const image = entry.instance.dialog?.image;
         debugRuntime.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → dialog opened`);
-        this.onDialog?.(pages, image);
+        this.onDialog?.(pages);
         return;
       }
     }

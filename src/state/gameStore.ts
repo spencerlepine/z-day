@@ -225,6 +225,7 @@ export function freshDefaultState() {
     bossHealth: {} as Record<string, number>,
     activeBuffs: [] as BuffRecord[],
     activeDebuffs: [] as DebuffRecord[],
+    completedScenes: {} as Record<string, boolean>,
   };
 }
 
@@ -329,6 +330,17 @@ export interface GameState {
    * load. Written on structural change only, exactly like `activeBuffs`.
    */
   activeDebuffs: DebuffRecord[];
+  /**
+   * Story scenes the player has watched all the way through, keyed by `StorySceneId`. Sparse
+   * like `defeatedBosses`: absence means "never played", so a fresh save starts empty and
+   * nothing is written until a scene actually finishes.
+   *
+   * **Recorded when the player chooses to be done** — reaching the last slide or pressing Skip,
+   * which are the same intent. An *interrupted* scene is deliberately not recorded: refreshing
+   * mid-conversation replays it intact rather than leaving it half-consumed. See
+   * `markSceneComplete`'s single call site.
+   */
+  completedScenes: Record<string, boolean>;
   modifyHealth: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
@@ -373,6 +385,8 @@ export interface GameState {
   isBossDefeated: (bossId: string) => boolean;
   setBossHealth: (bossId: string, health: number) => void;
   getBossHealth: (bossId: string) => number | null;
+  markSceneComplete: (sceneId: string) => void;
+  isSceneComplete: (sceneId: string) => boolean;
   tameDog: (dog: DogSave) => boolean;
   removeDog: (id: string) => void;
   getTamedDogs: () => DogSave[];
@@ -869,6 +883,17 @@ export const gameStore = createStore<GameState>()(
 
       /** Null when the boss has never been engaged — the caller falls back to full health. */
       getBossHealth: (bossId) => get().bossHealth[bossId] ?? null,
+
+      /**
+       * Records a story scene as watched, so it never plays again. Called from one place —
+       * `StoryDirector`'s close handler, and only when the player closed on the *last* slide.
+       * Bailing out early deliberately records nothing; see `completedScenes`.
+       */
+      markSceneComplete: (sceneId) => {
+        set({ completedScenes: { ...get().completedScenes, [sceneId]: true } });
+      },
+
+      isSceneComplete: (sceneId) => get().completedScenes[sceneId] === true,
 
       setMasterVolume: (v) => set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
       setScreenShake: (v) => set({ screenShake: v }),

@@ -5,22 +5,25 @@
 graph TD
     %% --- Top-Level Branch: Title Screen Loop ---
     subgraph TitleScreenGroup [Title Screen System]
-        TitleScreenUI["TitleScreenUI<br>• Play<br>• Load Game<br>• Guide<br>• Settings"]
-        LoadGameUI["LoadGameUI<br>• New Game<br>• Export<br>• Import<br>• Back"]
+        TitleScreenUI["TitleScreenUI<br>• Play<br>• Save Data<br>• How to Play<br>• Settings"]
+        SaveDataUI["SaveDataUI<br>• New Game<br>• Export<br>• Import<br>• Back"]
         GuideUI["GuideUI<br>• Back"]
-        SettingsUI["SettingsUI<br>• Master Vol Up<br>• Master Vol Down<br>• Back"]
+        SettingsUI["SettingsUI<br>• Master Vol Up<br>• Master Vol Down<br>• Screen Shake<br>• Debug Mode<br>• Credits<br>• Back"]
+        CreditsUI["CreditsUI<br>• Back"]
     end
 
     %% Title Screen Navigation Links
     TitleScreenUI -->|"Click 'Play'"| GameUI
-    TitleScreenUI -->|"Click 'Load Game'"| LoadGameUI
-    TitleScreenUI -->|"Click 'Guide'"| GuideUI
+    TitleScreenUI -->|"Click 'Save Data'"| SaveDataUI
+    TitleScreenUI -->|"Click 'How to Play'"| GuideUI
     TitleScreenUI -->|"Click 'Settings'"| SettingsUI
 
     %% Sub-menu Back Links
-    LoadGameUI -->|"Click 'Back'"| TitleScreenUI
+    SaveDataUI -->|"Click 'Back'"| TitleScreenUI
     GuideUI -->|"Click 'Back'"| TitleScreenUI
+    SettingsUI -->|"Click 'Credits'"| CreditsUI
     SettingsUI -->|"Click 'Back'"| TitleScreenUI
+    CreditsUI -->|"Click 'Back'"| SettingsUI
 
     %% --- Top-Level Branch: Active Game State & Overlays ---
     subgraph GameRuntimeGroup [Active Game Visual Hierarchy]
@@ -72,11 +75,11 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 |                    +-----------------+                    |
 |                    |   New Mission   |                    |
 |                    +-----------------+                    |
-|                    |    Load Game    |                    |
+|                    |    Save Data    |                    |
+|                    +-----------------+                    |
+|                    |   How to Play   |                    |
 |                    +-----------------+                    |
 |                    |    Settings     |                    |
-|                    +-----------------+                    |
-|                    |     Guide       |                    |
 |                    +-----------------+                    |
 |                                                           |
 |                                            v1.0.0 (2026)  |
@@ -94,23 +97,23 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 |                    +-----------------+                    |
 |                    |      Play       |                    |
 |                    +-----------------+                    |
-|                    |    Load Game    |                    |
+|                    |    Save Data    |                    |
+|                    +-----------------+                    |
+|                    |   How to Play   |                    |
 |                    +-----------------+                    |
 |                    |     Settings    |                    |
 |                    +-----------------+                    |
-|                    |      Guide      |                    |
-|                    +-----------------+                    |
 |                                                           |
 +-----------------------------------------------------------+
 ```
 
-## LoadGameUI
+## SaveDataUI
 
 ```
 +-----------------------------------------------------------+
 
 |                                                           |
-|                     [ LOAD GAME UI ]                      |
+|                     [ Save Data UI ]                      |
 |                                                           |
 |                    +-----------------+                    |
 |                    |    New Game     |                    |
@@ -285,6 +288,8 @@ export enum ScreenId {
   PAUSE = 'pause',
   INVENTORY = 'inventory',
   DIALOG = 'dialog',
+  /** Full-screen story slideshow — see `CutsceneUI`, the one story surface that is not a dim. */
+  CUTSCENE = 'cutscene',
   DEATH = 'death',
 }
 
@@ -308,6 +313,7 @@ const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
   [ScreenId.PAUSE]:     { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.INVENTORY]: { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.DIALOG]:    { openSound: '', closeSound: '', backgroundTrack: '' },
+  [ScreenId.CUTSCENE]:  { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.DEATH]:     { openSound: '', closeSound: '', backgroundTrack: '' },
 };
 
@@ -349,7 +355,7 @@ const SCREEN_KEY_HINTS: Partial<Record<ScreenId, KeyHint[]>> = {
  * so `show()` triggers it with no code here.
  *
  * **Opt in only for an overlay** (`pushOverlay`-style: pause, dialog, death) — something is
- * meant to show through it. A base screen (`switchTo`: title, settings, guide, load game,
+ * meant to show through it. A base screen (`switchTo`: title, settings, guide, Save Data,
  * credits) must stay opaque from frame one: the outgoing screen is gone on the same frame, so
  * a fade exposes the bare page, or the lit game world the pause dim had been covering. See
  * `.ui-screen` in `ui-styles.ts` for that rule and for why the hide stays instant.

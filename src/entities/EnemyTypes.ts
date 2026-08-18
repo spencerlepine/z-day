@@ -11,6 +11,7 @@
 import { AbilityKind, type EnemyAbility } from './EnemyAbilities';
 import { ItemId } from './ItemId';
 import type { SprintConfig, StaminaConfig } from './Stamina';
+import { CharacterId, StorySceneId, type DialogSceneDef } from './StoryScenes';
 
 /** Danger tier declared per map chunk; drives enemy cap and wave pacing. */
 export enum Difficulty {
@@ -233,6 +234,16 @@ export interface EnemyTypeDef {
    * is what keeps all of that off their update path.
    */
   boss?: BossDef;
+  /**
+   * A conversation this type can trigger, authored right here beside its stats — see
+   * StoryScenes.ts. Written by hand by a developer, played at most once ever (the scene's
+   * `StorySceneId` is recorded in `gameStore.completedScenes` on completion).
+   *
+   * It lives on the type rather than in a scene registry because a boss's taunt belongs beside
+   * the boss: whoever writes the fight writes the words. Ordinary enemies may have one too —
+   * nothing here is boss machinery.
+   */
+  dialogScene?: DialogSceneDef;
   /**
    * Exertion pool for this type, or omit for an enemy that never runs out of breath — which is
    * every type that declares neither `sprint` below nor a `staminaCost` on any ability, and is
@@ -492,6 +503,20 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.LEGENDARY],
     maxDrops: 6,
+    /*
+     * The Brute's taunt. Placeholder copy — rewrite it freely, but do NOT change the scene's
+     * `id`: it is the key this scene is recorded under, so renaming it makes every existing save
+     * forget the conversation was played and it fires again.
+     */
+    dialogScene: {
+      id: StorySceneId.BRUTE_TAUNT,
+      lines: [
+        { speaker: CharacterId.BRUTE, text: "Hello, I'll defeat you" },
+        { speaker: CharacterId.PLAYER, text: 'Never!' },
+        { speaker: CharacterId.BRUTE, text: 'Wanna bet?' },
+        { speaker: CharacterId.BRUTE, text: "I'll have you on your knees! Muahahaha" },
+      ],
+    },
     /*
      * The Brute self-medicates, and carries one of each kind of thing to take: an antitoxin that
      * makes it resistant to poison damage, and an energy drink that deepens the pool its ground

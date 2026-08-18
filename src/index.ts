@@ -47,13 +47,16 @@ import { spriteAtlas } from './systems/SpriteAtlas';
 import { initMobileTouchOverlay } from './ui/MobileTouchOverlay';
 import { screenManager, ScreenId } from './ui/ScreenManager';
 import { TitleScreenUI } from './ui/TitleScreenUI';
-import { LoadGameUI } from './ui/LoadGameUI';
+import { SaveDataUI } from './ui/SaveDataUI';
 import { GuideUI } from './ui/GuideUI';
 import { CreditsUI } from './ui/CreditsUI';
 import { SettingsUI } from './ui/SettingsUI';
 import { PauseUI, PauseAction } from './ui/PauseUI';
 import { DeathUI } from './ui/DeathUI';
 import { DialogUI } from './ui/DialogUI';
+import { CutsceneUI } from './ui/CutsceneUI';
+import { StoryDirector } from './ui/StoryDirector';
+import { StorySceneId } from './entities/StoryScenes';
 import { DebugHud } from './ui/DebugHud';
 import { InteractionPromptDriver } from './ui/InteractionPrompt';
 
@@ -97,7 +100,7 @@ async function requestPersistentStorage() {
 
 // Pre-game screens (no engine required)
 const titleScreen = new TitleScreenUI();
-const loadGameScreen = new LoadGameUI();
+const saveDataScreen = new SaveDataUI();
 const guideScreen = new GuideUI();
 const creditsScreen = new CreditsUI();
 const settingsScreen = new SettingsUI();
@@ -105,7 +108,7 @@ const pauseUI = new PauseUI();
 const deathUI = new DeathUI();
 
 screenManager.register(titleScreen);
-screenManager.register(loadGameScreen);
+screenManager.register(saveDataScreen);
 screenManager.register(guideScreen);
 screenManager.register(creditsScreen);
 screenManager.register(settingsScreen);
@@ -349,6 +352,8 @@ async function bootGame() {
 
   const dialogUI = new DialogUI();
   screenManager.register(dialogUI);
+  const cutsceneUI = new CutsceneUI();
+  screenManager.register(cutsceneUI);
 
   // `entityLayer` is passed for the same reason the tile culling system gets it: a fence
   // rail leaves standable ground in its own cell, so it has to y-sort against the player
@@ -506,6 +511,9 @@ async function bootGame() {
         // "Stamina" is one pool shared by the dash and the sprint — see
         // PlayerSystem.staminaFraction.
         staminaFraction: playerSystem.staminaFraction,
+        // The breather's tell — see StatHudStats.staminaExhausted for why it's on the bar and not
+        // on the sprite.
+        staminaExhausted: playerSystem.staminaExhausted,
         // Already ordered least-remaining-first by the buff set, which is what puts the icon
         // about to vanish on the left and a freshly drunk one on the right.
         boosts: playerBuffs.active,
@@ -530,18 +538,22 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
   let inventoryOpen = false;
   let paused = false;
   let dead = false;
-  let dialogOpen = false;
 
-  interactableSystem.setOnDialog((pages, image) => {
-    dialogOpen = true;
-    input.setMode(InputMode.DIALOG);
-    dialogUI.show(pages, image);
+  /**
+   * Every full-screen story pause — signs, conversations, cutscenes — goes through here. The
+   * loop's only involvement is freezing on `isOpen` and paging on `update()`; the played-once
+   * rule and the input mode belong to the director. See StoryDirector.ts.
+   */
+  const storyDirector = new StoryDirector(dialogUI, cutsceneUI, input, () => {
+    // Nothing to restore beyond the input mode the director already sets: a story overlay
+    // hides no HUD, so the frame it resumes into is the one it froze.
   });
 
-  dialogUI.setOnClose(() => {
-    dialogOpen = false;
-    input.setMode(InputMode.GAMEPLAY);
-  });
+  interactableSystem.setOnDialog((pages) => storyDirector.showSign(pages));
+
+  // TODO-HUMAN: disable — dev trigger for the dialog system, fired by the Brute's ground smash.
+  // See the matching comment in `EnemySystem.executeAbility`.
+  enemySystem.setOnDialogScene((scene) => storyDirector.playDialogScene(scene));
   let frameCount = 0;
   let fpsAccum = 0;
   let fpsLastReport = performance.now();
@@ -715,6 +727,15 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
   statHud.setVisible(true);
   input.setMode(InputMode.GAMEPLAY);
 
+  // TODO-HUMAN: disable — dev trigger for the cutscene system. Plays the intro on a fresh save
+  // and never again, because `StoryDirector` records it on completion; a returning player's
+  // `completedScenes` already holds it, so this is a no-op for them.
+  //
+  // Deferred by the boot fade's own duration on purpose: the boot overlay sits on
+  // UILayer.SCENE_FADE, above every modal, so a cutscene opened before it finishes fading would
+  // play underneath it.
+  setTimeout(() => storyDirector.playCutscene(StorySceneId.INTRO), LOADING_SCREEN_FADE_MS);
+
   /**
    * Main loop. Each frame takes exactly one path depending on the current mode, and most
    * modes early-return: death, pause, map, dialog, and transitions each run only what
@@ -750,7 +771,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     // in-progress roll, so a mode added later can't leave a roll running across the gap
     // where its branch early-returns before playerSystem.update(). The player keeps
     // whatever position the roll reached — no rewind, no snap to a tile.
-    if (dead || paused || inventoryOpen || dialogOpen || transitionSystem.transitioning
+    if (dead || paused || inventoryOpen || storyDirector.isOpen || transitionSystem.transitioning
         || placingSystem.isActive() || input.getMode() !== InputMode.GAMEPLAY) {
       playerSystem.cancelRoll();
       // Same reasoning as the roll: a freeze belongs to live gameplay only, so anything that
@@ -800,17 +821,8 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       return;
     }
 
-    if (dialogOpen) {
-      if (input.justPressed(Action.ATTACK)) {
-        if (dialogUI.isOnLastPage()) {
-          dialogUI.hide();
-        } else {
-          dialogUI.nextPage();
-        }
-      }
-      if (input.justPressed(Action.BACK)) {
-        dialogUI.hide();
-      }
+    if (storyDirector.isOpen) {
+      storyDirector.update();
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;

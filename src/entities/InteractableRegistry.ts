@@ -128,7 +128,12 @@ export interface MapInteractable {
   y: number;
   requiresKey?: string;
   destination?: string;
-  dialog?: { pages: string[]; image?: string };
+  /**
+   * Text shown when this instance is read, one page per entry. Authored per map instance (the
+   * generator writes a sign's copy), and rendered by `DialogUI` in the same box a conversation
+   * uses — a sign is a conversation with nobody in it, so there is no portrait here by design.
+   */
+  dialog?: { pages: string[] };
 }
 
 

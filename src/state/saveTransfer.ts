@@ -21,7 +21,7 @@ export type { SaveSnapshot };
 
 export interface ImportResult {
   ok: boolean;
-  /** Player-facing one-liner, shown in the LoadGameUI feedback line. */
+  /** Player-facing one-liner, shown in the SaveDataUI feedback line. */
   message: string;
 }
 

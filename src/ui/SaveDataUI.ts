@@ -3,11 +3,11 @@ import { exportSave, importSave, pickSaveFile } from '../state/saveTransfer';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, UI_THEME } from './ui-styles';
 import { UILayer } from './ui-layers';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, UI_THEME } from './ui-styles';
 
 /**
- * LoadGameUI — save management: start over, or export/import a save file.
+ * SaveDataUI — save management: start over, or export/import a save file.
  *
  * Both destructive actions (wiping the save, importing over it) route through the one
  * `openConfirm` modal — it takes the prompt text and what to run on Confirm, so a new
@@ -23,7 +23,7 @@ interface FeedbackMessage {
   text: string;
 }
 
-export class LoadGameUI implements Screen {
+export class SaveDataUI implements Screen {
   readonly id = ScreenId.LOAD_GAME;
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
@@ -166,7 +166,7 @@ export class LoadGameUI implements Screen {
 
     this.overlay.innerHTML = `
       <div class="load-content">
-        <h2 class="ui-heading">Load Game</h2>
+        <h2 class="ui-heading">Save Data</h2>
         ${feedbackLine}
         <span class="load-save-info">Last save: ${saveInfo}</span>
         <div class="ui-menu">

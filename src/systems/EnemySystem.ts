@@ -45,6 +45,7 @@ import {
   selectAbility,
   ThrowGrenadeAbility,
 } from '../entities/EnemyAbilities';
+import type { DialogSceneDef } from '../entities/StoryScenes';
 import { isHiddenFrom } from './PlayerCamouflage';
 import {
   DEFAULT_SPOT_SOUND,
@@ -186,6 +187,7 @@ export class EnemySystem {
   private itemSystem: ItemSystem | null = null;
   private dustSystem: DustSystem | null = null;
   private musicSystem: MusicSystem | null = null;
+  private onDialogScene: ((scene: DialogSceneDef) => void) | null = null;
   private nextId = 0;
   private assetsLoaded = false;
   private playerDead = false;
@@ -231,6 +233,15 @@ export class EnemySystem {
   /** Optional — used only for the ground-smash impact puff. */
   setDustSystem(dustSystem: DustSystem) {
     this.dustSystem = dustSystem;
+  }
+
+  /**
+   * Injected so an enemy can start a conversation — see `EnemyTypeDef.dialogScene`. The system
+   * hands over the scene and nothing more; whether it has already been played, and everything
+   * about pausing the game for it, belongs to `StoryDirector`.
+   */
+  setOnDialogScene(cb: (scene: DialogSceneDef) => void) {
+    this.onDialogScene = cb;
   }
 
   /** Needed so a kill drops loot — see `damageEnemy`, the only caller. */
@@ -1111,6 +1122,12 @@ export class EnemySystem {
         return this.throwExplosive(enemy, ability, playerCX, playerCY);
 
       case AbilityKind.GROUND_SMASH: {
+        // TODO-HUMAN: disable — a stand-in trigger so the dialog system can be exercised without
+        // waiting for the real story hook. A ground smash starts the attacker's conversation, if
+        // it has one and it has never been played. `StoryDirector` owns the played-already check,
+        // so firing this on every smash is safe: the second one is a no-op.
+        if (enemy.typeDef.dialogScene) this.onDialogScene?.(enemy.typeDef.dialogScene);
+
         this.soundSystem.playAt(ability.sound ?? enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
         this.dustSystem?.spawn(enemy.centerX, enemy.centerY + enemy.hitboxH / 2);
 

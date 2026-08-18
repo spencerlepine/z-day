@@ -1,155 +1,230 @@
-import { Action, getKeyForAction, onInputSourceChange } from '../components/Input';
 import { ScreenId } from './ScreenManager';
 import { injectSharedUIStyles } from './ui-styles';
-import type { Screen } from './ScreenManager';
 import { resolveAssetPath } from '../utils/assetPath';
 import { UILayer } from './ui-layers';
+import { StoryModal } from './StoryModal';
+import { CHARACTERS, PortraitSide, type CharacterId, type DialogLine, type DialogSceneDef } from '../entities/StoryScenes';
+import { portraitForArmor } from './player-portrait';
+import { gameStore } from '../state/gameStore';
 
 /**
- * DialogUI — paginated text overlay for signs and NPC narration.
+ * DialogUI — the dialog box overlay, shared by signs and authored conversations.
  *
- * Does NOT listen for keyboard input. The game loop in index.ts drives
- * pagination via nextPage() / hide(), same as InventoryMenu.update().
+ * Both are the same screen because they are the same picture with one part missing: a sign is a
+ * conversation with nobody in it. So a sign renders the identical box with the portrait and
+ * name plate hidden, rather than getting a second class that would have to re-derive the box's
+ * styling, its paging, and its hint strip.
+ *
+ * The overlay is an *overlay* in the `ScreenManager` sense — a dim over live gameplay, which is
+ * why the world stays visible around the edges. A cutscene is the opposite (see `CutsceneUI`).
+ *
+ * Paging, hints and completion all come from {@link StoryModal}; this file owns only what a
+ * frame looks like.
  */
-export class DialogUI implements Screen {
+export class DialogUI extends StoryModal<DialogFrame> {
   readonly id = ScreenId.DIALOG;
+
   private overlay: HTMLDivElement;
   private portrait: HTMLImageElement;
+  private nameEl: HTMLDivElement;
   private textEl: HTMLDivElement;
-  private nextHintEl: HTMLSpanElement;
-  private pages: string[] = [];
-  private pageIndex = 0;
-  private onClose: (() => void) | null = null;
-  private backHintEl: HTMLSpanElement;
-  private unsubSource: (() => void) | null = null;
+  /**
+   * Who spoke the previous frame, so the slide-in only plays when the speaker actually changes.
+   * Reset on every open, or the first line of a scene would skip its entrance whenever the last
+   * scene happened to end on the same character.
+   */
+  private lastSpeaker: CharacterId | null = null;
 
   constructor() {
+    super();
     injectSharedUIStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'dialog-overlay';
     // Shared screen fade-in — see .ui-screen in ui-styles.ts.
     this.overlay.classList.add('ui-screen');
     this.overlay.style.display = 'none';
-    this.injectStyles();
+    injectDialogStyles();
 
     this.overlay.innerHTML = `
-      <img class="dialog-portrait" alt="" />
-      <div class="dialog-text"></div>
-      <div class="dialog-footer">
-        <span class="dialog-hint-next"></span>
-        <span class="dialog-hint-back"></span>
+      <div class="dialog-stage">
+        <img class="dialog-portrait" alt="" />
+      </div>
+      <div class="dialog-box">
+        <div class="dialog-name"></div>
+        <div class="dialog-text"></div>
       </div>
     `;
 
     this.portrait = this.overlay.querySelector('.dialog-portrait') as HTMLImageElement;
+    this.nameEl = this.overlay.querySelector('.dialog-name') as HTMLDivElement;
     this.textEl = this.overlay.querySelector('.dialog-text') as HTMLDivElement;
-    this.nextHintEl = this.overlay.querySelector('.dialog-hint-next') as HTMLSpanElement;
-    this.backHintEl = this.overlay.querySelector('.dialog-hint-back') as HTMLSpanElement;
 
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
-  }
-
-  setOnClose(cb: () => void) {
-    this.onClose = cb;
-  }
-
-  /** Overlay is displayed by show(pages, image); Screen.show() re-displays current content. */
-  show(pages?: string[], image?: string) {
-    if (pages) {
-      this.pages = pages;
-      this.pageIndex = 0;
-
-      if (image) {
-        this.portrait.src = resolveAssetPath(image);
-        this.portrait.style.display = 'block';
-      } else {
-        this.portrait.removeAttribute('src');
-        this.portrait.style.display = 'none';
-      }
-    }
-
-    this.render();
-    this.overlay.style.display = 'flex';
-    // Dialogs only re-render on a page turn, so a mid-dialog switch to the controller
-    // needs an explicit nudge for the hint letters to follow.
-    this.unsubSource ??= onInputSourceChange(() => this.render());
-  }
-
-  hide() {
-    this.unsubSource?.();
-    this.unsubSource = null;
-    this.overlay.style.display = 'none';
-    this.pages = [];
-    this.pageIndex = 0;
-    this.onClose?.();
-  }
-
-  nextPage() {
-    if (this.isOnLastPage()) return;
-    this.pageIndex++;
-    this.render();
-  }
-
-  isOnLastPage(): boolean {
-    return this.pageIndex >= this.pages.length - 1;
+    this.attach(this.overlay);
   }
 
   /**
-   * Both hints are written here rather than baked into the constructor's markup, so they
-   * pick up the current input source's letters every time the dialog is shown or paged.
+   * Opens a sign or any other speakerless narration: one frame per page, no portrait.
+   *
+   * This is the path `InteractableSystem.setOnDialog` drives, and it is deliberately *not*
+   * scene-tracked — a sign is re-readable, so it carries no `StorySceneId` and touches no store.
    */
-  private render() {
-    this.textEl.textContent = this.pages[this.pageIndex] ?? '';
-    this.nextHintEl.textContent = this.isOnLastPage() ? '' : `(${getKeyForAction(Action.ATTACK)}) Next`;
-    this.backHintEl.textContent = `(${getKeyForAction(Action.BACK)}) Back`;
+  showSign(pages: string[]): boolean {
+    this.lastSpeaker = null;
+    return this.begin(pages.map((text) => ({ text })));
   }
 
-  private injectStyles() {
-    const style = document.createElement('style');
-    style.textContent = `
-      #dialog-overlay {
-        position: fixed;
-        bottom: 10%;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: ${UILayer.MODAL};
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        width: 90%;
-        max-width: 480px;
-        box-sizing: border-box;
-        padding: 20px;
-        background: var(--ui-panel);
-        border: 2px solid var(--ui-border-dark);
-        box-shadow:
-          inset 0 0 0 1px var(--ui-border),
-          inset 0 1px 0 var(--ui-border-light);
-        font-family: var(--font-game);
-        color: var(--ui-text);
-      }
-      .dialog-portrait {
-        width: 200px;
-        height: 200px;
-        object-fit: contain;
-        image-rendering: pixelated;
-      }
-      .dialog-text {
-        align-self: stretch;
-        font-size: 14px;
-        line-height: 1.5;
-        color: var(--ui-text-primary);
-      }
-      .dialog-footer {
-        align-self: stretch;
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        font-size: 11px;
-        color: var(--ui-text-muted);
-      }
-    `;
-    document.head.appendChild(style);
+  /** Opens an authored conversation. Completion is recorded by the caller's close handler. */
+  showScene(scene: DialogSceneDef): boolean {
+    this.lastSpeaker = null;
+    return this.begin(scene.lines.map((line: DialogLine) => ({ text: line.text, speaker: line.speaker })));
   }
+
+  /**
+   * Draws the speaker and their line.
+   *
+   * The portrait's slide-in is re-triggered by toggling a class off and forcing a reflow before
+   * adding it back — a CSS animation does not restart on an element that merely changed `src`,
+   * so without this only the first speaker would animate.
+   *
+   * It fires **only when the speaker changes.** The entrance means "someone new is talking"; a
+   * character delivering two lines in a row is already on screen, and re-animating them would
+   * make them twitch on every page turn of a monologue.
+   */
+  protected renderFrame(frame: DialogFrame) {
+    this.textEl.textContent = frame.text;
+
+    if (frame.speaker === undefined) {
+      this.portrait.removeAttribute('src');
+      this.overlay.classList.add('dialog-overlay--no-speaker');
+      this.nameEl.textContent = '';
+      this.lastSpeaker = null;
+      return;
+    }
+
+    const character = CHARACTERS[frame.speaker];
+    this.overlay.classList.remove('dialog-overlay--no-speaker');
+    this.nameEl.textContent = character.name;
+    // A null portrait means "resolve at runtime" — the player's depends on equipped armor, and
+    // this is the same table the inventory and stat card read, so the suit on screen matches.
+    this.portrait.src = resolveAssetPath(
+      character.portrait ?? portraitForArmor(gameStore.getState().equippedArmor),
+    );
+
+    const fromRight = character.side === PortraitSide.RIGHT;
+    this.overlay.classList.toggle('dialog-overlay--right', fromRight);
+
+    if (frame.speaker !== this.lastSpeaker) {
+      this.portrait.classList.remove('dialog-portrait--enter');
+      void this.portrait.offsetWidth;
+      this.portrait.classList.add('dialog-portrait--enter');
+      this.lastSpeaker = frame.speaker;
+    }
+  }
+}
+
+/** One rendered beat. `speaker` absent is a sign — the box with nobody in it. */
+interface DialogFrame {
+  text: string;
+  speaker?: CharacterId;
+}
+
+let stylesInjected = false;
+
+function injectDialogStyles() {
+  if (stylesInjected) return;
+  stylesInjected = true;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    /*
+     * The dim belongs to the overlay itself rather than to a separate backdrop element: this is
+     * a full-viewport flex column whose own background is the tint, so the gameplay it pauses
+     * still reads through at the edges. Same treatment as the pause menu.
+     */
+    #dialog-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: ${UILayer.MODAL};
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0;
+      padding: 0 5% 8%;
+      box-sizing: border-box;
+      background: rgba(8, 10, 6, 0.55);
+      font-family: var(--font-game);
+      color: var(--ui-text);
+    }
+
+    /*
+     * The portrait's lane. It reserves its height whether or not anyone is speaking, so the text
+     * box never jumps between a sign and a conversation on the same screen.
+     */
+    .dialog-stage {
+      width: 100%;
+      max-width: 520px;
+      height: 200px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-end;
+    }
+    #dialog-overlay.dialog-overlay--right .dialog-stage { justify-content: flex-end; }
+    #dialog-overlay.dialog-overlay--no-speaker .dialog-stage { display: none; }
+
+    .dialog-portrait {
+      max-height: 200px;
+      max-width: 45%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    /*
+     * Deliberately small: a few pixels of travel plus a fade is enough to say "this character is
+     * speaking now" without the portrait sliding across the frame every line.
+     */
+    .dialog-portrait--enter { animation: dialog-portrait-in 220ms ease-out both; }
+    #dialog-overlay.dialog-overlay--right .dialog-portrait--enter {
+      animation-name: dialog-portrait-in-right;
+    }
+
+    @keyframes dialog-portrait-in {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes dialog-portrait-in-right {
+      from { opacity: 0; transform: translateX(10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* The box itself — the one text panel signs and conversations share. */
+    .dialog-box {
+      width: 100%;
+      max-width: 520px;
+      box-sizing: border-box;
+      padding: 14px 18px;
+      background: var(--ui-panel);
+      border: 2px solid var(--ui-border-dark);
+      box-shadow:
+        inset 0 0 0 1px var(--ui-border),
+        inset 0 1px 0 var(--ui-border-light);
+    }
+    .dialog-name {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ui-text-muted);
+      margin-bottom: 6px;
+    }
+    #dialog-overlay.dialog-overlay--no-speaker .dialog-name { display: none; }
+    .dialog-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ui-text-primary);
+      /* Two lines of dialog and one of sign text must not resize the box. */
+      min-height: 2.8em;
+    }
+  `;
+  document.head.appendChild(style);
 }

@@ -38,14 +38,29 @@ export interface KeyHint {
 export enum HintSource {
   /** A menu screen, driven by `ScreenManager` from its `SCREEN_KEY_HINTS` table. */
   SCREEN = 'screen',
+  /**
+   * A story overlay — sign, dialog scene, cutscene. Its own slot rather than SCREEN's because
+   * the hint changes *per slide* (`Next` becomes `Close` on the last one), so it is written by
+   * the screen itself as it pages rather than looked up once from `SCREEN_KEY_HINTS`.
+   */
+  STORY = 'story',
   /** The inventory menu, which is not a `ScreenManager` screen and so drives its own. */
   INVENTORY = 'inventory',
   /** In-world modes with no menu attached (build mode). */
   GAMEPLAY = 'gameplay',
 }
 
-/** Highest priority first: a menu overrides the inventory, which overrides gameplay. */
-const SOURCE_PRIORITY: HintSource[] = [HintSource.SCREEN, HintSource.INVENTORY, HintSource.GAMEPLAY];
+/**
+ * Highest priority first: a story overlay outranks a menu, which overrides the inventory,
+ * which overrides gameplay. Story sits on top because it blocks everything beneath it — a
+ * cutscene covers the whole frame, so no other slot's hint could still be true.
+ */
+const SOURCE_PRIORITY: HintSource[] = [
+  HintSource.STORY,
+  HintSource.SCREEN,
+  HintSource.INVENTORY,
+  HintSource.GAMEPLAY,
+];
 
 const CONTAINER_ID = 'global-key-hint';
 

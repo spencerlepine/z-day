@@ -5,7 +5,9 @@ import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles'
 import { UILayer } from './ui-layers';
 
 /**
- * CreditsUI — static attribution text. Same panel/background treatment as LoadGameUI.
+ * CreditsUI — static attribution text. Same panel/background treatment as SaveDataUI.
+ *
+ * Reached only from the settings screen, so Back returns there rather than to the title.
  */
 
 export class CreditsUI implements Screen {
@@ -37,14 +39,16 @@ export class CreditsUI implements Screen {
       </div>
     `;
 
-    this.overlay.querySelector('[data-action="back"]')?.addEventListener('click', () => {
-      screenManager.switchTo(ScreenId.TITLE);
-    });
+    this.overlay.querySelector('[data-action="back"]')?.addEventListener('click', () => this.goBack());
+  }
+
+  private goBack() {
+    screenManager.switchTo(ScreenId.SETTINGS);
   }
 
   show() {
     this.overlay.style.display = 'flex';
-    this.nav.attach(this.overlay, { onBack: () => screenManager.switchTo(ScreenId.TITLE) });
+    this.nav.attach(this.overlay, { onBack: () => this.goBack() });
   }
 
   hide() {

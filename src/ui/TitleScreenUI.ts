@@ -3,8 +3,8 @@ import { gameStore } from '../state/gameStore';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
-import { injectSharedUIStyles, menuEntryHtml, UI_THEME } from './ui-styles';
 import { UILayer } from './ui-layers';
+import { injectSharedUIStyles, menuEntryHtml, UI_THEME } from './ui-styles';
 
 /**
  * TitleScreenUI — the game's entry screen.
@@ -40,8 +40,8 @@ export class TitleScreenUI implements Screen {
    * Instant, like every other screen's hide.
    *
    * This screen briefly had a fade-out, to crossfade into the pre-game loading overlay that
-   * appears beneath it. It was removed: the title also exits to Load Game, Settings, and
-   * Credits, and against a screen that fades *in*, two elements are mid-fade at once and the
+   * appears beneath it. It was removed: the title also exits to Save Data, How to Play, and
+   * Settings, and against a screen that fades *in*, two elements are mid-fade at once and the
    * near-black backdrop shows through the pair of them — a visible dip. One animation per
    * screen change is the rule that keeps every path clean, so the incoming screen owns it.
    *
@@ -65,9 +65,9 @@ export class TitleScreenUI implements Screen {
         <img class="title-logo" src="/sprites/ui/logo.png" alt="Z-Day New Dawn" />
         <div class="ui-menu">
           ${entry('play', playLabel)}
-          ${entry('load', 'Load Game')}
+          ${entry('load', 'Save Data')}
+          ${entry('guide', 'How to Play')}
           ${entry('settings', 'Settings')}
-          ${entry('credits', 'Credits')}
         </div>
         <span class="title-version">${GAME_VERSION}</span>
       </div>
@@ -83,11 +83,12 @@ export class TitleScreenUI implements Screen {
           case 'load':
             screenManager.switchTo(ScreenId.LOAD_GAME);
             break;
+          case 'guide':
+            // GuideUI's Back defaults to the title screen, so no setOnBack is needed here.
+            screenManager.switchTo(ScreenId.GUIDE);
+            break;
           case 'settings':
             screenManager.switchTo(ScreenId.SETTINGS);
-            break;
-          case 'credits':
-            screenManager.switchTo(ScreenId.CREDITS);
             break;
         }
       });

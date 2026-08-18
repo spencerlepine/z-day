@@ -381,7 +381,7 @@ ${themeVariablesCss()}
      *
      * **Only an OVERLAY may fade in. A base screen never does.** An overlay (pause, dialog,
      * death) is laid over a world that stays visible underneath, so a fade genuinely reveals
-     * that world and reads as the overlay arriving. A base-screen switch — title to Load Game,
+     * that world and reads as the overlay arriving. A base-screen switch — title to Save Data,
      * or quitting from gameplay to the title — has nothing legitimate behind it: the outgoing
      * screen is gone on the same frame, so the fade exposes the bare page (or, on a quit, the
      * fully-lit world the pause dim had been covering) for its whole duration. Bright screen →
@@ -564,7 +564,11 @@ ${themeVariablesCss()}
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      clip-path: ${pixelCorners(3)};
+      /* Deliberately NOT chamfered, unlike every other .ui-btn size. At 28px square the
+         three cut corners are a quarter of each edge, so the notches read as the cursor's
+         four corner marks rather than as a bevel — see .ui-corner-marks. A plain square
+         keeps the chamfer language for controls big enough to carry it. */
+      clip-path: none;
     }
     /* Toggled on reads as a confirmed/active state, so it borrows the green. */
     .ui-btn--mini.on {
@@ -573,6 +577,38 @@ ${themeVariablesCss()}
       box-shadow:
         inset 0 0 0 1px var(--ui-confirm-border),
         inset 0 1px 0 var(--ui-green);
+    }
+    /*
+     * The cursor on a mini, in place of the corner marks a full menu entry gets.
+     *
+     * A mini is too small to hang a bracket frame off — at 28px the four marks close up into
+     * a box and read as chrome, which is exactly the confusion the chamfer used to cause
+     * above. So the cursor is a single hard 2px ring instead: no blur, no glow, and legal
+     * here only because 'clip-path: none' means there is no chamfer to clip an outline away
+     * (see '.ui-corner-marks' for why the big buttons can't use one).
+     *
+     * The '.on' pair exists because '.ui-btn--mini.on' outranks '.ui-btn--active' by source
+     * order at equal specificity — without it, cursoring a lit toggle changed nothing at all.
+     */
+    .ui-btn--mini:hover,
+    .ui-btn--mini.ui-btn--active {
+      outline: 2px solid var(--ui-corner-mark);
+      outline-offset: 1px;
+    }
+    .ui-btn--mini.on:hover,
+    .ui-btn--mini.on.ui-btn--active {
+      background: var(--ui-confirm-bg-hover);
+      color: var(--ui-green-bright);
+      box-shadow:
+        inset 0 0 0 1px var(--ui-confirm-border),
+        inset 0 1px 0 var(--ui-green-bright);
+    }
+    /* A disabled stepper must not look cursorable — see .ui-btn--disabled above, which this
+       mirrors for the ring the base rule would otherwise still draw. */
+    .ui-btn--mini.ui-btn--disabled,
+    .ui-btn--mini.ui-btn--disabled:hover,
+    .ui-btn--mini.ui-btn--disabled.ui-btn--active {
+      outline: none;
     }
 
     /* ═══ Menu entry: the .ui-btn wrapper carrying the cursor's corner marks ═══

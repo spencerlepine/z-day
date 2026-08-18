@@ -1,0 +1,36 @@
+{
+  "frames": {
+    "idle_down_0": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 10
+      }
+    },
+    "idle_right_0": {
+      "frame": {
+        "x": 0,
+        "y": 10,
+        "w": 10,
+        "h": 10
+      }
+    },
+    "idle_up_0": {
+      "frame": {
+        "x": 0,
+        "y": 20,
+        "w": 10,
+        "h": 10
+      }
+    }
+  },
+  "meta": {
+    "image": "10x10 Idle-Sheet.png",
+    "size": {
+      "w": 10,
+      "h": 30
+    },
+    "scale": 1
+  }
+}

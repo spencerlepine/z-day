@@ -6,10 +6,14 @@ import { TileCullingSystem } from './systems/TileCullingSystem';
 import { resetColliderCounter } from './systems/ObjectCulling';
 import { AnimationSystem } from './systems/AnimationSystem';
 import { PlayerSystem } from './systems/PlayerSystem';
+import { hydratePlayerBuffs, resetPlayerBuffs } from './systems/PlayerBuffs';
 import { resetCamouflage } from './systems/PlayerCamouflage';
 import { EnemySystem } from './systems/EnemySystem';
+import { playerBuffs } from './entities/Buffs';
+import { playerDebuffs } from './entities/Debuffs';
 import { EnemyState } from './entities/Enemy';
 import { DogSystem } from './systems/DogSystem';
+import { RodentSystem } from './systems/RodentSystem';
 import { CombatSystem } from './systems/CombatSystem';
 import { ItemSystem } from './systems/ItemSystem';
 import { InteractableSystem } from './systems/InteractableSystem';
@@ -32,7 +36,7 @@ import { BootProgress, BootPhase } from './ui/BootProgress';
 import { loadGameFont } from './ui/game-text';
 import { HudSlotBar, setWarningPopupCombatProvider } from './ui/HudSlotBar';
 import { portraitForArmor } from './ui/player-portrait';
-import { StatHud, StatHudAnchor } from './ui/StatHud';
+import { StatHud, StatHudAnchor, statHudHeightPx } from './ui/StatHud';
 import { InventoryMenu } from './ui/InventoryMenu';
 import { gameStore } from './state/gameStore';
 import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
@@ -131,6 +135,13 @@ requestPersistentStorage();
 
 /** Dismisses the loading screen and shows the title once state has rehydrated. */
 function showTitleScreen() {
+  // A save written while the player was dead (page refreshed on the death screen instead of
+  // taking its Main Menu button, which is what normally calls clearSave) would rehydrate with
+  // zero health and re-trigger the game loop's death check the moment Play is pressed. Reset
+  // it here so a dead run is never resumable — same outcome as the death screen's own path.
+  if (gameStore.getState().health <= 0) {
+    gameStore.getState().clearSave();
+  }
   const loadingScreen = document.getElementById('loading-screen');
   if (loadingScreen) {
     loadingScreen.classList.add('hidden');
@@ -171,6 +182,11 @@ if (gameStore.persist.hasHydrated()) {
  */
 async function bootGame() {
   debugRuntime.log('[DEBUG] Game boot started');
+
+  // Restores any power-up that was still running when the game was closed, and drops the ones
+  // that have since finished. Safe here and not earlier: boot is only reached from the title
+  // screen, which itself waits for the store to rehydrate. See PlayerBuffs.ts.
+  hydratePlayerBuffs();
 
   // Shows real progress while the engine initializes — see BootProgress.ts for how the bar
   // is driven. Each `progress.begin` below names the stage that follows it.
@@ -228,17 +244,19 @@ async function bootGame() {
 
   renderer.stage.sortableChildren = true;
 
-  // Depth-sorted layer: the player's sprite plus every tile that can be walked behind
-  // (walls, fences, ledges), y-sorted against each other by `zIndex` so a wall draws in
-  // front of the player only when its base is below the player's feet. See
+  // Depth-sorted layer: the player's and enemies' sprites plus every tile that can be
+  // walked behind (walls, fences, ledges), y-sorted against each other by `zIndex` — the
+  // feet, i.e. the hitbox's bottom edge — so a wall or a zombie draws in front of the
+  // player only when its base is below the player's feet. See
   // `TilesetSystem.getDepthBaseline` for how a tile earns a place in here.
   //
   // It sits on the stage rather than inside worldContainer because it has to outrank
   // worldContainer's contents wholesale, and a child can never outrank its parent's
-  // siblings. That keeps enemies, dogs, loot and effects at exactly the depth they had
-  // before — they stay in worldContainer and so remain below this layer, as they were
-  // below the overhead layer this replaced. It mirrors worldContainer's transform, the
-  // same trick lootLabelLayer uses, so its children stay in world coordinates.
+  // siblings. That keeps dogs, loot and effects — and the enemies' own health bars and
+  // alert icons — at exactly the depth they had before: they stay in worldContainer and
+  // so remain below this layer, as they were below the overhead layer this replaced. It
+  // mirrors worldContainer's transform, the same trick tooltipLayer uses, so its children
+  // stay in world coordinates.
   const entityLayer = new Container();
   entityLayer.scale.set(viewport.scale);
   entityLayer.zIndex = ENTITY_LAYER_Z;
@@ -290,7 +308,7 @@ async function bootGame() {
   }
 
   progress.begin(BootPhase.ENTITIES);
-  const enemySystem = new EnemySystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer);
+  const enemySystem = new EnemySystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, entityLayer);
 
   // Test hooks: let the perf harness stress-spawn enemies past the difficulty cap
   // and sample the animation-state count for leak detection.
@@ -298,20 +316,26 @@ async function bootGame() {
   (window as unknown as { __animationSystem: AnimationSystem }).__animationSystem = animationSystem;
 
   const dogSystem = new DogSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, enemySystem, input);
+  // Ambient rodents: decoration only. Deliberately given no reference to the player,
+  // combat, or collision registration beyond the read-only queries it needs — see
+  // RodentSystem's docblock.
+  const rodentSystem = new RodentSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer);
   const playerSystem = new PlayerSystem(animationSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
 
-  // All three load their animation sets together — every constructor above is pure, and the
-  // sets register under disjoint keys, so the only ordering that matters is that all three
+  // They all load their animation sets together — every constructor above is pure, and the
+  // sets register under disjoint keys, so the only ordering that matters is that they all
   // finish before the spawns below. Serially these were the other half of a slow boot.
   await Promise.all([
     enemySystem.init(),
     dogSystem.init(),
+    rodentSystem.init(),
     playerSystem.init(renderer.stage, entityLayer),
   ]);
 
   if (chunk) {
     enemySystem.spawnForChunk(chunk);
     dogSystem.spawnForChunk(chunk);
+    rodentSystem.spawnForChunk(chunk);
   }
 
   playerSystem.setEnemySystem(enemySystem);
@@ -355,6 +379,7 @@ async function bootGame() {
     if (currentChunk) {
       enemySystem.spawnForChunk(currentChunk);
       dogSystem.spawnForChunk(currentChunk);
+      rodentSystem.spawnForChunk(currentChunk);
     }
   }, worldContainer);
   combatSystem.setPlayerSystem(playerSystem);
@@ -418,19 +443,32 @@ async function bootGame() {
    * starts now" beat as the music, so it waits for the boss to actually wake up.
    */
   const bossStatHud = new StatHud({
-    anchor: StatHudAnchor.TOP_CENTER,
+    anchor: StatHudAnchor.TOP_LEFT,
+    // Stacks directly beneath the player's card, derived from its actual rendered height so the
+    // gap stays 4px if the art or the card width changes.
+    topOffsetPx: statHudHeightPx() + 4,
     initiallyVisible: false,
-    // TODO-HUMAN-ADD-ART: no boss portraits exist, so the portrait hole is left empty.
-    portraitProvider: () => enemySystem.getBoss()?.typeDef.boss?.portrait ?? '',
+    // Slides in from the left edge when the fight starts and back out when it ends — the boss
+    // card's arrival is an event, unlike the player's permanent card. See StatHudOptions.slide.
+    slide: true,
+    // Hand-authored per type — see EnemyTypeDef.portrait. Empty leaves the hole dark.
+    portraitProvider: () => enemySystem.getBoss()?.typeDef.portrait ?? '',
     statsProvider: () => {
       const boss = enemySystem.getBoss();
       return {
         health: boss?.health ?? 0,
         maxHealth: boss?.maxHealth ?? 1,
-        // The boss has no stamina analogue; the bar is left empty rather than repurposed.
-        staminaFraction: 0,
-        label: boss?.typeDef.boss?.label ?? '',
-        boosts: [],
+        // The boss's own exertion pool, the same `StaminaPool` the player carries — so the card
+        // shows the player when its heavy attacks have priced themselves out and a swing is all
+        // it can afford. A type declaring no stamina block reads as a full bar, not an empty one.
+        staminaFraction: boss?.stamina?.fraction ?? 1,
+        // A boss shows its own power-ups: the Brute drinks poison tubes from its `inventory`, so
+        // the player can see the +damage buff land and watch its ring run out before it doses
+        // again. Same field, same renderer, same set — see Buffs.ts.
+        boosts: boss?.buffs.active ?? [],
+        // A boss shows what is eating it too: set a Brute alight and the burn badge sits on its
+        // health bar, flashing out as the fire dies.
+        debuffs: boss?.debuffs.active ?? [],
       };
     },
   });
@@ -450,20 +488,28 @@ async function bootGame() {
    * The player's stat card, top-left. Both providers are re-read every frame: the portrait so
    * it tracks a change of armor, the stats so nothing here caches a copy of the store.
    *
-   * `boosts` is deliberately an empty list — no buff system exists yet, and StatHud reserves
-   * the row's space either way. A boss card would be a second `new StatHud(...)` reading that
-   * enemy instead; see the StatHud docblock.
+   * `boosts` is the player's live buff set — see Buffs.ts. StatHud reserves the row's space
+   * whether or not anything is in it, so an icon appearing never shifts the card.
    */
   const statHud = new StatHud({
+    // Shown only once boot completes — the card's z-index outranks #loading-screen's, so a
+    // visible default draws it over the loading overlay.
+    initiallyVisible: false,
+    // The only card whose healing is an event rather than a trickle — see StatHudOptions.
+    healFlash: true,
     portraitProvider: () => portraitForArmor(gameStore.getState().equippedArmor),
     statsProvider: () => {
       const st = gameStore.getState();
       return {
         health: st.health,
         maxHealth: st.maxHealth,
-        // "Stamina" is the roll cooldown — see PlayerSystem.staminaFraction.
+        // "Stamina" is one pool shared by the dash and the sprint — see
+        // PlayerSystem.staminaFraction.
         staminaFraction: playerSystem.staminaFraction,
-        boosts: [],
+        // Already ordered least-remaining-first by the buff set, which is what puts the icon
+        // about to vanish on the left and a freshly drunk one on the right.
+        boosts: playerBuffs.active,
+        debuffs: playerDebuffs.active,
       };
     },
   });
@@ -546,8 +592,15 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     bossStatHud.hide();
     musicSystem.playMusic(null);
     musicSystem.setAmbientSounds([]);
+    // Before clearSave, and that order is load-bearing: `clearAll` flushes every live boss's
+    // health into the store (its "leaving the map" write point), so clearing the save first
+    // would see that write land afterwards and resurrect the bar the reset just wiped.
+    enemySystem.clearAll();
     gameStore.getState().clearSave();
     resetCamouflage();
+    // clearSave already drops the buffs; this writes the now-empty set back so the save on disk
+    // agrees with the runtime one.
+    resetPlayerBuffs();
     screenManager.switchTo(ScreenId.TITLE);
   });
 
@@ -564,6 +617,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     interactableSystem.clearAll();
     enemySystem.clearAll();
     dogSystem.clearAll();
+    rodentSystem.clearAll();
     combatSystem.clearAll();
     itemSystem.clearAll();
     placingSystem.clearAll();
@@ -588,6 +642,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       placingSystem.spawnForChunk(newChunk.id);
       enemySystem.spawnForChunk(newChunk);
       dogSystem.spawnForChunk(newChunk);
+      rodentSystem.spawnForChunk(newChunk);
       musicSystem.playMusic(newChunk.ambientMusic ?? null);
       musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
       camera.follow(
@@ -617,6 +672,9 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
   function handleDeath() {
     if (dead) return;
     dead = true;
+    // Power-ups die with the player, like camouflage: they are a transient status, and carrying a
+    // half-spent energy drink through a respawn would be a stranger outcome than losing it.
+    resetPlayerBuffs();
     itemSystem.dropPlayerItems();
     playerSystem.setVisible(false);
     enemySystem.setPlayerDead(true);
@@ -703,6 +761,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     if (dead) {
       enemySystem.update(rawDt);
       dogSystem.update(rawDt);
+      rodentSystem.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
       camera.updateShake(rawDt);
@@ -839,6 +898,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       const t3 = stamp();
       enemySystem.update(rawDt);
       dogSystem.update(rawDt);
+      rodentSystem.update(rawDt);
       const t4 = stamp();
       itemSystem.update(rawDt);
       interactionPrompt.update();
@@ -892,6 +952,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
               interactableSystem.clearAll();
               enemySystem.clearAll();
               dogSystem.clearAll();
+              rodentSystem.clearAll();
               combatSystem.clearAll();
               itemSystem.clearAll();
               placingSystem.clearAll();
@@ -919,6 +980,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
                 y: newChunk.spawnY * TILE_SIZE,
               });
               dogSystem.spawnForChunk(newChunk);
+              rodentSystem.spawnForChunk(newChunk);
               musicSystem.playMusic(newChunk.ambientMusic ?? null);
               musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
               gameStore.getState().setCurrentMap(newChunk.id);

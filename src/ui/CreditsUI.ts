@@ -2,6 +2,7 @@ import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
 import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
+import { UILayer } from './ui-layers';
 
 /**
  * CreditsUI — static attribution text. Same panel/background treatment as LoadGameUI.
@@ -56,7 +57,7 @@ export class CreditsUI implements Screen {
       #credits-screen {
         position: fixed;
         inset: 0;
-        z-index: 500;
+        z-index: ${UILayer.SCREEN};
         display: flex;
         align-items: center;
         justify-content: center;

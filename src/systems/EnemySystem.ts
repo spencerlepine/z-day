@@ -22,8 +22,16 @@ import { Camera } from '../components/Camera';
 import { CollisionWorld } from '../components/CollisionWorld';
 import { findPath } from '../components/Pathfinding';
 import { AABB } from '../components/Physics';
-import { debugRuntime, HEALTH_BAR_COLORS, TILE_SIZE } from '../constants';
+import {
+  CAMERA_SHAKE_DURATION,
+  CAMERA_SHAKE_INTENSITY,
+  debugRuntime,
+  HEALTH_BAR_COLORS,
+  TILE_SIZE,
+} from '../constants';
 import { drawAlertIcon } from './AlertIcon';
+import { playerBuffs, updateEntityBuffs } from '../entities/Buffs';
+import { DamageType, DEFAULT_DAMAGE_TYPE } from '../entities/DamageType';
 import { Enemy, EnemyState } from '../entities/Enemy';
 import {
   AbilityKind,
@@ -51,6 +59,7 @@ import {
   SPAWN_WEIGHTS,
   SpawnWaveConfig,
 } from '../entities/EnemyTypes';
+import { ITEM_REGISTRY, StatMultiplier } from '../entities/ItemRegistry';
 import { PLAYER_SOUNDS } from '../entities/PlayerConfig';
 import { player } from '../entities/Player';
 import { gameStore } from '../state/gameStore';
@@ -138,6 +147,11 @@ export interface DamageOptions {
   /** Renders the floating damage number as a critical hit. */
   crit?: boolean;
   /**
+   * What kind of harm this is, for the target's resistances to key off. Omit for physical, which
+   * is every gun, blade and ordinary blast — see DamageType.ts.
+   */
+  damageType?: DamageType;
+  /**
    * Forces the enemy into CHASE regardless of its awareness radius. Set by attacks that
    * can land from beyond it — gunfire, explosions, burning ground — so a hit from cover
    * still draws aggro. Melee doesn't need it; the enemy is already aware at that range.
@@ -159,6 +173,13 @@ export class EnemySystem {
   private camera: Camera;
   private soundSystem: SoundSystem;
   private worldContainer: Container;
+
+  /**
+   * The depth-sorted stage layer the enemy *sprites* live in, so an enemy draws in front of
+   * the player when its feet are below the player's. Everything else an enemy owns (health
+   * bar, alert icon, debug overlays) stays in `worldContainer` at its previous depth.
+   */
+  private entityLayer: Container;
   private bloodSystem: BloodSystem | null = null;
   private throwableSystem: ThrowableSystem | null = null;
   private damageNumbers: DamageNumberSystem | null = null;
@@ -184,6 +205,7 @@ export class EnemySystem {
     camera: Camera,
     soundSystem: SoundSystem,
     worldContainer: Container,
+    entityLayer: Container,
   ) {
     this.animationSystem = animationSystem;
     this.mapSystem = mapSystem;
@@ -191,6 +213,7 @@ export class EnemySystem {
     this.camera = camera;
     this.soundSystem = soundSystem;
     this.worldContainer = worldContainer;
+    this.entityLayer = entityLayer;
   }
 
   setBloodSystem(bloodSystem: BloodSystem) {
@@ -402,12 +425,29 @@ export class EnemySystem {
     }
     enemy.sprite.x = enemy.x - enemy.hitboxOffsetX;
     enemy.sprite.y = enemy.y - enemy.hitboxOffsetY;
-    this.worldContainer.addChild(enemy.sprite);
+    enemy.sprite.zIndex = enemy.y + enemy.hitboxH;
+    this.entityLayer.addChild(enemy.sprite);
 
     createDebugOverlays(enemy, this.worldContainer, DEBUG_HITBOX_COLOR, [
       { radiusTiles: typeDef.stats.awarenessRadius, color: DEBUG_AWARENESS_COLOR, alpha: 0.3 },
       { radiusTiles: typeDef.stats.attackRadius, color: DEBUG_ATTACK_COLOR, alpha: 0.5 },
     ]);
+
+    /*
+     * The restock notification. A buff running out is the *only* thing that makes an enemy look at
+     * its inventory again, which is what keeps this off the per-frame path entirely: no enemy asks
+     * "am I still buffed?", it gets told once when it stops being.
+     *
+     * Set here rather than in the Enemy constructor because what to do about an expiry is
+     * behaviour, and behaviour stays in the system — the same division `AiShared` keeps. The
+     * closure holds `enemy`, which lives exactly as long as the buff set does.
+     */
+    if (enemy.inventory.length > 0) {
+      enemy.buffs.onExpired = () => {
+        enemy.restockPending = true;
+        enemy.rollItemUseDelay();
+      };
+    }
 
     enemy.healthBar = new Graphics();
     enemy.healthBar.visible = false;
@@ -528,30 +568,61 @@ export class EnemySystem {
         for (const id in enemy.abilityCooldowns) {
           if (enemy.abilityCooldowns[id] > 0) enemy.abilityCooldowns[id] -= dt;
         }
+        if (enemy.abilityRecoveryTimer > 0) enemy.abilityRecoveryTimer -= dt;
       }
 
-      switch (enemy.state) {
-        case EnemyState.DORMANT:
-          this.updateDormant(enemy, dt);
-          break;
-        case EnemyState.SPAWNING:
-          this.updateSpawning(enemy, dt);
-          break;
-        case EnemyState.IDLE:
-          this.updateIdle(enemy, dt, playerCX, playerCY);
-          break;
-        case EnemyState.WANDER:
-          this.updateWander(enemy, dt, playerCX, playerCY);
-          break;
-        case EnemyState.CHASE:
-          this.updateChase(enemy, dt, playerCX, playerCY, colliders);
-          break;
-        case EnemyState.ATTACK:
-          this.updateAttack(enemy, dt, playerCX, playerCY);
-          break;
-        case EnemyState.FLEE:
-          this.updateFlee(enemy, dt, colliders);
-          break;
+      // Buffs first: `updateEntityBuffs` expires the finished ones and pushes this frame's
+      // stamina modifiers into the pool, so the `update` below clamps against the ceiling the
+      // enemy actually has right now rather than last frame's. See Buffs.ts.
+      updateEntityBuffs(enemy, dt);
+      this.updateItemUse(enemy, dt);
+
+      // Afflictions are billed through the same `damageEnemy` every other hit uses, so a burning
+      // zombie gets the floating number, the blood and the hurt cry — and can be killed by the
+      // burn, loot drop and all. Deliberately ahead of the near-camera cull below (like the boss's
+      // regeneration): walking away from something you set on fire must not put it out.
+      if (this.tickDebuffs(enemy, i, dt)) continue;
+
+      // Ahead of the state machine so this frame's sprint drain and ability costs land after
+      // the refill, per StaminaPool.update. Holding the breather during ATTACK lets a strike
+      // the enemy already paid for finish before it doubles over — the same rule that lets the
+      // player's dash land before their own exhaustion freeze.
+      enemy.stamina?.update(dt, enemy.state === EnemyState.ATTACK);
+
+      // A winded enemy stands and pants: no pathing, no attacks, no reposition — the one
+      // conditional that turns the shared pool into a visible opening for the player. Every
+      // type without a `stamina` block has `enemy.stamina === null` and never enters it.
+      //
+      // The state is deliberately left alone rather than forced to IDLE, so whatever it was
+      // doing resumes when it gets its breath back; and everything below the switch (health
+      // bar, hit flash, alert icon) still runs, because a staggered enemy is precisely when the
+      // player wants to see its health drop.
+      if (enemy.stamina?.isExhausted) {
+        this.playDirectionalAnimation(enemy, 'idle', dt);
+      } else {
+        switch (enemy.state) {
+          case EnemyState.DORMANT:
+            this.updateDormant(enemy, dt);
+            break;
+          case EnemyState.SPAWNING:
+            this.updateSpawning(enemy, dt);
+            break;
+          case EnemyState.IDLE:
+            this.updateIdle(enemy, dt, playerCX, playerCY);
+            break;
+          case EnemyState.WANDER:
+            this.updateWander(enemy, dt, playerCX, playerCY);
+            break;
+          case EnemyState.CHASE:
+            this.updateChase(enemy, dt, playerCX, playerCY, colliders);
+            break;
+          case EnemyState.ATTACK:
+            this.updateAttack(enemy, dt, playerCX, playerCY);
+            break;
+          case EnemyState.FLEE:
+            this.updateFlee(enemy, dt, colliders);
+            break;
+        }
       }
 
       enemy.updateFlash(dt);
@@ -579,6 +650,80 @@ export class EnemySystem {
         }
       }
     }
+  }
+
+  /**
+   * The enemy half of the power-up loop: drink a stimulant from `enemy.inventory` when the buff it
+   * grants isn't already in force.
+   *
+   * **It reuses the item registry rather than an "enemy buff" table.** The tube the Brute drinks
+   * is an ordinary consumable whose `_buff` metadata says what it does, so the player could drink
+   * the same thing and get the same effect — which is the point of routing every buff through an
+   * item. What differs is only the trigger: a key press for the player, this for an enemy.
+   *
+   * The jittered `itemUseTimer` is what stops a doses-immediately refill. The gap after a buff
+   * wears off is deliberate: it's the window where the enemy is fighting at its base numbers, and
+   * without it a permanent buff would just be a stat change with an icon on it.
+   *
+   * Reached only for an enemy that is near the camera and not exhausted-checked at all — an enemy
+   * off screen doesn't burn its supply, and a winded one can still take a swig, which is exactly
+   * what a stimulant is for.
+   */
+  private updateItemUse(enemy: Enemy, dt: number) {
+    // The early-out that makes this free. False for every enemy that carries nothing, and for a
+    // stocked one whose buffs are all still up — it is set at spawn and then only by the
+    // `onExpired` notification wired in `createEnemy`.
+    if (!enemy.restockPending) return;
+    // Nothing it isn't allowed to act on yet: a dormant boss must not move, and drinking is an
+    // action. It gets its first dose once it wakes up.
+    if (enemy.state === EnemyState.DORMANT || enemy.state === EnemyState.SPAWNING) return;
+
+    if (enemy.itemUseTimer > 0) {
+      enemy.itemUseTimer -= dt;
+      return;
+    }
+
+    for (const entry of enemy.inventory) {
+      if (entry.quantity <= 0) continue;
+      const buff = ITEM_REGISTRY[entry.itemId]?.metadata?._buff;
+      // Not a stimulant, or one it is already under — that second case is what lets an enemy
+      // carrying two different tubes lose one buff and top up only that one.
+      if (!buff || enemy.buffs.has(buff.type)) continue;
+
+      entry.quantity--;
+      enemy.buffs.apply(buff);
+      const sound = ITEM_REGISTRY[entry.itemId]?.metadata?._consumeSound;
+      if (sound) this.soundSystem.playAt(sound, enemy.centerX, enemy.centerY);
+      enemy.rollItemUseDelay();
+      // One item per attempt, and the flag stays up: an enemy holding a stimulant *and* an
+      // antitoxin sips them a jitter apart rather than stacking its whole bag in one frame. The
+      // pass below that finds nothing left to take is what finally clears the flag.
+      return;
+    }
+
+    // Nothing usable — out of stock, or everything it carries is already in force. Stop looking
+    // until the next expiry says otherwise; without this a Brute that has run its tubes dry would
+    // re-scan its inventory forever.
+    enemy.restockPending = false;
+  }
+
+  /**
+   * Pays out one frame of an enemy's afflictions, and reports whether they killed it — in which
+   * case the caller must skip the rest of the frame for this enemy, since `damageEnemy` has already
+   * despawned it.
+   *
+   * The `DebuffSet` cannot damage anything itself (see Debuffs.ts); it reports what is owed and
+   * this is where an enemy's share is paid.
+   */
+  private tickDebuffs(enemy: Enemy, index: number, dt: number): boolean {
+    if (enemy.debuffs.isEmpty) return false;
+    for (const tick of enemy.debuffs.update(dt)) {
+      // `alert` so something set alight from across the room comes looking, the same rule gunfire
+      // and explosions follow.
+      const result = this.damageEnemy(index, tick.damage, { damageType: tick.damageType, alert: true });
+      if (result.killed) return true;
+    }
+    return false;
   }
 
   /**
@@ -740,7 +885,10 @@ export class EnemySystem {
       return;
     }
 
-    if (!isPassive) {
+    // Still recovering from the last attack: keep chasing, but commit to nothing. Checked here
+    // rather than inside `selectAbility` because it is a property of the enemy's recent history,
+    // not of any one ability — every ability is blocked, regardless of its own cooldown.
+    if (!isPassive && enemy.abilityRecoveryTimer <= 0) {
       // Commit to whichever ability is in range and ready. For a type with only the default
       // melee this is the same condition as the old `attackCooldownTimer <= 0` check; for a
       // boss it's what lets a longer-reaching smash fire before the enemy has closed to
@@ -786,7 +934,7 @@ export class EnemySystem {
         this.playDirectionalAnimation(enemy, 'idle', dt);
         return;
       }
-      const speed = enemy.typeDef.stats.speed * TILE_SIZE;
+      const speed = this.chaseSpeed(enemy, dt);
       const nx = dx / len;
       const ny = dy / len;
       this.setDirectionFromVelocity(enemy, nx, ny);
@@ -831,7 +979,7 @@ export class EnemySystem {
       return;
     }
 
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE;
+    const speed = this.chaseSpeed(enemy, dt);
     // The chase wobble uses `enemy.wobble`, not the inherited flee `jitter`.
     const { nx, ny } = jitterHeading(dx / len, dy / len, dt, ENEMY_AI_CONFIG.wobbleInterval, ENEMY_AI_CONFIG.wobbleMaxAngle, enemy.wobble);
 
@@ -839,6 +987,35 @@ export class EnemySystem {
     this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
     this.playDirectionalAnimation(enemy, 'run', dt);
     tickWalkSound(enemy, dt, enemy.typeDef.sounds.walkSound, ENEMY_AI_CONFIG.walkSoundInterval, this.soundSystem);
+  }
+
+  /**
+   * Movement speed for one frame of chasing, sprinting if the type declares a `sprint` and has
+   * the breath for it — and **draining the pool as a side effect**, so call it exactly once per
+   * frame in which the enemy actually moves.
+   *
+   * That is why both chase branches call it *after* their arrival-tolerance early returns: an
+   * enemy standing at its stand-off distance is not running, and must not be charged for it.
+   * A type with no sprint or no pool gets its plain `stats.speed` and never pays anything,
+   * which is every type but the sprinter today.
+   */
+  private chaseSpeed(enemy: Enemy, dt: number): number {
+    // Buffs scale the committed chase and nothing else — the same rule stamina follows, and for
+    // the same reason: wandering and fleeing are not efforts the enemy is choosing to make, so a
+    // stimulant that made a zombie mill about faster would read as a bug rather than as a threat.
+    const base = enemy.typeDef.stats.speed * TILE_SIZE * enemy.buffs.multiplier(StatMultiplier.SPEED);
+    const sprint = enemy.typeDef.sprint;
+    const stamina = enemy.stamina;
+    if (!sprint || !stamina || !stamina.canExert) {
+      // Walking pace still bills `movementDrainPerSecond`, so a type can be worn down by the
+      // chase alone — and can't be staggered by it, which is what stops an enemy that must keep
+      // walking from stalling forever. Only the committed chase pays; wandering and fleeing are
+      // free, or a zombie would spend its whole idle life winded.
+      stamina?.upkeep(dt);
+      return base;
+    }
+    stamina.drain(sprint.drainPerSecond * dt);
+    return base * sprint.speedMultiplier;
   }
 
   /** The ability list for a type — declared, or the melee default synthesized from stats. */
@@ -860,19 +1037,25 @@ export class EnemySystem {
     this.playDirectionalAnimation(enemy, animation, dt);
 
     const windup = ability?.windup ?? ENEMY_AI_CONFIG.attackWindup;
+    this.updateAbilityShake(enemy, ability, windup);
     if (enemy.stateTimer < windup) return;
 
     if (ability && (enemy.abilityCooldowns[ability.id] ?? 0) <= 0) {
       const landed = this.executeAbility(enemy, ability, playerCX, playerCY);
       const cooldown = rollAbilityCooldown(ability);
       enemy.abilityCooldowns[ability.id] = cooldown;
+      // The shared lull, so the next attack can't be a different ability firing immediately.
+      if (ability.recovery !== undefined) enemy.abilityRecoveryTimer = ability.recovery;
       // Mirrored onto the legacy shared timer, which the chase archetypes still gate on.
       enemy.attackCooldownTimer = cooldown;
 
-      // A charge and a shuffle are only spent by an attack that actually happened — a throw
-      // abandoned because the player ducked behind cover mid-windup costs neither.
+      // A charge, a shuffle and the stamina are only spent by an attack that actually happened
+      // — a throw abandoned because the player ducked behind cover mid-windup costs none of
+      // them. Stamina rides here with `maxUses` because it is the same kind of thing: a
+      // resource the attack consumes, gated on the same `canUseAbility` predicate.
       if (landed) {
         if (ability.maxUses !== undefined) enemy.abilityUses[ability.id]--;
+        if (ability.staminaCost !== undefined) enemy.stamina?.drain(ability.staminaCost);
         if (ability.repositionAfterUse) {
           this.startReposition(enemy, ability.repositionAfterUse, playerCX, playerCY);
         }
@@ -880,6 +1063,28 @@ export class EnemySystem {
     }
     enemy.activeAbility = null;
     this.transition(enemy, EnemyState.CHASE);
+  }
+
+  /**
+   * Fires a smash's camera shake partway through its windup, once per attack.
+   *
+   * Deliberately NOT in `executeAbility`: the effect lands at the *end* of the windup, and a
+   * screen kick that late reads as a delayed reaction to an animation that already swung. The
+   * shake belongs where the fist is coming down, so it leads the damage rather than trailing it.
+   * The impact's own feedback (sound, dust, the hit) stays on the damage frame.
+   */
+  private updateAbilityShake(enemy: Enemy, ability: EnemyAbility | null, windup: number) {
+    if (enemy.abilityShakeFired) return;
+    if (ability?.kind !== AbilityKind.GROUND_SMASH || ability.shakesCamera === false) return;
+    if (enemy.stateTimer < windup * (ability.shakeWindupFraction ?? 0.5)) return;
+
+    enemy.abilityShakeFired = true;
+    this.camera.shakeAt(
+      enemy.centerX,
+      enemy.centerY,
+      ability.shakeIntensity ?? CAMERA_SHAKE_INTENSITY,
+      ability.shakeDuration ?? CAMERA_SHAKE_DURATION,
+    );
   }
 
   /**
@@ -895,7 +1100,7 @@ export class EnemySystem {
     switch (ability.kind) {
       case AbilityKind.MELEE:
         this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
-        this.damagePlayer(ability.damage, playerCX, playerCY);
+        this.damagePlayer(this.abilityDamage(enemy, ability.damage), playerCX, playerCY, { damageType: ability.damageType });
         return true;
 
       case AbilityKind.THROW_GRENADE:
@@ -907,7 +1112,6 @@ export class EnemySystem {
 
       case AbilityKind.GROUND_SMASH: {
         this.soundSystem.playAt(ability.sound ?? enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
-        if (ability.shakesCamera !== false) this.camera.shakeAt(enemy.centerX, enemy.centerY);
         this.dustSystem?.spawn(enemy.centerX, enemy.centerY + enemy.hitboxH / 2);
 
         // Linear falloff from the centre, so backing off during the windup reduces the hit
@@ -915,11 +1119,23 @@ export class EnemySystem {
         const radiusPx = ability.radiusTiles * TILE_SIZE;
         const dist = enemy.distanceTo(playerCX, playerCY);
         if (dist > radiusPx) return true;
-        const damage = Math.round(ability.damage * (1 - dist / radiusPx));
-        if (damage > 0) this.damagePlayer(damage, playerCX, playerCY);
+        const damage = Math.round(this.abilityDamage(enemy, ability.damage) * (1 - dist / radiusPx));
+        if (damage > 0) this.damagePlayer(damage, playerCX, playerCY, { damageType: ability.damageType });
         return true;
       }
     }
+  }
+
+  /**
+   * An ability's damage scaled by the buffs the enemy is currently under — the enemy-side
+   * counterpart to the player's `getEquippedDamage`, and the single place a buffed enemy's output
+   * is computed, so every `AbilityKind` above gets it by routing its damage through here.
+   *
+   * Unbuffed (which is every enemy that has never drunk anything) the multiplier is exactly 1, so
+   * this is a no-op multiply on the overwhelmingly common path.
+   */
+  private abilityDamage(enemy: Enemy, base: number): number {
+    return base * enemy.buffs.multiplier(StatMultiplier.ATTACK);
   }
 
   /**
@@ -935,8 +1151,26 @@ export class EnemySystem {
    * `opts.sound` swaps the hurt vocalization for a source-specific one (barbwire's
    * prick), or silences it with `null` for repeating tick damage (burning ground),
    * where a cry per tick would be spam.
+   *
+   * **Resistances are resolved here**, against `opts.damageType`, because this is the one choke
+   * point every source of player damage passes through — an ability, a blast, a burn tick,
+   * barbwire. A buff that resists the incoming type scales the number down before anything reads
+   * it, so the floating damage number shows what actually landed.
+   *
+   * Armor's own `damageReduction` (declared, still unimplemented) belongs here too, multiplied in
+   * beside the resistance: both are fractions of incoming damage, and neither is a
+   * `StatMultiplier` — that enum scales a stat the player *has*, not damage arriving from
+   * elsewhere. A general all-types DEFENSE buff would be the third term.
    */
-  damagePlayer(amount: number, playerCX: number, playerCY: number, opts: { sound?: string | null } = {}) {
+  damagePlayer(
+    amount: number,
+    playerCX: number,
+    playerCY: number,
+    opts: { sound?: string | null; damageType?: DamageType } = {},
+  ) {
+    // The player's own resistances, resolved exactly as the enemy's are above — a poison tube
+    // works the same whoever drank it.
+    amount = Math.round(amount * playerBuffs.damageTaken(opts.damageType ?? DEFAULT_DAMAGE_TYPE));
     player.takeDamage(amount);
     const sound = opts.sound === undefined ? PLAYER_SOUNDS.hurtSound : opts.sound;
     if (sound) this.soundSystem.play(sound);
@@ -1031,6 +1265,9 @@ export class EnemySystem {
    */
   private canUseAbility(enemy: Enemy, ability: EnemyAbility, playerCX: number, playerCY: number): boolean {
     if (ability.maxUses !== undefined && (enemy.abilityUses[ability.id] ?? 0) <= 0) return false;
+    // Unaffordable drops the ability out of selection rather than blocking the enemy, so the
+    // type falls back to a cheaper attack. A type with no pool ignores the cost entirely.
+    if (ability.staminaCost !== undefined && enemy.stamina && !enemy.stamina.canSpend(ability.staminaCost)) return false;
 
     if (ability.kind === AbilityKind.THROW_GRENADE || ability.kind === AbilityKind.FIREBALL) {
       if (!this.throwableSystem) return false;
@@ -1097,7 +1334,10 @@ export class EnemySystem {
     }
 
     this.throwableSystem!.spawnGrenade(enemy.centerX, enemy.centerY, targetX, targetY, {
-      attackStat: ability.damage,
+      attackStat: this.abilityDamage(enemy, ability.damage),
+      // Same key the item registry uses, so a thrown ability and a thrown item reach the blast
+      // with their damage type by one route rather than two.
+      _damageType: ability.damageType,
       _blastRadius: ability.blastRadius,
       _fuseTimer: ability.fuseTimer,
       _throwRange: ability.rangeTiles,
@@ -1180,11 +1420,21 @@ export class EnemySystem {
   damageEnemy(index: number, amount: number, opts: DamageOptions = {}): DamageResult {
     const enemy = this.enemies[index];
 
+    // Resistance is applied here, before the number is flashed, logged, or subtracted — so the
+    // floating damage number, the debug line and the health bar all report what the target
+    // actually took. Resolved once and rebound, rather than at `takeDamage`, because everything
+    // below reads `amount` too. An unresisted hit multiplies by exactly 1.
+    amount = Math.round(amount * enemy.buffs.damageTaken(opts.damageType ?? DEFAULT_DAMAGE_TYPE));
+
     if (debugRuntime.overlayEnabled) {
       console.log(`[DEBUG] enemy damaged: ${enemy.typeName} ${amount}${opts.crit ? ' CRIT' : ''} (hp:${enemy.health}→${enemy.health - amount})`);
     }
 
     const killed = enemy.takeDamage(amount);
+
+    // The boss's health is already shown by the screen-anchored stat card, so a type can
+    // opt out of the redundant floating popup.
+    if (enemy.typeDef.boss?.hideHealthBarPopup) enemy.healthBarTimer = 0;
 
     // Wakes an unaware enemy. Set by attacks that can land from outside its awareness
     // radius (gunfire, explosions), so being shot from cover still draws aggro.
@@ -1281,6 +1531,7 @@ export class EnemySystem {
       && enemy.state !== EnemyState.ATTACK;
 
     if (newState !== EnemyState.ATTACK) enemy.activeAbility = null;
+    else enemy.abilityShakeFired = false;
     enemy.state = newState;
     enemy.stateTimer = 0;
     if (newState === EnemyState.CHASE) {

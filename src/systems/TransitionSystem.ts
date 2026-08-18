@@ -8,6 +8,7 @@
  */
 import { Difficulty } from '../entities/EnemyTypes';
 import { DIFFICULTY_COLORS } from '../ui/MapData';
+import { UILayer } from '../ui/ui-layers';
 
 /** Details of the newly loaded map, shown on the transition card. */
 interface TransitionInfo {
@@ -58,7 +59,7 @@ export class TransitionSystem {
     this.overlay.id = 'transition-overlay';
     this.overlay.style.cssText = `
       position: fixed; inset: 0; background: #000;
-      opacity: 0; pointer-events: none; z-index: 150;
+      opacity: 0; pointer-events: none; z-index: ${UILayer.SCENE_FADE};
       transition: opacity ${FADE_MS}ms ease;
     `;
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
@@ -66,7 +67,7 @@ export class TransitionSystem {
     this.locationLabel = document.createElement('div');
     this.locationLabel.id = 'transition-location';
     this.locationLabel.style.cssText = `
-      position: fixed; inset: 0; pointer-events: none; z-index: 151;
+      position: fixed; inset: 0; pointer-events: none; z-index: ${UILayer.SCENE_FADE_LABEL};
       display: flex; flex-direction: column;
       align-items: center; justify-content: flex-start;
       padding-top: 25%;

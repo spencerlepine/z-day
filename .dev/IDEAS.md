@@ -1,13 +1,16 @@
 ## Notes
 
-- Rat
-- Crow
+- Crow NPC
 - Rocket Launcher
+- Flame thrower
+- Burn effect (after stepping in molotov) - add these to the top-right of health bar, it affects health
+- Tear gas (poison effect) -  add these to the top-right of health bar, it affects health
 - Backpack icon in slot bar UI? with "A" key icon
 - Cabinet/Chest system (open and drag/drop items into inventory), instead of dropping loot items on the ground
 - Icons for buttons in LoadUI
+- VFX (combat, movement, dash, smashes, breaking items)
 
-Bosses:
+Bosses: (some bosses have weaknesses, depending on environment, kinda like Pokemon)
 - Swamp based boss (slime, roots)
 - Water based boss (Steam, sprays water jet)
 - Zombie Scientist boss (Zapping, Electic, closes doors) - In hospital, half human
@@ -16,6 +19,18 @@ Bosses:
 
 DASHING - if the player ROLLS quickly past a one wall gap, the zombie won't detect them - cone based view.
 
+Power-ups:
+- Strength: amplified attack
+- Bullet mania: double bullets? triple-shot?
+- Healing: auto-heal for short period
+- Resistance: take less damage
+
+Enemy buffs: (Resistance against these damages!! But player can figure out there weakness too)
+- Poision
+- Water
+- Electricity
+- Fire
+- ...
 
 Game theme:
 ---

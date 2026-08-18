@@ -85,7 +85,7 @@ img, canvas, .pixel-art {
   justify-content: center;
   gap: 24px;
   background: #0a0f09;
-  z-index: 10;
+  /* z-index is set from UILayer.SCENE_FADE in BootProgress — one stacking order, in TS. */
   transition: opacity 0.4s ease;
 }
 

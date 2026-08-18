@@ -1,0 +1,7 @@
+{
+  "image": "/sprites/items/wingbull-drink.png",
+  "size": { "w": 128, "h": 128 },
+  "frames": {
+    "wingbull-drink": { "x": 0, "y": 0, "w": 128, "h": 128 }
+  }
+}

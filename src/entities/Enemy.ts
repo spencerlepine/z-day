@@ -3,7 +3,7 @@
  *
  * Holds only what is specific to being an enemy: its type, AI state, per-type sound timers,
  * per-ability cooldowns and charges, and the chase bookkeeping. Position, hitbox, facing, sprite, debug
- * overlays, health, hit flash, and the pathing/wander/flee state all come from
+ * overlays, health, hit flash, stamina, and the pathing/wander/flee state all come from
  * `AiActor(CombatEntity)` — see Entity.ts for why that split exists.
  *
  * Visual state (sprite textures, debug overlay geometry, health bar drawing) is managed
@@ -11,7 +11,8 @@
  */
 import { EnemyAbility } from './EnemyAbilities';
 import { AiActor, CombatEntity, HeadingJitter } from './Entity';
-import { ENEMY_AI_CONFIG, EnemyType, EnemyTypeDef } from './EnemyTypes';
+import { StaminaPool } from './Stamina';
+import { ENEMY_AI_CONFIG, EnemyInventoryEntry, EnemyType, EnemyTypeDef } from './EnemyTypes';
 
 /** Live state of a post-ability shuffle. `remaining` is pixels left; 0 means not moving. */
 export interface RepositionState {
@@ -90,6 +91,20 @@ export class Enemy extends AiActor(CombatEntity) {
   activeAbility: EnemyAbility | null = null;
 
   /**
+   * Seconds before *any* ability may be used again, set from the last one's `recovery`. Unlike
+   * `abilityCooldowns` this is shared across the whole list, which is what stops a boss
+   * chaining two different attacks back to back. Ticked in EnemySystem.update.
+   */
+  abilityRecoveryTimer = 0;
+
+  /**
+   * Whether the current ATTACK's camera shake has already fired. A smash shakes partway
+   * through its windup rather than on impact, so the trigger needs a once-per-attack latch.
+   * Reset on every entry into ATTACK.
+   */
+  abilityShakeFired = false;
+
+  /**
    * The `MapBoss.id` this enemy was spawned from, or null for every ordinary enemy.
    *
    * The single flag that marks an instance as *the* boss of the current map. It is also the
@@ -109,6 +124,28 @@ export class Enemy extends AiActor(CombatEntity) {
   /** True once this boss's music override has been started, so it isn't re-triggered per frame. */
   bossMusicPlaying = false;
 
+  /**
+   * What this enemy is carrying and can use on itself, copied from `typeDef.inventory` at spawn
+   * so consuming one depletes *this* enemy's stack rather than the shared type definition.
+   * Empty for every type that declares none, which is all of them but the Brute.
+   */
+  inventory: EnemyInventoryEntry[] = [];
+
+  /**
+   * Whether this enemy is currently *trying* to top up its buffs, and the delay before it may.
+   *
+   * The pair is what keeps item use event-driven rather than polled. `restockPending` is set at
+   * spawn and then only by the buff set's `onExpired` notification — "your poison resist just ran
+   * out, go find another tube" — and cleared once a dose is taken or the supply proves useless. So
+   * a Brute that is fully buffed does nothing here at all, rather than re-scanning its inventory
+   * on every frame of every enemy update.
+   *
+   * `itemUseTimer` is the jitter in front of each attempt (`ENEMY_AI_CONFIG.itemUseDelay`), so a
+   * lapsed buff leaves a visible gap before the refill instead of being seamless.
+   */
+  restockPending = false;
+  itemUseTimer = 0;
+
   chaseWithoutAttackTimer = 0;
   /** Pre-flee pause used by passive types: counts down in IDLE, then enters FLEE. */
   fleeTimer = 0;
@@ -127,6 +164,25 @@ export class Enemy extends AiActor(CombatEntity) {
     for (const ability of typeDef.abilities ?? []) {
       if (ability.maxUses !== undefined) this.abilityUses[ability.id] = ability.maxUses;
     }
+
+    // Only types that declare a pool get one; the inherited default is null, which is what
+    // keeps every stamina check inert for a type that never gets winded.
+    if (typeDef.stamina) this.stamina = new StaminaPool(typeDef.stamina);
+
+    // Copied per instance — two Brutes must not share (and deplete) one array.
+    this.inventory = (typeDef.inventory ?? []).map((entry) => ({ ...entry }));
+    // A type carrying nothing never sets the flag, so it can never reach the item-use path.
+    this.restockPending = this.inventory.length > 0;
+    this.rollItemUseDelay();
+  }
+
+  /**
+   * Rolls the jitter before the next restock attempt. Called at spawn, after each dose, and after
+   * a failed attempt, so no two enemies of a type dose in chorus.
+   */
+  rollItemUseDelay(): void {
+    const [useMin, useMax] = ENEMY_AI_CONFIG.itemUseDelay;
+    this.itemUseTimer = useMin + Math.random() * (useMax - useMin);
   }
 
   /**

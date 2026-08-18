@@ -33,6 +33,14 @@ const FLASH_MATRIX_RED: ColorMatrixFilter['matrix'] = [
   0, 0, 0, 1, 0,
 ];
 
+/** Medium gray — the pulse that reads as "winded", deliberately duller than either hit color. */
+const FLASH_MATRIX_GRAY: ColorMatrixFilter['matrix'] = [
+  0, 0, 0, 0, 0.45,
+  0, 0, 0, 0, 0.45,
+  0, 0, 0, 0, 0.45,
+  0, 0, 0, 1, 0,
+];
+
 export enum HitFlashColor {
   WHITE = 'white',
   RED = 'red',
@@ -43,12 +51,25 @@ const FLASH_MATRICES: Record<HitFlashColor, ColorMatrixFilter['matrix']> = {
   [HitFlashColor.RED]: FLASH_MATRIX_RED,
 };
 
+/** Seconds of one full off/on cycle of the exhaustion pulse. */
+export const EXHAUST_PULSE_PERIOD = 0.24;
+
 export class HitFlash {
   private timer = 0;
   private filter = new ColorMatrixFilter();
+  /**
+   * The exhaustion pulse. It shares this class rather than living in its own component
+   * because a sprite has one `filters` array: two owners writing it would fight, each
+   * clearing the other's filter every frame. A landed hit outranks the pulse, so damage
+   * stays legible mid-breather.
+   */
+  private pulseFilter = new ColorMatrixFilter();
+  private pulsing = false;
+  private pulseTimer = 0;
 
   constructor(color: HitFlashColor = HitFlashColor.WHITE) {
     this.filter.matrix = FLASH_MATRICES[color];
+    this.pulseFilter.matrix = FLASH_MATRIX_GRAY;
   }
 
   /** Starts (or restarts) the flash. Call from wherever damage is applied. */
@@ -57,19 +78,39 @@ export class HitFlash {
   }
 
   /**
-   * Ticks the timer and toggles the filter on `sprite`.
+   * Turns the sustained gray pulse on or off — call it every frame with the owner's
+   * exhaustion state. The phase restarts on each rising edge, so the breather always begins
+   * on a visible gray frame rather than wherever the cycle happened to be.
+   */
+  setPulsing(active: boolean): void {
+    if (active === this.pulsing) return;
+    this.pulsing = active;
+    this.pulseTimer = 0;
+  }
+
+  /**
+   * Ticks the timers and toggles the filter on `sprite`.
    *
    * Assigning `filters` every frame would rebuild Pixi's filter pipeline, so the array is
    * only touched when the on/off state actually changes.
    */
   update(dt: number, sprite: Sprite): void {
+    if (this.timer > 0) this.timer -= dt;
+    if (this.pulsing) this.pulseTimer += dt;
+
+    let active: ColorMatrixFilter | null = null;
     if (this.timer > 0) {
-      this.timer -= dt;
-      const filters = sprite.filters as unknown[] | undefined;
-      if (!filters || !filters.includes(this.filter)) {
-        sprite.filters = [this.filter];
+      active = this.filter;
+    } else if (this.pulsing && this.pulseTimer % EXHAUST_PULSE_PERIOD < EXHAUST_PULSE_PERIOD / 2) {
+      active = this.pulseFilter;
+    }
+
+    const filters = sprite.filters as unknown[] | undefined;
+    if (active) {
+      if (!filters || filters.length !== 1 || !filters.includes(active)) {
+        sprite.filters = [active];
       }
-    } else if (sprite.filters && (sprite.filters as unknown[]).length > 0) {
+    } else if (filters && filters.length > 0) {
       sprite.filters = [];
     }
   }

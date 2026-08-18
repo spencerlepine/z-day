@@ -172,6 +172,29 @@ export function getOpenTiles(mapSystem: MapSystem, chunk: MapChunk): { col: numb
   return open;
 }
 
+/**
+ * Top-left corner that centres a hitbox of the given size inside a tile.
+ *
+ * Enemies spawn at the raw tile origin, which leaves their hitbox flush against the tile's
+ * top-left edge — fine at their size, but it puts a smaller box a pixel from the
+ * neighbouring tile's collider. Centring buys clearance on all four sides, which matters
+ * more the smaller the body: the dog and the rodents both place through this.
+ *
+ * It only supplies the *position*. The clearance test itself is `CollisionWorld.isBoxClear`,
+ * and a small body still needs it — see that method for why a tile-solidity test isn't enough.
+ */
+export function tileCenteredSpawnPosition(
+  col: number,
+  row: number,
+  hitboxW: number,
+  hitboxH: number,
+): { x: number; y: number } {
+  return {
+    x: col * TILE_SIZE + (TILE_SIZE - hitboxW) / 2,
+    y: row * TILE_SIZE + (TILE_SIZE - hitboxH) / 2,
+  };
+}
+
 /** Fisher-Yates shuffle on a copy, used to randomise spawn-tile pick order. */
 export function shuffled<T>(items: T[]): T[] {
   const out = items.slice();
@@ -462,7 +485,9 @@ export function destroyAgentDisplay(
   animationSystem: AnimationSystem,
   extras: ReadonlyArray<Graphics | null> = [],
 ) {
-  worldContainer.removeChild(agent.sprite);
+  // From its own parent, not from `worldContainer`: the enemy's sprite lives in the
+  // depth-sorted entity layer while the rest of its display objects don't.
+  agent.sprite.removeFromParent();
   for (const g of [agent.debugBox, agent.debugRadius]) {
     if (!g) continue;
     worldContainer.removeChild(g);

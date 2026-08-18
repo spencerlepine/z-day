@@ -22,7 +22,9 @@
  * **Two different flashes, and the difference is the point.** A fill flash means damage; an
  * outline flash means a heal. Both are triggered off a *change in the supplied value*, the way
  * `PlayerSystem` already detects it (strict `<` for damage), so any source of chip damage or
- * healing gets the feedback without having to ask for it.
+ * healing gets the feedback without having to ask for it. The heal outline is opt-in
+ * (`healFlash`) because a card that regenerates on a timer would never stop showing it — see
+ * StatHudOptions.
  *
  * **Adding a boss card** (bosses do not exist yet — this is the seam, not an implementation):
  * construct a second instance with `anchor: StatHudAnchor.TOP_CENTER`, a `portraitProvider`
@@ -31,13 +33,23 @@
  * death or on leaving the room, then `update()` each frame while it's up.
  */
 import { HIT_FLASH_DURATION } from '../components/HitFlash';
+import type { BuffRecord } from '../entities/Buffs';
 import { resolveAssetPath } from '../utils/assetPath';
+import type { DebuffRecord } from '../entities/Debuffs';
+import { buffCellHtml, debuffCellHtml, syncBuffCell, syncDebuffCell } from './BuffIcons';
 import { injectSharedUIStyles } from './ui-styles';
+import { UILayer } from './ui-layers';
 
 /** The split frame art. Its own aspect ratio drives the card's, so the holes stay aligned. */
 const FRAME_SRC = '/sprites/ui/stat-hud-frame.png';
-const FRAME_W = 1320;
-const FRAME_H = 442;
+/**
+ * The PNG is cropped tight to its own alpha bounding box, so these are the *visible* art's
+ * dimensions. That is load-bearing for layout: the card's box is exactly its artwork, so
+ * `top`/`left` place the art itself and two stacked cards sit a real gap apart rather than a gap
+ * plus two invisible margins. Keep any re-export cropped — padding here reappears as dead space.
+ */
+const FRAME_W = 2764;
+const FRAME_H = 878;
 
 /**
  * Default on-screen width of the card, in CSS px. Everything inside is a percentage of the
@@ -45,27 +57,108 @@ const FRAME_H = 442;
  */
 const DEFAULT_WIDTH_PX = 180;
 
+/** Gap between the card and the screen edge, in CSS px. Kept in sync with the CSS below. */
+const EDGE_INSET_PX = 6;
+
+/** Milliseconds the boss card takes to slide in or out. Must match the CSS transition. */
+const SLIDE_MS = 260;
+
 /**
- * Hole geometry, as percentages of the frame. Measured off the template's own bar borders and
- * portrait border box when the frame was split — these are the numbers that were punched
- * transparent, so they are the contract between the PNG and this file. Re-measure both together.
- *
- * The two bars are widened by `BAR_BLEED` past their holes on each side. At a scaled-down
- * `widthPx` the hole's edge lands on a whole device pixel while the bar div's does not, and the
- * rounding left a hairline of transparent frame showing the world through. Overshooting tucks the
- * bar's edges under the frame's opaque black border, which costs nothing visually and cannot gap.
+ * On-screen height a card occupies at a given width — the frame's aspect ratio applied, and since
+ * the PNG is cropped tight, this is its visible height. Use it to stack one card under another
+ * (`topOffsetPx: statHudHeightPx() + gap`) rather than hand-measuring an offset that silently
+ * drifts when the art or `widthPx` changes.
  */
-const BAR_BLEED = 4 / FRAME_W * 100;
-const PORTRAIT_RECT = { left: 4.697, top: 14.932, width: 22.273, height: 72.624 };
-const HP_RECT = { left: 42.045 - BAR_BLEED, top: 16.29, width: 52.424 + BAR_BLEED * 2, height: 12.896 };
-const STAM_RECT = { left: 49.697 - BAR_BLEED, top: 44.118, width: 44.773 + BAR_BLEED * 2, height: 11.086 };
+export function statHudHeightPx(widthPx: number = DEFAULT_WIDTH_PX): number {
+  return widthPx * FRAME_H / FRAME_W;
+}
+
+/**
+ * Hole geometry, **in the frame PNG's own pixels**, converted to percentages by `pct` below.
+ *
+ * These are the transparent holes measured off `stat-hud-frame.png` itself (the portrait square
+ * and both bar interiors), so they are the contract between the PNG and this file — re-measure
+ * them together whenever the art is re-exported at a different size or the holes move. Source
+ * pixels rather than hand-computed percentages precisely so that re-measuring is reading a
+ * bounding box off the image instead of doing arithmetic.
+ *
+ * Each rect is grown by `BLEED_PX` on every side. At a scaled-down `widthPx` the hole's edge
+ * lands on a whole device pixel while the content div's does not, and the rounding left a
+ * hairline of frame showing through — the 1px light seam down the portrait and the bars.
+ * Overshooting tucks those edges under the frame's own opaque border, which costs nothing
+ * visually and cannot gap.
+ */
+const BLEED_PX = 6;
+const PORTRAIT_PX = { x: 98, y: 107, w: 629, h: 686 };
+const HP_PX = { x: 1158, y: 119, w: 1484, h: 120 };
+/**
+ * The stamina bar shares the HP bar's x-extent — the art draws the two flush — and carries only
+ * its own (roughly half-height) y-extent, so the two can't drift apart when the frame is
+ * re-exported.
+ */
+const STAM_PX = { x: HP_PX.x, y: 376, w: HP_PX.w, h: 63 };
 
 /**
  * The third row. Unlike the rects above this is *not* a hole — the frame's third row is solid
- * panel, so boosts and the label draw on top of it. Taken from the boss mockup's icon row.
+ * panel, so boosts and the label draw on top of it. Bounded by the L-step in the frame's lower
+ * right (the panel narrows at ~x 2242), so a full row of boosts stays on the panel.
+ *
+ * **`x` is the frame's own `HP` / `STAM` label column (glyphs run x 855..1051), not the bar
+ * column.** The two bars are indented past the labels to leave room for them; the third row has
+ * no label of its own, so starting the boosts at the bar's x left a conspicuous notch of empty
+ * panel to their left. Aligning them with the lettering above makes the card read as three rows
+ * with one left edge.
+ *
+ * `h` sizes the icons — the row's height *is* the cell diameter (see the `.ui-buff` override in
+ * the CSS below), so this is the knob for "the boosts are too big / too small". Note the ring
+ * around each icon is a fixed 2px, so the *icon* shrinks slightly faster than this number does.
+ * `y` sits the row a few pixels below the stamina bar rather than centred in the band — the third
+ * row is visually the card's floor, and the boosts read as resting on it. One caveat if it moves
+ * further down: a full set of four spans x 855..~1940, which runs under `LABEL_PX`'s column, so
+ * the boss card's optional caption and a fourth boost would meet. Nothing sets that caption today.
  */
-const BOOST_RECT = { left: 32.7, top: 62.5, width: 44.0, height: 24.5 };
-const LABEL_RECT = { left: 55.0, top: 87.0, width: 33.0 };
+const BOOST_PX = { x: 855, y: 546, w: 1380, h: 250 };
+
+/**
+ * The affliction row (burning, poisoned), hung off the **top-right corner of the HP bar** and drawn
+ * over everything, frame included.
+ *
+ * Deliberately overlapping the bar rather than tucked into a spare corner of the panel: an
+ * affliction is damage happening *now*, so it belongs on the health readout it is draining. Its
+ * right edge is derived from the HP hole's right edge, so it stays pinned to the bar's end if the
+ * art is re-exported; cells fill from *that* edge and stack leftward, so a second affliction appears
+ * beside the first rather than shifting it.
+ *
+ * `w` is sized for six badges — well past what the game will realistically inflict, and the set is
+ * self-bounding at one record per `DebuffType` anyway (see Debuffs.ts). Like `BOOST_PX` this is not a
+ * hole, so it takes no bleed.
+ */
+const DEBUFF_PX = { x: HP_PX.x + HP_PX.w - 1560, y: 66, w: 1560, h: 216 };
+const LABEL_PX = { x: 1522, y: 752, w: 700 };
+
+/**
+ * Source pixels → percentages of the frame, with the anti-hairline bleed applied.
+ *
+ * `bleed` is overridable because the bleed only makes sense for a rect that fills a *punched
+ * hole* — it tucks the content's edges under the frame's own border. The boost row draws on solid
+ * panel, so growing it by 12px on each axis just made its numbers lie: an `h` of 290 was really
+ * 302, and a 10% edit to it moved the icons by well under a device pixel.
+ */
+function pct(rect: { x: number; y: number; w: number; h?: number }, bleed = BLEED_PX) {
+  return {
+    left: (rect.x - bleed) / FRAME_W * 100,
+    top: (rect.y - bleed) / FRAME_H * 100,
+    width: (rect.w + bleed * 2) / FRAME_W * 100,
+    height: rect.h === undefined ? undefined : (rect.h + bleed * 2) / FRAME_H * 100,
+  };
+}
+
+const PORTRAIT_RECT = pct(PORTRAIT_PX);
+const HP_RECT = pct(HP_PX);
+const STAM_RECT = pct(STAM_PX);
+const BOOST_RECT = pct(BOOST_PX, 0);
+const DEBUFF_RECT = pct(DEBUFF_PX, 0);
+const LABEL_RECT = pct(LABEL_PX);
 
 /**
  * Fill flash on damage. Reuses the sprite hit-flash duration so the bar and the player's own
@@ -86,37 +179,34 @@ export enum StatHudAnchor {
   TOP_RIGHT = 'top-right',
 }
 
-/**
- * One timed buff shown in the boost row.
- *
- * No buff system exists yet — this is the rendering seam only. Once one does, it feeds the row
- * by returning a list of these from `statsProvider`; nothing here needs to change.
- *
- * **The icons render at roughly 15px.** Keep the art simple pixel work — a flat silhouette and
- * a 2px border, no fine detail, since anything smaller than a couple of pixels disappears.
- */
-export interface StatHudBoost {
-  /** Root-relative sprite path, e.g. `/sprites/ui/boosts/speed.png`. */
-  iconPath: string;
-  /** Seconds left. Drives the countdown ring. */
-  remaining: number;
-  /** Seconds the boost lasts in total. A full ring at `remaining === duration`. */
-  duration: number;
-}
-
 /** The per-frame snapshot the card renders. The HUD reads nothing player-specific itself. */
 export interface StatHudStats {
   health: number;
   maxHealth: number;
-  /** 0..1, where 1 is a full bar. For the player this is the roll cooldown. */
+  /** 0..1, where 1 is a full bar. For the player this is the stamina pool the dash and sprint share. */
   staminaFraction: number;
   /**
    * Optional small caption in the bottom-right of the third row — the boss mockup's
    * "ENEMY DATA CARD". Omit it for the player, which the player mockup leaves blank.
    */
   label?: string;
-  /** Empty or omitted leaves the boost row blank; its space is reserved either way. */
-  boosts?: StatHudBoost[];
+  /**
+   * The owner's active timed power-ups, in the order they should read left to right — hand in
+   * `entity.buffs.active`, which is already sorted least-remaining-first (see BuffSet).
+   *
+   * Empty or omitted leaves the row blank; its space is reserved either way, so an icon
+   * appearing never shifts the card. Capped at `MAX_ACTIVE_BUFFS` by the buff set itself, which
+   * is what keeps a full row inside the frame art's third panel.
+   *
+   * **The icons render at roughly 15px.** Keep the art simple pixel work — a flat silhouette and
+   * a 2px border, no fine detail, since anything smaller than a couple of pixels disappears.
+   */
+  boosts?: readonly BuffRecord[];
+  /**
+   * The owner's active damage-over-time afflictions — hand in `entity.debuffs.active`. Drawn over
+   * the HP bar's top-right corner, with no countdown ring and a flash as each one ends.
+   */
+  debuffs?: readonly DebuffRecord[];
 }
 
 export interface StatHudOptions {
@@ -126,8 +216,35 @@ export interface StatHudOptions {
   anchor?: StatHudAnchor;
   /** On-screen width in CSS px; the height follows the frame's aspect ratio. */
   widthPx?: number;
+  /**
+   * Extra pixels added to the default 12px top offset, so a second card can stack directly
+   * beneath another at the same anchor rather than overlapping it.
+   */
+  topOffsetPx?: number;
   /** Start hidden (the boss variant) rather than visible. Defaults to visible. */
   initiallyVisible?: boolean;
+  /**
+   * Outline the bar when the supplied health goes *up*. **Off by default, and on only for the
+   * player.** The damage flash stays unconditional either way.
+   *
+   * A card whose health regenerates on a timer — the boss's `autoHealPerSecond` — sees a heal
+   * on very nearly every frame, so the outline never gets a chance to expire and reads as a
+   * permanent white border rather than as feedback. Opt-in keeps it meaning "something healed
+   * you just now", which is only true where healing is an event.
+   */
+  healFlash?: boolean;
+  /**
+   * Slide the card in from (and out past) the left screen edge instead of appearing instantly.
+   *
+   * **On only for the boss card.** The boss card's appearance *is* an event — a fight starting
+   * — so the movement carries meaning. The player card is permanent furniture: it is up before
+   * the player can act and never leaves, so an entrance animation would be a one-off flourish
+   * on something that is simply part of the frame.
+   *
+   * Only meaningful for a left-anchored card; a right- or center-anchored one would slide from
+   * the wrong edge, which is why this is opt-in rather than derived from the anchor.
+   */
+  slide?: boolean;
 }
 
 /**
@@ -149,15 +266,36 @@ function injectStatHudStyles() {
   style.textContent = `
     .stat-hud {
       position: fixed;
-      top: 12px;
+      top: ${EDGE_INSET_PX}px;
       width: var(--stat-hud-width);
       aspect-ratio: ${FRAME_W} / ${FRAME_H};
-      z-index: 100;
+      z-index: ${UILayer.HUD};
       pointer-events: none;
       image-rendering: pixelated;
     }
-    .stat-hud--top-left { left: 12px; }
-    .stat-hud--top-right { right: 12px; }
+    .stat-hud--top-left { left: ${EDGE_INSET_PX}px; }
+
+    /*
+     * ═══ Slide in / out (boss card only — see StatHudOptions.slide) ═══
+     *
+     * Transform and opacity only, so the whole thing is composited and none of it costs a
+     * layout pass on a frame that is already simulating a boss fight.
+     *
+     * The offset clears the card's own width *plus* its inset from the edge, so it is fully
+     * off-screen rather than resting a pixel inside it. Left-anchored cards set no transform of
+     * their own, so nothing here has to be composed with one (unlike --top-center).
+     */
+    .stat-hud--slide {
+      transition: transform ${SLIDE_MS}ms ease-out, opacity ${SLIDE_MS}ms ease-out;
+    }
+    .stat-hud--offscreen {
+      transform: translateX(calc(-100% - ${EDGE_INSET_PX}px));
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stat-hud--slide { transition: none; }
+    }
+    .stat-hud--top-right { right: ${EDGE_INSET_PX}px; }
     .stat-hud--top-center { left: 50%; transform: translateX(-50%); }
 
     /*
@@ -275,37 +413,44 @@ function injectStatHudStyles() {
 
     /* ═══ Boost row ═══
      * Above the frame: the third row is solid panel art, not a punched hole.
+     *
+     * The cells themselves are the shared .ui-buff component (see ui-styles.ts) — this file
+     * only positions the row and overrides the cell's fixed --buff-size with a height that
+     * tracks the row, so the icons scale with the card's widthPx like everything else on it.
      */
     .stat-hud__boosts {
       position: absolute;
       display: flex;
       align-items: center;
-      gap: 6%;
+      /*
+       * Tight, and a percentage of the row so it scales with the card. Four cells at the row's
+       * full height plus three of these gaps has to fit inside BOOST_RECT's width — the cells are
+       * flex: none, so a gap that doesn't fit overflows the panel rather than shrinking them.
+       */
+      gap: 2%;
       z-index: 2;
     }
-    .stat-hud__boost {
-      position: relative;
+    /*
+     * Above the frame *and* above the boost row: the affliction badges overlap the HP bar's end, so
+     * they have to win against the frame's border art that the bar is drawn under.
+     */
+    .stat-hud__debuffs {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      /* Right-anchored, so the row grows leftward from the bar's end. */
+      justify-content: flex-end;
+      /* Tighter than the boost row's: these are a cluster of warnings, and reading as one group is
+         the point. A percentage, so it scales with the card. */
+      gap: 1.2%;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .stat-hud__debuffs .ui-buff,
+    .stat-hud__boosts .ui-buff {
+      width: auto;
       height: 100%;
       aspect-ratio: 1;
-      border-radius: 50%;
-      background: var(--ui-panel-dark);
-      /* The countdown ring. --sweep is the *elapsed* angle, so the lit arc shrinks as the
-         boost runs out. */
-      background-image: conic-gradient(
-        var(--ui-panel-dark) 0deg var(--sweep, 0deg),
-        var(--ui-text-accent) var(--sweep, 0deg) 360deg
-      );
-      padding: 8%;
-      box-sizing: border-box;
-    }
-    .stat-hud__boost img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: contain;
-      background: var(--ui-bg-deep);
-      image-rendering: pixelated;
-      display: block;
     }
 
     /* ═══ Label ═══ */
@@ -340,10 +485,13 @@ export class StatHud {
   private stamBar: HTMLDivElement;
   private stamFill: HTMLDivElement;
   private boostRow: HTMLDivElement;
+  private debuffRow: HTMLDivElement;
   private labelEl: HTMLDivElement;
 
   private portraitProvider: () => string;
   private statsProvider: () => StatHudStats;
+  /** See StatHudOptions.healFlash — off unless the card's healing is an event, not a trickle. */
+  private healFlashEnabled: boolean;
 
   private lastPortrait = '';
   private lastLabel = '';
@@ -356,17 +504,36 @@ export class StatHud {
   private healFlashTimer = 0;
   /** Boost count the row's DOM was last built for, so it only rebuilds when the shape changes. */
   private boostCount = -1;
+  /** Same guard for the affliction row. */
+  private debuffCount = -1;
+
+  /** See StatHudOptions.slide. */
+  private slideEnabled: boolean;
+  /**
+   * What the card has been *told* to be, which is not what it currently looks like: during a
+   * slide-out it is still on screen. Every setVisible compares against this, so a repeat call
+   * can't restart the animation.
+   */
+  private visible = false;
+  /** Pending "take it out of the layout" after a slide-out; cancelled by a slide back in. */
+  private slideTimer = 0;
 
   constructor(options: StatHudOptions) {
     injectStatHudStyles();
 
     this.portraitProvider = options.portraitProvider;
     this.statsProvider = options.statsProvider;
+    this.healFlashEnabled = options.healFlash ?? false;
+    this.slideEnabled = options.slide ?? false;
 
     const anchor = options.anchor ?? StatHudAnchor.TOP_LEFT;
     this.container = document.createElement('div');
     this.container.className = `stat-hud stat-hud--${anchor}`;
+    if (this.slideEnabled) this.container.classList.add('stat-hud--slide');
     this.container.style.setProperty('--stat-hud-width', `${options.widthPx ?? DEFAULT_WIDTH_PX}px`);
+    if (options.topOffsetPx) {
+      this.container.style.top = `${EDGE_INSET_PX + options.topOffsetPx}px`;
+    }
     // Lets the label's font-size track the card width via `cqw`.
     this.container.style.containerType = 'inline-size';
 
@@ -398,14 +565,27 @@ export class StatHud {
     this.boostRow.className = 'stat-hud__boosts';
     placeRect(this.boostRow, BOOST_RECT);
 
+    // Its own row rather than part of the boost row: they mean opposite things and sit in
+    // different places, and one flashes.
+    this.debuffRow = document.createElement('div');
+    this.debuffRow.className = 'stat-hud__debuffs';
+    placeRect(this.debuffRow, DEBUFF_RECT);
+
     this.labelEl = document.createElement('div');
     this.labelEl.className = 'stat-hud__label';
     placeRect(this.labelEl, LABEL_RECT);
 
-    this.container.append(portraitCell, this.hpBar, this.stamBar, frame, this.boostRow, this.labelEl);
+    this.container.append(
+      portraitCell, this.hpBar, this.stamBar, frame, this.boostRow, this.debuffRow, this.labelEl,
+    );
     (document.getElementById('game-container') || document.body).appendChild(this.container);
 
-    this.setVisible(options.initiallyVisible ?? true);
+    // Applied directly rather than through setVisible, which is a no-op for the state the card
+    // is already in. A slide card also has to start *parked* off-screen, so its first show is a
+    // transition from somewhere rather than an animation of its own construction.
+    this.visible = options.initiallyVisible ?? true;
+    this.container.style.display = this.visible ? 'block' : 'none';
+    if (this.slideEnabled && !this.visible) this.container.classList.add('stat-hud--offscreen');
   }
 
   /**
@@ -430,7 +610,7 @@ export class StatHud {
     if (this.lastHealth !== null && stats.health !== this.lastHealth) {
       if (stats.health < this.lastHealth) {
         this.damageFlashTimer = DAMAGE_FLASH_DURATION;
-      } else {
+      } else if (this.healFlashEnabled) {
         this.healFlashTimer = HEAL_FLASH_DURATION;
       }
     }
@@ -448,6 +628,7 @@ export class StatHud {
     this.stamFill.style.width = `${Math.max(0, Math.min(1, stats.staminaFraction)) * 100}%`;
 
     this.renderBoosts(stats.boosts ?? []);
+    this.renderDebuffs(stats.debuffs ?? []);
 
     const label = stats.label ?? '';
     if (label !== this.lastLabel) {
@@ -458,33 +639,74 @@ export class StatHud {
 
   /**
    * Draws the countdown rings. The row's children are rebuilt only when the boost *count*
-   * changes; on every other frame this just re-points each icon and re-sweeps its ring, since
-   * the ring animates continuously and rebuilding the DOM each frame would restart the images.
+   * changes; on every other frame `syncBuffCell` just re-points each icon and re-sweeps its ring,
+   * since the ring animates continuously and rebuilding the DOM each frame would restart the
+   * icons' image loads. The markup and the sweep maths are shared with the inventory — BuffIcons.ts.
    */
-  private renderBoosts(boosts: StatHudBoost[]) {
+  private renderBoosts(boosts: readonly BuffRecord[]) {
     if (boosts.length !== this.boostCount) {
       this.boostCount = boosts.length;
-      this.boostRow.innerHTML = boosts
-        .map(() => '<div class="stat-hud__boost"><img alt=""></div>')
-        .join('');
+      this.boostRow.innerHTML = boosts.map(() => buffCellHtml()).join('');
     }
 
     for (let i = 0; i < boosts.length; i++) {
-      const boost = boosts[i];
-      const cell = this.boostRow.children[i] as HTMLElement;
-      const img = cell.firstElementChild as HTMLImageElement;
-      const src = resolveAssetPath(boost.iconPath);
-      if (img.getAttribute('src') !== src) img.src = src;
-      const elapsed = boost.duration > 0
-        ? Math.max(0, Math.min(1, 1 - boost.remaining / boost.duration))
-        : 1;
-      cell.style.setProperty('--sweep', `${elapsed * 360}deg`);
+      syncBuffCell(this.boostRow.children[i] as HTMLElement, boosts[i]);
     }
   }
 
-  /** Mirrors `HudSlotBar.setVisible` so the game loop can drive both the same way. */
+  /**
+   * Draws the affliction badges. Same rebuild-on-count-change discipline as the boost row; per
+   * frame `syncDebuffCell` only toggles the flash, since there is no ring to sweep.
+   */
+  private renderDebuffs(debuffs: readonly DebuffRecord[]) {
+    if (debuffs.length !== this.debuffCount) {
+      this.debuffCount = debuffs.length;
+      this.debuffRow.innerHTML = debuffs.map(() => debuffCellHtml()).join('');
+    }
+
+    for (let i = 0; i < debuffs.length; i++) {
+      syncDebuffCell(this.debuffRow.children[i] as HTMLElement, debuffs[i]);
+    }
+  }
+
+  /**
+   * Mirrors `HudSlotBar.setVisible` so the game loop can drive both the same way.
+   *
+   * **Idempotent, and that is load-bearing for the slide**: `index.ts` calls this every frame
+   * with the current answer, so re-asserting the state the card is already in must not restart
+   * the animation.
+   */
   setVisible(visible: boolean) {
-    this.container.style.display = visible ? 'block' : 'none';
+    if (visible === this.visible) return;
+    this.visible = visible;
+
+    if (!this.slideEnabled) {
+      this.container.style.display = visible ? 'block' : 'none';
+      return;
+    }
+
+    window.clearTimeout(this.slideTimer);
+
+    if (visible) {
+      // Laid out off-screen first, then released on the next frame. A transition needs a
+      // rendered starting point, and an element going from `display: none` has none — set both
+      // in one go and the browser folds them into a single recalculation, so the card would
+      // simply appear at its resting place.
+      this.container.classList.add('stat-hud--offscreen');
+      this.container.style.display = 'block';
+      // Re-checked inside the frame: a hide arriving before it runs must win, or the card
+      // would slide in after the boss it belongs to is already gone.
+      requestAnimationFrame(() => {
+        if (this.visible) this.container.classList.remove('stat-hud--offscreen');
+      });
+    } else {
+      // Kept in the layout for the duration of the slide, then taken out of it — hiding
+      // immediately would cut the animation off on its first frame.
+      this.container.classList.add('stat-hud--offscreen');
+      this.slideTimer = window.setTimeout(() => {
+        this.container.style.display = 'none';
+      }, SLIDE_MS);
+    }
   }
 
   /**

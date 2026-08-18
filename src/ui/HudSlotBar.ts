@@ -18,6 +18,7 @@ import type { DogSystem } from '../systems/DogSystem';
 // Type-only for the same reason as DogSystem above — PlacingSystem imports
 // showWarningPopup from this module.
 import type { PlacingSystem } from '../systems/PlacingSystem';
+import { consumeInventoryItem } from '../systems/ItemConsumption';
 import { ItemSystem } from '../systems/ItemSystem';
 import { SoundSystem } from '../systems/SoundSystem';
 import { worldTooltipSystem } from '../systems/WorldTooltipSystem';
@@ -25,12 +26,10 @@ import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { resolveAssetPath } from '../utils/assetPath';
 import { GAME_TEXT_CLASS } from './game-text';
 import { UI_THEME } from './ui-styles';
+import { UILayer } from './ui-layers';
 
 /** Milliseconds the floating heal popup stays on screen; must match its CSS animation. */
 const HEAL_POPUP_DURATION_MS = 800;
-
-/** Sound used when a consumable declares none of its own. */
-const DEFAULT_CONSUME_SOUND = '/sfx/items/bottle-drink.wav';
 
 /** Shows a floating "+N" over the player to confirm a heal landed. */
 export function showHealPopup(amount: number) {
@@ -46,7 +45,7 @@ export function showHealPopup(amount: number) {
     font-weight: bold;
     color: ${UI_THEME.confirmText};
     pointer-events: none;
-    z-index: 300;
+    z-index: ${UILayer.HUD_POPUP};
     animation: heal-float 0.8s ease-out forwards;
   `;
   (document.getElementById('game-container') || document.body).appendChild(el);
@@ -157,7 +156,7 @@ export class HudSlotBar {
           padding: ${FRAME_PADDING_PX}px;
           border: ${FRAME_BORDER_PX}px solid transparent;
           border-image: url(${resolveAssetPath(FRAME_SRC)}) ${FRAME_SLICE_PX} fill stretch;
-          z-index: 100;
+          z-index: ${UILayer.HUD};
           pointer-events: none;
         }
         #hud-slot-bar .hud-slot-row {
@@ -276,6 +275,10 @@ export class HudSlotBar {
     onInputSourceChange(() => { this.lastRenderKey = ''; });
 
     this.render();
+    // Hidden until `index.ts` finishes booting and calls setVisible(true). The bar is built
+    // mid-boot and its z-index outranks #loading-screen's, so a visible default paints the
+    // HUD over the loading overlay.
+    this.setVisible(false);
   }
 
   setItemSystem(sys: ItemSystem) { this.itemSystem = sys; }
@@ -330,31 +333,18 @@ export class HudSlotBar {
   }
 
   /**
-   * Consumes the item in the active slot, if it's consumable and still in the
-   * inventory. Healing is skipped at full health so a scarce item isn't wasted, and
-   * the slot is cleared once the last one is used up.
+   * Consumes the item in the active slot, and clears the slot once the last one is used up.
+   *
+   * *What* consuming does — heal, power-up buff, and whatever comes next — belongs to
+   * `consumeInventoryItem`, shared with the inventory menu's consume press. This method only
+   * picks the item and tidies the slot afterwards.
    */
   private tryConsume() {
     const state = gameStore.getState();
     const itemId = state.equippedSlots[state.activeSlotIndex];
     if (!itemId) return;
 
-    const def = ITEM_REGISTRY[itemId];
-    if (!def || !def.consumable) return;
-    if (!state.inventory.some((s) => s.itemId === itemId)) return;
-
-    const consumed = state.consumeItem(itemId);
-    if (!consumed) return;
-
-    this.soundSystem.play(def.metadata?._consumeSound ?? DEFAULT_CONSUME_SOUND);
-
-    const healAmount = def.metadata?.healAmount ?? 0;
-    if (healAmount > 0 && gameStore.getState().health < state.maxHealth) {
-      const before = gameStore.getState().health;
-      gameStore.getState().modifyHealth(healAmount);
-      const after = gameStore.getState().health;
-      showHealPopup(after - before);
-    }
+    if (!consumeInventoryItem(itemId, this.soundSystem)) return;
 
     if (!gameStore.getState().inventory.some((s) => s.itemId === itemId)) {
       const slots = [...gameStore.getState().equippedSlots];

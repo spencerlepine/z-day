@@ -64,6 +64,7 @@ import {
   rollWeighted,
   shuffled,
   tickAlertIcon,
+  tileCenteredSpawnPosition,
   tickWalkSound,
   triggerAlertIcon,
 } from './AiShared';
@@ -100,20 +101,6 @@ const TAMED_DOG_ID_PREFIX = 'tamed_dog_';
 
 /** Pixels between the dog's hitbox top and the "!" alert icon (no health bar to clear). */
 const ALERT_ICON_GAP = 2;
-
-/**
- * Top-left corner that centres a hitbox of the given size inside a tile.
- *
- * Enemies spawn at the raw tile origin, which leaves their hitbox flush against the
- * tile's top-left edge — fine at their size, but it puts a smaller box a pixel from the
- * neighbouring tile's collider. Centring buys clearance on all four sides.
- */
-function tileCenteredSpawnPosition(col: number, row: number, hitboxW: number, hitboxH: number) {
-  return {
-    x: col * TILE_SIZE + (TILE_SIZE - hitboxW) / 2,
-    y: row * TILE_SIZE + (TILE_SIZE - hitboxH) / 2,
-  };
-}
 
 export class DogSystem {
   private dogs: Dog[] = [];
@@ -447,19 +434,31 @@ export class DogSystem {
 
       if (dog.attackCooldownTimer > 0) dog.attackCooldownTimer -= dt;
 
-      switch (dog.state) {
-        case DogState.WANDER:
-          this.updateWander(dog, dt, colliders);
-          break;
-        case DogState.CHASE:
-          this.updateChase(dog, dt, colliders);
-          break;
-        case DogState.ATTACK:
-          this.updateAttack(dog, dt);
-          break;
-        case DogState.FLEE:
-          this.updateFlee(dog, dt, colliders);
-          break;
+      // Ahead of the state machine so this frame's chase drain lands after the refill, per
+      // StaminaPool.update. Holding the breather through a bite lets the attack it is mid-way
+      // through finish — the same rule EnemySystem applies during ATTACK.
+      dog.stamina?.update(dt, dog.state === DogState.ATTACK);
+
+      // Blown: the dog stops and pants for a beat. Its state is left untouched, so it picks the
+      // chase straight back up when it recovers rather than losing its target. Breeds with no
+      // `stamina` block have `dog.stamina === null` and never stop.
+      if (dog.stamina?.isExhausted) {
+        playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.IDLE, dt);
+      } else {
+        switch (dog.state) {
+          case DogState.WANDER:
+            this.updateWander(dog, dt, colliders);
+            break;
+          case DogState.CHASE:
+            this.updateChase(dog, dt, colliders);
+            break;
+          case DogState.ATTACK:
+            this.updateAttack(dog, dt);
+            break;
+          case DogState.FLEE:
+            this.updateFlee(dog, dt, colliders);
+            break;
+        }
       }
 
       dog.syncSpriteToPosition();
@@ -612,7 +611,30 @@ export class DogSystem {
       return;
     }
 
-    this.step(dog, dx / len, dy / len, stats.speed * TILE_SIZE, dt);
+    this.step(dog, dx / len, dy / len, this.chaseSpeed(dog, dt), dt);
+  }
+
+  /**
+   * Movement speed for one frame of running a target down, sprinting while the breed has the
+   * breath for it — and **draining the pool as a side effect**, so it is called exactly once
+   * per frame in which the dog actually closes ground, after the stand-off early return.
+   *
+   * Only the committed chase sprints. Wandering, fleeing and catching up to the player use
+   * their own factors off `stats.speed` and cost nothing: a dog that had to pant its way back
+   * to its owner would read as broken rather than as tired.
+   */
+  private chaseSpeed(dog: Dog, dt: number): number {
+    const base = dog.typeDef.stats.speed * TILE_SIZE;
+    const sprint = dog.typeDef.sprint;
+    const stamina = dog.stamina;
+    if (!sprint || !stamina || !stamina.canExert) {
+      // Ordinary pursuit pace still bills `movementDrainPerSecond` (0 for the stray today), and
+      // like the enemy's it can never stagger the dog — see StaminaPool.upkeep.
+      stamina?.upkeep(dt);
+      return base;
+    }
+    stamina.drain(sprint.drainPerSecond * dt);
+    return base * sprint.speedMultiplier;
   }
 
   /**

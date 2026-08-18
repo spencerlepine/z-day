@@ -350,6 +350,12 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
  * - `.ui-settings-row` — label + controls sharing the button chrome.
  * - `.ui-meter` + `.ui-meter__fill` — recessed track with a status-colored fill (health,
  *   armor durability). Set `--value` as a percentage.
+ * - `.ui-buff--plain` / `--flash` — the same cell for a damage-over-time affliction: no ring, and
+ *   a blink once it is nearly over. See BuffIcons.ts.
+ * - `.ui-buff` + `.ui-buff__icon` — a timed power-up as a round icon inside a countdown ring, plus
+ *   `.ui-buff-table` / `.ui-buff-entry` / `.ui-buff-time` / `.ui-buff-name` for the named,
+ *   seconds-labelled table form. Built through BuffIcons.ts rather than by hand; the cell is
+ *   shared by the stat card's boost row and the inventory's player tab.
  *
  * Button, heading, and settings-row metrics (padding, font-size, letter-spacing, gap) are
  * fluid `clamp()` values rather than fixed px, so every screen scales down on small
@@ -799,6 +805,112 @@ ${themeVariablesCss()}
       background: var(--ui-health);
     }
 
+    /* ═══ Buff icons (timed power-ups) ═══
+     *
+     * One round cell per active buff: the item's icon inside a conic-gradient ring that unwinds
+     * as the buff runs out. Promoted here from StatHud because the stat card and the inventory's
+     * player tab both draw the same thing, and drawing it twice is how the two would drift.
+     *
+     * Sizing is the caller's: set --buff-size (or let the flex parent stretch the row, as the
+     * stat card does with a percentage-height row). The ring's --sweep is the *elapsed* angle,
+     * so the lit arc shrinks with the remaining time — see BuffIcons.ts, which owns that maths.
+     *
+     * Round rather than the chamfered squares used everywhere else, deliberately: a buff is a
+     * transient status, not a control, and the circle is what carries the countdown ring.
+     */
+    /*
+     * The table form: one row per buff — 29s, icon, name — used where there is room
+     * to name things (the inventory). The seconds column is fixed-width and right-aligned so the
+     * icons line up in a column however many digits the countdowns have.
+     */
+    .ui-buff-table {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-xs);
+    }
+    .ui-buff-entry {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-sm);
+    }
+    /*
+     * Left-aligned, so the first digit sits flush with whatever heading the table is under rather
+     * than floating in from the right — but still a fixed width, which is what keeps the icons in a
+     * column when one countdown is two digits and the next is one. Tabular numerals stop the text
+     * itself from shuffling as the number ticks down.
+     */
+    .ui-buff-time {
+      width: 22px;
+      text-align: left;
+      font-size: 10px;
+      color: var(--ui-text-accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .ui-buff-name {
+      font-size: 10px;
+      color: var(--ui-text-secondary);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .ui-buff {
+      position: relative;
+      width: var(--buff-size, 26px);
+      height: var(--buff-size, 26px);
+      flex: none;
+      border-radius: 50%;
+      background: var(--ui-panel-dark);
+      background-image: conic-gradient(
+        var(--ui-panel-dark) 0deg var(--sweep, 0deg),
+        var(--ui-text-accent) var(--sweep, 0deg) 360deg
+      );
+      /*
+       * The ring's thickness, and deliberately a fixed 2px rather than a percentage: the ring is
+       * a hairline indicator around an *icon*, and the icon is the thing worth seeing. A
+       * percentage looked reasonable while the cells were being sized in the abstract and turned
+       * into a fat band with a postage stamp in it at the ~19px the stat card actually draws.
+       * 2px stays a ring at every size these cells are used at (roughly 19–26px).
+       */
+      padding: 2px;
+      box-sizing: border-box;
+    }
+    .ui-buff__icon {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background-color: var(--ui-bg-deep);
+      image-rendering: pixelated;
+    }
+
+    /*
+     * ═══ Debuff cells (damage-over-time afflictions) ═══
+     *
+     * The same round cell as a buff, minus the countdown ring: an affliction lasts one to two
+     * seconds, where a ring would be an unreadable blur. The --flash blink is the "about to end" signal
+     * instead, and it is HUD-only — the inventory shows a still snapshot, and a panel of blinking
+     * icons on a frozen screen would read as a fault rather than as urgency.
+     */
+    /* A horizontal strip of cells — what the affliction row is, on the HUD and in the inventory. */
+    .ui-buff-row {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-xs);
+    }
+    .ui-buff--plain {
+      background-image: none;
+      background: var(--ui-panel-dark);
+    }
+    .ui-buff--flash {
+      animation: ui-debuff-flash 260ms steps(1, end) infinite;
+    }
+    @keyframes ui-debuff-flash {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      /* Still readable as "ending" without the blink: dimmed rather than animated. */
+      .ui-buff--flash { animation: none; opacity: 0.6; }
+    }
+
     /* ═══ Menu (vertical button stack) ═══ */
     .ui-menu {
       display: flex;
@@ -813,6 +925,23 @@ ${themeVariablesCss()}
       width: 100%;
       max-width: min(90vw, clamp(160px, 20vw, 280px));
       min-width: 0;
+    }
+
+    /* ═══ Volume row: the value sits OUTSIDE .ui-settings-row's clip-path so the chamfered
+       corner can never nibble the "+" button sitting flush against the row's right edge.
+       Positioned absolutely (not laid out in-flow) so the row underneath stays the same
+       full width as its shake/debug siblings, whatever the label text is. ═══ */
+    .ui-volume-row {
+      position: relative;
+    }
+    .ui-volume-row .ui-settings-row {
+      width: 100%;
+    }
+    .ui-volume-row .ui-settings-row__value {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      transform: translate(calc(100% + var(--ui-space-sm)), -50%);
     }
 
     /* ═══ Settings row (label + controls sharing the button chrome) ═══ */

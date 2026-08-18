@@ -23,6 +23,7 @@
  * the bar on their own.
  */
 import { debugRuntime } from '../constants';
+import { UILayer } from './ui-layers';
 
 /** Cached byte total from the previous boot, used as this boot's denominator. */
 const BYTE_TOTAL_STORAGE_KEY = 'zday-boot-byte-total';
@@ -94,6 +95,9 @@ export class BootProgress {
     // already cached the overlay used to appear at full opacity for a couple of frames and read
     // as a flash, and now it never gets far off transparent. Pairs with the fade-out in index.ts.
     this.element.classList.add('ui-screen');
+    // Above the HUD, which is built during boot and would otherwise paint through this
+    // overlay — a fade to black covers the whole frame. See UILayer.
+    this.element.style.zIndex = String(UILayer.SCENE_FADE);
     this.element.innerHTML = `
       <div class="loading-sprite"></div>
       <div class="loading-bar"><div class="loading-fill loading-fill--determinate"></div></div>

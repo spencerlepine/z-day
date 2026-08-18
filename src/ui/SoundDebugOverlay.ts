@@ -7,6 +7,7 @@
  * slot is taken, further sounds are simply not shown.
  */
 import { debugRuntime } from '../constants';
+import { UILayer } from './ui-layers';
 
 export class SoundDebugOverlay {
   private static container: HTMLDivElement | null = null;
@@ -26,7 +27,7 @@ export class SoundDebugOverlay {
         `width:${this.WIDTH}px`,
         `height:${this.MAX_SLOTS * this.ROW_H}px`,
         'pointer-events:none',
-        'z-index:9999',
+        `z-index:${UILayer.DEBUG}`,
         'overflow:visible',
       ].join(';');
       (document.getElementById('game-container') || document.body).appendChild(div);

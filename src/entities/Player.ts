@@ -22,13 +22,26 @@
  * container like every other entity. That's also why `syncSpriteToPosition` is overridden
  * to do nothing here.
  */
+import { playerBuffs } from './Buffs';
+import { playerDebuffs } from './Debuffs';
 import { CombatEntity } from './Entity';
-import { PLAYER_STATS } from './PlayerConfig';
+import { PLAYER_STAMINA, PLAYER_STATS } from './PlayerConfig';
+import { StaminaPool } from './Stamina';
 import { gameStore } from '../state/gameStore';
 
 class PlayerEntity extends CombatEntity {
   constructor() {
     super('player', 0, 0, PLAYER_STATS, PLAYER_STATS.health);
+    // Unlike health, stamina is NOT proxied to the store: it is transient, refills on its own,
+    // and a reload starting the player fresh-legged is the intended behaviour.
+    this.stamina = new StaminaPool(PLAYER_STAMINA);
+    // Points the inherited field at the shared singleton rather than keeping the fresh set the
+    // base class made, so `player.buffs` and `playerBuffs` are the same object. The store's stat
+    // getters read the singleton (they cannot import this module — it imports them), and a second
+    // set would mean the HUD and the multipliers disagreed about what the player has drunk.
+    this.buffs = playerBuffs;
+    // Same reasoning for the afflictions — see playerDebuffs.
+    this.debuffs = playerDebuffs;
   }
 
   override get x(): number { return gameStore.getState().playerPosition.x; }

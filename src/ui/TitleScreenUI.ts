@@ -4,6 +4,7 @@ import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
 import { injectSharedUIStyles, menuEntryHtml, UI_THEME } from './ui-styles';
+import { UILayer } from './ui-layers';
 
 /**
  * TitleScreenUI — the game's entry screen.
@@ -99,7 +100,7 @@ export class TitleScreenUI implements Screen {
       #title-screen {
         position: fixed;
         inset: 0;
-        z-index: 500;
+        z-index: ${UILayer.SCREEN};
         display: flex;
         font-family: var(--font-game);
         color: var(--ui-text);

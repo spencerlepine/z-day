@@ -3,6 +3,7 @@ import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
 import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
+import { UILayer } from './ui-layers';
 
 /**
  * PauseUI — overlay shown while the game is paused.
@@ -98,7 +99,7 @@ export class PauseUI implements Screen {
         position: fixed;
         inset: 0;
         background: rgba(7, 8, 4, 0.9);
-        z-index: 300;
+        z-index: ${UILayer.PAUSE};
         display: flex;
         align-items: center;
         justify-content: center;

@@ -33,19 +33,19 @@ MID_DARKEN = 0.7
 TOLERANCE = 8
 
 # terrain name -> replacement color. Output file is "<name>-color-temp-16x16.png".
-# REPLACEMENTS = {
-#     "dirt": "#453b2e",
-#     "water": "#40696c",
-#     "gravel": "#7e7b79",
-#     "grass": "#445e4e",
-# }
-# Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 REPLACEMENTS = {
-    "dirt": "#596070",
+    "dirt": "#453b2e",
     "water": "#557C99",
-    "gravel": "#96a2b3",
-    "grass": "#eaf0d8",
+    "gravel": "#7e7b79",
+    "grass": "#445e4e",
 }
+# Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
+# REPLACEMENTS = {
+#     "dirt": "#596070",
+#     "water": "#557C99",
+#     "gravel": "#96a2b3",
+#     "grass": "#eaf0d8",
+# }
 
 OUTPUT_SUFFIX = "-16x16.png"
 

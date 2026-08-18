@@ -2,6 +2,7 @@ import { ScreenId, screenManager } from './ScreenManager';
 import { MenuNavigation } from './MenuNavigation';
 import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
 import type { Screen } from './ScreenManager';
+import { UILayer } from './ui-layers';
 
 /**
  * DeathUI — shown when the player's health reaches zero.
@@ -66,7 +67,7 @@ export class DeathUI implements Screen {
         position: fixed;
         inset: 0;
         background: rgba(23, 9, 7, 0.88);
-        z-index: 400;
+        z-index: ${UILayer.MODAL};
         display: flex;
         align-items: center;
         justify-content: center;

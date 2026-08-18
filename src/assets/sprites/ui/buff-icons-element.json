@@ -1,0 +1,9 @@
+{
+  "image": "/sprites/ui/buff-icons-element.png",
+  "size": { "w": 500, "h": 273 },
+  "frames": {
+    "buff-poison": { "x": 26, "y": 66, "w": 137, "h": 138 },
+    "buff-electricity": { "x": 180, "y": 66, "w": 141, "h": 138 },
+    "buff-water": { "x": 338, "y": 66, "w": 137, "h": 138 }
+  }
+}

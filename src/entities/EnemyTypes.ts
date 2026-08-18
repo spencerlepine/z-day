@@ -9,6 +9,8 @@
  * list — see EnemyAbilities.ts.
  */
 import { AbilityKind, type EnemyAbility } from './EnemyAbilities';
+import { ItemId } from './ItemId';
+import type { SprintConfig, StaminaConfig } from './Stamina';
 
 /** Danger tier declared per map chunk; drives enemy cap and wave pacing. */
 export enum Difficulty {
@@ -141,13 +143,28 @@ export interface BossDef {
    * the player, and hands back to the map's ambient on its death or on leaving the map.
    */
   music: string;
-  /** Caption on the boss's stat card. */
-  label: string;
   /**
-   * Portrait for the boss's stat card, or omitted to leave the portrait hole empty.
-   * TODO-HUMAN-ADD-ART: no boss portraits are drawn yet.
+   * Suppresses the small floating health-bar popup shown on hit — the boss's health is
+   * already shown by the screen-anchored stat card, so the popup is redundant. Enabled
+   * (i.e. the popup shows) by default; set `true` to disable it for a boss.
    */
-  portrait?: string;
+  hideHealthBarPopup?: boolean;
+}
+
+/**
+ * One stack an enemy type spawns carrying. Not loot — this is what the enemy *uses*.
+ *
+ * Today the only thing an enemy does with its inventory is drink a power-up (see
+ * `EnemySystem.updateItemUse`): any entry whose item declares `_buff` is a stimulant it will
+ * take when it isn't already under that buff. The shape is a stack rather than a plain id so a
+ * finite supply is expressible — a Brute with 3 tubes runs out; one with 99 does not.
+ *
+ * Deliberately separate from `lootTable`. A carried item is not a dropped item: the Brute's
+ * poison tubes are `droppable: false` precisely so they can't be farmed off its corpse.
+ */
+export interface EnemyInventoryEntry {
+  itemId: ItemId;
+  quantity: number;
 }
 
 /** Item quality tier — drives loot roll weighting and the inventory outline color. */
@@ -168,10 +185,25 @@ export type LootTableEntry = Rarity | string;
 export interface EnemyTypeDef {
   sprite: string;
   attackSprite: string;
+  /**
+   * Hand-authored portrait for the enemy stat card — a 128×128 face crop, not a frame of the
+   * walk sheet, so it can be drawn with detail the 32×32 sprite has no room for. Omitted
+   * leaves the portrait hole empty.
+   *
+   * It lives here rather than on `BossDef` so an ordinary enemy can have one too: the card is
+   * a HUD concern, and nothing about a portrait is boss machinery.
+   * TODO-HUMAN-ADD-ART: only the Brute's is drawn so far.
+   */
+  portrait?: string;
   sounds: EntitySounds;
   stats: EnemyStats;
   lootTable: LootTableEntry[];
   maxDrops: number;
+  /**
+   * Stacks this type spawns carrying and can consume on itself — see `EnemyInventoryEntry`.
+   * Omit for the great majority of types, which carry nothing and never reach the item-use path.
+   */
+  inventory?: EnemyInventoryEntry[];
   /**
    * The strikes this type can perform once it has closed on the player, with per-ability
    * range, cooldown, and windup. See EnemyAbilities.ts.
@@ -201,6 +233,25 @@ export interface EnemyTypeDef {
    * is what keeps all of that off their update path.
    */
   boss?: BossDef;
+  /**
+   * Exertion pool for this type, or omit for an enemy that never runs out of breath — which is
+   * every type that declares neither `sprint` below nor a `staminaCost` on any ability, and is
+   * why a shambler's behaviour is untouched by any of this. See Stamina.ts.
+   *
+   * What spends it: a chase `sprint`, and abilities that price themselves. What running dry
+   * does to an enemy is stand still for `exhaustionDuration` — no movement, no attacks — which
+   * is the buffer that stops a boss chaining its heaviest attack back to back.
+   */
+  stamina?: StaminaConfig;
+  /**
+   * Chase burst: while stamina lasts, this type closes at `speedMultiplier` times its normal
+   * speed and pays `drainPerSecond` for it. Requires `stamina` — without a pool there is
+   * nothing to spend, so the sprint is ignored rather than free.
+   *
+   * This is the sprinter zombie's charge, expressed as a resource rather than as bespoke
+   * timers: it rushes, gasses out, stands panting, then rushes again once recovered.
+   */
+  sprint?: SprintConfig;
   /** If true, enemy never attacks — charges toward player, stops short, pauses, then flees. */
   passive?: boolean;
   /** Tiles away from player where a passive enemy stops its charge. */
@@ -356,8 +407,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     maxDrops: 5,
   },
   [EnemyType.SPRINTER]: {
-    sprite: '/sprites/entities/enemy/shambler/',
-    attackSprite: '/sprites/entities/enemy/shambler/16x16 Attack-Sheet.png',
+    sprite: '/sprites/entities/enemy/sprinter/',
+    attackSprite: '/sprites/entities/enemy/sprinter/16x16 Attack-Sheet.png',
     sounds: {
       attackSound: '/sfx/melee/punch.wav',
       hurtSound: '/sfx/voice/human/injured-1.wav',
@@ -381,6 +432,16 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE],
     maxDrops: 1,
+    // The charge is now a resource: ~3s of flat-out running, then 1.2s doubled over, then it
+    // recovers and comes again. Its `passive` charge-and-flee loop below is untouched — the
+    // stamina layer only decides how fast it moves and when it has to stop for air.
+    stamina: {
+      max: 100,
+      regenPerSecond: 20,
+      regenDelay: 0.4,
+      exhaustionDuration: 1.2,
+    },
+    sprint: { speedMultiplier: 1.5, drainPerSecond: 32 },
     passive: true,
     passiveStopDistance: 2.5,
     passivePauseDuration: 0.5,
@@ -397,6 +458,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
   [EnemyType.BRUTE]: {
     sprite: '/sprites/entities/enemy/zombie-big/',
     attackSprite: '/sprites/entities/enemy/zombie-big/32x32 Attack-Sheet.png',
+    portrait: '/sprites/ui/enemy-portrait/brute.png',
     sounds: {
       // TODO-HUMAN-ADD-SFX: the whole set is the revenant's, pitched for a normal-sized
       // enemy. A boss this size wants its own heavier vocalizations.
@@ -430,15 +492,46 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.LEGENDARY],
     maxDrops: 6,
+    /*
+     * The Brute self-medicates, and carries one of each kind of thing to take: an antitoxin that
+     * makes it resistant to poison damage, and an energy drink that deepens the pool its ground
+     * slam spends. Effectively endless supplies, so over a minutes-long fight it is buffed most of
+     * the time, with a jittered gap each time one lapses — `EnemySystem.updateItemUse` tops up one
+     * item per attempt, so the two are drunk a beat apart rather than together.
+     *
+     * The poison tube is what makes a poison grenade a *bad* choice against this boss (it takes
+     * 30% of it) while the same grenade hits the player for full. Both items are `droppable: false`
+     * or in no loot table, so an enemy's supply can't be farmed off its corpse.
+     */
+    inventory: [
+      { itemId: ItemId.POISON_TUBE, quantity: 99 },
+      { itemId: ItemId.WINGBULL_DRINK, quantity: 99 },
+    ],
     // The pack's Second-Attack, built as its own sheet so the smash doesn't reuse the swing's
     // animation — see tools/sprite-generation/build-zombie-big-sheets.py.
     extraAnimations: ['smash'],
+    // The slam's budget, and nothing else — the fireball and the swing are free, like every
+    // throw and every ordinary attack. Two slams' worth of reserves that take ~9s to rebuild
+    // one, so the slam is paced by breath rather than only by its own 7s cooldown, and the
+    // gaps are filled by the cheap attacks.
+    //
+    // No `movementDrainPerSecond` deliberately: the Brute lumbers, and billing it for the walk
+    // would pin the pool near empty for a minutes-long fight and retire the slam after the
+    // first one. Something built to charge (see the sprinter) is what movement drain is for.
+    stamina: {
+      max: 200,
+      regenPerSecond: 9,
+      regenDelay: 1.5,
+      // Only reachable by a slam that lands on an almost-empty pool, so it is rare and
+      // self-inflicted — and a generous window to unload into when it happens.
+      exhaustionDuration: 2,
+    },
     boss: {
       autoHealPerSecond: 4,
       // TODO-HUMAN-ADD-SFX: a stand-in. This is the interior ambience, not a boss battle
       // track — it is here so the priority override is wired and audible, not because it fits.
       music: '/sfx/ambient/music/indoor-warehouse.mp3',
-      label: 'THE BRUTE',
+      hideHealthBarPopup: true,
     },
     abilities: [
       // Signature attack, and the highest priority, so it fires the instant it is ready and
@@ -452,13 +545,25 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
         radiusTiles: 4,
         cooldown: 7,
         cooldownJitter: 1,
-        windup: 0.7,
+        // The slam is the heaviest thing the boss does, so it is followed by the longest lull —
+        // a beat where it is closing but not attacking, and the player's window to punish it.
+        recovery: 1.8,
+        // Long on purpose: the boss rears up for a full second before it lands, which is what
+        // makes the slam read as an event rather than another swing — and the player's cue to
+        // leave the radius, since the damage falls off with distance from the centre.
+        windup: 1.0,
+        // A little heavier and longer than a grenade blast — the slam is the fight's punctuation,
+        // so it should read as bigger than the explosions the player throws around.
+        shakeIntensity: 4.5,
+        shakeDuration: 0.45,
+        staminaCost: 80,
         animation: 'smash',
         priority: 20,
       },
       // Reaches most of the way across a room, so it is what the boss does on the approach.
       // No `holdAtRange`: unlike the bloater the Brute is meant to close, and the fireball is
-      // pressure while it does, not a reason to stand still.
+      // pressure while it does, not a reason to stand still. Free, like every throw and every
+      // ordinary swing — its own cooldown paces it, and stamina is reserved for the slam.
       {
         kind: AbilityKind.FIREBALL,
         id: 'fireball',
@@ -466,6 +571,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
         rangeTiles: 8,
         cooldown: 3,
         cooldownJitter: 0.8,
+        // Stops a throw being immediately followed by a slam coming off its own cooldown, which
+        // made the boss read as attacking constantly despite each attack being paced on its own.
+        recovery: 1.2,
         windup: 0.4,
         priority: 10,
         accuracyRadius: 1.2,
@@ -475,6 +583,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
         blastRadius: 1.8,
       },
       // Filler, at the default priority: it only wins when both of the above are cooling down.
+      // Deliberately free: it is the fallback the boss drops to when it can't afford anything
+      // else, so pricing it could leave the Brute with no usable attack at all.
       {
         kind: AbilityKind.MELEE,
         id: 'swing',
@@ -560,5 +670,15 @@ export const ENEMY_AI_CONFIG = {
    * swept line-of-sight casts on the frame the grenade is released.
    */
   throwScatterAttempts: 4,
+  /**
+   * [min, max] seconds an enemy waits before drinking another stimulant from its `inventory`.
+   *
+   * Re-rolled after every dose *and* on the expiry notification that triggers a restock, so
+   * refills are deliberately not seamless: the gap is a window where the buff is off and the enemy
+   * is fighting at its base numbers, which is what makes the buff readable to the player instead of
+   * a permanent stat change. Also rolled once at spawn, so a group doesn't dose in chorus — the
+   * same reason ability cooldowns jitter.
+   */
+  itemUseDelay: [1.5, 4] as [number, number],
 };
 

@@ -11,6 +11,7 @@
  */
 import { AiActor, Entity } from './Entity';
 import { DOG_AI_CONFIG, DogType, DogTypeDef } from './DogTypes';
+import { StaminaPool } from './Stamina';
 
 /**
  * Dog AI states. IDLE is deliberately absent — the between-legs pause is folded into
@@ -70,5 +71,7 @@ export class Dog extends AiActor(Entity) {
     this.barkTimer = barkMin + Math.random() * (barkMax - barkMin);
     const [pauseMin, pauseMax] = DOG_AI_CONFIG.wanderPauseDuration;
     this.wanderPauseTimer = pauseMin + Math.random() * (pauseMax - pauseMin);
+    // Breeds that declare no pool never tire — the inherited default is null.
+    if (typeDef.stamina) this.stamina = new StaminaPool(typeDef.stamina);
   }
 }

@@ -108,7 +108,11 @@ function listSourceFiles(): string[] {
  */
 function extractTokens(text: string): Array<{ value: string; exact: boolean }> {
   const code = text
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    // The `(?![./])` is what keeps a glob out of the comment stripper: `sprites/items/*.json`
+    // contains a literal `/*`, and without the guard everything from there to the next `*/` in
+    // the file — including the `import.meta.glob` list that discovers every sprite atlas — was
+    // swallowed as if it were a comment. A real block comment is never followed by `.` or `/`.
+    .replace(/\/\*(?![./])[\s\S]*?\*\//g, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
     // A `${expr}` is an unknown path segment: collapse it to a wildcard before tokenizing.

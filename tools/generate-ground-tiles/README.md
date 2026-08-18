@@ -1,1 +1,1 @@
-python3 tools/generate-ground-tiles/generate-ground-tiles.py
+cd tools/generate-ground-tiles/ && python3 generate-ground-tiles.py

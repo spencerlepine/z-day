@@ -11,6 +11,7 @@ import { isMobile, makeButton } from './MobileTouchOverlay';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
 import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
+import { UILayer } from './ui-layers';
 
 /**
  * GuideUI — controls reference and survival tips.
@@ -237,7 +238,7 @@ export class GuideUI implements Screen {
       #guide-screen {
         position: fixed;
         inset: 0;
-        z-index: 500;
+        z-index: ${UILayer.SCREEN};
         display: flex;
         align-items: stretch;
         justify-content: center;

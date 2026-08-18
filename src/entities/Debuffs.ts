@@ -1,0 +1,312 @@
+/**
+ * Debuffs — timed damage-over-time afflictions. The mirror of Buffs.ts, and its direct counter.
+ *
+ * A debuff is what a poison grenade or a molotov *leaves behind*: a short affliction (1–3s, where
+ * a power-up is 30s+) that bills the victim a little damage every fraction of a second and then
+ * ends. **There is no cure** — nothing removes one early, it simply runs out, which is why it has
+ * no "cleanse" API and why the HUD shows it flashing out rather than counting down.
+ *
+ * The symmetry with buffs is deliberate and load-bearing:
+ *
+ * | | Buffs | Debuffs |
+ * |---|---|---|
+ * | Source | consuming an item (`_buff`) | being *hit* by one (`_debuff`) |
+ * | Lifetime | tens of seconds | a second or two |
+ * | Effect | multipliers, resistances | damage every `tickInterval` |
+ * | Countered by | — | a buff resisting its `damageType` |
+ *
+ * **Resistance blocks a debuff outright rather than scaling it.** `applyDebuff` refuses if the
+ * target resists the affliction's damage type at all — poison resistance means poison *doesn't
+ * take hold*, not that it takes hold weakly. That is the crisp rule the design asked for, and it
+ * makes a resistance buff a real answer to an elemental weapon rather than a rounding change. The
+ * fractional side of resistance still applies to the direct hit (see `EnemySystem.damageEnemy`),
+ * so the two halves of a poison grenade — the blast and the lingering cloud — are reduced and
+ * cancelled respectively.
+ *
+ * **The ticks are damage like any other**, routed back through the normal choke points by the
+ * owning system with the affliction's `damageType`. So drinking an antitoxin *while* poisoned
+ * reduces the remaining ticks by the usual fraction. That isn't a cure, and it isn't a special
+ * case — it falls out of the ticks being ordinary typed damage.
+ *
+ * Nothing here applies damage or draws anything: `update` reports what is owed and the owning
+ * system pays it (`EnemySystem` per enemy, `PlayerSystem` for the player), the same division
+ * `Stamina` and `AiShared` keep.
+ */
+import { DamageType } from './DamageType';
+// Type-only: `Entity` declares a `DebuffSet` field, so a value import would close a cycle.
+import type { Entity } from './Entity';
+
+/*
+ * There is deliberately **no cap** on simultaneous afflictions, unlike the four buff slots.
+ *
+ * None is needed: `apply` refreshes an affliction of a type already running rather than adding a
+ * second, so the set is inherently bounded by the number of `DebuffType`s — you cannot be burning
+ * twice. A cap would only ever refuse a *different* kind of harm, which is the one thing that should
+ * always land. The HUD row is sized generously and stacks leftward from the health bar's end.
+ */
+
+/**
+ * Seconds of remaining time at which the HUD icon starts flashing.
+ *
+ * A debuff carries no countdown ring — at one to two seconds a ring would be a blur — so the
+ * flash *is* the "about to end" signal. Read by the HUD only; nothing behavioural changes.
+ */
+export const DEBUFF_FLASH_THRESHOLD = 0.7;
+
+export enum DebuffType {
+  /** Burning — what a molotov leaves on anything that stood in it. */
+  BURN = 'burn',
+  /** Poisoned — the lingering half of a poison weapon. Cancelled by poison resistance. */
+  POISON = 'poison',
+  /**
+   * Shocked. Art exists (`debuff-shock`) and the machinery is generic, but no weapon applies it
+   * yet — it is here so the electric side of the elemental set is one `DEBUFF_DEFS` entry plus an
+   * item's `_debuff`, with no new code. Give it a `DamageType` of its own when something does.
+   */
+  SHOCK = 'shock',
+}
+
+/** What an affliction is and what it costs its victim. Purely declarative. */
+export interface DebuffDef {
+  type: DebuffType;
+  /** Shown in the inventory's status row. */
+  name: string;
+  /** SpriteAtlas frame name, from `ui/debuff-icons.json`. */
+  sprite: string;
+  /**
+   * The kind of damage its ticks deal — **and therefore what cancels it**, since `applyDebuff`
+   * gates on resistance to this type. One field doing both jobs is what keeps "poison resistance
+   * stops poison" from being a hand-wired pairing.
+   */
+  damageType: DamageType;
+  /** Damage per tick. Small: this is a bleed, not a second hit. */
+  damagePerTick: number;
+  /** Seconds between ticks. */
+  tickInterval: number;
+  /** Seconds it lasts when the applying source doesn't override it. */
+  durationSeconds: number;
+}
+
+export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
+  [DebuffType.BURN]: {
+    type: DebuffType.BURN,
+    name: 'Burning',
+    sprite: 'debuff-burn',
+    // Physical for now: fire has no resistance to be cancelled by, and inventing
+    // `DamageType.FIRE` before anything resists it would add a type nothing can answer.
+    // A fire-resistant suit is the moment to split it out — one entry in DamageType.ts.
+    damageType: DamageType.PHYSICAL,
+    damagePerTick: 3,
+    tickInterval: 0.3,
+    durationSeconds: 2,
+  },
+  [DebuffType.POISON]: {
+    type: DebuffType.POISON,
+    name: 'Poisoned',
+    sprite: 'debuff-poison',
+    damageType: DamageType.POISON,
+    damagePerTick: 4,
+    tickInterval: 0.3,
+    durationSeconds: 3,
+  },
+  [DebuffType.SHOCK]: {
+    type: DebuffType.SHOCK,
+    name: 'Shocked',
+    sprite: 'debuff-shock',
+    damageType: DamageType.PHYSICAL,
+    damagePerTick: 5,
+    tickInterval: 0.25,
+    durationSeconds: 1,
+  },
+};
+
+/**
+ * What an item's or ability's `_debuff` metadata declares: which affliction, and optionally for
+ * how long. Omitting the duration takes the def's own, so most sources name only the type.
+ */
+export interface DebuffApplication {
+  type: DebuffType;
+  /** Overrides `DebuffDef.durationSeconds` — a weaker gas cloud, a longer-burning fuel. */
+  durationSeconds?: number;
+}
+
+/**
+ * One active affliction, and the shape persisted for the player.
+ *
+ * `elapsed` counts up and `tickTimer` counts down to the next payment, both advanced only by a
+ * `dt` from the live game loop — so pausing or opening the inventory freezes an affliction exactly
+ * as it freezes a buff, and **a refresh or a reload cannot shake one off**: the record is saved
+ * with the progress it had.
+ */
+export interface DebuffRecord {
+  type: DebuffType;
+  elapsed: number;
+  duration: number;
+  /** Seconds until the next damage tick. */
+  tickTimer: number;
+}
+
+/** Seconds left on an affliction, floored at 0. */
+export function debuffRemaining(record: DebuffRecord): number {
+  return Math.max(0, record.duration - record.elapsed);
+}
+
+/** Damage one frame's worth of ticks owes, already grouped by the type it should be dealt as. */
+export interface DebuffTick {
+  damage: number;
+  damageType: DamageType;
+}
+
+/** Shared empty result, so the common "nothing is afflicted" frame allocates nothing. */
+const NO_TICKS: readonly DebuffTick[] = [];
+
+/** The afflictions one entity is carrying. */
+export class DebuffSet {
+  private records: DebuffRecord[] = [];
+
+  /** Bumped by every structural change, so the player's save is written on change only. */
+  revision = 0;
+
+  get isEmpty(): boolean {
+    return this.records.length === 0;
+  }
+
+  /**
+   * Active afflictions, **least remaining first** — the same ordering rule the buff row uses, so
+   * the icon about to vanish is always the outermost one. Freshly allocated; don't retain it.
+   */
+  get active(): DebuffRecord[] {
+    return [...this.records].sort((a, b) => debuffRemaining(a) - debuffRemaining(b));
+  }
+
+  has(type: DebuffType): boolean {
+    return this.records.some((r) => r.type === type);
+  }
+
+  remainingOf(type: DebuffType): number {
+    const record = this.records.find((r) => r.type === type);
+    return record ? debuffRemaining(record) : 0;
+  }
+
+  /**
+   * Inflicts an affliction, or **refreshes one already running back to its full duration**.
+   *
+   * The refresh is what makes a lingering hazard work: standing in a molotov re-applies burning on
+   * every damage tick, so the two-second clock only starts running down once the victim steps out
+   * of the fire. A proximity hazard therefore needs no "am I still inside?" state of its own — it
+   * just keeps applying, and leaving stops the refreshes.
+   *
+   * Prefer `applyDebuff` over calling this directly: it is the one that honours resistance.
+   */
+  apply(application: DebuffApplication): void {
+    const def = DEBUFF_DEFS[application.type];
+    const duration = application.durationSeconds ?? def.durationSeconds;
+
+    const existing = this.records.find((r) => r.type === application.type);
+    if (existing) {
+      existing.elapsed = 0;
+      existing.duration = duration;
+      // The tick timer is deliberately NOT reset: a victim standing in fire should be billed on a
+      // steady cadence, not have the next tick pushed back by every refresh — which, at a refresh
+      // rate faster than the tick interval, would mean never being billed at all.
+      this.revision++;
+      return;
+    }
+
+    this.records.push({
+      type: application.type,
+      elapsed: 0,
+      duration,
+      // First tick lands one interval in, so an affliction is never a free instant extra hit on
+      // top of the blow that applied it.
+      tickTimer: def.tickInterval,
+    });
+    this.revision++;
+  }
+
+  /**
+   * Advances every affliction and returns the damage owed this frame, grouped by damage type.
+   *
+   * The owning system pays it through its usual damage choke point — this class deliberately
+   * cannot damage anything, so an affliction's hit gets the same feedback (number, blood, sound)
+   * as any other and can't bypass a kill path.
+   */
+  update(dt: number): readonly DebuffTick[] {
+    if (this.records.length === 0) return NO_TICKS;
+
+    let ticks: DebuffTick[] | null = null;
+    let expired = false;
+
+    for (const record of this.records) {
+      const def = DEBUFF_DEFS[record.type];
+      record.elapsed += dt;
+      record.tickTimer -= dt;
+      // A loop, not an `if`: a frame longer than the interval (a stall, a slow device) still owes
+      // every tick it covered rather than silently dropping them.
+      while (record.tickTimer <= 0) {
+        record.tickTimer += def.tickInterval;
+        (ticks ??= []).push({ damage: def.damagePerTick, damageType: def.damageType });
+      }
+      if (record.elapsed >= record.duration) expired = true;
+    }
+
+    if (expired) {
+      this.records = this.records.filter((r) => r.elapsed < r.duration);
+      this.revision++;
+    }
+
+    return ticks ?? NO_TICKS;
+  }
+
+  /** Clears everything — a death or a new game, never a cure. */
+  clear(): void {
+    if (this.records.length === 0) return;
+    this.records = [];
+    this.revision++;
+  }
+
+  /**
+   * Replaces the set from persisted records — the load path. Drops anything already finished, any
+   * type that no longer exists, and any duplicate of a type, rather than trusting the save: one
+   * record per type is the invariant `apply` maintains, and it is what makes the set self-bounding.
+   */
+  replaceAll(records: readonly DebuffRecord[]): void {
+    const seen = new Set<DebuffType>();
+    this.records = records
+      .filter((r) => {
+        if (DEBUFF_DEFS[r.type] === undefined || r.duration <= 0 || r.elapsed >= r.duration) return false;
+        if (seen.has(r.type)) return false;
+        seen.add(r.type);
+        return true;
+      })
+      .map((r) => ({ ...r }));
+    this.revision++;
+  }
+
+  snapshot(): DebuffRecord[] {
+    return this.records.map((r) => ({ ...r }));
+  }
+}
+
+/**
+ * The player's afflictions. A module singleton for the same reason `playerBuffs` is one — the store
+ * has to reach it without importing `Player`. `Player` points its inherited `debuffs` field here.
+ */
+export const playerDebuffs = new DebuffSet();
+
+/**
+ * Inflicts an affliction on an entity **unless it resists that damage type**, reporting whether it
+ * took hold.
+ *
+ * This is the single gate, and every hazard goes through it, so "poison resistance stops poison"
+ * is enforced in one place rather than remembered at each weapon. The check is deliberately
+ * *binary* while direct damage is fractional — see the file docblock.
+ */
+export function applyDebuff(entity: Entity, application: DebuffApplication): boolean {
+  const def = DEBUFF_DEFS[application.type];
+  // Resistance is the only thing that can refuse an affliction — there is no slot limit to fail
+  // against. See the note at the top of the file.
+  if (entity.buffs.damageTaken(def.damageType) < 1) return false;
+  entity.debuffs.apply(application);
+  return true;
+}

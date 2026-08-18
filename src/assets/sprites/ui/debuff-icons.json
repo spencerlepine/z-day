@@ -1,0 +1,9 @@
+{
+  "image": "/sprites/ui/debuff-icons.png",
+  "size": { "w": 500, "h": 273 },
+  "frames": {
+    "debuff-burn": { "x": 25, "y": 66, "w": 138, "h": 138 },
+    "debuff-poison": { "x": 180, "y": 66, "w": 141, "h": 138 },
+    "debuff-shock": { "x": 337, "y": 66, "w": 138, "h": 138 }
+  }
+}

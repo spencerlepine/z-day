@@ -26,8 +26,10 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { GAME_VERSION } from '../constants';
 import { MAX_TAMED_DOGS } from '../entities/DogTypes';
+import { type BuffRecord, playerBuffs } from '../entities/Buffs';
+import { type DebuffRecord, playerDebuffs } from '../entities/Debuffs';
 import { EquipType, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, StatMultiplier } from '../entities/ItemRegistry';
-import { PLAYER_STATS } from '../entities/PlayerConfig';
+import { PLAYER_SPRINT, PLAYER_STATS } from '../entities/PlayerConfig';
 import { indexedDBStorage } from './indexedDBStorage';
 
 export interface InventorySlot {
@@ -116,6 +118,7 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.BONE, quantity: 5 },
   { itemId: ItemId.MOLOTOV, quantity: 99 },
   { itemId: ItemId.GRENADE, quantity: 99 },
+  { itemId: ItemId.POISON_GRENADE, quantity: 99 },
   { itemId: ItemId.GRENADE_LAUNCHER, quantity: 1 },
   { itemId: ItemId.POTATO_LAUNCHER, quantity: 1 },
   { itemId: ItemId.POTATO, quantity: 99 },
@@ -147,6 +150,7 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.FUEL_CAN, quantity: 5 },
   { itemId: ItemId.PROPANE_TANK, quantity: 5 },
   { itemId: ItemId.SYRINGE, quantity: 1 },
+  { itemId: ItemId.WINGBULL_DRINK, quantity: 5 },
   { itemId: ItemId.C4, quantity: 3 },
   { itemId: ItemId.CHOCOLATE, quantity: 1 },
   { itemId: ItemId.MEDICINE_BOTTLE, quantity: 1 },
@@ -219,6 +223,8 @@ export function freshDefaultState() {
     dogs: [] as DogSave[],
     defeatedBosses: {} as Record<string, boolean>,
     bossHealth: {} as Record<string, number>,
+    activeBuffs: [] as BuffRecord[],
+    activeDebuffs: [] as DebuffRecord[],
   };
 }
 
@@ -302,6 +308,27 @@ export interface GameState {
    * entity's health from here rather than from the type's `stats.health`.
    */
   bossHealth: Record<string, number>;
+  /**
+   * The player's in-flight power-ups, so a buff survives a reload or a room change — see Buffs.ts.
+   *
+   * **The runtime `playerBuffs` set is authoritative while the game is running**; this is where it
+   * is written on every structural change (a buff applied, refreshed, or expired) and read back
+   * once, at boot, by `hydratePlayerBuffs`. It is not touched per frame: the store is backed by
+   * IndexedDB, and each record carries its own `elapsed` progress precisely so it doesn't have to
+   * be. Load-time cleanup drops anything already finished, so expired buffs can never accumulate.
+   *
+   * Note what is *not* here: no buffed stat value is ever persisted. The store holds base state
+   * and buffs are applied on read (see `getPlayerSpeed`), so a save can't bake a boost in
+   * permanently — there is no migration path to undo one if it did.
+   */
+  activeBuffs: BuffRecord[];
+  /**
+   * The player's in-flight afflictions — burning, poisoned. Persisted for the opposite reason the
+   * buffs are: **so they can't be escaped.** A debuff has no cure, and pausing or refreshing the
+   * page must not be one either, so each record is saved with the progress it had and resumes on
+   * load. Written on structural change only, exactly like `activeBuffs`.
+   */
+  activeDebuffs: DebuffRecord[];
   modifyHealth: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
@@ -327,8 +354,11 @@ export interface GameState {
   cycleActiveSlot: (direction: -1 | 1) => void;
   getEquippedDamage: () => number;
   getPlayerSpeed: () => number;
+  getPlayerSprintSpeed: () => number;
   getPlayerMaxHealth: () => number;
   getArmorMultiplier: (stat: StatMultiplier) => number;
+  setActiveBuffs: (buffs: BuffRecord[]) => void;
+  setActiveDebuffs: (debuffs: DebuffRecord[]) => void;
   markLocationVisited: (mapId: string) => void;
   isLocationVisited: (mapId: string) => boolean;
   placeObject: (obj: PlacedObject) => void;
@@ -672,6 +702,15 @@ export const gameStore = createStore<GameState>()(
         );
       },
 
+      /**
+       * Persists the player's buff set. Called only from `PlayerBuffs.ts`, on a structural
+       * change — never per frame.
+       */
+      setActiveBuffs: (buffs) => set({ activeBuffs: buffs }),
+
+      /** Persists the player's afflictions. Called only from `PlayerBuffs.ts`, on a change. */
+      setActiveDebuffs: (debuffs) => set({ activeDebuffs: debuffs }),
+
       getEquippedDamage: () => {
         const state = get();
         const equipped = state.equippedSlots[state.activeSlotIndex];
@@ -682,18 +721,51 @@ export const gameStore = createStore<GameState>()(
           if (!state.inventory.some((s) => s.itemId === equipped)) return PLAYER_STATS.damage;
           return def.metadata.attackStat;
         })();
-        return base * state.getArmorMultiplier(StatMultiplier.ATTACK);
+        // A STRENGTH buff lands here, multiplicative with the gear bonus, and this is the whole
+        // wiring — one term.
+        //
+        // It is also, deliberately, the *narrow* insertion point: bullets and explosives take
+        // their damage from the weapon's or the throwable's own metadata in CombatSystem and
+        // ThrowableSystem, not from the player attack stat, so applying the buff here gives
+        // "strength affects melee only" for free rather than by an exclusion list. It looks like
+        // an oversight otherwise — it isn't.
+        return base
+          * state.getArmorMultiplier(StatMultiplier.ATTACK)
+          * playerBuffs.multiplier(StatMultiplier.ATTACK);
       },
 
       getPlayerSpeed: () => {
         const state = get();
-        return PLAYER_STATS.speed * state.getArmorMultiplier(StatMultiplier.SPEED);
+        // Gear and buffs stack multiplicatively rather than one overriding the other, so a speed
+        // buff adds to the crocs instead of replacing them. Written generically over
+        // `StatMultiplier` so it is the same one term for every present and future buff.
+        return PLAYER_STATS.speed
+          * state.getArmorMultiplier(StatMultiplier.SPEED)
+          * playerBuffs.multiplier(StatMultiplier.SPEED);
+      },
+
+      /**
+       * Sprint speed — the walk speed above, multiplied. Composed here rather than in
+       * PlayerSystem so the one place that knows how equipment and sprint stack is the
+       * same place that already knows how equipment stacks.
+       */
+      getPlayerSprintSpeed: () => {
+        const state = get();
+        return state.getPlayerSpeed() * PLAYER_SPRINT.speedMultiplier;
       },
 
       /**
        * Max HP from the worn gear: the health multiplier applied to the base, plus any
        * legacy flat `healthBoost` on top. Both are supported because `healthBoost` was
        * the original spelling and may still sit in a persisted save's armor.
+       */
+      /*
+       * Note there is no buff term here, unlike `getPlayerSpeed` and `getEquippedDamage`.
+       * `maxHealth` is *stored* on the state and recomputed only when gear changes, so a timed
+       * `StatMultiplier.HEALTH` buff wouldn't take effect until the next armor swap, and on
+       * expiry current health would be left sitting above the ceiling. A health buff needs an
+       * explicit reclamp on apply and on expire — see `BuffType.HEALTH`, which is inert for
+       * exactly this reason.
        */
       getPlayerMaxHealth: () => {
         const state = get();
@@ -827,6 +899,12 @@ export const gameStore = createStore<GameState>()(
       clearSave: () => {
         // freshDefaultState deep-copies everything mutable, so no per-field copies here.
         set(freshDefaultState());
+        // The persisted `activeBuffs` is reset by the line above, but the *runtime* set is a
+        // module singleton that outlives any save — so a buff drunk before "new game" would still
+        // be in force in the fresh one. Cleared here rather than at each caller of clearSave, so
+        // it cannot be forgotten by a new one.
+        playerBuffs.clear();
+        playerDebuffs.clear();
       },
 
       /**
@@ -841,6 +919,11 @@ export const gameStore = createStore<GameState>()(
           ...snapshot,
           ...normalizeSlots(snapshot.equippedSlots, snapshot.activeSlotIndex),
         });
+        // Same reasoning as `clearSave`: the runtime buff set is not part of the state object, so
+        // an import has to push the snapshot's buffs into it or the previous save's would persist.
+        // `replaceAll` drops anything already finished, so an old export can't restore a dead buff.
+        playerBuffs.replaceAll(snapshot.activeBuffs ?? []);
+        playerDebuffs.replaceAll(snapshot.activeDebuffs ?? []);
       },
       };
     },

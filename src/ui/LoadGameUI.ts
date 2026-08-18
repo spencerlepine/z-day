@@ -4,6 +4,7 @@ import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
 import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, UI_THEME } from './ui-styles';
+import { UILayer } from './ui-layers';
 
 /**
  * LoadGameUI — save management: start over, or export/import a save file.
@@ -210,7 +211,7 @@ export class LoadGameUI implements Screen {
       #load-game-screen {
         position: fixed;
         inset: 0;
-        z-index: 500;
+        z-index: ${UILayer.SCREEN};
         display: flex;
         align-items: center;
         justify-content: center;
@@ -241,7 +242,7 @@ export class LoadGameUI implements Screen {
       #load-confirm-modal {
         position: fixed;
         inset: 0;
-        z-index: 600;
+        z-index: ${UILayer.SCREEN_POPUP};
         display: flex;
         align-items: center;
         justify-content: center;

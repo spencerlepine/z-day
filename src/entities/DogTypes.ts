@@ -8,6 +8,8 @@
  * The dog has no `health` field by design — it cannot be damaged, so enemies never
  * target it and it has no health bar or hit flash. See DogSystem.
  */
+import type { SprintConfig, StaminaConfig } from './Stamina';
+
 export enum DogType {
   STRAY = 'stray',
 }
@@ -95,6 +97,22 @@ export interface DogTypeDef {
   sprite: string;
   sounds: DogSounds;
   stats: DogStats;
+  /**
+   * Exertion pool for this breed, or omit for a dog that never tires — see Stamina.ts. The
+   * shared `StaminaConfig` every winded entity declares, so a breed is tuned the same way an
+   * enemy type is.
+   *
+   * The dog spends it on `sprint` below while running a zombie down. Running dry drops it to
+   * its ordinary speed and, for `exhaustionDuration`, stops it dead — a panting beat, which is
+   * why the value is kept short: the dog is a companion, and a long stall reads as broken.
+   */
+  stamina?: StaminaConfig;
+  /**
+   * The chase burst: how much faster this breed runs at a committed target, and what it costs
+   * per second. Requires `stamina`. Without both, a chase is the flat `stats.speed` it has
+   * always been.
+   */
+  sprint?: SprintConfig;
 }
 
 export const DOG_TYPES: Record<DogType, DogTypeDef> = {
@@ -127,6 +145,16 @@ export const DOG_TYPES: Record<DogType, DogTypeDef> = {
       hitboxOffsetX: 6,
       hitboxOffsetY: 13,
     },
+    // The stray is a scrappy little thing: ~4s of flat-out pursuit, a 0.6s pant, then it goes
+    // again. Deliberately more forgiving than the sprinter zombie's — this one is on the
+    // player's side, so gassing out should cost the hunt, not look like a bug.
+    stamina: {
+      max: 100,
+      regenPerSecond: 25,
+      regenDelay: 0.5,
+      exhaustionDuration: 0.6,
+    },
+    sprint: { speedMultiplier: 1.35, drainPerSecond: 24 },
   },
 };
 

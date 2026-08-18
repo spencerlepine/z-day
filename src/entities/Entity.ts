@@ -9,7 +9,8 @@
  *
  * The hierarchy:
  *
- *   Entity                       position, hitbox, facing, sprite, debug overlays
+ *   Entity                       position, hitbox, facing, sprite, debug overlays, stamina,
+ *                                buffs, debuffs
  *    └─ CombatEntity             health, damage, hit flash, health bar
  *        ├─ Enemy                (+ AiActor)
  *        └─ Player               position/health proxied to gameStore
@@ -30,7 +31,10 @@ import { Graphics, Sprite } from 'pixi.js';
 import { AABB } from '../components/Physics';
 import { HEALTH_BAR_VISIBLE_DURATION } from '../constants';
 import { HitFlash, HitFlashColor } from '../components/HitFlash';
+import { BuffSet } from './Buffs';
+import { DebuffSet } from './Debuffs';
 import { Direction } from './Direction';
+import { StaminaPool } from './Stamina';
 
 /** The four hitbox numbers every entity type declares in its stat block. */
 export interface HitboxSpec {
@@ -64,6 +68,43 @@ export class Entity {
   sprite!: Sprite;
   debugBox: Graphics | null = null;
   debugRadius: Graphics | null = null;
+
+  /**
+   * The exertion pool, or `null` for an entity with no stamina economy — see Stamina.ts.
+   *
+   * It sits on `Entity` rather than `CombatEntity` because the `Dog` needs one and has no
+   * health: getting winded and being damageable are independent, the same reason `AiActor` is
+   * a mixin. Left `null` by default so a type that declares no stamina block behaves exactly
+   * as it did before this existed — a shambler has no reason to run out of breath.
+   *
+   * The owning system decides what spends it and what exhaustion does; nothing is deducted
+   * here. Never persisted: stamina is transient, and a reload starts every pool full.
+   */
+  stamina: StaminaPool | null = null;
+
+  /**
+   * Timed power-ups currently in force — see Buffs.ts.
+   *
+   * Unlike `stamina` this is always present rather than `null`, because there is no per-type
+   * config to opt in with: anything that can consume an item can be buffed, and an empty
+   * `BuffSet` is an empty array whose resolvers early-out on `records.length === 0`. So a
+   * shambler carries one and it costs a comparison per read.
+   *
+   * `Player` re-points this at the `playerBuffs` singleton, which is what lets `gameStore`'s
+   * stat getters resolve the player's buffs without importing `Player`. Only the player's are
+   * persisted; an enemy's die with it.
+   */
+  buffs: BuffSet = new BuffSet();
+
+  /**
+   * Timed damage-over-time afflictions — burning, poisoned. The counterpart to `buffs`, and on
+   * `Entity` for the same reason: anything that can be hit can be afflicted, so the molotov and
+   * the poison grenade need no target-specific code.
+   *
+   * Like `buffs`, always present rather than `null`, and `Player` re-points it at the
+   * `playerDebuffs` singleton. Only the player's are persisted — an enemy's die with it.
+   */
+  debuffs: DebuffSet = new DebuffSet();
 
   constructor(id: string, x: number, y: number, hitbox: HitboxSpec) {
     this.id = id;
@@ -121,6 +162,10 @@ export class Entity {
   syncSpriteToPosition(): void {
     this.sprite.x = this.x - this.hitboxOffsetX;
     this.sprite.y = this.y - this.hitboxOffsetY;
+    // Depth key is the FEET (hitbox bottom edge), the same quantity `Player` and a tile's
+    // baseline use, so entities sort against each other and against walk-behind tiles.
+    // Inert for a sprite whose parent isn't `sortableChildren`.
+    this.sprite.zIndex = this.y + this.hitboxH;
     if (this.debugBox) {
       this.debugBox.x = this.x;
       this.debugBox.y = this.y;

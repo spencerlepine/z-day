@@ -5,6 +5,7 @@ import { gameStore } from '../state/gameStore';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
+import { UILayer } from './ui-layers';
 import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
 
 /**
@@ -95,11 +96,13 @@ export class SettingsUI implements Screen {
       <div class="settings-content">
         <h2 class="ui-heading">Settings</h2>
         <div class="ui-menu">
-          <div class="ui-settings-row">
-            <span class="ui-settings-row__label">Master Volume</span>
-            <button class="ui-btn ui-btn--mini ${volumeAtMin ? DISABLED_CLASS : ''}" data-action="vol-down">-</button>
+          <div class="ui-volume-row">
+            <div class="ui-settings-row">
+              <span class="ui-settings-row__label">Volume</span>
+              <button class="ui-btn ui-btn--mini ${volumeAtMin ? DISABLED_CLASS : ''}" data-action="vol-down">-</button>
+              <button class="ui-btn ui-btn--mini ${volumeAtMax ? DISABLED_CLASS : ''}" data-action="vol-up">+</button>
+            </div>
             <span class="ui-settings-row__value">${pct}%</span>
-            <button class="ui-btn ui-btn--mini ${volumeAtMax ? DISABLED_CLASS : ''}" data-action="vol-up">+</button>
           </div>
           ${shakeRow}
           ${debugRow}
@@ -183,7 +186,7 @@ export class SettingsUI implements Screen {
       #settings-screen {
         position: fixed;
         inset: 0;
-        z-index: 500;
+        z-index: ${UILayer.SCREEN};
         display: flex;
         align-items: center;
         justify-content: center;

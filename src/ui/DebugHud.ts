@@ -1,5 +1,6 @@
 import { debugRuntime, OBJECT_CULL_RADIUS_TILES } from '../constants';
 import { getColliderCounts, getObjectCounts, getTileCounts } from '../systems/ObjectCulling';
+import { UILayer } from './ui-layers';
 
 export class DebugHud {
   private static el: HTMLDivElement | null = null;
@@ -23,7 +24,7 @@ export class DebugHud {
         'font-size:10px',
         'line-height:14px',
         'pointer-events:none',
-        'z-index:9999',
+        `z-index:${UILayer.DEBUG}`,
         'white-space:pre',
       ].join(';');
       (document.getElementById('game-container') || document.body).appendChild(div);

@@ -3,7 +3,7 @@
  *
  * Reads input vector each frame, applies speed, resolves collision through CollisionWorld
  * (static tiles plus every dynamic obstacle), then writes the result through the `player`
- * entity. Drives animation state (idle/run/attack/roll/interact × direction)
+ * entity. Drives animation state (idle/walk/run/attack/roll/interact × direction)
  * and syncs the camera to keep the player centered.
  *
  * **This system owns the player's *presentation*, not its state.** Position, facing,
@@ -39,10 +39,16 @@ import {
 import { Direction } from '../entities/Direction';
 import { ITEM_REGISTRY } from '../entities/ItemRegistry';
 import {
+    PLAYER_DASH_STAMINA_COST,
+    PLAYER_MOVE_FRAME_DURATION_MAX,
+    PLAYER_MOVE_FRAME_DURATION_MIN,
     PLAYER_ROLL_COOLDOWN,
     PLAYER_ROLL_DISTANCE_TILES,
+    PLAYER_ROLL_DOUBLE_TAP_WINDOW,
     PLAYER_ROLL_SOUND,
     PLAYER_ROLL_SPEED,
+    PLAYER_SPRINT_HOLD_THRESHOLD,
+    PLAYER_SPRINT,
     PLAYER_STATS,
     PLAYER_WALK_SOUND,
     PLAYER_WALK_SOUND_INTERVAL,
@@ -53,6 +59,7 @@ import { AnimationSystem, FRAME_DURATION } from './AnimationSystem';
 import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { hitStop } from './HitStop';
+import { updatePlayerBuffs } from './PlayerBuffs';
 import { SoundSystem } from './SoundSystem';
 
 /** Default player animation set, used when no armor sprite sheet is equipped. */
@@ -107,10 +114,36 @@ export class PlayerSystem {
   private rollRemaining = 0;
   /**
    * Roll cooldown. `rollCooldownTimer` counts down from PLAYER_ROLL_COOLDOWN after a
-   * roll ends; a roll is blocked while it's above zero. It is also the whole of the
-   * player's "stamina" — see `staminaFraction`.
+   * roll ends; a roll is blocked while it's above zero. A short anti-spam gate only — the
+   * dash's real cost is the stamina pool, and the bar reads that, not this.
    */
   private rollCooldownTimer = 0;
+  /**
+   * Sprint state. `sprinting` is recomputed from live input every frame rather than
+   * latched, so it cannot survive a released key. `miscHeldTime` accumulates while the
+   * sprint/roll key is held and resets on release — it is what separates the quick taps of
+   * a dash from a sustained hold.
+   * Deliberately not persisted: sprinting is transient presentation-adjacent state.
+   */
+  private sprinting = false;
+  private miscHeldTime = 0;
+  /**
+   * Seconds since the roll key was last pressed, used to pair two taps into a dash. Starts
+   * large so the very first press of a session can't read as the second half of a
+   * double tap.
+   */
+  private sinceLastMiscPress = Number.MAX_SAFE_INTEGER;
+  /**
+   * The per-hold verdict on whether this hold of the key may sprint. The only condition is a
+   * non-empty pool, but it is latched per hold rather than tested per frame so that emptying
+   * the pool mid-sprint forces the player to release the key and press again — otherwise a
+   * held key would re-enter a sprint on the first frame of regen and stutter between
+   * sprinting and exhausted forever.
+   *
+   * The pool itself lives on the entity (`player.stamina`), not here: it is the shared
+   * `StaminaPool` every winded entity carries — see Stamina.ts.
+   */
+  private sprintHoldGranted = false;
   /**
    * Seconds left on the one-shot interact pose (opening a door, looting, handing a dog a
    * bone). Purely cosmetic — it gates no gameplay, and anything that actually moves the
@@ -156,21 +189,18 @@ export class PlayerSystem {
   }
 
   /**
-   * The player's "stamina", 0..1 — full means a roll is available.
+   * The player's stamina, 0..1 — the `stamina` pool both the dash and the sprint spend from,
+   * so the bar reads as exactly what it costs to do either. A dash takes a visible
+   * PLAYER_DASH_STAMINA_COST bite out of it; a sprint drains it smoothly.
    *
-   * There is no stamina resource in the game: rolling is the only thing that costs anything,
-   * so the roll cooldown *is* the bar. Exposed as a read-only fraction rather than the raw
-   * timer so `StatHud` never touches this system's private state, and so a real stamina pool
-   * could replace the body without the HUD changing.
-   *
-   * Drains to empty for the duration of the roll itself — the cooldown timer only starts once
-   * the roll ends, so without the `rolling` case the bar would read full mid-roll — then
-   * refills smoothly as the timer counts down.
+   * The roll cooldown is deliberately *not* folded in any more. It survives as a short
+   * anti-spam gate on the dash, but the pool is now the honest readout of what's affordable,
+   * and mixing the two made the bar dip for a cooldown the player hadn't paid for.
+   * Exposed as a read-only fraction rather than the raw field so `StatHud` never touches
+   * this system's private state.
    */
   get staminaFraction(): number {
-    if (this.rolling) return 0;
-    if (this.rollCooldownTimer <= 0) return 1;
-    return 1 - this.rollCooldownTimer / PLAYER_ROLL_COOLDOWN;
+    return player.stamina?.fraction ?? 1;
   }
 
   /**
@@ -181,6 +211,14 @@ export class PlayerSystem {
   cancelRoll() {
     this.rolling = false;
     this.rollRemaining = 0;
+    // A sprint is dropped alongside the roll: the same non-gameplay transitions (menu,
+    // death, map change) that must not leave a roll running must not leave a sprint
+    // running either. `miscHeldTime` is left alone so a roll that ends naturally with the
+    // key still down can continue into a sprint on the next frame.
+    this.sprinting = false;
+    // The stamina pool is deliberately NOT reset here: cancelRoll also runs at the end of
+    // every normal roll, so refilling would let a dash that spent the last of the pool dodge
+    // its own breather. Nothing ticks behind a menu anyway — nothing calls update().
   }
 
   getFacingDirection(): Direction {
@@ -215,9 +253,10 @@ export class PlayerSystem {
     await Promise.all([
       this.animationSystem.load('idle', `${DEFAULT_PLAYER_SPRITE_SHEET}idle.json`),
       this.animationSystem.load('run', `${DEFAULT_PLAYER_SPRITE_SHEET}run.json`),
+      this.animationSystem.load('walk', `${DEFAULT_PLAYER_SPRITE_SHEET}walk.json`),
       this.animationSystem.load('attack', `${DEFAULT_PLAYER_SPRITE_SHEET}attack.json`),
       this.animationSystem.load('roll', `${DEFAULT_PLAYER_SPRITE_SHEET}roll.json`),
-      this.loadInteractSet(DEFAULT_PLAYER_SPRITE_SHEET),
+      this.loadSetWithDefaultFallback('interact', DEFAULT_PLAYER_SPRITE_SHEET),
     ]);
 
     const initialTexture = this.animationSystem.getSet('idle')!.textures['idle_down_0'];
@@ -296,11 +335,48 @@ export class PlayerSystem {
       hitStop.trigger();
     }
     this.lastHealth = player.health;
-    this.hitFlash.update(dt, this.sprite);
 
     this.syncArmorSpriteSheet(state);
 
-    const movement = this.input.getMovementVector();
+    // The exhaustion breather roots the player: input is discarded wholesale for its
+    // duration, so facing, movement, sprinting and dashing all stall together. It waits out
+    // an in-progress roll rather than cutting it short, which is what lets a dash that spends
+    // the last of the pool still land before the player doubles over.
+    // Ticked before the frame's spends, per StaminaPool.update — the regen delay left behind
+    // by the last spend is what stops it refilling mid-sprint. `holdExhaustion` while rolling
+    // is what defers the breather until an in-flight dash has landed.
+    // Buffs are ticked here, and only here, which is what gives "the timer must stop while the
+    // game is paused" for free: this method runs only during live gameplay, so a pause, an open
+    // inventory, a room transition and build mode all freeze the countdown with no flag reaching
+    // the buff code. It also has to precede the stamina update — `updateEntityBuffs` sets the
+    // pool's ceiling and cost modifiers for the frame, and an expiring boost must shrink the
+    // ceiling before the pool clamps to it. See Buffs.ts and PlayerBuffs.ts.
+    const debuffTicks = updatePlayerBuffs(dt);
+    // Afflictions are paid through `damagePlayer`, the same choke point an enemy's swing uses, so a
+    // burn tick gets the floating number, the blood and the hit flash — and is subject to the
+    // player's resistances, which is how an antitoxin drunk mid-poisoning blunts the rest of it.
+    // The hurt cry is silenced: a tick every 0.3s would be a stream of yelps.
+    if (debuffTicks.length > 0 && this.enemySystem) {
+      const p = player;
+      for (const tick of debuffTicks) {
+        this.enemySystem.damagePlayer(tick.damage, p.centerX, p.centerY, {
+          sound: null,
+          damageType: tick.damageType,
+        });
+      }
+    }
+
+    const stamina = player.stamina;
+    stamina?.update(dt, this.rolling);
+    const exhausted = !!stamina?.isExhausted && !this.rolling;
+
+    // The gray pulse is the tell for the rooted breather, so it's driven off the same
+    // `exhausted` verdict that discards input — the two can't disagree. Ticked after it for
+    // that reason, and after the armor-sheet sync so the filter lands on the live sprite.
+    this.hitFlash.setPulsing(exhausted);
+    this.hitFlash.update(dt, this.sprite);
+
+    const movement = exhausted ? { x: 0, y: 0 } : this.input.getMovementVector();
 
     // Vertical input wins over horizontal, so a diagonal press keeps the up/down pose.
     // Resolved before the roll check below so a roll starting this frame locks onto the
@@ -312,7 +388,12 @@ export class PlayerSystem {
       else if (movement.x > 0) player.direction = Direction.RIGHT;
     }
 
-    this.updateRollState(movement);
+    this.updateRollState(movement, this.consumeDoubleTap(dt));
+    this.updateSprintState(movement, dt);
+
+    // Read per frame, never cached: equipment can change between frames and the store is
+    // the authority on both figures.
+    const moveSpeed = this.sprinting ? state.getPlayerSprintSpeed() : state.getPlayerSpeed();
 
     const velocity = this.rolling
       ? {
@@ -320,8 +401,8 @@ export class PlayerSystem {
           y: this.rollDirY * PLAYER_ROLL_SPEED * dt,
         }
       : {
-          x: movement.x * state.getPlayerSpeed() * dt,
-          y: movement.y * state.getPlayerSpeed() * dt,
+          x: movement.x * moveSpeed * dt,
+          y: movement.y * moveSpeed * dt,
         };
 
     const playerBox = {
@@ -360,6 +441,20 @@ export class PlayerSystem {
 
     const isMoving = resolved.x !== 0 || resolved.y !== 0;
 
+    // A frame that resolved to no movement at all (walked into a wall) ends the sprint,
+    // so sprinting against geometry doesn't hold the run animation indefinitely.
+    if (!isMoving) this.sprinting = false;
+
+    // Ordinary travel bills the pool here, keyed off `isMoving` — the *resolved* movement, so
+    // shoving uselessly into a wall is free. A sprint frame has already paid its own (higher)
+    // rate in updateSprintState and must not be charged twice; a roll is a lump sum paid at
+    // launch. Walking upkeep can never stagger the player — see StaminaPool.upkeep — and today
+    // it costs nothing at all: PLAYER_STAMINA declares no movementDrainPerSecond, so walking is
+    // free and this call is inert. The hook stays so re-pricing travel is a one-line data edit.
+    if (isMoving && !this.sprinting && !this.rolling) {
+      player.stamina?.upkeep(dt);
+    }
+
     // Moving or rolling out of an interaction drops the pose immediately.
     if (this.interactTimer > 0) {
       this.interactTimer = isMoving || this.rolling ? 0 : Math.max(0, this.interactTimer - dt);
@@ -388,17 +483,22 @@ export class PlayerSystem {
     } else if (this.isAttacking && !isMoving) {
       animKey = `attack_${lookupDir}`;
     } else if (isMoving) {
-      animKey = `run_${lookupDir}`;
+      animKey = this.sprinting ? `run_${lookupDir}` : `walk_${lookupDir}`;
     } else {
       animKey = `idle_${lookupDir}`;
     }
 
     this.animationSystem.play('player', animKey);
-    const isRunAnim = animKey.startsWith('run_');
-    const runFrameDuration = isRunAnim
-      ? FRAME_DURATION * (PLAYER_STATS.speed / state.getPlayerSpeed())
+    // Frame cadence tracks the speed actually being travelled at, in either mode — so a
+    // boots-buffed walk animates faster and a sprint faster still. Clamped so a
+    // pathological multiplier can't produce a zero or a stalled frame duration.
+    const moveFrameDuration = isMoving && !this.rolling
+      ? Math.min(
+          PLAYER_MOVE_FRAME_DURATION_MAX,
+          Math.max(PLAYER_MOVE_FRAME_DURATION_MIN, FRAME_DURATION * (PLAYER_STATS.speed / moveSpeed)),
+        )
       : undefined;
-    const tex = this.animationSystem.update('player', dt, runFrameDuration);
+    const tex = this.animationSystem.update('player', dt, moveFrameDuration);
     if (tex) this.sprite.texture = tex;
 
     this.sprite.scale.x = player.direction === Direction.LEFT ? -1 : 1;
@@ -415,16 +515,37 @@ export class PlayerSystem {
   }
 
   /**
-   * Starts a roll on the roll key, but only from a standing-still-is-not-allowed rule:
-   * the player must already be moving, so the roll always has a direction the player
-   * chose. The direction vector is the held input (diagonals travel diagonally) while
-   * the animation uses the 4-way `currentDir` resolved by the caller.
+   * Advances the double-tap window and reports whether *this* frame completed one — a
+   * second press of the roll key within PLAYER_ROLL_DOUBLE_TAP_WINDOW of the previous one.
+   *
+   * The timer is ticked here, outside `updateRollState`, because that method early-returns
+   * while rolling or on cooldown; a tap during either still has to be recorded or the tap
+   * after it would pair against a stale timestamp.
    */
-  private updateRollState(movement: { x: number; y: number }) {
+  private consumeDoubleTap(dt: number): boolean {
+    this.sinceLastMiscPress += dt;
+    if (!this.input.justPressed(Action.MISC)) return false;
+    const isDoubleTap = this.sinceLastMiscPress <= PLAYER_ROLL_DOUBLE_TAP_WINDOW;
+    this.sinceLastMiscPress = 0;
+    return isDoubleTap;
+  }
+
+  /**
+   * Starts a roll on a **double tap** of the roll key — a single press is a sprint hold, so
+   * one tap must not spend a dash's stamina. Also subject to the
+   * standing-still-is-not-allowed rule: the player must already be moving, so the roll
+   * always has a direction the player chose. The direction vector is the held input
+   * (diagonals travel diagonally) while the animation uses the 4-way `currentDir` resolved
+   * by the caller.
+   */
+  private updateRollState(movement: { x: number; y: number }, isDoubleTap: boolean) {
     if (this.rolling) return;
     if (this.rollCooldownTimer > 0) return;
-    if (!this.input.justPressed(Action.MISC)) return;
+    if (!isDoubleTap) return;
     if (movement.x === 0 && movement.y === 0) return;
+    // The dash is the pool's expensive move: it must be affordable outright, and the whole
+    // cost comes off the moment it launches rather than over the roll's duration.
+    if (!player.stamina?.trySpend(PLAYER_DASH_STAMINA_COST)) return;
 
     const len = Math.hypot(movement.x, movement.y);
     this.rolling = true;
@@ -438,6 +559,48 @@ export class PlayerSystem {
 
     // Kick up ground dust at the spot the roll launched from, at the player's feet.
     this.dustSystem?.spawn(player.centerX, player.y + player.hitboxH);
+  }
+
+  /**
+   * Recomputes the sprint state from live input. Sprinting needs the sprint key held *and*
+   * a direction held, so releasing either drops it on the same frame; it is never latched.
+   *
+   * The tap-versus-hold split: a *double* tap dashes (see `updateRollState`) and a single
+   * held press sprints once it outlives PLAYER_SPRINT_HOLD_THRESHOLD. That ordering is what
+   * lets a sprint start without spending a dash first, so no stamina is wasted getting going.
+   * Deliberately not gated by `rollCooldownTimer`, and it carries no minimum: unlike the dash
+   * a sprint runs on whatever the pool has left. This is what drains and refills that pool.
+   */
+  private updateSprintState(movement: { x: number; y: number }, dt: number) {
+    if (!this.input.isActive(Action.MISC) || player.stamina?.isExhausted) {
+      this.miscHeldTime = 0;
+      this.sprintHoldGranted = false;
+      this.sprinting = false;
+    } else {
+      const wasBelowThreshold = this.miscHeldTime < PLAYER_SPRINT_HOLD_THRESHOLD;
+      this.miscHeldTime += dt;
+      // Tested once per hold, at the instant the hold becomes a sprint request — see the
+      // `sprintHoldGranted` docblock for why a per-frame test would stutter at empty.
+      if (wasBelowThreshold && this.miscHeldTime >= PLAYER_SPRINT_HOLD_THRESHOLD) {
+        this.sprintHoldGranted = player.stamina?.canExert ?? true;
+      }
+      const hasDirection = movement.x !== 0 || movement.y !== 0;
+      this.sprinting = this.sprintHoldGranted
+        && !this.rolling
+        && hasDirection
+        && this.miscHeldTime >= PLAYER_SPRINT_HOLD_THRESHOLD;
+    }
+
+    if (this.sprinting) {
+      const stamina = player.stamina;
+      stamina?.drain(PLAYER_SPRINT.drainPerSecond * dt);
+      if (stamina && stamina.current === 0) {
+        // Cut the sprint on the same frame it runs dry, so the player never gets a frame of
+        // free sprinting at zero. The pool's own `drain` has already started the breather.
+        this.sprintHoldGranted = false;
+        this.sprinting = false;
+      }
+    }
   }
 
   /** Enemy AABBs, used as roll-only obstacles so the player can't roll through one. */
@@ -490,7 +653,7 @@ export class PlayerSystem {
 
   /**
    * Swaps the player's animation set when equipped armor changes, so the character
-   * visibly wears it. Reloads under the same set names ('idle'/'run'/'attack'), so
+   * visibly wears it. Reloads under the same set names ('idle'/'walk'/'run'/'attack'), so
    * the animation keys used during update() are unaffected by which sheet is live.
    * 'roll' is reloaded alongside them so armor doesn't leave a stale roll sheet.
    */
@@ -513,23 +676,25 @@ export class PlayerSystem {
     Promise.all([
       this.animationSystem.load('idle', `${basePath}idle.json`),
       this.animationSystem.load('run', `${basePath}run.json`),
+      this.loadSetWithDefaultFallback('walk', basePath),
       this.animationSystem.load('attack', `${basePath}attack.json`),
       this.animationSystem.load('roll', `${basePath}roll.json`),
-      this.loadInteractSet(basePath),
+      this.loadSetWithDefaultFallback('interact', basePath),
     ]).then(() => {
       this.loadingArmorSheet = false;
     });
   }
 
   /**
-   * Loads the interact set for a sprite sheet, falling back to the default body's sheet
-   * when that armor ships no `interact.json` (the ghillie suit's interact strip has a
-   * different row layout). Without the fallback the pose would silently go missing for
-   * that armor instead of just being un-armored for a few frames.
+   * Loads one animation set for a sprite sheet, falling back to the default body's sheet
+   * when that armor ships no atlas for it — the ghillie suit has no `interact.json` (its
+   * interact strip has a different row layout) and no armor yet ships a `walk.json`.
+   * Without the fallback the pose would silently go missing for that armor instead of just
+   * being un-armored for a few frames.
    */
-  private loadInteractSet(basePath: string): Promise<void> {
-    return this.animationSystem.load('interact', `${basePath}interact.json`).catch(() =>
-      this.animationSystem.load('interact', `${DEFAULT_PLAYER_SPRITE_SHEET}interact.json`),
+  private loadSetWithDefaultFallback(setName: string, basePath: string): Promise<void> {
+    return this.animationSystem.load(setName, `${basePath}${setName}.json`).catch(() =>
+      this.animationSystem.load(setName, `${DEFAULT_PLAYER_SPRITE_SHEET}${setName}.json`),
     );
   }
 }

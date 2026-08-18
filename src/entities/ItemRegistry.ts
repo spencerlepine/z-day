@@ -7,9 +7,19 @@
  */
 
 import { Action } from '../components/Input';
+import type { BuffApplication } from './Buffs';
+import { BuffType } from './Buffs';
+import { DamageType } from './DamageType';
+import type { DebuffApplication } from './Debuffs';
+import { DebuffType } from './Debuffs';
 import { ENEMY_TYPES, EnemyType, LootTableEntry, Rarity } from './EnemyTypes';
+import { ItemId } from './ItemId';
+import { NEUTRAL_MULTIPLIER, StatMultiplier } from './StatMultiplier';
 
-export { Rarity };
+// `ItemId` and `StatMultiplier` live in leaf modules of their own so that `EnemyTypes` and
+// `Buffs` can name them without importing this one (which imports both of those). Re-exported
+// here because this is where every consumer already looks for them.
+export { ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier };
 
 export enum WeaponType {
   MELEE = 'melee',
@@ -41,73 +51,6 @@ export enum ThrowType {
   CHAIN_BLAST = 'chainBlast',
 }
 
-export enum ItemId {
-  CROWBAR = 'crowbar',
-  BANDAGE = 'bandage',
-  BREAD = 'bread',
-  AMMO_9MM = 'ammo9mm',
-  AMMO_12G = 'ammo12g',
-  BARBWIRE = 'barbwire',
-  SHOTGUN = 'shotgun',
-  SHOTGUN_RARE = 'shotgunRare',
-  SHOTGUN_LEGENDARY = 'shotgunLegendary',
-  SHOTGUN_EPIC = 'shotgunEpic',
-  PISTOL = 'pistol',
-  PISTOL_RARE = 'pistolRare',
-  PISTOL_LEGENDARY = 'pistolLegendary',
-  PISTOL_EPIC = 'pistolEpic',
-  DEAGLE = 'deagle',
-  DEAGLE_RARE = 'deagleRare',
-  DEAGLE_LEGENDARY = 'deagleLegendary',
-  DEAGLE_EPIC = 'deagleEpic',
-  GRENADE = 'grenade',
-  GRENADE_LAUNCHER = 'grenadeLauncher',
-  POTATO = 'potato',
-  POTATO_LAUNCHER = 'potatoLauncher',
-  DYNAMITE = 'dynamite',
-  MOLOTOV = 'molotov',
-  DOOR_KEY = 'doorKey',
-  FUEL_CAN = 'fuelCan',
-  PROPANE_TANK = 'propaneTank',
-  SYRINGE = 'syringe',
-  C4 = 'c4',
-  CHOCOLATE = 'chocolate',
-  MEDICINE_BOTTLE = 'medicineBottle',
-  MED_KIT = 'medKit',
-  AXE = 'axe',
-  AXE_RARE = 'axeRare',
-  AXE_LEGENDARY = 'axeLegendary',
-  AXE_EPIC = 'axeEpic',
-  BASEBALL_BAT = 'baseballBat',
-  BASEBALL_BAT_RARE = 'baseballBatRare',
-  BASEBALL_BAT_LEGENDARY = 'baseballBatLegendary',
-  BASEBALL_BAT_EPIC = 'baseballBatEpic',
-  KNIFE = 'knife',
-  KNIFE_RARE = 'knifeRare',
-  KNIFE_LEGENDARY = 'knifeLegendary',
-  KNIFE_EPIC = 'knifeEpic',
-  FRYING_PAN = 'fryingPan',
-  FRYING_PAN_RARE = 'fryingPanRare',
-  FRYING_PAN_LEGENDARY = 'fryingPanLegendary',
-  FRYING_PAN_EPIC = 'fryingPanEpic',
-  M4A4 = 'm4a4',
-  M4A4_RARE = 'm4a4Rare',
-  M4A4_LEGENDARY = 'm4a4Legendary',
-  M4A4_EPIC = 'm4a4Epic',
-  WATER_BOTTLE = 'waterBottle',
-  BOOTS = 'boots',
-  TACTICAL_CROCS = 'tacticalCrocs',
-  CHEM_SUIT = 'chemSuit',
-  BODY_ARMOR = 'bodyArmor',
-  GHILLIE_SUIT = 'ghillieSuit',
-  TUNA_CAN = 'tunaCan',
-  AMMO_556 = 'ammo556',
-  WIRE_CUTTERS = 'wireCutters',
-  BONE = 'bone',
-  SCHOOL_BAG = 'schoolBag',
-  HIKING_BACKPACK = 'hikingBackpack',
-  ASSAULT_PACK = 'assaultPack',
-}
 
 /** Which equipment slot an item occupies when equipped; absent means it isn't equippable gear. */
 export enum EquipType {
@@ -155,6 +98,43 @@ export interface ItemMetadata {
   speedMultiplier?: number;
   healthMultiplier?: number;
   attackMultiplier?: number;
+
+  /**
+   * The kind of harm this item's attacks deal, for resistances to key off — see DamageType.ts.
+   *
+   * **Omit it for anything physical**, which is every weapon in the game: absent means
+   * `DEFAULT_DAMAGE_TYPE`, so tagging is opt-in and no existing item needed an edit when damage
+   * types were added. Read where the damage is dealt (the throwable carries it from here onto the
+   * projectile) and applied at the two damage choke points.
+   */
+  _damageType?: DamageType;
+
+  // --- Consumable effects ---
+  /**
+   * The timed power-up consuming this item grants, and for how long — see Buffs.ts.
+   *
+   * **This is the only way a buff enters the game**, which is what makes power-ups data: a new
+   * one is a `BuffType`, a def, and an item declaring this. Duration lives here rather than on
+   * the buff def so the same effect can ship as a cheap short dose and an expensive long one.
+   *
+   * It composes with `healAmount` rather than replacing it: one consumable can heal *and* buff,
+   * because the unified consume path (`consumeInventoryItem`) applies every effect an item
+   * declares instead of picking one.
+   *
+   * `_`-prefixed, so the inventory stat panel doesn't list it as a raw object — the effect is
+   * described in the item's `description` instead. A player-facing "STAMINA +30s" line would
+   * want its own formatted field, not this shape.
+   */
+  _buff?: BuffApplication;
+  /**
+   * The damage-over-time affliction this item's attacks *leave on what they hit* — see Debuffs.ts.
+   *
+   * The mirror of `_buff`: that one is what drinking the item does to you, this is what being hit
+   * by it does to someone else. Omit for a clean weapon, which is every one but the molotov and the
+   * poison grenade. Carried onto the projectile alongside `_damageType`, so the blast or each burn
+   * tick applies it — and refused outright if the target resists the affliction's damage type.
+   */
+  _debuff?: DebuffApplication;
 
   // --- Identity / presentation ---
   _rarity?: Rarity;
@@ -303,15 +283,6 @@ export interface LootDrop {
   quantity: number;
 }
 
-/** The three stats an item can scale while worn. */
-export enum StatMultiplier {
-  SPEED = 'speedMultiplier',
-  HEALTH = 'healthMultiplier',
-  ATTACK = 'attackMultiplier',
-}
-
-/** A multiplier of 1 leaves the stat untouched — the value used whenever none is declared. */
-export const NEUTRAL_MULTIPLIER = 1;
 
 /**
  * The named multiplier declared by an item, or `NEUTRAL_MULTIPLIER` when the item
@@ -542,6 +513,36 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 99, // TODO-DEV-TESTING
     metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 15, _migrationStatus: 'imageCreated' },
   },
+  [ItemId.POISON_GRENADE]: {
+    id: ItemId.POISON_GRENADE,
+    name: 'Poison Grenade',
+    description: 'A gas grenade of concentrated sludge. Devastating — unless whatever you throw it at breathes this stuff already.',
+    // TODO-HUMAN-ADD-ART: reuses the frag grenade's sprite; a green-canister frame would make the
+    // ammo type readable in the slot bar without having to check the name.
+    sprite: 'grenade',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 99, // TODO-DEV-TESTING
+    /*
+     * The frag grenade's stats verbatim, plus one field: `_damageType`. That is the whole of what
+     * makes it an elemental weapon — the throw, the fuse, the blast, the water sinking and the
+     * chain reactions are the same code path, and the type rides along on the projectile to
+     * whichever `damageEnemy` / `damagePlayer` call the blast reaches.
+     *
+     * So it hits the player for full (nothing resists poison unless it drank for it) and lands at
+     * 30% on a Brute, which carries a poison tube. Feeding it to the launcher would need an
+     * `_ammoType` on that launcher; today it is a hand throw only.
+     */
+    metadata: {
+      _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE,
+      _throwType: ThrowType.GRENADE, _damageType: DamageType.POISON,
+      // The lingering half of the weapon. Cancelled outright on a poison-resistant target, so a
+      // tube-drinking Brute takes the reduced blast and none of the cloud.
+      _debuff: { type: DebuffType.POISON },
+      attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 15,
+    },
+  },
   [ItemId.GRENADE_LAUNCHER]: {
     id: ItemId.GRENADE_LAUNCHER,
     name: 'M320 Grenade Launcher',
@@ -606,7 +607,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 99, // TODO-DEV-TESTING
-    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 15, _migrationStatus: 'imageCreated' },
+    // `_debuff` is what makes the fire *stick*: every burn tick inside the zone re-applies (and so
+    // refreshes) BURN, and walking out is what finally lets those two seconds run down. The fire
+    // zone itself needs no notion of who has left it.
+    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 15, _debuff: { type: DebuffType.BURN }, _migrationStatus: 'imageCreated' },
   },
   [ItemId.DOOR_KEY]: {
     id: ItemId.DOOR_KEY,
@@ -883,6 +887,42 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     // TODO-HUMAN: replace the placeholder recolor with real hiking backpack art
     metadata: { _rarity: Rarity.RARE, _equipType: EquipType.BACKPACK, inventorySize: 40, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.WINGBULL_DRINK]: {
+    id: ItemId.WINGBULL_DRINK,
+    name: 'Wingbull Drink',
+    description: 'A warm can of energy drink. Doubles your wind and halves what it costs, for half a minute.',
+    sprite: 'wingbull-drink',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    // The first power-up: no heal at all, just the buff. 30s is long enough to cross a chunk at a
+    // sprint and short enough that it's a decision rather than a permanent upgrade.
+    metadata: {
+      _rarity: Rarity.RARE,
+      _buff: { type: BuffType.STAMINA_BOOST, durationSeconds: 30 },
+      _consumeSound: '/sfx/items/bottle-drink.wav',
+    },
+  },
+  [ItemId.POISON_TUBE]: {
+    id: ItemId.POISON_TUBE,
+    name: 'Poison Tube',
+    description: 'A sealed vial of antitoxin. Whatever drinks it shrugs off poison for a while.',
+    sprite: 'poison-tube',
+    // `droppable: false` is doing two jobs: it keeps the tube out of every rarity roll (so it
+    // cannot turn up as loot despite being a normal registry entry) and it means the Brute's
+    // stack is never dropped on death. The enemy carries it to *use*, not to give away.
+    droppable: false,
+    consumable: true,
+    stackable: true,
+    maxStack: 99,
+    // No `_rarity` either, so nothing can reach it through a loot table. Its only source is
+    // `EnemyTypeDef.inventory` — see the Brute in EnemyTypes.ts.
+    metadata: {
+      _buff: { type: BuffType.POISON_RESIST, durationSeconds: 20 },
+      _consumeSound: '/sfx/items/bottle-drink.wav',
+    },
   },
   [ItemId.ASSAULT_PACK]: {
     id: ItemId.ASSAULT_PACK,

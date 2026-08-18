@@ -31,6 +31,10 @@ Start here. Almost every "where do I change X?" question is answered by this tab
 | Dog stats, breeds, AI timings, tamed-dog cap | `src/entities/DogTypes.ts` |
 | Destructible & interactable world objects (crates, doors, signs) | `src/entities/InteractableRegistry.ts` |
 | Shared entity state (position, hitbox, health, AI fields) | `src/entities/Entity.ts` |
+| Stamina: pool size, regen, exhaustion, sprint cost | `src/entities/Stamina.ts` (mechanics) + each type's own config block |
+| Power-up buffs: what each one does, slot count | `src/entities/Buffs.ts` (`BUFF_DEFS`, `MAX_ACTIVE_BUFFS`) |
+| Which item grants which buff, and for how long | that item's `_buff` metadata in `src/entities/ItemRegistry.ts` |
+| What an enemy spawns carrying and can drink | `EnemyTypeDef.inventory` in `src/entities/EnemyTypes.ts` |
 | Collision, line-of-sight, "what is solid here" | `src/components/CollisionWorld.ts` |
 | Key bindings and the `Action` enum | `src/components/Input.ts` |
 | Globals: tile size, zoom, camera, debug overlay, health-bar colors | `src/constants.ts` |
@@ -54,7 +58,7 @@ that file is only for values genuinely shared across domains.
 Every positioned, drawable thing derives from `Entity` (`src/entities/Entity.ts`):
 
 ```
-Entity                  position, hitbox, centerX/Y, bounds, facing, sprite, debug overlays
+Entity                  position, hitbox, centerX/Y, bounds, facing, sprite, debug overlays, stamina
  ├─ CombatEntity        health, takeDamage, hit flash, health bar
  │   ├─ Enemy           (+ AiActor mixin)
  │   └─ Player          position & health proxied to gameStore
@@ -74,6 +78,206 @@ Entity                  position, hitbox, centerX/Y, bounds, facing, sprite, deb
 - **The dog deliberately isn't a `CombatEntity`.** It's invulnerable by design: no health, no
   `takeDamage`, no health bar. Reparenting it under `CombatEntity` is the decision to make
   the dog killable.
+
+---
+
+## Stamina
+
+**One exertion economy, shared by the player, enemies, and the dog.** `StaminaPool`
+(`src/entities/Stamina.ts`) is a pool that drains under effort, refills after a delay, and
+reports `isExhausted` for a beat if it's run to empty. It hangs off **`Entity`**, not
+`CombatEntity` — the dog needs one and has no health, the same orthogonality that makes
+`AiActor` a mixin.
+
+- **`entity.stamina` is `null` unless the type declares a config block.** That's what keeps
+  every stamina check inert for a shambler: no block, no pool, no behaviour change. Adding
+  stamina to a type is a data edit (`EnemyTypeDef.stamina`, `DogTypeDef.stamina`,
+  `PLAYER_STAMINA`), never a code edit.
+- **The pool is absolute points, not a 0..1 fraction.** `max` is per type, so a cost of `30`
+  means the same effort to a boss with 200 and a sprinter with 100. `fraction` is the 0..1
+  view the HUD bars read — both stat cards already render it.
+- **Movement is the baseline drain, and attacking is free.** Walking, chasing, sprinting and
+  dashing cost stamina; a melee swing and a thrown grenade cost nothing. Only a heavy one-off
+  (the Brute's slam) prices itself, via `staminaCost`. So stamina is a movement economy plus a
+  signature-attack budget — never a tax on fighting back.
+- **Three ways to spend, and the distinctions are load-bearing.** `upkeep` is ordinary movement:
+  it holds off the refill but **can never trigger the breather**, because being staggered by
+  walking is absurd and an entity that must keep moving would stagger forever. `drain` is
+  deliberate continuous effort (a sprint frame): takes what it can, clamps at empty, and does
+  stagger. `trySpend` is all-or-nothing (a dash, a slam): refuses unless the whole cost is
+  affordable, so an attack can't commit at 10% and finish at zero.
+- **A spend against an empty pool is a no-op, deliberately.** It takes nothing, so it neither
+  re-triggers the breather nor holds off the refill. Without that, movement continuing at zero
+  would reset the regen delay every frame and nothing could ever recover — a permanent stagger
+  loop. That one rule is what makes it safe for movement to drain at all.
+- **One breather per genuine recovery.** A pool spent as fast as it refills sits at a sliver
+  above zero, and without a latch every sliver emptied would be a fresh stagger — a permanent
+  stutter. `exhaustArmed` re-arms only once the pool passes `EXHAUST_REARM_FRACTION` of max, so
+  an owner who keeps moving on empty simply can't sprint, rather than convulsing.
+- **`update(dt)` runs before the frame's spends**, not after — the regen delay a spend leaves
+  behind is what stops the pool refilling mid-effort. Its `holdExhaustion` argument defers the
+  breather while an action is still in flight (a dash mid-air, an enemy mid-swing), so
+  something already paid for always lands before its owner doubles over.
+- **`StaminaPool` decides nothing about behaviour.** What exhaustion *does* belongs to the
+  owning system, and each one is different: the player is rooted in place (input discarded
+  wholesale), an enemy stands and pants (one conditional wrapping the state-machine switch,
+  with its state left untouched so it resumes), the dog stops for a shorter beat. Same division
+  `AiShared` keeps.
+- **Sustained effort is what actually exhausts; discrete costs merely ration.** A sprint drains
+  to zero and triggers the stagger. An ability cost can't overdraw — `canUseAbility` gates on
+  affordability — so it drops out of `selectAbility` and the type falls back to a cheaper
+  attack. That fallback *is* the buffer between a boss's heavy attacks; leave one attack
+  unpriced (the Brute's swing) or a type can end up with nothing it can afford.
+
+Who has a pool today, and what spends it:
+
+| Entity | Spends on | Where it's tuned |
+|---|---|---|
+| Player | sprinting, dash — **walking is free** | `PLAYER_STAMINA` / `PLAYER_SPRINT` / `PLAYER_DASH_STAMINA_COST` in `PlayerConfig.ts` |
+| Sprinter zombie | chase sprint | its `stamina` + `sprint` blocks in `EnemyTypes.ts` |
+| Brute (boss) | the ground slam only — its fireball and swing are free | `stamina` block + `staminaCost` on the slam |
+| Stray dog | chase sprint | its `stamina` + `sprint` blocks in `DogTypes.ts` |
+
+Only *committed* movement pays: an NPC's chase. Wandering and fleeing are free, or a zombie
+would spend its idle life winded. Set `movementDrainPerSecond: 0` (or omit it) for something
+that must not be priced out of moving — the Brute does, so a minutes-long fight can't pin its
+pool at empty and retire the slam after the first one, and **the player does too, so the bar
+can never take walking away**. The player's `upkeep` call in `PlayerSystem` remains, inert, so
+re-pricing travel stays a one-line data edit.
+
+**Nothing about stamina is persisted.** It's transient by design — every pool starts full on
+load, and it must not be added to `gameStore`'s persisted fields.
+
+---
+
+## Power-Up Buffs
+
+**A buff is a timed multiplier granted by consuming an item, and every part of it is data.**
+`BuffType` + a `BuffDef` in `src/entities/Buffs.ts` says what an effect *does*; an item's
+`_buff` metadata says which effect it grants and for how many seconds. Nothing switches on
+`BuffType` anywhere in the codebase.
+
+- **`entity.buffs` hangs off `Entity`, like `stamina`** — so enemies get buffs for free. It is
+  always present (an empty `BuffSet`), because being buffable needs no per-type opt-in. The
+  player's is the `playerBuffs` module singleton, which is what lets `gameStore`'s stat getters
+  resolve it without importing `Player` (that would close a cycle) — the same shape
+  `PlayerCamouflage` uses.
+- **Effects are resolved on read and composed multiplicatively with gear.** `getPlayerSpeed` and
+  `getEquippedDamage` each multiply in one buff term beside the armor one, so a speed buff stacks
+  on the crocs rather than replacing them. **Never persist a buffed value or mutate
+  `PLAYER_STATS`** — a save would bake it in with no way back.
+- **Stamina is scaled, not rewritten.** `StaminaConfig` is one shared object per entity type, so
+  a stimulant can't edit it. `StaminaPool.setModifiers` applies a ceiling multiplier and a cost
+  multiplier instead, and `pool.max` is a derived getter. Adding a buff to a type is never a
+  `PlayerConfig` edit.
+- **Four slots, and contention resolves in one order** (`BuffSet.apply`): refill a buff of the
+  same type → fill a free slot → replace the one with the least time left. Display is sorted by
+  time remaining ascending, which is the single rule behind "leftmost is about to expire, newest
+  appears on the right".
+- **Timers are `dt`-driven, not wall-clock.** `updatePlayerBuffs` is called only from
+  `PlayerSystem.update`, which runs only in live gameplay — so pausing, opening the inventory, a
+  room transition and build mode all freeze the countdown with no pause flag reaching the buff
+  code. A `Date.now()` deadline could not do this.
+- **The player's buffs persist; an enemy's don't.** `gameStore.activeBuffs` is written on
+  structural change only (apply/refresh/expire — `BuffSet.revision`), never per frame, because the
+  store is IndexedDB. Each record carries its own `elapsed`, so `hydratePlayerBuffs` resumes a
+  buff mid-flight and drops anything already finished.
+- **One consume path.** `consumeInventoryItem` (`src/systems/ItemConsumption.ts`) owns *every*
+  effect of eating something — heal, buff, and whatever comes next — and both surfaces (the HUD
+  slot bar and the inventory grid) call it. They decide only which item and whether they claimed
+  the press. Adding a fifth effect kind is one block there, not two.
+- **One icon renderer.** `src/ui/BuffIcons.ts` + the `.ui-buff*` classes in `ui-styles.ts` are
+  used by both the stat card (`StatHud`, which diffs cells per frame) and the inventory player tab
+  (a static row — correct, since the loop is frozen while it's open).
+
+**Enemies drink their own, and restocking is event-driven — not polled.** `EnemyTypeDef.inventory`
+is what a type spawns carrying. `BuffSet.onExpired` notifies the owner when a buff lapses;
+`createEnemy` wires that to set `enemy.restockPending` and roll a jittered delay
+(`ENEMY_AI_CONFIG.itemUseDelay`), and `EnemySystem.updateItemUse` early-outs on that flag. So a
+fully-buffed enemy does no work at all — nothing asks "am I still buffed?" per frame. One item per
+attempt, so an enemy carrying two stimulants sips them a beat apart; the pass that finds nothing
+usable clears the flag. The Brute carries poison tubes and Wingbull drinks, both unfarmable
+(`droppable: false` / in no loot table).
+
+Not yet built, and each has a comment at its insertion point: **STRENGTH** ships but only affects
+melee (by construction — bullets and explosives don't read the player attack stat). **HEALTH** is
+inert because `maxHealth` is stored rather than resolved on read, so it needs an explicit reclamp on
+apply and on expiry. Armor's `damageReduction` and an all-types DEFENSE buff both belong at
+`damagePlayer` beside the resistance term (below).
+
+---
+
+## Damage-Over-Time Afflictions (Debuffs)
+
+**`Debuffs.ts` is the mirror of `Buffs.ts`, and its counter.** Where a buff is drunk and lasts 30s+,
+an affliction is *inflicted* and lasts 1–3s, billing a little damage every `tickInterval`. **There is
+no cure** — nothing removes one early, which is why it has no cleanse API and why the HUD flashes it
+out instead of showing a countdown ring.
+
+| | Buffs | Debuffs |
+|---|---|---|
+| Source | consuming an item (`_buff`) | being hit by one (`_debuff`) |
+| Effect | multipliers, resistances | damage every tick |
+| HUD | boost row, countdown ring | over the HP bar's top-right, flashes out |
+
+- **No cap, unlike the four buff slots, and none is needed.** `apply` refreshes an affliction of a
+  type already running rather than adding a second, so the set is self-bounding at one record per
+  `DebuffType` — you cannot be burning twice. A cap could only ever refuse a *different* kind of
+  harm, which is the one thing that should always land. Types stack freely (burn + poison + shock),
+  and the HUD row grows leftward from the health bar's end.
+- **`entity.debuffs` sits on `Entity` beside `buffs`**, so anything that can be hit can be afflicted
+  — the molotov and the poison grenade needed no target-specific code. The player's is the
+  `playerDebuffs` singleton, persisted; an enemy's is ephemeral and dies with it.
+- **Resistance blocks an affliction outright** (`applyDebuff` is the single gate) while still only
+  *reducing* direct damage. That asymmetry is deliberate: poison resistance means poison doesn't take
+  hold, so a resistance buff is a real answer to an elemental weapon. A tube-drinking Brute takes the
+  reduced blast of a poison grenade and none of the cloud.
+- **Ticks are ordinary typed damage**, routed back through `damageEnemy` / `damagePlayer` by the
+  owning system — so a burn tick gets the floating number, the blood and the kill path with its loot
+  drop, and can't bypass anything. `DebuffSet` deliberately cannot damage anything itself.
+- **Refresh, not restart, is what makes a lingering hazard work.** Every burn tick inside a molotov
+  re-applies BURN, resetting its duration but *not* its tick cadence — so standing in fire keeps
+  costing you and walking out is what starts the 2s clock. A proximity hazard needs no
+  "am I still inside?" state of its own; that's the seam a future tear-gas cloud drops into.
+- **Persisted so it can't be escaped.** `gameStore.activeDebuffs` mirrors `activeBuffs` (written on
+  change only, resumed from saved progress), because pausing or refreshing must not be a cure.
+- Ticked for the player in `PlayerSystem.update` (via `updatePlayerBuffs`) and per enemy in
+  `EnemySystem.tickDebuffs` — the latter deliberately **ahead of the near-camera cull**, so walking
+  away from something you set on fire doesn't put it out.
+
+`DebuffType.SHOCK` has art and a def but nothing applies it — the electric side is one `_debuff` on
+an item away.
+
+---
+
+## Damage Types & Resistance
+
+**`DamageType` (`src/entities/DamageType.ts`) is a leaf enum, and `PHYSICAL` is the default nothing
+has to declare.** Every gun, blade, grenade, blast and burn is physical without an edit, which is
+what made elemental damage purely additive: a new type is an entry there plus a resistance on some
+buff, and no existing item, ability or damage call site changes.
+
+| Concern | Where |
+|---|---|
+| An item's attacks deal type X | `_damageType` in its `ItemMetadata` |
+| An enemy ability deals type X | `damageType` on the ability (`AbilityBase`) |
+| Resisting type X | `BuffDef.resistances` — e.g. `{ [DamageType.POISON]: 0.7 }` |
+
+- **Resistance is applied at the two damage choke points**, `EnemySystem.damageEnemy` and
+  `damagePlayer`, and *before* the number is logged, flashed or subtracted — so the floating damage
+  number reports what actually landed. `opts.damageType` is how a caller says what kind of hit it is.
+- **A resistance is not a `StatMultiplier`.** That enum scales a stat the entity *has*; this scales
+  damage arriving from elsewhere. Don't try to force one into the other.
+- **Stacked resistances compound as fractions remaining**, never as a sum (0.7 and 0.5 leave 15%
+  getting through), so immunity has to be a deliberate `1.0` rather than an accident of stacking.
+- **A projectile carries its type.** `ThrowableEntity.damageType` is read from the throwing item's
+  `_damageType` (or the ability's), so the blast and every burn tick hand it on. This is why the
+  Poison Grenade is the frag grenade plus exactly one field.
+
+The intended shape of a themed boss falls out of this with no per-boss code: give it poison attacks
+*and* a poison tube in its `inventory`, and it is immune to its own element while the player is not.
+The Brute already demonstrates the defensive half — a poison grenade lands at 30% on it and at full
+damage on the player.
 
 ---
 
@@ -170,6 +374,7 @@ generic rather than a grenade special case:
 | `maxUses` | Finite charges; the ability drops out of selection when spent, falling back to the type's other attacks |
 | `holdAtRange` | The stand-off distance, above |
 | `repositionAfterUse` | A short post-attack shuffle. **Applied by the chase logic, not `executeAbility`** — it's movement, not part of the strike |
+| `staminaCost` | Points spent on use, from the type's pool. **Attacks are free by default** — price only a signature heavy one-off (the Brute's slam); melee and throws pay nothing. Unaffordable → drops out of selection, so keep at least one attack unpriced. See Stamina |
 
 Two conditions can't be expressed as data, and live in `EnemySystem.canUseAbility`: remaining
 charges (state on the enemy) and a throw's clearance (needs `CollisionWorld`). It's passed to

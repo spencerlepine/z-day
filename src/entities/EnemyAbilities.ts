@@ -31,6 +31,7 @@
  * A type that declares no `abilities` gets `defaultMeleeAbility` synthesized from its
  * `stats`, which is exactly the behaviour every enemy had before this file existed.
  */
+import type { DamageType } from './DamageType';
 // Type-only: EnemyTypes imports `AbilityKind` as a value from here, so importing it back as
 // a value would close a runtime cycle.
 import type { EnemyStats } from './EnemyTypes';
@@ -86,8 +87,25 @@ interface AbilityBase {
   id: string;
   /** Max centre-to-centre distance (tiles) at which this ability may be used. */
   rangeTiles: number;
+  /**
+   * The kind of harm this attack deals, so the target's resistances apply — see DamageType.ts.
+   * Omit for physical, which is every attack in the game today.
+   *
+   * This is how a themed boss is built: a sewer dweller declares `DamageType.POISON` on its
+   * attacks and carries a poison tube in its `inventory`, and it is then immune to its own
+   * element while the player is not — with no per-boss immunity code anywhere.
+   */
+  damageType?: DamageType;
   /** Seconds before this ability may be used again. */
   cooldown: number;
+  /**
+   * Seconds after this ability lands before the enemy may use *any* ability, including a
+   * different one. Where `cooldown` paces one attack against itself, this paces the whole
+   * list against each other — without it a boss whose attacks are individually well spaced
+   * still reads as spamming, because a slam coming off cooldown can land half a second after
+   * a grenade. Omit for none (the default, and right for an ordinary enemy with one swing).
+   */
+  recovery?: number;
   /**
    * Seconds of random spread either side of `cooldown`, re-rolled per use. Without it a
    * group of the same enemy type attacks in chorus, since they all cool down at the same
@@ -99,6 +117,24 @@ interface AbilityBase {
    * of selection, so a type with a second attack falls back to it automatically.
    */
   maxUses?: number;
+  /**
+   * Stamina points this attack costs, spent in full at the moment it commits.
+   *
+   * **Free is the default and the norm.** An ordinary swing and a thrown grenade cost nothing —
+   * stamina is for *movement* and the occasional heavy one-off, so it never becomes a tax on
+   * simply fighting back. Price only a signature effort: the Brute's ground slam is the one
+   * ability in the game that pays.
+   *
+   * Where it is set, it is a second limiter orthogonal to `cooldown`, and that is the point: a
+   * cooldown paces one attack against itself, while stamina budgets it against the type's
+   * movement. Like `maxUses`, an unaffordable ability drops out of selection rather than
+   * blocking, so the type falls back to a cheaper attack instead of standing there doing
+   * nothing — which is why at least one attack must stay free.
+   *
+   * Requires the type to declare a `stamina` pool; without one there is nothing to spend and
+   * the cost is ignored.
+   */
+  staminaCost?: number;
   /**
    * If true, the enemy stops closing once inside this ability's range instead of walking
    * into contact — the "holds at throwing range" archetype, expressed as data on the attack
@@ -140,6 +176,19 @@ export interface GroundSmashAbility extends AbilityBase {
   radiusTiles: number;
   /** Shakes the camera on impact. Defaults to true — a smash should be felt. */
   shakesCamera?: boolean;
+  /**
+   * Overrides the shared explosion shake for this smash. Max displacement in world units;
+   * defaults to `CAMERA_SHAKE_INTENSITY`. Distance falloff is applied on top, as for a blast.
+   */
+  shakeIntensity?: number;
+  /** Shake length in seconds. Defaults to `CAMERA_SHAKE_DURATION`. */
+  shakeDuration?: number;
+  /**
+   * How far into the windup the shake fires, as a 0..1 fraction of it. Defaults to 0.5 — the
+   * screen kicks halfway through the animation, where the fist is coming down, rather than on
+   * the damage frame, which reads as a delay. Set 1 to shake exactly on impact.
+   */
+  shakeWindupFraction?: number;
   /** Overrides the type's `attackSound` for this ability. */
   sound?: string;
 }

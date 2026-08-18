@@ -29,15 +29,20 @@
  */
 import { Action, getKeyForAction, Input } from '../components/Input';
 import { debugRuntime } from '../constants';
+import { playerBuffs } from '../entities/Buffs';
+import { playerDebuffs } from '../entities/Debuffs';
 import { EquipType, ITEM_REGISTRY, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/ItemRegistry';
 import { PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../state/gameStore';
+import { consumeInventoryItem } from '../systems/ItemConsumption';
 import { SoundSystem } from '../systems/SoundSystem';
 import { spriteIconHtml } from '../systems/SpriteAtlas';
+import { buffTableHtml, debuffRowHtml } from './BuffIcons';
 import { globalKeyHint, HintSource } from './GlobalKeyHintHUD';
-import { showHealPopup, showWarningPopup } from './HudSlotBar';
+import { showWarningPopup } from './HudSlotBar';
 import { MapMenu } from './MapMenu';
 import { portraitForArmor } from './player-portrait';
+import { UILayer } from './ui-layers';
 import {
   injectSharedUIStyles,
   keycapHtml,
@@ -171,9 +176,6 @@ const RARITY_TEXT_COLORS: Record<string, string> = {
 };
 
 const DEFAULT_RARITY_TEXT_COLOR = UI_THEME.textMuted;
-
-/** Sound used when a consumable declares none of its own. */
-const DEFAULT_CONSUME_SOUND = '/sfx/items/bottle-drink.wav';
 
 /**
  * Which gear slot an item equips into, or null for a weapon-slot item. Gear is marked by
@@ -529,17 +531,10 @@ export class InventoryMenu {
         }
       }
 
+      // Every effect lives in `consumeInventoryItem`, shared with the slot bar's consume press —
+      // this surface only supplies the item and tidies an emptied slot afterwards.
       if (this.input.justPressed(Action.CONSUME) && def?.consumable) {
-        const consumed = state.consumeItem(slot.itemId);
-        if (consumed) {
-          this.soundSystem.play(def.metadata?._consumeSound ?? DEFAULT_CONSUME_SOUND);
-          const healAmount = def.metadata?.healAmount ?? 0;
-          if (healAmount > 0 && gameStore.getState().health < state.maxHealth) {
-            const before = gameStore.getState().health;
-            gameStore.getState().modifyHealth(healAmount);
-            const after = gameStore.getState().health;
-            showHealPopup(after - before);
-          }
+        if (consumeInventoryItem(slot.itemId, this.soundSystem)) {
           this.cleanEquippedSlots();
         }
       }
@@ -751,6 +746,36 @@ export class InventoryMenu {
     };
 
     /*
+     * Active power-ups, below the stat bars: a `BOOSTS` heading on its own line and then a
+     * vertical table (`29s (icon) Stamina Boost`) beneath it, rather than the stat card's bare
+     * icon strip. Same records, same cells, same renderer; the card has no room for names and
+     * this screen was opened to read them.
+     *
+     * A static snapshot, and that is correct rather than a shortcut — opening the inventory
+     * freezes the game loop, which is what ticks the buff timers, so nothing is counting down
+     * while this panel is on screen and there is nothing to animate. The rings show exactly the
+     * time that will still be there on closing.
+     *
+     * The row collapses entirely when nothing is active (unlike the stat card, which reserves its
+     * space because its frame art has a fixed hole for it).
+     */
+    const buffs = playerBuffs.active;
+    const buffsHtml = buffs.length > 0
+      ? `<div class="inv-buffs"><div class="stat-label">Buffs</div>${buffTableHtml(buffs)}</div>`
+      : '';
+
+    /*
+     * Afflictions get a plain strip of tiny icons rather than the buffs' named table: they last a
+     * second or two, so by the time the player has read a name it is over — the icon answers the
+     * only question worth asking ("what is hurting me?"). No flashing here; the loop is frozen while
+     * this panel is up, and a blinking icon on a still screen reads as a fault.
+     */
+    const debuffs = playerDebuffs.active;
+    const debuffsHtml = debuffs.length > 0
+      ? `<div class="inv-debuffs"><div class="stat-label">Status</div>${debuffRowHtml(debuffs)}</div>`
+      : '';
+
+    /*
      * The armor, shoe, and backpack slots sit side by side in the bottom row, mirroring the
      * weapon slot bar on the inventory tab — they are a slot bar, not a stat, so they live
      * outside the stats panel. The shoe slot reuses the armor silhouette for now.
@@ -786,6 +811,8 @@ export class InventoryMenu {
                 ${bar('HP', state.health, healthPct, UI_THEME.health, state.getArmorMultiplier(StatMultiplier.HEALTH))}
                 ${bar('Attack', strength, (strength / STAT_BAR_MAX.strength) * 100, UI_THEME.damage, state.getArmorMultiplier(StatMultiplier.ATTACK))}
                 ${bar('Speed', speed, (speed / STAT_BAR_MAX.speed) * 100, UI_THEME.textAccent, state.getArmorMultiplier(StatMultiplier.SPEED))}
+                ${buffsHtml}
+                ${debuffsHtml}
               </div>
             </div>
             ${gearHints}
@@ -998,7 +1025,7 @@ export class InventoryMenu {
    * line would repeat what the strip already shows.
    */
   private globalHintLines(): string[] {
-    return [`[${getKeyForAction(Action.BACK)}] Close`];
+    return []; // TODO - delete this
   }
 
   /**
@@ -1019,7 +1046,7 @@ export class InventoryMenu {
         position: fixed;
         inset: 0;
         background: rgba(7, 8, 4, 0.9);
-        z-index: 200;
+        z-index: ${UILayer.MENU};
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1352,6 +1379,39 @@ export class InventoryMenu {
         color: var(--ui-text-accent);
         text-transform: uppercase;
         width: 26px;
+      }
+      /*
+       * The active-power-up row, laid out like a stat row (same label column, same top margin) so
+       * it reads as the last line of the stats block rather than as a separate panel. The cells
+       * are the shared .ui-buff component; only their size is set here.
+       */
+      /*
+       * A block, not a row: the BOOSTS heading takes a full line of its own and the table starts
+       * underneath it, both flush to the panel's left edge. The stat rows above put their label in
+       * a fixed 26px column, which is right when a bar has to line up beside it and wrong here —
+       * a table of three columns squeezed into the remaining width would wrap.
+       */
+      .inv-buffs {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        margin-top: 9px;
+        --buff-size: 18px;
+      }
+      /* Deliberately tinier than the buffs: an affliction is a passing state, not a stat. */
+      .inv-debuffs {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        margin-top: 9px;
+        --buff-size: 14px;
+      }
+      /* Full-width heading: overrides the stat rows' 26px label column. */
+      .inv-buffs .stat-label,
+      .inv-debuffs .stat-label {
+        width: 100%;
       }
       /*
        * Sits just above the track, right edges flush. Taken out of flow entirely so it

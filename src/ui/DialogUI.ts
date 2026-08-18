@@ -3,6 +3,7 @@ import { ScreenId } from './ScreenManager';
 import { injectSharedUIStyles } from './ui-styles';
 import type { Screen } from './ScreenManager';
 import { resolveAssetPath } from '../utils/assetPath';
+import { UILayer } from './ui-layers';
 
 /**
  * DialogUI — paginated text overlay for signs and NPC narration.
@@ -111,7 +112,7 @@ export class DialogUI implements Screen {
         bottom: 10%;
         left: 50%;
         transform: translateX(-50%);
-        z-index: 400;
+        z-index: ${UILayer.MODAL};
         display: flex;
         flex-direction: column;
         align-items: center;

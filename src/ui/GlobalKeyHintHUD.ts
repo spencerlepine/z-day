@@ -1,5 +1,6 @@
 import { Action } from '../components/Input';
 import { injectSharedUIStyles, keycapHtml, KeycapPlacement } from './ui-styles';
+import { UILayer } from './ui-layers';
 
 /**
  * GlobalKeyHintHUD — the one key-hint strip, pinned to the bottom-right of the screen.
@@ -134,7 +135,7 @@ function injectStyles() {
       position: fixed;
       right: 12px;
       bottom: 12px;
-      z-index: 900;
+      z-index: ${UILayer.KEY_HINT};
       align-items: center;
       /* Wide enough that two hints read as separate pairs, not one run-on line. */
       gap: 14px;

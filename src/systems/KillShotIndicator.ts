@@ -11,6 +11,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { debugRuntime } from '../constants';
 import { Enemy } from '../entities/Enemy';
+import { player } from '../entities/Player';
 
 /** Hitbox width the reticle geometry is authored against; other sizes scale from it. */
 const BASE_HITBOX_W = 12;
@@ -19,6 +20,15 @@ const RETICLE_COLOR = 0xff2222;
 /** Ring radius in world px — 14px across overall, a touch wider than a 12px hitbox. */
 const OUTER_RADIUS = 7;
 const OUTER_WIDTH = 0.75;
+/** Reticle must never exceed a 16x16px footprint (1 tile), however big its target's hitbox. */
+const MAX_DIAMETER_PX = 13;
+const MAX_SCALE = MAX_DIAMETER_PX / (OUTER_RADIUS * 2);
+/**
+ * How far above its target's own zIndex the reticle sits within the depth-sorted entity
+ * layer — enough to land in front of that one sprite without leapfrogging whatever is
+ * layered in front of it.
+ */
+const TARGET_Z_OFFSET = 1;
 /** Edge ticks run from `TICK_INNER` out to the outer ring, at the four cardinals. */
 const TICK_INNER = 4.5;
 const TICK_WIDTH = 0.75;
@@ -49,7 +59,12 @@ const IDLE_FADE_DURATION = 0.6;
 const OUT_OF_RANGE_FADE_DURATION = 0.25;
 
 export class KillShotIndicator {
-  private worldContainer: Container;
+  /**
+   * The depth-sorted entity layer (`sortableChildren`, zIndex = world Y) that enemy and
+   * player sprites live in — the reticle has to sit in the same layer to be ordered
+   * against them by zIndex rather than by a separate container's own stage depth.
+   */
+  private entityLayer: Container;
   private graphics: Graphics;
   private pulseTimer = 0;
   private currentTargetId: string | null = null;
@@ -60,12 +75,12 @@ export class KillShotIndicator {
   private lastTarget: Enemy | null = null;
   private outOfRangeTimer = 0;
 
-  constructor(worldContainer: Container) {
-    this.worldContainer = worldContainer;
+  constructor(entityLayer: Container) {
+    this.entityLayer = entityLayer;
     this.graphics = new Graphics();
     this.graphics.visible = false;
     this.buildGeometry();
-    worldContainer.addChild(this.graphics);
+    entityLayer.addChild(this.graphics);
   }
 
   /** Draws the static reticle art once, centred on the Graphics' local origin. */
@@ -120,7 +135,7 @@ export class KillShotIndicator {
 
     // A dead or despawned target is removed from the world container, so there's no
     // sprite left to layer against or follow — drop it immediately instead of fading.
-    if (!enemy && tracked.sprite.parent !== this.worldContainer) {
+    if (!enemy && tracked.sprite.parent !== this.entityLayer) {
       this.hide();
       return;
     }
@@ -139,11 +154,11 @@ export class KillShotIndicator {
     if (tracked.id !== this.currentTargetId) {
       this.currentTargetId = tracked.id;
       this.pulseTimer = 0;
-      this.graphics.scale.set(tracked.hitboxW / BASE_HITBOX_W);
+      this.graphics.scale.set(Math.min(tracked.hitboxW / BASE_HITBOX_W, MAX_SCALE));
       debugRuntime.log(`[DEBUG] kill shot target: ${tracked.typeName} (id:${tracked.id})`);
     }
 
-    this.restackAbove(tracked);
+    this.stackAboveTarget(tracked);
 
     this.pulseTimer += dt;
     const wave = (Math.sin(this.pulseTimer * PULSE_SPEED * Math.PI * 2) + 1) / 2;
@@ -161,28 +176,19 @@ export class KillShotIndicator {
   }
 
   /**
-   * Parks the reticle immediately above its target's sprite in the world container's
-   * child order.
+   * Depth-sorts the reticle one step in front of its target within `entityLayer`, and
+   * always in front of the player besides.
    *
-   * The world has no z-sorting — sprites layer purely by child index — so pinning the
-   * reticle to the top would float it over enemies standing in front of the target.
-   * Sitting one slot above the target's own sprite instead means any enemy drawn later
-   * (i.e. spawned after it) occludes the reticle exactly as it occludes the target.
-   *
-   * Cheap to call every frame: it early-outs unless the index actually needs to move.
+   * `entityLayer` is `sortableChildren`, ordering every child by `zIndex` (a world Y
+   * coordinate) each render — so, unlike a plain container, parking the reticle by
+   * child index would be undone the very next frame. Setting its `zIndex` to the
+   * target's own plus a small offset is what actually wins the sort, and clamping it to
+   * be no less than the player's zIndex is what keeps the reticle from being buried
+   * behind the player when the target sits further from the camera.
    */
-  private restackAbove(enemy: Enemy) {
-    const parent = enemy.sprite.parent;
-    if (parent !== this.worldContainer) return;
-
-    const targetIndex = this.worldContainer.getChildIndex(enemy.sprite);
-    const ownIndex = this.worldContainer.getChildIndex(this.graphics);
-    // Removing a child below the target shifts it down one, so account for that when
-    // computing where "just above the target" lands.
-    const desiredIndex = ownIndex < targetIndex ? targetIndex : targetIndex + 1;
-    if (ownIndex === desiredIndex) return;
-
-    this.worldContainer.setChildIndex(this.graphics, desiredIndex);
+  private stackAboveTarget(enemy: Enemy) {
+    if (enemy.sprite.parent !== this.entityLayer) return;
+    this.graphics.zIndex = Math.max(enemy.sprite.zIndex + TARGET_Z_OFFSET, player.y + player.hitboxH + TARGET_Z_OFFSET);
   }
 
   /**

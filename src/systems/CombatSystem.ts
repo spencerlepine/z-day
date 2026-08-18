@@ -134,6 +134,7 @@ export class CombatSystem {
     collisionWorld: CollisionWorld,
     _onPlayerDeath: () => void,
     worldContainer: Container,
+    entityLayer: Container,
   ) {
     this.input = input;
     this.soundSystem = soundSystem;
@@ -145,7 +146,7 @@ export class CombatSystem {
     this.tracerGraphics = new Graphics();
     this.worldContainer.addChild(this.tracerGraphics);
 
-    this.killShotIndicator = new KillShotIndicator(worldContainer);
+    this.killShotIndicator = new KillShotIndicator(entityLayer);
 
     this.debugRangeCircle = new Graphics();
     this.worldContainer.addChild(this.debugRangeCircle);

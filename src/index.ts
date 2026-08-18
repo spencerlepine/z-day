@@ -381,7 +381,7 @@ async function bootGame() {
       dogSystem.spawnForChunk(currentChunk);
       rodentSystem.spawnForChunk(currentChunk);
     }
-  }, worldContainer);
+  }, worldContainer, entityLayer);
   combatSystem.setPlayerSystem(playerSystem);
   combatSystem.setInteractableSystem(interactableSystem);
 

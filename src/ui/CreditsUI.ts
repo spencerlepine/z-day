@@ -70,12 +70,18 @@ export class CreditsUI implements Screen {
         flex-direction: column;
         align-items: center;
         gap: 16px;
+        width: 100%;
+        max-width: 400px;
+        padding: 0 16px;
+        box-sizing: border-box;
       }
       .credits-content p {
         margin: 0;
         font-size: 12px;
         letter-spacing: 1px;
         color: var(--ui-text-secondary);
+        text-align: center;
+        overflow-wrap: break-word;
       }
     `;
     document.head.appendChild(style);

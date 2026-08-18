@@ -93,6 +93,32 @@ Wake up in bunker/cabin in woods?
 - Wall ladder
 - Ladder hole
 
+## Brain Dump
+
+Z-day
+
+
+
+Progression??
+
+3 reference screenshot for UI pages
+
+Effects (sludge bubbling up)
+
+Rock Music for Boss fights
+
+Reference Idea: like in the movie 21 days where the little monkey is sitting in the chair and watching all of these TVs, I could have a cut scene where there’s a zombie strapped out to the chair, watching all of these TVs being trained.
+
+Reference: 2-page DNA research paper!
+
+Say hello to my little friend” (cut scene, achievement, or first time picking up a weapon)
+
+
+
+Loot Issue:
+
+One of the problems that I have unsolved in my game right now is how we manage the supply of items. We need to find the right balance between giving the player and abundance of items and having scarcity so that the player has to strategize and not waste their resources. I’ll need to fine-tune in this game design and do play testing of course for the difficulty. But the open ending part is how we should distribute items in the world currently I have. And loop boxes that the player can open, but these are one time items and you can never open it a second time. This means that the player will have to be very careful and they’ll never really revisit an old part of the map. Once they’ve extracted all the loot and moved on, they’re probably never gonna come back. I had an idea of adding some revisiting gameplay where we might want to return into the hospital and stock up on something like bandages or stock up on ammo before going back into a boss. this will need some good design brainstorming to make sure that it’s fun and playable and it has just the right amount of strategizing.
+
 ## Game Plot Idea
 
 Scientist is learning how to control and train a zombie army! He has become addicted to training them and studying them, making them his pets. He invented a serum/antidote while he was ill turning into a zombie - and it worked and stopped the virus. He was going to be sick for 2-weeks as the virus spread and convertted him, but 1 week in he invented his antidote and took it, and it only had time to reach half of his body. - This scientist was a part of the underground secret government lab experiments. He worked closely on the team, but he wasn't in the room when it went viral. He knew just enough about it to create the antidote.
@@ -124,4 +150,18 @@ That's basically the whole plot and the world ecosystem. It gives an ultimate bo
 Then the main character, a special forces solider that suvrived in his bunker, than was really good at fighting, and knows how to use the weapons. He doesn't really need back-story, he's just the hero.
 
 
+## Game 2 Idea
 
+
+
+GAME 2 Idea:
+
+There’s one plot loop pole where the original KGB spy escaped the base right away and he finds a bunker too. This means that he’s out there wandering and he survived the second human survived.  This could lead into game two where you’re hunting him down.
+
+
+
+The other part that leads the game too, is the zombie revival. This is incomplete, but I’m trying to brainstorm chunks of it. When you defeated the first boss, you cut the brain off which starved off all the zombies in game one area. This means they all converted back to humans. The humans were able to runoff while the other ones were still reviving and survive. This basically tipped the ecosystem where now there’s more live than their own dead. Has displayed to other world countries and cities though. After the virus, all of the zombies congregated to the city. They had enough time instead of starving to make it into the city. That’s where the hoards are. Then, some zombie starve on occasion, but then they immediately die again and get eaten by the zombies because those gearless humans are trying to survive in that concrete jungle. The protagonist in our story now has revived the military town and he has a small community of people behind his back, but the world is still desolate and zombies are rampant in every major city. The wilderness is empty though. we must take our team and go fight the cities one by one. We’d have to strategically kill off all the zombie. This introduces a cool game mechanic in game too with the zombies revive each other. You can kill off the zombie and dismember it enough to stop the virus. But if you starve the zombie and they turn into a human, the other zombies will come chasing. Maybe there’s a small combat system where they keep reviving each other and you gotta be more strategic.
+
+
+
+Game 2 could be exploring a major city, building farms, building traps, big battles, NPC friends to help. Protagonists is the leader of the new clan

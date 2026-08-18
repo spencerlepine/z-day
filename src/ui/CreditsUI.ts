@@ -30,6 +30,7 @@ export class CreditsUI implements Screen {
         <h2 class="ui-heading">Credits</h2>
         <p>(c) Spencer Lepine 2026</p>
         <p>[PLACEHOLDER CC-BY (Attribution)]</p>
+        <p>Rodent sprites by Tuomo Untinen (Reemax) &amp; Jordan Irwin (AntumDeluge), CC BY 3.0</p>
         <div class="ui-menu">
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
         </div>

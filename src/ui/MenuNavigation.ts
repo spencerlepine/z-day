@@ -115,7 +115,14 @@ export class MenuNavigation {
    */
   private step(delta: number) {
     if (this.buttons.length === 0) return;
-    this.cursor = (this.cursor + delta + this.buttons.length) % this.buttons.length;
+    let nextCursor = this.cursor;
+    for (let i = 0; i < this.buttons.length; i++) {
+      nextCursor = (nextCursor + delta + this.buttons.length) % this.buttons.length;
+      if (!(this.buttons[nextCursor] as HTMLButtonElement).disabled) {
+        this.cursor = nextCursor;
+        break;
+      }
+    }
     this.updateHighlight();
   }
 

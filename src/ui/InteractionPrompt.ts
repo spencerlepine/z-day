@@ -16,7 +16,7 @@
  */
 import { Action } from '../components/Input';
 import { TAME_HINT_LABEL } from '../entities/DogTypes';
-import { ITEM_REGISTRY } from '../entities/ItemRegistry';
+import { EquipType, ITEM_REGISTRY } from '../entities/ItemRegistry';
 import { DogSystem } from '../systems/DogSystem';
 import { InteractableSystem } from '../systems/InteractableSystem';
 import { ItemSystem } from '../systems/ItemSystem';
@@ -29,6 +29,17 @@ const BUILD_MODE_HINTS: KeyHint[] = [
   { action: Action.ATTACK, label: 'Place/Pickup' },
   { action: Action.MISC, label: 'Exit' },
 ];
+
+export function getLootPromptLabel(itemId: string): string {
+  const def = ITEM_REGISTRY[itemId];
+  if (!def) return itemId;
+
+  const metadata = def.metadata;
+  if (metadata?._equipType === EquipType.BACKPACK && metadata.inventorySize !== undefined) {
+    return `${def.name} [${metadata.inventorySize}]`;
+  }
+  return def.name;
+}
 
 export class InteractionPromptDriver {
   private autoEquipItemId: string | null = null;
@@ -102,10 +113,9 @@ export class InteractionPromptDriver {
     // Loot names itself: the tooltip replaced the separate floating label that used to do it.
     const loot = this.itemSystem.getPickupTarget();
     if (loot) {
-      const def = ITEM_REGISTRY[loot.itemId];
       return {
         action: Action.CONSUME,
-        label: def?.name ?? loot.itemId,
+        label: getLootPromptLabel(loot.itemId),
         anchor: () => loot.tooltipAnchor(),
       };
     }

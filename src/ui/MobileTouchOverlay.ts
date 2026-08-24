@@ -16,6 +16,7 @@
  * Only installed on mobile user agents; desktop gets nothing.
  */
 import { Action, getKeyCodeForAction, getKeyForAction, onInputSourceChange } from '../components/Input';
+import { gameStore, OnScreenControlsMode } from '../state/gameStore';
 import { UI_BG_TILE, UI_BG_TILE_PROPS, UI_THEME } from './ui-styles';
 import { UILayer } from './ui-layers';
 
@@ -477,12 +478,33 @@ function applyCanvasLayout(): void {
 
 /** Installs the touch overlay on mobile devices and rebuilds it on orientation change. */
 export function initMobileTouchOverlay(): void {
-  if (!isMobile()) return;
+  const shouldShow = () => {
+    const mode = gameStore.getState().onScreenControls;
+    return mode !== OnScreenControlsMode.OFF
+      && (mode === OnScreenControlsMode.ON || isMobile());
+  };
 
-  applyCanvasLayout();
+  let overlay: HTMLElement | null = null;
+  if (shouldShow()) {
+    applyCanvasLayout();
+    overlay = isLandscape() ? buildLandscapeOverlay() : buildPortraitOverlay();
+    document.body.appendChild(overlay);
+  }
 
-  let overlay = isLandscape() ? buildLandscapeOverlay() : buildPortraitOverlay();
-  document.body.appendChild(overlay);
+  const unsubSettings = gameStore.subscribe((state, previousState) => {
+    if (state.onScreenControls === previousState.onScreenControls) return;
+    if (shouldShow()) {
+      if (!overlay || !document.body.contains(overlay)) {
+        applyCanvasLayout();
+        overlay = isLandscape() ? buildLandscapeOverlay() : buildPortraitOverlay();
+        document.body.appendChild(overlay);
+      }
+    } else {
+      overlay?.remove();
+      overlay = null;
+      document.getElementById('game-container')?.style.removeProperty('height');
+    }
+  });
 
   let lastLandscape = isLandscape();
   let resizing = false;
@@ -491,10 +513,11 @@ export function initMobileTouchOverlay(): void {
     if (resizing) return;
     const nowLandscape = isLandscape();
     if (nowLandscape === lastLandscape) return;
+    if (!shouldShow()) return;
     lastLandscape = nowLandscape;
     resizing = true;
 
-    overlay.remove();
+    overlay?.remove();
     applyCanvasLayout();
     overlay = nowLandscape ? buildLandscapeOverlay() : buildPortraitOverlay();
     document.body.appendChild(overlay);
@@ -505,8 +528,11 @@ export function initMobileTouchOverlay(): void {
   // A controller connected alongside a touch device changes every button letter, so rebuild
   // in place rather than leaving keyboard letters on screen.
   onInputSourceChange(() => {
-    overlay.remove();
+    if (!shouldShow()) return;
+    overlay?.remove();
     overlay = isLandscape() ? buildLandscapeOverlay() : buildPortraitOverlay();
     document.body.appendChild(overlay);
   });
+
+  window.addEventListener('pagehide', unsubSettings, { once: true });
 }

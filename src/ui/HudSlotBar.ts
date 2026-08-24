@@ -72,6 +72,7 @@ let combatStateProvider: (() => boolean) | null = null;
 /** Wires the combat check used to suppress warnings mid-fight. Called once from `index.ts`. */
 export function setWarningPopupCombatProvider(provider: () => boolean) {
   combatStateProvider = provider;
+  worldTooltipSystem.setCombatStateProvider(provider);
 }
 
 /**
@@ -110,6 +111,7 @@ if (!document.getElementById('heal-float-style')) {
 const FRAME_SRC = '/sprites/ui/slot-bar-hud-frame.png';
 const FRAME_SLICE_PX = 40;
 const FRAME_BORDER_PX = 7;
+const BACKPACK_ICON_SRC = '/sprites/ui/backpack-icon.png';
 
 /** Gap between the frame's inner edge and the slot cells, matching the source mockup's inset. */
 const FRAME_PADDING_PX = 5;
@@ -162,6 +164,22 @@ export class HudSlotBar {
         #hud-slot-bar .hud-slot-row {
           display: flex;
           gap: 4px;
+        }
+        #hud-slot-bar .inventory-control {
+          position: absolute;
+          right: calc(100% + 8px);
+          top: ${FRAME_PADDING_PX}px;
+          width: 40px;
+          height: 40px;
+          display: grid;
+          place-items: center;
+          image-rendering: pixelated;
+        }
+        #hud-slot-bar .inventory-control img {
+          width: 32px;
+          height: 32px;
+          object-fit: contain;
+          image-rendering: pixelated;
         }
         .hud-slot {
           width: 40px;
@@ -234,7 +252,7 @@ export class HudSlotBar {
          * (bottom-right). Round, so it reads as a distinct badge from the
          * chamfered-square menu keycap.
          */
-        .hud-slot .action-key {
+        .action-key {
           position: absolute;
           top: -4px;
           right: -4px;
@@ -253,8 +271,22 @@ export class HudSlotBar {
           line-height: 1;
           text-transform: uppercase;
         }
+        #hud-slot-bar .inventory-control .action-key {
+          top: auto;
+          right: auto;
+          bottom: -4px;
+          left: -4px;
+        }
       </style>
     `;
+
+    const inventoryControl = document.createElement('div');
+    inventoryControl.className = 'inventory-control';
+    inventoryControl.innerHTML = `
+      <img src="${resolveAssetPath(BACKPACK_ICON_SRC)}" alt="Inventory">
+      <span class="action-key">${getKeyForAction(Action.INVENTORY_OPEN)}</span>
+    `;
+    this.container.appendChild(inventoryControl);
 
     this.row = document.createElement('div');
     this.row.className = 'hud-slot-row';

@@ -553,9 +553,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     boss: {
       autoHealPerSecond: 4,
-      // TODO-HUMAN-ADD-SFX: a stand-in. This is the interior ambience, not a boss battle
-      // track — it is here so the priority override is wired and audible, not because it fits.
-      music: '/sfx/ambient/music/indoor-warehouse.mp3',
+      music: '/sfx/music/001_David J. Barrios - _Venciendo nuestros miedos_ (Black Metal_Melodic Metal).mp3',
       hideHealthBarPopup: true,
     },
     abilities: [

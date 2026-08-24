@@ -47,12 +47,15 @@ const DAMAGE_TICK_INTERVAL = 1.0;
 const HIGHLIGHT_COLORS = {
   pickup: 0xffff00,
   valid: 0x00ff00,
-  blocked: 0xff0000,
+  blocked: 0xcc3a3a,
 };
 
 const HIGHLIGHT_FILL_ALPHA = 0.3;
 const HIGHLIGHT_STROKE_ALPHA = 0.7;
-const HIGHLIGHT_STROKE_WIDTH = 0.5;
+const HIGHLIGHT_STROKE_WIDTH = 1;
+const HIGHLIGHT_X_STROKE_WIDTH = 2;
+const HIGHLIGHT_SIZE = 14;
+const HIGHLIGHT_OFFSET = (TILE_SIZE - HIGHLIGHT_SIZE) / 2;
 
 /** Inset (px) of the "blocked" X mark from the highlighted tile's edges. */
 const BLOCKED_MARK_INSET = 3;
@@ -120,6 +123,7 @@ export class PlacingSystem {
 
     this.highlight = new Graphics();
     this.highlight.visible = false;
+    this.highlight.roundPixels = true;
 
     this.debugGraphics = new Graphics();
     this.worldContainer.addChild(this.debugGraphics);
@@ -360,9 +364,10 @@ export class PlacingSystem {
     if (!this.hasPlaceableEquipped() && !this.hasRetrievableInRange()) return false;
     if (this.interactableSystem.getPlayerProximityHint()) return false;
 
-    // Refused while zombies are on the player. No warning: the slot badge already implies
-    // the press exists, and this fires on every attempt for as long as the fight lasts.
-    if (this.enemySystem?.isInCombat()) return true;
+    if (this.enemySystem?.isInCombat()) {
+      showWarningPopup("Can't build in combat.", { hideWhileInCombat: false });
+      return true;
+    }
 
     this.enterPlacingMode();
     return true;
@@ -649,15 +654,19 @@ export class PlacingSystem {
         ? HIGHLIGHT_COLORS.valid
         : HIGHLIGHT_COLORS.blocked;
 
-    this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE).fill({ color, alpha: HIGHLIGHT_FILL_ALPHA });
-    this.highlight.rect(0, 0, TILE_SIZE, TILE_SIZE)
+    const x = HIGHLIGHT_OFFSET;
+    const y = HIGHLIGHT_OFFSET;
+    const size = HIGHLIGHT_SIZE;
+
+    this.highlight.rect(x, y, size, size).fill({ color, alpha: HIGHLIGHT_FILL_ALPHA });
+    this.highlight.rect(x, y, size, size)
       .stroke({ color, width: HIGHLIGHT_STROKE_WIDTH, alpha: HIGHLIGHT_STROKE_ALPHA });
 
     if (!canRetrieve && !valid) {
       const near = BLOCKED_MARK_INSET;
-      const far = TILE_SIZE - BLOCKED_MARK_INSET;
-      this.highlight.moveTo(near, near).lineTo(far, far).stroke({ color, width: HIGHLIGHT_STROKE_WIDTH });
-      this.highlight.moveTo(far, near).lineTo(near, far).stroke({ color, width: HIGHLIGHT_STROKE_WIDTH });
+      const far = size - BLOCKED_MARK_INSET;
+      this.highlight.moveTo(x + near, y + near).lineTo(x + far, y + far).stroke({ color, width: HIGHLIGHT_X_STROKE_WIDTH });
+      this.highlight.moveTo(x + far, y + near).lineTo(x + near, y + far).stroke({ color, width: HIGHLIGHT_X_STROKE_WIDTH });
     }
 
     this.highlight.x = tileX * TILE_SIZE;

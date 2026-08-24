@@ -502,6 +502,12 @@ const CONFIG = {
     0: { type: 'brute', offsetX: 8, offsetY: -6 },
   },
 
+  // Optional cutscenes keyed by overworld map index. The scene plays once when that map is
+  // entered, before its location card appears.
+  cutscenes: {
+    0: 'intro',
+  },
+
   // Rings (in tiles) searched outward from a boss's requested tile for a valid placement.
   bossPlacementSearchRadius: 12,
 
@@ -1131,7 +1137,7 @@ function pruneWallStubs(structureLayer, width, height) {
     inBounds(x, y, width, height) && structureLayer[idx(x, y, width)] === PERIMETER_MARK;
 
   let removed = 0;
-  for (;;) {
+  for (; ;) {
     const doomed = [];
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
@@ -1246,7 +1252,7 @@ function thinWallBlocks(structureLayer, width, height, requireConnected = false)
           const i = idx(cx, cy, width);
           structureLayer[i] = 0;
           if (isRingClosed(structureLayer, width, height)
-              && (!requireConnected || keepsRingConnected(cx, cy))) {
+            && (!requireConnected || keepsRingConnected(cx, cy))) {
             thinned++;
             changed = true;
             break;
@@ -2301,7 +2307,7 @@ function placeWallCompounds(structureLayer, width, height, occupancy, interior) 
       // The footprint plus its spacing ring must all be free interior floor, so a compound
       // can never overlap a building, sit in water, or share a wall with another compound.
       if (!footprintInside(interior, width, height, ox - spacing, oy - spacing,
-                           cw + spacing * 2, ch + spacing * 2)) continue;
+        cw + spacing * 2, ch + spacing * 2)) continue;
 
       let fits = true;
       for (let x = ox - spacing; x < ox + cw + spacing && fits; x++) {
@@ -2333,7 +2339,7 @@ function placeWallCompounds(structureLayer, width, height, occupancy, interior) 
  */
 function stampWallCompound(structureLayer, width, occupancy, ox, oy, cw, ch) {
   const { gapCounts, gapCountWeights, gapLength, cornerClearance,
-          cornerCutChance, cornerCut, cornerRounding } = CONFIG.wallCompounds;
+    cornerCutChance, cornerCut, cornerRounding } = CONFIG.wallCompounds;
 
   // 1. Footprint. A full rectangle, optionally with one corner squared off — the only large
   //    irregularity allowed, since a property boundary stays rectilinear.
@@ -2356,8 +2362,8 @@ function stampWallCompound(structureLayer, width, occupancy, ox, oy, cw, ch) {
   if (rng() < cornerCutChance) {
     // Bounded so the cut can never eat a whole side and leave an L of wall.
     notchCorner(Math.min(randInt(cornerCut.min, cornerCut.max), cw - cornerClearance - 2),
-                Math.min(randInt(cornerCut.min, cornerCut.max), ch - cornerClearance - 2),
-                cutEast, cutSouth);
+      Math.min(randInt(cornerCut.min, cornerCut.max), ch - cornerClearance - 2),
+      cutEast, cutSouth);
   }
 
   // Corner rounding. Four perfectly square corners on every compound looks stamped, so a
@@ -2515,7 +2521,7 @@ function placeBuildings(structureLayer, width, height, occupancy, interior) {
       // The footprint plus its spacing ring must all be free interior floor, so a
       // building can never seal a corridor, overlap water or swallow a container.
       if (!footprintInside(interior, width, height, bx - spacing, by - spacing,
-                           side + spacing * 2, side + spacing * 2)) continue;
+        side + spacing * 2, side + spacing * 2)) continue;
 
       let fits = true;
       for (let x = bx - spacing; x < bx + side + spacing && fits; x++) {
@@ -3281,6 +3287,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     // Omitted entirely on the maps with no boss, so the field's absence stays the default —
     // the same sparse convention the persisted world-object state follows.
     ...(boss ? { boss } : {}),
+    ...(CONFIG.cutscenes[roomIdx] ? { cutscene: CONFIG.cutscenes[roomIdx] } : {}),
     ambientMusic: CONFIG.ambientMusic,
     ambientSounds: CONFIG.ambientSounds,
   };

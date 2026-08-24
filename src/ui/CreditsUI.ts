@@ -3,11 +3,17 @@ import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
 import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
 import { UILayer } from './ui-layers';
+import { GAME_VERSION } from '../constants';
 
 /**
  * CreditsUI — static attribution text. Same panel/background treatment as SaveDataUI.
  *
- * Reached only from the settings screen, so Back returns there rather than to the title.
+ * Reached from the title screen, so Back returns there.
+ * 
+ * Licenses:
+  ----
+  CC0 (Public Domain): You can use, change, and sell these assets without any credit or money paid.
+  CC-BY (Attribution): You can use and sell these assets, but you must write the creator's name in your game credits.
  */
 
 export class CreditsUI implements Screen {
@@ -30,9 +36,10 @@ export class CreditsUI implements Screen {
     this.overlay.innerHTML = `
       <div class="credits-content">
         <h2 class="ui-heading">Credits</h2>
+        <p class="credits-version">${GAME_VERSION}</p>
         <p>(c) Spencer Lepine 2026</p>
-        <p>[PLACEHOLDER CC-BY (Attribution)]</p>
-        <p>Rodent sprites by Tuomo Untinen (Reemax) &amp; Jordan Irwin (AntumDeluge), CC BY 3.0</p>
+        <p>"Venciendo nuestros miedos" (Black Metal/Melodic Metal) by David J. Barrios, Free Music Archive, CC BY</p>
+        <p>Rodent sprites by Tuomo Untinen (Reemax) & Jordan Irwin (AntumDeluge), CC BY 3.0</p>
         <div class="ui-menu">
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
         </div>
@@ -43,7 +50,7 @@ export class CreditsUI implements Screen {
   }
 
   private goBack() {
-    screenManager.switchTo(ScreenId.SETTINGS);
+    screenManager.switchTo(ScreenId.TITLE);
   }
 
   show() {
@@ -86,6 +93,11 @@ export class CreditsUI implements Screen {
         color: var(--ui-text-secondary);
         text-align: center;
         overflow-wrap: break-word;
+      }
+      .credits-version {
+        margin-top: -8px !important;
+        font-size: 10px !important;
+        color: var(--ui-text-muted) !important;
       }
     `;
     document.head.appendChild(style);

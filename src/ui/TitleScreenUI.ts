@@ -9,7 +9,7 @@ import { injectSharedUIStyles, menuEntryHtml, UI_THEME } from './ui-styles';
 /**
  * TitleScreenUI — the game's entry screen.
  *
- * The first button reads "Play" when a save exists and "New Game" when it doesn't,
+ * The first button reads "Play" when a save exists and "New Mission" when it doesn't,
  * which is why the screen re-renders on every show() rather than once at construction.
  */
 
@@ -67,6 +67,7 @@ export class TitleScreenUI implements Screen {
           ${entry('play', playLabel)}
           ${entry('load', 'Save Data')}
           ${entry('guide', 'How to Play')}
+          ${entry('credits', 'Credits')}
           ${entry('settings', 'Settings')}
         </div>
         <span class="title-version">${GAME_VERSION}</span>
@@ -86,6 +87,9 @@ export class TitleScreenUI implements Screen {
           case 'guide':
             // GuideUI's Back defaults to the title screen, so no setOnBack is needed here.
             screenManager.switchTo(ScreenId.GUIDE);
+            break;
+          case 'credits':
+            screenManager.switchTo(ScreenId.CREDITS);
             break;
           case 'settings':
             screenManager.switchTo(ScreenId.SETTINGS);
@@ -111,7 +115,7 @@ export class TitleScreenUI implements Screen {
          part of the background that has scrolled off-screen. (auto 100% above keeps the
          source aspect ratio and anchors the survivor to the left edge.) */
       .title-panel {
-        margin-left: auto;
+        margin: 0 auto;
         width: max(50vw, 200px);
         box-sizing: border-box;
         padding: clamp(16px, 4vh, 40px) clamp(20px, 3vw, 32px);

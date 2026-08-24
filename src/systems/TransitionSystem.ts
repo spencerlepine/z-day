@@ -9,11 +9,13 @@
 import { Difficulty } from '../entities/EnemyTypes';
 import { DIFFICULTY_COLORS } from '../ui/MapData';
 import { UILayer } from '../ui/ui-layers';
+import type { StorySceneId } from '../entities/StoryScenes';
 
 /** Details of the newly loaded map, shown on the transition card. */
 interface TransitionInfo {
   name?: string;
   difficulty?: Difficulty;
+  cutscene?: StorySceneId;
 }
 
 /** Milliseconds for the fade-out and fade-in halves of a transition. */
@@ -91,6 +93,7 @@ export class TransitionSystem {
     destination: string,
     cleanup: () => void,
     load: (mapId: string) => Promise<TransitionInfo | undefined>,
+    beforeLabel?: (info: TransitionInfo | undefined) => Promise<void>,
   ): Promise<void> {
     if (this._transitioning) return;
     this._transitioning = true;
@@ -109,6 +112,13 @@ export class TransitionSystem {
     // the new map's walls popping in a frame or two into the fade.
     await this.waitFrames(SETTLE_FRAMES);
 
+    // The fade is above story UI, so lower it before opening the cutscene. Keep the transition
+    // gate released while the story is paging so the game loop can drive its input.
+    this.overlay.style.opacity = '0';
+    this._transitioning = false;
+    if (beforeLabel) await this.wait(FADE_MS);
+    if (beforeLabel) await beforeLabel(info);
+
     // Build label from loaded chunk data
     const name = info?.name ?? destination;
     const dangerLabel = info?.difficulty ? DANGER_LABELS[info.difficulty] : 'unknown';
@@ -121,9 +131,6 @@ export class TransitionSystem {
 
     this.overlay.style.opacity = '0';
     await this.wait(FADE_MS);
-
-    // Gameplay is visible again — release input immediately.
-    this._transitioning = false;
 
     // The card lingers over live gameplay, then fades out. Deliberately un-awaited so
     // it does not hold up player control.

@@ -1,7 +1,7 @@
 import { Howler } from 'howler';
 import { onInputSourceChange } from '../components/Input';
-import { debugRuntime, setScreenShakeEnabled } from '../constants';
-import { gameStore } from '../state/gameStore';
+import { setScreenShakeEnabled } from '../constants';
+import { gameStore, OnScreenControlsMode } from '../state/gameStore';
 import { MenuNavigation } from './MenuNavigation';
 import type { Screen } from './ScreenManager';
 import { ScreenId, screenManager } from './ScreenManager';
@@ -9,7 +9,7 @@ import { UILayer } from './ui-layers';
 import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from './ui-styles';
 
 /**
- * SettingsUI — global options (volume, screen shake, debug overlay).
+ * SettingsUI — global options (master volume, music, screen shake, language).
  *
  * Reachable from both the title screen and (via setOnBack) the pause menu, so the back
  * action is injected rather than hardcoded.
@@ -77,19 +77,39 @@ export class SettingsUI implements Screen {
   }
 
   private render() {
-    const { masterVolume, screenShake, debugOverlay } = gameStore.getState();
+    const { masterVolume, musicEnabled, screenShake, onScreenControls } = gameStore.getState();
     const pct = Math.round(masterVolume * 100);
     const volumeAtMin = masterVolume <= 0;
     const volumeAtMax = masterVolume >= 1;
+    const musicRow = `
+      <div class="ui-settings-row">
+        <span class="ui-settings-row__label">Music</span>
+        <div class="ui-settings-row__controls">
+          <button class="ui-btn ui-btn--mini ui-settings-toggle ${musicEnabled ? 'on' : ''}" data-action="music-toggle">${musicEnabled ? 'ON' : 'OFF'}</button>
+        </div>
+      </div>`;
     const shakeRow = `
       <div class="ui-settings-row">
         <span class="ui-settings-row__label">Screen Shake</span>
-        <button class="ui-btn ui-btn--mini ${screenShake ? 'on' : ''}" data-action="shake-toggle">${screenShake ? 'ON' : 'OFF'}</button>
+        <div class="ui-settings-row__controls">
+          <button class="ui-btn ui-btn--mini ui-settings-toggle ${screenShake ? 'on' : ''}" data-action="shake-toggle">${screenShake ? 'ON' : 'OFF'}</button>
+        </div>
       </div>`;
-    const debugRow = `
+    const languageRow = `
       <div class="ui-settings-row">
-        <span class="ui-settings-row__label">Debug Mode</span>
-        <button class="ui-btn ui-btn--mini ${debugOverlay ? 'on' : ''}" data-action="debug-toggle">${debugOverlay ? 'ON' : 'OFF'}</button>
+        <span class="ui-settings-row__label">Language</span>
+        <div class="ui-settings-row__controls">
+          <button class="ui-btn ui-btn--mini ui-settings-toggle ui-btn--disabled" data-action="language" disabled aria-disabled="true">En</button>
+        </div>
+      </div>`;
+    const controlsRow = `
+      <div class="ui-settings-row">
+        <span class="ui-settings-row__label">On-screen Controls</span>
+        <div class="ui-settings-row__controls ui-settings-row__choices" role="radiogroup" aria-label="On-screen Controls">
+          ${[OnScreenControlsMode.OFF, OnScreenControlsMode.AUTO, OnScreenControlsMode.ON].map((mode) => `
+            <button class="ui-btn ui-btn--mini ui-settings-choice ${onScreenControls === mode ? 'on' : ''}" data-action="controls-mode" data-mode="${mode}" role="radio" aria-checked="${onScreenControls === mode}">${mode.toUpperCase()}</button>
+          `).join('')}
+        </div>
       </div>`;
 
     this.overlay.innerHTML = `
@@ -99,14 +119,17 @@ export class SettingsUI implements Screen {
           <div class="ui-volume-row">
             <div class="ui-settings-row">
               <span class="ui-settings-row__label">Volume</span>
-              <button class="ui-btn ui-btn--mini ${volumeAtMin ? DISABLED_CLASS : ''}" data-action="vol-down">-</button>
-              <button class="ui-btn ui-btn--mini ${volumeAtMax ? DISABLED_CLASS : ''}" data-action="vol-up">+</button>
+              <div class="ui-settings-row__controls">
+                <button class="ui-btn ui-btn--mini ${volumeAtMin ? DISABLED_CLASS : ''}" data-action="vol-down"${volumeAtMin ? ' disabled' : ''}>-</button>
+                <button class="ui-btn ui-btn--mini ${volumeAtMax ? DISABLED_CLASS : ''}" data-action="vol-up"${volumeAtMax ? ' disabled' : ''}>+</button>
+                <span class="ui-settings-row__value">${pct}%</span>
+              </div>
             </div>
-            <span class="ui-settings-row__value">${pct}%</span>
           </div>
+          ${musicRow}
           ${shakeRow}
-          ${debugRow}
-          ${menuEntryHtml({ label: 'Credits', data: { action: 'credits' } })}
+          ${controlsRow}
+          ${languageRow}
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
         </div>
       </div>
@@ -115,13 +138,14 @@ export class SettingsUI implements Screen {
     this.overlay.querySelectorAll('.ui-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const action = (e.currentTarget as HTMLElement).dataset.action;
-        const { setMasterVolume, setScreenShake, setDebugOverlay } = gameStore.getState();
+        const { setMasterVolume, setMusicEnabled, setScreenShake, setOnScreenControls } = gameStore.getState();
         switch (action) {
           case 'vol-up': {
             const next = Math.min(1.0, gameStore.getState().masterVolume + 0.1);
             setMasterVolume(next);
             Howler.volume(next);
             this.updateVolumeDisplay();
+            this.refreshNav();
             break;
           }
           case 'vol-down': {
@@ -129,6 +153,15 @@ export class SettingsUI implements Screen {
             setMasterVolume(next);
             Howler.volume(next);
             this.updateVolumeDisplay();
+            this.refreshNav();
+            break;
+          }
+          case 'music-toggle': {
+            const next = !gameStore.getState().musicEnabled;
+            setMusicEnabled(next);
+            const pip = e.currentTarget as HTMLElement;
+            pip.textContent = next ? 'ON' : 'OFF';
+            pip.classList.toggle('on', next);
             break;
           }
           case 'shake-toggle': {
@@ -140,21 +173,13 @@ export class SettingsUI implements Screen {
             pip.classList.toggle('on', next);
             break;
           }
-          case 'debug-toggle': {
-            const next = !gameStore.getState().debugOverlay;
-            setDebugOverlay(next);
-            // Single entry point — setOverlay flips visibility and fires the redraw
-            // subscribers every debug overlay owner registers.
-            debugRuntime.setOverlay(next);
-            const pip = e.currentTarget as HTMLElement;
-            pip.textContent = next ? 'ON' : 'OFF';
-            pip.classList.toggle('on', next);
+          case 'controls-mode': {
+            const mode = (e.currentTarget as HTMLElement).dataset.mode as OnScreenControlsMode;
+            setOnScreenControls(mode);
+            this.render();
+            this.attachNav(this.nav.getCursor());
             break;
           }
-          case 'credits':
-            // CreditsUI's Back returns here, so no back target has to be injected.
-            screenManager.switchTo(ScreenId.CREDITS);
-            break;
           case 'back':
             if (this.onBack) {
               this.onBack();
@@ -171,18 +196,23 @@ export class SettingsUI implements Screen {
    * Repaints the percentage and, with it, the two steppers' availability — the volume is
    * clamped to 0…1, so at either end one of them is a no-op and must stop looking live.
    *
-   * Only the class is applied, never the `disabled` attribute: `MenuNavigation` captures its
-   * entries at attach time, so disabling one of these mid-screen would leave the cursor able
-   * to land on a button whose click event the attribute then swallows. The class alone makes
-   * the state legible, and the handler's own `Math.min`/`Math.max` already makes the press
-   * harmless.
+  * Keep both the visual state and native button state in sync. The native attribute removes
+  * an unavailable stepper from the browser's Tab order.
    */
   private updateVolumeDisplay() {
     const volume = gameStore.getState().masterVolume;
     const el = this.overlay.querySelector('.ui-settings-row__value');
     if (el) el.textContent = `${Math.round(volume * 100)}%`;
-    this.overlay.querySelector('[data-action="vol-down"]')?.classList.toggle(DISABLED_CLASS, volume <= 0);
-    this.overlay.querySelector('[data-action="vol-up"]')?.classList.toggle(DISABLED_CLASS, volume >= 1);
+    const volumeDown = this.overlay.querySelector('[data-action="vol-down"]') as HTMLButtonElement | null;
+    const volumeUp = this.overlay.querySelector('[data-action="vol-up"]') as HTMLButtonElement | null;
+    volumeDown?.classList.toggle(DISABLED_CLASS, volume <= 0);
+    volumeDown?.toggleAttribute('disabled', volume <= 0);
+    volumeUp?.classList.toggle(DISABLED_CLASS, volume >= 1);
+    volumeUp?.toggleAttribute('disabled', volume >= 1);
+  }
+
+  private refreshNav() {
+    this.attachNav(this.nav.getCursor());
   }
 
   private injectStyles() {
@@ -203,6 +233,38 @@ export class SettingsUI implements Screen {
         flex-direction: column;
         align-items: center;
         gap: 24px;
+      }
+      .settings-content .ui-menu {
+        max-width: min(92vw, 420px);
+      }
+      .ui-settings-row {
+        width: min(100%, 420px);
+      }
+      .ui-settings-row__controls {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px;
+        min-height: 42px;
+        padding: 6px;
+        background: var(--ui-button-bg);
+        border: 2px solid var(--ui-border-dark);
+        box-shadow:
+          inset 0 0 0 1px var(--ui-border),
+          inset 0 1px 0 var(--ui-border-highlight);
+        clip-path: polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px));
+      }
+      .ui-settings-toggle {
+        width: clamp(42px, 12vw, 48px);
+      }
+      .ui-settings-choice {
+        width: clamp(38px, 12vw, 52px);
+      }
+      .ui-settings-row__choices {
+        flex-shrink: 0;
+      }
+      .ui-settings-row__value {
+        min-width: 42px;
       }
     `;
     document.head.appendChild(style);

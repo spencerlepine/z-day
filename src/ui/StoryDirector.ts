@@ -32,6 +32,7 @@ export class StoryDirector {
    * design, since a sign is re-readable. Cleared as soon as it is spent.
    */
   private activeSceneId: StorySceneId | null = null;
+  private closeWaiters: Array<() => void> = [];
 
   constructor(
     private dialogUI: DialogUI,
@@ -79,6 +80,14 @@ export class StoryDirector {
     return true;
   }
 
+  /** Opens a cutscene and resolves after it has been completed or skipped. */
+  playCutsceneAndWait(id: StorySceneId): Promise<boolean> {
+    if (!this.playCutscene(id)) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      this.closeWaiters.push(() => resolve(true));
+    });
+  }
+
   /**
    * Drives the open story from the game loop's input. Called only while {@link isOpen}.
    *
@@ -124,6 +133,9 @@ export class StoryDirector {
       gameStore.getState().markSceneComplete(sceneId);
       debugRuntime.log(`[DEBUG] story: completed ${sceneId}`);
     }
+
+    for (const resolve of this.closeWaiters) resolve();
+    this.closeWaiters = [];
 
     this.input.setMode(InputMode.GAMEPLAY);
     this.onClosed();

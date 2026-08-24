@@ -56,7 +56,6 @@ import { DeathUI } from './ui/DeathUI';
 import { DialogUI } from './ui/DialogUI';
 import { CutsceneUI } from './ui/CutsceneUI';
 import { StoryDirector } from './ui/StoryDirector';
-import { StorySceneId } from './entities/StoryScenes';
 import { DebugHud } from './ui/DebugHud';
 import { InteractionPromptDriver } from './ui/InteractionPrompt';
 
@@ -399,7 +398,7 @@ async function bootGame() {
   const effectAssetsReady: Promise<void>[] = [throwableSystem.init()];
   combatSystem.setThrowableSystem(throwableSystem);
 
-  const bloodSystem = new BloodSystem(renderer.stage, worldContainer, camera, animationSystem, viewport.scale);
+  const bloodSystem = new BloodSystem(entityLayer, animationSystem);
   effectAssetsReady.push(bloodSystem.init());
   throwableSystem.setInteractableSystem(interactableSystem);
   throwableSystem.setCamera(camera);
@@ -551,8 +550,6 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
 
   interactableSystem.setOnDialog((pages) => storyDirector.showSign(pages));
 
-  // TODO-HUMAN: disable — dev trigger for the dialog system, fired by the Brute's ground smash.
-  // See the matching comment in `EnemySystem.executeAbility`.
   enemySystem.setOnDialogScene((scene) => storyDirector.playDialogScene(scene));
   let frameCount = 0;
   let fpsAccum = 0;
@@ -723,18 +720,15 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
   }));
   setTimeout(() => bootOverlay.remove(), LOADING_SCREEN_FADE_MS);
 
+  // Decide this before exposing gameplay. `playCutscene` is synchronous, so a first-entry scene
+  // is already active before the browser can paint a gameplay frame; completed scenes simply
+  // return false and gameplay starts normally.
+  const initialCutsceneOpened = chunk?.cutscene
+    ? storyDirector.playCutscene(chunk.cutscene)
+    : false;
   hudSlotBar.setVisible(true);
   statHud.setVisible(true);
-  input.setMode(InputMode.GAMEPLAY);
-
-  // TODO-HUMAN: disable — dev trigger for the cutscene system. Plays the intro on a fresh save
-  // and never again, because `StoryDirector` records it on completion; a returning player's
-  // `completedScenes` already holds it, so this is a no-op for them.
-  //
-  // Deferred by the boot fade's own duration on purpose: the boot overlay sits on
-  // UILayer.SCENE_FADE, above every modal, so a cutscene opened before it finishes fading would
-  // play underneath it.
-  setTimeout(() => storyDirector.playCutscene(StorySceneId.INTRO), LOADING_SCREEN_FADE_MS);
+  if (!initialCutsceneOpened) input.setMode(InputMode.GAMEPLAY);
 
   /**
    * Main loop. Each frame takes exactly one path depending on the current mode, and most
@@ -1008,7 +1002,10 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
               // draw at the OLD camera offset for the whole fade-in and then snap.
               syncCameraTransform();
               tileCulling.update(camera);
-              return { name: newChunk.name, difficulty: newChunk.difficulty };
+              return { name: newChunk.name, difficulty: newChunk.difficulty, cutscene: newChunk.cutscene };
+            },
+            async (info) => {
+              if (info?.cutscene) await storyDirector.playCutsceneAndWait(info.cutscene);
             },
           );
           break;
@@ -1027,7 +1024,6 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     entityLayer.scale.set(scale);
     tooltipLayer.scale.set(scale);
     playerSystem.setScale(scale);
-    bloodSystem.setScale(scale);
     // Static per-chunk debug collider outlines still reflect the old zoom until the next
     // chunk load. Left alone deliberately: they're dev-only, and forcing a rebuild here
     // would mean a second entry point into debugRuntime beyond setOverlay.

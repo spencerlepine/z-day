@@ -1,11 +1,6 @@
 Vision Board:
 https://www.tldraw.com
 
-Licenses:
-----
-CC0 (Public Domain): You can use, change, and sell these assets without any credit or money paid.
-CC-BY (Attribution): You can use and sell these assets, but you must write the creator's name in your game credits.
-
 ## Resources
 
 ad&d wilderness survival guide

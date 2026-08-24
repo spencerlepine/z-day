@@ -13,8 +13,13 @@
  */
 import { Howl } from 'howler';
 import { debugRuntime, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
+import { gameStore } from '../state/gameStore';
 import { SoundDebugOverlay } from '../ui/SoundDebugOverlay';
 import { resolveAssetPath } from '../utils/assetPath';
+
+export function getMusicPlaybackVolume(): number {
+  return gameStore.getState().musicEnabled ? MUSIC_VOLUME : 0;
+}
 
 /** Higher priority wins the music layer; a track only plays if nothing above it is active. */
 export enum MusicPriority {
@@ -53,9 +58,16 @@ export class MusicSystem {
   private unlocked = false;
   private pendingMusic: string | null = null;
   private pendingAmbient: string[] = [];
+  private musicEnabled = gameStore.getState().musicEnabled;
 
   constructor() {
     this.waitForGesture();
+    gameStore.subscribe((state) => {
+      const enabled = state.musicEnabled;
+      if (enabled === this.musicEnabled) return;
+      this.musicEnabled = enabled;
+      this.syncMusicState(enabled);
+    });
   }
 
   private waitForGesture() {
@@ -83,6 +95,11 @@ export class MusicSystem {
    * higher-priority override is currently playing.
    */
   playMusic(path: string | null) {
+    if (!this.musicEnabled) {
+      this.pendingMusic = null;
+      this.stopMusic();
+      return;
+    }
     if (!path) {
       this.pendingMusic = null;
       this.stopMusic();
@@ -115,6 +132,7 @@ export class MusicSystem {
 
   /** Takes over the music layer with a higher-priority track (combat, boss). */
   playOverride(path: string, priority: MusicPriority) {
+    if (!this.musicEnabled) return;
     if (this.current?.path === path && this.current.priority === priority) return;
 
     const howl = this.getOrLoad(path);
@@ -142,7 +160,7 @@ export class MusicSystem {
     }
     this.stopAmbientSounds();
     this.ambientSounds = paths;
-    if (paths.length > 0) {
+    if (this.musicEnabled && paths.length > 0) {
       this.scheduleNextAmbient();
     }
   }
@@ -156,17 +174,18 @@ export class MusicSystem {
   }
 
   private scheduleNextAmbient() {
+    if (!this.musicEnabled) return;
     const delay = AMBIENT_INTERVAL_MIN + Math.random() * (AMBIENT_INTERVAL_MAX - AMBIENT_INTERVAL_MIN);
     this.ambientTimer = setTimeout(() => {
       this.playRandomAmbient();
-      if (this.ambientSounds.length > 0) {
+      if (this.musicEnabled && this.ambientSounds.length > 0) {
         this.scheduleNextAmbient();
       }
     }, delay);
   }
 
   private playRandomAmbient() {
-    if (this.ambientSounds.length === 0) return;
+    if (!this.musicEnabled || this.ambientSounds.length === 0) return;
     const path = this.ambientSounds[Math.floor(Math.random() * this.ambientSounds.length)];
     debugRuntime.log(`[MusicSystem] Playing ambient sound: ${path}`);
     const howl = new Howl({
@@ -193,10 +212,19 @@ export class MusicSystem {
    * Fades the current track out while fading the new one in. New tracks start at a
    * random seek position so re-entering a map doesn't always replay the same intro.
    */
+  private getHowlVolume(howl: Howl): number {
+    return (howl as any)._volume ?? 0;
+  }
+
   private crossfadeTo(track: MusicTrack) {
+    if (!this.musicEnabled) {
+      track.howl.volume(0);
+      this.current = track;
+      return;
+    }
     if (this.current && this.current !== track) {
       const outgoing = this.current;
-      outgoing.howl.fade(MUSIC_VOLUME, 0, MUSIC_FADE_MS);
+      outgoing.howl.fade(this.getHowlVolume(outgoing.howl), 0, MUSIC_FADE_MS);
       outgoing.howl.once('fade', () => {
         if (this.current !== outgoing) {
           outgoing.howl.stop();
@@ -220,8 +248,32 @@ export class MusicSystem {
         else track.howl.once('load', showWhenReady);
       }
     }
-    track.howl.fade(0, MUSIC_VOLUME, MUSIC_FADE_MS);
+    track.howl.fade(0, getMusicPlaybackVolume(), MUSIC_FADE_MS);
     this.current = track;
+  }
+
+  private syncMusicState(enabled: boolean) {
+    if (!enabled) {
+      if (this.current) {
+        this.current.howl.fade(this.getHowlVolume(this.current.howl), 0, MUSIC_FADE_MS);
+      }
+      if (this.musicAmbient && this.musicAmbient !== this.current) {
+        this.musicAmbient.howl.fade(this.getHowlVolume(this.musicAmbient.howl), 0, MUSIC_FADE_MS);
+      }
+      if (this.ambientTimer !== null) {
+        clearTimeout(this.ambientTimer);
+        this.ambientTimer = null;
+      }
+      return;
+    }
+    if (this.current) {
+      this.current.howl.fade(0, getMusicPlaybackVolume(), MUSIC_FADE_MS);
+    } else if (this.musicAmbient) {
+      this.crossfadeTo(this.musicAmbient);
+    }
+    if (this.ambientSounds.length > 0) {
+      this.scheduleNextAmbient();
+    }
   }
 
   private fadeOutCurrent() {

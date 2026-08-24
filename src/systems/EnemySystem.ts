@@ -1122,12 +1122,6 @@ export class EnemySystem {
         return this.throwExplosive(enemy, ability, playerCX, playerCY);
 
       case AbilityKind.GROUND_SMASH: {
-        // TODO-HUMAN: disable — a stand-in trigger so the dialog system can be exercised without
-        // waiting for the real story hook. A ground smash starts the attacker's conversation, if
-        // it has one and it has never been played. `StoryDirector` owns the played-already check,
-        // so firing this on every smash is safe: the second one is a no-op.
-        if (enemy.typeDef.dialogScene) this.onDialogScene?.(enemy.typeDef.dialogScene);
-
         this.soundSystem.playAt(ability.sound ?? enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
         this.dustSystem?.spawn(enemy.centerX, enemy.centerY + enemy.hitboxH / 2);
 
@@ -1192,7 +1186,8 @@ export class EnemySystem {
     const sound = opts.sound === undefined ? PLAYER_SOUNDS.hurtSound : opts.sound;
     if (sound) this.soundSystem.play(sound);
     if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
-      this.bloodSystem.spawnOnPlayer(playerCX, playerCY);
+      const playerZIndex = player.sprite?.zIndex ?? player.y + player.hitboxH;
+      this.bloodSystem.spawnOnPlayer(playerCX, playerCY, playerZIndex + 1);
     }
     this.damageNumbers?.spawnOnPlayer(playerCX, playerCY, amount);
   }
@@ -1468,7 +1463,7 @@ export class EnemySystem {
     // Keyed on the enemy id so a rapid second hit re-triggers rather than stacking.
     this.soundSystem.playAtOnce(enemy.typeDef.sounds.hurtSound, enemy.centerX, enemy.centerY, enemy.id);
     if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
-      this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY);
+      this.bloodSystem.spawnOnEnemy(enemy.centerX, enemy.centerY, enemy.sprite.zIndex + 1);
     }
 
     // Persisted immediately on damage, so what the player actually did to the boss survives a
@@ -1564,6 +1559,9 @@ export class EnemySystem {
       // the player. That is deliberate feedback that a hard fight has begun, and hanging it on
       // this one transition is why nothing has to poll the awareness radius separately.
       if (enemy.bossId !== null) this.startBossMusic(enemy);
+      if (enemy.bossId !== null && enemy.typeDef.dialogScene) {
+        this.onDialogScene?.(enemy.typeDef.dialogScene);
+      }
       triggerAlertIcon(enemy);
       const spotSound = enemy.typeDef.sounds.spotSound ?? DEFAULT_SPOT_SOUND;
       if (spotSound) {

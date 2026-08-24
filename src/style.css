@@ -17,6 +17,15 @@
   pointer-events: none;
 }
 
+/* Menus remain directly clickable on touch devices, including when the gamepad overlay
+   is disabled from Settings. Inventory intentionally keeps its keyboard/controller flow. */
+#title-screen button,
+#pause-overlay button,
+#settings-screen button,
+#guide-screen button {
+  pointer-events: auto;
+}
+
 body {
   font-family: var(--font-game);
 }

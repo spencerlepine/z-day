@@ -142,6 +142,7 @@ interface ActiveTooltip {
 
 export class WorldTooltipSystem {
   private layer: Container | null = null;
+  private combatStateProvider: (() => boolean) | null = null;
   private bubble: Container | null = null;
   /** Text currently rasterized into `bubble`, for the rebuild diff. */
   private renderedText: string | null = null;
@@ -157,6 +158,11 @@ export class WorldTooltipSystem {
   /** Called once at boot with the camera-transformed tooltip layer. */
   init(layer: Container) {
     this.layer = layer;
+  }
+
+  /** Wires the gameplay combat state without importing the enemy system. */
+  setCombatStateProvider(provider: () => boolean) {
+    this.combatStateProvider = provider;
   }
 
   /**
@@ -182,6 +188,13 @@ export class WorldTooltipSystem {
     }
 
     this.tickPromptDelay(dt);
+
+    // Proximity prompts and ordinary warnings are noise during a fight. Combat-caused
+    // refusal warnings are already filtered at their call site and remain visible.
+    if (this.combatStateProvider?.() && !this.warning) {
+      this.destroyBubble();
+      return;
+    }
 
     const active = this.resolveActive();
     if (!active) {

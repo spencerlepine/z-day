@@ -66,6 +66,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { AABB } from '../components/Physics';
 import { reportColliderQuery, setChunkColliderTotal } from './ObjectCulling';
 import { Difficulty } from '../entities/EnemyTypes';
+import type { StorySceneId } from '../entities/StoryScenes';
 import { MapInteractable } from '../entities/InteractableRegistry';
 import { debugRuntime } from '../constants';
 import { TileCollider, TilesetSystem } from './TilesetSystem';
@@ -116,6 +117,8 @@ export interface MapChunk {
    * Defaults to false when absent, so overworld chunks need not declare it.
    */
   indoor?: boolean;
+  /** Cutscene to play once when this map is entered, before the location card appears. */
+  cutscene?: StorySceneId;
   spawnX: number;
   spawnY: number;
   tilesets: string[];

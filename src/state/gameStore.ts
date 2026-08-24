@@ -44,6 +44,12 @@ export interface InventorySlot {
  */
 export const BASE_INVENTORY_SLOTS = 10;
 
+export enum OnScreenControlsMode {
+  AUTO = 'auto',
+  ON = 'on',
+  OFF = 'off',
+}
+
 /**
  * Number of weapon slots on the HUD slot bar. The inventory menu shows one extra
  * cursor position past these for the armor slot.
@@ -203,7 +209,9 @@ export function freshDefaultState() {
   return {
     version: GAME_VERSION,
     masterVolume: 1.0,
+    musicEnabled: true,
     screenShake: true,
+    onScreenControls: OnScreenControlsMode.AUTO,
     debugOverlay: false,
     health: PLAYER_STATS.health,
     maxHealth: PLAYER_STATS.health,
@@ -267,7 +275,9 @@ export enum MapObjectState {
 export interface GameState {
   version: string;
   masterVolume: number;
+  musicEnabled: boolean;
   screenShake: boolean;
+  onScreenControls: OnScreenControlsMode;
   debugOverlay: boolean;
   health: number;
   maxHealth: number;
@@ -379,7 +389,9 @@ export interface GameState {
   damageMapObject: (mapId: string, entityId: string, damage: number, maxDurability: number) => MapObjectState;
   getMapObjectState: (mapId: string, entityId: string) => MapObjectState;
   setMasterVolume: (v: number) => void;
+  setMusicEnabled: (v: boolean) => void;
   setScreenShake: (v: boolean) => void;
+  setOnScreenControls: (v: OnScreenControlsMode) => void;
   setDebugOverlay: (v: boolean) => void;
   recordBossDefeated: (bossId: string) => void;
   isBossDefeated: (bossId: string) => boolean;
@@ -896,7 +908,9 @@ export const gameStore = createStore<GameState>()(
       isSceneComplete: (sceneId) => get().completedScenes[sceneId] === true,
 
       setMasterVolume: (v) => set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
+      setMusicEnabled: (v) => set({ musicEnabled: !!v }),
       setScreenShake: (v) => set({ screenShake: v }),
+      setOnScreenControls: (v) => set({ onScreenControls: v }),
       setDebugOverlay: (v) => set({ debugOverlay: v }),
 
       /**

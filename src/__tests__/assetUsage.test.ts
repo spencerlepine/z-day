@@ -119,7 +119,7 @@ function extractTokens(text: string): Array<{ value: string; exact: boolean }> {
     .replace(/\$\{[^}]*\}/g, '**');
 
   const out: Array<{ value: string; exact: boolean }> = [];
-  for (const raw of code.split(/[\n\r'"`(),;=<>[\]{}|&?:]+/)) {
+  for (const raw of code.split(/[\n\r'"`;=<>[\]{}|&?:]+/)) {
     const token = raw.trim();
     if (!token) continue;
     out.push({ value: token, exact: true });

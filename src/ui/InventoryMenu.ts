@@ -40,7 +40,6 @@ import { spriteIconHtml } from '../systems/SpriteAtlas';
 import { buffTableHtml, debuffRowHtml } from './BuffIcons';
 import { globalKeyHint, HintSource } from './GlobalKeyHintHUD';
 import { showWarningPopup } from './HudSlotBar';
-import { MapMenu } from './MapMenu';
 import { portraitForArmor } from './player-portrait';
 import { UILayer } from './ui-layers';
 import {
@@ -62,7 +61,7 @@ const VISIBLE_ROWS = 4;
 enum InventoryTab {
   INVENTORY = 'inventory',
   PLAYER = 'player',
-  MAP = 'map',
+  // MAP = 'map', // TODO-HUMAN: map tab is disabled until fully implemented
 }
 
 /**
@@ -72,7 +71,7 @@ enum InventoryTab {
 const TABS: readonly { tab: InventoryTab; label: string }[] = [
   { tab: InventoryTab.INVENTORY, label: 'Inventory' },
   { tab: InventoryTab.PLAYER, label: 'Player' },
-  { tab: InventoryTab.MAP, label: 'Map' },
+  // { tab: InventoryTab.MAP, label: 'Map' }, // TODO-HUMAN: map tab is disabled until fully implemented
 ];
 
 /**
@@ -89,8 +88,8 @@ const PAGE_SCROLL_SOUND = '/sfx/ui/page-scroll.wav';
  * it used to be a screen of its own, and unfolding a map is a louder act than flipping
  * to the player sheet.
  */
-const MAP_OPEN_SOUND = '/sfx/ui/map-open.wav';
-const MAP_CLOSE_SOUND = '/sfx/ui/map-close.wav';
+// const MAP_OPEN_SOUND = '/sfx/ui/map-open.wav'; // TODO-HUMAN: map tab is disabled until fully implemented
+// const MAP_CLOSE_SOUND = '/sfx/ui/map-close.wav'; // TODO-HUMAN: map tab is disabled until fully implemented
 
 /** Upper bounds used to scale the stat bars into a 0-100% fill. */
 const STAT_BAR_MAX = {
@@ -148,21 +147,6 @@ const COLUMN_GAP_PX = 8;
 
 /** Vertical gap between the frame's stacked rows (px), from `.inv-content`. */
 const CONTENT_GAP_PX = 8;
-
-/**
- * Full width of the frame's content row — the grid/portrait panel, both column margins, and
- * the detail panel. The map tab is one panel spanning all of it, so it's derived here rather
- * than guessed: a tab that measured its own width would make the overlay jump on every Q/E.
- */
-const FRAME_WIDTH_PX =
-  GRID_PANEL_WIDTH_PX + COLUMN_GAP_PX * 2 + DETAIL_PANEL_WIDTH_PX + DETAIL_PANEL_PADDING_PX * 2;
-
-/**
- * Height of the map panel: the content row plus the slot bar the other tabs carry below it,
- * gap included. The map tab has no slot bar, so it spends that space on map instead and the
- * frame stays exactly as tall on all three tabs.
- */
-const MAP_PANEL_HEIGHT_PX = GRID_PANEL_HEIGHT_PX + CONTENT_GAP_PX + CELL_SIZE_PX;
 
 /*
  * Rarity tier colors for the item detail panel. Desaturated from the usual
@@ -227,12 +211,6 @@ export class InventoryMenu {
    */
   private onDrop: ((drops: InventorySlot[]) => void) | null = null;
   private isOpen = false;
-  /**
-   * The map tab's content. Constructed here rather than injected, because the panel's size
-   * is this frame's business — the map is a component of this menu, not a peer system.
-   */
-  private mapPanel: MapMenu;
-
   // TODO-HUMAN-ADD-SFX: replace with real equip/unequip sounds
   private static EQUIP_SOUND = '/sfx/items/equip-weapon.wav';
   private static UNEQUIP_SOUND = '/sfx/items/unequip-weapon.wav';
@@ -243,7 +221,6 @@ export class InventoryMenu {
     injectSharedUIStyles();
     this.input = input;
     this.soundSystem = soundSystem;
-    this.mapPanel = new MapMenu(input, FRAME_WIDTH_PX, MAP_PANEL_HEIGHT_PX);
     this.overlay = document.createElement('div');
     this.overlay.id = 'inventory-overlay';
     this.overlay.style.display = 'none';
@@ -384,11 +361,12 @@ export class InventoryMenu {
      * The map tab hands its whole cursor context to the panel: arrows walk the room pins and
      * confirm zooms between room and world view. Only Q/E and BACK stay with the menu.
      */
-    if (this.tab === InventoryTab.MAP) {
-      this.mapPanel.update();
-      this.render();
-      return;
-    }
+    // TODO-HUMAN: map tab is disabled until fully implemented
+    // if (this.tab === InventoryTab.MAP) {
+    //   this.mapPanel.update();
+    //   this.render();
+    //   return;
+    // }
 
     /*
      * The player tab walks the gear slots with the arrow keys, clamped at both ends —
@@ -561,16 +539,17 @@ export class InventoryMenu {
    */
   private setTab(tab: InventoryTab, playSound = true) {
     if (this.tab === tab) return;
-    const leavingMap = this.tab === InventoryTab.MAP;
+    // const leavingMap = this.tab === InventoryTab.MAP;
     this.tab = tab;
     if (tab === InventoryTab.PLAYER) this.equipCursor = 0;
     // Arriving on the map re-seeds it on the player's room, so a walk away and back doesn't
     // leave the view parked on wherever the pin cursor was left.
-    if (tab === InventoryTab.MAP) this.mapPanel.open();
+    // if (tab === InventoryTab.MAP) this.mapPanel.open();
     if (playSound) {
-      if (tab === InventoryTab.MAP) this.soundSystem.play(MAP_OPEN_SOUND);
-      else if (leavingMap) this.soundSystem.play(MAP_CLOSE_SOUND);
-      else this.soundSystem.play(PAGE_SCROLL_SOUND);
+      // if (tab === InventoryTab.MAP) this.soundSystem.play(MAP_OPEN_SOUND);
+      // else if (leavingMap) this.soundSystem.play(MAP_CLOSE_SOUND);
+      // else this.soundSystem.play(PAGE_SCROLL_SOUND);
+      this.soundSystem.play(PAGE_SCROLL_SOUND);
     }
     debugRuntime.log(`[DEBUG] inventory tab: ${tab}`);
   }
@@ -668,31 +647,9 @@ export class InventoryMenu {
     this.syncGlobalKeyHint();
     switch (this.tab) {
       case InventoryTab.PLAYER: this.renderPlayerTab(); return;
-      case InventoryTab.MAP: this.renderMapTab(); return;
+      // case InventoryTab.MAP: this.renderMapTab(); return; // TODO-HUMAN: map tab is disabled until fully implemented
       case InventoryTab.INVENTORY: this.renderInventoryTab(); return;
     }
-  }
-
-  /**
-   * Map tab: the map panel spanning the frame's full width, with the panel's own key hints
-   * hung beneath it. The panel is a single row rather than the two-column-plus-slot-bar
-   * layout of the other tabs, and is sized to match their combined footprint so the frame
-   * doesn't resize as the player scrolls onto it.
-   *
-   * `paint()` has to follow the innerHTML write, not precede it — the canvas it blits into
-   * only exists once the markup is live.
-   */
-  private renderMapTab() {
-    this.overlay.innerHTML = `
-      <div class="inv-content">
-        ${this.renderTabBar()}
-        <div class="inv-map-tab">
-          ${this.mapPanel.renderHtml()}
-          ${this.hintList([...this.mapPanel.hintLines(), ...this.globalHintLines()], true)}
-        </div>
-      </div>
-    `;
-    this.mapPanel.paint(this.overlay);
   }
 
   /**

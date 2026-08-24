@@ -21,7 +21,7 @@ import { Action, Input } from '../components/Input';
 import { debugRuntime, TILE_SIZE } from '../constants';
 import { angleFromDirection, Direction } from '../entities/Direction';
 import { Enemy, EnemyState } from '../entities/Enemy';
-import { ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../entities/ItemRegistry';
+import { isShootablePlacedTarget, ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../entities/ItemRegistry';
 import { player } from '../entities/Player';
 import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../entities/PlayerConfig';
 import { gameStore } from '../state/gameStore';
@@ -30,7 +30,7 @@ import { DustSystem } from './DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
 import type { ItemSystem } from './ItemSystem';
-import { KillShotIndicator } from './KillShotIndicator';
+import { CrosshairIndicator, CrosshairTarget } from './CrosshairIndicator';
 import { MapSystem } from './MapSystem';
 import { breakCamouflage, updateCamouflage } from './PlayerCamouflage';
 import { PlayerSystem } from './PlayerSystem';
@@ -106,7 +106,7 @@ export class CombatSystem {
   private rayLineFadeTimer = 0;
   private tracerGraphics: Graphics;
   private activeTracers: BulletTracer[] = [];
-  private killShotIndicator: KillShotIndicator;
+  private crosshairIndicator: CrosshairIndicator;
   /**
    * Scratch buffers reused by `getClosestTarget` so per-frame target resolution
    * allocates nothing. Parallel arrays: candidate enemies and their squared distances.
@@ -146,7 +146,7 @@ export class CombatSystem {
     this.tracerGraphics = new Graphics();
     this.worldContainer.addChild(this.tracerGraphics);
 
-    this.killShotIndicator = new KillShotIndicator(entityLayer);
+    this.crosshairIndicator = new CrosshairIndicator(entityLayer);
 
     this.debugRangeCircle = new Graphics();
     this.worldContainer.addChild(this.debugRangeCircle);
@@ -232,7 +232,7 @@ export class CombatSystem {
     }
 
     this.updateTracers(dt);
-    this.updateKillShotIndicator(dt);
+    this.updateCrosshairIndicator(dt);
 
     if (debugRuntime.overlayEnabled) {
       this.updateDebugVisuals(dt);
@@ -536,6 +536,97 @@ export class CombatSystem {
     return null;
   }
 
+  /**
+   * Nearest shootable placed object within `radius` of the player, or null.
+   * The metadata flag is the extensibility point: new world objects opt in by setting
+   * `_shootable` + `_chainBlastRadius`, while grenades, molotovs, and other throwables stay out.
+   */
+  private getClosestShootableTarget(
+    playerCX: number,
+    playerCY: number,
+    radius: number,
+    requireLineOfSight: boolean,
+  ): CrosshairTarget | null {
+    const state = gameStore.getState();
+    const placed = state.getPlacedObjectsForMap(state.currentMap);
+    let best: CrosshairTarget | null = null;
+    let bestDistSq = Number.POSITIVE_INFINITY;
+
+    for (const obj of placed) {
+      if (!isShootablePlacedTarget(obj.itemId)) continue;
+
+      const itemDef = ITEM_REGISTRY[obj.itemId];
+      const cx = obj.tileX * TILE_SIZE + TILE_SIZE / 2;
+      const cy = obj.tileY * TILE_SIZE + TILE_SIZE / 2;
+      const dx = cx - playerCX;
+      const dy = cy - playerCY;
+      const distSq = dx * dx + dy * dy;
+      if (distSq > radius * radius) continue;
+      if (requireLineOfSight && !this.collisionWorld.hasLineOfSight(playerCX, playerCY, cx, cy, { ignoreLiquid: true })) {
+        continue;
+      }
+
+      const candidate: CrosshairTarget = {
+        id: `placed:${obj.mapId}:${obj.tileX}:${obj.tileY}`,
+        typeName: itemDef?.name ?? obj.itemId,
+        centerX: cx,
+        centerY: cy,
+        zIndex: cy,
+      };
+
+      if (distSq < bestDistSq) {
+        best = candidate;
+        bestDistSq = distSq;
+      }
+    }
+
+    return best;
+  }
+
+  /**
+   * Selects the nearest valid crosshair target from both enemies and shootable placed objects.
+   * Distance wins; if a tank is closer than the enemy currently being aimed at, the tank steals
+   * the focus, and vice versa.
+   */
+  private getClosestCrosshairTarget(
+    playerCX: number,
+    playerCY: number,
+    radius: number,
+    requireLineOfSight: boolean,
+    canTargetPlacedObjects: boolean,
+  ): CrosshairTarget | null {
+    const enemy = this.getClosestTarget(playerCX, playerCY, radius, requireLineOfSight);
+    const shootable = canTargetPlacedObjects
+      ? this.getClosestShootableTarget(playerCX, playerCY, radius, requireLineOfSight)
+      : null;
+
+    if (!enemy && !shootable) return null;
+    if (!enemy) return shootable;
+    if (!shootable) return {
+      id: enemy.id,
+      typeName: enemy.typeName,
+      centerX: enemy.centerX,
+      centerY: enemy.centerY,
+      zIndex: enemy.sprite.zIndex,
+      sprite: enemy.sprite,
+      hitboxW: enemy.hitboxW,
+    };
+
+    const enemyDistSq = (enemy.centerX - playerCX) ** 2 + (enemy.centerY - playerCY) ** 2;
+    const shootableDistSq = (shootable.centerX - playerCX) ** 2 + (shootable.centerY - playerCY) ** 2;
+
+    if (shootableDistSq < enemyDistSq) return shootable;
+    return {
+      id: enemy.id,
+      typeName: enemy.typeName,
+      centerX: enemy.centerX,
+      centerY: enemy.centerY,
+      zIndex: enemy.sprite.zIndex,
+      sprite: enemy.sprite,
+      hitboxW: enemy.hitboxW,
+    };
+  }
+
   /** Drops scratch-array references so resolved enemies aren't retained until next call. */
   private releaseCandidates(count: number) {
     for (let i = 0; i < count; i++) this.candidates[i] = undefined as unknown as Enemy;
@@ -551,7 +642,7 @@ export class CombatSystem {
    * throw only reaches `_throwRange`. The reticle promises a hit, so it uses the
    * tighter of the two. Melee is a short-range AoE swing that ignores LOS.
    */
-  private getEngagementRange(): { radius: number; requireLineOfSight: boolean } {
+  private getEngagementRange(): { radius: number; requireLineOfSight: boolean; canTargetPlacedObjects: boolean } {
     const state = gameStore.getState();
     const equipped = state.equippedSlots[state.activeSlotIndex];
     const hasItem = equipped ? state.inventory.some((s) => s.itemId === equipped) : false;
@@ -564,7 +655,11 @@ export class CombatSystem {
       const maxRange = meta!._maxRange;
       // An unbounded `_maxRange` means the ray is only limited by the auto-aim radius.
       const reachTiles = maxRange === Infinity || maxRange === undefined ? aimTiles : maxRange;
-      return { radius: Math.min(aimTiles, reachTiles) * TILE_SIZE, requireLineOfSight: true };
+      return {
+        radius: Math.min(aimTiles, reachTiles) * TILE_SIZE,
+        requireLineOfSight: true,
+        canTargetPlacedObjects: state.getItemCount(meta!._ammoType!) > 0,
+      };
     }
 
     if (weaponType === WeaponType.THROWABLE || weaponType === WeaponType.LAUNCHER) {
@@ -575,33 +670,38 @@ export class CombatSystem {
       return {
         radius: Math.min(aimRadius, throwTiles * TILE_SIZE),
         requireLineOfSight: true,
+        canTargetPlacedObjects: false,
       };
     }
 
     // Melee, unarmed, or a non-weapon item — the player's own swing radius.
     const meleeTiles = PLAYER_STATS.attackRadius;
-    return { radius: meleeTiles * TILE_SIZE, requireLineOfSight: false };
+    return { radius: meleeTiles * TILE_SIZE, requireLineOfSight: false, canTargetPlacedObjects: false };
   }
 
   /**
-   * Points the kill-shot reticle at whichever enemy the next attack would damage,
-   * using the same range and line-of-sight rules the attack itself applies.
+   * Points the crosshair at whichever enemy or shootable placed object the next attack
+   * would damage, using the same range and line-of-sight rules the attack itself applies.
+   * Distance wins, so a closer propane tank or other `_shootable` object can steal focus
+   * from a farther enemy without a hard-coded item list.
    */
-  private updateKillShotIndicator(dt: number) {
+  private updateCrosshairIndicator(dt: number) {
     this.trackInputIdle(dt);
 
-    const { radius, requireLineOfSight } = this.getEngagementRange();
+    const { radius, requireLineOfSight, canTargetPlacedObjects } = this.getEngagementRange();
 
     // A zero radius has no target, same as nothing being in range — pass null so the
     // reticle fades out instead of being cut.
-    let target: Enemy | null = null;
+    let target: CrosshairTarget | null = null;
     if (radius > 0) {
       const playerCX = player.centerX;
       const playerCY = player.centerY;
-      target = this.getClosestTarget(playerCX, playerCY, radius, requireLineOfSight);
+      target = this.getClosestCrosshairTarget(
+        playerCX, playerCY, radius, requireLineOfSight, canTargetPlacedObjects,
+      );
     }
 
-    this.killShotIndicator.update(target, dt, this.idleSeconds);
+    this.crosshairIndicator.update(target, dt, this.idleSeconds);
   }
 
   /**
@@ -619,24 +719,25 @@ export class CombatSystem {
     }
   }
 
-  /** Drops the kill-shot target — call when enemies are wiped (e.g. map transition). */
+  /** Drops the crosshair target — call when enemies are wiped (e.g. map transition). */
   clearAll() {
-    this.killShotIndicator.clearAll();
+    this.crosshairIndicator.clearAll();
   }
 
   /**
-   * World point to throw at: the nearest enemy in range with line of sight, or a
-   * randomly deflected point at max range in the player's facing direction.
+   * World point to throw at: the nearest valid target in range with line of sight,
+   * including shootable placed objects, or a randomly deflected point at max range
+   * in the player's facing direction.
    */
   private getThrowTarget(
     playerCX: number, playerCY: number, maxRangeTiles: number,
     detectionRadius: number = DEFAULT_DETECTION_RADIUS,
   ): { x: number; y: number } {
     const maxRange = maxRangeTiles * TILE_SIZE;
-    const closestEnemy = this.getClosestTarget(playerCX, playerCY, detectionRadius, true);
+    const closestTarget = this.getClosestCrosshairTarget(playerCX, playerCY, detectionRadius, true, true);
 
-    if (closestEnemy) {
-      return { x: closestEnemy.centerX, y: closestEnemy.centerY };
+    if (closestTarget) {
+      return { x: closestTarget.centerX, y: closestTarget.centerY };
     }
 
     const facing = this.playerSystem?.getFacingDirection() ?? Direction.DOWN;
@@ -650,16 +751,16 @@ export class CombatSystem {
   }
 
   /**
-   * Unit vector to shoot along: toward the nearest non-spawning enemy in range, or
-   * the player's facing with random spread when nothing is in range (so blind-firing
-   * doesn't feel laser-accurate).
+   * Unit vector to shoot along: toward the nearest valid target in range (enemy or
+   * shootable placed object), or the player's facing with random spread when nothing
+   * is in range (so blind-firing doesn't feel laser-accurate).
    */
   private getFireDirection(playerCX: number, playerCY: number, detectionRadius: number = DEFAULT_DETECTION_RADIUS): { x: number; y: number } {
-    const closestEnemy = this.getClosestTarget(playerCX, playerCY, detectionRadius, true);
+    const closestTarget = this.getClosestCrosshairTarget(playerCX, playerCY, detectionRadius, true, true);
 
-    if (closestEnemy) {
-      const dx = closestEnemy.centerX - playerCX;
-      const dy = closestEnemy.centerY - playerCY;
+    if (closestTarget) {
+      const dx = closestTarget.centerX - playerCX;
+      const dy = closestTarget.centerY - playerCY;
       const baseAngle = Math.atan2(dy, dx);
       const aimSpread = (Math.random() - 0.5) * 0.15;
       const angle = baseAngle + aimSpread;

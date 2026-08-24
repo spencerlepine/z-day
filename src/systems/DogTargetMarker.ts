@@ -1,7 +1,7 @@
 /**
  * DogTargetMarker — mini lock-on marker drawn over the enemy the dog has committed to.
  *
- * Follows KillShotIndicator's build-once-then-reposition approach (geometry drawn a
+ * Follows CrosshairIndicator's build-once-then-reposition approach (geometry drawn a
  * single time at construction, only x/y/alpha touched per frame), but is deliberately
  * its own class rather than a shared instance: the player's reticle answers "what will
  * my next swing hit", this answers "what is the dog chewing on", and they can be on

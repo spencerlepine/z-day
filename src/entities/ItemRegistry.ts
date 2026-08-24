@@ -295,6 +295,18 @@ export function getStatMultiplier(itemId: string | null | undefined, stat: StatM
 }
 
 /**
+ * A placed object is a valid crosshair target only when it declares the metadata flag
+ * for a shootable explosive. That keeps the rule data-driven and extendable: new items
+ * opt in by setting `_shootable` + a blast radius, while throwables and purely cosmetic
+ * world objects remain out of the targeting chain.
+ */
+export function isShootablePlacedTarget(itemId: string | null | undefined): boolean {
+  if (!itemId) return false;
+  const meta = ITEM_REGISTRY[itemId]?.metadata;
+  return !!meta?._shootable && !!meta._chainBlastRadius && meta._placeable === true;
+}
+
+/**
  * Shared per-gun properties that don't vary by rarity tier — art, ammo, sound,
  * and the ballistics of a shot. `_maxRange` and `_impactRadius` are in tiles;
  * Infinity range means the hitscan ray only stops at a wall.

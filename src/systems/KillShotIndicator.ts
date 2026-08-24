@@ -8,33 +8,23 @@
  * rebuild. Sizing follows the target's hitbox so a bloater reads bigger than a
  * shambler.
  */
-import { Container, Graphics } from 'pixi.js';
+import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { debugRuntime } from '../constants';
 import { Enemy } from '../entities/Enemy';
 import { player } from '../entities/Player';
+import { resolveAssetPath } from '../utils/assetPath';
 
-/** Hitbox width the reticle geometry is authored against; other sizes scale from it. */
-const BASE_HITBOX_W = 12;
+/** Fixed-size sprite crosshair, all drawn at one consistent size. */
+const CROSSHAIR_SIZE_PX = 15;
+const CROSSHAIR_TEXTURE_URL = resolveAssetPath('/sprites/ui/15x15-crosshair.png');
 
-const RETICLE_COLOR = 0xff2222;
-/** Ring radius in world px — 14px across overall, a touch wider than a 12px hitbox. */
-const OUTER_RADIUS = 7;
-const OUTER_WIDTH = 0.75;
-/** Reticle must never exceed a 16x16px footprint (1 tile), however big its target's hitbox. */
-const MAX_DIAMETER_PX = 13;
-const MAX_SCALE = MAX_DIAMETER_PX / (OUTER_RADIUS * 2);
+const MAX_SCALE = 1;
 /**
  * How far above its target's own zIndex the reticle sits within the depth-sorted entity
  * layer — enough to land in front of that one sprite without leapfrogging whatever is
  * layered in front of it.
  */
 const TARGET_Z_OFFSET = 1;
-/** Edge ticks run from `TICK_INNER` out to the outer ring, at the four cardinals. */
-const TICK_INNER = 4.5;
-const TICK_WIDTH = 0.75;
-/** Half-length of each arm of the small centre cross. */
-const CROSS_ARM = 1.75;
-const CROSS_WIDTH = 0.6;
 
 /** Reticle alpha oscillates between these to read as "live" without distracting. */
 const PULSE_MIN_ALPHA = 0.55;
@@ -65,7 +55,7 @@ export class KillShotIndicator {
    * against them by zIndex rather than by a separate container's own stage depth.
    */
   private entityLayer: Container;
-  private graphics: Graphics;
+  private sprite: Sprite;
   private pulseTimer = 0;
   private currentTargetId: string | null = null;
   /**
@@ -77,32 +67,20 @@ export class KillShotIndicator {
 
   constructor(entityLayer: Container) {
     this.entityLayer = entityLayer;
-    this.graphics = new Graphics();
-    this.graphics.visible = false;
-    this.buildGeometry();
-    entityLayer.addChild(this.graphics);
-  }
+    this.sprite = new Sprite(Texture.EMPTY);
+    this.sprite.anchor.set(0.5);
+    this.sprite.visible = false;
+    this.sprite.scale.set(MAX_SCALE);
+    this.sprite.width = CROSSHAIR_SIZE_PX;
+    this.sprite.height = CROSSHAIR_SIZE_PX;
+    entityLayer.addChild(this.sprite);
 
-  /** Draws the static reticle art once, centred on the Graphics' local origin. */
-  private buildGeometry() {
-    const g = this.graphics;
-
-    g.circle(0, 0, OUTER_RADIUS).stroke({ color: RETICLE_COLOR, width: OUTER_WIDTH, alpha: 0.9 });
-
-    // Four cardinal ticks pointing inward from the ring.
-    const ticks: [number, number][] = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-    for (const [dx, dy] of ticks) {
-      g.moveTo(dx * TICK_INNER, dy * TICK_INNER);
-      g.lineTo(dx * OUTER_RADIUS, dy * OUTER_RADIUS);
-    }
-    g.stroke({ color: RETICLE_COLOR, width: TICK_WIDTH, alpha: 0.9 });
-
-    // Small centre cross marking the exact aim point.
-    g.moveTo(-CROSS_ARM, 0);
-    g.lineTo(CROSS_ARM, 0);
-    g.moveTo(0, -CROSS_ARM);
-    g.lineTo(0, CROSS_ARM);
-    g.stroke({ color: RETICLE_COLOR, width: CROSS_WIDTH, alpha: 1 });
+    void Assets.load(CROSSHAIR_TEXTURE_URL).then((texture) => {
+      texture.source.scaleMode = 'nearest';
+      this.sprite.texture = texture;
+      this.sprite.width = CROSSHAIR_SIZE_PX;
+      this.sprite.height = CROSSHAIR_SIZE_PX;
+    });
   }
 
   /**
@@ -142,7 +120,7 @@ export class KillShotIndicator {
 
     const fade = Math.min(this.getIdleFade(idleSeconds), this.getOutOfRangeFade());
     if (fade <= 0) {
-      this.graphics.visible = false;
+      this.sprite.visible = false;
       // Fully faded for being out of range — release the target so re-acquiring it
       // later logs and re-pulses as a fresh lock-on.
       if (!enemy) this.lastTarget = null;
@@ -154,7 +132,7 @@ export class KillShotIndicator {
     if (tracked.id !== this.currentTargetId) {
       this.currentTargetId = tracked.id;
       this.pulseTimer = 0;
-      this.graphics.scale.set(Math.min(tracked.hitboxW / BASE_HITBOX_W, MAX_SCALE));
+      this.sprite.scale.set(MAX_SCALE);
       debugRuntime.log(`[DEBUG] kill shot target: ${tracked.typeName} (id:${tracked.id})`);
     }
 
@@ -163,10 +141,10 @@ export class KillShotIndicator {
     this.pulseTimer += dt;
     const wave = (Math.sin(this.pulseTimer * PULSE_SPEED * Math.PI * 2) + 1) / 2;
 
-    this.graphics.visible = true;
-    this.graphics.alpha = (PULSE_MIN_ALPHA + wave * (PULSE_MAX_ALPHA - PULSE_MIN_ALPHA)) * fade;
-    this.graphics.x = tracked.centerX;
-    this.graphics.y = tracked.centerY;
+    this.sprite.visible = true;
+    this.sprite.alpha = (PULSE_MIN_ALPHA + wave * (PULSE_MAX_ALPHA - PULSE_MIN_ALPHA)) * fade;
+    this.sprite.x = tracked.centerX;
+    this.sprite.y = tracked.centerY;
   }
 
   /** Opacity multiplier for a target that has left striking distance. */
@@ -188,7 +166,7 @@ export class KillShotIndicator {
    */
   private stackAboveTarget(enemy: Enemy) {
     if (enemy.sprite.parent !== this.entityLayer) return;
-    this.graphics.zIndex = Math.max(enemy.sprite.zIndex + TARGET_Z_OFFSET, player.y + player.hitboxH + TARGET_Z_OFFSET);
+    this.sprite.zIndex = Math.max(enemy.sprite.zIndex + TARGET_Z_OFFSET, player.y + player.hitboxH + TARGET_Z_OFFSET);
   }
 
   /**
@@ -202,7 +180,7 @@ export class KillShotIndicator {
   }
 
   hide() {
-    this.graphics.visible = false;
+    this.sprite.visible = false;
     this.currentTargetId = null;
     this.pulseTimer = 0;
     // Release the retained target too — holding an Enemy past a map transition or a

@@ -75,6 +75,7 @@ class PlayerEntity extends CombatEntity {
    */
   override takeDamage(amount: number): boolean {
     gameStore.getState().modifyHealth(-amount);
+    this.hitFlash.trigger();
     return this.isDead;
   }
 

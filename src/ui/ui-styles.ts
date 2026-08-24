@@ -963,36 +963,11 @@ ${themeVariablesCss()}
       min-width: 0;
     }
 
-    /* ═══ Volume row: the value sits OUTSIDE .ui-settings-row's clip-path so the chamfered
-       corner can never nibble the "+" button sitting flush against the row's right edge.
-       Positioned absolutely (not laid out in-flow) so the row underneath stays the same
-       full width as its shake/debug siblings, whatever the label text is. ═══ */
-    .ui-volume-row {
-      position: relative;
-    }
-    .ui-volume-row .ui-settings-row {
-      width: 100%;
-    }
-    .ui-volume-row .ui-settings-row__value {
-      position: absolute;
-      top: 50%;
-      right: 0;
-      transform: translate(calc(100% + var(--ui-space-sm)), -50%);
-    }
-
-    /* ═══ Settings row (label + controls sharing the button chrome) ═══ */
+    /* ═══ Settings row (label beside a separate clickable control box) ═══ */
     .ui-settings-row {
       display: flex;
       align-items: center;
       gap: clamp(var(--ui-space-xs), 1vw, var(--ui-space-sm));
-      min-height: clamp(30px, 5vh, 42px);
-      padding: clamp(6px, 1.4vh, 10px) clamp(10px, 2.4vw, var(--ui-space-xl));
-      background: var(--ui-button-bg);
-      border: 2px solid var(--ui-border-dark);
-      box-shadow:
-        inset 0 0 0 1px var(--ui-border),
-        inset 0 1px 0 var(--ui-border-highlight);
-      clip-path: ${pixelCorners(5)};
       font-family: var(--font-game);
       font-size: clamp(11px, 1.6vw, 17px);
       text-transform: uppercase;
@@ -1004,7 +979,8 @@ ${themeVariablesCss()}
       /* One line: a wrapped label makes its row taller than its neighbours and breaks the
          even rhythm of the stack. */
       white-space: nowrap;
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .ui-settings-row__value {
       font-size: clamp(10px, 1.2vw, 14px);

@@ -15,7 +15,7 @@
  * option to reach for. Nothing about exhaustion lives here any more: that tell is UI-side, on the
  * stamina bar (`StatHud`), because greying out a character reads as petrification or death.
  */
-import { ColorMatrixFilter, Sprite } from 'pixi.js';
+import { Sprite, Texture } from 'pixi.js';
 
 /** Seconds the flash stays on after taking damage. Three frames at 60fps — a blink. */
 export const HIT_FLASH_DURATION = 0.05;
@@ -28,52 +28,27 @@ export const HIT_FLASH_DURATION = 0.05;
  */
 const FLASH_COOLDOWN = 0.28;
 
-/**
- * ColorMatrices that lift the sprite toward a color while preserving alpha.
- *
- * **These deliberately keep `KEEP` of the original pixel rather than replacing it.** A solid-color
- * silhouette is the 16-bit standard and it is genuinely harsh: at full white the sprite's shape,
- * facing and animation frame all vanish for the flash's duration, which on a screen full of
- * overlapping zombies is where the eye strain comes from. Keeping a third of the source means the
- * hit still reads instantly but the enemy stays a recognisable enemy.
- *
- * Module constants because a matrix holds no per-entity state.
- */
-const KEEP = 0.35;
-const LIFT = 0.6;
-
-const FLASH_MATRIX_WHITE: ColorMatrixFilter['matrix'] = [
-  KEEP, 0, 0, 0, LIFT,
-  0, KEEP, 0, 0, LIFT,
-  0, 0, KEEP, 0, LIFT,
-  0, 0, 0, 1, 0,
-];
-
-const FLASH_MATRIX_RED: ColorMatrixFilter['matrix'] = [
-  KEEP, 0, 0, 0, LIFT,
-  0, KEEP, 0, 0, 0,
-  0, 0, KEEP, 0, 0,
-  0, 0, 0, 1, 0,
-];
-
 export enum HitFlashColor {
   WHITE = 'white',
   RED = 'red',
 }
 
-const FLASH_MATRICES: Record<HitFlashColor, ColorMatrixFilter['matrix']> = {
-  [HitFlashColor.WHITE]: FLASH_MATRIX_WHITE,
-  [HitFlashColor.RED]: FLASH_MATRIX_RED,
+const FLASH_TINTS: Record<HitFlashColor, number> = {
+  [HitFlashColor.WHITE]: 0xffffff,
+  [HitFlashColor.RED]: 0xff0000,
 };
 
 export class HitFlash {
   private timer = 0;
   /** Counts down through the flash AND the dead window after it — see FLASH_COOLDOWN. */
   private cooldown = 0;
-  private filter = new ColorMatrixFilter();
+  private overlay = new Sprite(Texture.EMPTY);
 
   constructor(color: HitFlashColor = HitFlashColor.WHITE) {
-    this.filter.matrix = FLASH_MATRICES[color];
+    this.overlay.tint = FLASH_TINTS[color];
+    this.overlay.alpha = 0.8;
+    if (color === HitFlashColor.WHITE) this.overlay.blendMode = 'add';
+    this.overlay.visible = false;
   }
 
   /**
@@ -96,24 +71,18 @@ export class HitFlash {
   }
 
   /**
-   * Ticks the timers and toggles the filter on `sprite`.
+   * Ticks the timers and toggles a tinted copy of the current frame above `sprite`.
    *
-   * Assigning `filters` every frame would rebuild Pixi's filter pipeline, so the array is
-   * only touched when the on/off state actually changes.
+   * The overlay is a child of the entity sprite, so it follows animation texture changes,
+   * position, scale, depth sorting, and camera transforms without another layer to maintain.
    */
   update(dt: number, sprite: Sprite): void {
     if (this.timer > 0) this.timer -= dt;
     if (this.cooldown > 0) this.cooldown -= dt;
 
-    const active: ColorMatrixFilter | null = this.timer > 0 ? this.filter : null;
-
-    const filters = sprite.filters as unknown[] | undefined;
-    if (active) {
-      if (!filters || filters.length !== 1 || !filters.includes(active)) {
-        sprite.filters = [active];
-      }
-    } else if (filters && filters.length > 0) {
-      sprite.filters = [];
-    }
+    if (this.overlay.parent !== sprite) sprite.addChild(this.overlay);
+    this.overlay.texture = sprite.texture;
+    this.overlay.anchor.set(sprite.anchor.x, sprite.anchor.y);
+    this.overlay.visible = this.timer > 0;
   }
 }

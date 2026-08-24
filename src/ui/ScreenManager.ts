@@ -5,10 +5,10 @@
 graph TD
     %% --- Top-Level Branch: Title Screen Loop ---
     subgraph TitleScreenGroup [Title Screen System]
-        TitleScreenUI["TitleScreenUI<br>• Play<br>• Save Data<br>• How to Play<br>• Settings"]
+        TitleScreenUI["TitleScreenUI<br>• Play<br>• Save Data<br>• How to Play<br>• Credits<br>• Settings"]
         SaveDataUI["SaveDataUI<br>• New Game<br>• Export<br>• Import<br>• Back"]
         GuideUI["GuideUI<br>• Back"]
-        SettingsUI["SettingsUI<br>• Master Vol Up<br>• Master Vol Down<br>• Screen Shake<br>• Debug Mode<br>• Credits<br>• Back"]
+        SettingsUI["SettingsUI<br>• Master Vol Up<br>• Master Vol Down<br>• Screen Shake<br>• Debug Mode<br>• Back"]
         CreditsUI["CreditsUI<br>• Back"]
     end
 
@@ -16,14 +16,14 @@ graph TD
     TitleScreenUI -->|"Click 'Play'"| GameUI
     TitleScreenUI -->|"Click 'Save Data'"| SaveDataUI
     TitleScreenUI -->|"Click 'How to Play'"| GuideUI
+    TitleScreenUI -->|"Click 'Credits'"| CreditsUI
     TitleScreenUI -->|"Click 'Settings'"| SettingsUI
 
     %% Sub-menu Back Links
     SaveDataUI -->|"Click 'Back'"| TitleScreenUI
     GuideUI -->|"Click 'Back'"| TitleScreenUI
-    SettingsUI -->|"Click 'Credits'"| CreditsUI
     SettingsUI -->|"Click 'Back'"| TitleScreenUI
-    CreditsUI -->|"Click 'Back'"| SettingsUI
+    CreditsUI -->|"Click 'Back'"| TitleScreenUI
 
     %% --- Top-Level Branch: Active Game State & Overlays ---
     subgraph GameRuntimeGroup [Active Game Visual Hierarchy]
@@ -274,8 +274,10 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 */
 import { Howl } from 'howler';
 import { Action } from '../components/Input';
-import { debugRuntime, MUSIC_FADE_MS, MUSIC_VOLUME } from '../constants';
+import { debugRuntime, MUSIC_FADE_MS } from '../constants';
+import { gameStore } from '../state/gameStore';
 import { resolveAssetPath } from '../utils/assetPath';
+import { getMusicPlaybackVolume } from '../systems/MusicSystem';
 import { globalKeyHint, HintSource, type KeyHint } from './GlobalKeyHintHUD';
 
 export enum ScreenId {
@@ -340,7 +342,7 @@ const SCREEN_KEY_HINTS: Partial<Record<ScreenId, KeyHint[]>> = {
   [ScreenId.TITLE]: [SELECT_HINT],
   [ScreenId.PAUSE]: [SELECT_HINT],
   [ScreenId.LOAD_GAME]: [SELECT_HINT],
-  [ScreenId.SETTINGS]: [SELECT_HINT, CLOSE_HINT],
+  [ScreenId.SETTINGS]: [SELECT_HINT],
   [ScreenId.GUIDE]: [CLOSE_HINT],
   [ScreenId.CREDITS]: [SELECT_HINT],
   [ScreenId.DEATH]: [SELECT_HINT],
@@ -385,6 +387,13 @@ export class ScreenManager {
   private bgTrack: Howl | null = null;
   private bgTrackPath: string | null = null;
   private soundCache = new Map<string, Howl>();
+
+  constructor() {
+    gameStore.subscribe((state, prev) => {
+      if (state.musicEnabled === prev.musicEnabled) return;
+      this.applyMusicSetting(state.musicEnabled);
+    });
+  }
 
   register(screen: Screen) {
     this.screens.set(screen.id, screen);
@@ -527,13 +536,17 @@ export class ScreenManager {
    * the current one playing, and re-entering a screen with the same track is a no-op
    * so the music doesn't restart.
    */
+  private getHowlVolume(howl: Howl): number {
+    return (howl as any)._volume ?? 0;
+  }
+
   private transitionBackgroundTrack(id: ScreenId) {
     const path = SCREEN_AUDIO[id].backgroundTrack;
     if (path === this.bgTrackPath) return;
 
     if (this.bgTrack) {
       const outgoing = this.bgTrack;
-      outgoing.fade(MUSIC_VOLUME, 0, MUSIC_FADE_MS);
+      outgoing.fade(this.getHowlVolume(outgoing), 0, MUSIC_FADE_MS);
       outgoing.once('fade', () => outgoing.stop());
     }
 
@@ -560,8 +573,15 @@ export class ScreenManager {
       if (howl.state() === 'loaded') seekRandom();
       else howl.once('load', seekRandom);
     }
-    howl.fade(0, MUSIC_VOLUME, MUSIC_FADE_MS);
+    const targetVolume = gameStore.getState().musicEnabled ? getMusicPlaybackVolume() : 0;
+    howl.fade(0, targetVolume, MUSIC_FADE_MS);
     this.bgTrack = howl;
+  }
+
+  private applyMusicSetting(enabled: boolean) {
+    if (!this.bgTrack) return;
+    const targetVolume = enabled ? getMusicPlaybackVolume() : 0;
+    this.bgTrack.fade(this.getHowlVolume(this.bgTrack), targetVolume, MUSIC_FADE_MS);
   }
 }
 

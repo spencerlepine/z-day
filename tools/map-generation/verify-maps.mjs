@@ -23,8 +23,8 @@ import { join } from 'path';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
-const GROUND_DIR = join(ASSETS_DIR, 'sprites', 'world', 'ground');
-const OBJECTS_DIR = join(ASSETS_DIR, 'sprites', 'world', 'objects');
+const GROUND_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'ground');
+const OBJECTS_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'objects');
 
 const MATERIAL_FIRSTGID = { grass: 4001, dirt: 4021, gravel: 4041, water: 4061 };
 const TILES_PER_SHEET = 15;
@@ -201,17 +201,45 @@ const PLAYER_H = 14;
 const PROBE_STEP = 2;
 const ESCAPE_MARGIN_TILES = 2;
 
-/** Fence-segment collider boxes — must match FENCE_COLLIDERS in InteractableRegistry.ts. */
-const FENCE_COLLIDERS = {
-  tl: { x: 8, y: 0, width: 8, height: 16 },
-  t: { x: 0, y: 8, width: 16, height: 8 },
-  tr: { x: 0, y: 0, width: 8, height: 16 },
-  l: { x: 8, y: 0, width: 8, height: 16 },
-  c: { x: 0, y: 0, width: 16, height: 8 },
-  r: { x: 0, y: 0, width: 8, height: 16 },
-  bl: { x: 8, y: 0, width: 8, height: 16 },
-  b: { x: 0, y: 0, width: 16, height: 8 },
-  br: { x: 0, y: 0, width: 8, height: 16 },
+/**
+ * Frame name -> the boxes it blocks, READ from the atlas JSONs rather than restated here.
+ * `solid` on a frame is the single authority at runtime too (SpriteAtlas.getFrameCollider),
+ * so this cannot drift from what the game does — which the previous hand-copied table had
+ * already managed to do.
+ *
+ * A frame with no `solid` is absent, and absent means it blocks its whole cell.
+ */
+const FRAME_COLLIDERS = new Map();
+for (const entry of readdirSync(OBJECTS_DIR, { recursive: true })) {
+  if (!entry.endsWith('.json')) continue;
+  const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, entry), 'utf-8'));
+  for (const [name, frame] of Object.entries(sheet.frames ?? {})) {
+    if (frame.solid) FRAME_COLLIDERS.set(name, [frame.solid].flat());
+  }
+}
+
+/**
+ * Interactable type -> the atlas frame it draws when INTACT, which is the frame whose
+ * `solid` applies. Only the types with a partial collider need an entry; anything absent
+ * blocks its whole tile, which is the right answer for a door.
+ *
+ * This mapping is `sprites[INTACT]` in InteractableRegistry.ts. It is restated because that
+ * is TypeScript and this is a plain script — but it is only NAMES, and the geometry that
+ * actually gets tuned is read from the JSON above.
+ */
+const INTERACTABLE_FRAMES = {
+  metal_box: 'grayscale-box-closed',
+  wooden_crate: 'grayscale-box-closed',
+  metal_crate: 'grayscale-box-closed',
+  wooden_barrel: 'grayscale-barrel-closed',
+  metal_barrel: 'grayscale-barrel-closed',
+  wooden_sign: 'grayscale-sign',
+  ...Object.fromEntries(
+    ['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br'].map((v) => [
+      `metal_fence_${v}`,
+      `grayscale-fence-${v}`,
+    ])
+  ),
 };
 
 /**
@@ -219,18 +247,24 @@ const FENCE_COLLIDERS = {
  * registry, plus every object sheet beside it. A boolean `solid` is dropped under
  * walk-behind (the entity has to be able to stand there); a box survives it, since a box
  * is how a tile says which part of itself is its base.
+ *
+ * A rule ends up either `true` (whole cell) or a LIST of boxes, so the consumers below
+ * never have to care that a tile may declare one box or several — the wall autotile's
+ * L-shaped step pieces need two. See `ColliderRule` in TilesetSystem.
  */
 function loadColliderRules() {
   const rules = new Map();
 
   for (const ts of JSON.parse(readFileSync(join(GROUND_DIR, 'tilesets.json'), 'utf-8')).tilesets) {
-    for (const [gid, rule] of Object.entries(ts.colliders ?? {})) rules.set(Number(gid), rule);
+    for (const [gid, rule] of Object.entries(ts.colliders ?? {})) {
+      rules.set(Number(gid), rule === true ? true : [rule].flat());
+    }
   }
 
-  for (const file of readdirSync(OBJECTS_DIR)) {
-    if (!file.endsWith('.json')) continue;
-    const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, file), 'utf-8'));
-    // Filtered by shape: `world/objects/` also holds sprite atlases, which have no `objects`.
+  for (const entry of readdirSync(OBJECTS_DIR, { recursive: true })) {
+    if (!entry.endsWith('.json')) continue;
+    const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, entry), 'utf-8'));
+    // Filtered by shape: `tiles/objects/` also holds sprite atlases, which have no `objects`.
     if (!sheet.objects || !sheet.firstgid) continue;
 
     for (const object of Object.values(sheet.objects)) {
@@ -241,7 +275,7 @@ function loadColliderRules() {
         if (tile.solid === true) {
           if (!walkBehind) rules.set(tile.gid, true);
         } else if (tile.solid) {
-          rules.set(tile.gid, tile.solid);
+          rules.set(tile.gid, [tile.solid].flat());
         }
       }
     }
@@ -269,7 +303,7 @@ function checkContainment(file, map, rules) {
       const tx = (i % W) * TS;
       const ty = Math.floor(i / W) * TS;
       if (rule === true) mark(tx, ty, TS, TS);
-      else mark(tx + rule.x, ty + rule.y, rule.width, rule.height);
+      else for (const box of rule) mark(tx + box.x, ty + box.y, box.width, box.height);
     }
   }
 
@@ -278,8 +312,9 @@ function checkContainment(file, map, rules) {
   for (const it of map.interactables ?? []) {
     const tx = it.x * TS;
     const ty = it.y * TS;
-    const fence = it.type.startsWith('metal_fence_') ? FENCE_COLLIDERS[it.type.slice('metal_fence_'.length)] : null;
-    if (fence) mark(tx + fence.x, ty + fence.y, fence.width, fence.height);
+    // A frame may declare several boxes — the L-shaped fence corners do.
+    const shaped = FRAME_COLLIDERS.get(INTERACTABLE_FRAMES[it.type]);
+    if (shaped) for (const box of shaped) mark(tx + box.x, ty + box.y, box.width, box.height);
     else mark(tx, ty, TS, TS);
   }
 
@@ -501,13 +536,14 @@ function checkBossPlacement(file, map, rules, seenIds) {
       for (const layer of map.layers) {
         const rule = rules.get(layer.data[i]);
         if (!rule) continue;
-        const cx = rule === true ? tx * TS : tx * TS + rule.x;
-        const cy = rule === true ? ty * TS : ty * TS + rule.y;
-        const cw = rule === true ? TS : rule.width;
-        const ch = rule === true ? TS : rule.height;
-        if (bx < cx + cw && bx + BOSS_W > cx && by < cy + ch && by + BOSS_H > cy) {
-          console.log(`${file}: boss "${boss.id}" at (${boss.x}, ${boss.y}) overlaps a collider — it would never spawn`);
-          return bad + 1;
+        const boxes = rule === true ? [{ x: 0, y: 0, width: TS, height: TS }] : rule;
+        for (const box of boxes) {
+          const cx = tx * TS + box.x;
+          const cy = ty * TS + box.y;
+          if (bx < cx + box.width && bx + BOSS_W > cx && by < cy + box.height && by + BOSS_H > cy) {
+            console.log(`${file}: boss "${boss.id}" at (${boss.x}, ${boss.y}) overlaps a collider — it would never spawn`);
+            return bad + 1;
+          }
         }
       }
     }

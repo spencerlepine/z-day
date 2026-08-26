@@ -15,13 +15,13 @@
  * ever changes in a way merging can't absorb. Nothing reads it today.
  */
 import { DEFAULT_GAME_STATE, freshDefaultState, gameStore, SaveSnapshot } from './gameStore';
-import { resetCamouflage } from '../systems/PlayerCamouflage';
+import { resetCamouflage } from '../systems/actors/PlayerCamouflage';
 
 export type { SaveSnapshot };
 
 export interface ImportResult {
   ok: boolean;
-  /** Player-facing one-liner, shown in the SaveDataUI feedback line. */
+  /** Player-facing one-liner, shown in the SaveDataScreenUI feedback line. */
   message: string;
 }
 

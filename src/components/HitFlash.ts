@@ -13,7 +13,7 @@
  * deliberate and documented on `FLASH_MATRIX_*` and `trigger` below — a horde being shredded by
  * automatic fire is the case that decides them, and it's the reason there is no "solid color"
  * option to reach for. Nothing about exhaustion lives here any more: that tell is UI-side, on the
- * stamina bar (`StatHud`), because greying out a character reads as petrification or death.
+ * stamina bar (`StatHUD`), because greying out a character reads as petrification or death.
  */
 import { Sprite, Texture } from 'pixi.js';
 

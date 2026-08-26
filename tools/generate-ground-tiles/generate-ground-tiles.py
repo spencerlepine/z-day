@@ -16,7 +16,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "template-grayscale-16x16.png"
-OUTPUT_DIR = HERE.parent.parent / "src/assets/sprites/world/ground"
+OUTPUT_DIR = HERE.parent.parent / "src/assets/sprites/tiles/ground"
 
 # The flat gray in the template that becomes the terrain color.
 SOURCE_COLOR = "#96a2b3"

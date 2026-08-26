@@ -1,10 +1,10 @@
 import { Action, InputMode, type Input } from '../components/Input';
 import { gameStore } from '../state/gameStore';
 import { debugRuntime } from '../constants';
-import type { CutsceneUI } from './CutsceneUI';
-import type { DialogUI } from './DialogUI';
-import type { StoryModal } from './StoryModal';
-import { CUTSCENES, StorySceneId, type DialogSceneDef } from '../entities/StoryScenes';
+import type { CutsceneOverlay } from './overlays/CutsceneOverlay';
+import type { DialogOverlay } from './overlays/DialogOverlay';
+import type { StoryOverlay } from './overlays/StoryOverlay';
+import { CUTSCENES, StorySceneId, type DialogSceneDef } from '../entities/world/StoryScenes';
 
 /**
  * StoryDirector — the one gate every story pause goes through.
@@ -25,7 +25,7 @@ import { CUTSCENES, StorySceneId, type DialogSceneDef } from '../entities/StoryS
  */
 export class StoryDirector {
   /** The modal currently paging, or null when the game is running. */
-  private active: StoryModal<unknown> | null = null;
+  private active: StoryOverlay<unknown> | null = null;
 
   /**
    * The scene id to record on a completed close, or null for a sign — which is unrecorded by
@@ -35,14 +35,14 @@ export class StoryDirector {
   private closeWaiters: Array<() => void> = [];
 
   constructor(
-    private dialogUI: DialogUI,
-    private cutsceneUI: CutsceneUI,
+    private dialogUI: DialogOverlay,
+    private cutsceneUI: CutsceneOverlay,
     private input: Input,
     /** Run after any story closes, so the caller can restore gameplay HUD/mode. */
     private onClosed: () => void,
   ) {
     // Both screens report completion the same way, so one handler serves both — see
-    // StoryModal.close for why `completed` cannot be decided by the caller.
+    // StoryOverlay.close for why `completed` cannot be decided by the caller.
     this.dialogUI.setOnClose((completed) => this.finish(completed));
     this.cutsceneUI.setOnClose((completed) => this.finish(completed));
   }
@@ -94,7 +94,7 @@ export class StoryDirector {
    * `BACK` closes from anywhere — Close on the last frame, Skip before it — and **both count as
    * completed.** Skipping is the player saying they are done with the scene, so replaying it
    * later would be the bug. What must not complete a scene is an *involuntary* end: a refresh
-   * mid-conversation, or a teardown from outside (`StoryModal.hide`), which is the case that
+   * mid-conversation, or a teardown from outside (`StoryOverlay.hide`), which is the case that
    * rule exists for.
    */
   update() {
@@ -113,7 +113,7 @@ export class StoryDirector {
    * Both story surfaces take the DIALOG key map: a story pause is two buttons (advance, close) in
    * every form it has, so a fourth `InputMode` would only duplicate that map.
    */
-  private enter(modal: StoryModal<unknown>, sceneId: StorySceneId | null) {
+  private enter(modal: StoryOverlay<unknown>, sceneId: StorySceneId | null) {
     this.active = modal;
     this.activeSceneId = sceneId;
     this.input.setMode(InputMode.DIALOG);

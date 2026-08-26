@@ -1,34 +1,38 @@
-Vision Board:
+# Resources
+
+## Vision Board
+
 https://www.tldraw.com
 
-## Resources
+## Survial Guides
 
 ad&d wilderness survival guide
 twilight: 2000
 
-SFX
+## Music
+
+Incompetech (CC-BY)
+Free Music Archive (FMA)
+ccMixter
+
+Note: use .wav and .ogg for seamless looping of background music. .mp3 has gaps
+
+Prefer .ogg, that's the smallest!
+
+## Sounds Effects
+
 Freesound.org
 Kenney.nl
 OpenGameArt.org
 Sonniss
 
-Music
-Incompetech (CC-BY)
-Free Music Archive (FMA)
-ccMixter
+https://tabletopaudio.com ?
 
-Fonts
+### Fonts
+
 Google Fonts
 FontSpace (CC0)
 DaFont
-
-Note, use .wav and .ogg for seamless looping of background music. .mp3 has gaps
-
-### Sounds Effects
-
-https://tabletopaudio.com
-
-### Fonts
 
 https://forum.affinity.serif.com/index.php?/topic/55752-curated-list-of-free-for-commercial-use-fonts/
 
@@ -36,7 +40,7 @@ https://yukipixels.itch.io/boldpixels
 
 https://www.dafont.com/es/press-start.font
 
-### UIs
+## GUI / HUD
 
 https://layerlab.itch.io/gui-pro-minimal-game-light
 
@@ -44,7 +48,7 @@ https://layerlab.itch.io/gui-pro-minimal-game-light
 
 https://lospec.com/palette-list/ink
 
-### Pixel Art
+## Pixel Art
 
 https://craftpix.net/product/tds-modern-pixel-game-kit/?srsltid=AfmBOorUx06O7YcvJRJQDew3QZ5dKjUXAAdI3nCZNwcrtvpUtQYYuWWz (Inspo)
 

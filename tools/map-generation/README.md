@@ -30,8 +30,8 @@ maps you didn't mean to change usually means an rng call moved.
 ## The layered ground system (V2)
 
 Every map has exactly five tile layers, in bottom-to-top draw order. The names are
-the contract between the generator, `MapLayerName` in `src/systems/MapSystem.ts`, and
-the container routing in `src/systems/TileCullingSystem.ts`.
+the contract between the generator, `MapLayerName` in `src/systems/world/MapSystem.ts`, and
+the container routing in `src/systems/world/TileCullingSystem.ts`.
 
 | # | Layer | Contents | Container | Collision |
 |---|---|---|---|---|
@@ -189,7 +189,7 @@ some geometry slipped past the thickness rule.
 ## Structures: the perimeter, buildings and wall compounds
 
 All three are drawn from **nine-slice object sheets** in
-`src/assets/sprites/world/objects/` (`walls.json`, `building-and-door.json`). Those are
+`src/assets/sprites/tiles/objects/` (`walls.json`, `building-and-door.json`). Those are
 self-describing — they carry their own per-tile collider boxes and walk-behind flags — so
 they need no `tilesets.json` entry, only a name in the map's `tilesets` array.
 
@@ -301,7 +301,7 @@ dark halo.
 
 Outputs into `src/assets/maps/`:
 
-- `world-minimap.json` — the manifest the game loads (`src/ui/MapData.ts`): per-room
+- `world-minimap.json` — the manifest the game loads (`src/ui/components/MapData.ts`): per-room
   pin coordinates, rects, and pixels as a compact hex string
 - `world-minimap.debug.png` — scaled composite for eyeballing only; not read at runtime
 

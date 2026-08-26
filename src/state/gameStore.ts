@@ -25,17 +25,35 @@
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { GAME_VERSION } from '../constants';
-import { MAX_TAMED_DOGS } from '../entities/DogTypes';
-import { type BuffRecord, playerBuffs } from '../entities/Buffs';
-import { type DebuffRecord, playerDebuffs } from '../entities/Debuffs';
-import { EquipType, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, StatMultiplier } from '../entities/ItemRegistry';
-import { PLAYER_SPRINT, PLAYER_STATS } from '../entities/PlayerConfig';
+import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
+import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
+import { GROUND_ITEM_LIFETIME } from '../entities/items/GroundItem';
+import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
+import { EquipType, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, StatMultiplier } from '../entities/items/ItemRegistry';
+import { PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { indexedDBStorage } from './indexedDBStorage';
 
 export interface InventorySlot {
   itemId: string;
   quantity: number;
 }
+
+/**
+ * The inventory grid: one entry per slot, `null` where a slot is empty.
+ *
+ * **Slots are positional, and emptying one leaves a hole rather than closing the gap.**
+ * A compacting array made consuming or dropping unreadable — the stack to the right slid
+ * left into the cursor's cell and the quantity under the cursor appeared unchanged, so the
+ * only feedback that anything happened was the sound. Holes are also what makes two stacks
+ * of the same item independent: draining `BreadA` to 0 leaves `BreadB` exactly where it was.
+ *
+ * A hole is refilled by `addToInventory` (the first one, before appending) — a pickup is the
+ * player's own action, so a stack appearing in a gap reads as a result rather than a shuffle.
+ * A future "sort" is the other refill point.
+ *
+ * Length still counts holes, so it stays the slot count that `getInventoryCapacity` bounds.
+ */
+export type InventoryGrid = (InventorySlot | null)[];
 
 /**
  * Slots the player carries with no backpack equipped. Equipping a backpack raises the
@@ -89,7 +107,7 @@ export function normalizeSlots(
  */
 function wornGear(state: Pick<GameState, 'equippedArmor' | 'equippedShoes' | 'inventory'>): string[] {
   return [state.equippedArmor, state.equippedShoes].filter(
-    (itemId): itemId is string => !!itemId && state.inventory.some((s) => s.itemId === itemId),
+    (itemId): itemId is string => !!itemId && state.inventory.some((s) => s?.itemId === itemId),
   );
 }
 
@@ -135,6 +153,9 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   // Ammo
   { itemId: ItemId.AMMO_9MM, quantity: 999 },
   { itemId: ItemId.AMMO_556, quantity: 999 },
+  // DEV TESTING: a deliberate second .556 stack, to eyeball that spending from one stack
+  // leaves the other untouched and doesn't slide it into the emptied cell.
+  { itemId: ItemId.AMMO_556, quantity: 30 },
   { itemId: ItemId.AMMO_12G, quantity: 999 },
   // All remaining items
   { itemId: ItemId.CROWBAR, quantity: 1 },
@@ -212,12 +233,11 @@ export function freshDefaultState() {
     musicEnabled: true,
     screenShake: true,
     onScreenControls: OnScreenControlsMode.AUTO,
-    debugOverlay: false,
     health: PLAYER_STATS.health,
     maxHealth: PLAYER_STATS.health,
     currentMap: 'overworld_0', // TODO-DEV-TESTING
     playerPosition: { x: 576, y: 496 }, // spawnX:36 * 16, spawnY:31 * 16 from overworld_0.json
-    inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })),
+    inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
     equippedSlots: [...DEV_INITIAL_EQUIPPED],
     activeSlotIndex: 0,
     equippedArmor: null as string | null,
@@ -231,6 +251,7 @@ export function freshDefaultState() {
     dogs: [] as DogSave[],
     defeatedBosses: {} as Record<string, boolean>,
     bossHealth: {} as Record<string, number>,
+    groundItems: {} as Record<string, GroundItemSave[]>,
     activeBuffs: [] as BuffRecord[],
     activeDebuffs: [] as DebuffRecord[],
     completedScenes: {} as Record<string, boolean>,
@@ -259,6 +280,23 @@ export interface DogSave {
   tameDate: number;
 }
 
+/**
+ * A dropped item lying on the ground, as persisted — see `groundItems`.
+ *
+ * `spawnedAt` is wall-clock (`Date.now()`), not a countdown: the live `GroundItem` ticks its own
+ * `dt`-driven lifetime, and this record only has to answer "how much of the 30s is left?" after a
+ * reload, which a paused countdown could not do.
+ */
+export interface GroundItemSave {
+  /** Matches the live `GroundItem.id`, so a pickup can retire exactly this record. */
+  id: string;
+  itemId: string;
+  quantity: number;
+  x: number;
+  y: number;
+  spawnedAt: number;
+}
+
 export interface PlacedObject {
   itemId: string;
   mapId: string;
@@ -278,12 +316,11 @@ export interface GameState {
   musicEnabled: boolean;
   screenShake: boolean;
   onScreenControls: OnScreenControlsMode;
-  debugOverlay: boolean;
   health: number;
   maxHealth: number;
   currentMap: string;
   playerPosition: { x: number; y: number };
-  inventory: InventorySlot[];
+  inventory: InventoryGrid;
   equippedSlots: (string | null)[];
   activeSlotIndex: number;
   /** Body armor only (`EquipType.ARMOR`) — footwear lives in `equippedShoes`. */
@@ -332,6 +369,19 @@ export interface GameState {
    * and buffs are applied on read (see `getPlayerSpeed`), so a save can't bake a boost in
    * permanently — there is no migration path to undo one if it did.
    */
+  /**
+   * Items lying on the ground, keyed by map id — so a refresh doesn't quietly delete the loot a
+   * kill just dropped. Sparse like `mapObjectStates`: a map with nothing on its floor has no key.
+   *
+   * **Writes are batched and expiry is swept lazily.** `ItemSystem` accumulates a frame's spawns
+   * and records them in one `recordGroundItems` call (a loot roll is several drops in a single
+   * frame), and that same write is where every map's expired records are pruned — nothing is
+   * written when a drop despawns on its own, since a stale record is already inert: its remaining
+   * lifetime is negative, so `spawnForChunk` skips it. A pickup *is* written back immediately
+   * (`removeGroundItem`), because a record outliving the item it describes would let a refresh
+   * duplicate looted gear.
+   */
+  groundItems: Record<string, GroundItemSave[]>;
   activeBuffs: BuffRecord[];
   /**
    * The player's in-flight afflictions — burning, poisoned. Persisted for the opposite reason the
@@ -357,7 +407,12 @@ export interface GameState {
   removeFromInventoryAt: (index: number, quantity?: number) => boolean;
   getItemCount: (itemId: string) => number;
   hasItem: (itemId: string) => boolean;
-  consumeItem: (itemId: string) => boolean;
+  /**
+   * Spends one of `itemId`. `slotIndex` names *which* stack when the caller has one under a
+   * cursor, so draining the highlighted stack can't quietly decrement a different one; the
+   * slot bar omits it and takes the first stack found.
+   */
+  consumeItem: (itemId: string, slotIndex?: number) => boolean;
   dropAllDroppable: () => void;
   resetInventoryDev: () => void;
   updatePosition: (coords: { x: number; y: number }) => void;
@@ -386,13 +441,15 @@ export interface GameState {
   placeObject: (obj: PlacedObject) => void;
   removeObject: (mapId: string, tileX: number, tileY: number) => void;
   getPlacedObjectsForMap: (mapId: string) => PlacedObject[];
+  recordGroundItems: (mapId: string, items: GroundItemSave[]) => void;
+  removeGroundItem: (mapId: string, id: string) => void;
+  getGroundItemsForMap: (mapId: string) => GroundItemSave[];
   damageMapObject: (mapId: string, entityId: string, damage: number, maxDurability: number) => MapObjectState;
   getMapObjectState: (mapId: string, entityId: string) => MapObjectState;
   setMasterVolume: (v: number) => void;
   setMusicEnabled: (v: boolean) => void;
   setScreenShake: (v: boolean) => void;
   setOnScreenControls: (v: OnScreenControlsMode) => void;
-  setDebugOverlay: (v: boolean) => void;
   recordBossDefeated: (bossId: string) => void;
   isBossDefeated: (bossId: string) => boolean;
   setBossHealth: (bossId: string, health: number) => void;
@@ -439,10 +496,20 @@ export const gameStore = createStore<GameState>()(
         const inv = [...state.inventory];
         const capacity = state.getInventoryCapacity();
 
+        // A pickup is the one thing that refills the holes consuming and dropping leave
+        // behind — see `InventoryGrid`. Returns -1 when the grid is full.
+        const claimFreeSlot = (): number => {
+          const hole = inv.indexOf(null);
+          if (hole !== -1) return hole;
+          if (inv.length >= capacity) return -1;
+          inv.push(null);
+          return inv.length - 1;
+        };
+
         if (def.stackable) {
           let remaining = quantity;
           for (const slot of inv) {
-            if (slot.itemId !== itemId) continue;
+            if (slot?.itemId !== itemId) continue;
             const space = def.maxStack - slot.quantity;
             if (space <= 0) continue;
             const add = Math.min(remaining, space);
@@ -451,20 +518,22 @@ export const gameStore = createStore<GameState>()(
             if (remaining <= 0) break;
           }
           while (remaining > 0) {
-            if (inv.length >= capacity) {
+            const target = claimFreeSlot();
+            if (target === -1) {
               set({ inventory: inv });
               return false;
             }
             const add = Math.min(remaining, def.maxStack);
-            inv.push({ itemId, quantity: add });
+            inv[target] = { itemId, quantity: add };
             remaining -= add;
           }
           set({ inventory: inv });
           lastPickedUpItemId = itemId;
           return true;
         } else {
-          if (inv.length >= capacity) return false;
-          inv.push({ itemId, quantity: 1 });
+          const target = claimFreeSlot();
+          if (target === -1) return false;
+          inv[target] = { itemId, quantity: 1 };
           set({ inventory: inv });
           lastPickedUpItemId = itemId;
           return true;
@@ -472,28 +541,23 @@ export const gameStore = createStore<GameState>()(
       },
 
       removeFromInventory: (itemId, quantity = 1) => {
-        const state = get();
-        const inv = [...state.inventory];
-        const idx = inv.findIndex((s) => s.itemId === itemId);
+        const idx = get().inventory.findIndex((s) => s?.itemId === itemId);
         if (idx === -1) return false;
-
-        inv[idx].quantity -= quantity;
-        if (inv[idx].quantity <= 0) {
-          inv.splice(idx, 1);
-        }
-        set({ inventory: inv });
-        return true;
+        return get().removeFromInventoryAt(idx, quantity);
       },
 
+      /**
+       * Spends from one named slot. An emptied slot becomes a hole rather than being
+       * spliced out, so every stack to its right keeps its cell — see `InventoryGrid`.
+       */
       removeFromInventoryAt: (index, quantity = 1) => {
         const state = get();
         const inv = [...state.inventory];
-        if (index < 0 || index >= inv.length) return false;
+        const slot = inv[index];
+        if (index < 0 || !slot) return false;
 
-        inv[index].quantity -= quantity;
-        if (inv[index].quantity <= 0) {
-          inv.splice(index, 1);
-        }
+        const remaining = slot.quantity - quantity;
+        inv[index] = remaining > 0 ? { ...slot, quantity: remaining } : null;
         set({ inventory: inv });
         return true;
       },
@@ -502,24 +566,32 @@ export const gameStore = createStore<GameState>()(
         const state = get();
         let count = 0;
         for (const slot of state.inventory) {
-          if (slot.itemId === itemId) count += slot.quantity;
+          if (slot?.itemId === itemId) count += slot.quantity;
         }
         return count;
       },
 
       hasItem: (itemId) => {
-        return get().inventory.some((s) => s.itemId === itemId);
+        return get().inventory.some((s) => s?.itemId === itemId);
       },
 
-      consumeItem: (itemId) => {
+      consumeItem: (itemId, slotIndex) => {
+        // Only honour the index when it really holds the item asked for — a stale cursor
+        // must fall back to the by-id search rather than draining the wrong stack.
+        if (slotIndex !== undefined && get().inventory[slotIndex]?.itemId === itemId) {
+          return get().removeFromInventoryAt(slotIndex, 1);
+        }
         return get().removeFromInventory(itemId, 1);
       },
 
       dropAllDroppable: () => {
         const state = get();
-        const kept = state.inventory.filter((s) => {
+        // Dropped slots become holes, so whatever is kept (the crowbar and friends) stays
+        // in the cell the player last saw it in.
+        const kept = state.inventory.map((s) => {
+          if (!s) return null;
           const def = ITEM_REGISTRY[s.itemId];
-          return def && !def.droppable;
+          return def && !def.droppable ? s : null;
         });
         const updates: Partial<GameState> = { inventory: kept };
         // The pack itself is dropped on death, so capacity falls back to the base slots.
@@ -680,9 +752,15 @@ export const gameStore = createStore<GameState>()(
         if (state.inventory.length <= capacity) return [];
         const inv = [...state.inventory];
         const evicted: InventorySlot[] = [];
+        // Empty slots go first — losing one costs the player nothing, so a grid with holes
+        // shrinks without dropping anything on the ground.
         for (let i = inv.length - 1; i >= 0 && inv.length > capacity; i--) {
-          if (inv[i].itemId === state.equippedBackpack) continue;
-          evicted.push(inv[i]);
+          if (inv[i] === null) inv.splice(i, 1);
+        }
+        for (let i = inv.length - 1; i >= 0 && inv.length > capacity; i--) {
+          const slot = inv[i]!;
+          if (slot.itemId === state.equippedBackpack) continue;
+          evicted.push(slot);
           inv.splice(i, 1);
         }
         set({ inventory: inv });
@@ -744,7 +822,7 @@ export const gameStore = createStore<GameState>()(
           if (!equipped) return PLAYER_STATS.damage;
           const def = ITEM_REGISTRY[equipped];
           if (!def || !def.metadata?.attackStat) return PLAYER_STATS.damage;
-          if (!state.inventory.some((s) => s.itemId === equipped)) return PLAYER_STATS.damage;
+          if (!state.inventory.some((s) => s?.itemId === equipped)) return PLAYER_STATS.damage;
           return def.metadata.attackStat;
         })();
         // A STRENGTH buff lands here, multiplicative with the gear bonus, and this is the whole
@@ -838,6 +916,39 @@ export const gameStore = createStore<GameState>()(
         return get().placedObjects[mapId] ?? [];
       },
 
+      /**
+       * Appends a batch of fresh drops to a map's floor, and takes the opportunity to sweep every
+       * map's expired records in the same write — the one and only cleanup pass, so a despawn
+       * never has to touch IndexedDB. A map left with nothing loses its key rather than keeping
+       * an empty array around.
+       */
+      recordGroundItems: (mapId, items) => {
+        if (items.length === 0) return;
+        const cutoff = Date.now() - GROUND_ITEM_LIFETIME * 1000;
+        const swept: Record<string, GroundItemSave[]> = {};
+        const existing = get().groundItems;
+        for (const id of Object.keys(existing)) {
+          const kept = existing[id].filter((it) => it.spawnedAt > cutoff);
+          if (kept.length > 0) swept[id] = kept;
+        }
+        swept[mapId] = [...(swept[mapId] ?? []), ...items];
+        set({ groundItems: swept });
+      },
+
+      removeGroundItem: (mapId, id) => {
+        const state = get();
+        const forMap = state.groundItems[mapId];
+        if (!forMap) return;
+        const kept = forMap.filter((it) => it.id !== id);
+        if (kept.length === forMap.length) return;
+        const next = { ...state.groundItems };
+        if (kept.length > 0) next[mapId] = kept;
+        else delete next[mapId];
+        set({ groundItems: next });
+      },
+
+      getGroundItemsForMap: (mapId) => get().groundItems[mapId] ?? [],
+
       damageMapObject: (mapId, entityId, damage, maxDurability) => {
         const state = get();
         const current = state.mapObjectDurabilities[mapId]?.[entityId] ?? maxDurability;
@@ -911,7 +1022,6 @@ export const gameStore = createStore<GameState>()(
       setMusicEnabled: (v) => set({ musicEnabled: !!v }),
       setScreenShake: (v) => set({ screenShake: v }),
       setOnScreenControls: (v) => set({ onScreenControls: v }),
-      setDebugOverlay: (v) => set({ debugOverlay: v }),
 
       /**
        * Records a newly tamed dog. Returns false and changes nothing when the player is

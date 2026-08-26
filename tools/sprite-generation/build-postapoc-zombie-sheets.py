@@ -3,7 +3,7 @@
 Builds the shambler / bloater / sprinter / revenant sprite sheets + atlas JSONs
 from the raw asset pack.
 
-Same shape mismatch build-zombie-big-sheets.py exists to fix: the pack ships one
+Same shape mismatch build-brute-sheets.py exists to fix: the pack ships one
 strip PNG per (direction, animation) with a different frame size in every file,
 and the engine needs ONE sheet per animation with a uniform cell, rows ordered
 down / right / up (left is the right row mirrored at runtime), and frame keys
@@ -22,7 +22,7 @@ Two animations the engine requires have no source art:
   - 'run'   — the pack has only Walk, so the walk strip is used.
   - 'spawn' — synthesized from idle frame 0, slid up from below the cell's bottom
               edge over SPAWN_FRAMES so the head clears the ground first. Same
-              treatment as zombie-big; SPAWN_FRAMES matches SPAWN_ANIM_FRAMES in
+              treatment as brute; SPAWN_FRAMES matches SPAWN_ANIM_FRAMES in
               EnemySystem.ts so the emergence ends exactly as the hold does.
 
 Run:  python3 tools/sprite-generation/build-postapoc-zombie-sheets.py
@@ -33,7 +33,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 PACK = os.path.join(ROOT, '.dev/assets/PostApocalypse_AssetPack_v1.1.2/Enemies')
-OUT_ROOT = os.path.join(ROOT, 'src/assets/sprites/entities/enemy')
+OUT_ROOT = os.path.join(ROOT, 'src/assets/sprites/characters/enemy')
 
 FOOT_ROWS = 3      # rows above the lowest opaque pixel counted as "the feet"
 SPAWN_FRAMES = 10  # = SPAWN_ANIM_FRAMES in EnemySystem.ts
@@ -71,10 +71,10 @@ SOURCES = {
 }
 
 SHEET_NAMES = {
-    'idle': '16x16 Idle-Sheet.png',
-    'run': '16x16 Run-Sheet.png',
-    'attack': '16x16 Attack-Sheet.png',
-    'spawn': '16x16 Spawn-Sheet.png',
+    'idle': '16x16-idle-sheet.png',
+    'run': '16x16-run-sheet.png',
+    'attack': '16x16-attack-sheet.png',
+    'spawn': '16x16-spawn-sheet.png',
 }
 
 

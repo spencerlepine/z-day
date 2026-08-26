@@ -22,23 +22,24 @@ Start here. Almost every "where do I change X?" question is answered by this tab
 | I want to change… | File |
 |---|---|
 | Anything that survives a reload (health, inventory, position, world state, tamed dogs) | `src/state/gameStore.ts` |
-| Item definitions, stats, rarity, ammo, weapons | `src/entities/ItemRegistry.ts` |
-| Enemy types, stats, sounds, loot tables, spawn weights | `src/entities/EnemyTypes.ts` |
-| Enemy attacks (melee, ground smash) — what a boss *does* | `src/entities/EnemyAbilities.ts` |
-| Boss stats, abilities, auto-heal, battle music (`BossDef`) | `src/entities/EnemyTypes.ts` |
+| Item definitions, stats, rarity, ammo, weapons | `src/entities/items/ItemRegistry.ts` |
+| Enemy types, stats, sounds, loot tables, spawn weights | `src/entities/actors/EnemyTypes.ts` |
+| Enemy attacks (melee, ground smash) — what a boss *does* | `src/entities/actors/EnemyAbilities.ts` |
+| Boss stats, abilities, auto-heal, battle music (`BossDef`) | `src/entities/actors/EnemyTypes.ts` |
 | Which map a boss stands on, and where | `tools/map-generation/generate-maps.mjs` (`CONFIG.bosses`) |
-| Player speed / damage / health / hitbox / roll / attack timing | `src/entities/PlayerConfig.ts` |
-| Dog stats, breeds, AI timings, tamed-dog cap | `src/entities/DogTypes.ts` |
-| Destructible & interactable world objects (crates, doors, signs) | `src/entities/InteractableRegistry.ts` |
+| Player speed / damage / health / hitbox / roll / attack timing | `src/entities/actors/PlayerConfig.ts` |
+| Dog stats, breeds, AI timings, tamed-dog cap | `src/entities/actors/DogTypes.ts` |
+| Destructible & interactable world objects (crates, doors, signs) | `src/entities/world/InteractableRegistry.ts` |
 | Shared entity state (position, hitbox, health, AI fields) | `src/entities/Entity.ts` |
-| Stamina: pool size, regen, exhaustion, sprint cost | `src/entities/Stamina.ts` (mechanics) + each type's own config block |
-| Power-up buffs: what each one does, slot count | `src/entities/Buffs.ts` (`BUFF_DEFS`, `MAX_ACTIVE_BUFFS`) |
-| Which item grants which buff, and for how long | that item's `_buff` metadata in `src/entities/ItemRegistry.ts` |
-| What an enemy spawns carrying and can drink | `EnemyTypeDef.inventory` in `src/entities/EnemyTypes.ts` |
+| Stamina: pool size, regen, exhaustion, sprint cost | `src/entities/traits/Stamina.ts` (mechanics) + each type's own config block |
+| Death animations: which sheet an entity dies with, the explosion threshold | `src/entities/DeathAnimation.ts` + that type's `deathAnimations` |
+| Power-up buffs: what each one does, slot count | `src/entities/traits/Buffs.ts` (`BUFF_DEFS`, `MAX_ACTIVE_BUFFS`) |
+| Which item grants which buff, and for how long | that item's `_buff` metadata in `src/entities/items/ItemRegistry.ts` |
+| What an enemy spawns carrying and can drink | `EnemyTypeDef.inventory` in `src/entities/actors/EnemyTypes.ts` |
 | Collision, line-of-sight, "what is solid here" | `src/components/CollisionWorld.ts` |
 | Key bindings and the `Action` enum | `src/components/Input.ts` |
 | Globals: tile size, zoom, camera, debug overlay, health-bar colors | `src/constants.ts` |
-| UI colors / shared CSS component classes | `src/ui/ui-styles.ts` |
+| UI colors / shared CSS component classes | `src/ui/styles/SharedStyles.ts` |
 | Which menu or overlay is showing | `src/ui/ScreenManager.ts` |
 | Wiring — every system is constructed and the game loop lives here | `src/index.ts` |
 
@@ -50,6 +51,86 @@ systems). `systems/` = behavior that runs per frame and owns PixiJS display obje
 
 Tuning numbers belong beside the thing they tune (`entities/`), not in `constants.ts` —
 that file is only for values genuinely shared across domains.
+
+### Inside `entities/`
+
+**Grouped by role, with the same folder vocabulary as `systems/`** — so `entities/actors/` is the
+data behind `systems/actors/`, and `entities/items/` the data behind `systems/gameplay/`.
+
+```
+entities/
+  Entity.ts        the base class; composes the traits below
+  Direction.ts     facing enum + helpers — a pure leaf, imports nothing
+  EntitySounds.ts  the sound-set shape shared by the player and every enemy — also a leaf
+  traits/          orthogonal capabilities an entity may or may not have
+                   Stamina.ts Buffs.ts Debuffs.ts DamageType.ts StatMultiplier.ts
+  actors/          one runtime class + its tuning block, paired
+                   Player.ts PlayerConfig.ts · Enemy.ts EnemyTypes.ts EnemyAbilities.ts
+                   Dog.ts DogTypes.ts · Rodent.ts RodentTypes.ts
+  items/           ItemId.ts Rarity.ts ItemRegistry.ts GroundItem.ts
+  world/           InteractableRegistry.ts StoryScenes.ts
+```
+
+- **`traits/` is the `Entity`-composition layer**, and its members are exactly the things that
+  hang off `Entity` rather than deriving from it — see Stamina and Power-Up Buffs below for why
+  that orthogonality is load-bearing. `Buffs` and `Debuffs` import `Entity` back, but **`import
+  type` only**, so there is no runtime cycle.
+- **`actors/` ↔ `items/` is the one bidirectional pair, and it is down to a single upward edge:**
+  `ItemRegistry` → `ENEMY_TYPES` / `EnemyType`, which `resolveLoot` and `_camouflageFrom`
+  genuinely need. Don't add a second.
+- **`ItemId.ts`, `Rarity.ts`, `Direction.ts` and `EntitySounds.ts` are deliberate leaves that
+  import nothing.** Each exists because a shared *name* was originally declared inside whichever
+  registry happened to need it first, which forced unrelated registries to import each other.
+  When a new enum is needed by two domains, give it a leaf module rather than picking a host —
+  and re-export it from the old site so call sites don't churn.
+
+### Inside `systems/`
+
+**The 35 systems are grouped by *role*, and the folders form a dependency ladder.** The
+tempting split — `player/`, `enemy/`, `dog/` — is the wrong axis: the player, the enemies and
+the dog all act on each other, so entity folders would import each other in both directions
+(`PlayerSystem` → `EnemySystem` while `EnemySystem` → `PlayerCamouflage`). Role folders flow
+almost entirely one way instead.
+
+```
+systems/
+  actors/     the per-frame agents and their AI
+              PlayerSystem PlayerBuffs PlayerCamouflage EnemySystem DogSystem
+              RodentSystem AiShared DogTargetMarker
+  gameplay/   what actors do to the world and each other
+              CombatSystem ThrowableSystem PlacingSystem ItemSystem
+              ItemConsumption InteractableSystem
+  world/      the map and what is solid or visible in it
+              MapSystem TilesetSystem TransitionSystem TileCullingSystem ObjectCulling
+  feedback/   telling the player something happened — never a game rule
+              EffectSystem BloodSystem DustSystem DamageNumberSystem HitStop
+              KillShotIndicator CrosshairIndicator AlertIcon BarRenderer WorldTooltipSystem
+  render/     engine plumbing every visual thing sits on
+              RenderSystem ViewportSystem AnimationSystem SpriteAtlas
+  audio/      SoundSystem MusicSystem
+```
+
+**`world/`, `render/` and `audio/` import nothing from any sibling — they are leaves, and must
+stay that way.** `feedback/` may reach down into `render/` only. `actors/` and `gameplay/` sit
+on top and may use anything below them.
+
+**`actors/` ↔ `gameplay/` is the one bidirectional pair, and that is inherent** — combat *is*
+actors acting on each other through items, so no ordering of those two folders removes it.
+Downward (`gameplay/` → `actors/`) is normal and expected. Upward is not, and there are only
+three such imports; keep it that way rather than adding a fourth:
+
+| Upward import | Kind |
+|---|---|
+| `EnemySystem` → `ThrowableSystem` | genuine — enemies lob grenades |
+| `EnemySystem` → `type ItemSystem` | type-only, so no runtime edge |
+| `DogSystem` → `INTERACT_RADIUS` from `InteractableSystem` | a bare constant; it wants to live in `constants.ts` |
+
+Verify the ladder before committing a new system:
+
+```bash
+cd src/systems && grep -rn "from '\.\./" world render audio   # leaves: must print nothing
+cd src/systems && grep -rn "from '\.\./gameplay/" actors      # should stay at the 3 above
+```
 
 ---
 
@@ -71,7 +152,7 @@ Entity                  position, hitbox, centerX/Y, bounds, facing, sprite, deb
 - **`Entity.x` / `.y` are accessors, not fields.** That's load-bearing: `Player` overrides
   them to read/write `gameStore`, so the store stays the single source of truth for the one
   entity that gets persisted. Don't convert them to plain fields.
-- **`player` (`src/entities/Player.ts`) is a module singleton** and a thin façade over the
+- **`player` (`src/entities/actors/Player.ts`) is a module singleton** and a thin façade over the
   store — it caches nothing. Use `player.centerX` / `player.bounds` rather than recomputing
   from `playerPosition` and `PLAYER_STATS`. In a per-frame loop, hoist it into a local so the
   store read happens once.
@@ -84,7 +165,7 @@ Entity                  position, hitbox, centerX/Y, bounds, facing, sprite, deb
 ## Stamina
 
 **One exertion economy, shared by the player, enemies, and the dog.** `StaminaPool`
-(`src/entities/Stamina.ts`) is a pool that drains under effort, refills after a delay, and
+(`src/entities/traits/Stamina.ts`) is a pool that drains under effort, refills after a delay, and
 reports `isExhausted` for a beat if it's run to empty. It hangs off **`Entity`**, not
 `CombatEntity` — the dog needs one and has no health, the same orthogonality that makes
 `AiActor` a mixin.
@@ -153,7 +234,7 @@ load, and it must not be added to `gameStore`'s persisted fields.
 ## Power-Up Buffs
 
 **A buff is a timed multiplier granted by consuming an item, and every part of it is data.**
-`BuffType` + a `BuffDef` in `src/entities/Buffs.ts` says what an effect *does*; an item's
+`BuffType` + a `BuffDef` in `src/entities/traits/Buffs.ts` says what an effect *does*; an item's
 `_buff` metadata says which effect it grants and for how many seconds. Nothing switches on
 `BuffType` anywhere in the codebase.
 
@@ -182,12 +263,12 @@ load, and it must not be added to `gameStore`'s persisted fields.
   structural change only (apply/refresh/expire — `BuffSet.revision`), never per frame, because the
   store is IndexedDB. Each record carries its own `elapsed`, so `hydratePlayerBuffs` resumes a
   buff mid-flight and drops anything already finished.
-- **One consume path.** `consumeInventoryItem` (`src/systems/ItemConsumption.ts`) owns *every*
+- **One consume path.** `consumeInventoryItem` (`src/systems/gameplay/ItemConsumption.ts`) owns *every*
   effect of eating something — heal, buff, and whatever comes next — and both surfaces (the HUD
   slot bar and the inventory grid) call it. They decide only which item and whether they claimed
   the press. Adding a fifth effect kind is one block there, not two.
-- **One icon renderer.** `src/ui/BuffIcons.ts` + the `.ui-buff*` classes in `ui-styles.ts` are
-  used by both the stat card (`StatHud`, which diffs cells per frame) and the inventory player tab
+- **One icon renderer.** `src/ui/components/BuffIcons.ts` + the `.ui-buff*` classes in `SharedStyles.ts` are
+  used by both the stat card (`StatHUD`, which diffs cells per frame) and the inventory player tab
   (a static row — correct, since the loop is frozen while it's open).
 
 **Enemies drink their own, and restocking is event-driven — not polled.** `EnemyTypeDef.inventory`
@@ -252,7 +333,7 @@ an item away.
 
 ## Damage Types & Resistance
 
-**`DamageType` (`src/entities/DamageType.ts`) is a leaf enum, and `PHYSICAL` is the default nothing
+**`DamageType` (`src/entities/traits/DamageType.ts`) is a leaf enum, and `PHYSICAL` is the default nothing
 has to declare.** Every gun, blade, grenade, blast and burn is physical without an edit, which is
 what made elemental damage purely additive: a new type is an entry there plus a resistance on some
 buff, and no existing item, ability or damage call site changes.
@@ -299,6 +380,55 @@ enemy ability can't ship without the feedback that makes a hit legible.
 
 ---
 
+## Death Animations
+
+**A dying entity plays a sprite-sheet animation, and the corpse is a detached sprite rather than
+a dying entity.** That is the load-bearing decision: the alternative — holding the dead enemy in
+`EnemySystem.enemies` in a `DYING` state — would mean every AI, targeting, collision, loot,
+wave-count and line-of-sight path had to learn to skip it, and any one of them forgetting would
+leave the player fighting a corpse. So `killEnemy` hands the entity's last position, facing and
+depth to `DeathAnimationSystem` and then removes the entity outright: the hitbox is gone, the
+loot has dropped, and what remains is purely a picture. Which is also why the system lives in
+`feedback/` — it tells the player something happened, never a game rule.
+
+| Concern | Where |
+|---|---|
+| The sheet convention, the two tiers, the shared placeholder | `src/entities/DeathAnimation.ts` |
+| Which sheets an entity dies with | `Entity.deathAnimations` — set from `EnemyTypeDef.deathAnimations` / `PLAYER_DEATH_ANIMATIONS` |
+| Grading a hit into a tier | `CombatEntity.recordDeathAnimationKind` (and `Player.takeDamage`, which must call it by hand) |
+| Loading, spawning, ticking, teardown | `src/systems/feedback/DeathAnimationSystem.ts` |
+| Where a corpse is spawned from | `EnemySystem.killEnemy` (enemies & bosses) · `handleDeath` in `src/index.ts` (player) |
+
+- **Sheets follow the same three-row convention as every other character sheet** — one row per
+  facing, `down` / `right` / `up`, with LEFT drawn as the `right` row mirrored (Direction.ts).
+  Columns are the frames and the count comes from the atlas, so a 6-frame and a 9-frame death
+  both work with no code change.
+- **Two tiers, decided by the killing blow rather than by the weapon.** `DEFAULT` plays on any
+  death; `EXPLOSION` plays when the last hit dealt at least `EXPLOSION_DEATH_DAMAGE_FRACTION`
+  (70%) of **max** health. Measured against max, not remaining, so finishing a chipped-down boss
+  with a pistol isn't an explosion. This keeps the tier out of the item and ability registries
+  entirely — nothing declares itself "explosive".
+- **The tier is overwritten per hit, not latched.** A devastating blow survived early must not
+  make a later scratch explosive.
+- **`deathAnimations` is opt-in on `Entity`**, beside `stamina` — `null` means the entity just
+  vanishes, which is what keeps the dog and the rodents behaving as they always have. Every
+  `Enemy` gets the placeholder from its constructor, so bosses are covered with no boss code.
+- **It plays once, and `AnimationSystem` loops** — so the frame count is read from the atlas at
+  load and elapsed *time* ends the sequence, not the frame index wrapping.
+- **Corpses are anchored bottom-centre**, so a death sheet whose cells are a different size from
+  the entity's walk sheet still lands on the same feet. That's why the left mirror is a bare
+  `scale.x = -1` here rather than `applyDirectionalMirror`, which flips the anchor and only
+  works for the top-left anchoring live entity sprites use.
+- **Ticked in the death branch of the game loop too**, or the player's own death animation would
+  freeze the instant the death screen appeared.
+
+TODO-HUMAN: add sprite sheet — there is exactly one pair of death sheets today
+(`characters/enemy/revenant/{death,explosion-death}.json`), shared by the player, every enemy and
+every boss, and its three rows are the same left-facing strip. Per-type art is a one-line data
+edit at that type's `deathAnimations`.
+
+---
+
 ## Collision
 
 `CollisionWorld` (`src/components/CollisionWorld.ts`) is the single authority on what is
@@ -339,7 +469,7 @@ A type that declares no `abilities` gets a melee ability synthesized from `stats
 types need no change.
 
 To add an attack:
-1. Add a value to `AbilityKind` in `src/entities/EnemyAbilities.ts`.
+1. Add a value to `AbilityKind` in `src/entities/actors/EnemyAbilities.ts`.
 2. Add its options interface to the `EnemyAbility` union.
 3. Add a `case` to `EnemySystem.executeAbility` — **the extension point**.
 
@@ -409,6 +539,17 @@ gameStore.getState().modifyHealth(-10);        // mutate through an action
   reset there too**, or it survives a "new game".
 - The `DEV_INITIAL_INVENTORY` / `DEV_INITIAL_EQUIPPED` block at the top of the file is
   what a fresh game starts with. Keep it within `BASE_INVENTORY_SLOTS`.
+- **The inventory is a positional grid, not a list** (`InventoryGrid = (InventorySlot | null)[]`).
+  Consuming or dropping the last of a stack leaves a `null` hole rather than closing the gap, so
+  nothing slides under the cursor and two stacks of one item are independent. `addToInventory`
+  fills the first hole before appending — a pickup (and a future sort) is the only thing that
+  compacts. Anything iterating `inventory` must tolerate `null`.
+- **Ground drops persist, and only two events write them.** `groundItems` mirrors the loot
+  lying on each map (see `ItemSystem`): a spawn is batched into one `recordGroundItems` call
+  per frame, and *that* write is also where every map's expired records are swept — a despawn
+  writes nothing, because a record whose `spawnedAt` is older than `GROUND_ITEM_LIFETIME` is
+  already inert and `spawnForChunk` skips it. A **pickup** writes back immediately
+  (`removeGroundItem`), or a refresh would duplicate looted gear.
 - **World mutations are stored sparsely per map id** (`mapObjectStates`,
   `mapObjectDurabilities`) keyed by the interactable's map-unique `id`. Anything absent
   is `INTACT` — so don't write default values into the save.
@@ -422,32 +563,66 @@ gameStore.getState().modifyHealth(-10);        // mutate through an action
 - **Character/enemy sheets:** multiple animation frames in a horizontal strip; paired with a `.json` atlas describing frame positions
 - **Item sprites:** one PNG + one JSON per item (see below)
 
+### Filename convention
+
+**Every asset filename is lowercase with dashes — no spaces, no capitals, no underscores.**
+The only exceptions are third-party attribution files (`002_CREDIT.txt`,
+`002_LICENSE_CC-BY-3.0.txt` under `characters/rodent/`), left exactly as the pack shipped them.
+
+**When a file is a grid of cells, its cell size leads: `WxH-<something>.png`.** So
+`16x16-attack-sheet.png`, `32x32-smash-sheet.png`, `10x10-idle-sheet.png`, `16x16-grass.png`,
+`64x64-rocks.png`. The number is the size of ONE cell, not of the image — which is what makes
+it useful, since it's the value the atlas JSON has to agree with. One-off art that isn't a grid
+(portraits, the logo, HUD frames, cutscene plates) carries no dimension prefix, because there
+is no cell size to state.
+
+A character animation sheet is therefore `WxH-<animation>-sheet.png`, optionally with a variant
+suffix last (`16x16-attack-sheet-camo.png`). The sibling atlas is named for the animation alone
+(`attack.json`), because that name is the key systems load it by.
+
 ### Sprite Architecture
 
 Each item has its own dedicated `.png` and a sibling `.json` of the same basename (e.g. `bone.png` → `bone.json`).
-At runtime, `SpriteAtlas` (`src/systems/SpriteAtlas.ts`) **auto-discovers** every JSON under `items/` via
+At runtime, `SpriteAtlas` (`src/systems/render/SpriteAtlas.ts`) **auto-discovers** every JSON under `items/` via
 Vite's `import.meta.glob`. Drop a new `<name>.png` + `<name>.json` pair into `items/` and it registers automatically — no manifest to maintain.
 
 **`src/assets/sprites/` layout:**
 ```
-entities/                 — animated characters (per-animation JSON + strip PNGs)
-  enemy/{bloater,revenant,shambler}/
-  player/{default,body-armor,chem-suit}/
+characters/               — animated characters (per-animation JSON + strip PNGs)
+  dog/  rodent/{mouse,rat}/
+  enemy/{bloater,revenant,shambler,sprinter,zombie-big}/
+                            plus that enemy's dialog/stat-card portraits as loose PNGs
+                            (`brute-profile-pic.png`, `brute-dialog-portrait.png`)
+  player/
+    default/              — the unarmored sheets
+    armor/{body-armor,chem-suit,ghillie-suit}/
+                            one folder per equippable armor, named for its `ItemId`;
+                            an item's `_armorSpriteSheet` points at one of these
+    portraits/            — the per-armor HUD/inventory head shots
 effects/                  — blood, dust, explosion, fire animation sheets
-world/
+tiles/
   ground/                 — terrain tileset PNGs + tilesets.json (the hand-authored registry)
-  objects/                — everything that sits ON the ground, in TWO formats:
-                              • tile object sheets (walls, buildings): a grid of gids,
-                                auto-discovered by TilesetSystem — they declare `objects`
-                              • sprite atlases (containers, fences, signs): named
-                                frames, auto-discovered by SpriteAtlas — they declare `frames`
-                            Both globs filter by shape, not by folder, so the two coexist —
-                            and a sheet may be BOTH. `building-and-door.json` declares
-                            `objects` AND `frames`, because its door pixels are placed as a
-                            tile by the map generator and drawn as an interactable sprite by
-                            InteractableRegistry. Such a sheet needs pixel `w`/`h` on `size`
-                            alongside the tile-grid `x`/`y`.
+  objects/                — everything that sits ON the ground, in TWO formats, and the
+                            subfolders name which:
+    static/                 • tile object sheets (walls, buildings): a grid of gids,
+                              auto-discovered by TilesetSystem — they declare `objects`
+    interactable/           • sprite atlases (containers, fences, signs): named frames,
+                              auto-discovered by SpriteAtlas — they declare `frames`
+                          Both globs still filter by SHAPE, not by folder, so the split is
+                          navigational rather than load-bearing — and a sheet may be BOTH.
+                          `static/building-and-door.json` declares `objects` AND `frames`,
+                          because its door pixels are placed as a tile by the map generator
+                          and drawn as an interactable sprite by InteractableRegistry. Such
+                          a sheet needs pixel `w`/`h` on `size` alongside the tile-grid
+                          `x`/`y`. It lives in `static/` because the tile grid is its
+                          primary role; the shape filter finds its frames regardless.
 items/                    — one .png + one .json per item (flat, no nested folder)
+hud/                      — in-game overlay chrome: crosshair, buff/debuff icon sheets,
+                            inventory slots, the stat and slot-bar frames, backpack icon,
+                            loading spinner, UI background tile
+branding/                 — title-screen background and logo (pre-gameplay identity, so
+                            deliberately NOT in `hud/`)
+cutscene/                 — story-scene background/foreground plates (`StoryScenes.ts`)
 ```
 
 **Per-item JSON format** (e.g. `items/bone.json`):
@@ -475,7 +650,7 @@ references are followed transitively (source → asset JSON → the paths that J
 it needs no upkeep as art is added. Three shapes count as a reference: a literal path, a
 template literal (`` `${folder}idle.json` `` → a wildcard, which is what covers the
 per-animation sheets and `/maps/${id}.json`), and a **directory** literal — an
-`EnemyTypeDef.sprite` of `'/sprites/entities/enemy/bloater/'` marks that whole folder used.
+`EnemyTypeDef.sprite` of `'/sprites/characters/enemy/bloater/'` marks that whole folder used.
 A frame declared in a sheet's JSON counts as used even if no code draws it yet.
 
 So reference art, mockups, and screenshots belong in `.dev/assets/`, not `src/assets/` —
@@ -501,7 +676,7 @@ The frame name (e.g. `'my-item'`) is what the item definition references via its
 
 **2. Register the item ID**
 
-Add an entry to the `ItemId` enum in `src/entities/ItemRegistry.ts`:
+Add an entry to the `ItemId` enum in `src/entities/items/ItemRegistry.ts`:
 ```ts
 MY_ITEM = 'myItem',
 ```
@@ -529,21 +704,36 @@ Key `metadata` fields: `rarity`, `attackStat`, `attackCooldown`, `healAmount`, `
 
 **Rarity variants (weapons/melee):** create one `ItemId` per rarity tier (`MY_WEAPON`, `MY_WEAPON_RARE`, `MY_WEAPON_EPIC`, `MY_WEAPON_LEGENDARY`) and use the `makeWeapon` / `makeMelee` helpers already in the file.
 
+**The tier ladder is `Common < Rare < Epic < Legendary`, and Legendary is the top tier** — the
+rarest drop *and* the strongest gear. Three things must agree, and `src/__tests__/rarity.test.ts`
+fails the build if they don't:
+
+1. the `Rarity` enum's declaration order (`src/entities/items/Rarity.ts`),
+2. `RARITY_WEIGHTS`, strictly **descending** in that order,
+3. each family's `attackStat`, strictly **ascending** in that order.
+
+Also keep an id's suffix honest — `myWeaponEpic` must be tagged `Rarity.EPIC`, which the test
+checks too. This is worth the ceremony because the tiers had silently inverted: Epic outranked
+Legendary in the enum, the weights and all eight weapon families, while the tier colors, the
+backpacks and every other piece of gear ranked Legendary higher. A gold "Legendary" shotgun hit
+for 45 against a purple "Epic" one's 65, and dropped 2.4× as often. Every number looked
+plausible on its own; only the relationships were wrong.
+
 ---
 
 ## Adding an Enemy
 
 **1. Add sprite sheets**
 
-Create a folder `src/assets/sprites/entities/enemy/<name>/` with these files (matching the naming exactly):
+Create a folder `src/assets/sprites/characters/enemy/<name>/` with these files (matching the naming exactly):
 
 ```
-16x16 All Animations-Sheet.png
-16x16 Attack-Sheet.png
-16x16 Idle-Sheet.png
-16x16 Run-Sheet.png
-16x16 Spawn-Sheet.png
-16x16 Walk-Sheet.png
+16x16-all-animations-sheet.png
+16x16-attack-sheet.png
+16x16-idle-sheet.png
+16x16-run-sheet.png
+16x16-spawn-sheet.png
+16x16-walk-sheet.png
 attack.json
 idle.json
 run.json
@@ -552,7 +742,7 @@ spawn.json
 
 **2. Register the enemy type**
 
-In `src/entities/EnemyTypes.ts`:
+In `src/entities/actors/EnemyTypes.ts`:
 
 ```ts
 // 1. Add to the enum
@@ -563,8 +753,8 @@ export enum EnemyType {
 
 // 2. Add a stat block to ENEMY_TYPES
 [EnemyType.MY_ENEMY]: {
-  sprite: '/sprites/entities/enemy/my-enemy/',
-  attackSprite: '/sprites/entities/enemy/my-enemy/16x16 Attack-Sheet.png',
+  sprite: '/sprites/characters/enemy/my-enemy/',
+  attackSprite: '/sprites/characters/enemy/my-enemy/16x16-attack-sheet.png',
   sounds: {
     attackSound: '/sfx/NPC/beetle/bite-small.wav',
     hurtSound: '/sfx/NPC/slime/slime1.wav',
@@ -609,9 +799,9 @@ unmodified enemy code. `EnemyType.BRUTE` is the first one.
 
 | Concern | Where |
 |---|---|
-| Stats, abilities, loot, auto-heal rate, battle music, card label | `BossDef` + the type's entry in `src/entities/EnemyTypes.ts` |
+| Stats, abilities, loot, auto-heal rate, battle music, card label | `BossDef` + the type's entry in `src/entities/actors/EnemyTypes.ts` |
 | Which map, which tile | `CONFIG.bosses` in `tools/map-generation/generate-maps.mjs` |
-| Spawning, activation gate, auto-heal, music, defeat record | `src/systems/EnemySystem.ts` |
+| Spawning, activation gate, auto-heal, music, defeat record | `src/systems/actors/EnemySystem.ts` |
 | Defeated-forever flag, persisted health | `defeatedBosses` / `bossHealth` in `src/state/gameStore.ts` |
 | The screen-anchored health card | the `bossStatHud` + `syncBossStatHud` pair in `src/index.ts` |
 
@@ -660,12 +850,12 @@ pieces live before changing it.
 
 | File | Role |
 |---|---|
-| `src/entities/DogTypes.ts` | **All tuning.** Per-breed stats (`DOG_TYPES`), state-machine timings (`DOG_AI_CONFIG`), `MAX_TAMED_DOGS`, spawn knobs. No tuning numbers live anywhere else. |
-| `src/entities/Dog.ts` | Runtime instance + the `DogState` enum. |
-| `src/systems/DogSystem.ts` | Spawning, AI state machine, combat, and taming. |
-| `src/systems/DogTargetMarker.ts` | Cyan reticle over the enemy the dog is chewing on. |
-| `src/systems/AiShared.ts` | Route following, movement, flee search, jitter, stall detection, alert icon, directional animation, walk sounds, camera cull, weighted rolls, debug overlays — **all shared with `EnemySystem`**. |
-| `src/systems/AlertIcon.ts` | The `(!)` pop, **shared with `EnemySystem`**. |
+| `src/entities/actors/DogTypes.ts` | **All tuning.** Per-breed stats (`DOG_TYPES`), state-machine timings (`DOG_AI_CONFIG`), `MAX_TAMED_DOGS`, spawn knobs. No tuning numbers live anywhere else. |
+| `src/entities/actors/Dog.ts` | Runtime instance + the `DogState` enum. |
+| `src/systems/actors/DogSystem.ts` | Spawning, AI state machine, combat, and taming. |
+| `src/systems/actors/DogTargetMarker.ts` | Cyan reticle over the enemy the dog is chewing on. |
+| `src/systems/actors/AiShared.ts` | Route following, movement, flee search, jitter, stall detection, alert icon, directional animation, walk sounds, camera cull, weighted rolls, debug overlays — **all shared with `EnemySystem`**. |
+| `src/systems/actors/AlertIcon.ts` | The `(!)` pop, **shared with `EnemySystem`**. |
 
 **Key design points:**
 
@@ -687,7 +877,7 @@ pieces live before changing it.
   `.length > 0` checks elsewhere. Raising the cap for a pack needs one other change: the single
   shared `DogTargetMarker` (see the `dogs[0]` line in `DogSystem.update`) would become one marker
   per dog. Everything else — persistence, spawning, following — already iterates.
-- **Taming outranks eating.** A bone is `consumable`, so `HudSlotBar.update` offers the use press to
+- **Taming outranks eating.** A bone is `consumable`, so `SlotBarHUD.update` offers the use press to
   `tryTameNearbyDog()` before `tryConsume()`, or a press next to a dog would eat the bone. Loot
   pickup still outranks both.
 - **The sprite sheets have no `left` row** — left is the `right` row mirrored via a `lookupDir` remap
@@ -702,7 +892,7 @@ pieces live before changing it.
 **1. Add sprites to a sheet**
 
 Paint the closed/open sprite pair onto the appropriate category sheet PNG in
-`src/assets/sprites/world/objects/` (e.g. `grayscale-containers.png`), then add matching entries to that
+`src/assets/sprites/tiles/objects/interactable/` (e.g. `grayscale-containers.png`), then add matching entries to that
 sheet's sibling `.json` under `frames`, each with its pixel `x`/`y`/`w`/`h`:
 ```json
 "my-crate-closed": { "x": 0,  "y": 0, "w": 16, "h": 16 },
@@ -712,7 +902,7 @@ Frame names follow the pattern `my-crate-closed` / `my-crate-open`.
 
 **2. Register the type**
 
-In `src/entities/InteractableRegistry.ts`:
+In `src/entities/world/InteractableRegistry.ts`:
 
 ```ts
 // 1. Add to enum
@@ -785,8 +975,8 @@ on the next run (the generator deletes both patterns before writing).
 }
 ```
 
-**The five layers are a fixed contract** — see `MapLayerName` in `src/systems/MapSystem.ts`, whose
-docblock documents what each holds, and the routing table in `src/systems/TileCullingSystem.ts`
+**The five layers are a fixed contract** — see `MapLayerName` in `src/systems/world/MapSystem.ts`, whose
+docblock documents what each holds, and the routing table in `src/systems/world/TileCullingSystem.ts`
 that maps each name to a render container. Layers are drawn bottom-to-top. `ground-base` must be
 filled under every cell the player can reach, plus a margin beyond the map's perimeter wall
 (`CONFIG.groundBase.outerMargin` in the generator); that is what makes a transparent gap in the
@@ -808,7 +998,7 @@ smashing one clears it at runtime; tile colliders are cached as static geometry.
 ### Doors and indoor rooms
 
 **There is one door sprite pair and it faces south** — `door-south-closed` / `door-south-open`, both
-frames of `world/objects/building-and-door.json`. All three door types (`metal_door`,
+frames of `tiles/objects/static/building-and-door.json`. All three door types (`metal_door`,
 `industrial_door`, `wooden_door`) share it; they differ only in how you get through one (crowbar,
 key, brute force).
 
@@ -893,8 +1083,8 @@ node gen-minimap.mjs     # then rebuild the minimap from them (skips indoor room
 **Key files:**
 - `tools/map-generation/generate-maps.mjs` — the map generator (see its README for the layer model)
 - `tools/map-generation/gen-minimap.mjs` — the minimap generator
-- `src/ui/MapMenu.ts` — runtime overlay (renders the manifest pixels + pins)
-- `src/ui/MapData.ts` — manifest loader and type definitions
+- `src/ui/overlays/MapOverlay.ts` — runtime overlay (renders the manifest pixels + pins)
+- `src/ui/components/MapData.ts` — manifest loader and type definitions
 
 After editing a map JSON (changing layout, adding a room), re-run `gen-minimap.mjs` to update the
 minimap. Both generators are deterministic — same inputs produce byte-identical outputs.
@@ -922,7 +1112,7 @@ minimap. Both generators are deterministic — same inputs produce byte-identica
 | D | `KeyD` | `ATTACK` | Attack / confirm-equip |
 | W | `KeyW` | `CONSUME` | Use / interact / pickup / consume / tame |
 | A | `KeyA` | `INVENTORY_OPEN` | Inventory (gameplay) / Map (pause) |
-| X | `KeyX` | `BACK` / `MISC` | Back+close in menus; **roll** in gameplay (auto-equip when stationary) |
+| X | `KeyX` | `BACK` / `MISC` | Back+close in menus; **roll** in gameplay |
 | P | `KeyP` | `PAUSE` | Pause |
 | LZ | `KeyQ` | `SLOT_LEFT` | Scroll slot left |
 | RZ | `KeyE` | `SLOT_RIGHT` | Scroll slot right |
@@ -946,7 +1136,7 @@ minimap. Both generators are deterministic — same inputs produce byte-identica
 ### Wiring an interaction to a key press
 
 Proximity interactions converge on the `CONSUME` (W) press, and the **priority order is
-resolved in `src/ui/HudSlotBar.ts`**, not by each system independently:
+resolved in `src/ui/huds/SlotBarHUD.ts`**, not by each system independently:
 
 ```
 loot pickup  →  tame dog  →  enter build mode  →  consume item
@@ -957,12 +1147,12 @@ consumable and the taming item, so taming must be offered the press before eatin
 When adding a new W-press behavior, insert it into that chain and have your system
 **return whether it claimed the press** so the fallbacks are skipped.
 
-The matching prompt (`(W) to tame`) is produced by `src/ui/KeyHintHUD.ts`, which asks
+The matching prompt (`(W) to tame`) is produced by `src/ui/KeyHints.ts`, which asks
 each system for a hint each frame and renders the first match. A hint should only be
 returned when the action would actually succeed — the tame getter returns `null` once
 the dog cap is reached, so the HUD never advertises an action that will fail.
 
-Reach for `INTERACT_RADIUS`, exported from `src/systems/InteractableSystem.ts`, rather
+Reach for `INTERACT_RADIUS`, exported from `src/systems/gameplay/InteractableSystem.ts`, rather
 than declaring a second proximity radius that can drift from it.
 
 ---
@@ -972,19 +1162,74 @@ than declaring a second proximity radius that can drift from it.
 The UI is **DOM/CSS, not PixiJS** — only the game world is rendered by Pixi. Menus and
 HUD are plain HTML elements layered over the canvas.
 
+### Layout and file naming
+
+**A file's folder states its kind, and its suffix repeats it.** Every UI file is one of five
+kinds, so "where does this go?" and "what do I call it?" have one answer each — and the root
+holds only the cross-cutting services every kind may talk to:
+
+```
+src/ui/
+  Layers.ts             the UILayer z-index enum
+  ScreenManager.ts      ScreenId, the Screen interface, the screenManager singleton
+  KeyHints.ts           the `globalKeyHint` strip every surface writes its hints to
+  StoryDirector.ts      orchestrators that own no DOM of their own
+
+  screens/    <Name>ScreenUI.ts   a base screen registered with ScreenManager
+  huds/       <Name>HUD.ts        persistent readout drawn over live gameplay
+  overlays/   <Name>Overlay.ts    a surface pushed OVER a base screen or gameplay
+  debug/      <Name>HUD.ts        developer-only overlays, not shipped fiction
+  styles/     SharedStyles.ts     UI_THEME + injectSharedUIStyles() + menu/keycap HTML
+              GameText.ts         fonts and world-text styles
+  components/ <Name>.ts           shared pieces used by more than one surface, never a
+                                  surface itself
+```
+
+**The dependency rule is one sentence: surfaces may import leaves and the root, never each
+other.** `styles/` and `components/` are the leaves; `screens/`, `huds/`, `overlays/` and
+`debug/` are the surfaces. **There are zero surface-to-surface imports today, and that is the
+invariant to preserve** — check it with:
+
+```bash
+cd src/ui && grep -rn "from '\.\./\(screens\|huds\|overlays\|debug\)/" \
+  screens huds overlays debug      # must print nothing
+```
+
+A sideways import is always the same smell: a genuinely shared thing is sitting inside a
+surface. Promote it to `components/` rather than reaching across. That is exactly how the four
+edges that used to exist were removed, and one of them was hiding real damage — `SlotBarHUD`
+owned `showWarningPopup`, so all five systems that warn the player imported the slot bar, which
+imports those same systems back. Three files carried comments apologising for the resulting
+import cycles. Moving the popups to `components/Popups.ts` deleted the cycles outright, and
+`SlotBarHUD` is now imported by `index.ts` alone.
+
+- **`*ScreenUI` vs `*Overlay` is the `switchTo` / `pushOverlay` split**, not a size judgement —
+  see "Base screen vs. overlay" below. A `*ScreenUI` implements `Screen` and is `register()`ed;
+  an overlay is stacked on top of whatever is already up.
+- **The acronym is uppercase in a type name (`StatHUD`) and camel in a value (`bossStatHud`).**
+  That's ordinary TS casing, not a special case for HUDs.
+- **A class matches its filename exactly.** `MapOverlay` lives in `overlays/MapOverlay.ts`. If a
+  rename makes the two disagree, the file is what's wrong.
+- **`components/` is for the shared, not the small.** `BuffIcons` is there because the stat card
+  *and* the inventory both draw buff cells; a helper only one screen uses stays in that screen.
+- **A cross-cutting *service* goes at the root, not in `components/`.** `KeyHints` is at the root
+  because `ScreenManager` itself writes to it — it sits below every surface rather than beside
+  them. `components/` holds pieces a surface *uses*; the root holds services a surface *reports
+  to*.
+
 There's no component framework. Sharing happens through three files:
 
 | File | Provides |
 |---|---|
-| `src/ui/ui-styles.ts` | `UI_THEME` color tokens + `injectSharedUIStyles()`, which registers the shared CSS classes. Screens call it from their constructor; repeat calls are no-ops. See below. |
+| `src/ui/styles/SharedStyles.ts` | `UI_THEME` color tokens + `injectSharedUIStyles()`, which registers the shared CSS classes. Screens call it from their constructor; repeat calls are no-ops. See below. |
 | `src/ui/ScreenManager.ts` | The `ScreenId` enum, the `Screen` interface, per-screen audio, and the singleton `screenManager`. |
-| `src/ui/MenuNavigation.ts` | Reusable keyboard/D-pad cursor for any vertical button list. |
+| `src/ui/components/MenuNavigation.ts` | Reusable keyboard/D-pad cursor for any vertical button list. |
 
 ### The visual language
 
 The interface is a **retro tactical terminal**: dark olive-green and charcoal surfaces,
 warm off-white type, thin layered borders, pixel-chamfered corners, dense information.
-`UI-COMPONENTS-PLAN.md` is the design document; `ui-styles.ts` is its implementation.
+`UI-COMPONENTS-PLAN.md` is the design document; `SharedStyles.ts` is its implementation.
 
 Five rules carry most of it, and breaking one is what makes an addition look foreign:
 
@@ -1049,7 +1294,7 @@ buttons so they never become the cursor. The only hand-written `.ui-btn`s left a
 
 - **Take colors from `var(--ui-*)` / `UI_THEME`, and structural styling from the shared
   classes** — don't hand-roll a new button or panel. If a style is needed twice, promote
-  it to `ui-styles.ts` rather than copying the CSS.
+  it to `SharedStyles.ts` rather than copying the CSS.
 - **A screen owns its own DOM** and implements only `show()` / `hide()`. It does not
   decide when it is visible.
 - **Base screen vs. overlay:** there is one base screen (title, game) plus a *stack* of

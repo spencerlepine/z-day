@@ -14,17 +14,27 @@
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
-  pointer-events: none;
 }
 
-/* Menus remain directly clickable on touch devices, including when the gamepad overlay
-   is disabled from Settings. Inventory intentionally keeps its keyboard/controller flow. */
-#title-screen button,
-#pause-overlay button,
-#settings-screen button,
-#guide-screen button {
-  pointer-events: auto;
-}
+/*
+ * Pointer input is enabled by default, and switched OFF per element that needs to be
+ * click-through. This used to be inverted — `* { pointer-events: none }` plus an
+ * allow-list of `#some-screen button` selectors — and the allow-list was the bug: a new
+ * menu screen shipped with buttons that highlighted, hovered, and did nothing on click,
+ * because nothing about adding a screen prompts you to edit this file. SaveData, Credits
+ * and Death all shipped that way.
+ *
+ * Inverting is safe because the game world wants no pointer input at all: PixiJS
+ * interaction is never enabled (no `eventMode`, no `hitArea`, no `interactive`), so the
+ * canvas has nothing to receive. Only DOM UI is clickable, and every layer that must not
+ * eat a click already says so itself — the HUDs, the touch-control root, the transition
+ * fade, and the decorative `.ui-corner-marks` / `.ui-keycap` overlays each declare their
+ * own `pointer-events: none`, and any selector carrying a class or id outranks `*`.
+ *
+ * So the rule for new code is: a full-screen or overlapping decorative element declares
+ * `pointer-events: none` beside its `position` and `z-index` (see `#loading-screen.hidden`
+ * below for the one case that lives in this file). Menus need no opt-in.
+ */
 
 body {
   font-family: var(--font-game);
@@ -101,7 +111,7 @@ img, canvas, .pixel-art {
 .loading-sprite {
   width: 115px;
   height: 83px;
-  background-image: url('/src/assets/sprites/ui/loading-chase.png');
+  background-image: url('/src/assets/sprites/hud/loading-chase.png');
   background-size: 115px 249px;
   background-position: 0 0;
   background-repeat: no-repeat;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { followPath, hasStalled, jitterHeading, rollWeighted } from '../systems/AiShared';
-import type { AiActorAgent, PathAgent } from '../systems/AiShared';
+import { followPath, hasStalled, jitterHeading, rollWeighted } from '../systems/actors/AiShared';
+import type { AiActorAgent, PathAgent } from '../systems/actors/AiShared';
 
 const TILE_SIZE = 16;
 

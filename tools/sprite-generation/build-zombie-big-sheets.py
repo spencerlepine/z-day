@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the zombie-big enemy sprite sheets + atlas JSONs from the raw asset pack.
+Builds the brute enemy sprite sheets + atlas JSONs from the raw asset pack.
 
 The pack ships one strip PNG per (direction, animation) with a different frame
 size in every file (16px idle, 20-23px attack, 22-25px tall). The engine needs the
@@ -14,7 +14,7 @@ opaque pixel on the cell's bottom row, and the horizontal centre of the FEET
 the feet rather than the frame centre is what keeps the body from sliding
 sideways when an attack frame's canvas grows to hold the swing.
 
-Run:  python3 tools/sprite-generation/build-zombie-big-sheets.py
+Run:  python3 tools/sprite-generation/build-brute-sheets.py
 """
 import json
 import os
@@ -26,7 +26,7 @@ SRC = os.path.join(
 )
 OUT = os.path.join(
     os.path.dirname(__file__), '..', '..',
-    'src/assets/sprites/entities/enemy/zombie-big',
+    'src/assets/sprites/characters/enemy/brute',
 )
 
 CELL = 32          # uniform cell, sized to hold the widest (30px) / tallest (30px) frame
@@ -40,10 +40,10 @@ SPAWN_FRAMES = 8   # synthesized emergence length
 # swing. Each ability names its own set here (see EnemyAbility.animation), so a boss's
 # attacks are visually distinct without any code knowing which is which.
 ANIMS = {
-    'idle':   ('32x32 Idle-Sheet.png',   'Idle-Sheet6.png',          6),
-    'run':    ('32x32 Run-Sheet.png',    'Walk-Sheet8.png',          8),
-    'attack': ('32x32 Attack-Sheet.png', 'First-Attack-Sheet8.png',  8),
-    'smash':  ('32x32 Smash-Sheet.png',  'Second-Attack-Sheet15.png', 15),
+    'idle':   ('32x32-idle-sheet.png',   'Idle-Sheet6.png',          6),
+    'run':    ('32x32-run-sheet.png',    'Walk-Sheet8.png',          8),
+    'attack': ('32x32-attack-sheet.png', 'First-Attack-Sheet8.png',  8),
+    'smash':  ('32x32-smash-sheet.png',  'Second-Attack-Sheet15.png', 15),
 }
 # atlas row order; 'Side' faces right in the source art, so left is mirrored at runtime
 DIRECTIONS = [('down', 'Down'), ('right', 'Side'), ('up', 'Up')]
@@ -118,7 +118,7 @@ def build_spawn():
         risen.alpha_composite(pose.crop((0, 0, CELL, CELL - offset)), (0, offset))
         sheet.alpha_composite(risen, (i * CELL, 0))
         meta[f'spawn_down_{i}'] = {'x': i * CELL, 'y': 0, 'w': CELL, 'h': CELL}
-    write_sheet(sheet, meta, '32x32 Spawn-Sheet.png', 'spawn.json')
+    write_sheet(sheet, meta, '32x32-spawn-sheet.png', 'spawn.json')
 
 
 os.makedirs(OUT, exist_ok=True)

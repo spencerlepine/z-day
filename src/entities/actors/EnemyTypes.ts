@@ -1,0 +1,696 @@
+/**
+ * EnemyTypes — type definitions, stats, spawn configuration, and difficulty scaling.
+ *
+ * Defines the Difficulty enum (used by map chunks), per-difficulty enemy caps and
+ * wave timing, and per-enemy-type stat blocks (health, damage, speed, hitbox, etc.).
+ * SPAWN_WEIGHTS controls the probability distribution for random enemy selection.
+ *
+ * What a type can *do* once it reaches the player is declared separately, as an ability
+ * list — see EnemyAbilities.ts.
+ */
+import { AbilityKind, type EnemyAbility } from './EnemyAbilities';
+// Both moved to leaf modules of their own — an item rarity tier and a player-and-enemy sound
+// set had no business being declared in the enemy roster. Re-exported below so every existing
+// `from './EnemyTypes'` import keeps working.
+import type { DeathAnimationSet } from '../DeathAnimation';
+import type { EntitySounds } from '../EntitySounds';
+import { ItemId } from '../items/ItemId';
+import { Rarity, type LootTableEntry } from '../items/Rarity';
+import type { SprintConfig, StaminaConfig } from '../traits/Stamina';
+import { CharacterId, StorySceneId, type DialogSceneDef } from '../world/StoryScenes';
+export type { EntitySounds } from '../EntitySounds';
+export { Rarity, type LootTableEntry } from '../items/Rarity';
+
+/** Danger tier declared per map chunk; drives enemy cap and wave pacing. */
+export enum Difficulty {
+  SAFE = 'safe',
+  MODERATE = 'moderate',
+  DANGEROUS = 'dangerous',
+  HOSTILE = 'hostile',
+  NIGHTMARE = 'nightmare',
+  HELL = 'hell',
+}
+
+/** Ceiling on simultaneously alive enemies per difficulty. SAFE (0) disables spawning. */
+export const MAX_ENEMY_COUNT: Record<Difficulty, number> = {
+  [Difficulty.SAFE]: 0,
+  [Difficulty.MODERATE]: 6,
+  [Difficulty.DANGEROUS]: 12,
+  [Difficulty.HOSTILE]: 20,
+  [Difficulty.NIGHTMARE]: 35,
+  [Difficulty.HELL]: 99,
+};
+
+/**
+ * Wave pacing for one difficulty tier.
+ *
+ * `initialCount` spawns immediately on chunk load. Afterwards a batch of
+ * `batchMin`..`batchMax` enemies spawns every `intervalMin`..`intervalMax` seconds
+ * until MAX_ENEMY_COUNT is reached.
+ */
+export interface SpawnWaveConfig {
+  initialCount: number;
+  batchMin: number;
+  batchMax: number;
+  intervalMin: number;
+  intervalMax: number;
+}
+
+export const SPAWN_WAVE_CONFIG: Record<Difficulty, SpawnWaveConfig> = {
+  [Difficulty.SAFE]: { initialCount: 0, batchMin: 0, batchMax: 0, intervalMin: 0, intervalMax: 0 },
+  [Difficulty.MODERATE]: { initialCount: 2, batchMin: 1, batchMax: 2, intervalMin: 6, intervalMax: 10 },
+  [Difficulty.DANGEROUS]: { initialCount: 3, batchMin: 1, batchMax: 3, intervalMin: 5, intervalMax: 8 },
+  [Difficulty.HOSTILE]: { initialCount: 5, batchMin: 2, batchMax: 4, intervalMin: 4, intervalMax: 7 },
+  [Difficulty.NIGHTMARE]: { initialCount: 8, batchMin: 3, batchMax: 5, intervalMin: 3, intervalMax: 5 },
+  [Difficulty.HELL]: { initialCount: 12, batchMin: 4, batchMax: 8, intervalMin: 2, intervalMax: 4 },
+};
+
+
+/**
+ * Fallback "spotted you" vocalization for enemy types that don't declare a `spotSound`.
+ * TODO-HUMAN-ADD-SFX: this is a repurposed generic creature sound, not a real "spotted you"
+ * vocalization.
+ */
+export const DEFAULT_SPOT_SOUND = '/sfx/voice/enemy-spot.wav';
+
+/**
+ * Per-enemy-type combat and perception tuning.
+ *
+ * `attack` is damage dealt to the player per hit; `speed` is tiles per second
+ * while chasing (halved while wandering). `attackRadius` and `awarenessRadius` are
+ * in tiles — awareness is the distance at which the enemy starts chasing, and
+ * losing that distance drops it back to idle. The hitbox is smaller than the
+ * sprite frame; the offsets position the frame around the hitbox.
+ */
+export interface EnemyStats {
+  health: number;
+  attack: number;
+  speed: number;
+  attackRadius: number;
+  attackCooldown: number;
+  awarenessRadius: number;
+  hitboxW: number;
+  hitboxH: number;
+  hitboxOffsetX: number;
+  hitboxOffsetY: number;
+}
+
+export enum EnemyType {
+  SHAMBLER = 'shambler',
+  BLOATER = 'bloater',
+  REVENANT = 'revenant',
+  SPRINTER = 'sprinter',
+  /** The boss. Authored onto a map by id, never rolled from SPAWN_WEIGHTS — see BossDef. */
+  BRUTE = 'brute',
+}
+
+/**
+ * What makes an enemy type a *boss*, as a block on its type definition.
+ *
+ * **A boss is deliberately not a subclass.** Everything a boss has that a shambler doesn't is
+ * a field, and every behavioural difference is a conditional in an update path `EnemySystem`
+ * already runs. The fight itself — abilities, pathing, damage, loot — is the ordinary enemy
+ * code, unchanged; a `Boss extends Enemy` layer would have overridden nearly all of it to
+ * change none of it.
+ *
+ * The presence of this block is what flips those conditionals on. Placement is separate and
+ * lives on the map (`MapBoss` in MapSystem.ts), because *which* map a boss stands on and
+ * *what* it does are independent questions — the same type could headline two rooms.
+ */
+export interface BossDef {
+  /**
+   * Health regained per second while the player is on the boss's map. Slow on purpose: it
+   * punishes a stalled fight without ever out-healing sustained damage.
+   *
+   * It keeps ticking while the boss is DORMANT (before the player has come close enough for
+   * its geometry to render). That is deliberate — backing off just out of range must not be a
+   * safe place to heal up from, and the boss doing the same is the symmetric rule.
+   */
+  autoHealPerSecond: number;
+  /**
+   * Track that takes over the music layer at MusicPriority.BOSS when the boss first notices
+   * the player, and hands back to the map's ambient on its death or on leaving the map.
+   */
+  music: string;
+  /**
+   * Suppresses the small floating health-bar popup shown on hit — the boss's health is
+   * already shown by the screen-anchored stat card, so the popup is redundant. Enabled
+   * (i.e. the popup shows) by default; set `true` to disable it for a boss.
+   */
+  hideHealthBarPopup?: boolean;
+}
+
+/**
+ * One stack an enemy type spawns carrying. Not loot — this is what the enemy *uses*.
+ *
+ * Today the only thing an enemy does with its inventory is drink a power-up (see
+ * `EnemySystem.updateItemUse`): any entry whose item declares `_buff` is a stimulant it will
+ * take when it isn't already under that buff. The shape is a stack rather than a plain id so a
+ * finite supply is expressible — a Brute with 3 tubes runs out; one with 99 does not.
+ *
+ * Deliberately separate from `lootTable`. A carried item is not a dropped item: the Brute's
+ * poison tubes are `droppable: false` precisely so they can't be farmed off its corpse.
+ */
+export interface EnemyInventoryEntry {
+  itemId: ItemId;
+  quantity: number;
+}
+
+
+/**
+ * Full definition of one enemy type: art, audio, combat stats, and drops.
+ * `maxDrops` caps how many loot rolls a kill makes (1..maxDrops).
+ */
+export interface EnemyTypeDef {
+  sprite: string;
+  attackSprite: string;
+  /**
+   * Hand-authored portrait for the enemy stat card — a 128×128 face crop, not a frame of the
+   * walk sheet, so it can be drawn with detail the 32×32 sprite has no room for. Omitted
+   * leaves the portrait hole empty.
+   *
+   * It lives here rather than on `BossDef` so an ordinary enemy can have one too: the card is
+   * a HUD concern, and nothing about a portrait is boss machinery.
+   * TODO-HUMAN-ADD-ART: only the Brute's is drawn so far.
+   */
+  portrait?: string;
+  sounds: EntitySounds;
+  stats: EnemyStats;
+  lootTable: LootTableEntry[];
+  maxDrops: number;
+  /**
+   * Stacks this type spawns carrying and can consume on itself — see `EnemyInventoryEntry`.
+   * Omit for the great majority of types, which carry nothing and never reach the item-use path.
+   */
+  inventory?: EnemyInventoryEntry[];
+  /**
+   * The strikes this type can perform once it has closed on the player, with per-ability
+   * range, cooldown, and windup. See EnemyAbilities.ts.
+   *
+   * Omit it and the type gets a single melee ability synthesized from `stats.attack`,
+   * `stats.attackRadius`, and `stats.attackCooldown` — which is what every enemy did before
+   * abilities existed, so leaving this absent changes nothing. Declare it to give a type
+   * more than one attack (a boss with a ground smash *and* a filler swing).
+   *
+   * "Stops at throwing range instead of walking into melee" is not a type flag either — it
+   * is `holdAtRange` on the ability that reaches, so the stand-off distance can never
+   * disagree with the attack it exists to serve.
+   */
+  abilities?: EnemyAbility[];
+  /**
+   * Animation sets this type ships beyond the four every enemy folder has ('idle', 'run',
+   * 'attack', 'spawn') — loaded by `EnemySystem.init` alongside them.
+   *
+   * It exists so an ability can name its own animation: the boss's ground smash plays
+   * `'smash'`, a sheet only its folder has. Without this the animation would silently fall
+   * back and every one of the boss's attacks would look like the same swing.
+   */
+  extraAnimations?: string[];
+  /**
+   * The death throes this type plays as it despawns — see DeathAnimation.ts.
+   *
+   * Omit it and the type falls back to `PLACEHOLDER_DEATH_ANIMATIONS` (applied in the `Enemy`
+   * constructor), so every enemy and every boss animates its death today and adding per-type art
+   * later is a one-line data edit here rather than a change to any system.
+   *
+   * TODO-HUMAN: add sprite sheet — no type declares its own yet, so every enemy dies as the
+   * same zombie.
+   */
+  deathAnimations?: DeathAnimationSet;
+  /**
+   * Present only on boss types. Carries the persisted-health, auto-heal, music and
+   * activation-gate behaviour; see BossDef. Absent on every ordinary enemy, and its absence
+   * is what keeps all of that off their update path.
+   */
+  boss?: BossDef;
+  /**
+   * A conversation this type can trigger, authored right here beside its stats — see
+   * StoryScenes.ts. Written by hand by a developer, played at most once ever (the scene's
+   * `StorySceneId` is recorded in `gameStore.completedScenes` on completion).
+   *
+   * It lives on the type rather than in a scene registry because a boss's taunt belongs beside
+   * the boss: whoever writes the fight writes the words. Ordinary enemies may have one too —
+   * nothing here is boss machinery.
+   */
+  dialogScene?: DialogSceneDef;
+  /**
+   * Exertion pool for this type, or omit for an enemy that never runs out of breath — which is
+   * every type that declares neither `sprint` below nor a `staminaCost` on any ability, and is
+   * why a shambler's behaviour is untouched by any of this. See Stamina.ts.
+   *
+   * What spends it: a chase `sprint`, and abilities that price themselves. What running dry
+   * does to an enemy is stand still for `exhaustionDuration` — no movement, no attacks — which
+   * is the buffer that stops a boss chaining its heaviest attack back to back.
+   */
+  stamina?: StaminaConfig;
+  /**
+   * Chase burst: while stamina lasts, this type closes at `speedMultiplier` times its normal
+   * speed and pays `drainPerSecond` for it. Requires `stamina` — without a pool there is
+   * nothing to spend, so the sprint is ignored rather than free.
+   *
+   * This is the sprinter zombie's charge, expressed as a resource rather than as bespoke
+   * timers: it rushes, gasses out, stands panting, then rushes again once recovered.
+   */
+  sprint?: SprintConfig;
+  /** If true, enemy never attacks — charges toward player, stops short, pauses, then flees. */
+  passive?: boolean;
+  /** Tiles away from player where a passive enemy stops its charge. */
+  passiveStopDistance?: number;
+  /** Seconds the passive enemy pauses before fleeing. */
+  passivePauseDuration?: number;
+}
+
+/**
+ * AnimationSystem set-name prefix for an enemy type's animation sets, derived from the
+ * last segment of its `sprite` folder — `/sprites/characters/enemy/bloater/` becomes
+ * `enemy_bloater_`.
+ *
+ * Derived rather than declared so it cannot fall out of sync with the folder the art
+ * actually lives in. It previously *was* a hand-written string match against
+ * `characters/enemy/<name>`, and when that folder was renamed to `entities/` every type
+ * silently fell through to the shambler's animations. Two enemy types may legitimately
+ * share one folder (the sprinter reuses the shambler's art), which is why the prefix is
+ * keyed on the folder and not on the EnemyType.
+ */
+export function enemyAnimPrefix(spritePath: string): string {
+  const folder = spritePath.replace(/\/+$/, '').split('/').pop() ?? '';
+  return `enemy_${folder}_`;
+}
+
+/** Every distinct sprite folder across all enemy types, for bulk animation loading. */
+export function enemySpriteFolders(): string[] {
+  return [...new Set(Object.values(ENEMY_TYPES).map((def) => def.sprite))];
+}
+
+export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
+  [EnemyType.SHAMBLER]: {
+    sprite: '/sprites/characters/enemy/shambler/',
+    attackSprite: '/sprites/characters/enemy/shambler/16x16-attack-sheet.png',
+    sounds: {
+      attackSound: '/sfx/voice/zombie/bite.mp3',
+      hurtSound: '/sfx/voice/human/injured-1.wav',
+      deathSound: '/sfx/voice/human/injured-5.wav',
+      spawnSound: '/sfx/voice/human/breath-1.wav',
+      walkSound: '/sfx/footsteps/twigs.wav',
+      idleSound: '/sfx/voice/zombie/growl.mp3',
+      idleSoundInterval: [4, 8],
+    },
+    stats: {
+      health: 50,
+      attack: 5,
+      speed: 0.8,
+      attackRadius: 1.0,
+      attackCooldown: 1.0,
+      awarenessRadius: 4,
+      hitboxW: 12,
+      hitboxH: 14,
+      hitboxOffsetX: 6,
+      hitboxOffsetY: 9,
+    },
+    lootTable: [Rarity.COMMON],
+    maxDrops: 2,
+  },
+  [EnemyType.BLOATER]: {
+    sprite: '/sprites/characters/enemy/bloater/',
+    attackSprite: '/sprites/characters/enemy/bloater/16x16-attack-sheet.png',
+    sounds: {
+      attackSound: '/sfx/voice/bloater/attack.wav',
+      hurtSound: '/sfx/voice/bloater/hurt.wav',
+      deathSound: '/sfx/voice/bloater/death.wav',
+      spawnSound: '/sfx/voice/bloater/spawn.wav',
+      walkSound: '/sfx/footsteps/concrete.wav',
+      idleSound: '/sfx/voice/bloater/idle.wav',
+      idleSoundInterval: [4, 9],
+    },
+    stats: {
+      health: 150,
+      attack: 15,
+      speed: 0.6,
+      attackRadius: 1.5,
+      attackCooldown: 1.5,
+      awarenessRadius: 5,
+      hitboxW: 12,
+      hitboxH: 14,
+      hitboxOffsetX: 6,
+      hitboxOffsetY: 9,
+    },
+    lootTable: [Rarity.COMMON, Rarity.RARE],
+    maxDrops: 3,
+    abilities: [
+      // The signature attack: holds at 5 tiles and lobs, shuffling between throws. The
+      // cooldown range (1.85 ± 0.65s) is the old throwInterval min/max, kept as a range so a
+      // group of bloaters doesn't throw in chorus.
+      {
+        kind: AbilityKind.THROW_GRENADE,
+        id: 'grenade',
+        rangeTiles: 5,
+        cooldown: 1.85,
+        cooldownJitter: 0.65,
+        windup: 0.3,
+        // The attack sheet is a melee swing, which reads wrong for an overarm lob.
+        // TODO-HUMAN-ADD-ART: a throw pose for the bloater.
+        animation: 'idle',
+        priority: 10,
+        holdAtRange: true,
+        maxUses: 99,
+        accuracyRadius: 1.5,
+        // Deliberately a little slower than the player's throw — the lob stays readable
+        // enough to break line of sight or roll away from.
+        throwSpeed: 12,
+        fuseTimer: 1.5,
+        blastRadius: 2.0,
+        damage: 30,
+        repositionAfterUse: {
+          distanceMin: 0.5,
+          distanceMax: 1.5,
+          towardPlayerChance: 0.5,
+          speedFactor: 1.4,
+        },
+      },
+      // Filler swing, so closing to contact with a thrower is no longer free. Lower priority
+      // than the grenade, so it only fires when the player is inside 1.5 tiles.
+      {
+        kind: AbilityKind.MELEE,
+        id: 'swing',
+        damage: 15,
+        rangeTiles: 1.5,
+        cooldown: 1.5,
+        windup: 0.08,
+      },
+    ],
+  },
+  [EnemyType.REVENANT]: {
+    sprite: '/sprites/characters/enemy/revenant/',
+    attackSprite: '/sprites/characters/enemy/revenant/16x16-attack-sheet.png',
+    sounds: {
+      attackSound: '/sfx/voice/revenant/attack.wav',
+      hurtSound: '/sfx/voice/revenant/hurt.wav',
+      deathSound: '/sfx/voice/revenant/death.wav',
+      spawnSound: '/sfx/voice/revenant/idle.wav',
+      walkSound: '/sfx/voice/revenant/walk.wav',
+      idleSound: '/sfx/voice/revenant/idle.wav',
+      idleSoundInterval: [5, 9],
+    },
+    stats: {
+      health: 500,
+      attack: 99,
+      speed: 1.2,
+      attackRadius: 1.5,
+      attackCooldown: 1.0,
+      awarenessRadius: 8,
+      hitboxW: 12,
+      hitboxH: 14,
+      hitboxOffsetX: 6,
+      hitboxOffsetY: 9,
+    },
+    lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY],
+    maxDrops: 5,
+  },
+  [EnemyType.SPRINTER]: {
+    sprite: '/sprites/characters/enemy/sprinter/',
+    attackSprite: '/sprites/characters/enemy/sprinter/16x16-attack-sheet.png',
+    sounds: {
+      attackSound: '/sfx/melee/punch.wav',
+      hurtSound: '/sfx/voice/human/injured-1.wav',
+      deathSound: '/sfx/voice/human/injured-5.wav',
+      spawnSound: '/sfx/voice/human/breath-1.wav',
+      walkSound: '/sfx/footsteps/twigs.wav',
+      idleSound: '/sfx/voice/human/breath-2.wav',
+      idleSoundInterval: [3, 6],
+    },
+    stats: {
+      health: 30,
+      attack: 0,
+      speed: 3.0,
+      attackRadius: 1.0,
+      attackCooldown: 1.0,
+      awarenessRadius: 6,
+      hitboxW: 12,
+      hitboxH: 14,
+      hitboxOffsetX: 6,
+      hitboxOffsetY: 9,
+    },
+    lootTable: [Rarity.COMMON, Rarity.RARE],
+    maxDrops: 1,
+    // The charge is now a resource: ~3s of flat-out running, then 1.2s doubled over, then it
+    // recovers and comes again. Its `passive` charge-and-flee loop below is untouched — the
+    // stamina layer only decides how fast it moves and when it has to stop for air.
+    stamina: {
+      max: 100,
+      regenPerSecond: 20,
+      regenDelay: 0.4,
+      exhaustionDuration: 1.2,
+    },
+    sprint: { speedMultiplier: 1.5, drainPerSecond: 32 },
+    passive: true,
+    passiveStopDistance: 2.5,
+    passivePauseDuration: 0.5,
+  },
+  /**
+   * The Brute — the first boss. A slow, enormously durable bruiser with three attacks whose
+   * priorities *are* its AI: it lobs fireballs while closing, slams the ground the moment that
+   * comes off cooldown, and swings between the two.
+   *
+   * Nothing here is boss-specific machinery. The stats, abilities and loot table are the same
+   * fields every type declares; the `boss` block is what adds persisted health, auto-heal,
+   * music and the movement gate.
+   */
+  [EnemyType.BRUTE]: {
+    sprite: '/sprites/characters/enemy/brute/',
+    attackSprite: '/sprites/characters/enemy/brute/32x32-attack-sheet.png',
+    portrait: '/sprites/characters/enemy/brute/brute-profile-pic.png',
+    sounds: {
+      // TODO-HUMAN-ADD-SFX: the whole set is the revenant's, pitched for a normal-sized
+      // enemy. A boss this size wants its own heavier vocalizations.
+      attackSound: '/sfx/voice/revenant/attack.wav',
+      hurtSound: '/sfx/voice/revenant/hurt.wav',
+      deathSound: '/sfx/voice/revenant/death.wav',
+      spawnSound: '/sfx/voice/revenant/idle.wav',
+      walkSound: '/sfx/footsteps/concrete.wav',
+      idleSound: '/sfx/voice/revenant/idle.wav',
+      idleSoundInterval: [3, 6],
+    },
+    stats: {
+      // Long by design — see BossDef. At the player's rifle DPS this is a minutes-long fight,
+      // which is the whole reason the health is persisted rather than transient.
+      health: 2000,
+      // Mirrors the 'swing' ability below. Unused while `abilities` is declared (the synthesized
+      // default melee is what reads these), but kept consistent so the two can't disagree.
+      attack: 25,
+      speed: 0.7,
+      attackRadius: 1.8,
+      attackCooldown: 1.2,
+      // Doubles as the boss-music trigger: the override starts when the boss first notices the
+      // player, which is this radius.
+      awarenessRadius: 7,
+      // Sized to the 32x32 cell rather than the 16x16 one every other enemy uses: the body
+      // occupies the lower-middle of the frame, registered on its feet by the sheet builder.
+      hitboxW: 18,
+      hitboxH: 20,
+      hitboxOffsetX: 7,
+      hitboxOffsetY: 12,
+    },
+    lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.LEGENDARY],
+    maxDrops: 6,
+    /*
+     * The Brute's taunt. Placeholder copy — rewrite it freely, but do NOT change the scene's
+     * `id`: it is the key this scene is recorded under, so renaming it makes every existing save
+     * forget the conversation was played and it fires again.
+     */
+    dialogScene: {
+      id: StorySceneId.BRUTE_TAUNT,
+      lines: [
+        { speaker: CharacterId.BRUTE, text: "Hello, I'll defeat you" },
+        { speaker: CharacterId.PLAYER, text: 'Never!' },
+        { speaker: CharacterId.BRUTE, text: 'Wanna bet?' },
+        { speaker: CharacterId.BRUTE, text: "I'll have you on your knees! Muahahaha" },
+      ],
+    },
+    /*
+     * The Brute self-medicates, and carries one of each kind of thing to take: an antitoxin that
+     * makes it resistant to poison damage, and an energy drink that deepens the pool its ground
+     * slam spends. Effectively endless supplies, so over a minutes-long fight it is buffed most of
+     * the time, with a jittered gap each time one lapses — `EnemySystem.updateItemUse` tops up one
+     * item per attempt, so the two are drunk a beat apart rather than together.
+     *
+     * The poison tube is what makes a poison grenade a *bad* choice against this boss (it takes
+     * 30% of it) while the same grenade hits the player for full. Both items are `droppable: false`
+     * or in no loot table, so an enemy's supply can't be farmed off its corpse.
+     */
+    inventory: [
+      { itemId: ItemId.POISON_TUBE, quantity: 99 },
+      { itemId: ItemId.WINGBULL_DRINK, quantity: 99 },
+    ],
+    // The pack's Second-Attack, built as its own sheet so the smash doesn't reuse the swing's
+    // animation — see tools/sprite-generation/build-brute-sheets.py.
+    extraAnimations: ['smash'],
+    // The slam's budget, and nothing else — the fireball and the swing are free, like every
+    // throw and every ordinary attack. Two slams' worth of reserves that take ~9s to rebuild
+    // one, so the slam is paced by breath rather than only by its own 7s cooldown, and the
+    // gaps are filled by the cheap attacks.
+    //
+    // No `movementDrainPerSecond` deliberately: the Brute lumbers, and billing it for the walk
+    // would pin the pool near empty for a minutes-long fight and retire the slam after the
+    // first one. Something built to charge (see the sprinter) is what movement drain is for.
+    stamina: {
+      max: 200,
+      regenPerSecond: 9,
+      regenDelay: 1.5,
+      // Only reachable by a slam that lands on an almost-empty pool, so it is rare and
+      // self-inflicted — and a generous window to unload into when it happens.
+      exhaustionDuration: 2,
+    },
+    boss: {
+      autoHealPerSecond: 4,
+      music: '/sfx/music/001_David J. Barrios - _Venciendo nuestros miedos_ (Black Metal_Melodic Metal).mp3',
+      hideHealthBarPopup: true,
+    },
+    abilities: [
+      // Signature attack, and the highest priority, so it fires the instant it is ready and
+      // the other two cover the long cooldown. Its radius exceeds its range, so committing to
+      // it is a guaranteed hit unless the player leaves during the (deliberately long) windup.
+      {
+        kind: AbilityKind.GROUND_SMASH,
+        id: 'smash',
+        damage: 45,
+        rangeTiles: 3,
+        radiusTiles: 4,
+        cooldown: 7,
+        cooldownJitter: 1,
+        // The slam is the heaviest thing the boss does, so it is followed by the longest lull —
+        // a beat where it is closing but not attacking, and the player's window to punish it.
+        recovery: 1.8,
+        // Long on purpose: the boss rears up for a full second before it lands, which is what
+        // makes the slam read as an event rather than another swing — and the player's cue to
+        // leave the radius, since the damage falls off with distance from the centre.
+        windup: 1.0,
+        // A little heavier and longer than a grenade blast — the slam is the fight's punctuation,
+        // so it should read as bigger than the explosions the player throws around.
+        shakeIntensity: 4.5,
+        shakeDuration: 0.45,
+        staminaCost: 80,
+        animation: 'smash',
+        priority: 20,
+      },
+      // Reaches most of the way across a room, so it is what the boss does on the approach.
+      // No `holdAtRange`: unlike the bloater the Brute is meant to close, and the fireball is
+      // pressure while it does, not a reason to stand still. Free, like every throw and every
+      // ordinary swing — its own cooldown paces it, and stamina is reserved for the slam.
+      {
+        kind: AbilityKind.FIREBALL,
+        id: 'fireball',
+        damage: 25,
+        rangeTiles: 8,
+        cooldown: 3,
+        cooldownJitter: 0.8,
+        // Stops a throw being immediately followed by a slam coming off its own cooldown, which
+        // made the boss read as attacking constantly despite each attack being paced on its own.
+        recovery: 1.2,
+        windup: 0.4,
+        priority: 10,
+        accuracyRadius: 1.2,
+        throwSpeed: 14,
+        // Near-instant on landing — a fireball that sat fizzing would read as a grenade.
+        fuseTimer: 0.15,
+        blastRadius: 1.8,
+      },
+      // Filler, at the default priority: it only wins when both of the above are cooling down.
+      // Deliberately free: it is the fallback the boss drops to when it can't afford anything
+      // else, so pricing it could leave the Brute with no usable attack at all.
+      {
+        kind: AbilityKind.MELEE,
+        id: 'swing',
+        damage: 25,
+        rangeTiles: 1.8,
+        cooldown: 1.2,
+        windup: 0.15,
+      },
+    ],
+  },
+};
+
+/**
+ * Probability distribution used to pick a type for each spawned enemy.
+ * Weights should sum to ~1.0 across all types.
+ */
+// Boss types are deliberately absent: a boss is placed on a specific tile of a specific map
+// (see MapBoss in MapSystem.ts) and must never turn up in a random wave.
+export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
+  // TODO-DEV-TESTING: bloater-heavy weights while play-testing.
+  { type: EnemyType.SPRINTER, weight: 0.16 },
+  { type: EnemyType.SHAMBLER, weight: 0.16 },
+  { type: EnemyType.BLOATER, weight: 0.5 },
+  { type: EnemyType.REVENANT, weight: 0.16 },
+];
+
+/**
+ * AI behaviour tuning shared by every enemy type. Per-type numbers (health,
+ * damage, speed, perception) live in each EnemyTypeDef's `stats` block above;
+ * these govern the state machine itself.
+ */
+export const ENEMY_AI_CONFIG = {
+  /** Enemies never spawn within this many tiles of the player, in either axis. */
+  spawnSafetyRadius: 3,
+  /** Max tiles from its current position an idle enemy will pick as a wander target. */
+  wanderRange: 2,
+  /** Seconds between A* path recalculations while chasing. */
+  pathRecalcInterval: 0.5,
+  /** [min, max] seconds an enemy stays idle before wandering again. */
+  idleDuration: [2, 5] as [number, number],
+  /** Seconds between footstep sounds while an enemy is moving. */
+  walkSoundInterval: 2.5,
+  /** Seconds into the attack animation at which damage lands. */
+  attackWindup: 0.08,
+  /** Wander movement is this fraction of the type's chase speed. */
+  wanderSpeedFactor: 0.5,
+  /** Seconds chasing without landing an attack before checking if bored. */
+  boredTimeout: 6,
+  /** Tolerance (px) for considering a path waypoint reached. */
+  waypointArrivalTolerance: 2,
+  /**
+   * Tolerance (px) for considering the chase goal reached — where the enemy stops
+   * closing in, measured center to center. Keep it well under the tightest
+   * `attackRadius` (see ENEMY_TYPES) or enemies will park just outside their own
+   * strike range and never land a hit.
+   */
+  chaseArrivalTolerance: 5,
+  /** How often (seconds) each enemy picks a new wobble offset during chase. */
+  wobbleInterval: 0.6,
+  /** Max angle (radians) the wobble can deflect from the true path direction. */
+  wobbleMaxAngle: 0.35,
+  /** Tolerance (px) for considering a wander target reached. */
+  wanderArrivalTolerance: 1,
+  // Flee tuning. The escape-tile search itself (distance, cone, fallbacks) lives in
+  // AiShared.pickFleeRoute, shared with the dog; the timings below are enemy-specific.
+  /** Total seconds an enemy stays in FLEE before settling back to idle. */
+  fleeTotalDuration: 8,
+  /** Speed multiplier applied to the enemy's base speed while fleeing. */
+  fleeSpeedFactor: 1.2,
+  /** How often (seconds) a fleeing enemy re-rolls its jitter deflection. */
+  fleeJitterInterval: 0.25,
+  /** Max angle (radians) the flee jitter can deflect from the path direction. */
+  fleeJitterMaxAngle: 0.3,
+  /** Seconds of no meaningful movement before a fleeing enemy re-targets. */
+  fleeStuckTimeout: 0.4,
+  /** Min pixels of travel per stuck-check window to count as progress. */
+  fleeStuckMinTravel: 1,
+  /** Fraction of an intended shuffle step that must land, else the shuffle is called blocked. */
+  repositionBlockedFraction: 0.5,
+  /**
+   * Scattered aim points a throw tries before falling back to the straight line at the player.
+   * More attempts means fewer abandoned throws in cluttered rooms, at the cost of that many
+   * swept line-of-sight casts on the frame the grenade is released.
+   */
+  throwScatterAttempts: 4,
+  /**
+   * [min, max] seconds an enemy waits before drinking another stimulant from its `inventory`.
+   *
+   * Re-rolled after every dose *and* on the expiry notification that triggers a restock, so
+   * refills are deliberately not seamless: the gap is a window where the buff is off and the enemy
+   * is fighting at its base numbers, which is what makes the buff readable to the player instead of
+   * a permanent stat change. Also rolled once at spawn, so a group doesn't dose in chorus — the
+   * same reason ability cooldowns jitter.
+   */
+  itemUseDelay: [1.5, 4] as [number, number],
+};
+

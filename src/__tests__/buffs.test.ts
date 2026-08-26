@@ -5,18 +5,18 @@ import {
   BuffType,
   buffRemaining,
   MAX_ACTIVE_BUFFS,
-} from '../entities/Buffs';
-import { DamageType, DEFAULT_DAMAGE_TYPE } from '../entities/DamageType';
+} from '../entities/traits/Buffs';
+import { DamageType, DEFAULT_DAMAGE_TYPE } from '../entities/traits/DamageType';
 import {
   applyDebuff,
   DEBUFF_DEFS,
   DebuffSet,
   DebuffType,
-} from '../entities/Debuffs';
+} from '../entities/traits/Debuffs';
 import type { Entity } from '../entities/Entity';
-import { ITEM_REGISTRY } from '../entities/ItemRegistry';
-import { ItemId } from '../entities/ItemId';
-import { StatMultiplier } from '../entities/StatMultiplier';
+import { ITEM_REGISTRY } from '../entities/items/ItemRegistry';
+import { ItemId } from '../entities/items/ItemId';
+import { StatMultiplier } from '../entities/traits/StatMultiplier';
 
 /**
  * Covers the two things about buffs that are easy to get silently wrong and impossible to

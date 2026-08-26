@@ -1,0 +1,304 @@
+/**
+ * MusicSystem — looping background music plus intermittent ambient one-shots.
+ *
+ * Two independent layers:
+ *  - Music: one looping track at a time, crossfaded on change. Each map declares its
+ *    own track, and a higher-priority override (combat, boss) can take over
+ *    temporarily and then hand back to the map's ambient track.
+ *  - Ambient sounds: a pool of one-shots played at random intervals to keep a map
+ *    from feeling static (distant screams, creaking metal).
+ *
+ * Playback is gated on the first user gesture, since browsers block audio before
+ * then; requests made earlier are queued and flushed once unlocked.
+ */
+import { Howl } from 'howler';
+import { debugRuntime, MUSIC_FADE_MS, MUSIC_VOLUME } from '../../constants';
+import { gameStore } from '../../state/gameStore';
+import { SoundDebugHUD } from '../../ui/debug/SoundDebugHUD';
+import { resolveAssetPath } from '../../utils/assetPath';
+
+export function getMusicPlaybackVolume(): number {
+  return gameStore.getState().musicEnabled ? MUSIC_VOLUME : 0;
+}
+
+/** Higher priority wins the music layer; a track only plays if nothing above it is active. */
+export enum MusicPriority {
+  AMBIENT = 0,
+  COMBAT = 1,
+  BOSS = 2,
+}
+
+interface MusicTrack {
+  path: string;
+  howl: Howl;
+  priority: MusicPriority;
+}
+
+/** Volume for ambient one-shots — mixed below music so they sit in the background. */
+const AMBIENT_VOLUME = 0.25;
+
+/** [min, max] milliseconds between ambient one-shots. */
+const AMBIENT_INTERVAL_MIN = 4000;
+const AMBIENT_INTERVAL_MAX = 12000;
+
+/** Seconds of a track shown in the debug overlay, since loops have no natural end. */
+const DEBUG_TRACK_DISPLAY_MS = 4000;
+
+/** Fallback duration (s) for the debug overlay if a one-shot's length is unknown. */
+const DEBUG_AMBIENT_FALLBACK_SECONDS = 3;
+
+export class MusicSystem {
+  private current: MusicTrack | null = null;
+  private musicAmbient: MusicTrack | null = null;
+  private cache = new Map<string, Howl>();
+
+  private ambientSounds: string[] = [];
+  private ambientTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private unlocked = false;
+  private pendingMusic: string | null = null;
+  private pendingAmbient: string[] = [];
+  private musicEnabled = gameStore.getState().musicEnabled;
+
+  constructor() {
+    this.waitForGesture();
+    gameStore.subscribe((state) => {
+      const enabled = state.musicEnabled;
+      if (enabled === this.musicEnabled) return;
+      this.musicEnabled = enabled;
+      this.syncMusicState(enabled);
+    });
+  }
+
+  private waitForGesture() {
+    const unlock = () => {
+      this.unlocked = true;
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+      if (this.pendingMusic !== null) {
+        this.playMusic(this.pendingMusic);
+        this.pendingMusic = null;
+      }
+      if (this.pendingAmbient.length > 0) {
+        this.setAmbientSounds(this.pendingAmbient);
+        this.pendingAmbient = [];
+      }
+    };
+    document.addEventListener('pointerdown', unlock);
+    document.addEventListener('keydown', unlock);
+  }
+
+  // --- Music layer (loops forever) ---
+
+  /**
+   * Sets the map's looping ambient track (null stops music). Crossfades in only if no
+   * higher-priority override is currently playing.
+   */
+  playMusic(path: string | null) {
+    if (!this.musicEnabled) {
+      this.pendingMusic = null;
+      this.stopMusic();
+      return;
+    }
+    if (!path) {
+      this.pendingMusic = null;
+      this.stopMusic();
+      return;
+    }
+    if (!this.unlocked) {
+      this.pendingMusic = path;
+      return;
+    }
+    if (this.musicAmbient?.path === path) return;
+
+    this.stopMusic();
+    const howl = this.getOrLoad(path);
+    this.musicAmbient = { path, howl, priority: MusicPriority.AMBIENT };
+
+    if (!this.current || this.current.priority <= MusicPriority.AMBIENT) {
+      debugRuntime.log(`[MusicSystem] Playing music: ${path}`);
+      this.crossfadeTo(this.musicAmbient);
+    }
+  }
+
+  stopMusic() {
+    if (this.musicAmbient) {
+      if (this.current === this.musicAmbient) {
+        this.fadeOutCurrent();
+      }
+      this.musicAmbient = null;
+    }
+  }
+
+  /** Takes over the music layer with a higher-priority track (combat, boss). */
+  playOverride(path: string, priority: MusicPriority) {
+    if (!this.musicEnabled) return;
+    if (this.current?.path === path && this.current.priority === priority) return;
+
+    const howl = this.getOrLoad(path);
+    const track: MusicTrack = { path, howl, priority };
+    this.crossfadeTo(track);
+  }
+
+  /** Ends an override and restores the map's ambient track, if one is set. */
+  stopOverride() {
+    if (this.current && this.current.priority > MusicPriority.AMBIENT) {
+      this.fadeOutCurrent();
+      if (this.musicAmbient) {
+        this.crossfadeTo(this.musicAmbient);
+      }
+    }
+  }
+
+  // --- Ambient sound layer (intermittent random playback) ---
+
+  /** Replaces the ambient one-shot pool and restarts the random schedule. */
+  setAmbientSounds(paths: string[]) {
+    if (!this.unlocked) {
+      this.pendingAmbient = paths;
+      return;
+    }
+    this.stopAmbientSounds();
+    this.ambientSounds = paths;
+    if (this.musicEnabled && paths.length > 0) {
+      this.scheduleNextAmbient();
+    }
+  }
+
+  stopAmbientSounds() {
+    if (this.ambientTimer !== null) {
+      clearTimeout(this.ambientTimer);
+      this.ambientTimer = null;
+    }
+    this.ambientSounds = [];
+  }
+
+  private scheduleNextAmbient() {
+    if (!this.musicEnabled) return;
+    const delay = AMBIENT_INTERVAL_MIN + Math.random() * (AMBIENT_INTERVAL_MAX - AMBIENT_INTERVAL_MIN);
+    this.ambientTimer = setTimeout(() => {
+      this.playRandomAmbient();
+      if (this.musicEnabled && this.ambientSounds.length > 0) {
+        this.scheduleNextAmbient();
+      }
+    }, delay);
+  }
+
+  private playRandomAmbient() {
+    if (!this.musicEnabled || this.ambientSounds.length === 0) return;
+    const path = this.ambientSounds[Math.floor(Math.random() * this.ambientSounds.length)];
+    debugRuntime.log(`[MusicSystem] Playing ambient sound: ${path}`);
+    const howl = new Howl({
+      src: [resolveAssetPath(path)],
+      volume: AMBIENT_VOLUME,
+      loop: false,
+    });
+    // One-shot: Howler retains every constructed Howl in its global registry, so an
+    // ambient that is never unloaded leaks its decoded buffer for the whole session.
+    // Release it once it finishes (or fails to load) — nothing reuses this instance.
+    howl.once('end', () => howl.unload());
+    howl.once('loaderror', () => howl.unload());
+    howl.play();
+    if (debugRuntime.overlayEnabled) {
+      const showWhenReady = () => SoundDebugHUD.show(path, (howl.duration() || DEBUG_AMBIENT_FALLBACK_SECONDS) * 1000);
+      if (howl.state() === 'loaded') showWhenReady();
+      else howl.once('load', showWhenReady);
+    }
+  }
+
+  // --- Internals ---
+
+  /**
+   * Fades the current track out while fading the new one in. New tracks start at a
+   * random seek position so re-entering a map doesn't always replay the same intro.
+   */
+  private getHowlVolume(howl: Howl): number {
+    return (howl as any)._volume ?? 0;
+  }
+
+  private crossfadeTo(track: MusicTrack) {
+    if (!this.musicEnabled) {
+      track.howl.volume(0);
+      this.current = track;
+      return;
+    }
+    if (this.current && this.current !== track) {
+      const outgoing = this.current;
+      outgoing.howl.fade(this.getHowlVolume(outgoing.howl), 0, MUSIC_FADE_MS);
+      outgoing.howl.once('fade', () => {
+        if (this.current !== outgoing) {
+          outgoing.howl.stop();
+        }
+      });
+    }
+
+    track.howl.volume(0);
+    track.howl.loop(true);
+    if (!track.howl.playing()) {
+      track.howl.play();
+      const seekRandom = () => {
+        const dur = track.howl.duration();
+        if (dur > 0) track.howl.seek(Math.random() * dur);
+      };
+      if (track.howl.state() === 'loaded') seekRandom();
+      else track.howl.once('load', seekRandom);
+      if (debugRuntime.overlayEnabled) {
+        const showWhenReady = () => SoundDebugHUD.show(track.path, DEBUG_TRACK_DISPLAY_MS);
+        if (track.howl.state() === 'loaded') showWhenReady();
+        else track.howl.once('load', showWhenReady);
+      }
+    }
+    track.howl.fade(0, getMusicPlaybackVolume(), MUSIC_FADE_MS);
+    this.current = track;
+  }
+
+  private syncMusicState(enabled: boolean) {
+    if (!enabled) {
+      if (this.current) {
+        this.current.howl.fade(this.getHowlVolume(this.current.howl), 0, MUSIC_FADE_MS);
+      }
+      if (this.musicAmbient && this.musicAmbient !== this.current) {
+        this.musicAmbient.howl.fade(this.getHowlVolume(this.musicAmbient.howl), 0, MUSIC_FADE_MS);
+      }
+      if (this.ambientTimer !== null) {
+        clearTimeout(this.ambientTimer);
+        this.ambientTimer = null;
+      }
+      return;
+    }
+    if (this.current) {
+      this.current.howl.fade(0, getMusicPlaybackVolume(), MUSIC_FADE_MS);
+    } else if (this.musicAmbient) {
+      this.crossfadeTo(this.musicAmbient);
+    }
+    if (this.ambientSounds.length > 0) {
+      this.scheduleNextAmbient();
+    }
+  }
+
+  private fadeOutCurrent() {
+    if (!this.current) return;
+    const outgoing = this.current;
+    outgoing.howl.fade(MUSIC_VOLUME, 0, MUSIC_FADE_MS);
+    outgoing.howl.once('fade', () => {
+      outgoing.howl.stop();
+    });
+    this.current = null;
+  }
+
+  private getOrLoad(path: string): Howl {
+    let howl = this.cache.get(path);
+    if (!howl) {
+      howl = new Howl({
+        src: [resolveAssetPath(path)],
+        volume: 0,
+        loop: true,
+        onloaderror: () => {
+          console.warn(`[MusicSystem] Failed to load: ${path}`);
+        },
+      });
+      this.cache.set(path, howl);
+    }
+    return howl;
+  }
+}

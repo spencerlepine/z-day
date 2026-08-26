@@ -34,17 +34,18 @@ except ImportError:
     sys.exit("Pillow is required: pip install Pillow")
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OBJECTS_DIR = os.path.join(REPO_ROOT, "src", "assets", "sprites", "world", "objects")
+OBJECTS_DIR = os.path.join(REPO_ROOT, "src", "assets", "sprites", "tiles", "objects")
 
 HIGHLIGHT_SUFFIX = "-highlight"
 OUTLINE_COLOR = (255, 255, 255, 255)
 
-# (frame_name, png_filename, json_filename)
+# (frame_name, png_path, json_path) — paths are relative to OBJECTS_DIR, which is split
+# into `static/` (tile sheets) and `interactable/` (sprite atlases).
 TARGETS = [
-    ("grayscale-box-closed", "grayscale-containers.png", "grayscale-containers.json"),
-    ("grayscale-barrel-closed", "grayscale-containers.png", "grayscale-containers.json"),
-    ("door-south-closed", "building-and-door-16x16.png", "building-and-door.json"),
-    ("grayscale-sign", "grayscale-sign.png", "grayscale-sign.json"),
+    ("grayscale-box-closed", "interactable/grayscale-containers.png", "interactable/grayscale-containers.json"),
+    ("grayscale-barrel-closed", "interactable/grayscale-containers.png", "interactable/grayscale-containers.json"),
+    ("door-south-closed", "static/16x16-building-and-door.png", "static/building-and-door.json"),
+    ("grayscale-sign", "interactable/grayscale-sign.png", "interactable/grayscale-sign.json"),
 ]
 
 

@@ -1,0 +1,40 @@
+{
+  "name": "walls-palette",
+  "description": "Interior palette sheet — a 10x10 grid of wall, floor and trim pieces for indoor rooms. Only the floor tile is declared so far: indoor rooms are currently a flat floor with no wall ring, because the interior wall art is not built yet. Declare further tiles here as that art lands; the sheet already owns gids 4201-4300, so nothing else needs renumbering.",
+  "image": "/sprites/tiles/objects/static/16x16-walls-palette.png",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "size": {
+    "x": 10,
+    "y": 10
+  },
+  "firstgid": 4201,
+  "objects": {
+    "indoor-floor": {
+      "description": "The plain interior floor tile — cream body with grout along its north and west edges, so it tiles seamlessly in both axes. Sheet row 6, column 6 counting from one, i.e. zero-indexed (col 5, row 5) at pixel (80, 80), local index 55, hence gid 4256. Walkable: a floor that blocked would seal the room.",
+      "position": {
+        "x": 5,
+        "y": 5
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "tiles": {
+        "indoor-floor-0-0": {
+          "name": "indoor_floor",
+          "gid": 4256,
+          "position": {
+            "x": 80,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    }
+  }
+}

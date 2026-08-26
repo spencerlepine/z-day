@@ -31,10 +31,11 @@ import { Graphics, Sprite } from 'pixi.js';
 import { AABB } from '../components/Physics';
 import { HEALTH_BAR_VISIBLE_DURATION } from '../constants';
 import { HitFlash, HitFlashColor } from '../components/HitFlash';
-import { BuffSet } from './Buffs';
-import { DebuffSet } from './Debuffs';
+import { BuffSet } from './traits/Buffs';
+import { DeathAnimationKind, DeathAnimationSet, EXPLOSION_DEATH_DAMAGE_FRACTION } from './DeathAnimation';
+import { DebuffSet } from './traits/Debuffs';
 import { Direction } from './Direction';
-import { StaminaPool } from './Stamina';
+import { StaminaPool } from './traits/Stamina';
 
 /** The four hitbox numbers every entity type declares in its stat block. */
 export interface HitboxSpec {
@@ -105,6 +106,28 @@ export class Entity {
    * `playerDebuffs` singleton. Only the player's are persisted — an enemy's die with it.
    */
   debuffs: DebuffSet = new DebuffSet();
+
+  /**
+   * The death throes this entity plays as it is removed, or `null` for one that just vanishes.
+   *
+   * Opt-in exactly like `stamina`, and for the same reason: no set, no animation, no behaviour
+   * change — which is what keeps the dog and the rodents disappearing instantly. It sits on
+   * `Entity` rather than `CombatEntity` because dying is not the sole privilege of things with
+   * health; a destructible that despawns could play one too.
+   *
+   * The animation is owned by `DeathAnimationSystem`, not by this entity: by the time it plays,
+   * the hitbox, the sprite and the entity itself are already gone. See DeathAnimation.ts.
+   */
+  deathAnimations: DeathAnimationSet | null = null;
+
+  /**
+   * Which tier of `deathAnimations` this entity would play if it died right now.
+   *
+   * Set by `CombatEntity.takeDamage` from the size of that single hit, and *overwritten* rather
+   * than latched — so the killing blow decides, and a devastating hit survived early doesn't
+   * make a later scratch explosive.
+   */
+  deathAnimationKind: DeathAnimationKind = DeathAnimationKind.DEFAULT;
 
   constructor(id: string, x: number, y: number, hitbox: HitboxSpec) {
     this.id = id;
@@ -224,10 +247,25 @@ export class CombatEntity extends Entity {
 
   /** Applies damage and reveals the health bar. Returns true if this killed the entity. */
   takeDamage(amount: number): boolean {
+    this.recordDeathAnimationKind(amount);
     this.health -= amount;
     this.healthBarTimer = HEALTH_BAR_VISIBLE_DURATION;
     this.hitFlash.trigger();
     return this.isDead;
+  }
+
+  /**
+   * Grades one incoming hit into a death tier, so if this hit turns out to be the last one the
+   * despawn already knows which sheet to play.
+   *
+   * A `protected` helper rather than inlined into `takeDamage` because `Player` overrides that
+   * wholesale (it writes through gameStore instead of a local field) and would otherwise silently
+   * miss the grading — the player would only ever get the default death.
+   */
+  protected recordDeathAnimationKind(amount: number): void {
+    this.deathAnimationKind = amount >= this.maxHealth * EXPLOSION_DEATH_DAMAGE_FRACTION
+      ? DeathAnimationKind.EXPLOSION
+      : DeathAnimationKind.DEFAULT;
   }
 
   /** Ticks the hit-flash timer and toggles the flash filter on the sprite. */

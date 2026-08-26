@@ -32,7 +32,7 @@
  * is a copy, not a recompute.
  */
 import { TILE_SIZE } from '../constants';
-import type { MapChunk, MapSystem } from '../systems/MapSystem';
+import type { MapChunk, MapSystem } from '../systems/world/MapSystem';
 import { AABB, Physics } from './Physics';
 
 /** Returns a source's current solid boxes. Called once per frame by `refresh`. */

@@ -1,0 +1,164 @@
+/**
+ * RodentTypes — rodent type definitions, stats, and AI tuning.
+ *
+ * Rodents are ambient life: they scurry around a map, startle away from the player, and
+ * do nothing else. They are **not** part of combat in either direction — see Rodent.ts.
+ *
+ * Shaped after DogTypes.ts (per-type art/audio/stat blocks in RODENT_TYPES, state-machine
+ * timings shared by every type in RODENT_AI_CONFIG), minus everything combat-related:
+ * no attack stat, no detection of enemies, no taming, no persistence.
+ *
+ * Art: "Rodents (Rat Rework)" by Tuomo Untinen (Reemax) & Jordan Irwin (AntumDeluge),
+ * CC BY 3.0 — https://opengameart.org/node/82869. The source is 32×32; the shipped sheets are
+ * re-laid-out from `.dev/assets/rodent-1.0/` into this codebase's row order (down / right /
+ * up, no left row) and **downscaled to 10×10 frames**, which puts a rat's body at roughly
+ * 9×6 px — vermin you'd step over, against the player's 16×16. At source size it drew as big
+ * as the player, and at 8×8 it stopped reading as a rodent at all. Scaling has to happen in
+ * the asset, not at runtime:
+ * `applyDirectionalMirror` rewrites `sprite.scale.x` every frame, so a scale set on the
+ * sprite is clobbered.
+ */
+
+export enum RodentType {
+  RAT = 'rat',
+  MOUSE = 'mouse',
+}
+
+/**
+ * Audio for one rodent type. Every field is nullable because a silent rodent is a valid
+ * rodent — and today they all are.
+ *
+ * TODO-HUMAN-ADD-SFX: there is no rodent audio in the project yet. A squeak and a
+ * scampering footstep would each be a one-line edit here; until then both are `null`, which
+ * the sound helpers already treat as "this type is silent" rather than as an error. Do NOT
+ * point these at a path that doesn't exist — the asset-usage test fails the build on a
+ * dangling `/sfx/...` reference.
+ */
+export interface RodentSounds {
+  /** The occasional idle "peep". */
+  peepSound: string | null;
+  /** Footsteps while moving. */
+  walkSound: string | null;
+  /** One-shot when the rodent startles and bolts. */
+  scurrySound: string | null;
+  /** [min, max] seconds between idle peeps — re-rolled after each one so a nest doesn't chorus. */
+  peepIntervalRange: [number, number];
+}
+
+/**
+ * Per-rodent-type movement and perception tuning. Radii and distances are in tiles unless
+ * the name says `Px`; `speed` is tiles per second.
+ */
+export interface RodentStats {
+  /** Tiles/second while wandering. Scurrying multiplies this by `scurrySpeedFactor`. */
+  speed: number;
+  /**
+   * Tiles/second the run animation's frame cadence is authored against — the frames are
+   * played in proportion to actual ground speed, so a wander doesn't skate and a scurry
+   * doesn't moonwalk. Set this to `speed` so an ordinary wander plays at the authored rate.
+   */
+  runSpeed: number;
+  /** Tiles from the player at which the rodent bolts. Its whole "perception". */
+  startleRadius: number;
+  /** Max tiles from its current position the rodent picks as a wander target. */
+  wanderRadius: number;
+  hitboxW: number;
+  hitboxH: number;
+  hitboxOffsetX: number;
+  hitboxOffsetY: number;
+}
+
+export interface RodentTypeDef {
+  /** Folder holding the per-animation JSON + strip PNGs. */
+  sprite: string;
+  sounds: RodentSounds;
+  stats: RodentStats;
+}
+
+/**
+ * Silence, shared by both types. Named rather than repeated so wiring real audio in is one
+ * edit for every rodent — see the TODO on RodentSounds.
+ */
+const SILENT_RODENT_SOUNDS: RodentSounds = {
+  peepSound: null,
+  walkSound: null,
+  scurrySound: null,
+  peepIntervalRange: [5, 14],
+};
+
+export const RODENT_TYPES: Record<RodentType, RodentTypeDef> = {
+  [RodentType.RAT]: {
+    sprite: '/sprites/characters/rodent/rat/',
+    sounds: SILENT_RODENT_SOUNDS,
+    stats: {
+      speed: 2.0,
+      runSpeed: 2.0,
+      startleRadius: 2.5,
+      wanderRadius: 4,
+      // 10×10 art whose body sits low in the frame, so the offsets centre
+      // the box horizontally and park it under the rodent — the same relationship the dog and
+      // enemy sheets use. The box hugs the visible body rather than the frame: a rodent is
+      // the smallest thing in the game on purpose, and it only ever collides with walls.
+      hitboxW: 8,
+      hitboxH: 5,
+      hitboxOffsetX: 1,
+      hitboxOffsetY: 5,
+    },
+  },
+  // The mouse is the twitchier of the two: smaller box, quicker, spooks from farther off.
+  [RodentType.MOUSE]: {
+    sprite: '/sprites/characters/rodent/mouse/',
+    sounds: SILENT_RODENT_SOUNDS,
+    stats: {
+      speed: 2.4,
+      runSpeed: 2.4,
+      startleRadius: 3.5,
+      wanderRadius: 3,
+      hitboxW: 6,
+      hitboxH: 4,
+      hitboxOffsetX: 2,
+      hitboxOffsetY: 6,
+    },
+  },
+};
+
+/** Probability distribution used to pick a type for each spawned rodent. */
+export const RODENT_SPAWN_WEIGHTS: { type: RodentType; weight: number }[] = [
+  { type: RodentType.RAT, weight: 0.5 },
+  { type: RodentType.MOUSE, weight: 0.5 },
+];
+
+/**
+ * AI behaviour tuning shared by every rodent type — the state machine itself. Per-type
+ * numbers live in each RodentTypeDef's `stats` block above.
+ */
+export const RODENT_AI_CONFIG = {
+  /** Rodents never spawn within this many tiles of the player, in either axis. */
+  spawnSafetyRadius: 4,
+  /** Seconds between escape-route recalculations while scurrying. */
+  pathRecalcInterval: 0.5,
+  /** Speed multiplier applied while scurrying away from the player. */
+  scurrySpeedFactor: 2.0,
+  /** Seconds between footstep sounds while a rodent is moving. */
+  walkSoundInterval: 0.6,
+  /** Total seconds a rodent stays in SCURRY before settling back into wandering. */
+  scurryTotalDuration: 2.5,
+  /** How often (seconds) a scurrying rodent re-rolls its jitter deflection. */
+  scurryJitterInterval: 0.2,
+  /** Max angle (radians) the scurry jitter can deflect from the path direction. */
+  scurryJitterMaxAngle: 0.35,
+  /** Seconds of no meaningful movement before a scurrying rodent re-targets. */
+  scurryStuckTimeout: 0.3,
+  /** Min pixels of travel per stuck-check window to count as progress. */
+  scurryStuckMinTravel: 1,
+  /** Tolerance (px) for considering a wander target reached. */
+  wanderArrivalTolerance: 1,
+  /** Tolerance (px) for considering a path waypoint reached. */
+  waypointArrivalTolerance: 2,
+  /** [min, max] seconds a rodent freezes (idle frame) between wander legs. */
+  wanderPauseDuration: [0.4, 2.5] as [number, number],
+};
+
+/** Odds a map gets rodents at all, and how many it gets if it does. */
+export const RODENT_SPAWN_CHANCE = 0.8;
+export const RODENT_SPAWN_COUNT = 3;

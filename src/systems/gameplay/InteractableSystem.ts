@@ -1,0 +1,649 @@
+/**
+ * InteractableSystem — spawning, collision, and interaction for world objects.
+ *
+ * All interactables use a unified durability model:
+ *  - INTACT → DAMAGED → DESTROYED
+ *  - Player interactions respect `minState` (can't destroy, only damage)
+ *  - Explosives ignore `minState` and can fully destroy
+ *  - Only impacted objects are stored in gameStore; intact = default from map JSON
+ */
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Action, Input } from '../../components/Input';
+import { AABB } from '../../components/Physics';
+import { debugRuntime, TILE_SIZE } from '../../constants';
+import { Direction, vectorFromDirection } from '../../entities/Direction';
+import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, MapInteractable } from '../../entities/world/InteractableRegistry';
+import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
+import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
+import { player } from '../../entities/actors/Player';
+import { gameStore, MapObjectState } from '../../state/gameStore';
+import { showWarningPopup } from '../../ui/components/Popups';
+import { type AnchorProvider, tileObjectAnchor, type TooltipPrompt } from '../feedback/WorldTooltipSystem';
+import { isNearPlayer, reportObjectCounts } from '../world/ObjectCulling';
+import { ItemSystem } from './ItemSystem';
+// Type-only: PlayerSystem imports this module, so a value import would close a cycle.
+import type { PlayerSystem } from '../actors/PlayerSystem';
+import { SoundSystem } from '../audio/SoundSystem';
+import { spriteAtlas } from '../render/SpriteAtlas';
+
+interface ActiveInteractable {
+  mapId: string;
+  instance: MapInteractable;
+  sprite: Sprite;
+  state: MapObjectState;
+}
+
+/**
+ * Default reach (px) for non-attack interactions such as unlocking a door. Exported so
+ * other proximity interactions (taming a dog) share one definition of "in range" rather
+ * than declaring a second radius that can drift from this one.
+ */
+export const INTERACT_RADIUS = TILE_SIZE * 1.5;
+
+/**
+ * Tighter reach (px) for objects flagged `narrowInteract`. These also require the
+ * player to face the object, so signs and gates can't be triggered from beside them.
+ */
+const NARROW_INTERACT_RADIUS = TILE_SIZE * 1.2;
+
+/** Durability fraction an object is reduced to when its minState is DAMAGED. */
+const DAMAGED_DURABILITY_FRACTION = 0.5;
+
+const INTERACT_BLOCKED_SOUND = '/sfx/ui/action-blocked.wav';
+
+/**
+ * How far behind the player (px, measured along the facing axis) an object may sit and
+ * still count as interactable. Hitboxes overlap slightly — standing a tile below a chest
+ * leaves the player's head touching it — so a small tolerance keeps that case working
+ * while a swing clearly aimed away from the object no longer opens it.
+ */
+const BEHIND_TOLERANCE = TILE_SIZE / 2;
+
+export class InteractableSystem {
+  private active: ActiveInteractable[] = [];
+  private worldContainer: Container;
+  /**
+   * The depth-sorted layer entities draw into (`entityLayer` in `index.ts`), or null.
+   * An interactable with a depth baseline goes here instead of `worldContainer` so it
+   * y-sorts against the player exactly as a wall tile does — see `depthBaseline`.
+   */
+  private sortedContainer: Container | null;
+  private input: Input;
+  private soundSystem: SoundSystem;
+  private itemSystem: ItemSystem;
+  private cachedColliders: AABB[] = [];
+  private cachedDoors: { x: number; y: number; destination: string }[] = [];
+  private dirty = true;
+  private debugGraphics: Graphics | null = null;
+  private textureCache = new Map<string, Texture>();
+  private getFacing: (() => Direction) | null = null;
+  private playerSystem: PlayerSystem | null = null;
+  private onDialog: ((pages: string[]) => void) | null = null;
+  /** Tracks keyed interactables already auto-processed this proximity visit. */
+  private autoInteracted = new Set<string>();
+  /**
+   * The entry currently drawn with its white-outline highlight frame, or null. Held so the
+   * previous one can be restored to its normal INTACT frame when the player walks out of
+   * range or on to a different object.
+   */
+  private highlightedEntry: ActiveInteractable | null = null;
+
+  constructor(
+    worldContainer: Container,
+    input: Input,
+    soundSystem: SoundSystem,
+    itemSystem: ItemSystem,
+    sortedContainer?: Container,
+  ) {
+    this.worldContainer = worldContainer;
+    this.sortedContainer = sortedContainer ?? null;
+    this.input = input;
+    this.soundSystem = soundSystem;
+    this.itemSystem = itemSystem;
+    this.debugGraphics = new Graphics();
+    this.worldContainer.addChild(this.debugGraphics);
+    debugRuntime.register(this.debugGraphics);
+    debugRuntime.onChange(() => {
+      if (this.dirty) this.rebuildCaches();
+      else this.drawDebugColliders();
+    });
+  }
+
+  /** Supplies the player's facing, needed to gate `narrowInteract` objects. */
+  setFacingGetter(fn: () => Direction) {
+    this.getFacing = fn;
+  }
+
+  /** Injected only to play the interact pose on a use-key interaction. */
+  setPlayerSystem(system: PlayerSystem) {
+    this.playerSystem = system;
+  }
+
+  setOnDialog(cb: (pages: string[]) => void) {
+    this.onDialog = cb;
+  }
+
+  /**
+   * The frame name drawn for a given state. The DAMAGED frame doubles as the DESTROYED one
+   * for anything that persists as wreckage.
+   *
+   * It is also what the collider is resolved from, so a frame's `solid` and its pixels are
+   * always the same frame's — an open crate could block a different footprint from a closed
+   * one purely by authoring it, with no code here to change.
+   */
+  private frameFor(def: InteractableDef, state: MapObjectState): string {
+    return state === MapObjectState.INTACT
+      ? def.sprites[MapObjectState.INTACT]
+      : def.sprites[MapObjectState.DAMAGED];
+  }
+
+  /**
+   * Tile-local y of the object's ground line — the depth baseline — or null when it has
+   * none. Derived from the collider exactly as `TilesetSystem.getDepthBaseline` derives a
+   * tile's, so the one authored fact (where the art meets the ground) carries both
+   * collision and depth and the two cannot disagree.
+   *
+   * No `solid` on the frame, or a box starting at y0, means nothing can stand in the cell in
+   * front of the art (a door, a fence post) and there is nothing to sort against.
+   *
+   * With SEVERAL boxes the baseline is the lowest of the ones that leave space above them:
+   * an L-shaped fence corner is a base strip plus a full-height rail, and the strip is
+   * still where the art meets the ground for the part of the cell an entity can enter.
+   */
+  private depthBaseline(frameName: string): number | null {
+    const boxes = spriteAtlas.getFrameCollider(frameName);
+    if (!boxes) return null;
+
+    let baseline: number | null = null;
+    for (const box of boxes) {
+      if (box.y <= 0) continue;
+      const bottom = box.y + box.height;
+      if (baseline === null || bottom > baseline) baseline = bottom;
+    }
+    return baseline;
+  }
+
+  /**
+   * Centre of an interactable in world pixels. Placement is by tile, so this is derived
+   * rather than stored.
+   */
+  private objectCenter(instance: MapInteractable): { x: number; y: number } {
+    return {
+      x: instance.x * TILE_SIZE + TILE_SIZE / 2,
+      y: instance.y * TILE_SIZE + TILE_SIZE / 2,
+    };
+  }
+
+  /**
+   * How close the player must be to interact with this object.
+   *
+   * Three tiers, and which one applies is a property of the definition, not the caller:
+   * `narrowInteract` objects use the tightest radius (signs, gates — things you shouldn't
+   * trigger from beside them), ATTACK objects use the player's own swing reach so punching a
+   * crate matches punching an enemy, and everything else uses the default interact reach.
+   */
+  private interactRadius(def: InteractableDef): number {
+    if (def.narrowInteract) return NARROW_INTERACT_RADIUS;
+    if (def.interactAction === InteractAction.ATTACK) return PLAYER_STATS.attackRadius * TILE_SIZE;
+    return INTERACT_RADIUS;
+  }
+
+  /**
+   * Whether the player is close enough to this object to interact with it, and — for a
+   * `narrowInteract` object — actually facing it.
+   *
+   * **The single definition of "in range" for interactables.** This test was previously
+   * written out five times in this file (the attack-proximity check, the keyed auto-unlock
+   * loop, the main interaction loop, the key-hint resolver, and the auto-equip resolver),
+   * each re-deriving the radius tier and re-computing the facing dot product. Five copies of
+   * a reach rule means the prompt the HUD shows and the action a key press performs could
+   * disagree, which is exactly the bug class this removes.
+   */
+  private isInReach(instance: MapInteractable, def: InteractableDef): boolean {
+    const center = this.objectCenter(instance);
+    const dx = center.x - player.centerX;
+    const dy = center.y - player.centerY;
+
+    if (Math.sqrt(dx * dx + dy * dy) > this.interactRadius(def)) return false;
+
+    if (this.getFacing) {
+      // Signed distance along the facing axis: positive is ahead, negative is behind.
+      const facing = vectorFromDirection(this.getFacing());
+      const ahead = dx * facing.x + dy * facing.y;
+      // `narrowInteract` objects must be strictly ahead; everything else only has to not
+      // be squarely behind, so front and side approaches both still interact.
+      if (def.narrowInteract ? ahead <= 0 : ahead < -BEHIND_TOLERANCE) return false;
+    }
+    return true;
+  }
+
+  /**
+   * Every still-intact interactable currently within the player's reach, paired with its
+   * definition. Callers add their own predicate (has a hint label, requires a tool, …)
+   * rather than repeating the proximity test.
+   */
+  private *intactInReach(): Generator<{ entry: ActiveInteractable; def: InteractableDef }> {
+    for (const entry of this.active) {
+      if (entry.state !== MapObjectState.INTACT) continue;
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      if (!def) continue;
+      if (!this.isInReach(entry.instance, def)) continue;
+      yield { entry, def };
+    }
+  }
+
+  /**
+   * Returns true if the player is within interact range of an ATTACK-action interactable.
+   * DIALOG interactables count too — both consume the attack key press, so CombatSystem
+   * must suppress a weapon swing next to either.
+   */
+  isPlayerNearAttackInteractable(): boolean {
+    for (const { def } of this.intactInReach()) {
+      if (def.interactAction === InteractAction.ATTACK || def.interactAction === InteractAction.DIALOG) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Instantiates a map's interactables, restoring each one's saved damage state.
+   * Objects already destroyed-and-removed are skipped entirely.
+   */
+  spawnForChunk(mapId: string, interactables: MapInteractable[]) {
+    this.clearAll();
+    const store = gameStore.getState();
+
+    for (const instance of interactables) {
+      const def = INTERACTABLE_DEFS[instance.type];
+      if (!def) continue;
+
+      const objState = store.getMapObjectState(mapId, instance.id);
+
+      if (objState === MapObjectState.DESTROYED && def.destroyedBehavior === DestroyedBehavior.REMOVE) continue;
+
+      const spritePath = this.frameFor(def, objState);
+
+      const sprite = new Sprite(Texture.WHITE);
+      sprite.width = TILE_SIZE;
+      sprite.height = TILE_SIZE * def.tileHeight;
+      sprite.tint = objState === MapObjectState.INTACT ? def.fallbackColor.intact : def.fallbackColor.damaged;
+      sprite.x = instance.x * TILE_SIZE;
+      sprite.y = instance.y * TILE_SIZE - (def.tileHeight - 1) * TILE_SIZE;
+
+      // Same rule the wall tiles follow: an object that leaves standable space in its own
+      // cell is y-sorted against the entities, not drawn unconditionally beneath them.
+      const baseline = this.depthBaseline(spritePath);
+      if (baseline !== null && this.sortedContainer) {
+        sprite.zIndex = instance.y * TILE_SIZE + baseline;
+        this.sortedContainer.addChild(sprite);
+      } else {
+        this.worldContainer.addChild(sprite);
+      }
+      this.loadSpriteTexture(spritePath, sprite);
+
+      this.active.push({ mapId, instance, sprite, state: objState });
+    }
+  }
+
+  clearAll() {
+    for (const entry of this.active) {
+      // The sprite's parent is worldContainer OR the sorted layer, depending on whether it
+      // has a depth baseline, so detach it from whichever adopted it.
+      entry.sprite.removeFromParent();
+    }
+    this.active = [];
+    this.highlightedEntry = null;
+    this.autoInteracted.clear();
+    this.dirty = true;
+    if (this.debugGraphics) this.debugGraphics.clear();
+  }
+
+  /** Solid boxes for currently-blocking objects; recomputed only when state changes. */
+  getColliders(): AABB[] {
+    if (!this.dirty) return this.cachedColliders;
+    this.rebuildCaches();
+    return this.cachedColliders;
+  }
+
+  /**
+   * Culls off-screen sprites and handles interaction input against the nearest
+   * eligible object. Returns after the first successful interaction so one key press
+   * can't trigger two objects.
+   */
+  update(_dt: number) {
+    const state = gameStore.getState();
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
+
+    // Distance cull, measured from the player in world pixels. Deliberately not a
+    // camera frustum test: the viewport scales with canvas size and zoom, and on a
+    // large window it exceeds a whole room, so a frustum test culls nothing.
+    const center = { x: playerCX, y: playerCY };
+    let visibleCount = 0;
+    for (const entry of this.active) {
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      // Measure from the object's centre so tall objects aren't culled early.
+      const objCX = entry.instance.x * TILE_SIZE + TILE_SIZE / 2;
+      const objCY = entry.instance.y * TILE_SIZE - (def.tileHeight - 1) * TILE_SIZE / 2;
+      const visible = isNearPlayer(objCX, objCY, center);
+      entry.sprite.visible = visible;
+      if (visible) visibleCount++;
+    }
+    reportObjectCounts('interactables', visibleCount, this.active.length);
+
+    this.updateHighlight();
+
+    // Auto-unlock keyed CONSUME interactables on proximity. This loop can't use
+    // `intactInReach`, because it needs the out-of-range case too — leaving range is what
+    // re-arms the object for the next approach.
+    for (const entry of this.active) {
+      if (entry.state !== MapObjectState.INTACT) continue;
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      if (def.interactAction !== InteractAction.CONSUME) continue;
+      const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
+      if (!requiresKey) continue;
+
+      if (!this.isInReach(entry.instance, def)) {
+        // Player left range — allow re-trigger on next approach
+        this.autoInteracted.delete(entry.instance.id);
+        continue;
+      }
+
+      if (this.autoInteracted.has(entry.instance.id)) continue;
+      this.autoInteracted.add(entry.instance.id);
+
+      if (state.hasItem(requiresKey)) {
+        debugRuntime.log(`[DEBUG] auto-unlock: ${entry.instance.type} (id:${entry.instance.id}) → player has ${requiresKey}`);
+        this.damageToMinState(entry, def);
+        return;
+      } else {
+        showWarningPopup('Requires key..');
+        this.soundSystem.play(INTERACT_BLOCKED_SOUND);
+      }
+    }
+
+    for (const { entry, def } of this.intactInReach()) {
+      if (!def.interactAction) continue;
+
+      if (def.interactAction === InteractAction.ATTACK && this.input.justPressed(Action.ATTACK)) {
+        if (def.requiresInventory && !state.hasItem(def.requiresInventory)) {
+          this.soundSystem.play(INTERACT_BLOCKED_SOUND);
+          if (def.unableToInteractText) {
+            showWarningPopup(def.unableToInteractText);
+          }
+          debugRuntime.log(`[DEBUG] interact blocked: ${entry.instance.type} (id:${entry.instance.id}) → requires ${def.requiresInventory}`);
+          continue;
+        }
+        this.damageToMinState(entry, def);
+        return;
+      } else if (def.interactAction === InteractAction.CONSUME && this.useActionTriggered()) {
+        const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
+        if (requiresKey) {
+          if (!state.hasItem(requiresKey)) {
+            showWarningPopup(def.unableToInteractText ?? '???');
+            this.soundSystem.play(INTERACT_BLOCKED_SOUND);
+            continue;
+          }
+        }
+        // Only the use-key branch poses; the ATTACK branch above is a punch, which keeps
+        // its own attack animation.
+        this.playerSystem?.playInteractAnimation();
+        this.damageToMinState(entry, def);
+        return;
+      } else if (def.interactAction === InteractAction.DIALOG && this.input.justPressed(Action.ATTACK)) {
+        const pages = entry.instance.dialog?.pages ?? [];
+        debugRuntime.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → dialog opened`);
+        this.onDialog?.(pages);
+        return;
+      }
+    }
+  }
+
+  /**
+   * Draws the white-outline highlight on the nearest intact interactable in reach, and only
+   * that one — the standard "this can be interacted with" telegraph.
+   *
+   * The old highlight is always cleared before the new one is set, so walking from one crate
+   * straight to the next can't leave two outlined. A definition without a `highlight` frame
+   * simply gets no outline; nothing else about it changes.
+   */
+  private updateHighlight() {
+    let nearest: { entry: ActiveInteractable; def: InteractableDef } | null = null;
+    let nearestDist = Infinity;
+    for (const candidate of this.intactInReach()) {
+      if (!candidate.def.sprites.highlight) continue;
+      const center = this.objectCenter(candidate.entry.instance);
+      const dx = center.x - player.centerX;
+      const dy = center.y - player.centerY;
+      const dist = dx * dx + dy * dy;
+      if (dist < nearestDist) {
+        nearestDist = dist;
+        nearest = candidate;
+      }
+    }
+
+    if (this.highlightedEntry === nearest?.entry) return;
+
+    const previous = this.highlightedEntry;
+    if (previous) {
+      this.highlightedEntry = null;
+      // Only an entry still INTACT gets its closed frame back — one that was opened or
+      // smashed while highlighted has already been given its DAMAGED frame.
+      if (previous.state === MapObjectState.INTACT) {
+        const prevDef = INTERACTABLE_DEFS[previous.instance.type];
+        if (prevDef) this.loadSpriteTexture(prevDef.sprites[MapObjectState.INTACT], previous.sprite);
+      }
+    }
+
+    if (nearest) {
+      this.highlightedEntry = nearest.entry;
+      this.loadSpriteTexture(nearest.def.sprites.highlight!, nearest.entry.sprite);
+    }
+  }
+
+  /**
+   * Whether the use key should drive an interaction this frame. Loot always wins: a
+   * press with items underfoot goes to the pickup, and while a hold is sweeping up a
+   * pile interactions stay suppressed. Once that hold runs the ground dry, ItemSystem
+   * emits a one-shot `useKeyFreed` pulse which counts as a fresh press here, so the
+   * player can loot a corpse and walk through the door in one continuous hold.
+   */
+  private useActionTriggered(): boolean {
+    if (this.itemSystem.useKeyFreed) return true;
+    if (!this.input.justPressed(Action.CONSUME)) return false;
+    return !this.itemSystem.pickupHoldActive && !this.itemSystem.hasLootInRange();
+  }
+
+
+  /**
+   * Applies exactly enough damage to take an object to the furthest state player
+   * interaction is allowed to reach — one press opens a door or smashes a crate
+   * rather than requiring repeated hits.
+   */
+  private damageToMinState(entry: ActiveInteractable, def: InteractableDef) {
+    const store = gameStore.getState();
+    const targetDurability = def.minState === MapObjectState.DAMAGED
+      ? Math.floor(def.durability * DAMAGED_DURABILITY_FRACTION)
+      : 0;
+    const currentDurability = store.mapObjectDurabilities[entry.mapId]?.[entry.instance.id] ?? def.durability;
+    const damage = currentDurability - targetDurability;
+    if (damage <= 0) return;
+
+    const newState = store.damageMapObject(entry.mapId, entry.instance.id, damage, def.durability);
+    // Doors/gates open (collider removed); everything else is smashed apart.
+    debugRuntime.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → ${def.removesColliderOnDamage ? 'opened' : 'smashed'}`);
+    this.soundSystem.play(def.interactSound);
+    this.applyStateChange(entry, def, newState);
+  }
+
+  /**
+   * Damages every object in blast range with linear falloff from the center.
+   * Unlike player interaction this ignores `minState`, so explosives can fully
+   * destroy objects that punching only dents.
+   */
+  applyExplosionDamage(explosionX: number, explosionY: number, blastRadius: number, damage: number) {
+    const store = gameStore.getState();
+    for (const entry of this.active) {
+      if (entry.state === MapObjectState.DESTROYED) continue;
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+
+      const center = this.objectCenter(entry.instance);
+      const dx = center.x - explosionX;
+      const dy = center.y - explosionY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > blastRadius) continue;
+
+      const falloff = 1 - (dist / blastRadius);
+      const actualDamage = Math.round(damage * falloff);
+      if (actualDamage <= 0) continue;
+
+      const newState = store.damageMapObject(entry.mapId, entry.instance.id, actualDamage, def.durability);
+      if (newState !== entry.state) {
+        this.applyStateChange(entry, def, newState);
+      }
+    }
+  }
+
+  /**
+   * Syncs sprite, collider cache, and loot to a new object state. Loot only drops on
+   * the first transition out of INTACT, so an object can't be farmed repeatedly.
+   */
+  private applyStateChange(entry: ActiveInteractable, def: InteractableDef, newState: MapObjectState) {
+    const prevState = entry.state;
+    entry.state = newState;
+
+    if (newState === MapObjectState.DESTROYED) {
+      if (def.destroyedBehavior === DestroyedBehavior.REMOVE) {
+        entry.sprite.removeFromParent();
+      } else {
+        this.loadSpriteTexture(def.sprites[MapObjectState.DAMAGED], entry.sprite);
+      }
+      this.dirty = true;
+    } else if (newState === MapObjectState.DAMAGED) {
+      this.loadSpriteTexture(def.sprites[MapObjectState.DAMAGED], entry.sprite);
+      if (def.removesColliderOnDamage) this.dirty = true;
+    }
+
+    if (prevState === MapObjectState.INTACT && newState !== MapObjectState.INTACT && def.lootTable) {
+      const center = this.objectCenter(entry.instance);
+      for (const loot of def.lootTable) {
+        if (Math.random() < loot.chance) {
+          const qty = Math.floor(Math.random() * (loot.maxQuantity - loot.minQuantity + 1)) + loot.minQuantity;
+          this.itemSystem.spawnDrop(loot.itemId, qty, center.x, center.y);
+        }
+      }
+    }
+  }
+
+  /**
+   * The prompt for the closest interactable in range, or null. Carries its own anchor so
+   * the tooltip sits over the object it is talking about rather than over the player.
+   *
+   * A missing required tool turns the prompt into a keyless statement of what's needed
+   * ("Requires Crowbar") instead of the press hint — advertising a press that would only
+   * play the blocked sound is worse than saying why.
+   */
+  getPlayerProximityHint(): TooltipPrompt | null {
+    const state = gameStore.getState();
+
+    for (const { entry, def } of this.intactInReach()) {
+      if (!def.interactAction || !def.hintLabel) continue;
+      const anchor = this.tooltipAnchor(entry, def);
+      if (def.requiresInventory && !state.hasItem(def.requiresInventory)) {
+        const name = ITEM_REGISTRY[def.requiresInventory]?.name ?? def.requiresInventory;
+        return { action: null, label: `Requires ${name}`, anchor };
+      }
+      const action = def.interactAction === InteractAction.CONSUME ? Action.CONSUME : Action.ATTACK;
+      return { action, label: def.hintLabel, anchor };
+    }
+    return null;
+  }
+
+  /** Anchor over an object's top edge, for a tooltip that talks about it. */
+  private tooltipAnchor(entry: ActiveInteractable, def: InteractableDef): AnchorProvider {
+    const { x, y } = tileObjectAnchor(entry.instance.x, entry.instance.y, def.tileHeight);
+    // Interactables are tile-placed and never move, so the point is resolved once here
+    // rather than recomputed per frame.
+    return () => ({ x, y });
+  }
+
+  /** Opened doors that lead somewhere — the game loop walks these to trigger transitions. */
+  getOpenedDoorsWithDestination(): { x: number; y: number; destination: string }[] {
+    if (!this.dirty) return this.cachedDoors;
+    this.rebuildCaches();
+    return this.cachedDoors;
+  }
+
+  private rebuildCaches() {
+    this.cachedColliders = [];
+    this.cachedDoors = [];
+    for (const entry of this.active) {
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+
+      // Opened doors become walkable transition zones
+      if (entry.state !== MapObjectState.INTACT && entry.instance.destination && def.removesColliderOnDamage) {
+        this.cachedDoors.push({
+          x: entry.instance.x,
+          y: entry.instance.y,
+          destination: entry.instance.destination,
+        });
+      }
+
+      // Skip collider if destroyed+removed
+      if (entry.state === MapObjectState.DESTROYED && def.destroyedBehavior === DestroyedBehavior.REMOVE) continue;
+      // Skip collider if damaged and def says to remove on damage
+      if (entry.state !== MapObjectState.INTACT && def.removesColliderOnDamage) continue;
+
+      // A frame's `solid` narrows the box for art that does not fill its cell (fence rails,
+      // crates), and may be several boxes for an L-shaped one; a frame that declares none
+      // blocks its whole tile.
+      const originX = entry.instance.x * TILE_SIZE;
+      const originY = entry.instance.y * TILE_SIZE;
+      const boxes = spriteAtlas.getFrameCollider(this.frameFor(def, entry.state));
+      if (!boxes) {
+        this.cachedColliders.push({ x: originX, y: originY, width: TILE_SIZE, height: TILE_SIZE });
+      } else {
+        for (const box of boxes) {
+          this.cachedColliders.push({
+            x: originX + box.x,
+            y: originY + box.y,
+            width: box.width,
+            height: box.height,
+          });
+        }
+      }
+    }
+    this.dirty = false;
+
+    this.drawDebugColliders();
+  }
+
+  /**
+   * Redraws the collider outlines from `cachedColliders`. Called on every cache rebuild
+   * and on every debug toggle — the cache is only rebuilt when interactables change, so
+   * without the toggle hook enabling the overlay mid-session would show nothing.
+   */
+  private drawDebugColliders() {
+    if (!this.debugGraphics) return;
+    this.debugGraphics.clear();
+    this.debugGraphics.visible = debugRuntime.overlayEnabled;
+    if (!debugRuntime.overlayEnabled) return;
+    for (const c of this.cachedColliders) {
+      this.debugGraphics.rect(c.x, c.y, c.width, c.height).stroke({ color: 0x00ffff, width: 1, alpha: 0.8 });
+    }
+  }
+
+  private async loadSpriteTexture(frameName: string, sprite: Sprite) {
+    const cached = this.textureCache.get(frameName);
+    if (cached) {
+      sprite.texture = cached;
+      sprite.tint = 0xffffff;
+      return;
+    }
+    const texture = await spriteAtlas.getTextureAsync(frameName);
+    if (texture) {
+      this.textureCache.set(frameName, texture);
+      sprite.texture = texture;
+      sprite.tint = 0xffffff;
+    }
+  }
+}

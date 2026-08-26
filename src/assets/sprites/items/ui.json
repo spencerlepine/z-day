@@ -1,9 +1,0 @@
-{
-  "image": "/sprites/items/ui.png",
-  "size": { "w": 32, "h": 32 },
-  "frames": {
-    "outline-rare": { "x": 0, "y": 0, "w": 16, "h": 16 },
-    "outline-epic": { "x": 16, "y": 0, "w": 16, "h": 16 },
-    "outline-legendary": { "x": 0, "y": 16, "w": 16, "h": 16 }
-  }
-}

@@ -38,8 +38,8 @@ const DEBUG_PNG_SCALE = 2;
 
 const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
 const MAPS_DIR = join(GAME_ROOT, 'src/assets/maps');
-const GROUND_DIR = join(GAME_ROOT, 'src/assets/sprites/world/ground');
-const OBJECTS_DIR = join(GAME_ROOT, 'src/assets/sprites/world/objects');
+const GROUND_DIR = join(GAME_ROOT, 'src/assets/sprites/tiles/ground');
+const OBJECTS_DIR = join(GAME_ROOT, 'src/assets/sprites/tiles/objects');
 const OUT_JSON = join(MAPS_DIR, 'world-minimap.json');
 const OUT_PNG = join(MAPS_DIR, 'world-minimap.debug.png');
 
@@ -53,10 +53,11 @@ function loadTilesetRegistry() {
   const tilesets = [...registry.tilesets];
 
   // Auto-discover object sheets, the same way TilesetSystem does: by SHAPE, not by folder.
-  // `world/objects/` also holds sprite atlases, which have `frames` instead of `objects`.
-  for (const file of readdirSync(OBJECTS_DIR)) {
-    if (!file.endsWith('.json')) continue;
-    const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, file), 'utf-8'));
+  // `tiles/objects/` also holds sprite atlases, which have `frames` instead of `objects`,
+  // and it is nested (`static/`, `interactable/`) — so walk it recursively.
+  for (const entry of readdirSync(OBJECTS_DIR, { recursive: true })) {
+    if (!entry.endsWith('.json')) continue;
+    const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, entry), 'utf-8'));
     if (sheet.objects && sheet.firstgid) {
       tilesets.push({
         name: sheet.name,
@@ -74,7 +75,7 @@ function loadTilesetRegistry() {
 }
 
 function loadTilesetImage(imagePath) {
-  // imagePath is like "/sprites/world/ground/grass-16x16.png"
+  // imagePath is like "/sprites/tiles/ground/16x16-grass.png"
   // Resolve relative to src/assets (the publicDir)
   const diskPath = join(GAME_ROOT, 'src/assets', imagePath);
   const buffer = readFileSync(diskPath);

@@ -24,7 +24,7 @@ import { join, relative, dirname, posix } from 'path';
  *    a computed folder and the map chunks fetched by id. A pattern that collapses
  *    to nothing but a wildcard plus an extension (`*.json`) is rejected as too
  *    broad to mean anything.
- *  - **A directory literal** (`'/sprites/entities/enemy/bloater/'`, the `sprite`
+ *  - **A directory literal** (`'/sprites/characters/enemy/bloater/'`, the `sprite`
  *    field of an `EnemyTypeDef`) marks that whole directory used. Referencing a
  *    folder IS how those sheets are consumed.
  *
@@ -62,7 +62,10 @@ function walk(dir: string, out: string[] = []): string[] {
     return out;
   }
   for (const entry of entries) {
-    if (entry === 'node_modules' || entry === 'dist' || entry.startsWith('.')) continue;
+    // `cdk.out` is gitignored build output holding a stale COPY of src/assets — scanning it
+    // would make deleted or renamed assets look like they're still referenced.
+    if (entry === 'node_modules' || entry === 'dist' || entry === 'cdk.out') continue;
+    if (entry.startsWith('.')) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walk(full, out);
     else out.push(full);
@@ -101,10 +104,12 @@ function listSourceFiles(): string[] {
  * Comments are stripped first so the path examples in docblocks aren't mistaken for
  * live references.
  *
- * Whitespace is NOT a delimiter, because the animation sheets have spaces in their
- * filenames (`16x16 Attack-Sheet.png`). Each token is additionally re-split on spaces
- * as a fallback, but those fragments are marked inexact so a half-a-filename fragment
- * can mark a file used without being reported as a missing file.
+ * Whitespace is NOT a delimiter. No shipped asset has a space in its filename any more
+ * (they are all lowercase-and-dashes), but keeping whitespace out of the delimiter set
+ * costs nothing and means a re-introduced `16x16 Attack-Sheet.png` would still be seen.
+ * Each token is additionally re-split on spaces as a fallback, and those fragments are
+ * marked inexact so a half-a-filename fragment can mark a file used without being
+ * reported as a missing file.
  */
 function extractTokens(text: string): Array<{ value: string; exact: boolean }> {
   const code = text

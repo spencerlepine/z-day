@@ -1,0 +1,713 @@
+/**
+ * PlayerSystem — movement, animation, collision, and camera tracking for the player.
+ *
+ * Reads input vector each frame, applies speed, resolves collision through CollisionWorld
+ * (static tiles plus every dynamic obstacle), then writes the result through the `player`
+ * entity. Drives animation state (idle/walk/run/attack/roll/interact × direction)
+ * and syncs the camera to keep the player centered.
+ *
+ * **This system owns the player's *presentation*, not its state.** Position, facing,
+ * health, and the hitbox live on the `player` entity (see entities/Player.ts), which is
+ * itself a façade over `gameStore`. What lives here is the sprite, the animation set, the
+ * debug overlays, the floating health bar, and the roll/interact timers — none of which are
+ * persisted. The split matters because other systems read the player's position constantly
+ * and must not have to know which system happens to own it.
+ *
+ * **The sprite draws in world space; everything attached to it draws in screen space.**
+ * The sprite is parented to the depth-sorted entity layer in world units, because it has
+ * to y-sort against wall and fence tiles — see `TilesetSystem.getDepthBaseline`. Its
+ * `zIndex` is the player's FEET (hitbox bottom), so a wall whose base is below the feet
+ * draws in front and one whose base is above draws behind.
+ *
+ * The debug overlays stay parented to the stage and positioned
+ * through `camera.worldToScreen` at the world zoom scale. They are readouts, not part of
+ * the scene, so they must never be occluded by a wall — which is also why they keep the
+ * scaled geometry below, and why `Player.syncSpriteToPosition` is still a no-op.
+ */
+import { Container, Graphics, Sprite } from 'pixi.js';
+import { Camera } from '../../components/Camera';
+import { CollisionWorld } from '../../components/CollisionWorld';
+import { Action, Input } from '../../components/Input';
+import { HitFlash, HitFlashColor } from '../../components/HitFlash';
+import { AABB } from '../../components/Physics';
+import {
+    debugRuntime,
+    ENTITY_LAYER_Z,
+    SMOOTH_CAMERA,
+    TILE_SIZE,
+} from '../../constants';
+import { Direction } from '../../entities/Direction';
+import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
+import {
+    PLAYER_DASH_STAMINA_COST,
+    PLAYER_MOVE_FRAME_DURATION_MAX,
+    PLAYER_MOVE_FRAME_DURATION_MIN,
+    PLAYER_ROLL_COOLDOWN,
+    PLAYER_ROLL_DISTANCE_TILES,
+    PLAYER_ROLL_DOUBLE_TAP_WINDOW,
+    PLAYER_ROLL_SOUND,
+    PLAYER_ROLL_SPEED,
+    PLAYER_SPRINT_HOLD_THRESHOLD,
+    PLAYER_SPRINT,
+    PLAYER_STATS,
+    PLAYER_WALK_SOUND,
+    PLAYER_WALK_SOUND_INTERVAL,
+} from '../../entities/actors/PlayerConfig';
+import { player } from '../../entities/actors/Player';
+import { gameStore } from '../../state/gameStore';
+import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
+import { DustSystem } from '../feedback/DustSystem';
+import { EnemySystem } from './EnemySystem';
+import { hitStop } from '../feedback/HitStop';
+import { updatePlayerBuffs } from './PlayerBuffs';
+import { SoundSystem } from '../audio/SoundSystem';
+
+/** Default player animation set, used when no armor sprite sheet is equipped. */
+const DEFAULT_PLAYER_SPRITE_SHEET = '/sprites/characters/player/default/';
+
+/**
+ * Stage zIndex for the player's screen-space readouts (the debug overlays).
+ *
+ * Above ENTITY_LAYER_Z so a wall the player is standing behind cannot hide them,
+ * and below the loot-label and speech-bubble layers, which is the order these had when
+ * they were all plain stage children at zIndex 0 and sorted by insertion.
+ */
+const PLAYER_READOUT_Z = ENTITY_LAYER_Z + 10;
+
+export class PlayerSystem {
+  private sprite!: Sprite;
+  private debugBox: Graphics | null = null;
+  private debugAttackRadius: Graphics | null = null;
+  private lastHealth = 0;
+  /**
+   * Red, where the enemy's is white — the color is the tell for who got hit, so a flash at
+   * the center of the screen isn't mistaken for a hit landing on something else.
+   *
+   * Driven from here rather than from `Player.takeDamage` for the same reason the health bar
+   * is: `PlayerSystem` owns the player's sprite, because the player is the one entity drawn
+   * in screen space. It's triggered off a drop in the store's health rather than off the
+   * damage call, so chip damage from any source — enemies, explosions, burning ground —
+   * flashes without each having to remember to ask.
+   */
+  private hitFlash = new HitFlash(HitFlashColor.RED);
+  /** Last frame's breather verdict, published through `staminaExhausted` for the HUD. */
+  private exhausted = false;
+  private animationSystem: AnimationSystem;
+  private collisionWorld: CollisionWorld;
+  private camera: Camera;
+  private input: Input;
+  private scale: number;
+  /** Reused scratch buffer for the per-frame tile-collider broadphase query. */
+  private tileColliderBuf: AABB[] = [];
+  private isAttacking = false;
+  private currentArmorSpriteSheet: string | null = null;
+  private loadingArmorSheet = false;
+  private soundSystem: SoundSystem;
+  private enemySystem: EnemySystem | null = null;
+  private dustSystem: DustSystem | null = null;
+  private walkSoundTimer = 0;
+  /**
+   * Roll state. `rolling` gates the whole feature; the direction vector and remaining
+   * distance are captured at roll start so movement input can't steer mid-roll.
+   */
+  private rolling = false;
+  private rollDirX = 0;
+  private rollDirY = 0;
+  private rollRemaining = 0;
+  /**
+   * Roll cooldown. `rollCooldownTimer` counts down from PLAYER_ROLL_COOLDOWN after a
+   * roll ends; a roll is blocked while it's above zero. A short anti-spam gate only — the
+   * dash's real cost is the stamina pool, and the bar reads that, not this.
+   */
+  private rollCooldownTimer = 0;
+  /**
+   * Sprint state. `sprinting` is recomputed from live input every frame rather than
+   * latched, so it cannot survive a released key. `miscHeldTime` accumulates while the
+   * sprint/roll key is held and resets on release — it is what separates the quick taps of
+   * a dash from a sustained hold.
+   * Deliberately not persisted: sprinting is transient presentation-adjacent state.
+   */
+  private sprinting = false;
+  private miscHeldTime = 0;
+  /**
+   * Seconds since the roll key was last pressed, used to pair two taps into a dash. Starts
+   * large so the very first press of a session can't read as the second half of a
+   * double tap.
+   */
+  private sinceLastMiscPress = Number.MAX_SAFE_INTEGER;
+  /**
+   * The per-hold verdict on whether this hold of the key may sprint. The only condition is a
+   * non-empty pool, but it is latched per hold rather than tested per frame so that emptying
+   * the pool mid-sprint forces the player to release the key and press again — otherwise a
+   * held key would re-enter a sprint on the first frame of regen and stutter between
+   * sprinting and exhausted forever.
+   *
+   * The pool itself lives on the entity (`player.stamina`), not here: it is the shared
+   * `StaminaPool` every winded entity carries — see Stamina.ts.
+   */
+  private sprintHoldGranted = false;
+  /**
+   * Seconds left on the one-shot interact pose (opening a door, looting, handing a dog a
+   * bone). Purely cosmetic — it gates no gameplay, and anything that actually moves the
+   * player (walking, a roll) cuts it short so the pose never slides across the ground.
+   */
+  private interactTimer = 0;
+  // Play-test debug logging — tracks the last logged pose so movement logs only
+  // fire when the tile/direction actually changes, and "stopped" fires once.
+  private debugLastTileX = NaN;
+  private debugLastTileY = NaN;
+  private debugLastDir: Direction | null = null;
+  private debugWasMoving = false;
+
+  constructor(
+    animationSystem: AnimationSystem,
+    collisionWorld: CollisionWorld,
+    camera: Camera,
+    input: Input,
+    scale: number,
+    soundSystem: SoundSystem,
+  ) {
+    this.animationSystem = animationSystem;
+    this.collisionWorld = collisionWorld;
+    this.camera = camera;
+    this.input = input;
+    this.scale = scale;
+    this.soundSystem = soundSystem;
+  }
+
+  /** Enemies are colliders for the roll only — see `enemyColliders`. */
+  setEnemySystem(system: EnemySystem) {
+    this.enemySystem = system;
+  }
+
+  /** Optional — used only to kick up a dust puff where a roll starts. */
+  setDustSystem(system: DustSystem) {
+    this.dustSystem = system;
+  }
+
+  /** True while a roll is in progress; the game loop suppresses attacks during it. */
+  get isRolling(): boolean {
+    return this.rolling;
+  }
+
+  /**
+   * The player's stamina, 0..1 — the `stamina` pool both the dash and the sprint spend from,
+   * so the bar reads as exactly what it costs to do either. A dash takes a visible
+   * PLAYER_DASH_STAMINA_COST bite out of it; a sprint drains it smoothly.
+   *
+   * The roll cooldown is deliberately *not* folded in any more. It survives as a short
+   * anti-spam gate on the dash, but the pool is now the honest readout of what's affordable,
+   * and mixing the two made the bar dip for a cooldown the player hadn't paid for.
+   * Exposed as a read-only fraction rather than the raw field so `StatHUD` never touches
+   * this system's private state.
+   */
+  get staminaFraction(): number {
+    return player.stamina?.fraction ?? 1;
+  }
+
+  /**
+   * Whether the breather is currently rooting the player — the same verdict that discards input,
+   * so the HUD's warning and the loss of control can't disagree. Read by `StatHUD` to blink the
+   * stamina bar; see the note in `update` about why this isn't drawn on the sprite.
+   */
+  get staminaExhausted(): boolean {
+    return this.exhausted;
+  }
+
+  /**
+   * Ends any in-progress roll without moving the player, leaving them wherever the roll
+   * got to. Called from the game loop's single mode-transition choke point so opening a
+   * menu, dying, or a map transition can't leave a roll half-run across the gap.
+   */
+  cancelRoll() {
+    this.rolling = false;
+    this.rollRemaining = 0;
+    // A sprint is dropped alongside the roll: the same non-gameplay transitions (menu,
+    // death, map change) that must not leave a roll running must not leave a sprint
+    // running either. `miscHeldTime` is left alone so a roll that ends naturally with the
+    // key still down can continue into a sprint on the next frame.
+    this.sprinting = false;
+    // The stamina pool is deliberately NOT reset here: cancelRoll also runs at the end of
+    // every normal roll, so refilling would let a dash that spent the last of the pool dodge
+    // its own breather. Nothing ticks behind a menu anyway — nothing calls update().
+  }
+
+  getFacingDirection(): Direction {
+    return player.direction;
+  }
+
+  /**
+   * Plays the interact pose once, held for the sheet's own frame count so the animation
+   * never outlives its sequence. Callers are the systems that own an interaction the
+   * player visibly reaches for — opening containers and doors, picking loot up, taming a
+   * dog. Deliberately *not* wired to eating, attacking, or throwing.
+   */
+  playInteractAnimation() {
+    if (this.rolling) return;
+    const frames = this.animationSystem.getSet('interact')?.frameCounts['interact_down'] ?? 0;
+    if (frames === 0) return;
+    this.interactTimer = frames * FRAME_DURATION;
+    // play() ignores a re-request of the animation already running, so two interactions in
+    // a row would otherwise resume mid-sequence instead of restarting.
+    this.animationSystem.reset('player');
+  }
+
+  /**
+   * `entityLayer` is the depth-sorted world-space layer the sprite is parented to;
+   * `stage` takes the screen-space readouts. The two are separate parameters rather than
+   * one because the split is the point — see the class docblock.
+   */
+  async init(stage: Container, entityLayer: Container) {
+    // Concurrent: each set registers under its own key, so serializing them only added
+    // round trips to boot. The 'idle' set is read immediately below, so this must still
+    // complete before the sprite is created.
+    await Promise.all([
+      this.animationSystem.load('idle', `${DEFAULT_PLAYER_SPRITE_SHEET}idle.json`),
+      this.animationSystem.load('run', `${DEFAULT_PLAYER_SPRITE_SHEET}run.json`),
+      this.animationSystem.load('walk', `${DEFAULT_PLAYER_SPRITE_SHEET}walk.json`),
+      this.animationSystem.load('attack', `${DEFAULT_PLAYER_SPRITE_SHEET}attack.json`),
+      this.animationSystem.load('roll', `${DEFAULT_PLAYER_SPRITE_SHEET}roll.json`),
+      this.loadSetWithDefaultFallback('interact', DEFAULT_PLAYER_SPRITE_SHEET),
+    ]);
+
+    const initialTexture = this.animationSystem.getSet('idle')!.textures['idle_down_0'];
+    this.sprite = new Sprite(initialTexture);
+    // Scale 1: the entity layer already carries the world zoom, so the sprite lives in
+    // unscaled world units like every enemy and dog sprite. The x-scale sign is the
+    // LEFT mirror, which is why it is set rather than left at the default.
+    this.sprite.scale.set(1);
+    entityLayer.addChild(this.sprite);
+
+    this.debugBox = new Graphics();
+    this.debugBox.rect(0, 0, player.hitboxW * this.scale, player.hitboxH * this.scale).stroke({ color: 0xff0000, width: 1 });
+    this.debugBox.zIndex = PLAYER_READOUT_Z;
+    stage.addChild(this.debugBox);
+    debugRuntime.register(this.debugBox);
+
+    const attackRadiusPx = PLAYER_STATS.attackRadius * TILE_SIZE * this.scale;
+    this.debugAttackRadius = new Graphics();
+    this.debugAttackRadius.circle(player.hitboxW * this.scale / 2, player.hitboxH * this.scale / 2, attackRadiusPx);
+    this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
+    this.debugAttackRadius.zIndex = PLAYER_READOUT_Z;
+    stage.addChild(this.debugAttackRadius);
+    debugRuntime.register(this.debugAttackRadius);
+
+    this.lastHealth = player.health;
+    this.camera.follow(
+      player.centerX,
+      player.centerY,
+    );
+    this.syncSpritePosition(player.x, player.y);
+  }
+
+  /**
+   * Re-applies the world zoom after a viewport change.
+   *
+   * Only the screen-space readouts need this. The sprite is parented to the entity layer,
+   * which carries the zoom on its own transform, so it is deliberately untouched here —
+   * rescaling it would apply the zoom twice.
+   */
+  setScale(scale: number) {
+    if (scale === this.scale) return;
+    this.scale = scale;
+
+    if (this.debugBox) {
+      this.debugBox.clear();
+      this.debugBox.rect(0, 0, player.hitboxW * scale, player.hitboxH * scale).stroke({ color: 0xff0000, width: 1 });
+    }
+
+    if (this.debugAttackRadius) {
+      const attackRadiusPx = PLAYER_STATS.attackRadius * TILE_SIZE * scale;
+      this.debugAttackRadius.clear();
+      this.debugAttackRadius.circle(player.hitboxW * scale / 2, player.hitboxH * scale / 2, attackRadiusPx);
+      this.debugAttackRadius.stroke({ color: 0xff4444, width: 1, alpha: 0.5 });
+    }
+
+    this.syncSpritePosition(player.x, player.y);
+  }
+
+  setAttacking(attacking: boolean) {
+    this.isAttacking = attacking;
+  }
+
+  setVisible(visible: boolean) {
+    this.sprite.visible = visible;
+  }
+
+  update(dt: number) {
+    const state = gameStore.getState();
+
+    // Strictly less-than: only damage flashes the sprite. The readout for both damage and
+    // healing is the StatHUD card — the player has no floating bar of their own.
+    // The freeze rides the same check as the flash, and for the same reason: every source of
+    // incoming damage converges on a drop in the store's health, so neither can be skipped.
+    if (player.health < this.lastHealth) {
+      this.hitFlash.trigger();
+      hitStop.trigger();
+    }
+    this.lastHealth = player.health;
+
+    this.syncArmorSpriteSheet(state);
+
+    // The exhaustion breather roots the player: input is discarded wholesale for its
+    // duration, so facing, movement, sprinting and dashing all stall together. It waits out
+    // an in-progress roll rather than cutting it short, which is what lets a dash that spends
+    // the last of the pool still land before the player doubles over.
+    // Ticked before the frame's spends, per StaminaPool.update — the regen delay left behind
+    // by the last spend is what stops it refilling mid-sprint. `holdExhaustion` while rolling
+    // is what defers the breather until an in-flight dash has landed.
+    // Buffs are ticked here, and only here, which is what gives "the timer must stop while the
+    // game is paused" for free: this method runs only during live gameplay, so a pause, an open
+    // inventory, a room transition and build mode all freeze the countdown with no flag reaching
+    // the buff code. It also has to precede the stamina update — `updateEntityBuffs` sets the
+    // pool's ceiling and cost modifiers for the frame, and an expiring boost must shrink the
+    // ceiling before the pool clamps to it. See Buffs.ts and PlayerBuffs.ts.
+    const debuffTicks = updatePlayerBuffs(dt);
+    // Afflictions are paid through `damagePlayer`, the same choke point an enemy's swing uses, so a
+    // burn tick gets the floating number, the blood and the hit flash — and is subject to the
+    // player's resistances, which is how an antitoxin drunk mid-poisoning blunts the rest of it.
+    // The hurt cry is silenced: a tick every 0.3s would be a stream of yelps.
+    if (debuffTicks.length > 0 && this.enemySystem) {
+      const p = player;
+      for (const tick of debuffTicks) {
+        this.enemySystem.damagePlayer(tick.damage, p.centerX, p.centerY, {
+          sound: null,
+          damageType: tick.damageType,
+        });
+      }
+    }
+
+    const stamina = player.stamina;
+    stamina?.update(dt, this.rolling);
+    const exhausted = !!stamina?.isExhausted && !this.rolling;
+
+    // Ticked after the armor-sheet sync so the filter lands on the live sprite.
+    this.hitFlash.update(dt, this.sprite);
+
+    // The tell for the rooted breather is UI-side — the stamina bar, via `staminaExhausted`
+    // below. It used to be a gray pulse on the sprite, which read as a status effect (petrified,
+    // dying) rather than as "winded", and competed with the damage tint for the same filter slot.
+    this.exhausted = exhausted;
+
+    const movement = exhausted ? { x: 0, y: 0 } : this.input.getMovementVector();
+
+    // Vertical input wins over horizontal, so a diagonal press keeps the up/down pose.
+    // Resolved before the roll check below so a roll starting this frame locks onto the
+    // direction the player is actually pressing.
+    if (movement.x !== 0 || movement.y !== 0) {
+      if (movement.y > 0) player.direction = Direction.DOWN;
+      else if (movement.y < 0) player.direction = Direction.UP;
+      else if (movement.x < 0) player.direction = Direction.LEFT;
+      else if (movement.x > 0) player.direction = Direction.RIGHT;
+    }
+
+    this.updateRollState(movement, this.consumeDoubleTap(dt));
+    this.updateSprintState(movement, dt);
+
+    // Read per frame, never cached: equipment can change between frames and the store is
+    // the authority on both figures.
+    const moveSpeed = this.sprinting ? state.getPlayerSprintSpeed() : state.getPlayerSpeed();
+
+    const velocity = this.rolling
+      ? {
+          x: this.rollDirX * PLAYER_ROLL_SPEED * dt,
+          y: this.rollDirY * PLAYER_ROLL_SPEED * dt,
+        }
+      : {
+          x: movement.x * moveSpeed * dt,
+          y: movement.y * moveSpeed * dt,
+        };
+
+    const playerBox = {
+      x: player.x,
+      y: player.y,
+      width: player.hitboxW,
+      height: player.hitboxH,
+    };
+
+    // Enemies block the roll but not a walk, so they are the one obstacle passed in per
+    // mover rather than read from CollisionWorld's shared list.
+    const rollOnly = this.rolling ? this.enemyColliders() : undefined;
+    const resolved = this.collisionWorld.resolve(playerBox, velocity, this.tileColliderBuf, rollOnly);
+
+    if (resolved.x !== 0 || resolved.y !== 0) {
+      player.setPosition(player.x + resolved.x, player.y + resolved.y);
+    }
+
+    if (this.rolling) {
+      const travelled = Math.hypot(resolved.x, resolved.y);
+      this.rollRemaining -= travelled;
+      // A fully-blocked frame ends the roll on the spot, cutting the animation abruptly.
+      // TODO: scale the roll animation's frame duration to the distance actually
+      // travelled so a short roll plays out fully instead of visually truncating.
+      if (travelled === 0 || this.rollRemaining <= 0) {
+        this.cancelRoll();
+        // Cooldown starts only on a roll that ran to its natural end (or hit a wall),
+        // not on a UI cancel — so opening a menu mid-roll doesn't burn the cooldown.
+        this.rollCooldownTimer = PLAYER_ROLL_COOLDOWN;
+      }
+    }
+
+    if (this.rollCooldownTimer > 0) {
+      this.rollCooldownTimer = Math.max(0, this.rollCooldownTimer - dt);
+    }
+
+    const isMoving = resolved.x !== 0 || resolved.y !== 0;
+
+    // A frame that resolved to no movement at all (walked into a wall) ends the sprint,
+    // so sprinting against geometry doesn't hold the run animation indefinitely.
+    if (!isMoving) this.sprinting = false;
+
+    // Ordinary travel bills the pool here, keyed off `isMoving` — the *resolved* movement, so
+    // shoving uselessly into a wall is free. A sprint frame has already paid its own (higher)
+    // rate in updateSprintState and must not be charged twice; a roll is a lump sum paid at
+    // launch. Walking upkeep can never stagger the player — see StaminaPool.upkeep — and today
+    // it costs nothing at all: PLAYER_STAMINA declares no movementDrainPerSecond, so walking is
+    // free and this call is inert. The hook stays so re-pricing travel is a one-line data edit.
+    if (isMoving && !this.sprinting && !this.rolling) {
+      player.stamina?.upkeep(dt);
+    }
+
+    // Moving or rolling out of an interaction drops the pose immediately.
+    if (this.interactTimer > 0) {
+      this.interactTimer = isMoving || this.rolling ? 0 : Math.max(0, this.interactTimer - dt);
+    }
+
+    this.logDebugMovement(isMoving);
+
+    if (isMoving) {
+      this.walkSoundTimer -= dt;
+      if (this.walkSoundTimer <= 0) {
+        this.walkSoundTimer = PLAYER_WALK_SOUND_INTERVAL;
+        this.soundSystem.playAt(PLAYER_WALK_SOUND, player.x, player.y);
+      }
+    } else {
+      this.walkSoundTimer = 0;
+    }
+
+    // Left-facing art is the right-facing sheet mirrored below, so both share a row.
+    const lookupDir = player.direction === Direction.LEFT ? Direction.RIGHT : player.direction;
+
+    let animKey: string;
+    if (this.rolling) {
+      animKey = `roll_${lookupDir}`;
+    } else if (this.interactTimer > 0) {
+      animKey = `interact_${lookupDir}`;
+    } else if (this.isAttacking && !isMoving) {
+      animKey = `attack_${lookupDir}`;
+    } else if (isMoving) {
+      animKey = this.sprinting ? `run_${lookupDir}` : `walk_${lookupDir}`;
+    } else {
+      animKey = `idle_${lookupDir}`;
+    }
+
+    this.animationSystem.play('player', animKey);
+    // Frame cadence tracks the speed actually being travelled at, in either mode — so a
+    // boots-buffed walk animates faster and a sprint faster still. Clamped so a
+    // pathological multiplier can't produce a zero or a stalled frame duration.
+    const moveFrameDuration = isMoving && !this.rolling
+      ? Math.min(
+          PLAYER_MOVE_FRAME_DURATION_MAX,
+          Math.max(PLAYER_MOVE_FRAME_DURATION_MIN, FRAME_DURATION * (PLAYER_STATS.speed / moveSpeed)),
+        )
+      : undefined;
+    const tex = this.animationSystem.update('player', dt, moveFrameDuration);
+    if (tex) this.sprite.texture = tex;
+
+    this.sprite.scale.x = player.direction === Direction.LEFT ? -1 : 1;
+    this.sprite.anchor.x = player.direction === Direction.LEFT ? 1 : 0;
+
+    const camTargetX = player.centerX;
+    const camTargetY = player.centerY;
+    if (SMOOTH_CAMERA) {
+      this.camera.followSmooth(camTargetX, camTargetY, dt);
+    } else {
+      this.camera.follow(camTargetX, camTargetY);
+    }
+    this.syncSpritePosition(player.x, player.y);
+  }
+
+  /**
+   * Advances the double-tap window and reports whether *this* frame completed one — a
+   * second press of the roll key within PLAYER_ROLL_DOUBLE_TAP_WINDOW of the previous one.
+   *
+   * The timer is ticked here, outside `updateRollState`, because that method early-returns
+   * while rolling or on cooldown; a tap during either still has to be recorded or the tap
+   * after it would pair against a stale timestamp.
+   */
+  private consumeDoubleTap(dt: number): boolean {
+    this.sinceLastMiscPress += dt;
+    if (!this.input.justPressed(Action.MISC)) return false;
+    const isDoubleTap = this.sinceLastMiscPress <= PLAYER_ROLL_DOUBLE_TAP_WINDOW;
+    this.sinceLastMiscPress = 0;
+    return isDoubleTap;
+  }
+
+  /**
+   * Starts a roll on a **double tap** of the roll key — a single press is a sprint hold, so
+   * one tap must not spend a dash's stamina. Also subject to the
+   * standing-still-is-not-allowed rule: the player must already be moving, so the roll
+   * always has a direction the player chose. The direction vector is the held input
+   * (diagonals travel diagonally) while the animation uses the 4-way `currentDir` resolved
+   * by the caller.
+   */
+  private updateRollState(movement: { x: number; y: number }, isDoubleTap: boolean) {
+    if (this.rolling) return;
+    if (this.rollCooldownTimer > 0) return;
+    if (!isDoubleTap) return;
+    if (movement.x === 0 && movement.y === 0) return;
+    // The dash is the pool's expensive move: it must be affordable outright, and the whole
+    // cost comes off the moment it launches rather than over the roll's duration.
+    if (!player.stamina?.trySpend(PLAYER_DASH_STAMINA_COST)) return;
+
+    const len = Math.hypot(movement.x, movement.y);
+    this.rolling = true;
+    this.rollDirX = movement.x / len;
+    this.rollDirY = movement.y / len;
+    this.rollRemaining = PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE;
+    // play() ignores a re-request of the animation already running, so rolling twice in
+    // the same direction would otherwise resume mid-sequence instead of restarting.
+    this.animationSystem.reset('player');
+    this.soundSystem.play(PLAYER_ROLL_SOUND);
+
+    // Kick up ground dust at the spot the roll launched from, at the player's feet.
+    this.dustSystem?.spawn(player.centerX, player.y + player.hitboxH);
+  }
+
+  /**
+   * Recomputes the sprint state from live input. Sprinting needs the sprint key held *and*
+   * a direction held, so releasing either drops it on the same frame; it is never latched.
+   *
+   * The tap-versus-hold split: a *double* tap dashes (see `updateRollState`) and a single
+   * held press sprints once it outlives PLAYER_SPRINT_HOLD_THRESHOLD. That ordering is what
+   * lets a sprint start without spending a dash first, so no stamina is wasted getting going.
+   * Deliberately not gated by `rollCooldownTimer`, and it carries no minimum: unlike the dash
+   * a sprint runs on whatever the pool has left. This is what drains and refills that pool.
+   */
+  private updateSprintState(movement: { x: number; y: number }, dt: number) {
+    if (!this.input.isActive(Action.MISC) || player.stamina?.isExhausted) {
+      this.miscHeldTime = 0;
+      this.sprintHoldGranted = false;
+      this.sprinting = false;
+    } else {
+      const wasBelowThreshold = this.miscHeldTime < PLAYER_SPRINT_HOLD_THRESHOLD;
+      this.miscHeldTime += dt;
+      // Tested once per hold, at the instant the hold becomes a sprint request — see the
+      // `sprintHoldGranted` docblock for why a per-frame test would stutter at empty.
+      if (wasBelowThreshold && this.miscHeldTime >= PLAYER_SPRINT_HOLD_THRESHOLD) {
+        this.sprintHoldGranted = player.stamina?.canExert ?? true;
+      }
+      const hasDirection = movement.x !== 0 || movement.y !== 0;
+      this.sprinting = this.sprintHoldGranted
+        && !this.rolling
+        && hasDirection
+        && this.miscHeldTime >= PLAYER_SPRINT_HOLD_THRESHOLD;
+    }
+
+    if (this.sprinting) {
+      const stamina = player.stamina;
+      stamina?.drain(PLAYER_SPRINT.drainPerSecond * dt);
+      if (stamina && stamina.current === 0) {
+        // Cut the sprint on the same frame it runs dry, so the player never gets a frame of
+        // free sprinting at zero. The pool's own `drain` has already started the breather.
+        this.sprintHoldGranted = false;
+        this.sprinting = false;
+      }
+    }
+  }
+
+  /** Enemy AABBs, used as roll-only obstacles so the player can't roll through one. */
+  private enemyColliders(): AABB[] {
+    if (!this.enemySystem) return [];
+    return this.enemySystem.getEnemies().map((e) => ({
+      x: e.x,
+      y: e.y,
+      width: e.hitboxW,
+      height: e.hitboxH,
+    }));
+  }
+
+  private logDebugMovement(isMoving: boolean) {
+    if (!debugRuntime.overlayEnabled) { this.debugWasMoving = isMoving; return; }
+    const tileX = Math.floor(player.x / TILE_SIZE);
+    const tileY = Math.floor(player.y / TILE_SIZE);
+
+    if (isMoving) {
+      if (tileX !== this.debugLastTileX || tileY !== this.debugLastTileY || player.direction !== this.debugLastDir) {
+        console.log(`[DEBUG] player pos: (${player.x.toFixed(1)}, ${player.y.toFixed(1)}) tile:(${tileX},${tileY}) facing:${player.direction}`);
+        this.debugLastTileX = tileX;
+        this.debugLastTileY = tileY;
+        this.debugLastDir = player.direction;
+      }
+    } else if (this.debugWasMoving) {
+      console.log(`[DEBUG] player stopped at tile:(${tileX},${tileY})`);
+    }
+    this.debugWasMoving = isMoving;
+  }
+
+  private syncSpritePosition(worldX: number, worldY: number) {
+    // World space, unscaled — the entity layer applies the zoom and the camera scroll.
+    this.sprite.x = worldX - PLAYER_STATS.hitboxOffsetX;
+    this.sprite.y = worldY - PLAYER_STATS.hitboxOffsetY;
+    // Depth key is the FEET, not the sprite origin: it's the hitbox's bottom edge, the
+    // same quantity a tile's baseline measures, so the two are directly comparable.
+    this.sprite.zIndex = worldY + player.hitboxH;
+
+    const screenPos = this.camera.worldToScreen(worldX, worldY);
+    if (this.debugBox) {
+      this.debugBox.x = screenPos.x * this.scale;
+      this.debugBox.y = screenPos.y * this.scale;
+    }
+    if (this.debugAttackRadius) {
+      this.debugAttackRadius.x = screenPos.x * this.scale;
+      this.debugAttackRadius.y = screenPos.y * this.scale;
+    }
+  }
+
+  /**
+   * Swaps the player's animation set when equipped armor changes, so the character
+   * visibly wears it. Reloads under the same set names ('idle'/'walk'/'run'/'attack'), so
+   * the animation keys used during update() are unaffected by which sheet is live.
+   * 'roll' is reloaded alongside them so armor doesn't leave a stale roll sheet.
+   */
+  private syncArmorSpriteSheet(state: ReturnType<typeof gameStore.getState>) {
+    let targetSheet: string | null = null;
+    if (state.equippedArmor) {
+      const def = ITEM_REGISTRY[state.equippedArmor];
+      if (def?.metadata?._armorSpriteSheet && state.inventory.some((s) => s?.itemId === state.equippedArmor)) {
+        targetSheet = def.metadata._armorSpriteSheet;
+      }
+    }
+
+    if (targetSheet === this.currentArmorSpriteSheet) return;
+    if (this.loadingArmorSheet) return;
+
+    this.currentArmorSpriteSheet = targetSheet;
+    this.loadingArmorSheet = true;
+
+    const basePath = targetSheet ?? DEFAULT_PLAYER_SPRITE_SHEET;
+    Promise.all([
+      this.animationSystem.load('idle', `${basePath}idle.json`),
+      this.animationSystem.load('run', `${basePath}run.json`),
+      this.loadSetWithDefaultFallback('walk', basePath),
+      this.animationSystem.load('attack', `${basePath}attack.json`),
+      this.animationSystem.load('roll', `${basePath}roll.json`),
+      this.loadSetWithDefaultFallback('interact', basePath),
+    ]).then(() => {
+      this.loadingArmorSheet = false;
+    });
+  }
+
+  /**
+   * Loads one animation set for a sprite sheet, falling back to the default body's sheet
+   * when that armor ships no atlas for it — the ghillie suit has no `interact.json` (its
+   * interact strip has a different row layout) and no armor yet ships a `walk.json`.
+   * Without the fallback the pose would silently go missing for that armor instead of just
+   * being un-armored for a few frames.
+   */
+  private loadSetWithDefaultFallback(setName: string, basePath: string): Promise<void> {
+    return this.animationSystem.load(setName, `${basePath}${setName}.json`).catch(() =>
+      this.animationSystem.load(setName, `${DEFAULT_PLAYER_SPRITE_SHEET}${setName}.json`),
+    );
+  }
+}

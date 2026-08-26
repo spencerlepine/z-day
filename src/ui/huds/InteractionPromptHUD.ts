@@ -1,0 +1,112 @@
+/**
+ * InteractionPromptHUD — the priority chain behind the world-space interaction prompt.
+ *
+ * It owns no rendering. Every frame it asks each proximity source, in a fixed order,
+ * whether it has something to offer, and hands the winner to `worldTooltipSystem` as a
+ * prompt anchored over whatever produced it. The order is the point: one item can be valid
+ * for several actions at once (a bone is both consumable and the taming item), so the chain
+ * — not each system independently — decides who gets to speak.
+ *
+ * It also owns one thing that isn't the prompt, for want of a better home:
+ * `syncBuildModeHint()`, which pushes build mode's two-key legend into the persistent
+ * bottom-right strip (`globalKeyHint`).
+ *
+ * A required tool never needs equipping — carrying it is enough — so there is deliberately
+ * no equip step between walking up to something and using it.
+ */
+import { Action } from '../../components/Input';
+import { TAME_HINT_LABEL } from '../../entities/actors/DogTypes';
+import { EquipType, ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
+import { DogSystem } from '../../systems/actors/DogSystem';
+import { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
+import { ItemSystem } from '../../systems/gameplay/ItemSystem';
+import { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
+import { playerHeadAnchor, type TooltipPrompt, worldTooltipSystem } from '../../systems/feedback/WorldTooltipSystem';
+import { globalKeyHint, HintSource, type KeyHint } from '../KeyHints';
+
+/** Build mode's corner hint. Static — both presses are always available while placing. */
+const BUILD_MODE_HINTS: KeyHint[] = [
+  { action: Action.ATTACK, label: 'Place/Pickup' },
+  { action: Action.MISC, label: 'Exit' },
+];
+
+export function getLootPromptLabel(itemId: string): string {
+  const def = ITEM_REGISTRY[itemId];
+  if (!def) return itemId;
+
+  const metadata = def.metadata;
+  if (metadata?._equipType === EquipType.BACKPACK && metadata.inventorySize !== undefined) {
+    return `${def.name} [${metadata.inventorySize}]`;
+  }
+  return def.name;
+}
+
+export class InteractionPromptHUD {
+  private itemSystem: ItemSystem;
+  private interactableSystem: InteractableSystem;
+  private placingSystem: PlacingSystem | null = null;
+  private dogSystem: DogSystem | null = null;
+
+  constructor(itemSystem: ItemSystem, interactableSystem: InteractableSystem) {
+    this.itemSystem = itemSystem;
+    this.interactableSystem = interactableSystem;
+  }
+
+  setPlacingSystem(placingSystem: PlacingSystem) {
+    this.placingSystem = placingSystem;
+  }
+
+  setDogSystem(dogSystem: DogSystem) {
+    this.dogSystem = dogSystem;
+  }
+
+  update() {
+    this.syncBuildModeHint();
+    // Re-asserted every frame: the tooltip diffs on the composed text, so repeating an
+    // unchanged prompt rebuilds nothing.
+    worldTooltipSystem.setPrompt(this.resolveHint());
+  }
+
+  /**
+   * Build mode is a *mode*, not a proximity prompt: it needs two keys spelled out and it
+   * holds for as long as the mode is live, so it belongs in the persistent corner strip
+   * rather than in a bubble over the player. `update()` already runs every frame in both
+   * the build-mode and the normal game-loop paths.
+   */
+  private syncBuildModeHint() {
+    globalKeyHint.set(HintSource.GAMEPLAY, this.placingSystem?.isActive() ? BUILD_MODE_HINTS : null);
+  }
+
+  private resolveHint(): TooltipPrompt | null {
+    // Build mode's own hint is in the corner strip, and none of the proximity prompts below
+    // apply while placing — so nothing is offered rather than advertising a stale press.
+    if (this.placingSystem?.isActive()) return null;
+
+    if (this.placingSystem?.canCutBarbwireInRange()) {
+      return { action: Action.ATTACK, label: 'to cut', anchor: playerHeadAnchor };
+    }
+
+    // Loot names itself: the tooltip replaced the separate floating label that used to do it.
+    const loot = this.itemSystem.getPickupTarget();
+    if (loot) {
+      return {
+        action: Action.CONSUME,
+        label: getLootPromptLabel(loot.itemId),
+        anchor: () => loot.tooltipAnchor(),
+      };
+    }
+
+    // Untamed dog in reach (the getter returns null once the tamed-dog cap is reached, so
+    // an action that would fail is never offered).
+    if (this.dogSystem?.getTameableDogInRange()) {
+      return { action: Action.CONSUME, label: TAME_HINT_LABEL, anchor: playerHeadAnchor };
+    }
+
+    // Interactable proximity hint — label comes directly from the def
+    return this.interactableSystem.getPlayerProximityHint();
+  }
+
+  setVisible(visible: boolean) {
+    if (!visible) worldTooltipSystem.setPrompt(null);
+  }
+}

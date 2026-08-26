@@ -1,0 +1,1058 @@
+/**
+ * Item Registry — hard-coded item definitions and loot table types.
+ *
+ * Every item in the game is defined here with its properties (stackable, consumable, droppable).
+ * Loot tables reference item IDs from this registry and are attached to enemy types.
+ * Use ItemId enum for all references to avoid magic strings.
+ */
+
+import { Action } from '../../components/Input';
+import type { BuffApplication } from '../traits/Buffs';
+import { BuffType } from '../traits/Buffs';
+import { DamageType } from '../traits/DamageType';
+import type { DebuffApplication } from '../traits/Debuffs';
+import { DebuffType } from '../traits/Debuffs';
+// Narrowed to what the loot resolver genuinely needs from the enemy roster: `resolveLoot`
+// reads ENEMY_TYPES, and `_camouflageFrom` names enemy types. Rarity is a leaf of its own.
+import { ENEMY_TYPES, EnemyType } from '../actors/EnemyTypes';
+import { Rarity, type LootTableEntry } from './Rarity';
+import { ItemId } from './ItemId';
+import { NEUTRAL_MULTIPLIER, StatMultiplier } from '../traits/StatMultiplier';
+
+// `ItemId` and `StatMultiplier` live in leaf modules of their own so that `EnemyTypes` and
+// `Buffs` can name them without importing this one (which imports both of those). Re-exported
+// here because this is where every consumer already looks for them.
+export { ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier };
+
+export enum WeaponType {
+  MELEE = 'melee',
+  RANGED = 'ranged',
+  THROWABLE = 'throwable',
+  /**
+   * Fires a throwable item as ammo (M320 grenade launcher, and any future mounted
+   * weapon that lobs projectiles). The launched round's behavior — blast, fuse, fire —
+   * comes entirely from the ammo item's own metadata; the launcher only overrides the
+   * flight (`_throwRange` / `_throwSpeed`), so a launched grenade is the same entity a
+   * thrown one is and inherits water sinking, wall collision, and chain blasts for free.
+   */
+  LAUNCHER = 'launcher',
+}
+
+export enum ThrowType {
+  GRENADE = 'grenade',
+  MOLOTOV = 'molotov',
+  /**
+   * A blunt projectile (potato): damages whatever it lands on and is spent — no fuse,
+   * no blast, no fire, no player friendly fire. Hit radius comes from `_impactRadius`.
+   */
+  IMPACT = 'impact',
+  /**
+   * Not thrown: a placed container cooking off inside someone else's blast. It reuses the
+   * throwable entity so the damage sweep, camera shake, and explosion animation stay one
+   * code path rather than a second implementation of "something exploded here".
+   */
+  CHAIN_BLAST = 'chainBlast',
+}
+
+
+/** Which equipment slot an item occupies when equipped; absent means it isn't equippable gear. */
+export enum EquipType {
+  ARMOR = 'armor',
+  BOOTS = 'boots',
+  BACKPACK = 'backpack',
+}
+
+/**
+ * One item definition.
+ *
+ * `sprite` is a SpriteAtlas frame name, not a file path. `droppable` also gates
+ * whether an item can appear as random loot — non-droppable items are excluded
+ * from rarity rolls and survive player death.
+ *
+ * Metadata keys prefixed with `_` are engine-internal and hidden from the
+ * inventory stat panel; unprefixed keys (`attackStat`, `healAmount`, …) are shown
+ * to the player.
+ */
+/**
+ * Every property an item may declare beyond its identity.
+ *
+ * Fully enumerated on purpose: there is deliberately **no index signature**. These keys
+ * are read all over the combat, throwable, placing, and camouflage systems, and while
+ * this was `[key: string]: any` every one of those reads needed an `as number` cast that
+ * the compiler could not check — a typo in a key name, or a tier that forgot to declare
+ * `_detectionRange`, produced `undefined` at runtime rather than an error at build time.
+ * Adding a new item property means adding it here first, which is the intended friction.
+ *
+ * Keys prefixed with `_` are engine-internal and hidden from the inventory stat panel;
+ * unprefixed keys (`attackStat`, `healAmount`, …) are shown to the player. That prefix
+ * is load-bearing — see the `visibleEntries` filter in InventoryOverlay.
+ */
+export interface ItemMetadata {
+  // --- Player-visible stats ---
+  attackStat?: number;
+  healAmount?: number;
+  /** Seconds between attacks with this weapon. Falls back to PLAYER_STATS.attackCooldown. */
+  attackCooldown?: number;
+  /**
+   * Stat multipliers applied while the item is worn — 1.5 is +50%, 0.8 is -20%.
+   * Read through `getStatMultiplier` rather than directly, so the "absent means 1"
+   * rule lives in one place. Unprefixed, so the inventory detail panel lists them.
+   */
+  speedMultiplier?: number;
+  healthMultiplier?: number;
+  attackMultiplier?: number;
+
+  /**
+   * The kind of harm this item's attacks deal, for resistances to key off — see DamageType.ts.
+   *
+   * **Omit it for anything physical**, which is every weapon in the game: absent means
+   * `DEFAULT_DAMAGE_TYPE`, so tagging is opt-in and no existing item needed an edit when damage
+   * types were added. Read where the damage is dealt (the throwable carries it from here onto the
+   * projectile) and applied at the two damage choke points.
+   */
+  _damageType?: DamageType;
+
+  // --- Consumable effects ---
+  /**
+   * The timed power-up consuming this item grants, and for how long — see Buffs.ts.
+   *
+   * **This is the only way a buff enters the game**, which is what makes power-ups data: a new
+   * one is a `BuffType`, a def, and an item declaring this. Duration lives here rather than on
+   * the buff def so the same effect can ship as a cheap short dose and an expensive long one.
+   *
+   * It composes with `healAmount` rather than replacing it: one consumable can heal *and* buff,
+   * because the unified consume path (`consumeInventoryItem`) applies every effect an item
+   * declares instead of picking one.
+   *
+   * `_`-prefixed, so the inventory stat panel doesn't list it as a raw object — the effect is
+   * described in the item's `description` instead. A player-facing "STAMINA +30s" line would
+   * want its own formatted field, not this shape.
+   */
+  _buff?: BuffApplication;
+  /**
+   * The damage-over-time affliction this item's attacks *leave on what they hit* — see Debuffs.ts.
+   *
+   * The mirror of `_buff`: that one is what drinking the item does to you, this is what being hit
+   * by it does to someone else. Omit for a clean weapon, which is every one but the molotov and the
+   * poison grenade. Carried onto the projectile alongside `_damageType`, so the blast or each burn
+   * tick applies it — and refused outright if the target resists the affliction's damage type.
+   */
+  _debuff?: DebuffApplication;
+
+  // --- Identity / presentation ---
+  _rarity?: Rarity;
+  /** Display name override used by the rarity-variant helpers. */
+  _name?: string;
+  /** SpriteAtlas frame name, shared across an item's rarity tiers. */
+  _sprite?: string;
+  _consumeSound?: string;
+  /** Set on items whose art has been through the sprite pipeline. Non-functional. */
+  _migrationStatus?: string;
+
+  // --- Weapons, all ranges in tiles ---
+  _weaponType?: WeaponType;
+  _ammoType?: ItemId;
+  _ammoCost?: number;
+  _fireSound?: string;
+  /** How far the hitscan ray travels. `Infinity` means it stops only at a wall. */
+  _maxRange?: number;
+  /**
+   * Radius within which an enemy is hit — around the ray path for a gun, around the
+   * landing point for a `ThrowType.IMPACT` round.
+   */
+  _impactRadius?: number;
+  /** Auto-aim radius — deliberately wider than `_maxRange`. See getEngagementRange. */
+  _detectionRange?: number;
+  _critChance?: number;
+  _critMultiplier?: number;
+
+  // --- Throwables ---
+  _throwType?: ThrowType;
+  _throwRange?: number;
+  _throwSpeed?: number;
+  _blastRadius?: number;
+  _fuseTimer?: number;
+  _burnRadius?: number;
+  _burnDuration?: number;
+  _burnTickRate?: number;
+
+  // --- Equipment & worn effects ---
+  _equipType?: EquipType;
+  /** Inventory slot count granted by a backpack. See getInventorySlots in gameStore. */
+  inventorySize?: number;
+  /**
+   * Fraction of incoming damage this armor absorbs (0.3 = -30%).
+   *
+   * DECLARED BUT NOT YET IMPLEMENTED — the chem suit and body armor both set it, but
+   * nothing reads it, so it currently has no effect. Wiring it up means applying it
+   * inside `modifyHealth` in gameStore, which is the single point all damage passes
+   * through. Typed here rather than left untyped so the gap is visible.
+   */
+  damageReduction?: number;
+  /**
+   * DECLARED BUT NOT YET IMPLEMENTED — set by the chem suit; nothing reads it. Intended
+   * to make the wearer immune to a poison/gas damage source that doesn't exist yet.
+   */
+  poisonImmunity?: boolean;
+  /**
+   * @deprecated Superseded by `healthMultiplier`. No item declares this any more, and
+   * because metadata is always read from ITEM_REGISTRY (never persisted in a save) the
+   * fallback that reads it in `getMaxHealth` can no longer fire. Kept typed so that
+   * dead branch is traceable rather than mysterious.
+   */
+  healthBoost?: number;
+  /** Sprite-sheet folder the player wears while this armor is equipped. */
+  _armorSpriteSheet?: string;
+  /** Enemy types this item hides the player from while worn. See PlayerCamouflage.ts. */
+  _camouflageFrom?: EnemyType[];
+
+  // --- World placement ---
+  /** Placeable in the world via PlacingSystem (barbwire, traps). */
+  _placeable?: boolean;
+  /**
+   * Once placed, this object can be reclaimed into the inventory from build mode.
+   * Absent means the placement is permanent — a spent C4 charge is gone, barbwire is not.
+   * Also what lets build mode be opened with none of the item left in the inventory,
+   * so the last barbwire you place is never stranded in the world.
+   */
+  _retrievable?: boolean;
+  /**
+   * A placed instance contributes a collider to `CollisionWorld`. Absent means everything
+   * passes straight through. Sized by `_placedHitbox`.
+   */
+  _placedSolid?: boolean;
+  /**
+   * Damage a placed instance deals to anything overlapping it, once per damage tick.
+   * Absent means the placement is harmless to touch.
+   */
+  _placedContactDamage?: number;
+  /**
+   * Size (px) of the `_placedSolid` collider, centered on the placed tile. Absent means the
+   * full tile (barbwire). A small box is how a fuel can behaves like a wall's sub-tile
+   * collider: a grenade comes to rest against it rather than sliding underneath, and a body
+   * bumps its edge instead of the whole tile. Because it's a normal collider, throwables and
+   * line-of-sight pick it up for free — bullets are the deliberate exception, since hitscan
+   * tests tiles only and shootable containers are triggered by `claimShootableAt`.
+   */
+  _placedHitbox?: number;
+  /**
+   * Presence makes a placed instance cook off when caught in any blast — the container is
+   * consumed and detonates with this radius (tiles) and `_chainBlastDamage`. This is the
+   * single hook for chain explosions: every explosive already routes through
+   * `ThrowableSystem.explode`, and a future one can call `ThrowableSystem.detonateAt`, so
+   * declaring this on an item is all a new container needs. (A propane tank would add a
+   * "shootable" trigger on top of this.)
+   */
+  _chainBlastRadius?: number;
+  /** Damage of the cook-off blast. Required alongside `_chainBlastRadius`. */
+  _chainBlastDamage?: number;
+  /**
+   * A placed instance detonates when hit by gunfire, on top of the blast trigger every
+   * container shares. Absent means bullets pass through harmlessly — the difference between
+   * a propane tank you can snipe and a fuel can you can't.
+   */
+  _shootable?: boolean;
+  /** A placed instance is destroyed when caught inside an explosion radius. */
+  _destroyedByBlast?: boolean;
+  /**
+   * A placed instance detonates on its own — with the `_chainBlastRadius` blast every
+   * container shares — as soon as the player or an awake enemy comes within this many
+   * tiles of it. Absent means the placement only goes off when something else sets it
+   * off, which is the difference between a C4 charge and a fuel can.
+   */
+  _placedTriggerRadius?: number;
+  /**
+   * Seconds a `_placedTriggerRadius` placement stays inert after being placed, so the
+   * player can walk clear of their own charge. Absent means it is live immediately.
+   */
+  _armDelay?: number;
+  _fuelCost?: number;
+}
+
+export interface ItemDef {
+  id: string;
+  name: string;
+  description: string;
+  sprite: string;
+  droppable: boolean;
+  consumable: boolean;
+  stackable: boolean;
+  maxStack: number;
+  metadata?: ItemMetadata;
+}
+
+export interface LootDrop {
+  itemId: string;
+  quantity: number;
+}
+
+
+/**
+ * The named multiplier declared by an item, or `NEUTRAL_MULTIPLIER` when the item
+ * declares none (or there's no item). Every read of these fields goes through here so
+ * the absent-means-1 rule isn't restated at each call site.
+ */
+export function getStatMultiplier(itemId: string | null | undefined, stat: StatMultiplier): number {
+  if (!itemId) return NEUTRAL_MULTIPLIER;
+  return ITEM_REGISTRY[itemId]?.metadata?.[stat] ?? NEUTRAL_MULTIPLIER;
+}
+
+/**
+ * A placed object is a valid crosshair target only when it declares the metadata flag
+ * for a shootable explosive. That keeps the rule data-driven and extendable: new items
+ * opt in by setting `_shootable` + a blast radius, while throwables and purely cosmetic
+ * world objects remain out of the targeting chain.
+ */
+export function isShootablePlacedTarget(itemId: string | null | undefined): boolean {
+  if (!itemId) return false;
+  const meta = ITEM_REGISTRY[itemId]?.metadata;
+  return !!meta?._shootable && !!meta._chainBlastRadius && meta._placeable === true;
+}
+
+/**
+ * Shared per-gun properties that don't vary by rarity tier — art, ammo, sound,
+ * and the ballistics of a shot. `_maxRange` and `_impactRadius` are in tiles;
+ * Infinity range means the hitscan ray only stops at a wall.
+ */
+const WEAPON_BASE = {
+  pistol: {
+    _name: 'Pistol',
+    _sprite: 'pistol',
+    _ammoType: ItemId.AMMO_9MM,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.2,
+    _fireSound: '/sfx/firearms/pistol.mp3',
+
+  },
+  shotgun: {
+    _name: 'Shotgun',
+    _sprite: 'shotgun',
+    _ammoType: ItemId.AMMO_12G,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 2,
+    _maxRange: 4,
+    _impactRadius: 0.5,
+    _fireSound: '/sfx/firearms/shotgun.mp3',
+
+  },
+  m4a4: {
+    _name: 'M4A4',
+    _sprite: 'm4a4',
+    _ammoType: ItemId.AMMO_556,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.2,
+    _fireSound: '/sfx/firearms/m4a4.wav',
+
+  },
+  deagle: {
+    _name: 'Desert Eagle',
+    _sprite: 'deagle',
+    _ammoType: ItemId.AMMO_9MM,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.4,
+    _fireSound: '/sfx/firearms/deagle.mp3',
+  },
+};
+
+/**
+ * Builds one rarity variant of a gun. Rarity tiers differ only in `stats`:
+ * higher tiers raise damage, shorten the cooldown, and widen auto-aim range.
+ */
+function makeWeapon(base: typeof WEAPON_BASE[keyof typeof WEAPON_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; _detectionRange: number }, description: string): ItemDef {
+  return {
+    id,
+    name: base._name,
+    description,
+    sprite: base._sprite,
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: rarity, ...base, ...stats },
+  };
+}
+
+const MELEE_BASE = {
+  axe: {
+    _name: 'Axe',
+    _sprite: 'axe',
+    _weaponType: WeaponType.MELEE,
+
+  },
+  baseballBat: {
+    _name: 'Baseball Bat',
+    _sprite: 'baseball-bat',
+    _weaponType: WeaponType.MELEE,
+
+  },
+  knife: {
+    _name: 'Knife',
+    _sprite: 'knife',
+    _weaponType: WeaponType.MELEE,
+
+  },
+  fryingPan: {
+    _name: 'Frying Pan',
+    _sprite: 'frying-pan',
+    _weaponType: WeaponType.MELEE,
+
+  },
+};
+
+/**
+ * Builds one rarity variant of a melee weapon. Rarity tiers differ only in
+ * `stats`: higher tiers raise damage and shorten the swing cooldown.
+ */
+function makeMelee(base: typeof MELEE_BASE[keyof typeof MELEE_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; _critChance?: number; _critMultiplier?: number }, description: string): ItemDef {
+  return {
+    id,
+    name: base._name,
+    description,
+    sprite: base._sprite,
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: rarity, ...base, ...stats },
+  };
+}
+
+export const ITEM_REGISTRY: Record<string, ItemDef> = {
+  [ItemId.CROWBAR]: {
+    id: ItemId.CROWBAR,
+    name: 'Crowbar',
+    description: 'A sturdy iron crowbar. Your trusty companion since day one.',
+    sprite: 'crowbar',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.COMMON, attackStat: 8, _weaponType: WeaponType.MELEE, _critChance: 0.10, _critMultiplier: 1.5, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.BANDAGE]: {
+    id: ItemId.BANDAGE,
+    name: 'Bandage',
+    description: 'A roll of gauze bandage. Stops bleeding in a pinch.',
+    sprite: 'bandage',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    metadata: { healAmount: 15, _consumeSound: '/sfx/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.BREAD]: {
+    id: ItemId.BREAD,
+    name: 'Bread',
+    description: 'A loaf of stale bread. Still edible, barely.',
+    sprite: 'bread',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    metadata: { healAmount: 25, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.BONE]: {
+    id: ItemId.BONE,
+    name: 'Bone',
+    description: 'A gnawed bone. Not much use, but you could bonk someone with it.',
+    sprite: 'bone',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    metadata: { _rarity: Rarity.COMMON, attackStat: 3, healAmount: 5, _consumeSound: '/sfx/items/eat.wav' },
+  },
+  [ItemId.AMMO_9MM]: {
+    id: ItemId.AMMO_9MM,
+    name: '9mm Ammo',
+    description: 'Standard 9mm rounds. Compatible with pistols.',
+    sprite: 'ammo-9mm',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 256,
+    metadata: { _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.AMMO_12G]: {
+    id: ItemId.AMMO_12G,
+    name: '12 Gauge Shells',
+    description: 'Shotgun shells. Devastating at close range.',
+    sprite: 'ammo-12g',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 256,
+    metadata: { _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.BARBWIRE]: {
+    id: ItemId.BARBWIRE,
+    name: 'Barbwire',
+    description: 'Coiled razor wire. Place it to slow down enemies.',
+    sprite: 'barbwire',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 20,
+    metadata: {
+      _rarity: Rarity.COMMON, _placeable: true, _retrievable: true,
+      _placedSolid: true, _placedContactDamage: 5, _destroyedByBlast: true,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.SHOTGUN]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN, Rarity.COMMON, { attackStat: 20, attackCooldown: 1.0, _detectionRange: 4 }, 'A pump-action shotgun. Short range, high spread.'),
+  [ItemId.SHOTGUN_RARE]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_RARE, Rarity.RARE, { attackStat: 30, attackCooldown: 0.8, _detectionRange: 5 }, 'A well-maintained shotgun with a tighter choke.'),
+  [ItemId.SHOTGUN_EPIC]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_EPIC, Rarity.EPIC, { attackStat: 45, attackCooldown: 0.6, _detectionRange: 6 }, 'A custom-built shotgun. Obliterates anything in its path.'),
+  [ItemId.SHOTGUN_LEGENDARY]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_LEGENDARY, Rarity.LEGENDARY, { attackStat: 65, attackCooldown: 0.4, _detectionRange: 8 }, 'A hellfire shotgun forged in the apocalypse. Nothing survives the blast.'),
+  [ItemId.PISTOL]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.5, _detectionRange: 6 }, 'A standard 9mm handgun. Reliable and lightweight.'),
+  [ItemId.PISTOL_RARE]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_RARE, Rarity.RARE, { attackStat: 15, attackCooldown: 0.4, _detectionRange: 8 }, 'A tuned pistol with an extended barrel.'),
+  [ItemId.PISTOL_EPIC]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_EPIC, Rarity.EPIC, { attackStat: 22, attackCooldown: 0.3, _detectionRange: 10 }, 'A masterwork sidearm. Fires as fast as you can pull.'),
+  [ItemId.PISTOL_LEGENDARY]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_LEGENDARY, Rarity.LEGENDARY, { attackStat: 32, attackCooldown: 0.2, _detectionRange: 12 }, 'A cursed pistol that never misses. Each shot echoes with the screams of the fallen.'),
+  [ItemId.DEAGLE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE, Rarity.COMMON, { attackStat: 60, attackCooldown: 2.5, _detectionRange: 8 }, 'A .50 caliber hand cannon. Devastating power, slow as a sledgehammer.'),
+  [ItemId.DEAGLE_RARE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE_RARE, Rarity.RARE, { attackStat: 85, attackCooldown: 2.0, _detectionRange: 10 }, 'A polished Desert Eagle. Still slow, but every shot is worth the wait.'),
+  [ItemId.DEAGLE_EPIC]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE_EPIC, Rarity.EPIC, { attackStat: 120, attackCooldown: 1.5, _detectionRange: 12 }, 'A refined hand cannon. One shot, one kill.'),
+  [ItemId.DEAGLE_LEGENDARY]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 175, attackCooldown: 1.0, _detectionRange: 15 }, 'A cursed Desert Eagle. The barrel glows red between shots. Worth every second.'),
+  [ItemId.GRENADE]: {
+    id: ItemId.GRENADE,
+    name: 'Grenade',
+    description: 'A fragmentation grenade. Pull pin, throw, take cover.',
+    sprite: 'grenade',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 99, // TODO-DEV-TESTING
+    metadata: { _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 15, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.POISON_GRENADE]: {
+    id: ItemId.POISON_GRENADE,
+    name: 'Poison Grenade',
+    description: 'A gas grenade of concentrated sludge. Devastating — unless whatever you throw it at breathes this stuff already.',
+    // TODO-HUMAN-ADD-ART: reuses the frag grenade's sprite; a green-canister frame would make the
+    // ammo type readable in the slot bar without having to check the name.
+    sprite: 'grenade',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 99, // TODO-DEV-TESTING
+    /*
+     * The frag grenade's stats verbatim, plus one field: `_damageType`. That is the whole of what
+     * makes it an elemental weapon — the throw, the fuse, the blast, the water sinking and the
+     * chain reactions are the same code path, and the type rides along on the projectile to
+     * whichever `damageEnemy` / `damagePlayer` call the blast reaches.
+     *
+     * So it hits the player for full (nothing resists poison unless it drank for it) and lands at
+     * 30% on a Brute, which carries a poison tube. Feeding it to the launcher would need an
+     * `_ammoType` on that launcher; today it is a hand throw only.
+     */
+    metadata: {
+      _rarity: Rarity.RARE, attackStat: 50, _weaponType: WeaponType.THROWABLE,
+      _throwType: ThrowType.GRENADE, _damageType: DamageType.POISON,
+      // The lingering half of the weapon. Cancelled outright on a poison-resistant target, so a
+      // tube-drinking Brute takes the reduced blast and none of the cloud.
+      _debuff: { type: DebuffType.POISON },
+      attackCooldown: 0.2, _blastRadius: 2.0, _fuseTimer: 1.5, _throwRange: 5, _throwSpeed: 15,
+    },
+  },
+  [ItemId.GRENADE_LAUNCHER]: {
+    id: ItemId.GRENADE_LAUNCHER,
+    name: 'M320 Grenade Launcher',
+    description: 'A hand-held grenade launcher. Fires your grenades much further than an arm can throw them.',
+    sprite: 'grenade-launcher',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // Ammo is the grenade item itself: the round's blast/fuse come from the grenade's own
+    // metadata, and only the flight is the launcher's — a longer `_throwRange` and a much
+    // faster, flatter `_throwSpeed` than a hand throw.
+    // TODO-HUMAN-ADD-SFX: real launcher thump; shotgun fire is a stand-in.
+    metadata: { _rarity: Rarity.EPIC, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.GRENADE, _ammoCost: 1, attackCooldown: 1.5, _throwRange: 12, _throwSpeed: 30, _detectionRange: 12, _fireSound: '/sfx/firearms/shotgun.mp3' },
+  },
+  [ItemId.POTATO]: {
+    id: ItemId.POTATO,
+    name: 'Potato',
+    description: 'A tactical potato. Zombies hate potatoes.',
+    sprite: 'potato',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 99,
+    // Ammo for the potato launcher, not a hand weapon (no `_weaponType`). The round's
+    // hit lives here: 25 damage to anything within a tile of where it lands, no blast.
+    metadata: { _rarity: Rarity.COMMON, attackStat: 25, _throwType: ThrowType.IMPACT, _impactRadius: 1.0 },
+  },
+  [ItemId.POTATO_LAUNCHER]: {
+    id: ItemId.POTATO_LAUNCHER,
+    name: 'Potato Launcher',
+    description: 'A homemade spud gun. Fires potatoes hard enough to drop a zombie.',
+    sprite: 'potato-launcher',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-SFX: real spud-gun thump; the throw whoosh is a stand-in.
+    metadata: { _rarity: Rarity.RARE, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.POTATO, _ammoCost: 1, attackCooldown: 0.7, _throwRange: 10, _throwSpeed: 25, _detectionRange: 10, _fireSound: '/sfx/melee/whoosh.wav' },
+  },
+  [ItemId.DYNAMITE]: {
+    id: ItemId.DYNAMITE,
+    name: 'Dynamite',
+    description: 'A taped bundle of dynamite sticks. Twice the bang of a grenade, and a fuse that makes you live with it.',
+    sprite: 'dynamite',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // Mechanically a grenade — thrown, then a fuse, then a blast — so it declares
+    // ThrowType.GRENADE rather than a type of its own, and shares the whoosh, blast sound
+    // and explosion animation. Only the numbers differ: a bigger, harder-hitting blast,
+    // bought with a longer fuse, a shorter throw and a slower re-throw.
+    metadata: { _rarity: Rarity.EPIC, attackStat: 110, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.GRENADE, attackCooldown: 0.6, _blastRadius: 3.0, _fuseTimer: 2.2, _throwRange: 4, _throwSpeed: 13 },
+  },
+  [ItemId.MOLOTOV]: {
+    id: ItemId.MOLOTOV,
+    name: 'Molotov',
+    description: 'A bottle of flammable liquid with a burning rag. Creates a fire zone.',
+    sprite: 'molotov',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 99, // TODO-DEV-TESTING
+    // `_debuff` is what makes the fire *stick*: every burn tick inside the zone re-applies (and so
+    // refreshes) BURN, and walking out is what finally lets those two seconds run down. The fire
+    // zone itself needs no notion of who has left it.
+    metadata: { _rarity: Rarity.COMMON, attackStat: 15, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.MOLOTOV, attackCooldown: 1.0, _burnRadius: 1.5, _burnDuration: 2.0, _burnTickRate: 0.3, _throwRange: 5, _throwSpeed: 15, _debuff: { type: DebuffType.BURN }, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.DOOR_KEY]: {
+    id: ItemId.DOOR_KEY,
+    name: 'Door Key',
+    description: 'A rusty key. Opens a locked door somewhere.',
+    sprite: 'door-key',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.FUEL_CAN]: {
+    id: ItemId.FUEL_CAN,
+    name: 'Fuel Can',
+    description: 'A jerry can of gasoline. Place it as a bomb — any blast sets it off.',
+    // TODO-HUMAN-ADD-ART: no world-object sprite for a placed fuel can yet, so the 16x16
+    // inventory icon is reused as the placed sprite. Same for the cook-off blast, which
+    // plays the standard explosion animation at its unchanged size despite the much
+    // larger damage radius.
+    sprite: 'fuel-can',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    metadata: {
+      _placeable: true, _retrievable: true,
+      // A small collider rather than a full tile, so the can reads as an object you bump
+      // and a grenade lands beside it rather than under it.
+      _placedSolid: true, _placedHitbox: 8,
+      _chainBlastRadius: 4.0, _chainBlastDamage: 120,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.PROPANE_TANK]: {
+    id: ItemId.PROPANE_TANK,
+    name: 'Propane Tank',
+    description: 'A pressurized propane cylinder. Shoot it from cover and take the street with it.',
+    sprite: 'propane',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 5,
+    metadata: {
+      _rarity: Rarity.RARE,
+      // Everything the fuel can has, plus a bullet trigger — the tank is the version you
+      // can set off from across the room instead of having to throw something at it.
+      _placeable: true, _retrievable: true,
+      _placedSolid: true, _placedHitbox: 8,
+      _shootable: true,
+      _chainBlastRadius: 5.0, _chainBlastDamage: 150,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.SYRINGE]: {
+    id: ItemId.SYRINGE,
+    name: 'Syringe',
+    description: 'A pre-filled medical syringe. Fast-acting pain relief.',
+    sprite: 'syringe',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 5,
+    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/syringe-inject.wav', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.C4]: {
+    id: ItemId.C4,
+    name: 'C4',
+    description: 'Military-grade plastic explosive. Place it, back off, and let something walk into it.',
+    sprite: 'c4',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 15,
+    metadata: {
+      _rarity: Rarity.LEGENDARY,
+      // Placed from build mode like barbwire, but it is a bomb, not a wall: the charge
+      // arms a moment after being set down and then goes off on proximity. Not
+      // retrievable — once armed, a charge is committed.
+      _placeable: true,
+      _placedSolid: true, _placedHitbox: 8,
+      _armDelay: 1.0, _placedTriggerRadius: 0.4,
+      // The same cook-off hook every placed explosive uses, so C4 caught in another blast
+      // (or shot) detonates through exactly one code path.
+      _shootable: true,
+      _chainBlastRadius: 2.5, _chainBlastDamage: 200,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.CHOCOLATE]: {
+    id: ItemId.CHOCOLATE,
+    name: 'Chocolate',
+    description: 'A chocolate bar. Small comfort in dark times.',
+    sprite: 'chocolate',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    metadata: { healAmount: 10, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.MEDICINE_BOTTLE]: {
+    id: ItemId.MEDICINE_BOTTLE,
+    name: 'Medicine Bottle',
+    description: 'A bottle of painkillers. Takes the edge off.',
+    sprite: 'medicine-bottle',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 5,
+    metadata: { healAmount: 35, _rarity: Rarity.COMMON, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.MED_KIT]: {
+    id: ItemId.MED_KIT,
+    name: 'Med Kit',
+    description: 'A complete first-aid kit. Patches up serious wounds.',
+    sprite: 'med-kit',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 3,
+    metadata: { healAmount: 75, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.5, _critChance: 0.15, _critMultiplier: 1.8 }, 'A fire axe. Heavy swings that cleave through bone.'),
+  [ItemId.AXE_RARE]: makeMelee(MELEE_BASE.axe, ItemId.AXE_RARE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4, _critChance: 0.20, _critMultiplier: 2.0 }, 'A sharpened axe with a reinforced handle. Cuts deeper.'),
+  [ItemId.AXE_EPIC]: makeMelee(MELEE_BASE.axe, ItemId.AXE_EPIC, Rarity.EPIC, { attackStat: 38, attackCooldown: 0.3, _critChance: 0.25, _critMultiplier: 2.2 }, 'A perfectly balanced axe. Splits skulls in one swing.'),
+  [ItemId.AXE_LEGENDARY]: makeMelee(MELEE_BASE.axe, ItemId.AXE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 55, attackCooldown: 0.2, _critChance: 0.30, _critMultiplier: 2.5 }, 'A blood-soaked executioner axe. Cleaves through hordes like paper.'),
+  [ItemId.BASEBALL_BAT]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT, Rarity.COMMON, { attackStat: 12, attackCooldown: 0.5 }, 'An aluminum bat. Good reach, satisfying swing.'),
+  [ItemId.BASEBALL_BAT_RARE]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT_RARE, Rarity.RARE, { attackStat: 18, attackCooldown: 0.4 }, 'A reinforced bat wrapped in barbed wire. Hits harder.'),
+  [ItemId.BASEBALL_BAT_EPIC]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT_EPIC, Rarity.EPIC, { attackStat: 28, attackCooldown: 0.3 }, 'A titanium slugger. One swing sends them flying.'),
+  [ItemId.BASEBALL_BAT_LEGENDARY]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT_LEGENDARY, Rarity.LEGENDARY, { attackStat: 40, attackCooldown: 0.2 }, 'A bat crackling with kinetic energy. Home runs guaranteed.'),
+  [ItemId.KNIFE]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.25 }, 'A hunting knife. Fast stabs, low damage.'),
+  [ItemId.KNIFE_RARE]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE_RARE, Rarity.RARE, { attackStat: 16, attackCooldown: 0.18 }, 'A serrated combat knife. Slices through flesh effortlessly.'),
+  [ItemId.KNIFE_EPIC]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE_EPIC, Rarity.EPIC, { attackStat: 24, attackCooldown: 0.12 }, 'A mastercraft blade. Strikes faster than the eye can follow.'),
+  [ItemId.KNIFE_LEGENDARY]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 35, attackCooldown: 0.08 }, 'A phantom blade that cuts between heartbeats. Death before they feel it.'),
+  [ItemId.FRYING_PAN]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN, Rarity.COMMON, { attackStat: 14, attackCooldown: 0.5, _critChance: 0.20, _critMultiplier: 2.0 }, 'A cast iron skillet. Surprisingly effective.'),
+  [ItemId.FRYING_PAN_RARE]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_RARE, Rarity.RARE, { attackStat: 22, attackCooldown: 0.4, _critChance: 0.25, _critMultiplier: 2.2 }, 'A seasoned cast iron pan. Dents skulls on contact.'),
+  [ItemId.FRYING_PAN_EPIC]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_EPIC, Rarity.EPIC, { attackStat: 32, attackCooldown: 0.3, _critChance: 0.30, _critMultiplier: 2.5 }, 'A masterwork skillet. They say it never misses.'),
+  [ItemId.FRYING_PAN_LEGENDARY]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_LEGENDARY, Rarity.LEGENDARY, { attackStat: 45, attackCooldown: 0.2, _critChance: 0.35, _critMultiplier: 3.0 }, 'A pan imbued with the fury of a thousand breakfasts. Flattens all.'),
+  [ItemId.M4A4]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.12, _detectionRange: 7 }, 'A standard-issue assault rifle. Full auto, moderate recoil.'),
+  [ItemId.M4A4_RARE]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_RARE, Rarity.RARE, { attackStat: 25, attackCooldown: 0.08, _detectionRange: 10 }, 'A modified M4 with a foregrip. Tighter groupings.'),
+  [ItemId.M4A4_EPIC]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_EPIC, Rarity.EPIC, { attackStat: 35, attackCooldown: 0.05, _detectionRange: 12 }, 'A masterwork rifle. Laser-precise and devastating.'),
+  [ItemId.M4A4_LEGENDARY]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_LEGENDARY, Rarity.LEGENDARY, { attackStat: 50, attackCooldown: 0.03, _detectionRange: 15 }, 'A prototype railgun disguised as a rifle. Fires faster than thought.'),
+  [ItemId.WATER_BOTTLE]: {
+    id: ItemId.WATER_BOTTLE,
+    name: 'Water Bottle',
+    description: 'A plastic bottle of water. Keeps you going.',
+    sprite: 'water-bottle',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    metadata: { healAmount: 8, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.BOOTS]: {
+    id: ItemId.BOOTS,
+    name: 'Boots',
+    description: 'Lightweight tactical boots. Move faster on any terrain.',
+    sprite: 'boots',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.BOOTS, speedMultiplier: 1.5, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.TACTICAL_CROCS]: {
+    id: ItemId.TACTICAL_CROCS,
+    name: 'Tactical Crocs',
+    description: 'Ventilated foam footwear optimized for combat. Sport mode activated. Expectedly fast.',
+    sprite: 'tactical-crocs',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BOOTS, speedMultiplier: 1.3 },
+  },
+  [ItemId.CHEM_SUIT]: {
+    id: ItemId.CHEM_SUIT,
+    name: 'Chem Suit',
+    description: 'A hazmat suit. Grants poison immunity and light protection.',
+    sprite: 'chem-suit',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // Bulky rubber — protective but slow. No health change, so no healthMultiplier.
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.3, poisonImmunity: true, speedMultiplier: 0.8, _armorSpriteSheet: '/sprites/characters/player/armor/chem-suit/', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.BODY_ARMOR]: {
+    id: ItemId.BODY_ARMOR,
+    name: 'Body Armor',
+    description: 'A kevlar vest. Absorbs half of incoming damage.',
+    sprite: 'body-armor',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // healthMultiplier 1.5 replaces the old `healthBoost: 50` — at the base 100 health
+    // it lands on the same 150 max HP, but as a multiplier the stats page can show it.
+    // Plate carrier weight costs a little speed.
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.5, healthMultiplier: 1.5, speedMultiplier: 0.9, _armorSpriteSheet: '/sprites/characters/player/armor/body-armor/', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.GHILLIE_SUIT]: {
+    id: ItemId.GHILLIE_SUIT,
+    name: 'Ghillie Suit',
+    description: 'A shaggy net of burlap and foliage. Pure camouflage — it stops nothing.',
+    sprite: 'ghillie-suit',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // `_camouflageFrom` lists the enemy types this armor hides from — see PlayerCamouflage.ts.
+    metadata: {
+      _rarity: Rarity.LEGENDARY,
+      _equipType: EquipType.ARMOR,
+      _armorSpriteSheet: '/sprites/characters/player/armor/ghillie-suit/',
+      _camouflageFrom: [EnemyType.SHAMBLER],
+      // Ambush bonus: striking from cover hits harder. Offers no protection at all.
+      attackMultiplier: 1.25,
+    },
+  },
+  [ItemId.TUNA_CAN]: {
+    id: ItemId.TUNA_CAN,
+    name: 'Tuna Can',
+    description: 'Canned tuna. Decent nutrition, no cooking required.',
+    sprite: 'tuna-can',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    metadata: { healAmount: 20, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.AMMO_556]: {
+    id: ItemId.AMMO_556,
+    name: '.556 Ammo',
+    description: 'Rifle rounds. Used by the M4A4.',
+    sprite: 'ammo-556',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 999,
+    metadata: { _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.WIRE_CUTTERS]: {
+    id: ItemId.WIRE_CUTTERS,
+    name: 'Wire Cutters',
+    description: 'Heavy-duty cutters. Snips through barbwire fences.',
+    sprite: 'wire-cutters',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.SCHOOL_BAG]: {
+    id: ItemId.SCHOOL_BAG,
+    name: 'School Bag',
+    description: 'A kid\'s nylon backpack. Not much, but better than your pockets.',
+    sprite: 'school-bag',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: replace the placeholder recolor with real school bag art
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.BACKPACK, inventorySize: 20, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.HIKING_BACKPACK]: {
+    id: ItemId.HIKING_BACKPACK,
+    name: 'Hiking Backpack',
+    description: 'A framed trekking pack. Roomy enough for a real haul.',
+    sprite: 'hiking-backpack',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: replace the placeholder recolor with real hiking backpack art
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.BACKPACK, inventorySize: 40, _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.WINGBULL_DRINK]: {
+    id: ItemId.WINGBULL_DRINK,
+    name: 'Wingbull Drink',
+    description: 'A warm can of energy drink. Doubles your wind and halves what it costs, for half a minute.',
+    sprite: 'wingbull-drink',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    // The first power-up: no heal at all, just the buff. 30s is long enough to cross a chunk at a
+    // sprint and short enough that it's a decision rather than a permanent upgrade.
+    metadata: {
+      _rarity: Rarity.RARE,
+      _buff: { type: BuffType.STAMINA_BOOST, durationSeconds: 30 },
+      _consumeSound: '/sfx/items/bottle-drink.wav',
+    },
+  },
+  [ItemId.POISON_TUBE]: {
+    id: ItemId.POISON_TUBE,
+    name: 'Poison Tube',
+    description: 'A sealed vial of antitoxin. Whatever drinks it shrugs off poison for a while.',
+    sprite: 'poison-tube',
+    // `droppable: false` is doing two jobs: it keeps the tube out of every rarity roll (so it
+    // cannot turn up as loot despite being a normal registry entry) and it means the Brute's
+    // stack is never dropped on death. The enemy carries it to *use*, not to give away.
+    droppable: false,
+    consumable: true,
+    stackable: true,
+    maxStack: 99,
+    // No `_rarity` either, so nothing can reach it through a loot table. Its only source is
+    // `EnemyTypeDef.inventory` — see the Brute in EnemyTypes.ts.
+    metadata: {
+      _buff: { type: BuffType.POISON_RESIST, durationSeconds: 20 },
+      _consumeSound: '/sfx/items/bottle-drink.wav',
+    },
+  },
+  [ItemId.ASSAULT_PACK]: {
+    id: ItemId.ASSAULT_PACK,
+    name: 'Assault Pack',
+    description: 'Military MOLLE rucksack. Carries everything you can scavenge.',
+    sprite: 'assault-pack',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BACKPACK, inventorySize: 128, _migrationStatus: 'imageCreated' },
+  },
+};
+
+
+/**
+ * Relative likelihood of each rarity tier when rolling a loot table entry.
+ *
+ * **Must stay strictly descending in `Rarity` declaration order** — Legendary is the top tier,
+ * so it is the rarest. `rarity.test.ts` asserts this; it once had Legendary at 0.12 against
+ * Epic's 0.05, which made the game's best-looking drop its second-most-common.
+ */
+export const RARITY_WEIGHTS: Record<Rarity, number> = {
+  [Rarity.COMMON]: 0.55,
+  [Rarity.RARE]: 0.28,
+  [Rarity.EPIC]: 0.12,
+  [Rarity.LEGENDARY]: 0.05,
+};
+
+/**
+ * Weight given to each literal-ItemId entry in a loot table, so a guaranteed-item
+ * entry competes with the rarity-tier entries rather than dominating them.
+ */
+const SPECIFIC_ENTRY_WEIGHT = 0.1;
+
+/** Cap on the quantity rolled for a stackable drop, regardless of its maxStack. */
+const MAX_STACKABLE_DROP_QUANTITY = 5;
+
+function getItemsByRarity(rarity: string): ItemDef[] {
+  return Object.values(ITEM_REGISTRY).filter(
+    item => item.droppable && item.metadata?._rarity === rarity
+  );
+}
+
+function pickWeightedRarity(entries: LootTableEntry[]): LootTableEntry {
+  const rarities: string[] = Object.values(Rarity);
+  const rarityEntries = entries.filter(e => rarities.includes(e)) as Rarity[];
+  const specificEntries = entries.filter(e => !rarities.includes(e));
+
+  const totalRarityWeight = rarityEntries.reduce((sum, r) => sum + RARITY_WEIGHTS[r], 0);
+  const specificWeight = specificEntries.length * SPECIFIC_ENTRY_WEIGHT;
+  const totalWeight = totalRarityWeight + specificWeight;
+
+  let roll = Math.random() * totalWeight;
+
+  for (const rarity of rarityEntries) {
+    roll -= RARITY_WEIGHTS[rarity];
+    if (roll <= 0) return rarity;
+  }
+
+  return specificEntries[Math.floor(Math.random() * specificEntries.length)];
+}
+
+function pickFromEntry(entry: LootTableEntry): ItemDef | null {
+  const rarities: string[] = Object.values(Rarity);
+  if (rarities.includes(entry)) {
+    const candidates = getItemsByRarity(entry);
+    if (candidates.length === 0) return null;
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+  const item = ITEM_REGISTRY[entry];
+  return item && item.droppable ? item : null;
+}
+
+/**
+ * The one key press an item responds to when it's the active slot, or null if it has none.
+ *
+ * Deliberately **static** — a property of the item, not of where the player is standing.
+ * Proximity actions (crowbar at a door, bone beside a dog) are advertised by the transient
+ * hint HUD instead; a badge that flickered as the player walked would be worse than none.
+ *
+ * `_weaponType` is tested first because a throwable is both attack-capable and stackable,
+ * and `_placeable` before `consumable` because build mode outranks eating on the CONSUME
+ * press (see the priority chain in `SlotBarHUD.update`).
+ */
+export function getPrimaryActionForItem(itemId: ItemId): Action | null {
+  const def = ITEM_REGISTRY[itemId];
+  if (!def) return null;
+  if (def.metadata?._weaponType !== undefined) return Action.ATTACK;
+  if (def.metadata?._placeable) return Action.CONSUME;
+  if (def.consumable) return Action.CONSUME;
+  return null;
+}
+
+/**
+ * Rolls the drops for a killed enemy: 1..maxDrops rolls against its loot table,
+ * each resolving to a random item of the chosen rarity (or the named item).
+ * Failed rolls are simply skipped, so a kill can yield fewer drops than rolls.
+ */
+export function resolveLoot(enemyType: EnemyType): LootDrop[] {
+  const def = ENEMY_TYPES[enemyType];
+  if (!def || def.lootTable.length === 0) return [];
+
+  const rollCount = 1 + Math.floor(Math.random() * def.maxDrops);
+  const drops: LootDrop[] = [];
+
+  for (let i = 0; i < rollCount; i++) {
+    const entry = pickWeightedRarity(def.lootTable);
+    const item = pickFromEntry(entry);
+    if (!item) continue;
+    const quantity = item.stackable
+      ? 1 + Math.floor(Math.random() * Math.min(item.maxStack, MAX_STACKABLE_DROP_QUANTITY))
+      : 1;
+    drops.push({ itemId: item.id, quantity });
+  }
+
+  return drops;
+}

@@ -17,7 +17,7 @@ function walk(dir: string, out: string[] = []): string[] {
 
 describe('asset credits', () => {
   it('includes every standardized credit record in Credits', () => {
-    const credits = readFileSync(join(REPO_ROOT, 'src', 'ui', 'CreditsUI.ts'), 'utf8');
+    const credits = readFileSync(join(REPO_ROOT, 'src', 'ui', 'screens', 'CreditsScreenUI.ts'), 'utf8');
     const creditFiles = walk(ASSETS_DIR).filter((file) =>
       CREDIT_FILE_RE.test(file.slice(ASSETS_DIR.length + 1).split(/[\\/]/).join('/'))
     );

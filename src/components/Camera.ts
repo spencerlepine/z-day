@@ -15,7 +15,7 @@ import {
   CAMERA_SHAKE_MAX_DISTANCE,
   screenShakeEnabled,
 } from '../constants';
-import { player } from '../entities/Player';
+import { player } from '../entities/actors/Player';
 
 export class Camera {
   x = 0;

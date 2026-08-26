@@ -6,24 +6,24 @@ graph TD
     %% --- Top-Level Branch: Title Screen Loop ---
     subgraph TitleScreenGroup [Title Screen System]
         TitleScreenUI["TitleScreenUI<br>• Play<br>• Save Data<br>• How to Play<br>• Credits<br>• Settings"]
-        SaveDataUI["SaveDataUI<br>• New Game<br>• Export<br>• Import<br>• Back"]
-        GuideUI["GuideUI<br>• Back"]
-        SettingsUI["SettingsUI<br>• Master Vol Up<br>• Master Vol Down<br>• Screen Shake<br>• Debug Mode<br>• Back"]
-        CreditsUI["CreditsUI<br>• Back"]
+        SaveDataScreenUI["SaveDataScreenUI<br>• New Game<br>• Export<br>• Import<br>• Back"]
+        GuideScreenUI["GuideScreenUI<br>• Back"]
+        SettingsScreenUI["SettingsScreenUI<br>• Master Vol Up<br>• Master Vol Down<br>• Screen Shake<br>• Debug Mode<br>• Back"]
+        CreditsScreenUI["CreditsScreenUI<br>• Back"]
     end
 
     %% Title Screen Navigation Links
     TitleScreenUI -->|"Click 'Play'"| GameUI
-    TitleScreenUI -->|"Click 'Save Data'"| SaveDataUI
-    TitleScreenUI -->|"Click 'How to Play'"| GuideUI
-    TitleScreenUI -->|"Click 'Credits'"| CreditsUI
-    TitleScreenUI -->|"Click 'Settings'"| SettingsUI
+    TitleScreenUI -->|"Click 'Save Data'"| SaveDataScreenUI
+    TitleScreenUI -->|"Click 'How to Play'"| GuideScreenUI
+    TitleScreenUI -->|"Click 'Credits'"| CreditsScreenUI
+    TitleScreenUI -->|"Click 'Settings'"| SettingsScreenUI
 
     %% Sub-menu Back Links
-    SaveDataUI -->|"Click 'Back'"| TitleScreenUI
-    GuideUI -->|"Click 'Back'"| TitleScreenUI
-    SettingsUI -->|"Click 'Back'"| TitleScreenUI
-    CreditsUI -->|"Click 'Back'"| TitleScreenUI
+    SaveDataScreenUI -->|"Click 'Back'"| TitleScreenUI
+    GuideScreenUI -->|"Click 'Back'"| TitleScreenUI
+    SettingsScreenUI -->|"Click 'Back'"| TitleScreenUI
+    CreditsScreenUI -->|"Click 'Back'"| TitleScreenUI
 
     %% --- Top-Level Branch: Active Game State & Overlays ---
     subgraph GameRuntimeGroup [Active Game Visual Hierarchy]
@@ -31,30 +31,30 @@ graph TD
 
         %% Nested Overlay Subgraph to represent hovering nature
         subgraph Overlays [Visual Screen Overlays]
-            PauseUI["PauseUI<br>• Resume<br>• Map<br>• Settings<br>• Quit"]
+            PauseScreenUI["PauseScreenUI<br>• Resume<br>• Map<br>• Settings<br>• Quit"]
             MapUI["MapUI<br>(No Buttons)"]
             InventoryUI["InventoryUI<br>(No Buttons)"]
-            DialogUI["DialogUI<br>(No Buttons)"]
-            DeathUI["DeathUI<br>• Main Menu"]
+            DialogOverlay["DialogOverlay<br>(No Buttons)"]
+            DeathScreenUI["DeathScreenUI<br>• Main Menu"]
         end
     end
 
     %% Game World Interaction Triggers
     GameUI -->|"Press 'A'"| InventoryUI
-    GameUI -->|"Press 'P'"| PauseUI
-    GameUI -->|"Press 'X' on sign"| DialogUI
-    GameUI -->|"Player Dies"| DeathUI
+    GameUI -->|"Press 'P'"| PauseScreenUI
+    GameUI -->|"Press 'X' on sign"| DialogOverlay
+    GameUI -->|"Player Dies"| DeathScreenUI
 
     %% Pause Menu Logic
-    PauseUI -->|"Click 'Resume'"| GameUI
-    PauseUI -->|"Click 'Map'"| MapUI
-    PauseUI -->|"Click 'Quit'"| TitleScreenUI
+    PauseScreenUI -->|"Click 'Resume'"| GameUI
+    PauseScreenUI -->|"Click 'Map'"| MapUI
+    PauseScreenUI -->|"Click 'Quit'"| TitleScreenUI
 
     %% Map Close Logic
-    MapUI -->|"Press Close Button"| PauseUI
+    MapUI -->|"Press Close Button"| PauseScreenUI
 
     %% Death Menu Loop Back
-    DeathUI -->|"Click 'Main Menu'"| TitleScreenUI
+    DeathScreenUI -->|"Click 'Main Menu'"| TitleScreenUI
 
     %% Formatting Styles
     style TitleScreenGroup fill:#f9f9f9,stroke:#333,stroke-width:1px
@@ -107,7 +107,7 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 +-----------------------------------------------------------+
 ```
 
-## SaveDataUI
+## SaveDataScreenUI
 
 ```
 +-----------------------------------------------------------+
@@ -128,7 +128,7 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 +-----------------------------------------------------------+
 ```
 
-## GuideUI
+## GuideScreenUI
 
 ```
 +-----------------------------------------------------------+
@@ -146,7 +146,7 @@ If the gameStore is empty, render "New Game" text for the first button. If the g
 +-----------------------------------------------------------+
 ```
 
-## SettingsUI
+## SettingsScreenUI
 
 ```
 +-----------------------------------------------------------+
@@ -184,7 +184,7 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 +-----------------------------------------------------------+
 ```
 
-## PauseUI (Hovering Layer over GameUI)
+## PauseScreenUI (Hovering Layer over GameUI)
 
 ```
 +-----------------------------------------------------------+
@@ -203,7 +203,7 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 +-----------------------------------------------------------+
 ```
 
-## MapUI (Hovering Layer inside PauseUI)
+## MapUI (Hovering Layer inside PauseScreenUI)
 
 ```
 +-----------------------------------------------------------+
@@ -237,7 +237,7 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 +-----------------------------------------------------------+
 ```
 
-## DialogUI (Hovering Layer over GameUI)
+## DialogOverlay (Hovering Layer over GameUI)
 
 ```
 +-----------------------------------------------------------+
@@ -254,7 +254,7 @@ No dedicated file needed, it's stored in index UI? Currently already has HUDs li
 +-----------------------------------------------------------+
 ```
 
-## DeathUI (Hovering Layer over GameUI)
+## DeathScreenUI (Hovering Layer over GameUI)
 
 ```
 +-----------------------------------------------------------+
@@ -277,8 +277,8 @@ import { Action } from '../components/Input';
 import { debugRuntime, MUSIC_FADE_MS } from '../constants';
 import { gameStore } from '../state/gameStore';
 import { resolveAssetPath } from '../utils/assetPath';
-import { getMusicPlaybackVolume } from '../systems/MusicSystem';
-import { globalKeyHint, HintSource, type KeyHint } from './GlobalKeyHintHUD';
+import { getMusicPlaybackVolume } from '../systems/audio/MusicSystem';
+import { globalKeyHint, HintSource, type KeyHint } from './KeyHints';
 
 export enum ScreenId {
   TITLE = 'title',
@@ -290,7 +290,7 @@ export enum ScreenId {
   PAUSE = 'pause',
   INVENTORY = 'inventory',
   DIALOG = 'dialog',
-  /** Full-screen story slideshow — see `CutsceneUI`, the one story surface that is not a dim. */
+  /** Full-screen story slideshow — see `CutsceneOverlay`, the one story surface that is not a dim. */
   CUTSCENE = 'cutscene',
   DEATH = 'death',
 }

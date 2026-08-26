@@ -21,7 +21,7 @@ export enum Action {
   CONSUME = 'consume',
   INVENTORY_OPEN = 'inventory_open',
   BACK = 'back',
-  /** Context-dependent gameplay key: rolls when moving, auto-equips when stationary. */
+  /** Context-dependent gameplay key: rolls in gameplay, exits build mode while placing. */
   MISC = 'misc',
   PAUSE = 'pause',
   SLOT_LEFT = 'slot_left',
@@ -129,7 +129,7 @@ export const MENU_KEY_MAP: Record<string, Action> = {
 
 /**
  * Menu bindings minus the arrow keys, for screens that need arrows for their own purpose
- * (e.g. `GuideUI` scrolls a long content pane with them).
+ * (e.g. `GuideScreenUI` scrolls a long content pane with them).
  */
 export const MENU_KEY_MAP_NO_ARROWS: Record<string, Action> = {
   KeyQ: Action.SLOT_LEFT,

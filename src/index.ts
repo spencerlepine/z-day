@@ -1,63 +1,65 @@
 import { Container, Graphics } from 'pixi.js';
-import { RenderSystem } from './systems/RenderSystem';
-import { TilesetSystem } from './systems/TilesetSystem';
-import { MapSystem, type MapChunk } from './systems/MapSystem';
-import { TileCullingSystem } from './systems/TileCullingSystem';
-import { resetColliderCounter } from './systems/ObjectCulling';
-import { AnimationSystem } from './systems/AnimationSystem';
-import { PlayerSystem } from './systems/PlayerSystem';
-import { hydratePlayerBuffs, resetPlayerBuffs } from './systems/PlayerBuffs';
-import { resetCamouflage } from './systems/PlayerCamouflage';
-import { EnemySystem } from './systems/EnemySystem';
-import { playerBuffs } from './entities/Buffs';
-import { playerDebuffs } from './entities/Debuffs';
-import { EnemyState } from './entities/Enemy';
-import { DogSystem } from './systems/DogSystem';
-import { RodentSystem } from './systems/RodentSystem';
-import { CombatSystem } from './systems/CombatSystem';
-import { ItemSystem } from './systems/ItemSystem';
-import { InteractableSystem } from './systems/InteractableSystem';
-import { PlacingSystem } from './systems/PlacingSystem';
-import { TransitionSystem } from './systems/TransitionSystem';
-import { ThrowableSystem } from './systems/ThrowableSystem';
-import { BloodSystem } from './systems/BloodSystem';
-import { DustSystem } from './systems/DustSystem';
-import { DamageNumberSystem } from './systems/DamageNumberSystem';
-import { hitStop } from './systems/HitStop';
-import { worldTooltipSystem } from './systems/WorldTooltipSystem';
-import { SoundSystem } from './systems/SoundSystem';
-import { MusicSystem } from './systems/MusicSystem';
+import { RenderSystem } from './systems/render/RenderSystem';
+import { TilesetSystem } from './systems/world/TilesetSystem';
+import { MapSystem, type MapChunk } from './systems/world/MapSystem';
+import { TileCullingSystem } from './systems/world/TileCullingSystem';
+import { resetColliderCounter } from './systems/world/ObjectCulling';
+import { AnimationSystem } from './systems/render/AnimationSystem';
+import { PlayerSystem } from './systems/actors/PlayerSystem';
+import { hydratePlayerBuffs, resetPlayerBuffs } from './systems/actors/PlayerBuffs';
+import { resetCamouflage } from './systems/actors/PlayerCamouflage';
+import { EnemySystem } from './systems/actors/EnemySystem';
+import { playerBuffs } from './entities/traits/Buffs';
+import { playerDebuffs } from './entities/traits/Debuffs';
+import { EnemyState } from './entities/actors/Enemy';
+import { DogSystem } from './systems/actors/DogSystem';
+import { RodentSystem } from './systems/actors/RodentSystem';
+import { CombatSystem } from './systems/gameplay/CombatSystem';
+import { ItemSystem } from './systems/gameplay/ItemSystem';
+import { InteractableSystem } from './systems/gameplay/InteractableSystem';
+import { PlacingSystem } from './systems/gameplay/PlacingSystem';
+import { TransitionSystem } from './systems/world/TransitionSystem';
+import { ThrowableSystem } from './systems/gameplay/ThrowableSystem';
+import { BloodSystem } from './systems/feedback/BloodSystem';
+import { DeathAnimationSystem } from './systems/feedback/DeathAnimationSystem';
+import { DustSystem } from './systems/feedback/DustSystem';
+import { DamageNumberSystem } from './systems/feedback/DamageNumberSystem';
+import { hitStop } from './systems/feedback/HitStop';
+import { worldTooltipSystem } from './systems/feedback/WorldTooltipSystem';
+import { SoundSystem } from './systems/audio/SoundSystem';
+import { MusicSystem } from './systems/audio/MusicSystem';
 import { Howler } from 'howler';
 import { Camera } from './components/Camera';
 import { CollisionWorld } from './components/CollisionWorld';
 import { GamepadInput } from './components/GamepadInput';
 import { Action, Input, InputMode, installInputSourceTracking } from './components/Input';
-import { BootProgress, BootPhase } from './ui/BootProgress';
-import { loadGameFont } from './ui/game-text';
-import { HudSlotBar, setWarningPopupCombatProvider } from './ui/HudSlotBar';
-import { portraitForArmor } from './ui/player-portrait';
-import { StatHud, StatHudAnchor, statHudHeightPx } from './ui/StatHud';
-import { InventoryMenu } from './ui/InventoryMenu';
+import { BootOverlay, BootPhase } from './ui/overlays/BootOverlay';
+import { loadGameFont } from './ui/styles/GameText';
+import { SlotBarHUD } from './ui/huds/SlotBarHUD';
+import { setWarningPopupCombatProvider } from './ui/components/Popups';
+import { portraitForArmor } from './ui/components/PlayerPortrait';
+import { StatHUD, StatHUDAnchor, statHudHeightPx } from './ui/huds/StatHUD';
+import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore } from './state/gameStore';
 import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
-import { viewport } from './systems/ViewportSystem';
-import { PLAYER_STATS } from './entities/PlayerConfig';
-import { player } from './entities/Player';
-import { spriteAtlas } from './systems/SpriteAtlas';
-import { initMobileTouchOverlay } from './ui/MobileTouchOverlay';
+import { viewport } from './systems/render/ViewportSystem';
+import { PLAYER_STATS } from './entities/actors/PlayerConfig';
+import { player } from './entities/actors/Player';
+import { spriteAtlas } from './systems/render/SpriteAtlas';
+import { initTouchControlsOverlay } from './ui/overlays/TouchControlsOverlay';
 import { screenManager, ScreenId } from './ui/ScreenManager';
-import { TitleScreenUI } from './ui/TitleScreenUI';
-import { SaveDataUI } from './ui/SaveDataUI';
-import { GuideUI } from './ui/GuideUI';
-import { CreditsUI } from './ui/CreditsUI';
-import { SettingsUI } from './ui/SettingsUI';
-import { PauseUI, PauseAction } from './ui/PauseUI';
-import { DeathUI } from './ui/DeathUI';
-import { DialogUI } from './ui/DialogUI';
-import { CutsceneUI } from './ui/CutsceneUI';
+import { TitleScreenUI } from './ui/screens/TitleScreenUI';
+import { SaveDataScreenUI } from './ui/screens/SaveDataScreenUI';
+import { GuideScreenUI } from './ui/screens/GuideScreenUI';
+import { CreditsScreenUI } from './ui/screens/CreditsScreenUI';
+import { SettingsScreenUI } from './ui/screens/SettingsScreenUI';
+import { PauseScreenUI, PauseAction } from './ui/screens/PauseScreenUI';
+import { DeathScreenUI } from './ui/screens/DeathScreenUI';
+import { DialogOverlay } from './ui/overlays/DialogOverlay';
+import { CutsceneOverlay } from './ui/overlays/CutsceneOverlay';
 import { StoryDirector } from './ui/StoryDirector';
-import { DebugHud } from './ui/DebugHud';
-import { InteractionPromptDriver } from './ui/InteractionPrompt';
+import { DebugHUD } from './ui/debug/DebugHUD';
+import { InteractionPromptHUD } from './ui/huds/InteractionPromptHUD';
 
 /** Menu open/close sounds for the inventory and map overlays. */
 const INVENTORY_OPEN_SOUND = '/sfx/ui/inventory-open.wav';
@@ -99,12 +101,12 @@ async function requestPersistentStorage() {
 
 // Pre-game screens (no engine required)
 const titleScreen = new TitleScreenUI();
-const saveDataScreen = new SaveDataUI();
-const guideScreen = new GuideUI();
-const creditsScreen = new CreditsUI();
-const settingsScreen = new SettingsUI();
-const pauseUI = new PauseUI();
-const deathUI = new DeathUI();
+const saveDataScreen = new SaveDataScreenUI();
+const guideScreen = new GuideScreenUI();
+const creditsScreen = new CreditsScreenUI();
+const settingsScreen = new SettingsScreenUI();
+const pauseUI = new PauseScreenUI();
+const deathUI = new DeathScreenUI();
 
 screenManager.register(titleScreen);
 screenManager.register(saveDataScreen);
@@ -126,7 +128,7 @@ screenManager.setChangeCallback((_from, to) => {
   }
 });
 
-initMobileTouchOverlay();
+initTouchControlsOverlay();
 requestPersistentStorage();
 
 // Test hook: lets the perf harness in tools/play-tester toggle the debug overlay
@@ -149,10 +151,9 @@ function showTitleScreen() {
     loadingScreen.classList.add('hidden');
     setTimeout(() => loadingScreen.remove(), LOADING_SCREEN_FADE_MS);
   }
-  const { masterVolume, screenShake, debugOverlay } = gameStore.getState();
+  const { masterVolume, screenShake } = gameStore.getState();
   Howler.volume(masterVolume);
   setScreenShakeEnabled(screenShake);
-  debugRuntime.setOverlay(debugOverlay);
   screenManager.switchTo(ScreenId.TITLE);
 }
 
@@ -190,9 +191,9 @@ async function bootGame() {
   // screen, which itself waits for the store to rehydrate. See PlayerBuffs.ts.
   hydratePlayerBuffs();
 
-  // Shows real progress while the engine initializes — see BootProgress.ts for how the bar
+  // Shows real progress while the engine initializes — see BootOverlay.ts for how the bar
   // is driven. Each `progress.begin` below names the stage that follows it.
-  const progress = new BootProgress(document.getElementById('game-container')!);
+  const progress = new BootOverlay(document.getElementById('game-container')!);
   const bootOverlay = progress.element;
 
   progress.begin(BootPhase.RENDERER);
@@ -210,7 +211,7 @@ async function bootGame() {
   // down, well after this await.
   await Promise.all([
     loadGameFont(),
-    tilesetSystem.loadRegistry('/sprites/world/ground/tilesets.json'),
+    tilesetSystem.loadRegistry('/sprites/tiles/ground/tilesets.json'),
     spriteAtlas.load().then(() => spriteAtlas.preloadAll()),
   ]);
 
@@ -349,9 +350,9 @@ async function bootGame() {
   (window as unknown as { __itemSystem: ItemSystem }).__itemSystem = itemSystem;
   itemSystem.setPlayerSystem(playerSystem);
 
-  const dialogUI = new DialogUI();
+  const dialogUI = new DialogOverlay();
   screenManager.register(dialogUI);
-  const cutsceneUI = new CutsceneUI();
+  const cutsceneUI = new CutsceneOverlay();
   screenManager.register(cutsceneUI);
 
   // `entityLayer` is passed for the same reason the tile culling system gets it: a fence
@@ -367,6 +368,7 @@ async function bootGame() {
     interactableSystem.spawnForChunk(chunk.id, chunk.interactables);
   }
   placingSystem.spawnForChunk(gameStore.getState().currentMap);
+  itemSystem.spawnForChunk(gameStore.getState().currentMap);
 
   // Every dynamic obstacle source registers exactly once. Collision, pathfinding, and
   // line-of-sight all read the merged list, so adding a source later is a one-line change
@@ -419,6 +421,12 @@ async function bootGame() {
 
   worldTooltipSystem.init(tooltipLayer);
 
+  // Parented to the depth-sorted entity layer, like the enemy sprites it replaces, so a corpse
+  // sorts against the living exactly as its owner did.
+  const deathAnimationSystem = new DeathAnimationSystem(animationSystem, entityLayer);
+  effectAssetsReady.push(deathAnimationSystem.init());
+  enemySystem.setDeathAnimationSystem(deathAnimationSystem);
+
   const dustSystem = new DustSystem(worldContainer, animationSystem);
   dustSystem.setEffectsLayer(effectsLayer);
   effectAssetsReady.push(dustSystem.init());
@@ -430,7 +438,7 @@ async function bootGame() {
   // Warning bubbles stay quiet mid-fight unless they opt out — see WarningPopupOptions.
   setWarningPopupCombatProvider(() => enemySystem.isInCombat());
 
-  const hudSlotBar = new HudSlotBar(input, soundSystem);
+  const hudSlotBar = new SlotBarHUD(input, soundSystem);
   hudSlotBar.setItemSystem(itemSystem);
   hudSlotBar.setDogSystem(dogSystem);
   hudSlotBar.setPlacingSystem(placingSystem);
@@ -446,14 +454,14 @@ async function bootGame() {
    * DORMANT is excluded on purpose — the card appearing is part of the same "a hard fight
    * starts now" beat as the music, so it waits for the boss to actually wake up.
    */
-  const bossStatHud = new StatHud({
-    anchor: StatHudAnchor.TOP_LEFT,
+  const bossStatHud = new StatHUD({
+    anchor: StatHUDAnchor.TOP_LEFT,
     // Stacks directly beneath the player's card, derived from its actual rendered height so the
     // gap stays 4px if the art or the card width changes.
     topOffsetPx: statHudHeightPx() + 4,
     initiallyVisible: false,
     // Slides in from the left edge when the fight starts and back out when it ends — the boss
-    // card's arrival is an event, unlike the player's permanent card. See StatHudOptions.slide.
+    // card's arrival is an event, unlike the player's permanent card. See StatHUDOptions.slide.
     slide: true,
     // Hand-authored per type — see EnemyTypeDef.portrait. Empty leaves the hole dark.
     portraitProvider: () => enemySystem.getBoss()?.typeDef.portrait ?? '',
@@ -492,14 +500,14 @@ async function bootGame() {
    * The player's stat card, top-left. Both providers are re-read every frame: the portrait so
    * it tracks a change of armor, the stats so nothing here caches a copy of the store.
    *
-   * `boosts` is the player's live buff set — see Buffs.ts. StatHud reserves the row's space
+   * `boosts` is the player's live buff set — see Buffs.ts. StatHUD reserves the row's space
    * whether or not anything is in it, so an icon appearing never shifts the card.
    */
-  const statHud = new StatHud({
+  const statHud = new StatHUD({
     // Shown only once boot completes — the card's z-index outranks #loading-screen's, so a
     // visible default draws it over the loading overlay.
     initiallyVisible: false,
-    // The only card whose healing is an event rather than a trickle — see StatHudOptions.
+    // The only card whose healing is an event rather than a trickle — see StatHUDOptions.
     healFlash: true,
     portraitProvider: () => portraitForArmor(gameStore.getState().equippedArmor),
     statsProvider: () => {
@@ -510,7 +518,7 @@ async function bootGame() {
         // "Stamina" is one pool shared by the dash and the sprint — see
         // PlayerSystem.staminaFraction.
         staminaFraction: playerSystem.staminaFraction,
-        // The breather's tell — see StatHudStats.staminaExhausted for why it's on the bar and not
+        // The breather's tell — see StatHUDStats.staminaExhausted for why it's on the bar and not
         // on the sprite.
         staminaExhausted: playerSystem.staminaExhausted,
         // Already ordered least-remaining-first by the buff set, which is what puts the icon
@@ -520,13 +528,13 @@ async function bootGame() {
       };
     },
   });
-const inventoryMenu = new InventoryMenu(input, soundSystem);
+const inventoryMenu = new InventoryOverlay(input, soundSystem);
   inventoryMenu.setOnDrop((drops) => {
     const pos = gameStore.getState().playerPosition;
     itemSystem.spawnDropBatch(drops, pos.x + 6, pos.y + 7);
   });
 
-  const interactionPrompt = new InteractionPromptDriver(itemSystem, interactableSystem);
+  const interactionPrompt = new InteractionPromptHUD(itemSystem, interactableSystem);
   interactionPrompt.setPlacingSystem(placingSystem);
   interactionPrompt.setDogSystem(dogSystem);
 
@@ -635,6 +643,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     damageNumbers.clearAll();
     worldTooltipSystem.clear();
     dustSystem.clearAll();
+    deathAnimationSystem.clearAll();
     tileCulling.clear();
     effectsLayer.removeChildren();
 
@@ -649,6 +658,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
         interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
       }
       placingSystem.spawnForChunk(newChunk.id);
+      itemSystem.spawnForChunk(newChunk.id);
       enemySystem.spawnForChunk(newChunk);
       dogSystem.spawnForChunk(newChunk);
       rodentSystem.spawnForChunk(newChunk);
@@ -685,6 +695,9 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
     // half-spent energy drink through a respawn would be a stranger outcome than losing it.
     resetPlayerBuffs();
     itemSystem.dropPlayerItems();
+    // Spawned before the live sprite is hidden, so the corpse takes over from the exact
+    // position and facing the player died in.
+    deathAnimationSystem.play(player);
     playerSystem.setVisible(false);
     enemySystem.setPlayerDead(true);
     hudSlotBar.setVisible(false);
@@ -739,7 +752,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
   function gameLoop(now: number) {
     // Read last frame's collider tally into the HUD, then zero it so this frame's
     // per-entity broadphase queries accumulate cleanly.
-    DebugHud.update(now);
+    DebugHUD.update(now);
     resetColliderCounter();
     // Re-merge the dynamic collider sources for this frame. Must run before any system
     // resolves movement, pathfinds, or casts a line of sight.
@@ -779,6 +792,8 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       rodentSystem.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
+      // Kept ticking while dead: the player's own death animation plays over the death screen.
+      deathAnimationSystem.update(rawDt);
       camera.updateShake(rawDt);
       tileCulling.update(camera);
       syncCameraTransform();
@@ -896,6 +911,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       damageNumbers.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
+      deathAnimationSystem.update(rawDt);
       const t1 = stamp();
       interactableSystem.update(rawDt);
       const t2 = stamp();
@@ -911,21 +927,6 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
       // After playerSystem and itemSystem so the tooltip re-anchors to this frame's
       // player and loot positions, and after the driver so a new prompt shows the same frame.
       worldTooltipSystem.update(rawDt);
-      // Auto-equip tool when the hint is active. Shares X with the roll: a roll needs a
-      // held movement key, so a stationary press can only mean equip and the two uses
-      // never contend. InteractionPromptDriver labels the same Action, so they can't disagree.
-      const autoEquipId = interactionPrompt.getAutoEquipItemId();
-      const movement = input.getMovementVector();
-      const standingStill = movement.x === 0 && movement.y === 0;
-      if (autoEquipId && standingStill && input.justPressed(Action.MISC)) {
-        const st = gameStore.getState();
-        const slotIdx = st.equippedSlots.indexOf(autoEquipId);
-        if (slotIdx >= 0) {
-          gameStore.setState({ activeSlotIndex: slotIdx });
-        } else {
-          st.equipToSlot(autoEquipId);
-        }
-      }
       const t5 = stamp();
       hudSlotBar.update();
       statHud.update(rawDt);
@@ -966,6 +967,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
               bloodSystem.clearAll();
               damageNumbers.clearAll();
               dustSystem.clearAll();
+              deathAnimationSystem.clearAll();
               worldTooltipSystem.clear();
               tileCulling.clear();
               effectsLayer.removeChildren();
@@ -980,6 +982,7 @@ const inventoryMenu = new InventoryMenu(input, soundSystem);
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
               }
               placingSystem.spawnForChunk(newChunk.id);
+              itemSystem.spawnForChunk(newChunk.id);
               enemySystem.spawnForChunk(newChunk);
               gameStore.getState().updatePosition({
                 x: newChunk.spawnX * TILE_SIZE,

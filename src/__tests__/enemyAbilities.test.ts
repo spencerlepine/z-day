@@ -9,8 +9,8 @@ import {
   rollAbilityCooldown,
   selectAbility,
   ThrowGrenadeAbility,
-} from '../entities/EnemyAbilities';
-import { ENEMY_TYPES, EnemyStats, enemyAnimPrefix, enemySpriteFolders } from '../entities/EnemyTypes';
+} from '../entities/actors/EnemyAbilities';
+import { ENEMY_TYPES, EnemyStats, enemyAnimPrefix, enemySpriteFolders } from '../entities/actors/EnemyTypes';
 
 const TILE_SIZE = 16;
 
@@ -143,9 +143,9 @@ describe('enemyAnimPrefix', () => {
   // When that folder was renamed to `entities/`, every type silently fell through to the
   // shambler's animations, so the bloater and revenant art was loaded and never shown.
   it('derives the prefix from the sprite folder for every registered type', () => {
-    expect(enemyAnimPrefix('/sprites/entities/enemy/bloater/')).toBe('enemy_bloater_');
-    expect(enemyAnimPrefix('/sprites/entities/enemy/revenant/')).toBe('enemy_revenant_');
-    expect(enemyAnimPrefix('/sprites/entities/enemy/shambler/')).toBe('enemy_shambler_');
+    expect(enemyAnimPrefix('/sprites/characters/enemy/bloater/')).toBe('enemy_bloater_');
+    expect(enemyAnimPrefix('/sprites/characters/enemy/revenant/')).toBe('enemy_revenant_');
+    expect(enemyAnimPrefix('/sprites/characters/enemy/shambler/')).toBe('enemy_shambler_');
   });
 
   it('gives each distinct enemy sprite folder its own prefix', () => {

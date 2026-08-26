@@ -9,7 +9,7 @@ runtime — the game only ever reads the committed JSON these scripts produce.
 # Install dependencies (pngjs, for the minimap)
 npm install
 
-# Generate the 10 overworld maps (deletes the old overworld_*.json first)
+# Generate the 10 overworld maps (deletes the old generated map files first)
 node generate-maps.mjs
 
 # Check the ground invariants, reachability, and that the player can't leave the map
@@ -189,7 +189,7 @@ some geometry slipped past the thickness rule.
 ## Structures: the perimeter, buildings and wall compounds
 
 All three are drawn from **nine-slice object sheets** in
-`src/assets/sprites/tiles/objects/` (`walls.json`, `building-and-door.json`). Those are
+`src/assets/sprites/tiles/objects/` (`outdoor-walls.json`, `building-and-door.json`). Those are
 self-describing — they carry their own per-tile collider boxes and walk-behind flags — so
 they need no `tilesets.json` entry, only a name in the map's `tilesets` array.
 
@@ -248,7 +248,7 @@ which of the two 3/4-view faces the run should show.
 
 ### The wall sheet is a 4x4 autotile, not a nine-slice
 
-`walls.json` has 13 pieces, and each addition past the original nine fixed a specific visible
+`outdoor-walls.json` has 13 pieces, and each addition past the original nine fixed a specific visible
 defect. Worth knowing before editing either the art or `resolveWallGids`:
 
 - **Handedness.** Every left-handed piece draws its cream stroke at x9-11 and every

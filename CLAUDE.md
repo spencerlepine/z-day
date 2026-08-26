@@ -810,7 +810,7 @@ unmodified enemy code. `EnemyType.BRUTE` is the first one.
 - **At most one boss per map.** The card, the music override and `EnemySystem.getBoss()` all
   assume a single occupant.
 - **Placement must be authored in the generator, never in a map JSON.** The generator deletes and
-  rewrites every `overworld_*` / `room_*` file, so a hand-typed `boss` field is lost on the next
+  rewrites every generated map file, so a hand-typed `boss` field is lost on the next
   run. `CONFIG.bosses` gives an offset from the map's spawn point; the generator searches outward
   for a valid tile and `verify-maps.mjs` asserts the boss's box is clear of colliders.
 - **Health authority is split, deliberately.** The store wins on spawn, the entity wins for the
@@ -941,17 +941,31 @@ Optional fields: `requiresInventory` (item ID the player must hold), `requiresKe
 
 Maps live in `src/assets/maps/` as `.json` files. Both the overworld chunks and the indoor rooms
 are **generated, not hand-authored** — edit `tools/map-generation/generate-maps.mjs` and
-regenerate rather than editing `overworld_*.json` or `room_*.json` by hand, or your change is lost
+regenerate rather than editing `*_overworld.json` or `*_room.json` by hand, or your change is lost
 on the next run (the generator deletes both patterns before writing).
 
-**Naming convention:** `overworld_N` for world chunks, `room_N_i` for an interior off chunk N, and
-`room_N_i_j` for a room nested behind that one.
+**Naming convention: the id states the map's place in the world tree, so a plain listing of
+`src/assets/maps/` sorts into that tree** instead of scattering every interior away from its chunk.
+Each segment is a 1-based, zero-padded 3-digit index, and a child's id is its parent's number path
+plus one more segment:
+
+```
+001_overworld          chunk 1
+001-001_room           first interior off chunk 1
+001-002_room           second interior off chunk 1
+001-002-001_room       the back room behind that one
+002_overworld          chunk 2
+```
+
+The three helpers that build these (`overworldMapId`, `childMapId`, `GENERATED_MAP_PATTERN`) sit
+together at the top of `generate-maps.mjs` — because the depth is carried entirely by the id,
+`childMapId` treats a chunk and a nested room identically.
 
 **Minimal map template:**
 
 ```json
 {
-  "id": "overworld_1",
+  "id": "002_overworld",
   "name": "East Fields",
   "globalPosistion": { "x": 40, "y": 30 },
   "width": 40,
@@ -988,7 +1002,7 @@ world map. Collision is a property of the tile ID, not the layer name.
 
 Tile IDs reference the tilesets listed. `spawnX`/`spawnY` are tile coordinates (not pixels).
 `globalPosistion` (typo is the real field name) places the map in world space for the minimap.
-`indoor` is `true` for the `room_*` interiors and `false` for overworld chunks; it keeps a room off
+`indoor` is `true` for the `*_room` interiors and `false` for overworld chunks; it keeps a room off
 the world minimap and opens the map menu in ROOM view. Each interactable `id` must be unique within
 the map — it's used to track open/looted state across sessions.
 
@@ -1017,10 +1031,10 @@ collider can clear when it opens. A door only becomes a map transition once open
 
 | From | To | Where the door sits |
 |---|---|---|
-| `overworld_N` | `overworld_M` | perimeter ring, north arc |
-| `overworld_N` | `room_N_i` | a building's south wall run |
-| `room_N_i` | `room_N_i_j` | the room's north edge row |
-| `room_*` | its parent | the room's north edge row |
+| `001_overworld` | `002_overworld` | perimeter ring, north arc |
+| `001_overworld` | `001-001_room` | a building's south wall run |
+| `001-001_room` | `001-001-001_room` | the room's north edge row |
+| `*_room` | its parent | the room's north edge row |
 
 Nothing in the engine distinguishes them: `TransitionSystem` takes a map id and `MapSystem` fetches
 `/maps/<id>.json`. **A new kind of room needs no runtime support, only a map file.**
@@ -1035,7 +1049,7 @@ that single tile. Walking back out of a room arrives at the parent chunk's spawn
 on the building's doorstep. Fixing it needs a per-door arrival point (an `entryX`/`entryY` on the
 door instance, read where `index.ts` applies `newChunk.spawnX`).
 
-**Doors between maps:** add `"destination": "overworld_2"` to a door interactable entry.
+**Doors between maps:** add `"destination": "002_overworld"` to a door interactable entry.
 
 ---
 
@@ -1072,7 +1086,7 @@ committed field name).
 **Regenerating** — there is no root npm script; the tools live in `tools/map-generation/`:
 ```bash
 cd tools/map-generation
-node generate-maps.mjs   # regenerate the chunks AND the room_* interiors
+node generate-maps.mjs   # regenerate the chunks AND the *_room interiors
 node verify-maps.mjs     # ground-layer invariants, containment, and door-link integrity
 node gen-minimap.mjs     # then rebuild the minimap from them (skips indoor rooms)
 ```

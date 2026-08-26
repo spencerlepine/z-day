@@ -3,7 +3,7 @@
  * World Map Generator for Z-Day — V2 layered ground system.
  *
  * Generates 10 interconnected map chunks with organic circular shapes, scattered
- * across the world like towns rather than a grid, plus the indoor `room_*` maps behind their
+ * across the world like towns rather than a grid, plus the indoor `*_room` maps behind their
  * building doors (see the "Indoor rooms" section).
  *
  * ── Doors face SOUTH, so they need FLOOR BELOW them ─────────────────────────
@@ -40,7 +40,7 @@
  * deliberately no general n-layer blending engine here.
  *
  * Usage: node generate-maps.mjs
- * Output: ../../src/assets/maps/overworld_N.json (10 files)
+ * Output: ../../src/assets/maps/NNN_overworld.json (10 files) plus their NNN-NNN_room.json interiors
  */
 
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
@@ -209,13 +209,119 @@ const WALL = {
 const BUILDING = { ...nineSlice(4161), DOOR: 4170 };
 
 /**
- * Interior floor — the one tile of `walls-palette` (4201-4300) declared so far, at sheet
- * row 6 / column 6. An indoor room is currently a flat field of it with NO wall ring, because
- * the interior wall art does not exist yet; the room is bounded by the map edge instead. Give
- * rooms a real perimeter once that art lands, the same way `resolveWallGids` does outdoors.
+ * Interior floor — `floor_plain_b` of the `indoor-rooms` sheet (4201-4300), at sheet row 6 /
+ * column 6. A room's whole rectangle is filled with it, but ONLY where floor is meant to show:
+ * the perimeter pieces are deliberately part-transparent (a west wall is a 7px stripe with 9px
+ * of nothing beside it), so floor laid under one leaks out past the room's edge.
  */
 const INDOOR_FLOOR_GID = 4256;
-const INDOOR_TILESET = 'walls-palette';
+const INDOOR_TILESET = 'indoor-rooms';
+
+/**
+ * The interior perimeter's eight pieces, from `16x16-indoor-rooms.json`.
+ *
+ * That sheet draws a wall's TOP surface in white and its SOUTH-FACING SIDE in sage, and the two
+ * shapes everything is built from are a 6px horizontal cap band and a 7px vertical stripe. Which
+ * side of its cell a stripe hugs is the handedness: at x9-15 it has floor to its east and so is a
+ * WEST wall, at x0-6 it is an EAST wall. Mixing the two in one run makes the wall jump 9px
+ * mid-length — the same failure `WALLS` documents outdoors.
+ *
+ * Only the north run carries a sage side, and it carries it INSIDE its own cell (cap at y0-5,
+ * face at y6-15), which is what lets a one-cell-thick ring still read as a wall with height. The
+ * south run is a bare cap band: its side would face away from the camera, into the void beyond
+ * the room, so there is nothing to draw. That asymmetry is the art, not an omission.
+ *
+ * The corner pieces are the vertical stripes' own end caps rather than dedicated corner art — a
+ * stripe closed at the top is a north corner, one closed at the bottom is a south corner — which
+ * is why there are eight pieces here and not nine.
+ */
+const INDOOR_WALLS = {
+  CORNER_NW: 4211, RUN_N: 4212, CORNER_NE: 4213,
+  RUN_W: 4221, RUN_E: 4223,
+  CORNER_SW: 4231, RUN_S: 4232, CORNER_SE: 4233,
+
+  // The north run closed on one vertical edge, for where the band STOPS mid-run — either side of a
+  // doorway. Without these the band shows raw sage at its cut end. `_E` closes the east edge.
+  RUN_N_END_E: 4208, RUN_N_END_W: 4228,
+
+  // Shading variants of the two side runs — same 7px stripe, ~70 of 256 pixels different. Rolled
+  // per cell so a long side wall does not read as one extruded strip.
+  RUN_W_ALT: 4265, RUN_E_ALT: 4266,
+};
+
+/**
+ * The INTERIOR wall family — free-standing walls that subdivide a room, as opposed to the ring
+ * around it. Where a perimeter side wall is a 7px stripe, a pier is a FULL-CELL wall, which is what
+ * makes it read as something standing in the room rather than as its boundary.
+ *
+ * A pier is assembled top to bottom and each end has one correct piece. Hanging from a horizontal
+ * band it starts with TEE_FROM_BAND, which replaces the band cell it hangs from. Ending in open
+ * floor it turns to show its side across TWO cells — FACE_START, then FACE_END whose outline at y15
+ * is the wall meeting the floor. Rising from the floor it starts with NORTH_CAP, and meeting the
+ * south wall it ends with SOUTH_TEE, the one band piece whose top row is open so a wall can merge
+ * into it instead of butting against a line.
+ *
+ * WHAT IS NOT HERE, and it bounds what this generator can draw: there is no piece for a band that
+ * turns NORTH, and no equivalent of the outdoor sheet's four `step_*` tiles (see `WALLS`). Every
+ * turn in this family goes south. So a wall can hang down and it can rise to meet the south wall,
+ * but a horizontal interior wall cannot corner into a vertical one, and the perimeter cannot jog
+ * mid-run — both need art that does not exist yet.
+ */
+const INDOOR_PIERS = {
+  TEE_FROM_BAND: 4249,
+  RUN: 4269,
+  NORTH_CAP: 4259,
+  FACE_START: 4279, FACE_END: 4289,
+  SOUTH_TEE: 4277,
+};
+
+/**
+ * A free-standing COLUMN — one tile wide, two tall. HEAD is the sheet's duplicate cap, repurposed so
+ * it can carry a narrow 10x10 collider without changing the pier that shares its pixels; BASE is the
+ * pier's face end, which keeps its whole-cell box. So a column blocks one tile at its foot and lets
+ * the player brush past its head, which is also drawn walk-behind.
+ */
+const INDOOR_COLUMN = { HEAD: 4267, BASE: 4289 };
+
+/**
+ * The pieces that open a passage THROUGH the perimeter, for a mini hallway ending in a doorway
+ * threshold. Two orientations, and the sheet has the jambs for both.
+ *
+ * South wall: the opening's two sides are the jamb pair, each a cap band that drops a stripe down the
+ * side of the gap. West/east wall: the stripe run simply stops above the gap and restarts below it, so
+ * the pieces are the same end caps the ring's corners already use — a stripe closed at the bottom
+ * above, one closed at the top below.
+ */
+const INDOOR_OPENINGS = {
+  SOUTH_JAMB_W: 4285, SOUTH_JAMB_E: 4286,
+
+  // A SIDE opening is framed by HORIZONTAL band pieces, not by the stripe's end caps, and that is the
+  // whole trick to it. Where a corridor punches through, the room's boundary stops being a vertical
+  // stripe for that stretch and becomes a horizontal wall — so the cells above the opening are a band
+  // whose SAGE SIDE hangs down into the corridor, which is what makes you see the wall's thickness
+  // instead of a hole. Below the opening the jamb piece supplies the corridor's lower edge and carries
+  // the stripe back down in one cell.
+  //
+  // ONE cell above, not two. The band holds its cap at y0-5 and its sage at y6-15 inside that single
+  // cell, so one row is already a complete wall showing its side — the same reason every other wall
+  // here is one tile. The sage then meets the corridor floor with no line across it, exactly as the
+  // north perimeter run does. (The reference room stacks a `face_end` under its band to draw that line,
+  // which is a two-cell wall; matching it would break the one-tile rule everywhere else follows.)
+  //
+  // Each is closed on the edge that faces INTO the room, so the band does not spill across the
+  // interior. Below the opening the jamb supplies the corridor's lower edge and carries the stripe back
+  // down, and its stripe column already aligns with the side run above.
+  ABOVE_W: 4208, BELOW_W: 4285,
+  ABOVE_E: 4228, BELOW_E: 4286,
+};
+
+/**
+ * The interior floor. `PLAIN` is the clean tile and `SCUFF` carries a grey wear mark in its upper
+ * left — it is a detail tile, not a second material, so it is sprinkled sparsely rather than
+ * alternated. At anything near half the cells the mark lands in a checker and reads as pattern
+ * instead of wear, which is why `scuffChance` is low.
+ */
+const INDOOR_FLOOR = { PLAIN: INDOOR_FLOOR_GID, SCUFF: 4247 };
 
 /**
  * Sentinel written into the structures layer while the perimeter ring is being
@@ -233,11 +339,35 @@ const HAND_LEFT = 'left';
 const HAND_RIGHT = 'right';
 
 // ─────────────────────────────────────────────────────────────────────────────
+// MAP IDS
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * A map id states its place in the world tree, so a plain listing of `src/assets/maps/`
+ * sorts into that tree instead of scattering every interior away from its chunk:
+ *
+ *   001_overworld          chunk 1
+ *   001-001_room           first interior off chunk 1
+ *   001-002_room           second interior off chunk 1
+ *   001-002-001_room       the back room behind that one
+ *   002_overworld          chunk 2
+ *
+ * Every segment is a 1-based, zero-padded 3-digit index, and a child's id is its parent's
+ * number path plus one more segment. That is what lets `childMapId` treat a chunk and a
+ * nested room identically — the depth is carried entirely by the id, not by the caller.
+ */
+const mapSegment = (index) => String(index + 1).padStart(3, '0');
+const overworldMapId = (index) => `${mapSegment(index)}_overworld`;
+/** The dashed number path of a map id, i.e. everything before the `_<kind>` suffix. */
+const mapNumber = (mapId) => mapId.split('_')[0];
+const childMapId = (parentId, childIndex) => `${mapNumber(parentId)}-${mapSegment(childIndex)}_room`;
+/** Matches every file this generator owns — and therefore deletes before regenerating. */
+const GENERATED_MAP_PATTERN = /^\d{3}(-\d{3})*_(overworld|room)\.json$/;
+
+// ─────────────────────────────────────────────────────────────────────────────
 // CONFIG — tweak these to control generation
 // ─────────────────────────────────────────────────────────────────────────────
 const CONFIG = {
   outputDir: join(GAME_ROOT, 'src', 'assets', 'maps'),
-  mapPrefix: 'overworld',
 
   // Room definitions — positions will be computed by the scatter algorithm
   rooms: [
@@ -456,13 +586,74 @@ const CONFIG = {
 
   // Indoor rooms — the interiors behind building doors.
   //
-  // A room is a flat floor rectangle: no wall ring, no terrain, no perimeter art, because the
-  // interior wall tileset is not built yet. What IS here is the WIRING — a room knows its parent
-  // and can hold a door back to it plus a door deeper in, so the graph of overworld chunk ->
-  // building -> room -> nested room is exercised end to end. Layout comes later and changes
-  // nothing about the links.
+  // A room is a floor rectangle inside a closed wall perimeter, with a door back to its parent and
+  // sometimes one deeper in, so the graph of overworld chunk -> building -> room -> nested room is
+  // exercised end to end. The perimeter is uniform and there is no interior subdivision yet.
   interiors: {
     size: { min: 10, max: 16 },
+
+    // The wall perimeter — see `paintRoomPerimeter` and `INDOOR_WALLS`.
+    perimeter: {
+      // Floor tiles that must survive INSIDE the ring. The ring eats the outermost row and column
+      // on all four sides, so a rolled size of N leaves an N-2 interior — and that interior still
+      // has to hold two doors `doorSpacing` apart on the north run plus a spawn point clear of
+      // them. 6 is that floor with a tile to spare; below it a room can roll small enough that a
+      // door lands on a corner piece, where a wall tile would bury it.
+      minInteriorSpan: 6,
+
+      // EVERY WALL IS ONE TILE. A wall's sage side lives INSIDE its own cell (cap at y0-5, face at
+      // y6-15), so one row is a complete wall with height — stacking extra face rows under it just
+      // makes one enormous slab, which is not what the art is for.
+      //
+      // So the perimeter carries no depth variation, and there is deliberately none to add: the only
+      // variation the ring can take is the per-cell shading roll on its side runs. A JOGGED
+      // perimeter would need a band that turns north and the equivalent of the outdoor sheet's four
+      // `step_*` pieces, and this sheet has neither — see `INDOOR_PIERS`. Room-to-room variety comes
+      // from the interior layout below instead.
+      sideRunAltChance: 0.5,
+    },
+
+    // INTERIOR LAYOUT — a hallway and the rooms either side of it.
+    //
+    // Built entirely from vertical PIERS, which is the one interior structure this sheet can express
+    // cleanly and is exactly what the reference room does: a full-height wall broken by a gap, so
+    // the two sides stay connected through it. Two piers give a corridor down the middle with a room
+    // on each side; one gives a single partition.
+    layout: {
+      // Rooms narrow enough that a corridor plus a room either side would leave slivers get one
+      // partition instead. Two piers need: floor, pier, corridor, pier, floor.
+      minWidthForHallway: 13,
+      corridorWidth: { min: 2, max: 3 },
+      // Floor columns that must survive between a pier and the side wall, so a partition never
+      // fences off a one-tile-wide strip.
+      minSideRoomWidth: 3,
+      // The passage through a pier. 2 is comfortable for a 12px-wide player; 1 would be a gap the
+      // width of a single tile with wall either side, which snags.
+      gapSize: { min: 2, max: 3 },
+      // Rows the partitioned side room may be deep. Kept shallow so it reads as a room off the main
+      // floor rather than as the room being halved — see `paintSideRoom`.
+      sideRoomDepth: { min: 2, max: 3 },
+    },
+
+    // Free-standing columns — see `paintColumns`.
+    columns: {
+      count: { min: 0, max: 3 },
+      // Open floor tiles that must surround a column on every side. 1 rather than 0 because a column
+      // flush against a wall reads as a lump in it, and 1 rather than 2 because at 2 a typical room
+      // has almost no qualifying cell left. Also what guarantees two columns are never adjacent, so
+      // no pair can fence off a strip between them.
+      clearance: 1,
+    },
+
+    // The DOORWAY threshold — the floor tile at the mouth of a passage through the perimeter, which is
+    // how a room links to the one deeper in. It replaces what used to be a second south-facing door on
+    // row 0: a threshold has no facing, so the passage can leave through the south wall OR either side
+    // wall, and an east-west corridor can lead somewhere. See `openPerimeterPassage`.
+    doorwayType: 'doorway',
+
+    // Floor detail. 12% puts a wear mark on roughly one tile in eight, which reads as scattered
+    // scuffing; at half the cells the marks land in a checker and read as a pattern instead.
+    scuffChance: 0.12,
     // Total rooms across the whole world, counting nested ones. Building doors left over once it
     // is spent are sealed back up — see `attachBuildingInteriors`.
     maxTotal: 12,
@@ -484,11 +675,11 @@ const CONFIG = {
   },
 
   // ───────────────────────────────────────────────────────────────────────────
-  // BOSSES — authored placements, keyed by chunk index (`overworld_<index>`).
+  // BOSSES — authored placements, keyed by chunk index (0-based; chunk 0 is `001_overworld`).
   //
   // A boss is hand-assigned, not rolled: at most one per map, on a chosen tile, and it must
   // live HERE rather than in the map JSON, because the generator deletes and rewrites every
-  // `overworld_*` / `room_*` file. Editing a placement into a generated file loses it on the
+  // generated map file. Editing a placement into a generated file loses it on the
   // next run — this config is the only durable home for one.
   //
   // `type` is an `EnemyType` whose definition carries a `boss` block (see EnemyTypes.ts).
@@ -2904,10 +3095,10 @@ function placeConnectionDoor(interactables, structureLayer, overlayLayer, width,
 // The map graph has three kinds of edge, and all of them are the same mechanism — a door
 // interactable carrying a `destination` map id:
 //
-//   overworld_N  ->  overworld_M    perimeter door, punched through the ring's north arc
-//   overworld_N  ->  room_N_i       building door, in a building's south wall run
-//   room_N_i     ->  room_N_i_j     a door deeper in
-//   room_*       ->  its parent     the door back out
+//   001_overworld      ->  002_overworld      perimeter door, punched through the ring's north arc
+//   001_overworld      ->  001-001_room       building door, in a building's south wall run
+//   001-001_room       ->  001-001-001_room   a door deeper in
+//   <any>_room         ->  its parent         the door back out
 //
 // Nothing in the engine distinguishes them: `TransitionSystem` takes a map id, and MapSystem
 // fetches `/maps/<id>.json`. So a room needs no new runtime support — only a map file.
@@ -2941,7 +3132,7 @@ function attachBuildingInteriors(interactables, structureLayer, width, doorCells
     }
     budget.remaining--;
 
-    const destId = `room_${roomIdx}_${specs.length}`;
+    const destId = childMapId(mapId, specs.length);
     interactables.push({
       id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
       type: CONFIG.interiors.doorType,
@@ -2967,36 +3158,376 @@ function attachBuildingInteriors(interactables, structureLayer, width, doorCells
 }
 
 /**
- * Builds one interior room: a flat floor with a door back to its parent and, sometimes, a door
- * deeper in.
+ * Draws a room: a one-tile wall ring, the floor inside it, and a pier layout subdividing that floor.
  *
- * The floor goes on GROUND_BASE, the bottom-most layer, because that is what it is — the ground.
- * The other four layers are emitted empty to honour the five-layer contract (`MapLayerName` in
- * MapSystem.ts), not because anything is expected to fill them yet.
+ * EVERY WALL IS ONE TILE. The north run's sage side sits inside its own cell, so a single row is a
+ * complete wall with visible height; there is no stacking, and the ring is exactly the outermost row
+ * and column on each side.
  *
- * Both doors sit on the room's NORTH edge row — row 0 — because a door needs walkable floor
- * DIRECTLY BELOW it for the player to stand on and face it, exactly as outdoors
- * (see `doorwayRingCells`). Row 0 has the room's own floor below it; the bottom row has nothing,
- * so a door there would present its face to the void.
+ * FLOOR IS LAID ONLY WHERE IT SHOULD SHOW, which is the one thing this differs from outdoors on. A
+ * chunk fills `ground-base` under everything, margin included, so a transparent gap is impossible.
+ * Here the ring's pieces are deliberately PART-transparent — a side run is a 7px stripe with 9px of
+ * nothing beside it, the south run a 6px band with 10px of nothing below it — so floor laid under one
+ * shows through that gap and draws interior floor OUTSIDE the room. The floor is therefore the
+ * interior rectangle plus each doorway cell, and nothing else.
  *
- * A room has no wall ring yet, so row 0 is currently plain floor and the doors read as standing
- * on it. They are placed as IF the north wall were already there, so that when the interior wall
- * art lands and row 0 becomes a real wall, every existing room's doors are already in it and
- * nothing needs moving.
+ * `doorXs` are columns on row 0 left empty on `structures`. A door draws its own sprite and owns a
+ * dynamic collider that clears when it opens, so a tile on its cell would both hide it and block the
+ * doorway permanently. `checkDoorOrientation` in verify-maps.mjs asserts this on rooms.
+ */
+function paintRoomPerimeter(baseLayer, structureLayer, width, height, doorXs) {
+  const { perimeter, scuffChance } = CONFIG.interiors;
+  const doorSet = new Set(doorXs);
+  const wall = (x, y, gid) => { structureLayer[y * width + x] = gid; };
+  const last = { x: width - 1, y: height - 1 };
+
+  // Corners first, so no run can overwrite one.
+  wall(0, 0, INDOOR_WALLS.CORNER_NW);
+  wall(last.x, 0, INDOOR_WALLS.CORNER_NE);
+  wall(0, last.y, INDOOR_WALLS.CORNER_SW);
+  wall(last.x, last.y, INDOOR_WALLS.CORNER_SE);
+
+  for (let y = 1; y < last.y; y++) {
+    const alt = rng() < perimeter.sideRunAltChance;
+    wall(0, y, alt ? INDOOR_WALLS.RUN_W_ALT : INDOOR_WALLS.RUN_W);
+    wall(last.x, y, alt ? INDOOR_WALLS.RUN_E_ALT : INDOOR_WALLS.RUN_E);
+  }
+
+  for (let x = 1; x < last.x; x++) {
+    wall(x, last.y, INDOOR_WALLS.RUN_S);
+    if (doorSet.has(x)) continue;
+    // A cell beside a doorway needs the band closed on that edge, or the run shows raw sage where it
+    // was cut. A neighbour that is a corner closes the band itself, so only doorways matter here.
+    const cutE = doorSet.has(x + 1);
+    const cutW = doorSet.has(x - 1);
+    wall(x, 0, cutE ? INDOOR_WALLS.RUN_N_END_E : cutW ? INDOOR_WALLS.RUN_N_END_W : INDOOR_WALLS.RUN_N);
+  }
+
+  for (let y = 1; y < last.y; y++) {
+    for (let x = 1; x < last.x; x++) {
+      baseLayer[y * width + x] = rng() < scuffChance ? INDOOR_FLOOR.SCUFF : INDOOR_FLOOR.PLAIN;
+    }
+  }
+  // A doorway is a hole in the north run, so it needs its own floor to stand on.
+  for (const x of doorSet) baseLayer[x] = INDOOR_FLOOR.PLAIN;
+}
+
+/**
+ * Subdivides a room's floor with vertical piers — two for a corridor with a room either side, one for
+ * a plain partition — each broken by a gap so every region stays reachable.
+ *
+ * A pier is the only interior structure this sheet can draw without inventing art (see
+ * `INDOOR_PIERS`), and it is what the reference room uses. Each one runs the full height of the room
+ * in two segments: the upper hangs off the north wall and ends in open floor showing its side, the
+ * lower rises from the south wall. The gap between them is the doorway, and because it is a GAP
+ * rather than a door interactable it needs no wiring and can never be locked shut.
+ *
+ * A pier column may never be a door column: the pier would occupy the cell directly below the door,
+ * which is the tile the player has to stand on to face it.
+ */
+function paintRoomInterior(baseLayer, structureLayer, width, height, doorXs) {
+  const { layout } = CONFIG.interiors;
+  const doorSet = new Set(doorXs);
+  const wall = (x, y, gid) => { structureLayer[y * width + x] = gid; };
+
+  const columns = pierColumns(width, doorSet);
+  for (const x of columns) {
+    // Split the height into upper segment, gap, lower segment. The upper needs 3 rows minimum (the
+    // tee it hangs from, then the two cells its side face takes) and the lower needs 2 (a cap and the
+    // tee into the south wall), so the gap is placed inside what is left.
+    const gap = randInt(layout.gapSize.min, layout.gapSize.max);
+    const slack = height - 3 - gap - 2;
+    if (slack < 0) continue;
+    const upperEnd = 2 + randInt(0, slack);      // last row of the upper segment
+    const lowerStart = upperEnd + gap + 1;       // first row of the lower segment
+
+    wall(x, 0, INDOOR_PIERS.TEE_FROM_BAND);
+    for (let y = 1; y < upperEnd - 1; y++) wall(x, y, INDOOR_PIERS.RUN);
+    wall(x, upperEnd - 1, INDOOR_PIERS.FACE_START);
+    wall(x, upperEnd, INDOOR_PIERS.FACE_END);
+
+    wall(x, lowerStart, INDOOR_PIERS.NORTH_CAP);
+    for (let y = lowerStart + 1; y < height - 1; y++) wall(x, y, INDOOR_PIERS.RUN);
+    wall(x, height - 1, INDOOR_PIERS.SOUTH_TEE);
+  }
+
+  if (columns.length) paintSideRoom(structureLayer, width, height, columns[0], doorSet);
+  return columns;
+}
+
+/**
+ * Partitions off a small room in the region west of the first pier, using one horizontal wall segment.
+ *
+ * The segment runs east from the west wall and STOPS SHORT of the pier, and that shortfall is the
+ * room's doorway. Leaving a gap rather than meeting the pier is not a shortcut — it is the only way
+ * this is expressible. A horizontal wall cornering into a vertical one needs a band that turns north,
+ * and the sheet has none (see `INDOOR_PIERS`), so a wall that ran all the way to the pier would have
+ * to fake its junction. The gap sidesteps that and doubles as the way in.
+ *
+ * Its west end needs no cap: the west wall's own stripe carries an outline down x15, which is the same
+ * thing that joins the perimeter's north run to the corner.
+ */
+function paintSideRoom(structureLayer, width, height, pierX, doorSet) {
+  const { layout } = CONFIG.interiors;
+  const doorway = randInt(layout.gapSize.min, layout.gapSize.max);
+  // Last column of the wall. Everything from here to the pier is the doorway.
+  const endX = pierX - doorway - 1;
+  if (endX < 2) return;
+
+  // Row 1 would sit directly under the north wall and could seal a doorway's approach tile, so the
+  // partition starts at row 2. Kept in the top few rows so the room it encloses reads as a side room
+  // rather than as the room being cut in half.
+  const maxRow = Math.min(height - 4, 2 + layout.sideRoomDepth.max - 1);
+  if (maxRow < 2) return;
+  const row = randInt(2, maxRow);
+  for (let x = 1; x <= endX; x++) {
+    if (doorSet.has(x) && row === 1) return;
+    structureLayer[row * width + x] = x === endX ? INDOOR_WALLS.RUN_N_END_E : INDOOR_WALLS.RUN_N;
+  }
+}
+
+/**
+ * Picks the pier columns: two `corridorWidth` apart when the room is wide enough for a corridor plus
+ * a room on each side, otherwise one near the middle. Door columns are excluded, and
+ * `minSideRoomWidth` keeps a pier off the side walls so it can never fence off a one-tile strip.
+ */
+function pierColumns(width, doorSet) {
+  const { layout } = CONFIG.interiors;
+  const lo = layout.minSideRoomWidth;
+  const hi = width - 1 - layout.minSideRoomWidth;
+  // A pier may not sit ON a door column — it would occupy the tile the player stands on to face the
+  // door — nor NEXT to one. The tee a pier hangs from carries white to both its cell edges with no
+  // outline, so beside a doorway it leaves the cap band's cut edge raw instead of closed.
+  const usable = (x) => x >= lo && x <= hi
+    && !doorSet.has(x) && !doorSet.has(x - 1) && !doorSet.has(x + 1);
+
+  if (width >= layout.minWidthForHallway) {
+    const corridor = randInt(layout.corridorWidth.min, layout.corridorWidth.max);
+    // Every left-hand column whose partner across the corridor is also usable.
+    const starts = [];
+    for (let x = lo; x <= hi; x++) if (usable(x) && usable(x + corridor + 1)) starts.push(x);
+    if (starts.length) {
+      const left = starts[randInt(0, starts.length - 1)];
+      return [left, left + corridor + 1];
+    }
+  }
+  const singles = [];
+  for (let x = lo; x <= hi; x++) if (usable(x)) singles.push(x);
+  return singles.length ? [singles[Math.floor(singles.length / 2)]] : [];
+}
+
+/**
+ * Scatters free-standing columns across the open floor.
+ *
+ * A column is two cells — `INDOOR_COLUMN.HEAD` over `BASE` — so it needs a clear cell and a clear cell
+ * below it, and it must not touch anything already standing. `clearance` is what keeps one off a wall
+ * or a pier: a column flush against a wall reads as a lump in it rather than as a pillar, and a column
+ * one tile from a wall leaves a slot too narrow for a 12px player to enter, which is worse than either.
+ *
+ * Only the base blocks a whole tile; the head takes a narrow box and is walk-behind. Columns are never
+ * placed adjacent to each other, so no pair can fence off a strip between them — which is what keeps
+ * this from ever stranding floor. The reachability assertion in `generateInteriorRoom` is the backstop.
+ */
+function paintColumns(baseLayer, structureLayer, width, height) {
+  const { columns } = CONFIG.interiors;
+  const occupied = new Set();
+  const free = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1
+    && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0;
+
+  // A cell qualifies only if it and everything within `clearance` of it — plus the cell its base will
+  // take — is open floor and unclaimed.
+  const usable = (x, y) => {
+    if (!free(x, y) || !free(x, y + 1)) return false;
+    for (let dy = -columns.clearance; dy <= columns.clearance + 1; dy++) {
+      for (let dx = -columns.clearance; dx <= columns.clearance; dx++) {
+        if (!free(x + dx, y + dy) || occupied.has(`${x + dx},${y + dy}`)) return false;
+      }
+    }
+    return true;
+  };
+
+  const spots = [];
+  for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) if (usable(x, y)) spots.push({ x, y });
+
+  const wanted = randInt(columns.count.min, columns.count.max);
+  let placed = 0;
+  while (placed < wanted && spots.length > 0) {
+    const pick = spots.splice(randInt(0, spots.length - 1), 1)[0];
+    if (!usable(pick.x, pick.y)) continue;
+    structureLayer[pick.y * width + pick.x] = INDOOR_COLUMN.HEAD;
+    structureLayer[(pick.y + 1) * width + pick.x] = INDOOR_COLUMN.BASE;
+    for (let dy = -columns.clearance; dy <= columns.clearance + 1; dy++) {
+      for (let dx = -columns.clearance; dx <= columns.clearance; dx++) occupied.add(`${pick.x + dx},${pick.y + dy}`);
+    }
+    placed++;
+  }
+  return placed;
+}
+
+/**
+ * Opens a one-tile passage through the perimeter and returns the floor cell at its mouth, for a
+ * DOORWAY threshold to sit on. Returns null if no orientation fits.
+ *
+ * The threshold is the last floor tile before the map ends, so the passage reads as a corridor leading
+ * out of the room into somewhere not drawn. Which is the point of a threshold over a door: it has no
+ * facing, so the player can walk onto it heading south OR heading west, and an east-west corridor can
+ * lead somewhere at all — a south-facing door sprite could never sit at the end of one.
+ *
+ * Both orientations reuse pieces the ring already uses. The south opening takes the jamb pair. The side
+ * opening just stops the stripe run above the gap and restarts it below, with the same end caps the
+ * corners are made of.
+ */
+function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, pierCols) {
+  const doorSet = new Set(doorXs);
+  const piers = new Set(pierCols);
+  const wall = (x, y, gid) => { structureLayer[y * width + x] = gid; };
+  const last = { x: width - 1, y: height - 1 };
+
+  // SOUTH: needs a column clear of the corners, of every door column (their approach tiles are on the
+  // opposite side of the room but the jambs would land on a neighbouring pier), and of the piers, whose
+  // SOUTH_TEE already occupies the south wall where they meet it.
+  const southCols = [];
+  for (let x = 2; x <= last.x - 2; x++) {
+    if (doorSet.has(x) || piers.has(x) || piers.has(x - 1) || piers.has(x + 1)) continue;
+    southCols.push(x);
+  }
+
+  // SIDE: the opening needs one cell of wall above it and one below, so it cannot sit against either
+  // corner. West or east, chosen by coin flip.
+  const sideRows = [];
+  for (let y = 2; y <= last.y - 2; y++) sideRows.push(y);
+
+  const wantSouth = southCols.length > 0 && (sideRows.length === 0 || rng() < 0.5);
+  if (wantSouth) {
+    const x = southCols[randInt(0, southCols.length - 1)];
+    wall(x, last.y, 0);
+    wall(x - 1, last.y, INDOOR_OPENINGS.SOUTH_JAMB_W);
+    wall(x + 1, last.y, INDOOR_OPENINGS.SOUTH_JAMB_E);
+    baseLayer[last.y * width + x] = INDOOR_FLOOR.PLAIN;
+    return { x, y: last.y };
+  }
+  if (sideRows.length === 0) return null;
+
+  const y = sideRows[randInt(0, sideRows.length - 1)];
+  const west = rng() < 0.5;
+  const x = west ? 0 : last.x;
+  wall(x, y, 0);
+  wall(x, y - 1, west ? INDOOR_OPENINGS.ABOVE_W : INDOOR_OPENINGS.ABOVE_E);
+  wall(x, y + 1, west ? INDOOR_OPENINGS.BELOW_W : INDOOR_OPENINGS.BELOW_E);
+  baseLayer[y * width + x] = INDOOR_FLOOR.PLAIN;
+  return { x, y };
+}
+/**
+ * Finds a spawn tile by spiralling out from the room's middle to the nearest cell that has floor and
+ * nothing on `structures`. Read off the painted layers rather than computed, because a pier can land
+ * on the midpoint and a spawn inside a collider wedges the player.
+ */
+function findRoomSpawn(baseLayer, structureLayer, width, height, mapId) {
+  const clear = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1
+    && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0;
+  const cx = Math.floor(width / 2);
+  const cy = Math.floor(height / 2);
+
+  for (let r = 0; r < Math.max(width, height); r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (clear(cx + dx, cy + dy)) return { x: cx + dx, y: cy + dy };
+      }
+    }
+  }
+  throw new Error(`${mapId}: no clear floor tile to spawn on — the interior layout filled the room.`);
+}
+
+/**
+ * Asserts every floor tile is reachable from the spawn, and every door has a reachable tile below it.
+ *
+ * A room's own generator is the only thing that checks this: verify-maps.mjs flood-fills overworld
+ * chunks only. Conservative in the same way it is — any non-zero `structures` cell counts as blocking,
+ * even the part-cell ring pieces — so it over-reports rather than letting a stranded region through.
+ */
+function assertRoomConnected(baseLayer, structureLayer, width, height, spawnX, spawnY, interactables, mapId) {
+  const open = (i) => baseLayer[i] !== 0 && structureLayer[i] === 0;
+  const seen = new Uint8Array(width * height);
+  const queue = [spawnY * width + spawnX];
+  seen[queue[0]] = 1;
+
+  for (let qi = 0; qi < queue.length; qi++) {
+    const i = queue[qi];
+    const x = i % width;
+    const y = (i - x) / width;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const ni = ny * width + nx;
+      if (seen[ni] || !open(ni)) continue;
+      seen[ni] = 1;
+      queue.push(ni);
+    }
+  }
+
+  const stranded = [];
+  for (let i = 0; i < width * height; i++) if (open(i) && !seen[i]) stranded.push(i);
+  if (stranded.length > 0) {
+    const x = stranded[0] % width;
+    throw new Error(`${mapId}: ${stranded.length} floor tile(s) are cut off from the spawn, e.g. `
+      + `(${x}, ${(stranded[0] - x) / width}). A pier gap is not lining up.`);
+  }
+
+  // A door SPRITE faces south, so it is used from the tile below it and that is the tile that has to be
+  // reachable. A THRESHOLD has no facing and is walked onto directly, so for one the cell that matters
+  // is its own — and its own cell is floor, which the fill above already walked.
+  for (const door of interactables) {
+    if (!door.destination) continue;
+    const threshold = door.type === CONFIG.interiors.doorwayType;
+    const target = threshold ? door.y * width + door.x : (door.y + 1) * width + door.x;
+    if (!seen[target]) {
+      throw new Error(`${mapId}: ${threshold ? 'threshold' : 'door'} ${door.id} at (${door.x}, `
+        + `${door.y}) cannot be reached from the spawn.`);
+    }
+  }
+}
+/**
+ * Builds one interior room: a floor rectangle inside a closed wall perimeter, with a door back to
+ * its parent and, sometimes, a door deeper in.
+ *
+ * The floor goes on GROUND_BASE and the walls on STRUCTURES, both written by
+ * `paintRoomPerimeter`. The other three layers are emitted empty to honour the five-layer contract
+ * (`MapLayerName` in MapSystem.ts), not because anything is expected to fill them yet.
+ *
+ * Both doors sit on the room's NORTH edge row — row 0, which is the perimeter's north run —
+ * because a door needs walkable floor DIRECTLY BELOW it for the player to stand on and face it,
+ * exactly as outdoors (see `doorwayRingCells`). Row 1 is interior floor; the bottom row is the
+ * south wall, so a door there would present its face to the void.
+ *
+ * The doors are chosen BEFORE the perimeter is painted and their columns handed to the painter to
+ * skip, which is what keeps the north run from burying them. They sit between columns 1 and
+ * width-2, so a door can never land on a corner piece.
  *
  * Returns the map plus the specs for any deeper room it just linked to.
  */
 function generateInteriorRoom(spec, budget) {
-  const { size, nestedChance, maxDepth, doorType, doorSpacing } = CONFIG.interiors;
-  const width = randInt(size.min, size.max);
-  const height = randInt(size.min, size.max);
+  const { size, nestedChance, maxDepth, doorType, doorSpacing, perimeter } = CONFIG.interiors;
+  // The ring eats the outermost row and column on every side, so a rolled size is floor PLUS wall.
+  // Raise a small roll rather than let the interior shrink below what the doors need. Height needs
+  // more headroom than width, because the north wall can be several rows deep and eats them off the
+  // top — so it is bounded by the deepest that wall can get plus the floor rows that must survive.
+  const minWidth = perimeter.minInteriorSpan + 2;
+  // Height is bounded by what a pier needs to split into two segments with a gap between them: three
+  // rows for the upper, two for the lower, and the widest gap on top of that.
+  const minHeight = Math.max(minWidth, 3 + CONFIG.interiors.layout.gapSize.max + 2);
+  const width = Math.max(minWidth, randInt(size.min, size.max));
+  const height = Math.max(minHeight, randInt(size.min, size.max));
 
-  const baseLayer = createLayer(width, height, INDOOR_FLOOR_GID);
+  // Both start empty: `paintRoomPerimeter` lays the floor as well as the walls, because which cells
+  // may carry floor depends on where the part-transparent wall pieces land.
+  const baseLayer = createLayer(width, height, 0);
   const interactables = [];
   const idCounter = [1];
   const childSpecs = [];
 
-  // Row 0 is the (future) north wall. Floor below it is what makes the door usable.
+  // Row 0 is the north wall run. Floor below it is what makes the door usable.
   const doorY = 0;
   const centerX = Math.floor(width / 2);
 
@@ -3010,28 +3541,60 @@ function generateInteriorRoom(spec, budget) {
     destination: spec.parentId,
   });
 
-  // A door deeper in, budget and depth permitting.
-  const nestedX = Math.min(width - 2, exitX + doorSpacing);
-  if (spec.depth < maxDepth && budget.remaining > 0 && nestedX > exitX && rng() < nestedChance) {
+  // Is there a room deeper in? Decided BEFORE anything is painted, because the passage to it is cut
+  // through the perimeter and the walls have to be drawn around it.
+  const wantsChild = spec.depth < maxDepth && budget.remaining > 0 && rng() < nestedChance;
+  let childId = null;
+  if (wantsChild) {
     budget.remaining--;
-    const childId = `${spec.id}_0`;
-    interactables.push({
-      id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
-      type: doorType,
-      x: nestedX,
-      y: doorY,
-      destination: childId,
-    });
-    childSpecs.push({
-      id: childId,
-      parentId: spec.id,
-      depth: spec.depth + 1,
-      difficulty: spec.difficulty,
-      name: `${spec.name} — Back Room`,
-      globalX: spec.globalX,
-      globalY: spec.globalY,
-    });
+    childId = childMapId(spec.id, 0);
   }
+
+  // Painted last, so every door column on row 0 is known and can be left open.
+  const structureLayer = createLayer(width, height, 0);
+  const doorXs = interactables.map((it) => it.x);
+  paintRoomPerimeter(baseLayer, structureLayer, width, height, doorXs);
+  const pierCols = paintRoomInterior(baseLayer, structureLayer, width, height, doorXs);
+  paintColumns(baseLayer, structureLayer, width, height);
+
+  // The room deeper in is reached through a passage cut in the perimeter, with a DOORWAY threshold on
+  // the floor tile at its mouth. A threshold rather than a second south-facing door, so the passage can
+  // leave through a side wall as readily as through the south one.
+  if (childId) {
+    const mouth = openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, pierCols);
+    if (mouth) {
+      interactables.push({
+        id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
+        type: CONFIG.interiors.doorwayType,
+        x: mouth.x,
+        y: mouth.y,
+        destination: childId,
+      });
+      childSpecs.push({
+        id: childId,
+        parentId: spec.id,
+        depth: spec.depth + 1,
+        difficulty: spec.difficulty,
+        name: `${spec.name} — Back Room`,
+        globalX: spec.globalX,
+        globalY: spec.globalY,
+      });
+    } else {
+      // No orientation fitted, so the child is never generated — hand its budget back rather than
+      // leaving a threshold pointing at a map that will not exist.
+      budget.remaining++;
+    }
+  }
+
+  // The spawn is READ BACK off the painted layers rather than computed as the room's midpoint,
+  // because a pier can land on that midpoint. Walk out from the middle to the nearest clear floor.
+  const { x: spawnX, y: spawnY } = findRoomSpawn(baseLayer, structureLayer, width, height, spec.id);
+
+  // Reachability is an invariant, and nothing downstream checks it for a room: verify-maps.mjs runs
+  // its flood fill on overworld chunks only. So the room asserts it here — every floor tile reachable
+  // from the spawn, and every door approachable from it — which is what stops a pier gap that failed
+  // to line up from shipping as a sealed-off half of a room.
+  assertRoomConnected(baseLayer, structureLayer, width, height, spawnX, spawnY, interactables, spec.id);
 
   const map = {
     id: spec.id,
@@ -3045,16 +3608,15 @@ function generateInteriorRoom(spec, budget) {
     // MapView.ROOM and refuses to escalate to WORLD view, and gen-minimap.mjs skips it, so a
     // room never appears as a green square on the world map.
     indoor: true,
-    // Spawn in the middle, clear of the door row.
-    spawnX: centerX,
-    spawnY: Math.floor(height / 2),
+    spawnX,
+    spawnY,
     tilesets: [INDOOR_TILESET],
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
       { name: LayerName.GROUND_OVERLAY, data: createLayer(width, height, 0) },
       { name: LayerName.GROUND_DECOR, data: createLayer(width, height, 0) },
       { name: LayerName.OBJECTS, data: createLayer(width, height, 0) },
-      { name: LayerName.STRUCTURES, data: createLayer(width, height, 0) },
+      { name: LayerName.STRUCTURES, data: structureLayer },
     ],
     interactables,
     // TODO-HUMAN-ADD-SFX: reusing the outdoor night bed until an interior ambience exists.
@@ -3071,7 +3633,7 @@ function generateInteriorRoom(spec, budget) {
 
 function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget) {
   const { width, height, difficulty, name, globalX, globalY } = roomConfig;
-  const mapId = `${CONFIG.mapPrefix}_${roomIdx}`;
+  const mapId = overworldMapId(roomIdx);
 
   const baseLayer = createLayer(width, height, 0);
   const overlayLayer = createLayer(width, height, 0);
@@ -3118,7 +3680,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   for (const [a, b] of myConnections) {
     const neighborIdx = a === roomIdx ? b : a;
     const neighbor = allRooms[neighborIdx];
-    const destId = `${CONFIG.mapPrefix}_${neighborIdx}`;
+    const destId = overworldMapId(neighborIdx);
     const ok = placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height,
       roomConfig, neighbor, destId, mapId, idCounter, doorArc, placedDoors);
     if (!ok) {
@@ -3339,7 +3901,7 @@ function placeBoss(mapId, roomIdx, spawnX, spawnY, isValidSpawn) {
 // and ids depend on where buildings land, so a stale room from a previous seed would linger as an
 // orphan that no door points at.
 readdirSync(CONFIG.outputDir)
-  .filter((f) => /^overworld_\d+\.json$/.test(f) || /^room_[\d_]+\.json$/.test(f))
+  .filter((f) => GENERATED_MAP_PATTERN.test(f))
   .forEach((f) => rmSync(join(CONFIG.outputDir, f)));
 
 console.log(`Generating ${CONFIG.rooms.length} maps...`);

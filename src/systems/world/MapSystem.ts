@@ -107,7 +107,7 @@ export interface MapChunk {
   tileSize: number;
   difficulty?: Difficulty;
   /**
-   * Interior room rather than an overworld chunk — the `room_*` maps behind a building door.
+   * Interior room rather than an overworld chunk — the `*_room` maps behind a building door.
    *
    * MapOverlay must gate its zoom-out on this: an indoor map opens in MapView.ROOM and the ATTACK
    * press must NOT escalate to MapView.WORLD, with the "Zoom In" hint suppressed. A room has no
@@ -144,7 +144,7 @@ export interface MapChunk {
  * this says which room it headlines.
  *
  * **It must be emitted by `tools/map-generation/generate-maps.mjs`, not typed into a map
- * JSON.** The generator deletes and rewrites every `overworld_*` and `room_*` file, so a
+ * JSON.** The generator deletes and rewrites every generated map file, so a
  * hand-edited placement is lost on the next run.
  */
 export interface MapBoss {

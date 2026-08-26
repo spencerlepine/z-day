@@ -235,8 +235,8 @@ export function freshDefaultState() {
     onScreenControls: OnScreenControlsMode.AUTO,
     health: PLAYER_STATS.health,
     maxHealth: PLAYER_STATS.health,
-    currentMap: 'overworld_0', // TODO-DEV-TESTING
-    playerPosition: { x: 576, y: 496 }, // spawnX:36 * 16, spawnY:31 * 16 from overworld_0.json
+    currentMap: '001_overworld', // TODO-DEV-TESTING
+    playerPosition: { x: 576, y: 496 }, // spawnX:36 * 16, spawnY:31 * 16 from 001_overworld.json
     inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
     equippedSlots: [...DEV_INITIAL_EQUIPPED],
     activeSlotIndex: 0,

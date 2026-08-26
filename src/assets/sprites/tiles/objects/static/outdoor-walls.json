@@ -1,7 +1,7 @@
 {
   "name": "walls",
   "description": "Wall autotile \u2014 a nine-slice ring (rows 0-2) PLUS four step pieces (row 3) for turns the nine-slice cannot express.\n\nThe art is handed, and mixing handedness is what breaks a wall: every left-handed piece draws its cream stroke at x9-11 and every right-handed one at x5-7, 4px apart. A rectangle only ever needs one handedness per side, so nine pieces suffice; a stepped ring turns twice per step and needs a matching-handed piece for BOTH turns, which is what row 3 supplies.\n\nColliders follow the art, and the whole sheet is built from exactly TWO boxes. A horizontal band blocks a 6px strip at its base (y10-16) \u2014 which is also what makes it draw behind an entity standing above it. A vertical rail blocks the 5px column it is drawn on (x8-12 left-handed, x4-8 right-handed), full height, because a rail is crossed sideways and a short box would leave a hole between rows. Every corner and step piece is one or both of those, clipped to the columns its own art covers; nothing is full-cell.\n\nSo a band's 6px base is the ONE height in this sheet, north and south alike (walls-1-0 and walls-1-2 are pixel-identical), and it carries unbroken through every corner and step. A piece needs the rail box too only when its arm turns NORTH \u2014 the four pieces where it turns south sit above a vertical run that already seals that column, so they are a base strip and nothing more.",
-  "image": "/sprites/tiles/objects/static/16x16-walls-autotile.png",
+  "image": "/sprites/tiles/objects/static/16x16-outdoor-walls.png",
   "tileWidth": 16,
   "tileHeight": 16,
   "size": {

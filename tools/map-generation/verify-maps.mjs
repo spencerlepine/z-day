@@ -30,6 +30,9 @@ const MATERIAL_FIRSTGID = { grass: 4001, dirt: 4021, gravel: 4041, water: 4061 }
 const TILES_PER_SHEET = 15;
 const GRASS_CENTER_GID = 4007;
 
+/** Overworld chunks only — the `NNN_overworld.json` files, not their `NNN-NNN_room.json` interiors. */
+const OVERWORLD_PATTERN = /^\d{3}_overworld\.json$/;
+
 function materialOf(gid) {
   for (const [material, first] of Object.entries(MATERIAL_FIRSTGID)) {
     if (gid >= first && gid < first + TILES_PER_SHEET) return material;
@@ -39,7 +42,7 @@ function materialOf(gid) {
 
 let problems = 0;
 
-for (const file of readdirSync(MAPS_DIR).filter((f) => /^overworld_\d+\.json$/.test(f))) {
+for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f))) {
   const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
   const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
 
@@ -171,7 +174,7 @@ function checkReachability(file, map) {
 }
 
 let unreachable = 0;
-for (const file of readdirSync(MAPS_DIR).filter((f) => /^overworld_\d+\.json$/.test(f))) {
+for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f))) {
   unreachable += checkReachability(file, JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8')));
 }
 if (unreachable > 0) {
@@ -377,7 +380,7 @@ function checkContainment(file, map, rules) {
 
 const colliderRules = loadColliderRules();
 let escapes = 0;
-for (const file of readdirSync(MAPS_DIR).filter((f) => /^overworld_\d+\.json$/.test(f))) {
+for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f))) {
   escapes += checkContainment(file, JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8')), colliderRules);
 }
 if (escapes > 0) {
@@ -411,7 +414,12 @@ function checkDoorOrientation(file, map, rules) {
   const isWater = (i) => overlay && materialOf(overlay[i]) === 'water';
 
   let bad = 0;
-  for (const door of (map.interactables ?? []).filter((it) => it.destination)) {
+  // A DOORWAY is a threshold, not a door: it draws no facing sprite and is walked onto from whatever
+  // direction the passage runs, which is the entire reason it exists (see `alwaysOpen` in
+  // InteractableRegistry). "Floor below it" is a rule about a south-facing sprite, so it does not apply
+  // — and asserting it would forbid the east-west corridors thresholds were added to serve.
+  const facing = (it) => it.destination && it.type !== 'doorway';
+  for (const door of (map.interactables ?? []).filter(facing)) {
     // The door's own cell must be clear of tiles. A door draws its own sprite and owns a dynamic
     // collider, so a tile here both hides it and blocks the doorway permanently — which is what a
     // flanking run piece written over a neighbouring door would do.

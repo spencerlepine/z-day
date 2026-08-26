@@ -579,6 +579,19 @@ export class InteractableSystem {
     for (const entry of this.active) {
       const def = INTERACTABLE_DEFS[entry.instance.type];
 
+      // A threshold is a transition the moment it spawns and never blocks — it has no opening to
+      // wait for. Handled before the state tests below precisely so none of them apply to it.
+      if (def.alwaysOpen) {
+        if (entry.instance.destination) {
+          this.cachedDoors.push({
+            x: entry.instance.x,
+            y: entry.instance.y,
+            destination: entry.instance.destination,
+          });
+        }
+        continue;
+      }
+
       // Opened doors become walkable transition zones
       if (entry.state !== MapObjectState.INTACT && entry.instance.destination && def.removesColliderOnDamage) {
         this.cachedDoors.push({

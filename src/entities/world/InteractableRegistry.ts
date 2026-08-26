@@ -27,6 +27,7 @@ export enum InteractableType {
   METAL_DOOR = 'metal_door',
   INDUSTRIAL_DOOR = 'industrial_door',
   WOODEN_DOOR = 'wooden_door',
+  DOORWAY = 'doorway',
   METAL_BOX = 'metal_box',
   WOODEN_BARREL = 'wooden_barrel',
   METAL_BARREL = 'metal_barrel',
@@ -81,6 +82,19 @@ export interface InteractableDef {
   minState: MapObjectState;
   destroyedBehavior: DestroyedBehavior;
   removesColliderOnDamage?: boolean;
+  /**
+   * Never blocks and is a map transition from the moment it spawns — no opening, no damage state,
+   * no key. A threshold rather than a door.
+   *
+   * This exists because every other door here is a SPRITE that faces south, which forces the player
+   * to approach it from one side and forces the map to keep walkable floor below it. A threshold has
+   * no facing at all, so it can be walked onto from any direction — which is the only way a corridor
+   * running east-west can lead anywhere. `InteractableSystem.rebuildCaches` reads this to publish the
+   * transition regardless of state and to skip the collider entirely.
+   *
+   * It still needs a `destination`, like any other door: without one it is an ordinary floor tile.
+   */
+  alwaysOpen?: boolean;
   requiresInventory?: string;
   requiresKey?: string;
   interactAction?: InteractAction;
@@ -93,7 +107,7 @@ export interface InteractableDef {
    * The art. There is deliberately NO collider field beside these: what an interactable
    * blocks is authored as `solid` on the frame in its atlas JSON, so a hitbox is tuned in
    * the file that holds the pixels it has to agree with rather than in this registry. See
-   * `FrameDef.solid` in `SpriteAtlas`, and `walls.json` for the tile equivalent.
+   * `FrameDef.solid` in `SpriteAtlas`, and `outdoor-walls.json` for the tile equivalent.
    *
    * A frame with no `solid` blocks its whole cell, which is why a door and a crate need no
    * entry at all. Resolution is per DRAWN frame, so an open barrel may block a different
@@ -183,6 +197,34 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     tileHeight: 1,
     interactSound: '/sfx/world/door-open.wav',
 
+  },
+  /**
+   * A doorway threshold — the floor tile at the end of a passage that leads to another map.
+   *
+   * Deliberately NOT a door: no open/closed state, no durability that matters, no key, no highlight
+   * and no `interactAction`, so it never claims a key press and never appears in a hint. Walking onto
+   * it is the whole interaction. `intactInReach` is the single gate every interaction goes through and
+   * it filters on `interactAction`, so leaving that off is what makes this inert to input.
+   *
+   * `durability` and `minState` are the shape `InteractableDef` requires rather than anything that
+   * runs: with `alwaysOpen` set, nothing damages this and its state is never read. `interactSound` is
+   * required by the type too and never plays, for the same reason.
+   */
+  [InteractableType.DOORWAY]: {
+    type: InteractableType.DOORWAY,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    // PERSIST for the same reason WOODEN_DOOR uses it: the entry has to stay alive, because
+    // `getOpenedDoorsWithDestination` reads the surviving instance to find the `destination`.
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'doorway-floor',
+      [MapObjectState.DAMAGED]: 'doorway-floor',
+    },
+    fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-open.wav',
   },
   [InteractableType.WOODEN_DOOR]: {
     type: InteractableType.WOODEN_DOOR,

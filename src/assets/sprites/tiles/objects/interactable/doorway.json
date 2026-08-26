@@ -1,0 +1,18 @@
+{
+  "name": "doorway",
+  "description": "A doorway threshold — one 16x16 frame, a copy of the indoor floor tile it sits on, so the tile reads as ordinary floor and the passage it marks reads as leading somewhere rather than as an object.\n\n`solid` is an EMPTY list, which is what makes it walkable. A frame that declares no `solid` at all blocks its whole cell (see SpriteAtlas.getFrameCollider), so the field has to be present and empty rather than omitted — omitting it would make the threshold a wall and seal the passage.",
+  "image": "/sprites/tiles/objects/interactable/doorway.png",
+  "size": {
+    "w": 16,
+    "h": 16
+  },
+  "frames": {
+    "doorway-floor": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "solid": []
+    }
+  }
+}

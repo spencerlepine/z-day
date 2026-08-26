@@ -3,6 +3,7 @@
 
 ## Ideas
 
+- Feature: rotate place-able items (Q/E keys)
 - Feature: rock/roughness patches in the ground
 - Feature: tiles+colliders for indoor rooms
 - NPC: Crow NPC
@@ -12,7 +13,6 @@
 - Weapon: Flamethrower
 - Weapon: Tear gas (cloud of gas), poision effect de-buff
 - Feature: mountable stationary weapon (e.g. 50cal), can rotate and shot, weapon can overheat to avoid over-use
-- Feature: Cabinet/Chest system (open and drag/drop items into inventory)
 - UI Improvement: add VFX (combat, movement, dash, smashes, breaking items)
 - Feature: Radar item (loot item, on-screen HUD)
 - UI Improvement: VFC for Liquid, bubbling water/mud volcano

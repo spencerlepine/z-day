@@ -15,6 +15,10 @@ import { DebuffType } from '../traits/Debuffs';
 // Narrowed to what the loot resolver genuinely needs from the enemy roster: `resolveLoot`
 // reads ENEMY_TYPES, and `_camouflageFrom` names enemy types. Rarity is a leaf of its own.
 import { ENEMY_TYPES, EnemyType } from '../actors/EnemyTypes';
+// A one-directional edge into a leaf: `StoryScenes` imports nothing at all, so naming a
+// collectible's unlock cutscene here closes no cycle. Kept that way deliberately — a scene must
+// never come to know about items.
+import { StorySceneId } from '../world/StoryScenes';
 import { Rarity, type LootTableEntry } from './Rarity';
 import { ItemId } from './ItemId';
 import { ItemCategory } from './ItemCategory';
@@ -176,6 +180,34 @@ export interface ItemMetadata {
    * — the bandage's `description` says it in words instead.
    */
   _stopsBleeding?: boolean;
+
+  // --- Progression ---
+  /**
+   * This item is a **collectible**: a one-time progression pickup that unlocks a feature and
+   * never enters the inventory at all.
+   *
+   * The flag is what makes the whole class data rather than a subtype. Finding one records
+   * `gameStore.collectedItems[id]` and nothing else — there is no stack, no slot, no drop and no
+   * use, because the only question a collectible answers is "found: yes/no". A second copy is
+   * therefore a silent no-op rather than a duplicate, and every gate reads the store instead of
+   * the inventory (see `hasCollected`), so an unlock can't be lost by rearranging a bag.
+   *
+   * Three behaviours key off it, all at choke points that already existed: the two transfers
+   * into the player inventory redirect to `collectItem`, and a collectible lying on the ground
+   * is given an infinite lifetime — losing one would be unrecoverable, so it must not despawn.
+   *
+   * Pair it with `droppable: false` and an `_cutscene`. `_`-prefixed, so the inventory stat
+   * panel doesn't list a bare `true` at the player.
+   */
+  _collectible?: boolean;
+  /**
+   * The cutscene played the first time this item is collected — see StoryScenes.ts.
+   *
+   * Only ever set on a collectible, and it is the *whole* reward ceremony: `StoryDirector`
+   * already refuses to replay a completed scene, so "once, ever" needs no flag of its own
+   * beyond the `completedScenes` record the scene id is keyed under.
+   */
+  _cutscene?: StorySceneId;
 
   // --- Identity / presentation ---
   _rarity?: Rarity;
@@ -342,6 +374,27 @@ export interface LootDrop {
 export function getStatMultiplier(itemId: string | null | undefined, stat: StatMultiplier): number {
   if (!itemId) return NEUTRAL_MULTIPLIER;
   return ITEM_REGISTRY[itemId]?.metadata?.[stat] ?? NEUTRAL_MULTIPLIER;
+}
+
+/**
+ * Whether this item is a progression collectible — see `ItemMetadata._collectible`.
+ *
+ * **The single predicate every collectible behaviour keys off**, so the class stays one flag
+ * rather than a list of ids maintained in four places: the two inventory transfers redirect
+ * through it, and the ground-item lifetime and the store's expiry sweep both exempt on it.
+ * Tolerates an unknown id (a save naming a since-deleted item) by answering "no".
+ */
+export function isCollectible(itemId: string | null | undefined): boolean {
+  if (!itemId) return false;
+  return ITEM_REGISTRY[itemId]?.metadata?._collectible === true;
+}
+
+/**
+ * The cutscene finding this collectible plays, or null for anything else. Read at the single
+ * `collectItem` call site, so a collectible with no scene authored yet simply collects silently.
+ */
+export function getCollectibleCutscene(itemId: string): StorySceneId | null {
+  return ITEM_REGISTRY[itemId]?.metadata?._cutscene ?? null;
 }
 
 /**
@@ -806,11 +859,71 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     name: 'Door Key',
     description: 'A rusty key. Opens a locked door somewhere.',
     sprite: 'door-key',
-    droppable: true,
+    // Not droppable, and `stackable: false` with a max of 1: a collectible never reaches the
+    // inventory, so a stack of keys was a shape that could not occur.
+    droppable: false,
     consumable: false,
-    stackable: true,
-    maxStack: 10,
-    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
+    stackable: false,
+    maxStack: 1,
+    metadata: {
+      _rarity: Rarity.RARE,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_DOOR_KEY,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  // The three themed keys. Each is the door key with a different name and scene — same sprite,
+  // same shape — because what distinguishes them is only which `requiresKey` names them.
+  [ItemId.VAULT_DOOR_KEY]: {
+    id: ItemId.VAULT_DOOR_KEY,
+    category: ItemCategory.MISC,
+    name: 'Vault Door Key',
+    description: 'A heavy stamped key. Whatever it opens was worth sealing.',
+    sprite: 'door-key',
+    droppable: false,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: {
+      _rarity: Rarity.EPIC,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_VAULT_DOOR_KEY,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.WAREHOUSE_DOOR_KEY]: {
+    id: ItemId.WAREHOUSE_DOOR_KEY,
+    category: ItemCategory.MISC,
+    name: 'Warehouse Door Key',
+    description: 'A loading-bay key on a snapped lanyard.',
+    sprite: 'door-key',
+    droppable: false,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: {
+      _rarity: Rarity.RARE,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_WAREHOUSE_DOOR_KEY,
+      _migrationStatus: 'imageCreated',
+    },
+  },
+  [ItemId.LAB_DOOR_KEY]: {
+    id: ItemId.LAB_DOOR_KEY,
+    category: ItemCategory.MISC,
+    name: 'Lab Door Key',
+    description: 'A keycard-shaped blank, still warm. Someone left in a hurry.',
+    sprite: 'door-key',
+    droppable: false,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: {
+      _rarity: Rarity.LEGENDARY,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_LAB_DOOR_KEY,
+      _migrationStatus: 'imageCreated',
+    },
   },
   [ItemId.FUEL_CAN]: {
     id: ItemId.FUEL_CAN,
@@ -1262,13 +1375,17 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     name: 'Compass',
     description: 'A brass field compass. The needle still swings true.',
     sprite: 'compass',
-    droppable: true,
+    droppable: false,
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — a heading readout would belong on
-    // the map overlay / minimap rather than in this registry.
-    metadata: { _rarity: Rarity.RARE },
+    // TODO-HUMAN-ADD-ART. Finding it unlocks the inventory's MAP tab — the gate reads
+    // `hasCollected`, so the compass is never carried and can never be lost.
+    metadata: {
+      _rarity: Rarity.RARE,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_COMPASS,
+    },
   },
   [ItemId.WALKIE_TALKIE]: {
     id: ItemId.WALKIE_TALKIE,
@@ -1290,19 +1407,17 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     name: 'Radar',
     description: 'A handheld bio-scanner console. Paints whatever is breathing nearby.',
     sprite: 'radar',
-    droppable: true,
+    droppable: false,
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART
-    // TODO-FEATURE: hand-held Radar Console Bio-Scanner — while carried, render a scope in the
-    // top-right of the HUD and plot a dot per nearby entity:
-    //   Friendly (non-hostile animal — dog, rodent) → green
-    //   Mob (hostile enemy)                          → red
-    //   Boss (big enemy)                             → red, with the boss icon
-    // The dots would come from DogSystem / RodentSystem / EnemySystem (and `getBoss()`); the
-    // surface belongs in `src/ui/huds/` beside the other readouts, not here.
-    metadata: { _rarity: Rarity.LEGENDARY },
+    // TODO-HUMAN-ADD-ART. The scope itself ships (`src/ui/huds/RadarHUD.ts`); finding this is
+    // what switches it on, so the radar is a *permanent* unlock rather than a held device.
+    metadata: {
+      _rarity: Rarity.LEGENDARY,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_RADAR,
+    },
   },
   [ItemId.JOURNAL]: {
     id: ItemId.JOURNAL,
@@ -1310,13 +1425,17 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     name: 'Journal',
     description: 'A water-stained notebook. Someone kept writing right up to the end.',
     sprite: 'journal',
-    droppable: true,
+    droppable: false,
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — reading it wants the story modal
-    // system (StoryScenes.ts), so it is MISC rather than TOOL.
-    metadata: { _rarity: Rarity.RARE },
+    // TODO-HUMAN-ADD-ART. Finding it unlocks the inventory's JOURNAL tab (the monster pokédex),
+    // which is why it stays MISC rather than becoming a TOOL you carry.
+    metadata: {
+      _rarity: Rarity.RARE,
+      _collectible: true,
+      _cutscene: StorySceneId.FOUND_JOURNAL,
+    },
   },
 
   // --- Food & drink --------------------------------------------------------------------------

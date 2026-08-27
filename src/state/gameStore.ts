@@ -29,7 +29,8 @@ import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { GROUND_ITEM_LIFETIME } from '../entities/items/GroundItem';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
-import { EquipType, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
+import { EquipType, getCollectibleCutscene, getStatMultiplier, isCollectible, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
+import type { StorySceneId } from '../entities/world/StoryScenes';
 import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
 import { RARITY_SORT_ORDER } from '../entities/items/Rarity';
 import { PLAYER_INITIAL_HUNGER, PLAYER_MAX_HUNGER, PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
@@ -220,7 +221,8 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.BARBWIRE, quantity: 5 },
   { itemId: ItemId.SHOTGUN, quantity: 1 },
   { itemId: ItemId.PISTOL, quantity: 1 },
-  { itemId: ItemId.DOOR_KEY, quantity: 1 },
+  // The door key used to sit here. It is a collectible now, and a collectible never occupies an
+  // inventory slot — it starts in `DEV_INITIAL_COLLECTED` below instead.
   { itemId: ItemId.FUEL_CAN, quantity: 5 },
   { itemId: ItemId.PROPANE_TANK, quantity: 5 },
   { itemId: ItemId.SYRINGE, quantity: 1 },
@@ -244,6 +246,23 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.SCHOOL_BAG, quantity: 1 },
   { itemId: ItemId.HIKING_BACKPACK, quantity: 1 },
 ];
+
+/**
+ * DEV TESTING: the collectibles a fresh game already counts as found.
+ *
+ * The counterpart of `DEV_INITIAL_INVENTORY` for progression items — "one of each", so every
+ * gated feature (the radar scope, the MAP and JOURNAL tabs, all four locked door types) is
+ * reachable without hunting the world first. Derived from the registry flag rather than listed
+ * by hand, so an eighth collectible is unlocked here the moment it is declared.
+ *
+ * **Empty this to play the actual progression.** Nothing else reads it, and every gate already
+ * tolerates the field being absent, so `{}` is a valid and fully-locked start.
+ */
+const DEV_INITIAL_COLLECTED: Record<string, boolean> = Object.fromEntries(
+  Object.keys(ITEM_REGISTRY)
+    .filter((id) => isCollectible(id))
+    .map((id) => [id, true]),
+);
 
 // Padded/truncated to WEAPON_SLOT_COUNT, so this list doesn't have to be re-edited when
 // the slot count changes.
@@ -292,6 +311,8 @@ export function freshDefaultState() {
     activeBuffs: [] as BuffRecord[],
     activeDebuffs: [] as DebuffRecord[],
     completedScenes: {} as Record<string, boolean>,
+    collectedItems: { ...DEV_INITIAL_COLLECTED } as Record<string, boolean>,
+    pendingSceneId: null as string | null,
   };
 }
 
@@ -477,6 +498,28 @@ export interface GameState {
    * `markSceneComplete`'s single call site.
    */
   completedScenes: Record<string, boolean>;
+  /**
+   * Progression collectibles the player has found, keyed by `ItemId` — see
+   * `ItemMetadata._collectible`. Sparse like `completedScenes`: absence means "not found".
+   *
+   * **This is where an unlock lives, and deliberately not the inventory.** A collectible has no
+   * slot, no stack and no drop, so a gate that read `hasItem` could be undone by a full bag or a
+   * chest deposit; reading a flag here cannot. Written once per collectible, by `collectItem`.
+   *
+   * Every read goes through `hasCollected` because the field is **absent in an older save** —
+   * there is no persist `version` and no `migrate` (see the store docblock), so tolerating
+   * `undefined` is the migration.
+   */
+  collectedItems: Record<string, boolean>;
+  /**
+   * The scene currently on screen, or null. Persisted purely so a refresh mid-cutscene resumes
+   * it: an interrupted scene is *not* in `completedScenes` (that only records reaching the end
+   * or skipping), so without this a collectible's one-time reward could be lost to a reload.
+   *
+   * Checked against `isSceneComplete` before being acted on at boot, which is what stops a stale
+   * id — written by a build that crashed before clearing it — replaying a scene forever.
+   */
+  pendingSceneId: string | null;
   modifyHealth: (amount: number) => void;
   /**
    * Adds to (or drains from) the hunger meter, clamped into `0..maxHunger` — the mirror of
@@ -551,6 +594,14 @@ export interface GameState {
   getBossHealth: (bossId: string) => number | null;
   markSceneComplete: (sceneId: string) => void;
   isSceneComplete: (sceneId: string) => boolean;
+  setPendingScene: (sceneId: string | null) => void;
+  /**
+   * Records a collectible as found. Idempotent, and returns whether this call was the *first*
+   * time — which is what the caller uses to decide whether to play the unlock cutscene, so a
+   * second copy of the same item is silently free.
+   */
+  collectItem: (itemId: string) => boolean;
+  hasCollected: (itemId: string) => boolean;
   tameDog: (dog: DogSave) => boolean;
   removeDog: (id: string) => void;
   getTamedDogs: () => DogSave[];
@@ -561,6 +612,22 @@ export interface GameState {
 
 /** The last item ID successfully added to the inventory. Not persisted; resets on page load. */
 export let lastPickedUpItemId: string | null = null;
+
+/**
+ * Plays the unlock cutscene for a freshly-found collectible.
+ *
+ * Injected rather than imported: the scene is rendered by `StoryDirector`, which lives in `ui/`
+ * and reaches back into this store — importing it here would close that cycle and drag the DOM
+ * into a module the tests load headless. So the store stays the authority on *what was found*
+ * and knows nothing about how it is announced. Null until `index.ts` registers it, which is also
+ * the correct behaviour in a test: collecting records the flag and shows nothing.
+ */
+let collectibleCutsceneHandler: ((sceneId: StorySceneId) => void) | null = null;
+
+/** Wired once, from `index.ts`, after the overlays exist. See `collectibleCutsceneHandler`. */
+export function setCollectibleCutsceneHandler(fn: (sceneId: StorySceneId) => void): void {
+  collectibleCutsceneHandler = fn;
+}
 
 export const gameStore = createStore<GameState>()(
   persist(
@@ -573,6 +640,17 @@ export const gameStore = createStore<GameState>()(
       const reclampHealthToGear = () => {
         const maxHealth = get().getPlayerMaxHealth();
         set({ maxHealth, health: Math.min(get().health, maxHealth) });
+      };
+
+      /**
+       * The whole of what finding a collectible does: record it, and — only the first time —
+       * announce it. One helper so both transfer paths into the inventory behave identically,
+       * and so "what happens when you find one" is a single place to extend.
+       */
+      const collectCollectible = (itemId: string) => {
+        if (!get().collectItem(itemId)) return;
+        const sceneId = getCollectibleCutscene(itemId);
+        if (sceneId) collectibleCutsceneHandler?.(sceneId);
       };
 
       return {
@@ -591,6 +669,16 @@ export const gameStore = createStore<GameState>()(
       addToInventory: (itemId, quantity = 1) => {
         const def = ITEM_REGISTRY[itemId];
         if (!def) return false;
+
+        // A collectible is redirected here rather than at each pickup site, because *this* is what
+        // "acquiring an item" means to every caller — the ground pickup, a chest transfer and
+        // taking a placed object back all reach it. Reporting success is what makes the pickup
+        // read normally: the ground item is removed, the sound plays, the bag is untouched.
+        // Quantity is dropped on purpose; a collectible has no count.
+        if (isCollectible(itemId)) {
+          collectCollectible(itemId);
+          return true;
+        }
 
         const state = get();
         const inv = [...state.inventory];
@@ -1142,7 +1230,10 @@ export const gameStore = createStore<GameState>()(
         const swept: Record<string, GroundItemSave[]> = {};
         const existing = get().groundItems;
         for (const id of Object.keys(existing)) {
-          const kept = existing[id].filter((it) => it.spawnedAt > cutoff);
+          // A collectible is exempt from the sweep, and from the countdown in `GroundItem` that
+          // mirrors it: losing a one-time unlock to a 30s timer would be unrecoverable, so one
+          // lying on the floor waits indefinitely.
+          const kept = existing[id].filter((it) => it.spawnedAt > cutoff || isCollectible(it.itemId));
           if (kept.length > 0) swept[id] = kept;
         }
         swept[mapId] = [...(swept[mapId] ?? []), ...items];
@@ -1225,6 +1316,25 @@ export const gameStore = createStore<GameState>()(
         if (!source) return 0;
 
         const move = Math.min(quantity, source.quantity);
+
+        // A chest may *hold* a collectible; taking one out of it doesn't fill a slot. So the grid
+        // is left alone and the chest cell drains as normal — the transfer still "moved" what the
+        // caller asked for, which is what keeps the overlay's warning for a genuinely failed
+        // transfer meaningful.
+        if (isCollectible(source.itemId)) {
+          const nextChest = [...chest];
+          const left = source.quantity - move;
+          nextChest[index] = left > 0 ? { ...source, quantity: left } : null;
+          set({
+            chestContents: {
+              ...state.chestContents,
+              [mapId]: { ...state.chestContents[mapId], [chestId]: nextChest },
+            },
+          });
+          collectCollectible(source.itemId);
+          return move;
+        }
+
         const { grid: inventory, placed } = placeIntoGrid(
           state.inventory, state.getInventoryCapacity(), source.itemId, move,
         );
@@ -1311,6 +1421,17 @@ export const gameStore = createStore<GameState>()(
       },
 
       isSceneComplete: (sceneId) => get().completedScenes[sceneId] === true,
+
+      setPendingScene: (sceneId) => set({ pendingSceneId: sceneId }),
+
+      collectItem: (itemId) => {
+        if (get().collectedItems?.[itemId] === true) return false;
+        set({ collectedItems: { ...get().collectedItems, [itemId]: true } });
+        return true;
+      },
+
+      // Optional-chained against an older save, which hydrates with the field missing entirely.
+      hasCollected: (itemId) => get().collectedItems?.[itemId] === true,
 
       setMasterVolume: (v) => set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
       setMusicEnabled: (v) => set({ musicEnabled: !!v }),

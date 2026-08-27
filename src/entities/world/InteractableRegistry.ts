@@ -35,6 +35,14 @@ export enum InteractableType {
   METAL_DOOR = 'metal_door',
   INDUSTRIAL_DOOR = 'industrial_door',
   WOODEN_DOOR = 'wooden_door',
+  /**
+   * The three collectible-keyed doors. Each is `INDUSTRIAL_DOOR` with a different `requiresKey`
+   * and refusal line — a lock is which key it names, so these needed no new mechanism and no new
+   * art (all doors share the one south-facing sprite pair).
+   */
+  VAULT_DOOR = 'vault_door',
+  WAREHOUSE_DOOR = 'warehouse_door',
+  LAB_DOOR = 'lab_door',
   DOORWAY = 'doorway',
   METAL_BOX = 'metal_box',
   WOODEN_BARREL = 'wooden_barrel',
@@ -188,6 +196,49 @@ export interface MapInteractable {
 }
 
 
+/**
+ * The collectible-keyed doors, one def per (type, key) pair.
+ *
+ * A table because a lock is entirely described by the key it names: everything else — durability,
+ * the shared sprite pair, the CONSUME action that auto-unlocks on approach — is the industrial
+ * door's behaviour, which these deliberately inherit rather than restate. A fourth lock is a row
+ * here plus an `InteractableType`, and no code anywhere reads these types by name.
+ */
+type KeyedDoorType =
+  | InteractableType.VAULT_DOOR
+  | InteractableType.WAREHOUSE_DOOR
+  | InteractableType.LAB_DOOR;
+
+function keyedDoorDefs(): Record<KeyedDoorType, InteractableDef> {
+  const doors: [KeyedDoorType, ItemId, string][] = [
+    [InteractableType.VAULT_DOOR, ItemId.VAULT_DOOR_KEY, 'The vault is sealed'],
+    [InteractableType.WAREHOUSE_DOOR, ItemId.WAREHOUSE_DOOR_KEY, 'The loading bay is locked'],
+    [InteractableType.LAB_DOOR, ItemId.LAB_DOOR_KEY, 'The lab is sealed'],
+  ];
+  // Cast because `Object.fromEntries` widens its keys to `string`; the tuple list above is what
+  // actually guarantees all three are present, and the annotation is what makes a missing one an
+  // error at `INTERACTABLE_DEFS`.
+  return Object.fromEntries(doors.map(([type, key, refusal]) => [type, {
+    type,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    requiresKey: key,
+    interactAction: InteractAction.CONSUME,
+    hintLabel: 'to open',
+    unableToInteractText: refusal,
+    sprites: {
+      [MapObjectState.INTACT]: 'door-south-closed',
+      [MapObjectState.DAMAGED]: 'door-south-open',
+      highlight: 'door-south-closed-highlight',
+    },
+    fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-open.wav',
+  }])) as Record<KeyedDoorType, InteractableDef>;
+}
+
 export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   // ── Doors ──
   // All three door types share ONE sprite pair, `door-south-closed` / `door-south-open`, from
@@ -235,6 +286,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactSound: '/sfx/world/door-open.wav',
 
   },
+  // The three keyed doors. Built from a table rather than written out three times: they differ
+  // only in the key they demand and the line they refuse with, and spelling out three near-copies
+  // of the industrial door is exactly how the two would drift apart.
+  ...keyedDoorDefs(),
   /**
    * A doorway threshold — the floor tile at the end of a passage that leads to another map.
    *

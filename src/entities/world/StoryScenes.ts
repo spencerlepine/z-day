@@ -31,6 +31,18 @@ export enum StorySceneId {
   INTRO = 'intro',
   /** The Brute's pre-fight taunt. Lives on its `EnemyTypeDef.dialogScene`. */
   BRUTE_TAUNT = 'bruteTaunt',
+
+  // --- Collectible unlocks. One per progression item, named on its `_cutscene`. ---
+  // The scene is the reward ceremony for finding a collectible, and it plays exactly once
+  // because `completedScenes` is keyed by these ids. A collectible added later brings its own
+  // member and entry here — that pair *is* the feature, with no branching anywhere.
+  FOUND_JOURNAL = 'foundJournal',
+  FOUND_COMPASS = 'foundCompass',
+  FOUND_RADAR = 'foundRadar',
+  FOUND_DOOR_KEY = 'foundDoorKey',
+  FOUND_VAULT_DOOR_KEY = 'foundVaultDoorKey',
+  FOUND_WAREHOUSE_DOOR_KEY = 'foundWarehouseDoorKey',
+  FOUND_LAB_DOOR_KEY = 'foundLabDoorKey',
 }
 
 /**
@@ -99,6 +111,36 @@ export interface CutsceneDef {
 }
 
 /**
+ * TODO-HUMAN-ADD-ART: the plate every collectible scene opens on. One shared placeholder
+ * rather than seven, because the art is the part that doesn't exist yet — a real plate per
+ * collectible is a one-field edit at that entry below.
+ */
+const COLLECTIBLE_PLATE = '/sprites/cutscene/intro-1-bg.jpeg';
+
+/**
+ * The find-a-collectible scenes, built from a table so the seven of them can't drift apart.
+ *
+ * Each is deliberately a **single slide captioned with the item's name** — the placeholder
+ * shape of a reward beat, not the finished one. The caption is spelled out rather than read
+ * from `ITEM_REGISTRY`: this module is a leaf that imports nothing, which is exactly what lets
+ * `ItemRegistry` name a `StorySceneId` without closing a cycle. So the two names are duplicated
+ * on purpose, and the copy here is the one the player reads in the cutscene.
+ */
+const COLLECTIBLE_CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = Object.fromEntries(
+  (
+    [
+      [StorySceneId.FOUND_JOURNAL, 'Journal'],
+      [StorySceneId.FOUND_COMPASS, 'Compass'],
+      [StorySceneId.FOUND_RADAR, 'Radar'],
+      [StorySceneId.FOUND_DOOR_KEY, 'Door Key'],
+      [StorySceneId.FOUND_VAULT_DOOR_KEY, 'Vault Door Key'],
+      [StorySceneId.FOUND_WAREHOUSE_DOOR_KEY, 'Warehouse Door Key'],
+      [StorySceneId.FOUND_LAB_DOOR_KEY, 'Lab Door Key'],
+    ] as const
+  ).map(([id, name]) => [id, { id, slides: [{ bgImage: COLLECTIBLE_PLATE, text: name }] }]),
+);
+
+/**
  * Authored cutscenes. Dialog scenes are *not* registered here — they hang off whatever
  * triggers them (a boss's `EnemyTypeDef.dialogScene`), because a conversation belongs beside
  * the thing that starts it. A cutscene has no such owner, so this is its home.
@@ -117,4 +159,5 @@ export const CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = {
       { bgImage: '/sprites/cutscene/intro-4-bg.jpeg', text: 'Then we rendered image 3!' },
     ],
   },
+  ...COLLECTIBLE_CUTSCENES,
 };

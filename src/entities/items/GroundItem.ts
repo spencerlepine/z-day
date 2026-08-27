@@ -31,6 +31,11 @@ export class GroundItem {
   baseY: number;
   sprite: Sprite;
   glow: Graphics | null;
+  /**
+   * Seconds left before this drop despawns. `Infinity` for a progression collectible, which is
+   * how "never despawns" is expressed — no branch below has to know about the item class, and the
+   * fade-out is skipped for free since `Infinity` never falls under `FADE_OUT_DURATION`.
+   */
   lifetime: number;
   elapsed = 0;
 

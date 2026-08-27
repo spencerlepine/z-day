@@ -116,6 +116,11 @@ export class StoryDirector {
   private enter(modal: StoryOverlay<unknown>, sceneId: StorySceneId | null) {
     this.active = modal;
     this.activeSceneId = sceneId;
+    // Persisted for the duration of the scene, so a refresh mid-way reopens it — see
+    // `gameStore.pendingSceneId`. Set here and cleared in `finish` for the same reason
+    // `markSceneComplete` has one call site: a trigger must not be able to forget either half.
+    // A sign carries no id and so records nothing, which is right — it is re-readable anyway.
+    if (sceneId) gameStore.getState().setPendingScene(sceneId);
     this.input.setMode(InputMode.DIALOG);
     debugRuntime.log(`[DEBUG] story: opened ${modal.id}${sceneId ? ` (${sceneId})` : ''}`);
   }
@@ -129,9 +134,16 @@ export class StoryDirector {
     this.active = null;
     this.activeSceneId = null;
 
-    if (completed && sceneId) {
-      gameStore.getState().markSceneComplete(sceneId);
-      debugRuntime.log(`[DEBUG] story: completed ${sceneId}`);
+    if (sceneId) {
+      // Cleared whether or not the scene completed. An *interrupted* close (a teardown from
+      // outside) leaves it uncompleted and therefore replayable through the ordinary
+      // `isSceneComplete` gate — the pending id exists only to survive a refresh, so holding it
+      // past the close would make the boot check reopen a scene the game itself just closed.
+      gameStore.getState().setPendingScene(null);
+      if (completed) {
+        gameStore.getState().markSceneComplete(sceneId);
+        debugRuntime.log(`[DEBUG] story: completed ${sceneId}`);
+      }
     }
 
     for (const resolve of this.closeWaiters) resolve();

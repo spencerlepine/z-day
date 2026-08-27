@@ -36,6 +36,8 @@ import { player } from '../../entities/actors/Player';
 import type { DogSystem } from '../../systems/actors/DogSystem';
 import type { EnemySystem } from '../../systems/actors/EnemySystem';
 import type { RodentSystem } from '../../systems/actors/RodentSystem';
+import { ItemId } from '../../entities/items/ItemId';
+import { gameStore } from '../../state/gameStore';
 import { injectSharedUIStyles } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 
@@ -94,6 +96,14 @@ export class RadarHUD {
    */
   private blipEls: HTMLDivElement[] = [];
   private sampleTimer = 0;
+  /**
+   * The two halves of "is the scope on screen", kept apart deliberately — see `applyVisibility`.
+   * `wantVisible` is the game loop's intent; `unlocked` is whether the radar collectible has been
+   * found. Both start false, and the locked default is what a save from before the collectible
+   * existed correctly resolves to.
+   */
+  private wantVisible = false;
+  private unlocked = false;
   private enemySystem: EnemySystem | null = null;
   private dogSystem: DogSystem | null = null;
   private rodentSystem: RodentSystem | null = null;
@@ -210,8 +220,20 @@ export class RadarHUD {
    * nothing at all — the blips already on screen are the answer.
    */
   update(dt: number) {
-    // A later feature gates the radar behind a collectible RADAR item; the availability check
-    // belongs here, before any work is done. See `.dev/FEATURE-PROGRESSION-ITEMS.md`.
+    // The unlock gate, ahead of any work: a locked radar costs nothing per frame, and its sample
+    // clock does not run — so finding the collectible mid-run starts a fresh sweep rather than
+    // painting a scope full of blips latched from wherever things were at boot.
+    //
+    // Diffed rather than applied every frame, because the only reason to touch `display` here is
+    // the instant the collectible is found; re-writing the same value 60 times a second would be
+    // a DOM write for nothing.
+    const unlocked = gameStore.getState().hasCollected(ItemId.RADAR);
+    if (unlocked !== this.unlocked) {
+      this.unlocked = unlocked;
+      this.applyVisibility();
+    }
+    if (!unlocked) return;
+
     this.sampleTimer += dt;
     if (this.sampleTimer < RADAR_SWEEP_INTERVAL) return;
     // Subtract rather than zero, so a long frame doesn't quietly shorten the next interval and
@@ -334,12 +356,27 @@ export class RadarHUD {
    */
 
   /**
-   * Shows or hides the scope. There is nothing animated left to stop, so this is a plain
-   * `display` toggle — the `radar-frozen` class the sweep needed is commented out with it, and
-   * has to come back at the same time. See the file docblock.
+   * Shows or hides the scope *as far as the game loop is concerned* — booting gameplay, opening a
+   * menu, dying. The unlock is a second, independent condition, so the caller's intent is stored
+   * rather than applied directly: the two must be able to disagree, and neither may overwrite the
+   * other. Callers know nothing about the radar collectible.
    */
   setVisible(visible: boolean) {
-    this.container.style.display = visible ? 'block' : 'none';
-    // this.container.classList.toggle('radar-frozen', !visible);
+    this.wantVisible = visible;
+    // Re-read here as well as in `update`, so the frame the HUD comes up already reflects the
+    // unlock instead of waiting for the first gameplay tick to reveal the scope.
+    this.unlocked = gameStore.getState().hasCollected(ItemId.RADAR);
+    this.applyVisibility();
+  }
+
+  /**
+   * The one place `display` is written. There is nothing animated left to stop, so this is a plain
+   * toggle — the `radar-frozen` class the sweep needed is commented out with it, and has to come
+   * back at the same time. See the file docblock.
+   */
+  private applyVisibility() {
+    const shown = this.wantVisible && this.unlocked;
+    this.container.style.display = shown ? 'block' : 'none';
+    // this.container.classList.toggle('radar-frozen', !shown);
   }
 }

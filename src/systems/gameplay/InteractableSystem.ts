@@ -13,7 +13,15 @@ import { AABB } from '../../components/Physics';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { Direction, vectorFromDirection } from '../../entities/Direction';
 import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, MapInteractable } from '../../entities/world/InteractableRegistry';
-import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
+import { isCollectible, ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
+
+/**
+ * An item's display name for a "Requires X" message, falling back to the raw id. One helper
+ * because three prompts say it — the two blocked-interaction warnings and the proximity hint.
+ */
+function itemName(itemId: string): string {
+  return ITEM_REGISTRY[itemId]?.name ?? itemId;
+}
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { gameStore, type InventorySlot, MapObjectState } from '../../state/gameStore';
@@ -377,12 +385,12 @@ export class InteractableSystem {
       if (this.autoInteracted.has(entry.instance.id)) continue;
       this.autoInteracted.add(entry.instance.id);
 
-      if (state.hasItem(requiresKey)) {
+      if (this.hasRequiredKey(requiresKey)) {
         debugRuntime.log(`[DEBUG] auto-unlock: ${entry.instance.type} (id:${entry.instance.id}) → player has ${requiresKey}`);
         this.damageToMinState(entry, def);
         return;
       } else {
-        showWarningPopup('Requires key..');
+        showWarningPopup(`Requires ${itemName(requiresKey)}`);
         this.soundSystem.play(INTERACT_BLOCKED_SOUND);
       }
     }
@@ -421,8 +429,8 @@ export class InteractableSystem {
       } else if (def.interactAction === InteractAction.CONSUME && this.useActionTriggered()) {
         const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
         if (requiresKey) {
-          if (!state.hasItem(requiresKey)) {
-            showWarningPopup(def.unableToInteractText ?? '???');
+          if (!this.hasRequiredKey(requiresKey)) {
+            showWarningPopup(def.unableToInteractText ?? `Requires ${itemName(requiresKey)}`);
             this.soundSystem.play(INTERACT_BLOCKED_SOUND);
             continue;
           }
@@ -634,8 +642,14 @@ export class InteractableSystem {
       if (!def.interactAction || !def.hintLabel) continue;
       const anchor = this.tooltipAnchor(entry, def);
       if (def.requiresInventory && !state.hasItem(def.requiresInventory)) {
-        const name = ITEM_REGISTRY[def.requiresInventory]?.name ?? def.requiresInventory;
-        return { action: null, label: `Requires ${name}`, anchor };
+        return { action: null, label: `Requires ${itemName(def.requiresInventory)}`, anchor };
+      }
+      // The same statement for a keyed door, so a locked vault names the key it wants instead of
+      // advertising a press that would only play the blocked sound. Resolved through the one
+      // predicate, so the hint can't offer a press the interact would refuse.
+      const requiresKey = entry.instance.requiresKey ?? def.requiresKey;
+      if (requiresKey && !this.hasRequiredKey(requiresKey)) {
+        return { action: null, label: `Requires ${itemName(requiresKey)}`, anchor };
       }
       const action = def.interactAction === InteractAction.CONSUME ? Action.CONSUME : Action.ATTACK;
       return { action, label: def.hintLabel, anchor };
@@ -652,6 +666,21 @@ export class InteractableSystem {
       };
     }
     return null;
+  }
+
+  /**
+   * Whether the player holds the key an object demands — **the single resolution of
+   * `requiresKey`**, so the auto-unlock, the interact press and the proximity hint can never
+   * disagree about whether a door is open to you.
+   *
+   * A collectible key is answered from `collectedItems` rather than the inventory, because it
+   * never enters the bag at all (see `ItemMetadata._collectible`); a plain item key is still an
+   * ordinary `hasItem`. Keyed off the flag rather than off a list of key ids, so a fourth lock is
+   * a registry entry and nothing here changes.
+   */
+  private hasRequiredKey(keyId: string): boolean {
+    const state = gameStore.getState();
+    return isCollectible(keyId) ? state.hasCollected(keyId) : state.hasItem(keyId);
   }
 
   /** Anchor over an object's top edge, for a tooltip that talks about it. */

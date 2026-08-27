@@ -11,7 +11,9 @@
  *  - PLAYER: the same portrait at full height beside a scrollable stat list (HP, stamina,
  *    attack, speed, active buffs, active afflictions). **Purely informational** — nothing on
  *    it is selectable, and the gear slots it used to own now live on the INVENTORY tab.
- *  - MAP is deliberately commented out of `InventoryTab` / `TABS` until it is implemented.
+ *  - MAP and JOURNAL are **gated on a collectible** (the compass and the journal) and are still
+ *    placeholder pages — a locked tab is absent from the strip entirely, not greyed out. See
+ *    `TABS.unlockedBy` and `renderStubTab`.
  *
  * ### One cursor over three regions
  *
@@ -69,6 +71,7 @@ import { playerBuffs } from '../../entities/traits/Buffs';
 import { playerDebuffs } from '../../entities/traits/Debuffs';
 import { EquipType, ITEM_REGISTRY, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
+import { ItemId } from '../../entities/items/ItemId';
 import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../../state/gameStore';
 import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
@@ -105,7 +108,10 @@ import {
 enum InventoryTab {
   INVENTORY = 'inventory',
   PLAYER = 'player',
-  // MAP = 'map', // TODO-HUMAN: map tab is disabled until fully implemented
+  /** Unlocked by the compass collectible. Content is still a stub — see `renderStubTab`. */
+  MAP = 'map',
+  /** Unlocked by the journal collectible; the monster pokédex will live here. Also a stub. */
+  JOURNAL = 'journal',
 }
 
 /**
@@ -147,7 +153,21 @@ const INVENTORY_TAB_ICON = '/sprites/hud/backpack-icon.png';
  * is markup rather than a path because not every tab has an image for one: the player tab
  * reuses the armor silhouette mask the empty gear slots draw.
  */
-const TABS: readonly { tab: InventoryTab; label: string; icon: string }[] = [
+const TABS: readonly {
+  tab: InventoryTab;
+  label: string;
+  icon: string;
+  /**
+   * The collectible that reveals this tab, or absent for one that is always there.
+   *
+   * A locked tab is **filtered out of the strip entirely** rather than greyed out or skipped by
+   * the Q/E walk, because a visible-but-dead chip would advertise a feature and a per-site `if`
+   * would have to be repeated at the walk, the index lookup and the strip. `visibleTabs()` is the
+   * one seam; everything downstream still just reads a list. Absence is also the honest
+   * presentation: the player has no way to know the map page exists until they find the compass.
+   */
+  unlockedBy?: ItemId;
+}[] = [
   {
     tab: InventoryTab.INVENTORY,
     label: 'Inventory',
@@ -158,7 +178,20 @@ const TABS: readonly { tab: InventoryTab; label: string; icon: string }[] = [
     label: 'Player',
     icon: '<div class="inv-tab__icon armor-silhouette"></div>',
   },
-  // { tab: InventoryTab.MAP, label: 'Map' }, // TODO-HUMAN: map tab is disabled until fully implemented
+  {
+    tab: InventoryTab.MAP,
+    label: 'Map',
+    // TODO-HUMAN-ADD-ART: no chip icon for either gated tab yet, so both take the initial of
+    // their label. The strip sizes itself from the markup, so real art is a one-field edit.
+    icon: '<div class="inv-tab__icon inv-tab__icon--glyph">M</div>',
+    unlockedBy: ItemId.COMPASS,
+  },
+  {
+    tab: InventoryTab.JOURNAL,
+    label: 'Journal',
+    icon: '<div class="inv-tab__icon inv-tab__icon--glyph">J</div>',
+    unlockedBy: ItemId.JOURNAL,
+  },
 ];
 
 /**
@@ -665,6 +698,14 @@ export class InventoryOverlay {
       return;
     }
 
+    // A stub tab drives no cursor of its own, so the frame ends here — the grid logic below must
+    // not run for a tab that isn't showing a grid. Rendered every frame like the others, which is
+    // what keeps the tab strip live.
+    if (this.tab === InventoryTab.MAP || this.tab === InventoryTab.JOURNAL) {
+      this.render();
+      return;
+    }
+
     switch (this.mode) {
       case InventoryMode.SLOT_SELECT: this.updateSlotSelect(); return;
       case InventoryMode.ITEM_ACTION: this.updateItemAction(); return;
@@ -769,6 +810,27 @@ export class InventoryOverlay {
     if (!this.highlightedItemId(gameStore.getState())) this.exitToDefault();
   }
 
+  /**
+   * Scrolls the grid window so the cell holding `itemId` is visible, and touches nothing else —
+   * not `cursorRow`/`cursorCol`, not `region`, not `slotCursor`. Unequipping sends the item to the
+   * back of the grid, which is usually below the window; without this the player sees no sign of
+   * where it went, and moving the cursor there instead would silently abandon the slot they are
+   * still looking at.
+   */
+  private scrollGridToItem(itemId: string) {
+    const cells = this.gridCells(gameStore.getState());
+    const cellIndex = cells.findIndex((c) => c.slot?.itemId === itemId);
+    if (cellIndex === -1) return;
+    const row = Math.floor(cellIndex / GRID_COLS);
+    const totalRows = this.getTotalRows();
+    const maxOffset = Math.max(0, totalRows - VISIBLE_ROWS);
+    if (row >= this.scrollOffset + VISIBLE_ROWS) {
+      this.scrollOffset = Math.min(maxOffset, row - VISIBLE_ROWS + 1);
+    } else if (row < this.scrollOffset) {
+      this.scrollOffset = row;
+    }
+  }
+
   /** Clears the highlighted weapon slot, leaving the item itself in the inventory. */
   private unequipHighlightedWeaponSlot() {
     const itemId = gameStore.getState().equippedSlots[this.slotCursor];
@@ -776,6 +838,7 @@ export class InventoryOverlay {
     gameStore.getState().unequipSlot(this.slotCursor);
     // Back of the grid, for the same reason as gear — see `unequipHighlightedGear`.
     gameStore.getState().moveItemToEnd(itemId);
+    this.scrollGridToItem(itemId);
     this.soundSystem.play(InventoryOverlay.UNEQUIP_SOUND);
     debugRuntime.log(`[DEBUG] inventory unequip slot:${this.slotCursor}`);
   }
@@ -941,14 +1004,27 @@ export class InventoryOverlay {
     });
   }
 
+  /**
+   * The tabs the player has actually unlocked, in strip order — see `TABS.unlockedBy`.
+   *
+   * Resolved per call rather than cached, so finding the compass mid-run adds its chip the next
+   * time the menu renders. It is a two-item filter over a four-item list; there is nothing here
+   * worth invalidating a cache for.
+   */
+  private visibleTabs(): readonly { tab: InventoryTab; label: string; icon: string }[] {
+    const state = gameStore.getState();
+    return TABS.filter((t) => t.unlockedBy === undefined || state.hasCollected(t.unlockedBy));
+  }
+
   /** Moves the active tab by `delta`, clamped at both ends rather than wrapping. */
   private stepTab(delta: number) {
-    const next = TABS[Math.min(TABS.length - 1, Math.max(0, this.activeTabIndex() + delta))];
+    const tabs = this.visibleTabs();
+    const next = tabs[Math.min(tabs.length - 1, Math.max(0, this.activeTabIndex() + delta))];
     this.setTab(next.tab);
   }
 
   private activeTabIndex(): number {
-    return TABS.findIndex((t) => t.tab === this.tab);
+    return this.visibleTabs().findIndex((t) => t.tab === this.tab);
   }
 
   /** Swaps the visible tab in place (no transition), resetting the stat pane's scroll. */
@@ -1101,7 +1177,11 @@ export class InventoryOverlay {
     this.syncGlobalKeyHint();
     switch (this.tab) {
       case InventoryTab.PLAYER: this.renderPlayerTab(); return;
-      // case InventoryTab.MAP: this.renderMapTab(); return; // TODO-HUMAN: map tab is disabled until fully implemented
+      // TODO-HUMAN: both gated tabs are placeholders. The map page wants the `mapPanel` cursor
+      // context parked in `update` below; the journal page wants a monster pokédex. Only the
+      // unlock is implemented — see `TABS.unlockedBy`.
+      case InventoryTab.MAP: this.renderStubTab('Map'); return;
+      case InventoryTab.JOURNAL: this.renderStubTab('Journal'); return;
       case InventoryTab.INVENTORY: this.renderInventoryTab(); return;
     }
   }
@@ -1117,7 +1197,7 @@ export class InventoryOverlay {
    * visible: the keys are live on every tab, not just a selected one.
    */
   private renderTabBar(): string {
-    const tabs = TABS.map(({ tab, label, icon }) => {
+    const tabs = this.visibleTabs().map(({ tab, label, icon }) => {
       const cls = 'inv-tab' + (tab === this.tab ? ' active' : '');
       return `<div class="${cls}">${icon}<span class="inv-tab__label">${label}</span></div>`;
     }).join('');
@@ -1240,6 +1320,32 @@ export class InventoryOverlay {
     this.actionPopup.hide();
     this.syncTabScroll();
     this.syncStatScroll();
+  }
+
+  /**
+   * A placeholder page for an unlocked-but-unbuilt tab (Map, Journal).
+   *
+   * It exists so the *unlock* is testable and shippable ahead of the content: reaching the tab is
+   * the feature delivered here, and an empty frame saying so is more honest than a chip that
+   * silently shows the inventory. Nothing on it is selectable, so it needs no cursor context —
+   * `update` returns early on these tabs, leaving Q/E and BACK with the menu.
+   */
+  private renderStubTab(title: string) {
+    this.overlay.innerHTML = `
+      <div class="inv-content">
+        ${this.renderTabBar()}
+        <div class="inv-frame inv-frame--player">
+          <div class="ui-panel ui-panel--inner inv-stub">
+            <div class="ui-panel-title">${title}</div>
+            <div class="ui-panel-content">Not yet available.</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this.hideItemTooltip();
+    this.actionPopup.hide();
+    this.syncTabScroll();
   }
 
   /**
@@ -1725,6 +1831,22 @@ export class InventoryOverlay {
       }
       .inv-tab.active .inv-tab__icon {
         opacity: 1;
+      }
+      /*
+       * Stand-in for a chip with no art yet: the label's initial, sized and dimmed exactly like a
+       * real icon so the strip's metrics don't shift when the art lands. TODO-HUMAN-ADD-ART.
+       */
+      .inv-tab__icon--glyph {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        line-height: 1;
+      }
+      /* The placeholder page behind a gated tab — see renderStubTab. */
+      .inv-stub {
+        margin: auto;
+        text-align: center;
       }
       /* The active tab lifts out of the strip like a browser tab: lit fill and accent text. */
       .inv-tab.active {

@@ -26,7 +26,7 @@ import { Action, Input } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { Enemy } from '../../entities/actors/Enemy';
 import { GROUND_ITEM_LIFETIME, GroundItem } from '../../entities/items/GroundItem';
-import { ITEM_REGISTRY, resolveLoot } from '../../entities/items/ItemRegistry';
+import { isCollectible, ITEM_REGISTRY, resolveLoot } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
 import { gameStore, type GroundItemSave } from '../../state/gameStore';
 import { showWarningPopup } from '../../ui/components/Popups';
@@ -452,7 +452,11 @@ export class ItemSystem {
   spawnForChunk(mapId: string) {
     const now = Date.now();
     for (const rec of gameStore.getState().getGroundItemsForMap(mapId)) {
-      const remaining = GROUND_ITEM_LIFETIME - (now - rec.spawnedAt) / 1000;
+      // A collectible never expires (see `groundLifetime`), so its record is restored however
+      // long ago it was dropped rather than being read as a stale entry.
+      const remaining = isCollectible(rec.itemId)
+        ? Infinity
+        : GROUND_ITEM_LIFETIME - (now - rec.spawnedAt) / 1000;
       if (remaining <= 0) continue;
       this.spawnGroundItem(rec.itemId, rec.quantity, rec.x, rec.y, { id: rec.id, lifetime: remaining });
     }
@@ -501,7 +505,11 @@ export class ItemSystem {
     // The session counter alone isn't unique against a save: it restarts at 0 every load, so the
     // spawn timestamp is what keeps a fresh drop's id clear of a restored one's.
     const id = restored?.id ?? `ground_item_${spawnedAt}_${this.nextId++}`;
-    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, restored?.lifetime, glow);
+    // `Infinity` for a collectible, so the exemption is expressed once as a lifetime rather than
+    // as a condition inside the per-frame expiry — `GroundItem.update` then never reaches its
+    // fade-out branch (`Infinity - dt` is still `Infinity`) and the item simply bobs forever.
+    const lifetime = isCollectible(itemId) ? Infinity : restored?.lifetime;
+    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, lifetime, glow);
     this.groundItems.push(groundItem);
     if (!restored) {
       this.pendingPersist.push({

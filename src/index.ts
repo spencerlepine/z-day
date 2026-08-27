@@ -42,7 +42,8 @@ import { portraitForArmor } from './ui/components/PlayerPortrait';
 import { StatHUD, StatHUDAnchor, statHudHeightPx } from './ui/huds/StatHUD';
 import { ChestOverlay } from './ui/overlays/ChestOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
-import { gameStore } from './state/gameStore';
+import { gameStore, setCollectibleCutsceneHandler } from './state/gameStore';
+import type { StorySceneId } from './entities/world/StoryScenes';
 import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
 import { PLAYER_STATS } from './entities/actors/PlayerConfig';
@@ -628,6 +629,13 @@ async function bootGame() {
   interactableSystem.setOnDialog((pages) => storyDirector.showSign(pages));
 
   /**
+   * Finding a progression collectible plays its unlock cutscene. Injected into the store because
+   * the redirect that catches a collectible lives at the inventory transfer itself (see
+   * `addToInventory`), and the store must not reach into `ui/`.
+   */
+  setCollectibleCutsceneHandler((sceneId) => storyDirector.playCutscene(sceneId));
+
+  /**
    * Opening a chest. `InteractableSystem` decides *that* a chest was opened (and has already
    * rolled and persisted its contents by this point); everything here is the screen change, which
    * is the same one the inventory makes — the world stops, the HUD steps aside, and the arrow keys
@@ -832,9 +840,20 @@ async function bootGame() {
   // Decide this before exposing gameplay. `playCutscene` is synchronous, so a first-entry scene
   // is already active before the browser can paint a gameplay frame; completed scenes simply
   // return false and gameplay starts normally.
-  const initialCutsceneOpened = chunk?.cutscene
-    ? storyDirector.playCutscene(chunk.cutscene)
+  // A scene interrupted by a refresh takes priority over the map's own first-entry scene: it was
+  // already on screen, and for a collectible's unlock it is the only time it will ever play.
+  // `playCutscene` re-checks `isSceneComplete` itself, so a stale pending id — one written by a
+  // build that died before clearing it — is refused here rather than replaying forever.
+  const pendingSceneId = gameStore.getState().pendingSceneId as StorySceneId | null;
+  const resumedCutscene = pendingSceneId
+    ? storyDirector.playCutscene(pendingSceneId)
     : false;
+  // Refused — already complete, or a dialog scene rather than a cutscene (a boss taunt retriggers
+  // on proximity and needs no resume). Drop the id so the check doesn't run again every boot.
+  if (pendingSceneId && !resumedCutscene) gameStore.getState().setPendingScene(null);
+  const initialCutsceneOpened = resumedCutscene || (chunk?.cutscene
+    ? storyDirector.playCutscene(chunk.cutscene)
+    : false);
   setGameplayHudActive(true);
   if (!initialCutsceneOpened) input.setMode(InputMode.GAMEPLAY);
 

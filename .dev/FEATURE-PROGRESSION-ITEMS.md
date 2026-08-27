@@ -1,3 +1,7 @@
+At the end, also hard-code the default player inventory in gameStore to have one of each of the collectables!
+
+Note, journal and map are future features, don't actually render anything - just mark them TODO tabs in InventoryOrverlay.
+
 # Feature: Collectible Progression Items
 
 ## Task

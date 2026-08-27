@@ -613,6 +613,10 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
     // health into the store (its "leaving the map" write point), so clearing the save first
     // would see that write land afterwards and resurrect the bar the reset just wiped.
     enemySystem.clearAll();
+    // Same ordering reason: `clearAll` flushes the batch of drops the death itself queued
+    // (`dropPlayerItems`), so leaving it until the resume would land those records in the
+    // *fresh* save and litter a new game with the last one's loot.
+    itemSystem.clearAll();
     gameStore.getState().clearSave();
     resetCamouflage();
     // clearSave already drops the buffs; this writes the now-empty set back so the save on disk
@@ -855,9 +859,9 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
       debugRuntime.log('[DEBUG] screen: gameplay → inventory');
     }
 
-    // The menu claims the Back press while it's mid-equip, so cancelling a slot selection
-    // doesn't also tear the whole inventory down.
-    if (inventoryOpen && input.justPressed(Action.BACK) && !inventoryMenu.tryCancelSelectMode()) {
+    // The menu claims the Back press while it is in one of its action modes, so stepping back
+    // out of an item action or a slot selection doesn't also tear the whole inventory down.
+    if (inventoryOpen && input.justPressed(Action.BACK) && !inventoryMenu.tryCancelMode()) {
       inventoryOpen = false;
       soundSystem.play(INVENTORY_CLOSE_SOUND);
       input.setMode(InputMode.GAMEPLAY);

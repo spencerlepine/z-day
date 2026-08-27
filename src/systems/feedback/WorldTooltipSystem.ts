@@ -75,12 +75,11 @@ const OUTER_OUTLINE = 0x000000;
 const INNER_OUTLINE = 0xffffff;
 const BUBBLE_FILL = 0x000000;
 
-/** Text style. Outline off — it sits on the bubble's opaque fill and needs no stroke. */
+/** Text style. Outline on — matches the crisp look of the other world-space pop-ups. */
 const TOOLTIP_TEXT_STYLE = worldTextStyle({
   size: WorldTextSize.SMALL,
   fill: '#ffffff',
   bold: true,
-  outline: false,
 });
 
 /** Seconds of a warning's lifetime spent fading out at the end. */

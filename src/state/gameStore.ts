@@ -427,6 +427,7 @@ export interface GameState {
   equipBackpack: (itemId: string) => boolean;
   unequipBackpack: () => InventorySlot[] | null;
   evictInventoryOverflow: () => InventorySlot[];
+  moveItemToEnd: (itemId: string) => void;
   getInventoryCapacity: () => number;
   cycleActiveSlot: (direction: -1 | 1) => void;
   getEquippedDamage: () => number;
@@ -765,6 +766,58 @@ export const gameStore = createStore<GameState>()(
         }
         set({ inventory: inv });
         return evicted;
+      },
+
+      /**
+       * Relocates every stack of `itemId` to the back of the grid, filling from just past the last
+       * occupied slot.
+       *
+       * Exists for unequipping: an item taken out of a slot has to reappear *somewhere* in the
+       * grid, and reappearing at the index it silently kept while it was equipped puts it back in
+       * the middle of the pack — where the player, who has not seen it there for a while, will not
+       * look for it. The back of the grid is where a thing you just put down belongs.
+       *
+       * Deliberately the opposite of `addToInventory`, which fills the first hole: that is right
+       * for a pickup, which should be compact, and wrong here, where "it went back to the end" is
+       * the whole point. Holes it leaves behind stay holes — this is a positional grid.
+       *
+       * A no-op when there is nowhere past the last occupied slot to put it, so a full inventory
+       * leaves the item exactly where it was rather than dropping it.
+       */
+      moveItemToEnd: (itemId) => {
+        const state = get();
+        const capacity = state.getInventoryCapacity();
+        const inv = [...state.inventory];
+        const moved: InventorySlot[] = [];
+        for (let i = 0; i < inv.length; i++) {
+          if (inv[i]?.itemId === itemId) {
+            moved.push(inv[i]!);
+            inv[i] = null;
+          }
+        }
+        if (moved.length === 0) return;
+
+        let lastFilled = -1;
+        for (let i = 0; i < inv.length; i++) if (inv[i]) lastFilled = i;
+
+        let cursor = lastFilled + 1;
+        const placed: InventorySlot[] = [];
+        for (const slot of moved) {
+          // The array is allowed to grow up to capacity — a grid shorter than the backpack's
+          // size still owns those slots, it just hasn't written to them yet.
+          while (cursor < capacity && cursor < inv.length && inv[cursor]) cursor++;
+          if (cursor >= capacity) break;
+          if (cursor >= inv.length) inv.length = cursor + 1;
+          inv[cursor] = slot;
+          placed.push(slot);
+          cursor++;
+        }
+        // Nowhere to put them: leave the grid untouched rather than losing anything.
+        if (placed.length !== moved.length) return;
+        // Trailing holes the move opened up are normalized away, so the array stays the tidy
+        // "slots up to the last item" shape the rest of the store expects.
+        while (inv.length > 0 && inv[inv.length - 1] === null) inv.pop();
+        set({ inventory: inv });
       },
 
       /** Current inventory slot cap: the worn backpack's size, or the bare-handed base. */

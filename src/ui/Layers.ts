@@ -25,6 +25,11 @@ export enum UILayer {
   HUD_POPUP = 150,
   /** Inventory and other overlays opened over live gameplay. */
   MENU = 200,
+  /**
+   * A tooltip or key popup anchored to something inside a MENU overlay. Above the menu
+   * because it is deliberately allowed to overflow that menu's frame — see AnchoredTooltip.
+   */
+  MENU_TOOLTIP = 250,
   /** Pause menu — over the inventory, since pausing from it must be visible. */
   PAUSE = 300,
   /** Death and dialog: blocking, story-level overlays. */

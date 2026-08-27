@@ -5,7 +5,6 @@
 
 - Feature: rotate place-able items (Q/E keys)
 - Feature: rock/roughness patches in the ground
-- Feature: tiles+colliders for indoor rooms
 - NPC: Crow NPC
 - Enemy: Swamp zombie, doesn't move, just popups up and throw posion balls (or brains)
 - Sprite art: Belgian Malinois dog sprite

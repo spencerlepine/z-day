@@ -1,0 +1,219 @@
+/**
+ * ItemTooltip — a floating, screen-edge-aware bubble anchored to an element.
+ *
+ * It exists because the inventory's item detail used to live in a fixed side panel, far from
+ * the cell it described. Anchoring the same text to the highlighted cell is what makes it
+ * readable, and the only hard part of doing that is staying on screen — so that part is here,
+ * generic, rather than hand-rolled inside a surface.
+ *
+ * **The content is the caller's, the geometry is ours.** `show()` takes a `DOMRect` and an
+ * HTML string; the component decides which side of the rect to sit on, where the tail points,
+ * and how to keep the whole box inside the viewport. That split is what lets the inventory use
+ * the same component twice — once for the item tooltip and once for the item-action key popup —
+ * without either knowing about the other.
+ *
+ * **Placement is a flip, not a clamp-only.** Default is to the right of the anchor, top-aligned.
+ * Too close to the right edge and it flips left; with neither side fitting it goes below (or
+ * above, if below doesn't fit either). Only after picking a side is the cross axis clamped, so a
+ * box near a corner slides along the edge rather than being pushed off it.
+ *
+ * **It lives outside the surface that owns it**, appended to `#game-container` at its own
+ * `UILayer`, for two reasons: the anchoring surface re-renders by rewriting `innerHTML` (which
+ * would destroy a child tooltip every frame), and the box is *allowed* to overflow that
+ * surface's frame while never leaving the viewport.
+ *
+ * The visual geometry — tight padding, a small solid tail touching the anchor's edge, a dark
+ * outer border with a lit inner line — is taken from `WorldTooltipSystem`, which draws the
+ * same bubble in world space with PixiJS. Nothing is shared in code: that one is `Graphics`,
+ * this one is DOM.
+ */
+import { injectSharedUIStyles } from '../styles/SharedStyles';
+import { UILayer } from '../Layers';
+
+/** Which side of the anchor the box ended up on. The tail always points back at the anchor. */
+export enum TooltipPlacement {
+  RIGHT = 'ui-atip--right',
+  LEFT = 'ui-atip--left',
+  BELOW = 'ui-atip--below',
+  ABOVE = 'ui-atip--above',
+}
+
+/** Closest the box may come to a viewport edge (px). */
+const VIEWPORT_MARGIN_PX = 6;
+
+/** How far the tail sticks out of the box — and so the gap between box and anchor (px). */
+const TAIL_DEPTH_PX = 6;
+
+/** The tail's length along the edge it sits on (px). */
+const TAIL_SPAN_PX = 10;
+
+/** Closest the tail may come to a corner of the box, so it never overruns the chamfer (px). */
+const TAIL_EDGE_INSET_PX = 4;
+
+let stylesInjected = false;
+
+function clamp(value: number, min: number, max: number): number {
+  // max can fall below min for a box taller than the viewport; the low edge wins there.
+  return Math.max(min, Math.min(Math.max(min, max), value));
+}
+
+export class AnchoredTooltip {
+  private el: HTMLDivElement;
+  private tail: HTMLDivElement;
+  private body: HTMLDivElement;
+  /** Kept so `show()` can rebuild `className` from scratch without losing the caller's class. */
+  private extraClass: string;
+
+  /** `extraClass` lets a caller restyle one instance (see the inventory's action popup). */
+  constructor(extraClass = '') {
+    injectSharedUIStyles();
+    injectStyles();
+    this.extraClass = extraClass;
+    this.el = document.createElement('div');
+    this.el.className = `ui-atip${extraClass ? ` ${extraClass}` : ''}`;
+    this.el.style.display = 'none';
+    this.tail = document.createElement('div');
+    this.tail.className = 'ui-atip__tail';
+    this.body = document.createElement('div');
+    this.body.className = 'ui-atip__body';
+    this.el.append(this.tail, this.body);
+    (document.getElementById('game-container') || document.body).appendChild(this.el);
+  }
+
+  /**
+   * Shows `html` anchored to `anchor`, picking whichever placement keeps the whole box on
+   * screen. Safe to call every render — the box is measured after the content is written, so
+   * a taller tooltip re-flips rather than growing off the bottom.
+   */
+  show(anchor: DOMRect, html: string) {
+    this.body.innerHTML = html;
+    this.el.style.display = 'block';
+    // Measured from a known origin: a stale left/top could push the box past the viewport and
+    // let a wrapping line change its height mid-measurement.
+    this.el.style.left = '0px';
+    this.el.style.top = '0px';
+
+    const width = this.el.offsetWidth;
+    const height = this.el.offsetHeight;
+    const viewW = window.innerWidth;
+    const viewH = window.innerHeight;
+
+    let placement = TooltipPlacement.RIGHT;
+    let left = anchor.right + TAIL_DEPTH_PX;
+    if (left + width > viewW - VIEWPORT_MARGIN_PX) {
+      placement = TooltipPlacement.LEFT;
+      left = anchor.left - TAIL_DEPTH_PX - width;
+      if (left < VIEWPORT_MARGIN_PX) {
+        // Neither flank fits — go vertical, preferring below so the box doesn't cover the
+        // rows the player is about to walk onto.
+        placement = anchor.bottom + TAIL_DEPTH_PX + height <= viewH - VIEWPORT_MARGIN_PX
+          ? TooltipPlacement.BELOW
+          : TooltipPlacement.ABOVE;
+      }
+    }
+
+    let top: number;
+    if (placement === TooltipPlacement.RIGHT || placement === TooltipPlacement.LEFT) {
+      // Top-aligned with the anchor, flipping to bottom-aligned when that would overflow.
+      top = anchor.top;
+      if (top + height > viewH - VIEWPORT_MARGIN_PX) top = anchor.bottom - height;
+      top = clamp(top, VIEWPORT_MARGIN_PX, viewH - VIEWPORT_MARGIN_PX - height);
+    } else {
+      left = anchor.left + anchor.width / 2 - width / 2;
+      left = clamp(left, VIEWPORT_MARGIN_PX, viewW - VIEWPORT_MARGIN_PX - width);
+      top = placement === TooltipPlacement.BELOW
+        ? anchor.bottom + TAIL_DEPTH_PX
+        : anchor.top - TAIL_DEPTH_PX - height;
+      top = clamp(top, VIEWPORT_MARGIN_PX, viewH - VIEWPORT_MARGIN_PX - height);
+    }
+
+    this.el.className = `ui-atip ${placement}${this.extraClass ? ` ${this.extraClass}` : ''}`;
+    this.el.style.left = `${Math.round(left)}px`;
+    this.el.style.top = `${Math.round(top)}px`;
+
+    /*
+     * The tail stays centred on the anchor's edge rather than on the box's, which is what keeps
+     * it touching the cell after the cross axis has been clamped along a screen edge.
+     */
+    this.tail.style.top = '';
+    this.tail.style.left = '';
+    if (placement === TooltipPlacement.RIGHT || placement === TooltipPlacement.LEFT) {
+      const centre = anchor.top + anchor.height / 2 - top - TAIL_SPAN_PX / 2;
+      this.tail.style.top = `${Math.round(clamp(centre, TAIL_EDGE_INSET_PX, height - TAIL_SPAN_PX - TAIL_EDGE_INSET_PX))}px`;
+    } else {
+      const centre = anchor.left + anchor.width / 2 - left - TAIL_SPAN_PX / 2;
+      this.tail.style.left = `${Math.round(clamp(centre, TAIL_EDGE_INSET_PX, width - TAIL_SPAN_PX - TAIL_EDGE_INSET_PX))}px`;
+    }
+  }
+
+  hide() {
+    this.el.style.display = 'none';
+  }
+}
+
+function injectStyles() {
+  if (stylesInjected) return;
+  stylesInjected = true;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    /*
+     * The bubble. Fixed-position and its own layer, because it is allowed to overflow the
+     * frame of whatever anchored it — see the docblock. Never interactive: it is a caption.
+     */
+    .ui-atip {
+      position: fixed;
+      z-index: ${UILayer.MENU_TOOLTIP};
+      max-width: 220px;
+      background: var(--ui-panel-dark);
+      border: 2px solid var(--ui-border-dark);
+      box-shadow:
+        inset 0 0 0 1px var(--ui-border),
+        inset 0 1px 0 var(--ui-border-light);
+      font-family: var(--font-game);
+      color: var(--ui-text);
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+    .ui-atip__body {
+      padding: 5px 7px;
+    }
+    /*
+     * A solid triangle in the outer border's colour rather than a two-tone one: at 6px the
+     * inner line would be a single pixel and read as a rendering artefact. It sits flush
+     * against the box's own border, so the pair still reads as one outlined bubble.
+     */
+    .ui-atip__tail {
+      position: absolute;
+      background: var(--ui-border-dark);
+    }
+    .ui-atip--right > .ui-atip__tail,
+    .ui-atip--left > .ui-atip__tail {
+      width: ${TAIL_DEPTH_PX}px;
+      height: ${TAIL_SPAN_PX}px;
+    }
+    .ui-atip--below > .ui-atip__tail,
+    .ui-atip--above > .ui-atip__tail {
+      width: ${TAIL_SPAN_PX}px;
+      height: ${TAIL_DEPTH_PX}px;
+    }
+    /* Each tail hangs off the edge nearest the anchor and points back at it. */
+    .ui-atip--right > .ui-atip__tail {
+      left: -${TAIL_DEPTH_PX}px;
+      clip-path: polygon(100% 0, 100% 100%, 0 50%);
+    }
+    .ui-atip--left > .ui-atip__tail {
+      right: -${TAIL_DEPTH_PX}px;
+      clip-path: polygon(0 0, 0 100%, 100% 50%);
+    }
+    .ui-atip--below > .ui-atip__tail {
+      top: -${TAIL_DEPTH_PX}px;
+      clip-path: polygon(0 100%, 100% 100%, 50% 0);
+    }
+    .ui-atip--above > .ui-atip__tail {
+      bottom: -${TAIL_DEPTH_PX}px;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+  `;
+  document.head.appendChild(style);
+}

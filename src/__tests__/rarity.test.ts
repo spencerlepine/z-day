@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ITEM_REGISTRY, RARITY_WEIGHTS } from '../entities/items/ItemRegistry';
+import { ITEM_REGISTRY, RARITY_WEIGHTS, WeaponType } from '../entities/items/ItemRegistry';
 import { Rarity } from '../entities/items/Rarity';
 
 /**
@@ -15,40 +15,36 @@ import { Rarity } from '../entities/items/Rarity';
  * That class of bug is invisible in review — every individual number looks plausible, and only
  * the *relationship between* them is wrong. Hence asserting the relationships rather than the
  * values, so rebalancing stays free but re-inverting a tier does not.
+ *
+ * **One weapon, one rarity.** The four-copies-per-family scheme is gone: a weapon's rarity is now
+ * a label on how strong that single weapon is. So the invariant is no longer "each family rises
+ * through its tiers" but the stronger one *between* weapons — see the band test below.
  */
 
 /** Weakest to strongest. The single source of truth this file checks everything else against. */
 const EXPECTED_ORDER: Rarity[] = [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY];
 
-/** Suffix on an `ItemId` value for each non-base tier, e.g. `shotgunEpic`. */
-const TIER_SUFFIX: Partial<Record<Rarity, string>> = {
-  [Rarity.RARE]: 'Rare',
-  [Rarity.EPIC]: 'Epic',
-  [Rarity.LEGENDARY]: 'Legendary',
-};
+/** Id suffixes the retired per-rarity variants used, e.g. `shotgunEpic`. */
+const RETIRED_TIER_SUFFIXES = ['Rare', 'Epic', 'Legendary'];
 
 /**
- * Groups every attack-capable item into its weapon family by stripping the tier suffix from its
- * id — `shotgun` / `shotgunRare` / `shotgunEpic` / `shotgunLegendary` all fold to `shotgun`.
+ * Every weapon the player holds and swings or fires, with its tier — guns and melee only.
  *
- * Derived by scanning rather than listed, so a family added later is covered without editing
- * this file.
+ * Throwables are deliberately excluded: a grenade's `attackStat` is blast damage on a consumable
+ * that is spent, so it is priced against a supply rather than against a gun's damage, and mixing
+ * the two would make the bands below meaningless. Same for food that happens to hit.
  */
-function weaponFamilies(): Map<string, Map<Rarity, number>> {
-  const families = new Map<string, Map<Rarity, number>>();
+function heldWeapons(): { id: string; rarity: Rarity; attack: number }[] {
+  const weapons: { id: string; rarity: Rarity; attack: number }[] = [];
   for (const def of Object.values(ITEM_REGISTRY)) {
     const rarity = def.metadata?._rarity as Rarity | undefined;
     const attack = def.metadata?.attackStat;
+    const type = def.metadata?._weaponType;
     if (!rarity || typeof attack !== 'number') continue;
-
-    const suffix = TIER_SUFFIX[rarity];
-    if (suffix && !def.id.endsWith(suffix)) continue; // tier tag and id disagree — caught below
-    const family = suffix ? def.id.slice(0, -suffix.length) : def.id;
-
-    if (!families.has(family)) families.set(family, new Map());
-    families.get(family)!.set(rarity, attack);
+    if (type !== WeaponType.RANGED && type !== WeaponType.MELEE) continue;
+    weapons.push({ id: def.id, rarity, attack });
   }
-  return families;
+  return weapons;
 }
 
 describe('rarity ladder', () => {
@@ -73,34 +69,43 @@ describe('rarity ladder', () => {
     }
   });
 
-  it('raises attackStat with every tier, in every weapon family', () => {
-    const families = weaponFamilies();
-    // Guard the guard: if the id-suffix convention changes, this test would silently pass on an
-    // empty set.
-    const multiTier = [...families].filter(([, tiers]) => tiers.size > 1);
-    expect(multiTier.length).toBeGreaterThanOrEqual(8);
-
-    for (const [family, tiers] of multiTier) {
-      const present = EXPECTED_ORDER.filter((r) => tiers.has(r));
-      for (let i = 1; i < present.length; i++) {
-        const lower = tiers.get(present[i - 1])!;
-        const higher = tiers.get(present[i])!;
-        expect(
-          higher,
-          `${family}: ${present[i]} (${higher} atk) must beat ${present[i - 1]} (${lower} atk)`,
-        ).toBeGreaterThan(lower);
-      }
+  it('leaves every tier something to drop', () => {
+    // A tier whose pool is empty makes `resolveLoot` roll it and then drop nothing at all, which
+    // reads in-game as loot being stingier than the weights say.
+    for (const tier of EXPECTED_ORDER) {
+      const pool = Object.values(ITEM_REGISTRY)
+        .filter((d) => d.droppable && d.metadata?._rarity === tier);
+      expect(pool.length, `${tier} has no droppable items`).toBeGreaterThan(0);
     }
   });
 
-  it("names each variant's id for the tier it is tagged with", () => {
+  it('keeps each tier of held weapon strictly stronger than the tier below', () => {
+    const weapons = heldWeapons();
+    // Guard the guard: a scan that stopped matching anything would pass vacuously.
+    expect(weapons.length).toBeGreaterThanOrEqual(7);
+
+    const bands = EXPECTED_ORDER
+      .map((tier) => ({ tier, items: weapons.filter((w) => w.rarity === tier) }))
+      .filter((b) => b.items.length > 0);
+
+    for (let i = 1; i < bands.length; i++) {
+      const lower = bands[i - 1];
+      const higher = bands[i];
+      const strongestBelow = lower.items.reduce((a, b) => (b.attack > a.attack ? b : a));
+      const weakestAbove = higher.items.reduce((a, b) => (b.attack < a.attack ? b : a));
+      expect(
+        weakestAbove.attack,
+        `${higher.tier} ${weakestAbove.id} (${weakestAbove.attack} atk) must beat every ${lower.tier}`
+          + `, but ${strongestBelow.id} (${strongestBelow.attack} atk) is stronger`,
+      ).toBeGreaterThan(strongestBelow.attack);
+    }
+  });
+
+  it('keeps one weapon per rarity rather than a variant per tier', () => {
+    // The retired scheme gave every weapon four ids. Re-adding one is what this catches.
     for (const def of Object.values(ITEM_REGISTRY)) {
-      const rarity = def.metadata?._rarity as Rarity | undefined;
-      if (!rarity) continue;
-      for (const [tier, suffix] of Object.entries(TIER_SUFFIX) as [Rarity, string][]) {
-        if (def.id.endsWith(suffix)) {
-          expect(rarity, `${def.id} is named "${suffix}" but tagged ${rarity}`).toBe(tier);
-        }
+      for (const suffix of RETIRED_TIER_SUFFIXES) {
+        expect(def.id.endsWith(suffix), `${def.id} looks like a per-rarity variant`).toBe(false);
       }
     }
   });

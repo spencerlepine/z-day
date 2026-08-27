@@ -13,6 +13,7 @@ import {
   DebuffSet,
   DebuffType,
 } from '../entities/traits/Debuffs';
+import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
 import type { Entity } from '../entities/Entity';
 import { ITEM_REGISTRY } from '../entities/items/ItemRegistry';
 import { ItemId } from '../entities/items/ItemId';
@@ -238,5 +239,86 @@ describe('resistance cancels an affliction outright', () => {
     victim.buffs.apply({ type: BuffType.POISON_RESIST, durationSeconds: 20 });
 
     expect(applyDebuff(victim, { type: DebuffType.BURN })).toBe(true);
+  });
+});
+
+/**
+ * Bleeding is the only affliction with a cure, and the cure is the part that can silently rot: a
+ * `remove` that cleared the whole set, or a bandage that forgot to declare `_stopsBleeding`, both
+ * still compile and both read in-game as "the bandage did nothing".
+ */
+describe('bleeding and the bandage', () => {
+  it('bills 10 damage every half second for 10 seconds', () => {
+    const def = DEBUFF_DEFS[DebuffType.BLEED];
+    expect(def.damagePerTick).toBe(10);
+    expect(def.tickInterval).toBe(0.5);
+    expect(def.durationSeconds).toBe(10);
+  });
+
+  it('refreshes to a full duration on a second bite rather than stacking', () => {
+    const set = new DebuffSet();
+    set.apply({ type: DebuffType.BLEED });
+    set.update(6);
+    expect(set.remainingOf(DebuffType.BLEED)).toBeCloseTo(4);
+
+    set.apply({ type: DebuffType.BLEED });
+    expect(set.active.length).toBe(1);
+    expect(set.remainingOf(DebuffType.BLEED)).toBeCloseTo(10);
+  });
+
+  it('is cured by remove, which reports whether there was anything to cure', () => {
+    const set = new DebuffSet();
+    set.apply({ type: DebuffType.BLEED });
+
+    expect(set.remove(DebuffType.BLEED)).toBe(true);
+    expect(set.has(DebuffType.BLEED)).toBe(false);
+    // A bandage spent on a scratch says so, so a caller can tell the two apart.
+    expect(set.remove(DebuffType.BLEED)).toBe(false);
+  });
+
+  it('cures only bleeding, leaving other afflictions running', () => {
+    const set = new DebuffSet();
+    set.apply({ type: DebuffType.BLEED });
+    set.apply({ type: DebuffType.BURN });
+
+    set.remove(DebuffType.BLEED);
+    expect(set.has(DebuffType.BURN)).toBe(true);
+  });
+
+  it('is stopped by the medical items and nothing else', () => {
+    // Pinned as a set rather than a count: the risk isn't that the list grows, it's that something
+    // that has no business closing a wound (a drink, a weapon) picks the flag up unnoticed.
+    const curers = Object.values(ITEM_REGISTRY).filter((d) => d.metadata?._stopsBleeding);
+    expect(curers.map((d) => d.id).sort()).toEqual([ItemId.BANDAGE, ItemId.MED_KIT].sort());
+    // Consuming one is the only way to apply the effect, so each has to be consumable.
+    for (const def of curers) expect(def.consumable, `${def.id} is not consumable`).toBe(true);
+  });
+});
+
+/**
+ * `biteCausesBleed` is optional, and the two things worth pinning are that it stays a probability
+ * and that the boss stays out of it — a `1.2` or a Brute that bleeds you would both be a quiet
+ * balance catastrophe rather than a crash.
+ */
+describe('bite-causes-bleed chances', () => {
+  it('is a probability wherever it is declared', () => {
+    for (const [type, def] of Object.entries(ENEMY_TYPES)) {
+      const chance = def.biteCausesBleed;
+      if (chance === undefined) continue;
+      expect(chance, `${type} chance out of range`).toBeGreaterThan(0);
+      expect(chance, `${type} chance out of range`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('leaves bosses out of it', () => {
+    for (const [type, def] of Object.entries(ENEMY_TYPES)) {
+      if (!def.boss) continue;
+      expect(def.biteCausesBleed, `boss ${type} should not cause bleeding`).toBeUndefined();
+    }
+  });
+
+  it('is declared by at least one ordinary type, or the feature is unreachable', () => {
+    const biters = Object.values(ENEMY_TYPES).filter((d) => d.biteCausesBleed);
+    expect(biters.length).toBeGreaterThan(0);
   });
 });

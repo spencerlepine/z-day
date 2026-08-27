@@ -179,6 +179,20 @@ export interface EnemyTypeDef {
   lootTable: LootTableEntry[];
   maxDrops: number;
   /**
+   * Chance (0..1) that one of this type's **melee** strikes opens a bleeding wound on the player —
+   * `DebuffType.BLEED`, rolled per landed hit in `EnemySystem.executeAbility`.
+   *
+   * **Entirely optional, and absent means never**, which is what keeps the whole feature off the
+   * update path of any type that doesn't want it (the Brute declares none: a boss's damage comes
+   * from its abilities, and a 200-damage bleed on top of a ground smash is not a fight). Tune it
+   * per type here — a lunging sprinter bites more reliably than a shambling corpse.
+   *
+   * Melee only, by construction: the roll lives in the `MELEE` case, so a fireball or a thrown
+   * grenade can't cause bleeding no matter what this says. That matches the fiction (a *bite*
+   * bleeds) and means a ranged type can carry a high value harmlessly.
+   */
+  biteCausesBleed?: number;
+  /**
    * Stacks this type spawns carrying and can consume on itself — see `EnemyInventoryEntry`.
    * Omit for the great majority of types, which carry nothing and never reach the item-use path.
    */
@@ -309,6 +323,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON],
     maxDrops: 2,
+    // The commonest enemy, so the lowest chance: a bite that bleeds every third swing from the
+    // type you meet in packs would leave the player permanently wounded.
+    biteCausesBleed: 0.15,
   },
   [EnemyType.BLOATER]: {
     sprite: '/sprites/characters/enemy/bloater/',
@@ -336,6 +353,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE],
     maxDrops: 3,
+    // Slow and uncommon, and its melee is only the filler between grenades — so a solid chance
+    // on the rare occasion it does land one.
+    biteCausesBleed: 0.3,
     abilities: [
       // The signature attack: holds at 5 tiles and lobs, shuffling between throws. The
       // cooldown range (1.85 ± 0.65s) is the old throwInterval min/max, kept as a range so a
@@ -405,6 +425,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY],
     maxDrops: 5,
+    // Tears rather than gnaws: the highest chance of any type, on top of the hardest hit.
+    biteCausesBleed: 0.4,
   },
   [EnemyType.SPRINTER]: {
     sprite: '/sprites/characters/enemy/sprinter/',
@@ -432,6 +454,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE],
     maxDrops: 1,
+    // A lunging bite connects properly when it connects at all — though this type is `passive`
+    // and never attacks today, so the value sits inert until that changes.
+    biteCausesBleed: 0.35,
     // The charge is now a resource: ~3s of flat-out running, then 1.2s doubled over, then it
     // recovers and comes again. Its `passive` charge-and-flee loop below is untouched — the
     // stamina layer only decides how fast it moves and when it has to stop for air.
@@ -492,6 +517,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.LEGENDARY],
     maxDrops: 6,
+    // No `biteCausesBleed` on purpose. A boss's threat is its abilities, and a 200-damage bleed
+    // stacked on a ground smash during a minutes-long fight is not a fight — it is a death
+    // sentence for anyone out of bandages. Bleeding is a hazard of the horde, not of the boss.
+
     /*
      * The Brute's taunt. Placeholder copy — rewrite it freely, but do NOT change the scene's
      * `id`: it is the key this scene is recorded under, so renaming it makes every existing save

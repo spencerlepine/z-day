@@ -1,0 +1,8 @@
+{
+  "image": "/sprites/items/guns/weapons.png",
+  "size": {
+    "w": 32,
+    "h": 32
+  },
+  "frames": {}
+}

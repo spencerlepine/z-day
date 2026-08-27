@@ -70,7 +70,15 @@ interface AtlasData {
 // alongside the tile-grid `x`/`y` that TilesetSystem reads.
 const SHEET_MODULES = import.meta.glob<{ default: SheetDef }>(
   [
+    // Two entries, not a `**`: `items/` is grouped into one subfolder per `ItemCategory` so a
+    // developer can find a sprite by the kind of thing it is, while the shared chrome that isn't
+    // any one item (the placeholder, the rarity outlines) stays at the top. The nesting is purely
+    // navigational — sheets are keyed by basename, so which folder a JSON sits in has no effect
+    // on the frame names. Spelled as one-deep rather than `items/**/*.json` because a `/**/` in a
+    // source file reads as the start of a block comment to the asset-usage test's tokenizer,
+    // which would hide this whole list from it and let every item sprite look unreferenced.
     '/src/assets/sprites/items/*.json',
+    '/src/assets/sprites/items/*/*.json',
     '/src/assets/sprites/tiles/objects/static/*.json',
     '/src/assets/sprites/tiles/objects/interactable/*.json',
     '/src/assets/sprites/hud/*.json',

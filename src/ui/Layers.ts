@@ -36,7 +36,7 @@ export enum UILayer {
   MODAL = 400,
   /** Base screens (title, settings, credits, guide, load game). */
   SCREEN = 500,
-  /** A confirm prompt raised by a base screen (e.g. "delete this save?"). */
+  /** A confirm prompt raised by a base screen or a menu overlay (e.g. "delete this save?"). */
   SCREEN_POPUP = 600,
   /** Global key hints, which advertise controls over whichever screen is up. */
   KEY_HINT = 700,

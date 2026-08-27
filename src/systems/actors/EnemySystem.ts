@@ -31,6 +31,7 @@ import {
 } from '../../constants';
 import { drawAlertIcon } from '../feedback/AlertIcon';
 import { playerBuffs, updateEntityBuffs } from '../../entities/traits/Buffs';
+import { applyDebuff, DebuffType } from '../../entities/traits/Debuffs';
 import { DamageType, DEFAULT_DAMAGE_TYPE } from '../../entities/traits/DamageType';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
 import {
@@ -1119,6 +1120,7 @@ export class EnemySystem {
       case AbilityKind.MELEE:
         this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
         this.damagePlayer(this.abilityDamage(enemy, ability.damage), playerCX, playerCY, { damageType: ability.damageType });
+        this.rollBleed(enemy);
         return true;
 
       case AbilityKind.THROW_GRENADE:
@@ -1154,6 +1156,26 @@ export class EnemySystem {
    */
   private abilityDamage(enemy: Enemy, base: number): number {
     return base * enemy.buffs.multiplier(StatMultiplier.ATTACK);
+  }
+
+  /**
+   * Rolls this type's `biteCausesBleed` chance and opens a bleeding wound on the player if it hits.
+   *
+   * Called from the `MELEE` case alone, which is what makes bleeding a property of a *bite* rather
+   * than of damage in general: a fireball or a lobbed grenade cannot cause it whatever the type
+   * declares. A type without the field (every boss) early-outs before `Math.random` is even
+   * reached, so this costs nothing on the types that don't want it.
+   *
+   * A second bite while already bleeding refreshes the affliction to a fresh 10s rather than
+   * stacking a second one — that is `DebuffSet.apply`'s existing rule, not something added here, and
+   * it is why being surrounded is what makes bleeding lethal.
+   */
+  private rollBleed(enemy: Enemy) {
+    const chance = enemy.typeDef.biteCausesBleed;
+    if (!chance || Math.random() >= chance) return;
+    // Through `applyDebuff` rather than `player.debuffs.apply`, so a future bleed resistance is
+    // honoured by the one gate every hazard already passes through.
+    applyDebuff(player, { type: DebuffType.BLEED });
   }
 
   /**

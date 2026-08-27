@@ -3,6 +3,8 @@
 
 ## Ideas
 
+- Feature: flare gun, + zombies chase a flare (shoot or throw)
+- Feature: light gas/propane with lighter+matches
 - Feature: rotate place-able items (Q/E keys)
 - Feature: rock/roughness patches in the ground
 - NPC: Crow NPC
@@ -16,7 +18,6 @@
 - Feature: Radar item (loot item, on-screen HUD)
 - UI Improvement: VFC for Liquid, bubbling water/mud volcano
 - Feature: repairing items with material (radar/radio), like minor crafting?
-- Feature: Inventory sorting: Rarity, Alphabetically, Quantity, Type (weapon, food, keys)
 - Feature: VFX for smoke/smoldering fire, static world object animation?
 - Feature: Shader for 1px white pixel outline? Instead of manually drawing them
 - Feature: UI page for Achievements/Stats
@@ -56,11 +57,14 @@ Pokemon
 
 ## Tile Ideas
 
+Static Ground Tile:
 - Grass
 - Dirt
 - Gravel
 - Water
 - Sand
+
+Static World Object:
 - Tree
 - Bush
 - Rock
@@ -70,10 +74,13 @@ Pokemon
 - Small wall
 - Stair N/S
 - Stair E/W
-- Door N/S
 - Car
 - Shipping Container
-- Chest
 - Lamp post
+
+
+Interactable World Object:
+- Chest
 - Wall ladder
 - Ladder hole
+- Door N/S

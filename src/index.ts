@@ -39,6 +39,7 @@ import { SlotBarHUD } from './ui/huds/SlotBarHUD';
 import { setWarningPopupCombatProvider } from './ui/components/Popups';
 import { portraitForArmor } from './ui/components/PlayerPortrait';
 import { StatHUD, StatHUDAnchor, statHudHeightPx } from './ui/huds/StatHUD';
+import { ChestOverlay } from './ui/overlays/ChestOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore } from './state/gameStore';
 import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
@@ -529,6 +530,15 @@ async function bootGame() {
     },
   });
 const inventoryMenu = new InventoryOverlay(input, soundSystem);
+  /*
+   * Shown and hidden DIRECTLY, never through `pushOverlay`/`popOverlay` — the same rule the pause
+   * menu follows (see `ScreenManager.setKeyHintsFor`). Popping an overlay reports the screen now in
+   * focus through the change callback, and for anything stacked over live gameplay that screen is
+   * GAME — which runs `resumeGameCallback`, tearing the map down and respawning every enemy. So a
+   * chest is registered for its id and its audio entry, and driven by hand like the pause screen.
+   */
+  const chestOverlay = new ChestOverlay(input, soundSystem);
+  screenManager.register(chestOverlay);
   inventoryMenu.setOnDrop((drops) => {
     const pos = gameStore.getState().playerPosition;
     itemSystem.spawnDropBatch(drops, pos.x + 6, pos.y + 7);
@@ -538,11 +548,48 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
   interactionPrompt.setPlacingSystem(placingSystem);
   interactionPrompt.setDogSystem(dogSystem);
 
+  /**
+   * Steps the whole gameplay HUD aside for a full-screen surface, and back afterwards. **The one
+   * place that knows what "the HUD" is**, so a new overlay cannot half-hide it: the inventory and
+   * the chest both go through here, and each had its own copy of this list before — which is how the
+   * chest ended up leaving the boss card on screen.
+   *
+   * The boss card is **suppressed, not hidden**, and that distinction is load-bearing:
+   * `setVisible(false)` means "this card's subject is gone" and animates, so a menu that hid it
+   * would replay the slide-in on every close. See `StatHUD.setSuppressed`.
+   *
+   * Nothing is restored on the way back except the two permanent cards — the interaction prompt
+   * decides its own visibility every frame from what is in reach, so forcing it back on would
+   * advertise a prompt for whatever the player happened to be standing next to.
+   */
+  const setGameplayHudHidden = (hidden: boolean) => {
+    hudSlotBar.setVisible(!hidden);
+    statHud.setVisible(!hidden);
+    bossStatHud.setSuppressed(hidden);
+    if (hidden) interactionPrompt.setVisible(false);
+  };
+
+  /**
+   * Puts the HUD up or takes it down for **entering or leaving gameplay itself** — booting a run,
+   * dying, quitting to the title, resuming.
+   *
+   * Deliberately a second helper rather than a flag on the one above, because the boss card is
+   * handled the opposite way: leaving gameplay really does mean its subject is gone, so it *hides*
+   * and animates out. Coming back it is left alone — `syncBossStatHud` decides from the frame it
+   * resumes into, so a map with no boss never flashes a card.
+   */
+  const setGameplayHudActive = (active: boolean) => {
+    hudSlotBar.setVisible(active);
+    statHud.setVisible(active);
+    if (!active) bossStatHud.hide();
+  };
+
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
   gameStore.getState().touchSaveTimestamp();
 
   let lastTime = performance.now();
   let inventoryOpen = false;
+  let chestOpen = false;
   let paused = false;
   let dead = false;
 
@@ -557,6 +604,32 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
   });
 
   interactableSystem.setOnDialog((pages) => storyDirector.showSign(pages));
+
+  /**
+   * Opening a chest. `InteractableSystem` decides *that* a chest was opened (and has already
+   * rolled and persisted its contents by this point); everything here is the screen change, which
+   * is the same one the inventory makes — the world stops, the HUD steps aside, and the arrow keys
+   * belong to a grid. It reuses `InputMode.INVENTORY` for exactly that reason: the key map it
+   * needs is the inventory's, so a fifth mode would be a duplicate.
+   */
+  interactableSystem.setOnOpenChest((mapId, chestId, def) => {
+    chestOpen = true;
+    input.setMode(InputMode.INVENTORY);
+    chestOverlay.openChest(mapId, chestId, def);
+    chestOverlay.show();
+    setGameplayHudHidden(true);
+    debugRuntime.log('[DEBUG] screen: gameplay → chest');
+  });
+
+  /** Back to gameplay from a chest. The store already holds every transfer, so nothing is saved here. */
+  const closeChest = () => {
+    if (!chestOpen) return;
+    chestOpen = false;
+    input.setMode(InputMode.GAMEPLAY);
+    chestOverlay.hide();
+    setGameplayHudHidden(false);
+    debugRuntime.log('[DEBUG] screen: chest → gameplay');
+  };
 
   enemySystem.setOnDialogScene((scene) => storyDirector.playDialogScene(scene));
   let frameCount = 0;
@@ -586,12 +659,11 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
         break;
       case PauseAction.QUIT:
         paused = false;
+        closeChest();
         inventoryOpen = false;
         inventoryMenu.close();
         pauseUI.hide();
-        hudSlotBar.setVisible(false);
-        statHud.setVisible(false);
-    bossStatHud.hide();
+        setGameplayHudActive(false);
         musicSystem.playMusic(null);
         musicSystem.setAmbientSounds([]);
         screenManager.switchTo(ScreenId.TITLE);
@@ -604,9 +676,7 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
     deathUI.hide();
     playerSystem.setVisible(true);
     enemySystem.setPlayerDead(false);
-    hudSlotBar.setVisible(false);
-    statHud.setVisible(false);
-    bossStatHud.hide();
+    setGameplayHudActive(false);
     musicSystem.playMusic(null);
     musicSystem.setAmbientSounds([]);
     // Before clearSave, and that order is load-bearing: `clearAll` flushes every live boss's
@@ -630,8 +700,7 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
     dead = false;
     playerSystem.setVisible(true);
     input.setMode(InputMode.GAMEPLAY);
-    hudSlotBar.setVisible(true);
-    statHud.setVisible(true);
+    setGameplayHudActive(true);
 
     // Reload the current map from state (handles clearSave resetting to spawn map)
     const state = gameStore.getState();
@@ -704,9 +773,7 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
     deathAnimationSystem.play(player);
     playerSystem.setVisible(false);
     enemySystem.setPlayerDead(true);
-    hudSlotBar.setVisible(false);
-    statHud.setVisible(false);
-    bossStatHud.hide();
+    setGameplayHudActive(false);
     deathUI.show();
   }
 
@@ -743,8 +810,7 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
   const initialCutsceneOpened = chunk?.cutscene
     ? storyDirector.playCutscene(chunk.cutscene)
     : false;
-  hudSlotBar.setVisible(true);
-  statHud.setVisible(true);
+  setGameplayHudActive(true);
   if (!initialCutsceneOpened) input.setMode(InputMode.GAMEPLAY);
 
   /**
@@ -782,7 +848,7 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
     // in-progress roll, so a mode added later can't leave a roll running across the gap
     // where its branch early-returns before playerSystem.update(). The player keeps
     // whatever position the roll reached — no rewind, no snap to a tile.
-    if (dead || paused || inventoryOpen || storyDirector.isOpen || transitionSystem.transitioning
+    if (dead || paused || inventoryOpen || chestOpen || storyDirector.isOpen || transitionSystem.transitioning
         || placingSystem.isActive() || input.getMode() !== InputMode.GAMEPLAY) {
       playerSystem.cancelRoll();
       // Same reasoning as the roll: a freeze belongs to live gameplay only, so anything that
@@ -809,12 +875,12 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
     if (input.justPressed(Action.PAUSE)) {
       paused = !paused;
       if (paused) {
+        closeChest();
         if (inventoryOpen) {
           inventoryOpen = false;
           soundSystem.play(INVENTORY_CLOSE_SOUND);
           inventoryMenu.close();
-          hudSlotBar.setVisible(true);
-          statHud.setVisible(true);
+          setGameplayHudHidden(false);
         }
         input.setMode(InputMode.PAUSE);
         pauseUI.show();
@@ -847,15 +913,25 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
       return;
     }
 
+    /*
+     * The chest overlay owns the frame while it is up — no world simulation, and the inventory
+     * can't be opened over it. Placed above the inventory's own branch so its BACK press is
+     * claimed here rather than falling through to a menu that isn't open.
+     */
+    if (chestOpen) {
+      if (input.justPressed(Action.BACK)) closeChest();
+      else chestOverlay.update(rawDt);
+      input.clearJustPressed();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
     if (input.justPressed(Action.INVENTORY_OPEN) && !inventoryOpen) {
       inventoryOpen = true;
       soundSystem.play(INVENTORY_OPEN_SOUND);
       input.setMode(InputMode.INVENTORY);
       inventoryMenu.open();
-      hudSlotBar.setVisible(false);
-      statHud.setVisible(false);
-    bossStatHud.hide();
-      interactionPrompt.setVisible(false);
+      setGameplayHudHidden(true);
       debugRuntime.log('[DEBUG] screen: gameplay → inventory');
     }
 
@@ -866,8 +942,7 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
       soundSystem.play(INVENTORY_CLOSE_SOUND);
       input.setMode(InputMode.GAMEPLAY);
       inventoryMenu.close();
-      hudSlotBar.setVisible(true);
-      statHud.setVisible(true);
+      setGameplayHudHidden(false);
       debugRuntime.log('[DEBUG] screen: inventory → gameplay');
     }
 

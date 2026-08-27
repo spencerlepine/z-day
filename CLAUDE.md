@@ -291,9 +291,11 @@ apply and on expiry. Armor's `damageReduction` and an all-types DEFENSE buff bot
 ## Damage-Over-Time Afflictions (Debuffs)
 
 **`Debuffs.ts` is the mirror of `Buffs.ts`, and its counter.** Where a buff is drunk and lasts 30s+,
-an affliction is *inflicted* and lasts 1–3s, billing a little damage every `tickInterval`. **There is
-no cure** — nothing removes one early, which is why it has no cleanse API and why the HUD flashes it
-out instead of showing a countdown ring.
+an affliction is *inflicted* and lasts 1–3s, billing a little damage every `tickInterval`. The HUD
+flashes it out instead of showing a countdown ring.
+
+**A cure is per-affliction and the exception, not the rule.** Nothing puts out a molotov and there is
+deliberately no cleanse API. `BLEED` is the one exception — see Bleeding below.
 
 | | Buffs | Debuffs |
 |---|---|---|
@@ -328,6 +330,40 @@ out instead of showing a countdown ring.
 
 `DebuffType.SHOCK` has art and a def but nothing applies it — the electric side is one `_debuff` on
 an item away.
+
+### Bleeding
+
+**A zombie's bite can open a wound, and a bandage is the only thing that closes it.** The affliction
+is `DebuffType.BLEED` — 10 damage every 0.5s for 10s, so 200 damage against a base 100 HP. Those
+numbers are deliberately lethal: bleeding is a demand to stop and use a bandage, not a tax you can
+walk off.
+
+| Concern | Where |
+|---|---|
+| The tick rate, damage and duration | `DEBUFF_DEFS[DebuffType.BLEED]` in `src/entities/traits/Debuffs.ts` |
+| A type's chance of causing it | `EnemyTypeDef.biteCausesBleed` in `src/entities/actors/EnemyTypes.ts` |
+| The roll, per landed melee hit | `EnemySystem.rollBleed`, called from the `MELEE` case only |
+| Curing it | `_stopsBleeding` on an item → `stopPlayerBleeding()` from the consume path |
+
+- **`biteCausesBleed` is optional and absent means never**, which is what keeps the feature off the
+  update path of any type that doesn't want it. Shambler 0.15 → bloater 0.3 → sprinter 0.35 →
+  revenant 0.4; **the Brute declares none**, because a 200-damage bleed on top of a ground smash in a
+  minutes-long fight is a death sentence rather than a fight. Bleeding is a hazard of the horde.
+- **Melee only, by construction** — the roll lives in the `MELEE` case of `executeAbility`, so a
+  fireball or a lobbed grenade can't cause it whatever a type declares. A *bite* bleeds.
+- **A second bite refreshes to a fresh 10s rather than stacking**, which is `DebuffSet.apply`'s
+  existing rule and not bleed-specific. It is also why being surrounded is what makes it unsurvivable.
+- **The cure is one named type, never a cleanse.** `DebuffSet.remove(type)` takes exactly the
+  affliction being answered, and `_stopsBleeding` is a named flag rather than a `_curesDebuffs` list —
+  gauze should not put out a fire. A second curable affliction gets its own field beside it.
+- **It composes with the heal rather than replacing it.** The bandage and the med kit each heal *and*
+  cure, in that order, because `applyConsumeEffects` applies every effect an item declares. Those two
+  are the whole cure list, and `buffs.test.ts` pins it as a set — the risk isn't the list growing but
+  something with no business closing a wound picking the flag up unnoticed.
+- TODO-HUMAN-ADD-ART: the HUD icon is a placeholder red disc on a sheet of its own
+  (`src/assets/sprites/hud/debuff-bleed-placeholder.{png,json}`). Painting the real icon onto the
+  shared `hud/debuff-icons.png` and moving the `debuff-bleed` frame there needs no code change —
+  frames are looked up by name across every sheet.
 
 ---
 
@@ -542,8 +578,14 @@ gameStore.getState().modifyHealth(-10);        // mutate through an action
 - **The inventory is a positional grid, not a list** (`InventoryGrid = (InventorySlot | null)[]`).
   Consuming or dropping the last of a stack leaves a `null` hole rather than closing the gap, so
   nothing slides under the cursor and two stacks of one item are independent. `addToInventory`
-  fills the first hole before appending — a pickup (and a future sort) is the only thing that
-  compacts. Anything iterating `inventory` must tolerate `null`.
+  fills the first hole before appending — a pickup and `sortInventory` are the only two things
+  that compact. Anything iterating `inventory` must tolerate `null`.
+- **`sortInventory` is the one deliberate exception to that rule**, and it closes *every* hole:
+  the player asked for the rearrangement, so nothing is sliding unbidden. It orders by
+  `ItemCategory` (`CATEGORY_SORT_ORDER`), then rarity descending (`RARITY_SORT_ORDER`), then
+  quantity descending — one press from the inventory overlay's `W`, behind a `ConfirmModal`,
+  and it touches nothing but the grid array (the slot bar and armor slots reference items by
+  id, so a move can't invalidate them). There is deliberately no ordering customization.
 - **Ground drops persist, and only two events write them.** `groundItems` mirrors the loot
   lying on each map (see `ItemSystem`): a spawn is batched into one `recordGroundItems` call
   per frame, and *that* write is also where every map's expired records are swept — a despawn
@@ -616,7 +658,15 @@ tiles/
                           a sheet needs pixel `w`/`h` on `size` alongside the tile-grid
                           `x`/`y`. It lives in `static/` because the tile grid is its
                           primary role; the shape filter finds its frames regardless.
-items/                    — one .png + one .json per item (flat, no nested folder)
+items/                    — one .png + one .json per item, in a subfolder per ItemCategory:
+                            guns/ handheld-weapons/ throwables/ placeables/
+                            consumables/ armor/ tools/ misc/
+                          Nesting is navigational only — SpriteAtlas keys sheets by basename,
+                          so the folder never appears in a frame name and an item's `sprite`
+                          field is unaffected by a move. Shared chrome that belongs to no one
+                          item (the placeholder, rarity-outlines) stays at the top level.
+                          The glob is spelled as two one-deep entries rather than `**` — see
+                          the comment on SHEET_MODULES in SpriteAtlas.ts.
 hud/                      — in-game overlay chrome: crosshair, buff/debuff icon sheets,
                             inventory slots, the stat and slot-bar frames, backpack icon,
                             loading spinner, UI background tile
@@ -661,11 +711,12 @@ docblock is not a reference.
 
 **1. Add the sprite**
 
-Create `src/assets/sprites/items/my-item.png` (16×16, transparent background) and a sibling
-`src/assets/sprites/items/my-item.json`:
+Create `src/assets/sprites/items/<category>/my-item.png` (16×16, transparent background) and a
+sibling `src/assets/sprites/items/<category>/my-item.json`, in the folder matching the
+`ItemCategory` you'll give it in step 3:
 ```json
 {
-  "image": "/sprites/items/my-item.png",
+  "image": "/sprites/items/misc/my-item.png",
   "size": { "w": 16, "h": 16 },
   "frames": {
     "my-item": { "x": 0, "y": 0, "w": 16, "h": 16 }
@@ -689,6 +740,7 @@ Add an `ItemDef` entry to the `ITEM_REGISTRY` map in the same file:
   id: ItemId.MY_ITEM,
   name: 'My Item',
   description: 'What it does.',
+  category: ItemCategory.MISC,
   sprite: 'my-item',
   droppable: true,
   consumable: false,
@@ -700,9 +752,24 @@ Add an `ItemDef` entry to the `ITEM_REGISTRY` map in the same file:
 
 The `sprite` field is the **atlas frame name** (not a file path).
 
+`category` is **required** (`src/entities/items/ItemCategory.ts`) — it's the first key the
+inventory sort orders by, and the enum's declaration order IS that order. Exactly one per item
+even when several fit: a bone is `CONSUMABLE` despite its `attackStat`, and a round sorts into
+the category of the weapon it feeds (9mm is `GUNS`) rather than an ammo bucket of its own. Put
+the sprite in the matching `items/<category>/` folder.
+
 Key `metadata` fields: `rarity`, `attackStat`, `attackCooldown`, `healAmount`, `ammoType`, `weaponType`, `fireSound`.
 
-**Rarity variants (weapons/melee):** create one `ItemId` per rarity tier (`MY_WEAPON`, `MY_WEAPON_RARE`, `MY_WEAPON_EPIC`, `MY_WEAPON_LEGENDARY`) and use the `makeWeapon` / `makeMelee` helpers already in the file.
+**One weapon, one rarity.** A weapon is a single `ItemId` with its strength hardcoded in the
+registry, and its `_rarity` is a *label on that strength* — the harder it hits, the higher the tier,
+and `RARITY_WEIGHTS` then makes it that much rarer a drop. Use the `makeWeapon` / `makeMelee`
+helpers, which take the weapon's identity (art, ammo, sound) separately from its tuning.
+
+There used to be four ids per weapon (`shotgun` / `shotgunRare` / `shotgunEpic` /
+`shotgunLegendary`), and the eight families made 32 near-identical weapons nobody could hold in
+their head — the slot bar, the loot pool and the dev inventory were all four times longer than the
+game needed. **Don't reintroduce a per-tier variant**; the rarity test fails on any id ending in
+`Rare` / `Epic` / `Legendary`.
 
 **The tier ladder is `Common < Rare < Epic < Legendary`, and Legendary is the top tier** — the
 rarest drop *and* the strongest gear. Three things must agree, and `src/__tests__/rarity.test.ts`
@@ -710,14 +777,18 @@ fails the build if they don't:
 
 1. the `Rarity` enum's declaration order (`src/entities/items/Rarity.ts`),
 2. `RARITY_WEIGHTS`, strictly **descending** in that order,
-3. each family's `attackStat`, strictly **ascending** in that order.
+3. the `attackStat` **bands** of held weapons (guns and melee): every weapon of a tier must hit
+   harder than every weapon of the tier below, so the bands never overlap. Throwables are exempt —
+   a grenade's damage is priced against a finite supply, not against a gun.
 
-Also keep an id's suffix honest — `myWeaponEpic` must be tagged `Rarity.EPIC`, which the test
-checks too. This is worth the ceremony because the tiers had silently inverted: Epic outranked
-Legendary in the enum, the weights and all eight weapon families, while the tier colors, the
-backpacks and every other piece of gear ranked Legendary higher. A gold "Legendary" shotgun hit
-for 45 against a purple "Epic" one's 65, and dropped 2.4× as often. Every number looked
-plausible on its own; only the relationships were wrong.
+This is worth the ceremony because the tiers had silently inverted: Epic outranked Legendary in the
+enum, the weights and all eight weapon families, while the tier colors, the backpacks and every
+other piece of gear ranked Legendary higher. A gold "Legendary" shotgun hit for 45 against a purple
+"Epic" one's 65, and dropped 2.4× as often. Every number looked plausible on its own; only the
+relationships were wrong.
+
+Where the seven weapons sit today: pistol · baseball bat · knife (Common) → frying pan · axe (Rare)
+→ M4A4 · shotgun (Epic) → Desert Eagle (Legendary).
 
 ---
 

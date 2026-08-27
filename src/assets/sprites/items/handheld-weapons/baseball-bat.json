@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/handheld-weapons/baseball-bat.png",
+  "size": {
+    "w": 1024,
+    "h": 1024
+  },
+  "frames": {
+    "baseball-bat": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024
+    }
+  }
+}

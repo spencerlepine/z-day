@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/guns/grenade-launcher.png",
+  "size": {
+    "w": 128,
+    "h": 128
+  },
+  "frames": {
+    "grenade-launcher": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    }
+  }
+}

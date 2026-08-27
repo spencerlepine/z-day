@@ -303,6 +303,13 @@ function injectStatHudStyles() {
     @media (prefers-reduced-motion: reduce) {
       .stat-hud--slide { transition: none; }
     }
+
+    /*
+     * Temporarily blanked while a full-screen surface is up — see setSuppressed(). Deliberately
+     * a display toggle and NOT the slide state: the card keeps its slid-in transform underneath,
+     * so uncovering it puts it straight back where it was instead of re-playing the arrival.
+     */
+    .stat-hud--suppressed { display: none !important; }
     .stat-hud--top-right { right: ${EDGE_INSET_PX}px; }
     .stat-hud--top-center { left: 50%; transform: translateX(-50%); }
 
@@ -738,6 +745,19 @@ export class StatHUD {
         this.container.style.display = 'none';
       }, SLIDE_MS);
     }
+  }
+
+  /**
+   * Hides the card without touching its visibility state, for a surface that covers the screen
+   * (the inventory) rather than an event that ends the fight.
+   *
+   * The distinction is the whole point: `setVisible(false)` means "this card's subject is gone",
+   * and coming back from it is an arrival worth animating. Opening the inventory is neither — so
+   * it toggles a `display` class over the top and leaves the slide state alone, and closing it
+   * reveals the card already in place. Otherwise every inventory close re-plays the slide-in.
+   */
+  setSuppressed(suppressed: boolean) {
+    this.container.classList.toggle('stat-hud--suppressed', suppressed);
   }
 
   /**

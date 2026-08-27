@@ -42,10 +42,13 @@ export enum TooltipPlacement {
 const VIEWPORT_MARGIN_PX = 6;
 
 /** How far the tail sticks out of the box — and so the gap between box and anchor (px). */
-const TAIL_DEPTH_PX = 6;
+const TAIL_DEPTH_PX = 9;
 
 /** The tail's length along the edge it sits on (px). */
-const TAIL_SPAN_PX = 10;
+const TAIL_SPAN_PX = 16;
+
+/** How long the fade-out takes when a caller marks the box as timed out (ms). */
+const FADE_MS = 180;
 
 /** Closest the tail may come to a corner of the box, so it never overruns the chamfer (px). */
 const TAIL_EDGE_INSET_PX = 4;
@@ -63,6 +66,8 @@ export class AnchoredTooltip {
   private body: HTMLDivElement;
   /** Kept so `show()` can rebuild `className` from scratch without losing the caller's class. */
   private extraClass: string;
+  /** Rebuilt into `className` for the same reason — see `setFaded`. */
+  private faded = false;
 
   /** `extraClass` lets a caller restyle one instance (see the inventory's action popup). */
   constructor(extraClass = '') {
@@ -127,7 +132,7 @@ export class AnchoredTooltip {
       top = clamp(top, VIEWPORT_MARGIN_PX, viewH - VIEWPORT_MARGIN_PX - height);
     }
 
-    this.el.className = `ui-atip ${placement}${this.extraClass ? ` ${this.extraClass}` : ''}`;
+    this.el.className = `ui-atip ${placement}${this.extraClass ? ` ${this.extraClass}` : ''}${this.faded ? ' ui-atip--faded' : ''}`;
     this.el.style.left = `${Math.round(left)}px`;
     this.el.style.top = `${Math.round(top)}px`;
 
@@ -144,6 +149,17 @@ export class AnchoredTooltip {
       const centre = anchor.left + anchor.width / 2 - left - TAIL_SPAN_PX / 2;
       this.tail.style.left = `${Math.round(clamp(centre, TAIL_EDGE_INSET_PX, width - TAIL_SPAN_PX - TAIL_EDGE_INSET_PX))}px`;
     }
+  }
+
+  /**
+   * Fades the box out (or back in) without unmounting it, for a caller that keeps calling `show()`
+   * every frame — a timed-out tooltip. It stays laid out and measured; only its opacity changes,
+   * so the transition isn't restarted by the re-`show()` that follows on the next frame.
+   */
+  setFaded(faded: boolean) {
+    if (this.faded === faded) return;
+    this.faded = faded;
+    this.el.classList.toggle('ui-atip--faded', faded);
   }
 
   hide() {
@@ -174,12 +190,18 @@ function injectStyles() {
       color: var(--ui-text);
       pointer-events: none;
       image-rendering: pixelated;
+      opacity: 1;
+      transition: opacity ${FADE_MS}ms linear;
+    }
+    /* Timed out: gone to the eye, still positioned so the next show() needs no re-measure. */
+    .ui-atip--faded {
+      opacity: 0;
     }
     .ui-atip__body {
       padding: 5px 7px;
     }
     /*
-     * A solid triangle in the outer border's colour rather than a two-tone one: at 6px the
+     * A solid triangle in the outer border's colour rather than a two-tone one: at this depth the
      * inner line would be a single pixel and read as a rendering artefact. It sits flush
      * against the box's own border, so the pair still reads as one outlined bubble.
      */

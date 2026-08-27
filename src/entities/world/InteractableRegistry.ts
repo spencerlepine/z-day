@@ -23,6 +23,14 @@ export interface LootEntry {
   maxQuantity: number;
 }
 
+/**
+ * Slots every chest holds. One number for all of them by design — the chest grid is a fixed
+ * 6 × 3 window with no scrolling, so a per-type count would immediately need scroll support it
+ * does not have. `chestSlots` is still per def, so a bigger chest is a data edit once the grid
+ * can scroll.
+ */
+export const CHEST_SLOTS = 18;
+
 export enum InteractableType {
   METAL_DOOR = 'metal_door',
   INDUSTRIAL_DOOR = 'industrial_door',
@@ -103,6 +111,35 @@ export interface InteractableDef {
   /** Label shown in the world tooltip when the player is near this object (e.g. 'to open'). */
   hintLabel?: string;
   lootTable?: LootEntry[];
+  /**
+   * Turns this type into a **chest**: an object with its own stored inventory that the player
+   * opens, rather than one that scatters its loot on the floor when smashed.
+   *
+   * Its presence is the whole switch — nothing anywhere compares against a specific
+   * `InteractableType`, so making a barrel a chest is this one line. The number is how many
+   * slots the chest holds; it is derivable from here and so is deliberately **not** persisted
+   * (see `chestContents` in `gameStore`).
+   *
+   * Two things follow for a def that declares it, both in `InteractableSystem`:
+   *  - `lootTable` no longer spawns ground drops. It is rolled once, lazily, into the chest's
+   *    persisted contents on first open, and opening the chest UI is the only loot path.
+   *  - the object stays interactable after it has been opened, since an emptied chest is still
+   *    a chest. Everything else on the def (durability, `requiresInventory`, the sprite pair)
+   *    keeps its ordinary meaning: the state change is what swaps the closed art for the open art.
+   */
+  chestSlots?: number;
+  /**
+   * The chest's open/close pair, so a chest and a cabinet can sound different. Deliberately
+   * here rather than in `SCREEN_AUDIO`, which is keyed by `ScreenId` and could therefore only
+   * ever hold one sound for the whole overlay. `interactSound` is untouched — it is still what
+   * plays when the lid is pried.
+   */
+  chestSounds?: { open: string; close: string };
+  /**
+   * The tooltip label once the chest has been opened, when "to pry open" is no longer true.
+   * Falls back to `hintLabel`, so a chest that never locks in the first place needs neither.
+   */
+  chestOpenHintLabel?: string;
   /**
    * The art. There is deliberately NO collider field beside these: what an interactable
    * blocks is authored as `solid` on the frame in its atlas JSON, so a hitbox is tuned in
@@ -256,6 +293,14 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresInventory: ItemId.CROWBAR,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
+    chestSlots: CHEST_SLOTS,
+    chestOpenHintLabel: 'to search',
+    chestSounds: {
+      open: '/sfx/world/container-open.wav',
+      // TODO-HUMAN-ADD-SFX: stand-in — there is no chest-close recording, so the inventory's
+      // close sound covers it. A distinct one is a human task; nothing here changes when it lands.
+      close: '/sfx/ui/inventory-close.wav',
+    },
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
       { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },

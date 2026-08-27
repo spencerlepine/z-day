@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/16x16-placeholder-image-sprite.png",
+  "size": {
+    "w": 16,
+    "h": 16
+  },
+  "frames": {
+    "beanie": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+    }
+  }
+}

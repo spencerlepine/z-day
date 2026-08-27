@@ -1,0 +1,7 @@
+{
+  "image": "/sprites/items/armor/tactical-crocs.png",
+  "size": { "w": 128, "h": 128 },
+  "frames": {
+    "tactical-crocs": { "x": 0, "y": 0, "w": 128, "h": 128 }
+  }
+}

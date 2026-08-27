@@ -29,7 +29,9 @@ import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { GROUND_ITEM_LIFETIME } from '../entities/items/GroundItem';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
-import { EquipType, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, StatMultiplier } from '../entities/items/ItemRegistry';
+import { EquipType, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
+import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
+import { RARITY_SORT_ORDER } from '../entities/items/Rarity';
 import { PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { indexedDBStorage } from './indexedDBStorage';
 
@@ -54,6 +56,58 @@ export interface InventorySlot {
  * Length still counts holes, so it stays the slot count that `getInventoryCapacity` bounds.
  */
 export type InventoryGrid = (InventorySlot | null)[];
+
+/**
+ * Moves `quantity` of `itemId` into a positional grid, and reports how much actually landed.
+ *
+ * **The one placement rule shared by both directions of a chest transfer** — taking and
+ * depositing differ only in which grid is the source and which the destination, so writing the
+ * merge maths twice is how the two would drift. Partial stacks are topped up first and only then
+ * is a hole claimed (or a slot appended, up to `capacity`), which is exactly why a transfer can
+ * come up short: the remainder stays in the source rather than being dropped on the floor.
+ *
+ * Returns a fresh array — the caller decides whether to commit it — and copies only the slots it
+ * changes, so untouched stacks keep their identity.
+ */
+function placeIntoGrid(
+  grid: InventoryGrid,
+  capacity: number,
+  itemId: string,
+  quantity: number,
+): { grid: InventoryGrid; placed: number } {
+  const def = ITEM_REGISTRY[itemId];
+  if (!def || quantity <= 0) return { grid, placed: 0 };
+
+  const next = [...grid];
+  let remaining = quantity;
+
+  if (def.stackable) {
+    for (let i = 0; i < next.length && remaining > 0; i++) {
+      const slot = next[i];
+      if (slot?.itemId !== itemId) continue;
+      const space = def.maxStack - slot.quantity;
+      if (space <= 0) continue;
+      const add = Math.min(remaining, space);
+      next[i] = { ...slot, quantity: slot.quantity + add };
+      remaining -= add;
+    }
+  }
+
+  while (remaining > 0) {
+    let target = next.indexOf(null);
+    if (target === -1) {
+      if (next.length >= capacity) break;
+      next.push(null);
+      target = next.length - 1;
+    }
+    // A non-stackable item occupies a whole slot per unit, so each pass places exactly one.
+    const add = def.stackable ? Math.min(remaining, def.maxStack) : 1;
+    next[target] = { itemId, quantity: add };
+    remaining -= add;
+  }
+
+  return { grid: next, placed: quantity - remaining };
+}
 
 /**
  * Slots the player carries with no backpack equipped. Equipping a backpack raises the
@@ -101,12 +155,14 @@ export function normalizeSlots(
 }
 
 /**
- * The stat-bearing gear the player is actually wearing: the armor and shoe slots, minus
+ * The stat-bearing gear the player is actually wearing: the headgear, vest, and boot slots, minus
  * anything whose item has since left the inventory. The single place that knows which
  * slots contribute stats, so adding a fourth gear slot is one entry here.
  */
-function wornGear(state: Pick<GameState, 'equippedArmor' | 'equippedShoes' | 'inventory'>): string[] {
-  return [state.equippedArmor, state.equippedShoes].filter(
+function wornGear(
+  state: Pick<GameState, 'equippedHeadgear' | 'equippedArmor' | 'equippedShoes' | 'inventory'>,
+): string[] {
+  return [state.equippedHeadgear, state.equippedArmor, state.equippedShoes].filter(
     (itemId): itemId is string => !!itemId && state.inventory.some((s) => s?.itemId === itemId),
   );
 }
@@ -163,16 +219,7 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.BREAD, quantity: 1 },
   { itemId: ItemId.BARBWIRE, quantity: 5 },
   { itemId: ItemId.SHOTGUN, quantity: 1 },
-  { itemId: ItemId.SHOTGUN_RARE, quantity: 1 },
-  { itemId: ItemId.SHOTGUN_EPIC, quantity: 1 },
-  { itemId: ItemId.SHOTGUN_LEGENDARY, quantity: 1 },
   { itemId: ItemId.PISTOL, quantity: 1 },
-  { itemId: ItemId.PISTOL_RARE, quantity: 1 },
-  { itemId: ItemId.PISTOL_EPIC, quantity: 1 },
-  { itemId: ItemId.PISTOL_LEGENDARY, quantity: 1 },
-  { itemId: ItemId.DEAGLE_RARE, quantity: 1 },
-  { itemId: ItemId.DEAGLE_EPIC, quantity: 1 },
-  { itemId: ItemId.DEAGLE_LEGENDARY, quantity: 1 },
   { itemId: ItemId.DOOR_KEY, quantity: 1 },
   { itemId: ItemId.FUEL_CAN, quantity: 5 },
   { itemId: ItemId.PROPANE_TANK, quantity: 5 },
@@ -183,29 +230,15 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
   { itemId: ItemId.MEDICINE_BOTTLE, quantity: 1 },
   { itemId: ItemId.MED_KIT, quantity: 1 },
   { itemId: ItemId.AXE, quantity: 1 },
-  { itemId: ItemId.AXE_RARE, quantity: 1 },
-  { itemId: ItemId.AXE_EPIC, quantity: 1 },
-  { itemId: ItemId.AXE_LEGENDARY, quantity: 1 },
   { itemId: ItemId.BASEBALL_BAT, quantity: 1 },
-  { itemId: ItemId.BASEBALL_BAT_RARE, quantity: 1 },
-  { itemId: ItemId.BASEBALL_BAT_EPIC, quantity: 1 },
-  { itemId: ItemId.BASEBALL_BAT_LEGENDARY, quantity: 1 },
   { itemId: ItemId.KNIFE, quantity: 1 },
-  { itemId: ItemId.KNIFE_RARE, quantity: 1 },
-  { itemId: ItemId.KNIFE_EPIC, quantity: 1 },
-  { itemId: ItemId.KNIFE_LEGENDARY, quantity: 1 },
   { itemId: ItemId.FRYING_PAN, quantity: 1 },
-  { itemId: ItemId.FRYING_PAN_RARE, quantity: 1 },
-  { itemId: ItemId.FRYING_PAN_EPIC, quantity: 1 },
-  { itemId: ItemId.FRYING_PAN_LEGENDARY, quantity: 1 },
-  { itemId: ItemId.M4A4_RARE, quantity: 1 },
-  { itemId: ItemId.M4A4_EPIC, quantity: 1 },
-  { itemId: ItemId.M4A4_LEGENDARY, quantity: 1 },
   { itemId: ItemId.WATER_BOTTLE, quantity: 1 },
   { itemId: ItemId.BOOTS, quantity: 1 },
   { itemId: ItemId.CHEM_SUIT, quantity: 1 },
   { itemId: ItemId.BODY_ARMOR, quantity: 1 },
   { itemId: ItemId.GHILLIE_SUIT, quantity: 1 },
+  { itemId: ItemId.GAS_MASK, quantity: 1 },
   { itemId: ItemId.TUNA_CAN, quantity: 1 },
   { itemId: ItemId.WIRE_CUTTERS, quantity: 1 },
   { itemId: ItemId.SCHOOL_BAG, quantity: 1 },
@@ -240,6 +273,7 @@ export function freshDefaultState() {
     inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
     equippedSlots: [...DEV_INITIAL_EQUIPPED],
     activeSlotIndex: 0,
+    equippedHeadgear: null as string | null,
     equippedArmor: null as string | null,
     equippedShoes: ItemId.TACTICAL_CROCS as string | null,
     equippedBackpack: ItemId.ASSAULT_PACK as string | null,
@@ -248,6 +282,7 @@ export function freshDefaultState() {
     placedObjects: {} as Record<string, PlacedObject[]>,
     mapObjectDurabilities: {} as Record<string, Record<string, number>>,
     mapObjectStates: {} as Record<string, Record<string, MapObjectState>>,
+    chestContents: {} as Record<string, Record<string, InventoryGrid>>,
     dogs: [] as DogSave[],
     defeatedBosses: {} as Record<string, boolean>,
     bossHealth: {} as Record<string, number>,
@@ -323,7 +358,15 @@ export interface GameState {
   inventory: InventoryGrid;
   equippedSlots: (string | null)[];
   activeSlotIndex: number;
-  /** Body armor only (`EquipType.ARMOR`) — footwear lives in `equippedShoes`. */
+  /**
+   * Headgear (`EquipType.HEADGEAR`) — masks and helmets. Its own gear slot, stacking with the
+   * rest; nothing is drawn on the player for it yet.
+   */
+  equippedHeadgear: string | null;
+  /**
+   * The vest slot (`EquipType.VEST`) — torso armor only; footwear lives in `equippedShoes`.
+   * The field keeps its old name so existing saves still restore what the player is wearing.
+   */
   equippedArmor: string | null;
   /** Footwear (`EquipType.BOOTS`) — its own gear slot, stacking with the armor slot. */
   equippedShoes: string | null;
@@ -333,6 +376,24 @@ export interface GameState {
   placedObjects: Record<string, PlacedObject[]>;
   mapObjectDurabilities: Record<string, Record<string, number>>;
   mapObjectStates: Record<string, Record<string, MapObjectState>>;
+  /**
+   * What is inside every chest the player has opened, keyed exactly like `mapObjectStates` —
+   * map id, then the interactable's map-unique `id`. Never by `x`/`y`: a coordinate key would be
+   * a second identity for an object that already has one, free to drift from it.
+   *
+   * **Sparse, and the absence is load-bearing.** No entry at all means "never opened, loot not yet
+   * rolled" — that is the distinction that lets a chest roll its `lootTable` lazily on first open
+   * and then *never* roll again, so an emptied chest persists as empty rather than refilling. An
+   * open chest the player took everything from is an entry holding a grid of nulls.
+   *
+   * Each grid is **positional exactly like the player's** (see `InventoryGrid`): taking the last of
+   * a stack leaves a `null` hole, so nothing slides under the cursor. A deposit fills the lowest
+   * free slot, which is the same rule `addToInventory` follows.
+   *
+   * The slot count is **not** here — it is `chestSlots` on the def, so a chest that grows does not
+   * need a migration. Writes happen on a transfer and on the first-open roll only, never per frame.
+   */
+  chestContents: Record<string, Record<string, InventoryGrid>>;
   /**
    * Tamed dogs. 0 or 1 entry today — `MAX_TAMED_DOGS` caps it. The array shape is
    * deliberate: raising that cap must not require another persist migration.
@@ -420,6 +481,8 @@ export interface GameState {
   equipToSlot: (itemId: string) => void;
   autoEquipToSlot: (itemId: string) => boolean;
   unequipSlot: (slotIndex: number) => void;
+  equipHeadgear: (itemId: string) => void;
+  unequipHeadgear: () => void;
   equipArmor: (itemId: string) => void;
   unequipArmor: () => void;
   equipShoes: (itemId: string) => void;
@@ -428,6 +491,7 @@ export interface GameState {
   unequipBackpack: () => InventorySlot[] | null;
   evictInventoryOverflow: () => InventorySlot[];
   moveItemToEnd: (itemId: string) => void;
+  sortInventory: () => void;
   getInventoryCapacity: () => number;
   cycleActiveSlot: (direction: -1 | 1) => void;
   getEquippedDamage: () => number;
@@ -447,6 +511,12 @@ export interface GameState {
   getGroundItemsForMap: (mapId: string) => GroundItemSave[];
   damageMapObject: (mapId: string, entityId: string, damage: number, maxDurability: number) => MapObjectState;
   getMapObjectState: (mapId: string, entityId: string) => MapObjectState;
+  /** A chest's stored grid, or null when it has never been opened — see `chestContents`. */
+  getChestContents: (mapId: string, chestId: string) => InventoryGrid | null;
+  /** Writes a chest's first-open loot roll. Does nothing if it already has an entry. */
+  initChestContents: (mapId: string, chestId: string, contents: InventoryGrid) => void;
+  takeFromChest: (mapId: string, chestId: string, index: number, quantity: number) => number;
+  depositToChest: (mapId: string, chestId: string, chestSlots: number, invIndex: number, quantity: number) => number;
   setMasterVolume: (v: number) => void;
   setMusicEnabled: (v: boolean) => void;
   setScreenShake: (v: boolean) => void;
@@ -600,6 +670,9 @@ export const gameStore = createStore<GameState>()(
           const backpackDef = ITEM_REGISTRY[state.equippedBackpack];
           if (backpackDef?.droppable) updates.equippedBackpack = null;
         }
+        if (state.equippedHeadgear && ITEM_REGISTRY[state.equippedHeadgear]?.droppable) {
+          updates.equippedHeadgear = null;
+        }
         if (state.equippedArmor && ITEM_REGISTRY[state.equippedArmor]?.droppable) {
           updates.equippedArmor = null;
         }
@@ -616,6 +689,7 @@ export const gameStore = createStore<GameState>()(
         set({
           inventory: defaults.inventory,
           equippedSlots: defaults.equippedSlots,
+          equippedHeadgear: defaults.equippedHeadgear,
           equippedArmor: defaults.equippedArmor,
           equippedShoes: defaults.equippedShoes,
           equippedBackpack: defaults.equippedBackpack,
@@ -653,7 +727,11 @@ export const gameStore = createStore<GameState>()(
         // silently swaps out armor the player chose to wear.
         const equipType = ITEM_REGISTRY[itemId]?.metadata?._equipType;
         if (equipType) {
-          if (equipType === EquipType.ARMOR && !state.equippedArmor) {
+          if (equipType === EquipType.HEADGEAR && !state.equippedHeadgear) {
+            state.equipHeadgear(itemId);
+            return true;
+          }
+          if (equipType === EquipType.VEST && !state.equippedArmor) {
             state.equipArmor(itemId);
             return true;
           }
@@ -685,9 +763,27 @@ export const gameStore = createStore<GameState>()(
         set({ equippedSlots: slots });
       },
 
+      /**
+       * Equips headgear into the head slot. Same shape as `equipArmor` — one action per gear
+       * slot, so a mask can't displace a vest (and vice versa); every slot stacks.
+       */
+      equipHeadgear: (itemId) => {
+        const def = ITEM_REGISTRY[itemId];
+        if (def?.metadata?._equipType !== EquipType.HEADGEAR) return;
+        set({ equippedHeadgear: itemId });
+        reclampHealthToGear();
+      },
+
+      unequipHeadgear: () => {
+        const state = get();
+        if (!state.equippedHeadgear) return;
+        set({ equippedHeadgear: null });
+        reclampHealthToGear();
+      },
+
       equipArmor: (itemId) => {
         const def = ITEM_REGISTRY[itemId];
-        if (def?.metadata?._equipType !== EquipType.ARMOR) return;
+        if (def?.metadata?._equipType !== EquipType.VEST) return;
         // Commit the armor first so `getPlayerMaxHealth` sees it, then resize max HP from
         // the newly worn armor. Current health is only ever clamped down, never topped up,
         // so swapping into roomier armor doesn't act as a free heal.
@@ -818,6 +914,42 @@ export const gameStore = createStore<GameState>()(
         // "slots up to the last item" shape the rest of the store expects.
         while (inv.length > 0 && inv[inv.length - 1] === null) inv.pop();
         set({ inventory: inv });
+      },
+
+      /**
+       * One-time tidy of the whole grid: category, then rarity, then quantity — the first
+       * ascending (see `CATEGORY_SORT_ORDER`), the other two descending, so the best and
+       * biggest of each kind sit at the front of their run.
+       *
+       * **The only thing besides `addToInventory` that compacts the grid, and it compacts it
+       * completely**: every `null` hole is closed rather than preserved. That is the deliberate
+       * exception to the positional-grid rule in CLAUDE.md — the player asked for it, so nothing
+       * is sliding under the cursor unbidden. The whole array is written back through the store
+       * rather than spliced in place.
+       *
+       * Equipped items are sorted along with everything else. They still live at their own index
+       * here — equipping only changes where an item is *drawn* — so leaving them out would mean
+       * either holes or a grid whose order changes again the moment something is unequipped.
+       * Slot and armor references are by item id, so none of them can be invalidated by a move.
+       *
+       * `sort` is stable, so items matching on all three keys keep their relative order.
+       */
+      sortInventory: () => {
+        const items = get().inventory.filter((slot): slot is InventorySlot => slot !== null);
+        items.sort((a, b) => {
+          // Defaulted rather than asserted: an id from an older save with no definition still has
+          // to land somewhere rather than sorting as NaN and scrambling the run around it.
+          const defA = ITEM_REGISTRY[a.itemId];
+          const defB = ITEM_REGISTRY[b.itemId];
+          const byCategory = CATEGORY_SORT_ORDER[defA?.category ?? ItemCategory.MISC]
+            - CATEGORY_SORT_ORDER[defB?.category ?? ItemCategory.MISC];
+          if (byCategory !== 0) return byCategory;
+          const rarityA = RARITY_SORT_ORDER[defA.metadata?._rarity ?? Rarity.COMMON];
+          const rarityB = RARITY_SORT_ORDER[defB.metadata?._rarity ?? Rarity.COMMON];
+          if (rarityA !== rarityB) return rarityB - rarityA;
+          return b.quantity - a.quantity;
+        });
+        set({ inventory: items });
       },
 
       /** Current inventory slot cap: the worn backpack's size, or the bare-handed base. */
@@ -1029,6 +1161,86 @@ export const gameStore = createStore<GameState>()(
 
       getMapObjectState: (mapId, entityId) => {
         return get().mapObjectStates[mapId]?.[entityId] ?? MapObjectState.INTACT;
+      },
+
+      getChestContents: (mapId, chestId) => get().chestContents[mapId]?.[chestId] ?? null,
+
+      /**
+       * Seeds a chest from its loot roll, once. The guard is what makes the roll unrepeatable:
+       * every later open finds an entry and leaves it alone, so a chest the player emptied stays
+       * empty instead of restocking itself.
+       */
+      initChestContents: (mapId, chestId, contents) => {
+        const state = get();
+        if (state.chestContents[mapId]?.[chestId]) return;
+        set({
+          chestContents: {
+            ...state.chestContents,
+            [mapId]: { ...state.chestContents[mapId], [chestId]: contents },
+          },
+        });
+      },
+
+      /**
+       * Moves up to `quantity` from one chest slot into the player's inventory, and reports how
+       * much moved — 0 when nothing fit, which is the caller's cue to warn rather than to retry.
+       *
+       * Both grids are written in **one** `set`, so a transfer can never be observed half-applied.
+       * The chest slot it drains becomes a `null` hole rather than being spliced out: the stacks
+       * either side of it keep their cells, so nothing slides under the cursor mid-transfer.
+       */
+      takeFromChest: (mapId, chestId, index, quantity) => {
+        const state = get();
+        const chest = state.chestContents[mapId]?.[chestId];
+        const source = chest?.[index];
+        if (!source) return 0;
+
+        const move = Math.min(quantity, source.quantity);
+        const { grid: inventory, placed } = placeIntoGrid(
+          state.inventory, state.getInventoryCapacity(), source.itemId, move,
+        );
+        if (placed <= 0) return 0;
+
+        const nextChest = [...chest];
+        const left = source.quantity - placed;
+        nextChest[index] = left > 0 ? { ...source, quantity: left } : null;
+
+        set({
+          inventory,
+          chestContents: {
+            ...state.chestContents,
+            [mapId]: { ...state.chestContents[mapId], [chestId]: nextChest },
+          },
+        });
+        // Scrolls the inventory grid to wherever it landed the next time the menu opens, the same
+        // way a ground pickup does — see `lastPickedUpItemId`.
+        lastPickedUpItemId = source.itemId;
+        return placed;
+      },
+
+      /** The mirror of `takeFromChest`: inventory slot → chest, bounded by the def's `chestSlots`. */
+      depositToChest: (mapId, chestId, chestSlots, invIndex, quantity) => {
+        const state = get();
+        const source = state.inventory[invIndex];
+        const chest = state.chestContents[mapId]?.[chestId];
+        if (!source || !chest) return 0;
+
+        const move = Math.min(quantity, source.quantity);
+        const { grid: nextChest, placed } = placeIntoGrid(chest, chestSlots, source.itemId, move);
+        if (placed <= 0) return 0;
+
+        const inventory = [...state.inventory];
+        const left = source.quantity - placed;
+        inventory[invIndex] = left > 0 ? { ...source, quantity: left } : null;
+
+        set({
+          inventory,
+          chestContents: {
+            ...state.chestContents,
+            [mapId]: { ...state.chestContents[mapId], [chestId]: nextChest },
+          },
+        });
+        return placed;
       },
 
       /**

@@ -38,7 +38,8 @@
  * `InventoryMode` replaced a boolean `selectMode`, because confirming an item is now two steps
  * rather than one, and every action key used to be live on the grid at once:
  *
- *  - **DEFAULT** — the cursor walks the three regions and the tooltip follows it. `W` sorts.
+ *  - **DEFAULT** — the cursor walks the three regions and the tooltip follows it. `W` raises the
+ *    sort confirmation (the shared `ConfirmModal`, which owns the keyboard while it is up).
  *    `D` on an empty cell does nothing at all.
  *  - **ITEM_ACTION** — entered by `D` on a cell holding something. The cell is force-selected
  *    (arrows are inert), everything else greys out, and the tooltip is replaced by a key popup
@@ -73,6 +74,19 @@ import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 import { buffTableHtml, debuffRowHtml } from '../components/BuffIcons';
+import { ConfirmModal } from '../components/ConfirmModal';
+import {
+  CELL_GAP_PX,
+  CELL_SIZE_PX,
+  GRID_COLS,
+  type GridCell,
+  GRID_PANEL_CHROME_PX,
+  injectItemGridStyles,
+  inventoryGridCells,
+  itemCellHtml,
+  VISIBLE_ROWS,
+  voidCellHtml,
+} from '../components/ItemGrid';
 import { AnchoredTooltip } from '../components/ItemTooltip';
 import { globalKeyHint, HintSource } from '../KeyHints';
 import { showWarningPopup } from '../components/Popups';
@@ -86,12 +100,6 @@ import {
   UI_BG_TILE_PROPS,
   UI_THEME,
 } from '../styles/SharedStyles';
-
-/** Grid width in cells. Arrow-right wraps within a row, so reaching lower rows needs down. */
-const GRID_COLS = 6;
-
-/** Rows visible at once; the grid scrolls by cursor position, and the scrollbar only reports it. */
-const VISIBLE_ROWS = 3;
 
 /** The tabs of the menu, switched with the slot-scroll keys. */
 enum InventoryTab {
@@ -157,7 +165,23 @@ const TABS: readonly { tab: InventoryTab; label: string; icon: string }[] = [
  * The gear slots on the inventory tab's armor row, in cursor order left to right. One entry per
  * `EquipType`, so an item's `_equipType` *is* its slot — see `getEquipSlot`.
  */
-const EQUIPMENT_SLOTS = [EquipType.ARMOR, EquipType.BOOTS, EquipType.BACKPACK] as const;
+const EQUIPMENT_SLOTS = [
+  EquipType.HEADGEAR,
+  EquipType.VEST,
+  EquipType.BOOTS,
+  EquipType.BACKPACK,
+] as const;
+
+/**
+ * The CSS mask class each empty gear slot draws as its hint. Boots share the vest's shield rather
+ * than carrying a mask of their own — one entry per slot, so a new `EquipType` shows up here.
+ */
+const GEAR_SLOT_SILHOUETTES: Record<typeof EQUIPMENT_SLOTS[number], string> = {
+  [EquipType.HEADGEAR]: 'headgear-silhouette',
+  [EquipType.VEST]: 'armor-silhouette',
+  [EquipType.BOOTS]: 'armor-silhouette',
+  [EquipType.BACKPACK]: 'backpack-silhouette',
+};
 
 /** Sound played when the active tab changes. */
 const PAGE_SCROLL_SOUND = '/sfx/ui/page-scroll.wav';
@@ -191,15 +215,6 @@ function formatBoostPercent(multiplier: number): string {
   const delta = Math.round((multiplier - NEUTRAL_MULTIPLIER) * 100);
   return `${delta > 0 ? '+' : ''}${delta}%`;
 }
-
-/** Cell size and gap (px) — kept in sync with the injected grid CSS below. */
-const CELL_SIZE_PX = 44;
-
-/** Gap between grid cells, and between the slot-bar entries (px). */
-const CELL_GAP_PX = 2;
-
-/** Grid panel padding + border per side (px), from `.inv-grid-panel`. */
-const GRID_PANEL_CHROME_PX = 5;
 
 /** Outer height of the grid recess. */
 const GRID_PANEL_HEIGHT_PX =
@@ -251,6 +266,13 @@ const FRAME_HEIGHT_PX = GRID_PANEL_HEIGHT_PX + SECTION_GAP_PX
 /** Fraction of the frame's width the player tab's portrait column takes. */
 const PLAYER_TAB_PORTRAIT_PCT = 33;
 
+/**
+ * How long the item tooltip stays up on one cell before fading out (ms). It is a reminder, not a
+ * panel — so it shows itself unprompted and then gets out of the way, and moving the cursor onto
+ * another item is what brings it back.
+ */
+const TOOLTIP_LIFETIME_MS = 1800;
+
 /** Pixels the stat pane scrolls per arrow press. */
 const STAT_SCROLL_STEP_PX = 24;
 
@@ -283,22 +305,11 @@ function equippedInSlot(
   slot: typeof EQUIPMENT_SLOTS[number],
 ): string | null {
   switch (slot) {
-    case EquipType.ARMOR: return state.equippedArmor;
+    case EquipType.HEADGEAR: return state.equippedHeadgear;
+    case EquipType.VEST: return state.equippedArmor;
     case EquipType.BOOTS: return state.equippedShoes;
     case EquipType.BACKPACK: return state.equippedBackpack;
   }
-}
-
-/**
- * One cell the grid draws: what is in it, and where that came from in the store.
- *
- * The two are separate because the drawn order is not the store order — an equipped item is drawn
- * in its slot rather than in the grid, so its store index is skipped. Any write (consume, drop)
- * must use `storeIndex`; `-1` marks spare capacity no store entry exists for yet.
- */
-interface GridCell {
-  slot: InventorySlot | null;
-  storeIndex: number;
 }
 
 export class InventoryOverlay {
@@ -337,12 +348,22 @@ export class InventoryOverlay {
   private isOpen = false;
   /** The highlighted item's details, and — in the two action modes — the key popup replacing them. */
   private itemTooltip = new AnchoredTooltip();
+  /**
+   * Which cell the tooltip is currently timing, and when that timing started — see `syncFloaters`.
+   * `null` means nothing has been highlighted yet, so the next frame starts a fresh countdown.
+   */
+  private tooltipKey: string | null = null;
+  private tooltipShownAt = 0;
   private actionPopup = new AnchoredTooltip('inv-action-popup');
+  /** The "Sort inventory?" prompt. Owns the keyboard for as long as it is up — see `update`. */
+  private confirmModal = new ConfirmModal();
   // TODO-HUMAN-ADD-SFX: replace with real equip/unequip sounds
   private static EQUIP_SOUND = '/sfx/items/equip-weapon.wav';
   private static UNEQUIP_SOUND = '/sfx/items/unequip-weapon.wav';
   private static EQUIP_ARMOR_SOUND = '/sfx/items/equip-armor.wav';
   private static UNEQUIP_ARMOR_SOUND = '/sfx/items/unequip-armor.wav';
+  // TODO-HUMAN-ADD-SFX: replace with a real "shuffling the pack" sort sound
+  private static SORT_SOUND = '/sfx/items/cloth-rustle.wav';
 
   constructor(input: Input, soundSystem: SoundSystem) {
     injectSharedUIStyles();
@@ -351,6 +372,7 @@ export class InventoryOverlay {
     this.overlay = document.createElement('div');
     this.overlay.id = 'inventory-overlay';
     this.overlay.style.display = 'none';
+    injectItemGridStyles();
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
   }
@@ -388,9 +410,11 @@ export class InventoryOverlay {
   close() {
     this.isOpen = false;
     this.exitToDefault();
+    // A prompt left up would keep its keyboard cursor attached over live gameplay.
+    this.confirmModal.close();
     // Closing doesn't re-render, so the strip and both floaters have to be released explicitly.
     this.syncGlobalKeyHint();
-    this.itemTooltip.hide();
+    this.hideItemTooltip();
     this.actionPopup.hide();
     this.overlay.style.display = 'none';
   }
@@ -509,7 +533,7 @@ export class InventoryOverlay {
   /**
    * Moves the cursor into `region`, carrying the column across and clamping it to the new row's
    * width — the rows are different lengths, so walking down from grid column 5 has to land
-   * somewhere real in a 3-slot armor row.
+   * somewhere real in the shorter gear row.
    */
   private enterRegion(region: CursorRegion, gridRow = 0) {
     const col = this.regionCol();
@@ -551,25 +575,10 @@ export class InventoryOverlay {
    * press, and the store write can't disagree about what is where.
    */
   private gridCells(state: ReturnType<typeof gameStore.getState>): GridCell[] {
-    const capacity = state.getInventoryCapacity();
-    const equipped = this.equippedItemIds(state);
-    const cells: GridCell[] = [];
-    let hidden = 0;
-    for (let i = 0; i < capacity; i++) {
-      const slot = state.inventory[i] ?? null;
-      if (slot && equipped.has(slot.itemId)) {
-        hidden++;
-        continue;
-      }
-      cells.push({ slot, storeIndex: i });
-    }
-    /*
-     * Pad back out to the drawn capacity. A store array shorter than capacity still owes the
-     * player the spare boxes their backpack bought, and those cells have no store index yet —
-     * `addToInventory` decides that when something lands in one, not this view.
-     */
-    while (cells.length < capacity - hidden) cells.push({ slot: null, storeIndex: -1 });
-    return cells;
+    // The derivation itself lives in `components/ItemGrid.ts`: the chest overlay draws the same
+    // grid, and a second copy of this rule is how one of the two would end up showing the armor
+    // off the player's back as a spare.
+    return inventoryGridCells(state);
   }
 
   /** What the drawn cell at `cellIndex` holds, or null when it reads as empty. */
@@ -578,20 +587,6 @@ export class InventoryOverlay {
     cellIndex: number,
   ): InventorySlot | null {
     return this.gridCells(state)[cellIndex]?.slot ?? null;
-  }
-
-  /**
-   * Every item id currently worn or slotted. Ids rather than indices, because a slot references
-   * an item *type* — which is also why equipping a stack hides the whole stack, and why the slot
-   * bar shows the full `getItemCount` beneath the icon rather than one cell's quantity.
-   */
-  private equippedItemIds(state: ReturnType<typeof gameStore.getState>): Set<string> {
-    const ids = new Set<string>();
-    for (const itemId of state.equippedSlots) if (itemId) ids.add(itemId);
-    if (state.equippedArmor) ids.add(state.equippedArmor);
-    if (state.equippedShoes) ids.add(state.equippedShoes);
-    if (state.equippedBackpack) ids.add(state.equippedBackpack);
-    return ids;
   }
 
   /**
@@ -616,6 +611,9 @@ export class InventoryOverlay {
     } else if (slot === EquipType.BOOTS) {
       state.unequipShoes();
       debugRuntime.log('[DEBUG] inventory unequip shoes');
+    } else if (slot === EquipType.HEADGEAR) {
+      state.unequipHeadgear();
+      debugRuntime.log('[DEBUG] inventory unequip headgear');
     } else {
       state.unequipArmor();
       debugRuntime.log('[DEBUG] inventory unequip armor');
@@ -636,6 +634,13 @@ export class InventoryOverlay {
    */
   update() {
     if (!this.isOpen) return;
+
+    /*
+     * While the sort prompt is up it owns the keyboard — it has its own `MenuNavigation` on the
+     * same keys. Bailing here is what stands this menu's cursor down for the duration, so a
+     * confirm press can't also drive the grid behind the modal.
+     */
+    if (this.confirmModal.getIsOpen()) return;
 
     // Tab switching is the slot-scroll keys' only job. It doesn't wrap, and it's suppressed
     // outside DEFAULT so a pending equip can't be stranded on the other tab.
@@ -848,7 +853,10 @@ export class InventoryOverlay {
     if (debugRuntime.overlayEnabled && moved) this.logCursors();
 
     if (this.input.justPressed(Action.CONSUME)) {
-      this.sortInventory();
+      this.confirmSortInventory();
+      // The prompt now owns the keys, so nothing below should read this frame's presses.
+      this.render();
+      return;
     }
 
     /*
@@ -903,17 +911,34 @@ export class InventoryOverlay {
   }
 
   /**
-   * Compacts and orders the grid. Deliberately unimplemented.
+   * Asks before compacting and ordering the grid, because a sort is one press that rearranges
+   * every cell and there is no undo — the same reason wiping a save asks. The sort itself is
+   * `gameStore.sortInventory`, which owns the ordering rules.
    *
-   * TODO-HUMAN: implement sorting. Note that the grid is *positional* —
-   * `InventoryGrid = (InventorySlot | null)[]`, and consuming or dropping the last of a stack
-   * leaves a `null` hole rather than closing the gap, so nothing slides under the cursor.
-   * `addToInventory` filling the first hole before appending is the only thing that compacts
-   * it today; a sort would be the second, and it must write the whole array back through the
-   * store rather than splicing it in place.
+   * The confirmation owns the keyboard while it is up (see `update`, which stands this menu's
+   * cursor down), so nothing here has to freeze the cursor by hand.
    */
-  private sortInventory() {
-    debugRuntime.log('[DEBUG] inventory sort: not implemented');
+  private confirmSortInventory() {
+    this.confirmModal.open('Sort inventory?', () => {
+      gameStore.getState().sortInventory();
+      // Sorting moves everything, so the cursor's cell is no longer the item it was on. Home it
+      // rather than leaving it pointing at whatever slid underneath.
+      this.cursorCol = 0;
+      this.cursorRow = 0;
+      this.scrollOffset = 0;
+      this.soundSystem.play(InventoryOverlay.SORT_SOUND);
+      debugRuntime.log('[DEBUG] inventory sort: applied');
+    }, () => {
+      /*
+       * The press that dismissed the modal was recorded by `Input` too — its listener and the
+       * modal's are both on `window`, and the modal answers within the same keydown, before the
+       * next frame reads anything. Swallowing the frame is what stops that one press acting
+       * twice: Confirm would otherwise also open an item action, and Cancel would close the
+       * whole inventory on its way out.
+       */
+      this.input.clearJustPressed();
+      this.render();
+    });
   }
 
   /** Moves the active tab by `delta`, clamped at both ends rather than wrapping. */
@@ -1004,6 +1029,9 @@ export class InventoryOverlay {
     } else if (slot === EquipType.BOOTS) {
       state.equipShoes(itemId);
       debugRuntime.log(`[DEBUG] inventory equip shoes: ${itemId}`);
+    } else if (slot === EquipType.HEADGEAR) {
+      state.equipHeadgear(itemId);
+      debugRuntime.log(`[DEBUG] inventory equip headgear: ${itemId}`);
     } else {
       state.equipArmor(itemId);
       debugRuntime.log(`[DEBUG] inventory equip armor: ${itemId}`);
@@ -1198,7 +1226,7 @@ export class InventoryOverlay {
       </div>
     `;
 
-    this.itemTooltip.hide();
+    this.hideItemTooltip();
     this.actionPopup.hide();
     this.syncTabScroll();
     this.syncStatScroll();
@@ -1310,31 +1338,17 @@ export class InventoryOverlay {
         // Past the last drawn cell there is no slot at all — keep an empty div for grid layout,
         // but without the slot-box background so it reads as unavailable rather than as free room.
         if (idx >= cells.length) {
-          html += '<div class="inv-cell inv-cell-void"></div>';
+          html += voidCellHtml();
           continue;
         }
-        const { slot } = cells[idx];
         const isCursor = this.region === CursorRegion.GRID
           && row === this.cursorRow && col === this.cursorCol;
         // Only the cursor's own row can be dimmed by column, so an off-cursor row is dimmed
         // wholesale in the action modes.
-        const dimmed = isCursor
-          ? false
-          : this.mode !== InventoryMode.DEFAULT;
-        const cls = 'inv-cell' + (isCursor ? ' cursor' : '') + (dimmed ? ' dimmed' : '');
-        const cursorOverlay = isCursor ? '<div class="cell-cursor-overlay"></div>' : '';
-        if (!slot) {
-          html += `<div class="${cls}">${cursorOverlay}</div>`;
-          continue;
-        }
-        const def = ITEM_REGISTRY[slot.itemId];
-        const qtyBadge = def && def.stackable && slot.quantity > 1
-          ? `<span class="qty-badge">${slot.quantity}</span>` : '';
-        const icon = `<div class="item-icon">${spriteIconHtml(def?.sprite || '')}</div>`;
-        const rarity = def?.metadata?._rarity;
-        const outline = rarity && rarity !== Rarity.COMMON
-          ? spriteIconHtml(`outline-${rarity}`, 'rarity-outline') : '';
-        html += `<div class="${cls}">${icon}${outline}${qtyBadge}${cursorOverlay}</div>`;
+        html += itemCellHtml(cells[idx].slot, {
+          cursor: isCursor,
+          dimmed: !isCursor && this.mode !== InventoryMode.DEFAULT,
+        });
       }
     }
     return html + '</div></div>';
@@ -1354,14 +1368,14 @@ export class InventoryOverlay {
   }
 
   /**
-   * The armor, shoe, and backpack slots. Highlighted only when the cursor is actually on one, or
-   * when it is a pending gear equip's destination — see `isDimmed`.
+   * The headgear, vest, boot, and backpack slots. Highlighted only when the cursor is actually on
+   * one, or when it is a pending gear equip's destination — see `isDimmed`.
    */
   private armorRowHtml(state: ReturnType<typeof gameStore.getState>): string {
     let html = '<div class="inv-slot-row inv-armor-row">';
     EQUIPMENT_SLOTS.forEach((gearSlot, i) => {
       const equipped = equippedInSlot(state, gearSlot);
-      const silhouette = gearSlot === EquipType.BACKPACK ? 'backpack-silhouette' : 'armor-silhouette';
+      const silhouette = GEAR_SLOT_SILHOUETTES[gearSlot];
       const inner = equipped
         ? `<div class="item-icon small">${spriteIconHtml(ITEM_REGISTRY[equipped]?.sprite || '')}</div>`
         : `<div class="${silhouette}"></div>`;
@@ -1430,7 +1444,7 @@ export class InventoryOverlay {
     // grid cell, an armor slot and a weapon slot.
     const cell = this.overlay.querySelector('.cursor') as HTMLElement | null;
     if (!cell) {
-      this.itemTooltip.hide();
+      this.hideItemTooltip();
       this.actionPopup.hide();
       return;
     }
@@ -1440,13 +1454,39 @@ export class InventoryOverlay {
       this.actionPopup.hide();
       const itemId = this.highlightedItemId(state);
       const def = itemId ? ITEM_REGISTRY[itemId] : undefined;
-      if (def) this.itemTooltip.show(anchor, itemDetailHtml(def));
-      else this.itemTooltip.hide();
+      if (def) {
+        /*
+         * The countdown is keyed on *what* is highlighted, not on the fact that a key was pressed:
+         * walking onto a different cell restarts it, while re-rendering in place (a stack shrinking,
+         * a window resize) does not, so the fade can't be held off by anything but a real move.
+         */
+        const key = `${this.region}:${this.cursorRow}:${this.regionCol()}:${itemId}`;
+        if (key !== this.tooltipKey) {
+          this.tooltipKey = key;
+          this.tooltipShownAt = performance.now();
+        }
+        this.itemTooltip.setFaded(performance.now() - this.tooltipShownAt > TOOLTIP_LIFETIME_MS);
+        this.itemTooltip.show(anchor, itemDetailHtml(def));
+      } else {
+        // An empty cell isn't "the same item still highlighted", so it releases the key too.
+        this.hideItemTooltip();
+      }
       return;
     }
 
-    this.itemTooltip.hide();
+    this.hideItemTooltip();
     this.actionPopup.show(anchor, this.actionPopupHtml(state));
+  }
+
+  /**
+   * The only way the item tooltip goes away, so every path that drops it also forgets which cell it
+   * was timing. That's what makes it come back at full opacity — closing the menu, stepping into an
+   * item action, or passing over an empty cell all restart the countdown on the next item shown.
+   */
+  private hideItemTooltip() {
+    this.tooltipKey = null;
+    this.itemTooltip.setFaded(false);
+    this.itemTooltip.hide();
   }
 
   /**
@@ -1684,109 +1724,12 @@ export class InventoryOverlay {
           inset 0 0 0 1px var(--ui-border),
           inset 0 2px 0 var(--ui-border-light);
       }
-      /* The grid recess — deliberately darker than any panel, so the matrix of cells inside
-         it reads as physically sunk into the console rather than laid on top of it. */
-      .inv-grid-panel {
-        background: ${UI_THEME.inventoryRecess};
-        border: 2px solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 1px var(--ui-inner-line);
-        padding: 3px;
-      }
-      .inv-grid {
-        display: grid;
-        grid-template-columns: repeat(${GRID_COLS}, ${CELL_SIZE_PX}px);
-        grid-template-rows: repeat(${VISIBLE_ROWS}, ${CELL_SIZE_PX}px);
-        gap: ${CELL_GAP_PX}px;
-      }
-      .inv-cell {
-        width: ${CELL_SIZE_PX}px;
-        height: ${CELL_SIZE_PX}px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        image-rendering: pixelated;
-        background-color: ${UI_THEME.inventoryCellEmpty};
-        background-image: url(/sprites/hud/inventory-slots.png);
-        background-size: 200% 100%;
-        background-position: 0% 0%;
-        background-repeat: no-repeat;
-      }
       /*
-       * Fill hierarchy behind the slot art: an occupied cell reads a shade lighter than an
-       * empty one, hover lighter again, and the cursor cell lightest. That, not an
-       * alternating checkerboard, is what makes the matrix legible at a glance — a
-       * checkerboard would fight the item icons sitting on top of it.
-       *
-       * An empty cell is never transparent: the visible empty box is the whole point of a
-       * grid that shows the capacity a backpack bought you.
+       * The grid recess, its cells, the cursor frame over one, and the .dimmed treatment now live
+       * in components/ItemGrid.ts — the chest overlay draws the same matrix, and src/ui/ forbids
+       * it importing this surface. .item-icon and .qty-badge come from there too, which is why
+       * the slot rows below can still use them.
        */
-      .inv-cell:has(.item-icon) {
-        background-color: ${UI_THEME.inventoryCell};
-      }
-      .inv-cell:hover {
-        background-color: ${UI_THEME.inventoryCellHover};
-      }
-      .inv-cell.cursor {
-        background-color: ${UI_THEME.inventoryCellSelected};
-      }
-      /* A cell beyond current capacity: no slot box, just the recess showing through. */
-      .inv-cell-void {
-        background-image: none;
-        background-color: transparent;
-      }
-      .item-icon {
-        width: 28px;
-        height: 28px;
-        image-rendering: pixelated;
-      }
-      .item-icon.small {
-        width: 24px;
-        height: 24px;
-      }
-      .item-icon img {
-        width: 100%;
-        height: 100%;
-        image-rendering: pixelated;
-      }
-      .inv-cell .rarity-outline {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        image-rendering: pixelated;
-        pointer-events: none;
-      }
-      .cell-cursor-overlay {
-        position: absolute;
-        inset: 0;
-        background-image: url(/sprites/hud/inventory-slots.png);
-        background-size: 200% 100%;
-        background-position: 100% 0%;
-        background-repeat: no-repeat;
-        pointer-events: none;
-        z-index: 3;
-      }
-      .inv-cell .qty-badge {
-        position: absolute;
-        bottom: 1px;
-        right: 2px;
-        font-size: 9px;
-        color: var(--ui-text);
-        text-shadow: 1px 1px 0 var(--ui-bg-black);
-        z-index: 4;
-      }
-      /*
-       * The one "not your cursor right now" treatment, applied per *cell* — a grid cell, an armor
-       * slot, a weapon slot. Never to a row: opacity applies to the whole subtree, so a dimmed row
-       * could not host the bright destination slot a pending equip has to keep readable.
-       * Dimmed and desaturated rather than hidden, since the player still has to read what is
-       * there to decide.
-       */
-      .dimmed {
-        opacity: 0.35;
-        filter: grayscale(1);
-      }
       /*
        * The decorative scrollbar: a recess exactly as tall as the grid, with a thumb reporting
        * the visible window. Not clickable — see scrollbarHtml().
@@ -1975,9 +1918,10 @@ export class InventoryOverlay {
         pointer-events: none;
         z-index: 2;
       }
-      /* Empty-slot hints: a shield for armor, a rucksack for the backpack. Also the player
-         tab's own icon, which is why the mask isn't scoped to a slot. */
+      /* Empty-slot hints: a helmet for headgear, a shield for the vest, a rucksack for the
+         backpack. Also the player tab's own icon, which is why the mask isn't scoped to a slot. */
       .armor-silhouette,
+      .headgear-silhouette,
       .backpack-silhouette {
         width: 20px;
         height: 22px;
@@ -1993,6 +1937,10 @@ export class InventoryOverlay {
       .armor-silhouette {
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0L3 3v6c0 5 3 9 7 11 4-2 7-6 7-11V3L10 0z'/%3E%3C/svg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0L3 3v6c0 5 3 9 7 11 4-2 7-6 7-11V3L10 0z'/%3E%3C/svg%3E");
+      }
+      .headgear-silhouette {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 2a8 8 0 018 8v6h-4v-4a4 4 0 00-8 0v4H2v-6a8 8 0 018-8z'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 2a8 8 0 018 8v6h-4v-4a4 4 0 00-8 0v4H2v-6a8 8 0 018-8z'/%3E%3C/svg%3E");
       }
       .backpack-silhouette {
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M7 0h6a3 3 0 013 3v1h1a3 3 0 013 3v12a3 3 0 01-3 3H3a3 3 0 01-3-3V7a3 3 0 013-3h1V3a3 3 0 013-3zm0 4h6V3H7v1zm-1 6h8v3H6v-3z'/%3E%3C/svg%3E");

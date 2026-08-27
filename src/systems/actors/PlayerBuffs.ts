@@ -19,7 +19,7 @@
  * since each record carries its own `elapsed` and can resume from it.
  */
 import { playerBuffs, updateEntityBuffs, type BuffApplication } from '../../entities/traits/Buffs';
-import { playerDebuffs, type DebuffTick } from '../../entities/traits/Debuffs';
+import { DebuffType, playerDebuffs, type DebuffTick } from '../../entities/traits/Debuffs';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 
@@ -47,8 +47,8 @@ function persist() {
 export function hydratePlayerBuffs() {
   const state = gameStore.getState();
   playerBuffs.replaceAll(state.activeBuffs ?? []);
-  // The afflictions matter *more* here than the buffs do: a debuff has no cure, so a reload must
-  // not be one. Resuming from the saved progress is what closes that.
+  // The afflictions matter *more* here than the buffs do: the cure for one is an item you have to
+  // spend, so a reload must not be a free substitute. Resuming from the saved progress closes that.
   playerDebuffs.replaceAll(state.activeDebuffs ?? []);
   persist();
 }
@@ -90,8 +90,26 @@ export function applyPlayerBuff(application: BuffApplication) {
 }
 
 /**
+ * Cures the player's bleeding and saves it, reporting whether they were actually bleeding.
+ *
+ * The counterpart to `applyPlayerBuff`, and the only cure in the game — called from the unified
+ * consume path, which is the only place an item's `_stopsBleeding` is read. Named for the one
+ * affliction it ends rather than taking a `DebuffType`, so it can't quietly become a general
+ * cleanse; see `DebuffSet.remove`.
+ *
+ * It persists immediately rather than waiting for the next frame's `updatePlayerBuffs` to notice the
+ * revision change, because a bandage is exactly the moment a player might close the game.
+ */
+export function stopPlayerBleeding(): boolean {
+  if (!playerDebuffs.remove(DebuffType.BLEED)) return false;
+  persist();
+  return true;
+}
+
+/**
  * Drops every buff *and* every affliction. Used on the player's death and on a new game — the only
- * two things that clear an affliction, since there is deliberately no cure.
+ * two things that clear an affliction *wholesale*. Curing one is per-type and needs an item that
+ * answers it; see `stopPlayerBleeding`.
  */
 export function resetPlayerBuffs() {
   playerBuffs.clear();

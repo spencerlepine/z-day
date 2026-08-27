@@ -3,8 +3,14 @@
  *
  * A debuff is what a poison grenade or a molotov *leaves behind*: a short affliction (1–3s, where
  * a power-up is 30s+) that bills the victim a little damage every fraction of a second and then
- * ends. **There is no cure** — nothing removes one early, it simply runs out, which is why it has
- * no "cleanse" API and why the HUD shows it flashing out rather than counting down.
+ * ends. The HUD shows it flashing out rather than counting down.
+ *
+ * **Curing one is per-affliction, and the exception rather than the rule.** Most run out and
+ * nothing can hurry that along — you cannot put out a molotov, and there is no general cleanse.
+ * `BLEED` is the one that can be answered, by a `_stopsBleeding` item (the bandage), and it is
+ * cured through `remove` naming that single type. A "clear everything" API is deliberately absent:
+ * a cure should be an answer to a *specific* harm, so a new curable affliction needs a new item
+ * field, not a wider hammer.
  *
  * The symmetry with buffs is deliberate and load-bearing:
  *
@@ -64,6 +70,16 @@ export enum DebuffType {
    * item's `_debuff`, with no new code. Give it a `DamageType` of its own when something does.
    */
   SHOCK = 'shock',
+  /**
+   * Bleeding — an open wound left by a zombie's bite, and the longest, heaviest affliction in the
+   * game by a wide margin (10s of 10-damage ticks against a burn's 2s of 3).
+   *
+   * It is the only one with an answer: a `_stopsBleeding` item ends it outright. That pairing is
+   * the point of it — the numbers are deliberately lethal if ignored, so the affliction is a
+   * demand to stop and use a bandage rather than a slow tax you can walk off. Every fresh bite
+   * refreshes it (see `apply`), so being swarmed is what makes it unsurvivable.
+   */
+  BLEED = 'bleed',
 }
 
 /** What an affliction is and what it costs its victim. Purely declarative. */
@@ -117,6 +133,24 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     damagePerTick: 5,
     tickInterval: 0.25,
     durationSeconds: 1,
+  },
+  [DebuffType.BLEED]: {
+    type: DebuffType.BLEED,
+    name: 'Bleeding',
+    // TODO-HUMAN-ADD-ART: a placeholder red disc on its own sheet
+    // (`hud/debuff-bleed-placeholder.json`) rather than a frame of `debuff-icons.png`, so the real
+    // icon can be painted onto that shared sheet later — moving the frame there needs no code
+    // change, since frames are looked up by name across every sheet.
+    sprite: 'debuff-bleed',
+    // Physical, like BURN: nothing resists bleeding, and a `DamageType.BLEED` that no buff answers
+    // would only add a type with no counter. The bandage is the counter, and it is a cure rather
+    // than a resistance — see `remove`.
+    damageType: DamageType.PHYSICAL,
+    // 10 damage every half second for 10 seconds — 200 damage, more than double the player's base
+    // health. Untreated bleeding is meant to kill; the bandage is not optional.
+    damagePerTick: 10,
+    tickInterval: 0.5,
+    durationSeconds: 10,
   },
 };
 
@@ -256,6 +290,22 @@ export class DebuffSet {
     }
 
     return ticks ?? NO_TICKS;
+  }
+
+  /**
+   * Cures one affliction outright, reporting whether the victim actually had it.
+   *
+   * **Deliberately one named type, not a cleanse.** A bandage stops bleeding; it does nothing about
+   * poison or fire, and an "end every affliction" call would quietly make it the answer to all of
+   * them the moment a second curable type existed. The return value is what lets the caller tell a
+   * bandage that saved you from one spent on a scratch.
+   */
+  remove(type: DebuffType): boolean {
+    const before = this.records.length;
+    this.records = this.records.filter((r) => r.type !== type);
+    if (this.records.length === before) return false;
+    this.revision++;
+    return true;
   }
 
   /** Clears everything — a death or a new game, never a cure. */

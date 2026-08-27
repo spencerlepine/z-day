@@ -14,7 +14,7 @@
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { gameStore } from '../../state/gameStore';
 import { showHealPopup } from '../../ui/components/Popups';
-import { applyPlayerBuff } from '../actors/PlayerBuffs';
+import { applyPlayerBuff, stopPlayerBleeding } from '../actors/PlayerBuffs';
 import { SoundSystem } from '../audio/SoundSystem';
 
 /** Sound used when a consumable declares none of its own. */
@@ -73,4 +73,10 @@ function applyConsumeEffects(itemId: string) {
 
   // Timed power-up. `applyPlayerBuff` handles the four-slot contention and the save.
   if (metadata._buff) applyPlayerBuff(metadata._buff);
+
+  // Cure. The one effect that *removes* something rather than granting it, and the only answer to a
+  // damage-over-time affliction anywhere in the game — see `ItemMetadata._stopsBleeding`. Ordered
+  // after the heal so a bandage used at 1 HP mid-bleed patches up first and then stops the tick that
+  // would otherwise finish the job.
+  if (metadata._stopsBleeding) stopPlayerBleeding();
 }

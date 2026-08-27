@@ -23,5 +23,14 @@ export enum Rarity {
   LEGENDARY = 'legendary',
 }
 
+/**
+ * Rank of each tier, derived from the declaration order above so the enum stays the single
+ * place the ladder is stated. Higher is rarer, which is why the inventory sort orders by it
+ * *descending* — see `sortInventory` in `gameStore`.
+ */
+export const RARITY_SORT_ORDER: Record<Rarity, number> = Object.fromEntries(
+  Object.values(Rarity).map((rarity, index) => [rarity, index])
+) as Record<Rarity, number>;
+
 /** A loot table slot: a Rarity tier (random item of that tier) or a literal ItemId. */
 export type LootTableEntry = Rarity | string;

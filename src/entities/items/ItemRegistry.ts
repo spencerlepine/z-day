@@ -17,12 +17,13 @@ import { DebuffType } from '../traits/Debuffs';
 import { ENEMY_TYPES, EnemyType } from '../actors/EnemyTypes';
 import { Rarity, type LootTableEntry } from './Rarity';
 import { ItemId } from './ItemId';
+import { ItemCategory } from './ItemCategory';
 import { NEUTRAL_MULTIPLIER, StatMultiplier } from '../traits/StatMultiplier';
 
 // `ItemId` and `StatMultiplier` live in leaf modules of their own so that `EnemyTypes` and
 // `Buffs` can name them without importing this one (which imports both of those). Re-exported
 // here because this is where every consumer already looks for them.
-export { ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier };
+export { ItemCategory, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier };
 
 export enum WeaponType {
   MELEE = 'melee',
@@ -57,7 +58,9 @@ export enum ThrowType {
 
 /** Which equipment slot an item occupies when equipped; absent means it isn't equippable gear. */
 export enum EquipType {
-  ARMOR = 'armor',
+  HEADGEAR = 'headgear',
+  /** Torso armor — the suits and vests. Named for the slot, not the category. */
+  VEST = 'vest',
   BOOTS = 'boots',
   BACKPACK = 'backpack',
 }
@@ -138,6 +141,18 @@ export interface ItemMetadata {
    * tick applies it — and refused outright if the target resists the affliction's damage type.
    */
   _debuff?: DebuffApplication;
+  /**
+   * Consuming this item ends `DebuffType.BLEED` outright — the bandage.
+   *
+   * The counter-half of `_debuff`, and the only *cure* in the game: afflictions otherwise just run
+   * out (see Debuffs.ts). Deliberately a named flag rather than a general `_curesDebuffs` list, so
+   * a bandage answers bleeding and nothing else; wrapping gauze round yourself should not put out
+   * a fire or draw poison. A second curable affliction gets its own field beside this one.
+   *
+   * `_`-prefixed like the rest of the engine-internal keys, so the inventory panel doesn't list it
+   * — the bandage's `description` says it in words instead.
+   */
+  _stopsBleeding?: boolean;
 
   // --- Identity / presentation ---
   _rarity?: Rarity;
@@ -273,6 +288,15 @@ export interface ItemDef {
   id: string;
   name: string;
   description: string;
+  /**
+   * Which bucket this item sorts into in the inventory — see ItemCategory.ts.
+   *
+   * **Required, deliberately**: a new item can't ship without one, so the sort can never fall
+   * back to an "uncategorized" pile. Exactly one per item even when several would fit (a bone
+   * is CONSUMABLE despite having an `attackStat`; 9mm rounds are GUNS, the category of the
+   * weapon they feed, rather than an ammo bucket of their own).
+   */
+  category: ItemCategory;
   sprite: string;
   droppable: boolean;
   consumable: boolean;
@@ -310,9 +334,10 @@ export function isShootablePlacedTarget(itemId: string | null | undefined): bool
 }
 
 /**
- * Shared per-gun properties that don't vary by rarity tier — art, ammo, sound,
- * and the ballistics of a shot. `_maxRange` and `_impactRadius` are in tiles;
- * Infinity range means the hitscan ray only stops at a wall.
+ * Per-gun identity — art, ammo, sound, and the ballistics of a shot — kept apart from the
+ * numbers a designer tunes (damage, cooldown, auto-aim range), which are passed to `makeWeapon`.
+ * `_maxRange` and `_impactRadius` are in tiles; Infinity range means the hitscan ray only stops
+ * at a wall.
  */
 const WEAPON_BASE = {
   pistol: {
@@ -358,17 +383,106 @@ const WEAPON_BASE = {
     _impactRadius: 0.4,
     _fireSound: '/sfx/firearms/deagle.mp3',
   },
+  // The scavenged rifles. All four feed .556 rather than declaring 7.62 / 5.45 calibers of their
+  // own — one round per weapon class keeps the ammo economy the same size it is today.
+  // TODO-HUMAN: give the rifles dedicated calibers (7.62 for the AK family, .308 for the SKS)
+  // once there is ammo art for them.
+  // TODO-HUMAN-ADD-SFX: every rifle below reuses the M4A4 report as a stand-in.
+  aks: {
+    _name: 'AKS',
+    _sprite: 'aks',
+    _ammoType: ItemId.AMMO_556,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.2,
+    _fireSound: '/sfx/firearms/m4a4.wav',
+  },
+  ak47: {
+    _name: 'AK-47',
+    _sprite: 'ak47',
+    _ammoType: ItemId.AMMO_556,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.25,
+    _fireSound: '/sfx/firearms/m4a4.wav',
+  },
+  m4Carbine: {
+    _name: 'M4 Carbine',
+    _sprite: 'm4-carbine',
+    _ammoType: ItemId.AMMO_556,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.2,
+    _fireSound: '/sfx/firearms/m4a4.wav',
+  },
+  sks: {
+    _name: 'SKS Rifle',
+    _sprite: 'sks',
+    _ammoType: ItemId.AMMO_556,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.2,
+    _fireSound: '/sfx/firearms/m4a4.wav',
+  },
+  doublebarrel: {
+    _name: 'Double Barrel',
+    _sprite: 'doublebarrel',
+    _ammoType: ItemId.AMMO_12G,
+    _weaponType: WeaponType.RANGED,
+    // Both barrels at once — twice the shells per trigger pull, like the pump shotgun.
+    _ammoCost: 2,
+    _maxRange: 4,
+    _impactRadius: 0.6,
+    _fireSound: '/sfx/firearms/shotgun.mp3',
+  },
+  coltman: {
+    _name: 'Coltman',
+    _sprite: 'coltman',
+    _ammoType: ItemId.AMMO_9MM,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.2,
+    _fireSound: '/sfx/firearms/pistol.mp3',
+  },
+  magnum: {
+    _name: 'Magnum',
+    _sprite: 'magnum',
+    _ammoType: ItemId.AMMO_9MM,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.4,
+    // TODO-HUMAN-ADD-SFX: the Desert Eagle's report is a stand-in for a .357 revolver.
+    _fireSound: '/sfx/firearms/deagle.mp3',
+  },
+  revolver: {
+    _name: 'Revolver',
+    _sprite: 'revolver',
+    _ammoType: ItemId.AMMO_9MM,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.3,
+    _fireSound: '/sfx/firearms/pistol.mp3',
+  },
 };
 
 /**
- * Builds one rarity variant of a gun. Rarity tiers differ only in `stats`:
- * higher tiers raise damage, shorten the cooldown, and widen auto-aim range.
+ * Builds a gun from its identity plus its tuning. **One gun, one rarity** — the tier is a label
+ * on how strong that gun is, not a family of four copies of it: a harder-hitting weapon carries a
+ * higher `rarity`, which is also what makes it a rarer drop (`RARITY_WEIGHTS`). See `ItemDef`.
  */
 function makeWeapon(base: typeof WEAPON_BASE[keyof typeof WEAPON_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; _detectionRange: number }, description: string): ItemDef {
   return {
     id,
     name: base._name,
     description,
+    category: ItemCategory.GUNS,
     sprite: base._sprite,
     droppable: true,
     consumable: false,
@@ -403,17 +517,40 @@ const MELEE_BASE = {
     _weaponType: WeaponType.MELEE,
 
   },
+  shovel: {
+    _name: 'Shovel',
+    _sprite: 'shovel',
+    _weaponType: WeaponType.MELEE,
+  },
+  hatchet: {
+    _name: 'Hatchet',
+    _sprite: 'hatchet',
+    _weaponType: WeaponType.MELEE,
+  },
+  spikedBat: {
+    _name: 'Spiked Bat',
+    _sprite: 'spiked-bat',
+    _weaponType: WeaponType.MELEE,
+  },
+  pipeWrench: {
+    _name: 'Pipe Wrench',
+    _sprite: 'pipe-wrench',
+    _weaponType: WeaponType.MELEE,
+  },
+  brassKnuckles: {
+    _name: 'Brass Knuckles',
+    _sprite: 'brass-knuckles',
+    _weaponType: WeaponType.MELEE,
+  },
 };
 
-/**
- * Builds one rarity variant of a melee weapon. Rarity tiers differ only in
- * `stats`: higher tiers raise damage and shorten the swing cooldown.
- */
+/** Builds a melee weapon from its identity plus its tuning. One weapon, one rarity — see `makeWeapon`. */
 function makeMelee(base: typeof MELEE_BASE[keyof typeof MELEE_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; _critChance?: number; _critMultiplier?: number }, description: string): ItemDef {
   return {
     id,
     name: base._name,
     description,
+    category: ItemCategory.HANDHELD_WEAPONS,
     sprite: base._sprite,
     droppable: true,
     consumable: false,
@@ -426,6 +563,7 @@ function makeMelee(base: typeof MELEE_BASE[keyof typeof MELEE_BASE], id: string,
 export const ITEM_REGISTRY: Record<string, ItemDef> = {
   [ItemId.CROWBAR]: {
     id: ItemId.CROWBAR,
+    category: ItemCategory.HANDHELD_WEAPONS,
     name: 'Crowbar',
     description: 'A sturdy iron crowbar. Your trusty companion since day one.',
     sprite: 'crowbar',
@@ -437,6 +575,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.BANDAGE]: {
     id: ItemId.BANDAGE,
+    category: ItemCategory.CONSUMABLE,
     name: 'Bandage',
     description: 'A roll of gauze bandage. Stops bleeding in a pinch.',
     sprite: 'bandage',
@@ -444,10 +583,13 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 15, _consumeSound: '/sfx/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
+    // The description was always a promise; `_stopsBleeding` is it being kept. It heals *and*
+    // cures, because effects compose in the consume path rather than excluding each other.
+    metadata: { healAmount: 15, _stopsBleeding: true, _consumeSound: '/sfx/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BREAD]: {
     id: ItemId.BREAD,
+    category: ItemCategory.CONSUMABLE,
     name: 'Bread',
     description: 'A loaf of stale bread. Still edible, barely.',
     sprite: 'bread',
@@ -459,6 +601,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.BONE]: {
     id: ItemId.BONE,
+    // Food that happens to have an `attackStat`, and the taming item — but the player reaches
+    // for it as a snack or for the dog, so it sorts beside the rations rather than the weapons.
+    category: ItemCategory.CONSUMABLE,
     name: 'Bone',
     description: 'A gnawed bone. Not much use, but you could bonk someone with it.',
     sprite: 'bone',
@@ -470,6 +615,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.AMMO_9MM]: {
     id: ItemId.AMMO_9MM,
+    category: ItemCategory.GUNS,
     name: '9mm Ammo',
     description: 'Standard 9mm rounds. Compatible with pistols.',
     sprite: 'ammo-9mm',
@@ -481,6 +627,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.AMMO_12G]: {
     id: ItemId.AMMO_12G,
+    category: ItemCategory.GUNS,
     name: '12 Gauge Shells',
     description: 'Shotgun shells. Devastating at close range.',
     sprite: 'ammo-12g',
@@ -492,6 +639,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.BARBWIRE]: {
     id: ItemId.BARBWIRE,
+    category: ItemCategory.PLACEABLE,
     name: 'Barbwire',
     description: 'Coiled razor wire. Place it to slow down enemies.',
     sprite: 'barbwire',
@@ -505,20 +653,12 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       _migrationStatus: 'imageCreated',
     },
   },
-  [ItemId.SHOTGUN]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN, Rarity.COMMON, { attackStat: 20, attackCooldown: 1.0, _detectionRange: 4 }, 'A pump-action shotgun. Short range, high spread.'),
-  [ItemId.SHOTGUN_RARE]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_RARE, Rarity.RARE, { attackStat: 30, attackCooldown: 0.8, _detectionRange: 5 }, 'A well-maintained shotgun with a tighter choke.'),
-  [ItemId.SHOTGUN_EPIC]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_EPIC, Rarity.EPIC, { attackStat: 45, attackCooldown: 0.6, _detectionRange: 6 }, 'A custom-built shotgun. Obliterates anything in its path.'),
-  [ItemId.SHOTGUN_LEGENDARY]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN_LEGENDARY, Rarity.LEGENDARY, { attackStat: 65, attackCooldown: 0.4, _detectionRange: 8 }, 'A hellfire shotgun forged in the apocalypse. Nothing survives the blast.'),
+  [ItemId.SHOTGUN]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN, Rarity.EPIC, { attackStat: 45, attackCooldown: 0.6, _detectionRange: 6 }, 'A custom-built shotgun. Short range, high spread, obliterates anything in its path.'),
   [ItemId.PISTOL]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.5, _detectionRange: 6 }, 'A standard 9mm handgun. Reliable and lightweight.'),
-  [ItemId.PISTOL_RARE]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_RARE, Rarity.RARE, { attackStat: 15, attackCooldown: 0.4, _detectionRange: 8 }, 'A tuned pistol with an extended barrel.'),
-  [ItemId.PISTOL_EPIC]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_EPIC, Rarity.EPIC, { attackStat: 22, attackCooldown: 0.3, _detectionRange: 10 }, 'A masterwork sidearm. Fires as fast as you can pull.'),
-  [ItemId.PISTOL_LEGENDARY]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL_LEGENDARY, Rarity.LEGENDARY, { attackStat: 32, attackCooldown: 0.2, _detectionRange: 12 }, 'A cursed pistol that never misses. Each shot echoes with the screams of the fallen.'),
-  [ItemId.DEAGLE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE, Rarity.COMMON, { attackStat: 60, attackCooldown: 2.5, _detectionRange: 8 }, 'A .50 caliber hand cannon. Devastating power, slow as a sledgehammer.'),
-  [ItemId.DEAGLE_RARE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE_RARE, Rarity.RARE, { attackStat: 85, attackCooldown: 2.0, _detectionRange: 10 }, 'A polished Desert Eagle. Still slow, but every shot is worth the wait.'),
-  [ItemId.DEAGLE_EPIC]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE_EPIC, Rarity.EPIC, { attackStat: 120, attackCooldown: 1.5, _detectionRange: 12 }, 'A refined hand cannon. One shot, one kill.'),
-  [ItemId.DEAGLE_LEGENDARY]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 175, attackCooldown: 1.0, _detectionRange: 15 }, 'A cursed Desert Eagle. The barrel glows red between shots. Worth every second.'),
+  [ItemId.DEAGLE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE, Rarity.LEGENDARY, { attackStat: 120, attackCooldown: 1.5, _detectionRange: 12 }, 'A .50 caliber hand cannon. Slow as a sledgehammer, and every shot is worth the wait.'),
   [ItemId.GRENADE]: {
     id: ItemId.GRENADE,
+    category: ItemCategory.THROWABLE,
     name: 'Grenade',
     description: 'A fragmentation grenade. Pull pin, throw, take cover.',
     sprite: 'grenade',
@@ -530,6 +670,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.POISON_GRENADE]: {
     id: ItemId.POISON_GRENADE,
+    category: ItemCategory.THROWABLE,
     name: 'Poison Grenade',
     description: 'A gas grenade of concentrated sludge. Devastating — unless whatever you throw it at breathes this stuff already.',
     // TODO-HUMAN-ADD-ART: reuses the frag grenade's sprite; a green-canister frame would make the
@@ -560,6 +701,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.GRENADE_LAUNCHER]: {
     id: ItemId.GRENADE_LAUNCHER,
+    category: ItemCategory.GUNS,
     name: 'M320 Grenade Launcher',
     description: 'A hand-held grenade launcher. Fires your grenades much further than an arm can throw them.',
     sprite: 'grenade-launcher',
@@ -575,6 +717,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.POTATO]: {
     id: ItemId.POTATO,
+    // Ammo sorts with the weapon it feeds, so the spuds sit beside the potato launcher.
+    category: ItemCategory.GUNS,
     name: 'Potato',
     description: 'A tactical potato. Zombies hate potatoes.',
     sprite: 'potato',
@@ -588,6 +732,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.POTATO_LAUNCHER]: {
     id: ItemId.POTATO_LAUNCHER,
+    category: ItemCategory.GUNS,
     name: 'Potato Launcher',
     description: 'A homemade spud gun. Fires potatoes hard enough to drop a zombie.',
     sprite: 'potato-launcher',
@@ -600,6 +745,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.DYNAMITE]: {
     id: ItemId.DYNAMITE,
+    category: ItemCategory.THROWABLE,
     name: 'Dynamite',
     description: 'A taped bundle of dynamite sticks. Twice the bang of a grenade, and a fuse that makes you live with it.',
     sprite: 'dynamite',
@@ -615,6 +761,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.MOLOTOV]: {
     id: ItemId.MOLOTOV,
+    category: ItemCategory.THROWABLE,
     name: 'Molotov',
     description: 'A bottle of flammable liquid with a burning rag. Creates a fire zone.',
     sprite: 'molotov',
@@ -629,6 +776,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.DOOR_KEY]: {
     id: ItemId.DOOR_KEY,
+    category: ItemCategory.MISC,
     name: 'Door Key',
     description: 'A rusty key. Opens a locked door somewhere.',
     sprite: 'door-key',
@@ -640,6 +788,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.FUEL_CAN]: {
     id: ItemId.FUEL_CAN,
+    category: ItemCategory.PLACEABLE,
     name: 'Fuel Can',
     description: 'A jerry can of gasoline. Place it as a bomb — any blast sets it off.',
     // TODO-HUMAN-ADD-ART: no world-object sprite for a placed fuel can yet, so the 16x16
@@ -662,6 +811,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.PROPANE_TANK]: {
     id: ItemId.PROPANE_TANK,
+    category: ItemCategory.PLACEABLE,
     name: 'Propane Tank',
     description: 'A pressurized propane cylinder. Shoot it from cover and take the street with it.',
     sprite: 'propane',
@@ -682,6 +832,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.SYRINGE]: {
     id: ItemId.SYRINGE,
+    category: ItemCategory.CONSUMABLE,
     name: 'Syringe',
     description: 'A pre-filled medical syringe. Fast-acting pain relief.',
     sprite: 'syringe',
@@ -693,6 +844,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.C4]: {
     id: ItemId.C4,
+    category: ItemCategory.PLACEABLE,
     name: 'C4',
     description: 'Military-grade plastic explosive. Place it, back off, and let something walk into it.',
     sprite: 'c4',
@@ -717,6 +869,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.CHOCOLATE]: {
     id: ItemId.CHOCOLATE,
+    category: ItemCategory.CONSUMABLE,
     name: 'Chocolate',
     description: 'A chocolate bar. Small comfort in dark times.',
     sprite: 'chocolate',
@@ -728,6 +881,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.MEDICINE_BOTTLE]: {
     id: ItemId.MEDICINE_BOTTLE,
+    category: ItemCategory.CONSUMABLE,
     name: 'Medicine Bottle',
     description: 'A bottle of painkillers. Takes the edge off.',
     sprite: 'medicine-bottle',
@@ -739,6 +893,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.MED_KIT]: {
     id: ItemId.MED_KIT,
+    category: ItemCategory.CONSUMABLE,
     name: 'Med Kit',
     description: 'A complete first-aid kit. Patches up serious wounds.',
     sprite: 'med-kit',
@@ -746,30 +901,19 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 3,
-    metadata: { healAmount: 75, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
+    // Stops bleeding like the bandage — a kit that patches up serious wounds can hardly do less
+    // than a roll of gauze. It is the expensive version of that answer: five times the heal on a
+    // stack of three, so the bandage stays the thing you carry ten of for the bleeding alone.
+    metadata: { healAmount: 75, _stopsBleeding: true, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
   },
-  [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.5, _critChance: 0.15, _critMultiplier: 1.8 }, 'A fire axe. Heavy swings that cleave through bone.'),
-  [ItemId.AXE_RARE]: makeMelee(MELEE_BASE.axe, ItemId.AXE_RARE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4, _critChance: 0.20, _critMultiplier: 2.0 }, 'A sharpened axe with a reinforced handle. Cuts deeper.'),
-  [ItemId.AXE_EPIC]: makeMelee(MELEE_BASE.axe, ItemId.AXE_EPIC, Rarity.EPIC, { attackStat: 38, attackCooldown: 0.3, _critChance: 0.25, _critMultiplier: 2.2 }, 'A perfectly balanced axe. Splits skulls in one swing.'),
-  [ItemId.AXE_LEGENDARY]: makeMelee(MELEE_BASE.axe, ItemId.AXE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 55, attackCooldown: 0.2, _critChance: 0.30, _critMultiplier: 2.5 }, 'A blood-soaked executioner axe. Cleaves through hordes like paper.'),
+  [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4, _critChance: 0.20, _critMultiplier: 2.0 }, 'A sharpened fire axe. Heavy swings that cleave through bone.'),
   [ItemId.BASEBALL_BAT]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT, Rarity.COMMON, { attackStat: 12, attackCooldown: 0.5 }, 'An aluminum bat. Good reach, satisfying swing.'),
-  [ItemId.BASEBALL_BAT_RARE]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT_RARE, Rarity.RARE, { attackStat: 18, attackCooldown: 0.4 }, 'A reinforced bat wrapped in barbed wire. Hits harder.'),
-  [ItemId.BASEBALL_BAT_EPIC]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT_EPIC, Rarity.EPIC, { attackStat: 28, attackCooldown: 0.3 }, 'A titanium slugger. One swing sends them flying.'),
-  [ItemId.BASEBALL_BAT_LEGENDARY]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT_LEGENDARY, Rarity.LEGENDARY, { attackStat: 40, attackCooldown: 0.2 }, 'A bat crackling with kinetic energy. Home runs guaranteed.'),
   [ItemId.KNIFE]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.25 }, 'A hunting knife. Fast stabs, low damage.'),
-  [ItemId.KNIFE_RARE]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE_RARE, Rarity.RARE, { attackStat: 16, attackCooldown: 0.18 }, 'A serrated combat knife. Slices through flesh effortlessly.'),
-  [ItemId.KNIFE_EPIC]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE_EPIC, Rarity.EPIC, { attackStat: 24, attackCooldown: 0.12 }, 'A mastercraft blade. Strikes faster than the eye can follow.'),
-  [ItemId.KNIFE_LEGENDARY]: makeMelee(MELEE_BASE.knife, ItemId.KNIFE_LEGENDARY, Rarity.LEGENDARY, { attackStat: 35, attackCooldown: 0.08 }, 'A phantom blade that cuts between heartbeats. Death before they feel it.'),
-  [ItemId.FRYING_PAN]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN, Rarity.COMMON, { attackStat: 14, attackCooldown: 0.5, _critChance: 0.20, _critMultiplier: 2.0 }, 'A cast iron skillet. Surprisingly effective.'),
-  [ItemId.FRYING_PAN_RARE]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_RARE, Rarity.RARE, { attackStat: 22, attackCooldown: 0.4, _critChance: 0.25, _critMultiplier: 2.2 }, 'A seasoned cast iron pan. Dents skulls on contact.'),
-  [ItemId.FRYING_PAN_EPIC]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_EPIC, Rarity.EPIC, { attackStat: 32, attackCooldown: 0.3, _critChance: 0.30, _critMultiplier: 2.5 }, 'A masterwork skillet. They say it never misses.'),
-  [ItemId.FRYING_PAN_LEGENDARY]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN_LEGENDARY, Rarity.LEGENDARY, { attackStat: 45, attackCooldown: 0.2, _critChance: 0.35, _critMultiplier: 3.0 }, 'A pan imbued with the fury of a thousand breakfasts. Flattens all.'),
-  [ItemId.M4A4]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4, Rarity.COMMON, { attackStat: 18, attackCooldown: 0.12, _detectionRange: 7 }, 'A standard-issue assault rifle. Full auto, moderate recoil.'),
-  [ItemId.M4A4_RARE]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_RARE, Rarity.RARE, { attackStat: 25, attackCooldown: 0.08, _detectionRange: 10 }, 'A modified M4 with a foregrip. Tighter groupings.'),
-  [ItemId.M4A4_EPIC]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_EPIC, Rarity.EPIC, { attackStat: 35, attackCooldown: 0.05, _detectionRange: 12 }, 'A masterwork rifle. Laser-precise and devastating.'),
-  [ItemId.M4A4_LEGENDARY]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4_LEGENDARY, Rarity.LEGENDARY, { attackStat: 50, attackCooldown: 0.03, _detectionRange: 15 }, 'A prototype railgun disguised as a rifle. Fires faster than thought.'),
+  [ItemId.FRYING_PAN]: makeMelee(MELEE_BASE.fryingPan, ItemId.FRYING_PAN, Rarity.RARE, { attackStat: 22, attackCooldown: 0.4, _critChance: 0.25, _critMultiplier: 2.2 }, 'A seasoned cast iron skillet. Surprisingly effective — dents skulls on contact.'),
+  [ItemId.M4A4]: makeWeapon(WEAPON_BASE.m4a4, ItemId.M4A4, Rarity.EPIC, { attackStat: 35, attackCooldown: 0.05, _detectionRange: 12 }, 'A masterwork assault rifle. Full auto, laser-precise and devastating.'),
   [ItemId.WATER_BOTTLE]: {
     id: ItemId.WATER_BOTTLE,
+    category: ItemCategory.CONSUMABLE,
     name: 'Water Bottle',
     description: 'A plastic bottle of water. Keeps you going.',
     sprite: 'water-bottle',
@@ -781,6 +925,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.BOOTS]: {
     id: ItemId.BOOTS,
+    category: ItemCategory.ARMOR,
     name: 'Boots',
     description: 'Lightweight tactical boots. Move faster on any terrain.',
     sprite: 'boots',
@@ -792,6 +937,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.TACTICAL_CROCS]: {
     id: ItemId.TACTICAL_CROCS,
+    category: ItemCategory.ARMOR,
     name: 'Tactical Crocs',
     description: 'Ventilated foam footwear optimized for combat. Sport mode activated. Expectedly fast.',
     sprite: 'tactical-crocs',
@@ -803,6 +949,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.CHEM_SUIT]: {
     id: ItemId.CHEM_SUIT,
+    category: ItemCategory.ARMOR,
     name: 'Chem Suit',
     description: 'A hazmat suit. Grants poison immunity and light protection.',
     sprite: 'chem-suit',
@@ -811,10 +958,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: false,
     maxStack: 1,
     // Bulky rubber — protective but slow. No health change, so no healthMultiplier.
-    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.3, poisonImmunity: true, speedMultiplier: 0.8, _armorSpriteSheet: '/sprites/characters/player/armor/chem-suit/', _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.VEST, damageReduction: 0.3, poisonImmunity: true, speedMultiplier: 0.8, _armorSpriteSheet: '/sprites/characters/player/armor/chem-suit/', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BODY_ARMOR]: {
     id: ItemId.BODY_ARMOR,
+    category: ItemCategory.ARMOR,
     name: 'Body Armor',
     description: 'A kevlar vest. Absorbs half of incoming damage.',
     sprite: 'body-armor',
@@ -825,10 +973,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // healthMultiplier 1.5 replaces the old `healthBoost: 50` — at the base 100 health
     // it lands on the same 150 max HP, but as a multiplier the stats page can show it.
     // Plate carrier weight costs a little speed.
-    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.ARMOR, damageReduction: 0.5, healthMultiplier: 1.5, speedMultiplier: 0.9, _armorSpriteSheet: '/sprites/characters/player/armor/body-armor/', _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.VEST, damageReduction: 0.5, healthMultiplier: 1.5, speedMultiplier: 0.9, _armorSpriteSheet: '/sprites/characters/player/armor/body-armor/', _migrationStatus: 'imageCreated' },
   },
   [ItemId.GHILLIE_SUIT]: {
     id: ItemId.GHILLIE_SUIT,
+    category: ItemCategory.ARMOR,
     name: 'Ghillie Suit',
     description: 'A shaggy net of burlap and foliage. Pure camouflage — it stops nothing.',
     sprite: 'ghillie-suit',
@@ -839,15 +988,31 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // `_camouflageFrom` lists the enemy types this armor hides from — see PlayerCamouflage.ts.
     metadata: {
       _rarity: Rarity.LEGENDARY,
-      _equipType: EquipType.ARMOR,
+      _equipType: EquipType.VEST,
       _armorSpriteSheet: '/sprites/characters/player/armor/ghillie-suit/',
       _camouflageFrom: [EnemyType.SHAMBLER],
       // Ambush bonus: striking from cover hits harder. Offers no protection at all.
       attackMultiplier: 1.25,
     },
   },
+  [ItemId.GAS_MASK]: {
+    id: ItemId.GAS_MASK,
+    category: ItemCategory.ARMOR,
+    name: 'Gas Mask',
+    description: 'A filtered rubber respirator. Cracked lenses, but it seals.',
+    sprite: 'gas-mask',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN: replace the placeholder sprite with real gas mask art.
+    // The first headgear item, and deliberately inert — it occupies the slot and nothing more,
+    // so there is no `_armorSpriteSheet` (helmets aren't drawn on the player yet) and no stat.
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.HEADGEAR },
+  },
   [ItemId.TUNA_CAN]: {
     id: ItemId.TUNA_CAN,
+    category: ItemCategory.CONSUMABLE,
     name: 'Tuna Can',
     description: 'Canned tuna. Decent nutrition, no cooking required.',
     sprite: 'tuna-can',
@@ -859,6 +1024,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.AMMO_556]: {
     id: ItemId.AMMO_556,
+    category: ItemCategory.GUNS,
     name: '.556 Ammo',
     description: 'Rifle rounds. Used by the M4A4.',
     sprite: 'ammo-556',
@@ -870,6 +1036,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.WIRE_CUTTERS]: {
     id: ItemId.WIRE_CUTTERS,
+    category: ItemCategory.TOOL,
     name: 'Wire Cutters',
     description: 'Heavy-duty cutters. Snips through barbwire fences.',
     sprite: 'wire-cutters',
@@ -881,6 +1048,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.SCHOOL_BAG]: {
     id: ItemId.SCHOOL_BAG,
+    category: ItemCategory.ARMOR,
     name: 'School Bag',
     description: 'A kid\'s nylon backpack. Not much, but better than your pockets.',
     sprite: 'school-bag',
@@ -893,6 +1061,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.HIKING_BACKPACK]: {
     id: ItemId.HIKING_BACKPACK,
+    category: ItemCategory.ARMOR,
     name: 'Hiking Backpack',
     description: 'A framed trekking pack. Roomy enough for a real haul.',
     sprite: 'hiking-backpack',
@@ -905,6 +1074,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.WINGBULL_DRINK]: {
     id: ItemId.WINGBULL_DRINK,
+    category: ItemCategory.CONSUMABLE,
     name: 'Wingbull Drink',
     description: 'A warm can of energy drink. Doubles your wind and halves what it costs, for half a minute.',
     sprite: 'wingbull-drink',
@@ -922,6 +1092,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.POISON_TUBE]: {
     id: ItemId.POISON_TUBE,
+    category: ItemCategory.CONSUMABLE,
     name: 'Poison Tube',
     description: 'A sealed vial of antitoxin. Whatever drinks it shrugs off poison for a while.',
     sprite: 'poison-tube',
@@ -941,6 +1112,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
   [ItemId.ASSAULT_PACK]: {
     id: ItemId.ASSAULT_PACK,
+    category: ItemCategory.ARMOR,
     name: 'Assault Pack',
     description: 'Military MOLLE rucksack. Carries everything you can scavenge.',
     sprite: 'assault-pack',
@@ -949,6 +1121,556 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: false,
     maxStack: 1,
     metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BACKPACK, inventorySize: 128, _migrationStatus: 'imageCreated' },
+  },
+
+  // ===========================================================================================
+  // Scavenger loadout — the rest of the world's items.
+  //
+  // Every entry below carries the shared 16x16 placeholder art
+  // (`items/16x16-placeholder-image-sprite.png`), reached through a per-item JSON named for the
+  // item so real art lands as a PNG swap with no registry edit. Each one is marked
+  // `// TODO-HUMAN-ADD-ART`.
+  //
+  // Items whose *behaviour* isn't built yet deliberately declare **no** `_weaponType` /
+  // `_throwType` / `_buff`, so nothing half-works: they are inventory objects with a
+  // `// TODO-HUMAN: implement this item` until the system behind them exists.
+  // ===========================================================================================
+
+  // --- Tools & utility ------------------------------------------------------------------------
+  [ItemId.MATCHES]: {
+    id: ItemId.MATCHES,
+    category: ItemCategory.TOOL,
+    name: 'Matches',
+    description: 'A damp book of matches. A few of them might still strike.',
+    sprite: 'matches',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — an ignition source (lighting a
+    // molotov, a campfire, a fuse) has no system behind it yet.
+    metadata: { _rarity: Rarity.COMMON },
+  },
+  [ItemId.LIGHTER]: {
+    id: ItemId.LIGHTER,
+    category: ItemCategory.TOOL,
+    name: 'Lighter',
+    description: 'A scratched plastic lighter. Still a bit of fluid in it.',
+    sprite: 'lighter',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — the reusable counterpart to Matches.
+    metadata: { _rarity: Rarity.COMMON },
+  },
+  [ItemId.DUCT_TAPE]: {
+    id: ItemId.DUCT_TAPE,
+    category: ItemCategory.TOOL,
+    name: 'Duct Tape',
+    description: 'A half-used roll of duct tape. Fixes anything, briefly.',
+    sprite: 'duct-tape',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 5,
+    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — intended as a crafting/repair
+    // material, and there is no crafting system yet.
+    metadata: { _rarity: Rarity.COMMON },
+  },
+  [ItemId.BATTERIES]: {
+    id: ItemId.BATTERIES,
+    category: ItemCategory.TOOL,
+    name: 'Batteries',
+    description: 'A pack of AA batteries. Something around here must need them.',
+    sprite: 'batteries',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 20,
+    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — the power source the Flashlight,
+    // Walkie Talkie and Radar would consume.
+    metadata: { _rarity: Rarity.COMMON },
+  },
+  [ItemId.FLASHLIGHT]: {
+    id: ItemId.FLASHLIGHT,
+    category: ItemCategory.TOOL,
+    name: 'Flashlight',
+    description: 'A rubberized torch. The beam flickers, but it cuts the dark.',
+    sprite: 'flashlight',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — needs a light/vision-radius system,
+    // which the renderer has no notion of today.
+    metadata: { _rarity: Rarity.RARE },
+  },
+  [ItemId.ROPE]: {
+    id: ItemId.ROPE,
+    category: ItemCategory.TOOL,
+    name: 'Rope',
+    description: 'A coil of nylon rope. Frayed at one end.',
+    sprite: 'rope',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 5,
+    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item.
+    metadata: { _rarity: Rarity.COMMON },
+  },
+  [ItemId.COMPASS]: {
+    id: ItemId.COMPASS,
+    category: ItemCategory.TOOL,
+    name: 'Compass',
+    description: 'A brass field compass. The needle still swings true.',
+    sprite: 'compass',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — a heading readout would belong on
+    // the map overlay / minimap rather than in this registry.
+    metadata: { _rarity: Rarity.RARE },
+  },
+  [ItemId.WALKIE_TALKIE]: {
+    id: ItemId.WALKIE_TALKIE,
+    category: ItemCategory.TOOL,
+    name: 'Walkie Talkie',
+    description: 'A handheld radio. Mostly static — but not always.',
+    sprite: 'walkie-talkie',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — a natural hook for the story/dialog
+    // system (StoryScenes.ts) rather than for combat.
+    metadata: { _rarity: Rarity.RARE },
+  },
+  [ItemId.RADAR]: {
+    id: ItemId.RADAR,
+    category: ItemCategory.TOOL,
+    name: 'Radar',
+    description: 'A handheld bio-scanner console. Paints whatever is breathing nearby.',
+    sprite: 'radar',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART
+    // TODO-FEATURE: hand-held Radar Console Bio-Scanner — while carried, render a scope in the
+    // top-right of the HUD and plot a dot per nearby entity:
+    //   Friendly (non-hostile animal — dog, rodent) → green
+    //   Mob (hostile enemy)                          → red
+    //   Boss (big enemy)                             → red, with the boss icon
+    // The dots would come from DogSystem / RodentSystem / EnemySystem (and `getBoss()`); the
+    // surface belongs in `src/ui/huds/` beside the other readouts, not here.
+    metadata: { _rarity: Rarity.LEGENDARY },
+  },
+  [ItemId.JOURNAL]: {
+    id: ItemId.JOURNAL,
+    category: ItemCategory.MISC,
+    name: 'Journal',
+    description: 'A water-stained notebook. Someone kept writing right up to the end.',
+    sprite: 'journal',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — reading it wants the story modal
+    // system (StoryScenes.ts), so it is MISC rather than TOOL.
+    metadata: { _rarity: Rarity.RARE },
+  },
+
+  // --- Food & drink --------------------------------------------------------------------------
+  [ItemId.COLA_BOTTLE]: {
+    id: ItemId.COLA_BOTTLE,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Cola Bottle',
+    description: 'A flat bottle of cola. Warm, sweet, and better than nothing.',
+    sprite: 'cola-bottle',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    metadata: { healAmount: 12, _consumeSound: '/sfx/items/bottle-drink.wav' },
+  },
+  [ItemId.WHITE_MONSTER]: {
+    id: ItemId.WHITE_MONSTER,
+    category: ItemCategory.CONSUMABLE,
+    name: 'White Monster',
+    description: 'A cold can of energy drink. Sharpens you up and puts a spring in your step.',
+    sprite: 'white-monster',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    // ELECTRICITY is the speed buff (BUFF_DEFS). `_buff` holds exactly one application, so the
+    // stamina half of "speed + stamina" isn't expressible yet.
+    // TODO-FEATURE: let `_buff` take a list so one drink can grant ELECTRICITY *and*
+    // STAMINA_BOOST — `consumeInventoryItem` already applies every effect an item declares, so
+    // this is a shape change in ItemMetadata plus a loop there.
+    metadata: {
+      _rarity: Rarity.RARE,
+      healAmount: 8,
+      _buff: { type: BuffType.ELECTRICITY, durationSeconds: 20 },
+      _consumeSound: '/sfx/items/bottle-drink.wav',
+    },
+  },
+  [ItemId.NICOTINE_POUCH]: {
+    id: ItemId.NICOTINE_POUCH,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Nicotine Pouch',
+    description: 'A tin of nicotine pouches. Steadies the hands and quickens the feet.',
+    sprite: 'nicotine-pouch',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    // TODO-FEATURE: same single-`_buff` limit as White Monster — the stamina half awaits a
+    // multi-buff `_buff`. Speed only for now.
+    metadata: {
+      _rarity: Rarity.COMMON,
+      _buff: { type: BuffType.ELECTRICITY, durationSeconds: 15 },
+      _consumeSound: '/sfx/items/eat.wav',
+    },
+  },
+  [ItemId.MEDICATION]: {
+    id: ItemId.MEDICATION,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Medication',
+    description: 'A little orange pill bottle. Takes the ache out of your legs for a while.',
+    sprite: 'medication',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 5,
+    // TODO-HUMAN-ADD-ART
+    // A short stamina dose — the cheap, brief counterpart to the Wingbull Drink's 30s.
+    metadata: {
+      _rarity: Rarity.COMMON,
+      _buff: { type: BuffType.STAMINA_BOOST, durationSeconds: 12 },
+      _consumeSound: '/sfx/items/bottle-drink.wav',
+    },
+  },
+  [ItemId.MORPHINE]: {
+    id: ItemId.MORPHINE,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Morphine',
+    description: 'A military morphine auto-injector. Blots out damage you have no time for.',
+    sprite: 'morphine',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 3,
+    // TODO-HUMAN-ADD-ART
+    metadata: { _rarity: Rarity.RARE, healAmount: 60, _consumeSound: '/sfx/items/syringe-inject.wav' },
+  },
+  [ItemId.SPAM_CAN]: {
+    id: ItemId.SPAM_CAN,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Spam Can',
+    description: 'A tin of processed meat. Outlives everything, including its label.',
+    sprite: 'spam-can',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    metadata: { healAmount: 22, _consumeSound: '/sfx/items/eat.wav' },
+  },
+  [ItemId.BEANS]: {
+    id: ItemId.BEANS,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Beans',
+    description: 'A can of baked beans. Cold, straight from the tin.',
+    sprite: 'beans',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    metadata: { healAmount: 18, _consumeSound: '/sfx/items/eat.wav' },
+  },
+  [ItemId.RICE]: {
+    id: ItemId.RICE,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Rice',
+    description: 'A bag of dry rice. Chewy, filling, endless.',
+    sprite: 'rice',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    metadata: { healAmount: 14, _consumeSound: '/sfx/items/eat.wav' },
+  },
+  [ItemId.WHISKEY]: {
+    id: ItemId.WHISKEY,
+    category: ItemCategory.CONSUMABLE,
+    name: 'Whiskey',
+    description: 'A bottle of cheap bourbon. Dulls the pain, and everything else with it.',
+    sprite: 'whiskey',
+    droppable: true,
+    consumable: true,
+    stackable: true,
+    maxStack: 5,
+    // TODO-HUMAN-ADD-ART
+    // TODO-FEATURE: drinking it should SLOW the player. Not expressible today: `_debuff`
+    // afflictions only bill damage per tick (see Debuffs.ts) and there is no stat-scaling
+    // debuff — a slow needs either a `multipliers` field on `DebuffDef` (mirroring `BuffDef`)
+    // or a negative-multiplier buff type. Heals for now, with no downside.
+    metadata: { _rarity: Rarity.COMMON, healAmount: 20, _consumeSound: '/sfx/items/bottle-drink.wav' },
+  },
+
+  // --- Melee weapons -------------------------------------------------------------------------
+  // TODO-HUMAN-ADD-ART for all five. Fully functional — `makeMelee` needs nothing but numbers.
+  [ItemId.SPIKED_BAT]: makeMelee(MELEE_BASE.spikedBat, ItemId.SPIKED_BAT, Rarity.RARE, { attackStat: 16, attackCooldown: 0.5 }, 'A bat with nails driven through it. Everything the aluminum one does, and it bites.'),
+  [ItemId.SHOVEL]: makeMelee(MELEE_BASE.shovel, ItemId.SHOVEL, Rarity.RARE, { attackStat: 20, attackCooldown: 0.55 }, 'A steel garden spade. Long reach, and the flat of it rings off a skull.'),
+  [ItemId.HATCHET]: makeMelee(MELEE_BASE.hatchet, ItemId.HATCHET, Rarity.RARE, { attackStat: 24, attackCooldown: 0.35, _critChance: 0.18, _critMultiplier: 1.9 }, 'A short camping hatchet. Quicker than the fire axe, nearly as mean.'),
+  [ItemId.PIPE_WRENCH]: makeMelee(MELEE_BASE.pipeWrench, ItemId.PIPE_WRENCH, Rarity.COMMON, { attackStat: 11, attackCooldown: 0.6 }, 'A heavy plumber\'s wrench. Slow, awkward, and it does dent things.'),
+  [ItemId.BRASS_KNUCKLES]: makeMelee(MELEE_BASE.brassKnuckles, ItemId.BRASS_KNUCKLES, Rarity.COMMON, { attackStat: 9, attackCooldown: 0.2 }, 'A worn set of brass knuckles. Barely a weapon — but fast, and always on you.'),
+  [ItemId.FIRE_EXTINGUISHER]: {
+    id: ItemId.FIRE_EXTINGUISHER,
+    category: ItemCategory.HANDHELD_WEAPONS,
+    name: 'Fire Extinguisher',
+    description: 'A pressurized red cylinder. Smothers a fire, or the face of whatever set it.',
+    sprite: 'fire-extinguisher',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART
+    // TODO-HUMAN: implement this item — deliberately declares NO `_weaponType`, so it is inert
+    // rather than half a melee weapon. It wants a sustained cone spray that douses a molotov's
+    // fire zone (ThrowableSystem) and blinds what it hits, which is a new attack shape, not a
+    // stat block.
+    metadata: { _rarity: Rarity.RARE },
+  },
+
+  // --- Firearms ------------------------------------------------------------------------------
+  // TODO-HUMAN-ADD-ART for all of them. The eight below are fully functional; the three
+  // launchers after them are inert pending their own projectile behaviour.
+  [ItemId.COLTMAN]: makeWeapon(WEAPON_BASE.coltman, ItemId.COLTMAN, Rarity.RARE, { attackStat: 28, attackCooldown: 0.45, _detectionRange: 7 }, 'A well-kept service automatic. More gun than the 9mm it shares rounds with.'),
+  [ItemId.REVOLVER]: makeWeapon(WEAPON_BASE.revolver, ItemId.REVOLVER, Rarity.RARE, { attackStat: 32, attackCooldown: 0.7, _detectionRange: 7 }, 'A six-shot wheel gun. Six chances, then a long reload.'),
+  [ItemId.AKS]: makeWeapon(WEAPON_BASE.aks, ItemId.AKS, Rarity.EPIC, { attackStat: 36, attackCooldown: 0.09, _detectionRange: 11 }, 'A folding-stock Kalashnikov. Rattles, sprays, and never once jams.'),
+  [ItemId.AK47]: makeWeapon(WEAPON_BASE.ak47, ItemId.AK47, Rarity.EPIC, { attackStat: 38, attackCooldown: 0.11, _detectionRange: 11 }, 'The rifle that outlived its century. Heavy rounds, heavier recoil.'),
+  [ItemId.M4_CARBINE]: makeWeapon(WEAPON_BASE.m4Carbine, ItemId.M4_CARBINE, Rarity.EPIC, { attackStat: 40, attackCooldown: 0.08, _detectionRange: 12 }, 'A military carbine. Shorter than the M4A4 and hits harder per round.'),
+  [ItemId.SKS]: makeWeapon(WEAPON_BASE.sks, ItemId.SKS, Rarity.EPIC, { attackStat: 42, attackCooldown: 0.5, _detectionRange: 14 }, 'A semi-automatic surplus rifle. One deliberate shot at a time, from far away.'),
+  [ItemId.DOUBLEBARREL]: makeWeapon(WEAPON_BASE.doublebarrel, ItemId.DOUBLEBARREL, Rarity.EPIC, { attackStat: 44, attackCooldown: 0.9, _detectionRange: 6 }, 'A sawn-off double barrel. Two shells, both at once, then you had better be done.'),
+  [ItemId.MAGNUM]: makeWeapon(WEAPON_BASE.magnum, ItemId.MAGNUM, Rarity.LEGENDARY, { attackStat: 60, attackCooldown: 1.0, _detectionRange: 10 }, 'A long-barrelled magnum. Punches through a zombie and whatever stood behind it.'),
+  [ItemId.ROCKET_LAUNCHER]: {
+    id: ItemId.ROCKET_LAUNCHER,
+    category: ItemCategory.GUNS,
+    name: 'Rocket Launcher',
+    description: 'A shoulder-fired launcher tube. One rocket left, and one street to spend it on.',
+    sprite: 'rocket-launcher',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART
+    // TODO-HUMAN: implement this item — no `_weaponType`, so it is inert. It is *nearly*
+    // `WeaponType.LAUNCHER` (which already lobs a throwable as ammo, see the M320), but a rocket
+    // should fly flat and detonate on contact rather than arc and fuse, so it needs a rocket
+    // ammo item plus a new `ThrowType` in ThrowableSystem.
+    metadata: { _rarity: Rarity.LEGENDARY },
+  },
+  [ItemId.FLAMETHROWER]: {
+    id: ItemId.FLAMETHROWER,
+    category: ItemCategory.GUNS,
+    name: 'Flamethrower',
+    description: 'A strapped fuel tank and a pilot light. Turns a corridor into a decision.',
+    sprite: 'flamethrower',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART
+    // TODO-HUMAN: implement this item — no `_weaponType`, so it is inert. Needs a sustained cone
+    // that lays down the molotov's fire zone while held, and a fuel drain; the BURN debuff and
+    // the fire zone already exist, the continuous-fire weapon shape does not.
+    metadata: { _rarity: Rarity.EPIC },
+  },
+  [ItemId.FLARE_GUN]: {
+    id: ItemId.FLARE_GUN,
+    category: ItemCategory.GUNS,
+    name: 'Flare Gun',
+    description: 'An orange signal pistol. Fires a flare far further than you can throw one.',
+    sprite: 'flare-gun',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART
+    // TODO-HUMAN: implement this item — it should shoot ItemId.FLARE, so once the flare itself
+    // is a throwable this becomes `WeaponType.LAUNCHER` with `_ammoType: ItemId.FLARE` and a
+    // flight override, exactly as the M320 does for grenades. Inert until then.
+    metadata: { _rarity: Rarity.RARE },
+  },
+
+  // --- Throwables ----------------------------------------------------------------------------
+  [ItemId.FLARE]: {
+    id: ItemId.FLARE,
+    category: ItemCategory.THROWABLE,
+    name: 'Flare',
+    description: 'A hand-struck signal flare. Burns hot enough to read a map by, and to be seen.',
+    sprite: 'flare',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    // TODO-FEATURE: throwable, add throwable functionality for flare item. No `_weaponType` /
+    // `_throwType` yet on purpose — a flare is not a grenade: it should land, stick, and burn for
+    // a while, lighting the area and (ideally) drawing enemies to it. Closest existing shape is
+    // ThrowType.MOLOTOV's lingering zone minus the damage, so it wants its own ThrowType.
+    metadata: { _rarity: Rarity.COMMON },
+  },
+  [ItemId.TEAR_GAS]: {
+    id: ItemId.TEAR_GAS,
+    category: ItemCategory.THROWABLE,
+    name: 'Tear Gas',
+    description: 'A riot-control canister. Fills a room with something you cannot fight through.',
+    sprite: 'tear-gas',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    // TODO-HUMAN: implement this item — inert (no `_throwType`). The insertion point is already
+    // named in CLAUDE.md: a lingering cloud is the molotov's refresh-per-tick zone with a
+    // debuff instead of fire, so it needs a GAS ThrowType in ThrowableSystem.
+    metadata: { _rarity: Rarity.RARE },
+  },
+  [ItemId.SMOKE_GRENADE]: {
+    id: ItemId.SMOKE_GRENADE,
+    category: ItemCategory.THROWABLE,
+    name: 'Smoke Grenade',
+    description: 'A smoke canister. Buys you a way out instead of a way through.',
+    sprite: 'smoke-grenade',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    // TODO-HUMAN: implement this item — inert. Wants a cloud that breaks enemy line of sight
+    // (CollisionWorld.hasLineOfSight) rather than one that deals damage.
+    metadata: { _rarity: Rarity.RARE },
+  },
+  [ItemId.FLASH_BANG]: {
+    id: ItemId.FLASH_BANG,
+    category: ItemCategory.THROWABLE,
+    name: 'Flash Bang',
+    description: 'A stun grenade. All the bang of the real thing and none of the shrapnel.',
+    sprite: 'flash-bang',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 10,
+    // TODO-HUMAN-ADD-ART
+    // TODO-HUMAN: implement this item — inert. Wants a blast that stuns instead of damaging
+    // (an enemy state stall plus a screen flash), which is a new ThrowType, not a stat tweak.
+    metadata: { _rarity: Rarity.EPIC },
+  },
+
+  // --- Headgear ------------------------------------------------------------------------------
+  // Every helmet below is HEADGEAR beside the Gas Mask. Helmets are not drawn on the player yet,
+  // so none declares an `_armorSpriteSheet` (PlayerSystem falls back to the default sheets).
+  // `damageReduction` is DECLARED BUT NOT YET IMPLEMENTED engine-wide — see its docblock; these
+  // values state the intent alongside the chem suit's and body armor's.
+  // TODO-HUMAN-ADD-ART for all seven.
+  [ItemId.KEVLAR_HELMET]: {
+    id: ItemId.KEVLAR_HELMET,
+    category: ItemCategory.ARMOR,
+    name: 'Kevlar Helmet',
+    description: 'A military ballistic helmet. The best thing you will ever put on your head.',
+    sprite: 'kevlar-helmet',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.EPIC, _equipType: EquipType.HEADGEAR, damageReduction: 0.25 },
+  },
+  [ItemId.MOTORCYCLE_HELMET]: {
+    id: ItemId.MOTORCYCLE_HELMET,
+    category: ItemCategory.ARMOR,
+    name: 'Motorcycle Helmet',
+    description: 'A full-face road helmet. Nothing gets at your face, and you can barely hear.',
+    sprite: 'motorcycle-helmet',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.HEADGEAR, damageReduction: 0.2 },
+  },
+  [ItemId.HARD_HAT]: {
+    id: ItemId.HARD_HAT,
+    category: ItemCategory.ARMOR,
+    name: 'Hard Hat',
+    description: 'A construction site hard hat. Rated for falling bricks, not for teeth.',
+    sprite: 'hard-hat',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR, damageReduction: 0.1 },
+  },
+  [ItemId.BICYCLE_HELMET]: {
+    id: ItemId.BICYCLE_HELMET,
+    category: ItemCategory.ARMOR,
+    name: 'Bicycle Helmet',
+    description: 'A vented foam bike helmet. Better than your bare skull, and that is the pitch.',
+    sprite: 'bicycle-helmet',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR, damageReduction: 0.05 },
+  },
+  [ItemId.SKI_MASK]: {
+    id: ItemId.SKI_MASK,
+    category: ItemCategory.ARMOR,
+    name: 'Ski Mask',
+    description: 'A knitted balaclava. Keeps the wind out and your face to yourself.',
+    sprite: 'ski-mask',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // No protection at all — it fills the slot, like the Gas Mask.
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR },
+  },
+  [ItemId.BEANIE]: {
+    id: ItemId.BEANIE,
+    category: ItemCategory.ARMOR,
+    name: 'Beanie',
+    description: 'A wool beanie. Warm, and it stops nothing whatsoever.',
+    sprite: 'beanie',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR },
+  },
+
+  // --- Armor ---------------------------------------------------------------------------------
+  [ItemId.LEATHER_JACKET]: {
+    id: ItemId.LEATHER_JACKET,
+    category: ItemCategory.ARMOR,
+    name: 'Leather Jacket',
+    description: 'A battered biker jacket. Light, quiet, and it takes a bite before you do.',
+    sprite: 'leather-jacket',
+    droppable: true,
+    consumable: false,
+    stackable: false,
+    maxStack: 1,
+    // TODO-HUMAN-ADD-ART: no `_armorSpriteSheet` either — there are no player sheets for it yet,
+    // so the player wears the default art. The lightest vest: a little protection, no speed cost.
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.VEST, damageReduction: 0.15 },
   },
 };
 

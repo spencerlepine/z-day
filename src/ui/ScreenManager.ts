@@ -289,6 +289,12 @@ export enum ScreenId {
   GAME = 'game',
   PAUSE = 'pause',
   INVENTORY = 'inventory',
+  /**
+   * The chest looting surface — see `ChestOverlay`. Its `SCREEN_AUDIO` entry is deliberately
+   * empty: a chest's open/close pair is per *chest type* (`chestSounds` on its
+   * `InteractableDef`), and this table is keyed by screen, so it structurally could not vary.
+   */
+  CHEST = 'chest',
   DIALOG = 'dialog',
   /** Full-screen story slideshow — see `CutsceneOverlay`, the one story surface that is not a dim. */
   CUTSCENE = 'cutscene',
@@ -314,6 +320,7 @@ const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
   [ScreenId.GAME]:      { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.PAUSE]:     { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.INVENTORY]: { openSound: '', closeSound: '', backgroundTrack: '' },
+  [ScreenId.CHEST]:     { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.DIALOG]:    { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.CUTSCENE]:  { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.DEATH]:     { openSound: '', closeSound: '', backgroundTrack: '' },

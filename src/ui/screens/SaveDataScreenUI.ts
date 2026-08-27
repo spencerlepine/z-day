@@ -1,17 +1,18 @@
 import { gameStore } from '../../state/gameStore';
 import { exportSave, importSave, pickSaveFile } from '../../state/saveTransfer';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, UI_THEME } from '../styles/SharedStyles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from '../styles/SharedStyles';
 
 /**
  * SaveDataScreenUI — save management: start over, or export/import a save file.
  *
- * Both destructive actions (wiping the save, importing over it) route through the one
- * `openConfirm` modal — it takes the prompt text and what to run on Confirm, so a new
- * destructive action doesn't need a second modal.
+ * Both destructive actions (wiping the save, importing over it) route through the one shared
+ * `ConfirmModal` — it takes the prompt text and what to run on Confirm, so a new destructive
+ * action doesn't need a second modal.
  *
  * The transient result line above the save timestamp is intentionally in-memory only:
  * it reports the outcome of the last import this page-load and vanishes on refresh.
@@ -27,11 +28,8 @@ export class SaveDataScreenUI implements Screen {
   readonly id = ScreenId.LOAD_GAME;
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
-  /** Second cursor, live only while a confirmation is showing. */
-  private confirmNav = new MenuNavigation();
-  private confirmModal: HTMLDivElement;
-  /** Run when the open confirmation's Confirm button is chosen. */
-  private onConfirm: (() => void) | null = null;
+  /** Owns its own second cursor while it is up — see ConfirmModal. */
+  private confirmModal = new ConfirmModal();
   private feedback: FeedbackMessage | null = null;
 
   constructor() {
@@ -45,37 +43,6 @@ export class SaveDataScreenUI implements Screen {
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
-
-    this.confirmModal = document.createElement('div');
-    this.confirmModal.id = 'load-confirm-modal';
-    this.confirmModal.style.display = 'none';
-    this.confirmModal.innerHTML = `
-      <div class="load-confirm-box ui-panel--solid">
-        <span class="load-confirm-text"></span>
-        <div class="load-confirm-actions"></div>
-      </div>
-    `;
-    // Sibling of the panel, not a child: `render()` replaces the panel's innerHTML,
-    // and `nav` would otherwise pick up the modal's buttons as menu entries.
-    (document.getElementById('game-container') || document.body).appendChild(this.confirmModal);
-    /*
-     * Delegated to the modal rather than bound to each button, because `openConfirm`
-     * rebuilds the action row every time it opens (to pick up the current key letters) and
-     * per-button listeners would be thrown away with the old elements.
-     */
-    this.confirmModal.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest('.ui-btn') as HTMLElement | null;
-      if (!btn) return;
-      const confirmed = btn.dataset.confirm === 'yes';
-      const action = this.onConfirm;
-      this.closeConfirm();
-      if (confirmed) action?.();
-      // If the action navigated away (e.g. switchTo TITLE), the overlay is now hidden —
-      // don't re-render or re-attach nav or we leave a stale keyboard listener running.
-      if (this.overlay.style.display === 'none') return;
-      this.render();
-      this.attachNav();
-    });
   }
 
   show() {
@@ -85,7 +52,7 @@ export class SaveDataScreenUI implements Screen {
   }
 
   hide() {
-    this.closeConfirm();
+    this.confirmModal.close();
     this.nav.detach();
     this.overlay.style.display = 'none';
   }
@@ -94,30 +61,19 @@ export class SaveDataScreenUI implements Screen {
     this.nav.attach(this.overlay, { onBack: () => screenManager.switchTo(ScreenId.TITLE) });
   }
 
-  /** Opens the modal, handing the keyboard to `confirmNav` with Cancel pre-selected. */
+  /**
+   * Raises the shared confirmation, standing this screen's own cursor down for as long as it is
+   * up so only one is ever live. The `onClose` hook takes the keys back afterwards — and bails
+   * if the confirmed action navigated away (e.g. `switchTo` TITLE), since re-rendering a hidden
+   * screen would leave a stale keyboard listener running.
+   */
   private openConfirm(prompt: string, onConfirm: () => void) {
-    this.onConfirm = onConfirm;
-    const text = this.confirmModal.querySelector('.load-confirm-text');
-    if (text) text.textContent = prompt;
-    // Rebuilt per open so the keycaps carry the letters for the live input source.
-    const actions = this.confirmModal.querySelector('.load-confirm-actions');
-    if (actions) {
-      actions.innerHTML =
-        menuEntryHtml({ label: 'Confirm', data: { confirm: 'yes' }, variant: ButtonVariant.CONFIRM, small: true })
-        + menuEntryHtml({ label: 'Cancel', data: { confirm: 'no' }, variant: ButtonVariant.DANGER, small: true });
-    }
     this.nav.detach();
-    this.confirmModal.style.display = 'flex';
-    this.confirmNav.attach(this.confirmModal, { startIndex: 1, onBack: () => {
-      this.closeConfirm();
+    this.confirmModal.open(prompt, onConfirm, () => {
+      if (this.overlay.style.display === 'none') return;
+      this.render();
       this.attachNav();
-    } });
-  }
-
-  private closeConfirm() {
-    this.onConfirm = null;
-    this.confirmNav.detach();
-    this.confirmModal.style.display = 'none';
+    });
   }
 
   /**
@@ -239,35 +195,6 @@ export class SaveDataScreenUI implements Screen {
       }
       .load-feedback--ok { color: var(--ui-confirm-text); }
       .load-feedback--err { color: var(--ui-danger-text); }
-      #load-confirm-modal {
-        position: fixed;
-        inset: 0;
-        z-index: ${UILayer.SCREEN_POPUP};
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(7, 8, 4, 0.75);
-        font-family: var(--font-game);
-      }
-      /* Dense, like the reference's confirmation popup — a small nested panel with the
-         same button language at a smaller scale, not a roomy modal. */
-      .load-confirm-box {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 14px;
-      }
-      .load-confirm-text {
-        font-size: 14px;
-        color: ${UI_THEME.textAccentLight};
-        letter-spacing: 1px;
-        text-transform: uppercase;
-      }
-      .load-confirm-actions {
-        display: flex;
-        gap: 8px;
-      }
     `;
     document.head.appendChild(style);
   }

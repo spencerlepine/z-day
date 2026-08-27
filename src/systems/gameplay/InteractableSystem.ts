@@ -16,7 +16,7 @@ import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, 
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
-import { gameStore, MapObjectState } from '../../state/gameStore';
+import { gameStore, type InventorySlot, MapObjectState } from '../../state/gameStore';
 import { showWarningPopup } from '../../ui/components/Popups';
 import { type AnchorProvider, tileObjectAnchor, type TooltipPrompt } from '../feedback/WorldTooltipSystem';
 import { isNearPlayer, reportObjectCounts } from '../world/ObjectCulling';
@@ -79,6 +79,7 @@ export class InteractableSystem {
   private getFacing: (() => Direction) | null = null;
   private playerSystem: PlayerSystem | null = null;
   private onDialog: ((pages: string[]) => void) | null = null;
+  private onOpenChest: ((mapId: string, chestId: string, def: InteractableDef) => void) | null = null;
   /** Tracks keyed interactables already auto-processed this proximity visit. */
   private autoInteracted = new Set<string>();
   /**
@@ -121,6 +122,11 @@ export class InteractableSystem {
 
   setOnDialog(cb: (pages: string[]) => void) {
     this.onDialog = cb;
+  }
+
+  /** Hands a chest to whatever shows the looting overlay — see `openChest`. */
+  setOnOpenChest(cb: (mapId: string, chestId: string, def: InteractableDef) => void) {
+    this.onOpenChest = cb;
   }
 
   /**
@@ -233,6 +239,21 @@ export class InteractableSystem {
   }
 
   /**
+   * Every chest in reach, **whatever state it is in** — the one place that departs from
+   * `intactInReach`, and deliberately: an opened chest is still a chest, so it has to keep
+   * answering the key, the tooltip and the swing-suppression test after its lid is off. That is
+   * the whole behavioural difference a `chestSlots` def gets.
+   */
+  private *chestsInReach(): Generator<{ entry: ActiveInteractable; def: InteractableDef }> {
+    for (const entry of this.active) {
+      const def = INTERACTABLE_DEFS[entry.instance.type];
+      if (!def?.chestSlots) continue;
+      if (!this.isInReach(entry.instance, def)) continue;
+      yield { entry, def };
+    }
+  }
+
+  /**
    * Returns true if the player is within interact range of an ATTACK-action interactable.
    * DIALOG interactables count too — both consume the attack key press, so CombatSystem
    * must suppress a weapon swing next to either.
@@ -240,6 +261,11 @@ export class InteractableSystem {
   isPlayerNearAttackInteractable(): boolean {
     for (const { def } of this.intactInReach()) {
       if (def.interactAction === InteractAction.ATTACK || def.interactAction === InteractAction.DIALOG) return true;
+    }
+    // An opened chest still claims the attack key to re-open its overlay, so the swing has to
+    // stay suppressed beside one — `intactInReach` above has already stopped seeing it.
+    for (const { def } of this.chestsInReach()) {
+      if (def.interactAction === InteractAction.ATTACK) return true;
     }
     return false;
   }
@@ -361,6 +387,23 @@ export class InteractableSystem {
       }
     }
 
+    // Chests first, and in their own loop: this one sees an already-opened chest, which the
+    // generator below cannot. Handled ahead of it so an INTACT chest can't fall through to the
+    // ordinary ATTACK branch and be smashed instead of opened.
+    if (this.input.justPressed(Action.ATTACK)) {
+      for (const { entry, def } of this.chestsInReach()) {
+        if (def.interactAction !== InteractAction.ATTACK) continue;
+        if (def.requiresInventory && !state.hasItem(def.requiresInventory)) {
+          this.soundSystem.play(INTERACT_BLOCKED_SOUND);
+          if (def.unableToInteractText) showWarningPopup(def.unableToInteractText);
+          debugRuntime.log(`[DEBUG] chest blocked: ${entry.instance.type} (id:${entry.instance.id}) → requires ${def.requiresInventory}`);
+          continue;
+        }
+        this.openChest(entry, def);
+        return;
+      }
+    }
+
     for (const { entry, def } of this.intactInReach()) {
       if (!def.interactAction) continue;
 
@@ -455,6 +498,44 @@ export class InteractableSystem {
 
 
   /**
+   * Opens a chest, prying its lid on the first visit and rolling its contents into the save the
+   * same moment.
+   *
+   * **The roll happens here and nowhere else, and only when the chest has no record yet.** That is
+   * what makes it unrepeatable: the store's absence-means-unrolled rule (see `chestContents`) plus
+   * this one call site means a chest the player emptied stays empty, because it now *has* a record.
+   * Rolling on open rather than on the lid coming off also keeps the loot out of the physics
+   * entirely — nothing is ever on the floor to walk away from.
+   */
+  private openChest(entry: ActiveInteractable, def: InteractableDef) {
+    const store = gameStore.getState();
+    // The pry, sprite swap and interact sound are the ordinary damage path; `applyStateChange`
+    // knows not to spawn ground drops for a chest. A chest already open is left alone.
+    if (entry.state === MapObjectState.INTACT) this.damageToMinState(entry, def);
+
+    if (!store.getChestContents(entry.mapId, entry.instance.id)) {
+      store.initChestContents(entry.mapId, entry.instance.id, this.rollChestContents(def));
+    }
+    debugRuntime.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → chest opened`);
+    this.onOpenChest?.(entry.mapId, entry.instance.id, def);
+  }
+
+  /**
+   * Rolls a chest's `lootTable` into a starting grid. Each entry is an independent roll, exactly as
+   * the ground-drop path rolled them, so a chest's odds are unchanged by being lootable in place.
+   * One entry per slot, in table order — the grid is positional from the first moment.
+   */
+  private rollChestContents(def: InteractableDef): (InventorySlot | null)[] {
+    const contents: (InventorySlot | null)[] = [];
+    for (const loot of def.lootTable ?? []) {
+      if (Math.random() >= loot.chance) continue;
+      const quantity = Math.floor(Math.random() * (loot.maxQuantity - loot.minQuantity + 1)) + loot.minQuantity;
+      contents.push({ itemId: loot.itemId, quantity });
+    }
+    return contents;
+  }
+
+  /**
    * Applies exactly enough damage to take an object to the furthest state player
    * interaction is allowed to reach — one press opens a door or smashes a crate
    * rather than requiring repeated hits.
@@ -523,7 +604,11 @@ export class InteractableSystem {
       if (def.removesColliderOnDamage) this.dirty = true;
     }
 
-    if (prevState === MapObjectState.INTACT && newState !== MapObjectState.INTACT && def.lootTable) {
+    // A chest keeps its loot *inside* it — rolled lazily into the save on first open, by
+    // `openChest`. So there is no ground drop here for one, whether the lid was pried or an
+    // explosion took it off: the overlay is the only way its contents come out.
+    if (prevState === MapObjectState.INTACT && newState !== MapObjectState.INTACT
+        && def.lootTable && !def.chestSlots) {
       const center = this.objectCenter(entry.instance);
       for (const loot of def.lootTable) {
         if (Math.random() < loot.chance) {
@@ -554,6 +639,17 @@ export class InteractableSystem {
       }
       const action = def.interactAction === InteractAction.CONSUME ? Action.CONSUME : Action.ATTACK;
       return { action, label: def.hintLabel, anchor };
+    }
+
+    // An opened chest, which the generator above no longer sees. Its own label, because "to pry
+    // open" stops being true the moment the lid is off.
+    for (const { entry, def } of this.chestsInReach()) {
+      if (entry.state === MapObjectState.INTACT || !def.hintLabel) continue;
+      return {
+        action: Action.ATTACK,
+        label: def.chestOpenHintLabel ?? def.hintLabel,
+        anchor: this.tooltipAnchor(entry, def),
+      };
     }
     return null;
   }

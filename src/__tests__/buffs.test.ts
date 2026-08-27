@@ -17,7 +17,15 @@ import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
 import type { Entity } from '../entities/Entity';
 import { ITEM_REGISTRY } from '../entities/items/ItemRegistry';
 import { ItemId } from '../entities/items/ItemId';
-import { PLAYER_HUNGER_DRAIN_PER_SECOND, PLAYER_MAX_HUNGER } from '../entities/actors/PlayerConfig';
+import {
+  PLAYER_DASH_STAMINA_COST,
+  PLAYER_HUNGER_DASH_COST,
+  PLAYER_HUNGER_DRAIN_PER_SECOND,
+  PLAYER_HUNGER_SPRINT_MULTIPLIER,
+  PLAYER_MAX_HUNGER,
+  PLAYER_SPRINT,
+  PLAYER_STAMINA,
+} from '../entities/actors/PlayerConfig';
 import { StatMultiplier } from '../entities/traits/StatMultiplier';
 import { StaminaPool } from '../entities/traits/Stamina';
 
@@ -535,5 +543,58 @@ describe('an empty stomach stops stamina regenerating', () => {
     expect(p.isExhausted).toBe(true);
     p.update(1, false, true);
     expect(p.isExhausted).toBe(false);
+  });
+});
+
+/**
+ * Exertion feeding the hunger meter. All arithmetic over the tuning constants rather than over a
+ * running `PlayerSystem`, which needs a Pixi stage — what is worth pinning here isn't the wiring but
+ * the *balance*, since every one of these numbers is a judgement that reads as plausible while being
+ * badly wrong. "Sprinting costs a bit more" and "sprinting starves you in three minutes" look
+ * identical in a diff.
+ */
+describe('exertion costs hunger', () => {
+  /** Minutes to empty a full meter at a given points-per-second drain. */
+  const minutesToEmpty = (perSecond: number) => PLAYER_MAX_HUNGER / perSecond / 60;
+
+  it('costs more to sprint than to walk, but never less', () => {
+    expect(PLAYER_HUNGER_SPRINT_MULTIPLIER).toBeGreaterThan(1);
+  });
+
+  it('leaves a sprinter with a session, not a stopwatch', () => {
+    // The lower bound is the honest worst case: sprinting every single second, which the stamina
+    // pool does not actually permit (see below). Even that has to leave a quarter of an hour.
+    const sprintDrain = PLAYER_HUNGER_DRAIN_PER_SECOND * PLAYER_HUNGER_SPRINT_MULTIPLIER;
+    expect(minutesToEmpty(sprintDrain)).toBeGreaterThanOrEqual(15);
+    // And it must be materially worse than not sprinting, or the surcharge is decoration.
+    expect(minutesToEmpty(sprintDrain)).toBeLessThan(minutesToEmpty(PLAYER_HUNGER_DRAIN_PER_SECOND) * 0.75);
+  });
+
+  it("is softened further by the stamina pool's own rationing", () => {
+    // The real-play figure, and the reason a 2x surcharge is not a 2x cost: a full pool buys only so
+    // many seconds of sprint, and then has to refill. This pins the duty cycle under half, which is
+    // what makes the surcharge slight in practice rather than merely on paper.
+    const sprintSeconds = PLAYER_STAMINA.max / PLAYER_SPRINT.drainPerSecond;
+    const refillSeconds = PLAYER_STAMINA.max / PLAYER_STAMINA.regenPerSecond + PLAYER_STAMINA.regenDelay;
+    expect(sprintSeconds / (sprintSeconds + refillSeconds)).toBeLessThan(0.5);
+  });
+
+  it('charges a dash a whisper, and the stamina pool the real price', () => {
+    // Under 1% of the meter per dash, so hundreds of dashes are needed to matter — the dash's cost
+    // is meant to be its stamina, not its calories.
+    expect(PLAYER_HUNGER_DASH_COST).toBeGreaterThan(0);
+    expect(PLAYER_HUNGER_DASH_COST).toBeLessThan(PLAYER_MAX_HUNGER / 100);
+    // Sanity on the pairing: a dash is a large bite of stamina and a tiny one of hunger.
+    expect(PLAYER_DASH_STAMINA_COST / PLAYER_STAMINA.max).toBeGreaterThan(
+      PLAYER_HUNGER_DASH_COST / PLAYER_MAX_HUNGER,
+    );
+  });
+
+  it('is fractional, or a frame of drain would round away to nothing', () => {
+    // The whole reason the meter is a float in the store. At 60fps a sprinting frame owes well under
+    // a point, and an integer meter would floor every frame to zero and never move.
+    const perFrame = PLAYER_HUNGER_DRAIN_PER_SECOND * PLAYER_HUNGER_SPRINT_MULTIPLIER / 60;
+    expect(perFrame).toBeGreaterThan(0);
+    expect(perFrame).toBeLessThan(1);
   });
 });

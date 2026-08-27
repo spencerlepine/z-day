@@ -15,7 +15,6 @@
 - Weapon: Tear gas (cloud of gas), poision effect de-buff
 - Feature: mountable stationary weapon (e.g. 50cal), can rotate and shot, weapon can overheat to avoid over-use
 - UI Improvement: add VFX (combat, movement, dash, smashes, breaking items)
-- Feature: Radar item (loot item, on-screen HUD)
 - UI Improvement: VFC for Liquid, bubbling water/mud volcano
 - Feature: repairing items with material (radar/radio), like minor crafting?
 - Feature: VFX for smoke/smoldering fire, static world object animation?

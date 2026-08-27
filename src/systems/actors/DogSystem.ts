@@ -315,6 +315,11 @@ export class DogSystem {
     this.targetMarker.clearAll();
   }
 
+  /** Every live dog, wild or tamed. Read-only view for the radar; `dogs` stays private. */
+  getDogs(): Dog[] {
+    return this.dogs;
+  }
+
   /**
    * The single authority on the tamed-dog cap. Every call site — the key hint, the
    * interact handler, and load-time spawning — asks this rather than counting

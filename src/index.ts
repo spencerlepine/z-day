@@ -35,6 +35,7 @@ import { GamepadInput } from './components/GamepadInput';
 import { Action, Input, InputMode, installInputSourceTracking } from './components/Input';
 import { BootOverlay, BootPhase } from './ui/overlays/BootOverlay';
 import { loadGameFont } from './ui/styles/GameText';
+import { RadarHUD } from './ui/huds/RadarHUD';
 import { SlotBarHUD } from './ui/huds/SlotBarHUD';
 import { setWarningPopupCombatProvider } from './ui/components/Popups';
 import { portraitForArmor } from './ui/components/PlayerPortrait';
@@ -533,7 +534,17 @@ async function bootGame() {
       };
     },
   });
-const inventoryMenu = new InventoryOverlay(input, soundSystem);
+  /**
+   * The tactical scope, top-right — the only HUD element that samples the world rather than the
+   * store. Its three sources are injected after construction so `index.ts` stays free to build
+   * systems in dependency order.
+   */
+  const radarHud = new RadarHUD();
+  radarHud.setEnemySystem(enemySystem);
+  radarHud.setDogSystem(dogSystem);
+  radarHud.setRodentSystem(rodentSystem);
+
+  const inventoryMenu = new InventoryOverlay(input, soundSystem);
   /*
    * Shown and hidden DIRECTLY, never through `pushOverlay`/`popOverlay` — the same rule the pause
    * menu follows (see `ScreenManager.setKeyHintsFor`). Popping an overlay reports the screen now in
@@ -569,6 +580,7 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
   const setGameplayHudHidden = (hidden: boolean) => {
     hudSlotBar.setVisible(!hidden);
     statHud.setVisible(!hidden);
+    radarHud.setVisible(!hidden);
     bossStatHud.setSuppressed(hidden);
     if (hidden) interactionPrompt.setVisible(false);
   };
@@ -585,7 +597,13 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
   const setGameplayHudActive = (active: boolean) => {
     hudSlotBar.setVisible(active);
     statHud.setVisible(active);
-    if (!active) bossStatHud.hide();
+    radarHud.setVisible(active);
+    // Entering gameplay must never inherit a suppression from the *last* session. Suppression is
+    // a sticky class that only `setGameplayHudHidden(false)` clears, and quitting from the pause
+    // menu leaves pause's suppression set while exiting through this helper instead — which hid
+    // the boss card for every subsequent run. Clearing it here covers every entry path at once.
+    if (active) bossStatHud.setSuppressed(false);
+    else bossStatHud.hide();
   };
 
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
@@ -644,6 +662,9 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
     switch (action) {
       case PauseAction.RESUME:
         paused = false;
+        // Pause hides the HUD (see the PAUSE branch in the game loop), so every way *out* of
+        // pause back into gameplay has to put it up again — this is the second one.
+        setGameplayHudHidden(false);
         input.setMode(InputMode.GAMEPLAY);
         pauseUI.hide();
         break;
@@ -884,11 +905,16 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
           inventoryOpen = false;
           soundSystem.play(INVENTORY_CLOSE_SOUND);
           inventoryMenu.close();
-          setGameplayHudHidden(false);
         }
+        // The pause menu draws *over* the HUD rather than replacing it, so before the radar it
+        // never needed clearing. But a latched scope left on screen behind a menu is a frozen
+        // readout the player can study at leisure, which is the one thing the sweep exists to
+        // deny — so pause now steps the whole HUD aside like any other full-screen surface.
+        setGameplayHudHidden(true);
         input.setMode(InputMode.PAUSE);
         pauseUI.show();
       } else {
+        setGameplayHudHidden(false);
         input.setMode(InputMode.GAMEPLAY);
         pauseUI.hide();
       }
@@ -1013,6 +1039,10 @@ const inventoryMenu = new InventoryOverlay(input, soundSystem);
       const t5 = stamp();
       hudSlotBar.update();
       statHud.update(rawDt);
+      // Only ticked here, in the live-gameplay branch: build mode, the inventory, a chest and
+      // hit-stop all return before this point, which is what freezes the sweep with no pause
+      // flag reaching RadarHUD. After the three actor systems, so it samples this frame.
+      radarHud.update(rawDt);
       syncBossStatHud(rawDt);
       const t6 = stamp();
 

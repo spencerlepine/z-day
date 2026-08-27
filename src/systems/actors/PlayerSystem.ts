@@ -41,7 +41,9 @@ import { DebuffType, playerDebuffs } from '../../entities/traits/Debuffs';
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import {
     PLAYER_DASH_STAMINA_COST,
+    PLAYER_HUNGER_DASH_COST,
     PLAYER_HUNGER_DRAIN_PER_SECOND,
+    PLAYER_HUNGER_SPRINT_MULTIPLIER,
     PLAYER_MOVE_FRAME_DURATION_MAX,
     PLAYER_MOVE_FRAME_DURATION_MIN,
     PLAYER_ROLL_COOLDOWN,
@@ -131,6 +133,15 @@ export class PlayerSystem {
    */
   private sprinting = false;
   private miscHeldTime = 0;
+  /**
+   * Hunger owed by *discrete* efforts since the last frame — a dash, today.
+   *
+   * Queued rather than spent at the point of the effort so that `updateHunger` stays the single
+   * place the meter is written: one store action a frame however much happened in it, which matters
+   * because the store is backed by IndexedDB. Not persisted — it is at most a fraction of a point,
+   * and it is drained to zero on the very next frame.
+   */
+  private pendingHungerCost = 0;
   /**
    * Seconds since the roll key was last pressed, used to pair two taps into a dash. Starts
    * large so the very first press of a session can't read as the second half of a
@@ -571,6 +582,9 @@ export class PlayerSystem {
     // The dash is the pool's expensive move: it must be affordable outright, and the whole
     // cost comes off the moment it launches rather than over the roll's duration.
     if (!player.stamina?.trySpend(PLAYER_DASH_STAMINA_COST)) return;
+    // Billed here, after the stamina spend has *succeeded*, so a refused dash costs nothing at all.
+    // Paid out by `updateHunger` on the next frame — see `pendingHungerCost`.
+    this.pendingHungerCost += PLAYER_HUNGER_DASH_COST;
 
     const len = Math.hypot(movement.x, movement.y);
     this.rolling = true;
@@ -690,15 +704,31 @@ export class PlayerSystem {
    * open, during a room transition and in build mode, with no pause flag reaching the store. Opening
    * the inventory to check how hungry you are must not make you hungrier.
    *
-   * The drain is unconditional: unlike stamina there is nothing to earn a reprieve from it, and
-   * unlike health there is no armor against it. It runs while standing still.
+   * The baseline drain is unconditional: unlike stamina there is nothing to earn a reprieve from it,
+   * and unlike health there is no armor against it. It runs while standing still. **Exertion adds to
+   * it and never replaces it** — sprinting is a multiplier on the baseline and a dash is a flat
+   * charge, so the two economies share one number and can't drift apart. See PlayerConfig.ts.
    *
    * Starvation is *refreshed* rather than applied once, which is what lets an open-ended condition
    * use an affliction with a finite duration — see `refreshPlayerStarving`, which also keeps that
    * from becoming a save write per frame.
    */
   private updateHunger(dt: number, state: ReturnType<typeof gameStore.getState>) {
-    state.modifyHunger(-PLAYER_HUNGER_DRAIN_PER_SECOND * dt);
+    /*
+     * Exertion is a surcharge on the baseline, plus whatever discrete efforts have queued up since
+     * the last frame — see the hunger block in PlayerConfig.ts for the numbers and why they are as
+     * small as they are.
+     *
+     * `sprinting` is last frame's verdict, because `updateSprintState` runs later in `update` than
+     * this does. A frame of lag on a rate this slow is not worth restructuring the update order for:
+     * it costs a sprint its first frame and refunds its last.
+     */
+    const rate = PLAYER_HUNGER_DRAIN_PER_SECOND
+      * (this.sprinting ? PLAYER_HUNGER_SPRINT_MULTIPLIER : 1);
+    // One store write a frame, whatever the player is doing — the meter is fractional precisely so
+    // these sub-point amounts accumulate rather than rounding away to nothing.
+    state.modifyHunger(-(rate * dt) - this.pendingHungerCost);
+    this.pendingHungerCost = 0;
     // Re-read: `state` is the snapshot taken at the top of the frame, and the drain above is what
     // may have just emptied the meter.
     if (gameStore.getState().hunger <= 0) refreshPlayerStarving();

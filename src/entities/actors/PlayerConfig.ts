@@ -83,13 +83,13 @@ export const PLAYER_STAMINA: StaminaConfig = {
 export const PLAYER_MAX_HUNGER = 100;
 
 /**
- * What a fresh game starts with in the meter.
+ * What a fresh game starts with in the meter — a full one.
  *
- * TODO-TEMP: hard-coded to 3 for dev testing, so starvation and the blocked stamina refill are
- * reachable within seconds instead of half an hour. Restore it to `PLAYER_MAX_HUNGER` before
- * shipping — the same convention `PLAYER_STATS.health` uses above.
+ * Its own constant rather than `PLAYER_MAX_HUNGER` inlined at the default, because dropping it to a
+ * sliver is the one-line edit that makes starvation and the blocked stamina refill reachable in
+ * seconds instead of half an hour. Keep the seam; change the number, not the call site.
  */
-export const PLAYER_INITIAL_HUNGER = 3;
+export const PLAYER_INITIAL_HUNGER = PLAYER_MAX_HUNGER;
 
 /**
  * Points of hunger lost per second of live gameplay — ticked from `PlayerSystem.update`, so it
@@ -106,6 +106,36 @@ export const PLAYER_INITIAL_HUNGER = 3;
  * costs, and the only answer to either is food.
  */
 export const PLAYER_HUNGER_DRAIN_PER_SECOND = PLAYER_MAX_HUNGER / 1800;
+
+/**
+ * What a sprinting frame costs, as a multiple of the baseline drain above.
+ *
+ * **Exertion is priced as a multiplier on the background drain, not as a second rate**, so the two
+ * can never disagree about what a minute of play costs: re-tuning the baseline re-tunes this with it,
+ * and "sprinting is twice as hungry as walking" stays true by construction.
+ *
+ * 2× sounds heavy and is deliberately not, because the stamina pool already rations sprinting: a full
+ * bar buys ~4.5s of sprint against ~5.5s of standing still to refill, so even a player sprinting at
+ * every opportunity is sprinting under half the time. That works out at ~1.4× overall — 30 minutes to
+ * empty becomes ~21. Noticeable across a session if you never stop running, invisible if you sprint
+ * the way the game wants you to.
+ *
+ * Walking is deliberately still free of any surcharge, exactly as it is for stamina: travel must
+ * never be the thing that starves you.
+ */
+export const PLAYER_HUNGER_SPRINT_MULTIPLIER = 2;
+
+/**
+ * Hunger spent per dash, in points, taken the moment it launches — the same all-or-nothing shape as
+ * `PLAYER_DASH_STAMINA_COST`, because a dash is a discrete effort rather than a sustained one and a
+ * per-second rate could not express it.
+ *
+ * A quarter of a point, i.e. **four dashes per 1% of the meter**. That is small on purpose: the dash
+ * is already rationed hard by its 60-point stamina cost, so this is a whisper of attrition on top —
+ * around 400 dashes would empty a full meter by themselves, which no fight needs. It exists so that
+ * *everything* strenuous touches the meter, not to make dashing a decision.
+ */
+export const PLAYER_HUNGER_DASH_COST = 0.25;
 
 /**
  * The death throes the player plays when health reaches zero — see DeathAnimation.ts for the

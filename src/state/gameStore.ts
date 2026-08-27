@@ -268,7 +268,7 @@ export function freshDefaultState() {
     onScreenControls: OnScreenControlsMode.AUTO,
     health: PLAYER_STATS.health,
     maxHealth: PLAYER_STATS.health,
-    hunger: PLAYER_INITIAL_HUNGER, // TODO-TEMP: not PLAYER_MAX_HUNGER, for dev testing
+    hunger: PLAYER_INITIAL_HUNGER,
     maxHunger: PLAYER_MAX_HUNGER,
     currentMap: '001_overworld', // TODO-DEV-TESTING
     playerPosition: { x: 576, y: 496 }, // spawnX:36 * 16, spawnY:31 * 16 from 001_overworld.json

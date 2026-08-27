@@ -137,6 +137,27 @@ export const UI_THEME = {
   inventoryCell: '#292b24',
   inventoryCellHover: '#3f4438',
   inventoryCellSelected: '#535947',
+
+  /*
+   * ═══ Radar ═══
+   * The one place the palette's olive discipline is deliberately set aside: a radar scope is
+   * a phosphor CRT, and a desaturated olive green would read as a dead screen rather than as
+   * live hardware. So these are a brighter, bluer green than `green`/`greenBright` and belong
+   * to RadarHUD alone — don't reach for them for ordinary UI chrome.
+   *
+   * `radarLine` and `radarSweep` carry their own alpha in the hex (8-digit `#rrggbbaa`),
+   * because the rings, spokes and sweep wedge are *translucent over the disc* rather than
+   * flat fills — the alpha is part of the token, not something each rule re-picks.
+   *
+   * The blip colours still obey "red and green are semantic only": red is the threat, green
+   * is safe. That is the rule working, not an exception to it.
+   */
+  radarDisc: '#050805',
+  radarRing: '#4ec94e',
+  radarLine: '#4ec94e66',
+  radarSweep: '#4ec94eaa',
+  radarBlipHostile: '#e0402a',
+  radarBlipFriendly: '#4ec94e',
 };
 
 /**

@@ -226,6 +226,11 @@ export class RodentSystem {
     this.currentChunkRef = null;
   }
 
+  /** Every live rodent. Read-only view for the radar; `rodents` stays private. */
+  getRodents(): Rodent[] {
+    return this.rodents;
+  }
+
   /** Advances every on-screen rodent's AI, movement, and animation. */
   update(dt: number) {
     const colliders = this.collisionWorld.dynamicColliders as AABB[];

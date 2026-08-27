@@ -17,7 +17,9 @@ import { ENEMY_TYPES } from '../entities/actors/EnemyTypes';
 import type { Entity } from '../entities/Entity';
 import { ITEM_REGISTRY } from '../entities/items/ItemRegistry';
 import { ItemId } from '../entities/items/ItemId';
+import { PLAYER_HUNGER_DRAIN_PER_SECOND, PLAYER_MAX_HUNGER } from '../entities/actors/PlayerConfig';
 import { StatMultiplier } from '../entities/traits/StatMultiplier';
+import { StaminaPool } from '../entities/traits/Stamina';
 
 /**
  * Covers the two things about buffs that are easy to get silently wrong and impossible to
@@ -320,5 +322,218 @@ describe('bite-causes-bleed chances', () => {
   it('is declared by at least one ordinary type, or the feature is unreachable', () => {
     const biters = Object.values(ENEMY_TYPES).filter((d) => d.biteCausesBleed);
     expect(biters.length).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * Regeneration is the first buff with a *per-frame* effect rather than a value resolved on read, so
+ * the thing worth pinning is that it is still resolved generically — a tick that switched on
+ * `BuffType.REGENERATION` would compile and work, and would be the one thing the buff system has
+ * never done.
+ */
+describe('regeneration buffs', () => {
+  it('reports a heal rate only while a healing buff is up, and sums rather than multiplies', () => {
+    const buffs = new BuffSet();
+    expect(buffs.healPerSecond).toBe(0);
+
+    // A non-healing buff must not contribute — this is the "read the field, not the type" check.
+    buffs.apply({ type: BuffType.STRENGTH, durationSeconds: 10 });
+    expect(buffs.healPerSecond).toBe(0);
+
+    const rate = BUFF_DEFS[BuffType.REGENERATION].healPerSecond!;
+    expect(rate).toBeGreaterThan(0);
+    buffs.apply({ type: BuffType.REGENERATION, durationSeconds: 10 });
+    expect(buffs.healPerSecond).toBe(rate);
+  });
+
+  it('stops dripping the moment it expires', () => {
+    const buffs = new BuffSet();
+    buffs.apply({ type: BuffType.REGENERATION, durationSeconds: 5 });
+    buffs.update(6);
+    expect(buffs.healPerSecond).toBe(0);
+  });
+
+  it('accumulates a whole health point out of many sub-integer frames', () => {
+    // The accumulator PlayerBuffs.applyRegeneration implements, in miniature: at 60fps a 6 HP/s
+    // drip owes 0.1 HP a frame, and paying that straight into an integer health value would round
+    // every frame away to nothing. Over a second it must add up to exactly the rate.
+    const buffs = new BuffSet();
+    buffs.apply({ type: BuffType.REGENERATION, durationSeconds: 10 });
+
+    let carry = 0;
+    let paid = 0;
+    for (let i = 0; i < 60; i++) {
+      carry += buffs.healPerSecond * (1 / 60);
+      const whole = Math.floor(carry);
+      carry -= whole;
+      paid += whole;
+    }
+    const rate = BUFF_DEFS[BuffType.REGENERATION].healPerSecond!;
+    // Nothing is lost: whatever hasn't been paid is still banked in the carry, to within floating
+    // point. That is the property that matters — a rounding-per-frame implementation loses it all.
+    expect(paid + carry).toBeCloseTo(rate);
+    // And the payout is in whole points, at most one behind, so the drip reads as increments.
+    expect(paid).toBeGreaterThanOrEqual(rate - 1);
+    expect(Number.isInteger(paid)).toBe(true);
+  });
+
+  it('is how the slow-acting medical items heal, instead of a flat heal', () => {
+    // Pinned as a set for the same reason `_stopsBleeding` is: the risk is a food item quietly
+    // picking up a heal, or a drip losing its buff and becoming a no-op consumable.
+    const drips = Object.values(ITEM_REGISTRY)
+      .filter((d) => d.metadata?._buff?.type === BuffType.REGENERATION);
+    expect(drips.map((d) => d.id).sort()).toEqual([ItemId.MORPHINE, ItemId.MEDICINE_BOTTLE].sort());
+    for (const def of drips) {
+      expect(def.consumable, `${def.id} is not consumable`).toBe(true);
+      // A drip and a flat heal on one item would be two answers to the same question.
+      expect(def.metadata?.healAmount, `${def.id} heals flat as well as dripping`).toBeUndefined();
+      expect(def.metadata?._buff?.durationSeconds).toBeGreaterThan(0);
+    }
+  });
+});
+
+/**
+ * Starvation, and the consumable split it exists to enforce. The failure this guards is the one the
+ * feature was built to fix and could silently return: an edible item healing you, which makes food
+ * and medicine interchangeable again.
+ */
+describe('hunger and starvation', () => {
+  it('drains the whole meter over half an hour of play', () => {
+    // Stated as the time to empty rather than as the rate, because the rate is a number nobody can
+    // sanity-check and the duration is the actual design decision.
+    expect(PLAYER_MAX_HUNGER / PLAYER_HUNGER_DRAIN_PER_SECOND).toBeCloseTo(30 * 60);
+  });
+
+  it('nags rather than kills, unlike bleeding', () => {
+    const starving = DEBUFF_DEFS[DebuffType.STARVING];
+    const bleed = DEBUFF_DEFS[DebuffType.BLEED];
+    const dps = (d: typeof starving) => d.damagePerTick / d.tickInterval;
+    expect(dps(starving)).toBeLessThan(dps(bleed) / 5);
+    // And it must actually cost something, or an empty meter is free.
+    expect(dps(starving)).toBeGreaterThan(0);
+  });
+
+  it('stays in force indefinitely while re-applied, and expires once the refreshes stop', () => {
+    // The molotov's mechanism, which is what lets an open-ended condition use a finite duration —
+    // see DebuffType.STARVING. Refreshed on the same coarse cadence `refreshPlayerStarving` uses.
+    const set = new DebuffSet();
+    const def = DEBUFF_DEFS[DebuffType.STARVING];
+    let ticks = 0;
+    for (let i = 0; i < 40; i++) {
+      if (set.remainingOf(DebuffType.STARVING) <= def.durationSeconds / 2) {
+        set.apply({ type: DebuffType.STARVING });
+      }
+      ticks += set.update(def.tickInterval).length;
+    }
+    // Far longer than one duration, and still afflicted and still being billed.
+    expect(set.has(DebuffType.STARVING)).toBe(true);
+    expect(ticks).toBeGreaterThan(def.durationSeconds / def.tickInterval);
+
+    // Eat: the refreshes stop, and the affliction runs out on its own.
+    set.update(def.durationSeconds + 1);
+    expect(set.has(DebuffType.STARVING)).toBe(false);
+  });
+
+  it('is cured outright by name, leaving other afflictions running', () => {
+    const set = new DebuffSet();
+    set.apply({ type: DebuffType.STARVING });
+    set.apply({ type: DebuffType.BLEED });
+
+    expect(set.remove(DebuffType.STARVING)).toBe(true);
+    expect(set.has(DebuffType.STARVING)).toBe(false);
+    // Eating is not first aid.
+    expect(set.has(DebuffType.BLEED)).toBe(true);
+    expect(set.remove(DebuffType.STARVING)).toBe(false);
+  });
+
+  it('never lets one consumable feed and heal at once', () => {
+    // The whole point of the split: a loaf of bread and a syringe must not be the same item with a
+    // different sprite. Nothing declares both meters.
+    for (const def of Object.values(ITEM_REGISTRY)) {
+      const m = def.metadata;
+      if (!m?.hungerRestore) continue;
+      expect(m.healAmount, `${def.id} both feeds and heals`).toBeUndefined();
+      expect(def.consumable, `${def.id} restores hunger but is not consumable`).toBe(true);
+      expect(m.hungerRestore, `${def.id} restore out of range`).toBeGreaterThan(0);
+      expect(m.hungerRestore, `${def.id} restore out of range`).toBeLessThanOrEqual(PLAYER_MAX_HUNGER);
+    }
+  });
+
+  it('leaves healing to the medical items only', () => {
+    // The other direction of the same rule, pinned as a set — a food item regaining `healAmount` is
+    // exactly the regression this feature undid.
+    const healers = Object.values(ITEM_REGISTRY).filter((d) => d.metadata?.healAmount);
+    expect(healers.map((d) => d.id).sort()).toEqual(
+      [ItemId.BANDAGE, ItemId.MED_KIT, ItemId.SYRINGE].sort(),
+    );
+  });
+
+  it('gives every food and drink a way to feed you', () => {
+    // A consumable that does nothing at all is a slot the player wastes; each of these must feed,
+    // heal, buff, or cure. Guards a food item losing its restore in an edit rather than gaining one.
+    const inert = Object.values(ITEM_REGISTRY).filter((d) => {
+      const m = d.metadata;
+      return d.consumable && !m?.hungerRestore && !m?.healAmount && !m?._buff && !m?._stopsBleeding;
+    });
+    expect(inert.map((d) => d.id)).toEqual([]);
+  });
+});
+
+/**
+ * Starving suspends the stamina refill, which is the mechanical bite of the hunger meter: the damage
+ * is a nag, but losing the sprint is what the player actually feels. Worth pinning because the block
+ * is a per-frame *argument* — nothing latches it, so a caller that stops passing it silently restores
+ * free regen.
+ */
+describe('an empty stomach stops stamina regenerating', () => {
+  /**
+   * The player's shape, in miniature: a pool that refills after a short delay. Note `drain` takes
+   * absolute points, not a rate — the caller has already multiplied by `dt`.
+   */
+  const pool = () => new StaminaPool({
+    max: 100, regenPerSecond: 20, regenDelay: 0.5, exhaustionDuration: 0.5,
+  });
+
+  it('refills normally when not blocked', () => {
+    const p = pool();
+    p.drain(50);
+    // Two calls: the first frame only walks the regen delay down (StaminaPool.update returns early
+    // while it is pending), so a single long frame would refill nothing whether blocked or not.
+    p.update(1);
+    p.update(1);
+    expect(p.fraction).toBeGreaterThan(0.5);
+  });
+
+  it('does not gain a single point while blocked, however long it waits', () => {
+    const p = pool();
+    p.drain(50);
+    const spent = p.fraction;
+    for (let i = 0; i < 600; i++) p.update(1 / 60, false, true);
+    expect(p.fraction).toBe(spent);
+  });
+
+  it('does not bank the regen delay while blocked, so eating is not an instant refill', () => {
+    const blocked = pool();
+    blocked.drain(50);
+    // Long enough that a delay ticking down underneath the block would have finished several times.
+    for (let i = 0; i < 600; i++) blocked.update(1 / 60, false, true);
+
+    const fresh = pool();
+    fresh.drain(50);
+
+    // One frame after the block lifts, the blocked pool is exactly where a just-spent one is: still
+    // waiting out its delay rather than snapping back.
+    blocked.update(1 / 60);
+    fresh.update(1 / 60);
+    expect(blocked.fraction).toBeCloseTo(fresh.fraction);
+  });
+
+  it('still counts the breather down, so starving cannot root the player in place', () => {
+    // Being unable to sprint is the penalty; being unable to walk would be a soft lock.
+    const p = pool();
+    p.drain(100);
+    expect(p.isExhausted).toBe(true);
+    p.update(1, false, true);
+    expect(p.isExhausted).toBe(false);
   });
 });

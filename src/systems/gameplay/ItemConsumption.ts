@@ -7,14 +7,16 @@
  * and a power-up is usable from both. Now each surface decides only *which* item and whether it
  * claimed the key press; every effect an item declares is applied here.
  *
- * **Effects compose rather than exclude.** An item that declares both `healAmount` and `_buff`
- * does both, so a future stim-pack that patches you up *and* steadies your hands is a registry
- * entry and no code change. A new kind of effect is one more block in `applyConsumeEffects`.
+ * **Effects compose rather than exclude.** An item that declares `healAmount`, `hungerRestore` and
+ * `_buff` does all three, so a ration bar that patches you up, feeds you *and* steadies your hands
+ * is a registry entry and no code change. A new kind of effect is one more block in
+ * `applyConsumeEffects` — the hunger restore was exactly that, and it brought the starvation cure
+ * with it because a cure is a consequence of the effect rather than a fourth kind.
  */
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { gameStore } from '../../state/gameStore';
 import { showHealPopup } from '../../ui/components/Popups';
-import { applyPlayerBuff, stopPlayerBleeding } from '../actors/PlayerBuffs';
+import { applyPlayerBuff, stopPlayerBleeding, stopPlayerStarving } from '../actors/PlayerBuffs';
 import { SoundSystem } from '../audio/SoundSystem';
 
 /** Sound used when a consumable declares none of its own. */
@@ -71,7 +73,21 @@ function applyConsumeEffects(itemId: string) {
     if (after > before) showHealPopup(after - before);
   }
 
-  // Timed power-up. `applyPlayerBuff` handles the four-slot contention and the save.
+  // Feed. Skipped on a full meter for the same reason the heal is, and with the same consequence:
+  // the quantity is spent, so eating a loaf you didn't need is a waste rather than a refusal.
+  const hungerRestore = metadata.hungerRestore ?? 0;
+  if (hungerRestore > 0) {
+    gameStore.getState().modifyHunger(hungerRestore);
+    // Starvation is a consequence of the meter being empty, so *anything* that feeds you cures it —
+    // there is deliberately no `_curesStarving` flag for a new food item to forget. Guarded on the
+    // meter actually having come off zero rather than on the item, so a restore clamped away at a
+    // full meter can't cure an affliction that couldn't be in force anyway.
+    if (gameStore.getState().hunger > 0) stopPlayerStarving();
+  }
+
+  // Timed power-up. `applyPlayerBuff` handles the four-slot contention and the save. Also how the
+  // slow-acting medical items heal: `BuffType.REGENERATION` is a drip rather than a flat
+  // `healAmount`, paid out by `updatePlayerBuffs` — see Buffs.ts.
   if (metadata._buff) applyPlayerBuff(metadata._buff);
 
   // Cure. The one effect that *removes* something rather than granting it, and the only answer to a

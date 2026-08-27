@@ -242,8 +242,20 @@ export class StaminaPool {
    * `holdExhaustion` pauses the breather countdown without pausing the refill: it lets an
    * action already in flight finish before the penalty lands, which is how a dash that spends
    * the last of the pool still completes before the player doubles over.
+   *
+   * `blockRegen` suspends the refill entirely for as long as some *outside* condition says the
+   * owner cannot recover — starvation, for the player (see `PlayerSystem.updateHunger`). It is a
+   * per-frame argument rather than a latched flag or a `StaminaConfig` field precisely because the
+   * condition belongs to the caller: this class still knows nothing about hunger, and an enemy or
+   * the dog passes nothing and behaves exactly as before.
+   *
+   * Deliberately *only* the refill. The breather still counts down, so a blocked pool doesn't leave
+   * the player rooted in place indefinitely — being unable to sprint is the penalty; being unable to
+   * walk would be a soft lock. Note the pool also cannot re-arm its breather while blocked, since
+   * that happens on the way back up: run dry while starving and sprinting stays off the table until
+   * you eat, which is the intended teeth.
    */
-  update(dt: number, holdExhaustion = false): void {
+  update(dt: number, holdExhaustion = false, blockRegen = false): void {
     if (this.exhaustionTimer > 0 && !holdExhaustion) {
       this.exhaustionTimer = Math.max(0, this.exhaustionTimer - dt);
     }
@@ -253,6 +265,10 @@ export class StaminaPool {
     // leaving it there would show an over-full bar and hand back free sprinting.
     const max = this.max;
     if (this.current > max) this.current = max;
+
+    // Ahead of the delay countdown, so a blocked pool doesn't quietly bank its regen delay and then
+    // snap back to full the instant the block lifts: eating starts the normal delay from there.
+    if (blockRegen) return;
 
     if (this.regenDelayTimer > 0) {
       this.regenDelayTimer = Math.max(0, this.regenDelayTimer - dt);

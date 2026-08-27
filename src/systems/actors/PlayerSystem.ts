@@ -37,9 +37,11 @@ import {
     TILE_SIZE,
 } from '../../constants';
 import { Direction } from '../../entities/Direction';
+import { DebuffType, playerDebuffs } from '../../entities/traits/Debuffs';
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import {
     PLAYER_DASH_STAMINA_COST,
+    PLAYER_HUNGER_DRAIN_PER_SECOND,
     PLAYER_MOVE_FRAME_DURATION_MAX,
     PLAYER_MOVE_FRAME_DURATION_MIN,
     PLAYER_ROLL_COOLDOWN,
@@ -59,7 +61,7 @@ import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { DustSystem } from '../feedback/DustSystem';
 import { EnemySystem } from './EnemySystem';
 import { hitStop } from '../feedback/HitStop';
-import { updatePlayerBuffs } from './PlayerBuffs';
+import { refreshPlayerStarving, updatePlayerBuffs } from './PlayerBuffs';
 import { SoundSystem } from '../audio/SoundSystem';
 
 /** Default player animation set, used when no armor sprite sheet is equipped. */
@@ -363,6 +365,7 @@ export class PlayerSystem {
     // pool's ceiling and cost modifiers for the frame, and an expiring boost must shrink the
     // ceiling before the pool clamps to it. See Buffs.ts and PlayerBuffs.ts.
     const debuffTicks = updatePlayerBuffs(dt);
+    this.updateHunger(dt, state);
     // Afflictions are paid through `damagePlayer`, the same choke point an enemy's swing uses, so a
     // burn tick gets the floating number, the blood and the hit flash — and is subject to the
     // player's resistances, which is how an antitoxin drunk mid-poisoning blunts the rest of it.
@@ -378,7 +381,16 @@ export class PlayerSystem {
     }
 
     const stamina = player.stamina;
-    stamina?.update(dt, this.rolling);
+    /*
+     * **An empty stomach stops the pool refilling.** Read off the affliction rather than off the
+     * meter, so the one condition drives both consequences (the ticking damage and this) and can
+     * never disagree with the badge the HUD is showing — including on a save loaded mid-starvation,
+     * where the affliction is restored before the first frame.
+     *
+     * Only the *refill* is blocked, never movement: see `StaminaPool.update`. So starving costs you
+     * the sprint and the dash, not the ability to walk to the food.
+     */
+    stamina?.update(dt, this.rolling, playerDebuffs.has(DebuffType.STARVING));
     const exhausted = !!stamina?.isExhausted && !this.rolling;
 
     // Ticked after the armor-sheet sync so the filter lands on the live sprite.
@@ -670,6 +682,28 @@ export class PlayerSystem {
    * the animation keys used during update() are unaffected by which sheet is live.
    * 'roll' is reloaded alongside them so armor doesn't leave a stale roll sheet.
    */
+  /**
+   * Drains the hunger meter and keeps starvation in force while it is empty.
+   *
+   * Ticked from `update` and nowhere else, deliberately — the same placement `updatePlayerBuffs`
+   * relies on, so hunger stops draining while the game is paused, while the inventory or map is
+   * open, during a room transition and in build mode, with no pause flag reaching the store. Opening
+   * the inventory to check how hungry you are must not make you hungrier.
+   *
+   * The drain is unconditional: unlike stamina there is nothing to earn a reprieve from it, and
+   * unlike health there is no armor against it. It runs while standing still.
+   *
+   * Starvation is *refreshed* rather than applied once, which is what lets an open-ended condition
+   * use an affliction with a finite duration — see `refreshPlayerStarving`, which also keeps that
+   * from becoming a save write per frame.
+   */
+  private updateHunger(dt: number, state: ReturnType<typeof gameStore.getState>) {
+    state.modifyHunger(-PLAYER_HUNGER_DRAIN_PER_SECOND * dt);
+    // Re-read: `state` is the snapshot taken at the top of the frame, and the drain above is what
+    // may have just emptied the meter.
+    if (gameStore.getState().hunger <= 0) refreshPlayerStarving();
+  }
+
   private syncArmorSpriteSheet(state: ReturnType<typeof gameStore.getState>) {
     let targetSheet: string | null = null;
     if (state.equippedArmor) {

@@ -106,6 +106,16 @@ export const UI_THEME = {
   statBarStam: '#336429',
   statBarStamShade: '#416a36',
   /*
+   * The hunger bar's ramp, in the same three-band shape. Amber rather than a third green or red:
+   * red is reserved for damage and green for health/stamina (see the semantic-color rule), and a
+   * warm ration-tin amber is the one hue left that still sits inside the card's olive palette.
+   * Hand-mixed toward the frame's warmth rather than sampled, because the frame art has no third
+   * bar to sample from yet — resample these when it gains one.
+   */
+  statBarHungerLit: '#c08a3e',
+  statBarHunger: '#8a5c1e',
+  statBarHungerShade: '#6d4a1c',
+  /*
    * The damage-flash ramp: the same three HP bands lifted toward white, not white itself. A pure
    * white fill against the near-black frame is the highest contrast on screen and reads as a
    * rendering fault rather than a hit; keeping the hue means the bar still reads as the health

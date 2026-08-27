@@ -32,7 +32,7 @@ import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
 import { EquipType, getStatMultiplier, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
 import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
 import { RARITY_SORT_ORDER } from '../entities/items/Rarity';
-import { PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
+import { PLAYER_INITIAL_HUNGER, PLAYER_MAX_HUNGER, PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
 import { indexedDBStorage } from './indexedDBStorage';
 
 export interface InventorySlot {
@@ -268,6 +268,8 @@ export function freshDefaultState() {
     onScreenControls: OnScreenControlsMode.AUTO,
     health: PLAYER_STATS.health,
     maxHealth: PLAYER_STATS.health,
+    hunger: PLAYER_INITIAL_HUNGER, // TODO-TEMP: not PLAYER_MAX_HUNGER, for dev testing
+    maxHunger: PLAYER_MAX_HUNGER,
     currentMap: '001_overworld', // TODO-DEV-TESTING
     playerPosition: { x: 576, y: 496 }, // spawnX:36 * 16, spawnY:31 * 16 from 001_overworld.json
     inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
@@ -353,6 +355,19 @@ export interface GameState {
   onScreenControls: OnScreenControlsMode;
   health: number;
   maxHealth: number;
+  /**
+   * The hunger meter, 0..`maxHunger`. **Persisted, unlike stamina** — and that contrast is the
+   * whole shape of the feature: a stamina pool starts full on every load because exertion is a
+   * moment-to-moment thing, whereas hunger accumulates across a session and closing the game must
+   * not undo it. Drained by `PLAYER_HUNGER_DRAIN_PER_SECOND` from `PlayerSystem.update` and
+   * refilled only by eating; at zero the player is `DebuffType.STARVING`.
+   */
+  hunger: number;
+  /**
+   * The hunger ceiling. A stored field rather than a read of `PLAYER_MAX_HUNGER` so it can be
+   * raised later the way `maxHealth` is by gear, and so `modifyHunger` has one thing to clamp to.
+   */
+  maxHunger: number;
   currentMap: string;
   playerPosition: { x: number; y: number };
   inventory: InventoryGrid;
@@ -463,6 +478,15 @@ export interface GameState {
    */
   completedScenes: Record<string, boolean>;
   modifyHealth: (amount: number) => void;
+  /**
+   * Adds to (or drains from) the hunger meter, clamped into `0..maxHunger` — the mirror of
+   * `modifyHealth`, and the only way the field is written.
+   *
+   * Called with a fraction of a point every frame by the drain and with a whole `hungerRestore`
+   * by the consume path, so it deliberately does no rounding: the bar reads a fraction and the
+   * accumulated drain would otherwise floor to zero every frame and never move.
+   */
+  modifyHunger: (amount: number) => void;
   addToInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventory: (itemId: string, quantity?: number) => boolean;
   removeFromInventoryAt: (index: number, quantity?: number) => boolean;
@@ -557,6 +581,11 @@ export const gameStore = createStore<GameState>()(
       modifyHealth: (amount) =>
         set((state) => ({
           health: Math.min(state.maxHealth, Math.max(0, state.health + amount)),
+        })),
+
+      modifyHunger: (amount) =>
+        set((state) => ({
+          hunger: Math.min(state.maxHunger, Math.max(0, state.hunger + amount)),
         })),
 
       addToInventory: (itemId, quantity = 1) => {

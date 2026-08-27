@@ -1184,6 +1184,15 @@ export class InventoryOverlay {
     const staminaPct = pool ? pool.fraction * 100 : 0;
     const staminaBoost = playerBuffs.staminaMaxMultiplier;
 
+    /*
+     * Hunger, straight from the store — the reverse of stamina above, and the reason both are worth
+     * a row: one is transient and never saved, the other is the only meter that survives a reload.
+     * A static row is correct here, as it is for the buffs: the game loop is frozen while this tab is
+     * open, so nothing it shows can change under the player. Passed `NEUTRAL_MULTIPLIER` because
+     * nothing boosts the hunger ceiling, so the badge would never render anyway.
+     */
+    const hungerPct = state.maxHunger > 0 ? (state.hunger / state.maxHunger) * 100 : 0;
+
     const attackMultiplier =
       state.getArmorMultiplier(StatMultiplier.ATTACK) * playerBuffs.multiplier(StatMultiplier.ATTACK);
     const speedMultiplier =
@@ -1215,6 +1224,7 @@ export class InventoryOverlay {
             <div class="inv-stat-scroll">
               ${this.statBarHtml('HP', staminaLabel(state.health, state.maxHealth), healthPct, UI_THEME.health, healthBoost)}
               ${this.statBarHtml('Stamina', staminaLabel(staminaNow, staminaMax), staminaPct, UI_THEME.statBarStamLit, staminaBoost)}
+              ${this.statBarHtml('Hunger', staminaLabel(state.hunger, state.maxHunger), hungerPct, UI_THEME.statBarHungerLit, NEUTRAL_MULTIPLIER)}
               ${this.statValueHtml('Attack', formatMultiplier(attackMultiplier))}
               ${this.statValueHtml('Speed', formatMultiplier(speedMultiplier))}
               ${buffsHtml}

@@ -80,6 +80,22 @@ export enum DebuffType {
    * refreshes it (see `apply`), so being swarmed is what makes it unsurvivable.
    */
   BLEED = 'bleed',
+  /**
+   * Starving — what an empty hunger meter costs, and the only affliction with no *source* that
+   * hits you: it is inflicted by a condition rather than by a weapon.
+   *
+   * **It has a finite duration like every other affliction, and that is deliberate.** Hunger stays
+   * at zero until the player eats, which could be minutes, so the obvious reading would be an
+   * "infinite duration" concept — but `DebuffSet` already has the right mechanism and it is the one
+   * the molotov uses: `PlayerSystem` re-applies this every frame while hunger is zero, so the
+   * duration keeps refreshing and eating is what starts the short clock running out. A lingering
+   * *condition* and a lingering *hazard* turn out to be the same thing, so no new concept is needed.
+   *
+   * The other consequence of that: the duration below is a safety net, not a design number. Nothing
+   * should ever observe it expiring, because the cure is explicit (see `stopPlayerStarving`) — it is
+   * what stops a bug in the drain leaving the player starving forever.
+   */
+  STARVING = 'starving',
 }
 
 /** What an affliction is and what it costs its victim. Purely declarative. */
@@ -151,6 +167,27 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     damagePerTick: 10,
     tickInterval: 0.5,
     durationSeconds: 10,
+  },
+  [DebuffType.STARVING]: {
+    type: DebuffType.STARVING,
+    name: 'Starving',
+    // TODO-HUMAN-ADD-ART: an amber placeholder disc on its own sheet
+    // (`hud/debuff-starving-placeholder.json`), following `debuff-bleed`'s precedent — painting the
+    // real icon onto the shared `debuff-icons.png` and moving the frame there needs no code change.
+    sprite: 'debuff-starving',
+    // Physical, like BURN and BLEED: hunger is not an element and a `DamageType.HUNGER` nothing
+    // resists would only add a type with no counter. Food is the counter, and it is a cure.
+    damageType: DamageType.PHYSICAL,
+    // 2 damage a second — deliberately an order of magnitude under BLEED's 20/s. Bleeding is meant
+    // to kill in ten seconds; this is attrition that nags. At 2/s an empty meter takes over three
+    // minutes to finish a full-health player, which is long enough to fight your way to a meal and
+    // short enough that ignoring it is a slow, visible loss rather than a free ride.
+    damagePerTick: 2,
+    tickInterval: 1,
+    // A safety net rather than a design number — see `DebuffType.STARVING`. Comfortably longer than
+    // a frame so the per-frame refresh can never leave a gap, and short enough that eating clears
+    // the badge promptly even if the explicit cure were ever missed.
+    durationSeconds: 3,
   },
 };
 

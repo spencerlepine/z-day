@@ -93,7 +93,30 @@ export enum EquipType {
 export interface ItemMetadata {
   // --- Player-visible stats ---
   attackStat?: number;
+  /**
+   * Health restored the instant this item is consumed — **medical items only now.**
+   *
+   * Food used to declare it too, which was the thing worth fixing: a loaf of bread and a syringe
+   * both being "+25 health" made rations and medicine interchangeable, so neither was a decision.
+   * Food now declares `hungerRestore` instead and nothing declares both — see the table in that
+   * field. A *slow-acting* medical item declares neither and grants `BuffType.REGENERATION` through
+   * `_buff`, so "patch me up now" and "keep me going" are different items rather than two sizes of
+   * one number.
+   */
   healAmount?: number;
+  /**
+   * Points of hunger this item restores, against `gameStore.maxHunger` (100) — see the hunger
+   * section of PlayerConfig.ts.
+   *
+   * **Unprefixed, so the inventory panel lists it**: which of the three meters a supply feeds is
+   * exactly what the player needs to know before spending it, and the whole point of the split is
+   * that it is no longer guessable from the item being edible.
+   *
+   * Food restores a real meal's worth (12–30); a drink restores a *token* 5–8 and earns its keep
+   * through the `_buff` it also carries. It composes with everything else rather than excluding it,
+   * so a ration bar that feeds you and steadies your hands is a registry entry.
+   */
+  hungerRestore?: number;
   /** Seconds between attacks with this weapon. Falls back to PLAYER_STATS.attackCooldown. */
   attackCooldown?: number;
   /**
@@ -597,7 +620,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 25, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+    // Food feeds hunger and nothing else — see `ItemMetadata.healAmount`. 25 points is a quarter
+    // of the meter, ~7.5 minutes of drain (PlayerConfig.ts), which is what makes a loaf worth a slot.
+    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BONE]: {
     id: ItemId.BONE,
@@ -611,7 +636,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { _rarity: Rarity.COMMON, attackStat: 3, healAmount: 5, _consumeSound: '/sfx/items/eat.wav' },
+    // A gnawed bone is barely food — the smallest restore in the game, and it is really the dog's.
+    metadata: { _rarity: Rarity.COMMON, attackStat: 3, hungerRestore: 5, _consumeSound: '/sfx/items/eat.wav' },
   },
   [ItemId.AMMO_9MM]: {
     id: ItemId.AMMO_9MM,
@@ -877,7 +903,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 10, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 12, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.MEDICINE_BOTTLE]: {
     id: ItemId.MEDICINE_BOTTLE,
@@ -889,7 +915,14 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { healAmount: 35, _rarity: Rarity.COMMON, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
+    // Painkillers 'take the edge off' — the slowest drip, and the common-tier one: 6 HP/s for 6s is
+    // 36 health, near the flat 35 it used to grant, but it can be wasted by dying mid-drip.
+    metadata: {
+      _rarity: Rarity.COMMON,
+      _buff: { type: BuffType.REGENERATION, durationSeconds: 6 },
+      _consumeSound: '/sfx/items/bottle-drink.wav',
+      _migrationStatus: 'imageCreated',
+    },
   },
   [ItemId.MED_KIT]: {
     id: ItemId.MED_KIT,
@@ -921,7 +954,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 8, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
+    // A drink's restore is a token 5 — it is not a meal, and water carries no buff to earn more.
+    metadata: { hungerRestore: 5, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BOOTS]: {
     id: ItemId.BOOTS,
@@ -1020,7 +1054,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { healAmount: 20, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_556]: {
     id: ItemId.AMMO_556,
@@ -1086,6 +1120,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // sprint and short enough that it's a decision rather than a permanent upgrade.
     metadata: {
       _rarity: Rarity.RARE,
+      // A token restore like every other drink, so a can is not *nothing* on an empty meter — the
+      // buff is still what it is carried for.
+      hungerRestore: 5,
       _buff: { type: BuffType.STAMINA_BOOST, durationSeconds: 30 },
       _consumeSound: '/sfx/items/bottle-drink.wav',
     },
@@ -1294,7 +1331,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 10,
     // TODO-HUMAN-ADD-ART
-    metadata: { healAmount: 12, _consumeSound: '/sfx/items/bottle-drink.wav' },
+    metadata: { hungerRestore: 8, _consumeSound: '/sfx/items/bottle-drink.wav' },
   },
   [ItemId.WHITE_MONSTER]: {
     id: ItemId.WHITE_MONSTER,
@@ -1314,7 +1351,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // this is a shape change in ItemMetadata plus a loop there.
     metadata: {
       _rarity: Rarity.RARE,
-      healAmount: 8,
+      hungerRestore: 5,
       _buff: { type: BuffType.ELECTRICITY, durationSeconds: 20 },
       _consumeSound: '/sfx/items/bottle-drink.wav',
     },
@@ -1367,7 +1404,15 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 3,
     // TODO-HUMAN-ADD-ART
-    metadata: { _rarity: Rarity.RARE, healAmount: 60, _consumeSound: '/sfx/items/syringe-inject.wav' },
+    // A drip, not a patch-up: 6 HP/s for 10s is the same 60 health the flat heal used to give, paid
+    // out over the fight instead of before it. That is what an auto-injector that 'blots out damage
+    // you have no time for' should feel like — and it makes the syringe, which heals 50 at once, a
+    // genuinely different tool rather than a smaller morphine.
+    metadata: {
+      _rarity: Rarity.RARE,
+      _buff: { type: BuffType.REGENERATION, durationSeconds: 10 },
+      _consumeSound: '/sfx/items/syringe-inject.wav',
+    },
   },
   [ItemId.SPAM_CAN]: {
     id: ItemId.SPAM_CAN,
@@ -1380,7 +1425,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 10,
     // TODO-HUMAN-ADD-ART
-    metadata: { healAmount: 22, _consumeSound: '/sfx/items/eat.wav' },
+    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.wav' },
   },
   [ItemId.BEANS]: {
     id: ItemId.BEANS,
@@ -1393,7 +1438,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 10,
     // TODO-HUMAN-ADD-ART
-    metadata: { healAmount: 18, _consumeSound: '/sfx/items/eat.wav' },
+    metadata: { hungerRestore: 20, _consumeSound: '/sfx/items/eat.wav' },
   },
   [ItemId.RICE]: {
     id: ItemId.RICE,
@@ -1406,7 +1451,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 10,
     // TODO-HUMAN-ADD-ART
-    metadata: { healAmount: 14, _consumeSound: '/sfx/items/eat.wav' },
+    // The biggest restore in the game, at the cost of being a bag of dry rice: 'chewy, filling,
+    // endless' is a full third of the meter.
+    metadata: { hungerRestore: 30, _consumeSound: '/sfx/items/eat.wav' },
   },
   [ItemId.WHISKEY]: {
     id: ItemId.WHISKEY,
@@ -1422,8 +1469,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // TODO-FEATURE: drinking it should SLOW the player. Not expressible today: `_debuff`
     // afflictions only bill damage per tick (see Debuffs.ts) and there is no stat-scaling
     // debuff — a slow needs either a `multipliers` field on `DebuffDef` (mirroring `BuffDef`)
-    // or a negative-multiplier buff type. Heals for now, with no downside.
-    metadata: { _rarity: Rarity.COMMON, healAmount: 20, _consumeSound: '/sfx/items/bottle-drink.wav' },
+    // or a negative-multiplier buff type. A drink's token hunger restore for now, with no downside —
+    // it no longer heals, because 'dulls the pain' is a promise the medical items keep instead.
+    metadata: { _rarity: Rarity.COMMON, hungerRestore: 5, _consumeSound: '/sfx/items/bottle-drink.wav' },
   },
 
   // --- Melee weapons -------------------------------------------------------------------------

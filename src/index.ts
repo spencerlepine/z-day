@@ -522,6 +522,10 @@ async function bootGame() {
         // The breather's tell — see StatHUDStats.staminaExhausted for why it's on the bar and not
         // on the sprite.
         staminaExhausted: playerSystem.staminaExhausted,
+        // The third meter, and the only one read straight from the store — hunger is persisted
+        // precisely because stamina is not. Supplied only here: the boss card omits it and so
+        // doesn't draw the bar at all.
+        hungerFraction: st.maxHunger > 0 ? st.hunger / st.maxHunger : 0,
         // Already ordered least-remaining-first by the buff set, which is what puts the icon
         // about to vanish on the left and a freshly drunk one on the right.
         boosts: playerBuffs.active,

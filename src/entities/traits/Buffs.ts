@@ -67,6 +67,17 @@ export enum BuffType {
   ELECTRICITY = 'electricity',
   /** Hydration: exertion costs less, without deepening the pool the way a stimulant does. */
   WATER = 'water',
+  /**
+   * Regeneration — health returned in increments over the buff's life. The slow-acting medical
+   * items (morphine, painkillers) grant this instead of a flat `healAmount`.
+   *
+   * **Deliberately not `HEALTH`.** That one is about the *ceiling* and is inert for the reason given
+   * there; this is about the current value, and the two would need opposite implementations. The
+   * distinction is also the point of the item pass: a bandage is instant and this is a drip, so
+   * "patch me up now" and "keep me alive for the next minute" became different items rather than
+   * two sizes of the same number.
+   */
+  REGENERATION = 'regeneration',
 }
 
 /** What a buff is and what it does. Purely declarative — nothing switches on `BuffType`. */
@@ -104,6 +115,19 @@ export interface BuffDef {
    * buffs, and immunity should be a deliberate `1.0`, not an accident of stacking.
    */
   resistances?: Partial<Record<DamageType, number>>;
+  /**
+   * Health returned per second while this buff is up — the **first buff with a per-frame effect**
+   * rather than a value resolved on read.
+   *
+   * Everything above is a multiplier some getter reaches for when it happens to be asked; this has
+   * to *happen*, so it is resolved through `healPerSecond` below and paid by the owning system's
+   * tick (`updatePlayerBuffs`). That is the only structural difference, and it is why this is a
+   * declared field like the rest instead of a `BuffType` the tick switches on.
+   *
+   * Stacks additively across buffs, unlike the multipliers: two drips deliver both drips, which is
+   * the arithmetic a rate wants — multiplying two rates together is meaningless.
+   */
+  healPerSecond?: number;
 }
 
 /**
@@ -157,6 +181,17 @@ export const BUFF_DEFS: Record<BuffType, BuffDef> = {
     name: 'Water',
     sprite: 'buff-water',
     staminaDrainMultiplier: 0.7,
+  },
+  [BuffType.REGENERATION]: {
+    type: BuffType.REGENERATION,
+    name: 'Regeneration',
+    // TODO-HUMAN-ADD-ART: a green placeholder disc on its own sheet
+    // (`hud/buff-regen-placeholder.json`), so the real icon can be painted onto the shared
+    // `buff-icons-power.png` later — frames are looked up by name across every sheet.
+    sprite: 'buff-regen',
+    // 6 HP/s. The *dose* is the granting item's duration, so this rate is what makes a drip read as
+    // a drip: fast enough to outpace a shambler's chip damage, far too slow to out-heal a fight.
+    healPerSecond: 6,
   },
 };
 
@@ -351,6 +386,17 @@ export class BuffSet {
       (through, r) => through * (1 - (BUFF_DEFS[r.type].resistances?.[type] ?? 0)),
       1,
     );
+  }
+
+  /**
+   * Combined health-per-second the active buffs are dripping, or 0 when none of them heal.
+   *
+   * **Summed, not multiplied** — see `BuffDef.healPerSecond`. Read generically like every other
+   * resolver here, so nothing has to know that `REGENERATION` is the type that happens to declare it.
+   */
+  get healPerSecond(): number {
+    if (this.records.length === 0) return 0;
+    return this.records.reduce((total, r) => total + (BUFF_DEFS[r.type].healPerSecond ?? 0), 0);
   }
 
   /** Drops everything. Used on a new game and on the player's death. */

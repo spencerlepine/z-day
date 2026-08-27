@@ -69,6 +69,45 @@ export const PLAYER_STAMINA: StaminaConfig = {
 };
 
 /**
+ * ═══ Hunger ═══
+ *
+ * The third survival meter, and the one that is the **opposite of stamina in every respect**: it
+ * drains whenever the game is running rather than under effort, nothing refills it automatically,
+ * and it is persisted (see `gameStore.hunger`) because it depletes over real play and a reload must
+ * not be a free meal. Which is why the numbers live here, beside `PLAYER_STAMINA`, rather than in
+ * `constants.ts` — they tune the player and nothing else.
+ *
+ * 100 points so a food item's restore reads as a percentage of the bar, exactly as a stamina cost
+ * does.
+ */
+export const PLAYER_MAX_HUNGER = 100;
+
+/**
+ * What a fresh game starts with in the meter.
+ *
+ * TODO-TEMP: hard-coded to 3 for dev testing, so starvation and the blocked stamina refill are
+ * reachable within seconds instead of half an hour. Restore it to `PLAYER_MAX_HUNGER` before
+ * shipping — the same convention `PLAYER_STATS.health` uses above.
+ */
+export const PLAYER_INITIAL_HUNGER = 3;
+
+/**
+ * Points of hunger lost per second of live gameplay — ticked from `PlayerSystem.update`, so it
+ * freezes wherever a buff timer does (pause, inventory, room transition).
+ *
+ * **1/1800 of the bar per second: 30 minutes of play from full to starving.** Chosen against the
+ * two failure modes rather than for a feel: much faster and hunger is a chore that interrupts every
+ * fight to eat, much slower and a session ends before the bar ever asks for anything. At this rate
+ * a single loaf (25 points) buys back 7.5 minutes, so the pressure is "remember to eat when you
+ * loot", which is the background tension intended — the meter is a reason to carry food, not a
+ * timer to play against.
+ *
+ * There is deliberately no way to slow it. Starvation (`DebuffType.STARVING`) is what hitting zero
+ * costs, and the only answer to either is food.
+ */
+export const PLAYER_HUNGER_DRAIN_PER_SECOND = PLAYER_MAX_HUNGER / 1800;
+
+/**
  * The death throes the player plays when health reaches zero — see DeathAnimation.ts for the
  * three-row sheet convention and for what earns the explosive tier.
  *

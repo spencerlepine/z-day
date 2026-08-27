@@ -19,9 +19,10 @@
  * since each record carries its own `elapsed` and can resume from it.
  */
 import { playerBuffs, updateEntityBuffs, type BuffApplication } from '../../entities/traits/Buffs';
-import { DebuffType, playerDebuffs, type DebuffTick } from '../../entities/traits/Debuffs';
+import { DEBUFF_DEFS, DebuffType, playerDebuffs, type DebuffTick } from '../../entities/traits/Debuffs';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
+import { showHealPopup } from '../../ui/components/Popups';
 
 /** Last persisted revision of each set, so a write happens on change and not per frame. */
 let persistedBuffRevision = -1;
@@ -68,6 +69,7 @@ export function updatePlayerBuffs(dt: number): readonly DebuffTick[] {
   // The shared tick, so the player's pool gets its buffed ceiling and costs by exactly the same
   // path an enemy's does — the only thing added here is the save.
   updateEntityBuffs(player, dt);
+  applyRegeneration(dt);
   // Afflictions are ticked in the same call, so the two can't get out of step or be freed by one
   // caller forgetting the other. The damage owed is handed back rather than applied: this module
   // has no business knowing how the player takes damage, and `PlayerSystem` already does.
@@ -77,6 +79,79 @@ export function updatePlayerBuffs(dt: number): readonly DebuffTick[] {
     persist();
   }
   return ticks;
+}
+
+/**
+ * Fractional health owed by a regeneration buff but not yet paid, because health is an integer.
+ *
+ * Not persisted, and deliberately: it is at most one HP of rounding, and the buff record it belongs
+ * to carries all the state that matters. Reset with the sets, so a new game can't inherit a
+ * fraction of a heal from the last one.
+ */
+let regenCarry = 0;
+
+/**
+ * Pays out any regeneration buff, in whole health points.
+ *
+ * **The accumulator is the whole reason this isn't a one-liner.** At 6 HP/s a 60fps frame owes 0.1
+ * HP, and `modifyHealth(0.1)` sixty times over would either leave health fractional or — with the
+ * bar and the floating number reading a change every frame — turn a drip into a permanent heal
+ * flash and a stream of "+0"s. Banking the fraction and spending whole points means a regen buff
+ * reads as increments, which is what a drip should look like.
+ *
+ * Resolved through `BuffSet.healPerSecond`, so nothing here knows which buff type heals.
+ */
+function applyRegeneration(dt: number) {
+  const rate = playerBuffs.healPerSecond;
+  // The common case, and the reason the carry can be left alone rather than decayed: with no drip
+  // running there is nothing to owe.
+  if (rate <= 0) return;
+
+  regenCarry += rate * dt;
+  const whole = Math.floor(regenCarry);
+  if (whole <= 0) return;
+  regenCarry -= whole;
+
+  const before = gameStore.getState().health;
+  gameStore.getState().modifyHealth(whole);
+  const after = gameStore.getState().health;
+  // Silent at full health, matching the consume path's flat heal: an increment that healed nothing
+  // is not worth a number, but the buff keeps running in case damage arrives before it ends.
+  if (after > before) showHealPopup(after - before);
+}
+
+/**
+ * Applies or refreshes starvation, and is the *only* thing that inflicts it.
+ *
+ * **Refresh-while-the-condition-holds, the same mechanism a molotov uses** — hunger can sit at zero
+ * for minutes, and rather than teaching `DebuffSet` about an endless affliction, the caller keeps
+ * re-applying and the finite duration keeps being pushed back. Eating stops the refreshes, which is
+ * what starts the clock (and the explicit `stopPlayerStarving` ends it at once).
+ *
+ * **Not refreshed every frame, though.** `DebuffSet.apply` bumps its revision on a refresh too, so a
+ * per-frame re-apply would be a per-frame IndexedDB write for as long as the player went hungry. It
+ * instead tops the affliction up only once it has burned through half its duration, so the cost is a
+ * write every second or so — the same coarse-interval trick the boss's auto-heal save uses.
+ */
+export function refreshPlayerStarving() {
+  const def = DEBUFF_DEFS[DebuffType.STARVING];
+  if (playerDebuffs.remainingOf(DebuffType.STARVING) > def.durationSeconds / 2) return;
+  playerDebuffs.apply({ type: DebuffType.STARVING });
+  persist();
+}
+
+/**
+ * Ends starvation, reporting whether the player was actually starving.
+ *
+ * The counterpart to `refreshPlayerStarving`, and the second cure in the game — but unlike
+ * `stopPlayerBleeding` it is **mechanical rather than a declared item flag**: any item that restores
+ * hunger cures it, because the affliction is a consequence of the meter being empty rather than a
+ * wound some specific supply answers. So there is no `_curesStarving` to forget on a new food item.
+ */
+export function stopPlayerStarving(): boolean {
+  if (!playerDebuffs.remove(DebuffType.STARVING)) return false;
+  persist();
+  return true;
 }
 
 /**
@@ -114,5 +189,6 @@ export function stopPlayerBleeding(): boolean {
 export function resetPlayerBuffs() {
   playerBuffs.clear();
   playerDebuffs.clear();
+  regenCarry = 0;
   persist();
 }

@@ -15,7 +15,9 @@
  * and the `HP` / `STAM` labels, with the portrait square and both bar interiors punched
  * transparent. The live content is laid out *behind* the frame at the percentages the holes
  * were measured at (`PORTRAIT_RECT`, `HP_RECT`, `STAM_RECT`), so it shows through them. The
- * boost row is the exception — the frame's third row is solid, so boosts draw *above* it.
+ * boost row is the exception — the frame's third row is solid, so boosts draw *above* it. **So is
+ * the hunger bar**: there is no third hole, so the newest meter is painted onto the panel between
+ * the stamina bar and the boost row. See HUNGER_PX.
  * Because every rect is a percentage of the frame's own aspect ratio, changing `widthPx` scales
  * the whole card and nothing needs re-measuring.
  *
@@ -99,6 +101,23 @@ const HP_PX = { x: 1158, y: 119, w: 1484, h: 120 };
 const STAM_PX = { x: HP_PX.x, y: 376, w: HP_PX.w, h: 63 };
 
 /**
+ * The hunger bar — and, unlike the two above, **not a punched hole.**
+ *
+ * `stat-hud-frame.png` has exactly two holes and two painted labels, so the third meter has to draw
+ * *on top of* the solid panel the way `BOOST_PX` and `DEBUFF_PX` do — which takes a `z-index` above
+ * the frame's, not merely a later append (see the CSS). It repeats the stamina bar's x-extent and
+ * height exactly so the two read as one column, and sits in the band between the stamina bar's
+ * bottom edge (y 439) and the boost row's top (y 546) — the one strip of panel with nothing on it.
+ *
+ * TODO-HUMAN-ADD-ART: a third transparent hole in the frame art, with a `HUNGER` label beside the
+ * `HP` / `STAM` ones, would make this bar match the other two — recessed into the panel with its
+ * edges under the frame's border, rather than pasted on it. That is purely an art change plus
+ * re-measuring this rect and dropping the `z-index` override; nothing else here moves. The frame PNG
+ * was deliberately left untouched. `y` is the knob until then.
+ */
+const HUNGER_PX = { x: HP_PX.x, y: 462, w: HP_PX.w, h: 63 };
+
+/**
  * The third row. Unlike the rects above this is *not* a hole — the frame's third row is solid
  * panel, so boosts and the label draw on top of it. Bounded by the L-step in the frame's lower
  * right (the panel narrows at ~x 2242), so a full row of boosts stays on the panel.
@@ -156,6 +175,15 @@ function pct(rect: { x: number; y: number; w: number; h?: number }, bleed = BLEE
 const PORTRAIT_RECT = pct(PORTRAIT_PX);
 const HP_RECT = pct(HP_PX);
 const STAM_RECT = pct(STAM_PX);
+/*
+ * Takes the DEFAULT bleed, unlike the other two panel-drawn rects (BOOST_RECT, DEBUFF_RECT).
+ *
+ * Not for the anti-hairline reason — there is no hole for a seam to show through — but so the bar
+ * ends up **exactly as wide as the stamina bar above it**, which also carries it. The two share an
+ * x-extent in frame pixels, so they would otherwise render 12 frame-px apart in width and read as
+ * misaligned. Here the bleed is simply "the same 6px the bar above grew by".
+ */
+const HUNGER_RECT = pct(HUNGER_PX);
 const BOOST_RECT = pct(BOOST_PX, 0);
 const DEBUFF_RECT = pct(DEBUFF_PX, 0);
 const LABEL_RECT = pct(LABEL_PX);
@@ -193,6 +221,15 @@ export interface StatHUDStats {
    * resource that ran out. Omit it for a card whose owner has no pool.
    */
   staminaExhausted?: boolean;
+  /**
+   * 0..1 of the hunger meter — the third player meter, drained by simply playing and refilled only
+   * by eating (`gameStore.hunger`).
+   *
+   * **Optional, and absent means the bar isn't drawn at all**, which is what keeps the boss card — the
+   * other user of this component — unaffected: an enemy has nothing that gets hungry, so it supplies
+   * nothing and its card looks exactly as it did.
+   */
+  hungerFraction?: number;
   /**
    * Optional small caption in the bottom-right of the third row — the boss mockup's
    * "ENEMY DATA CARD". Omit it for the player, which the player mockup leaves blank.
@@ -395,6 +432,25 @@ function injectStatHudStyles() {
     }
 
     /*
+     * Above the frame, unlike the other two bars — and this is the load-bearing line, not the
+     * append order: .stat-hud__bar sets z-index 0 and .stat-hud__frame sets 1, so a stacking
+     * context puts the frame over ANY bar however late it is appended: the HP and STAM bars are
+     * meant to be covered, since they show through punched holes. The hunger bar has no hole to show
+     * through (see HUNGER_PX), so it has to win. Level 2, the same as the boost row it shares the
+     * solid panel with.
+     */
+    .stat-hud__bar--hunger { z-index: 2; }
+    /* Palette only — the band boundaries are the HP bar's, so all three bars are lit alike. */
+    .stat-hud__bar--hunger .stat-hud__bar-fill {
+      background: linear-gradient(
+        to bottom,
+        var(--ui-stat-bar-hunger-shade) 0%, var(--ui-stat-bar-hunger-shade) 17%,
+        var(--ui-stat-bar-hunger-lit) 17%, var(--ui-stat-bar-hunger-lit) 50%,
+        var(--ui-stat-bar-hunger) 50%, var(--ui-stat-bar-hunger) 93%,
+        var(--ui-stat-bar-hunger-shade) 93%, var(--ui-stat-bar-hunger-shade) 100%
+      );
+    }
+    /*
      * Damage: the FILL lifts to a pale version of the same three bands — not to white, which
      * against this frame is the highest contrast on screen and reads as a glitch. Same band
      * boundaries as above, so only the palette changes and the bar keeps its lit shape.
@@ -519,6 +575,8 @@ export class StatHUD {
   private hpFill: HTMLDivElement;
   private stamBar: HTMLDivElement;
   private stamFill: HTMLDivElement;
+  private hungerBar: HTMLDivElement;
+  private hungerFill: HTMLDivElement;
   private boostRow: HTMLDivElement;
   private debuffRow: HTMLDivElement;
   private labelEl: HTMLDivElement;
@@ -592,6 +650,13 @@ export class StatHUD {
     this.stamFill.className = 'stat-hud__bar-fill';
     this.stamBar.appendChild(this.stamFill);
 
+    this.hungerBar = document.createElement('div');
+    this.hungerBar.className = 'stat-hud__bar stat-hud__bar--hunger';
+    placeRect(this.hungerBar, HUNGER_RECT);
+    this.hungerFill = document.createElement('div');
+    this.hungerFill.className = 'stat-hud__bar-fill';
+    this.hungerBar.appendChild(this.hungerFill);
+
     const frame = document.createElement('div');
     frame.className = 'stat-hud__frame';
 
@@ -610,8 +675,11 @@ export class StatHUD {
     this.labelEl.className = 'stat-hud__label';
     placeRect(this.labelEl, LABEL_RECT);
 
+    // The hunger bar is appended AFTER the frame — it draws over solid panel art rather than
+    // through a hole, so it has to win against it. Everything before the frame shows through.
     this.container.append(
-      portraitCell, this.hpBar, this.stamBar, frame, this.boostRow, this.debuffRow, this.labelEl,
+      portraitCell, this.hpBar, this.stamBar, frame,
+      this.hungerBar, this.boostRow, this.debuffRow, this.labelEl,
     );
     (document.getElementById('game-container') || document.body).appendChild(this.container);
 
@@ -664,6 +732,11 @@ export class StatHUD {
     // No timer: the breather's length is the owner's business, and the class is simply on for as
     // long as it lasts. The blink itself is CSS, so it costs nothing per frame.
     this.stamBar.classList.toggle('stat-hud__bar--exhaust-flash', !!stats.staminaExhausted);
+    // Hidden outright when the caller supplies no fraction, so the boss card is untouched.
+    this.hungerBar.style.display = stats.hungerFraction === undefined ? 'none' : '';
+    if (stats.hungerFraction !== undefined) {
+      this.hungerFill.style.width = `${Math.max(0, Math.min(1, stats.hungerFraction)) * 100}%`;
+    }
 
     this.renderBoosts(stats.boosts ?? []);
     this.renderDebuffs(stats.debuffs ?? []);

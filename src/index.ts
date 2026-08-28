@@ -38,11 +38,11 @@ import { loadGameFont } from './ui/styles/GameText';
 import { RadarHUD } from './ui/huds/RadarHUD';
 import { SlotBarHUD } from './ui/huds/SlotBarHUD';
 import { setWarningPopupCombatProvider } from './ui/components/Popups';
-import { portraitForArmor } from './ui/components/PlayerPortrait';
+import { PLAYER_PORTRAIT } from './ui/components/PlayerPortrait';
 import { StatHUD, StatHUDAnchor, statHudHeightPx } from './ui/huds/StatHUD';
 import { ChestOverlay } from './ui/overlays/ChestOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
-import { gameStore, setCollectibleCutsceneHandler } from './state/gameStore';
+import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import type { StorySceneId } from './entities/world/StoryScenes';
 import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
@@ -512,7 +512,7 @@ async function bootGame() {
     initiallyVisible: false,
     // The only card whose healing is an event rather than a trickle — see StatHUDOptions.
     healFlash: true,
-    portraitProvider: () => portraitForArmor(gameStore.getState().equippedArmor),
+    portraitProvider: () => PLAYER_PORTRAIT,
     statsProvider: () => {
       const st = gameStore.getState();
       return {
@@ -629,11 +629,12 @@ async function bootGame() {
   interactableSystem.setOnDialog((pages) => storyDirector.showSign(pages));
 
   /**
-   * Finding a progression collectible plays its unlock cutscene. Injected into the store because
-   * the redirect that catches a collectible lives at the inventory transfer itself (see
-   * `addToInventory`), and the store must not reach into `ui/`.
+   * Acquiring an item that declares a `_cutscene` — a progression collectible, or a Legendary
+   * weapon — plays its find-it scene. Injected into the store because the moment that counts as
+   * "acquired" is the inventory transfer itself (see `addToInventory`), and the store must not
+   * reach into `ui/`.
    */
-  setCollectibleCutsceneHandler((sceneId) => storyDirector.playCutscene(sceneId));
+  setItemCutsceneHandler((sceneId) => storyDirector.playCutscene(sceneId));
 
   /**
    * Opening a chest. `InteractableSystem` decides *that* a chest was opened (and has already

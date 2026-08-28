@@ -635,12 +635,14 @@ characters/               — animated characters (per-animation JSON + strip PN
   enemy/{bloater,revenant,shambler,sprinter,zombie-big}/
                             plus that enemy's dialog/stat-card portraits as loose PNGs
                             (`brute-profile-pic.png`, `brute-dialog-portrait.png`)
-  player/
-    default/              — the unarmored sheets
-    armor/{body-armor,chem-suit,ghillie-suit}/
-                            one folder per equippable armor, named for its `ItemId`;
-                            an item's `_armorSpriteSheet` points at one of these
-    portraits/            — the per-armor HUD/inventory head shots
+  player/                 — FLAT, and deliberately so: the player has ONE sprite set, whatever
+                            armor is equipped. The animation sheets, `portrait.png` (HUD/dialog)
+                            and `standing-portrait.png` (inventory figure) all sit here.
+                            Armor used to swap both the sheets and the portrait via a per-suit
+                            folder + an `_armorSpriteSheet` field; that meant redrawing every
+                            animation for every suit, so it was removed. Armor still changes
+                            stats, never pixels. If it should show again, layer an overlay over
+                            this body rather than reintroducing replacement sheet sets.
 effects/                  — blood, dust, explosion, fire animation sheets
 tiles/
   ground/                 — terrain tileset PNGs + tilesets.json (the hand-authored registry)
@@ -659,8 +661,11 @@ tiles/
                           `x`/`y`. It lives in `static/` because the tile grid is its
                           primary role; the shape filter finds its frames regardless.
 items/                    — one .png + one .json per item, in a subfolder per ItemCategory:
-                            guns/ handheld-weapons/ throwables/ placeables/
+                            projectile-weapons/ handheld-weapons/ throwables/ placeables/
                             consumables/ armor/ tools/ misc/
+                          Folder names are kebab-case and loosely worded rather than literal
+                          enum values — `projectile-weapons/` holds `ItemCategory.GUNS`, which
+                          covers launchers and the rounds they fire as well as firearms.
                           Nesting is navigational only — SpriteAtlas keys sheets by basename,
                           so the folder never appears in a frame name and an item's `sprite`
                           field is unaffected by a move. Shared chrome that belongs to no one

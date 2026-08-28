@@ -38,7 +38,6 @@ import {
 } from '../../constants';
 import { Direction } from '../../entities/Direction';
 import { DebuffType, playerDebuffs } from '../../entities/traits/Debuffs';
-import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import {
     PLAYER_DASH_STAMINA_COST,
     PLAYER_HUNGER_DASH_COST,
@@ -66,8 +65,15 @@ import { hitStop } from '../feedback/HitStop';
 import { refreshPlayerStarving, updatePlayerBuffs } from './PlayerBuffs';
 import { SoundSystem } from '../audio/SoundSystem';
 
-/** Default player animation set, used when no armor sprite sheet is equipped. */
-const DEFAULT_PLAYER_SPRITE_SHEET = '/sprites/characters/player/default/';
+/**
+ * The player's animation sheets. There is exactly **one** set, whatever armor is equipped.
+ *
+ * Equipping armor used to swap this path for a per-suit folder of sheets, which meant every
+ * new suit needed a full redraw of every animation — unmaintainable. Armor still changes the
+ * player's stats; it just doesn't change their pixels. If it should again, the intended shape
+ * is an overlay sprite layered on top of this body rather than a replacement sheet set.
+ */
+const PLAYER_SPRITE_SHEET = '/sprites/characters/player/';
 
 /**
  * Stage zIndex for the player's screen-space readouts (the debug overlays).
@@ -104,8 +110,6 @@ export class PlayerSystem {
   /** Reused scratch buffer for the per-frame tile-collider broadphase query. */
   private tileColliderBuf: AABB[] = [];
   private isAttacking = false;
-  private currentArmorSpriteSheet: string | null = null;
-  private loadingArmorSheet = false;
   private soundSystem: SoundSystem;
   private enemySystem: EnemySystem | null = null;
   private dustSystem: DustSystem | null = null;
@@ -203,6 +207,11 @@ export class PlayerSystem {
     return this.rolling;
   }
 
+  /** True while the player is sprinting; read-only, and firing widens its spread cone. */
+  get isSprinting(): boolean {
+    return this.sprinting;
+  }
+
   /**
    * The player's stamina, 0..1 — the `stamina` pool both the dash and the sprint spend from,
    * so the bar reads as exactly what it costs to do either. A dash takes a visible
@@ -275,12 +284,12 @@ export class PlayerSystem {
     // round trips to boot. The 'idle' set is read immediately below, so this must still
     // complete before the sprite is created.
     await Promise.all([
-      this.animationSystem.load('idle', `${DEFAULT_PLAYER_SPRITE_SHEET}idle.json`),
-      this.animationSystem.load('run', `${DEFAULT_PLAYER_SPRITE_SHEET}run.json`),
-      this.animationSystem.load('walk', `${DEFAULT_PLAYER_SPRITE_SHEET}walk.json`),
-      this.animationSystem.load('attack', `${DEFAULT_PLAYER_SPRITE_SHEET}attack.json`),
-      this.animationSystem.load('roll', `${DEFAULT_PLAYER_SPRITE_SHEET}roll.json`),
-      this.loadSetWithDefaultFallback('interact', DEFAULT_PLAYER_SPRITE_SHEET),
+      this.animationSystem.load('idle', `${PLAYER_SPRITE_SHEET}idle.json`),
+      this.animationSystem.load('run', `${PLAYER_SPRITE_SHEET}run.json`),
+      this.animationSystem.load('walk', `${PLAYER_SPRITE_SHEET}walk.json`),
+      this.animationSystem.load('attack', `${PLAYER_SPRITE_SHEET}attack.json`),
+      this.animationSystem.load('roll', `${PLAYER_SPRITE_SHEET}roll.json`),
+      this.animationSystem.load('interact', `${PLAYER_SPRITE_SHEET}interact.json`),
     ]);
 
     const initialTexture = this.animationSystem.getSet('idle')!.textures['idle_down_0'];
@@ -359,8 +368,6 @@ export class PlayerSystem {
       hitStop.trigger();
     }
     this.lastHealth = player.health;
-
-    this.syncArmorSpriteSheet(state);
 
     // The exhaustion breather roots the player: input is discarded wholesale for its
     // duration, so facing, movement, sprinting and dashing all stall together. It waits out
@@ -691,12 +698,6 @@ export class PlayerSystem {
   }
 
   /**
-   * Swaps the player's animation set when equipped armor changes, so the character
-   * visibly wears it. Reloads under the same set names ('idle'/'walk'/'run'/'attack'), so
-   * the animation keys used during update() are unaffected by which sheet is live.
-   * 'roll' is reloaded alongside them so armor doesn't leave a stale roll sheet.
-   */
-  /**
    * Drains the hunger meter and keeps starvation in force while it is empty.
    *
    * Ticked from `update` and nowhere else, deliberately — the same placement `updatePlayerBuffs`
@@ -732,46 +733,5 @@ export class PlayerSystem {
     // Re-read: `state` is the snapshot taken at the top of the frame, and the drain above is what
     // may have just emptied the meter.
     if (gameStore.getState().hunger <= 0) refreshPlayerStarving();
-  }
-
-  private syncArmorSpriteSheet(state: ReturnType<typeof gameStore.getState>) {
-    let targetSheet: string | null = null;
-    if (state.equippedArmor) {
-      const def = ITEM_REGISTRY[state.equippedArmor];
-      if (def?.metadata?._armorSpriteSheet && state.inventory.some((s) => s?.itemId === state.equippedArmor)) {
-        targetSheet = def.metadata._armorSpriteSheet;
-      }
-    }
-
-    if (targetSheet === this.currentArmorSpriteSheet) return;
-    if (this.loadingArmorSheet) return;
-
-    this.currentArmorSpriteSheet = targetSheet;
-    this.loadingArmorSheet = true;
-
-    const basePath = targetSheet ?? DEFAULT_PLAYER_SPRITE_SHEET;
-    Promise.all([
-      this.animationSystem.load('idle', `${basePath}idle.json`),
-      this.animationSystem.load('run', `${basePath}run.json`),
-      this.loadSetWithDefaultFallback('walk', basePath),
-      this.animationSystem.load('attack', `${basePath}attack.json`),
-      this.animationSystem.load('roll', `${basePath}roll.json`),
-      this.loadSetWithDefaultFallback('interact', basePath),
-    ]).then(() => {
-      this.loadingArmorSheet = false;
-    });
-  }
-
-  /**
-   * Loads one animation set for a sprite sheet, falling back to the default body's sheet
-   * when that armor ships no atlas for it — the ghillie suit has no `interact.json` (its
-   * interact strip has a different row layout) and no armor yet ships a `walk.json`.
-   * Without the fallback the pose would silently go missing for that armor instead of just
-   * being un-armored for a few frames.
-   */
-  private loadSetWithDefaultFallback(setName: string, basePath: string): Promise<void> {
-    return this.animationSystem.load(setName, `${basePath}${setName}.json`).catch(() =>
-      this.animationSystem.load(setName, `${DEFAULT_PLAYER_SPRITE_SHEET}${setName}.json`),
-    );
   }
 }

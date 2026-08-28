@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/projectile-weapons/ammo-44magnum.png",
+  "size": {
+    "w": 64,
+    "h": 64
+  },
+  "frames": {
+    "ammo-44magnum": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    }
+  }
+}

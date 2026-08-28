@@ -146,3 +146,6 @@ vite.config.ts.timestamp-*
 nwjs/build/
 nwjs/cache/
 nwjs/node_modules/
+
+# Raw Gemini output staged before install-item-sprites.mjs copies it into src/assets/
+tools/image-generation/output/

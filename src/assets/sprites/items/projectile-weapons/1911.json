@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/projectile-weapons/1911.png",
+  "size": {
+    "w": 1024,
+    "h": 1024
+  },
+  "frames": {
+    "1911": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024
+    }
+  }
+}

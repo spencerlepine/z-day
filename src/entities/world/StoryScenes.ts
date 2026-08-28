@@ -43,6 +43,12 @@ export enum StorySceneId {
   FOUND_VAULT_DOOR_KEY = 'foundVaultDoorKey',
   FOUND_WAREHOUSE_DOOR_KEY = 'foundWarehouseDoorKey',
   FOUND_LAB_DOOR_KEY = 'foundLabDoorKey',
+
+  // --- Legendary finds. One per Legendary-tier weapon, named on its `_cutscene`. ---
+  // The same reward ceremony as a collectible's, on the legendary plate. A weapon is NOT a
+  // collectible — it goes in the bag and can be dropped — so what makes this play once is only
+  // `completedScenes`, checked by `StoryDirector.playCutscene`.
+  FOUND_DEAGLE = 'foundDeagle',
 }
 
 /**
@@ -70,9 +76,9 @@ export interface CharacterDef {
 }
 
 /**
- * The cast. `PLAYER.portrait` is null because the player's portrait depends on equipped
- * armor — `DialogOverlay` fills it from `portraitForArmor`, the same table the inventory and the
- * stat card read, so a dialog shows the suit you are actually wearing.
+ * The cast. `PLAYER.portrait` is null because the player's is not authored here —
+ * `DialogOverlay` fills it from `PLAYER_PORTRAIT`, the same constant the inventory and the
+ * stat card read.
  */
 export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   [CharacterId.PLAYER]: { name: 'You', portrait: null, side: PortraitSide.LEFT },
@@ -102,6 +108,12 @@ export interface DialogSceneDef {
 export interface CutsceneSlide {
   bgImage: string;
   fgImage?: string;
+  /**
+   * Draws `fgImage` as a small nearest-neighbour plate in the middle of the frame rather than
+   * full-bleed. Set it for a 16×16 item sprite — a story plate is a photograph and wants
+   * smoothing and the whole screen; an item sprite wants neither.
+   */
+  fgIsItemSprite?: boolean;
   text: string;
 }
 
@@ -111,33 +123,55 @@ export interface CutsceneDef {
 }
 
 /**
- * TODO-HUMAN-ADD-ART: the plate every collectible scene opens on. One shared placeholder
- * rather than seven, because the art is the part that doesn't exist yet — a real plate per
- * collectible is a one-field edit at that entry below.
+ * The two plates a found-item scene opens on — a radiating sunburst, so the reward beat reads as
+ * a fanfare rather than as a location. The legendary variant is the same burst in the legendary
+ * tier colour, and which one an item gets is the `legendary` column of the table below (kept in
+ * step with that item's `_rarity` by hand, for the same imports-nothing reason the names are).
  */
-const COLLECTIBLE_PLATE = '/sprites/cutscene/intro-1-bg.jpeg';
+const COLLECTIBLE_PLATE = '/sprites/cutscene/cutscene-sunburst-fullscreen-collectible.png';
+const COLLECTIBLE_PLATE_LEGENDARY = '/sprites/cutscene/cutscene-sunburst-fullscreen-legendary.png';
 
 /**
- * The find-a-collectible scenes, built from a table so the seven of them can't drift apart.
+ * The find-an-item scenes, built from a table so they can't drift apart. Two kinds share it,
+ * because the ceremony is identical and only the trigger differs: every **collectible**, and
+ * every **Legendary-tier weapon**.
  *
- * Each is deliberately a **single slide captioned with the item's name** — the placeholder
- * shape of a reward beat, not the finished one. The caption is spelled out rather than read
- * from `ITEM_REGISTRY`: this module is a leaf that imports nothing, which is exactly what lets
- * `ItemRegistry` name a `StorySceneId` without closing a cycle. So the two names are duplicated
- * on purpose, and the copy here is the one the player reads in the cutscene.
+ * Each is a **single slide: the sunburst plate, the item's own sprite held up in the middle of
+ * it, and `Obtained: <name>`.** Both the name and the sprite path are spelled out rather than
+ * read from `ITEM_REGISTRY`: this module is a leaf that imports nothing, which is exactly what
+ * lets `ItemRegistry` name a `StorySceneId` without closing a cycle. So they are duplicated on
+ * purpose, and the copy here is what the player reads in the cutscene.
+ *
+ * The sprite is the item PNG itself, not an atlas frame name — a cutscene is DOM, so it needs a
+ * path `<img>` can take. Every item sheet listed is a single-frame file, which is what makes that
+ * safe; a multi-frame sheet would need a real atlas lookup.
  */
-const COLLECTIBLE_CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = Object.fromEntries(
+const FOUND_ITEM_CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = Object.fromEntries(
   (
     [
-      [StorySceneId.FOUND_JOURNAL, 'Journal'],
-      [StorySceneId.FOUND_COMPASS, 'Compass'],
-      [StorySceneId.FOUND_RADAR, 'Radar'],
-      [StorySceneId.FOUND_DOOR_KEY, 'Door Key'],
-      [StorySceneId.FOUND_VAULT_DOOR_KEY, 'Vault Door Key'],
-      [StorySceneId.FOUND_WAREHOUSE_DOOR_KEY, 'Warehouse Door Key'],
-      [StorySceneId.FOUND_LAB_DOOR_KEY, 'Lab Door Key'],
+      [StorySceneId.FOUND_JOURNAL, 'Journal', '/sprites/items/16x16-placeholder-image-sprite.png', false],
+      [StorySceneId.FOUND_COMPASS, 'Compass', '/sprites/items/16x16-placeholder-image-sprite.png', false],
+      [StorySceneId.FOUND_RADAR, 'Radar', '/sprites/items/16x16-placeholder-image-sprite.png', true],
+      [StorySceneId.FOUND_DOOR_KEY, 'Door Key', '/sprites/items/misc/door-key.png', false],
+      [StorySceneId.FOUND_VAULT_DOOR_KEY, 'Vault Door Key', '/sprites/items/misc/door-key.png', false],
+      [StorySceneId.FOUND_WAREHOUSE_DOOR_KEY, 'Warehouse Door Key', '/sprites/items/misc/door-key.png', false],
+      [StorySceneId.FOUND_LAB_DOOR_KEY, 'Lab Door Key', '/sprites/items/misc/door-key.png', true],
+      [StorySceneId.FOUND_DEAGLE, 'Desert Eagle', '/sprites/items/projectile-weapons/deagle.png', true],
     ] as const
-  ).map(([id, name]) => [id, { id, slides: [{ bgImage: COLLECTIBLE_PLATE, text: name }] }]),
+  ).map(([id, name, fgImage, legendary]) => [
+    id,
+    {
+      id,
+      slides: [
+        {
+          bgImage: legendary ? COLLECTIBLE_PLATE_LEGENDARY : COLLECTIBLE_PLATE,
+          fgImage,
+          fgIsItemSprite: true,
+          text: `Obtained: ${name}`,
+        },
+      ],
+    },
+  ]),
 );
 
 /**
@@ -159,5 +193,5 @@ export const CUTSCENES: Partial<Record<StorySceneId, CutsceneDef>> = {
       { bgImage: '/sprites/cutscene/intro-4-bg.jpeg', text: 'Then we rendered image 3!' },
     ],
   },
-  ...COLLECTIBLE_CUTSCENES,
+  ...FOUND_ITEM_CUTSCENES,
 };

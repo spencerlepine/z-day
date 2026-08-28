@@ -390,7 +390,7 @@ describe('regeneration buffs', () => {
     // picking up a heal, or a drip losing its buff and becoming a no-op consumable.
     const drips = Object.values(ITEM_REGISTRY)
       .filter((d) => d.metadata?._buff?.type === BuffType.REGENERATION);
-    expect(drips.map((d) => d.id).sort()).toEqual([ItemId.MORPHINE, ItemId.MEDICINE_BOTTLE].sort());
+    expect(drips.map((d) => d.id).sort()).toEqual([ItemId.MORPHINE].sort());
     for (const def of drips) {
       expect(def.consumable, `${def.id} is not consumable`).toBe(true);
       // A drip and a flat heal on one item would be two answers to the same question.

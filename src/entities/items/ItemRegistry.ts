@@ -201,11 +201,14 @@ export interface ItemMetadata {
    */
   _collectible?: boolean;
   /**
-   * The cutscene played the first time this item is collected — see StoryScenes.ts.
+   * The cutscene played the first time this item is acquired — see StoryScenes.ts.
    *
-   * Only ever set on a collectible, and it is the *whole* reward ceremony: `StoryDirector`
-   * already refuses to replay a completed scene, so "once, ever" needs no flag of its own
-   * beyond the `completedScenes` record the scene id is keyed under.
+   * It is the *whole* reward ceremony: `StoryDirector` already refuses to replay a completed
+   * scene, so "once, ever" needs no flag of its own beyond the `completedScenes` record the
+   * scene id is keyed under. That is also why it is **not** tied to `_collectible` — a Legendary
+   * weapon goes in the bag and can be dropped, yet its find still has to announce itself once.
+   * `addToInventory` fires it for anything that declares one, from the single place that means
+   * "this item was acquired".
    */
   _cutscene?: StorySceneId;
 
@@ -253,17 +256,12 @@ export interface ItemMetadata {
   /**
    * Fraction of incoming damage this armor absorbs (0.3 = -30%).
    *
-   * DECLARED BUT NOT YET IMPLEMENTED — the chem suit and body armor both set it, but
-   * nothing reads it, so it currently has no effect. Wiring it up means applying it
-   * inside `modifyHealth` in gameStore, which is the single point all damage passes
-   * through. Typed here rather than left untyped so the gap is visible.
+   * DECLARED BUT NOT YET IMPLEMENTED — body armor sets it, but nothing reads it, so it
+   * currently has no effect. Wiring it up means applying it inside `modifyHealth` in
+   * gameStore, which is the single point all damage passes through. Typed here rather
+   * than left untyped so the gap is visible.
    */
   damageReduction?: number;
-  /**
-   * DECLARED BUT NOT YET IMPLEMENTED — set by the chem suit; nothing reads it. Intended
-   * to make the wearer immune to a poison/gas damage source that doesn't exist yet.
-   */
-  poisonImmunity?: boolean;
   /**
    * @deprecated Superseded by `healthMultiplier`. No item declares this any more, and
    * because metadata is always read from ITEM_REGISTRY (never persisted in a save) the
@@ -271,8 +269,6 @@ export interface ItemMetadata {
    * dead branch is traceable rather than mysterious.
    */
   healthBoost?: number;
-  /** Sprite-sheet folder the player wears while this armor is equipped. */
-  _armorSpriteSheet?: string;
   /** Enemy types this item hides the player from while worn. See PlayerCamouflage.ts. */
   _camouflageFrom?: EnemyType[];
 
@@ -390,10 +386,11 @@ export function isCollectible(itemId: string | null | undefined): boolean {
 }
 
 /**
- * The cutscene finding this collectible plays, or null for anything else. Read at the single
- * `collectItem` call site, so a collectible with no scene authored yet simply collects silently.
+ * The cutscene finding this item plays, or null for anything else — see `_cutscene`. Read from
+ * `announceFound`, the store's one "this item was acquired" helper, so an item with no scene
+ * authored simply arrives silently.
  */
-export function getCollectibleCutscene(itemId: string): StorySceneId | null {
+export function getItemCutscene(itemId: string): StorySceneId | null {
   return ITEM_REGISTRY[itemId]?.metadata?._cutscene ?? null;
 }
 
@@ -416,9 +413,9 @@ export function isShootablePlacedTarget(itemId: string | null | undefined): bool
  * at a wall.
  */
 const WEAPON_BASE = {
-  pistol: {
-    _name: 'Pistol',
-    _sprite: 'pistol',
+  glock: {
+    _name: 'Glock',
+    _sprite: 'glock',
     _ammoType: ItemId.AMMO_9MM,
     _weaponType: WeaponType.RANGED,
     _ammoCost: 1,
@@ -452,31 +449,21 @@ const WEAPON_BASE = {
   deagle: {
     _name: 'Desert Eagle',
     _sprite: 'deagle',
-    _ammoType: ItemId.AMMO_9MM,
+    _ammoType: ItemId.AMMO_44MAG,
     _weaponType: WeaponType.RANGED,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.4,
     _fireSound: '/sfx/firearms/deagle.mp3',
   },
-  // The scavenged rifles. All four feed .556 rather than declaring 7.62 / 5.45 calibers of their
-  // own — one round per weapon class keeps the ammo economy the same size it is today.
-  // TODO-HUMAN: give the rifles dedicated calibers (7.62 for the AK family, .308 for the SKS)
-  // once there is ammo art for them.
+  // The scavenged rifles. Both feed .556 rather than declaring 7.62 / 5.45 calibers of their own —
+  // one round per weapon class keeps the ammo economy the same size it is today.
+  // TODO-HUMAN: give the AK family a dedicated 7.62 caliber once there is ammo art for it.
   // TODO-HUMAN-ADD-SFX: every rifle below reuses the M4A4 report as a stand-in.
-  aks: {
-    _name: 'AKS',
-    _sprite: 'aks',
-    _ammoType: ItemId.AMMO_556,
-    _weaponType: WeaponType.RANGED,
-    _ammoCost: 1,
-    _maxRange: Infinity,
-    _impactRadius: 0.2,
-    _fireSound: '/sfx/firearms/m4a4.wav',
-  },
   ak47: {
     _name: 'AK-47',
     _sprite: 'ak47',
+    _migrationStatus: 'imageCreated',
     _ammoType: ItemId.AMMO_556,
     _weaponType: WeaponType.RANGED,
     _ammoCost: 1,
@@ -484,40 +471,23 @@ const WEAPON_BASE = {
     _impactRadius: 0.25,
     _fireSound: '/sfx/firearms/m4a4.wav',
   },
-  m4Carbine: {
-    _name: 'M4 Carbine',
-    _sprite: 'm4-carbine',
+  // Belt-fed, so it feeds the same .556 the carbines do — the LMG's edge is sustained fire rather
+  // than a caliber of its own.
+  m249: {
+    _name: 'M249',
+    _sprite: 'm249',
+    _migrationStatus: 'imageCreated',
     _ammoType: ItemId.AMMO_556,
     _weaponType: WeaponType.RANGED,
     _ammoCost: 1,
     _maxRange: Infinity,
-    _impactRadius: 0.2,
+    _impactRadius: 0.25,
     _fireSound: '/sfx/firearms/m4a4.wav',
   },
-  sks: {
-    _name: 'SKS Rifle',
-    _sprite: 'sks',
-    _ammoType: ItemId.AMMO_556,
-    _weaponType: WeaponType.RANGED,
-    _ammoCost: 1,
-    _maxRange: Infinity,
-    _impactRadius: 0.2,
-    _fireSound: '/sfx/firearms/m4a4.wav',
-  },
-  doublebarrel: {
-    _name: 'Double Barrel',
-    _sprite: 'doublebarrel',
-    _ammoType: ItemId.AMMO_12G,
-    _weaponType: WeaponType.RANGED,
-    // Both barrels at once — twice the shells per trigger pull, like the pump shotgun.
-    _ammoCost: 2,
-    _maxRange: 4,
-    _impactRadius: 0.6,
-    _fireSound: '/sfx/firearms/shotgun.mp3',
-  },
-  coltman: {
-    _name: 'Coltman',
-    _sprite: 'coltman',
+  m1911: {
+    _name: '1911',
+    _sprite: '1911',
+    _migrationStatus: 'imageCreated',
     _ammoType: ItemId.AMMO_9MM,
     _weaponType: WeaponType.RANGED,
     _ammoCost: 1,
@@ -528,23 +498,39 @@ const WEAPON_BASE = {
   magnum: {
     _name: 'Magnum',
     _sprite: 'magnum',
-    _ammoType: ItemId.AMMO_9MM,
+    _migrationStatus: 'imageCreated',
+    _ammoType: ItemId.AMMO_44MAG,
     _weaponType: WeaponType.RANGED,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.4,
-    // TODO-HUMAN-ADD-SFX: the Desert Eagle's report is a stand-in for a .357 revolver.
+    // TODO-HUMAN-ADD-SFX: the Desert Eagle's report is a stand-in for a .44 revolver.
     _fireSound: '/sfx/firearms/deagle.mp3',
   },
+  // The two .22LR guns. A rimfire round is the weakest thing that still counts as a firearm, which
+  // is why both sit below every rifle despite one of them being a rifle.
   revolver: {
     _name: 'Revolver',
     _sprite: 'revolver',
-    _ammoType: ItemId.AMMO_9MM,
+    _migrationStatus: 'imageCreated',
+    _ammoType: ItemId.AMMO_22LR,
     _weaponType: WeaponType.RANGED,
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.3,
     _fireSound: '/sfx/firearms/pistol.mp3',
+  },
+  ruger1022: {
+    _name: 'Ruger 10/22',
+    _sprite: 'ruger-10-22',
+    _migrationStatus: 'imageCreated',
+    _ammoType: ItemId.AMMO_22LR,
+    _weaponType: WeaponType.RANGED,
+    _ammoCost: 1,
+    _maxRange: Infinity,
+    _impactRadius: 0.2,
+    // TODO-HUMAN-ADD-SFX: the M4A4 report is a stand-in for a rimfire hunting rifle.
+    _fireSound: '/sfx/firearms/m4a4.wav',
   },
 };
 
@@ -553,7 +539,7 @@ const WEAPON_BASE = {
  * on how strong that gun is, not a family of four copies of it: a harder-hitting weapon carries a
  * higher `rarity`, which is also what makes it a rarer drop (`RARITY_WEIGHTS`). See `ItemDef`.
  */
-function makeWeapon(base: typeof WEAPON_BASE[keyof typeof WEAPON_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; _detectionRange: number }, description: string): ItemDef {
+function makeWeapon(base: typeof WEAPON_BASE[keyof typeof WEAPON_BASE], id: string, rarity: Rarity, stats: { attackStat: number; attackCooldown: number; _detectionRange: number }, description: string, cutscene?: StorySceneId): ItemDef {
   return {
     id,
     name: base._name,
@@ -564,7 +550,9 @@ function makeWeapon(base: typeof WEAPON_BASE[keyof typeof WEAPON_BASE], id: stri
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: rarity, ...base, ...stats },
+    // `cutscene` is the find-it fanfare, and today only a Legendary gun has one. Passed
+    // separately rather than folded into `stats` because it is not tuning — see `_cutscene`.
+    metadata: { _rarity: rarity, ...base, ...stats, ...(cutscene ? { _cutscene: cutscene } : {}) },
   };
 }
 
@@ -616,6 +604,7 @@ const MELEE_BASE = {
   brassKnuckles: {
     _name: 'Brass Knuckles',
     _sprite: 'brass-knuckles',
+    _migrationStatus: 'imageCreated',
     _weaponType: WeaponType.MELEE,
   },
 };
@@ -716,6 +705,48 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 256,
     metadata: { _migrationStatus: 'imageCreated' },
   },
+  [ItemId.AMMO_44MAG]: {
+    id: ItemId.AMMO_44MAG,
+    category: ItemCategory.GUNS,
+    name: '.44 Magnum Ammo',
+    description: 'Heavy revolver rounds. Fed by the hand cannons.',
+    sprite: 'ammo-44magnum',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    // Scarcer than 9mm by design — it is what the two hardest-hitting handguns eat.
+    maxStack: 128,
+    metadata: { _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.AMMO_22LR]: {
+    id: ItemId.AMMO_22LR,
+    category: ItemCategory.GUNS,
+    name: '.22LR Ammo',
+    description: 'Small rimfire rounds. Plentiful, and barely a threat one at a time.',
+    sprite: 'ammo-22lr',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    maxStack: 256,
+    metadata: { _migrationStatus: 'imageCreated' },
+  },
+  [ItemId.AMMO_ROCKET]: {
+    id: ItemId.AMMO_ROCKET,
+    category: ItemCategory.GUNS,
+    name: 'Rockets',
+    description: 'Shoulder-launcher rockets. Each one is a building you no longer have to clear.',
+    sprite: 'ammo-rocket',
+    droppable: true,
+    consumable: false,
+    stackable: true,
+    // A handful at most — they are bulky, and the launcher they feed is Legendary.
+    maxStack: 5,
+    // No loot-table entry anywhere yet, on purpose: the Rocket Launcher is still inert, so this
+    // exists to be pointed at by its `_ammoType` when that lands. Like every other ammo item it
+    // declares no `_rarity`, which keeps it out of random rarity rolls — ammo drops only where a
+    // loot table names it.
+    metadata: { _migrationStatus: 'imageCreated' },
+  },
   [ItemId.BARBWIRE]: {
     id: ItemId.BARBWIRE,
     category: ItemCategory.PLACEABLE,
@@ -733,8 +764,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     },
   },
   [ItemId.SHOTGUN]: makeWeapon(WEAPON_BASE.shotgun, ItemId.SHOTGUN, Rarity.EPIC, { attackStat: 45, attackCooldown: 0.6, _detectionRange: 6 }, 'A custom-built shotgun. Short range, high spread, obliterates anything in its path.'),
-  [ItemId.PISTOL]: makeWeapon(WEAPON_BASE.pistol, ItemId.PISTOL, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.5, _detectionRange: 6 }, 'A standard 9mm handgun. Reliable and lightweight.'),
-  [ItemId.DEAGLE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE, Rarity.LEGENDARY, { attackStat: 120, attackCooldown: 1.5, _detectionRange: 12 }, 'A .50 caliber hand cannon. Slow as a sledgehammer, and every shot is worth the wait.'),
+  [ItemId.GLOCK]: makeWeapon(WEAPON_BASE.glock, ItemId.GLOCK, Rarity.COMMON, { attackStat: 10, attackCooldown: 0.5, _detectionRange: 6 }, 'A standard 9mm handgun. Reliable and lightweight.'),
+  [ItemId.DEAGLE]: makeWeapon(WEAPON_BASE.deagle, ItemId.DEAGLE, Rarity.LEGENDARY, { attackStat: 120, attackCooldown: 1.5, _detectionRange: 12 }, 'A .50 caliber hand cannon. Slow as a sledgehammer, and every shot is worth the wait.', StorySceneId.FOUND_DEAGLE),
   [ItemId.GRENADE]: {
     id: ItemId.GRENADE,
     category: ItemCategory.THROWABLE,
@@ -1018,25 +1049,6 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 10,
     metadata: { hungerRestore: 12, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
-  [ItemId.MEDICINE_BOTTLE]: {
-    id: ItemId.MEDICINE_BOTTLE,
-    category: ItemCategory.CONSUMABLE,
-    name: 'Medicine Bottle',
-    description: 'A bottle of painkillers. Takes the edge off.',
-    sprite: 'medicine-bottle',
-    droppable: true,
-    consumable: true,
-    stackable: true,
-    maxStack: 5,
-    // Painkillers 'take the edge off' — the slowest drip, and the common-tier one: 6 HP/s for 6s is
-    // 36 health, near the flat 35 it used to grant, but it can be wasted by dying mid-drip.
-    metadata: {
-      _rarity: Rarity.COMMON,
-      _buff: { type: BuffType.REGENERATION, durationSeconds: 6 },
-      _consumeSound: '/sfx/items/bottle-drink.wav',
-      _migrationStatus: 'imageCreated',
-    },
-  },
   [ItemId.MED_KIT]: {
     id: ItemId.MED_KIT,
     category: ItemCategory.CONSUMABLE,
@@ -1094,19 +1106,6 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 1,
     metadata: { _rarity: Rarity.LEGENDARY, _equipType: EquipType.BOOTS, speedMultiplier: 1.3 },
   },
-  [ItemId.CHEM_SUIT]: {
-    id: ItemId.CHEM_SUIT,
-    category: ItemCategory.ARMOR,
-    name: 'Chem Suit',
-    description: 'A hazmat suit. Grants poison immunity and light protection.',
-    sprite: 'chem-suit',
-    droppable: true,
-    consumable: false,
-    stackable: false,
-    maxStack: 1,
-    // Bulky rubber — protective but slow. No health change, so no healthMultiplier.
-    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.VEST, damageReduction: 0.3, poisonImmunity: true, speedMultiplier: 0.8, _armorSpriteSheet: '/sprites/characters/player/armor/chem-suit/', _migrationStatus: 'imageCreated' },
-  },
   [ItemId.BODY_ARMOR]: {
     id: ItemId.BODY_ARMOR,
     category: ItemCategory.ARMOR,
@@ -1120,7 +1119,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // healthMultiplier 1.5 replaces the old `healthBoost: 50` — at the base 100 health
     // it lands on the same 150 max HP, but as a multiplier the stats page can show it.
     // Plate carrier weight costs a little speed.
-    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.VEST, damageReduction: 0.5, healthMultiplier: 1.5, speedMultiplier: 0.9, _armorSpriteSheet: '/sprites/characters/player/armor/body-armor/', _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.VEST, damageReduction: 0.5, healthMultiplier: 1.5, speedMultiplier: 0.9, _migrationStatus: 'imageCreated' },
   },
   [ItemId.GHILLIE_SUIT]: {
     id: ItemId.GHILLIE_SUIT,
@@ -1136,7 +1135,6 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     metadata: {
       _rarity: Rarity.LEGENDARY,
       _equipType: EquipType.VEST,
-      _armorSpriteSheet: '/sprites/characters/player/armor/ghillie-suit/',
       _camouflageFrom: [EnemyType.SHAMBLER],
       // Ambush bonus: striking from cover hits harder. Offers no protection at all.
       attackMultiplier: 1.25,
@@ -1153,8 +1151,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: false,
     maxStack: 1,
     // TODO-HUMAN: replace the placeholder sprite with real gas mask art.
-    // The first headgear item, and deliberately inert — it occupies the slot and nothing more,
-    // so there is no `_armorSpriteSheet` (helmets aren't drawn on the player yet) and no stat.
+    // The first headgear item, and deliberately inert — it occupies the slot and nothing more:
+    // no stat, and (like every armor) no change to the player's sprite.
     metadata: { _rarity: Rarity.RARE, _equipType: EquipType.HEADGEAR },
   },
   [ItemId.TUNA_CAN]: {
@@ -1173,7 +1171,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     id: ItemId.AMMO_556,
     category: ItemCategory.GUNS,
     name: '.556 Ammo',
-    description: 'Rifle rounds. Used by the M4A4.',
+    description: 'Rifle rounds. Fed by every rifle and the squad gun.',
     sprite: 'ammo-556',
     droppable: true,
     consumable: false,
@@ -1276,10 +1274,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   // ===========================================================================================
   // Scavenger loadout — the rest of the world's items.
   //
-  // Every entry below carries the shared 16x16 placeholder art
-  // (`items/16x16-placeholder-image-sprite.png`), reached through a per-item JSON named for the
-  // item so real art lands as a PNG swap with no registry edit. Each one is marked
-  // `// TODO-HUMAN-ADD-ART`.
+  // Each entry below reaches its art through a per-item JSON named for the item, so real art
+  // lands as a PNG swap with no registry edit. The ones still on the shared placeholder
+  // (`items/16x16-placeholder-image-sprite.png`) are marked `// TODO-HUMAN-ADD-ART`; the rest
+  // have their own PNG and carry `_migrationStatus: 'imageCreated'`.
+  // `tools/image-generation/` regenerates the remainder — see its README.
   //
   // Items whose *behaviour* isn't built yet deliberately declare **no** `_weaponType` /
   // `_throwType` / `_buff`, so nothing half-works: they are inventory objects with a
@@ -1366,8 +1365,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item.
-    metadata: { _rarity: Rarity.COMMON },
+    // TODO-HUMAN: implement this item.
+    metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
   },
   [ItemId.COMPASS]: {
     id: ItemId.COMPASS,
@@ -1449,8 +1448,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
-    metadata: { hungerRestore: 8, _consumeSound: '/sfx/items/bottle-drink.wav' },
+    metadata: { hungerRestore: 8, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.WHITE_MONSTER]: {
     id: ItemId.WHITE_MONSTER,
@@ -1462,7 +1460,6 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
     // ELECTRICITY is the speed buff (BUFF_DEFS). `_buff` holds exactly one application, so the
     // stamina half of "speed + stamina" isn't expressible yet.
     // TODO-FEATURE: let `_buff` take a list so one drink can grant ELECTRICITY *and*
@@ -1472,7 +1469,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       _rarity: Rarity.RARE,
       hungerRestore: 5,
       _buff: { type: BuffType.ELECTRICITY, durationSeconds: 20 },
-      _consumeSound: '/sfx/items/bottle-drink.wav',
+      _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.NICOTINE_POUCH]: {
@@ -1485,13 +1482,12 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
     // TODO-FEATURE: same single-`_buff` limit as White Monster — the stamina half awaits a
     // multi-buff `_buff`. Speed only for now.
     metadata: {
       _rarity: Rarity.COMMON,
       _buff: { type: BuffType.ELECTRICITY, durationSeconds: 15 },
-      _consumeSound: '/sfx/items/eat.wav',
+      _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.MEDICATION]: {
@@ -1504,12 +1500,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    // TODO-HUMAN-ADD-ART
     // A short stamina dose — the cheap, brief counterpart to the Wingbull Drink's 30s.
     metadata: {
       _rarity: Rarity.COMMON,
       _buff: { type: BuffType.STAMINA_BOOST, durationSeconds: 12 },
-      _consumeSound: '/sfx/items/bottle-drink.wav',
+      _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.MORPHINE]: {
@@ -1522,7 +1517,6 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 3,
-    // TODO-HUMAN-ADD-ART
     // A drip, not a patch-up: 6 HP/s for 10s is the same 60 health the flat heal used to give, paid
     // out over the fight instead of before it. That is what an auto-injector that 'blots out damage
     // you have no time for' should feel like — and it makes the syringe, which heals 50 at once, a
@@ -1530,7 +1524,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     metadata: {
       _rarity: Rarity.RARE,
       _buff: { type: BuffType.REGENERATION, durationSeconds: 10 },
-      _consumeSound: '/sfx/items/syringe-inject.wav',
+      _consumeSound: '/sfx/items/syringe-inject.wav', _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.SPAM_CAN]: {
@@ -1543,8 +1537,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
-    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.wav' },
+    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BEANS]: {
     id: ItemId.BEANS,
@@ -1556,8 +1549,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
-    metadata: { hungerRestore: 20, _consumeSound: '/sfx/items/eat.wav' },
+    metadata: { hungerRestore: 20, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.RICE]: {
     id: ItemId.RICE,
@@ -1569,10 +1561,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
     // The biggest restore in the game, at the cost of being a bag of dry rice: 'chewy, filling,
     // endless' is a full third of the meter.
-    metadata: { hungerRestore: 30, _consumeSound: '/sfx/items/eat.wav' },
+    metadata: { hungerRestore: 30, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
   },
   [ItemId.WHISKEY]: {
     id: ItemId.WHISKEY,
@@ -1584,17 +1575,17 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    // TODO-HUMAN-ADD-ART
     // TODO-FEATURE: drinking it should SLOW the player. Not expressible today: `_debuff`
     // afflictions only bill damage per tick (see Debuffs.ts) and there is no stat-scaling
     // debuff — a slow needs either a `multipliers` field on `DebuffDef` (mirroring `BuffDef`)
     // or a negative-multiplier buff type. A drink's token hunger restore for now, with no downside —
     // it no longer heals, because 'dulls the pain' is a promise the medical items keep instead.
-    metadata: { _rarity: Rarity.COMMON, hungerRestore: 5, _consumeSound: '/sfx/items/bottle-drink.wav' },
+    metadata: { _rarity: Rarity.COMMON, hungerRestore: 5, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
   },
 
   // --- Melee weapons -------------------------------------------------------------------------
-  // TODO-HUMAN-ADD-ART for all five. Fully functional — `makeMelee` needs nothing but numbers.
+  // TODO-HUMAN-ADD-ART for four of the five — Brass Knuckles has art. Fully functional —
+  // `makeMelee` needs nothing but numbers.
   [ItemId.SPIKED_BAT]: makeMelee(MELEE_BASE.spikedBat, ItemId.SPIKED_BAT, Rarity.RARE, { attackStat: 16, attackCooldown: 0.5 }, 'A bat with nails driven through it. Everything the aluminum one does, and it bites.'),
   [ItemId.SHOVEL]: makeMelee(MELEE_BASE.shovel, ItemId.SHOVEL, Rarity.RARE, { attackStat: 20, attackCooldown: 0.55 }, 'A steel garden spade. Long reach, and the flat of it rings off a skull.'),
   [ItemId.HATCHET]: makeMelee(MELEE_BASE.hatchet, ItemId.HATCHET, Rarity.RARE, { attackStat: 24, attackCooldown: 0.35, _critChance: 0.18, _critMultiplier: 1.9 }, 'A short camping hatchet. Quicker than the fire axe, nearly as mean.'),
@@ -1619,15 +1610,13 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
 
   // --- Firearms ------------------------------------------------------------------------------
-  // TODO-HUMAN-ADD-ART for all of them. The eight below are fully functional; the three
-  // launchers after them are inert pending their own projectile behaviour.
-  [ItemId.COLTMAN]: makeWeapon(WEAPON_BASE.coltman, ItemId.COLTMAN, Rarity.RARE, { attackStat: 28, attackCooldown: 0.45, _detectionRange: 7 }, 'A well-kept service automatic. More gun than the 9mm it shares rounds with.'),
+  // The six below are fully functional; the three launchers after them are inert pending their own
+  // projectile behaviour.
+  [ItemId.RUGER_10_22]: makeWeapon(WEAPON_BASE.ruger1022, ItemId.RUGER_10_22, Rarity.RARE, { attackStat: 24, attackCooldown: 0.25, _detectionRange: 13 }, 'A rimfire hunting rifle. The rounds are small, but it puts them where you point it, quickly.'),
+  [ItemId.M1911]: makeWeapon(WEAPON_BASE.m1911, ItemId.M1911, Rarity.RARE, { attackStat: 28, attackCooldown: 0.45, _detectionRange: 7 }, 'A well-kept service automatic. More gun than the 9mm it shares rounds with.'),
   [ItemId.REVOLVER]: makeWeapon(WEAPON_BASE.revolver, ItemId.REVOLVER, Rarity.RARE, { attackStat: 32, attackCooldown: 0.7, _detectionRange: 7 }, 'A six-shot wheel gun. Six chances, then a long reload.'),
-  [ItemId.AKS]: makeWeapon(WEAPON_BASE.aks, ItemId.AKS, Rarity.EPIC, { attackStat: 36, attackCooldown: 0.09, _detectionRange: 11 }, 'A folding-stock Kalashnikov. Rattles, sprays, and never once jams.'),
   [ItemId.AK47]: makeWeapon(WEAPON_BASE.ak47, ItemId.AK47, Rarity.EPIC, { attackStat: 38, attackCooldown: 0.11, _detectionRange: 11 }, 'The rifle that outlived its century. Heavy rounds, heavier recoil.'),
-  [ItemId.M4_CARBINE]: makeWeapon(WEAPON_BASE.m4Carbine, ItemId.M4_CARBINE, Rarity.EPIC, { attackStat: 40, attackCooldown: 0.08, _detectionRange: 12 }, 'A military carbine. Shorter than the M4A4 and hits harder per round.'),
-  [ItemId.SKS]: makeWeapon(WEAPON_BASE.sks, ItemId.SKS, Rarity.EPIC, { attackStat: 42, attackCooldown: 0.5, _detectionRange: 14 }, 'A semi-automatic surplus rifle. One deliberate shot at a time, from far away.'),
-  [ItemId.DOUBLEBARREL]: makeWeapon(WEAPON_BASE.doublebarrel, ItemId.DOUBLEBARREL, Rarity.EPIC, { attackStat: 44, attackCooldown: 0.9, _detectionRange: 6 }, 'A sawn-off double barrel. Two shells, both at once, then you had better be done.'),
+  [ItemId.M249]: makeWeapon(WEAPON_BASE.m249, ItemId.M249, Rarity.EPIC, { attackStat: 40, attackCooldown: 0.06, _detectionRange: 12 }, 'A belt-fed squad machine gun. It does not stop, so neither should you.'),
   [ItemId.MAGNUM]: makeWeapon(WEAPON_BASE.magnum, ItemId.MAGNUM, Rarity.LEGENDARY, { attackStat: 60, attackCooldown: 1.0, _detectionRange: 10 }, 'A long-barrelled magnum. Punches through a zombie and whatever stood behind it.'),
   [ItemId.ROCKET_LAUNCHER]: {
     id: ItemId.ROCKET_LAUNCHER,
@@ -1639,12 +1628,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART
     // TODO-HUMAN: implement this item — no `_weaponType`, so it is inert. It is *nearly*
     // `WeaponType.LAUNCHER` (which already lobs a throwable as ammo, see the M320), but a rocket
-    // should fly flat and detonate on contact rather than arc and fuse, so it needs a rocket
-    // ammo item plus a new `ThrowType` in ThrowableSystem.
-    metadata: { _rarity: Rarity.LEGENDARY },
+    // should fly flat and detonate on contact rather than arc and fuse, so it still needs a new
+    // `ThrowType` in ThrowableSystem. Its ammo already exists: `_ammoType: ItemId.AMMO_ROCKET`.
+    metadata: { _rarity: Rarity.LEGENDARY, _migrationStatus: 'imageCreated' },
   },
   [ItemId.FLAMETHROWER]: {
     id: ItemId.FLAMETHROWER,
@@ -1656,11 +1644,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART
     // TODO-HUMAN: implement this item — no `_weaponType`, so it is inert. Needs a sustained cone
     // that lays down the molotov's fire zone while held, and a fuel drain; the BURN debuff and
     // the fire zone already exist, the continuous-fire weapon shape does not.
-    metadata: { _rarity: Rarity.EPIC },
+    metadata: { _rarity: Rarity.EPIC, _migrationStatus: 'imageCreated' },
   },
   [ItemId.FLARE_GUN]: {
     id: ItemId.FLARE_GUN,
@@ -1672,11 +1659,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART
     // TODO-HUMAN: implement this item — it should shoot ItemId.FLARE, so once the flare itself
     // is a throwable this becomes `WeaponType.LAUNCHER` with `_ammoType: ItemId.FLARE` and a
     // flight override, exactly as the M320 does for grenades. Inert until then.
-    metadata: { _rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
   },
 
   // --- Throwables ----------------------------------------------------------------------------
@@ -1690,7 +1676,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
+    // This one item is also the Flare Gun's ammo — thrown by hand, or fired further by the gun.
+    // Deliberately not a second cartridge item: there is one flare, and the gun is a way to
+    // deliver it. See the Flare Gun's TODO.
     // TODO-FEATURE: throwable, add throwable functionality for flare item. No `_weaponType` /
     // `_throwType` yet on purpose — a flare is not a grenade: it should land, stick, and burn for
     // a while, lighting the area and (ideally) drawing enemies to it. Closest existing shape is
@@ -1745,11 +1733,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
 
   // --- Headgear ------------------------------------------------------------------------------
-  // Every helmet below is HEADGEAR beside the Gas Mask. Helmets are not drawn on the player yet,
-  // so none declares an `_armorSpriteSheet` (PlayerSystem falls back to the default sheets).
+  // Every helmet below is HEADGEAR beside the Gas Mask. No armor is drawn on the player — the
+  // player has one sprite set whatever is equipped, see PLAYER_SPRITE_SHEET in PlayerSystem.ts.
   // `damageReduction` is DECLARED BUT NOT YET IMPLEMENTED engine-wide — see its docblock; these
-  // values state the intent alongside the chem suit's and body armor's.
-  // TODO-HUMAN-ADD-ART for all seven.
+  // values state the intent alongside body armor's.
   [ItemId.KEVLAR_HELMET]: {
     id: ItemId.KEVLAR_HELMET,
     category: ItemCategory.ARMOR,
@@ -1760,7 +1747,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.EPIC, _equipType: EquipType.HEADGEAR, damageReduction: 0.25 },
+    metadata: { _rarity: Rarity.EPIC, _equipType: EquipType.HEADGEAR, damageReduction: 0.25, _migrationStatus: 'imageCreated' },
   },
   [ItemId.MOTORCYCLE_HELMET]: {
     id: ItemId.MOTORCYCLE_HELMET,
@@ -1772,7 +1759,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.HEADGEAR, damageReduction: 0.2 },
+    metadata: { _rarity: Rarity.RARE, _equipType: EquipType.HEADGEAR, damageReduction: 0.2, _migrationStatus: 'imageCreated' },
   },
   [ItemId.HARD_HAT]: {
     id: ItemId.HARD_HAT,
@@ -1784,7 +1771,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR, damageReduction: 0.1 },
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR, damageReduction: 0.1, _migrationStatus: 'imageCreated' },
   },
   [ItemId.BICYCLE_HELMET]: {
     id: ItemId.BICYCLE_HELMET,
@@ -1796,7 +1783,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR, damageReduction: 0.05 },
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR, damageReduction: 0.05, _migrationStatus: 'imageCreated' },
   },
   [ItemId.SKI_MASK]: {
     id: ItemId.SKI_MASK,
@@ -1809,7 +1796,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: false,
     maxStack: 1,
     // No protection at all — it fills the slot, like the Gas Mask.
-    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR },
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR, _migrationStatus: 'imageCreated' },
   },
   [ItemId.BEANIE]: {
     id: ItemId.BEANIE,
@@ -1821,7 +1808,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR },
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.HEADGEAR, _migrationStatus: 'imageCreated' },
   },
 
   // --- Armor ---------------------------------------------------------------------------------
@@ -1835,9 +1822,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART: no `_armorSpriteSheet` either — there are no player sheets for it yet,
-    // so the player wears the default art. The lightest vest: a little protection, no speed cost.
-    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.VEST, damageReduction: 0.15 },
+    // The lightest vest: a little protection, no speed cost.
+    metadata: { _rarity: Rarity.COMMON, _equipType: EquipType.VEST, damageReduction: 0.15, _migrationStatus: 'imageCreated' },
   },
 };
 

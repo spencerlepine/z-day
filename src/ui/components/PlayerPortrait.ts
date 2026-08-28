@@ -1,31 +1,22 @@
 /**
- * Player portrait resolution — the one place that maps equipped armor to a portrait image.
+ * Player portrait paths — the one place the player's face and full-body figure are named.
  *
- * Shared by `InventoryOverlay` (the player tab's full-body figure) and `StatHUD` (the HUD's
- * portrait square), because both have to answer the same question and a second copy of the
- * table would drift the moment a new suit ships.
+ * Shared by `InventoryOverlay` (the player tab's full-body figure), `StatHUD` (the HUD's
+ * portrait square) and `DialogOverlay` (the speaker portrait), because all three answer the
+ * same question and a second copy of the path would drift.
+ *
+ * There is deliberately **one** portrait, regardless of equipped armor. Armor used to swap it
+ * (a per-suit portrait keyed off `equippedArmor`), which meant hand-drawing a new figure for
+ * every suit that ships — unmaintainable. If armor should show on the portrait again, the
+ * intended shape is a small overlay drawn on top of this base image rather than a table of
+ * whole replacement portraits.
  *
  * A boss portrait is *not* in here: `StatHUD` takes its portrait path as a parameter, so an
- * enemy variant passes its own sprite rather than extending this map.
+ * enemy variant passes its own sprite rather than reaching for these.
  */
-import { ItemId } from '../../entities/items/ItemRegistry';
 
-/** Full-body portraits keyed by equipped armor; anything absent falls back to the default. */
-const PORTRAIT_SPRITES: Record<string, string> = {
-  [ItemId.BODY_ARMOR]: '/sprites/characters/player/portraits/body-armor.png',
-  [ItemId.CHEM_SUIT]: '/sprites/characters/player/portraits/chem-suit.png',
-  [ItemId.GHILLIE_SUIT]: '/sprites/characters/player/portraits/ghillie-suit.png',
-};
+/** The head-and-shoulders portrait (HUD stat card, dialog speaker). */
+export const PLAYER_PORTRAIT = '/sprites/characters/player/portrait.png';
 
-/** The unarmored figure. */
-export const DEFAULT_PORTRAIT_SPRITE = '/sprites/characters/player/portraits/default.png';
-
-/**
- * Portrait path for the given equipped-armor item id.
- *
- * Deliberately takes the id rather than reading `gameStore` itself: callers already hold a
- * store snapshot for the frame, and a second read here could disagree with it.
- */
-export function portraitForArmor(equippedArmor: string | null | undefined): string {
-  return (equippedArmor && PORTRAIT_SPRITES[equippedArmor]) ?? DEFAULT_PORTRAIT_SPRITE;
-}
+/** The full-body standing figure (inventory player tab). */
+export const PLAYER_STANDING_PORTRAIT = 'sprites/characters/player/standing-portrait.png';

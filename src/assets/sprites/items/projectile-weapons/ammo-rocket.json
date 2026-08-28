@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/projectile-weapons/ammo-rocket.png",
+  "size": {
+    "w": 64,
+    "h": 64
+  },
+  "frames": {
+    "ammo-rocket": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    }
+  }
+}

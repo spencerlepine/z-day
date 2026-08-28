@@ -1,8 +1,10 @@
 ## Play-Testing Bugs
 
+-
 
 ## Ideas
 
+- Feature: mountable stationary weapon (e.g. 50cal), can rotate and shot, weapon can overheat to avoid over-use
 - Feature: flare gun, + zombies chase a flare (shoot or throw)
 - Feature: light gas/propane with lighter+matches
 - Feature: rotate place-able items (Q/E keys)
@@ -13,7 +15,6 @@
 - Weapon: Rocket Launcher
 - Weapon: Flamethrower
 - Weapon: Tear gas (cloud of gas), poision effect de-buff
-- Feature: mountable stationary weapon (e.g. 50cal), can rotate and shot, weapon can overheat to avoid over-use
 - UI Improvement: add VFX (combat, movement, dash, smashes, breaking items)
 - UI Improvement: VFC for Liquid, bubbling water/mud volcano
 - Feature: repairing items with material (radar/radio), like minor crafting?
@@ -21,8 +22,9 @@
 - Feature: Shader for 1px white pixel outline? Instead of manually drawing them
 - Feature: UI page for Achievements/Stats
 - Feature: UI page for monster pokédex
-- UI Improvement: Full-screen Popup when we pickup up a legendary weapon? Slides in from the right, pow bang style
-- Feature: Rain weather
+- Feature: weather, rain/fog
+- Feature: in-game weapon sprite (with small animations like flash vfx)
+- Feature: in-game armor sprite, rendered on top of current player sprite
 
 ## Game Content
 

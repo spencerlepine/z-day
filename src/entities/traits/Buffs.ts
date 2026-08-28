@@ -59,8 +59,7 @@ export enum BuffType {
    * The first *defensive* buff, and the reason `BuffDef.resistances` exists. It is what lets a
    * boss that fights in its own filth (a sewer dweller with a poison attack) be immune to the
    * thing it throws, by carrying the same tube the player can drink. Armor could grant the same
-   * resistance later — the chem suit already declares an unimplemented `poisonImmunity` — but
-   * that belongs on the gear path, not here.
+   * resistance later, but that belongs on the gear path, not here.
    */
   POISON_RESIST = 'poisonResist',
   /** Charged reflexes — faster movement. */

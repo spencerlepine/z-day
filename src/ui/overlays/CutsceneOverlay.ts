@@ -92,6 +92,7 @@ export class CutsceneOverlay extends StoryOverlay<CutsceneSlide> {
     if (slide.fgImage) {
       const fgSrc = resolveAssetPath(slide.fgImage);
       this.fgEl.style.display = 'block';
+      this.fgEl.classList.toggle('cutscene-fg--item', slide.fgIsItemSprite === true);
       if (this.fgEl.getAttribute('src') !== fgSrc) {
         this.fgEl.src = fgSrc;
         restartAnimation(this.fgEl, 'cutscene-fg--drift');
@@ -164,6 +165,43 @@ function injectCutsceneStyles() {
       transform: scale(1.06);
     }
     .cutscene-fg { object-fit: contain; }
+
+    /*
+     * An item sprite held up big in the middle of the burst, rather than a full-bleed plate.
+     *
+     * Sized in vmin and centred with a translate rather than by four insets: an absolutely
+     * positioned *replaced* element resolves width:auto to its INTRINSIC width, so an inset
+     * box leaves a 16px sprite at 16px however wide the box is. An explicit size is the only
+     * thing that scales it up.
+     *
+     * image-rendering:pixelated is what makes the blow-up legal at all — a 16x16 sprite at 55vmin
+     * is a ~40x upscale, and with smoothing it is mush. This is the one place in the UI that opts
+     * out of antialiasing, which is why the flag is on this modifier and not on .cutscene-fg.
+     */
+    .cutscene-fg--item {
+      inset: auto;
+      left: 50%;
+      top: 44%;
+      width: 55vmin;
+      height: 55vmin;
+      image-rendering: pixelated;
+      transform: translate(-50%, -50%);
+    }
+
+    /*
+     * The item's own drift: it rises a little and settles, instead of sliding sideways like a
+     * story plate. Its own keyframes because the centring translate has to be carried through
+     * every frame — the shared --drift ones would overwrite it and throw the sprite
+     * off-centre. Two classes, so this wins over .cutscene-fg--drift on specificity.
+     */
+    .cutscene-fg--item.cutscene-fg--drift {
+      animation: cutscene-item-rise 2200ms ease-out both;
+    }
+
+    @keyframes cutscene-item-rise {
+      from { transform: translate(-50%, -44%) scale(0.92); }
+      to   { transform: translate(-50%, -50%) scale(1); }
+    }
 
     /* Slow, short, and it stops — a drift, not a pan. Opposite directions give the parallax. */
     .cutscene-bg--drift { animation: cutscene-drift-left 2200ms ease-out both; }

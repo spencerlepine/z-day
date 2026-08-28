@@ -4,8 +4,7 @@ import { resolveAssetPath } from '../../utils/assetPath';
 import { UILayer } from '../Layers';
 import { StoryOverlay } from './StoryOverlay';
 import { CHARACTERS, PortraitSide, type CharacterId, type DialogLine, type DialogSceneDef } from '../../entities/world/StoryScenes';
-import { portraitForArmor } from '../components/PlayerPortrait';
-import { gameStore } from '../../state/gameStore';
+import { PLAYER_PORTRAIT } from '../components/PlayerPortrait';
 
 /**
  * DialogOverlay — the dialog box overlay, shared by signs and authored conversations.
@@ -105,11 +104,9 @@ export class DialogOverlay extends StoryOverlay<DialogFrame> {
     const character = CHARACTERS[frame.speaker];
     this.overlay.classList.remove('dialog-overlay--no-speaker');
     this.nameEl.textContent = character.name;
-    // A null portrait means "resolve at runtime" — the player's depends on equipped armor, and
-    // this is the same table the inventory and stat card read, so the suit on screen matches.
-    this.portrait.src = resolveAssetPath(
-      character.portrait ?? portraitForArmor(gameStore.getState().equippedArmor),
-    );
+    // A null portrait means "it's the player" — one portrait, whatever they are wearing, and
+    // the same constant the inventory and stat card read.
+    this.portrait.src = resolveAssetPath(character.portrait ?? PLAYER_PORTRAIT);
 
     const fromRight = character.side === PortraitSide.RIGHT;
     this.overlay.classList.toggle('dialog-overlay--right', fromRight);

@@ -93,7 +93,7 @@ import {
 import { AnchoredTooltip } from '../components/ItemTooltip';
 import { globalKeyHint, HintSource } from '../KeyHints';
 import { showWarningPopup } from '../components/Popups';
-import { portraitForArmor } from '../components/PlayerPortrait';
+import { PLAYER_STANDING_PORTRAIT } from '../components/PlayerPortrait';
 import { UILayer } from '../Layers';
 import {
   injectSharedUIStyles,
@@ -260,10 +260,11 @@ const SCROLLBAR_WIDTH_PX = 6;
 const SECTION_GAP_PX = 6;
 
 /**
- * Extra air above the player section, on top of the frame's own gap (px). The grid recess and the
- * slot rows are different kinds of thing; without this they read as one continuous matrix.
+ * Air between the inventory tab's two frames (px). The grid and the gear rows are different kinds
+ * of thing, so they get a bordered box each and this gap between them rather than sharing one
+ * surface — which read as a single continuous matrix.
  */
-const PLAYER_SECTION_TOP_MARGIN_PX = 8;
+const FRAME_SPLIT_GAP_PX = 6;
 
 /** Outer width of the grid recess. */
 const GRID_PANEL_WIDTH_PX =
@@ -278,10 +279,8 @@ const SMALL_PORTRAIT_HEIGHT_PX = CELL_SIZE_PX * 2 + CELL_GAP_PX;
 const SMALL_PORTRAIT_WIDTH_PX = Math.round(SMALL_PORTRAIT_HEIGHT_PX / 2);
 
 /**
- * The frame's inner size, fixed rather than derived per tab. Both tabs render into the same box
- * so the overlay can't jump sideways or taller when the tab changes — a portrait sized to its
- * own content used to do exactly that. The inventory tab is the taller of the two, so its
- * content sets the height and the player tab's stat list scrolls inside it.
+ * Every frame's inner width, fixed rather than derived per tab, so the overlay can't jump
+ * sideways when the tab changes — a portrait sized to its own content used to do exactly that.
  *
  * The width is the *wider* of the inventory tab's two rows — the grid plus its scrollbar, or the
  * portrait plus the weapon slot bar — because which one wins depends on `GRID_COLS` against
@@ -293,11 +292,31 @@ const FRAME_WIDTH_PX = Math.max(
   // The player section is indented to line its slots up with the grid cells — see its margin-left.
   GRID_PANEL_CHROME_PX + SLOT_BAR_WIDTH_PX + SECTION_GAP_PX + SMALL_PORTRAIT_WIDTH_PX,
 );
-const FRAME_HEIGHT_PX = GRID_PANEL_HEIGHT_PX + SECTION_GAP_PX
-  + PLAYER_SECTION_TOP_MARGIN_PX + SMALL_PORTRAIT_HEIGHT_PX;
+
+/** A frame's own vertical chrome: its padding on both edges plus its 2px border on both. */
+const FRAME_CHROME_HEIGHT_PX = SECTION_GAP_PX * 2 + 4;
+
+/**
+ * The inventory tab's total height across both of its frames — the grid box, the gap, and the
+ * gear box. It is the taller tab, so this is what the player tab pads itself out to; see
+ * `.inv-frame--player`'s margin-bottom.
+ */
+const INVENTORY_TAB_HEIGHT_PX =
+  GRID_PANEL_HEIGHT_PX + FRAME_CHROME_HEIGHT_PX
+  + FRAME_SPLIT_GAP_PX
+  + SMALL_PORTRAIT_HEIGHT_PX + FRAME_CHROME_HEIGHT_PX;
 
 /** Fraction of the frame's width the player tab's portrait column takes. */
 const PLAYER_TAB_PORTRAIT_PCT = 33;
+
+/**
+ * The player tab's frame is shorter than the inventory tab's, and it is the *portrait* that sets
+ * the height: the standing figure is 1:2, so a frame as tall as the item grid left a band of dead
+ * air above and below it. The tab strip and the frame's top edge don't move — only the bottom
+ * edge comes up — so switching tabs still can't shift anything the cursor is aiming at.
+ */
+const PLAYER_FRAME_HEIGHT_PX =
+  Math.round((FRAME_WIDTH_PX * PLAYER_TAB_PORTRAIT_PCT) / 100) * 2;
 
 /**
  * How long the item tooltip stays up on one cell before fading out (ms). It is a reminder, not a
@@ -573,6 +592,104 @@ export class InventoryOverlay {
     this.region = region;
     if (region === CursorRegion.GRID) this.cursorRow = gridRow;
     this.setRegionCol(Math.min(col, this.regionCols() - 1));
+  }
+
+  /*
+   * ═══ The grid cursor only lands on cells that hold something ═══
+   *
+   * An empty cell offers no action — confirm is swallowed and the hint strip drops its Select line
+   * — so walking the cursor through the spare room a backpack bought was pressing arrow keys to
+   * inspect nothing. The empty boxes are still *drawn* (that is how the player sees the room they
+   * have), just greyed out and unreachable, which is what `inv-cell--inactive` says.
+   *
+   * The whole rule is expressed as "which flat cell indices are occupied", derived per press from
+   * `gridCells` rather than tracked — so taking an item out of a chest or unequipping a rifle
+   * reactivates its cell with no bookkeeping, and consuming the last of a stack retires one.
+   *
+   * The one deliberate exception is a grid with *nothing* in it: the cursor rests on cell 0 anyway
+   * rather than being locked out of the region entirely, because a cursor with nowhere legal to be
+   * is worse than one sitting on an inert cell.
+   */
+
+  /** The drawn grid cells that hold something, as flat cell indices in drawn order. */
+  private occupiedCellIndices(): number[] {
+    const cells = this.gridCells(gameStore.getState());
+    const indices: number[] = [];
+    cells.forEach((cell, i) => { if (cell.slot) indices.push(i); });
+    return indices;
+  }
+
+  /**
+   * The first row at or beyond `fromRow` in `dir`'s direction that has an occupied cell, or -1 if
+   * there is none — which is the signal to leave the grid region entirely.
+   */
+  private findRowWithItems(fromRow: number, dir: 1 | -1): number {
+    const occupied = this.occupiedCellIndices();
+    if (occupied.length === 0) return -1;
+    const lastRow = this.getTotalRows() - 1;
+    for (let row = fromRow; row >= 0 && row <= lastRow; row += dir) {
+      if (occupied.some((i) => Math.floor(i / GRID_COLS) === row)) return row;
+    }
+    return -1;
+  }
+
+  /** The occupied column in `row` closest to `col` — the column the cursor keeps across a step. */
+  private nearestOccupiedCol(row: number, col: number): number {
+    const cols = this.occupiedCellIndices()
+      .filter((i) => Math.floor(i / GRID_COLS) === row)
+      .map((i) => i % GRID_COLS);
+    if (cols.length === 0) return 0;
+    return cols.reduce((best, c) => (Math.abs(c - col) < Math.abs(best - col) ? c : best), cols[0]);
+  }
+
+  /**
+   * Moves the cursor into the grid, entering from `fromRow` and searching in `dir` for a row with
+   * something in it — so walking up out of the weapon bar lands on the *last* row that has items
+   * rather than on the empty tail below them.
+   */
+  private enterGrid(fromRow: number, dir: 1 | -1) {
+    const col = this.regionCol();
+    this.region = CursorRegion.GRID;
+    const row = this.findRowWithItems(fromRow, dir);
+    this.cursorRow = row === -1 ? 0 : row;
+    this.cursorCol = row === -1 ? 0 : this.nearestOccupiedCol(row, col);
+  }
+
+  /**
+   * LEFT/RIGHT within the grid: one step through the occupied cells in drawn order, wrapping. It
+   * walks the flat order rather than staying inside the row, because a row can be entirely empty
+   * and a cursor that refused to leave its row would then have nowhere to go.
+   */
+  private stepGridCell(delta: 1 | -1) {
+    const occupied = this.occupiedCellIndices();
+    if (occupied.length === 0) return;
+    const current = this.cursorCellIndex();
+    // Not `indexOf`: the cursor can be sitting on an emptied cell this frame, so step from the
+    // nearest occupied one instead of failing to find itself.
+    let at = occupied.findIndex((i) => i >= current);
+    if (at === -1) at = occupied.length - 1;
+    else if (occupied[at] !== current && delta < 0) at -= 1;
+    const next = occupied[(at + delta + occupied.length) % occupied.length];
+    this.cursorRow = Math.floor(next / GRID_COLS);
+    this.cursorCol = next % GRID_COLS;
+  }
+
+  /**
+   * Pulls the cursor off an empty cell onto the nearest occupied one. Called before the grid reads
+   * its keys, so any *state* change that emptied the cell — a consume, a drop, an equip, a
+   * capacity shrink — is corrected without every one of those paths knowing about the cursor.
+   */
+  private snapGridCursorToOccupied() {
+    if (this.region !== CursorRegion.GRID) return;
+    const occupied = this.occupiedCellIndices();
+    if (occupied.length === 0 || occupied.includes(this.cursorCellIndex())) return;
+    const current = this.cursorCellIndex();
+    const nearest = occupied.reduce(
+      (best, i) => (Math.abs(i - current) < Math.abs(best - current) ? i : best),
+      occupied[0],
+    );
+    this.cursorRow = Math.floor(nearest / GRID_COLS);
+    this.cursorCol = nearest % GRID_COLS;
   }
 
   /** The item the cursor is on, wherever it is, or null for a cell that reads as empty. */
@@ -874,6 +991,9 @@ export class InventoryOverlay {
    * whatever it is on, and `W` sorts.
    */
   private updateGrid() {
+    // Before the keys are read: whatever emptied the cell under the cursor last frame doesn't have
+    // to know the cursor exists. See snapGridCursorToOccupied.
+    this.snapGridCursorToOccupied();
     const prevRegion = this.region;
     const prevCol = this.regionCol();
     const prevRow = this.cursorRow;
@@ -888,11 +1008,15 @@ export class InventoryOverlay {
     if (this.input.justPressed(Action.DOWN)) this.stepRegion(1, totalRows);
 
     const cols = this.regionCols();
+    // In the grid a step is one *occupied* cell, not one column — see stepGridCell. The slot rows
+    // still wrap by column, because every one of their slots is always selectable.
     if (this.input.justPressed(Action.LEFT)) {
-      this.setRegionCol((this.regionCol() - 1 + cols) % cols);
+      if (this.region === CursorRegion.GRID) this.stepGridCell(-1);
+      else this.setRegionCol((this.regionCol() - 1 + cols) % cols);
     }
     if (this.input.justPressed(Action.RIGHT)) {
-      this.setRegionCol((this.regionCol() + 1) % cols);
+      if (this.region === CursorRegion.GRID) this.stepGridCell(1);
+      else this.setRegionCol((this.regionCol() + 1) % cols);
     }
 
     if (this.region === CursorRegion.GRID) {
@@ -947,12 +1071,19 @@ export class InventoryOverlay {
   private stepRegion(delta: number, totalRows: number) {
     if (delta < 0) {
       switch (this.region) {
-        case CursorRegion.GRID:
-          if (this.cursorRow > 0) this.cursorRow--;
-          else this.enterRegion(CursorRegion.SLOT_BAR);
+        case CursorRegion.GRID: {
+          // Rows with nothing in them are skipped rather than stepped through, and running out of
+          // occupied rows is what carries the cursor out of the grid — see findRowWithItems.
+          const row = this.findRowWithItems(this.cursorRow - 1, -1);
+          if (row === -1) this.enterRegion(CursorRegion.SLOT_BAR);
+          else {
+            this.cursorCol = this.nearestOccupiedCol(row, this.cursorCol);
+            this.cursorRow = row;
+          }
           return;
+        }
         case CursorRegion.ARMOR:
-          this.enterRegion(CursorRegion.GRID, totalRows - 1);
+          this.enterGrid(totalRows - 1, -1);
           return;
         case CursorRegion.SLOT_BAR:
           this.enterRegion(CursorRegion.ARMOR);
@@ -960,15 +1091,20 @@ export class InventoryOverlay {
       }
     }
     switch (this.region) {
-      case CursorRegion.GRID:
-        if (this.cursorRow < totalRows - 1) this.cursorRow++;
-        else this.enterRegion(CursorRegion.ARMOR);
+      case CursorRegion.GRID: {
+        const row = this.findRowWithItems(this.cursorRow + 1, 1);
+        if (row === -1) this.enterRegion(CursorRegion.ARMOR);
+        else {
+          this.cursorCol = this.nearestOccupiedCol(row, this.cursorCol);
+          this.cursorRow = row;
+        }
         return;
+      }
       case CursorRegion.ARMOR:
         this.enterRegion(CursorRegion.SLOT_BAR);
         return;
       case CursorRegion.SLOT_BAR:
-        this.enterRegion(CursorRegion.GRID, 0);
+        this.enterGrid(0, 1);
         return;
     }
   }
@@ -1248,7 +1384,7 @@ export class InventoryOverlay {
    */
   private renderPlayerTab() {
     const state = gameStore.getState();
-    const portrait = portraitForArmor(state.equippedArmor);
+    const portrait = PLAYER_STANDING_PORTRAIT;
 
     const healthPct = state.maxHealth > 0 ? (state.health / state.maxHealth) * 100 : 0;
     const healthBoost =
@@ -1402,13 +1538,16 @@ export class InventoryOverlay {
     this.overlay.innerHTML = `
       <div class="inv-content">
         ${this.renderTabBar()}
-        <div class="inv-frame">
+        <div class="inv-frame inv-frame--grid">
           <div class="inv-grid-section">
             ${this.gridHtml(state)}
             ${this.scrollbarHtml(totalRows)}
+            ${this.capacityHtml(state)}
           </div>
+        </div>
+        <div class="inv-frame inv-frame--gear">
           <div class="inv-player-section">
-            <img class="inv-portrait-small" src="${portraitForArmor(state.equippedArmor)}" alt="player" />
+            <img class="inv-portrait-small" src="${PLAYER_STANDING_PORTRAIT}" alt="player" />
             ${this.armorRowHtml(state)}
             ${this.weaponRowHtml(state)}
           </div>
@@ -1464,10 +1603,30 @@ export class InventoryOverlay {
         html += itemCellHtml(cells[idx].slot, {
           cursor: isCursor,
           dimmed: !isCursor && this.mode !== InventoryMode.DEFAULT,
+          // Free room the cursor deliberately can't reach — still drawn, so the player can see the
+          // space they have. See the block above `occupiedCellIndices`.
+          className: cells[idx].slot ? '' : 'inv-cell--inactive',
         });
       }
     }
     return html + '</div></div>';
+  }
+
+  /**
+   * `18/24` over the grid's bottom-right corner — how full the pack is.
+   *
+   * It exists because the cursor no longer walks the empty tail of the grid, so scrolling to the
+   * bottom to count the spare boxes is no longer how the player learns their capacity.
+   *
+   * Counted off the **store**, not off the drawn cells: equipping moves nothing, so a worn suit is
+   * still filling one of the pack's slots even though it is drawn in its gear slot rather than in
+   * the grid. Deriving it from the grid instead shrank *both* numbers by whatever was equipped and
+   * reported a capacity the backpack never had.
+   */
+  private capacityHtml(state: ReturnType<typeof gameStore.getState>): string {
+    const capacity = state.getInventoryCapacity();
+    const used = state.inventory.slice(0, capacity).filter(Boolean).length;
+    return `<div class="inv-capacity">${used}/${capacity}</div>`;
   }
 
   /**
@@ -1668,14 +1827,15 @@ export class InventoryOverlay {
         gap: 0;
       }
       /*
-       * The one bordered rectangle both tabs render into. It owns the background and the
-       * border; everything inside floats on it with no surface of its own. Its size is fixed
-       * (see FRAME_WIDTH_PX) so the overlay can't resize when the tab changes.
+       * A bordered rectangle a tab renders into. It owns the background and the border;
+       * everything inside floats on it with no surface of its own. Its width is fixed (see
+       * FRAME_WIDTH_PX) so the overlay can't resize when the tab changes, and each variant
+       * below states its own height — the inventory tab is TWO of these stacked, the player
+       * tab one.
        */
       .inv-frame {
         box-sizing: content-box;
         width: ${FRAME_WIDTH_PX}px;
-        height: ${FRAME_HEIGHT_PX}px;
         display: flex;
         flex-direction: column;
         /* flex-start, not center: the armor row and the slot bar have to line up with the grid's
@@ -1689,17 +1849,71 @@ export class InventoryOverlay {
           inset 0 0 0 1px var(--ui-border),
           inset 0 1px 0 var(--ui-border-light);
       }
-      /* The player tab is two columns instead of stacked rows. */
+      /*
+       * The inventory tab's two frames: the grid box, then the gear box below it. Two surfaces
+       * rather than one is what keeps "what I am carrying" and "what I have on" from reading as
+       * one continuous matrix of cells. Only the first sits under the tab strip, so only it
+       * suppresses the gap the strip would otherwise leave.
+       */
+      .inv-frame--grid {
+        height: ${GRID_PANEL_HEIGHT_PX}px;
+      }
+      .inv-frame--gear {
+        height: ${SMALL_PORTRAIT_HEIGHT_PX}px;
+        margin-top: ${FRAME_SPLIT_GAP_PX}px;
+      }
+      /* The player tab is two columns instead of stacked rows, and shorter — see
+         PLAYER_FRAME_HEIGHT_PX. */
       .inv-frame--player {
         flex-direction: row;
         align-items: stretch;
+        height: ${PLAYER_FRAME_HEIGHT_PX}px;
+        /*
+         * The overlay centers its content vertically, so a shorter tab would otherwise drift *up*
+         * and drag the tab strip with it. This reserves the height the player tab gives up against
+         * the inventory tab's two frames as empty space below, keeping the content box the same
+         * size on both — so the tabs and the top edge hold still and only the bottom edge moves.
+         */
+        margin-bottom: ${INVENTORY_TAB_HEIGHT_PX - (PLAYER_FRAME_HEIGHT_PX + FRAME_CHROME_HEIGHT_PX)}px;
       }
-      /* Grid plus its scrollbar, side by side. */
+      /* Grid plus its scrollbar, side by side. Relative so the capacity readout can hang over the
+         grid's bottom-right corner. */
       .inv-grid-section {
+        position: relative;
         display: flex;
         flex-direction: row;
         align-items: stretch;
         gap: ${SECTION_GAP_PX}px;
+      }
+      /*
+       * Free room the cursor can't reach: still a visible slot box, just recessed and drained of
+       * contrast, so it reads as "space you have" rather than "something you can act on".
+       */
+      .inv-cell--inactive {
+        opacity: 0.45;
+        filter: saturate(0.4);
+      }
+      /*
+       * How full the pack is, sitting *over* the grid's bottom-right corner and reaching across the
+       * scrollbar — it labels the whole grid rather than belonging to any one cell, and the corner
+       * is the one place no cell's contents are ever hidden by it.
+       *
+       * The negative offsets hang it past the frame's own padding and border (8px of each edge), so
+       * it straddles the bottom-right corner rather than sitting inside it — a badge pinned *on*
+       * the box reads as a label for the panel, where the same chip tucked inside reads as one more
+       * thing in the grid.
+       */
+      .inv-capacity {
+        position: absolute;
+        right: -8px;
+        bottom: -20px;
+        padding: 1px 4px;
+        font-size: 10px;
+        letter-spacing: 1px;
+        color: var(--ui-text-accent);
+        background: var(--ui-panel-dark);
+        border: 1px solid var(--ui-border-dark);
+        pointer-events: none;
       }
       /*
        * Portrait beside two rows of slots, the portrait spanning both — one 1:2 figure rather
@@ -1714,9 +1928,6 @@ export class InventoryOverlay {
         grid-template-rows: ${CELL_SIZE_PX}px ${CELL_SIZE_PX}px;
         column-gap: ${SECTION_GAP_PX}px;
         row-gap: ${CELL_GAP_PX}px;
-        /* On top of the frame's own gap: the grid recess and the slot rows are different kinds of
-           thing, and without the extra air they read as one continuous matrix. */
-        margin-top: ${PLAYER_SECTION_TOP_MARGIN_PX}px;
         /*
          * Indented by the grid recess's own border + padding, so the slot boxes line up with the
          * grid *cells* rather than with the panel that contains them — the cells are what the eye
@@ -1898,7 +2109,7 @@ export class InventoryOverlay {
       }
       .inv-portrait-large {
         max-width: 100%;
-        max-height: 92%;
+        max-height: 100%;
         image-rendering: pixelated;
       }
       /* Relative so the scroll marks hang in its bottom-right corner. */

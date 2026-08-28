@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/projectile-weapons/ak47.png",
+  "size": {
+    "w": 1024,
+    "h": 1024
+  },
+  "frames": {
+    "ak47": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024
+    }
+  }
+}

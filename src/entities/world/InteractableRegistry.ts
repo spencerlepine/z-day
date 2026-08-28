@@ -360,7 +360,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
       { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
       { itemId: ItemId.BANDAGE, chance: 0.6, minQuantity: 1, maxQuantity: 3 },
-      { itemId: ItemId.PISTOL, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.GLOCK, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
     ],
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-box-closed',
@@ -383,6 +383,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BREAD, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.POTATO, chance: 0.5, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
+      { itemId: ItemId.AMMO_22LR, chance: 0.5, minQuantity: 10, maxQuantity: 20 },
     ],
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-barrel-closed',
@@ -406,6 +407,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 5, maxQuantity: 15 },
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_12G, chance: 0.3, minQuantity: 2, maxQuantity: 8 },
+      { itemId: ItemId.AMMO_44MAG, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
     ],
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-barrel-closed',
@@ -429,6 +431,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.POTATO, chance: 0.4, minQuantity: 1, maxQuantity: 1 },
       { itemId: ItemId.BANDAGE, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
       { itemId: ItemId.AMMO_9MM, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
+      { itemId: ItemId.AMMO_22LR, chance: 0.4, minQuantity: 8, maxQuantity: 16 },
     ],
     sprites: {
       [MapObjectState.INTACT]: 'grayscale-box-closed',
@@ -452,6 +455,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 25 },
       { itemId: ItemId.AMMO_12G, chance: 0.5, minQuantity: 4, maxQuantity: 10 },
       { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.AMMO_44MAG, chance: 0.4, minQuantity: 5, maxQuantity: 12 },
       { itemId: ItemId.SHOTGUN, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
     sprites: {

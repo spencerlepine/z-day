@@ -66,6 +66,19 @@ const THROW_SPREAD_DEGREES = 60;
 /** Arc (degrees) that an un-aimed shot is randomly deflected within, around the player's facing. */
 const BLIND_FIRE_SPREAD_DEGREES = 60;
 
+/**
+ * Arc (radians) an auto-aimed shot is randomly deflected within, around the exact angle to
+ * the target — so a snapped shot is close to perfect but never literally perfect.
+ */
+const AIM_SPREAD_RADIANS = 0.15;
+
+/**
+ * How much wider both firing cones get while the player is sprinting. One knob for the
+ * aimed and blind-fire cases alike, so "shooting on the run is worse" is a single number:
+ * raise it to push the player harder toward standing still before firing.
+ */
+const SPRINT_SPREAD_MULTIPLIER = 4;
+
 /** Seconds the debug hitscan ray stays visible before fading out. */
 const DEBUG_RAY_FADE_DURATION = 0.15;
 
@@ -758,18 +771,21 @@ export class CombatSystem {
   private getFireDirection(playerCX: number, playerCY: number, detectionRadius: number = DEFAULT_DETECTION_RADIUS): { x: number; y: number } {
     const closestTarget = this.getClosestCrosshairTarget(playerCX, playerCY, detectionRadius, true, true);
 
+    // Read live — firing this frame while sprinting widens whichever cone applies.
+    const spreadScale = this.playerSystem?.isSprinting ? SPRINT_SPREAD_MULTIPLIER : 1;
+
     if (closestTarget) {
       const dx = closestTarget.centerX - playerCX;
       const dy = closestTarget.centerY - playerCY;
       const baseAngle = Math.atan2(dy, dx);
-      const aimSpread = (Math.random() - 0.5) * 0.15;
+      const aimSpread = (Math.random() - 0.5) * AIM_SPREAD_RADIANS * spreadScale;
       const angle = baseAngle + aimSpread;
       return { x: Math.cos(angle), y: Math.sin(angle) };
     }
 
     const facing = this.playerSystem?.getFacingDirection() ?? Direction.DOWN;
     const baseAngle = angleFromDirection(facing);
-    const spread = (Math.random() - 0.5) * (BLIND_FIRE_SPREAD_DEGREES / 180) * Math.PI;
+    const spread = (Math.random() - 0.5) * (BLIND_FIRE_SPREAD_DEGREES / 180) * Math.PI * spreadScale;
     const angle = baseAngle + spread;
     return { x: Math.cos(angle), y: Math.sin(angle) };
   }

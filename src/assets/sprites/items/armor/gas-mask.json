@@ -1,15 +1,15 @@
 {
   "image": "/sprites/items/armor/gas-mask.png",
   "size": {
-    "w": 16,
-    "h": 16
+    "w": 128,
+    "h": 128
   },
   "frames": {
     "gas-mask": {
       "x": 0,
       "y": 0,
-      "w": 16,
-      "h": 16
+      "w": 128,
+      "h": 128
     }
   }
 }

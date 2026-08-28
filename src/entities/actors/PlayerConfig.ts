@@ -164,7 +164,7 @@ export const PLAYER_SPRINT: SprintConfig = {
  * floor: it runs on whatever is left down to zero. So the dash is the expensive, deliberate
  * move and the sprint is the cheap sustained one. Raise it to make dashes rarer.
  */
-export const PLAYER_DASH_STAMINA_COST = 60;
+export const PLAYER_DASH_STAMINA_COST = 40;
 
 /**
  * Seconds the sprint key must be held before sprinting begins. It exists only so the taps

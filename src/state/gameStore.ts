@@ -29,7 +29,7 @@ import { MAX_TAMED_DOGS } from '../entities/actors/DogTypes';
 import { type BuffRecord, playerBuffs } from '../entities/traits/Buffs';
 import { GROUND_ITEM_LIFETIME } from '../entities/items/GroundItem';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
-import { EquipType, getCollectibleCutscene, getStatMultiplier, isCollectible, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
+import { EquipType, getItemCutscene, getStatMultiplier, isCollectible, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
 import type { StorySceneId } from '../entities/world/StoryScenes';
 import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
 import { RARITY_SORT_ORDER } from '../entities/items/Rarity';
@@ -189,62 +189,30 @@ function isSlotBarItem(itemId: string): boolean {
 const DAMAGED_DURABILITY_THRESHOLD = 0.5;
 
 // --- DEV TESTING: initial game state ---
-// Edit this single block to change what a fresh game looks like. Keep it within
-// BASE_INVENTORY_SLOTS — the player starts with no backpack, so a longer list would
-// begin the game over capacity.
+// Edit this single block to change what a fresh game looks like.
+/**
+ * DEV TESTING: a full stack of **every** non-collectible item, so all art, every stat card and
+ * each rarity outline is visible in the inventory without scavenging for it first.
+ *
+ * Derived from the registry rather than listed by hand, for the same reason
+ * `DEV_INITIAL_COLLECTED` is: the hand-written list drifted badly, sitting at 44 of the 88
+ * items while art was added for the rest, so the newest sprites were the ones a play test
+ * could not see. A new item now appears here the moment it is declared.
+ *
+ * **Collectibles are excluded** — a collectible never occupies an inventory slot, and starts in
+ * `DEV_INITIAL_COLLECTED` below instead.
+ *
+ * This deliberately exceeds `BASE_INVENTORY_SLOTS`: the dev start wears the Assault Pack
+ * (`equippedBackpack` in `freshDefaultState`), so capacity is 128 against 88 entries. Dropping
+ * that pack from the defaults would need this trimmed to 10.
+ */
 const DEV_INITIAL_INVENTORY: InventorySlot[] = [
-  // Slot bar items
-  { itemId: ItemId.M4A4, quantity: 1 },
-  { itemId: ItemId.DEAGLE, quantity: 1 },
-  { itemId: ItemId.BONE, quantity: 5 },
-  { itemId: ItemId.MOLOTOV, quantity: 99 },
-  { itemId: ItemId.GRENADE, quantity: 99 },
-  { itemId: ItemId.POISON_GRENADE, quantity: 99 },
-  { itemId: ItemId.GRENADE_LAUNCHER, quantity: 1 },
-  { itemId: ItemId.POTATO_LAUNCHER, quantity: 1 },
-  { itemId: ItemId.POTATO, quantity: 99 },
-  { itemId: ItemId.DYNAMITE, quantity: 99 },
-  // Equipped gear
-  { itemId: ItemId.ASSAULT_PACK, quantity: 1 },
-  { itemId: ItemId.TACTICAL_CROCS, quantity: 1 },
-  // Ammo
-  { itemId: ItemId.AMMO_9MM, quantity: 999 },
-  { itemId: ItemId.AMMO_556, quantity: 999 },
+  ...Object.keys(ITEM_REGISTRY)
+    .filter((id) => !isCollectible(id))
+    .map((id) => ({ itemId: id, quantity: ITEM_REGISTRY[id].maxStack })),
   // DEV TESTING: a deliberate second .556 stack, to eyeball that spending from one stack
   // leaves the other untouched and doesn't slide it into the emptied cell.
   { itemId: ItemId.AMMO_556, quantity: 30 },
-  { itemId: ItemId.AMMO_12G, quantity: 999 },
-  // All remaining items
-  { itemId: ItemId.CROWBAR, quantity: 1 },
-  { itemId: ItemId.BANDAGE, quantity: ITEM_REGISTRY[ItemId.BANDAGE].maxStack },
-  { itemId: ItemId.BREAD, quantity: 1 },
-  { itemId: ItemId.BARBWIRE, quantity: 5 },
-  { itemId: ItemId.SHOTGUN, quantity: 1 },
-  { itemId: ItemId.PISTOL, quantity: 1 },
-  // The door key used to sit here. It is a collectible now, and a collectible never occupies an
-  // inventory slot — it starts in `DEV_INITIAL_COLLECTED` below instead.
-  { itemId: ItemId.FUEL_CAN, quantity: 5 },
-  { itemId: ItemId.PROPANE_TANK, quantity: 5 },
-  { itemId: ItemId.SYRINGE, quantity: 1 },
-  { itemId: ItemId.WINGBULL_DRINK, quantity: 5 },
-  { itemId: ItemId.C4, quantity: 3 },
-  { itemId: ItemId.CHOCOLATE, quantity: 1 },
-  { itemId: ItemId.MEDICINE_BOTTLE, quantity: 1 },
-  { itemId: ItemId.MED_KIT, quantity: 1 },
-  { itemId: ItemId.AXE, quantity: 1 },
-  { itemId: ItemId.BASEBALL_BAT, quantity: 1 },
-  { itemId: ItemId.KNIFE, quantity: 1 },
-  { itemId: ItemId.FRYING_PAN, quantity: 1 },
-  { itemId: ItemId.WATER_BOTTLE, quantity: 1 },
-  { itemId: ItemId.BOOTS, quantity: 1 },
-  { itemId: ItemId.CHEM_SUIT, quantity: 1 },
-  { itemId: ItemId.BODY_ARMOR, quantity: 1 },
-  { itemId: ItemId.GHILLIE_SUIT, quantity: 1 },
-  { itemId: ItemId.GAS_MASK, quantity: 1 },
-  { itemId: ItemId.TUNA_CAN, quantity: 1 },
-  { itemId: ItemId.WIRE_CUTTERS, quantity: 1 },
-  { itemId: ItemId.SCHOOL_BAG, quantity: 1 },
-  { itemId: ItemId.HIKING_BACKPACK, quantity: 1 },
 ];
 
 /**
@@ -614,7 +582,8 @@ export interface GameState {
 export let lastPickedUpItemId: string | null = null;
 
 /**
- * Plays the unlock cutscene for a freshly-found collectible.
+ * Plays the find-it cutscene for a freshly-acquired item — a collectible's unlock, or a
+ * Legendary weapon's fanfare.
  *
  * Injected rather than imported: the scene is rendered by `StoryDirector`, which lives in `ui/`
  * and reaches back into this store — importing it here would close that cycle and drag the DOM
@@ -622,11 +591,11 @@ export let lastPickedUpItemId: string | null = null;
  * and knows nothing about how it is announced. Null until `index.ts` registers it, which is also
  * the correct behaviour in a test: collecting records the flag and shows nothing.
  */
-let collectibleCutsceneHandler: ((sceneId: StorySceneId) => void) | null = null;
+let itemCutsceneHandler: ((sceneId: StorySceneId) => void) | null = null;
 
-/** Wired once, from `index.ts`, after the overlays exist. See `collectibleCutsceneHandler`. */
-export function setCollectibleCutsceneHandler(fn: (sceneId: StorySceneId) => void): void {
-  collectibleCutsceneHandler = fn;
+/** Wired once, from `index.ts`, after the overlays exist. See `itemCutsceneHandler`. */
+export function setItemCutsceneHandler(fn: (sceneId: StorySceneId) => void): void {
+  itemCutsceneHandler = fn;
 }
 
 export const gameStore = createStore<GameState>()(
@@ -649,8 +618,22 @@ export const gameStore = createStore<GameState>()(
        */
       const collectCollectible = (itemId: string) => {
         if (!get().collectItem(itemId)) return;
-        const sceneId = getCollectibleCutscene(itemId);
-        if (sceneId) collectibleCutsceneHandler?.(sceneId);
+        announceFound(itemId);
+      };
+
+      /**
+       * Plays this item's find-it cutscene, if it declares one. Called from every path that puts
+       * an item in the player's hands, and safe to call from all of them: `StoryDirector` refuses
+       * a scene already in `completedScenes`, so the "once, ever" rule is not this function's job
+       * and a second Desert Eagle announces nothing.
+       *
+       * Unlike `collectCollectible` it records no flag of its own — a weapon is an ordinary item
+       * that happens to have a ceremony, and giving it a second bookkeeping field would be a
+       * `collectedItems` entry for something that lives in the bag.
+       */
+      const announceFound = (itemId: string) => {
+        const sceneId = getItemCutscene(itemId);
+        if (sceneId) itemCutsceneHandler?.(sceneId);
       };
 
       return {
@@ -717,6 +700,7 @@ export const gameStore = createStore<GameState>()(
           }
           set({ inventory: inv });
           lastPickedUpItemId = itemId;
+          announceFound(itemId);
           return true;
         } else {
           const target = claimFreeSlot();
@@ -724,6 +708,7 @@ export const gameStore = createStore<GameState>()(
           inv[target] = { itemId, quantity: 1 };
           set({ inventory: inv });
           lastPickedUpItemId = itemId;
+          announceFound(itemId);
           return true;
         }
       },
@@ -1354,6 +1339,10 @@ export const gameStore = createStore<GameState>()(
         // Scrolls the inventory grid to wherever it landed the next time the menu opens, the same
         // way a ground pickup does — see `lastPickedUpItemId`.
         lastPickedUpItemId = source.itemId;
+        // This path places into the grid itself rather than calling `addToInventory`, so the
+        // fanfare has to be fired by hand here — taking a Legendary out of a chest is as much a
+        // find as picking one off the floor.
+        announceFound(source.itemId);
         return placed;
       },
 

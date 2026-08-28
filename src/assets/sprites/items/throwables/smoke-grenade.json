@@ -1,15 +1,15 @@
 {
-  "image": "/sprites/items/16x16-placeholder-image-sprite.png",
+  "image": "/sprites/items/throwables/smoke-grenade.png",
   "size": {
-    "w": 16,
-    "h": 16
+    "w": 1024,
+    "h": 1024
   },
   "frames": {
     "smoke-grenade": {
       "x": 0,
       "y": 0,
-      "w": 16,
-      "h": 16
+      "w": 1024,
+      "h": 1024
     }
   }
 }

@@ -584,21 +584,25 @@ const MELEE_BASE = {
   shovel: {
     _name: 'Shovel',
     _sprite: 'shovel',
+    _migrationStatus: 'imageCreated',
     _weaponType: WeaponType.MELEE,
   },
   hatchet: {
     _name: 'Hatchet',
     _sprite: 'hatchet',
+    _migrationStatus: 'imageCreated',
     _weaponType: WeaponType.MELEE,
   },
   spikedBat: {
     _name: 'Spiked Bat',
     _sprite: 'spiked-bat',
+    _migrationStatus: 'imageCreated',
     _weaponType: WeaponType.MELEE,
   },
   pipeWrench: {
     _name: 'Pipe Wrench',
     _sprite: 'pipe-wrench',
+    _migrationStatus: 'imageCreated',
     _weaponType: WeaponType.MELEE,
   },
   brassKnuckles: {
@@ -1275,10 +1279,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   // Scavenger loadout — the rest of the world's items.
   //
   // Each entry below reaches its art through a per-item JSON named for the item, so real art
-  // lands as a PNG swap with no registry edit. The ones still on the shared placeholder
-  // (`items/16x16-placeholder-image-sprite.png`) are marked `// TODO-HUMAN-ADD-ART`; the rest
-  // have their own PNG and carry `_migrationStatus: 'imageCreated'`.
-  // `tools/image-generation/` regenerates the remainder — see its README.
+  // lands as a PNG swap with no registry edit. Every one of them now has its own PNG and carries
+  // `_migrationStatus: 'imageCreated'` — nothing here is on the shared placeholder any more.
+  // `tools/image-generation/` is what generated them — see its README to add or redo one.
   //
   // Items whose *behaviour* isn't built yet deliberately declare **no** `_weaponType` /
   // `_throwType` / `_buff`, so nothing half-works: they are inventory objects with a
@@ -1296,9 +1299,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — an ignition source (lighting a
+    // TODO-HUMAN: implement this item — an ignition source (lighting a
     // molotov, a campfire, a fuse) has no system behind it yet.
-    metadata: { _rarity: Rarity.COMMON },
+    metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
   },
   [ItemId.LIGHTER]: {
     id: ItemId.LIGHTER,
@@ -1310,8 +1313,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — the reusable counterpart to Matches.
-    metadata: { _rarity: Rarity.COMMON },
+    // TODO-HUMAN: implement this item — the reusable counterpart to Matches.
+    metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
   },
   [ItemId.DUCT_TAPE]: {
     id: ItemId.DUCT_TAPE,
@@ -1323,9 +1326,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 5,
-    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — intended as a crafting/repair
+    // TODO-HUMAN: implement this item — intended as a crafting/repair
     // material, and there is no crafting system yet.
-    metadata: { _rarity: Rarity.COMMON },
+    metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
   },
   [ItemId.BATTERIES]: {
     id: ItemId.BATTERIES,
@@ -1337,9 +1340,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 20,
-    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — the power source the Flashlight,
+    // TODO-HUMAN: implement this item — the power source the Flashlight,
     // Walkie Talkie and Radar would consume.
-    metadata: { _rarity: Rarity.COMMON },
+    metadata: { _rarity: Rarity.COMMON, _migrationStatus: 'imageCreated' },
   },
   [ItemId.FLASHLIGHT]: {
     id: ItemId.FLASHLIGHT,
@@ -1351,9 +1354,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — needs a light/vision-radius system,
+    // TODO-HUMAN: implement this item — needs a light/vision-radius system,
     // which the renderer has no notion of today.
-    metadata: { _rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
   },
   [ItemId.ROPE]: {
     id: ItemId.ROPE,
@@ -1378,12 +1381,12 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART. Finding it unlocks the inventory's MAP tab — the gate reads
+    // Finding it unlocks the inventory's MAP tab — the gate reads
     // `hasCollected`, so the compass is never carried and can never be lost.
     metadata: {
       _rarity: Rarity.RARE,
       _collectible: true,
-      _cutscene: StorySceneId.FOUND_COMPASS,
+      _cutscene: StorySceneId.FOUND_COMPASS, _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.WALKIE_TALKIE]: {
@@ -1396,9 +1399,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART · TODO-HUMAN: implement this item — a natural hook for the story/dialog
+    // TODO-HUMAN: implement this item — a natural hook for the story/dialog
     // system (StoryScenes.ts) rather than for combat.
-    metadata: { _rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
   },
   [ItemId.RADAR]: {
     id: ItemId.RADAR,
@@ -1410,12 +1413,12 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART. The scope itself ships (`src/ui/huds/RadarHUD.ts`); finding this is
+    // The scope itself ships (`src/ui/huds/RadarHUD.ts`); finding this is
     // what switches it on, so the radar is a *permanent* unlock rather than a held device.
     metadata: {
       _rarity: Rarity.LEGENDARY,
       _collectible: true,
-      _cutscene: StorySceneId.FOUND_RADAR,
+      _cutscene: StorySceneId.FOUND_RADAR, _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.JOURNAL]: {
@@ -1428,12 +1431,12 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART. Finding it unlocks the inventory's JOURNAL tab (the monster pokédex),
+    // Finding it unlocks the inventory's JOURNAL tab (the monster pokédex),
     // which is why it stays MISC rather than becoming a TOOL you carry.
     metadata: {
       _rarity: Rarity.RARE,
       _collectible: true,
-      _cutscene: StorySceneId.FOUND_JOURNAL,
+      _cutscene: StorySceneId.FOUND_JOURNAL, _migrationStatus: 'imageCreated'
     },
   },
 
@@ -1584,8 +1587,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   },
 
   // --- Melee weapons -------------------------------------------------------------------------
-  // TODO-HUMAN-ADD-ART for four of the five — Brass Knuckles has art. Fully functional —
-  // `makeMelee` needs nothing but numbers.
+  // Fully functional — `makeMelee` needs nothing but numbers.
   [ItemId.SPIKED_BAT]: makeMelee(MELEE_BASE.spikedBat, ItemId.SPIKED_BAT, Rarity.RARE, { attackStat: 16, attackCooldown: 0.5 }, 'A bat with nails driven through it. Everything the aluminum one does, and it bites.'),
   [ItemId.SHOVEL]: makeMelee(MELEE_BASE.shovel, ItemId.SHOVEL, Rarity.RARE, { attackStat: 20, attackCooldown: 0.55 }, 'A steel garden spade. Long reach, and the flat of it rings off a skull.'),
   [ItemId.HATCHET]: makeMelee(MELEE_BASE.hatchet, ItemId.HATCHET, Rarity.RARE, { attackStat: 24, attackCooldown: 0.35, _critChance: 0.18, _critMultiplier: 1.9 }, 'A short camping hatchet. Quicker than the fire axe, nearly as mean.'),
@@ -1601,12 +1603,11 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-ART
     // TODO-HUMAN: implement this item — deliberately declares NO `_weaponType`, so it is inert
     // rather than half a melee weapon. It wants a sustained cone spray that douses a molotov's
     // fire zone (ThrowableSystem) and blinds what it hits, which is a new attack shape, not a
     // stat block.
-    metadata: { _rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
   },
 
   // --- Firearms ------------------------------------------------------------------------------
@@ -1695,11 +1696,10 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
     // TODO-HUMAN: implement this item — inert (no `_throwType`). The insertion point is already
     // named in CLAUDE.md: a lingering cloud is the molotov's refresh-per-tick zone with a
     // debuff instead of fire, so it needs a GAS ThrowType in ThrowableSystem.
-    metadata: { _rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
   },
   [ItemId.SMOKE_GRENADE]: {
     id: ItemId.SMOKE_GRENADE,
@@ -1711,10 +1711,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
     // TODO-HUMAN: implement this item — inert. Wants a cloud that breaks enemy line of sight
     // (CollisionWorld.hasLineOfSight) rather than one that deals damage.
-    metadata: { _rarity: Rarity.RARE },
+    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
   },
   [ItemId.FLASH_BANG]: {
     id: ItemId.FLASH_BANG,
@@ -1726,10 +1725,9 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 10,
-    // TODO-HUMAN-ADD-ART
     // TODO-HUMAN: implement this item — inert. Wants a blast that stuns instead of damaging
     // (an enemy state stall plus a screen flash), which is a new ThrowType, not a stat tweak.
-    metadata: { _rarity: Rarity.EPIC },
+    metadata: { _rarity: Rarity.EPIC, _migrationStatus: 'imageCreated' },
   },
 
   // --- Headgear ------------------------------------------------------------------------------

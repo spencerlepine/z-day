@@ -4,6 +4,7 @@
 
 ## Ideas
 
+- Weapon: fire extinguisher
 - Feature: mountable stationary weapon (e.g. 50cal), can rotate and shot, weapon can overheat to avoid over-use
 - Feature: flare gun, + zombies chase a flare (shoot or throw)
 - Feature: light gas/propane with lighter+matches

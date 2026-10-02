@@ -25,7 +25,7 @@ Start here. Almost every "where do I change X?" question is answered by this tab
 | Item definitions, stats, rarity, ammo, weapons | `src/entities/items/ItemRegistry.ts` |
 | Enemy types, stats, sounds, loot tables, spawn weights | `src/entities/actors/EnemyTypes.ts` |
 | Enemy attacks (melee, ground smash) — what a boss *does* | `src/entities/actors/EnemyAbilities.ts` |
-| Boss stats, abilities, auto-heal, battle music (`BossDef`) | `src/entities/actors/EnemyTypes.ts` |
+| Boss stats, abilities, auto-heal, battle music, health-bar size (`BossDef`) | `src/entities/actors/EnemyTypes.ts` |
 | Which map a boss stands on, and where | `tools/map-generation/generate-maps.mjs` (`CONFIG.bosses`) |
 | Player speed / damage / health / hitbox / roll / attack timing | `src/entities/actors/PlayerConfig.ts` |
 | Dog stats, breeds, AI timings, tamed-dog cap | `src/entities/actors/DogTypes.ts` |
@@ -41,6 +41,12 @@ Start here. Almost every "where do I change X?" question is answered by this tab
 | Globals: tile size, zoom, camera, debug overlay, health-bar colors | `src/constants.ts` |
 | UI colors / shared CSS component classes | `src/ui/styles/SharedStyles.ts` |
 | Which menu or overlay is showing | `src/ui/ScreenManager.ts` |
+| The gap between the screen edge and every HUD element | `src/ui/SafeArea.ts` (`SCREEN_EDGE_INSET_U`) |
+| UI text and HUD size / scale — the stepped UI scale, type scale, control sizes | `src/ui/styles/SharedStyles.ts` (`UI_SCALE_MULTIPLIER` — the one global size knob — `UI_TYPE`, `UI_SIZE`, `uiPx`) |
+| Slot / inventory cell size (shared by the slot bar, inventory, chest, key hints) | `src/ui/components/SlotCell.ts` (`SLOT_ART_U`, `SLOT_CELL_U`) |
+| Minimap HUD: viewport size, radar range, markers, blip size | `src/ui/huds/MinimapHUD.ts` (`MINIMAP_VIEWPORT_TILES`, `MINIMAP_RADAR_RANGE_TILES`) |
+| Which entities the minimap's radar shows and when it re-samples | `src/ui/components/RadarSampler.ts` |
+| The bezel around the minimap and the full-screen map | `.ui-map-frame` / `MapFrameSize` in `src/ui/styles/SharedStyles.ts` |
 | Wiring — every system is constructed and the game loop lives here | `src/index.ts` |
 
 **Layering convention:**
@@ -176,7 +182,7 @@ reports `isExhausted` for a beat if it's run to empty. It hangs off **`Entity`**
   `PLAYER_STAMINA`), never a code edit.
 - **The pool is absolute points, not a 0..1 fraction.** `max` is per type, so a cost of `30`
   means the same effort to a boss with 200 and a sprinter with 100. `fraction` is the 0..1
-  view the HUD bars read — both stat cards already render it.
+  view the HUD bars read — the player's stat card already renders it.
 - **Movement is the baseline drain, and attacking is free.** Walking, chasing, sprinting and
   dashing cost stamina; a melee swing and a thrown grenade cost nothing. Only a heavy one-off
   (the Brute's slam) prices itself, via `staminaCost`. So stamina is a movement economy plus a
@@ -267,9 +273,17 @@ load, and it must not be added to `gameStore`'s persisted fields.
   effect of eating something — heal, buff, and whatever comes next — and both surfaces (the HUD
   slot bar and the inventory grid) call it. They decide only which item and whether they claimed
   the press. Adding a fifth effect kind is one block there, not two.
-- **One icon renderer.** `src/ui/components/BuffIcons.ts` + the `.ui-buff*` classes in `SharedStyles.ts` are
-  used by both the stat card (`StatHUD`, which diffs cells per frame) and the inventory player tab
-  (a static row — correct, since the loop is frozen while it's open).
+- **One icon renderer.** `src/ui/components/BuffIcons.ts` + the `.ui-buff*` / `.ui-status-row` classes
+  in `SharedStyles.ts` are used by both the stat card (`StatHUD`, which diffs cells per frame) and the
+  inventory player tab (`statusRowHtml`, a static row — correct, since the loop is frozen while it's
+  open). The health / food / stamina meters beside them are shared the same way:
+  `src/ui/components/StatMeter.ts` + `.ui-stat-meter*`, so the inventory tab is the HUD card enlarged.
+- **The cell is CSS; the PNG is only the art.** A chamfered square whose border and fill come from
+  the def's `theme` (`src/entities/traits/StatusIconTheme.ts`), with the timer as that fill
+  draining from the top. The icon sheets in `hud/` are the art alone on transparency, so restyling
+  every cell is one CSS edit and recoloring an effect is one field — never paint a border or a
+  background into an icon PNG. The reference sheets showing each icon on its intended square live
+  in `.dev/assets/hud-icon-art/`.
 
 **Enemies drink their own, and restocking is event-driven — not polled.** `EnemyTypeDef.inventory`
 is what a type spawns carrying. `BuffSet.onExpired` notifies the owner when a buff lapses;
@@ -292,7 +306,7 @@ apply and on expiry. Armor's `damageReduction` and an all-types DEFENSE buff bot
 
 **`Debuffs.ts` is the mirror of `Buffs.ts`, and its counter.** Where a buff is drunk and lasts 30s+,
 an affliction is *inflicted* and lasts 1–3s, billing a little damage every `tickInterval`. The HUD
-flashes it out instead of showing a countdown ring.
+flashes it out instead of showing a draining timer.
 
 **A cure is per-affliction and the exception, not the rule.** Nothing puts out a molotov and there is
 deliberately no cleanse API. `BLEED` is the one exception — see Bleeding below.
@@ -301,13 +315,16 @@ deliberately no cleanse API. `BLEED` is the one exception — see Bleeding below
 |---|---|---|
 | Source | consuming an item (`_buff`) | being hit by one (`_debuff`) |
 | Effect | multipliers, resistances | damage every tick |
-| HUD | boost row, countdown ring | over the HP bar's top-right, flashes out |
+| HUD | status row, left; own-colored border, fill drains | status row, after the buffs; shared danger-red border, flashes out |
 
 - **No cap, unlike the four buff slots, and none is needed.** `apply` refreshes an affliction of a
   type already running rather than adding a second, so the set is self-bounding at one record per
   `DebuffType` — you cannot be burning twice. A cap could only ever refuse a *different* kind of
   harm, which is the one thing that should always land. Types stack freely (burn + poison + shock),
-  and the HUD row grows leftward from the health bar's end.
+  and the HUD draws them in a **fixed per-type order** (`sortDebuffsForDisplay`), not
+  `active`'s least-remaining-first — a refreshing hazard would otherwise have two icons trading
+  places every second. They sit *after* the buffs for the same reason: they come and go too often
+  to sit in front of something long-lived.
 - **`entity.debuffs` sits on `Entity` beside `buffs`**, so anything that can be hit can be afflicted
   — the molotov and the poison grenade needed no target-specific code. The player's is the
   `playerDebuffs` singleton, persisted; an enemy's is ephemeral and dies with it.
@@ -360,10 +377,8 @@ walk off.
   cure, in that order, because `applyConsumeEffects` applies every effect an item declares. Those two
   are the whole cure list, and `buffs.test.ts` pins it as a set — the risk isn't the list growing but
   something with no business closing a wound picking the flag up unnoticed.
-- TODO-HUMAN-ADD-ART: the HUD icon is a placeholder red disc on a sheet of its own
-  (`src/assets/sprites/hud/debuff-bleed-placeholder.{png,json}`). Painting the real icon onto the
-  shared `hud/debuff-icons.png` and moving the `debuff-bleed` frame there needs no code change —
-  frames are looked up by name across every sheet.
+- The HUD icon is the `debuff-bleed` frame of the shared `hud/debuff-icons.{png,json}`. Frames are
+  looked up by name across every sheet, so moving one between sheets needs no code change.
 
 ---
 
@@ -636,7 +651,7 @@ characters/               — animated characters (per-animation JSON + strip PN
                             plus that enemy's dialog/stat-card portraits as loose PNGs
                             (`brute-profile-pic.png`, `brute-dialog-portrait.png`)
   player/                 — FLAT, and deliberately so: the player has ONE sprite set, whatever
-                            armor is equipped. The animation sheets, `portrait.png` (HUD/dialog)
+                            armor is equipped. The animation sheets, `portrait.png` (dialog)
                             and `standing-portrait.png` (inventory figure) all sit here.
                             Armor used to swap both the sheets and the portrait via a per-suit
                             folder + an `_armorSpriteSheet` field; that meant redrawing every
@@ -672,8 +687,11 @@ items/                    — one .png + one .json per item, in a subfolder per 
                           item (the placeholder, rarity-outlines) stays at the top level.
                           The glob is spelled as two one-deep entries rather than `**` — see
                           the comment on SHEET_MODULES in SpriteAtlas.ts.
-hud/                      — in-game overlay chrome: crosshair, buff/debuff icon sheets,
-                            inventory slots, the stat and slot-bar frames, backpack icon,
+hud/                      — in-game overlay chrome: crosshair, buff/debuff icon sheets
+                            (art only — the cell is CSS), and three small-icon sheets drawn
+                            through the atlas — the stat card's meter icons (`stat-icons`),
+                            the key-hint icons (`key-hint-icons`), the minimap markers
+                            (`map-marker-icons`) — plus inventory slots, backpack icon,
                             loading spinner, UI background tile
 branding/                 — title-screen background and logo (pre-gameplay identity, so
                             deliberately NOT in `hud/`)
@@ -875,15 +893,15 @@ unmodified enemy code. `EnemyType.BRUTE` is the first one.
 
 | Concern | Where |
 |---|---|
-| Stats, abilities, loot, auto-heal rate, battle music, card label | `BossDef` + the type's entry in `src/entities/actors/EnemyTypes.ts` |
+| Stats, abilities, loot, auto-heal rate, battle music, health-bar scale | `BossDef` + the type's entry in `src/entities/actors/EnemyTypes.ts` |
 | Which map, which tile | `CONFIG.bosses` in `tools/map-generation/generate-maps.mjs` |
 | Spawning, activation gate, auto-heal, music, defeat record | `src/systems/actors/EnemySystem.ts` |
 | Defeated-forever flag, persisted health | `defeatedBosses` / `bossHealth` in `src/state/gameStore.ts` |
-| The screen-anchored health card | the `bossStatHud` + `syncBossStatHud` pair in `src/index.ts` |
+| Its health bar | the ordinary floating bar, widened by `BossDef.healthBarScale`, sat on the head (measured by `AnimationSystem.headroom`), with `BossDef.name` over it; up for the whole fight rather than on hit (`isHealthBarShown` in `EnemySystem`) |
 
 **Key design points:**
 
-- **At most one boss per map.** The card, the music override and `EnemySystem.getBoss()` all
+- **At most one boss per map.** The music override and `EnemySystem.getBoss()` all
   assume a single occupant.
 - **Placement must be authored in the generator, never in a map JSON.** The generator deletes and
   rewrites every generated map file, so a hand-typed `boss` field is lost on the next
@@ -1079,7 +1097,8 @@ world map. Collision is a property of the tile ID, not the layer name.
 Tile IDs reference the tilesets listed. `spawnX`/`spawnY` are tile coordinates (not pixels).
 `globalPosistion` (typo is the real field name) places the map in world space for the minimap.
 `indoor` is `true` for the `*_room` interiors and `false` for overworld chunks; it keeps a room off
-the world minimap and opens the map menu in ROOM view. Each interactable `id` must be unique within
+the world image (it is encoded into the manifest's separate `interiors` list instead), and the
+full-screen map marks the overworld door its building is entered by — see World Map below. Each interactable `id` must be unique within
 the map — it's used to track open/looted state across sessions.
 
 **Destructibles belong in `interactables`, never on a tile layer.** Their colliders are dynamic, so
@@ -1159,12 +1178,37 @@ committed field name).
   rects, and pixels as a compact hex string
 - `src/assets/maps/world-minimap.debug.png` — scaled composite for eyeballing only, not read at runtime
 
+**Two lists in the manifest, and the split is load-bearing.** `rooms` holds the outdoor chunks,
+placed on the world image by `rect`. `interiors` holds every `*_room`, same entry shape but with
+`rect` at 0,0 — an indoor room has no meaningful world position, and compositing one stacked it at
+the origin over whatever chunk sat there. Only the minimap HUD reads `interiors` (it draws whichever
+map the player is standing in, via `findMinimapRoom`); the world image, the full-screen map and the
+debug PNG read `rooms` alone. **Don't merge the two lists.**
+
+**Indoors, the full-screen map shows the overworld and marks the building's door.** The inside of a
+building is never mapped. Each `interiors` entry carries an `entrance` — the world-image point of
+the overworld door its building is entered by — and `MapOverlay` puts the player's mark there, however
+many rooms deep they are. It's derived offline from the map-id tree (`overworldEntrance` in
+`gen-minimap.mjs`), not tracked at runtime: doors only join a room to its parent or children, so the
+one way in from outside is the chunk's door whose destination is the top-level room, and that is
+necessarily the last door the player came through from the overworld. So there is no persisted
+"last entry door" field, and a save made indoors needs nothing extra. **This depends on every
+building having exactly one overworld door** — the generator fails if a second appears, because at
+that point the door actually used would have to be recorded as the player walks through it.
+
+**`blocked` marks building footprints, beside `pixels` rather than in it.** Each entry carries
+horizontal runs `[x, y, w]` of cells whose `structures` tile is the `building-and-door` shell
+(`BLOCKED_TILE_OBJECT` in the generator). The minimap HUD paints them the flat "no data" gray
+(`--ui-minimap-no-data`) at decode time, so a building reads as "can't go there". It's a separate
+field so `pixels` — and with it the full-screen map and the debug PNG — stays a plain picture, and
+so the gray stays a `UI_THEME` token rather than a hex frozen into generated JSON.
+
 **Regenerating** — there is no root npm script; the tools live in `tools/map-generation/`:
 ```bash
 cd tools/map-generation
 node generate-maps.mjs   # regenerate the chunks AND the *_room interiors
 node verify-maps.mjs     # ground-layer invariants, containment, and door-link integrity
-node gen-minimap.mjs     # then rebuild the minimap from them (skips indoor rooms)
+node gen-minimap.mjs     # then rebuild the minimap from them (chunks AND interiors)
 ```
 
 **Scale knob:** `TILES_PER_PIXEL` at the top of `tools/map-generation/gen-minimap.mjs` — default
@@ -1173,11 +1217,43 @@ node gen-minimap.mjs     # then rebuild the minimap from them (skips indoor room
 **Key files:**
 - `tools/map-generation/generate-maps.mjs` — the map generator (see its README for the layer model)
 - `tools/map-generation/gen-minimap.mjs` — the minimap generator
-- `src/ui/overlays/MapOverlay.ts` — runtime overlay (renders the manifest pixels + pins)
-- `src/ui/components/MapData.ts` — manifest loader and type definitions
+- `src/ui/overlays/MapOverlay.ts` — the full-screen world map (renders the world image)
+- `src/ui/huds/MinimapHUD.ts` — the in-gameplay minimap (renders the current map only)
+- `src/ui/components/MapData.ts` — manifest loader, type definitions, and `decodeRoomPixels`,
+  the one pixel decoder both of those draw through
 
 After editing a map JSON (changing layout, adding a room), re-run `gen-minimap.mjs` to update the
 minimap. Both generators are deterministic — same inputs produce byte-identical outputs.
+
+### The minimap HUD
+
+A landscape crop of **the current map only** (chunk or room), pinned top-right, with the
+player held at the centre. North is always up. It is the game's only radar.
+
+| Concern | Where |
+|---|---|
+| Viewport (tiles tall), tile px, panel width | `MINIMAP_VIEWPORT_TILES`, `MINIMAP_TILE_PX`, `MINIMAP_WIDTH_PX` in `MinimapHUD.ts` |
+| Radar range on the minimap | `MINIMAP_RADAR_RANGE_TILES` in `MinimapHUD.ts` |
+| A new kind of location marker | `MarkerKind` + `MARKER_ICONS` in `MinimapHUD.ts` |
+| Edge-pinning rule (markers and blips alike) | `clampToViewportEdge` in `MinimapHUD.ts` |
+
+- **The whole map is decoded once per map change, then slid.** `setMap` is called from the three
+  places `index.ts` populates a chunk (boot, resume, door transition); per frame only the canvas's
+  CSS `transform` moves. Maps are under ~9k pixels, so a timed re-crop would cost more, not less.
+- **Off-screen markers sit *on* the edge.** A target outside the viewport is pulled back along the
+  ray from the player until its centre lies on the screen's edge, so its icon straddles the bezel —
+  hanging off the map is what reads as "far". Markers and blips live in a layer above the frame
+  rather than in its clipped screen, or the overhang would be cut away.
+- **Doors re-scan by array identity.** `InteractableSystem.getOpenedDoorsWithDestination` returns
+  the same array until its cache rebuilds (a spawn, a door opening), so the HUD rebuilds door
+  markers on a reference change and never reads the store for them. Keep that contract if the
+  cache changes.
+- **Radar mode is a permanent unlock** (`hasCollected(ItemId.RADAR)`): finding the collectible
+  switches on hostile blips and the corner badge, and changes nothing else about the panel. Blips
+  are sampled through `RadarSampler`, which owns the rules: latched per sweep, a `dt` clock,
+  squared range tests, a boss is an ordinary contact. It samples only the enemy system, which is
+  the whole of why the radar shows hostiles only. Contacts carry their **world** position,
+  re-projected each frame, because the terrain scrolls under the player between sweeps.
 
 ---
 
@@ -1263,6 +1339,7 @@ src/ui/
   Layers.ts             the UILayer z-index enum
   ScreenManager.ts      ScreenId, the Screen interface, the screenManager singleton
   KeyHints.ts           the `globalKeyHint` strip every surface writes its hints to
+  SafeArea.ts           the inset box every edge-anchored HUD mounts in, flush to its edges
   StoryDirector.ts      orchestrators that own no DOM of their own
 
   screens/    <Name>ScreenUI.ts   a base screen registered with ScreenManager
@@ -1296,7 +1373,7 @@ import cycles. Moving the popups to `components/Popups.ts` deleted the cycles ou
 - **`*ScreenUI` vs `*Overlay` is the `switchTo` / `pushOverlay` split**, not a size judgement —
   see "Base screen vs. overlay" below. A `*ScreenUI` implements `Screen` and is `register()`ed;
   an overlay is stacked on top of whatever is already up.
-- **The acronym is uppercase in a type name (`StatHUD`) and camel in a value (`bossStatHud`).**
+- **The acronym is uppercase in a type name (`StatHUD`) and camel in a value (`statHud`).**
   That's ordinary TS casing, not a special case for HUDs.
 - **A class matches its filename exactly.** `MapOverlay` lives in `overlays/MapOverlay.ts`. If a
   rename makes the two disagree, the file is what's wrong.
@@ -1331,10 +1408,11 @@ Five rules carry most of it, and breaking one is what makes an addition look for
 2. **Red and green are semantic only.** Red = cancel/back/danger/damage, green =
    confirm/safe/health. Neither is a decorative accent, and both stay dark and
    desaturated — no saturated modern UI reds.
-3. **Depth comes from borders, not shadows.** 2px dark outer border + a 1px lit inner
-   line via `inset` box-shadow. No blur, no glow, no glassmorphism, no floating cards.
+3. **Depth comes from borders, not shadows.** A 2-hairline dark outer border
+   (`--ui-line-2`) + a 1-hairline lit inner line (`--ui-line`) via `inset` box-shadow. No blur, no glow, no glassmorphism, no floating cards.
 4. **Corners are chamfered, not rounded.** Use `pixelCorners(n)` / the `.pixel-corners`
-   utilities — 3px for small controls, 5px for normal, 7px for large panels. Note that
+   utilities — 3u for small controls, 5u for normal, 7u for large panels (UI units, so the
+   ratio holds at every scale). Note that
    `clip-path` clips an `outline` away, which is why hover and focus states are drawn
    with inset shadows instead.
 5. **Hover means brighter, never glowing.** No neon, no large outline.
@@ -1360,6 +1438,33 @@ each key as a `--ui-*` custom property (`bgDeep` → `--ui-bg-deep`). So **use
 `var(--ui-*)` in CSS and `UI_THEME.x` only where a color must reach JS** (inline styles,
 canvas draws). Don't write a raw hex into a component.
 
+**Sizes are UI units, never bare px.** Every DOM size — type, controls, cells, padding, the edge
+gap — is authored in UI units (CSS px at a 720px-tall screen) and written through `uiPx(n)`, a
+`--ui-size-*` / `--ui-space-*` token, or one of the five type tokens (`--ui-font-caption` /
+`body` / `heading` / `title` / `display`). One stepped scale, set from the viewport in
+`SharedStyles.ts`, multiplies them all — screen height ÷ 720 × **`UI_SCALE_MULTIPLIER`**, snapped
+down to a quarter step: 0.75 on phones, 1.25 at 720p, **1.75 at 1080p**, 2.5 at 1440p, 3.75 at 4K.
+**To make the whole UI bigger or smaller relative to the game, change `UI_SCALE_MULTIPLIER` and
+nothing else** (then update the table in `uiScale.test.ts`). It is stepped rather than fluid for the same reason
+`ViewportSystem` snaps the world zoom — DotGothic16 is crisp only on its 16px grid, and a
+`clamp(…vw…)` font lands between grid sizes at nearly every viewport. So:
+
+- **No per-component media queries and no `vw`/`vh` font sizes.** A `max-height: …vh` cap that
+  keeps a panel on screen is fine; a size that scales itself is a second, competing scale.
+- **Hairlines are `var(--ui-line)` / `var(--ui-line-2)`**, whole pixels that only thicken at
+  whole scale steps. A `1px` literal stays 1px on a 4K screen.
+- **JS that positions by number uses `uiPxValue(n)`** (and `onUiScaleChange` if it caches), so
+  JS and CSS read the same scale. Numeric size exports are in UI units and named `*_U`; do the
+  arithmetic first, then wrap in `uiPx()`.
+- **Pixel art stays on whole pixels.** Slot art is `--ui-slot-art` (4u) per art pixel, an
+  integer at every step. The world interaction prompt is sized the same way, by
+  `uiSizedWorldText()` in `GameText.ts` (whole-pixel chrome, heading-size text), rather than by the world zoom.
+- **Out of scale, deliberately:** the minimap's map area (`MINIMAP_TILE_PX`) and the map frames'
+  bezels (`MAP_FRAME_INSET_PX`) are fixed px — `pixelCorners(n, true)` is the fixed chamfer for
+  them.
+
+`src/__tests__/uiScale.test.ts` pins the step for every target screen.
+
 **Components provided:** `.ui-section` + `.section-title` (a top-level region of the
 console — connected panels of one machine, deliberately not floating cards) ·
 `.ui-panel` (screen backdrop) / `--solid` / `--inner` / `--nested` + `.ui-panel-title` /
@@ -1369,7 +1474,10 @@ console — connected panels of one machine, deliberately not floating cards) ·
 retreat, so it takes `--danger`) · `.ui-menu-row` + `.ui-keycap` + `.ui-corner-marks` ·
 `.ui-heading` ·
 `.ui-hint-bar` · `.ui-menu` · `.ui-settings-row` · `.ui-meter` + `.ui-meter__fill`
-(recessed track, set `--value` to a percentage).
+(recessed track, set `--value` to a percentage) · `.ui-map-frame` + `.ui-map-frame__screen`
+(the chamfered bezel around a map screen, `MapFrameSize.COMPACT` for the minimap and `LARGE` for
+the full-screen map; each line is its own clipped layer, since `clip-path` strips a plain border
+off the chamfer — hosts lay out by `MAP_FRAME_INSET_PX`).
 
 **Build menu buttons with `menuEntryHtml()`, never by hand.** It emits the `.ui-btn` *and*
 the `.ui-keycap` — the badge showing the confirm key, which appears on whichever entry the
@@ -1378,7 +1486,7 @@ cursor is on and replaces a standing "navigation help" line. Take the flavour fr
 *sibling* of the button (`.ui-btn` is clipped to its chamfer and would cut off a child),
 and a `disabled: true` entry never shows one, because `MenuNavigation` skips disabled
 buttons so they never become the cursor. The only hand-written `.ui-btn`s left are the
-28px `--mini` toggles in `.ui-settings-row`, where a keycap would outweigh its control.
+`--mini` toggles in `.ui-settings-row`, where a keycap would outweigh its control.
 
 **Conventions:**
 

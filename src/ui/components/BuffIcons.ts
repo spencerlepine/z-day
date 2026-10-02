@@ -1,45 +1,63 @@
 /**
- * BuffIcons — the one renderer for "a power-up icon with a countdown ring".
+ * BuffIcons — the one renderer for "a status icon in a square cell".
  *
  * Two surfaces show active buffs, and they show them differently enough that neither could just
  * call the other:
  *
  *  - **The stat card** (StatHUD) redraws every frame while gameplay runs, so it keeps the cells
  *    and re-points them — rebuilding the DOM at 60fps would restart each icon's image load. It
- *    uses `buffCellHtml` once per shape change and `syncBuffCell` per frame.
+ *    uses `buffCellHtml` once per shape change and `syncBuffCell` per frame, which is what drains
+ *    the timer fill.
  *  - **The inventory's player tab** re-renders its whole panel from an HTML string on each input,
  *    and the game loop is frozen while it's open, so a static snapshot is not just enough — it's
- *    correct. It uses `buffTableHtml`, which names each buff and prints its remaining seconds.
+ *    correct. It uses `buffTableHtml`, which names each buff and prints its remaining seconds, so
+ *    its timer fill is a still snapshot of the same level.
  *
- * What they share is everything that could drift: the markup, the icon lookup, and the sweep
- * maths. The CSS lives in ui-styles.ts as `.ui-buff*`.
+ * What they share is everything that could drift: the markup, the icon lookup, the timer maths,
+ * and the cell's colors — each def's `theme` (StatusIconTheme.ts), written onto the cell as
+ * `--buff-border` / `--buff-fill`. The CSS lives in SharedStyles.ts as `.ui-buff*`.
  *
- * The same cells serve the damage-over-time afflictions of Debuffs.ts, with the ring suppressed and
- * a flash instead — see `debuffCellHtml`. One component, two opposite meanings, so a power-up and
- * an affliction can never drift into looking like unrelated features.
+ * The same cells serve the damage-over-time afflictions of Debuffs.ts — always full, with one
+ * shared danger-red border, and a flash as each ends; see `debuffCellHtml`. One component, two
+ * opposite meanings, so a power-up and an affliction can never drift into looking like unrelated
+ * features.
  */
 import { BUFF_DEFS, buffRemaining, type BuffRecord } from '../../entities/traits/Buffs';
 import {
   DEBUFF_DEFS,
   DEBUFF_FLASH_THRESHOLD,
+  DebuffType,
   debuffRemaining,
   type DebuffRecord,
 } from '../../entities/traits/Debuffs';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 
-/** Class on the inner icon element, kept here so `syncBuffCell` can find it. */
+/** Class on the inner icon element. */
 const ICON_CLASS = 'ui-buff__icon';
+/** The clipped inner square that holds the fill and the icon; `sync*` rebuilds its contents. */
+const BODY_CLASS = 'ui-buff__body';
 
 /**
- * The *elapsed* fraction of a buff as a CSS angle, which is what the ring is drawn from: the lit
- * arc covers the time still to come, so it unwinds as the buff runs out. A zero-duration record
- * reads as fully elapsed rather than dividing by zero.
+ * How much of a buff is still to come, as a CSS percentage — the height of the timer fill, which
+ * drains from the top as the buff runs out. A zero-duration record reads as spent rather than
+ * dividing by zero.
  */
-function sweepDegrees(record: BuffRecord): string {
-  const elapsed = record.duration > 0
-    ? Math.max(0, Math.min(1, 1 - buffRemaining(record) / record.duration))
-    : 1;
-  return `${elapsed * 360}deg`;
+function remainingPercent(record: BuffRecord): string {
+  const remaining = record.duration > 0
+    ? Math.max(0, Math.min(1, buffRemaining(record) / record.duration))
+    : 0;
+  return `${remaining * 100}%`;
+}
+
+/** The fill + icon inside a cell's body, for one sprite frame. */
+function bodyContentHtml(sprite: string): string {
+  return `<div class="ui-buff__fill"></div>${spriteIconHtml(sprite, ICON_CLASS)}`;
+}
+
+/** A buff cell's theme as inline custom properties. */
+function buffThemeStyle(type: BuffRecord['type']): string {
+  const { border, fill } = BUFF_DEFS[type].theme;
+  return `--buff-border:${border};--buff-fill:${fill}`;
 }
 
 /**
@@ -47,10 +65,10 @@ function sweepDegrees(record: BuffRecord): string {
  * that's the stat card's path, where the cells outlive any particular buff.
  */
 export function buffCellHtml(record?: BuffRecord): string {
-  if (!record) return `<div class="ui-buff"><div class="${ICON_CLASS}"></div></div>`;
+  if (!record) return `<div class="ui-buff"><div class="${BODY_CLASS}"></div></div>`;
   const def = BUFF_DEFS[record.type];
-  return `<div class="ui-buff" style="--sweep:${sweepDegrees(record)}" title="${def.name}">`
-    + `${spriteIconHtml(def.sprite, ICON_CLASS)}</div>`;
+  return `<div class="ui-buff" style="${buffThemeStyle(record.type)};--remaining:${remainingPercent(record)}"`
+    + ` title="${def.name}"><div class="${BODY_CLASS}">${bodyContentHtml(def.sprite)}</div></div>`;
 }
 
 /**
@@ -78,24 +96,42 @@ export function buffTableHtml(records: readonly BuffRecord[]): string {
 }
 
 /**
- * Re-points an existing cell at `record` and re-sweeps its ring — the per-frame path.
+ * Re-points an existing cell at `record` and re-drains its fill — the per-frame path.
  *
- * The icon's markup is only rewritten when the buff in that position actually changes, so a
- * steady set of buffs costs one custom-property write per cell per frame and no DOM churn.
+ * The theme and the icon's markup are only rewritten when the buff in that position actually
+ * changes, so a steady set of buffs costs one custom-property write per cell per frame and no DOM
+ * churn.
  */
 export function syncBuffCell(cell: HTMLElement, record: BuffRecord) {
   const def = BUFF_DEFS[record.type];
   if (cell.dataset.buff !== record.type) {
     cell.dataset.buff = record.type;
     cell.title = def.name;
-    cell.innerHTML = spriteIconHtml(def.sprite, ICON_CLASS);
+    cell.style.setProperty('--buff-border', def.theme.border);
+    cell.style.setProperty('--buff-fill', def.theme.fill);
+    (cell.firstElementChild as HTMLElement).innerHTML = bodyContentHtml(def.sprite);
   }
-  cell.style.setProperty('--sweep', sweepDegrees(record));
+  cell.style.setProperty('--remaining', remainingPercent(record));
+}
+
+/** `DebuffType`'s declaration order — the stable order affliction rows are drawn in. */
+const DEBUFF_ORDER: readonly DebuffType[] = Object.values(DebuffType);
+
+/**
+ * Afflictions in a **fixed per-type order**, for drawing a row of them.
+ *
+ * Deliberately not `DebuffSet.active`'s least-remaining-first: a lingering hazard refreshes its
+ * affliction every tick (standing in fire re-applies BURN), so a time-sorted row would have burn
+ * and bleed trading places as their clocks crossed — two icons swapping every second. Sorted by
+ * type, each one holds its place for as long as it lasts. Freshly allocated.
+ */
+export function sortDebuffsForDisplay(records: readonly DebuffRecord[]): DebuffRecord[] {
+  return [...records].sort((a, b) => DEBUFF_ORDER.indexOf(a.type) - DEBUFF_ORDER.indexOf(b.type));
 }
 
 /**
- * One affliction cell — the buff cell without its countdown ring (`--plain`), optionally blinking
- * once it is nearly over.
+ * One affliction cell — the buff cell always full (`--debuff`), with the shared danger-red border
+ * in place of a per-type one, optionally blinking once it is nearly over.
  *
  * `flash` is the caller's choice rather than derived here, because the same record should blink on
  * the HUD and sit still in the inventory: the inventory is a frozen snapshot, and a blinking icon
@@ -103,28 +139,45 @@ export function syncBuffCell(cell: HTMLElement, record: BuffRecord) {
  * `syncDebuffCell`.
  */
 export function debuffCellHtml(record?: DebuffRecord, flash = false): string {
-  const classes = `ui-buff ui-buff--plain${flash ? ' ui-buff--flash' : ''}`;
-  if (!record) return `<div class="${classes}"><div class="${ICON_CLASS}"></div></div>`;
+  const classes = `ui-buff ui-buff--debuff${flash ? ' ui-buff--flash' : ''}`;
+  if (!record) return `<div class="${classes}"><div class="${BODY_CLASS}"></div></div>`;
   const def = DEBUFF_DEFS[record.type];
-  return `<div class="${classes}" title="${def.name}">${spriteIconHtml(def.sprite, ICON_CLASS)}</div>`;
+  return `<div class="${classes}" style="--buff-fill:${def.theme.fill}" title="${def.name}">`
+    + `<div class="${BODY_CLASS}">${bodyContentHtml(def.sprite)}</div></div>`;
 }
 
-/** A row of affliction cells for a rendered panel. Empty string for none. */
-export function debuffRowHtml(records: readonly DebuffRecord[]): string {
-  if (records.length === 0) return '';
-  return `<div class="ui-buff-row">${records.map((r) => debuffCellHtml(r)).join('')}</div>`;
+/**
+ * The status row as a rendered snapshot — buffs, then afflictions, exactly as the stat card lays
+ * them out (`.ui-status-row`), for a panel that renders from an HTML string. The stat card builds
+ * the same two groups once and keeps them in sync per frame instead; see StatHUD.
+ *
+ * `extraClass` is for placement (`ui-status-row--meter-aligned` hangs it from the meters' bars).
+ * Empty string when there is nothing to show.
+ */
+export function statusRowHtml(
+  buffs: readonly BuffRecord[],
+  debuffs: readonly DebuffRecord[],
+  extraClass = '',
+): string {
+  if (buffs.length === 0 && debuffs.length === 0) return '';
+  const buffCells = buffs.map((r) => buffCellHtml(r)).join('');
+  const debuffCells = sortDebuffsForDisplay(debuffs).map((r) => debuffCellHtml(r)).join('');
+  return `<div class="ui-status-row ${extraClass}">`
+    + `<div class="ui-status-row__group">${buffCells}</div>`
+    + `<div class="ui-status-row__group">${debuffCells}</div></div>`;
 }
 
 /**
  * Re-points an existing affliction cell — the per-frame path, mirroring `syncBuffCell`. There is no
- * ring to sweep, so the only per-frame work is toggling the flash as the affliction runs out.
+ * timer to drain, so the only per-frame work is toggling the flash as the affliction runs out.
  */
 export function syncDebuffCell(cell: HTMLElement, record: DebuffRecord) {
   const def = DEBUFF_DEFS[record.type];
   if (cell.dataset.debuff !== record.type) {
     cell.dataset.debuff = record.type;
     cell.title = def.name;
-    cell.innerHTML = spriteIconHtml(def.sprite, ICON_CLASS);
+    cell.style.setProperty('--buff-fill', def.theme.fill);
+    (cell.firstElementChild as HTMLElement).innerHTML = bodyContentHtml(def.sprite);
   }
   cell.classList.toggle('ui-buff--flash', debuffRemaining(record) <= DEBUFF_FLASH_THRESHOLD);
 }

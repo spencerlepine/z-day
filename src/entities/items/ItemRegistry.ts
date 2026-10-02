@@ -1413,8 +1413,8 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // The scope itself ships (`src/ui/huds/RadarHUD.ts`); finding this is
-    // what switches it on, so the radar is a *permanent* unlock rather than a held device.
+    // Finding this switches on the minimap's radar mode (`src/ui/huds/MinimapHUD.ts`), so the
+    // radar is a *permanent* unlock rather than a held device.
     metadata: {
       _rarity: Rarity.LEGENDARY,
       _collectible: true,
@@ -1886,24 +1886,43 @@ function pickFromEntry(entry: LootTableEntry): ItemDef | null {
 }
 
 /**
- * The one key press an item responds to when it's the active slot, or null if it has none.
- *
+ * What holding an item in the active slot lets the player do with it — the one classification
+ * both the press handling and the in-game key hint branch on, so a hint can't advertise a use
+ * the press wouldn't perform. `null` from {@link getItemUseKind} means the item has no use from
+ * the slot bar (a key, a compass).
+ */
+export enum ItemUseKind {
+  /** Swung, fired, or thrown — anything with a `_weaponType`. */
+  WEAPON = 'weapon',
+  /** Opens build mode. */
+  PLACEABLE = 'placeable',
+  /** Eaten, drunk, or applied. */
+  CONSUMABLE = 'consumable',
+}
+
+/**
  * Deliberately **static** — a property of the item, not of where the player is standing.
- * Proximity actions (crowbar at a door, bone beside a dog) are advertised by the transient
- * hint HUD instead; a badge that flickered as the player walked would be worse than none.
+ * Proximity actions (crowbar at a door, bone beside a dog) are the world prompt's business.
  *
  * `_weaponType` is tested first because a throwable is both attack-capable and stackable,
  * and `_placeable` before `consumable` because build mode outranks eating on the CONSUME
  * press (see the priority chain in `SlotBarHUD.update`).
  */
-export function getPrimaryActionForItem(itemId: ItemId): Action | null {
+export function getItemUseKind(itemId: string): ItemUseKind | null {
   const def = ITEM_REGISTRY[itemId];
   if (!def) return null;
-  if (def.metadata?._weaponType !== undefined) return Action.ATTACK;
-  if (def.metadata?._placeable) return Action.CONSUME;
-  if (def.consumable) return Action.CONSUME;
+  if (def.metadata?._weaponType !== undefined) return ItemUseKind.WEAPON;
+  if (def.metadata?._placeable) return ItemUseKind.PLACEABLE;
+  if (def.consumable) return ItemUseKind.CONSUMABLE;
   return null;
 }
+
+/** The key press each use answers to. */
+export const ITEM_USE_ACTIONS: Record<ItemUseKind, Action> = {
+  [ItemUseKind.WEAPON]: Action.ATTACK,
+  [ItemUseKind.PLACEABLE]: Action.CONSUME,
+  [ItemUseKind.CONSUMABLE]: Action.CONSUME,
+};
 
 /**
  * Rolls the drops for a killed enemy: 1..maxDrops rolls against its loot table,

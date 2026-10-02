@@ -5,12 +5,14 @@
  * cycle between slots. Slots hold item *references* — a slot whose item is gone from
  * the inventory renders blank and behaves as empty.
  *
+ * Shows no key hints of its own: what the held item's keys do is `GameKeyHintHUD`'s job.
+ *
  * Also owns the gameplay-mode consume action. The floating heal number it used to draw is
  * now `showHealPopup` in `components/Popups`, since five systems needed it too.
  */
-import { Action, Input, InputMode, getKeyForAction, onInputSourceChange } from '../../components/Input';
+import { Action, Input, InputMode } from '../../components/Input';
 import { debugRuntime } from '../../constants';
-import { getPrimaryActionForItem, ItemId, ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
+import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { gameStore, WEAPON_SLOT_COUNT } from '../../state/gameStore';
 // Type-only: both are injected after construction and only their types are needed here, so
 // there is no reason to pull two systems into this module's runtime graph. (These were once
@@ -21,24 +23,18 @@ import type { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
 import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { ItemSystem } from '../../systems/gameplay/ItemSystem';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
-import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
-import { resolveAssetPath } from '../../utils/assetPath';
-import { UI_THEME } from '../styles/SharedStyles';
+import {
+  equippedSlotCount,
+  injectSlotCellStyles,
+  SLOT_GAP_U,
+  slotIconHtml,
+  slotKeyHtml,
+  slotQtyHtml,
+  slotRarityHtml,
+} from '../components/SlotCell';
+import { UI_THEME, uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
-
-/**
- * The slot bar's backing panel art (`ui/slot-bar-hud-frame.png`), drawn as a `border-image`
- * so the decorated corners stay intact while the middle stretches to however many slots the
- * bar has. `FRAME_SLICE_PX` is the border thickness measured in the PNG's own pixels;
- * `FRAME_BORDER_PX` is what it renders at on screen. Re-measure both together.
- */
-const FRAME_SRC = '/sprites/hud/slot-bar-hud-frame.png';
-const FRAME_SLICE_PX = 40;
-const FRAME_BORDER_PX = 7;
-const BACKPACK_ICON_SRC = '/sprites/hud/backpack-icon.png';
-
-/** Gap between the frame's inner edge and the slot cells, matching the source mockup's inset. */
-const FRAME_PADDING_PX = 5;
+import { safeAreaRoot } from '../SafeArea';
 
 export class SlotBarHUD {
   private container: HTMLDivElement;
@@ -65,81 +61,26 @@ export class SlotBarHUD {
   constructor(input: Input, soundSystem: SoundSystem) {
     this.input = input;
     this.soundSystem = soundSystem;
+    injectSlotCellStyles();
     this.container = document.createElement('div');
     this.container.id = 'hud-slot-bar';
     this.container.innerHTML = `
       <style>
         /*
-         * The panel. It sits FRAME_BORDER_PX below the viewport edge so its bottom border —
-         * and the rounded bottom corners with it — is clipped away, leaving the panel reading
-         * as flush with the bottom of the screen; only the top corners round.
+         * No backing panel: the slots float over the world, each carrying its own ring. Flush
+         * with the safe area's bottom edge — the gap to the screen edge is SafeArea's, not ours.
          */
         #hud-slot-bar {
-          position: fixed;
-          bottom: -${FRAME_BORDER_PX}px;
+          position: absolute;
+          bottom: 0;
           left: 50%;
           transform: translateX(-50%);
-          padding: ${FRAME_PADDING_PX}px;
-          border: ${FRAME_BORDER_PX}px solid transparent;
-          border-image: url(${resolveAssetPath(FRAME_SRC)}) ${FRAME_SLICE_PX} fill stretch;
           z-index: ${UILayer.HUD};
           pointer-events: none;
         }
         #hud-slot-bar .hud-slot-row {
           display: flex;
-          gap: 4px;
-        }
-        #hud-slot-bar .inventory-control {
-          position: absolute;
-          right: calc(100% + 8px);
-          top: ${FRAME_PADDING_PX}px;
-          width: 40px;
-          height: 40px;
-          display: grid;
-          place-items: center;
-          image-rendering: pixelated;
-        }
-        #hud-slot-bar .inventory-control img {
-          width: 32px;
-          height: 32px;
-          object-fit: contain;
-          image-rendering: pixelated;
-        }
-        .hud-slot {
-          width: 40px;
-          height: 40px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          position: relative;
-          image-rendering: pixelated;
-          background-color: ${UI_THEME.inventoryCell};
-          background-image: url(/sprites/hud/inventory-slots.png);
-          background-size: 200% 100%;
-          background-position: 0% 0%;
-          background-repeat: no-repeat;
-        }
-        .hud-slot.active {
-          background-position: 100% 0%;
-        }
-        .hud-item-icon {
-          width: 28px;
-          height: 28px;
-          image-rendering: pixelated;
-        }
-        .hud-item-icon img {
-          width: 100%;
-          height: 100%;
-          image-rendering: pixelated;
-        }
-        .hud-slot .qty-badge {
-          position: absolute;
-          bottom: 2px;
-          right: 4px;
-          font-size: 9px;
-          font-family: var(--font-game);
-          color: ${UI_THEME.text};
-          text-shadow: 1px 1px 0 ${UI_THEME.bgBlack};
+          gap: ${uiPx(SLOT_GAP_U)};
         }
         /*
          * A one-shot pop when the count goes UP, so a pickup that stacks into a slot the
@@ -150,7 +91,7 @@ export class SlotBarHUD {
          * Transform-origin is bottom-right: the badge is pinned to that corner and scaling
          * from the centre would push it off the slot.
          */
-        .hud-slot .qty-badge.qty-bump {
+        .slot-cell__qty.qty-bump {
           transform-origin: bottom right;
           animation: qty-bump 260ms ease-out;
         }
@@ -160,57 +101,10 @@ export class SlotBarHUD {
           100% { transform: scale(1);   color: ${UI_THEME.text}; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .hud-slot .qty-badge.qty-bump { animation: none; }
-        }
-        .hud-slot .slot-key {
-          position: absolute;
-          top: 3px;
-          left: 4px;
-          font-size: 8px;
-          font-family: var(--font-game);
-          color: ${UI_THEME.textDim};
-        }
-        /*
-         * The item's primary key, hung off the top-right corner — the one corner not
-         * already taken by the index number (top-left) or the quantity/ammo count
-         * (bottom-right). Round, so it reads as a distinct badge from the
-         * chamfered-square menu keycap.
-         */
-        .action-key {
-          position: absolute;
-          top: -4px;
-          right: -4px;
-          width: 13px;
-          height: 13px;
-          display: grid;
-          place-items: center;
-          border-radius: 50%;
-          box-sizing: border-box;
-          background: ${UI_THEME.buttonHover};
-          border: 1px solid ${UI_THEME.borderDark};
-          box-shadow: inset 0 0 0 1px ${UI_THEME.borderHighlight};
-          color: ${UI_THEME.textAccentLight};
-          font-family: var(--font-game);
-          font-size: 8px;
-          line-height: 1;
-          text-transform: uppercase;
-        }
-        #hud-slot-bar .inventory-control .action-key {
-          top: auto;
-          right: auto;
-          bottom: -4px;
-          left: -4px;
+          .slot-cell__qty.qty-bump { animation: none; }
         }
       </style>
     `;
-
-    const inventoryControl = document.createElement('div');
-    inventoryControl.className = 'inventory-control';
-    inventoryControl.innerHTML = `
-      <img src="${resolveAssetPath(BACKPACK_ICON_SRC)}" alt="Inventory">
-      <span class="action-key">${getKeyForAction(Action.INVENTORY_OPEN)}</span>
-    `;
-    this.container.appendChild(inventoryControl);
 
     this.row = document.createElement('div');
     this.row.className = 'hud-slot-row';
@@ -218,17 +112,13 @@ export class SlotBarHUD {
 
     for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
       const slot = document.createElement('div');
-      slot.className = 'hud-slot';
-      slot.innerHTML = `<span class="slot-key">${i + 1}</span>`;
+      slot.className = 'slot-cell';
+      slot.innerHTML = slotKeyHtml(i + 1);
       this.row.appendChild(slot);
       this.slots.push(slot);
     }
 
-    (document.getElementById('game-container') || document.body).appendChild(this.container);
-
-    // The render key is built from store state only, so a keyboard→gamepad switch would
-    // leave stale key letters on the badges. Invalidate it so the next update() redraws.
-    onInputSourceChange(() => { this.lastRenderKey = ''; });
+    safeAreaRoot().appendChild(this.container);
 
     this.render();
     // Hidden until `index.ts` finishes booting and calls setVisible(true). The bar is built
@@ -326,9 +216,9 @@ export class SlotBarHUD {
     for (let i = 0; i < WEAPON_SLOT_COUNT; i++) {
       const slot = this.slots[i];
       const itemId = equippedSlots[i];
-      slot.className = i === activeSlotIndex ? 'hud-slot active' : 'hud-slot';
+      slot.className = i === activeSlotIndex ? 'slot-cell slot-cell--lit' : 'slot-cell';
 
-      const keySpan = `<span class="slot-key">${i + 1}</span>`;
+      const keySpan = slotKeyHtml(i + 1);
 
       if (!itemId) {
         slot.innerHTML = keySpan;
@@ -346,20 +236,10 @@ export class SlotBarHUD {
       }
 
       let html = keySpan;
-      // Only the active slot is badged: the key applies to whatever is equipped right
-      // now, so labelling every slot would advertise presses that do nothing yet.
-      const primaryAction = i === activeSlotIndex ? getPrimaryActionForItem(itemId as ItemId) : null;
-      if (primaryAction !== null) {
-        html += `<span class="action-key">${getKeyForAction(primaryAction)}</span>`;
-      }
-      html += `<div class="hud-item-icon">${spriteIconHtml(def.sprite)}</div>`;
-      // Any weapon that feeds on ammo (guns, the grenade launcher) shows its ammo count.
-      if (def.metadata?._weaponType !== undefined && def.metadata._ammoType) {
-        const ammoCount = state.getItemCount(def.metadata._ammoType as string);
-        html += this.qtyBadgeHtml(i, itemId, ammoCount);
-      } else if (def.stackable) {
-        const totalQty = state.getItemCount(itemId);
-        html += this.qtyBadgeHtml(i, itemId, totalQty);
+      html += slotIconHtml(def) + slotRarityHtml(def);
+      const count = equippedSlotCount(state, itemId);
+      if (count !== null) {
+        html += this.qtyBadgeHtml(i, itemId, count);
       } else {
         this.lastSlotCounts.delete(i);
       }
@@ -378,7 +258,7 @@ export class SlotBarHUD {
     const previous = this.lastSlotCounts.get(index);
     const increased = previous?.itemId === itemId && count > previous.count;
     this.lastSlotCounts.set(index, { itemId, count });
-    return `<span class="qty-badge${increased ? ' qty-bump' : ''}">${count}</span>`;
+    return slotQtyHtml(count, increased ? 'qty-bump' : '');
   }
 
   setVisible(visible: boolean) {

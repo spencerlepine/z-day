@@ -1,0 +1,12 @@
+{
+  "image": "/sprites/hud/72x72-key-hint-icons.png",
+  "size": { "w": 432, "h": 72 },
+  "frames": {
+    "key-hint-hand": { "x": 0, "y": 0, "w": 72, "h": 72 },
+    "key-hint-map-compass": { "x": 76, "y": 4, "w": 64, "h": 64 },
+    "key-hint-glove": { "x": 148, "y": 4, "w": 64, "h": 64 },
+    "key-hint-eat": { "x": 220, "y": 4, "w": 64, "h": 64 },
+    "key-hint-build": { "x": 292, "y": 4, "w": 64, "h": 64 },
+    "key-hint-backpack": { "x": 364, "y": 4, "w": 64, "h": 64 }
+  }
+}

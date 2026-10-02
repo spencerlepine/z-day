@@ -15,8 +15,8 @@
  *    because a fade to black exists precisely to hide the whole frame — the boot overlay and
  *    the map-transition fade share it. This is the rule that is easy to get wrong: the fade
  *    is drawn last, not first.
- * 3. **Touch controls and debug are outside the game's UI entirely.** They belong to the
- *    device and the developer, not to the fiction, and stay on top of even a fade.
+ * 3. **Debug is outside the game's UI entirely.** It belongs to the developer, not to the
+ *    fiction, and stays on top of even a fade.
  */
 export enum UILayer {
   /** Slot bar, stat cards — the persistent gameplay readout. */
@@ -44,8 +44,6 @@ export enum UILayer {
   SCENE_FADE = 800,
   /** The location card riding on top of a transition fade. */
   SCENE_FADE_LABEL = 801,
-  /** On-screen touch controls — the device's input, above the game's own UI. */
-  TOUCH_CONTROLS = 9000,
   /** Debug overlays. Always last, so they can never be hidden by what they inspect. */
   DEBUG = 9999,
 }

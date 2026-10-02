@@ -1,9 +1,10 @@
 import { Action } from '../components/Input';
-import { injectSharedUIStyles, keycapHtml, KeycapPlacement } from './styles/SharedStyles';
+import { injectSharedUIStyles, keycapHtml, KeycapPlacement, uiPx } from './styles/SharedStyles';
 import { UILayer } from './Layers';
+import { safeAreaRoot } from './SafeArea';
 
 /**
- * KeyHints — the one key-hint strip, pinned to the bottom-right of the screen.
+ * MenuKeyHintHUD — the one labelled key-hint strip, pinned to the bottom-right of the screen.
  *
  * Lives at the `ui/` root rather than in `huds/` because it is a cross-cutting service, not a
  * gameplay readout: `ScreenManager` itself writes to it, as do screens, overlays and in-world
@@ -33,6 +34,11 @@ import { UILayer } from './Layers';
 export interface KeyHint {
   action: Action;
   label: string;
+  /**
+   * A second key for the same label, drawn after a slash — `[-]/[+] Zoom`. For a pair of keys
+   * that are two directions of one control, where two separate hints would read as two features.
+   */
+  pairedAction?: Action;
 }
 
 /**
@@ -50,6 +56,8 @@ export enum HintSource {
   STORY = 'story',
   /** The inventory menu, which is not a `ScreenManager` screen and so drives its own. */
   INVENTORY = 'inventory',
+  /** The full-screen world map — also not a `ScreenManager` screen. */
+  MAP = 'map',
   /** In-world modes with no menu attached (build mode). */
   GAMEPLAY = 'gameplay',
 }
@@ -62,17 +70,33 @@ export enum HintSource {
 const SOURCE_PRIORITY: HintSource[] = [
   HintSource.STORY,
   HintSource.SCREEN,
+  HintSource.MAP,
   HintSource.INVENTORY,
   HintSource.GAMEPLAY,
 ];
 
 const CONTAINER_ID = 'global-key-hint';
 
-class KeyHintStrip {
+class MenuKeyHintHUD {
   private el: HTMLDivElement | null = null;
   private slots = new Map<HintSource, KeyHint[]>();
   /** Rendered markup, kept so an unchanged hint doesn't touch the DOM every frame. */
   private currentHtml: string | null = null;
+  private visibilityListeners: Array<(showing: boolean) => void> = [];
+
+  /** Whether the strip is on screen — some source is claiming it. */
+  isShowing(): boolean {
+    return !!this.currentHtml;
+  }
+
+  /**
+   * Called whenever the strip appears or disappears. `GameKeyHintHUD` shares this corner and
+   * steps aside while the strip is up; it has to be told, because menus freeze the game loop
+   * that would otherwise let it notice.
+   */
+  onVisibilityChange(listener: (showing: boolean) => void) {
+    this.visibilityListeners.push(listener);
+  }
 
   /**
    * Claims or releases `source`'s slot. Safe to call every frame — the DOM is only
@@ -88,22 +112,26 @@ class KeyHintStrip {
     const hints = this.resolve();
     // Labels are written in Title Case at the call site and rendered as-is — no
     // text-transform, so `Place/Pickup` keeps its capital P and reads as prose.
+    const keycap = (action: Action) => keycapHtml(action, { placement: KeycapPlacement.STATIC, small: true });
     const html = hints
-      .map(
-        (h) =>
-          `<span class="global-key-hint__pair">${keycapHtml(h.action, {
-            placement: KeycapPlacement.STATIC,
-            small: true,
-          })}<span class="global-key-hint__label">${h.label}</span></span>`,
-      )
+      .map((h) => {
+        const keys = h.pairedAction
+          ? `${keycap(h.action)}<span class="global-key-hint__slash">/</span>${keycap(h.pairedAction)}`
+          : keycap(h.action);
+        return `<span class="global-key-hint__pair">${keys}<span class="global-key-hint__label">${h.label}</span></span>`;
+      })
       .join('');
 
     if (html === this.currentHtml) return;
+    const wasShowing = this.isShowing();
     this.currentHtml = html;
 
     const el = this.ensureElement();
     el.innerHTML = html;
     el.style.display = html ? 'flex' : 'none';
+    if (this.isShowing() !== wasShowing) {
+      for (const listener of this.visibilityListeners) listener(this.isShowing());
+    }
   }
 
   /** The winning slot's hints, or an empty list when nothing is claiming the strip. */
@@ -130,7 +158,7 @@ class KeyHintStrip {
      * and a dark world tile.
      */
     div.style.display = 'none';
-    (document.getElementById('game-container') || document.body).appendChild(div);
+    safeAreaRoot().appendChild(div);
     this.el = div;
     return div;
   }
@@ -151,20 +179,20 @@ function injectStyles() {
      * anything below ~600 renders the strip invisible behind the very screen it describes.
      */
     #${CONTAINER_ID} {
-      position: fixed;
-      right: 12px;
-      bottom: 12px;
+      position: absolute;
+      right: 0;
+      bottom: 0;
       z-index: ${UILayer.KEY_HINT};
       align-items: center;
       /* Wide enough that two hints read as separate pairs, not one run-on line. */
-      gap: 14px;
+      gap: ${uiPx(16)};
       pointer-events: none;
     }
     /* Horizontal, left to right: badge then label, in reading order. */
     .global-key-hint__pair {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: ${uiPx(6)};
       white-space: nowrap;
     }
     /*
@@ -176,17 +204,23 @@ function injectStyles() {
      * rather than the 2px of .game-text: at this size a 2px stroke is a third of the
      * glyph height and closes up the counters of letters like "e" and "a".
      */
+    .global-key-hint__slash {
+      margin: 0 ${uiPx(-3)};
+      font-family: var(--font-game);
+      font-size: var(--ui-font-body);
+      color: var(--ui-text-dim);
+    }
     .global-key-hint__label {
       font-family: var(--font-game);
-      font-size: 11px;
+      font-size: var(--ui-font-body);
       line-height: 1;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.03em;
       color: var(--ui-text);
-      -webkit-text-stroke: 1px #000;
+      -webkit-text-stroke: var(--ui-line) #000;
       paint-order: stroke fill;
     }
   `;
   document.head.appendChild(style);
 }
 
-export const globalKeyHint = new KeyHintStrip();
+export const menuKeyHint = new MenuKeyHintHUD();

@@ -93,11 +93,10 @@ export const UI_THEME = {
    * strip across the upper half, the base below it, and a dark bottom edge. `StatHUD` lays them
    * out as hard gradient stops, never blends, so the fill stays pixel-crisp at any scale.
    *
-   * **Sampled row-by-row from `ui/stat-hud-frame.png`'s own painted bars**, not derived from
-   * `health` / `damage`. That is the point: the fill sits inside that frame's borders, so it has
-   * to be lit the way the frame is. Tints of the flatter world-space bar tokens read washed out
-   * beside it. Kept separate from `health` / `damage` so the enemy and inventory bars that use
-   * those are unaffected — resample these if the frame art is ever repainted.
+   * Originally sampled row-by-row from the painted bars of the card's old frame art (since
+   * retired for a pure-CSS card), not derived from `health` / `damage` — tints of the flatter
+   * world-space bar tokens read washed out at this size. Kept separate from `health` / `damage`
+   * so the enemy and inventory bars that use those are unaffected.
    */
   statBarHpLit: '#b22325',
   statBarHp: '#8a0a0c',
@@ -109,8 +108,8 @@ export const UI_THEME = {
    * The hunger bar's ramp, in the same three-band shape. Amber rather than a third green or red:
    * red is reserved for damage and green for health/stamina (see the semantic-color rule), and a
    * warm ration-tin amber is the one hue left that still sits inside the card's olive palette.
-   * Hand-mixed toward the frame's warmth rather than sampled, because the frame art has no third
-   * bar to sample from yet — resample these when it gains one.
+   * Hand-mixed to sit beside the two sampled ramps above rather than sampled itself, because the
+   * old frame art never had a third bar to sample from.
    */
   statBarHungerLit: '#c08a3e',
   statBarHunger: '#8a5c1e',
@@ -130,7 +129,7 @@ export const UI_THEME = {
    * Its own hierarchy, deliberately darker than any panel, so the grid reads as a
    * physically recessed matrix: recess < empty cell < occupied cell < hover < selected.
    * There is no outer-background or cell-border token because the slot sheet
-   * (`ui/inventory-slots.png`) draws both — these are only the fills behind it.
+   * (`hud/16x16-inventory-slots.png`) draws both — these are only the fills behind it.
    */
   inventoryRecess: '#101610',
   inventoryCellEmpty: '#20241e',
@@ -140,46 +139,197 @@ export const UI_THEME = {
 
   /*
    * ═══ Radar ═══
-   * The one place the palette's olive discipline is deliberately set aside: a radar scope is
-   * a phosphor CRT, and a desaturated olive green would read as a dead screen rather than as
-   * live hardware. So these are a brighter, bluer green than `green`/`greenBright` and belong
-   * to RadarHUD alone — don't reach for them for ordinary UI chrome.
-   *
-   * `radarLine` and `radarSweep` carry their own alpha in the hex (8-digit `#rrggbbaa`),
-   * because the rings, spokes and sweep wedge are *translucent over the disc* rather than
-   * flat fills — the alpha is part of the token, not something each rule re-picks.
-   *
-   * The blip colours still obey "red and green are semantic only": red is the threat, green
-   * is safe. That is the rule working, not an exception to it.
+   * The hostile contact on the minimap's radar mode. A brighter, hotter red than `damage`,
+   * because a blip is a few pixels across over busy terrain — and still semantic: red is the
+   * threat.
    */
-  radarDisc: '#050805',
-  radarRing: '#4ec94e',
-  radarLine: '#4ec94e66',
-  radarSweep: '#4ec94eaa',
   radarBlipHostile: '#e0402a',
-  radarBlipFriendly: '#4ec94e',
+
+  /*
+   * ═══ Minimap ═══
+   * `minimapNoData` is the one flat fill for "nothing to show here": off the edge of the map,
+   * a transparent pixel, and a solid building footprint. Deliberately the same gray for all
+   * three — a building reads as "can't go there", which is what off-map means too. Olive-tinted
+   * and mid-value so it sits apart from both the green terrain and the near-black perimeter wall.
+   * The player dot is `text` (ivory) and hostile blips reuse `radarBlipHostile`.
+   */
+  minimapNoData: '#56584e',
+};
+
+/*
+ * ═══ UI scale — the one knob every DOM size hangs off ═══
+ *
+ * Every size in the interface — type, controls, cells, padding, the edge gap — is authored in
+ * **UI units (u)**: CSS px at a 720px-tall reference screen. One unit is `--ui-u` on screen,
+ * which is `uiScale()` px. Write sizes through `uiPx(n)` (CSS) or `uiPxValue(n)` (JS, a number)
+ * and never as a bare px literal, so a new component scales with no media query of its own.
+ *
+ * **One global knob: `UI_SCALE_MULTIPLIER`.** Every DOM size is multiplied by it, so making the
+ * whole interface bigger or smaller relative to the game is a one-number edit — nothing else needs
+ * touching, and `uiScale.test.ts` is the table that changes with it.
+ *
+ * **The scale is stepped, not fluid** — the same decision `ViewportSystem` makes for the world
+ * zoom. A smooth `clamp(…vh…)` lands text on a different fractional size at nearly every
+ * viewport, and DotGothic16 is a pixel-grid face: glyphs are crisp at 16px multiples. So the
+ * scale is `effectiveHeight / 720 × UI_SCALE_MULTIPLIER`, snapped *down* to a quarter step and
+ * clamped to `UI_SCALE_MIN`…`UI_SCALE_MAX`. Two things fall out of that:
+ *
+ * - **Body text (16u) is on the font's grid at every integer step** — 16px at scale 1, 32px at 2,
+ *   48px at 3 — and in between it is a quarter-grid size. Chromium hints those to clean
+ *   whole-pixel strokes (thinner rather than blurred — see `.dev/screenshots/ratio/font/`), which
+ *   is the trade taken for body text sized to the screen rather than to the font's grid.
+ * - **Pixel art lands on whole pixels where it needs to.** Every step is a multiple of 0.25, so
+ *   `uiPx(4)` is an integer at every step and the slot ring's 16-px art grid (`--ui-slot-art`) is
+ *   always crisp. `--ui-line` — every hairline border — is `floor(scale)` px, at least 1, so it
+ *   thickens only at whole multiples rather than smearing across two pixels.
+ *
+ * `effectiveHeight` is `min(innerHeight, innerWidth × 3/4)`: landscape screens are sized by
+ * their height, and a window narrower than 4:3 is sized as if it were 4:3, so it steps down
+ * rather than overflowing sideways. Phones floor at 0.75 — their real density is 2–3× and a
+ * thumb needs the bigger target anyway (`ref-inventory-ui-2.png` puts cells at ~12% of height).
+ *
+ * At `UI_SCALE_MULTIPLIER = 1.25` (a step every 144px of height above 576):
+ *
+ * | screen | scale | body text | slot cell |
+ * |---|---|---|---|
+ * | phones (844×390, 932×430) | 0.75 | 12px | 48px |
+ * | 1280×720, 1024×768, 1366×768 | 1.25 | 20px | 80px |
+ * | 1440×900 | 1.5 | 24px | 96px |
+ * | **1920×1080** | 1.75 | 28px | 112px |
+ * | 2142×1366 | 2.25 | 36px | 144px |
+ * | 2560×1440 | 2.5 | 40px | 160px |
+ * | 3840×2160 | 3.75 | 60px | 240px |
+ *
+ * JS that lays things out by number (`ItemTooltip`'s placement, the minimap's blips) reads
+ * `uiScale()` and re-reads on `onUiScaleChange`, so CSS and JS can never disagree: the CSS
+ * variables are written *from* the same function, on the same resize.
+ */
+
+/** The reference screen height (CSS px) at which, before the multiplier, one UI unit is one px. */
+export const UI_SCALE_REFERENCE_HEIGHT_PX = 720;
+
+/**
+ * **The global UI size knob.** Raise it and every HUD element, menu, tooltip and line of text
+ * grows together, relative to the game world; lower it to shrink them. 1 sizes the UI for a
+ * 720px-tall screen at scale 1; 1.25 is 25% bigger than that everywhere above the phone floor.
+ */
+export const UI_SCALE_MULTIPLIER = 1.25;
+
+/** The smallest scale — phones — and the largest. */
+export const UI_SCALE_MIN = 0.75;
+export const UI_SCALE_MAX = 4;
+
+/** Every scale is a whole multiple of this, which is what keeps `uiPx(4)` an integer. */
+export const UI_SCALE_QUANTUM = 0.25;
+
+/** The narrowest aspect the layout is designed for. Narrower windows are sized as if 4:3. */
+const UI_MIN_ASPECT = 4 / 3;
+
+/** The scale for a viewport of `width` × `height` CSS px. Pure, so tests can pin the steps. */
+export function uiScaleFor(width: number, height: number): number {
+  const effective = Math.min(height, width / UI_MIN_ASPECT);
+  const ideal = (effective / UI_SCALE_REFERENCE_HEIGHT_PX) * UI_SCALE_MULTIPLIER;
+  const snapped = Math.floor(ideal / UI_SCALE_QUANTUM) * UI_SCALE_QUANTUM;
+  return Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, snapped));
+}
+
+/** Hairline width at `scale`: whole pixels only, and never thinner than one. */
+export function uiLineFor(scale: number): number {
+  return Math.max(1, Math.floor(scale));
+}
+
+let currentScale = 1;
+const scaleListeners: Array<(scale: number) => void> = [];
+
+/** The live UI scale (CSS px per UI unit). */
+export function uiScale(): number {
+  return currentScale;
+}
+
+/** `n` UI units in CSS px at the live scale — for JS that positions by number. */
+export function uiPxValue(n: number): number {
+  return n * currentScale;
+}
+
+/** `n` UI units as a CSS length that follows the live scale. */
+export function uiPx(n: number): string {
+  return `calc(var(--ui-u) * ${n})`;
+}
+
+/** Called after the scale changes step (not on every resize). */
+export function onUiScaleChange(listener: (scale: number) => void) {
+  scaleListeners.push(listener);
+}
+
+/**
+ * Recomputes the scale from the window and writes it to `:root`. Runs once from
+ * `injectSharedUIStyles()` — which every screen and HUD calls before building DOM — and then on
+ * every resize; listeners only hear about a change of step.
+ */
+function applyUiScale() {
+  const scale = uiScaleFor(window.innerWidth, window.innerHeight);
+  const root = document.documentElement.style;
+  root.setProperty('--ui-scale', String(scale));
+  root.setProperty('--ui-line', `${uiLineFor(scale)}px`);
+  if (scale === currentScale) return;
+  currentScale = scale;
+  for (const listener of scaleListeners) listener(scale);
+}
+
+/**
+ * The type scale, in UI units — five sizes and no others. Emitted as `--ui-font-*`.
+ * At 1080p (scale 1.75): 21 / 28 / 35 / 42 / 84px (1.9% / 2.6% / 3.2% / 3.9% / 7.8% of height).
+ */
+export const UI_TYPE = {
+  /** Metadata that must not compete: stack counts' slot numbers, timers, version strings. */
+  caption: 12,
+  /** Everything read as prose or a label: buttons, tooltips, dialog, hints, settings. */
+  body: 16,
+  /** A section's own heading, a tooltip's item name. */
+  heading: 20,
+  /** A screen's title (PAUSED, SETTINGS). */
+  title: 24,
+  /** The one-word banner (YOU DIED). */
+  display: 48,
 };
 
 /**
- * The spacing scale — a 4px base, emitted as `--ui-space-xs` … `--ui-space-xl` beside the
+ * Control and cell sizes, in UI units. Emitted as `--ui-size-*` (camelCase → kebab). These are
+ * the sizes two or more surfaces must agree on; a size only one surface uses stays in it, written
+ * through `uiPx()`.
+ */
+export const UI_SIZE = {
+  /** A menu button's height: 63px at 1080p, ~6% of height (`ref-game-ui-1.jpeg` is ~5%). */
+  button: 36,
+  /** The dense row button (confirm popups, OK/CANCEL). */
+  buttonSmall: 28,
+  /** The square settings toggle. */
+  buttonMini: 24,
+  /** The vertical menu stack's maximum width. */
+  menuWidth: 256,
+  keycap: 20,
+  keycapSmall: 16,
+  iconBox: 40,
+  iconBoxSmall: 32,
+  /** A status (buff/debuff) cell where a surface doesn't stretch it. */
+  buff: 24,
+};
+
+/**
+ * The spacing scale — a 4u base, emitted as `--ui-space-xs` … `--ui-space-xl` beside the
  * colour tokens. Padding, gaps, and margins in the shared component classes come from here
  * so the whole console keeps one rhythm instead of ~115 independently-chosen px values.
  *
- * Deliberately narrow, and deliberately *only* for spacing. A control's own size (the 28px
- * `--mini` button, the 42px icon box), a `letter-spacing`, a border width, and a
- * `pixelCorners()` chamfer are not spacing and must not be expressed in these steps.
- *
- * Fluid `clamp()` bounds take a token only when the bound already sits exactly on the scale.
- * An off-scale bound (the 6px/10px floors on `.ui-btn`'s padding) is a tuned metric that
- * decides whether a button stays legible on a phone, so it stays a literal — rounding it to
- * the nearest step would be changing the design, not adopting a scale.
+ * Deliberately narrow, and deliberately *only* for spacing. A control's own size (`UI_SIZE`), a
+ * `letter-spacing`, a border width (`--ui-line`), and a `pixelCorners()` chamfer are not spacing
+ * and must not be expressed in these steps.
  */
 export const UI_SPACE = {
-  xs: '4px',
-  sm: '8px',
-  md: '12px',
-  lg: '16px',
-  xl: '24px',
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
 };
 
 /**
@@ -212,27 +362,134 @@ function cssVarName(key: string): string {
   return `--ui-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 }
 
+/** `buttonSmall` → `button-small`. */
+function kebab(key: string): string {
+  return key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+}
+
 /**
- * The `:root` block, generated from UI_THEME and UI_SPACE so there is only ever one list of
- * hexes and one list of spacing steps.
+ * The `:root` block, generated from UI_THEME, the size tables, and UI_SPACE so there is only
+ * ever one list of hexes and one list of each kind of size. `--ui-scale` and `--ui-line` are not
+ * here: they are live values, written by `applyUiScale()`.
  */
 function themeVariablesCss(): string {
   const lines = [
     ...Object.entries(UI_THEME).map(([key, value]) => `      ${cssVarName(key)}: ${value};`),
-    ...Object.entries(UI_SPACE).map(([key, value]) => `      --ui-space-${key}: ${value};`),
+    `      --ui-u: calc(var(--ui-scale, 1) * 1px);`,
+    `      --ui-line-2: calc(var(--ui-line, 1px) * 2);`,
+    `      --ui-slot-art: ${uiPx(4)};`,
+    ...Object.entries(UI_TYPE).map(([key, value]) => `      --ui-font-${key}: ${uiPx(value)};`),
+    ...Object.entries(UI_SIZE).map(([key, value]) => `      --ui-size-${kebab(key)}: ${uiPx(value)};`),
+    ...Object.entries(UI_SPACE).map(([key, value]) => `      --ui-space-${key}: ${uiPx(value)};`),
   ];
   return `    :root {\n${lines.join('\n')}\n    }`;
 }
 
 /**
  * Chamfered "pixel" corners — the hard 45° step that replaces `border-radius` throughout.
- * `size` is the bite taken out of each corner: 3px for small controls, 5px for normal
- * ones, 6–8px for large panels.
+ * `size` is the bite taken out of each corner, in UI units — 3 for small controls, 5 for normal
+ * ones, 7 for large panels — so the ratio holds as the UI scales. Pass `fixed` for a chamfer on
+ * something that doesn't scale (the map frames, whose bezels are fixed px).
  */
-export function pixelCorners(size: number): string {
-  const s = `${size}px`;
-  const rest = `calc(100% - ${size}px)`;
+export function pixelCorners(size: number, fixed = false): string {
+  const s = fixed ? `${size}px` : uiPx(size);
+  const rest = `calc(100% - ${s})`;
   return `polygon(${s} 0, ${rest} 0, 100% ${s}, 100% ${rest}, ${rest} 100%, ${s} 100%, 0 ${rest}, 0 ${s})`;
+}
+
+/**
+ * The two sizes of `.ui-map-frame`. COMPACT is the minimap's 6px bezel with N/E/S/W ticks;
+ * LARGE is the full-screen map's thicker bezel with corner rivets.
+ */
+export enum MapFrameSize {
+  COMPACT = '',
+  LARGE = 'ui-map-frame--large',
+}
+
+/** Bezel thickness from the frame's outer edge to its screen, per size — hosts lay out by it. */
+export const MAP_FRAME_INSET_PX: Record<MapFrameSize, number> = {
+  [MapFrameSize.COMPACT]: 6,
+  [MapFrameSize.LARGE]: 10,
+};
+
+/**
+ * The CSS for one size of map frame. Every layer is its own chamfered polygon rather than a
+ * `border` plus an inset shadow, because `clip-path` cuts a border off at the corner and leaves
+ * the 45° edge bare — nesting clipped layers is what carries each line round the chamfer.
+ *
+ * Outside in: a 2px dark rim (the element itself), a 1px bevel line lit top-left and shaded
+ * bottom-right (`::before`), the panel band (`::after`, which also carries the ticks or rivets),
+ * and the screen, recessed by a 1px black line with a second dark line along its top-left edge.
+ */
+function mapFrameCss(size: MapFrameSize, chamfer: number, studs: string): string {
+  const sel = size ? `.ui-map-frame.${size}` : '.ui-map-frame';
+  const inset = MAP_FRAME_INSET_PX[size];
+  return `
+    ${sel} {
+      background: var(--ui-border-dark);
+      clip-path: ${pixelCorners(chamfer, true)};
+    }
+    ${sel}::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      clip-path: ${pixelCorners(chamfer - 1, true)};
+      background: linear-gradient(135deg, var(--ui-border-highlight), var(--ui-border) 40%, var(--ui-border-dark));
+    }
+    ${sel}::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      clip-path: ${pixelCorners(chamfer - 1, true)};
+      background: ${studs}, linear-gradient(180deg, var(--ui-panel-light), var(--ui-panel));
+    }
+    ${sel} > .ui-map-frame__screen {
+      position: absolute;
+      inset: ${inset}px;
+      z-index: 1;
+      overflow: hidden;
+      clip-path: ${pixelCorners(Math.max(2, chamfer - 3), true)};
+    }`;
+}
+
+/** A flat, hard-edged rectangle as a background layer — the building block of ticks and rivets. */
+function solid(color: string, x: string, y: string, w: number, h: number): string {
+  return `linear-gradient(${color}, ${color}) ${x} ${y} / ${w}px ${h}px no-repeat`;
+}
+
+/** The map frame component — see `mapFrameCss`. Hosts position `.ui-map-frame` themselves. */
+function mapFrameStyles(): string {
+  // COMPACT: a 3px band carries a short lit tick centred on each edge — a compass, so north is
+  // legible on a map that never rotates.
+  const tick = 'var(--ui-text-dim)';
+  const compactTicks = [
+    solid(tick, '50%', '1px', 8, 1),
+    solid(tick, '50%', 'calc(100% - 1px)', 8, 1),
+    solid(tick, '1px', '50%', 1, 8),
+    solid(tick, 'calc(100% - 1px)', '50%', 1, 8),
+  ].join(', ');
+  // LARGE: a 7px band with a 3px rivet near each end of the top and bottom runs, clear of the
+  // chamfer — pixel hardware, not decoration that floats.
+  const rivet = 'var(--ui-border-highlight)';
+  const largeRivets = [
+    solid(rivet, '18px', '2px', 3, 3),
+    solid(rivet, 'calc(100% - 18px)', '2px', 3, 3),
+    solid(rivet, '18px', 'calc(100% - 2px)', 3, 3),
+    solid(rivet, 'calc(100% - 18px)', 'calc(100% - 2px)', 3, 3),
+  ].join(', ');
+  return `
+    ${mapFrameCss(MapFrameSize.COMPACT, 6, compactTicks)}
+    ${mapFrameCss(MapFrameSize.LARGE, 10, largeRivets)}
+    /* Drawn over the screen's content, so the recess reads whatever the map paints. */
+    .ui-map-frame__screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow:
+        inset 0 0 0 1px var(--ui-bg-black),
+        inset 1px 1px 0 1px var(--ui-border-dark);
+    }`;
 }
 
 /** Semantic flavour of a menu button. Empty string is the plain olive default. */
@@ -339,8 +596,10 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
  * Screens call this from their constructor; extra calls are no-ops.
  *
  * ### Structure
- * - `:root` — every `UI_THEME` token as a `--ui-*` custom property, plus every `UI_SPACE`
- *   step as `--ui-space-*`. Prefer both in CSS over a literal hex or px.
+ * - `:root` — every `UI_THEME` token as a `--ui-*` custom property; the scale unit `--ui-u`, the
+ *   slot art pixel `--ui-slot-art`, and `--ui-line-2`; and every `UI_TYPE` / `UI_SIZE` / `UI_SPACE`
+ *   entry as `--ui-font-*` / `--ui-size-*` / `--ui-space-*`. Prefer them in CSS over a literal
+ *   hex or px. (`--ui-scale` and `--ui-line` are set live on `<html>` by `applyUiScale()`.)
  * - `.pixel-corners`, `--small`, `--large` — the chamfer utility, on its own so any element
  *   can take it without inheriting a whole component's styling.
  *
@@ -382,24 +641,73 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
  * - `.ui-settings-row` — label + controls sharing the button chrome.
  * - `.ui-meter` + `.ui-meter__fill` — recessed track with a status-colored fill (health,
  *   armor durability). Set `--value` as a percentage.
- * - `.ui-buff--plain` / `--flash` — the same cell for a damage-over-time affliction: no ring, and
- *   a blink once it is nearly over. See BuffIcons.ts.
- * - `.ui-buff` + `.ui-buff__icon` — a timed power-up as a round icon inside a countdown ring, plus
+ * - `.ui-buff--debuff` / `--flash` — the same cell for a damage-over-time affliction: always
+ *   full, a shared danger-red border, and a blink once it is nearly over. See BuffIcons.ts.
+ * - `.ui-status-row` + `__group` (+ `--meter-aligned`) — the strip of status cells, buffs then
+ *   afflictions, from `statusRowHtml()` in BuffIcons.ts.
+ * - `.ui-stat-meter` + `__icon` / `__bar` / `__fill` / `__ticks` — the player's icon-and-segmented-
+ *   bar meters (health, food, stamina), from `statMeterHtml()` in StatMeter.ts. Scale with
+ *   `--meter-u`; flash with `__bar--damage-flash` / `--heal-flash` / `--exhaust-flash`.
+ * - `.ui-buff` + `.ui-buff__body` / `__fill` / `__icon` — a timed power-up as a chamfered square
+ *   in its def's colors, its fill draining from the top as it runs out, plus
  *   `.ui-buff-table` / `.ui-buff-entry` / `.ui-buff-time` / `.ui-buff-name` for the named,
  *   seconds-labelled table form. Built through BuffIcons.ts rather than by hand; the cell is
  *   shared by the stat card's boost row and the inventory's player tab.
  *
- * Button, heading, and settings-row metrics (padding, font-size, letter-spacing, gap) are
- * fluid `clamp()` values rather than fixed px, so every screen scales down on small
- * viewports without per-screen media queries. Override sizes locally only if a screen
- * genuinely needs different proportions.
+ * Every metric in these classes — type, control size, padding, chamfer, hairline — is a UI-scale
+ * token (`--ui-font-*`, `--ui-size-*`, `--ui-space-*`, `uiPx()`, `--ui-line`), so every screen
+ * scales from phone to 4K with no per-screen media query. See "UI scale" at the top of this file.
+ * Override sizes locally only if a screen genuinely needs different proportions, and then still
+ * in UI units.
  *
  * Transitions are deliberately 80ms and limited to color: this is a physical console, so
  * it responds immediately. No glow, no blur, no glassmorphism, no soft floating cards.
  */
+/**
+ * Stat-meter geometry, in units of `--meter-u` (one CSS px unless a surface scales it — the stat
+ * card does, from its `widthU`). Each bar's height **includes** its 1px outline on both edges, so
+ * the lit fill inside is two less. Health and food match: they're the two meters you manage.
+ * Stamina is thinner because it's a moment-to-moment readout that refills on its own; its fill is
+ * kept at 4px, the least that still shows all four lighting bands.
+ */
+const METER_ICON_U = 16;
+/**
+ * How far the icon overlaps the start of its bar, so the bar reads as coming *out of* the icon
+ * rather than sitting beside it. 3 is where the heart's and the drumstick's right edges cover the
+ * bar's end cap while the narrower bolt just touches it.
+ */
+const METER_ICON_OVERLAP_U = 3;
+const METER_BAR_U = { hp: 9, hunger: 9, stam: 6 };
+
+/** A length of `n` meter units. */
+function meterU(n: number): string {
+  return `calc(var(--meter-u, var(--ui-u)) * ${n})`;
+}
+
+/**
+ * The hard-stop lit fill for one stat-bar palette: a dark top edge, a bright strip across the
+ * upper half, the base below it, and a dark bottom edge — the light reads as coming from above,
+ * which is what makes a flat bar look like a physical one. Hard stops (each color repeated at both
+ * ends of its band) so these are four flat bands, not a blend: a gradient that actually
+ * interpolates reads as glossy modern UI rather than pixel art.
+ */
+function statBarFill(name: string): string {
+  return `linear-gradient(
+        to bottom,
+        var(--ui-stat-bar-${name}-shade) 0%, var(--ui-stat-bar-${name}-shade) 17%,
+        var(--ui-stat-bar-${name}-lit) 17%, var(--ui-stat-bar-${name}-lit) 50%,
+        var(--ui-stat-bar-${name}) 50%, var(--ui-stat-bar-${name}) 93%,
+        var(--ui-stat-bar-${name}-shade) 93%, var(--ui-stat-bar-${name}-shade) 100%
+      )`;
+}
+
 export function injectSharedUIStyles() {
   if (injected) return;
   injected = true;
+
+  // Before any DOM is built, so the first layout is already at the right step.
+  applyUiScale();
+  window.addEventListener('resize', applyUiScale);
 
   const style = document.createElement('style');
   style.id = 'shared-ui-styles';
@@ -466,15 +774,14 @@ ${themeVariablesCss()}
 
     /* ═══ Button (one visual language, three semantic variants, two sizes) ═══ */
     .ui-btn {
-      /* Fluid metrics: every value scales with the viewport between a legible floor and
-         the original desktop size, so one rule covers phone → desktop on every screen. */
-      min-height: clamp(30px, 5vh, 42px);
-      padding: clamp(6px, 1.4vh, 10px) clamp(10px, 2.4vw, var(--ui-space-xl));
+      /* Every metric is a UI-scale token, so one rule covers phone → 4K on every screen. */
+      min-height: var(--ui-size-button);
+      padding: var(--ui-space-sm) var(--ui-space-xl);
       background: var(--ui-button-bg);
       color: var(--ui-text);
-      border: 2px solid var(--ui-border-dark);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
       font-family: var(--font-game);
-      font-size: clamp(11px, 1.6vw, 17px);
+      font-size: var(--ui-font-body);
       letter-spacing: 0.02em;
       text-transform: uppercase;
       text-align: center;
@@ -482,12 +789,12 @@ ${themeVariablesCss()}
       overflow: hidden;
       text-overflow: ellipsis;
       /* Backstop for buttons stretched by a parent outside .ui-menu. */
-      max-width: min(90vw, 280px);
+      max-width: min(90vw, ${uiPx(320)});
       cursor: pointer;
       clip-path: ${pixelCorners(5)};
       box-shadow:
-        inset 0 0 0 1px var(--ui-border),
-        inset 0 1px 0 var(--ui-border-highlight);
+        inset 0 0 0 var(--ui-line) var(--ui-border),
+        inset 0 var(--ui-line) 0 var(--ui-border-highlight);
       transition: background-color 80ms linear, border-color 80ms linear, color 80ms linear;
     }
     /* Hover and the keyboard cursor are the same state: brighter and slightly warmer.
@@ -498,8 +805,8 @@ ${themeVariablesCss()}
       background: var(--ui-button-hover);
       color: var(--ui-text-accent-light);
       box-shadow:
-        inset 0 0 0 1px var(--ui-button-hover-inner),
-        inset 0 1px 0 var(--ui-border-highlight);
+        inset 0 0 0 var(--ui-line) var(--ui-button-hover-inner),
+        inset 0 var(--ui-line) 0 var(--ui-border-highlight);
     }
     /*
      * A physical key press, kept to a single pixel of travel.
@@ -511,15 +818,15 @@ ${themeVariablesCss()}
      */
     .ui-btn:active,
     .ui-btn--pressed {
-      transform: translateY(1px);
+      transform: translateY(var(--ui-line));
       box-shadow:
-        inset 0 0 0 1px var(--ui-border),
-        inset 0 1px 0 var(--ui-border-dark);
+        inset 0 0 0 var(--ui-line) var(--ui-border),
+        inset 0 var(--ui-line) 0 var(--ui-border-dark);
     }
     .ui-btn:focus-visible {
       box-shadow:
-        inset 0 0 0 1px var(--ui-text-accent),
-        inset 0 1px 0 var(--ui-text-accent);
+        inset 0 0 0 var(--ui-line) var(--ui-text-accent),
+        inset 0 var(--ui-line) 0 var(--ui-text-accent);
     }
 
     /* ═══ Confirm (positive — muted green) ═══ */
@@ -528,16 +835,16 @@ ${themeVariablesCss()}
       color: var(--ui-confirm-text);
       border-color: var(--ui-confirm-border-dark);
       box-shadow:
-        inset 0 0 0 1px var(--ui-confirm-border),
-        inset 0 1px 0 var(--ui-green);
+        inset 0 0 0 var(--ui-line) var(--ui-confirm-border),
+        inset 0 var(--ui-line) 0 var(--ui-green);
     }
     .ui-btn--confirm:hover,
     .ui-btn--confirm.ui-btn--active {
       background: var(--ui-confirm-bg-hover);
       color: var(--ui-green-bright);
       box-shadow:
-        inset 0 0 0 1px var(--ui-confirm-border),
-        inset 0 1px 0 var(--ui-green-bright);
+        inset 0 0 0 var(--ui-line) var(--ui-confirm-border),
+        inset 0 var(--ui-line) 0 var(--ui-green-bright);
     }
 
     /* ═══ Danger (cancel / back / exit / destructive — muted red) ═══
@@ -548,23 +855,23 @@ ${themeVariablesCss()}
       color: var(--ui-danger-text);
       border-color: var(--ui-danger-border-dark);
       box-shadow:
-        inset 0 0 0 1px var(--ui-danger-border),
-        inset 0 1px 0 var(--ui-red-bright);
+        inset 0 0 0 var(--ui-line) var(--ui-danger-border),
+        inset 0 var(--ui-line) 0 var(--ui-red-bright);
     }
     .ui-btn--danger:hover,
     .ui-btn--danger.ui-btn--active {
       background: var(--ui-danger-bg-hover);
       color: var(--ui-danger-text-hover);
       box-shadow:
-        inset 0 0 0 1px var(--ui-danger-border),
-        inset 0 1px 0 var(--ui-red-bright);
+        inset 0 0 0 var(--ui-line) var(--ui-danger-border),
+        inset 0 var(--ui-line) 0 var(--ui-red-bright);
     }
 
     /* ═══ Small button (same language, tighter metrics) ═══ */
     .ui-btn--small {
-      min-height: 32px;
+      min-height: var(--ui-size-button-small);
       padding: 0 var(--ui-space-md);
-      font-size: clamp(11px, 1.2vw, 14px);
+      font-size: var(--ui-font-body);
       clip-path: ${pixelCorners(3)};
     }
 
@@ -575,7 +882,7 @@ ${themeVariablesCss()}
       background: var(--ui-button-bg);
       color: var(--ui-text-dim);
       border-color: var(--ui-border-dark);
-      box-shadow: inset 0 0 0 1px var(--ui-inner-line);
+      box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
       opacity: 0.45;
       filter: grayscale(0.3);
       cursor: not-allowed;
@@ -584,19 +891,19 @@ ${themeVariablesCss()}
 
     /* ═══ MiniButton (settings +/- and toggles) ═══ */
     .ui-btn--mini {
-      width: 28px;
-      height: 28px;
+      width: var(--ui-size-button-mini);
+      height: var(--ui-size-button-mini);
       min-width: unset;
       min-height: unset;
       padding: 0;
-      font-size: 14px;
+      font-size: var(--ui-font-body);
       line-height: 1;
       letter-spacing: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      /* Deliberately NOT chamfered, unlike every other .ui-btn size. At 28px square the
+      /* Deliberately NOT chamfered, unlike every other .ui-btn size. At its small square the
          three cut corners are a quarter of each edge, so the notches read as the cursor's
          four corner marks rather than as a bevel — see .ui-corner-marks. A plain square
          keeps the chamfer language for controls big enough to carry it. */
@@ -607,13 +914,13 @@ ${themeVariablesCss()}
       background: var(--ui-confirm-bg);
       color: var(--ui-confirm-text);
       box-shadow:
-        inset 0 0 0 1px var(--ui-confirm-border),
-        inset 0 1px 0 var(--ui-green);
+        inset 0 0 0 var(--ui-line) var(--ui-confirm-border),
+        inset 0 var(--ui-line) 0 var(--ui-green);
     }
     /*
      * The cursor on a mini, in place of the corner marks a full menu entry gets.
      *
-     * A mini is too small to hang a bracket frame off — at 28px the four marks close up into
+     * A mini is too small to hang a bracket frame off — at that size the four marks close up into
      * a box and read as chrome, which is exactly the confusion the chamfer used to cause
      * above. So the cursor is a single hard 2px ring instead: no blur, no glow, and legal
      * here only because 'clip-path: none' means there is no chamfer to clip an outline away
@@ -624,16 +931,16 @@ ${themeVariablesCss()}
      */
     .ui-btn--mini:hover,
     .ui-btn--mini.ui-btn--active {
-      outline: 2px solid var(--ui-corner-mark);
-      outline-offset: 1px;
+      outline: var(--ui-line-2) solid var(--ui-corner-mark);
+      outline-offset: var(--ui-line);
     }
     .ui-btn--mini.on:hover,
     .ui-btn--mini.on.ui-btn--active {
       background: var(--ui-confirm-bg-hover);
       color: var(--ui-green-bright);
       box-shadow:
-        inset 0 0 0 1px var(--ui-confirm-border),
-        inset 0 1px 0 var(--ui-green-bright);
+        inset 0 0 0 var(--ui-line) var(--ui-confirm-border),
+        inset 0 var(--ui-line) 0 var(--ui-green-bright);
     }
     /* A disabled stepper must not look cursorable — see .ui-btn--disabled above, which this
        mirrors for the ring the base rule would otherwise still draw. */
@@ -678,17 +985,17 @@ ${themeVariablesCss()}
     .ui-corner-marks::before {
       content: "";
       position: absolute;
-      inset: var(--corner-inset, -3px);
+      inset: var(--corner-inset, ${uiPx(-3)});
       pointer-events: none;
       background:
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) top left / var(--corner-arm, 8px) 2px no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) top right / var(--corner-arm, 8px) 2px no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) bottom left / var(--corner-arm, 8px) 2px no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) bottom right / var(--corner-arm, 8px) 2px no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) top left / 2px var(--corner-arm, 8px) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) top right / 2px var(--corner-arm, 8px) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) bottom left / 2px var(--corner-arm, 8px) no-repeat,
-        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) bottom right / 2px var(--corner-arm, 8px) no-repeat;
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) top left / var(--corner-arm, ${uiPx(8)}) var(--ui-line-2) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) top right / var(--corner-arm, ${uiPx(8)}) var(--ui-line-2) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) bottom left / var(--corner-arm, ${uiPx(8)}) var(--ui-line-2) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) bottom right / var(--corner-arm, ${uiPx(8)}) var(--ui-line-2) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) top left / var(--ui-line-2) var(--corner-arm, ${uiPx(8)}) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) top right / var(--ui-line-2) var(--corner-arm, ${uiPx(8)}) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) bottom left / var(--ui-line-2) var(--corner-arm, ${uiPx(8)}) no-repeat,
+        linear-gradient(var(--ui-corner-mark), var(--ui-corner-mark)) bottom right / var(--ui-line-2) var(--corner-arm, ${uiPx(8)}) no-repeat;
       opacity: 0;
       transition: opacity 80ms linear;
     }
@@ -709,32 +1016,32 @@ ${themeVariablesCss()}
      */
     .ui-keycap {
       position: absolute;
-      right: -7px;
-      bottom: -7px;
+      right: ${uiPx(-6)};
+      bottom: ${uiPx(-6)};
       z-index: 1;
       display: grid;
       place-items: center;
-      width: 22px;
-      height: 22px;
+      width: var(--ui-size-keycap);
+      height: var(--ui-size-keycap);
       background: var(--ui-button-hover);
-      border: 2px solid var(--ui-border-dark);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
       box-shadow:
-        inset 0 0 0 1px var(--ui-border-highlight),
-        inset 0 1px 0 var(--ui-text-accent);
+        inset 0 0 0 var(--ui-line) var(--ui-border-highlight),
+        inset 0 var(--ui-line) 0 var(--ui-text-accent);
       color: var(--ui-text-accent-light);
       font-family: var(--font-game);
-      font-size: 12px;
+      font-size: var(--ui-font-caption);
       line-height: 1;
       text-transform: uppercase;
       pointer-events: none;
     }
     /* Scaled down, so the badge never outweighs a short control. */
     .ui-keycap--small {
-      right: -6px;
-      bottom: -6px;
-      width: 18px;
-      height: 18px;
-      font-size: 10px;
+      right: ${uiPx(-5)};
+      bottom: ${uiPx(-5)};
+      width: var(--ui-size-keycap-small);
+      height: var(--ui-size-keycap-small);
+      font-size: var(--ui-font-caption);
     }
     /* Centred on one edge instead of a corner — for keys that step along a strip. */
     .ui-keycap--edge-left,
@@ -744,11 +1051,11 @@ ${themeVariablesCss()}
       transform: translateY(-50%);
     }
     .ui-keycap--edge-left {
-      left: -6px;
+      left: ${uiPx(-6)};
       right: auto;
     }
     .ui-keycap--edge-right {
-      right: -6px;
+      right: ${uiPx(-6)};
     }
     /* In normal flow — the hint strip lays its own caps out, so nothing to position against. */
     .ui-keycap--static {
@@ -761,16 +1068,16 @@ ${themeVariablesCss()}
     .ui-section {
       position: relative;
       background: var(--ui-bg);
-      border: 2px solid var(--ui-border-dark);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
       box-shadow:
-        inset 0 1px 0 rgba(118, 124, 106, 0.18),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+        inset 0 var(--ui-line) 0 rgba(118, 124, 106, 0.18),
+        inset 0 calc(var(--ui-line) * -1) 0 rgba(0, 0, 0, 0.55);
     }
     .section-title {
       margin: 0;
       padding: var(--ui-space-sm) var(--ui-space-md);
       color: var(--ui-text);
-      font-size: clamp(14px, 2vw, 20px);
+      font-size: var(--ui-font-heading);
       line-height: 1;
       letter-spacing: 0.03em;
       text-transform: uppercase;
@@ -778,75 +1085,83 @@ ${themeVariablesCss()}
 
     /* ═══ Panels ═══ */
     /* The full-screen backdrop for a menu screen — see UI_BG_TILE for the texture. */
+    /*
+     * ═══ Map frame ═══
+     * The bezel around a map screen — the minimap HUD (COMPACT) and the full-screen map (LARGE).
+     * Markup: \`<div class="ui-map-frame [size]"><div class="ui-map-frame__screen">…</div></div>\`,
+     * the outer element positioned by its host. See \`mapFrameCss\` for the layering.
+     */
+${mapFrameStyles()}
+
     .ui-panel {
       background: var(--ui-bg) ${UI_BG_TILE};${UI_BG_TILE_PROPS}
     }
     .ui-panel--solid {
       background: var(--ui-panel-dark);
-      border: 2px solid var(--ui-border-dark);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
       box-shadow:
-        inset 0 0 0 1px var(--ui-border),
-        inset 0 1px 0 var(--ui-border-light);
+        inset 0 0 0 var(--ui-line) var(--ui-border),
+        inset 0 var(--ui-line) 0 var(--ui-border-light);
     }
     .ui-panel--inner {
       background: var(--ui-panel);
-      border: 2px solid var(--ui-border-dark);
-      box-shadow: inset 0 0 0 1px var(--ui-inner-line);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
+      box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
     }
     /* Nested inside a section: darker and more strongly defined than its parent. */
     .ui-panel--nested {
       position: relative;
       padding: var(--ui-space-sm) var(--ui-space-md);
       background: var(--ui-panel);
-      border: 2px solid var(--ui-border-dark);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
       box-shadow:
-        inset 0 0 0 1px var(--ui-border),
-        inset 0 1px 0 var(--ui-border-light);
+        inset 0 0 0 var(--ui-line) var(--ui-border),
+        inset 0 var(--ui-line) 0 var(--ui-border-light);
     }
     .ui-panel-title {
       color: var(--ui-text-accent);
-      font-size: 13px;
+      font-size: var(--ui-font-body);
       line-height: 1.1;
       text-transform: uppercase;
     }
     .ui-panel-content {
       color: var(--ui-text-primary);
-      font-size: 14px;
+      font-size: var(--ui-font-body);
       line-height: 1.2;
     }
 
     /* ═══ Icon box (recessed square holding an icon) ═══ */
     .ui-icon-box {
-      width: 42px;
-      height: 42px;
+      width: var(--ui-size-icon-box);
+      height: var(--ui-size-icon-box);
       display: grid;
       place-items: center;
       background: var(--ui-panel);
-      border: 2px solid var(--ui-border-dark);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
       box-shadow:
-        inset 0 0 0 1px var(--ui-border),
-        inset 0 1px 0 var(--ui-border-light);
+        inset 0 0 0 var(--ui-line) var(--ui-border),
+        inset 0 var(--ui-line) 0 var(--ui-border-light);
     }
     .ui-icon-box--small {
-      width: 32px;
-      height: 32px;
+      width: var(--ui-size-icon-box-small);
+      height: var(--ui-size-icon-box-small);
     }
 
     /* ═══ Help box (navigation hints, dense) ═══ */
     .ui-help-box {
       padding: var(--ui-space-sm) var(--ui-space-md);
       background: var(--ui-panel);
-      border: 2px solid var(--ui-border-dark);
-      box-shadow: inset 0 0 0 1px var(--ui-border);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
+      box-shadow: inset 0 0 0 var(--ui-line) var(--ui-border);
       color: var(--ui-text-accent-light);
-      font-size: 12px;
+      font-size: var(--ui-font-body);
       line-height: 1.2;
     }
 
     /* ═══ Heading ═══ */
     .ui-heading {
-      font-size: clamp(16px, 3vw, 22px);
-      letter-spacing: clamp(1px, 0.4vw, 3px);
+      font-size: var(--ui-font-title);
+      letter-spacing: ${uiPx(2)};
       margin: 0;
       color: var(--ui-text);
       text-transform: uppercase;
@@ -854,17 +1169,17 @@ ${themeVariablesCss()}
 
     /* ═══ Key Hint Bar ═══ */
     .ui-hint-bar {
-      font-size: 12px;
+      font-size: var(--ui-font-body);
       color: var(--ui-text-muted);
-      letter-spacing: 1px;
+      letter-spacing: 0.06em;
       pointer-events: none;
     }
 
     /* ═══ Meter (recessed track + status fill) — set --value to a percentage ═══ */
     .ui-meter {
-      height: 10px;
+      height: ${uiPx(8)};
       background: var(--ui-bg-deep);
-      border: 1px solid var(--ui-bg-black);
+      border: var(--ui-line) solid var(--ui-bg-black);
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
     }
     .ui-meter__fill {
@@ -875,16 +1190,20 @@ ${themeVariablesCss()}
 
     /* ═══ Buff icons (timed power-ups) ═══
      *
-     * One round cell per active buff: the item's icon inside a conic-gradient ring that unwinds
-     * as the buff runs out. Promoted here from StatHUD because the stat card and the inventory's
-     * player tab both draw the same thing, and drawing it twice is how the two would drift.
+     * One chamfered square cell per active buff: the icon art on top of a tinted fill that drains
+     * from the top as the buff runs out. Promoted here from StatHUD because the stat card and the
+     * inventory's player tab both draw the same thing, and drawing it twice is how the two would
+     * drift.
      *
      * Sizing is the caller's: set --buff-size (or let the flex parent stretch the row, as the
-     * stat card does with a percentage-height row). The ring's --sweep is the *elapsed* angle,
-     * so the lit arc shrinks with the remaining time — see BuffIcons.ts, which owns that maths.
+     * stat card does with a fixed-height row). The colors are the def's, arriving as
+     * --buff-border / --buff-fill on the cell, and --remaining is the fill's height — see
+     * BuffIcons.ts, which owns both. So the cell's chrome is defined once, here, and no icon PNG
+     * carries a border or a background of its own.
      *
-     * Round rather than the chamfered squares used everywhere else, deliberately: a buff is a
-     * transient status, not a control, and the circle is what carries the countdown ring.
+     * Chamfered squares, like every other control: the round cells this replaced needed the circle
+     * for a conic countdown ring. The timer is a vertical fill now — the stat bars' language turned
+     * on its side, drained part and all — so nothing calls for the one round shape in the UI.
      */
     /*
      * The table form: one row per buff — 29s, icon, name — used where there is room
@@ -908,64 +1227,83 @@ ${themeVariablesCss()}
      * itself from shuffling as the number ticks down.
      */
     .ui-buff-time {
-      width: 22px;
+      width: ${uiPx(28)};
       text-align: left;
-      font-size: 10px;
+      font-size: var(--ui-font-caption);
       color: var(--ui-text-accent);
       font-variant-numeric: tabular-nums;
     }
     .ui-buff-name {
-      font-size: 10px;
+      font-size: var(--ui-font-caption);
       color: var(--ui-text-secondary);
       text-transform: uppercase;
       white-space: nowrap;
     }
+    /*
+     * Two clipped layers make the border, because a real CSS border is cut off along the
+     * chamfer's diagonals by clip-path: the cell is a square of the border color, and the body
+     * inset 1px inside it is a square of the drained track. The body's chamfer is one less, so the
+     * border runs on round the corners instead of thinning to nothing there.
+     */
     .ui-buff {
       position: relative;
-      width: var(--buff-size, 26px);
-      height: var(--buff-size, 26px);
+      width: var(--buff-size, var(--ui-size-buff));
+      height: var(--buff-size, var(--ui-size-buff));
       flex: none;
-      border-radius: 50%;
-      background: var(--ui-panel-dark);
-      background-image: conic-gradient(
-        var(--ui-panel-dark) 0deg var(--sweep, 0deg),
-        var(--ui-text-accent) var(--sweep, 0deg) 360deg
-      );
-      /*
-       * The ring's thickness, and deliberately a fixed 2px rather than a percentage: the ring is
-       * a hairline indicator around an *icon*, and the icon is the thing worth seeing. A
-       * percentage looked reasonable while the cells were being sized in the abstract and turned
-       * into a fat band with a postage stamp in it at the ~19px the stat card actually draws.
-       * 2px stays a ring at every size these cells are used at (roughly 19–26px).
-       */
-      padding: 2px;
       box-sizing: border-box;
+      padding: var(--ui-line);
+      background: var(--buff-border, var(--ui-border));
+      clip-path: ${pixelCorners(3)};
     }
-    .ui-buff__icon {
+    .ui-buff__body {
+      position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 50%;
-      background-color: var(--ui-bg-deep);
+      /* The drained part: the same recessed track the stat bars empty into. */
+      background: var(--ui-bg-black);
+      clip-path: ${pixelCorners(2)};
+    }
+    /*
+     * An element rather than a background-size, for the same reason the stat bars' ticks are:
+     * box edges snap to whole pixels, so the level drops a clean row at a time instead of
+     * smearing a half-tinted line across the cell.
+     */
+    .ui-buff__fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--remaining, 100%);
+      background: var(--buff-fill, var(--ui-panel));
+    }
+    .ui-buff__icon {
+      position: absolute;
+      inset: 0;
       image-rendering: pixelated;
     }
 
     /*
      * ═══ Debuff cells (damage-over-time afflictions) ═══
      *
-     * The same round cell as a buff, minus the countdown ring: an affliction lasts one to two
-     * seconds, where a ring would be an unreadable blur. The --flash blink is the "about to end" signal
-     * instead, and it is HUD-only — the inventory shows a still snapshot, and a panel of blinking
-     * icons on a frozen screen would read as a fault rather than as urgency.
+     * The same square cell as a buff, always full: an affliction lasts one to three seconds and
+     * refreshes while its hazard persists, so a draining level would be an unreadable flicker. The
+     * --flash blink is the "about to end" signal instead, and it is HUD-only — the inventory shows
+     * a still snapshot, and a panel of blinking icons on a frozen screen would read as a fault
+     * rather than as urgency.
+     *
+     * Every affliction takes the same danger-red border rather than one of its own. Red means
+     * harm everywhere in this UI, and the border is the tell that survives similar art: the stamina
+     * boost, the electricity buff and shock are all lightning bolts, and only the frame says which
+     * one is hurting you.
      */
-    /* A horizontal strip of cells — what the affliction row is, on the HUD and in the inventory. */
-    .ui-buff-row {
-      display: flex;
-      align-items: center;
-      gap: var(--ui-space-xs);
-    }
-    .ui-buff--plain {
-      background-image: none;
-      background: var(--ui-panel-dark);
+    /*
+     * --ui-damage rather than --ui-danger-border: the button-border token is a brown-red tuned to
+     * sit quietly on a panel, and as a 1px frame around a dark fill it all but disappears. An
+     * affliction *is* damage, so the damage token is the literal reading as well as the legible one.
+     */
+    .ui-buff--debuff {
+      --buff-border: var(--ui-damage);
+      --remaining: 100%;
     }
     .ui-buff--flash {
       animation: ui-debuff-flash 260ms steps(1, end) infinite;
@@ -979,19 +1317,154 @@ ${themeVariablesCss()}
       .ui-buff--flash { animation: none; opacity: 0.6; }
     }
 
+    /* ═══ Status row (buffs, then afflictions) ═══
+     *
+     * The one horizontal strip of status cells, used by the stat card and the inventory's player
+     * tab alike — see statusRowHtml() in BuffIcons.ts. Buffs first, afflictions after them, in two
+     * groups a wider gap apart. Afflictions come and go every second or two (a burn refreshes on
+     * every tick), so on the left they would shove the long-lived buffs back and forth; on the
+     * right they only move when a buff starts or ends.
+     *
+     * Cell size is --buff-size, as everywhere; the stat card instead stretches the cells to the
+     * row's height.
+     */
+    .ui-status-row {
+      display: flex;
+      align-items: center;
+      gap: var(--status-group-gap, ${uiPx(5)});
+    }
+    .ui-status-row__group {
+      display: flex;
+      height: 100%;
+      gap: var(--status-cell-gap, ${uiPx(2)});
+    }
+    /* An empty group takes no space, so the group gap only opens when both are present. */
+    .ui-status-row__group:empty { display: none; }
+    /* Starts where the stat meters' bars start, so the row hangs from the same left edge. */
+    .ui-status-row--meter-aligned {
+      padding-left: ${meterU(METER_ICON_U - METER_ICON_OVERLAP_U)};
+    }
+
+    /* ═══ Stat meters (icon + segmented bar) ═══
+     *
+     * The player's health / food / stamina meter, on the stat card and the inventory's player tab —
+     * markup from StatMeter.ts. Sized by --meter-u (default one UI unit), so a surface scales the
+     * whole meter with one number. The outlines are --ui-line rather than --meter-u, because a
+     * hairline that thickens with the card stops being a hairline: they step only at whole pixels.
+     *
+     * Deliberately NOT .ui-meter: that component's inset blur shadow is the soft modern depth the
+     * visual-language rules forbid here, and it has no room for ticks.
+     */
+    .ui-stat-meter {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    /* Above the bar, and pulled over its start, so the bar comes out of the icon. */
+    .ui-stat-meter__icon {
+      position: relative;
+      z-index: 1;
+      width: ${meterU(METER_ICON_U)};
+      height: ${meterU(METER_ICON_U)};
+      margin-right: ${meterU(-METER_ICON_OVERLAP_U)};
+      flex: none;
+      display: block;
+      image-rendering: pixelated;
+    }
+    /*
+     * The chrome is two hard 1px rings: a lit outline as the border, and a dark one outside it as a
+     * zero-blur box-shadow. The dark ring is what keeps the lit one legible over bright grass; the
+     * lit one is what keeps the bar legible over dark interiors. Depth from borders, no blur.
+     */
+    .ui-stat-meter__bar {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      box-sizing: border-box;
+      border: var(--ui-line) solid var(--ui-border-light);
+      box-shadow: 0 0 0 var(--ui-line) var(--ui-border-dark);
+      /* The recessed track: darker than every panel, so the empty part reads as a hollow. */
+      background: var(--ui-bg-black);
+    }
+    .ui-stat-meter--hp .ui-stat-meter__bar { height: ${meterU(METER_BAR_U.hp)}; }
+    .ui-stat-meter--hunger .ui-stat-meter__bar { height: ${meterU(METER_BAR_U.hunger)}; }
+    .ui-stat-meter--stam .ui-stat-meter__bar { height: ${meterU(METER_BAR_U.stam)}; }
+    /*
+     * No width transition: health must read instantly, and the stamina refill is already smooth
+     * because its fraction is recomputed every frame — animating on top of that would lag it.
+     */
+    .ui-stat-meter__fill {
+      height: 100%;
+    }
+    .ui-stat-meter--hp .ui-stat-meter__fill { background: ${statBarFill('hp')}; }
+    .ui-stat-meter--hunger .ui-stat-meter__fill { background: ${statBarFill('hunger')}; }
+    .ui-stat-meter--stam .ui-stat-meter__fill { background: ${statBarFill('stam')}; }
+    /*
+     * Damage: the FILL lifts to a pale version of the same bands — not to white, which is the
+     * highest contrast on screen and reads as a glitch. Same band boundaries, so only the palette
+     * changes and the bar keeps its lit shape.
+     */
+    .ui-stat-meter__bar--damage-flash .ui-stat-meter__fill { background: ${statBarFill('hp-flash')}; }
+    /*
+     * The break lines. Dark on dark, they vanish over the empty track and show only where there's
+     * fill to cut. Over the whole track rather than inside the fill, so a tick never moves as the
+     * fill shrinks — it's the fill's end that crosses them.
+     */
+    .ui-stat-meter__ticks {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      pointer-events: none;
+    }
+    .ui-stat-meter__ticks > span { flex: 1; }
+    .ui-stat-meter__ticks > span:not(:last-child) {
+      border-right: var(--ui-line) solid var(--ui-bg-black);
+    }
+    /*
+     * Heal: the bar's outline lights to ivory, drawn as a pseudo-element laid exactly over the
+     * border (inset -1px) rather than by recoloring the border itself — it paints after the fill
+     * and the ticks, so nothing can cover it, and the exhaustion blink below can reuse it without
+     * the two fighting over one border-color.
+     */
+    .ui-stat-meter__bar::after {
+      content: '';
+      position: absolute;
+      inset: calc(var(--ui-line) * -1);
+      border: var(--ui-line) solid var(--ui-text);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ui-stat-meter__bar--heal-flash::after { opacity: 1; }
+    /*
+     * Exhaustion: the same outline, blinking — a second use of the heal outline's machinery rather
+     * than a third flash mechanism. A blink and not a fill change, because an empty bar has almost
+     * no fill left to recolor. Ivory rather than red: red is reserved for damage, and this is a
+     * spent resource, not a wound. Two blinks a second — under the photosensitivity guideline, and
+     * slow enough to read as pulsing rather than flickering.
+     */
+    .ui-stat-meter__bar--exhaust-flash::after {
+      animation: ui-stat-meter-exhaust 500ms steps(1, end) infinite;
+    }
+    @keyframes ui-stat-meter-exhaust {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    /* Same accommodation the debuff cells make: a steady outline still carries the warning. */
+    @media (prefers-reduced-motion: reduce) {
+      .ui-stat-meter__bar--exhaust-flash::after { animation: none; opacity: 0.7; }
+    }
+
     /* ═══ Menu (vertical button stack) ═══ */
     .ui-menu {
       display: flex;
       flex-direction: column;
       align-items: stretch;
       /* Dense by design — this is a tactical console, not a web form. */
-      gap: clamp(var(--ui-space-xs), 0.8vh, var(--ui-space-sm));
-      /* Fill the container it's dropped into, but cap the width against the viewport:
-         ~20% of the screen, floored at 160px so labels stay readable on phones, ceilinged
-         at 280px so buttons never stretch into ugly banners on a wide monitor. The outer
-         min() keeps it inside a very narrow viewport. */
+      gap: var(--ui-space-sm);
+      /* Fill the container it's dropped into, up to ~20% of a 16:9 screen at every scale,
+         so buttons never stretch into banners. The min() keeps it inside a narrow viewport. */
       width: 100%;
-      max-width: min(90vw, clamp(160px, 20vw, 280px));
+      max-width: min(90vw, var(--ui-size-menu-width));
       min-width: 0;
     }
 
@@ -999,14 +1472,14 @@ ${themeVariablesCss()}
     .ui-settings-row {
       display: flex;
       align-items: center;
-      gap: clamp(var(--ui-space-xs), 1vw, var(--ui-space-sm));
+      gap: var(--ui-space-sm);
       font-family: var(--font-game);
-      font-size: clamp(11px, 1.6vw, 17px);
+      font-size: var(--ui-font-body);
       text-transform: uppercase;
       letter-spacing: 0.02em;
     }
     .ui-settings-row__label {
-      font-size: clamp(10px, 1.1vw, 13px);
+      font-size: var(--ui-font-body);
       color: var(--ui-text-secondary);
       /* One line: a wrapped label makes its row taller than its neighbours and breaks the
          even rhythm of the stack. */
@@ -1015,9 +1488,9 @@ ${themeVariablesCss()}
       min-width: 0;
     }
     .ui-settings-row__value {
-      font-size: clamp(10px, 1.2vw, 14px);
+      font-size: var(--ui-font-body);
       color: var(--ui-text-accent-light);
-      min-width: clamp(30px, 4vw, 42px);
+      min-width: ${uiPx(40)};
       text-align: center;
       letter-spacing: 1px;
     }

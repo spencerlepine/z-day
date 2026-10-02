@@ -9,7 +9,7 @@
  *
  * It also owns one thing that isn't the prompt, for want of a better home:
  * `syncBuildModeHint()`, which pushes build mode's two-key legend into the persistent
- * bottom-right strip (`globalKeyHint`).
+ * bottom-right strip (`menuKeyHint`).
  *
  * A required tool never needs equipping — carrying it is enough — so there is deliberately
  * no equip step between walking up to something and using it.
@@ -22,7 +22,7 @@ import { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
 import { ItemSystem } from '../../systems/gameplay/ItemSystem';
 import { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
 import { playerHeadAnchor, type TooltipPrompt, worldTooltipSystem } from '../../systems/feedback/WorldTooltipSystem';
-import { globalKeyHint, HintSource, type KeyHint } from '../KeyHints';
+import { menuKeyHint, HintSource, type KeyHint } from '../MenuKeyHintHUD';
 
 /** Build mode's corner hint. Static — both presses are always available while placing. */
 const BUILD_MODE_HINTS: KeyHint[] = [
@@ -46,6 +46,8 @@ export class InteractionPromptHUD {
   private interactableSystem: InteractableSystem;
   private placingSystem: PlacingSystem | null = null;
   private dogSystem: DogSystem | null = null;
+  /** This frame's winning prompt, kept so `GameKeyHintHUD` can light its hand from it. */
+  private activePrompt: TooltipPrompt | null = null;
 
   constructor(itemSystem: ItemSystem, interactableSystem: InteractableSystem) {
     this.itemSystem = itemSystem;
@@ -64,7 +66,16 @@ export class InteractionPromptHUD {
     this.syncBuildModeHint();
     // Re-asserted every frame: the tooltip diffs on the composed text, so repeating an
     // unchanged prompt rebuilds nothing.
-    worldTooltipSystem.setPrompt(this.resolveHint());
+    this.activePrompt = this.resolveHint();
+    worldTooltipSystem.setPrompt(this.activePrompt);
+  }
+
+  /**
+   * The world-space prompt being shown this frame, or null. Its `action` is the key the prompt
+   * has claimed — a press of it goes to the prompt, not to the held item.
+   */
+  getActivePrompt(): TooltipPrompt | null {
+    return this.activePrompt;
   }
 
   /**
@@ -74,7 +85,7 @@ export class InteractionPromptHUD {
    * the build-mode and the normal game-loop paths.
    */
   private syncBuildModeHint() {
-    globalKeyHint.set(HintSource.GAMEPLAY, this.placingSystem?.isActive() ? BUILD_MODE_HINTS : null);
+    menuKeyHint.set(HintSource.GAMEPLAY, this.placingSystem?.isActive() ? BUILD_MODE_HINTS : null);
   }
 
   private resolveHint(): TooltipPrompt | null {
@@ -107,6 +118,9 @@ export class InteractionPromptHUD {
   }
 
   setVisible(visible: boolean) {
-    if (!visible) worldTooltipSystem.setPrompt(null);
+    if (!visible) {
+      this.activePrompt = null;
+      worldTooltipSystem.setPrompt(null);
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from '../styles/SharedStyles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 import { GAME_VERSION } from '../../constants';
 
@@ -80,23 +80,26 @@ export class CreditsScreenUI implements Screen {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 16px;
+        gap: var(--ui-space-lg);
         width: 100%;
-        max-width: 400px;
-        padding: 0 16px;
+        max-width: ${uiPx(640)};
+        /* Fits the 500u-tall phone budget; scrolls internally rather than overflowing. */
+        max-height: calc(100vh - ${uiPx(16)});
+        overflow-y: auto;
+        padding: var(--ui-space-lg);
         box-sizing: border-box;
       }
       .credits-content p {
         margin: 0;
-        font-size: 12px;
-        letter-spacing: 1px;
+        font-size: var(--ui-font-body);
+        letter-spacing: 0.08em;
         color: var(--ui-text-secondary);
         text-align: center;
         overflow-wrap: break-word;
       }
       .credits-version {
-        margin-top: -8px !important;
-        font-size: 10px !important;
+        margin-top: calc(-1 * var(--ui-space-sm)) !important;
+        font-size: var(--ui-font-caption) !important;
         color: var(--ui-text-muted) !important;
       }
     `;

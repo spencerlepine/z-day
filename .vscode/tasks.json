@@ -24,16 +24,11 @@
     {
       "label": "cc",
       "type": "shell",
-      "command": "/bin/zsh",
+      "command": "claude --dangerously-skip-permissions",
       "options": {
         "shell": {
-          "executable": "/bin/zsh",
-          "args": [
-            "-l",
-            "-i",
-            "-c",
-            "claude --dangerously-skip-permissions"
-          ]
+          "executable": "${env:SHELL}",
+          "args": ["-l", "-i", "-c"]
         }
       },
       "isBackground": true,

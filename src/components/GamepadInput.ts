@@ -1,8 +1,8 @@
 /**
  * GamepadInput — physical game controller support via the browser Gamepad API.
  *
- * Takes the same approach as MobileTouchOverlay: rather than teaching `Input` about a
- * second input source, it synthesizes real `KeyboardEvent`s with the mapped `code`. The
+ * Rather than teaching `Input` about a second input source, it synthesizes real
+ * `KeyboardEvent`s with the mapped `code`. The
  * whole game — every mode, screen, and system — gets controller support for free.
  *
  * The Gamepad API reports *held* state, not events, so this module diffs each poll
@@ -27,6 +27,8 @@ enum GamepadKeyCode {
   INVENTORY = 'KeyA',
   MISC = 'KeyX',
   PAUSE = 'KeyP',
+  /** The - button: opens the map in gameplay, zooms out inside it. */
+  MINUS = 'Minus',
   SLOT_LEFT = 'KeyQ',
   SLOT_RIGHT = 'KeyE',
 }
@@ -54,6 +56,7 @@ const BUTTON_KEY_MAP: Record<number, GamepadKeyCode> = {
   5: GamepadKeyCode.SLOT_RIGHT,  // R
   6: GamepadKeyCode.SLOT_LEFT,   // ZL
   7: GamepadKeyCode.SLOT_RIGHT,  // ZR
+  8: GamepadKeyCode.MINUS,       // - / Select → Minus: map (zoom out inside it)
   9: GamepadKeyCode.PAUSE,       // + / Start
   12: GamepadKeyCode.UP,         // D-pad up
   13: GamepadKeyCode.DOWN,       // D-pad down

@@ -27,7 +27,7 @@
  * Inverting is safe because the game world wants no pointer input at all: PixiJS
  * interaction is never enabled (no `eventMode`, no `hitArea`, no `interactive`), so the
  * canvas has nothing to receive. Only DOM UI is clickable, and every layer that must not
- * eat a click already says so itself — the HUDs, the touch-control root, the transition
+ * eat a click already says so itself — the HUDs, the transition
  * fade, and the decorative `.ui-corner-marks` / `.ui-keycap` overlays each declare their
  * own `pointer-events: none`, and any selector carrying a class or id outranks `*`.
  *
@@ -108,21 +108,47 @@ img, canvas, .pixel-art {
   transition: opacity 0.4s ease;
 }
 
-.loading-sprite {
-  width: 115px;
-  height: 83px;
-  background-image: url('/src/assets/sprites/hud/loading-chase.png');
-  background-size: 115px 249px;
+/*
+ * 8 frames in a horizontal strip at 2x, 200ms each — steps(8) lands on each cell in turn.
+ * The ::after runs the same strip one frame ahead and fades in over the last 10ms of every
+ * frame, so each change cross-fades rather than cuts. Retiming means editing three numbers
+ * together: the 1.6s cycle, the 200ms period (and -200ms lead), and the 95% fade start,
+ * which is (period - fade) / period — keyframe selectors can't take a calc().
+ */
+.loading-sprite,
+.loading-sprite::after {
+  width: 128px;
+  height: 114px;
+  background-image: url('/src/assets/sprites/hud/64x57-loading-brain.png');
+  background-size: 1024px 114px;
   background-position: 0 0;
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  animation: loading-sprite-frames 0.5s steps(1) infinite;
+}
+
+.loading-sprite {
+  position: relative;
+  animation: loading-sprite-frames 1.6s steps(8) infinite;
+}
+
+.loading-sprite::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation:
+    loading-sprite-frames 1.6s steps(8) -200ms infinite,
+    loading-sprite-fade 200ms linear infinite;
 }
 
 @keyframes loading-sprite-frames {
-  0%   { background-position: 0 0; }
-  33%  { background-position: 0 -83px; }
-  66%  { background-position: 0 -166px; }
+  from { background-position: 0 0; }
+  to   { background-position: -1024px 0; }
+}
+
+@keyframes loading-sprite-fade {
+  0%, 95% { opacity: 0; }
+  100%    { opacity: 1; }
 }
 
 #loading-screen.hidden {

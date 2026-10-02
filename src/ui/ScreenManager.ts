@@ -278,7 +278,7 @@ import { debugRuntime, MUSIC_FADE_MS } from '../constants';
 import { gameStore } from '../state/gameStore';
 import { resolveAssetPath } from '../utils/assetPath';
 import { getMusicPlaybackVolume } from '../systems/audio/MusicSystem';
-import { globalKeyHint, HintSource, type KeyHint } from './KeyHints';
+import { menuKeyHint, HintSource, type KeyHint } from './MenuKeyHintHUD';
 
 export enum ScreenId {
   TITLE = 'title',
@@ -482,11 +482,11 @@ export class ScreenManager {
    * Public because two screens — pause and death — are shown by calling `show()` on them
    * directly rather than through `switchTo`/`pushOverlay`, so no transition runs and
    * `getActive()` still reports GAME. They call this from their own `show()`/`hide()`
-   * instead. Going through here rather than touching `globalKeyHint` themselves keeps
+   * instead. Going through here rather than touching `menuKeyHint` themselves keeps
    * SCREEN_KEY_HINTS the single place any screen's hint is written down.
    */
   setKeyHintsFor(id: ScreenId | null) {
-    globalKeyHint.set(HintSource.SCREEN, id ? SCREEN_KEY_HINTS[id] ?? null : null);
+    menuKeyHint.set(HintSource.SCREEN, id ? SCREEN_KEY_HINTS[id] ?? null : null);
   }
 
   /**

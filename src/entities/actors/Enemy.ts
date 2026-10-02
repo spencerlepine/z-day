@@ -12,6 +12,7 @@
 import { EnemyAbility } from './EnemyAbilities';
 import { PLACEHOLDER_DEATH_ANIMATIONS } from '../DeathAnimation';
 import { AiActor, CombatEntity, HeadingJitter } from '../Entity';
+import type { Text } from 'pixi.js';
 import { StaminaPool } from '../traits/Stamina';
 import { ENEMY_AI_CONFIG, EnemyInventoryEntry, EnemyType, EnemyTypeDef } from './EnemyTypes';
 
@@ -51,6 +52,14 @@ export class Enemy extends AiActor(CombatEntity) {
   typeName: EnemyType;
   typeDef: EnemyTypeDef;
   state: EnemyState = EnemyState.SPAWNING;
+  /** A boss's name over its health bar, shown and hidden with it. `null` for an ordinary enemy. */
+  nameLabel: Text | null = null;
+  /**
+   * Transparent rows above the art in this enemy's sprite cell (`AnimationSystem.headroom`), so
+   * a boss's bar sits on its head rather than above the empty top of the cell. Measured only for a
+   * boss — nothing else draws over its head.
+   */
+  spriteHeadroom = 0;
 
   /** Seconds the enemy stands in IDLE before wandering; re-rolled on each entry. */
   idleDuration = 0;

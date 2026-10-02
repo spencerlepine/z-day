@@ -21,7 +21,7 @@
  */
 import { worldTooltipSystem } from '../../systems/feedback/WorldTooltipSystem';
 import { GAME_TEXT_CLASS } from '../styles/GameText';
-import { UI_THEME } from '../styles/SharedStyles';
+import { UI_THEME, uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 
 /** Milliseconds the floating heal popup stays on screen; must match its CSS animation. */
@@ -31,13 +31,17 @@ const HEAL_POPUP_DURATION_MS = 800;
 export function showHealPopup(amount: number) {
   const el = document.createElement('div');
   el.textContent = `+${amount}`;
-  // Font, size, and outline come from GAME_TEXT_CLASS; the green fill overrides its white.
+  // Font and outline come from GAME_TEXT_CLASS; the green fill overrides its white. Its fixed
+  // 16px size and 2px stroke are overridden onto the UI scale (body type, a scaled hairline), so
+  // the receipt reads at the same size as the rest of the HUD on a large screen.
   el.className = GAME_TEXT_CLASS;
   el.style.cssText = `
     position: fixed;
     top: 45%;
     left: 50%;
     transform: translate(-50%, 0);
+    font-size: var(--ui-font-body);
+    -webkit-text-stroke: var(--ui-line-2) #000;
     font-weight: bold;
     color: ${UI_THEME.confirmText};
     pointer-events: none;
@@ -92,7 +96,7 @@ if (!document.getElementById('heal-float-style')) {
   style.textContent = `
     @keyframes heal-float {
       0% { opacity: 1; transform: translate(-50%, 0); }
-      100% { opacity: 0; transform: translate(-50%, -30px); }
+      100% { opacity: 0; transform: translate(-50%, ${uiPx(-40)}); }
     }
   `;
   document.head.appendChild(style);

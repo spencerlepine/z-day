@@ -2,9 +2,9 @@
  * ViewportSystem — derives the world zoom from the canvas size.
  *
  * The canvas always fills the window; what's clamped is how much *world* is visible.
- * That's the only measure that matters for playability: a phone and a monitor can share
- * an aspect ratio yet show wildly different amounts of map, so locking a ratio would
- * letterbox mobile into a useless strip while still letting a 4K screen see half a room.
+ * That's the only measure that matters for playability: a small window and a 4K monitor
+ * can share an aspect ratio yet show wildly different amounts of map, so locking a ratio
+ * would cramp the one while still letting the other see half a room.
  *
  * Instead the zoom is chosen so the visible tile count stays inside a band:
  *
@@ -16,13 +16,12 @@
  * pixels (fractional zoom makes pixel art shimmer), and it's also what makes the band
  * well-defined: without snapping, any scale inside the band would be equally valid and
  * the choice would be arbitrary. Snapping picks the most zoomed-in integer that still
- * satisfies the band, so sprites are as large as the rules allow — best case on mobile.
+ * satisfies the band, so sprites are as large as the rules allow.
  *
- * **Extreme portrait cannot satisfy a landscape band at any zoom** — a phone held upright
- * is far taller than 16:9, so no single uniform zoom puts both axes in range. The vertical
- * cap wins there (see computeScale), which zooms in and leaves the view narrow. Portrait is
- * best solved outside this module, with a "rotate your device" prompt, rather than by
- * widening the band for every other device.
+ * **An extremely tall window cannot satisfy a landscape band at any zoom** — far taller
+ * than 16:9, no single uniform zoom puts both axes in range. The vertical cap wins there
+ * (see computeScale), which zooms in and leaves the view narrow, rather than widening the
+ * band for every other window shape.
  */
 import { TILE_SIZE } from '../../constants';
 

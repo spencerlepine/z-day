@@ -1,7 +1,0 @@
-{
-  "image": "/sprites/hud/buff-regen-placeholder.png",
-  "size": { "w": 138, "h": 138 },
-  "frames": {
-    "buff-regen": { "x": 0, "y": 0, "w": 138, "h": 138 }
-  }
-}

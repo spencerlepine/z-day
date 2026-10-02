@@ -38,6 +38,22 @@ const FLASH_TINTS: Record<HitFlashColor, number> = {
   [HitFlashColor.RED]: 0xff0000,
 };
 
+/**
+ * Overlay opacity per color. White sits lower than red because it is drawn with the ordinary
+ * blend, which paints toward white rather than adding light — at red's 0.8 it would read as a
+ * solid silhouette instead of a tint.
+ *
+ * The white flash used to be `blendMode = 'add'` — the only additive draw in the game. It was
+ * removed as the prime suspect for a whole-frame white wash seen while shooting a boss (the one
+ * time a `Text` and a `Graphics` — the boss's name and bar — are depth-sorted in among the
+ * sprites). It reproduced on a real GPU but not under software WebGL, so think twice before
+ * bringing an additive blend back.
+ */
+const FLASH_ALPHAS: Record<HitFlashColor, number> = {
+  [HitFlashColor.WHITE]: 0.55,
+  [HitFlashColor.RED]: 0.8,
+};
+
 export class HitFlash {
   private timer = 0;
   /** Counts down through the flash AND the dead window after it — see FLASH_COOLDOWN. */
@@ -46,8 +62,7 @@ export class HitFlash {
 
   constructor(color: HitFlashColor = HitFlashColor.WHITE) {
     this.overlay.tint = FLASH_TINTS[color];
-    this.overlay.alpha = 0.8;
-    if (color === HitFlashColor.WHITE) this.overlay.blendMode = 'add';
+    this.overlay.alpha = FLASH_ALPHAS[color];
     this.overlay.visible = false;
   }
 

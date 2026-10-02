@@ -117,12 +117,6 @@ function placeIntoGrid(
  */
 export const BASE_INVENTORY_SLOTS = 10;
 
-export enum OnScreenControlsMode {
-  AUTO = 'auto',
-  ON = 'on',
-  OFF = 'off',
-}
-
 /**
  * Number of weapon slots on the HUD slot bar. The inventory menu shows one extra
  * cursor position past these for the armor slot.
@@ -219,7 +213,7 @@ const DEV_INITIAL_INVENTORY: InventorySlot[] = [
  * DEV TESTING: the collectibles a fresh game already counts as found.
  *
  * The counterpart of `DEV_INITIAL_INVENTORY` for progression items — "one of each", so every
- * gated feature (the radar scope, the MAP and JOURNAL tabs, all four locked door types) is
+ * gated feature (the minimap's radar mode, the MAP and JOURNAL tabs, all four locked door types) is
  * reachable without hunting the world first. Derived from the registry flag rather than listed
  * by hand, so an eighth collectible is unlocked here the moment it is declared.
  *
@@ -252,7 +246,6 @@ export function freshDefaultState() {
     masterVolume: 1.0,
     musicEnabled: true,
     screenShake: true,
-    onScreenControls: OnScreenControlsMode.AUTO,
     health: PLAYER_STATS.health,
     maxHealth: PLAYER_STATS.health,
     hunger: PLAYER_INITIAL_HUNGER,
@@ -341,7 +334,6 @@ export interface GameState {
   masterVolume: number;
   musicEnabled: boolean;
   screenShake: boolean;
-  onScreenControls: OnScreenControlsMode;
   health: number;
   maxHealth: number;
   /**
@@ -555,7 +547,6 @@ export interface GameState {
   setMasterVolume: (v: number) => void;
   setMusicEnabled: (v: boolean) => void;
   setScreenShake: (v: boolean) => void;
-  setOnScreenControls: (v: OnScreenControlsMode) => void;
   recordBossDefeated: (bossId: string) => void;
   isBossDefeated: (bossId: string) => boolean;
   setBossHealth: (bossId: string, health: number) => void;
@@ -1425,7 +1416,6 @@ export const gameStore = createStore<GameState>()(
       setMasterVolume: (v) => set({ masterVolume: Math.min(1.0, Math.max(0, v)) }),
       setMusicEnabled: (v) => set({ musicEnabled: !!v }),
       setScreenShake: (v) => set({ screenShake: v }),
-      setOnScreenControls: (v) => set({ onScreenControls: v }),
 
       /**
        * Records a newly tamed dog. Returns false and changes nothing when the player is

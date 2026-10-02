@@ -15,7 +15,11 @@
  *   ../../src/assets/maps/world-minimap.json      — manifest: pin coords, room
  *                                                   rects, and each room's pixels
  *                                                   as a compact hex string. This
- *                                                   is what the game loads.
+ *                                                   is what the game loads. Indoor
+ *                                                   rooms are encoded too, into a
+ *                                                   separate `interiors` list that
+ *                                                   is never composited into the
+ *                                                   world image or the debug PNG.
  *   ../../src/assets/maps/world-minimap.debug.png — scaled composite image, for
  *                                                   eyeballing only; not shipped to
  *                                                   the runtime.
@@ -36,6 +40,17 @@ const TILES_PER_PIXEL = 1;
 /** Debug PNG scale — multiplies the output image size for easier visual inspection. */
 const DEBUG_PNG_SCALE = 2;
 
+/**
+ * The tile object whose cells are a solid, unenterable building footprint. Every gid it declares
+ * is written to a room's `blocked` runs, which the in-game minimap HUD paints flat "no data" gray
+ * so a building reads as "can't go there" rather than as a patch of roof-coloured terrain.
+ *
+ * A separate field rather than baking the gray into `pixels`: the full-screen map overlay and
+ * the debug PNG read `pixels` and must stay as they were, and the gray is a UI_THEME token that
+ * belongs to the runtime, not a hex frozen into generated JSON.
+ */
+const BLOCKED_TILE_OBJECT = { sheet: 'building-and-door', object: 'building' };
+
 const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
 const MAPS_DIR = join(GAME_ROOT, 'src/assets/maps');
 const GROUND_DIR = join(GAME_ROOT, 'src/assets/sprites/tiles/ground');
@@ -46,6 +61,9 @@ const OUT_PNG = join(MAPS_DIR, 'world-minimap.debug.png');
 // ---------------------------------------------------------------------------
 // Tileset loading
 // ---------------------------------------------------------------------------
+
+/** Every gid of `BLOCKED_TILE_OBJECT`, found by the sheet's own `objects` declaration. */
+const blockedGids = new Set();
 
 function loadTilesetRegistry() {
   const registryPath = join(GROUND_DIR, 'tilesets.json');
@@ -68,7 +86,14 @@ function loadTilesetRegistry() {
         rows: sheet.size.y,
         firstgid: sheet.firstgid,
       });
+      const blockedObject = sheet.name === BLOCKED_TILE_OBJECT.sheet && sheet.objects[BLOCKED_TILE_OBJECT.object];
+      if (blockedObject) {
+        for (const tile of Object.values(blockedObject.tiles)) blockedGids.add(tile.gid);
+      }
     }
+  }
+  if (blockedGids.size === 0) {
+    throw new Error(`No gids found for ${BLOCKED_TILE_OBJECT.sheet}/${BLOCKED_TILE_OBJECT.object}`);
   }
 
   return tilesets;
@@ -158,26 +183,176 @@ function getTileAverageColor(gid) {
 // ---------------------------------------------------------------------------
 
 /**
- * Every map that belongs on the WORLD minimap, i.e. the outdoor chunks.
+ * Every map, split into the outdoor chunks (`world`) and the indoor rooms (`interiors`).
  *
- * Indoor rooms are excluded. They have no meaningful `globalPosistion` — a room is behind a
- * door, not at a place in the world — so including them stacked every one of them at the world
- * origin and painted a block of interior floor over whatever chunk happens to be there. The
- * in-game map shows an indoor room in MapView.ROOM instead, rendered from the live chunk.
+ * Only `world` is laid out on the world image. Indoor rooms have no meaningful
+ * `globalPosistion` — a room is behind a door, not at a place in the world — so compositing them
+ * stacked every one of them at the world origin and painted a block of interior floor over
+ * whatever chunk happens to be there. They are still encoded, into the manifest's separate
+ * `interiors` list, because the minimap HUD draws whichever map the player is standing in.
  */
 function loadAllMaps() {
-  const files = readdirSync(MAPS_DIR).filter((f) => f.endsWith('.json') && !f.startsWith('world-minimap'));
-  return files
-    .map((f) => JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf-8')))
-    .filter((map) => !map.indoor);
+  const files = readdirSync(MAPS_DIR)
+    .filter((f) => f.endsWith('.json') && !f.startsWith('world-minimap'))
+    .sort();
+  const maps = files.map((f) => JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf-8')));
+  return {
+    world: maps.filter((map) => !map.indoor),
+    interiors: maps.filter((map) => map.indoor),
+  };
 }
 
 // ---------------------------------------------------------------------------
 // Compositing
 // ---------------------------------------------------------------------------
 
+/**
+ * Encodes one map at `TILES_PER_PIXEL`: its composited `pixels` string and its `blocked` runs.
+ * Shared by world chunks and interiors, which differ only in where they are placed.
+ */
+function encodeMap(map, getCachedColor) {
+  // Step 1: composite layers per-tile at full resolution (walls over ground)
+  const fullBuf = new Uint8Array(map.width * map.height * 4);
+  for (const layer of map.layers) {
+    for (let ty = 0; ty < map.height; ty++) {
+      for (let tx = 0; tx < map.width; tx++) {
+        const gid = layer.data[ty * map.width + tx];
+        if (gid <= 0) continue;
+
+        const color = getCachedColor(gid);
+        if (!color || color.a === 0) continue;
+
+        const idx = (ty * map.width + tx) * 4;
+        const srcA = color.a / 255;
+        const dstA = fullBuf[idx + 3] / 255;
+        const outA = srcA + dstA * (1 - srcA);
+
+        if (outA > 0) {
+          fullBuf[idx] = Math.round((color.r * srcA + fullBuf[idx] * dstA * (1 - srcA)) / outA);
+          fullBuf[idx + 1] = Math.round((color.g * srcA + fullBuf[idx + 1] * dstA * (1 - srcA)) / outA);
+          fullBuf[idx + 2] = Math.round((color.b * srcA + fullBuf[idx + 2] * dstA * (1 - srcA)) / outA);
+          fullBuf[idx + 3] = Math.round(outA * 255);
+        }
+      }
+    }
+  }
+
+  // Step 2: downsample by averaging TILES_PER_PIXEL × TILES_PER_PIXEL blocks
+  const roomW = Math.ceil(map.width / TILES_PER_PIXEL);
+  const roomH = Math.ceil(map.height / TILES_PER_PIXEL);
+  const roomBuf = new Uint8Array(roomW * roomH * 4);
+
+  for (let oy = 0; oy < roomH; oy++) {
+    for (let ox = 0; ox < roomW; ox++) {
+      let r = 0, g = 0, b = 0, a = 0, count = 0;
+      for (let dy = 0; dy < TILES_PER_PIXEL; dy++) {
+        for (let dx = 0; dx < TILES_PER_PIXEL; dx++) {
+          const tx = ox * TILES_PER_PIXEL + dx;
+          const ty = oy * TILES_PER_PIXEL + dy;
+          if (tx >= map.width || ty >= map.height) continue;
+          const idx = (ty * map.width + tx) * 4;
+          if (fullBuf[idx + 3] === 0) continue;
+          r += fullBuf[idx];
+          g += fullBuf[idx + 1];
+          b += fullBuf[idx + 2];
+          a += fullBuf[idx + 3];
+          count++;
+        }
+      }
+      if (count === 0) continue;
+      const outIdx = (oy * roomW + ox) * 4;
+      roomBuf[outIdx] = Math.round(r / count);
+      roomBuf[outIdx + 1] = Math.round(g / count);
+      roomBuf[outIdx + 2] = Math.round(b / count);
+      roomBuf[outIdx + 3] = Math.round(a / count);
+    }
+  }
+
+  // Encode pixels as compact hex string (RRGGBB per pixel, skip fully transparent)
+  let pixels = '';
+  for (let i = 0; i < roomW * roomH; i++) {
+    const idx = i * 4;
+    if (roomBuf[idx + 3] === 0) {
+      pixels += '.';
+    } else {
+      const r = roomBuf[idx].toString(16).padStart(2, '0');
+      const g = roomBuf[idx + 1].toString(16).padStart(2, '0');
+      const b = roomBuf[idx + 2].toString(16).padStart(2, '0');
+      pixels += r + g + b;
+    }
+  }
+
+  return { roomW, roomH, pixels, blocked: encodeBlockedRuns(map, roomW, roomH) };
+}
+
+/**
+ * The building footprint as horizontal runs `[x, y, w]` in output pixels. An output pixel is
+ * blocked only when every tile it covers is a `BLOCKED_TILE_OBJECT` cell on `structures`, so at
+ * `TILES_PER_PIXEL > 1` a pixel half on a building's edge still shows its terrain. Runs rather
+ * than a per-pixel mask because footprints are rectangles: a whole chunk is a few dozen numbers.
+ */
+function encodeBlockedRuns(map, roomW, roomH) {
+  const structures = map.layers.find((l) => l.name === 'structures');
+  if (!structures) return [];
+  const isBlockedTile = (tx, ty) => blockedGids.has(structures.data[ty * map.width + tx]);
+
+  const runs = [];
+  for (let oy = 0; oy < roomH; oy++) {
+    let runStart = -1;
+    for (let ox = 0; ox <= roomW; ox++) {
+      let blocked = ox < roomW;
+      for (let dy = 0; blocked && dy < TILES_PER_PIXEL; dy++) {
+        for (let dx = 0; blocked && dx < TILES_PER_PIXEL; dx++) {
+          const tx = ox * TILES_PER_PIXEL + dx;
+          const ty = oy * TILES_PER_PIXEL + dy;
+          if (tx >= map.width || ty >= map.height) continue;
+          blocked = isBlockedTile(tx, ty);
+        }
+      }
+      if (blocked && runStart < 0) runStart = ox;
+      if (!blocked && runStart >= 0) {
+        runs.push([runStart, oy, ox - runStart]);
+        runStart = -1;
+      }
+    }
+  }
+  return runs;
+}
+
+/**
+ * Where an indoor room sits on the WORLD image: the overworld door its building is entered by, in
+ * world-image pixels (the door tile's centre). The full-screen map marks an indoor player here —
+ * there is no mapping the inside of a building, only where in the world it was entered.
+ *
+ * Derived from the id tree rather than tracked at runtime. A child's id is its parent's path plus
+ * one segment (`001-002-001_room` → `001-002_room` → `001_overworld`), and doors only ever join a
+ * room to its parent or children, so the one way in from outside is the chunk's door whose
+ * destination is the top-level room. However deep the player has gone, that door is the last one
+ * they came through from the overworld — which is why nothing needs to be saved to know it.
+ *
+ * That holds only while each building has a single overworld door, so a second one fails the
+ * generator rather than letting the map pick one: two entrances would need the door actually used
+ * to be recorded as the player walks through it.
+ */
+function overworldEntrance(roomId, chunkMaps, chunkRooms) {
+  const segments = roomId.replace(/_room$/, '').split('-');
+  const chunkId = `${segments[0]}_overworld`;
+  const topRoomId = `${segments.slice(0, 2).join('-')}_room`;
+  const chunk = chunkMaps.find((m) => m.id === chunkId);
+  const placed = chunkRooms.find((r) => r.mapId === chunkId);
+  if (!chunk || !placed) throw new Error(`${roomId}: no overworld chunk ${chunkId}`);
+  const doors = (chunk.interactables || []).filter((i) => i.destination === topRoomId);
+  if (doors.length !== 1) {
+    throw new Error(`${roomId}: expected exactly one door into ${topRoomId} on ${chunkId}, found ${doors.length}`);
+  }
+  return {
+    x: placed.rect.x + (doors[0].x + 0.5) / TILES_PER_PIXEL,
+    y: placed.rect.y + (doors[0].y + 0.5) / TILES_PER_PIXEL,
+  };
+}
+
 function generateMinimap() {
-  const maps = loadAllMaps();
+  const { world: maps, interiors } = loadAllMaps();
   if (maps.length === 0) {
     console.error('No map files found.');
     process.exit(1);
@@ -206,6 +381,10 @@ function generateMinimap() {
     tilesPerPixel: TILES_PER_PIXEL,
     worldOrigin: { x: minX, y: minY },
     rooms: [],
+    // Same entry shape as `rooms`, but off the world image: `rect` is at 0,0 and the pin is the
+    // room's own centre. Nothing that composites the world reads this list. Each also carries an
+    // `entrance` — the overworld door it is reached by, on the world image.
+    interiors: [],
   };
 
   // Tile color cache (gid → {r,g,b,a})
@@ -222,77 +401,7 @@ function generateMinimap() {
     const pos = map.globalPosistion || { x: 0, y: 0 };
     const offsetX = pos.x - minX;
     const offsetY = pos.y - minY;
-
-    // Step 1: composite layers per-tile at full resolution (walls over ground)
-    const fullBuf = new Uint8Array(map.width * map.height * 4);
-    for (const layer of map.layers) {
-      for (let ty = 0; ty < map.height; ty++) {
-        for (let tx = 0; tx < map.width; tx++) {
-          const gid = layer.data[ty * map.width + tx];
-          if (gid <= 0) continue;
-
-          const color = getCachedColor(gid);
-          if (!color || color.a === 0) continue;
-
-          const idx = (ty * map.width + tx) * 4;
-          const srcA = color.a / 255;
-          const dstA = fullBuf[idx + 3] / 255;
-          const outA = srcA + dstA * (1 - srcA);
-
-          if (outA > 0) {
-            fullBuf[idx] = Math.round((color.r * srcA + fullBuf[idx] * dstA * (1 - srcA)) / outA);
-            fullBuf[idx + 1] = Math.round((color.g * srcA + fullBuf[idx + 1] * dstA * (1 - srcA)) / outA);
-            fullBuf[idx + 2] = Math.round((color.b * srcA + fullBuf[idx + 2] * dstA * (1 - srcA)) / outA);
-            fullBuf[idx + 3] = Math.round(outA * 255);
-          }
-        }
-      }
-    }
-
-    // Step 2: downsample by averaging TILES_PER_PIXEL × TILES_PER_PIXEL blocks
-    const roomW = Math.ceil(map.width / TILES_PER_PIXEL);
-    const roomH = Math.ceil(map.height / TILES_PER_PIXEL);
-    const roomBuf = new Uint8Array(roomW * roomH * 4);
-
-    for (let oy = 0; oy < roomH; oy++) {
-      for (let ox = 0; ox < roomW; ox++) {
-        let r = 0, g = 0, b = 0, a = 0, count = 0;
-        for (let dy = 0; dy < TILES_PER_PIXEL; dy++) {
-          for (let dx = 0; dx < TILES_PER_PIXEL; dx++) {
-            const tx = ox * TILES_PER_PIXEL + dx;
-            const ty = oy * TILES_PER_PIXEL + dy;
-            if (tx >= map.width || ty >= map.height) continue;
-            const idx = (ty * map.width + tx) * 4;
-            if (fullBuf[idx + 3] === 0) continue;
-            r += fullBuf[idx];
-            g += fullBuf[idx + 1];
-            b += fullBuf[idx + 2];
-            a += fullBuf[idx + 3];
-            count++;
-          }
-        }
-        if (count === 0) continue;
-        const outIdx = (oy * roomW + ox) * 4;
-        roomBuf[outIdx] = Math.round(r / count);
-        roomBuf[outIdx + 1] = Math.round(g / count);
-        roomBuf[outIdx + 2] = Math.round(b / count);
-        roomBuf[outIdx + 3] = Math.round(a / count);
-      }
-    }
-
-    // Encode pixels as compact hex string (RRGGBB per pixel, skip fully transparent)
-    let pixels = '';
-    for (let i = 0; i < roomW * roomH; i++) {
-      const idx = i * 4;
-      if (roomBuf[idx + 3] === 0) {
-        pixels += '.';
-      } else {
-        const r = roomBuf[idx].toString(16).padStart(2, '0');
-        const g = roomBuf[idx + 1].toString(16).padStart(2, '0');
-        const b = roomBuf[idx + 2].toString(16).padStart(2, '0');
-        pixels += r + g + b;
-      }
-    }
+    const { roomW, roomH, pixels, blocked } = encodeMap(map, getCachedColor);
 
     // Compute pin position (center of room in output pixel coords)
     const pinPx = Math.floor((offsetX + map.width / 2) / TILES_PER_PIXEL);
@@ -310,6 +419,22 @@ function generateMinimap() {
       pinY: pinPy,
       rect: { x: rectX, y: rectY, w: roomW, h: roomH },
       pixels,
+      blocked,
+    });
+  }
+
+  for (const map of interiors) {
+    const { roomW, roomH, pixels, blocked } = encodeMap(map, getCachedColor);
+    manifest.interiors.push({
+      mapId: map.id,
+      name: map.name || map.id,
+      difficulty: map.difficulty || 'safe',
+      pinX: Math.floor(roomW / 2),
+      pinY: Math.floor(roomH / 2),
+      rect: { x: 0, y: 0, w: roomW, h: roomH },
+      pixels,
+      blocked,
+      entrance: overworldEntrance(map.id, maps, manifest.rooms),
     });
   }
 
@@ -352,7 +477,7 @@ function generateMinimap() {
 
   console.log(`Generated: ${OUT_JSON}`);
   console.log(`Generated: ${OUT_PNG} (debug only)`);
-  console.log(`Rooms: ${manifest.rooms.length}`);
+  console.log(`Rooms: ${manifest.rooms.length} world, ${manifest.interiors.length} interior`);
 }
 
 // Delete existing outputs before regenerating

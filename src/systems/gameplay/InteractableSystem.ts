@@ -691,7 +691,13 @@ export class InteractableSystem {
     return () => ({ x, y });
   }
 
-  /** Opened doors that lead somewhere — the game loop walks these to trigger transitions. */
+  /**
+   * Opened doors that lead somewhere — the game loop walks these to trigger transitions.
+   *
+   * The same array comes back until the cache rebuilds (a spawn, a door opening, anything
+   * destroyed), and a rebuild always allocates a fresh one — so a caller can watch for a
+   * change by reference alone. The minimap HUD relies on that to re-scan its door markers.
+   */
   getOpenedDoorsWithDestination(): { x: number; y: number; destination: string }[] {
     if (!this.dirty) return this.cachedDoors;
     this.rebuildCaches();

@@ -27,7 +27,7 @@
  * same bubble in world space with PixiJS. Nothing is shared in code: that one is `Graphics`,
  * this one is DOM.
  */
-import { injectSharedUIStyles } from '../styles/SharedStyles';
+import { injectSharedUIStyles, uiPx, uiPxValue } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 
 /** Which side of the anchor the box ended up on. The tail always points back at the anchor. */
@@ -38,20 +38,29 @@ export enum TooltipPlacement {
   ABOVE = 'ui-atip--above',
 }
 
-/** Closest the box may come to a viewport edge (px). */
-const VIEWPORT_MARGIN_PX = 6;
+/*
+ * Every geometry constant below is in UI units. The CSS takes them through `uiPx()`; `show()`
+ * converts them with `uiPxValue()` on each call, so the numbers it adds to the measured (real px)
+ * box always agree with the CSS at the live scale and no resize listener is needed.
+ */
 
-/** How far the tail sticks out of the box — and so the gap between box and anchor (px). */
-const TAIL_DEPTH_PX = 9;
+/** Closest the box may come to a viewport edge (UI units). */
+const VIEWPORT_MARGIN_U = 8;
 
-/** The tail's length along the edge it sits on (px). */
-const TAIL_SPAN_PX = 16;
+/** How far the tail sticks out of the box — and so the gap between box and anchor (UI units). */
+const TAIL_DEPTH_U = 12;
+
+/** The tail's length along the edge it sits on (UI units). */
+const TAIL_SPAN_U = 20;
+
+/** Widest the box grows before its lines wrap (UI units). */
+const MAX_WIDTH_U = 320;
 
 /** How long the fade-out takes when a caller marks the box as timed out (ms). */
 const FADE_MS = 180;
 
-/** Closest the tail may come to a corner of the box, so it never overruns the chamfer (px). */
-const TAIL_EDGE_INSET_PX = 4;
+/** Closest the tail may come to a corner of the box, so it never overruns the chamfer (UI units). */
+const TAIL_EDGE_INSET_U = 5;
 
 let stylesInjected = false;
 
@@ -98,20 +107,25 @@ export class AnchoredTooltip {
     this.el.style.left = '0px';
     this.el.style.top = '0px';
 
+    const margin = uiPxValue(VIEWPORT_MARGIN_U);
+    const tailDepth = uiPxValue(TAIL_DEPTH_U);
+    const tailSpan = uiPxValue(TAIL_SPAN_U);
+    const tailInset = uiPxValue(TAIL_EDGE_INSET_U);
+
     const width = this.el.offsetWidth;
     const height = this.el.offsetHeight;
     const viewW = window.innerWidth;
     const viewH = window.innerHeight;
 
     let placement = TooltipPlacement.RIGHT;
-    let left = anchor.right + TAIL_DEPTH_PX;
-    if (left + width > viewW - VIEWPORT_MARGIN_PX) {
+    let left = anchor.right + tailDepth;
+    if (left + width > viewW - margin) {
       placement = TooltipPlacement.LEFT;
-      left = anchor.left - TAIL_DEPTH_PX - width;
-      if (left < VIEWPORT_MARGIN_PX) {
+      left = anchor.left - tailDepth - width;
+      if (left < margin) {
         // Neither flank fits — go vertical, preferring below so the box doesn't cover the
         // rows the player is about to walk onto.
-        placement = anchor.bottom + TAIL_DEPTH_PX + height <= viewH - VIEWPORT_MARGIN_PX
+        placement = anchor.bottom + tailDepth + height <= viewH - margin
           ? TooltipPlacement.BELOW
           : TooltipPlacement.ABOVE;
       }
@@ -121,15 +135,15 @@ export class AnchoredTooltip {
     if (placement === TooltipPlacement.RIGHT || placement === TooltipPlacement.LEFT) {
       // Top-aligned with the anchor, flipping to bottom-aligned when that would overflow.
       top = anchor.top;
-      if (top + height > viewH - VIEWPORT_MARGIN_PX) top = anchor.bottom - height;
-      top = clamp(top, VIEWPORT_MARGIN_PX, viewH - VIEWPORT_MARGIN_PX - height);
+      if (top + height > viewH - margin) top = anchor.bottom - height;
+      top = clamp(top, margin, viewH - margin - height);
     } else {
       left = anchor.left + anchor.width / 2 - width / 2;
-      left = clamp(left, VIEWPORT_MARGIN_PX, viewW - VIEWPORT_MARGIN_PX - width);
+      left = clamp(left, margin, viewW - margin - width);
       top = placement === TooltipPlacement.BELOW
-        ? anchor.bottom + TAIL_DEPTH_PX
-        : anchor.top - TAIL_DEPTH_PX - height;
-      top = clamp(top, VIEWPORT_MARGIN_PX, viewH - VIEWPORT_MARGIN_PX - height);
+        ? anchor.bottom + tailDepth
+        : anchor.top - tailDepth - height;
+      top = clamp(top, margin, viewH - margin - height);
     }
 
     this.el.className = `ui-atip ${placement}${this.extraClass ? ` ${this.extraClass}` : ''}${this.faded ? ' ui-atip--faded' : ''}`;
@@ -143,11 +157,11 @@ export class AnchoredTooltip {
     this.tail.style.top = '';
     this.tail.style.left = '';
     if (placement === TooltipPlacement.RIGHT || placement === TooltipPlacement.LEFT) {
-      const centre = anchor.top + anchor.height / 2 - top - TAIL_SPAN_PX / 2;
-      this.tail.style.top = `${Math.round(clamp(centre, TAIL_EDGE_INSET_PX, height - TAIL_SPAN_PX - TAIL_EDGE_INSET_PX))}px`;
+      const centre = anchor.top + anchor.height / 2 - top - tailSpan / 2;
+      this.tail.style.top = `${Math.round(clamp(centre, tailInset, height - tailSpan - tailInset))}px`;
     } else {
-      const centre = anchor.left + anchor.width / 2 - left - TAIL_SPAN_PX / 2;
-      this.tail.style.left = `${Math.round(clamp(centre, TAIL_EDGE_INSET_PX, width - TAIL_SPAN_PX - TAIL_EDGE_INSET_PX))}px`;
+      const centre = anchor.left + anchor.width / 2 - left - tailSpan / 2;
+      this.tail.style.left = `${Math.round(clamp(centre, tailInset, width - tailSpan - tailInset))}px`;
     }
   }
 
@@ -180,12 +194,12 @@ function injectStyles() {
     .ui-atip {
       position: fixed;
       z-index: ${UILayer.MENU_TOOLTIP};
-      max-width: 220px;
+      max-width: min(${uiPx(MAX_WIDTH_U)}, calc(100vw - ${uiPx(VIEWPORT_MARGIN_U * 2)}));
       background: var(--ui-panel-dark);
-      border: 2px solid var(--ui-border-dark);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
       box-shadow:
-        inset 0 0 0 1px var(--ui-border),
-        inset 0 1px 0 var(--ui-border-light);
+        inset 0 0 0 var(--ui-line) var(--ui-border),
+        inset 0 var(--ui-line) 0 var(--ui-border-light);
       font-family: var(--font-game);
       color: var(--ui-text);
       pointer-events: none;
@@ -198,7 +212,7 @@ function injectStyles() {
       opacity: 0;
     }
     .ui-atip__body {
-      padding: 5px 7px;
+      padding: ${uiPx(8)} ${uiPx(12)};
     }
     /*
      * A solid triangle in the outer border's colour rather than a two-tone one: at this depth the
@@ -211,29 +225,29 @@ function injectStyles() {
     }
     .ui-atip--right > .ui-atip__tail,
     .ui-atip--left > .ui-atip__tail {
-      width: ${TAIL_DEPTH_PX}px;
-      height: ${TAIL_SPAN_PX}px;
+      width: ${uiPx(TAIL_DEPTH_U)};
+      height: ${uiPx(TAIL_SPAN_U)};
     }
     .ui-atip--below > .ui-atip__tail,
     .ui-atip--above > .ui-atip__tail {
-      width: ${TAIL_SPAN_PX}px;
-      height: ${TAIL_DEPTH_PX}px;
+      width: ${uiPx(TAIL_SPAN_U)};
+      height: ${uiPx(TAIL_DEPTH_U)};
     }
     /* Each tail hangs off the edge nearest the anchor and points back at it. */
     .ui-atip--right > .ui-atip__tail {
-      left: -${TAIL_DEPTH_PX}px;
+      left: ${uiPx(-TAIL_DEPTH_U)};
       clip-path: polygon(100% 0, 100% 100%, 0 50%);
     }
     .ui-atip--left > .ui-atip__tail {
-      right: -${TAIL_DEPTH_PX}px;
+      right: ${uiPx(-TAIL_DEPTH_U)};
       clip-path: polygon(0 0, 0 100%, 100% 50%);
     }
     .ui-atip--below > .ui-atip__tail {
-      top: -${TAIL_DEPTH_PX}px;
+      top: ${uiPx(-TAIL_DEPTH_U)};
       clip-path: polygon(0 100%, 100% 100%, 50% 0);
     }
     .ui-atip--above > .ui-atip__tail {
-      bottom: -${TAIL_DEPTH_PX}px;
+      bottom: ${uiPx(-TAIL_DEPTH_U)};
       clip-path: polygon(0 0, 100% 0, 50% 100%);
     }
   `;

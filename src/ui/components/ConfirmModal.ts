@@ -13,7 +13,7 @@
  */
 import { MenuNavigation } from './MenuNavigation';
 import { UILayer } from '../Layers';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, UI_THEME } from '../styles/SharedStyles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
 
 /** Marks the injected stylesheet, so repeat constructions don't stack duplicates. */
 const STYLE_ID = 'ui-confirm-modal-styles';
@@ -110,18 +110,22 @@ export class ConfirmModal {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 10px;
-        padding: 12px 14px;
+        gap: ${uiPx(12)};
+        padding: ${uiPx(16)} ${uiPx(20)};
+        /* Capped so a long prompt wraps rather than running edge to edge on a narrow screen. */
+        max-width: min(${uiPx(480)}, calc(100vw - ${uiPx(16)}));
+        box-sizing: border-box;
       }
       .ui-confirm-text {
-        font-size: 14px;
+        font-size: var(--ui-font-body);
         color: ${UI_THEME.textAccentLight};
-        letter-spacing: 1px;
+        letter-spacing: 0.07em;
+        text-align: center;
         text-transform: uppercase;
       }
       .ui-confirm-actions {
         display: flex;
-        gap: 8px;
+        gap: var(--ui-space-sm);
       }
     `;
     document.head.appendChild(style);

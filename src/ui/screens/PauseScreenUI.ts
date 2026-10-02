@@ -2,7 +2,7 @@ import { onInputSourceChange } from '../../components/Input';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from '../styles/SharedStyles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 
 /**
@@ -110,20 +110,23 @@ export class PauseScreenUI implements Screen {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 24px;
+        gap: var(--ui-space-xl);
       }
       .pause-box {
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 6px;
-        padding: 10px 12px;
-        min-width: 200px;
+        gap: var(--ui-space-sm);
+        padding: var(--ui-space-md) var(--ui-space-lg);
+        /* The shared menu-stack width plus this panel's padding, so the buttons read the
+           same width as on the title. */
+        width: min(90vw, calc(var(--ui-size-menu-width) + 2 * var(--ui-space-lg)));
+        box-sizing: border-box;
       }
       /* Centered over the stack it heads, and tighter than the default section title —
          this is a small overlay panel, not a full console section. */
       .pause-box .section-title {
-        padding: 2px 0 8px;
+        padding: ${uiPx(2)} 0 var(--ui-space-sm);
         text-align: center;
       }
     `;

@@ -1,5 +1,5 @@
 import { Action, onInputSourceChange } from '../../components/Input';
-import { globalKeyHint, HintSource, type KeyHint } from '../KeyHints';
+import { menuKeyHint, HintSource, type KeyHint } from '../MenuKeyHintHUD';
 import type { Screen, ScreenId } from '../ScreenManager';
 
 /**
@@ -110,7 +110,7 @@ export abstract class StoryOverlay<TFrame> implements Screen {
     if (this.frames.length === 0) return;
     this.unsubSource?.();
     this.unsubSource = null;
-    globalKeyHint.set(HintSource.STORY, null);
+    menuKeyHint.set(HintSource.STORY, null);
     if (this.rootEl) this.rootEl.style.display = 'none';
     this.frames = [];
     this.frameIndex = 0;
@@ -134,6 +134,6 @@ export abstract class StoryOverlay<TFrame> implements Screen {
     const frame = this.frames[this.frameIndex];
     if (frame === undefined) return;
     this.renderFrame(frame);
-    globalKeyHint.set(HintSource.STORY, this.hintsForFrame());
+    menuKeyHint.set(HintSource.STORY, this.hintsForFrame());
   }
 }

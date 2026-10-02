@@ -354,6 +354,23 @@ export class PlacingSystem {
   }
 
   /**
+   * Whether a use press right now would open build mode — the in-game key hint's question, so it
+   * reads the same conditions `tryEnterBuildMode` acts on. In combat the press is refused (with a
+   * warning), so it counts as unavailable.
+   */
+  canEnterBuildMode(): boolean {
+    return !this.placingActive && this.hasBuildTarget() && !this.enemySystem?.isInCombat();
+  }
+
+  /**
+   * Something to place or reclaim, and no interactable in reach to claim the press first.
+   */
+  private hasBuildTarget(): boolean {
+    if (!this.hasPlaceableEquipped() && !this.hasRetrievableInRange()) return false;
+    return !this.interactableSystem.getPlayerProximityHint();
+  }
+
+  /**
    * Claims a use press to open build mode. Returns whether the press was claimed —
    * including while build mode is already open, since this system reads its own keys and
    * the press must not fall through to consuming the held item.
@@ -361,8 +378,7 @@ export class PlacingSystem {
   tryEnterBuildMode(): boolean {
     if (this.placingActive) return true;
     if (!this.input.justPressed(Action.CONSUME)) return false;
-    if (!this.hasPlaceableEquipped() && !this.hasRetrievableInRange()) return false;
-    if (this.interactableSystem.getPlayerProximityHint()) return false;
+    if (!this.hasBuildTarget()) return false;
 
     if (this.enemySystem?.isInCombat()) {
       showWarningPopup("Can't build in combat.", { hideWhileInCombat: false });

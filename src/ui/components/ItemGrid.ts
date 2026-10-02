@@ -2,8 +2,8 @@
  * ItemGrid — the slot matrix itself: the recess, the cells, and what a cell draws.
  *
  * Promoted out of `InventoryOverlay` because the chest overlay shows the *same* grid — the same
- * cell art from `/sprites/hud/inventory-slots.png`, the same lit cursor frame over it, the same
- * quantity badge and rarity outline. `src/ui/` forbids surface-to-surface imports, so the chest
+ * cell art from `/sprites/hud/16x16-inventory-slots.png`, the same lit cursor frame over it, the
+ * same quantity badge and rarity outline. `src/ui/` forbids surface-to-surface imports, so the chest
  * overlay could not have reached into the inventory for them, and a second copy of the CSS is
  * exactly how the two grids would drift apart a sprite or a shade at a time.
  *
@@ -11,14 +11,21 @@
  * cell renderer. Everything a *surface* decides — how many rows it shows, whether it scrolls,
  * where the cursor may go, what a confirm press does — stays with that surface.
  *
- * The class names keep their historical `inv-` prefix. They are load-bearing: the inventory's
- * own selectors (`.inv-cell .qty-badge`, and the armor row reusing `.item-icon`) are written
- * against them, and renaming them would be churn with no reader-facing gain.
+ * The slot box itself — ring art, icon inset, rarity ring, count — is `components/SlotCell`,
+ * shared with the HUD slot bar and the inventory's weapon and gear rows. A cell here is a
+ * `slot-cell` plus the grid's own `inv-cell` fill hierarchy and states.
  */
-import { ITEM_REGISTRY, Rarity } from '../../entities/items/ItemRegistry';
+import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { gameStore, type InventorySlot } from '../../state/gameStore';
-import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
-import { UI_THEME } from '../styles/SharedStyles';
+import { UI_THEME, uiPx } from '../styles/SharedStyles';
+import {
+  injectSlotCellStyles,
+  SLOT_CELL_U,
+  SLOT_GAP_U,
+  slotIconHtml,
+  slotQtyHtml,
+  slotRarityHtml,
+} from './SlotCell';
 
 /**
  * Grid width in cells, shared by the inventory and the chest. Arrow-right wraps within a row, so
@@ -32,26 +39,32 @@ export const GRID_COLS = 6;
  */
 export const VISIBLE_ROWS = 3;
 
-/** Cell size and gap (px) — kept in sync with the injected grid CSS below. */
-export const CELL_SIZE_PX = 44;
+/**
+ * Cell size (UI units) — the shared slot box, so a grid cell and a HUD slot are the same object.
+ * Like every size exported here it is in UI units: do the arithmetic, then wrap in `uiPx()`.
+ */
+export const CELL_SIZE_U = SLOT_CELL_U;
 
-/** Gap between grid cells, and between the slot-bar entries (px). */
-export const CELL_GAP_PX = 2;
+/** Gap between grid cells, and between the slot-bar entries (UI units). */
+export const CELL_GAP_U = SLOT_GAP_U;
 
-/** Grid panel padding + border per side (px), from `.inv-grid-panel`. */
-export const GRID_PANEL_CHROME_PX = 5;
+/**
+ * Grid panel padding + border per side (UI units), from `.inv-grid-panel`. The border is a
+ * `--ui-line-2` hairline and the padding makes up the rest, so the chrome is exactly this.
+ */
+export const GRID_PANEL_CHROME_U = 5;
 
-/** Outer size of a grid recess `cols` × `rows` cells big, including its chrome. */
-export function gridPanelSizePx(cols: number, rows: number): { width: number; height: number } {
+/** Outer size of a grid recess `cols` × `rows` cells big, including its chrome (UI units). */
+export function gridPanelSizeU(cols: number, rows: number): { width: number; height: number } {
   return {
-    width: cols * CELL_SIZE_PX + (cols - 1) * CELL_GAP_PX + GRID_PANEL_CHROME_PX * 2,
-    height: rows * CELL_SIZE_PX + (rows - 1) * CELL_GAP_PX + GRID_PANEL_CHROME_PX * 2,
+    width: cols * CELL_SIZE_U + (cols - 1) * CELL_GAP_U + GRID_PANEL_CHROME_U * 2,
+    height: rows * CELL_SIZE_U + (rows - 1) * CELL_GAP_U + GRID_PANEL_CHROME_U * 2,
   };
 }
 
 /** How a cell is drawn. Every field is the surface's decision — see the module docblock. */
 export interface CellOptions {
-  /** The cursor is on this cell: lit slot art plus the brightest fill. */
+  /** The cursor is on this cell: the lit ring plus the brightest fill. */
   cursor?: boolean;
   /** Not what the keys can affect right now — dimmed and desaturated, never hidden. */
   dimmed?: boolean;
@@ -124,19 +137,14 @@ export function inventoryGridCells(state: ReturnType<typeof gameStore.getState>)
  * player has, so it is never transparent.
  */
 export function itemCellHtml(slot: InventorySlot | null, opts: CellOptions = {}): string {
-  const cls = 'inv-cell' + (opts.cursor ? ' cursor' : '') + (opts.dimmed ? ' dimmed' : '')
-    + (opts.className ? ` ${opts.className}` : '');
-  const cursorOverlay = (opts.cursor ? '<div class="cell-cursor-overlay"></div>' : '') + (opts.overlay ?? '');
-  if (!slot) return `<div class="${cls}">${cursorOverlay}</div>`;
+  const cls = 'inv-cell slot-cell' + (opts.cursor ? ' cursor slot-cell--lit' : '')
+    + (opts.dimmed ? ' dimmed' : '') + (opts.className ? ` ${opts.className}` : '');
+  const overlay = opts.overlay ?? '';
+  if (!slot) return `<div class="${cls}">${overlay}</div>`;
 
   const def = ITEM_REGISTRY[slot.itemId];
-  const qtyBadge = def && def.stackable && slot.quantity > 1
-    ? `<span class="qty-badge">${slot.quantity}</span>` : '';
-  const icon = `<div class="item-icon">${spriteIconHtml(def?.sprite || '')}</div>`;
-  const rarity = def?.metadata?._rarity;
-  const outline = rarity && rarity !== Rarity.COMMON
-    ? spriteIconHtml(`outline-${rarity}`, 'rarity-outline') : '';
-  return `<div class="${cls}">${icon}${outline}${qtyBadge}${cursorOverlay}</div>`;
+  const qtyBadge = def && def.stackable && slot.quantity > 1 ? slotQtyHtml(slot.quantity) : '';
+  return `<div class="${cls}">${slotIconHtml(def)}${slotRarityHtml(def)}${qtyBadge}${overlay}</div>`;
 }
 
 /**
@@ -159,6 +167,7 @@ let stylesInjected = false;
 export function injectItemGridStyles() {
   if (stylesInjected) return;
   stylesInjected = true;
+  injectSlotCellStyles();
 
   const style = document.createElement('style');
   style.textContent = `
@@ -166,29 +175,18 @@ export function injectItemGridStyles() {
        it reads as physically sunk into the console rather than laid on top of it. */
     .inv-grid-panel {
       background: ${UI_THEME.inventoryRecess};
-      border: 2px solid var(--ui-border-dark);
-      box-shadow: inset 0 0 0 1px var(--ui-inner-line);
-      padding: 3px;
+      border: var(--ui-line-2) solid var(--ui-border-dark);
+      box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
+      padding: calc(${uiPx(GRID_PANEL_CHROME_U)} - var(--ui-line-2));
     }
     .inv-grid {
       display: grid;
-      grid-template-columns: repeat(var(--grid-cols, ${GRID_COLS}), ${CELL_SIZE_PX}px);
-      grid-template-rows: repeat(var(--grid-rows, ${VISIBLE_ROWS}), ${CELL_SIZE_PX}px);
-      gap: ${CELL_GAP_PX}px;
+      grid-template-columns: repeat(var(--grid-cols, ${GRID_COLS}), ${uiPx(CELL_SIZE_U)});
+      grid-template-rows: repeat(var(--grid-rows, ${VISIBLE_ROWS}), ${uiPx(CELL_SIZE_U)});
+      gap: ${uiPx(CELL_GAP_U)};
     }
     .inv-cell {
-      width: ${CELL_SIZE_PX}px;
-      height: ${CELL_SIZE_PX}px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      image-rendering: pixelated;
       background-color: ${UI_THEME.inventoryCellEmpty};
-      background-image: url(/sprites/hud/inventory-slots.png);
-      background-size: 200% 100%;
-      background-position: 0% 0%;
-      background-repeat: no-repeat;
     }
     /*
      * Fill hierarchy behind the slot art: an occupied cell reads a shade lighter than an
@@ -199,7 +197,7 @@ export function injectItemGridStyles() {
      * An empty cell is never transparent: the visible empty box is the whole point of a
      * grid that shows the capacity a backpack bought you.
      */
-    .inv-cell:has(.item-icon) {
+    .inv-cell:has(.slot-cell__icon) {
       background-color: ${UI_THEME.inventoryCell};
     }
     .inv-cell:hover {
@@ -212,47 +210,6 @@ export function injectItemGridStyles() {
     .inv-cell-void {
       background-image: none;
       background-color: transparent;
-    }
-    .item-icon {
-      width: 28px;
-      height: 28px;
-      image-rendering: pixelated;
-    }
-    .item-icon.small {
-      width: 24px;
-      height: 24px;
-    }
-    .item-icon img {
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
-    }
-    .inv-cell .rarity-outline {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
-      pointer-events: none;
-    }
-    .cell-cursor-overlay {
-      position: absolute;
-      inset: 0;
-      background-image: url(/sprites/hud/inventory-slots.png);
-      background-size: 200% 100%;
-      background-position: 100% 0%;
-      background-repeat: no-repeat;
-      pointer-events: none;
-      z-index: 3;
-    }
-    .inv-cell .qty-badge {
-      position: absolute;
-      bottom: 1px;
-      right: 2px;
-      font-size: 9px;
-      color: var(--ui-text);
-      text-shadow: 1px 1px 0 var(--ui-bg-black);
-      z-index: 4;
     }
     /*
      * The one "not your cursor right now" treatment, applied per *cell* — a grid cell, an armor

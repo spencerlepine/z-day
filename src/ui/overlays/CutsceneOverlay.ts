@@ -227,12 +227,16 @@ function injectCutsceneStyles() {
       right: 8%;
       bottom: 12%;
       text-align: center;
-      font-size: 20px;
+      font-size: var(--ui-font-heading);
       line-height: 1.5;
       color: #fff;
       text-shadow:
-        -2px 0 0 #000, 2px 0 0 #000, 0 -2px 0 #000, 0 2px 0 #000,
-        -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+        calc(var(--ui-line-2) * -1) 0 0 #000, var(--ui-line-2) 0 0 #000,
+        0 calc(var(--ui-line-2) * -1) 0 #000, 0 var(--ui-line-2) 0 #000,
+        calc(var(--ui-line-2) * -1) calc(var(--ui-line-2) * -1) 0 #000,
+        var(--ui-line-2) calc(var(--ui-line-2) * -1) 0 #000,
+        calc(var(--ui-line-2) * -1) var(--ui-line-2) 0 #000,
+        var(--ui-line-2) var(--ui-line-2) 0 #000;
     }
   `;
   document.head.appendChild(style);

@@ -1,9 +1,11 @@
 {
   "image": "/sprites/hud/debuff-icons.png",
-  "size": { "w": 500, "h": 273 },
+  "size": { "w": 776, "h": 273 },
   "frames": {
-    "debuff-burn": { "x": 25, "y": 66, "w": 138, "h": 138 },
-    "debuff-poison": { "x": 180, "y": 66, "w": 141, "h": 138 },
-    "debuff-shock": { "x": 337, "y": 66, "w": 138, "h": 138 }
+    "debuff-burn": { "x": 43, "y": 80, "w": 104, "h": 104 },
+    "debuff-poison": { "x": 197, "y": 80, "w": 106, "h": 106 },
+    "debuff-shock": { "x": 347, "y": 74, "w": 120, "h": 120 },
+    "debuff-bleed": { "x": 532, "y": 32, "w": 74, "h": 74 },
+    "debuff-starving": { "x": 668, "y": 28, "w": 78, "h": 78 }
   }
 }

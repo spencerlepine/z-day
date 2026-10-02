@@ -78,15 +78,15 @@ export class DeathScreenUI implements Screen {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 32px;
+        gap: var(--ui-space-xl);
       }
       .death-heading {
-        font-size: 48px;
-        letter-spacing: 6px;
+        font-size: var(--ui-font-display);
+        letter-spacing: 0.125em;
         margin: 0;
         color: var(--ui-rift);
         text-transform: uppercase;
-        -webkit-text-stroke: 2px #000;
+        -webkit-text-stroke: var(--ui-line-2) #000;
         paint-order: stroke fill;
       }
     `;

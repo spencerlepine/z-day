@@ -1,5 +1,5 @@
 /**
- * Input — controller-style input with modal state (mobile-friendly layout).
+ * Input — controller-style input with modal state.
  *
  * D-Pad: Arrow keys (movement in gameplay, grid nav in inventory)
  * D (KeyD): attack / confirm-equip
@@ -8,6 +8,7 @@
  * X (KeyX): roll in gameplay (equip when standing still), back/close in menus
  * LZ (KeyQ): scroll slot left
  * RZ (KeyE): scroll slot right
+ * M (KeyM) / controller -: open the world map; in the map, -/+ zoom
  */
 import { debugRuntime } from '../constants';
 
@@ -26,6 +27,11 @@ export enum Action {
   PAUSE = 'pause',
   SLOT_LEFT = 'slot_left',
   SLOT_RIGHT = 'slot_right',
+  /** Opens the full-screen world map (`MapOverlay`) from gameplay. */
+  MAP_OPEN = 'map_open',
+  /** Inside the map only. */
+  ZOOM_IN = 'zoom_in',
+  ZOOM_OUT = 'zoom_out',
 }
 
 /**
@@ -38,6 +44,8 @@ export enum InputMode {
   INVENTORY = 'inventory',
   PAUSE = 'pause',
   DIALOG = 'dialog',
+  /** The full-screen world map: arrows pan, -/+ zoom, Back closes. */
+  MAP = 'map',
 }
 
 const ARROW_KEYS: Record<string, Action> = {
@@ -67,6 +75,23 @@ const SCROLL_KEYS: Record<string, Action> = {
  */
 const GAMEPLAY_ONLY_KEYS: Record<string, Action> = {
   KeyX: Action.MISC,
+  KeyM: Action.MAP_OPEN,
+  // The controller's - button (see GamepadInput) — the one face-side button pause doesn't own.
+  Minus: Action.MAP_OPEN,
+};
+
+/**
+ * The map's zoom keys. `KeyP` is in here because a controller's + button arrives as `KeyP` (it is
+ * pause everywhere else), so in the map + zooms in and pause is unreachable until it closes — a
+ * keyboard P zooms too, which is harmless. Listed first-match for hint lookup, so the keyboard
+ * hint reads `+` rather than `P`.
+ */
+const MAP_ONLY_KEYS: Record<string, Action> = {
+  Minus: Action.ZOOM_OUT,
+  NumpadSubtract: Action.ZOOM_OUT,
+  Equal: Action.ZOOM_IN,
+  NumpadAdd: Action.ZOOM_IN,
+  KeyP: Action.ZOOM_IN,
 };
 
 const GAMEPLAY_KEY_MAP: Record<string, Action> = {
@@ -95,11 +120,21 @@ const DIALOG_KEY_MAP: Record<string, Action> = {
   Escape: Action.BACK,
 };
 
+/** M toggles the map shut as well as opening it. */
+const MAP_KEY_MAP: Record<string, Action> = {
+  ...ARROW_KEYS,
+  ...MAP_ONLY_KEYS,
+  KeyX: Action.BACK,
+  Escape: Action.BACK,
+  KeyM: Action.BACK,
+};
+
 const KEY_MAPS_BY_MODE: Record<InputMode, Record<string, Action>> = {
   [InputMode.GAMEPLAY]: GAMEPLAY_KEY_MAP,
   [InputMode.INVENTORY]: INVENTORY_KEY_MAP,
   [InputMode.PAUSE]: PAUSE_KEY_MAP,
   [InputMode.DIALOG]: DIALOG_KEY_MAP,
+  [InputMode.MAP]: MAP_KEY_MAP,
 };
 
 /**
@@ -170,6 +205,9 @@ const GAMEPAD_LABELS: Partial<Record<Action, string>> = {
   [Action.BACK]: 'B',
   [Action.MISC]: 'B',
   [Action.PAUSE]: '+',
+  [Action.MAP_OPEN]: '-',
+  [Action.ZOOM_IN]: '+',
+  [Action.ZOOM_OUT]: '-',
   [Action.SLOT_LEFT]: 'L',
   [Action.SLOT_RIGHT]: 'R',
 };
@@ -208,12 +246,11 @@ export function onInputSourceChange(listener: (source: InputSource) => void): ()
  * Needed because those events are indistinguishable from real key presses by design —
  * that is what makes the whole game controller-aware for free. Without this marker, a
  * controller press would be read as keyboard input and immediately flip hints back to
- * keyboard letters. `isTrusted` is not usable here: the mobile touch overlay also
- * synthesizes events, and those should keep reading as keyboard.
+ * keyboard letters.
  */
 export const SYNTHETIC_GAMEPAD_FLAG = '__zdayGamepad';
 
-/** True if this event came from `GamepadInput` rather than a physical key or touch. */
+/** True if this event came from `GamepadInput` rather than a physical key. */
 export function isGamepadEvent(e: KeyboardEvent): boolean {
   return (e as unknown as Record<string, unknown>)[SYNTHETIC_GAMEPAD_FLAG] === true;
 }
@@ -250,13 +287,19 @@ export function getKeyForAction(action: Action): string {
     if (label) return label;
   }
   const code = getKeyCodeForAction(action);
-  return code ? code.replace('Key', '') : '?';
+  if (!code) return '?';
+  return KEY_CODE_LABELS[code] ?? code.replace('Key', '');
 }
+
+/** Codes whose name isn't the character on the key. Letter codes just drop their `Key` prefix. */
+const KEY_CODE_LABELS: Record<string, string> = {
+  Minus: '-',
+  Equal: '+',
+};
 
 /**
  * Resolves the raw key code bound to an action (e.g. ATTACK → "KeyD"), for the few
- * callers that must emit or match a real code — such as the guide's on-screen buttons,
- * which synthesize key events the way the mobile overlay does.
+ * callers that must emit or match a real code.
  *
  * Prefer `getKeyForAction` for anything the player reads, and the `Action` enum for
  * anything the game reacts to. Returns null when the action has no bound key.
@@ -264,19 +307,13 @@ export function getKeyForAction(action: Action): string {
 export function getKeyCodeForAction(action: Action): string | null {
   // Searched as separate maps, not merged: KeyX is BACK in menus and MISC in gameplay,
   // and a merged object could only hold one of the two.
-  const maps: Record<string, Action>[] = [ACTION_KEYS, SCROLL_KEYS, GAMEPLAY_ONLY_KEYS, { KeyP: Action.PAUSE }];
+  const maps: Record<string, Action>[] = [
+    ACTION_KEYS, SCROLL_KEYS, GAMEPLAY_ONLY_KEYS, MAP_ONLY_KEYS, { KeyP: Action.PAUSE },
+  ];
   for (const map of maps) {
     for (const [code, act] of Object.entries(map)) {
       if (act === action) return code;
     }
-  }
-  return null;
-}
-
-/** Raw key code for a direction, for callers that must emit a real event (guide D-pad). */
-export function getKeyCodeForDirection(direction: Action): string | null {
-  for (const [code, act] of Object.entries(ARROW_KEYS)) {
-    if (act === direction) return code;
   }
   return null;
 }

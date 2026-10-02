@@ -595,6 +595,104 @@ if (misplacedObjects > 0) {
 console.log('Every tree stands on full grass and every dead trunk on full dirt.');
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Structure ground — does the overlay belong to the structures standing on it?
+//
+// The free-form patches are noise, and they used to be painted and resolved before a single wall
+// existed: a blob would floor half a compound's courtyard, run out through its wall and keep going
+// into the field, and a building would sit in the middle of one that passed it on three sides. The
+// generator now surfaces each enclosure from its own footprint and clips the noise out of the town
+// (`planStructureGround`), and these are the two consequences of that cheap enough to assert from
+// the map JSON alone. Both are exception-free by construction, which is why they are worth pinning:
+//
+//  1. A FENCE PEN is floored, completely and in one material. A pen is 4-6 tiles across, right at
+//     `minFeatureSize`, so it is the floor most likely to be nibbled away by the clean-up — and a
+//     half-floored pen is the visible symptom.
+//  2. A BUILDING's footprint is uniformly surfaced: every shell tile over the same material, or
+//     every shell tile over bare grass. A building stands either on a compound's yard or on grass,
+//     never half in a patch, because a patch that straddled its footprint is exactly a patch running
+//     under and past it. Checked between cardinally adjacent shell cells, which gives uniformity per
+//     building without having to work out where one building ends and the next begins.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** `building-and-door`'s nine-slice shell: `nineSlice(4161)` in generate-maps.mjs. The door frame at
+ *  4170 is not included — a door cell is left EMPTY on `structures` and drawn as an interactable. */
+const BUILDING_SHELL_FIRSTGID = 4161;
+const BUILDING_SHELL_COUNT = 9;
+
+let groundProblems = 0;
+for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)).sort()) {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+  const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
+  const overlay = layers['ground-overlay'];
+  const structures = layers['structures'];
+  const { width, height } = map;
+  const report = (problem) => {
+    if (groundProblems < 10) console.log(`${file}: ${problem}`);
+    groundProblems++;
+  };
+
+  // 1. Fence pens. A pen's cells are all marked occupied and the next pen keeps a free ring, so two
+  // pens are never adjacent — which makes an 8-connected component of fence cells exactly one pen,
+  // and its bounding box the pen's footprint. (The way in is a one-cell gap in the middle of the
+  // south run, and the ring stays connected round the sides.)
+  const fences = (map.interactables ?? []).filter((it) => it.type.startsWith('metal_fence_'));
+  const fenceAt = new Set(fences.map((it) => it.y * width + it.x));
+  const claimed = new Set();
+  for (const start of fenceAt) {
+    if (claimed.has(start)) continue;
+    const pen = [start];
+    claimed.add(start);
+    for (let qi = 0; qi < pen.length; qi++) {
+      const x = pen[qi] % width;
+      const y = (pen[qi] - x) / width;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const ni = (y + dy) * width + x + dx;
+          if (fenceAt.has(ni) && !claimed.has(ni)) { claimed.add(ni); pen.push(ni); }
+        }
+      }
+    }
+    const xs = pen.map((i) => i % width);
+    const ys = pen.map((i) => (i - (i % width)) / width);
+    const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+    const materials = new Set();
+    let bare = 0;
+    for (let y = box.minY; y <= box.maxY; y++) {
+      for (let x = box.minX; x <= box.maxX; x++) {
+        const material = materialOf(overlay[y * width + x]);
+        if (material === null) bare++;
+        else materials.add(material);
+      }
+    }
+    if (bare > 0) report(`fence pen at ${box.minX},${box.minY} has ${bare} unfloored cell(s)`);
+    if (materials.size > 1) report(`fence pen at ${box.minX},${box.minY} is floored in ${[...materials].join(' + ')}`);
+  }
+
+  // 2. Building shells.
+  const isShell = (i) => structures[i] >= BUILDING_SHELL_FIRSTGID
+    && structures[i] < BUILDING_SHELL_FIRSTGID + BUILDING_SHELL_COUNT;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (!isShell(i)) continue;
+      for (const [dx, dy] of [[1, 0], [0, 1]]) {
+        if (x + dx >= width || y + dy >= height) continue;
+        const ni = (y + dy) * width + x + dx;
+        if (!isShell(ni)) continue;
+        if (materialOf(overlay[i]) === materialOf(overlay[ni])) continue;
+        report(`building shell at ${x},${y} straddles a material edge `
+          + `(${materialOf(overlay[i]) ?? 'grass'} / ${materialOf(overlay[ni]) ?? 'grass'})`);
+      }
+    }
+  }
+}
+if (groundProblems > 0) {
+  console.log(`\n${groundProblems} structure-ground problem(s).`);
+  process.exit(1);
+}
+console.log('Every fence pen is floored in one material and no patch straddles a building.');
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Boss placements — is every authored boss standing somewhere it can actually stand?
 //
 // A boss is placed on a hand-picked tile (CONFIG.bosses in generate-maps.mjs), and its hitbox is

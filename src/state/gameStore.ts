@@ -251,7 +251,7 @@ export function freshDefaultState() {
     hunger: PLAYER_INITIAL_HUNGER,
     maxHunger: PLAYER_MAX_HUNGER,
     currentMap: '001_overworld', // TODO-DEV-TESTING
-    playerPosition: { x: 688, y: 576 }, // spawnX:43 * 16, spawnY:36 * 16 from 001_overworld.json
+    playerPosition: { x: 672, y: 608 }, // spawnX:42 * 16, spawnY:38 * 16 from 001_overworld.json
     inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
     equippedSlots: [...DEV_INITIAL_EQUIPPED],
     activeSlotIndex: 0,

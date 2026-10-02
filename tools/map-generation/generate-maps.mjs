@@ -588,6 +588,62 @@ const CONFIG = {
     curveSegments: 10,
   },
 
+  // Layer 2, inside the town — the ground a STRUCTURE lays for itself.
+  //
+  // The patches and paths above are noise that knows nothing about the town, and that used to be
+  // visible: a blob would floor half a compound's courtyard, run straight out through its wall and
+  // keep going into the field or the next compound. A walled yard only reads as a yard if its
+  // surface is ITS OWN, so every enclosure is now surfaced from its own footprint and the free-form
+  // paint is clipped out of that footprint and a band around it. See `planStructureGround`.
+  structureGround: {
+    // ONE material per enclosure, never two — a second would put a material boundary INSIDE a
+    // courtyard, where there is no room for the grass gap it would need. Gravel is the common case
+    // because a walled lot is a paved lot; dirt reads as a pen or a yard nobody surfaced.
+    floorMaterials: [Material.GRAVEL, Material.DIRT],
+    floorWeights: [0.65, 0.35],
+
+    // Tiles of bare grass kept around a floored footprint, and the entire proof that the grass-gap
+    // invariant still holds: inside the band every cell is floor or grass, so a FOREIGN material can
+    // only exist outside it, at least `apron + 1` tiles from the nearest floor cell against a
+    // `groundOverlay.materialGap` of 1. Must stay >= that gap. 2 matches `wallCompounds.spacing`, so
+    // the clean band is exactly the clearance a compound already keeps around itself.
+    apron: 2,
+    // A pen gets the 1-tile ring it already reserves instead. A pen is 4-6 tiles across, and a
+    // 2-tile apron round one would scrub a bigger hole in the ground than the pen covers.
+    fenceApron: 1,
+
+    // Worn edge. A courtyard floored to a perfect rectangle reads as a stamp, so cells within
+    // `depth` of the footprint's edge are nibbled away wherever a high-frequency noise falls below
+    // `chance` — ragged along the inside of the wall, untouched in the middle.
+    //
+    // Noise rather than `rng()`, so wear is a property of the PLACE: re-rolling one compound's size
+    // does not re-roll every other compound's edges with it.
+    //
+    // Compounds only. A 4-6 tile pen and a 3x2 door apron are at `groundOverlay.minFeatureSize`
+    // already, so nibbling one just gets the whole thing erased by the clean-up.
+    edgeWear: { chance: 0.33, depth: 2, frequency: 0.6, noiseOffset: 5300 },
+
+    // Chance a building's door gets a patch of ground in front of it — the ground worn by people
+    // using the door. Buildings have solid roofs and need no floor of their own; this is the only
+    // ground they lay. Skipped where there is floor already (a building in a courtyard needs no
+    // apron of its own), and never worn, since 3x2 is exactly `minFeatureSize`.
+    doorApronChance: 0.5,
+    doorApron: { w: 3, h: 2 },
+
+    // Tiles of margin around the water the structural passes must keep out of. Layer 2 does not
+    // exist when a compound picks its spot, so "is this water?" is answered from the biome plan and
+    // the patch noise — both pure functions of position — and this is the slack covering the tile or
+    // two the clean-up chain moves a water edge. Correctness does not rest on it: a floor forces any
+    // water that still lands under a structure back to grass. What it buys is that a lake or a river
+    // is never the thing that gets scrubbed.
+    //
+    // 1, not 2, and the pass itself explains why: the pre-image already covers far more than the
+    // finished water does, and each structure keeps its own `spacing` clear of it on top — so the real
+    // margin is 3 tiles. At 2 the reserved area grew enough to cost a fifth of the compounds and a
+    // third of the buildings their spot.
+    waterClearance: 1,
+  },
+
   // Interactables
   interactables: {
     containersPerRoom: { min: 40, max: 60 },
@@ -2317,6 +2373,173 @@ function footprintInside(interior, width, height, x, y, w, h) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Structure ground plans
+//
+// What the STRUCTURES want from Layer 2, as four per-cell masks over one chunk. The structural
+// passes fill one in; `generateGroundOverlay` is the only thing that reads it.
+//
+// It exists because the overlay and the town are generated in one order and have to be decided in
+// the other. A compound must know where the water is before it picks a spot, and the overlay must
+// know where the compound is before it paints. So the overlay runs LAST, the structural passes run
+// against a cheap pre-image of the water (`markPlannedWaterOccupied`), and everything they want the
+// ground to do is RECORDED here rather than done to a layer that does not exist yet.
+//
+//   floor     an enclosure's own surface: this cell IS this material, and the clean-up's shape
+//             passes may not touch it
+//   blocked   no overlay material may be painted here at all — the band of bare grass round every
+//             floored footprint, and the footprint of anything that wants no floor
+//   keepDry   water may not be painted here, but a patch may: a door's approach corridor
+//   wearable  this floor cell belongs to a compound, so `wearStructureFloors` may nibble it
+//
+// The clean-up's INVARIANT passes (`eraseUndersizedBlobs` / `separateMaterials` /
+// `enforceMinThickness`) deliberately still run over the floors. They only ever erase, so the worst
+// they can do to a courtyard is a cosmetic nibble, and in exchange a floor can never be the thing
+// that ships an undrawable tile or a material-vs-material seam.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** An empty plan: no floors, nothing blocked, everything may be water. */
+function createGroundPlan(width, height) {
+  const count = width * height;
+  return {
+    floor: new Array(count).fill(null),
+    blocked: new Uint8Array(count),
+    keepDry: new Uint8Array(count),
+    wearable: new Uint8Array(count),
+  };
+}
+
+/**
+ * Whether the overlay may write `material` (or `null`, to erase) into cell `i`.
+ *
+ * Every write in the clean-up's shape passes goes through this, which is what keeps a floor from
+ * being rounded off and keeps a free-form patch from growing one tile into an apron. Erasing a
+ * blocked cell is allowed — it is already supposed to be grass; erasing a FLOOR cell is not, and
+ * `wearStructureFloors` is the one pass that deliberately goes round this.
+ */
+function planAllows(plan, i, material) {
+  if (plan.floor[i] !== null) return false;
+  if (plan.blocked[i]) return material === null;
+  if (material === Material.WATER && plan.keepDry[i]) return false;
+  return true;
+}
+
+/**
+ * The floor material already planned within `apron` tiles of `bounds`, or null if there is none.
+ *
+ * Callers consult this before rolling their own, so two enclosures that end up a tile or two apart
+ * SHARE one surface rather than needing a grass gap between them that there is no room for — a pen
+ * pitched beside a compound wall, or a door apron reaching toward one.
+ */
+function adoptFloorMaterial(plan, width, height, bounds, apron) {
+  for (let y = bounds.minY - apron; y <= bounds.maxY + apron; y++) {
+    for (let x = bounds.minX - apron; x <= bounds.maxX + apron; x++) {
+      if (!inBounds(x, y, width, height)) continue;
+      const material = plan.floor[idx(x, y, width)];
+      if (material !== null) return material;
+    }
+  }
+  return null;
+}
+
+/**
+ * Reserves one structure's ground: every cell of `bounds` that `isFloor` accepts takes `material`,
+ * and every other cell within `apron` tiles of `bounds` is blocked.
+ *
+ * The apron band is the whole proof of the grass-gap invariant for structure floors. Inside the band
+ * a cell is either floor or forced grass, so a foreign material can only exist OUTSIDE it — at least
+ * `apron + 1` tiles from the nearest floor cell, against a `materialGap` of 1. No case analysis per
+ * structure kind, and nothing to re-derive when two of them land close together.
+ *
+ * `material` of null means "no floor, just keep the ground clean here", which is what a building
+ * wants: its roof is solid, so the only thing it needs from Layer 2 is that no patch runs under and
+ * past it.
+ *
+ * One rule makes nesting work, since a building or a pen may well land inside a compound's
+ * courtyard: **an existing floor is never blocked.** Without it a building stamped in a yard would
+ * scrub a 2-tile ring of grass out of the yard around itself, which reads as a hole rather than as a
+ * building standing on the yard.
+ */
+function planStructureGround(plan, width, height, bounds, apron, isFloor, material, wearable = false) {
+  for (let y = bounds.minY - apron; y <= bounds.maxY + apron; y++) {
+    for (let x = bounds.minX - apron; x <= bounds.maxX + apron; x++) {
+      if (!inBounds(x, y, width, height)) continue;
+      const i = idx(x, y, width);
+      if (material !== null && isFloor(x, y)) {
+        plan.floor[i] = material;
+        plan.blocked[i] = 0;
+        if (wearable) plan.wearable[i] = 1;
+        continue;
+      }
+      if (plan.floor[i] === null) plan.blocked[i] = 1;
+    }
+  }
+}
+
+/**
+ * Marks a door's approach corridor as no-water on the plan.
+ *
+ * A door punched through the perimeter can land on a water blob, and water blocks — the map would
+ * look connected while being a dead end. The corridor and one tile either side are covered, so the
+ * player cannot be pinched by water lapping against the doorway either.
+ *
+ * This is a plan entry rather than a scrub of the finished layer because the overlay is now built
+ * after the doors are punched. It only forbids WATER, so a dirt patch still runs through a doorway —
+ * which is the behaviour the old post-hoc scrub had, and the reason a gate reads as a way in.
+ */
+function planDryCorridor(plan, width, height, doorX, doorY, inwardX, inwardY) {
+  for (let step = -1; step <= 3; step++) {
+    const px = doorX + inwardX * step;
+    const py = doorY + inwardY * step;
+    for (let side = -1; side <= 1; side++) {
+      const sx = px + (inwardY === 0 ? 0 : side);
+      const sy = py + (inwardX === 0 ? 0 : side);
+      if (!inBounds(sx, sy, width, height)) continue;
+      plan.keepDry[idx(sx, sy, width)] = 1;
+    }
+  }
+}
+
+/**
+ * Nibbles the inside edge of every compound floor, so a courtyard reads as worn ground rather than
+ * as a rectangle someone stamped.
+ *
+ * Only cells within `edgeWear.depth` of the footprint's edge are candidates — the middle of a yard
+ * is swept, not worn through — and the noise decides which of them go, so the wear follows the
+ * footprint's shape round its corner cuts and steps instead of eroding it evenly.
+ *
+ * Runs AFTER the shape passes (which would smooth the nibbles straight back out) and BEFORE the
+ * invariant passes, so a 1-wide spur it leaves behind is still cleaned up.
+ */
+function wearStructureFloors(materials, plan, width, height) {
+  const { chance, depth, frequency, noiseOffset } = CONFIG.structureGround.edgeWear;
+  let worn = 0;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (!plan.wearable[i] || materials[i] !== plan.floor[i]) continue;
+      if (groundNoise(x, y, frequency, noiseOffset) >= chance) continue;
+
+      // Near the edge = some cell within `depth` is not this same floor. A neighbouring floor of the
+      // same material counts as inside, so two enclosures sharing a surface are not worn apart.
+      let nearEdge = false;
+      for (let dy = -depth; dy <= depth && !nearEdge; dy++) {
+        for (let dx = -depth; dx <= depth && !nearEdge; dx++) {
+          if (!inBounds(x + dx, y + dy, width, height)) continue;
+          if (plan.floor[idx(x + dx, y + dy, width)] !== plan.floor[i]) nearEdge = true;
+        }
+      }
+      if (!nearEdge) continue;
+
+      materials[i] = null;
+      worn++;
+    }
+  }
+
+  return worn;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Layer 2 — ground overlay
 //
 // Built in three stages over a per-cell MATERIAL grid (not GIDs):
@@ -2330,18 +2553,29 @@ function footprintInside(interior, width, height, x, y, w, h) {
 // every neighbour of an overlay cell is either the same material or grass.
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * The patch material the noise puts at one cell, or null for grass — the FIRST entry in
+ * `CONFIG.groundOverlay.patches` whose noise fires, which is what gives that list its precedence.
+ *
+ * Split out of `paintMaterialPatches` so `markPlannedWaterOccupied` can ask where the water is going
+ * to be before Layer 2 is built and get exactly the same answer, rather than a second threshold test
+ * that could drift out of step with this one.
+ */
+function patchMaterialAt(x, y) {
+  for (const { material, frequency, threshold, noiseOffset } of CONFIG.groundOverlay.patches) {
+    if (groundNoise(x, y, frequency, noiseOffset) < threshold) return material;
+  }
+  return null;
+}
+
 /** Scatter organic noise blobs of each overlay material across the interior. */
 function paintMaterialPatches(materials, width, height, interior) {
-  for (const patch of CONFIG.groundOverlay.patches) {
-    const { material, frequency, threshold, noiseOffset } = patch;
-    for (let x = 0; x < width; x++) {
-      for (let y = 0; y < height; y++) {
-        const i = idx(x, y, width);
-        if (!interior.mask[i]) continue;
-        if (materials[i] !== null) continue;
-        const n = groundNoise(x, y, frequency, noiseOffset);
-        if (n < threshold) materials[i] = material;
-      }
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      const i = idx(x, y, width);
+      if (!interior.mask[i]) continue;
+      if (materials[i] !== null) continue;
+      materials[i] = patchMaterialAt(x, y);
     }
   }
 }
@@ -2506,8 +2740,12 @@ function separateMaterials(materials, width, height, gap) {
  * cells are touched — interiors are left alone, so blobs keep their mass — and a
  * cell is only added where two or more cardinal neighbours already share the
  * material, which keeps additions attached rather than sprouting speckles.
+ *
+ * Every write goes through `planAllows`, so a patch cannot wobble one tile into a structure's apron
+ * and a structure's floor is not roughened — its outline is the footprint, and `wearStructureFloors`
+ * is what makes that outline ragged.
  */
-function jitterBoundaries(materials, width, height, interior) {
+function jitterBoundaries(materials, width, height, interior, plan) {
   const { amplitude, frequency, noiseOffset } = CONFIG.groundOverlay.edgeJitter;
   const source = materials.slice();
 
@@ -2533,7 +2771,7 @@ function jitterBoundaries(materials, width, height, interior) {
 
       if (material !== null) {
         // Erode only where the cell is already on the outline.
-        if (n < -0.1 && countSame(x, y, material) < 4) materials[i] = null;
+        if (n < -0.1 && countSame(x, y, material) < 4 && planAllows(plan, i, null)) materials[i] = null;
         continue;
       }
 
@@ -2553,7 +2791,7 @@ function jitterBoundaries(materials, width, height, interior) {
         candidate = other;
       }
       if (candidate === null || mixed) continue;
-      if (countSame(x, y, candidate) >= 2) materials[i] = candidate;
+      if (countSame(x, y, candidate) >= 2 && planAllows(plan, i, candidate)) materials[i] = candidate;
     }
   }
 }
@@ -2574,7 +2812,7 @@ function jitterBoundaries(materials, width, height, interior) {
  * Only ONE material is considered per cell — the dominant neighbouring one — and a
  * cell is never filled where two materials compete, so the grass gap is preserved.
  */
-function smoothCurvature(materials, width, height, interior, threshold) {
+function smoothCurvature(materials, width, height, interior, threshold, plan) {
   const source = materials.slice();
 
   for (let y = 0; y < height; y++) {
@@ -2598,7 +2836,9 @@ function smoothCurvature(materials, width, height, interior, threshold) {
 
       if (tally.size !== 1) continue; // grass gap, or a tie — leave it alone
       const [[material, count]] = [...tally];
-      materials[i] = count >= threshold ? material : null;
+      // A structure's floor is not a blob to be rounded, and its apron is not a dent to be filled.
+      const next = count >= threshold ? material : null;
+      if (planAllows(plan, i, next)) materials[i] = next;
     }
   }
 }
@@ -2613,7 +2853,7 @@ function smoothCurvature(materials, width, height, interior, threshold) {
  *
  * Both halves read from a snapshot so the result does not depend on scan order.
  */
-function roundBlobs(materials, width, height, interior) {
+function roundBlobs(materials, width, height, interior, plan) {
   const source = materials.slice();
 
   const sameCount = (x, y, material) => {
@@ -2635,7 +2875,7 @@ function roundBlobs(materials, width, height, interior) {
       const material = source[i];
 
       if (material !== null) {
-        if (sameCount(x, y, material) <= 1) materials[i] = null;
+        if (sameCount(x, y, material) <= 1 && planAllows(plan, i, null)) materials[i] = null;
         continue;
       }
 
@@ -2652,7 +2892,7 @@ function roundBlobs(materials, width, height, interior) {
       }
       if (tally.size !== 1) continue;
       const [[material2, count]] = [...tally];
-      if (count >= 3) materials[i] = material2;
+      if (count >= 3 && planAllows(plan, i, material2)) materials[i] = material2;
     }
   }
 }
@@ -2828,8 +3068,12 @@ function resolveOverlayGids(materials, overlayLayer, width, height) {
  * paint and BEFORE the clean-up, so a river is roughened, rounded and given edge tiles exactly like
  * a patch is; water is then forded AFTER the clean-up, because the majority filter could otherwise
  * fill a ford back in.
+ *
+ * `plan` is what the town already decided it wants from this layer (see `createGroundPlan`), and it
+ * is applied LAST of the three paint sources — after the biome, so a lake cannot reach into a
+ * courtyard any more than a noise blob can.
  */
-function generateGroundOverlay(overlayLayer, width, height, interior, biomeGround) {
+function generateGroundOverlay(overlayLayer, width, height, interior, biomeGround, plan) {
   const { minFeatureSize, materialGap } = CONFIG.groundOverlay;
   const materials = new Array(width * height).fill(null);
 
@@ -2856,16 +3100,36 @@ function generateGroundOverlay(overlayLayer, width, height, interior, biomeGroun
     if (biomeGround[i]) materials[i] = biomeGround[i];
   }
 
+  // The town's ground, over both. A floored footprint takes its material outright; everything the
+  // plan blocks goes back to grass, which is what stops a patch or a path running through a wall.
+  let floored = 0;
+  let clipped = 0;
+  for (let i = 0; i < materials.length; i++) {
+    if (plan.floor[i] !== null) {
+      materials[i] = plan.floor[i];
+      floored++;
+    } else if (plan.blocked[i]) {
+      if (materials[i] !== null) clipped++;
+      materials[i] = null;
+    } else if (plan.keepDry[i] && materials[i] === Material.WATER) {
+      materials[i] = null;
+    }
+  }
+
   // Cleanup. Order matters: roughen the outlines first so the rounding passes have
   // something irregular to round, and run the thickness rule LAST of the shape
   // passes, since jitter and rounding can both leave a 1-tile spur behind.
-  jitterBoundaries(materials, width, height, interior);
+  jitterBoundaries(materials, width, height, interior, plan);
   for (let pass = 0; pass < CONFIG.groundOverlay.curvaturePasses; pass++) {
-    smoothCurvature(materials, width, height, interior, CONFIG.groundOverlay.curvatureThreshold);
+    smoothCurvature(materials, width, height, interior, CONFIG.groundOverlay.curvatureThreshold, plan);
   }
   for (let pass = 0; pass < CONFIG.groundOverlay.smoothPasses; pass++) {
-    roundBlobs(materials, width, height, interior);
+    roundBlobs(materials, width, height, interior, plan);
   }
+
+  // After the shape passes, which would smooth the nibbles back out, and before the invariant ones,
+  // which clean up any spur it leaves.
+  const worn = wearStructureFloors(materials, plan, width, height);
 
   let erased = eraseUndersizedBlobs(materials, width, height, minFeatureSize);
   let separated = 0;
@@ -2889,7 +3153,7 @@ function generateGroundOverlay(overlayLayer, width, height, interior, biomeGroun
   thinned += enforceMinThickness(materials, width, height, CONFIG.groundOverlay.minThickness);
 
   const stats = resolveOverlayGids(materials, overlayLayer, width, height);
-  return { ...stats, erased, separated, thinned, fords };
+  return { ...stats, erased, separated, thinned, fords, floored, clipped, worn };
 }
 
 /** Land pockets smaller than this are left cut off — `markUnreachableOccupied` seals them. */
@@ -3015,26 +3279,53 @@ function isDryLand(overlayLayer, width, x, y) {
 }
 
 /**
- * Clears water from a door tile and the corridor behind it.
+ * Marks the water the STRUCTURAL passes have to keep out of, before Layer 2 exists.
  *
- * A door punched through the perimeter can land on a water blob, and since water
- * blocks, that would make the connection impassable — the map would look connected
- * while being a dead end.
+ * `markWaterOccupied` cannot answer this: it reads resolved gids, and the overlay is now built AFTER
+ * the compounds, buildings and pens that must avoid water. Both sources of water are pure functions
+ * of position, though — the world biome's lakes and rivers (`biomeGround`) and `patchMaterialAt` for
+ * the chunk's own ponds — so the answer is available early, dilated by
+ * `structureGround.waterClearance` to cover the tile or two the clean-up chain moves an edge.
+ *
+ * Deliberately CONSERVATIVE rather than exact, because it is a pre-image of a grid the clean-up then
+ * erodes: it reserves more than the finished water covers. Over-reserving costs a compound a
+ * placement attempt. Under-reserving would put a lake inside one — and since the compound's floor
+ * then forces that water back to grass, the lake would be the thing that lost, which is why this
+ * exists at all. See `planStructureGround`.
  */
-function clearWaterAroundDoor(overlayLayer, width, height, doorX, doorY, inwardX, inwardY) {
-  for (let step = -1; step <= 3; step++) {
-    const px = doorX + inwardX * step;
-    const py = doorY + inwardY * step;
-    // Clear the corridor and one tile to either side, so the player can't be
-    // pinched by water lapping against the doorway.
-    for (let side = -1; side <= 1; side++) {
-      const sx = px + (inwardY === 0 ? 0 : side);
-      const sy = py + (inwardX === 0 ? 0 : side);
-      if (!inBounds(sx, sy, width, height)) continue;
-      const i = idx(sx, sy, width);
-      if (isWaterGid(overlayLayer[i])) overlayLayer[i] = 0;
+function markPlannedWaterOccupied(occupancy, width, height, interior, biomeGround) {
+  const { waterClearance } = CONFIG.structureGround;
+  const count = width * height;
+  const wet = new Uint8Array(count);
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (biomeGround[i] === Material.WATER) { wet[i] = 1; continue; }
+      if (!interior.mask[i]) continue;
+      if (patchMaterialAt(x, y) === Material.WATER) wet[i] = 1;
     }
   }
+
+  let reserved = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (occupancy[i]) continue;
+      let near = false;
+      for (let dy = -waterClearance; dy <= waterClearance && !near; dy++) {
+        for (let dx = -waterClearance; dx <= waterClearance && !near; dx++) {
+          if (!inBounds(x + dx, y + dy, width, height)) continue;
+          if (wet[idx(x + dx, y + dy, width)]) near = true;
+        }
+      }
+      if (!near) continue;
+      occupancy[i] = true;
+      reserved++;
+    }
+  }
+
+  return reserved;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3151,7 +3442,7 @@ function markUnreachableOccupied(structureLayer, overlayLayer, occupancy, width,
  * sign and enemy passes fill it exactly as they fill open ground — a compound reads as
  * somewhere with stuff in it, for free.
  */
-function placeWallCompounds(structureLayer, width, height, occupancy, interior) {
+function placeWallCompounds(structureLayer, width, height, occupancy, interior, plan) {
   const { perRoom, size, aspectSkew, spacing } = CONFIG.wallCompounds;
   const count = randInt(perRoom.min, perRoom.max);
   let placed = 0;
@@ -3180,7 +3471,7 @@ function placeWallCompounds(structureLayer, width, height, occupancy, interior) 
       }
       if (!fits) continue;
 
-      stampWallCompound(structureLayer, width, occupancy, ox, oy, cw, ch);
+      stampWallCompound(structureLayer, width, height, occupancy, plan, ox, oy, cw, ch);
       placed++;
       break;
     }
@@ -3198,8 +3489,12 @@ function placeWallCompounds(structureLayer, width, height, occupancy, interior) 
  * neighbours and step handedness, and that answer already exists in the autotiler that
  * draws the map perimeter. So this function's only job is the SHAPE — which cells are wall
  * and which are courtyard — and the art follows.
+ *
+ * It also records the compound's FLOOR on the ground plan, from that same footprint, which is what
+ * makes a courtyard's surface follow its corner cut and its stepped corners instead of being a
+ * rectangle laid under a non-rectangular wall. See `planStructureGround`.
  */
-function stampWallCompound(structureLayer, width, occupancy, ox, oy, cw, ch) {
+function stampWallCompound(structureLayer, width, height, occupancy, plan, ox, oy, cw, ch) {
   const { gapCounts, gapCountWeights, gapLength, cornerClearance,
     cornerCutChance, cornerCut, cornerRounding } = CONFIG.wallCompounds;
 
@@ -3283,13 +3578,17 @@ function stampWallCompound(structureLayer, width, occupancy, ox, oy, cw, ch) {
   //    wall the generator forgot to finish.
   const runs = straightWallRuns(wall, isWall, width);
   const gapCount = weightedPick(gapCounts, gapCountWeights);
+  const gaps = [];
   for (let g = 0; g < gapCount; g++) {
     const length = randInt(gapLength.min, gapLength.max);
     const usable = runs.filter((run) => run.length >= length + cornerClearance * 2);
     if (usable.length === 0) break;
     const run = pick(usable);
     const start = randInt(cornerClearance, run.length - cornerClearance - length);
-    for (let k = 0; k < length; k++) wall.delete(run[start + k]);
+    for (let k = 0; k < length; k++) {
+      wall.delete(run[start + k]);
+      gaps.push(run[start + k]);
+    }
     // One opening per run, so two gaps never merge into a missing side.
     runs.splice(runs.indexOf(run), 1);
   }
@@ -3301,6 +3600,32 @@ function stampWallCompound(structureLayer, width, occupancy, ox, oy, cw, ch) {
   for (let k = 0; k < resolved.length; k += 2) {
     structureLayer[resolved[k]] = resolved[k + 1];
     occupancy[resolved[k]] = true;
+  }
+
+  // 5. The courtyard's surface, from the same footprint — courtyard, wall cells and entrance gaps
+  //    alike. UNDER the wall too, deliberately: the wall art is a 3/4 view and its tile is part
+  //    transparent, so leaving its cell grass would draw a stripe of grass hugging every wall, which
+  //    is exactly the artefact this pass exists to remove. It also makes the floor's outline
+  //    literally the compound's footprint, so a corner cut shows in the ground.
+  const { apron, floorMaterials, floorWeights } = CONFIG.structureGround;
+  const material = adoptFloorMaterial(plan, width, height, bounds, apron)
+    ?? weightedPick(floorMaterials, floorWeights);
+  planStructureGround(plan, width, height, bounds, apron, (x, y) => has(x - ox, y - oy), material, true);
+
+  // The gate mouths are the one part of the floor that is never worn. Everywhere else the floor's
+  // edge is under a wall tile, so a nibble there is a speck of grass at the wall's base; at an
+  // entrance it is the one place the floor's edge is open ground the player walks over, and bare
+  // grass across it is what makes a gap read as a hole in the wall rather than as a way in. The
+  // neighbours go with it, or the floor could still be cut off a tile inside the opening.
+  for (const i of gaps) {
+    const gx = i % width;
+    const gy = (i - gx) / width;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!inBounds(gx + dx, gy + dy, width, height)) continue;
+        plan.wearable[idx(gx + dx, gy + dy, width)] = 0;
+      }
+    }
   }
 }
 
@@ -3367,8 +3692,13 @@ function straightWallRuns(wall, isWall, width) {
  *
  * Returns the cells that want a door, in placement order, so `generateRoom` can decide which
  * ones get an interior wired up.
+ *
+ * A building asks the ground plan only to stay CLEAN — its roof is solid, so it needs no floor of
+ * its own, and the one thing it wants from Layer 2 is that no patch runs under it and out the other
+ * side. The ground in front of a surviving door is laid separately by `planDoorApron`, once
+ * `attachBuildingInteriors` has decided which doors are real.
  */
-function placeBuildings(structureLayer, width, height, occupancy, interior) {
+function placeBuildings(structureLayer, width, height, occupancy, interior, plan) {
   const { perRoom, size, spacing, doorChance } = CONFIG.buildings;
   const count = randInt(perRoom.min, perRoom.max);
   const doorCells = [];
@@ -3429,6 +3759,13 @@ function placeBuildings(structureLayer, width, height, occupancy, interior) {
         }
       }
 
+      // Nothing on the ground under or beside the shell. `planStructureGround` leaves any floor
+      // already planned here alone, so a building stamped in a compound's courtyard stands ON the
+      // yard rather than punching a ring of grass out of it.
+      planStructureGround(plan, width, height,
+        { minX: bx, minY: by, maxX: bx + side - 1, maxY: by + side - 1 },
+        CONFIG.structureGround.apron, () => false, null);
+
       // Reported after the occupancy sweep, which marks the whole footprint including the
       // doorway — nothing else may spawn on a door cell and block the entrance.
       if (doorX >= 0) doorCells.push({ x: doorX, y: by + side - 1 });
@@ -3437,6 +3774,36 @@ function placeBuildings(structureLayer, width, height, occupancy, interior) {
   }
 
   return doorCells;
+}
+
+/**
+ * Lays a patch of ground immediately in front of a building's door — the ground worn by people using
+ * it, and the only floor a building ever gets.
+ *
+ * `doorApron.h` rows directly SOUTH of the door cell, centred on its column, because south is the
+ * only face a door has (see `doorwayRingCells`) and therefore the only side anyone approaches from.
+ * Sized at exactly `groundOverlay.minFeatureSize`, which is why it is never worn — one nibble and the
+ * clean-up would erase the lot.
+ *
+ * The material is adopted where there is floor in reach, so a building standing in a compound's
+ * courtyard simply keeps the yard's surface and this becomes a no-op, rather than laying a second
+ * material inside a yard where there is no room for a grass gap between the two.
+ */
+function planDoorApron(plan, width, height, doorX, doorY) {
+  const { apron, doorApron, floorMaterials, floorWeights } = CONFIG.structureGround;
+  const halfW = Math.floor((doorApron.w - 1) / 2);
+  const bounds = {
+    minX: doorX - halfW,
+    minY: doorY + 1,
+    maxX: doorX - halfW + doorApron.w - 1,
+    maxY: doorY + doorApron.h,
+  };
+  const material = adoptFloorMaterial(plan, width, height, bounds, apron)
+    ?? weightedPick(floorMaterials, floorWeights);
+
+  planStructureGround(plan, width, height, bounds, apron,
+    (x, y) => x >= bounds.minX && x <= bounds.maxX && y >= bounds.minY && y <= bounds.maxY,
+    material);
 }
 
 /**
@@ -3524,7 +3891,7 @@ function placeContainers(interactables, width, height, occupancy, structureLayer
   }
 }
 
-function placeFenceEnclosure(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior) {
+function placeFenceEnclosure(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior, plan) {
   const fenceW = randInt(3, 5);
   const fenceH = randInt(3, 5);
 
@@ -3543,6 +3910,17 @@ function placeFenceEnclosure(interactables, width, height, occupancy, structureL
       }
     }
     if (!fits) continue;
+
+    // The pen's floor, over the WHOLE footprint including the cells the posts stand on — a fence is
+    // an interactable sitting on the ground rather than a tile replacing it, and a 4-6 tile pen whose
+    // floor stopped at the posts would be a 2-tile square, below `groundOverlay.minFeatureSize`. The
+    // apron is the pen's own 1-tile clearance ring, which is already `materialGap` wide.
+    const { fenceApron, floorMaterials, floorWeights } = CONFIG.structureGround;
+    const bounds = { minX: fx, minY: fy, maxX: fx + fenceW, maxY: fy + fenceH };
+    const floorMaterial = adoptFloorMaterial(plan, width, height, bounds, fenceApron)
+      ?? weightedPick(floorMaterials, floorWeights);
+    planStructureGround(plan, width, height, bounds, fenceApron,
+      (x, y) => x >= fx && x <= fx + fenceW && y >= fy && y <= fy + fenceH, floorMaterial);
 
     for (let x = fx; x <= fx + fenceW; x++) {
       for (let y = fy; y <= fy + fenceH; y++) {
@@ -3702,7 +4080,7 @@ function squareDoorwayFlanks(structureLayer, doors, width, height) {
  * Returns true when a door was placed. False means the room had no usable south run left, which
  * is a dead connection and is reported by the caller.
  */
-function placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height, room, neighbor, destId, mapId, idCounter, candidates, used) {
+function placeConnectionDoor(interactables, structureLayer, plan, width, height, room, neighbor, destId, mapId, idCounter, candidates, used) {
   // The neighbour's bearing in this map's tile space. Rooms sit far apart in world tiles, so
   // this routinely lands outside the map — clamped, it just means "as far that way as the arc
   // goes", which is the intent.
@@ -3741,8 +4119,9 @@ function placeConnectionDoor(interactables, structureLayer, overlayLayer, width,
   }
 
   // Water is solid, so a blob lapping over the doorway would make the connection a
-  // dead end while still looking connected.
-  clearWaterAroundDoor(overlayLayer, width, height, door.x, door.y, inwardX, inwardY);
+  // dead end while still looking connected. Recorded on the ground plan rather than scrubbed out of
+  // the layer, which does not exist yet — see `planDryCorridor`.
+  planDryCorridor(plan, width, height, door.x, door.y, inwardX, inwardY);
 
   // No flanking wall is added. It made sense when the ring was three courses deep and clearing
   // the door left a ragged mouth; on a one-course ring the door already sits IN the wall, so a
@@ -3791,9 +4170,13 @@ function placeConnectionDoor(interactables, structureLayer, overlayLayer, width,
  * building's solid roof fill, so the player smashes it and walks into a wall. Those cells are
  * therefore SEALED with the south wall run piece rather than left as a hole.
  *
+ * It is also where a door's ground apron is laid, since this is the pass that knows which doors are
+ * real — worn ground in front of a sealed-up stretch of wall would advertise an entrance that is not
+ * there.
+ *
  * Returns the specs for the rooms that now need generating.
  */
-function attachBuildingInteriors(interactables, structureLayer, width, doorCells, mapId, roomIdx, difficulty, name, idCounter, budget) {
+function attachBuildingInteriors(interactables, structureLayer, width, height, plan, doorCells, mapId, roomIdx, difficulty, name, idCounter, budget) {
   const specs = [];
 
   for (const cell of doorCells) {
@@ -3803,6 +4186,7 @@ function attachBuildingInteriors(interactables, structureLayer, width, doorCells
       continue;
     }
     budget.remaining--;
+    if (rng() < CONFIG.structureGround.doorApronChance) planDoorApron(plan, width, height, cell.x, cell.y);
 
     const destId = childMapId(mapId, specs.length);
     interactables.push({
@@ -4315,6 +4699,8 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   const occupancy = new Array(width * height).fill(false);
   const interactables = [];
   const idCounter = [1];
+  // What the structural passes below want from Layer 2. Layer 2 is built from it, after them.
+  const plan = createGroundPlan(width, height);
 
   // 1. Layer 1 — grass base fill + perimeter wall ring on Layer 5.
   generateBaseAndPerimeter(baseLayer, structureLayer, width, height);
@@ -4324,8 +4710,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   // since an open door would let the outside flood-fill leak into the room.
   const interior = computeInterior(structureLayer, width, height);
 
-  // 2. Layer 2 — dirt / gravel / water blobs and paths.
-  // The world biome's ground, where it falls in this chunk's footprint: lakes and rivers anywhere,
+  // 2. The world biome's ground, where it falls in this chunk's footprint: lakes and rivers anywhere,
   // the outside ground's dirt and gravel in the grass margin only — so the view past the wall
   // continues the world, and the world map shows no ring of bare grass around a chunk. Never where
   // `ground-base` is empty.
@@ -4340,23 +4725,18 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     }
   }
 
-  const overlay = generateGroundOverlay(overlayLayer, width, height, interior, biomeGround);
-  console.log(`  ${mapId}: overlay — ${overlay.cells} cells, ${overlay.erased} erased (undersized), `
-    + `${overlay.separated} erased (material gap), ${overlay.thinned} erased (too thin), `
-    + `${overlay.hardEdge} single-side fallback, ${overlay.ambiguousDiagonals} ambiguous diagonals, `
-    + `${overlay.fords} fords`);
-
   // Walls are occupied ground for placement purposes.
   for (let i = 0; i < width * height; i++) {
     if (structureLayer[i] !== 0) occupancy[i] = true;
   }
 
-  // Water blocks movement, so treat it as occupied too — nothing may be placed in
-  // it, or it would be unreachable.
-  const waterCells = markWaterOccupied(overlayLayer, occupancy);
-  console.log(`  ${mapId}: ${waterCells} impassable water cells`);
+  // 3. The water the structural passes have to keep out of. A pre-image, because Layer 2 is now
+  // built AFTER them — see `markPlannedWaterOccupied` for why that inversion is necessary and what
+  // it costs.
+  const plannedWater = markPlannedWaterOccupied(occupancy, width, height, interior, biomeGround);
+  console.log(`  ${mapId}: ${plannedWater} cells reserved around planned water`);
 
-  // 3. Connection doors (interactables, punched through the ring's NORTH arc only — a door needs
+  // 4. Connection doors (interactables, punched through the ring's NORTH arc only — a door needs
   // floor below it, see `doorwayRingCells`).
   //
   // Candidates are enumerated ONCE, before any door is punched. Punching clears ring cells, so
@@ -4369,7 +4749,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     const neighborIdx = a === roomIdx ? b : a;
     const neighbor = allRooms[neighborIdx];
     const destId = overworldMapId(neighborIdx);
-    const ok = placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height,
+    const ok = placeConnectionDoor(interactables, structureLayer, plan, width, height,
       roomConfig, neighbor, destId, mapId, idCounter, doorArc, placedDoors);
     if (!ok) {
       // `findConnections` caps every chunk at its `doorCapacity`, so this is a bug, not bad luck —
@@ -4393,39 +4773,61 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     }
   }
 
-  // 4. Walled compounds. First of the structural passes, since they are the largest thing
+  // 5. Walled compounds. First of the structural passes, since they are the largest thing
   // placed and the least able to find a gap once the room is busy — a compound is several
   // times a building's footprint, so going second left most rooms with one or none.
-  const compoundCount = placeWallCompounds(structureLayer, width, height, occupancy, interior);
+  const compoundCount = placeWallCompounds(structureLayer, width, height, occupancy, interior, plan);
   console.log(`  ${mapId}: ${compoundCount} wall compounds`);
 
-  // 5. Buildings. After the compounds and before containers: still structural, but small
+  // 6. Buildings. After the compounds and before containers: still structural, but small
   // enough to find a spot in what is left — including inside a compound's courtyard, which
   // is what turns one into a walled yard rather than an empty lot.
-  const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior);
+  const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior, plan);
 
-  // 5b. Interiors behind those doors. Runs here, immediately after the buildings, because a
+  // 6b. Interiors behind those doors. Runs here, immediately after the buildings, because a
   // sealed-up door cell has to go back to being wall BEFORE `resolveWallGids` and the
   // reachability sweep read the final structure layer.
-  const interiorSpecs = attachBuildingInteriors(interactables, structureLayer, width,
+  const interiorSpecs = attachBuildingInteriors(interactables, structureLayer, width, height, plan,
     buildingDoorCells, mapId, roomIdx, difficulty, name, idCounter, interiorBudget);
   console.log(`  ${mapId}: ${buildingDoorCells.length} building doors — ${interiorSpecs.length} lead to interiors, `
     + `${buildingDoorCells.length - interiorSpecs.length} sealed`);
 
-  // 6. Seal off any floor the player cannot reach, so nothing below is placed there.
+  // 7. Fence enclosures. Last of the structural passes, and the last thing to write to the ground
+  // plan — a pen is the only one small enough to pitch inside a compound's courtyard AND outside
+  // every wall, so it is also the one most likely to want to adopt a surface rather than lay one.
+  const fenceCount = randInt(CONFIG.interactables.fenceEnclosures.min, CONFIG.interactables.fenceEnclosures.max);
+  for (let f = 0; f < fenceCount; f++) {
+    placeFenceEnclosure(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior, plan);
+  }
+
+  // 8. Layer 2 — dirt / gravel / water blobs and paths, LAST of the ground passes.
+  //
+  // It used to be step 2, which was the whole bug: the patches were finished and resolved to gids
+  // before a single wall existed, so a blob ran straight through a compound and out the far side,
+  // and a courtyard's surface was whatever noise happened to fall there. Now every structure has
+  // already said what it wants of the ground (`plan`), so the free-form paint is clipped out of the
+  // town and each enclosure is surfaced from its own footprint.
+  const overlay = generateGroundOverlay(overlayLayer, width, height, interior, biomeGround, plan);
+  console.log(`  ${mapId}: overlay — ${overlay.cells} cells, ${overlay.floored} structure floor, `
+    + `${overlay.clipped} clipped by structures, ${overlay.worn} worn, ${overlay.erased} erased (undersized), `
+    + `${overlay.separated} erased (material gap), ${overlay.thinned} erased (too thin), `
+    + `${overlay.hardEdge} single-side fallback, ${overlay.ambiguousDiagonals} ambiguous diagonals, `
+    + `${overlay.fords} fords`);
+
+  // 9. Water blocks movement, so treat the FINISHED water as occupied — nothing below may be placed
+  // in it, or it would be unreachable. The pre-image at step 3 covered the structural passes; this is
+  // the real thing, and it is what the containers, signs, spawn point and boss are held to.
+  const waterCells = markWaterOccupied(overlayLayer, occupancy);
+  console.log(`  ${mapId}: ${waterCells} impassable water cells`);
+
+  // 10. Seal off any floor the player cannot reach, so nothing below is placed there.
   const strandedCells = markUnreachableOccupied(structureLayer, overlayLayer, occupancy, width, height, interior);
   if (strandedCells > 0) console.log(`  ${mapId}: ${strandedCells} unreachable floor cells sealed`);
 
-  // 7. Fence enclosures
-  const fenceCount = randInt(CONFIG.interactables.fenceEnclosures.min, CONFIG.interactables.fenceEnclosures.max);
-  for (let f = 0; f < fenceCount; f++) {
-    placeFenceEnclosure(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior);
-  }
-
-  // 8. Containers
+  // 11. Containers
   placeContainers(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior);
 
-  // 9. Signs
+  // 12. Signs
   const signCount = randInt(CONFIG.interactables.signsPerRoom.min, CONFIG.interactables.signsPerRoom.max);
   for (let s = 0; s < signCount; s++) {
     for (let attempt = 0; attempt < 20; attempt++) {
@@ -4444,21 +4846,21 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     }
   }
 
-  // 10. Perimeter wall art. Last of the structure passes: the piece each ring cell
+  // 13. Perimeter wall art. Last of the structure passes: the piece each ring cell
   // needs depends on the final shape, after doors are punched and gaps sealed.
   const unresolvedWalls = resolveWallGids(structureLayer, interior, width, height);
   if (unresolvedWalls > 0) {
     console.log(`  ${mapId}: ${unresolvedWalls} wall cells with no drawable piece`);
   }
 
-  // 10b. Squares up each doorway's neighbours. After the autotiler, which treats the punched cell
+  // 13b. Squares up each doorway's neighbours. After the autotiler, which treats the punched cell
   // as a place the run stops and caps it — see `squareDoorwayFlanks`.
   squareDoorwayFlanks(structureLayer, placedDoors, width, height);
 
-  // 11. Layer 3 — cosmetic decor.
+  // 14. Layer 3 — cosmetic decor.
   // generateDecor(decorLayer, width, height, structureLayer, occupancy, interior); // disabled: rocks/pebbles look bad
 
-  // 12. Spawn point. Must be dry land AND unoccupied — water is solid, so spawning in
+  // 15. Spawn point. Must be dry land AND unoccupied — water is solid, so spawning in
   // it would wedge the player inside a collider on a fresh game.
   const isValidSpawn = (x, y) =>
     isPlayable(x, y, width, height, structureLayer)

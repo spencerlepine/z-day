@@ -322,7 +322,7 @@ async function bootGame() {
   (window as unknown as { __enemySystem: EnemySystem }).__enemySystem = enemySystem;
   (window as unknown as { __animationSystem: AnimationSystem }).__animationSystem = animationSystem;
 
-  const dogSystem = new DogSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, enemySystem, input);
+  const dogSystem = new DogSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, entityLayer, enemySystem, input);
   // Ambient rodents: decoration only. Deliberately given no reference to the player,
   // combat, or collision registration beyond the read-only queries it needs — see
   // RodentSystem's docblock.
@@ -339,13 +339,8 @@ async function bootGame() {
     playerSystem.init(renderer.stage, entityLayer),
   ]);
 
-  if (chunk) {
-    enemySystem.spawnForChunk(chunk);
-    dogSystem.spawnForChunk(chunk);
-    rodentSystem.spawnForChunk(chunk);
-  }
-
   playerSystem.setEnemySystem(enemySystem);
+  playerSystem.setDogSystem(dogSystem);
   dogSystem.setPlayerSystem(playerSystem);
 
   progress.begin(BootPhase.WIRING);
@@ -381,6 +376,16 @@ async function bootGame() {
   collisionWorld.registerColliderProvider('placedObjects', () => placingSystem.getColliders());
   if (chunk) collisionWorld.setActiveChunk(chunk);
 
+  // Actors spawn only once the collision world knows the chunk and the interactables exist:
+  // every spawn clearance test reads both, and before this point there was no geometry at
+  // all, so a dog could land inside a wall or a crate on boot.
+  if (chunk) {
+    collisionWorld.refresh();
+    enemySystem.spawnForChunk(chunk);
+    dogSystem.spawnForChunk(chunk);
+    rodentSystem.spawnForChunk(chunk);
+  }
+
   placingSystem.setEnemySystem(enemySystem);
 
   const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, itemSystem, mapSystem, collisionWorld, () => {
@@ -408,6 +413,7 @@ async function bootGame() {
   effectAssetsReady.push(bloodSystem.init());
   throwableSystem.setInteractableSystem(interactableSystem);
   throwableSystem.setCamera(camera);
+  throwableSystem.setDogSystem(dogSystem);
   // Lets a blast cook off placed fuel cans, which chain into further blasts.
   throwableSystem.setPlacingSystem(placingSystem);
   placingSystem.setThrowableSystem(throwableSystem);

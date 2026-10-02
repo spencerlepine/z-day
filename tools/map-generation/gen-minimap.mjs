@@ -20,6 +20,11 @@
  *                                                   separate `interiors` list that
  *                                                   is never composited into the
  *                                                   world image or the debug PNG.
+ *                                                   Also a `terrain` raster: the world
+ *                                                   biome (grass, patches, lakes, rivers,
+ *                                                   trees) over the WHOLE world, gaps
+ *                                                   between chunks included, replayed
+ *                                                   from the generator's own plan.
  *   ../../src/assets/maps/world-minimap.debug.png — scaled composite image, for
  *                                                   eyeballing only; not shipped to
  *                                                   the runtime.
@@ -29,6 +34,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { PNG } from 'pngjs';
+import { biomeTerrain, planWorld } from './generate-maps.mjs';
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -65,6 +71,13 @@ const OUT_PNG = join(MAPS_DIR, 'world-minimap.debug.png');
 /** Every gid of `BLOCKED_TILE_OBJECT`, found by the sheet's own `objects` declaration. */
 const blockedGids = new Set();
 
+/**
+ * Object-sheet tiles that declare a `minimapColor` (`#rrggbb`), drawn that solid colour instead of
+ * their art's average. For art whose average lands on the ground's own colour: a tree averages
+ * to within a few shades of grass, so a forest drew as nothing at one pixel per tile.
+ */
+const minimapColorOverrides = new Map();
+
 function loadTilesetRegistry() {
   const registryPath = join(GROUND_DIR, 'tilesets.json');
   const registry = JSON.parse(readFileSync(registryPath, 'utf-8'));
@@ -86,6 +99,11 @@ function loadTilesetRegistry() {
         rows: sheet.size.y,
         firstgid: sheet.firstgid,
       });
+      for (const object of Object.values(sheet.objects)) {
+        for (const tile of Object.values(object.tiles)) {
+          if (tile.minimapColor) minimapColorOverrides.set(tile.gid, tile.minimapColor);
+        }
+      }
       const blockedObject = sheet.name === BLOCKED_TILE_OBJECT.sheet && sheet.objects[BLOCKED_TILE_OBJECT.object];
       if (blockedObject) {
         for (const tile of Object.values(blockedObject.tiles)) blockedGids.add(tile.gid);
@@ -140,6 +158,11 @@ function findTilesetForGid(gid) {
  */
 function getTileAverageColor(gid) {
   if (gid <= 0) return null;
+  const override = minimapColorOverrides.get(gid);
+  if (override) {
+    const [r, g, b] = [1, 3, 5].map((o) => parseInt(override.slice(o, o + 2), 16));
+    return { r, g, b, a: 255 };
+  }
 
   const ts = findTilesetForGid(gid);
   if (!ts) return null;
@@ -207,7 +230,8 @@ function loadAllMaps() {
 // ---------------------------------------------------------------------------
 
 /**
- * Encodes one map at `TILES_PER_PIXEL`: its composited `pixels` string and its `blocked` runs.
+ * Encodes one map at `TILES_PER_PIXEL`: its composited `pixels` string and its `blocked` and
+ * `background` runs.
  * Shared by world chunks and interiors, which differ only in where they are placed.
  */
 function encodeMap(map, getCachedColor) {
@@ -282,7 +306,13 @@ function encodeMap(map, getCachedColor) {
     }
   }
 
-  return { roomW, roomH, pixels, blocked: encodeBlockedRuns(map, roomW, roomH) };
+  return {
+    roomW,
+    roomH,
+    pixels,
+    blocked: encodeBlockedRuns(map, roomW, roomH),
+    background: encodeBackgroundRuns(map, roomW, roomH),
+  };
 }
 
 /**
@@ -294,23 +324,43 @@ function encodeMap(map, getCachedColor) {
 function encodeBlockedRuns(map, roomW, roomH) {
   const structures = map.layers.find((l) => l.name === 'structures');
   if (!structures) return [];
-  const isBlockedTile = (tx, ty) => blockedGids.has(structures.data[ty * map.width + tx]);
+  return encodeRuns(map, roomW, roomH, (tx, ty) => blockedGids.has(structures.data[ty * map.width + tx]));
+}
 
+/**
+ * The pixels that are bare `ground-base` grass and nothing else, as runs `[x, y, w]`. A chunk's
+ * grass margin reaches well past its wall ring, so on the world image it lands on neighbouring
+ * chunks; the world composite paints every chunk's background first and everything else after,
+ * so one chunk's margin can never cover another's terrain, walls or buildings. Same all-tiles
+ * rule as `blocked`: a pixel that covers any real content is not background.
+ */
+function encodeBackgroundRuns(map, roomW, roomH) {
+  const base = map.layers.find((l) => l.name === 'ground-base');
+  if (!base) return [];
+  const upper = map.layers.filter((l) => l !== base);
+  return encodeRuns(map, roomW, roomH, (tx, ty) => {
+    const i = ty * map.width + tx;
+    return base.data[i] > 0 && upper.every((l) => !(l.data[i] > 0));
+  });
+}
+
+/** Horizontal runs `[x, y, w]` of output pixels whose every covered tile satisfies `isTileInRun`. */
+function encodeRuns(map, roomW, roomH, isTileInRun) {
   const runs = [];
   for (let oy = 0; oy < roomH; oy++) {
     let runStart = -1;
     for (let ox = 0; ox <= roomW; ox++) {
-      let blocked = ox < roomW;
-      for (let dy = 0; blocked && dy < TILES_PER_PIXEL; dy++) {
-        for (let dx = 0; blocked && dx < TILES_PER_PIXEL; dx++) {
+      let inRun = ox < roomW;
+      for (let dy = 0; inRun && dy < TILES_PER_PIXEL; dy++) {
+        for (let dx = 0; inRun && dx < TILES_PER_PIXEL; dx++) {
           const tx = ox * TILES_PER_PIXEL + dx;
           const ty = oy * TILES_PER_PIXEL + dy;
           if (tx >= map.width || ty >= map.height) continue;
-          blocked = isBlockedTile(tx, ty);
+          inRun = isTileInRun(tx, ty);
         }
       }
-      if (blocked && runStart < 0) runStart = ox;
-      if (!blocked && runStart >= 0) {
+      if (inRun && runStart < 0) runStart = ox;
+      if (!inRun && runStart >= 0) {
         runs.push([runStart, oy, ox - runStart]);
         runStart = -1;
       }
@@ -351,6 +401,47 @@ function overworldEntrance(roomId, chunkMaps, chunkRooms) {
   };
 }
 
+/**
+ * The terrain's hex pixels as a palette and run-length list: `runs` is flat pairs of
+ * `[paletteIndex, length]` in row-major order. Gap terrain is a handful of flat colours (a material
+ * centre tile, a tree) in long runs, so this is a small fraction of the per-room hex encoding —
+ * which, at the whole world's size, would be most of the manifest.
+ */
+function encodeTerrainRuns(pixels) {
+  const palette = [];
+  const paletteIndex = new Map();
+  const runs = [];
+  for (let i = 0; i < pixels.length; i += 6) {
+    const hex = pixels.slice(i, i + 6);
+    if (!paletteIndex.has(hex)) {
+      paletteIndex.set(hex, palette.length);
+      palette.push(hex);
+    }
+    const index = paletteIndex.get(hex);
+    if (runs.length > 0 && runs[runs.length - 2] === index) runs[runs.length - 1]++;
+    else runs.push(index, 1);
+  }
+  return { palette, runs };
+}
+
+/** A room's pixels as `[r, g, b] | null` per pixel, plus which of them are background. */
+function decodeForDebug(room) {
+  const { w, h } = room.rect;
+  const colors = new Array(w * h).fill(null);
+  let strIdx = 0;
+  for (let i = 0; i < w * h && strIdx < room.pixels.length; i++) {
+    if (room.pixels[strIdx] === '.') {
+      strIdx += 1;
+      continue;
+    }
+    colors[i] = [0, 2, 4].map((o) => parseInt(room.pixels.slice(strIdx + o, strIdx + o + 2), 16));
+    strIdx += 6;
+  }
+  const isBackground = new Array(w * h).fill(false);
+  for (const [x, y, runW] of room.background) isBackground.fill(true, y * w + x, y * w + x + runW);
+  return { colors, isBackground };
+}
+
 function generateMinimap() {
   const { world: maps, interiors } = loadAllMaps();
   if (maps.length === 0) {
@@ -358,8 +449,13 @@ function generateMinimap() {
     process.exit(1);
   }
 
-  // Compute world bounds in tiles
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  // The biome terrain under the whole world. Replayed, not read from disk: `planWorld` is a pure
+  // function of the seed, so it hands back the exact plan `generate-maps.mjs` built these maps from.
+  const terrainMap = biomeTerrain(planWorld().biome);
+
+  // Compute world bounds in tiles — the terrain's rim reaches past the outermost chunks.
+  let minX = terrainMap.x, minY = terrainMap.y;
+  let maxX = terrainMap.x + terrainMap.width, maxY = terrainMap.y + terrainMap.height;
   for (const map of maps) {
     const pos = map.globalPosistion || { x: 0, y: 0 };
     minX = Math.min(minX, pos.x);
@@ -380,6 +476,7 @@ function generateMinimap() {
     imageHeight: imgHeight,
     tilesPerPixel: TILES_PER_PIXEL,
     worldOrigin: { x: minX, y: minY },
+    terrain: null,
     rooms: [],
     // Same entry shape as `rooms`, but off the world image: `rect` is at 0,0 and the pin is the
     // room's own centre. Nothing that composites the world reads this list. Each also carries an
@@ -397,11 +494,22 @@ function generateMinimap() {
     return color;
   }
 
+  const terrain = encodeMap(terrainMap, getCachedColor);
+  manifest.terrain = {
+    rect: {
+      x: Math.floor((terrainMap.x - minX) / TILES_PER_PIXEL),
+      y: Math.floor((terrainMap.y - minY) / TILES_PER_PIXEL),
+      w: terrain.roomW,
+      h: terrain.roomH,
+    },
+    ...encodeTerrainRuns(terrain.pixels),
+  };
+
   for (const map of maps) {
     const pos = map.globalPosistion || { x: 0, y: 0 };
     const offsetX = pos.x - minX;
     const offsetY = pos.y - minY;
-    const { roomW, roomH, pixels, blocked } = encodeMap(map, getCachedColor);
+    const { roomW, roomH, pixels, blocked, background } = encodeMap(map, getCachedColor);
 
     // Compute pin position (center of room in output pixel coords)
     const pinPx = Math.floor((offsetX + map.width / 2) / TILES_PER_PIXEL);
@@ -420,11 +528,12 @@ function generateMinimap() {
       rect: { x: rectX, y: rectY, w: roomW, h: roomH },
       pixels,
       blocked,
+      background,
     });
   }
 
   for (const map of interiors) {
-    const { roomW, roomH, pixels, blocked } = encodeMap(map, getCachedColor);
+    const { roomW, roomH, pixels, blocked, background } = encodeMap(map, getCachedColor);
     manifest.interiors.push({
       mapId: map.id,
       name: map.name || map.id,
@@ -434,6 +543,7 @@ function generateMinimap() {
       rect: { x: 0, y: 0, w: roomW, h: roomH },
       pixels,
       blocked,
+      background,
       entrance: overworldEntrance(map.id, maps, manifest.rooms),
     });
   }
@@ -441,36 +551,44 @@ function generateMinimap() {
   // Write manifest
   writeFileSync(OUT_JSON, JSON.stringify(manifest));
 
-  // Write debug PNG (scaled up for easier visual inspection)
+  // Write debug PNG (scaled up for easier visual inspection). Composited in the same order as the
+  // runtime world image (`drawWorldImage` in MapData.ts): the biome terrain, then every room's
+  // background grass, then every room's content over it.
   const pngW = manifest.imageWidth * DEBUG_PNG_SCALE;
   const pngH = manifest.imageHeight * DEBUG_PNG_SCALE;
   const debugPng = new PNG({ width: pngW, height: pngH });
   debugPng.data.fill(0);
-  for (const room of manifest.rooms) {
-    const { rect, pixels } = room;
-    let pixelIdx = 0;
-    let strIdx = 0;
-    while (strIdx < pixels.length && pixelIdx < rect.w * rect.h) {
-      const tileX = rect.x + (pixelIdx % rect.w);
-      const tileY = rect.y + Math.floor(pixelIdx / rect.w);
-      if (pixels[strIdx] === '.') {
-        strIdx += 1;
-      } else {
-        const r = parseInt(pixels.slice(strIdx, strIdx + 2), 16);
-        const g = parseInt(pixels.slice(strIdx + 2, strIdx + 4), 16);
-        const b = parseInt(pixels.slice(strIdx + 4, strIdx + 6), 16);
+  const { rect: terrainRect, palette, runs } = manifest.terrain;
+  for (let r = 0, pixel = 0; r < runs.length; r += 2) {
+    const color = [0, 2, 4].map((o) => parseInt(palette[runs[r]].slice(o, o + 2), 16));
+    for (let n = 0; n < runs[r + 1]; n++, pixel++) {
+      const tileX = terrainRect.x + (pixel % terrainRect.w);
+      const tileY = terrainRect.y + Math.floor(pixel / terrainRect.w);
+      for (let sy = 0; sy < DEBUG_PNG_SCALE; sy++) {
+        for (let sx = 0; sx < DEBUG_PNG_SCALE; sx++) {
+          const idx = ((tileY * DEBUG_PNG_SCALE + sy) * pngW + (tileX * DEBUG_PNG_SCALE + sx)) * 4;
+          debugPng.data.set([...color, 255], idx);
+        }
+      }
+    }
+  }
+  const decoded = manifest.rooms.map((room) => ({ room, ...decodeForDebug(room) }));
+  for (const paintBackground of [true, false]) {
+    for (const { room, colors, isBackground } of decoded) {
+      for (let i = 0; i < colors.length; i++) {
+        if (!colors[i] || isBackground[i] !== paintBackground) continue;
+        const tileX = room.rect.x + (i % room.rect.w);
+        const tileY = room.rect.y + Math.floor(i / room.rect.w);
         for (let sy = 0; sy < DEBUG_PNG_SCALE; sy++) {
           for (let sx = 0; sx < DEBUG_PNG_SCALE; sx++) {
             const idx = ((tileY * DEBUG_PNG_SCALE + sy) * pngW + (tileX * DEBUG_PNG_SCALE + sx)) * 4;
-            debugPng.data[idx] = r;
-            debugPng.data[idx + 1] = g;
-            debugPng.data[idx + 2] = b;
+            debugPng.data[idx] = colors[i][0];
+            debugPng.data[idx + 1] = colors[i][1];
+            debugPng.data[idx + 2] = colors[i][2];
             debugPng.data[idx + 3] = 255;
           }
         }
-        strIdx += 6;
       }
-      pixelIdx++;
     }
   }
   writeFileSync(OUT_PNG, PNG.sync.write(debugPng));

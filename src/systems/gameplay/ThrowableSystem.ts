@@ -34,6 +34,7 @@ import { MapSystem } from '../world/MapSystem';
 // Type-only: only the type is needed, so the throwable path doesn't pull in PlacingSystem
 // and the DOM modules behind it.
 import type { PlacingSystem } from './PlacingSystem';
+import type { DogSystem } from '../actors/DogSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
 
@@ -211,6 +212,7 @@ export class ThrowableSystem {
   private dustSystem: DustSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
   private placingSystem: PlacingSystem | null = null;
+  private dogSystem: DogSystem | null = null;
   private camera: Camera | null = null;
   private nextId = 0;
   private explosionLoaded = false;
@@ -243,6 +245,11 @@ export class ThrowableSystem {
   /** Needed so blasts can cook off placed fuel containers. */
   setPlacingSystem(placingSystem: PlacingSystem) {
     this.placingSystem = placingSystem;
+  }
+
+  /** Blasts and burning ground hurt dogs; nothing else the player throws or fires does. */
+  setDogSystem(dogSystem: DogSystem) {
+    this.dogSystem = dogSystem;
   }
 
   setCamera(camera: Camera) {
@@ -711,6 +718,9 @@ export class ThrowableSystem {
       if (e.debuff) applyDebuff(player, e.debuff);
     }
 
+    // Dogs are hurt by blasts and fire alone — never by the player's guns or melee.
+    this.dogSystem?.damageDogsInRadius(e.x, e.y, e.blastRadius, e.damage);
+
     if (e.isExplosive && this.interactableSystem) {
       this.interactableSystem.applyExplosionDamage(e.x, e.y, e.blastRadius, e.damage);
     }
@@ -805,6 +815,9 @@ export class ThrowableSystem {
       // once they step out of the radius.
       if (e.debuff) applyDebuff(player, e.debuff);
     }
+
+    // Each tick re-arms the dog's regen delay, so a dog standing in the fire can't out-heal it.
+    this.dogSystem?.damageDogsInRadius(e.x, e.y, e.burnRadius, e.damage);
 
     // Fire sets fuel off too. Only the first tick can find a can — the sweep consumes it —
     // so a burning molotov doesn't detonate the same can once per tick.

@@ -61,6 +61,7 @@ import { gameStore } from '../../state/gameStore';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { DustSystem } from '../feedback/DustSystem';
 import { EnemySystem } from './EnemySystem';
+import type { DogSystem } from './DogSystem';
 import { hitStop } from '../feedback/HitStop';
 import { refreshPlayerStarving, updatePlayerBuffs } from './PlayerBuffs';
 import { SoundSystem } from '../audio/SoundSystem';
@@ -112,6 +113,7 @@ export class PlayerSystem {
   private isAttacking = false;
   private soundSystem: SoundSystem;
   private enemySystem: EnemySystem | null = null;
+  private dogSystem: DogSystem | null = null;
   private dustSystem: DustSystem | null = null;
   private walkSoundTimer = 0;
   /**
@@ -192,9 +194,14 @@ export class PlayerSystem {
     this.soundSystem = soundSystem;
   }
 
-  /** Enemies are colliders for the roll only — see `enemyColliders`. */
+  /** Enemies are colliders for the roll only — see `bodyColliders`. */
   setEnemySystem(system: EnemySystem) {
     this.enemySystem = system;
+  }
+
+  /** Dogs are solid to the player — see `bodyColliders`. */
+  setDogSystem(system: DogSystem) {
+    this.dogSystem = system;
   }
 
   /** Optional — used only to kick up a dust puff where a roll starts. */
@@ -455,10 +462,9 @@ export class PlayerSystem {
       height: player.hitboxH,
     };
 
-    // Enemies block the roll but not a walk, so they are the one obstacle passed in per
+    // Other actors' bodies depend on what the player is doing, so they are passed in per
     // mover rather than read from CollisionWorld's shared list.
-    const rollOnly = this.rolling ? this.enemyColliders() : undefined;
-    const resolved = this.collisionWorld.resolve(playerBox, velocity, this.tileColliderBuf, rollOnly);
+    const resolved = this.collisionWorld.resolve(playerBox, velocity, this.tileColliderBuf, this.bodyColliders());
 
     if (resolved.x !== 0 || resolved.y !== 0) {
       player.setPosition(player.x + resolved.x, player.y + resolved.y);
@@ -649,15 +655,23 @@ export class PlayerSystem {
     }
   }
 
-  /** Enemy AABBs, used as roll-only obstacles so the player can't roll through one. */
-  private enemyColliders(): AABB[] {
-    if (!this.enemySystem) return [];
-    return this.enemySystem.getEnemies().map((e) => ({
-      x: e.x,
-      y: e.y,
-      width: e.hitboxW,
-      height: e.hitboxH,
-    }));
+  /**
+   * The actor bodies the player can't pass through this frame. Dogs and a boss always block —
+   * each also treats the player as solid, so neither side walks through the other. Ordinary
+   * enemies block the roll only: a walk passes through a horde, or a crowd could pin the
+   * player in place, but rolling through one would be a free escape.
+   */
+  private bodyColliders(): AABB[] {
+    const bodies: AABB[] = [];
+    if (this.dogSystem) {
+      for (const dog of this.dogSystem.getDogs()) bodies.push(dog.bounds);
+    }
+    if (this.enemySystem) {
+      for (const e of this.enemySystem.getEnemies()) {
+        if (this.rolling || e.typeDef.boss) bodies.push(e.bounds);
+      }
+    }
+    return bodies;
   }
 
   private logDebugMovement(isMoving: boolean) {

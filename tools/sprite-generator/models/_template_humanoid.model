@@ -1,0 +1,152 @@
+# TEMPLATE: generic chibi humanoid. Copy to models/<name>.model and change it.
+# It is a working starting point (it builds), not a finished character:
+# swap materials, add gear (helmet, backpack, lab coat...), restyle the animations.
+#
+# Units: metres. +x = facing direction, +y = character's LEFT, +z = up.
+# Chibi proportions (head about 1/4 of the height) so faces read at 24 px.
+
+name: _template_humanoid
+description: Neutral mannequin in olive drab shirt, khaki trousers and boots.
+palette: apocalypse
+frame: [24, 24]
+
+camera:
+  elevation: 35         # keep 35 so every character shares the game's camera
+  scale: auto           # run `preview`, then pin the printed scale + anchor here
+  anchor: auto
+  fit: [idle, walk, run, attack, death]   # auto scale makes room for every pose
+
+materials:
+  skin:   {ramp: skin_tan}
+  hair:   {ramp: hair_brown}
+  shirt:  {ramp: olive_drab}
+  pants:  {ramp: khaki}
+  boots:  {ramp: worn_black}
+  eye:    {color: nose, priority: 4}
+
+groups:
+  body:   {k: 0.05}
+  head:   {k: 0.02,  join: 0.03}
+  limb:   {k: 0.0,   join: 0.03}
+  detail: {k: 0.0,   join: 0.0}
+
+bones:
+  - {name: root,    pivot: [0, 0, 0]}
+  - {name: pelvis,  parent: root,   pivot: [0, 0, 0.50]}
+  - {name: chest,   parent: pelvis, pivot: [0, 0, 0.60]}
+  - {name: head,    parent: chest,  pivot: [0, 0, 0.90]}
+  - {name: arm,     parent: chest,  pivot: [0, 0.17, 0.86], mirror: true}   # shoulder
+  - {name: forearm, parent: arm,    pivot: [0, 0.18, 0.66], mirror: true}   # elbow
+  - {name: leg,     parent: pelvis, pivot: [0, 0.08, 0.50], mirror: true}   # hip
+  - {name: shin,    parent: leg,    pivot: [0, 0.085, 0.27], mirror: true}  # knee
+
+parts:
+  - {name: hips,  bone: pelvis, group: body, mat: pants,
+     ellipsoid: {c: [0, 0, 0.53], r: [0.11, 0.15, 0.09]}}
+  - {name: torso, bone: chest, group: body, mat: shirt,
+     regions: [{where: "z < 0.6", mat: pants}],
+     ellipsoid: {c: [0, 0, 0.75], r: [0.12, 0.17, 0.18]}}
+  - {name: neck,  bone: chest, group: body, mat: skin,
+     cone: {a: [0, 0, 0.86], b: [0, 0, 0.94], r1: 0.05, r2: 0.05}}
+  - name: skull
+    bone: head
+    group: head
+    mat: skin
+    regions:
+      - {where: "(z > 1.09) | ((x < -0.02) & (z > 0.98))", mat: hair}
+    ellipsoid: {c: [0.0, 0, 1.06], r: [0.14, 0.14, 0.15]}
+  - {name: nose, bone: head, group: head, mat: skin,
+     ellipsoid: {c: [0.14, 0, 1.03], r: [0.025, 0.02, 0.025]}}
+  - {name: eye, bone: head, mirror: true, group: detail, mat: eye,
+     ellipsoid: {c: [0.125, 0.05, 1.07], r: [0.02, 0.018, 0.025]}}
+
+  - {name: upper_arm, bone: arm, mirror: true, group: limb, mat: shirt, far_shade: true,
+     cone: {a: [0, 0.17, 0.85], b: [0, 0.185, 0.66], r1: 0.05, r2: 0.042}}
+  - {name: lower_arm, bone: forearm, mirror: true, group: limb, mat: skin, far_shade: true,
+     cone: {a: [0, 0.185, 0.66], b: [0.02, 0.185, 0.49], r1: 0.042, r2: 0.036}}
+  - {name: hand, bone: forearm, mirror: true, group: limb, mat: skin, far_shade: true,
+     ellipsoid: {c: [0.025, 0.185, 0.45], r: [0.045, 0.04, 0.05]}}
+
+  - {name: thigh, bone: leg, mirror: true, group: limb, mat: pants, far_shade: true,
+     cone: {a: [0, 0.08, 0.48], b: [0, 0.085, 0.27], r1: 0.07, r2: 0.056}}
+  - {name: calf, bone: shin, mirror: true, group: limb, mat: pants, far_shade: true,
+     cone: {a: [0, 0.085, 0.27], b: [0, 0.085, 0.09], r1: 0.054, r2: 0.046}}
+  - {name: boot, bone: shin, mirror: true, group: limb, mat: boots, far_shade: true,
+     box: {c: [0.03, 0.085, 0.045], half: [0.08, 0.055, 0.045], radius: 0.025}}
+
+animations:
+  idle:
+    fps: 6
+    loop: true
+    frames: {down: 4, right: 12, up: 4}
+    vars:
+      breath: "0.5 - 0.5*cos(tau*f/4)"
+    channels:
+      chest.swell: "1 + 0.03*breath"
+      head.tz: "0.012*breath"
+      arm.roll: "2*breath"
+
+  walk:                                    # unhurried stride: small leg swing, no lean
+    fps: 8
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+    channels:
+      root.tz: "0.012*abs(sin(ph))"
+      leg_l.pitch: "18*sin(ph)"
+      leg_r.pitch: "-18*sin(ph)"
+      shin_l.pitch: "-25*max(0, -cos(ph))"  # knee bends while the leg swings forward
+      shin_r.pitch: "-25*max(0, cos(ph))"
+      arm_l.pitch: "-14*sin(ph)"
+      arm_r.pitch: "14*sin(ph)"
+      forearm.pitch: 12
+
+  run:
+    fps: 12
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+    channels:
+      root.tz: "0.03*abs(sin(ph))"
+      chest.pitch: -8                      # lean into the run
+      leg_l.pitch: "35*sin(ph)"
+      leg_r.pitch: "-35*sin(ph)"
+      shin_l.pitch: "-50*max(0, -cos(ph))"  # knee bends while the leg swings forward
+      shin_r.pitch: "-50*max(0, cos(ph))"
+      arm_l.pitch: "-30*sin(ph)"
+      arm_r.pitch: "30*sin(ph)"
+      forearm.pitch: 35
+
+  attack:                                  # right-handed overhead swing
+    fps: 12
+    loop: false
+    frames: 6
+    channels:
+      arm_r.pitch:     "seq(f, [40, 150, 160, 40, -10, 10])"
+      forearm_r.pitch: "seq(f, [30, 40, 20, 0, 10, 10])"
+      chest.yaw:       "seq(f, [10, 20, 15, -15, -20, -5])"
+      chest.pitch:     "seq(f, [0, 6, 4, -12, -14, -4])"
+      root.tx:         "seq(f, [-0.02, -0.03, 0.0, 0.04, 0.04, 0.02])"
+
+  death:                                   # knees buckle, slump forward, sink into the ground
+    fps: 10
+    loop: false
+    frames: 8
+    vars:
+      hit: "between(f, 0, 1)"              # recoil on the first frame
+      kneel: "seq(f, [0, 0.5, 1, 1, 1, 1, 1, 1])"
+      slump: "seq(f, [0, 0, 0.4, 0.8, 1, 1, 1, 1])"
+      down: "seq(f, [0, 0, 0, 0, 0, 0.14, 0.3, 0.7])"
+    channels:
+      root.tz: "-0.25*kneel - down"
+      root.tx: {right: "-0.22*slump", down: "-0.28*slump", up: "0.14*kneel"}   # keep it inside the frame
+      leg.pitch: "10*kneel"
+      shin.pitch: "-85*kneel"              # shins fold back flat on the ground
+      pelvis.pitch: "-15*slump"
+      chest.pitch: "5*hit - 60*slump"
+      head.pitch: "10*hit - 20*slump"
+      arm.pitch: "25*slump"
+      arm.roll: "8 + 10*slump"
+      forearm.pitch: "20*slump"

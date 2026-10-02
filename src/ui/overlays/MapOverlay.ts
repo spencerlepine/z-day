@@ -3,7 +3,8 @@
  *
  * A dark see-through veil over the frozen game, and on it one near-full-screen panel: the world
  * minimap's static pixels (`world-minimap.json`, generated offline by `gen-minimap.mjs`), every
- * outdoor chunk at its `rect`. No pins, no labels, no fog — the pixels and a "you are here" mark.
+ * outdoor chunk at its `rect` over the world biome's terrain, which fills the gaps between them. No
+ * pins, no labels, no fog — the pixels and a "you are here" mark.
  *
  * Its own surface rather than an inventory tab, opened and closed by `index.ts` the way the chest
  * is: the loop hands it the frame, in `InputMode.MAP`, until BACK.
@@ -45,7 +46,7 @@ import { TILE_SIZE } from '../../constants';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import {
-  decodeRoomPixels,
+  drawWorldImage,
   loadMinimapManifest,
   type MinimapManifest,
   type MinimapRoom,
@@ -92,7 +93,7 @@ export class MapOverlay {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private manifest: MinimapManifest | null = null;
-  /** Every outdoor chunk composited once at 1px per map pixel; each frame crops and scales it. */
+  /** The terrain and every outdoor chunk, composited once at 1px per map pixel; each frame crops and scales it. */
   private world: HTMLCanvasElement | null = null;
   private isOpen = false;
   private zoomIndex = DEFAULT_ZOOM_INDEX;
@@ -140,7 +141,7 @@ export class MapOverlay {
     world.width = manifest.imageWidth;
     world.height = manifest.imageHeight;
     const ctx = world.getContext('2d')!;
-    for (const room of manifest.rooms) decodeRoomPixels(room, ctx, room.rect.x, room.rect.y);
+    drawWorldImage(manifest, ctx);
     this.manifest = manifest;
     this.world = world;
     // Opened before the manifest arrived: centre now that there is something to centre on.

@@ -52,11 +52,37 @@ export interface DogStats {
   /**
    * Tiles/second the run animation's frame cadence is authored against. The run frames
    * are played faster or slower in proportion to the dog's *actual* ground speed that
-   * frame (wander is slower, flee faster), so the legs never skate — the same
+   * frame (flee is faster, a sprint faster still), so the legs never skate — the same
    * speed-scaled-animation trick PlayerSystem uses. Set this to the chase `speed` so a
    * flat-out chase plays at the authored rate.
    */
   runSpeed: number;
+  /**
+   * Seconds each run frame is held at `runSpeed` — the base the speed scaling above is applied
+   * to. Matches the 12fps the Malinois gallop is authored at (8 frames per facing), rather than
+   * the global FRAME_DURATION, which would play the stride a sixth slow.
+   */
+  runFrameDuration: number;
+  /**
+   * Tiles/second the walk animation's cadence is authored against — the pace of a wander leg
+   * (`speed × wanderSpeedFactor`). Same speed scaling as `runSpeed`, applied to the walk.
+   */
+  walkSpeed: number;
+  /** Seconds each walk frame is held at `walkSpeed`. Matches the walk's authored 8fps. */
+  walkFrameDuration: number;
+  /**
+   * Max health. Only area hazards hurt a dog — blasts and burning ground — never the player's
+   * guns or melee, and enemies ignore it. Sized so a grenade (50) wounds and dynamite (110)
+   * kills.
+   */
+  health: number;
+  /** Health regained per second once `healthRegenDelay` has passed since the last hit. */
+  healthRegenPerSecond: number;
+  /**
+   * Seconds after a hit before regeneration starts. Without a delay, a burn zone ticking every
+   * 0.3s would be partly healed between its own ticks.
+   */
+  healthRegenDelay: number;
   /** Damage per bite, before a crit roll. */
   attackStat: number;
   /** Seconds between bites. */
@@ -93,8 +119,14 @@ export interface DogStats {
 }
 
 export interface DogTypeDef {
-  /** Folder holding the per-animation JSON + strip PNGs. */
+  /** Folder holding the per-animation JSON + strip PNGs a wild (untamed) dog is drawn with. */
   sprite: string;
+  /**
+   * Folder holding the same animation set for a tamed dog. Same layout and frame keys as
+   * `sprite`; DogSystem picks between the two from `dog.tamed`, so taming changes the art
+   * and nothing else.
+   */
+  tamedSprite: string;
   sounds: DogSounds;
   stats: DogStats;
   /**
@@ -117,7 +149,8 @@ export interface DogTypeDef {
 
 export const DOG_TYPES: Record<DogType, DogTypeDef> = {
   [DogType.STRAY]: {
-    sprite: '/sprites/characters/dog/',
+    sprite: '/sprites/characters/dog/malinois/',
+    tamedSprite: '/sprites/characters/dog/malinois-vest/',
     sounds: {
       biteSound: DOG_BITE_SOUND,
       barkSound: DOG_BARK_SOUND,
@@ -128,6 +161,13 @@ export const DOG_TYPES: Record<DogType, DogTypeDef> = {
     stats: {
       speed: 1.6,
       runSpeed: 1.6,
+      runFrameDuration: 1 / 12,
+      walkSpeed: 0.8,
+      walkFrameDuration: 1 / 8,
+      health: 100,
+      // Quick: a wounded dog is whole again ~5s after the last hit.
+      healthRegenPerSecond: 20,
+      healthRegenDelay: 2,
       attackStat: 25,
       attackCooldown: 0.4,
       critChance: 0.2,
@@ -180,6 +220,14 @@ export const DOG_AI_CONFIG = {
   walkSoundInterval: 2.0,
   /** Seconds into the attack animation at which the bite lands. */
   biteWindup: 0.08,
+  /**
+   * Seconds each bite frame is held. The dog stays in ATTACK until the whole clip has played
+   * once (frame count × this), so the clip must fit inside every breed's
+   * `stats.attackCooldown` — otherwise the animation, not the cooldown, would set the time
+   * between bites and silently cut the dog's damage output. 6 frames × 0.065 = 0.39s, inside
+   * the stray's 0.4s.
+   */
+  attackFrameDuration: 0.065,
   /** Total seconds a dog stays in FLEE before returning to wander. */
   fleeTotalDuration: 6,
   /** How often (seconds) a fleeing dog re-rolls its jitter deflection. */
@@ -190,6 +238,29 @@ export const DOG_AI_CONFIG = {
   fleeStuckTimeout: 0.4,
   /** Min pixels of travel per stuck-check window to count as progress. */
   fleeStuckMinTravel: 1,
+  /**
+   * Seconds per stuck-check window while chasing or returning to the player. A dog that
+   * covers less than `pathStuckMinTravel` in one window is taken to be wedged (on the player,
+   * or a corner its route clipped) and re-paths at once, instead of waiting out
+   * `pathRecalcInterval` against the obstacle.
+   */
+  pathStuckTimeout: 0.25,
+  /**
+   * Min pixels of travel per `pathStuckTimeout` window to count as progress. A fraction of a
+   * tile rather than a full one: at the stray's 1.6 tiles/s a 0.25s window covers only 0.4
+   * tiles, so a higher bar would read every honest step as a stall.
+   */
+  pathStuckMinTravel: 4,
+  /**
+   * A wander step that moves the dog less than this fraction of the distance it tried to cover
+   * means it walked into something — a wall, a chest, the player — and the leg ends there in an
+   * ordinary pause. Per frame and immediate: a wandering dog has no reason to push against
+   * anything, and sliding along a wall still covers ground, so a windowed "has it moved" check
+   * let it run against one indefinitely.
+   */
+  wanderBlockedFraction: 0.5,
+  /** Random wander targets tried per leg before settling for one that isn't clear. */
+  wanderTargetAttempts: 6,
   /** Tolerance (px) for considering a wander target reached. */
   wanderArrivalTolerance: 1,
   /** Tolerance (px) for considering a path waypoint reached. */
@@ -201,6 +272,12 @@ export const DOG_AI_CONFIG = {
    * explicitly failed, before the dog gives up and goes back to wandering.
    */
   boredTimeout: 6,
+  /**
+   * Seconds a chased target may stay out of line of sight before the dog gives up. Long
+   * enough to follow a zombie round a corner on its A* path; short enough that one behind a
+   * wall isn't chased into that wall. A target with no route to it at all is dropped at once.
+   */
+  lostSightTimeout: 1.5,
   /**
    * [min, max] tiles from the player a restored tamed dog appears at, on load and on
    * every room change. Close enough to read as "your dog followed you through the door",

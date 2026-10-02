@@ -13,14 +13,13 @@
  *                                buffs, debuffs
  *    └─ CombatEntity             health, damage, hit flash, health bar
  *        ├─ Enemy                (+ AiActor)
+ *        ├─ Dog                  (+ AiActor) — hurt only by blasts and burning ground
  *        └─ Player               position/health proxied to gameStore
- *    └─ Dog                      (+ AiActor)
  *
  * `AiActor` is a mixin rather than a base class because pathing state is orthogonal to
- * being damageable: an `Enemy` needs both, a `Dog` needs pathing but has no health, and
- * the `Player` needs health but is driven by input rather than A*. TypeScript has no
- * multiple inheritance, and a mixin composes where a linear chain would force `Dog` to
- * carry a health field it deliberately doesn't have.
+ * being damageable: the `Enemy` and the `Dog` need both, while the `Player` needs health but
+ * is driven by input rather than A*. TypeScript has no multiple inheritance, and a mixin
+ * composes where a linear chain would force the player to carry route state it never uses.
  *
  * **Position is an accessor, not a field.** That is load-bearing: `Player` overrides
  * `x`/`y` to read and write `gameStore` instead of a local field, so the store stays the
@@ -73,9 +72,8 @@ export class Entity {
   /**
    * The exertion pool, or `null` for an entity with no stamina economy — see Stamina.ts.
    *
-   * It sits on `Entity` rather than `CombatEntity` because the `Dog` needs one and has no
-   * health: getting winded and being damageable are independent, the same reason `AiActor` is
-   * a mixin. Left `null` by default so a type that declares no stamina block behaves exactly
+   * It sits on `Entity` rather than `CombatEntity` because getting winded and being
+   * damageable are independent, the same reason `AiActor` is a mixin. Left `null` by default so a type that declares no stamina block behaves exactly
    * as it did before this existed — a shambler has no reason to run out of breath.
    *
    * The owning system decides what spends it and what exhaustion does; nothing is deducted
@@ -111,7 +109,8 @@ export class Entity {
    * The death throes this entity plays as it is removed, or `null` for one that just vanishes.
    *
    * Opt-in exactly like `stamina`, and for the same reason: no set, no animation, no behaviour
-   * change — which is what keeps the dog and the rodents disappearing instantly. It sits on
+   * change — which is what keeps the dog and the rodents disappearing instantly.
+   * (The dog has no death art yet; it is a one-line data edit wherever it gets some.) It sits on
    * `Entity` rather than `CombatEntity` because dying is not the sole privilege of things with
    * health; a destructible that despawns could play one too.
    *
@@ -203,9 +202,8 @@ export class Entity {
 /**
  * An entity with health that can be damaged, flash white on a hit, and show a health bar.
  *
- * `Dog` deliberately does NOT extend this — it is invulnerable by design, so it has no
- * health field, no `takeDamage`, and no health bar, and enemies ignore it entirely. Don't
- * reparent it here without an explicit decision to make the dog killable.
+ * `Dog` extends this too, but only area hazards (blasts, burning ground) ever call its
+ * `takeDamage` — through `DogSystem.damageDog` — and enemies still ignore it.
  */
 export class CombatEntity extends Entity {
   protected _health: number;
@@ -295,7 +293,7 @@ export interface PathStep {
 /**
  * Adds the pathing / wander / flee state a self-directed NPC needs, on top of any
  * `Entity` subclass. Applied as `class Enemy extends AiActor(CombatEntity)` and
- * `class Dog extends AiActor(Entity)`.
+ * `class Dog extends AiActor(CombatEntity)`.
  *
  * These fields were previously declared twice, once on `Enemy` and once on `Dog`, and had
  * already drifted: the enemy's flee jitter reused `wobbleTimer`/`wobbleAngle` (shared with

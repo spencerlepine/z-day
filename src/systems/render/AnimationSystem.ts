@@ -24,6 +24,8 @@ export interface AnimationSet {
   frameCounts: Record<string, number>;
   frameWidth: number;
   frameHeight: number;
+  /** Cached result of `headroom()`; absent until first asked. */
+  headroom?: number;
 }
 
 export class AnimationSystem {
@@ -57,6 +59,49 @@ export class AnimationSystem {
 
   getSet(name: string): AnimationSet | undefined {
     return this.sets.get(name);
+  }
+
+  /**
+   * Rows of transparent padding above the art in a set — the smallest gap, across every frame,
+   * between a cell's top edge and its first opaque pixel. So it is where the character's head
+   * actually is, for anything that has to sit just above it rather than above the whole cell.
+   *
+   * Measured from the pixels once and cached, so new art needs no hand-entered offset. Returns 0
+   * (the cell top) for an unknown set or where pixels can't be read, which is a safe placement.
+   */
+  headroom(name: string): number {
+    const set = this.sets.get(name);
+    if (!set) return 0;
+    if (set.headroom !== undefined) return set.headroom;
+
+    const frames = Object.values(set.textures);
+    const image = frames[0]?.source.resource as CanvasImageSource | undefined;
+    const ctx = image ? document.createElement('canvas').getContext('2d', { willReadFrequently: true }) : null;
+    if (!image || !ctx) return (set.headroom = 0);
+
+    const { pixelWidth: width, pixelHeight: height } = frames[0].source;
+    ctx.canvas.width = width;
+    ctx.canvas.height = height;
+    ctx.drawImage(image, 0, 0);
+    const alpha = ctx.getImageData(0, 0, width, height).data;
+
+    let min = set.frameHeight;
+    for (const { frame } of frames) {
+      // Only rows above the best found so far can improve on it.
+      for (let row = 0; row < Math.min(min, frame.height); row++) {
+        const rowStart = ((frame.y + row) * width + frame.x) * 4;
+        let opaque = false;
+        for (let col = 0; col < frame.width && !opaque; col++) {
+          opaque = alpha[rowStart + col * 4 + 3] > 0;
+        }
+        if (opaque) {
+          min = row;
+          break;
+        }
+      }
+    }
+    // An all-transparent set has no head to sit over; fall back to the cell top.
+    return (set.headroom = min === set.frameHeight ? 0 : min);
   }
 
   /**

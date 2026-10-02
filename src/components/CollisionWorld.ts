@@ -195,6 +195,32 @@ export class CollisionWorld {
   }
 
   /**
+   * Whether a straight segment crosses no collider, tested against the *exact* collider boxes
+   * — sub-tile ones included — rather than the tile grid. Static tiles and every dynamic
+   * obstacle (closed doors, crates, barricades) both block.
+   *
+   * Use this for short-range reach checks between two bodies, where `hasLineOfSight`'s
+   * whole-tile granularity is wrong: an entity standing in the open half of a tile with a thin
+   * wall along its other edge sits in a cell the grid calls solid, so a grid ray from it would
+   * be blocked by a wall that isn't between the two at all. Both endpoints are entity centres,
+   * which are never inside a collider, so the segment only meets geometry genuinely between them.
+   */
+  isSegmentClear(fromX: number, fromY: number, toX: number, toY: number): boolean {
+    const minX = Math.min(fromX, toX);
+    const minY = Math.min(fromY, toY);
+    const tiles = this.tileCollidersInRect(
+      minX, minY, Math.abs(toX - fromX), Math.abs(toY - fromY), this.queryBuf,
+    );
+    for (const c of tiles) {
+      if (Physics.segmentIntersects(fromX, fromY, toX, toY, c)) return false;
+    }
+    for (const c of this.merged) {
+      if (Physics.segmentIntersects(fromX, fromY, toX, toY, c)) return false;
+    }
+    return true;
+  }
+
+  /**
    * Whether a straight line from (fromX,fromY) to (toX,toY) is unobstructed.
    *
    * Marches in `LOS_STEP` increments. With a non-zero `halfExtent` it tests the four corners

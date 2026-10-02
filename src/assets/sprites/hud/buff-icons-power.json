@@ -1,9 +1,10 @@
 {
   "image": "/sprites/hud/buff-icons-power.png",
-  "size": { "w": 500, "h": 273 },
+  "size": { "w": 638, "h": 273 },
   "frames": {
-    "buff-stamina-boost": { "x": 26, "y": 66, "w": 137, "h": 138 },
-    "buff-strength": { "x": 180, "y": 66, "w": 141, "h": 138 },
-    "buff-health": { "x": 338, "y": 66, "w": 137, "h": 138 }
+    "buff-stamina-boost": { "x": 43, "y": 85, "w": 102, "h": 102 },
+    "buff-strength": { "x": 202, "y": 84, "w": 96, "h": 96 },
+    "buff-health": { "x": 360, "y": 90, "w": 92, "h": 92 },
+    "buff-regen": { "x": 524, "y": 27, "w": 90, "h": 90 }
   }
 }

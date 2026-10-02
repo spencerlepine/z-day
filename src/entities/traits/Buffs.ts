@@ -26,6 +26,7 @@
  * the multipliers, and the HUD reads `active`. Same division `Stamina` and `AiShared` keep.
  */
 import { DamageType } from './DamageType';
+import type { StatusIconTheme } from './StatusIconTheme';
 import { NEUTRAL_MULTIPLIER, StatMultiplier } from './StatMultiplier';
 // Type-only: `Entity` declares a `BuffSet` field, so a value import here would close a cycle.
 import type { Entity } from '../Entity';
@@ -33,7 +34,7 @@ import type { Entity } from '../Entity';
 /**
  * How many buffs an entity can carry at once. The stat card's boost row and the inventory's
  * player tab are both sized from this, so raising it widens both rather than needing a second
- * edit — but check the row still fits the frame art (see `BOOST_PX` in StatHUD.ts).
+ * edit — but check the stat card's boost row still fits inside the card's width (StatHUD.ts).
  */
 export const MAX_ACTIVE_BUFFS = 4;
 
@@ -84,8 +85,13 @@ export interface BuffDef {
   type: BuffType;
   /** Shown in the inventory's boost row. */
   name: string;
-  /** SpriteAtlas frame name (not a file path), from `ui/buff-icons-*.json`. */
+  /** SpriteAtlas frame name (not a file path), from `hud/buff-icons-*.json`. */
   sprite: string;
+  /**
+   * The cell's border and fill, behind the icon — see StatusIconTheme. Sampled from the reference
+   * sheets in `.dev/assets/hud-icon-art/`, which show each icon on its intended square.
+   */
+  theme: StatusIconTheme;
   /**
    * Stat scaling while the buff is up, resolved through `buffMultiplier`. Multiplicative with
    * the worn-gear multipliers rather than replacing them, so a speed buff stacks on top of the
@@ -143,6 +149,7 @@ export const BUFF_DEFS: Record<BuffType, BuffDef> = {
     type: BuffType.STAMINA_BOOST,
     name: 'Stamina Boost',
     sprite: 'buff-stamina-boost',
+    theme: { border: '#2f3e53', fill: '#536c82' },
     // Twice the pool at half the cost — so ~4x the sprinting, which is what an energy drink
     // should feel like. Expressed as multipliers, never as an override of PLAYER_STAMINA: the
     // config is shared by every entity of a type and the bar must return to normal on expiry.
@@ -153,18 +160,21 @@ export const BUFF_DEFS: Record<BuffType, BuffDef> = {
     type: BuffType.STRENGTH,
     name: 'Strength',
     sprite: 'buff-strength',
+    theme: { border: '#1f3e1e', fill: '#416a40' },
     multipliers: { [StatMultiplier.ATTACK]: 1.5 },
   },
   [BuffType.HEALTH]: {
     type: BuffType.HEALTH,
     name: 'Health',
     sprite: 'buff-health',
+    theme: { border: '#632621', fill: '#9f4336' },
     // Intentionally no effect yet — see BuffType.HEALTH.
   },
   [BuffType.POISON_RESIST]: {
     type: BuffType.POISON_RESIST,
     name: 'Poison Resist',
     sprite: 'buff-poison',
+    theme: { border: '#2f1633', fill: '#4c2e52' },
     // Heavy but deliberately not total: a resisted poison attack still hurts, so a poison weapon
     // is never *pointless* against a resistant target, only a bad choice.
     resistances: { [DamageType.POISON]: 0.7 },
@@ -173,21 +183,21 @@ export const BUFF_DEFS: Record<BuffType, BuffDef> = {
     type: BuffType.ELECTRICITY,
     name: 'Electricity',
     sprite: 'buff-electricity',
+    theme: { border: '#18373c', fill: '#2b565d' },
     multipliers: { [StatMultiplier.SPEED]: 1.3 },
   },
   [BuffType.WATER]: {
     type: BuffType.WATER,
     name: 'Water',
     sprite: 'buff-water',
+    theme: { border: '#214b41', fill: '#397e6c' },
     staminaDrainMultiplier: 0.7,
   },
   [BuffType.REGENERATION]: {
     type: BuffType.REGENERATION,
     name: 'Regeneration',
-    // TODO-HUMAN-ADD-ART: a green placeholder disc on its own sheet
-    // (`hud/buff-regen-placeholder.json`), so the real icon can be painted onto the shared
-    // `buff-icons-power.png` later — frames are looked up by name across every sheet.
     sprite: 'buff-regen',
+    theme: { border: '#3c542c', fill: '#739d50' },
     // 6 HP/s. The *dose* is the granting item's duration, so this rate is what makes a drip read as
     // a drip: fast enough to outpace a shambler's chip damage, far too slow to out-heal a fight.
     healPerSecond: 6,

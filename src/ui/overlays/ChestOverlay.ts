@@ -47,11 +47,11 @@ import type { InteractableDef } from '../../entities/world/InteractableRegistry'
 import { gameStore, InventoryGrid, InventorySlot } from '../../state/gameStore';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
 import {
-  CELL_GAP_PX,
-  CELL_SIZE_PX,
+  CELL_GAP_U,
+  CELL_SIZE_U,
   GRID_COLS,
   type GridCell,
-  gridPanelSizePx,
+  gridPanelSizeU,
   injectItemGridStyles,
   inventoryGridCells,
   itemCellHtml,
@@ -59,10 +59,10 @@ import {
   voidCellHtml,
 } from '../components/ItemGrid';
 import { showWarningPopup } from '../components/Popups';
-import { globalKeyHint, HintSource } from '../KeyHints';
+import { menuKeyHint, HintSource } from '../MenuKeyHintHUD';
 import { UILayer } from '../Layers';
 import { Screen, ScreenId } from '../ScreenManager';
-import { injectSharedUIStyles } from '../styles/SharedStyles';
+import { injectSharedUIStyles, uiPx } from '../styles/SharedStyles';
 
 /** Which grid the one cursor is in. Listed top to bottom, the order UP/DOWN walk them. */
 enum ChestGrid {
@@ -184,7 +184,7 @@ export class ChestOverlay implements Screen {
     if (this.chest?.closeSound) this.soundSystem.play(this.chest.closeSound);
     this.chest = null;
     // Closing doesn't render, so the strip has to be released explicitly.
-    globalKeyHint.set(HintSource.INVENTORY, null);
+    menuKeyHint.set(HintSource.INVENTORY, null);
     this.overlay.style.display = 'none';
   }
 
@@ -555,11 +555,11 @@ export class ChestOverlay implements Screen {
       ...(inChest && this.chestCells().some((s) => s) ? [{ action: Action.CONSUME, label: 'Take All' }] : []),
       { action: Action.BACK, label: 'Close' },
     ];
-    globalKeyHint.set(HintSource.INVENTORY, hints);
+    menuKeyHint.set(HintSource.INVENTORY, hints);
   }
 
   private injectStyles() {
-    const panel = gridPanelSizePx(GRID_COLS, VISIBLE_ROWS);
+    const panel = gridPanelSizeU(GRID_COLS, VISIBLE_ROWS);
     const style = document.createElement('style');
     style.textContent = `
       /*
@@ -574,7 +574,11 @@ export class ChestOverlay implements Screen {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: ${CELL_GAP_PX * 4}px;
+        /*
+         * Two 3-row panels plus their labels already fill most of the 500u fit budget, so the gap
+         * between the sections is 2 cell gaps, not more.
+         */
+        gap: ${uiPx(CELL_GAP_U * 2)};
         background: rgba(0, 0, 0, 0.55);
       }
       /*
@@ -582,13 +586,13 @@ export class ChestOverlay implements Screen {
        * chest and the inventory have different row counts.
        */
       #chest-overlay .inv-grid-panel {
-        width: ${panel.width}px;
+        width: ${uiPx(panel.width)};
         box-sizing: border-box;
       }
       .chest-section {
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: var(--ui-space-xs);
       }
       /*
        * Names the grid it sits over, at the panel's top-left. Deliberately bare — no
@@ -603,9 +607,9 @@ export class ChestOverlay implements Screen {
         width: 100%;
         text-align: left;
         font-family: var(--font-game);
-        font-size: 13px;
+        font-size: var(--ui-font-body);
         line-height: 1;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.04em;
         color: var(--ui-text);
       }
       /*
@@ -613,8 +617,8 @@ export class ChestOverlay implements Screen {
        * fills — the ring is a progress report, not a cover. The item is knocked back a little
        * (below) instead, which reads as "this stack is being moved".
        */
-      .chest-cell--holding .item-icon,
-      .chest-cell--holding .rarity-outline {
+      .chest-cell--holding .slot-cell__icon,
+      .chest-cell--holding .slot-cell__rarity {
         opacity: 0.45;
       }
       .chest-hold-ring {
@@ -622,8 +626,8 @@ export class ChestOverlay implements Screen {
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: ${CELL_SIZE_PX - 12}px;
-        height: ${CELL_SIZE_PX - 12}px;
+        width: ${uiPx(CELL_SIZE_U - 16)};
+        height: ${uiPx(CELL_SIZE_U - 16)};
         border-radius: 50%;
         pointer-events: none;
         z-index: 5;

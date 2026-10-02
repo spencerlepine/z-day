@@ -17,7 +17,7 @@ import type { EntitySounds } from '../EntitySounds';
 import { ItemId } from '../items/ItemId';
 import { Rarity, type LootTableEntry } from '../items/Rarity';
 import type { SprintConfig, StaminaConfig } from '../traits/Stamina';
-import { CharacterId, StorySceneId, type DialogSceneDef } from '../world/StoryScenes';
+import { CHARACTERS, CharacterId, StorySceneId, type DialogSceneDef } from '../world/StoryScenes';
 export type { EntitySounds } from '../EntitySounds';
 export { Rarity, type LootTableEntry } from '../items/Rarity';
 
@@ -132,12 +132,14 @@ export interface BossDef {
    * the player, and hands back to the map's ambient on its death or on leaving the map.
    */
   music: string;
+  /** Shown above the boss's floating health bar. */
+  name: string;
   /**
-   * Suppresses the small floating health-bar popup shown on hit — the boss's health is
-   * already shown by the screen-anchored stat card, so the popup is redundant. Enabled
-   * (i.e. the popup shows) by default; set `true` to disable it for a boss.
+   * Width of the floating health bar relative to an ordinary enemy's; the height is unchanged.
+   * It is the same bar with the same show-on-hit timer — a boss simply wears a wider one, raised
+   * above its sprite rather than its hitbox, with its name over it.
    */
-  hideHealthBarPopup?: boolean;
+  healthBarScale: number;
 }
 
 /**
@@ -572,7 +574,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     boss: {
       autoHealPerSecond: 4,
       music: '/sfx/music/001_David J. Barrios - _Venciendo nuestros miedos_ (Black Metal_Melodic Metal).mp3',
-      hideHealthBarPopup: true,
+      // One name for the boss everywhere: the health-bar label reads the dialog cast's.
+      name: CHARACTERS[CharacterId.BRUTE].name,
+      healthBarScale: 2.5,
     },
     abilities: [
       // Signature attack, and the highest priority, so it fires the instant it is ready and

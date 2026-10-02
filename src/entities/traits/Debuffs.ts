@@ -39,6 +39,7 @@
  * `Stamina` and `AiShared` keep.
  */
 import { DamageType } from './DamageType';
+import type { StatusIconFill } from './StatusIconTheme';
 // Type-only: `Entity` declares a `DebuffSet` field, so a value import would close a cycle.
 import type { Entity } from '../Entity';
 
@@ -103,8 +104,14 @@ export interface DebuffDef {
   type: DebuffType;
   /** Shown in the inventory's status row. */
   name: string;
-  /** SpriteAtlas frame name, from `ui/debuff-icons.json`. */
+  /** SpriteAtlas frame name, from `hud/debuff-icons.json`. */
   sprite: string;
+  /**
+   * The cell's fill behind the icon. **Fill only:** every affliction shares one danger-red border
+   * (`.ui-buff--debuff` in SharedStyles.ts), which is what tells a debuff from a buff at a glance
+   * when their art is alike — the stamina boost, the electricity buff and shock are all lightning.
+   */
+  theme: StatusIconFill;
   /**
    * The kind of damage its ticks deal — **and therefore what cancels it**, since `applyDebuff`
    * gates on resistance to this type. One field doing both jobs is what keeps "poison resistance
@@ -124,6 +131,7 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     type: DebuffType.BURN,
     name: 'Burning',
     sprite: 'debuff-burn',
+    theme: { fill: '#353f49' },
     // Physical for now: fire has no resistance to be cancelled by, and inventing
     // `DamageType.FIRE` before anything resists it would add a type nothing can answer.
     // A fire-resistant suit is the moment to split it out — one entry in DamageType.ts.
@@ -136,6 +144,7 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     type: DebuffType.POISON,
     name: 'Poisoned',
     sprite: 'debuff-poison',
+    theme: { fill: '#235228' },
     damageType: DamageType.POISON,
     damagePerTick: 4,
     tickInterval: 0.3,
@@ -145,6 +154,7 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     type: DebuffType.SHOCK,
     name: 'Shocked',
     sprite: 'debuff-shock',
+    theme: { fill: '#403d5c' },
     damageType: DamageType.PHYSICAL,
     damagePerTick: 5,
     tickInterval: 0.25,
@@ -153,11 +163,10 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
   [DebuffType.BLEED]: {
     type: DebuffType.BLEED,
     name: 'Bleeding',
-    // TODO-HUMAN-ADD-ART: a placeholder red disc on its own sheet
-    // (`hud/debuff-bleed-placeholder.json`) rather than a frame of `debuff-icons.png`, so the real
-    // icon can be painted onto that shared sheet later — moving the frame there needs no code
-    // change, since frames are looked up by name across every sheet.
     sprite: 'debuff-bleed',
+    // The reference square's darker inner band, not its bright `#b21e1e` centre: the art is red
+    // blood drops, and on a saturated red fill they all but vanished.
+    theme: { fill: '#660e0e' },
     // Physical, like BURN: nothing resists bleeding, and a `DamageType.BLEED` that no buff answers
     // would only add a type with no counter. The bandage is the counter, and it is a cure rather
     // than a resistance — see `remove`.
@@ -171,10 +180,8 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
   [DebuffType.STARVING]: {
     type: DebuffType.STARVING,
     name: 'Starving',
-    // TODO-HUMAN-ADD-ART: an amber placeholder disc on its own sheet
-    // (`hud/debuff-starving-placeholder.json`), following `debuff-bleed`'s precedent — painting the
-    // real icon onto the shared `debuff-icons.png` and moving the frame there needs no code change.
     sprite: 'debuff-starving',
+    theme: { fill: '#c08a3e' },
     // Physical, like BURN and BLEED: hunger is not an element and a `DamageType.HUNGER` nothing
     // resists would only add a type with no counter. Food is the counter, and it is a cure.
     damageType: DamageType.PHYSICAL,

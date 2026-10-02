@@ -224,7 +224,8 @@ export const spriteAtlas = new SpriteAtlasManager();
  * offsetting it so only the wanted region shows through. Percentage-based
  * background-position is relative to (sheet size − frame size), hence the divisor.
  * Returns an empty div if the frame is unknown, so a missing sprite degrades to a
- * blank cell rather than breaking the layout.
+ * blank cell rather than breaking the layout. The sheet path is rebased for the
+ * file:// desktop build — see resolveAssetPath.
  */
 export function spriteIconHtml(frameName: string, cssClass = 'sprite-icon'): string {
   const frame = spriteAtlas.getFramePosition(frameName);
@@ -236,5 +237,5 @@ export function spriteIconHtml(frameName: string, cssClass = 'sprite-icon'): str
   const scaleY = (sheetSize.h / frame.h) * 100;
   const posX = frame.x === 0 ? '0' : `${(frame.x / (sheetSize.w - frame.w)) * 100}%`;
   const posY = frame.y === 0 ? '0' : `${(frame.y / (sheetSize.h - frame.h)) * 100}%`;
-  return `<div class="${cssClass}" style="background-image:url(${sheetImage});background-size:${scaleX}% ${scaleY}%;background-position:${posX} ${posY};width:100%;height:100%;image-rendering:pixelated;"></div>`;
+  return `<div class="${cssClass}" style="background-image:url(${resolveAssetPath(sheetImage)});background-size:${scaleX}% ${scaleY}%;background-position:${posX} ${posY};width:100%;height:100%;image-rendering:pixelated;"></div>`;
 }

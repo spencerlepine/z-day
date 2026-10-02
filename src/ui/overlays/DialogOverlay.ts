@@ -1,10 +1,12 @@
 import { ScreenId } from '../ScreenManager';
-import { injectSharedUIStyles } from '../styles/SharedStyles';
+import { injectSharedUIStyles, uiPx } from '../styles/SharedStyles';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { UILayer } from '../Layers';
 import { StoryOverlay } from './StoryOverlay';
 import { CHARACTERS, PortraitSide, type CharacterId, type DialogLine, type DialogSceneDef } from '../../entities/world/StoryScenes';
 import { PLAYER_PORTRAIT } from '../components/PlayerPortrait';
+import { SLOT_CELL_U } from '../components/SlotCell';
+import { SCREEN_EDGE_INSET_U } from '../SafeArea';
 
 /**
  * DialogOverlay — the dialog box overlay, shared by signs and authored conversations.
@@ -126,6 +128,18 @@ interface DialogFrame {
   speaker?: CharacterId;
 }
 
+/** The box's width, in UI units — capped to the window by `max-width` below. */
+const DIALOG_WIDTH_U = 720;
+
+/** The portrait lane's height, in UI units. */
+const PORTRAIT_LANE_U = 240;
+
+/**
+ * Space kept clear under the box, in UI units: the HUD slot bar (one cell, sat on the safe-area
+ * inset) plus a little air, so the box sits above the bar rather than over it.
+ */
+const SLOT_BAR_CLEARANCE_U = SLOT_CELL_U + SCREEN_EDGE_INSET_U + 16;
+
 let stylesInjected = false;
 
 function injectDialogStyles() {
@@ -148,7 +162,7 @@ function injectDialogStyles() {
       align-items: center;
       justify-content: flex-end;
       gap: 0;
-      padding: 0 5% 8%;
+      padding: 0 ${uiPx(16)} ${uiPx(SLOT_BAR_CLEARANCE_U)};
       box-sizing: border-box;
       background: rgba(8, 10, 6, 0.55);
       font-family: var(--font-game);
@@ -160,9 +174,9 @@ function injectDialogStyles() {
      * box never jumps between a sign and a conversation on the same screen.
      */
     .dialog-stage {
-      width: 100%;
-      max-width: 520px;
-      height: 200px;
+      width: ${uiPx(DIALOG_WIDTH_U)};
+      max-width: 100%;
+      height: ${uiPx(PORTRAIT_LANE_U)};
       display: flex;
       justify-content: flex-start;
       align-items: flex-end;
@@ -171,7 +185,7 @@ function injectDialogStyles() {
     #dialog-overlay.dialog-overlay--no-speaker .dialog-stage { display: none; }
 
     .dialog-portrait {
-      max-height: 200px;
+      max-height: ${uiPx(PORTRAIT_LANE_U)};
       max-width: 45%;
       object-fit: contain;
       image-rendering: pixelated;
@@ -187,36 +201,36 @@ function injectDialogStyles() {
     }
 
     @keyframes dialog-portrait-in {
-      from { opacity: 0; transform: translateX(-10px); }
+      from { opacity: 0; transform: translateX(${uiPx(-12)}); }
       to   { opacity: 1; transform: translateX(0); }
     }
     @keyframes dialog-portrait-in-right {
-      from { opacity: 0; transform: translateX(10px); }
+      from { opacity: 0; transform: translateX(${uiPx(12)}); }
       to   { opacity: 1; transform: translateX(0); }
     }
 
     /* The box itself — the one text panel signs and conversations share. */
     .dialog-box {
-      width: 100%;
-      max-width: 520px;
+      width: ${uiPx(DIALOG_WIDTH_U)};
+      max-width: 100%;
       box-sizing: border-box;
-      padding: 14px 18px;
+      padding: ${uiPx(16)} ${uiPx(24)};
       background: var(--ui-panel);
-      border: 2px solid var(--ui-border-dark);
+      border: var(--ui-line-2) solid var(--ui-border-dark);
       box-shadow:
-        inset 0 0 0 1px var(--ui-border),
-        inset 0 1px 0 var(--ui-border-light);
+        inset 0 0 0 var(--ui-line) var(--ui-border),
+        inset 0 var(--ui-line) 0 var(--ui-border-light);
     }
     .dialog-name {
-      font-size: 11px;
+      font-size: var(--ui-font-body);
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ui-text-muted);
-      margin-bottom: 6px;
+      margin-bottom: var(--ui-space-sm);
     }
     #dialog-overlay.dialog-overlay--no-speaker .dialog-name { display: none; }
     .dialog-text {
-      font-size: 14px;
+      font-size: var(--ui-font-body);
       line-height: 1.5;
       color: var(--ui-text-primary);
       /* Two lines of dialog and one of sign text must not resize the box. */

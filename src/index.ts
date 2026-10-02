@@ -11,7 +11,6 @@ import { resetCamouflage } from './systems/actors/PlayerCamouflage';
 import { EnemySystem } from './systems/actors/EnemySystem';
 import { playerBuffs } from './entities/traits/Buffs';
 import { playerDebuffs } from './entities/traits/Debuffs';
-import { EnemyState } from './entities/actors/Enemy';
 import { DogSystem } from './systems/actors/DogSystem';
 import { RodentSystem } from './systems/actors/RodentSystem';
 import { CombatSystem } from './systems/gameplay/CombatSystem';
@@ -35,12 +34,13 @@ import { GamepadInput } from './components/GamepadInput';
 import { Action, Input, InputMode, installInputSourceTracking } from './components/Input';
 import { BootOverlay, BootPhase } from './ui/overlays/BootOverlay';
 import { loadGameFont } from './ui/styles/GameText';
-import { RadarHUD } from './ui/huds/RadarHUD';
+import { MinimapHUD } from './ui/huds/MinimapHUD';
+import { GameKeyHintHUD } from './ui/huds/GameKeyHintHUD';
 import { SlotBarHUD } from './ui/huds/SlotBarHUD';
 import { setWarningPopupCombatProvider } from './ui/components/Popups';
-import { PLAYER_PORTRAIT } from './ui/components/PlayerPortrait';
-import { StatHUD, StatHUDAnchor, statHudHeightPx } from './ui/huds/StatHUD';
+import { StatHUD } from './ui/huds/StatHUD';
 import { ChestOverlay } from './ui/overlays/ChestOverlay';
+import { MapOverlay } from './ui/overlays/MapOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import type { StorySceneId } from './entities/world/StoryScenes';
@@ -49,7 +49,6 @@ import { viewport } from './systems/render/ViewportSystem';
 import { PLAYER_STATS } from './entities/actors/PlayerConfig';
 import { player } from './entities/actors/Player';
 import { spriteAtlas } from './systems/render/SpriteAtlas';
-import { initTouchControlsOverlay } from './ui/overlays/TouchControlsOverlay';
 import { screenManager, ScreenId } from './ui/ScreenManager';
 import { TitleScreenUI } from './ui/screens/TitleScreenUI';
 import { SaveDataScreenUI } from './ui/screens/SaveDataScreenUI';
@@ -67,6 +66,8 @@ import { InteractionPromptHUD } from './ui/huds/InteractionPromptHUD';
 /** Menu open/close sounds for the inventory and map overlays. */
 const INVENTORY_OPEN_SOUND = '/sfx/ui/inventory-open.wav';
 const INVENTORY_CLOSE_SOUND = '/sfx/ui/inventory-close.wav';
+const MAP_OPEN_SOUND = '/sfx/ui/map-open.wav';
+const MAP_CLOSE_SOUND = '/sfx/ui/map-close.wav';
 
 /** Milliseconds between DEBUG_MODE performance reports. */
 const PERF_REPORT_INTERVAL_MS = 2000;
@@ -131,7 +132,6 @@ screenManager.setChangeCallback((_from, to) => {
   }
 });
 
-initTouchControlsOverlay();
 requestPersistentStorage();
 
 // Test hook: lets the perf harness in tools/play-tester toggle the debug overlay
@@ -258,9 +258,10 @@ async function bootGame() {
   //
   // It sits on the stage rather than inside worldContainer because it has to outrank
   // worldContainer's contents wholesale, and a child can never outrank its parent's
-  // siblings. That keeps dogs, loot and effects — and the enemies' own health bars and
-  // alert icons — at exactly the depth they had before: they stay in worldContainer and
-  // so remain below this layer, as they were below the overhead layer this replaced. It
+  // siblings. That keeps dogs, loot and effects — and the enemies' alert icons — at exactly
+  // the depth they had before: they stay in worldContainer and so remain below this layer, as
+  // they were below the overhead layer this replaced. An enemy's health bar and a boss's name
+  // are the exception: they live in here at their enemy's own depth (EnemySystem). It
   // mirrors worldContainer's transform, the same trick tooltipLayer uses, so its children
   // stay in world coordinates.
   const entityLayer = new Container();
@@ -447,61 +448,8 @@ async function bootGame() {
   hudSlotBar.setPlacingSystem(placingSystem);
 
   /**
-   * Boss stat card — hidden unless the current map's boss is alive and awake.
-   *
-   * Both providers read `enemySystem.getBoss()` fresh each frame and hold no reference, so the
-   * card cannot outlive the boss or show a stale bar: the frame after a kill or a room
-   * transition there is no boss, and `syncBossStatHud` hides it. It reads the boss's health
-   * rather than keeping a copy, per the store-vs-entity split documented on `bossHealth`.
-   *
-   * DORMANT is excluded on purpose — the card appearing is part of the same "a hard fight
-   * starts now" beat as the music, so it waits for the boss to actually wake up.
-   */
-  const bossStatHud = new StatHUD({
-    anchor: StatHUDAnchor.TOP_LEFT,
-    // Stacks directly beneath the player's card, derived from its actual rendered height so the
-    // gap stays 4px if the art or the card width changes.
-    topOffsetPx: statHudHeightPx() + 4,
-    initiallyVisible: false,
-    // Slides in from the left edge when the fight starts and back out when it ends — the boss
-    // card's arrival is an event, unlike the player's permanent card. See StatHUDOptions.slide.
-    slide: true,
-    // Hand-authored per type — see EnemyTypeDef.portrait. Empty leaves the hole dark.
-    portraitProvider: () => enemySystem.getBoss()?.typeDef.portrait ?? '',
-    statsProvider: () => {
-      const boss = enemySystem.getBoss();
-      return {
-        health: boss?.health ?? 0,
-        maxHealth: boss?.maxHealth ?? 1,
-        // The boss's own exertion pool, the same `StaminaPool` the player carries — so the card
-        // shows the player when its heavy attacks have priced themselves out and a swing is all
-        // it can afford. A type declaring no stamina block reads as a full bar, not an empty one.
-        staminaFraction: boss?.stamina?.fraction ?? 1,
-        // A boss shows its own power-ups: the Brute drinks poison tubes from its `inventory`, so
-        // the player can see the +damage buff land and watch its ring run out before it doses
-        // again. Same field, same renderer, same set — see Buffs.ts.
-        boosts: boss?.buffs.active ?? [],
-        // A boss shows what is eating it too: set a Brute alight and the burn badge sits on its
-        // health bar, flashing out as the fire dies.
-        debuffs: boss?.debuffs.active ?? [],
-      };
-    },
-  });
-
-  /**
-   * Shows or hides the boss card and ticks it. Called from every place the player's card is
-   * updated, so the two can never disagree about whether the HUD is up.
-   */
-  const syncBossStatHud = (dt: number) => {
-    const boss = enemySystem.getBoss();
-    const visible = boss !== null && boss.state !== EnemyState.DORMANT;
-    bossStatHud.setVisible(visible);
-    if (visible) bossStatHud.update(dt);
-  };
-
-  /**
-   * The player's stat card, top-left. Both providers are re-read every frame: the portrait so
-   * it tracks a change of armor, the stats so nothing here caches a copy of the store.
+   * The player's stat card, top-left. The provider is re-read every frame, so nothing here
+   * caches a copy of the store.
    *
    * `boosts` is the player's live buff set — see Buffs.ts. StatHUD reserves the row's space
    * whether or not anything is in it, so an icon appearing never shifts the card.
@@ -512,7 +460,6 @@ async function bootGame() {
     initiallyVisible: false,
     // The only card whose healing is an event rather than a trickle — see StatHUDOptions.
     healFlash: true,
-    portraitProvider: () => PLAYER_PORTRAIT,
     statsProvider: () => {
       const st = gameStore.getState();
       return {
@@ -525,8 +472,7 @@ async function bootGame() {
         // on the sprite.
         staminaExhausted: playerSystem.staminaExhausted,
         // The third meter, and the only one read straight from the store — hunger is persisted
-        // precisely because stamina is not. Supplied only here: the boss card omits it and so
-        // doesn't draw the bar at all.
+        // precisely because stamina is not.
         hungerFraction: st.maxHunger > 0 ? st.hunger / st.maxHunger : 0,
         // Already ordered least-remaining-first by the buff set, which is what puts the icon
         // about to vanish on the left and a freshly drunk one on the right.
@@ -536,14 +482,15 @@ async function bootGame() {
     },
   });
   /**
-   * The tactical scope, top-right — the only HUD element that samples the world rather than the
-   * store. Its three sources are injected after construction so `index.ts` stays free to build
-   * systems in dependency order.
+   * The minimap, top-right — the only HUD element that samples the world rather than the store.
+   * Its sources are injected after construction so `index.ts` stays free to build systems in
+   * dependency order. Its terrain is re-decoded by `setMap` at each of the three places a chunk
+   * is populated (here, resume, door transition) rather than by polling the store.
    */
-  const radarHud = new RadarHUD();
-  radarHud.setEnemySystem(enemySystem);
-  radarHud.setDogSystem(dogSystem);
-  radarHud.setRodentSystem(rodentSystem);
+  const minimapHud = new MinimapHUD();
+  minimapHud.setEnemySystem(enemySystem);
+  minimapHud.setInteractableSystem(interactableSystem);
+  minimapHud.setMap(gameStore.getState().currentMap);
 
   const inventoryMenu = new InventoryOverlay(input, soundSystem);
   /*
@@ -554,6 +501,7 @@ async function bootGame() {
    * chest is registered for its id and its audio entry, and driven by hand like the pause screen.
    */
   const chestOverlay = new ChestOverlay(input, soundSystem);
+  const mapOverlay = new MapOverlay(input);
   screenManager.register(chestOverlay);
   inventoryMenu.setOnDrop((drops) => {
     const pos = gameStore.getState().playerPosition;
@@ -563,16 +511,15 @@ async function bootGame() {
   const interactionPrompt = new InteractionPromptHUD(itemSystem, interactableSystem);
   interactionPrompt.setPlacingSystem(placingSystem);
   interactionPrompt.setDogSystem(dogSystem);
+  const gameKeyHint = new GameKeyHintHUD();
+  gameKeyHint.setPlacingSystem(placingSystem);
 
   /**
    * Steps the whole gameplay HUD aside for a full-screen surface, and back afterwards. **The one
    * place that knows what "the HUD" is**, so a new overlay cannot half-hide it: the inventory and
    * the chest both go through here, and each had its own copy of this list before — which is how the
-   * chest ended up leaving the boss card on screen.
-   *
-   * The boss card is **suppressed, not hidden**, and that distinction is load-bearing:
-   * `setVisible(false)` means "this card's subject is gone" and animates, so a menu that hid it
-   * would replay the slide-in on every close. See `StatHUD.setSuppressed`.
+   * chest ended up leaving part of it on screen. Entering or leaving gameplay itself — booting a
+   * run, dying, quitting to the title — goes through here too.
    *
    * Nothing is restored on the way back except the two permanent cards — the interaction prompt
    * decides its own visibility every frame from what is in reach, so forcing it back on would
@@ -581,30 +528,9 @@ async function bootGame() {
   const setGameplayHudHidden = (hidden: boolean) => {
     hudSlotBar.setVisible(!hidden);
     statHud.setVisible(!hidden);
-    radarHud.setVisible(!hidden);
-    bossStatHud.setSuppressed(hidden);
+    minimapHud.setVisible(!hidden);
+    gameKeyHint.setVisible(!hidden);
     if (hidden) interactionPrompt.setVisible(false);
-  };
-
-  /**
-   * Puts the HUD up or takes it down for **entering or leaving gameplay itself** — booting a run,
-   * dying, quitting to the title, resuming.
-   *
-   * Deliberately a second helper rather than a flag on the one above, because the boss card is
-   * handled the opposite way: leaving gameplay really does mean its subject is gone, so it *hides*
-   * and animates out. Coming back it is left alone — `syncBossStatHud` decides from the frame it
-   * resumes into, so a map with no boss never flashes a card.
-   */
-  const setGameplayHudActive = (active: boolean) => {
-    hudSlotBar.setVisible(active);
-    statHud.setVisible(active);
-    radarHud.setVisible(active);
-    // Entering gameplay must never inherit a suppression from the *last* session. Suppression is
-    // a sticky class that only `setGameplayHudHidden(false)` clears, and quitting from the pause
-    // menu leaves pause's suppression set while exiting through this helper instead — which hid
-    // the boss card for every subsequent run. Clearing it here covers every entry path at once.
-    if (active) bossStatHud.setSuppressed(false);
-    else bossStatHud.hide();
   };
 
   gameStore.getState().markLocationVisited(gameStore.getState().currentMap);
@@ -613,6 +539,7 @@ async function bootGame() {
   let lastTime = performance.now();
   let inventoryOpen = false;
   let chestOpen = false;
+  let mapOpen = false;
   let paused = false;
   let dead = false;
 
@@ -662,6 +589,29 @@ async function bootGame() {
     debugRuntime.log('[DEBUG] screen: chest → gameplay');
   };
 
+  /**
+   * The world map: the same screen change as the chest — the world stops and the HUD steps aside —
+   * in a mode of its own, since arrows pan and -/+ zoom there rather than walking a grid.
+   */
+  const openMap = () => {
+    mapOpen = true;
+    soundSystem.play(MAP_OPEN_SOUND);
+    input.setMode(InputMode.MAP);
+    mapOverlay.open();
+    setGameplayHudHidden(true);
+    debugRuntime.log('[DEBUG] screen: gameplay → map');
+  };
+
+  const closeMap = () => {
+    if (!mapOpen) return;
+    mapOpen = false;
+    soundSystem.play(MAP_CLOSE_SOUND);
+    input.setMode(InputMode.GAMEPLAY);
+    mapOverlay.close();
+    setGameplayHudHidden(false);
+    debugRuntime.log('[DEBUG] screen: map → gameplay');
+  };
+
   enemySystem.setOnDialogScene((scene) => storyDirector.playDialogScene(scene));
   let frameCount = 0;
   let fpsAccum = 0;
@@ -694,10 +644,11 @@ async function bootGame() {
       case PauseAction.QUIT:
         paused = false;
         closeChest();
+        closeMap();
         inventoryOpen = false;
         inventoryMenu.close();
         pauseUI.hide();
-        setGameplayHudActive(false);
+        setGameplayHudHidden(true);
         musicSystem.playMusic(null);
         musicSystem.setAmbientSounds([]);
         screenManager.switchTo(ScreenId.TITLE);
@@ -710,7 +661,7 @@ async function bootGame() {
     deathUI.hide();
     playerSystem.setVisible(true);
     enemySystem.setPlayerDead(false);
-    setGameplayHudActive(false);
+    setGameplayHudHidden(true);
     musicSystem.playMusic(null);
     musicSystem.setAmbientSounds([]);
     // Before clearSave, and that order is load-bearing: `clearAll` flushes every live boss's
@@ -734,7 +685,7 @@ async function bootGame() {
     dead = false;
     playerSystem.setVisible(true);
     input.setMode(InputMode.GAMEPLAY);
-    setGameplayHudActive(true);
+    setGameplayHudHidden(false);
 
     // Reload the current map from state (handles clearSave resetting to spawn map)
     const state = gameStore.getState();
@@ -764,6 +715,7 @@ async function bootGame() {
       if (newChunk.interactables) {
         interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
       }
+      minimapHud.setMap(newChunk.id);
       placingSystem.spawnForChunk(newChunk.id);
       itemSystem.spawnForChunk(newChunk.id);
       enemySystem.spawnForChunk(newChunk);
@@ -807,7 +759,7 @@ async function bootGame() {
     deathAnimationSystem.play(player);
     playerSystem.setVisible(false);
     enemySystem.setPlayerDead(true);
-    setGameplayHudActive(false);
+    setGameplayHudHidden(true);
     deathUI.show();
   }
 
@@ -855,7 +807,7 @@ async function bootGame() {
   const initialCutsceneOpened = resumedCutscene || (chunk?.cutscene
     ? storyDirector.playCutscene(chunk.cutscene)
     : false);
-  setGameplayHudActive(true);
+  setGameplayHudHidden(false);
   if (!initialCutsceneOpened) input.setMode(InputMode.GAMEPLAY);
 
   /**
@@ -893,7 +845,7 @@ async function bootGame() {
     // in-progress roll, so a mode added later can't leave a roll running across the gap
     // where its branch early-returns before playerSystem.update(). The player keeps
     // whatever position the roll reached — no rewind, no snap to a tile.
-    if (dead || paused || inventoryOpen || chestOpen || storyDirector.isOpen || transitionSystem.transitioning
+    if (dead || paused || inventoryOpen || chestOpen || mapOpen || storyDirector.isOpen || transitionSystem.transitioning
         || placingSystem.isActive() || input.getMode() !== InputMode.GAMEPLAY) {
       playerSystem.cancelRoll();
       // Same reasoning as the roll: a freeze belongs to live gameplay only, so anything that
@@ -921,13 +873,14 @@ async function bootGame() {
       paused = !paused;
       if (paused) {
         closeChest();
+        closeMap();
         if (inventoryOpen) {
           inventoryOpen = false;
           soundSystem.play(INVENTORY_CLOSE_SOUND);
           inventoryMenu.close();
         }
         // The pause menu draws *over* the HUD rather than replacing it, so before the radar it
-        // never needed clearing. But a latched scope left on screen behind a menu is a frozen
+        // never needed clearing. But a latched radar left on screen behind a menu is a frozen
         // readout the player can study at leisure, which is the one thing the sweep exists to
         // deny — so pause now steps the whole HUD aside like any other full-screen surface.
         setGameplayHudHidden(true);
@@ -971,6 +924,24 @@ async function bootGame() {
     if (chestOpen) {
       if (input.justPressed(Action.BACK)) closeChest();
       else chestOverlay.update(rawDt);
+      input.clearJustPressed();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
+    // The map owns the frame while it is up, like the chest above.
+    if (mapOpen) {
+      if (input.justPressed(Action.BACK)) closeMap();
+      else mapOverlay.update(rawDt);
+      input.clearJustPressed();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
+    // MAP_OPEN is bound in GAMEPLAY mode only, so it can't fire over the inventory or build mode's
+    // own keys — but build mode is still live gameplay, and the map shouldn't open over it.
+    if (input.justPressed(Action.MAP_OPEN) && !inventoryOpen && !placingSystem.isActive()) {
+      openMap();
       input.clearJustPressed();
       requestAnimationFrame(gameLoop);
       return;
@@ -1022,10 +993,10 @@ async function bootGame() {
       placingSystem.update(rawDt);
       if (placingSystem.isActive()) {
         interactionPrompt.update();
+        gameKeyHint.update(interactionPrompt.getActivePrompt());
         worldTooltipSystem.update(rawDt);
         hudSlotBar.update();
         statHud.update(rawDt);
-        syncBossStatHud(rawDt);
         input.clearJustPressed();
         requestAnimationFrame(gameLoop);
         return;
@@ -1053,6 +1024,7 @@ async function bootGame() {
       const t4 = stamp();
       itemSystem.update(rawDt);
       interactionPrompt.update();
+      gameKeyHint.update(interactionPrompt.getActivePrompt());
       // After playerSystem and itemSystem so the tooltip re-anchors to this frame's
       // player and loot positions, and after the driver so a new prompt shows the same frame.
       worldTooltipSystem.update(rawDt);
@@ -1060,10 +1032,9 @@ async function bootGame() {
       hudSlotBar.update();
       statHud.update(rawDt);
       // Only ticked here, in the live-gameplay branch: build mode, the inventory, a chest and
-      // hit-stop all return before this point, which is what freezes the sweep with no pause
-      // flag reaching RadarHUD. After the three actor systems, so it samples this frame.
-      radarHud.update(rawDt);
-      syncBossStatHud(rawDt);
+      // hit-stop all return before this point, which is what freezes the radar sweep with no
+      // pause flag reaching MinimapHUD. After the actor systems, so it samples this frame.
+      minimapHud.update(rawDt);
       const t6 = stamp();
 
       frameCount++;
@@ -1114,6 +1085,7 @@ async function bootGame() {
               if (newChunk.interactables) {
                 interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
               }
+              minimapHud.setMap(newChunk.id);
               placingSystem.spawnForChunk(newChunk.id);
               itemSystem.spawnForChunk(newChunk.id);
               enemySystem.spawnForChunk(newChunk);

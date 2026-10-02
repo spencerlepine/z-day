@@ -4,7 +4,7 @@ import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
-import { injectSharedUIStyles, menuEntryHtml, UI_THEME } from '../styles/SharedStyles';
+import { injectSharedUIStyles, menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
 
 /**
  * TitleScreenUI — the game's entry screen.
@@ -116,32 +116,33 @@ export class TitleScreenUI implements Screen {
          source aspect ratio and anchors the survivor to the left edge.) */
       .title-panel {
         margin: 0 auto;
-        width: max(50vw, 200px);
+        width: max(50vw, ${uiPx(320)});
         box-sizing: border-box;
-        padding: clamp(16px, 4vh, 40px) clamp(20px, 3vw, 32px);
+        padding: ${uiPx(24)} ${uiPx(32)};
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: clamp(12px, 4vh, 28px);
+        gap: var(--ui-space-xl);
       }
       .title-logo {
         /* Wider than tall, so width is the binding constraint. Matched to the .ui-menu
-           button-stack cap so the two read as one column. */
-        width: min(100%, clamp(120px, 15vw, 200px));
+           button-stack cap (--ui-size-menu-width) so the two read as one column; at 256u
+           wide the logo is ~140u tall, which with the five buttons keeps the column inside
+           the 500u-tall phone budget. */
+        width: min(100%, var(--ui-size-menu-width));
         image-rendering: pixelated;
         animation: logo-hover 2.4s ease-in-out infinite;
       }
       @keyframes logo-hover {
         0%, 100% { transform: rotate(-4deg) translateY(0); }
-        50%      { transform: rotate(-4deg) translateY(-10px); }
+        50%      { transform: rotate(-4deg) translateY(${uiPx(-8)}); }
       }
       .title-version {
-        font-size: 11px;
+        font-size: var(--ui-font-caption);
         color: ${UI_THEME.textDim};
       }
-      /* Mobile (narrow portrait or short landscape) — a half-width panel is too cramped to
-         read, and on landscape phones the right edge is where the touch controls live. So
+      /* Small windows (narrow or short) — a half-width panel is too cramped to read, so
          center the panel over a cover-cropped background instead of pinning it right. */
       @media (max-width: 820px), (max-height: 520px) {
         #title-screen {
@@ -150,7 +151,7 @@ export class TitleScreenUI implements Screen {
         }
         .title-panel {
           margin: 0 auto;
-          width: min(100%, 460px);
+          width: min(100%, ${uiPx(460)});
         }
       }
     `;

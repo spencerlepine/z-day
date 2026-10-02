@@ -11,9 +11,9 @@
  *  - PLAYER: the same portrait at full height beside a scrollable stat list (HP, stamina,
  *    attack, speed, active buffs, active afflictions). **Purely informational** — nothing on
  *    it is selectable, and the gear slots it used to own now live on the INVENTORY tab.
- *  - MAP and JOURNAL are **gated on a collectible** (the compass and the journal) and are still
- *    placeholder pages — a locked tab is absent from the strip entirely, not greyed out. See
- *    `TABS.unlockedBy` and `renderStubTab`.
+ *  - JOURNAL is **gated on a collectible** (the journal) and is still a placeholder page — a
+ *    locked tab is absent from the strip entirely, not greyed out. See `TABS.unlockedBy` and
+ *    `renderStubTab`. The map is not a tab: it is its own full-screen `MapOverlay`.
  *
  * ### One cursor over three regions
  *
@@ -76,14 +76,15 @@ import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from 
 import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
-import { buffTableHtml, debuffRowHtml } from '../components/BuffIcons';
+import { buffTableHtml, statusRowHtml } from '../components/BuffIcons';
+import { StatMeterKind, statMeterHtml } from '../components/StatMeter';
 import { ConfirmModal } from '../components/ConfirmModal';
 import {
-  CELL_GAP_PX,
-  CELL_SIZE_PX,
+  CELL_GAP_U,
+  CELL_SIZE_U,
   GRID_COLS,
   type GridCell,
-  GRID_PANEL_CHROME_PX,
+  GRID_PANEL_CHROME_U,
   injectItemGridStyles,
   inventoryGridCells,
   itemCellHtml,
@@ -91,7 +92,15 @@ import {
   voidCellHtml,
 } from '../components/ItemGrid';
 import { AnchoredTooltip } from '../components/ItemTooltip';
-import { globalKeyHint, HintSource } from '../KeyHints';
+import {
+  equippedSlotCount,
+  SLOT_ART_U,
+  slotIconHtml,
+  slotKeyHtml,
+  slotQtyHtml,
+  slotRarityHtml,
+} from '../components/SlotCell';
+import { menuKeyHint, HintSource } from '../MenuKeyHintHUD';
 import { showWarningPopup } from '../components/Popups';
 import { PLAYER_STANDING_PORTRAIT } from '../components/PlayerPortrait';
 import { UILayer } from '../Layers';
@@ -102,14 +111,14 @@ import {
   UI_BG_TILE,
   UI_BG_TILE_PROPS,
   UI_THEME,
+  uiPx,
+  uiPxValue,
 } from '../styles/SharedStyles';
 
 /** The tabs of the menu, switched with the slot-scroll keys. */
 enum InventoryTab {
   INVENTORY = 'inventory',
   PLAYER = 'player',
-  /** Unlocked by the compass collectible. Content is still a stub — see `renderStubTab`. */
-  MAP = 'map',
   /** Unlocked by the journal collectible; the monster pokédex will live here. Also a stub. */
   JOURNAL = 'journal',
 }
@@ -144,19 +153,20 @@ enum CursorRegion {
   SLOT_BAR = 'slot_bar',
 }
 
-/** The backpack icon on the inventory tab's chip. */
-const INVENTORY_TAB_ICON = '/sprites/hud/backpack-icon.png';
+/** The backpack icon on the inventory tab's chip — the same frame the key-hint corner draws. */
+const INVENTORY_TAB_ICON_FRAME = 'key-hint-backpack';
 
 /**
  * The tab strip, in cursor order left to right. Adding a tab here widens the strip and
  * extends the Q/E walk — the tab widths are derived from this length, not hardcoded. The icon
  * is markup rather than a path because not every tab has an image for one: the player tab
- * reuses the armor silhouette mask the empty gear slots draw.
+ * reuses the armor silhouette mask the empty gear slots draw. It is built on render rather than
+ * at module load, because an atlas frame resolves only once `spriteAtlas.load()` has run.
  */
 const TABS: readonly {
   tab: InventoryTab;
   label: string;
-  icon: string;
+  icon: () => string;
   /**
    * The collectible that reveals this tab, or absent for one that is always there.
    *
@@ -164,32 +174,26 @@ const TABS: readonly {
    * the Q/E walk, because a visible-but-dead chip would advertise a feature and a per-site `if`
    * would have to be repeated at the walk, the index lookup and the strip. `visibleTabs()` is the
    * one seam; everything downstream still just reads a list. Absence is also the honest
-   * presentation: the player has no way to know the map page exists until they find the compass.
+   * presentation: the player has no way to know the journal exists until they find it.
    */
   unlockedBy?: ItemId;
 }[] = [
   {
     tab: InventoryTab.INVENTORY,
     label: 'Inventory',
-    icon: `<img class="inv-tab__icon" src="${INVENTORY_TAB_ICON}" alt="" />`,
+    icon: () => `<div class="inv-tab__icon">${spriteIconHtml(INVENTORY_TAB_ICON_FRAME)}</div>`,
   },
   {
     tab: InventoryTab.PLAYER,
     label: 'Player',
-    icon: '<div class="inv-tab__icon armor-silhouette"></div>',
-  },
-  {
-    tab: InventoryTab.MAP,
-    label: 'Map',
-    // TODO-HUMAN-ADD-ART: no chip icon for either gated tab yet, so both take the initial of
-    // their label. The strip sizes itself from the markup, so real art is a one-field edit.
-    icon: '<div class="inv-tab__icon inv-tab__icon--glyph">M</div>',
-    unlockedBy: ItemId.COMPASS,
+    icon: () => '<div class="inv-tab__icon armor-silhouette"></div>',
   },
   {
     tab: InventoryTab.JOURNAL,
     label: 'Journal',
-    icon: '<div class="inv-tab__icon inv-tab__icon--glyph">J</div>',
+    // TODO-HUMAN-ADD-ART: no chip icon yet, so it takes its label's initial. The strip sizes
+    // itself from the markup, so real art is a one-field edit.
+    icon: () => '<div class="inv-tab__icon inv-tab__icon--glyph">J</div>',
     unlockedBy: ItemId.JOURNAL,
   },
 ];
@@ -249,34 +253,40 @@ function formatBoostPercent(multiplier: number): string {
   return `${delta > 0 ? '+' : ''}${delta}%`;
 }
 
-/** Outer height of the grid recess. */
-const GRID_PANEL_HEIGHT_PX =
-  VISIBLE_ROWS * CELL_SIZE_PX + (VISIBLE_ROWS - 1) * CELL_GAP_PX + GRID_PANEL_CHROME_PX * 2;
+/*
+ * The layout constants below are all UI units (see the "UI scale" docblock in SharedStyles.ts) —
+ * emitted through `uiPx()`, never as bare px. Frame borders are hairlines (`--ui-line-2`), which
+ * are whole device-ish px rather than units, so they stay out of these sums and are added in CSS.
+ */
 
-/** Width of the decorative scrollbar track beside the grid (px). */
-const SCROLLBAR_WIDTH_PX = 6;
+/** Outer height of the grid recess (UI units). */
+const GRID_PANEL_HEIGHT_U =
+  VISIBLE_ROWS * CELL_SIZE_U + (VISIBLE_ROWS - 1) * CELL_GAP_U + GRID_PANEL_CHROME_U * 2;
 
-/** Gap between the columns and rows inside the frame (px). */
-const SECTION_GAP_PX = 6;
+/** Width of the decorative scrollbar track beside the grid (UI units). */
+const SCROLLBAR_WIDTH_U = 8;
+
+/** Gap between the columns and rows inside the frame, and the frame's padding (UI units). */
+const SECTION_GAP_U = 8;
 
 /**
- * Air between the inventory tab's two frames (px). The grid and the gear rows are different kinds
- * of thing, so they get a bordered box each and this gap between them rather than sharing one
- * surface — which read as a single continuous matrix.
+ * Air between the inventory tab's two frames (UI units). The grid and the gear rows are different
+ * kinds of thing, so they get a bordered box each and this gap between them rather than sharing
+ * one surface — which read as a single continuous matrix.
  */
-const FRAME_SPLIT_GAP_PX = 6;
+const FRAME_SPLIT_GAP_U = 8;
 
-/** Outer width of the grid recess. */
-const GRID_PANEL_WIDTH_PX =
-  GRID_COLS * CELL_SIZE_PX + (GRID_COLS - 1) * CELL_GAP_PX + GRID_PANEL_CHROME_PX * 2;
+/** Outer width of the grid recess (UI units). */
+const GRID_PANEL_WIDTH_U =
+  GRID_COLS * CELL_SIZE_U + (GRID_COLS - 1) * CELL_GAP_U + GRID_PANEL_CHROME_U * 2;
 
-/** The weapon slot bar's outer width — the widest row in the player section. */
-const SLOT_BAR_WIDTH_PX =
-  WEAPON_SLOT_COUNT * CELL_SIZE_PX + (WEAPON_SLOT_COUNT - 1) * CELL_GAP_PX;
+/** The weapon slot bar's outer width — the widest row in the player section (UI units). */
+const SLOT_BAR_WIDTH_U =
+  WEAPON_SLOT_COUNT * CELL_SIZE_U + (WEAPON_SLOT_COUNT - 1) * CELL_GAP_U;
 
-/** The small portrait on the inventory tab: 1:2, exactly as tall as the two slot rows. */
-const SMALL_PORTRAIT_HEIGHT_PX = CELL_SIZE_PX * 2 + CELL_GAP_PX;
-const SMALL_PORTRAIT_WIDTH_PX = Math.round(SMALL_PORTRAIT_HEIGHT_PX / 2);
+/** The small portrait on the inventory tab: 1:2, exactly as tall as the two slot rows (UI units). */
+const SMALL_PORTRAIT_HEIGHT_U = CELL_SIZE_U * 2 + CELL_GAP_U;
+const SMALL_PORTRAIT_WIDTH_U = Math.round(SMALL_PORTRAIT_HEIGHT_U / 2);
 
 /**
  * Every frame's inner width, fixed rather than derived per tab, so the overlay can't jump
@@ -287,24 +297,27 @@ const SMALL_PORTRAIT_WIDTH_PX = Math.round(SMALL_PORTRAIT_HEIGHT_PX / 2);
  * `WEAPON_SLOT_COUNT` and both have changed before. A `max` here is what keeps a column count
  * edit from silently overflowing the frame.
  */
-const FRAME_WIDTH_PX = Math.max(
-  GRID_PANEL_WIDTH_PX + SECTION_GAP_PX + SCROLLBAR_WIDTH_PX,
+const FRAME_WIDTH_U = Math.max(
+  GRID_PANEL_WIDTH_U + SECTION_GAP_U + SCROLLBAR_WIDTH_U,
   // The player section is indented to line its slots up with the grid cells — see its margin-left.
-  GRID_PANEL_CHROME_PX + SLOT_BAR_WIDTH_PX + SECTION_GAP_PX + SMALL_PORTRAIT_WIDTH_PX,
+  GRID_PANEL_CHROME_U + SLOT_BAR_WIDTH_U + SECTION_GAP_U + SMALL_PORTRAIT_WIDTH_U,
 );
 
-/** A frame's own vertical chrome: its padding on both edges plus its 2px border on both. */
-const FRAME_CHROME_HEIGHT_PX = SECTION_GAP_PX * 2 + 4;
+/**
+ * A frame's own vertical padding, both edges (UI units). Its border — a `--ui-line-2` hairline on
+ * both edges — is the rest of its chrome, and is added in CSS since it isn't a unit multiple.
+ */
+const FRAME_PADDING_HEIGHT_U = SECTION_GAP_U * 2;
 
 /**
  * The inventory tab's total height across both of its frames — the grid box, the gap, and the
- * gear box. It is the taller tab, so this is what the player tab pads itself out to; see
- * `.inv-frame--player`'s margin-bottom.
+ * gear box — excluding their borders (UI units). It is the taller tab, so this is what the player
+ * tab pads itself out to; see `.inv-frame--player`'s margin-bottom.
  */
-const INVENTORY_TAB_HEIGHT_PX =
-  GRID_PANEL_HEIGHT_PX + FRAME_CHROME_HEIGHT_PX
-  + FRAME_SPLIT_GAP_PX
-  + SMALL_PORTRAIT_HEIGHT_PX + FRAME_CHROME_HEIGHT_PX;
+const INVENTORY_TAB_HEIGHT_U =
+  GRID_PANEL_HEIGHT_U + FRAME_PADDING_HEIGHT_U
+  + FRAME_SPLIT_GAP_U
+  + SMALL_PORTRAIT_HEIGHT_U + FRAME_PADDING_HEIGHT_U;
 
 /** Fraction of the frame's width the player tab's portrait column takes. */
 const PLAYER_TAB_PORTRAIT_PCT = 33;
@@ -315,8 +328,8 @@ const PLAYER_TAB_PORTRAIT_PCT = 33;
  * air above and below it. The tab strip and the frame's top edge don't move — only the bottom
  * edge comes up — so switching tabs still can't shift anything the cursor is aiming at.
  */
-const PLAYER_FRAME_HEIGHT_PX =
-  Math.round((FRAME_WIDTH_PX * PLAYER_TAB_PORTRAIT_PCT) / 100) * 2;
+const PLAYER_FRAME_HEIGHT_U =
+  Math.round((FRAME_WIDTH_U * PLAYER_TAB_PORTRAIT_PCT) / 100) * 2;
 
 /**
  * How long the item tooltip stays up on one cell before fading out (ms). It is a reminder, not a
@@ -325,8 +338,8 @@ const PLAYER_FRAME_HEIGHT_PX =
  */
 const TOOLTIP_LIFETIME_MS = 1800;
 
-/** Pixels the stat pane scrolls per arrow press. */
-const STAT_SCROLL_STEP_PX = 24;
+/** How far the stat pane scrolls per arrow press (UI units; converted to real px on use). */
+const STAT_SCROLL_STEP_U = 32;
 
 /*
  * Rarity tier colors for the item tooltip. Desaturated from the usual purple/gold/blue so
@@ -523,7 +536,7 @@ export class InventoryOverlay {
     } else if (inDefault) {
       hints = [{ action: Action.BACK, label: 'Close' }];
     }
-    globalKeyHint.set(HintSource.INVENTORY, hints);
+    menuKeyHint.set(HintSource.INVENTORY, hints);
   }
 
   /**
@@ -799,17 +812,6 @@ export class InventoryOverlay {
       if (this.input.justPressed(Action.SLOT_RIGHT)) this.stepTab(1);
     }
 
-    /*
-     * The map tab hands its whole cursor context to the panel: arrows walk the room pins and
-     * confirm zooms between room and world view. Only Q/E and BACK stay with the menu.
-     */
-    // TODO-HUMAN: map tab is disabled until fully implemented
-    // if (this.tab === InventoryTab.MAP) {
-    //   this.mapPanel.update();
-    //   this.render();
-    //   return;
-    // }
-
     if (this.tab === InventoryTab.PLAYER) {
       this.updatePlayerTab();
       return;
@@ -818,7 +820,7 @@ export class InventoryOverlay {
     // A stub tab drives no cursor of its own, so the frame ends here — the grid logic below must
     // not run for a tab that isn't showing a grid. Rendered every frame like the others, which is
     // what keeps the tab strip live.
-    if (this.tab === InventoryTab.MAP || this.tab === InventoryTab.JOURNAL) {
+    if (this.tab === InventoryTab.JOURNAL) {
       this.render();
       return;
     }
@@ -836,8 +838,8 @@ export class InventoryOverlay {
    * input path as every other cursor in the menu.
    */
   private updatePlayerTab() {
-    if (this.input.justPressed(Action.UP)) this.statScroll -= STAT_SCROLL_STEP_PX;
-    if (this.input.justPressed(Action.DOWN)) this.statScroll += STAT_SCROLL_STEP_PX;
+    if (this.input.justPressed(Action.UP)) this.statScroll -= uiPxValue(STAT_SCROLL_STEP_U);
+    if (this.input.justPressed(Action.DOWN)) this.statScroll += uiPxValue(STAT_SCROLL_STEP_U);
     this.render();
   }
 
@@ -1143,11 +1145,11 @@ export class InventoryOverlay {
   /**
    * The tabs the player has actually unlocked, in strip order — see `TABS.unlockedBy`.
    *
-   * Resolved per call rather than cached, so finding the compass mid-run adds its chip the next
-   * time the menu renders. It is a two-item filter over a four-item list; there is nothing here
+   * Resolved per call rather than cached, so finding the journal mid-run adds its chip the next
+   * time the menu renders. It is a one-item filter over a three-item list; there is nothing here
    * worth invalidating a cache for.
    */
-  private visibleTabs(): readonly { tab: InventoryTab; label: string; icon: string }[] {
+  private visibleTabs(): readonly { tab: InventoryTab; label: string; icon: () => string }[] {
     const state = gameStore.getState();
     return TABS.filter((t) => t.unlockedBy === undefined || state.hasCollected(t.unlockedBy));
   }
@@ -1313,10 +1315,8 @@ export class InventoryOverlay {
     this.syncGlobalKeyHint();
     switch (this.tab) {
       case InventoryTab.PLAYER: this.renderPlayerTab(); return;
-      // TODO-HUMAN: both gated tabs are placeholders. The map page wants the `mapPanel` cursor
-      // context parked in `update` below; the journal page wants a monster pokédex. Only the
-      // unlock is implemented — see `TABS.unlockedBy`.
-      case InventoryTab.MAP: this.renderStubTab('Map'); return;
+      // TODO-HUMAN: the journal is a placeholder; it wants a monster pokédex. Only the unlock is
+      // implemented — see `TABS.unlockedBy`.
       case InventoryTab.JOURNAL: this.renderStubTab('Journal'); return;
       case InventoryTab.INVENTORY: this.renderInventoryTab(); return;
     }
@@ -1335,7 +1335,7 @@ export class InventoryOverlay {
   private renderTabBar(): string {
     const tabs = this.visibleTabs().map(({ tab, label, icon }) => {
       const cls = 'inv-tab' + (tab === this.tab ? ' active' : '');
-      return `<div class="${cls}">${icon}<span class="inv-tab__label">${label}</span></div>`;
+      return `<div class="${cls}">${icon()}<span class="inv-tab__label">${label}</span></div>`;
     }).join('');
     /*
      * The Q/E caps are siblings of the strip rather than badges positioned over its ends: they
@@ -1386,7 +1386,7 @@ export class InventoryOverlay {
     const state = gameStore.getState();
     const portrait = PLAYER_STANDING_PORTRAIT;
 
-    const healthPct = state.maxHealth > 0 ? (state.health / state.maxHealth) * 100 : 0;
+    const healthFraction = state.maxHealth > 0 ? state.health / state.maxHealth : 0;
     const healthBoost =
       state.getArmorMultiplier(StatMultiplier.HEALTH) * playerBuffs.multiplier(StatMultiplier.HEALTH);
 
@@ -1397,7 +1397,7 @@ export class InventoryOverlay {
     const pool = player.stamina;
     const staminaMax = pool?.max ?? 0;
     const staminaNow = pool ? pool.fraction * staminaMax : 0;
-    const staminaPct = pool ? pool.fraction * 100 : 0;
+    const staminaFraction = pool ? pool.fraction : 0;
     const staminaBoost = playerBuffs.staminaMaxMultiplier;
 
     /*
@@ -1407,26 +1407,24 @@ export class InventoryOverlay {
      * open, so nothing it shows can change under the player. Passed `NEUTRAL_MULTIPLIER` because
      * nothing boosts the hunger ceiling, so the badge would never render anyway.
      */
-    const hungerPct = state.maxHunger > 0 ? (state.hunger / state.maxHunger) * 100 : 0;
+    const hungerFraction = state.maxHunger > 0 ? state.hunger / state.maxHunger : 0;
 
     const attackMultiplier =
       state.getArmorMultiplier(StatMultiplier.ATTACK) * playerBuffs.multiplier(StatMultiplier.ATTACK);
     const speedMultiplier =
       state.getArmorMultiplier(StatMultiplier.SPEED) * playerBuffs.multiplier(StatMultiplier.SPEED);
 
+    /*
+     * The status row under the meters is the stat card's own — buffs, then afflictions, the same
+     * cells in the same order — so this tab reads as the HUD card enlarged. Afflictions appear only
+     * there: a debuff is damage over time and never a stat multiplier, so it would not show up in
+     * Attack or Speed at all. The named table further down is the one thing the card has no room
+     * for — what each buff is called and how many seconds it has left.
+     */
     const buffs = playerBuffs.active;
+    const statusHtml = statusRowHtml(buffs, playerDebuffs.active, 'ui-status-row--meter-aligned inv-status-row');
     const buffsHtml = buffs.length > 0
       ? `<div class="inv-buffs"><div class="stat-label">Buffs</div>${buffTableHtml(buffs)}</div>`
-      : '';
-    /*
-     * Afflictions get their own rows *below* the buffs rather than a column in the stat numbers,
-     * because a debuff is damage over time and never a stat multiplier — it would not show up in
-     * Attack or Speed at all, so leaving it out would hide it entirely. Presented as the stat
-     * card presents it: the icon and no countdown ring, since there is no cure to time.
-     */
-    const debuffs = playerDebuffs.active;
-    const debuffsHtml = debuffs.length > 0
-      ? `<div class="inv-debuffs"><div class="stat-label">Status</div>${debuffRowHtml(debuffs)}</div>`
       : '';
 
     this.overlay.innerHTML = `
@@ -1438,13 +1436,13 @@ export class InventoryOverlay {
           </div>
           <div class="inv-stat-col">
             <div class="inv-stat-scroll">
-              ${this.statBarHtml('HP', staminaLabel(state.health, state.maxHealth), healthPct, UI_THEME.health, healthBoost)}
-              ${this.statBarHtml('Stamina', staminaLabel(staminaNow, staminaMax), staminaPct, UI_THEME.statBarStamLit, staminaBoost)}
-              ${this.statBarHtml('Hunger', staminaLabel(state.hunger, state.maxHunger), hungerPct, UI_THEME.statBarHungerLit, NEUTRAL_MULTIPLIER)}
+              ${this.statMeterRowHtml(StatMeterKind.HEALTH, staminaLabel(state.health, state.maxHealth), healthFraction, healthBoost)}
+              ${this.statMeterRowHtml(StatMeterKind.HUNGER, staminaLabel(state.hunger, state.maxHunger), hungerFraction, NEUTRAL_MULTIPLIER)}
+              ${this.statMeterRowHtml(StatMeterKind.STAMINA, staminaLabel(staminaNow, staminaMax), staminaFraction, staminaBoost)}
+              ${statusHtml}
               ${this.statValueHtml('Attack', formatMultiplier(attackMultiplier))}
               ${this.statValueHtml('Speed', formatMultiplier(speedMultiplier))}
               ${buffsHtml}
-              ${debuffsHtml}
             </div>
             <div class="inv-scroll-indicator"><span class="up">▲</span><span class="down">▼</span></div>
           </div>
@@ -1485,19 +1483,22 @@ export class InventoryOverlay {
   }
 
   /**
-   * One bar row: label, an optional boost badge over the track's top-left, the `.ui-meter`
-   * track, and the raw `95/100` beside it. The badge is only drawn when the stat is actually
-   * boosted, so a neutral 1 renders nothing rather than a noise-adding `+0%`.
+   * One meter row: the stat card's own icon-and-bar meter (StatMeter.ts), an optional boost badge
+   * over the bar's top-left, and the raw `95/100` after it. The icon is the label — the same one
+   * the HUD card uses, so the two screens name each meter identically. The badge is only drawn
+   * when the stat is actually boosted, so a neutral 1 renders nothing rather than a noise-adding
+   * `+0%`.
    */
-  private statBarHtml(label: string, value: string, pct: number, color: string, multiplier: number): string {
+  private statMeterRowHtml(kind: StatMeterKind, value: string, fraction: number, multiplier: number): string {
     const boosted = multiplier !== NEUTRAL_MULTIPLIER;
-    const badge = boosted ? `<div class="stat-boost">${formatBoostPercent(multiplier)}</div>` : '';
-    const fillCls = boosted ? 'ui-meter__fill boosted' : 'ui-meter__fill';
     return `
-      <div class="inv-stat-row inv-stat-row--bar">
-        <div class="stat-label">${label}</div>
-        <div class="ui-meter stat-track">${badge}<div class="${fillCls}" style="--value:${Math.max(0, Math.min(100, pct))}%;background:${color}"></div></div>
-        <div class="stat-value">${value}</div>
+      <div class="inv-stat-row inv-stat-row--meter">
+        ${statMeterHtml(kind, {
+          fraction,
+          fillClass: boosted ? 'boosted' : '',
+          barExtraHtml: boosted ? `<div class="stat-boost">${formatBoostPercent(multiplier)}</div>` : '',
+          trailingHtml: `<div class="stat-value">${value}</div>`,
+        })}
       </div>`;
   }
 
@@ -1651,9 +1652,8 @@ export class InventoryOverlay {
     EQUIPMENT_SLOTS.forEach((gearSlot, i) => {
       const equipped = equippedInSlot(state, gearSlot);
       const silhouette = GEAR_SLOT_SILHOUETTES[gearSlot];
-      const inner = equipped
-        ? `<div class="item-icon small">${spriteIconHtml(ITEM_REGISTRY[equipped]?.sprite || '')}</div>`
-        : `<div class="${silhouette}"></div>`;
+      const def = equipped ? ITEM_REGISTRY[equipped] : undefined;
+      const inner = def ? slotIconHtml(def) + slotRarityHtml(def) : `<div class="${silhouette}"></div>`;
       html += `<div class="${this.slotEntryClass(CursorRegion.ARMOR, i, 'gear-slot')}">${inner}</div>`;
     });
     return html + '</div>';
@@ -1667,19 +1667,13 @@ export class InventoryOverlay {
       const itemId = equippedSlots[i];
       const cls = this.slotEntryClass(CursorRegion.SLOT_BAR, i);
       if (!itemId) {
-        html += `<div class="${cls}"><span>${i + 1}</span></div>`;
+        html += `<div class="${cls}">${slotKeyHtml(i + 1)}</div>`;
         continue;
       }
       const def = ITEM_REGISTRY[itemId];
-      const icon = `<div class="item-icon small">${spriteIconHtml(def?.sprite || '')}</div>`;
-      let qtyBadge = '';
-      // Any weapon that feeds on ammo (guns, the grenade launcher) shows its ammo count.
-      if (def?.metadata?._weaponType !== undefined && def.metadata._ammoType) {
-        qtyBadge = `<span class="qty-badge">${state.getItemCount(def.metadata._ammoType as string)}</span>`;
-      } else if (def?.stackable) {
-        qtyBadge = `<span class="qty-badge">${state.getItemCount(itemId)}</span>`;
-      }
-      html += `<div class="${cls}">${icon}${qtyBadge}<span>${i + 1}</span></div>`;
+      const count = equippedSlotCount(state, itemId);
+      const qtyBadge = count !== null ? slotQtyHtml(count) : '';
+      html += `<div class="${cls}">${slotKeyHtml(i + 1)}${slotIconHtml(def)}${slotRarityHtml(def)}${qtyBadge}</div>`;
     }
     return html + '</div>';
   }
@@ -1700,8 +1694,8 @@ export class InventoryOverlay {
     // ITEM_ACTION keeps the frozen cell marked, so the popup clearly belongs to it.
     const isFrozen = this.mode === InventoryMode.ITEM_ACTION
       && this.region === region && this.regionCol() === col;
-    return ['inv-slot-entry', extra,
-      isCursor || isDestination || isFrozen ? 'cursor' : '',
+    return ['inv-slot-entry slot-cell', extra,
+      isCursor || isDestination || isFrozen ? 'cursor slot-cell--lit' : '',
       isDestination ? 'destination' : '',
       this.isDimmed(region, col) ? 'dimmed' : '',
     ].filter(Boolean).join(' ');
@@ -1810,7 +1804,7 @@ export class InventoryOverlay {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 16px;
+        gap: ${uiPx(16)};
         font-family: var(--font-game);
         color: var(--ui-text);
         image-rendering: pixelated;
@@ -1829,25 +1823,25 @@ export class InventoryOverlay {
       /*
        * A bordered rectangle a tab renders into. It owns the background and the border;
        * everything inside floats on it with no surface of its own. Its width is fixed (see
-       * FRAME_WIDTH_PX) so the overlay can't resize when the tab changes, and each variant
+       * FRAME_WIDTH_U) so the overlay can't resize when the tab changes, and each variant
        * below states its own height — the inventory tab is TWO of these stacked, the player
        * tab one.
        */
       .inv-frame {
         box-sizing: content-box;
-        width: ${FRAME_WIDTH_PX}px;
+        width: ${uiPx(FRAME_WIDTH_U)};
         display: flex;
         flex-direction: column;
         /* flex-start, not center: the armor row and the slot bar have to line up with the grid's
            left edge, and the two rows are different widths. */
         align-items: flex-start;
-        gap: ${SECTION_GAP_PX}px;
-        padding: ${SECTION_GAP_PX}px;
+        gap: ${uiPx(SECTION_GAP_U)};
+        padding: ${uiPx(SECTION_GAP_U)};
         background: var(--ui-panel) ${UI_BG_TILE};${UI_BG_TILE_PROPS}
-        border: 2px solid var(--ui-border-dark);
+        border: var(--ui-line-2) solid var(--ui-border-dark);
         box-shadow:
-          inset 0 0 0 1px var(--ui-border),
-          inset 0 1px 0 var(--ui-border-light);
+          inset 0 0 0 var(--ui-line) var(--ui-border),
+          inset 0 var(--ui-line) 0 var(--ui-border-light);
       }
       /*
        * The inventory tab's two frames: the grid box, then the gear box below it. Two surfaces
@@ -1856,25 +1850,27 @@ export class InventoryOverlay {
        * suppresses the gap the strip would otherwise leave.
        */
       .inv-frame--grid {
-        height: ${GRID_PANEL_HEIGHT_PX}px;
+        height: ${uiPx(GRID_PANEL_HEIGHT_U)};
       }
       .inv-frame--gear {
-        height: ${SMALL_PORTRAIT_HEIGHT_PX}px;
-        margin-top: ${FRAME_SPLIT_GAP_PX}px;
+        height: ${uiPx(SMALL_PORTRAIT_HEIGHT_U)};
+        margin-top: ${uiPx(FRAME_SPLIT_GAP_U)};
       }
       /* The player tab is two columns instead of stacked rows, and shorter — see
-         PLAYER_FRAME_HEIGHT_PX. */
+         PLAYER_FRAME_HEIGHT_U. */
       .inv-frame--player {
         flex-direction: row;
         align-items: stretch;
-        height: ${PLAYER_FRAME_HEIGHT_PX}px;
+        height: ${uiPx(PLAYER_FRAME_HEIGHT_U)};
         /*
          * The overlay centers its content vertically, so a shorter tab would otherwise drift *up*
          * and drag the tab strip with it. This reserves the height the player tab gives up against
          * the inventory tab's two frames as empty space below, keeping the content box the same
          * size on both — so the tabs and the top edge hold still and only the bottom edge moves.
+         * The two hairlines are the second frame's top and bottom borders, which the player tab
+         * doesn't have.
          */
-        margin-bottom: ${INVENTORY_TAB_HEIGHT_PX - (PLAYER_FRAME_HEIGHT_PX + FRAME_CHROME_HEIGHT_PX)}px;
+        margin-bottom: calc(${uiPx(INVENTORY_TAB_HEIGHT_U - (PLAYER_FRAME_HEIGHT_U + FRAME_PADDING_HEIGHT_U))} + var(--ui-line-2) * 2);
       }
       /* Grid plus its scrollbar, side by side. Relative so the capacity readout can hang over the
          grid's bottom-right corner. */
@@ -1883,7 +1879,7 @@ export class InventoryOverlay {
         display: flex;
         flex-direction: row;
         align-items: stretch;
-        gap: ${SECTION_GAP_PX}px;
+        gap: ${uiPx(SECTION_GAP_U)};
       }
       /*
        * Free room the cursor can't reach: still a visible slot box, just recessed and drained of
@@ -1898,21 +1894,21 @@ export class InventoryOverlay {
        * scrollbar — it labels the whole grid rather than belonging to any one cell, and the corner
        * is the one place no cell's contents are ever hidden by it.
        *
-       * The negative offsets hang it past the frame's own padding and border (8px of each edge), so
+       * The negative offsets hang it past the frame's own padding and border (about 8u of each edge), so
        * it straddles the bottom-right corner rather than sitting inside it — a badge pinned *on*
        * the box reads as a label for the panel, where the same chip tucked inside reads as one more
        * thing in the grid.
        */
       .inv-capacity {
         position: absolute;
-        right: -8px;
-        bottom: -20px;
-        padding: 1px 4px;
-        font-size: 10px;
-        letter-spacing: 1px;
+        right: ${uiPx(-10)};
+        bottom: ${uiPx(-22)};
+        padding: ${uiPx(1)} ${uiPx(5)};
+        font-size: var(--ui-font-caption);
+        letter-spacing: 0.08em;
         color: var(--ui-text-accent);
         background: var(--ui-panel-dark);
-        border: 1px solid var(--ui-border-dark);
+        border: var(--ui-line) solid var(--ui-border-dark);
         pointer-events: none;
       }
       /*
@@ -1924,22 +1920,22 @@ export class InventoryOverlay {
         display: grid;
         /* Slots first, portrait second — the rows read left to right off the grid above them, and
            the figure closes the block on the right. */
-        grid-template-columns: auto ${SMALL_PORTRAIT_WIDTH_PX}px;
-        grid-template-rows: ${CELL_SIZE_PX}px ${CELL_SIZE_PX}px;
-        column-gap: ${SECTION_GAP_PX}px;
-        row-gap: ${CELL_GAP_PX}px;
+        grid-template-columns: auto ${uiPx(SMALL_PORTRAIT_WIDTH_U)};
+        grid-template-rows: ${uiPx(CELL_SIZE_U)} ${uiPx(CELL_SIZE_U)};
+        column-gap: ${uiPx(SECTION_GAP_U)};
+        row-gap: ${uiPx(CELL_GAP_U)};
         /*
          * Indented by the grid recess's own border + padding, so the slot boxes line up with the
          * grid *cells* rather than with the panel that contains them — the cells are what the eye
          * follows down the column.
          */
-        margin-left: ${GRID_PANEL_CHROME_PX}px;
+        margin-left: ${uiPx(GRID_PANEL_CHROME_U)};
       }
       .inv-portrait-small {
         grid-column: 2;
         grid-row: 1 / span 2;
-        width: ${SMALL_PORTRAIT_WIDTH_PX}px;
-        height: ${SMALL_PORTRAIT_HEIGHT_PX}px;
+        width: ${uiPx(SMALL_PORTRAIT_WIDTH_U)};
+        height: ${uiPx(SMALL_PORTRAIT_HEIGHT_U)};
         object-fit: contain;
         image-rendering: pixelated;
       }
@@ -1981,12 +1977,12 @@ export class InventoryOverlay {
       .inv-tab-group > .ui-keycap:first-child {
         right: 100%;
         left: auto;
-        margin-right: 5px;
+        margin-right: ${uiPx(6)};
       }
       .inv-tab-group > .ui-keycap:last-child {
         left: 100%;
         right: auto;
-        margin-left: 5px;
+        margin-left: ${uiPx(6)};
       }
       /*
        * Clips the tabs, and slides — see syncTabScroll(). Every tab keeps its full label and icon,
@@ -2003,9 +1999,9 @@ export class InventoryOverlay {
         flex-direction: row;
         width: max-content;
       }
-      /* No gap at all, and adjacent borders overlapped into a single 2px divider. */
+      /* No gap at all, and adjacent borders overlapped into a single hairline divider. */
       .inv-tab-track > .inv-tab + .inv-tab {
-        margin-left: -2px;
+        margin-left: calc(var(--ui-line-2) * -1);
       }
       /*
        * One tab chip. Carries its own chrome now that the bar has none, and no corner marks: the
@@ -2019,23 +2015,23 @@ export class InventoryOverlay {
         flex: none;
         display: flex;
         align-items: center;
-        gap: 5px;
-        padding: 5px 8px;
-        font-size: 11px;
-        letter-spacing: 1px;
+        gap: ${uiPx(6)};
+        padding: ${uiPx(6)} ${uiPx(10)};
+        font-size: var(--ui-font-body);
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         white-space: nowrap;
         color: var(--ui-text-muted);
         background: var(--ui-panel-dark);
-        border: 2px solid var(--ui-border-dark);
+        border: var(--ui-line-2) solid var(--ui-border-dark);
         /* No bottom border: the chip sits flush on the frame's top border, which supplies it. */
         border-bottom: none;
-        box-shadow: inset 0 0 0 1px var(--ui-inner-line);
+        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
         user-select: none;
       }
       .inv-tab__icon {
-        width: 16px;
-        height: 16px;
+        width: ${uiPx(20)};
+        height: ${uiPx(20)};
         flex: none;
         image-rendering: pixelated;
         opacity: 0.55;
@@ -2051,7 +2047,7 @@ export class InventoryOverlay {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 10px;
+        font-size: var(--ui-font-caption);
         line-height: 1;
       }
       /* The placeholder page behind a gated tab — see renderStubTab. */
@@ -2064,14 +2060,14 @@ export class InventoryOverlay {
         color: var(--ui-text-accent-light);
         background: var(--ui-panel);
         box-shadow:
-          inset 0 0 0 1px var(--ui-border),
-          inset 0 2px 0 var(--ui-border-light);
+          inset 0 0 0 var(--ui-line) var(--ui-border),
+          inset 0 var(--ui-line-2) 0 var(--ui-border-light);
       }
       /*
        * The grid recess, its cells, the cursor frame over one, and the .dimmed treatment now live
        * in components/ItemGrid.ts — the chest overlay draws the same matrix, and src/ui/ forbids
-       * it importing this surface. .item-icon and .qty-badge come from there too, which is why
-       * the slot rows below can still use them.
+       * it importing this surface. The slot box itself — ring, icon, rarity, count — is
+       * components/SlotCell.ts, which the weapon and gear rows below use too.
        */
       /*
        * The decorative scrollbar: a recess exactly as tall as the grid, with a thumb reporting
@@ -2079,23 +2075,23 @@ export class InventoryOverlay {
        */
       .inv-scrollbar {
         position: relative;
-        width: ${SCROLLBAR_WIDTH_PX}px;
-        height: ${GRID_PANEL_HEIGHT_PX}px;
+        width: ${uiPx(SCROLLBAR_WIDTH_U)};
+        height: ${uiPx(GRID_PANEL_HEIGHT_U)};
         background: ${UI_THEME.inventoryRecess};
-        border: 1px solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 1px var(--ui-inner-line);
+        border: var(--ui-line) solid var(--ui-border-dark);
+        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
       }
       .inv-scrollbar__thumb {
         position: absolute;
         left: 0;
         right: 0;
-        min-height: 8px;
+        min-height: ${uiPx(10)};
         background: var(--ui-border-light);
       }
       .inv-slot-row {
         display: flex;
         flex-direction: row;
-        gap: ${CELL_GAP_PX}px;
+        gap: ${uiPx(CELL_GAP_U)};
       }
       /* ═══ Player tab ═══ */
       .inv-portrait-col {
@@ -2104,8 +2100,8 @@ export class InventoryOverlay {
         align-items: center;
         justify-content: center;
         background: ${UI_THEME.inventoryRecess};
-        border: 2px solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 1px var(--ui-inner-line);
+        border: var(--ui-line-2) solid var(--ui-border-dark);
+        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
       }
       .inv-portrait-large {
         max-width: 100%;
@@ -2129,22 +2125,22 @@ export class InventoryOverlay {
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        padding: 0 8px;
+        padding: 0 ${uiPx(10)};
       }
       /* Each stat is its own full-width row, left-aligned. */
       .inv-stat-row {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: ${uiPx(8)};
         /* Leaves room for the boost badge, which overlays the space above the bar. */
-        margin-top: 10px;
+        margin-top: ${uiPx(12)};
       }
       .stat-label {
-        font-size: 10px;
+        font-size: var(--ui-font-body);
         color: var(--ui-text-accent);
         text-transform: uppercase;
         flex: none;
-        width: 52px;
+        width: ${uiPx(80)};
       }
       /*
        * Sits just above the track's left end. Taken out of flow entirely so it can't shift the
@@ -2154,29 +2150,52 @@ export class InventoryOverlay {
         position: absolute;
         left: 0;
         bottom: 100%;
-        font-size: 7px;
+        font-size: var(--ui-font-caption);
         line-height: 1;
         color: var(--ui-text);
-        text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
+        text-shadow:
+          calc(var(--ui-line) * -1) 0 black, 0 var(--ui-line) black,
+          var(--ui-line) 0 black, 0 calc(var(--ui-line) * -1) black;
         white-space: nowrap;
         pointer-events: none;
       }
-      /* Relative for the boost badge; .ui-meter supplies the recessed track itself. */
-      .stat-track {
-        position: relative;
-        flex: 1;
-        min-width: 0;
-        height: 9px;
+      /*
+       * A meter row is the shared StatMeter, stretched across the row. Tighter than the text rows'
+       * margin: the meter's icon already gives each meter its own height, and the boost badge fits
+       * in the icon-height band above the bar.
+       */
+      .inv-stat-row--meter {
+        margin-top: ${uiPx(6)};
       }
-      /* A boosted bar gets a light rim on the filled portion only, so it reads from the bar alone. */
-      .ui-meter__fill.boosted {
-        box-shadow: inset 0 0 0 1px rgba(235, 236, 215, 0.85);
+      .inv-stat-row--meter .ui-stat-meter {
+        flex: 1;
+      }
+      .inv-stat-row--meter .stat-value {
+        margin-left: ${uiPx(8)};
+      }
+      /* Clear of the icon, which overlaps the bar's first few pixels, and of the bar's outer ring. */
+      .inv-stat-row--meter .stat-boost {
+        left: ${uiPx(6)};
+        bottom: calc(100% + ${uiPx(2)});
+      }
+      /*
+       * A boosted bar gets a lit line along the top of its filled portion, so it reads from the bar
+       * alone. The top edge only, not a full rim: the stamina bar's fill is a few px, and a rim took half
+       * of it, washing the whole bar out to ivory.
+       */
+      .ui-stat-meter__fill.boosted {
+        box-shadow: inset 0 var(--ui-line) 0 rgba(235, 236, 215, 0.85);
+      }
+      /* The stat card's status row, at the shared buff-cell size — this tab is the card enlarged. */
+      .inv-status-row {
+        margin-top: ${uiPx(8)};
+        --buff-size: var(--ui-size-buff);
       }
       .stat-value {
-        font-size: 10px;
+        font-size: var(--ui-font-body);
         color: var(--ui-text-primary);
         flex: none;
-        width: 46px;
+        width: ${uiPx(76)};
         text-align: right;
       }
       /* A row with no bar has nothing to right-align against, so its value reads left. */
@@ -2193,32 +2212,22 @@ export class InventoryOverlay {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 4px;
-        margin-top: 10px;
-        --buff-size: 18px;
-      }
-      /* Deliberately tinier than the buffs: an affliction is a passing state, not a stat. */
-      .inv-debuffs {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-        margin-top: 10px;
-        --buff-size: 14px;
+        gap: ${uiPx(6)};
+        margin-top: ${uiPx(12)};
+        --buff-size: ${uiPx(26)};
       }
       /* Full-width heading: overrides the stat rows' fixed label column. */
-      .inv-buffs .stat-label,
-      .inv-debuffs .stat-label {
+      .inv-buffs .stat-label {
         width: 100%;
       }
       /* Shown only when the pane actually overflows — see syncStatScroll. */
       .inv-scroll-indicator {
         position: absolute;
-        right: 2px;
+        right: ${uiPx(2)};
         bottom: 0;
         display: none;
-        gap: 4px;
-        font-size: 9px;
+        gap: ${uiPx(6)};
+        font-size: var(--ui-font-caption);
         line-height: 1;
         color: var(--ui-text-dim);
         pointer-events: none;
@@ -2226,18 +2235,7 @@ export class InventoryOverlay {
       }
       /* ═══ Slot entries (weapon bar and armor row) ═══ */
       .inv-slot-entry {
-        width: ${CELL_SIZE_PX}px;
-        height: ${CELL_SIZE_PX}px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        image-rendering: pixelated;
         background-color: ${UI_THEME.inventoryCell};
-        background-image: url(/sprites/hud/inventory-slots.png);
-        background-size: 200% 100%;
-        background-position: 0% 0%;
-        background-repeat: no-repeat;
       }
       /*
        * The cursor on a slot, and the only highlight this row ever gets — the bar used to mark the
@@ -2245,7 +2243,6 @@ export class InventoryOverlay {
        * one. Lit slot art plus the brighter fill, matching a cursored grid cell.
        */
       .inv-slot-entry.cursor {
-        background-position: 100% 0%;
         background-color: ${UI_THEME.inventoryCellSelected};
       }
       /*
@@ -2256,8 +2253,8 @@ export class InventoryOverlay {
       .inv-slot-entry.destination::after {
         content: '';
         position: absolute;
-        inset: 2px;
-        border: 1px solid var(--ui-border-highlight);
+        inset: ${uiPx(SLOT_ART_U)};
+        border: var(--ui-line) solid var(--ui-border-highlight);
         pointer-events: none;
         z-index: 2;
       }
@@ -2266,8 +2263,8 @@ export class InventoryOverlay {
       .armor-silhouette,
       .headgear-silhouette,
       .backpack-silhouette {
-        width: 20px;
-        height: 22px;
+        width: ${uiPx(26)};
+        height: ${uiPx(28)};
         opacity: 0.35;
         background-color: ${UI_THEME.textDim};
         -webkit-mask-size: contain;
@@ -2291,75 +2288,52 @@ export class InventoryOverlay {
       }
       /* The tab chip's silhouette is an icon, not an empty-slot hint, so it keeps the icon size. */
       .inv-tab__icon.armor-silhouette {
-        width: 16px;
-        height: 16px;
+        width: ${uiPx(20)};
+        height: ${uiPx(20)};
         background-color: var(--ui-text-accent-light);
         opacity: 0.55;
       }
       .inv-tab.active .inv-tab__icon.armor-silhouette {
         opacity: 1;
       }
-      .inv-slot-entry img {
-        width: 28px;
-        height: 28px;
-        image-rendering: pixelated;
-      }
-      .inv-slot-entry .qty-badge {
-        position: absolute;
-        top: auto;
-        left: auto;
-        bottom: 1px;
-        right: 2px;
-        font-size: 9px;
-        font-family: var(--font-game);
-        color: var(--ui-text);
-        text-shadow: 1px 1px 0 var(--ui-bg-black);
-      }
-      .inv-slot-entry span {
-        position: absolute;
-        top: 1px;
-        left: 2px;
-        font-size: 8px;
-        color: var(--ui-text-dim);
-      }
       /* ═══ Item tooltip / action popup content ═══ */
       .detail-name {
-        font-size: 13px;
+        font-size: var(--ui-font-heading);
         color: var(--ui-text);
         text-transform: uppercase;
-        margin-bottom: 2px;
+        margin-bottom: ${uiPx(2)};
       }
       .detail-rarity {
-        font-size: 10px;
-        margin-bottom: 4px;
+        font-size: var(--ui-font-body);
+        margin-bottom: ${uiPx(6)};
       }
       .detail-description {
-        font-size: 10px;
+        font-size: var(--ui-font-body);
         color: var(--ui-text-primary);
-        margin-bottom: 3px;
+        margin-bottom: ${uiPx(4)};
         line-height: 1.3;
       }
       .detail-meta-divider {
-        border-top: 1px solid var(--ui-inner-line);
-        margin: 4px 0;
+        border-top: var(--ui-line) solid var(--ui-inner-line);
+        margin: ${uiPx(6)} 0;
       }
       .detail-stat {
-        font-size: 9px;
+        font-size: var(--ui-font-body);
         color: var(--ui-text-muted);
       }
       /* The action popup is a list of key rows, so it is tighter than the text tooltip. */
       .inv-action-popup .ui-atip__body {
-        padding: 4px 6px;
+        padding: ${uiPx(6)} ${uiPx(8)};
       }
       .inv-action-popup__row {
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 2px 0;
+        gap: ${uiPx(8)};
+        padding: ${uiPx(3)} 0;
       }
       .inv-action-popup__label {
-        font-size: 10px;
-        letter-spacing: 1px;
+        font-size: var(--ui-font-body);
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--ui-text-secondary);
         white-space: nowrap;

@@ -29,6 +29,33 @@ export class Physics {
   }
 
   /**
+   * True if the segment (x0,y0)→(x1,y1) touches `box`. Slab test with closed intervals, so a
+   * segment grazing an edge or passing exactly through the corner two boxes share counts as a
+   * hit — a hairline can't slip between two wall tiles that meet diagonally.
+   */
+  static segmentIntersects(x0: number, y0: number, x1: number, y1: number, box: AABB): boolean {
+    let tMin = 0;
+    let tMax = 1;
+    const axes: ReadonlyArray<readonly [number, number, number, number]> = [
+      [x0, x1 - x0, box.x, box.x + box.width],
+      [y0, y1 - y0, box.y, box.y + box.height],
+    ];
+    for (const [origin, delta, lo, hi] of axes) {
+      if (delta === 0) {
+        if (origin < lo || origin > hi) return false;
+        continue;
+      }
+      let t0 = (lo - origin) / delta;
+      let t1 = (hi - origin) / delta;
+      if (t0 > t1) [t0, t1] = [t1, t0];
+      tMin = Math.max(tMin, t0);
+      tMax = Math.min(tMax, t1);
+      if (tMin > tMax) return false;
+    }
+    return true;
+  }
+
+  /**
    * Returns the movement actually allowed this frame.
    *
    * Each axis is tested independently against the entity's would-be position, so

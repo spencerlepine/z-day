@@ -88,6 +88,7 @@ import {
 } from './AiShared';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { drawBar } from '../feedback/BarRenderer';
+import { createWorldText, WorldTextSize, worldTextStyle } from '../../ui/styles/GameText';
 import { BLOOD_CHANCE, BloodSystem } from '../feedback/BloodSystem';
 import { DamageNumberSystem } from '../feedback/DamageNumberSystem';
 import type { DeathAnimationSystem } from '../feedback/DeathAnimationSystem';
@@ -107,6 +108,47 @@ const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * FRAME_DURATION;
 /** Pixel height of the floating enemy health bar and its gap above the sprite. */
 const HEALTH_BAR_HEIGHT = 2;
 const HEALTH_BAR_GAP = 1;
+
+/**
+ * Added to the enemy's depth for its overhead bar and name. Depths are whole pixels of feet-y,
+ * so a fraction draws them straight after their own sprite without passing anything else.
+ */
+const OVERHEAD_DEPTH_BIAS = 0.5;
+/** Gap between a boss's name and the top of its health bar. */
+const BOSS_NAME_GAP = 1;
+
+/** White and outlined, so the name reads over anything behind it. */
+const BOSS_NAME_STYLE = worldTextStyle({ size: WorldTextSize.SMALL });
+BOSS_NAME_STYLE.fontSize = WorldTextSize.SMALL * 0.9;
+
+/**
+ * Pixels from the hitbox top up to the health bar's top edge. An ordinary enemy's bar sits on its
+ * hitbox; a boss's sits on top of its head, since a boss's sprite towers over its box and a bar
+ * at the hitbox would be drawn across its chest. The head is the cell top (`hitboxOffsetY` above
+ * the box) less the art's measured transparent headroom, so a differently drawn boss needs no
+ * tuning.
+ */
+function healthBarRise(enemy: Enemy): number {
+  const headAboveHitbox = enemy.typeDef.boss ? Math.max(0, enemy.hitboxOffsetY - enemy.spriteHeadroom) : 0;
+  return headAboveHitbox + HEALTH_BAR_HEIGHT + HEALTH_BAR_GAP;
+}
+
+/**
+ * Whether the floating health bar is up. An ordinary enemy shows it briefly after a hit; a boss
+ * shows it for the whole fight — from waking until it dies or the player leaves — which is the rule
+ * the old screen-anchored boss card used. DORMANT is excluded so the bar arrives with the fight,
+ * on the same beat as the battle music, rather than on map entry.
+ */
+function isHealthBarShown(enemy: Enemy): boolean {
+  if (enemy.bossId !== null) return enemy.state !== EnemyState.DORMANT;
+  return enemy.healthBarTimer > 0;
+}
+
+/** Everything stacked above the hitbox — bar, plus a boss's name — so the alert icon clears it. */
+function overheadClearance(enemy: Enemy): number {
+  const label = enemy.nameLabel ? enemy.nameLabel.height + BOSS_NAME_GAP : 0;
+  return healthBarRise(enemy) + label + HEALTH_BAR_GAP;
+}
 
 /** Debug overlay colours — yellow for awareness, red for strike reach and the hitbox. */
 const DEBUG_AWARENESS_COLOR = 0xffff00;
@@ -468,9 +510,21 @@ export class EnemySystem {
       };
     }
 
+    // In the depth-sorted entity layer beside the sprite, not worldContainer — which draws wholly
+    // beneath that layer, so a chest or wall in front of the enemy hid its bar. See drawHealthBar.
     enemy.healthBar = new Graphics();
     enemy.healthBar.visible = false;
-    this.worldContainer.addChild(enemy.healthBar);
+    this.entityLayer.addChild(enemy.healthBar);
+
+    if (typeDef.boss) {
+      // Every facing of the idle set, so the bar holds still as the boss turns rather than bobbing
+      // with whichever row happens to be drawn.
+      enemy.spriteHeadroom = this.animationSystem.headroom(`${prefix}idle`);
+      enemy.nameLabel = createWorldText(typeDef.boss.name, BOSS_NAME_STYLE);
+      enemy.nameLabel.anchor.set(0.5, 1);
+      enemy.nameLabel.visible = false;
+      this.entityLayer.addChild(enemy.nameLabel);
+    }
 
     enemy.alertIcon = new Graphics();
     enemy.alertIcon.visible = false;
@@ -511,7 +565,7 @@ export class EnemySystem {
       // only thing that heals — no longer exists.
       this.persistBossHealth(enemy);
       this.endBossMusic(enemy);
-      destroyAgentDisplay(enemy, this.worldContainer, this.animationSystem, [enemy.healthBar]);
+      destroyAgentDisplay(enemy, this.worldContainer, this.animationSystem, [enemy.healthBar, enemy.nameLabel]);
     }
     this.enemies = [];
     this.spawnTimer = 0;
@@ -647,16 +701,14 @@ export class EnemySystem {
       enemy.updateFlash(dt);
       enemy.syncSpriteToPosition();
 
-      if (enemy.healthBarTimer > 0) {
-        enemy.healthBarTimer -= dt;
-        this.drawHealthBar(enemy);
-        enemy.healthBar.visible = true;
-      } else {
-        enemy.healthBar.visible = false;
-      }
+      if (enemy.healthBarTimer > 0) enemy.healthBarTimer -= dt;
+      const barShown = isHealthBarShown(enemy);
+      if (barShown) this.drawHealthBar(enemy);
+      enemy.healthBar.visible = barShown;
+      if (enemy.nameLabel) enemy.nameLabel.visible = barShown;
 
       // Clearance is the health bar's slot, so the two never overlap when both are up.
-      tickAlertIcon(enemy, dt, HEALTH_BAR_HEIGHT + HEALTH_BAR_GAP * 2);
+      tickAlertIcon(enemy, dt, overheadClearance(enemy));
 
       // Silent while it isn't yet allowed to act — a dormant boss growling from behind
       // unrendered walls would announce it before its emergence does.
@@ -1119,6 +1171,9 @@ export class EnemySystem {
     switch (ability.kind) {
       case AbilityKind.MELEE:
         this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
+        // Re-checked at impact: the player may have stepped behind cover during the windup,
+        // and that is a whiff — performed, but nothing lands.
+        if (!this.hasReach(enemy, playerCX, playerCY)) return true;
         this.damagePlayer(this.abilityDamage(enemy, ability.damage), playerCX, playerCY, { damageType: ability.damageType });
         this.rollBleed(enemy);
         return true;
@@ -1138,7 +1193,8 @@ export class EnemySystem {
         // rather than being all-or-nothing at the rim.
         const radiusPx = ability.radiusTiles * TILE_SIZE;
         const dist = enemy.distanceTo(playerCX, playerCY);
-        if (dist > radiusPx) return true;
+        // The shockwave travels along the ground, so a wall between them shelters the player.
+        if (dist > radiusPx || !this.hasReach(enemy, playerCX, playerCY)) return true;
         const damage = Math.round(this.abilityDamage(enemy, ability.damage) * (1 - dist / radiusPx));
         if (damage > 0) this.damagePlayer(damage, playerCX, playerCY, { damageType: ability.damageType });
         return true;
@@ -1314,7 +1370,21 @@ export class EnemySystem {
       if (!this.throwableSystem) return false;
       return this.hasThrowClearance(enemy, playerCX, playerCY);
     }
-    return true;
+    // Contact attacks are range-gated by `selectAbility`, but range alone lets a zombie bite
+    // through a wall the two are pressed against from either side.
+    return this.hasReach(enemy, playerCX, playerCY);
+  }
+
+  /**
+   * Whether nothing solid stands between the enemy and the player — the gate for every attack
+   * that reaches the player directly rather than flying to them (melee, ground smash).
+   *
+   * Uses the exact collider boxes, not the tile grid `hasLineOfSight` marches: a player hugging
+   * a thin wall stands in a cell the grid calls solid, and a grid ray would refuse a bite from
+   * the *open* side as readily as one through the wall.
+   */
+  private hasReach(enemy: Enemy, playerCX: number, playerCY: number): boolean {
+    return this.collisionWorld.isSegmentClear(enemy.centerX, enemy.centerY, playerCX, playerCY);
   }
 
   /**
@@ -1473,10 +1543,6 @@ export class EnemySystem {
 
     const killed = enemy.takeDamage(amount);
 
-    // The boss's health is already shown by the screen-anchored stat card, so a type can
-    // opt out of the redundant floating popup.
-    if (enemy.typeDef.boss?.hideHealthBarPopup) enemy.healthBarTimer = 0;
-
     // Wakes an unaware enemy. Set by attacks that can land from outside its awareness
     // radius (gunfire, explosions), so being shot from cover still draws aggro.
     if (opts.alert) enemy.alert();
@@ -1538,19 +1604,32 @@ export class EnemySystem {
     // facing. The corpse animation is a detached sprite from here on — see DeathAnimationSystem
     // for why the dead enemy is not kept in the array in a DYING state.
     this.deathAnimations?.play(enemy);
-    destroyAgentDisplay(enemy, this.worldContainer, this.animationSystem, [enemy.healthBar]);
+    destroyAgentDisplay(enemy, this.worldContainer, this.animationSystem, [enemy.healthBar, enemy.nameLabel]);
     this.enemies.splice(index, 1);
     return enemy;
   }
 
 
+  /**
+   * A boss's bar is widened by `BossDef.healthBarScale`, so it is wider than its own hitbox —
+   * hence centred on the hitbox rather than left-aligned to it — and its name sits centred on top.
+   */
   private drawHealthBar(enemy: Enemy) {
-    const barW = enemy.hitboxW;
-    const barH = HEALTH_BAR_HEIGHT;
+    const barW = enemy.hitboxW * (enemy.typeDef.boss?.healthBarScale ?? 1);
 
-    drawBar(enemy.healthBar, barW, barH, enemy.healthFraction, HEALTH_BAR_COLORS, 0.5);
-    enemy.healthBar.x = enemy.x;
-    enemy.healthBar.y = enemy.y - barH - HEALTH_BAR_GAP;
+    drawBar(enemy.healthBar, barW, HEALTH_BAR_HEIGHT, enemy.healthFraction, HEALTH_BAR_COLORS, 0.5);
+    enemy.healthBar.x = enemy.centerX - barW / 2;
+    enemy.healthBar.y = enemy.y - healthBarRise(enemy);
+    // The enemy's own depth (its sprite's, set in `syncSpriteToPosition` just before this), so
+    // the bar is in front of whatever the enemy is in front of and behind whatever it is behind.
+    // The fraction is what breaks the tie with its own sprite, so the bar never sinks into it.
+    enemy.healthBar.zIndex = enemy.sprite.zIndex + OVERHEAD_DEPTH_BIAS;
+
+    if (enemy.nameLabel) {
+      enemy.nameLabel.x = enemy.centerX;
+      enemy.nameLabel.y = enemy.healthBar.y - BOSS_NAME_GAP;
+      enemy.nameLabel.zIndex = enemy.healthBar.zIndex;
+    }
   }
 
   /**

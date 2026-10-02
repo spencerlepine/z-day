@@ -483,7 +483,7 @@ export function destroyAgentDisplay(
   agent: AiActorAgent & { id: string },
   worldContainer: Container,
   animationSystem: AnimationSystem,
-  extras: ReadonlyArray<Graphics | null> = [],
+  extras: ReadonlyArray<Container | null> = [],
 ) {
   // From its own parent, not from `worldContainer`: the enemy's sprite lives in the
   // depth-sorted entity layer while the rest of its display objects don't.
@@ -494,8 +494,7 @@ export function destroyAgentDisplay(
     debugRuntime.deregister(g);
   }
   worldContainer.removeChild(agent.alertIcon);
-  for (const g of extras) {
-    if (g) worldContainer.removeChild(g);
-  }
+  // From their own parents, like the sprite: the enemy's bar and name sit in the entity layer.
+  for (const g of extras) g?.removeFromParent();
   animationSystem.reset(agent.id);
 }

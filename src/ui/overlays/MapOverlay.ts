@@ -1,550 +1,407 @@
 /**
- * MapOverlay — the map, rendered as a fixed-size panel inside another screen's frame.
+ * MapOverlay — the full-screen world map, opened from gameplay with `Action.MAP_OPEN`.
  *
- * It is not a screen: it owns no overlay, no open/close key handling, and no BACK. The
- * host (`InventoryOverlay`, as its Map tab) decides when it is visible, calls `update()` on
- * the frames it owns the cursor, and splices `renderHtml()` into its own markup — then
- * calls `paint()` once the markup is live so the canvas can be blitted into the DOM.
+ * A dark see-through veil over the frozen game, and on it one near-full-screen panel: the world
+ * minimap's static pixels (`world-minimap.json`, generated offline by `gen-minimap.mjs`), every
+ * outdoor chunk at its `rect`. No pins, no labels, no fog — the pixels and a "you are here" mark.
  *
- * Two views, toggled with ATTACK (D) — the zoom: a Room View of a single room, and the
- * World View of every visited room with a navigable pin cursor (arrow keys).
+ * Its own surface rather than an inventory tab, opened and closed by `index.ts` the way the chest
+ * is: the loop hands it the frame, in `InputMode.MAP`, until BACK.
  *
- * Only visited rooms are drawn onto the canvas at runtime — unvisited rooms have
- * no visual presence (pixel data stays in JSON, never rendered until discovered).
- * Pins overlay the canvas via absolute-positioned HTML.
+ * ### Camera
  *
- * Both views letterbox nothing: the map is scaled and then *cropped* to the host's panel,
- * which is why the panel can be a rectangle of the host's choosing rather than the map's
- * own aspect ratio. Room View additionally zooms past the fit and keeps the crop centred
- * on the player, so opening the map lands on where they are standing.
+ * Opens centred on the player at `DEFAULT_ZOOM_INDEX`, every time — the zoom is deliberately
+ * ephemeral, reset on open and never stored. Arrows pan while held, at a constant *screen* speed
+ * so a pan feels the same at every zoom; the view is clamped so it never runs past the world's
+ * edge, and a view wider than the world simply centres it.
+ *
+ * Every zoom level is a whole number of *device* pixels per map pixel, so the map stays crisp
+ * pixel art at every step rather than smearing at a fractional scale.
+ *
+ * ### Sizing
+ *
+ * The panel is a rectangle filling the window less a margin, so it fits any page shape — wide,
+ * tall, phone — rather than a fixed aspect. Its canvas is re-measured every frame while open (a
+ * resize or rotation just re-fits) and backed at `devicePixelRatio`, so a high-DPI screen gets
+ * sharp map pixels instead of an upscaled blur. The camera is in map pixels throughout, so
+ * nothing about the view changes when the panel does except how much of the world fits in it.
+ *
+ * **Indoors, the map still shows the overworld** — the inside of a building is never mapped. The
+ * mark sits on the overworld door the building was entered by, however many rooms deep the player
+ * has gone: each interior's manifest entry carries that `entrance`, derived offline from the
+ * map-id tree, so it needs no state and is right straight after loading a save made indoors. The
+ * area tab names the chunk that door is on.
+ *
+ * ### Chrome
+ *
+ * The bezel is the shared `.ui-map-frame` (LARGE) — the same component as the minimap HUD's, so
+ * the two read as one device at two sizes. Everything else drawn over the screen is static CSS,
+ * never repainted by `draw()`: a faint reticle grid, a tab naming the area, a north mark, and a
+ * one-line legend for the player's mark. The grid is fixed to the *screen*, not the world — it is
+ * the display's reticle, which is why it doesn't pan with the map.
  */
-import { Action, Input, getKeyForAction } from '../../components/Input';
-import { gameStore } from '../../state/gameStore';
+import { Action, Input } from '../../components/Input';
 import { TILE_SIZE } from '../../constants';
-import { injectSharedUIStyles, UI_THEME } from '../styles/SharedStyles';
+import { player } from '../../entities/actors/Player';
+import { gameStore } from '../../state/gameStore';
 import {
-  DIFFICULTY_COLORS,
-  Difficulty,
-  MinimapManifest,
-  MinimapRoom,
+  decodeRoomPixels,
   loadMinimapManifest,
+  type MinimapManifest,
+  type MinimapRoom,
 } from '../components/MapData';
-
-enum MapView {
-  ROOM = 'room',
-  WORLD = 'world',
-}
-
-enum MapNavDirection {
-  UP = 'up',
-  DOWN = 'down',
-  LEFT = 'left',
-  RIGHT = 'right',
-}
+import { UILayer } from '../Layers';
+import { HintSource, menuKeyHint, type KeyHint } from '../MenuKeyHintHUD';
+import { injectSharedUIStyles, MapFrameSize, pixelCorners, UI_THEME, uiPx } from '../styles/SharedStyles';
 
 /**
- * How far past a plain fit Room View zooms. Above 1 the room is cropped by the panel and
- * the crop follows the player — the point of the zoom — so raising this shows less of the
- * room and more detail. At 1 the whole room fits and the crop never moves.
+ * Zoom steps, as multiples of the largest whole scale at which the entire world fits the panel.
+ * Index 0 is the whole world; each step after shows less of it, larger.
  */
-const ROOM_VIEW_ZOOM = 1.35;
+const ZOOM_LEVELS = [1, 2, 3, 4, 6];
 
-/** Placement of a scaled map inside the panel: content size plus the crop offset. */
-interface MapLayout {
-  contentW: number;
-  contentH: number;
-  offsetX: number;
-  offsetY: number;
-}
+/** Where every opening starts — enough to see the chunk the player is in and its neighbours. */
+const DEFAULT_ZOOM_INDEX = 1;
+
+/** Pan speed while an arrow is held, in CSS pixels per second — the same feel at every zoom. */
+const PAN_SPEED_PX = 360;
+
+/** The "you are here" mark's side, in CSS px — never smaller than one map pixel. */
+const PLAYER_MARK_MIN_PX = 6;
+
+/** Gap between the panel and the window's sides and top, in UI units — scales with the UI. */
+const FRAME_MARGIN_U = 16;
+
+/**
+ * Extra room under the panel for the key-hint strip in the bottom-right corner, in UI units:
+ * the strip's keycap row (~20u) plus a little air above it.
+ */
+const HINT_STRIP_RESERVE_U = 24;
+
+/** Spacing of the reticle grid over the screen, in CSS px. */
+const RETICLE_CELL_PX = 48;
+
+const HINTS: KeyHint[] = [
+  { action: Action.BACK, label: 'Close' },
+  { action: Action.ZOOM_OUT, pairedAction: Action.ZOOM_IN, label: 'Zoom' },
+];
 
 export class MapOverlay {
   private input: Input;
-  private cursorIndex: number = 0;
-  private manifest: MinimapManifest | null = null;
+  private root: HTMLDivElement;
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
-  private currentView: MapView = MapView.ROOM;
-  /** Room shown by Room View — the player's room on open, or whichever room was zoomed into. */
-  private viewingMapId: string = '';
-  /** Scratch canvas for the single-room render, sized per room. */
-  private roomCanvas: HTMLCanvasElement;
-  private roomCtx: CanvasRenderingContext2D;
-  /** Outer size of the panel, in px — dictated by the host frame, not by the map. */
-  private panelW: number;
-  private panelH: number;
+  private manifest: MinimapManifest | null = null;
+  /** Every outdoor chunk composited once at 1px per map pixel; each frame crops and scales it. */
+  private world: HTMLCanvasElement | null = null;
+  private isOpen = false;
+  private zoomIndex = DEFAULT_ZOOM_INDEX;
+  /** Camera centre, in map pixels. */
+  private centerX = 0;
+  private centerY = 0;
+  /** The player's mark, in map pixels, or null when there is nowhere to put it. */
+  private mark: { x: number; y: number } | null = null;
+  /** What was last drawn, so a still frame doesn't redraw the canvas. */
+  private drawnKey = '';
+  /** The area tab's name line — written on open, not per frame. */
+  private areaName: HTMLElement;
 
-  constructor(input: Input, panelWidthPx: number, panelHeightPx: number) {
+  constructor(input: Input) {
     injectSharedUIStyles();
+    injectStyles();
     this.input = input;
-    this.panelW = panelWidthPx;
-    this.panelH = panelHeightPx;
 
-    this.canvas = document.createElement('canvas');
-    this.ctx = this.canvas.getContext('2d')!;
-    this.roomCanvas = document.createElement('canvas');
-    this.roomCtx = this.roomCanvas.getContext('2d')!;
-
-    this.injectStyles();
-    this.loadManifest();
-  }
-
-  private async loadManifest() {
-    this.manifest = await loadMinimapManifest();
-    if (this.manifest) {
-      this.canvas.width = this.manifest.imageWidth;
-      this.canvas.height = this.manifest.imageHeight;
-    }
-  }
-
-  /** Seeds the cursor and view from where the player is standing. Called on becoming visible. */
-  open() {
-    if (!this.manifest) return;
-    const currentMap = gameStore.getState().currentMap;
-    const idx = this.manifest.rooms.findIndex((r) => r.mapId === currentMap);
-    this.cursorIndex = idx >= 0 ? idx : 0;
-    this.viewingMapId = currentMap;
-    // No pixel data for the current room (unmapped interior) — nothing to zoom into.
-    this.currentView = idx >= 0 ? MapView.ROOM : MapView.WORLD;
-  }
-
-  /**
-   * Drives the view toggle and the pin cursor. BACK is deliberately not handled — the host
-   * owns closing, so the map can never disagree with it about what backing out means.
-   */
-  update() {
-    if (!this.manifest) return;
-
-    if (this.currentView === MapView.ROOM) {
-      if (this.input.justPressed(Action.ATTACK)) {
-        this.currentView = MapView.WORLD;
-      }
-      return;
-    }
-
-    const moves: [Action, MapNavDirection][] = [
-      [Action.UP, MapNavDirection.UP],
-      [Action.DOWN, MapNavDirection.DOWN],
-      [Action.LEFT, MapNavDirection.LEFT],
-      [Action.RIGHT, MapNavDirection.RIGHT],
-    ];
-    for (const [action, direction] of moves) {
-      if (!this.input.justPressed(action)) continue;
-      const next = this.findNearest(direction);
-      if (next !== -1) this.cursorIndex = next;
-    }
-
-    if (this.input.justPressed(Action.ATTACK) && this.canZoomIn()) {
-      this.viewingMapId = this.manifest.rooms[this.cursorIndex].mapId;
-      this.currentView = MapView.ROOM;
-    }
-  }
-
-  /** Whether the highlighted pin is a room the player has actually been to. */
-  private canZoomIn(): boolean {
-    const room = this.manifest?.rooms[this.cursorIndex];
-    return !!room && gameStore.getState().isLocationVisited(room.mapId);
-  }
-
-  /**
-   * Key hints for the live view, for the host to render in its own hint list. Zoom-in is
-   * only advertised when the selected room can actually be entered.
-   */
-  hintLines(): string[] {
-    const attack = getKeyForAction(Action.ATTACK);
-    // Named as the zoom rather than as the destination view: confirm is a zoom axis now,
-    // and "Zoom Out"/"Zoom In" reads as one key doing one thing in both directions.
-    if (this.currentView === MapView.ROOM) return [`[${attack}] Zoom Out`];
-    return [
-      '[Arrows] Navigate',
-      ...(this.canZoomIn() ? [`[${attack}] Zoom In`] : []),
-    ];
-  }
-
-  private findNearest(direction: MapNavDirection): number {
-    if (!this.manifest) return -1;
-    const rooms = this.manifest.rooms;
-    const current = rooms[this.cursorIndex];
-    let bestIdx = -1;
-    let bestDist = Infinity;
-
-    for (let i = 0; i < rooms.length; i++) {
-      if (i === this.cursorIndex) continue;
-      const room = rooms[i];
-
-      let valid = false;
-      switch (direction) {
-        case MapNavDirection.RIGHT: valid = room.pinX > current.pinX; break;
-        case MapNavDirection.LEFT: valid = room.pinX < current.pinX; break;
-        case MapNavDirection.DOWN: valid = room.pinY > current.pinY; break;
-        case MapNavDirection.UP: valid = room.pinY < current.pinY; break;
-      }
-
-      if (valid) {
-        const dist = Math.hypot(room.pinX - current.pinX, room.pinY - current.pinY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = i;
-        }
-      }
-    }
-
-    return bestIdx;
-  }
-
-  /**
-   * Decodes a room's run-length hex pixels into `target` at the given offset.
-   * Shared by the world composite and the single-room zoom.
-   */
-  private decodeRoomPixels(room: MinimapRoom, ctx: CanvasRenderingContext2D, offsetX: number, offsetY: number) {
-    const { rect, pixels } = room;
-    const imgData = ctx.createImageData(rect.w, rect.h);
-    let pixelIdx = 0;
-    let strIdx = 0;
-
-    while (strIdx < pixels.length && pixelIdx < rect.w * rect.h) {
-      if (pixels[strIdx] === '.') {
-        // Transparent pixel
-        const base = pixelIdx * 4;
-        imgData.data[base] = 0;
-        imgData.data[base + 1] = 0;
-        imgData.data[base + 2] = 0;
-        imgData.data[base + 3] = 0;
-        strIdx += 1;
-      } else {
-        // 6-char hex RRGGBB
-        const r = parseInt(pixels.slice(strIdx, strIdx + 2), 16);
-        const g = parseInt(pixels.slice(strIdx + 2, strIdx + 4), 16);
-        const b = parseInt(pixels.slice(strIdx + 4, strIdx + 6), 16);
-        const base = pixelIdx * 4;
-        imgData.data[base] = r;
-        imgData.data[base + 1] = g;
-        imgData.data[base + 2] = b;
-        imgData.data[base + 3] = 255;
-        strIdx += 6;
-      }
-      pixelIdx++;
-    }
-
-    ctx.putImageData(imgData, offsetX, offsetY);
-  }
-
-  /**
-   * Scales a map of `srcW`×`srcH` source pixels into the panel and works out where to crop
-   * it. `zoom` above 1 makes the content overflow the panel; `focusX`/`focusY` (source
-   * pixels) are then held in the middle of the visible window, clamped so the crop never
-   * runs off the content. Content smaller than the panel is centred instead.
-   */
-  private layout(srcW: number, srcH: number, zoom: number, focusX: number, focusY: number): MapLayout {
-    const scale = Math.min(this.panelW / srcW, this.panelH / srcH) * zoom;
-    const contentW = srcW * scale;
-    const contentH = srcH * scale;
-    const axis = (content: number, panel: number, focus: number) => {
-      const overflow = content - panel;
-      if (overflow <= 0) return overflow / 2; // negative — centres the content
-      return Math.max(0, Math.min(overflow, focus * scale - panel / 2));
-    };
-    return {
-      contentW,
-      contentH,
-      offsetX: axis(contentW, this.panelW, focusX),
-      offsetY: axis(contentH, this.panelH, focusY),
-    };
-  }
-
-  /** The panel markup for the live view. Follow it with `paint()` once it's in the DOM. */
-  renderHtml(): string {
-    if (this.currentView === MapView.ROOM) {
-      const html = this.renderRoomView();
-      // No pixel data for the room being viewed — fall back rather than render an empty
-      // frame. The view flip has to happen before the markup is built, hence the retry.
-      if (html !== null) return html;
-      this.currentView = MapView.WORLD;
-    }
-    return this.renderWorldView();
-  }
-
-  /**
-   * Copies the offscreen canvas into the live DOM canvas. Separate from `renderHtml`
-   * because the host owns the innerHTML write that puts that canvas on the page.
-   */
-  paint(root: HTMLElement) {
-    const domCanvas = root.querySelector('.map-canvas') as HTMLCanvasElement | null;
-    if (!domCanvas) return;
-    const source = this.currentView === MapView.ROOM ? this.roomCanvas : this.canvas;
-    if (source.width === 0 || source.height === 0) return;
-    domCanvas.getContext('2d')!.drawImage(source, 0, 0);
-  }
-
-  /**
-   * Room View — one room's pixels blown up past the panel, cropped around the player when
-   * the room being viewed is the one they're standing in. Returns null when the room has no
-   * pixel data, so the caller can fall back to World View.
-   */
-  private renderRoomView(): string | null {
-    if (!this.manifest) return null;
-    const state = gameStore.getState();
-    const room = this.manifest.rooms.find((r) => r.mapId === this.viewingMapId);
-    if (!room) return null;
-
-    const { w, h } = room.rect;
-    this.roomCanvas.width = w;
-    this.roomCanvas.height = h;
-    this.roomCtx.clearRect(0, 0, w, h);
-    this.decodeRoomPixels(room, this.roomCtx, 0, 0);
-
-    // The player marker — and the crop's focus — only make sense in the room they occupy;
-    // any other room is framed on its own centre.
-    const isCurrentRoom = room.mapId === state.currentMap;
-    // playerPosition is map-local pixels; the minimap is 1px per tile.
-    const localTileX = Math.floor(state.playerPosition.x / TILE_SIZE);
-    const localTileY = Math.floor(state.playerPosition.y / TILE_SIZE);
-    const onMap = isCurrentRoom
-      && localTileX >= 0 && localTileX < w && localTileY >= 0 && localTileY < h;
-
-    const layout = this.layout(
-      w, h, ROOM_VIEW_ZOOM,
-      onMap ? localTileX + 0.5 : w / 2,
-      onMap ? localTileY + 0.5 : h / 2,
-    );
-
-    let markerHtml = '';
-    if (onMap) {
-      // Center on the tile, so +0.5, expressed as a percentage of the scaled-up content.
-      const leftPercent = ((localTileX + 0.5) / w) * 100;
-      const topPercent = ((localTileY + 0.5) / h) * 100;
-      markerHtml = `<div class="room-player-marker" style="left:${leftPercent.toFixed(3)}%;top:${topPercent.toFixed(3)}%">
-        <div class="player-pulse"></div>
-        <div class="player-figure">
-          <div class="player-head"></div>
-          <div class="player-body"></div>
-        </div>
-        <div class="player-label">YOU</div>
-      </div>`;
-    }
-
-    const diffColor = DIFFICULTY_COLORS[room.difficulty as Difficulty] || UI_THEME.textDim;
-    const title = `<div class="map-room-title" style="border-color:${diffColor}">${room.name}</div>`;
-    return this.renderViewport(w, h, layout, markerHtml, title);
-  }
-
-  private renderWorldView(): string {
-    if (!this.manifest) return '<div class="map-panel"></div>';
-    const state = gameStore.getState();
-    const rooms = this.manifest.rooms;
-    const imgW = this.manifest.imageWidth;
-    const imgH = this.manifest.imageHeight;
-
-    // Clear and redraw only visited rooms
-    this.ctx.clearRect(0, 0, imgW, imgH);
-    for (const room of rooms) {
-      if (state.isLocationVisited(room.mapId)) {
-        this.decodeRoomPixels(room, this.ctx, room.rect.x, room.rect.y);
-      }
-    }
-
-    // Build pin overlay HTML
-    let pinsHtml = '';
-    for (let i = 0; i < rooms.length; i++) {
-      const room = rooms[i];
-      const visited = state.isLocationVisited(room.mapId);
-      const isCursor = i === this.cursorIndex;
-
-      let pinClass = 'map-pin';
-      if (visited) pinClass += ' visited';
-      if (isCursor) pinClass += ' highlighted';
-
-      const diffColor = visited
-        ? (DIFFICULTY_COLORS[room.difficulty as Difficulty] || UI_THEME.textDim)
-        : UI_THEME.innerLine;
-
-      const pxPercent = (room.pinX / imgW) * 100;
-      const pyPercent = (room.pinY / imgH) * 100;
-
-      const label = visited ? `<div class="pin-label">${room.name}</div>` : '';
-
-      pinsHtml += `<div class="${pinClass}" style="left:${pxPercent.toFixed(2)}%;top:${pyPercent.toFixed(2)}%">
-        <div class="pin-outline">
-          <div class="pin-dot" style="background: ${diffColor};">
-            <div class="pin-center"></div>
+    this.root = document.createElement('div');
+    this.root.id = 'map-overlay';
+    this.root.innerHTML = `
+      <div class="map-overlay__frame ui-map-frame ${MapFrameSize.LARGE}">
+        <div class="ui-map-frame__screen map-overlay__screen">
+          <canvas class="map-overlay__canvas"></canvas>
+          <div class="map-overlay__reticle"></div>
+          <div class="map-overlay__tab">
+            <span class="map-overlay__tab-label">Area map</span>
+            <span class="map-overlay__tab-name"></span>
           </div>
+          <div class="map-overlay__north">N</div>
+          <div class="map-overlay__legend"><i class="map-overlay__swatch"></i>You</div>
         </div>
-        ${label}
       </div>`;
-    }
+    this.canvas = this.root.querySelector('canvas')!;
+    this.areaName = this.root.querySelector('.map-overlay__tab-name')!;
+    this.ctx = this.canvas.getContext('2d')!;
+    (document.getElementById('game-container') || document.body).appendChild(this.root);
 
-    // The world fits whole (zoom 1), so the focus is only a tie-breaker for centring.
-    const layout = this.layout(imgW, imgH, 1, imgW / 2, imgH / 2);
-    return this.renderViewport(imgW, imgH, layout, pinsHtml);
+    void this.load();
+  }
+
+  private async load() {
+    const manifest = await loadMinimapManifest();
+    const world = document.createElement('canvas');
+    world.width = manifest.imageWidth;
+    world.height = manifest.imageHeight;
+    const ctx = world.getContext('2d')!;
+    for (const room of manifest.rooms) decodeRoomPixels(room, ctx, room.rect.x, room.rect.y);
+    this.manifest = manifest;
+    this.world = world;
+    // Opened before the manifest arrived: centre now that there is something to centre on.
+    if (this.isOpen) this.recentre();
+  }
+
+  /** Shows the map centred on the player at the default zoom. */
+  open() {
+    this.isOpen = true;
+    this.root.style.display = 'flex';
+    this.zoomIndex = DEFAULT_ZOOM_INDEX;
+    this.recentre();
+    menuKeyHint.set(HintSource.MAP, HINTS);
+  }
+
+  close() {
+    this.isOpen = false;
+    this.root.style.display = 'none';
+    menuKeyHint.set(HintSource.MAP, null);
+  }
+
+  /** Zoom and pan for this frame, then redraw if anything moved. */
+  update(dt: number) {
+    if (!this.isOpen) return;
+    // Re-asserted every frame (it diffs), so a keyboard→controller switch relabels the keys.
+    menuKeyHint.set(HintSource.MAP, HINTS);
+    this.fitCanvas();
+
+    if (this.input.justPressed(Action.ZOOM_IN)) this.zoomIndex = Math.min(this.zoomIndex + 1, ZOOM_LEVELS.length - 1);
+    if (this.input.justPressed(Action.ZOOM_OUT)) this.zoomIndex = Math.max(this.zoomIndex - 1, 0);
+
+    const step = ((PAN_SPEED_PX * this.dpr()) / this.scale()) * dt;
+    if (this.input.isActive(Action.LEFT)) this.centerX -= step;
+    if (this.input.isActive(Action.RIGHT)) this.centerX += step;
+    if (this.input.isActive(Action.UP)) this.centerY -= step;
+    if (this.input.isActive(Action.DOWN)) this.centerY += step;
+    this.clampCamera();
+    this.draw();
+  }
+
+  /** Puts the camera on the player and refreshes their mark and the area tab. */
+  private recentre() {
+    this.mark = this.playerPoint();
+    this.areaName.textContent = this.areaChunk()?.name ?? '';
+    const fallback = this.manifest
+      ? { x: this.manifest.imageWidth / 2, y: this.manifest.imageHeight / 2 } : { x: 0, y: 0 };
+    ({ x: this.centerX, y: this.centerY } = this.mark ?? fallback);
+    this.fitCanvas();
+    this.clampCamera();
+    this.drawnKey = '';
+    this.draw();
+  }
+
+  /** The player's spot on the world image, in map pixels. */
+  private playerPoint(): { x: number; y: number } | null {
+    if (!this.manifest) return null;
+    const { currentMap } = gameStore.getState();
+    const chunk = this.manifest.rooms.find((r) => r.mapId === currentMap);
+    if (chunk) {
+      const perPixel = TILE_SIZE * this.manifest.tilesPerPixel;
+      return { x: chunk.rect.x + player.centerX / perPixel, y: chunk.rect.y + player.centerY / perPixel };
+    }
+    // Indoors: the overworld door the building was entered by (see the docblock).
+    return this.manifest.interiors.find((r) => r.mapId === currentMap)?.entrance ?? null;
   }
 
   /**
-   * The shared frame: a fixed-size window clipping a scaled canvas plus its pin overlay.
-   * Both live in one shifted content box, so pin percentages stay relative to the map.
+   * The outdoor chunk the player is in — or, indoors, the one their building's door is on: the
+   * first segment of the map id (`001-002_room` → `001_overworld`).
    */
-  private renderViewport(
-    srcW: number,
-    srcH: number,
-    layout: MapLayout,
-    pinsHtml: string,
-    titleHtml = '',
-  ): string {
-    const { contentW, contentH, offsetX, offsetY } = layout;
-    const box = `left:${(-offsetX).toFixed(2)}px;top:${(-offsetY).toFixed(2)}px;`
-      + `width:${contentW.toFixed(2)}px;height:${contentH.toFixed(2)}px`;
-    return `
-      <div class="map-panel">
-        <div class="map-content" style="${box}">
-          <canvas class="map-canvas" width="${srcW}" height="${srcH}"></canvas>
-          <div class="map-pins">${pinsHtml}</div>
-        </div>
-        ${titleHtml}
-      </div>
-    `;
+  private areaChunk(): MinimapRoom | null {
+    if (!this.manifest) return null;
+    const chunkId = `${gameStore.getState().currentMap.split(/[-_]/)[0]}_overworld`;
+    return this.manifest.rooms.find((r) => r.mapId === chunkId) ?? null;
   }
 
-  private injectStyles() {
-    const style = document.createElement('style');
-    style.textContent = `
-      /*
-       * The clipping window. Its size comes from the host frame, so the map is cropped to
-       * fit the surrounding UI rather than the UI stretching to the map's aspect ratio.
-       */
-      .map-panel {
-        position: relative;
-        box-sizing: border-box;
-        width: ${this.panelW}px;
-        height: ${this.panelH}px;
-        overflow: hidden;
-        background: var(--ui-bg-deep);
-        border: 2px solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 1px var(--ui-border);
-        font-family: var(--font-game);
-        color: var(--ui-text);
-      }
-      /* The scaled map, shifted by the crop offset. */
-      .map-content {
-        position: absolute;
-      }
-      .map-canvas {
-        width: 100%;
-        height: 100%;
-        image-rendering: pixelated;
-      }
-      .map-pins {
-        position: absolute;
-        inset: 0;
-      }
-      .map-pin {
-        position: absolute;
-        transform: translate(-50%, -50%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-      }
-      /* Square, hard-edged pins — the map is part of the same pixel console as the panels
-         around it, so nothing here is a smooth circle. */
-      .pin-outline {
-        border: 2px solid var(--ui-bg-black);
-        box-shadow: inset 0 0 0 1px var(--ui-border-light);
-        padding: 1px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .pin-dot {
-        width: 8px;
-        height: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .pin-center {
-        width: 4px;
-        height: 4px;
-        background: transparent;
-      }
-      .map-pin.highlighted .pin-center {
-        background: rgba(7, 8, 4, 0.5);
-      }
-      /* The cursor pin is picked out by a brighter rim, not by a glow. */
-      .map-pin.highlighted .pin-outline {
-        box-shadow: inset 0 0 0 1px var(--ui-text-accent-light);
-      }
-      /* Room name, over the map rather than above it — the panel height is fixed. */
-      .map-room-title {
-        position: absolute;
-        left: 0;
-        top: 0;
-        font-size: 10px;
-        color: var(--ui-text);
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        padding: 2px 8px;
-        background: rgba(7, 8, 4, 0.72);
-        border-bottom: 2px solid var(--ui-border);
-        text-shadow: 1px 1px 2px #000;
-        pointer-events: none;
-      }
-      /* Player ping: a small head-and-body figure over an expanding pulse ring. */
-      .room-player-marker {
-        position: absolute;
-        transform: translate(-50%, -50%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      .player-pulse {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 28px;
-        height: 28px;
-        margin: -14px 0 0 -14px;
-        border-radius: 50%;
-        border: 2px solid rgba(169, 199, 155, 0.9);
-        animation: player-ping 1.6s ease-out infinite;
-      }
-      @keyframes player-ping {
-        0% { transform: scale(0.4); opacity: 0.9; }
-        100% { transform: scale(1.6); opacity: 0; }
-      }
-      .player-figure {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        filter: drop-shadow(0 0 3px rgba(169, 199, 155, 0.8));
-      }
-      .player-head {
-        width: 8px;
-        height: 8px;
-        background: var(--ui-text);
-        border: 2px solid var(--ui-bg-black);
-      }
-      .player-body {
-        width: 14px;
-        height: 9px;
-        margin-top: -1px;
-        background: var(--ui-text);
-        border: 2px solid var(--ui-bg-black);
-      }
-      /* Absolute so it doesn't shift the figure off the player's actual tile. */
-      .player-label {
-        position: absolute;
-        top: 100%;
-        white-space: nowrap;
-        font-size: 8px;
-        letter-spacing: 1px;
-        color: var(--ui-confirm-text);
-        text-shadow: 1px 1px 2px #000;
-      }
-      .pin-label {
-        font-size: 8px;
-        color: var(--ui-text-primary);
-        white-space: nowrap;
-        text-shadow: 1px 1px 2px #000;
-      }
-    `;
-    document.head.appendChild(style);
+  /**
+   * Device pixels per map pixel at the current zoom — always a whole number. The base is the
+   * largest whole scale at which the entire world fits the panel's *shorter* fit, so zoom index 0
+   * shows all of it whatever the panel's shape.
+   */
+  private scale(): number {
+    if (!this.manifest) return 1;
+    const fit = Math.floor(Math.min(
+      this.canvas.width / this.manifest.imageWidth,
+      this.canvas.height / this.manifest.imageHeight,
+    ));
+    return Math.max(1, fit) * ZOOM_LEVELS[this.zoomIndex];
   }
+
+  private dpr(): number {
+    return window.devicePixelRatio || 1;
+  }
+
+  /** Keeps the canvas backing store the panel's on-screen size in device pixels. */
+  private fitCanvas() {
+    const frame = this.canvas.parentElement!;
+    const w = Math.round(frame.clientWidth * this.dpr());
+    const h = Math.round(frame.clientHeight * this.dpr());
+    if (w === this.canvas.width && h === this.canvas.height) return;
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.drawnKey = '';
+  }
+
+  /** Holds the view inside the world; a view wider than the world centres it on that axis. */
+  private clampCamera() {
+    if (!this.manifest) return;
+    const scale = this.scale();
+    const axis = (center: number, viewPx: number, worldPx: number) => {
+      const half = viewPx / scale / 2;
+      if (half * 2 >= worldPx) return worldPx / 2;
+      return Math.min(Math.max(center, half), worldPx - half);
+    };
+    this.centerX = axis(this.centerX, this.canvas.width, this.manifest.imageWidth);
+    this.centerY = axis(this.centerY, this.canvas.height, this.manifest.imageHeight);
+  }
+
+  private draw() {
+    if (!this.world || this.canvas.width === 0) return;
+    const scale = this.scale();
+    // Snapped to whole device pixels, so a pan never lands map pixels on a half-pixel and shimmers.
+    const left = Math.round(this.centerX * scale - this.canvas.width / 2);
+    const top = Math.round(this.centerY * scale - this.canvas.height / 2);
+    const key = `${left},${top},${scale},${this.canvas.width},${this.canvas.height}`;
+    if (key === this.drawnKey) return;
+    this.drawnKey = key;
+
+    const ctx = this.ctx;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    // The whole world image, placed so the camera centre lands mid-canvas; the canvas clips it.
+    ctx.drawImage(this.world, -left, -top, this.world.width * scale, this.world.height * scale);
+
+    if (this.mark) {
+      const outline = Math.round(this.dpr());
+      const size = Math.max(Math.round(PLAYER_MARK_MIN_PX * this.dpr()), scale);
+      const x = Math.round(this.mark.x * scale - left - size / 2);
+      const y = Math.round(this.mark.y * scale - top - size / 2);
+      ctx.fillStyle = UI_THEME.bgBlack;
+      ctx.fillRect(x - outline, y - outline, size + outline * 2, size + outline * 2);
+      ctx.fillStyle = UI_THEME.confirmText;
+      ctx.fillRect(x, y, size, size);
+    }
+  }
+}
+
+let stylesInjected = false;
+
+function injectStyles() {
+  if (stylesInjected) return;
+  stylesInjected = true;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    /* The veil: the frozen game stays faintly visible behind it, so the map reads as an overlay. */
+    #map-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--ui-bg-deep) 82%, transparent);
+      z-index: ${UILayer.MENU};
+    }
+    /*
+     * Pinned in from every edge rather than given a size or an aspect, so it is whatever rectangle
+     * the window leaves — with extra room at the bottom for the key-hint strip. The bezel itself is
+     * the shared \`.ui-map-frame\`; this only places it.
+     */
+    .map-overlay__frame {
+      position: absolute;
+      top: ${uiPx(FRAME_MARGIN_U)};
+      left: ${uiPx(FRAME_MARGIN_U)};
+      right: ${uiPx(FRAME_MARGIN_U)};
+      bottom: ${uiPx(FRAME_MARGIN_U + HINT_STRIP_RESERVE_U)};
+    }
+    .map-overlay__screen {
+      background: var(--ui-bg-deep);
+    }
+    .map-overlay__canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+    /*
+     * The reticle: hairlines every RETICLE_CELL_PX, plus a brighter pair through the centre — the
+     * crosshair a pan is steering. Translucent ivory, so it reads over grass, dirt and the void
+     * alike without hiding any of them.
+     */
+    .map-overlay__reticle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(color-mix(in srgb, var(--ui-text) 22%, transparent), color-mix(in srgb, var(--ui-text) 22%, transparent))
+          50% 0 / 1px 100% no-repeat,
+        linear-gradient(color-mix(in srgb, var(--ui-text) 22%, transparent), color-mix(in srgb, var(--ui-text) 22%, transparent))
+          0 50% / 100% 1px no-repeat,
+        repeating-linear-gradient(90deg, color-mix(in srgb, var(--ui-text) 7%, transparent) 0 1px, transparent 1px ${RETICLE_CELL_PX}px),
+        repeating-linear-gradient(0deg, color-mix(in srgb, var(--ui-text) 7%, transparent) 0 1px, transparent 1px ${RETICLE_CELL_PX}px);
+    }
+    /*
+     * The labels share one look: a small chamfered plate of the bezel's own panel colour, lit
+     * hairline inside, so they read as part of the hardware rather than as text floating on
+     * the map.
+     */
+    .map-overlay__tab,
+    .map-overlay__north,
+    .map-overlay__legend {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-sm);
+      padding: var(--ui-space-xs) var(--ui-space-sm);
+      background: var(--ui-panel-dark);
+      box-shadow: inset 0 0 0 var(--ui-line) var(--ui-border);
+      clip-path: ${pixelCorners(3)};
+      font-family: var(--font-game);
+      font-size: var(--ui-font-body);
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ui-text-secondary);
+      pointer-events: none;
+    }
+    .map-overlay__tab {
+      top: var(--ui-space-sm);
+      left: var(--ui-space-sm);
+      padding: var(--ui-space-sm) var(--ui-space-md);
+    }
+    .map-overlay__tab-label {
+      color: var(--ui-text-dim);
+    }
+    .map-overlay__tab-name {
+      color: var(--ui-text-accent);
+      font-size: var(--ui-font-heading);
+    }
+    /* Square, so the letter sits like a compass rose's cap. */
+    .map-overlay__north {
+      top: var(--ui-space-sm);
+      right: var(--ui-space-sm);
+      width: ${uiPx(28)};
+      height: ${uiPx(28)};
+      padding: 0;
+      justify-content: center;
+      color: var(--ui-text-accent);
+    }
+    .map-overlay__legend {
+      bottom: var(--ui-space-sm);
+      left: var(--ui-space-sm);
+      font-size: var(--ui-font-caption);
+    }
+    /* The player's mark in miniature — same fill and outline \`draw()\` paints. */
+    .map-overlay__swatch {
+      width: ${uiPx(8)};
+      height: ${uiPx(8)};
+      background: var(--ui-confirm-text);
+      box-shadow: 0 0 0 var(--ui-line) var(--ui-bg-black);
+    }
+  `;
+  document.head.appendChild(style);
 }

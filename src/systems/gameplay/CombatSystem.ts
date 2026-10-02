@@ -8,8 +8,8 @@
  * Throwables delegate to ThrowableSystem once the throw target is resolved.
  *
  * Aiming is assisted: ranged and thrown attacks snap to the nearest enemy inside the
- * weapon's detection range, and only fall back to the player's facing (with random
- * spread) when nothing is in range.
+ * weapon's detection range and within `AIM_ASSIST_ARC_DEGREES` of the player's facing,
+ * and only fall back to the player's facing (with random spread) when nothing qualifies.
  *
  * Death itself is NOT handled here — the game loop watches player health and shows
  * the DeathScreenUI screen. The older in-place respawn path is preserved, commented, at the
@@ -19,7 +19,7 @@ import { Container, Graphics } from 'pixi.js';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
-import { angleFromDirection, Direction } from '../../entities/Direction';
+import { angleFromDirection, Direction, vectorFromDirection } from '../../entities/Direction';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
 import { isShootablePlacedTarget, ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
@@ -71,6 +71,16 @@ const BLIND_FIRE_SPREAD_DEGREES = 60;
  * the target — so a snapped shot is close to perfect but never literally perfect.
  */
 const AIM_SPREAD_RADIANS = 0.15;
+
+/**
+ * Full width (degrees) of the arc, centered on the player's facing, that auto-aim will
+ * snap to. Anything in the wedge behind the player is ignored, so walking away from an
+ * enemy and firing blind-fires forward instead of spinning round to shoot it.
+ */
+const AIM_ASSIST_ARC_DEGREES = 270;
+
+/** Cosine of half the aim-assist arc — the minimum facing·direction dot product for a target. */
+const AIM_ASSIST_MIN_COS = Math.cos((AIM_ASSIST_ARC_DEGREES / 2) * (Math.PI / 180));
 
 /**
  * How much wider both firing cones get while the player is sprinting. One knob for the
@@ -499,8 +509,10 @@ export class CombatSystem {
     playerCY: number,
     radius: number,
     requireLineOfSight: boolean,
+    requireAimArc: boolean,
   ): Enemy | null {
     const enemies = this.enemySystem.getEnemies();
+    const facing = this.getFacingVector();
     const radiusSq = radius * radius;
     const candidates = this.candidates;
     const distsSq = this.candidateDistSq;
@@ -512,6 +524,7 @@ export class CombatSystem {
       const dy = enemy.centerY - playerCY;
       const distSq = dx * dx + dy * dy;
       if (distSq > radiusSq) continue;
+      if (requireAimArc && !this.isInAimArc(dx, dy, distSq, facing)) continue;
       candidates[count] = enemy;
       distsSq[count] = distSq;
       count++;
@@ -559,8 +572,10 @@ export class CombatSystem {
     playerCY: number,
     radius: number,
     requireLineOfSight: boolean,
+    requireAimArc: boolean,
   ): CrosshairTarget | null {
     const state = gameStore.getState();
+    const facing = this.getFacingVector();
     const placed = state.getPlacedObjectsForMap(state.currentMap);
     let best: CrosshairTarget | null = null;
     let bestDistSq = Number.POSITIVE_INFINITY;
@@ -575,6 +590,7 @@ export class CombatSystem {
       const dy = cy - playerCY;
       const distSq = dx * dx + dy * dy;
       if (distSq > radius * radius) continue;
+      if (requireAimArc && !this.isInAimArc(dx, dy, distSq, facing)) continue;
       if (requireLineOfSight && !this.collisionWorld.hasLineOfSight(playerCX, playerCY, cx, cy, { ignoreLiquid: true })) {
         continue;
       }
@@ -607,10 +623,11 @@ export class CombatSystem {
     radius: number,
     requireLineOfSight: boolean,
     canTargetPlacedObjects: boolean,
+    requireAimArc: boolean,
   ): CrosshairTarget | null {
-    const enemy = this.getClosestTarget(playerCX, playerCY, radius, requireLineOfSight);
+    const enemy = this.getClosestTarget(playerCX, playerCY, radius, requireLineOfSight, requireAimArc);
     const shootable = canTargetPlacedObjects
-      ? this.getClosestShootableTarget(playerCX, playerCY, radius, requireLineOfSight)
+      ? this.getClosestShootableTarget(playerCX, playerCY, radius, requireLineOfSight, requireAimArc)
       : null;
 
     if (!enemy && !shootable) return null;
@@ -640,6 +657,22 @@ export class CombatSystem {
     };
   }
 
+  /** Unit vector of the player's current facing — the centre of the aim-assist arc. */
+  private getFacingVector(): { x: number; y: number } {
+    return vectorFromDirection(this.playerSystem?.getFacingDirection() ?? Direction.DOWN);
+  }
+
+  /**
+   * Whether an offset `(dx, dy)` from the player lies inside the aim-assist arc around
+   * `facing`. Compares the dot product against `AIM_ASSIST_MIN_COS * |d|`, so no `atan2`
+   * or `sqrt` per candidate beyond the one for the length. A target dead-centre on the
+   * player counts as in front.
+   */
+  private isInAimArc(dx: number, dy: number, distSq: number, facing: { x: number; y: number }): boolean {
+    if (distSq === 0) return true;
+    return dx * facing.x + dy * facing.y >= AIM_ASSIST_MIN_COS * Math.sqrt(distSq);
+  }
+
   /** Drops scratch-array references so resolved enemies aren't retained until next call. */
   private releaseCandidates(count: number) {
     for (let i = 0; i < count; i++) this.candidates[i] = undefined as unknown as Enemy;
@@ -655,7 +688,9 @@ export class CombatSystem {
    * throw only reaches `_throwRange`. The reticle promises a hit, so it uses the
    * tighter of the two. Melee is a short-range AoE swing that ignores LOS.
    */
-  private getEngagementRange(): { radius: number; requireLineOfSight: boolean; canTargetPlacedObjects: boolean } {
+  private getEngagementRange(): {
+    radius: number; requireLineOfSight: boolean; canTargetPlacedObjects: boolean; requireAimArc: boolean;
+  } {
     const state = gameStore.getState();
     const equipped = state.equippedSlots[state.activeSlotIndex];
     const hasItem = equipped ? state.inventory.some((s) => s?.itemId === equipped) : false;
@@ -672,6 +707,7 @@ export class CombatSystem {
         radius: Math.min(aimTiles, reachTiles) * TILE_SIZE,
         requireLineOfSight: true,
         canTargetPlacedObjects: state.getItemCount(meta!._ammoType!) > 0,
+        requireAimArc: true,
       };
     }
 
@@ -684,12 +720,16 @@ export class CombatSystem {
         radius: Math.min(aimRadius, throwTiles * TILE_SIZE),
         requireLineOfSight: true,
         canTargetPlacedObjects: false,
+        requireAimArc: true,
       };
     }
 
-    // Melee, unarmed, or a non-weapon item — the player's own swing radius.
+    // Melee, unarmed, or a non-weapon item — the player's own swing radius. The swing is
+    // an all-round AoE, so it isn't limited to the aim-assist arc.
     const meleeTiles = PLAYER_STATS.attackRadius;
-    return { radius: meleeTiles * TILE_SIZE, requireLineOfSight: false, canTargetPlacedObjects: false };
+    return {
+      radius: meleeTiles * TILE_SIZE, requireLineOfSight: false, canTargetPlacedObjects: false, requireAimArc: false,
+    };
   }
 
   /**
@@ -701,7 +741,7 @@ export class CombatSystem {
   private updateCrosshairIndicator(dt: number) {
     this.trackInputIdle(dt);
 
-    const { radius, requireLineOfSight, canTargetPlacedObjects } = this.getEngagementRange();
+    const { radius, requireLineOfSight, canTargetPlacedObjects, requireAimArc } = this.getEngagementRange();
 
     // A zero radius has no target, same as nothing being in range — pass null so the
     // reticle fades out instead of being cut.
@@ -710,7 +750,7 @@ export class CombatSystem {
       const playerCX = player.centerX;
       const playerCY = player.centerY;
       target = this.getClosestCrosshairTarget(
-        playerCX, playerCY, radius, requireLineOfSight, canTargetPlacedObjects,
+        playerCX, playerCY, radius, requireLineOfSight, canTargetPlacedObjects, requireAimArc,
       );
     }
 
@@ -747,7 +787,7 @@ export class CombatSystem {
     detectionRadius: number = DEFAULT_DETECTION_RADIUS,
   ): { x: number; y: number } {
     const maxRange = maxRangeTiles * TILE_SIZE;
-    const closestTarget = this.getClosestCrosshairTarget(playerCX, playerCY, detectionRadius, true, true);
+    const closestTarget = this.getClosestCrosshairTarget(playerCX, playerCY, detectionRadius, true, true, true);
 
     if (closestTarget) {
       return { x: closestTarget.centerX, y: closestTarget.centerY };
@@ -769,7 +809,7 @@ export class CombatSystem {
    * is in range (so blind-firing doesn't feel laser-accurate).
    */
   private getFireDirection(playerCX: number, playerCY: number, detectionRadius: number = DEFAULT_DETECTION_RADIUS): { x: number; y: number } {
-    const closestTarget = this.getClosestCrosshairTarget(playerCX, playerCY, detectionRadius, true, true);
+    const closestTarget = this.getClosestCrosshairTarget(playerCX, playerCY, detectionRadius, true, true, true);
 
     // Read live — firing this frame while sprinting widens whichever cone applies.
     const spreadScale = this.playerSystem?.isSprinting ? SPRINT_SPREAD_MULTIPLIER : 1;

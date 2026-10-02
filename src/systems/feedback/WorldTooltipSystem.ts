@@ -12,6 +12,13 @@
  * (see `tooltipLayer` in index.ts) so they draw above every other world visual — enemies,
  * walk-behind tiles, effects — while still tracking world coordinates.
  *
+ * **Positioned by the world, sized by the UI.** The bubble counter-scales the layer's zoom so
+ * one of its pixels is `uiSizedWorldText().pixel` screen px, and its label is set at the UI heading
+ * size: the prompt is HUD text, and the world
+ * zoom is chosen to frame a tile band, not to make text readable. Its geometry constants below
+ * are therefore in *bubble* pixels; only the anchor offsets (`HEAD_GAP`, `APPEAR_RISE`) are world
+ * pixels, since they measure distance from a thing in the world.
+ *
  * **Two tiers, one visible bubble.** A `WARNING` outranks a `PROMPT` for its lifetime and
  * then the prompt reappears if it is still valid: pressing the attack key on a locked door
  * must read `I need a key`, not keep advertising `(D) to smash`. They never stack.
@@ -29,7 +36,8 @@ import { Action, getKeyForAction } from '../../components/Input';
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { gameStore } from '../../state/gameStore';
 import { TILE_SIZE } from '../../constants';
-import { createWorldText, WorldTextSize, worldTextStyle } from '../../ui/styles/GameText';
+import { createWorldText, uiSizedWorldText, WorldTextSize, worldTextStyle } from '../../ui/styles/GameText';
+import { viewport } from '../render/ViewportSystem';
 
 /**
  * Where a tooltip anchors: the top-centre of the thing it is talking about, re-read every
@@ -52,17 +60,24 @@ export const WARNING_POPUP_DURATION_MS = 1200;
 /** Gap in world pixels between the anchor point and the bubble's tail tip. */
 const HEAD_GAP = 1;
 
-/** Bubble padding and tail geometry, in world pixels. */
-const PADDING_X = 4;
-const PADDING_Y = 2;
-const TAIL_WIDTH = 6;
-const TAIL_HEIGHT = 4;
+/** Space between the inner outline and the label, in bubble pixels (see the file docblock). */
+const PADDING_X = 6;
+const PADDING_Y = 3;
 
 /**
- * The doubled outline that gives the bubble its chamfered pixel look: 1px black outer,
- * 1px white inner, both with a 1px corner radius, over a square black fill.
+ * The tail is a stepped pixel triangle, not a polygon: a polygon's diagonals are anti-aliased
+ * and read as a smudge at this size. `TAIL_ROWS` white rows below the box, 2px narrower each row
+ * (6, 4, 2), each with a 1px black outline either side and a black tip row under the last — so
+ * the tail is `TAIL_ROWS + 1` bubble pixels tall.
  */
-const CORNER_RADIUS = 1;
+const TAIL_ROWS = 3;
+const TAIL_HEIGHT = TAIL_ROWS + 1;
+
+/**
+ * The doubled outline: 1px black outer, 1px white inner, over a black fill. Both rings have their
+ * corner pixel cut — the same chamfer the DOM UI uses, and drawn from rectangles rather than a
+ * `roundRect`, whose anti-aliased 1px radius is what made the corners look smudged.
+ */
 const BORDER_WIDTH = 1;
 
 /*
@@ -75,11 +90,17 @@ const OUTER_OUTLINE = 0x000000;
 const INNER_OUTLINE = 0xffffff;
 const BUBBLE_FILL = 0x000000;
 
-/** Text style. Outline on — matches the crisp look of the other world-space pop-ups. */
+/**
+ * Text style. **No outline**: the label sits on the bubble's opaque black fill, where a black stroke
+ * is invisible — and Pixi insets stroked glyphs by half the stroke width, which put every glyph
+ * edge on a half pixel and anti-aliased the pixel font into a grey smear. **Not bold** either:
+ * DotGothic16 has no bold face, so the canvas synthesises one by smearing each glyph sideways.
+ * Its size is a placeholder: each bubble clones it at `uiSizedWorldText().fontSize`.
+ */
 const TOOLTIP_TEXT_STYLE = worldTextStyle({
   size: WorldTextSize.SMALL,
   fill: '#ffffff',
-  bold: true,
+  outline: false,
 });
 
 /** Seconds of a warning's lifetime spent fading out at the end. */
@@ -145,6 +166,9 @@ export class WorldTooltipSystem {
   private bubble: Container | null = null;
   /** Text currently rasterized into `bubble`, for the rebuild diff. */
   private renderedText: string | null = null;
+  /** The `uiSizedWorldText()` the bubble was rasterized for — a UI-scale step rebuilds it. */
+  private renderedPixel = 0;
+  private renderedFontSize = 0;
   private prompt: TooltipPrompt | null = null;
   private warning: ActiveTooltip | null = null;
   private warningLifetime = 0;
@@ -201,7 +225,14 @@ export class WorldTooltipSystem {
       return;
     }
 
-    if (active.text !== this.renderedText) this.rebuild(active.text);
+    const sizing = uiSizedWorldText();
+    if (
+      active.text !== this.renderedText
+      || sizing.pixel !== this.renderedPixel
+      || sizing.fontSize !== this.renderedFontSize
+    ) {
+      this.rebuild(active.text, sizing.pixel, sizing.fontSize);
+    }
     if (!this.bubble) return;
     this.appearElapsed += dt;
 
@@ -272,49 +303,66 @@ export class WorldTooltipSystem {
   }
 
   /** Rasterizes `text` into a fresh bubble, replacing whatever was drawn before. */
-  private rebuild(text: string) {
+  private rebuild(text: string, pixel: number, fontSize: number) {
     this.destroyBubble();
     if (!this.layer) return;
 
-    const label = createWorldText(text, TOOLTIP_TEXT_STYLE);
-    label.x = PADDING_X;
-    label.y = PADDING_Y;
-
-    // Ceil so the box always fully contains the glyphs while its borders and tail still
-    // land on whole world pixels.
-    const boxW = Math.ceil(label.width) + PADDING_X * 2;
-    const boxH = Math.ceil(label.height) + PADDING_Y * 2;
-
+    const style = TOOLTIP_TEXT_STYLE.clone();
+    style.fontSize = fontSize;
+    // Nearest sampling: the texture is rasterized at exactly the on-screen size, so each texel is
+    // one screen pixel, and linear sampling could only soften it.
+    const label = createWorldText(text, style, pixel, { nearest: true });
     const inset = BORDER_WIDTH * 2;
+    label.x = inset + PADDING_X;
+    label.y = inset + PADDING_Y;
+
+    // Ceil so the box always fully contains the glyphs while its borders and tail still land on
+    // whole bubble pixels; even, so the tail (whose rows are all even widths) centres exactly.
+    let boxW = Math.ceil(label.width) + (inset + PADDING_X) * 2;
+    if (boxW % 2) boxW += 1;
+    const boxH = Math.ceil(label.height) + (inset + PADDING_Y) * 2;
+
+    const b = BORDER_WIDTH;
+    const mid = boxW / 2;
     const background = new Graphics();
+    // Outermost-inward — black ring, white ring, fill — each a plus of two rects, which cuts the
+    // corner pixel off the ring. Rects rather than strokes, so every edge lands on a whole pixel.
     background
-      // Outermost-inward: black frame, white frame, then the interior fill. Drawn as three
-      // filled shapes rather than strokes so every edge lands on a whole world pixel — a
-      // centred 1px stroke would straddle two.
-      .roundRect(0, 0, boxW, boxH, CORNER_RADIUS)
+      .rect(b, 0, boxW - b * 2, boxH).rect(0, b, boxW, boxH - b * 2)
       .fill({ color: OUTER_OUTLINE })
-      .roundRect(BORDER_WIDTH, BORDER_WIDTH, boxW - inset, boxH - inset, CORNER_RADIUS)
+      .rect(b * 2, b, boxW - b * 4, boxH - b * 2).rect(b, b * 2, boxW - b * 2, boxH - b * 4)
       .fill({ color: INNER_OUTLINE })
       .rect(inset, inset, boxW - inset * 2, boxH - inset * 2)
-      .fill({ color: BUBBLE_FILL })
-      // Tail points down at the anchor, centred under the box, matching the inner outline.
-      .poly([
-        boxW / 2 - TAIL_WIDTH / 2, boxH,
-        boxW / 2 + TAIL_WIDTH / 2, boxH,
-        boxW / 2, boxH + TAIL_HEIGHT,
-      ])
-      .fill({ color: INNER_OUTLINE });
+      .fill({ color: BUBBLE_FILL });
+    // The tail's black outline first: each row 2px wider than the white row it frames, plus the
+    // tip row under the last.
+    for (let row = 0; row <= TAIL_ROWS; row++) {
+      const half = TAIL_ROWS - row + 1;
+      background.rect(mid - half, boxH + row, half * 2, 1);
+    }
+    background.fill({ color: OUTER_OUTLINE });
+    // Then the white body. Its first row sits *on* the box's black bottom ring, replacing it under
+    // the tail, so the tail and the white ring are one continuous outline rather than a triangle
+    // floating a pixel below the box.
+    // One pixel wider each side than the row below, so the staircase steps in evenly from the ring.
+    background.rect(mid - TAIL_ROWS - 1, boxH - b, (TAIL_ROWS + 1) * 2, 1);
+    for (let row = 0; row < TAIL_ROWS; row++) {
+      const half = TAIL_ROWS - row;
+      background.rect(mid - half, boxH + row, half * 2, 1);
+    }
+    background.fill({ color: INNER_OUTLINE });
 
     const bubble = new Container();
     bubble.addChild(background);
     bubble.addChild(label);
     // Anchor at the tail tip so positioning only needs the target's top-centre point.
-    // Rounded for the same pixel-alignment reason as syncPosition().
-    bubble.pivot.set(Math.round(boxW / 2), boxH + TAIL_HEIGHT);
+    bubble.pivot.set(mid, boxH + TAIL_HEIGHT);
 
     this.layer.addChild(bubble);
     this.bubble = bubble;
     this.renderedText = text;
+    this.renderedPixel = pixel;
+    this.renderedFontSize = fontSize;
     // A fresh bubble replays the appear animation — including when a warning pre-empts a
     // prompt, which is a new thing being said and should land the same way.
     this.appearElapsed = 0;
@@ -331,18 +379,25 @@ export class WorldTooltipSystem {
   /**
    * Places the tail tip `HEAD_GAP` above the anchor point.
    *
-   * Both axes are rounded to whole world pixels. Anchors are fractional — the player's
-   * position while walking, a ground item mid-bob — and letting the bubble sit on
-   * half-pixels makes its border and tail shimmer as it slides between pixel boundaries.
+   * Snapped to whole **screen** pixels, not world pixels. Anchors are fractional — the player's
+   * position while walking, a ground item mid-bob — and so is the layer itself, which follows the
+   * camera (`-camera.x × zoom`). A bubble on a half pixel shimmers its border and samples its
+   * text between texels, which is what blurs it; rounding in world units alone can't fix that,
+   * because the layer's own offset is still fractional.
    */
   private syncPosition(anchor: AnchorProvider) {
-    if (!this.bubble) return;
+    if (!this.bubble || !this.layer) return;
     const { x, y } = anchor();
-    // The appear rise: the bubble starts APPEAR_RISE px low and settles. Rounded with the
-    // rest of the offset, so it steps in whole world pixels like everything else here.
+    // The appear rise: the bubble starts APPEAR_RISE px low and settles.
     const rise = APPEAR_RISE * (1 - this.appearProgress());
-    this.bubble.x = Math.round(x);
-    this.bubble.y = Math.round(y - HEAD_GAP + rise);
+    const zoom = viewport.scale;
+    const snap = (world: number, layerOffset: number) =>
+      (Math.round(layerOffset + world * zoom) - layerOffset) / zoom;
+    this.bubble.x = snap(x, this.layer.x);
+    this.bubble.y = snap(y - HEAD_GAP + rise, this.layer.y);
+    // Re-applied every frame rather than at build time, because the world zoom can change under a
+    // bubble that stays up (a resize) without its text or the UI scale changing.
+    this.bubble.scale.set(this.renderedPixel / zoom);
   }
 }
 

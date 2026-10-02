@@ -1,12 +1,12 @@
 import { Howler } from 'howler';
 import { onInputSourceChange } from '../../components/Input';
 import { setScreenShakeEnabled } from '../../constants';
-import { gameStore, OnScreenControlsMode } from '../../state/gameStore';
+import { gameStore } from '../../state/gameStore';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from '../styles/SharedStyles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, pixelCorners, uiPx } from '../styles/SharedStyles';
 
 /**
  * SettingsScreenUI — global options (master volume, music, screen shake, language).
@@ -77,7 +77,7 @@ export class SettingsScreenUI implements Screen {
   }
 
   private render() {
-    const { masterVolume, musicEnabled, screenShake, onScreenControls } = gameStore.getState();
+    const { masterVolume, musicEnabled, screenShake } = gameStore.getState();
     const pct = Math.round(masterVolume * 100);
     const volumeAtMin = masterVolume <= 0;
     const volumeAtMax = masterVolume >= 1;
@@ -102,15 +102,6 @@ export class SettingsScreenUI implements Screen {
           <button class="ui-btn ui-btn--mini ui-settings-toggle ui-btn--disabled" data-action="language" disabled aria-disabled="true">En</button>
         </div>
       </div>`;
-    const controlsRow = `
-      <div class="ui-settings-row">
-        <span class="ui-settings-row__label">On-screen Controls</span>
-        <div class="ui-settings-row__controls ui-settings-row__choices" role="radiogroup" aria-label="On-screen Controls">
-          ${[OnScreenControlsMode.OFF, OnScreenControlsMode.AUTO, OnScreenControlsMode.ON].map((mode) => `
-            <button class="ui-btn ui-btn--mini ui-settings-choice ${onScreenControls === mode ? 'on' : ''}" data-action="controls-mode" data-mode="${mode}" role="radio" aria-checked="${onScreenControls === mode}">${mode.toUpperCase()}</button>
-          `).join('')}
-        </div>
-      </div>`;
 
     this.overlay.innerHTML = `
       <div class="settings-content">
@@ -128,7 +119,6 @@ export class SettingsScreenUI implements Screen {
           </div>
           ${musicRow}
           ${shakeRow}
-          ${controlsRow}
           ${languageRow}
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
         </div>
@@ -138,7 +128,7 @@ export class SettingsScreenUI implements Screen {
     this.overlay.querySelectorAll('.ui-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const action = (e.currentTarget as HTMLElement).dataset.action;
-        const { setMasterVolume, setMusicEnabled, setScreenShake, setOnScreenControls } = gameStore.getState();
+        const { setMasterVolume, setMusicEnabled, setScreenShake } = gameStore.getState();
         switch (action) {
           case 'vol-up': {
             const next = Math.min(1.0, gameStore.getState().masterVolume + 0.1);
@@ -171,13 +161,6 @@ export class SettingsScreenUI implements Screen {
             const pip = e.currentTarget as HTMLElement;
             pip.textContent = next ? 'ON' : 'OFF';
             pip.classList.toggle('on', next);
-            break;
-          }
-          case 'controls-mode': {
-            const mode = (e.currentTarget as HTMLElement).dataset.mode as OnScreenControlsMode;
-            setOnScreenControls(mode);
-            this.render();
-            this.attachNav(this.nav.getCursor());
             break;
           }
           case 'back':
@@ -232,39 +215,34 @@ export class SettingsScreenUI implements Screen {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 24px;
+        gap: var(--ui-space-xl);
+        max-height: calc(100vh - ${uiPx(16)});
+        overflow-y: auto;
       }
       .settings-content .ui-menu {
-        max-width: min(92vw, 420px);
+        max-width: min(92vw, ${uiPx(360)});
       }
       .ui-settings-row {
-        width: min(100%, 420px);
+        width: 100%;
       }
       .ui-settings-row__controls {
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 4px;
-        min-height: 42px;
-        padding: 6px;
+        gap: var(--ui-space-xs);
+        /* Same height as a menu button, so the toggle rows and Back keep one rhythm. */
+        min-height: var(--ui-size-button);
+        box-sizing: border-box;
+        padding: var(--ui-space-xs);
         background: var(--ui-button-bg);
-        border: 2px solid var(--ui-border-dark);
+        border: var(--ui-line-2) solid var(--ui-border-dark);
         box-shadow:
-          inset 0 0 0 1px var(--ui-border),
-          inset 0 1px 0 var(--ui-border-highlight);
-        clip-path: polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px));
+          inset 0 0 0 var(--ui-line) var(--ui-border),
+          inset 0 var(--ui-line) 0 var(--ui-border-highlight);
+        clip-path: ${pixelCorners(3)};
       }
       .ui-settings-toggle {
-        width: clamp(42px, 12vw, 48px);
-      }
-      .ui-settings-choice {
-        width: clamp(38px, 12vw, 52px);
-      }
-      .ui-settings-row__choices {
-        flex-shrink: 0;
-      }
-      .ui-settings-row__value {
-        min-width: 42px;
+        width: ${uiPx(48)};
       }
     `;
     document.head.appendChild(style);

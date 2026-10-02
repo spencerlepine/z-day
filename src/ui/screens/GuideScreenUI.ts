@@ -1,17 +1,13 @@
 import {
   Action,
-  getKeyCodeForAction,
-  getKeyCodeForDirection,
   getKeyForAction,
   getScrollDirectionForKey,
   onInputSourceChange,
 } from '../../components/Input';
 import { MenuNavigation } from '../components/MenuNavigation';
-import { isMobile } from '../components/Device';
-import { makeButton } from '../components/TouchButton';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from '../styles/SharedStyles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, UI_THEME, uiPx, uiPxValue } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 
 /**
@@ -24,7 +20,43 @@ import { UILayer } from '../Layers';
  * returns to the paused game; with none set, Back falls through to the title screen.
  */
 
-const SCROLL_STEP = 60;
+/** One arrow press scrolls the content pane this far, in UI units. */
+const SCROLL_STEP_U = 60;
+
+/** One inert, round key in the controls diagram: a letter or an inline SVG glyph. */
+interface LegendKeyDef {
+  label: string;
+  html?: string;
+}
+
+/** `sizeU` is the key's diameter in UI units. */
+function makeLegendKey(def: LegendKeyDef, sizeU: number): HTMLDivElement {
+  const el = document.createElement('div');
+  if (def.html) el.innerHTML = def.html;
+  else el.textContent = def.label;
+  el.style.cssText = `
+    position: absolute;
+    width: ${uiPx(sizeU)};
+    height: ${uiPx(sizeU)};
+    background: ${UI_THEME.buttonBg};
+    color: ${UI_THEME.text};
+    border: var(--ui-line-2) solid ${UI_THEME.borderDark};
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 var(--ui-line) ${UI_THEME.border}, inset 0 var(--ui-line) 0 ${UI_THEME.borderHighlight};
+    font-family: var(--font-game, 'GameFont', monospace);
+    font-size: var(--ui-font-heading);
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    pointer-events: none;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  `;
+  return el;
+}
 
 export class GuideScreenUI implements Screen {
   readonly id = ScreenId.GUIDE;
@@ -78,7 +110,8 @@ export class GuideScreenUI implements Screen {
         const direction = getScrollDirectionForKey(e.code);
         if (!direction) return;
         e.preventDefault();
-        scrollContainer.scrollTop += direction === Action.DOWN ? SCROLL_STEP : -SCROLL_STEP;
+        const step = uiPxValue(SCROLL_STEP_U);
+        scrollContainer.scrollTop += direction === Action.DOWN ? step : -step;
       };
       window.addEventListener('keydown', this.scrollHandler);
     }
@@ -151,33 +184,28 @@ export class GuideScreenUI implements Screen {
     const legend = this.overlay.querySelector('#guide-controls-legend') as HTMLElement | null;
     if (!legend) return;
 
-    if (isMobile()) {
-      legend.style.display = 'none';
-      return;
-    }
+    // UI units, emitted through uiPx() so the diagram follows the live scale.
+    const SIZE = 40;
+    const GAP = SIZE * 0.5;
+    const SUBLABEL_U = 16;
 
-    const SIZE = 48;
-    const GAP = Math.round(SIZE * 0.5);
-
-    // Codes are resolved from the bindings rather than written out, so a rebind moves
-    // these buttons with it instead of leaving them emitting a stale key.
-    const dpadDefs = [
-      { label: '', code: getKeyCodeForDirection(Action.UP)!, html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="8,2 14,14 2,14" fill="currentColor"/></svg>' },
-      { label: '', code: getKeyCodeForDirection(Action.DOWN)!, html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="8,14 2,2 14,2" fill="currentColor"/></svg>' },
-      { label: '', code: getKeyCodeForDirection(Action.LEFT)!, html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="2,8 14,2 14,14" fill="currentColor"/></svg>' },
-      { label: '', code: getKeyCodeForDirection(Action.RIGHT)!, html: '<svg width="22" height="22" viewBox="0 0 16 16"><polygon points="14,8 2,2 2,14" fill="currentColor"/></svg>' },
+    const dpadDefs: LegendKeyDef[] = [
+      { label: '', html: `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16"><polygon points="8,2 14,14 2,14" fill="currentColor"/></svg>` },
+      { label: '', html: `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16"><polygon points="8,14 2,2 14,2" fill="currentColor"/></svg>` },
+      { label: '', html: `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16"><polygon points="2,8 14,2 14,14" fill="currentColor"/></svg>` },
+      { label: '', html: `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16"><polygon points="14,8 2,2 2,14" fill="currentColor"/></svg>` },
     ];
 
-    const actionDefs: { label: string; code: string; sublabel: string }[] = [
-      { label: useKey, code: getKeyCodeForAction(Action.CONSUME)!, sublabel: 'Use' },
-      { label: backKey, code: getKeyCodeForAction(Action.BACK)!, sublabel: 'Back' },
-      { label: invKey, code: getKeyCodeForAction(Action.INVENTORY_OPEN)!, sublabel: 'Inv' },
-      { label: attackKey, code: getKeyCodeForAction(Action.ATTACK)!, sublabel: 'Atk' },
+    const actionDefs: (LegendKeyDef & { sublabel: string })[] = [
+      { label: useKey, sublabel: 'Use' },
+      { label: backKey, sublabel: 'Back' },
+      { label: invKey, sublabel: 'Inv' },
+      { label: attackKey, sublabel: 'Atk' },
     ];
 
     // D-pad group
     const dpadGroup = document.createElement('div');
-    dpadGroup.style.cssText = `position: relative; width: ${SIZE * 2 + GAP}px; height: ${SIZE * 2 + GAP}px;`;
+    dpadGroup.style.cssText = `position: relative; width: ${uiPx(SIZE * 2 + GAP)}; height: ${uiPx(SIZE * 2 + GAP)};`;
 
     const dpadPositions = [
       { x: (SIZE + GAP) / 2, y: 0 },
@@ -187,21 +215,19 @@ export class GuideScreenUI implements Screen {
     ];
 
     for (let i = 0; i < dpadDefs.length; i++) {
-      const btn = makeButton({ ...dpadDefs[i], w: SIZE, h: SIZE, round: true });
-      btn.style.left = `${dpadPositions[i].x}px`;
-      btn.style.top = `${dpadPositions[i].y}px`;
-      btn.style.pointerEvents = 'none';
-      btn.tabIndex = -1;
+      const btn = makeLegendKey(dpadDefs[i], SIZE);
+      btn.style.left = uiPx(dpadPositions[i].x);
+      btn.style.top = uiPx(dpadPositions[i].y);
       dpadGroup.appendChild(btn);
     }
 
     // Divider
     const divider = document.createElement('div');
-    divider.style.cssText = `width: 1px; height: ${SIZE * 2 + GAP}px; background: var(--ui-inner-line);`;
+    divider.style.cssText = `width: var(--ui-line); height: ${uiPx(SIZE * 2 + GAP)}; background: var(--ui-inner-line);`;
 
     // Action group
     const actGroup = document.createElement('div');
-    actGroup.style.cssText = `position: relative; width: ${SIZE * 2 + GAP}px; height: ${SIZE * 2 + GAP + 16}px;`;
+    actGroup.style.cssText = `position: relative; width: ${uiPx(SIZE * 2 + GAP)}; height: ${uiPx(SIZE * 2 + GAP + SUBLABEL_U)};`;
 
     const actPositions = [
       { x: (SIZE + GAP) / 2, y: 0 },
@@ -212,16 +238,14 @@ export class GuideScreenUI implements Screen {
 
     for (let i = 0; i < actionDefs.length; i++) {
       const wrapper = document.createElement('div');
-      wrapper.style.cssText = `position: absolute; left: ${actPositions[i].x}px; top: ${actPositions[i].y}px; display: flex; flex-direction: column; align-items: center;`;
+      wrapper.style.cssText = `position: absolute; left: ${uiPx(actPositions[i].x)}; top: ${uiPx(actPositions[i].y)}; display: flex; flex-direction: column; align-items: center;`;
 
-      const btn = makeButton({ label: actionDefs[i].label, code: actionDefs[i].code, w: SIZE, h: SIZE, round: true });
+      const btn = makeLegendKey(actionDefs[i], SIZE);
       btn.style.position = 'relative';
-      btn.style.pointerEvents = 'none';
-      btn.tabIndex = -1;
 
       const sub = document.createElement('span');
       sub.textContent = actionDefs[i].sublabel;
-      sub.style.cssText = 'font-size: 10px; color: var(--ui-text-muted); margin-top: 3px; font-family: var(--font-game, monospace);';
+      sub.style.cssText = `font-size: var(--ui-font-caption); color: var(--ui-text-muted); margin-top: ${uiPx(2)}; font-family: var(--font-game, monospace);`;
 
       wrapper.appendChild(btn);
       wrapper.appendChild(sub);
@@ -250,11 +274,11 @@ export class GuideScreenUI implements Screen {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 20px;
+        gap: var(--ui-space-lg);
         width: 100%;
-        max-width: 400px;
+        max-width: ${uiPx(640)};
         height: 100%;
-        padding: 24px 16px;
+        padding: var(--ui-space-xl) var(--ui-space-lg);
         box-sizing: border-box;
         overflow-y: auto;
         scrollbar-width: none;
@@ -264,39 +288,39 @@ export class GuideScreenUI implements Screen {
       }
       .guide-body {
         flex-shrink: 0;
-        padding: 10px 12px;
+        padding: var(--ui-space-md) var(--ui-space-lg);
         background: var(--ui-panel);
-        border: 2px solid var(--ui-border-dark);
+        border: var(--ui-line-2) solid var(--ui-border-dark);
         box-shadow:
-          inset 0 0 0 1px var(--ui-border),
-          inset 0 1px 0 var(--ui-border-light);
+          inset 0 0 0 var(--ui-line) var(--ui-border),
+          inset 0 var(--ui-line) 0 var(--ui-border-light);
       }
       .guide-section {
-        margin-bottom: 16px;
+        margin-bottom: var(--ui-space-lg);
       }
       .guide-section h3 {
-        font-size: 14px;
+        font-size: var(--ui-font-heading);
         color: var(--ui-text-accent);
-        margin: 0 0 8px;
+        margin: 0 0 var(--ui-space-sm);
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 0.06em;
       }
       .guide-section p {
-        font-size: 12px;
+        font-size: var(--ui-font-body);
         color: var(--ui-text-primary);
-        margin: 3px 0;
+        margin: var(--ui-space-xs) 0;
         line-height: 1.3;
       }
       .controls-legend {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 24px;
+        gap: var(--ui-space-xl);
         flex-shrink: 0;
-        border: 2px solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 1px var(--ui-border);
+        border: var(--ui-line-2) solid var(--ui-border-dark);
+        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-border);
         background: var(--ui-panel-dark);
-        padding: 16px 24px;
+        padding: var(--ui-space-lg) var(--ui-space-xl);
       }
     `;
     document.head.appendChild(style);

@@ -5,7 +5,7 @@ import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from '../styles/SharedStyles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, uiPx } from '../styles/SharedStyles';
 
 /**
  * SaveDataScreenUI — save management: start over, or export/import a save file.
@@ -178,18 +178,25 @@ export class SaveDataScreenUI implements Screen {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 24px;
+        gap: var(--ui-space-xl);
+        width: 100%;
+        max-width: ${uiPx(640)};
+        /* Fits the 500u-tall phone budget; scrolls internally rather than overflowing. */
+        max-height: calc(100vh - ${uiPx(16)});
+        overflow-y: auto;
+        padding: var(--ui-space-lg);
+        box-sizing: border-box;
       }
       .load-save-info {
-        font-size: 12px;
+        font-size: var(--ui-font-body);
         color: var(--ui-text-muted);
-        letter-spacing: 1px;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
       }
       .load-feedback {
-        font-size: 11px;
-        letter-spacing: 1px;
-        max-width: 320px;
+        font-size: var(--ui-font-body);
+        letter-spacing: 0.08em;
+        max-width: ${uiPx(480)};
         text-align: center;
         word-break: break-all;
       }

@@ -64,6 +64,7 @@
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { AABB } from '../../components/Physics';
+import { buildComponentGrid } from '../../components/Pathfinding';
 import { reportColliderQuery, setChunkColliderTotal } from './ObjectCulling';
 import { Difficulty } from '../../entities/actors/EnemyTypes';
 import type { StorySceneId } from '../../entities/world/StoryScenes';
@@ -180,6 +181,13 @@ export class MapSystem {
    * walk the same layers.
    */
   private subTileColliderCache = new Map<string, Map<number, TileCollider[]>>();
+  /**
+   * Per-chunk connected-component ids over *walking* solidity (`SOLID_COMPONENT` for a
+   * blocked cell), so AI can refuse a goal in another region before A* floods the map
+   * proving it unreachable. Static geometry only — dynamic colliders can only split a
+   * region further, which the search's expansion budget then catches.
+   */
+  private componentGridCache = new Map<string, Int32Array>();
   private loading = new Set<string>();
   private tilesets: TilesetSystem;
 
@@ -315,6 +323,21 @@ export class MapSystem {
   getProjectileSolidGrid(chunk: MapChunk): Uint8Array {
     if (!this.projectileSolidGridCache.has(chunk.id)) this.getSolidGrid(chunk);
     return this.projectileSolidGridCache.get(chunk.id)!;
+  }
+
+  /**
+   * Flat width×height grid of connected-component ids over walking solidity — see
+   * `buildComponentGrid` / `sameComponent` in `components/Pathfinding`. Built once per chunk
+   * from `getSolidGrid`, so it is static like every other derived grid here.
+   */
+  getComponentGrid(chunk: MapChunk): Int32Array {
+    const cached = this.componentGridCache.get(chunk.id);
+    if (cached) return cached;
+    const solid = this.getSolidGrid(chunk);
+    const width = chunk.width;
+    const grid = buildComponentGrid(width, chunk.height, (col, row) => solid[row * width + col] === 1);
+    this.componentGridCache.set(chunk.id, grid);
+    return grid;
   }
 
   /** Whether the tile at a column/row is a liquid surface. Out-of-bounds is not liquid. */

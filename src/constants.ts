@@ -7,10 +7,26 @@
  * `entities/InteractableRegistry.ts`.
  */
 
-export const GAME_VERSION = 'v0.3.11';
+export const GAME_VERSION = 'v0.3.12';
 
 /** Pixel size of one world tile. All world distances are expressed as multiples of this. */
 export const TILE_SIZE = 16;
+
+/**
+ * Longest single frame step the simulation will accept, in seconds (20 fps).
+ *
+ * `requestAnimationFrame` hands back whatever wall-clock gap actually elapsed, and that gap
+ * is unbounded: a 100 ms hitch, a tab left in the background for a minute, a laptop lid
+ * closed overnight. Every system integrates `dt`, so an unclamped gap moves a rolling player
+ * 16 px in one step (through a 6 px building base), fires every cooldown at once and lets a
+ * horde cross the room before the next collision test. Clamping here loses simulated time on
+ * a long stall — deliberately: the world freezes for the gap instead of fast-forwarding
+ * through it, which is what a player returning to the tab expects.
+ *
+ * Cross-domain because the clamp belongs to the loop itself, and `CollisionWorld.resolve`
+ * sizes its sub-steps for the worst case this permits — the two have to agree.
+ */
+export const MAX_FRAME_DT = 1 / 20;
 /**
  * The world zoom is no longer a constant — it's derived from the canvas size so the
  * visible tile count stays playable on both phones and large monitors. Read

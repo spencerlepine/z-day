@@ -504,12 +504,22 @@ solid. `Physics` stays the pure AABB maths; `MapSystem` still owns static tile g
   rays, `hasLineOfSight({ ignoreLiquid: true })`, and throwable flight. So a river blocks
   movement but not shooting, which is what makes a zombie standing in one shootable. A
   throwable that lands on water is deleted without exploding (`ThrowableSystem.land`).
-- **Actor bodies are per-mover `extra` colliders, not providers.** Who blocks whom depends on the
-  mover: dogs and a boss are solid to the player and the player to them; ordinary enemies block
-  only the player's roll (a walk passes through a horde, so a crowd can't pin you). The rules live
-  in `PlayerSystem.bodyColliders`, `EnemySystem.moveWithCollision` and `DogSystem.step`.
-  `resolve` skips an `extra` box the mover already overlaps, so two bodies that spawn inside each
-  other walk apart instead of wedging.
+- **Who blocks whom is one table: `ACTOR_BLOCKS[mover][other]` in
+  `src/entities/actors/ActorCollision.ts`.** Each actor kind's bodies register once in `index.ts`
+  (`registerBodyProvider`, the moving counterpart of the collider providers, refilled by
+  `refresh()` into pooled buffers), and every mover reads the table through two calls:
+  `bodiesFor(kind, box, buf, flags)` for the bodies it treats as **`HARD`** — passed to `resolve`
+  as `extra`, so they wall it like geometry — and `separation(kind, box, out, flags)` for the
+  **`SOFT`** ones, a push apart that the mover *adds to its own velocity before `resolve`*, so a
+  push can never shove a body into a wall. Only the boss and the player are hard to each other;
+  everything else is soft, so **bodies separate softly — a crowd slows you but can't pin you**,
+  and a horde spreads out instead of stacking. The push is split by `ACTOR_MASS` (boss 8, player 3,
+  dog 2, enemy 1): the player shoves shamblers aside and is shoved by the Brute. Rodents are a row
+  and column of `NONE`. Two runtime exceptions, each in exactly one place: the roll passes
+  *through* enemies (`MoverFlags.rolling`, applied in `bodyRuleFor`) while the boss still walls it,
+  and the dead player has no body at all (the PLAYER provider writes nothing). Don't add a rule
+  anywhere else — `resolve` still skips an `extra` box the mover already overlaps, so two bodies
+  that spawn inside each other walk apart instead of wedging.
 - The active chunk is set once per transition via `setActiveChunk`.
 
 ---
@@ -924,14 +934,15 @@ unmodified enemy code. `EnemyType.BRUTE` is the first one.
 - **`EnemyState.DORMANT` is the activation gate.** A boss spawns on map entry but holds
   completely still — no movement, no attacks, not even its emergence — until it is inside the
   shared `AiShared.isNearCamera` window, so it never walks against unrendered geometry. Reuse
-  that predicate rather than inventing a third notion of "nearby". `alert()` ignores DORMANT for
+  that predicate rather than inventing a third notion of "nearby". `alertEnemy()` ignores DORMANT for
   the same reason.
 - **The defeat record lives inside `damageEnemy`'s kill path**, next to the loot drop, so an
   attack added later cannot kill a boss without recording it. Don't add a second call site.
-- **Battle music has two triggers and one idempotent starter.** The boss spotting the player
-  (`transition`'s `spotted` branch) and the boss taking damage — the second is needed because
-  `alert()` sets state directly and bypasses `transition`. It ends on death, on the player's
-  death, and on leaving the map.
+- **Battle music has one trigger and one idempotent starter.** The boss entering CHASE from any
+  unaware state — `transition`'s `spotted` branch — whether it saw the player or was woken by a hit
+  (`EnemySystem.alertEnemy` routes `damageEnemy`'s `opts.alert` through the same transition, so
+  there is no second trigger on damage). It ends on death, on the player's death, and on leaving
+  the map.
 - **A boss's "unique AI" is mostly ability priorities.** The Brute closes while lobbing fireballs,
   slams the moment the smash is off cooldown, and swings in the gaps — that is three ability
   entries with three priorities, no new state machine. See Adding an Enemy Attack above.

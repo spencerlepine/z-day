@@ -17,6 +17,20 @@ export interface AABB {
 /** Maximum pixels the ghost-path nudge will shift the entity to clear a corner. */
 const NUDGE_MAX = 3;
 
+/**
+ * Passes `depenetrate` makes before giving up on a frame. Each pass frees the box from
+ * everything it overlaps at that moment; a second is needed only when the first push lands
+ * it in a neighbour. Three covers a tile seam and a corner; anything still overlapping after
+ * that comes out next frame.
+ */
+const DEPENETRATE_PASSES = 3;
+
+/** The smallest shift that separates two overlapping boxes. */
+export interface Translation {
+  x: number;
+  y: number;
+}
+
 export class Physics {
   /** True if two axis-aligned boxes overlap. Edge-touching boxes do not count. */
   static intersects(a: AABB, b: AABB): boolean {
@@ -53,6 +67,55 @@ export class Physics {
       if (tMin > tMax) return false;
     }
     return true;
+  }
+
+  /**
+   * Minimum-translation vector: the shortest shift of `box` that leaves it edge-touching
+   * `collider` rather than inside it. Zero if they don't overlap. Always along one axis —
+   * the one with the shallower penetration — so a body one pixel into a wall's face comes
+   * straight back out of that face rather than sliding along it.
+   *
+   * Ties go to X, which only matters for a box exactly as deep on both axes (a corner hit);
+   * any consistent choice is fine, since the next call separates the other axis if needed.
+   */
+  static minimumTranslation(box: AABB, collider: AABB): Translation {
+    if (!Physics.intersects(box, collider)) return { x: 0, y: 0 };
+    const pushLeft = box.x + box.width - collider.x;
+    const pushRight = collider.x + collider.width - box.x;
+    const pushUp = box.y + box.height - collider.y;
+    const pushDown = collider.y + collider.height - box.y;
+    const dx = pushLeft <= pushRight ? -pushLeft : pushRight;
+    const dy = pushUp <= pushDown ? -pushUp : pushDown;
+    return Math.abs(dx) <= Math.abs(dy) ? { x: dx, y: 0 } : { x: 0, y: dy };
+  }
+
+  /**
+   * Shift that frees `box` from every collider it currently overlaps, each axis capped at
+   * `maxShift` pixels. Pure — returns the offset rather than moving anything.
+   *
+   * Pushing out of one collider can land inside its neighbour (a box wedged in the seam
+   * between two wall tiles), so this makes a handful of passes, re-testing from the shifted
+   * position each time, and stops as soon as a pass finds nothing. The cap means a box buried
+   * deeper than `maxShift` comes out over several calls rather than teleporting — a mover
+   * calls this every frame, so that is a short slide, not a stuck body.
+   */
+  static depenetrate(box: AABB, colliders: readonly AABB[], maxShift: number): Translation {
+    const cur: AABB = { ...box };
+    for (let pass = 0; pass < DEPENETRATE_PASSES; pass++) {
+      let moved = false;
+      for (const c of colliders) {
+        const mtv = Physics.minimumTranslation(cur, c);
+        if (mtv.x === 0 && mtv.y === 0) continue;
+        cur.x += mtv.x;
+        cur.y += mtv.y;
+        moved = true;
+      }
+      if (!moved) break;
+    }
+    return {
+      x: Math.max(-maxShift, Math.min(maxShift, cur.x - box.x)),
+      y: Math.max(-maxShift, Math.min(maxShift, cur.y - box.y)),
+    };
   }
 
   /**

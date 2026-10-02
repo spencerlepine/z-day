@@ -19,6 +19,7 @@
  * from the base and the mixin. Visual state is managed by RodentSystem.
  */
 import { AiActor, Entity } from '../Entity';
+import { randomInRange, rollWithPersonality } from './AiConfig';
 import { RODENT_AI_CONFIG, RodentType, RodentTypeDef } from './RodentTypes';
 
 /**
@@ -49,9 +50,9 @@ export class Rodent extends AiActor(Entity) {
     super(id, x, y, typeDef.stats);
     this.typeName = typeName;
     this.typeDef = typeDef;
-    const [peepMin, peepMax] = typeDef.sounds.peepIntervalRange;
-    this.peepTimer = peepMin + Math.random() * (peepMax - peepMin);
-    const [pauseMin, pauseMax] = RODENT_AI_CONFIG.wanderPauseDuration;
-    this.wanderPauseTimer = pauseMin + Math.random() * (pauseMax - pauseMin);
+    this.peepTimer = randomInRange(typeDef.sounds.peepIntervalRange);
+    // Biased by this rodent's disposition like every later pause — see `AiShared.rollWanderPause`.
+    const { wander } = RODENT_AI_CONFIG;
+    this.wanderPauseTimer = rollWithPersonality(wander.pause, 1 - this.wanderSeed, wander.personalityWeight);
   }
 }

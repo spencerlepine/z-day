@@ -1,21 +1,28 @@
 {
   "frames": {
-    "idle_down_0": { "frame": { "x": 0, "y": 0, "w": 24, "h": 24 } },
-    "idle_down_1": { "frame": { "x": 24, "y": 0, "w": 24, "h": 24 } },
-    "idle_down_2": { "frame": { "x": 48, "y": 0, "w": 24, "h": 24 } },
-    "idle_down_3": { "frame": { "x": 72, "y": 0, "w": 24, "h": 24 } },
-    "idle_right_0": { "frame": { "x": 0, "y": 24, "w": 24, "h": 24 } },
-    "idle_right_1": { "frame": { "x": 24, "y": 24, "w": 24, "h": 24 } },
-    "idle_right_2": { "frame": { "x": 48, "y": 24, "w": 24, "h": 24 } },
-    "idle_right_3": { "frame": { "x": 72, "y": 24, "w": 24, "h": 24 } },
-    "idle_up_0": { "frame": { "x": 0, "y": 48, "w": 24, "h": 24 } },
-    "idle_up_1": { "frame": { "x": 24, "y": 48, "w": 24, "h": 24 } },
-    "idle_up_2": { "frame": { "x": 48, "y": 48, "w": 24, "h": 24 } },
-    "idle_up_3": { "frame": { "x": 72, "y": 48, "w": 24, "h": 24 } }
+    "idle_down_0": { "frame": { "x": 0, "y": 0, "w": 32, "h": 32 } },
+    "idle_down_1": { "frame": { "x": 32, "y": 0, "w": 32, "h": 32 } },
+    "idle_down_2": { "frame": { "x": 64, "y": 0, "w": 32, "h": 32 } },
+    "idle_down_3": { "frame": { "x": 96, "y": 0, "w": 32, "h": 32 } },
+    "idle_right_0": { "frame": { "x": 128, "y": 0, "w": 32, "h": 32 } },
+    "idle_right_1": { "frame": { "x": 160, "y": 0, "w": 32, "h": 32 } },
+    "idle_right_2": { "frame": { "x": 192, "y": 0, "w": 32, "h": 32 } },
+    "idle_right_3": { "frame": { "x": 0, "y": 32, "w": 32, "h": 32 } },
+    "idle_up_0": { "frame": { "x": 32, "y": 32, "w": 32, "h": 32 } },
+    "idle_up_1": { "frame": { "x": 64, "y": 32, "w": 32, "h": 32 } },
+    "idle_up_2": { "frame": { "x": 96, "y": 32, "w": 32, "h": 32 } },
+    "idle_up_3": { "frame": { "x": 128, "y": 32, "w": 32, "h": 32 } }
+  },
+  "animations": {
+    "idle_down": ["idle_down_0", "idle_down_1", "idle_down_2", "idle_down_3"],
+    "idle_right": ["idle_right_0", "idle_right_1", "idle_right_2", "idle_right_3"],
+    "idle_up": ["idle_up_0", "idle_up_1", "idle_up_2", "idle_up_3"]
   },
   "meta": {
-    "image": "16x16-idle-sheet.png",
-    "size": { "w": 96, "h": 72 },
-    "scale": 1
+    "image": "32x32-idle-sheet.png",
+    "size": { "w": 224, "h": 64 },
+    "scale": 1,
+    "fps": 6,
+    "loop": true
   }
 }

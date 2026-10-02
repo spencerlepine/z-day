@@ -11,6 +11,7 @@
  * all come from the base and the mixin. Visual state is managed by DogSystem.
  */
 import { AiActor, CombatEntity } from '../Entity';
+import { randomInRange, rollWithPersonality } from './AiConfig';
 import { DOG_AI_CONFIG, DogType, DogTypeDef } from './DogTypes';
 import { StaminaPool } from '../traits/Stamina';
 
@@ -58,6 +59,13 @@ export class Dog extends AiActor(CombatEntity) {
   /** Seconds left of the standing-still pause between wander legs. */
   wanderPauseTimer = 0;
 
+  /**
+   * A tamed dog running back to its owner. Latched between `DOG_AI_CONFIG.leashOuterTiles`
+   * (set) and `leashInnerTiles` (cleared), so the gait and heading can't alternate on the
+   * boundary the way a single threshold made them.
+   */
+  leashing = false;
+
   barkTimer = 0;
 
   /** Seconds chasing the committed target without landing a bite. */
@@ -74,10 +82,11 @@ export class Dog extends AiActor(CombatEntity) {
     this.typeName = typeName;
     this.typeDef = typeDef;
     this.attackStat = typeDef.stats.attackStat;
-    const [barkMin, barkMax] = typeDef.sounds.barkIntervalRange;
-    this.barkTimer = barkMin + Math.random() * (barkMax - barkMin);
-    const [pauseMin, pauseMax] = DOG_AI_CONFIG.wanderPauseDuration;
-    this.wanderPauseTimer = pauseMin + Math.random() * (pauseMax - pauseMin);
+    this.barkTimer = randomInRange(typeDef.sounds.barkIntervalRange);
+    // The first pause is biased by this dog's disposition like every later one — the same roll
+    // `AiShared.rollWanderPause` makes between legs.
+    const { wander } = DOG_AI_CONFIG;
+    this.wanderPauseTimer = rollWithPersonality(wander.pause, 1 - this.wanderSeed, wander.personalityWeight);
     // Breeds that declare no pool never tire — the inherited default is null.
     if (typeDef.stamina) this.stamina = new StaminaPool(typeDef.stamina);
   }

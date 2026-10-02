@@ -107,9 +107,11 @@ export class TitleScreenUI implements Screen {
         inset: 0;
         z-index: ${UILayer.SCREEN};
         display: flex;
+        justify-content: center;
         font-family: var(--font-game);
         color: var(--ui-text);
         background: var(--ui-bg) url('/sprites/branding/title-screen-bg.jpg') left center / auto 100% no-repeat;
+        background-position: center;
       }
       /* One centered column — logo, buttons, version — sitting in the right half, over the
          part of the background that has scrolled off-screen. (auto 100% above keeps the

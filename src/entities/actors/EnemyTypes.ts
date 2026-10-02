@@ -9,6 +9,15 @@
  * list — see EnemyAbilities.ts.
  */
 import { AbilityKind, type EnemyAbility } from './EnemyAbilities';
+import {
+  DEFAULT_FLEE_SEARCH,
+  DEFAULT_PATHING,
+  type FleeConfig,
+  type GaitConfig,
+  type PathingConfig,
+  type Range,
+  type WanderConfig,
+} from './AiConfig';
 // Both moved to leaf modules of their own — an item rarity tier and a player-and-enemy sound
 // set had no business being declared in the enemy roster. Re-exported below so every existing
 // `from './EnemyTypes'` import keeps working.
@@ -78,9 +87,11 @@ export const DEFAULT_SPOT_SOUND = '/sfx/voice/enemy-spot.wav';
  *
  * `attack` is damage dealt to the player per hit; `speed` is tiles per second
  * while chasing (halved while wandering). `attackRadius` and `awarenessRadius` are
- * in tiles — awareness is the distance at which the enemy starts chasing, and
- * losing that distance drops it back to idle. The hitbox is smaller than the
- * sprite frame; the offsets position the frame around the hitbox.
+ * in tiles — awareness is the distance at which the enemy starts chasing. It keeps
+ * chasing until the player is `ENEMY_AI_CONFIG.loseRadiusFactor` times that far away,
+ * then drops back to idle: the gap between the two radii is what stops an enemy at the
+ * edge of its awareness flickering between chase and idle every frame. The hitbox is
+ * smaller than the sprite frame; the offsets position the frame around the hitbox.
  */
 export interface EnemyStats {
   health: number;
@@ -178,6 +189,14 @@ export interface EnemyTypeDef {
   portrait?: string;
   sounds: EntitySounds;
   stats: EnemyStats;
+  /**
+   * How the `run` sheet was authored, so its cadence scales with the speed the enemy actually
+   * moves at: a half-speed wander plays its legs at half rate instead of skating, and a
+   * sprinting sprinter's legs keep up with it. Set `speed` to the pace the frames were drawn
+   * for — `stats.speed` for every type today. No enemy folder ships a `walk` set yet; one that
+   * does would declare a second `GaitConfig` here and `EnemySystem` would pick it for a wander.
+   */
+  run: GaitConfig;
   lootTable: LootTableEntry[];
   maxDrops: number;
   /**
@@ -298,6 +317,12 @@ export function enemySpriteFolders(): string[] {
   return [...new Set(Object.values(ENEMY_TYPES).map((def) => def.sprite))];
 }
 
+/**
+ * Seconds per `run` frame at the authored speed — the global 10fps every enemy sheet was
+ * built at. One constant rather than five literals, since all five sheets share the cadence.
+ */
+const ENEMY_RUN_FRAME_DURATION = 0.1;
+
 export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
   [EnemyType.SHAMBLER]: {
     sprite: '/sprites/characters/enemy/shambler/',
@@ -315,7 +340,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       health: 50,
       attack: 5,
       speed: 0.8,
-      attackRadius: 1.0,
+      // 1.25, not 1.0: the chase parks at contact (`ENEMY_AI_CONFIG.contactGapPx`), and a 1.0-tile
+      // reach falls 3 px short of the player's centre from a corner-to-corner contact.
+      attackRadius: 1.25,
       attackCooldown: 1.0,
       awarenessRadius: 4,
       hitboxW: 12,
@@ -323,6 +350,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetX: 6,
       hitboxOffsetY: 9,
     },
+    run: { speed: 0.8, frameDuration: ENEMY_RUN_FRAME_DURATION },
     lootTable: [Rarity.COMMON],
     maxDrops: 2,
     // The commonest enemy, so the lowest chance: a bite that bleeds every third swing from the
@@ -353,6 +381,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetX: 6,
       hitboxOffsetY: 9,
     },
+    run: { speed: 0.6, frameDuration: ENEMY_RUN_FRAME_DURATION },
     lootTable: [Rarity.COMMON, Rarity.RARE],
     maxDrops: 3,
     // Slow and uncommon, and its melee is only the filler between grenades — so a solid chance
@@ -425,6 +454,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetX: 6,
       hitboxOffsetY: 9,
     },
+    run: { speed: 1.2, frameDuration: ENEMY_RUN_FRAME_DURATION },
     lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY],
     maxDrops: 5,
     // Tears rather than gnaws: the highest chance of any type, on top of the hardest hit.
@@ -446,7 +476,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       health: 30,
       attack: 0,
       speed: 3.0,
-      attackRadius: 1.0,
+      // Same corner-contact reasoning as the shambler's — see `contactGapPx`.
+      attackRadius: 1.25,
       attackCooldown: 1.0,
       awarenessRadius: 6,
       hitboxW: 12,
@@ -454,6 +485,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetX: 6,
       hitboxOffsetY: 9,
     },
+    run: { speed: 3.0, frameDuration: ENEMY_RUN_FRAME_DURATION },
     lootTable: [Rarity.COMMON, Rarity.RARE],
     maxDrops: 1,
     // A lunging bite connects properly when it connects at all — though this type is `passive`
@@ -517,6 +549,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       hitboxOffsetX: 7,
       hitboxOffsetY: 12,
     },
+    run: { speed: 0.7, frameDuration: ENEMY_RUN_FRAME_DURATION },
     lootTable: [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.LEGENDARY],
     maxDrops: 6,
     // No `biteCausesBleed` on purpose. A boss's threat is its abilities, and a 200-damage bleed
@@ -664,51 +697,79 @@ export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
 export const ENEMY_AI_CONFIG = {
   /** Enemies never spawn within this many tiles of the player, in either axis. */
   spawnSafetyRadius: 3,
-  /** Max tiles from its current position an idle enemy will pick as a wander target. */
-  wanderRange: 2,
-  /** Seconds between A* path recalculations while chasing. */
-  pathRecalcInterval: 0.5,
-  /** [min, max] seconds an enemy stays idle before wandering again. */
-  idleDuration: [2, 5] as [number, number],
+  /**
+   * Route search and following — see `PathingConfig`. The stall window is longer and its bar
+   * lower than the dog's, because the slowest type here (the bloater, 0.6 tiles/s) covers under
+   * 10px a second: a window the dog's size would read every honest shambling step as a stall.
+   */
+  pathing: { ...DEFAULT_PATHING, stuckTimeout: 0.4, stuckMinTravel: 2 } as PathingConfig,
+  /**
+   * A chasing enemy loses the player only beyond `awarenessRadius × this`. Detecting and losing
+   * at the same radius made an enemy at the boundary flip CHASE↔IDLE every frame — re-searching
+   * its path and re-barking each time. See `AiShared.withinHysteresis`.
+   */
+  loseRadiusFactor: 1.5,
+  /**
+   * Aimless movement — see `WanderConfig`. The enemy's pause between legs is its IDLE state, so
+   * `pause` is what `Enemy.idleDuration` is rolled from. Short legs: a zombie mills about, it
+   * doesn't patrol.
+   */
+  wander: {
+    legTiles: [0.75, 2.5],
+    pause: [2, 5],
+    speedFactor: [0.35, 0.65],
+    skipPauseChance: 0.15,
+    personalityWeight: 0.5,
+    arrivalTolerance: 1,
+    blockedFraction: 0.5,
+    targetAttempts: 6,
+  } as WanderConfig,
   /** Seconds between footstep sounds while an enemy is moving. */
   walkSoundInterval: 2.5,
   /** Seconds into the attack animation at which damage lands. */
   attackWindup: 0.08,
-  /** Wander movement is this fraction of the type's chase speed. */
-  wanderSpeedFactor: 0.5,
   /** Seconds chasing without landing an attack before checking if bored. */
   boredTimeout: 6,
-  /** Tolerance (px) for considering a path waypoint reached. */
-  waypointArrivalTolerance: 2,
   /**
-   * Tolerance (px) for considering the chase goal reached — where the enemy stops
-   * closing in, measured center to center. Keep it well under the tightest
-   * `attackRadius` (see ENEMY_TYPES) or enemies will park just outside their own
-   * strike range and never land a hit.
+   * Where a chase ends: the enemy stops closing once the daylight between its hitbox edge and
+   * the player's (`AiShared.contactGap`, the larger of the two per-axis gaps) is at most this
+   * many pixels. Edge to edge, not centre to centre — the old 5 px centre tolerance parked every
+   * enemy inside the player's box, hidden only by draw order. Overlap (a negative gap) counts as
+   * arrived too, so an enemy the soft separation is still easing out doesn't step back in.
+   *
+   * Reach must still be guaranteed from there: every melee ability's `rangeTiles` has to cover the
+   * centre distance at the worst case, corner to corner at this gap —
+   * `hypot((hitboxW + player) / 2 + gap, (hitboxH + player) / 2 + gap)` — which for a 12x14 body
+   * is ~19 px, over the 16 px a 1.0-tile radius allows. `enemyContact.test.ts` fails the build on
+   * a type that can't reach; widen that type's `attackRadius` / `rangeTiles`, never this.
    */
-  chaseArrivalTolerance: 5,
+  contactGapPx: 1,
   /** How often (seconds) each enemy picks a new wobble offset during chase. */
   wobbleInterval: 0.6,
   /** Max angle (radians) the wobble can deflect from the true path direction. */
   wobbleMaxAngle: 0.35,
-  /** Tolerance (px) for considering a wander target reached. */
-  wanderArrivalTolerance: 1,
-  // Flee tuning. The escape-tile search itself (distance, cone, fallbacks) lives in
-  // AiShared.pickFleeRoute, shared with the dog; the timings below are enemy-specific.
-  /** Total seconds an enemy stays in FLEE before settling back to idle. */
-  fleeTotalDuration: 8,
-  /** Speed multiplier applied to the enemy's base speed while fleeing. */
-  fleeSpeedFactor: 1.2,
-  /** How often (seconds) a fleeing enemy re-rolls its jitter deflection. */
-  fleeJitterInterval: 0.25,
-  /** Max angle (radians) the flee jitter can deflect from the path direction. */
-  fleeJitterMaxAngle: 0.3,
-  /** Seconds of no meaningful movement before a fleeing enemy re-targets. */
-  fleeStuckTimeout: 0.4,
-  /** Min pixels of travel per stuck-check window to count as progress. */
-  fleeStuckMinTravel: 1,
+  /**
+   * The passive sprinter's retreat — see `FleeConfig`. The escape search itself is the shared
+   * default; only the timings are the enemy's.
+   */
+  flee: {
+    totalDuration: 8,
+    speedFactor: 1.2,
+    jitterInterval: 0.25,
+    jitterMaxAngle: 0.3,
+    stuckTimeout: 0.4,
+    stuckMinTravel: 1,
+    search: DEFAULT_FLEE_SEARCH,
+  } as FleeConfig,
   /** Fraction of an intended shuffle step that must land, else the shuffle is called blocked. */
   repositionBlockedFraction: 0.5,
+  /**
+   * Seconds a throw-clearance verdict is reused before being re-measured (see
+   * `Enemy.throwClearance`). A holding thrower asks every frame, and the answer only changes
+   * when something moves — so the cache also drops the moment either endpoint changes tile. At
+   * 0.1 s a grenade is never released on a line more than a few frames stale.
+   */
+  throwClearanceCacheSeconds: 0.1,
   /**
    * Scattered aim points a throw tries before falling back to the straight line at the player.
    * More attempts means fewer abandoned throws in cluttered rooms, at the cost of that many
@@ -724,6 +785,6 @@ export const ENEMY_AI_CONFIG = {
    * a permanent stat change. Also rolled once at spawn, so a group doesn't dose in chorus — the
    * same reason ability cooldowns jitter.
    */
-  itemUseDelay: [1.5, 4] as [number, number],
+  itemUseDelay: [1.5, 4] as Range,
 };
 

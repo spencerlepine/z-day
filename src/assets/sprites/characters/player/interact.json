@@ -1,21 +1,28 @@
 {
   "frames": {
-    "interact_down_0": { "frame": { "x": 0, "y": 0, "w": 24, "h": 24 } },
-    "interact_down_1": { "frame": { "x": 24, "y": 0, "w": 24, "h": 24 } },
-    "interact_down_2": { "frame": { "x": 48, "y": 0, "w": 24, "h": 24 } },
-    "interact_down_3": { "frame": { "x": 72, "y": 0, "w": 24, "h": 24 } },
-    "interact_right_0": { "frame": { "x": 0, "y": 24, "w": 24, "h": 24 } },
-    "interact_right_1": { "frame": { "x": 24, "y": 24, "w": 24, "h": 24 } },
-    "interact_right_2": { "frame": { "x": 48, "y": 24, "w": 24, "h": 24 } },
-    "interact_right_3": { "frame": { "x": 72, "y": 24, "w": 24, "h": 24 } },
-    "interact_up_0": { "frame": { "x": 0, "y": 48, "w": 24, "h": 24 } },
-    "interact_up_1": { "frame": { "x": 24, "y": 48, "w": 24, "h": 24 } },
-    "interact_up_2": { "frame": { "x": 48, "y": 48, "w": 24, "h": 24 } },
-    "interact_up_3": { "frame": { "x": 72, "y": 48, "w": 24, "h": 24 } }
+    "interact_down_0": { "frame": { "x": 0, "y": 0, "w": 32, "h": 32 } },
+    "interact_down_1": { "frame": { "x": 32, "y": 0, "w": 32, "h": 32 } },
+    "interact_down_2": { "frame": { "x": 64, "y": 0, "w": 32, "h": 32 } },
+    "interact_down_3": { "frame": { "x": 96, "y": 0, "w": 32, "h": 32 } },
+    "interact_right_0": { "frame": { "x": 128, "y": 0, "w": 32, "h": 32 } },
+    "interact_right_1": { "frame": { "x": 160, "y": 0, "w": 32, "h": 32 } },
+    "interact_right_2": { "frame": { "x": 192, "y": 0, "w": 32, "h": 32 } },
+    "interact_right_3": { "frame": { "x": 0, "y": 32, "w": 32, "h": 32 } },
+    "interact_up_0": { "frame": { "x": 32, "y": 32, "w": 32, "h": 32 } },
+    "interact_up_1": { "frame": { "x": 64, "y": 32, "w": 32, "h": 32 } },
+    "interact_up_2": { "frame": { "x": 96, "y": 32, "w": 32, "h": 32 } },
+    "interact_up_3": { "frame": { "x": 128, "y": 32, "w": 32, "h": 32 } }
+  },
+  "animations": {
+    "interact_down": ["interact_down_0", "interact_down_1", "interact_down_2", "interact_down_3"],
+    "interact_right": ["interact_right_0", "interact_right_1", "interact_right_2", "interact_right_3"],
+    "interact_up": ["interact_up_0", "interact_up_1", "interact_up_2", "interact_up_3"]
   },
   "meta": {
-    "image": "16x16-interact-sheet.png",
-    "size": { "w": 96, "h": 72 },
-    "scale": 1
+    "image": "32x32-interact-sheet.png",
+    "size": { "w": 224, "h": 64 },
+    "scale": 1,
+    "fps": 10,
+    "loop": false
   }
 }

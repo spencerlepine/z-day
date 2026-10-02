@@ -307,8 +307,13 @@ export const UI_SIZE = {
   buttonMini: 24,
   /** The vertical menu stack's maximum width. */
   menuWidth: 256,
-  keycap: 20,
-  keycapSmall: 16,
+  /**
+   * Key badges. Every cap sits beside a body-size label (the hint strip, the inventory's action
+   * popup, the Q/E tab keys), so the box is sized against that label — a 16u cap read as a speck
+   * next to its own text. The letter stays caption size so it has room inside the border.
+   */
+  keycap: 28,
+  keycapSmall: 24,
   iconBox: 40,
   iconBoxSmall: 32,
   /** A status (buff/debuff) cell where a surface doesn't stretch it. */
@@ -544,7 +549,8 @@ export function keycapHtml(action: Action, opts: KeycapOptions = {}): string {
   const classes = ['ui-keycap', placement, small ? 'ui-keycap--small' : '', 'pixel-corners--small']
     .filter(Boolean)
     .join(' ');
-  return `<span class="${classes}">${getKeyForAction(action)}</span>`;
+  // The letter gets its own element so the cap-height trim below has a box to apply to.
+  return `<span class="${classes}"><span class="ui-keycap__glyph">${getKeyForAction(action)}</span></span>`;
 }
 
 /** Options for {@link menuEntryHtml}. */
@@ -1035,13 +1041,21 @@ ${themeVariablesCss()}
       text-transform: uppercase;
       pointer-events: none;
     }
+    /*
+     * Centre the glyph, not the line box. GameFont's ascent + descent is ~1.45em, so the capital
+     * sits low in its line and grid centring alone leaves the letter heavy at the bottom of the
+     * cap. Trimming to cap height / baseline makes the grid item exactly the ink. It has to be on
+     * a real child: on the cap itself it never reaches the anonymous box around bare text.
+     */
+    .ui-keycap__glyph {
+      text-box: trim-both cap alphabetic;
+    }
     /* Scaled down, so the badge never outweighs a short control. */
     .ui-keycap--small {
       right: ${uiPx(-5)};
       bottom: ${uiPx(-5)};
       width: var(--ui-size-keycap-small);
       height: var(--ui-size-keycap-small);
-      font-size: var(--ui-font-caption);
     }
     /* Centred on one edge instead of a corner — for keys that step along a strip. */
     .ui-keycap--edge-left,

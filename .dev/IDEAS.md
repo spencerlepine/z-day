@@ -13,7 +13,6 @@
 - Finalize the edges of water? make it smoother
 - Add bump texture to grass/gravel/dirt
 - Add wave text to water
--> /home/ec2-user/workplace/z-day/.dev/TASK-FIX-PATCHES.md
 - Add more trees and real forest borders
 - Spawn logic
   -> need to adjust the spawn rates per room? Indoor small rooms should not have many zombies spawn in small space. And it shouldn't calculate TOTAL mob count for an entire room globally, since large rooms can spawn them really far from player, and player can wander without many zombies. We need a simple system that spawns them in good locations for decent gameplay, and it's also slightly based on difficulty rating of a room. Maybe spawn rates don't vary as much, but difficulty determines the *type* of mobs that spawn, harder zone = stronger mobs.

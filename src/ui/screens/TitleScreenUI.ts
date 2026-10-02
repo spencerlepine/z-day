@@ -4,6 +4,7 @@ import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
+import { SCREEN_EDGE_INSET_U } from '../SafeArea';
 import { injectSharedUIStyles, menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
 
 /**
@@ -62,7 +63,7 @@ export class TitleScreenUI implements Screen {
 
     this.overlay.innerHTML = `
       <div class="title-panel">
-        <img class="title-logo" src="/sprites/branding/logo.png" alt="Z-Day New Dawn" />
+        <img class="title-logo" src="/sprites/branding/logo-medium-outline.png" alt="Z-Day New Dawn" />
         <div class="ui-menu">
           ${entry('play', playLabel)}
           ${entry('load', 'Save Data')}
@@ -70,8 +71,8 @@ export class TitleScreenUI implements Screen {
           ${entry('credits', 'Credits')}
           ${entry('settings', 'Settings')}
         </div>
-        <span class="title-version">${GAME_VERSION}</span>
       </div>
+      <span class="title-version">${GAME_VERSION}</span>
     `;
 
     this.overlay.querySelectorAll('.ui-btn').forEach((btn) => {
@@ -113,7 +114,7 @@ export class TitleScreenUI implements Screen {
         background: var(--ui-bg) url('/sprites/branding/title-screen-bg.jpg') left center / auto 100% no-repeat;
         background-position: center;
       }
-      /* One centered column — logo, buttons, version — sitting in the right half, over the
+      /* One centered column — logo, buttons — sitting in the right half, over the
          part of the background that has scrolled off-screen. (auto 100% above keeps the
          source aspect ratio and anchors the survivor to the left edge.) */
       .title-panel {
@@ -128,19 +129,20 @@ export class TitleScreenUI implements Screen {
         gap: var(--ui-space-xl);
       }
       .title-logo {
-        /* Wider than tall, so width is the binding constraint. Matched to the .ui-menu
-           button-stack cap (--ui-size-menu-width) so the two read as one column; at 256u
-           wide the logo is ~140u tall, which with the five buttons keeps the column inside
-           the 500u-tall phone budget. */
-        width: min(100%, var(--ui-size-menu-width));
+        /* Wider than tall (~3.2:1), so width is the binding constraint. Deliberately wider
+           than the .ui-menu button stack so the logo leads the column; at 340u wide it is
+           ~105u tall, which with the five buttons keeps the column inside the 500u-tall
+           phone budget. */
+        width: min(100%, ${uiPx(340)});
         image-rendering: pixelated;
-        animation: logo-hover 2.4s ease-in-out infinite;
       }
-      @keyframes logo-hover {
-        0%, 100% { transform: rotate(-4deg) translateY(0); }
-        50%      { transform: rotate(-4deg) translateY(${uiPx(-8)}); }
-      }
+      /* Pinned to the screen's bottom-left corner, outside the column. Same gap as every
+         HUD element (SCREEN_EDGE_INSET_U), positioned against #title-screen itself since
+         the screen owns its DOM rather than mounting in the shared safe area. */
       .title-version {
+        position: absolute;
+        left: ${uiPx(SCREEN_EDGE_INSET_U)};
+        bottom: ${uiPx(SCREEN_EDGE_INSET_U)};
         font-size: var(--ui-font-caption);
         color: ${UI_THEME.textDim};
       }

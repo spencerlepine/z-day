@@ -1631,6 +1631,9 @@ export class EnemySystem {
         gameStore.getState().recordBossDefeated(enemy.bossId);
         this.endBossMusic(enemy);
       }
+      // The Monsterdex entry, here for the same reason — bosses included. Idempotent, so only a
+      // type's first kill ever writes the store.
+      gameStore.getState().recordEnemyKill(enemy.typeName);
       this.killEnemy(index);
       if (debugRuntime.overlayEnabled) {
         const tileX = Math.floor(enemy.centerX / TILE_SIZE);

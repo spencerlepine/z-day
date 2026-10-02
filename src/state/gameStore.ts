@@ -31,6 +31,7 @@ import { GROUND_ITEM_LIFETIME } from '../entities/items/GroundItem';
 import { type DebuffRecord, playerDebuffs } from '../entities/traits/Debuffs';
 import { EquipType, getItemCutscene, getStatMultiplier, isCollectible, ITEM_REGISTRY, ItemId, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../entities/items/ItemRegistry';
 import type { StorySceneId } from '../entities/world/StoryScenes';
+import type { EnemyType } from '../entities/actors/EnemyTypes';
 import { CATEGORY_SORT_ORDER, ItemCategory } from '../entities/items/ItemCategory';
 import { RARITY_SORT_ORDER } from '../entities/items/Rarity';
 import { PLAYER_INITIAL_HUNGER, PLAYER_MAX_HUNGER, PLAYER_SPRINT, PLAYER_STATS } from '../entities/actors/PlayerConfig';
@@ -251,6 +252,7 @@ export function freshDefaultState() {
     hunger: PLAYER_INITIAL_HUNGER,
     maxHunger: PLAYER_MAX_HUNGER,
     currentMap: '001_overworld', // TODO-DEV-TESTING
+    timeOfDay: 0.32, // morning — see LIGHTING_CYCLE in LightingConfig.ts
     playerPosition: { x: 672, y: 608 }, // spawnX:42 * 16, spawnY:38 * 16 from 001_overworld.json
     inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
     equippedSlots: [...DEV_INITIAL_EQUIPPED],
@@ -268,6 +270,7 @@ export function freshDefaultState() {
     dogs: [] as DogSave[],
     defeatedBosses: {} as Record<string, boolean>,
     bossHealth: {} as Record<string, number>,
+    discoveredEnemies: [] as EnemyType[],
     groundItems: {} as Record<string, GroundItemSave[]>,
     activeBuffs: [] as BuffRecord[],
     activeDebuffs: [] as DebuffRecord[],
@@ -350,6 +353,13 @@ export interface GameState {
    */
   maxHunger: number;
   currentMap: string;
+  /**
+   * The day/night clock, a 0..1 fraction of a day (0 = midnight, 0.5 = noon). Persisted so a
+   * reload resumes at the same hour. `LightingSystem` owns the live clock and writes here only
+   * when it crosses one of `TIME_PERSIST_BUCKETS` boundaries — never per frame, since this is
+   * IndexedDB. Purely visual: nothing in gameplay reads it.
+   */
+  timeOfDay: number;
   playerPosition: { x: number; y: number };
   inventory: InventoryGrid;
   equippedSlots: (string | null)[];
@@ -413,6 +423,18 @@ export interface GameState {
    * entity's health from here rather than from the type's `stats.health`.
    */
   bossHealth: Record<string, number>;
+  /**
+   * Every enemy type the player has killed at least once, **in order of first kill** — the
+   * Monsterdex tab draws one card per entry, top to bottom. Append-only: never sorted, never
+   * reordered, never pruned (only `clearSave` empties it).
+   *
+   * Holds only what has actually died. There is deliberately no full roster of `false` values,
+   * so a save file never reveals an enemy the player hasn't met — and no dev seed either.
+   *
+   * Absent in an older save (no `migrate`, see the store docblock), so every read is `?? []`.
+   * Written once per type, ever, by `recordEnemyKill`.
+   */
+  discoveredEnemies: EnemyType[];
   /**
    * The player's in-flight power-ups, so a buff survives a reload or a room change — see Buffs.ts.
    *
@@ -505,6 +527,7 @@ export interface GameState {
   resetInventoryDev: () => void;
   updatePosition: (coords: { x: number; y: number }) => void;
   setCurrentMap: (mapId: string) => void;
+  setTimeOfDay: (t: number) => void;
   equipToSlot: (itemId: string) => void;
   autoEquipToSlot: (itemId: string) => boolean;
   unequipSlot: (slotIndex: number) => void;
@@ -549,6 +572,11 @@ export interface GameState {
   setScreenShake: (v: boolean) => void;
   recordBossDefeated: (bossId: string) => void;
   isBossDefeated: (bossId: string) => boolean;
+  /**
+   * Appends `type` to `discoveredEnemies` on its first kill; a no-op on every kill after, so the
+   * store is written once per type. Called only from `EnemySystem.damageEnemy`'s kill path.
+   */
+  recordEnemyKill: (type: EnemyType) => void;
   setBossHealth: (bossId: string, health: number) => void;
   getBossHealth: (bossId: string) => number | null;
   markSceneComplete: (sceneId: string) => void;
@@ -793,6 +821,9 @@ export const gameStore = createStore<GameState>()(
       updatePosition: (coords) => set({ playerPosition: coords }),
 
       setCurrentMap: (mapId) => set({ currentMap: mapId }),
+
+      /** Called only by `LightingSystem`, on a bucket boundary — never per frame. */
+      setTimeOfDay: (t) => set({ timeOfDay: t }),
 
       equipToSlot: (itemId) => {
         const state = get();
@@ -1379,6 +1410,13 @@ export const gameStore = createStore<GameState>()(
       },
 
       isBossDefeated: (bossId) => get().defeatedBosses[bossId] === true,
+
+      recordEnemyKill: (type) => {
+        // `?? []` against an older save, which hydrates with the field missing entirely.
+        const discovered = get().discoveredEnemies ?? [];
+        if (discovered.includes(type)) return;
+        set({ discoveredEnemies: [...discovered, type] });
+      },
 
       setBossHealth: (bossId, health) => {
         const state = get();

@@ -62,6 +62,14 @@ export const ENTITY_LAYER_Z = 100;
 export const TOOLTIP_LAYER_Z = 600;
 
 /**
+ * Stage zIndex of the screen-space lighting layer (day tint, vignette, rain); the world-space
+ * light map sits one below it. Above every world visual so the grade reaches the player and the
+ * enemies, but deliberately *below* `TOOLTIP_LAYER_Z`: a proximity prompt is HUD text, and a
+ * night tint over it would cost legibility for no mood.
+ */
+export const LIGHTING_LAYER_Z = 500;
+
+/**
  * Runtime-mutable debug overlay toggle. Seeded from DEBUG_MODE; toggled via Settings.
  *
  * `setOverlay` is the single entry point — call it and nothing else. It does two things:
@@ -98,6 +106,37 @@ export const debugRuntime = {
   },
   log(...args: unknown[]) {
     if (this.overlayEnabled) console.log(...args);
+  },
+};
+
+/**
+ * Default for the day/night lighting and weather pass (`systems/render/LightingSystem.ts`).
+ * Read only through `lightingRuntime.enabled` below.
+ */
+export const LIGHTING_ENABLED = true;
+
+/**
+ * Runtime-mutable lighting toggle. Seeded from LIGHTING_ENABLED.
+ *
+ * `setEnabled` is the single entry point — call it and nothing else. `LightingSystem`
+ * deliberately has no `setEnabled` of its own: it subscribes here, builds its display objects
+ * lazily on the way on and destroys them on the way off. Off means nothing constructed — no
+ * container, sprite or texture on the stage — not quads at alpha 0, so a game with lighting off
+ * renders exactly as it did before the feature existed.
+ */
+export const lightingRuntime = {
+  enabled: LIGHTING_ENABLED,
+  _listeners: new Set<(enabled: boolean) => void>(),
+
+  /** Subscribes to every toggle. Returns an unsubscribe fn. */
+  onChange(fn: (enabled: boolean) => void): () => void {
+    this._listeners.add(fn);
+    return () => this._listeners.delete(fn);
+  },
+  setEnabled(enabled: boolean) {
+    if (enabled === this.enabled) return;
+    this.enabled = enabled;
+    for (const fn of this._listeners) fn(enabled);
   },
 };
 

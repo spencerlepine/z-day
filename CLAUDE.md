@@ -38,7 +38,9 @@ Start here. Almost every "where do I change X?" question is answered by this tab
 | What an enemy spawns carrying and can drink | `EnemyTypeDef.inventory` in `src/entities/actors/EnemyTypes.ts` |
 | Collision, line-of-sight, "what is solid here" | `src/components/CollisionWorld.ts` |
 | Key bindings and the `Action` enum | `src/components/Input.ts` |
-| Globals: tile size, zoom, camera, debug overlay, health-bar colors | `src/constants.ts` |
+| Globals: tile size, zoom, camera, debug overlay, lighting toggle, health-bar colors | `src/constants.ts` |
+| Day/night colours, cycle length, vignette, per-area ambient, rain density | `src/entities/world/LightingConfig.ts` |
+| The lighting quads themselves, and the weather switch | `src/systems/render/LightingSystem.ts` |
 | UI colors / shared CSS component classes | `src/ui/styles/SharedStyles.ts` |
 | Which menu or overlay is showing | `src/ui/ScreenManager.ts` |
 | The gap between the screen edge and every HUD element | `src/ui/SafeArea.ts` (`SCREEN_EDGE_INSET_U`) |
@@ -74,7 +76,7 @@ entities/
                    Player.ts PlayerConfig.ts · Enemy.ts EnemyTypes.ts EnemyAbilities.ts
                    Dog.ts DogTypes.ts · Rodent.ts RodentTypes.ts
   items/           ItemId.ts Rarity.ts ItemRegistry.ts GroundItem.ts
-  world/           InteractableRegistry.ts StoryScenes.ts
+  world/           InteractableRegistry.ts StoryScenes.ts LightingConfig.ts LightMap.ts
 ```
 
 - **`traits/` is the `Entity`-composition layer**, and its members are exactly the things that
@@ -92,7 +94,7 @@ entities/
 
 ### Inside `systems/`
 
-**The 35 systems are grouped by *role*, and the folders form a dependency ladder.** The
+**The 36 systems are grouped by *role*, and the folders form a dependency ladder.** The
 tempting split — `player/`, `enemy/`, `dog/` — is the wrong axis: the player, the enemies and
 the dog all act on each other, so entity folders would import each other in both directions
 (`PlayerSystem` → `EnemySystem` while `EnemySystem` → `PlayerCamouflage`). Role folders flow
@@ -112,7 +114,7 @@ systems/
               EffectSystem BloodSystem DustSystem DamageNumberSystem HitStop
               KillShotIndicator CrosshairIndicator AlertIcon BarRenderer WorldTooltipSystem
   render/     engine plumbing every visual thing sits on
-              RenderSystem ViewportSystem AnimationSystem SpriteAtlas
+              RenderSystem ViewportSystem AnimationSystem SpriteAtlas LightingSystem
   audio/      SoundSystem MusicSystem
 ```
 
@@ -480,6 +482,46 @@ edit at that type's `deathAnimations`.
 
 ---
 
+## Lighting & Weather
+
+**Four blended quads, no GLSL and no render target** — a global day/night grade, a soft vignette,
+per-area ambient (water cooler, paths lifted, rooms warm) and optional rain. Purely cosmetic:
+nothing in gameplay reads the clock or the weather. Design notes and the approved mockups are in
+`.dev/shaders-feature/`.
+
+| Concern | Where |
+|---|---|
+| Every colour, the day curve, cycle length, rain tuning | `src/entities/world/LightingConfig.ts` |
+| Map data → the two per-tile maps (flood fill, classify, blur) | `src/entities/world/LightMap.ts` |
+| The quads, the clock, the rain pool | `src/systems/render/LightingSystem.ts` |
+| Which tiles are barriers / water / path | `lightSourceFor` in `src/index.ts` — gid knowledge stays out of `entities/` |
+| On / off | `lightingRuntime.setEnabled` in `src/constants.ts` — the only entry point |
+| The persisted hour | `gameStore.timeOfDay` (0..1, 0 = midnight) |
+
+- **The world-space pair sits on the stage, not in `worldContainer`**, with the camera mirrored by
+  hand in `syncCameraTransform` — the same trick as `entityLayer`, and for the same reason: inside
+  `worldContainer` it would darken the ground and leave every entity at full brightness.
+- **It sits below `tooltipLayer`** (`LIGHTING_LAYER_Z` 500 vs 600). A proximity prompt is HUD text;
+  a night tint over it costs legibility for no mood. The DOM HUD is outside Pixi entirely.
+- **Nothing is rebuilt as time passes.** Both map textures are one texel per tile, built once per
+  map in `setMap`; the hour is only tints and alphas. Call `clear()` + `setMap()` wherever a chunk
+  is populated (boot, resume, door transition all do).
+- **An indoor map swaps the screen tint rather than adding light.** A room is interior on every
+  tile, so it multiplies by the lamp-lit `indoorTint` and the additive glow stays hidden. The glow
+  exists for enclosed interiors on an *outdoor* map (none on today's maps — buildings are solid
+  shells, so the flood fill finds nothing). Rain never shows indoors.
+- **The clock is `dt`-driven and ticked only in live gameplay and the death branch**, so every
+  menu, cutscene and transition freezes it. It is written to the store only on crossing one of
+  `TIME_PERSIST_BUCKETS` (≈ every 30 s) — the store is IndexedDB. An outside write (new game, an
+  imported save) is adopted on the next frame.
+- **Off means nothing constructed** — no container, sprite or texture, and `setMap` skips the fill.
+  Turning it on mid-session builds lazily and re-runs the last map. `lighting.test.ts` pins this.
+- **Every texture is generated at runtime** (canvas or a typed array), never shipped as a PNG —
+  `assetUsage.test.ts` would fail on an unreferenced file, and it keeps the cost in KB.
+- `setWeather(Weather.RAIN)` exists but nothing calls it yet; the trigger is a later task.
+
+---
+
 ## Collision
 
 `CollisionWorld` (`src/components/CollisionWorld.ts`) is the single authority on what is
@@ -602,8 +644,10 @@ gameStore.getState().modifyHealth(-10);        // mutate through an action
 - **There is no `migrate` function and no persist `version`.** This is deliberate —
   adding a field means giving it a default in `DEFAULT_GAME_STATE`, nothing more. Prefer
   additive, self-defaulting fields over reintroducing migrations.
-- `clearSave()` resets to `DEFAULT_GAME_STATE` — **every new persisted field must be
-  reset there too**, or it survives a "new game".
+- `clearSave()` is `set(freshDefaultState())`, so **declaring a new persisted field in
+  `freshDefaultState` is also what resets it on "new game"** — no second edit. What it can't
+  reach is *runtime* state mirroring a field (the `playerBuffs` set, the lighting clock), which
+  must be cleared there by hand or re-read from the store.
 - The `DEV_INITIAL_INVENTORY` / `DEV_INITIAL_EQUIPPED` block at the top of the file is
   what a fresh game starts with. Keep it within `BASE_INVENTORY_SLOTS`.
 - **The inventory is a positional grid, not a list** (`InventoryGrid = (InventorySlot | null)[]`).

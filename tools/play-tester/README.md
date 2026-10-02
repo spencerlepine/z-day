@@ -24,6 +24,26 @@ node playtest.mjs http://localhost:3000
 
 Live browser console output is streamed to `output/test-console.log`.
 
+### Performance and lighting harnesses
+
+```bash
+# Heap, frame rate and the game's own [PERF] line, with lighting forced on or off
+node perfmeasure.mjs --debug --lighting on  --label lighting-on
+node perfmeasure.mjs --debug --lighting off --label lighting-off
+
+# Screenshots of the lighting pass: off · noon · dusk · night · rain · off again
+node lighting-shots.mjs                                            # 001_overworld
+node lighting-shots.mjs --map 001-001_room --tile 7,6 --suffix indoor
+```
+
+Both dismiss the intro cutscene (`KeyX` until `pendingSceneId` stays null) before measuring —
+the loop's story branch skips every gameplay system, so without it they sample a static modal.
+Trust the game's `[PERF] logic=` line for logic cost and the probe's `fps` for frame rate.
+
+**On a host with no GPU** (`/dev/dri` absent) add `--swiftshader` and run under Xvfb
+(`Xvfb :99 -screen 0 1280x800x24 &` then `DISPLAY=:99 node …`). Chrome then rasterises on the CPU,
+so heap, texture and object counts are valid but frame rate is not.
+
 Screenshots are saved per phase to `output/`:
 - `01-title.png`
 - `02-game-loaded.png`

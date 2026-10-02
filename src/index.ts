@@ -44,9 +44,10 @@ import { MapOverlay } from './ui/overlays/MapOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import type { StorySceneId } from './entities/world/StoryScenes';
-import { debugRuntime, ENTITY_LAYER_Z, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
+import { debugRuntime, ENTITY_LAYER_Z, MAX_FRAME_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
 import { PLAYER_STATS } from './entities/actors/PlayerConfig';
+import { ActorKind } from './entities/actors/ActorCollision';
 import { player } from './entities/actors/Player';
 import { spriteAtlas } from './systems/render/SpriteAtlas';
 import { screenManager, ScreenId } from './ui/ScreenManager';
@@ -340,7 +341,6 @@ async function bootGame() {
   ]);
 
   playerSystem.setEnemySystem(enemySystem);
-  playerSystem.setDogSystem(dogSystem);
   dogSystem.setPlayerSystem(playerSystem);
 
   progress.begin(BootPhase.WIRING);
@@ -374,6 +374,28 @@ async function bootGame() {
   // here rather than an edit at each collision call site.
   collisionWorld.registerColliderProvider('interactables', () => interactableSystem.getColliders());
   collisionWorld.registerColliderProvider('placedObjects', () => placingSystem.getColliders());
+
+  // Actor bodies register the same way, one provider per ActorKind; who blocks whom is the
+  // table in entities/actors/ActorCollision.ts, read through `bodiesFor` / `separation`.
+  // The dead player has no body at all — that is the one runtime exception not in the table
+  // (the roll is the other, and it is a mover flag), so neither a dog nor the boss ever
+  // treats the corpse as solid.
+  collisionWorld.registerBodyProvider(ActorKind.PLAYER, (sink) => {
+    if (gameStore.getState().health <= 0) return;
+    sink.add(player, player.x, player.y, player.hitboxW, player.hitboxH);
+  });
+  collisionWorld.registerBodyProvider(ActorKind.ENEMY, (sink) => {
+    for (const e of enemySystem.getEnemies()) {
+      if (e.bossId === null) sink.add(e, e.x, e.y, e.hitboxW, e.hitboxH);
+    }
+  });
+  collisionWorld.registerBodyProvider(ActorKind.BOSS, (sink) => {
+    const boss = enemySystem.getBoss();
+    if (boss) sink.add(boss, boss.x, boss.y, boss.hitboxW, boss.hitboxH);
+  });
+  collisionWorld.registerBodyProvider(ActorKind.DOG, (sink) => {
+    for (const dog of dogSystem.getDogs()) sink.add(dog, dog.x, dog.y, dog.hitboxW, dog.hitboxH);
+  });
   if (chunk) collisionWorld.setActiveChunk(chunk);
 
   // Actors spawn only once the collision world knows the chunk and the interactables exist:
@@ -839,7 +861,9 @@ async function bootGame() {
       return;
     }
 
-    const rawDt = (now - lastTime) / 1000;
+    // Clamped before anything derives from it (hit-stop, time scale, every system's dt): a
+    // hitch or a backgrounded tab must not become one giant step — see MAX_FRAME_DT.
+    const rawDt = Math.min((now - lastTime) / 1000, MAX_FRAME_DT);
     lastTime = now;
 
     // Death check
@@ -1094,11 +1118,14 @@ async function bootGame() {
               minimapHud.setMap(newChunk.id);
               placingSystem.spawnForChunk(newChunk.id);
               itemSystem.spawnForChunk(newChunk.id);
-              enemySystem.spawnForChunk(newChunk);
+              // The player moves first: every actor spawn measures its safety radius from the
+              // player and refreshes the body lists from their box, so spawning before this
+              // placed the first wave against the OLD map's player position.
               gameStore.getState().updatePosition({
                 x: newChunk.spawnX * TILE_SIZE,
                 y: newChunk.spawnY * TILE_SIZE,
               });
+              enemySystem.spawnForChunk(newChunk);
               dogSystem.spawnForChunk(newChunk);
               rodentSystem.spawnForChunk(newChunk);
               musicSystem.playMusic(newChunk.ambientMusic ?? null);

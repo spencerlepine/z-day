@@ -15,10 +15,10 @@
  *  - **The camera cull carries more weight here than elsewhere**, since there are several per
  *    map and none of them affect gameplay: an off-camera rodent is skipped entirely.
  *
- * Movement, route following, spawn-tile selection, heading jitter, stall detection,
- * directional animation, walk sounds, the camera cull, the weighted type roll, and
- * debug-overlay build/teardown are all shared with EnemySystem and DogSystem via AiShared —
- * none of it is reimplemented here.
+ * Spawn placement, the wander leg, the escape route (search, following, jitter, stall),
+ * stepping with speed-scaled animation and footsteps, the interval peep, the camera cull, the
+ * weighted type roll, and debug-overlay build/teardown are all shared with EnemySystem and
+ * DogSystem via AiShared — none of it is reimplemented here.
  *
  * On the "should spawn-per-chunk + tick + cull be shared?" question: three systems now have
  * that skeleton, but each fills it differently (the enemy spawns in difficulty-scaled waves,
@@ -51,21 +51,22 @@ import {
   buildIsSolid,
   createDebugOverlays,
   destroyAgentDisplay,
-  facingFromVelocity,
-  followPath,
-  getOpenTiles,
-  hasStalled,
+  FleeEvent,
   isNearCamera,
-  jitterHeading,
-  moveWithCollision,
+  pickClearWanderTarget,
   pickFleeRoute,
-  pickWanderTarget as pickWanderTargetShared,
+  pickSpawnPositions,
   playDirectionalAnimation,
-  resetStallDetector,
+  resetPathState,
+  rollWanderPause,
   rollWeighted,
-  shuffled,
-  tickWalkSound,
-  tileCenteredSpawnPosition,
+  spawnFieldFor,
+  stepAgent,
+  StepOptions,
+  tickFleeRoute,
+  tickIntervalSound,
+  tickWanderLeg,
+  WanderLegEvent,
 } from './AiShared';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
@@ -103,6 +104,8 @@ export class RodentSystem {
   private currentChunkRef: MapChunk | null = null;
   /** Reused scratch buffer for the per-rodent tile-collider broadphase query. */
   private tileColliderBuf: AABB[] = [];
+  /** The one `StepOptions` every rodent steps through; `step` rewrites its per-rodent fields. */
+  private stepOpts: StepOptions;
 
   constructor(
     animationSystem: AnimationSystem,
@@ -118,6 +121,18 @@ export class RodentSystem {
     this.camera = camera;
     this.soundSystem = soundSystem;
     this.worldContainer = worldContainer;
+    // No `bodies`: a rodent collides with walls and nothing else — see the class docblock.
+    this.stepOpts = {
+      collisionWorld,
+      buf: this.tileColliderBuf,
+      animationSystem,
+      setPrefix: '',
+      animation: RodentAnim.RUN,
+      gait: { speed: 1, frameDuration: FRAME_DURATION },
+      walkSound: null,
+      walkSoundInterval: RODENT_AI_CONFIG.walkSoundInterval,
+      soundSystem,
+    };
   }
 
   async init() {
@@ -146,49 +161,37 @@ export class RodentSystem {
     if (!this.assetsLoaded) return;
 
     this.currentChunkRef = chunk;
+    // A transition spawns mid-frame, after the new map's interactables but before the next
+    // frame's refresh — so without this, placement would dodge the *previous* map's crates.
+    this.collisionWorld.refresh();
 
     if (Math.random() > RODENT_SPAWN_CHANCE) return;
     this.spawnBatch(chunk, RODENT_SPAWN_COUNT);
   }
 
-  /** Same open-tile pool + safety-radius approach DogSystem uses for its wild dogs. */
+  /**
+   * Places the rodents through the shared spawn picker (`AiShared.pickSpawnPositions`): open
+   * tiles in the player's walking region, outside the safety radius, each clearance-tested —
+   * against crates too, since a rodent is blocked by them when it moves and one spawned inside
+   * a crate was wedged for good. Types are rolled before placement so each test measures the
+   * hitbox of the rodent that will actually be placed; this matters *more* for a rodent-sized
+   * body, not less, since a neighbour's sub-tile collider reaching a pixel into an open tile
+   * is a large fraction of a 6px box.
+   */
   private spawnBatch(chunk: MapChunk, count: number) {
     if (count <= 0) return;
+    const types: RodentType[] = [];
+    for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
-    const openTiles = getOpenTiles(this.mapSystem, chunk);
-    if (openTiles.length === 0) return;
-
-    const playerTileX = Math.floor(player.x / TILE_SIZE);
-    const playerTileY = Math.floor(player.y / TILE_SIZE);
-
-    const safeTiles = openTiles.filter((tile) => {
-      const radius = RODENT_AI_CONFIG.spawnSafetyRadius;
-      return Math.abs(tile.col - playerTileX) > radius || Math.abs(tile.row - playerTileY) > radius;
-    });
-
-    // On a map with nowhere safe to spawn, fall back to any open tile rather than silently
-    // skipping the roll.
-    const pool = shuffled(safeTiles.length > 0 ? safeTiles : openTiles);
-
-    // Walk the shuffled pool until `count` tiles actually clear a collider test, rather than
-    // taking the first `count` blindly. This matters *more* for a rodent-sized body, not
-    // less: an open tile can still hold a neighbour's sub-tile collider reaching a pixel
-    // into it, and a small box landing inside one is wedged permanently.
-    let spawned = 0;
-    for (const tile of pool) {
-      if (spawned >= count) break;
-      // Type is rolled before the clearance test so the test measures the hitbox of the
-      // rodent that will actually be placed.
-      const typeName = this.pickRandomType();
-      const stats = RODENT_TYPES[typeName].stats;
-      const pos = tileCenteredSpawnPosition(tile.col, tile.row, stats.hitboxW, stats.hitboxH);
-      if (!this.collisionWorld.isBoxClear({ x: pos.x, y: pos.y, width: stats.hitboxW, height: stats.hitboxH })) {
-        continue;
-      }
-      this.spawnSingleRodent(typeName, pos.x, pos.y);
-      spawned++;
-    }
-    debugRuntime.log(`[DEBUG] rodents spawned: ${spawned}/${count} on ${chunk.id}`);
+    const positions = pickSpawnPositions(
+      spawnFieldFor(this.mapSystem, this.collisionWorld, chunk),
+      { x: player.centerX, y: player.centerY },
+      count,
+      RODENT_AI_CONFIG.spawnSafetyRadius,
+      (i) => RODENT_TYPES[types[i]].stats,
+    );
+    positions.forEach((pos, i) => this.spawnSingleRodent(types[i], pos.x, pos.y));
+    debugRuntime.log(`[DEBUG] rodents spawned: ${positions.length}/${count} on ${chunk.id}`);
   }
 
   private spawnSingleRodent(typeName: RodentType, x: number, y: number): Rodent {
@@ -233,14 +236,14 @@ export class RodentSystem {
 
   /** Advances every on-screen rodent's AI, movement, and animation. */
   update(dt: number) {
-    const colliders = this.collisionWorld.dynamicColliders as AABB[];
+    const colliders = this.collisionWorld.dynamicColliders;
 
     for (const rodent of this.rodents) {
       if (!isNearCamera(rodent, this.camera)) continue;
 
       switch (rodent.state) {
         case RodentState.WANDER:
-          this.updateWander(rodent, dt, colliders);
+          this.updateWander(rodent, dt);
           break;
         case RodentState.SCURRY:
           this.updateScurry(rodent, dt, colliders);
@@ -248,7 +251,11 @@ export class RodentSystem {
       }
 
       rodent.syncSpriteToPosition();
-      this.tickPeep(rodent, dt);
+      // The occasional idle peep, re-rolled after each one so a nest doesn't chorus.
+      rodent.peepTimer = tickIntervalSound(
+        rodent.peepTimer, dt, rodent.typeDef.sounds.peepIntervalRange, rodent.typeDef.sounds.peepSound,
+        rodent, this.soundSystem,
+      );
     }
   }
 
@@ -256,14 +263,15 @@ export class RodentSystem {
    * Wanders to a random nearby spot with a frozen pause between legs, bolting the moment the
    * player comes inside the startle radius.
    *
-   * No pathfinding on a wander leg: the target is a short hop away and `moveWithCollision`
-   * already slides along whatever it meets, so a blocked leg simply times out on arrival
-   * tolerance and re-rolls. Pathing is reserved for the escape route, where the rodent has a
-   * reason to round a wall rather than hug it.
+   * No pathfinding on a wander leg: the target is a short hop away and was checked to be
+   * reachable in a straight line when it was picked (`pickClearWanderTarget`), and a leg that
+   * still bumps into something ends there (`WanderLegEvent.BLOCKED`) in an ordinary pause.
+   * Pathing is reserved for the escape route, where the rodent has a reason to round a wall
+   * rather than hug it.
    */
-  private updateWander(rodent: Rodent, dt: number, colliders: AABB[]) {
+  private updateWander(rodent: Rodent, dt: number) {
     if (this.isPlayerTooClose(rodent)) {
-      this.startle(rodent, colliders);
+      this.startle(rodent);
       return;
     }
 
@@ -273,17 +281,17 @@ export class RodentSystem {
       return;
     }
 
-    const dx = rodent.wanderTargetX - rodent.x;
-    const dy = rodent.wanderTargetY - rodent.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-
-    if (dist < RODENT_AI_CONFIG.wanderArrivalTolerance) {
-      this.pickWanderTarget(rodent);
-      this.rollWanderPause(rodent);
-      return;
+    const speed = rodent.typeDef.stats.speed * TILE_SIZE * rodent.wanderLegSpeedFactor;
+    const event = tickWanderLeg(
+      rodent, dt, speed, RODENT_AI_CONFIG.wander,
+      (nx, ny, stepSpeed) => this.step(rodent, nx, ny, stepSpeed, dt),
+    );
+    if (event === WanderLegEvent.MOVING) return;
+    this.pickWanderTarget(rodent);
+    this.rollWanderPause(rodent);
+    if (event === WanderLegEvent.BLOCKED) {
+      playDirectionalAnimation(this.animationSystem, rodent, animPrefix(rodent.typeName), RodentAnim.IDLE, dt);
     }
-
-    this.step(rodent, dx / dist, dy / dist, rodent.typeDef.stats.speed * TILE_SIZE, dt);
   }
 
   /** True when the player is inside this rodent's startle radius. Its whole perception. */
@@ -293,62 +301,51 @@ export class RodentSystem {
   }
 
   /**
-   * Bolts: follows an escape route away from the player at scurry speed, re-targeting on
-   * arrival or when it stops making progress, then settles back into wandering. Same route
-   * search and jitter model a fleeing dog or enemy uses.
+   * Bolts along a shared escape route (`AiShared.tickFleeRoute`) away from the player at
+   * scurry speed for `flee.totalDuration`, then settles back into wandering. The search, the
+   * following, the jitter and the re-pick on arrival or stall are the same mechanics a fleeing
+   * dog or enemy uses; what is the rodent's here is only how long it runs.
    */
-  private updateScurry(rodent: Rodent, dt: number, colliders: AABB[]) {
+  private updateScurry(rodent: Rodent, dt: number, colliders: readonly AABB[]) {
     rodent.stateTimer += dt;
 
-    if (rodent.stateTimer >= RODENT_AI_CONFIG.scurryTotalDuration) {
+    if (rodent.stateTimer >= RODENT_AI_CONFIG.flee.totalDuration) {
+      // Still inside the startle radius when the burst ends (cornered, or the player kept pace):
+      // bolt again on a fresh route rather than settling and re-startling next frame — which
+      // re-fired the squeak every burst. The transition alone is silent; only `startle` squeaks.
+      if (this.isPlayerTooClose(rodent)) {
+        this.transition(rodent, RodentState.SCURRY);
+        return;
+      }
       this.settle(rodent);
       return;
     }
 
-    // Cornered with no reachable escape tile — freeze rather than grind a wall, and only
-    // re-attempt the search on the path interval instead of every frame.
-    if (!rodent.path || rodent.path.length === 0) {
-      rodent.pathTimer += dt;
-      if (rodent.pathTimer >= RODENT_AI_CONFIG.pathRecalcInterval) {
-        rodent.pathTimer = 0;
-        this.pickEscapeRoute(rodent, colliders);
-      }
-      if (!rodent.path || rodent.path.length === 0) {
-        playDirectionalAnimation(this.animationSystem, rodent, animPrefix(rodent.typeName), RodentAnim.IDLE, dt);
-        return;
-      }
-    }
-
-    const waypoint = followPath(rodent, RODENT_AI_CONFIG.waypointArrivalTolerance, {
-      x: rodent.centerX,
-      y: rodent.centerY,
-    });
-    if (waypoint.arrived) {
-      this.pickEscapeRoute(rodent, colliders);
+    const chunk = this.currentChunkRef;
+    if (!chunk) {
+      playDirectionalAnimation(this.animationSystem, rodent, animPrefix(rodent.typeName), RodentAnim.IDLE, dt);
       return;
     }
 
-    const dx = waypoint.x - rodent.centerX;
-    const dy = waypoint.y - rodent.centerY;
-    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    const jittered = jitterHeading(
-      dx / len, dy / len, dt,
-      RODENT_AI_CONFIG.scurryJitterInterval, RODENT_AI_CONFIG.scurryJitterMaxAngle,
-      rodent.jitter,
+    const { flee, pathing } = RODENT_AI_CONFIG;
+    const speed = rodent.typeDef.stats.speed * TILE_SIZE * flee.speedFactor;
+    const event = tickFleeRoute(
+      rodent, dt, speed, flee, pathing,
+      () => pickFleeRoute(
+        rodent, chunk, buildIsSolid(this.mapSystem, chunk, colliders), this.mapSystem.getComponentGrid(chunk),
+        player.centerX, player.centerY, flee.search, pathing.maxExpansions,
+      ),
+      (nx, ny, stepSpeed) => this.step(rodent, nx, ny, stepSpeed, dt),
     );
-
-    const speed = rodent.typeDef.stats.speed * TILE_SIZE * RODENT_AI_CONFIG.scurrySpeedFactor;
-    this.step(rodent, jittered.nx, jittered.ny, speed, dt);
-
-    if (hasStalled(rodent, dt, RODENT_AI_CONFIG.scurryStuckTimeout, RODENT_AI_CONFIG.scurryStuckMinTravel)) {
-      this.pickEscapeRoute(rodent, colliders);
+    // Cornered with no reachable escape tile: freeze rather than grind a wall.
+    if (event === FleeEvent.BOXED_IN || event === FleeEvent.ARRIVED) {
+      playDirectionalAnimation(this.animationSystem, rodent, animPrefix(rodent.typeName), RodentAnim.IDLE, dt);
     }
   }
 
-  /** Enters SCURRY with a fresh escape route and, if the type has one, a squeak. */
-  private startle(rodent: Rodent, colliders: AABB[]) {
+  /** Enters SCURRY — the escape route is searched on its first frame — and, if the type has one, squeaks. */
+  private startle(rodent: Rodent) {
     this.transition(rodent, RodentState.SCURRY);
-    this.pickEscapeRoute(rodent, colliders);
     this.playSound(rodent, rodent.typeDef.sounds.scurrySound);
   }
 
@@ -359,45 +356,16 @@ export class RodentSystem {
     this.transition(rodent, RodentState.WANDER);
   }
 
-  /** Points the rodent at a fresh escape tile away from the player (see AiShared). */
-  private pickEscapeRoute(rodent: Rodent, colliders: AABB[]) {
-    rodent.path = null;
-    resetStallDetector(rodent);
-
-    const chunk = this.currentChunkRef;
-    if (!chunk) return;
-
-    pickFleeRoute(
-      rodent, chunk,
-      buildIsSolid(this.mapSystem, chunk, colliders),
-      player.centerX, player.centerY,
-    );
-  }
-
-  /** Applies one frame of movement along a unit heading, with facing, anim, and sound. */
-  private step(rodent: Rodent, nx: number, ny: number, speed: number, dt: number) {
-    rodent.direction = facingFromVelocity(nx, ny);
-    moveWithCollision(rodent, nx * speed * dt, ny * speed * dt, this.collisionWorld, this.tileColliderBuf);
-    // Play the legs at a cadence proportional to the actual ground speed this frame (`speed`
-    // is px/s), authored against `runSpeed`, so a wander doesn't skate and a scurry doesn't
-    // moonwalk — the same speed-scaled animation the dog and the player use.
-    const runFrameDuration = FRAME_DURATION * ((rodent.typeDef.stats.runSpeed * TILE_SIZE) / speed);
-    playDirectionalAnimation(
-      this.animationSystem, rodent, animPrefix(rodent.typeName), RodentAnim.RUN, dt, runFrameDuration,
-    );
-    tickWalkSound(
-      rodent, dt, rodent.typeDef.sounds.walkSound,
-      RODENT_AI_CONFIG.walkSoundInterval, this.soundSystem,
-    );
-  }
-
-  /** The occasional idle peep, re-rolled after each one so a nest doesn't chorus. */
-  private tickPeep(rodent: Rodent, dt: number) {
-    rodent.peepTimer -= dt;
-    if (rodent.peepTimer > 0) return;
-    this.playSound(rodent, rodent.typeDef.sounds.peepSound);
-    const [min, max] = rodent.typeDef.sounds.peepIntervalRange;
-    rodent.peepTimer = min + Math.random() * (max - min);
+  /**
+   * One frame of movement along a unit heading, with facing, speed-scaled run animation and
+   * footstep (`AiShared.stepAgent`); returns the pixels actually covered.
+   */
+  private step(rodent: Rodent, nx: number, ny: number, speed: number, dt: number): number {
+    const opts = this.stepOpts;
+    opts.setPrefix = animPrefix(rodent.typeName);
+    opts.gait = rodent.typeDef.stats.run;
+    opts.walkSound = rodent.typeDef.sounds.walkSound;
+    return stepAgent(rodent, nx, ny, speed, dt, opts);
   }
 
   /**
@@ -413,19 +381,18 @@ export class RodentSystem {
   private transition(rodent: Rodent, newState: RodentState) {
     rodent.state = newState;
     rodent.stateTimer = 0;
-    if (newState !== RodentState.SCURRY) {
-      rodent.path = null;
-      rodent.pathTimer = 0;
-    }
+    // An unsearched route either way: entering SCURRY is what makes its first frame search.
+    resetPathState(rodent);
+    rodent.pathTimer = 0;
   }
 
+  /** Starts a wander leg toward a spot the rodent can walk straight to (see AiShared). */
   private pickWanderTarget(rodent: Rodent) {
-    pickWanderTargetShared(rodent, rodent.typeDef.stats.wanderRadius * TILE_SIZE);
+    pickClearWanderTarget(rodent, RODENT_AI_CONFIG.wander, this.collisionWorld);
   }
 
   private rollWanderPause(rodent: Rodent) {
-    const [min, max] = RODENT_AI_CONFIG.wanderPauseDuration;
-    rodent.wanderPauseTimer = min + Math.random() * (max - min);
+    rodent.wanderPauseTimer = rollWanderPause(rodent, RODENT_AI_CONFIG.wander);
   }
 
   private pickRandomType(): RodentType {

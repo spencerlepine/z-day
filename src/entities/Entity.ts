@@ -291,6 +291,23 @@ export interface PathStep {
 }
 
 /**
+ * What the last route search said, kept apart from the route itself.
+ *
+ * `path` used to carry both meanings: `null` was "no route exists" *and* "search now", so an
+ * actor whose goal was walled off re-ran the most expensive kind of A* — a failed search floods
+ * the whole walkable region — on every frame. The status is what lets `AiShared.repathIfDue`
+ * tell "never searched" (search now) from "searched and found nothing" (back off).
+ */
+export enum PathStatus {
+  /** No search has run for the current goal — the next gate call searches at once. */
+  NONE = 'none',
+  /** The last search produced a route (`path` holds what is left of it). */
+  FOUND = 'found',
+  /** The last search found no route; retried on a geometric back-off, never per frame. */
+  UNREACHABLE = 'unreachable',
+}
+
+/**
  * Adds the pathing / wander / flee state a self-directed NPC needs, on top of any
  * `Entity` subclass. Applied as `class Enemy extends AiActor(CombatEntity)` and
  * `class Dog extends AiActor(CombatEntity)`.
@@ -304,10 +321,21 @@ export interface PathStep {
  */
 export function AiActor<TBase extends EntityConstructor>(Base: TBase) {
   return class AiActorEntity extends Base {
-    /** Current A* route, or null when none is held. `null` specifically means
-     *  "pathfinding failed / not attempted", which the bored-timeout rules test for. */
+    /** Current A* route, or null when none is held. Whether a null is "not yet searched" or
+     *  "no route exists" is `pathStatus`'s job — the bored-timeout rules test *that*. */
     path: PathStep[] | null = null;
+    /**
+     * Seconds since the last scheduled search. Seeded to a random phase when the owning system
+     * enters a chase, so a group alerted on one frame doesn't repath in lockstep forever.
+     */
     pathTimer = 0;
+    pathStatus: PathStatus = PathStatus.NONE;
+    /**
+     * Seconds to wait before retrying an UNREACHABLE goal; 0 until a search fails. Doubled on
+     * each consecutive failure up to the owner's cap and cleared by the first success — see
+     * `AiShared.repathIfDue`.
+     */
+    pathBackoff = 0;
 
     /** Seconds spent in the current AI state. Reset by the owning system's transition(). */
     stateTimer = 0;
@@ -315,6 +343,15 @@ export function AiActor<TBase extends EntityConstructor>(Base: TBase) {
 
     wanderTargetX = 0;
     wanderTargetY = 0;
+    /**
+     * This instance's disposition, 0 (lazy) .. 1 (restless), rolled once at spawn and never
+     * changed. `AiShared.pickClearWanderTarget` and `rollWanderPause` bias every per-leg roll
+     * by it (`WanderConfig.personalityWeight`), so two actors of one type with one config still
+     * read as different animals. Not persisted — a restored tamed dog is allowed a new mood.
+     */
+    wanderSeed = Math.random();
+    /** Speed multiplier for the current wander leg, rolled with the leg's target. */
+    wanderLegSpeedFactor = 1;
 
     walkSoundTimer = 0;
 

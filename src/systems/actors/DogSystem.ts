@@ -26,9 +26,10 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input } from '../../components/Input';
-import { findPath } from '../../components/Pathfinding';
 import { AABB, Physics } from '../../components/Physics';
 import { debugRuntime, HEALTH_BAR_COLORS, TILE_SIZE } from '../../constants';
+import { ActorKind } from '../../entities/actors/ActorCollision';
+import { randomInRange } from '../../entities/actors/AiConfig';
 import { Dog, DogState } from '../../entities/actors/Dog';
 import {
   DOG_AI_CONFIG,
@@ -43,35 +44,49 @@ import {
 } from '../../entities/actors/DogTypes';
 import { animationRow, Direction } from '../../entities/Direction';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
+import { PathStatus, PathStep } from '../../entities/Entity';
 import { ItemId } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import { showWarningPopup } from '../../ui/components/Popups';
 import {
   buildIsSolid,
+  canSteerDirect,
+  contactGap,
+  createBodyScratch,
   createDebugOverlays,
   destroyAgentDisplay,
-  facingFromVelocity,
+  findRoute,
+  hardBodiesFor,
+  FleeEvent,
   followPath,
-  getOpenTiles,
-  hasStalled,
   isNearCamera,
-  jitterHeading,
-  moveWithCollision,
+  pickClearWanderTarget,
   pickFleeRoute,
-  pickWanderTarget as pickWanderTargetShared,
+  pickSpawnPositions,
   playDirectionalAnimation,
+  repathIfDue,
+  resetPathState,
   resetStallDetector,
+  rollWanderPause,
   rollWeighted,
-  shuffled,
+  separateFromBodies,
+  spawnFieldFor,
+  sprintSpeed,
+  stallRepath,
+  stepAgent,
+  StepOptions,
   tickAlertIcon,
-  tileCenteredSpawnPosition,
-  tickWalkSound,
+  tickFleeRoute,
+  tickIntervalSound,
+  tickWanderLeg,
   triggerAlertIcon,
+  WanderLegEvent,
+  withinHysteresis,
 } from './AiShared';
 import { drawAlertIcon } from '../feedback/AlertIcon';
 import { drawBar } from '../feedback/BarRenderer';
-import { AnimationSystem } from '../render/AnimationSystem';
+import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { DogTargetMarker } from './DogTargetMarker';
 import { EnemySystem } from './EnemySystem';
 import { INTERACT_RADIUS } from '../gameplay/InteractableSystem';
@@ -152,6 +167,10 @@ export class DogSystem {
   private currentChunkRef: MapChunk | null = null;
   /** Reused scratch buffer for the per-dog tile-collider broadphase query. */
   private tileColliderBuf: AABB[] = [];
+  /** Reused scratch for the actor body rules — see `AiShared.BodyScratch`. */
+  private bodyScratch = createBodyScratch();
+  /** The one `StepOptions` every dog steps through; `step` rewrites its per-dog fields. */
+  private stepOpts: StepOptions;
 
   constructor(
     animationSystem: AnimationSystem,
@@ -174,6 +193,17 @@ export class DogSystem {
     this.enemySystem = enemySystem;
     this.input = input;
     this.targetMarker = new DogTargetMarker(worldContainer);
+    this.stepOpts = {
+      collisionWorld,
+      buf: this.tileColliderBuf,
+      animationSystem,
+      setPrefix: '',
+      animation: DogAnim.RUN,
+      gait: { speed: 1, frameDuration: FRAME_DURATION },
+      walkSound: null,
+      walkSoundInterval: DOG_AI_CONFIG.walkSoundInterval,
+      soundSystem,
+    };
   }
 
   /** Injected only to play the interact pose when the player hands over a bone. */
@@ -266,11 +296,9 @@ export class DogSystem {
     const stats = DOG_TYPES[typeName].stats;
     const playerCX = player.centerX;
     const playerCY = player.centerY;
-    const [minTiles, maxTiles] = DOG_AI_CONFIG.tamedSpawnDistanceRange;
-
     for (let attempt = 0; attempt < DOG_AI_CONFIG.tamedSpawnAttempts; attempt++) {
       const angle = Math.random() * Math.PI * 2;
-      const dist = (minTiles + Math.random() * (maxTiles - minTiles)) * TILE_SIZE;
+      const dist = randomInRange(DOG_AI_CONFIG.tamedSpawnDistanceRange) * TILE_SIZE;
       const x = playerCX + Math.cos(angle) * dist - stats.hitboxW / 2;
       const y = playerCY + Math.sin(angle) * dist - stats.hitboxH / 2;
       // Off-map positions have no colliders and would read as "clear", so bounds are
@@ -287,47 +315,32 @@ export class DogSystem {
     return null;
   }
 
-  /** Same open-tile pool + safety-radius approach EnemySystem uses for its waves. */
+  /**
+   * Places the wild dogs through the shared spawn picker (`AiShared.pickSpawnPositions`): open
+   * tiles in the player's walking region, outside the safety radius, clearance-tested for the
+   * breed that will stand there — and clear of the player too, so no dog starts its life being
+   * shoved out of its owner. Breeds are rolled before placement so each test measures the right hitbox.
+   */
   private spawnBatch(chunk: MapChunk, count: number) {
     if (count <= 0) return;
+    const types: DogType[] = [];
+    for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
-    const openTiles = getOpenTiles(this.mapSystem, chunk);
-    if (openTiles.length === 0) return;
-
-    const playerPos = gameStore.getState().playerPosition;
-    const playerTileX = Math.floor(playerPos.x / TILE_SIZE);
-    const playerTileY = Math.floor(playerPos.y / TILE_SIZE);
-
-    const safeTiles = openTiles.filter((tile) => {
-      const radius = DOG_AI_CONFIG.spawnSafetyRadius;
-      return Math.abs(tile.col - playerTileX) > radius || Math.abs(tile.row - playerTileY) > radius;
-    });
-
-    // On a map with nowhere safe to spawn, fall back to any open tile rather than
-    // silently skipping the roll.
-    const spawnPool = safeTiles.length > 0 ? safeTiles : openTiles;
-    const pool = shuffled(spawnPool);
-
-    // Walk the shuffled pool until `count` tiles actually clear a collider test, rather
-    // than taking the first `count` blindly — an open tile can still sit next to a
-    // sub-tile collider that clips the hitbox.
-    let spawned = 0;
-    for (const tile of pool) {
-      if (spawned >= count) break;
-      // Type is rolled before the clearance test so the test measures the hitbox of the
-      // dog that will actually be placed.
-      const typeName = this.pickRandomType();
-      const stats = DOG_TYPES[typeName].stats;
-      const pos = tileCenteredSpawnPosition(tile.col, tile.row, stats.hitboxW, stats.hitboxH);
-      if (!this.isSpawnBoxClear(typeName, pos.x, pos.y)) continue;
-      this.spawnSingleDog(typeName, pos.x, pos.y);
-      spawned++;
-    }
+    const field = spawnFieldFor(this.mapSystem, this.collisionWorld, chunk);
+    const positions = pickSpawnPositions(
+      { ...field, isBoxClear: (box) => field.isBoxClear(box) && !Physics.intersects(box, player.bounds) },
+      { x: player.centerX, y: player.centerY },
+      count,
+      DOG_AI_CONFIG.spawnSafetyRadius,
+      (i) => DOG_TYPES[types[i]].stats,
+    );
+    positions.forEach((pos, i) => this.spawnSingleDog(types[i], pos.x, pos.y));
   }
 
   /**
    * True if the dog's hitbox, placed at this pixel position, touches no wall, no crate or
-   * other dynamic obstacle, and not the player — the player's body is solid to the dog.
+   * other dynamic obstacle, and not the player — a dog spawned inside its owner would have to
+   * be eased out by the soft separation, which reads as a glitch.
    *
    * The sub-tile-collider reasoning behind needing a box test rather than a tile test lives
    * on `CollisionWorld.isBoxClear`; this just supplies the box for the breed being placed.
@@ -525,6 +538,10 @@ export class DogSystem {
         }
       }
 
+      // The soft side of the actor body rules, once per dog per frame whatever it did above — a
+      // dog parked on its target or its owner eases itself clear instead of standing inside them.
+      separateFromBodies(dog, ActorKind.DOG, this.collisionWorld, this.tileColliderBuf, this.bodyScratch);
+
       dog.syncSpriteToPosition();
       dog.updateFlash(dt);
       // The 24px cell reaches well above the hitbox, so the bar and the "!" are measured from
@@ -540,12 +557,9 @@ export class DogSystem {
       // and behind whatever the dog itself is behind.
       dog.alertIcon.zIndex = dog.sprite.zIndex + ALERT_ICON_DEPTH_BIAS;
 
-      dog.barkTimer -= dt;
-      if (dog.barkTimer <= 0) {
-        this.soundSystem.playAt(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY);
-        const [min, max] = dog.typeDef.sounds.barkIntervalRange;
-        dog.barkTimer = min + Math.random() * (max - min);
-      }
+      dog.barkTimer = tickIntervalSound(
+        dog.barkTimer, dt, dog.typeDef.sounds.barkIntervalRange, dog.typeDef.sounds.barkSound, dog, this.soundSystem,
+      );
     }
 
     // One marker for the whole system: with a single dog today there is only ever one
@@ -557,14 +571,14 @@ export class DogSystem {
    * Wanders to a random nearby tile with a standing pause between legs, watching for a
    * zombie to hunt or run from the whole time.
    *
-   * A tamed dog that has strayed past `maxPreferredTileDistanceFromPlayer`
-   * abandons both free wandering *and* enemy detection to close the gap — returning to
-   * the player takes precedence over hunting. Detection re-enables once it's back inside.
+   * A tamed dog that has strayed past `DOG_AI_CONFIG.leashOuterTiles` abandons both free
+   * wandering *and* enemy detection to close the gap — returning to the player takes
+   * precedence over hunting. Detection re-enables once it's back inside `leashInnerTiles`.
    */
-  private updateWander(dog: Dog, dt: number, colliders: AABB[]) {
+  private updateWander(dog: Dog, dt: number, colliders: readonly AABB[]) {
     if (this.shouldFollowPlayer(dog) && this.returnToPlayer(dog, dt, colliders)) return;
 
-    if (this.tryEngageNearbyEnemy(dog, colliders)) return;
+    if (this.tryEngageNearbyEnemy(dog)) return;
 
     if (dog.wanderPauseTimer > 0) {
       dog.wanderPauseTimer -= dt;
@@ -572,26 +586,16 @@ export class DogSystem {
       return;
     }
 
-    const dx = dog.wanderTargetX - dog.x;
-    const dy = dog.wanderTargetY - dog.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-
-    if (dist < DOG_AI_CONFIG.wanderArrivalTolerance) {
-      this.pickWanderTarget(dog);
-      this.rollWanderPause(dog);
-      return;
-    }
-
-    const speed = dog.typeDef.stats.speed * TILE_SIZE * DOG_AI_CONFIG.wanderSpeedFactor;
-    // Never step past the target: overshooting by a fraction of a pixel flipped the heading
-    // every frame, and the facing with it.
-    const stepPx = Math.min(speed * dt, dist);
-    const moved = this.step(dog, dx / dist, dy / dist, stepPx / dt, dt, DogAnim.WALK);
-
-    // Bumped into something: call the leg done and pause, exactly as on arrival.
-    if (stepPx > 0 && moved < stepPx * DOG_AI_CONFIG.wanderBlockedFraction) {
-      this.pickWanderTarget(dog);
-      this.rollWanderPause(dog);
+    // An amble: the one gait that walks. Arrival and a bump both end the leg in a pause.
+    const speed = dog.typeDef.stats.speed * TILE_SIZE * dog.wanderLegSpeedFactor;
+    const event = tickWanderLeg(
+      dog, dt, speed, DOG_AI_CONFIG.wander,
+      (nx, ny, stepSpeed) => this.step(dog, nx, ny, stepSpeed, dt, DogAnim.WALK),
+    );
+    if (event === WanderLegEvent.MOVING) return;
+    this.pickWanderTarget(dog);
+    this.rollWanderPause(dog);
+    if (event === WanderLegEvent.BLOCKED) {
       playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
     }
   }
@@ -605,24 +609,45 @@ export class DogSystem {
   }
 
   /**
-   * While the dog is farther than `maxPreferredTileDistanceFromPlayer` from the player,
-   * A*-paths back toward them at chase speed. Returns true while it's actively closing
-   * the gap (so the caller skips wandering and detection this frame); false once it's
-   * back inside the preferred distance and free to resume normal behaviour.
+   * Once the dog is farther than `leashOuterTiles` from the player, A*-paths back toward them
+   * at chase speed until inside `leashInnerTiles`. Returns true while it's actively closing
+   * the gap (so the caller skips wandering and detection this frame); false once it's back
+   * inside and free to resume normal behaviour.
+   *
+   * The two radii and the `leashing` latch are the hysteresis: with one threshold the dog
+   * stopped exactly on it, and its next wander step — toward a target picked with no regard
+   * to the player — took it straight back out, flipping gait and facing every frame.
    */
-  private returnToPlayer(dog: Dog, dt: number, colliders: AABB[]): boolean {
+  private returnToPlayer(dog: Dog, dt: number, colliders: readonly AABB[]): boolean {
     const playerCX = player.centerX;
     const playerCY = player.centerY;
+    const dist = dog.distanceTo(playerCX, playerCY);
 
-    const preferred = dog.typeDef.stats.maxPreferredTileDistanceFromPlayer * TILE_SIZE;
-    if (dog.distanceTo(playerCX, playerCY) <= preferred) return false;
-
-    dog.pathTimer += dt;
-    if (dog.path === null || dog.pathTimer >= DOG_AI_CONFIG.pathRecalcInterval) {
-      this.routeTo(dog, playerCX, playerCY, colliders);
+    if (dog.leashing) {
+      if (dist <= DOG_AI_CONFIG.leashInnerTiles * TILE_SIZE) {
+        dog.leashing = false;
+        resetPathState(dog);
+        // A fresh, leash-constrained target: the one it was heading for before the run back is
+        // wherever it strayed to, and resuming it would just start the next run back.
+        this.pickWanderTarget(dog);
+        this.rollWanderPause(dog);
+        return false;
+      }
+    } else {
+      if (dist <= DOG_AI_CONFIG.leashOuterTiles * TILE_SIZE) return false;
+      dog.leashing = true;
+      resetPathState(dog, DOG_AI_CONFIG.pathing.pathRecalcInterval);
     }
 
-    const target = followPath(dog, DOG_AI_CONFIG.waypointArrivalTolerance, { x: playerCX, y: playerCY });
+    repathIfDue(dog, dt, DOG_AI_CONFIG.pathing, () => this.searchRoute(dog, playerCX, playerCY, colliders));
+
+    const target = followPath(dog, DOG_AI_CONFIG.pathing.waypointArrivalTolerance, { x: playerCX, y: playerCY });
+    // No route: head straight for the owner only if the line is open, else wait for the next
+    // search. The owner's own body isn't excluded here — they are the destination.
+    if (dog.pathStatus === PathStatus.UNREACHABLE && !canSteerDirect(dog, playerCX, playerCY, this.collisionWorld)) {
+      playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
+      return true;
+    }
     const dx = target.x - dog.centerX;
     const dy = target.y - dog.centerY;
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -635,7 +660,7 @@ export class DogSystem {
    * bite reach. Drops the target and returns to wandering if it dies, escapes detection,
    * or proves unreachable for too long.
    */
-  private updateChase(dog: Dog, dt: number, colliders: AABB[]) {
+  private updateChase(dog: Dog, dt: number, colliders: readonly AABB[]) {
     const target = this.getTarget(dog);
     if (!target) {
       this.releaseTarget(dog);
@@ -645,7 +670,10 @@ export class DogSystem {
     const stats = dog.typeDef.stats;
     const dist = dog.distanceTo(target.centerX, target.centerY);
 
-    if (dist > stats.enemyDetectionRadius * TILE_SIZE) {
+    // Released only beyond `enemyDetectionRadius × loseRadiusFactor` — the gap above the
+    // detection radius is what stops a zombie hovering on it being engaged and released
+    // every frame.
+    if (!withinHysteresis(dist, stats.enemyDetectionRadius * TILE_SIZE, DOG_AI_CONFIG.loseRadiusFactor, true)) {
       this.releaseTarget(dog);
       return;
     }
@@ -657,18 +685,16 @@ export class DogSystem {
     }
 
     dog.chaseWithoutBiteTimer += dt;
-    // "Bored": chasing a long time without a bite *and* pathfinding explicitly failed
-    // (null = no route at all) means the target is walled off — give up rather than
-    // grind. Same rule EnemySystem applies to a player it can't reach.
-    if (dog.chaseWithoutBiteTimer >= DOG_AI_CONFIG.boredTimeout && dog.path === null) {
+    // "Bored": chasing a long time without a bite *and* the last search found no route at
+    // all means the target is walled off — give up rather than grind. Same rule EnemySystem
+    // applies to a player it can't reach.
+    if (dog.chaseWithoutBiteTimer >= DOG_AI_CONFIG.boredTimeout && dog.pathStatus === PathStatus.UNREACHABLE) {
       this.releaseTarget(dog);
       return;
     }
 
-    dog.pathTimer += dt;
-    if (dog.path === null || dog.pathTimer >= DOG_AI_CONFIG.pathRecalcInterval) {
-      this.routeTo(dog, target.centerX, target.centerY, colliders);
-    }
+    // Gated, not per frame — an unreachable target is re-searched on a back-off.
+    repathIfDue(dog, dt, DOG_AI_CONFIG.pathing, () => this.searchRoute(dog, target.centerX, target.centerY, colliders));
 
     // Lost sight: keep following the path for a beat (the target may just have rounded a
     // corner), but drop it at once if there's no route at all — with no path the dog would
@@ -677,36 +703,53 @@ export class DogSystem {
       dog.outOfSightTimer = 0;
     } else {
       dog.outOfSightTimer += dt;
-      if (dog.path === null || dog.outOfSightTimer >= DOG_AI_CONFIG.lostSightTimeout) {
+      if (dog.pathStatus === PathStatus.UNREACHABLE || dog.outOfSightTimer >= DOG_AI_CONFIG.lostSightTimeout) {
         this.releaseTarget(dog);
         return;
       }
     }
 
-    const step = followPath(dog, DOG_AI_CONFIG.waypointArrivalTolerance, { x: target.centerX, y: target.centerY });
-    const dx = step.x - dog.centerX;
-    const dy = step.y - dog.centerY;
-    const len = Math.sqrt(dx * dx + dy * dy);
-    // Stop short of the target's exact centre so the two sprites don't merge. Only
-    // applies on the final approach — waypoints en route are passed through.
-    const standoff = dog.path && dog.path.length > 0 ? 0 : stats.biteStandoffPx;
-    if (len <= standoff) {
+    // Parked once its hitbox edge is within `biteGapPx` of the target's (or already overlapping,
+    // which the soft separation is easing apart) — edge to edge, so the dog stands *against* the
+    // zombie rather than inside it. Measured to the target rather than the next waypoint, so a
+    // zombie that walks into the dog mid-route stops it there.
+    if (contactGap(dog, target) <= stats.biteGapPx) {
       playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
       return;
     }
 
-    this.stepAlongRoute(dog, dx / len, dy / len, this.chaseSpeed(dog, dt), dt);
+    const step = followPath(dog, DOG_AI_CONFIG.pathing.waypointArrivalTolerance, { x: target.centerX, y: target.centerY });
+    const dx = step.x - dog.centerX;
+    const dy = step.y - dog.centerY;
+    const len = Math.sqrt(dx * dx + dy * dy) || 1;
+
+    // No route (the player's tiles are on every one, say): the fallback above is the target
+    // itself, and running straight at it through the player was the stall→straight→stall loop
+    // that had the dog shoving its owner. Wait for the next search unless the line is open.
+    if (dog.pathStatus === PathStatus.UNREACHABLE
+      && !canSteerDirect(dog, target.centerX, target.centerY, this.collisionWorld, this.bodiesFor(dog))) {
+      playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
+      return;
+    }
+
+    // Only the committed chase sprints — and `sprintSpeed` drains the pool as a side effect, so
+    // it is called exactly once per frame in which the dog actually closes ground, here after
+    // the stand-off early return. Wandering, fleeing and catching up to the owner use their own
+    // factors and cost nothing: a dog panting its way back to its owner would read as broken.
+    const speed = sprintSpeed(dog.stamina, dog.typeDef.sprint, stats.speed * TILE_SIZE, dt);
+    this.stepAlongRoute(dog, dx / len, dy / len, speed, dt);
   }
 
   /**
-   * A*s from the dog to a world point and stores the route. The player's tiles count as solid
-   * — the player's body blocks the dog, so a route through them would only wedge it — except
-   * when the player's tile is the destination, which A* would otherwise reject outright.
+   * A*s from the dog to a world point and returns the route, for `repathIfDue` to store. The
+   * player's tiles count as solid — the dog only pushes *softly* against its owner now, but a
+   * route that threads through them is still one that shoves them aside — except when the
+   * player's tile is the destination, which A* would otherwise reject outright. Budgeted and
+   * region-checked by `findRoute`.
    */
-  private routeTo(dog: Dog, goalX: number, goalY: number, colliders: AABB[]) {
+  private searchRoute(dog: Dog, goalX: number, goalY: number, colliders: readonly AABB[]): PathStep[] | null {
     const chunk = this.currentChunkRef;
-    if (!chunk) return;
-    dog.pathTimer = 0;
+    if (!chunk) return null;
     resetStallDetector(dog);
 
     const goalCol = Math.floor(goalX / TILE_SIZE);
@@ -722,48 +765,19 @@ export class DogSystem {
       (col >= minCol && col <= maxCol && row >= minRow && row <= maxRow &&
         !(col === goalCol && row === goalRow));
 
-    dog.path = findPath(
-      Math.floor(dog.centerX / TILE_SIZE), Math.floor(dog.centerY / TILE_SIZE),
-      goalCol, goalRow,
-      chunk.width, chunk.height,
-      isSolid,
+    return findRoute(
+      dog, goalX, goalY, chunk, this.mapSystem.getComponentGrid(chunk), isSolid, DOG_AI_CONFIG.pathing.maxExpansions,
     );
   }
 
   /**
-   * `step` for a dog following an A* route. The route is computed against a snapshot — the
-   * player moves, and so does the target — so if the dog stops making headway it is wedged
-   * on something the route didn't foresee. Dropping the path then makes the next frame
-   * re-route from where it actually stands, rather than grinding until `pathRecalcInterval`.
+   * `step` for a dog following an A* route, with the shared stall check: a dog that stops
+   * making headway is wedged on something the route didn't foresee (the player, a corner), and
+   * `stallRepath` marks the route stale so the next frame re-routes from where it stands.
    */
   private stepAlongRoute(dog: Dog, nx: number, ny: number, speed: number, dt: number) {
     this.step(dog, nx, ny, speed, dt);
-    if (hasStalled(dog, dt, DOG_AI_CONFIG.pathStuckTimeout, DOG_AI_CONFIG.pathStuckMinTravel)) {
-      dog.path = null;
-    }
-  }
-
-  /**
-   * Movement speed for one frame of running a target down, sprinting while the breed has the
-   * breath for it — and **draining the pool as a side effect**, so it is called exactly once
-   * per frame in which the dog actually closes ground, after the stand-off early return.
-   *
-   * Only the committed chase sprints. Wandering, fleeing and catching up to the player use
-   * their own factors off `stats.speed` and cost nothing: a dog that had to pant its way back
-   * to its owner would read as broken rather than as tired.
-   */
-  private chaseSpeed(dog: Dog, dt: number): number {
-    const base = dog.typeDef.stats.speed * TILE_SIZE;
-    const sprint = dog.typeDef.sprint;
-    const stamina = dog.stamina;
-    if (!sprint || !stamina || !stamina.canExert) {
-      // Ordinary pursuit pace still bills `movementDrainPerSecond` (0 for the stray today), and
-      // like the enemy's it can never stagger the dog — see StaminaPool.upkeep.
-      stamina?.upkeep(dt);
-      return base;
-    }
-    stamina.drain(sprint.drainPerSecond * dt);
-    return base * sprint.speedMultiplier;
+    stallRepath(dog, dt, DOG_AI_CONFIG.pathing);
   }
 
   /**
@@ -824,52 +838,42 @@ export class DogSystem {
   }
 
   /**
-   * Runs away: A*-paths to an escape tile several tiles from the threat and follows the
-   * route waypoint by waypoint, re-targeting on arrival or when it stops making
-   * progress. Uses the same route search and jitter model as a fleeing enemy.
+   * Runs away along a shared escape route (`AiShared.tickFleeRoute`) for `flee.totalDuration`,
+   * then releases the threat and goes back to wandering. What is the dog's here is the
+   * duration and what to flee from: the committed threat if it is still alive, otherwise
+   * wherever the dog stands (the route search then degenerates to an arbitrary heading).
    */
-  private updateFlee(dog: Dog, dt: number, colliders: AABB[]) {
+  private updateFlee(dog: Dog, dt: number, colliders: readonly AABB[]) {
     dog.stateTimer += dt;
 
-    if (dog.stateTimer >= DOG_AI_CONFIG.fleeTotalDuration) {
+    if (dog.stateTimer >= DOG_AI_CONFIG.flee.totalDuration) {
       this.releaseTarget(dog);
       return;
     }
 
-    // Boxed in with no reachable escape tile — stand still rather than grind a wall, and
-    // only re-attempt the search on the path interval instead of every frame.
-    if (!dog.path || dog.path.length === 0) {
-      dog.pathTimer += dt;
-      if (dog.pathTimer >= DOG_AI_CONFIG.pathRecalcInterval) {
-        dog.pathTimer = 0;
-        this.pickFleeTarget(dog, colliders);
-      }
-      if (!dog.path || dog.path.length === 0) {
-        playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
-        return;
-      }
-    }
-
-    const waypoint = followPath(dog, DOG_AI_CONFIG.waypointArrivalTolerance, { x: dog.centerX, y: dog.centerY });
-    if (waypoint.arrived) {
-      this.pickFleeTarget(dog, colliders);
+    const chunk = this.currentChunkRef;
+    if (!chunk) {
+      playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
       return;
     }
-    const dx = waypoint.x - dog.centerX;
-    const dy = waypoint.y - dog.centerY;
 
-    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    const jittered = jitterHeading(
-      dx / len, dy / len, dt,
-      DOG_AI_CONFIG.fleeJitterInterval, DOG_AI_CONFIG.fleeJitterMaxAngle,
-      dog.jitter,
+    const { flee, pathing } = DOG_AI_CONFIG;
+    const speed = dog.typeDef.stats.speed * TILE_SIZE * flee.speedFactor;
+    const event = tickFleeRoute(
+      dog, dt, speed, flee, pathing,
+      () => {
+        const threat = this.getTarget(dog);
+        return pickFleeRoute(
+          dog, chunk, buildIsSolid(this.mapSystem, chunk, colliders), this.mapSystem.getComponentGrid(chunk),
+          threat ? threat.centerX : dog.centerX, threat ? threat.centerY : dog.centerY,
+          flee.search, pathing.maxExpansions,
+        );
+      },
+      (nx, ny, stepSpeed) => this.step(dog, nx, ny, stepSpeed, dt),
     );
-
-    const speed = dog.typeDef.stats.speed * TILE_SIZE * DOG_AI_CONFIG.fleeSpeedFactor;
-    this.step(dog, jittered.nx, jittered.ny, speed, dt);
-
-    if (hasStalled(dog, dt, DOG_AI_CONFIG.fleeStuckTimeout, DOG_AI_CONFIG.fleeStuckMinTravel)) {
-      this.pickFleeTarget(dog, colliders);
+    // Boxed in with no reachable escape tile: stand rather than grind a wall.
+    if (event === FleeEvent.BOXED_IN || event === FleeEvent.ARRIVED) {
+      playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
     }
   }
 
@@ -878,14 +882,17 @@ export class DogSystem {
    * either hunting it or fleeing it depending on whether the dog can realistically chew
    * through its remaining health. Returns true if the dog left WANDER.
    */
-  private tryEngageNearbyEnemy(dog: Dog, colliders: AABB[]): boolean {
+  private tryEngageNearbyEnemy(dog: Dog): boolean {
     const stats = dog.typeDef.stats;
     const detection = stats.enemyDetectionRadius * TILE_SIZE;
     const fleeThreshold = dog.attackStat * stats.fleeHealthThresholdMultiplier;
 
     for (const enemy of this.enemySystem.getEnemies()) {
-      if (enemy.state === EnemyState.SPAWNING) continue;
-      if (dog.distanceTo(enemy.centerX, enemy.centerY) > detection) continue;
+      // Neither a threat nor prey until it is actually up and moving. DORMANT matters: a sleeping
+      // boss is far over the flee threshold, and a dog that reacted to it whimpered and ran every
+      // few seconds from something that wasn't even awake.
+      if (enemy.state === EnemyState.SPAWNING || enemy.state === EnemyState.DORMANT) continue;
+      if (!withinHysteresis(dog.distanceTo(enemy.centerX, enemy.centerY), detection, DOG_AI_CONFIG.loseRadiusFactor, false)) continue;
       // A zombie behind a wall is neither hunted nor fled from — the dog only reacts to what
       // it can see, or it sprints headlong into the wall between them.
       if (!this.canSee(dog, enemy)) continue;
@@ -894,12 +901,14 @@ export class DogSystem {
       dog.outOfSightTimer = 0;
       // Pop the "!" the moment the dog notices a zombie — whether it hunts or flees.
       triggerAlertIcon(dog);
+      // Keyed so a dog that re-engages while its last reaction is still sounding doesn't
+      // stack a second one on top; the ambient bark and the hurt whimper keep their own.
       if (enemy.health > fleeThreshold) {
-        this.soundSystem.playAt(dog.typeDef.sounds.whimperSound, dog.centerX, dog.centerY);
+        this.soundSystem.playAtOnce(dog.typeDef.sounds.whimperSound, dog.centerX, dog.centerY, `${dog.id}-engage`);
+        // The escape route is searched on the first FLEE frame, by `tickFleeRoute`.
         this.transition(dog, DogState.FLEE);
-        this.pickFleeTarget(dog, colliders);
       } else {
-        this.soundSystem.playAt(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY);
+        this.soundSystem.playAtOnce(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY, `${dog.id}-engage`);
         this.transition(dog, DogState.CHASE);
       }
       return true;
@@ -998,45 +1007,29 @@ export class DogSystem {
     this.transition(dog, DogState.WANDER);
   }
 
-  /** Points the dog at a fresh escape tile away from its current threat (see AiShared). */
-  private pickFleeTarget(dog: Dog, colliders: AABB[]) {
-    dog.path = null;
-    resetStallDetector(dog);
-
-    const chunk = this.currentChunkRef;
-    if (!chunk) return;
-
-    // Flee away from the threat if it's still alive, otherwise from where the dog stands
-    // (pickFleeRoute degenerates to an arbitrary but valid heading in that case).
-    const threat = this.getTarget(dog);
-    const awayX = threat ? threat.centerX : dog.centerX;
-    const awayY = threat ? threat.centerY : dog.centerY;
-
-    pickFleeRoute(dog, chunk, buildIsSolid(this.mapSystem, chunk, colliders), awayX, awayY);
+  /**
+   * One frame of movement along a unit heading, with facing, speed-scaled gait animation and
+   * footstep (`AiShared.stepAgent`); returns the pixels actually covered after collision. Only
+   * an amble walks; every committed movement (chase, flee, catching up to the owner) runs.
+   */
+  private step(dog: Dog, nx: number, ny: number, speed: number, dt: number, gait = DogAnim.RUN): number {
+    const opts = this.stepOpts;
+    opts.bodies = this.bodiesFor(dog);
+    opts.setPrefix = this.animPrefix(dog);
+    opts.animation = gait;
+    opts.gait = gait === DogAnim.WALK ? dog.typeDef.stats.walk : dog.typeDef.stats.run;
+    opts.walkSound = dog.typeDef.sounds.walkSound;
+    return stepAgent(dog, nx, ny, speed, dt, opts);
   }
 
   /**
-   * Applies one frame of movement along a unit heading, with facing, anim, and sound, and
-   * returns the pixels actually covered after collision. The
-   * player's body is solid to the dog, as the dog's is to the player (`PlayerSystem.bodyColliders`).
+   * The actor bodies solid to a dog, by the table in `ActorCollision.ts` — none today: the dog
+   * is pushed softly apart from everything it meets (its owner, zombies, other dogs) and walled
+   * by nothing. Read through the table rather than hard-coded, so a row change there is the whole
+   * edit.
    */
-  private step(dog: Dog, nx: number, ny: number, speed: number, dt: number, gait = DogAnim.RUN): number {
-    dog.direction = facingFromVelocity(nx, ny);
-    const fromX = dog.x;
-    const fromY = dog.y;
-    moveWithCollision(dog, nx * speed * dt, ny * speed * dt, this.collisionWorld, this.tileColliderBuf, [player.bounds]);
-    // Play the legs at a cadence proportional to the actual ground speed this frame (`speed`
-    // is px/s), authored against the gait's own speed, so a slowed wander doesn't skate and
-    // fleeing doesn't moonwalk — mirrors PlayerSystem's speed-scaled run animation. Only an
-    // amble walks; every committed movement (chase, flee, catching up to the owner) runs.
-    const stats = dog.typeDef.stats;
-    const [authoredSpeed, baseFrameDuration] = gait === DogAnim.WALK
-      ? [stats.walkSpeed, stats.walkFrameDuration]
-      : [stats.runSpeed, stats.runFrameDuration];
-    const frameDuration = baseFrameDuration * ((authoredSpeed * TILE_SIZE) / speed);
-    playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), gait, dt, frameDuration);
-    tickWalkSound(dog, dt, dog.typeDef.sounds.walkSound, DOG_AI_CONFIG.walkSoundInterval, this.soundSystem);
-    return Math.hypot(dog.x - fromX, dog.y - fromY);
+  private bodiesFor(dog: Dog): readonly AABB[] {
+    return hardBodiesFor(dog, ActorKind.DOG, this.collisionWorld, this.bodyScratch);
   }
 
   private transition(dog: Dog, newState: DogState) {
@@ -1044,38 +1037,34 @@ export class DogSystem {
     dog.stateTimer = 0;
     // Every bite starts at frame 0 rather than resuming a looped clip part-way through.
     if (newState === DogState.ATTACK) this.animationSystem.reset(dog.id);
-    if (newState !== DogState.CHASE && newState !== DogState.FLEE) {
-      dog.path = null;
+    if (newState === DogState.CHASE) {
+      // Fresh search on the first frame, then re-searches from a random phase of the clock.
+      resetPathState(dog, DOG_AI_CONFIG.pathing.pathRecalcInterval);
+      resetStallDetector(dog);
+    } else {
+      // FLEE included: an unsearched route is what makes its first frame search at once.
+      resetPathState(dog);
       dog.pathTimer = 0;
     }
   }
 
   /**
-   * A random nearby spot the dog can walk straight to: its box clear there and nothing solid
-   * on the line between. Wandering steers straight at the target with no A*, so a spot in or
-   * behind a wall is one it can only grind against. Settles for the last roll if none of
-   * `wanderTargetAttempts` passes — the bump check in `updateWander` then ends the leg.
+   * Starts a wander leg toward a spot the dog can walk straight to (see
+   * `AiShared.pickClearWanderTarget`). No target in or behind the player's body — a leg that
+   * ends inside its owner only ends in a shove; and a tamed dog's target must lie inside the inner leash, or a leg could end
+   * past the outer one and the dog would run straight back — the leash yo-yo this closes off.
    */
   private pickWanderTarget(dog: Dog) {
-    resetStallDetector(dog);
-    const range = dog.typeDef.stats.wanderRadius * TILE_SIZE;
-    for (let attempt = 0; attempt < DOG_AI_CONFIG.wanderTargetAttempts; attempt++) {
-      pickWanderTargetShared(dog, range);
-      const box = { x: dog.wanderTargetX, y: dog.wanderTargetY, width: dog.hitboxW, height: dog.hitboxH };
-      if (!this.collisionWorld.isBoxClear(box, true)) continue;
-      const toX = dog.wanderTargetX + dog.hitboxW / 2;
-      const toY = dog.wanderTargetY + dog.hitboxH / 2;
-      if (!this.collisionWorld.isSegmentClear(dog.centerX, dog.centerY, toX, toY)) continue;
-      // The player's body blocks the dog too, so a leg through them would end in a bump.
-      if (Physics.intersects(box, player.bounds)) continue;
-      if (Physics.segmentIntersects(dog.centerX, dog.centerY, toX, toY, player.bounds)) continue;
-      return;
-    }
+    pickClearWanderTarget(dog, DOG_AI_CONFIG.wander, this.collisionWorld, {
+      excludeBody: player.bounds,
+      leash: dog.tamed
+        ? { x: player.centerX, y: player.centerY, radiusPx: DOG_AI_CONFIG.leashInnerTiles * TILE_SIZE }
+        : undefined,
+    });
   }
 
   private rollWanderPause(dog: Dog) {
-    const [min, max] = DOG_AI_CONFIG.wanderPauseDuration;
-    dog.wanderPauseTimer = min + Math.random() * (max - min);
+    dog.wanderPauseTimer = rollWanderPause(dog, DOG_AI_CONFIG.wander);
   }
 
   private pickRandomType(): DogType {

@@ -37,6 +37,10 @@ ramps:
   coyote_tan:     [[112, 96, 70],  [148, 129, 95],  [176, 158, 120]]   # modern-issue nylon gear
   coyote_webbing: [[58, 48, 36],   [80, 67, 50],    [102, 88, 66]]     # straps, handles, trim
 
+  # --- greybox mannequin (the untextured template character; swap these out for real gear)
+  dummy_pale:     [[158, 152, 138],[206, 200, 184], [232, 227, 212]]
+  dummy_grey:     [[104, 102, 96], [140, 138, 128], [170, 167, 154]]
+
   # --- materials / environment
   gunmetal:       [[40, 44, 48],   [62, 68, 74],    [92, 100, 106]]
   steel:          [[74, 80, 86],   [108, 114, 120], [146, 152, 156]]

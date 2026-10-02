@@ -20,7 +20,6 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
-import { findPath } from '../../components/Pathfinding';
 import { AABB } from '../../components/Physics';
 import {
   CAMERA_SHAKE_DURATION,
@@ -33,7 +32,10 @@ import { drawAlertIcon } from '../feedback/AlertIcon';
 import { playerBuffs, updateEntityBuffs } from '../../entities/traits/Buffs';
 import { applyDebuff, DebuffType } from '../../entities/traits/Debuffs';
 import { DamageType, DEFAULT_DAMAGE_TYPE } from '../../entities/traits/DamageType';
+import { ActorKind } from '../../entities/actors/ActorCollision';
+import { randomInRange } from '../../entities/actors/AiConfig';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
+import { PathStatus } from '../../entities/Entity';
 import {
   AbilityKind,
   AbilityReposition,
@@ -67,24 +69,39 @@ import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import {
   buildIsSolid,
+  canSteerDirect,
+  contactGap,
+  createBodyScratch,
   createDebugOverlays,
   destroyAgentDisplay,
-  facingFromVelocity,
+  findRoute,
+  hardBodiesFor,
+  FleeEvent,
   followPath,
-  getOpenTiles,
-  hasStalled,
   isNearCamera,
   jitterHeading,
-  moveWithCollision,
+  pickClearWanderTarget,
   pickFleeRoute,
-  pickWanderTarget as pickWanderTargetShared,
+  pickSpawnPositions,
   playDirectionalAnimation,
+  repathIfDue,
+  resetPathState,
   resetStallDetector,
+  rollWanderPause,
   rollWeighted,
-  shuffled,
+  separateFromBodies,
+  spawnFieldFor,
+  sprintSpeed,
+  stallRepath,
+  stepAgent,
+  StepOptions,
   tickAlertIcon,
-  tickWalkSound,
+  tickFleeRoute,
+  tickIntervalSound,
+  tickWanderLeg,
   triggerAlertIcon,
+  WanderLegEvent,
+  withinHysteresis,
 } from './AiShared';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { drawBar } from '../feedback/BarRenderer';
@@ -160,6 +177,14 @@ const DEBUG_HITBOX_COLOR = 0xff0000;
  * declare more via `EnemyTypeDef.extraAnimations` — the boss's per-attack sheets.
  */
 const ENEMY_ANIMATIONS = ['idle', 'run', 'attack', 'spawn'] as const;
+
+/**
+ * The set every movement — wander, chase, flee, shuffle — is drawn with, at a cadence scaled to
+ * the actual speed (`EnemyTypeDef.run`). No enemy folder ships a `walk` set; a type that gets one
+ * would pick it here for its wander.
+ */
+const ENEMY_MOVE_ANIMATION = 'run';
+const ENEMY_IDLE_ANIMATION = 'idle';
 
 /**
  * Seconds between persisted writes of a boss's health while it is only auto-healing.
@@ -244,6 +269,18 @@ export class EnemySystem {
   private currentChunkRef: MapChunk | null = null;
   /** Reused scratch buffer for the per-enemy tile-collider broadphase query. */
   private tileColliderBuf: AABB[] = [];
+  /** Reused scratch for the actor body rules — see `AiShared.BodyScratch`. */
+  private bodyScratch = createBodyScratch();
+  /**
+   * The one `StepOptions` every enemy steps through, its per-enemy fields rewritten in `step`
+   * rather than a fresh object allocated per enemy per frame.
+   */
+  private stepOpts: StepOptions;
+  /**
+   * Seconds of enemy updates so far — the clock `Enemy.throwClearance.checkedAt` is stamped
+   * from. Only ever compared against itself, so it needn't be wall time or persist.
+   */
+  private clock = 0;
 
   constructor(
     animationSystem: AnimationSystem,
@@ -261,6 +298,17 @@ export class EnemySystem {
     this.soundSystem = soundSystem;
     this.worldContainer = worldContainer;
     this.entityLayer = entityLayer;
+    this.stepOpts = {
+      collisionWorld,
+      buf: this.tileColliderBuf,
+      animationSystem,
+      setPrefix: '',
+      animation: ENEMY_MOVE_ANIMATION,
+      gait: { speed: 1, frameDuration: FRAME_DURATION },
+      walkSound: null,
+      walkSoundInterval: ENEMY_AI_CONFIG.walkSoundInterval,
+      soundSystem,
+    };
   }
 
   setBloodSystem(bloodSystem: BloodSystem) {
@@ -321,7 +369,7 @@ export class EnemySystem {
         if (enemy.state === EnemyState.CHASE || enemy.state === EnemyState.ATTACK) {
           enemy.state = EnemyState.WANDER;
           enemy.stateTimer = 0;
-          enemy.path = null;
+          resetPathState(enemy);
           // Drop any half-performed strike, so a swing committed at the moment the player
           // died can't land on the next thing this enemy attacks.
           enemy.activeAbility = null;
@@ -364,6 +412,12 @@ export class EnemySystem {
     this.clearAll();
     if (!this.assetsLoaded) return;
 
+    // Held for every map, not only ones that spawn waves: the boss paths on a SAFE map too.
+    this.currentChunkRef = chunk;
+    // A transition spawns mid-frame, after the new map's interactables but before the next
+    // frame's refresh — so without this, placement would dodge the *previous* map's crates.
+    this.collisionWorld.refresh();
+
     // Before the difficulty gate, deliberately: a boss is authored content, not part of the
     // wave roll, so it stands on a SAFE map exactly as it does on a HELL one. This is also the
     // single choke point that gives every room-transition path boss spawning for free — the
@@ -377,7 +431,6 @@ export class EnemySystem {
 
     this.currentMaxCount = maxCount;
     this.currentWaveConfig = waveConfig;
-    this.currentChunkRef = chunk;
 
     const initialCount = Math.min(waveConfig.initialCount, maxCount);
     this.spawnBatch(chunk, initialCount);
@@ -388,41 +441,30 @@ export class EnemySystem {
     if (!this.currentWaveConfig) return;
     const { intervalMin, intervalMax } = this.currentWaveConfig;
     this.spawnTimer = 0;
-    this.nextSpawnDelay = intervalMin + Math.random() * (intervalMax - intervalMin);
+    this.nextSpawnDelay = randomInRange([intervalMin, intervalMax]);
   }
 
+  /**
+   * Places up to `count` enemies through the shared spawn picker: open tiles in the player's
+   * walking region, outside the safety radius, each clearance-tested for the type that will
+   * stand there. A wave is short when the map runs out of clear tiles — never wedged.
+   *
+   * Types are rolled before placement so the clearance test measures the right hitbox: the
+   * Brute's box is half again a shambler's.
+   */
   private spawnBatch(chunk: MapChunk, count: number) {
     if (count <= 0) return;
+    const types: EnemyType[] = [];
+    for (let i = 0; i < count; i++) types.push(this.pickRandomType());
 
-    const openTiles = this.getOpenTiles(chunk);
-    if (openTiles.length === 0) return;
-
-    const playerPos = gameStore.getState().playerPosition;
-    const playerTileX = Math.floor(playerPos.x / TILE_SIZE);
-    const playerTileY = Math.floor(playerPos.y / TILE_SIZE);
-
-    const safeTiles = openTiles.filter((tile) => {
-      const dx = tile.col - playerTileX;
-      const dy = tile.row - playerTileY;
-      const radius = ENEMY_AI_CONFIG.spawnSafetyRadius;
-      return Math.abs(dx) > radius || Math.abs(dy) > radius;
-    });
-
-    // On a map with nowhere safe to spawn, fall back to any open tile rather than
-    // silently skipping the wave.
-    const spawnPool = safeTiles.length > 0 ? safeTiles : openTiles;
-    const spawnCount = Math.min(count, spawnPool.length);
-
-    const pool = shuffled(spawnPool);
-
-    for (let i = 0; i < spawnCount; i++) {
-      const tile = pool[i];
-      this.spawnSingleEnemy(tile.col, tile.row);
-    }
-  }
-
-  private spawnSingleEnemy(col: number, row: number) {
-    this.createEnemy(this.pickRandomType(), col * TILE_SIZE, row * TILE_SIZE);
+    const positions = pickSpawnPositions(
+      spawnFieldFor(this.mapSystem, this.collisionWorld, chunk),
+      { x: player.centerX, y: player.centerY },
+      count,
+      ENEMY_AI_CONFIG.spawnSafetyRadius,
+      (i) => ENEMY_TYPES[types[i]].stats,
+    );
+    positions.forEach((pos, i) => this.createEnemy(types[i], pos.x, pos.y));
   }
 
   /**
@@ -614,6 +656,7 @@ export class EnemySystem {
       }
     }
 
+    this.clock += dt;
     const playerCX = player.centerX;
     const playerCY = player.centerY;
     // Dynamic obstacles only. Static tile colliders are broadphase-queried per enemy
@@ -623,11 +666,22 @@ export class EnemySystem {
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const enemy = this.enemies[i];
 
-      // Deliberately ahead of the camera cull: the boss regenerates for as long as the player
-      // is on its map, whether or not it is on screen or still DORMANT. Backing off just out of
-      // render range must not be a safe place to heal up from, so it isn't one for the boss
-      // either. Leaving the map removes the entity, which is what makes health pause there.
+      // Three things run ahead of the camera cull, deliberately, and all three are cheap
+      // early-outs for the ordinary enemy:
+      //  - the boss regenerates for as long as the player is on its map, on screen or not and
+      //    DORMANT or not. Backing off just out of render range must not be a safe place to heal
+      //    up from, so it isn't one for the boss either. Leaving the map removes the entity,
+      //    which is what makes health pause there;
+      //  - buffs expire on their own clock (`updateEntityBuffs` also pushes this frame's stamina
+      //    modifiers into the pool, so the `stamina.update` below clamps against the ceiling the
+      //    enemy actually has);
+      //  - afflictions keep billing. They go through the same `damageEnemy` every other hit uses,
+      //    so a burning zombie gets the floating number, the blood and the hurt cry, and can be
+      //    killed by the burn, loot drop and all — and walking away from something you set on
+      //    fire must not put it out. A kill despawns the enemy, so the rest of its frame is skipped.
       if (enemy.bossId !== null) this.updateBossHealth(enemy, dt);
+      updateEntityBuffs(enemy, dt);
+      if (this.tickDebuffs(enemy, i, dt)) continue;
 
       if (!isNearCamera(enemy, this.camera)) continue;
 
@@ -644,17 +698,9 @@ export class EnemySystem {
         if (enemy.abilityRecoveryTimer > 0) enemy.abilityRecoveryTimer -= dt;
       }
 
-      // Buffs first: `updateEntityBuffs` expires the finished ones and pushes this frame's
-      // stamina modifiers into the pool, so the `update` below clamps against the ceiling the
-      // enemy actually has right now rather than last frame's. See Buffs.ts.
-      updateEntityBuffs(enemy, dt);
+      // Below the cull, unlike the buff tick above: drinking is an action, and an enemy off
+      // screen doesn't burn its supply.
       this.updateItemUse(enemy, dt);
-
-      // Afflictions are billed through the same `damageEnemy` every other hit uses, so a burning
-      // zombie gets the floating number, the blood and the hurt cry — and can be killed by the
-      // burn, loot drop and all. Deliberately ahead of the near-camera cull below (like the boss's
-      // regeneration): walking away from something you set on fire must not put it out.
-      if (this.tickDebuffs(enemy, i, dt)) continue;
 
       // Ahead of the state machine so this frame's sprint drain and ability costs land after
       // the refill, per StaminaPool.update. Holding the breather during ATTACK lets a strike
@@ -698,6 +744,14 @@ export class EnemySystem {
         }
       }
 
+      // The soft side of the actor body rules, once per enemy per frame whatever it did above:
+      // a horde converging on the player — and then *parked* around them — eases itself apart
+      // instead of stacking into one sprite. Not while inert: a dormant boss must not move, and
+      // an emerging zombie shouldn't slide out of its own spawn mound.
+      if (enemy.state !== EnemyState.DORMANT && enemy.state !== EnemyState.SPAWNING) {
+        separateFromBodies(enemy, this.kindOf(enemy), this.collisionWorld, this.tileColliderBuf, this.bodyScratch);
+      }
+
       enemy.updateFlash(dt);
       enemy.syncSpriteToPosition();
 
@@ -713,12 +767,10 @@ export class EnemySystem {
       // Silent while it isn't yet allowed to act — a dormant boss growling from behind
       // unrendered walls would announce it before its emergence does.
       if (enemy.typeDef.sounds.idleSound && enemy.state !== EnemyState.SPAWNING && enemy.state !== EnemyState.DORMANT) {
-        enemy.idleSoundTimer -= dt;
-        if (enemy.idleSoundTimer <= 0) {
-          this.soundSystem.playAt(enemy.typeDef.sounds.idleSound, enemy.centerX, enemy.centerY);
-          const [min, max] = enemy.typeDef.sounds.idleSoundInterval;
-          enemy.idleSoundTimer = min + Math.random() * (max - min);
-        }
+        enemy.idleSoundTimer = tickIntervalSound(
+          enemy.idleSoundTimer, dt, enemy.typeDef.sounds.idleSoundInterval,
+          enemy.typeDef.sounds.idleSound, enemy, this.soundSystem,
+        );
       }
     }
   }
@@ -876,13 +928,11 @@ export class EnemySystem {
   private updateIdle(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
     if (enemy.fleeTimer > 0) {
       enemy.fleeTimer -= dt;
-      this.playDirectionalAnimation(enemy, 'idle', dt);
+      this.playDirectionalAnimation(enemy, ENEMY_IDLE_ANIMATION, dt);
       if (enemy.fleeTimer <= 0) {
         enemy.fleeTimer = 0;
+        // The escape route is searched on the first FLEE frame, by `tickFleeRoute`.
         this.transition(enemy, EnemyState.FLEE);
-        // Same collider set every other flee-target pick uses — an empty list here let
-        // the initial escape route path through crates until the stall check caught it.
-        this.pickFleeTarget(enemy, this.collisionWorld.dynamicColliders as AABB[]);
       }
       return;
     }
@@ -890,7 +940,7 @@ export class EnemySystem {
     if (!this.playerDead && !isHiddenFrom(enemy.typeName)) {
       const dist = enemy.distanceTo(playerCX, playerCY);
       const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
-      if (dist <= awareness) {
+      if (withinHysteresis(dist, awareness, ENEMY_AI_CONFIG.loseRadiusFactor, false)) {
         this.transition(enemy, EnemyState.CHASE);
         return;
       }
@@ -903,37 +953,33 @@ export class EnemySystem {
       return;
     }
 
-    this.playDirectionalAnimation(enemy, 'idle', dt);
+    this.playDirectionalAnimation(enemy, ENEMY_IDLE_ANIMATION, dt);
   }
 
+  /**
+   * Walks the current wander leg. The leg ends in IDLE both on arrival and on a bump — a
+   * zombie that walks into a crate stops and stands rather than grinding against it, which is
+   * what it did before the shared leg reported `BLOCKED`. The pause may roll to zero
+   * (`skipPauseChance`), in which case IDLE hands straight back to a fresh leg next frame.
+   */
   private updateWander(enemy: Enemy, dt: number, playerCX: number, playerCY: number) {
     if (!this.playerDead && !isHiddenFrom(enemy.typeName)) {
       const dist = enemy.distanceTo(playerCX, playerCY);
       const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
-      if (dist <= awareness) {
+      if (withinHysteresis(dist, awareness, ENEMY_AI_CONFIG.loseRadiusFactor, false)) {
         this.transition(enemy, EnemyState.CHASE);
         return;
       }
     }
 
-    const dx = enemy.wanderTargetX - enemy.x;
-    const dy = enemy.wanderTargetY - enemy.y;
-    const wanderDist = Math.sqrt(dx * dx + dy * dy);
-
-    if (wanderDist < ENEMY_AI_CONFIG.wanderArrivalTolerance) {
-      this.rollIdleDuration(enemy);
-      this.transition(enemy, EnemyState.IDLE);
-      return;
-    }
-
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE * ENEMY_AI_CONFIG.wanderSpeedFactor;
-    const nx = dx / wanderDist;
-    const ny = dy / wanderDist;
-
-    this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
-    this.playDirectionalAnimation(enemy, 'run', dt);
-    tickWalkSound(enemy, dt, enemy.typeDef.sounds.walkSound, ENEMY_AI_CONFIG.walkSoundInterval, this.soundSystem);
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * enemy.wanderLegSpeedFactor;
+    const event = tickWanderLeg(
+      enemy, dt, speed, ENEMY_AI_CONFIG.wander,
+      (nx, ny, stepSpeed) => this.step(enemy, nx, ny, stepSpeed, dt),
+    );
+    if (event === WanderLegEvent.MOVING) return;
+    this.rollIdleDuration(enemy);
+    this.transition(enemy, EnemyState.IDLE);
   }
 
   private updateChase(enemy: Enemy, dt: number, playerCX: number, playerCY: number, colliders: AABB[]) {
@@ -978,9 +1024,9 @@ export class EnemySystem {
 
     enemy.chaseWithoutAttackTimer += dt;
 
-    // "Bored" mechanic: if chasing for too long without landing an attack AND
-    // pathfinding explicitly failed (returned null = no route), give up and wander away.
-    if (enemy.chaseWithoutAttackTimer >= ENEMY_AI_CONFIG.boredTimeout && enemy.path === null) {
+    // "Bored" mechanic: if chasing for too long without landing an attack AND the last
+    // search found no route at all, give up and wander away.
+    if (enemy.chaseWithoutAttackTimer >= ENEMY_AI_CONFIG.boredTimeout && enemy.pathStatus === PathStatus.UNREACHABLE) {
       enemy.chaseWithoutAttackTimer = 0;
       this.pickWanderTarget(enemy);
       this.rollIdleDuration(enemy);
@@ -990,103 +1036,109 @@ export class EnemySystem {
 
     // Losing the player also covers regaining camouflage mid-chase (the break timer
     // expiring), so a shot-at shambler goes back to unaware rather than chasing forever.
+    // The lose radius is wider than the detect radius (`loseRadiusFactor`), so an enemy
+    // on the boundary doesn't drop and re-find the player — and its path — every frame.
     const awareness = enemy.typeDef.stats.awarenessRadius * TILE_SIZE;
-    if (dist > awareness || isHiddenFrom(enemy.typeName)) {
+    if (!withinHysteresis(dist, awareness, ENEMY_AI_CONFIG.loseRadiusFactor, true) || isHiddenFrom(enemy.typeName)) {
       this.rollIdleDuration(enemy);
       this.transition(enemy, EnemyState.IDLE);
       return;
     }
 
     if (isPassive) {
+      if (this.atContact(enemy)) {
+        this.playDirectionalAnimation(enemy, ENEMY_IDLE_ANIMATION, dt);
+        return;
+      }
       const dx = playerCX - enemy.centerX;
       const dy = playerCY - enemy.centerY;
       const len = Math.sqrt(dx * dx + dy * dy);
-      if (len < ENEMY_AI_CONFIG.chaseArrivalTolerance) {
-        this.playDirectionalAnimation(enemy, 'idle', dt);
-        return;
-      }
-      const speed = this.chaseSpeed(enemy, dt);
-      const nx = dx / len;
-      const ny = dy / len;
-      this.setDirectionFromVelocity(enemy, nx, ny);
-      this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
-      this.playDirectionalAnimation(enemy, 'run', dt);
-      tickWalkSound(enemy, dt, enemy.typeDef.sounds.walkSound, ENEMY_AI_CONFIG.walkSoundInterval, this.soundSystem);
+      this.step(enemy, dx / len, dy / len, this.chaseSpeed(enemy, dt), dt);
       return;
     }
 
-    enemy.pathTimer += dt;
-    const currentChunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
+    const chunk = this.collisionWorld.chunk;
 
-    if ((enemy.path === null || enemy.pathTimer >= ENEMY_AI_CONFIG.pathRecalcInterval) && currentChunk) {
-      enemy.pathTimer = 0;
-      const enemyCol = Math.floor(enemy.centerX / TILE_SIZE);
-      const enemyRow = Math.floor(enemy.centerY / TILE_SIZE);
-      const playerCol = Math.floor(playerCX / TILE_SIZE);
-      const playerRow = Math.floor(playerCY / TILE_SIZE);
-
-      enemy.path = findPath(
-        enemyCol, enemyRow, playerCol, playerRow,
-        currentChunk.width, currentChunk.height,
-        buildIsSolid(this.mapSystem, currentChunk, colliders),
-      );
+    // Gated, not per frame: a player with no route to them (across the river, say) is
+    // re-searched on a back-off, because that failing search is the most expensive one — and
+    // a player in another walking region is refused before the search even starts.
+    if (chunk) {
+      repathIfDue(enemy, dt, ENEMY_AI_CONFIG.pathing, () => {
+        resetStallDetector(enemy);
+        return findRoute(
+          enemy, playerCX, playerCY, chunk,
+          this.mapSystem.getComponentGrid(chunk),
+          buildIsSolid(this.mapSystem, chunk, colliders),
+          ENEMY_AI_CONFIG.pathing.maxExpansions,
+        );
+      });
     }
 
-    const waypoint = followPath(enemy, ENEMY_AI_CONFIG.waypointArrivalTolerance, { x: playerCX, y: playerCY });
-    const dx = waypoint.x - enemy.centerX;
-    const dy = waypoint.y - enemy.centerY;
-    const len = Math.sqrt(dx * dx + dy * dy);
-    // A thrower stands off at its grenade's range; everything else closes to contact. The
-    // stand-off collapses to the normal tolerance the moment the throw isn't usable (no line
-    // of sight, out of grenades), so a blocked thrower keeps closing instead of standing
-    // still lobbing into a wall.
+    // Arrival is measured against the *player*, not the next waypoint: a thrower stands off at
+    // its grenade's range (centre to centre, the same distance `selectAbility` gates on), and
+    // everything else closes until its hitbox touches the player's (`atContact`). Measured to the
+    // waypoint, a stand-off of five tiles was satisfied by the very next route tile, so a bloater
+    // in view stood still wherever it happened to be. The stand-off collapses to contact the
+    // moment the throw isn't usable (no line of sight, out of grenades), so a blocked thrower
+    // keeps closing instead of standing still lobbing into a wall.
     const holdRangePx = holdRangeTiles(
       this.abilitiesFor(enemy),
       (a) => this.canUseAbility(enemy, a, playerCX, playerCY),
     ) * TILE_SIZE;
-    const arrivalTolerance = holdRangePx > 0 ? holdRangePx : ENEMY_AI_CONFIG.chaseArrivalTolerance;
-    if (len < arrivalTolerance) {
-      this.playDirectionalAnimation(enemy, 'idle', dt);
+    const arrived = holdRangePx > 0 ? dist <= holdRangePx : this.atContact(enemy);
+    if (arrived) {
+      this.playDirectionalAnimation(enemy, ENEMY_IDLE_ANIMATION, dt);
+      return;
+    }
+
+    const waypoint = followPath(enemy, ENEMY_AI_CONFIG.pathing.waypointArrivalTolerance, { x: playerCX, y: playerCY });
+    const dx = waypoint.x - enemy.centerX;
+    const dy = waypoint.y - enemy.centerY;
+    // `|| 1`: a waypoint consumed from exactly its centre would otherwise divide by zero and
+    // leave the enemy at NaN for good.
+    const len = Math.sqrt(dx * dx + dy * dy) || 1;
+
+    // No route exists: the waypoint above is the player themself. Closing on them directly is
+    // right when the line is open (the player is standing in a cell the grid calls solid, say)
+    // and wrong when it isn't — that is how a zombie across the river ground against the bank,
+    // and how a boss shoved at the player's body forever. Wait for the next search instead.
+    if (enemy.pathStatus === PathStatus.UNREACHABLE
+      && !canSteerDirect(enemy, playerCX, playerCY, this.collisionWorld, this.bodiesFor(enemy))) {
+      this.playDirectionalAnimation(enemy, ENEMY_IDLE_ANIMATION, dt);
       return;
     }
 
     const speed = this.chaseSpeed(enemy, dt);
     // The chase wobble uses `enemy.wobble`, not the inherited flee `jitter`.
     const { nx, ny } = jitterHeading(dx / len, dy / len, dt, ENEMY_AI_CONFIG.wobbleInterval, ENEMY_AI_CONFIG.wobbleMaxAngle, enemy.wobble);
-
-    this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
-    this.playDirectionalAnimation(enemy, 'run', dt);
-    tickWalkSound(enemy, dt, enemy.typeDef.sounds.walkSound, ENEMY_AI_CONFIG.walkSoundInterval, this.soundSystem);
+    this.step(enemy, nx, ny, speed, dt);
+    // Wedged on a corner the route clipped: re-search from where it actually stands rather than
+    // waiting out the interval. The dog has had this for a while; the enemy used to grind.
+    stallRepath(enemy, dt, ENEMY_AI_CONFIG.pathing);
   }
 
   /**
-   * Movement speed for one frame of chasing, sprinting if the type declares a `sprint` and has
-   * the breath for it — and **draining the pool as a side effect**, so call it exactly once per
-   * frame in which the enemy actually moves.
+   * Movement speed for one frame of chasing — `AiShared.sprintSpeed`, which **drains the pool
+   * as a side effect**, so it is called exactly once per frame in which the enemy actually
+   * moves, after every arrival-tolerance early return.
    *
-   * That is why both chase branches call it *after* their arrival-tolerance early returns: an
-   * enemy standing at its stand-off distance is not running, and must not be charged for it.
-   * A type with no sprint or no pool gets its plain `stats.speed` and never pays anything,
-   * which is every type but the sprinter today.
+   * Buffs scale the committed chase and nothing else — the same rule stamina follows, and for
+   * the same reason: wandering and fleeing are not efforts the enemy is choosing to make, so a
+   * stimulant that made a zombie mill about faster would read as a bug rather than as a threat.
    */
   private chaseSpeed(enemy: Enemy, dt: number): number {
-    // Buffs scale the committed chase and nothing else — the same rule stamina follows, and for
-    // the same reason: wandering and fleeing are not efforts the enemy is choosing to make, so a
-    // stimulant that made a zombie mill about faster would read as a bug rather than as a threat.
     const base = enemy.typeDef.stats.speed * TILE_SIZE * enemy.buffs.multiplier(StatMultiplier.SPEED);
-    const sprint = enemy.typeDef.sprint;
-    const stamina = enemy.stamina;
-    if (!sprint || !stamina || !stamina.canExert) {
-      // Walking pace still bills `movementDrainPerSecond`, so a type can be worn down by the
-      // chase alone — and can't be staggered by it, which is what stops an enemy that must keep
-      // walking from stalling forever. Only the committed chase pays; wandering and fleeing are
-      // free, or a zombie would spend its whole idle life winded.
-      stamina?.upkeep(dt);
-      return base;
-    }
-    stamina.drain(sprint.drainPerSecond * dt);
-    return base * sprint.speedMultiplier;
+    return sprintSpeed(enemy.stamina, enemy.typeDef.sprint, base, dt);
+  }
+
+  /**
+   * Whether the enemy has closed on the player: its hitbox edge within `contactGapPx` of the
+   * player's, or already overlapping. Edge to edge rather than centre to centre, so it parks
+   * *against* the player instead of inside them — see `ENEMY_AI_CONFIG.contactGapPx` for the
+   * reach this asks of every melee ability.
+   */
+  private atContact(enemy: Enemy): boolean {
+    return contactGap(enemy, player) <= ENEMY_AI_CONFIG.contactGapPx;
   }
 
   /** The ability list for a type — declared, or the melee default synthesized from stats. */
@@ -1235,6 +1287,32 @@ export class EnemySystem {
   }
 
   /**
+   * Forces an enemy into CHASE regardless of its awareness radius — the aggro of being shot from
+   * cover, caught in a blast or set alight. Goes through `transition`, so an alerted enemy gets
+   * exactly what a spotting one does: the bark, the "!" icon, a fresh chase timer, a repath clock
+   * seeded to a random phase (a blast alerts a whole group on one frame, and with every clock at
+   * zero they would re-search in lockstep for the rest of the chase) and, for a boss, the battle
+   * music. This used to live on `Enemy` as a bare state write, and the music needed a second
+   * trigger to make up for the branch it skipped.
+   *
+   * DORMANT is ignored along with SPAWNING: both mean "not yet allowed to move", so a boss sniped
+   * from across the map before its geometry has rendered stays put rather than charging through
+   * unrendered walls. It aggros the moment it activates anyway. Already chasing or attacking is
+   * left alone — re-entering CHASE would re-bark and throw away the route.
+   */
+  alertEnemy(enemy: Enemy) {
+    switch (enemy.state) {
+      case EnemyState.DORMANT:
+      case EnemyState.SPAWNING:
+      case EnemyState.CHASE:
+      case EnemyState.ATTACK:
+        return;
+      default:
+        this.transition(enemy, EnemyState.CHASE);
+    }
+  }
+
+  /**
    * Applies damage to the player with the full feedback set — the store write, the hurt
    * vocalization, a blood splat, and the floating number.
    *
@@ -1278,77 +1356,39 @@ export class EnemySystem {
   }
 
   /**
-   * Flees by A*-pathing to a tile several tiles away from the player, following the
-   * route waypoint by waypoint (same movement model as chase) so walls get rounded
-   * instead of run into. On arrival — or if the enemy stops making progress — a fresh
-   * escape tile is picked. A small re-rolled jitter keeps the run from looking rigid.
+   * Flees along a shared escape route (`AiShared.tickFleeRoute`) for `flee.totalDuration`, then
+   * settles back to IDLE. The route search, the following, the jitter and the re-pick on arrival
+   * or stall are all the shared mechanics; what is the enemy's here is only *when* fleeing ends
+   * and what to flee from — the player.
    */
-  private updateFlee(enemy: Enemy, dt: number, colliders: AABB[]) {
+  private updateFlee(enemy: Enemy, dt: number, colliders: readonly AABB[]) {
     enemy.stateTimer += dt;
 
-    if (enemy.stateTimer >= ENEMY_AI_CONFIG.fleeTotalDuration) {
+    if (enemy.stateTimer >= ENEMY_AI_CONFIG.flee.totalDuration) {
       this.rollIdleDuration(enemy);
       this.transition(enemy, EnemyState.IDLE);
       return;
     }
 
-    // No reachable escape tile at all (boxed in) — stand still rather than grind a wall,
-    // and only re-attempt the search on the path interval instead of every frame.
-    if (!enemy.path || enemy.path.length === 0) {
-      enemy.pathTimer += dt;
-      if (enemy.fleeTargetCol < 0 || enemy.pathTimer >= ENEMY_AI_CONFIG.pathRecalcInterval) {
-        enemy.pathTimer = 0;
-        this.pickFleeTarget(enemy, colliders);
-      }
-      if (!enemy.path || enemy.path.length === 0) {
-        this.playDirectionalAnimation(enemy, 'idle', dt);
-        return;
-      }
-    }
-
-    const waypoint = followPath(enemy, ENEMY_AI_CONFIG.waypointArrivalTolerance, { x: enemy.centerX, y: enemy.centerY });
-    if (waypoint.arrived) {
-      this.pickFleeTarget(enemy, colliders);
+    const chunk = this.collisionWorld.chunk;
+    if (!chunk) {
+      this.playDirectionalAnimation(enemy, ENEMY_IDLE_ANIMATION, dt);
       return;
     }
-    const dx = waypoint.x - enemy.centerX;
-    const dy = waypoint.y - enemy.centerY;
 
-    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    // Flee uses the inherited `jitter`, not the chase `wobble` — sharing one pair meant a
-    // flee left a stale deflection that the next chase inherited until its own interval
-    // elapsed. The dog already kept the two separate.
-    const { nx, ny } = jitterHeading(
-      dx / len, dy / len, dt, ENEMY_AI_CONFIG.fleeJitterInterval, ENEMY_AI_CONFIG.fleeJitterMaxAngle, enemy.jitter,
+    const { flee, pathing } = ENEMY_AI_CONFIG;
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * flee.speedFactor;
+    const event = tickFleeRoute(
+      enemy, dt, speed, flee, pathing,
+      () => pickFleeRoute(
+        enemy, chunk, buildIsSolid(this.mapSystem, chunk, colliders), this.mapSystem.getComponentGrid(chunk),
+        player.centerX, player.centerY, flee.search, pathing.maxExpansions,
+      ),
+      (nx, ny, stepSpeed) => this.step(enemy, nx, ny, stepSpeed, dt),
     );
-
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE * ENEMY_AI_CONFIG.fleeSpeedFactor;
-    this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, nx * speed * dt, ny * speed * dt);
-    this.playDirectionalAnimation(enemy, 'run', dt);
-    tickWalkSound(enemy, dt, enemy.typeDef.sounds.walkSound, ENEMY_AI_CONFIG.walkSoundInterval, this.soundSystem);
-
-    if (hasStalled(enemy, dt, ENEMY_AI_CONFIG.fleeStuckTimeout, ENEMY_AI_CONFIG.fleeStuckMinTravel)) {
-      this.pickFleeTarget(enemy, colliders);
-    }
-  }
-
-  /** Points the enemy at a fresh escape tile away from the player (see AiShared). */
-  private pickFleeTarget(enemy: Enemy, colliders: AABB[]) {
-    enemy.path = null;
-    enemy.fleeTargetCol = -1;
-    resetStallDetector(enemy);
-
-    const chunk = this.mapSystem.getChunk(gameStore.getState().currentMap);
-    if (!chunk) return;
-
-    const playerCX = player.centerX;
-    const playerCY = player.centerY;
-
-    const isSolid = buildIsSolid(this.mapSystem, chunk, colliders);
-    const target = pickFleeRoute(enemy, chunk, isSolid, playerCX, playerCY);
-    if (target) {
-      enemy.fleeTargetCol = target.col;
+    // Boxed in with no reachable escape tile: stand rather than grind a wall.
+    if (event === FleeEvent.BOXED_IN || event === FleeEvent.ARRIVED) {
+      this.playDirectionalAnimation(enemy, ENEMY_IDLE_ANIMATION, dt);
     }
   }
 
@@ -1368,7 +1408,7 @@ export class EnemySystem {
 
     if (ability.kind === AbilityKind.THROW_GRENADE || ability.kind === AbilityKind.FIREBALL) {
       if (!this.throwableSystem) return false;
-      return this.hasThrowClearance(enemy, playerCX, playerCY);
+      return this.hasThrowClearanceToPlayer(enemy, playerCX, playerCY);
     }
     // Contact attacks are range-gated by `selectAbility`, but range alone lets a zombie bite
     // through a wall the two are pressed against from either side.
@@ -1385,6 +1425,35 @@ export class EnemySystem {
    */
   private hasReach(enemy: Enemy, playerCX: number, playerCY: number): boolean {
     return this.collisionWorld.isSegmentClear(enemy.centerX, enemy.centerY, playerCX, playerCY);
+  }
+
+  /**
+   * `hasThrowClearance` to the player, through the per-enemy cache (`Enemy.throwClearance`).
+   *
+   * Asked from the chase every frame — twice, by the hold-at-range test and again by ability
+   * selection — and the answer is a swept, dynamic-inclusive line-of-sight cast. The verdict is
+   * reused for `throwClearanceCacheSeconds`, and dropped early the moment either endpoint moves to
+   * another tile, since that is the only way the line's geometry changes faster than the clock.
+   * The scattered aim points in `throwExplosive` go to the uncached cast: each is a different line.
+   */
+  private hasThrowClearanceToPlayer(enemy: Enemy, playerCX: number, playerCY: number): boolean {
+    const cache = enemy.throwClearance;
+    const fromCol = Math.floor(enemy.centerX / TILE_SIZE);
+    const fromRow = Math.floor(enemy.centerY / TILE_SIZE);
+    const toCol = Math.floor(playerCX / TILE_SIZE);
+    const toRow = Math.floor(playerCY / TILE_SIZE);
+    const fresh = this.clock - cache.checkedAt < ENEMY_AI_CONFIG.throwClearanceCacheSeconds
+      && cache.fromCol === fromCol && cache.fromRow === fromRow
+      && cache.toCol === toCol && cache.toRow === toRow;
+    if (fresh) return cache.verdict;
+
+    cache.verdict = this.hasThrowClearance(enemy, playerCX, playerCY);
+    cache.checkedAt = this.clock;
+    cache.fromCol = fromCol;
+    cache.fromRow = fromRow;
+    cache.toCol = toCol;
+    cache.toRow = toRow;
+    return cache.verdict;
   }
 
   /**
@@ -1467,7 +1536,7 @@ export class EnemySystem {
    * standing in one spot lobbing grenades.
    */
   private startReposition(enemy: Enemy, cfg: AbilityReposition, playerCX: number, playerCY: number) {
-    const distTiles = cfg.distanceMin + Math.random() * (cfg.distanceMax - cfg.distanceMin);
+    const distTiles = randomInRange([cfg.distanceMin, cfg.distanceMax]);
     const angle = Math.random() < cfg.towardPlayerChance
       ? Math.atan2(playerCY - enemy.centerY, playerCX - enemy.centerX)
       : Math.random() * Math.PI * 2;
@@ -1484,19 +1553,12 @@ export class EnemySystem {
    * instead of grinding into geometry.
    */
   private updateReposition(enemy: Enemy, dt: number) {
+    if (dt <= 0) return;
     const speed = enemy.typeDef.stats.speed * TILE_SIZE * enemy.reposition.speedFactor;
+    // Never past the end of the shuffle: the last step is shortened to land exactly on it.
     const step = Math.min(speed * dt, enemy.reposition.remaining);
-    const nx = enemy.reposition.dirX;
-    const ny = enemy.reposition.dirY;
+    const travelled = this.step(enemy, enemy.reposition.dirX, enemy.reposition.dirY, step / dt, dt);
 
-    const beforeX = enemy.x;
-    const beforeY = enemy.y;
-    this.setDirectionFromVelocity(enemy, nx, ny);
-    this.moveWithCollision(enemy, nx * step, ny * step);
-    this.playDirectionalAnimation(enemy, 'run', dt);
-    tickWalkSound(enemy, dt, enemy.typeDef.sounds.walkSound, ENEMY_AI_CONFIG.walkSoundInterval, this.soundSystem);
-
-    const travelled = Math.hypot(enemy.x - beforeX, enemy.y - beforeY);
     if (travelled < step * ENEMY_AI_CONFIG.repositionBlockedFraction) {
       enemy.reposition.remaining = 0;
       return;
@@ -1544,15 +1606,10 @@ export class EnemySystem {
     const killed = enemy.takeDamage(amount);
 
     // Wakes an unaware enemy. Set by attacks that can land from outside its awareness
-    // radius (gunfire, explosions), so being shot from cover still draws aggro.
-    if (opts.alert) enemy.alert();
-
-    // The second trigger for the battle track, and it is needed: `alert()` sets the state
-    // directly rather than going through `transition()`, so a boss shot from beyond its
-    // awareness radius aggros without ever passing the "spotted" branch that starts the music.
-    // Being hit is as unambiguous a start to the fight as being seen. `startBossMusic` is
-    // idempotent, so the two triggers cannot double up.
-    if (enemy.bossId !== null && enemy.state !== EnemyState.DORMANT) this.startBossMusic(enemy);
+    // radius (gunfire, explosions), so being shot from cover still draws aggro. For a boss this
+    // is also what starts the battle track: `alertEnemy` goes through `transition`, whose
+    // "spotted" branch is the music's one trigger.
+    if (opts.alert) this.alertEnemy(enemy);
 
     this.damageNumbers?.spawnOnEnemy(enemy.centerX, enemy.centerY, amount, opts.crit ?? false);
     // Keyed on the enemy id so a rapid second hit re-triggers rather than stacking.
@@ -1641,10 +1698,12 @@ export class EnemySystem {
     playDirectionalAnimation(this.animationSystem, enemy, enemyAnimPrefix(enemy.typeDef.sprite), animation, dt);
   }
 
-  /** Rolls a fresh idle duration from the configured range. */
+  /**
+   * Rolls the next idle — the enemy's between-legs pause, biased by its disposition and
+   * sometimes zero, so a restless shambler strings two legs together.
+   */
   private rollIdleDuration(enemy: Enemy) {
-    const [min, max] = ENEMY_AI_CONFIG.idleDuration;
-    enemy.idleDuration = min + Math.random() * (max - min);
+    enemy.idleDuration = rollWanderPause(enemy, ENEMY_AI_CONFIG.wander);
   }
 
   private transition(enemy: Enemy, newState: EnemyState) {
@@ -1660,16 +1719,22 @@ export class EnemySystem {
     enemy.stateTimer = 0;
     if (newState === EnemyState.CHASE) {
       enemy.chaseWithoutAttackTimer = 0;
+      // A random phase on the repath clock, so a group that spots the player together
+      // doesn't re-search in lockstep every interval thereafter.
+      resetPathState(enemy, ENEMY_AI_CONFIG.pathing.pathRecalcInterval);
+      resetStallDetector(enemy);
     } else {
-      enemy.path = null;
+      resetPathState(enemy);
       enemy.pathTimer = 0;
       enemy.reposition.remaining = 0;
     }
 
     if (spotted) {
       // The boss battle track starts on the same event the alert icon does — the boss noticing
-      // the player. That is deliberate feedback that a hard fight has begun, and hanging it on
-      // this one transition is why nothing has to poll the awareness radius separately.
+      // the player, whether by sight or by being hit (`alertEnemy` arrives here too). That is
+      // deliberate feedback that a hard fight has begun, and hanging it on this one transition is
+      // why nothing has to poll the awareness radius separately and why there is no second
+      // trigger on damage.
       if (enemy.bossId !== null) this.startBossMusic(enemy);
       if (enemy.bossId !== null && enemy.typeDef.dialogScene) {
         this.onDialogScene?.(enemy.typeDef.dialogScene);
@@ -1684,31 +1749,47 @@ export class EnemySystem {
     }
   }
 
+  /**
+   * Starts a wander leg toward a spot the enemy can actually walk to (see
+   * `AiShared.pickClearWanderTarget`). Only the boss excludes the player's body, because only
+   * the boss is blocked by it.
+   */
   private pickWanderTarget(enemy: Enemy) {
-    pickWanderTargetShared(enemy, ENEMY_AI_CONFIG.wanderRange * TILE_SIZE);
-  }
-
-  /** Faces the enemy along its dominant axis of travel. */
-  private setDirectionFromVelocity(enemy: Enemy, nx: number, ny: number) {
-    enemy.direction = facingFromVelocity(nx, ny);
+    pickClearWanderTarget(
+      enemy, ENEMY_AI_CONFIG.wander, this.collisionWorld,
+      enemy.typeDef.boss ? { excludeBody: player.bounds } : undefined,
+    );
   }
 
   /**
-   * A boss can't walk through the player, matching the player being unable to walk through
-   * it (`PlayerSystem.bodyColliders`). Ordinary enemies still can — a horde that body-blocked
-   * would pin the player in place rather than swarm them.
+   * One frame of movement along a unit heading, with facing, speed-scaled run animation and
+   * footstep (`AiShared.stepAgent`). Returns the pixels actually covered.
    */
-  private moveWithCollision(enemy: Enemy, vx: number, vy: number) {
-    const bodies = enemy.typeDef.boss && !this.playerDead ? [player.bounds] : undefined;
-    moveWithCollision(enemy, vx, vy, this.collisionWorld, this.tileColliderBuf, bodies);
+  private step(enemy: Enemy, nx: number, ny: number, speedPx: number, dt: number): number {
+    const opts = this.stepOpts;
+    opts.bodies = this.bodiesFor(enemy);
+    opts.setPrefix = enemyAnimPrefix(enemy.typeDef.sprite);
+    opts.gait = enemy.typeDef.run;
+    opts.walkSound = enemy.typeDef.sounds.walkSound;
+    return stepAgent(enemy, nx, ny, speedPx, dt, opts);
+  }
+
+  /** A boss has its own row in the body-rule table; everything else is an ordinary enemy. */
+  private kindOf(enemy: Enemy): ActorKind {
+    return enemy.bossId !== null ? ActorKind.BOSS : ActorKind.ENEMY;
+  }
+
+  /**
+   * The actor bodies solid to this enemy, by the table in `ActorCollision.ts`: the player's for a
+   * boss, nothing for an ordinary enemy (a horde that body-blocked would pin the player in place
+   * rather than swarm them — it gets the soft separation instead). A dead player has no body at
+   * all, which the PLAYER provider in `index.ts` handles rather than a check here.
+   */
+  private bodiesFor(enemy: Enemy): readonly AABB[] {
+    return hardBodiesFor(enemy, this.kindOf(enemy), this.collisionWorld, this.bodyScratch);
   }
 
   private pickRandomType(): EnemyType {
     return rollWeighted(SPAWN_WEIGHTS);
-  }
-
-  /** Every walkable tile in the chunk, excluding tiles occupied by interactables. */
-  private getOpenTiles(chunk: MapChunk): { col: number; row: number }[] {
-    return getOpenTiles(this.mapSystem, chunk);
   }
 }

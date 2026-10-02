@@ -3,18 +3,27 @@
  *
  * Central tuning point for player speed, damage, health, hitbox, and attack timing.
  */
-import { PLACEHOLDER_DEATH_ANIMATIONS, type DeathAnimationSet } from '../DeathAnimation';
+import { TILE_SIZE } from '../../constants';
+import { DeathAnimationKind, type DeathAnimationSet } from '../DeathAnimation';
 import type { EntitySounds } from '../EntitySounds';
 import type { SprintConfig, StaminaConfig } from '../traits/Stamina';
+import type { GaitConfig } from './AiConfig';
 
 /**
  * Player stat block — the single tuning point for how the player feels to play.
  *
  * `attackRadius` is in tiles (melee reach and the radius used for `attack`
  * interactables); `speed` is world units per second; `damage` is the fallback used
- * when no weapon is equipped. The hitbox is much smaller than the 24×24 sprite frame:
- * it's a feet box, 14×10 flush to the frame's bottom row (x=5..18, y=14..23), so
- * collision is decided by where the player is standing rather than by the whole body.
+ * when no weapon is equipped. The hitbox is much smaller than the 32×32 sprite frame:
+ * it's a feet box, 14×10 (x=9..22, y=17..26), so collision is decided by where the player
+ * is standing rather than by the whole body.
+ *
+ * The offsets are **where the box sits inside the sprite cell** — `PlayerSystem` places the
+ * sprite at `player.x - hitboxOffsetX`, so they are the one thing that has to move when the
+ * art's frame size or footing changes. The box is centred on the figure (16) and sits just
+ * under its feet: the 32×32 sheets put the ground point at (16, 26.5), where the previous
+ * 24×24 chibi art had it at (12, 23.5). The box's own 14×10 is deliberately unchanged from
+ * that art, so swapping the sprite moved no collision and changed no feel.
  */
 export const PLAYER_STATS = {
   // health: 250, // TODO-TEMP: hard-coded for dev testing
@@ -25,8 +34,8 @@ export const PLAYER_STATS = {
   speed: 45,
   hitboxW: 14,
   hitboxH: 10,
-  hitboxOffsetX: 5,
-  hitboxOffsetY: 14,
+  hitboxOffsetX: 9,
+  hitboxOffsetY: 17,
 };
 
 /** Seconds between footstep sounds while the player is moving. */
@@ -36,13 +45,37 @@ export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
 export const PLAYER_WALK_SOUND = '/sfx/footsteps/stone.wav';
 
 /**
- * Roll tuning. Distance is in tiles and speed in world units per second, so the roll
- * lasts `distance * TILE_SIZE / speed` seconds — roughly 0.2s at these values. Speed is
- * well above `PLAYER_STATS.speed` so the roll reads as a burst rather than a sprint.
- * Travel is stepped through the normal collision path, so a roll into a wall stops short.
+ * Roll tuning. Distance is in tiles and speed in world units per second, so the roll lasts
+ * `distance * TILE_SIZE / speed` seconds. Travel is stepped through the normal collision path,
+ * so a roll into a wall stops short.
+ *
+ * **These two numbers set the animation's speed, so they are not independent of the art.**
+ * `PLAYER_ROLL_DURATION` below divides by the sheet's frame count to get its cadence, and the
+ * roll sheet is a 7-frame dive drawn at 12 fps — 0.583s. These values are chosen to hit that
+ * exactly: 3.5 × 16 / 96 = 0.583s, so the dive plays at precisely the rate it was authored for.
+ *
+ * It used to be 2 tiles at 160 u/s, i.e. **0.2s**, which is 35 fps across 7 frames — the whole
+ * dive flickered past as a blur. At a fixed distance a longer roll is necessarily a slower one,
+ * so the distance grew with the duration to keep the roll a burst (96 u/s is 2.1× the walk and
+ * 1.5× a sprint) rather than an amble. If you re-cut the sheet to a different frame count, the
+ * cadence follows automatically — but re-check it against these two, because nothing enforces
+ * that the product still lands on the fps the art was drawn at.
+ *
+ * Note the roll now eats 0.583s of `PLAYER_ROLL_COOLDOWN`'s 1.2s.
  */
-export const PLAYER_ROLL_DISTANCE_TILES = 2;
-export const PLAYER_ROLL_SPEED = 160;
+export const PLAYER_ROLL_DISTANCE_TILES = 3.5;
+export const PLAYER_ROLL_SPEED = 96;
+
+/**
+ * How long a roll lasts, derived rather than typed in so it cannot drift from the two numbers
+ * above. `PlayerSystem` divides it by the roll sheet's frame count to get that sheet's cadence.
+ *
+ * This is why it has to exist: played at the global 0.1s `FRAME_DURATION`, only the crouch and
+ * the launch ever reached the screen — the dive, the tuck and the landing were drawn and never
+ * seen. An unblocked roll plays the whole sequence exactly once; one cut short by a wall is cut
+ * off mid-tumble, which is correct.
+ */
+export const PLAYER_ROLL_DURATION = (PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE) / PLAYER_ROLL_SPEED;
 
 /**
  * The player's stamina pool — the shared `StaminaConfig` shape every entity with an exertion
@@ -141,11 +174,22 @@ export const PLAYER_HUNGER_DASH_COST = 0.25;
  * The death throes the player plays when health reaches zero — see DeathAnimation.ts for the
  * three-row sheet convention and for what earns the explosive tier.
  *
- * TODO-HUMAN: add sprite sheet — this points at the shared zombie placeholder, so the player
- * currently dies as one. Replace the two `atlas` paths with a player death folder; the two
- * tiers, the facing rows and the frame count all come from the atlases, so nothing else moves.
+ * The player is the first entity with its OWN death sheet rather than the shared zombie
+ * placeholder, which was one left-facing strip repeated across all three rows — so the player
+ * used to die sideways, as a zombie, whichever way they were facing. This one has real down /
+ * right / up rows: the knees buckle, the body slumps forward, then it sinks through the ground
+ * (no opacity fade) and the last frame is empty.
+ *
+ * Only the DEFAULT tier ships. `resolveDeathAnimation` falls back to it, so a hit big enough to
+ * earn EXPLOSION plays this instead of nothing — add an `explosion-death` animation to
+ * `player-dummy.model` and a second entry here to give that tier its own art.
  */
-export const PLAYER_DEATH_ANIMATIONS: DeathAnimationSet = PLACEHOLDER_DEATH_ANIMATIONS;
+export const PLAYER_DEATH_ANIMATIONS: DeathAnimationSet = {
+  [DeathAnimationKind.DEFAULT]: {
+    atlas: '/sprites/characters/player/death.json',
+    animation: 'death',
+  },
+};
 
 /**
  * Sprint tuning. The multiplier applies to the player's *equipment-buffed* walk speed
@@ -175,12 +219,28 @@ export const PLAYER_DASH_STAMINA_COST = 40;
 export const PLAYER_SPRINT_HOLD_THRESHOLD = 0.14;
 
 /**
- * Clamp on the movement animation's per-frame duration, in seconds. Frame cadence is
- * scaled by actual movement speed (see `PlayerSystem.update`), so a pathological
- * equipment multiplier could otherwise produce a zero or a stalled animation.
+ * How the two movement sheets were drawn, so each plays at its own authored cadence scaled
+ * by the speed actually being travelled at — the same `GaitConfig` every other actor uses
+ * (`gaitFrameDuration` in AiShared; the dog declares the identical pair in `DogTypes`).
+ *
+ * `speed` is tiles/second and is *derived*, not typed in, so re-tuning `PLAYER_STATS.speed`
+ * or the sprint multiplier can't silently desync the legs from the ground. `frameDuration`
+ * is the fps each sheet was authored at in `tools/sprite-generator/models/player-dummy.model`
+ * — walk 8 fps over 4 frames, run 12 fps over 6 — which is the part that cannot be derived.
+ *
+ * This replaced a single global cadence stretched by `PLAYER_STATS.speed / moveSpeed` and
+ * clamped to [0.03, 0.25]. That treated both sheets as if they were one animation drawn at
+ * one speed: the 6-frame run was played at the 4-frame walk's rate, so sprinting mostly read
+ * as a fast walk, and the clamp existed to paper over the resulting bad numbers.
  */
-export const PLAYER_MOVE_FRAME_DURATION_MIN = 0.03;
-export const PLAYER_MOVE_FRAME_DURATION_MAX = 0.25;
+export const PLAYER_WALK_GAIT: GaitConfig = {
+  speed: PLAYER_STATS.speed / TILE_SIZE,
+  frameDuration: 1 / 8,
+};
+export const PLAYER_RUN_GAIT: GaitConfig = {
+  speed: (PLAYER_STATS.speed * PLAYER_SPRINT.speedMultiplier) / TILE_SIZE,
+  frameDuration: 1 / 12,
+};
 
 /**
  * Seconds allowed between the two presses of the roll key that make a dash. A single press

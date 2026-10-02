@@ -14,7 +14,24 @@ import { PLACEHOLDER_DEATH_ANIMATIONS } from '../DeathAnimation';
 import { AiActor, CombatEntity, HeadingJitter } from '../Entity';
 import type { Text } from 'pixi.js';
 import { StaminaPool } from '../traits/Stamina';
+import { randomInRange, rollWithPersonality } from './AiConfig';
 import { ENEMY_AI_CONFIG, EnemyInventoryEntry, EnemyType, EnemyTypeDef } from './EnemyTypes';
+
+/**
+ * The last throw-clearance verdict and where it was measured — the cache behind
+ * `EnemySystem.hasThrowClearance`. Clearance is the costliest question the AI asks (a swept,
+ * dynamic-inclusive line-of-sight cast), and a holding thrower used to ask it every frame; the
+ * verdict is reused for `ENEMY_AI_CONFIG.throwClearanceCacheSeconds`, or until either endpoint
+ * moves to another tile. `checkedAt` is on `EnemySystem`'s clock.
+ */
+export interface ThrowClearanceCache {
+  verdict: boolean;
+  checkedAt: number;
+  fromCol: number;
+  fromRow: number;
+  toCol: number;
+  toRow: number;
+}
 
 /** Live state of a post-ability shuffle. `remaining` is pixels left; 0 means not moving. */
 export interface RepositionState {
@@ -84,6 +101,11 @@ export class Enemy extends AiActor(CombatEntity) {
    * the ability is unlimited — the common case, so most enemies never populate this.
    */
   abilityUses: Record<string, number> = {};
+
+  /** See `ThrowClearanceCache`. Starts stale, so the first ask always measures. */
+  throwClearance: ThrowClearanceCache = {
+    verdict: false, checkedAt: -Infinity, fromCol: -1, fromRow: -1, toCol: -1, toRow: -1,
+  };
 
   /**
    * Remaining cooldown per ability id. Keyed rather than one field per ability, so a type
@@ -159,17 +181,16 @@ export class Enemy extends AiActor(CombatEntity) {
   chaseWithoutAttackTimer = 0;
   /** Pre-flee pause used by passive types: counts down in IDLE, then enters FLEE. */
   fleeTimer = 0;
-  /** Tile the enemy is currently fleeing toward (-1 = none picked yet). */
-  fleeTargetCol = -1;
 
   constructor(id: string, typeName: EnemyType, typeDef: EnemyTypeDef, x: number, y: number) {
     super(id, x, y, typeDef.stats, typeDef.stats.health);
     this.typeName = typeName;
     this.typeDef = typeDef;
-    const [idleMin, idleMax] = ENEMY_AI_CONFIG.idleDuration;
-    this.idleDuration = idleMin + Math.random() * (idleMax - idleMin);
-    const [soundMin, soundMax] = typeDef.sounds.idleSoundInterval;
-    this.idleSoundTimer = soundMin + Math.random() * (soundMax - soundMin);
+    // The first idle is biased by this instance's disposition like every later one — a lazy
+    // shambler is lazy from its first breath. `AiShared.rollWanderPause` does the same roll.
+    const { wander } = ENEMY_AI_CONFIG;
+    this.idleDuration = rollWithPersonality(wander.pause, 1 - this.wanderSeed, wander.personalityWeight);
+    this.idleSoundTimer = randomInRange(typeDef.sounds.idleSoundInterval);
 
     for (const ability of typeDef.abilities ?? []) {
       if (ability.maxUses !== undefined) this.abilityUses[ability.id] = ability.maxUses;
@@ -198,21 +219,6 @@ export class Enemy extends AiActor(CombatEntity) {
    * a failed attempt, so no two enemies of a type dose in chorus.
    */
   rollItemUseDelay(): void {
-    const [useMin, useMax] = ENEMY_AI_CONFIG.itemUseDelay;
-    this.itemUseTimer = useMin + Math.random() * (useMax - useMin);
-  }
-
-  /**
-   * Forces the enemy into chase state regardless of awareness radius.
-   *
-   * DORMANT is ignored along with SPAWNING: both mean "not yet allowed to move", so a boss
-   * sniped from across the map before its geometry has rendered stays put rather than
-   * charging through unrendered walls. It aggros the moment it activates anyway.
-   */
-  alert(): void {
-    if (this.state === EnemyState.DORMANT || this.state === EnemyState.SPAWNING || this.state === EnemyState.CHASE || this.state === EnemyState.ATTACK) return;
-    this.state = EnemyState.CHASE;
-    this.path = null;
-    this.pathTimer = 0;
+    this.itemUseTimer = randomInRange(ENEMY_AI_CONFIG.itemUseDelay);
   }
 }

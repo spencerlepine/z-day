@@ -107,6 +107,23 @@ request says otherwise. `build` warns when a full build is missing one (`REQUIRE
 Frames are 24×24 even though the files say `16x16` (the game's naming). Both the frame size
 (`frame`) and the file name (`output.sheet_name`) are settings in the model file.
 
+#### The player needs two more, and is bigger
+
+`models/player-dummy.model` is the template the player character is built on, and it is the one
+character that departs from the table above — because `PlayerSystem` loads six animation sets,
+not four:
+
+| extra sheet | down | right | up | fps | loop | notes |
+|---|---|---|---|---|---|---|
+| `32x32-interact-sheet` | 4 | 4 | 4 | 10 | no | both hands out to a door, a crate, a dog. Reach, press, settle |
+| `32x32-roll-sheet` | 7 | 7 | 7 | 12 | no | the dive-roll; see the `roll` animation's comments for how the tumble is built |
+
+Its counts match the hand-drawn sheets it replaces (idle/walk/interact 4, run/attack 6, roll 7)
+rather than this table's, because the game's frame cadence is tuned against them. It is also
+**32×32 and 21 px tall**, not 24×24 and 16 px: the roll's dive frame is wider than the character
+is tall, and a person-proportioned figure at wall height has a 4.6 px head. Both are one-line
+settings (`frame`, `camera.scale`) and the model file explains the trade.
+
 ---
 
 ## Art style

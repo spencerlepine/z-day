@@ -1,36 +1,55 @@
 /**
  * AiShared — the mechanics every pathing NPC system shares.
  *
- * Extractions of logic that EnemySystem and DogSystem had each written separately. They
- * operate on the structural `PathAgent` / `AiActorAgent` shapes rather than concrete entity
- * classes, so `Enemy` and `Dog` both participate without either importing the other.
+ * Extractions of logic that EnemySystem, DogSystem and RodentSystem had each written
+ * separately. They operate on the structural `PathAgent` / `AiActorAgent` shapes rather than
+ * concrete entity classes, so `Enemy`, `Dog` and `Rodent` all participate without any of them
+ * importing another.
  *
- * What lives here: route following, flee-route search, collision-resolved movement,
- * heading jitter, stall detection, the alert icon, directional animation, walk sounds, the
- * camera cull, weighted type rolls, spawn-tile selection, and debug-overlay build/teardown.
+ * What lives here: route search and following, the wander leg, flee-route search and
+ * following, collision-resolved stepping with speed-scaled animation and footsteps, sprint
+ * speed, heading jitter, stall detection, interval sounds, the alert icon, directional
+ * animation, the camera cull, weighted type rolls, spawn placement, and debug-overlay
+ * build/teardown.
  *
- * **Nothing here makes a behavioural decision.** State machines — when to chase, when to
- * flee, what counts as a target — stay in the owning system. That boundary is what lets the
- * two systems share mechanics while remaining opposites: the enemy hunts the player, the dog
- * hunts the enemies.
+ * **Nothing here makes a behavioural decision.** Every helper returns an event or a result —
+ * `WanderLegEvent.BLOCKED`, `FleeEvent.ARRIVED`, `RepathResult.UNREACHABLE` — and the owning
+ * system decides what that *means*: the enemy drops to IDLE on a blocked leg, the dog pauses.
+ * That boundary is what lets three systems share mechanics while remaining different animals.
  *
- * Changing anything here changes both the enemy and the dog. Add a parameter rather than
- * special-casing one caller.
+ * **No tuning numbers either.** Every threshold is read from a config block the caller passes
+ * (`entities/actors/AiConfig.ts` declares the shapes; each `*_AI_CONFIG` holds an instance), so
+ * changing how far a zombie wanders is a data edit in `EnemyTypes.ts`, never an edit here.
+ *
+ * Changing anything here changes the enemy, the dog and the rodent. Add a parameter rather
+ * than special-casing one caller.
  */
-import { findPath } from '../../components/Pathfinding';
+import { findPath, SOLID_COMPONENT } from '../../components/Pathfinding';
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { CollisionWorld } from '../../components/CollisionWorld';
-import { AABB } from '../../components/Physics';
+import { AABB, Physics, Translation } from '../../components/Physics';
+import type { ActorKind } from '../../entities/actors/ActorCollision';
 import { ALERT_ICON_COOLDOWN, ALERT_ICON_VISIBLE_DURATION, debugRuntime, TILE_SIZE } from '../../constants';
-import { animationRow, applyDirectionalMirror, Direction } from '../../entities/Direction';
-import { HeadingJitter } from '../../entities/Entity';
+import { animationRow, applyDirectionalMirror, Direction, facingFromVelocity } from '../../entities/Direction';
+import { HeadingJitter, PathStatus, PathStep } from '../../entities/Entity';
+import {
+  randomInRange,
+  rollWithPersonality,
+  type FleeConfig,
+  type FleeSearchConfig,
+  type GaitConfig,
+  type PathingConfig,
+  type Range,
+  type WanderConfig,
+} from '../../entities/actors/AiConfig';
+import type { SprintConfig, StaminaPool } from '../../entities/traits/Stamina';
 import { positionAlertIcon } from '../feedback/AlertIcon';
 import { AnimationSystem } from '../render/AnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
 
 /**
- * Minimum surface a pathing NPC must expose to use these helpers. Both `Enemy` and
- * `Dog` satisfy it structurally.
+ * Minimum surface a pathing NPC must expose to use these helpers. `Enemy`, `Dog` and `Rodent`
+ * all satisfy it structurally.
  */
 export interface PathAgent {
   x: number;
@@ -39,21 +58,17 @@ export interface PathAgent {
   readonly centerY: number;
   hitboxW: number;
   hitboxH: number;
-  path: { col: number; row: number }[] | null;
+  path: PathStep[] | null;
 }
 
-/**
- * Flee-route search tuning. A fleeing agent picks a tile roughly FLEE_DISTANCE_TILES
- * away in the direction opposite its threat and A*-paths to it, so it rounds walls
- * instead of grinding into them. Candidates are sampled in a cone around the "away"
- * heading, widening outward, and the first reachable one wins.
- */
-const FLEE_DISTANCE_TILES = 8;
-const FLEE_CONE_HALF_ANGLE = (100 * Math.PI) / 180 / 2;
-/** Angle offsets (fractions of the cone half-angle) tried in order when picking a target. */
-const FLEE_ANGLE_SAMPLES = [0, 0.4, -0.4, 0.75, -0.75, 1, -1];
-/** Shorter fallback distances tried when the full-distance target is unreachable. */
-const FLEE_DISTANCE_FALLBACKS = [1, 0.7, 0.45, 0.25];
+/** Anything that can play a sound at a world position — `SoundSystem`, or a test stub. */
+export interface PositionalSoundPlayer {
+  playAt: (sound: string, x: number, y: number) => void;
+}
+
+// ---------------------------------------------------------------------------------------
+// Route search
+// ---------------------------------------------------------------------------------------
 
 /**
  * Builds the `isSolid` predicate A* needs for a chunk: static solid tiles plus one
@@ -63,7 +78,7 @@ const FLEE_DISTANCE_FALLBACKS = [1, 0.7, 0.45, 0.25];
 export function buildIsSolid(
   mapSystem: MapSystem,
   chunk: MapChunk,
-  colliders: AABB[],
+  colliders: readonly AABB[],
 ): (col: number, row: number) => boolean {
   const solidGrid = mapSystem.getSolidGrid(chunk);
   const gridWidth = chunk.width;
@@ -75,53 +90,102 @@ export function buildIsSolid(
     solidGrid[row * gridWidth + col] === 1 || blockedTiles.has(row * gridWidth + col);
 }
 
+/** Component id of a tile, or `SOLID_COMPONENT` for one that is solid or off the grid. */
+function componentAt(grid: Int32Array, width: number, col: number, row: number): number {
+  const height = grid.length / width;
+  if (col < 0 || col >= width || row < 0 || row >= height) return SOLID_COMPONENT;
+  return grid[row * width + col];
+}
+
+/**
+ * Whether two tiles are *known* to lie in different walkable regions. Only a verdict when both
+ * sides are open cells of the static grid: an agent standing in a cell the grid calls solid (the
+ * open half of a tile with a sub-tile collider) still has to be allowed to search, as it always
+ * was, and a solid goal is refused by `findPath` itself on its first line.
+ */
+function crossComponent(
+  grid: Int32Array, width: number, col1: number, row1: number, col2: number, row2: number,
+): boolean {
+  const a = componentAt(grid, width, col1, row1);
+  const b = componentAt(grid, width, col2, row2);
+  return a !== SOLID_COMPONENT && b !== SOLID_COMPONENT && a !== b;
+}
+
+/**
+ * A* from the agent's tile to the tile under a world point, with the two guards every actor
+ * route search needs: a goal in another connected region is refused before any search runs
+ * (that search would flood the whole region proving the obvious), and the search itself is
+ * capped at `maxExpansions`. Null means "no route for now" — the caller's `repathIfDue` turns
+ * that into a back-off.
+ */
+export function findRoute(
+  agent: PathAgent,
+  goalX: number,
+  goalY: number,
+  chunk: MapChunk,
+  componentGrid: Int32Array,
+  isSolid: (col: number, row: number) => boolean,
+  maxExpansions: number,
+): PathStep[] | null {
+  const startCol = Math.floor(agent.centerX / TILE_SIZE);
+  const startRow = Math.floor(agent.centerY / TILE_SIZE);
+  const goalCol = Math.floor(goalX / TILE_SIZE);
+  const goalRow = Math.floor(goalY / TILE_SIZE);
+  if (crossComponent(componentGrid, chunk.width, startCol, startRow, goalCol, goalRow)) return null;
+  return findPath(startCol, startRow, goalCol, goalRow, chunk.width, chunk.height, isSolid, { maxExpansions });
+}
+
 /**
  * Picks and paths to an escape tile: samples angles in a cone pointing away from
- * (`awayFromX`, `awayFromY`) — straight-back first, then progressively wider — at the
- * full flee distance then shorter fallbacks, and takes the first candidate A* can
- * actually reach. Writes the route onto `agent.path` and returns the chosen tile.
+ * (`awayFromX`, `awayFromY`) — straight-back first, then progressively wider — at the full
+ * flee distance then shorter fallbacks, and returns the first route A* can actually find.
+ *
+ * Candidates in another connected region are skipped before searching: each of those used to
+ * be a full flood, and a cornered agent tried up to 28 of them per pick.
  */
 export function pickFleeRoute(
   agent: PathAgent,
   chunk: MapChunk,
   isSolid: (col: number, row: number) => boolean,
+  componentGrid: Int32Array,
   awayFromX: number,
   awayFromY: number,
-): { col: number; row: number } | null {
-  agent.path = null;
-
+  search: FleeSearchConfig,
+  maxExpansions: number,
+): PathStep[] | null {
   const awayAngle = Math.atan2(agent.centerY - awayFromY, agent.centerX - awayFromX);
   const startCol = Math.floor(agent.centerX / TILE_SIZE);
   const startRow = Math.floor(agent.centerY / TILE_SIZE);
   // Break ties between the mirrored samples so agents don't all veer the same way.
   const flip = Math.random() < 0.5 ? 1 : -1;
 
-  for (const distScale of FLEE_DISTANCE_FALLBACKS) {
-    const dist = FLEE_DISTANCE_TILES * distScale;
-    for (const sample of FLEE_ANGLE_SAMPLES) {
-      const angle = awayAngle + sample * flip * FLEE_CONE_HALF_ANGLE;
+  for (const distScale of search.distanceFallbacks) {
+    const dist = search.distanceTiles * distScale;
+    for (const sample of search.angleSamples) {
+      const angle = awayAngle + sample * flip * search.coneHalfAngle;
       const col = Math.round(startCol + Math.cos(angle) * dist);
       const row = Math.round(startRow + Math.sin(angle) * dist);
       if (col < 0 || col >= chunk.width || row < 0 || row >= chunk.height) continue;
       if (isSolid(col, row)) continue;
-      const path = findPath(startCol, startRow, col, row, chunk.width, chunk.height, isSolid);
-      if (path && path.length > 0) {
-        agent.path = path;
-        return { col, row };
-      }
+      if (crossComponent(componentGrid, chunk.width, startCol, startRow, col, row)) continue;
+      const path = findPath(startCol, startRow, col, row, chunk.width, chunk.height, isSolid, { maxExpansions });
+      if (path && path.length > 0) return path;
     }
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------------------
+// Movement
+// ---------------------------------------------------------------------------------------
 
 /**
  * Applies a velocity to an agent, resolving against the whole world — static tiles in the
  * swept box plus every dynamic obstacle. `buf` is the caller's reused scratch array, which
  * keeps this allocation-free on the hot path.
  *
- * The dynamic colliders are no longer threaded in by the caller: CollisionWorld holds the
- * merged list, so an agent moves against the same obstacles the player does without either
- * system having to know what those obstacles are.
+ * `bodies` are the actor bodies solid to *this* mover — which bodies block whom is the
+ * caller's rule, not this helper's.
  */
 export function moveWithCollision(
   agent: PathAgent,
@@ -144,9 +208,212 @@ export function moveWithCollision(
  */
 export { applyDirectionalMirror, facingFromVelocity } from '../../entities/Direction';
 
+/**
+ * Seconds per frame that plays a gait's sheet at the cadence `speedPx` calls for. A sheet drawn
+ * for 1.6 tiles/s shown while moving at 0.8 holds each frame twice as long, so the feet keep
+ * pace with the ground. Undefined (the global cadence) when not moving at all.
+ */
+export function gaitFrameDuration(gait: GaitConfig, speedPx: number): number | undefined {
+  if (speedPx <= 0) return undefined;
+  return gait.frameDuration * ((gait.speed * TILE_SIZE) / speedPx);
+}
+
+/** Everything one frame of stepping needs besides the heading and speed. */
+export interface StepOptions {
+  collisionWorld: CollisionWorld;
+  /** The caller's reused tile-collider scratch buffer. */
+  buf: AABB[];
+  /** Actor bodies solid to this mover this frame — the caller's rule. */
+  bodies?: readonly AABB[];
+  animationSystem: AnimationSystem;
+  /** Animation-set prefix for this agent's sheets (`enemy_shambler_`, `dog_stray_tamed_`). */
+  setPrefix: string;
+  /** Movement animation to play (`run`, `walk`). */
+  animation: string;
+  /** How that animation was authored, so its cadence tracks `speedPx`. */
+  gait: GaitConfig;
+  walkSound: string | null;
+  walkSoundInterval: number;
+  soundSystem: PositionalSoundPlayer;
+}
+
+/**
+ * One frame of movement along a unit heading: face it, move with collision, play the gait at
+ * a speed-scaled cadence, tick the footstep. Returns the pixels actually covered, which is how
+ * a caller tells a step that landed from one that walked into something.
+ *
+ * The dog and the rodent each had this as a `step()`; the enemy inlined the four calls in five
+ * places and never scaled its cadence, so a sprinting sprinter skated and a half-speed wander
+ * moonwalked. `opts` is meant to be a reused object the caller mutates per call, not a literal
+ * allocated per frame.
+ */
+export function stepAgent(
+  agent: AiActorAgent & { id: string },
+  nx: number,
+  ny: number,
+  speedPx: number,
+  dt: number,
+  opts: StepOptions,
+): number {
+  agent.direction = facingFromVelocity(nx, ny);
+  const fromX = agent.x;
+  const fromY = agent.y;
+  moveWithCollision(agent, nx * speedPx * dt, ny * speedPx * dt, opts.collisionWorld, opts.buf, opts.bodies);
+  playDirectionalAnimation(
+    opts.animationSystem, agent, opts.setPrefix, opts.animation, dt, gaitFrameDuration(opts.gait, speedPx),
+  );
+  tickWalkSound(agent, dt, opts.walkSound, opts.walkSoundInterval, opts.soundSystem);
+  return Math.hypot(agent.x - fromX, agent.y - fromY);
+}
+
+/**
+ * Movement speed for one frame of committed pursuit, sprinting if the type declares a `sprint`
+ * and has the breath for it — and **draining the pool as a side effect**, so call it exactly
+ * once per frame in which the agent actually moves, after any arrival early-return: an agent
+ * standing at its stand-off distance is not running and must not be charged for it.
+ *
+ * Walking pace still bills `movementDrainPerSecond` through `upkeep`, which can wear a type
+ * down but never stagger it. A type with no sprint or no pool gets `base` and pays nothing.
+ * `base` is the caller's: the enemy folds its speed buff in, the dog passes its plain speed.
+ */
+export function sprintSpeed(
+  stamina: StaminaPool | null,
+  sprint: SprintConfig | undefined,
+  base: number,
+  dt: number,
+): number {
+  if (!sprint || !stamina || !stamina.canExert) {
+    stamina?.upkeep(dt);
+    return base;
+  }
+  stamina.drain(sprint.drainPerSecond * dt);
+  return base * sprint.speedMultiplier;
+}
+
+/**
+ * Whether an agent could walk a straight line to a point without meeting geometry or any of
+ * `bodies` — the gate for closing a gap directly when no route is held. An actor whose last
+ * search found no route must not steer straight at its goal through whatever is in the way: it
+ * grinds there until the next search, and against a body it can't pass it never arrives.
+ */
+export function canSteerDirect(
+  agent: PathAgent,
+  toX: number,
+  toY: number,
+  collisionWorld: CollisionWorld,
+  bodies?: readonly AABB[],
+): boolean {
+  if (!collisionWorld.isSegmentClear(agent.centerX, agent.centerY, toX, toY)) return false;
+  if (bodies) {
+    for (const body of bodies) {
+      if (Physics.segmentIntersects(agent.centerX, agent.centerY, toX, toY, body)) return false;
+    }
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------------------
+// Actor bodies
+// ---------------------------------------------------------------------------------------
+
+/** The four numbers a contact test needs; `Entity` and `player` both have them. */
+export interface Body {
+  readonly centerX: number;
+  readonly centerY: number;
+  readonly hitboxW: number;
+  readonly hitboxH: number;
+}
+
+/**
+ * The daylight between two bodies, in pixels: the larger of the two per-axis gaps between their
+ * hitbox edges. Zero when they touch, negative while they overlap (by the shallower axis's depth).
+ *
+ * This is the test for "has this body arrived against that one". A centre-to-centre distance can't
+ * express it — a 12x14 zombie touches a 14x10 player at 13 px face-on and at 17.7 px corner to
+ * corner — and a tolerance tight enough for the face-on case parks the enemy *inside* the player
+ * whenever it comes in at an angle. Negative counts as arrived too, so a body the soft separation
+ * is still easing out of an overlap doesn't step back in and fight it.
+ */
+export function contactGap(a: Body, b: Body): number {
+  const gapX = Math.abs(a.centerX - b.centerX) - (a.hitboxW + b.hitboxW) / 2;
+  const gapY = Math.abs(a.centerY - b.centerY) - (a.hitboxH + b.hitboxH) / 2;
+  return Math.max(gapX, gapY);
+}
+
+/**
+ * The scratch one system needs to apply the actor body rules (`entities/actors/ActorCollision.ts`)
+ * without allocating: the mover's own box, the HARD bodies `CollisionWorld.bodiesFor` fills and
+ * the SOFT push `CollisionWorld.separation` fills. One per system, rewritten per actor per frame.
+ */
+export interface BodyScratch {
+  box: AABB;
+  hard: AABB[];
+  push: Translation;
+}
+
+export function createBodyScratch(): BodyScratch {
+  return { box: { x: 0, y: 0, width: 0, height: 0 }, hard: [], push: { x: 0, y: 0 } };
+}
+
+/** Writes the agent's current hitbox into `scratch.box` and returns it. */
+function agentBox(agent: PathAgent, scratch: BodyScratch): AABB {
+  const box = scratch.box;
+  box.x = agent.x;
+  box.y = agent.y;
+  box.width = agent.hitboxW;
+  box.height = agent.hitboxH;
+  return box;
+}
+
+/**
+ * The actor bodies solid to this agent this frame — `bodiesFor` for its kind, in the reused
+ * scratch. What `stepAgent` resolves against (`StepOptions.bodies`) and what `canSteerDirect`
+ * refuses to steer through. Valid until the next `refresh()`.
+ */
+export function hardBodiesFor(
+  agent: PathAgent,
+  kind: ActorKind,
+  world: CollisionWorld,
+  scratch: BodyScratch,
+): readonly AABB[] {
+  return world.bodiesFor(kind, agent, scratch.hard);
+}
+
+/**
+ * Applies this frame's soft-separation push to an agent overlapping another body, through
+ * `resolve` so it obeys walls and the agent's HARD bodies like any other movement. A no-op — two
+ * overlap passes and nothing else — for the overwhelmingly common agent that overlaps nothing.
+ *
+ * Deliberately **separate from `stepAgent`, and called once per agent per frame whatever it is
+ * doing**, rather than folded into the step velocity: the bodies that most need prising apart are
+ * the ones that have *stopped* — a horde parked at contact around the player, a dog parked on its
+ * target — and those don't step. Folding the push into the step would leave exactly the stacked
+ * sprites it exists to remove. The cost of a second `resolve` is paid only while actually
+ * overlapping, which is a few frames.
+ */
+export function separateFromBodies(
+  agent: PathAgent,
+  kind: ActorKind,
+  world: CollisionWorld,
+  buf: AABB[],
+  scratch: BodyScratch,
+): void {
+  const box = agentBox(agent, scratch);
+  const push = world.separation(kind, agent, box, scratch.push);
+  if (push.x === 0 && push.y === 0) return;
+  const hard = world.bodiesFor(kind, agent, scratch.hard);
+  const moved = world.resolve(box, push, buf, hard);
+  agent.x += moved.x;
+  agent.y += moved.y;
+}
+
+// ---------------------------------------------------------------------------------------
+// Spawn placement
+// ---------------------------------------------------------------------------------------
+
 /** Every walkable tile in the chunk, excluding tiles occupied by interactables. */
-export function getOpenTiles(mapSystem: MapSystem, chunk: MapChunk): { col: number; row: number }[] {
-  const open: { col: number; row: number }[] = [];
+export function getOpenTiles(mapSystem: MapSystem, chunk: MapChunk): PathStep[] {
+  const open: PathStep[] = [];
   const { width, height } = chunk;
 
   const occupied = new Set<number>();
@@ -176,10 +443,9 @@ export function getOpenTiles(mapSystem: MapSystem, chunk: MapChunk): { col: numb
 /**
  * Top-left corner that centres a hitbox of the given size inside a tile.
  *
- * Enemies spawn at the raw tile origin, which leaves their hitbox flush against the tile's
- * top-left edge — fine at their size, but it puts a smaller box a pixel from the
- * neighbouring tile's collider. Centring buys clearance on all four sides, which matters
- * more the smaller the body: the dog and the rodents both place through this.
+ * Spawning at the raw tile origin leaves the hitbox flush against the tile's top-left edge,
+ * a pixel from the neighbouring tile's collider. Centring buys clearance on all four sides,
+ * which matters more the smaller the body.
  *
  * It only supplies the *position*. The clearance test itself is `CollisionWorld.isBoxClear`,
  * and a small body still needs it — see that method for why a tile-solidity test isn't enough.
@@ -197,7 +463,7 @@ export function tileCenteredSpawnPosition(
 }
 
 /** Fisher-Yates shuffle on a copy, used to randomise spawn-tile pick order. */
-export function shuffled<T>(items: T[]): T[] {
+export function shuffled<T>(items: readonly T[]): T[] {
   const out = items.slice();
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -207,11 +473,108 @@ export function shuffled<T>(items: T[]): T[] {
 }
 
 /**
+ * What `pickSpawnPositions` needs to know about a chunk, as plain data so a test can build one
+ * from an ASCII map. `spawnFieldFor` assembles it from the live systems.
+ */
+export interface SpawnField {
+  width: number;
+  height: number;
+  openTiles: readonly PathStep[];
+  /** `MapSystem.getComponentGrid` — walking regions over static solidity. */
+  componentGrid: Int32Array;
+  /** The clearance test a body must pass, static and dynamic obstacles both. */
+  isBoxClear: (box: AABB) => boolean;
+}
+
+export function spawnFieldFor(mapSystem: MapSystem, collisionWorld: CollisionWorld, chunk: MapChunk): SpawnField {
+  return {
+    width: chunk.width,
+    height: chunk.height,
+    openTiles: getOpenTiles(mapSystem, chunk),
+    componentGrid: mapSystem.getComponentGrid(chunk),
+    isBoxClear: (box) => collisionWorld.isBoxClear(box, true),
+  };
+}
+
+/**
+ * The walking region a world point is in: its own tile's, or failing that (a cell the static grid
+ * calls solid, because of a sub-tile collider) the first open neighbour's. `SOLID_COMPONENT`
+ * when nothing nearby is open.
+ */
+function componentNear(field: SpawnField, x: number, y: number): number {
+  const col = Math.floor(x / TILE_SIZE);
+  const row = Math.floor(y / TILE_SIZE);
+  for (const [dc, dr] of [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0]]) {
+    const id = componentAt(field.componentGrid, field.width, col + dc, row + dr);
+    if (id !== SOLID_COMPONENT) return id;
+  }
+  return SOLID_COMPONENT;
+}
+
+/**
+ * Chooses up to `count` tile-centred positions to spawn bodies at: open tiles in the same
+ * walking region as `origin` (the player), outside `safetyRadiusTiles` of it on both axes,
+ * shuffled, and each passing the field's clearance test for the body that will stand there.
+ *
+ * Returns fewer than `count` when the pool runs out — a short wave, never a wedged spawn.
+ * `hitboxFor(i)` is the body of the i-th result, so a caller that rolls types before placing
+ * (the dog, the rodent) tests the box of the one actually placed.
+ *
+ * Three spawners had this loop, and only two of them tested clearance: wave enemies were put
+ * at the raw tile origin, which is exactly the placement CLAUDE.md → Collision says wedges a
+ * body next to a sub-tile collider. The region filter is new to all three — roughly half the
+ * starting map's open tiles lie across the river from the spawn, and an enemy there can never
+ * arrive, only cost a flooding search every time it notices the player.
+ */
+export function pickSpawnPositions(
+  field: SpawnField,
+  origin: { x: number; y: number },
+  count: number,
+  safetyRadiusTiles: number,
+  hitboxFor: (i: number) => { hitboxW: number; hitboxH: number },
+): { x: number; y: number }[] {
+  const placed: { x: number; y: number }[] = [];
+  if (count <= 0 || field.openTiles.length === 0) return placed;
+
+  const originCol = Math.floor(origin.x / TILE_SIZE);
+  const originRow = Math.floor(origin.y / TILE_SIZE);
+  const region = componentNear(field, origin.x, origin.y);
+  const reachable = region === SOLID_COMPONENT
+    ? field.openTiles
+    : field.openTiles.filter((t) => componentAt(field.componentGrid, field.width, t.col, t.row) === region);
+  const isSafe = (t: PathStep) =>
+    Math.abs(t.col - originCol) > safetyRadiusTiles || Math.abs(t.row - originRow) > safetyRadiusTiles;
+
+  // Prefer reachable-and-safe; on a map with nowhere that is both, degrade one rule at a time
+  // rather than silently skipping the spawn.
+  let pool: readonly PathStep[] = reachable.filter(isSafe);
+  if (pool.length === 0) pool = reachable;
+  if (pool.length === 0) pool = field.openTiles.filter(isSafe);
+  if (pool.length === 0) pool = field.openTiles;
+
+  for (const tile of shuffled(pool)) {
+    if (placed.length >= count) break;
+    const { hitboxW, hitboxH } = hitboxFor(placed.length);
+    const pos = tileCenteredSpawnPosition(tile.col, tile.row, hitboxW, hitboxH);
+    if (!field.isBoxClear({ x: pos.x, y: pos.y, width: hitboxW, height: hitboxH })) continue;
+    placed.push(pos);
+  }
+  return placed;
+}
+
+// ---------------------------------------------------------------------------------------
+// The AiActor surface and the per-frame helpers on it
+// ---------------------------------------------------------------------------------------
+
+/**
  * The runtime surface an `AiActor` exposes to the helpers below — the mixin's fields plus
- * the `Entity` basics. Structural rather than a class type, so `Enemy` and `Dog` both
- * satisfy it without either importing the other.
+ * the `Entity` basics. Structural rather than a class type, so `Enemy`, `Dog` and `Rodent`
+ * all satisfy it without any of them importing another.
  */
 export interface AiActorAgent extends PathAgent {
+  pathTimer: number;
+  pathStatus: PathStatus;
+  pathBackoff: number;
   direction: Direction;
   sprite: Sprite;
   hitboxOffsetX: number;
@@ -227,6 +590,8 @@ export interface AiActorAgent extends PathAgent {
   stuckLastY: number;
   wanderTargetX: number;
   wanderTargetY: number;
+  wanderSeed: number;
+  wanderLegSpeedFactor: number;
   walkSoundTimer: number;
 }
 
@@ -234,7 +599,7 @@ export interface AiActorAgent extends PathAgent {
  * Picks an entry from a weight table. Weights are expected to sum to ~1; the first entry
  * is the fallback if rounding leaves the roll unmatched.
  *
- * Shared because EnemySystem and DogSystem each had a byte-identical `pickRandomType`.
+ * Shared because every AI system had a byte-identical `pickRandomType`.
  */
 export function rollWeighted<T>(entries: ReadonlyArray<{ type: T; weight: number }>): T {
   const r = Math.random();
@@ -246,11 +611,152 @@ export function rollWeighted<T>(entries: ReadonlyArray<{ type: T; weight: number
   return entries[0].type;
 }
 
-/** Points an agent at a random spot within `rangePx` of where it stands. */
-export function pickWanderTarget(agent: AiActorAgent, rangePx: number) {
-  agent.wanderTargetX = agent.x + (Math.random() * 2 - 1) * rangePx;
-  agent.wanderTargetY = agent.y + (Math.random() * 2 - 1) * rangePx;
+/**
+ * Counts down an interval sound's timer and plays the sound when it lapses, returning the new
+ * timer — the next interval, re-rolled from `range` so a group never chorus. A null `sound` is
+ * a silent type: the timer still cycles, so wiring a sound in later needs no other change.
+ *
+ *   enemy.idleSoundTimer = tickIntervalSound(enemy.idleSoundTimer, dt, ...)
+ *
+ * The idle growl, the dog's bark and the rodent's peep were the same six lines three times.
+ */
+export function tickIntervalSound(
+  timer: number,
+  dt: number,
+  range: Range,
+  sound: string | null,
+  agent: PathAgent,
+  soundSystem: PositionalSoundPlayer,
+): number {
+  timer -= dt;
+  if (timer > 0) return timer;
+  if (sound) soundSystem.playAt(sound, agent.centerX, agent.centerY);
+  return randomInRange(range);
 }
+
+// ---------------------------------------------------------------------------------------
+// Wander
+// ---------------------------------------------------------------------------------------
+
+/** The things a wander target must be clear of. `CollisionWorld` satisfies it. */
+export interface WanderClearance {
+  readonly chunk: MapChunk | null;
+  isBoxClear(box: AABB, includeDynamic?: boolean): boolean;
+  isSegmentClear(fromX: number, fromY: number, toX: number, toY: number): boolean;
+}
+
+export interface WanderTargetOptions {
+  /** A body the agent cannot walk through (the player, for the dog): no target in or behind it. */
+  excludeBody?: AABB;
+  /** Keep the target within `radiusPx` of a point — the tamed dog's leash to its owner. */
+  leash?: { x: number; y: number; radiusPx: number };
+}
+
+/**
+ * Points the agent at a random nearby spot it can walk straight to, and rolls the leg's speed.
+ * Returns false if none of `cfg.targetAttempts` samples was clear, in which case the target is
+ * where the agent already stands — the leg arrives at once and the owner pauses, rather than
+ * grinding toward somewhere it was never going to reach.
+ *
+ * Sampled as an angle and a distance from the agent's *centre*, with the distance drawn from
+ * `cfg.legTiles` and biased by the agent's disposition. The old target was uniform in a square
+ * around the top-left corner, which made diagonals 41% longer than cardinals and allowed legs a
+ * pixel long. A target is clear when the body fits there (`isBoxClear`, dynamic obstacles
+ * included), nothing solid lies on the line to it (`isSegmentClear` — wandering steers straight,
+ * with no A*, so a spot behind a wall is one it can only grind against), it is on the map, and
+ * it respects the caller's body exclusion and leash.
+ */
+export function pickClearWanderTarget(
+  agent: AiActorAgent,
+  cfg: WanderConfig,
+  world: WanderClearance,
+  opts: WanderTargetOptions = {},
+): boolean {
+  resetStallDetector(agent);
+  agent.wanderLegSpeedFactor = rollWithPersonality(cfg.speedFactor, agent.wanderSeed, cfg.personalityWeight);
+
+  const chunk = world.chunk;
+  const fromX = agent.centerX;
+  const fromY = agent.centerY;
+  if (chunk) {
+    const mapW = chunk.width * TILE_SIZE;
+    const mapH = chunk.height * TILE_SIZE;
+    for (let attempt = 0; attempt < cfg.targetAttempts; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = rollWithPersonality(cfg.legTiles, agent.wanderSeed, cfg.personalityWeight) * TILE_SIZE;
+      const toX = fromX + Math.cos(angle) * dist;
+      const toY = fromY + Math.sin(angle) * dist;
+      const box: AABB = { x: toX - agent.hitboxW / 2, y: toY - agent.hitboxH / 2, width: agent.hitboxW, height: agent.hitboxH };
+      // Off-map positions have no colliders and would read as "clear".
+      if (box.x < 0 || box.y < 0 || box.x + box.width > mapW || box.y + box.height > mapH) continue;
+      if (opts.leash && Math.hypot(toX - opts.leash.x, toY - opts.leash.y) > opts.leash.radiusPx) continue;
+      if (!world.isBoxClear(box, true)) continue;
+      if (!world.isSegmentClear(fromX, fromY, toX, toY)) continue;
+      if (opts.excludeBody) {
+        if (Physics.intersects(box, opts.excludeBody)) continue;
+        if (Physics.segmentIntersects(fromX, fromY, toX, toY, opts.excludeBody)) continue;
+      }
+      agent.wanderTargetX = box.x;
+      agent.wanderTargetY = box.y;
+      return true;
+    }
+  }
+  agent.wanderTargetX = agent.x;
+  agent.wanderTargetY = agent.y;
+  return false;
+}
+
+/**
+ * Seconds to stand before the next leg, biased by disposition (a lazy agent pauses longer), or
+ * zero with `cfg.skipPauseChance` so some legs run straight into the next.
+ */
+export function rollWanderPause(agent: AiActorAgent, cfg: WanderConfig): number {
+  if (Math.random() < cfg.skipPauseChance) return 0;
+  return rollWithPersonality(cfg.pause, 1 - agent.wanderSeed, cfg.personalityWeight);
+}
+
+/** What one frame of a wander leg did. The owning system decides what each means. */
+export enum WanderLegEvent {
+  /** Stepped toward the target. */
+  MOVING = 'moving',
+  /** Within `arrivalTolerance` of the target — the leg is over. */
+  ARRIVED = 'arrived',
+  /** The step covered less than `blockedFraction` of what it tried — something is in the way. */
+  BLOCKED = 'blocked',
+}
+
+/**
+ * One frame of walking toward `wanderTarget`: reports arrival, otherwise steps through the
+ * caller's `step` (which returns pixels covered) and reports whether the step landed.
+ *
+ * The step is clamped so it never overshoots the target: overshooting by a fraction of a
+ * pixel flipped the heading — and the facing — every frame. `speedPx` should already include
+ * `agent.wanderLegSpeedFactor`.
+ *
+ * The dog was the only one of the three wanderers to end a leg on a bump; the enemy and the
+ * rodent ground against a wall until something else moved them. Both now get the dog's rule.
+ */
+export function tickWanderLeg(
+  agent: AiActorAgent,
+  dt: number,
+  speedPx: number,
+  cfg: WanderConfig,
+  step: (nx: number, ny: number, speedPx: number) => number,
+): WanderLegEvent {
+  const dx = agent.wanderTargetX - agent.x;
+  const dy = agent.wanderTargetY - agent.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < cfg.arrivalTolerance) return WanderLegEvent.ARRIVED;
+  if (dt <= 0 || speedPx <= 0) return WanderLegEvent.MOVING;
+
+  const stepPx = Math.min(speedPx * dt, dist);
+  const moved = step(dx / dist, dy / dist, stepPx / dt);
+  return moved < stepPx * cfg.blockedFraction ? WanderLegEvent.BLOCKED : WanderLegEvent.MOVING;
+}
+
+// ---------------------------------------------------------------------------------------
+// Route following
+// ---------------------------------------------------------------------------------------
 
 /**
  * Resolves the world point an agent should currently steer toward, consuming waypoints as
@@ -260,10 +766,6 @@ export function pickWanderTarget(agent: AiActorAgent, rangePx: number) {
  * goal) when there is none — which is what lets an agent close the final gap directly once
  * its path runs out. `arrived` reports that the last waypoint was just consumed, so a
  * caller that needs to re-target on arrival (fleeing) can.
- *
- * This loop — read `path[0]`, convert to pixel centre, `shift()` when within tolerance —
- * was written out five times across the two AI systems (enemy chase, enemy flee, dog chase,
- * dog follow-the-player, dog flee).
  */
 export function followPath(
   agent: PathAgent,
@@ -285,14 +787,179 @@ export function followPath(
   return { x: targetX, y: targetY, arrived: false };
 }
 
+/** What `repathIfDue` did this frame. */
+export enum RepathResult {
+  /** A search ran and found a route; `agent.path` holds it. */
+  SEARCHED = 'searched',
+  /** Not due — the agent keeps following whatever it already holds. */
+  SKIPPED = 'skipped',
+  /** A search ran and found nothing; the next attempt is `agent.pathBackoff` seconds away. */
+  UNREACHABLE = 'unreachable',
+}
+
+/** The two timings a route search is gated on — the half of `PathingConfig` the gate reads. */
+export type RepathConfig = Pick<PathingConfig, 'pathRecalcInterval' | 'pathUnreachableBackoff'>;
+
+/**
+ * Ticks the repath clock and runs `search` only when a search is actually due:
+ *
+ * - **`pathStatus === NONE`** — nothing has been searched for this goal yet, so search now.
+ *   The clock is *not* reset: the owning system seeds `pathTimer` to a random phase when it
+ *   enters a chase, and keeping that phase through the first search is what desyncs a group
+ *   alerted on the same frame from the second search on.
+ * - **`pathTimer >= pathRecalcInterval`** while FOUND — the ordinary re-search of a moving goal.
+ * - **`pathTimer >= pathBackoff`** while UNREACHABLE — the retry, where each consecutive failure
+ *   doubles the wait up to the cap (0.5 → 1 → 2 → 2 …) and the first success clears it.
+ *
+ * Before this gate every caller re-searched whenever `path === null`, and a goal with no route
+ * leaves it null — so the one kind of search that floods the whole walkable region was the one
+ * that ran on every frame. `search` is a thunk rather than goal coordinates so a caller can
+ * build whatever `isSolid` it needs (the dog treats the player's body as solid) without paying
+ * for it on the frames nothing runs.
+ */
+export function repathIfDue(
+  agent: AiActorAgent,
+  dt: number,
+  cfg: RepathConfig,
+  search: () => PathStep[] | null,
+): RepathResult {
+  agent.pathTimer += dt;
+  const wait = agent.pathStatus === PathStatus.UNREACHABLE ? agent.pathBackoff : cfg.pathRecalcInterval;
+  const scheduled = agent.pathTimer >= wait;
+  if (agent.pathStatus !== PathStatus.NONE && !scheduled) return RepathResult.SKIPPED;
+  if (scheduled) agent.pathTimer = 0;
+
+  const path = search();
+  if (path === null) {
+    const [first, cap] = cfg.pathUnreachableBackoff;
+    agent.path = null;
+    agent.pathStatus = PathStatus.UNREACHABLE;
+    agent.pathBackoff = agent.pathBackoff === 0 ? first : Math.min(agent.pathBackoff * 2, cap);
+    // The back-off counts from the failure, whatever phase the clock was at.
+    agent.pathTimer = 0;
+    return RepathResult.UNREACHABLE;
+  }
+  agent.path = path;
+  agent.pathStatus = PathStatus.FOUND;
+  agent.pathBackoff = 0;
+  return RepathResult.SEARCHED;
+}
+
+/**
+ * Forgets the current route and marks it as never searched, so the next `repathIfDue` searches
+ * at once. `pathTimer` is deliberately left alone — pass `seedInterval` to re-roll it to a random
+ * phase instead, which is what a chase entry does so a group doesn't repath in step.
+ */
+export function resetPathState(agent: AiActorAgent, seedInterval = 0) {
+  agent.path = null;
+  agent.pathStatus = PathStatus.NONE;
+  agent.pathBackoff = 0;
+  if (seedInterval > 0) agent.pathTimer = Math.random() * seedInterval;
+}
+
+/**
+ * The stall check for an agent following a route. A route is computed against a snapshot —
+ * the goal moves, and so does whatever the route threaded past — so an agent that stops making
+ * headway is wedged on something the route didn't foresee. Marking the route stale makes the
+ * next frame re-search from where it actually stands, instead of grinding until
+ * `pathRecalcInterval`. Returns whether it did.
+ *
+ * Only a route it *holds* is dropped. A stall with no route is the UNREACHABLE case already on
+ * its back-off, and resetting that would retry the flooding search on every stall window.
+ */
+export function stallRepath(agent: AiActorAgent, dt: number, cfg: PathingConfig): boolean {
+  if (!hasStalled(agent, dt, cfg.stuckTimeout, cfg.stuckMinTravel)) return false;
+  if (agent.pathStatus !== PathStatus.FOUND) return false;
+  resetPathState(agent);
+  return true;
+}
+
+/**
+ * Whether `dist` counts as inside `radius`, with a wider exit than entry: an actor already
+ * engaged stays engaged until `radius × loseFactor`, one that isn't engages only inside
+ * `radius` itself.
+ *
+ * Detecting and losing at one radius put an actor sitting on it into a different state every
+ * frame — path dropped and re-searched, spot sound re-fired, facing and gait flipped. The gap
+ * between the two radii is the hysteresis that stops that; a one-frame excursion past the
+ * detection radius no longer costs anything.
+ */
+export function withinHysteresis(dist: number, radius: number, loseFactor: number, engaged: boolean): boolean {
+  return dist <= (engaged ? radius * loseFactor : radius);
+}
+
+// ---------------------------------------------------------------------------------------
+// Flee
+// ---------------------------------------------------------------------------------------
+
+/** What one frame of fleeing did. The owning system decides when fleeing starts and ends. */
+export enum FleeEvent {
+  /** No escape route is held and none is due to be searched for yet — standing. */
+  BOXED_IN = 'boxed_in',
+  /** Stepped along the route. */
+  MOVING = 'moving',
+  /** Reached the escape tile; the next tick searches for a fresh one. */
+  ARRIVED = 'arrived',
+  /** Stopped making progress; the route was dropped and the next tick searches afresh. */
+  STALLED = 'stalled',
+}
+
+/**
+ * One frame of running along an escape route: searches when one is needed (through
+ * `repathIfDue`, so a cornered agent retries on a back-off rather than every frame), follows
+ * it with a jittered heading through the caller's `step`, and re-targets on arrival or stall.
+ *
+ * `search` is the caller's `pickFleeRoute` thunk — it knows what to flee from and what counts
+ * as solid. `speedPx` is the flee speed, `cfg.speedFactor` already applied by the caller.
+ *
+ * The enemy, the dog and the rodent each had this as ~45 lines, and they had drifted: the
+ * enemy re-picked every frame while its first pick kept failing, the other two on an interval.
+ */
+export function tickFleeRoute(
+  agent: AiActorAgent,
+  dt: number,
+  speedPx: number,
+  cfg: FleeConfig,
+  pathing: PathingConfig,
+  search: () => PathStep[] | null,
+  step: (nx: number, ny: number, speedPx: number) => void,
+): FleeEvent {
+  if (!agent.path || agent.path.length === 0) {
+    // A route walked to its end is finished, not unreachable: search again at once.
+    if (agent.pathStatus === PathStatus.FOUND) resetPathState(agent);
+    const result = repathIfDue(agent, dt, pathing, search);
+    if (result !== RepathResult.SEARCHED || !agent.path || agent.path.length === 0) return FleeEvent.BOXED_IN;
+    resetStallDetector(agent);
+  }
+
+  const waypoint = followPath(agent, pathing.waypointArrivalTolerance, { x: agent.centerX, y: agent.centerY });
+  if (waypoint.arrived) return FleeEvent.ARRIVED;
+
+  const dx = waypoint.x - agent.centerX;
+  const dy = waypoint.y - agent.centerY;
+  const len = Math.hypot(dx, dy) || 1;
+  const { nx, ny } = jitterHeading(dx / len, dy / len, dt, cfg.jitterInterval, cfg.jitterMaxAngle, agent.jitter);
+  step(nx, ny, speedPx);
+
+  if (hasStalled(agent, dt, cfg.stuckTimeout, cfg.stuckMinTravel)) {
+    resetPathState(agent);
+    return FleeEvent.STALLED;
+  }
+  return FleeEvent.MOVING;
+}
+
+// ---------------------------------------------------------------------------------------
+// Heading jitter and stall detection
+// ---------------------------------------------------------------------------------------
+
 /**
  * Rotates a unit heading by a small re-rolled deflection, so travel reads as organic
  * rather than laser-straight. The angle is re-rolled every `interval` seconds and held in
  * between, which is what makes it look like a decision rather than per-frame noise.
  *
- * Used by the enemy's chase wobble and by both flee jitters. Note the enemy chase wobble
- * keeps its own `wobbleTimer`/`wobbleAngle` pair rather than sharing `jitter*`, so a flee
- * can't leave a stale deflection behind for the next chase.
+ * Used by the enemy's chase wobble and by every flee jitter. Note the enemy chase wobble
+ * keeps its own `wobble` pair rather than sharing `jitter`, so a flee can't leave a stale
+ * deflection behind for the next chase.
  */
 export function jitterHeading(
   nx: number,
@@ -343,6 +1010,10 @@ export function resetStallDetector(agent: AiActorAgent) {
   agent.stuckLastX = agent.x;
   agent.stuckLastY = agent.y;
 }
+
+// ---------------------------------------------------------------------------------------
+// Alert icon, animation, footsteps, cull
+// ---------------------------------------------------------------------------------------
 
 /**
  * Pops the "!" icon, unless it is still on cooldown. The cooldown is what stops the icon
@@ -401,7 +1072,7 @@ export function tickWalkSound(
   dt: number,
   sound: string | null,
   interval: number,
-  soundSystem: { playAt: (s: string, x: number, y: number) => void },
+  soundSystem: PositionalSoundPlayer,
 ) {
   if (!sound) return;
   agent.walkSoundTimer += dt;
@@ -428,6 +1099,10 @@ export function isNearCamera(
     agent.hitboxW + margin * 2, agent.hitboxH + margin * 2,
   );
 }
+
+// ---------------------------------------------------------------------------------------
+// Debug overlays and teardown
+// ---------------------------------------------------------------------------------------
 
 /** One labelled debug circle: a radius in tiles plus how to stroke it. */
 export interface DebugRadiusSpec {

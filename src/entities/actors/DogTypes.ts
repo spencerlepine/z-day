@@ -9,6 +9,14 @@
  * target it and it has no health bar or hit flash. See DogSystem.
  */
 import type { SprintConfig, StaminaConfig } from '../traits/Stamina';
+import {
+  DEFAULT_FLEE_SEARCH,
+  DEFAULT_PATHING,
+  type FleeConfig,
+  type GaitConfig,
+  type Range,
+  type WanderConfig,
+} from './AiConfig';
 
 export enum DogType {
   STRAY = 'stray',
@@ -39,7 +47,7 @@ export interface DogSounds {
   walkSound: string | null;
   whimperSound: string;
   /** [min, max] seconds between idle barks — re-rolled after each one so a pack doesn't chorus. */
-  barkIntervalRange: [number, number];
+  barkIntervalRange: Range;
 }
 
 /**
@@ -50,26 +58,15 @@ export interface DogStats {
   /** Tiles/second while chasing. Slightly above the player's base speed so it keeps up. */
   speed: number;
   /**
-   * Tiles/second the run animation's frame cadence is authored against. The run frames
-   * are played faster or slower in proportion to the dog's *actual* ground speed that
-   * frame (flee is faster, a sprint faster still), so the legs never skate — the same
-   * speed-scaled-animation trick PlayerSystem uses. Set this to the chase `speed` so a
-   * flat-out chase plays at the authored rate.
+   * How the run sheet was authored, so the gallop plays in proportion to the dog's *actual*
+   * ground speed that frame (flee is faster, a sprint faster still) and the legs never skate —
+   * see `GaitConfig`. `speed` is the chase `speed`, so a flat-out chase plays at the authored
+   * rate; `frameDuration` is the 12fps the Malinois gallop (8 frames per facing) was built at,
+   * not the global FRAME_DURATION, which would play the stride a sixth slow.
    */
-  runSpeed: number;
-  /**
-   * Seconds each run frame is held at `runSpeed` — the base the speed scaling above is applied
-   * to. Matches the 12fps the Malinois gallop is authored at (8 frames per facing), rather than
-   * the global FRAME_DURATION, which would play the stride a sixth slow.
-   */
-  runFrameDuration: number;
-  /**
-   * Tiles/second the walk animation's cadence is authored against — the pace of a wander leg
-   * (`speed × wanderSpeedFactor`). Same speed scaling as `runSpeed`, applied to the walk.
-   */
-  walkSpeed: number;
-  /** Seconds each walk frame is held at `walkSpeed`. Matches the walk's authored 8fps. */
-  walkFrameDuration: number;
+  run: GaitConfig;
+  /** The walk sheet, authored at the pace of a wander leg and the walk's own 8fps. */
+  walk: GaitConfig;
   /**
    * Max health. Only area hazards hurt a dog — blasts and burning ground — never the player's
    * guns or melee, and enemies ignore it. Sized so a grenade (50) wounds and dynamite (110)
@@ -91,20 +88,19 @@ export interface DogStats {
   critMultiplier: number;
   /** Tiles at which the dog notices a zombie and commits to it. */
   enemyDetectionRadius: number;
-  /** Tiles — the dog must be this close to bite. */
+  /**
+   * Tiles, centre to centre — the dog must be this close to bite. Must cover the centre distance
+   * at a corner-to-corner contact with every zombie it fights (`hypot((hitboxW + theirs) / 2 +
+   * biteGapPx, (hitboxH + theirs) / 2 + biteGapPx)`, ~18 px against a 12x14 body), or the dog
+   * parks against a target it can't reach; `enemyContact.test.ts` checks it.
+   */
   attackReachRadius: number;
   /**
-   * Pixels short of the target's exact centre the dog parks. Without it the two
-   * sprites converge on the same point and visually merge.
+   * Where the chase ends: the dog stops closing once the daylight between its hitbox edge and the
+   * target's (`AiShared.contactGap`) is at most this many pixels. Edge to edge — the old 3 px
+   * centre stand-off parked the dog inside the zombie it was biting.
    */
-  biteStandoffPx: number;
-  /** Max tiles from its current position the dog picks as a wander target. */
-  wanderRadius: number;
-  /**
-   * Tiles from the player beyond which a tamed dog abandons wandering (and enemy
-   * detection) to close the gap.
-   */
-  maxPreferredTileDistanceFromPlayer: number;
+  biteGapPx: number;
   /**
    * The dog flees an enemy whose current health exceeds
    * `attackStat * fleeHealthThresholdMultiplier` — i.e. anything it can't chew through
@@ -160,10 +156,8 @@ export const DOG_TYPES: Record<DogType, DogTypeDef> = {
     },
     stats: {
       speed: 1.6,
-      runSpeed: 1.6,
-      runFrameDuration: 1 / 12,
-      walkSpeed: 0.8,
-      walkFrameDuration: 1 / 8,
+      run: { speed: 1.6, frameDuration: 1 / 12 },
+      walk: { speed: 0.8, frameDuration: 1 / 8 },
       health: 100,
       // Quick: a wounded dog is whole again ~5s after the last hit.
       healthRegenPerSecond: 20,
@@ -173,10 +167,8 @@ export const DOG_TYPES: Record<DogType, DogTypeDef> = {
       critChance: 0.2,
       critMultiplier: 1.5,
       enemyDetectionRadius: 6,
-      attackReachRadius: 1.0,
-      biteStandoffPx: 3,
-      wanderRadius: 3,
-      maxPreferredTileDistanceFromPlayer: 4,
+      attackReachRadius: 1.25,
+      biteGapPx: 1,
       fleeHealthThresholdMultiplier: 6,
       // 24×24 art, so the offsets centre the frame horizontally and sit the hitbox at
       // the dog's feet — same relationship the enemy sheets use.
@@ -210,12 +202,51 @@ export const DOG_SPAWN_WEIGHTS: { type: DogType; weight: number }[] = [
 export const DOG_AI_CONFIG = {
   /** Dogs never spawn within this many tiles of the player, in either axis. */
   spawnSafetyRadius: 3,
-  /** Seconds between A* path recalculations while chasing or returning. */
-  pathRecalcInterval: 0.5,
-  /** Wander movement is this fraction of the dog's chase speed. */
-  wanderSpeedFactor: 0.5,
-  /** Speed multiplier applied while fleeing. */
-  fleeSpeedFactor: 1.3,
+  /**
+   * Route search and following — see `PathingConfig`. The defaults are the dog's own: a stall
+   * window of 0.25s with a 4px bar, since at 1.6 tiles/s a window covers only 0.4 tiles and a
+   * higher bar would read every honest step as a stall.
+   */
+  pathing: DEFAULT_PATHING,
+  /**
+   * A chasing dog releases its target only beyond `enemyDetectionRadius × this`. Without the
+   * gap a zombie hovering at the edge of detection was engaged and released every frame — one
+   * bark, one A* search and one flipped facing per frame. See `AiShared.withinHysteresis`.
+   */
+  loseRadiusFactor: 1.5,
+  /**
+   * The tamed dog's leash, in tiles from the player. It starts running back once farther than
+   * `leashOuterTiles` and stops once inside `leashInnerTiles`; its wander targets are kept inside
+   * the inner radius too. Two radii rather than one because a single threshold put the dog on
+   * the boundary the instant it stopped, where the next wander step took it straight back out —
+   * a visible vibration of flipping gait and facing.
+   */
+  leashOuterTiles: 4,
+  leashInnerTiles: 2.5,
+  /**
+   * Aimless movement between pauses — see `WanderConfig`. A dog ranges farther than a zombie
+   * but is pulled back by the leash once tamed, which clamps the target rather than the range.
+   */
+  wander: {
+    legTiles: [1, 3],
+    pause: [1, 3],
+    speedFactor: [0.4, 0.6],
+    skipPauseChance: 0.2,
+    personalityWeight: 0.5,
+    arrivalTolerance: 1,
+    blockedFraction: 0.5,
+    targetAttempts: 6,
+  } as WanderConfig,
+  /** Running from a zombie it can't chew through — see `FleeConfig`. */
+  flee: {
+    totalDuration: 6,
+    speedFactor: 1.3,
+    jitterInterval: 0.25,
+    jitterMaxAngle: 0.3,
+    stuckTimeout: 0.4,
+    stuckMinTravel: 1,
+    search: DEFAULT_FLEE_SEARCH,
+  } as FleeConfig,
   /** Seconds between footstep sounds while a dog is moving. */
   walkSoundInterval: 2.0,
   /** Seconds into the attack animation at which the bite lands. */
@@ -228,45 +259,6 @@ export const DOG_AI_CONFIG = {
    * the stray's 0.4s.
    */
   attackFrameDuration: 0.065,
-  /** Total seconds a dog stays in FLEE before returning to wander. */
-  fleeTotalDuration: 6,
-  /** How often (seconds) a fleeing dog re-rolls its jitter deflection. */
-  fleeJitterInterval: 0.25,
-  /** Max angle (radians) the flee jitter can deflect from the path direction. */
-  fleeJitterMaxAngle: 0.3,
-  /** Seconds of no meaningful movement before a fleeing dog re-targets. */
-  fleeStuckTimeout: 0.4,
-  /** Min pixels of travel per stuck-check window to count as progress. */
-  fleeStuckMinTravel: 1,
-  /**
-   * Seconds per stuck-check window while chasing or returning to the player. A dog that
-   * covers less than `pathStuckMinTravel` in one window is taken to be wedged (on the player,
-   * or a corner its route clipped) and re-paths at once, instead of waiting out
-   * `pathRecalcInterval` against the obstacle.
-   */
-  pathStuckTimeout: 0.25,
-  /**
-   * Min pixels of travel per `pathStuckTimeout` window to count as progress. A fraction of a
-   * tile rather than a full one: at the stray's 1.6 tiles/s a 0.25s window covers only 0.4
-   * tiles, so a higher bar would read every honest step as a stall.
-   */
-  pathStuckMinTravel: 4,
-  /**
-   * A wander step that moves the dog less than this fraction of the distance it tried to cover
-   * means it walked into something — a wall, a chest, the player — and the leg ends there in an
-   * ordinary pause. Per frame and immediate: a wandering dog has no reason to push against
-   * anything, and sliding along a wall still covers ground, so a windowed "has it moved" check
-   * let it run against one indefinitely.
-   */
-  wanderBlockedFraction: 0.5,
-  /** Random wander targets tried per leg before settling for one that isn't clear. */
-  wanderTargetAttempts: 6,
-  /** Tolerance (px) for considering a wander target reached. */
-  wanderArrivalTolerance: 1,
-  /** Tolerance (px) for considering a path waypoint reached. */
-  waypointArrivalTolerance: 2,
-  /** [min, max] seconds a dog pauses (idle animation) between wander legs. */
-  wanderPauseDuration: [1, 3] as [number, number],
   /**
    * Seconds chasing a committed target without landing a bite, with pathfinding having
    * explicitly failed, before the dog gives up and goes back to wandering.
@@ -283,7 +275,7 @@ export const DOG_AI_CONFIG = {
    * every room change. Close enough to read as "your dog followed you through the door",
    * far enough not to spawn on top of the player.
    */
-  tamedSpawnDistanceRange: [0.5, 2] as [number, number],
+  tamedSpawnDistanceRange: [0.5, 2] as Range,
   /**
    * Candidate placements tried when restoring a tamed dog. Each is a fresh random angle
    * and distance within the range above; the first one clear of colliders wins. A generous

@@ -29,7 +29,8 @@ import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input } from '../../components/Input';
 import { HitFlash, HitFlashColor } from '../../components/HitFlash';
-import { AABB } from '../../components/Physics';
+import { AABB, Translation } from '../../components/Physics';
+import { ActorKind, MoverFlags } from '../../entities/actors/ActorCollision';
 import {
     debugRuntime,
     ENTITY_LAYER_Z,
@@ -43,25 +44,26 @@ import {
     PLAYER_HUNGER_DASH_COST,
     PLAYER_HUNGER_DRAIN_PER_SECOND,
     PLAYER_HUNGER_SPRINT_MULTIPLIER,
-    PLAYER_MOVE_FRAME_DURATION_MAX,
-    PLAYER_MOVE_FRAME_DURATION_MIN,
     PLAYER_ROLL_COOLDOWN,
     PLAYER_ROLL_DISTANCE_TILES,
+    PLAYER_ROLL_DURATION,
     PLAYER_ROLL_DOUBLE_TAP_WINDOW,
     PLAYER_ROLL_SOUND,
     PLAYER_ROLL_SPEED,
     PLAYER_SPRINT_HOLD_THRESHOLD,
     PLAYER_SPRINT,
+    PLAYER_RUN_GAIT,
     PLAYER_STATS,
+    PLAYER_WALK_GAIT,
     PLAYER_WALK_SOUND,
     PLAYER_WALK_SOUND_INTERVAL,
 } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
+import { gaitFrameDuration } from './AiShared';
 import { gameStore } from '../../state/gameStore';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { DustSystem } from '../feedback/DustSystem';
 import { EnemySystem } from './EnemySystem';
-import type { DogSystem } from './DogSystem';
 import { hitStop } from '../feedback/HitStop';
 import { refreshPlayerStarving, updatePlayerBuffs } from './PlayerBuffs';
 import { SoundSystem } from '../audio/SoundSystem';
@@ -110,10 +112,14 @@ export class PlayerSystem {
   private scale: number;
   /** Reused scratch buffer for the per-frame tile-collider broadphase query. */
   private tileColliderBuf: AABB[] = [];
+  /** Reused per frame: the HARD actor bodies for this move, and the soft push onto the player. */
+  private bodyBuf: AABB[] = [];
+  private separationBuf: Translation = { x: 0, y: 0 };
+  /** Reused per frame — the one runtime exception `ActorCollision` consults (the roll). */
+  private moverFlags: MoverFlags = { rolling: false };
   private isAttacking = false;
   private soundSystem: SoundSystem;
   private enemySystem: EnemySystem | null = null;
-  private dogSystem: DogSystem | null = null;
   private dustSystem: DustSystem | null = null;
   private walkSoundTimer = 0;
   /**
@@ -124,6 +130,12 @@ export class PlayerSystem {
   private rollDirX = 0;
   private rollDirY = 0;
   private rollRemaining = 0;
+  /**
+   * Seconds per frame of the roll sheet, so the whole dive fits in the roll's own duration
+   * rather than the global cadence. Measured from the loaded sheet in `init`; the default is
+   * the global cadence, which is only ever used if the sheet failed to load.
+   */
+  private rollFrameDuration: number = FRAME_DURATION;
   /**
    * Roll cooldown. `rollCooldownTimer` counts down from PLAYER_ROLL_COOLDOWN after a
    * roll ends; a roll is blocked while it's above zero. A short anti-spam gate only — the
@@ -194,14 +206,9 @@ export class PlayerSystem {
     this.soundSystem = soundSystem;
   }
 
-  /** Enemies are colliders for the roll only — see `bodyColliders`. */
+  /** Routes the player's affliction ticks through `damagePlayer`, the one damage choke point. */
   setEnemySystem(system: EnemySystem) {
     this.enemySystem = system;
-  }
-
-  /** Dogs are solid to the player — see `bodyColliders`. */
-  setDogSystem(system: DogSystem) {
-    this.dogSystem = system;
   }
 
   /** Optional — used only to kick up a dust puff where a roll starts. */
@@ -298,6 +305,11 @@ export class PlayerSystem {
       this.animationSystem.load('roll', `${PLAYER_SPRITE_SHEET}roll.json`),
       this.animationSystem.load('interact', `${PLAYER_SPRITE_SHEET}interact.json`),
     ]);
+
+    // Read from the sheet, not hand-entered, so re-cutting the roll to more or fewer frames
+    // needs no code change — the same way `playInteractAnimation` sizes its hold.
+    const rollFrames = this.animationSystem.getSet('roll')?.frameCounts['roll_down'] ?? 0;
+    if (rollFrames > 0) this.rollFrameDuration = PLAYER_ROLL_DURATION / rollFrames;
 
     const initialTexture = this.animationSystem.getSet('idle')!.textures['idle_down_0'];
     this.sprite = new Sprite(initialTexture);
@@ -462,9 +474,17 @@ export class PlayerSystem {
       height: player.hitboxH,
     };
 
-    // Other actors' bodies depend on what the player is doing, so they are passed in per
-    // mover rather than read from CollisionWorld's shared list.
-    const resolved = this.collisionWorld.resolve(playerBox, velocity, this.tileColliderBuf, this.bodyColliders());
+    // Other actors' bodies, by the rules in ActorCollision.ts. A SOFT body the player overlaps
+    // adds a push to this frame's movement — fed through `resolve` like any other movement,
+    // so it can't shove the player into a wall — and the HARD ones (the boss) go in as
+    // obstacles. The roll is the one flag: it passes through a crowd, the escape from one.
+    const flags = this.moverFlags;
+    flags.rolling = this.rolling;
+    const push = this.collisionWorld.separation(ActorKind.PLAYER, player, playerBox, this.separationBuf, flags);
+    velocity.x += push.x;
+    velocity.y += push.y;
+    const hardBodies = this.collisionWorld.bodiesFor(ActorKind.PLAYER, player, this.bodyBuf, flags);
+    const resolved = this.collisionWorld.resolve(playerBox, velocity, this.tileColliderBuf, hardBodies);
 
     if (resolved.x !== 0 || resolved.y !== 0) {
       player.setPosition(player.x + resolved.x, player.y + resolved.y);
@@ -538,16 +558,19 @@ export class PlayerSystem {
     }
 
     this.animationSystem.play('player', animKey);
-    // Frame cadence tracks the speed actually being travelled at, in either mode — so a
-    // boots-buffed walk animates faster and a sprint faster still. Clamped so a
-    // pathological multiplier can't produce a zero or a stalled frame duration.
-    const moveFrameDuration = isMoving && !this.rolling
-      ? Math.min(
-          PLAYER_MOVE_FRAME_DURATION_MAX,
-          Math.max(PLAYER_MOVE_FRAME_DURATION_MIN, FRAME_DURATION * (PLAYER_STATS.speed / moveSpeed)),
-        )
-      : undefined;
-    const tex = this.animationSystem.update('player', dt, moveFrameDuration);
+    // Cadence per animation, because the three cases want different things. The roll spreads
+    // its whole sheet over the roll's fixed duration; a gait plays at the rate ITS OWN sheet was
+    // drawn for, scaled by the speed actually being travelled at — so the 6-frame run is not
+    // played at the 4-frame walk's rate, and a boots-buffed walk animates faster without turning
+    // into a run. Everything else (idle, attack, interact) takes the global cadence.
+    // `gaitFrameDuration` is the same helper every other actor goes through, so there is one
+    // definition of "the feet track the ground".
+    let frameDuration: number | undefined;
+    if (this.rolling) frameDuration = this.rollFrameDuration;
+    else if (isMoving) {
+      frameDuration = gaitFrameDuration(this.sprinting ? PLAYER_RUN_GAIT : PLAYER_WALK_GAIT, moveSpeed);
+    }
+    const tex = this.animationSystem.update('player', dt, frameDuration);
     if (tex) this.sprite.texture = tex;
 
     this.sprite.scale.x = player.direction === Direction.LEFT ? -1 : 1;
@@ -653,25 +676,6 @@ export class PlayerSystem {
         this.sprinting = false;
       }
     }
-  }
-
-  /**
-   * The actor bodies the player can't pass through this frame. Dogs and a boss always block —
-   * each also treats the player as solid, so neither side walks through the other. Ordinary
-   * enemies block the roll only: a walk passes through a horde, or a crowd could pin the
-   * player in place, but rolling through one would be a free escape.
-   */
-  private bodyColliders(): AABB[] {
-    const bodies: AABB[] = [];
-    if (this.dogSystem) {
-      for (const dog of this.dogSystem.getDogs()) bodies.push(dog.bounds);
-    }
-    if (this.enemySystem) {
-      for (const e of this.enemySystem.getEnemies()) {
-        if (this.rolling || e.typeDef.boss) bodies.push(e.bounds);
-      }
-    }
-    return bodies;
   }
 
   private logDebugMovement(isMoving: boolean) {

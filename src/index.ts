@@ -1,10 +1,13 @@
 import { Container, Graphics } from 'pixi.js';
 import { RenderSystem } from './systems/render/RenderSystem';
 import { TilesetSystem } from './systems/world/TilesetSystem';
-import { MapSystem, type MapChunk } from './systems/world/MapSystem';
+import { MapLayerName, MapSystem, type MapChunk } from './systems/world/MapSystem';
 import { TileCullingSystem } from './systems/world/TileCullingSystem';
 import { resetColliderCounter } from './systems/world/ObjectCulling';
 import { AnimationSystem } from './systems/render/AnimationSystem';
+import { LightingSystem } from './systems/render/LightingSystem';
+import type { LightMapSource } from './entities/world/LightMap';
+import { TileClass } from './entities/world/LightingConfig';
 import { PlayerSystem } from './systems/actors/PlayerSystem';
 import { hydratePlayerBuffs, resetPlayerBuffs } from './systems/actors/PlayerBuffs';
 import { resetCamouflage } from './systems/actors/PlayerCamouflage';
@@ -44,7 +47,7 @@ import { MapOverlay } from './ui/overlays/MapOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import type { StorySceneId } from './entities/world/StoryScenes';
-import { debugRuntime, ENTITY_LAYER_Z, MAX_FRAME_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
+import { debugRuntime, ENTITY_LAYER_Z, lightingRuntime, MAX_FRAME_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
 import { PLAYER_STATS } from './entities/actors/PlayerConfig';
 import { ActorKind } from './entities/actors/ActorCollision';
@@ -140,6 +143,7 @@ requestPersistentStorage();
 // through store actions.
 (window as unknown as { __gameStore: typeof gameStore }).__gameStore = gameStore;
 (window as unknown as { __debugRuntime: typeof debugRuntime }).__debugRuntime = debugRuntime;
+(window as unknown as { __lightingRuntime: typeof lightingRuntime }).__lightingRuntime = lightingRuntime;
 
 /** Dismisses the loading screen and shows the title once state has rehydrated. */
 function showTitleScreen() {
@@ -281,8 +285,40 @@ async function bootGame() {
   tooltipLayer.zIndex = TOOLTIP_LAYER_Z;
   renderer.stage.addChild(tooltipLayer);
 
+  // Day/night grade, vignette and rain — blended quads between the entity layer and the
+  // tooltips. Builds nothing at all while `lightingRuntime.enabled` is false.
+  const lighting = new LightingSystem(
+    renderer.stage, renderer.app.screen.width, renderer.app.screen.height, viewport.scale,
+  );
+  // Test hook: lets the play-test harness set the weather for screenshots.
+  (window as unknown as { __lighting: LightingSystem }).__lighting = lighting;
+
+  /**
+   * What the light map needs from a chunk. The tile-id judgements live here rather than in
+   * `LightMap.ts`, so `entities/` never learns a gid: a barrier is anything on the objects or
+   * structures layer, water is whatever the tileset flags `liquid`, and any other ground
+   * overlay (dirt, gravel) is a path.
+   */
+  function lightSourceFor(c: MapChunk): LightMapSource {
+    const layer = (name: MapLayerName) => c.layers.find((l) => l.name === name)?.data ?? [];
+    const objects = layer(MapLayerName.OBJECTS);
+    const structures = layer(MapLayerName.STRUCTURES);
+    const overlay = layer(MapLayerName.GROUND_OVERLAY);
+    return {
+      width: c.width,
+      height: c.height,
+      indoor: c.indoor === true,
+      isBarrier: (i) => (objects[i] ?? 0) !== 0 || (structures[i] ?? 0) !== 0,
+      classify: (i) => {
+        if (mapSystem.isLiquidTile(c, i % c.width, Math.floor(i / c.width))) return TileClass.WATER;
+        return (overlay[i] ?? 0) !== 0 ? TileClass.PATH : TileClass.FIELD;
+      },
+    };
+  }
+
   // Mirror the camera transform onto worldContainer and the stage layers that track it
-  // by hand (entityLayer, tooltipLayer sit on the stage, not inside worldContainer).
+  // by hand (entityLayer, tooltipLayer and the light map sit on the stage, not inside
+  // worldContainer).
   const syncCameraTransform = () => {
     worldContainer.x = -camera.x * viewport.scale;
     worldContainer.y = -camera.y * viewport.scale;
@@ -290,6 +326,7 @@ async function bootGame() {
     entityLayer.y = worldContainer.y;
     tooltipLayer.x = worldContainer.x;
     tooltipLayer.y = worldContainer.y;
+    lighting.syncTransform(worldContainer.x, worldContainer.y);
   };
 
   const debugTileColliders = new Graphics();
@@ -310,6 +347,7 @@ async function bootGame() {
 
   if (chunk) {
     tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
+    lighting.setMap(lightSourceFor(chunk));
     redrawDebugTileColliders(chunk);
     musicSystem.playMusic(chunk.ambientMusic ?? null);
     musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
@@ -731,11 +769,13 @@ async function bootGame() {
     dustSystem.clearAll();
     deathAnimationSystem.clearAll();
     tileCulling.clear();
+    lighting.clear();
     effectsLayer.removeChildren();
 
     const newChunk = await mapSystem.loadChunk(state.currentMap);
     if (newChunk) {
       tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
+      lighting.setMap(lightSourceFor(newChunk));
       // Same as boot and door transitions — without it, a resume that lands on a
       // different map (Quit → New Game → resume) would collide against the old chunk.
       collisionWorld.setActiveChunk(newChunk);
@@ -891,6 +931,8 @@ async function bootGame() {
       dustSystem.update(rawDt);
       // Kept ticking while dead: the player's own death animation plays over the death screen.
       deathAnimationSystem.update(rawDt);
+      // Or the death screen would render un-graded.
+      lighting.update(rawDt);
       camera.updateShake(rawDt);
       tileCulling.update(camera);
       syncCameraTransform();
@@ -1080,6 +1122,9 @@ async function bootGame() {
         }
       }
 
+      // Ticked only here and in the death branch, so every menu, cutscene and transition
+      // freezes the clock with no pause flag reaching LightingSystem.
+      lighting.update(rawDt);
       camera.updateShake(rawDt);
       tileCulling.update(camera);
       syncCameraTransform();
@@ -1104,12 +1149,14 @@ async function bootGame() {
               deathAnimationSystem.clearAll();
               worldTooltipSystem.clear();
               tileCulling.clear();
+              lighting.clear();
               effectsLayer.removeChildren();
             },
             async (mapId) => {
               const newChunk = await mapSystem.loadChunk(mapId);
               if (!newChunk) return undefined;
               tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
+              lighting.setMap(lightSourceFor(newChunk));
               collisionWorld.setActiveChunk(newChunk);
               redrawDebugTileColliders(newChunk);
               if (newChunk.interactables) {
@@ -1165,6 +1212,7 @@ async function bootGame() {
     entityLayer.scale.set(scale);
     tooltipLayer.scale.set(scale);
     playerSystem.setScale(scale);
+    lighting.setScale(scale);
     // Static per-chunk debug collider outlines still reflect the old zoom until the next
     // chunk load. Left alone deliberately: they're dev-only, and forcing a rebuild here
     // would mean a second entry point into debugRuntime beyond setOverlay.
@@ -1172,6 +1220,7 @@ async function bootGame() {
 
   window.addEventListener('resize', () => {
     renderer.resize();
+    lighting.resize(renderer.app.screen.width, renderer.app.screen.height);
     viewport.recompute(renderer.app.screen.width, renderer.app.screen.height);
     camera.viewportWidth = renderer.app.screen.width / viewport.scale;
     camera.viewportHeight = renderer.app.screen.height / viewport.scale;

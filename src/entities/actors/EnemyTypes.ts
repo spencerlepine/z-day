@@ -175,12 +175,25 @@ export interface EnemyInventoryEntry {
  * `maxDrops` caps how many loot rolls a kill makes (1..maxDrops).
  */
 export interface EnemyTypeDef {
+  /**
+   * Player-facing name, as the Monsterdex card titles it. Required, so `tsc` catches a new type
+   * that forgets one. A boss takes its name from `CHARACTERS` — the same single source
+   * `BossDef.name` reads — rather than repeating the string.
+   */
+  name: string;
+  /** One line of flavour under the name on the Monsterdex card. Required for the same reason. */
+  description: string;
   sprite: string;
   attackSprite: string;
   /**
-   * Hand-authored portrait for the enemy stat card — a 128×128 face crop, not a frame of the
-   * walk sheet, so it can be drawn with detail the 32×32 sprite has no room for. Omitted
-   * leaves the portrait hole empty.
+   * Hand-authored portrait for the enemy stat card and the Monsterdex — a 128×128 face crop, not
+   * a frame of the walk sheet, so it can be drawn with detail the 32×32 sprite has no room for.
+   * Omitted leaves the portrait hole empty (the Monsterdex keeps a blank square of the same size).
+   *
+   * **Naming convention:** `/sprites/characters/enemy/<folder>/<folder>-profile-pic.png`, where
+   * `<folder>` is the last segment of this type's `sprite` path — e.g. the Brute's
+   * `brute/brute-profile-pic.png`. Never point it at a file that doesn't exist yet:
+   * `assetUsage.test.ts` fails the build on a rooted path to a missing file.
    *
    * It lives here rather than on `BossDef` so an ordinary enemy can have one too: the card is
    * a HUD concern, and nothing about a portrait is boss machinery.
@@ -325,6 +338,10 @@ const ENEMY_RUN_FRAME_DURATION = 0.1;
 
 export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
   [EnemyType.SHAMBLER]: {
+    name: 'Shambler',
+    // TODO-HUMAN: placeholder flavour copy.
+    description: 'A slow, dead-eyed wanderer that drifts toward noise — harmless alone, lethal in a crowd.',
+    // TODO-HUMAN-ADD-ART: shambler-profile-pic.png — then set `portrait` (see its docblock).
     sprite: '/sprites/characters/enemy/shambler/',
     attackSprite: '/sprites/characters/enemy/shambler/16x16-attack-sheet.png',
     sounds: {
@@ -358,6 +375,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     biteCausesBleed: 0.15,
   },
   [EnemyType.BLOATER]: {
+    name: 'Bloater',
+    // TODO-HUMAN: placeholder flavour copy.
+    description: 'A swollen corpse that keeps its distance and lobs grenades, then shuffles off to throw again.',
+    // TODO-HUMAN-ADD-ART: bloater-profile-pic.png — then set `portrait` (see its docblock).
     sprite: '/sprites/characters/enemy/bloater/',
     attackSprite: '/sprites/characters/enemy/bloater/16x16-attack-sheet.png',
     sounds: {
@@ -431,6 +452,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     ],
   },
   [EnemyType.REVENANT]: {
+    name: 'Revenant',
+    // TODO-HUMAN: placeholder flavour copy.
+    description: 'A relentless dead thing that tears rather than gnaws — the hardest hit and the deepest wounds of the horde.',
+    // TODO-HUMAN-ADD-ART: revenant-profile-pic.png — then set `portrait` (see its docblock).
     sprite: '/sprites/characters/enemy/revenant/',
     attackSprite: '/sprites/characters/enemy/revenant/16x16-attack-sheet.png',
     sounds: {
@@ -461,6 +486,10 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     biteCausesBleed: 0.4,
   },
   [EnemyType.SPRINTER]: {
+    name: 'Sprinter',
+    // TODO-HUMAN: placeholder flavour copy.
+    description: 'A fresh corpse that charges at full tilt the moment it spots you, until its lungs give out.',
+    // TODO-HUMAN-ADD-ART: sprinter-profile-pic.png — then set `portrait` (see its docblock).
     sprite: '/sprites/characters/enemy/sprinter/',
     attackSprite: '/sprites/characters/enemy/sprinter/16x16-attack-sheet.png',
     sounds: {
@@ -515,6 +544,9 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
    * music and the movement gate.
    */
   [EnemyType.BRUTE]: {
+    name: CHARACTERS[CharacterId.BRUTE].name,
+    // TODO-HUMAN: placeholder flavour copy.
+    description: 'A towering boss that hurls fireballs as it closes, then flattens everything around it with a ground slam.',
     sprite: '/sprites/characters/enemy/brute/',
     attackSprite: '/sprites/characters/enemy/brute/32x32-attack-sheet.png',
     portrait: '/sprites/characters/enemy/brute/brute-profile-pic.png',

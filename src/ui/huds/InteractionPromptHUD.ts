@@ -109,8 +109,9 @@ export class InteractionPromptHUD {
 
     // Untamed dog in reach (the getter returns null once the tamed-dog cap is reached, so
     // an action that would fail is never offered).
-    if (this.dogSystem?.getTameableDogInRange()) {
-      return { action: Action.CONSUME, label: TAME_HINT_LABEL, anchor: playerHeadAnchor };
+    const tameableDog = this.dogSystem?.getTameableDogInRange();
+    if (tameableDog) {
+      return { action: Action.CONSUME, label: TAME_HINT_LABEL, anchor: () => tameableDog.tooltipAnchor() };
     }
 
     // Interactable proximity hint — label comes directly from the def

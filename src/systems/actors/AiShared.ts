@@ -129,9 +129,10 @@ export function moveWithCollision(
   vy: number,
   collisionWorld: CollisionWorld,
   buf: AABB[],
+  bodies?: readonly AABB[],
 ) {
   const box: AABB = { x: agent.x, y: agent.y, width: agent.hitboxW, height: agent.hitboxH };
-  const resolved = collisionWorld.resolve(box, { x: vx, y: vy }, buf);
+  const resolved = collisionWorld.resolve(box, { x: vx, y: vy }, buf, bodies);
   agent.x += resolved.x;
   agent.y += resolved.y;
 }
@@ -493,7 +494,8 @@ export function destroyAgentDisplay(
     worldContainer.removeChild(g);
     debugRuntime.deregister(g);
   }
-  worldContainer.removeChild(agent.alertIcon);
+  // From its own parent too: the dog's "!" is depth-sorted in the entity layer, an enemy's isn't.
+  agent.alertIcon.removeFromParent();
   // From their own parents, like the sprite: the enemy's bar and name sit in the entity layer.
   for (const g of extras) g?.removeFromParent();
   animationSystem.reset(agent.id);

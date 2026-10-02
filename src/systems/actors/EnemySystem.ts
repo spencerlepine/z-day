@@ -1693,8 +1693,14 @@ export class EnemySystem {
     enemy.direction = facingFromVelocity(nx, ny);
   }
 
+  /**
+   * A boss can't walk through the player, matching the player being unable to walk through
+   * it (`PlayerSystem.bodyColliders`). Ordinary enemies still can — a horde that body-blocked
+   * would pin the player in place rather than swarm them.
+   */
   private moveWithCollision(enemy: Enemy, vx: number, vy: number) {
-    moveWithCollision(enemy, vx, vy, this.collisionWorld, this.tileColliderBuf);
+    const bodies = enemy.typeDef.boss && !this.playerDead ? [player.bounds] : undefined;
+    moveWithCollision(enemy, vx, vy, this.collisionWorld, this.tileColliderBuf, bodies);
   }
 
   private pickRandomType(): EnemyType {

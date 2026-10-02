@@ -148,13 +148,13 @@ Every positioned, drawable thing derives from `Entity` (`src/entities/Entity.ts`
 Entity                  position, hitbox, centerX/Y, bounds, facing, sprite, debug overlays, stamina
  ├─ CombatEntity        health, takeDamage, hit flash, health bar
  │   ├─ Enemy           (+ AiActor mixin)
+ │   ├─ Dog             (+ AiActor mixin) — hurt only by blasts and burning ground
  │   └─ Player          position & health proxied to gameStore
- └─ Dog                 (+ AiActor mixin)
 ```
 
 - **`AiActor` is a mixin, not a base class.** Pathing state is orthogonal to being
-  damageable — the enemy needs both, the dog needs pathing without health, the player needs
-  health without pathing. Applied as `AiActor(CombatEntity)` / `AiActor(Entity)`.
+  damageable — the enemy and the dog need both, the player needs health without pathing.
+  Applied as `AiActor(CombatEntity)`.
 - **`Entity.x` / `.y` are accessors, not fields.** That's load-bearing: `Player` overrides
   them to read/write `gameStore`, so the store stays the single source of truth for the one
   entity that gets persisted. Don't convert them to plain fields.
@@ -162,9 +162,9 @@ Entity                  position, hitbox, centerX/Y, bounds, facing, sprite, deb
   store — it caches nothing. Use `player.centerX` / `player.bounds` rather than recomputing
   from `playerPosition` and `PLAYER_STATS`. In a per-frame loop, hoist it into a local so the
   store read happens once.
-- **The dog deliberately isn't a `CombatEntity`.** It's invulnerable by design: no health, no
-  `takeDamage`, no health bar. Reparenting it under `CombatEntity` is the decision to make
-  the dog killable.
+- **The dog is a `CombatEntity`, but only area hazards can hurt it.** Blasts and burning ground
+  reach it through `DogSystem.damageDog`; the player's guns and melee never do, and enemies
+  ignore it. See The Companion Dog below.
 
 ---
 
@@ -173,8 +173,8 @@ Entity                  position, hitbox, centerX/Y, bounds, facing, sprite, deb
 **One exertion economy, shared by the player, enemies, and the dog.** `StaminaPool`
 (`src/entities/traits/Stamina.ts`) is a pool that drains under effort, refills after a delay, and
 reports `isExhausted` for a beat if it's run to empty. It hangs off **`Entity`**, not
-`CombatEntity` — the dog needs one and has no health, the same orthogonality that makes
-`AiActor` a mixin.
+`CombatEntity` — being winded and being damageable are independent, the same orthogonality
+that makes `AiActor` a mixin.
 
 - **`entity.stamina` is `null` unless the type declares a config block.** That's what keeps
   every stamina check inert for a shambler: no block, no pool, no behaviour change. Adding
@@ -504,6 +504,12 @@ solid. `Physics` stays the pure AABB maths; `MapSystem` still owns static tile g
   rays, `hasLineOfSight({ ignoreLiquid: true })`, and throwable flight. So a river blocks
   movement but not shooting, which is what makes a zombie standing in one shootable. A
   throwable that lands on water is deleted without exploding (`ThrowableSystem.land`).
+- **Actor bodies are per-mover `extra` colliders, not providers.** Who blocks whom depends on the
+  mover: dogs and a boss are solid to the player and the player to them; ordinary enemies block
+  only the player's roll (a walk passes through a horde, so a crowd can't pin you). The rules live
+  in `PlayerSystem.bodyColliders`, `EnemySystem.moveWithCollision` and `DogSystem.step`.
+  `resolve` skips an `extra` box the mover already overlaps, so two bodies that spawn inside each
+  other walk apart instead of wedging.
 - The active chunk is set once per transition via `setActiveChunk`.
 
 ---
@@ -646,7 +652,7 @@ Vite's `import.meta.glob`. Drop a new `<name>.png` + `<name>.json` pair into `it
 **`src/assets/sprites/` layout:**
 ```
 characters/               — animated characters (per-animation JSON + strip PNGs)
-  dog/  rodent/{mouse,rat}/
+  dog/{malinois,malinois-vest}/   rodent/{mouse,rat}/
   enemy/{bloater,revenant,shambler,sprinter,zombie-big}/
                             plus that enemy's dialog/stat-card portraits as loose PNGs
                             (`brute-profile-pic.png`, `brute-dialog-portrait.png`)
@@ -953,9 +959,15 @@ pieces live before changing it.
 
 **Key design points:**
 
-- **The dog has no health and cannot be damaged.** There is deliberately no `health` field, no
-  `takeDamage`, no health bar, and no hit flash. Enemies ignore it entirely. Don't add these
-  without an explicit decision to make the dog killable.
+- **The dog can die, but only to area hazards.** `DogSystem.damageDog` is the one entry point —
+  hit flash, a pop-up health bar with no damage number, and on a kill the despawn plus, for a
+  tamed dog, `gameStore.removeDog` so it is gone for good. Its only callers are
+  `ThrowableSystem`'s blast and burn-tick sweeps (which also covers cook-offs and C4). The
+  player's guns and melee deliberately can't hit it, and enemies ignore it entirely — wiring
+  either up is a design decision, not a bug fix.
+- **It regenerates quickly** (`health` / `healthRegenPerSecond` / `healthRegenDelay` in
+  `DogTypes.ts`), ticked ahead of the near-camera cull. Dog health is not persisted: a tamed dog
+  respawns at full health on every transition, which the regen makes moot.
 - **`AiShared.ts` and `AlertIcon.ts` are shared with `EnemySystem`.** Changing them changes enemy
   behavior too. Add a parameter rather than special-casing one caller. Nothing in `AiShared`
   makes a behavioural decision — state machines stay in the owning system, which is what lets
@@ -974,6 +986,15 @@ pieces live before changing it.
 - **Taming outranks eating.** A bone is `consumable`, so `SlotBarHUD.update` offers the use press to
   `tryTameNearbyDog()` before `tryConsume()`, or a press next to a dog would eat the bone. Loot
   pickup still outranks both.
+- **Wild and tamed dogs are drawn from separate sprite sets, chosen by `dog.tamed`.** The two
+  folders are `DogTypeDef.sprite` (plain Malinois) and `tamedSprite` (the vest) in `DogTypes.ts`;
+  `DogSystem.animPrefix` picks the set every frame, so a restored tamed dog is in the vest from its
+  first frame. Taming calls `animationSystem.reset(dog.id)`, because `play()` ignores a set change
+  while the animation name stays the same.
+- **A wandering dog walks; everything committed runs.** `DogSystem.step` takes the gait: the wander
+  leg plays `walk`, while chase, flee and catching up to the owner play `run`. Each gait's cadence is
+  scaled from its own authored speed (`walkSpeed`/`walkFrameDuration`, `runSpeed`/`runFrameDuration`
+  in `DogStats`). The sheets come from `tools/sprite-generator` (`models/malinois*.model`).
 - **The sprite sheets have no `left` row** — left is the `right` row mirrored via a `lookupDir` remap
   plus negative `sprite.scale.x`. Same trick the enemy sheets use.
 - **Spawn positions must be AABB-tested, not just tile-tested.** See `CollisionWorld.isBoxClear`
@@ -1202,6 +1223,17 @@ horizontal runs `[x, y, w]` of cells whose `structures` tile is the `building-an
 (`--ui-minimap-no-data`) at decode time, so a building reads as "can't go there". It's a separate
 field so `pixels` — and with it the full-screen map and the debug PNG — stays a plain picture, and
 so the gray stays a `UI_THEME` token rather than a hex frozen into generated JSON.
+
+**`background` marks bare grass, and the world image is composited in two passes.** Each entry
+also carries runs of cells that are `ground-base` and nothing else. A chunk's grass margin reaches
+well past its wall ring and onto its neighbours, so `drawWorldImage` (`MapData.ts`) — and the debug
+PNG — paint every chunk's background first and every chunk's content after. Painting chunk by chunk
+let a later chunk's margin cover an earlier one's terrain and walls. Content itself never overlaps:
+the generator's scatter keeps every pair of wall rings `CONFIG.scatter.ringGap` tiles apart, using
+`ringOuterRadius` (a hard bound — everything a chunk holds is inside its ring), and
+`verify-maps.mjs` fails if two chunks' non-grass cells share a world tile. The same layout pass caps
+each chunk's links at `doorCapacity`, the doors its north arc can always hold, so a connection can
+never be placed on one side only.
 
 **Regenerating** — there is no root npm script; the tools live in `tools/map-generation/`:
 ```bash

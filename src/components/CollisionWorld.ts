@@ -79,6 +79,9 @@ export class CollisionWorld {
   /** Reused scratch buffer for this class's own broadphase queries. */
   private queryBuf: AABB[] = [];
 
+  /** Reused merge of `merged` + a mover's `extra` bodies inside `resolve`. */
+  private extraBuf: AABB[] = [];
+
   private activeChunk: MapChunk | null = null;
 
   constructor(mapSystem: MapSystem) {
@@ -141,8 +144,12 @@ export class CollisionWorld {
    * actually allowed. The tile query is a swept box padded by a tile, so a fast step can't
    * tunnel through a wall.
    *
-   * `extra` is for obstacles that apply to this mover only — the player's roll treats
-   * enemies as solid while a walk does not.
+   * `extra` is for obstacles that apply to this mover only — other actors' bodies (the
+   * player's roll treats every enemy as solid, a walk only the dogs and a boss). An `extra`
+   * box the mover *already* overlaps is skipped: two bodies can end up inside each other
+   * (a spawn beside the player, a roll that started overlapping), and since Physics blocks
+   * on overlap rather than pushing free, testing it would wedge both. Skipping it lets them
+   * walk apart, while two bodies that start apart can never walk into each other.
    */
   resolve(
     box: AABB,
@@ -157,9 +164,16 @@ export class CollisionWorld {
       box.height + Math.abs(velocity.y) + TILE_SIZE * 2,
       buf,
     );
-    const dynamic = extra && extra.length > 0
-      ? (this.merged as readonly AABB[]).concat(extra)
-      : this.merged;
+    let dynamic: readonly AABB[] = this.merged;
+    if (extra && extra.length > 0) {
+      const bodies = this.extraBuf;
+      bodies.length = 0;
+      for (let i = 0; i < this.merged.length; i++) bodies.push(this.merged[i]);
+      for (let i = 0; i < extra.length; i++) {
+        if (!Physics.intersects(box, extra[i])) bodies.push(extra[i]);
+      }
+      dynamic = bodies;
+    }
     return Physics.resolveCollision(box, velocity, tiles, dynamic as AABB[]);
   }
 
@@ -170,8 +184,15 @@ export class CollisionWorld {
    * tilesets declare *sub-tile* colliders, so a neighbouring solid tile's box can reach a
    * pixel or two into an open one. Landing even 1px inside a collider wedges an entity
    * permanently, since Physics resolves against the overlap rather than pushing free of it.
+   *
+   * `includeDynamic` also tests crates, closed doors and placed objects — wanted for placing a
+   * body, since landing inside a crate wedges it exactly as a wall does. Only as current as
+   * the last `refresh()`, so a caller placing right after a map transition refreshes first.
+   * Always false with no active chunk: there is no geometry to be clear of yet, and "clear"
+   * would let anything land in a wall.
    */
-  isBoxClear(box: AABB): boolean {
+  isBoxClear(box: AABB, includeDynamic = false): boolean {
+    if (!this.activeChunk) return false;
     const nearby = this.tileCollidersInRect(
       box.x - TILE_SIZE, box.y - TILE_SIZE,
       box.width + TILE_SIZE * 2, box.height + TILE_SIZE * 2,
@@ -179,6 +200,11 @@ export class CollisionWorld {
     );
     for (const c of nearby) {
       if (Physics.intersects(box, c)) return false;
+    }
+    if (includeDynamic) {
+      for (const c of this.merged) {
+        if (Physics.intersects(box, c)) return false;
+      }
     }
     return true;
   }

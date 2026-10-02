@@ -45,6 +45,7 @@
 
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
+import { fileURLToPath } from 'url';
 
 const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
 
@@ -364,37 +365,132 @@ const childMapId = (parentId, childIndex) => `${mapNumber(parentId)}-${mapSegmen
 const GENERATED_MAP_PATTERN = /^\d{3}(-\d{3})*_(overworld|room)\.json$/;
 
 // ─────────────────────────────────────────────────────────────────────────────
+// World regions — the groups chunks are laid out in on the world map (`CONFIG.world`).
+// Placeholder names: no world design exists yet, they only show the range of sizes.
+// ─────────────────────────────────────────────────────────────────────────────
+const Region = {
+  FOREST: 'forest',
+  DOWNTOWN: 'downtown',
+  SWAMP: 'swamp',
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // CONFIG — tweak these to control generation
 // ─────────────────────────────────────────────────────────────────────────────
 const CONFIG = {
   outputDir: join(GAME_ROOT, 'src', 'assets', 'maps'),
 
-  // Room definitions — positions will be computed by the scatter algorithm
+  // The overworld chunks, one map each. Index order IS the map id (`001_overworld` is index 0), and
+  // `bosses` / `cutscenes` below are keyed by that index — reorder this list and move them with it.
+  // `region` places the chunk on the world map; see `world` below.
   rooms: [
-    { name: 'Outskirts West', difficulty: 'nightmare' },
-    { name: 'Outskirts East', difficulty: 'moderate' },
-    { name: 'Industrial Zone', difficulty: 'dangerous' },
-    { name: 'Suburban West', difficulty: 'moderate' },
-    { name: 'Town Center', difficulty: 'dangerous' },
-    { name: 'Factory Grounds', difficulty: 'hostile' },
-    { name: 'Southern Fields', difficulty: 'safe' },
-    { name: 'Residential South', difficulty: 'moderate' },
-    { name: 'Warehouse District', difficulty: 'dangerous' },
-    { name: 'The Dead Zone', difficulty: 'nightmare' },
+    { name: 'Outskirts West', difficulty: 'nightmare', region: Region.FOREST },
+    { name: 'Outskirts East', difficulty: 'moderate', region: Region.FOREST },
+    { name: 'Industrial Zone', difficulty: 'dangerous', region: Region.DOWNTOWN },
+    { name: 'Suburban West', difficulty: 'moderate', region: Region.FOREST },
+    { name: 'Town Center', difficulty: 'dangerous', region: Region.DOWNTOWN },
+    { name: 'Factory Grounds', difficulty: 'hostile', region: Region.DOWNTOWN },
+    { name: 'Southern Fields', difficulty: 'safe', region: Region.SWAMP },
+    { name: 'Residential South', difficulty: 'moderate', region: Region.FOREST },
+    { name: 'Warehouse District', difficulty: 'dangerous', region: Region.DOWNTOWN },
+    { name: 'The Dead Zone', difficulty: 'nightmare', region: Region.SWAMP },
   ],
 
-  // Room size range
-  roomSize: {
-    min: 60,
-    max: 97,
+  // World layout — where each chunk sits on the world map, and how big it is. Layout only: none of
+  // this changes what is inside a chunk, and nothing at runtime reads it except through
+  // `globalPosistion` (the world map) and the connection doors it decides.
+  //
+  // Coordinates are WORLD TILES, origin top-left, y down — the same space as `globalPosistion`. The
+  // world map crops to the chunks' bounding box, so the origin itself never shows.
+  //
+  // Redesigning the world is an edit here and nothing else: move a region's `center`, give it more
+  // `radius` or bigger `chunkSize`, retag rooms into it, or draw a barrier between two regions.
+  // Anything that cannot be satisfied (a region too small for its chunks, a barrier that walls a
+  // region off completely) throws and names what to change.
+  world: {
+    // A region is a group of chunks that sit close together. Its chunks start at random spots
+    // within `radius` of `center` and are then pulled in toward `center` until they pack — so the
+    // radius is room to start in, not the size of the cluster, which is set by how many chunks it
+    // holds and how big they roll. `chunkSize` is that w/h range, and is what makes a region read
+    // as big or small on the map. Keep a region's disc on its own side of every barrier.
+    regions: {
+      [Region.FOREST]: { name: 'Forest', center: { x: 135, y: 105 }, radius: 130, chunkSize: { min: 72, max: 86 } },
+      [Region.DOWNTOWN]: { name: 'Downtown', center: { x: 268, y: 110 }, radius: 150, chunkSize: { min: 90, max: 104 } },
+      [Region.SWAMP]: { name: 'Swamp', center: { x: 200, y: 258 }, radius: 90, chunkSize: { min: 60, max: 66 } },
+    },
+
+    // A barrier is a polyline band of world space, `width` tiles across, that no chunk may sit in
+    // and no connection may cross — so the two sides only meet by going around it, through some
+    // other region. Purely layout: nothing is drawn in it yet, it reads as open ground on the map.
+    barriers: [
+      // Forest and Downtown face each other across it; the way between them is south, via the Swamp.
+      { name: 'Ridge Mountains', width: 20, points: [{ x: 197, y: -10 }, { x: 200, y: 95 }, { x: 196, y: 190 }] },
+    ],
+
+    // Empty tiles kept between two chunks' footprints — the WHOLE footprint, grass margin included.
+    // At least 1, or two chunks touch on the map. The inter-region gap is what makes regions read
+    // as separate groups rather than one sprawl.
+    intraRegionGap: 3,
+    interRegionGap: 24,
+
+    // Starting spots sampled per chunk before its region is declared too crowded to fit it.
+    placementAttempts: 1500,
+
+    // Fewest connection doors a chunk's north arc must hold; sizes below it are re-rolled. At
+    // least 2, so a chunk on the spanning tree can always link onward.
+    minDoorCapacity: 2,
   },
 
-  // Scatter placement — rooms are scattered like towns on a map
-  scatter: {
-    worldRadius: 100,
-    minDistance: 20,
-    maxOverlap: 12,
-    jitter: 16,
+  // World biome — terrain that spans the whole world rather than one chunk: lakes, rivers that run
+  // into them, and forests. Planned once from the seed (`planBiome`) and then QUERIED per world tile,
+  // so a chunk and the world map ask the same question about the same tile and get the same answer.
+  //
+  // Where a feature overlaps a chunk, the chunk takes the tiles that fall in its footprint — water
+  // into `ground-overlay`, trees onto `objects` — margin included, so the view past the wall carries
+  // the world on. Everywhere else it is only ever pixels on the world map (`gen-minimap.mjs`, which
+  // replays this plan), the ground the player can see but never reach. Purely additive scaffolding:
+  // a new feature kind is a block here plus one branch in `biomeCellAt`.
+  biome: {
+    // World tiles of terrain drawn past the outermost chunks, so the map has a rim of land instead
+    // of stopping at the last chunk's grass.
+    margin: 16,
+    // Ground outside the chunks' rings — the world-map gaps AND each chunk's grass margin, so the two
+    // meet without a seam — is grass with these patches over it, sampled in world coordinates. Same
+    // shape as `groundOverlay.patches`, but sparser: a chunk's patches go through clean-up passes
+    // that erase much of what it paints, and these are used raw. Water is left out on purpose — out
+    // here it comes from lakes and rivers.
+    gapPatches: [
+      { material: Material.DIRT, frequency: 0.05, threshold: 0.3, noiseOffset: 4100 },
+      { material: Material.GRAVEL, frequency: 0.07, threshold: 0.25, noiseOffset: 4700 },
+    ],
+
+    // A lake is a noisy disc. `shapeNoise` is how far its radius wanders (0 = a circle). Lake centres
+    // keep out of every chunk's wall ring by `ringClearance` tiles, so a lake can lap into a chunk's
+    // margin or edge but never drown one.
+    lakes: { count: 3, radius: { min: 10, max: 18 }, shapeNoise: 0.45, ringClearance: 4, attempts: 400 },
+
+    // A river is a meandering band from a point on the world's rim into a lake — every river ends in
+    // one, round-robin over `lakes`. `meander` is the sideways wander in tiles. Where it crosses a
+    // chunk it is real water, so `fordWidth`-wide fords are cut until the chunk's floor is one piece.
+    rivers: { count: 2, width: { min: 3, max: 4 }, meander: 18, segments: 32, fordWidth: 4 },
+
+    // A forest is a blob: a disc whose edge is pushed in and out by noise, `edgeNoise` of its radius
+    // either way, which makes it concave as often as convex. One is centred on each `anchors` region
+    // (jittered), plus `extra` anywhere in the world.
+    //
+    // Objects sit at most one per 3×4 tile block (`OBJECT_BLOCK`), at a hashed spot that always
+    // leaves a free tile between two, and only on the ground their kind allows (`BiomeObject`): a
+    // live tree on a FULL grass tile inside a forest, at `treeChance`; a dead trunk on a FULL dirt
+    // tile, at `deadTrunkChance` — higher inside a forest than out. Never on gravel, water or an edge.
+    forests: {
+      anchors: [Region.FOREST],
+      extra: 2,
+      radius: { min: 35, max: 70 },
+      edgeNoise: 0.6,
+      noiseFrequency: 0.045,
+      treeChance: 0.55,
+      deadTrunkChance: { forest: 0.4, elsewhere: 0.08 },
+    },
   },
 
   // Seed for reproducibility. Set to a number for byte-identical reruns;
@@ -572,7 +668,10 @@ const CONFIG = {
   connections: {
     doorType: 'industrial_door',
     requiresKey: 'doorKey',
-    maxConnectionDist: 55,
+    // An extra (loop) link, on top of the spanning tree, is considered only between chunks whose
+    // footprints are at most this many empty tiles apart — so loops close within a region, and a
+    // second road between two regions never appears.
+    maxLoopGap: 10,
     // Columns kept between two doors on the same arc, so a room with three links reads as three
     // gates rather than as one long hole. A PREFERENCE — relaxed when the arc is too short for it,
     // since losing a connection is worse than crowding one.
@@ -782,7 +881,6 @@ function loadObjectSheets() {
 }
 
 const rngSeed = CONFIG.seed ?? Math.floor(Math.random() * 0xFFFFFFFF);
-console.log(`Using seed: ${rngSeed}`);
 const rng = createRng(rngSeed);
 
 function randInt(min, max) {
@@ -867,139 +965,604 @@ function groundNoise(x, y, frequency, offset) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Scatter placement — position rooms like towns on a map
+// World layout — chunk sizes, positions and links (`CONFIG.world`)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function scatterRoomPositions(rooms) {
-  const { worldRadius, minDistance, jitter } = CONFIG.scatter;
-  const { min: sizeMin, max: sizeMax } = CONFIG.roomSize;
+/**
+ * What the layout needs to know about a `w`×`h` chunk, which its size alone decides: the wall ring
+ * and the grass shell are built from map-local noise and nothing else, so this builds them exactly
+ * as `generateRoom` will and reads off
+ *
+ * - `doorCapacity` — how many connection doors its north arc can always hold. A placed door rules
+ *   out its own cell and every cell within `minDoorGap - 1` of it on that row, so per row at least
+ *   `ceil(n / (2·gap - 1))` doors fit however `placeConnectionDoor` chooses them: a guarantee, not
+ *   an estimate.
+ * - `rows` / `rowAt` — the footprint, i.e. the non-empty `ground-base` cells: per row, the span
+ *   `{ y, l, r }` from its first filled cell to its last (`rowAt` is the same, indexed by local y).
+ *   A span is a superset of its row, so keeping spans apart keeps the real grass apart too.
+ */
+const chunkShapeCache = new Map();
+function chunkShape(w, h) {
+  const key = `${w}x${h}`;
+  if (chunkShapeCache.has(key)) return chunkShapeCache.get(key);
+  const baseLayer = createLayer(w, h, 0);
+  const structureLayer = createLayer(w, h, 0);
+  generateBaseAndPerimeter(baseLayer, structureLayer, w, h);
 
-  const placed = [];
+  const cells = doorwayRingCells(structureLayer, computeInterior(structureLayer, w, h), w, h);
+  const perRow = new Map();
+  for (const { y } of cells) perRow.set(y, (perRow.get(y) || 0) + 1);
+  const blockedPerDoor = 2 * CONFIG.connections.minDoorGap - 1;
+  let doorCapacity = 0;
+  for (const n of perRow.values()) doorCapacity += Math.ceil(n / blockedPerDoor);
 
-  // Place first room near center
-  placed.push({
-    cx: randInt(-jitter, jitter),
-    cy: randInt(-jitter, jitter),
-    w: randInt(sizeMin, sizeMax),
-    h: randInt(sizeMin, sizeMax),
-  });
-
-  // Place remaining rooms using rejection sampling
-  for (let i = 1; i < rooms.length; i++) {
-    let bestPos = null;
-    let bestScore = -Infinity;
-
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const angle = rng() * Math.PI * 2;
-      const dist = randFloat(minDistance, worldRadius);
-      const cx = Math.round(Math.cos(angle) * dist + randFloat(-jitter, jitter));
-      const cy = Math.round(Math.sin(angle) * dist + randFloat(-jitter, jitter));
-      const w = randInt(sizeMin, sizeMax);
-      const h = randInt(sizeMin, sizeMax);
-
-      let tooClose = false;
-      let minSep = Infinity;
-      for (const p of placed) {
-        const ddx = Math.abs(cx - p.cx);
-        const ddy = Math.abs(cy - p.cy);
-        const sep = Math.sqrt(ddx * ddx + ddy * ddy);
-        const minAllowed = (w + p.w) / 2 * 0.4;
-        if (sep < minAllowed) { tooClose = true; break; }
-        minSep = Math.min(minSep, sep);
-      }
-      if (tooClose) continue;
-
-      // Prefer positions that are close but not overlapping too much
-      const idealDist = minDistance + (sizeMin + sizeMax) / 2 * 0.5;
-      const score = -Math.abs(minSep - idealDist);
-
-      if (score > bestScore) {
-        bestScore = score;
-        bestPos = { cx, cy, w, h };
-      }
+  const rows = [];
+  const rowAt = new Array(h).fill(null);
+  for (let y = 0; y < h; y++) {
+    let l = -1;
+    let r = -1;
+    for (let x = 0; x < w; x++) {
+      if (baseLayer[idx(x, y, w)] === 0) continue;
+      if (l < 0) l = x;
+      r = x;
     }
-
-    if (bestPos) {
-      placed.push(bestPos);
-    } else {
-      const angle = rng() * Math.PI * 2;
-      const dist = worldRadius * 0.7;
-      placed.push({
-        cx: Math.round(Math.cos(angle) * dist),
-        cy: Math.round(Math.sin(angle) * dist),
-        w: randInt(sizeMin, sizeMax),
-        h: randInt(sizeMin, sizeMax),
-      });
-    }
+    if (l < 0) continue;
+    rowAt[y] = { y, l, r };
+    rows.push(rowAt[y]);
   }
 
-  // Normalize positions so the top-left of the world is near (0,0)
-  let minX = Infinity, minY = Infinity;
-  for (const p of placed) {
-    minX = Math.min(minX, p.cx - Math.ceil(p.w / 2));
-    minY = Math.min(minY, p.cy - Math.ceil(p.h / 2));
+  const shape = { doorCapacity, rows, rowAt };
+  chunkShapeCache.set(key, shape);
+  return shape;
+}
+
+/** Rolls tried for a size before a region's `chunkSize` range is declared unusable. */
+const SIZE_ROLL_LIMIT = 200;
+
+/** A size in `range` whose north arc holds at least `CONFIG.world.minDoorCapacity` doors. */
+function rollRoomSize(range, regionName) {
+  for (let roll = 0; roll < SIZE_ROLL_LIMIT; roll++) {
+    const w = randInt(range.min, range.max);
+    const h = randInt(range.min, range.max);
+    if (chunkShape(w, h).doorCapacity >= CONFIG.world.minDoorCapacity) return { w, h };
+  }
+  throw new Error(`region ${regionName}: no chunkSize in ${range.min}..${range.max} fits `
+    + `${CONFIG.world.minDoorCapacity} doors on its north arc — widen or raise the range`);
+}
+
+/**
+ * Whether two placed chunks' footprints keep at least `gap` empty tiles between them. Measured as
+ * Chebyshev distance, so diagonal contact counts as touching. Only rows within `gap` of each other
+ * can be too close, which keeps this cheap enough to run per placement candidate.
+ */
+function footprintsApart(a, b, gap) {
+  // The bounding boxes alone already far enough apart: the common case, and free.
+  const boxDx = Math.max(b.gx - (a.gx + a.w - 1), a.gx - (b.gx + b.w - 1));
+  const boxDy = Math.max(b.gy - (a.gy + a.h - 1), a.gy - (b.gy + b.h - 1));
+  if (Math.max(boxDx, boxDy) - 1 >= gap) return true;
+
+  for (const ra of a.shape.rows) {
+    const ya = a.gy + ra.y;
+    for (let yb = ya - gap; yb <= ya + gap; yb++) {
+      const rb = b.shape.rowAt[yb - b.gy];
+      if (!rb) continue;
+      const dx = Math.max(0, b.gx + rb.l - (a.gx + ra.r), a.gx + ra.l - (b.gx + rb.r));
+      if (dx <= gap) return false;
+    }
+  }
+  return true;
+}
+
+/** Empty tiles between two placed chunks' footprints, by the same measure; negative is overlap. */
+function footprintGap(a, b) {
+  let best = Infinity;
+  for (const ra of a.shape.rows) {
+    const ya = a.gy + ra.y;
+    for (const rb of b.shape.rows) {
+      const dy = Math.abs(b.gy + rb.y - ya);
+      if (dy >= best) continue;
+      const dx = Math.max(0, b.gx + rb.l - (a.gx + ra.r), a.gx + ra.l - (b.gx + rb.r));
+      best = Math.min(best, Math.max(dx, dy));
+    }
+  }
+  return best - 1;
+}
+
+function pointSegmentDistance(p, a, b) {
+  const abx = b.x - a.x;
+  const aby = b.y - a.y;
+  const lengthSq = abx * abx + aby * aby;
+  const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * abx + (p.y - a.y) * aby) / lengthSq));
+  return Math.hypot(p.x - (a.x + abx * t), p.y - (a.y + aby * t));
+}
+
+/** Shortest distance between segments p1–p2 and q1–q2: zero when they cross. */
+function segmentDistance(p1, p2, q1, q2) {
+  const side = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+  const crosses = side(p1, p2, q1) * side(p1, p2, q2) < 0 && side(q1, q2, p1) * side(q1, q2, p2) < 0;
+  if (crosses) return 0;
+  return Math.min(
+    pointSegmentDistance(p1, q1, q2), pointSegmentDistance(p2, q1, q2),
+    pointSegmentDistance(q1, p1, p2), pointSegmentDistance(q2, p1, p2));
+}
+
+/** Closest approach of segment p1–p2 to a barrier's centreline. */
+function distanceToBarrier(p1, p2, barrier) {
+  let distance = Infinity;
+  for (let i = 1; i < barrier.points.length; i++) {
+    distance = Math.min(distance, segmentDistance(p1, p2, barrier.points[i - 1], barrier.points[i]));
+  }
+  return distance;
+}
+
+/**
+ * Whether a straight link between two world points passes through any barrier's band. A link is
+ * judged as the line between the two chunks' centres — the line the world map implies — so a link
+ * may round a barrier's end but never cut through it. Exported for `verify-maps.mjs`, which holds
+ * the generated door graph to the same rule.
+ */
+export function linkCrossesBarrier(a, b, barriers = CONFIG.world.barriers) {
+  return barriers.some((barrier) => distanceToBarrier(a, b, barrier) < barrier.width / 2);
+}
+
+/**
+ * Whether any of a placed chunk's footprint reaches into a barrier's band. Spans are tested by
+ * their cell centres with a tile of clearance, so no cell's square — even its corner — reaches in.
+ */
+function footprintInBarrier(chunk, barriers) {
+  return barriers.some((barrier) => chunk.shape.rows.some(({ y, l, r }) => {
+    const cy = chunk.gy + y + 0.5;
+    const span = distanceToBarrier({ x: chunk.gx + l + 0.5, y: cy }, { x: chunk.gx + r + 0.5, y: cy }, barrier);
+    return span < barrier.width / 2 + 1;
+  }));
+}
+
+/** The 8 one-tile steps a chunk can take while compacting. */
+const COMPACTION_STEPS = [
+  { dx: -1, dy: -1 }, { dx: 0, dy: -1 }, { dx: 1, dy: -1 },
+  { dx: -1, dy: 0 }, { dx: 1, dy: 0 },
+  { dx: -1, dy: 1 }, { dx: 0, dy: 1 }, { dx: 1, dy: 1 },
+];
+
+/**
+ * Steps every chunk one tile at a time toward its region's centre, all of them in turn, until none
+ * can get closer without breaking `isValid`. Each move strictly shrinks one distance, so it ends.
+ */
+function compactTowardRegions(placed, distanceToCentreSq, isValid) {
+  for (let moved = true; moved;) {
+    moved = false;
+    for (const chunk of placed) {
+      const from = { gx: chunk.gx, gy: chunk.gy };
+      let best = { ...from, distanceSq: distanceToCentreSq(chunk) };
+      for (const { dx, dy } of COMPACTION_STEPS) {
+        chunk.gx = from.gx + dx;
+        chunk.gy = from.gy + dy;
+        const d = distanceToCentreSq(chunk);
+        if (d < best.distanceSq && isValid(chunk, placed)) best = { gx: chunk.gx, gy: chunk.gy, distanceSq: d };
+      }
+      chunk.gx = best.gx;
+      chunk.gy = best.gy;
+      if (best.gx !== from.gx || best.gy !== from.gy) moved = true;
+    }
+  }
+}
+
+/**
+ * Lays the chunks out on the world map (`CONFIG.world`), in two stages per chunk.
+ *
+ * 1. **Sample.** In `CONFIG.rooms` order, each chunk rolls a size from its region's `chunkSize` and
+ *    takes the first valid spot sampled from the region's disc whose straight line back to the
+ *    region's centre crosses no barrier — so a chunk never starts on the wrong side of one.
+ * 2. **Compact.** Then every chunk placed so far is pulled in toward its region's centre
+ *    (`compactTowardRegions`), so the next one samples into open space rather than around
+ *    scattered starting spots. Placing each chunk at the best spot as it came would put the first
+ *    dead centre and ring the rest around it, a cluster three chunks wide; pulling them in
+ *    together lets them meet in the middle instead. No `rng()` here, so it stays deterministic.
+ *
+ * Valid, at both stages, means the WHOLE footprint, grass margin included, keeps `intraRegionGap`
+ * empty tiles from every chunk of its own region and `interRegionGap` from every other, and stays
+ * out of every barrier's band. Those are hard rules: nothing is ever placed or moved unchecked, and
+ * a chunk with no valid starting spot throws rather than landing somewhere arbitrary.
+ */
+function scatterRoomPositions(rooms) {
+  const { regions, barriers, intraRegionGap, interRegionGap, placementAttempts } = CONFIG.world;
+  const placed = [];
+  const distanceSq = (chunk, center) => (chunk.gx + chunk.w / 2 - center.x) ** 2 + (chunk.gy + chunk.h / 2 - center.y) ** 2;
+  const isValid = (chunk, others) => others.every((p) => p === chunk || footprintsApart(chunk, p,
+    p.region === chunk.region ? intraRegionGap : interRegionGap)) && !footprintInBarrier(chunk, barriers);
+
+  for (const [i, room] of rooms.entries()) {
+    const region = regions[room.region];
+    if (!region) throw new Error(`rooms[${i}] (${room.name}): unknown region "${room.region}"`);
+    const { w, h } = rollRoomSize(region.chunkSize, region.name);
+    const chunk = { region: room.region, gx: 0, gy: 0, w, h, shape: chunkShape(w, h) };
+
+    let found = false;
+    for (let attempt = 0; attempt < placementAttempts && !found; attempt++) {
+      // Uniform over the disc: the square root keeps samples from bunching at the centre.
+      const angle = rng() * Math.PI * 2;
+      const radius = region.radius * Math.sqrt(rng());
+      const centre = { x: region.center.x + Math.cos(angle) * radius, y: region.center.y + Math.sin(angle) * radius };
+      chunk.gx = Math.round(centre.x - w / 2);
+      chunk.gy = Math.round(centre.y - h / 2);
+      found = !linkCrossesBarrier(centre, region.center, barriers) && isValid(chunk, placed);
+    }
+    if (!found) {
+      throw new Error(`rooms[${i}] (${room.name}): no spot in region ${region.name} keeps its gaps — `
+        + 'raise the region\'s radius, shrink its chunkSize, or move it away from its neighbours');
+    }
+    placed.push(chunk);
+    compactTowardRegions(placed, (c) => distanceSq(c, regions[c.region].center), isValid);
+  }
+
+  // A region's disc reaching deep into a neighbour's can start a chunk on the far side of it, where
+  // compaction strands it among the wrong cluster. Cheap to detect, and only the config can fix it.
+  for (const [i, chunk] of placed.entries()) {
+    const own = distanceSq(chunk, regions[chunk.region].center);
+    const nearer = Object.entries(regions).find(([id, r]) => id !== chunk.region && distanceSq(chunk, r.center) < own);
+    if (nearer) {
+      throw new Error(`rooms[${i}] (${rooms[i].name}) ended up nearer ${nearer[1].name} than its own region `
+        + `${regions[chunk.region].name} — shrink ${regions[chunk.region].name}'s radius or move the two apart`);
+    }
   }
 
   return placed.map((p, i) => ({
     ...rooms[i],
     width: p.w,
     height: p.h,
-    globalX: p.cx - Math.ceil(p.w / 2) - minX,
-    globalY: p.cy - Math.ceil(p.h / 2) - minY,
-    centerX: p.cx - minX,
-    centerY: p.cy - minY,
+    globalX: p.gx,
+    globalY: p.gy,
+    centerX: p.gx + p.w / 2,
+    centerY: p.gy + p.h / 2,
+    footprint: p,
   }));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Find connections — connect nearby rooms with doors (MST + extra loops)
+// Find connections — connect nearby rooms with doors (spanning tree + extra loops)
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Links the chunks with doors. First a spanning tree, grown from chunk 0 by always adding the
+ * outside chunk with the smallest footprint gap to one already in — so every chunk is reachable,
+ * links stay inside a region wherever they can, and the one link joining two regions is their
+ * closest pair. Then a few loops, only between chunks at most `maxLoopGap` apart.
+ *
+ * No link is ever drawn through a barrier (`linkCrossesBarrier`), which is what makes its two sides
+ * meet only by going around. And no chunk gets more links than its `doorCapacity`: a link one side
+ * can't place would be a one-way door, or for a tree edge a chunk cut off entirely.
+ */
 function findConnections(placedRooms) {
-  const { maxConnectionDist } = CONFIG.connections;
+  const { maxLoopGap } = CONFIG.connections;
+  const count = placedRooms.length;
   const connections = [];
+  const degree = new Array(count).fill(0);
+  const hasRoom = (i) => degree[i] < placedRooms[i].footprint.shape.doorCapacity;
+  const link = (a, b) => {
+    connections.push([a, b]);
+    degree[a]++;
+    degree[b]++;
+  };
+
+  const centre = (i) => ({ x: placedRooms[i].centerX, y: placedRooms[i].centerY });
+  const gap = placedRooms.map((a) => placedRooms.map((b) => (a === b ? 0 : footprintGap(a.footprint, b.footprint))));
+  const open = placedRooms.map((_, a) => placedRooms.map((_, b) => !linkCrossesBarrier(centre(a), centre(b))));
 
   const connected = new Set([0]);
   const remaining = new Set(placedRooms.map((_, i) => i).slice(1));
 
   while (remaining.size > 0) {
-    let bestDist = Infinity;
+    let bestGap = Infinity;
     let bestFrom = -1, bestTo = -1;
 
     for (const from of connected) {
+      if (!hasRoom(from)) continue;
       for (const to of remaining) {
-        const dx = placedRooms[from].centerX - placedRooms[to].centerX;
-        const dy = placedRooms[from].centerY - placedRooms[to].centerY;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < bestDist) {
-          bestDist = dist;
+        if (open[from][to] && gap[from][to] < bestGap) {
+          bestGap = gap[from][to];
           bestFrom = from;
           bestTo = to;
         }
       }
     }
 
-    if (bestTo >= 0) {
-      connections.push([bestFrom, bestTo]);
-      connected.add(bestTo);
-      remaining.delete(bestTo);
+    if (bestTo < 0) {
+      const cutOff = [...remaining].map((i) => placedRooms[i].name).join(', ');
+      throw new Error(`findConnections: ${cutOff} can't be reached — every route in is blocked by a `
+        + 'barrier or a chunk with no free door; shorten a barrier or move a region');
     }
+    link(bestFrom, bestTo);
+    connected.add(bestTo);
+    remaining.delete(bestTo);
   }
 
   // Add extra connections for loops
-  for (let i = 0; i < placedRooms.length; i++) {
-    for (let j = i + 1; j < placedRooms.length; j++) {
-      const dx = placedRooms[i].centerX - placedRooms[j].centerX;
-      const dy = placedRooms[i].centerY - placedRooms[j].centerY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < maxConnectionDist && rng() < 0.3) {
+  for (let i = 0; i < count; i++) {
+    for (let j = i + 1; j < count; j++) {
+      if (gap[i][j] <= maxLoopGap && rng() < 0.3 && open[i][j] && hasRoom(i) && hasRoom(j)) {
         const exists = connections.some(([a, b]) => (a === i && b === j) || (a === j && b === i));
-        if (!exists) connections.push([i, j]);
+        if (!exists) link(i, j);
       }
     }
   }
 
   return connections;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// World biome — lakes, rivers and forests that span chunks (`CONFIG.biome`)
+//
+// `planBiome` is the only part that draws from `rng()`: it fixes where each feature is. Everything
+// after it is a pure function of a world tile — `biomeCellAt` — built from noise and `cellHash`, so
+// the answer for a tile never depends on who asks or in what order. That is what lets a chunk take
+// exactly the slice of a lake that the world map draws around it, with no seam to reconcile.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** The tiles of `tiles/objects/static/trees.json`. A live tree is CANOPY directly above TRUNK. */
+const TREE = { CANOPY: 4301, TRUNK: 4302, DEAD_TRUNK: 4303 };
+
+/** What the ground at an object's foot is — the one thing that decides what may stand there. */
+const Footing = {
+  /** Plain grass: no overlay piece at all, not even a dirt or water edge. */
+  FULL_GRASS: 'full_grass',
+  /** The dirt sheet's CENTER tile: dirt on every side, no ragged edge. */
+  FULL_DIRT: 'full_dirt',
+  /** Gravel, water, any edge piece — nothing grows here. */
+  NONE: 'none',
+};
+
+/**
+ * The biome's object kinds. `cells` are the gids an object occupies as `dy` rows from its foot (0
+ * is the foot, -1 the cell above), and `footing` is the only ground it may stand on.
+ */
+const BiomeObject = {
+  TREE: { name: 'tree', footing: Footing.FULL_GRASS, cells: [{ dy: -1, gid: TREE.CANOPY }, { dy: 0, gid: TREE.TRUNK }] },
+  DEAD_TRUNK: { name: 'dead trunk', footing: Footing.FULL_DIRT, cells: [{ dy: 0, gid: TREE.DEAD_TRUNK }] },
+};
+
+/**
+ * Objects are placed at most one per block of this many tiles, at a hashed column and row inside
+ * it. The foot lands in the block's columns 0–1 and rows 2–3 (a tree's canopy one row up), so column
+ * 2 and row 0 are never an object's: any two keep a free tile between them in every direction,
+ * diagonals included. That ring is what keeps a forest walkable — see `placeBiomeObjects`.
+ */
+const OBJECT_BLOCK = { w: 3, h: 4 };
+
+/** A fixed pseudo-random value in [0, 1) for an integer tile and salt — `rng()` with no state. */
+function cellHash(x, y, salt) {
+  let h = Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ salt;
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/**
+ * Fixes every biome feature in world tiles, from the laid-out chunks. Returns the plan that
+ * `biomeCellAt` reads: the world `bounds` the terrain covers, and each lake, river and forest.
+ * Must run after `findConnections` and before any chunk is generated, in that order in every
+ * process that calls it — `gen-minimap.mjs` replays it through `planWorld` and gets the same plan
+ * only because the `rng()` stream is in the same state.
+ */
+function planBiome(placedRooms) {
+  const { margin, lakes: lakeCfg, rivers: riverCfg, forests: forestCfg } = CONFIG.biome;
+  const bounds = {
+    minX: Math.min(...placedRooms.map((r) => r.globalX)) - margin,
+    minY: Math.min(...placedRooms.map((r) => r.globalY)) - margin,
+    maxX: Math.max(...placedRooms.map((r) => r.globalX + r.width)) + margin,
+    maxY: Math.max(...placedRooms.map((r) => r.globalY + r.height)) + margin,
+  };
+  const ringRadius = (r) => Math.min(r.width, r.height) * CONFIG.perimeter.radiusShrink + CONFIG.perimeter.noiseAmplitude;
+  const anywhere = () => ({ x: randFloat(bounds.minX, bounds.maxX), y: randFloat(bounds.minY, bounds.maxY) });
+
+  const lakes = [];
+  for (let n = 0; n < lakeCfg.count; n++) {
+    const radius = randFloat(lakeCfg.radius.min, lakeCfg.radius.max);
+    for (let attempt = 0; attempt < lakeCfg.attempts; attempt++) {
+      const c = anywhere();
+      const clearOfRings = placedRooms.every((r) => Math.hypot(c.x - r.centerX, c.y - r.centerY) >= ringRadius(r) + lakeCfg.ringClearance);
+      const clearOfLakes = lakes.every((l) => Math.hypot(c.x - l.x, c.y - l.y) >= l.radius + radius + 4);
+      if (!clearOfRings || !clearOfLakes) continue;
+      lakes.push({ x: c.x, y: c.y, radius, noiseOffset: randFloat(0, 1000) });
+      break;
+    }
+  }
+  if (lakes.length < lakeCfg.count) console.warn(`  biome: only ${lakes.length}/${lakeCfg.count} lakes found room`);
+  if (riverCfg.count > 0 && lakes.length === 0) throw new Error('biome: rivers need a lake to run into, and none was placed');
+
+  // A river starts on the world's rim and runs to its lake's centre; the lake swallows the end. Its
+  // course is the straight line bent sideways by noise, pinned to zero at both ends.
+  const rivers = [];
+  for (let n = 0; n < riverCfg.count; n++) {
+    const lake = lakes[n % lakes.length];
+    const t = rng();
+    const side = randInt(0, 3);
+    const start = [
+      { x: bounds.minX + t * (bounds.maxX - bounds.minX), y: bounds.minY },
+      { x: bounds.maxX, y: bounds.minY + t * (bounds.maxY - bounds.minY) },
+      { x: bounds.minX + t * (bounds.maxX - bounds.minX), y: bounds.maxY },
+      { x: bounds.minX, y: bounds.minY + t * (bounds.maxY - bounds.minY) },
+    ][side];
+    const dx = lake.x - start.x;
+    const dy = lake.y - start.y;
+    const length = Math.hypot(dx, dy);
+    const noiseOffset = randFloat(0, 1000);
+    const points = [];
+    for (let i = 0; i <= riverCfg.segments; i++) {
+      const u = i / riverCfg.segments;
+      const bend = (noise(u * 4 + noiseOffset, noiseOffset) - 0.5) * 2 * riverCfg.meander * Math.sin(Math.PI * u);
+      points.push({ x: start.x + dx * u - (dy / length) * bend, y: start.y + dy * u + (dx / length) * bend });
+    }
+    rivers.push({ points, width: randInt(riverCfg.width.min, riverCfg.width.max), lake });
+  }
+
+  const forests = [];
+  const addForest = (centre) => forests.push({
+    x: centre.x,
+    y: centre.y,
+    radius: randFloat(forestCfg.radius.min, forestCfg.radius.max),
+    noiseOffset: randFloat(0, 1000),
+  });
+  for (const region of forestCfg.anchors) {
+    const { center } = CONFIG.world.regions[region];
+    addForest({ x: center.x + randFloat(-20, 20), y: center.y + randFloat(-20, 20) });
+  }
+  for (let n = 0; n < forestCfg.extra; n++) addForest(anywhere());
+
+  return { bounds, lakes, rivers, forests, treeSalt: Math.floor(rng() * 0x7fffffff) };
+}
+
+function isLakeWater(lake, x, y) {
+  const dx = x + 0.5 - lake.x;
+  const dy = y + 0.5 - lake.y;
+  const reach = lake.radius * (1 + CONFIG.biome.lakes.shapeNoise);
+  if (Math.abs(dx) > reach || Math.abs(dy) > reach) return false;
+  const angle = Math.atan2(dy, dx);
+  const wobble = noise(Math.cos(angle) * 2 + lake.noiseOffset, Math.sin(angle) * 2 + lake.noiseOffset) - 0.5;
+  return Math.hypot(dx, dy) < lake.radius * (1 + wobble * 2 * CONFIG.biome.lakes.shapeNoise);
+}
+
+function isRiverWater(river, x, y) {
+  const p = { x: x + 0.5, y: y + 0.5 };
+  for (let i = 1; i < river.points.length; i++) {
+    if (pointSegmentDistance(p, river.points[i - 1], river.points[i]) < river.width / 2) return true;
+  }
+  return false;
+}
+
+function isForest(forest, x, y) {
+  const { edgeNoise, noiseFrequency } = CONFIG.biome.forests;
+  const d = Math.hypot(x + 0.5 - forest.x, y + 0.5 - forest.y) / forest.radius;
+  if (d > 1 + edgeNoise) return false;
+  const edge = (noise(x * noiseFrequency + forest.noiseOffset, y * noiseFrequency + forest.noiseOffset) - 0.5) * 2 * edgeNoise;
+  return d < 1 + edge;
+}
+
+/** Whether world tile (x, y) is its block's one hashed object spot — a foot, if anything is there. */
+function isObjectSpot(biome, x, y) {
+  const bx = Math.floor(x / OBJECT_BLOCK.w);
+  const by = Math.floor(y / OBJECT_BLOCK.h);
+  return x === bx * OBJECT_BLOCK.w + (cellHash(bx, by, biome.treeSalt + 1) < 0.5 ? 0 : 1)
+    && y === by * OBJECT_BLOCK.h + (cellHash(bx, by, biome.treeSalt + 2) < 0.5 ? 2 : 3);
+}
+
+/**
+ * The biome object whose foot is at world tile (x, y), given the ground there, or null. The spot
+ * and the rolls are hashed from the tile, so they never change; `footing` is the caller's, because
+ * only the caller knows its ground — a chunk reads its own finished overlay, the world-map gaps
+ * read `gapFooting`. So the same spot may hold a tree in one and nothing in the other, and each is
+ * right for what it draws.
+ */
+function biomeObjectAt(biome, x, y, footing) {
+  if (footing === Footing.NONE || !isObjectSpot(biome, x, y)) return null;
+  const bx = Math.floor(x / OBJECT_BLOCK.w);
+  const by = Math.floor(y / OBJECT_BLOCK.h);
+  const { treeChance, deadTrunkChance } = CONFIG.biome.forests;
+  const inForest = biome.forests.some((f) => isForest(f, x, y));
+  if (footing === Footing.FULL_GRASS) {
+    return inForest && cellHash(bx, by, biome.treeSalt) < treeChance ? BiomeObject.TREE : null;
+  }
+  const chance = inForest ? deadTrunkChance.forest : deadTrunkChance.elsewhere;
+  return cellHash(bx, by, biome.treeSalt + 3) < chance ? BiomeObject.DEAD_TRUNK : null;
+}
+
+/** The ground of the world-map gaps at (x, y), as `biomeCellAt` paints it. */
+function gapFooting(biome, x, y) {
+  const groundAt = (gx, gy) => (isBiomeWater(biome, gx, gy) ? Material.WATER : gapPatchAt(gx, gy));
+  const here = groundAt(x, y);
+  if (here === null) return Footing.FULL_GRASS;
+  if (here !== Material.DIRT) return Footing.NONE;
+  // Full only with dirt on all eight sides — anything less would be an edge piece in a chunk.
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (groundAt(x + dx, y + dy) !== Material.DIRT) return Footing.NONE;
+    }
+  }
+  return Footing.FULL_DIRT;
+}
+
+/** The outside ground's dirt or gravel patch at (x, y), or null for grass. */
+function gapPatchAt(x, y) {
+  for (const p of CONFIG.biome.gapPatches) {
+    if (groundNoise(x, y, p.frequency, p.noiseOffset) < p.threshold) return p.material;
+  }
+  return null;
+}
+
+function isBiomeWater(biome, x, y) {
+  return biome.lakes.some((l) => isLakeWater(l, x, y)) || biome.rivers.some((r) => isRiverWater(r, x, y));
+}
+
+/**
+ * Everything the biome puts on one world tile of the gaps. `water` is a feature every chunk takes
+ * wherever it falls; `patch` is the outside ground's dirt or gravel, which a chunk takes only in its
+ * grass margin — inside the ring it paints its own; `object` is the gid of whatever biome object
+ * covers the tile, judged on the gaps' own ground (a chunk re-judges its own — `placeBiomeObjects`).
+ */
+function biomeCellAt(biome, x, y) {
+  const water = isBiomeWater(biome, x, y);
+  const patch = water ? null : gapPatchAt(x, y);
+  let object = 0;
+  for (const kind of Object.values(BiomeObject)) {
+    for (const { dy, gid } of kind.cells) {
+      // The object covering (x, y) with this cell has its foot `dy` rows below it.
+      const footY = y - dy;
+      if (!isObjectSpot(biome, x, footY)) continue;
+      if (biomeObjectAt(biome, x, footY, gapFooting(biome, x, footY)) !== kind) continue;
+      if (kind.cells.some((c) => isBiomeWater(biome, x, footY + c.dy))) continue;
+      object = gid;
+    }
+  }
+  return { water, patch, object };
+}
+
+/**
+ * The biome over its whole `bounds` as a map-shaped object — `width`, `height` and gid `layers` in
+ * world tiles, origin `bounds.minX/minY` — so `gen-minimap.mjs` colours it with the same per-tile
+ * pipeline it runs on every chunk. Overlay cells are each material's CENTER tile: at one pixel per
+ * tile an edge piece and a centre average to nearly the same colour, so the gaps skip edge-picking.
+ */
+export function biomeTerrain(biome) {
+  const { minX, minY, maxX, maxY } = biome.bounds;
+  const width = Math.ceil(maxX - minX);
+  const height = Math.ceil(maxY - minY);
+  const base = createLayer(width, height, GRASS_CENTER_GID);
+  const overlay = createLayer(width, height, 0);
+  const objects = createLayer(width, height, 0);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const cell = biomeCellAt(biome, minX + x, minY + y);
+      const i = idx(x, y, width);
+      if (cell.water) overlay[i] = gidFor(Material.WATER, Tile.CENTER);
+      else if (cell.patch) overlay[i] = gidFor(cell.patch, Tile.CENTER);
+      objects[i] = cell.object;
+    }
+  }
+  return {
+    x: minX,
+    y: minY,
+    width,
+    height,
+    layers: [
+      { name: LayerName.GROUND_BASE, data: base },
+      { name: LayerName.GROUND_OVERLAY, data: overlay },
+      { name: LayerName.OBJECTS, data: objects },
+    ],
+  };
+}
+
+/**
+ * The whole world plan — chunk layout, links, biome — memoised so one process plans it once.
+ * `main` builds every map from it; `gen-minimap.mjs` and `verify-maps.mjs` import it to draw and
+ * check the same world. Deterministic only while it is the FIRST thing to draw from `rng()`.
+ */
+let worldPlan = null;
+export function planWorld() {
+  if (worldPlan) return worldPlan;
+  const placedRooms = scatterRoomPositions(CONFIG.rooms);
+  const connections = findConnections(placedRooms);
+  const biome = planBiome(placedRooms);
+  worldPlan = { placedRooms, connections, biome };
+  return worldPlan;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2257,11 +2820,16 @@ function resolveOverlayGids(materials, overlayLayer, width, height) {
 }
 
 /**
- * Full Layer 2 build: paint blobs and paths, clean up, resolve to GIDs.
+ * Full Layer 2 build: paint blobs and paths, stamp the biome's water, clean up, ford, resolve to
+ * GIDs.
  *
- * `spine` points are returned so the spawn point can be dropped on a path.
+ * `biomeGround` is the world biome's material per cell, or null (see `biomeCellAt`): a lake or a
+ * river anywhere, the outside ground's patches in the margin. It is stamped over the chunk's own
+ * paint and BEFORE the clean-up, so a river is roughened, rounded and given edge tiles exactly like
+ * a patch is; water is then forded AFTER the clean-up, because the majority filter could otherwise
+ * fill a ford back in.
  */
-function generateGroundOverlay(overlayLayer, width, height, interior) {
+function generateGroundOverlay(overlayLayer, width, height, interior, biomeGround) {
   const { minFeatureSize, materialGap } = CONFIG.groundOverlay;
   const materials = new Array(width * height).fill(null);
 
@@ -2282,6 +2850,10 @@ function generateGroundOverlay(overlayLayer, width, height, interior) {
     const ex = mcx + randInt(-spanX, spanX);
     const ey = mcy + randInt(-spanY, spanY);
     paintPath(materials, width, height, interior, material, pathWidth, sx, sy, ex, ey);
+  }
+
+  for (let i = 0; i < materials.length; i++) {
+    if (biomeGround[i]) materials[i] = biomeGround[i];
   }
 
   // Cleanup. Order matters: roughen the outlines first so the rounding passes have
@@ -2310,12 +2882,112 @@ function generateGroundOverlay(overlayLayer, width, height, interior) {
     if (s === 0 && t === 0) break;
   }
 
-  // Both passes can strand fragments below the size floor.
+  const fords = fordAcrossWater(materials, width, height, interior, CONFIG.biome.rivers.fordWidth);
+
+  // Both passes can strand fragments below the size floor — and so can a ford.
   erased += eraseUndersizedBlobs(materials, width, height, minFeatureSize);
   thinned += enforceMinThickness(materials, width, height, CONFIG.groundOverlay.minThickness);
 
   const stats = resolveOverlayGids(materials, overlayLayer, width, height);
-  return { ...stats, erased, separated, thinned };
+  return { ...stats, erased, separated, thinned, fords };
+}
+
+/** Land pockets smaller than this are left cut off — `markUnreachableOccupied` seals them. */
+const FORD_MIN_POCKET = 24;
+
+/**
+ * Cuts fords through the interior's water until its floor is one piece. Water is solid, so a river
+ * across a chunk leaves land on both sides with no way over, and a door or a container on the far
+ * bank would be unreachable from the spawn.
+ *
+ * Each round finds, from the land the spawn region is on (the free cell nearest the centre — the
+ * same seed `markUnreachableOccupied` uses), the route to another pocket of at least
+ * `FORD_MIN_POCKET` cells that crosses the FEWEST water cells, and clears a `fordWidth` square
+ * around every water cell on it. A ford can join several pockets at once, so rounds are recounted
+ * rather than planned. Works on the material grid, before GIDs, so the banks get edge tiles.
+ */
+function fordAcrossWater(materials, width, height, interior, fordWidth) {
+  const count = width * height;
+  const isLand = (i) => interior.mask[i] === 1 && materials[i] !== Material.WATER;
+  let fords = 0;
+
+  for (;;) {
+    // Label land pockets, 4-connected, and size them.
+    const pocket = new Int32Array(count).fill(-1);
+    const sizes = [];
+    for (let i = 0; i < count; i++) {
+      if (!isLand(i) || pocket[i] >= 0) continue;
+      const id = sizes.length;
+      const queue = [i];
+      pocket[i] = id;
+      for (let qi = 0; qi < queue.length; qi++) {
+        const x = queue[qi] % width;
+        const y = (queue[qi] - x) / width;
+        for (const { dx, dy } of CARDINAL_OFFSETS) {
+          if (!inBounds(x + dx, y + dy, width, height)) continue;
+          const ni = idx(x + dx, y + dy, width);
+          if (pocket[ni] < 0 && isLand(ni)) { pocket[ni] = id; queue.push(ni); }
+        }
+      }
+      sizes.push(queue.length);
+    }
+
+    let start = -1;
+    let bestDist = Infinity;
+    for (let i = 0; i < count; i++) {
+      if (!isLand(i)) continue;
+      const x = i % width;
+      const d = (x - width / 2) ** 2 + ((i - x) / width - height / 2) ** 2;
+      if (d < bestDist) { bestDist = d; start = i; }
+    }
+    if (start < 0) return fords;
+    const home = pocket[start];
+    if (!sizes.some((size, id) => id !== home && size >= FORD_MIN_POCKET)) return fords;
+
+    // Fewest-water route: a bucketed Dijkstra where entering water costs 1 and land costs 0.
+    const cost = new Int32Array(count).fill(-1);
+    const prev = new Int32Array(count).fill(-1);
+    const buckets = [[]];
+    for (let i = 0; i < count; i++) {
+      if (pocket[i] === home) { cost[i] = 0; buckets[0].push(i); }
+    }
+    let goal = -1;
+    for (let c = 0; c < buckets.length && goal < 0; c++) {
+      for (let bi = 0; bi < buckets[c].length && goal < 0; bi++) {
+        const i = buckets[c][bi];
+        if (cost[i] !== c) continue;
+        if (pocket[i] >= 0 && pocket[i] !== home && sizes[pocket[i]] >= FORD_MIN_POCKET) { goal = i; break; }
+        const x = i % width;
+        const y = (i - x) / width;
+        for (const { dx, dy } of CARDINAL_OFFSETS) {
+          if (!inBounds(x + dx, y + dy, width, height)) continue;
+          const ni = idx(x + dx, y + dy, width);
+          if (!interior.mask[ni]) continue;
+          const nc = c + (materials[ni] === Material.WATER ? 1 : 0);
+          if (cost[ni] >= 0 && cost[ni] <= nc) continue;
+          cost[ni] = nc;
+          prev[ni] = i;
+          (buckets[nc] ??= []).push(ni);
+        }
+      }
+    }
+    if (goal < 0) return fords;
+
+    const low = -Math.floor((fordWidth - 1) / 2);
+    for (let i = goal; i >= 0 && pocket[i] !== home; i = prev[i]) {
+      if (materials[i] !== Material.WATER) continue;
+      const x = i % width;
+      const y = (i - x) / width;
+      for (let oy = low; oy < low + fordWidth; oy++) {
+        for (let ox = low; ox < low + fordWidth; ox++) {
+          if (!inBounds(x + ox, y + oy, width, height)) continue;
+          const ni = idx(x + ox, y + oy, width);
+          if (interior.mask[ni] && materials[ni] === Material.WATER) materials[ni] = null;
+        }
+      }
+    }
+    fords++;
+  }
 }
 
 /**
@@ -3631,7 +4303,7 @@ function generateInteriorRoom(spec, budget) {
 // Main generation
 // ─────────────────────────────────────────────────────────────────────────────
 
-function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget) {
+function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome) {
   const { width, height, difficulty, name, globalX, globalY } = roomConfig;
   const mapId = overworldMapId(roomIdx);
 
@@ -3653,10 +4325,26 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   const interior = computeInterior(structureLayer, width, height);
 
   // 2. Layer 2 — dirt / gravel / water blobs and paths.
-  const overlay = generateGroundOverlay(overlayLayer, width, height, interior);
+  // The world biome's ground, where it falls in this chunk's footprint: lakes and rivers anywhere,
+  // the outside ground's dirt and gravel in the grass margin only — so the view past the wall
+  // continues the world, and the world map shows no ring of bare grass around a chunk. Never where
+  // `ground-base` is empty.
+  const biomeGround = new Array(width * height).fill(null);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (baseLayer[i] === 0) continue;
+      const cell = biomeCellAt(biome, globalX + x, globalY + y);
+      if (cell.water) biomeGround[i] = Material.WATER;
+      else if (!interior.mask[i] && structureLayer[i] === 0) biomeGround[i] = cell.patch;
+    }
+  }
+
+  const overlay = generateGroundOverlay(overlayLayer, width, height, interior, biomeGround);
   console.log(`  ${mapId}: overlay — ${overlay.cells} cells, ${overlay.erased} erased (undersized), `
     + `${overlay.separated} erased (material gap), ${overlay.thinned} erased (too thin), `
-    + `${overlay.hardEdge} single-side fallback, ${overlay.ambiguousDiagonals} ambiguous diagonals`);
+    + `${overlay.hardEdge} single-side fallback, ${overlay.ambiguousDiagonals} ambiguous diagonals, `
+    + `${overlay.fords} fords`);
 
   // Walls are occupied ground for placement purposes.
   for (let i = 0; i < width * height; i++) {
@@ -3684,7 +4372,9 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     const ok = placeConnectionDoor(interactables, structureLayer, overlayLayer, width, height,
       roomConfig, neighbor, destId, mapId, idCounter, doorArc, placedDoors);
     if (!ok) {
-      console.warn(`  ${mapId}: no usable north-arc wall run left for the link to ${destId} — connection dropped`);
+      // `findConnections` caps every chunk at its `doorCapacity`, so this is a bug, not bad luck —
+      // and the neighbour may already have placed its half, which would ship as a one-way door.
+      throw new Error(`${mapId}: no usable north-arc wall run left for the link to ${destId}`);
     }
   }
   console.log(`  ${mapId}: ${placedDoors.length}/${myConnections.length} connection doors on a ${doorArc.length}-cell north arc`);
@@ -3810,6 +4500,17 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   // or a river wedges permanently, and its hitbox is the largest in the game.
   const boss = placeBoss(mapId, roomIdx, spawnX, spawnY, isValidSpawn);
 
+  // The biome's objects, LAST — every door, container, spawn and boss is fixed by now, so each one
+  // only has to keep clear of what is already here, never of something placed after it.
+  const keepClear = [{ x: spawnX, y: spawnY }, ...(boss ? [boss] : [])];
+  for (const it of interactables) {
+    keepClear.push(it);
+    if (it.destination) keepClear.push({ x: it.x, y: it.y + 2 });
+  }
+  const placedObjects = placeBiomeObjects(biome, roomConfig, { baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
+    occupancy, interior, keepClear);
+  console.log(`  ${mapId}: biome objects — ${Object.entries(placedObjects).map(([kind, n]) => `${n} ${kind}`).join(', ')}`);
+
   return {
     interiorSpecs,
     id: mapId,
@@ -3836,6 +4537,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
       // sheets, so they carry their own per-tile collision and overhead flags.
       'walls',
       'building-and-door',
+      'trees',
     ],
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
@@ -3852,6 +4554,69 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     ambientMusic: CONFIG.ambientMusic,
     ambientSounds: CONFIG.ambientSounds,
   };
+}
+
+/**
+ * Takes the biome's objects (`biomeObjectAt`) that fall in this chunk, onto `objects`, and returns
+ * how many of each kind it kept. Footing is read from this chunk's FINISHED overlay — 0 is full
+ * grass, the dirt CENTER tile is full dirt, anything else (gravel, water, every edge piece) holds
+ * nothing — so an object only ever stands on ground its kind allows. A candidate that can't be
+ * placed is dropped rather than moved.
+ *
+ * - **Inside the ring** an object must keep a full ring of open floor around all its cells — no
+ *   wall, water, other object or anything placed — and stay 3 tiles from everything in `keepClear`
+ *   (spawn, boss, interactables, each door's approach). Removing an obstacle-free 1-wide block from
+ *   open floor can't disconnect it, and the free ring is also 16px of clearance either side of a
+ *   6px foot for a 12px-wide player. So no forest can strand a door or a crate, however dense.
+ * - **Outside it**, in the grass margin, an object is scenery the player only sees past the wall:
+ *   it just needs ground under its cells and nothing else there.
+ */
+function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepClear) {
+  const { width, height, globalX, globalY } = roomConfig;
+  const { baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer } = layers;
+  const fullDirt = gidFor(Material.DIRT, Tile.CENTER);
+  const isOpen = (x, y) => {
+    if (!inBounds(x, y, width, height)) return false;
+    const i = idx(x, y, width);
+    return baseLayer[i] !== 0 && structureLayer[i] === 0 && objectLayer[i] === 0 && !isWaterGid(overlayLayer[i]);
+  };
+  const footingAt = (i) => {
+    if (baseLayer[i] === 0) return Footing.NONE;
+    if (overlayLayer[i] === 0) return Footing.FULL_GRASS;
+    return overlayLayer[i] === fullDirt ? Footing.FULL_DIRT : Footing.NONE;
+  };
+  const nearKept = (x, y) => keepClear.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) <= 2);
+
+  const placed = Object.fromEntries(Object.values(BiomeObject).map((kind) => [kind.name, 0]));
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const kind = biomeObjectAt(biome, globalX + x, globalY + y, footingAt(idx(x, y, width)));
+      if (!kind) continue;
+      const topDy = Math.min(...kind.cells.map((c) => c.dy));
+      if (y + topDy < 0) continue;
+      const cells = kind.cells.map(({ dy, gid }) => ({ i: idx(x, y + dy, width), y: y + dy, gid }));
+
+      if (cells.some((c) => interior.mask[c.i])) {
+        let clear = cells.every((c) => !nearKept(x, c.y));
+        for (let ry = y + topDy - 1; clear && ry <= y + 1; ry++) {
+          for (let rx = x - 1; clear && rx <= x + 1; rx++) {
+            clear = isOpen(rx, ry) && interior.mask[idx(rx, ry, width)] === 1 && !occupancy[idx(rx, ry, width)];
+          }
+        }
+        if (!clear) continue;
+      } else if (!cells.every((c) => isOpen(x, c.y))) {
+        continue;
+      }
+
+      for (const c of cells) {
+        objectLayer[c.i] = c.gid;
+        decorLayer[c.i] = 0;
+        occupancy[c.i] = true;
+      }
+      placed[kind.name]++;
+    }
+  }
+  return placed;
 }
 
 /**
@@ -3895,68 +4660,78 @@ function placeBoss(mapId, roomIdx, spawnX, spawnY, isValidSpawn) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Execute
+//
+// Only when run as a script: `verify-maps.mjs` imports `CONFIG` and `linkCrossesBarrier` from this
+// module to check the output against the same world layout, and must not regenerate the maps.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Delete existing generated map files before regenerating. Rooms are matched too — their count
-// and ids depend on where buildings land, so a stale room from a previous seed would linger as an
-// orphan that no door points at.
-readdirSync(CONFIG.outputDir)
-  .filter((f) => GENERATED_MAP_PATTERN.test(f))
-  .forEach((f) => rmSync(join(CONFIG.outputDir, f)));
+export { CONFIG };
 
-console.log(`Generating ${CONFIG.rooms.length} maps...`);
-console.log(`Output directory: ${CONFIG.outputDir}`);
+function main() {
+  console.log(`Using seed: ${rngSeed}`);
+  console.log(`Generating ${CONFIG.rooms.length} maps...`);
+  console.log(`Output directory: ${CONFIG.outputDir}`);
 
-const placedRooms = scatterRoomPositions(CONFIG.rooms);
-const connections = findConnections(placedRooms);
+  const { placedRooms, connections, biome } = planWorld();
 
-console.log(`\nRoom positions (scattered):`);
-placedRooms.forEach((r, i) => {
-  console.log(`  [${i}] ${r.name}: ${r.width}x${r.height} at global (${r.globalX}, ${r.globalY})`);
-});
-console.log(`\nConnections: ${connections.map(([a, b]) => `${a}<>${b}`).join(', ')}`);
+  console.log(`\nRoom positions (scattered):`);
+  placedRooms.forEach((r, i) => {
+    console.log(`  [${i}] ${r.name} (${CONFIG.world.regions[r.region].name}): ${r.width}x${r.height} at global (${r.globalX}, ${r.globalY})`);
+  });
+  console.log(`\nConnections: ${connections.map(([a, b]) => `${a}<>${b}`).join(', ')}`);
+  console.log(`Biome: ${biome.lakes.length} lakes, ${biome.rivers.length} rivers, ${biome.forests.length} forests`);
 
-const generatedMaps = [];
+  // Every file is built in memory first and written only once generation has finished, so a run
+  // that throws partway — an unplaceable chunk, an unreachable region — leaves the previous maps in
+  // place rather than an empty folder the game can't load.
+  const outputs = [];
+  const generatedMaps = [];
 
-// Shared across every chunk, so `maxTotal` is a world-wide ceiling rather than a per-chunk one.
-const interiorBudget = { remaining: CONFIG.interiors.maxTotal, sealed: 0 };
-const interiorQueue = [];
+  // Shared across every chunk, so `maxTotal` is a world-wide ceiling rather than a per-chunk one.
+  const interiorBudget = { remaining: CONFIG.interiors.maxTotal, sealed: 0 };
+  const interiorQueue = [];
 
-for (let i = 0; i < placedRooms.length; i++) {
-  const roomConfig = placedRooms[i];
-  const { interiorSpecs, ...mapData } = generateRoom(roomConfig, placedRooms, i, connections, interiorBudget);
-  generatedMaps.push(mapData);
-  interiorQueue.push(...interiorSpecs);
+  for (let i = 0; i < placedRooms.length; i++) {
+    const roomConfig = placedRooms[i];
+    const { interiorSpecs, ...mapData } = generateRoom(roomConfig, placedRooms, i, connections, interiorBudget, biome);
+    generatedMaps.push(mapData);
+    interiorQueue.push(...interiorSpecs);
+    outputs.push(mapData);
+  }
 
-  const filename = `${mapData.id}.json`;
-  writeFileSync(join(CONFIG.outputDir, filename), JSON.stringify(mapData));
-  console.log(`  WROTE: ${filename} (${roomConfig.name}, ${roomConfig.width}x${roomConfig.height})`);
+  // Interiors, breadth-first. A room can queue a deeper room, so this drains rather than iterates
+  // a fixed list; `interiorBudget` is what terminates it.
+  console.log(`\nGenerating interior rooms (budget ${CONFIG.interiors.maxTotal})...`);
+  const generatedRooms = [];
+  while (interiorQueue.length > 0) {
+    const spec = interiorQueue.shift();
+    const { map, childSpecs } = generateInteriorRoom(spec, interiorBudget);
+    generatedRooms.push(map);
+    interiorQueue.push(...childSpecs);
+    outputs.push(map);
+  }
+
+  if (interiorBudget.sealed > 0) {
+    console.log(`\n${interiorBudget.sealed} building door(s) sealed back into wall — capped by `
+      + `CONFIG.interiors.maxPerMap (${CONFIG.interiors.maxPerMap}) or maxTotal `
+      + `(${CONFIG.interiors.maxTotal}). Raise either for more interiors.`);
+  }
+
+  // Delete existing generated map files before writing. Rooms are matched too — their count and ids
+  // depend on where buildings land, so a stale room from a previous seed would linger as an orphan
+  // that no door points at.
+  readdirSync(CONFIG.outputDir)
+    .filter((f) => GENERATED_MAP_PATTERN.test(f))
+    .forEach((f) => rmSync(join(CONFIG.outputDir, f)));
+  for (const map of outputs) writeFileSync(join(CONFIG.outputDir, `${map.id}.json`), JSON.stringify(map));
+
+  console.log(`\nDone! Wrote ${outputs.length} map files:`);
+  generatedMaps.forEach(m => {
+    console.log(`  ${m.id} — "${m.name}" at global (${m.globalPosistion.x}, ${m.globalPosistion.y}), size ${m.width}x${m.height}`);
+  });
+  generatedRooms.forEach(m => {
+    console.log(`  ${m.id} — "${m.name}" (indoor), size ${m.width}x${m.height}`);
+  });
 }
 
-// Interiors, breadth-first. A room can queue a deeper room, so this drains rather than iterates
-// a fixed list; `interiorBudget` is what terminates it.
-console.log(`\nGenerating interior rooms (budget ${CONFIG.interiors.maxTotal})...`);
-const generatedRooms = [];
-while (interiorQueue.length > 0) {
-  const spec = interiorQueue.shift();
-  const { map, childSpecs } = generateInteriorRoom(spec, interiorBudget);
-  generatedRooms.push(map);
-  interiorQueue.push(...childSpecs);
-
-  writeFileSync(join(CONFIG.outputDir, `${map.id}.json`), JSON.stringify(map));
-  console.log(`  WROTE: ${map.id}.json (depth ${spec.depth}, ${map.width}x${map.height}, back to ${spec.parentId})`);
-}
-
-if (interiorBudget.sealed > 0) {
-  console.log(`\n${interiorBudget.sealed} building door(s) sealed back into wall — capped by `
-    + `CONFIG.interiors.maxPerMap (${CONFIG.interiors.maxPerMap}) or maxTotal `
-    + `(${CONFIG.interiors.maxTotal}). Raise either for more interiors.`);
-}
-
-console.log('\nDone! Generated map IDs:');
-generatedMaps.forEach(m => {
-  console.log(`  ${m.id} — "${m.name}" at global (${m.globalPosistion.x}, ${m.globalPosistion.y}), size ${m.width}x${m.height}`);
-});
-generatedRooms.forEach(m => {
-  console.log(`  ${m.id} — "${m.name}" (indoor), size ${m.width}x${m.height}`);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

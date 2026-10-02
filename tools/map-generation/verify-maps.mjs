@@ -128,7 +128,8 @@ console.log('All maps pass the V2 ground invariants.');
  *
  * Making water solid introduced a new way for a map to break: a large enough blob,
  * or one lapping against the perimeter, can cut a room into pieces and strand loot
- * or a door behind it. Blocked = water, or any non-zero `structures` tile.
+ * or a door behind it. Blocked = water, or any non-zero `structures` or `objects` tile — the
+ * latter is where the biome's trees go.
  * Deliberately conservative: walk-behind wall runs have only a 6px base collider but
  * are counted as fully blocking, so this over-reports rather than under-reports.
  */
@@ -136,9 +137,10 @@ function checkReachability(file, map) {
   const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
   const overlay = layers['ground-overlay'];
   const structures = layers['structures'];
+  const objects = layers['objects'];
   const { width, height } = map;
 
-  const blocked = (i) => structures[i] !== 0 || materialOf(overlay[i]) === 'water';
+  const blocked = (i) => structures[i] !== 0 || objects[i] !== 0 || materialOf(overlay[i]) === 'water';
 
   const seen = new Uint8Array(width * height);
   const start = map.spawnY * width + map.spawnX;
@@ -464,12 +466,19 @@ console.log('Every door has walkable floor below it.');
 // a door into a transition that fades to black and fetches a 404. MapSystem.loadChunk swallows
 // that failure and returns null, so in game it reads as a door that simply does nothing.
 //
-// Also flags rooms with no way out, since a room's exit door is what makes it not a trap.
+// Also flags rooms with no way out, since a room's exit door is what makes it not a trap, and any
+// link without a door back: the generator places each side of a connection separately, so one
+// side failing used to ship as a one-way door.
 // ─────────────────────────────────────────────────────────────────────────────
 const allMapFiles = readdirSync(MAPS_DIR).filter(
   (f) => f.endsWith('.json') && !f.startsWith('world-minimap')
 );
 const knownMapIds = new Set(allMapFiles.map((f) => f.replace(/\.json$/, '')));
+
+const doorDestinations = new Map(allMapFiles.map((f) => {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf-8'));
+  return [map.id, new Set((map.interactables ?? []).filter((it) => it.destination).map((it) => it.destination))];
+}));
 
 let linkProblems = 0;
 for (const file of allMapFiles) {
@@ -479,6 +488,9 @@ for (const file of allMapFiles) {
   for (const door of doors) {
     if (!knownMapIds.has(door.destination)) {
       console.log(`${file}: door ${door.id} points at "${door.destination}", which does not exist`);
+      linkProblems++;
+    } else if (!doorDestinations.get(door.destination).has(map.id)) {
+      console.log(`${file}: door ${door.id} leads to ${door.destination}, which has no door back`);
       linkProblems++;
     }
   }
@@ -493,7 +505,94 @@ if (linkProblems > 0) {
   console.log(`\n${linkProblems} broken door link(s).`);
   process.exit(1);
 }
-console.log(`All ${knownMapIds.size} maps' door links resolve.`);
+console.log(`All ${knownMapIds.size} maps' door links resolve, both ways.`);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// World layout — do any two chunks' contents overlap on the world map?
+//
+// Chunks are laid out by `globalPosistion`, and their bare grass margins may overlap freely — the
+// world-map composite paints background under everything. Anything ELSE (overlay, decor, objects,
+// walls) landing on another chunk's content, or on a cell of its grass that sits inside its ring,
+// means two places occupy the same spot on the map. The generator's scatter spaces wall rings
+// apart by construction; this proves it on the output.
+// ─────────────────────────────────────────────────────────────────────────────
+const CONTENT_LAYERS = ['ground-overlay', 'ground-decor', 'objects', 'structures'];
+const worldContent = new Map();
+let overlapCells = 0;
+for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)).sort()) {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+  const layers = map.layers.filter((l) => CONTENT_LAYERS.includes(l.name));
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const i = y * map.width + x;
+      if (!layers.some((l) => l.data[i] > 0)) continue;
+      const key = `${map.globalPosistion.x + x},${map.globalPosistion.y + y}`;
+      const other = worldContent.get(key);
+      if (other) {
+        if (overlapCells < 10) console.log(`${map.id} overlaps ${other} at world tile ${key}`);
+        overlapCells++;
+      } else {
+        worldContent.set(key, map.id);
+      }
+    }
+  }
+}
+if (overlapCells > 0) {
+  console.log(`\n${overlapCells} world tile(s) claimed by two chunks' content.`);
+  process.exit(1);
+}
+console.log('No two chunks overlap on the world map.');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Biome objects — does every tree and dead trunk stand on ground its kind allows?
+//
+// A live tree's trunk on plain grass (no overlay piece at all, not even an edge), a dead trunk on
+// the dirt sheet's CENTER tile, and nothing on gravel or water. A tree is also always the pair —
+// canopy directly above trunk — or it draws as half a tree. Gids are looked up by tile NAME in the
+// sheet, so renumbering the sheet can't make this check pass by accident.
+// ─────────────────────────────────────────────────────────────────────────────
+const treeSheet = JSON.parse(readFileSync(join(OBJECTS_DIR, 'static', 'trees.json'), 'utf-8'));
+const treeGid = (name) => {
+  for (const object of Object.values(treeSheet.objects)) {
+    for (const tile of Object.values(object.tiles)) if (tile.name === name) return tile.gid;
+  }
+  throw new Error(`trees.json has no tile named ${name}`);
+};
+const CANOPY_GID = treeGid('broadleaf_canopy');
+const TRUNK_GID = treeGid('broadleaf_trunk');
+const DEAD_TRUNK_GID = treeGid('dead_trunk');
+const DIRT_CENTER_GID = MATERIAL_FIRSTGID.dirt + (GRASS_CENTER_GID - MATERIAL_FIRSTGID.grass);
+
+let misplacedObjects = 0;
+for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)).sort()) {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+  const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
+  const objects = layers['objects'];
+  const overlay = layers['ground-overlay'];
+  const report = (x, y, problem) => {
+    if (misplacedObjects < 10) console.log(`${file}: ${problem} at ${x},${y}`);
+    misplacedObjects++;
+  };
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const i = y * map.width + x;
+      const gid = objects[i];
+      if (gid === TRUNK_GID) {
+        if (y === 0 || objects[i - map.width] !== CANOPY_GID) report(x, y, 'tree trunk with no canopy above it');
+        if (overlay[i] !== 0) report(x, y, `tree on ${materialOf(overlay[i])} rather than full grass`);
+      } else if (gid === CANOPY_GID) {
+        if (y === map.height - 1 || objects[i + map.width] !== TRUNK_GID) report(x, y, 'tree canopy with no trunk below it');
+      } else if (gid === DEAD_TRUNK_GID && overlay[i] !== DIRT_CENTER_GID) {
+        report(x, y, `dead trunk on ${overlay[i] === 0 ? 'grass' : materialOf(overlay[i])} rather than full dirt`);
+      }
+    }
+  }
+}
+if (misplacedObjects > 0) {
+  console.log(`\n${misplacedObjects} biome object(s) on the wrong ground.`);
+  process.exit(1);
+}
+console.log('Every tree stands on full grass and every dead trunk on full dirt.');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Boss placements — is every authored boss standing somewhere it can actually stand?

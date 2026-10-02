@@ -145,3 +145,24 @@ describe('world-minimap.json interiors', () => {
     }
   });
 });
+
+describe('world-minimap.json terrain', () => {
+  const manifest = JSON.parse(
+    readFileSync(resolve(__dirname, '../assets/maps/world-minimap.json'), 'utf-8'),
+  ) as MinimapManifest;
+  const { rect, palette, runs } = manifest.terrain;
+
+  it('covers the whole world image, so no gap between chunks is left undrawn', () => {
+    expect(rect).toEqual({ x: 0, y: 0, w: manifest.imageWidth, h: manifest.imageHeight });
+  });
+
+  it('runs fill its rect exactly, through valid palette entries', () => {
+    let pixels = 0;
+    for (let r = 0; r < runs.length; r += 2) {
+      expect(palette[runs[r]], `run ${r / 2}`).toMatch(/^[0-9a-f]{6}$/);
+      expect(runs[r + 1]).toBeGreaterThan(0);
+      pixels += runs[r + 1];
+    }
+    expect(pixels).toBe(rect.w * rect.h);
+  });
+});

@@ -27,20 +27,21 @@ import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input } from '../../components/Input';
 import { findPath } from '../../components/Pathfinding';
-import { AABB } from '../../components/Physics';
-import { debugRuntime, TILE_SIZE } from '../../constants';
+import { AABB, Physics } from '../../components/Physics';
+import { debugRuntime, HEALTH_BAR_COLORS, TILE_SIZE } from '../../constants';
 import { Dog, DogState } from '../../entities/actors/Dog';
 import {
   DOG_AI_CONFIG,
   DOG_SPAWN_WEIGHTS,
   DOG_TYPES,
   DogType,
+  DogTypeDef,
   MAX_TAMED_DOGS,
   TAME_NEEDS_BONE_WARNING,
   WILD_DOG_SPAWN_CHANCE,
   WILD_DOG_SPAWN_COUNT,
 } from '../../entities/actors/DogTypes';
-import { Direction } from '../../entities/Direction';
+import { animationRow, Direction } from '../../entities/Direction';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
 import { ItemId } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
@@ -69,7 +70,8 @@ import {
   triggerAlertIcon,
 } from './AiShared';
 import { drawAlertIcon } from '../feedback/AlertIcon';
-import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
+import { drawBar } from '../feedback/BarRenderer';
+import { AnimationSystem } from '../render/AnimationSystem';
 import { DogTargetMarker } from './DogTargetMarker';
 import { EnemySystem } from './EnemySystem';
 import { INTERACT_RADIUS } from '../gameplay/InteractableSystem';
@@ -78,12 +80,33 @@ import { MapChunk, MapSystem } from '../world/MapSystem';
 import type { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 
-/** AnimationSystem set-name prefix for the dog's animation sets. */
-const DOG_ANIM_PREFIX = 'dog_';
+/**
+ * Which of a breed's two sprite sets a dog is drawn with. Derived from `dog.tamed`, never
+ * stored, so a dog restored from the save needs nothing beyond the flag it already carries.
+ */
+enum DogSkin {
+  WILD = 'wild',
+  TAMED = 'tamed',
+}
+
+/** The DogTypeDef folder each skin's sheets are loaded from. */
+const DOG_SKIN_FOLDER: Record<DogSkin, (typeDef: DogTypeDef) => string> = {
+  [DogSkin.WILD]: (typeDef) => typeDef.sprite,
+  [DogSkin.TAMED]: (typeDef) => typeDef.tamedSprite,
+};
+
+/**
+ * AnimationSystem set-name prefix for one breed's sets in one skin — `dog_stray_tamed_`, say —
+ * so every folder registers under its own key and the two skins never collide.
+ */
+function dogAnimPrefix(typeName: DogType, skin: DogSkin): string {
+  return `dog_${typeName}_${skin}_`;
+}
 
 /** Base animation names, matching the JSON atlas frame keys (`<anim>_<dir>_N`). */
 enum DogAnim {
   IDLE = 'idle',
+  WALK = 'walk',
   RUN = 'run',
   ATTACK = 'attack',
 }
@@ -102,6 +125,13 @@ const TAMED_DOG_ID_PREFIX = 'tamed_dog_';
 /** Pixels between the dog's hitbox top and the "!" alert icon (no health bar to clear). */
 const ALERT_ICON_GAP = 2;
 
+/** zIndex fraction that sorts the "!" in front of its own dog's sprite and nothing else. */
+const ALERT_ICON_DEPTH_BIAS = 0.5;
+
+/** Pixel height of the floating health bar and its gap above the dog's head — the enemy's. */
+const HEALTH_BAR_HEIGHT = 2;
+const HEALTH_BAR_GAP = 1;
+
 export class DogSystem {
   private dogs: Dog[] = [];
   private animationSystem: AnimationSystem;
@@ -110,6 +140,8 @@ export class DogSystem {
   private camera: Camera;
   private soundSystem: SoundSystem;
   private worldContainer: Container;
+  /** The depth-sorted layer (`entityLayer` in index.ts) the dog's sprite and "!" draw into. */
+  private entityLayer: Container;
   private enemySystem: EnemySystem;
   private input: Input;
   private playerSystem: PlayerSystem | null = null;
@@ -128,6 +160,7 @@ export class DogSystem {
     camera: Camera,
     soundSystem: SoundSystem,
     worldContainer: Container,
+    entityLayer: Container,
     enemySystem: EnemySystem,
     input: Input,
   ) {
@@ -137,6 +170,7 @@ export class DogSystem {
     this.camera = camera;
     this.soundSystem = soundSystem;
     this.worldContainer = worldContainer;
+    this.entityLayer = entityLayer;
     this.enemySystem = enemySystem;
     this.input = input;
     this.targetMarker = new DogTargetMarker(worldContainer);
@@ -148,14 +182,29 @@ export class DogSystem {
   }
 
   async init() {
-    // Concurrent: each set registers under its own key, so serializing them only added
-    // round trips to boot.
-    await Promise.all([
-      this.animationSystem.load(`${DOG_ANIM_PREFIX}${DogAnim.IDLE}`, '/sprites/characters/dog/idle.json'),
-      this.animationSystem.load(`${DOG_ANIM_PREFIX}${DogAnim.RUN}`, '/sprites/characters/dog/run.json'),
-      this.animationSystem.load(`${DOG_ANIM_PREFIX}${DogAnim.ATTACK}`, '/sprites/characters/dog/attack.json'),
-    ]);
+    // Every animation of both skins of every breed. Concurrent: each set registers under its
+    // own key, so serializing them only added round trips to boot.
+    const loads: Promise<void>[] = [];
+    for (const typeName of Object.values(DogType)) {
+      const typeDef = DOG_TYPES[typeName];
+      for (const skin of Object.values(DogSkin)) {
+        const folder = DOG_SKIN_FOLDER[skin](typeDef);
+        for (const anim of Object.values(DogAnim)) {
+          loads.push(this.animationSystem.load(`${dogAnimPrefix(typeName, skin)}${anim}`, `${folder}${anim}.json`));
+        }
+      }
+    }
+    await Promise.all(loads);
     this.assetsLoaded = true;
+  }
+
+  /**
+   * The set prefix this dog is drawn from right now: the vest once tamed, the plain coat
+   * before. Every animation call goes through here, so the art follows `dog.tamed` with no
+   * other bookkeeping.
+   */
+  private animPrefix(dog: Dog): string {
+    return dogAnimPrefix(dog.typeName, dog.tamed ? DogSkin.TAMED : DogSkin.WILD);
   }
 
   /**
@@ -172,6 +221,9 @@ export class DogSystem {
     if (!this.assetsLoaded) return;
 
     this.currentChunkRef = chunk;
+    // A transition spawns mid-frame, after the new map's interactables but before the next
+    // frame's refresh — so without this, placement would dodge the *previous* map's crates.
+    this.collisionWorld.refresh();
 
     this.spawnTamedDogs(chunk);
 
@@ -197,8 +249,8 @@ export class DogSystem {
         debugRuntime.log(`[DEBUG] tamed dog ${saved.id}: no clear spawn near player, skipped`);
         continue;
       }
-      const dog = this.spawnSingleDog(typeName, placement.x, placement.y);
-      dog.tamed = true;
+      // Tamed from construction, so its very first texture is already the vest.
+      const dog = this.spawnSingleDog(typeName, placement.x, placement.y, true);
       dog.saveId = saved.id;
       dog.attackStat = saved.attackStat;
     }
@@ -226,7 +278,11 @@ export class DogSystem {
       if (x < 0 || y < 0) continue;
       if (x + stats.hitboxW > chunk.width * TILE_SIZE) continue;
       if (y + stats.hitboxH > chunk.height * TILE_SIZE) continue;
-      if (this.isSpawnBoxClear(typeName, x, y)) return { x, y };
+      if (!this.isSpawnBoxClear(typeName, x, y)) continue;
+      // Clear ground on the far side of a wall — another room, outside the perimeter — is
+      // still the wrong place: the dog has to appear where it could have walked to its owner.
+      if (!this.collisionWorld.isSegmentClear(playerCX, playerCY, x + stats.hitboxW / 2, y + stats.hitboxH / 2)) continue;
+      return { x, y };
     }
     return null;
   }
@@ -270,26 +326,32 @@ export class DogSystem {
   }
 
   /**
-   * True if the dog's hitbox, placed at this pixel position, touches no solid geometry.
+   * True if the dog's hitbox, placed at this pixel position, touches no wall, no crate or
+   * other dynamic obstacle, and not the player — the player's body is solid to the dog.
    *
    * The sub-tile-collider reasoning behind needing a box test rather than a tile test lives
    * on `CollisionWorld.isBoxClear`; this just supplies the box for the breed being placed.
    */
   private isSpawnBoxClear(typeName: DogType, x: number, y: number): boolean {
     const stats = DOG_TYPES[typeName].stats;
-    return this.collisionWorld.isBoxClear({ x, y, width: stats.hitboxW, height: stats.hitboxH });
+    const box = { x, y, width: stats.hitboxW, height: stats.hitboxH };
+    return this.collisionWorld.isBoxClear(box, true) && !Physics.intersects(box, player.bounds);
   }
 
-  private spawnSingleDog(typeName: DogType, x: number, y: number): Dog {
+  private spawnSingleDog(typeName: DogType, x: number, y: number, tamed = false): Dog {
     const typeDef = DOG_TYPES[typeName];
     const id = `dog_${this.nextId++}`;
     const dog = new Dog(id, typeName, typeDef, x, y);
+    dog.tamed = tamed;
 
-    const idleSet = this.animationSystem.getSet(`${DOG_ANIM_PREFIX}${DogAnim.IDLE}`);
+    const idleSet = this.animationSystem.getSet(`${this.animPrefix(dog)}${DogAnim.IDLE}`);
     dog.sprite = new Sprite(idleSet?.textures[`${DogAnim.IDLE}_${Direction.DOWN}_0`]);
     dog.sprite.x = dog.x - dog.hitboxOffsetX;
     dog.sprite.y = dog.y - dog.hitboxOffsetY;
-    this.worldContainer.addChild(dog.sprite);
+    // Depth-sorted by feet against the player, enemies, walls and chests (`syncSpriteToPosition`
+    // keeps the zIndex current). In the unsorted world container it drew beneath every
+    // y-sorted object, so a chest it walked in front of covered it.
+    this.entityLayer.addChild(dog.sprite);
 
     createDebugOverlays(dog, this.worldContainer, DEBUG_HITBOX_COLOR, [
       { radiusTiles: typeDef.stats.enemyDetectionRadius, color: DEBUG_DETECTION_COLOR, alpha: 0.3 },
@@ -299,7 +361,13 @@ export class DogSystem {
     dog.alertIcon = new Graphics();
     dog.alertIcon.visible = false;
     drawAlertIcon(dog.alertIcon);
-    this.worldContainer.addChild(dog.alertIcon);
+    this.entityLayer.addChild(dog.alertIcon);
+
+    // Beside the sprite in the depth-sorted layer, like an enemy's, so a wall in front of the
+    // dog hides its bar too. Shown only for a moment after a hit — see drawHealthBar.
+    dog.healthBar = new Graphics();
+    dog.healthBar.visible = false;
+    this.entityLayer.addChild(dog.healthBar);
 
     this.pickWanderTarget(dog);
     this.dogs.push(dog);
@@ -308,7 +376,7 @@ export class DogSystem {
 
   clearAll() {
     for (const dog of this.dogs) {
-      destroyAgentDisplay(dog, this.worldContainer, this.animationSystem);
+      destroyAgentDisplay(dog, this.worldContainer, this.animationSystem, [dog.healthBar]);
     }
     this.dogs = [];
     this.currentChunkRef = null;
@@ -404,6 +472,9 @@ export class DogSystem {
 
     dog.tamed = true;
     dog.saveId = saveId;
+    // play() skips a request for the animation already running even when its set changed, so
+    // without this the plain coat would hold until the dog next switched animation.
+    this.animationSystem.reset(dog.id);
     this.playerSystem?.playInteractAnimation();
     this.soundSystem.playAt(dog.typeDef.sounds.barkSound, dog.centerX, dog.centerY);
     debugRuntime.log(`[DEBUG] dog tamed: ${dog.id} (save:${saveId})`);
@@ -421,6 +492,8 @@ export class DogSystem {
     const colliders = this.collisionWorld.dynamicColliders as AABB[];
 
     for (const dog of this.dogs) {
+      // Ahead of the near-camera cull, like a boss's: walking away is not what heals a dog.
+      this.regenerate(dog, dt);
       if (!isNearCamera(dog, this.camera)) continue;
 
       if (dog.attackCooldownTimer > 0) dog.attackCooldownTimer -= dt;
@@ -434,7 +507,7 @@ export class DogSystem {
       // chase straight back up when it recovers rather than losing its target. Breeds with no
       // `stamina` block have `dog.stamina === null` and never stop.
       if (dog.stamina?.isExhausted) {
-        playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.IDLE, dt);
+        playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
       } else {
         switch (dog.state) {
           case DogState.WANDER:
@@ -453,8 +526,19 @@ export class DogSystem {
       }
 
       dog.syncSpriteToPosition();
-      // No health bar to clear, so the "!" sits a flat gap above the hitbox.
-      tickAlertIcon(dog, dt, ALERT_ICON_GAP);
+      dog.updateFlash(dt);
+      // The 24px cell reaches well above the hitbox, so the bar and the "!" are measured from
+      // the top of the drawn art — a gap from the hitbox put them inside the dog's head. The
+      // "!" also clears the bar while it's up.
+      const headAboveHitbox = Math.max(
+        0, dog.hitboxOffsetY - this.animationSystem.headroom(`${this.animPrefix(dog)}${DogAnim.IDLE}`),
+      );
+      const barShown = this.drawHealthBar(dog, dt, headAboveHitbox);
+      const barClearance = barShown ? HEALTH_BAR_HEIGHT + HEALTH_BAR_GAP : 0;
+      tickAlertIcon(dog, dt, ALERT_ICON_GAP + headAboveHitbox + barClearance);
+      // Just in front of its own sprite, the rule an enemy's health bar follows: over the dog,
+      // and behind whatever the dog itself is behind.
+      dog.alertIcon.zIndex = dog.sprite.zIndex + ALERT_ICON_DEPTH_BIAS;
 
       dog.barkTimer -= dt;
       if (dog.barkTimer <= 0) {
@@ -484,7 +568,7 @@ export class DogSystem {
 
     if (dog.wanderPauseTimer > 0) {
       dog.wanderPauseTimer -= dt;
-      playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.IDLE, dt);
+      playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
       return;
     }
 
@@ -499,7 +583,17 @@ export class DogSystem {
     }
 
     const speed = dog.typeDef.stats.speed * TILE_SIZE * DOG_AI_CONFIG.wanderSpeedFactor;
-    this.step(dog, dx / dist, dy / dist, speed, dt);
+    // Never step past the target: overshooting by a fraction of a pixel flipped the heading
+    // every frame, and the facing with it.
+    const stepPx = Math.min(speed * dt, dist);
+    const moved = this.step(dog, dx / dist, dy / dist, stepPx / dt, dt, DogAnim.WALK);
+
+    // Bumped into something: call the leg done and pause, exactly as on arrival.
+    if (stepPx > 0 && moved < stepPx * DOG_AI_CONFIG.wanderBlockedFraction) {
+      this.pickWanderTarget(dog);
+      this.rollWanderPause(dog);
+      playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
+    }
   }
 
   /**
@@ -524,22 +618,15 @@ export class DogSystem {
     if (dog.distanceTo(playerCX, playerCY) <= preferred) return false;
 
     dog.pathTimer += dt;
-    if ((dog.path === null || dog.pathTimer >= DOG_AI_CONFIG.pathRecalcInterval) && this.currentChunkRef) {
-      dog.pathTimer = 0;
-      const chunk = this.currentChunkRef;
-      dog.path = findPath(
-        Math.floor(dog.centerX / TILE_SIZE), Math.floor(dog.centerY / TILE_SIZE),
-        Math.floor(playerCX / TILE_SIZE), Math.floor(playerCY / TILE_SIZE),
-        chunk.width, chunk.height,
-        buildIsSolid(this.mapSystem, chunk, colliders),
-      );
+    if (dog.path === null || dog.pathTimer >= DOG_AI_CONFIG.pathRecalcInterval) {
+      this.routeTo(dog, playerCX, playerCY, colliders);
     }
 
     const target = followPath(dog, DOG_AI_CONFIG.waypointArrivalTolerance, { x: playerCX, y: playerCY });
     const dx = target.x - dog.centerX;
     const dy = target.y - dog.centerY;
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    this.step(dog, dx / len, dy / len, dog.typeDef.stats.speed * TILE_SIZE, dt);
+    this.stepAlongRoute(dog, dx / len, dy / len, dog.typeDef.stats.speed * TILE_SIZE, dt);
     return true;
   }
 
@@ -579,15 +666,21 @@ export class DogSystem {
     }
 
     dog.pathTimer += dt;
-    if ((dog.path === null || dog.pathTimer >= DOG_AI_CONFIG.pathRecalcInterval) && this.currentChunkRef) {
-      dog.pathTimer = 0;
-      const chunk = this.currentChunkRef;
-      dog.path = findPath(
-        Math.floor(dog.centerX / TILE_SIZE), Math.floor(dog.centerY / TILE_SIZE),
-        Math.floor(target.centerX / TILE_SIZE), Math.floor(target.centerY / TILE_SIZE),
-        chunk.width, chunk.height,
-        buildIsSolid(this.mapSystem, chunk, colliders),
-      );
+    if (dog.path === null || dog.pathTimer >= DOG_AI_CONFIG.pathRecalcInterval) {
+      this.routeTo(dog, target.centerX, target.centerY, colliders);
+    }
+
+    // Lost sight: keep following the path for a beat (the target may just have rounded a
+    // corner), but drop it at once if there's no route at all — with no path the dog would
+    // run straight at it, into whatever is blocking the view.
+    if (this.canSee(dog, target)) {
+      dog.outOfSightTimer = 0;
+    } else {
+      dog.outOfSightTimer += dt;
+      if (dog.path === null || dog.outOfSightTimer >= DOG_AI_CONFIG.lostSightTimeout) {
+        this.releaseTarget(dog);
+        return;
+      }
     }
 
     const step = followPath(dog, DOG_AI_CONFIG.waypointArrivalTolerance, { x: target.centerX, y: target.centerY });
@@ -598,11 +691,56 @@ export class DogSystem {
     // applies on the final approach — waypoints en route are passed through.
     const standoff = dog.path && dog.path.length > 0 ? 0 : stats.biteStandoffPx;
     if (len <= standoff) {
-      playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.IDLE, dt);
+      playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
       return;
     }
 
-    this.step(dog, dx / len, dy / len, this.chaseSpeed(dog, dt), dt);
+    this.stepAlongRoute(dog, dx / len, dy / len, this.chaseSpeed(dog, dt), dt);
+  }
+
+  /**
+   * A*s from the dog to a world point and stores the route. The player's tiles count as solid
+   * — the player's body blocks the dog, so a route through them would only wedge it — except
+   * when the player's tile is the destination, which A* would otherwise reject outright.
+   */
+  private routeTo(dog: Dog, goalX: number, goalY: number, colliders: AABB[]) {
+    const chunk = this.currentChunkRef;
+    if (!chunk) return;
+    dog.pathTimer = 0;
+    resetStallDetector(dog);
+
+    const goalCol = Math.floor(goalX / TILE_SIZE);
+    const goalRow = Math.floor(goalY / TILE_SIZE);
+    const isStatic = buildIsSolid(this.mapSystem, chunk, colliders);
+    const body = player.bounds;
+    const minCol = Math.floor(body.x / TILE_SIZE);
+    const maxCol = Math.floor((body.x + body.width) / TILE_SIZE);
+    const minRow = Math.floor(body.y / TILE_SIZE);
+    const maxRow = Math.floor((body.y + body.height) / TILE_SIZE);
+    const isSolid = (col: number, row: number) =>
+      isStatic(col, row) ||
+      (col >= minCol && col <= maxCol && row >= minRow && row <= maxRow &&
+        !(col === goalCol && row === goalRow));
+
+    dog.path = findPath(
+      Math.floor(dog.centerX / TILE_SIZE), Math.floor(dog.centerY / TILE_SIZE),
+      goalCol, goalRow,
+      chunk.width, chunk.height,
+      isSolid,
+    );
+  }
+
+  /**
+   * `step` for a dog following an A* route. The route is computed against a snapshot — the
+   * player moves, and so does the target — so if the dog stops making headway it is wedged
+   * on something the route didn't foresee. Dropping the path then makes the next frame
+   * re-route from where it actually stands, rather than grinding until `pathRecalcInterval`.
+   */
+  private stepAlongRoute(dog: Dog, nx: number, ny: number, speed: number, dt: number) {
+    this.step(dog, nx, ny, speed, dt);
+    if (hasStalled(dog, dt, DOG_AI_CONFIG.pathStuckTimeout, DOG_AI_CONFIG.pathStuckMinTravel)) {
+      dog.path = null;
+    }
   }
 
   /**
@@ -629,25 +767,40 @@ export class DogSystem {
   }
 
   /**
-   * Bites: plays the attack animation and, a moment into it, deals damage with the same
-   * feedback a player hit produces — white flash via takeDamage, damage number, and
-   * loot on the kill.
+   * Bites: plays the attack clip once through and, `biteWindup` into it, deals damage with
+   * the same feedback a player hit produces — white flash via takeDamage, damage number, and
+   * loot on the kill. The dog holds ATTACK for the whole clip so every frame of the bite
+   * shows; `attackFrameDuration` keeps that inside the cooldown, so it costs no damage rate.
    */
   private updateAttack(dog: Dog, dt: number) {
+    const prevTimer = dog.stateTimer;
     dog.stateTimer += dt;
-    playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.ATTACK, dt);
 
-    if (dog.stateTimer < DOG_AI_CONFIG.biteWindup) return;
-
-    if (dog.attackCooldownTimer <= 0) {
-      const enemies = this.enemySystem.getEnemies();
-      const index = enemies.findIndex((e) => e.id === dog.targetEnemyId);
-      if (index >= 0) {
-        this.bite(dog, enemies[index], index);
-      }
-      dog.attackCooldownTimer = dog.typeDef.stats.attackCooldown;
+    // A target killed by something else mid-clip: hand back to CHASE, which releases it.
+    const enemies = this.enemySystem.getEnemies();
+    const index = enemies.findIndex((e) => e.id === dog.targetEnemyId);
+    if (index < 0) {
+      this.transition(dog, DogState.CHASE);
+      return;
     }
-    this.transition(dog, DogState.CHASE);
+
+    const prefix = this.animPrefix(dog);
+    const animation = `${DogAnim.ATTACK}_${animationRow(dog.direction)}`;
+    const frames = this.animationSystem.getSet(`${prefix}${DogAnim.ATTACK}`)?.frameCounts[animation] ?? 1;
+    const clipDuration = frames * DOG_AI_CONFIG.attackFrameDuration;
+    // Checked before drawing, so the frame the looping clip would wrap back to never shows.
+    if (dog.stateTimer >= clipDuration) {
+      this.transition(dog, DogState.CHASE);
+      return;
+    }
+    playDirectionalAnimation(this.animationSystem, dog, prefix, DogAnim.ATTACK, dt, DOG_AI_CONFIG.attackFrameDuration);
+
+    // Lands once, on the frame the clip crosses the windup.
+    if (prevTimer >= DOG_AI_CONFIG.biteWindup || dog.stateTimer < DOG_AI_CONFIG.biteWindup) return;
+    if (dog.attackCooldownTimer > 0) return;
+    dog.attackCooldownTimer = dog.typeDef.stats.attackCooldown;
+    // A kill releases the target (back to WANDER), which ends the bite there.
+    this.bite(dog, enemies[index], index);
   }
 
   /** Applies one bite's damage, feedback, and (on a kill) loot drop. */
@@ -692,7 +845,7 @@ export class DogSystem {
         this.pickFleeTarget(dog, colliders);
       }
       if (!dog.path || dog.path.length === 0) {
-        playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.IDLE, dt);
+        playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), DogAnim.IDLE, dt);
         return;
       }
     }
@@ -733,8 +886,12 @@ export class DogSystem {
     for (const enemy of this.enemySystem.getEnemies()) {
       if (enemy.state === EnemyState.SPAWNING) continue;
       if (dog.distanceTo(enemy.centerX, enemy.centerY) > detection) continue;
+      // A zombie behind a wall is neither hunted nor fled from — the dog only reacts to what
+      // it can see, or it sprints headlong into the wall between them.
+      if (!this.canSee(dog, enemy)) continue;
 
       dog.targetEnemyId = enemy.id;
+      dog.outOfSightTimer = 0;
       // Pop the "!" the moment the dog notices a zombie — whether it hunts or flees.
       triggerAlertIcon(dog);
       if (enemy.health > fleeThreshold) {
@@ -750,6 +907,81 @@ export class DogSystem {
     return false;
   }
 
+  /**
+   * Whether nothing solid stands between the dog and `enemy`. Exact collider boxes rather than
+   * `hasLineOfSight`'s tile grid, for the reason `isSegmentClear` documents; crates and water
+   * block too, which is right for a dog that would have to run there.
+   */
+  private canSee(dog: Dog, enemy: Enemy): boolean {
+    return this.collisionWorld.isSegmentClear(dog.centerX, dog.centerY, enemy.centerX, enemy.centerY);
+  }
+
+  /**
+   * The one way to hurt a dog. Only area hazards call it — a blast, a burn tick — never the
+   * player's guns or melee, and enemies don't target dogs. Owns the whole sequence: hit flash,
+   * the floating bar (no damage number), the regen delay, and on a kill the despawn and, for a
+   * tamed dog, its deletion from the save.
+   */
+  damageDog(dog: Dog, amount: number) {
+    if (dog.isDead || amount <= 0) return;
+    dog.regenDelayTimer = dog.typeDef.stats.healthRegenDelay;
+    if (dog.takeDamage(amount)) {
+      this.killDog(dog);
+      return;
+    }
+    this.soundSystem.playAt(dog.typeDef.sounds.whimperSound, dog.centerX, dog.centerY);
+  }
+
+  /** Every dog within `radius` px of a point takes `damage` — the blast / burn-zone sweep. */
+  damageDogsInRadius(x: number, y: number, radius: number, damage: number) {
+    // Backwards, since a kill removes the dog from the array.
+    for (let i = this.dogs.length - 1; i >= 0; i--) {
+      const dog = this.dogs[i];
+      if (Math.hypot(dog.centerX - x, dog.centerY - y) <= radius) this.damageDog(dog, damage);
+    }
+  }
+
+  /**
+   * Removes a dead dog for good. A tamed one is deleted from `gameStore.dogs`, so it doesn't
+   * come back on the next transition or reload — taming another needs another dog and bone.
+   * No death animation: the dog has no death art yet, so it vanishes like a rodent does.
+   */
+  private killDog(dog: Dog) {
+    this.soundSystem.playAt(dog.typeDef.sounds.whimperSound, dog.centerX, dog.centerY);
+    const index = this.dogs.indexOf(dog);
+    if (index >= 0) this.dogs.splice(index, 1);
+    destroyAgentDisplay(dog, this.worldContainer, this.animationSystem, [dog.healthBar]);
+    if (dog.tamed && dog.saveId) gameStore.getState().removeDog(dog.saveId);
+    debugRuntime.log(`[DEBUG] dog died: ${dog.id}${dog.saveId ? ` (save:${dog.saveId} removed)` : ''}`);
+  }
+
+  /** Heals the dog quickly once `healthRegenDelay` has passed since its last hit. */
+  private regenerate(dog: Dog, dt: number) {
+    if (dog.regenDelayTimer > 0) {
+      dog.regenDelayTimer -= dt;
+      return;
+    }
+    if (dog.health >= dog.maxHealth) return;
+    dog.health = Math.min(dog.maxHealth, dog.health + dog.typeDef.stats.healthRegenPerSecond * dt);
+  }
+
+  /**
+   * Positions and shows the bar for a moment after a hit — the same pop-up an enemy's gets —
+   * and returns whether it's up. Sorted just in front of the dog's own sprite.
+   */
+  private drawHealthBar(dog: Dog, dt: number, headAboveHitbox: number): boolean {
+    if (dog.healthBarTimer > 0) dog.healthBarTimer -= dt;
+    const shown = dog.healthBarTimer > 0;
+    dog.healthBar.visible = shown;
+    if (!shown) return false;
+    const barW = dog.hitboxW;
+    drawBar(dog.healthBar, barW, HEALTH_BAR_HEIGHT, dog.healthFraction, HEALTH_BAR_COLORS, 0.5);
+    dog.healthBar.x = dog.centerX - barW / 2;
+    dog.healthBar.y = dog.y - headAboveHitbox - HEALTH_BAR_GAP - HEALTH_BAR_HEIGHT;
+    dog.healthBar.zIndex = dog.sprite.zIndex + ALERT_ICON_DEPTH_BIAS;
+    return true;
+  }
+
   /** The live Enemy the dog is committed to, or null if it's gone. */
   private getTarget(dog: Dog): Enemy | null {
     if (!dog.targetEnemyId) return null;
@@ -760,6 +992,7 @@ export class DogSystem {
   private releaseTarget(dog: Dog) {
     dog.targetEnemyId = null;
     dog.chaseWithoutBiteTimer = 0;
+    dog.outOfSightTimer = 0;
     this.pickWanderTarget(dog);
     this.rollWanderPause(dog);
     this.transition(dog, DogState.WANDER);
@@ -782,29 +1015,62 @@ export class DogSystem {
     pickFleeRoute(dog, chunk, buildIsSolid(this.mapSystem, chunk, colliders), awayX, awayY);
   }
 
-  /** Applies one frame of movement along a unit heading, with facing, anim, and sound. */
-  private step(dog: Dog, nx: number, ny: number, speed: number, dt: number) {
+  /**
+   * Applies one frame of movement along a unit heading, with facing, anim, and sound, and
+   * returns the pixels actually covered after collision. The
+   * player's body is solid to the dog, as the dog's is to the player (`PlayerSystem.bodyColliders`).
+   */
+  private step(dog: Dog, nx: number, ny: number, speed: number, dt: number, gait = DogAnim.RUN): number {
     dog.direction = facingFromVelocity(nx, ny);
-    moveWithCollision(dog, nx * speed * dt, ny * speed * dt, this.collisionWorld, this.tileColliderBuf);
-    // Play the run legs at a cadence proportional to the actual ground speed this frame
-    // (`speed` is px/s), authored against `runSpeed`, so wandering doesn't skate and
-    // fleeing doesn't moonwalk — mirrors PlayerSystem's speed-scaled run animation.
-    const runFrameDuration = FRAME_DURATION * ((dog.typeDef.stats.runSpeed * TILE_SIZE) / speed);
-    playDirectionalAnimation(this.animationSystem, dog, DOG_ANIM_PREFIX, DogAnim.RUN, dt, runFrameDuration);
+    const fromX = dog.x;
+    const fromY = dog.y;
+    moveWithCollision(dog, nx * speed * dt, ny * speed * dt, this.collisionWorld, this.tileColliderBuf, [player.bounds]);
+    // Play the legs at a cadence proportional to the actual ground speed this frame (`speed`
+    // is px/s), authored against the gait's own speed, so a slowed wander doesn't skate and
+    // fleeing doesn't moonwalk — mirrors PlayerSystem's speed-scaled run animation. Only an
+    // amble walks; every committed movement (chase, flee, catching up to the owner) runs.
+    const stats = dog.typeDef.stats;
+    const [authoredSpeed, baseFrameDuration] = gait === DogAnim.WALK
+      ? [stats.walkSpeed, stats.walkFrameDuration]
+      : [stats.runSpeed, stats.runFrameDuration];
+    const frameDuration = baseFrameDuration * ((authoredSpeed * TILE_SIZE) / speed);
+    playDirectionalAnimation(this.animationSystem, dog, this.animPrefix(dog), gait, dt, frameDuration);
     tickWalkSound(dog, dt, dog.typeDef.sounds.walkSound, DOG_AI_CONFIG.walkSoundInterval, this.soundSystem);
+    return Math.hypot(dog.x - fromX, dog.y - fromY);
   }
 
   private transition(dog: Dog, newState: DogState) {
     dog.state = newState;
     dog.stateTimer = 0;
+    // Every bite starts at frame 0 rather than resuming a looped clip part-way through.
+    if (newState === DogState.ATTACK) this.animationSystem.reset(dog.id);
     if (newState !== DogState.CHASE && newState !== DogState.FLEE) {
       dog.path = null;
       dog.pathTimer = 0;
     }
   }
 
+  /**
+   * A random nearby spot the dog can walk straight to: its box clear there and nothing solid
+   * on the line between. Wandering steers straight at the target with no A*, so a spot in or
+   * behind a wall is one it can only grind against. Settles for the last roll if none of
+   * `wanderTargetAttempts` passes — the bump check in `updateWander` then ends the leg.
+   */
   private pickWanderTarget(dog: Dog) {
-    pickWanderTargetShared(dog, dog.typeDef.stats.wanderRadius * TILE_SIZE);
+    resetStallDetector(dog);
+    const range = dog.typeDef.stats.wanderRadius * TILE_SIZE;
+    for (let attempt = 0; attempt < DOG_AI_CONFIG.wanderTargetAttempts; attempt++) {
+      pickWanderTargetShared(dog, range);
+      const box = { x: dog.wanderTargetX, y: dog.wanderTargetY, width: dog.hitboxW, height: dog.hitboxH };
+      if (!this.collisionWorld.isBoxClear(box, true)) continue;
+      const toX = dog.wanderTargetX + dog.hitboxW / 2;
+      const toY = dog.wanderTargetY + dog.hitboxH / 2;
+      if (!this.collisionWorld.isSegmentClear(dog.centerX, dog.centerY, toX, toY)) continue;
+      // The player's body blocks the dog too, so a leg through them would end in a bump.
+      if (Physics.intersects(box, player.bounds)) continue;
+      if (Physics.segmentIntersects(dog.centerX, dog.centerY, toX, toY, player.bounds)) continue;
+      return;
+    }
   }
 
   private rollWanderPause(dog: Dog) {

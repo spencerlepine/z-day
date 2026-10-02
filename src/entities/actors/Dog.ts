@@ -1,15 +1,16 @@
 /**
  * Dog — runtime instance of a spawned dog entity.
  *
- * Extends `AiActor(Entity)` rather than `AiActor(CombatEntity)`: the dog is invulnerable
- * by design, so it deliberately has no `health`, no `takeDamage`, no health bar, and no
- * hit flash, and enemies have no reason to target it. That choice is expressed in the type
- * — moving it under `CombatEntity` would be the decision to make the dog killable.
+ * Extends `AiActor(CombatEntity)`: the dog has health, a hit flash and a floating health bar,
+ * and can die. Only area hazards reach it — blasts and burning ground, routed through
+ * `DogSystem.damageDog` — never the player's guns or melee, and enemies still ignore it.
+ * It regenerates quickly (`stats.healthRegenPerSecond`), and a tamed dog that dies is
+ * deleted from the save.
  *
  * Position, hitbox, facing, sprite, debug overlays, and the pathing / wander / flee state
  * all come from the base and the mixin. Visual state is managed by DogSystem.
  */
-import { AiActor, Entity } from '../Entity';
+import { AiActor, CombatEntity } from '../Entity';
 import { DOG_AI_CONFIG, DogType, DogTypeDef } from './DogTypes';
 import { StaminaPool } from '../traits/Stamina';
 
@@ -26,7 +27,7 @@ export enum DogState {
   FLEE = 'flee',
 }
 
-export class Dog extends AiActor(Entity) {
+export class Dog extends AiActor(CombatEntity) {
   typeName: DogType;
   typeDef: DogTypeDef;
   state: DogState = DogState.WANDER;
@@ -62,8 +63,14 @@ export class Dog extends AiActor(Entity) {
   /** Seconds chasing the committed target without landing a bite. */
   chaseWithoutBiteTimer = 0;
 
+  /** Seconds the committed target has been continuously out of the dog's line of sight. */
+  outOfSightTimer = 0;
+
+  /** Seconds until regeneration resumes — reset to `stats.healthRegenDelay` by every hit. */
+  regenDelayTimer = 0;
+
   constructor(id: string, typeName: DogType, typeDef: DogTypeDef, x: number, y: number) {
-    super(id, x, y, typeDef.stats);
+    super(id, x, y, typeDef.stats, typeDef.stats.health);
     this.typeName = typeName;
     this.typeDef = typeDef;
     this.attackStat = typeDef.stats.attackStat;
@@ -73,5 +80,13 @@ export class Dog extends AiActor(Entity) {
     this.wanderPauseTimer = pauseMin + Math.random() * (pauseMax - pauseMin);
     // Breeds that declare no pool never tire — the inherited default is null.
     if (typeDef.stamina) this.stamina = new StaminaPool(typeDef.stamina);
+  }
+
+  /**
+   * Top-centre of the sprite, for the world tooltip offering to tame this dog. Read live so
+   * the prompt follows a dog that wanders while the player stands beside it.
+   */
+  tooltipAnchor(): { x: number; y: number } {
+    return { x: this.centerX, y: this.y - this.hitboxOffsetY };
   }
 }

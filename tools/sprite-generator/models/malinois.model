@@ -1,0 +1,256 @@
+# Belgian Malinois - friendly K9 companion.
+# Units: metres. Authoring space: +x = nose direction, +y = dog's LEFT, +z = up,
+# origin on the ground under the middle of the torso. See README.md.
+
+name: malinois
+description: Belgian Malinois, fawn coat with black mask, black ears and dark saddle.
+palette: apocalypse
+frame: [24, 24]
+
+# Chunkier than a real Malinois so it reads at 24 px: shorter, 30 % wider.
+stylize: [0.9, 1.3, 1.0]
+
+camera:
+  elevation: 35         # degrees above the horizon (shared by every character)
+  scale: 13.7           # pixels per metre (0.75x the 18.24 proof of concept, to sit beside the 16px player); "auto" = fit poses in `fit`
+  anchor: [12, 20.25]   # pixel under the dog's centre on the ground; "auto" with scale
+  fit: [idle]
+
+materials:
+  black:  {ramp: worn_black}
+  saddle: {ramp: fawn_dark}
+  fawn:   {ramp: fawn}
+  cream:  {ramp: cream}
+  eye:    {color: eye_amber, priority: 4}
+  nose:   {color: nose, priority: 2.5}
+  mouth:  {color: mouth, priority: 2}
+
+# Smooth-blend groups. k = blend radius inside the group, join = blend into the body.
+groups:
+  body:   {k: 0.08}
+  head:   {k: 0.035, join: 0.045}
+  jaw:    {k: 0.0,   join: 0.01}
+  ear:    {k: 0.0,   join: 0.02}
+  leg:    {k: 0.0,   join: 0.045}
+  tail:   {k: 0.02,  join: 0.03}
+  detail: {k: 0.0,   join: 0.0}
+
+bones:
+  - {name: root,        pivot: [0, 0, 0]}
+  - {name: spine_front, parent: root,        pivot: [0, 0, 0.47]}
+  - {name: spine_rear,  parent: root,        pivot: [0, 0, 0.47]}
+  - {name: neck,        parent: spine_front, pivot: [0.21, 0, 0.53]}
+  - {name: head,        parent: neck,        pivot: [0.29, 0, 0.70], scale: 1.35}   # big head = readable
+  - {name: jaw,         parent: head,        pivot: [0.355, 0, 0.715]}
+  - {name: ear,         parent: head,        pivot: [0.305, 0.052, 0.82], mirror: true}
+  - {name: tail,        parent: spine_rear,  pivot: [-0.32, 0, 0.53]}
+  - {name: fl,          parent: spine_front, pivot: [0.16, 0.075, 0.42],  mirror: true}  # front leg (shoulder)
+  - {name: fl_lower,    parent: fl,          pivot: [0.175, 0.082, 0.20], mirror: true}  # forearm
+  - {name: hl,          parent: spine_rear,  pivot: [-0.22, 0.085, 0.46], mirror: true}  # hind leg (hip)
+  - {name: hl_lower,    parent: hl,          pivot: [-0.16, 0.092, 0.27], mirror: true}  # stifle
+  - {name: hl_foot,     parent: hl_lower,    pivot: [-0.265, 0.088, 0.14], mirror: true} # hock
+
+# Coat markings shared by the torso parts (canonical coordinates).
+x-coat: &coat
+  - {where: "(z > 0.548) & (x < 0.24)", mat: saddle}             # dark-tipped back
+  - {where: "(z < 0.365) & (x < 0.12) & (x > -0.26)", mat: cream} # belly
+
+parts:
+  # torso
+  - {name: chest, bone: spine_front, group: body, mat: fawn, regions: *coat,
+     ellipsoid: {c: [0.16, 0, 0.45], r: [0.15, 0.13, 0.15]}}
+  - {name: ribs,  bone: spine_front, group: body, mat: fawn, regions: *coat,
+     ellipsoid: {c: [0.03, 0, 0.46], r: [0.17, 0.125, 0.13]}}
+  - {name: loin,  bone: spine_rear,  group: body, mat: fawn, regions: *coat,
+     ellipsoid: {c: [-0.13, 0, 0.475], r: [0.14, 0.108, 0.10]}}
+  - {name: rump,  bone: spine_rear,  group: body, mat: fawn, regions: *coat,
+     ellipsoid: {c: [-0.23, 0, 0.48], r: [0.115, 0.118, 0.11]}}
+  - name: neck
+    bone: neck
+    group: body
+    mat: fawn
+    regions:
+      - {where: "(z > 0.548) & (x < 0.24)", mat: saddle}
+      - {where: "(x < 0.27) & (z > 0.6)", mat: saddle}
+    cone: {a: [0.21, 0, 0.52], b: [0.30, 0, 0.71], r1: 0.09, r2: 0.068}
+
+  # head: fawn skull, black mask, black ears
+  - name: skull
+    bone: head
+    group: head
+    mat: fawn
+    regions:
+      - {where: "((x > 0.39) & (z < 0.812)) | (z < 0.722)", mat: black}
+    ellipsoid: {c: [0.33, 0, 0.765], r: [0.10, 0.082, 0.082]}
+  - {name: muzzle, bone: head, group: head, mat: black,
+     cone: {a: [0.38, 0, 0.745], b: [0.505, 0, 0.72], r1: 0.056, r2: 0.034}}
+  - {name: nose,   bone: head, group: head, mat: nose,
+     ellipsoid: {c: [0.528, 0, 0.73], r: [0.024, 0.026, 0.022]}}
+  - {name: jaw,    bone: jaw,  group: jaw,  mat: black,
+     cone: {a: [0.36, 0, 0.705], b: [0.47, 0, 0.695], r1: 0.045, r2: 0.026}}
+  # mouth interior: hidden inside muzzle + jaw until the jaw opens
+  - {name: mouth,  bone: head, group: detail, mat: mouth,
+     ellipsoid: {c: [0.43, 0, 0.70], r: [0.075, 0.028, 0.025]}}
+  - {name: tongue, bone: jaw,  group: detail, mat: mouth,
+     ellipsoid: {c: [0.42, 0, 0.725], r: [0.06, 0.024, 0.012]}}
+  - {name: eye, bone: head, mirror: true, group: detail, mat: eye,
+     ellipsoid: {c: [0.405, 0.047, 0.795], r: [0.018, 0.018, 0.016]}}
+  - {name: ear, bone: ear, mirror: true, group: ear, mat: black,
+     cone: {a: [0.305, 0.052, 0.82], b: [0.295, 0.085, 0.985], r1: 0.05, r2: 0.008},
+     squash: {center: [0.30, 0.07, 0.9], scale: [0.85, 1, 1]}}
+
+  # front legs
+  - {name: fl_upper, bone: fl, mirror: true, group: leg, mat: fawn, far_shade: true,
+     cone: {a: [0.16, 0.075, 0.42], b: [0.175, 0.082, 0.20], r1: 0.062, r2: 0.044}}
+  - {name: fl_fore,  bone: fl_lower, mirror: true, group: leg, mat: fawn, far_shade: true,
+     cone: {a: [0.175, 0.082, 0.20], b: [0.185, 0.082, 0.05], r1: 0.044, r2: 0.036}}
+  - {name: fl_paw,   bone: fl_lower, mirror: true, group: leg, mat: fawn, far_shade: true,
+     ellipsoid: {c: [0.21, 0.082, 0.03], r: [0.05, 0.04, 0.032]}}
+
+  # hind legs
+  - {name: hl_thigh,  bone: hl, mirror: true, group: leg, mat: fawn, far_shade: true,
+     cone: {a: [-0.22, 0.085, 0.46], b: [-0.16, 0.092, 0.27], r1: 0.088, r2: 0.054}}
+  - {name: hl_gaskin, bone: hl_lower, mirror: true, group: leg, mat: fawn, far_shade: true,
+     cone: {a: [-0.16, 0.092, 0.27], b: [-0.265, 0.088, 0.14], r1: 0.05, r2: 0.036}}
+  - {name: hl_meta,   bone: hl_foot, mirror: true, group: leg, mat: fawn, far_shade: true,
+     cone: {a: [-0.265, 0.088, 0.14], b: [-0.245, 0.088, 0.05], r1: 0.036, r2: 0.033}}
+  - {name: hl_paw,    bone: hl_foot, mirror: true, group: leg, mat: fawn, far_shade: true,
+     ellipsoid: {c: [-0.22, 0.088, 0.03], r: [0.05, 0.04, 0.032]}}
+
+  # tail: hangs low, black tip
+  - {name: tail1, bone: tail, group: tail, mat: fawn,
+     cone: {a: [-0.32, 0, 0.53], b: [-0.43, 0, 0.44], r1: 0.055, r2: 0.056}}
+  - {name: tail2, bone: tail, group: tail, mat: fawn,
+     cone: {a: [-0.43, 0, 0.44], b: [-0.49, 0, 0.32], r1: 0.056, r2: 0.045}}
+  - {name: tail3, bone: tail, group: tail, mat: black,
+     cone: {a: [-0.49, 0, 0.32], b: [-0.50, 0, 0.24], r1: 0.045, r2: 0.022}}
+
+# Channels: <bone>.<pitch|yaw|roll|tx|ty|tz|scale|swell>. A mirrored base name
+# (ear, fl, hl...) drives both sides; ear_l / ear_r drives one side.
+# Expression variables: f (frame), n (frames in this direction), t = f/n, dir.
+animations:
+  idle:
+    fps: 6
+    loop: true
+    frames: {down: 4, right: 12, up: 4}
+    vars:
+      breath: "0.5 - 0.5*cos(tau*f/4)"           # one breath every 4 frames
+      wag: "sin(tau*f/4) * between(f, 4, 8)"      # right only: tail swish on breath 2
+      flick: "between(f, 9, 11)"                  # right only: ear flick on breath 3
+    channels:
+      spine_front.swell: "1 + 0.04*breath"
+      neck.tz: "0.014*breath"
+      neck.pitch: "2*breath"
+      tail.yaw: "22*wag"
+      tail.pitch: "10*wag"
+      ear.pitch: "30*flick"                       # + pitch tips upright parts backward
+      head.pitch: "-4*flick"
+
+  walk:                      # slow 4-beat walk (lateral sequence): LH, LF, RH, RF, a quarter apart
+    fps: 8
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+      amp: "1.0 if dir == 'right' else 0.6"   # shorter steps where the body is foreshortened
+      lh: "ph"
+      lf: "ph - tau/4"
+      rh: "ph - tau/2"
+      rf: "ph - 3*tau/4"
+    channels:
+      root.tz: "0.008*(0.5 - 0.5*cos(2*ph))"   # a slight lift on each pair of footfalls
+      spine_front.pitch: "1.5*sin(2*ph)"
+      neck.pitch: "-2 + 2*sin(2*ph)"          # head nods with the steps, otherwise level
+      ear.pitch: 4
+      fl_l.pitch: "18*amp*sin(lf)"
+      fl_r.pitch: "18*amp*sin(rf)"
+      fl_lower_l.pitch: "-40*max(0, cos(lf))"   # paw lifts while the leg swings forward
+      fl_lower_r.pitch: "-40*max(0, cos(rf))"
+      hl_l.pitch: "16*amp*sin(lh)"
+      hl_r.pitch: "16*amp*sin(rh)"
+      hl_lower_l.pitch: "-22*max(0, cos(lh))"
+      hl_lower_r.pitch: "-22*max(0, cos(rh))"
+      hl_foot_l.pitch: "14*max(0, cos(lh))"
+      hl_foot_r.pitch: "14*max(0, cos(rh))"
+      tail.pitch: -10
+      tail.yaw: "8*sin(ph)"
+
+  run:                       # gallop: legs reach and gather, spine flexes, body bobs
+    fps: 12
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+      reach: "sin(ph)"               # +1 = front legs forward, hind legs back (extended)
+      ph2: "ph - 0.6"                # right legs lead slightly behind the left
+      amp: "1.0 if dir == 'right' else 0.65"   # shorter strides where the body is foreshortened
+    channels:
+      root.tx: {right: -0.03, down: -0.03, up: 0.03}
+      root.tz: "0.03*amp*(0.5 - 0.5*reach)"
+      root.pitch: "4*cos(ph)"
+      spine_front.pitch: "5*reach"
+      spine_rear.pitch: "-5*reach"
+      neck.pitch: "(-4 - 3*reach)*amp"
+      head.pitch: "4 + 3*reach"
+      ear.pitch: 16
+      ear.roll: 16                  # airplane ears: back and out, still visible head-on
+      fl_l.pitch: "34*amp*sin(ph)"
+      fl_r.pitch: "34*amp*sin(ph2)"
+      fl_lower_l.pitch: "-75*max(0, cos(ph))"     # paw tucks while the leg swings forward
+      fl_lower_r.pitch: "-75*max(0, cos(ph2))"
+      hl_l.pitch: "-28*amp*sin(ph)"
+      hl_r.pitch: "-28*amp*sin(ph2)"
+      hl_lower_l.pitch: "-30*max(0, -cos(ph))"
+      hl_lower_r.pitch: "-30*max(0, -cos(ph2))"
+      hl_foot_l.pitch: "20*max(0, -cos(ph))"
+      hl_foot_r.pitch: "20*max(0, -cos(ph2))"
+      tail.pitch: "-18 + 6*reach"
+
+  attack:                    # bite: pull back, small lunge, jaw snaps shut on frame 3
+    fps: 12
+    loop: false
+    frames: 6
+    vars:
+      amp: "1.0 if dir == 'right' else 0.6"
+      legs: "1.0 if dir == 'right' else 0.35"
+    channels:
+      root.tx:           "seq(f, [-0.065, -0.06, -0.05, -0.05, -0.055, -0.055]) if dir == 'right' else amp*seq(f, [-0.04, 0.0, 0.02, 0.02, 0.0, -0.01])"
+      root.tz:           "seq(f, [-0.025, 0.0, 0.01, 0.0, 0.0, 0.0])"
+      root.pitch:        "seq(f, [4, -3, -4, -4, -2, 0])"
+      neck.pitch:        "amp*seq(f, [12, -8, -13, -13, -6, 0])"
+      head.pitch:        "seq(f, [4, 6, 8, -4, -8, -2])"
+      jaw.pitch:         "seq(f, [0, -22, -36, 0, -6, 0])"
+      ear.pitch:         "seq(f, [12, 18, 18, 18, 12, 4])"
+      ear.roll:          "seq(f, [8, 16, 18, 18, 12, 4])"
+      fl.pitch:          "legs*seq(f, [-12, 8, 18, 18, 8, 0])"
+      fl_lower.pitch:    "seq(f, [0, -12, 0, 0, 0, 0])"
+      hl.pitch:          "legs*seq(f, [10, -10, -18, -16, -6, 0])"
+      tail.pitch:        "seq(f, [-8, -18, -22, -22, -14, -6])"
+
+  death:                     # yelp, topple onto its left side, then sink into the ground
+    fps: 10
+    loop: false
+    frames: 8
+    pivots:
+      root: [0, 0.13, 0]     # roll around the left-side ground contact, not the centre
+    vars:
+      roll: "seq(f, [10, 35, 66, 94, 88, 88, 88, 88])"
+      fall: "sin(radians(roll))"
+      down: "seq(f, [0, 0, 0, 0, 0, 0.11, 0.23, 0.42])"   # sink below z = 0 (ground clip hides it)
+      stiff: "seq(f, [0, 0.4, 0.8, 1, 1, 1, 1, 1])"
+    channels:
+      root.roll: "roll"
+      # keep the body centred in the frame while it tips over (screen-space framing per view)
+      root.ty: {down: "-0.73*fall", up: "-0.73*fall", right: "-0.36*fall"}
+      root.tx: {down: "-0.33*fall", up: "0.12*fall", right: "-0.05*fall"}
+      root.tz: "-down"
+      root.pitch: "seq(f, [7, 3, 0, 0, 0, 0, 0, 0])"
+      neck.pitch: "seq(f, [16, 8, -4, -10, -12, -12, -12, -12])"
+      neck.roll: "seq(f, [0, 0, 6, 12, 16, 16, 16, 16])"
+      head.pitch: "seq(f, [10, 4, 0, -4, -6, -6, -6, -6])"
+      jaw.pitch: "seq(f, [-22, -10, -4, -8, -10, -10, -10, -10])"
+      ear.pitch: "seq(f, [30, 20, 10, 6, 4, 4, 4, 4])"
+      fl.pitch: "-10 + 34*stiff"
+      fl_lower.pitch: "seq(f, [-20, -10, 0, 0, 0, 0, 0, 0])"
+      hl.pitch: "6 - 30*stiff"
+      tail.pitch: "seq(f, [-20, -10, 0, 10, 14, 14, 14, 14])"

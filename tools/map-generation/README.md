@@ -142,11 +142,96 @@ invariant above.
 
 1. `paintMaterialPatches` — noise blobs per material
 2. `paintPath` × N — curved routes, painted after the blobs so a route is never chopped up
-3. `jitterBoundaries` — high-frequency noise wobble on the outlines, so edges don't run straight
-4. `smoothCurvature` × `curvaturePasses` — 3×3 majority filter; the main roundness lever
-5. `roundBlobs` × `smoothPasses` — shave protruding knobs, fill single-tile notches
-6. `eraseUndersizedBlobs` / `separateMaterials` / `enforceMinThickness`, iterated to a fixed point
-7. `resolveOverlayGids` — 8-neighbour bitmask → sheet tile
+3. the biome's ground (lakes, rivers, the margin's patches) stamped over both
+4. **the ground plan applied** — enclosure floors in, everything it blocks back to grass
+5. `jitterBoundaries` — high-frequency noise wobble on the outlines, so edges don't run straight
+6. `smoothCurvature` × `curvaturePasses` — 3×3 majority filter; the main roundness lever
+7. `roundBlobs` × `smoothPasses` — shave protruding knobs, fill single-tile notches
+8. `wearStructureFloors` — nibble the inside edge of each compound floor
+9. `eraseUndersizedBlobs` / `separateMaterials` / `enforceMinThickness`, iterated to a fixed point
+10. `fordAcrossWater`
+11. `resolveOverlayGids` — 8-neighbour bitmask → sheet tile
+
+Stages 5–7 are the SHAPE passes and every write in them goes through `planAllows`, so a
+patch cannot wobble a tile into a structure's apron and a floor is never rounded off. Stage 9
+holds the **invariant** passes, and those deliberately *do* run over the floors — they only
+ever erase, so the worst they can do to a courtyard is a cosmetic nibble, and in exchange a
+floor can never be the thing that ships an undrawable tile or a material-vs-material seam.
+
+### Why Layer 2 is built last
+
+**The overlay is built AFTER the structural passes, and that inversion is the point.** It used
+to be step 2 of `generateRoom`, finished and resolved to GIDs before a single wall existed, so
+nothing tied the ground to the town: a dirt blob floored half a compound's courtyard, ran
+straight out through its wall and kept going into the field, and a building sat in the middle
+of a patch that passed it on three sides. The order in `generateRoom` is now:
+
+| # | Pass | Reads | Writes |
+|---|---|---|---|
+| 1 | `generateBaseAndPerimeter`, `computeInterior` | — | Layer 1, the ring |
+| 2 | the biome's ground for this footprint | the world biome | `biomeGround` |
+| 3 | `markPlannedWaterOccupied` | `biomeGround`, `patchMaterialAt` | occupancy |
+| 4 | connection doors | the ring | Layer 5, `plan.keepDry` |
+| 5 | `placeWallCompounds` | occupancy | Layer 5, `plan.floor` |
+| 6 | `placeBuildings` + `attachBuildingInteriors` | occupancy | Layer 5, `plan.blocked`, the door aprons |
+| 7 | `placeFenceEnclosure` × N | occupancy | interactables, `plan.floor` |
+| 8 | **`generateGroundOverlay`** | `plan` | **Layer 2** |
+| 9 | `markWaterOccupied`, `markUnreachableOccupied` | Layer 2 | occupancy |
+| 10 | containers, signs, wall art, spawn, boss, biome objects | everything | the rest |
+
+The one thing that made this circular is **water**, which is on Layer 2 but is *solid*, so a
+compound has to know where it is before it picks a spot. It is broken by splitting the question
+in two:
+
+- **`markPlannedWaterOccupied`** (step 3) gives the structural passes a cheap pre-image. Both
+  water sources are pure functions of position — the biome's lakes and rivers, and
+  `patchMaterialAt` for the chunk's own ponds — so the answer is available with no overlay. It
+  is deliberately *conservative*, since the clean-up chain then erodes a good deal of what the
+  threshold paints.
+- **A floored footprint is the backstop.** Any water that still lands under a structure is
+  forced back to grass by `plan.floor`, so correctness never rests on the pre-image being
+  exact. The pre-image's job is only that a lake or a river is never the thing that gets
+  scrubbed — hence `waterClearance`, kept at 1, since each structure keeps its own `spacing`
+  clear on top of it.
+
+`markWaterOccupied` and `markUnreachableOccupied` still run on the FINISHED layer (step 9), so
+the containers, signs, spawn point and boss are held to the real water, as before.
+
+### Structure floors and the apron band
+
+`CONFIG.structureGround` is the tuning; `planStructureGround` is the mechanism. A structural
+pass does not paint — it **records** what it wants of the ground on a per-cell plan
+(`createGroundPlan`), which `generateGroundOverlay` is the only reader of.
+
+| Structure | Floor | Apron |
+|---|---|---|
+| Wall compound | its WHOLE footprint — courtyard, wall cells and entrance gaps | `apron` (2) |
+| Fence pen | its whole footprint, posts included | `fenceApron` (1) |
+| Building | none; its roof is solid | `apron` (2) |
+| A building door | a `doorApron` (3×2) patch directly south of it, at `doorApronChance` | `apron` (2) |
+
+- **The apron band is the whole proof that the grass-gap invariant still holds.** Inside the
+  band every cell is floor or forced grass, so a foreign material can only exist *outside* it —
+  at least `apron + 1` tiles from the nearest floor cell, against a `materialGap` of 1. No case
+  analysis per structure kind, and nothing to re-derive when two of them land close together.
+- **The floor runs UNDER the wall cells, on purpose.** The wall art is a 3/4 view and its tile
+  is part transparent, so leaving the wall's own cell as grass draws a stripe of grass hugging
+  every wall — the exact artefact this pass exists to remove. It also makes the floor's outline
+  *literally* the compound's footprint, so a corner cut and a stepped corner show in the ground.
+- **The entrance gaps carry the floor through, and are the one part never worn**
+  (`wearStructureFloors` skips a gap cell and its neighbours). Everywhere else the floor's edge
+  is under a wall tile, so a nibble there is a speck of grass at the wall's base; at a gate it
+  is open ground the player walks over, and bare grass across it reads as a hole in the wall
+  rather than as a way in.
+- **Nesting works by two rules in `planStructureGround`,** since a building or a pen may well
+  land inside a courtyard: an existing floor is **never blocked** (so a building in a yard
+  stands *on* the yard instead of punching a ring of grass out of it), and the material is
+  **adopted** (`adoptFloorMaterial`) rather than re-rolled when one is already planned in reach,
+  so two enclosures a tile apart share one surface instead of needing a gap there is no room for.
+- **One material per enclosure, never two** — a second would put a material boundary *inside* a
+  courtyard, where the grass gap it needs cannot fit.
+- **Wear is noise, not `rng()`.** Wear is a property of the *place*, so re-rolling one
+  compound's size does not re-roll every other compound's edges with it.
 
 **Why patches come out round rather than square.** Three things fight grid-alignment, and
 all three are needed:
@@ -216,10 +301,13 @@ tile belongs to one. Three rules keep them plausible:
   can never eat a corner or read as a missing side. One or two entrances is the common case
   and a third is rare (`gapCountWeights`) — more than that reads as an unfinished wall.
 - **The courtyard is left as open floor** and is not marked occupied, so the later building,
-  container and sign passes fill it exactly as they fill open ground.
+  container and sign passes fill it exactly as they fill open ground. It is, however,
+  *surfaced*: a compound records a gravel or dirt floor over its whole footprint on the ground
+  plan, which Layer 2 is then built from — see "Structure floors and the apron band" above.
 
 They are placed **before** buildings — a compound is several times a building's footprint
-and finds a spot last if it goes second.
+and finds a spot last if it goes second — and both before Layer 2, which is built from what
+they recorded.
 
 The art comes from the same `autotileWallCells` that draws the perimeter, but with the
 **courtyard** as the interior mask rather than the room. That matters: a compound's south
@@ -319,6 +407,12 @@ things about whether a map is *playable*:
   of floor, and a container dropped in one is loot nobody can reach. The generator now folds
   the unreachable region into its occupancy grid (`markUnreachableOccupied`), which every
   placement pass already respects.
+- **Structure ground** — a fence pen is floored completely and in ONE material (a 4-6 tile pen is
+  right at `minFeatureSize`, so it is the floor most likely to be nibbled away, and a half-floored
+  pen is the visible symptom), and a building's footprint is uniformly surfaced: every shell tile
+  over the same material, or every shell tile over bare grass. A patch straddling a building's
+  footprint *is* a patch running under and past it. Both hold by construction once Layer 2 is built
+  from the ground plan, and both fail loudly on the pre-change output.
 - **Containment** — the player cannot walk out of the map. This one runs in **pixel space**
   against the real sub-tile collider boxes and a 12×14 player, because no tile-level check
   can see the failure it is looking for: collision is sub-tile, so a one-course perimeter can

@@ -22,6 +22,10 @@
  *                   the player can never see through the ground anywhere they can
  *                   stand, while leaving the map corners transparent so a room's
  *                   minimap footprint is its silhouette rather than a green square.
+ *   ground-underlay sand, and only sand — patches, the odd beach, a desert's whole floor
+ *                   (`generateGroundUnderlay`). Beneath the overlay, so every overlay edge
+ *                   drawn over it shows sand rather than grass: that is how a beach meets
+ *                   water, and gravel lies on a desert, with no grass seam between them.
  *   ground-overlay  dirt / gravel / water blobs and paths, drawn with the 15-tile
  *                   edge schema. Those tiles have transparent, deliberately ragged
  *                   border pixels, so the grass beneath shows through and the
@@ -35,9 +39,10 @@
  *
  * The generator enforces a >= 1 tile grass gap between dirt, gravel and water
  * (see `separateMaterials`). That means the only transition that ever occurs is
- * material-over-grass, which is exactly why two ground layers suffice — the layer
- * beneath any overlay edge tile is always the `ground-base` grass fill. There is
- * deliberately no general n-layer blending engine here.
+ * material-over-grass (or over sand), so the layer beneath any overlay edge tile is
+ * always the grass fill or the sand underlay. Sand is the one material that has to
+ * TOUCH the others, which is why it has a layer of its own rather than a slot in the
+ * overlay. There is deliberately no general n-layer blending engine here.
  *
  * Usage: node generate-maps.mjs
  * Output: ../../src/assets/maps/NNN_overworld.json (10 files) plus their NNN-NNN_room.json interiors
@@ -55,6 +60,7 @@ const GAME_ROOT = resolve(import.meta.dirname, '..', '..');
 // ─────────────────────────────────────────────────────────────────────────────
 const LayerName = {
   GROUND_BASE: 'ground-base',
+  GROUND_UNDERLAY: 'ground-underlay',
   GROUND_OVERLAY: 'ground-overlay',
   GROUND_DECOR: 'ground-decor',
   OBJECTS: 'objects',
@@ -112,6 +118,7 @@ const Tile = {
 // GID allocation. Contiguous per sheet; must match tilesets.json.
 //
 //   grass  4001-4015    dirt  4021-4035    gravel 4041-4055   water 4061-4075
+//   sand   4081-4095    forest-floor 4101-4115   (Layer 1b, `ground-underlay` — never overlay materials)
 //   rocks  3205  (V1 sheet, retained for ground-decor)
 //
 // The single-tile `wall` / `wall-overhead` / `door` / `chest` sheets (4081-4092) are
@@ -123,6 +130,8 @@ const Material = {
   DIRT: 'dirt',
   GRAVEL: 'gravel',
   WATER: 'water',
+  SAND: 'sand',
+  FOREST_FLOOR: 'forest-floor',
 };
 
 const MATERIAL_FIRSTGID = {
@@ -130,6 +139,8 @@ const MATERIAL_FIRSTGID = {
   [Material.DIRT]: 4021,
   [Material.GRAVEL]: 4041,
   [Material.WATER]: 4061,
+  [Material.SAND]: 4081,
+  [Material.FOREST_FLOOR]: 4101,
 };
 
 /** Resolve a material + local sheet tile to a global tile id. */
@@ -154,14 +165,32 @@ const GRASS_CENTER_GID = gidFor(Material.GRASS, Tile.CENTER);
  */
 const WATER_FIRSTGID = MATERIAL_FIRSTGID[Material.WATER];
 const TILES_PER_SHEET = SHEET_COLUMNS * 3;
+/**
+ * Gids reserved per ground sheet — the firstgids in tilesets.json are 20 apart. The 15-tile edge
+ * sheet takes the first 15; every ground sheet but rocks uses four more for the
+ * variants of their full centre tile (sheet row 3), so a gid's MATERIAL is read across all 20.
+ */
+const GIDS_PER_SHEET = 20;
+/** Local tile indices of the centre variants: sheet row 3, columns 0-3. See `applyCenterVariants`. */
+const CENTER_VARIANT_TILES = [sheetTile(0, 3), sheetTile(1, 3), sheetTile(2, 3), sheetTile(3, 3)];
 
 function isWaterGid(gid) {
-  return gid >= WATER_FIRSTGID && gid < WATER_FIRSTGID + TILES_PER_SHEET;
+  return gid >= WATER_FIRSTGID && gid < WATER_FIRSTGID + GIDS_PER_SHEET;
 }
 
 // Overlay materials, i.e. everything that is painted ON grass. Grass itself is
-// never an overlay — it is the base layer, so it never needs an edge tile.
+// never an overlay — it is the base layer, so it never needs an edge tile. Sand is
+// not one either: it has a layer of its own beneath the overlay (`generateGroundUnderlay`).
 const OVERLAY_MATERIALS = [Material.DIRT, Material.GRAVEL, Material.WATER];
+
+/** The overlay material a gid draws, or null for an empty cell. */
+function overlayMaterialOf(gid) {
+  for (const material of OVERLAY_MATERIALS) {
+    const first = MATERIAL_FIRSTGID[material];
+    if (gid >= first && gid < first + GIDS_PER_SHEET) return material;
+  }
+  return null;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Nine-slice structure sheets
@@ -208,6 +237,18 @@ const WALL = {
 };
 
 const BUILDING = { ...nineSlice(4161), DOOR: 4170 };
+
+/**
+ * A door's frame override (`MapInteractable.sprites`) for the bottom row of a two-storey building:
+ * the same door with plain wall where the standard art draws the roof-edge strip. Keyed by
+ * `MapObjectState` ('intact' / 'damaged'). The highlight is replaced too, because the sheet's
+ * highlight frame is the standard door.
+ */
+const DOOR_LOWER_STOREY_SPRITES = {
+  intact: 'door-south-closed-lower-storey',
+  damaged: 'door-south-open-lower-storey',
+  highlight: 'door-south-closed-lower-storey',
+};
 
 /**
  * Interior floor — `floor_plain_b` of the `indoor-rooms` sheet (4201-4300), at sheet row 6 /
@@ -464,15 +505,38 @@ const CONFIG = {
       { material: Material.GRAVEL, frequency: 0.07, threshold: 0.25, noiseOffset: 4700 },
     ],
 
-    // A lake is a noisy disc. `shapeNoise` is how far its radius wanders (0 = a circle). Lake centres
-    // keep out of every chunk's wall ring by `ringClearance` tiles, so a lake can lap into a chunk's
-    // margin or edge but never drown one.
+    // A lake is a noisy disc. `shapeNoise` is how far its radius wanders (0 = a circle). Its widest
+    // possible shore keeps `ringClearance` tiles outside every chunk's wall ring, so a lake can lap
+    // into a chunk's grass margin but never reaches the wall, let alone across it.
     lakes: { count: 3, radius: { min: 10, max: 18 }, shapeNoise: 0.45, ringClearance: 4, attempts: 400 },
 
     // A river is a meandering band from a point on the world's rim into a lake — every river ends in
-    // one, round-robin over `lakes`. `meander` is the sideways wander in tiles. Where it crosses a
-    // chunk it is real water, so `fordWidth`-wide fords are cut until the chunk's floor is one piece.
-    rivers: { count: 2, width: { min: 3, max: 4 }, meander: 18, segments: 32, fordWidth: 4 },
+    // one, round-robin over `lakes`. It NEVER crosses a chunk's wall ring: its course is a
+    // shortest path (`routeRiver`) over world tiles with every ring, grown by `ringClearance` tiles
+    // of bank past the river's own half-width, walled off — so it goes around a town, through the
+    // gaps between them, and at most runs past one in its grass margin. That path is only the
+    // backbone: a shortest path on a tile grid is long straight and 45° runs, so `snake` (below)
+    // is what makes it wind. `meander` is how much a noise cost field (sampled at
+    // `meanderFrequency`) bends the backbone itself; `controlSpacing` is the tiles between the
+    // points it is thinned to before it is smoothed into a curve.
+    //
+    // `fordWidth` is for the water still inside a chunk — its own patches, and a lake lapping in —
+    // which is forded until the chunk's floor is one piece.
+    rivers: {
+      count: 2,
+      // At least 5, so no river can be waded or jumped: it is a hard edge of the world, not a hazard.
+      width: { min: 5, max: 6 },
+      ringClearance: 3,
+      meander: 1.5,
+      meanderFrequency: 0.05,
+      controlSpacing: 6,
+      // The snaking laid over the routed course (`snakeRiver`): a sideways swing of up to
+      // `amplitude` tiles, whose wavelength drifts by ±`wavelengthNoise` of `wavelength` so no two
+      // bends match, eased in and out over `taper` tiles at each end so the river still leaves the
+      // rim and meets its lake head-on. Near a town the swing shrinks so the bank keeps its clearance.
+      snake: { amplitude: 11, wavelength: 46, wavelengthNoise: 0.5, taper: 24 },
+      fordWidth: 4,
+    },
 
     // A forest is a blob: a disc whose edge is pushed in and out by noise, `edgeNoise` of its radius
     // either way, which makes it concave as often as convex. One is centred on each `anchors` region
@@ -490,6 +554,49 @@ const CONFIG = {
       noiseFrequency: 0.045,
       treeChance: 0.55,
       deadTrunkChance: { forest: 0.4, elsewhere: 0.08 },
+      // A forest's ground, on `ground-underlay` like a desert's sand: the whole blob, under the water
+      // and the dirt and gravel too. A full tile of it holds a tree exactly as full grass does. Null
+      // leaves forests on grass. A desert wins where the two overlap, and sand keeps a grass gap
+      // from it, since two materials on one layer cannot touch.
+      floor: Material.FOREST_FLOOR,
+    },
+
+    // Sand — the one material on `ground-underlay`, BENEATH the overlay, so dirt, gravel and water
+    // drawn over it show sand through their ragged edges instead of grass. Three sources, all
+    // sampled in WORLD tiles so a chunk's margin and the world-map gaps around it agree:
+    //
+    //  - `patches`: small sparse blobs on grass, which may run under a dirt patch (the dirt draws
+    //    over it) but never near gravel — `gravelGap` tiles of grass are kept between the two —
+    //    and never within `patchWaterClearance` of water, so a pond stays grass-bordered.
+    //  - `beaches`: a stretch of shore where the noise fires gets sand `width` tiles deep, and sand
+    //    under the water there too, so the water's ragged edge shows sand and the beach meets it
+    //    with no grass seam. Sparse on purpose — most water stays bordered by grass.
+    //  - a desert (below) is sand everywhere.
+    sand: {
+      patches: { frequency: 0.09, threshold: 0.24, noiseOffset: 6100 },
+      patchWaterClearance: 2,
+      gravelGap: 1,
+      beaches: {
+        frequency: 0.05, threshold: 0.32, noiseOffset: 6500,
+        width: { min: 1, max: 3 }, widthFrequency: 0.15, widthOffset: 6900,
+      },
+    },
+
+    // A desert is a blob like a forest, centred on each chunk in `anchors` (indices into `rooms`,
+    // like `bosses`) plus `extra` anywhere, whose floor is sand outright. On top of it the chunk's
+    // own patches are replaced by `patches` — gravel only, so the layering stays sand + gravel: no
+    // dirt patches, dirt paths or ponds inside one, and every structure floor in it is gravel. A
+    // lake or river the world runs through it still shows, over sand, as an oasis. Nothing grows on
+    // sand, so a desert has no trees.
+    deserts: {
+      anchors: [4],
+      extra: 0,
+      radius: { min: 62, max: 72 },
+      edgeNoise: 0.3,
+      noiseFrequency: 0.04,
+      patches: [
+        { material: Material.GRAVEL, frequency: 0.09, threshold: 0.38, noiseOffset: 7300 },
+      ],
     },
   },
 
@@ -532,6 +639,19 @@ const CONFIG = {
     thickness: 1,
   },
 
+  // Texture for the full ground tiles. Each material sheet carries four variants of its CENTER tile
+  // (row 3, drawn by tools/generate-ground-tiles), and every CENTER cell on a chunk's ground layers is
+  // swapped for one of them — or left plain — by `weights`: [plain, variant 1, 2, 3, 4]. Chosen by a
+  // hash of the world tile at build time, never at runtime, and LAST of all the passes, so nothing
+  // that reads a tile as "full dirt" or "full grass" ever sees a variant. Edges are never varied.
+  groundVariants: {
+    // Water's variants #3 and #4 ANIMATE — their frames ship on a separate sheet, played at runtime
+    // by TileCullingSystem; the map only stores the frame-0 gid, the same as for a still variant.
+    materials: [Material.GRASS, Material.DIRT, Material.GRAVEL, Material.SAND, Material.FOREST_FLOOR, Material.WATER],
+    weights: [0.20, 0.30, 0.166, 0.20, 0.134],
+    salt: 8800,
+  },
+
   // Layer 2 — dirt / gravel / water blobs and paths.
   groundOverlay: {
     // Organic blotches, per material. `frequency` is the noise scale (smaller =
@@ -543,7 +663,7 @@ const CONFIG = {
       // weighting changes, or coverage collapses.
       { material: Material.DIRT, frequency: 0.10, threshold: 0.44, noiseOffset: 300 },
       { material: Material.GRAVEL, frequency: 0.12, threshold: 0.36, noiseOffset: 700 },
-      { material: Material.WATER, frequency: 0.07, threshold: 0.31, noiseOffset: 1100 },
+      { material: Material.WATER, frequency: 0.05, threshold: 0.31, noiseOffset: 1100 },
     ],
     // Blobs smaller than this are erased rather than drawn. A 1-2 tile speckle
     // reads as noise, not as terrain, and rounding it produces mush.
@@ -573,6 +693,21 @@ const CONFIG = {
     // >= 1: it is what guarantees every transition is material-over-grass, which
     // is what makes two ground layers sufficient.
     materialGap: 1,
+    // The building block of every body of water: a `waterMinWidth`² square with its four corner
+    // tiles cut off (`roundedStamp`). Every water cell must lie inside a fully-water stamp
+    // (`enforceWaterMinWidth`), so a lake is a union of them. That rules out the 1-2 tile spikes and
+    // channels a per-axis test lets through — and, because the stamp itself is chamfered, it rules
+    // out a SQUARE corner too: at every convex corner one arm steps after a single tile, which the
+    // corner and inner-corner tiles draw as a round. A plain square stamp left a right angle
+    // wherever two straight shores met. The matching closing (`fillWaterNotches`) uses the same
+    // stamp on the grass, so a notch into a lake is rounded the same way. Must be >= 4: at 3 the
+    // stamp is a plus sign, whose 1-wide arms the tile sheet cannot draw.
+    waterMinWidth: 4,
+    // Smallest body of water a chunk keeps, as the side of a square: a pond survives only if it
+    // holds one full `waterMinCore`² block of water (`eraseWaterWithoutCore`). Everything smaller
+    // — the puddles a noise threshold scatters — goes back to grass, so a town has a few real
+    // ponds rather than many specks. Must be >= `waterMinWidth`.
+    waterMinCore: 5,
   },
 
   // Paths — walkable routes across the room.
@@ -666,6 +801,9 @@ const CONFIG = {
     // always walk round one.
     spacing: 2,
     doorChance: 0.65,
+    // Chance a building gets a second storey: one extra row of facade below the roof. See
+    // `placeBuildings` for why that row is the south-wall piece repeated.
+    twoStoreyChance: 0.35,
   },
 
   // Walled compounds — large rectangular enclosures of the `walls` autotile: a parking
@@ -1359,7 +1497,7 @@ const TREE = { CANOPY: 4301, TRUNK: 4302, DEAD_TRUNK: 4303 };
 
 /** What the ground at an object's foot is — the one thing that decides what may stand there. */
 const Footing = {
-  /** Plain grass: no overlay piece at all, not even a dirt or water edge. */
+  /** Plain grass, or a full tile of forest floor: no overlay piece at all, not even a dirt or water edge. */
   FULL_GRASS: 'full_grass',
   /** The dirt sheet's CENTER tile: dirt on every side, no ragged edge. */
   FULL_DIRT: 'full_dirt',
@@ -1415,7 +1553,9 @@ function planBiome(placedRooms) {
     const radius = randFloat(lakeCfg.radius.min, lakeCfg.radius.max);
     for (let attempt = 0; attempt < lakeCfg.attempts; attempt++) {
       const c = anywhere();
-      const clearOfRings = placedRooms.every((r) => Math.hypot(c.x - r.centerX, c.y - r.centerY) >= ringRadius(r) + lakeCfg.ringClearance);
+      // The lake's farthest possible shore, not its centre, keeps `ringClearance` off every wall ring.
+      const reach = radius * (1 + lakeCfg.shapeNoise);
+      const clearOfRings = placedRooms.every((r) => Math.hypot(c.x - r.centerX, c.y - r.centerY) >= ringRadius(r) + reach + lakeCfg.ringClearance);
       const clearOfLakes = lakes.every((l) => Math.hypot(c.x - l.x, c.y - l.y) >= l.radius + radius + 4);
       if (!clearOfRings || !clearOfLakes) continue;
       lakes.push({ x: c.x, y: c.y, radius, noiseOffset: randFloat(0, 1000) });
@@ -1425,8 +1565,8 @@ function planBiome(placedRooms) {
   if (lakes.length < lakeCfg.count) console.warn(`  biome: only ${lakes.length}/${lakeCfg.count} lakes found room`);
   if (riverCfg.count > 0 && lakes.length === 0) throw new Error('biome: rivers need a lake to run into, and none was placed');
 
-  // A river starts on the world's rim and runs to its lake's centre; the lake swallows the end. Its
-  // course is the straight line bent sideways by noise, pinned to zero at both ends.
+  // A river starts on the world's rim and runs into its lake, routed around every wall ring.
+  const rings = placedRooms.map((r) => ({ x: r.centerX, y: r.centerY, radius: ringRadius(r) }));
   const rivers = [];
   for (let n = 0; n < riverCfg.count; n++) {
     const lake = lakes[n % lakes.length];
@@ -1438,17 +1578,14 @@ function planBiome(placedRooms) {
       { x: bounds.minX + t * (bounds.maxX - bounds.minX), y: bounds.maxY },
       { x: bounds.minX, y: bounds.minY + t * (bounds.maxY - bounds.minY) },
     ][side];
-    const dx = lake.x - start.x;
-    const dy = lake.y - start.y;
-    const length = Math.hypot(dx, dy);
     const noiseOffset = randFloat(0, 1000);
-    const points = [];
-    for (let i = 0; i <= riverCfg.segments; i++) {
-      const u = i / riverCfg.segments;
-      const bend = (noise(u * 4 + noiseOffset, noiseOffset) - 0.5) * 2 * riverCfg.meander * Math.sin(Math.PI * u);
-      points.push({ x: start.x + dx * u - (dy / length) * bend, y: start.y + dy * u + (dx / length) * bend });
+    const width = randInt(riverCfg.width.min, riverCfg.width.max);
+    const points = routeRiver(bounds, rings, start, lake, width, noiseOffset);
+    if (!points) {
+      console.warn(`  biome: river ${n} found no course to its lake that keeps clear of every wall ring — dropped`);
+      continue;
     }
-    rivers.push({ points, width: randInt(riverCfg.width.min, riverCfg.width.max), lake });
+    rivers.push({ points, width, lake, box: polylineBox(points, width / 2) });
   }
 
   const forests = [];
@@ -1463,8 +1600,25 @@ function planBiome(placedRooms) {
     addForest({ x: center.x + randFloat(-20, 20), y: center.y + randFloat(-20, 20) });
   }
   for (let n = 0; n < forestCfg.extra; n++) addForest(anywhere());
+  const treeSalt = Math.floor(rng() * 0x7fffffff);
 
-  return { bounds, lakes, rivers, forests, treeSalt: Math.floor(rng() * 0x7fffffff) };
+  // Drawn after everything above, so adding deserts moved no lake, river, forest or tree.
+  const desertCfg = CONFIG.biome.deserts;
+  const deserts = [];
+  const addDesert = (centre) => deserts.push({
+    x: centre.x,
+    y: centre.y,
+    radius: randFloat(desertCfg.radius.min, desertCfg.radius.max),
+    noiseOffset: randFloat(0, 1000),
+  });
+  for (const roomIdx of desertCfg.anchors) {
+    const room = placedRooms[roomIdx];
+    if (!room) throw new Error(`biome: desert anchor ${roomIdx} is not a room index`);
+    addDesert({ x: room.centerX, y: room.centerY });
+  }
+  for (let n = 0; n < desertCfg.extra; n++) addDesert(anywhere());
+
+  return { bounds, lakes, rivers, forests, deserts, treeSalt };
 }
 
 function isLakeWater(lake, x, y) {
@@ -1477,20 +1631,419 @@ function isLakeWater(lake, x, y) {
   return Math.hypot(dx, dy) < lake.radius * (1 + wobble * 2 * CONFIG.biome.lakes.shapeNoise);
 }
 
-function isRiverWater(river, x, y) {
-  const p = { x: x + 0.5, y: y + 0.5 };
-  for (let i = 1; i < river.points.length; i++) {
-    if (pointSegmentDistance(p, river.points[i - 1], river.points[i]) < river.width / 2) return true;
+/** Bounding box of a polyline, grown by `pad` on every side. */
+function polylineBox(points, pad) {
+  return {
+    minX: Math.min(...points.map((p) => p.x)) - pad,
+    minY: Math.min(...points.map((p) => p.y)) - pad,
+    maxX: Math.max(...points.map((p) => p.x)) + pad,
+    maxY: Math.max(...points.map((p) => p.y)) + pad,
+  };
+}
+
+/** Whether no point of the polyline comes within `keepOut(ring)` of a ring's centre. */
+function polylineClearOfRings(points, rings, keepOut) {
+  for (let i = 1; i < points.length; i++) {
+    for (const ring of rings) {
+      if (pointSegmentDistance(ring, points[i - 1], points[i]) < keepOut(ring)) return false;
+    }
   }
-  return false;
+  return true;
+}
+
+/** One round of Chaikin corner-cutting, ends pinned. */
+function chaikin(points) {
+  const out = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    out.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 });
+    out.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 });
+  }
+  out.push(points[points.length - 1]);
+  return out;
+}
+
+const ROUTE_STEPS = [
+  { dx: 1, dy: 0, cost: 1 }, { dx: -1, dy: 0, cost: 1 }, { dx: 0, dy: 1, cost: 1 }, { dx: 0, dy: -1, cost: 1 },
+  { dx: 1, dy: 1, cost: Math.SQRT2 }, { dx: 1, dy: -1, cost: Math.SQRT2 },
+  { dx: -1, dy: 1, cost: Math.SQRT2 }, { dx: -1, dy: -1, cost: Math.SQRT2 },
+];
+
+/**
+ * A river's course from `start` on the world's rim into `lake`, as a smooth polyline in world tiles,
+ * that keeps the whole band — `width` wide — at least `ringClearance` tiles outside every wall ring.
+ * Null if the lake cannot be reached that way.
+ *
+ * A* over world tiles, 8-connected, with every tile inside a ring's keep-out disc impassable — so the
+ * river goes around a town rather than through its wall, and squeezes between two only where the gap
+ * really holds it. Each step costs its length times `1 + meander · noise`, so the cheapest course
+ * wanders instead of hugging the straight line. The goal is any lake tile outside every keep-out
+ * disc: the river joins the lake where it meets it, which may not be the side facing the rim.
+ *
+ * The tile path is thinned to every `controlSpacing`-th tile and rounded with Chaikin's corner-cutting.
+ * Smoothing only ever pulls a curve inside its control polygon, so it can cut a corner into a disc it
+ * was skirting; the smoothed curve is therefore re-checked, and if it fails, the raw tile path — clear
+ * by construction — is used instead. That backbone is then snaked (`snakeRiver`).
+ */
+function routeRiver(bounds, rings, start, lake, width, noiseOffset) {
+  const { ringClearance, meander, meanderFrequency, controlSpacing } = CONFIG.biome.rivers;
+  const keepOut = (ring) => ring.radius + width / 2 + ringClearance;
+  const ox = Math.floor(bounds.minX);
+  const oy = Math.floor(bounds.minY);
+  const w = Math.ceil(bounds.maxX) - ox;
+  const h = Math.ceil(bounds.maxY) - oy;
+  const count = w * h;
+  const centre = (i) => ({ x: ox + (i % w) + 0.5, y: oy + Math.floor(i / w) + 0.5 });
+
+  const blocked = new Uint8Array(count);
+  for (const ring of rings) {
+    const r = keepOut(ring);
+    for (let y = Math.max(0, Math.floor(ring.y - r - oy)); y <= Math.min(h - 1, Math.ceil(ring.y + r - oy)); y++) {
+      for (let x = Math.max(0, Math.floor(ring.x - r - ox)); x <= Math.min(w - 1, Math.ceil(ring.x + r - ox)); x++) {
+        if (Math.hypot(ox + x + 0.5 - ring.x, oy + y + 0.5 - ring.y) < r) blocked[y * w + x] = 1;
+      }
+    }
+  }
+
+  const clampX = (v) => Math.max(0, Math.min(w - 1, Math.floor(v - ox)));
+  const clampY = (v) => Math.max(0, Math.min(h - 1, Math.floor(v - oy)));
+  const startIdx = clampY(start.y) * w + clampX(start.x);
+  if (blocked[startIdx]) return null;
+
+  // Keep off the world's own edge, bar a mouth around the start: the open strip along the border
+  // is otherwise the cheapest road anywhere, and a river drawn along it is half cut off.
+  const edge = Math.ceil(width / 2 + CONFIG.biome.rivers.snake.amplitude);
+  const mouth = edge * 3;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (x >= edge && y >= edge && x < w - edge && y < h - edge) continue;
+      const c = centre(y * w + x);
+      if (Math.hypot(c.x - start.x, c.y - start.y) > mouth) blocked[y * w + x] = 1;
+    }
+  }
+  const isGoal = (i) => isLakeWater(lake, ox + (i % w), oy + Math.floor(i / w));
+
+  // A* — the heuristic is the straight-line distance to the lake's edge, admissible since no step
+  // costs less than its length.
+  const heuristic = (i) => {
+    const c = centre(i);
+    return Math.max(0, Math.hypot(c.x - lake.x, c.y - lake.y) - lake.radius * (1 + CONFIG.biome.lakes.shapeNoise));
+  };
+  const cost = new Float64Array(count).fill(Infinity);
+  const from = new Int32Array(count).fill(-1);
+  const closed = new Uint8Array(count);
+  const heap = [];
+  const push = (i, f) => {
+    heap.push({ i, f });
+    let k = heap.length - 1;
+    while (k > 0) {
+      const parent = (k - 1) >> 1;
+      if (heap[parent].f <= heap[k].f) break;
+      [heap[parent], heap[k]] = [heap[k], heap[parent]];
+      k = parent;
+    }
+  };
+  const pop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length > 0) {
+      heap[0] = last;
+      let k = 0;
+      for (;;) {
+        const l = 2 * k + 1;
+        const r = l + 1;
+        let m = k;
+        if (l < heap.length && heap[l].f < heap[m].f) m = l;
+        if (r < heap.length && heap[r].f < heap[m].f) m = r;
+        if (m === k) break;
+        [heap[m], heap[k]] = [heap[k], heap[m]];
+        k = m;
+      }
+    }
+    return top;
+  };
+
+  cost[startIdx] = 0;
+  push(startIdx, heuristic(startIdx));
+  let goal = -1;
+  while (heap.length > 0) {
+    const { i } = pop();
+    if (closed[i]) continue;
+    closed[i] = 1;
+    if (isGoal(i)) { goal = i; break; }
+    const x = i % w;
+    const y = (i - x) / w;
+    for (const step of ROUTE_STEPS) {
+      const nx = x + step.dx;
+      const ny = y + step.dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const ni = ny * w + nx;
+      if (blocked[ni] || closed[ni]) continue;
+      const wander = 1 + meander * groundNoise(ox + nx, oy + ny, meanderFrequency, noiseOffset);
+      const next = cost[i] + step.cost * wander;
+      if (next < cost[ni]) {
+        cost[ni] = next;
+        from[ni] = i;
+        push(ni, next + heuristic(ni));
+      }
+    }
+  }
+  if (goal < 0) return null;
+
+  const tiles = [];
+  for (let i = goal; i >= 0; i = from[i]) tiles.push(centre(i));
+  tiles.reverse();
+  // The rim point itself, so the river runs off the edge of the world rather than stopping short.
+  const raw = [start, ...tiles];
+
+  const control = raw.filter((_, k) => k % controlSpacing === 0 || k === raw.length - 1);
+  const smooth = chaikin(chaikin(chaikin(control)));
+  const spine = polylineClearOfRings(smooth, rings, keepOut) ? smooth : raw;
+  return snakeRiver(spine, rings, keepOut, noiseOffset);
+}
+
+/** Tiles between the points a river's backbone is resampled to before it is snaked. */
+const SNAKE_STEP = 2;
+
+/**
+ * Winds a river's backbone — clear of every ring, but long and nearly straight — into a snaking
+ * course, by pushing each point sideways along the backbone's normal by a sine whose wavelength and
+ * height both drift with noise (`CONFIG.biome.rivers.snake`), eased to nothing at both ends.
+ *
+ * Clearance is kept, not hoped for. Each point takes the largest share of its swing (1, ¾, ½, ¼, 0)
+ * that keeps it `keepOut + 1` off every ring; that share is spread to its neighbours (a running
+ * minimum) and then averaged, so a bend flattens smoothly as the river passes a town instead of
+ * kinking — and since every neighbour's minimum already counts this point, the average can never
+ * exceed what this point allows. The finished curve is re-checked segment by segment; if a corner
+ * still clips a disc the whole swing is halved and retried, and the backbone is the last resort.
+ */
+function snakeRiver(spine, rings, keepOut, noiseOffset) {
+  const { amplitude, wavelength, wavelengthNoise, taper } = CONFIG.biome.rivers.snake;
+
+  // Resample by arc length, so the wave is measured in tiles rather than in control points.
+  const pts = [spine[0]];
+  let carry = 0;
+  for (let i = 1; i < spine.length; i++) {
+    const a = spine[i - 1];
+    const b = spine[i];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    let t = SNAKE_STEP - carry;
+    while (t <= len) {
+      pts.push({ x: a.x + ((b.x - a.x) * t) / len, y: a.y + ((b.y - a.y) * t) / len });
+      t += SNAKE_STEP;
+    }
+    carry = len - (t - SNAKE_STEP);
+  }
+  pts.push(spine[spine.length - 1]);
+  const n = pts.length;
+  const total = (n - 1) * SNAKE_STEP;
+
+  // The wave: phase advances by a wavelength that drifts with noise, and the height drifts too.
+  const offset = new Float64Array(n);
+  let phase = noise(noiseOffset, noiseOffset * 0.5) * Math.PI * 2;
+  for (let i = 0; i < n; i++) {
+    const s = i * SNAKE_STEP;
+    const drift = 1 + (noise(s * 0.015 + noiseOffset, noiseOffset + 31) - 0.5) * 2 * wavelengthNoise;
+    phase += (Math.PI * 2 * SNAKE_STEP) / (wavelength * drift);
+    const height = 0.55 + 0.45 * noise(s * 0.02 + noiseOffset + 77, noiseOffset + 53);
+    const ease = Math.min(1, s / taper, (total - s) / taper);
+    offset[i] = amplitude * height * Math.max(0, ease) * Math.sin(phase);
+  }
+
+  const normalAt = (i) => {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(n - 1, i + 1)];
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
+  };
+  const normals = pts.map((_, i) => normalAt(i));
+  const pointClear = (p) => rings.every((ring) => Math.hypot(p.x - ring.x, p.y - ring.y) >= keepOut(ring) + 1);
+
+  // Each point's allowed share of its swing, then spread and softened over `window` points.
+  const window = Math.ceil(taper / SNAKE_STEP);
+  const shares = [1, 0.75, 0.5, 0.25, 0];
+  const allowed = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    // No share at all where the backbone itself is inside the +1 margin — it is already clear of
+    // the keep-out disc proper, so it stays where it is.
+    allowed[i] = shares.find((f) => pointClear({
+      x: pts[i].x + normals[i].x * offset[i] * f,
+      y: pts[i].y + normals[i].y * offset[i] * f,
+    })) ?? 0;
+  }
+  const spread = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let m = 1;
+    for (let j = Math.max(0, i - window); j <= Math.min(n - 1, i + window); j++) m = Math.min(m, allowed[j]);
+    spread[i] = m;
+  }
+  const scale = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let sum = 0;
+    let count = 0;
+    for (let j = Math.max(0, i - window); j <= Math.min(n - 1, i + window); j++) { sum += spread[j]; count++; }
+    scale[i] = sum / count;
+  }
+
+  for (let factor = 1; factor >= 0.25; factor /= 2) {
+    const course = pts.map((p, i) => ({
+      x: p.x + normals[i].x * offset[i] * scale[i] * factor,
+      y: p.y + normals[i].y * offset[i] * scale[i] * factor,
+    }));
+    if (polylineClearOfRings(course, rings, keepOut)) return course;
+  }
+  return spine;
+}
+
+/**
+ * Whether world tile (x, y)'s centre lies within half the river's width of its course. Answered from
+ * a tile mask of the river's `box`, rasterised on first use — a snaked river has hundreds of
+ * segments, and this is asked several times for every tile of the world.
+ */
+export function isRiverWater(river, x, y) {
+  const { box } = river;
+  if (x + 0.5 < box.minX || x + 0.5 > box.maxX || y + 0.5 < box.minY || y + 0.5 > box.maxY) return false;
+  if (!river.mask) river.mask = rasteriseRiver(river);
+  const { mask, ox, oy, w } = river.mask;
+  return mask[(y - oy) * w + (x - ox)] === 1;
+}
+
+function rasteriseRiver(river) {
+  const { box, points, width } = river;
+  const ox = Math.floor(box.minX);
+  const oy = Math.floor(box.minY);
+  const w = Math.ceil(box.maxX) - ox + 1;
+  const h = Math.ceil(box.maxY) - oy + 1;
+  const mask = new Uint8Array(w * h);
+  const half = width / 2;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    for (let ty = Math.floor(Math.min(a.y, b.y) - half); ty <= Math.ceil(Math.max(a.y, b.y) + half); ty++) {
+      for (let tx = Math.floor(Math.min(a.x, b.x) - half); tx <= Math.ceil(Math.max(a.x, b.x) + half); tx++) {
+        if (tx < ox || ty < oy || tx >= ox + w || ty >= oy + h) continue;
+        if (pointSegmentDistance({ x: tx + 0.5, y: ty + 0.5 }, a, b) < half) mask[(ty - oy) * w + (tx - ox)] = 1;
+      }
+    }
+  }
+  return { mask, ox, oy, w };
 }
 
 function isForest(forest, x, y) {
   const { edgeNoise, noiseFrequency } = CONFIG.biome.forests;
-  const d = Math.hypot(x + 0.5 - forest.x, y + 0.5 - forest.y) / forest.radius;
+  return inNoisyBlob(forest, x, y, edgeNoise, noiseFrequency);
+}
+
+/** A blob of `radius`, its edge pushed in and out by `edgeNoise` of it — the forest/desert shape. */
+function inNoisyBlob(blob, x, y, edgeNoise, noiseFrequency) {
+  const d = Math.hypot(x + 0.5 - blob.x, y + 0.5 - blob.y) / blob.radius;
   if (d > 1 + edgeNoise) return false;
-  const edge = (noise(x * noiseFrequency + forest.noiseOffset, y * noiseFrequency + forest.noiseOffset) - 0.5) * 2 * edgeNoise;
+  const edge = (noise(x * noiseFrequency + blob.noiseOffset, y * noiseFrequency + blob.noiseOffset) - 0.5) * 2 * edgeNoise;
   return d < 1 + edge;
+}
+
+function isDesert(biome, x, y) {
+  const { edgeNoise, noiseFrequency } = CONFIG.biome.deserts;
+  return biome.deserts.some((d) => inNoisyBlob(d, x, y, edgeNoise, noiseFrequency));
+}
+
+/**
+ * How deep a beach is at world tile (x, y), or 0 where this stretch of shore has none. Noise of the
+ * place, so the same shore gets the same beach whichever chunk — or the world map — asks.
+ */
+function beachWidthAt(x, y) {
+  const { frequency, threshold, noiseOffset, width, widthFrequency, widthOffset } = CONFIG.biome.sand.beaches;
+  if (groundNoise(x, y, frequency, noiseOffset) >= threshold) return 0;
+  const span = width.max - width.min + 1;
+  return width.min + Math.min(span - 1, Math.floor(groundNoise(x, y, widthFrequency, widthOffset) * span));
+}
+
+/** Farthest `underlayWanted` ever looks for water — past it, `waterDist` may as well be infinite. */
+const SAND_WATER_REACH = Math.max(CONFIG.biome.sand.beaches.width.max, CONFIG.biome.sand.patchWaterClearance);
+
+/** Whether a forest's floor covers world tile (x, y) — any forest blob, outside every desert. */
+function isForestFloor(biome, x, y) {
+  return CONFIG.biome.forests.floor !== null && !isDesert(biome, x, y) && biome.forests.some((f) => isForest(f, x, y));
+}
+
+/** Whether a forest's floor covers (x, y) or any of its eight neighbours — sand keeps off those. */
+function nearForestFloor(biome, x, y) {
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) if (isForestFloor(biome, x + dx, y + dy)) return true;
+  }
+  return false;
+}
+
+/**
+ * The underlay material world tile (x, y) wants, or null for grass, from what the caller knows of the
+ * ground around it: `desert` and `forest` (the biome fills), `nearForest` (forest floor in the 3×3),
+ * `wet` (water here), `nearGravel` (gravel within `gravelGap`) and `waterDist` (Chebyshev tiles to
+ * the nearest water, Infinity past `SAND_WATER_REACH`). The one rule both a chunk and the world-map
+ * gaps apply — each answers the questions from its own ground.
+ *
+ * A biome fill is wanted everywhere it covers, water included. Outside one, sand under water is
+ * wanted only on a beach, which is what lets the water's ragged edge show sand there; everywhere
+ * else water keeps the grass beneath it, and its border.
+ */
+function underlayWanted(x, y, { desert, forest, nearForest, wet, nearGravel, waterDist }) {
+  if (desert) return Material.SAND;
+  if (forest) return CONFIG.biome.forests.floor;
+  if (nearGravel || nearForest) return null;
+  const beach = beachWidthAt(x, y);
+  if (wet) return beach > 0 ? Material.SAND : null;
+  if (beach > 0 && waterDist <= beach) return Material.SAND;
+  const { patches, patchWaterClearance } = CONFIG.biome.sand;
+  return waterDist > patchWaterClearance && groundNoise(x, y, patches.frequency, patches.noiseOffset) < patches.threshold
+    ? Material.SAND : null;
+}
+
+/** The biome's water rasterised over its `bounds`, memoised on the plan — the gaps' beaches read it. */
+function biomeWaterGrid(biome) {
+  if (biome.waterGrid) return biome.waterGrid;
+  const { minX, minY, maxX, maxY } = biome.bounds;
+  const width = Math.ceil(maxX - minX);
+  const height = Math.ceil(maxY - minY);
+  const data = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) data[idx(x, y, width)] = isBiomeWater(biome, minX + x, minY + y) ? 1 : 0;
+  }
+  biome.waterGrid = { minX, minY, width, height, data };
+  return biome.waterGrid;
+}
+
+/** The underlay material of the world-map gaps at world tile (x, y), or null for grass. */
+function gapUnderlayAt(biome, x, y) {
+  const grid = biomeWaterGrid(biome);
+  const wetAt = (wx, wy) => {
+    const gx = wx - grid.minX;
+    const gy = wy - grid.minY;
+    if (!inBounds(gx, gy, grid.width, grid.height)) return isBiomeWater(biome, wx, wy);
+    return grid.data[idx(gx, gy, grid.width)] === 1;
+  };
+  const { gravelGap } = CONFIG.biome.sand;
+  let nearGravel = false;
+  for (let dy = -gravelGap; dy <= gravelGap && !nearGravel; dy++) {
+    for (let dx = -gravelGap; dx <= gravelGap && !nearGravel; dx++) {
+      nearGravel = !wetAt(x + dx, y + dy) && gapPatchAt(biome, x + dx, y + dy) === Material.GRAVEL;
+    }
+  }
+  let waterDist = Infinity;
+  for (let r = 0; r <= SAND_WATER_REACH && waterDist === Infinity; r++) {
+    for (let dy = -r; dy <= r && waterDist === Infinity; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) === r && wetAt(x + dx, y + dy)) { waterDist = r; break; }
+      }
+    }
+  }
+  return underlayWanted(x, y, {
+    desert: isDesert(biome, x, y),
+    forest: isForestFloor(biome, x, y),
+    nearForest: nearForestFloor(biome, x, y),
+    wet: waterDist === 0,
+    nearGravel,
+    waterDist,
+  });
 }
 
 /** Whether world tile (x, y) is its block's one hashed object spot — a foot, if anything is there. */
@@ -1523,9 +2076,9 @@ function biomeObjectAt(biome, x, y, footing) {
 
 /** The ground of the world-map gaps at (x, y), as `biomeCellAt` paints it. */
 function gapFooting(biome, x, y) {
-  const groundAt = (gx, gy) => (isBiomeWater(biome, gx, gy) ? Material.WATER : gapPatchAt(gx, gy));
+  const groundAt = (gx, gy) => gapGroundAt(biome, gx, gy);
   const here = groundAt(x, y);
-  if (here === null) return Footing.FULL_GRASS;
+  if (here === null) return gapUnderlayAt(biome, x, y) === Material.SAND ? Footing.NONE : Footing.FULL_GRASS;
   if (here !== Material.DIRT) return Footing.NONE;
   // Full only with dirt on all eight sides — anything less would be an edge piece in a chunk.
   for (let dy = -1; dy <= 1; dy++) {
@@ -1536,10 +2089,31 @@ function gapFooting(biome, x, y) {
   return Footing.FULL_DIRT;
 }
 
-/** The outside ground's dirt or gravel patch at (x, y), or null for grass. */
-function gapPatchAt(x, y) {
+/**
+ * The outside ground's overlay at world tile (x, y): water, a dirt or gravel patch, or null for
+ * grass. A patch keeps one tile off the water — `separateMaterials` would otherwise open that gap by
+ * eroding the WATER side (water yields to dirt and gravel), narrowing a river below its width where
+ * it passes a chunk's margin.
+ */
+function gapGroundAt(biome, x, y) {
+  if (isBiomeWater(biome, x, y)) return Material.WATER;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (isBiomeWater(biome, x + dx, y + dy)) return null;
+    }
+  }
+  return gapPatchAt(biome, x, y);
+}
+
+/**
+ * The outside ground's dirt or gravel patch at (x, y), or null for grass. A desert keeps only its
+ * gravel — sand + gravel is the whole of a desert's layering.
+ */
+function gapPatchAt(biome, x, y) {
   for (const p of CONFIG.biome.gapPatches) {
-    if (groundNoise(x, y, p.frequency, p.noiseOffset) < p.threshold) return p.material;
+    if (groundNoise(x, y, p.frequency, p.noiseOffset) >= p.threshold) continue;
+    if (p.material !== Material.GRAVEL && isDesert(biome, x, y)) continue;
+    return p.material;
   }
   return null;
 }
@@ -1555,8 +2129,9 @@ function isBiomeWater(biome, x, y) {
  * covers the tile, judged on the gaps' own ground (a chunk re-judges its own — `placeBiomeObjects`).
  */
 function biomeCellAt(biome, x, y) {
-  const water = isBiomeWater(biome, x, y);
-  const patch = water ? null : gapPatchAt(x, y);
+  const ground = gapGroundAt(biome, x, y);
+  const water = ground === Material.WATER;
+  const patch = water ? null : ground;
   let object = 0;
   for (const kind of Object.values(BiomeObject)) {
     for (const { dy, gid } of kind.cells) {
@@ -1582,12 +2157,15 @@ export function biomeTerrain(biome) {
   const width = Math.ceil(maxX - minX);
   const height = Math.ceil(maxY - minY);
   const base = createLayer(width, height, GRASS_CENTER_GID);
+  const underlay = createLayer(width, height, 0);
   const overlay = createLayer(width, height, 0);
   const objects = createLayer(width, height, 0);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const cell = biomeCellAt(biome, minX + x, minY + y);
       const i = idx(x, y, width);
+      const under = gapUnderlayAt(biome, minX + x, minY + y);
+      if (under) underlay[i] = gidFor(under, Tile.CENTER);
       if (cell.water) overlay[i] = gidFor(Material.WATER, Tile.CENTER);
       else if (cell.patch) overlay[i] = gidFor(cell.patch, Tile.CENTER);
       objects[i] = cell.object;
@@ -1600,6 +2178,7 @@ export function biomeTerrain(biome) {
     height,
     layers: [
       { name: LayerName.GROUND_BASE, data: base },
+      { name: LayerName.GROUND_UNDERLAY, data: underlay },
       { name: LayerName.GROUND_OVERLAY, data: overlay },
       { name: LayerName.OBJECTS, data: objects },
     ],
@@ -2397,7 +2976,11 @@ function footprintInside(interior, width, height, x, y, w, h) {
 // that ships an undrawable tile or a material-vs-material seam.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** An empty plan: no floors, nothing blocked, everything may be water. */
+/**
+ * An empty plan: no floors, nothing blocked, everything may be water. `desert` marks the cells a
+ * world desert covers (`isDesert`) — filled in by `generateRoom`, read by every pass that would
+ * otherwise put dirt or water there.
+ */
 function createGroundPlan(width, height) {
   const count = width * height;
   return {
@@ -2405,7 +2988,23 @@ function createGroundPlan(width, height) {
     blocked: new Uint8Array(count),
     keepDry: new Uint8Array(count),
     wearable: new Uint8Array(count),
+    desert: new Uint8Array(count),
   };
+}
+
+/**
+ * A structure's floor material: the one already planned within `apron` of `bounds` if any, else a
+ * weighted roll — and gravel outright in a desert, whose only overlay material it is. The roll is
+ * made either way, so a desert moving does not shift the `rng()` stream under every later chunk.
+ */
+function rollFloorMaterial(plan, width, height, bounds, apron) {
+  const { floorMaterials, floorWeights } = CONFIG.structureGround;
+  const adopted = adoptFloorMaterial(plan, width, height, bounds, apron);
+  if (adopted !== null) return adopted;
+  const rolled = weightedPick(floorMaterials, floorWeights);
+  const cx = Math.max(0, Math.min(width - 1, Math.round((bounds.minX + bounds.maxX) / 2)));
+  const cy = Math.max(0, Math.min(height - 1, Math.round((bounds.minY + bounds.maxY) / 2)));
+  return plan.desert[idx(cx, cy, width)] ? Material.GRAVEL : rolled;
 }
 
 /**
@@ -2561,21 +3160,22 @@ function wearStructureFloors(materials, plan, width, height) {
  * to be before Layer 2 is built and get exactly the same answer, rather than a second threshold test
  * that could drift out of step with this one.
  */
-function patchMaterialAt(x, y) {
-  for (const { material, frequency, threshold, noiseOffset } of CONFIG.groundOverlay.patches) {
+function patchMaterialAt(x, y, desert) {
+  const patches = desert ? CONFIG.biome.deserts.patches : CONFIG.groundOverlay.patches;
+  for (const { material, frequency, threshold, noiseOffset } of patches) {
     if (groundNoise(x, y, frequency, noiseOffset) < threshold) return material;
   }
   return null;
 }
 
 /** Scatter organic noise blobs of each overlay material across the interior. */
-function paintMaterialPatches(materials, width, height, interior) {
+function paintMaterialPatches(materials, width, height, interior, desert) {
   for (let x = 0; x < width; x++) {
     for (let y = 0; y < height; y++) {
       const i = idx(x, y, width);
       if (!interior.mask[i]) continue;
       if (materials[i] !== null) continue;
-      materials[i] = patchMaterialAt(x, y);
+      materials[i] = patchMaterialAt(x, y, desert[i] === 1);
     }
   }
 }
@@ -2584,9 +3184,10 @@ function paintMaterialPatches(materials, width, height, interior) {
  * Paint one curved path of `material` between two points.
  *
  * Width comes from CONFIG.paths.width. A width of 1 is allowed but cannot be
- * ragged on both banks — see the note on that config field.
+ * ragged on both banks — see the note on that config field. A dirt path stops at a
+ * desert's edge (`desert`), as if the sand had drifted over it.
  */
-function paintPath(materials, width, height, interior, material, pathWidth, startX, startY, endX, endY) {
+function paintPath(materials, width, height, interior, desert, material, pathWidth, startX, startY, endX, endY) {
   const { curveStrength, curveSegments } = CONFIG.paths;
 
   const midX = (startX + endX) / 2 + randFloat(-curveStrength * width * 0.5, curveStrength * width * 0.5);
@@ -2625,6 +3226,7 @@ function paintPath(materials, width, height, interior, material, pathWidth, star
           if (!inBounds(px, py, width, height)) continue;
           const pi = idx(px, py, width);
           if (!interior.mask[pi]) continue;
+          if (material === Material.DIRT && desert[pi]) continue;
           materials[pi] = material;
         }
       }
@@ -2940,6 +3542,208 @@ function enforceMinThickness(materials, width, height, minThickness) {
   return erased;
 }
 
+/**
+ * Every top-left (x, y) whose `size`×`size` window satisfies `inside(nx, ny)` at all cells,
+ * passed to `visit`. Windows may hang off the map; `inside` decides what off-map means.
+ */
+function forEachFullWindow(width, height, size, inside, visit) {
+  forEachFullStamp(width, height, squareStamp(size), size, inside, visit);
+}
+
+/** Every top-left (x, y) whose `stamp` (cell offsets within a `size`² box) is all `inside`. */
+function forEachFullStamp(width, height, stamp, size, inside, visit) {
+  for (let y = 1 - size; y < height; y++) {
+    for (let x = 1 - size; x < width; x++) {
+      if (stamp.every(({ dx, dy }) => inside(x + dx, y + dy))) visit(x, y);
+    }
+  }
+}
+
+/** The cells of a `size`×`size` square, as offsets from its top-left. */
+function squareStamp(size) {
+  const cells = [];
+  for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) cells.push({ dx, dy });
+  return cells;
+}
+
+/** A `size`×`size` square with its four corner cells removed — water's rounded building block. */
+function roundedStamp(size) {
+  const last = size - 1;
+  return squareStamp(size).filter(({ dx, dy }) => !((dx === 0 || dx === last) && (dy === 0 || dy === last)));
+}
+
+/** Marks every cell of every full `stamp` placement in a fresh mask. */
+function stampCoverage(width, height, stamp, size, inside) {
+  const covered = new Uint8Array(width * height);
+  forEachFullStamp(width, height, stamp, size, inside, (wx, wy) => {
+    for (const { dx, dy } of stamp) {
+      if (inBounds(wx + dx, wy + dy, width, height)) covered[idx(wx + dx, wy + dy, width)] = 1;
+    }
+  });
+  return covered;
+}
+
+/**
+ * Morphological opening of the water by a rounded `minWidth` stamp (`roundedStamp`): a water cell
+ * survives only if some fully-water stamp covers it. What is left is a union of stamps, so no part
+ * of a lake or river is thin in ANY direction — diagonals included, which the per-axis
+ * `enforceMinThickness` cannot see — every spike, sliver and narrow neck goes back to grass, and no
+ * convex corner is square: every corner of the union is a stamp's chamfered corner, and adding
+ * water can only fill a step in, never straighten one. Only erases water, and is idempotent.
+ * Returns tiles erased.
+ *
+ * Off-map counts as water, for the same reason it counts as same-material in `enforceMinThickness`:
+ * the wall ring hides that boundary, so water running off the edge is not a thin spur. So does a
+ * `beyond` cell — one with no `ground-base`, past the edge of the drawn ground: a world river
+ * grazing a chunk's margin lands only a sliver on the ground, and that sliver is the edge of a
+ * full-width river, not a thin one.
+ */
+function enforceWaterMinWidth(materials, width, height, minWidth, beyond) {
+  if (minWidth <= 1) return 0;
+  const isWater = (x, y) => {
+    if (!inBounds(x, y, width, height)) return true;
+    const i = idx(x, y, width);
+    return beyond[i] === 1 || materials[i] === Material.WATER;
+  };
+  const keep = stampCoverage(width, height, roundedStamp(minWidth), minWidth, isWater);
+
+  let erased = 0;
+  for (let i = 0; i < materials.length; i++) {
+    if (materials[i] === Material.WATER && !keep[i]) {
+      materials[i] = null;
+      erased++;
+    }
+  }
+  return erased;
+}
+
+/**
+ * The water cell at the inside of every square CONCAVE shore corner: a 2×2 block of dry ground
+ * whose two outer sides are straight runs of water, wrapping it in an L. `fillWaterNotches` rounds
+ * these by flooding the corner, but only where the plan lets it — a door's dry approach, a floor's
+ * apron or the land along the wall ring is never flooded, and those can leave a right angle behind.
+ * Off-map and `beyond` cells count as water, as in `enforceWaterMinWidth`.
+ */
+function squareShoreCorners(materials, width, height, beyond) {
+  const wet = (x, y) => {
+    if (!inBounds(x, y, width, height)) return true;
+    const i = idx(x, y, width);
+    return beyond[i] === 1 || materials[i] === Material.WATER;
+  };
+  const real = (x, y) => inBounds(x, y, width, height) && materials[idx(x, y, width)] === Material.WATER;
+  const corners = [];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        if (wet(x, y) || wet(x + sx, y) || wet(x, y + sy) || wet(x + sx, y + sy)) continue;
+        if (real(x - sx, y) && real(x - sx, y + sy) && real(x, y - sy) && real(x + sx, y - sy) && real(x - sx, y - sy)) {
+          corners.push(idx(x - sx, y - sy, width));
+        }
+      }
+    }
+  }
+  return corners;
+}
+
+/**
+ * Rounds the square concave corners `fillWaterNotches` was not allowed to, from the WATER side: the
+ * cell at the inside of the L goes back to grass, which turns the right angle into a step, and the
+ * rounded opening then re-runs so the cut leaves no sliver. A couple of rounds reach a fixed point,
+ * since a cut can expose a corner one cell further in. Only erases water. Returns tiles erased.
+ */
+function chamferSquareShoreCorners(materials, width, height, minWidth, beyond) {
+  let erased = 0;
+  for (let round = 0; round < 4; round++) {
+    const corners = squareShoreCorners(materials, width, height, beyond);
+    if (corners.length === 0) break;
+    for (const i of corners) materials[i] = null;
+    erased += corners.length + enforceWaterMinWidth(materials, width, height, minWidth, beyond);
+  }
+  return erased;
+}
+
+/**
+ * Erases every body of water (4-connected) that holds no full `core`×`core` square of water — the
+ * size floor for a pond, stricter than `minFeatureSize`, which counts tiles and so keeps a long
+ * thin puddle that `enforceWaterMinWidth` has only just made legal. Whole bodies go or stay, so it
+ * cannot leave a thin edge behind, and it only erases, so it breaks no invariant.
+ *
+ * Off-map and `beyond` cells (no `ground-base`) count as water: the only water reaching the edge
+ * of the ground is a world lake or river running on past this chunk, and a slice of one must not
+ * vanish for being a slice.
+ */
+function eraseWaterWithoutCore(materials, width, height, core, beyond) {
+  const isWater = (x, y) => {
+    if (!inBounds(x, y, width, height)) return true;
+    const i = idx(x, y, width);
+    return beyond[i] === 1 || materials[i] === Material.WATER;
+  };
+  const { label } = labelMaterialBlobs(materials, width, height);
+  const keep = new Set();
+  forEachFullWindow(width, height, core, isWater, (wx, wy) => {
+    // Every body of water the window touches — it may straddle the edge of the ground.
+    for (let dy = 0; dy < core; dy++) {
+      for (let dx = 0; dx < core; dx++) {
+        if (!inBounds(wx + dx, wy + dy, width, height)) continue;
+        const id = label[idx(wx + dx, wy + dy, width)];
+        if (id >= 0) keep.add(id);
+      }
+    }
+  });
+
+  let erased = 0;
+  for (let i = 0; i < materials.length; i++) {
+    if (materials[i] === Material.WATER && !keep.has(label[i])) {
+      materials[i] = null;
+      erased++;
+    }
+  }
+  return erased;
+}
+
+/**
+ * Morphological closing's other half: fills with water every grass cell that no fully-dry rounded
+ * `minWidth` stamp covers — the narrow notches and inlets that cut into a lake, the grass seams
+ * between two lobes of one, and the square inside corner of an L-shaped shore. The concave
+ * counterpart of `enforceWaterMinWidth`, run before it so the opening rounds what this leaves.
+ *
+ * Deliberately conservative about what it floods: only interior grass the plan allows to be water,
+ * and never a cell beside dirt or gravel (separation would only erase it again). Off-map and
+ * out-of-interior cells count as DRY, so the strip of land along the wall ring is never closed up.
+ */
+function fillWaterNotches(materials, width, height, interior, minWidth, plan) {
+  if (minWidth <= 1) return 0;
+  const isDry = (x, y) => {
+    if (!inBounds(x, y, width, height)) return true;
+    const i = idx(x, y, width);
+    return !interior.mask[i] || materials[i] !== Material.WATER;
+  };
+  const dry = stampCoverage(width, height, roundedStamp(minWidth), minWidth, isDry);
+
+  const besideOtherMaterial = (x, y) => {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!inBounds(x + dx, y + dy, width, height)) continue;
+        const m = materials[idx(x + dx, y + dy, width)];
+        if (m !== null && m !== Material.WATER) return true;
+      }
+    }
+    return false;
+  };
+
+  const flooded = [];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (dry[i] || materials[i] !== null || !interior.mask[i]) continue;
+      if (besideOtherMaterial(x, y) || !planAllows(plan, i, Material.WATER)) continue;
+      flooded.push(i);
+    }
+  }
+  for (const i of flooded) materials[i] = Material.WATER;
+  return flooded.length;
+}
+
 // Cardinal bits used by the overlay tile picker. A bit is SET when that
 // neighbour is the SAME material (so no edge is needed on that side) and CLEAR
 // when it is grass (so the tile must be ragged that way).
@@ -2993,10 +3797,13 @@ const DIAGONAL_TILES = [
  * are ragged on one side and hard-edged on the other — a known limitation of the
  * art, not a bug. See CONFIG.paths.width.
  */
-function pickOverlayTile(materials, width, height, x, y, material, stats) {
+function pickOverlayTile(materials, width, height, x, y, material, stats, beyond) {
+  // Past the edge of the drawn ground counts as same, like off-map: the world past it carries the
+  // material on (a desert's sand, a lake), so a ragged edge there would draw a grass seam that isn't.
   const sameAt = (nx, ny) => {
     if (!inBounds(nx, ny, width, height)) return true;
-    return materials[idx(nx, ny, width)] === material;
+    const i = idx(nx, ny, width);
+    return beyond[i] === 1 || materials[i] === material;
   };
 
   let mask = 0;
@@ -3042,7 +3849,7 @@ function pickOverlayTile(materials, width, height, x, y, material, stats) {
  * separateMaterials, so every neighbour of an overlay cell is either the same
  * material or grass.
  */
-function resolveOverlayGids(materials, overlayLayer, width, height) {
+function resolveOverlayGids(materials, overlayLayer, width, height, beyond) {
   const stats = { cells: 0, hardEdge: 0, ambiguousDiagonals: 0 };
 
   for (let y = 0; y < height; y++) {
@@ -3050,7 +3857,7 @@ function resolveOverlayGids(materials, overlayLayer, width, height) {
       const i = idx(x, y, width);
       const material = materials[i];
       if (material === null) continue;
-      const tile = pickOverlayTile(materials, width, height, x, y, material, stats);
+      const tile = pickOverlayTile(materials, width, height, x, y, material, stats, beyond);
       overlayLayer[i] = gidFor(material, tile);
       stats.cells++;
     }
@@ -3073,11 +3880,13 @@ function resolveOverlayGids(materials, overlayLayer, width, height) {
  * is applied LAST of the three paint sources — after the biome, so a lake cannot reach into a
  * courtyard any more than a noise blob can.
  */
-function generateGroundOverlay(overlayLayer, width, height, interior, biomeGround, plan) {
+function generateGroundOverlay(overlayLayer, width, height, interior, biomeGround, plan, baseLayer) {
   const { minFeatureSize, materialGap } = CONFIG.groundOverlay;
   const materials = new Array(width * height).fill(null);
+  // Past the edge of the drawn ground — the water-width rules treat it like off-map.
+  const beyond = Uint8Array.from(baseLayer, (gid) => (gid === 0 ? 1 : 0));
 
-  paintMaterialPatches(materials, width, height, interior);
+  paintMaterialPatches(materials, width, height, interior, plan.desert);
 
   // Paths go on after the blobs so a route is never chopped up by a patch.
   const pathCount = randInt(CONFIG.paths.count.min, CONFIG.paths.count.max);
@@ -3093,7 +3902,7 @@ function generateGroundOverlay(overlayLayer, width, height, interior, biomeGroun
     const sy = mcy + randInt(-spanY, spanY);
     const ex = mcx + randInt(-spanX, spanX);
     const ey = mcy + randInt(-spanY, spanY);
-    paintPath(materials, width, height, interior, material, pathWidth, sx, sy, ex, ey);
+    paintPath(materials, width, height, interior, plan.desert, material, pathWidth, sx, sy, ex, ey);
   }
 
   for (let i = 0; i < materials.length; i++) {
@@ -3126,6 +3935,7 @@ function generateGroundOverlay(overlayLayer, width, height, interior, biomeGroun
   for (let pass = 0; pass < CONFIG.groundOverlay.smoothPasses; pass++) {
     roundBlobs(materials, width, height, interior, plan);
   }
+  fillWaterNotches(materials, width, height, interior, CONFIG.groundOverlay.waterMinWidth, plan);
 
   // After the shape passes, which would smooth the nibbles back out, and before the invariant ones,
   // which clean up any spur it leaves.
@@ -3140,7 +3950,8 @@ function generateGroundOverlay(overlayLayer, width, height, interior, biomeGroun
   // point where both invariants hold at once.
   for (let round = 0; round < 3; round++) {
     const s = separateMaterials(materials, width, height, materialGap);
-    const t = enforceMinThickness(materials, width, height, CONFIG.groundOverlay.minThickness);
+    const t = enforceMinThickness(materials, width, height, CONFIG.groundOverlay.minThickness)
+      + enforceWaterMinWidth(materials, width, height, CONFIG.groundOverlay.waterMinWidth, beyond);
     separated += s;
     thinned += t;
     if (s === 0 && t === 0) break;
@@ -3148,12 +3959,118 @@ function generateGroundOverlay(overlayLayer, width, height, interior, biomeGroun
 
   const fords = fordAcrossWater(materials, width, height, interior, CONFIG.biome.rivers.fordWidth);
 
-  // Both passes can strand fragments below the size floor — and so can a ford.
+  // Both passes can strand fragments below the size floor — and so can a ford. The water width
+  // goes last: it only erases water, so it cannot undo either of the others, and a ford's square
+  // cut is exactly what leaves a 1-2 tile sliver of bank behind.
   erased += eraseUndersizedBlobs(materials, width, height, minFeatureSize);
   thinned += enforceMinThickness(materials, width, height, CONFIG.groundOverlay.minThickness);
+  thinned += enforceWaterMinWidth(materials, width, height, CONFIG.groundOverlay.waterMinWidth, beyond);
+  thinned += chamferSquareShoreCorners(materials, width, height, CONFIG.groundOverlay.waterMinWidth, beyond);
+  erased += eraseWaterWithoutCore(materials, width, height, CONFIG.groundOverlay.waterMinCore, beyond);
 
-  const stats = resolveOverlayGids(materials, overlayLayer, width, height);
+  const stats = resolveOverlayGids(materials, overlayLayer, width, height, beyond);
   return { ...stats, erased, separated, thinned, fords, floored, clipped, worn };
+}
+
+/**
+ * Layer 1b — `ground-underlay`: sand and forest floor. Built from the FINISHED overlay, because where
+ * they may go depends on where the water and gravel ended up, and the overlay never reads it back:
+ * the underlay is beneath every overlay material, so nothing drawn over it has to know it is there.
+ *
+ * Every cell asks `underlayWanted` — the same rule the world-map gaps use — and the answer is then
+ * cleaned up like an overlay material (rounded, undersized blobs and 1-wide spurs erased), since both
+ * are drawn with the same 15-tile edge sheet and have the same geometry limits. A biome FILL (a
+ * desert's sand, a forest's floor) covers the town's ground too; a sand patch or beach keeps off the
+ * plan's floors and aprons like every other patch, and keeps a grass gap from forest floor, since
+ * two materials on one layer cannot touch.
+ *
+ * One rule is what "seamless" means at a shore: **land underlay never touches water that has no
+ * underlay of the same material beneath it.** Such water draws grass through its ragged edge, which
+ * would leave a hairline of grass between the bank and the water. So a beach either runs under the
+ * water it meets or stops a tile short of it.
+ */
+function generateGroundUnderlay(underlayLayer, overlayLayer, baseLayer, width, height, globalX, globalY, plan, biome) {
+  const count = width * height;
+  const ground = overlayLayer.map(overlayMaterialOf);
+  const wet = (x, y) => inBounds(x, y, width, height) && ground[idx(x, y, width)] === Material.WATER;
+  const { gravelGap } = CONFIG.biome.sand;
+
+  const materials = new Array(count).fill(null);
+  // Where the clean-up may not grow anything back: off the base shell, and outside a biome fill,
+  // every cell `underlayWanted` turned down for a reason other than noise (gravel or forest floor
+  // near, the town's ground, water with no beach).
+  const underlayPlan = createGroundPlan(width, height);
+  let filled = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (baseLayer[i] === 0) { underlayPlan.blocked[i] = 1; continue; }
+      const wx = globalX + x;
+      const wy = globalY + y;
+      const desert = plan.desert[i] === 1;
+      const forest = !desert && isForestFloor(biome, wx, wy);
+      const nearForest = !forest && nearForestFloor(biome, wx, wy);
+
+      let nearGravel = false;
+      for (let dy = -gravelGap; dy <= gravelGap && !nearGravel; dy++) {
+        for (let dx = -gravelGap; dx <= gravelGap && !nearGravel; dx++) {
+          nearGravel = inBounds(x + dx, y + dy, width, height) && ground[idx(x + dx, y + dy, width)] === Material.GRAVEL;
+        }
+      }
+      let waterDist = Infinity;
+      for (let r = 0; r <= SAND_WATER_REACH && waterDist === Infinity; r++) {
+        for (let dy = -r; dy <= r && waterDist === Infinity; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) === r && wet(x + dx, y + dy)) { waterDist = r; break; }
+          }
+        }
+      }
+
+      const fill = desert || forest;
+      if (fill) filled++;
+      const town = plan.floor[i] !== null || plan.blocked[i] === 1;
+      if (!fill && (nearGravel || nearForest || town || (waterDist === 0 && beachWidthAt(wx, wy) === 0))) {
+        underlayPlan.blocked[i] = 1;
+        continue;
+      }
+      materials[i] = underlayWanted(wx, wy, { desert, forest, nearForest, wet: waterDist === 0, nearGravel, waterDist });
+    }
+  }
+
+  const everywhere = { mask: new Uint8Array(count).fill(1) };
+  for (let pass = 0; pass < CONFIG.groundOverlay.curvaturePasses; pass++) {
+    smoothCurvature(materials, width, height, everywhere, CONFIG.groundOverlay.curvatureThreshold, underlayPlan);
+  }
+  for (let pass = 0; pass < CONFIG.groundOverlay.smoothPasses; pass++) {
+    roundBlobs(materials, width, height, everywhere, underlayPlan);
+  }
+
+  // The invariant passes, to a fixed point: each only erases, and each erasure can expose another.
+  const at = (x, y) => (inBounds(x, y, width, height) ? materials[idx(x, y, width)] : null);
+  let erased = 0;
+  for (let round = 0; round < width + height; round++) {
+    const seams = [];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const m = at(x, y);
+        if (m === null || wet(x, y)) continue;
+        let seam = false;
+        for (let dy = -1; dy <= 1 && !seam; dy++) {
+          for (let dx = -1; dx <= 1 && !seam; dx++) seam = wet(x + dx, y + dy) && at(x + dx, y + dy) !== m;
+        }
+        if (seam) seams.push(idx(x, y, width));
+      }
+    }
+    for (const i of seams) materials[i] = null;
+    const e = seams.length
+      + eraseUndersizedBlobs(materials, width, height, CONFIG.groundOverlay.minFeatureSize)
+      + enforceMinThickness(materials, width, height, CONFIG.groundOverlay.minThickness);
+    erased += e;
+    if (e === 0) break;
+  }
+
+  const stats = resolveOverlayGids(materials, underlayLayer, width, height, Uint8Array.from(baseLayer, (g) => (g === 0 ? 1 : 0)));
+  return { ...stats, erased, filled };
 }
 
 /** Land pockets smaller than this are left cut off — `markUnreachableOccupied` seals them. */
@@ -3293,7 +4210,7 @@ function isDryLand(overlayLayer, width, x, y) {
  * then forces that water back to grass, the lake would be the thing that lost, which is why this
  * exists at all. See `planStructureGround`.
  */
-function markPlannedWaterOccupied(occupancy, width, height, interior, biomeGround) {
+function markPlannedWaterOccupied(occupancy, width, height, interior, biomeGround, desert) {
   const { waterClearance } = CONFIG.structureGround;
   const count = width * height;
   const wet = new Uint8Array(count);
@@ -3303,7 +4220,7 @@ function markPlannedWaterOccupied(occupancy, width, height, interior, biomeGroun
       const i = idx(x, y, width);
       if (biomeGround[i] === Material.WATER) { wet[i] = 1; continue; }
       if (!interior.mask[i]) continue;
-      if (patchMaterialAt(x, y) === Material.WATER) wet[i] = 1;
+      if (patchMaterialAt(x, y, desert[i] === 1) === Material.WATER) wet[i] = 1;
     }
   }
 
@@ -3607,9 +4524,8 @@ function stampWallCompound(structureLayer, width, height, occupancy, plan, ox, o
   //    transparent, so leaving its cell grass would draw a stripe of grass hugging every wall, which
   //    is exactly the artefact this pass exists to remove. It also makes the floor's outline
   //    literally the compound's footprint, so a corner cut shows in the ground.
-  const { apron, floorMaterials, floorWeights } = CONFIG.structureGround;
-  const material = adoptFloorMaterial(plan, width, height, bounds, apron)
-    ?? weightedPick(floorMaterials, floorWeights);
+  const { apron } = CONFIG.structureGround;
+  const material = rollFloorMaterial(plan, width, height, bounds, apron);
   planStructureGround(plan, width, height, bounds, apron, (x, y) => has(x - ox, y - oy), material, true);
 
   // The gate mouths are the one part of the floor that is never worn. Everywhere else the floor's
@@ -3683,6 +4599,14 @@ function straightWallRuns(wall, isWall, width) {
  * row and column repeated. A non-square footprint would need no new art, but a 2-wide
  * one has no middle row at all, so the shell would be corners only.
  *
+ * A TWO-STOREY building is the same roof with one more row of facade under it. That row is
+ * `BUILDING.CENTER` across the full width, corners included. The roof fill is the same plain grey
+ * as the 12px of facade under the roof's south edge, so it continues the wall seamlessly. (Repeating
+ * `BUILDING.B` instead would draw its roof-edge strip a second time, mid-wall.) The door goes in the
+ * lowest row as on every other building. Because the standard door art carries the roof-edge strip
+ * in its top 4px, such a door is flagged `lowerStorey`, and `attachBuildingInteriors` gives it the
+ * plain-topped `DOOR_LOWER_STOREY_SPRITES` instead.
+ *
  * A building's door goes in its BOTTOM (south) wall run and nowhere else, because that is the
  * only face the door art is drawn for — the same rule the perimeter follows. It is no longer a
  * decorative tile: the cell is left EMPTY on the structures layer and a real door interactable
@@ -3699,25 +4623,27 @@ function straightWallRuns(wall, isWall, width) {
  * `attachBuildingInteriors` has decided which doors are real.
  */
 function placeBuildings(structureLayer, width, height, occupancy, interior, plan) {
-  const { perRoom, size, spacing, doorChance } = CONFIG.buildings;
+  const { perRoom, size, spacing, doorChance, twoStoreyChance } = CONFIG.buildings;
   const count = randInt(perRoom.min, perRoom.max);
   const doorCells = [];
 
   for (let b = 0; b < count; b++) {
     const side = randInt(size.min, size.max);
+    // Footprint depth: the square roof, plus the second storey's facade row if it has one.
+    const depth = side + (rng() < twoStoreyChance ? 1 : 0);
 
     for (let attempt = 0; attempt < 60; attempt++) {
       const bx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - side));
-      const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - side));
+      const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - depth));
 
       // The footprint plus its spacing ring must all be free interior floor, so a
       // building can never seal a corridor, overlap water or swallow a container.
       if (!footprintInside(interior, width, height, bx - spacing, by - spacing,
-        side + spacing * 2, side + spacing * 2)) continue;
+        side + spacing * 2, depth + spacing * 2)) continue;
 
       let fits = true;
       for (let x = bx - spacing; x < bx + side + spacing && fits; x++) {
-        for (let y = by - spacing; y < by + side + spacing && fits; y++) {
+        for (let y = by - spacing; y < by + depth + spacing && fits; y++) {
           const i = idx(x, y, width);
           if (structureLayer[i] !== 0 || occupancy[i]) fits = false;
         }
@@ -3727,9 +4653,15 @@ function placeBuildings(structureLayer, width, height, occupancy, interior, plan
       // One bottom-run cell becomes the door. Chosen before the stamp so the loop can
       // just look the gid up per cell rather than overwriting afterwards.
       const doorX = rng() < doorChance ? randInt(bx + 1, bx + side - 2) : -1;
+      const doorY = by + depth - 1;
 
       for (let x = bx; x < bx + side; x++) {
-        for (let y = by; y < by + side; y++) {
+        for (let y = by; y < by + depth; y++) {
+          // The second storey's facade row, below the roof's south edge.
+          if (y >= by + side) {
+            structureLayer[idx(x, y, width)] = x === doorX ? 0 : BUILDING.CENTER;
+            continue;
+          }
           const north = y === by;
           const south = y === by + side - 1;
           const west = x === bx;
@@ -3743,7 +4675,7 @@ function placeBuildings(structureLayer, width, height, occupancy, interior, plan
           else if (north) gid = BUILDING.T;
           // The door cell stays EMPTY. A door is an interactable, so its collider is dynamic and
           // clears when it opens; a tile here would block forever behind it.
-          else if (south) gid = x === doorX ? 0 : BUILDING.B;
+          else if (south) gid = x === doorX && y === doorY ? 0 : BUILDING.B;
           else if (west) gid = BUILDING.L;
           else if (east) gid = BUILDING.R;
           else gid = BUILDING.CENTER;
@@ -3754,7 +4686,7 @@ function placeBuildings(structureLayer, width, height, occupancy, interior, plan
 
       // Reserve the spacing ring too, so the next building keeps its distance.
       for (let x = bx - spacing; x < bx + side + spacing; x++) {
-        for (let y = by - spacing; y < by + side + spacing; y++) {
+        for (let y = by - spacing; y < by + depth + spacing; y++) {
           if (inBounds(x, y, width, height)) occupancy[idx(x, y, width)] = true;
         }
       }
@@ -3763,12 +4695,12 @@ function placeBuildings(structureLayer, width, height, occupancy, interior, plan
       // already planned here alone, so a building stamped in a compound's courtyard stands ON the
       // yard rather than punching a ring of grass out of it.
       planStructureGround(plan, width, height,
-        { minX: bx, minY: by, maxX: bx + side - 1, maxY: by + side - 1 },
+        { minX: bx, minY: by, maxX: bx + side - 1, maxY: by + depth - 1 },
         CONFIG.structureGround.apron, () => false, null);
 
       // Reported after the occupancy sweep, which marks the whole footprint including the
       // doorway — nothing else may spawn on a door cell and block the entrance.
-      if (doorX >= 0) doorCells.push({ x: doorX, y: by + side - 1 });
+      if (doorX >= 0) doorCells.push({ x: doorX, y: doorY, lowerStorey: depth > side });
       break;
     }
   }
@@ -3790,7 +4722,7 @@ function placeBuildings(structureLayer, width, height, occupancy, interior, plan
  * material inside a yard where there is no room for a grass gap between the two.
  */
 function planDoorApron(plan, width, height, doorX, doorY) {
-  const { apron, doorApron, floorMaterials, floorWeights } = CONFIG.structureGround;
+  const { apron, doorApron } = CONFIG.structureGround;
   const halfW = Math.floor((doorApron.w - 1) / 2);
   const bounds = {
     minX: doorX - halfW,
@@ -3798,8 +4730,7 @@ function planDoorApron(plan, width, height, doorX, doorY) {
     maxX: doorX - halfW + doorApron.w - 1,
     maxY: doorY + doorApron.h,
   };
-  const material = adoptFloorMaterial(plan, width, height, bounds, apron)
-    ?? weightedPick(floorMaterials, floorWeights);
+  const material = rollFloorMaterial(plan, width, height, bounds, apron);
 
   planStructureGround(plan, width, height, bounds, apron,
     (x, y) => x >= bounds.minX && x <= bounds.maxX && y >= bounds.minY && y <= bounds.maxY,
@@ -3915,10 +4846,9 @@ function placeFenceEnclosure(interactables, width, height, occupancy, structureL
     // an interactable sitting on the ground rather than a tile replacing it, and a 4-6 tile pen whose
     // floor stopped at the posts would be a 2-tile square, below `groundOverlay.minFeatureSize`. The
     // apron is the pen's own 1-tile clearance ring, which is already `materialGap` wide.
-    const { fenceApron, floorMaterials, floorWeights } = CONFIG.structureGround;
+    const { fenceApron } = CONFIG.structureGround;
     const bounds = { minX: fx, minY: fy, maxX: fx + fenceW, maxY: fy + fenceH };
-    const floorMaterial = adoptFloorMaterial(plan, width, height, bounds, fenceApron)
-      ?? weightedPick(floorMaterials, floorWeights);
+    const floorMaterial = rollFloorMaterial(plan, width, height, bounds, fenceApron);
     planStructureGround(plan, width, height, bounds, fenceApron,
       (x, y) => x >= fx && x <= fx + fenceW && y >= fy && y <= fy + fenceH, floorMaterial);
 
@@ -4181,7 +5111,7 @@ function attachBuildingInteriors(interactables, structureLayer, width, height, p
 
   for (const cell of doorCells) {
     if (budget.remaining <= 0 || specs.length >= CONFIG.interiors.maxPerMap) {
-      structureLayer[idx(cell.x, cell.y, width)] = BUILDING.B;
+      structureLayer[idx(cell.x, cell.y, width)] = cell.lowerStorey ? BUILDING.CENTER : BUILDING.B;
       budget.sealed++;
       continue;
     }
@@ -4195,6 +5125,7 @@ function attachBuildingInteriors(interactables, structureLayer, width, height, p
       x: cell.x,
       y: cell.y,
       destination: destId,
+      ...(cell.lowerStorey ? { sprites: DOOR_LOWER_STOREY_SPRITES } : {}),
     });
     specs.push({
       id: destId,
@@ -4692,6 +5623,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   const mapId = overworldMapId(roomIdx);
 
   const baseLayer = createLayer(width, height, 0);
+  const underlayLayer = createLayer(width, height, 0);
   const overlayLayer = createLayer(width, height, 0);
   const decorLayer = createLayer(width, height, 0);
   const objectLayer = createLayer(width, height, 0);
@@ -4720,6 +5652,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
       const i = idx(x, y, width);
       if (baseLayer[i] === 0) continue;
       const cell = biomeCellAt(biome, globalX + x, globalY + y);
+      if (isDesert(biome, globalX + x, globalY + y)) plan.desert[i] = 1;
       if (cell.water) biomeGround[i] = Material.WATER;
       else if (!interior.mask[i] && structureLayer[i] === 0) biomeGround[i] = cell.patch;
     }
@@ -4733,7 +5666,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   // 3. The water the structural passes have to keep out of. A pre-image, because Layer 2 is now
   // built AFTER them — see `markPlannedWaterOccupied` for why that inversion is necessary and what
   // it costs.
-  const plannedWater = markPlannedWaterOccupied(occupancy, width, height, interior, biomeGround);
+  const plannedWater = markPlannedWaterOccupied(occupancy, width, height, interior, biomeGround, plan.desert);
   console.log(`  ${mapId}: ${plannedWater} cells reserved around planned water`);
 
   // 4. Connection doors (interactables, punched through the ring's NORTH arc only — a door needs
@@ -4807,12 +5740,18 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   // and a courtyard's surface was whatever noise happened to fall there. Now every structure has
   // already said what it wants of the ground (`plan`), so the free-form paint is clipped out of the
   // town and each enclosure is surfaced from its own footprint.
-  const overlay = generateGroundOverlay(overlayLayer, width, height, interior, biomeGround, plan);
+  const overlay = generateGroundOverlay(overlayLayer, width, height, interior, biomeGround, plan, baseLayer);
   console.log(`  ${mapId}: overlay — ${overlay.cells} cells, ${overlay.floored} structure floor, `
     + `${overlay.clipped} clipped by structures, ${overlay.worn} worn, ${overlay.erased} erased (undersized), `
     + `${overlay.separated} erased (material gap), ${overlay.thinned} erased (too thin), `
     + `${overlay.hardEdge} single-side fallback, ${overlay.ambiguousDiagonals} ambiguous diagonals, `
     + `${overlay.fords} fords`);
+
+  // 8b. Layer 1b — sand and forest floor, from the finished overlay. Nothing below reads it but the
+  // biome objects (nothing grows on sand), so where it lands moves no door, container or spawn.
+  const underlay = generateGroundUnderlay(underlayLayer, overlayLayer, baseLayer, width, height, globalX, globalY, plan, biome);
+  console.log(`  ${mapId}: underlay — ${underlay.cells} cells (${underlay.filled} desert/forest fill), `
+    + `${underlay.erased} erased in clean-up, ${underlay.hardEdge} single-side fallback`);
 
   // 9. Water blocks movement, so treat the FINISHED water as occupied — nothing below may be placed
   // in it, or it would be unreachable. The pre-image at step 3 covered the structural passes; this is
@@ -4909,9 +5848,18 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     keepClear.push(it);
     if (it.destination) keepClear.push({ x: it.x, y: it.y + 2 });
   }
-  const placedObjects = placeBiomeObjects(biome, roomConfig, { baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
+  const placedObjects = placeBiomeObjects(biome, roomConfig, { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
     occupancy, interior, keepClear);
   console.log(`  ${mapId}: biome objects — ${Object.entries(placedObjects).map(([kind, n]) => `${n} ${kind}`).join(', ')}`);
+
+  // Texture, LAST: every pass above reads a full tile as the plain CENTER gid, and none of them
+  // needs to know variants exist. A salt per layer, so the grass under a dirt patch does not vary
+  // in lockstep with it (only the top one shows, but the minimap averages all of them).
+  const { salt } = CONFIG.groundVariants;
+  const varied = applyCenterVariants(baseLayer, width, height, globalX, globalY, salt)
+    + applyCenterVariants(underlayLayer, width, height, globalX, globalY, salt + 1)
+    + applyCenterVariants(overlayLayer, width, height, globalX, globalY, salt + 2);
+  console.log(`  ${mapId}: ${varied} full ground tiles given a texture variant`);
 
   return {
     interiorSpecs,
@@ -4933,6 +5881,8 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
       Material.DIRT,
       Material.GRAVEL,
       Material.WATER,
+      Material.SAND,
+      Material.FOREST_FLOOR,
       'rocks',
       // Nine-slice structure sheets. `walls` draws the perimeter ring and the
       // walk-behind runs; `building-and-door` draws the buildings. Both are object
@@ -4943,6 +5893,7 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     ],
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
+      { name: LayerName.GROUND_UNDERLAY, data: underlayLayer },
       { name: LayerName.GROUND_OVERLAY, data: overlayLayer },
       { name: LayerName.GROUND_DECOR, data: decorLayer },
       { name: LayerName.OBJECTS, data: objectLayer },
@@ -4959,9 +5910,39 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
 }
 
 /**
+ * Swaps each plain CENTER tile of a `groundVariants` material in `layer` for that material's plain
+ * centre or one of its `CENTER_VARIANT_TILES`, by `groundVariants.weights`, and returns how many
+ * cells got a variant. The roll is `cellHash` of the WORLD tile, so it is fixed by the place: a
+ * rerun, or a change to some other chunk, picks the same tile here.
+ */
+function applyCenterVariants(layer, width, height, globalX, globalY, salt) {
+  const { materials, weights } = CONFIG.groundVariants;
+  if (weights.length !== CENTER_VARIANT_TILES.length + 1) {
+    throw new Error(`groundVariants.weights needs ${CENTER_VARIANT_TILES.length + 1} entries (plain + each variant)`);
+  }
+  const total = weights.reduce((a, b) => a + b, 0);
+  const centres = new Map(materials.map((m) => [gidFor(m, Tile.CENTER), m]));
+  let varied = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      const material = centres.get(layer[i]);
+      if (material === undefined) continue;
+      let roll = cellHash(globalX + x, globalY + y, salt) * total;
+      let pick = 0;
+      while (pick < weights.length - 1 && roll >= weights[pick]) roll -= weights[pick++];
+      if (pick === 0) continue;
+      layer[i] = gidFor(material, CENTER_VARIANT_TILES[pick - 1]);
+      varied++;
+    }
+  }
+  return varied;
+}
+
+/**
  * Takes the biome's objects (`biomeObjectAt`) that fall in this chunk, onto `objects`, and returns
- * how many of each kind it kept. Footing is read from this chunk's FINISHED overlay — 0 is full
- * grass, the dirt CENTER tile is full dirt, anything else (gravel, water, every edge piece) holds
+ * how many of each kind it kept. Footing is read from this chunk's FINISHED ground — no overlay over
+ * grass or a full forest-floor tile counts as full grass, the dirt CENTER tile is full dirt, anything else (gravel, water, every edge piece) holds
  * nothing — so an object only ever stands on ground its kind allows. A candidate that can't be
  * placed is dropped rather than moved.
  *
@@ -4975,8 +5956,9 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
  */
 function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepClear) {
   const { width, height, globalX, globalY } = roomConfig;
-  const { baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer } = layers;
+  const { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer } = layers;
   const fullDirt = gidFor(Material.DIRT, Tile.CENTER);
+  const fullForestFloor = gidFor(Material.FOREST_FLOOR, Tile.CENTER);
   const isOpen = (x, y) => {
     if (!inBounds(x, y, width, height)) return false;
     const i = idx(x, y, width);
@@ -4984,8 +5966,8 @@ function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepC
   };
   const footingAt = (i) => {
     if (baseLayer[i] === 0) return Footing.NONE;
-    if (overlayLayer[i] === 0) return Footing.FULL_GRASS;
-    return overlayLayer[i] === fullDirt ? Footing.FULL_DIRT : Footing.NONE;
+    if (overlayLayer[i] !== 0) return overlayLayer[i] === fullDirt ? Footing.FULL_DIRT : Footing.NONE;
+    return underlayLayer[i] === 0 || underlayLayer[i] === fullForestFloor ? Footing.FULL_GRASS : Footing.NONE;
   };
   const nearKept = (x, y) => keepClear.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) <= 2);
 

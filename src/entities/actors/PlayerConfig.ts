@@ -32,6 +32,7 @@ export const PLAYER_STATS = {
   attackCooldown: 0.5,
   damage: 25,
   speed: 45,
+  // speed: 100,
   hitboxW: 14,
   hitboxH: 10,
   hitboxOffsetX: 9,
@@ -45,37 +46,27 @@ export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
 export const PLAYER_WALK_SOUND = '/sfx/footsteps/stone.wav';
 
 /**
- * Roll tuning. Distance is in tiles and speed in world units per second, so the roll lasts
- * `distance * TILE_SIZE / speed` seconds. Travel is stepped through the normal collision path,
- * so a roll into a wall stops short.
+ * Roll tuning. The roll covers `PLAYER_ROLL_DISTANCE_TILES` in exactly `PLAYER_ROLL_DURATION`
+ * seconds, and its speed is derived from the two. Travel is stepped through the normal collision
+ * path, so a roll into a wall stops short.
  *
- * **These two numbers set the animation's speed, so they are not independent of the art.**
- * `PLAYER_ROLL_DURATION` below divides by the sheet's frame count to get its cadence, and the
- * roll sheet is a 7-frame dive drawn at 12 fps — 0.583s. These values are chosen to hit that
- * exactly: 3.5 × 16 / 96 = 0.583s, so the dive plays at precisely the rate it was authored for.
+ * **The duration is pinned to the art; the distance is the free knob.** The roll sheet is a
+ * 7-frame dive drawn at 12 fps — 0.583s — and `PlayerSystem` divides this duration by the sheet's
+ * frame count to get its cadence, so the dive always plays at the rate it was authored for. To
+ * make the dash reach further, raise the distance: the roll gets faster, never longer. If you
+ * re-cut the sheet, update the duration to the new frame count / fps.
  *
- * It used to be 2 tiles at 160 u/s, i.e. **0.2s**, which is 35 fps across 7 frames — the whole
- * dive flickered past as a blur. At a fixed distance a longer roll is necessarily a slower one,
- * so the distance grew with the duration to keep the roll a burst (96 u/s is 2.1× the walk and
- * 1.5× a sprint) rather than an amble. If you re-cut the sheet to a different frame count, the
- * cadence follows automatically — but re-check it against these two, because nothing enforces
- * that the product still lands on the fps the art was drawn at.
+ * It used to run the other way — duration derived from 3.5 tiles at 96 u/s — which tied the
+ * distance to the art and left the dash at only 1.5× a sprint, so a dash out of a sprint
+ * barely gained ground. 5.5 tiles is ~151 u/s: 3.4× the walk and 2.4× a sprint.
  *
- * Note the roll now eats 0.583s of `PLAYER_ROLL_COOLDOWN`'s 1.2s.
+ * Note the roll eats 0.583s of `PLAYER_ROLL_COOLDOWN`'s 1.2s.
  */
-export const PLAYER_ROLL_DISTANCE_TILES = 3.5;
-export const PLAYER_ROLL_SPEED = 96;
+export const PLAYER_ROLL_DURATION = 7 / 12;
+export const PLAYER_ROLL_DISTANCE_TILES = 5.5;
 
-/**
- * How long a roll lasts, derived rather than typed in so it cannot drift from the two numbers
- * above. `PlayerSystem` divides it by the roll sheet's frame count to get that sheet's cadence.
- *
- * This is why it has to exist: played at the global 0.1s `FRAME_DURATION`, only the crouch and
- * the launch ever reached the screen — the dive, the tuck and the landing were drawn and never
- * seen. An unblocked roll plays the whole sequence exactly once; one cut short by a wall is cut
- * off mid-tumble, which is correct.
- */
-export const PLAYER_ROLL_DURATION = (PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE) / PLAYER_ROLL_SPEED;
+/** World units per second during a roll — derived so the distance lands in exactly the duration. */
+export const PLAYER_ROLL_SPEED = (PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE) / PLAYER_ROLL_DURATION;
 
 /**
  * The player's stamina pool — the shared `StaminaConfig` shape every entity with an exertion
@@ -182,7 +173,7 @@ export const PLAYER_HUNGER_DASH_COST = 0.25;
  *
  * Only the DEFAULT tier ships. `resolveDeathAnimation` falls back to it, so a hit big enough to
  * earn EXPLOSION plays this instead of nothing — add an `explosion-death` animation to
- * `player-dummy.model` and a second entry here to give that tier its own art.
+ * `player.model` and a second entry here to give that tier its own art.
  */
 export const PLAYER_DEATH_ANIMATIONS: DeathAnimationSet = {
   [DeathAnimationKind.DEFAULT]: {
@@ -225,8 +216,9 @@ export const PLAYER_SPRINT_HOLD_THRESHOLD = 0.14;
  *
  * `speed` is tiles/second and is *derived*, not typed in, so re-tuning `PLAYER_STATS.speed`
  * or the sprint multiplier can't silently desync the legs from the ground. `frameDuration`
- * is the fps each sheet was authored at in `tools/sprite-generator/models/player-dummy.model`
- * — walk 8 fps over 4 frames, run 12 fps over 6 — which is the part that cannot be derived.
+ * is the fps each sheet was authored at in `tools/sprite-generator/models/player.model`
+ * — walk and run both 8 frames at 16 fps, one stride per 0.5 s — which is the part that
+ * cannot be derived. Re-cut either sheet and this changes with it.
  *
  * This replaced a single global cadence stretched by `PLAYER_STATS.speed / moveSpeed` and
  * clamped to [0.03, 0.25]. That treated both sheets as if they were one animation drawn at
@@ -235,11 +227,11 @@ export const PLAYER_SPRINT_HOLD_THRESHOLD = 0.14;
  */
 export const PLAYER_WALK_GAIT: GaitConfig = {
   speed: PLAYER_STATS.speed / TILE_SIZE,
-  frameDuration: 1 / 8,
+  frameDuration: 1 / 16,
 };
 export const PLAYER_RUN_GAIT: GaitConfig = {
   speed: (PLAYER_STATS.speed * PLAYER_SPRINT.speedMultiplier) / TILE_SIZE,
-  frameDuration: 1 / 12,
+  frameDuration: 1 / 16,
 };
 
 /**

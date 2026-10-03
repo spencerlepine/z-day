@@ -32,9 +32,8 @@ import { NEUTRAL_MULTIPLIER, StatMultiplier } from './StatMultiplier';
 import type { Entity } from '../Entity';
 
 /**
- * How many buffs an entity can carry at once. The stat card's boost row and the inventory's
- * player tab are both sized from this, so raising it widens both rather than needing a second
- * edit — but check the stat card's boost row still fits inside the card's width (StatHUD.ts).
+ * How many buffs an entity can carry at once. Raising it widens the stat card's boost row — check
+ * the row still fits inside the card's width (StatHUD.ts).
  */
 export const MAX_ACTIVE_BUFFS = 4;
 
@@ -149,7 +148,7 @@ export const BUFF_DEFS: Record<BuffType, BuffDef> = {
     type: BuffType.STAMINA_BOOST,
     name: 'Stamina Boost',
     sprite: 'buff-stamina-boost',
-    theme: { border: '#2f3e53', fill: '#536c82' },
+    theme: { border: '#323a46', fill: '#55636f' },
     // Twice the pool at half the cost — so ~4x the sprinting, which is what an energy drink
     // should feel like. Expressed as multipliers, never as an override of PLAYER_STAMINA: the
     // config is shared by every entity of a type and the bar must return to normal on expiry.
@@ -160,21 +159,21 @@ export const BUFF_DEFS: Record<BuffType, BuffDef> = {
     type: BuffType.STRENGTH,
     name: 'Strength',
     sprite: 'buff-strength',
-    theme: { border: '#1f3e1e', fill: '#416a40' },
+    theme: { border: '#223321', fill: '#435a43' },
     multipliers: { [StatMultiplier.ATTACK]: 1.5 },
   },
   [BuffType.HEALTH]: {
     type: BuffType.HEALTH,
     name: 'Health',
     sprite: 'buff-health',
-    theme: { border: '#632621', fill: '#9f4336' },
+    theme: { border: '#4f2d2b', fill: '#7f4c45' },
     // Intentionally no effect yet — see BuffType.HEALTH.
   },
   [BuffType.POISON_RESIST]: {
     type: BuffType.POISON_RESIST,
     name: 'Poison Resist',
     sprite: 'buff-poison',
-    theme: { border: '#2f1633', fill: '#4c2e52' },
+    theme: { border: '#271a2a', fill: '#423145' },
     // Heavy but deliberately not total: a resisted poison attack still hurts, so a poison weapon
     // is never *pointless* against a resistant target, only a bad choice.
     resistances: { [DamageType.POISON]: 0.7 },
@@ -183,21 +182,21 @@ export const BUFF_DEFS: Record<BuffType, BuffDef> = {
     type: BuffType.ELECTRICITY,
     name: 'Electricity',
     sprite: 'buff-electricity',
-    theme: { border: '#18373c', fill: '#2b565d' },
+    theme: { border: '#1d2e31', fill: '#31484c' },
     multipliers: { [StatMultiplier.SPEED]: 1.3 },
   },
   [BuffType.WATER]: {
     type: BuffType.WATER,
     name: 'Water',
     sprite: 'buff-water',
-    theme: { border: '#214b41', fill: '#397e6c' },
+    theme: { border: '#263d38', fill: '#41675d' },
     staminaDrainMultiplier: 0.7,
   },
   [BuffType.REGENERATION]: {
     type: BuffType.REGENERATION,
     name: 'Regeneration',
     sprite: 'buff-regen',
-    theme: { border: '#3c542c', fill: '#739d50' },
+    theme: { border: '#394630', fill: '#6b8258' },
     // 6 HP/s. The *dose* is the granting item's duration, so this rate is what makes a drip read as
     // a drip: fast enough to outpace a shambler's chip damage, far too slow to out-heal a fight.
     healPerSecond: 6,

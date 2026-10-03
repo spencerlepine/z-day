@@ -95,11 +95,6 @@ export class MusicSystem {
    * higher-priority override is currently playing.
    */
   playMusic(path: string | null) {
-    if (!this.musicEnabled) {
-      this.pendingMusic = null;
-      this.stopMusic();
-      return;
-    }
     if (!path) {
       this.pendingMusic = null;
       this.stopMusic();
@@ -132,7 +127,6 @@ export class MusicSystem {
 
   /** Takes over the music layer with a higher-priority track (combat, boss). */
   playOverride(path: string, priority: MusicPriority) {
-    if (!this.musicEnabled) return;
     if (this.current?.path === path && this.current.priority === priority) return;
 
     const howl = this.getOrLoad(path);
@@ -148,6 +142,19 @@ export class MusicSystem {
         this.crossfadeTo(this.musicAmbient);
       }
     }
+  }
+
+  /**
+   * Silences every music layer — map track, any active override, and the ambient one-shots.
+   * For leaving gameplay entirely (quit, death → main menu): `playMusic(null)` only clears the
+   * map track, so a boss/combat override would otherwise keep playing over the title screen.
+   */
+  stopAll() {
+    this.pendingMusic = null;
+    this.pendingAmbient = [];
+    this.musicAmbient = null;
+    this.fadeOutCurrent();
+    this.stopAmbientSounds();
   }
 
   // --- Ambient sound layer (intermittent random playback) ---
@@ -217,11 +224,6 @@ export class MusicSystem {
   }
 
   private crossfadeTo(track: MusicTrack) {
-    if (!this.musicEnabled) {
-      track.howl.volume(0);
-      this.current = track;
-      return;
-    }
     if (this.current && this.current !== track) {
       const outgoing = this.current;
       outgoing.howl.fade(this.getHowlVolume(outgoing.howl), 0, MUSIC_FADE_MS);
@@ -232,9 +234,9 @@ export class MusicSystem {
       });
     }
 
-    track.howl.volume(0);
     track.howl.loop(true);
     if (!track.howl.playing()) {
+      track.howl.volume(0);
       track.howl.play();
       const seekRandom = () => {
         const dur = track.howl.duration();
@@ -248,7 +250,7 @@ export class MusicSystem {
         else track.howl.once('load', showWhenReady);
       }
     }
-    track.howl.fade(0, getMusicPlaybackVolume(), MUSIC_FADE_MS);
+    track.howl.fade(this.getHowlVolume(track.howl), getMusicPlaybackVolume(), MUSIC_FADE_MS);
     this.current = track;
   }
 
@@ -267,7 +269,7 @@ export class MusicSystem {
       return;
     }
     if (this.current) {
-      this.current.howl.fade(0, getMusicPlaybackVolume(), MUSIC_FADE_MS);
+      this.current.howl.fade(this.getHowlVolume(this.current.howl), getMusicPlaybackVolume(), MUSIC_FADE_MS);
     } else if (this.musicAmbient) {
       this.crossfadeTo(this.musicAmbient);
     }
@@ -279,9 +281,12 @@ export class MusicSystem {
   private fadeOutCurrent() {
     if (!this.current) return;
     const outgoing = this.current;
-    outgoing.howl.fade(MUSIC_VOLUME, 0, MUSIC_FADE_MS);
+    outgoing.howl.fade(this.getHowlVolume(outgoing.howl), 0, MUSIC_FADE_MS);
+    // Guarded like crossfadeTo's: a fade cut short by a newer one never emits, so this listener
+    // can instead fire on the *fade-in* of a track re-selected within the fade window (a boss
+    // re-noticing the player right after losing them) and would stop it mid-fight.
     outgoing.howl.once('fade', () => {
-      outgoing.howl.stop();
+      if (this.current !== outgoing) outgoing.howl.stop();
     });
     this.current = null;
   }

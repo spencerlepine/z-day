@@ -107,22 +107,27 @@ request says otherwise. `build` warns when a full build is missing one (`REQUIRE
 Frames are 24×24 even though the files say `16x16` (the game's naming). Both the frame size
 (`frame`) and the file name (`output.sheet_name`) are settings in the model file.
 
-#### The player needs two more, and is bigger
+#### The player is different
 
-`models/player-dummy.model` is the template the player character is built on, and it is the one
-character that departs from the table above — because `PlayerSystem` loads six animation sets,
-not four:
+`models/player.model` is the player character, and it departs from the table above in four ways.
+`PlayerSystem` loads six animation sets, not four:
 
 | extra sheet | down | right | up | fps | loop | notes |
 |---|---|---|---|---|---|---|
 | `32x32-interact-sheet` | 4 | 4 | 4 | 10 | no | both hands out to a door, a crate, a dog. Reach, press, settle |
 | `32x32-roll-sheet` | 7 | 7 | 7 | 12 | no | the dive-roll; see the `roll` animation's comments for how the tumble is built |
 
-Its counts match the hand-drawn sheets it replaces (idle/walk/interact 4, run/attack 6, roll 7)
-rather than this table's, because the game's frame cadence is tuned against them. It is also
-**32×32 and 21 px tall**, not 24×24 and 16 px: the roll's dive frame is wider than the character
-is tall, and a person-proportioned figure at wall height has a 4.6 px head. Both are one-line
-settings (`frame`, `camera.scale`) and the model file explains the trade.
+Its counts are set by game code rather than this table: walk and run are 8 frames at 16 fps
+(`PLAYER_WALK_GAIT` / `PLAYER_RUN_GAIT` carry that `frameDuration`), idle 8, attack 6 and
+interact 4 play at the game's fixed 0.1 s/frame, and the roll's 7 frames are pinned by
+`PLAYER_ROLL_DURATION`. The model's header lists which constant goes with which sheet.
+
+It is **32×32**, because the roll's dive frame is wider than the character is tall, but the
+figure is a 16 px chibi (8 px head), and it is the one character drawn with **no outline**
+(`render.outline: false`) - the freed border pixels went into the figure. How that size and
+those proportions were chosen is in `models/player-v1..v5.model` (the variant study) and
+`output/player-variants/compare.png`. `models/player-dummy.model` is the greybox it all started
+from.
 
 ---
 
@@ -147,7 +152,8 @@ How the renderer enforces it (all characters share these, so don't change them p
   direction is lit the same way.
 - Shading: each material has a 3-colour ramp (shadow, base, highlight), picked by N·L thresholds.
   No blending between them.
-- 1 px outline in the warm near-black `outline` colour around the silhouette, plus darker "selout"
+- 1 px outline in the warm near-black `outline` colour around the silhouette (`render.outline`;
+  only the player turns it off), plus darker "selout"
   lines where a nearer part overlaps a farther one (a leg in front of the body).
 - Parts marked `far_shade` (limbs) drop one shade when they're on the far side of the body,
   the classic sprite depth cue.
@@ -363,6 +369,7 @@ Patterns used by the Malinois:
 render:
   supersample: 8         # samples per pixel side; 4 is fine for quick drafts
   coverage: 0.38         # fill a pixel when this fraction is covered
+  outline: true          # the 1 px silhouette outline; false = the shape's own edge is the edge
   inner_lines: selout    # selout | black | none
   depth_jump: 0.12       # metres of depth step that draws an inner line
   light: [-0.45, 0.65, 0.62]   # screen space: right, up, toward viewer
@@ -370,6 +377,15 @@ render:
   ground_clip: true      # nothing renders below z = 0
   far_shade: 0.03        # depth behind the body that triggers far_shade
 ```
+
+`outline: false` is for a character whose art needs every pixel more than it needs the house
+outline (the player). The outline is drawn *outside* the filled shape, so a frame that has one
+must keep its art a pixel in from each edge; with it off, the frame-edge check lets the art use
+the border too, and the freed pixels go to the art (pinned `scale` up). Pair it with
+`inner_lines: none`: selout darkens a shadow pixel to the outline colour, and with no border
+those become isolated black specks. Without either, parts separate by value alone, so lean on
+contrasting materials (pale skin against a dark vest). The game's ground is green, so a green
+character with no outline needs the value contrast even more.
 
 ---
 

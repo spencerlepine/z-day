@@ -35,6 +35,10 @@
  *  - tileWidth/tileHeight: pixel size of each tile
  *  - columns/rows: grid dimensions of the sheet
  *  - firstgid: first global ID this tileset owns
+ *  - animations: optional. Some tiles play a short loop (water's ripples) whose frames
+ *    live on a SEPARATE image, because a sheet's gid block is fixed by its neighbour's
+ *    firstgid and frames would need gids nothing ever stores in a map. A map holds the
+ *    tile's own gid — frame 0 — and `getAnimation` hands TileCullingSystem the rest.
  *  - colliders: per-GID collision, inline. `true` blocks the whole tile, a
  *    { x, y, width, height } box in tile-local pixels blocks only part of it, and an
  *    absent GID is walkable. This one field is all of collision — there is
@@ -132,6 +136,22 @@ interface TilesetDef {
    * A sheet-wide flag rather than per-GID, because a liquid sheet is liquid throughout.
    */
   liquid?: boolean;
+  /**
+   * Tiles that animate. `image` is a frames sheet in this tileset's tile size, sliced
+   * left-to-right, top-to-bottom; each `tiles` entry maps a GLOBAL id to its frame indices
+   * on it, played at `frameDuration` seconds each. Written by tools/generate-ground-tiles.
+   */
+  animations?: {
+    image: string;
+    frameDuration: number;
+    tiles: Record<string, number[]>;
+  };
+}
+
+/** A tile's animation, resolved to textures: what TileCullingSystem cycles a sprite through. */
+export interface TileAnimation {
+  frames: Texture[];
+  frameDuration: number;
 }
 
 /** One sliced tile of a multi-tile object, as authored in an object sheet JSON. */
@@ -249,6 +269,7 @@ export class TilesetSystem {
   private loaded = new Map<string, LoadedTileset>();
   private loading = new Map<string, Promise<void>>();
   private textureCache = new Map<number, Texture>();
+  private animations = new Map<number, TileAnimation>();
 
   /**
    * Fetches tileset metadata but does NOT load any images. Object sheets discovered
@@ -292,6 +313,7 @@ export class TilesetSystem {
   private async loadOne(def: TilesetDef): Promise<void> {
     const texture = await Assets.load(resolveAssetPath(def.image));
     texture.source.scaleMode = 'nearest';
+    if (def.animations) await this.loadAnimations(def, def.animations);
 
     this.loaded.set(def.name, {
       ...def,
@@ -305,6 +327,29 @@ export class TilesetSystem {
       ),
     });
     this.loading.delete(def.name);
+  }
+
+  private async loadAnimations(def: TilesetDef, anim: NonNullable<TilesetDef['animations']>): Promise<void> {
+    const sheet: Texture = await Assets.load(resolveAssetPath(anim.image));
+    sheet.source.scaleMode = 'nearest';
+    const columns = Math.floor(sheet.source.width / def.tileWidth);
+    const slice = (frame: number) => new Texture({
+      source: sheet.source,
+      frame: new Rectangle(
+        (frame % columns) * def.tileWidth,
+        Math.floor(frame / columns) * def.tileHeight,
+        def.tileWidth,
+        def.tileHeight,
+      ),
+    });
+    for (const [gid, frames] of Object.entries(anim.tiles)) {
+      this.animations.set(Number(gid), { frames: frames.map(slice), frameDuration: anim.frameDuration });
+    }
+  }
+
+  /** The loop a tile plays, or null for a still tile. Only tilesets already loaded answer. */
+  getAnimation(gid: number): TileAnimation | null {
+    return this.animations.get(gid) ?? null;
   }
 
   /** Returns the loaded tileset that owns a given GID, or undefined. */

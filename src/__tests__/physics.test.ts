@@ -174,10 +174,12 @@ describe('ActorCollision matrix', () => {
     expect(bodyRuleFor(ActorKind.ENEMY, ActorKind.PLAYER, { rolling: true })).toBe(BodyRule.SOFT);
   });
 
-  it('gives rodents an all-NONE row and column, and crowds a SOFT diagonal', () => {
+  it('gives rodents and crows an all-NONE row and column, and crowds a SOFT diagonal', () => {
     for (const kind of Object.values(ActorKind)) {
-      expect(ACTOR_BLOCKS[ActorKind.RODENT][kind]).toBe(BodyRule.NONE);
-      expect(ACTOR_BLOCKS[kind][ActorKind.RODENT]).toBe(BodyRule.NONE);
+      for (const ambient of [ActorKind.RODENT, ActorKind.CROW]) {
+        expect(ACTOR_BLOCKS[ambient][kind]).toBe(BodyRule.NONE);
+        expect(ACTOR_BLOCKS[kind][ambient]).toBe(BodyRule.NONE);
+      }
     }
     expect(ACTOR_BLOCKS[ActorKind.ENEMY][ActorKind.ENEMY]).toBe(BodyRule.SOFT);
     expect(ACTOR_BLOCKS[ActorKind.DOG][ActorKind.DOG]).toBe(BodyRule.SOFT);

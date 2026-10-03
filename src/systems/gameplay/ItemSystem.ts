@@ -20,7 +20,7 @@
  * Sprite loading is lazy: an item spawns with whatever texture is already cached
  * (falling back to a white square) and swaps in the real one when it resolves.
  */
-import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Container, Sprite, Texture } from 'pixi.js';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
@@ -37,6 +37,7 @@ import { isNearPlayer, playerCenter, reportObjectCounts } from '../world/ObjectC
 import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
+import { createOutlineTexture } from '../render/SpriteOutline';
 
 /** Pixel radius around the player within which a ground item can be picked up. */
 const PICKUP_RADIUS = 24;
@@ -58,9 +59,13 @@ enum PickupResult {
 /** On-screen size (px) of a ground item sprite; also its footprint for overlap tests. */
 const GROUND_ITEM_SIZE = 12;
 
-/** Radius (world px) of the white glow circle drawn under each ground item. */
-const LOOT_GLOW_RADIUS = 4;
-const LOOT_GLOW_COLOR = 0xffffff;
+/**
+ * The outline traced around every ground item so loot reads against any floor. Generated from the
+ * art's alpha at runtime (see SpriteOutline) — never painted into the art. The width is one pixel
+ * of the 16px base art, whatever resolution an item's sheet actually is.
+ */
+const LOOT_OUTLINE_COLOR = 0xffffff;
+const LOOT_OUTLINE_WIDTH = 1 / 16;
 
 /**
  * Drop scatter tuning. The first attempt fans drops out at `angleStep` radians apart
@@ -99,7 +104,7 @@ export class ItemSystem {
   /** Sprites of already-collected items, still sliding toward the player (see PICKUP_PULL). */
   private pullingItems: Array<{
     sprite: Sprite;
-    glow: Graphics | null;
+    outline: Sprite;
     fromX: number;
     fromY: number;
     dx: number;
@@ -120,6 +125,8 @@ export class ItemSystem {
   /** Set when a pickup failed for lack of space; cleared on key release to avoid warning spam. */
   private pickupBlocked = false;
   private textureCache = new Map<string, Texture>();
+  /** Per item, its outline silhouette — or null where the art's pixels couldn't be read. */
+  private outlineCache = new Map<string, Texture | null>();
   /**
    * Drops spawned this frame, not yet written to the store. Batched because a loot roll or a
    * death drop spawns several items in one frame and the store is backed by IndexedDB — one
@@ -323,16 +330,14 @@ export class ItemSystem {
     }
     this.groundItems = [];
     for (const pull of this.pullingItems) {
-      this.worldContainer.removeChild(pull.sprite);
-      if (pull.glow) this.worldContainer.removeChild(pull.glow);
+      this.worldContainer.removeChild(pull.sprite, pull.outline);
     }
     this.pullingItems = [];
   }
 
-  /** Removes a ground item's sprite and glow from the stage. */
+  /** Removes a ground item's sprite and outline from the stage. */
   private removeItemDisplay(item: GroundItem) {
-    this.worldContainer.removeChild(item.sprite);
-    if (item.glow) this.worldContainer.removeChild(item.glow);
+    this.worldContainer.removeChild(item.sprite, item.outline);
   }
 
   /**
@@ -385,7 +390,7 @@ export class ItemSystem {
 
     this.pullingItems.push({
       sprite: item.sprite,
-      glow: item.glow,
+      outline: item.outline,
       fromX: item.sprite.x,
       fromY: item.sprite.y,
       dx: toX * scale,
@@ -407,15 +412,11 @@ export class ItemSystem {
       pull.sprite.x = x;
       pull.sprite.y = y;
       pull.sprite.alpha = 1 - t;
-      if (pull.glow) {
-        pull.glow.x = x + pull.sprite.width / 2;
-        pull.glow.y = y + pull.sprite.height / 2;
-        pull.glow.alpha = 1 - t;
-      }
+      pull.outline.position.copyFrom(pull.sprite.position);
+      pull.outline.alpha = pull.sprite.alpha;
 
       if (t >= 1) {
-        this.worldContainer.removeChild(pull.sprite);
-        if (pull.glow) this.worldContainer.removeChild(pull.glow);
+        this.worldContainer.removeChild(pull.sprite, pull.outline);
         this.pullingItems.splice(i, 1);
       }
     }
@@ -493,13 +494,13 @@ export class ItemSystem {
     sprite.tint = 0xffffff;
     sprite.x = x;
     sprite.y = y;
-
-    const glow = new Graphics();
-    glow.circle(0, 0, LOOT_GLOW_RADIUS).stroke({ color: LOOT_GLOW_COLOR, width: 0.75, alpha: 0.8 });
-    glow.x = x + GROUND_ITEM_SIZE / 2;
-    glow.y = y + GROUND_ITEM_SIZE / 2;
-    this.worldContainer.addChild(glow);
-    this.worldContainer.addChild(sprite);
+    // Same box as the art, added first so it sits behind it — only the rim shows (see SpriteOutline).
+    const outline = new Sprite(this.outlineCache.get(itemId) ?? Texture.EMPTY);
+    outline.width = GROUND_ITEM_SIZE;
+    outline.height = GROUND_ITEM_SIZE;
+    outline.x = x;
+    outline.y = y;
+    this.worldContainer.addChild(outline, sprite);
 
     const spawnedAt = Date.now();
     // The session counter alone isn't unique against a save: it restarts at 0 every load, so the
@@ -509,7 +510,7 @@ export class ItemSystem {
     // as a condition inside the per-frame expiry — `GroundItem.update` then never reaches its
     // fade-out branch (`Infinity - dt` is still `Infinity`) and the item simply bobs forever.
     const lifetime = isCollectible(itemId) ? Infinity : restored?.lifetime;
-    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, lifetime, glow);
+    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, outline, lifetime);
     this.groundItems.push(groundItem);
     if (!restored) {
       this.pendingPersist.push({
@@ -518,7 +519,7 @@ export class ItemSystem {
       });
     }
 
-    this.tryLoadRealTexture(itemId, sprite);
+    this.tryLoadRealTexture(itemId, sprite, outline);
   }
 
   private getOrCreateTexture(itemId: string): Texture {
@@ -528,21 +529,34 @@ export class ItemSystem {
     if (def) {
       const tex = spriteAtlas.getTexture(def.sprite);
       if (tex) {
-        this.textureCache.set(itemId, tex);
+        this.cacheTextures(itemId, tex);
         return tex;
       }
     }
     return Texture.WHITE;
   }
 
-  private async tryLoadRealTexture(itemId: string, sprite: Sprite) {
+  private async tryLoadRealTexture(itemId: string, sprite: Sprite, outline: Sprite) {
     const def = ITEM_REGISTRY[itemId];
     if (!def) return;
 
     const texture = await spriteAtlas.getTextureAsync(def.sprite);
     if (texture) {
-      this.textureCache.set(itemId, texture);
+      this.cacheTextures(itemId, texture);
       sprite.texture = texture;
+      outline.texture = this.outlineCache.get(itemId) ?? Texture.EMPTY;
+    }
+  }
+
+  /**
+   * Caches an item's art and traces its outline. The trace reads the art's pixels, so it runs
+   * once per item rather than once per drop — and not again if another spawn of the same item
+   * already traced it while this one's sheet was loading.
+   */
+  private cacheTextures(itemId: string, texture: Texture) {
+    this.textureCache.set(itemId, texture);
+    if (!this.outlineCache.has(itemId)) {
+      this.outlineCache.set(itemId, createOutlineTexture(texture, LOOT_OUTLINE_COLOR, LOOT_OUTLINE_WIDTH));
     }
   }
 

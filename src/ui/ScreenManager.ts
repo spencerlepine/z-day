@@ -304,11 +304,13 @@ export enum ScreenId {
 /**
  * Per-screen audio. Empty strings mean "none" — a screen with no `backgroundTrack`
  * lets whatever is already playing continue, rather than cutting to silence.
+ * A `null` track silences the menu music instead: GAME uses it, because in-game music
+ * belongs to `MusicSystem` and the title track must not play underneath it.
  */
 export interface ScreenAudio {
   openSound: string;
   closeSound: string;
-  backgroundTrack: string;
+  backgroundTrack: string | null;
 }
 
 const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
@@ -317,7 +319,7 @@ const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
   [ScreenId.GUIDE]:     { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.CREDITS]:   { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.SETTINGS]:  { openSound: '', closeSound: '', backgroundTrack: '' },
-  [ScreenId.GAME]:      { openSound: '', closeSound: '', backgroundTrack: '' },
+  [ScreenId.GAME]:      { openSound: '', closeSound: '', backgroundTrack: null },
   [ScreenId.PAUSE]:     { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.INVENTORY]: { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.CHEST]:     { openSound: '', closeSound: '', backgroundTrack: '' },
@@ -540,8 +542,8 @@ export class ScreenManager {
 
   /**
    * Crossfades to a screen's background track. Screens that declare no track leave
-   * the current one playing, and re-entering a screen with the same track is a no-op
-   * so the music doesn't restart.
+   * the current one playing, `null` fades it out, and re-entering a screen with the
+   * same track is a no-op so the music doesn't restart.
    */
   private getHowlVolume(howl: Howl): number {
     return (howl as any)._volume ?? 0;
@@ -549,15 +551,18 @@ export class ScreenManager {
 
   private transitionBackgroundTrack(id: ScreenId) {
     const path = SCREEN_AUDIO[id].backgroundTrack;
-    if (path === this.bgTrackPath) return;
+    if (path === '' || path === this.bgTrackPath) return;
 
     if (this.bgTrack) {
       const outgoing = this.bgTrack;
       outgoing.fade(this.getHowlVolume(outgoing), 0, MUSIC_FADE_MS);
-      outgoing.once('fade', () => outgoing.stop());
+      // Guarded: if this track is re-selected mid-fade, the listener fires on its fade-in instead.
+      outgoing.once('fade', () => {
+        if (this.bgTrack !== outgoing) outgoing.stop();
+      });
     }
 
-    this.bgTrackPath = path || null;
+    this.bgTrackPath = path;
     if (!path) {
       this.bgTrack = null;
       return;

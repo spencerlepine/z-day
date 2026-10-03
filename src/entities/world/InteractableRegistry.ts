@@ -193,6 +193,13 @@ export interface MapInteractable {
    * uses — a sign is a conversation with nobody in it, so there is no portrait here by design.
    */
   dialog?: { pages: string[] };
+  /**
+   * Per-instance replacements for the def's frames, for an instance whose surroundings need
+   * different art from the same object. The generator writes one for a door in the bottom row of
+   * a two-storey building, where the standard door's roof-edge strip would draw mid-wall.
+   * Replace `highlight` along with `INTACT`, or the old frame comes back while in reach.
+   */
+  sprites?: Partial<InteractableDef['sprites']>;
 }
 
 

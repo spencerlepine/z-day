@@ -20,6 +20,7 @@ DEFAULTS = {
     "render": {
         "supersample": 8,        # sub-samples per pixel side
         "coverage": 0.38,        # fraction of a pixel that must be covered to fill it
+        "outline": True,         # the 1 px silhouette outline; false = the shape's own edge pixels
         "inner_lines": "selout", # "selout" | "black" | "none"
         "depth_jump": 0.12,      # metres of depth step that draws an inner line
         "light": [-0.45, 0.65, 0.62],  # screen space: right, up, toward viewer

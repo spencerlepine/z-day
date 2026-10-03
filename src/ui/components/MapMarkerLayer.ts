@@ -1,0 +1,210 @@
+/**
+ * MapMarkerLayer — the location markers both map surfaces draw: opened doors, the boss and tamed
+ * dogs, gathered from the live systems and edge-pinned with `clampToViewportEdge`. Radar blips
+ * are deliberately not here — they are the minimap's alone, drawn on top of this by the HUD.
+ *
+ * The owner supplies the projection, so the layer knows nothing about how its host draws terrain
+ * (the minimap slides one map, the full-screen map crops and zooms the world). It only ever sees
+ * "this world point is this far from the viewport's centre, in CSS px".
+ *
+ * **Cheap per frame by construction.** Doors are rebuilt only when `InteractableSystem` hands back
+ * a new array (a map load, a door opening); everything else is a reused element, and `place`
+ * writes a transform only when it changed — so a host may call `sync` + `place` every frame and a
+ * frame standing still touches no DOM.
+ */
+import { TILE_SIZE } from '../../constants';
+import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
+// Type-only: the systems are injected after construction rather than via the constructor.
+import type { DogSystem } from '../../systems/actors/DogSystem';
+import type { EnemySystem } from '../../systems/actors/EnemySystem';
+import type { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
+import { clampToViewportEdge, type ViewportPoint } from './ViewportEdge';
+
+/** A kind of location marker. Adding another is an entry here and in `MARKER_ICONS`. */
+export enum MarkerKind {
+  DOOR = 'door',
+  BOSS = 'boss',
+  TAMED_DOG = 'tamed_dog',
+}
+
+/** SpriteAtlas frames of `hud/map-marker-icons.json` and `hud/dog-paw-icons.json`. */
+const MARKER_ICONS: Record<MarkerKind, string> = {
+  [MarkerKind.DOOR]: 'map-marker-door',
+  [MarkerKind.BOSS]: 'map-marker-skull',
+  [MarkerKind.TAMED_DOG]: 'map-marker-dog',
+};
+
+/** Marker icons are 9×9 art drawn at 2×, integer-scaled so the pixels stay crisp. */
+const MARKER_ICON_PX = 18;
+
+/**
+ * The tamed-dog paw is 32×32 art, so it can't share the 9×9 markers' integer 2× scale. Drawn
+ * smoothly at this size instead, where the paw itself — which fills the middle ~23px of its
+ * cell — reads about as large as a door marker.
+ */
+const DOG_MARKER_ICON_PX = 24;
+
+/** How an off-screen marker sits on the viewport's edge. */
+export enum MarkerEdge {
+  /** Centred on the edge, half hanging past it — for a host whose pins live outside its clip. */
+  OVERHANG = 'overhang',
+  /** Pulled in by its own size, so all of it stays on a screen that clips. */
+  INSIDE = 'inside',
+}
+
+/** A world point's offset from the viewport's centre, in CSS px. */
+export type MarkerProjection = (worldX: number, worldY: number) => ViewportPoint;
+
+/** Whether a world point is on uncovered ground — the full-screen map's fog of war. */
+export type MarkerReveal = (worldX: number, worldY: number) => boolean;
+
+interface Marker {
+  worldX: number;
+  worldY: number;
+  sizePx: number;
+  el: HTMLDivElement;
+  shown: boolean;
+  /** The transform last written, so an unmoved marker costs a string compare. */
+  transform: string;
+}
+
+export class MapMarkerLayer {
+  readonly el: HTMLDivElement;
+  private edge: MarkerEdge;
+  /** Pools: the first `*Count` are live, the rest hidden for a later map that needs more. */
+  private doors: Marker[] = [];
+  private doorCount = 0;
+  private dogs: Marker[] = [];
+  private dogCount = 0;
+  /** At most one boss per map (see CLAUDE.md). Built on first sight, once the atlas is loaded. */
+  private boss: Marker | null = null;
+  /** Whether the boss is alive on this map — kept apart from `boss.shown`, which `place` may veto. */
+  private bossAlive = false;
+  /** The door array last turned into markers — compared by reference. */
+  private scannedDoors: readonly unknown[] | null = null;
+  private enemySystem: EnemySystem | null = null;
+  private dogSystem: DogSystem | null = null;
+  private interactableSystem: InteractableSystem | null = null;
+
+  constructor(edge: MarkerEdge) {
+    this.edge = edge;
+    this.el = document.createElement('div');
+    this.el.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+  }
+
+  setEnemySystem(sys: EnemySystem) { this.enemySystem = sys; }
+
+  setDogSystem(sys: DogSystem) { this.dogSystem = sys; }
+
+  setInteractableSystem(sys: InteractableSystem) { this.interactableSystem = sys; }
+
+  /** Forgets the door scan, for a map change. */
+  reset() {
+    this.scannedDoors = null;
+  }
+
+  /** Hides every marker — for a host whose current view has nowhere to put them. */
+  clear() {
+    for (const m of this.doors) this.show(m, false);
+    for (const m of this.dogs) this.show(m, false);
+    if (this.boss) this.show(this.boss, false);
+    this.bossAlive = false;
+    this.doorCount = this.dogCount = 0;
+    this.scannedDoors = null;
+  }
+
+  /** Re-reads the doors (on a new array only), tamed dogs and the boss from the live systems. */
+  sync() {
+    const doors = this.interactableSystem?.getOpenedDoorsWithDestination();
+    if (doors && doors !== this.scannedDoors) {
+      this.scannedDoors = doors;
+      for (let i = 0; i < doors.length; i++) {
+        const m = this.doors[i] ?? this.pushMarker(this.doors, MarkerKind.DOOR);
+        // A door's x/y is its tile; the marker points at that tile's centre.
+        m.worldX = (doors[i].x + 0.5) * TILE_SIZE;
+        m.worldY = (doors[i].y + 0.5) * TILE_SIZE;
+        this.show(m, true);
+      }
+      for (let i = doors.length; i < this.doors.length; i++) this.show(this.doors[i], false);
+      this.doorCount = doors.length;
+    }
+
+    // Wild dogs never get one — the marker is "where's my dog", not a radar contact.
+    let dogs = 0;
+    for (const dog of this.dogSystem?.getDogs() ?? []) {
+      if (!dog.tamed) continue;
+      const m = this.dogs[dogs] ?? this.pushMarker(this.dogs, MarkerKind.TAMED_DOG);
+      m.worldX = dog.centerX;
+      m.worldY = dog.centerY;
+      this.show(m, true);
+      dogs++;
+    }
+    for (let i = dogs; i < this.dogCount; i++) this.show(this.dogs[i], false);
+    this.dogCount = dogs;
+
+    // Read live: a killed boss is simply gone.
+    const boss = this.enemySystem?.getBoss() ?? null;
+    if (boss) {
+      this.boss ??= this.createMarker(MarkerKind.BOSS);
+      this.boss.worldX = boss.centerX;
+      this.boss.worldY = boss.centerY;
+    }
+    this.bossAlive = !!boss;
+    if (this.boss) this.show(this.boss, this.bossAlive);
+  }
+
+  /**
+   * Centres every live marker on its projected spot on a `viewportW`×`viewportH` viewport. With
+   * `isRevealed`, a door or the boss standing on fogged ground is hidden instead; tamed dogs are
+   * never fogged — they are the player's own, like the player's mark.
+   */
+  place(project: MarkerProjection, viewportW: number, viewportH: number, isRevealed?: MarkerReveal) {
+    for (let i = 0; i < this.doorCount; i++) this.placeRevealed(this.doors[i], project, viewportW, viewportH, isRevealed);
+    for (let i = 0; i < this.dogCount; i++) this.placeOne(this.dogs[i], project, viewportW, viewportH);
+    if (this.boss && this.bossAlive) this.placeRevealed(this.boss, project, viewportW, viewportH, isRevealed);
+  }
+
+  private placeRevealed(m: Marker, project: MarkerProjection, w: number, h: number, isRevealed?: MarkerReveal) {
+    const shown = !isRevealed || isRevealed(m.worldX, m.worldY);
+    this.show(m, shown);
+    if (shown) this.placeOne(m, project, w, h);
+  }
+
+  private placeOne(m: Marker, project: MarkerProjection, w: number, h: number) {
+    const o = project(m.worldX, m.worldY);
+    const inset = this.edge === MarkerEdge.INSIDE ? m.sizePx : 0;
+    const p = clampToViewportEdge(o.x, o.y, w - inset, h - inset);
+    const t = `translate(${Math.round(w / 2 + p.x - m.sizePx / 2)}px, ${Math.round(h / 2 + p.y - m.sizePx / 2)}px)`;
+    if (t === m.transform) return;
+    m.transform = t;
+    m.el.style.transform = t;
+  }
+
+  private show(m: Marker, shown: boolean) {
+    if (m.shown === shown) return;
+    m.shown = shown;
+    m.el.style.display = shown ? 'block' : 'none';
+  }
+
+  private pushMarker(pool: Marker[], kind: MarkerKind): Marker {
+    const m = this.createMarker(kind);
+    pool.push(m);
+    return m;
+  }
+
+  private createMarker(kind: MarkerKind): Marker {
+    const sizePx = kind === MarkerKind.TAMED_DOG ? DOG_MARKER_ICON_PX : MARKER_ICON_PX;
+    const el = document.createElement('div');
+    el.style.cssText = `position:absolute;left:0;top:0;width:${sizePx}px;height:${sizePx}px;display:none;`;
+    // spriteIconHtml fills the element and sets nearest-neighbour scaling inline.
+    el.innerHTML = spriteIconHtml(MARKER_ICONS[kind]);
+    if (kind === MarkerKind.TAMED_DOG) {
+      // Downscaled 32px art: nearest-neighbour would drop alternate outline pixels.
+      (el.firstElementChild as HTMLElement | null)?.style.setProperty('image-rendering', 'auto');
+    }
+    // The skull stays on top of whatever it stands beside, so everything else goes under it.
+    if (kind !== MarkerKind.BOSS && this.boss) this.el.insertBefore(el, this.boss.el);
+    else this.el.appendChild(el);
+    return { worldX: 0, worldY: 0, sizePx, el, shown: false, transform: '' };
+  }
+}

@@ -26,6 +26,11 @@ export enum UILayer {
   /** Inventory and other overlays opened over live gameplay. */
   MENU = 200,
   /**
+   * A HUD card lifted over a MENU overlay's backdrop because that menu shows it — the stat card
+   * with its values, over the inventory. Below MENU_TOOLTIP, so an item tooltip still covers it.
+   */
+  MENU_HUD = 225,
+  /**
    * A tooltip or key popup anchored to something inside a MENU overlay. Above the menu
    * because it is deliberately allowed to overflow that menu's frame — see AnchoredTooltip.
    */

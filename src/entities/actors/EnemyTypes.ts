@@ -341,7 +341,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     name: 'Shambler',
     // TODO-HUMAN: placeholder flavour copy.
     description: 'A slow, dead-eyed wanderer that drifts toward noise — harmless alone, lethal in a crowd.',
-    // TODO-HUMAN-ADD-ART: shambler-profile-pic.png — then set `portrait` (see its docblock).
+    portrait: '/sprites/characters/enemy/shambler/shambler-profile-pic.jpeg',
     sprite: '/sprites/characters/enemy/shambler/',
     attackSprite: '/sprites/characters/enemy/shambler/16x16-attack-sheet.png',
     sounds: {
@@ -378,7 +378,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     name: 'Bloater',
     // TODO-HUMAN: placeholder flavour copy.
     description: 'A swollen corpse that keeps its distance and lobs grenades, then shuffles off to throw again.',
-    // TODO-HUMAN-ADD-ART: bloater-profile-pic.png — then set `portrait` (see its docblock).
+    portrait: '/sprites/characters/enemy/bloater/bloater-profile-pic.jpeg',
     sprite: '/sprites/characters/enemy/bloater/',
     attackSprite: '/sprites/characters/enemy/bloater/16x16-attack-sheet.png',
     sounds: {
@@ -455,8 +455,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     name: 'Revenant',
     // TODO-HUMAN: placeholder flavour copy.
     description: 'A relentless dead thing that tears rather than gnaws — the hardest hit and the deepest wounds of the horde.',
-    // TODO-HUMAN-ADD-ART: revenant-profile-pic.png — then set `portrait` (see its docblock).
     sprite: '/sprites/characters/enemy/revenant/',
+    portrait: '/sprites/characters/enemy/revenant/revenant-profile-pic.jpeg',
     attackSprite: '/sprites/characters/enemy/revenant/16x16-attack-sheet.png',
     sounds: {
       attackSound: '/sfx/voice/revenant/attack.wav',
@@ -489,8 +489,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     name: 'Sprinter',
     // TODO-HUMAN: placeholder flavour copy.
     description: 'A fresh corpse that charges at full tilt the moment it spots you, until its lungs give out.',
-    // TODO-HUMAN-ADD-ART: sprinter-profile-pic.png — then set `portrait` (see its docblock).
     sprite: '/sprites/characters/enemy/sprinter/',
+    portrait: '/sprites/characters/enemy/sprinter/sprinter-profile-pic.jpeg',
     attackSprite: '/sprites/characters/enemy/sprinter/16x16-attack-sheet.png',
     sounds: {
       attackSound: '/sfx/melee/punch.wav',

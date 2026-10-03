@@ -12,10 +12,10 @@
  *
  * **Pure CSS, no frame art, and almost none of it here.** Each meter is a shared
  * `StatMeter` row — an icon with an outlined, segmented bar coming out of it — and the status row
- * beneath is the shared `.ui-status-row` (buffs, then afflictions). The inventory's player tab
- * draws both from the same components, so the two screens can't drift. What this file owns is the
- * card's layout, its scale (`--meter-u`, from `widthU`), and the per-frame behaviour: fills,
- * flashes, and keeping the status cells in sync. There is no panel behind the card: the bars carry
+ * beneath is the shared `.ui-status-row` (buffs, then afflictions). What this file owns is the card's
+ * layout, its scale (`--meter-u`, `METER_SCALE`) and width (`widthU`), the values mode the
+ * inventory shows it in (`setShowValues`), and the per-frame behaviour: fills, flashes, and keeping
+ * the status cells in sync. There is no panel behind the card: the bars carry
  * their own border, so they read against any terrain without a backdrop hiding the world.
  *
  * **Two different flashes, and the difference is the point.** A fill flash means damage; an
@@ -26,6 +26,7 @@
  * StatHUDOptions.
  */
 import { HIT_FLASH_DURATION } from '../../components/HitFlash';
+import { NEUTRAL_MULTIPLIER } from '../../entities/traits/StatMultiplier';
 import type { BuffRecord } from '../../entities/traits/Buffs';
 import type { DebuffRecord } from '../../entities/traits/Debuffs';
 import {
@@ -41,18 +42,21 @@ import { UILayer } from '../Layers';
 import { safeAreaRoot } from '../SafeArea';
 
 /**
- * The width every `*_PX` size below (and the meters' own sizes in SharedStyles.ts) is quoted at.
- * `widthU / QUOTED_WIDTH_U` UI units is the card's scale, `--meter-u`.
+ * The card's scale, `--meter-u`: every `*_PX` size below (and the meters' own sizes in
+ * SharedStyles.ts) is multiplied by it. 4/3, so the 16px meter icons are a whole multiple of their
+ * art at every UI scale divisible by 0.75 (2× at 1.5, 3× at 2.25, 4× at 3).
+ *
+ * **Independent of the card's width**, so the bars can be shortened without the icons and bar
+ * heights shrinking with them.
  */
-const QUOTED_WIDTH_U = 180;
+const METER_SCALE = 4 / 3;
 
 /**
- * Default width of the card, in UI units: 420px at 1080p (scale 1.75) — ~22% of a 16:9 screen's
- * width and, with its rows, ~12% of its height, the proportions of `ref-game-ui-3.jpeg`'s card.
- * 4/3 of the quoted width, so the 16px meter icons are a whole multiple of their art at every
- * scale divisible by 0.75 (2× at 1.5, 3× at 2.25, 4× at 3).
+ * Default width of the card, in UI units: 350px at 1080p (scale 1.75) — ~18% of a 16:9 screen's
+ * width. At this width a full status row (four buffs plus every affliction at once) runs slightly
+ * past the bars' right end, which is fine — the row isn't clipped.
  */
-const DEFAULT_WIDTH_U = 240;
+const DEFAULT_WIDTH_U = 200;
 
 /**
  * Between meter rows. Zero, because the 16px icons already set a generous pitch for 9px bars; any
@@ -62,10 +66,20 @@ const ROW_GAP_PX = 0;
 
 /**
  * The status row's height, which *is* the cell size (see the `.ui-buff` override in the CSS). A
- * full row — four buffs, then every affliction type at once — is nine cells, which this keeps
- * inside the default card width.
+ * status row of four buffs and one affliction fits inside the default card width; every
+ * affliction type at once runs past it, unclipped.
  */
-const STATUS_ROW_PX = 16;
+const STATUS_ROW_PX = 22;
+/**
+ * The status cells' border, and the gap between the inside of that border and the icon — this
+ * card's overrides of the shared cell (one hairline, icon filling the body). The border thickens
+ * inwards (the cell's outer size is still `STATUS_ROW_PX`),
+ * and the gap shrinks the icon, so it sits in the cell rather than filling it.
+ */
+const STATUS_CELL_BORDER_LINES = 2;
+const STATUS_ICON_INSET_PX = 3;
+/** Gap between the values mode's text and the bar's right end. */
+const VALUE_INSET_PX = 3;
 /** Space above the status row, so the meters read as one group and the cells as another. */
 const STATUS_ROW_GAP_PX = 3;
 
@@ -103,13 +117,20 @@ export interface StatHUDStats {
    */
   staminaExhausted?: boolean;
   /**
-   * 0..1 of the hunger meter — the third player meter, drained by simply playing and refilled only
-   * by eating (`gameStore.hunger`).
+   * The multiplier on the stamina pool's ceiling (`BuffSet.staminaMaxMultiplier`) — anything but 1
+   * prints as `+100%` over the stamina bar in values mode (see setShowValues). Omit or pass 1 for
+   * no badge.
+   */
+  staminaBoost?: number;
+  /**
+   * The hunger meter — the third player meter, drained by simply playing and refilled only by
+   * eating (`gameStore.hunger`). Points, like health, so the values mode can print them.
    *
    * **Optional, and absent means the row isn't drawn at all** — a card for anything that doesn't
    * get hungry simply supplies nothing, and the stamina row closes up under the HP bar.
    */
-  hungerFraction?: number;
+  hunger?: number;
+  maxHunger?: number;
   /**
    * The owner's active timed power-ups, in the order they should read left to right — hand in
    * `entity.buffs.active`, which is already sorted least-remaining-first (see BuffSet).
@@ -133,7 +154,7 @@ export interface StatHUDStats {
 export interface StatHUDOptions {
   statsProvider: () => StatHUDStats;
   anchor?: StatHUDAnchor;
-  /** Width in UI units; every size on the card scales with it. */
+  /** Width in UI units. Only the bars' length follows it — icon and bar sizes are `METER_SCALE`'s. */
   widthU?: number;
   /** Start hidden rather than visible. Defaults to visible. */
   initiallyVisible?: boolean;
@@ -186,10 +207,38 @@ function injectStatHudStyles() {
     .stat-hud--top-left { left: 0; }
     .stat-hud--top-right { right: 0; }
     .stat-hud--top-center { left: 50%; transform: translateX(-50%); }
+    /* Over a menu's backdrop rather than under it — see setShowValues. */
+    .stat-hud--values { z-index: ${UILayer.MENU_HUD}; }
+
+    /*
+     * The values mode's "160/420", laid over the bar and right-aligned inside it, for health and
+     * food. Stamina is a transient pool with no number worth reading, so its slot carries the boost
+     * badge instead ("+100%"), shown when a buff raises the pool. Values mode only, like the
+     * numbers — in play the buff icon alone says it. That bar is thinner than the text, which overhangs it evenly top and bottom.
+     * Outlined so it stays legible over both the fill and the empty track.
+     */
+    .stat-hud .ui-stat-meter__value {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: ${u(VALUE_INSET_PX)};
+      font-size: var(--ui-font-caption);
+      line-height: 1;
+      color: var(--ui-text);
+      text-shadow:
+        calc(var(--ui-line) * -1) 0 var(--ui-bg-black), 0 var(--ui-line) var(--ui-bg-black),
+        var(--ui-line) 0 var(--ui-bg-black), 0 calc(var(--ui-line) * -1) var(--ui-bg-black);
+      white-space: nowrap;
+    }
+    .stat-hud--values .ui-stat-meter--hp .ui-stat-meter__value,
+    .stat-hud--values .ui-stat-meter--hunger .ui-stat-meter__value,
+    .stat-hud--values .ui-stat-meter--boosted .ui-stat-meter__value { display: flex; }
 
     /*
      * The status row's cells stretch to the row's height rather than taking --buff-size, so they
-     * scale with the card's widthU like everything else on it. The row exists even when empty, so
+     * scale with the card's --meter-u like everything else on it. The row exists even when empty, so
      * nothing below the card shifts when an icon appears.
      */
     .stat-hud .ui-status-row {
@@ -202,6 +251,13 @@ function injectStatHudStyles() {
       width: auto;
       height: 100%;
       aspect-ratio: 1;
+      padding: calc(var(--ui-line) * ${STATUS_CELL_BORDER_LINES});
+    }
+    .stat-hud .ui-status-row .ui-buff__icon {
+      inset: ${u(STATUS_ICON_INSET_PX)};
+      /* spriteIconHtml sizes the icon inline at 100%; let the inset size it instead. */
+      width: auto !important;
+      height: auto !important;
     }
   `;
   document.head.appendChild(style);
@@ -216,6 +272,7 @@ function buildMeter(kind: StatMeterKind) {
     row,
     bar: row.querySelector('.ui-stat-meter__bar') as HTMLDivElement,
     fill: row.querySelector('.ui-stat-meter__fill') as HTMLDivElement,
+    value: row.querySelector('.ui-stat-meter__value') as HTMLDivElement,
   };
 }
 
@@ -227,6 +284,14 @@ export class StatHUD {
   private stamFill: HTMLDivElement;
   private hungerRow: HTMLDivElement;
   private hungerFill: HTMLDivElement;
+  private hpValue: HTMLDivElement;
+  private hungerValue: HTMLDivElement;
+  private stamRow: HTMLDivElement;
+  private stamValue: HTMLDivElement;
+  /** The boost the stamina badge was last written for, so the text is only touched on a change. */
+  private lastStaminaBoost = NEUTRAL_MULTIPLIER;
+  /** See setShowValues. */
+  private showValues = false;
   private boostRow: HTMLDivElement;
   private debuffRow: HTMLDivElement;
 
@@ -258,7 +323,7 @@ export class StatHUD {
     this.container.className = `stat-hud stat-hud--${anchor}`;
     this.container.style.setProperty('--stat-hud-width', uiPx(widthU));
     // Scales the shared meters' own sizes along with this file's.
-    this.container.style.setProperty('--meter-u', uiPx(widthU / QUOTED_WIDTH_U));
+    this.container.style.setProperty('--meter-u', uiPx(METER_SCALE));
 
     const hp = buildMeter(StatMeterKind.HEALTH);
     const hunger = buildMeter(StatMeterKind.HUNGER);
@@ -267,10 +332,14 @@ export class StatHUD {
     this.hpFill = hp.fill;
     this.hungerRow = hunger.row;
     this.hungerFill = hunger.fill;
+    this.hpValue = hp.value;
+    this.hungerValue = hunger.value;
+    this.stamRow = stam.row;
+    this.stamValue = stam.value;
     this.stamBar = stam.bar;
     this.stamFill = stam.fill;
 
-    // The same two groups `statusRowHtml` renders, built once and kept in sync per frame. Two
+    // Buffs, then afflictions, built once and kept in sync per frame. Two
     // groups rather than one list, so each keeps its own rebuild-on-count-change guard. Hung from
     // the bars' left edge rather than the icons', so the cells line up under the meters.
     const statusRow = document.createElement('div');
@@ -314,14 +383,23 @@ export class StatHUD {
     this.hpBar.classList.toggle('ui-stat-meter__bar--heal-flash', this.healFlashTimer > 0);
 
     this.hpFill.style.width = meterFillWidth(stats.maxHealth > 0 ? stats.health / stats.maxHealth : 0);
+    if (this.showValues) this.hpValue.textContent = valueLabel(stats.health, stats.maxHealth);
     this.stamFill.style.width = meterFillWidth(stats.staminaFraction);
     // No timer: the breather's length is the owner's business, and the class is simply on for as
     // long as it lasts. The blink itself is CSS, so it costs nothing per frame.
     this.stamBar.classList.toggle('ui-stat-meter__bar--exhaust-flash', !!stats.staminaExhausted);
+    const staminaBoost = stats.staminaBoost ?? NEUTRAL_MULTIPLIER;
+    if (staminaBoost !== this.lastStaminaBoost) {
+      this.lastStaminaBoost = staminaBoost;
+      this.stamRow.classList.toggle('ui-stat-meter--boosted', staminaBoost !== NEUTRAL_MULTIPLIER);
+      this.stamValue.textContent = boostLabel(staminaBoost);
+    }
     // The whole row, icon included, is hidden when the caller supplies no fraction.
-    this.hungerRow.style.display = stats.hungerFraction === undefined ? 'none' : '';
-    if (stats.hungerFraction !== undefined) {
-      this.hungerFill.style.width = meterFillWidth(stats.hungerFraction);
+    const hasHunger = stats.hunger !== undefined && stats.maxHunger !== undefined;
+    this.hungerRow.style.display = hasHunger ? '' : 'none';
+    if (hasHunger) {
+      this.hungerFill.style.width = meterFillWidth(stats.maxHunger! > 0 ? stats.hunger! / stats.maxHunger! : 0);
+      if (this.showValues) this.hungerValue.textContent = valueLabel(stats.hunger!, stats.maxHunger!);
     }
 
     this.renderBoosts(stats.boosts ?? []);
@@ -361,8 +439,31 @@ export class StatHUD {
     }
   }
 
+  /**
+   * The values mode: each bar prints its `current/max` over its right end, and the card is lifted
+   * above a menu's backdrop. **The inventory's stat readout** — there is no player tab; opening the
+   * inventory leaves this card up with its numbers showing instead (see `setGameplayHudHidden` in
+   * index.ts). Off during play, where the bar alone is the readout and text would only be clutter.
+   * The text is written by `update`, so it is current from the next frame.
+   */
+  setShowValues(show: boolean) {
+    this.showValues = show;
+    this.container.classList.toggle('stat-hud--values', show);
+  }
+
   /** Mirrors `SlotBarHUD.setVisible` so the game loop can drive both the same way. */
   setVisible(visible: boolean) {
     this.container.style.display = visible ? 'flex' : 'none';
   }
+}
+
+/** `160/420`, rounded so a fractional point doesn't print six decimals. */
+function valueLabel(current: number, max: number): string {
+  return `${Math.round(current)}/${Math.round(max)}`;
+}
+
+/** A multiplier as the percentage it adds — `×2` reads `+100%`. */
+function boostLabel(multiplier: number): string {
+  const delta = Math.round((multiplier - NEUTRAL_MULTIPLIER) * 100);
+  return `${delta > 0 ? '+' : ''}${delta}%`;
 }

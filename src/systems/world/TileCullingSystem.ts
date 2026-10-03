@@ -4,10 +4,15 @@
  * A full map can be tens of thousands of tiles, far more than is worth handing to
  * the renderer. This keeps sprites for the visible rectangle only, recycling them
  * through a pool as the camera moves so scrolling allocates nothing.
+ *
+ * It also plays tile animations (`TilesetSystem.getAnimation` — water's ripples). Only the
+ * sprites on screen are tracked, so an animated lake costs nothing until it is in view, and
+ * `animate` is ticked by the caller rather than by `update`, which returns early whenever the
+ * camera has not moved a tile.
  */
 import { Container, Sprite, Texture } from 'pixi.js';
 import { TILE_SIZE } from '../../constants';
-import { TilesetSystem } from './TilesetSystem';
+import { TileAnimation, TilesetSystem } from './TilesetSystem';
 import { MapChunk, MapLayer, MapLayerName } from './MapSystem';
 import { reportTileCounts } from './ObjectCulling';
 import { Camera } from '../../components/Camera';
@@ -26,6 +31,14 @@ const PREWARM_VIEWPORT_TILES = 30 * 22;
 
 /** Safety factor on the prewarm estimate to cover larger-than-assumed viewports. */
 const PREWARM_HEADROOM = 1.5;
+
+/** An on-screen animated tile: its loop, where in the loop it starts, and the frame it shows. */
+interface AnimatedTile {
+  anim: TileAnimation;
+  /** Frames of offset into the loop, so neighbouring tiles don't change frame in lockstep. */
+  phase: number;
+  frame: number;
+}
 
 /** Recycles tile sprites so camera movement doesn't allocate every frame. */
 class SpritePool {
@@ -64,7 +77,7 @@ interface CulledTileLayer {
 
 /** Which of setChunk's containers a layer draws into. */
 enum LayerSlot {
-  /** Floor. Ground-level effects are inserted above this, so both ground layers use it. */
+  /** Floor. Ground-level effects are inserted above this, so every ground layer uses it. */
   GROUND = 'ground',
   /** Above the floor and behind entities. */
   DECOR = 'decor',
@@ -75,6 +88,7 @@ enum LayerSlot {
 /** Layer name -> container slot. Every MapLayerName must appear here. */
 const LAYER_CONTAINERS: Record<MapLayerName, LayerSlot> = {
   [MapLayerName.GROUND_BASE]: LayerSlot.GROUND,
+  [MapLayerName.GROUND_UNDERLAY]: LayerSlot.GROUND,
   [MapLayerName.GROUND_OVERLAY]: LayerSlot.GROUND,
   [MapLayerName.GROUND_DECOR]: LayerSlot.DECOR,
   [MapLayerName.OBJECTS]: LayerSlot.WALL,
@@ -98,6 +112,10 @@ export class TileCullingSystem {
   private lastRect: VisibleRect = { startCol: -1, startRow: -1, endCol: -1, endRow: -1 };
   /** Non-empty tile count for the bound chunk; -1 until counted lazily. */
   private totalTiles = -1;
+  /** Every on-screen sprite with an animation. Entries leave with their sprite (`releaseSprite`). */
+  private animated = new Map<Sprite, AnimatedTile>();
+  /** Seconds of animation played, from `animate`. */
+  private clock = 0;
 
   constructor(tilesets: TilesetSystem) {
     this.tilesets = tilesets;
@@ -108,7 +126,7 @@ export class TileCullingSystem {
    * LAYER_CONTAINERS) rather than by index, so reordering or inserting a layer
    * cannot silently misfile it.
    *
-   * Both ground layers go into `groundContainer`, so ground-level effects (molotov
+   * Every ground layer goes into `groundContainer`, so ground-level effects (molotov
    * fire, explosions) still composite above all of the floor. In particular
    * `ground-overlay` is floor, not scenery — putting it in `wallContainer` would
    * draw dirt and water on top of those effects.
@@ -200,7 +218,7 @@ export class TileCullingSystem {
   clear(): void {
     for (const layer of this.layers) {
       for (const sprite of layer.activeSprites.values()) {
-        this.pool.release(sprite);
+        this.releaseSprite(sprite);
       }
       layer.activeSprites.clear();
     }
@@ -231,7 +249,7 @@ export class TileCullingSystem {
       const col = index % this.chunkWidth;
       const row = Math.floor(index / this.chunkWidth);
       if (col < next.startCol || col > next.endCol || row < next.startRow || row > next.endRow) {
-        this.pool.release(sprite);
+        this.releaseSprite(sprite);
         layer.activeSprites.delete(index);
       }
     }
@@ -263,9 +281,39 @@ export class TileCullingSystem {
     }
   }
 
+  /**
+   * Advances every on-screen tile animation by `dt` seconds. Called beside the lighting clock, so
+   * whatever freezes that (menus, cutscenes, transitions) freezes the water too.
+   */
+  animate(dt: number): void {
+    this.clock += dt;
+    for (const [sprite, tile] of this.animated) this.showFrame(sprite, tile);
+  }
+
+  private showFrame(sprite: Sprite, tile: AnimatedTile): void {
+    const { frames, frameDuration } = tile.anim;
+    const frame = Math.floor(this.clock / frameDuration + tile.phase) % frames.length;
+    if (frame === tile.frame) return;
+    tile.frame = frame;
+    sprite.texture = frames[frame];
+  }
+
+  private releaseSprite(sprite: Sprite): void {
+    this.animated.delete(sprite);
+    this.pool.release(sprite);
+  }
+
   private placeSprite(layer: CulledTileLayer, index: number, col: number, row: number, tex: Texture, gid: number): void {
     const sprite = this.pool.acquire();
     sprite.texture = tex;
+    const anim = this.tilesets.getAnimation(gid);
+    if (anim) {
+      // A fixed fractional offset hashed from the cell, so a tile keeps its place in the loop
+      // when it scrolls out and back in, and the frames ripple across the water unevenly.
+      const tile = { anim, phase: ((Math.imul(index, 0x9e3779b1) >>> 0) / 4294967296) * anim.frames.length, frame: -1 };
+      this.animated.set(sprite, tile);
+      this.showFrame(sprite, tile);
+    }
     sprite.x = col * this.tileSize;
     sprite.y = row * this.tileSize;
     sprite.width = this.tileSize;

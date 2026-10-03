@@ -14,6 +14,8 @@ ramps:
   fawn:           [[120, 76, 40],  [164, 108, 56],  [196, 144, 84]]
   fawn_dark:      [[74, 49, 30],   [101, 68, 41],   [128, 89, 55]]
   cream:          [[136, 110, 80], [170, 142, 104], [196, 170, 128]]
+  crow_black:     [[36, 34, 42],   [54, 52, 62],    [76, 80, 94]]     # glossy plumage, faint blue-grey sheen
+  crow_beak:      [[62, 54, 48],   [98, 88, 76],    [136, 124, 106]]   # a warmer, lighter dark so the beak reads against the head
 
   # --- skin
   skin_light:     [[150, 104, 82], [190, 140, 110], [214, 170, 138]]
@@ -28,6 +30,7 @@ ramps:
   olive_drab:     [[52, 56, 36],   [78, 84, 52],    [106, 112, 72]]
   desert_tan:     [[118, 98, 66],  [156, 132, 90],  [186, 164, 118]]
   woodland_green: [[44, 58, 40],   [62, 80, 54],    [86, 104, 70]]
+  fatigue_green:  [[56, 70, 46],   [82, 98, 64],    [110, 126, 84]]    # faded field trousers: greener and lighter than olive_drab, so vest and legs part
   woodland_brown: [[64, 48, 36],   [90, 68, 50],    [116, 90, 66]]
   khaki:          [[100, 92, 66],  [134, 124, 90],  [162, 152, 114]]
   denim:          [[52, 62, 78],   [74, 88, 106],   [102, 116, 132]]
@@ -36,6 +39,8 @@ ramps:
   leather:        [[62, 40, 28],   [90, 60, 40],    [118, 84, 58]]
   coyote_tan:     [[112, 96, 70],  [148, 129, 95],  [176, 158, 120]]   # modern-issue nylon gear
   coyote_webbing: [[58, 48, 36],   [80, 67, 50],    [102, 88, 66]]     # straps, handles, trim
+  tactical_black: [[30, 32, 36],   [46, 49, 54],    [70, 74, 80]]      # black nylon gear: cooler than worn_black, so a vest parts from leather boots
+  olive_webbing:  [[38, 41, 27],   [56, 60, 38],    [76, 80, 52]]      # olive_drab's straps, pouch seams: one step under it
 
   # --- greybox mannequin (the untextured template character; swap these out for real gear)
   dummy_pale:     [[158, 152, 138],[206, 200, 184], [232, 227, 212]]

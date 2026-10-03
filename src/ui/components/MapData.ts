@@ -5,6 +5,7 @@
  * Each room carries its own pixel data so the runtime can selectively render only
  * visited rooms — no composite PNG is served to the client.
  */
+import { TILE_SIZE } from '../../constants';
 import { Difficulty } from '../../entities/actors/EnemyTypes';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { UI_THEME } from '../styles/SharedStyles';
@@ -73,6 +74,11 @@ export interface MinimapTerrain {
 }
 
 export interface MinimapManifest {
+  /**
+   * A hash of the rest of the manifest (`gen-minimap.mjs`), so anything saved against the world
+   * image's layout — the full-screen map's discovered cells — can tell when the world moved.
+   */
+  worldId: string;
   imageWidth: number;
   imageHeight: number;
   tilesPerPixel: number;
@@ -101,6 +107,17 @@ export function findMinimapRoom(manifest: MinimapManifest, mapId: string): Minim
   return manifest.rooms.find((r) => r.mapId === mapId)
     ?? manifest.interiors.find((r) => r.mapId === mapId)
     ?? null;
+}
+
+/** A world-pixel point on an outdoor chunk, as map pixels on the world image. */
+export function chunkToMapPoint(
+  manifest: MinimapManifest,
+  chunk: MinimapRoom,
+  worldX: number,
+  worldY: number,
+): { x: number; y: number } {
+  const perPixel = TILE_SIZE * manifest.tilesPerPixel;
+  return { x: chunk.rect.x + worldX / perPixel, y: chunk.rect.y + worldY / perPixel };
 }
 
 /** A room's hex pixels as RGBA — `.` is a transparent pixel, anything else six hex chars `RRGGBB`. */

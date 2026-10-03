@@ -253,7 +253,7 @@ export function freshDefaultState() {
     maxHunger: PLAYER_MAX_HUNGER,
     currentMap: '001_overworld', // TODO-DEV-TESTING
     timeOfDay: 0.32, // morning — see LIGHTING_CYCLE in LightingConfig.ts
-    playerPosition: { x: 672, y: 608 }, // spawnX:42 * 16, spawnY:38 * 16 from 001_overworld.json
+    playerPosition: { x: 656, y: 608 }, // spawnX:41 * 16, spawnY:38 * 16 from 001_overworld.json
     inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
     equippedSlots: [...DEV_INITIAL_EQUIPPED],
     activeSlotIndex: 0,
@@ -272,6 +272,7 @@ export function freshDefaultState() {
     bossHealth: {} as Record<string, number>,
     discoveredEnemies: [] as EnemyType[],
     groundItems: {} as Record<string, GroundItemSave[]>,
+    mapDiscovery: { worldId: '', cells: '' } as MapDiscoverySave,
     activeBuffs: [] as BuffRecord[],
     activeDebuffs: [] as DebuffRecord[],
     completedScenes: {} as Record<string, boolean>,
@@ -295,6 +296,17 @@ export type SaveSnapshot = typeof DEFAULT_GAME_STATE;
  * radii, sounds, sprite) is looked up from DogTypes.ts at spawn time, and its position is
  * never saved — a tamed dog is always respawned next to the player.
  */
+/**
+ * How much of the full-screen world map the player has uncovered: a bitset over its 8×8-tile
+ * discovery cells, base64-encoded, and the `worldId` of the world image those cells index. A
+ * mismatched id means the world was regenerated under the save, so the cells are discarded rather
+ * than misread. The grid itself — cell size, radius, encoding — is `ui/components/MapDiscovery.ts`.
+ */
+export interface MapDiscoverySave {
+  worldId: string;
+  cells: string;
+}
+
 export interface DogSave {
   /** Stable identifier, so a future multi-dog build can tell one entry from another. */
   id: string;
@@ -461,6 +473,11 @@ export interface GameState {
    * duplicate looted gear.
    */
   groundItems: Record<string, GroundItemSave[]>;
+  /**
+   * The uncovered part of the full-screen map (see `MapDiscoverySave`). Empty on a fresh save, and
+   * written only when the player uncovers a new cell — never per frame, since the store is IndexedDB.
+   */
+  mapDiscovery: MapDiscoverySave;
   activeBuffs: BuffRecord[];
   /**
    * The player's in-flight afflictions — burning, poisoned. Persisted for the opposite reason the
@@ -552,6 +569,7 @@ export interface GameState {
   setActiveBuffs: (buffs: BuffRecord[]) => void;
   setActiveDebuffs: (debuffs: DebuffRecord[]) => void;
   markLocationVisited: (mapId: string) => void;
+  setMapDiscovery: (discovery: MapDiscoverySave) => void;
   isLocationVisited: (mapId: string) => boolean;
   placeObject: (obj: PlacedObject) => void;
   removeObject: (mapId: string, tileX: number, tileY: number) => void;
@@ -1199,6 +1217,9 @@ export const gameStore = createStore<GameState>()(
       isLocationVisited: (mapId) => {
         return !!get().visitedLocations[mapId];
       },
+
+      /** Called only by `MapDiscovery`, when a reveal uncovers at least one new cell. */
+      setMapDiscovery: (discovery) => set({ mapDiscovery: discovery }),
 
 
       placeObject: (obj) => {

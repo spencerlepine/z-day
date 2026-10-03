@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import { describe, expect, it } from 'vitest';
-import { clampToViewportEdge } from '../ui/huds/MinimapHUD';
+import { clampToViewportEdge } from '../ui/components/ViewportEdge';
 import { ContactKind, RadarSampler } from '../ui/components/RadarSampler';
 import type { EnemySystem } from '../systems/actors/EnemySystem';
 import { TILE_SIZE } from '../constants';

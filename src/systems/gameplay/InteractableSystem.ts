@@ -34,6 +34,11 @@ import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
 
+/** The def's frames with the instance's `sprites` override applied. */
+function spritesFor(def: InteractableDef, instance: MapInteractable): InteractableDef['sprites'] {
+  return instance.sprites ? { ...def.sprites, ...instance.sprites } : def.sprites;
+}
+
 interface ActiveInteractable {
   mapId: string;
   instance: MapInteractable;
@@ -145,10 +150,11 @@ export class InteractableSystem {
    * always the same frame's — an open crate could block a different footprint from a closed
    * one purely by authoring it, with no code here to change.
    */
-  private frameFor(def: InteractableDef, state: MapObjectState): string {
+  private frameFor(def: InteractableDef, instance: MapInteractable, state: MapObjectState): string {
+    const sprites = spritesFor(def, instance);
     return state === MapObjectState.INTACT
-      ? def.sprites[MapObjectState.INTACT]
-      : def.sprites[MapObjectState.DAMAGED];
+      ? sprites[MapObjectState.INTACT]
+      : sprites[MapObjectState.DAMAGED];
   }
 
   /**
@@ -294,7 +300,7 @@ export class InteractableSystem {
 
       if (objState === MapObjectState.DESTROYED && def.destroyedBehavior === DestroyedBehavior.REMOVE) continue;
 
-      const spritePath = this.frameFor(def, objState);
+      const spritePath = this.frameFor(def, instance, objState);
 
       const sprite = new Sprite(Texture.WHITE);
       sprite.width = TILE_SIZE;
@@ -461,7 +467,7 @@ export class InteractableSystem {
     let nearest: { entry: ActiveInteractable; def: InteractableDef } | null = null;
     let nearestDist = Infinity;
     for (const candidate of this.intactInReach()) {
-      if (!candidate.def.sprites.highlight) continue;
+      if (!spritesFor(candidate.def, candidate.entry.instance).highlight) continue;
       const center = this.objectCenter(candidate.entry.instance);
       const dx = center.x - player.centerX;
       const dy = center.y - player.centerY;
@@ -481,13 +487,13 @@ export class InteractableSystem {
       // smashed while highlighted has already been given its DAMAGED frame.
       if (previous.state === MapObjectState.INTACT) {
         const prevDef = INTERACTABLE_DEFS[previous.instance.type];
-        if (prevDef) this.loadSpriteTexture(prevDef.sprites[MapObjectState.INTACT], previous.sprite);
+        if (prevDef) this.loadSpriteTexture(spritesFor(prevDef, previous.instance)[MapObjectState.INTACT], previous.sprite);
       }
     }
 
     if (nearest) {
       this.highlightedEntry = nearest.entry;
-      this.loadSpriteTexture(nearest.def.sprites.highlight!, nearest.entry.sprite);
+      this.loadSpriteTexture(spritesFor(nearest.def, nearest.entry.instance).highlight!, nearest.entry.sprite);
     }
   }
 
@@ -604,11 +610,11 @@ export class InteractableSystem {
       if (def.destroyedBehavior === DestroyedBehavior.REMOVE) {
         entry.sprite.removeFromParent();
       } else {
-        this.loadSpriteTexture(def.sprites[MapObjectState.DAMAGED], entry.sprite);
+        this.loadSpriteTexture(spritesFor(def, entry.instance)[MapObjectState.DAMAGED], entry.sprite);
       }
       this.dirty = true;
     } else if (newState === MapObjectState.DAMAGED) {
-      this.loadSpriteTexture(def.sprites[MapObjectState.DAMAGED], entry.sprite);
+      this.loadSpriteTexture(spritesFor(def, entry.instance)[MapObjectState.DAMAGED], entry.sprite);
       if (def.removesColliderOnDamage) this.dirty = true;
     }
 
@@ -742,7 +748,7 @@ export class InteractableSystem {
       // blocks its whole tile.
       const originX = entry.instance.x * TILE_SIZE;
       const originY = entry.instance.y * TILE_SIZE;
-      const boxes = spriteAtlas.getFrameCollider(this.frameFor(def, entry.state));
+      const boxes = spriteAtlas.getFrameCollider(this.frameFor(def, entry.instance, entry.state));
       if (!boxes) {
         this.cachedColliders.push({ x: originX, y: originY, width: TILE_SIZE, height: TILE_SIZE });
       } else {

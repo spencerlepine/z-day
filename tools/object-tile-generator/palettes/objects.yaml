@@ -1,0 +1,29 @@
+# Palette for map objects (trees, shrubs, stumps; later props, vehicles, crates).
+# 1990s post-apocalyptic survival horror: muted earth tones, olive drab, worn blacks, no pure
+# greens. Tuned against the game's ground colours (tools/generate-ground-tiles: grass #445e4e,
+# forest-floor #4a4530, dirt #453b2e) so a tree reads against all three without glowing.
+#
+# Ramps are ordered darkest -> lightest and may have 3-6 tones; the renderer picks a tone by N.L
+# (see DEFAULT_BANDS in objgen/model.py). Add new ramps here, never inline in an object file, so
+# objects share colours. `enforce_palette: true` on an object snaps any inline colour to this set.
+
+outline: [31, 28, 24]          # warm worn-black, same as the hand-drawn prunus tree
+shadow: [31, 28, 24, 110]      # ground shadow: RGBA, translucent
+
+ramps:
+  # --- foliage (5 tones: deep shade, shade, base, lit, highlight)
+  prunus_leaf:   [[47, 51, 41], [59, 66, 50], [74, 84, 57], [95, 106, 69], [125, 130, 89]]   # faded olive, from the hand-drawn prunus
+  oak_leaf:      [[46, 44, 32], [62, 60, 40], [80, 78, 50], [102, 98, 62], [128, 122, 80]]   # warmer, browner olive
+  hemlock_leaf:  [[33, 40, 34], [43, 54, 42], [56, 70, 50], [72, 88, 60], [96, 110, 76]]     # dark yellow-green
+  fir_leaf:      [[30, 37, 38], [39, 50, 50], [51, 65, 62], [66, 82, 75], [88, 104, 92]]     # cold blue-grey green
+  bush_leaf:     [[42, 46, 36], [55, 62, 45], [70, 80, 55], [90, 100, 67], [114, 120, 82]]
+
+  # --- wood (4 tones)
+  prunus_bark:   [[42, 34, 27], [63, 51, 40], [87, 70, 52], [107, 90, 69]]
+  oak_bark:      [[38, 34, 30], [56, 50, 44], [76, 68, 58], [98, 90, 76]]                     # grey-brown
+  conifer_bark:  [[42, 31, 27], [62, 45, 37], [84, 62, 49], [106, 82, 64]]                    # red-brown
+  dead_wood:     [[44, 40, 36], [64, 59, 53], [88, 82, 73], [114, 106, 92]]                   # weathered, bleached grey
+  cut_wood:      [[96, 82, 62], [122, 104, 79], [156, 138, 108]]                              # a stump's sawn top, rings
+
+singles:
+  moss:          [70, 78, 52]

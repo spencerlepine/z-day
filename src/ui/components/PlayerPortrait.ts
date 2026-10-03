@@ -1,7 +1,7 @@
 /**
  * Player portrait paths — the one place the player's face and full-body figure are named.
  *
- * Shared by `InventoryOverlay` (the player tab's full-body figure) and `DialogOverlay` (the
+ * Shared by `InventoryOverlay` (the full-body figure beside the gear slots) and `DialogOverlay` (the
  * speaker portrait), because both answer the same question and a second copy of the path would
  * drift.
  *
@@ -15,5 +15,5 @@
 /** The head-and-shoulders portrait (dialog speaker). */
 export const PLAYER_PORTRAIT = '/sprites/characters/player/portrait.png';
 
-/** The full-body standing figure (inventory player tab). */
+/** The full-body standing figure (inventory, beside the gear slots). */
 export const PLAYER_STANDING_PORTRAIT = 'sprites/characters/player/standing-portrait.png';

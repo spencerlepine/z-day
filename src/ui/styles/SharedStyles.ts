@@ -96,14 +96,16 @@ export const UI_THEME = {
    * Originally sampled row-by-row from the painted bars of the card's old frame art (since
    * retired for a pure-CSS card), not derived from `health` / `damage` — tints of the flatter
    * world-space bar tokens read washed out at this size. Kept separate from `health` / `damage`
-   * so the enemy and inventory bars that use those are unaffected.
+   * so the enemy and inventory bars that use those are unaffected. Since desaturated (~40% less
+   * saturation, same hues) to sit in the muted palette; the stat icons in `64x64-stat-icons.png`
+   * were toned down by the same amount, so retune the two together.
    */
-  statBarHpLit: '#b22325',
-  statBarHp: '#8a0a0c',
-  statBarHpShade: '#6d1515',
-  statBarStamLit: '#528a49',
-  statBarStam: '#336429',
-  statBarStamShade: '#416a36',
+  statBarHpLit: '#833839',
+  statBarHp: '#6b2223',
+  statBarHpShade: '#572525',
+  statBarStamLit: '#506e4c',
+  statBarStam: '#385432',
+  statBarStamShade: '#435b3d',
   /*
    * The hunger bar's ramp, in the same three-band shape. Amber rather than a third green or red:
    * red is reserved for damage and green for health/stamina (see the semantic-color rule), and a
@@ -111,18 +113,18 @@ export const UI_THEME = {
    * Hand-mixed to sit beside the two sampled ramps above rather than sampled itself, because the
    * old frame art never had a third bar to sample from.
    */
-  statBarHungerLit: '#c08a3e',
-  statBarHunger: '#8a5c1e',
-  statBarHungerShade: '#6d4a1c',
+  statBarHungerLit: '#92764d',
+  statBarHunger: '#6f5431',
+  statBarHungerShade: '#58442a',
   /*
    * The damage-flash ramp: the same three HP bands lifted toward white, not white itself. A pure
    * white fill against the near-black frame is the highest contrast on screen and reads as a
    * rendering fault rather than a hit; keeping the hue means the bar still reads as the health
    * bar mid-flash.
    */
-  statBarHpFlashLit: '#e8736f',
-  statBarHpFlash: '#d4534f',
-  statBarHpFlashShade: '#a94a45',
+  statBarHpFlashLit: '#cc7370',
+  statBarHpFlash: '#b65956',
+  statBarHpFlashShade: '#8b5350',
 
   /*
    * ═══ Inventory grid ═══
@@ -139,11 +141,12 @@ export const UI_THEME = {
 
   /*
    * ═══ Radar ═══
-   * The hostile contact on the minimap's radar mode. A brighter, hotter red than `damage`,
+   * The hostile contact on the minimap's radar mode. A deeper, more saturated red than `damage`,
    * because a blip is a few pixels across over busy terrain — and still semantic: red is the
-   * threat.
+   * threat. Two tones: the fill, and a darker hairline edge around it.
    */
-  radarBlipHostile: '#e0402a',
+  radarBlipHostile: '#c42412',
+  radarBlipHostileEdge: '#8c190c',
 
   /*
    * ═══ Minimap ═══
@@ -151,9 +154,15 @@ export const UI_THEME = {
    * a transparent pixel, and a solid building footprint. Deliberately the same gray for all
    * three — a building reads as "can't go there", which is what off-map means too. Olive-tinted
    * and mid-value so it sits apart from both the green terrain and the near-black perimeter wall.
-   * The player dot is `text` (ivory) and hostile blips reuse `radarBlipHostile`.
+   * Hostile blips reuse `radarBlipHostile`.
    */
   minimapNoData: '#56584e',
+  /**
+   * The player's square on both maps: a light sage fill inside a darker edge, the same two-tone
+   * build as a blip. Green because the player is the "safe" mark (see the semantic-color rule).
+   */
+  mapPlayerMark: '#a9c79b',
+  mapPlayerMarkEdge: '#7c9a6e',
 };
 
 /*
@@ -650,15 +659,13 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
  * - `.ui-buff--debuff` / `--flash` — the same cell for a damage-over-time affliction: always
  *   full, a shared danger-red border, and a blink once it is nearly over. See BuffIcons.ts.
  * - `.ui-status-row` + `__group` (+ `--meter-aligned`) — the strip of status cells, buffs then
- *   afflictions, from `statusRowHtml()` in BuffIcons.ts.
+ *   afflictions, built by StatHUD from BuffIcons.ts's cells.
  * - `.ui-stat-meter` + `__icon` / `__bar` / `__fill` / `__ticks` — the player's icon-and-segmented-
  *   bar meters (health, food, stamina), from `statMeterHtml()` in StatMeter.ts. Scale with
  *   `--meter-u`; flash with `__bar--damage-flash` / `--heal-flash` / `--exhaust-flash`.
  * - `.ui-buff` + `.ui-buff__body` / `__fill` / `__icon` — a timed power-up as a chamfered square
- *   in its def's colors, its fill draining from the top as it runs out, plus
- *   `.ui-buff-table` / `.ui-buff-entry` / `.ui-buff-time` / `.ui-buff-name` for the named,
- *   seconds-labelled table form. Built through BuffIcons.ts rather than by hand; the cell is
- *   shared by the stat card's boost row and the inventory's player tab.
+ *   in its def's colors, its fill draining from the top as it runs out. Built through BuffIcons.ts
+ *   rather than by hand; drawn by the stat card's status row.
  *
  * Every metric in these classes — type, control size, padding, chamfer, hairline — is a UI-scale
  * token (`--ui-font-*`, `--ui-size-*`, `--ui-space-*`, `uiPx()`, `--ui-line`), so every screen
@@ -671,19 +678,18 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
  */
 /**
  * Stat-meter geometry, in units of `--meter-u` (one CSS px unless a surface scales it — the stat
- * card does, from its `widthU`). Each bar's height **includes** its 1px outline on both edges, so
- * the lit fill inside is two less. Health and food match: they're the two meters you manage.
- * Stamina is thinner because it's a moment-to-moment readout that refills on its own; its fill is
- * kept at 4px, the least that still shows all four lighting bands.
+ * card does, by its `METER_SCALE`). Each bar's height **includes** its 1px outline on both edges,
+ * so the lit fill inside is two less. Health and food match: they're the two meters you manage,
+ * and tall enough to carry the stat card's `160/420` values text. Stamina is thinner because it's
+ * a moment-to-moment readout that refills on its own.
  */
 const METER_ICON_U = 16;
 /**
  * How far the icon overlaps the start of its bar, so the bar reads as coming *out of* the icon
- * rather than sitting beside it. 3 is where the heart's and the drumstick's right edges cover the
- * bar's end cap while the narrower bolt just touches it.
+ * rather than sitting beside it. Half the icon, so each bar starts under its icon's middle.
  */
-const METER_ICON_OVERLAP_U = 3;
-const METER_BAR_U = { hp: 9, hunger: 9, stam: 6 };
+const METER_ICON_OVERLAP_U = 8;
+const METER_BAR_U = { hp: 12, hunger: 12, stam: 8 };
 
 /** A length of `n` meter units. */
 function meterU(n: number): string {
@@ -1205,9 +1211,8 @@ ${mapFrameStyles()}
     /* ═══ Buff icons (timed power-ups) ═══
      *
      * One chamfered square cell per active buff: the icon art on top of a tinted fill that drains
-     * from the top as the buff runs out. Promoted here from StatHUD because the stat card and the
-     * inventory's player tab both draw the same thing, and drawing it twice is how the two would
-     * drift.
+     * from the top as the buff runs out. Only the stat card draws them today; the cell lives here
+     * with the rest of the component vocabulary so a second surface can't hand-roll its own.
      *
      * Sizing is the caller's: set --buff-size (or let the flex parent stretch the row, as the
      * stat card does with a fixed-height row). The colors are the def's, arriving as
@@ -1219,40 +1224,6 @@ ${mapFrameStyles()}
      * for a conic countdown ring. The timer is a vertical fill now — the stat bars' language turned
      * on its side, drained part and all — so nothing calls for the one round shape in the UI.
      */
-    /*
-     * The table form: one row per buff — 29s, icon, name — used where there is room
-     * to name things (the inventory). The seconds column is fixed-width and right-aligned so the
-     * icons line up in a column however many digits the countdowns have.
-     */
-    .ui-buff-table {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ui-space-xs);
-    }
-    .ui-buff-entry {
-      display: flex;
-      align-items: center;
-      gap: var(--ui-space-sm);
-    }
-    /*
-     * Left-aligned, so the first digit sits flush with whatever heading the table is under rather
-     * than floating in from the right — but still a fixed width, which is what keeps the icons in a
-     * column when one countdown is two digits and the next is one. Tabular numerals stop the text
-     * itself from shuffling as the number ticks down.
-     */
-    .ui-buff-time {
-      width: ${uiPx(28)};
-      text-align: left;
-      font-size: var(--ui-font-caption);
-      color: var(--ui-text-accent);
-      font-variant-numeric: tabular-nums;
-    }
-    .ui-buff-name {
-      font-size: var(--ui-font-caption);
-      color: var(--ui-text-secondary);
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
     /*
      * Two clipped layers make the border, because a real CSS border is cut off along the
      * chamfer's diagonals by clip-path: the cell is a square of the border color, and the body
@@ -1333,8 +1304,7 @@ ${mapFrameStyles()}
 
     /* ═══ Status row (buffs, then afflictions) ═══
      *
-     * The one horizontal strip of status cells, used by the stat card and the inventory's player
-     * tab alike — see statusRowHtml() in BuffIcons.ts. Buffs first, afflictions after them, in two
+     * The one horizontal strip of status cells, used by the stat card. Buffs first, afflictions after them, in two
      * groups a wider gap apart. Afflictions come and go every second or two (a burn refreshes on
      * every tick), so on the left they would shove the long-lived buffs back and forth; on the
      * right they only move when a buff starts or ends.
@@ -1361,8 +1331,7 @@ ${mapFrameStyles()}
 
     /* ═══ Stat meters (icon + segmented bar) ═══
      *
-     * The player's health / food / stamina meter, on the stat card and the inventory's player tab —
-     * markup from StatMeter.ts. Sized by --meter-u (default one UI unit), so a surface scales the
+     * The player's health / food / stamina meter, on the stat card — markup from StatMeter.ts. Sized by --meter-u (default one UI unit), so a surface scales the
      * whole meter with one number. The outlines are --ui-line rather than --meter-u, because a
      * hairline that thickens with the card stops being a hairline: they step only at whole pixels.
      *

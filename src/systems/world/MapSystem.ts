@@ -9,8 +9,8 @@
  *  - layers: ordered array of named tile layers, drawn bottom-to-top. Each layer
  *    is a flat array of global tile IDs (GIDs); 0 = empty.
  *
- * Layer model (see MapLayerName). Every generated map has exactly these five
- * layers, in this order:
+ * Layer model (see MapLayerName). Every generated overworld map has exactly these
+ * six layers, in this order (indoor rooms omit the underlay):
  *
  *   1 ground-base     Grass, the full center tile only. Filled in every cell the
  *                     player can reach plus a margin past the perimeter wall, and
@@ -18,6 +18,12 @@
  *                     rectangle, so a room's world-map footprint is its silhouette).
  *                     This is what guarantees the player can never see through the
  *                     ground, so no layer above it needs an opaque fallback.
+ *   1b ground-underlay Sand (small patches, the odd beach, the whole floor of a
+ *                     desert) and forest floor (the whole floor of a forest). It sits
+ *                     BENEATH the overlay, so a dirt, gravel or water edge drawn over it
+ *                     shows that ground through its ragged border instead of grass —
+ *                     which is what lets a beach meet the water, and gravel lie on a
+ *                     desert, with no grass seam between.
  *   2 ground-overlay  Dirt / gravel / water blobs and paths. These tiles have
  *                     transparent ragged edges, so layer 1 shows through and the
  *                     material boundary reads as organic instead of stair-stepped.
@@ -43,12 +49,14 @@
  * Layers 1-2 are the V2 replacement for a single `ground` layer whose material
  * transitions needed one opaque sheet per material PAIR. The generator keeps a
  * >= 1 tile grass gap between dirt, gravel and water, so the only transition that
- * ever occurs is material-over-grass — which is why two ground layers suffice.
+ * ever occurs WITHIN the overlay is material-over-whatever-is-beneath. Sand is the
+ * one material that has to touch the others, so it gets its own layer below them
+ * rather than breaking that rule.
  *
  * A cell stores a single GID that references any tile in any tileset (see
  * TilesetSystem). Collision is NOT tied to a layer's name — it's a property of
  * the tile ID itself, resolved via TilesetSystem.isSolid across every layer. That
- * is deliberate: `getColliders` / `getSolidGrid` below walk all five layers and
+ * is deliberate: `getColliders` / `getSolidGrid` below walk every layer and
  * never look at a name, so adding a layer cannot silently drop collision.
  *
  * Chunk Loading Strategy:
@@ -74,13 +82,14 @@ import { TileCollider, TilesetSystem } from './TilesetSystem';
 import { resolveAssetPath } from '../../utils/assetPath';
 
 /**
- * The five tile layers every map declares, in bottom-to-top draw order. These
+ * The tile layers a map declares, in bottom-to-top draw order. These
  * strings are the `name` field in the map JSON and are what routes a layer to its
  * render container — see TileCullingSystem.setChunk. Kept in sync with `LayerName`
  * in tools/map-generation/generate-maps.mjs.
  */
 export enum MapLayerName {
   GROUND_BASE = 'ground-base',
+  GROUND_UNDERLAY = 'ground-underlay',
   GROUND_OVERLAY = 'ground-overlay',
   GROUND_DECOR = 'ground-decor',
   OBJECTS = 'objects',
@@ -437,7 +446,7 @@ export class MapSystem {
 
   /**
    * Draws a chunk's layers into two containers so dynamic ground-level effects
-   * (e.g. molotov fire) can be inserted between them. Both ground layers go into
+   * (e.g. molotov fire) can be inserted between them. Every ground layer goes into
    * `groundContainer` — the overlay is still floor, it just isn't the bottom layer
    * any more — and everything above goes into `overContainer`, drawn on top.
    *
@@ -445,7 +454,7 @@ export class MapSystem {
    * TileCullingSystem instead. Kept as the simple non-culled path for debugging.
    */
   buildChunk(groundContainer: Container, overContainer: Container, chunk: MapChunk) {
-    const groundNames: string[] = [MapLayerName.GROUND_BASE, MapLayerName.GROUND_OVERLAY];
+    const groundNames: string[] = [MapLayerName.GROUND_BASE, MapLayerName.GROUND_UNDERLAY, MapLayerName.GROUND_OVERLAY];
     chunk.layers.forEach((layer) => {
       const container = groundNames.includes(layer.name) ? groundContainer : overContainer;
       this.buildTileLayer(container, layer.data, chunk);

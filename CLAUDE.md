@@ -122,8 +122,9 @@ for values genuinely shared across domains.
 ## Maps & generated content
 
 - **Maps are generated — never hand-edit `src/assets/maps/*.json`.** The generator deletes and
-  rewrites them. Edit `tools/map-generation/generate-maps.mjs` (`CONFIG`: biomes, bosses,
-  interiors, scatter) and regenerate. Boss and mounted-gun placement are authored there too.
+  rewrites them. Edit `tools/map-generation/lib/config.mjs` (`CONFIG`: rooms and their area
+  types, biomes, interiors, scatter, boss and mounted-gun placement; phases are the other `lib/`
+  modules) and regenerate.
   ```bash
   cd tools/map-generation
   node generate-maps.mjs && node verify-maps.mjs && node gen-minimap.mjs

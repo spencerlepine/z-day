@@ -37,23 +37,23 @@ for (let i = 0, clear = 0; i < 30 && clear < 4; i++) {
 await page.evaluate(() => window.__lightingRuntime.setEnabled(false));
 await page.evaluate(() => window.__debugRuntime.setOverlay(true));
 
-// The player inside the opening, facing out; the trigger is tiles x 22-23.
-await page.evaluate(() => window.__gameStore.getState().updatePosition({ x: 27 * 16, y: 47 * 16 }));
+// The player inside the opening, facing out; the trigger is tiles x 22-23, the shambler just past it.
+await page.evaluate(() => window.__gameStore.getState().updatePosition({ x: 25 * 16, y: 47 * 16 }));
 await sleep(2500);
 // Clear the wave so the one shambler is the only enemy, then drop it past the trigger.
 const count = () => page.evaluate(() => window.__enemySystem.getEnemies().length);
 await page.evaluate(() => {
   const es = window.__enemySystem;
   for (const e of [...es.getEnemies()]) es['removeQuietly'](es.getEnemies().indexOf(e));
-  es['createEnemy']('shambler', 19 * 16, 47 * 16 + 2);
+  es['createEnemy']('shambler', 20 * 16 + 4, 47 * 16 + 2);
 });
 const shots = [];
-for (let k = 0; k < 6; k++) {
+for (let k = 0; k < 10; k++) {
   const file = `exit-enemy-${k}.png`;
   await page.screenshot({ path: join(OUTPUT_DIR, file) });
-  const pos = await page.evaluate(() => window.__enemySystem.getEnemies().map((e) => [Math.round(e.x / 16 * 10) / 10, Math.round(e.y / 16 * 10) / 10]));
+  const pos = await page.evaluate(() => window.__enemySystem.getEnemies().map((e) => [Math.round(e.x / 16 * 10) / 10, Math.round(e.y / 16 * 10) / 10, e.state]));
   shots.push({ file, enemies: await count(), at: pos });
-  await sleep(1500);
+  await sleep(3000);
 }
 console.log(JSON.stringify({ shots, logs }, null, 1));
 await browser.close();

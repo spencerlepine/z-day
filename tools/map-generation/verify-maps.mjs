@@ -33,7 +33,9 @@
  */
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { Footing, OBJECT_CATALOGUE, isRiverWater, planWorld } from './generate-maps.mjs';
+import {
+  areaProfile, BUILDING, chunkInterior, CONFIG, ContainerType, Footing, OBJECT_CATALOGUE, ObjectRole, isRiverWater, planWorld, riverCourse,
+} from './generate-maps.mjs';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
@@ -663,6 +665,52 @@ if (maskLeaks > 0) {
 }
 console.log('Every playable mask stays inside its map, behind its triggers, and holds every arrival.');
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Opening width — does a trail read as a 3-5 tile gap through the trees?
+//
+// For every `area_exit`, across the trail at each step from the one inside its trigger to 4 past it
+// (the band; the step before it is the mouth row, where the playable area's own ground still runs
+// alongside wherever the ring bulges out beside the corridor):
+// the run of cells with nothing on `objects` (crowns cover a cell), outward both ways from the trail's
+// middle lane (its `arrival` lane), is the open width the player sees. Measured, not eyeballed; at most
+// `MAX_OPEN_WIDTH`, however many lattice clusters the cut took out.
+// ─────────────────────────────────────────────────────────────────────────────
+const MAX_OPEN_WIDTH = 5;
+let tooWide = 0;
+const widths = [];
+for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f))) {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+  const { width: W, height: H } = map;
+  const objects = map.layers.find((l) => l.name === 'objects').data;
+  const open = (x, y) => x >= 0 && y >= 0 && x < W && y < H && objects[y * W + x] === 0;
+  for (const exit of (map.interactables ?? []).filter((it) => it.type === 'area_exit')) {
+    const r = rectOf(exit);
+    const eastWest = r.h > r.w;
+    // Outward is from the arrival toward the trigger.
+    const lane = eastWest ? exit.arrival.y : exit.arrival.x;
+    const startU = eastWest ? (exit.arrival.x < r.x ? r.x : r.x + r.w - 1) : (exit.arrival.y < r.y ? r.y : r.y + r.h - 1);
+    const step = eastWest ? Math.sign(r.x - exit.arrival.x) : Math.sign(r.y - exit.arrival.y);
+    let worst = 0;
+    for (let k = -1; k <= 4; k++) {
+      const u = startU + k * step;
+      const cell = (d) => (eastWest ? [u, lane + d] : [lane + d, u]);
+      let run = 0;
+      for (const dir of [-1, 1]) for (let d = dir === -1 ? 0 : 1; Math.abs(d) <= 10 && open(...cell(d)); d += dir) run++;
+      worst = Math.max(worst, run);
+    }
+    widths.push(`${map.id}→${exit.destination.slice(0, 3)} ${worst}`);
+    if (worst > MAX_OPEN_WIDTH) {
+      console.log(`${file}: the opening toward ${exit.destination} is ${worst} tiles open across its trail — more than ${MAX_OPEN_WIDTH}`);
+      tooWide++;
+    }
+  }
+}
+if (tooWide > 0) {
+  console.log(`\n${tooWide} opening(s) too wide.`);
+  process.exit(1);
+}
+console.log(`Every opening reads at most ${MAX_OPEN_WIDTH} tiles wide across its trail (widest open run per opening: ${widths.join(', ')}).`);
+
 let seeOut = 0;
 for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f))) {
   seeOut += checkView(file, JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8')));
@@ -818,9 +866,10 @@ const locked = (it) => needsKey(it) && !(it.requiresKey && KEYS_IN_WORLD.has(it.
 /**
  * Floods `map` from the player box at tile (tx, ty), placed as the game places it (top-left on the
  * tile's corner). Returns `{ error }` when the start is in a collider or on a transition, else
- * `{ doors }` — every unlocked door or threshold the box can touch.
+ * `{ doors, positions }` — every unlocked door or threshold the box can touch, and every box position
+ * reached (flat x, y pairs, top-left in px). An interactable `solid` says no to blocks nothing.
  */
-function doorsReachableFrom(map, rules, tx, ty) {
+function doorsReachableFrom(map, rules, tx, ty, solid = () => true) {
   const { width: W, height: H, tileSize: TS } = map;
   const pxW = W * TS;
   const pxH = H * TS;
@@ -845,6 +894,7 @@ function doorsReachableFrom(map, rules, tx, ty) {
       zones.push({ it, x0: r.x * TS, y0: r.y * TS, x1: (r.x + r.w) * TS, y1: (r.y + r.h) * TS });
       continue;
     }
+    if (!solid(it)) continue;
     const shaped = FRAME_COLLIDERS.get(INTERACTABLE_FRAMES[it.type]);
     if (shaped) for (const box of shaped) mark(it.x * TS + box.x, it.y * TS + box.y, box.width, box.height);
     else mark(it.x * TS, it.y * TS, TS, TS);
@@ -886,7 +936,7 @@ function doorsReachableFrom(map, rules, tx, ty) {
       queue.push(nx, ny);
     }
   }
-  return { doors };
+  return { doors, positions: queue };
 }
 
 const mapsById = new Map(allMapFiles.map((f) => {
@@ -924,6 +974,99 @@ if (noWayBack > 0) {
   process.exit(1);
 }
 console.log(`All ${transitions} transitions have a keyless way back from where they land, and no link between chunks needs a key.`);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Containers — does every crate stand where it can be used and blocks nothing it shouldn't?
+//
+// A container is solid (its box leaves 1 px a side of its cell), so the generator places each one
+// against a structure's wall under four rules (`lib/containers.mjs`); this measures them on every map,
+// rooms included, with the same pixel flood as the way back, from the spawn:
+//  - reachable: some position the player box reaches has its centre within `CONTAINER_REACH` px of the
+//    container's centre (the game's swing / interact reach is 24 px);
+//  - the route is unchanged: every open tile (nothing solid on it) the box's centre reaches with the
+//    containers taken away is still reached with them in;
+//  - no approach is blocked: none within a tile of a door's face (the two rows below it), of a
+//    threshold or an opening's trigger, or of any arrival;
+//  - none against a building's NORTH wall (directly above a building tile), which the camera can't
+//    see behind.
+// ─────────────────────────────────────────────────────────────────────────────
+const CONTAINER_TYPES = new Set(Object.values(ContainerType));
+const BUILDING_GIDS = new Set(Object.values(BUILDING));
+const CONTAINER_REACH = 20;
+let containerProblems = 0;
+let containerTotal = 0;
+const containerCounts = [];
+for (const [id, map] of mapsById) {
+  const { width: W, tileSize: TS } = map;
+  const containers = (map.interactables ?? []).filter((it) => CONTAINER_TYPES.has(it.type));
+  containerTotal += containers.length;
+  containerCounts.push(`${id.replace(/_(overworld|room)$/, '')} ${containers.length}`);
+  if (containers.length === 0) continue;
+  const fail = (msg) => { console.log(`${id}: ${msg}`); containerProblems++; };
+
+  const withAll = doorsReachableFrom(map, colliderRules, map.spawnX, map.spawnY);
+  const without = doorsReachableFrom(map, colliderRules, map.spawnX, map.spawnY, (it) => !CONTAINER_TYPES.has(it.type));
+  if (withAll.error || without.error) { fail(`the spawn ${withAll.error ?? without.error}`); continue; }
+  const centreTiles = (positions) => {
+    const tiles = new Set();
+    for (let q = 0; q < positions.length; q += 2) {
+      tiles.add(Math.floor((positions[q + 1] + PLAYER_H / 2) / TS) * W + Math.floor((positions[q] + PLAYER_W / 2) / TS));
+    }
+    return tiles;
+  };
+  const reached = centreTiles(withAll.positions);
+  // Only tiles with nothing solid on them count: a box centre can stand in the open part of a part-
+  // blocked tile (the face of a north wall run) from beside it, and a crate there is no lost route.
+  const own = new Set(containers.map((c) => c.y * W + c.x));
+  const taken = new Set((map.interactables ?? []).filter((it) => !THRESHOLD_TYPES.has(it.type)).map((it) => it.y * W + it.x));
+  const open = (t) => !taken.has(t) && !own.has(t) && map.layers.every((l) => !colliderRules.has(l.data[t]));
+  const cut = [...centreTiles(without.positions)].filter((t) => open(t) && !reached.has(t));
+  if (cut.length > 0) fail(`the containers cut ${cut.length} tile(s) off the route, e.g. (${cut[0] % W}, ${Math.floor(cut[0] / W)})`);
+
+  // Each container's centre, against every reached box centre within reach of it.
+  const near = new Map(containers.map((c) => [c, false]));
+  const byTile = new Map();
+  for (const c of containers) byTile.set(c.y * W + c.x, c);
+  for (let q = 0; q < withAll.positions.length; q += 2) {
+    const px = withAll.positions[q] + PLAYER_W / 2;
+    const py = withAll.positions[q + 1] + PLAYER_H / 2;
+    const tx = Math.floor(px / TS);
+    const ty = Math.floor(py / TS);
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const c = byTile.get((ty + dy) * W + tx + dx);
+        if (c && !near.get(c) && Math.hypot(c.x * TS + TS / 2 - px, c.y * TS + TS / 2 - py) <= CONTAINER_REACH) near.set(c, true);
+      }
+    }
+  }
+  for (const [c, ok] of near) if (!ok) fail(`container ${c.id} (${c.type}) at (${c.x}, ${c.y}) can't be reached`);
+
+  const structures = map.layers.find((l) => l.name === 'structures').data;
+  const blocks = (c) => {
+    for (const it of (map.interactables ?? []).filter((d) => d.destination)) {
+      const r = rectOf(it);
+      const threshold = THRESHOLD_TYPES.has(it.type);
+      // A door is used from the two rows below its face; a threshold or a trigger from any side.
+      const x0 = r.x - 1;
+      const x1 = r.x + r.w;
+      const y0 = threshold ? r.y - 1 : r.y + 1;
+      const y1 = threshold ? r.y + r.h : r.y + 2;
+      if (c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1) return `the approach to ${it.id}`;
+      if (it.arrival && Math.max(Math.abs(c.x - it.arrival.x), Math.abs(c.y - it.arrival.y)) <= 1) return `the arrival from ${it.destination}`;
+    }
+    return null;
+  };
+  for (const c of containers) {
+    const blocked = blocks(c);
+    if (blocked) fail(`container ${c.id} at (${c.x}, ${c.y}) stands in ${blocked}`);
+    if (BUILDING_GIDS.has(structures[(c.y + 1) * W + c.x])) fail(`container ${c.id} at (${c.x}, ${c.y}) is against a building's north wall`);
+  }
+}
+if (containerProblems > 0) {
+  console.log(`\n${containerProblems} container problem(s).`);
+  process.exit(1);
+}
+console.log(`All ${containerTotal} containers are reachable, cut no route, keep off every approach and every building's north wall (${containerCounts.join(', ')}).`);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // World layout — do any two chunks' contents overlap on the world map?
@@ -1313,3 +1456,236 @@ if (waterProblems > 0) {
 }
 const narrowest = Math.min(...biome.rivers.map((r) => r.width));
 console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} rivers keep their full width (narrowest ${narrowest}).`);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Area types — does each chunk hold what its area type (`CONFIG.areaTypes`) says, in broad terms?
+//
+//  - Structures: no more walled compounds, buildings or fence pens than the profile's `max`, and at
+//    least one of each kind its `min` asks for. A compound is a `walls` component the outside of the
+//    map can't reach — a WALL chunk's ring, punched into pieces by its doors, is reached from outside.
+//  - Groves: a profile with `groves` has dense clusters INSIDE the ring (`chunkInterior`, the same ring
+//    the generator drew); one that takes clusters out (`inside` CLUSTER 0) and has no groves has none.
+//  - FOREST_PATH (`trail`): the walkable area is a narrow trail — of the reached tiles whose 7×7 window
+//    is all reached, at most 1% of the reached area lies outside the clearing round the spawn.
+//  - DESERT (`ground.desert`): at least 85% of the reached ground inside the ring has sand beneath it.
+//  - RIVER (`river`): water along the course (`riverCourse`, recomputed) wherever it crosses the ring,
+//    off the ford; with the ford's cells blocked the pixel flood from the spawn stays on ONE bank, and
+//    with it open (the containment flood) it reaches both — so the ford is the one crossing.
+// ─────────────────────────────────────────────────────────────────────────────
+{
+  const WALL_FIRSTGID = 4181;
+  const WALL_COUNT = 16;
+  const { placedRooms, connections } = planWorld();
+  let areaProblems = 0;
+  const summary = [];
+  const report = (id, problem) => { console.log(`${id}: ${problem}`); areaProblems++; };
+
+  /** The pixel flood of `checkContainment`, from the spawn, stopping at triggers, with `extra` cells solid. Returns the reached tiles. */
+  const floodWith = (map, rules, extra) => {
+    const { width: W, height: H, tileSize: TS } = map;
+    const pxW = W * TS;
+    const pxH = H * TS;
+    const blocked = new Uint8Array(pxW * pxH);
+    const mark = (x, y, w, h) => {
+      for (let py = Math.max(0, y); py < Math.min(pxH, y + h); py++) blocked.fill(1, py * pxW + Math.max(0, x), py * pxW + Math.min(pxW, x + w));
+    };
+    for (const layer of map.layers) {
+      for (let i = 0; i < layer.data.length; i++) {
+        const rule = rules.get(layer.data[i]);
+        if (!rule) continue;
+        const tx = (i % W) * TS;
+        const ty = Math.floor(i / W) * TS;
+        if (rule === true) mark(tx, ty, TS, TS);
+        else for (const box of rule) mark(tx + box.x, ty + box.y, box.width, box.height);
+      }
+    }
+    for (const it of map.interactables ?? []) {
+      if (THRESHOLD_TYPES.has(it.type)) continue;
+      const shaped = FRAME_COLLIDERS.get(INTERACTABLE_FRAMES[it.type]);
+      if (shaped) for (const box of shaped) mark(it.x * TS + box.x, it.y * TS + box.y, box.width, box.height);
+      else mark(it.x * TS, it.y * TS, TS, TS);
+    }
+    for (const i of extra) mark((i % W) * TS, Math.floor(i / W) * TS, TS, TS);
+    const exits = (map.interactables ?? []).filter((it) => it.type === 'area_exit').map(rectOf);
+    const onExit = (x, y) => exits.some((r) => x < (r.x + r.w) * TS && x + PLAYER_W > r.x * TS && y < (r.y + r.h) * TS && y + PLAYER_H > r.y * TS);
+    const sumW = pxW + 1;
+    const sum = new Int32Array(sumW * (pxH + 1));
+    for (let y = 0; y < pxH; y++) {
+      let rowSum = 0;
+      for (let x = 0; x < pxW; x++) {
+        rowSum += blocked[y * pxW + x];
+        sum[(y + 1) * sumW + (x + 1)] = sum[y * sumW + (x + 1)] + rowSum;
+      }
+    }
+    const boxClear = (x, y) => x >= 0 && y >= 0 && x + PLAYER_W <= pxW && y + PLAYER_H <= pxH
+      && sum[(y + PLAYER_H) * sumW + x + PLAYER_W] - sum[y * sumW + x + PLAYER_W] - sum[(y + PLAYER_H) * sumW + x] + sum[y * sumW + x] === 0;
+    const cols = Math.ceil(pxW / PROBE_STEP);
+    const seen = new Uint8Array(cols * Math.ceil(pxH / PROBE_STEP));
+    const sx = map.spawnX * TS + Math.floor((TS - PLAYER_W) / 2);
+    const sy = map.spawnY * TS + Math.floor((TS - PLAYER_H) / 2);
+    const queue = [sx - (sx % PROBE_STEP), sy - (sy % PROBE_STEP)];
+    const reached = new Set();
+    for (let q = 0; q < queue.length; q += 2) {
+      const x = queue[q];
+      const y = queue[q + 1];
+      reached.add(Math.floor((y + PLAYER_H / 2) / TS) * W + Math.floor((x + PLAYER_W / 2) / TS));
+      if (onExit(x, y)) continue;
+      for (const [dx, dy] of [[PROBE_STEP, 0], [-PROBE_STEP, 0], [0, PROBE_STEP], [0, -PROBE_STEP]]) {
+        const k = ((y + dy) / PROBE_STEP) * cols + (x + dx) / PROBE_STEP;
+        if (!boxClear(x + dx, y + dy) || seen[k]) continue;
+        seen[k] = 1;
+        queue.push(x + dx, y + dy);
+      }
+    }
+    return reached;
+  };
+
+  for (const [k, room] of placedRooms.entries()) {
+    const id = `${String(k + 1).padStart(3, '0')}_overworld`;
+    const map = mapsById.get(id);
+    const profile = areaProfile(room);
+    const { width: W, height: H } = map;
+    const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
+    const structures = layers.structures;
+    const interior = chunkInterior(room);
+    const reached = reachedTiles.get(`${id}.json`);
+    const facts = [];
+
+    // Structures.
+    const components = (isCell, diagonal) => {
+      const seen = new Uint8Array(W * H);
+      const found = [];
+      for (let s = 0; s < W * H; s++) {
+        if (!isCell(s) || seen[s]) continue;
+        const cells = [s];
+        seen[s] = 1;
+        for (let q = 0; q < cells.length; q++) {
+          const x = cells[q] % W;
+          const y = (cells[q] - x) / W;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if ((!diagonal && dx && dy) || x + dx < 0 || y + dy < 0 || x + dx >= W || y + dy >= H) continue;
+              const j = (y + dy) * W + x + dx;
+              if (isCell(j) && !seen[j]) { seen[j] = 1; cells.push(j); }
+            }
+          }
+        }
+        found.push(cells);
+      }
+      return found;
+    };
+    const isWall = (i) => structures[i] >= WALL_FIRSTGID && structures[i] < WALL_FIRSTGID + WALL_COUNT;
+    // A compound's entrances cut its wall into pieces: two pieces are one compound when a straight run
+    // of one carries on, across a gap no longer than an entrance (`wallCompounds.gapLength.max`), into a
+    // straight run of the other — or when their bounding boxes overlap.
+    const pieces = components(isWall, false).filter((cells) => cells.every((i) => interior.mask[i]));
+    const pieceOf = new Map(pieces.flatMap((cells, j) => cells.map((i) => [i, j])));
+    const groupOf = pieces.map((_, j) => j);
+    const find = (j) => (groupOf[j] === j ? j : (groupOf[j] = find(groupOf[j])));
+    const gapMax = CONFIG.wallCompounds.gapLength.max;
+    for (const [i, j] of pieceOf) {
+      const x = i % W;
+      for (const step of [1, W]) {
+        if ((step === 1 && x === 0) || !pieceOf.has(i - step) || pieceOf.get(i - step) !== j) continue;
+        for (let g = 2; g <= gapMax + 1; g++) {
+          const k = i + step * g;
+          if (step === 1 && (k % W) < x) break;
+          if (isWall(k)) {
+            if (pieceOf.has(k) && pieceOf.get(k + step) === pieceOf.get(k)) groupOf[find(j)] = find(pieceOf.get(k));
+            break;
+          }
+        }
+      }
+    }
+    const boxes = pieces.map((cells) => {
+      const xs = cells.map((i) => i % W);
+      const ys = cells.map((i) => Math.floor(i / W));
+      return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    });
+    for (let a = 0; a < boxes.length; a++) {
+      for (let b = a + 1; b < boxes.length; b++) {
+        const [p, q] = [boxes[a], boxes[b]];
+        if (p.x0 <= q.x1 && q.x0 <= p.x1 && p.y0 <= q.y1 && q.y0 <= p.y1) groupOf[find(a)] = find(b);
+      }
+    }
+    const compounds = new Set(pieces.map((_, j) => find(j))).size;
+    const buildings = components((i) => structures[i] >= BUILDING_SHELL_FIRSTGID && structures[i] < BUILDING_SHELL_FIRSTGID + BUILDING_SHELL_COUNT, false).length;
+    const fenceAt = new Set((map.interactables ?? []).filter((it) => it.type.startsWith('metal_fence_')).map((it) => it.y * W + it.x));
+    const pens = components((i) => fenceAt.has(i), true).length;
+    for (const [kind, n] of [['compounds', compounds], ['buildings', buildings], ['pens', pens]]) {
+      const { min, max } = profile.structures[kind];
+      if (n > max) report(id, `${n} ${kind}, more than its ${room.area} profile's ${max}`);
+      if (min > 0 && n === 0) report(id, `no ${kind}, though its ${room.area} profile asks for ${min}+`);
+    }
+    facts.push(`${compounds} compounds, ${buildings} buildings, ${pens} pens`);
+
+    // Clusters inside the ring.
+    let inRing = 0;
+    for (let i = 0; i < W * H; i++) {
+      const hit = objectCellOf.get(layers.objects[i]);
+      if (hit && hit.object.role === ObjectRole.CLUSTER && hit.cell.dx === 0 && hit.cell.dy === 0 && interior.mask[i]) inRing++;
+    }
+    if (profile.objects.groves && inRing < 10) report(id, `only ${inRing} clusters inside the ring — its ${room.area} profile grows groves there`);
+    if (!profile.objects.groves && profile.objects.inside[ObjectRole.CLUSTER] === 0 && inRing > 0) report(id, `${inRing} clusters inside the ring — its ${room.area} profile has none`);
+    facts.push(`${inRing} clusters in the ring`);
+
+    // A forest path is a narrow trail.
+    if (profile.trail) {
+      const wide = [...reached].filter((i) => {
+        const x = i % W;
+        const y = (i - x) / W;
+        for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (!reached.has((y + dy) * W + x + dx)) return false;
+        return true;
+      });
+      // The clearing is round the spawn (the free cell nearest the middle, as the trail's hub is), so
+      // past `hub + 3` of it only a stray tile at a bend may be that open.
+      const { hub } = profile.trail;
+      const stray = wide.filter((i) => Math.max(Math.abs((i % W) - map.spawnX), Math.abs(Math.floor(i / W) - map.spawnY)) > hub + 3);
+      if (stray.length > 0.01 * reached.size) {
+        report(id, `${stray.length} reachable tiles outside the clearing have open ground 7+ tiles wide round them, e.g. `
+          + `(${stray[0] % W}, ${Math.floor(stray[0] / W)}) — a forest path should be a narrow trail`);
+      }
+      facts.push(`${reached.size} reachable tiles, ${wide.length} of them in 7x7-open ground (${stray.length} outside the clearing)`);
+    }
+
+    // A desert's floor is sand.
+    if (profile.ground.desert) {
+      const inside = [...reached].filter((i) => interior.mask[i]);
+      const sandy = inside.filter((i) => isSandGid(layers['ground-underlay'][i])).length;
+      if (sandy < 0.85 * inside.length) report(id, `only ${sandy} of ${inside.length} reached tiles in the ring are on sand — a desert's floor is sand`);
+      facts.push(`${Math.round((100 * sandy) / inside.length)}% sand`);
+    }
+
+    // A river crosses the chunk, and only its ford crosses the river.
+    const bearings = connections.filter(([a, b]) => a === k || b === k).map(([a, b]) => {
+      const other = placedRooms[a === k ? b : a];
+      return Math.atan2(other.centerY - room.centerY, other.centerX - room.centerX);
+    });
+    const course = riverCourse(room, bearings);
+    if (course) {
+      const wet = (i) => materialOf(layers['ground-overlay'][i]) === 'water';
+      let along = 0;
+      let dry = 0;
+      const ford = [];
+      for (let i = 0; i < W * H; i++) {
+        const { t, d } = course.at(i % W, Math.floor(i / W));
+        if (t >= course.ford.from && t < course.ford.to && d < course.halfWidth + 1) ford.push(i);
+        else if (interior.mask[i] && d < 1) { along++; if (!wet(i)) dry++; }
+      }
+      if (dry > 0.05 * along) report(id, `${dry} of the river's ${along} course tiles inside the ring are dry`);
+      const banks = (tiles) => new Set([...tiles].filter((i) => interior.mask[i]).map((i) => course.at(i % W, Math.floor(i / W)))
+        .filter((c) => c.d > course.halfWidth + 1).map((c) => c.side));
+      const blockedFord = banks(floodWith(map, colliderRules, ford));
+      const open = banks(reached);
+      if (blockedFord.size !== 1) report(id, `with its ford blocked the river can still be crossed — the player reaches both banks`);
+      if (open.size !== 2) report(id, `the ford does not cross the river — the player reaches only one bank`);
+      facts.push(`river ${course.halfWidth * 2} wide, ${dry}/${along} dry on its course, ford ${ford.length} cells, banks reached ${open.size} (${blockedFord.size} without the ford)`);
+    }
+    summary.push(`  ${id} ${room.area}: ${facts.join('; ')}`);
+  }
+  if (areaProblems > 0) {
+    console.log(`\n${areaProblems} area-type problem(s).`);
+    process.exit(1);
+  }
+  console.log(`Every chunk holds what its area type says:\n${summary.join('\n')}`);
+}

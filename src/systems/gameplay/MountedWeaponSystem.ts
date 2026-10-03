@@ -28,7 +28,8 @@
  * Guns are spawned from the chunk-load sites in `index.ts` via `spawnForChunk`, like every other
  * chunk population. Each has a small base collider (`baseBox`, registered once in `index.ts`), so
  * enemies path around it; the gunner stands inside it, which works because an anchored player
- * skips collision resolution (`PlayerSystem.setAnchored`).
+ * skips collision resolution (`PlayerSystem.setAnchored`). A manned gun's base drops out of the
+ * colliders, so enemies reach and hit the gunner exactly as they would a player on foot.
  */
 import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../../components/Camera';
@@ -177,6 +178,8 @@ interface MountedGun {
   axisY: number;
   facing: GunFacing;
   heat: OverheatGauge;
+  /** Its solid base box (`def.baseBox` placed on the axis). */
+  base: AABB;
   /** Seconds into the muzzle flash now playing, or null when none is. */
   flashTime: number | null;
   /** The orange overheat tint, and the countdown to its next pulse. */
@@ -198,7 +201,12 @@ export class MountedWeaponSystem {
   private combatSystem: CombatSystem | null = null;
   private playerSystem: PlayerSystem | null = null;
   private guns: MountedGun[] = [];
-  /** The guns' base boxes, rebuilt only when the guns change (`spawnForChunk` / `clearAll`). */
+  /**
+   * The base boxes of every gun but the manned one, rebuilt only when that changes
+   * (`syncColliders`). A manned gun's base is left out because the gunner's body stands in for
+   * it: the gunner overlaps the base, so with it solid an enemy parked against the base was
+   * never close enough to touch them, and its reach line to their centre always crossed the box.
+   */
   private colliders: AABB[] = [];
   private mounted: MountedGun | null = null;
   private cursor: Sprite;
@@ -267,6 +275,10 @@ export class MountedWeaponSystem {
     return this.colliders;
   }
 
+  private syncColliders() {
+    this.colliders = this.guns.filter((g) => g !== this.mounted).map((g) => g.base);
+  }
+
   /** True while the player is on a gun. */
   isMounted(): boolean {
     return this.mounted !== null;
@@ -288,30 +300,28 @@ export class MountedWeaponSystem {
         console.warn(`[mounted] unknown mounted weapon type '${placement.type}' (${placement.id})`);
         continue;
       }
+      const axisX = placement.x * TILE_SIZE + TILE_SIZE / 2;
+      // Tile centre, nudged half a pixel down so both sheets' .5 anchors land on whole pixels.
+      const axisY = placement.y * TILE_SIZE + TILE_SIZE / 2 + 0.5;
+      const box = def.baseBox;
       const gun: MountedGun = {
         id: placement.id,
         def,
         sprite: new Sprite(Texture.EMPTY),
-        // Tile centre, nudged half a pixel down so both sheets' .5 anchors land on whole pixels.
-        axisX: placement.x * TILE_SIZE + TILE_SIZE / 2,
-        axisY: placement.y * TILE_SIZE + TILE_SIZE / 2 + 0.5,
+        axisX,
+        axisY,
         facing: nearestFacing(def, angleFromDirection(placement.facing ?? Direction.DOWN)),
         heat: new OverheatGauge(def.heat),
+        base: { x: axisX - box.width / 2, y: axisY + box.bottom - box.height, width: box.width, height: box.height },
         flashTime: null,
         overheatFlash: new HitFlash(HitFlashColor.ORANGE),
         overheatPulseTimer: 0,
       };
       this.entityLayer.addChild(gun.sprite);
       this.guns.push(gun);
-      const box = def.baseBox;
-      this.colliders.push({
-        x: gun.axisX - box.width / 2,
-        y: gun.axisY + box.bottom - box.height,
-        width: box.width,
-        height: box.height,
-      });
       this.syncGunSprite(gun);
     }
+    this.syncColliders();
   }
 
   /** Dismounts and removes every gun — before a chunk change or a new game. */
@@ -319,7 +329,7 @@ export class MountedWeaponSystem {
     this.dismount();
     for (const gun of this.guns) gun.sprite.destroy();
     this.guns = [];
-    this.colliders = [];
+    this.syncColliders();
     this.mountOutline.visible = false;
   }
 
@@ -466,6 +476,7 @@ export class MountedWeaponSystem {
 
   private mount(gun: MountedGun) {
     this.mounted = gun;
+    this.syncColliders();
     // Feet on the axis: the player sprite's frame anchor lands exactly on the gun's.
     player.setPosition(
       gun.axisX - PLAYER_FRAME_ANCHOR.x + PLAYER_STATS.hitboxOffsetX,
@@ -498,6 +509,7 @@ export class MountedWeaponSystem {
     const gun = this.mounted;
     if (!gun) return;
     this.mounted = null;
+    this.syncColliders();
     this.playerSystem?.setAnchored(false);
     this.input.setGameplayMode(InputMode.GAMEPLAY);
     // Back to centring on the player, gliding there rather than snapping.

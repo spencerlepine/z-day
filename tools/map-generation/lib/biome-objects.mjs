@@ -3,8 +3,9 @@
 
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { Flora, ObjectRole } from './vocabulary.mjs';
+import { Flora, Footing, ObjectRole } from './vocabulary.mjs';
 import { CONFIG, GAME_ROOT } from './config.mjs';
+import { gidFor, isWaterGid, Material, PAVED_MATERIALS, Tile } from './tiles.mjs';
 
 // ── Biome objects ─────────────────────────────────────────────────────────────
 //
@@ -60,8 +61,11 @@ for (const file of readdirSync(OBJECT_SHEET_DIR).filter((f) => f.endsWith('.json
 /**
  * Reads every object of the `CONFIG.biome.objects.sheets` sheets and classifies it by `kinds`.
  * Each entry: `name`, `sheet`, `role`, `family`, `size`, `footings`, `w`/`h` in cells, `cells` —
- * `{ dx, dy, gid, blocks }` from the foot, `blocks` true on footprint cells — and `boxes`, its
- * collider boxes in pixels from the foot cell's top-left corner. Throws on a name no
+ * `{ dx, dy, gid, blocks, foot }` from the foot — `blocks` true where its collider covers the cell,
+ * `foot` on footprint cells (the blocking ones, or a walk-through object's bottom row) — `boxes`, its
+ * collider boxes in pixels from the foot cell's top-left corner, `walkThrough` for
+ * `ObjectRole.GROUND_COVER`, `ObjectRole.SHORE` and `ObjectRole.FLOATING`, which have no collider and go on
+ * `ground-decor`, and `onWater` for `ObjectRole.FLOATING`, whose every cell is over water. Throws on a name no
  * kind matches, an unknown family, a hole in an object's rectangle, or an object with no footprint,
  * so new art can't be half-wired.
  */
@@ -70,46 +74,126 @@ export function loadObjectCatalogue() {
   const families = new Set(Object.values(Flora));
   const catalogue = [];
   for (const sheetName of sheets) {
-    const sheet = JSON.parse(readFileSync(join(OBJECT_SHEET_DIR, `${sheetName}.json`), 'utf-8'));
-    if (sheet.name !== sheetName) throw new Error(`${sheetName}.json is named "${sheet.name}" — the tilesets entry must match the file`);
-    for (const [name, object] of Object.entries(sheet.objects)) {
+    for (const object of readObjectSheet(sheetName)) {
+      const { name, raw, w, h } = object;
       const kind = kinds.find((k) => k.match.test(name));
       if (!kind) throw new Error(`${sheetName}: no CONFIG.biome.objects.kinds rule matches object "${name}"`);
       const groups = name.match(kind.match).groups ?? {};
       const family = kind.family ?? groups.family;
       if (!families.has(family)) throw new Error(`${sheetName}: "${name}" is family "${family}", not a Flora value`);
-      const raw = Object.values(object.tiles).map((t) => ({
-        cx: t.position.x / sheet.tileWidth - object.position.x,
-        cy: t.position.y / sheet.tileHeight - object.position.y,
-        gid: t.gid,
-        blocks: solidCoversCell(t.solid),
-        solid: t.solid,
-      }));
-      const { x: w, y: h } = object.size;
-      const seen = new Set(raw.map((c) => c.cy * w + c.cx));
-      if (raw.length !== w * h || seen.size !== w * h || raw.some((c) => c.cx < 0 || c.cy < 0 || c.cx >= w || c.cy >= h)) {
-        throw new Error(`${sheetName}: "${name}" does not fill its ${w}x${h} cells exactly once`);
+      // Walk-through ground cover has no collider, so its footprint is its bottom row; every other
+      // role must collide somewhere, and ground cover nowhere.
+      const walkThrough = kind.role === ObjectRole.GROUND_COVER || kind.role === ObjectRole.SHORE || kind.role === ObjectRole.FLOATING;
+      if (walkThrough && raw.some((c) => c.blocks)) throw new Error(`${sheetName}: "${name}" is ground cover but has a collider`);
+      // Floating flora stands on water and only on water; nothing else may.
+      const onWater = kind.role === ObjectRole.FLOATING;
+      if (kind.footings.includes(Footing.WATER) !== onWater || (onWater && kind.footings.length !== 1)) {
+        throw new Error(`${sheetName}: "${name}" — only ObjectRole.FLOATING kinds take Footing.WATER, and they take nothing else`);
       }
-      const footprint = raw.filter((c) => c.blocks);
-      if (footprint.length === 0) throw new Error(`${sheetName}: "${name}" has no cell its collider covers`);
-      const footY = Math.max(...footprint.map((c) => c.cy));
-      const footX = Math.min(...footprint.filter((c) => c.cy === footY).map((c) => c.cx));
-      const cells = raw.map((c) => ({ dx: c.cx - footX, dy: c.cy - footY, gid: c.gid, blocks: c.blocks }));
-      // Every cell carries the same boxes in its own pixels, so the foot cell's are the object's,
-      // measured from the foot cell's top-left corner.
-      const boxes = colliderBoxes(raw.find((c) => c.cx === footX && c.cy === footY).solid);
+      const footprint = walkThrough ? raw.filter((c) => c.cy === h - 1) : raw.filter((c) => c.blocks);
       catalogue.push({
-        name, sheet: sheetName, role: kind.role, family, size: kind.size ?? groups.size ?? null,
-        footings: kind.footings, w, h, cells, boxes,
-        minDx: -footX, maxDx: w - 1 - footX, minDy: -footY, maxDy: h - 1 - footY,
+        ...objectGeometry(sheetName, object, footprint),
+        role: kind.role, family, size: kind.size ?? groups.size ?? null, footings: kind.footings, walkThrough, onWater,
       });
     }
   }
   return catalogue;
 }
 
+/**
+ * Every object of the self-describing sheet `<sheetName>.json`: `{ name, w, h, raw }`, `raw` its cells
+ * as `{ cx, cy, gid, blocks, solid }` from the object's top-left — `blocks` true where the cell's own
+ * collider covers part of it. Throws on a sheet whose `name` is not the file's, or a hole in an
+ * object's rectangle.
+ */
+function readObjectSheet(sheetName) {
+  const sheet = JSON.parse(readFileSync(join(OBJECT_SHEET_DIR, `${sheetName}.json`), 'utf-8'));
+  if (sheet.name !== sheetName) throw new Error(`${sheetName}.json is named "${sheet.name}" — the tilesets entry must match the file`);
+  return Object.entries(sheet.objects).map(([name, object]) => {
+    const raw = Object.values(object.tiles).map((t) => ({
+      cx: t.position.x / sheet.tileWidth - object.position.x,
+      cy: t.position.y / sheet.tileHeight - object.position.y,
+      gid: t.gid,
+      blocks: solidCoversCell(t.solid),
+      solid: t.solid,
+    }));
+    const { x: w, y: h } = object.size;
+    const seen = new Set(raw.map((c) => c.cy * w + c.cx));
+    if (raw.length !== w * h || seen.size !== w * h || raw.some((c) => c.cx < 0 || c.cy < 0 || c.cx >= w || c.cy >= h)) {
+      throw new Error(`${sheetName}: "${name}" does not fill its ${w}x${h} cells exactly once`);
+    }
+    return { name, w, h, raw };
+  });
+}
+
+/**
+ * An object's placement geometry from its `footprint` (a subset of its `raw` cells): `name`, `sheet`,
+ * `w`/`h`, `cells` as offsets from the FOOT (the bottom-left footprint cell) with `blocks` and `foot`,
+ * the foot cell's collider `boxes` and the offset bounds. Throws on an empty footprint.
+ */
+function objectGeometry(sheetName, { name, w, h, raw }, footprint) {
+  if (footprint.length === 0) throw new Error(`${sheetName}: "${name}" has no cell its collider covers`);
+  const footY = Math.max(...footprint.map((c) => c.cy));
+  const footX = Math.min(...footprint.filter((c) => c.cy === footY).map((c) => c.cx));
+  const cells = raw.map((c) => ({ dx: c.cx - footX, dy: c.cy - footY, gid: c.gid, blocks: c.blocks, foot: footprint.includes(c) }));
+  // Every cell carries the same boxes in its own pixels, so the foot cell's are the object's,
+  // measured from the foot cell's top-left corner.
+  const boxes = colliderBoxes(raw.find((c) => c.cx === footX && c.cy === footY).solid);
+  return {
+    name, sheet: sheetName, w, h, cells, boxes,
+    minDx: -footX, maxDx: w - 1 - footX, minDy: -footY, maxDy: h - 1 - footY,
+  };
+}
+
+/**
+ * Every man-made prop of the `CONFIG.props.sheets` sheets, by the `CONFIG.props.families` entry
+ * whose `match` takes its name (first wins): the geometry `objectGeometry` gives (its footprint is
+ * the cells its collider covers) plus `family` (the entry's `name`) and its `footings`. Throws on a
+ * name no family matches, a family whose `sheet` is not listed, or a prop with no collider — so new
+ * art can't be half-wired. Read by `placeChunkProps` and by `verify-maps.mjs`.
+ */
+function loadPropCatalogue() {
+  const { sheets, families } = CONFIG.props;
+  for (const f of families) {
+    if (!sheets.includes(f.sheet)) throw new Error(`props.families.${f.name}: sheet "${f.sheet}" is not in props.sheets`);
+  }
+  const catalogue = [];
+  for (const sheetName of sheets) {
+    for (const object of readObjectSheet(sheetName)) {
+      const family = families.find((f) => f.sheet === sheetName && f.match.test(object.name));
+      if (!family) throw new Error(`${sheetName}: no CONFIG.props.families entry matches object "${object.name}"`);
+      catalogue.push({
+        ...objectGeometry(sheetName, object, object.raw.filter((c) => c.blocks)),
+        family: family.name, footings: family.footings, walkThrough: false, onWater: false,
+      });
+    }
+  }
+  return catalogue;
+}
+
+/**
+ * What the ground of one chunk cell is, read off its FINISHED layers (`ground-base`, `ground-overlay`,
+ * `ground-underlay` gids) before the centre variants go on: no base is `NONE`; any water `WATER`; no
+ * overlay over grass or a full forest-floor tile `FULL_GRASS`; the dirt CENTER tile `FULL_DIRT`; a
+ * `PAVED_MATERIALS` CENTER tile `PAVED`; anything else (sand, every edge piece) `NONE`.
+ */
+export function cellFooting(baseGid, overlayGid, underlayGid) {
+  if (baseGid === 0) return Footing.NONE;
+  if (isWaterGid(overlayGid)) return Footing.WATER;
+  if (overlayGid !== 0) {
+    if (overlayGid === FULL_DIRT_GID) return Footing.FULL_DIRT;
+    return PAVED_CENTER_GIDS.has(overlayGid) ? Footing.PAVED : Footing.NONE;
+  }
+  return underlayGid === 0 || underlayGid === FULL_FOREST_FLOOR_GID ? Footing.FULL_GRASS : Footing.NONE;
+}
+const FULL_DIRT_GID = gidFor(Material.DIRT, Tile.CENTER);
+const FULL_FOREST_FLOOR_GID = gidFor(Material.FOREST_FLOOR, Tile.CENTER);
+const PAVED_CENTER_GIDS = new Set(PAVED_MATERIALS.map((m) => gidFor(m, Tile.CENTER)));
+
 /** Every biome object, from the sheets. Also read by `verify-maps.mjs`, which checks maps against it. */
 export const OBJECT_CATALOGUE = loadObjectCatalogue();
+/** Every man-made prop, from the `CONFIG.props` sheets. Also read by `verify-maps.mjs`. */
+export const PROP_CATALOGUE = loadPropCatalogue();
 export const OBJECTS_BY_ROLE = Object.fromEntries(Object.values(ObjectRole).map((role) => [role, OBJECT_CATALOGUE.filter((o) => o.role === role)]));
 /** Tallest object in the catalogue, in cells — how far below an area a foot can still reach into it. */
 export const MAX_OBJECT_H = Math.max(...OBJECT_CATALOGUE.map((o) => o.h));

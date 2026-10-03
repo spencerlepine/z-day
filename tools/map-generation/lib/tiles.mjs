@@ -70,6 +70,9 @@ export const Tile = {
 //
 //   grass  1001-1020    dirt  1021-1040    gravel 1041-1060   water 1061-1080
 //   sand   1081-1100    forest-floor 1101-1120   (Layer 1b, `ground-underlay` — never overlay materials)
+//   sidewalk 1121-1140    dirt-road 1141-1160    dead-grass 1161-1180
+//   bog 1181-1200    swamp-water 1201-1220  (a water skin — see `WATER_SKINS`)
+//   concrete-floor 1221-1240
 //   rocks  3205  (V1 sheet, retained for ground-decor)
 // ─────────────────────────────────────────────────────────────────────────────
 export const Material = {
@@ -79,6 +82,13 @@ export const Material = {
   WATER: 'water',
   SAND: 'sand',
   FOREST_FLOOR: 'forest-floor',
+  SIDEWALK: 'sidewalk',
+  DIRT_ROAD: 'dirt-road',
+  DEAD_GRASS: 'dead-grass',
+  BOG: 'bog',
+  SWAMP_WATER: 'swamp-water',
+  CONCRETE_FLOOR: 'concrete-floor',
+  METAL_GRATE: 'metal-grate',
 };
 
 const MATERIAL_FIRSTGID = {
@@ -88,6 +98,13 @@ const MATERIAL_FIRSTGID = {
   [Material.WATER]: 1061,
   [Material.SAND]: 1081,
   [Material.FOREST_FLOOR]: 1101,
+  [Material.SIDEWALK]: 1121,
+  [Material.DIRT_ROAD]: 1141,
+  [Material.DEAD_GRASS]: 1161,
+  [Material.BOG]: 1181,
+  [Material.SWAMP_WATER]: 1201,
+  [Material.CONCRETE_FLOOR]: 1221,
+  [Material.METAL_GRATE]: 1241,
 };
 
 /** Resolve a material + local sheet tile to a global tile id. */
@@ -121,14 +138,39 @@ const GIDS_PER_SHEET = 20;
 /** Local tile indices of the centre variants: sheet row 3, columns 0-3. See `applyCenterVariants`. */
 export const CENTER_VARIANT_TILES = [sheetTile(0, 3), sheetTile(1, 3), sheetTile(2, 3), sheetTile(3, 3)];
 
+/**
+ * Sheets that draw WATER in another look — same 15-tile layout, same colliders (`liquid` in
+ * tilesets.json). Every pass works on `Material.WATER`; `applyWaterSkin` swaps the finished gids for
+ * a skin's last of all, so a skin changes pixels and nothing else.
+ */
+export const WATER_SKINS = [Material.SWAMP_WATER];
+
 export function isWaterGid(gid) {
-  return gid >= WATER_FIRSTGID && gid < WATER_FIRSTGID + GIDS_PER_SHEET;
+  return [WATER_FIRSTGID, ...WATER_SKINS.map((m) => MATERIAL_FIRSTGID[m])]
+    .some((first) => gid >= first && gid < first + GIDS_PER_SHEET);
+}
+
+/**
+ * Redraws every water gid in `layer` with the `skin` sheet (a `WATER_SKINS` material), tile for
+ * tile; returns how many it changed. Run before `applyCenterVariants`, which then varies the skin.
+ */
+export function applyWaterSkin(layer, skin) {
+  if (!WATER_SKINS.includes(skin)) throw new Error(`"${skin}" is not a WATER_SKINS material`);
+  const offset = MATERIAL_FIRSTGID[skin] - WATER_FIRSTGID;
+  let changed = 0;
+  for (let i = 0; i < layer.length; i++) {
+    if (layer[i] >= WATER_FIRSTGID && layer[i] < WATER_FIRSTGID + GIDS_PER_SHEET) { layer[i] += offset; changed++; }
+  }
+  return changed;
 }
 
 // Overlay materials, i.e. everything that is painted ON grass. Grass itself is
 // never an overlay — it is the base layer, so it never needs an edge tile. Sand is
 // not one either: it has a layer of its own beneath the overlay (`generateGroundUnderlay`).
-export const OVERLAY_MATERIALS = [Material.DIRT, Material.GRAVEL, Material.WATER];
+export const OVERLAY_MATERIALS = [Material.DIRT, Material.GRAVEL, Material.WATER, Material.SIDEWALK, Material.DIRT_ROAD, Material.DEAD_GRASS, Material.BOG, Material.SWAMP_WATER, Material.CONCRETE_FLOOR, Material.METAL_GRATE];
+
+/** The hard, man-made floors whose full CENTER tile is `Footing.PAVED` — what man-made props stand on. */
+export const PAVED_MATERIALS = [Material.GRAVEL, Material.SIDEWALK, Material.DIRT_ROAD, Material.CONCRETE_FLOOR, Material.METAL_GRATE];
 
 /** The overlay material a gid draws, or null for an empty cell. */
 export function overlayMaterialOf(gid) {

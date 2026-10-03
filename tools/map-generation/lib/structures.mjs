@@ -552,57 +552,6 @@ export function planDoorApron(plan, width, height, doorX, doorY) {
     material);
 }
 
-/**
- * DEFERRED (see the note above) — places multi-tile vehicle / military props from
- * the object sheets. Uncalled in this pass; no V2 art for these yet. Revive by
- * loading their objects (see `loadObjectCatalogue`), passing them here, and adding
- * their sheet names to the map's `tilesets` array.
- *
- * function placeVehicles(structureLayer, decorLayer, width, height, occupancy, interior, defs) {
- *   if (defs.length === 0) return;
- *   const { perRoom, spacing } = CONFIG.misc;
- *   const count = randInt(perRoom.min, perRoom.max);
- *
- *   for (let v = 0; v < count; v++) {
- *     const vehicle = defs[randInt(0, defs.length - 1)];
- *     const vw = vehicle.width;
- *     const vh = vehicle.height;
- *
- *     for (let attempt = 0; attempt < 80; attempt++) {
- *       const px = randInt(interior.minX, Math.max(interior.minX, interior.maxX - vw));
- *       const py = randInt(interior.minY, Math.max(interior.minY, interior.maxY - vh));
- *       if (!footprintInside(interior, width, height, px - spacing, py - spacing,
- *                            vw + spacing * 2, vh + spacing * 2)) continue;
- *
- *       let fits = true;
- *       for (let x = px - spacing; x < px + vw + spacing && fits; x++) {
- *         for (let y = py - spacing; y < py + vh + spacing && fits; y++) {
- *           if (!inBounds(x, y, width, height)) { fits = false; break; }
- *           if (structureLayer[idx(x, y, width)] !== 0) { fits = false; break; }
- *           if (occupancy[idx(x, y, width)]) { fits = false; break; }
- *         }
- *       }
- *       if (!fits) continue;
- *
- *       for (const tile of vehicle.tiles) {
- *         const i = idx(px + tile.col, py + tile.row, width);
- *         // Walk-behind tiles go on STRUCTURES alongside solid ones: the engine
- *         // reparents them to the overhead container so they draw above entities.
- *         // On GROUND_DECOR they would render UNDER the player instead.
- *         if (tile.solid || tile.walkBehind) structureLayer[i] = tile.gid;
- *         else decorLayer[i] = tile.gid;
- *       }
- *       for (let x = px - spacing; x < px + vw + spacing; x++) {
- *         for (let y = py - spacing; y < py + vh + spacing; y++) {
- *           if (inBounds(x, y, width, height)) occupancy[idx(x, y, width)] = true;
- *         }
- *       }
- *       break;
- *     }
- *   }
- * }
- */
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Interactables
 //

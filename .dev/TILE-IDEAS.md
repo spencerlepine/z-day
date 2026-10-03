@@ -10,12 +10,12 @@ Ground tiles: - /home/ec2-user/workplace/z-day/tools/generate-ground-tiles
 - [TODO] Pavement roads
   - [TODO] Cracked/potholed asphalt variants (decay)
   - [TODO] Lane markings: faded yellow center dash, white edge line (N/S + E/W)
-- Concrete sidewalk / curb edge (suburbs, downtown, base), thin (no height needed, could be visual edge though 1-2px) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (staged: sidewalk; TODO: curb edge uses the wavy shared template, not a straight lip)
-- Dirt road w/ tire ruts (woods → town path) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (staged: dirt-road)
-- Dead/brown grass patches (decay, base outskirts) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (staged: dead-grass)
-- Swamp bog/muck ground + swamp water (see swamp idea above) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (staged: bog + swamp-water, both animated)
-- Concrete floor, cracked (warehouses, bunkers, parking lots) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (staged: concrete-floor)
-- Metal grate / catwalk floor (sewer, lab, industrial) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (staged: metal-grate)
+- [x] Concrete sidewalk / curb edge (suburbs, downtown, base), thin (no height needed, could be visual edge though 1-2px) (ground: sidewalk 1121-1140, Material.SIDEWALK overlay; path material in TOWN + DESERT chunks; TODO: curb edge uses the wavy shared template, not a straight lip; TODO: military base doesn't exist yet)
+- [x] Dirt road w/ tire ruts (woods → town path) (ground: dirt-road 1141-1160, Material.DIRT_ROAD overlay; every chunk-link opening trail (3 wide, gravel in a desert), Pinewood Trail's trail, half of FOREST paths; TODO: rut variants pick N/S or E/W at random, not along the road's heading)
+- [x] Dead/brown grass patches (ground: dead-grass 1161-1180, Material.DEAD_GRASS; patches in FIELD + RIVER chunks — Outskirts East, Southern Fields, The Dead Zone) (TODO: military-base outskirts once that area exists)
+- [x] Swamp bog/muck ground + swamp water (see swamp idea above) (ground: bog 1181-1200, Material.BOG, animated bubbling variant; swamp-water 1201-1220, Material.SWAMP_WATER, liquid + water colliders, 2 animated variants; new `CONFIG.regionGround`: SWAMP chunks get bog noise patches and draw all their water — and the world map's swamp-side water — as swamp water; TODO: bog has no slow/sink mechanic, it is plain walkable ground)
+- [x] Concrete floor, cracked (warehouses, bunkers, parking lots) (ground: concrete-floor 1221-1240, Material.CONCRETE_FLOOR; new `regionGround.floors`: DOWNTOWN compound / pen / door-apron floors roll gravel 0.4, concrete 0.4, dirt 0.2 — Industrial Zone, Factory Grounds, Warehouse District; TODO: bunkers + warehouse interiors once those exist, interiors use their own floor sheet)
+- [x] Metal grate / catwalk floor (ground gids 1241-1260, Material.METAL_GRATE; structure-floor roll of Industrial Zone + Factory Grounds via rooms[].floors) (TODO: sewer + lab floors once those areas exist)
 - [TODO] Sewer sludge water, brown green (animated, like water-frames)
 - [TODO] Lab / hospital floor (dirty checker or white tile, cracked)
 - [TODO] Biomass creep ground (purple/red flesh ooze spreading from the base center — the tentacle "infection" zone)
@@ -23,15 +23,15 @@ Ground tiles: - /home/ec2-user/workplace/z-day/tools/generate-ground-tiles
 
 Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generator
 **Nature**
-- Variation of bushes
-  - Dense bush, dead/brown bush, thorny bramble [STATUS: SPRITE_CREATED, NEED TO IMPORT] (bush-dense-variation-1/2, bush-dead-variation-1/2, bramble-variation-1/2, output/pending/bush-variants/)
-- Tall grass / fern clumps (forest floor filler) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (tall-grass-variation-1, tall-grass-variation-2, tall-grass-dry, fern-clump-variation-1, fern-clump-variation-2, output/pending/tall-grass-ferns/)
-- Tree stumps (oak/fir/hemlock — only prunus has one) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (oak-stump-small, fir-stump-small, hemlock-stump-small, output/pending/tree-stumps/)
-- Mossy rock variants (swamp/forest) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (rock-mossy-medium-variation-1, rock-mossy-medium-variation-2, rock-mossy-large-variation-1, rock-mossy-large-variation-2, rock-mossy-cluster-2-variation-1, output/pending/mossy-rocks/)
-- Cattails / reeds (lake + swamp edges) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (cattails-variation-1, cattails-variation-2, cattails-dry, reeds-variation-1, reeds-variation-2, reeds-dry, output/pending/cattails-reeds/)
-- Dead swamp tree w/ hanging moss [STATUS: SPRITE_CREATED, NEED TO IMPORT] (swamp-tree-medium-dead, swamp-tree-medium-dead-bleached, swamp-tree-large-dead, swamp-tree-large-dead-bleached, output/pending/swamp-dead-trees/)
-- Mushroom cluster (forest floor, swamp) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (mushroom-cluster-variation-1, mushroom-cluster-variation-2, mushroom-cluster-swamp, output/pending/mushroom-clusters/)
-- Lily pads (on water) [STATUS: SPRITE_CREATED, NEED TO IMPORT] (lily-pad-variation-1, lily-pad-variation-2, lily-pad-small-variation-1, lily-pad-flower-variation-1, lily-pad-cluster-variation-1, lily-pad-cluster-variation-2, output/pending/lily-pads/)
+- [x] Variation of bushes
+  - [x] Dense bush, dead/brown bush, thorny bramble (shrubs sheet gids 5602-5607: bush-dense-variation-1/2 = Flora.BUSH, bush-dead-variation-1/2 = Flora.DEAD_BUSH, bramble-variation-1/2 = Flora.BRAMBLE; biome scatter: forest brambles, downtown dead bushes, swamp dead bushes + brambles)
+- [x] Tall grass / fern clumps (forest floor filler) (ground-cover sheet 6501-6505: tall-grass-variation-1/2, tall-grass-dry, fern-clump-variation-1/2; walk-through, on ground-decor via ObjectRole.GROUND_COVER; forest = green grass + ferns, town = mostly dry, swamp = dry + ferns)
+- [x] Tree stumps (oak/fir/hemlock — only prunus has one) (oak-trees 4783 / fir-trees 5383 / hemlock-trees 5083: oak-stump-small, fir-stump-small, hemlock-stump-small; Flora.STUMP pool, all regions)
+- [x] Mossy rock variants (swamp/forest) (boulders 5912-5916: rock-mossy-medium/large-variation-1 + cluster-2-variation-1 = Flora.MOSSY_ROCK in FOREST scatter; rock-mossy-medium/large-variation-2 = Flora.SWAMP_ROCK in SWAMP scatter)
+- [x] Cattails / reeds (lake + swamp edges) (ground-cover sheet 6506-6511/6522-6524: cattails-variation-1/2, cattails-dry, reeds-variation-1/2, reeds-dry; new ObjectRole.SHORE on land beside water, all regions, swamp densest)
+- [x] Dead swamp tree w/ hanging moss (swamp-trees sheet 6801: swamp-tree-medium-dead, -medium-dead-bleached, -large-dead, -large-dead-bleached; Flora.SWAMP_TREE, DEAD role in Region.SWAMP)
+- [x] Mushroom cluster (ground-cover: mushroom-cluster-variation-1/-2 6512-6513 forest floor, mushroom-cluster-swamp 6514 swamp; GROUND_COVER role, Flora.MUSHROOM / SWAMP_MUSHROOM)
+- [x] Lily pads (on water) (ground-cover 6515-6520: lily-pad-variation-1/2, lily-pad-small-variation-1, lily-pad-flower-variation-1, lily-pad-cluster-variation-1/2; ObjectRole.FLOATING on open water, forest/town/swamp)
 
 **Town / Roads**
 - [TODO] Building roof(s)
@@ -45,11 +45,11 @@ Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generato
   - [TODO] Sedan Truck (both vertical/horizontal facing)
   - [TODO] Burnt Sedan Truck
   - [TODO] Damaged Sedan Truck (broken into) (both vertical/horizontal facing)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Shipping Container (industrial-props: shipping-container-horizontal-rust, shipping-container-horizontal-olive, shipping-container-horizontal-bluegrey, shipping-container-vertical-rust, shipping-container-vertical-olive, shipping-container-vertical-bluegrey; staging: tools/object-tile-generator/output/staging/shipping-container.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Small Lamp post (street-props: lamp-post-small, lamp-post-small-rusted, lamp-post-small-bent; staging: tools/object-tile-generator/output/staging/lamp-post.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Garbage bin (can clyindar single tile) (street-props: trash-can-lid-on, trash-can-open, trash-can-knocked-over, trash-can-rusty-lid-on; staging: tools/object-tile-generator/output/staging/trash-can.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Garbage bin (box shape) (street-props: trash-bin-box-green, trash-bin-box-grey; staging: tools/object-tile-generator/output/staging/trash-bin-box.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Orange cone (street-props: traffic-cone-standing, traffic-cone-standing-grimy, traffic-cone-tipped; staging: tools/object-tile-generator/output/staging/traffic-cone.sheet.yaml)
+- [x] Shipping Container (industrial-props 7101-7148: shipping-container-horizontal-{rust,olive,bluegrey} 3x2, shipping-container-vertical-{rust,olive,bluegrey} 2x3; new generic `CONFIG.props` pass (lib/props.mjs, PropAnchor, Footing.PAVED): flush against compound walls / building side walls in Industrial Zone, Factory Grounds, Warehouse District, 1-3 groups of 1-2 per chunk (8 total))
+- [x] Small Lamp post (street-props 7401-7448: lamp-post-small, lamp-post-small-rusted, lamp-post-small-bent; CONFIG.props family `lamp-post-small`, PATH anchor in TOWN + DESERT chunks)
+- [x] Garbage bin (can clyindar single tile) (street-props: trash-can-lid-on, trash-can-open, trash-can-knocked-over, trash-can-rusty-lid-on, gids 7404-7407; CONFIG.props family `trash-can`, building south/side walls + paths in town/desert chunks)
+- [x] Garbage bin (box shape) (street-props: trash-bin-box-green, trash-bin-box-grey, 1x2, gids 7408/7424, 7409/7425; CONFIG.props family `trash-bin-box`, building south/side walls in town/desert chunks)
+- [x] Orange cone (street-props 7410-7412: traffic-cone-standing, traffic-cone-standing-grimy, traffic-cone-tipped; CONFIG.props family `traffic-cone`, rows of 2-4 beside paths in Region.DOWNTOWN chunks)
 - [STATUS: SPRITE_CREATED, NEED TO IMPORT] 1 tire (3 variations) (junk: tire-single-variation-1, tire-single-variation-2, tire-single-variation-3; staging: tools/object-tile-generator/output/staging/tire-single.sheet.yaml)
 - [STATUS: SPRITE_CREATED, NEED TO IMPORT] Pile of 2 tires (3 variations) (junk: tire-pile-2-variation-1..3; staging: tools/object-tile-generator/output/staging/tire-pile-2.sheet.yaml)
 - [STATUS: SPRITE_CREATED, NEED TO IMPORT] Pile of 3 tires (3 variations) (junk: tire-pile-3-variation-1, tire-pile-3-variation-2, tire-pile-3-variation-3; staging: tools/object-tile-generator/output/staging/tire-pile-3.sheet.yaml)

@@ -99,6 +99,11 @@ interface AbilityBase {
   /** Seconds before this ability may be used again. */
   cooldown: number;
   /**
+   * Played when the ability is performed — the swing, the slam, the release of a throw.
+   * Defaults to the type's `attackSound`.
+   */
+  sound?: string;
+  /**
    * Seconds after this ability lands before the enemy may use *any* ability, including a
    * different one. Where `cooldown` paces one attack against itself, this paces the whole
    * list against each other — without it a boss whose attacks are individually well spaced
@@ -189,8 +194,6 @@ export interface GroundSmashAbility extends AbilityBase {
    * the damage frame, which reads as a delay. Set 1 to shake exactly on impact.
    */
   shakeWindupFraction?: number;
-  /** Overrides the type's `attackSound` for this ability. */
-  sound?: string;
 }
 
 /** A thrown, fused explosive aimed at a scattered point near the player. */

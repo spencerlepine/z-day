@@ -34,13 +34,7 @@ export enum RodentType {
 
 /**
  * Audio for one rodent type. Every field is nullable because a silent rodent is a valid
- * rodent — and today they all are.
- *
- * TODO-HUMAN-ADD-SFX: there is no rodent audio in the project yet. A squeak and a
- * scampering footstep would each be a one-line edit here; until then both are `null`, which
- * the sound helpers already treat as "this type is silent" rather than as an error. Do NOT
- * point these at a path that doesn't exist — the asset-usage test fails the build on a
- * dangling `/sfx/...` reference.
+ * rodent, which the sound helpers treat as "this type is silent" rather than as an error.
  */
 export interface RodentSounds {
   /** The occasional idle "peep". */
@@ -82,13 +76,13 @@ export interface RodentTypeDef {
 }
 
 /**
- * Silence, shared by both types. Named rather than repeated so wiring real audio in is one
- * edit for every rodent — see the TODO on RodentSounds.
+ * Shared by both types: one rat recording reads fine for a mouse at this distance. No
+ * footsteps — the scurry on startling is enough, and a patter per step would be busy.
  */
-const SILENT_RODENT_SOUNDS: RodentSounds = {
-  peepSound: null,
+const RODENT_SOUNDS: RodentSounds = {
+  peepSound: '/sfx/voice/rat/squeak.ogg',
   walkSound: null,
-  scurrySound: null,
+  scurrySound: '/sfx/voice/rat/scurry.ogg',
   peepIntervalRange: [5, 14],
 };
 
@@ -98,7 +92,7 @@ const RODENT_RUN_FRAME_DURATION = 0.1;
 export const RODENT_TYPES: Record<RodentType, RodentTypeDef> = {
   [RodentType.RAT]: {
     sprite: '/sprites/characters/rodent/rat/',
-    sounds: SILENT_RODENT_SOUNDS,
+    sounds: RODENT_SOUNDS,
     stats: {
       speed: 2.0,
       run: { speed: 2.0, frameDuration: RODENT_RUN_FRAME_DURATION },
@@ -116,7 +110,7 @@ export const RODENT_TYPES: Record<RodentType, RodentTypeDef> = {
   // The mouse is the twitchier of the two: smaller box, quicker, spooks from farther off.
   [RodentType.MOUSE]: {
     sprite: '/sprites/characters/rodent/mouse/',
-    sounds: SILENT_RODENT_SOUNDS,
+    sounds: RODENT_SOUNDS,
     stats: {
       speed: 2.4,
       run: { speed: 2.4, frameDuration: RODENT_RUN_FRAME_DURATION },

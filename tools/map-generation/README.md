@@ -38,8 +38,8 @@ scripts); everything else is in `lib/`, one module per phase, imported in a one-
 | File | Holds |
 |---|---|
 | `lib/tiles.mjs` | layer names, sheet schema, `Material`/`Tile`, GID allocation, nine-slice wall/building/indoor gids |
-| `lib/vocabulary.mjs` | map ids, regions, `AreaType`, `InteriorFloor`, `Footing`, `ObjectRole`, `Flora`, `BorderKind`, `Side`/`Facing`, `ContainerType`, `ContainerSite` |
-| `lib/config.mjs` | `CONFIG` — every tuning knob, the area-type profiles (`areaTypes`) included — and the DEFERRED notes |
+| `lib/vocabulary.mjs` | map ids, regions, `AreaType`, `InteriorFloor`, `Footing`, `ObjectRole`, `Flora`, `BorderKind`, `Side`/`Facing`, `ContainerType`, `ContainerSite`, `PropAnchor` |
+| `lib/config.mjs` | `CONFIG` — every tuning knob, the area-type profiles (`areaTypes`) and the man-made `props` included |
 | `lib/area-profile.mjs` | `areaProfile(room)` and `borderRegionOf(room)` — the one lookup of a room's area-type profile |
 | `lib/rng.mjs` | the single seeded `rng()` stream and `randInt`/`randFloat`/`pick`/`weightedPick` |
 | `lib/noise.mjs` | value noise and `groundNoise` |
@@ -54,6 +54,7 @@ scripts); everything else is in `lib/`, one module per phase, imported in a one-
 | `lib/ground-overlay.mjs` | layer 2: overlay materials, blob shaping, tile resolve, fords |
 | `lib/ground-underlay.mjs` | sand/forest-floor underlay, water occupancy |
 | `lib/structures.mjs` | decor, mounted weapons, compounds, buildings, fences, doors — each leaving a structure record |
+| `lib/props.mjs` | man-made tile props (`CONFIG.props`: shipping containers, …) against those structures and by paths |
 | `lib/containers.mjs` | crates and barrels against the walls of those structures, and in indoor rooms |
 | `lib/collision.mjs` | real collider boxes per gid and a player-box flood that returns its route (`createPixelWorld`) |
 | `lib/river.mjs` | a RIVER chunk's own river: `riverCourse`, `layRiver`, `sealRiver` |
@@ -285,6 +286,7 @@ of a patch that passed it on three sides. The order in `generateRoom` is now:
 | 7 | `placeFenceEnclosure` × N | occupancy | interactables, `plan.floor` |
 | 8 | **`generateGroundOverlay`** | `plan` | **Layer 2** |
 | 9 | `markWaterOccupied`, RIVER: `sealRiver`, `markUnreachableOccupied` | Layer 2 | occupancy, Layer 4 (the river's plugs) |
+| 9b | `placeChunkProps` (`CONFIG.props`, from the compound, building and path records; own seeded stream per family) | everything above, `plan.path` | Layer 4, occupancy, the prop sheets in `tilesets` |
 | 10 | `placeChunkContainers` (from the compound, building, pen and trail records), signs, WALL: wall art, spawn, boss, `placeMountedWeapons` (in compound courtyards, own seeded stream), `placeGroves`, biome objects | everything | the rest, `mountedWeapons` |
 
 The one thing that made this circular is **water**, which is on Layer 2 but is *solid*, so a

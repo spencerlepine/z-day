@@ -1,0 +1,10 @@
+File: boss.ogg
+
+Title:   "Wretched Destroyer"
+Author:  Kevin MacLeod (incompetech.com)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+         https://creativecommons.org/licenses/by/4.0/
+Source:  https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700041
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.
+Attribution is required: this credit is shown on the in-game Credits screen.

@@ -581,9 +581,7 @@ export function generateInteriorRoom(spec, budget) {
       { name: LayerName.STRUCTURES, data: structureLayer },
     ],
     interactables,
-    // TODO-HUMAN-ADD-SFX: reusing the outdoor night bed until an interior ambience exists.
-    ambientMusic: CONFIG.ambientMusic,
-    ambientSounds: CONFIG.ambientSounds,
+    ...CONFIG.interiorAmbience,
   };
 
   return { map, childSpecs };

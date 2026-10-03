@@ -38,12 +38,17 @@ export class SoundSystem {
     document.addEventListener('keydown', unlock);
   }
 
-  /** Plays a sound at full volume, ignoring position — use for UI and player actions. */
-  play(path: string | null) {
+  /**
+   * Plays a sound at full volume, ignoring position — use for UI and player actions.
+   * `pitchVariation` is the same ± rate jitter as `playAt`'s, for a sound the player fires
+   * repeatedly (a gunshot) that would otherwise read as one sample on loop.
+   */
+  play(path: string | null, pitchVariation = 0) {
     if (!path || !this.unlocked) return;
     const howl = this.getOrLoad(path);
     const id = howl.play();
     howl.volume(SOUND_CONFIG.masterVolume, id);
+    if (pitchVariation > 0) howl.rate(1 + (Math.random() * 2 - 1) * pitchVariation, id);
     this.debugPlay(howl, path);
   }
 

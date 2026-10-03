@@ -1,0 +1,9 @@
+File: rimfire.ogg
+
+Title:   The Free Firearm Sound Library, "Ruger Mark III" (R_30P)
+Author:  Ben Jaszczak et al. (Still North Media)
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://opengameart.org/content/the-free-firearm-sound-library
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

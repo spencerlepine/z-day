@@ -1,12 +1,15 @@
-// `CONFIG` — every knob that controls generation — plus the notes on deferred (parked) passes.
+// `CONFIG` — every knob that controls generation.
 
 import { join, resolve } from 'path';
 import { Material } from './tiles.mjs';
 import {
-  AreaType, BorderKind, ContainerSite, ContainerType, Flora, Footing, InteriorFloor, ObjectRole, Region, TreeSize,
+  AreaType, BorderKind, ContainerSite, ContainerType, Flora, Footing, InteriorFloor, ObjectRole, PropAnchor, Region, TreeSize,
 } from './vocabulary.mjs';
 
 export const GAME_ROOT = resolve(import.meta.dirname, '..', '..', '..');
+
+/** Structure floors of the industrial chunks (`rooms[].floors`): metal-grate decking, concrete lots, gravel. */
+const INDUSTRIAL_FLOORS = { materials: [Material.METAL_GRATE, Material.CONCRETE_FLOOR, Material.GRAVEL], weights: [0.3, 0.4, 0.3] };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIG — tweak these to control generation
@@ -19,18 +22,20 @@ export const CONFIG = {
   // `region` places the chunk on the world map (see `world` below) and decides which species grow in
   // it; `area` (an `AreaType`) decides what the chunk IS — its border, ground, objects, structures and
   // containers, all read from `areaTypes[area]` below. `border` (a `BorderKind`) overrides both the
-  // profile's and `border.default` for that chunk.
+  // profile's and `border.default` for that chunk. `floors` (`{ materials, weights }`, as in
+  // `regionGround`) overrides the region's structure-floor roll for that chunk alone.
   rooms: [
     // The start: a forest with a cabin and a pen, its groves the first thing the player walks round.
     { name: 'Outskirts West', difficulty: 'nightmare', region: Region.FOREST, area: AreaType.FOREST },
     { name: 'Outskirts East', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FIELD },
-    { name: 'Industrial Zone', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN },
+    // The industrial chunks floor some yards in metal grate (catwalk decking over drains) besides concrete.
+    { name: 'Industrial Zone', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN, floors: INDUSTRIAL_FLOORS },
     // The forest between the start and the swamp: one trail through it, north to south.
     { name: 'Pinewood Trail', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FOREST_PATH },
     // A desert town, walled (the DESERT profile's border) — nothing grows on sand — and the one chunk
     // that keeps the wall-ring pipeline exercised and verified.
     { name: 'Town Center', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.DESERT },
-    { name: 'Factory Grounds', difficulty: 'hostile', region: Region.DOWNTOWN, area: AreaType.TOWN },
+    { name: 'Factory Grounds', difficulty: 'hostile', region: Region.DOWNTOWN, area: AreaType.TOWN, floors: INDUSTRIAL_FLOORS },
     { name: 'Southern Fields', difficulty: 'safe', region: Region.SWAMP, area: AreaType.FIELD },
     { name: 'Residential South', difficulty: 'moderate', region: Region.FOREST, area: AreaType.TOWN },
     { name: 'Warehouse District', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN },
@@ -67,10 +72,10 @@ export const CONFIG = {
           { material: Material.DIRT, frequency: 0.10, threshold: 0.30, noiseOffset: 300 },
           { material: Material.WATER, frequency: 0.05, threshold: 0.28, noiseOffset: 1100 },
         ],
-        paths: { count: { min: 1, max: 2 }, material: [Material.DIRT] },
+        paths: { count: { min: 1, max: 2 }, material: [Material.DIRT, Material.DIRT_ROAD] },
       },
       objects: {
-        inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.4, [ObjectRole.DEAD]: 0.15, [ObjectRole.SCATTER]: 0.35 },
+        inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.4, [ObjectRole.DEAD]: 0.15, [ObjectRole.SCATTER]: 0.35, [ObjectRole.GROUND_COVER]: 0.45 },
         groves: {
           noise: { frequency: 0.06, threshold: 0.46, noiseOffset: 8300 }, split: 12,
           minCells: 16, maxStranded: 24, clearance: 3, edgeChance: 0.5,
@@ -92,6 +97,8 @@ export const CONFIG = {
         patches: [
           { material: Material.DIRT, frequency: 0.10, threshold: 0.38, noiseOffset: 300 },
           { material: Material.WATER, frequency: 0.05, threshold: 0.3, noiseOffset: 1100 },
+          // Dead, brown grass: the decay of the outskirts and the swamp fields.
+          { material: Material.DEAD_GRASS, frequency: 0.08, threshold: 0.34, noiseOffset: 1500 },
         ],
         paths: { count: { min: 1, max: 2 }, material: [Material.DIRT] },
       },
@@ -115,10 +122,10 @@ export const CONFIG = {
         desert: false,
         floor: InteriorFloor.GRASS,
         patches: null,
-        paths: { count: { min: 2, max: 4 }, material: [Material.GRAVEL] },
+        paths: { count: { min: 2, max: 4 }, material: [Material.GRAVEL, Material.SIDEWALK] },
       },
       objects: {
-        inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.08, [ObjectRole.DEAD]: 0.03, [ObjectRole.SCATTER]: 0.08 },
+        inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.08, [ObjectRole.DEAD]: 0.03, [ObjectRole.SCATTER]: 0.08, [ObjectRole.GROUND_COVER]: 0.1 },
         groves: null,
       },
       structures: {
@@ -136,7 +143,7 @@ export const CONFIG = {
         desert: true,
         floor: InteriorFloor.BIOME,
         patches: null,
-        paths: { count: { min: 2, max: 3 }, material: [Material.GRAVEL] },
+        paths: { count: { min: 2, max: 3 }, material: [Material.GRAVEL, Material.SIDEWALK] },
       },
       objects: { inside: {}, groves: null },
       structures: {
@@ -156,6 +163,7 @@ export const CONFIG = {
         patches: [
           { material: Material.DIRT, frequency: 0.10, threshold: 0.36, noiseOffset: 300 },
           { material: Material.GRAVEL, frequency: 0.12, threshold: 0.28, noiseOffset: 700 },
+          { material: Material.DEAD_GRASS, frequency: 0.08, threshold: 0.36, noiseOffset: 1500 },
         ],
         paths: { count: { min: 1, max: 2 }, material: [Material.DIRT] },
       },
@@ -201,7 +209,7 @@ export const CONFIG = {
       river: null,
       // The trail: `width` tiles kept clear (a `path`-wide trail of `material` down its middle) from
       // each opening's own trail to a clearing `hub` tiles round the chunk's middle.
-      trail: { width: 3, path: 2, hub: 4, material: Material.DIRT },
+      trail: { width: 3, path: 2, hub: 4, material: Material.DIRT_ROAD },
     },
   },
 
@@ -330,7 +338,7 @@ export const CONFIG = {
     objects: {
       // Object sheets in `tiles/objects/static/` the catalogue is built from (their `name`s, which
       // are also the `tilesets` entries a chunk lists when it places one of their objects).
-      sheets: ['trees', 'prunus-trees', 'oak-trees', 'hemlock-trees', 'fir-trees', 'shrubs', 'boulders', 'logs'],
+      sheets: ['trees', 'prunus-trees', 'oak-trees', 'hemlock-trees', 'fir-trees', 'shrubs', 'boulders', 'logs', 'ground-cover', 'swamp-trees'],
 
       // How each object NAME in those sheets is classified: the first rule whose `match` fits wins,
       // and a name no rule fits throws. `family` and `size` come from the named groups unless the
@@ -338,11 +346,31 @@ export const CONFIG = {
       kinds: [
         { match: /^(?<family>[a-z]+)-tree-cluster-(?<size>small|medium|large)-variation-\d+$/, role: ObjectRole.CLUSTER, footings: [Footing.FULL_GRASS] },
         { match: /^(?<family>[a-z]+)-tree-(?<size>small|medium|large)-variation-\d+$/, role: ObjectRole.TREE, footings: [Footing.FULL_GRASS] },
+        // Swamp trees before the generic dead rule (it would read their family as "swamp").
+        { match: /^swamp-tree-(?<size>medium|large)-dead(?:-bleached)?$/, family: Flora.SWAMP_TREE, role: ObjectRole.DEAD, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
         { match: /^(?<family>[a-z]+)-tree-(?<size>small|medium|large)-dead$/, role: ObjectRole.DEAD, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
-        { match: /^(?:dead_trunk(?:_small)?|prunus-stump-small)$/, family: Flora.STUMP, size: TreeSize.SMALL, role: ObjectRole.DEAD, footings: [Footing.FULL_DIRT] },
-        { match: /^(?<family>bush)-low-small$/, size: TreeSize.SMALL, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS] },
+        { match: /^(?:dead_trunk(?:_small)?|(?:prunus|oak|fir|hemlock)-stump-small)$/, family: Flora.STUMP, size: TreeSize.SMALL, role: ObjectRole.DEAD, footings: [Footing.FULL_DIRT] },
+        { match: /^(?<family>bush)-(?:low-small|dense-variation-\d+)$/, size: TreeSize.SMALL, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS] },
+        { match: /^bush-dead-variation-\d+$/, family: Flora.DEAD_BUSH, size: TreeSize.SMALL, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^bramble-variation-\d+$/, family: Flora.BRAMBLE, size: TreeSize.SMALL, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS] },
+        // Mossy rocks before plain ones (the plain rule would swallow them): variation-2 of a single
+        // is the swamp-moss recolour, everything else carries forest moss.
+        { match: /^rock-mossy-(?<size>medium|large)-variation-2$/, family: Flora.SWAMP_ROCK, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^rock-mossy-(?<size>[a-z0-9-]+)-variation-\d+$/, family: Flora.MOSSY_ROCK, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
         { match: /^(?<family>rock)-(?<size>[a-z0-9-]+)-variation-\d+$/, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
         { match: /^(?<family>log)-(?<size>horizontal|vertical|small)-variation-\d+$/, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        // Walk-through ground cover: no collider, so it lands on `ground-decor` (see `ObjectRole.GROUND_COVER`).
+        { match: /^tall-grass-variation-\d+$/, family: Flora.TALL_GRASS, size: TreeSize.SMALL, role: ObjectRole.GROUND_COVER, footings: [Footing.FULL_GRASS] },
+        { match: /^tall-grass-dry$/, family: Flora.DRY_GRASS, size: TreeSize.SMALL, role: ObjectRole.GROUND_COVER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^fern-clump-variation-\d+$/, family: Flora.FERN, size: TreeSize.SMALL, role: ObjectRole.GROUND_COVER, footings: [Footing.FULL_GRASS] },
+        { match: /^mushroom-cluster-variation-\d+$/, family: Flora.MUSHROOM, size: TreeSize.SMALL, role: ObjectRole.GROUND_COVER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^mushroom-cluster-swamp$/, family: Flora.SWAMP_MUSHROOM, size: TreeSize.SMALL, role: ObjectRole.GROUND_COVER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        // Water-edge flora: walk-through, and only on a land cell beside water (see `ObjectRole.SHORE`).
+        { match: /^cattails-variation-\d+$/, family: Flora.CATTAIL, size: TreeSize.SMALL, role: ObjectRole.SHORE, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^reeds-variation-\d+$/, family: Flora.REED, size: TreeSize.SMALL, role: ObjectRole.SHORE, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^(?:cattails|reeds)-dry$/, family: Flora.DRY_REED, size: TreeSize.SMALL, role: ObjectRole.SHORE, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        // Floating flora: walk-through, on open water only (see `ObjectRole.FLOATING`).
+        { match: /^lily-pad-(?:small-|flower-|cluster-)?variation-\d+$/, family: Flora.LILY_PAD, size: TreeSize.SMALL, role: ObjectRole.FLOATING, footings: [Footing.WATER] },
       ],
 
       // One placement grid per role. The world is cut into rows of `bands` (heights, repeating) and
@@ -360,6 +388,9 @@ export const CONFIG = {
         [ObjectRole.TREE]: { w: 3, bands: [4, 5], stagger: false, spot: { cols: 2, rows: 2 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 0, interiorDensity: 1 },
         [ObjectRole.DEAD]: { w: 5, bands: [6], stagger: true, spot: { cols: 3, rows: 2 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 1, interiorDensity: 1 },
         [ObjectRole.SCATTER]: { w: 4, bands: [4], stagger: true, spot: { cols: 3, rows: 3 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 1, interiorDensity: 1 },
+        [ObjectRole.SHORE]: { w: 2, bands: [2], stagger: true, spot: { cols: 2, rows: 2 }, gutter: 0, exactHeight: false, forestInset: 0, clearance: 0, interiorDensity: 1 },
+        [ObjectRole.FLOATING]: { w: 3, bands: [3], stagger: true, spot: { cols: 3, rows: 3 }, gutter: 0, exactHeight: false, forestInset: 0, clearance: 0, interiorDensity: 1 },
+        [ObjectRole.GROUND_COVER]: { w: 3, bands: [3], stagger: true, spot: { cols: 3, rows: 3 }, gutter: 0, exactHeight: false, forestInset: 0, clearance: 0, interiorDensity: 1 },
       },
 
       // What grows in each region (a tile's region is its nearest chunk's), per role: the chance a
@@ -371,16 +402,25 @@ export const CONFIG = {
           [ObjectRole.CLUSTER]: { forest: 0.94, open: 0, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1 } },
           [ObjectRole.TREE]: { forest: 0.85, open: 0.07, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1 }, sizes: { [TreeSize.SMALL]: 2, [TreeSize.MEDIUM]: 3, [TreeSize.LARGE]: 2 } },
           [ObjectRole.DEAD]: { forest: 0.12, open: 0.1, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1, [Flora.STUMP]: 2 } },
-          [ObjectRole.SCATTER]: { forest: 0.3, open: 0.25, families: { [Flora.BUSH]: 3, [Flora.ROCK]: 2, [Flora.LOG]: 1 } },
+          [ObjectRole.SCATTER]: { forest: 0.3, open: 0.25, families: { [Flora.BUSH]: 3, [Flora.BRAMBLE]: 1, [Flora.ROCK]: 1, [Flora.MOSSY_ROCK]: 1, [Flora.LOG]: 1 } },
+          [ObjectRole.GROUND_COVER]: { forest: 0.6, open: 0.3, families: { [Flora.TALL_GRASS]: 3, [Flora.FERN]: 3, [Flora.DRY_GRASS]: 1, [Flora.MUSHROOM]: 1 } },
+          [ObjectRole.SHORE]: { forest: 0.6, open: 0.6, families: { [Flora.CATTAIL]: 3, [Flora.REED]: 2, [Flora.DRY_REED]: 1 } },
+          [ObjectRole.FLOATING]: { forest: 0.35, open: 0.25, families: { [Flora.LILY_PAD]: 1 } },
         },
         [Region.DOWNTOWN]: {
           [ObjectRole.TREE]: { forest: 0.5, open: 0.06, families: { [Flora.PRUNUS]: 1, [Flora.OAK]: 1 }, sizes: { [TreeSize.SMALL]: 3, [TreeSize.MEDIUM]: 2, [TreeSize.LARGE]: 1 } },
           [ObjectRole.DEAD]: { forest: 0.05, open: 0.03, families: { [Flora.PRUNUS]: 1, [Flora.OAK]: 1, [Flora.STUMP]: 2 } },
-          [ObjectRole.SCATTER]: { forest: 0.2, open: 0.08, families: { [Flora.BUSH]: 2, [Flora.ROCK]: 3 } },
+          [ObjectRole.SCATTER]: { forest: 0.2, open: 0.08, families: { [Flora.BUSH]: 2, [Flora.DEAD_BUSH]: 1, [Flora.ROCK]: 3 } },
+          [ObjectRole.GROUND_COVER]: { forest: 0.3, open: 0.1, families: { [Flora.TALL_GRASS]: 1, [Flora.DRY_GRASS]: 2 } },
+          [ObjectRole.SHORE]: { forest: 0.3, open: 0.3, families: { [Flora.REED]: 1, [Flora.DRY_REED]: 2 } },
+          [ObjectRole.FLOATING]: { forest: 0.15, open: 0.1, families: { [Flora.LILY_PAD]: 1 } },
         },
         [Region.SWAMP]: {
-          [ObjectRole.DEAD]: { forest: 0.9, open: 0.75, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1, [Flora.OAK]: 1, [Flora.PRUNUS]: 1, [Flora.STUMP]: 2 } },
-          [ObjectRole.SCATTER]: { forest: 0.6, open: 0.5, families: { [Flora.LOG]: 4, [Flora.BUSH]: 2, [Flora.ROCK]: 1 } },
+          [ObjectRole.DEAD]: { forest: 0.9, open: 0.75, families: { [Flora.SWAMP_TREE]: 4, [Flora.FIR]: 1, [Flora.HEMLOCK]: 1, [Flora.OAK]: 1, [Flora.PRUNUS]: 1, [Flora.STUMP]: 2 } },
+          [ObjectRole.SCATTER]: { forest: 0.6, open: 0.5, families: { [Flora.LOG]: 4, [Flora.DEAD_BUSH]: 2, [Flora.BRAMBLE]: 1, [Flora.BUSH]: 1, [Flora.ROCK]: 1, [Flora.SWAMP_ROCK]: 1 } },
+          [ObjectRole.GROUND_COVER]: { forest: 0.3, open: 0.2, families: { [Flora.DRY_GRASS]: 3, [Flora.FERN]: 1, [Flora.SWAMP_MUSHROOM]: 1 } },
+          [ObjectRole.SHORE]: { forest: 0.8, open: 0.8, families: { [Flora.CATTAIL]: 3, [Flora.REED]: 2, [Flora.DRY_REED]: 3 } },
+          [ObjectRole.FLOATING]: { forest: 0.55, open: 0.5, families: { [Flora.LILY_PAD]: 1 } },
         },
       },
     },
@@ -552,8 +592,8 @@ export const CONFIG = {
         clear: 3,
         // The trail: `width` lanes down the corridor (its middle north and south, its north lanes east
         // and west — see `openingAt`), from `inward` tiles inside the playable
-        // edge out to the end of the ground (never over water). Gravel where dirt can't go (a desert).
-        path: { width: 2, inward: 7, material: Material.DIRT, desertMaterial: Material.GRAVEL },
+        // edge out to the end of the ground (never over water): a rutted dirt road, gravel in a desert.
+        path: { width: 3, inward: 7, material: Material.DIRT_ROAD, desertMaterial: Material.GRAVEL },
         // The flanks' dressing (`dressOpenings`): trees and bushes on every free cell within `reach`
         // tiles of a corridor, so the cut reads `width` wide however many lattice clusters it took out.
         dressing: { reach: 4 },
@@ -569,7 +609,7 @@ export const CONFIG = {
   groundVariants: {
     // Water's variants #3 and #4 ANIMATE — their frames ship on a separate sheet, played at runtime
     // by TileCullingSystem; the map only stores the frame-0 gid, the same as for a still variant.
-    materials: [Material.GRASS, Material.DIRT, Material.GRAVEL, Material.SAND, Material.FOREST_FLOOR, Material.WATER],
+    materials: [Material.GRASS, Material.DIRT, Material.GRAVEL, Material.SAND, Material.FOREST_FLOOR, Material.WATER, Material.SIDEWALK, Material.DIRT_ROAD, Material.DEAD_GRASS, Material.BOG, Material.SWAMP_WATER, Material.CONCRETE_FLOOR, Material.METAL_GRATE],
     weights: [0.20, 0.30, 0.166, 0.20, 0.134],
     salt: 8800,
   },
@@ -630,6 +670,29 @@ export const CONFIG = {
     // — the puddles a noise threshold scatters — goes back to grass, so a town has a few real
     // ponds rather than many specks. Must be >= `waterMinWidth`.
     waterMinCore: 5,
+  },
+
+  // Layer 2, per `Region` — what a region adds to its chunks' ground whatever their area type. A
+  // region left out adds nothing.
+  //
+  //  - `water`: a `WATER_SKINS` material every water cell of the region is drawn with (its chunks'
+  //    and, by `regionAt`, the world map's gaps) — a look only: every pass still sees `WATER`.
+  //  - `patches`: noise blobs put AHEAD of the area type's own `ground.patches`, so where one fires it
+  //    wins. The usual `materialGap` keeps them a tile off every other material.
+  //  - `floors`: `{ materials, weights }` replacing `structureGround.floorMaterials` / `floorWeights`
+  //    for the region's compounds, pens and door aprons. Still one material per enclosure.
+  regionGround: {
+    [Region.DOWNTOWN]: {
+      // Cracked concrete: the poured lots and yards of the industrial side of town.
+      floors: { materials: [Material.GRAVEL, Material.CONCRETE_FLOOR, Material.DIRT], weights: [0.4, 0.4, 0.2] },
+    },
+    [Region.SWAMP]: {
+      water: Material.SWAMP_WATER,
+      patches: [
+        // Bog: the swamp's wet black muck, walkable.
+        { material: Material.BOG, frequency: 0.06, threshold: 0.48, noiseOffset: 1700 },
+      ],
+    },
   },
 
   // Paths — walkable routes across the room. How many, and of which material, is the chunk's area
@@ -753,6 +816,91 @@ export const CONFIG = {
         types: { [ContainerType.WOODEN_CRATE]: 0.4, [ContainerType.WOODEN_BARREL]: 0.4, [ContainerType.METAL_BARREL]: 0.2 },
       },
     },
+  },
+
+  // Props — man-made, non-destructible scenery on the `objects` layer: shipping containers, and the
+  // lamp posts, cones, tires, barricades and wrecks that follow. Like the containers they go where
+  // someone would have left them, against the structures a chunk has or by its paths; unlike them
+  // they are tile art (no interactable, no loot), placed by `placeChunkProps` (`lib/props.mjs`)
+  // after the structures, the finished water and the unreachable sweep, and before the containers,
+  // signs, spawn, boss and biome objects, which all keep off them. A new prop is a data edit here:
+  // build its sheet, list the sheet, add a family.
+  //
+  // `sheets`: the object sheets props come from — every object in them must match a family's `match`
+  // (a name no family takes throws). A chunk lists a sheet in `tilesets` only when it placed from it.
+  // `spawnClearance`: tiles (Chebyshev) of the map's middle kept free, where the spawn is searched for.
+  //
+  // Per family, tried in list order (earlier families claim their spots first), each on its own seeded
+  // stream so adding one re-rolls no other:
+  //  - `name`, a label for the log; `sheet` and `match`, the objects it draws from (picked at random
+  //    per placement, the first that fits);
+  //  - `where`: the chunks it may appear in — any of `rooms` (names in `rooms` above), `regions`
+  //    (`Region`), `areas` (`AreaType`); every key given must match;
+  //  - `anchors`: the `PropAnchor`s it tries, weighted, one roll per group;
+  //  - `groups` per chunk (`{ min, max }`), `groupSize` of kin in a row along the anchor, `groupGap`
+  //    free tiles between kin;
+  //  - `footings`: the `Footing`s every footprint cell must have (`Footing.PAVED` for a yard's floor);
+  //  - `spacing`: free tiles (Chebyshev) between it and any prop of another group.
+  // Every placement keeps the tile route intact (nothing reachable before is cut off), a walkable ring
+  // round its footprint (a wall anchor's wall excepted), and off door approaches, gates, pen gaps,
+  // triggers and arrivals (`containers.doorApproach` / `clearance`). Crowns (the top rows the player
+  // walks behind) must land on free dry ground too, so a prop never overlaps a wall it stands by.
+  props: {
+    seedSalt: 0x9a0b5e,
+    spawnClearance: 6,
+    sheets: ['industrial-props', 'street-props'],
+    families: [
+      {
+        // Corrugated containers, rust / olive / blue-grey, lying either way: a stack against a
+        // warehouse's flank or along a yard's wall, in the three industrial chunks only, and rare.
+        name: 'shipping-container', sheet: 'industrial-props', match: /^shipping-container-/,
+        where: { rooms: ['Industrial Zone', 'Factory Grounds', 'Warehouse District'] },
+        anchors: { [PropAnchor.COMPOUND]: 0.6, [PropAnchor.BUILDING_SIDE]: 0.4 },
+        groups: { min: 1, max: 3 }, groupSize: { min: 1, max: 2 }, groupGap: 0,
+        footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
+        spacing: 3,
+      },
+      {
+        // Small cast-iron street lamps (painted, rusted, one bent by a crash), unlit: a few along the
+        // painted paths of every town chunk, now and then two in a row down the same street.
+        name: 'lamp-post-small', sheet: 'street-props', match: /^lamp-post-small/,
+        where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+        anchors: { [PropAnchor.PATH]: 1 },
+        groups: { min: 2, max: 4 }, groupSize: { min: 1, max: 2 }, groupGap: 6,
+        footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
+        spacing: 4,
+      },
+      {
+        // Galvanized street trash cans (lid on, open, knocked over, rusted): set out against a
+        // building's south or side wall, now and then by a path, alone or two side by side.
+        name: 'trash-can', sheet: 'street-props', match: /^trash-can-/,
+        where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+        anchors: { [PropAnchor.BUILDING_SOUTH]: 0.45, [PropAnchor.BUILDING_SIDE]: 0.35, [PropAnchor.PATH]: 0.2 },
+        groups: { min: 1, max: 3 }, groupSize: { min: 1, max: 2 }, groupGap: 0,
+        footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
+        spacing: 3,
+      },
+      {
+        // Box-shaped wheelie bins (faded green, slate grey), lid shut: wheeled out against a
+        // building's south or side wall, alone or a pair side by side; sparser than the cans.
+        name: 'trash-bin-box', sheet: 'street-props', match: /^trash-bin-box-/,
+        where: { areas: [AreaType.TOWN, AreaType.DESERT] },
+        anchors: { [PropAnchor.BUILDING_SOUTH]: 0.6, [PropAnchor.BUILDING_SIDE]: 0.4 },
+        groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 2 }, groupGap: 0,
+        footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
+        spacing: 3,
+      },
+      {
+        // Orange traffic cones (standing, grimy, one knocked over): a short row of two to four set
+        // out beside a downtown or industrial path, a tile apart, a couple of rows per chunk.
+        name: 'traffic-cone', sheet: 'street-props', match: /^traffic-cone-/,
+        where: { regions: [Region.DOWNTOWN] },
+        anchors: { [PropAnchor.PATH]: 1 },
+        groups: { min: 2, max: 4 }, groupSize: { min: 2, max: 4 }, groupGap: 1,
+        footings: [Footing.PAVED, Footing.FULL_GRASS, Footing.FULL_DIRT],
+        spacing: 3,
+      },
+    ],
   },
 
   // Buildings — square shells stamped from the `building-and-door` nine-slice.
@@ -979,28 +1127,25 @@ export const CONFIG = {
   bossPlacementSearchRadius: 12,
 
   // Ambient
-  ambientMusic: '/sfx/ambient/music/outdoor-night.mp3',
-  ambientSounds: ['/sfx/ambient/oneshots/eerie-1.wav', '/sfx/ambient/oneshots/eerie-2.wav'],
+  // `ambientMusic` is a quiet looping bed (wind, rain), not music; `ambientSounds` are far-off
+  // one-shots played over it at random. Overworlds look theirs up by `region`; every interior
+  // shares `interiorAmbience`. A region missing here falls back to the forest.
+  regionAmbience: {
+    [Region.FOREST]: {
+      ambientMusic: '/sfx/ambient/loops/forest.ogg',
+      ambientSounds: ['/sfx/ambient/oneshots/distant-groan.ogg', '/sfx/ambient/oneshots/thunder-far.ogg', '/sfx/ambient/oneshots/tree-creak.ogg', '/sfx/ambient/oneshots/crow-far.ogg'],
+    },
+    [Region.DOWNTOWN]: {
+      ambientMusic: '/sfx/ambient/loops/town.ogg',
+      ambientSounds: ['/sfx/ambient/oneshots/distant-groan.ogg', '/sfx/ambient/oneshots/thunder-far.ogg', '/sfx/ambient/oneshots/metal-creak.ogg', '/sfx/ambient/oneshots/crow-far.ogg'],
+    },
+    [Region.SWAMP]: {
+      ambientMusic: '/sfx/ambient/loops/swamp.ogg',
+      ambientSounds: ['/sfx/ambient/oneshots/distant-groan.ogg', '/sfx/ambient/oneshots/thunder-far.ogg', '/sfx/ambient/oneshots/tree-creak.ogg'],
+    },
+  },
+  interiorAmbience: {
+    ambientMusic: '/sfx/ambient/loops/interior.ogg',
+    ambientSounds: ['/sfx/ambient/oneshots/metal-creak.ogg', '/sfx/ambient/oneshots/drip.ogg', '/sfx/ambient/oneshots/pipe-knock.ogg'],
+  },
 };
-
-// ─────────────────────────────────────────────────────────────────────────────
-// DEFERRED — code kept for revival, not run in this pass
-//
-// Vehicles / military props are still out of scope for V2 because no V2 art exists
-// for them yet. Rather than delete the working generation code, it is parked here.
-// Buildings and the map border are LIVE again — see `placeBuildings` and
-// `resolveWallGids`, both fed by the nine-slice sheets.
-//
-// VEHICLES / MILITARY PROPS — the multi-tile object sheets in
-//    world/objects/*.json (humvee, tank, helicopter, shipping
-//    container, sandbag wall, lmtv). Their placement pass is retained below as
-//    the commented-out `placeVehicles`. They would be self-describing sheets with
-//    their own firstgids, so they need no tilesets.json entry — only a name in the
-//    map's `tilesets` array and a call from generateRoom. Read their objects the
-//    way the biome does (`loadObjectCatalogue`): every cell carries its own
-//    collider and depth, so there is no walk-behind row to special-case.
-//
-// (The map border is no longer deferred: a forest chunk's is its band of trees
-// (`placeForestBorder`), a wall chunk's the ring drawn with real nine-slice wall pieces, one
-// tile thick, picked per cell by `resolveWallGids`.)
-// ─────────────────────────────────────────────────────────────────────────────

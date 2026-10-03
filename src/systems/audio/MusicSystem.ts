@@ -37,9 +37,12 @@ interface MusicTrack {
 /** Volume for ambient one-shots — mixed below music so they sit in the background. */
 const AMBIENT_VOLUME = 0.25;
 
-/** [min, max] milliseconds between ambient one-shots. */
-const AMBIENT_INTERVAL_MIN = 4000;
-const AMBIENT_INTERVAL_MAX = 12000;
+/**
+ * [min, max] milliseconds between ambient one-shots. Long on purpose: they are far-off events
+ * (a groan, thunder, a crow) over a quiet bed, and the silence between them is the mood.
+ */
+const AMBIENT_INTERVAL_MIN = 10000;
+const AMBIENT_INTERVAL_MAX = 28000;
 
 /** Seconds of a track shown in the debug overlay, since loops have no natural end. */
 const DEBUG_TRACK_DISPLAY_MS = 4000;

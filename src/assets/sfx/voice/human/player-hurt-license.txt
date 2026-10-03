@@ -1,0 +1,9 @@
+File: player-hurt.ogg
+
+Title:   "Voice_AdultMale_PainGrunts_16.wav"
+Author:  MrFossy
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/MrFossy/sounds/547199/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

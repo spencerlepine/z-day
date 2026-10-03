@@ -11,3 +11,9 @@ description: >-
 # APPEND ONLY: objects are packed first-fit in this order, so reordering or removing one changes gids.
 objects:
   - {model: ../models/shrubs/bush-low-small.object.yaml}
+  - {model: ../models/shrubs/bush-dense-variation-1.object.yaml}
+  - {model: ../models/shrubs/bush-dense-variation-2.object.yaml}
+  - {model: ../models/shrubs/bush-dead-variation-1.object.yaml, minimap_color: "#4a3c2c"}
+  - {model: ../models/shrubs/bush-dead-variation-2.object.yaml, minimap_color: "#4a3c2c"}
+  - {model: ../models/shrubs/bramble-variation-1.object.yaml, minimap_color: "#3e3530"}
+  - {model: ../models/shrubs/bramble-variation-2.object.yaml, minimap_color: "#3e3530"}

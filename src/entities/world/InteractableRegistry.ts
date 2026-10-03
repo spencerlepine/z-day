@@ -277,7 +277,7 @@ function keyedDoorDefs(): Record<KeyedDoorType, InteractableDef> {
     },
     fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
     tileHeight: 1,
-    interactSound: '/sfx/world/door-open.wav',
+    interactSound: '/sfx/world/door-metal.ogg',
   }])) as Record<KeyedDoorType, InteractableDef>;
 }
 
@@ -305,7 +305,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
     tileHeight: 1,
-    interactSound: '/sfx/world/door-open.wav',
+    interactSound: '/sfx/world/door-metal.ogg',
 
   },
   [InteractableType.INDUSTRIAL_DOOR]: {
@@ -325,7 +325,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
     tileHeight: 1,
-    interactSound: '/sfx/world/door-open.wav',
+    interactSound: '/sfx/world/door-metal.ogg',
 
   },
   // The three keyed doors. Built from a table rather than written out three times: they differ
@@ -358,7 +358,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed },
     tileHeight: 1,
-    interactSound: '/sfx/world/door-open.wav',
+    interactSound: '/sfx/footsteps/dirt.ogg',
   },
   /**
    * A trail's exit — an invisible rectangle across a forest border's opening, a few tiles out from
@@ -380,7 +380,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed },
     tileHeight: 1,
-    interactSound: '/sfx/world/door-open.wav',
+    interactSound: '/sfx/footsteps/dirt.ogg',
   },
   [InteractableType.WOODEN_DOOR]: {
     type: InteractableType.WOODEN_DOOR,
@@ -401,7 +401,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0xa0522d, damaged: 0x654321 },
     tileHeight: 1,
-    interactSound: '/sfx/world/wood-break.wav',
+    interactSound: '/sfx/world/wood-break.ogg',
 
   },
   [InteractableType.METAL_BOX]: {
@@ -415,10 +415,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     chestSlots: CHEST_SLOTS,
     chestOpenHintLabel: 'to search',
     chestSounds: {
-      open: '/sfx/world/container-open.wav',
-      // TODO-HUMAN-ADD-SFX: stand-in — there is no chest-close recording, so the inventory's
-      // close sound covers it. A distinct one is a human task; nothing here changes when it lands.
-      close: '/sfx/ui/inventory-close.wav',
+      open: '/sfx/world/container-open.ogg',
+      close: '/sfx/world/container-close.ogg',
     },
     lootTable: [
       { itemId: ItemId.AMMO_9MM, chance: 0.7, minQuantity: 10, maxQuantity: 30 },
@@ -433,7 +431,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x556b2f, damaged: 0x3b4a23 },
     tileHeight: 1,
-    interactSound: '/sfx/world/container-open.wav',
+    interactSound: '/sfx/world/container-open.ogg',
 
   },
   [InteractableType.WOODEN_BARREL]: {
@@ -456,7 +454,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e },
     tileHeight: 1,
-    interactSound: '/sfx/world/barrel-break.wav',
+    interactSound: '/sfx/world/barrel-break.ogg',
 
   },
   [InteractableType.METAL_BARREL]: {
@@ -480,7 +478,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d },
     tileHeight: 1,
-    interactSound: '/sfx/world/container-open.wav',
+    interactSound: '/sfx/world/container-open.ogg',
 
   },
   [InteractableType.WOODEN_CRATE]: {
@@ -504,7 +502,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 },
     tileHeight: 1,
-    interactSound: '/sfx/world/wood-break.wav',
+    interactSound: '/sfx/world/wood-break.ogg',
 
   },
   [InteractableType.METAL_CRATE]: {
@@ -529,7 +527,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 },
     tileHeight: 1,
-    interactSound: '/sfx/world/container-open.wav',
+    interactSound: '/sfx/world/container-open.ogg',
 
   },
   [InteractableType.FENCE_GATE]: {
@@ -554,7 +552,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/world/wire-cut.wav',
+    interactSound: '/sfx/world/wire-cut.ogg',
 
   },
   [InteractableType.METAL_FENCE_TL]: makeFenceDef(InteractableType.METAL_FENCE_TL, 'tl'),
@@ -581,7 +579,8 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x8b6914 },
     tileHeight: 1,
-    interactSound: '/sfx/world/door-open.wav',
+    // Reading, not opening: the page flip, not a door creak.
+    interactSound: '/sfx/ui/page.ogg',
 
   },
 };
@@ -614,7 +613,7 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
-    interactSound: '/sfx/world/wire-cut.wav',
+    interactSound: '/sfx/world/wire-cut.ogg',
 
   };
 }

@@ -107,7 +107,19 @@ interface BulletTracer {
   travelDist: number;
 }
 
-const EMPTY_SOUND = '/sfx/firearms/dry-fire.wav';
+const EMPTY_SOUND = '/sfx/firearms/dry-fire.ogg';
+
+/** A bullet stopped by a wall, tree or obstacle — not by an enemy, whose hurt voice covers that. */
+const BULLET_IMPACT_SOUND = '/sfx/firearms/impact.ogg';
+
+/** Played once per melee swing that connects with at least one enemy, over the swing itself. */
+const MELEE_HIT_SOUND = '/sfx/melee/hit-flesh.ogg';
+
+/**
+ * ± playback-rate jitter on every shot (guns, launchers, mounted guns), so automatic fire
+ * doesn't sound like one sample on loop. Small: it shifts speed with pitch.
+ */
+const GUNSHOT_PITCH_VARIATION = 0.05;
 
 export class CombatSystem {
   private input: Input;
@@ -355,6 +367,7 @@ export class CombatSystem {
     const radius = PLAYER_STATS.attackRadius * TILE_SIZE;
 
     const enemies = this.enemySystem.getEnemies();
+    let landed = false;
     for (let i = enemies.length - 1; i >= 0; i--) {
       const enemy = enemies[i];
       if (enemy.state === EnemyState.SPAWNING) continue;
@@ -362,6 +375,7 @@ export class CombatSystem {
       const dy = enemy.centerY - playerCY;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= radius) {
+        landed = true;
         if (isCrit && debugRuntime.overlayEnabled) {
           console.log(`[DEBUG] CRIT! ${damage} damage (base:${baseDamage} x${def!.metadata!._critMultiplier})`);
         }
@@ -369,6 +383,7 @@ export class CombatSystem {
         this.enemySystem.damageEnemy(i, damage, { crit: isCrit });
       }
     }
+    if (landed) this.soundSystem.play(MELEE_HIT_SOUND);
   }
 
   /**
@@ -395,7 +410,7 @@ export class CombatSystem {
     // less than the full cost, fire the last shot(s) and consume what's left.
     state.removeFromInventory(ammoType, Math.min(ammoCost, ammoCount));
 
-    this.soundSystem.play(meta._fireSound ?? null);
+    this.soundSystem.play(meta._fireSound ?? null, GUNSHOT_PITCH_VARIATION);
 
     const playerCX = player.centerX;
     const playerCY = player.centerY;
@@ -424,7 +439,7 @@ export class CombatSystem {
     tracerSkip: number,
   ) {
     breakCamouflage();
-    this.soundSystem.play(sound);
+    this.soundSystem.play(sound, GUNSHOT_PITCH_VARIATION);
     const maxRangePx = maxRangeTiles === Infinity ? UNLIMITED_RANGE_PX : maxRangeTiles * TILE_SIZE;
     this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, false, strong, tracerSkip);
   }
@@ -491,7 +506,7 @@ export class CombatSystem {
     }
 
     state.removeFromInventory(ammoType, Math.min(meta._ammoCost ?? 1, ammoCount));
-    this.soundSystem.play(meta._fireSound ?? null);
+    this.soundSystem.play(meta._fireSound ?? null, GUNSHOT_PITCH_VARIATION);
 
     const ammoDef = ITEM_REGISTRY[ammoType];
     const ammoMeta = ammoDef.metadata!;
@@ -888,6 +903,7 @@ export class CombatSystem {
     const hitIndices = new Set<number>();
 
     let dist = 0;
+    let blocked = false;
     while (dist < maxRange) {
       dist += RAY_STEP;
       const rx = startX + dirX * dist;
@@ -896,7 +912,7 @@ export class CombatSystem {
       const col = Math.floor(rx / TILE_SIZE);
       const row = Math.floor(ry / TILE_SIZE);
       if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) break;
-      if (solidGrid[row * gridWidth + col] === 1) break;
+      if (solidGrid[row * gridWidth + col] === 1) { blocked = true; break; }
 
       // A shootable container (propane tank) stops the bullet and cooks off. The blast is
       // queued rather than immediate, so it can't disturb the enemy indices collected below.
@@ -906,7 +922,7 @@ export class CombatSystem {
 
       // Dynamic obstacles — crates, chests, barrels, placed objects — stop a bullet the
       // same way a wall does; the shared impact dust spawns at the stop point below.
-      if (this.isDynamicColliderAt(rx, ry, strong)) break;
+      if (this.isDynamicColliderAt(rx, ry, strong)) { blocked = true; break; }
 
       for (let i = enemies.length - 1; i >= 0; i--) {
         if (hitIndices.has(i)) continue;
@@ -931,6 +947,7 @@ export class CombatSystem {
     }
     if (debugRuntime.overlayEnabled) this.drawDebugRay(startX, startY, endX, endY);
     this.dustSystem?.spawn(endX, endY);
+    if (blocked) this.soundSystem.playAt(BULLET_IMPACT_SOUND, endX, endY, GUNSHOT_PITCH_VARIATION);
 
     const sortedIndices = Array.from(hitIndices).sort((a, b) => b - a);
     for (const i of sortedIndices) {

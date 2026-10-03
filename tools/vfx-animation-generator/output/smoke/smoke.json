@@ -1,0 +1,27 @@
+{
+  "frames": {
+    "smoke_0": { "frame": { "x": 0, "y": 0, "w": 16, "h": 16 } },
+    "smoke_1": { "frame": { "x": 16, "y": 0, "w": 16, "h": 16 } },
+    "smoke_2": { "frame": { "x": 32, "y": 0, "w": 16, "h": 16 } },
+    "smoke_3": { "frame": { "x": 48, "y": 0, "w": 16, "h": 16 } },
+    "smoke_4": { "frame": { "x": 64, "y": 0, "w": 16, "h": 16 } },
+    "smoke_5": { "frame": { "x": 80, "y": 0, "w": 16, "h": 16 } },
+    "smoke_6": { "frame": { "x": 96, "y": 0, "w": 16, "h": 16 } },
+    "smoke_7": { "frame": { "x": 112, "y": 0, "w": 16, "h": 16 } },
+    "smoke_8": { "frame": { "x": 128, "y": 0, "w": 16, "h": 16 } },
+    "smoke_9": { "frame": { "x": 144, "y": 0, "w": 16, "h": 16 } },
+    "smoke_10": { "frame": { "x": 160, "y": 0, "w": 16, "h": 16 } },
+    "smoke_11": { "frame": { "x": 176, "y": 0, "w": 16, "h": 16 } }
+  },
+  "animations": {
+    "smoke": ["smoke_0", "smoke_1", "smoke_2", "smoke_3", "smoke_4", "smoke_5", "smoke_6", "smoke_7", "smoke_8", "smoke_9", "smoke_10", "smoke_11"]
+  },
+  "meta": {
+    "image": "16x16-smoke-sheet.png",
+    "size": { "w": 192, "h": 16 },
+    "scale": 1,
+    "fps": 8,
+    "loop": true,
+    "anchor": { "x": 8, "y": 15 }
+  }
+}

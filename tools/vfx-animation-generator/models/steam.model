@@ -1,0 +1,52 @@
+# STEAM: thin white-grey wisps rising off water or a vent, fading out at the top. World effect
+# (static object), looping. The water or vent itself belongs to the map, not this sprite.
+#
+# One emitter of small, tall puffs born at the ground in a narrow strip, rising the height of
+# the frame while they sway, widen and break up (`breakup` from mid-life), so the column is
+# dense at the bottom and ragged at the top. Translucent everywhere (steam is see-through):
+# 70 % at most, 45 % where only one wisp is in the way, 30 % on the fringe.
+
+name: steam
+description: Thin white-grey steam wisps rising and fading out.
+palette: vfx
+frame: [16, 32]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [8, 29]        # the source, on the ground
+
+render:
+  outline: false         # gas
+  bands: [0.0, 0.55]
+  edge_alpha: 0.3
+  thin_alpha: 0.45
+  thin_depth: 0.12
+
+animation:
+  frames: 12
+  fps: 10
+  loop: true
+
+materials:
+  steam: {ramp: steam, alpha: 0.7}
+
+groups:
+  steam: {k: 0.05}
+
+emitters:
+  wisps:
+    group: steam
+    seed: 4
+    count: 10
+    life: "1.4*T"
+    vars:
+      x0: [-0.2, 0.2]
+      y0: [-0.05, 0.05]
+      ph: [0, 6.283]
+      r0: [0.06, 0.08]
+    pos: ["x0*(1 - 0.4*u) + 0.08*u*sin(ph + tau*u)", "y0", "0.05 + 1.65*u"]
+    radius: ["r0*(1 + 1.4*u)*min(1, 8*u)", "r0*(1 + 1.4*u)*min(1, 8*u)", "1.6*r0*(1 + 0.8*u)*min(1, 8*u)"]
+    breakup: "smooth((u - 0.35) / 0.65)"
+    mat: steam
+    noise_freq: 1.6

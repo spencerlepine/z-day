@@ -1,0 +1,9 @@
+File: barrel-break.ogg
+
+Title:   "Barrel Break 1.wav"
+Author:  kevinkace
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/kevinkace/sounds/66769/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

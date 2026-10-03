@@ -39,11 +39,18 @@ import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
 
 const SOUNDS = {
-  explosion: '/sfx/explosives/grenade-blast.mp3',
-  glassBreak: '/sfx/explosives/molotov-shatter.wav',
-  fireCrackle: '/sfx/explosives/fire-crackle.wav',
-  throwWhoosh: '/sfx/melee/whoosh.wav',
+  explosion: '/sfx/explosives/explosion.ogg',
+  glassBreak: '/sfx/explosives/glass-shatter.ogg',
+  fireCrackle: '/sfx/explosives/fire-crackle.ogg',
+  throwWhoosh: '/sfx/melee/throw.ogg',
+  /** An IMPACT throwable (the potato) landing — on dirt or on whoever it hit. */
+  impactThud: '/sfx/items/potato-thud.ogg',
+  /** Any throwable lost in water. */
+  splash: '/sfx/world/splash-small.ogg',
 };
+
+/** ± rate jitter on the landing thud and splash, which repeat often in a potato fight. */
+const LANDING_PITCH_VARIATION = 0.1;
 
 /**
  * Fallback stats used when an item definition omits them. The real values live in
@@ -619,8 +626,9 @@ export class ThrowableSystem {
 
     // Landed in water: the throwable is lost, with no fuse, no blast and no fire. Marked
     // DONE so the update loop reaps it, and hidden immediately so it isn't drawn floating
-    // for the one frame before that. TODO-HUMAN-ADD-SFX: splash sound + ripple effect.
+    // for the one frame before that. TODO-HUMAN-ADD-ART: ripple effect.
     if (this.collisionWorld.isLiquidAt(e.x, e.y)) {
+      this.soundSystem.playAt(SOUNDS.splash, e.x, e.y, LANDING_PITCH_VARIATION);
       e.sprite.visible = false;
       e.state = ThrowableState.DONE;
       return;
@@ -632,7 +640,7 @@ export class ThrowableSystem {
       case ThrowType.IMPACT:
         // Hits on landing and is spent — the auto-aimed flight lands on the enemy's
         // center, so the impact radius only has to absorb the small landing scatter.
-        // TODO-HUMAN-ADD-SFX: potato thud on impact.
+        this.soundSystem.playAt(SOUNDS.impactThud, e.x, e.y, LANDING_PITCH_VARIATION);
         this.applyImpactDamage(e);
         e.state = ThrowableState.DONE;
         break;

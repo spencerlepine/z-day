@@ -228,16 +228,13 @@ const GEAR_SLOT_SILHOUETTES: Record<typeof EQUIPMENT_SLOTS[number], string> = {
 };
 
 /** Sound played when the active tab changes. */
-const PAGE_SCROLL_SOUND = '/sfx/ui/page-scroll.wav';
+const PAGE_SCROLL_SOUND = '/sfx/ui/page.ogg';
 
 /**
  * The map tab keeps the map's own open/close stings rather than the page-scroll click —
  * it used to be a screen of its own, and unfolding a map is a louder act than flipping
  * a page.
  */
-// TODO-HUMAN: the map tab is disabled until fully implemented, so its two sounds are parked in
-// `.dev/assets/unused-sfx/ui/` (map-open.wav, map-close.wav) rather than shipped — src/assets/sfx
-// holds only what the game references. Move them back to `/sfx/ui/` when wiring the tab up.
 
 /** Player-facing name for each stat multiplier, used by the tooltip's stat lines. */
 const MULTIPLIER_LABELS: Record<StatMultiplier, string> = {
@@ -431,13 +428,11 @@ export class InventoryOverlay {
   private actionPopup = new AnchoredTooltip('inv-action-popup');
   /** The "Sort inventory?" prompt. Owns the keyboard for as long as it is up — see `update`. */
   private confirmModal = new ConfirmModal();
-  // TODO-HUMAN-ADD-SFX: replace with real equip/unequip sounds
-  private static EQUIP_SOUND = '/sfx/items/equip-weapon.wav';
-  private static UNEQUIP_SOUND = '/sfx/items/unequip-weapon.wav';
-  private static EQUIP_ARMOR_SOUND = '/sfx/items/equip-armor.wav';
-  private static UNEQUIP_ARMOR_SOUND = '/sfx/items/unequip-armor.wav';
-  // TODO-HUMAN-ADD-SFX: replace with a real "shuffling the pack" sort sound
-  private static SORT_SOUND = '/sfx/items/cloth-rustle.wav';
+  private static EQUIP_SOUND = '/sfx/items/equip-weapon.ogg';
+  private static UNEQUIP_SOUND = '/sfx/items/unequip-weapon.ogg';
+  private static EQUIP_ARMOR_SOUND = '/sfx/items/equip-armor.ogg';
+  private static UNEQUIP_ARMOR_SOUND = '/sfx/items/unequip-armor.ogg';
+  private static SORT_SOUND = '/sfx/items/pickup.ogg';
 
   constructor(input: Input, soundSystem: SoundSystem) {
     injectSharedUIStyles();

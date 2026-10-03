@@ -1,0 +1,9 @@
+File: heavy-mg.ogg
+
+Title:   "50 cal shot.wav"
+Author:  ajhartman42295
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/ajhartman42295/sounds/668071/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

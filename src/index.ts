@@ -53,7 +53,7 @@ import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import type { StorySceneId } from './entities/world/StoryScenes';
 import { debugRuntime, ENTITY_LAYER_Z, lightingRuntime, MAX_FRAME_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z, AIM_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
-import { PLAYER_STATS } from './entities/actors/PlayerConfig';
+import { PLAYER_SOUNDS, PLAYER_STATS } from './entities/actors/PlayerConfig';
 import { ActorKind } from './entities/actors/ActorCollision';
 import { player } from './entities/actors/Player';
 import { spriteAtlas } from './systems/render/SpriteAtlas';
@@ -72,10 +72,17 @@ import { DebugHUD } from './ui/debug/DebugHUD';
 import { InteractionPromptHUD } from './ui/huds/InteractionPromptHUD';
 
 /** Menu open/close sounds for the inventory and map overlays. */
-const INVENTORY_OPEN_SOUND = '/sfx/ui/inventory-open.wav';
-const INVENTORY_CLOSE_SOUND = '/sfx/ui/inventory-close.wav';
-const MAP_OPEN_SOUND = '/sfx/ui/map-open.wav';
-const MAP_CLOSE_SOUND = '/sfx/ui/map-close.wav';
+const INVENTORY_OPEN_SOUND = '/sfx/ui/inventory-open.ogg';
+const INVENTORY_CLOSE_SOUND = '/sfx/ui/inventory-close.ogg';
+const MAP_OPEN_SOUND = '/sfx/ui/map-open.ogg';
+const MAP_CLOSE_SOUND = '/sfx/ui/map-close.ogg';
+
+/**
+ * One-shot music sting for the death screen. Played from `handleDeath` rather than as the
+ * DEATH screen's `openSound`, because the death screen is shown directly, not through a
+ * ScreenManager transition. It is music, so the music toggle silences it.
+ */
+const DEATH_STING = '/sfx/music/death-sting.ogg';
 
 /** Milliseconds between DEBUG_MODE performance reports. */
 const PERF_REPORT_INTERVAL_MS = 2000;
@@ -385,6 +392,7 @@ async function bootGame() {
   // Test hook: lets the play-test harness find a crow to walk up to and startle.
   (window as unknown as { __crowSystem: CrowSystem }).__crowSystem = crowSystem;
   const playerSystem = new PlayerSystem(animationSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
+  playerSystem.setIndoor(chunk?.indoor === true);
 
   // They all load their animation sets together — every constructor above is pure, and the
   // sets register under disjoint keys, so the only ordering that matters is that they all
@@ -842,6 +850,7 @@ async function bootGame() {
       rodentSystem.spawnForChunk(newChunk);
       crowSystem.spawnForChunk(newChunk);
       mountedWeaponSystem.spawnForChunk(newChunk);
+      playerSystem.setIndoor(newChunk.indoor === true);
       musicSystem.playMusic(newChunk.ambientMusic ?? null);
       musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
       camera.follow(
@@ -873,6 +882,8 @@ async function bootGame() {
     // Spawned before the live sprite is hidden, so the corpse takes over from the exact
     // position and facing the player died in.
     deathAnimationSystem.play(player);
+    soundSystem.play(PLAYER_SOUNDS.deathSound);
+    if (gameStore.getState().musicEnabled) soundSystem.play(DEATH_STING);
     playerSystem.setVisible(false);
     enemySystem.setPlayerDead(true);
     setGameplayHudHidden(true);
@@ -1247,6 +1258,7 @@ async function bootGame() {
               rodentSystem.spawnForChunk(newChunk);
               crowSystem.spawnForChunk(newChunk);
               mountedWeaponSystem.spawnForChunk(newChunk);
+              playerSystem.setIndoor(newChunk.indoor === true);
               musicSystem.playMusic(newChunk.ambientMusic ?? null);
               musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
               gameStore.getState().setCurrentMap(newChunk.id);

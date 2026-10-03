@@ -1,0 +1,9 @@
+File: drink.ogg
+
+Title:   "Drink / Drinking liquid"
+Author:  Breviceps
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/Breviceps/sounds/445970/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

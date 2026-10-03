@@ -1,0 +1,9 @@
+File: menu-move.ogg
+
+Title:   "click3" from UI Audio
+Author:  Kenney
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://kenney.nl/assets/ui-audio
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

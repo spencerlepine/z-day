@@ -1,0 +1,92 @@
+# GRENADE-EXPLOSION: a hand-grenade blast on the ground: flash, fireball, smoke, gone.
+# World effect, ONE-SHOT; the last frame is empty. Damage belongs to the grenade entity.
+#
+# Timeline at 12 fps (frame f = f/12 s):
+#   0     flash      one ragged emissive ball, flash ramp (flash_orange rim -> flash_white core)
+#   0-4   fireball   fire_hot blobs thrown out in a hemisphere, slowing, cooling to ember
+#   2-8   smoke      translucent soot puffs that inherit the fireball's spread, rise, swell and
+#                    break up (breakup, not an alpha fade) so they are gone by the last frame
+#   9     empty
+#
+# Everything sits on the anchor (the ground point under the grenade) so the game can place it
+# where the grenade landed. No outline: the fireball is emissive with its own ember rim; the
+# smoke is gas (edge_alpha / thin_alpha fringe).
+
+name: grenade-explosion
+description: Grenade blast - flash, fireball, smoke, dissipate.
+palette: vfx
+frame: [20, 20]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [10, 16]       # ground zero
+
+render:
+  outline: false
+  edge_alpha: 0.45
+  thin_alpha: 0.6
+  thin_depth: 0.2
+
+animation:
+  frames: 10
+  fps: 12
+  loop: false
+
+materials:
+  flash:  {ramp: flash, emissive: true}
+  hot:    {ramp: fire_hot, emissive: true}
+  flame:  {ramp: fire, emissive: true}
+  dying:  {ramp: ember, emissive: true}
+  soot:   {ramp: soot, alpha: 0.8}
+
+groups:
+  fire:  {k: 0.06}
+  smoke: {k: 0.03, join: 0.0}
+
+emitters:
+  flash:
+    group: fire
+    seed: 1
+    count: 1
+    spawn: 0
+    life: 0.07
+    pos: ["0", "0", "0.22"]
+    radius: ["0.32", "0.32", "0.28"]
+    mat: flash
+    rough: 0.12
+
+  fireball:
+    group: fire
+    seed: 2
+    count: 12
+    spawn: [0.0, 0.05]
+    life: [0.3, 0.4]
+    vars:
+      a: "i*2.4"
+      el: [0.15, 1.2]               # elevation of the throw, radians: low and wide to straight up
+      sp: [0.3, 0.45]               # how far it gets
+      r0: [0.19, 0.24]
+    pos: ["(0.1 + sp*(1 - (1 - u)**2))*cos(el)*cos(a)", "(0.1 + sp*(1 - (1 - u)**2))*cos(el)*sin(a)*0.8",
+          "0.2 + (0.1 + sp*(1 - (1 - u)**2))*sin(el) + 0.1*u"]
+    radius: "r0 * (1 - u**1.5)"
+    mat: [[0, hot], [0.35, flame], [0.7, dying]]
+    rough: 0.08
+
+  smoke:
+    group: smoke
+    seed: 3
+    count: 11
+    spawn: [0.1, 0.16]
+    life: [0.56, 0.58]
+    vars:
+      a: "i*2.4 + 1.1"
+      el: [0.2, 1.3]
+      sp: [0.22, 0.38]
+      r0: [0.13, 0.18]
+    pos: ["sp*cos(el)*cos(a)*(0.7 + 0.5*u)", "sp*cos(el)*sin(a)*(0.7 + 0.5*u)*0.8",
+          "0.2 + sp*sin(el)*(0.8 + 0.4*u) + 0.4*u"]
+    radius: "r0 * (0.8 + 0.5*u) * min(1, 5*u)"
+    breakup: "clamp((u - 0.5) / 0.5)"
+    mat: soot
+    noise_freq: 1.5

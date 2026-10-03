@@ -278,6 +278,7 @@ import { debugRuntime, MUSIC_FADE_MS } from '../constants';
 import { gameStore } from '../state/gameStore';
 import { resolveAssetPath } from '../utils/assetPath';
 import { getMusicPlaybackVolume } from '../systems/audio/MusicSystem';
+import { SOUND_CONFIG } from '../systems/audio/SoundSystem';
 import { menuKeyHint, HintSource, type KeyHint } from './MenuKeyHintHUD';
 
 export enum ScreenId {
@@ -314,7 +315,7 @@ export interface ScreenAudio {
 }
 
 const SCREEN_AUDIO: Record<ScreenId, ScreenAudio> = {
-  [ScreenId.TITLE]:     { openSound: '', closeSound: '', backgroundTrack: '/sfx/ambient/music/indoor-warehouse.mp3' },
+  [ScreenId.TITLE]:     { openSound: '', closeSound: '', backgroundTrack: '/sfx/music/title.ogg' },
   [ScreenId.LOAD_GAME]: { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.GUIDE]:     { openSound: '', closeSound: '', backgroundTrack: '' },
   [ScreenId.CREDITS]:   { openSound: '', closeSound: '', backgroundTrack: '' },
@@ -531,10 +532,14 @@ export class ScreenManager {
     if (path) this.playSfx(path);
   }
 
-  private playSfx(path: string) {
+  /**
+   * Plays a UI one-shot at the SFX mix level. Public for the menus (`MenuNavigation`), which run
+   * on the title screen before the game's SoundSystem exists — this cache lives for the page.
+   */
+  playSfx(path: string) {
     let howl = this.soundCache.get(path);
     if (!howl) {
-      howl = new Howl({ src: [resolveAssetPath(path)] });
+      howl = new Howl({ src: [resolveAssetPath(path)], volume: SOUND_CONFIG.masterVolume });
       this.soundCache.set(path, howl);
     }
     howl.play();

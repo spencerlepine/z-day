@@ -1,0 +1,70 @@
+# Shared game palette: 1990s post-apocalyptic survival horror.
+# Muted earth tones, rust, olive drab, faded fabrics, worn blacks.
+#
+# Every ramp is [shadow, base, highlight]. Models pick ramps by name:
+#   materials:
+#     coat: {ramp: fawn}
+# Add new ramps here (not inline in a model) so every character shares colours.
+
+outline: [26, 19, 16]          # thick outline + darkest inner lines (warm near-black)
+
+ramps:
+  # --- animals
+  worn_black:     [[34, 27, 24],   [52, 43, 38],    [78, 66, 56]]
+  fawn:           [[120, 76, 40],  [164, 108, 56],  [196, 144, 84]]
+  fawn_dark:      [[74, 49, 30],   [101, 68, 41],   [128, 89, 55]]
+  cream:          [[136, 110, 80], [170, 142, 104], [196, 170, 128]]
+  crow_black:     [[36, 34, 42],   [54, 52, 62],    [76, 80, 94]]     # glossy plumage, faint blue-grey sheen
+  crow_beak:      [[62, 54, 48],   [98, 88, 76],    [136, 124, 106]]   # a warmer, lighter dark so the beak reads against the head
+
+  # --- skin
+  skin_light:     [[150, 104, 82], [190, 140, 110], [214, 170, 138]]
+  skin_tan:       [[118, 78, 56],  [156, 108, 78],  [186, 138, 102]]
+  skin_dark:      [[72, 46, 34],   [102, 68, 50],   [132, 94, 70]]
+  zombie_skin:    [[78, 92, 72],   [106, 122, 94],  [136, 150, 114]]
+  zombie_pale:    [[104, 108, 92], [138, 142, 120], [168, 170, 146]]
+  hair_black:     [[28, 24, 24],   [44, 38, 36],    [64, 56, 52]]
+  hair_brown:     [[56, 38, 28],   [82, 58, 40],    [108, 80, 56]]
+
+  # --- 1990s military / clothing
+  olive_drab:     [[52, 56, 36],   [78, 84, 52],    [106, 112, 72]]
+  desert_tan:     [[118, 98, 66],  [156, 132, 90],  [186, 164, 118]]
+  woodland_green: [[44, 58, 40],   [62, 80, 54],    [86, 104, 70]]
+  fatigue_green:  [[56, 70, 46],   [82, 98, 64],    [110, 126, 84]]    # faded field trousers: greener and lighter than olive_drab, so vest and legs part
+  woodland_brown: [[64, 48, 36],   [90, 68, 50],    [116, 90, 66]]
+  khaki:          [[100, 92, 66],  [134, 124, 90],  [162, 152, 114]]
+  denim:          [[52, 62, 78],   [74, 88, 106],   [102, 116, 132]]
+  lab_coat:       [[112, 112, 104],[150, 150, 140], [182, 180, 166]]
+  scrubs:         [[50, 74, 72],   [72, 100, 96],   [98, 128, 120]]
+  leather:        [[62, 40, 28],   [90, 60, 40],    [118, 84, 58]]
+  coyote_tan:     [[112, 96, 70],  [148, 129, 95],  [176, 158, 120]]   # modern-issue nylon gear
+  coyote_webbing: [[58, 48, 36],   [80, 67, 50],    [102, 88, 66]]     # straps, handles, trim
+  tactical_black: [[30, 32, 36],   [46, 49, 54],    [70, 74, 80]]      # black nylon gear: cooler than worn_black, so a vest parts from leather boots
+  olive_webbing:  [[38, 41, 27],   [56, 60, 38],    [76, 80, 52]]      # olive_drab's straps, pouch seams: one step under it
+
+  # --- greybox mannequin (the untextured template character; swap these out for real gear)
+  dummy_pale:     [[158, 152, 138],[206, 200, 184], [232, 227, 212]]
+  dummy_grey:     [[104, 102, 96], [140, 138, 128], [170, 167, 154]]
+
+  # --- materials / environment
+  gunmetal:       [[40, 44, 48],   [62, 68, 74],    [92, 100, 106]]
+  steel:          [[74, 80, 86],   [108, 114, 120], [146, 152, 156]]
+  rust:           [[92, 44, 28],   [128, 64, 38],   [158, 92, 56]]
+  concrete:       [[70, 72, 72],   [98, 100, 98],   [126, 128, 124]]
+  brass:          [[84, 64, 32],   [124, 96, 46],   [162, 130, 66]]     # cartridge brass: tarnished, the one warm metal (ammo belts)
+
+  # --- horror
+  blood:          [[64, 16, 18],   [100, 26, 26],   [132, 42, 38]]
+  ooze:           [[48, 36, 58],   [74, 52, 84],    [104, 76, 110]]
+  slime:          [[54, 72, 38],   [82, 104, 50],   [118, 138, 66]]
+
+singles:
+  eye_amber:  [164, 112, 48]
+  eye_white:  [196, 192, 176]
+  eye_glow:   [196, 212, 120]
+  nose:       [20, 15, 13]
+  mouth:      [96, 30, 30]
+  teeth:      [200, 194, 172]
+  shine:      [170, 176, 178]
+  flash_white:  [238, 232, 208]   # muzzle flash core: warm, not pure white
+  flash_orange: [226, 138, 48]    # muzzle flash rim

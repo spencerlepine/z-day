@@ -262,6 +262,10 @@ reorder or remove entries once maps place them: that changes gids. Allocated gid
 | `shrubs` | 5601 | |
 | `boulders` | 5901 | not `rocks`: the ground tileset of that name exists |
 | `logs` | 6201 | |
+| `ground-cover` | 6501 | walk-through (no collider); the generator puts it on `ground-decor` |
+| `swamp-trees` | 6801 | swamp dead trees (medium 1x3, large 2x4) |
+| `industrial-props` | 7101 | man-made industrial props (shipping containers 3x2 / 2x3); placed by the map generator's `CONFIG.props` pass |
+| `street-props` | 7401 | man-made street props (lamp posts, trash cans, wheelie bins, ...); placed by `CONFIG.props` |
 
 The game auto-discovers any object sheet JSON in `src/assets/sprites/tiles/objects/static/`, so
 building a sheet is all the game needs to know about it. A map chunk only loads a sheet it lists

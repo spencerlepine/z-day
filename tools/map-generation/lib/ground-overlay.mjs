@@ -54,9 +54,10 @@ function paintMaterialPatches(materials, width, height, interior, desert, patche
  *
  * Width comes from CONFIG.paths.width. A width of 1 is allowed but cannot be
  * ragged on both banks — see the note on that config field. A dirt path stops at a
- * desert's edge (`desert`), as if the sand had drifted over it.
+ * desert's edge (`desert`), as if the sand had drifted over it. Every cell painted is marked in
+ * `brushed` (the plan's `path`).
  */
-function paintPath(materials, width, height, interior, desert, material, pathWidth, startX, startY, endX, endY) {
+function paintPath(materials, width, height, interior, desert, material, pathWidth, startX, startY, endX, endY, brushed) {
   const { curveStrength, curveSegments } = CONFIG.paths;
 
   const midX = (startX + endX) / 2 + randFloat(-curveStrength * width * 0.5, curveStrength * width * 0.5);
@@ -97,6 +98,7 @@ function paintPath(materials, width, height, interior, desert, material, pathWid
           if (!interior.mask[pi]) continue;
           if (material === Material.DIRT && desert[pi]) continue;
           materials[pi] = material;
+          brushed[pi] = 1;
         }
       }
     }
@@ -772,7 +774,7 @@ export function generateGroundOverlay(overlayLayer, width, height, interior, bio
     const sy = mcy + randInt(-spanY, spanY);
     const ex = mcx + randInt(-spanX, spanX);
     const ey = mcy + randInt(-spanY, spanY);
-    paintPath(materials, width, height, interior, plan.desert, material, pathWidth, sx, sy, ex, ey);
+    paintPath(materials, width, height, interior, plan.desert, material, pathWidth, sx, sy, ex, ey, plan.path);
   }
 
   for (let i = 0; i < materials.length; i++) {

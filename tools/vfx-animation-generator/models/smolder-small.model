@@ -1,0 +1,91 @@
+# SMOLDER-SMALL: a low smouldering fire on the ground: glowing coals in a little heap of
+# charred debris, a few short flames licking up off them, and a short soot wisp. World effect
+# (static object), looping.
+#
+#   char     static parts: three burnt lumps the fire sits in (lit, opaque)
+#   coals    long-lived emissive blobs low in the heap that pulse between ember and fire
+#   flames   short-lived emissive tongues: born hot at the base, rising, stretching and
+#            shrinking, cooling fire_hot -> fire -> ember as they go. One k-blended group, so
+#            neighbours merge into licking tongues rather than reading as separate balls.
+#   smoke    a translucent soot puff that leaves the flame tips and breaks up
+#
+# Fire is the light source, so it is opaque and emissive; only the smoke is see-through.
+
+name: smolder-small
+description: Low smouldering fire with embers, small flames and a short smoke wisp.
+palette: vfx
+frame: [16, 16]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [8, 14]        # the middle of the heap, on the ground
+
+render:
+  outline: false
+  edge_alpha: 0.5
+  thin_alpha: 0.5
+  thin_depth: 0.12
+
+animation:
+  frames: 8
+  fps: 10
+  loop: true
+
+materials:
+  char:   {ramp: char}
+  coal:   {ramp: ember, emissive: true}
+  hot:    {ramp: fire_hot, emissive: true}
+  flame:  {ramp: fire, emissive: true}
+  dying:  {ramp: ember, emissive: true}
+  soot:   {ramp: soot, alpha: 0.7}
+
+groups:
+  heap:  {k: 0.02}
+  fire:  {k: 0.06, join: 0.0}
+  smoke: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: lump_a, group: heap, mat: char, ellipsoid: {c: [-0.2, 0.03, 0.04], r: [0.17, 0.12, 0.07]}}
+  - {name: lump_b, group: heap, mat: char, ellipsoid: {c: [0.18, -0.04, 0.04], r: [0.16, 0.12, 0.07]}, rot: [0, 20, 0]}
+  - {name: lump_c, group: heap, mat: char, ellipsoid: {c: [0.0, 0.12, 0.05], r: [0.19, 0.09, 0.07]}, rot: [0, -15, 0]}
+
+emitters:
+  coals:
+    group: heap
+    seed: 21
+    count: 6
+    life: "T"
+    vars:
+      x0: [-0.26, 0.26]
+      y0: [-0.1, 0.1]
+    pos: ["x0", "y0", "0.1"]
+    radius: ["0.07", "0.06", "0.04"]
+    mat: [[0, coal], [0.5, flame]]
+
+  flames:
+    group: fire
+    seed: 7
+    count: 9
+    life: [0.5, 0.75]
+    vars:
+      x0: [-0.24, 0.24]
+      y0: [-0.07, 0.07]
+      r0: [0.08, 0.11]
+      sway: [-0.06, 0.06]
+    pos: ["x0*(1 - 0.4*u) + sway*sin(pi*u)", "y0", "0.08 + 0.4*u"]
+    radius: ["r0*(1 - u)**0.7*min(1, 6*u)", "r0*(1 - u)**0.7*min(1, 6*u)", "1.6*r0*(1 - u)**0.6*min(1, 6*u)"]
+    mat: [[0, hot], [0.3, flame], [0.75, dying]]
+
+  smoke:
+    group: smoke
+    seed: 9
+    count: 2
+    life: "T"
+    vars:
+      x0: [-0.08, 0.08]
+    pos: ["x0 + 0.08*u", "0", "0.42 + 0.32*u"]
+    radius: "0.13 * min(1, 4*u) * (1 - 0.4*u)"
+    breakup: "smooth((u - 0.35) / 0.65)"
+    mat: soot
+    noise_freq: 1.5

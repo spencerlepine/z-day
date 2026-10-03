@@ -39,12 +39,16 @@ import { idx, inBounds } from './grid.mjs';
  * floor per cell (1 forces it, -1 forbids it — the area type's `ground.floor` inside the ring); both
  * are read only by `generateGroundUnderlay`. `patches` and `paths` are the chunk's area type's
  * (`ground.patches`, else `groundOverlay.patches`; `ground.paths`), read by `generateGroundOverlay`.
+ * `floorChoices` is the region's structure-floor table (`regionGround[region].floors`), null for the
+ * default `structureGround` one. `path` marks every cell a painted path was brushed over (set by
+ * `generateGroundOverlay`, whatever later clipped it) — what the props' `PropAnchor.PATH` stands beside.
  */
 export function createGroundPlan(width, height, ground = null) {
   const count = width * height;
   return {
     patches: ground?.patches ?? CONFIG.groundOverlay.patches,
     paths: ground?.paths ?? null,
+    floorChoices: ground?.floors ?? null,
     forestFloor: new Int8Array(count),
     floor: new Array(count).fill(null),
     blocked: new Uint8Array(count),
@@ -52,19 +56,22 @@ export function createGroundPlan(width, height, ground = null) {
     wearable: new Uint8Array(count),
     desert: new Uint8Array(count),
     borderFloor: new Uint8Array(count),
+    path: new Uint8Array(count),
   };
 }
 
 /**
  * A structure's floor material: the one already planned within `apron` of `bounds` if any, else a
- * weighted roll — and gravel outright in a desert, whose only overlay material it is. The roll is
- * made either way, so a desert moving does not shift the `rng()` stream under every later chunk.
+ * weighted roll (from the region's `floorChoices` if it has them) — and gravel outright in a desert,
+ * whose only overlay material it is. The roll is made either way, so a desert moving does not shift
+ * the `rng()` stream under every later chunk.
  */
 export function rollFloorMaterial(plan, width, height, bounds, apron) {
   const { floorMaterials, floorWeights } = CONFIG.structureGround;
+  const { materials, weights } = plan.floorChoices ?? { materials: floorMaterials, weights: floorWeights };
   const adopted = adoptFloorMaterial(plan, width, height, bounds, apron);
   if (adopted !== null) return adopted;
-  const rolled = weightedPick(floorMaterials, floorWeights);
+  const rolled = weightedPick(materials, weights)
   const cx = Math.max(0, Math.min(width - 1, Math.round((bounds.minX + bounds.maxX) / 2)));
   const cy = Math.max(0, Math.min(height - 1, Math.round((bounds.minY + bounds.maxY) / 2)));
   return plan.desert[idx(cx, cy, width)] ? Material.GRAVEL : rolled;

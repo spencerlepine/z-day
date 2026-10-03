@@ -50,6 +50,8 @@ export interface MountedWeaponDef {
   /** Rounds pass through trees and fences (`strongBulletCanPenetrate`), like rifle ammo. */
   strongBullet: boolean;
   fireSound: string;
+  /** Played once as the player takes the gun — the charging handle racked. */
+  mountSound: string;
   /**
    * Pixels from the axis, along the aim, where rounds and tracers start (about the drawn muzzle).
    * Measured on the ground plane, not up at the barrel: hits are tested against enemies' ground
@@ -105,8 +107,8 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
     impactRadiusTiles: 0.3,
     spreadRadians: 0.05,
     strongBullet: true,
-    // TODO-HUMAN-ADD-SFX: the M4A4 report is a stand-in for the .50 cal.
-    fireSound: '/sfx/firearms/m4a4.wav',
+    fireSound: '/sfx/firearms/heavy-mg.ogg',
+    mountSound: '/sfx/firearms/mount.ogg',
     muzzleLength: 16,
     tracerSkipPx: 16,
     mountRangeTiles: 1.5,

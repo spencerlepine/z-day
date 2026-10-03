@@ -1,0 +1,9 @@
+File: death.ogg
+
+Title:   "Decayed Zombie Death 1"
+Author:  scorpion67890
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/scorpion67890/sounds/851773/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

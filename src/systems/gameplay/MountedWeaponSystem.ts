@@ -113,7 +113,7 @@ const MOUNT_OUTLINE_COLOR = 0xffffff;
 const MOUNT_OUTLINE_DEPTH_BIAS = -0.25;
 
 /** Played on a trigger press while overheated, and once when the gun locks out. */
-const DRY_FIRE_SOUND = '/sfx/firearms/dry-fire.wav';
+const DRY_FIRE_SOUND = '/sfx/firearms/dry-fire.ogg';
 
 /**
  * One way a gun can point: the sheet row it shows, whether that row is drawn mirrored (the left
@@ -477,6 +477,7 @@ export class MountedWeaponSystem {
   private mount(gun: MountedGun) {
     this.mounted = gun;
     this.syncColliders();
+    this.soundSystem.play(gun.def.mountSound);
     // Feet on the axis: the player sprite's frame anchor lands exactly on the gun's.
     player.setPosition(
       gun.axisX - PLAYER_FRAME_ANCHOR.x + PLAYER_STATS.hitboxOffsetX,

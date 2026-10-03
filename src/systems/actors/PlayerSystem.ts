@@ -56,6 +56,7 @@ import {
     PLAYER_STATS,
     PLAYER_WALK_GAIT,
     PLAYER_WALK_SOUND,
+    PLAYER_WALK_PITCH_VARIATION,
     PLAYER_WALK_SOUND_INTERVAL,
 } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
@@ -122,6 +123,8 @@ export class PlayerSystem {
   private enemySystem: EnemySystem | null = null;
   private dustSystem: DustSystem | null = null;
   private walkSoundTimer = 0;
+  /** Whether the current map is an interior — picks the footstep. Set on every map load. */
+  private indoor = false;
   /**
    * Roll state. `rolling` gates the whole feature; the direction vector and remaining
    * distance are captured at roll start so movement input can't steer mid-roll.
@@ -215,6 +218,11 @@ export class PlayerSystem {
   /** Routes the player's affliction ticks through `damagePlayer`, the one damage choke point. */
   setEnemySystem(system: EnemySystem) {
     this.enemySystem = system;
+  }
+
+  /** Called from each chunk-load site in index.ts, so the footsteps match the map's floor. */
+  setIndoor(indoor: boolean) {
+    this.indoor = indoor;
   }
 
   /** Optional — used only to kick up a dust puff where a roll starts. */
@@ -548,7 +556,8 @@ export class PlayerSystem {
       this.walkSoundTimer -= dt;
       if (this.walkSoundTimer <= 0) {
         this.walkSoundTimer = PLAYER_WALK_SOUND_INTERVAL;
-        this.soundSystem.playAt(PLAYER_WALK_SOUND, player.x, player.y);
+        const step = this.indoor ? PLAYER_WALK_SOUND.indoor : PLAYER_WALK_SOUND.outdoor;
+        this.soundSystem.playAt(step, player.x, player.y, PLAYER_WALK_PITCH_VARIATION);
       }
     } else {
       this.walkSoundTimer = 0;

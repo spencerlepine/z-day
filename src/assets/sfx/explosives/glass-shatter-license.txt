@@ -1,0 +1,17 @@
+File: glass-shatter.ogg
+
+A mix of the following recordings.
+
+Title:   "Glass Break 1.wav"
+Author:  mccormick_iain
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/mccormick_iain/sounds/371094/
+
+Title:   "Short-Fireball-Woosh.flac"
+Author:  wjl
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/wjl/sounds/267887/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted, layered) and converted to Ogg Vorbis, 44.1 kHz.

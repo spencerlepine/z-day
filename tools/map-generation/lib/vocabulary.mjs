@@ -81,7 +81,18 @@ export const Footing = {
   FULL_GRASS: 'full_grass',
   /** The dirt sheet's CENTER tile: dirt on every side, no ragged edge. */
   FULL_DIRT: 'full_dirt',
-  /** Gravel, water, sand, any edge piece — nothing stands here. */
+  /**
+   * Open water (any water gid, edge pieces and skins included). Only `ObjectRole.FLOATING` objects
+   * stand here; it is also told apart from `NONE` so `ObjectRole.SHORE` flora can find the water
+   * beside its foot.
+   */
+  WATER: 'water',
+  /**
+   * The full CENTER tile of a hard, man-made floor (`PAVED_MATERIALS`: gravel, sidewalk, dirt road,
+   * concrete, metal grate). No biome kind takes it — it is what `CONFIG.props` stand on.
+   */
+  PAVED: 'paved',
+  /** Sand, any non-water edge piece — nothing stands here. */
   NONE: 'none',
 };
 
@@ -98,6 +109,26 @@ export const ObjectRole = {
   DEAD: 'dead',
   /** Bushes, rocks and logs — open-ground scatter. */
   SCATTER: 'scatter',
+  /**
+   * Water-edge flora — cattails, reeds: walk-through like `GROUND_COVER` (on `ground-decor`, no
+   * collider), and only where a footprint cell has open water (`Footing.WATER`) among its eight
+   * neighbours. Its own grid and chance, so a shore's reed bed is tuned apart from the grass, and
+   * before `GROUND_COVER` so the reeds win the bank.
+   */
+  SHORE: 'shore',
+  /**
+   * Floating flora — lily pads: walk-through like `GROUND_COVER` (on `ground-decor`, no collider),
+   * but ON the water instead of off it — a kind of this role must take only `Footing.WATER`, and
+   * every cell needs water on all eight sides, so it floats in open water, never on a ragged edge
+   * piece. The water under it stays solid; the pad is paint.
+   */
+  FLOATING: 'floating',
+  /**
+   * Walk-through filler — tall grass, ferns: objects with no collider at all. They go on
+   * `ground-decor` (under every entity) instead of `objects`, so they block nothing and need no
+   * walkable ring. Last, so they only fill the ground every other role left.
+   */
+  GROUND_COVER: 'ground_cover',
 };
 
 /** The family an object belongs to: a tree species, or a kind of scatter. Region specs weight these. */
@@ -107,9 +138,35 @@ export const Flora = {
   OAK: 'oak',
   PRUNUS: 'prunus',
   STUMP: 'stump',
+  /** A dead swamp tree hung with grey-green moss (dark or bleached trunk) — the swamp's own dead tree. */
+  SWAMP_TREE: 'swamp-tree',
   BUSH: 'bush',
+  /** A dead, brown bush — leafless twigs; decay in the swamp and the town edges. */
+  DEAD_BUSH: 'dead-bush',
+  /** A thorny bramble tangle. */
+  BRAMBLE: 'bramble',
   ROCK: 'rock',
+  /** A rock capped with olive forest moss — the woods. */
+  MOSSY_ROCK: 'mossy-rock',
+  /** A dark rock under wet grey-green moss — the swamp. */
+  SWAMP_ROCK: 'swamp-rock',
   LOG: 'log',
+  /** Green tall grass and fern clumps — forest floor filler (`ObjectRole.GROUND_COVER`). */
+  TALL_GRASS: 'tall-grass',
+  FERN: 'fern',
+  /** Faded straw-brown tall grass — the town edges and the swamp. */
+  DRY_GRASS: 'dry-grass',
+  /** A 1×1 cluster of brown or buff mushrooms — forest-floor clutter (`ObjectRole.GROUND_COVER`). */
+  MUSHROOM: 'mushroom',
+  /** The sickly dull-yellow swamp mushroom cluster. */
+  SWAMP_MUSHROOM: 'swamp-mushroom',
+  /** Cattails and reeds — `ObjectRole.SHORE` flora on the land cells beside a lake, river or swamp water. */
+  CATTAIL: 'cattail',
+  REED: 'reed',
+  /** Dead, straw-brown cattails and reeds — the swamp's and the town's water edges. */
+  DRY_REED: 'dry-reed',
+  /** Lily pads, single and clustered, some in bloom — `ObjectRole.FLOATING` flora on open water. */
+  LILY_PAD: 'lily-pad',
 };
 
 /** A tree's size class (the sheet names' `small|medium|large`). Fixed cells per class, every species. */
@@ -206,5 +263,24 @@ export const ContainerSite = {
   /** Open ground beside a forest opening's trail, inside the playable area. */
   TRAIL: 'trail',
   /** Open ground anywhere, with clear ground all round — the small allowance a chunk gets regardless. */
+  OPEN: 'open',
+};
+
+/**
+ * Where a man-made prop (`CONFIG.props`) is put — each one an existing structure record or ground
+ * fact, turned into candidate cells with a `normal` pointing away from what the prop stands against.
+ * A wall anchor puts the prop's footprint FLUSH against that wall (every footprint cell on the wall
+ * side touches it); an open anchor wants clear ground all round. See `lib/props.mjs`.
+ */
+export const PropAnchor = {
+  /** Outside a building (`placeBuildings`), against its east or west wall, from its second row down. */
+  BUILDING_SIDE: 'building_side',
+  /** Outside a building, against its south wall, off the door's approach. Never the north wall. */
+  BUILDING_SOUTH: 'building_south',
+  /** Inside a walled compound's courtyard (`placeWallCompounds`), against the wall, off its gates. */
+  COMPOUND: 'compound',
+  /** Beside a painted path or a forest trail, never on it, with clear ground all round. */
+  PATH: 'path',
+  /** Open ground anywhere inside the ring, with clear ground all round. */
   OPEN: 'open',
 };

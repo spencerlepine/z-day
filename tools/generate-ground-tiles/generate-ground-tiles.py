@@ -29,6 +29,13 @@ Usage:
     python3 generate-ground-tiles.py                     build every sheet (writes into OUTPUT_DIR)
     python3 generate-ground-tiles.py --redraw-variants   redraw every variants/*.png from VARIANTS first
     python3 generate-ground-tiles.py --redraw-variants sand grass   ...only those terrains
+    python3 generate-ground-tiles.py --out mud           stage a new terrain in output/ (see below)
+
+A terrain in REPLACEMENTS that has no tilesets.json entry yet is NOT IMPORTED: a normal run skips
+it, so no unreferenced PNG lands in src/assets (assetUsage.test.ts would fail). `--out` builds such
+terrains (all of them, or only those named) into STAGING_DIR instead — sheet, variant strips and an
+`<name>-animations.json` with sheet-local tile indices — and leaves variants/ and tilesets.json
+untouched. Importing = register the sheet in tilesets.json, move the strips into variants/, rerun.
 """
 
 import json
@@ -44,6 +51,7 @@ HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "template-grayscale-16x16.png"
 VARIANTS_DIR = HERE / "variants"
 OUTPUT_DIR = HERE.parent.parent / "src/assets/sprites/tiles/ground"
+STAGING_DIR = HERE / "output"
 
 # The flat gray in the template that becomes the terrain color.
 SOURCE_COLOR = "#96a2b3"
@@ -67,6 +75,13 @@ REPLACEMENTS = {
     "gravel": "#7e7b79",
     "grass": "#445e4e",
     "forest-floor": "#4a4530",
+    "metal-grate": "#575e63",
+    "concrete-floor": "#6e6a64",
+    "bog": "#3b3828",
+    "swamp-water": "#3b4334",
+    "dead-grass": "#554e38",
+    "sidewalk": "#888b8a",
+    "dirt-road": "#5a5246",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -98,6 +113,13 @@ VARIANT_COUNT = 4
 #             `shadow` row beneath
 #   hashed  — the old forest-floor detail pass: a stamp wherever a pixel hash of the SHEET
 #             position falls under `chance`; kept so forest-floor variant #1 is its original art
+#   seam    — a straight 1-px line in `color` across the tile (`axis` "h" or "v"), at a random
+#             row/column in `at`; optional `light` draws a highlight line just below/right of it
+#   lattice — a regular grid of `stamp` in `color`, every `spacing` (sx, sy) px from `offset`
+#             (ox, oy); optional `chance` keeps only that fraction (grate holes, bolt rows)
+#   crack   — `count` jagged 1-px hairlines in `color`: a walk of `length` (min, max) steps that
+#             wanders ±1 px off a random 8-way heading, forking `branches` (min, max) shorter
+#             side-walks of `branch_length` off a random point of the trunk
 #   ripples — (animated) `count` short horizontal dashes in `color`, swaying `drift` pixels per
 #             frame along their row and back again (0, 1, 2, 1 for four frames) — a triangle wave,
 #             so the loop has no jump where the last frame meets the first
@@ -118,6 +140,198 @@ SPRIG = [(0, 0), (0, -1), (1, -2)]
 CROSS = [(0, 0), (1, 0), (0, 1)]
 
 VARIANTS = {
+    # The plain centre is the flat bar/plate colour; the grate's holes live in the variants. The
+    # holes are a 4-px lattice (2x2 hole, 2-px bar), which divides 16, so neighbouring grate
+    # variants line up into one continuous grid.
+    "metal-grate": [
+        # 1 — clean grate: dark 2x2 holes, a deeper far lip, a lit bar edge beneath each
+        [
+            {"op": "lattice", "color": ("shade", 0.42), "stamp": DASH_H, "spacing": (4, 4), "offset": (1, 1)},
+            {"op": "lattice", "color": ("shade", 0.56), "stamp": DASH_H, "spacing": (4, 4), "offset": (1, 2)},
+            {"op": "lattice", "color": ("shade", 1.16), "stamp": DASH_H, "spacing": (4, 4), "offset": (1, 3)},
+        ],
+        # 2 — rusted grate: rust bloom on the bars, a few holes rusted shut
+        [
+            {"op": "blotch", "color": ("mix", "#6e4a33", 0.7), "count": 2, "radius": (3, 4)},
+            {"op": "lattice", "color": ("mix", "#5a3c2a", 0.5), "stamp": [(0, 0), (1, 0), (0, 1), (1, 1)],
+             "spacing": (4, 4), "offset": (1, 1), "chance": 0.2},
+            {"op": "lattice", "color": ("shade", 0.42), "stamp": DASH_H, "spacing": (4, 4), "offset": (1, 1)},
+            {"op": "lattice", "color": ("shade", 0.56), "stamp": DASH_H, "spacing": (4, 4), "offset": (1, 2)},
+        ],
+        # 3 — grime: the grate with a patch of dark sludge pooled over it
+        [
+            {"op": "lattice", "color": ("shade", 0.42), "stamp": DASH_H, "spacing": (4, 4), "offset": (1, 1)},
+            {"op": "lattice", "color": ("shade", 0.56), "stamp": DASH_H, "spacing": (4, 4), "offset": (1, 2)},
+            {"op": "blotch", "color": ("mix", "#3a3d2c", 0.7), "count": 1, "radius": (3, 4)},
+            {"op": "blotch", "color": ("mix", "#4a4d36", 0.6), "count": 1, "radius": (1, 2)},
+        ],
+        # 4 — welded plate: a solid panel, one weld seam, bolt rows top and bottom
+        [
+            {"op": "seam", "color": ("shade", 0.70), "light": ("shade", 1.10), "axis": "h", "at": (7, 8)},
+            {"op": "lattice", "color": ("shade", 1.28), "stamp": DOT, "spacing": (4, 16), "offset": (2, 2)},
+            {"op": "lattice", "color": ("shade", 0.58), "stamp": DOT, "spacing": (4, 16), "offset": (2, 3)},
+            {"op": "lattice", "color": ("shade", 1.28), "stamp": DOT, "spacing": (4, 16), "offset": (2, 12)},
+            {"op": "lattice", "color": ("shade", 0.58), "stamp": DOT, "spacing": (4, 16), "offset": (2, 13)},
+            {"op": "specks", "color": ("mix", "#6e4a33", 0.4), "count": 2, "stamps": [DOT, DASH_H]},
+        ],
+    ],
+    "concrete-floor": [
+        # 1 — a long branching hairline crack
+        [
+            {"op": "specks", "color": ("shade", 0.92), "count": 4, "stamps": [DOT]},
+            {"op": "crack", "color": ("shade", 0.72), "count": 1, "length": (12, 14),
+             "branches": (2, 3), "branch_length": (2, 4)},
+        ],
+        # 2 — a shorter crack, forked once, in a faint grimy patch
+        [
+            {"op": "blotch", "color": ("shade", 0.94), "count": 1, "radius": (3, 4)},
+            {"op": "crack", "color": ("shade", 0.74), "count": 1, "length": (8, 10),
+             "branches": (1, 2), "branch_length": (3, 4)},
+            {"op": "specks", "color": ("shade", 1.07), "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — an oil / grime stain
+        [
+            {"op": "blotch", "color": ("mix", "#3e3a36", 0.30), "count": 1, "radius": (4, 5)},
+            {"op": "blotch", "color": ("mix", "#3e3a36", 0.50), "count": 1, "radius": (2, 2)},
+            {"op": "specks", "color": ("shade", 0.88), "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — chipped spalls and loose debris
+        [
+            {"op": "specks", "color": ("shade", 0.80), "count": 3, "stamps": [CROSS, [(0, 0), (1, 0), (1, 1)], DASH_H]},
+            {"op": "specks", "color": ("shade", 0.86), "count": 5, "stamps": [DOT]},
+            {"op": "specks", "color": ("shade", 1.09), "count": 4, "stamps": [DOT]},
+        ],
+    ],
+    "bog": [
+        # 1 — wet sheen: dark standing puddles with a pale glint
+        [
+            {"op": "blotch", "color": ("mix", "#343f34", 0.6), "count": 2, "radius": (1, 3)},
+            {"op": "specks", "color": ("mix", "#6a7468", 0.35), "count": 2, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": ("shade", 0.86), "count": 3, "stamps": [DOT]},
+        ],
+        # 2 — moss specks: greener flecks and tufts in the muck
+        [
+            {"op": "blotch", "color": ("mix", "#4a5232", 0.35), "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": ("mix", "#56603a", 0.55), "count": 5, "stamps": [DOT, DASH_H, CROSS]},
+            {"op": "specks", "color": ("shade", 0.85), "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — rotting reed bits: broken ochre stalks lying in the mud
+        [
+            {"op": "specks", "color": ("mix", "#6b5f3a", 0.45), "count": 4, "stamps": [DIAG, ANTI, DASH_H, DASH_V]},
+            {"op": "specks", "color": ("shade", 0.80), "count": 3, "stamps": [DIAG, DOT]},
+        ],
+        # 4 — ANIMATED: a bubbling spot, bubbles swelling and popping in a dark wet patch
+        {"frames": 4, "ops": [
+            {"op": "blotch", "color": ("shade", 0.82), "count": 1, "radius": (2, 3)},
+            {"op": "twinkle", "count": 3, "levels": [None, ("mix", "#6e7460", 0.45), ("mix", "#82866e", 0.6), ("mix", "#6e7460", 0.3)],
+             "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": ("shade", 0.88), "count": 2, "stamps": [DOT]},
+        ]},
+    ],
+    "swamp-water": [
+        # 1 — subtle: faint static scum streaks
+        [
+            {"op": "specks", "color": ("mix", "#5a6440", 0.35), "count": 4, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)]]},
+            {"op": "specks", "color": ("shade", 0.90), "count": 3, "stamps": [DASH_H]},
+        ],
+        # 2 — algae / lily scum: a raft of greener scum with dark gaps
+        [
+            {"op": "blotch", "color": ("mix", "#566238", 0.45), "count": 2, "radius": (2, 3)},
+            {"op": "specks", "color": ("mix", "#6a7444", 0.45), "count": 3, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": ("shade", 0.86), "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — ANIMATED: scum streaks drifting slowly over the murk
+        {"frames": 4, "ops": [
+            {"op": "ripples", "color": ("mix", "#5e6842", 0.4), "count": 3, "length": (2, 4), "drift": 1},
+            {"op": "ripples", "color": ("shade", 0.88), "count": 2, "length": (2, 3), "drift": -1},
+        ]},
+        # 4 — ANIMATED: marsh-gas bubbles rising and popping in turn
+        {"frames": 4, "ops": [
+            {"op": "blotch", "color": ("shade", 0.92), "count": 1, "radius": (2, 4)},
+            {"op": "twinkle", "count": 4, "levels": [None, ("mix", "#6e7460", 0.45), ("mix", "#82866e", 0.6), ("mix", "#6e7460", 0.3)],
+             "stamps": [DOT]},
+        ]},
+    ],
+    "dead-grass": [
+        # 1 — dry blade tufts: pale straw tufts over darker stubble
+        [
+            {"op": "specks", "color": ("shade", 1.15), "count": 5, "stamps": [TUFT, BLADE, TALL_BLADE]},
+            {"op": "specks", "color": ("shade", 0.86), "count": 4, "stamps": [BLADE, DOT]},
+        ],
+        # 2 — a bare dirt bald spot, ringed by a few dry blades
+        [
+            {"op": "blotch", "color": ("mix", "#453b2e", 0.6), "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": ("shade", 1.12), "count": 3, "stamps": [BLADE, TUFT]},
+            {"op": "specks", "color": ("shade", 0.88), "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — a few surviving green-grey blades among the straw
+        [
+            {"op": "specks", "color": ("mix", "#4f6658", 0.75), "count": 3, "stamps": [BLADE, TALL_BLADE, SPRIG]},
+            {"op": "specks", "color": ("shade", 1.12), "count": 3, "stamps": [BLADE, DOT]},
+            {"op": "specks", "color": ("shade", 0.88), "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — a flattened, matted patch: blades laid over sideways
+        [
+            {"op": "blotch", "color": ("shade", 0.88), "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": ("shade", 1.12), "count": 5, "stamps": [DIAG, ANTI, [(0, 0), (1, 0), (2, 0)]]},
+            {"op": "specks", "color": ("shade", 0.80), "count": 3, "stamps": [DASH_H]},
+        ],
+    ],
+    "dirt-road": [
+        # 1 — tire ruts running N/S: two darker grooves, a pale packed lip beside each
+        [
+            {"op": "seam", "axis": "v", "at": (4, 4), "color": ("shade", 0.82), "light": ("shade", 1.06)},
+            {"op": "seam", "axis": "v", "at": (11, 11), "color": ("shade", 0.82), "light": ("shade", 1.06)},
+            {"op": "specks", "color": ("shade", 0.88), "count": 3, "stamps": [DOT]},
+        ],
+        # 2 — tire ruts running E/W
+        [
+            {"op": "seam", "axis": "h", "at": (4, 4), "color": ("shade", 0.82), "light": ("shade", 1.06)},
+            {"op": "seam", "axis": "h", "at": (11, 11), "color": ("shade", 0.82), "light": ("shade", 1.06)},
+            {"op": "specks", "color": ("shade", 0.88), "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — N/S ruts with rainwater standing in one groove (dark wet, a wet-dark lip)
+        [
+            {"op": "seam", "axis": "v", "at": (4, 4), "color": ("shade", 0.82), "light": ("shade", 1.06)},
+            {"op": "seam", "axis": "v", "at": (10, 10), "color": ("mix", "#3d4b52", 0.65),
+             "light": ("mix", "#4b616c", 0.5)},
+            {"op": "specks", "color": ("shade", 0.80), "count": 3, "stamps": [DOT]},
+        ],
+        # 4 — packed gravel strewn over the road
+        [
+            {"op": "pebbles", "fill": ("mix", "#7e7b79", 0.45), "light": ("mix", "#8e8a85", 0.5),
+             "shadow": ("shade", 0.76), "count": 4, "size": [(1, 1), (2, 1), (2, 2)]},
+            {"op": "specks", "color": ("mix", "#7e7b79", 0.3), "count": 5, "stamps": [DOT]},
+            {"op": "specks", "color": ("shade", 0.86), "count": 3, "stamps": [DOT]},
+        ],
+    ],
+    "sidewalk": [
+        # 1 — expansion joint: a dark seam across the slab with a pale lip, a few grit specks
+        [
+            {"op": "seam", "color": ("shade", 0.74), "light": ("shade", 1.07), "axis": "h", "at": (6, 9)},
+            {"op": "specks", "color": ("shade", 0.90), "count": 4, "stamps": [DOT]},
+        ],
+        # 2 — a hairline crack wandering across the slab
+        [
+            {"op": "specks", "color": ("shade", 0.76), "count": 1,
+             "stamps": [[(0, 0), (1, 0), (2, 1), (3, 2), (4, 2), (5, 3), (5, 4), (6, 5), (7, 5), (8, 6)]]},
+            {"op": "specks", "color": ("shade", 0.82), "count": 1, "stamps": [DIAG, ANTI]},
+            {"op": "specks", "color": ("shade", 1.06), "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — a grimy oil/rain stain
+        [
+            {"op": "blotch", "color": ("mix", "#4e4a44", 0.18), "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": ("mix", "#4e4a44", 0.30), "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": ("shade", 0.90), "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — vertical joint with weeds pushing through it and a chipped corner or two
+        [
+            {"op": "seam", "color": ("shade", 0.74), "light": ("shade", 1.07), "axis": "v", "at": (6, 9)},
+            {"op": "specks", "color": ("mix", "#4f5a40", 0.6), "count": 2, "stamps": [TUFT, SPRIG]},
+            {"op": "pebbles", "fill": ("shade", 0.84), "light": ("shade", 0.95), "shadow": ("shade", 0.72),
+             "count": 2, "size": [(1, 1), (2, 1)]},
+        ],
+    ],
     "dirt": [
         # 1 — subtle: a sprinkle of darker and lighter grains
         [
@@ -412,6 +626,72 @@ def op_hashed(canvas: Canvas, _rnd: random.Random, op, origin=(CENTER[0] * TILE,
             canvas.paint(cells, color)
 
 
+def op_seam(canvas: Canvas, rnd: random.Random, op) -> None:
+    # A straight 1-px line right across the inner area (x or y 1..14), at a random row/column in
+    # `at` (min, max); with `light`, a highlight line beside it gives the joint a bevelled lip.
+    color = resolve_color(op["color"], canvas.base)
+    pos = rnd.randint(*op["at"])
+    span = range(1, TILE - 1)
+    line = [(i, pos) for i in span] if op["axis"] == "h" else [(pos, i) for i in span]
+    canvas.paint(line, color)
+    if "light" in op:
+        lip = [(x, y + 1) for x, y in line] if op["axis"] == "h" else [(x + 1, y) for x, y in line]
+        canvas.paint([c for c in lip if Canvas.inside(*c)], resolve_color(op["light"], canvas.base))
+
+
+HEADINGS = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+
+
+def crack_walk(rnd: random.Random, x: int, y: int, h: int, steps: int, avoid=frozenset()) -> list[tuple[int, int]]:
+    # Each step goes along heading index `h` or one notch (45°) either side of it — never
+    # cumulative, so the line wanders but keeps its direction. Stops at the 1-px margin, or
+    # before touching a cell in `avoid` (so a fork never clumps back into its trunk).
+    cells = []
+    for _ in range(steps):
+        dx, dy = HEADINGS[(h + rnd.choice((-1, 0, 0, 1))) % 8]
+        x, y = x + dx, y + dy
+        if not Canvas.inside(x, y) or any((x + i, y + j) in avoid for i in (-1, 0, 1) for j in (-1, 0, 1)):
+            break
+        cells.append((x, y))
+    return cells
+
+
+def op_crack(canvas: Canvas, rnd: random.Random, op) -> None:
+    color = resolve_color(op["color"], canvas.base)
+    for _ in range(op["count"]):
+        h = rnd.randrange(8)
+        length = rnd.randint(*op["length"])
+        hx, hy = HEADINGS[h]
+        # Start so the trunk is roughly centred on the tile.
+        x = max(1, min(TILE - 2, TILE // 2 - hx * length // 2 + rnd.randint(-2, 2)))
+        y = max(1, min(TILE - 2, TILE // 2 - hy * length // 2 + rnd.randint(-2, 2)))
+        trunk = [(x, y)] + crack_walk(rnd, x, y, h, length)
+        cells = list(trunk)
+        for _ in range(rnd.randint(*op.get("branches", (0, 0)))):
+            if len(trunk) < 5:
+                break
+            bx, by = rnd.choice(trunk[2:-2])
+            avoid = {(cx, cy) for cx, cy in cells if max(abs(cx - bx), abs(cy - by)) > 2}
+            cells += crack_walk(rnd, bx, by, (h + rnd.choice((-2, -1, 1, 2))) % 8, rnd.randint(*op["branch_length"]), avoid)
+        canvas.paint(cells, color)
+
+
+def op_lattice(canvas: Canvas, rnd: random.Random, op) -> None:
+    # A regular grid of `stamp`, one every `spacing` (sx, sy) pixels from `offset` (ox, oy) — grate
+    # holes, bolt rows. Spacing that divides 16 keeps the pattern continuous across a tile seam.
+    # With `chance`, only that fraction of grid points get the stamp. A stamp that would cross the
+    # 1-px margin or a claimed pixel is skipped.
+    color = resolve_color(op["color"], canvas.base)
+    (sx, sy), (ox, oy) = op["spacing"], op["offset"]
+    for y in range(oy, TILE - 1, sy):
+        for x in range(ox, TILE - 1, sx):
+            if rnd.random() >= op.get("chance", 1.0):
+                continue
+            cells = [(x + dx, y + dy) for dx, dy in op["stamp"]]
+            if canvas.free(cells):
+                canvas.paint(cells, color)
+
+
 def sway(frame: int, frames: int) -> int:
     """A triangle wave over `frames`: 0, 1, 2, 1 for four — out and back, so it loops seamlessly."""
     half = frames // 2
@@ -449,7 +729,7 @@ def op_twinkle(canvas: Canvas, rnd: random.Random, op, frame: int = 0) -> None:
 
 # Ops that take the frame index. The rest ignore it, so they hold still in an animated variant.
 ANIMATED_OPS = {"ripples": op_ripples, "twinkle": op_twinkle}
-OPS = {"blotch": op_blotch, "specks": op_specks, "pebbles": op_pebbles, "hashed": op_hashed, **ANIMATED_OPS}
+OPS = {"blotch": op_blotch, "specks": op_specks, "pebbles": op_pebbles, "hashed": op_hashed, "seam": op_seam, "crack": op_crack, "lattice": op_lattice, **ANIMATED_OPS}
 
 
 def variant_ops(variant) -> tuple[list, int]:
@@ -494,12 +774,12 @@ def draw_frames_strip(name: str, base: tuple[int, int, int]) -> Image.Image:
     return strip
 
 
-def variant_strip_path(name: str) -> Path:
-    return VARIANTS_DIR / f"{name}-variants.png"
+def variant_strip_path(name: str, staged: bool = False) -> Path:
+    return (STAGING_DIR if staged else VARIANTS_DIR) / f"{name}-variants.png"
 
 
-def frames_strip_path(name: str) -> Path:
-    return VARIANTS_DIR / f"{name}-frames.png"
+def frames_strip_path(name: str, staged: bool = False) -> Path:
+    return (STAGING_DIR if staged else VARIANTS_DIR) / f"{name}-frames.png"
 
 
 def write_animations(name: str, animations) -> None:
@@ -517,19 +797,26 @@ def write_animations(name: str, animations) -> None:
 
 def main(argv: list[str]) -> None:
     redraw = "--redraw-variants" in argv
+    staged = "--out" in argv
     only = {a for a in argv if not a.startswith("--")}
     template = Image.open(TEMPLATE).convert("RGBA")
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = STAGING_DIR if staged else OUTPUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
     VARIANTS_DIR.mkdir(parents=True, exist_ok=True)
+    imported = {e["name"] for e in json.loads(REGISTRY.read_text())["tilesets"]}
 
     for name, color in REPLACEMENTS.items():
+        if staged != (name not in imported) or (staged and only and name not in only):
+            if not staged:
+                print(f"{name}: not imported (no tilesets.json entry) — skipped; build with --out")
+            continue
         base = hex_to_rgb(color)
         sheet, replaced, mid_replaced, mid_target = recolor(template, base)
         extra = ""
 
         if name in VARIANTS:
-            wants_redraw = redraw and (not only or name in only)
-            strip_path = variant_strip_path(name)
+            wants_redraw = staged or (redraw and (not only or name in only))
+            strip_path = variant_strip_path(name, staged)
             if not strip_path.exists() or wants_redraw:
                 draw_variant_strip(name, base).save(strip_path)
                 extra += f" (drew {strip_path.relative_to(HERE)})"
@@ -538,7 +825,7 @@ def main(argv: list[str]) -> None:
             animated = animated_variants(name)
             frames = None
             if animated:
-                frames_path = frames_strip_path(name)
+                frames_path = frames_strip_path(name, staged)
                 if not frames_path.exists() or wants_redraw:
                     draw_frames_strip(name, base).save(frames_path)
                     extra += f" (drew {frames_path.relative_to(HERE)})"
@@ -570,7 +857,8 @@ def main(argv: list[str]) -> None:
             animations = None
             if animated:
                 registry = {e["name"]: e for e in json.loads(REGISTRY.read_text())["tilesets"]}
-                firstgid = registry[name]["firstgid"]
+                # Staged sheets have no gid yet, so their animations use sheet-local tile ids.
+                firstgid = 0 if staged else registry[name]["firstgid"]
                 cols = frames.width // TILE
                 out = Image.new("RGBA", frames.size, (0, 0, 0, 0))
                 tiles = {}
@@ -581,7 +869,7 @@ def main(argv: list[str]) -> None:
                                   (f * TILE, r * TILE))
                     gid = firstgid + 3 * 5 + k  # row 3 starts at local tile 15
                     tiles[str(gid)] = [r * cols + f for f in range(count)]
-                frames_out = OUTPUT_DIR / f"{OUTPUT_PREFIX}{name}-frames.png"
+                frames_out = out_dir / f"{OUTPUT_PREFIX}{name}-frames.png"
                 out.save(frames_out)
                 animations = {
                     "image": f"/sprites/tiles/ground/{frames_out.name}",
@@ -589,9 +877,13 @@ def main(argv: list[str]) -> None:
                     "tiles": tiles,
                 }
                 extra += f", {len(animated)} animated ({frames_out.name})"
-            write_animations(name, animations)
+            if staged:
+                if animations:
+                    (out_dir / f"{name}-animations.json").write_text(json.dumps(animations, indent=2) + "\n")
+            else:
+                write_animations(name, animations)
 
-        path = OUTPUT_DIR / f"{OUTPUT_PREFIX}{name}.png"
+        path = out_dir / f"{OUTPUT_PREFIX}{name}.png"
         sheet.save(path)
         mid_hex = "#%02x%02x%02x" % mid_target
         print(f"{path.name}: {color} ({replaced} px) + mid {mid_hex} ({mid_replaced} px){extra}")

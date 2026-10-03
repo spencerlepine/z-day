@@ -1,0 +1,647 @@
+/**
+ * MountedWeaponSystem — heavy guns fixed in the world: the player walks up, mounts one with the
+ * use key, stands on its axis and turns on the spot firing at a cursor; the use key again
+ * dismounts. Every gun is data (`MountedWeaponRegistry`); this system has no per-gun code.
+ *
+ * **Mounting is an input mode, not a flag.** It switches `Input`'s gameplay mode to MOUNTED, whose
+ * key map turns the arrows into aim keys. So `getMovementVector` reads zero and the player can't
+ * walk with no movement code knowing guns exist, the held item can't fire (CombatSystem skips its
+ * attack in MOUNTED), and every menu that closes "back to gameplay" lands back on the gun.
+ *
+ * **The gun and the player are separate sprites.** The gun's sheet frames are anchored on the
+ * turret axis (`frameAnchor`), the player's on their feet (`PLAYER_FRAME_ANCHOR`), so standing the
+ * player's feet on the axis lines the two up in every direction with no offsets. The gun turns in
+ * its own steps (its def's `facings` — twelve for the .50 cal) to whichever is nearest the cursor's
+ * screen angle; the gunner, whose art is eight-way, faces the nearest of their eight. The gun draws
+ * over the player except when it points away from the camera (the gunner's back is then nearest).
+ *
+ * **The muzzle flash plays one at a time.** A round fired while a flash is still running doesn't
+ * restart it; the next flash starts on the first round after it ends — so a held trigger reads as
+ * a flicker, not a strobe of frame 0.
+ *
+ * **Firing is the M4's** (`CombatSystem.fireMountedShot`: hitscan, tracer, `damageEnemy`), aimed
+ * along the exact line to the cursor rather than through aim assist. Ammo is infinite; each gun's
+ * `OverheatGauge` is what stops it — hold the trigger long enough and it locks out until it cools.
+ * Heat keeps cooling on an unmanned gun. All of it is transient: nothing here is persisted, so a
+ * reload starts dismounted with every gun cold.
+ *
+ * Guns are spawned from the chunk-load sites in `index.ts` via `spawnForChunk`, like every other
+ * chunk population. Each has a small base collider (`baseBox`, registered once in `index.ts`), so
+ * enemies path around it; the gunner stands inside it, which works because an anchored player
+ * skips collision resolution (`PlayerSystem.setAnchored`).
+ */
+import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Camera } from '../../components/Camera';
+import { CollisionWorld } from '../../components/CollisionWorld';
+import { HitFlash, HitFlashColor } from '../../components/HitFlash';
+import { Action, Input, InputMode } from '../../components/Input';
+import { AABB } from '../../components/Physics';
+import { debugRuntime, HEALTH_BAR_COLORS, HEALTH_BAR_VISIBLE_DURATION, TILE_SIZE } from '../../constants';
+import { PLAYER_FRAME_ANCHOR, PLAYER_STATS } from '../../entities/actors/PlayerConfig';
+import { player } from '../../entities/actors/Player';
+import { angleFromDirection, Direction, facing8FromAngle } from '../../entities/Direction';
+import { OverheatGauge } from '../../entities/traits/Overheat';
+import {
+  MapMountedWeapon,
+  MOUNTED_WEAPON_DEFS,
+  MountedWeaponDef,
+  MountedWeaponId,
+} from '../../entities/world/MountedWeaponRegistry';
+import { resolveAssetPath } from '../../utils/assetPath';
+import type { PlayerSystem } from '../actors/PlayerSystem';
+import { SoundSystem } from '../audio/SoundSystem';
+import type { AnchorProvider } from '../feedback/WorldTooltipSystem';
+import { drawBar } from '../feedback/BarRenderer';
+import { AnimationSystem } from '../render/AnimationSystem';
+import { createOutlineTexture } from '../render/SpriteOutline';
+import type { MapChunk } from '../world/MapSystem';
+import type { CombatSystem } from './CombatSystem';
+
+const CURSOR_TEXTURE_URL = resolveAssetPath('/sprites/hud/15x15-crosshair.png');
+
+/**
+ * The cursor is never let nearer the screen edge than this fraction of the view, each side —
+ * wider horizontally, where the HUD corners sit.
+ */
+const CURSOR_SCREEN_PAD_X = 0.15;
+const CURSOR_SCREEN_PAD_Y = 0.1;
+
+/**
+ * The heat bar over the gunner's head — the enemy health bar's popup, for heat. It comes up once
+ * the gun passes `HEAT_BAR_SHOW_FRACTION` (or is locked out) and lingers the health bar's
+ * `HEALTH_BAR_VISIBLE_DURATION` after, so it eases off rather than blinking out.
+ */
+const HEAT_BAR_WIDTH = 14;
+const HEAT_BAR_HEIGHT = 2;
+const HEAT_BAR_GAP = 1;
+const HEAT_BAR_SHOW_FRACTION = 0.6;
+/**
+ * Fill colour by heat, over the range the bar is visible in: green, yellow, orange, red, then
+ * white at the cap. World graphics (Pixi), like `HEALTH_BAR_COLORS`, not UI-theme CSS.
+ */
+const HEAT_BAR_STOPS: Array<[upTo: number, color: number]> = [
+  [0.7, 0x5c9a3c],
+  [0.8, 0xd8c24a],
+  [0.9, 0xe0862c],
+  [1.0, 0xc8342c],
+];
+const HEAT_BAR_MAX_COLOR = 0xf0ead8;
+/** Hitting the cap blinks the bar white twice: on/off phases of this many seconds, four of them. */
+const HEAT_BAR_PEAK_BLINK_PHASE = 0.09;
+const HEAT_BAR_PEAK_BLINKS = 2;
+
+/**
+ * While a gun is locked out it pulses orange (`HitFlash`), once per this many seconds — under the
+ * three-flashes-a-second ceiling `HitFlash` itself keeps.
+ */
+const OVERHEAT_PULSE_PERIOD = 0.34;
+
+/**
+ * Mounted, the camera leans toward the cursor: it centres this fraction of the way from the gunner
+ * to the cursor, but never more than `CAMERA_LEAD_MAX` of the view's size off the gunner on either
+ * axis — which keeps the gunner inside the middle half of the screen.
+ */
+const CAMERA_LEAD_FRACTION = 0.35;
+const CAMERA_LEAD_MAX = 0.25;
+
+/**
+ * The white rim around the gun a use press would mount — the dog-tame and chest highlight, traced
+ * from the gun's current frame at runtime (see SpriteOutline). One art pixel thick, just behind the gun.
+ */
+const MOUNT_OUTLINE_COLOR = 0xffffff;
+const MOUNT_OUTLINE_DEPTH_BIAS = -0.25;
+
+/** Played on a trigger press while overheated, and once when the gun locks out. */
+const DRY_FIRE_SOUND = '/sfx/firearms/dry-fire.wav';
+
+/**
+ * One way a gun can point: the sheet row it shows, whether that row is drawn mirrored (the left
+ * half of the turn), and the screen angle it points along (radians, y-down).
+ */
+interface GunFacing {
+  row: string;
+  mirror: boolean;
+  angle: number;
+}
+
+/** A def's full turn — its right-hand `facings` plus each one's mirrored left-hand twin. */
+function expandFacings(def: MountedWeaponDef): GunFacing[] {
+  const out: GunFacing[] = [];
+  for (const { row, screenAngle } of def.facings) {
+    const angle = (screenAngle * Math.PI) / 180;
+    out.push({ row, mirror: false, angle });
+    // Straight up or down is its own mirror image.
+    if (Math.abs(Math.cos(angle)) > 1e-6) out.push({ row, mirror: true, angle: Math.PI - angle });
+  }
+  return out;
+}
+
+const FACINGS = new Map<MountedWeaponDef, GunFacing[]>(
+  Object.values(MOUNTED_WEAPON_DEFS).map((def) => [def, expandFacings(def)]),
+);
+
+/** The facing of `def` nearest a screen angle. */
+function nearestFacing(def: MountedWeaponDef, angle: number): GunFacing {
+  let best = FACINGS.get(def)![0];
+  let bestDiff = Infinity;
+  for (const facing of FACINGS.get(def)!) {
+    const diff = Math.abs(Math.atan2(Math.sin(angle - facing.angle), Math.cos(angle - facing.angle)));
+    if (diff < bestDiff) {
+      best = facing;
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
+
+/**
+ * Where the cursor appears on mount: within this many degrees either side of the way the player
+ * was facing, at this fraction of the way from the cursor's min to its max range.
+ */
+const CURSOR_START_SPREAD_DEGREES = 30;
+const CURSOR_START_DISTANCE: [number, number] = [0.25, 0.6];
+
+// TODO-HUMAN: remove before release. A demo .50 cal beside the first world's spawn, kept on purpose
+// for play-testing and showing the feature off. Real placements come from the map generator
+// (`mountedWeapons` on a map), which will put them on military bases.
+const DEV_TEST_PLACEMENTS: Record<string, MapMountedWeapon[]> = {
+  '001_overworld': [{ id: 'dev_50cal_spawn', type: MountedWeaponId.FIFTY_CAL, x: 49, y: 43 }],
+};
+
+interface MountedGun {
+  id: string;
+  def: MountedWeaponDef;
+  sprite: Sprite;
+  /** The turret axis in world pixels — where the gunner's feet stand. */
+  axisX: number;
+  axisY: number;
+  facing: GunFacing;
+  heat: OverheatGauge;
+  /** Seconds into the muzzle flash now playing, or null when none is. */
+  flashTime: number | null;
+  /** The orange overheat tint, and the countdown to its next pulse. */
+  overheatFlash: HitFlash;
+  overheatPulseTimer: number;
+}
+
+/** Sheet keys in AnimationSystem for a gun type: at rest, and firing (with the flash). */
+const idleKey = (def: MountedWeaponDef) => `mounted:${def.id}:idle`;
+const fireKey = (def: MountedWeaponDef) => `mounted:${def.id}:fire`;
+
+export class MountedWeaponSystem {
+  private entityLayer: Container;
+  private camera: Camera | null = null;
+  private input: Input;
+  private animationSystem: AnimationSystem;
+  private soundSystem: SoundSystem;
+  private collisionWorld: CollisionWorld;
+  private combatSystem: CombatSystem | null = null;
+  private playerSystem: PlayerSystem | null = null;
+  private guns: MountedGun[] = [];
+  /** The guns' base boxes, rebuilt only when the guns change (`spawnForChunk` / `clearAll`). */
+  private colliders: AABB[] = [];
+  private mounted: MountedGun | null = null;
+  private cursor: Sprite;
+  private cursorX = 0;
+  private cursorY = 0;
+  private fireTimer = 0;
+  private heatBar = new Graphics();
+  /** Seconds the heat bar stays up — refilled while it should show, then run down. */
+  private heatBarTimer = 0;
+  /** Seconds left on the peak blink, from hitting the cap. */
+  private peakBlinkTimer = 0;
+  /** The one outline sprite, behind whichever gun `findMountable` offers. */
+  private mountOutline = new Sprite(Texture.EMPTY);
+  /** Per gun frame, its traced outline — or null where the pixels couldn't be read. */
+  private outlineCache = new WeakMap<Texture, Texture | null>();
+
+  /**
+   * `overlayLayer` is a world-space layer above everything else in the world, lighting included:
+   * the aiming cursor and the heat bar are UI, and must never sit behind a wall or in the dark.
+   */
+  constructor(
+    entityLayer: Container,
+    overlayLayer: Container,
+    input: Input,
+    animationSystem: AnimationSystem,
+    soundSystem: SoundSystem,
+    collisionWorld: CollisionWorld,
+  ) {
+    this.entityLayer = entityLayer;
+    this.input = input;
+    this.animationSystem = animationSystem;
+    this.soundSystem = soundSystem;
+    this.collisionWorld = collisionWorld;
+    this.mountOutline.visible = false;
+    entityLayer.addChild(this.mountOutline);
+    this.cursor = new Sprite(Texture.EMPTY);
+    this.cursor.anchor.set(0.5);
+    this.cursor.visible = false;
+    overlayLayer.addChild(this.cursor);
+    this.heatBar.visible = false;
+    overlayLayer.addChild(this.heatBar);
+  }
+
+  /** Loads every gun type's sheet and the cursor art. Await before the first `spawnForChunk`. */
+  async init() {
+    const [cursorTexture] = await Promise.all([
+      Assets.load<Texture>(CURSOR_TEXTURE_URL),
+      ...Object.values(MOUNTED_WEAPON_DEFS).flatMap((def) => [
+        this.animationSystem.load(idleKey(def), `${def.sprite}idle.json`),
+        this.animationSystem.load(fireKey(def), `${def.sprite}fire.json`),
+      ]),
+    ]);
+    cursorTexture.source.scaleMode = 'nearest';
+    this.cursor.texture = cursorTexture;
+  }
+
+  setCombatSystem(system: CombatSystem) { this.combatSystem = system; }
+
+  setPlayerSystem(system: PlayerSystem) { this.playerSystem = system; }
+
+  /** The view the cursor is kept inside. */
+  setCamera(camera: Camera) { this.camera = camera; }
+
+  /** Solid base boxes, for `CollisionWorld.registerColliderProvider`. */
+  getColliders(): AABB[] {
+    return this.colliders;
+  }
+
+  /** True while the player is on a gun. */
+  isMounted(): boolean {
+    return this.mounted !== null;
+  }
+
+  /** The manned gun's heat, 0..1, and whether it is locked out — for a heat bar or flash shader. */
+  getMountedHeat(): { fraction: number; overheated: boolean } | null {
+    if (!this.mounted) return null;
+    return { fraction: this.mounted.heat.fraction, overheated: this.mounted.heat.isOverheated };
+  }
+
+  /** Replaces the guns with the chunk's. Called from the three chunk-load sites in `index.ts`. */
+  spawnForChunk(chunk: MapChunk) {
+    this.clearAll();
+    const placements = [...(chunk.mountedWeapons ?? []), ...(DEV_TEST_PLACEMENTS[chunk.id] ?? [])];
+    for (const placement of placements) {
+      const def = MOUNTED_WEAPON_DEFS[placement.type as MountedWeaponId];
+      if (!def) {
+        console.warn(`[mounted] unknown mounted weapon type '${placement.type}' (${placement.id})`);
+        continue;
+      }
+      const gun: MountedGun = {
+        id: placement.id,
+        def,
+        sprite: new Sprite(Texture.EMPTY),
+        // Tile centre, nudged half a pixel down so both sheets' .5 anchors land on whole pixels.
+        axisX: placement.x * TILE_SIZE + TILE_SIZE / 2,
+        axisY: placement.y * TILE_SIZE + TILE_SIZE / 2 + 0.5,
+        facing: nearestFacing(def, angleFromDirection(placement.facing ?? Direction.DOWN)),
+        heat: new OverheatGauge(def.heat),
+        flashTime: null,
+        overheatFlash: new HitFlash(HitFlashColor.ORANGE),
+        overheatPulseTimer: 0,
+      };
+      this.entityLayer.addChild(gun.sprite);
+      this.guns.push(gun);
+      const box = def.baseBox;
+      this.colliders.push({
+        x: gun.axisX - box.width / 2,
+        y: gun.axisY + box.bottom - box.height,
+        width: box.width,
+        height: box.height,
+      });
+      this.syncGunSprite(gun);
+    }
+  }
+
+  /** Dismounts and removes every gun — before a chunk change or a new game. */
+  clearAll() {
+    this.dismount();
+    for (const gun of this.guns) gun.sprite.destroy();
+    this.guns = [];
+    this.colliders = [];
+    this.mountOutline.visible = false;
+  }
+
+  /**
+   * The gun a use press would mount, or null — nearest within its `mountRangeTiles`. Null while
+   * mounted, so the prompt and the W chain never offer it twice.
+   */
+  getMountableInRange(): { name: string; anchor: AnchorProvider } | null {
+    const gun = this.findMountable();
+    if (!gun) return null;
+    return { name: gun.def.name, anchor: () => ({ x: gun.axisX, y: gun.axisY - gun.def.frameAnchor.y + 8 }) };
+  }
+
+  /**
+   * The W-chain link (`SlotBarHUD`): mounts the gun in range on a fresh use press. Returns
+   * whether it claimed the press.
+   */
+  tryMount(): boolean {
+    if (this.mounted || !this.input.justPressed(Action.CONSUME)) return false;
+    const gun = this.findMountable();
+    if (!gun) return false;
+    this.mount(gun);
+    return true;
+  }
+
+  /** Aiming, turning and firing. Call every live-gameplay frame, before `playerSystem.update`. */
+  update(dt: number) {
+    for (const gun of this.guns) {
+      gun.heat.update(dt);
+      this.advanceFlash(gun, dt);
+      this.pulseOverheat(gun, dt);
+    }
+    this.fireTimer = Math.max(0, this.fireTimer - dt);
+    this.updateMountOutline();
+
+    const gun = this.mounted;
+    if (!gun) {
+      this.heatBar.visible = false;
+      return;
+    }
+
+    if (this.input.justPressed(Action.CONSUME)) {
+      this.dismount();
+      this.stepOff(gun);
+      return;
+    }
+
+    const aim = this.input.getAimVector();
+    if (aim.x !== 0 || aim.y !== 0) {
+      const len = Math.hypot(aim.x, aim.y);
+      this.cursorX += (aim.x / len) * gun.def.cursor.speed * dt;
+      this.cursorY += (aim.y / len) * gun.def.cursor.speed * dt;
+    }
+    this.clampCursor(gun);
+
+    this.faceCursor(gun);
+
+    if (this.input.isActive(Action.ATTACK)) {
+      if (!gun.heat.canFire) {
+        if (this.input.justPressed(Action.ATTACK)) this.soundSystem.play(DRY_FIRE_SOUND);
+      } else if (this.fireTimer <= 0) {
+        this.fire(gun);
+        this.fireTimer = gun.def.fireInterval;
+        if (gun.flashTime === null) gun.flashTime = 0;
+        if (gun.heat.addShot()) {
+          this.peakBlinkTimer = HEAT_BAR_PEAK_BLINK_PHASE * HEAT_BAR_PEAK_BLINKS * 2;
+          this.soundSystem.play(DRY_FIRE_SOUND);
+          debugRuntime.log(`[DEBUG] mounted: ${gun.id} overheated`);
+        }
+      }
+    }
+
+    this.syncGunSprite(gun);
+    this.cursor.position.set(this.cursorX, this.cursorY);
+    this.updateHeatBar(gun, dt);
+    this.leanCamera(gun);
+  }
+
+  /** Points the camera's lead toward the cursor, capped — see `CAMERA_LEAD_FRACTION`. */
+  private leanCamera(gun: MountedGun) {
+    const cam = this.camera;
+    if (!cam) return;
+    const maxX = cam.viewportWidth * CAMERA_LEAD_MAX;
+    const maxY = cam.viewportHeight * CAMERA_LEAD_MAX;
+    const leadX = (this.cursorX - gun.axisX) * CAMERA_LEAD_FRACTION;
+    const leadY = (this.cursorY - gun.axisY) * CAMERA_LEAD_FRACTION;
+    cam.setLead(Math.max(-maxX, Math.min(maxX, leadX)), Math.max(-maxY, Math.min(maxY, leadY)));
+  }
+
+  /** Pulses a locked-out gun orange, mounted or not; a cool gun is left untinted. */
+  private pulseOverheat(gun: MountedGun, dt: number) {
+    if (gun.heat.isOverheated) {
+      gun.overheatPulseTimer -= dt;
+      if (gun.overheatPulseTimer <= 0) {
+        gun.overheatFlash.trigger();
+        gun.overheatPulseTimer = OVERHEAT_PULSE_PERIOD;
+      }
+    } else {
+      // So the next lockout flashes on its first frame.
+      gun.overheatPulseTimer = 0;
+    }
+    gun.overheatFlash.update(dt, gun.sprite);
+  }
+
+  /** The heat bar over the gunner's head: when to show it, its fill, its colour and its blink. */
+  private updateHeatBar(gun: MountedGun, dt: number) {
+    const fraction = gun.heat.fraction;
+    if (fraction > HEAT_BAR_SHOW_FRACTION || gun.heat.isOverheated) this.heatBarTimer = HEALTH_BAR_VISIBLE_DURATION;
+    else this.heatBarTimer = Math.max(0, this.heatBarTimer - dt);
+    if (this.peakBlinkTimer > 0) this.peakBlinkTimer = Math.max(0, this.peakBlinkTimer - dt);
+
+    this.heatBar.visible = this.heatBarTimer > 0;
+    if (!this.heatBar.visible) return;
+
+    // The peak blink alternates white with the hottest stop (red) — the cap's own colour is white,
+    // so blinking against it would show nothing. Counting down, the odd phases are the white ones.
+    let fill: number;
+    if (this.peakBlinkTimer > 0) {
+      const white = Math.floor(this.peakBlinkTimer / HEAT_BAR_PEAK_BLINK_PHASE) % 2 === 1;
+      fill = white ? HEAT_BAR_MAX_COLOR : HEAT_BAR_STOPS[HEAT_BAR_STOPS.length - 1][1];
+    } else {
+      fill = HEAT_BAR_STOPS.find(([upTo]) => fraction < upTo)?.[1] ?? HEAT_BAR_MAX_COLOR;
+    }
+    drawBar(this.heatBar, HEAT_BAR_WIDTH, HEAT_BAR_HEIGHT, fraction, { ...HEALTH_BAR_COLORS, fill }, 0.5);
+    // Just above the head itself — the cell top less the art's measured headroom, the way a boss's
+    // bar finds its head.
+    const headY = player.y - PLAYER_STATS.hitboxOffsetY + this.animationSystem.headroom('idle');
+    this.heatBar.position.set(player.centerX - HEAT_BAR_WIDTH / 2, headY - HEAT_BAR_GAP - HEAT_BAR_HEIGHT);
+  }
+
+  private findMountable(): MountedGun | null {
+    if (this.mounted) return null;
+    let best: MountedGun | null = null;
+    let bestDist = Infinity;
+    for (const gun of this.guns) {
+      const dist = Math.hypot(player.centerX - gun.axisX, player.centerY - gun.axisY);
+      if (dist <= gun.def.mountRangeTiles * TILE_SIZE && dist < bestDist) {
+        best = gun;
+        bestDist = dist;
+      }
+    }
+    return best;
+  }
+
+  private mount(gun: MountedGun) {
+    this.mounted = gun;
+    // Feet on the axis: the player sprite's frame anchor lands exactly on the gun's.
+    player.setPosition(
+      gun.axisX - PLAYER_FRAME_ANCHOR.x + PLAYER_STATS.hitboxOffsetX,
+      gun.axisY - PLAYER_FRAME_ANCHOR.y + PLAYER_STATS.hitboxOffsetY,
+    );
+    this.playerSystem?.setAnchored(true);
+    this.input.setGameplayMode(InputMode.MOUNTED);
+    // The camera stays where it was and glides onto the new spot rather than jumping.
+    this.camera?.glide();
+
+    // The cursor starts somewhere along the way the player was looking, so the gun swings to
+    // where their attention already was rather than to a fixed default.
+    const { minRangeTiles, maxRangeTiles } = gun.def.cursor;
+    const spread = (CURSOR_START_SPREAD_DEGREES * Math.PI) / 180;
+    const angle = angleFromDirection(player.direction) + (Math.random() * 2 - 1) * spread;
+    const [lo, hi] = CURSOR_START_DISTANCE;
+    const tiles = minRangeTiles + (maxRangeTiles - minRangeTiles) * (lo + Math.random() * (hi - lo));
+    this.cursorX = gun.axisX + Math.cos(angle) * tiles * TILE_SIZE;
+    this.cursorY = gun.axisY + Math.sin(angle) * tiles * TILE_SIZE;
+    this.faceCursor(gun);
+    this.cursor.position.set(this.cursorX, this.cursorY);
+    this.cursor.visible = true;
+    this.leanCamera(gun);
+    this.syncGunSprite(gun);
+    debugRuntime.log(`[DEBUG] mounted: ${gun.id} facing:${gun.facing.row}${gun.facing.mirror ? ' (mirrored)' : ''}`);
+  }
+
+  /** Off the gun, where they stand. Safe to call when not mounted. */
+  dismount() {
+    const gun = this.mounted;
+    if (!gun) return;
+    this.mounted = null;
+    this.playerSystem?.setAnchored(false);
+    this.input.setGameplayMode(InputMode.GAMEPLAY);
+    // Back to centring on the player, gliding there rather than snapping.
+    this.camera?.setLead(0, 0);
+    this.camera?.glide();
+    this.cursor.visible = false;
+    this.heatBar.visible = false;
+    this.heatBarTimer = 0;
+    this.peakBlinkTimer = 0;
+    this.syncGunSprite(gun);
+    debugRuntime.log(`[DEBUG] dismounted: ${gun.id}`);
+  }
+
+  /**
+   * Moves a just-dismounted player `dismountStepPx` off the axis: behind the gun first, then to
+   * either side, then in front — the first spot `isBoxClear` allows. Stays put if all are blocked.
+   */
+  private stepOff(gun: MountedGun) {
+    const back = { x: Math.cos(gun.facing.angle), y: Math.sin(gun.facing.angle) };
+    const candidates = [
+      { x: -back.x, y: -back.y },
+      { x: -back.y, y: back.x },
+      { x: back.y, y: -back.x },
+      back,
+    ];
+    for (const dir of candidates) {
+      const x = player.x + dir.x * gun.def.dismountStepPx;
+      const y = player.y + dir.y * gun.def.dismountStepPx;
+      if (this.collisionWorld.isBoxClear({ x, y, width: player.hitboxW, height: player.hitboxH }, true)) {
+        player.setPosition(x, y);
+        return;
+      }
+    }
+  }
+
+  /**
+   * Rims the gun the mount prompt is offering. Same predicate as the prompt (`findMountable`), so
+   * the two can't disagree; hidden while mounted, since nothing is on offer then.
+   */
+  private updateMountOutline() {
+    const gun = this.findMountable();
+    const outline = gun ? this.outlineFor(gun.sprite.texture) : null;
+    this.mountOutline.visible = outline !== null;
+    if (!gun || !outline) return;
+    this.mountOutline.texture = outline;
+    this.mountOutline.position.copyFrom(gun.sprite.position);
+    this.mountOutline.scale.x = gun.sprite.scale.x;
+    this.mountOutline.anchor.x = gun.sprite.anchor.x;
+    this.mountOutline.zIndex = gun.sprite.zIndex + MOUNT_OUTLINE_DEPTH_BIAS;
+  }
+
+  /** A frame's outline, traced on first sight — one per idle row, so a handful per gun type. */
+  private outlineFor(texture: Texture): Texture | null {
+    if (!this.outlineCache.has(texture)) {
+      const { width, height } = texture.frame;
+      this.outlineCache.set(texture, createOutlineTexture(texture, MOUNT_OUTLINE_COLOR, 1 / Math.max(width, height, 1)));
+    }
+    return this.outlineCache.get(texture)!;
+  }
+
+  /**
+   * Keeps the cursor in the gun's ring — out of point-blank, where the facing would spin — and then
+   * inside the view, padded off its edges. The view wins: the cursor never leaves the screen even
+   * where the ring reaches past it.
+   */
+  private clampCursor(gun: MountedGun) {
+    const min = gun.def.cursor.minRangeTiles * TILE_SIZE;
+    const max = gun.def.cursor.maxRangeTiles * TILE_SIZE;
+    let dx = this.cursorX - gun.axisX;
+    let dy = this.cursorY - gun.axisY;
+    let len = Math.hypot(dx, dy);
+    if (len < 1e-3) {
+      dx = Math.cos(gun.facing.angle);
+      dy = Math.sin(gun.facing.angle);
+      len = 1;
+    }
+    const clamped = Math.min(max, Math.max(min, len));
+    this.cursorX = gun.axisX + (dx / len) * clamped;
+    this.cursorY = gun.axisY + (dy / len) * clamped;
+
+    const cam = this.camera;
+    if (!cam) return;
+    const padX = cam.viewportWidth * CURSOR_SCREEN_PAD_X;
+    const padY = cam.viewportHeight * CURSOR_SCREEN_PAD_Y;
+    this.cursorX = Math.min(cam.x + cam.viewportWidth - padX, Math.max(cam.x + padX, this.cursorX));
+    this.cursorY = Math.min(cam.y + cam.viewportHeight - padY, Math.max(cam.y + padY, this.cursorY));
+  }
+
+  /** One round along the line to the cursor, with the gun's spread, from its muzzle. */
+  private fire(gun: MountedGun) {
+    if (!this.combatSystem) return;
+    const angle = Math.atan2(this.cursorY - gun.axisY, this.cursorX - gun.axisX)
+      + (Math.random() - 0.5) * gun.def.spreadRadians;
+    const dirX = Math.cos(angle);
+    const dirY = Math.sin(angle);
+    this.combatSystem.fireMountedShot(
+      gun.axisX + dirX * gun.def.muzzleLength,
+      gun.axisY + dirY * gun.def.muzzleLength,
+      dirX, dirY,
+      gun.def.maxRangeTiles, gun.def.impactRadiusTiles, gun.def.damage, gun.def.fireSound,
+      gun.def.strongBullet, gun.def.tracerSkipPx,
+    );
+  }
+
+  /** Turns the gun to the facing nearest the cursor, and the gunner to the nearest of their eight. */
+  private faceCursor(gun: MountedGun) {
+    gun.facing = nearestFacing(gun.def, Math.atan2(this.cursorY - gun.axisY, this.cursorX - gun.axisX));
+    // From the gun's facing rather than the raw cursor, so gunner and gun turn together. Read by
+    // PlayerSystem this same frame.
+    player.direction = facing8FromAngle(Math.cos(gun.facing.angle), Math.sin(gun.facing.angle));
+  }
+
+  /** Steps a running muzzle flash, ending it after its last frame. Dt-driven, so pause freezes it. */
+  private advanceFlash(gun: MountedGun, dt: number) {
+    if (gun.flashTime === null) return;
+    gun.flashTime += dt;
+    if (this.flashFrame(gun) === null) gun.flashTime = null;
+    this.syncGunSprite(gun);
+  }
+
+  /** The flash frame showing now, or null when no flash is running (or it has just ended). */
+  private flashFrame(gun: MountedGun): number | null {
+    if (gun.flashTime === null) return null;
+    const count = this.animationSystem.getSet(fireKey(gun.def))?.frameCounts[`fire_${gun.facing.row}`] ?? 0;
+    const frame = Math.floor(gun.flashTime / gun.def.flashFrameDuration);
+    return frame < count ? frame : null;
+  }
+
+  /** Frame, mirror, position and depth for a gun's current facing and flash. */
+  private syncGunSprite(gun: MountedGun) {
+    const flash = this.flashFrame(gun);
+    const texture = flash === null
+      ? this.animationSystem.getSet(idleKey(gun.def))?.textures[`idle_${gun.facing.row}_0`]
+      : this.animationSystem.getSet(fireKey(gun.def))?.textures[`fire_${gun.facing.row}_${flash}`];
+    if (texture) gun.sprite.texture = texture;
+    // The left half of the turn: the right-hand row, flipped about the frame's centre column,
+    // which is where the axis sits (same trick as `applyDirectionalMirror`).
+    gun.sprite.scale.x = gun.facing.mirror ? -1 : 1;
+    gun.sprite.anchor.x = gun.facing.mirror ? 1 : 0;
+    gun.sprite.position.set(gun.axisX - gun.def.frameAnchor.x, gun.axisY - gun.def.frameAnchor.y);
+    // The player's depth key is their feet (`player.y + hitboxH`), which on the axis is just under
+    // it; half a pixel either side puts the gun over or under the gunner. Pointing up-screen, the
+    // gunner's back is nearest the camera, so they draw over the gun.
+    const pointsAway = Math.sin(gun.facing.angle) < -1e-6;
+    gun.sprite.zIndex = gun.axisY + (pointsAway ? 0 : 1);
+  }
+}

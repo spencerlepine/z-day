@@ -35,12 +35,12 @@ the container routing in `src/systems/world/TileCullingSystem.ts`.
 
 | # | Layer | Contents | Container | Collision |
 |---|---|---|---|---|
-| 1 | `ground-base` | Grass center tile, wall ring + a noisy margin outside it | ground | none |
-| 1b | `ground-underlay` | Sand (patches, beaches, a desert's floor) and a forest's floor | ground | none |
+| 1 | `ground-base` | Grass center tile, the ring + a noisy margin outside it | ground | none |
+| 1b | `ground-underlay` | Sand (patches, beaches, a desert's floor) and a forest's floor (a forest border's too) | ground | none |
 | 2 | `ground-overlay` | Dirt / gravel / water blobs and paths | ground | water only |
 | 3 | `ground-decor` | Cosmetics: rocks (pebbles, flowers, stairs to come) | decorations | none |
 | 4 | `objects` | Non-destructible tile colliders | wall | blocks |
-| 5 | `structures` | Perimeter ring, buildings, wall compounds; `overhead` tiles walk-behind | wall / overhead | blocks |
+| 5 | `structures` | A wall chunk's ring, buildings, wall compounds; `overhead` tiles walk-behind | wall / overhead | blocks |
 
 Layers 1–2 are what replaced V1's single `ground` layer. In V1 every material
 boundary needed a hand-painted **opaque** sheet per material *pair* (`grass-with-dirt`,
@@ -50,19 +50,23 @@ deliberately ragged edges, so stacking layer 2 over layer 1 blends any material 
 any other with O(n) art.
 
 Layer 1 is a **shell**, not a full rectangle: grass is filled everywhere inside the
-wall ring plus a noisy band `CONFIG.groundBase.outerMargin` tiles wide outside it, and
+ring plus a noisy band `CONFIG.groundBase.outerMargin` tiles wide outside it, and
 cells past that are left empty. That makes a transparent gap impossible anywhere the
 player can stand — which is why V1's grass fringe/skirt passes are gone — while keeping
 the map corners empty, so a room draws on the world minimap as its own silhouette
 instead of as a solid green square overlapping its neighbours' bounding boxes.
 
-The margin has to stay wider than half a viewport (~13 tiles at the default zoom, minus
-the 3-tile wall the player cannot cross) or the edge of the fill becomes visible from
-inside the room.
+The margin has to stay wider than half the largest view, or the edge of the fill becomes visible
+from inside the room. The camera centres on the player and does not clamp to the map, and
+`ViewportSystem` caps the view at 32×18 tiles, so every reachable cell needs `border.forest.view`
+(17×10) tiles of ground round it. A chunk's map is therefore sized FROM its ring (`chunkMapSize`:
+the ring is `perimeter.radiusShrink` of the rolled `chunkSize`, the map that plus `view` plus noise
+and `pocketSlack` on each axis), and the shell grown to the view's diagonal (`chunkShellMargin`);
+only the map's corners stay empty. `verify-maps.mjs` asserts it from every reachable cell.
 
 | Knob | Default | Effect |
 |---|---|---|
-| `outerMargin` | `10` | Tiles of grass kept outside the wall ring |
+| `outerMargin` | `10` | Tiles of grass kept outside the ring, at least (`chunkShellMargin` usually wins) |
 | `noiseAmplitude` | `3` | Raggedness of the shell's outer edge, in tiles |
 | `noiseFrequency` | `0.09` | Noise scale for that edge (smaller = longer wobbles) |
 
@@ -139,7 +143,7 @@ this invariant; don't relax it without re-deriving the layer count.
 
 ### Water is solid
 
-All 15 water gids (4061–4075) have a `colliders` entry in `tilesets.json`, so the
+All 15 water gids (1061–1075) have a `colliders` entry in `tilesets.json`, so the
 player, enemies and dogs cannot enter water — collision is per-*tile*, not per-layer,
 which is what lets a "ground" layer block.
 
@@ -150,9 +154,9 @@ declare `true` and block their whole footprint:
 
 ```json
 "colliders": {
-  "4061": { "x": 8, "y": 8, "width": 8, "height": 8 },
-  "4062": { "x": 0, "y": 8, "width": 16, "height": 8 },
-  "4067": true
+  "1061": { "x": 8, "y": 8, "width": 8, "height": 8 },
+  "1062": { "x": 0, "y": 8, "width": 16, "height": 8 },
+  "1067": true
 }
 ```
 
@@ -209,14 +213,14 @@ from the water side instead. `verify-maps.mjs` asserts both. And a pond is kept 
 Cells with no `ground-base` count as water for both, like off-map: a world river grazing the
 margin lands only a sliver on the ground, and that is the edge of a full river, not a thin one.
 
-**World water never crosses a wall ring.** A river is a shortest path (`routeRiver`, A* over world
-tiles) with every ring plus `rivers.ringClearance` tiles of bank walled off, so it winds between
+**World water never crosses a border.** A river is a shortest path (`routeRiver`, A* over world
+tiles) with every chunk's border (`borderReach`: its ring, and a forest's band) plus `rivers.ringClearance` tiles of bank walled off, so it winds between
 the towns and never enters one — which also means no ford is ever cut through it, and at 5-6 tiles
 wide it can't be crossed. A grid path is long straight and 45° runs, so it is only the backbone:
 `snakeRiver` pushes it sideways by a sine whose wavelength and height drift with noise
 (`rivers.snake`), eased out at both ends and shrunk wherever a town is near, so the bends never
 cost the clearance. The router also keeps off the world's own border except at the river's mouth. A lake's widest possible shore keeps `lakes.ringClearance` off every
-ring. The margin's dirt and gravel keep one tile off world water (`gapGroundAt`), or
+border. The margin's dirt and gravel keep one tile off world water (`gapGroundAt`), or
 `separateMaterials` would erode the river side of the seam.
 
 Stages 5–8 are the SHAPE passes and every write in them goes through `planAllows`, so a
@@ -235,16 +239,17 @@ of a patch that passed it on three sides. The order in `generateRoom` is now:
 
 | # | Pass | Reads | Writes |
 |---|---|---|---|
-| 1 | `generateBaseAndPerimeter`, `computeInterior` | — | Layer 1, the ring |
+| 1 | `generateBaseAndPerimeter`, `computeInterior`, `doorwayRingCells` | — | Layer 1, the ring (cleared again for a forest) |
 | 2 | the biome's ground for this footprint | the world biome | `biomeGround` |
+| 2b | FOREST: `placeForestOpenings` (`planOpenings`, `placeForestBorder`, `borderLeakTest`), `planBorderGround`, `planTrail` | the ring, `biomeGround` | Layer 4, `area_exit` interactables, occupancy, `plan.blocked` / `plan.borderFloor` / `plan.floor` (trails) |
 | 3 | `markPlannedWaterOccupied` | `biomeGround`, `patchMaterialAt` | occupancy |
-| 4 | connection doors | the ring | Layer 5, `plan.keepDry` |
+| 4 | WALL: connection doors | the ring | Layer 5, `plan.keepDry` |
 | 5 | `placeWallCompounds` | occupancy | Layer 5, `plan.floor` |
 | 6 | `placeBuildings` + `attachBuildingInteriors` | occupancy | Layer 5, `plan.blocked`, the door aprons |
 | 7 | `placeFenceEnclosure` × N | occupancy | interactables, `plan.floor` |
 | 8 | **`generateGroundOverlay`** | `plan` | **Layer 2** |
 | 9 | `markWaterOccupied`, `markUnreachableOccupied` | Layer 2 | occupancy |
-| 10 | containers, signs, wall art, spawn, boss, biome objects | everything | the rest |
+| 10 | containers, signs, WALL: wall art, spawn, boss, `placeMountedWeapons` (in compound courtyards, own seeded stream), biome objects | everything | the rest, `mountedWeapons` |
 
 The one thing that made this circular is **water**, which is on Layer 2 but is *solid*, so a
 compound has to know where it is before it picks a spot. It is broken by splitting the question
@@ -338,7 +343,7 @@ narrower, so lowering the path width just deletes the path. The generator logs a
 `single-side fallback` count per map; it should be **0**, and a non-zero value means
 some geometry slipped past the thickness rule.
 
-## Structures: the perimeter, buildings and wall compounds
+## Structures: the wall perimeter, buildings and wall compounds
 
 All three are drawn from **nine-slice object sheets** in
 `src/assets/sprites/tiles/objects/` (`outdoor-walls.json`, `building-and-door.json`). Those are
@@ -385,8 +390,8 @@ The art comes from the same `autotileWallCells` that draws the perimeter, but wi
 run has open floor on both sides, and only the courtyard says which side is inside, hence
 which of the two 3/4-view faces the run should show.
 
-**The perimeter** is the disc's boundary, one tile thick, with its piece chosen per cell by
-`resolveWallGids`. Three things had to be true at once, and each was a bug first:
+**The perimeter** (a `BorderKind.WALL` chunk's — see "Forest borders" for the default) is the
+disc's boundary, one tile thick, with its piece chosen per cell by `resolveWallGids`. Three things had to be true at once, and each was a bug first:
 
 1. **The ring is the boundary of the filled disc, not an annulus.** `dist <= r && dist > r - 1`
    leaks: the noisy radius can jump more than a tile between neighbouring cells, the
@@ -445,9 +450,119 @@ opened the perimeter on 8 of 10 maps.
 
 Still commented out in `generate-maps.mjs`, not deleted:
 
-- **Vehicles / military props** — `loadObjectSheets` + `placeVehicles`, retained and
-  uncalled, because no V2 art exists for them yet. There is a note at the definition
-  explaining what to restore.
+- **Vehicles / military props** — `placeVehicles`, retained and uncalled, because no V2 art
+  exists for them yet. There is a note at the definition explaining what to restore.
+
+## Biome objects (trees, stumps, bushes, rocks, logs)
+
+Everything on the `objects` layer comes from the generated object sheets in
+`src/assets/sprites/tiles/objects/static/`, read at start-up into `OBJECT_CATALOGUE`
+(`loadObjectCatalogue`) — gids are looked up from the sheet JSONs, never written down. All the
+tuning is `CONFIG.biome.objects`:
+
+| Key | What it is |
+|---|---|
+| `sheets` | the sheets the catalogue is read from (also the `tilesets` names a chunk lists when it places from one) |
+| `kinds` | regex rules classifying each object name into an `ObjectRole`, a `Flora` family, a size and its allowed `Footing`s |
+| `grids` | one placement grid per role: block width, repeating band heights, stagger, foot spot, gutter, `exactHeight`, `forestInset`, `clearance`, `interiorDensity` |
+| `flora` | per `Region`, per role: chance per block in a forest blob / in the open, family (and size) weights |
+
+An object is a w×h rectangle of cells; its **footprint** is the cells its collider covers, the
+rest is crown the player walks under. Roles are placed in order — `CLUSTER` (the 2×2-footprint
+forest walls, tiled band behind band), `TREE` (singles: forest edges, sparse in the open), `DEAD`
+(dead trees and stumps, standalone), `SCATTER` (bushes, rocks, logs) — and each block's candidate
+is a pure function of the world tile (`biomeObjectCandidates`), so the world-map gaps
+(`gapObjects`) and the chunks (`placeBiomeObjects`) agree. Inside the ring every footprint
+keeps a ring of walkable floor, so clusters there come out as groves, never walls. A tile's region
+is its nearest chunk's.
+
+New art: add the sheet to `sheets` (and a `kinds` rule if its names follow a new pattern); make it
+grow somewhere in `flora`. The sheets are append-only (reordering moves gids the maps store).
+
+## Forest borders
+
+What closes a chunk in is its **border**, a `BorderKind`: `CONFIG.border.default` (`FOREST`), or a
+room's own `border`. Either way the noisy ring from `generateBaseAndPerimeter` is the playable
+area's edge (`computeInterior` floods inside it), and only what is drawn along it differs. `WALL`
+draws the ring with the `walls` autotile, as described above, with its connection doors on the north
+arc (`doorwayRingCells`) — Town Center (a desert town, where nothing grows) keeps it, which also keeps
+that pipeline run and verified. `FOREST` clears the ring and fills the band outside it with trees (`placeForestBorder`), so
+the ground and the forest carry on past the playable edge. Walled compounds inside a town are
+unaffected either way.
+
+All the tuning is `CONFIG.border.forest`:
+
+| Key | What it is |
+|---|---|
+| `depth` | band width in tiles a footprint may stand in (1 = the ring's own cells) |
+| `view`, `pocketSlack` | ground every reachable cell must see round it (half the 32×18 max view, +1), and how far past the ring a reachable band pocket goes — they size every chunk's map (`chunkMapSize`) |
+| `player` | the 12×14 px collider the seal is built and checked against |
+| `columnWidth`, `regions[region]` | the sealing lattice: `bands` (cluster heights down a column), `shift` (odd columns' offset), `families` (cluster species), `edge` (single-tree / bush species for the dressing) |
+| `edgeChance`, `edgeSizes` | how much edge dressing, and its tree sizes |
+| `clearInside` | tiles of bare ground (no dirt, gravel, water) kept inside the ring along the trees |
+| `opening` | the links: `type` (the trigger's `InteractableType`), corridor `width`, `spacing` between corridors, the bearing `sweep`, the `trigger` (`inset` past the mouth, `depth`, `flank` widths tried), `arrival` depth, the `path` (lanes, `inward` reach, material) and the flanks' `dressing.reach` — see "Openings" |
+
+**Why a lattice of its own.** A cluster's collider is only its bottom 2×2 cells and its crown rows
+are walkable, so the biome grid's bands of clusters leave a corridor under every band's
+crowns that runs the band's whole length: dense to look at, open to walk along. The border's
+lattice is that grid transposed — columns one cluster wide, each a stack of clusters crown over foot,
+odd columns shifted down — so every crown gap in a column has a neighbour's box beside it and the
+boxes chain shut both across the band and along it. Only 3- and 4-tall clusters work: a 5-tall one's
+three crown rows leave a gap no neighbour reaches across.
+
+**Why the columns alternate tight and wide.** A cluster's box is the bounding box of its four trunks,
+5-6 px in from each side, so two side by side leave a 10-12 px slot — and 12 px is exactly a player.
+Even columns take clusters with both side insets ≤ 6, odd ones ≤ 5 (`BORDER_LATTICE`, read from the
+sheets' boxes), so every pair leaves ≤ 11 px. Fir has no cluster that qualifies for the tight
+columns and hemlock no 4-tall one, which is why the forest region's border is small clusters only
+(fir and hemlock in the wide columns, hemlock in the tight ones). Widening the sheets' cluster boxes
+by a pixel a side would let every cluster in; the pools would follow with no edit here.
+
+**The edge.** The lattice's phase is the world's, not the ring's, so where a band would put a
+footprint on the playable side the cluster is dropped. An edge pass fills the band's leftover cells
+with single trees and bushes — dressing only, not part of the seal.
+
+**Ground.** `planBorderGround` floors the band, plus a tile all round, in forest floor
+(`plan.borderFloor`, which wins over a desert's sand and keeps a tile of grass from it), so every
+footprint is on a full tile; and blocks dirt, gravel and water over the band and `clearInside`
+tiles into the playable area. World water keeps off the whole band (`borderReach`).
+
+**Openings.** A forest chunk has no doors to the next chunk: each link is an opening
+(`planOpenings`, `placeForestOpenings`). Its side is the nearest of the four to the neighbour's
+bearing (`Side`; a bearing in `opening.sweep` off it when that one is wet, crowds another opening or
+leaks). A corridor `width` lanes across (whole lattice columns on a north or south side) is kept out of
+the band from the playable edge to the map's edge; a trail (`planTrail`, a structure floor of dirt, or
+gravel in a desert) runs down its middle lanes from `path.inward` tiles inside; and an `area_exit`
+interactable — invisible, `width`×`height` tiles — lies across it `trigger.inset` tiles past the mouth,
+so the player walks a few tiles down the trail, sees it carry on between the trees, and is handed on.
+The cut drops every lattice cluster it touches — across the columns (east, west) whole clusters on
+both flanks — so `dressOpenings` then re-dresses every free cell within `dressing.reach` tiles of a
+corridor, from the mouth out to the end of the ground, with clusters, large to small trees and bushes
+of the region's families (footprints outside the playable area, the ground under them planned like
+the band's). The trail reads `width` wide through a forest wall, past the trigger too; dressing only
+adds colliders, so the proven seal holds.
+
+The trigger's instance also carries `arrival`, the tile a player coming IN through it lands on (two
+inside the edge, mid-corridor), and `arrivalFacing`, a `Direction` value facing into the map; the game
+finds both on the destination's door back (`arrivalTile` in `src/entities/world/MapTransition.ts`).
+Every door declares them: a wall door two tiles below it, a building door the tile below it (facing
+south), a room's exit door the tile below it (facing into the room, south — the exit is in the north
+wall), a room's threshold one tile in. No key on any link between chunks: a trail is not a door, and a
+wall chunk's doors are `wooden_door`s (smashed open by hand, the same art) — nothing places a key.
+
+Two chunks' trails need not meet — the one out of A and the one into B face each other across the gap,
+and the trip between them is imagined. `chunkShape`'s `doorCapacity` for a forest chunk counts
+corridors per side.
+
+**The seal is checked, not argued.** `borderLeakTest` floods the chunk from every interior cell with
+a player-sized box over 2 px steps, against every `objects` and `structures` gid's real collider
+boxes and world water; getting the box's centre past the band, off the ground fill or within 2 tiles
+of the map edge is a leak. It runs with the triggers plugged as the only way out, trying each
+`trigger.flank` (how far a trigger reaches into the trees either side — an east or west cut crosses the
+lattice's columns and can leave a crown pocket running alongside it, which a wider trigger closes).
+If none shuts it, the corridor the box got out beside moves to its next bearing; a leak nowhere near a
+corridor is the lattice's own and throws. `verify-maps.mjs`'s containment check runs the same flood on
+the output, stopping at the triggers.
 
 ## Minimap
 
@@ -472,9 +587,13 @@ Outputs into `src/assets/maps/`:
 The ground invariants (base fill, one material per transition, nothing in water) plus two
 things about whether a map is *playable*:
 
+- **Biome objects** — every `objects` gid is a cell of a catalogue object, every object is whole
+  (no half trees; one gid per cell, so an overlap always shows as an incomplete object), each
+  footprint cell is on a footing its kind allows, and no cell is over water.
 - **Reachability** — every interactable is walkable-to from the spawn point. Conservative:
   a walk-behind run counts as fully blocking, so it over-reports rather than under-reports.
-  Buildings are what made this bite: a solid shell plus a water blob can pinch off a pocket
+  A biome object blocks only its footprint cells — a crown cell's collider lies in the cell
+  below, so the player walks under it. Buildings are what made this bite: a solid shell plus a water blob can pinch off a pocket
   of floor, and a container dropped in one is loot nobody can reach. The generator now folds
   the unreachable region into its occupancy grid (`markUnreachableOccupied`), which every
   placement pass already respects.
@@ -484,12 +603,27 @@ things about whether a map is *playable*:
   over the same material, or every shell tile over bare grass. A patch straddling a building's
   footprint *is* a patch running under and past it. Both hold by construction once Layer 2 is built
   from the ground plan, and both fail loudly on the pre-change output.
-- **Water vs walls** — no water under a wall-ring tile or touching one from both sides, and every
+- **Water vs the border** — no water under a border tile (a wall ring's cells, a forest band's
+  cluster footprints) or touching one from both sides, and every
   tile the world plan calls river (2+ tiles inside the drawn ground) is still water, so the clean-up
   never narrowed a river below its planned width.
-- **Containment** — the player cannot walk out of the map. This one runs in **pixel space**
+- **The view** — from every tile the containment flood reaches, a 35×21-tile window (half the
+  32×18 max view plus one tile, as `border.forest.view`) is all on the map and all `ground-base`:
+  the camera does not clamp, so anything less shows the void.
+- **Containment** — the player cannot walk out of the map: a flood from the spawn never reaches
+  the outer 2 tiles or a tile with no `ground-base`. This one runs in **pixel space**
   against the real sub-tile collider boxes and a 12×14 player, because no tile-level check
   can see the failure it is looking for: collision is sub-tile, so a one-course perimeter can
   be watertight tile-by-tile and still have a 10px slot at a corner where two pieces block
-  different strips. Interactable colliders are included — the connection doors are
-  interactables, and without them the fill walks straight out through every doorway.
+  different strips — and a forest band's clusters block only their 2×2 feet. Interactable colliders
+  are included — the connection doors are interactables, and without them the fill walks straight
+  out through every doorway; they count as solid. A forest chunk's openings are the one way out: the
+  flood stops at a box touching an `area_exit`, every one must be touched, and escaping anywhere else
+  fails. Every `arrival` must be clear for the player, off every trigger and in the reached region, and
+  every link between two chunks must have one on its far side's door back.
+- **The playable mask** — the game's spawn / wander / flee area (`MapSystem.getPlayableMask`: a tile
+  flood from the spawn with every transition a wall), recomputed: it must stay off the map's outer 2
+  tiles and the void, and hold every arrival.
+- **The way back** — for every transition A → B on every map, rooms included: from where the player
+  lands in B, the 12×14 pixel flood reaches a door back to A without passing a keyed door (no key is
+  placed in the world, so every keyed door is shut). And no link between two chunks needs a key.

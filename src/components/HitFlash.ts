@@ -7,7 +7,8 @@
  * sprite on each `update`, so this holds no reference to one and works for a sprite that is
  * swapped out between frames — which the player's is, every time armor changes.
  *
- * The color is the tell for *who* got hit: enemies flash white, the player flashes red.
+ * The color is the tell for *who* got hit: enemies flash white, the player flashes red. Orange is
+ * not a hit at all: it is a mounted gun overheating (`MountedWeaponSystem`).
  *
  * **The flash is a tint, not a silhouette, and it will refuse to strobe.** Both of those are
  * deliberate and documented on `FLASH_MATRIX_*` and `trigger` below — a horde being shredded by
@@ -31,11 +32,13 @@ const FLASH_COOLDOWN = 0.28;
 export enum HitFlashColor {
   WHITE = 'white',
   RED = 'red',
+  ORANGE = 'orange',
 }
 
 const FLASH_TINTS: Record<HitFlashColor, number> = {
   [HitFlashColor.WHITE]: 0xffffff,
   [HitFlashColor.RED]: 0xff0000,
+  [HitFlashColor.ORANGE]: 0xff8a1c,
 };
 
 /**
@@ -52,6 +55,7 @@ const FLASH_TINTS: Record<HitFlashColor, number> = {
 const FLASH_ALPHAS: Record<HitFlashColor, number> = {
   [HitFlashColor.WHITE]: 0.55,
   [HitFlashColor.RED]: 0.8,
+  [HitFlashColor.ORANGE]: 0.7,
 };
 
 export class HitFlash {

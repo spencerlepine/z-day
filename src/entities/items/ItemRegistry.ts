@@ -226,6 +226,12 @@ export interface ItemMetadata {
   _weaponType?: WeaponType;
   _ammoType?: ItemId;
   _ammoCost?: number;
+  /**
+   * On an AMMO item: its rounds are heavy enough to punch through anything flagged
+   * `strongBulletCanPenetrate` — tree sheets, fences — while walls still stop them. Every gun that
+   * feeds this ammo inherits it; see `CombatSystem.castRay`.
+   */
+  _strongBullet?: boolean;
   _fireSound?: string;
   /** How far the hitscan ray travels. `Infinity` means it stops only at a wall. */
   _maxRange?: number;
@@ -720,7 +726,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     // Scarcer than 9mm by design — it is what the two hardest-hitting handguns eat.
     maxStack: 128,
-    metadata: { _migrationStatus: 'imageCreated' },
+    metadata: { _strongBullet: true, _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_22LR]: {
     id: ItemId.AMMO_22LR,
@@ -1181,7 +1187,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: true,
     maxStack: 999,
-    metadata: { _migrationStatus: 'imageCreated' },
+    metadata: { _strongBullet: true, _migrationStatus: 'imageCreated' },
   },
   [ItemId.WIRE_CUTTERS]: {
     id: ItemId.WIRE_CUTTERS,

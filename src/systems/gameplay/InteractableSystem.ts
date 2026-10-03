@@ -8,11 +8,12 @@
  *  - Only impacted objects are stored in gameStore; intact = default from map JSON
  */
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { Action, Input } from '../../components/Input';
+import { Action, Input, InputMode } from '../../components/Input';
 import { AABB } from '../../components/Physics';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { Direction, vectorFromDirection } from '../../entities/Direction';
 import { DestroyedBehavior, INTERACTABLE_DEFS, InteractableDef, InteractAction, MapInteractable } from '../../entities/world/InteractableRegistry';
+import { type TransitionZone, transitionZoneOf } from '../../entities/world/MapTransition';
 import { isCollectible, ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 
 /**
@@ -85,7 +86,15 @@ export class InteractableSystem {
   private soundSystem: SoundSystem;
   private itemSystem: ItemSystem;
   private cachedColliders: AABB[] = [];
-  private cachedDoors: { x: number; y: number; destination: string }[] = [];
+  /** The members of `cachedColliders` a strong bullet passes through (fences). Same objects. */
+  private strongPenetrable = new Set<AABB>();
+  private cachedDoors: TransitionZone[] = [];
+  /**
+   * The chunk's `invisible` instances (area exits). Held apart from `active` because they are not
+   * objects: they have no sprite, so nothing that walks `active` — culling, reach, highlight, blast
+   * damage — may ever see one. `rebuildCaches` is their only reader.
+   */
+  private invisible: MapInteractable[] = [];
   private dirty = true;
   private debugGraphics: Graphics | null = null;
   private textureCache = new Map<string, Texture>();
@@ -295,6 +304,10 @@ export class InteractableSystem {
     for (const instance of interactables) {
       const def = INTERACTABLE_DEFS[instance.type];
       if (!def) continue;
+      if (def.invisible) {
+        this.invisible.push(instance);
+        continue;
+      }
 
       const objState = store.getMapObjectState(mapId, instance.id);
 
@@ -331,10 +344,19 @@ export class InteractableSystem {
       entry.sprite.removeFromParent();
     }
     this.active = [];
+    this.invisible = [];
     this.highlightedEntry = null;
     this.autoInteracted.clear();
     this.dirty = true;
     if (this.debugGraphics) this.debugGraphics.clear();
+  }
+
+  /**
+   * Whether `box` — one of this frame's dynamic colliders — belongs to an object a strong bullet
+   * passes through. Identity, not value: `CollisionWorld` merges these very objects.
+   */
+  isStrongBulletPenetrable(box: AABB): boolean {
+    return this.strongPenetrable.has(box);
   }
 
   /** Solid boxes for currently-blocking objects; recomputed only when state changes. */
@@ -371,6 +393,10 @@ export class InteractableSystem {
     reportObjectCounts('interactables', visibleCount, this.active.length);
 
     this.updateHighlight();
+
+    // Mounted, attack fires the gun and use dismounts — neither may also open the door or chest
+    // the gun happens to stand beside.
+    if (this.input.getMode() === InputMode.MOUNTED) return;
 
     // Auto-unlock keyed CONSUME interactables on proximity. This loop can't use
     // `intactInReach`, because it needs the out-of-range case too — leaving range is what
@@ -698,13 +724,14 @@ export class InteractableSystem {
   }
 
   /**
-   * Opened doors that lead somewhere — the game loop walks these to trigger transitions.
+   * Opened doors that lead somewhere, as tile rectangles — the game loop walks these to trigger
+   * transitions. Thresholds and area exits are in it from the moment they spawn.
    *
    * The same array comes back until the cache rebuilds (a spawn, a door opening, anything
    * destroyed), and a rebuild always allocates a fresh one — so a caller can watch for a
    * change by reference alone. The minimap HUD relies on that to re-scan its door markers.
    */
-  getOpenedDoorsWithDestination(): { x: number; y: number; destination: string }[] {
+  getOpenedDoorsWithDestination(): TransitionZone[] {
     if (!this.dirty) return this.cachedDoors;
     this.rebuildCaches();
     return this.cachedDoors;
@@ -712,7 +739,11 @@ export class InteractableSystem {
 
   private rebuildCaches() {
     this.cachedColliders = [];
+    this.strongPenetrable.clear();
     this.cachedDoors = [];
+    for (const instance of this.invisible) {
+      if (instance.destination) this.cachedDoors.push(transitionZoneOf(instance, instance.destination));
+    }
     for (const entry of this.active) {
       const def = INTERACTABLE_DEFS[entry.instance.type];
 
@@ -720,22 +751,14 @@ export class InteractableSystem {
       // wait for. Handled before the state tests below precisely so none of them apply to it.
       if (def.alwaysOpen) {
         if (entry.instance.destination) {
-          this.cachedDoors.push({
-            x: entry.instance.x,
-            y: entry.instance.y,
-            destination: entry.instance.destination,
-          });
+          this.cachedDoors.push(transitionZoneOf(entry.instance, entry.instance.destination));
         }
         continue;
       }
 
       // Opened doors become walkable transition zones
       if (entry.state !== MapObjectState.INTACT && entry.instance.destination && def.removesColliderOnDamage) {
-        this.cachedDoors.push({
-          x: entry.instance.x,
-          y: entry.instance.y,
-          destination: entry.instance.destination,
-        });
+        this.cachedDoors.push(transitionZoneOf(entry.instance, entry.instance.destination));
       }
 
       // Skip collider if destroyed+removed
@@ -748,6 +771,7 @@ export class InteractableSystem {
       // blocks its whole tile.
       const originX = entry.instance.x * TILE_SIZE;
       const originY = entry.instance.y * TILE_SIZE;
+      const firstBox = this.cachedColliders.length;
       const boxes = spriteAtlas.getFrameCollider(this.frameFor(def, entry.instance, entry.state));
       if (!boxes) {
         this.cachedColliders.push({ x: originX, y: originY, width: TILE_SIZE, height: TILE_SIZE });
@@ -760,6 +784,9 @@ export class InteractableSystem {
             height: box.height,
           });
         }
+      }
+      if (def.strongBulletCanPenetrate) {
+        for (let i = firstBox; i < this.cachedColliders.length; i++) this.strongPenetrable.add(this.cachedColliders[i]);
       }
     }
     this.dirty = false;

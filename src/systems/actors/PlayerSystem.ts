@@ -183,6 +183,12 @@ export class PlayerSystem {
    * player (walking, a roll) cuts it short so the pose never slides across the ground.
    */
   private interactTimer = 0;
+  /**
+   * Held in place by something the player is standing in — a mounted gun. Every frame's movement
+   * is dropped, including the soft push from bodies crowding in, so zombies can't shove a gunner
+   * off the axis. Facing is still the owner's to set (`player.direction`).
+   */
+  private anchored = false;
   // Play-test debug logging — tracks the last logged pose so movement logs only
   // fire when the tile/direction actually changes, and "stopped" fires once.
   private debugLastTileX = NaN;
@@ -375,6 +381,11 @@ export class PlayerSystem {
     this.sprite.visible = visible;
   }
 
+  /** See `anchored`. Set by `MountedWeaponSystem` on mount, cleared on dismount. */
+  setAnchored(anchored: boolean) {
+    this.anchored = anchored;
+  }
+
   update(dt: number) {
     const state = gameStore.getState();
 
@@ -481,8 +492,12 @@ export class PlayerSystem {
     const push = this.collisionWorld.separation(ActorKind.PLAYER, player, playerBox, this.separationBuf, flags);
     velocity.x += push.x;
     velocity.y += push.y;
+    // Anchored skips resolution outright rather than resolving a zero move: a gunner stands on
+    // the gun's own base collider, and resolve would push them out of it.
     const hardBodies = this.collisionWorld.bodiesFor(ActorKind.PLAYER, player, this.bodyBuf, flags);
-    const resolved = this.collisionWorld.resolve(playerBox, velocity, this.tileColliderBuf, hardBodies);
+    const resolved = this.anchored
+      ? { x: 0, y: 0 }
+      : this.collisionWorld.resolve(playerBox, velocity, this.tileColliderBuf, hardBodies);
 
     if (resolved.x !== 0 || resolved.y !== 0) {
       player.setPosition(player.x + resolved.x, player.y + resolved.y);

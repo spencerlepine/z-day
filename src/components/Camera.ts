@@ -23,6 +23,15 @@ export class Camera {
   viewportWidth: number;
   viewportHeight: number;
 
+  /** Set by `glide`: easing the whole way to the target, with the max-lag clamp off. */
+  private gliding = false;
+  /**
+   * World units the camera centres away from its target — a lean toward where the player is
+   * aiming (`setLead`). Zero except on a mounted gun.
+   */
+  private leadX = 0;
+  private leadY = 0;
+
   private shakeTimeRemaining = 0;
   private shakeDuration = 0;
   private shakeIntensity = 0;
@@ -33,8 +42,18 @@ export class Camera {
   }
 
   follow(targetX: number, targetY: number) {
-    this.x = targetX - this.viewportWidth / 2;
-    this.y = targetY - this.viewportHeight / 2;
+    this.x = targetX + this.leadX - this.viewportWidth / 2;
+    this.y = targetY + this.leadY - this.viewportHeight / 2;
+  }
+
+  /**
+   * Centres the camera this far off its target from now on (0, 0 to stop). The follow eases the
+   * change in like any other target move; a caller making a sudden one pairs it with `glide`.
+   * The caller keeps it small enough that the target stays on screen.
+   */
+  setLead(x: number, y: number) {
+    this.leadX = x;
+    this.leadY = y;
   }
 
   /**
@@ -44,8 +63,8 @@ export class Camera {
    * drift out of view no matter how fast they move or how low the framerate drops.
    */
   followSmooth(targetX: number, targetY: number, dt: number) {
-    const destX = targetX - this.viewportWidth / 2;
-    const destY = targetY - this.viewportHeight / 2;
+    const destX = targetX + this.leadX - this.viewportWidth / 2;
+    const destY = targetY + this.leadY - this.viewportHeight / 2;
 
     // t → 1 as dt grows; equivalent to lerping by a fixed fraction each frame but
     // corrected for variable dt. Guard against a non-finite/negative dt.
@@ -56,10 +75,26 @@ export class Camera {
     // Hard clamp: never let the camera trail the target by more than the max lag.
     const dx = destX - this.x;
     const dy = destY - this.y;
+    if (this.gliding) {
+      // A glide runs unclamped until it is back within the max lag, where the clamp below can
+      // resume without moving anything — so walking off straight after never leaves it unclamped.
+      if (Math.abs(dx) <= CAMERA_MAX_LAG && Math.abs(dy) <= CAMERA_MAX_LAG) this.gliding = false;
+      return;
+    }
     if (dx > CAMERA_MAX_LAG) this.x = destX - CAMERA_MAX_LAG;
     else if (dx < -CAMERA_MAX_LAG) this.x = destX + CAMERA_MAX_LAG;
     if (dy > CAMERA_MAX_LAG) this.y = destY - CAMERA_MAX_LAG;
     else if (dy < -CAMERA_MAX_LAG) this.y = destY + CAMERA_MAX_LAG;
+  }
+
+  /**
+   * For a deliberate jump of the target — the player snapping onto a mounted gun, or stepping off
+   * it: the next `followSmooth` calls ease the camera the whole way there at the usual rate,
+   * instead of the max-lag clamp yanking it to within `CAMERA_MAX_LAG` on the first frame. Only for
+   * short jumps; a long one would leave the player off-screen while the camera catches up.
+   */
+  glide() {
+    this.gliding = true;
   }
 
   /**

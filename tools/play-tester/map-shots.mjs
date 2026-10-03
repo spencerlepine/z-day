@@ -9,9 +9,16 @@
  *
  *   --map       map id to start on (set in the store before entering, so no door is driven)
  *   --shot      teleport to tile X,Y (nudged to the nearest walkable tile, read from the map JSON)
- *               and save output/map-<map>-<NAME>.png. Each `KEY:MS` after a second `@` holds that
+ *               and save output/map-<map>-<NAME>.png (`X,Y!` teleports exactly, no nudge — e.g. onto
+ *               a crown cell, to stand behind a tree). Each `KEY:MS` after a second `@` holds that
  *               key for MS ms and saves one more shot, `<NAME>-1.png`, `<NAME>-2.png`, … — e.g.
  *               `behind@40,52@ArrowUp:500+ArrowDown:900` walks up behind a tree, then back down.
+ *               `Wait:MS` holds nothing, only waits — for a map transition's fade. `KEY~:MS` holds the
+ *               key until the map changes (or MS runs out), since walking speed under SwiftShader
+ *               varies too much to time: `out@30,20@ArrowUp~:20000+Wait:3000+ArrowDown~:20000+Wait:3000`
+ *               walks out through an opening, shoots the map it arrives on, walks back and shoots
+ *               the first one again.
+ *               Each step logs the map and tile the player is on, and closes any story it opened.
  *   --dense [N] add N (default 1) shots named `dense-<k>` at the screen-sized windows of the map
  *               holding the most `objects`-layer cells (computed from the map JSON), centred on a
  *               tile reachable from the spawn — so the player stands where a player could.
@@ -54,7 +61,7 @@ const objects = layer('objects');
 const structures = layer('structures');
 const overlay = layer('ground-overlay');
 const base = layer('ground-base');
-const WATER = [4061, 4081]; // water sheet gid block [first, end)
+const WATER = [1061, 1081]; // water sheet gid block [first, end)
 // Interactables (doors above all — a doorway's structure cell is empty) count as solid.
 const interactableAt = new Set((map.interactables ?? []).map((it) => it.y * map.width + it.x));
 const walkable = (x, y) => {
@@ -77,8 +84,9 @@ const shots = [];
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] !== '--shot') continue;
   const [name, at, steps] = argv[i + 1].split('@');
-  const [x, y] = at.split(',').map(Number);
-  shots.push({ name, x, y, steps: steps ? steps.split('+').map((s) => { const [key, ms] = s.split(':'); return { key, ms: Number(ms) }; }) : [] });
+  const exact = at.endsWith('!');
+  const [x, y] = at.replace('!', '').split(',').map(Number);
+  shots.push({ name, x, y, exact, steps: steps ? steps.split('+').map((s) => { const [key, ms] = s.split(':'); return { key, ms: Number(ms) }; }) : [] });
 }
 // Tiles walkable from the spawn (objects count as solid whole — conservative), so `--dense` only
 // ever stands the player somewhere a player could actually get to.
@@ -153,13 +161,18 @@ async function run() {
   for (let i = 0; i < 90 && !live; i++) { await sleep(1000); live = await page.evaluate(() => !!window.__enemySystem); }
   if (!live) throw new Error('never reached gameplay: ' + errors.join('\n'));
 
+  // A story scene (the intro, or a boss's greeting when a teleport lands near one) freezes the
+  // gameplay loop until it closes; BACK (KeyX) skips it from any frame.
   const pending = () => page.evaluate(() => window.__gameStore.getState().pendingSceneId ?? null);
-  let clear = 0;
-  for (let i = 0; i < 30 && clear < 4; i++) {
-    if (await pending()) { clear = 0; await press('KeyX', 140); } else clear++;
-    await sleep(500);
-  }
-  if (clear < 4) throw new Error(`story "${await pending()}" still open`);
+  const dismissStories = async () => {
+    let clear = 0;
+    for (let i = 0; i < 30 && clear < 4; i++) {
+      if (await pending()) { clear = 0; await press('KeyX', 140); } else clear++;
+      await sleep(500);
+    }
+    if (clear < 4) throw new Error(`story "${await pending()}" still open`);
+  };
+  await dismissStories();
 
   await page.evaluate((on) => window.__lightingRuntime.setEnabled(on), LIGHTING);
   await page.evaluate((on) => window.__debugRuntime.setOverlay(on), DEBUG);
@@ -183,20 +196,38 @@ async function run() {
 
   const rows = [];
   for (const shot of shots) {
-    const [tx, ty] = nearestWalkable(shot.x, shot.y);
+    const [tx, ty] = shot.exact ? [shot.x, shot.y] : nearestWalkable(shot.x, shot.y);
     await page.evaluate(([x, y]) => window.__gameStore.getState().updatePosition({ x: x * 16, y: y * 16 }), [tx, ty]);
     await sleep(2500); // the smooth camera catches up
+    await dismissStories();
     const row = { name: shot.name, tile: [tx, ty] };
     if (PERF) Object.assign(row, await measure());
     const file = `map-${MAP}-${shot.name}.png`;
     await page.screenshot({ path: join(OUTPUT_DIR, file) });
     row.files = [file];
     for (let s = 0; s < shot.steps.length; s++) {
-      await page.keyboard.down(shot.steps[s].key); await sleep(shot.steps[s].ms);
-      await page.keyboard.up(shot.steps[s].key); await sleep(400);
+      const mapNow = () => page.evaluate(() => window.__gameStore.getState().currentMap);
+      if (shot.steps[s].key === 'Wait') {
+        await sleep(shot.steps[s].ms);
+      } else if (shot.steps[s].key.endsWith('~')) {
+        const key = shot.steps[s].key.slice(0, -1);
+        const from = await mapNow();
+        await page.keyboard.down(key);
+        for (let t = 0; t < shot.steps[s].ms && (await mapNow()) === from; t += 100) await sleep(100);
+        await page.keyboard.up(key); await sleep(400);
+      } else {
+        await page.keyboard.down(shot.steps[s].key); await sleep(shot.steps[s].ms);
+        await page.keyboard.up(shot.steps[s].key); await sleep(400);
+      }
+      await dismissStories();
+      const where = await page.evaluate(() => {
+        const st = window.__gameStore.getState();
+        return { map: st.currentMap, tile: [Math.floor(st.playerPosition.x / 16), Math.floor(st.playerPosition.y / 16)] };
+      });
       const stepFile = `map-${MAP}-${shot.name}-${s + 1}.png`;
       await page.screenshot({ path: join(OUTPUT_DIR, stepFile) });
       row.files.push(stepFile);
+      (row.steps ??= []).push({ step: `${shot.steps[s].key}:${shot.steps[s].ms}`, ...where });
     }
     rows.push(row);
     console.log(JSON.stringify(row));

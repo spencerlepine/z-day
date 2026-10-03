@@ -51,6 +51,7 @@ ramps:
   steel:          [[74, 80, 86],   [108, 114, 120], [146, 152, 156]]
   rust:           [[92, 44, 28],   [128, 64, 38],   [158, 92, 56]]
   concrete:       [[70, 72, 72],   [98, 100, 98],   [126, 128, 124]]
+  brass:          [[84, 64, 32],   [124, 96, 46],   [162, 130, 66]]     # cartridge brass: tarnished, the one warm metal (ammo belts)
 
   # --- horror
   blood:          [[64, 16, 18],   [100, 26, 26],   [132, 42, 38]]
@@ -65,3 +66,5 @@ singles:
   mouth:      [96, 30, 30]
   teeth:      [200, 194, 172]
   shine:      [170, 176, 178]
+  flash_white:  [238, 232, 208]   # muzzle flash core: warm, not pure white
+  flash_orange: [226, 138, 48]    # muzzle flash rim

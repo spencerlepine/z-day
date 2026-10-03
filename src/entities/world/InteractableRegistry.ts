@@ -11,6 +11,7 @@
  */
 import { MapObjectState } from '../../state/gameStore';
 import { ItemId } from '../items/ItemRegistry';
+import type { Direction } from '../Direction';
 
 /**
  * One independent loot roll on a container. Every entry is rolled separately, so a
@@ -44,6 +45,12 @@ export enum InteractableType {
   WAREHOUSE_DOOR = 'warehouse_door',
   LAB_DOOR = 'lab_door',
   DOORWAY = 'doorway',
+  /**
+   * An invisible area transition: the rectangle a forest border's trail opening hands the player on
+   * to the next chunk through. Its size is instance data (`MapInteractable.width` / `height`), so a
+   * 4-tile opening is one trigger, not four.
+   */
+  AREA_EXIT = 'area_exit',
   METAL_BOX = 'metal_box',
   WOODEN_BARREL = 'wooden_barrel',
   METAL_BARREL = 'metal_barrel',
@@ -111,8 +118,20 @@ export interface InteractableDef {
    * It still needs a `destination`, like any other door: without one it is an ordinary floor tile.
    */
   alwaysOpen?: boolean;
+  /**
+   * Draws nothing and is never an object the player meets — no sprite, no collider, no reach, no
+   * hint, no explosion damage: only the transition rectangle it declares (`MapInteractable.width` /
+   * `height`). Only meaningful with `alwaysOpen`. `InteractableSystem.spawnForChunk` keeps these out
+   * of its interactive list entirely, so no interaction path has to know they exist.
+   */
+  invisible?: boolean;
   requiresInventory?: string;
   requiresKey?: string;
+  /**
+   * A strong bullet (`_strongBullet` ammo, a mounted .50 cal) passes through this object's
+   * collider — a chain-link fence, not a crate. Ordinary rounds still stop on it.
+   */
+  strongBulletCanPenetrate?: boolean;
   interactAction?: InteractAction;
   narrowInteract?: boolean;
   unableToInteractText?: string;
@@ -187,6 +206,22 @@ export interface MapInteractable {
   y: number;
   requiresKey?: string;
   destination?: string;
+  /**
+   * The transition's size in tiles, right and down from (`x`, `y`). Read only for an `alwaysOpen`
+   * transition (an `AREA_EXIT` above all); absent means 1. See `transitionZoneOf`.
+   */
+  width?: number;
+  height?: number;
+  /**
+   * Where a player coming IN through this door lands — the tile just inside it, on this map — when
+   * they arrive from `destination`. The game looks up the destination map's door back (the one whose
+   * `destination` is the map just left) and reads this off it; a door without one lands the player
+   * on the map's `spawnX`/`spawnY`. Must not overlap the door itself, or the player bounces straight
+   * back. See `arrivalTile`.
+   */
+  arrival?: { x: number; y: number };
+  /** The way a player landing on `arrival` faces: into the map, away from this door. */
+  arrivalFacing?: Direction;
   /**
    * Text shown when this instance is read, one page per entry. Authored per map instance (the
    * generator writes a sign's copy), and rendered by `DialogOverlay` in the same box a conversation
@@ -317,6 +352,28 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     // `getOpenedDoorsWithDestination` reads the surviving instance to find the `destination`.
     destroyedBehavior: DestroyedBehavior.PERSIST,
     alwaysOpen: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'doorway-floor',
+      [MapObjectState.DAMAGED]: 'doorway-floor',
+    },
+    fallbackColor: { intact: 0xe8e7ed, damaged: 0xe8e7ed },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-open.wav',
+  },
+  /**
+   * A trail's exit — an invisible rectangle across a forest border's opening, a few tiles out from
+   * the playable edge, with the path and the trees carrying on past it. Overlapping any of it is the
+   * transition; there is no key, as on a threshold (an open trail is not a door). As DOORWAY, the
+   * durability, sprites and sound are shape the def requires, never read: `invisible` keeps it off
+   * every drawing and interaction path.
+   */
+  [InteractableType.AREA_EXIT]: {
+    type: InteractableType.AREA_EXIT,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    invisible: true,
     sprites: {
       [MapObjectState.INTACT]: 'doorway-floor',
       [MapObjectState.DAMAGED]: 'doorway-floor',
@@ -485,6 +542,7 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to cut',
     narrowInteract: true,
+    strongBulletCanPenetrate: true,
     // TODO-HUMAN-ADD-ART: no grayscale gate art exists, so both states borrow the plain fence
     // run. The gate reads as a section of fence until then, which is why the generator no
     // longer places one — a fence enclosure gets an open gap instead (see
@@ -549,6 +607,7 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to cut',
     narrowInteract: true,
+    strongBulletCanPenetrate: true,
     sprites: {
       [MapObjectState.INTACT]: `grayscale-fence-${variant}`,
       [MapObjectState.DAMAGED]: `grayscale-fence-${variant}`,

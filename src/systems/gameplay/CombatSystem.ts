@@ -17,7 +17,7 @@
  */
 import { Container, Graphics } from 'pixi.js';
 import { CollisionWorld } from '../../components/CollisionWorld';
-import { Action, Input } from '../../components/Input';
+import { Action, Input, InputMode } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { angleFromDirection, Direction, vectorFromDirection } from '../../entities/Direction';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
@@ -243,7 +243,10 @@ export class CombatSystem {
     }
 
     // Attacking is forfeited for the duration of a roll — no punching or shooting mid-roll.
+    // Mounted, the attack key belongs to the gun: MountedWeaponSystem fires it through
+    // `fireMountedShot`, and the held item stays holstered.
     if (
+      this.input.getMode() !== InputMode.MOUNTED &&
       this.input.isActive(Action.ATTACK) &&
       this.attackCooldownTimer <= 0 &&
       !this.isAttacking &&
@@ -403,8 +406,27 @@ export class CombatSystem {
     const impactRadiusPx = meta._impactRadius! * TILE_SIZE;
     const damage = meta.attackStat!;
     const piercing = weaponId === ItemId.SHOTGUN;
+    const strong = ITEM_REGISTRY[ammoType]?.metadata?._strongBullet === true;
 
-    this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, piercing);
+    this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, piercing, strong);
+  }
+
+  /**
+   * Fires one round from a mounted gun along an exact ray — no ammo, no aim assist, no spread
+   * (the gun applies its own). Otherwise the M4's shot: the report, camouflage broken, and the
+   * same hitscan `castRay` with its tracer, wall stops and `damageEnemy` hits. `strong` is the
+   * gun's `strongBullet`: through trees and fences. `tracerSkip` px of the ray are left undrawn —
+   * see `MountedWeaponDef.tracerSkipPx`.
+   */
+  fireMountedShot(
+    startX: number, startY: number, dirX: number, dirY: number,
+    maxRangeTiles: number, impactRadiusTiles: number, damage: number, sound: string, strong: boolean,
+    tracerSkip: number,
+  ) {
+    breakCamouflage();
+    this.soundSystem.play(sound);
+    const maxRangePx = maxRangeTiles === Infinity ? UNLIMITED_RANGE_PX : maxRangeTiles * TILE_SIZE;
+    this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, false, strong, tracerSkip);
   }
 
   /**
@@ -745,8 +767,9 @@ export class CombatSystem {
 
     // A zero radius has no target, same as nothing being in range — pass null so the
     // reticle fades out instead of being cut.
+    // Mounted, the gun's own cursor is the aim, so the auto-aim reticle fades out.
     let target: CrosshairTarget | null = null;
-    if (radius > 0) {
+    if (radius > 0 && this.input.getMode() !== InputMode.MOUNTED) {
       const playerCX = player.centerX;
       const playerCY = player.centerY;
       target = this.getClosestCrosshairTarget(
@@ -846,6 +869,10 @@ export class CombatSystem {
     dirX: number, dirY: number,
     maxRange: number, impactRadius: number,
     damage: number, piercing: boolean,
+    /** A strong bullet passes through trees and fences (`strongBulletCanPenetrate`); walls still stop it. */
+    strong: boolean,
+    /** Pixels from the start before the tracer is drawn — the ray itself hits from the start. */
+    tracerSkip = 0,
   ) {
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);
@@ -853,7 +880,9 @@ export class CombatSystem {
 
     // Water is solid to walking but not to a bullet, so the projectile grid is the right
     // one here — a shot crosses a river and reaches whatever is standing in it.
-    const solidGrid = this.mapSystem.getProjectileSolidGrid(chunk);
+    const solidGrid = strong
+      ? this.mapSystem.getStrongProjectileSolidGrid(chunk)
+      : this.mapSystem.getProjectileSolidGrid(chunk);
     const gridWidth = chunk.width;
     const enemies = this.enemySystem.getEnemies();
     const hitIndices = new Set<number>();
@@ -877,7 +906,7 @@ export class CombatSystem {
 
       // Dynamic obstacles — crates, chests, barrels, placed objects — stop a bullet the
       // same way a wall does; the shared impact dust spawns at the stop point below.
-      if (this.isDynamicColliderAt(rx, ry)) break;
+      if (this.isDynamicColliderAt(rx, ry, strong)) break;
 
       for (let i = enemies.length - 1; i >= 0; i--) {
         if (hitIndices.has(i)) continue;
@@ -897,7 +926,9 @@ export class CombatSystem {
 
     const endX = startX + dirX * dist;
     const endY = startY + dirY * dist;
-    this.spawnTracer(startX, startY, dirX, dirY, dist);
+    if (dist > tracerSkip) {
+      this.spawnTracer(startX + dirX * tracerSkip, startY + dirY * tracerSkip, dirX, dirY, dist - tracerSkip);
+    }
     if (debugRuntime.overlayEnabled) this.drawDebugRay(startX, startY, endX, endY);
     this.dustSystem?.spawn(endX, endY);
 
@@ -908,9 +939,13 @@ export class CombatSystem {
     }
   }
 
-  /** Whether a world point is inside any dynamic collider (crate, barrel, placed object). */
-  private isDynamicColliderAt(x: number, y: number): boolean {
+  /**
+   * Whether a world point is inside any dynamic collider (crate, barrel, placed object) — for a
+   * strong bullet, any that it doesn't penetrate.
+   */
+  private isDynamicColliderAt(x: number, y: number, strong: boolean): boolean {
     for (const c of this.collisionWorld.dynamicColliders) {
+      if (strong && this.interactableSystem?.isStrongBulletPenetrable(c)) continue;
       if (x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height) return true;
     }
     return false;

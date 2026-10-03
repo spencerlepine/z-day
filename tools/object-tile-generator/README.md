@@ -242,6 +242,7 @@ png: ../../../src/assets/sprites/tiles/objects/static/16x16-oak-trees.png
 json: ../../../src/assets/sprites/tiles/objects/static/oak-trees.json
 game_image: /sprites/tiles/objects/static/16x16-oak-trees.png
 minimap_color: "#2b4232"        # per-object override: minimap_color on the entry
+strong_bullet_can_penetrate: true   # game flag: rifle rounds / .50 cal pass through (tree sheets)
 description: ...
 objects:
   - {model: ../models/oak/small-variation-1.object.yaml}
@@ -252,6 +253,7 @@ reorder or remove entries once maps place them: that changes gids. Allocated gid
 
 | sheet | firstgid | |
 |---|---|---|
+| *ground terrain* | 1001-3000 | reserved for `tiles/ground/tilesets.json`, 20 gids per material; never put an object sheet here |
 | `trees` (hand-drawn) | 4301 | not built by this tool |
 | `prunus-trees` | 4401 | |
 | `oak-trees` | 4701 | |

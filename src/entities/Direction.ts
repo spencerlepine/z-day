@@ -67,6 +67,22 @@ export function facing8FromVector(x: number, y: number): Direction {
   return sx < 0 ? Direction.LEFT : Direction.RIGHT;
 }
 
+/** The eight facings in angle order from RIGHT, turning clockwise on screen (y down). */
+const FACINGS_BY_OCTANT: Direction[] = [
+  Direction.RIGHT, Direction.DOWN_RIGHT, Direction.DOWN, Direction.DOWN_LEFT,
+  Direction.LEFT, Direction.UP_LEFT, Direction.UP, Direction.UP_RIGHT,
+];
+
+/**
+ * Eight-way facing nearest to an arbitrary vector — its angle snapped to the closest 45°.
+ * Unlike `facing8FromVector`, which reads only the signs of held keys, this one is for aiming at
+ * a point (a mounted gun turning toward its cursor). Player-only art applies, as above.
+ */
+export function facing8FromAngle(x: number, y: number): Direction {
+  const octant = Math.round(Math.atan2(y, x) / (Math.PI / 4));
+  return FACINGS_BY_OCTANT[(octant + 8) % 8];
+}
+
 /**
  * The direction whose animation row should be played for `direction`. A left-hand facing
  * maps to its right-hand counterpart, because no sheet ships left-facing art — pair this

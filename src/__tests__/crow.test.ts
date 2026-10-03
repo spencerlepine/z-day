@@ -202,6 +202,8 @@ function makeSystem(): { system: CrowSystem; camera: Camera; sounds: string[] } 
   const mapSystem = {
     isTileSolid: (gid: number) => gid === WALL_GID,
     getComponentGrid: () => componentGrid,
+    // The whole test map is the playable area.
+    getPlayableMask: () => new Uint8Array(WIDTH * HEIGHT).fill(1),
   } as unknown as MapSystem;
   const collisionWorld = { refresh: () => {}, isBoxClear: (box: AABB) => isBoxClear(box) } as unknown as CollisionWorld;
   // A camera big enough to see the whole map, so nothing is culled unless a test moves it.

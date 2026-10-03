@@ -6,19 +6,32 @@
  * across the world like towns rather than a grid, plus the indoor `*_room` maps behind their
  * building doors (see the "Indoor rooms" section).
  *
+ * ── Each chunk is closed in by a BORDER ──────────────────────────────────────
+ * A noisy ring marks the playable area's edge (`generateBaseAndPerimeter`, `computeInterior`). A
+ * FOREST chunk — the default — clears it and packs the band outside with tree clusters on a sealing
+ * lattice (`placeForestBorder`), checked shut against a player-sized box (`borderLeakTest`); a WALL
+ * chunk draws the ring itself with the `walls` autotile (`resolveWallGids`). `CONFIG.border` picks,
+ * per chunk. Either way the only way out is a connection: a forest chunk's OPENINGS, a wall chunk's
+ * doors.
+ *
+ * ── A forest chunk is left by a trail ───────────────────────────────────────
+ * Each link of a FOREST chunk is an opening on the side facing the neighbour (`planOpenings`): a
+ * corridor cut through the band, a dirt trail down it, and an invisible `area_exit` rectangle across
+ * it a few tiles out, which hands the player on the moment they touch it. They arrive on the
+ * neighbour's trail back (`arrival`, read off the door back by the game).
+ *
  * ── Doors face SOUTH, so they need FLOOR BELOW them ─────────────────────────
  * There is one door sprite and it is drawn face-on from the south, so the player stands on the
- * cell BELOW a doorway to face it. Every placement follows from that: the map perimeter's NORTH
- * arc (`doorwayRingCells`, floor below is the room) or a building's SOUTH wall run
- * (`placeBuildings`, floor below is the open ground outside). Nothing places a door anywhere else,
- * which is why the old radial "march toward the neighbour" side-picking is gone — it put
- * south-facing art into east, west and north walls indiscriminately.
+ * cell BELOW a doorway to face it. Every DOOR placement follows from that: a wall ring's NORTH arc
+ * (`doorwayRingCells`, floor below is the room) or a building's SOUTH wall run (`placeBuildings`,
+ * floor below is the open ground outside). Nothing places a door anywhere else. An opening has no
+ * art to face anywhere, which is why only it may take any side.
  *
  * ── V2 layer model ──────────────────────────────────────────────────────────
  * Ground is TWO layers rather than one:
  *
  *   ground-base     grass center tile, filled out to `CONFIG.groundBase.outerMargin`
- *                   tiles past the perimeter wall and empty beyond that. Guarantees
+ *                   tiles past the ring and empty beyond that. Guarantees
  *                   the player can never see through the ground anywhere they can
  *                   stand, while leaving the map corners transparent so a room's
  *                   minimap footprint is its silhouette rather than a green square.
@@ -117,13 +130,12 @@ const Tile = {
 // ─────────────────────────────────────────────────────────────────────────────
 // GID allocation. Contiguous per sheet; must match tilesets.json.
 //
-//   grass  4001-4015    dirt  4021-4035    gravel 4041-4055   water 4061-4075
-//   sand   4081-4095    forest-floor 4101-4115   (Layer 1b, `ground-underlay` — never overlay materials)
-//   rocks  3205  (V1 sheet, retained for ground-decor)
+// Ground terrain owns the block 1001-3000: one 20-gid sheet per material, in order, so a new
+// material takes the next free multiple of 20 (+1) — room for 100. Nothing else may allocate there.
 //
-// The single-tile `wall` / `wall-overhead` / `door` / `chest` sheets (4081-4092) are
-// superseded by the nine-slice sheets below and no longer emitted. They stay
-// registered in tilesets.json for hand-authored maps.
+//   grass  1001-1020    dirt  1021-1040    gravel 1041-1060   water 1061-1080
+//   sand   1081-1100    forest-floor 1101-1120   (Layer 1b, `ground-underlay` — never overlay materials)
+//   rocks  3205  (V1 sheet, retained for ground-decor)
 // ─────────────────────────────────────────────────────────────────────────────
 const Material = {
   GRASS: 'grass',
@@ -135,12 +147,12 @@ const Material = {
 };
 
 const MATERIAL_FIRSTGID = {
-  [Material.GRASS]: 4001,
-  [Material.DIRT]: 4021,
-  [Material.GRAVEL]: 4041,
-  [Material.WATER]: 4061,
-  [Material.SAND]: 4081,
-  [Material.FOREST_FLOOR]: 4101,
+  [Material.GRASS]: 1001,
+  [Material.DIRT]: 1021,
+  [Material.GRAVEL]: 1041,
+  [Material.WATER]: 1061,
+  [Material.SAND]: 1081,
+  [Material.FOREST_FLOOR]: 1101,
 };
 
 /** Resolve a material + local sheet tile to a global tile id. */
@@ -463,6 +475,56 @@ const TreeSize = {
   LARGE: 'large',
 };
 
+/**
+ * What closes a chunk in — the edge of its playable area. Picked per chunk (`CONFIG.border`, a room's
+ * own `border`); either way the player cannot leave except through a connection.
+ */
+const BorderKind = {
+  /** Bands of tree clusters packed on a sealing lattice (`placeForestBorder`); links are openings in it (`planOpenings`). */
+  FOREST: 'forest',
+  /** The one-tile `walls` autotile ring (`generateBaseAndPerimeter` → `resolveWallGids`), doors in its north arc. */
+  WALL: 'wall',
+};
+
+/**
+ * A side of a chunk's playable area — which way a forest opening runs out (`planOpenings`). `u` is
+ * the outward axis: a cell's coordinate along it is `x` or `y`, negated for north and west, so
+ * "further out" is always a larger `u`, and `lane` is the other coordinate.
+ */
+const Side = {
+  NORTH: 'north',
+  EAST: 'east',
+  SOUTH: 'south',
+  WEST: 'west',
+};
+
+/**
+ * A facing, spelled as `Direction` in src/entities/Direction.ts — what a door's `arrivalFacing` holds:
+ * the way a player arriving through it faces, into the map and away from the door.
+ */
+const Facing = {
+  UP: 'up',
+  DOWN: 'down',
+  LEFT: 'left',
+  RIGHT: 'right',
+};
+
+/** Per `Side`, the facing into the playable area from an opening on it. */
+const INWARD_FACING = {
+  [Side.NORTH]: Facing.DOWN,
+  [Side.SOUTH]: Facing.UP,
+  [Side.EAST]: Facing.LEFT,
+  [Side.WEST]: Facing.RIGHT,
+};
+
+/** Per `Side`: a cell's `{ lane, u }` from its (x, y), and back. See `Side`. */
+const SIDE_AXES = {
+  [Side.NORTH]: { toCell: (lane, u) => ({ x: lane, y: -u }), toAxes: (x, y) => ({ lane: x, u: -y }) },
+  [Side.SOUTH]: { toCell: (lane, u) => ({ x: lane, y: u }), toAxes: (x, y) => ({ lane: x, u: y }) },
+  [Side.EAST]: { toCell: (lane, u) => ({ x: u, y: lane }), toAxes: (x, y) => ({ lane: y, u: x }) },
+  [Side.WEST]: { toCell: (lane, u) => ({ x: -u, y: lane }), toAxes: (x, y) => ({ lane: y, u: -x }) },
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIG — tweak these to control generation
 // ─────────────────────────────────────────────────────────────────────────────
@@ -471,13 +533,16 @@ const CONFIG = {
 
   // The overworld chunks, one map each. Index order IS the map id (`001_overworld` is index 0), and
   // `bosses` / `cutscenes` below are keyed by that index — reorder this list and move them with it.
-  // `region` places the chunk on the world map; see `world` below.
+  // `region` places the chunk on the world map; see `world` below. `border` (a `BorderKind`) overrides
+  // `border.default` for that chunk.
   rooms: [
     { name: 'Outskirts West', difficulty: 'nightmare', region: Region.FOREST },
     { name: 'Outskirts East', difficulty: 'moderate', region: Region.FOREST },
     { name: 'Industrial Zone', difficulty: 'dangerous', region: Region.DOWNTOWN },
     { name: 'Suburban West', difficulty: 'moderate', region: Region.FOREST },
-    { name: 'Town Center', difficulty: 'dangerous', region: Region.DOWNTOWN },
+    // Walled rather than wooded: a desert town (`biome.deserts.anchors`) — nothing grows on sand —
+    // and the one chunk that keeps the wall-ring pipeline exercised and verified.
+    { name: 'Town Center', difficulty: 'dangerous', region: Region.DOWNTOWN, border: BorderKind.WALL },
     { name: 'Factory Grounds', difficulty: 'hostile', region: Region.DOWNTOWN },
     { name: 'Southern Fields', difficulty: 'safe', region: Region.SWAMP },
     { name: 'Residential South', difficulty: 'moderate', region: Region.FOREST },
@@ -503,9 +568,9 @@ const CONFIG = {
     // holds and how big they roll. `chunkSize` is that w/h range, and is what makes a region read
     // as big or small on the map. Keep a region's disc on its own side of every barrier.
     regions: {
-      [Region.FOREST]: { name: 'Forest', center: { x: 135, y: 105 }, radius: 130, chunkSize: { min: 72, max: 86 } },
-      [Region.DOWNTOWN]: { name: 'Downtown', center: { x: 268, y: 110 }, radius: 150, chunkSize: { min: 90, max: 104 } },
-      [Region.SWAMP]: { name: 'Swamp', center: { x: 200, y: 258 }, radius: 90, chunkSize: { min: 60, max: 66 } },
+      [Region.FOREST]: { name: 'Forest', center: { x: 115, y: 110 }, radius: 170, chunkSize: { min: 72, max: 86 } },
+      [Region.DOWNTOWN]: { name: 'Downtown', center: { x: 295, y: 110 }, radius: 190, chunkSize: { min: 90, max: 104 } },
+      [Region.SWAMP]: { name: 'Swamp', center: { x: 205, y: 300 }, radius: 120, chunkSize: { min: 60, max: 66 } },
     },
 
     // A barrier is a polyline band of world space, `width` tiles across, that no chunk may sit in
@@ -513,7 +578,7 @@ const CONFIG = {
     // other region. Purely layout: nothing is drawn in it yet, it reads as open ground on the map.
     barriers: [
       // Forest and Downtown face each other across it; the way between them is south, via the Swamp.
-      { name: 'Ridge Mountains', width: 20, points: [{ x: 197, y: -10 }, { x: 200, y: 95 }, { x: 196, y: 190 }] },
+      { name: 'Ridge Mountains', width: 20, points: [{ x: 202, y: -40 }, { x: 205, y: 95 }, { x: 201, y: 215 }] },
     ],
 
     // Empty tiles kept between two chunks' footprints — the WHOLE footprint, grass margin included.
@@ -525,8 +590,8 @@ const CONFIG = {
     // Starting spots sampled per chunk before its region is declared too crowded to fit it.
     placementAttempts: 1500,
 
-    // Fewest connection doors a chunk's north arc must hold; sizes below it are re-rolled. At
-    // least 2, so a chunk on the spanning tree can always link onward.
+    // Fewest links a chunk must hold (`chunkShape`'s `doorCapacity`); sizes below it are re-rolled.
+    // At least 2, so a chunk on the spanning tree can always link onward.
     minDoorCapacity: 2,
   },
 
@@ -554,13 +619,14 @@ const CONFIG = {
     ],
 
     // A lake is a noisy disc. `shapeNoise` is how far its radius wanders (0 = a circle). Its widest
-    // possible shore keeps `ringClearance` tiles outside every chunk's wall ring, so a lake can lap
-    // into a chunk's grass margin but never reaches the wall, let alone across it.
+    // possible shore keeps `ringClearance` tiles outside every chunk's border (`borderReach`: the ring,
+    // and a forest's band), so a lake can lap into a chunk's grass margin but never reaches the
+    // border, let alone across it.
     lakes: { count: 3, radius: { min: 10, max: 18 }, shapeNoise: 0.45, ringClearance: 4, attempts: 400 },
 
     // A river is a meandering band from a point on the world's rim into a lake — every river ends in
-    // one, round-robin over `lakes`. It NEVER crosses a chunk's wall ring: its course is a
-    // shortest path (`routeRiver`) over world tiles with every ring, grown by `ringClearance` tiles
+    // one, round-robin over `lakes`. It NEVER crosses a chunk's border: its course is a
+    // shortest path (`routeRiver`) over world tiles with every border (`borderReach`), grown by `ringClearance` tiles
     // of bank past the river's own half-width, walled off — so it goes around a town, through the
     // gaps between them, and at most runs past one in its grass margin. That path is only the
     // backbone: a shortest path on a tile grid is long straight and 45° runs, so `snake` (below)
@@ -627,15 +693,16 @@ const CONFIG = {
       // One placement grid per role. The world is cut into rows of `bands` (heights, repeating) and
       // each row into blocks `w` wide; `stagger` shifts every other row one tile, brick-fashion. A
       // block holds at most one object, its foot hashed among the block's `spot.cols` left columns
-      // and `spot.rows` bottom rows, and the object must fit inside the block less `gutter` tiles on
-      // its right and top — so two objects of one role never touch, and with `gutter: 0` they tile.
+      // and `spot.rows` bottom rows (the others tried in turn where the ground there holds nothing),
+      // and the object must fit inside the block less `gutter` tiles on its right and top — so two
+      // objects of one role never touch, and with `gutter: 0` they tile.
       // `exactHeight` takes only objects as tall as their band; `forestInset` requires a forest
       // round the object's footprint that many tiles deep (so clusters stop short of a forest's edge
       // and the singles take it); `clearance` keeps that many tiles round the object free of every
       // other object. Inside a chunk's wall ring a candidate is also thinned to `interiorDensity`.
       grids: {
-        [ObjectRole.CLUSTER]: { w: 2, bands: [4, 5, 3, 4, 5, 4, 3, 5], stagger: true, spot: { cols: 1, rows: 1 }, gutter: 0, exactHeight: true, forestInset: 1, clearance: 0, interiorDensity: 0.45 },
-        [ObjectRole.TREE]: { w: 3, bands: [5], stagger: false, spot: { cols: 2, rows: 2 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 0, interiorDensity: 1 },
+        [ObjectRole.CLUSTER]: { w: 2, bands: [4, 5, 3, 4, 5, 4, 3, 5], stagger: true, spot: { cols: 1, rows: 1 }, gutter: 0, exactHeight: true, forestInset: 1, clearance: 0, interiorDensity: 0.75 },
+        [ObjectRole.TREE]: { w: 3, bands: [4, 5], stagger: false, spot: { cols: 2, rows: 2 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 0, interiorDensity: 1 },
         [ObjectRole.DEAD]: { w: 5, bands: [6], stagger: true, spot: { cols: 3, rows: 2 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 1, interiorDensity: 1 },
         [ObjectRole.SCATTER]: { w: 4, bands: [4], stagger: true, spot: { cols: 3, rows: 3 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 1, interiorDensity: 1 },
       },
@@ -657,8 +724,8 @@ const CONFIG = {
           [ObjectRole.SCATTER]: { forest: 0.2, open: 0.08, families: { [Flora.BUSH]: 2, [Flora.ROCK]: 3 } },
         },
         [Region.SWAMP]: {
-          [ObjectRole.DEAD]: { forest: 0.6, open: 0.3, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1, [Flora.OAK]: 1, [Flora.PRUNUS]: 1, [Flora.STUMP]: 2 } },
-          [ObjectRole.SCATTER]: { forest: 0.35, open: 0.2, families: { [Flora.LOG]: 4, [Flora.BUSH]: 2, [Flora.ROCK]: 1 } },
+          [ObjectRole.DEAD]: { forest: 0.9, open: 0.75, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1, [Flora.OAK]: 1, [Flora.PRUNUS]: 1, [Flora.STUMP]: 2 } },
+          [ObjectRole.SCATTER]: { forest: 0.6, open: 0.5, families: { [Flora.LOG]: 4, [Flora.BUSH]: 2, [Flora.ROCK]: 1 } },
         },
       },
     },
@@ -720,7 +787,8 @@ const CONFIG = {
   // fill — that is what the unconditional rectangle fill used to guarantee. Keep
   // `outerMargin` above roughly half a viewport in tiles.
   groundBase: {
-    // Tiles of grass kept outside the wall ring.
+    // Tiles of grass kept outside the ring, at least — `chunkShellMargin` grows it to what the
+    // largest view needs (`border.forest.view`).
     outerMargin: 10,
     // Ragged outer edge of that band, so the shell is not a clean circle.
     noiseAmplitude: 3,
@@ -739,6 +807,100 @@ const CONFIG = {
     // the sides, 6px at the base of a top run), so a single course is impassable while
     // reading as a wall rather than as a 3-deep block of stone.
     thickness: 1,
+  },
+
+  // What closes each chunk in: `BorderKind.FOREST` (the default) or `BorderKind.WALL`, overridden per
+  // room by its own `border`. Either way the ring above is the playable area's edge — `computeInterior`
+  // reads it — and only what is drawn along it differs:
+  //
+  //  - WALL draws the ring itself, one course of the `walls` autotile, at `perimeter.radiusShrink`.
+  //  - FOREST clears the ring and packs tree clusters into the band outside it (`placeForestBorder`),
+  //    so the ground and the trees run on past the playable edge instead of stopping at a wall.
+  //
+  // Walled compounds INSIDE a town (`wallCompounds`) are a separate thing and stay whatever this says.
+  border: {
+    default: BorderKind.FOREST,
+    forest: {
+      // Tiles of band outside the ring that a FOOTPRINT may stand in (1 = the ring's own cells).
+      // Crowns may hang past it, or over the playable edge. About 5 already seals — a whole cluster in
+      // every lattice column, on every side, over the ring's staircase; 8 makes it read as a forest.
+      depth: 8,
+      // Tiles of ground every REACHABLE cell must have around it, so the camera never shows the void
+      // past the map: half the largest view `ViewportSystem` allows (32×18 tiles — `capVisible` holds
+      // it on any canvas up to its MAX_SCALE) plus one for the cell the player stands part-way into,
+      // the camera's 4 px lag and its 3 px shake. The camera does not clamp to the map. Every
+      // chunk's map, a wall chunk's too, is sized from its ring to hold this (`chunkMapSize`) and its grass shell grown to
+      // match (`chunkShellMargin`); `verify-maps.mjs` asserts it on every reachable cell.
+      view: { x: 17, y: 10 },
+      // Tiles past the ring a reachable pocket of the band can reach (a crown gap open to the
+      // playable side), counted on top of `view`.
+      pocketSlack: 3,
+      // The player's collider, in px. Two side-by-side clusters must leave a slot NARROWER than `w`
+      // between their boxes, or the band has a seam you can walk through (see `BORDER_LATTICE`), and
+      // the closure check (`borderLeakTest`) floods with a box this size.
+      player: { w: 12, h: 14 },
+      // The sealing lattice: columns `columnWidth` tiles wide (a cluster's width), each a stack of
+      // clusters cut by `bands` (heights, repeating down the column, each holding a cluster exactly
+      // that tall), every odd column shifted `shift` rows down. Per region, with the `families` that
+      // grow in it. Bands of 3 and 4 only: a 5-tall cluster's three crown rows leave a gap no
+      // neighbour can bridge. `shift` must put a neighbour's box beside every gap in a column — 1 or
+      // 2 for `[3]`, 2 for `[3, 4]`.
+      //
+      // The lattice's phase is the world's, not the ring's, so where a band would put a footprint on
+      // the playable side the cluster is dropped and the forest's inner edge is left ragged. `edge`
+      // dresses those cells: single trees and bushes (`ObjectRole.TREE` and bushes from
+      // `SCATTER`) of those family weights, at `edgeChance` per free band cell, sized by `edgeSizes`.
+      // Not part of the seal — the lattice is shut without them.
+      columnWidth: 2,
+      regions: {
+        // Fir has no cluster narrow enough for the tight columns, and hemlock no medium one, so the
+        // forest's border is small clusters only — see "Forest borders" in the README.
+        [Region.FOREST]: {
+          bands: [3], shift: 1, families: { [Flora.FIR]: 2, [Flora.HEMLOCK]: 1 },
+          edge: { [Flora.FIR]: 2, [Flora.HEMLOCK]: 2, [Flora.BUSH]: 1 },
+        },
+        [Region.DOWNTOWN]: {
+          bands: [3, 4], shift: 2, families: { [Flora.OAK]: 1, [Flora.PRUNUS]: 1 },
+          edge: { [Flora.OAK]: 2, [Flora.PRUNUS]: 2, [Flora.BUSH]: 1 },
+        },
+        [Region.SWAMP]: {
+          bands: [3, 4], shift: 2, families: { [Flora.HEMLOCK]: 1, [Flora.OAK]: 1 },
+          edge: { [Flora.HEMLOCK]: 1, [Flora.OAK]: 1, [Flora.BUSH]: 2 },
+        },
+      },
+      edgeChance: 0.7,
+      edgeSizes: { [TreeSize.SMALL]: 2, [TreeSize.MEDIUM]: 3, [TreeSize.LARGE]: 2 },
+      // Inside the ring, tiles of bare ground (no dirt, gravel or water) kept along the forest's edge,
+      // so no pond can touch the forest floor the clusters stand on.
+      clearInside: 2,
+      // A link is an OPENING (`planOpenings`): a straight corridor `width` tiles across (3-5), cut through
+      // the band from the playable edge out to the map's edge on the side facing the neighbour, with a
+      // trail down it, and an invisible `type` rectangle across it — the transition.
+      opening: {
+        type: 'area_exit',
+        width: 4,
+        // Tiles of forest kept between two openings' corridors, anywhere along them.
+        spacing: 6,
+        // Bearings tried, in degrees off the one straight at the neighbour, until one fits (clear of the
+        // other openings and of water, and leaving the border shut). A bearing picks the side — the
+        // nearest of the four — and where along it the corridor runs.
+        sweep: [0, 10, -10, 20, -20, 30, -30, 40, -40, 50, -50, 60, -60, 75, -75, 90, -90],
+        // The trigger: `depth` tiles thick, `inset` tiles out past the corridor's mouth (its first row
+        // clear of the playable area in every lane). It spans the corridor, plus up to `flank` tiles
+        // into the trees either side — the first of these that leaves the border shut, since a cut
+        // through the lattice can leave a crown pocket running alongside it. Overlapping a tree is
+        // harmless; the player only ever touches the part they can stand in.
+        trigger: { inset: 2, depth: 2, flank: [0, 1, 2, 3] },
+        // Tiles inside the playable edge, down the corridor's middle, that a player coming in lands on.
+        arrival: 2,
+        // The trail: `width` lanes down the corridor's middle, from `inward` tiles inside the playable
+        // edge out to the end of the ground (never over water). Gravel where dirt can't go (a desert).
+        path: { width: 2, inward: 7, material: Material.DIRT, desertMaterial: Material.GRAVEL },
+        // The flanks' dressing (`dressOpenings`): trees and bushes on every free cell within `reach`
+        // tiles of a corridor, so the cut reads `width` wide however many lattice clusters it took out.
+        dressing: { reach: 4 },
+      },
+    },
   },
 
   // Texture for the full ground tiles. Each material sheet carries four variants of its CENTER tile
@@ -948,6 +1110,23 @@ const CONFIG = {
     spacing: 2,
   },
 
+  // Mounted guns (`MountedWeaponSystem` in the game), written to a map's `mountedWeapons`. Meant for
+  // military bases; until the generator has those, a walled compound's courtyard stands in — the
+  // closest thing to a fortified yard. Rare on purpose: each compound rolls `chancePerCompound`, and
+  // a chunk holds at most `maxPerRoom`. `type` is a `MountedWeaponId`. The gun needs a clear
+  // (2 * `clearance` + 1)-square of open ground (its base, the gunner, room to step off) and keeps
+  // `keepClearRadius` from the spawn, the boss, doors and crates; trees then keep clear of it.
+  // Rolled from its own seeded stream (`seedSalt`), so turning this on or retuning it re-rolls
+  // nothing else on the map.
+  mountedWeapons: {
+    type: 'mounted_50cal',
+    chancePerCompound: 0.06,
+    maxPerRoom: 1,
+    clearance: 1,
+    keepClearRadius: 3,
+    seedSalt: 0x50ca1,
+  },
+
   // Layer 3 — non-collider cosmetics. Only rocks exist as V2-era art so far.
   decor: {
     rockGid: 3205,
@@ -956,14 +1135,16 @@ const CONFIG = {
     clusterSize: { min: 2, max: 4 },
   },
 
-  // Doors between rooms.
-  //
-  // Every door faces SOUTH — that is the only door art there is — and so needs floor below it,
-  // which puts all of a room's outbound links on the ring's NORTH arc rather than spread around
-  // the compass. See `doorwayRingCells`.
+  // The links between chunks. `doorType`, `minSeparation` and `minDoorGap` are a WALL
+  // chunk's doors: every door faces SOUTH — that is the only door art there is — and so needs floor
+  // below it, which puts all of a wall chunk's links on the ring's NORTH arc (`doorwayRingCells`). A
+  // forest chunk's links are openings on any side (`border.forest.opening`), with no key.
   connections: {
-    doorType: 'industrial_door',
-    requiresKey: 'doorKey',
+    // KEYLESS, like a forest trail: a link between chunks is the way back as well as the way on, and
+    // nothing places a key in the world — a keyed door here let a player in by a trail and never out.
+    // A wooden door is smashed open by hand, and draws the same south-facing door art.
+    // `verify-maps.mjs` asserts no link between chunks needs a key.
+    doorType: 'wooden_door',
     // An extra (loop) link, on top of the spanning tree, is considered only between chunks whose
     // footprints are at most this many empty tiles apart — so loops close within a region, and a
     // second road between two regions never appears.
@@ -1119,8 +1300,9 @@ const CONFIG = {
 //    way the biome does (`loadObjectCatalogue`): every cell carries its own
 //    collider and depth, so there is no walk-behind row to special-case.
 //
-// (The map border is no longer deferred: the ring is drawn with real nine-slice wall
-// pieces, one tile thick, picked per cell by `resolveWallGids`.)
+// (The map border is no longer deferred: a forest chunk's is its band of trees
+// (`placeForestBorder`), a wall chunk's the ring drawn with real nine-slice wall pieces, one
+// tile thick, picked per cell by `resolveWallGids`.)
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1229,28 +1411,35 @@ function groundNoise(x, y, frequency, offset) {
  * and the grass shell are built from map-local noise and nothing else, so this builds them exactly
  * as `generateRoom` will and reads off
  *
- * - `doorCapacity` — how many connection doors its north arc can always hold. A placed door rules
- *   out its own cell and every cell within `minDoorGap - 1` of it on that row, so per row at least
- *   `ceil(n / (2·gap - 1))` doors fit however `placeConnectionDoor` chooses them: a guarantee, not
- *   an estimate.
+ * - `doorCapacity` — how many links it can hold. WALL: how many doors its north arc can always
+ *   hold. A placed door rules out its own cell and every cell within `minDoorGap - 1` of it on that
+ *   row, so per row at least `ceil(n / (2·gap - 1))` doors fit however `placeConnectionDoor` chooses
+ *   them: a guarantee, not an estimate. FOREST: openings take any side, so per side as many corridors
+ *   as fit `width + spacing` apart along the ring's radius — the straight middle of the side; past it
+ *   `planOpenings` turns the corner onto the next side.
  * - `rows` / `rowAt` — the footprint, i.e. the non-empty `ground-base` cells: per row, the span
  *   `{ y, l, r }` from its first filled cell to its last (`rowAt` is the same, indexed by local y).
  *   A span is a superset of its row, so keeping spans apart keeps the real grass apart too.
  */
 const chunkShapeCache = new Map();
-function chunkShape(w, h) {
-  const key = `${w}x${h}`;
+function chunkShape(w, h, border) {
+  const key = `${w}x${h}:${border}`;
   if (chunkShapeCache.has(key)) return chunkShapeCache.get(key);
   const baseLayer = createLayer(w, h, 0);
   const structureLayer = createLayer(w, h, 0);
-  generateBaseAndPerimeter(baseLayer, structureLayer, w, h);
+  generateBaseAndPerimeter(baseLayer, structureLayer, w, h, border);
 
-  const cells = doorwayRingCells(structureLayer, computeInterior(structureLayer, w, h), w, h);
-  const perRow = new Map();
-  for (const { y } of cells) perRow.set(y, (perRow.get(y) || 0) + 1);
-  const blockedPerDoor = 2 * CONFIG.connections.minDoorGap - 1;
   let doorCapacity = 0;
-  for (const n of perRow.values()) doorCapacity += Math.ceil(n / blockedPerDoor);
+  if (border === BorderKind.WALL) {
+    const cells = doorwayRingCells(structureLayer, computeInterior(structureLayer, w, h), w, h);
+    const perRow = new Map();
+    for (const { y } of cells) perRow.set(y, (perRow.get(y) || 0) + 1);
+    const blockedPerDoor = 2 * CONFIG.connections.minDoorGap - 1;
+    for (const n of perRow.values()) doorCapacity += Math.ceil(n / blockedPerDoor);
+  } else {
+    const { width, spacing } = CONFIG.border.forest.opening;
+    doorCapacity = Object.keys(SIDE_AXES).length * Math.max(1, Math.floor(ringBaseRadius(w, h) / (width + spacing)));
+  }
 
   const rows = [];
   const rowAt = new Array(h).fill(null);
@@ -1275,15 +1464,15 @@ function chunkShape(w, h) {
 /** Rolls tried for a size before a region's `chunkSize` range is declared unusable. */
 const SIZE_ROLL_LIMIT = 200;
 
-/** A size in `range` whose north arc holds at least `CONFIG.world.minDoorCapacity` doors. */
-function rollRoomSize(range, regionName) {
+/** A map size for a chunk rolled in `range` (grown by `chunkMapSize`) that holds at least `CONFIG.world.minDoorCapacity` links (`chunkShape`). */
+function rollRoomSize(range, regionName, border) {
   for (let roll = 0; roll < SIZE_ROLL_LIMIT; roll++) {
-    const w = randInt(range.min, range.max);
-    const h = randInt(range.min, range.max);
-    if (chunkShape(w, h).doorCapacity >= CONFIG.world.minDoorCapacity) return { w, h };
+    const rolled = { w: randInt(range.min, range.max), h: randInt(range.min, range.max) };
+    const { w, h } = chunkMapSize(rolled.w, rolled.h);
+    if (chunkShape(w, h, border).doorCapacity >= CONFIG.world.minDoorCapacity) return { w, h };
   }
   throw new Error(`region ${regionName}: no chunkSize in ${range.min}..${range.max} fits `
-    + `${CONFIG.world.minDoorCapacity} doors on its north arc — widen or raise the range`);
+    + `${CONFIG.world.minDoorCapacity} links — widen or raise the range`);
 }
 
 /**
@@ -1430,8 +1619,9 @@ function scatterRoomPositions(rooms) {
   for (const [i, room] of rooms.entries()) {
     const region = regions[room.region];
     if (!region) throw new Error(`rooms[${i}] (${room.name}): unknown region "${room.region}"`);
-    const { w, h } = rollRoomSize(region.chunkSize, region.name);
-    const chunk = { region: room.region, gx: 0, gy: 0, w, h, shape: chunkShape(w, h) };
+    const border = borderKindOf(room);
+    const { w, h } = rollRoomSize(region.chunkSize, region.name, border);
+    const chunk = { region: room.region, gx: 0, gy: 0, w, h, shape: chunkShape(w, h, border) };
 
     let found = false;
     for (let attempt = 0; attempt < placementAttempts && !found; attempt++) {
@@ -1582,10 +1772,34 @@ function solidCoversCell(solid) {
   return [solid].flat().some((b) => b.x < CELL_PX && b.x + b.width > 0 && b.y < CELL_PX && b.y + b.height > 0);
 }
 
+/** A tile's `solid` (true, a box, or a list of boxes) as a list of `{ x, y, width, height }` boxes in its cell's pixels. */
+function colliderBoxes(solid) {
+  if (solid === true) return [{ x: 0, y: 0, width: CELL_PX, height: CELL_PX }];
+  return solid ? [solid].flat() : [];
+}
+
+/**
+ * Gid → collider boxes for every self-describing object sheet in `tiles/objects/static/` — the
+ * biome's, `walls`, `building-and-door` — exactly as the engine reads them (a tile's `solid`, in its
+ * own cell's pixels). What the forest border's closure is checked against (`borderLeakTest`).
+ */
+const OBJECT_TILE_COLLIDERS = new Map();
+for (const file of readdirSync(OBJECT_SHEET_DIR).filter((f) => f.endsWith('.json'))) {
+  const sheet = JSON.parse(readFileSync(join(OBJECT_SHEET_DIR, file), 'utf-8'));
+  if (!sheet.objects || !sheet.firstgid) continue;
+  for (const object of Object.values(sheet.objects)) {
+    for (const tile of Object.values(object.tiles)) {
+      const boxes = colliderBoxes(tile.solid);
+      if (boxes.length > 0) OBJECT_TILE_COLLIDERS.set(tile.gid, boxes);
+    }
+  }
+}
+
 /**
  * Reads every object of the `CONFIG.biome.objects.sheets` sheets and classifies it by `kinds`.
- * Each entry: `name`, `sheet`, `role`, `family`, `size`, `footings`, `w`/`h` in cells, and `cells` —
- * `{ dx, dy, gid, blocks }` from the foot, `blocks` true on footprint cells. Throws on a name no
+ * Each entry: `name`, `sheet`, `role`, `family`, `size`, `footings`, `w`/`h` in cells, `cells` —
+ * `{ dx, dy, gid, blocks }` from the foot, `blocks` true on footprint cells — and `boxes`, its
+ * collider boxes in pixels from the foot cell's top-left corner. Throws on a name no
  * kind matches, an unknown family, a hole in an object's rectangle, or an object with no footprint,
  * so new art can't be half-wired.
  */
@@ -1607,6 +1821,7 @@ export function loadObjectCatalogue() {
         cy: t.position.y / sheet.tileHeight - object.position.y,
         gid: t.gid,
         blocks: solidCoversCell(t.solid),
+        solid: t.solid,
       }));
       const { x: w, y: h } = object.size;
       const seen = new Set(raw.map((c) => c.cy * w + c.cx));
@@ -1618,9 +1833,12 @@ export function loadObjectCatalogue() {
       const footY = Math.max(...footprint.map((c) => c.cy));
       const footX = Math.min(...footprint.filter((c) => c.cy === footY).map((c) => c.cx));
       const cells = raw.map((c) => ({ dx: c.cx - footX, dy: c.cy - footY, gid: c.gid, blocks: c.blocks }));
+      // Every cell carries the same boxes in its own pixels, so the foot cell's are the object's,
+      // measured from the foot cell's top-left corner.
+      const boxes = colliderBoxes(raw.find((c) => c.cx === footX && c.cy === footY).solid);
       catalogue.push({
         name, sheet: sheetName, role: kind.role, family, size: kind.size ?? groups.size ?? null,
-        footings: kind.footings, w, h, cells,
+        footings: kind.footings, w, h, cells, boxes,
         minDx: -footX, maxDx: w - 1 - footX, minDy: -footY, maxDy: h - 1 - footY,
       });
     }
@@ -1643,6 +1861,55 @@ const OBJECT_GRIDS = Object.fromEntries(Object.values(ObjectRole).map((role, n) 
   for (const h of grid.bands) starts.push(starts[starts.length - 1] + h);
   // A salt per role, so two grids' rolls are independent.
   return [role, { ...grid, starts, period: starts[grid.bands.length], salt: 16 + n * 8 }];
+}));
+
+/**
+ * Px between the left / right edge of an object's footprint cells and its collider boxes — the
+ * half-slot it leaves beside it when another object stands in the next column.
+ */
+function sideInsets(object) {
+  const feet = object.cells.filter((c) => c.blocks);
+  const x0 = Math.min(...object.boxes.map((b) => b.x));
+  const x1 = Math.max(...object.boxes.map((b) => b.x + b.width));
+  return {
+    left: x0 - Math.min(...feet.map((c) => c.dx)) * CELL_PX,
+    right: (Math.max(...feet.map((c) => c.dx)) + 1) * CELL_PX - x1,
+  };
+}
+
+/**
+ * Each region's forest-border lattice (`CONFIG.border.forest.regions`) with its band cycle's prefix
+ * sums, like `OBJECT_GRIDS`, and its cluster POOLS: `pools[parity][height]`, the clusters a column of
+ * that parity may stand in a band of that height.
+ *
+ * Two clusters side by side seal only if the slot between their boxes — one's right inset plus the
+ * other's left — is narrower than the player. The sheets' boxes are each four trunks' bounding box,
+ * so their insets are 5-6 px and two 6s make a 12 px slot, exactly a player. So the columns
+ * alternate: odd columns are TIGHT (both insets ≤ ⌊slot / 2⌋) and even ones WIDE (≤ the rest), and
+ * any neighbouring pair sums to at most `player.w - 1`. Read from the boxes, so a re-cut sheet
+ * changes who qualifies with no edit here; a region whose families leave a pool empty throws.
+ */
+const BORDER_LATTICE = Object.fromEntries(Object.entries(CONFIG.border.forest.regions).map(([region, spec], n) => {
+  const { player, columnWidth } = CONFIG.border.forest;
+  const starts = [0];
+  for (const h of spec.bands) starts.push(starts[starts.length - 1] + h);
+  const slot = player.w - 1;
+  const tight = Math.floor(slot / 2);
+  const limits = [slot - tight, tight];
+  const pools = limits.map((limit, parity) => Object.fromEntries(spec.bands.map((h) => {
+    const pool = OBJECTS_BY_ROLE[ObjectRole.CLUSTER].filter((o) => o.h === h && o.w === columnWidth
+      && (spec.families[o.family] ?? 0) > 0 && Math.max(sideInsets(o).left, sideInsets(o).right) <= limit);
+    if (pool.length === 0) {
+      throw new Error(`border.forest.regions.${region}: no ${Object.keys(spec.families).join('/')} cluster ${h} tall `
+        + `has both side insets ≤ ${limit}px for the ${parity ? 'tight' : 'wide'} columns — add a family or drop that band height`);
+    }
+    return [h, pool];
+  })));
+  if (!(spec.shift > 0 && spec.shift < starts[spec.bands.length])) throw new Error(`border.forest.regions.${region}: shift must be inside one band cycle`);
+  const edgePool = OBJECT_CATALOGUE.filter((o) => (o.role === ObjectRole.TREE || (o.role === ObjectRole.SCATTER && o.family === Flora.BUSH))
+    && (spec.edge[o.family] ?? 0) > 0);
+  if (edgePool.length === 0) throw new Error(`border.forest.regions.${region}.edge: no single tree or bush of those families`);
+  return [region, { ...spec, starts, period: starts[spec.bands.length], pools, edgePool, salt: 101 + n * 8 }];
 }));
 
 /** Band `index` of `grid`: its top tile row and height. Bands repeat `grid.bands` down the world. */
@@ -1705,18 +1972,30 @@ function blockCandidate(biome, role, bx, band, footingAt) {
   const { top, h } = gridBand(grid, band);
   const left = bx * grid.w + (grid.stagger && (band & 1) ? 1 : 0);
   const salt = biome.treeSalt + grid.salt;
-  const x = left + Math.floor(cellHash(bx, band, salt + 1) * grid.spot.cols);
-  const y = top + h - 1 - Math.floor(cellHash(bx, band, salt + 2) * grid.spot.rows);
-  const spec = CONFIG.biome.objects.flora[regionAt(biome, x, y)]?.[role];
+  // The chance roll, region and forest are the block's, read at its first hashed spot; if the
+  // ground there holds nothing of this role, the block's other spots are tried in a fixed order.
+  const spots = grid.spot.cols * grid.spot.rows;
+  const first = Math.floor(cellHash(bx, band, salt + 1) * spots);
+  const spotAt = (k) => {
+    const s = (first + k) % spots;
+    return { x: left + (s % grid.spot.cols), y: top + h - 1 - Math.floor(s / grid.spot.cols) };
+  };
+  const spec = CONFIG.biome.objects.flora[regionAt(biome, spotAt(0).x, spotAt(0).y)]?.[role];
   if (!spec) return null;
-  const forest = inAnyForest(biome, x, y);
+  const forest = inAnyForest(biome, spotAt(0).x, spotAt(0).y);
   if (cellHash(bx, band, salt) >= (forest ? spec.forest : spec.open)) return null;
 
-  const pool = OBJECTS_BY_ROLE[role].filter((o) => (spec.families[o.family] ?? 0) > 0
-    && (!grid.exactHeight || o.h === h)
-    && x + o.minDx >= left && x + o.maxDx <= left + grid.w - 1 - grid.gutter
-    && y + o.minDy >= top + grid.gutter && y + o.maxDy <= top + h - 1
-    && o.cells.every((c) => !c.blocks || o.footings.includes(footingAt(x + c.dx, y + c.dy))));
+  let x = 0;
+  let y = 0;
+  let pool = [];
+  for (let k = 0; k < spots && pool.length === 0; k++) {
+    ({ x, y } = spotAt(k));
+    pool = OBJECTS_BY_ROLE[role].filter((o) => (spec.families[o.family] ?? 0) > 0
+      && (!grid.exactHeight || o.h === h)
+      && x + o.minDx >= left && x + o.maxDx <= left + grid.w - 1 - grid.gutter
+      && y + o.minDy >= top + grid.gutter && y + o.maxDy <= top + h - 1
+      && o.cells.every((c) => !c.blocks || o.footings.includes(footingAt(x + c.dx, y + c.dy))));
+  }
   if (pool.length === 0) return null;
 
   const family = weightedKey(spec.families, [...new Set(pool.map((o) => o.family))], cellHash(bx, band, salt + 3));
@@ -1801,7 +2080,7 @@ function planBiome(placedRooms) {
     maxX: Math.max(...placedRooms.map((r) => r.globalX + r.width)) + margin,
     maxY: Math.max(...placedRooms.map((r) => r.globalY + r.height)) + margin,
   };
-  const ringRadius = (r) => Math.min(r.width, r.height) * CONFIG.perimeter.radiusShrink + CONFIG.perimeter.noiseAmplitude;
+  const ringRadius = (r) => borderReach(r);
   const anywhere = () => ({ x: randFloat(bounds.minX, bounds.maxX), y: randFloat(bounds.minY, bounds.maxY) });
 
   const lakes = [];
@@ -2477,9 +2756,72 @@ const CORNER_SIGNS = [
 // Layer 1 — ground base + perimeter wall
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** A room's `BorderKind`: its own `border`, else `CONFIG.border.default`. */
+function borderKindOf(room) {
+  const kind = room.border ?? CONFIG.border.default;
+  if (!Object.values(BorderKind).includes(kind)) throw new Error(`${room.name}: border "${kind}" is not a BorderKind`);
+  return kind;
+}
+
 /**
- * Stamps an organic circular wall ring into `structureLayer`, and fills `baseLayer`
+ * Tiles a chunk's map extends past its ring's base radius (noise and pockets included), per axis. A
+ * player walking out down an opening reaches about `trigger.inset + 1` tiles past the ring before the
+ * trigger takes them, so that counts as a pocket too.
+ */
+function chunkMapReach() {
+  const { view, pocketSlack, opening } = CONFIG.border.forest;
+  const k = CONFIG.perimeter.noiseAmplitude + Math.max(pocketSlack, opening.trigger.inset + 1);
+  return { x: k + view.x, y: k + view.y };
+}
+
+/**
+ * The map size of a chunk rolled at `w`×`h`, whatever its border: its ring's radius is
+ * `perimeter.radiusShrink` of the roll, and the map is grown round it until every reachable cell has
+ * `border.forest.view` tiles of ground around it — wider than tall, as the view is. (A wall chunk's
+ * reachable cells stop at its ring; it keeps the same margin, which its old 10-tile shell lacked.)
+ */
+function chunkMapSize(w, h) {
+  const radius = Math.min(w, h) * CONFIG.perimeter.radiusShrink;
+  const reach = chunkMapReach();
+  return { w: 2 * Math.ceil(radius + reach.x), h: 2 * Math.ceil(radius + reach.y) };
+}
+
+/**
+ * Tiles of grass shell a chunk keeps past its ring (`groundBase.outerMargin` is the floor): far enough
+ * that the corner of the view from a pocket at the ring's widest is still on the ground, plus the
+ * shell's own noise. The map rectangle clips it on the axes; only its corners stay empty.
+ */
+function chunkShellMargin() {
+  const { view, pocketSlack } = CONFIG.border.forest;
+  return Math.max(CONFIG.groundBase.outerMargin, Math.ceil(Math.hypot(view.x, view.y)) + pocketSlack + 2 * CONFIG.groundBase.noiseAmplitude);
+}
+
+/**
+ * The ring's radius before its noise, for a `width`×`height` chunk map (`chunkMapSize`): whatever
+ * stays inside `chunkMapReach` of the map's edges on both axes.
+ */
+function ringBaseRadius(width, height) {
+  const reach = chunkMapReach();
+  return Math.min(width / 2 - reach.x, height / 2 - reach.y);
+}
+
+/**
+ * How far from a placed room's centre its border can reach: the ring at its widest, plus — for a
+ * forest — the band and the forest floor round it. What world water (`planBiome`) keeps clear of.
+ */
+function borderReach(room) {
+  const border = borderKindOf(room);
+  const ring = ringBaseRadius(room.width, room.height) + CONFIG.perimeter.noiseAmplitude;
+  return border === BorderKind.WALL ? ring : ring + CONFIG.border.forest.depth + 1;
+}
+
+/**
+ * Stamps an organic circular ring into `structureLayer` (as `PERIMETER_MARK`), and fills `baseLayer`
  * with grass out to `groundBase.outerMargin` tiles past that ring.
+ *
+ * The ring is the playable area's edge whatever the border: a WALL chunk draws it (`resolveWallGids`),
+ * a FOREST chunk only reads it — `computeInterior` floods inside it — and then clears it for the
+ * trees (`placeForestBorder`). Its radius is the border's (`ringBaseRadius`).
  *
  * The fill is a shell, not the whole rectangle: cells beyond the margin stay empty,
  * which is what keeps a room's minimap footprint the shape of the room instead of a
@@ -2487,13 +2829,14 @@ const CORNER_SIGNS = [
  * never see through the ground anywhere they can stand — see the note on
  * `CONFIG.groundBase` for the margin that guarantees it.
  */
-function generateBaseAndPerimeter(baseLayer, structureLayer, width, height) {
-  const { noiseAmplitude, noiseFrequency, radiusShrink, thickness } = CONFIG.perimeter;
+function generateBaseAndPerimeter(baseLayer, structureLayer, width, height, border) {
+  const { noiseAmplitude, noiseFrequency, thickness } = CONFIG.perimeter;
   const base = CONFIG.groundBase;
 
   const cx = width / 2;
   const cy = height / 2;
-  const baseRadius = Math.min(width, height) * radiusShrink;
+  const baseRadius = ringBaseRadius(width, height);
+  const outerMargin = chunkShellMargin();
 
   function getRadius(x, y) {
     const dx = x - cx;
@@ -2509,7 +2852,7 @@ function generateBaseAndPerimeter(baseLayer, structureLayer, width, height) {
   /** Outer edge of the grass shell: the wall radius plus a noisy margin. */
   function getBaseRadius(x, y) {
     const n = groundNoise(x, y, base.noiseFrequency, base.noiseOffset);
-    return getRadius(x, y) + base.outerMargin + (n - 0.5) * base.noiseAmplitude * 2;
+    return getRadius(x, y) + outerMargin + (n - 0.5) * base.noiseAmplitude * 2;
   }
 
   // The ring is derived from the filled disc rather than stamped as an annulus.
@@ -3190,6 +3533,602 @@ function footprintInside(interior, width, height, x, y, w, h) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// The forest border (`BorderKind.FOREST`)
+//
+// The ring stays the playable area's edge (`computeInterior`), but nothing is drawn on it: the band
+// outside it — `border.forest.depth` tiles — is packed with tree clusters on a SEALING LATTICE, and
+// the ground and the margin's own trees carry on past it.
+//
+// Why a lattice of its own, not the biome's cluster grid. A cluster's collider is only its bottom
+// 2×2 cells, and its crown rows above are walkable, so the biome grid's bands of clusters leave a
+// corridor under every band's crowns, running the band's whole length: dense to look at, open to walk
+// along, and a border built from it leaks sideways. The lattice is the biome grid TRANSPOSED: columns
+// one cluster wide, each a stack of clusters crown-over-foot, every odd column shifted down a row or
+// two. Then a crown gap in one column always has a neighbour's box beside it, so the boxes chain
+// shut both across the band and along it, and every walkable pocket in it is closed. Only bands 3 and
+// 4 tall work — a 5-tall cluster's three crown rows leave a gap no neighbour reaches across. Columns
+// are world-aligned and every choice is `cellHash` of the block, so the border is a pure function of
+// the world tile like the rest of the biome; only which blocks fit is the chunk's.
+//
+// Whether it is shut is not argued but CHECKED: `borderLeakTest` floods the chunk with a
+// player-sized box against the real collider boxes and throws if it gets past the band.
+//
+// A link is an OPENING: a straight corridor cut through the band on the side facing the neighbour,
+// a trail down it, and an invisible `area_exit` across it a few tiles out — see "Openings" below.
+// Cutting the lattice is what can open it, so the cut is checked by the same flood, with the triggers
+// standing in for the way out.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Chebyshev distance of every cell from the playable edge, both ways: `distOut` is 0 inside the
+ * interior and counts tiles out from it (1 = the ring's own cells), `distIn` is 0 outside it and
+ * counts tiles in.
+ */
+function borderZones(interior, width, height) {
+  const count = width * height;
+  const bfs = (isSource) => {
+    const dist = new Int32Array(count).fill(-1);
+    const queue = [];
+    for (let i = 0; i < count; i++) if (isSource(i)) { dist[i] = 0; queue.push(i); }
+    for (let qi = 0; qi < queue.length; qi++) {
+      const i = queue[qi];
+      const x = i % width;
+      const y = (i - x) / width;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!inBounds(x + dx, y + dy, width, height)) continue;
+          const ni = idx(x + dx, y + dy, width);
+          if (dist[ni] >= 0) continue;
+          dist[ni] = dist[i] + 1;
+          queue.push(ni);
+        }
+      }
+    }
+    return dist;
+  };
+  return { distOut: bfs((i) => interior.mask[i] === 1), distIn: bfs((i) => interior.mask[i] !== 1) };
+}
+
+/**
+ * The lattice's cluster for block `bx` (a column, `columnWidth` tiles wide from world x
+ * `bx · columnWidth`) in band `band` of that column: `{ object, x, y }`, the foot's world tile. Pure in
+ * the block. The family is hashed; the variation steps by one per band down a column, so no cluster
+ * repeats the one above it.
+ */
+function borderBlockCandidate(lattice, salt, bx, band) {
+  const odd = bx & 1;
+  const { top, h } = gridBand(lattice, band);
+  const pool = lattice.pools[odd][h];
+  const family = weightedKey(lattice.families, [...new Set(pool.map((o) => o.family))], cellHash(bx, band, salt));
+  const variants = pool.filter((o) => o.family === family);
+  const n = variants.length;
+  const object = variants[(((band + (bx >> 1)) % n) + n) % n];
+  return { object, x: bx * CONFIG.border.forest.columnWidth, y: top + (odd ? lattice.shift : 0) + h - 1 };
+}
+
+/**
+ * Packs the forest border onto `objectLayer` and returns `{ placed, sheets }` — each `{ object, x, y }`
+ * (chunk-local foot) and the sheets they came from. Two passes:
+ *
+ * 1. The SEAL: every block of the chunk's region's `BORDER_LATTICE`.
+ * 2. The EDGE: in band cells the lattice left free, at `edgeChance` per cell, a single tree or a bush
+ *    of the region's `edge` families with its foot there — bottom row first, so a tall tree takes a
+ *    cell before a bush above it can. Dressing only; the lattice alone is shut.
+ *
+ * Either way an object is kept whole or not at all, when every cell is on the ground fill, free,
+ * outside `keepOut` (the openings' corridors) and 2+ tiles off world water, and every FOOTPRINT cell lies
+ * in the band (`1 ≤ distOut ≤ depth`) with ground all round it, so the forest floor laid under it
+ * (`planBorderGround`) is a full tile there. Crowns may hang anywhere on the ground, over the playable
+ * edge included — the player walks under them. Every choice is `cellHash` of the world block or tile.
+ */
+function placeForestBorder(biome, roomConfig, layers, occupancy, zones, keepOut, biomeGround) {
+  const { width, height, globalX, globalY, region } = roomConfig;
+  const { baseLayer, objectLayer } = layers;
+  const { depth, columnWidth, edgeChance, edgeSizes } = CONFIG.border.forest;
+  const lattice = BORDER_LATTICE[region];
+  if (!lattice) throw new Error(`border.forest.regions has no lattice for region "${region}"`);
+  const salt = biome.treeSalt + lattice.salt;
+  const onBase = (x, y) => inBounds(x, y, width, height) && baseLayer[idx(x, y, width)] !== 0;
+  const nearWater = (x, y) => {
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        if (inBounds(x + dx, y + dy, width, height) && biomeGround[idx(x + dx, y + dy, width)] === Material.WATER) return true;
+      }
+    }
+    return false;
+  };
+  const groundAround = (x, y) => {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) if (!onBase(x + dx, y + dy)) return false;
+    }
+    return true;
+  };
+  const placed = [];
+  const sheets = new Set();
+  /** Places `object` with its foot at chunk cell (fx, fy) if it fits; whether it did. */
+  const tryPlace = (object, fx, fy) => {
+    const cells = object.cells.map((c) => ({ x: fx + c.dx, y: fy + c.dy, gid: c.gid, blocks: c.blocks }));
+    const fits = cells.every((c) => {
+      if (!onBase(c.x, c.y)) return false;
+      const i = idx(c.x, c.y, width);
+      if (objectLayer[i] !== 0 || occupancy[i] || keepOut.has(i) || nearWater(c.x, c.y)) return false;
+      return !c.blocks || (zones.distOut[i] >= 1 && zones.distOut[i] <= depth && groundAround(c.x, c.y));
+    });
+    if (!fits) return false;
+    for (const c of cells) {
+      objectLayer[idx(c.x, c.y, width)] = c.gid;
+      occupancy[idx(c.x, c.y, width)] = true;
+    }
+    placed.push({ object, x: fx, y: fy });
+    sheets.add(object.sheet);
+    return true;
+  };
+
+  for (let bx = Math.floor(globalX / columnWidth); bx <= Math.floor((globalX + width - 1) / columnWidth); bx++) {
+    const shift = bx & 1 ? lattice.shift : 0;
+    const lastBand = gridBandAt(lattice, globalY + height - 1 - shift);
+    for (let band = gridBandAt(lattice, globalY - shift); band <= lastBand; band++) {
+      const { object, x, y } = borderBlockCandidate(lattice, salt, bx, band);
+      tryPlace(object, x - globalX, y - globalY);
+    }
+  }
+  const seal = placed.length;
+
+  const edgeFamilies = [...new Set(lattice.edgePool.map((o) => o.family))];
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (zones.distOut[i] < 1 || zones.distOut[i] > depth || objectLayer[i] !== 0 || occupancy[i] || keepOut.has(i)) continue;
+      const wx = globalX + x;
+      const wy = globalY + y;
+      if (cellHash(wx, wy, salt + 1) >= edgeChance) continue;
+      const family = weightedKey(lattice.edge, edgeFamilies, cellHash(wx, wy, salt + 2));
+      const ofFamily = lattice.edgePool.filter((o) => o.family === family);
+      const sizes = [...new Set(ofFamily.map((o) => o.size))];
+      const size = weightedKey(edgeSizes, sizes, cellHash(wx, wy, salt + 3)) ?? sizes[0];
+      const variants = ofFamily.filter((o) => o.size === size);
+      tryPlace(variants[Math.floor(cellHash(wx, wy, salt + 4) * variants.length)], x, y);
+    }
+  }
+  return { placed, seal, sheets };
+}
+
+/** Collider boxes of a gid at cell (x, y), in the chunk's pixels, as `{ x0, y0, x1, y1 }`. */
+function cellBoxesPx(gid, x, y) {
+  return (OBJECT_TILE_COLLIDERS.get(gid) ?? []).map((b) => ({
+    x0: x * CELL_PX + b.x, y0: y * CELL_PX + b.y, x1: x * CELL_PX + b.x + b.width, y1: y * CELL_PX + b.y + b.height,
+  }));
+}
+
+/** A whole cell's box, in the chunk's pixels. */
+function wholeCellPx(x, y) {
+  return { x0: x * CELL_PX, y0: y * CELL_PX, x1: (x + 1) * CELL_PX, y1: (y + 1) * CELL_PX };
+}
+
+/**
+ * The forest border's closure test. Built once over what stands now — every `objects` and
+ * `structures` gid's real collider boxes (`OBJECT_TILE_COLLIDERS`), world water as whole tiles — it
+ * returns `leak(extra)`, which adds the `extra` boxes and floods the chunk from every interior cell
+ * with a `player`-sized box over 2 px steps. Escaping is the box's centre reaching a cell past the
+ * band (`distOut > depth`), off the ground fill, or within 2 tiles of the map edge; `leak` returns
+ * that cell, or null when the border is shut. `verify-maps.mjs` runs the same flood on the output.
+ */
+function borderLeakTest(width, height, layers, zones, biomeGround) {
+  const { depth, player } = CONFIG.border.forest;
+  const pxW = width * CELL_PX;
+  const pxH = height * CELL_PX;
+  const markInto = (blocked) => (b) => {
+    for (let py = Math.max(0, b.y0); py < Math.min(pxH, b.y1); py++) {
+      blocked.fill(1, py * pxW + Math.max(0, b.x0), py * pxW + Math.min(pxW, b.x1));
+    }
+  };
+  const standing = new Uint8Array(pxW * pxH);
+  for (let i = 0; i < width * height; i++) {
+    const x = i % width;
+    const y = (i - x) / width;
+    for (const layer of [layers.objectLayer, layers.structureLayer]) cellBoxesPx(layer[i], x, y).forEach(markInto(standing));
+    if (biomeGround[i] === Material.WATER) markInto(standing)(wholeCellPx(x, y));
+  }
+  const escaped = (cx, cy) => cx < 2 || cy < 2 || cx >= width - 2 || cy >= height - 2
+    || layers.baseLayer[idx(cx, cy, width)] === 0 || zones.distOut[idx(cx, cy, width)] > depth;
+  const STEP = 2;
+  const cols = Math.ceil(pxW / STEP);
+
+  return (extra) => {
+    const blocked = standing.slice();
+    extra.forEach(markInto(blocked));
+    const sumW = pxW + 1;
+    const sum = new Int32Array(sumW * (pxH + 1));
+    for (let y = 0; y < pxH; y++) {
+      let rowSum = 0;
+      for (let x = 0; x < pxW; x++) {
+        rowSum += blocked[y * pxW + x];
+        sum[(y + 1) * sumW + x + 1] = sum[y * sumW + x + 1] + rowSum;
+      }
+    }
+    const clear = (x, y) => x >= 0 && y >= 0 && x + player.w <= pxW && y + player.h <= pxH
+      && sum[(y + player.h) * sumW + x + player.w] - sum[y * sumW + x + player.w] - sum[(y + player.h) * sumW + x] + sum[y * sumW + x] === 0;
+    const seen = new Uint8Array(cols * Math.ceil(pxH / STEP));
+    const queue = [];
+    const visit = (x, y) => {
+      const k = (y / STEP) * cols + x / STEP;
+      if (seen[k] || !clear(x, y)) return;
+      seen[k] = 1;
+      queue.push(x, y);
+    };
+    for (let i = 0; i < width * height; i++) {
+      if (zones.distOut[i] !== 0) continue;
+      const x = i % width;
+      visit(x * CELL_PX + 2, ((i - x) / width) * CELL_PX + 2);
+    }
+    for (let qi = 0; qi < queue.length; qi += 2) {
+      const x = queue[qi];
+      const y = queue[qi + 1];
+      const cx = Math.floor((x + player.w / 2) / CELL_PX);
+      const cy = Math.floor((y + player.h / 2) / CELL_PX);
+      if (escaped(cx, cy)) return { x: cx, y: cy };
+      visit(x + STEP, y);
+      visit(x - STEP, y);
+      visit(x, y + STEP);
+      visit(x, y - STEP);
+    }
+    return null;
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Openings — how a forest chunk is left (`border.forest.opening`)
+//
+// With no wall there is no door to put a link in. Each link is instead a straight corridor cut
+// through the band on the side facing the neighbour, `width` lanes across, from the playable edge out
+// to the edge of the map: the trees stop either side of it, a trail runs down it, and an invisible
+// `area_exit` rectangle lies across it `trigger.inset` tiles past its mouth. Touching that is the
+// transition; the trail and the trees carry on past it, so the player sees a path leading on, and is
+// gone before they could reach the void. They come in on the neighbour's own trail back (`arrival`,
+// read off that door by the game — see `arrivalTile` in src/entities/world/MapTransition.ts), so the
+// two chunks need not touch: a trail out of one meets a trail into the next.
+//
+// The cut is described in a side's own axes (`Side`, `SIDE_AXES`): `lane` across the corridor, `u`
+// outward along it. North and south corridors take whole lattice columns, which leaves the columns
+// either side intact — their crown gaps open onto the corridor as dead ends. East and west ones cut
+// across the columns, which can leave a pocket under the crowns running alongside the cut; the
+// trigger reaches into the trees (`trigger.flank`) until it closes that too. Either way it is not
+// argued: `placeForestOpenings` floods the border with every trigger plugged, and moves a corridor
+// that leaks to its next bearing.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The opening a link would take at `bearing` (radians from the chunk's centre, y down), or null when a
+ * corridor there would miss the playable area. Pure geometry, in chunk cells:
+ *
+ *   side      the `Side` the bearing faces (the nearest of the four)
+ *   lanes     the corridor's lanes, `width` of them, centred where a ray at `bearing` leaves the
+ *             interior — whole lattice columns on a north or south side
+ *   edges     per lane, `u` of its outermost interior cell; `mouth` is one past the largest, the first
+ *             `u` clear of the playable area in every lane
+ *   cells     the corridor: every lane's cells past its edge, out to the map's edge (indices)
+ *   reach     the corridor's cells up to one past the trigger — what the player can get into
+ *   trigger   `(flank)` → the trigger's rectangle `{ x, y, w, h }`, `flank` tiles wider each side
+ *   arrival   the cell a player coming in lands on: `arrival` tiles inside the edge, mid-corridor
+ *   trail     per trail lane, its cells from `path.inward` inside the edge outward to the map's edge
+ */
+function openingAt(interior, width, height, globalX, bearing) {
+  const { columnWidth, opening } = CONFIG.border.forest;
+  const { width: across, trigger, arrival, path } = opening;
+  const dx = Math.cos(bearing);
+  const dy = Math.sin(bearing);
+  const side = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? Side.EAST : Side.WEST) : (dy > 0 ? Side.SOUTH : Side.NORTH);
+  const { toCell, toAxes } = SIDE_AXES[side];
+  const inMap = (lane, u) => { const c = toCell(lane, u); return inBounds(c.x, c.y, width, height); };
+  const at = (lane, u) => { const c = toCell(lane, u); return idx(c.x, c.y, width); };
+
+  let hit = null;
+  for (let t = 0; t < width + height; t += 0.5) {
+    const x = Math.floor(width / 2 + dx * t);
+    const y = Math.floor(height / 2 + dy * t);
+    if (!inBounds(x, y, width, height)) break;
+    if (interior.mask[idx(x, y, width)]) hit = { x, y };
+  }
+  if (!hit) return null;
+  const centre = toAxes(hit.x, hit.y).lane;
+  const first = side === Side.NORTH || side === Side.SOUTH
+    ? Math.round((globalX + centre + 0.5 - across / 2) / columnWidth) * columnWidth - globalX
+    : centre - Math.floor(across / 2);
+  const lanes = Array.from({ length: across }, (_, k) => first + k);
+
+  // Every u a lane has in the map, outward last. The map's u runs over [-size + 1, 0] on a north or
+  // west side and [0, size - 1] otherwise.
+  const span = side === Side.NORTH || side === Side.SOUTH ? height : width;
+  const us = side === Side.NORTH || side === Side.WEST ? Array.from({ length: span }, (_, k) => k - span + 1) : Array.from({ length: span }, (_, k) => k);
+  const edges = lanes.map((lane) => {
+    let edge = null;
+    for (const u of us) if (inMap(lane, u) && interior.mask[at(lane, u)]) edge = u;
+    return edge;
+  });
+  if (edges.some((e) => e === null)) return null;
+  const mouth = Math.max(...edges) + 1;
+
+  const cells = new Set();
+  const reach = new Set();
+  const lastReach = mouth + trigger.inset + trigger.depth;
+  lanes.forEach((lane, k) => {
+    for (let u = edges[k] + 1; inMap(lane, u); u++) {
+      cells.add(at(lane, u));
+      if (u <= lastReach) reach.add(at(lane, u));
+    }
+  });
+  if (!inMap(lanes[0], lastReach)) return null;
+
+  const triggerAt = (flank) => {
+    const a = toCell(first - flank, mouth + trigger.inset);
+    const b = toCell(first + across - 1 + flank, mouth + trigger.inset + trigger.depth - 1);
+    return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x) + 1, h: Math.abs(a.y - b.y) + 1 };
+  };
+  const mid = Math.floor(across / 2);
+  const arrivalCell = toCell(lanes[mid], edges[mid] - (arrival - 1));
+  if (!inBounds(arrivalCell.x, arrivalCell.y, width, height) || !interior.mask[idx(arrivalCell.x, arrivalCell.y, width)]) return null;
+
+  const firstTrail = Math.floor((across - path.width) / 2);
+  const trail = lanes.slice(firstTrail, firstTrail + path.width).map((lane) => {
+    const k = lanes.indexOf(lane);
+    const run = [];
+    for (let u = edges[k] - path.inward + 1; inMap(lane, u); u++) run.push(toCell(lane, u));
+    return run;
+  });
+  return { side, lanes, edges, mouth, cells, reach, triggerAt, arrival: arrivalCell, trail, edgeOf: (cell) => edges[lanes.indexOf(toAxes(cell.x, cell.y).lane)], uOf: (cell) => toAxes(cell.x, cell.y).u };
+}
+
+/**
+ * Picks every link's opening, in link order: the first bearing of `opening.sweep` (degrees off the
+ * neighbour's own bearing) whose corridor is clear of world water up to past its trigger and round its
+ * arrival and trail, and keeps `spacing` tiles from every opening already chosen. `skip[k]` sweep steps
+ * are passed over for link k — how `placeForestOpenings` moves a corridor that leaks. Throws when a
+ * link has nowhere left.
+ */
+function planOpenings(links, roomConfig, interior, biomeGround, mapId, skip) {
+  const { width, height, globalX } = roomConfig;
+  const { sweep, spacing } = CONFIG.border.forest.opening;
+  const wetNear = (x, y, r) => {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (inBounds(x + dx, y + dy, width, height) && biomeGround[idx(x + dx, y + dy, width)] === Material.WATER) return true;
+      }
+    }
+    return false;
+  };
+  const cellOf = (i) => ({ x: i % width, y: Math.floor(i / width) });
+  const taken = new Uint8Array(width * height);
+  const claim = (opening) => {
+    const claimed = [...opening.cells, ...opening.trail.flat().map((c) => idx(c.x, c.y, width))];
+    for (const i of claimed) {
+      const { x, y } = cellOf(i);
+      for (let dy = -spacing; dy <= spacing; dy++) {
+        for (let dx = -spacing; dx <= spacing; dx++) if (inBounds(x + dx, y + dy, width, height)) taken[idx(x + dx, y + dy, width)] = 1;
+      }
+    }
+  };
+  return links.map(({ neighbor, destId }, k) => {
+    const bearing = Math.atan2(neighbor.centerY - roomConfig.centerY, neighbor.centerX - roomConfig.centerX);
+    let passed = 0;
+    for (const degrees of sweep) {
+      const opening = openingAt(interior, width, height, globalX, bearing + (degrees * Math.PI) / 180);
+      if (!opening) continue;
+      const trailInside = opening.trail.flat().filter((c) => opening.uOf(c) <= opening.edgeOf(c));
+      if ([...opening.reach].some((i) => wetNear(cellOf(i).x, cellOf(i).y, 2))) continue;
+      if ([opening.arrival, ...trailInside].some((c) => wetNear(c.x, c.y, 1))) continue;
+      if ([...opening.cells, ...opening.trail.flat().map((c) => idx(c.x, c.y, width))].some((i) => taken[i])) continue;
+      if (passed++ < skip[k]) continue;
+      claim(opening);
+      return { ...opening, destId, degrees };
+    }
+    throw new Error(`${mapId}: no opening toward ${destId} within ±${Math.max(...sweep)}° of its bearing is clear of water `
+      + `and ${spacing} tiles from the other openings${skip[k] ? `, and shuts the border (${skip[k]} leaked)` : ''} — widen border.forest.opening.sweep`);
+  });
+}
+
+/**
+ * The forest border and its openings, together: each link's opening (`planOpenings`), the band packed
+ * round the corridors (`placeForestBorder`), and the cut CHECKED with `borderLeakTest`, the triggers
+ * plugged as the only way out, at the narrowest `trigger.flank` that shuts it. If none does, the
+ * corridor the box got out beside moves to its next bearing and the border is packed again; a leak
+ * nowhere near a corridor is the lattice's own, and throws.
+ *
+ * Returns `{ border, openings, flank }` — the border as `placeForestBorder` returns it; per link the
+ * opening (see `openingAt`) plus its `destId` and the `degrees` it was turned off its bearing; and the
+ * flank its trigger takes. Nothing is written to the plan or the interactables yet. `occupancy` gains
+ * every corridor, trail and arrival cell, so nothing later can be placed in them.
+ */
+function placeForestOpenings(biome, roomConfig, layers, occupancy, interior, zones, biomeGround, links, mapId) {
+  const { width, height } = roomConfig;
+  const { flank } = CONFIG.border.forest.opening.trigger;
+  const occupancyBefore = occupancy.slice();
+  const rectPx = (r) => ({ x0: r.x * CELL_PX, y0: r.y * CELL_PX, x1: (r.x + r.w) * CELL_PX, y1: (r.y + r.h) * CELL_PX });
+  const skip = links.map(() => 0);
+
+  for (;;) {
+    const openings = planOpenings(links, roomConfig, interior, biomeGround, mapId, skip);
+    layers.objectLayer.fill(0);
+    for (let i = 0; i < occupancy.length; i++) occupancy[i] = occupancyBefore[i];
+    const keepOut = new Set(openings.flatMap((o) => [...o.cells]));
+    for (const i of keepOut) occupancy[i] = true;
+    for (const o of openings) {
+      for (const c of o.trail.flat()) occupancy[idx(c.x, c.y, width)] = true;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) if (inBounds(o.arrival.x + dx, o.arrival.y + dy, width, height)) occupancy[idx(o.arrival.x + dx, o.arrival.y + dy, width)] = true;
+      }
+    }
+    const border = placeForestBorder(biome, roomConfig, layers, occupancy, zones, keepOut, biomeGround);
+    const leak = borderLeakTest(width, height, layers, zones, biomeGround);
+
+    let escape = null;
+    for (const f of flank) {
+      escape = leak(openings.map((o) => rectPx(o.triggerAt(f))));
+      if (!escape) return { border, openings, flank: f };
+    }
+    // Blame the corridor the box got out beside. One nowhere near any is the lattice's own leak, which
+    // no bearing would fix.
+    const distance = (o) => Math.min(...[...o.cells].map((i) => Math.max(Math.abs((i % width) - escape.x), Math.abs(Math.floor(i / width) - escape.y))));
+    const culprit = openings.reduce((best, o, k) => (best < 0 || distance(o) < distance(openings[best]) ? k : best), -1);
+    if (culprit < 0 || distance(openings[culprit]) > 2 * CONFIG.border.forest.depth) {
+      throw new Error(`${mapId}: the forest border leaks — a player-sized box gets out to (${escape.x}, ${escape.y}). `
+        + 'Raise border.forest.depth, or check the region\'s lattice (bands / shift) in border.forest.regions');
+    }
+    console.log(`  ${mapId}: the opening toward ${openings[culprit].destId} at ${openings[culprit].degrees}° leaks past its trigger `
+      + `at (${escape.x}, ${escape.y}) — trying the next bearing`);
+    skip[culprit]++;
+  }
+}
+
+/**
+ * Dresses both flanks of every opening, right up to the corridor, from the mouth out to the end of
+ * the ground — so a trail reads as a gap `width` tiles wide through a forest wall, inside the band and
+ * past it. The cut is what needs it: a corridor drops every lattice cluster it touches, and across the
+ * columns (an east or west side) that takes whole clusters out on both flanks, leaving a clearing.
+ *
+ * Every free cell within `opening.dressing.reach` tiles of a corridor is a candidate foot, bottom row
+ * first: the first of a cluster of the border's families, a large, medium or small tree, or a bush of
+ * its `edge` families (each variant hashed from the world tile) that fits whole is placed — every cell
+ * free, on the ground fill, outside every corridor and 2+ tiles off world water, every footprint
+ * outside the playable area with ground all round it. Dressing only: it adds colliders and never takes
+ * one away, so the seal `placeForestOpenings` proved still holds, and the corridor itself stays clear.
+ * Past the band, the ground under it is planned as the band's is (`blocked`, `borderFloor`, a tile
+ * round), so every footprint is on a full tile. Returns `{ placed, sheets }`.
+ */
+function dressOpenings(roomConfig, openings, layers, occupancy, zones, biomeGround, plan) {
+  const { width, height, globalX, globalY, region } = roomConfig;
+  const { baseLayer, objectLayer } = layers;
+  const { reach } = CONFIG.border.forest.opening.dressing;
+  const lattice = BORDER_LATTICE[region];
+  const salt = lattice.salt + 5;
+  const corridor = new Set(openings.flatMap((o) => [...o.cells]));
+  const near = new Uint8Array(width * height);
+  for (const i of corridor) {
+    const x = i % width;
+    const y = (i - x) / width;
+    for (let dy = -reach; dy <= reach; dy++) {
+      for (let dx = -reach; dx <= reach; dx++) if (inBounds(x + dx, y + dy, width, height)) near[idx(x + dx, y + dy, width)] = 1;
+    }
+  }
+  const onBase = (x, y) => inBounds(x, y, width, height) && baseLayer[idx(x, y, width)] !== 0;
+  const wet = (x, y) => {
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        if (inBounds(x + dx, y + dy, width, height) && biomeGround[idx(x + dx, y + dy, width)] === Material.WATER) return true;
+      }
+    }
+    return false;
+  };
+  const groundAround = (x, y) => {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!onBase(x + dx, y + dy)) return false;
+    return true;
+  };
+  const clusters = OBJECTS_BY_ROLE[ObjectRole.CLUSTER].filter((o) => (lattice.families[o.family] ?? 0) > 0);
+  const trees = (size) => lattice.edgePool.filter((o) => o.role === ObjectRole.TREE && o.size === size);
+  const pools = [clusters, trees(TreeSize.LARGE), trees(TreeSize.MEDIUM), trees(TreeSize.SMALL),
+    lattice.edgePool.filter((o) => o.family === Flora.BUSH)].filter((p) => p.length > 0);
+
+  const placed = [];
+  const sheets = new Set();
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (!near[i] || corridor.has(i) || objectLayer[i] !== 0 || occupancy[i]) continue;
+      for (const [k, pool] of pools.entries()) {
+        const object = pool[Math.floor(cellHash(globalX + x, globalY + y, salt + k) * pool.length)];
+        const cells = object.cells.map((c) => ({ x: x + c.dx, y: y + c.dy, gid: c.gid, blocks: c.blocks }));
+        const fits = cells.every((c) => {
+          if (!onBase(c.x, c.y)) return false;
+          const ci = idx(c.x, c.y, width);
+          if (!near[ci] || corridor.has(ci) || objectLayer[ci] !== 0 || occupancy[ci] || wet(c.x, c.y)) return false;
+          return !c.blocks || (zones.distOut[ci] >= 1 && groundAround(c.x, c.y));
+        });
+        if (!fits) continue;
+        for (const c of cells) {
+          const ci = idx(c.x, c.y, width);
+          objectLayer[ci] = c.gid;
+          occupancy[ci] = true;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!onBase(c.x + dx, c.y + dy)) continue;
+              const ni = idx(c.x + dx, c.y + dy, width);
+              if (plan.floor[ni] === null) plan.blocked[ni] = 1;
+              plan.borderFloor[ni] = 1;
+            }
+          }
+        }
+        placed.push({ object, x, y });
+        sheets.add(object.sheet);
+        break;
+      }
+    }
+  }
+  return { placed, sheets };
+}
+
+/**
+ * Lays an opening's trail on the ground plan: `path.material` (or `desertMaterial`, where any of it is
+ * desert) down each trail lane, stopping short of world water and at the end of the ground, as a
+ * structure FLOOR — so the overlay's shape passes leave it alone, and the band's ban on patches does
+ * not apply to it — with every other cell within a tile of it blocked, keeping other ground off it.
+ */
+function planTrail(plan, opening, biomeGround, baseLayer, width, height) {
+  const { material, desertMaterial } = CONFIG.border.forest.opening.path;
+  const wet = (x, y) => {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (inBounds(x + dx, y + dy, width, height) && biomeGround[idx(x + dx, y + dy, width)] === Material.WATER) return true;
+      }
+    }
+    return false;
+  };
+  const cells = opening.trail.map((run) => {
+    const kept = [];
+    for (const c of run) {
+      if (baseLayer[idx(c.x, c.y, width)] === 0 || wet(c.x, c.y)) {
+        if (opening.uOf(c) > opening.edgeOf(c)) break;
+        kept.length = 0;
+        continue;
+      }
+      kept.push(c);
+    }
+    return kept;
+  }).flat();
+  const chosen = cells.some((c) => plan.desert[idx(c.x, c.y, width)]) ? desertMaterial : material;
+  const onTrail = new Set(cells.map((c) => idx(c.x, c.y, width)));
+  for (const i of onTrail) {
+    plan.floor[i] = chosen;
+    plan.blocked[i] = 0;
+  }
+  for (const c of cells) {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!inBounds(c.x + dx, c.y + dy, width, height)) continue;
+        const i = idx(c.x + dx, c.y + dy, width);
+        if (!onTrail.has(i) && plan.floor[i] === null) plan.blocked[i] = 1;
+      }
+    }
+  }
+  return { material: chosen, cells: onTrail.size };
+}
+
+/**
+ * Records what the forest border needs of the ground: `blocked` (no dirt, gravel or water) over the
+ * band and its crowns' reach, and `clearInside` tiles into the playable area, so no pond or patch can
+ * touch a cluster; and `borderFloor`, forest floor over the band plus one tile all round, so every
+ * footprint cell is a FULL tile of it (`Footing.FULL_GRASS`) whatever the region — a desert's sand
+ * included, which keeps a tile of grass off it (`generateGroundUnderlay`).
+ */
+function planBorderGround(plan, zones) {
+  const { depth, clearInside } = CONFIG.border.forest;
+  for (let i = 0; i < plan.blocked.length; i++) {
+    const out = zones.distOut[i];
+    const inside = zones.distIn[i];
+    if ((out >= 1 && out <= depth + 3) || (out === 0 && inside <= clearInside)) plan.blocked[i] = 1;
+    if ((out >= 1 && out <= depth + 1) || (out === 0 && inside <= 1)) plan.borderFloor[i] = 1;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Structure ground plans
 //
 // What the STRUCTURES want from Layer 2, as four per-cell masks over one chunk. The structural
@@ -3217,7 +4156,8 @@ function footprintInside(interior, width, height, x, y, w, h) {
 /**
  * An empty plan: no floors, nothing blocked, everything may be water. `desert` marks the cells a
  * world desert covers (`isDesert`) — filled in by `generateRoom`, read by every pass that would
- * otherwise put dirt or water there.
+ * otherwise put dirt or water there. `borderFloor` marks where a forest border wants forest floor on
+ * `ground-underlay` (`planBorderGround`), read only by `generateGroundUnderlay`.
  */
 function createGroundPlan(width, height) {
   const count = width * height;
@@ -3227,6 +4167,7 @@ function createGroundPlan(width, height) {
     keepDry: new Uint8Array(count),
     wearable: new Uint8Array(count),
     desert: new Uint8Array(count),
+    borderFloor: new Uint8Array(count),
   };
 }
 
@@ -4245,9 +5186,18 @@ function generateGroundUnderlay(underlayLayer, overlayLayer, baseLayer, width, h
       if (baseLayer[i] === 0) { underlayPlan.blocked[i] = 1; continue; }
       const wx = globalX + x;
       const wy = globalY + y;
-      const desert = plan.desert[i] === 1;
+      // A forest border's floor wins over everything, a desert included, and keeps a tile of grass
+      // round it as a forest blob's does.
+      if (plan.borderFloor[i] === 1) {
+        materials[i] = Material.FOREST_FLOOR;
+        underlayPlan.floor[i] = Material.FOREST_FLOOR;
+        filled++;
+        continue;
+      }
+      const nearBorder = nearBorderFloor(plan, x, y, width, height);
+      const desert = plan.desert[i] === 1 && !nearBorder;
       const forest = !desert && isForestFloor(biome, wx, wy);
-      const nearForest = !forest && nearForestFloor(biome, wx, wy);
+      const nearForest = !forest && (nearBorder || nearForestFloor(biome, wx, wy));
 
       let nearGravel = false;
       for (let dy = -gravelGap; dy <= gravelGap && !nearGravel; dy++) {
@@ -4309,6 +5259,16 @@ function generateGroundUnderlay(underlayLayer, overlayLayer, baseLayer, width, h
 
   const stats = resolveOverlayGids(materials, underlayLayer, width, height, Uint8Array.from(baseLayer, (g) => (g === 0 ? 1 : 0)));
   return { ...stats, erased, filled };
+}
+
+/** Whether a forest border's floor (`plan.borderFloor`) covers any of (x, y)'s eight neighbours. */
+function nearBorderFloor(plan, x, y, width, height) {
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (inBounds(x + dx, y + dy, width, height) && plan.borderFloor[idx(x + dx, y + dy, width)] === 1) return true;
+    }
+  }
+  return false;
 }
 
 /** Land pockets smaller than this are left cut off — `markUnreachableOccupied` seals them. */
@@ -4585,6 +5545,43 @@ function markUnreachableOccupied(structureLayer, overlayLayer, occupancy, width,
 }
 
 /**
+ * Mounted guns for one chunk — see `CONFIG.mountedWeapons`. Each walled compound rolls once; one
+ * that wins gets a gun on a random courtyard tile whose whole clearance square passes the spawn
+ * predicate (open, dry, unoccupied) and that is clear of every `keepClear` entry. A compound with
+ * no such tile is skipped rather than retried elsewhere, which only makes guns rarer.
+ */
+function placeMountedWeapons(mapId, roomIdx, compoundRects, keepClear, isOpen) {
+  const cfg = CONFIG.mountedWeapons;
+  const roll = createRng(rngSeed ^ Math.imul(roomIdx + 1, 0x9E3779B1) ^ cfg.seedSalt);
+  const placed = [];
+  for (const rect of compoundRects) {
+    if (placed.length >= cfg.maxPerRoom) break;
+    if (roll() >= cfg.chancePerCompound) continue;
+    // Inset past the wall ring and its corner cuts, so the gun sits in the yard, not in a gap.
+    const inset = 2 + cfg.clearance;
+    const tiles = [];
+    for (let x = rect.x + inset; x < rect.x + rect.width - inset; x++) {
+      for (let y = rect.y + inset; y < rect.y + rect.height - inset; y++) tiles.push({ x, y });
+    }
+    for (let i = tiles.length - 1; i > 0; i--) {
+      const j = Math.floor(roll() * (i + 1));
+      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    }
+    const spot = tiles.find(({ x, y }) => {
+      for (let dx = -cfg.clearance; dx <= cfg.clearance; dx++) {
+        for (let dy = -cfg.clearance; dy <= cfg.clearance; dy++) {
+          if (!isOpen(x + dx, y + dy)) return false;
+        }
+      }
+      return keepClear.every((k) => Math.max(Math.abs(k.x - x), Math.abs(k.y - y)) > k.r + cfg.keepClearRadius - 1);
+    });
+    if (!spot) continue;
+    placed.push({ id: `${mapId}_mounted_${String(placed.length + 1).padStart(2, '0')}`, type: cfg.type, x: spot.x, y: spot.y });
+  }
+  return placed;
+}
+
+/**
  * Layer 5 — walled compounds: large rectangular enclosures of the `walls` autotile, the
  * parking lots and fenced-off yards of the town. See `CONFIG.wallCompounds` for why the
  * unit of generation is an enclosure rather than a wall segment.
@@ -4597,7 +5594,7 @@ function markUnreachableOccupied(structureLayer, overlayLayer, occupancy, width,
  * sign and enemy passes fill it exactly as they fill open ground — a compound reads as
  * somewhere with stuff in it, for free.
  */
-function placeWallCompounds(structureLayer, width, height, occupancy, interior, plan) {
+function placeWallCompounds(structureLayer, width, height, occupancy, interior, plan, placedRects = []) {
   const { perRoom, size, aspectSkew, spacing } = CONFIG.wallCompounds;
   const count = randInt(perRoom.min, perRoom.max);
   let placed = 0;
@@ -4627,6 +5624,7 @@ function placeWallCompounds(structureLayer, width, height, occupancy, interior, 
       if (!fits) continue;
 
       stampWallCompound(structureLayer, width, height, occupancy, plan, ox, oy, cw, ch);
+      placedRects.push({ x: ox, y: oy, width: cw, height: ch });
       placed++;
       break;
     }
@@ -5146,7 +6144,8 @@ function placeFenceEnclosure(interactables, width, height, occupancy, structureL
 }
 
 /**
- * Every cell of the perimeter ring a door may be punched through, in map order.
+ * Every cell of a WALL chunk's perimeter ring a door may be punched through, in map order. (A forest
+ * chunk's links are openings, which have no art and so may take any side — `planOpenings`.)
  *
  * ── THE RULE: a door needs WALKABLE FLOOR DIRECTLY BELOW IT ──────────────────
  * There is one door sprite and it is drawn face-on, from the south. The player therefore has to
@@ -5237,7 +6236,40 @@ function squareDoorwayFlanks(structureLayer, doors, width, height) {
 }
 
 /**
- * Punch a door through the ring's north arc, linking this room to `neighbor`.
+ * Which north-arc cell (`doorwayRingCells`) the link to `neighbor` takes, or null when none is left.
+ * The candidate nearest the neighbour's bearing wins, among those that keep the HARD spacing from
+ * the doors in `used` — `connections.minDoorGap` on the same row (closer, and one door's flanking run
+ * piece lands on the other) — preferring those also `connections.minSeparation` apart.
+ */
+function chooseDoorCell(width, room, neighbor, candidates, used) {
+  // The neighbour's bearing in this map's tile space. Rooms sit far apart in world tiles, so
+  // this routinely lands outside the map — clamped, it just means "as far that way as the arc
+  // goes", which is the intent.
+  const aimX = Math.max(0, Math.min(width - 1,
+    Math.round(width / 2 + (neighbor.centerX - room.centerX))));
+
+  const farEnough = (cell) => used.every((u) => Math.abs(u.x - cell.x) >= CONFIG.connections.minSeparation);
+
+  const free = candidates.filter((c) => !used.some((u) => u.x === c.x && u.y === c.y));
+
+  const gapSafe = free.filter((c) => used.every((u) => u.y !== c.y || Math.abs(u.x - c.x) >= CONFIG.connections.minDoorGap));
+  if (gapSafe.length === 0) return null;
+
+  // Then prefer a well-spaced cell, falling back to merely gap-safe rather than dropping the
+  // link — a small room's north arc can be shorter than the spacing wants.
+  const spaced = gapSafe.filter(farEnough);
+  const pool = spaced.length > 0 ? spaced : gapSafe;
+
+  let door = pool[0];
+  for (const cell of pool) {
+    if (Math.abs(cell.x - aimX) < Math.abs(door.x - aimX)) door = cell;
+  }
+  return door;
+}
+
+/**
+ * Punch a door through the ring's north arc, linking this room to `neighbor`. WALL border only — a
+ * forest chunk's links are openings instead (`placeForestOpenings`).
  *
  * Which SIDE is no longer a choice — a door needs floor below it, which only the north arc offers
  * (see `doorwayRingCells`) — so the only decision left is where along that arc. The candidate
@@ -5249,31 +6281,8 @@ function squareDoorwayFlanks(structureLayer, doors, width, height) {
  * is a dead connection and is reported by the caller.
  */
 function placeConnectionDoor(interactables, structureLayer, plan, width, height, room, neighbor, destId, mapId, idCounter, candidates, used) {
-  // The neighbour's bearing in this map's tile space. Rooms sit far apart in world tiles, so
-  // this routinely lands outside the map — clamped, it just means "as far that way as the arc
-  // goes", which is the intent.
-  const aimX = Math.max(0, Math.min(width - 1,
-    Math.round(width / 2 + (neighbor.centerX - room.centerX))));
-
-  const farEnough = (cell) => used.every((u) => Math.abs(u.x - cell.x) >= CONFIG.connections.minSeparation);
-
-  const free = candidates.filter((c) => !used.some((u) => u.x === c.x && u.y === c.y));
-
-  // HARD constraint first: two doors on one row must not sit close enough for one's flanking run
-  // piece to land on the other.
-  const gapSafe = free.filter((c) => used.every(
-    (u) => u.y !== c.y || Math.abs(u.x - c.x) >= CONFIG.connections.minDoorGap));
-  if (gapSafe.length === 0) return false;
-
-  // Then prefer a well-spaced cell, falling back to merely gap-safe rather than dropping the
-  // link — a small room's north arc can be shorter than the spacing wants.
-  const spaced = gapSafe.filter(farEnough);
-  const pool = spaced.length > 0 ? spaced : gapSafe;
-
-  let door = pool[0];
-  for (const cell of pool) {
-    if (Math.abs(cell.x - aimX) < Math.abs(door.x - aimX)) door = cell;
-  }
+  const door = chooseDoorCell(width, room, neighbor, candidates, used);
+  if (!door) return false;
 
   // Inward is SOUTH, always: the room is below a north-arc wall. No direction to derive now that
   // the arc is fixed.
@@ -5302,7 +6311,10 @@ function placeConnectionDoor(interactables, structureLayer, plan, width, height,
     x: door.x,
     y: door.y,
     destination: destId,
-    requiresKey: CONFIG.connections.requiresKey,
+    // A player coming in from `destId` lands two tiles below the door — the cells punched clear above —
+    // off the door's own tile, so an opened door does not hand them straight back.
+    arrival: { x: door.x, y: door.y + 2 },
+    arrivalFacing: Facing.DOWN,
   });
   used.push(door);
   return true;
@@ -5311,10 +6323,10 @@ function placeConnectionDoor(interactables, structureLayer, plan, width, height,
 // ─────────────────────────────────────────────────────────────────────────────
 // Indoor rooms
 //
-// The map graph has three kinds of edge, and all of them are the same mechanism — a door
-// interactable carrying a `destination` map id:
+// The map graph has three kinds of edge, and all of them are the same mechanism — an interactable
+// carrying a `destination` map id:
 //
-//   001_overworld      ->  002_overworld      perimeter door, punched through the ring's north arc
+//   001_overworld      ->  002_overworld      a forest opening's `area_exit`, or a wall ring's north-arc door
 //   001_overworld      ->  001-001_room       building door, in a building's south wall run
 //   001-001_room       ->  001-001-001_room   a door deeper in
 //   <any>_room         ->  its parent         the door back out
@@ -5322,11 +6334,9 @@ function placeConnectionDoor(interactables, structureLayer, plan, width, height,
 // Nothing in the engine distinguishes them: `TransitionSystem` takes a map id, and MapSystem
 // fetches `/maps/<id>.json`. So a room needs no new runtime support — only a map file.
 //
-// KNOWN LIMITATION: a map has ONE `spawnX`/`spawnY`, so every door into it lands the player at
-// that single point. Walking back out of a room therefore arrives at the parent chunk's spawn
-// tile rather than on the building's doorstep. Fixing it means a per-door arrival point (an
-// `entryX`/`entryY` on the door instance, read where `index.ts` applies `newChunk.spawnX`),
-// which is an engine change and deliberately out of scope here.
+// Every door declares where a player coming in through it lands (`arrival`, off the door's own tile)
+// and which way they face (`arrivalFacing`): the game looks it up on the destination's door back
+// (`arrivalTile`), so walking out of a room arrives on the building's doorstep, not at the spawn.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -5363,6 +6373,9 @@ function attachBuildingInteriors(interactables, structureLayer, width, height, p
       x: cell.x,
       y: cell.y,
       destination: destId,
+      // Stepping back out of the building: on the floor below its door, facing away from it.
+      arrival: { x: cell.x, y: cell.y + 1 },
+      arrivalFacing: Facing.DOWN,
       ...(cell.lowerStorey ? { sprites: DOOR_LOWER_STOREY_SPRITES } : {}),
     });
     specs.push({
@@ -5591,7 +6604,8 @@ function paintColumns(baseLayer, structureLayer, width, height) {
 
 /**
  * Opens a one-tile passage through the perimeter and returns the floor cell at its mouth, for a
- * DOORWAY threshold to sit on. Returns null if no orientation fits.
+ * DOORWAY threshold to sit on — with the step back `inward` from it and the `facing` into the room.
+ * Returns null if no orientation fits.
  *
  * The threshold is the last floor tile before the map ends, so the passage reads as a corridor leading
  * out of the room into somewhere not drawn. Which is the point of a threshold over a door: it has no
@@ -5618,9 +6632,12 @@ function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, 
   }
 
   // SIDE: the opening needs one cell of wall above it and one below, so it cannot sit against either
-  // corner. West or east, chosen by coin flip.
+  // corner, and open floor inward on both sides — a side room's partition (`paintSideRoom`) runs from
+  // the west wall, and a column may stand one tile in. West or east, chosen by coin flip.
   const sideRows = [];
-  for (let y = 2; y <= last.y - 2; y++) sideRows.push(y);
+  for (let y = 2; y <= last.y - 2; y++) {
+    if (structureLayer[y * width + 1] === 0 && structureLayer[y * width + last.x - 1] === 0) sideRows.push(y);
+  }
 
   const wantSouth = southCols.length > 0 && (sideRows.length === 0 || rng() < 0.5);
   if (wantSouth) {
@@ -5629,7 +6646,7 @@ function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, 
     wall(x - 1, last.y, INDOOR_OPENINGS.SOUTH_JAMB_W);
     wall(x + 1, last.y, INDOOR_OPENINGS.SOUTH_JAMB_E);
     baseLayer[last.y * width + x] = INDOOR_FLOOR.PLAIN;
-    return { x, y: last.y };
+    return { x, y: last.y, inward: { x: 0, y: -1 }, facing: Facing.UP };
   }
   if (sideRows.length === 0) return null;
 
@@ -5640,7 +6657,7 @@ function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, 
   wall(x, y - 1, west ? INDOOR_OPENINGS.ABOVE_W : INDOOR_OPENINGS.ABOVE_E);
   wall(x, y + 1, west ? INDOOR_OPENINGS.BELOW_W : INDOOR_OPENINGS.BELOW_E);
   baseLayer[y * width + x] = INDOOR_FLOOR.PLAIN;
-  return { x, y };
+  return { x, y, inward: { x: west ? 1 : -1, y: 0 }, facing: west ? Facing.RIGHT : Facing.LEFT };
 }
 /**
  * Finds a spawn tile by spiralling out from the room's middle to the nearest cell that has floor and
@@ -5764,6 +6781,9 @@ function generateInteriorRoom(spec, budget) {
     x: exitX,
     y: doorY,
     destination: spec.parentId,
+    // Coming in from outside: the floor below this north-wall door, facing into the room (south).
+    arrival: { x: exitX, y: doorY + 1 },
+    arrivalFacing: Facing.DOWN,
   });
 
   // Is there a room deeper in? Decided BEFORE anything is painted, because the passage to it is cut
@@ -5794,6 +6814,9 @@ function generateInteriorRoom(spec, budget) {
         x: mouth.x,
         y: mouth.y,
         destination: childId,
+        // Coming back from the room beyond: one tile in from the threshold, facing into this room.
+        arrival: { x: mouth.x + mouth.inward.x, y: mouth.y + mouth.inward.y },
+        arrivalFacing: mouth.facing,
       });
       childSpecs.push({
         id: childId,
@@ -5872,16 +6895,27 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   // What the structural passes below want from Layer 2. Layer 2 is built from it, after them.
   const plan = createGroundPlan(width, height);
 
-  // 1. Layer 1 — grass base fill + perimeter wall ring on Layer 5.
-  generateBaseAndPerimeter(baseLayer, structureLayer, width, height);
+  // 1. Layer 1 — grass base fill, and the ring that is the playable area's edge (on Layer 5 while
+  // the interior, and for a wall chunk the north arc, are read off it).
+  const border = borderKindOf(roomConfig);
+  generateBaseAndPerimeter(baseLayer, structureLayer, width, height, border);
 
   // Interior mask — every object and interactable is placed against this so
-  // nothing lands on or outside the wall ring. Computed before doors are punched,
+  // nothing lands on or outside the ring. Computed before doors are punched,
   // since an open door would let the outside flood-fill leak into the room.
   const interior = computeInterior(structureLayer, width, height);
 
+  // WALL: door candidates are enumerated ONCE, from the intact ring, before any door is punched.
+  // Punching clears ring cells, so re-deriving the arc per door would let the second door see the
+  // first one's opening as a gap and disqualify the cells beside it. A forest chunk instead clears the
+  // ring: its edge is drawn by trees, outside it.
+  const doorArc = border === BorderKind.WALL ? doorwayRingCells(structureLayer, interior, width, height) : [];
+  if (border === BorderKind.FOREST) {
+    for (let i = 0; i < width * height; i++) if (structureLayer[i] === PERIMETER_MARK) structureLayer[i] = 0;
+  }
+
   // 2. The world biome's ground, where it falls in this chunk's footprint: lakes and rivers anywhere,
-  // the outside ground's dirt and gravel in the grass margin only — so the view past the wall
+  // the outside ground's dirt and gravel in the grass margin only — so the view past the border
   // continues the world, and the world map shows no ring of bare grass around a chunk. Never where
   // `ground-base` is empty.
   const biomeGround = new Array(width * height).fill(null);
@@ -5901,53 +6935,85 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     if (structureLayer[i] !== 0) occupancy[i] = true;
   }
 
+  const placedDoors = [];
+  const myConnections = connections.filter(([a, b]) => a === roomIdx || b === roomIdx);
+  const linkOf = ([a, b]) => {
+    const neighborIdx = a === roomIdx ? b : a;
+    return { neighbor: allRooms[neighborIdx], destId: overworldMapId(neighborIdx) };
+  };
+
+  // 2b. FOREST: the border, its openings and its ground — before anything else claims a cell, since
+  // its crowns may hang over the playable edge. Each link is an opening on the side facing its
+  // neighbour, a trail down it and an `area_exit` across it; the cut is CHECKED shut, against the real
+  // colliders, with the triggers as the only way out. See "Openings".
+  let forestBorder = null;
+  if (border === BorderKind.FOREST) {
+    const zones = borderZones(interior, width, height);
+    const { opening } = CONFIG.border.forest;
+    const placed = placeForestOpenings(biome, roomConfig, { baseLayer, objectLayer, structureLayer }, occupancy, interior,
+      zones, biomeGround, myConnections.map(linkOf), mapId);
+    forestBorder = placed.border;
+    planBorderGround(plan, zones);
+    const trails = [];
+    for (const o of placed.openings) {
+      const rect = o.triggerAt(placed.flank);
+      interactables.push({
+        id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
+        type: opening.type, x: rect.x, y: rect.y, width: rect.w, height: rect.h,
+        destination: o.destId, arrival: { x: o.arrival.x, y: o.arrival.y }, arrivalFacing: INWARD_FACING[o.side],
+      });
+      trails.push(planTrail(plan, o, biomeGround, baseLayer, width, height));
+    }
+    // After the trails, so their floors are planned before the dressing's ground keeps patches off.
+    const dressing = dressOpenings(roomConfig, placed.openings, { baseLayer, objectLayer }, occupancy, zones, biomeGround, plan);
+    for (const sheet of dressing.sheets) forestBorder.sheets.add(sheet);
+    console.log(`  ${mapId}: forest border — ${forestBorder.seal} clusters + ${forestBorder.placed.length - forestBorder.seal} edge trees and bushes, `
+      + `shut against a ${CONFIG.border.forest.player.w}x${CONFIG.border.forest.player.h} box with ${placed.openings.length} opening(s): `
+      + placed.openings.map((o, k) => `${o.side} toward ${o.destId} (${o.degrees}° off, ${trails[k].cells}-cell ${trails[k].material} trail)`).join(', ')
+      + (placed.openings.length ? `; triggers flank ${placed.flank}, ${dressing.placed.length} trees and bushes dressing their flanks` : ''));
+  }
+
   // 3. The water the structural passes have to keep out of. A pre-image, because Layer 2 is now
   // built AFTER them — see `markPlannedWaterOccupied` for why that inversion is necessary and what
   // it costs.
   const plannedWater = markPlannedWaterOccupied(occupancy, width, height, interior, biomeGround, plan.desert);
   console.log(`  ${mapId}: ${plannedWater} cells reserved around planned water`);
 
-  // 4. Connection doors (interactables, punched through the ring's NORTH arc only — a door needs
-  // floor below it, see `doorwayRingCells`).
-  //
-  // Candidates are enumerated ONCE, before any door is punched. Punching clears ring cells, so
-  // re-deriving the arc per door would let the second door see the first one's opening as a gap
-  // and disqualify the cells beside it.
-  const doorArc = doorwayRingCells(structureLayer, interior, width, height);
-  const placedDoors = [];
-  const myConnections = connections.filter(([a, b]) => a === roomIdx || b === roomIdx);
-  for (const [a, b] of myConnections) {
-    const neighborIdx = a === roomIdx ? b : a;
-    const neighbor = allRooms[neighborIdx];
-    const destId = overworldMapId(neighborIdx);
-    const ok = placeConnectionDoor(interactables, structureLayer, plan, width, height,
-      roomConfig, neighbor, destId, mapId, idCounter, doorArc, placedDoors);
-    if (!ok) {
-      // `findConnections` caps every chunk at its `doorCapacity`, so this is a bug, not bad luck —
-      // and the neighbour may already have placed its half, which would ship as a one-way door.
-      throw new Error(`${mapId}: no usable north-arc wall run left for the link to ${destId}`);
+  // 4. WALL: connection doors (interactables, punched through the ring's NORTH arc only — a door needs
+  // floor below it, see `doorwayRingCells`). A forest chunk's links are its openings, above.
+  if (border === BorderKind.WALL) {
+    for (const link of myConnections) {
+      const { neighbor, destId } = linkOf(link);
+      const ok = placeConnectionDoor(interactables, structureLayer, plan, width, height,
+        roomConfig, neighbor, destId, mapId, idCounter, doorArc, placedDoors);
+      if (!ok) {
+        // `findConnections` caps every chunk at its `doorCapacity`, so this is a bug, not bad luck —
+        // and the neighbour may already have placed its half, which would ship as a one-way door.
+        throw new Error(`${mapId}: no usable north-arc wall run left for the link to ${destId}`);
+      }
     }
-  }
-  console.log(`  ${mapId}: ${placedDoors.length}/${myConnections.length} connection doors on a ${doorArc.length}-cell north arc`);
 
-  // Punching a door clears its cell plus two inward and can leave a one-cell fragment of
-  // ring stranded beside it, which draws as a lone floating block. Only fully isolated cells
-  // go — a door legitimately leaves TWO open ends, and pruning those would unravel the ring.
-  for (let x = 0; x < width; x++) {
-    for (let y = 0; y < height; y++) {
-      const i = idx(x, y, width);
-      if (structureLayer[i] !== PERIMETER_MARK) continue;
-      const attached = CARDINAL_OFFSETS.some(({ dx, dy }) =>
-        inBounds(x + dx, y + dy, width, height)
-        && structureLayer[idx(x + dx, y + dy, width)] === PERIMETER_MARK);
-      if (!attached) structureLayer[i] = 0;
+    // Punching a door clears its cell plus two inward and can leave a one-cell fragment of
+    // ring stranded beside it, which draws as a lone floating block. Only fully isolated cells
+    // go — a door legitimately leaves TWO open ends, and pruning those would unravel the ring.
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) {
+        const i = idx(x, y, width);
+        if (structureLayer[i] !== PERIMETER_MARK) continue;
+        const attached = CARDINAL_OFFSETS.some(({ dx, dy }) =>
+          inBounds(x + dx, y + dy, width, height)
+          && structureLayer[idx(x + dx, y + dy, width)] === PERIMETER_MARK);
+        if (!attached) structureLayer[i] = 0;
+      }
     }
+    console.log(`  ${mapId}: ${placedDoors.length}/${myConnections.length} connection doors on a ${doorArc.length}-cell north arc`);
   }
 
   // 5. Walled compounds. First of the structural passes, since they are the largest thing
   // placed and the least able to find a gap once the room is busy — a compound is several
   // times a building's footprint, so going second left most rooms with one or none.
-  const compoundCount = placeWallCompounds(structureLayer, width, height, occupancy, interior, plan);
+  const compoundRects = [];
+  const compoundCount = placeWallCompounds(structureLayer, width, height, occupancy, interior, plan, compoundRects);
   console.log(`  ${mapId}: ${compoundCount} wall compounds`);
 
   // 6. Buildings. After the compounds and before containers: still structural, but small
@@ -5997,6 +7063,13 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   const waterCells = markWaterOccupied(overlayLayer, occupancy);
   console.log(`  ${mapId}: ${waterCells} impassable water cells`);
 
+  // Every arrival must be dry ground: water is solid, and a player landed in it is wedged.
+  for (const it of interactables) {
+    if (it.arrival && !isDryLand(overlayLayer, width, it.arrival.x, it.arrival.y)) {
+      throw new Error(`${mapId}: the arrival (${it.arrival.x}, ${it.arrival.y}) from ${it.destination} ended up in water`);
+    }
+  }
+
   // 10. Seal off any floor the player cannot reach, so nothing below is placed there.
   const strandedCells = markUnreachableOccupied(structureLayer, overlayLayer, occupancy, width, height, interior);
   if (strandedCells > 0) console.log(`  ${mapId}: ${strandedCells} unreachable floor cells sealed`);
@@ -6023,16 +7096,18 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     }
   }
 
-  // 13. Perimeter wall art. Last of the structure passes: the piece each ring cell
-  // needs depends on the final shape, after doors are punched and gaps sealed.
-  const unresolvedWalls = resolveWallGids(structureLayer, interior, width, height);
-  if (unresolvedWalls > 0) {
-    console.log(`  ${mapId}: ${unresolvedWalls} wall cells with no drawable piece`);
-  }
+  if (border === BorderKind.WALL) {
+    // 13. Perimeter wall art. Last of the structure passes: the piece each ring cell
+    // needs depends on the final shape, after doors are punched and gaps sealed.
+    const unresolvedWalls = resolveWallGids(structureLayer, interior, width, height);
+    if (unresolvedWalls > 0) {
+      console.log(`  ${mapId}: ${unresolvedWalls} wall cells with no drawable piece`);
+    }
 
-  // 13b. Squares up each doorway's neighbours. After the autotiler, which treats the punched cell
-  // as a place the run stops and caps it — see `squareDoorwayFlanks`.
-  squareDoorwayFlanks(structureLayer, placedDoors, width, height);
+    // 13b. Squares up each doorway's neighbours. After the autotiler, which treats the punched cell
+    // as a place the run stops and caps it — see `squareDoorwayFlanks`.
+    squareDoorwayFlanks(structureLayer, placedDoors, width, height);
+  }
 
   // 14. Layer 3 — cosmetic decor.
   // generateDecor(decorLayer, width, height, structureLayer, occupancy, interior); // disabled: rocks/pebbles look bad
@@ -6080,12 +7155,22 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
   const boss = placeBoss(mapId, roomIdx, spawnX, spawnY, isValidSpawn);
 
   // The biome's objects, LAST — every door, container, spawn and boss is fixed by now, so each one
-  // only has to keep clear of what is already here, never of something placed after it.
-  const keepClear = [{ x: spawnX, y: spawnY }, ...(boss ? [boss] : [])];
+  // only has to keep clear of what is already here, never of something placed after it. `r` is the
+  // Chebyshev distance kept: 2 round the spawn, the boss and a door and its approach; 1 (not touching)
+  // round a crate, sign or fence piece — the footprint ring already keeps those reachable, and a
+  // fenced town at 2 tiles would leave no ground for a tree.
+  const keepClear = [{ x: spawnX, y: spawnY, r: 2 }, ...(boss ? [{ x: boss.x, y: boss.y, r: 2 }] : [])];
+  // An opening's corridor, trail and arrival are already occupied, so its trigger needs nothing here.
   for (const it of interactables) {
-    keepClear.push(it);
-    if (it.destination) keepClear.push({ x: it.x, y: it.y + 2 });
+    if (it.width) continue;
+    keepClear.push({ x: it.x, y: it.y, r: it.destination ? 2 : 1 });
+    if (it.destination) keepClear.push({ x: it.x, y: it.y + 2, r: 2 });
   }
+  // Mounted guns, now that everything they must keep clear of is fixed, and before the biome's
+  // trees, which then keep clear of them in turn.
+  const mountedWeapons = placeMountedWeapons(mapId, roomIdx, compoundRects, keepClear, isValidSpawn);
+  for (const gun of mountedWeapons) keepClear.push({ x: gun.x, y: gun.y, r: CONFIG.mountedWeapons.clearance + 1 });
+  if (mountedWeapons.length) console.log(`  ${mapId}: ${mountedWeapons.length} mounted weapon(s)`);
   const biomeObjects = placeBiomeObjects(biome, roomConfig, { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
     occupancy, interior, keepClear);
   console.log(`  ${mapId}: biome objects — ${Object.entries(biomeObjects.placed).map(([kind, n]) => `${n} ${kind}`).join(', ') || 'none'}`);
@@ -6122,13 +7207,12 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
       Material.SAND,
       Material.FOREST_FLOOR,
       'rocks',
-      // Nine-slice structure sheets. `walls` draws the perimeter ring and the
-      // walk-behind runs; `building-and-door` draws the buildings. Both are object
+      // Nine-slice structure sheets. `walls` draws a wall chunk's ring and the compounds; `building-and-door` draws the buildings. Both are object
       // sheets, so they carry their own per-tile collision and overhead flags.
       'walls',
       'building-and-door',
       // The biome object sheets this chunk actually placed from — a chunk loads only what it lists.
-      ...CONFIG.biome.objects.sheets.filter((sheet) => biomeObjects.sheets.has(sheet)),
+      ...CONFIG.biome.objects.sheets.filter((sheet) => biomeObjects.sheets.has(sheet) || forestBorder?.sheets.has(sheet)),
     ],
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
@@ -6142,6 +7226,8 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     // Omitted entirely on the maps with no boss, so the field's absence stays the default —
     // the same sparse convention the persisted world-object state follows.
     ...(boss ? { boss } : {}),
+    // Sparse like `boss`: only the few maps that rolled a gun carry the field.
+    ...(mountedWeapons.length ? { mountedWeapons } : {}),
     ...(CONFIG.cutscenes[roomIdx] ? { cutscene: CONFIG.cutscenes[roomIdx] } : {}),
     ambientMusic: CONFIG.ambientMusic,
     ambientSounds: CONFIG.ambientSounds,
@@ -6185,19 +7271,20 @@ function applyCenterVariants(layer, width, height, globalX, globalY, salt) {
  * overlay over grass or a full forest-floor tile counts as full grass, the dirt CENTER tile is full
  * dirt, anything else (gravel, water, sand, every edge piece) holds nothing — and every footprint
  * cell of an object must have a footing its kind allows. Every cell, crown included, must be on the
- * ground fill, off water and walls, and free of other objects. A candidate that can't be placed is
- * dropped rather than moved.
+ * ground fill, off water and walls, free of other objects, clear of anything already placed (a
+ * door's own cell in the ring included), and more than `r` tiles from everything in `keepClear` (spawn,
+ * boss, interactables, each door's approach). A candidate that can't be placed is dropped rather
+ * than moved.
  *
  * - **Inside the ring** (any cell on the interior) an object is thinned to its role's
- *   `interiorDensity`, none of its cells may cover anything already placed or come within 2 tiles of
- *   `keepClear` (spawn, boss, interactables, each door's approach), and its FOOTPRINT must keep a full
+ *   `interiorDensity`, and its FOOTPRINT must keep a full
  *   ring of walkable interior floor — no wall, water, other object's footprint or anything placed;
  *   another object's crown is fine, the player walks under it. Removing an obstacle-free rectangle
  *   from open floor can't disconnect it, and the ring is 16px of clearance beside a foot box for a
  *   12px-wide player — so however dense the forest, it can't strand a door, a crate, the spawn or a
  *   boss. This is why clusters inside the ring come out as groves with alleys, not walls.
  * - **Outside it**, in the grass margin, an object is scenery the player only sees past the wall: it
- *   just needs its ground and its role's `clearance`.
+ *   needs nothing more than the above and its role's `clearance`.
  */
 function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepClear) {
   const { width, height, globalX, globalY } = roomConfig;
@@ -6224,7 +7311,7 @@ function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepC
     return underlayLayer[i] === 0 || underlayLayer[i] === fullForestFloor ? Footing.FULL_GRASS : Footing.NONE;
   };
   const taken = (wx, wy) => inBounds(wx - globalX, wy - globalY, width, height) && objectLayer[idx(wx - globalX, wy - globalY, width)] !== 0;
-  const nearKept = (x, y) => keepClear.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) <= 2);
+  const nearKept = (x, y) => keepClear.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) <= p.r);
 
   const placed = {};
   const sheets = new Set();
@@ -6234,11 +7321,11 @@ function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepC
     const fy = candidate.y - globalY;
     const cells = object.cells.map((c) => ({ x: fx + c.dx, y: fy + c.dy, gid: c.gid, blocks: c.blocks }));
     if (!cells.every((c) => onGround(c.x, c.y) && objectLayer[idx(c.x, c.y, width)] === 0)) continue;
+    if (cells.some((c) => placedBefore[idx(c.x, c.y, width)] || nearKept(c.x, c.y))) continue;
     if (!clearOfOthers(candidate, taken)) continue;
 
     if (cells.some((c) => interior.mask[idx(c.x, c.y, width)])) {
       if (cellHash(candidate.x, candidate.y, biome.treeSalt + OBJECT_GRIDS[role].salt + 5) >= OBJECT_GRIDS[role].interiorDensity) continue;
-      if (cells.some((c) => placedBefore[idx(c.x, c.y, width)] || nearKept(c.x, c.y))) continue;
       const feet = cells.filter((c) => c.blocks);
       const minX = Math.min(...feet.map((c) => c.x));
       const maxX = Math.max(...feet.map((c) => c.x));

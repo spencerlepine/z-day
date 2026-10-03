@@ -16,7 +16,7 @@
       "tileHeight": 16,
       "columns": 5,
       "rows": 4,
-      "firstgid": 4001
+      "firstgid": 1001
     },
     {
       "name": "dirt",
@@ -25,7 +25,7 @@
       "tileHeight": 16,
       "columns": 5,
       "rows": 4,
-      "firstgid": 4021
+      "firstgid": 1021
     },
     {
       "name": "gravel",
@@ -34,7 +34,7 @@
       "tileHeight": 16,
       "columns": 5,
       "rows": 4,
-      "firstgid": 4041
+      "firstgid": 1041
     },
     {
       "name": "sand",
@@ -43,7 +43,7 @@
       "tileHeight": 16,
       "columns": 5,
       "rows": 4,
-      "firstgid": 4081
+      "firstgid": 1081
     },
     {
       "name": "forest-floor",
@@ -52,7 +52,7 @@
       "tileHeight": 16,
       "columns": 5,
       "rows": 4,
-      "firstgid": 4101
+      "firstgid": 1101
     },
     {
       "name": "water",
@@ -61,80 +61,80 @@
       "tileHeight": 16,
       "columns": 5,
       "rows": 4,
-      "firstgid": 4061,
+      "firstgid": 1061,
       "liquid": true,
       "colliders": {
-        "4061": {
+        "1061": {
           "x": 8,
           "y": 8,
           "width": 8,
           "height": 8
         },
-        "4062": {
+        "1062": {
           "x": 0,
           "y": 8,
           "width": 16,
           "height": 8
         },
-        "4063": {
+        "1063": {
           "x": 0,
           "y": 8,
           "width": 8,
           "height": 8
         },
-        "4064": true,
-        "4065": true,
-        "4066": {
+        "1064": true,
+        "1065": true,
+        "1066": {
           "x": 8,
           "y": 0,
           "width": 8,
           "height": 16
         },
-        "4067": true,
-        "4068": {
+        "1067": true,
+        "1068": {
           "x": 0,
           "y": 0,
           "width": 8,
           "height": 16
         },
-        "4069": true,
-        "4070": true,
-        "4071": {
+        "1069": true,
+        "1070": true,
+        "1071": {
           "x": 8,
           "y": 0,
           "width": 8,
           "height": 8
         },
-        "4072": {
+        "1072": {
           "x": 0,
           "y": 0,
           "width": 16,
           "height": 8
         },
-        "4073": {
+        "1073": {
           "x": 0,
           "y": 0,
           "width": 8,
           "height": 8
         },
-        "4074": true,
-        "4075": true,
-        "4076": true,
-        "4077": true,
-        "4078": true,
-        "4079": true
+        "1074": true,
+        "1075": true,
+        "1076": true,
+        "1077": true,
+        "1078": true,
+        "1079": true
       },
       "animations": {
         "image": "/sprites/tiles/ground/16x16-water-frames.png",
         "frameDuration": 0.4,
         "tiles": {
-          "4078": [
+          "1078": [
             0,
             1,
             2,
             3
           ],
-          "4079": [
+          "1079": [
             4,
             5,
             6,

@@ -1,0 +1,9 @@
+File: dry-fire.ogg
+
+Title:   "Weapon_Revolver_DryFire_Mono.wav"
+Author:  Nox_Sound
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/Nox_Sound/sounds/540066/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

@@ -1,0 +1,39 @@
+# Effect colours, on top of the shared game palette.
+#
+# apocalypse.yaml is a verbatim copy of tools/sprite-generator/palettes/apocalypse.yaml: re-copy
+# it to sync, never edit it here. Effect-only ramps live in this file, which `extends` it, so
+# every model can still use the character ramps (rust, concrete, ...) by name.
+#
+# Lit ramps are [shadow, base, highlight] (banded by N.L like any sprite).
+# Ramps marked EMISSIVE are [rim, body, core] and are meant for `emissive: true` materials,
+# which band by how directly a surface faces the camera instead of by the light.
+# Nothing here is pure white or pure black; the brightest colour is flash_white.
+
+extends: apocalypse
+
+ramps:
+  # --- smoke and gas (lit)
+  soot:          [[40, 36, 34],    [58, 54, 51],    [80, 76, 71]]      # fire smoke: sooty, heavy, warm black-grey
+  smoke_grey:    [[74, 75, 75],    [100, 101, 99],  [128, 128, 123]]   # smoke grenade: dense mid grey
+  smoke_pale:    [[96, 97, 95],    [122, 123, 119], [150, 150, 143]]   # grenade cloud, rocket exhaust: a step lighter
+  tear_gas:      [[100, 106, 64],  [134, 140, 84],  [164, 168, 108]]   # CS gas: sickly pale yellow-green
+  steam:         [[120, 126, 128], [150, 155, 155], [178, 181, 177]]   # white-grey vapour, cooler than smoke
+  fog:           [[92, 100, 106],  [110, 118, 122], [128, 135, 138]]   # cold blue-grey ground fog (used translucent)
+  flare_smoke:   [[108, 86, 90],   [138, 112, 114], [166, 140, 138]]   # road-flare smoke: pinkish grey (used translucent)
+  powder:        [[150, 152, 146], [180, 182, 174], [204, 204, 193]]   # CO2 / dry-chemical extinguisher cloud: off-white
+
+  # --- fire (EMISSIVE: rim, body, core)
+  fire:          [[122, 44, 26],   [182, 86, 36],   [218, 138, 56]]    # flame body: dirty orange, not cartoon-bright
+  fire_hot:      [[182, 86, 36],   [222, 140, 54],  [232, 196, 124]]   # flame base / fresh fireball
+  flash:         [[226, 138, 48],  [232, 196, 124], [238, 232, 208]]   # explosion flash: flash_orange -> flash_white
+  ember:         [[66, 28, 22],    [112, 40, 26],   [160, 66, 32]]     # dying flame, glowing coals: dark red
+  flare:         [[130, 36, 34],   [192, 64, 46],   [226, 118, 82]]    # road-flare flame: strontium red-orange, redder than fire
+  flare_hot:     [[192, 64, 46],   [226, 118, 82],  [236, 190, 160]]   # road-flare core: hot pinkish white, never pure white
+
+  # --- ground (lit)
+  char:          [[30, 26, 24],    [44, 38, 34],    [62, 54, 48]]      # burnt wood, scorch
+  fuel_slick:    [[34, 30, 28],    [50, 44, 40],    [70, 62, 54]]      # spilled petrol: oily dark brown
+  dirt_clod:     [[50, 40, 32],    [72, 58, 44],    [96, 78, 58]]      # kicked-up earth and debris
+
+singles:
+  ember_glow:  [196, 98, 40]     # a lone spark

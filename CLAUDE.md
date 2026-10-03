@@ -123,7 +123,7 @@ for values genuinely shared across domains.
 
 - **Maps are generated — never hand-edit `src/assets/maps/*.json`.** The generator deletes and
   rewrites them. Edit `tools/map-generation/lib/config.mjs` (`CONFIG`: rooms and their area
-  types, biomes, interiors, scatter, boss and mounted-gun placement; phases are the other `lib/`
+  types, biomes, interiors, scatter, man-made `props`, boss and mounted-gun placement; phases are the other `lib/`
   modules) and regenerate.
   ```bash
   cd tools/map-generation
@@ -153,6 +153,8 @@ for values genuinely shared across domains.
   (an item's `sprite` is the atlas frame name, not a path).
 - Asset paths in code are root-relative (`/sfx/...`, `/sprites/...`); the leading slash is
   required by `resolveAssetPath`. Mark placeholder sounds `// TODO-HUMAN-ADD-SFX`.
+- Every sound ships as `.ogg` with a `<name>-license.txt` beside it (source, author, license).
+  Only CC0 / CC-BY / OGA-BY; anything not CC0 must also be listed in `CreditsScreenUI.ts`.
 - The player has one sprite set; armor changes stats, never pixels.
 - Lighting textures are generated at runtime, never shipped as PNGs.
 

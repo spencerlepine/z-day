@@ -1,0 +1,10 @@
+File: throw.ogg
+
+Title:   "sfx_throw" (Yo Frankie!)
+Author:  Blender Foundation (apricot.blender.org)
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+         https://creativecommons.org/licenses/by/3.0/
+Source:  https://opengameart.org/content/sfxthrow
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.
+Attribution is required: this credit is shown on the in-game Credits screen.

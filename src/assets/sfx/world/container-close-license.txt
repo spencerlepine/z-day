@@ -1,0 +1,10 @@
+File: container-close.ogg
+
+Title:   "1970 VW Bug trunk lid 3.wav"
+Author:  bowlingballout
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/bowlingballout/sounds/579215/
+Note:    close
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

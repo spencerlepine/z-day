@@ -1,0 +1,10 @@
+File: idle.ogg
+
+Title:   "Mummy Zombie Groan 2"
+Author:  Frostnox
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+         https://creativecommons.org/licenses/by/4.0/
+Source:  https://freesound.org/people/Frostnox/sounds/796662/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.
+Attribution is required: this credit is shown on the in-game Credits screen.

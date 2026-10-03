@@ -75,12 +75,8 @@ export const SPAWN_WAVE_CONFIG: Record<Difficulty, SpawnWaveConfig> = {
 };
 
 
-/**
- * Fallback "spotted you" vocalization for enemy types that don't declare a `spotSound`.
- * TODO-HUMAN-ADD-SFX: this is a repurposed generic creature sound, not a real "spotted you"
- * vocalization.
- */
-export const DEFAULT_SPOT_SOUND = '/sfx/voice/enemy-spot.wav';
+/** Fallback "spotted you" vocalization for enemy types that don't declare a `spotSound`. */
+export const DEFAULT_SPOT_SOUND = '/sfx/voice/zombie/spot.ogg';
 
 /**
  * Per-enemy-type combat and perception tuning.
@@ -143,6 +139,8 @@ export interface BossDef {
    * the player, and hands back to the map's ambient on its death or on leaving the map.
    */
   music: string;
+  /** One-shot music sting when the boss is defeated, over the battle track fading out. */
+  defeatSting: string;
   /** Shown above the boss's floating health bar. */
   name: string;
   /**
@@ -345,12 +343,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/characters/enemy/shambler/',
     attackSprite: '/sprites/characters/enemy/shambler/16x16-attack-sheet.png',
     sounds: {
-      attackSound: '/sfx/voice/zombie/bite.mp3',
-      hurtSound: '/sfx/voice/human/injured-1.wav',
-      deathSound: '/sfx/voice/human/injured-5.wav',
-      spawnSound: '/sfx/voice/human/breath-1.wav',
-      walkSound: '/sfx/footsteps/twigs.wav',
-      idleSound: '/sfx/voice/zombie/growl.mp3',
+      attackSound: '/sfx/voice/zombie/attack.ogg',
+      hurtSound: '/sfx/voice/zombie/hurt.ogg',
+      deathSound: '/sfx/voice/zombie/death.ogg',
+      spawnSound: '/sfx/voice/zombie/idle.ogg',
+      walkSound: '/sfx/footsteps/shuffle.ogg',
+      idleSound: '/sfx/voice/zombie/idle.ogg',
       idleSoundInterval: [4, 8],
     },
     stats: {
@@ -382,12 +380,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     sprite: '/sprites/characters/enemy/bloater/',
     attackSprite: '/sprites/characters/enemy/bloater/16x16-attack-sheet.png',
     sounds: {
-      attackSound: '/sfx/voice/bloater/attack.wav',
-      hurtSound: '/sfx/voice/bloater/hurt.wav',
-      deathSound: '/sfx/voice/bloater/death.wav',
-      spawnSound: '/sfx/voice/bloater/spawn.wav',
-      walkSound: '/sfx/footsteps/concrete.wav',
-      idleSound: '/sfx/voice/bloater/idle.wav',
+      attackSound: '/sfx/voice/bloater/attack.ogg',
+      hurtSound: '/sfx/voice/bloater/hurt.ogg',
+      deathSound: '/sfx/voice/bloater/death.ogg',
+      spawnSound: '/sfx/voice/bloater/spawn.ogg',
+      walkSound: '/sfx/footsteps/shuffle.ogg',
+      idleSound: '/sfx/voice/bloater/idle.ogg',
       idleSoundInterval: [4, 9],
     },
     stats: {
@@ -459,12 +457,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     portrait: '/sprites/characters/enemy/revenant/revenant-profile-pic.jpeg',
     attackSprite: '/sprites/characters/enemy/revenant/16x16-attack-sheet.png',
     sounds: {
-      attackSound: '/sfx/voice/revenant/attack.wav',
-      hurtSound: '/sfx/voice/revenant/hurt.wav',
-      deathSound: '/sfx/voice/revenant/death.wav',
-      spawnSound: '/sfx/voice/revenant/idle.wav',
-      walkSound: '/sfx/voice/revenant/walk.wav',
-      idleSound: '/sfx/voice/revenant/idle.wav',
+      attackSound: '/sfx/voice/revenant/attack.ogg',
+      hurtSound: '/sfx/voice/revenant/hurt.ogg',
+      deathSound: '/sfx/voice/revenant/death.ogg',
+      spawnSound: '/sfx/voice/revenant/idle.ogg',
+      walkSound: '/sfx/voice/revenant/walk.ogg',
+      idleSound: '/sfx/voice/revenant/idle.ogg',
       idleSoundInterval: [5, 9],
     },
     stats: {
@@ -493,12 +491,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     portrait: '/sprites/characters/enemy/sprinter/sprinter-profile-pic.jpeg',
     attackSprite: '/sprites/characters/enemy/sprinter/16x16-attack-sheet.png',
     sounds: {
-      attackSound: '/sfx/melee/punch.wav',
-      hurtSound: '/sfx/voice/human/injured-1.wav',
-      deathSound: '/sfx/voice/human/injured-5.wav',
-      spawnSound: '/sfx/voice/human/breath-1.wav',
-      walkSound: '/sfx/footsteps/twigs.wav',
-      idleSound: '/sfx/voice/human/breath-2.wav',
+      attackSound: '/sfx/voice/sprinter/attack.ogg',
+      hurtSound: '/sfx/voice/sprinter/hurt.ogg',
+      deathSound: '/sfx/voice/sprinter/death.ogg',
+      spawnSound: '/sfx/voice/sprinter/idle.ogg',
+      walkSound: '/sfx/footsteps/shuffle.ogg',
+      idleSound: '/sfx/voice/sprinter/idle.ogg',
       idleSoundInterval: [3, 6],
     },
     stats: {
@@ -551,14 +549,12 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     attackSprite: '/sprites/characters/enemy/brute/32x32-attack-sheet.png',
     portrait: '/sprites/characters/enemy/brute/brute-profile-pic.png',
     sounds: {
-      // TODO-HUMAN-ADD-SFX: the whole set is the revenant's, pitched for a normal-sized
-      // enemy. A boss this size wants its own heavier vocalizations.
-      attackSound: '/sfx/voice/revenant/attack.wav',
-      hurtSound: '/sfx/voice/revenant/hurt.wav',
-      deathSound: '/sfx/voice/revenant/death.wav',
-      spawnSound: '/sfx/voice/revenant/idle.wav',
-      walkSound: '/sfx/footsteps/concrete.wav',
-      idleSound: '/sfx/voice/revenant/idle.wav',
+      attackSound: '/sfx/voice/brute/attack.ogg',
+      hurtSound: '/sfx/voice/brute/hurt.ogg',
+      deathSound: '/sfx/voice/brute/death.ogg',
+      spawnSound: '/sfx/voice/brute/idle.ogg',
+      walkSound: '/sfx/footsteps/stomp.ogg',
+      idleSound: '/sfx/voice/brute/idle.ogg',
       idleSoundInterval: [3, 6],
     },
     stats: {
@@ -638,7 +634,8 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
     },
     boss: {
       autoHealPerSecond: 4,
-      music: '/sfx/music/001_David J. Barrios - _Venciendo nuestros miedos_ (Black Metal_Melodic Metal).mp3',
+      music: '/sfx/music/boss.ogg',
+      defeatSting: '/sfx/music/victory-sting.ogg',
       // One name for the boss everywhere: the health-bar label reads the dialog cast's.
       name: CHARACTERS[CharacterId.BRUTE].name,
       healthBarScale: 2.5,
@@ -650,6 +647,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       {
         kind: AbilityKind.GROUND_SMASH,
         id: 'smash',
+        sound: '/sfx/melee/ground-slam.ogg',
         damage: 45,
         rangeTiles: 3,
         radiusTiles: 4,
@@ -677,6 +675,7 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       {
         kind: AbilityKind.FIREBALL,
         id: 'fireball',
+        sound: '/sfx/explosives/fireball.ogg',
         damage: 25,
         rangeTiles: 8,
         cooldown: 3,
@@ -758,6 +757,11 @@ export const ENEMY_AI_CONFIG = {
   } as WanderConfig,
   /** Seconds between footstep sounds while an enemy is moving. */
   walkSoundInterval: 2.5,
+  /**
+   * ± playback-rate jitter on an enemy's idle, attack and death voice, so one sample per event
+   * reads as a crowd of different throats rather than the same clip on repeat.
+   */
+  voicePitchVariation: 0.1,
   /** Seconds into the attack animation at which damage lands. */
   attackWindup: 0.08,
   /** Seconds chasing without landing an attack before checking if bored. */

@@ -1,0 +1,35 @@
+{
+  "frames": {
+    "rocket-smoke_0_0": { "frame": { "x": 0, "y": 0, "w": 8, "h": 8 } },
+    "rocket-smoke_0_1": { "frame": { "x": 8, "y": 0, "w": 8, "h": 8 } },
+    "rocket-smoke_0_2": { "frame": { "x": 16, "y": 0, "w": 8, "h": 8 } },
+    "rocket-smoke_0_3": { "frame": { "x": 24, "y": 0, "w": 8, "h": 8 } },
+    "rocket-smoke_0_4": { "frame": { "x": 32, "y": 0, "w": 8, "h": 8 } },
+    "rocket-smoke_0_5": { "frame": { "x": 40, "y": 0, "w": 8, "h": 8 } },
+    "rocket-smoke_1_0": { "frame": { "x": 0, "y": 8, "w": 8, "h": 8 } },
+    "rocket-smoke_1_1": { "frame": { "x": 8, "y": 8, "w": 8, "h": 8 } },
+    "rocket-smoke_1_2": { "frame": { "x": 16, "y": 8, "w": 8, "h": 8 } },
+    "rocket-smoke_1_3": { "frame": { "x": 24, "y": 8, "w": 8, "h": 8 } },
+    "rocket-smoke_1_4": { "frame": { "x": 32, "y": 8, "w": 8, "h": 8 } },
+    "rocket-smoke_1_5": { "frame": { "x": 40, "y": 8, "w": 8, "h": 8 } },
+    "rocket-smoke_2_0": { "frame": { "x": 0, "y": 16, "w": 8, "h": 8 } },
+    "rocket-smoke_2_1": { "frame": { "x": 8, "y": 16, "w": 8, "h": 8 } },
+    "rocket-smoke_2_2": { "frame": { "x": 16, "y": 16, "w": 8, "h": 8 } },
+    "rocket-smoke_2_3": { "frame": { "x": 24, "y": 16, "w": 8, "h": 8 } },
+    "rocket-smoke_2_4": { "frame": { "x": 32, "y": 16, "w": 8, "h": 8 } },
+    "rocket-smoke_2_5": { "frame": { "x": 40, "y": 16, "w": 8, "h": 8 } }
+  },
+  "animations": {
+    "rocket-smoke_0": ["rocket-smoke_0_0", "rocket-smoke_0_1", "rocket-smoke_0_2", "rocket-smoke_0_3", "rocket-smoke_0_4", "rocket-smoke_0_5"],
+    "rocket-smoke_1": ["rocket-smoke_1_0", "rocket-smoke_1_1", "rocket-smoke_1_2", "rocket-smoke_1_3", "rocket-smoke_1_4", "rocket-smoke_1_5"],
+    "rocket-smoke_2": ["rocket-smoke_2_0", "rocket-smoke_2_1", "rocket-smoke_2_2", "rocket-smoke_2_3", "rocket-smoke_2_4", "rocket-smoke_2_5"]
+  },
+  "meta": {
+    "image": "8x8-rocket-smoke-sheet.png",
+    "size": { "w": 48, "h": 24 },
+    "scale": 1,
+    "fps": 12,
+    "loop": false,
+    "anchor": { "x": 4, "y": 4 }
+  }
+}

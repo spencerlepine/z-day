@@ -5,7 +5,7 @@ import { ContainerSite } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { createRng, rngSeed } from './rng.mjs';
 import { CARDINAL_OFFSETS, idx, inBounds } from './grid.mjs';
-import { OBJECT_CATALOGUE } from './biome-objects.mjs';
+import { OBJECT_CATALOGUE, PROP_CATALOGUE } from './biome-objects.mjs';
 
 /**
  * ── Where a container goes ──────────────────────────────────────────────────
@@ -39,7 +39,9 @@ import { OBJECT_CATALOGUE } from './biome-objects.mjs';
  * a namespace of its own, so the save state keyed by it moves only when containers do.
  */
 
-const BLOCKING_OBJECT_GIDS = new Set(OBJECT_CATALOGUE.flatMap((o) => o.cells.filter((c) => c.blocks).map((c) => c.gid)));
+const BLOCKING_OBJECT_GIDS = new Set([...OBJECT_CATALOGUE, ...PROP_CATALOGUE].flatMap((o) => o.cells.filter((c) => c.blocks).map((c) => c.gid)));
+/** Every cell of a man-made prop, crown included: no container stands under one (`lib/props.mjs`). */
+const PROP_GIDS = new Set(PROP_CATALOGUE.flatMap((o) => o.cells.map((c) => c.gid)));
 const OPEN_NORMAL = { dx: 0, dy: 0 };
 
 const rollInt = (roll, { min, max }) => min + Math.floor(roll() * (max - min + 1));
@@ -56,14 +58,14 @@ function rollType(roll, weights) {
 }
 
 /** A stable 32-bit hash of a string (FNV-1a) — seeds a room's stream from its id. */
-function hashString(text) {
+export function hashString(text) {
   let h = 0x811c9dc5;
   for (let k = 0; k < text.length; k++) h = Math.imul(h ^ text.charCodeAt(k), 0x01000193);
   return h >>> 0;
 }
 
 /** Tile flood over `walk` from `start`; 1 where reached. */
-function floodReach(walk, width, height, start) {
+export function floodReach(walk, width, height, start) {
   const reach = new Uint8Array(width * height);
   if (start < 0 || !walk[start]) return reach;
   const queue = [start];
@@ -84,7 +86,7 @@ function floodReach(walk, width, height, start) {
 }
 
 /** Marks every cell within Chebyshev `r` of (x, y), or of the rectangle from (x, y) `w`×`h`. */
-function markAround(mask, width, height, x, y, r, w = 1, h = 1) {
+export function markAround(mask, width, height, x, y, r, w = 1, h = 1) {
   for (let yy = y - r; yy < y + h + r; yy++) {
     for (let xx = x - r; xx < x + w + r; xx++) if (inBounds(xx, yy, width, height)) mask[idx(xx, yy, width)] = 1;
   }
@@ -99,7 +101,7 @@ function forEachCell(it, fn) {
  * The approaches no container may stand on: below every door (`doorApproach` — a building's door
  * apron is inside it), round every threshold, trigger and arrival (`clearance`).
  */
-function markApproaches(keepOut, width, height, interactables) {
+export function markApproaches(keepOut, width, height, interactables) {
   const { doorApproach, clearance } = CONFIG.containers;
   for (const it of interactables) {
     if (!it.destination) continue;
@@ -287,7 +289,7 @@ export function placeChunkContainers({ mapId, roomIdx, width, height, interior, 
   for (const b of buildings) {
     markAround(spacingRing, width, height, b.x, b.y, spacing, b.side, b.depth);
   }
-  const canHold = (i) => reach[i] === 1 && (!occupancy[i] || spacingRing[i] === 1);
+  const canHold = (i) => reach[i] === 1 && (!occupancy[i] || spacingRing[i] === 1) && !PROP_GIDS.has(objectLayer[i]);
 
   const keepOut = new Uint8Array(n);
   markApproaches(keepOut, width, height, interactables);

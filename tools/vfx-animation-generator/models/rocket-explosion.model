@@ -1,0 +1,126 @@
+# ROCKET-EXPLOSION: a rocket-launcher impact: bigger and more violent than grenade-explosion,
+# with dirt and debris kicked up. World effect, ONE-SHOT; the last frame is empty.
+#
+# Timeline at 12 fps (frame f = f/12 s):
+#   0     flash      a wide ragged flash ball
+#   0-5   fireball   more, bigger fire_hot blobs than the grenade, thrown higher
+#   0-6   debris     dirt clods (lit, opaque, dirt_clod) on ballistic arcs: out, up, back down
+#                    into the ground (ground_clip swallows them) - the "impact" read
+#   1-6   dust       a ring of translucent dirt-brown puffs rolling out along the ground
+#   2-10  smoke      a heavy translucent soot cloud that rises and breaks up
+#   11    empty
+#
+# No outline, as for the grenade. Anchor = the impact point on the ground.
+
+name: rocket-explosion
+description: Rocket impact - flash, big fireball, flying dirt, dust ring, heavy smoke.
+palette: vfx
+frame: [24, 24]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [12, 18]       # the impact point
+
+render:
+  outline: false
+  edge_alpha: 0.45
+  thin_alpha: 0.6
+  thin_depth: 0.2
+
+animation:
+  frames: 12
+  fps: 12
+  loop: false
+
+materials:
+  flash:  {ramp: flash, emissive: true}
+  hot:    {ramp: fire_hot, emissive: true}
+  flame:  {ramp: fire, emissive: true}
+  dying:  {ramp: ember, emissive: true}
+  soot:   {ramp: soot, alpha: 0.8}
+  dust:   {ramp: dirt_clod, alpha: 0.8}
+  clod:   {ramp: dirt_clod}
+
+groups:
+  fire:   {k: 0.06}
+  smoke:  {k: 0.03, join: 0.0}
+  dust:   {k: 0.03, join: 0.0}
+  debris: {k: 0.0, join: 0.0}
+
+emitters:
+  flash:
+    group: fire
+    seed: 1
+    count: 1
+    spawn: 0
+    life: 0.07
+    pos: ["0", "0", "0.26"]
+    radius: ["0.4", "0.4", "0.33"]
+    mat: flash
+    rough: 0.14
+
+  fireball:
+    group: fire
+    seed: 2
+    count: 16
+    spawn: [0.0, 0.06]
+    life: [0.32, 0.46]
+    vars:
+      a: "i*2.4"
+      el: [0.2, 1.35]
+      sp: [0.35, 0.55]
+      r0: [0.25, 0.3]
+    pos: ["(0.12 + sp*(1 - (1 - u)**2))*cos(el)*cos(a)", "(0.12 + sp*(1 - (1 - u)**2))*cos(el)*sin(a)*0.8",
+          "0.24 + (0.12 + sp*(1 - (1 - u)**2))*sin(el) + 0.15*u"]
+    radius: "r0 * (1 - u**1.5)"
+    mat: [[0, hot], [0.3, flame], [0.68, dying]]
+    rough: 0.1
+
+  debris:
+    group: debris
+    seed: 4
+    count: 10
+    spawn: [0.0, 0.03]
+    life: 0.55
+    vars:
+      a: "i*2.4 + 0.3"
+      vh: [0.9, 1.5]                # horizontal speed, m/s
+      vz: [2.4, 3.2]                # launch speed up, m/s
+      r0: [0.065, 0.085]            # >= 1 px whatever the pixel grid does
+    pos: ["vh*age*cos(a)", "vh*age*sin(a)*0.8", "0.15 + vz*age - 7.0*age*age"]
+    radius: ["r0", "r0", "r0*0.85"]
+    mat: clod
+
+  dust:
+    group: dust
+    seed: 5
+    count: 10
+    spawn: [0.04, 0.1]
+    life: [0.4, 0.48]
+    vars:
+      a: "i*0.628 + 0.2"            # evenly round the ring
+      r0: [0.1, 0.14]
+    pos: ["(0.25 + 0.4*(1 - (1 - u)**2))*cos(a)", "(0.25 + 0.4*(1 - (1 - u)**2))*sin(a)*0.8", "0.06 + 0.06*u"]
+    radius: "r0 * (0.8 + 0.6*u) * min(1, 6*u)"
+    breakup: "smooth((u - 0.35) / 0.65)"
+    mat: dust
+    noise_freq: 1.5
+
+  smoke:
+    group: smoke
+    seed: 3
+    count: 14
+    spawn: [0.1, 0.16]
+    life: [0.72, 0.75]
+    vars:
+      a: "i*2.4 + 1.1"
+      el: [0.25, 1.35]
+      sp: [0.25, 0.45]
+      r0: [0.16, 0.22]
+    pos: ["sp*cos(el)*cos(a)*(0.7 + 0.5*u)", "sp*cos(el)*sin(a)*(0.7 + 0.5*u)*0.8",
+          "0.25 + sp*sin(el)*(0.8 + 0.4*u) + 0.45*u"]
+    radius: "r0 * (0.8 + 0.5*u) * min(1, 5*u)"
+    breakup: "clamp((u - 0.5) / 0.5)"
+    mat: soot
+    noise_freq: 1.5

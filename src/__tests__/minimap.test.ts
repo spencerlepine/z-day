@@ -157,12 +157,14 @@ describe('world-minimap.json terrain', () => {
   });
 
   it('runs fill its rect exactly, through valid palette entries', () => {
+    // Plain checks in the loop — one `expect` per run times out on a big world.
     let pixels = 0;
+    const bad: number[] = [];
     for (let r = 0; r < runs.length; r += 2) {
-      expect(palette[runs[r]], `run ${r / 2}`).toMatch(/^[0-9a-f]{6}$/);
-      expect(runs[r + 1]).toBeGreaterThan(0);
+      if (!/^[0-9a-f]{6}$/.test(palette[runs[r]] ?? '') || !(runs[r + 1] > 0)) bad.push(r / 2);
       pixels += runs[r + 1];
     }
+    expect(bad.slice(0, 10), 'runs with a bad palette entry or length').toEqual([]);
     expect(pixels).toBe(rect.w * rect.h);
   });
 });

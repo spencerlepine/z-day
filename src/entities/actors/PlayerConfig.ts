@@ -49,8 +49,17 @@ export const PLAYER_FRAME_ANCHOR = { x: 16, y: 26.5 };
 /** Seconds between footstep sounds while the player is moving. */
 export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
 
-/** Footstep sound played on the interval above. */
-export const PLAYER_WALK_SOUND = '/sfx/footsteps/stone.wav';
+/**
+ * Footstep sounds played on the interval above, by the floor of the current map: interiors are
+ * concrete, everything outdoors is dirt. Picked per map (`MapChunk.indoor`), not per tile.
+ */
+export const PLAYER_WALK_SOUND = {
+  outdoor: '/sfx/footsteps/dirt.ogg',
+  indoor: '/sfx/footsteps/concrete.ogg',
+};
+
+/** ± playback-rate jitter per footstep, so one sample doesn't read as a metronome. */
+export const PLAYER_WALK_PITCH_VARIATION = 0.08;
 
 /**
  * Roll tuning. The roll covers `PLAYER_ROLL_DISTANCE_TILES` in exactly `PLAYER_ROLL_DURATION`
@@ -250,7 +259,7 @@ export const PLAYER_RUN_GAIT: GaitConfig = {
 export const PLAYER_ROLL_DOUBLE_TAP_WINDOW = 0.28;
 
 /** Whoosh played once at the start of a roll. */
-export const PLAYER_ROLL_SOUND = '/sfx/melee/whoosh.wav';
+export const PLAYER_ROLL_SOUND = '/sfx/footsteps/roll.ogg';
 
 /**
  * Seconds after a roll finishes before another can start. A small bar above the
@@ -266,9 +275,9 @@ export const PLAYER_ROLL_COOLDOWN = 1.2;
 export const PLAYER_ATTACK_ANIM_DURATION = 0.36;
 
 export const PLAYER_SOUNDS: EntitySounds = {
-  attackSound: '/sfx/melee/swing.wav',
-  hurtSound: '/sfx/voice/human/injured-2.wav',
-  deathSound: '/sfx/voice/human/injured-4.wav',
+  attackSound: '/sfx/melee/swing.ogg',
+  hurtSound: '/sfx/voice/human/player-hurt.ogg',
+  deathSound: '/sfx/voice/human/player-death.ogg',
   spawnSound: null,
   walkSound: null,
   idleSound: null,

@@ -142,6 +142,161 @@
           ]
         }
       }
+    },
+    {
+      "name": "sidewalk",
+      "image": "/sprites/tiles/ground/16x16-sidewalk.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1121
+    },
+    {
+      "name": "dirt-road",
+      "image": "/sprites/tiles/ground/16x16-dirt-road.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1141
+    },
+    {
+      "name": "dead-grass",
+      "image": "/sprites/tiles/ground/16x16-dead-grass.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1161
+    },
+    {
+      "name": "bog",
+      "image": "/sprites/tiles/ground/16x16-bog.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1181,
+      "animations": {
+        "image": "/sprites/tiles/ground/16x16-bog-frames.png",
+        "frameDuration": 0.4,
+        "tiles": {
+          "1199": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "swamp-water",
+      "image": "/sprites/tiles/ground/16x16-swamp-water.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1201,
+      "liquid": true,
+      "colliders": {
+        "1201": {
+          "x": 8,
+          "y": 8,
+          "width": 8,
+          "height": 8
+        },
+        "1202": {
+          "x": 0,
+          "y": 8,
+          "width": 16,
+          "height": 8
+        },
+        "1203": {
+          "x": 0,
+          "y": 8,
+          "width": 8,
+          "height": 8
+        },
+        "1204": true,
+        "1205": true,
+        "1206": {
+          "x": 8,
+          "y": 0,
+          "width": 8,
+          "height": 16
+        },
+        "1207": true,
+        "1208": {
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 16
+        },
+        "1209": true,
+        "1210": true,
+        "1211": {
+          "x": 8,
+          "y": 0,
+          "width": 8,
+          "height": 8
+        },
+        "1212": {
+          "x": 0,
+          "y": 0,
+          "width": 16,
+          "height": 8
+        },
+        "1213": {
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 8
+        },
+        "1214": true,
+        "1215": true,
+        "1216": true,
+        "1217": true,
+        "1218": true,
+        "1219": true
+      },
+      "animations": {
+        "image": "/sprites/tiles/ground/16x16-swamp-water-frames.png",
+        "frameDuration": 0.4,
+        "tiles": {
+          "1218": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "1219": [
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "concrete-floor",
+      "image": "/sprites/tiles/ground/16x16-concrete-floor.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1221
+    },
+    {
+      "name": "metal-grate",
+      "image": "/sprites/tiles/ground/16x16-metal-grate.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1241
     }
   ]
 }

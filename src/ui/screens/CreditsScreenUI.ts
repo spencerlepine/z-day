@@ -1,25 +1,125 @@
+import { Action, getScrollDirectionForKey } from '../../components/Input';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, uiPx } from '../styles/SharedStyles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, uiPx, uiPxValue } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 import { GAME_VERSION } from '../../constants';
 
 /**
  * CreditsScreenUI — static attribution text. Same panel/background treatment as SaveDataScreenUI.
  *
- * Reached from the title screen, so Back returns there.
- * 
+ * Reached from the title screen, so Back returns there. The list is long, so the arrow keys
+ * scroll it (as on the guide screen) and the cursor stays on Back.
+ *
+ * The audio lists below are copied by hand from the `<name>-license.txt` beside each file under
+ * `src/assets/sfx/` — that file is the source of truth. Adding a sound means adding its license
+ * file and, for anything not CC0, its line here.
+ *
  * Licenses:
   ----
   CC0 (Public Domain): You can use, change, and sell these assets without any credit or money paid.
   CC-BY (Attribution): You can use and sell these assets, but you must write the creator's name in your game credits.
  */
 
+/** One arrow press scrolls the credits this far, in UI units. */
+const SCROLL_STEP_U = 60;
+
+enum CreditLicense {
+  CC0 = 'CC0',
+  CC_BY_3 = 'CC BY 3.0',
+  CC_BY_4 = 'CC BY 4.0',
+}
+
+/** Every recording one author contributed to the game's sound, under one license. */
+interface SoundCredit {
+  author: string;
+  license: CreditLicense;
+  works: string[];
+}
+
+/** Kevin MacLeod (incompetech.com), all CC BY 4.0 — credited in his requested wording below. */
+const MUSIC_TRACKS = ['Wounded', 'Wretched Destroyer', 'Grave Matters', 'Hero Theme'];
+
+const SOUND_CREDITS: SoundCredit[] = [
+  { author: 'Alex Kingsley (@alexyquest)', license: CreditLicense.CC_BY_4, works: ['"Rat Scurry"'] },
+  { author: 'Benboncan', license: CreditLicense.CC_BY_4, works: ['"Carrion Crows.wav"'] },
+  { author: 'Blender Foundation (apricot.blender.org)', license: CreditLicense.CC_BY_3, works: ['"sfx_throw" (Yo Frankie!)'] },
+  { author: 'DrMrSir', license: CreditLicense.CC_BY_4, works: ['"Roll.wav"'] },
+  { author: 'Frostnox', license: CreditLicense.CC_BY_4, works: ['"Mummy Zombie Groan 2"', '"Mummy Zombie Hurt 2"', '"Mummy Zombie Hurt 1"', '"Mummy Zombie Death 1"'] },
+  { author: 'ajhartman42295', license: CreditLicense.CC0, works: ['"50 cal shot.wav"'] },
+  { author: 'araneses', license: CreditLicense.CC0, works: ['"MUS136_YSwanson+ARaneses_Week2 Foot Drag.wav"'] },
+  { author: 'areniporgen', license: CreditLicense.CC0, works: ['"Magnum Research Desert Eagle"'] },
+  { author: 'Aurelon', license: CreditLicense.CC0, works: ['"Bones and Flesh movement"'] },
+  { author: 'bbrocer', license: CreditLicense.CC0, works: ['"Unzip Zip with metal zipper sound.wav"'] },
+  { author: 'Ben Jaszczak et al. (Still North Media)', license: CreditLicense.CC0, works: ['The Free Firearm Sound Library, "Walther PPQ" (X_31P)', 'The Free Firearm Sound Library, "Winchester Model 12" (K_17P)', 'The Free Firearm Sound Library, "AR-15" (D_32P)', 'The Free Firearm Sound Library, "Ruger Mark III" (R_30P)'] },
+  { author: 'BenjaminNelan', license: CreditLicense.CC0, works: ['"Door Locked"'] },
+  { author: 'bowlingballout', license: CreditLicense.CC0, works: ['"1970 VW Bug trunk lid 3.wav"', '"PVC Rocket Cannon_2.mp3"'] },
+  { author: 'Breviceps', license: CreditLicense.CC0, works: ['"Unfold a map"', '"Paper"', '"Dinosaur falls to the ground"', '"Drink / Drinking liquid"'] },
+  { author: 'bruno.auzet', license: CreditLicense.CC0, works: ['"soft rain drops.wav"'] },
+  { author: 'cabled_mess', license: CreditLicense.CC0, works: ['"Typewriter snippet 02"'] },
+  { author: 'Coniela', license: CreditLicense.CC0, works: ['"Syringe single pop.m4a"'] },
+  { author: 'Darsycho', license: CreditLicense.CC0, works: ['"troll-idle-noises" from Big Scary Troll Sounds', '"troll-roars" from Big Scary Troll Sounds'] },
+  { author: 'DasWaff', license: CreditLicense.CC0, works: ['"Giant step"'] },
+  { author: 'egomassive', license: CreditLicense.CC0, works: ['"Smash.ogg"', '"Stone.ogg"', '"Thud.ogg"'] },
+  { author: 'Fantozzi', license: CreditLicense.CC0, works: ['"Fantozzi-StoneL2" from Fantozzi\'s Footsteps (Grass/Sand & Stone)'] },
+  { author: 'florianreichelt', license: CreditLicense.CC0, works: ['"Remove the cap of a marker"'] },
+  { author: 'gchase', license: CreditLicense.CC0, works: ['"Room_Tone_Ambience_Medium_Control_Low_Hum.wav"'] },
+  { author: 'GirlWithSoundRecorder', license: CreditLicense.CC0, works: ['"Creaking Tree in Liwa Forest"'] },
+  { author: 'jameswrowles', license: CreditLicense.CC0, works: ['"Large Bolt Cutter"'] },
+  { author: 'janbezouska', license: CreditLicense.CC0, works: ['"Soft Neutral Wind"'] },
+  { author: 'Kenney', license: CreditLicense.CC0, works: ['"click3" from UI Audio', '"switch16" from UI Audio', '"beltHandle1" from RPG Audio', '"dropLeather" from RPG Audio', '"footstep04" from RPG Audio', '"impactPunch_medium_000" from Impact Sounds'] },
+  { author: 'kevinkace', license: CreditLicense.CC0, works: ['"Barrel Break 1.wav"'] },
+  { author: 'Kinoton', license: CreditLicense.CC0, works: ['"Pigeon, Flies Away, Flapping Wings"'] },
+  { author: 'korry999', license: CreditLicense.CC0, works: ['"buckle clipping.wav"'] },
+  { author: 'kyles', license: CreditLicense.CC0, works: ['"metal crank groan.flac"'] },
+  { author: 'LeMudCrab', license: CreditLicense.CC0, works: ['"Grenade Launcher"'] },
+  { author: 'LilMati', license: CreditLicense.CC0, works: ['"Page Turn 01"'] },
+  { author: 'Lunardrive', license: CreditLicense.CC0, works: ['"Drip.wav"'] },
+  { author: 'magnuswaker', license: CreditLicense.CC0, works: ['"Gore Impact - LOT OF HEART"'] },
+  { author: 'mccormick_iain', license: CreditLicense.CC0, works: ['"Glass Break 1.wav"'] },
+  { author: 'MrFossy', license: CreditLicense.CC0, works: ['"Voice_AdultMale_PainGrunts_16.wav"', '"Voice_AdultMale_DeathScream_09.wav"'] },
+  { author: 'nigelcoop', license: CreditLicense.CC0, works: ['"crow.wav"'] },
+  { author: 'nilbul', license: CreditLicense.CC0, works: ['"Water splash"'] },
+  { author: 'nioczkus', license: CreditLicense.CC0, works: ['"1911 Reload"', '"Holster Pistol"'] },
+  { author: 'Nox_Sound', license: CreditLicense.CC0, works: ['"Ambiance_Fire_Bushes_Loop_Stereo.wav"', '"Weapon_Revolver_DryFire_Mono.wav"'] },
+  { author: 'pagancow', license: CreditLicense.CC0, works: ['"dorm door opening.wav"'] },
+  { author: 'PaulMorek', license: CreditLicense.CC0, works: ['"SZ_Zombies_05.wav"'] },
+  { author: 'qubodup', license: CreditLicense.CC0, works: ['"Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 1"', '"Short Dog Bark"', '"Malinois Dog Barking Growling in Play"', '"Dog Teeth Clattering Clicking"', '"Malinois Dog Whining"', '"Dog Running Past"', '"Explosion"'] },
+  { author: 'Reitanna', license: CreditLicense.CC0, works: ['"ratty squeaks.wav"', '"gurgling.wav"', '"burp31.wav"', '"disgusting cough.wav"', '"burp29.wav"', '"gurgle.wav"'] },
+  { author: 'richwise', license: CreditLicense.CC0, works: ['"Soft rain on a tile roof"'] },
+  { author: 'Rizzard', license: CreditLicense.CC0, works: ['"Dropping Chain - Sound Effect"'] },
+  { author: 'Rudmer_Rotteveel', license: CreditLicense.CC0, works: ['"Velcro Pull 01"'] },
+  { author: 'RutgerMuller', license: CreditLicense.CC0, works: ['"Squeaking Metal Closet Door in Basement 3.aif"', '"Metal Radiator Tapped Deep.aif"'] },
+  { author: 'schafferdavid', license: CreditLicense.CC0, works: ['"windy rain.wav"'] },
+  { author: 'scorpion67890', license: CreditLicense.CC0, works: ['"Decayed Zombie Alive 1"', '"Decayed Zombie Alive 3"', '"Decayed Zombie Hurt 1"', '"Decayed Zombie Death 1"', '"Decayed Zombie Alert"'] },
+  { author: 'SecureSubset', license: CreditLicense.CC0, works: ['"Tape Bandages Rip"'] },
+  { author: 'silencyo', license: CreditLicense.CC0, works: ['"Silencyo_RAIN_NIGHT_Village_Drips_Courtyard.aif"'] },
+  { author: 'soundsandrebounds', license: CreditLicense.CC0, works: ['"Lake Woods Night Bullfrog Cricket Wind Rustling 6 Minutes.wav"'] },
+  { author: 'SypherZent', license: CreditLicense.CC0, works: ['"Basic Melee Swing / Miss / Whoosh"'] },
+  { author: 'tmkappelt', license: CreditLicense.CC0, works: ['"Velcro_fast.aif"'] },
+  { author: 'tonsil5', license: CreditLicense.CC0, works: ['"Zombie Growl 1.wav"', '"Zombie Hit 1.wav"', '"Zombie Hit 2.wav"', '"Zombie Pain 2.wav"'] },
+  { author: 'wadaltmon', license: CreditLicense.CC0, works: ['"Bite (Apple)"'] },
+  { author: 'wjl', license: CreditLicense.CC0, works: ['"Short-Fireball-Woosh.flac"'] },
+  { author: 'worthahep88', license: CreditLicense.CC0, works: ['"Single Rock hitting wood 2.wav"'] },
+  { author: 'xUMR', license: CreditLicense.CC0, works: ['"thunder.rumble.ogg"'] },
+];
+
+/** The credit text is plain data, but titles carry quotes and ampersands. */
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function soundCreditHtml(credit: SoundCredit): string {
+  return `<p><span class="credits-author">${escapeHtml(credit.author)}</span>`
+    + ` — ${escapeHtml(credit.works.join(', '))} <span class="credits-license">(${credit.license})</span></p>`;
+}
+
 export class CreditsScreenUI implements Screen {
   readonly id = ScreenId.CREDITS;
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
+  private scrollHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor() {
     injectSharedUIStyles();
@@ -38,7 +138,12 @@ export class CreditsScreenUI implements Screen {
         <h2 class="ui-heading">Credits</h2>
         <p class="credits-version">${GAME_VERSION}</p>
         <p>(c) Spencer Lepine 2026</p>
-        <p>"Venciendo nuestros miedos" (Black Metal/Melodic Metal) by David J. Barrios, Free Music Archive, CC BY</p>
+        <h3 class="section-title">Music</h3>
+        <p>${MUSIC_TRACKS.map((t) => `"${escapeHtml(t)}"`).join(', ')}<br>Kevin MacLeod (incompetech.com)<br>
+          Licensed under Creative Commons: By Attribution 4.0<br>http://creativecommons.org/licenses/by/4.0/</p>
+        <h3 class="section-title">Sound</h3>
+        ${SOUND_CREDITS.map(soundCreditHtml).join('\n        ')}
+        <h3 class="section-title">Art</h3>
         <p>Rodent sprites by Tuomo Untinen (Reemax) & Jordan Irwin (AntumDeluge), CC BY 3.0</p>
         <div class="ui-menu">
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
@@ -55,11 +160,27 @@ export class CreditsScreenUI implements Screen {
 
   show() {
     this.overlay.style.display = 'flex';
-    this.nav.attach(this.overlay, { onBack: () => this.goBack() });
+    // Arrows scroll the list, so they must not also step the cursor.
+    this.nav.attach(this.overlay, { onBack: () => this.goBack(), arrowKeysStepCursor: false });
+    const pane = this.overlay.querySelector('.credits-content') as HTMLElement | null;
+    if (!pane) return;
+    pane.scrollTop = 0;
+    this.scrollHandler = (e: KeyboardEvent) => {
+      const direction = getScrollDirectionForKey(e.code);
+      if (!direction) return;
+      e.preventDefault();
+      const step = uiPxValue(SCROLL_STEP_U);
+      pane.scrollTop += direction === Action.DOWN ? step : -step;
+    };
+    window.addEventListener('keydown', this.scrollHandler);
   }
 
   hide() {
     this.nav.detach();
+    if (this.scrollHandler) {
+      window.removeEventListener('keydown', this.scrollHandler);
+      this.scrollHandler = null;
+    }
     this.overlay.style.display = 'none';
   }
 
@@ -96,6 +217,15 @@ export class CreditsScreenUI implements Screen {
         color: var(--ui-text-secondary);
         text-align: center;
         overflow-wrap: break-word;
+      }
+      .credits-content .section-title {
+        margin-top: var(--ui-space-md);
+      }
+      .credits-author {
+        color: var(--ui-text);
+      }
+      .credits-license {
+        color: var(--ui-text-muted);
       }
       .credits-version {
         margin-top: calc(-1 * var(--ui-space-sm)) !important;

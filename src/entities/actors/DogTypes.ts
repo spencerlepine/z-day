@@ -22,13 +22,11 @@ export enum DogType {
   STRAY = 'stray',
 }
 
-const DOG_BARK_SOUND = '/sfx/voice/dog/bark.mp3';
-const DOG_WHIMPER_SOUND = '/sfx/voice/dog/howl.mp3';
-// TODO-HUMAN-ADD-SFX: `bite.wav` is a repurposed generic creature bite, and the walk sound
-// is the shared twigs footstep — neither is a dog-specific recording. Dropping in real
-// assets is a one-line edit here.
-const DOG_BITE_SOUND = '/sfx/voice/dog/bite.wav';
-const DOG_WALK_SOUND = '/sfx/footsteps/twigs.wav';
+// All four are one recorded Belgian Malinois — the breed the stray is drawn as.
+const DOG_BARK_SOUND = '/sfx/voice/dog/bark.ogg';
+const DOG_WHIMPER_SOUND = '/sfx/voice/dog/whimper.ogg';
+const DOG_BITE_SOUND = '/sfx/voice/dog/bite.ogg';
+const DOG_WALK_SOUND = '/sfx/footsteps/paws.ogg';
 
 /**
  * How many dogs the player may have tamed at once, globally — not per map, not per chunk.

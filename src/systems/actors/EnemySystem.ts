@@ -779,7 +779,7 @@ export class EnemySystem {
       if (enemy.typeDef.sounds.idleSound && enemy.state !== EnemyState.SPAWNING && enemy.state !== EnemyState.DORMANT) {
         enemy.idleSoundTimer = tickIntervalSound(
           enemy.idleSoundTimer, dt, enemy.typeDef.sounds.idleSoundInterval,
-          enemy.typeDef.sounds.idleSound, enemy, this.soundSystem,
+          enemy.typeDef.sounds.idleSound, enemy, this.soundSystem, ENEMY_AI_CONFIG.voicePitchVariation,
         );
       }
     }
@@ -1232,7 +1232,7 @@ export class EnemySystem {
   private executeAbility(enemy: Enemy, ability: EnemyAbility, playerCX: number, playerCY: number): boolean {
     switch (ability.kind) {
       case AbilityKind.MELEE:
-        this.soundSystem.playAt(enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY);
+        this.soundSystem.playAt(ability.sound ?? enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY, ENEMY_AI_CONFIG.voicePitchVariation);
         // Re-checked at impact: the player may have stepped behind cover during the windup,
         // and that is a whiff — performed, but nothing lands.
         if (!this.hasReach(enemy, playerCX, playerCY)) return true;
@@ -1523,6 +1523,7 @@ export class EnemySystem {
       if (!this.hasThrowClearance(enemy, targetX, targetY)) return false;
     }
 
+    this.soundSystem.playAt(ability.sound ?? enemy.typeDef.sounds.attackSound, enemy.centerX, enemy.centerY, ENEMY_AI_CONFIG.voicePitchVariation);
     this.throwableSystem!.spawnGrenade(enemy.centerX, enemy.centerY, targetX, targetY, {
       attackStat: this.abilityDamage(enemy, ability.damage),
       // Same key the item registry uses, so a thrown ability and a thrown item reach the blast
@@ -1640,6 +1641,8 @@ export class EnemySystem {
       if (enemy.bossId !== null) {
         gameStore.getState().recordBossDefeated(enemy.bossId);
         this.endBossMusic(enemy);
+        // Music, so the music toggle silences it — same rule as the death sting.
+        if (gameStore.getState().musicEnabled) this.soundSystem.play(enemy.typeDef.boss!.defeatSting);
       }
       // The Monsterdex entry, here for the same reason — bosses included. Idempotent, so only a
       // type's first kill ever writes the store.
@@ -1669,7 +1672,7 @@ export class EnemySystem {
    */
   private killEnemy(index: number): Enemy {
     const enemy = this.enemies[index];
-    this.soundSystem.playAt(enemy.typeDef.sounds.deathSound, enemy.centerX, enemy.centerY);
+    this.soundSystem.playAt(enemy.typeDef.sounds.deathSound, enemy.centerX, enemy.centerY, ENEMY_AI_CONFIG.voicePitchVariation);
     // Before the teardown, while the enemy still knows where it stood and which way it was
     // facing. The corpse animation is a detached sprite from here on — see DeathAnimationSystem
     // for why the dead enemy is not kept in the array in a DYING state.

@@ -21,12 +21,7 @@ export enum CrowType {
   CARRION = 'carrion',
 }
 
-/**
- * Audio for one crow type. Nullable like every ambient sound set: a silent type is valid.
- *
- * TODO-HUMAN-ADD-SFX: both files are synthesized placeholders (a harsh two-note "kraa-kraa"
- * and a burst of noise whumps), not recordings. Replacing either is a file swap.
- */
+/** Audio for one crow type. Nullable like every ambient sound set: a silent type is valid. */
 export interface CrowSounds {
   /** The occasional caw, perched or in flight. */
   cawSound: string | null;
@@ -64,10 +59,10 @@ export const CROW_TYPES: Record<CrowType, CrowTypeDef> = {
   [CrowType.CARRION]: {
     sprite: '/sprites/characters/crow/',
     sounds: {
-      cawSound: '/sfx/voice/crow/caw.wav',
+      cawSound: '/sfx/voice/crow/caw.ogg',
       cawIntervalRange: [7, 20],
       cawPitchVariation: 0.08,
-      takeoffSound: '/sfx/voice/crow/wing-flap.wav',
+      takeoffSound: '/sfx/voice/crow/wing-flap.ogg',
     },
     stats: {
       flySpeed: 3.2,

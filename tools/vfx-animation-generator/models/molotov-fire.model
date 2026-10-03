@@ -1,0 +1,77 @@
+# MOLOTOV-FIRE: burning petrol spread on the ground, about one tile across, licking flames all
+# over it. World effect (static object), looping. Gameplay (burning) belongs to another entity.
+#
+#   slick    static parts: an irregular dark fuel puddle (three flattened, overlapping ellipsoids)
+#   flames   emissive tongues spread over the puddle (a disk sample, so the middle is densest):
+#            born hot at the surface, rising and stretching, cooling to ember red at the tip.
+#            Tongues near the rim are shorter, so the fire domes up in the middle.
+#   embers   a few low, short-lived hot spots on the surface between tongues: the liquid burning
+#
+# Opaque (fire is the light source, nothing to see through). No outline: the ember-red rims are
+# the edge, and the dark slick separates the fire from any ground.
+
+name: molotov-fire
+description: Burning liquid spread on the ground with licking flames.
+palette: vfx
+frame: [18, 18]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [9, 12]        # the centre of the puddle, on the ground
+
+render:
+  outline: false
+
+animation:
+  frames: 8
+  fps: 10
+  loop: true
+
+materials:
+  slick:  {ramp: fuel_slick}
+  hot:    {ramp: fire_hot, emissive: true}
+  flame:  {ramp: fire, emissive: true}
+  dying:  {ramp: ember, emissive: true}
+
+groups:
+  puddle: {k: 0.05}
+  fire:   {k: 0.07, join: 0.0}
+
+parts:
+  - {name: slick_a, group: puddle, mat: slick, ellipsoid: {c: [-0.08, 0.02, 0.0], r: [0.4, 0.3, 0.03]}}
+  - {name: slick_b, group: puddle, mat: slick, ellipsoid: {c: [0.2, -0.06, 0.0], r: [0.3, 0.24, 0.03]}}
+  - {name: slick_c, group: puddle, mat: slick, ellipsoid: {c: [0.02, 0.14, 0.0], r: [0.28, 0.2, 0.03]}}
+
+emitters:
+  flames:
+    group: fire
+    seed: 13
+    count: 30
+    life: [0.5, 0.8]
+    vars:
+      a: [0, 6.283]
+      d: [0, 1]
+      dd: "sqrt(d)"                      # uniform over the disk
+      x0: "0.4*dd*cos(a)"
+      y0: "0.3*dd*sin(a)"
+      tall: "1 - 0.45*dd"                # shorter at the rim
+      r0: [0.1, 0.13]
+      sway: [-0.05, 0.05]
+    pos: ["x0*(1 - 0.3*u) + sway*sin(pi*u)", "y0", "0.03 + 0.65*tall*u"]
+    radius: ["r0*(1 - u)**0.7*min(1, 6*u)", "r0*(1 - u)**0.7*min(1, 6*u)", "1.7*r0*tall*(1 - u)**0.6*min(1, 6*u)"]
+    mat: [[0, hot], [0.3, flame], [0.75, dying]]
+
+  embers:
+    group: fire
+    seed: 17
+    count: 6
+    life: [0.3, 0.5]
+    vars:
+      a: [0, 6.283]
+      d: [0.3, 1]
+      x0: "0.42*sqrt(d)*cos(a)"
+      y0: "0.32*sqrt(d)*sin(a)"
+    pos: ["x0", "y0", "0.02"]
+    radius: ["0.06*sin(pi*u)", "0.05*sin(pi*u)", "0.03*sin(pi*u)"]
+    mat: [[0, flame], [0.6, dying]]

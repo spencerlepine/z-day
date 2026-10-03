@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+# scratch renders from `vfxgen frame`. Unlike sprite-generator, output/ itself is tracked: the
+# sheets aren't in src/assets/ yet, so this is the only copy for review and the wiring task.
+output/*/preview/frame.png

@@ -63,7 +63,7 @@ const NARROW_INTERACT_RADIUS = TILE_SIZE * 1.2;
 /** Durability fraction an object is reduced to when its minState is DAMAGED. */
 const DAMAGED_DURABILITY_FRACTION = 0.5;
 
-const INTERACT_BLOCKED_SOUND = '/sfx/ui/action-blocked.wav';
+const INTERACT_BLOCKED_SOUND = '/sfx/ui/blocked.ogg';
 
 /**
  * How far behind the player (px, measured along the facing axis) an object may sit and

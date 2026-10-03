@@ -78,7 +78,7 @@ import { generateRoom } from './lib/room.mjs';
 
 // Re-exported so `verify-maps.mjs` and `gen-minimap.mjs` keep importing them from here.
 export { linkCrossesBarrier } from './lib/world-layout.mjs';
-export { loadObjectCatalogue, OBJECT_CATALOGUE } from './lib/biome-objects.mjs';
+export { loadObjectCatalogue, OBJECT_CATALOGUE, PROP_CATALOGUE } from './lib/biome-objects.mjs';
 export { biomeTerrain, isRiverWater, planWorld } from './lib/biome.mjs';
 export { BUILDING } from './lib/tiles.mjs';
 export { ContainerType, ObjectRole } from './lib/vocabulary.mjs';

@@ -1,13 +1,13 @@
 // Chunk generation: `generateRoom`, center variants, biome object placement and the boss.
 
 import {
-  CENTER_VARIANT_TILES, gidFor, isWaterGid, LayerName, Material, PERIMETER_MARK, Tile,
+  applyWaterSkin, CENTER_VARIANT_TILES, gidFor, isWaterGid, LayerName, Material, PERIMETER_MARK, Tile,
 } from './tiles.mjs';
-import { BorderKind, Footing, InteriorFloor, INWARD_FACING, overworldMapId } from './vocabulary.mjs';
+import { BorderKind, Footing, InteriorFloor, INWARD_FACING, overworldMapId, Region } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { areaProfile } from './area-profile.mjs';
 import { randInt } from './rng.mjs';
-import { OBJECT_GRIDS } from './biome-objects.mjs';
+import { cellFooting, OBJECT_GRIDS } from './biome-objects.mjs';
 import { biomeCellAt, biomeObjectCandidates, cellHash, clearOfOthers, isDesert } from './biome.mjs';
 import { CARDINAL_OFFSETS, createLayer, idx, inBounds, isPlayable } from './grid.mjs';
 import {
@@ -26,6 +26,7 @@ import {
 } from './structures.mjs';
 import { attachBuildingInteriors } from './interiors.mjs';
 import { placeChunkContainers } from './containers.mjs';
+import { placeChunkProps } from './props.mjs';
 import { allowRiverInBand, layRiver, riverCourse, riverGuard, sealRiver } from './river.mjs';
 import { placeGroves, planAreaTrail, planGroves } from './area-content.mjs';
 
@@ -52,7 +53,14 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // What the chunk IS — its border, ground, objects, structures and containers (`CONFIG.areaTypes`).
   const profile = areaProfile(roomConfig);
   // What the structural passes below want from Layer 2. Layer 2 is built from it, after them.
-  const plan = createGroundPlan(width, height, profile.ground);
+  // The region's own ground on top (`CONFIG.regionGround`): its patches ahead of the area type's, and
+  // its structure floors unless the room names its own (`rooms[].floors`).
+  const regional = CONFIG.regionGround[roomConfig.region] ?? null;
+  const plan = createGroundPlan(width, height, {
+    ...profile.ground,
+    patches: [...(regional?.patches ?? []), ...(profile.ground.patches ?? CONFIG.groundOverlay.patches)],
+    floors: roomConfig.floors ?? regional?.floors ?? null,
+  });
 
   // 1. Layer 1 — grass base fill, and the ring that is the playable area's edge (on Layer 5 while
   // the interior, and for a wall chunk the north arc, are read off it).
@@ -160,7 +168,11 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // 3. The water the structural passes have to keep out of. A pre-image, because Layer 2 is now
   // built AFTER them — see `markPlannedWaterOccupied` for why that inversion is necessary and what
   // it costs.
+  const preWater = occupancy.slice();
   const plannedWater = markPlannedWaterOccupied(occupancy, width, height, interior, biomeGround, plan);
+  // The dry cells only that reservation took: walk-through ground cover may still grow on them
+  // (cattails and reeds live exactly there), since it blocks nothing a structure could need.
+  const waterReserve = occupancy.map((o, i) => o && !preWater[i]);
   console.log(`  ${mapId}: ${plannedWater} cells reserved around planned water`);
 
   // 4. WALL: connection doors (interactables, punched through the ring's NORTH arc only — a door needs
@@ -269,6 +281,15 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // 10. Seal off any floor the player cannot reach, so nothing below is placed there.
   const strandedCells = markUnreachableOccupied(structureLayer, overlayLayer, occupancy, width, height, interior);
   if (strandedCells > 0) console.log(`  ${mapId}: ${strandedCells} unreachable floor cells sealed`);
+
+  // 10b. Man-made props (`CONFIG.props`): against the structures above and beside the paths — after
+  // the finished water and the unreachable sweep, which they are held to, and before the containers
+  // and everything after them, which keep off them. See `lib/props.mjs`.
+  const props = placeChunkProps({
+    mapId, roomIdx, room: roomConfig, width, height, interior, occupancy, interactables,
+    layers: { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
+    structures: { compounds: compoundRects, buildings: buildingRects, pens, trails: [...trailPlans.map((t) => t.cells), ...(trail ? [[...trail.cells]] : [])], path: plan.path },
+  });
 
   // 11. Containers, against the walls of the structures above (and a little open ground) — after
   // the finished water and the unreachable sweep, which they are held to, and before the signs, the
@@ -393,12 +414,13 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
     return inBounds(x, y, width, height) && interior.mask[idx(x, y, width)] ? profile.objects.inside[role] : undefined;
   };
   const biomeObjects = placeBiomeObjects(biome, roomConfig, { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
-    occupancy, interior, keepClear, insideChance);
+    occupancy, interior, keepClear, insideChance, waterReserve);
   console.log(`  ${mapId}: biome objects — ${Object.entries(biomeObjects.placed).map(([kind, n]) => `${n} ${kind}`).join(', ') || 'none'}`);
 
   // Texture, LAST: every pass above reads a full tile as the plain CENTER gid, and none of them
   // needs to know variants exist. A salt per layer, so the grass under a dirt patch does not vary
   // in lockstep with it (only the top one shows, but the minimap averages all of them).
+  if (regional?.water) console.log(`  ${mapId}: ${applyWaterSkin(overlayLayer, regional.water)} water tiles drawn as ${regional.water}`);
   const { salt } = CONFIG.groundVariants;
   const varied = applyCenterVariants(baseLayer, width, height, globalX, globalY, salt)
     + applyCenterVariants(underlayLayer, width, height, globalX, globalY, salt + 1)
@@ -427,6 +449,13 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
       Material.WATER,
       Material.SAND,
       Material.FOREST_FLOOR,
+      Material.SIDEWALK,
+      Material.DIRT_ROAD,
+      Material.DEAD_GRASS,
+      Material.BOG,
+      Material.SWAMP_WATER,
+      Material.CONCRETE_FLOOR,
+      Material.METAL_GRATE,
       'rocks',
       // Nine-slice structure sheets. `walls` draws a wall chunk's ring and the compounds; `building-and-door` draws the buildings. Both are object
       // sheets, so they carry their own per-tile collision and overhead flags.
@@ -434,6 +463,8 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
       'building-and-door',
       // The biome object sheets this chunk actually placed from — a chunk loads only what it lists.
       ...CONFIG.biome.objects.sheets.filter((sheet) => [biomeObjects, forestBorder, groveTrees, riverPlugs].some((placed) => placed?.sheets.has(sheet))),
+      // And the prop sheets it placed from (`CONFIG.props`).
+      ...CONFIG.props.sheets.filter((sheet) => props.sheets.has(sheet)),
     ],
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
@@ -450,8 +481,7 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
     // Sparse like `boss`: only the few maps that rolled a gun carry the field.
     ...(mountedWeapons.length ? { mountedWeapons } : {}),
     ...(CONFIG.cutscenes[roomIdx] ? { cutscene: CONFIG.cutscenes[roomIdx] } : {}),
-    ambientMusic: CONFIG.ambientMusic,
-    ambientSounds: CONFIG.ambientSounds,
+    ...(CONFIG.regionAmbience[roomConfig.region] ?? CONFIG.regionAmbience[Region.FOREST]),
   };
 }
 
@@ -486,17 +516,20 @@ function applyCenterVariants(layer, width, height, globalX, globalY, salt) {
 }
 
 /**
- * Takes the biome's objects (`biomeObjectCandidates`) that fall in this chunk, onto `objects`, and
+ * Takes the biome's objects (`biomeObjectCandidates`) that fall in this chunk, onto `objects` (walk-through
+ * ground cover onto `ground-decor`, where it needs only free, open ground), and
  * returns `{ placed, sheets }`: how many of each family and role it kept, and the sheets they came
  * from (the chunk lists those in `tilesets`). Footing is read from this chunk's FINISHED ground — no
  * overlay over grass or a full forest-floor tile counts as full grass, the dirt CENTER tile is full
  * dirt, anything else (gravel, water, sand, every edge piece) holds nothing — and every footprint
  * cell of an object must have a footing its kind allows. Every cell, crown included, must be on the
- * ground fill, off water and walls, free of other objects, clear of anything already placed (a
+ * ground fill, off water (on it, for `onWater` floating flora) and walls, free of other objects, clear of anything already placed (a
  * door's own cell in the ring included), and more than `r` tiles from everything in `keepClear` (spawn,
  * boss, interactables, each door's approach). A candidate that can't be placed is dropped rather
  * than moved. `chanceAt` is the area type's chance per role inside the ring (`objects.inside`; see
- * `biomeObjectCandidates`).
+ * `biomeObjectCandidates`). `waterReserve` marks the cells occupied only by the structural passes'
+ * planned-water margin (`markPlannedWaterOccupied`); walk-through ground cover ignores that margin,
+ * so the shore keeps its reeds — everything that collides still keeps off it.
  *
  * - **Inside the ring** (any cell on the interior) an object is thinned to its role's
  *   `interiorDensity`, and its FOOTPRINT must keep a full
@@ -508,18 +541,17 @@ function applyCenterVariants(layer, width, height, globalX, globalY, salt) {
  * - **Outside it**, in the grass margin, an object is scenery the player only sees past the wall: it
  *   needs nothing more than the above and its role's `clearance`.
  */
-function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepClear, chanceAt) {
+function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepClear, chanceAt, waterReserve) {
   const { width, height, globalX, globalY } = roomConfig;
   const { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer } = layers;
-  const fullDirt = gidFor(Material.DIRT, Tile.CENTER);
-  const fullForestFloor = gidFor(Material.FOREST_FLOOR, Tile.CENTER);
   // What was here before any object — the ring test's "anything placed".
   const placedBefore = occupancy.slice();
   const footprint = new Uint8Array(width * height);
-  const onGround = (x, y) => {
+  // Dry ground — or, for `onWater` floating flora, water: either way on the fill and off structures.
+  const onGround = (x, y, wet = false) => {
     if (!inBounds(x, y, width, height)) return false;
     const i = idx(x, y, width);
-    return baseLayer[i] !== 0 && structureLayer[i] === 0 && !isWaterGid(overlayLayer[i]);
+    return baseLayer[i] !== 0 && structureLayer[i] === 0 && isWaterGid(overlayLayer[i]) === wet;
   };
   const walkable = (x, y) => onGround(x, y) && interior.mask[idx(x, y, width)] === 1
     && !placedBefore[idx(x, y, width)] && !footprint[idx(x, y, width)];
@@ -528,9 +560,7 @@ function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepC
     const y = wy - globalY;
     if (!inBounds(x, y, width, height)) return Footing.NONE;
     const i = idx(x, y, width);
-    if (baseLayer[i] === 0) return Footing.NONE;
-    if (overlayLayer[i] !== 0) return overlayLayer[i] === fullDirt ? Footing.FULL_DIRT : Footing.NONE;
-    return underlayLayer[i] === 0 || underlayLayer[i] === fullForestFloor ? Footing.FULL_GRASS : Footing.NONE;
+    return cellFooting(baseLayer[i], overlayLayer[i], underlayLayer[i]);
   };
   const taken = (wx, wy) => inBounds(wx - globalX, wy - globalY, width, height) && objectLayer[idx(wx - globalX, wy - globalY, width)] !== 0;
   const nearKept = (x, y) => keepClear.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) <= p.r);
@@ -542,12 +572,29 @@ function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepC
     const fx = candidate.x - globalX;
     const fy = candidate.y - globalY;
     const cells = object.cells.map((c) => ({ x: fx + c.dx, y: fy + c.dy, gid: c.gid, blocks: c.blocks }));
-    if (!cells.every((c) => onGround(c.x, c.y) && objectLayer[idx(c.x, c.y, width)] === 0)) continue;
-    if (cells.some((c) => placedBefore[idx(c.x, c.y, width)] || nearKept(c.x, c.y))) continue;
+    if (!cells.every((c) => onGround(c.x, c.y, object.onWater) && objectLayer[idx(c.x, c.y, width)] === 0)) continue;
+    const heldBefore = (i) => placedBefore[i] && !(object.walkThrough && waterReserve[i]);
+    if (cells.some((c) => heldBefore(idx(c.x, c.y, width)) || nearKept(c.x, c.y))) continue;
     if (!clearOfOthers(candidate, taken)) continue;
 
+    // Walk-through ground cover blocks nothing: onto `ground-decor`, no ring, nothing marked occupied.
+    if (object.walkThrough) {
+      if (cells.some((c) => decorLayer[idx(c.x, c.y, width)] !== 0)) continue;
+      if (cells.some((c) => interior.mask[idx(c.x, c.y, width)])
+        && cellHash(candidate.x, candidate.y, biome.treeSalt + OBJECT_GRIDS[role].salt + 5) >= OBJECT_GRIDS[role].interiorDensity) continue;
+      for (const c of cells) decorLayer[idx(c.x, c.y, width)] = c.gid;
+    } else if (!placeBlocking(candidate, cells)) continue;
+    const key = `${object.family} ${role}`;
+    placed[key] = (placed[key] ?? 0) + 1;
+    sheets.add(object.sheet);
+  }
+  return { placed, sheets };
+
+  /** Keeps a colliding object if the interior's walkable ring round its footprint holds, and writes it to `objects`. */
+  function placeBlocking(candidate, cells) {
+    const { role } = candidate;
     if (cells.some((c) => interior.mask[idx(c.x, c.y, width)])) {
-      if (cellHash(candidate.x, candidate.y, biome.treeSalt + OBJECT_GRIDS[role].salt + 5) >= OBJECT_GRIDS[role].interiorDensity) continue;
+      if (cellHash(candidate.x, candidate.y, biome.treeSalt + OBJECT_GRIDS[role].salt + 5) >= OBJECT_GRIDS[role].interiorDensity) return false;
       const feet = cells.filter((c) => c.blocks);
       const minX = Math.min(...feet.map((c) => c.x));
       const maxX = Math.max(...feet.map((c) => c.x));
@@ -560,7 +607,7 @@ function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepC
           ringClear = walkable(rx, ry);
         }
       }
-      if (!ringClear) continue;
+      if (!ringClear) return false;
     }
 
     for (const c of cells) {
@@ -570,11 +617,8 @@ function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepC
       occupancy[i] = true;
       if (c.blocks) footprint[i] = 1;
     }
-    const key = `${object.family} ${role}`;
-    placed[key] = (placed[key] ?? 0) + 1;
-    sheets.add(object.sheet);
+    return true;
   }
-  return { placed, sheets };
 }
 
 /**

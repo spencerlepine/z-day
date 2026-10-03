@@ -1,0 +1,9 @@
+File: blocked.ogg
+
+Title:   "Door Locked"
+Author:  BenjaminNelan
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/BenjaminNelan/sounds/321087/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

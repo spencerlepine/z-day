@@ -82,7 +82,9 @@ function blockCandidate(biome, role, bx, band, footingAt, chanceAt) {
       && (!grid.exactHeight || o.h === h)
       && x + o.minDx >= left && x + o.maxDx <= left + grid.w - 1 - grid.gutter
       && y + o.minDy >= top + grid.gutter && y + o.maxDy <= top + h - 1
-      && o.cells.every((c) => !c.blocks || o.footings.includes(footingAt(x + c.dx, y + c.dy))));
+      && o.cells.every((c) => !c.foot || o.footings.includes(footingAt(x + c.dx, y + c.dy)))
+      && (o.role !== ObjectRole.SHORE || o.cells.some((c) => c.foot && besideWater(x + c.dx, y + c.dy, footingAt)))
+      && (!o.onWater || o.cells.every((c) => inOpenWater(x + c.dx, y + c.dy, footingAt))));
   }
   if (pool.length === 0) return null;
 
@@ -107,6 +109,26 @@ function blockCandidate(biome, role, bx, band, footingAt, chanceAt) {
     }
   }
   return { role, object, x, y };
+}
+
+/** Whether one of world tile (x, y)'s eight neighbours is open water on the caller's ground — `ObjectRole.SHORE`'s anchor. */
+function besideWater(x, y, footingAt) {
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if ((dx || dy) && footingAt(x + dx, y + dy) === Footing.WATER) return true;
+    }
+  }
+  return false;
+}
+
+/** Whether world tile (x, y) and all eight of its neighbours are water — `ObjectRole.FLOATING`'s anchor, so a pad never sits on a shore edge piece. */
+function inOpenWater(x, y, footingAt) {
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (footingAt(x + dx, y + dy) !== Footing.WATER) return false;
+    }
+  }
+  return true;
 }
 
 /**
@@ -675,6 +697,7 @@ function gapFooting(biome, x, y) {
   const groundAt = (gx, gy) => gapGroundAt(biome, gx, gy);
   const here = groundAt(x, y);
   if (here === null) return gapUnderlayAt(biome, x, y) === Material.SAND ? Footing.NONE : Footing.FULL_GRASS;
+  if (here === Material.WATER) return Footing.WATER;
   if (here !== Material.DIRT) return Footing.NONE;
   // Full only with dirt on all eight sides — anything less would be an edge piece in a chunk.
   for (let dy = -1; dy <= 1; dy++) {
@@ -734,20 +757,24 @@ export function biomeCellAt(biome, x, y) {
 /**
  * The biome's objects over the world-tile rectangle `width`×`height` at (`minX`, `minY`), judged on
  * the gaps' own ground (`gapFooting`) — what the world map shows between the chunks. A candidate is
- * kept when its whole rectangle is inside, free, dry, and clear of others by its role's `clearance`.
- * Returns the gid layer.
+ * kept when its whole rectangle is inside, free, dry (all wet, for `onWater` floating flora), and
+ * clear of others by its role's `clearance`.
+ * Returns the `objects` and `decor` gid layers (walk-through ground cover goes on the latter).
  */
 function gapObjects(biome, minX, minY, width, height) {
   const objects = createLayer(width, height, 0);
+  const decor = createLayer(width, height, 0);
   const taken = (x, y) => inBounds(x - minX, y - minY, width, height) && objects[idx(x - minX, y - minY, width)] !== 0;
   const footing = (x, y) => gapFooting(biome, x, y);
   for (const candidate of biomeObjectCandidates(biome, minX, minY, minX + width - 1, minY + height - 1, footing)) {
+    const layer = candidate.object.walkThrough ? decor : objects;
     const cells = candidate.object.cells.map((c) => ({ x: candidate.x + c.dx, y: candidate.y + c.dy, gid: c.gid }));
-    if (!cells.every((c) => inBounds(c.x - minX, c.y - minY, width, height) && !taken(c.x, c.y) && !isBiomeWater(biome, c.x, c.y))) continue;
+    if (!cells.every((c) => inBounds(c.x - minX, c.y - minY, width, height) && !taken(c.x, c.y)
+      && layer[idx(c.x - minX, c.y - minY, width)] === 0 && isBiomeWater(biome, c.x, c.y) === candidate.object.onWater)) continue;
     if (!clearOfOthers(candidate, taken)) continue;
-    for (const c of cells) objects[idx(c.x - minX, c.y - minY, width)] = c.gid;
+    for (const c of cells) layer[idx(c.x - minX, c.y - minY, width)] = c.gid;
   }
-  return objects;
+  return { objects, decor };
 }
 
 /**
@@ -763,14 +790,14 @@ export function biomeTerrain(biome) {
   const base = createLayer(width, height, GRASS_CENTER_GID);
   const underlay = createLayer(width, height, 0);
   const overlay = createLayer(width, height, 0);
-  const objects = gapObjects(biome, minX, minY, width, height);
+  const { objects, decor } = gapObjects(biome, minX, minY, width, height);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const cell = biomeCellAt(biome, minX + x, minY + y);
       const i = idx(x, y, width);
       const under = gapUnderlayAt(biome, minX + x, minY + y);
       if (under) underlay[i] = gidFor(under, Tile.CENTER);
-      if (cell.water) overlay[i] = gidFor(Material.WATER, Tile.CENTER);
+      if (cell.water) overlay[i] = gidFor(CONFIG.regionGround[regionAt(biome, minX + x, minY + y)]?.water ?? Material.WATER, Tile.CENTER);
       else if (cell.patch) overlay[i] = gidFor(cell.patch, Tile.CENTER);
     }
   }
@@ -783,6 +810,7 @@ export function biomeTerrain(biome) {
       { name: LayerName.GROUND_BASE, data: base },
       { name: LayerName.GROUND_UNDERLAY, data: underlay },
       { name: LayerName.GROUND_OVERLAY, data: overlay },
+      { name: LayerName.GROUND_DECOR, data: decor },
       { name: LayerName.OBJECTS, data: objects },
     ],
   };

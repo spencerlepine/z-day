@@ -1,0 +1,65 @@
+# FOG: low ground fog, a 16x16 tile that tiles seamlessly in x and y and loops. World effect;
+# the game lays it out as a grid over an area.
+#
+# `render.tile: true` wraps every particle into the tile and adds copies in the eight
+# neighbouring tiles, so a puff drifting out of one edge comes back in at the opposite one, and
+# the build checks the pixels just outside each edge equal those just inside the opposite edge.
+# The emitter loops like any other, so the last frame flows into the first.
+#
+# A thin uniform haze (one flat slab wider than the tile, so it is trivially periodic) under
+# flattened banks lying on the ground, drifting slowly east as they swell and shrink. Low
+# contrast on purpose, so the 16 px repeat doesn't show: a narrow cold grey ramp, the haze at
+# 25 %, the banks at 40 % with their thin parts and fringes capped back to the haze's 25 %, so a
+# bank melts into the haze instead of having an edge. The ground always shows through.
+# `edge_check` is off: fog is meant to touch every edge.
+
+name: fog
+description: Seamlessly tiling, slowly drifting ground fog.
+palette: vfx
+frame: [16, 16]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [8, 8]         # the tile's centre (the fog has no base point)
+
+render:
+  outline: false
+  tile: true
+  edge_check: false
+  bands: [-0.2, 0.6]
+  edge_alpha: 0.25
+  thin_alpha: 0.25
+  thin_depth: 0.12
+
+animation:
+  frames: 16
+  fps: 8
+  loop: true
+
+materials:
+  haze: {ramp: fog, alpha: 0.25}
+  fog:  {ramp: fog, alpha: 0.4}
+
+groups:
+  haze: {k: 0.0}
+  fog:  {k: 0.1, join: 0.06}
+
+parts:
+  - {name: haze, group: haze, mat: haze, box: {c: [0, 0, 0.02], half: [2.0, 3.0, 0.02]}}
+
+emitters:
+  banks:
+    group: fog
+    seed: 6
+    count: 14
+    life: "1.5*T"
+    vars:
+      x0: [-0.5, 0.5]
+      y0: [-0.87, 0.87]     # the tile is 1.74 m deep: 16 px / (16 px/m * sin 35)
+      r0: [0.16, 0.26]
+    pos: ["x0 + 0.25*u", "y0", "0.06"]
+    radius: ["r0*sin(pi*u)**0.7", "0.8*r0*sin(pi*u)**0.7", "0.1*sin(pi*u)**0.7"]
+    mat: fog
+    rough: 0.1
+    noise_freq: 1.5

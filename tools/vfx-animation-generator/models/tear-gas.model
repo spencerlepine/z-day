@@ -1,0 +1,85 @@
+# TEAR-GAS: a CS-gas grenade cloud: the same kind of cloud as smoke.model (same emitters and
+# alpha scheme, different seeds so the two aren't pixel twins) in a sickly pale yellow-green,
+# so players tell them apart by colour alone. World effect (static object), looping.
+# Keep the structure in step with smoke.model when editing either.
+#
+# Three emitters:
+#   core   a few big, long-lived puffs low in the middle, so the cloud never thins out;
+#   lobes  puffs round the rim that swell and shrink in turn, which is what makes the
+#          silhouette roll (it's the bumps on the outline that read as "cloud", not the shading);
+#   wisps  small puffs that leave the top, rise and break up: the cue that it's smoke, not a rock.
+# Same blend group with a tiny k, so neighbouring puffs keep a crease between them.
+#
+# SEE-THROUGH, not a solid lump: every pixel is at most 85 % opaque; where the ray only grazes
+# the volume (one puff, not several overlapping: `thin_alpha`) it drops to 60 %, and the
+# silhouette's own edge pixels to 45 %. So the middle of the cloud is dense, the ground shows
+# through its fringes, and a lobe swelling out over the rim reads as a separate puff.
+
+name: tear-gas
+description: Tear-gas cloud, sickly yellow-green puffs rolling in place.
+palette: vfx
+frame: [16, 16]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [8, 14]        # where the cloud sits on the ground (1 px above smoke: these seeds put lobes further forward)
+
+render:
+  outline: false         # gas: the fringe fades instead (edge_alpha)
+  bands: [0.0, 0.55]     # a cloud is mostly mid-tone: shadow only underneath, a generous highlight
+  edge_alpha: 0.45
+  thin_alpha: 0.6
+  thin_depth: 0.25
+
+animation:
+  frames: 12
+  fps: 8
+  loop: true
+
+materials:
+  gas: {ramp: tear_gas, alpha: 0.85}
+
+groups:
+  cloud: {k: 0.01}
+
+emitters:
+  core:
+    group: cloud
+    seed: 31
+    count: 3
+    life: "2*T"
+    vars:
+      a: "i*2.1"
+    pos: ["0.08*cos(a)", "0.06*sin(a)", "0.26 + 0.05*sin(pi*u)"]
+    radius: "0.22 * (0.8 + 0.2*sin(pi*u))"
+    mat: gas
+
+  lobes:
+    group: cloud
+    seed: 33
+    count: 12
+    life: "1.2*T"
+    vars:
+      a: "i*2.4 + 0.5"     # golden-angle spread round the centre, so no side goes bald
+      d0: [0.2, 0.31]      # distance from the centre (smoke.model: 0.36; these seeds spread wider)
+      z0: [0.12, 0.4]
+      r0: [0.14, 0.19]
+    pos: ["(d0 + 0.05*u)*cos(a)", "(d0 + 0.05*u)*sin(a)*0.7", "z0 + 0.12*u"]
+    radius: "r0 * sin(pi*u)**0.6"
+    mat: gas
+    rough: 0.05
+    noise_freq: 1.2
+
+  wisps:
+    group: cloud
+    seed: 35
+    count: 4
+    life: "0.8*T"
+    vars:
+      x0: [-0.2, 0.2]
+    pos: ["x0 + 0.05*u", "0", "0.48 + 0.36*u"]
+    radius: "0.12 * (1 - u)**0.7 * min(1, 5*u)"
+    breakup: "smooth((u - 0.4) / 0.6)"
+    mat: gas
+    noise_freq: 1.5

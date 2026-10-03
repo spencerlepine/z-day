@@ -1,0 +1,10 @@
+File: inventory-close.ogg
+
+Title:   "Unzip Zip with metal zipper sound.wav"
+Author:  bbrocer
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/bbrocer/sounds/388479/
+Note:    zip
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

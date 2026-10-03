@@ -1,0 +1,9 @@
+File: impact.ogg
+
+Title:   "Single Rock hitting wood 2.wav"
+Author:  worthahep88
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/worthahep88/sounds/319228/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

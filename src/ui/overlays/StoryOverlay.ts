@@ -1,6 +1,9 @@
 import { Action, onInputSourceChange } from '../../components/Input';
 import { menuKeyHint, HintSource, type KeyHint } from '../MenuKeyHintHUD';
-import type { Screen, ScreenId } from '../ScreenManager';
+import { screenManager, type Screen, type ScreenId } from '../ScreenManager';
+
+/** A soft typewriter key on each page turn — the one place every story surface advances. */
+const PAGE_TURN_SOUND = '/sfx/ui/dialog-advance.ogg';
 
 /**
  * StoryOverlay — the paging machinery every full-screen story pause shares.
@@ -94,6 +97,7 @@ export abstract class StoryOverlay<TFrame> implements Screen {
   next() {
     if (this.isOnLastFrame()) return;
     this.frameIndex++;
+    screenManager.playSfx(PAGE_TURN_SOUND);
     this.render();
   }
 

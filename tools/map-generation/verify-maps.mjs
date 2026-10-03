@@ -34,7 +34,7 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import {
-  areaProfile, BUILDING, chunkInterior, CONFIG, ContainerType, Footing, OBJECT_CATALOGUE, ObjectRole, isRiverWater, planWorld, riverCourse,
+  areaProfile, BUILDING, chunkInterior, CONFIG, ContainerType, Footing, OBJECT_CATALOGUE, ObjectRole, isRiverWater, planWorld, PROP_CATALOGUE, riverCourse,
 } from './generate-maps.mjs';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
@@ -42,7 +42,12 @@ const MAPS_DIR = join(ASSETS_DIR, 'maps');
 const GROUND_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'ground');
 const OBJECTS_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'objects');
 
-const MATERIAL_FIRSTGID = { grass: 1001, dirt: 1021, gravel: 1041, water: 1061 };
+const MATERIAL_FIRSTGID = {
+  grass: 1001, dirt: 1021, gravel: 1041, water: 1061, sidewalk: 1121, 'dirt-road': 1141, 'dead-grass': 1161, bog: 1181,
+  'swamp-water': 1201, 'concrete-floor': 1221, 'metal-grate': 1241,
+};
+/** Sheets that draw water in another look (`WATER_SKINS` in lib/tiles.mjs): checked as water. */
+const WATER_SKINS = new Set(['swamp-water']);
 /** Gids reserved per ground sheet: 15 edge-sheet tiles, then the centre variants (row 3). */
 const TILES_PER_SHEET = 20;
 const GRASS_CENTER_GID = 1007;
@@ -67,7 +72,7 @@ const OVERWORLD_PATTERN = /^\d{3}_overworld\.json$/;
 
 function materialOf(gid) {
   for (const [material, first] of Object.entries(MATERIAL_FIRSTGID)) {
-    if (gid >= first && gid < first + TILES_PER_SHEET) return material;
+    if (gid >= first && gid < first + TILES_PER_SHEET) return WATER_SKINS.has(material) ? 'water' : material;
   }
   return null;
 }
@@ -250,8 +255,8 @@ console.log('All maps pass the V2 ground invariants.');
  * Deliberately conservative: walk-behind wall runs have only a 6px base collider but
  * are counted as fully blocking, so this over-reports rather than under-reports.
  */
-/** Biome object gids whose collider is NOT in their own cell (crowns); any other object gid blocks. */
-const CROWN_GIDS = new Set(OBJECT_CATALOGUE.flatMap((o) => o.cells.filter((c) => !c.blocks).map((c) => c.gid)));
+/** Biome object and prop gids whose collider is NOT in their own cell (crowns); any other object gid blocks. */
+const CROWN_GIDS = new Set([...OBJECT_CATALOGUE, ...PROP_CATALOGUE].flatMap((o) => o.cells.filter((c) => !c.blocks).map((c) => c.gid)));
 const objectBlocksCell = (gid) => gid !== 0 && !CROWN_GIDS.has(gid);
 
 function checkReachability(file, map) {
@@ -1112,16 +1117,27 @@ console.log('No two chunks overlap on the world map.');
 // object's foot is found, and then:
 //  - every cell of that object is present at its offset — no half trees. One gid per cell, so two
 //    objects that overlap always leave one of them incomplete: this is the overlap check too;
+//  - it is on its own layer: walk-through ground cover on `ground-decor`, everything else on `objects`;
 //  - every footprint cell (the ones its collider covers) has a footing the object's kind allows —
 //    full grass or forest floor (no overlay at all), or the dirt sheet's full CENTER tile;
-//  - no cell, crown included, is over water.
+//  - no cell, crown included, is over water — except floating flora (`ObjectRole.FLOATING`: lily
+//    pads), every cell of which is over water with water on all eight sides;
+//  - shore flora (`ObjectRole.SHORE`: cattails, reeds) has a footprint cell with water among its eight neighbours.
+// Man-made props (`CONFIG.props`, `lib/props.mjs`) are checked the same way: whole, on `objects`, off
+// water, every footprint cell on one of its family's footings (`Footing.PAVED` for a yard's floor).
 // ─────────────────────────────────────────────────────────────────────────────
 const objectCellOf = new Map();
-for (const object of OBJECT_CATALOGUE) {
+for (const object of [...OBJECT_CATALOGUE, ...PROP_CATALOGUE]) {
   for (const cell of object.cells) objectCellOf.set(cell.gid, { object, cell });
 }
+/** `PAVED_MATERIALS` in lib/tiles.mjs: the hard floors whose full tile is `Footing.PAVED`. */
+const PAVED_FIRSTGIDS = ['gravel', 'sidewalk', 'dirt-road', 'concrete-floor', 'metal-grate'].map((m) => MATERIAL_FIRSTGID[m]);
 const footingOf = (overlayGid, underlayGid) => {
-  if (overlayGid !== 0) return isFullTile(overlayGid, MATERIAL_FIRSTGID.dirt) ? Footing.FULL_DIRT : Footing.NONE;
+  if (materialOf(overlayGid) === 'water') return Footing.WATER;
+  if (overlayGid !== 0) {
+    if (isFullTile(overlayGid, MATERIAL_FIRSTGID.dirt)) return Footing.FULL_DIRT;
+    return PAVED_FIRSTGIDS.some((first) => isFullTile(overlayGid, first)) ? Footing.PAVED : Footing.NONE;
+  }
   return underlayGid === 0 || isFullTile(underlayGid, FOREST_FLOOR_FIRSTGID) ? Footing.FULL_GRASS : Footing.NONE;
 };
 
@@ -1130,38 +1146,56 @@ let checkedObjects = 0;
 for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)).sort()) {
   const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
   const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
-  const objects = layers['objects'];
   const overlay = layers['ground-overlay'];
   const underlay = layers['ground-underlay'];
   const report = (x, y, problem) => {
     if (misplacedObjects < 10) console.log(`${file}: ${problem} at ${x},${y}`);
     misplacedObjects++;
   };
-  const at = (x, y) => (x >= 0 && y >= 0 && x < map.width && y < map.height ? y * map.width + x : -1);
-  const footsChecked = new Set();
-  for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) {
-      const gid = objects[y * map.width + x];
-      if (gid === 0) continue;
-      const hit = objectCellOf.get(gid);
-      if (!hit) { report(x, y, `gid ${gid} on objects is no biome object's cell`); continue; }
-      const { object, cell } = hit;
-      const footX = x - cell.dx;
-      const footY = y - cell.dy;
-      const key = `${footX},${footY}`;
-      if (footsChecked.has(key)) continue;
-      footsChecked.add(key);
-      checkedObjects++;
-      for (const c of object.cells) {
-        const i = at(footX + c.dx, footY + c.dy);
-        if (i < 0 || objects[i] !== c.gid) {
-          report(footX + c.dx, footY + c.dy, `${object.name} (foot ${key}) is missing a cell or overlapped by another object`);
-          continue;
+  // `ground-decor` may hold other art too: only ground cover's gids are checked there.
+  for (const [layerName, walkThrough] of [['objects', false], ['ground-decor', true]]) {
+    const objects = layers[layerName];
+    const at = (x, y) => (x >= 0 && y >= 0 && x < map.width && y < map.height ? y * map.width + x : -1);
+    const footsChecked = new Set();
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        const gid = objects[y * map.width + x];
+        if (gid === 0) continue;
+        const hit = objectCellOf.get(gid);
+        if (walkThrough && !hit?.object.walkThrough) continue;
+        if (!hit) { report(x, y, `gid ${gid} on objects is no biome object's or prop's cell`); continue; }
+        const { object, cell } = hit;
+        if (object.walkThrough !== walkThrough) { report(x, y, `${object.name} is on ${layerName}`); continue; }
+        const footX = x - cell.dx;
+        const footY = y - cell.dy;
+        const key = `${footX},${footY}`;
+        if (footsChecked.has(key)) continue;
+        footsChecked.add(key);
+        checkedObjects++;
+        // Water among (x0, y0)'s eight neighbours — or, with `all`, on all eight of them.
+        const besideWater = (x0, y0, all = false) => [-1, 0, 1][all ? 'every' : 'some']((dy) => [-1, 0, 1][all ? 'every' : 'some']((dx) => {
+          const j = at(x0 + dx, y0 + dy);
+          return (dx || dy) ? j >= 0 && materialOf(overlay[j]) === 'water' : all;
+        }));
+        for (const c of object.cells) {
+          const i = at(footX + c.dx, footY + c.dy);
+          if (i < 0 || objects[i] !== c.gid) {
+            report(footX + c.dx, footY + c.dy, `${object.name} (foot ${key}) is missing a cell or overlapped by another object`);
+            continue;
+          }
+          if ((materialOf(overlay[i]) === 'water') !== object.onWater) {
+            report(footX + c.dx, footY + c.dy, object.onWater ? `${object.name} floats off the water` : `${object.name} has a cell over water`);
+          }
+          if (object.onWater && !besideWater(footX + c.dx, footY + c.dy, true)) {
+            report(footX + c.dx, footY + c.dy, `${object.name} floats beside the shore, not in open water`);
+          }
+          const footing = footingOf(overlay[i], underlay[i]);
+          if (c.foot && !object.footings.includes(footing)) {
+            report(footX + c.dx, footY + c.dy, `${object.name} footprint on ${footing} (allowed: ${object.footings.join(', ')})`);
+          }
         }
-        if (materialOf(overlay[i]) === 'water') report(footX + c.dx, footY + c.dy, `${object.name} has a cell over water`);
-        const footing = footingOf(overlay[i], underlay[i]);
-        if (c.blocks && !object.footings.includes(footing)) {
-          report(footX + c.dx, footY + c.dy, `${object.name} footprint on ${footing} (allowed: ${object.footings.join(', ')})`);
+        if (object.role === ObjectRole.SHORE && !object.cells.some((c) => c.foot && besideWater(footX + c.dx, footY + c.dy))) {
+          report(footX, footY, `${object.name} is a shore kind with no water beside its footprint`);
         }
       }
     }

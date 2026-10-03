@@ -1,0 +1,79 @@
+# FLARE-TRAIL: one spark of a fired road flare's trail. TRAIL PARTICLE: the game drops one at
+# the flare's position every few px as it arcs through the air and plays it once; a line of
+# them is the trail. ONE-SHOT, 3 seeded variants (rows flare-trail_<v>_<i>), the last frame empty.
+#
+#   frames 0-1  a hot red spark (flare_hot, then flare), the brightest part of the trail
+#   frames 1-3  the spark cools to ember and shrinks; a thin pinkish-grey wisp swells round it
+#   frames 4-5  the wisp breaks up
+#   frame 6     empty
+#
+# Brighter and redder than rocket-smoke, and thinner: the smoke is two small sub-puffs, not
+# three big ones, and more see-through. Round on average, so the game never rotates it. Floats,
+# so ground_clip is off and the anchor is the frame centre. The spark is emissive and opaque;
+# the smoke is translucent with a fading fringe.
+
+name: flare-trail
+description: Road-flare trail spark - hot red ember, then a thin pinkish smoke wisp breaking up.
+palette: vfx
+frame: [8, 8]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [4, 4]         # the centre: the spark floats
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+  edge_alpha: 0.4
+  thin_alpha: 0.6
+  thin_depth: 0.1
+
+animation:
+  frames: 7
+  fps: 12
+  loop: false
+  variants: 3
+
+materials:
+  hot:   {ramp: flare_hot, emissive: true}
+  flame: {ramp: flare, emissive: true}
+  dying: {ramp: ember, emissive: true}
+  wisp:  {ramp: flare_smoke, alpha: 0.8}
+
+preview:
+  trail: {count: 10, spacing: 3, speed: 8, drift: 0}
+
+groups:
+  smoke: {k: 0.03}
+  spark: {k: 0.0, join: 0.0}
+
+emitters:
+  spark:
+    group: spark
+    seed: 1
+    count: 1
+    spawn: 0
+    life: 0.3                        # frames 0-3 (gone by 4/12 s)
+    vars:
+      jx: [-0.015, 0.015]
+    pos: ["jx", "-0.06", "0.04"]      # toward the camera, so it shows in front of the wisp
+    radius: "0.1 * (1 - 0.5*smooth((u - 0.3) / 0.7))"
+    mat: [[0, hot], [0.2, flame], [0.55, dying]]
+
+  wisp:
+    group: smoke
+    seed: 2
+    count: 2
+    spawn: [0.03, 0.06]
+    life: [0.42, 0.46]               # all gone before frame 6 (6/12 s)
+    vars:
+      a: "i*3.1416 + v*1.3"
+      dist: [0.03, 0.05]
+      r0: [0.085, 0.1]
+    pos: ["dist*cos(a)*(1 + u)", "dist*sin(a)*(1 + u)", "dist*sin(a + 1)*(1 + u) + 0.04*u"]
+    radius: "r0 * min(1, 4*u) * (0.9 + 0.5*u) * (1 - 0.5*u**3)"
+    breakup: "smooth((u - 0.35) / 0.65)"
+    mat: wisp
+    noise_freq: 1.4

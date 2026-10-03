@@ -10,8 +10,15 @@
  * controller D-pad or stick works without any menu-specific mapping. The bindings
  * themselves live in `components/Input` — see `MENU_KEY_MAP` — so no raw key code
  * appears here.
+ *
+ * It is also the one place every menu's move/select click is played, for the same reason.
  */
 import { Action, MENU_KEY_MAP, MENU_KEY_MAP_NO_ARROWS } from '../../components/Input';
+import { screenManager } from '../ScreenManager';
+
+/** Cursor tick when the selection moves, and the firmer click when an entry is chosen. */
+const MENU_MOVE_SOUND = '/sfx/ui/menu-move.ogg';
+const MENU_SELECT_SOUND = '/sfx/ui/menu-select.ogg';
 
 /** CSS class marking a focusable menu entry, and the class applied to the focused one. */
 const MENU_BUTTON_CLASS = 'ui-btn';
@@ -77,6 +84,7 @@ export class MenuNavigation {
         const btn = this.buttons[this.cursor];
         if (btn) {
           this.flashPress(btn);
+          screenManager.playSfx(MENU_SELECT_SOUND);
           btn.click();
         }
       } else if (action === Action.BACK) {
@@ -119,6 +127,7 @@ export class MenuNavigation {
     for (let i = 0; i < this.buttons.length; i++) {
       nextCursor = (nextCursor + delta + this.buttons.length) % this.buttons.length;
       if (!(this.buttons[nextCursor] as HTMLButtonElement).disabled) {
+        if (nextCursor !== this.cursor) screenManager.playSfx(MENU_MOVE_SOUND);
         this.cursor = nextCursor;
         break;
       }

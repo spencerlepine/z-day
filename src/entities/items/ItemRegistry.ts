@@ -427,7 +427,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
-    _fireSound: '/sfx/firearms/pistol.mp3',
+    _fireSound: '/sfx/firearms/pistol.ogg',
 
   },
   shotgun: {
@@ -438,7 +438,7 @@ const WEAPON_BASE = {
     _ammoCost: 2,
     _maxRange: 4,
     _impactRadius: 0.5,
-    _fireSound: '/sfx/firearms/shotgun.mp3',
+    _fireSound: '/sfx/firearms/shotgun.ogg',
 
   },
   m4a4: {
@@ -449,7 +449,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
-    _fireSound: '/sfx/firearms/m4a4.wav',
+    _fireSound: '/sfx/firearms/rifle.ogg',
 
   },
   deagle: {
@@ -460,12 +460,11 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.4,
-    _fireSound: '/sfx/firearms/deagle.mp3',
+    _fireSound: '/sfx/firearms/magnum.ogg',
   },
   // The scavenged rifles. Both feed .556 rather than declaring 7.62 / 5.45 calibers of their own —
   // one round per weapon class keeps the ammo economy the same size it is today.
   // TODO-HUMAN: give the AK family a dedicated 7.62 caliber once there is ammo art for it.
-  // TODO-HUMAN-ADD-SFX: every rifle below reuses the M4A4 report as a stand-in.
   ak47: {
     _name: 'AK-47',
     _sprite: 'ak47',
@@ -475,7 +474,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.25,
-    _fireSound: '/sfx/firearms/m4a4.wav',
+    _fireSound: '/sfx/firearms/rifle.ogg',
   },
   // Belt-fed, so it feeds the same .556 the carbines do — the LMG's edge is sustained fire rather
   // than a caliber of its own.
@@ -488,7 +487,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.25,
-    _fireSound: '/sfx/firearms/m4a4.wav',
+    _fireSound: '/sfx/firearms/rifle.ogg',
   },
   m1911: {
     _name: '1911',
@@ -499,7 +498,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
-    _fireSound: '/sfx/firearms/pistol.mp3',
+    _fireSound: '/sfx/firearms/pistol.ogg',
   },
   magnum: {
     _name: 'Magnum',
@@ -510,8 +509,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.4,
-    // TODO-HUMAN-ADD-SFX: the Desert Eagle's report is a stand-in for a .44 revolver.
-    _fireSound: '/sfx/firearms/deagle.mp3',
+    _fireSound: '/sfx/firearms/magnum.ogg',
   },
   // The two .22LR guns. A rimfire round is the weakest thing that still counts as a firearm, which
   // is why both sit below every rifle despite one of them being a rifle.
@@ -524,7 +522,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.3,
-    _fireSound: '/sfx/firearms/pistol.mp3',
+    _fireSound: '/sfx/firearms/pistol.ogg',
   },
   ruger1022: {
     _name: 'Ruger 10/22',
@@ -535,8 +533,7 @@ const WEAPON_BASE = {
     _ammoCost: 1,
     _maxRange: Infinity,
     _impactRadius: 0.2,
-    // TODO-HUMAN-ADD-SFX: the M4A4 report is a stand-in for a rimfire hunting rifle.
-    _fireSound: '/sfx/firearms/m4a4.wav',
+    _fireSound: '/sfx/firearms/rimfire.ogg',
   },
 };
 
@@ -660,7 +657,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 10,
     // The description was always a promise; `_stopsBleeding` is it being kept. It heals *and*
     // cures, because effects compose in the consume path rather than excluding each other.
-    metadata: { healAmount: 15, _stopsBleeding: true, _consumeSound: '/sfx/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 15, _stopsBleeding: true, _consumeSound: '/sfx/items/bandage.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BREAD]: {
     id: ItemId.BREAD,
@@ -674,7 +671,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 10,
     // Food feeds hunger and nothing else — see `ItemMetadata.healAmount`. 25 points is a quarter
     // of the meter, ~7.5 minutes of drain (PlayerConfig.ts), which is what makes a loaf worth a slot.
-    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BONE]: {
     id: ItemId.BONE,
@@ -689,7 +686,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 10,
     // A gnawed bone is barely food — the smallest restore in the game, and it is really the dog's.
-    metadata: { _rarity: Rarity.COMMON, attackStat: 3, hungerRestore: 5, _consumeSound: '/sfx/items/eat.wav' },
+    metadata: { _rarity: Rarity.COMMON, attackStat: 3, hungerRestore: 5, _consumeSound: '/sfx/items/eat.ogg' },
   },
   [ItemId.AMMO_9MM]: {
     id: ItemId.AMMO_9MM,
@@ -832,8 +829,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // Ammo is the grenade item itself: the round's blast/fuse come from the grenade's own
     // metadata, and only the flight is the launcher's — a longer `_throwRange` and a much
     // faster, flatter `_throwSpeed` than a hand throw.
-    // TODO-HUMAN-ADD-SFX: real launcher thump; shotgun fire is a stand-in.
-    metadata: { _rarity: Rarity.EPIC, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.GRENADE, _ammoCost: 1, attackCooldown: 1.5, _throwRange: 12, _throwSpeed: 30, _detectionRange: 12, _fireSound: '/sfx/firearms/shotgun.mp3' },
+    metadata: { _rarity: Rarity.EPIC, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.GRENADE, _ammoCost: 1, attackCooldown: 1.5, _throwRange: 12, _throwSpeed: 30, _detectionRange: 12, _fireSound: '/sfx/firearms/launcher.ogg' },
   },
   [ItemId.POTATO]: {
     id: ItemId.POTATO,
@@ -860,8 +856,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN-ADD-SFX: real spud-gun thump; the throw whoosh is a stand-in.
-    metadata: { _rarity: Rarity.RARE, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.POTATO, _ammoCost: 1, attackCooldown: 0.7, _throwRange: 10, _throwSpeed: 25, _detectionRange: 10, _fireSound: '/sfx/melee/whoosh.wav' },
+    metadata: { _rarity: Rarity.RARE, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.POTATO, _ammoCost: 1, attackCooldown: 0.7, _throwRange: 10, _throwSpeed: 25, _detectionRange: 10, _fireSound: '/sfx/firearms/spud-gun.ogg' },
   },
   [ItemId.DYNAMITE]: {
     id: ItemId.DYNAMITE,
@@ -1020,7 +1015,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 5,
-    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/syringe-inject.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 50, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/syringe.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.C4]: {
     id: ItemId.C4,
@@ -1057,7 +1052,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { hungerRestore: 12, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 12, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.MED_KIT]: {
     id: ItemId.MED_KIT,
@@ -1072,7 +1067,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // Stops bleeding like the bandage — a kit that patches up serious wounds can hardly do less
     // than a roll of gauze. It is the expensive version of that answer: five times the heal on a
     // stack of three, so the bandage stays the thing you carry ten of for the bleeding alone.
-    metadata: { healAmount: 75, _stopsBleeding: true, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/cloth-rustle.wav', _migrationStatus: 'imageCreated' },
+    metadata: { healAmount: 75, _stopsBleeding: true, _rarity: Rarity.RARE, _consumeSound: '/sfx/items/bandage.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.AXE]: makeMelee(MELEE_BASE.axe, ItemId.AXE, Rarity.RARE, { attackStat: 26, attackCooldown: 0.4, _critChance: 0.20, _critMultiplier: 2.0 }, 'A sharpened fire axe. Heavy swings that cleave through bone.'),
   [ItemId.BASEBALL_BAT]: makeMelee(MELEE_BASE.baseballBat, ItemId.BASEBALL_BAT, Rarity.COMMON, { attackStat: 12, attackCooldown: 0.5 }, 'An aluminum bat. Good reach, satisfying swing.'),
@@ -1090,7 +1085,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 10,
     // A drink's restore is a token 5 — it is not a meal, and water carries no buff to earn more.
-    metadata: { hungerRestore: 5, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 5, _consumeSound: '/sfx/items/drink.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BOOTS]: {
     id: ItemId.BOOTS,
@@ -1175,7 +1170,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.AMMO_556]: {
     id: ItemId.AMMO_556,
@@ -1245,7 +1240,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       // buff is still what it is carried for.
       hungerRestore: 5,
       _buff: { type: BuffType.STAMINA_BOOST, durationSeconds: 30 },
-      _consumeSound: '/sfx/items/bottle-drink.wav',
+      _consumeSound: '/sfx/items/drink.ogg',
     },
   },
   [ItemId.POISON_TUBE]: {
@@ -1265,7 +1260,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // `EnemyTypeDef.inventory` — see the Brute in EnemyTypes.ts.
     metadata: {
       _buff: { type: BuffType.POISON_RESIST, durationSeconds: 20 },
-      _consumeSound: '/sfx/items/bottle-drink.wav',
+      _consumeSound: '/sfx/items/drink.ogg',
     },
   },
   [ItemId.ASSAULT_PACK]: {
@@ -1457,7 +1452,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { hungerRestore: 8, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 8, _consumeSound: '/sfx/items/drink.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.WHITE_MONSTER]: {
     id: ItemId.WHITE_MONSTER,
@@ -1478,7 +1473,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
       _rarity: Rarity.RARE,
       hungerRestore: 5,
       _buff: { type: BuffType.ELECTRICITY, durationSeconds: 20 },
-      _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated'
+      _consumeSound: '/sfx/items/drink.ogg', _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.NICOTINE_POUCH]: {
@@ -1496,7 +1491,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     metadata: {
       _rarity: Rarity.COMMON,
       _buff: { type: BuffType.ELECTRICITY, durationSeconds: 15 },
-      _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated'
+      _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.MEDICATION]: {
@@ -1513,7 +1508,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     metadata: {
       _rarity: Rarity.COMMON,
       _buff: { type: BuffType.STAMINA_BOOST, durationSeconds: 12 },
-      _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated'
+      _consumeSound: '/sfx/items/drink.ogg', _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.MORPHINE]: {
@@ -1533,7 +1528,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     metadata: {
       _rarity: Rarity.RARE,
       _buff: { type: BuffType.REGENERATION, durationSeconds: 10 },
-      _consumeSound: '/sfx/items/syringe-inject.wav', _migrationStatus: 'imageCreated'
+      _consumeSound: '/sfx/items/syringe.ogg', _migrationStatus: 'imageCreated'
     },
   },
   [ItemId.SPAM_CAN]: {
@@ -1546,7 +1541,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 25, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.BEANS]: {
     id: ItemId.BEANS,
@@ -1558,7 +1553,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: true,
     stackable: true,
     maxStack: 10,
-    metadata: { hungerRestore: 20, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 20, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.RICE]: {
     id: ItemId.RICE,
@@ -1572,7 +1567,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 10,
     // The biggest restore in the game, at the cost of being a bag of dry rice: 'chewy, filling,
     // endless' is a full third of the meter.
-    metadata: { hungerRestore: 30, _consumeSound: '/sfx/items/eat.wav', _migrationStatus: 'imageCreated' },
+    metadata: { hungerRestore: 30, _consumeSound: '/sfx/items/eat.ogg', _migrationStatus: 'imageCreated' },
   },
   [ItemId.WHISKEY]: {
     id: ItemId.WHISKEY,
@@ -1589,7 +1584,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     // debuff — a slow needs either a `multipliers` field on `DebuffDef` (mirroring `BuffDef`)
     // or a negative-multiplier buff type. A drink's token hunger restore for now, with no downside —
     // it no longer heals, because 'dulls the pain' is a promise the medical items keep instead.
-    metadata: { _rarity: Rarity.COMMON, hungerRestore: 5, _consumeSound: '/sfx/items/bottle-drink.wav', _migrationStatus: 'imageCreated' },
+    metadata: { _rarity: Rarity.COMMON, hungerRestore: 5, _consumeSound: '/sfx/items/drink.ogg', _migrationStatus: 'imageCreated' },
   },
 
   // --- Melee weapons -------------------------------------------------------------------------

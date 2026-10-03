@@ -33,3 +33,4 @@ objects:
   - {model: ../models/hemlock/cluster-large-variation-1.object.yaml}
   - {model: ../models/hemlock/cluster-large-variation-2.object.yaml}
   - {model: ../models/hemlock/cluster-large-variation-3.object.yaml}
+  - {model: ../models/hemlock/stump-small.object.yaml, minimap_color: "#3a332c"}

@@ -1,0 +1,65 @@
+# EXTINGUISHER-PUFF: one puff of the Fire Extinguisher's spray. TRAIL PARTICLE: the game fires
+# a spray projectile and drops these as it goes; many overlapping make the cone of spray.
+# ONE-SHOT, 3 seeded variants (rows extinguisher-puff_<v>_<i>), the last frame empty.
+#
+#   frames 0-1  dense: a small, nearly opaque off-white powder ball (`dense`, 90 %)
+#   frames 2-4  billowing out wider and thinner (`thin`, 60 %, and the fringe caps below),
+#               flattening a little as it spreads
+#   frame 5     disperses into fragments (breakup); frame 6 empty
+#
+# Off-white `powder` ramp, never pure white. Four sub-puffs drifting apart so it widens
+# rather than just scaling; round on average, so the game never rotates it. Floats: ground_clip
+# off, anchor at the centre.
+
+name: extinguisher-puff
+description: Fire-extinguisher powder puff - dense, billowing wider and thinner, dispersing.
+palette: vfx
+frame: [12, 12]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [6, 6]         # the centre: it floats
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+  edge_alpha: 0.4
+  thin_alpha: 0.5
+  thin_depth: 0.1
+
+animation:
+  frames: 7
+  fps: 12
+  loop: false
+  variants: 3
+
+materials:
+  dense: {ramp: powder, alpha: 0.9}
+  thin:  {ramp: powder, alpha: 0.6}
+
+preview:
+  trail: {count: 10, spacing: 3, speed: 6, drift: 1.5, marker: false}
+
+groups:
+  puff: {k: 0.03}
+
+emitters:
+  puff:
+    group: puff
+    seed: 8
+    count: 4
+    spawn: 0
+    life: [0.46, 0.5]                # all gone before frame 6 (6/12 s)
+    vars:
+      a: "i*1.571 + 0.8*v"
+      dist: [0.03, 0.06]
+      r0: [0.13, 0.15]
+    # spread in the SCREEN plane (x, and screen-up = y sin35 + z cos35), so it stays round on screen
+    pos: ["dist*(1 + 3*u)*cos(a)", "dist*(1 + 3*u)*sin(a)*0.574", "dist*(1 + 3*u)*sin(a)*0.819"]
+    radius: "r0*(0.85 + 0.6*u)"
+    rough: 0.14
+    noise_freq: 1.4
+    breakup: "smooth((u - 0.45) / 0.55)"
+    mat: [[0, dense], [0.3, thin]]

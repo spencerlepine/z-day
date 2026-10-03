@@ -1,0 +1,75 @@
+# ROCKET-SMOKE: one exhaust puff of the Rocket Launcher's trail. TRAIL PARTICLE: the game drops
+# one at the rocket's position every ~4 px and plays it once; a line of them is the trail.
+# ONE-SHOT, 3 seeded variants (rows rocket-smoke_<v>_<i>), the last frame empty.
+#
+#   frame 0     a hot fire core showing in front of a small fresh puff (the only bright frame)
+#   frames 1-4  the puff grows a little, greys from smoke_pale to smoke_grey and breaks up
+#   frame 5     empty
+#
+# Each puff is three sub-puffs round the centre, so variants differ in their lumps but all are
+# round: nothing has a direction, so the game never rotates them. Floats in the air, so
+# ground_clip is off and the anchor is the frame centre. Translucent (the trail overlaps
+# itself; where two puffs overlap the line gets denser) with a fading fringe.
+
+name: rocket-smoke
+description: Rocket exhaust trail puff - hot core, then grey smoke breaking up.
+palette: vfx
+frame: [8, 8]
+
+camera:
+  elevation: 35
+  scale: 16              # 1 m = one 16 px tile
+  anchor: [4, 4]         # the centre: the puff floats
+
+render:
+  outline: false
+  ground_clip: false
+  bands: [0.0, 0.55]
+  edge_alpha: 0.5
+  thin_alpha: 0.7
+  thin_depth: 0.1
+
+animation:
+  frames: 6
+  fps: 12
+  loop: false
+  variants: 3
+
+materials:
+  hot:   {ramp: fire_hot, emissive: true}
+  fresh: {ramp: smoke_pale, alpha: 0.85}
+  old:   {ramp: smoke_grey, alpha: 0.85}
+
+preview:
+  trail: {count: 10, spacing: 4, speed: 12}   # a fast rocket: three drops a frame
+
+groups:
+  puff: {k: 0.04}
+  core: {k: 0.0, join: 0.0}
+
+emitters:
+  core:
+    group: core
+    seed: 1
+    count: 1
+    spawn: 0
+    life: 0.06                       # frame 0 only
+    pos: ["0", "-0.08", "0.06"]       # a little toward the camera, so it shows through the puff
+    radius: 0.075
+    mat: hot
+
+  puff:
+    group: puff
+    seed: 2
+    count: 3
+    spawn: 0
+    life: [0.36, 0.41]               # all gone before frame 5 (5/12 s)
+    vars:
+      a: "i*2.094 + v"
+      dist: [0.03, 0.06]
+      r0: [0.12, 0.14]
+    pos: ["dist*cos(a)*(1 + u)", "dist*sin(a)*(1 + u)", "dist*sin(a + 1)*(1 + u)"]
+    radius: "r0 * (0.8 + 0.6*u) * (1 - 0.5*u**3)"
+    breakup: "smooth((u - 0.4) / 0.6)"
+    mat: [[0, fresh], [0.45, old]]
+    noise_freq: 1.4

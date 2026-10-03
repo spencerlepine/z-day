@@ -25,5 +25,9 @@ ramps:
   dead_wood:     [[44, 40, 36], [64, 59, 53], [88, 82, 73], [114, 106, 92]]                   # weathered, bleached grey
   cut_wood:      [[96, 82, 62], [122, 104, 79], [156, 138, 108]]                              # a stump's sawn top, rings
 
+  # --- stone (4 tones)
+  stone:         [[44, 43, 41], [66, 65, 61], [91, 89, 82], [120, 117, 106]]                  # weathered grey, a touch warm
+  stone_dark:    [[36, 36, 36], [54, 54, 53], [76, 75, 71], [100, 98, 90]]                    # a darker rock, for variety
+
 singles:
   moss:          [70, 78, 52]

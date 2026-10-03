@@ -25,11 +25,12 @@ def _work(task):
     return task, ind, over
 
 
-def render_all(model, anims, workers=None):
-    """Render frames for `anims`. Returns {(anim, dir, f): indices} and overflow list."""
+def render_all(model, anims, workers=None, dirs=None):
+    """Render frames for `anims` (optionally only `dirs`). Returns {(anim, dir, f): indices}
+    and the overflow list."""
     global _M, _CAM
     _M, _CAM = model, fit_camera(model)
-    tasks = [(a, d, f) for a in anims for d in model.out["directions"]
+    tasks = [(a, d, f) for a in anims for d in (dirs or model.out["directions"])
              for f in range(model.anims[a].frames[d])]
     workers = workers or os.cpu_count() or 1
     out, overflow = {}, []
@@ -54,6 +55,32 @@ def sheet_name(model, anim):
     return model.out["sheet_name"].format(anim=anim, name=model.name)
 
 
+def _img(model, frame):
+    """A frame as RGBA: rendered frames are palette indices, reused ones are already images."""
+    return frame if isinstance(frame, Image.Image) else to_rgba(model, frame)
+
+
+def reuse_frames(model, anim, dirs, outdir):
+    """The frames of `dirs` cut from the sheet already on disk, so a build can re-render only
+    some directions (`build --dirs`) and repack the rest pixel for pixel."""
+    base = os.path.join(outdir, sheet_name(model, anim))
+    if not (os.path.exists(base + ".json") and os.path.exists(base + ".png")):
+        raise SystemExit(f"{model.name}: --dirs needs an existing {os.path.basename(base)}.png to keep "
+                         f"{', '.join(dirs)} from; build it in full first")
+    meta = json.load(open(base + ".json"))
+    sheet = Image.open(base + ".png").convert("RGBA")
+    out = {}
+    for d in dirs:
+        names = meta["animations"].get(f"{anim}_{d}")
+        if names is None or len(names) != model.anims[anim].frames[d]:
+            raise SystemExit(f"{model.name}: {os.path.basename(base)}.png has no {anim}_{d} row with "
+                             f"{model.anims[anim].frames[d]} frames; rebuild that direction too")
+        for f, n in enumerate(names):
+            r = meta["frames"][n]["frame"]
+            out[(anim, d, f)] = sheet.crop((r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"]))
+    return out
+
+
 def write_sheet(model, anim, frames, outdir):
     """Pack frames row-major (directions in output order) into a sheet + JSON."""
     fw, fh = model.frame
@@ -66,7 +93,7 @@ def write_sheet(model, anim, frames, outdir):
     fr, groups = {}, {}
     for i, (d, f) in enumerate(order):
         x, y = (i % cols) * fw, (i // cols) * fh
-        img.paste(to_rgba(model, frames[(anim, d, f)]), (x, y))
+        img.paste(_img(model, frames[(anim, d, f)]), (x, y))
         key = f"{anim}_{d}_{f}"
         fr[key] = {"frame": {"x": x, "y": y, "w": fw, "h": fh}}
         groups.setdefault(f"{anim}_{d}", []).append(key)
@@ -137,7 +164,7 @@ def anim_gif(model, anim, frames, path, zoom=6):
         canvas = Image.new("RGBA", (len(dirs) * (fw * zoom + gap) + gap, fh * zoom + 2 * gap), BG)
         for j, d in enumerate(dirs):
             k = i % a.frames[d] if a.loop else min(i, a.frames[d] - 1)
-            canvas.alpha_composite(_tile(to_rgba(model, frames[(anim, d, k)]), zoom), (gap + j * (fw * zoom + gap), gap))
+            canvas.alpha_composite(_tile(_img(model, frames[(anim, d, k)]), zoom), (gap + j * (fw * zoom + gap), gap))
         out.append(canvas.convert("RGB").convert("P", palette=Image.ADAPTIVE, colors=64))
         durs.append(int(1000 / a.fps))
     if not a.loop:
@@ -157,7 +184,7 @@ def strip_image(model, anim, frames, path, zoom=6, overflow=()):
         y = 16 + j * (fh * zoom + 26)
         for f in range(a.frames[d]):
             x = 16 + f * (fw * zoom + 8)
-            c.alpha_composite(_tile(to_rgba(model, frames[(anim, d, f)]), zoom), (x, y))
+            c.alpha_composite(_tile(_img(model, frames[(anim, d, f)]), zoom), (x, y))
             mark = " edge!" if (anim, d, f) in overflow else ""
             dr.text((x, y + fh * zoom + 2), f"{d} {f}{mark}", font=_font(12), fill=INK if mark else DIM)
     c.save(path)
@@ -207,7 +234,7 @@ def hires_preview(model, path, zoom=4):
     c.save(path)
 
 
-def build(model_path, anims=None, workers=None, previews=True, log=print):
+def build(model_path, anims=None, workers=None, previews=True, log=print, dirs=None):
     t0 = time.time()
     model = Model(model_path)
     full = anims is None
@@ -220,7 +247,16 @@ def build(model_path, anims=None, workers=None, previews=True, log=print):
     scale, anchor = fit_camera(model)
     log(f"{model.name}: {len(model.parts)} parts, {len(model.bones)} bones, {len(model.palette) - 1} colours, "
         f"scale {scale:.2f} px/m, anchor ({anchor[0]:.2f}, {anchor[1]:.2f})")
-    frames, overflow = render_all(model, anims, workers)
+    if dirs:
+        bad = [d for d in dirs if d not in model.out["directions"]]
+        if bad:
+            raise SystemExit(f"{model.name}: --dirs {bad} not in output.directions {model.out['directions']}")
+        log(f"  rendering only {', '.join(dirs)}; other directions reused from the sheets on disk")
+    frames, overflow = render_all(model, anims, workers, dirs)
+    if dirs:
+        keep = [d for d in model.out["directions"] if d not in dirs]
+        for a in anims:
+            frames.update(reuse_frames(model, a, keep, outdir))
     sheets = {}
     for a in anims:
         sheets[a] = write_sheet(model, a, frames, outdir)

@@ -33,10 +33,13 @@ export class ConfirmModal {
     this.modal.className = 'ui-confirm-modal';
     this.modal.style.display = 'none';
     this.modal.innerHTML = `
-      <div class="ui-confirm-box ui-panel--solid">
-        <span class="ui-confirm-text"></span>
-        <div class="ui-confirm-actions"></div>
-      </div>
+      <section class="ui-confirm-box ui-window">
+        <header class="ui-window__header"><h2 class="ui-window__title">Confirm</h2></header>
+        <div class="ui-window__body ui-confirm-body">
+          <span class="ui-confirm-text"></span>
+          <div class="ui-confirm-actions"></div>
+        </div>
+      </section>
     `;
     (document.getElementById('game-container') || document.body).appendChild(this.modal);
     /*
@@ -70,8 +73,8 @@ export class ConfirmModal {
     const actions = this.modal.querySelector('.ui-confirm-actions');
     if (actions) {
       actions.innerHTML =
-        menuEntryHtml({ label: 'Confirm', data: { confirm: 'yes' }, variant: ButtonVariant.CONFIRM, small: true })
-        + menuEntryHtml({ label: 'Cancel', data: { confirm: 'no' }, variant: ButtonVariant.DANGER, small: true });
+        menuEntryHtml({ label: 'Confirm', data: { confirm: 'yes' }, variant: ButtonVariant.CONFIRM })
+        + menuEntryHtml({ label: 'Cancel', data: { confirm: 'no' }, variant: ButtonVariant.DANGER });
     }
     this.modal.style.display = 'flex';
     this.nav.attach(this.modal, { startIndex: 1, onBack: () => {
@@ -104,28 +107,37 @@ export class ConfirmModal {
         background: rgba(7, 8, 4, 0.75);
         font-family: var(--font-game);
       }
-      /* Dense, like the reference's confirmation popup — a small nested panel with the
-         same button language at a smaller scale, not a roomy modal. */
+      /* A small window with full-size buttons. Capped so a long prompt wraps rather than
+         running edge to edge on a narrow screen. */
       .ui-confirm-box {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: ${uiPx(12)};
-        padding: ${uiPx(16)} ${uiPx(20)};
-        /* Capped so a long prompt wraps rather than running edge to edge on a narrow screen. */
+        min-width: min(${uiPx(360)}, calc(100vw - ${uiPx(16)}));
         max-width: min(${uiPx(480)}, calc(100vw - ${uiPx(16)}));
-        box-sizing: border-box;
+      }
+      .ui-confirm-body {
+        align-items: stretch;
+        gap: var(--ui-space-xl);
+        padding: var(--ui-space-xl);
       }
       .ui-confirm-text {
+        padding: 0 var(--ui-space-sm);
+        line-height: 1.4;
         font-size: var(--ui-font-body);
         color: ${UI_THEME.textAccentLight};
         letter-spacing: 0.07em;
         text-align: center;
         text-transform: uppercase;
       }
+      /* Two full-size buttons sharing the row equally. */
       .ui-confirm-actions {
         display: flex;
-        gap: var(--ui-space-sm);
+        gap: var(--ui-space-md);
+      }
+      .ui-confirm-actions > .ui-menu-row {
+        flex: 1;
+      }
+      .ui-confirm-actions .ui-btn {
+        flex: 1;
+        max-width: none;
       }
     `;
     document.head.appendChild(style);

@@ -32,7 +32,7 @@
  */
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { isRiverWater, planWorld } from './generate-maps.mjs';
+import { Footing, OBJECT_CATALOGUE, isRiverWater, planWorld } from './generate-maps.mjs';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
@@ -241,11 +241,16 @@ console.log('All maps pass the V2 ground invariants.');
  *
  * Making water solid introduced a new way for a map to break: a large enough blob,
  * or one lapping against the perimeter, can cut a room into pieces and strand loot
- * or a door behind it. Blocked = water, or any non-zero `structures` or `objects` tile — the
- * latter is where the biome's trees go.
+ * or a door behind it. Blocked = water, any non-zero `structures` tile, or an `objects` tile whose
+ * collider covers its own cell — a biome object's footprint. A tree's crown cells carry the trunk's
+ * box in their own coordinates, which lies in the cell below, so the player walks under a crown.
  * Deliberately conservative: walk-behind wall runs have only a 6px base collider but
  * are counted as fully blocking, so this over-reports rather than under-reports.
  */
+/** Biome object gids whose collider is NOT in their own cell (crowns); any other object gid blocks. */
+const CROWN_GIDS = new Set(OBJECT_CATALOGUE.flatMap((o) => o.cells.filter((c) => !c.blocks).map((c) => c.gid)));
+const objectBlocksCell = (gid) => gid !== 0 && !CROWN_GIDS.has(gid);
+
 function checkReachability(file, map) {
   const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
   const overlay = layers['ground-overlay'];
@@ -253,7 +258,7 @@ function checkReachability(file, map) {
   const objects = layers['objects'];
   const { width, height } = map;
 
-  const blocked = (i) => structures[i] !== 0 || objects[i] !== 0 || materialOf(overlay[i]) === 'water';
+  const blocked = (i) => structures[i] !== 0 || objectBlocksCell(objects[i]) || materialOf(overlay[i]) === 'water';
 
   const seen = new Uint8Array(width * height);
   const start = map.spawnY * width + map.spawnX;
@@ -362,9 +367,8 @@ const INTERACTABLE_FRAMES = {
 
 /**
  * GID -> collider rule, gathered the way TilesetSystem does it: the hand-authored
- * registry, plus every object sheet beside it. A boolean `solid` is dropped under
- * walk-behind (the entity has to be able to stand there); a box survives it, since a box
- * is how a tile says which part of itself is its base.
+ * registry, plus every object sheet beside it (a tile's `solid`, as is — there is no
+ * walk-behind row; depth comes from the box, see `getDepthBaseline`).
  *
  * A rule ends up either `true` (whole cell) or a LIST of boxes, so the consumers below
  * never have to care that a tile may declare one box or several — the wall autotile's
@@ -385,16 +389,11 @@ function loadColliderRules() {
     // Filtered by shape: `tiles/objects/` also holds sprite atlases, which have no `objects`.
     if (!sheet.objects || !sheet.firstgid) continue;
 
+    // Exactly `objectSheetToTileset`: a tile's `solid` is its collider, with no walk-behind row.
     for (const object of Object.values(sheet.objects)) {
-      const multiRow = object.size.y > 1;
-      for (const [key, tile] of Object.entries(object.tiles)) {
-        const row = Number(key.slice(key.lastIndexOf('-') + 1));
-        const walkBehind = tile.walkBehind ?? (multiRow && row === 0);
-        if (tile.solid === true) {
-          if (!walkBehind) rules.set(tile.gid, true);
-        } else if (tile.solid) {
-          rules.set(tile.gid, [tile.solid].flat());
-        }
+      for (const tile of Object.values(object.tiles)) {
+        if (tile.solid === true) rules.set(tile.gid, true);
+        else if (tile.solid) rules.set(tile.gid, [tile.solid].flat());
       }
     }
   }
@@ -657,26 +656,28 @@ if (overlapCells > 0) {
 console.log('No two chunks overlap on the world map.');
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Biome objects — does every tree and dead trunk stand on ground its kind allows?
+// Biome objects — is every object on `objects` whole, on its own ground, and alone in its cells?
 //
-// A live tree's trunk on plain grass (no overlay piece at all, not even an edge), a dead trunk on
-// the dirt sheet's CENTER tile, and nothing on gravel or water. A tree is also always the pair —
-// canopy directly above trunk — or it draws as half a tree. Gids are looked up by tile NAME in the
-// sheet, so renumbering the sheet can't make this check pass by accident.
+// Every gid on the layer must be a cell of some object in the generator's catalogue (read from the
+// sheet JSONs, so renumbering a sheet can't make this pass by accident). From that cell's offset the
+// object's foot is found, and then:
+//  - every cell of that object is present at its offset — no half trees. One gid per cell, so two
+//    objects that overlap always leave one of them incomplete: this is the overlap check too;
+//  - every footprint cell (the ones its collider covers) has a footing the object's kind allows —
+//    full grass or forest floor (no overlay at all), or the dirt sheet's full CENTER tile;
+//  - no cell, crown included, is over water.
 // ─────────────────────────────────────────────────────────────────────────────
-const treeSheet = JSON.parse(readFileSync(join(OBJECTS_DIR, 'static', 'trees.json'), 'utf-8'));
-const treeGid = (name) => {
-  for (const object of Object.values(treeSheet.objects)) {
-    for (const tile of Object.values(object.tiles)) if (tile.name === name) return tile.gid;
-  }
-  throw new Error(`trees.json has no tile named ${name}`);
+const objectCellOf = new Map();
+for (const object of OBJECT_CATALOGUE) {
+  for (const cell of object.cells) objectCellOf.set(cell.gid, { object, cell });
+}
+const footingOf = (overlayGid, underlayGid) => {
+  if (overlayGid !== 0) return isFullTile(overlayGid, MATERIAL_FIRSTGID.dirt) ? Footing.FULL_DIRT : Footing.NONE;
+  return underlayGid === 0 || isFullTile(underlayGid, FOREST_FLOOR_FIRSTGID) ? Footing.FULL_GRASS : Footing.NONE;
 };
-const CANOPY_GID = treeGid('prunus-tree-small-variation-1-canopy');
-const TRUNK_GID = treeGid('prunus-tree-small-variation-1-trunk');
-const DEAD_TRUNK_GID = treeGid('dead_trunk');
-
 
 let misplacedObjects = 0;
+let checkedObjects = 0;
 for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)).sort()) {
   const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
   const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
@@ -687,27 +688,41 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
     if (misplacedObjects < 10) console.log(`${file}: ${problem} at ${x},${y}`);
     misplacedObjects++;
   };
+  const at = (x, y) => (x >= 0 && y >= 0 && x < map.width && y < map.height ? y * map.width + x : -1);
+  const footsChecked = new Set();
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
-      const i = y * map.width + x;
-      const gid = objects[i];
-      if (gid === TRUNK_GID) {
-        if (y === 0 || objects[i - map.width] !== CANOPY_GID) report(x, y, 'tree trunk with no canopy above it');
-        if (overlay[i] !== 0) report(x, y, `tree on ${materialOf(overlay[i])} rather than full grass`);
-        else if (underlay[i] !== 0 && !isFullTile(underlay[i], FOREST_FLOOR_FIRSTGID)) report(x, y, 'tree on sand or a forest-floor edge rather than full ground');
-      } else if (gid === CANOPY_GID) {
-        if (y === map.height - 1 || objects[i + map.width] !== TRUNK_GID) report(x, y, 'tree canopy with no trunk below it');
-      } else if (gid === DEAD_TRUNK_GID && !isFullTile(overlay[i], MATERIAL_FIRSTGID.dirt)) {
-        report(x, y, `dead trunk on ${overlay[i] === 0 ? 'grass' : materialOf(overlay[i])} rather than full dirt`);
+      const gid = objects[y * map.width + x];
+      if (gid === 0) continue;
+      const hit = objectCellOf.get(gid);
+      if (!hit) { report(x, y, `gid ${gid} on objects is no biome object's cell`); continue; }
+      const { object, cell } = hit;
+      const footX = x - cell.dx;
+      const footY = y - cell.dy;
+      const key = `${footX},${footY}`;
+      if (footsChecked.has(key)) continue;
+      footsChecked.add(key);
+      checkedObjects++;
+      for (const c of object.cells) {
+        const i = at(footX + c.dx, footY + c.dy);
+        if (i < 0 || objects[i] !== c.gid) {
+          report(footX + c.dx, footY + c.dy, `${object.name} (foot ${key}) is missing a cell or overlapped by another object`);
+          continue;
+        }
+        if (materialOf(overlay[i]) === 'water') report(footX + c.dx, footY + c.dy, `${object.name} has a cell over water`);
+        const footing = footingOf(overlay[i], underlay[i]);
+        if (c.blocks && !object.footings.includes(footing)) {
+          report(footX + c.dx, footY + c.dy, `${object.name} footprint on ${footing} (allowed: ${object.footings.join(', ')})`);
+        }
       }
     }
   }
 }
 if (misplacedObjects > 0) {
-  console.log(`\n${misplacedObjects} biome object(s) on the wrong ground.`);
+  console.log(`\n${misplacedObjects} biome object problem(s).`);
   process.exit(1);
 }
-console.log('Every tree stands on full grass or forest floor and every dead trunk on full dirt.');
+console.log(`All ${checkedObjects} biome objects are whole, never overlap, and stand on ground their kind allows.`);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Structure ground — does the overlay belong to the structures standing on it?

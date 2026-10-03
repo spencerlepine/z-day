@@ -33,8 +33,15 @@ DEFAULTS = {
         "sheet_name": "16x16-{anim}-sheet",
         "columns": 4,
         "directions": ["down", "right", "up"],
+        "eight_directions": False,   # true: also render down_right and up_right (see README)
     },
 }
+
+# A diagonal view is between two cardinal ones; per-direction animation data that doesn't name
+# the diagonal is derived from these two (vertical first: it supplies the frame count).
+DIAGONALS = {"down_right": ("down", "right"), "up_right": ("up", "right")}
+# How side-on a view is, for expressions: `side_on` = 1 right, 0.5 diagonal, 0 down/up.
+SIDE_ON = {"right": 1.0, "down_right": 0.5, "up_right": 0.5}
 
 CHANNELS = ("pitch", "yaw", "roll", "tx", "ty", "tz", "scale", "swell")
 CH = {c: i for i, c in enumerate(CHANNELS)}
@@ -213,7 +220,12 @@ class Animation:
         self.loop = bool(spec.get("loop", True))
         fr = spec.get("frames", 4)
         dirs = model.out["directions"]
-        self.frames = {d: int(fr[d] if isinstance(fr, dict) else fr) for d in dirs}
+
+        def count(d):
+            if not isinstance(fr, dict):
+                return int(fr)
+            return int(fr[d] if d in fr else fr[DIAGONALS[d][0]])
+        self.frames = {d: count(d) for d in dirs}
         self.vars = [(k, _compile(v, f"{name}.vars.{k}")) for k, v in (spec.get("vars") or {}).items()]
         self.pivots = {}
         for bname, piv in (spec.get("pivots") or {}).items():
@@ -239,15 +251,21 @@ class Animation:
     def pose(self, model, direction, f):
         n = self.frames[direction]
         env = dict(EXPR_ENV)
-        env.update(f=float(f), n=float(n), t=f / max(n, 1), dir=direction, fps=self.fps)
+        env.update(f=float(f), n=float(n), t=f / max(n, 1), dir=direction, fps=self.fps,
+                   side_on=SIDE_ON.get(direction, 0.0))
         for k, code in self.vars:
             env[k] = _eval(code, env)
         P = np.tile(REST, (len(model.bones), 1))
         for bi, ci, sign, code in self.channels:
             if isinstance(code, dict):
-                if direction not in code:
-                    continue
-                code = code[direction]
+                if direction in code:
+                    P[bi, ci] = _eval(code[direction], env) * sign
+                elif direction in DIAGONALS:
+                    # the mean of its two neighbours; a neighbour left out of the map is at rest
+                    vals = [_eval(code[c], env) * sign if c in code else REST[ci] for c in DIAGONALS[direction]]
+                    if any(c in code for c in DIAGONALS[direction]):
+                        P[bi, ci] = sum(vals) / 2
+                continue
             P[bi, ci] = _eval(code, env) * sign
         return P
 
@@ -265,6 +283,9 @@ class Model:
         self.cam = cfg["camera"]
         self.rnd = cfg["render"]
         self.out = cfg["output"]
+        if self.out.get("eight_directions"):
+            self.out["directions"] = list(self.out["directions"]) + [
+                d for d in DIAGONALS if d not in self.out["directions"]]
         self._load_palette(raw)
         self._load_rig(raw)
         self.anims = {k: Animation(k, v, self) for k, v in (raw.get("animations") or {}).items()}

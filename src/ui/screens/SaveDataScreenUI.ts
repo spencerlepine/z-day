@@ -121,17 +121,19 @@ export class SaveDataScreenUI implements Screen {
       : '';
 
     this.overlay.innerHTML = `
-      <div class="load-content">
-        <h2 class="ui-heading">Save Data</h2>
-        ${feedbackLine}
+      <section class="load-content ui-window">
+        <header class="ui-window__header"><h2 class="ui-window__title">Save Data</h2></header>
+        <div class="ui-window__body">
         <span class="load-save-info">Last save: ${saveInfo}</span>
+        ${feedbackLine}
         <div class="ui-menu">
           ${newGameBtn}
           ${exportBtn}
           ${menuEntryHtml({ label: 'Import', data: { action: 'import' } })}
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
         </div>
-      </div>
+        </div>
+      </section>
     `;
 
     this.overlay.querySelectorAll('.ui-btn').forEach((btn) => {
@@ -175,17 +177,16 @@ export class SaveDataScreenUI implements Screen {
         color: var(--ui-text);
       }
       .load-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--ui-space-xl);
-        width: 100%;
-        max-width: ${uiPx(640)};
+        width: min(92vw, ${uiPx(400)});
         /* Fits the 500u-tall phone budget; scrolls internally rather than overflowing. */
         max-height: calc(100vh - ${uiPx(16)});
+      }
+      .load-content .ui-window__body {
         overflow-y: auto;
-        padding: var(--ui-space-lg);
-        box-sizing: border-box;
+      }
+      .load-content .ui-menu {
+        max-width: none;
+        margin-top: var(--ui-space-sm);
       }
       .load-save-info {
         font-size: var(--ui-font-body);
@@ -196,8 +197,6 @@ export class SaveDataScreenUI implements Screen {
       .load-feedback {
         font-size: var(--ui-font-body);
         letter-spacing: 0.08em;
-        max-width: ${uiPx(480)};
-        text-align: center;
         word-break: break-all;
       }
       .load-feedback--ok { color: var(--ui-confirm-text); }

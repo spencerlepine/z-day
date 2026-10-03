@@ -74,13 +74,15 @@ export class PauseScreenUI implements Screen {
   private render() {
     this.overlay.innerHTML = `
       <div class="pause-content">
-        <div class="pause-box ui-panel--solid">
-          <h2 class="section-title">Paused</h2>
+        <section class="pause-box ui-window">
+          <header class="ui-window__header"><h2 class="ui-window__title">Paused</h2></header>
+          <div class="ui-window__body">
           ${menuEntryHtml({ label: 'Resume', data: { action: PauseAction.RESUME }, variant: ButtonVariant.CONFIRM })}
           ${menuEntryHtml({ label: 'How to Play', data: { action: PauseAction.GUIDE } })}
           ${menuEntryHtml({ label: 'Settings', data: { action: PauseAction.SETTINGS } })}
           ${menuEntryHtml({ label: 'Quit', data: { action: PauseAction.QUIT }, variant: ButtonVariant.DANGER })}
-        </div>
+          </div>
+        </section>
       </div>
     `;
 
@@ -112,22 +114,10 @@ export class PauseScreenUI implements Screen {
         align-items: center;
         gap: var(--ui-space-xl);
       }
+      /* The shared menu-stack width plus the body's padding and the window chrome, so the
+         buttons read the same width as on the title. */
       .pause-box {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--ui-space-sm);
-        padding: var(--ui-space-md) var(--ui-space-lg);
-        /* The shared menu-stack width plus this panel's padding, so the buttons read the
-           same width as on the title. */
-        width: min(90vw, calc(var(--ui-size-menu-width) + 2 * var(--ui-space-lg)));
-        box-sizing: border-box;
-      }
-      /* Centered over the stack it heads, and tighter than the default section title —
-         this is a small overlay panel, not a full console section. */
-      .pause-box .section-title {
-        padding: ${uiPx(2)} 0 var(--ui-space-sm);
-        text-align: center;
+        width: min(90vw, calc(var(--ui-size-menu-width) + 2 * var(--ui-space-lg) + ${uiPx(12)}));
       }
     `;
     document.head.appendChild(style);

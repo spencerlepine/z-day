@@ -416,6 +416,54 @@ const Region = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Biome object vocabulary — what `CONFIG.biome.objects` is written in. See "Biome objects" below.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** What the ground under an object's footprint is — the one thing that decides what may stand there. */
+const Footing = {
+  /** Plain grass, or a full tile of forest floor: no overlay piece at all, not even a dirt or water edge. */
+  FULL_GRASS: 'full_grass',
+  /** The dirt sheet's CENTER tile: dirt on every side, no ragged edge. */
+  FULL_DIRT: 'full_dirt',
+  /** Gravel, water, sand, any edge piece — nothing stands here. */
+  NONE: 'none',
+};
+
+/**
+ * The part an object plays in the biome. Each role is its own placement pass on its own grid
+ * (`CONFIG.biome.objects.grids`), run in this order — earlier roles win a contested cell.
+ */
+const ObjectRole = {
+  /** A 2×2-footprint cluster of four trees: the bulk of a forest, tiled band behind band. */
+  CLUSTER: 'cluster',
+  /** A single live tree: a forest's edges and the gaps between clusters, sparse in the open. */
+  TREE: 'tree',
+  /** A dead tree or a stump — a standalone feature, never in a cluster. */
+  DEAD: 'dead',
+  /** Bushes, rocks and logs — open-ground scatter. */
+  SCATTER: 'scatter',
+};
+
+/** The family an object belongs to: a tree species, or a kind of scatter. Region specs weight these. */
+const Flora = {
+  FIR: 'fir',
+  HEMLOCK: 'hemlock',
+  OAK: 'oak',
+  PRUNUS: 'prunus',
+  STUMP: 'stump',
+  BUSH: 'bush',
+  ROCK: 'rock',
+  LOG: 'log',
+};
+
+/** A tree's size class (the sheet names' `small|medium|large`). Fixed cells per class, every species. */
+const TreeSize = {
+  SMALL: 'small',
+  MEDIUM: 'medium',
+  LARGE: 'large',
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // CONFIG — tweak these to control generation
 // ─────────────────────────────────────────────────────────────────────────────
 const CONFIG = {
@@ -540,25 +588,79 @@ const CONFIG = {
 
     // A forest is a blob: a disc whose edge is pushed in and out by noise, `edgeNoise` of its radius
     // either way, which makes it concave as often as convex. One is centred on each `anchors` region
-    // (jittered), plus `extra` anywhere in the world.
-    //
-    // Objects sit at most one per 3×4 tile block (`OBJECT_BLOCK`), at a hashed spot that always
-    // leaves a free tile between two, and only on the ground their kind allows (`BiomeObject`): a
-    // live tree on a FULL grass tile inside a forest, at `treeChance`; a dead trunk on a FULL dirt
-    // tile, at `deadTrunkChance` — higher inside a forest than out. Never on gravel, water or an edge.
+    // (jittered), plus `extra` anywhere in the world. What grows in it is `objects` below.
     forests: {
       anchors: [Region.FOREST],
       extra: 2,
       radius: { min: 35, max: 70 },
       edgeNoise: 0.6,
       noiseFrequency: 0.045,
-      treeChance: 0.55,
-      deadTrunkChance: { forest: 0.4, elsewhere: 0.08 },
       // A forest's ground, on `ground-underlay` like a desert's sand: the whole blob, under the water
       // and the dirt and gravel too. A full tile of it holds a tree exactly as full grass does. Null
       // leaves forests on grass. A desert wins where the two overlap, and sand keeps a grass gap
       // from it, since two materials on one layer cannot touch.
       floor: Material.FOREST_FLOOR,
+    },
+
+    // The biome's objects — trees, stumps, bushes, rocks, logs — on the `objects` layer. All of it is
+    // data: the catalogue is read from the sheet JSONs, these rules sort it, and `flora` says what
+    // grows where. Adding art is a sheet in `sheets` (plus a `kinds` rule if its names are new);
+    // changing a region's look is an edit to `flora`. See "Biome objects" in the biome section.
+    objects: {
+      // Object sheets in `tiles/objects/static/` the catalogue is built from (their `name`s, which
+      // are also the `tilesets` entries a chunk lists when it places one of their objects).
+      sheets: ['trees', 'prunus-trees', 'oak-trees', 'hemlock-trees', 'fir-trees', 'shrubs', 'boulders', 'logs'],
+
+      // How each object NAME in those sheets is classified: the first rule whose `match` fits wins,
+      // and a name no rule fits throws. `family` and `size` come from the named groups unless the
+      // rule fixes them. `footings` is the ground every footprint cell must have.
+      kinds: [
+        { match: /^(?<family>[a-z]+)-tree-cluster-(?<size>small|medium|large)-variation-\d+$/, role: ObjectRole.CLUSTER, footings: [Footing.FULL_GRASS] },
+        { match: /^(?<family>[a-z]+)-tree-(?<size>small|medium|large)-variation-\d+$/, role: ObjectRole.TREE, footings: [Footing.FULL_GRASS] },
+        { match: /^(?<family>[a-z]+)-tree-(?<size>small|medium|large)-dead$/, role: ObjectRole.DEAD, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^(?:dead_trunk(?:_small)?|prunus-stump-small)$/, family: Flora.STUMP, size: TreeSize.SMALL, role: ObjectRole.DEAD, footings: [Footing.FULL_DIRT] },
+        { match: /^(?<family>bush)-low-small$/, size: TreeSize.SMALL, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS] },
+        { match: /^(?<family>rock)-(?<size>[a-z0-9-]+)-variation-\d+$/, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^(?<family>log)-(?<size>horizontal|vertical|small)-variation-\d+$/, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+      ],
+
+      // One placement grid per role. The world is cut into rows of `bands` (heights, repeating) and
+      // each row into blocks `w` wide; `stagger` shifts every other row one tile, brick-fashion. A
+      // block holds at most one object, its foot hashed among the block's `spot.cols` left columns
+      // and `spot.rows` bottom rows, and the object must fit inside the block less `gutter` tiles on
+      // its right and top — so two objects of one role never touch, and with `gutter: 0` they tile.
+      // `exactHeight` takes only objects as tall as their band; `forestInset` requires a forest
+      // round the object's footprint that many tiles deep (so clusters stop short of a forest's edge
+      // and the singles take it); `clearance` keeps that many tiles round the object free of every
+      // other object. Inside a chunk's wall ring a candidate is also thinned to `interiorDensity`.
+      grids: {
+        [ObjectRole.CLUSTER]: { w: 2, bands: [4, 5, 3, 4, 5, 4, 3, 5], stagger: true, spot: { cols: 1, rows: 1 }, gutter: 0, exactHeight: true, forestInset: 1, clearance: 0, interiorDensity: 0.45 },
+        [ObjectRole.TREE]: { w: 3, bands: [5], stagger: false, spot: { cols: 2, rows: 2 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 0, interiorDensity: 1 },
+        [ObjectRole.DEAD]: { w: 5, bands: [6], stagger: true, spot: { cols: 3, rows: 2 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 1, interiorDensity: 1 },
+        [ObjectRole.SCATTER]: { w: 4, bands: [4], stagger: true, spot: { cols: 3, rows: 3 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 1, interiorDensity: 1 },
+      },
+
+      // What grows in each region (a tile's region is its nearest chunk's), per role: the chance a
+      // block gets one, `forest` where its foot is inside a forest blob and `open` elsewhere, and
+      // `families` weights (`sizes` weights too, for trees; uniform when absent). A role a region
+      // leaves out never appears there. Variations are chosen so no two neighbouring blocks repeat.
+      flora: {
+        [Region.FOREST]: {
+          [ObjectRole.CLUSTER]: { forest: 0.94, open: 0, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1 } },
+          [ObjectRole.TREE]: { forest: 0.85, open: 0.07, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1 }, sizes: { [TreeSize.SMALL]: 2, [TreeSize.MEDIUM]: 3, [TreeSize.LARGE]: 2 } },
+          [ObjectRole.DEAD]: { forest: 0.12, open: 0.05, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1, [Flora.STUMP]: 2 } },
+          [ObjectRole.SCATTER]: { forest: 0.3, open: 0.14, families: { [Flora.BUSH]: 3, [Flora.ROCK]: 2, [Flora.LOG]: 1 } },
+        },
+        [Region.DOWNTOWN]: {
+          [ObjectRole.TREE]: { forest: 0.5, open: 0.06, families: { [Flora.PRUNUS]: 1, [Flora.OAK]: 1 }, sizes: { [TreeSize.SMALL]: 3, [TreeSize.MEDIUM]: 2, [TreeSize.LARGE]: 1 } },
+          [ObjectRole.DEAD]: { forest: 0.05, open: 0.03, families: { [Flora.PRUNUS]: 1, [Flora.OAK]: 1, [Flora.STUMP]: 2 } },
+          [ObjectRole.SCATTER]: { forest: 0.2, open: 0.08, families: { [Flora.BUSH]: 2, [Flora.ROCK]: 3 } },
+        },
+        [Region.SWAMP]: {
+          [ObjectRole.DEAD]: { forest: 0.6, open: 0.3, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1, [Flora.OAK]: 1, [Flora.PRUNUS]: 1, [Flora.STUMP]: 2 } },
+          [ObjectRole.SCATTER]: { forest: 0.35, open: 0.2, families: { [Flora.LOG]: 4, [Flora.BUSH]: 2, [Flora.ROCK]: 1 } },
+        },
+      },
     },
 
     // Sand — the one material on `ground-underlay`, BENEATH the overlay, so dirt, gravel and water
@@ -1010,13 +1112,12 @@ const CONFIG = {
 //
 // VEHICLES / MILITARY PROPS — the multi-tile object sheets in
 //    world/objects/*.json (humvee, tank, helicopter, shipping
-//    container, sandbag wall, lmtv). Their loader and placement pass are
-//    retained below as `loadObjectSheets` / `placeVehicles`, both uncalled. They
-//    are self-describing sheets with their own firstgids (5001-5081), so they
-//    need no tilesets.json entry — only a name in the map's `tilesets` array and
-//    a call from generateRoom. Solid tiles go on STRUCTURES; walk-behind tiles
-//    also go on STRUCTURES (the engine reparents them to the overhead
-//    container); everything else on GROUND_DECOR.
+//    container, sandbag wall, lmtv). Their placement pass is retained below as
+//    the commented-out `placeVehicles`. They would be self-describing sheets with
+//    their own firstgids, so they need no tilesets.json entry — only a name in the
+//    map's `tilesets` array and a call from generateRoom. Read their objects the
+//    way the biome does (`loadObjectCatalogue`): every cell carries its own
+//    collider and depth, so there is no walk-behind row to special-case.
 //
 // (The map border is no longer deferred: the ring is drawn with real nine-slice wall
 // pieces, one tile thick, picked per cell by `resolveWallGids`.)
@@ -1033,45 +1134,6 @@ function createRng(seed) {
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
-}
-
-/**
- * DEFERRED (see the note above) — loads multi-tile object definitions from the
- * object sheet JSONs. Uncalled in this pass; kept so vehicles can be revived.
- */
-function loadObjectSheets() {
-  const defs = [];
-  const sheetNames = [];
-  const objectsRoot = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects');
-  const dirs = [join(objectsRoot, 'static'), join(objectsRoot, 'interactable')];
-
-  for (const dir of dirs) {
-    let files;
-    try { files = readdirSync(dir).filter(f => f.endsWith('.json')); }
-    catch { continue; }
-    for (const file of files) {
-      const sheetData = JSON.parse(readFileSync(join(dir, file), 'utf-8'));
-      if (!sheetData.objects) continue;
-      if (sheetData.name && !sheetNames.includes(sheetData.name)) sheetNames.push(sheetData.name);
-      for (const [name, obj] of Object.entries(sheetData.objects)) {
-        // Mirrors objectSheetToTileset() in TilesetSystem.ts: on a multi-row object
-        // the top row is walk-behind (drawn above entities and NOT solid), so the
-        // player can step behind the object's far side. Explicit per-tile
-        // `walkBehind` wins.
-        const isMultiRow = obj.size.y > 1;
-        const tiles = Object.entries(obj.tiles).map(([key, t]) => {
-          const parts = key.split('-');
-          const col = parseInt(parts[parts.length - 2]);
-          const row = parseInt(parts[parts.length - 1]);
-          const walkBehind = t.walkBehind ?? (isMultiRow && row === 0);
-          return { gid: t.gid, col, row, solid: t.solid && !walkBehind, walkBehind };
-        });
-        defs.push({ name, width: obj.size.x, height: obj.size.y, tiles });
-      }
-    }
-  }
-
-  return { defs, sheetNames };
 }
 
 const rngSeed = CONFIG.seed ?? Math.floor(Math.random() * 0xFFFFFFFF);
@@ -1492,35 +1554,229 @@ function findConnections(placedRooms) {
 // exactly the slice of a lake that the world map draws around it, with no seam to reconcile.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The tiles of `tiles/objects/static/trees.json`. A live tree is CANOPY directly above TRUNK. */
-const TREE = { CANOPY: 4301, TRUNK: 4302, DEAD_TRUNK: 4303 };
+// ── Biome objects ─────────────────────────────────────────────────────────────
+//
+// Every tree, stump, bush, rock and log comes from the object sheets in `tiles/objects/static/`,
+// read at start-up into OBJECT_CATALOGUE — no gid is written down here. An object is a w×h rectangle
+// of cells, one gid each, all on the single `objects` layer, so two objects can never share a cell
+// and an object is placed whole or not at all. Its FOOTPRINT is the cells its collider covers (a
+// tree's trunk foot, a cluster's bottom 2×2, a log's whole length); every other cell is crown,
+// which the player walks under — each cell carries the foot's box in its own coordinates, so a
+// crown sorts and collides at its trunk with nothing added here. An object's FOOT is the
+// bottom-left footprint cell, and its cells are offsets (`dx`, `dy`) from it.
+//
+// Placement is one pass per `ObjectRole` over that role's grid (`CONFIG.biome.objects.grids`): a
+// block's candidate — whether there is one, where its foot is, which object — is hashed from the
+// block and judged on world-tile facts only (region, forest, the caller's footing), so a chunk and
+// the world-map gaps draw the same candidates (`biomeObjectCandidates`). Each caller then keeps a
+// candidate only if its whole rectangle is free on the ground it has; earlier roles win.
 
-/** What the ground at an object's foot is — the one thing that decides what may stand there. */
-const Footing = {
-  /** Plain grass, or a full tile of forest floor: no overlay piece at all, not even a dirt or water edge. */
-  FULL_GRASS: 'full_grass',
-  /** The dirt sheet's CENTER tile: dirt on every side, no ragged edge. */
-  FULL_DIRT: 'full_dirt',
-  /** Gravel, water, any edge piece — nothing grows here. */
-  NONE: 'none',
-};
+/** Pixel size of a map cell — object sheets are cut at the same size. */
+const CELL_PX = 16;
+const OBJECT_SHEET_DIR = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static');
+
+/** Whether a tile's `solid` (true, a box, or a list of boxes) blocks part of its OWN cell. */
+function solidCoversCell(solid) {
+  if (solid === true) return true;
+  if (!solid) return false;
+  return [solid].flat().some((b) => b.x < CELL_PX && b.x + b.width > 0 && b.y < CELL_PX && b.y + b.height > 0);
+}
 
 /**
- * The biome's object kinds. `cells` are the gids an object occupies as `dy` rows from its foot (0
- * is the foot, -1 the cell above), and `footing` is the only ground it may stand on.
+ * Reads every object of the `CONFIG.biome.objects.sheets` sheets and classifies it by `kinds`.
+ * Each entry: `name`, `sheet`, `role`, `family`, `size`, `footings`, `w`/`h` in cells, and `cells` —
+ * `{ dx, dy, gid, blocks }` from the foot, `blocks` true on footprint cells. Throws on a name no
+ * kind matches, an unknown family, a hole in an object's rectangle, or an object with no footprint,
+ * so new art can't be half-wired.
  */
-const BiomeObject = {
-  TREE: { name: 'tree', footing: Footing.FULL_GRASS, cells: [{ dy: -1, gid: TREE.CANOPY }, { dy: 0, gid: TREE.TRUNK }] },
-  DEAD_TRUNK: { name: 'dead trunk', footing: Footing.FULL_DIRT, cells: [{ dy: 0, gid: TREE.DEAD_TRUNK }] },
-};
+export function loadObjectCatalogue() {
+  const { sheets, kinds } = CONFIG.biome.objects;
+  const families = new Set(Object.values(Flora));
+  const catalogue = [];
+  for (const sheetName of sheets) {
+    const sheet = JSON.parse(readFileSync(join(OBJECT_SHEET_DIR, `${sheetName}.json`), 'utf-8'));
+    if (sheet.name !== sheetName) throw new Error(`${sheetName}.json is named "${sheet.name}" — the tilesets entry must match the file`);
+    for (const [name, object] of Object.entries(sheet.objects)) {
+      const kind = kinds.find((k) => k.match.test(name));
+      if (!kind) throw new Error(`${sheetName}: no CONFIG.biome.objects.kinds rule matches object "${name}"`);
+      const groups = name.match(kind.match).groups ?? {};
+      const family = kind.family ?? groups.family;
+      if (!families.has(family)) throw new Error(`${sheetName}: "${name}" is family "${family}", not a Flora value`);
+      const raw = Object.values(object.tiles).map((t) => ({
+        cx: t.position.x / sheet.tileWidth - object.position.x,
+        cy: t.position.y / sheet.tileHeight - object.position.y,
+        gid: t.gid,
+        blocks: solidCoversCell(t.solid),
+      }));
+      const { x: w, y: h } = object.size;
+      const seen = new Set(raw.map((c) => c.cy * w + c.cx));
+      if (raw.length !== w * h || seen.size !== w * h || raw.some((c) => c.cx < 0 || c.cy < 0 || c.cx >= w || c.cy >= h)) {
+        throw new Error(`${sheetName}: "${name}" does not fill its ${w}x${h} cells exactly once`);
+      }
+      const footprint = raw.filter((c) => c.blocks);
+      if (footprint.length === 0) throw new Error(`${sheetName}: "${name}" has no cell its collider covers`);
+      const footY = Math.max(...footprint.map((c) => c.cy));
+      const footX = Math.min(...footprint.filter((c) => c.cy === footY).map((c) => c.cx));
+      const cells = raw.map((c) => ({ dx: c.cx - footX, dy: c.cy - footY, gid: c.gid, blocks: c.blocks }));
+      catalogue.push({
+        name, sheet: sheetName, role: kind.role, family, size: kind.size ?? groups.size ?? null,
+        footings: kind.footings, w, h, cells,
+        minDx: -footX, maxDx: w - 1 - footX, minDy: -footY, maxDy: h - 1 - footY,
+      });
+    }
+  }
+  return catalogue;
+}
+
+/** Every biome object, from the sheets. Also read by `verify-maps.mjs`, which checks maps against it. */
+export const OBJECT_CATALOGUE = loadObjectCatalogue();
+const OBJECTS_BY_ROLE = Object.fromEntries(Object.values(ObjectRole).map((role) => [role, OBJECT_CATALOGUE.filter((o) => o.role === role)]));
+/** Tallest object in the catalogue, in cells — how far below an area a foot can still reach into it. */
+const MAX_OBJECT_H = Math.max(...OBJECT_CATALOGUE.map((o) => o.h));
+/** Widest, likewise for feet left of an area. */
+const MAX_OBJECT_W = Math.max(...OBJECT_CATALOGUE.map((o) => o.w));
+
+/** Each role's grid with its band cycle's prefix sums, so a band's rows are a lookup. */
+const OBJECT_GRIDS = Object.fromEntries(Object.values(ObjectRole).map((role, n) => {
+  const grid = CONFIG.biome.objects.grids[role];
+  const starts = [0];
+  for (const h of grid.bands) starts.push(starts[starts.length - 1] + h);
+  // A salt per role, so two grids' rolls are independent.
+  return [role, { ...grid, starts, period: starts[grid.bands.length], salt: 16 + n * 8 }];
+}));
+
+/** Band `index` of `grid`: its top tile row and height. Bands repeat `grid.bands` down the world. */
+function gridBand(grid, index) {
+  const n = grid.bands.length;
+  const cycle = Math.floor(index / n);
+  const j = index - cycle * n;
+  return { top: cycle * grid.period + grid.starts[j], h: grid.bands[j] };
+}
+
+/** The index of `grid`'s band holding tile row `y`. */
+function gridBandAt(grid, y) {
+  const cycle = Math.floor(y / grid.period);
+  const r = y - cycle * grid.period;
+  let j = 0;
+  while (grid.starts[j + 1] <= r) j++;
+  return cycle * grid.bands.length + j;
+}
+
+/** A key of `weights` (an object of key → weight) among `keys`, by `roll` in [0, 1); null if none weigh. */
+function weightedKey(weights, keys, roll) {
+  const total = keys.reduce((sum, k) => sum + (weights[k] ?? 0), 0);
+  if (total <= 0) return null;
+  let left = roll * total;
+  for (const k of keys) {
+    left -= weights[k] ?? 0;
+    if (left < 0) return k;
+  }
+  return keys[keys.length - 1];
+}
+
+/** The region whose chunk centre is nearest world tile (x, y) — whose `flora` grows there. */
+function regionAt(biome, x, y) {
+  let best = null;
+  let bestD = Infinity;
+  for (const seed of biome.regionSeeds) {
+    const d = (seed.x - x - 0.5) ** 2 + (seed.y - y - 0.5) ** 2;
+    if (d < bestD) { bestD = d; best = seed.region; }
+  }
+  return best;
+}
+
+function inAnyForest(biome, x, y) {
+  return biome.forests.some((f) => isForest(f, x, y));
+}
 
 /**
- * Objects are placed at most one per block of this many tiles, at a hashed column and row inside
- * it. The foot lands in the block's columns 0–1 and rows 2–3 (a tree's canopy one row up), so column
- * 2 and row 0 are never an object's: any two keep a free tile between them in every direction,
- * diagonals included. That ring is what keeps a forest walkable — see `placeBiomeObjects`.
+ * The candidate object of block `bx` in band `band` of `role`'s grid, or null: `{ role, object,
+ * x, y }` with (x, y) the foot's world tile. Pure in the block and `footingAt(x, y)` — the caller's
+ * ground, since only it knows what its tiles hold — so the same block gives the same answer to
+ * every caller that sees the same ground. Footing is checked here (it narrows which objects can
+ * stand at the spot); everything about OTHER objects is the caller's.
+ *
+ * The variation index is `(bx + 2·(band & 1)) mod n`: it steps by one along a band, and by two
+ * between neighbouring bands — which, with every other band staggered a tile, differs from both
+ * blocks a staggered band overlaps. So for n ≥ 3 no block repeats its four neighbours' variation.
  */
-const OBJECT_BLOCK = { w: 3, h: 4 };
+function blockCandidate(biome, role, bx, band, footingAt) {
+  const grid = OBJECT_GRIDS[role];
+  const { top, h } = gridBand(grid, band);
+  const left = bx * grid.w + (grid.stagger && (band & 1) ? 1 : 0);
+  const salt = biome.treeSalt + grid.salt;
+  const x = left + Math.floor(cellHash(bx, band, salt + 1) * grid.spot.cols);
+  const y = top + h - 1 - Math.floor(cellHash(bx, band, salt + 2) * grid.spot.rows);
+  const spec = CONFIG.biome.objects.flora[regionAt(biome, x, y)]?.[role];
+  if (!spec) return null;
+  const forest = inAnyForest(biome, x, y);
+  if (cellHash(bx, band, salt) >= (forest ? spec.forest : spec.open)) return null;
+
+  const pool = OBJECTS_BY_ROLE[role].filter((o) => (spec.families[o.family] ?? 0) > 0
+    && (!grid.exactHeight || o.h === h)
+    && x + o.minDx >= left && x + o.maxDx <= left + grid.w - 1 - grid.gutter
+    && y + o.minDy >= top + grid.gutter && y + o.maxDy <= top + h - 1
+    && o.cells.every((c) => !c.blocks || o.footings.includes(footingAt(x + c.dx, y + c.dy))));
+  if (pool.length === 0) return null;
+
+  const family = weightedKey(spec.families, [...new Set(pool.map((o) => o.family))], cellHash(bx, band, salt + 3));
+  const ofFamily = pool.filter((o) => o.family === family);
+  const sizes = [...new Set(ofFamily.map((o) => o.size))];
+  const size = spec.sizes
+    ? weightedKey(spec.sizes, sizes, cellHash(bx, band, salt + 4))
+    : sizes[Math.floor(cellHash(bx, band, salt + 4) * sizes.length)];
+  if (size === null) return null;
+  const variants = ofFamily.filter((o) => o.size === size);
+  const n = variants.length;
+  const object = variants[(((bx + 2 * (band & 1)) % n) + n) % n];
+
+  if (grid.forestInset > 0) {
+    const fp = object.cells.filter((c) => c.blocks);
+    const d = grid.forestInset;
+    for (let ty = y + Math.min(object.minDy, ...fp.map((c) => c.dy)) - d; ty <= y + object.maxDy + d; ty++) {
+      for (let tx = x + Math.min(...fp.map((c) => c.dx)) - d; tx <= x + Math.max(...fp.map((c) => c.dx)) + d; tx++) {
+        if (!inAnyForest(biome, tx, ty)) return null;
+      }
+    }
+  }
+  return { role, object, x, y };
+}
+
+/**
+ * Every biome candidate that could put a cell in the world-tile rectangle [minX, maxX]×[minY, maxY],
+ * role by role in `ObjectRole` order and row-major within a role — the order callers must keep them
+ * in, so that where two candidates contest a cell the same one wins everywhere.
+ */
+function* biomeObjectCandidates(biome, minX, minY, maxX, maxY, footingAt) {
+  for (const role of Object.values(ObjectRole)) {
+    const grid = OBJECT_GRIDS[role];
+    const lastBand = gridBandAt(grid, maxY + MAX_OBJECT_H - 1);
+    for (let band = gridBandAt(grid, minY); band <= lastBand; band++) {
+      const lastBx = Math.floor(maxX / grid.w);
+      for (let bx = Math.floor((minX - MAX_OBJECT_W) / grid.w) - 1; bx <= lastBx; bx++) {
+        const candidate = blockCandidate(biome, role, bx, band, footingAt);
+        if (candidate) yield candidate;
+      }
+    }
+  }
+}
+
+/**
+ * Whether no cell within `clearance` tiles of `candidate`'s rectangle (its own cells excepted) is
+ * `taken` — the role's `clearance`, which keeps a standalone object standalone.
+ */
+function clearOfOthers(candidate, taken) {
+  const d = OBJECT_GRIDS[candidate.role].clearance;
+  if (d <= 0) return true;
+  const { object: o, x, y } = candidate;
+  for (let ty = y + o.minDy - d; ty <= y + o.maxDy + d; ty++) {
+    for (let tx = x + o.minDx - d; tx <= x + o.maxDx + d; tx++) {
+      const own = tx >= x + o.minDx && tx <= x + o.maxDx && ty >= y + o.minDy && ty <= y + o.maxDy;
+      if (!own && taken(tx, ty)) return false;
+    }
+  }
+  return true;
+}
 
 /** A fixed pseudo-random value in [0, 1) for an integer tile and salt — `rng()` with no state. */
 function cellHash(x, y, salt) {
@@ -1618,7 +1874,10 @@ function planBiome(placedRooms) {
   }
   for (let n = 0; n < desertCfg.extra; n++) addDesert(anywhere());
 
-  return { bounds, lakes, rivers, forests, deserts, treeSalt };
+  // Not drawn from `rng()`: which region's flora grows on a tile is its nearest chunk's (`regionAt`).
+  const regionSeeds = placedRooms.map((r) => ({ x: r.centerX, y: r.centerY, region: r.region }));
+
+  return { bounds, lakes, rivers, forests, deserts, treeSalt, regionSeeds };
 }
 
 function isLakeWater(lake, x, y) {
@@ -2046,34 +2305,6 @@ function gapUnderlayAt(biome, x, y) {
   });
 }
 
-/** Whether world tile (x, y) is its block's one hashed object spot — a foot, if anything is there. */
-function isObjectSpot(biome, x, y) {
-  const bx = Math.floor(x / OBJECT_BLOCK.w);
-  const by = Math.floor(y / OBJECT_BLOCK.h);
-  return x === bx * OBJECT_BLOCK.w + (cellHash(bx, by, biome.treeSalt + 1) < 0.5 ? 0 : 1)
-    && y === by * OBJECT_BLOCK.h + (cellHash(bx, by, biome.treeSalt + 2) < 0.5 ? 2 : 3);
-}
-
-/**
- * The biome object whose foot is at world tile (x, y), given the ground there, or null. The spot
- * and the rolls are hashed from the tile, so they never change; `footing` is the caller's, because
- * only the caller knows its ground — a chunk reads its own finished overlay, the world-map gaps
- * read `gapFooting`. So the same spot may hold a tree in one and nothing in the other, and each is
- * right for what it draws.
- */
-function biomeObjectAt(biome, x, y, footing) {
-  if (footing === Footing.NONE || !isObjectSpot(biome, x, y)) return null;
-  const bx = Math.floor(x / OBJECT_BLOCK.w);
-  const by = Math.floor(y / OBJECT_BLOCK.h);
-  const { treeChance, deadTrunkChance } = CONFIG.biome.forests;
-  const inForest = biome.forests.some((f) => isForest(f, x, y));
-  if (footing === Footing.FULL_GRASS) {
-    return inForest && cellHash(bx, by, biome.treeSalt) < treeChance ? BiomeObject.TREE : null;
-  }
-  const chance = inForest ? deadTrunkChance.forest : deadTrunkChance.elsewhere;
-  return cellHash(bx, by, biome.treeSalt + 3) < chance ? BiomeObject.DEAD_TRUNK : null;
-}
-
 /** The ground of the world-map gaps at (x, y), as `biomeCellAt` paints it. */
 function gapFooting(biome, x, y) {
   const groundAt = (gx, gy) => gapGroundAt(biome, gx, gy);
@@ -2123,27 +2354,35 @@ function isBiomeWater(biome, x, y) {
 }
 
 /**
- * Everything the biome puts on one world tile of the gaps. `water` is a feature every chunk takes
- * wherever it falls; `patch` is the outside ground's dirt or gravel, which a chunk takes only in its
- * grass margin — inside the ring it paints its own; `object` is the gid of whatever biome object
- * covers the tile, judged on the gaps' own ground (a chunk re-judges its own — `placeBiomeObjects`).
+ * Everything the biome puts on one world tile of the gaps' ground. `water` is a feature every chunk
+ * takes wherever it falls; `patch` is the outside ground's dirt or gravel, which a chunk takes only
+ * in its grass margin — inside the ring it paints its own. Objects are not per tile — an object is a
+ * rectangle that must be free as a whole — so they come from `biomeObjectCandidates`: here via
+ * `gapObjects`, in a chunk via `placeBiomeObjects`.
  */
 function biomeCellAt(biome, x, y) {
   const ground = gapGroundAt(biome, x, y);
   const water = ground === Material.WATER;
-  const patch = water ? null : ground;
-  let object = 0;
-  for (const kind of Object.values(BiomeObject)) {
-    for (const { dy, gid } of kind.cells) {
-      // The object covering (x, y) with this cell has its foot `dy` rows below it.
-      const footY = y - dy;
-      if (!isObjectSpot(biome, x, footY)) continue;
-      if (biomeObjectAt(biome, x, footY, gapFooting(biome, x, footY)) !== kind) continue;
-      if (kind.cells.some((c) => isBiomeWater(biome, x, footY + c.dy))) continue;
-      object = gid;
-    }
+  return { water, patch: water ? null : ground };
+}
+
+/**
+ * The biome's objects over the world-tile rectangle `width`×`height` at (`minX`, `minY`), judged on
+ * the gaps' own ground (`gapFooting`) — what the world map shows between the chunks. A candidate is
+ * kept when its whole rectangle is inside, free, dry, and clear of others by its role's `clearance`.
+ * Returns the gid layer.
+ */
+function gapObjects(biome, minX, minY, width, height) {
+  const objects = createLayer(width, height, 0);
+  const taken = (x, y) => inBounds(x - minX, y - minY, width, height) && objects[idx(x - minX, y - minY, width)] !== 0;
+  const footing = (x, y) => gapFooting(biome, x, y);
+  for (const candidate of biomeObjectCandidates(biome, minX, minY, minX + width - 1, minY + height - 1, footing)) {
+    const cells = candidate.object.cells.map((c) => ({ x: candidate.x + c.dx, y: candidate.y + c.dy, gid: c.gid }));
+    if (!cells.every((c) => inBounds(c.x - minX, c.y - minY, width, height) && !taken(c.x, c.y) && !isBiomeWater(biome, c.x, c.y))) continue;
+    if (!clearOfOthers(candidate, taken)) continue;
+    for (const c of cells) objects[idx(c.x - minX, c.y - minY, width)] = c.gid;
   }
-  return { water, patch, object };
+  return objects;
 }
 
 /**
@@ -2159,7 +2398,7 @@ export function biomeTerrain(biome) {
   const base = createLayer(width, height, GRASS_CENTER_GID);
   const underlay = createLayer(width, height, 0);
   const overlay = createLayer(width, height, 0);
-  const objects = createLayer(width, height, 0);
+  const objects = gapObjects(biome, minX, minY, width, height);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const cell = biomeCellAt(biome, minX + x, minY + y);
@@ -2168,7 +2407,6 @@ export function biomeTerrain(biome) {
       if (under) underlay[i] = gidFor(under, Tile.CENTER);
       if (cell.water) overlay[i] = gidFor(Material.WATER, Tile.CENTER);
       else if (cell.patch) overlay[i] = gidFor(cell.patch, Tile.CENTER);
-      objects[i] = cell.object;
     }
   }
   return {
@@ -4740,8 +4978,8 @@ function planDoorApron(plan, width, height, doorX, doorY) {
 /**
  * DEFERRED (see the note above) — places multi-tile vehicle / military props from
  * the object sheets. Uncalled in this pass; no V2 art for these yet. Revive by
- * calling loadObjectSheets(), passing its `defs` here, and adding its
- * `sheetNames` to the map's `tilesets` array.
+ * loading their objects (see `loadObjectCatalogue`), passing them here, and adding
+ * their sheet names to the map's `tilesets` array.
  *
  * function placeVehicles(structureLayer, decorLayer, width, height, occupancy, interior, defs) {
  *   if (defs.length === 0) return;
@@ -5848,9 +6086,9 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
     keepClear.push(it);
     if (it.destination) keepClear.push({ x: it.x, y: it.y + 2 });
   }
-  const placedObjects = placeBiomeObjects(biome, roomConfig, { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
+  const biomeObjects = placeBiomeObjects(biome, roomConfig, { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
     occupancy, interior, keepClear);
-  console.log(`  ${mapId}: biome objects — ${Object.entries(placedObjects).map(([kind, n]) => `${n} ${kind}`).join(', ')}`);
+  console.log(`  ${mapId}: biome objects — ${Object.entries(biomeObjects.placed).map(([kind, n]) => `${n} ${kind}`).join(', ') || 'none'}`);
 
   // Texture, LAST: every pass above reads a full tile as the plain CENTER gid, and none of them
   // needs to know variants exist. A salt per layer, so the grass under a dirt patch does not vary
@@ -5889,7 +6127,8 @@ function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget
       // sheets, so they carry their own per-tile collision and overhead flags.
       'walls',
       'building-and-door',
-      'trees',
+      // The biome object sheets this chunk actually placed from — a chunk loads only what it lists.
+      ...CONFIG.biome.objects.sheets.filter((sheet) => biomeObjects.sheets.has(sheet)),
     ],
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
@@ -5940,67 +6179,93 @@ function applyCenterVariants(layer, width, height, globalX, globalY, salt) {
 }
 
 /**
- * Takes the biome's objects (`biomeObjectAt`) that fall in this chunk, onto `objects`, and returns
- * how many of each kind it kept. Footing is read from this chunk's FINISHED ground — no overlay over
- * grass or a full forest-floor tile counts as full grass, the dirt CENTER tile is full dirt, anything else (gravel, water, every edge piece) holds
- * nothing — so an object only ever stands on ground its kind allows. A candidate that can't be
- * placed is dropped rather than moved.
+ * Takes the biome's objects (`biomeObjectCandidates`) that fall in this chunk, onto `objects`, and
+ * returns `{ placed, sheets }`: how many of each family and role it kept, and the sheets they came
+ * from (the chunk lists those in `tilesets`). Footing is read from this chunk's FINISHED ground — no
+ * overlay over grass or a full forest-floor tile counts as full grass, the dirt CENTER tile is full
+ * dirt, anything else (gravel, water, sand, every edge piece) holds nothing — and every footprint
+ * cell of an object must have a footing its kind allows. Every cell, crown included, must be on the
+ * ground fill, off water and walls, and free of other objects. A candidate that can't be placed is
+ * dropped rather than moved.
  *
- * - **Inside the ring** an object must keep a full ring of open floor around all its cells — no
- *   wall, water, other object or anything placed — and stay 3 tiles from everything in `keepClear`
- *   (spawn, boss, interactables, each door's approach). Removing an obstacle-free 1-wide block from
- *   open floor can't disconnect it, and the free ring is also 16px of clearance either side of a
- *   6px foot for a 12px-wide player. So no forest can strand a door or a crate, however dense.
- * - **Outside it**, in the grass margin, an object is scenery the player only sees past the wall:
- *   it just needs ground under its cells and nothing else there.
+ * - **Inside the ring** (any cell on the interior) an object is thinned to its role's
+ *   `interiorDensity`, none of its cells may cover anything already placed or come within 2 tiles of
+ *   `keepClear` (spawn, boss, interactables, each door's approach), and its FOOTPRINT must keep a full
+ *   ring of walkable interior floor — no wall, water, other object's footprint or anything placed;
+ *   another object's crown is fine, the player walks under it. Removing an obstacle-free rectangle
+ *   from open floor can't disconnect it, and the ring is 16px of clearance beside a foot box for a
+ *   12px-wide player — so however dense the forest, it can't strand a door, a crate, the spawn or a
+ *   boss. This is why clusters inside the ring come out as groves with alleys, not walls.
+ * - **Outside it**, in the grass margin, an object is scenery the player only sees past the wall: it
+ *   just needs its ground and its role's `clearance`.
  */
 function placeBiomeObjects(biome, roomConfig, layers, occupancy, interior, keepClear) {
   const { width, height, globalX, globalY } = roomConfig;
   const { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer } = layers;
   const fullDirt = gidFor(Material.DIRT, Tile.CENTER);
   const fullForestFloor = gidFor(Material.FOREST_FLOOR, Tile.CENTER);
-  const isOpen = (x, y) => {
+  // What was here before any object — the ring test's "anything placed".
+  const placedBefore = occupancy.slice();
+  const footprint = new Uint8Array(width * height);
+  const onGround = (x, y) => {
     if (!inBounds(x, y, width, height)) return false;
     const i = idx(x, y, width);
-    return baseLayer[i] !== 0 && structureLayer[i] === 0 && objectLayer[i] === 0 && !isWaterGid(overlayLayer[i]);
+    return baseLayer[i] !== 0 && structureLayer[i] === 0 && !isWaterGid(overlayLayer[i]);
   };
-  const footingAt = (i) => {
+  const walkable = (x, y) => onGround(x, y) && interior.mask[idx(x, y, width)] === 1
+    && !placedBefore[idx(x, y, width)] && !footprint[idx(x, y, width)];
+  const footingAt = (wx, wy) => {
+    const x = wx - globalX;
+    const y = wy - globalY;
+    if (!inBounds(x, y, width, height)) return Footing.NONE;
+    const i = idx(x, y, width);
     if (baseLayer[i] === 0) return Footing.NONE;
     if (overlayLayer[i] !== 0) return overlayLayer[i] === fullDirt ? Footing.FULL_DIRT : Footing.NONE;
     return underlayLayer[i] === 0 || underlayLayer[i] === fullForestFloor ? Footing.FULL_GRASS : Footing.NONE;
   };
+  const taken = (wx, wy) => inBounds(wx - globalX, wy - globalY, width, height) && objectLayer[idx(wx - globalX, wy - globalY, width)] !== 0;
   const nearKept = (x, y) => keepClear.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) <= 2);
 
-  const placed = Object.fromEntries(Object.values(BiomeObject).map((kind) => [kind.name, 0]));
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const kind = biomeObjectAt(biome, globalX + x, globalY + y, footingAt(idx(x, y, width)));
-      if (!kind) continue;
-      const topDy = Math.min(...kind.cells.map((c) => c.dy));
-      if (y + topDy < 0) continue;
-      const cells = kind.cells.map(({ dy, gid }) => ({ i: idx(x, y + dy, width), y: y + dy, gid }));
+  const placed = {};
+  const sheets = new Set();
+  for (const candidate of biomeObjectCandidates(biome, globalX, globalY, globalX + width - 1, globalY + height - 1, footingAt)) {
+    const { object, role } = candidate;
+    const fx = candidate.x - globalX;
+    const fy = candidate.y - globalY;
+    const cells = object.cells.map((c) => ({ x: fx + c.dx, y: fy + c.dy, gid: c.gid, blocks: c.blocks }));
+    if (!cells.every((c) => onGround(c.x, c.y) && objectLayer[idx(c.x, c.y, width)] === 0)) continue;
+    if (!clearOfOthers(candidate, taken)) continue;
 
-      if (cells.some((c) => interior.mask[c.i])) {
-        let clear = cells.every((c) => !nearKept(x, c.y));
-        for (let ry = y + topDy - 1; clear && ry <= y + 1; ry++) {
-          for (let rx = x - 1; clear && rx <= x + 1; rx++) {
-            clear = isOpen(rx, ry) && interior.mask[idx(rx, ry, width)] === 1 && !occupancy[idx(rx, ry, width)];
-          }
+    if (cells.some((c) => interior.mask[idx(c.x, c.y, width)])) {
+      if (cellHash(candidate.x, candidate.y, biome.treeSalt + OBJECT_GRIDS[role].salt + 5) >= OBJECT_GRIDS[role].interiorDensity) continue;
+      if (cells.some((c) => placedBefore[idx(c.x, c.y, width)] || nearKept(c.x, c.y))) continue;
+      const feet = cells.filter((c) => c.blocks);
+      const minX = Math.min(...feet.map((c) => c.x));
+      const maxX = Math.max(...feet.map((c) => c.x));
+      const minY = Math.min(...feet.map((c) => c.y));
+      const maxY = Math.max(...feet.map((c) => c.y));
+      let ringClear = true;
+      for (let ry = minY - 1; ringClear && ry <= maxY + 1; ry++) {
+        for (let rx = minX - 1; ringClear && rx <= maxX + 1; rx++) {
+          if (rx >= minX && rx <= maxX && ry >= minY && ry <= maxY) continue;
+          ringClear = walkable(rx, ry);
         }
-        if (!clear) continue;
-      } else if (!cells.every((c) => isOpen(x, c.y))) {
-        continue;
       }
-
-      for (const c of cells) {
-        objectLayer[c.i] = c.gid;
-        decorLayer[c.i] = 0;
-        occupancy[c.i] = true;
-      }
-      placed[kind.name]++;
+      if (!ringClear) continue;
     }
+
+    for (const c of cells) {
+      const i = idx(c.x, c.y, width);
+      objectLayer[i] = c.gid;
+      decorLayer[i] = 0;
+      occupancy[i] = true;
+      if (c.blocks) footprint[i] = 1;
+    }
+    const key = `${object.family} ${role}`;
+    placed[key] = (placed[key] ?? 0) + 1;
+    sheets.add(object.sheet);
   }
-  return placed;
+  return { placed, sheets };
 }
 
 /**
@@ -6049,7 +6314,7 @@ function placeBoss(mapId, roomIdx, spawnX, spawnY, isValidSpawn) {
 // module to check the output against the same world layout, and must not regenerate the maps.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export { CONFIG };
+export { CONFIG, Footing };
 
 function main() {
   console.log(`Using seed: ${rngSeed}`);

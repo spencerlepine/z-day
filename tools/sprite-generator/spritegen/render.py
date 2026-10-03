@@ -1,7 +1,10 @@
 """Orthographic 3/4 top-down camera, ray marching, cel shading and pixelisation."""
 import numpy as np
 
-FACING = {"right": 0.0, "up": 90.0, "left": 180.0, "down": -90.0}
+FACING = {"right": 0.0, "up": 90.0, "left": 180.0, "down": -90.0,
+          # diagonals (output.eight_directions). Like `left`, the game mirrors the right-hand
+          # pair to get down_left / up_left, so only these two are ever rendered.
+          "down_right": -45.0, "up_right": 45.0, "down_left": -135.0, "up_left": 135.0}
 
 
 def camera_basis(elev_deg):

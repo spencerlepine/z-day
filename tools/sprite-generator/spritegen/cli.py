@@ -81,6 +81,8 @@ def main(argv=None):
     b.add_argument("--anims", help="comma list, default all")
     b.add_argument("--workers", type=int)
     b.add_argument("--no-preview", action="store_true")
+    b.add_argument("--dirs", help="comma list: render only these directions, keep the rest from the "
+                                  "sheets on disk (e.g. down_right,up_right after enabling eight_directions)")
 
     p = sub.add_parser("preview", help="rest pose, 3D model and turntable")
     p.add_argument("model")
@@ -104,7 +106,8 @@ def main(argv=None):
 
     args = ap.parse_args(argv)
     if args.cmd == "build":
-        build(args.model, args.anims.split(",") if args.anims else None, args.workers, not args.no_preview)
+        build(args.model, args.anims.split(",") if args.anims else None, args.workers, not args.no_preview,
+              dirs=args.dirs.split(",") if args.dirs else None)
     elif args.cmd == "preview":
         cmd_preview(args)
     elif args.cmd == "strip":

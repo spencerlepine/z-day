@@ -1,34 +1,39 @@
 ## Ideas
 
-- [IN PROGRESS] Player sprite
-- [IN PROGRESS] Build tree sprites
-- Object: dead logs (horizontal, vertical, 1x1 logs)
-- UI improvement: render white shader 1px highlight around dog sprite when it is tameable, like the chest highlight when in rage
-- Map Feature: add height illusions to world map rooms, add 1 layer tall "walls" throughout map, with "stairs" to pass through to get to next level
-- Map improvement: more trees and real forest borders, or building/fence borders, more natural than the current walls!
-- Feature: /home/ec2-user/workplace/z-day/.dev/MOUNTABLE-WEAPON-FEATURE.md
-- Improve build mode:
+-> Map Improvement: /home/ec2-user/workplace/z-day/MAP-IMPROVEMENT.md
+-> Map Feature: height illusion
+  -> add height illusions to world map rooms, add 1 layer tall "walls" throughout map, with "stairs" to pass through to get to next level
+-> Feature: mountable weapon
+  -> /home/ec2-user/workplace/z-day/.dev/MOUNTABLE-WEAPON-FEATURE.md
+-> Improve build mode:
   - make it much easier to place/pick up placeables..
   - rotate place-able items (Q/E keys)
-- Feature: Journal UI page, Achievements/Stats/Tasks? Rewards? Days alive
-- Feature: Sleeping bag, beds in houses (sleep to be daytime..) (heals you to re-up health !!)
-- Ground tile: puddle tiles, splash sound when walking in them
-- Weapon: Rocket Launcher, implemenet the projectile/shooting part
-- Weapon: Flamethrower, implemenet the projectile/shooting part with flame VFX
+-> Feature: Journal UI page, Achievements/Stats/Tasks? Rewards? Days alive
+-> Feature: Sleeping bag, beds in houses (sleep to be daytime..) (heals you to re-up health !!)
+-> Ground tile: puddle tiles, splash sound when walking in them
+- Weapon: Rocket Launcher, implement the projectile/shooting part
+- Weapon: Flamethrower, implement the projectile/shooting part with flame VFX
 - Weapon: flare gun, implement projectile shot logic, have zombies chase a flare??
 - Weapon: Fire extinguisher can spray, slows down zombies. need to create particle VFX
+- Swamp water tile (re-use the water, adjust colors)
 - Enemy: Swamp zombie, doesn't move, just popups up and throw posion balls (or brains)
 - Weapon: Tear gas (cloud of gas), poision effect de-buff
 - UI Improvement: add VFX (combat, movement, dash, smashes, breaking items)
 - UI Improvement: VFX: steam, smoke, tear gas, smoldering fire - static world object animation?
 - Big Feature: repairing items with material (radar/radio), like minor crafting?
+  -> repair generators, doors, machines, to unlock new parts of the map!
 - Feature: in-game weapon sprite (with small animations like flash vfx)
 - Feature: in-game armor sprite, rendered on top of current player sprite
 - Spawn logic
   -> need to adjust the spawn rates per room? Indoor small rooms should not have many zombies spawn in small space. And it shouldn't calculate TOTAL mob count for an entire room globally, since large rooms can spawn them really far from player, and player can wander without many zombies. We need a simple system that spawns them in good locations for decent gameplay, and it's also slightly based on difficulty rating of a room. Maybe spawn rates don't vary as much, but difficulty determines the *type* of mobs that spawn, harder zone = stronger mobs.
-- Loot tables / Item progression - balancing the in-world items, so we can stay alive but still need to scavange.
-- Feature: light gas/propane with lighter+matches
-- Feature: place det wire and light with match?
+- Loot
+  -> fianlize the Loot tables
+  -> Item progression - balancing the in-world items, so we can stay alive but still need to scavange.
+- Feature: farms??
+- Feature: dungeon/nested buildings
+  -> enter the ground level building floor OR a sewer hatch/ladder
+  -> rope/ladder/stair UP or DOWN a floor
+  -> multiple floors on the same level, and possibly nested layers DOWNWARDS
 
 ## Game Content
 

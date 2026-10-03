@@ -107,12 +107,12 @@ import { showWarningPopup } from '../components/Popups';
 import { PLAYER_STANDING_PORTRAIT } from '../components/PlayerPortrait';
 import { UILayer } from '../Layers';
 import {
+  bevelCss,
+  FRAME_GRAIN_FULL,
   injectSharedUIStyles,
   keycapHtml,
   KeycapPlacement,
-  pixelCorners,
-  UI_BG_TILE,
-  UI_BG_TILE_PROPS,
+  UI_GRAIN,
   UI_THEME,
   uiPx,
   uiPxValue,
@@ -160,11 +160,17 @@ enum CursorRegion {
 /** The backpack icon on the inventory tab's chip — the same frame the key-hint corner draws. */
 const INVENTORY_TAB_ICON_FRAME = 'key-hint-backpack';
 
+/** The open-book icon on the journal tab's chip. */
+const JOURNAL_TAB_ICON_SRC = '/sprites/hud/32x32-book-icon.png';
+
+/** The magnifying-glass icon on the monsterdex tab's chip. */
+const MONSTERDEX_TAB_ICON_SRC = '/sprites/hud/32x32-search-icon.png';
+
 /**
  * The tab strip, in cursor order left to right. Adding a tab here widens the strip and
  * extends the Q/E walk — the tab widths are derived from this length, not hardcoded. The icon
- * is markup rather than a path because not every tab has an image for one. It is built on render rather than
- * at module load, because an atlas frame resolves only once `spriteAtlas.load()` has run.
+ * is markup rather than a path because tabs mix atlas frames and standalone images. It is built
+ * on render rather than at module load, because an atlas frame resolves only once `spriteAtlas.load()` has run.
  */
 const TABS: readonly {
   tab: InventoryTab;
@@ -189,16 +195,13 @@ const TABS: readonly {
   {
     tab: InventoryTab.JOURNAL,
     label: 'Journal',
-    // TODO-HUMAN-ADD-ART: no chip icon yet, so it takes its label's initial. The strip sizes
-    // itself from the markup, so real art is a one-field edit.
-    icon: () => '<div class="inv-tab__icon inv-tab__icon--glyph">J</div>',
+    icon: () => `<img class="inv-tab__icon" src="${resolveAssetPath(JOURNAL_TAB_ICON_SRC)}" alt="" />`,
     unlockedBy: ItemId.JOURNAL,
   },
   {
     tab: InventoryTab.MONSTERDEX,
     label: 'Monsterdex',
-    // TODO-HUMAN-ADD-ART: the same initial-glyph stand-in the journal chip uses.
-    icon: () => '<div class="inv-tab__icon inv-tab__icon--glyph">M</div>',
+    icon: () => `<img class="inv-tab__icon" src="${resolveAssetPath(MONSTERDEX_TAB_ICON_SRC)}" alt="" />`,
   },
 ];
 
@@ -1416,7 +1419,7 @@ export class InventoryOverlay {
         ? `<div class="inv-dex-skull">${spriteIconHtml(DEX_BOSS_ICON_FRAME)}</div>`
         : '';
       return `
-        <div class="ui-panel--nested inv-dex-card">
+        <div class="ui-inset inv-dex-card">
           <div class="inv-dex-portrait">${portrait}</div>
           <div class="inv-dex-text">
             <div class="ui-panel-title">${def.name}</div>
@@ -1781,13 +1784,19 @@ export class InventoryOverlay {
            left edge, and the two rows are different widths. */
         align-items: flex-start;
         gap: ${uiPx(SECTION_GAP_U)};
-        padding: ${uiPx(SECTION_GAP_U)};
-        background: var(--ui-panel) ${UI_BG_TILE};${UI_BG_TILE_PROPS}
-        border: var(--ui-line-2) solid var(--ui-border-dark);
-        box-shadow:
-          inset 0 0 0 var(--ui-line) var(--ui-border),
-          inset 0 var(--ui-line) 0 var(--ui-border-light);
+        /* The old 2-line border, folded into the padding so every frame keeps its outer size —
+           the short frame's margin-bottom still counts it. The bevel paints inside it. */
+        padding: calc(${uiPx(SECTION_GAP_U)} + var(--ui-line-2));
+        --bevel-outline: var(--ui-border-dark);
+        --bevel-frame-top: var(--ui-button-frame-light);
+        --bevel-frame: var(--ui-button-frame);
+        --bevel-recess: var(--ui-button-recess);
+        --bevel-face: var(--ui-panel);
+        --bevel-frame-w: calc(var(--ui-line) * 3);
+        --bevel-light-stop: ${uiPx(10)};
       }
+      /* Not chamfered: the tab strip sits flush on the frame's top-left corner. */
+${bevelCss('.inv-frame', 0, { frame: FRAME_GRAIN_FULL, tiled: true })}
       /*
        * The inventory tab's two frames: the grid box, then the gear box below it. Two surfaces
        * rather than one is what keeps "what I am carrying" and "what I have on" from reading as
@@ -1947,11 +1956,12 @@ export class InventoryOverlay {
         text-transform: uppercase;
         white-space: nowrap;
         color: var(--ui-text-muted);
-        background: var(--ui-panel-dark);
+        background: ${UI_GRAIN}, var(--ui-panel-dark);
         border: var(--ui-line-2) solid var(--ui-border-dark);
         /* No bottom border: the chip sits flush on the frame's top border, which supplies it. */
         border-bottom: none;
-        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
+        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-button-frame);
+        image-rendering: pixelated;
         user-select: none;
       }
       .inv-tab__icon {
@@ -1970,17 +1980,6 @@ export class InventoryOverlay {
         align-self: center;
         margin: 0 ${uiPx(4)};
       }
-      /*
-       * Stand-in for a chip with no art yet: the label's initial, sized and dimmed exactly like a
-       * real icon so the strip's metrics don't shift when the art lands. TODO-HUMAN-ADD-ART.
-       */
-      .inv-tab__icon--glyph {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: var(--ui-font-caption);
-        line-height: 1;
-      }
       /* The placeholder page behind a gated tab — see renderStubTab. */
       .inv-stub {
         margin: auto;
@@ -1988,11 +1987,11 @@ export class InventoryOverlay {
       }
       /* The active tab lifts out of the strip like a browser tab: lit fill and accent text. */
       .inv-tab.active {
-        color: var(--ui-text-accent-light);
-        background: var(--ui-panel);
+        color: var(--ui-button-text-hover);
+        background: ${UI_GRAIN}, var(--ui-button-hover);
         box-shadow:
-          inset 0 0 0 var(--ui-line) var(--ui-border),
-          inset 0 var(--ui-line-2) 0 var(--ui-border-light);
+          inset 0 0 0 var(--ui-line-2) var(--ui-button-frame),
+          inset 0 calc(var(--ui-line) * 3) 0 var(--ui-button-frame-light);
       }
       /*
        * The grid recess, its cells, the cursor frame over one, and the .dimmed treatment now live
@@ -2026,7 +2025,6 @@ export class InventoryOverlay {
         display: flex;
         align-items: center;
         gap: ${uiPx(10)};
-        clip-path: ${pixelCorners(3)};
       }
       /* Always drawn, art or not, so a card with no profile pic yet still lines up with the rest. */
       .inv-dex-portrait {
@@ -2034,8 +2032,8 @@ export class InventoryOverlay {
         width: ${uiPx(DEX_PORTRAIT_U)};
         height: ${uiPx(DEX_PORTRAIT_U)};
         background: var(--ui-inventory-recess);
-        border: var(--ui-line-2) solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
+        border: var(--ui-line-2) solid var(--ui-button-recess);
+        box-shadow: 0 0 0 var(--ui-line) var(--ui-border);
       }
       .inv-dex-portrait img {
         display: block;

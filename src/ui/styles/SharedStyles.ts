@@ -29,6 +29,8 @@ export const UI_THEME = {
   panel: '#272820',
   panelDark: '#1a201a',
   panelLight: '#303129',
+  /** The lit top of a window's header strip, which fades down to `panelLight`. */
+  windowHeaderLight: '#3a3b31',
 
   /**
    * The "you are here" corner brackets. Light enough to read as a marker at a glance, but
@@ -54,11 +56,18 @@ export const UI_THEME = {
   textAccentLight: '#dbdabd',
 
   // ═══ Buttons ═══
-  buttonBg: '#292b23',
-  buttonBgInner: '#3f4131',
-  buttonHover: '#484a3d',
-  buttonHoverInner: '#535748',
-  buttonBorder: '#626656',
+  /** The face. Hover warms it to olive rather than just lightening it. */
+  buttonBg: '#2a2b24',
+  buttonHover: '#3c4233',
+  /** The raised frame between the outline and the recess; `Light` is its lit top edge. */
+  buttonFrame: '#575949',
+  buttonFrameLight: '#737562',
+  buttonFrameHover: '#80846d',
+  /** The dark line sinking the face into the frame. */
+  buttonRecess: '#12140e',
+  buttonText: '#e6e1bf',
+  /** Amber, not green — hover is "brighter and warmer", never a semantic colour. */
+  buttonTextHover: '#dcc57a',
 
   // ═══ Positive / confirm ═══
   green: '#8f9c7d',
@@ -68,6 +77,10 @@ export const UI_THEME = {
   confirmBgHover: '#334337',
   confirmBorderDark: '#0c110b',
   confirmBorder: '#6e8766',
+  /** A confirm button's frame at rest — tinted, but dim enough that the cursor's lit frame reads. */
+  confirmFrame: '#3f4c3b',
+  confirmFrameLight: '#53634d',
+  confirmTextRest: '#8a9e80',
   confirmText: '#a9c79b',
 
   // ═══ Warning / danger ═══
@@ -78,6 +91,10 @@ export const UI_THEME = {
   dangerBgHover: '#4a3832',
   dangerBorderDark: '#0c0e08',
   dangerBorder: '#734b48',
+  /** A danger button's frame at rest — see `confirmFrame`. */
+  dangerFrame: '#4a3532',
+  dangerFrameLight: '#5d403c',
+  dangerTextRest: '#977061',
   dangerText: '#b57d61',
   dangerTextHover: '#c08a73',
 
@@ -466,6 +483,119 @@ function mapFrameCss(size: MapFrameSize, chamfer: number, studs: string): string
     }`;
 }
 
+/** `#rrggbb` → the three 0–1 channels an SVG colour matrix takes. */
+function hexChannels(hex: string): string {
+  return [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
+}
+
+/**
+ * A tiling speckle of `color`, generated as an SVG `feTurbulence` data URI so no texture is
+ * shipped. The noise's red channel drives alpha through `alpha = gain·R + bias`: a steep gain
+ * with a negative bias keeps only the noise's peaks, so the result is sparse blotches rather
+ * than an even haze. `freq` sets blotch size; `seed` keeps stacked layers from lining up.
+ * Drawn at 1 SVG px per `--ui-line`, so a speck is always a whole screen pixel.
+ */
+function grain(color: string, freq: number, gain: number, bias: number, seed: number): string {
+  const rgb = hexChannels(color).split(' ');
+  const matrix = `0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} ${gain} 0 0 0 ${bias}`;
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${GRAIN_PX}' height='${GRAIN_PX}'>` +
+    `<filter id='g' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='2' seed='${seed}' stitchTiles='stitch'/>` +
+    `<feColorMatrix values='${matrix}'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>`;
+  const size = `calc(var(--ui-line) * ${GRAIN_PX})`;
+  return `url("data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E')}") 0 0 / ${size} ${size} repeat`;
+}
+
+/** The grain tile's side in SVG px — large enough that the repeat doesn't read. */
+const GRAIN_PX = 96;
+
+/**
+ * The worn-metal textures a bevel can wear — dark pitting plus a few lighter scuffs, so a surface
+ * isn't one flat colour. Each is a list of background layers; `bevelCss` takes one per layer.
+ * FULL is for big chrome (window and inventory frames); LIGHT for controls, where the label must
+ * stay the loudest thing on the face.
+ */
+export const FRAME_GRAIN_FULL = [
+  grain(UI_THEME.borderDark, 0.06, 1.5, -0.72, 3),
+  grain(UI_THEME.borderDark, 0.7, 2.6, -1.5, 11),
+  grain(UI_THEME.cornerMark, 0.55, 2.4, -1.55, 7),
+];
+const FRAME_GRAIN_LIGHT = [
+  grain(UI_THEME.borderDark, 0.06, 1.0, -0.52, 3),
+  grain(UI_THEME.borderDark, 0.7, 1.8, -1.2, 11),
+  grain(UI_THEME.cornerMark, 0.55, 1.6, -1.15, 7),
+];
+const FACE_GRAIN_LIGHT = [
+  grain(UI_THEME.borderDark, 0.8, 1.2, -0.78, 13),
+  grain(UI_THEME.cornerMark, 0.6, 1.0, -0.74, 17),
+];
+
+/** The light face grain as one background value, for chrome that isn't a bevel (tab chips). */
+export const UI_GRAIN = FACE_GRAIN_LIGHT.join(', ');
+
+/** What a bevel's frame and face wear — see {@link bevelCss}. */
+export interface BevelTexture {
+  /** Grain over the frame. Default none. */
+  frame?: string[];
+  /** Grain over the face. Default none. */
+  face?: string[];
+  /** Lays the grid tile over the face, for panel-sized surfaces that keep the backdrop's look. */
+  tiled?: boolean;
+}
+
+/**
+ * The layered bevel shared by `.ui-btn`, `.ui-window` and `.ui-inset` — three nested chamfered layers, the
+ * same trick as `.ui-map-frame`, because clip-path cuts a border off at the corner and leaves
+ * the 45° edge bare. Outside in:
+ *   1. the element itself: a 1-line dark outline (`--bevel-outline`);
+ *   2. `::before` — the raised frame, lit along the top (`--bevel-frame-top` → `--bevel-frame`,
+ *      fading by `--bevel-light-stop`);
+ *   3. `::after` — a dark recess (`--bevel-recess`, `--bevel-recess-w` thick) as its padding box
+ *      around the face (`--bevel-face`) as its content box.
+ * `texture` picks the grain each wears (see FRAME_GRAIN_FULL etc.) and whether the face is tiled.
+ * Both pseudos sit at z-index -1 inside the element's own stacking context, so content paints
+ * above them. The host sets the vars; `chamfer` is the outer bite in UI units.
+ */
+export function bevelCss(sel: string, chamfer: number, texture: BevelTexture = {}): string {
+  const frameLayers = (texture.frame ?? []).map((l) => `${l}, `).join('');
+  const faceLayers = [
+    ...(texture.tiled ? [`${UI_BG_TILE} 0 0 / ${TILE_PX}px ${TILE_PX}px`] : []),
+    ...(texture.face ?? []),
+    'linear-gradient(var(--bevel-face), var(--bevel-face))',
+  ];
+  return `
+    ${sel} {
+      position: relative;
+      isolation: isolate;
+      background: var(--bevel-outline);
+      /* A square bevel skips the host clip, so children may hang past its edge (the inventory's
+         capacity badge); the pseudos are still clipped to their own layers. */
+      ${chamfer ? `clip-path: ${pixelCorners(chamfer)};` : ''}
+    }
+    ${sel}::before,
+    ${sel}::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+    ${sel}::before {
+      inset: var(--ui-line);
+      clip-path: ${pixelCorners(Math.max(0, chamfer - 0.5))};
+      background: ${frameLayers}linear-gradient(180deg, var(--bevel-frame-top), var(--bevel-frame) var(--bevel-light-stop, 45%));
+    }
+    ${sel}::after {
+      inset: calc(var(--ui-line) + var(--bevel-frame-w));
+      padding: var(--bevel-recess-w, var(--ui-line-2));
+      box-sizing: border-box;
+      clip-path: ${pixelCorners(chamfer ? Math.max(1.5, chamfer - 2) : 0)};
+      background: ${faceLayers.join(', ')}, var(--bevel-recess);
+      background-clip: ${'content-box, '.repeat(faceLayers.length)}padding-box;
+      background-origin: content-box;
+      image-rendering: pixelated;
+    }`;
+}
+
 /** A flat, hard-edged rectangle as a background layer — the building block of ticks and rivets. */
 function solid(color: string, x: string, y: string, w: number, h: number): string {
   return `linear-gradient(${color}, ${color}) ${x} ${y} / ${w}px ${h}px no-repeat`;
@@ -623,6 +753,7 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
  *   Deliberately *not* a floating card: structure comes from its borders, and sections are
  *   meant to read as connected panels of one machine.
  * - `.ui-panel` — tiled-texture background container (full-screen backdrop for a screen).
+ * - `.ui-window` + `__header` / `__title` / `__body` — a framed console panel; a menu screen's box.
  * - `.ui-panel--solid` / `--inner` — solid containers with layered borders.
  * - `.ui-panel--nested` + `.ui-panel-title` / `.ui-panel-content` — the darker, more
  *   strongly bordered box used *inside* a section (objective, legend, item specs, help).
@@ -630,8 +761,9 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
  * - `.ui-help-box` — small informational rectangle (navigation help).
  *
  * ### Controls
- * - `.ui-btn` — the one button. Dark 2px outer border, 1px lit inner border, olive fill,
- *   chamfered corners, uppercase warm text. Hover is *brighter*, never glowing.
+ * - `.ui-btn` — the one button. Dark outline, raised taupe frame lit along the top, dark
+ *   recess, charcoal face; chamfered corners, uppercase cream text. Hover warms the face to
+ *   olive and the label to amber — *brighter*, never glowing.
  * - `.ui-btn--confirm` / `--danger` — semantic variants (muted green / muted red). There
  *   is no "secondary": every back/cancel is a retreat, so it takes `--danger`. Reach for
  *   these through `ButtonVariant`, not by writing the class name.
@@ -653,7 +785,8 @@ export function menuEntryHtml(opts: MenuEntryOptions): string {
  * - `.ui-corner-marks` — the four pixel brackets that mark the *cursor* (as opposed to
  *   hover). Add the class to a positioned host and reveal it from that host's own
  *   selected-state rule; tune placement with `--corner-inset` / `--corner-arm`.
- * - `.ui-settings-row` — label + controls sharing the button chrome.
+ * - `.ui-inset` — the quiet bevel for list rows and cards.
+ * - `.ui-settings-row` — an inset strip: label, then `__controls` in a recessed well.
  * - `.ui-meter` + `.ui-meter__fill` — recessed track with a status-colored fill (health,
  *   armor durability). Set `--value` as a percentage.
  * - `.ui-buff--debuff` / `--flash` — the same cell for a damage-over-time affliction: always
@@ -784,14 +917,20 @@ ${themeVariablesCss()}
     .pixel-corners--small { clip-path: ${pixelCorners(3)}; }
     .pixel-corners--large { clip-path: ${pixelCorners(7)}; }
 
-    /* ═══ Button (one visual language, three semantic variants, two sizes) ═══ */
+    /* ═══ Button (one visual language, three semantic variants, two sizes) ═══
+       Drawn by bevelCss(); variants and states only swap its --bevel-* vars. */
     .ui-btn {
+      --bevel-outline: var(--ui-border-dark);
+      --bevel-frame-top: var(--ui-button-frame-light);
+      --bevel-frame: var(--ui-button-frame);
+      --bevel-recess: var(--ui-button-recess);
+      --bevel-face: var(--ui-button-bg);
+      --bevel-frame-w: calc(var(--ui-line) * 4);
       /* Every metric is a UI-scale token, so one rule covers phone → 4K on every screen. */
       min-height: var(--ui-size-button);
       padding: var(--ui-space-sm) var(--ui-space-xl);
-      background: var(--ui-button-bg);
-      color: var(--ui-text);
-      border: var(--ui-line-2) solid var(--ui-border-dark);
+      color: var(--ui-button-text);
+      border: 0;
       font-family: var(--font-game);
       font-size: var(--ui-font-body);
       letter-spacing: 0.02em;
@@ -803,22 +942,16 @@ ${themeVariablesCss()}
       /* Backstop for buttons stretched by a parent outside .ui-menu. */
       max-width: min(90vw, ${uiPx(320)});
       cursor: pointer;
-      clip-path: ${pixelCorners(5)};
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-border),
-        inset 0 var(--ui-line) 0 var(--ui-border-highlight);
-      transition: background-color 80ms linear, border-color 80ms linear, color 80ms linear;
+      transition: color 80ms linear;
     }
-    /* Hover and the keyboard cursor are the same state: brighter and slightly warmer.
-       Not neon — there is deliberately no glow or outline here, which also means the
-       chamfer can't clip a highlight that sits outside the shape. */
+${bevelCss('.ui-btn', 4, { frame: FRAME_GRAIN_LIGHT, face: FACE_GRAIN_LIGHT })}
+    /* Hover and the keyboard cursor are the same state: the face warms to olive and the label
+       to amber. Not neon — there is deliberately no glow or outline here. */
     .ui-btn:hover,
     .ui-btn--active {
-      background: var(--ui-button-hover);
-      color: var(--ui-text-accent-light);
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-button-hover-inner),
-        inset 0 var(--ui-line) 0 var(--ui-border-highlight);
+      --bevel-face: var(--ui-button-hover);
+      --bevel-frame-top: var(--ui-button-frame-hover);
+      color: var(--ui-button-text-hover);
     }
     /*
      * A physical key press, kept to a single pixel of travel.
@@ -826,75 +959,76 @@ ${themeVariablesCss()}
      * :active only ever covers the *mouse*, and this game is driven from the keyboard — so
      * MenuNavigation applies .ui-btn--pressed for a few frames on the confirm key and both
      * states share one rule. Instantaneous by design (no transition on transform), which is
-     * also why it needs no prefers-reduced-motion guard.
+     * also why it needs no prefers-reduced-motion guard. The frame loses its top light, so
+     * the button reads as pushed in.
      */
     .ui-btn:active,
     .ui-btn--pressed {
       transform: translateY(var(--ui-line));
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-border),
-        inset 0 var(--ui-line) 0 var(--ui-border-dark);
+      --bevel-frame-top: var(--bevel-frame);
     }
     .ui-btn:focus-visible {
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-text-accent),
-        inset 0 var(--ui-line) 0 var(--ui-text-accent);
+      outline: none;
+      --bevel-frame-top: var(--ui-text-accent);
+      --bevel-frame: var(--ui-text-accent);
     }
 
-    /* ═══ Confirm (positive — muted green) ═══ */
+    /* ═══ Confirm (positive — muted green) ═══
+       At rest the tint is held back — dim frame, muted label — so the cursor's step up to the
+       lit frame and bright label is as visible as on a plain button. */
     .ui-btn--confirm {
-      background: var(--ui-confirm-bg);
-      color: var(--ui-confirm-text);
-      border-color: var(--ui-confirm-border-dark);
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-confirm-border),
-        inset 0 var(--ui-line) 0 var(--ui-green);
+      --bevel-outline: var(--ui-confirm-border-dark);
+      --bevel-frame-top: var(--ui-confirm-frame-light);
+      --bevel-frame: var(--ui-confirm-frame);
+      --bevel-face: var(--ui-confirm-bg);
+      color: var(--ui-confirm-text-rest);
     }
     .ui-btn--confirm:hover,
     .ui-btn--confirm.ui-btn--active {
-      background: var(--ui-confirm-bg-hover);
+      --bevel-frame-top: var(--ui-green-bright);
+      --bevel-frame: var(--ui-confirm-border);
+      --bevel-face: var(--ui-confirm-bg-hover);
       color: var(--ui-green-bright);
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-confirm-border),
-        inset 0 var(--ui-line) 0 var(--ui-green-bright);
     }
 
     /* ═══ Danger (cancel / back / exit / destructive — muted red) ═══
        Every "back" in this game is a retreat, and the palette reserves red for exactly
        that — so there is no separate "secondary" button, only this one. */
     .ui-btn--danger {
-      background: var(--ui-danger-bg);
-      color: var(--ui-danger-text);
-      border-color: var(--ui-danger-border-dark);
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-danger-border),
-        inset 0 var(--ui-line) 0 var(--ui-red-bright);
+      --bevel-outline: var(--ui-danger-border-dark);
+      --bevel-frame-top: var(--ui-danger-frame-light);
+      --bevel-frame: var(--ui-danger-frame);
+      --bevel-face: var(--ui-danger-bg);
+      color: var(--ui-danger-text-rest);
     }
     .ui-btn--danger:hover,
     .ui-btn--danger.ui-btn--active {
-      background: var(--ui-danger-bg-hover);
+      --bevel-frame-top: var(--ui-red-bright);
+      --bevel-frame: var(--ui-danger-border);
+      --bevel-face: var(--ui-danger-bg-hover);
       color: var(--ui-danger-text-hover);
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-danger-border),
-        inset 0 var(--ui-line) 0 var(--ui-red-bright);
     }
 
     /* ═══ Small button (same language, tighter metrics) ═══ */
     .ui-btn--small {
+      --bevel-frame-w: calc(var(--ui-line) * 3);
       min-height: var(--ui-size-button-small);
       padding: 0 var(--ui-space-md);
       font-size: var(--ui-font-body);
       clip-path: ${pixelCorners(3)};
     }
+    .ui-btn--small::before { clip-path: ${pixelCorners(2.5)}; }
+    .ui-btn--small::after  { clip-path: ${pixelCorners(1.5)}; }
 
     /* ═══ Disabled (visible but inactive) ═══ */
     .ui-btn--disabled,
     .ui-btn--disabled:hover,
     .ui-btn--disabled.ui-btn--active {
-      background: var(--ui-button-bg);
+      --bevel-outline: var(--ui-border-dark);
+      --bevel-frame-top: var(--ui-button-frame);
+      --bevel-frame: var(--ui-button-frame);
+      --bevel-face: var(--ui-button-bg);
       color: var(--ui-text-dim);
-      border-color: var(--ui-border-dark);
-      box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
       opacity: 0.45;
       filter: grayscale(0.3);
       cursor: not-allowed;
@@ -903,6 +1037,7 @@ ${themeVariablesCss()}
 
     /* ═══ MiniButton (settings +/- and toggles) ═══ */
     .ui-btn--mini {
+      --bevel-frame-w: var(--ui-line);
       width: var(--ui-size-button-mini);
       height: var(--ui-size-button-mini);
       min-width: unset;
@@ -921,13 +1056,19 @@ ${themeVariablesCss()}
          keeps the chamfer language for controls big enough to carry it. */
       clip-path: none;
     }
+    .ui-btn--mini::before,
+    .ui-btn--mini::after {
+      clip-path: none;
+    }
+    .ui-btn--mini::after {
+      padding: var(--ui-line);
+    }
     /* Toggled on reads as a confirmed/active state, so it borrows the green. */
     .ui-btn--mini.on {
-      background: var(--ui-confirm-bg);
+      --bevel-frame-top: var(--ui-green);
+      --bevel-frame: var(--ui-confirm-border);
+      --bevel-face: var(--ui-confirm-bg);
       color: var(--ui-confirm-text);
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-confirm-border),
-        inset 0 var(--ui-line) 0 var(--ui-green);
     }
     /*
      * The cursor on a mini, in place of the corner marks a full menu entry gets.
@@ -948,11 +1089,9 @@ ${themeVariablesCss()}
     }
     .ui-btn--mini.on:hover,
     .ui-btn--mini.on.ui-btn--active {
-      background: var(--ui-confirm-bg-hover);
+      --bevel-frame-top: var(--ui-green-bright);
+      --bevel-face: var(--ui-confirm-bg-hover);
       color: var(--ui-green-bright);
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-confirm-border),
-        inset 0 var(--ui-line) 0 var(--ui-green-bright);
     }
     /* A disabled stepper must not look cursorable — see .ui-btn--disabled above, which this
        mirrors for the ring the base rule would otherwise still draw. */
@@ -1148,6 +1287,60 @@ ${mapFrameStyles()}
       color: var(--ui-text-primary);
       font-size: var(--ui-font-body);
       line-height: 1.2;
+    }
+
+    /*
+     * ═══ Window — a framed console panel with a header strip ═══
+     * The bevel of a button scaled up: a thicker frame lit only along its top run, the same
+     * dark recess, and a solid panel-shade face under a lighter header strip. Markup:
+     *   <section class="ui-window">
+     *     <header class="ui-window__header"><h2 class="ui-window__title">…</h2></header>
+     *     <div class="ui-window__body">…</div>
+     *   </section>
+     * The padding is exactly outline + frame + recess, so the header sits flush on the face.
+     */
+    .ui-window {
+      --bevel-outline: var(--ui-border-dark);
+      --bevel-frame-top: var(--ui-button-frame-light);
+      --bevel-frame: var(--ui-button-frame);
+      --bevel-recess: var(--ui-button-recess);
+      /* A solid panel shade, not the grid — the window is a surface over the backdrop. */
+      --bevel-face: var(--ui-panel);
+      --bevel-frame-w: calc(var(--ui-line) * 5);
+      --bevel-light-stop: ${uiPx(12)};
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: calc(var(--ui-line) * 3 + var(--bevel-frame-w));
+      box-sizing: border-box;
+      color: var(--ui-text);
+    }
+${bevelCss('.ui-window', 6, { frame: FRAME_GRAIN_FULL })}
+    /* A raised strip across the top of the face, divided from the body by a recessed line. */
+    .ui-window__header {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-sm);
+      flex-shrink: 0;
+      padding: var(--ui-space-sm) var(--ui-space-md);
+      background: ${UI_GRAIN}, linear-gradient(180deg, var(--ui-window-header-light), var(--ui-panel-light));
+      border-bottom: var(--ui-line-2) solid var(--ui-border-dark);
+      box-shadow: 0 var(--ui-line) 0 var(--ui-inner-line);
+    }
+    .ui-window__title {
+      margin: 0;
+      color: var(--ui-text-accent-light);
+      font-size: var(--ui-font-heading);
+      line-height: 1;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ui-window__body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-sm);
+      min-height: 0;
+      padding: var(--ui-space-lg);
     }
 
     /* ═══ Icon box (recessed square holding an icon) ═══ */
@@ -1451,15 +1644,62 @@ ${mapFrameStyles()}
       min-width: 0;
     }
 
-    /* ═══ Settings row (label beside a separate clickable control box) ═══ */
+    /*
+     * ═══ Inset — the quiet bevel for list rows and cards ═══
+     * A 1-line frame and recess around a dark face: the same layering as a button, turned down
+     * so a stack of them reads as one list rather than a column of controls. Settings rows and
+     * Monsterdex cards wear it.
+     */
+    .ui-inset,
+    .ui-settings-row {
+      --bevel-outline: var(--ui-border-dark);
+      --bevel-frame-top: var(--ui-border);
+      --bevel-frame: var(--ui-inner-line);
+      --bevel-recess: var(--ui-button-recess);
+      --bevel-face: var(--ui-panel-dark);
+      --bevel-frame-w: var(--ui-line);
+      --bevel-recess-w: var(--ui-line);
+    }
+    .ui-inset {
+      padding: var(--ui-space-sm) var(--ui-space-md);
+    }
+${bevelCss('.ui-inset', 3)}
+
+    /*
+     * ═══ Settings row — an inset strip: label left, controls in a recessed well right ═══
+     * Wears the .ui-inset bevel. The row holding the cursor lights its frame and label, the way
+     * a selected list row does — the minis inside carry their own ring.
+     */
     .ui-settings-row {
       display: flex;
       align-items: center;
       gap: var(--ui-space-sm);
+      /* Same height as a menu button, so the rows and Back keep one rhythm. */
+      min-height: var(--ui-size-button);
+      box-sizing: border-box;
+      padding: 0 var(--ui-space-xs) 0 var(--ui-space-md);
       font-family: var(--font-game);
       font-size: var(--ui-font-body);
       text-transform: uppercase;
       letter-spacing: 0.02em;
+    }
+${bevelCss('.ui-settings-row', 3)}
+    .ui-settings-row:has(.ui-btn--active) {
+      --bevel-frame-top: var(--ui-button-frame-light);
+      --bevel-frame: var(--ui-button-frame);
+    }
+    .ui-settings-row:has(.ui-btn--active) .ui-settings-row__label {
+      color: var(--ui-text-accent-light);
+    }
+    /* Square, not chamfered: a clip would cut off the minis' cursor ring, which the padding
+       is sized to hold. */
+    .ui-settings-row__controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--ui-space-xs);
+      padding: var(--ui-space-xs);
+      background: var(--ui-button-recess);
     }
     .ui-settings-row__label {
       font-size: var(--ui-font-body);

@@ -1,6 +1,13 @@
 /**
- * Direction — the four-way facing every entity uses, plus the conversions between a
- * facing and the geometry it implies.
+ * Direction — the facing every entity uses, plus the conversions between a facing and the
+ * geometry it implies.
+ *
+ * **Four-way for everyone but the player.** Only the player has diagonal art (its sheets are
+ * built with `output.eight_directions` in `tools/sprite-generator`), and only the player
+ * produces a diagonal facing — via `facing8FromVector`, from two held keys. Every AI facing
+ * comes from `facingFromVelocity`, which stays four-way, so an enemy, dog or crow can never be
+ * asked for a diagonal row its sheet doesn't have. Give a type diagonal art before pointing
+ * `facing8FromVector` at it.
  *
  * Lives in its own module because it is genuinely shared: the player, enemies, dogs, and
  * the interactable facing checks all use it. It previously sat in `Enemy.ts`, which meant
@@ -8,19 +15,39 @@
  * direction.
  *
  * Left is a first-class facing but has no dedicated art anywhere in the game — every
- * sprite sheet omits a `left` row and mirrors the `right` one instead. `animationRow`
+ * sprite sheet omits a `left` row and mirrors the `right` one instead, and the player's
+ * `down_left` / `up_left` mirror `down_right` / `up_right` the same way. `animationRow`
  * and `applyDirectionalMirror` are the two halves of that trick; use them together.
  */
 
-/** Facing used to pick an animation row. Left reuses the right-facing art mirrored. */
+/**
+ * Facing used to pick an animation row. Every left-hand facing reuses its right-hand
+ * counterpart's art mirrored. The values are the sheets' row names (`walk_down_right_0`).
+ */
 export enum Direction {
   DOWN = 'down',
   UP = 'up',
   LEFT = 'left',
   RIGHT = 'right',
+  DOWN_LEFT = 'down_left',
+  DOWN_RIGHT = 'down_right',
+  UP_LEFT = 'up_left',
+  UP_RIGHT = 'up_right',
 }
 
-/** Faces an entity along its dominant axis of travel. */
+/** The mirrored right-hand row each left-hand facing plays. */
+const MIRRORED_ROW: Partial<Record<Direction, Direction>> = {
+  [Direction.LEFT]: Direction.RIGHT,
+  [Direction.DOWN_LEFT]: Direction.DOWN_RIGHT,
+  [Direction.UP_LEFT]: Direction.UP_RIGHT,
+};
+
+/** True for the three facings drawn as their right-hand counterpart mirrored. */
+export function isLeftFacing(direction: Direction): boolean {
+  return direction in MIRRORED_ROW;
+}
+
+/** Faces an entity along its dominant axis of travel. Four-way only — see the header. */
 export function facingFromVelocity(nx: number, ny: number): Direction {
   if (Math.abs(nx) > Math.abs(ny)) {
     return nx > 0 ? Direction.RIGHT : Direction.LEFT;
@@ -29,12 +56,24 @@ export function facingFromVelocity(nx: number, ny: number): Direction {
 }
 
 /**
- * The direction whose animation row should be played for `direction`. Left maps to right,
- * because no sheet ships left-facing art — pair this with `applyDirectionalMirror`, which
- * flips the resulting frame.
+ * Eight-way facing from an input vector: a diagonal when both axes are held, otherwise the
+ * one axis pressed. The player's facing; nothing else should use it (see the header).
+ */
+export function facing8FromVector(x: number, y: number): Direction {
+  const sx = Math.sign(x);
+  const sy = Math.sign(y);
+  if (sy > 0) return sx > 0 ? Direction.DOWN_RIGHT : sx < 0 ? Direction.DOWN_LEFT : Direction.DOWN;
+  if (sy < 0) return sx > 0 ? Direction.UP_RIGHT : sx < 0 ? Direction.UP_LEFT : Direction.UP;
+  return sx < 0 ? Direction.LEFT : Direction.RIGHT;
+}
+
+/**
+ * The direction whose animation row should be played for `direction`. A left-hand facing
+ * maps to its right-hand counterpart, because no sheet ships left-facing art — pair this
+ * with `applyDirectionalMirror`, which flips the resulting frame.
  */
 export function animationRow(direction: Direction): Direction {
-  return direction === Direction.LEFT ? Direction.RIGHT : direction;
+  return MIRRORED_ROW[direction] ?? direction;
 }
 
 /** Flips a sprite horizontally for left-facing entities (no dedicated left art). */
@@ -42,8 +81,9 @@ export function applyDirectionalMirror(
   sprite: { scale: { x: number }; anchor: { x: number } },
   direction: Direction,
 ) {
-  sprite.scale.x = direction === Direction.LEFT ? -1 : 1;
-  sprite.anchor.x = direction === Direction.LEFT ? 1 : 0;
+  const left = isLeftFacing(direction);
+  sprite.scale.x = left ? -1 : 1;
+  sprite.anchor.x = left ? 1 : 0;
 }
 
 /**
@@ -57,15 +97,23 @@ export function angleFromDirection(direction: Direction): number {
     case Direction.DOWN: return Math.PI / 2;
     case Direction.LEFT: return Math.PI;
     case Direction.RIGHT: return 0;
+    case Direction.DOWN_LEFT: return (3 * Math.PI) / 4;
+    case Direction.DOWN_RIGHT: return Math.PI / 4;
+    case Direction.UP_LEFT: return (-3 * Math.PI) / 4;
+    case Direction.UP_RIGHT: return -Math.PI / 4;
   }
 }
 
-/** Unit vector a facing points along. Zero on the axis the facing doesn't move along. */
+/** Unit vector a facing points along. A diagonal is normalized, so it is still unit length. */
 export function vectorFromDirection(direction: Direction): { x: number; y: number } {
   switch (direction) {
     case Direction.UP: return { x: 0, y: -1 };
     case Direction.DOWN: return { x: 0, y: 1 };
     case Direction.LEFT: return { x: -1, y: 0 };
     case Direction.RIGHT: return { x: 1, y: 0 };
+    case Direction.DOWN_LEFT: return { x: -Math.SQRT1_2, y: Math.SQRT1_2 };
+    case Direction.DOWN_RIGHT: return { x: Math.SQRT1_2, y: Math.SQRT1_2 };
+    case Direction.UP_LEFT: return { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
+    case Direction.UP_RIGHT: return { x: Math.SQRT1_2, y: -Math.SQRT1_2 };
   }
 }

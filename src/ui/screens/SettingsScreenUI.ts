@@ -6,7 +6,7 @@ import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, pixelCorners, uiPx } from '../styles/SharedStyles';
+import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, uiPx } from '../styles/SharedStyles';
 
 /**
  * SettingsScreenUI — global options (master volume, music, screen shake, language).
@@ -104,8 +104,9 @@ export class SettingsScreenUI implements Screen {
       </div>`;
 
     this.overlay.innerHTML = `
-      <div class="settings-content">
-        <h2 class="ui-heading">Settings</h2>
+      <section class="settings-content ui-window">
+        <header class="ui-window__header"><h2 class="ui-window__title">Settings</h2></header>
+        <div class="ui-window__body">
         <div class="ui-menu">
           <div class="ui-volume-row">
             <div class="ui-settings-row">
@@ -122,7 +123,8 @@ export class SettingsScreenUI implements Screen {
           ${languageRow}
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
         </div>
-      </div>
+        </div>
+      </section>
     `;
 
     this.overlay.querySelectorAll('.ui-btn').forEach((btn) => {
@@ -212,34 +214,17 @@ export class SettingsScreenUI implements Screen {
         color: var(--ui-text);
       }
       .settings-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--ui-space-xl);
+        width: min(92vw, ${uiPx(400)});
         max-height: calc(100vh - ${uiPx(16)});
+      }
+      .settings-content .ui-window__body {
         overflow-y: auto;
       }
       .settings-content .ui-menu {
-        max-width: min(92vw, ${uiPx(360)});
+        max-width: none;
       }
       .ui-settings-row {
         width: 100%;
-      }
-      .ui-settings-row__controls {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: var(--ui-space-xs);
-        /* Same height as a menu button, so the toggle rows and Back keep one rhythm. */
-        min-height: var(--ui-size-button);
-        box-sizing: border-box;
-        padding: var(--ui-space-xs);
-        background: var(--ui-button-bg);
-        border: var(--ui-line-2) solid var(--ui-border-dark);
-        box-shadow:
-          inset 0 0 0 var(--ui-line) var(--ui-border),
-          inset 0 var(--ui-line) 0 var(--ui-border-highlight);
-        clip-path: ${pixelCorners(3)};
       }
       .ui-settings-toggle {
         width: ${uiPx(48)};

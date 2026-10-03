@@ -44,8 +44,8 @@ zombie and output the sheets"*. Do every step; look at every image you produce.
 1. **Read this whole README**, the [art style](#art-style) section in particular, and
    `palettes/apocalypse.yaml` (the shared colours).
 2. **Pick a starting file.** Four legs → copy `models/malinois.model`. Two legs → copy
-   `models/_template_humanoid.model`. Save it as `models/<name>.model` (lowercase, no spaces)
-   and set `name: <name>`.
+   `models/player.model` and turn the outline back on (delete its `render` block). Save it as
+   `models/<name>.model` (lowercase, no spaces) and set `name: <name>`.
 3. **Build the rest pose.** Edit bones and parts until the silhouette is right, then run
    ```bash
    python -m spritegen preview models/<name>.model
@@ -124,10 +124,28 @@ interact 4 play at the game's fixed 0.1 s/frame, and the roll's 7 frames are pin
 
 It is **32×32**, because the roll's dive frame is wider than the character is tall, but the
 figure is a 16 px chibi (8 px head), and it is the one character drawn with **no outline**
-(`render.outline: false`) - the freed border pixels went into the figure. How that size and
-those proportions were chosen is in `models/player-v1..v5.model` (the variant study) and
-`output/player-variants/compare.png`. `models/player-dummy.model` is the greybox it all started
-from.
+(`render.outline: false`) - the freed border pixels went into the figure. And it is the one
+character with **eight directions** (`output.eight_directions`, below); everything else is
+four-way, and the game never asks a four-way sheet for a diagonal.
+
+#### Eight directions
+
+`output.eight_directions: true` adds two rendered views, `down_right` (yaw -45°) and
+`up_right` (+45°), as two more rows in every sheet (`walk_down_right_0`…). As with `left`, the
+game mirrors them for `down_left` and `up_left`, so five directions are rendered for eight
+facings. An animation needs no edit to gain them:
+
+- a per-direction map (`root.tx: {right: …, down: …}`) that doesn't name a diagonal gives it the
+  **mean of its two neighbours** (`down_right` = `down` and `right`), a neighbour left out of
+  the map counting as rest;
+- per-direction frame counts that don't name a diagonal take the vertical neighbour's;
+- expressions get `side_on` - 1 for `right`, 0.5 on a diagonal, 0 for `down`/`up` - for
+  anything written as `dir == 'right'`, so a diagonal can sit halfway (`0.45 + 0.55*side_on`).
+
+Turning it on for an existing character doesn't mean re-rendering what's already approved:
+`build --dirs down_right,up_right` renders only those rows and repacks every other direction
+from the sheets already in `output/<name>/`, pixel for pixel. It refuses if a kept row is
+missing or has a different frame count.
 
 ---
 
@@ -227,7 +245,7 @@ and the sprite's anchor. Feet touch `z = 0`.
 | `stylize` | `[sx, sy, sz]` stretch applied to the whole model before posing, e.g. `[0.9, 1.3, 1.0]` |
 | `camera` | `elevation` (35), `scale` (px per metre or `auto`), `anchor` (`[x, y]` px or `auto`), `fit` (animations that `auto` must fit) |
 | `render` | renderer settings, see below (defaults are the house style) |
-| `output` | `dir` (`output/{name}`), `sheet_name` (`16x16-{anim}-sheet`), `columns` (4), `directions` (`[down, right, up]`) |
+| `output` | `dir` (`output/{name}`), `sheet_name` (`16x16-{anim}-sheet`), `columns` (4), `directions` (`[down, right, up]`), `eight_directions` (`false`; see [Eight directions](#eight-directions)) |
 | `materials`, `groups`, `bones`, `parts`, `animations` | below |
 
 Unknown top-level keys are ignored, so `x-something: &anchor ...` can hold YAML anchors
@@ -344,7 +362,8 @@ A channel value is a number, an expression string, or a `{down:, right:, up:}` m
 
 #### Expression variables and helpers
 
-`f` frame index · `n` frames in this direction · `t = f/n` · `dir` (`"down"`, `"right"`, `"up"`) ·
+`f` frame index · `n` frames in this direction · `t = f/n` · `dir` (`"down"`, `"right"`, `"up"`, and with
+eight directions `"down_right"`, `"up_right"`) · `side_on` (1 right, 0.5 diagonal, 0 down/up) ·
 `fps` · your `vars`.
 
 `sin cos tan abs min max sqrt exp pi tau radians degrees`,
@@ -393,6 +412,7 @@ character with no outline needs the value contrast even more.
 
 ```bash
 python -m spritegen build   models/<name>.model [--anims idle,run] [--workers N] [--no-preview]
+                            [--dirs down_right,up_right]   # render only these, keep the rest
 python -m spritegen preview models/<name>.model            # rest.png, model.png, turntable.gif
 python -m spritegen strip   models/<name>.model <anim>     # all frames of one animation, zoomed
 python -m spritegen frame   models/<name>.model --anim death --dir up --frame 3 --zoom 16
@@ -453,7 +473,7 @@ spritegen/                the engine (generic: never put character-specific code
   build.py                sheets, JSON, previews
   cli.py                  command line
 palettes/apocalypse.yaml  the shared game palette
-models/                   one .model per character (+ _template_humanoid.model)
+models/                   one .model per character
 output/<name>/            generated sheets, JSON and previews
 ```
 

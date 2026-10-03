@@ -1,5 +1,6 @@
-# THE PLAYER. Built from player-v2 ("big head") of the 5-variant study - see player-v1..v5
-# and output/player-variants/compare.png for the alternatives and why this one won.
+# THE PLAYER. The "big head" design that won a five-variant proportion study (14-20 px tall,
+# heads 1:2.0-1:2.6), then rounded off: a round skull and a deep, soft side profile, because
+# the box head and flat profile it started with read as Minecraft at this size.
 #
 # 16 px tall, 8 px head (1:2.0), chibi soldier: brown hair, skin face, olive vest, bare arms,
 # dark gloves, fatigue-green trousers, worn-black boots. 32x32 frame, ground anchor [16, 26.5]
@@ -15,11 +16,19 @@
 # LEGS SET APART: hips at y = 0.19 with 0.12 m thighs leave a 2 px gap between the boots, so
 # two feet read at rest and in the down/up walk (the arms are allowed to overhang them).
 #
+# EIGHT DIRECTIONS (output.eight_directions): down, right, up, down_right, up_right are
+# rendered; the game mirrors right, down_right and up_right for the left-hand three. Diagonals
+# inherit the mean of their two neighbours wherever an animation gives per-direction values,
+# and `side_on` (0.5 on a diagonal) scales the attack twist and the roll's dive.
+#
 # HOW IT IS BUILT, and the traps each choice avoids:
 #  - Designed from a PIXEL BUDGET, not anatomy. Down view rows: hair 4 | face 3, eyes on the
 #    middle row | vest 4 | trousers 2 with the fists beside them | boots 2.
-#  - The skull is a rounded BOX. An ellipsoid chin curves into the shadow band and reads as a
-#    dark bar under the face - a face mask, which this character does not wear.
+#  - The skull is an ellipsoid. A round chin curves into the shadow band; with an outline, selout
+#    turned that into a black bar that read as a face mask, which is why the study used a box.
+#    With no outline it is a brown jaw shade, so the head can be round.
+#  - The hair crown sits BEHIND the face (centre x -0.14): any further forward and the side view
+#    is all hair. Eyes are a little wide (eye_w 1.4) so the near one reaches the profile.
 #  - Eyes are placed in PIXELS (1.5 px either side of the centre line, a pixel boundary at
 #    anchor x = 16), so each eye owns a column. In metres they drift off the grid with scale.
 #  - Hair is a crown mass plus fringe locks and side tufts: they step the hairline and notch
@@ -33,17 +42,17 @@
 #    in src/entities/actors/PlayerConfig.ts carry frameDuration 1/16 to match.
 #  - idle, attack, interact play at the game's fixed 0.1 s/frame, not their fps; a stationary
 #    attack is cut at PLAYER_ATTACK_ANIM_DURATION (0.36 s), which is why contact is frame 1.
-#  - roll: 7 frames at 12 fps, PLAYER_ROLL_DURATION = 7/12. Unchanged from player-dummy.
+#  - roll: 7 frames at 12 fps, PLAYER_ROLL_DURATION = 7/12.
 
 name: player
-description: The player - big-head chibi soldier (player-v2), no outline.
+description: The player - big-head chibi soldier, no outline, eight directions.
 palette: apocalypse
 frame: [32, 32]
 
 camera:
   elevation: 35         # shared by every character
   scale: 10.2           # pinned; this is the one knob that sets the sprite height (header)
-  anchor: [16, 26.5]    # shared by every player variant: PLAYER_STATS' feet hitbox is measured on it
+  anchor: [16, 26.5]    # PLAYER_STATS' feet hitbox is measured on it - never move it
   fit: [idle, walk, run, attack, interact, roll, death]
 
 render:
@@ -53,6 +62,7 @@ render:
 output:
   sheet_name: "32x32-{anim}-sheet"
   columns: 7
+  eight_directions: true   # + down_right, up_right; the game mirrors them for the left-hand pair
 
 materials:
   skin:    {ramp: skin_tan}      # face, neck, bare arms: the light value against the vest
@@ -228,14 +238,15 @@ animations:
     # Right-hand straight punch. The game holds a stationary attack only 0.36 s at 0.1 s/frame
     # (PLAYER_ATTACK_ANIM_DURATION), so frames 0-3 are what's seen: CONTACT is frame 1.
     # Positive yaw turns the front toward +y and so brings the RIGHT shoulder forward - the coil
-    # is negative, the drive positive. (player-dummy had these inverted.)
+    # is negative, the drive positive.
     fps: 10
     loop: false
     frames: 6
     vars:
       # Down and up see the twist face-on: at full strength the whole body turns and the punch
       # reads as thrown sideways. Half the yaw keeps it aimed at the camera.
-      tw: "1.0 if dir == 'right' else 0.45"
+      # Diagonals sit between: side_on is 0.5 there.
+      tw: "0.45 + 0.55*side_on"
     channels:
       # 0 coil | 1 CONTACT | 2 full extension | 3 hold | 4 retract | 5 guard
       arm_r.pitch:     "seq(f, [-10, 78, 90, 88, 50, 24])"
@@ -283,7 +294,8 @@ animations:
       # those two directions get a quarter of the dive and reach the tuck a frame sooner,
       # trading a launch nobody can see for a ball everybody can. Same trick as an `amp`
       # variable, but applied to the phase as well as the amplitude.
-      side:   "1.0 if dir == 'right' else 0.0"
+      # side_on: 1 right, 0.5 diagonal, 0 down/up - a diagonal dive is half foreshortened.
+      side:   "side_on"
       dive:   "seq(f, [0.25, 1.0, 0.8, 0.0, 0.0, 0.0, 0.0]) * (0.25 + 0.75*side)"
       tuck:   "seq(f, [0.0, 0.2, 0.65, 1.0, 1.0, 0.55, 0.1]) if side else seq(f, [0.15, 0.8, 1.0, 1.0, 1.0, 0.6, 0.12])"
       spin:   "seq(f, [0, -58, -125, -200, -272, -330, -360])"

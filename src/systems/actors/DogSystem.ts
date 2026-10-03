@@ -22,12 +22,13 @@
  * Behaviour tuning lives in DOG_AI_CONFIG; per-type stats in each DogTypeDef — both in
  * DogTypes.ts. There are no tuning numbers in this file.
  */
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input } from '../../components/Input';
 import { AABB, Physics } from '../../components/Physics';
 import { debugRuntime, HEALTH_BAR_COLORS, TILE_SIZE } from '../../constants';
+import { createOutlineTexture } from '../render/SpriteOutline';
 import { ActorKind } from '../../entities/actors/ActorCollision';
 import { randomInRange } from '../../entities/actors/AiConfig';
 import { Dog, DogState } from '../../entities/actors/Dog';
@@ -147,6 +148,15 @@ const ALERT_ICON_DEPTH_BIAS = 0.5;
 const HEALTH_BAR_HEIGHT = 2;
 const HEALTH_BAR_GAP = 1;
 
+/**
+ * The white rim drawn around the dog the player could tame right now — the same cue as a chest's
+ * highlight, traced from the art's alpha at runtime (see SpriteOutline). One art pixel thick.
+ */
+const TAME_OUTLINE_COLOR = 0xffffff;
+
+/** zIndex fraction that sorts the tame outline just behind its own dog's sprite. */
+const TAME_OUTLINE_DEPTH_BIAS = -0.25;
+
 export class DogSystem {
   private dogs: Dog[] = [];
   private animationSystem: AnimationSystem;
@@ -171,6 +181,13 @@ export class DogSystem {
   private bodyScratch = createBodyScratch();
   /** The one `StepOptions` every dog steps through; `step` rewrites its per-dog fields. */
   private stepOpts: StepOptions;
+  /**
+   * The one outline sprite, behind whichever dog `getTameableDogInRange` offers — only one can be
+   * tamed at a time. Its texture follows the dog's animation frame, each frame traced once.
+   */
+  private tameOutline = new Sprite(Texture.EMPTY);
+  /** Per animation frame, its outline silhouette — or null where the pixels couldn't be read. */
+  private tameOutlineCache = new WeakMap<Texture, Texture | null>();
 
   constructor(
     animationSystem: AnimationSystem,
@@ -193,6 +210,8 @@ export class DogSystem {
     this.enemySystem = enemySystem;
     this.input = input;
     this.targetMarker = new DogTargetMarker(worldContainer);
+    this.tameOutline.visible = false;
+    entityLayer.addChild(this.tameOutline);
     this.stepOpts = {
       collisionWorld,
       buf: this.tileColliderBuf,
@@ -394,6 +413,7 @@ export class DogSystem {
     this.dogs = [];
     this.currentChunkRef = null;
     this.targetMarker.clearAll();
+    this.tameOutline.visible = false;
   }
 
   /** Every live dog, wild or tamed. Read-only view for the radar; `dogs` stays private. */
@@ -565,6 +585,30 @@ export class DogSystem {
     // One marker for the whole system: with a single dog today there is only ever one
     // committed target. Raising the dog count means one marker per dog.
     this.targetMarker.update(this.dogs.length > 0 ? this.getTarget(this.dogs[0]) : null, dt);
+    this.updateTameOutline();
+  }
+
+  /**
+   * Rims the dog the tame hint is offering, after the animation step so the outline traces the
+   * frame actually drawn this tick. Same predicate as the hint, so the two can't disagree.
+   */
+  private updateTameOutline() {
+    const dog = this.getTameableDogInRange();
+    const outline = dog ? this.outlineFor(dog.sprite.texture) : null;
+    this.tameOutline.visible = outline !== null;
+    if (!dog || !outline) return;
+    this.tameOutline.texture = outline;
+    this.tameOutline.position.copyFrom(dog.sprite.position);
+    this.tameOutline.zIndex = dog.sprite.zIndex + TAME_OUTLINE_DEPTH_BIAS;
+  }
+
+  /** A frame's outline, traced on first sight; the dog's cells are small, so this is cheap. */
+  private outlineFor(texture: Texture): Texture | null {
+    if (!this.tameOutlineCache.has(texture)) {
+      const { width, height } = texture.frame;
+      this.tameOutlineCache.set(texture, createOutlineTexture(texture, TAME_OUTLINE_COLOR, 1 / Math.max(width, height, 1)));
+    }
+    return this.tameOutlineCache.get(texture)!;
   }
 
   /**

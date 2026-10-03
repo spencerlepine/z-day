@@ -37,7 +37,7 @@ import {
     SMOOTH_CAMERA,
     TILE_SIZE,
 } from '../../constants';
-import { Direction } from '../../entities/Direction';
+import { animationRow, applyDirectionalMirror, Direction, facing8FromVector } from '../../entities/Direction';
 import { DebuffType, playerDebuffs } from '../../entities/traits/Debuffs';
 import {
     PLAYER_DASH_STAMINA_COST,
@@ -440,14 +440,12 @@ export class PlayerSystem {
 
     const movement = exhausted ? { x: 0, y: 0 } : this.input.getMovementVector();
 
-    // Vertical input wins over horizontal, so a diagonal press keeps the up/down pose.
+    // Eight-way: two held keys face the diagonal, which has its own art. Releasing them keeps
+    // the last facing, so letting go of a diagonal leaves the player looking along it.
     // Resolved before the roll check below so a roll starting this frame locks onto the
     // direction the player is actually pressing.
     if (movement.x !== 0 || movement.y !== 0) {
-      if (movement.y > 0) player.direction = Direction.DOWN;
-      else if (movement.y < 0) player.direction = Direction.UP;
-      else if (movement.x < 0) player.direction = Direction.LEFT;
-      else if (movement.x > 0) player.direction = Direction.RIGHT;
+      player.direction = facing8FromVector(movement.x, movement.y);
     }
 
     this.updateRollState(movement, this.consumeDoubleTap(dt));
@@ -541,8 +539,8 @@ export class PlayerSystem {
       this.walkSoundTimer = 0;
     }
 
-    // Left-facing art is the right-facing sheet mirrored below, so both share a row.
-    const lookupDir = player.direction === Direction.LEFT ? Direction.RIGHT : player.direction;
+    // Left-hand facings are their right-hand sheets mirrored below, so each pair shares a row.
+    const lookupDir = animationRow(player.direction);
 
     let animKey: string;
     if (this.rolling) {
@@ -573,8 +571,7 @@ export class PlayerSystem {
     const tex = this.animationSystem.update('player', dt, frameDuration);
     if (tex) this.sprite.texture = tex;
 
-    this.sprite.scale.x = player.direction === Direction.LEFT ? -1 : 1;
-    this.sprite.anchor.x = player.direction === Direction.LEFT ? 1 : 0;
+    applyDirectionalMirror(this.sprite, player.direction);
 
     const camTargetX = player.centerX;
     const camTargetY = player.centerY;

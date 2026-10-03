@@ -20,16 +20,32 @@
     "roll_up_3": { "frame": { "x": 96, "y": 64, "w": 32, "h": 32 } },
     "roll_up_4": { "frame": { "x": 128, "y": 64, "w": 32, "h": 32 } },
     "roll_up_5": { "frame": { "x": 160, "y": 64, "w": 32, "h": 32 } },
-    "roll_up_6": { "frame": { "x": 192, "y": 64, "w": 32, "h": 32 } }
+    "roll_up_6": { "frame": { "x": 192, "y": 64, "w": 32, "h": 32 } },
+    "roll_down_right_0": { "frame": { "x": 0, "y": 96, "w": 32, "h": 32 } },
+    "roll_down_right_1": { "frame": { "x": 32, "y": 96, "w": 32, "h": 32 } },
+    "roll_down_right_2": { "frame": { "x": 64, "y": 96, "w": 32, "h": 32 } },
+    "roll_down_right_3": { "frame": { "x": 96, "y": 96, "w": 32, "h": 32 } },
+    "roll_down_right_4": { "frame": { "x": 128, "y": 96, "w": 32, "h": 32 } },
+    "roll_down_right_5": { "frame": { "x": 160, "y": 96, "w": 32, "h": 32 } },
+    "roll_down_right_6": { "frame": { "x": 192, "y": 96, "w": 32, "h": 32 } },
+    "roll_up_right_0": { "frame": { "x": 0, "y": 128, "w": 32, "h": 32 } },
+    "roll_up_right_1": { "frame": { "x": 32, "y": 128, "w": 32, "h": 32 } },
+    "roll_up_right_2": { "frame": { "x": 64, "y": 128, "w": 32, "h": 32 } },
+    "roll_up_right_3": { "frame": { "x": 96, "y": 128, "w": 32, "h": 32 } },
+    "roll_up_right_4": { "frame": { "x": 128, "y": 128, "w": 32, "h": 32 } },
+    "roll_up_right_5": { "frame": { "x": 160, "y": 128, "w": 32, "h": 32 } },
+    "roll_up_right_6": { "frame": { "x": 192, "y": 128, "w": 32, "h": 32 } }
   },
   "animations": {
     "roll_down": ["roll_down_0", "roll_down_1", "roll_down_2", "roll_down_3", "roll_down_4", "roll_down_5", "roll_down_6"],
     "roll_right": ["roll_right_0", "roll_right_1", "roll_right_2", "roll_right_3", "roll_right_4", "roll_right_5", "roll_right_6"],
-    "roll_up": ["roll_up_0", "roll_up_1", "roll_up_2", "roll_up_3", "roll_up_4", "roll_up_5", "roll_up_6"]
+    "roll_up": ["roll_up_0", "roll_up_1", "roll_up_2", "roll_up_3", "roll_up_4", "roll_up_5", "roll_up_6"],
+    "roll_down_right": ["roll_down_right_0", "roll_down_right_1", "roll_down_right_2", "roll_down_right_3", "roll_down_right_4", "roll_down_right_5", "roll_down_right_6"],
+    "roll_up_right": ["roll_up_right_0", "roll_up_right_1", "roll_up_right_2", "roll_up_right_3", "roll_up_right_4", "roll_up_right_5", "roll_up_right_6"]
   },
   "meta": {
     "image": "32x32-roll-sheet.png",
-    "size": { "w": 224, "h": 96 },
+    "size": { "w": 224, "h": 160 },
     "scale": 1,
     "fps": 12,
     "loop": false

@@ -258,6 +258,8 @@ reorder or remove entries once maps place them: that changes gids. Allocated gid
 | `hemlock-trees` | 5001 | |
 | `fir-trees` | 5301 | |
 | `shrubs` | 5601 | |
+| `boulders` | 5901 | not `rocks`: the ground tileset of that name exists |
+| `logs` | 6201 | |
 
 The game auto-discovers any object sheet JSON in `src/assets/sprites/tiles/objects/static/`, so
 building a sheet is all the game needs to know about it. A map chunk only loads a sheet it lists

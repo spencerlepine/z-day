@@ -24,7 +24,7 @@ import {
   DeathAnimationSet,
   resolveDeathAnimation,
 } from '../../entities/DeathAnimation';
-import { Direction, animationRow } from '../../entities/Direction';
+import { Direction, animationRow, isLeftFacing } from '../../entities/Direction';
 import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
 import { PLAYER_DEATH_ANIMATIONS } from '../../entities/actors/PlayerConfig';
 import type { Entity } from '../../entities/Entity';
@@ -115,7 +115,7 @@ export class DeathAnimationSystem {
     sprite.anchor.set(0.5, 1);
     sprite.x = entity.centerX;
     sprite.y = entity.y + entity.hitboxH;
-    sprite.scale.x = entity.direction === Direction.LEFT ? -1 : 1;
+    sprite.scale.x = isLeftFacing(entity.direction) ? -1 : 1;
     // Computed rather than copied from `entity.sprite.zIndex`: the player's sprite is positioned
     // in screen space and never gets a depth key, and this is the same feet-based quantity
     // `Entity.syncSpriteToPosition` uses. +1 so the corpse draws over the blood under it.

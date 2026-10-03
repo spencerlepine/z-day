@@ -62,6 +62,12 @@ export const ENTITY_LAYER_Z = 100;
 export const TOOLTIP_LAYER_Z = 600;
 
 /**
+ * World-space layer for a mounted gun's aiming cursor and heat bar — above every other layer
+ * (tooltips, lighting), since the cursor is how the player aims and must never be hidden or dimmed.
+ */
+export const AIM_LAYER_Z = 99999;
+
+/**
  * Stage zIndex of the screen-space lighting layer (day tint, vignette, rain); the world-space
  * light map sits one below it. Above every world visual so the grade reaches the player and the
  * enemies, but deliberately *below* `TOOLTIP_LAYER_Z`: a proximity prompt is HUD text, and a

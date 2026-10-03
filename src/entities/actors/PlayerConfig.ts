@@ -39,6 +39,13 @@ export const PLAYER_STATS = {
   hitboxOffsetY: 17,
 };
 
+/**
+ * The ground point under the player's feet inside a 32×32 sheet cell (the sprite-generator's
+ * `camera.anchor`, see the comment above). Anything drawn to stand exactly where the player
+ * stands — a mounted gun's axis — lines its own frame anchor up with this one.
+ */
+export const PLAYER_FRAME_ANCHOR = { x: 16, y: 26.5 };
+
 /** Seconds between footstep sounds while the player is moving. */
 export const PLAYER_WALK_SOUND_INTERVAL = 0.4;
 

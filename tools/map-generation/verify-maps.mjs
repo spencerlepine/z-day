@@ -20,12 +20,13 @@
  *  6. `ground-underlay` holds only sand and forest floor, the two never touch, and a shore never
  *     leaves a hairline of grass: no land underlay cell touches (8-way) a water cell without the
  *     same underlay material beneath it.
- *  7. The player cannot walk out of the map. Checked in PIXEL space against the real
- *     sub-tile colliders, because the tile-level checks above cannot see this class of
- *     bug at all — see `checkContainment`.
+ *  7. The player cannot walk out of the map — past a WALL chunk's ring or a FOREST chunk's band of
+ *     clusters alike, except through a forest opening's trigger — nor see past its ground from
+ *     anywhere they can reach (`checkView`); and every door's `arrival` lands them inside. Checked in PIXEL space against the real sub-tile colliders, because the
+ *     tile-level checks above cannot see this class of bug at all — see `checkContainment`.
  *
  *
- * Then, after the containment and door checks: no water crosses a chunk's wall ring, and every
+ * Then, after the containment and door checks: no water crosses a chunk's border, and every
  * world river is drawn at its full width wherever it runs over a chunk's ground.
  *
  * Usage: node verify-maps.mjs
@@ -39,19 +40,19 @@ const MAPS_DIR = join(ASSETS_DIR, 'maps');
 const GROUND_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'ground');
 const OBJECTS_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'objects');
 
-const MATERIAL_FIRSTGID = { grass: 4001, dirt: 4021, gravel: 4041, water: 4061 };
+const MATERIAL_FIRSTGID = { grass: 1001, dirt: 1021, gravel: 1041, water: 1061 };
 /** Gids reserved per ground sheet: 15 edge-sheet tiles, then the centre variants (row 3). */
 const TILES_PER_SHEET = 20;
-const GRASS_CENTER_GID = 4007;
+const GRASS_CENTER_GID = 1007;
 /** Local index of the first centre variant, and how many there are — `CENTER_VARIANT_TILES` in the generator. */
 const FIRST_VARIANT_TILE = 15;
 const VARIANT_COUNT = 4;
-const CENTER_TILE = GRASS_CENTER_GID - 4001;
+const CENTER_TILE = GRASS_CENTER_GID - MATERIAL_FIRSTGID.grass;
 /** Whether `gid` is the full centre tile of the sheet at `firstgid`, plain or any of its variants. */
 const isFullTile = (gid, firstgid) => gid === firstgid + CENTER_TILE
   || (gid >= firstgid + FIRST_VARIANT_TILE && gid < firstgid + FIRST_VARIANT_TILE + VARIANT_COUNT);
-const SAND_FIRSTGID = 4081;
-const FOREST_FLOOR_FIRSTGID = 4101;
+const SAND_FIRSTGID = 1081;
+const FOREST_FLOOR_FIRSTGID = 1101;
 const isSandGid = (gid) => gid >= SAND_FIRSTGID && gid < SAND_FIRSTGID + TILES_PER_SHEET;
 const isForestFloorGid = (gid) => gid >= FOREST_FLOOR_FIRSTGID && gid < FOREST_FLOOR_FIRSTGID + TILES_PER_SHEET;
 /** The underlay material of a gid: 'sand', 'forest-floor', or null. */
@@ -315,11 +316,29 @@ console.log('All interactables are reachable from their spawn point.');
 //
 // So this runs the real thing: the actual collider boxes from tilesets.json and the object
 // sheets, the actual interactable boxes, and a flood fill over PLAYER-SIZED positions.
-// Escape means reaching the outermost 2 tiles of the map, which is well outside any room.
+// Escape means reaching the outermost 2 tiles of the map, or a tile with no `ground-base` (the void
+// past the grass shell) — both well outside any room.
+//
+// The same check proves a FOREST border shut (`placeForestBorder` in the generator): its clusters'
+// colliders are only their 2×2 foot, their crown rows are walkable, and two neighbours' boxes leave
+// a 10-11 px slot, so whether the band holds is a pixel question too. A wall chunk's connection doors
+// count as solid here (a door is a whole-tile interactable); a forest chunk's OPENINGS are the one way
+// out — the fill stops at a box touching an `area_exit` (the player would be handed on there) and
+// every one must be touched, so escaping anywhere else, or going round a trigger, still fails. Every
+// door's `arrival` must be in the region the fill reached, clear for the player, and off every trigger.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PLAYER_W = 12;
 const PLAYER_H = 14;
+
+/**
+ * Transitions that are walked INTO rather than opened, and so draw no door: `doorway` (a threshold
+ * tile) and `area_exit` (a forest opening's invisible trigger, sized by its own `width`/`height`).
+ * Neither blocks, neither faces anywhere. `alwaysOpen` in InteractableRegistry.ts, restated here.
+ */
+const THRESHOLD_TYPES = new Set(['doorway', 'area_exit']);
+/** The tile rectangle an interactable covers: `width`×`height` from (x, y), one tile when unsized. */
+const rectOf = (it) => ({ x: it.x, y: it.y, w: it.width ?? 1, h: it.height ?? 1 });
 /** Positions are sampled every 2px. Finer only slows it down; the gaps that matter are >= 8px. */
 const PROBE_STEP = 2;
 const ESCAPE_MARGIN_TILES = 2;
@@ -425,8 +444,15 @@ function checkContainment(file, map, rules) {
   }
 
   // Interactables block too, and the connection doors are interactables — without them the
-  // fill walks straight out through every doorway and every map looks broken.
+  // fill walks straight out through every doorway and every map looks broken. A threshold blocks
+  // nothing; an area exit is where the fill stops instead (below).
+  const exits = (map.interactables ?? []).filter((it) => it.type === 'area_exit').map((it) => {
+    const r = rectOf(it);
+    return { it, x0: r.x * TS, y0: r.y * TS, x1: (r.x + r.w) * TS, y1: (r.y + r.h) * TS, touched: false };
+  });
+  const exitAt = (x, y) => exits.find((e) => x < e.x1 && x + PLAYER_W > e.x0 && y < e.y1 && y + PLAYER_H > e.y0);
   for (const it of map.interactables ?? []) {
+    if (THRESHOLD_TYPES.has(it.type)) continue;
     const tx = it.x * TS;
     const ty = it.y * TS;
     // A frame may declare several boxes — the L-shaped fence corners do.
@@ -465,6 +491,8 @@ function checkContainment(file, map, rules) {
   const key = (x, y) => (y / PROBE_STEP) * cols + x / PROBE_STEP;
   const escapeX = ESCAPE_MARGIN_TILES * TS;
   const escapeY = ESCAPE_MARGIN_TILES * TS;
+  const base = map.layers.find((l) => l.name === 'ground-base').data;
+  const offGround = (x, y) => !base[Math.floor((y + PLAYER_H / 2) / TS) * W + Math.floor((x + PLAYER_W / 2) / TS)];
 
   const queue = [startX - (startX % PROBE_STEP), startY - (startY % PROBE_STEP)];
   seen[key(queue[0], queue[1])] = 1;
@@ -473,7 +501,11 @@ function checkContainment(file, map, rules) {
     const x = queue[qi];
     const y = queue[qi + 1];
 
-    if (x < escapeX || y < escapeY || x + PLAYER_W > pxW - escapeX || y + PLAYER_H > pxH - escapeY) {
+    // Touching a trigger is leaving through it: the player is handed on before they can go further.
+    const exit = exitAt(x, y);
+    if (exit) { exit.touched = true; continue; }
+
+    if (x < escapeX || y < escapeY || x + PLAYER_W > pxW - escapeX || y + PLAYER_H > pxH - escapeY || offGround(x, y)) {
       console.log(`${file}: the player can leave the map — reached tile (${Math.floor(x / TS)}, ${Math.floor(y / TS)})`);
       return 1;
     }
@@ -489,7 +521,82 @@ function checkContainment(file, map, rules) {
     }
   }
 
+  for (const e of exits.filter((ex) => !ex.touched)) {
+    console.log(`${file}: the opening toward ${e.it.destination} (${e.it.id}) can't be reached from the spawn`);
+    return 1;
+  }
+
+  // Every tile the player's centre reached, for the view check below.
+  const reached = new Set();
+  for (let qi = 0; qi < queue.length; qi += 2) {
+    reached.add(Math.floor((queue[qi + 1] + PLAYER_H / 2) / TS) * W + Math.floor((queue[qi] + PLAYER_W / 2) / TS));
+  }
+  reachedTiles.set(file, reached);
+
+  // Arrivals — placed exactly as the game places them: the box's top-left on the tile's corner.
+  for (const it of (map.interactables ?? []).filter((d) => d.arrival)) {
+    const ax = it.arrival.x * TS;
+    const ay = it.arrival.y * TS;
+    const where = `${file}: the arrival from ${it.destination} at (${it.arrival.x}, ${it.arrival.y})`;
+    if (!boxClear(ax, ay)) { console.log(`${where} is inside a collider`); return 1; }
+    if (exitAt(ax, ay)) { console.log(`${where} overlaps a trigger — the player would bounce straight back`); return 1; }
+    const r = rectOf(it);
+    if (ax < (r.x + r.w) * TS && ax + PLAYER_W > r.x * TS && ay < (r.y + r.h) * TS && ay + PLAYER_H > r.y * TS) {
+      console.log(`${where} overlaps its own door`); return 1;
+    }
+    if (!reached.has(Math.floor((ay + PLAYER_H / 2) / TS) * W + Math.floor((ax + PLAYER_W / 2) / TS))) {
+      console.log(`${where} is outside the region the spawn reaches`); return 1;
+    }
+  }
   return 0;
+}
+
+/** `checkContainment`'s reachable tiles per overworld file, for `checkView`. */
+const reachedTiles = new Map();
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The view — can the player SEE past the map?
+//
+// The camera centres on the player and does not clamp to the map (Camera.follow), so whatever is
+// round a reachable tile is on screen. `ViewportSystem` caps the view at 32×18 tiles on any canvas
+// up to its MAX_SCALE (UI scale does not touch the world zoom), so half that, plus one tile for the
+// player standing part-way into the next cell, the 4 px camera lag and the 3 px shake, is VIEW_HALF.
+// Every tile in that window round every reachable tile must be on the map and have `ground-base`;
+// an empty cell there is the void showing. Must match `border.forest.view` in the generator.
+// ─────────────────────────────────────────────────────────────────────────────
+const VIEW_HALF = { x: 17, y: 10 };
+
+function checkView(file, map) {
+  const { width: W, height: H } = map;
+  const base = map.layers.find((l) => l.name === 'ground-base').data;
+  // Summed count of void cells, so each window is 4 lookups.
+  const sumW = W + 1;
+  const sum = new Int32Array(sumW * (H + 1));
+  for (let y = 0; y < H; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < W; x++) {
+      rowSum += base[y * W + x] ? 0 : 1;
+      sum[(y + 1) * sumW + x + 1] = sum[y * sumW + x + 1] + rowSum;
+    }
+  }
+  let bad = 0;
+  let example = null;
+  for (const i of reachedTiles.get(file) ?? []) {
+    const x = i % W;
+    const y = (i - x) / W;
+    const x0 = x - VIEW_HALF.x;
+    const y0 = y - VIEW_HALF.y;
+    const x1 = x + VIEW_HALF.x + 1;
+    const y1 = y + VIEW_HALF.y + 1;
+    const offMap = x0 < 0 || y0 < 0 || x1 > W || y1 > H;
+    const voids = offMap ? 1 : sum[y1 * sumW + x1] - sum[y0 * sumW + x1] - sum[y1 * sumW + x0] + sum[y0 * sumW + x0];
+    if (voids > 0) { bad++; example ??= { x, y, offMap }; }
+  }
+  if (bad > 0) {
+    console.log(`${file}: from ${bad} reachable tile(s) the view shows past the ground, e.g. (${example.x}, ${example.y})`
+      + (example.offMap ? ' — off the map' : ' — an empty ground-base cell'));
+  }
+  return bad > 0 ? 1 : 0;
 }
 
 const colliderRules = loadColliderRules();
@@ -502,6 +609,69 @@ if (escapes > 0) {
   process.exit(1);
 }
 console.log('All maps contain the player.');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The playable mask — where the game lets enemies and dogs spawn, wander and flee.
+//
+// `MapSystem.getPlayableMask` floods TILES from the spawn, 4-connected, over every tile no layer
+// gives a collider, with every transition (door, threshold, `area_exit` rectangle) a wall (`playableMask` in
+// src/entities/world/MapTransition.ts). Recomputed here the same way: it must stay off the outer 2
+// tiles and the void — a tile flood that leaks would put a wave out in the woods past a trigger — and
+// every arrival must be in it.
+// ─────────────────────────────────────────────────────────────────────────────
+let maskLeaks = 0;
+for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f))) {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+  const { width: W, height: H } = map;
+  const base = map.layers.find((l) => l.name === 'ground-base').data;
+  const solid = (i) => map.layers.some((l) => colliderRules.has(l.data[i]));
+  const wall = new Uint8Array(W * H);
+  for (const it of (map.interactables ?? []).filter((d) => d.destination)) {
+    const r = rectOf(it);
+    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) wall[y * W + x] = 1;
+  }
+  const mask = new Uint8Array(W * H);
+  const queue = [map.spawnY * W + map.spawnX];
+  mask[queue[0]] = 1;
+  let leak = null;
+  for (let q = 0; q < queue.length && !leak; q++) {
+    const i = queue[q];
+    const x = i % W;
+    const y = (i - x) / W;
+    if (x < ESCAPE_MARGIN_TILES || y < ESCAPE_MARGIN_TILES || x >= W - ESCAPE_MARGIN_TILES || y >= H - ESCAPE_MARGIN_TILES || !base[i]) leak = { x, y };
+    for (const n of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+      if (n < 0 || n >= W * H || mask[n] || wall[n] || solid(n)) continue;
+      mask[n] = 1;
+      queue.push(n);
+    }
+  }
+  if (leak) {
+    console.log(`${file}: the playable mask leaks out of the map at tile (${leak.x}, ${leak.y}) — enemies could spawn outside`);
+    maskLeaks++;
+    continue;
+  }
+  for (const it of (map.interactables ?? []).filter((d) => d.arrival)) {
+    if (!mask[it.arrival.y * W + it.arrival.x]) {
+      console.log(`${file}: the arrival from ${it.destination} (${it.arrival.x}, ${it.arrival.y}) is outside the playable mask`);
+      maskLeaks++;
+    }
+  }
+}
+if (maskLeaks > 0) {
+  console.log(`\n${maskLeaks} playable-mask problem(s).`);
+  process.exit(1);
+}
+console.log('Every playable mask stays inside its map, behind its triggers, and holds every arrival.');
+
+let seeOut = 0;
+for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f))) {
+  seeOut += checkView(file, JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8')));
+}
+if (seeOut > 0) {
+  console.log(`\n${seeOut} map(s) where the player can see past the ground.`);
+  process.exit(1);
+}
+console.log(`No reachable tile sees past the ground (a ${2 * VIEW_HALF.x + 1}x${2 * VIEW_HALF.y + 1}-tile view round each).`);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Door orientation — is there walkable floor DIRECTLY BELOW every door?
@@ -528,11 +698,11 @@ function checkDoorOrientation(file, map, rules) {
   const isWater = (i) => overlay && materialOf(overlay[i]) === 'water';
 
   let bad = 0;
-  // A DOORWAY is a threshold, not a door: it draws no facing sprite and is walked onto from whatever
-  // direction the passage runs, which is the entire reason it exists (see `alwaysOpen` in
+  // A DOORWAY or an AREA_EXIT is a threshold, not a door: it draws no facing sprite and is walked onto
+  // from whatever direction the passage runs, which is the entire reason it exists (see `alwaysOpen` in
   // InteractableRegistry). "Floor below it" is a rule about a south-facing sprite, so it does not apply
-  // — and asserting it would forbid the east-west corridors thresholds were added to serve.
-  const facing = (it) => it.destination && it.type !== 'doorway';
+  // — and asserting it would forbid the east-west corridors and openings thresholds serve.
+  const facing = (it) => it.destination && !THRESHOLD_TYPES.has(it.type);
   for (const door of (map.interactables ?? []).filter(facing)) {
     // The door's own cell must be clear of tiles. A door draws its own sprite and owns a dynamic
     // collider, so a tile here both hides it and blocks the doorway permanently — which is what a
@@ -580,17 +750,19 @@ console.log('Every door has walkable floor below it.');
 //
 // Also flags rooms with no way out, since a room's exit door is what makes it not a trap, and any
 // link without a door back: the generator places each side of a connection separately, so one
-// side failing used to ship as a one-way door.
+// side failing used to ship as a one-way door. And a link between two chunks must land the player on
+// the far side's door back (its `arrival`), not on that chunk's spawn.
 // ─────────────────────────────────────────────────────────────────────────────
 const allMapFiles = readdirSync(MAPS_DIR).filter(
   (f) => f.endsWith('.json') && !f.startsWith('world-minimap')
 );
 const knownMapIds = new Set(allMapFiles.map((f) => f.replace(/\.json$/, '')));
 
-const doorDestinations = new Map(allMapFiles.map((f) => {
+const doorsByMap = new Map(allMapFiles.map((f) => {
   const map = JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf-8'));
-  return [map.id, new Set((map.interactables ?? []).filter((it) => it.destination).map((it) => it.destination))];
+  return [map.id, (map.interactables ?? []).filter((it) => it.destination)];
 }));
+const doorDestinations = new Map([...doorsByMap].map(([id, doors]) => [id, new Set(doors.map((it) => it.destination))]));
 
 let linkProblems = 0;
 for (const file of allMapFiles) {
@@ -603,6 +775,10 @@ for (const file of allMapFiles) {
       linkProblems++;
     } else if (!doorDestinations.get(door.destination).has(map.id)) {
       console.log(`${file}: door ${door.id} leads to ${door.destination}, which has no door back`);
+      linkProblems++;
+    } else if (OVERWORLD_PATTERN.test(file) && OVERWORLD_PATTERN.test(`${door.destination}.json`)
+      && !doorsByMap.get(door.destination).some((back) => back.destination === map.id && back.arrival)) {
+      console.log(`${file}: door ${door.id} leads to ${door.destination}, whose door back has no arrival — the player would land on its spawn`);
       linkProblems++;
     }
   }
@@ -618,6 +794,136 @@ if (linkProblems > 0) {
   process.exit(1);
 }
 console.log(`All ${knownMapIds.size} maps' door links resolve, both ways.`);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The way back — can a player who walks through any door always walk back?
+//
+// Every transition A → B, on every map (chunks, rooms, rooms behind rooms): the player lands in B on
+// the `arrival` of B's door back to A (or B's spawn, when it declares none — exactly as `arrivalTile`
+// in src/entities/world/MapTransition.ts resolves it). From there a pixel flood with the real 12×14
+// box must reach a door back to A, without passing a locked door. A door is locked when it needs a key
+// (`requiresKey` on the instance, or a keyed type) that is not provably somewhere in the world — and the
+// generator places no keys, so every keyed door counts as shut. Every other door and threshold is a
+// way through: touching it is where the flood stops (that is the transition). Crates, fences and the
+// rest are solid, as in the containment check. And no link between two chunks may need a key at all.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Types whose def in InteractableRegistry.ts carries a `requiresKey` (restated: that file is TypeScript). */
+const KEYED_TYPES = new Set(['industrial_door', 'vault_door', 'warehouse_door', 'lab_door']);
+/** Keys that provably exist somewhere in the world. The generator places none, so: none. */
+const KEYS_IN_WORLD = new Set();
+const needsKey = (it) => !!it.requiresKey || KEYED_TYPES.has(it.type);
+const locked = (it) => needsKey(it) && !(it.requiresKey && KEYS_IN_WORLD.has(it.requiresKey));
+
+/**
+ * Floods `map` from the player box at tile (tx, ty), placed as the game places it (top-left on the
+ * tile's corner). Returns `{ error }` when the start is in a collider or on a transition, else
+ * `{ doors }` — every unlocked door or threshold the box can touch.
+ */
+function doorsReachableFrom(map, rules, tx, ty) {
+  const { width: W, height: H, tileSize: TS } = map;
+  const pxW = W * TS;
+  const pxH = H * TS;
+  const blocked = new Uint8Array(pxW * pxH);
+  const mark = (x, y, w, h) => {
+    for (let py = Math.max(0, y); py < Math.min(pxH, y + h); py++) blocked.fill(1, py * pxW + Math.max(0, x), py * pxW + Math.min(pxW, x + w));
+  };
+  for (const layer of map.layers) {
+    for (let i = 0; i < layer.data.length; i++) {
+      const rule = rules.get(layer.data[i]);
+      if (!rule) continue;
+      const x = (i % W) * TS;
+      const y = Math.floor(i / W) * TS;
+      if (rule === true) mark(x, y, TS, TS);
+      else for (const box of rule) mark(x + box.x, y + box.y, box.width, box.height);
+    }
+  }
+  const zones = [];
+  for (const it of map.interactables ?? []) {
+    if (it.destination && !locked(it)) {
+      const r = rectOf(it);
+      zones.push({ it, x0: r.x * TS, y0: r.y * TS, x1: (r.x + r.w) * TS, y1: (r.y + r.h) * TS });
+      continue;
+    }
+    const shaped = FRAME_COLLIDERS.get(INTERACTABLE_FRAMES[it.type]);
+    if (shaped) for (const box of shaped) mark(it.x * TS + box.x, it.y * TS + box.y, box.width, box.height);
+    else mark(it.x * TS, it.y * TS, TS, TS);
+  }
+  const sumW = pxW + 1;
+  const sum = new Int32Array(sumW * (pxH + 1));
+  for (let y = 0; y < pxH; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < pxW; x++) {
+      rowSum += blocked[y * pxW + x];
+      sum[(y + 1) * sumW + x + 1] = sum[y * sumW + x + 1] + rowSum;
+    }
+  }
+  const clear = (x, y) => x >= 0 && y >= 0 && x + PLAYER_W <= pxW && y + PLAYER_H <= pxH
+    && sum[(y + PLAYER_H) * sumW + x + PLAYER_W] - sum[y * sumW + x + PLAYER_W] - sum[(y + PLAYER_H) * sumW + x] + sum[y * sumW + x] === 0;
+  const touching = (x, y) => zones.filter((z) => x < z.x1 && x + PLAYER_W > z.x0 && y < z.y1 && y + PLAYER_H > z.y0);
+
+  const sx = tx * TS;
+  const sy = ty * TS;
+  if (!clear(sx, sy)) return { error: 'is inside a collider' };
+  if (touching(sx, sy).length > 0) return { error: `is on a transition (${touching(sx, sy)[0].it.id}) — the player would bounce straight back` };
+
+  const doors = new Set();
+  const cols = Math.ceil(pxW / PROBE_STEP);
+  const seen = new Uint8Array(cols * Math.ceil(pxH / PROBE_STEP));
+  const queue = [sx, sy];
+  seen[(sy / PROBE_STEP) * cols + sx / PROBE_STEP] = 1;
+  for (let qi = 0; qi < queue.length; qi += 2) {
+    const x = queue[qi];
+    const y = queue[qi + 1];
+    const hit = touching(x, y);
+    if (hit.length > 0) { for (const z of hit) doors.add(z.it); continue; }
+    for (const [dx, dy] of [[PROBE_STEP, 0], [-PROBE_STEP, 0], [0, PROBE_STEP], [0, -PROBE_STEP]]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      const k = (ny / PROBE_STEP) * cols + nx / PROBE_STEP;
+      if (nx < 0 || ny < 0 || seen[k] || !clear(nx, ny)) continue;
+      seen[k] = 1;
+      queue.push(nx, ny);
+    }
+  }
+  return { doors };
+}
+
+const mapsById = new Map(allMapFiles.map((f) => {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf-8'));
+  return [map.id, map];
+}));
+let noWayBack = 0;
+let transitions = 0;
+const floods = new Map();
+for (const [fromId, from] of mapsById) {
+  for (const door of (from.interactables ?? []).filter((it) => it.destination)) {
+    transitions++;
+    const to = mapsById.get(door.destination);
+    if (OVERWORLD_PATTERN.test(`${fromId}.json`) && OVERWORLD_PATTERN.test(`${to.id}.json`) && needsKey(door)) {
+      console.log(`${fromId}: the link ${door.id} to ${to.id} needs a key — a link between chunks must be keyless`);
+      noWayBack++;
+    }
+    const back = (to.interactables ?? []).find((it) => it.destination === fromId && it.arrival);
+    const at = back ? back.arrival : { x: to.spawnX, y: to.spawnY };
+    const key = `${to.id}@${at.x},${at.y}`;
+    if (!floods.has(key)) floods.set(key, doorsReachableFrom(to, colliderRules, at.x, at.y));
+    const flood = floods.get(key);
+    const where = `${fromId} → ${to.id}: arriving at (${at.x}, ${at.y})${back ? '' : ' (the spawn)'}`;
+    if (flood.error) {
+      console.log(`${where} ${flood.error}`);
+      noWayBack++;
+    } else if (![...flood.doors].some((it) => it.destination === fromId)) {
+      console.log(`${where}, the player can't walk to an unlocked door back to ${fromId}`);
+      noWayBack++;
+    }
+  }
+}
+if (noWayBack > 0) {
+  console.log(`\n${noWayBack} transition(s) with no way back.`);
+  process.exit(1);
+}
+console.log(`All ${transitions} transitions have a keyless way back from where they land, and no link between chunks needs a key.`);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // World layout — do any two chunks' contents overlap on the world map?
@@ -903,11 +1209,13 @@ if (bossProblems > 0) {
 console.log(`All ${bossCount} boss placement(s) are clear of colliders.`);
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Water vs the wall ring, and river width
+// Water vs the border, and river width
 //
-// A river is routed around every ring (`routeRiver`) and a lake's widest shore keeps off one, so no
-// water may sit under a ring tile or touch it from both sides. Doors count as ring: the outside is
-// flood-filled from the map edge through everything that is neither.
+// A river is routed around every chunk's border (`routeRiver`) and a lake's widest shore keeps off
+// one, so no water may sit under a border tile or touch it from both sides. The border is whatever
+// blocks a whole tile at tile level — a wall ring's cells, a forest band's cluster footprints — and
+// doors count as part of it: the outside is flood-filled from the map edge through everything that
+// is none of those, and a border tile is a blocking one the outside reaches.
 //
 // And a river is a hard edge of the world — at least 5 wide, so it can't be crossed. The chunk's
 // clean-up passes may not narrow it: every tile the world plan calls river, at least 2 tiles inside
@@ -926,9 +1234,14 @@ for (const file of allMapFiles.filter((f) => OVERWORLD_PATTERN.test(f))) {
   const structures = layers.structures;
   const isWater = (i) => materialOf(overlay[i]) === 'water';
 
+  // An area exit's whole rectangle is part of the border too: the corridor past it is outside.
   const door = new Uint8Array(width * height);
-  for (const it of map.interactables ?? []) if (/door/.test(it.type)) door[it.y * width + it.x] = 1;
-  const solid = (i) => structures[i] !== 0 || door[i] === 1;
+  for (const it of map.interactables ?? []) {
+    if (!/door/.test(it.type) && it.type !== 'area_exit') continue;
+    const r = rectOf(it);
+    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) door[y * width + x] = 1;
+  }
+  const solid = (i) => structures[i] !== 0 || door[i] === 1 || objectBlocksCell(layers.objects[i]);
   const outside = new Uint8Array(width * height);
   const queue = [];
   const seed = (i) => { if (!solid(i) && !outside[i]) { outside[i] = 1; queue.push(i); } };
@@ -965,7 +1278,7 @@ for (const file of allMapFiles.filter((f) => OVERWORLD_PATTERN.test(f))) {
     }
   }
   if (crossing > 0) {
-    console.log(`${file}: ${crossing} wall-ring tiles have water under them or on both sides`);
+    console.log(`${file}: ${crossing} border tiles have water under them or on both sides`);
     waterProblems++;
   }
 
@@ -999,4 +1312,4 @@ if (waterProblems > 0) {
   process.exit(1);
 }
 const narrowest = Math.min(...biome.rivers.map((r) => r.width));
-console.log(`No water crosses a wall ring, and all ${biome.rivers.length} rivers keep their full width (narrowest ${narrowest}).`);
+console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} rivers keep their full width (narrowest ${narrowest}).`);

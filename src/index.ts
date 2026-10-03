@@ -8,6 +8,7 @@ import { AnimationSystem } from './systems/render/AnimationSystem';
 import { LightingSystem } from './systems/render/LightingSystem';
 import type { LightMapSource } from './entities/world/LightMap';
 import { TileClass } from './entities/world/LightingConfig';
+import { arrivalTile, overlapsZone, type TransitionZone } from './entities/world/MapTransition';
 import { PlayerSystem } from './systems/actors/PlayerSystem';
 import { hydratePlayerBuffs, resetPlayerBuffs } from './systems/actors/PlayerBuffs';
 import { resetCamouflage } from './systems/actors/PlayerCamouflage';
@@ -18,6 +19,7 @@ import { DogSystem } from './systems/actors/DogSystem';
 import { RodentSystem } from './systems/actors/RodentSystem';
 import { CrowSystem } from './systems/actors/CrowSystem';
 import { CombatSystem } from './systems/gameplay/CombatSystem';
+import { MountedWeaponSystem } from './systems/gameplay/MountedWeaponSystem';
 import { ItemSystem } from './systems/gameplay/ItemSystem';
 import { InteractableSystem } from './systems/gameplay/InteractableSystem';
 import { PlacingSystem } from './systems/gameplay/PlacingSystem';
@@ -49,7 +51,7 @@ import { MapOverlay } from './ui/overlays/MapOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import type { StorySceneId } from './entities/world/StoryScenes';
-import { debugRuntime, ENTITY_LAYER_Z, lightingRuntime, MAX_FRAME_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z } from './constants';
+import { debugRuntime, ENTITY_LAYER_Z, lightingRuntime, MAX_FRAME_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z, AIM_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
 import { PLAYER_STATS } from './entities/actors/PlayerConfig';
 import { ActorKind } from './entities/actors/ActorCollision';
@@ -287,6 +289,13 @@ async function bootGame() {
   tooltipLayer.zIndex = TOOLTIP_LAYER_Z;
   renderer.stage.addChild(tooltipLayer);
 
+  // The mounted gun's aiming cursor and heat bar: world-space UI above everything, tooltips and
+  // lighting included, mirrored to the camera like the two layers above.
+  const aimLayer = new Container();
+  aimLayer.scale.set(viewport.scale);
+  aimLayer.zIndex = AIM_LAYER_Z;
+  renderer.stage.addChild(aimLayer);
+
   // Day/night grade, vignette and rain — blended quads between the entity layer and the
   // tooltips. Builds nothing at all while `lightingRuntime.enabled` is false.
   const lighting = new LightingSystem(
@@ -328,6 +337,8 @@ async function bootGame() {
     entityLayer.y = worldContainer.y;
     tooltipLayer.x = worldContainer.x;
     tooltipLayer.y = worldContainer.y;
+    aimLayer.x = worldContainer.x;
+    aimLayer.y = worldContainer.y;
     lighting.syncTransform(worldContainer.x, worldContainer.y);
   };
 
@@ -470,6 +481,17 @@ async function bootGame() {
   combatSystem.setPlayerSystem(playerSystem);
   combatSystem.setInteractableSystem(interactableSystem);
 
+  // Heavy guns fixed in the world. Spawned per chunk like the actors (boot here; resume and door
+  // transitions below), after the collision world knows the chunk.
+  const mountedWeaponSystem = new MountedWeaponSystem(entityLayer, aimLayer, input, animationSystem, soundSystem, collisionWorld);
+  mountedWeaponSystem.setCombatSystem(combatSystem);
+  mountedWeaponSystem.setCamera(camera);
+  mountedWeaponSystem.setPlayerSystem(playerSystem);
+  await mountedWeaponSystem.init();
+  if (chunk) mountedWeaponSystem.spawnForChunk(chunk);
+  collisionWorld.registerColliderProvider('mountedWeapons', () => mountedWeaponSystem.getColliders());
+  (window as unknown as { __mountedWeaponSystem: MountedWeaponSystem }).__mountedWeaponSystem = mountedWeaponSystem;
+
   const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, collisionWorld, enemySystem, soundSystem, animationSystem);
   throwableSystem.setEffectsLayer(effectsLayer);
   // The effect sheets (explosion, fire, blood, dust) are started here and awaited once, below,
@@ -522,6 +544,7 @@ async function bootGame() {
   hudSlotBar.setItemSystem(itemSystem);
   hudSlotBar.setDogSystem(dogSystem);
   hudSlotBar.setPlacingSystem(placingSystem);
+  hudSlotBar.setMountedWeaponSystem(mountedWeaponSystem);
 
   /**
    * The player's stat card, top-left. The provider is re-read every frame, so nothing here
@@ -596,6 +619,7 @@ async function bootGame() {
   const interactionPrompt = new InteractionPromptHUD(itemSystem, interactableSystem);
   interactionPrompt.setPlacingSystem(placingSystem);
   interactionPrompt.setDogSystem(dogSystem);
+  interactionPrompt.setMountedWeaponSystem(mountedWeaponSystem);
   const gameKeyHint = new GameKeyHintHUD();
   gameKeyHint.setPlacingSystem(placingSystem);
 
@@ -786,6 +810,7 @@ async function bootGame() {
     rodentSystem.clearAll();
     crowSystem.clearAll();
     combatSystem.clearAll();
+    mountedWeaponSystem.clearAll();
     itemSystem.clearAll();
     placingSystem.clearAll();
     throwableSystem.clearAll();
@@ -816,6 +841,7 @@ async function bootGame() {
       dogSystem.spawnForChunk(newChunk);
       rodentSystem.spawnForChunk(newChunk);
       crowSystem.spawnForChunk(newChunk);
+      mountedWeaponSystem.spawnForChunk(newChunk);
       musicSystem.playMusic(newChunk.ambientMusic ?? null);
       musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
       camera.follow(
@@ -829,22 +855,17 @@ async function bootGame() {
     gameStore.getState().touchSaveTimestamp();
   };
 
-  /** AABB test of the player against a door tile, used to trigger map transitions. */
-  function playerOverlapsDoor(door: { x: number; y: number }): boolean {
-    const state = gameStore.getState();
-    const px = state.playerPosition.x;
-    const py = state.playerPosition.y;
-    const pw = PLAYER_STATS.hitboxW;
-    const ph = PLAYER_STATS.hitboxH;
-    const dx = door.x * TILE_SIZE;
-    const dy = door.y * TILE_SIZE;
-    return px < dx + TILE_SIZE && px + pw > dx && py < dy + TILE_SIZE && py + ph > dy;
+  /** AABB test of the player against a door's tile rectangle, used to trigger map transitions. */
+  function playerOverlapsDoor(door: TransitionZone): boolean {
+    const { x, y } = gameStore.getState().playerPosition;
+    return overlapsZone({ x, y, width: PLAYER_STATS.hitboxW, height: PLAYER_STATS.hitboxH }, door, TILE_SIZE);
   }
 
   /** Drops the player's items, hides them, and shows the death screen. Idempotent. */
   function handleDeath() {
     if (dead) return;
     dead = true;
+    mountedWeaponSystem.dismount();
     // Power-ups die with the player, like camouflage: they are a transient status, and carrying a
     // half-spent energy drink through a respawn would be a stranger outcome than losing it.
     resetPlayerBuffs();
@@ -947,7 +968,7 @@ async function bootGame() {
     // where its branch early-returns before playerSystem.update(). The player keeps
     // whatever position the roll reached — no rewind, no snap to a tile.
     if (dead || paused || inventoryOpen || chestOpen || mapOpen || storyDirector.isOpen || transitionSystem.transitioning
-        || placingSystem.isActive() || input.getMode() !== InputMode.GAMEPLAY) {
+        || placingSystem.isActive() || !input.isGameplayMode()) {
       playerSystem.cancelRoll();
       // Same reasoning as the roll: a freeze belongs to live gameplay only, so anything that
       // isn't live gameplay ends it here rather than letting it thaw into a later frame.
@@ -1120,6 +1141,8 @@ async function bootGame() {
       const t1 = stamp();
       interactableSystem.update(rawDt);
       const t2 = stamp();
+      // Before the player: a mounted gun sets the gunner's facing for this frame's sprite.
+      mountedWeaponSystem.update(rawDt);
       playerSystem.setAttacking(combatSystem.playerIsAttacking);
       playerSystem.update(rawDt);
       const t3 = stamp();
@@ -1169,6 +1192,9 @@ async function bootGame() {
       const openedDoors = interactableSystem.getOpenedDoorsWithDestination();
       for (const door of openedDoors) {
         if (playerOverlapsDoor(door)) {
+          // Read now: the store's `currentMap` is still the map being left, which is what picks the
+          // destination's door back (and so where on it the player arrives).
+          const fromMap = gameStore.getState().currentMap;
           transitionSystem.transition(
             door.destination,
             () => {
@@ -1205,23 +1231,30 @@ async function bootGame() {
               itemSystem.spawnForChunk(newChunk.id);
               // The player moves first: every actor spawn measures its safety radius from the
               // player and refreshes the body lists from their box, so spawning before this
-              // placed the first wave against the OLD map's player position.
+              // placed the first wave against the OLD map's player position. They land just inside
+              // the new map's door back to the old one when it declares an `arrival` (a trail's
+              // opening, a wall door), else on its spawn — see `arrivalTile`.
+              const arrival = arrivalTile(newChunk, fromMap);
               gameStore.getState().updatePosition({
-                x: newChunk.spawnX * TILE_SIZE,
-                y: newChunk.spawnY * TILE_SIZE,
+                x: arrival.x * TILE_SIZE,
+                y: arrival.y * TILE_SIZE,
               });
+              // Facing into the map, away from the door they came through. Presentation state on the
+              // façade (`Entity.direction`), not the save — the next step overrides it as ever.
+              if (arrival.facing) player.direction = arrival.facing;
               enemySystem.spawnForChunk(newChunk);
               dogSystem.spawnForChunk(newChunk);
               rodentSystem.spawnForChunk(newChunk);
               crowSystem.spawnForChunk(newChunk);
+              mountedWeaponSystem.spawnForChunk(newChunk);
               musicSystem.playMusic(newChunk.ambientMusic ?? null);
               musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
               gameStore.getState().setCurrentMap(newChunk.id);
               gameStore.getState().markLocationVisited(newChunk.id);
-              debugRuntime.log(`[DEBUG] map transition: → ${newChunk.id} spawn tile:(${newChunk.spawnX},${newChunk.spawnY})`);
+              debugRuntime.log(`[DEBUG] map transition: ${fromMap} → ${newChunk.id} arrival tile:(${arrival.x},${arrival.y})`);
               camera.follow(
-                newChunk.spawnX * TILE_SIZE + PLAYER_STATS.hitboxW / 2,
-                newChunk.spawnY * TILE_SIZE + PLAYER_STATS.hitboxH / 2,
+                arrival.x * TILE_SIZE + PLAYER_STATS.hitboxW / 2,
+                arrival.y * TILE_SIZE + PLAYER_STATS.hitboxH / 2,
               );
               // entityLayer/tooltipLayer sit on the stage and mirror worldContainer's
               // transform by hand. The loop's sync is skipped while `transitioning`, so
@@ -1250,6 +1283,7 @@ async function bootGame() {
     worldContainer.scale.set(scale);
     entityLayer.scale.set(scale);
     tooltipLayer.scale.set(scale);
+    aimLayer.scale.set(scale);
     playerSystem.setScale(scale);
     lighting.setScale(scale);
     // Static per-chunk debug collider outlines still reflect the old zoom until the next

@@ -1,10 +1,15 @@
 ## Ideas
 
--> Map Improvement: /home/ec2-user/workplace/z-day/MAP-IMPROVEMENT.md
+-> Map Feature: indoor rooms
+  -> need to flesh out the indoor rooms feature, make it like human homes, hardware shops, abandon buildlings, concrete buildings, hospital, garages, warehouses
+  -> dungeon/nested buildings
+  -> enter the ground level building floor OR a sewer hatch/ladder
+  -> rope/ladder/stair UP or DOWN a floor
+  -> multiple floors on the same level, and possibly nested layers DOWNWARDS
 -> Map Feature: height illusion
   -> add height illusions to world map rooms, add 1 layer tall "walls" throughout map, with "stairs" to pass through to get to next level
--> Feature: mountable weapon
-  -> /home/ec2-user/workplace/z-day/.dev/MOUNTABLE-WEAPON-FEATURE.md
+  -> see this tilesheet, how it's an elevated corner peice that seamlessly connects with the next ground tile! /home/ec2-user/workplace/z-day/.dev/assets/sprites/random/8_cave.png
+  -> to start, let's just do grass/dirt combinations, nothing else fancy. In the future, we can always extend this to dessert, and urban environments.
 -> Improve build mode:
   - make it much easier to place/pick up placeables..
   - rotate place-able items (Q/E keys)
@@ -30,10 +35,6 @@
   -> fianlize the Loot tables
   -> Item progression - balancing the in-world items, so we can stay alive but still need to scavange.
 - Feature: farms??
-- Feature: dungeon/nested buildings
-  -> enter the ground level building floor OR a sewer hatch/ladder
-  -> rope/ladder/stair UP or DOWN a floor
-  -> multiple floors on the same level, and possibly nested layers DOWNWARDS
 
 ## Game Content
 
@@ -64,26 +65,3 @@ Pokemon
 - like in the movie 21 days where the little monkey is sitting in the chair and watching all of these TVs, I could have a cut scene where there’s a zombie strapped out to the chair, watching all of these TVs being trained.
 - Reference: 2-page DNA research paper!
 - Say hello to my little friend” (cut scene, achievement, or first time picking up a weapon, or item description)
-
-## Tile Ideas
-
-Static World Object:
-- Tree
-- Bush
-- Rock
-- Dead log
-- Building wall
-- Building roof
-- Small wall
-- Stair N/S
-- Stair E/W
-- Car
-- Shipping Container
-- Lamp post
-
-
-Interactable World Object:
-- Chest
-- Wall ladder
-- Ladder hole
-- Door N/S

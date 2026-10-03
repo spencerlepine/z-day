@@ -32,6 +32,14 @@ export enum Action {
   /** Inside the map only. */
   ZOOM_IN = 'zoom_in',
   ZOOM_OUT = 'zoom_out',
+  /**
+   * Mounted only: the arrows steer the aiming cursor. Separate actions from UP/DOWN/LEFT/RIGHT so
+   * `getMovementVector` reads zero while mounted and nothing that walks the player has to check.
+   */
+  AIM_UP = 'aim_up',
+  AIM_DOWN = 'aim_down',
+  AIM_LEFT = 'aim_left',
+  AIM_RIGHT = 'aim_right',
 }
 
 /**
@@ -46,6 +54,11 @@ export enum InputMode {
   DIALOG = 'dialog',
   /** The full-screen world map: arrows pan, -/+ zoom, Back closes. */
   MAP = 'map',
+  /**
+   * Live gameplay on a mounted gun: arrows aim the cursor, attack fires, use dismounts. A
+   * *gameplay* mode — see `Input.setGameplayMode` for how it survives menus and pauses.
+   */
+  MOUNTED = 'mounted',
 }
 
 const ARROW_KEYS: Record<string, Action> = {
@@ -129,12 +142,24 @@ const MAP_KEY_MAP: Record<string, Action> = {
   KeyM: Action.BACK,
 };
 
+/** Mounted: no walking, no inventory, map or slot scrolling — aim, fire, dismount, pause. */
+const MOUNTED_KEY_MAP: Record<string, Action> = {
+  ArrowUp: Action.AIM_UP,
+  ArrowDown: Action.AIM_DOWN,
+  ArrowLeft: Action.AIM_LEFT,
+  ArrowRight: Action.AIM_RIGHT,
+  KeyD: Action.ATTACK,
+  KeyW: Action.CONSUME,
+  KeyP: Action.PAUSE,
+};
+
 const KEY_MAPS_BY_MODE: Record<InputMode, Record<string, Action>> = {
   [InputMode.GAMEPLAY]: GAMEPLAY_KEY_MAP,
   [InputMode.INVENTORY]: INVENTORY_KEY_MAP,
   [InputMode.PAUSE]: PAUSE_KEY_MAP,
   [InputMode.DIALOG]: DIALOG_KEY_MAP,
   [InputMode.MAP]: MAP_KEY_MAP,
+  [InputMode.MOUNTED]: MOUNTED_KEY_MAP,
 };
 
 /**
@@ -322,6 +347,8 @@ export class Input {
   private activeActions = new Set<Action>();
   private justPressedActions = new Set<Action>();
   private mode: InputMode = InputMode.GAMEPLAY;
+  /** Which mode "back to gameplay" means right now — GAMEPLAY, or MOUNTED while on a gun. */
+  private gameplayMode: InputMode.GAMEPLAY | InputMode.MOUNTED = InputMode.GAMEPLAY;
   /**
    * Monotonic count of key-down events. Callers that want to know "has the player
    * done anything lately?" snapshot this and compare — a counter avoids needing a
@@ -358,11 +385,31 @@ export class Input {
     });
   }
 
-  /** Switches the active key map, dropping any held/pending input from the old mode. */
+  /**
+   * Switches the active key map, dropping any held/pending input from the old mode.
+   *
+   * `GAMEPLAY` means "back to live play", so it lands in whichever gameplay mode is current —
+   * MOUNTED while the player is on a gun. That is what lets every menu, pause and dialog that
+   * closes with `setMode(GAMEPLAY)` return a mounted player to the gun without knowing guns exist.
+   */
   setMode(mode: InputMode) {
-    this.mode = mode;
+    this.mode = mode === InputMode.GAMEPLAY ? this.gameplayMode : mode;
     this.activeActions.clear();
     this.justPressedActions.clear();
+  }
+
+  /**
+   * Sets what live gameplay is — mounting a gun switches it to MOUNTED, dismounting back. Takes
+   * effect at once if live play is what's on now; otherwise when the open menu closes.
+   */
+  setGameplayMode(mode: InputMode.GAMEPLAY | InputMode.MOUNTED) {
+    this.gameplayMode = mode;
+    if (this.isGameplayMode()) this.setMode(mode);
+  }
+
+  /** True in either live-gameplay mode (on foot, or mounted). */
+  isGameplayMode(): boolean {
+    return this.mode === InputMode.GAMEPLAY || this.mode === InputMode.MOUNTED;
   }
 
   getMode(): InputMode {
@@ -396,6 +443,17 @@ export class Input {
   /** Called at the end of every game-loop iteration so justPressed lasts exactly one frame. */
   clearJustPressed() {
     this.justPressedActions.clear();
+  }
+
+  /** Held aim keys (mounted only) as an unnormalized vector, like `getMovementVector`. */
+  getAimVector(): { x: number; y: number } {
+    let x = 0;
+    let y = 0;
+    if (this.isActive(Action.AIM_LEFT)) x -= 1;
+    if (this.isActive(Action.AIM_RIGHT)) x += 1;
+    if (this.isActive(Action.AIM_UP)) y -= 1;
+    if (this.isActive(Action.AIM_DOWN)) y += 1;
+    return { x, y };
   }
 
   /** Held direction keys as an unnormalized vector; diagonals have both axes set. */

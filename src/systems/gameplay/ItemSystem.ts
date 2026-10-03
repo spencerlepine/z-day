@@ -22,7 +22,7 @@
  */
 import { Container, Sprite, Texture } from 'pixi.js';
 import { CollisionWorld } from '../../components/CollisionWorld';
-import { Action, Input } from '../../components/Input';
+import { Action, Input, InputMode } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { Enemy } from '../../entities/actors/Enemy';
 import { GROUND_ITEM_LIFETIME, GroundItem } from '../../entities/items/GroundItem';
@@ -187,7 +187,8 @@ export class ItemSystem {
     this._useKeyFreed = false;
     if (this.pickupCooldown > 0) this.pickupCooldown -= dt;
 
-    const useHeld = this.input.isActive(Action.CONSUME);
+    // Mounted, the use key is the gun's dismount, so it never sweeps up loot underfoot.
+    const useHeld = this.input.getMode() !== InputMode.MOUNTED && this.input.isActive(Action.CONSUME);
     if (!useHeld) {
       this.holdClaimedByPickup = false;
       this.pickupBlocked = false;

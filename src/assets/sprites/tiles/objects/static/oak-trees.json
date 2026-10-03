@@ -3383,5 +3383,6 @@
         }
       }
     }
-  }
+  },
+  "strongBulletCanPenetrate": true
 }

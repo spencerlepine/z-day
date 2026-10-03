@@ -120,8 +120,8 @@ interface TilesetDef {
    * cell, the exact box:
    *
    *   "colliders": {
-   *     "4067": true,                                        // whole tile
-   *     "4062": { "x": 0, "y": 8, "width": 16, "height": 8 }  // lower half only
+   *     "1067": true,                                        // whole tile
+   *     "1062": { "x": 0, "y": 8, "width": 16, "height": 8 }  // lower half only
    *   }
    *
    * A GID absent from the map is walkable, so a purely decorative sheet omits the
@@ -136,6 +136,12 @@ interface TilesetDef {
    * A sheet-wide flag rather than per-GID, because a liquid sheet is liquid throughout.
    */
   liquid?: boolean;
+  /**
+   * A strong bullet (`_strongBullet` ammo, a mounted .50 cal) passes through this sheet's solid
+   * tiles — trees. Ordinary rounds, walking and sight lines are unaffected. Sheet-wide like
+   * `liquid`, because a tree sheet is trees throughout. See `MapSystem.getStrongProjectileSolidGrid`.
+   */
+  strongBulletCanPenetrate?: boolean;
   /**
    * Tiles that animate. `image` is a frames sheet in this tileset's tile size, sliced
    * left-to-right, top-to-bottom; each `tiles` entry maps a GLOBAL id to its frame indices
@@ -187,6 +193,8 @@ interface ObjectSheetDef {
   size: { x: number; y: number };
   firstgid: number;
   objects: Record<string, ObjectDef>;
+  /** Copied onto the tileset — see `TilesetDef.strongBulletCanPenetrate`. */
+  strongBulletCanPenetrate?: boolean;
   /** Documentation only — never read at runtime. */
   description?: string;
 }
@@ -250,6 +258,7 @@ function objectSheetToTileset(sheet: ObjectSheetDef): TilesetDef {
     rows: sheet.size.y,
     firstgid: sheet.firstgid,
     colliders,
+    strongBulletCanPenetrate: sheet.strongBulletCanPenetrate,
   };
 }
 
@@ -399,6 +408,11 @@ export class TilesetSystem {
    */
   isLiquid(gid: number): boolean {
     return this.gidToTileset(gid)?.liquid === true;
+  }
+
+  /** Whether a strong bullet passes through this tile — see `strongBulletCanPenetrate`. */
+  isStrongBulletPenetrable(gid: number): boolean {
+    return this.gidToTileset(gid)?.strongBulletCanPenetrate === true;
   }
 
   /**

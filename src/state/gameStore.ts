@@ -253,7 +253,7 @@ export function freshDefaultState() {
     maxHunger: PLAYER_MAX_HUNGER,
     currentMap: '001_overworld', // TODO-DEV-TESTING
     timeOfDay: 0.32, // morning — see LIGHTING_CYCLE in LightingConfig.ts
-    playerPosition: { x: 656, y: 608 }, // spawnX:41 * 16, spawnY:38 * 16 from 001_overworld.json
+    playerPosition: { x: 880, y: 768 }, // spawnX:55 * 16, spawnY:48 * 16 from 001_overworld.json
     inventory: DEV_INITIAL_INVENTORY.map((s) => ({ ...s })) as InventoryGrid,
     equippedSlots: [...DEV_INITIAL_EQUIPPED],
     activeSlotIndex: 0,

@@ -77,7 +77,9 @@ import { reportColliderQuery, setChunkColliderTotal } from './ObjectCulling';
 import { Difficulty } from '../../entities/actors/EnemyTypes';
 import type { StorySceneId } from '../../entities/world/StoryScenes';
 import { MapInteractable } from '../../entities/world/InteractableRegistry';
-import { debugRuntime } from '../../constants';
+import { exitZonesOf, playableMask, transitionZonesOf } from '../../entities/world/MapTransition';
+import type { MapMountedWeapon } from '../../entities/world/MountedWeaponRegistry';
+import { debugRuntime, TILE_SIZE } from '../../constants';
 import { TileCollider, TilesetSystem } from './TilesetSystem';
 import { resolveAssetPath } from '../../utils/assetPath';
 
@@ -140,6 +142,8 @@ export interface MapChunk {
    * stat card all assume a single occupant.
    */
   boss?: MapBoss;
+  /** Mounted guns standing on this map (`MountedWeaponSystem`); absent on most maps. */
+  mountedWeapons?: MapMountedWeapon[];
   ambientMusic?: string;
   ambientSounds?: string[];
 }
@@ -181,6 +185,8 @@ export class MapSystem {
    * that travels *over* a water surface — bullets, sight lines, thrown explosives.
    */
   private projectileSolidGridCache = new Map<string, Uint8Array>();
+  /** The same with penetrable (tree) cells cleared too, for strong bullets. */
+  private strongProjectileSolidGridCache = new Map<string, Uint8Array>();
   /** Per-chunk grid of liquid surface cells (1 = water), built with the solidity grid. */
   private liquidGridCache = new Map<string, Uint8Array>();
   /**
@@ -197,6 +203,10 @@ export class MapSystem {
    * region further, which the search's expansion budget then catches.
    */
   private componentGridCache = new Map<string, Int32Array>();
+  /** Per chunk: `getPlayableMask`. Derived once from static data, like the grids above; never saved. */
+  private playableMaskCache = new Map<string, Uint8Array>();
+  /** Per chunk: `getExitBoxes`. */
+  private exitBoxCache = new Map<string, readonly AABB[]>();
   private loading = new Set<string>();
   private tilesets: TilesetSystem;
 
@@ -290,6 +300,8 @@ export class MapSystem {
     // walk: `grid` for movement, `projectileGrid` for anything that travels over the
     // surface. A cell holding both water and a wall stays blocked in both.
     const projectileGrid = new Uint8Array(chunk.width * chunk.height);
+    // And a third time for a strong bullet, which also passes through penetrable sheets (trees).
+    const strongProjectileGrid = new Uint8Array(chunk.width * chunk.height);
     const liquidGrid = new Uint8Array(chunk.width * chunk.height);
     const subTiles = new Map<number, TileCollider[]>();
     // Cells blocked across their whole footprint by at least one layer. Tracked
@@ -304,7 +316,10 @@ export class MapSystem {
         if (gid && this.tilesets.isSolid(gid)) {
           if (grid[i] !== 1) solidCount++;
           grid[i] = 1;
-          if (!this.tilesets.isLiquid(gid)) projectileGrid[i] = 1;
+          if (!this.tilesets.isLiquid(gid)) {
+            projectileGrid[i] = 1;
+            if (!this.tilesets.isStrongBulletPenetrable(gid)) strongProjectileGrid[i] = 1;
+          }
           const boxes = this.tilesets.getTileColliders(gid);
           if (boxes) {
             if (!fullTile.has(i)) subTiles.set(i, boxes);
@@ -317,6 +332,7 @@ export class MapSystem {
     }
     this.solidGridCache.set(chunk.id, grid);
     this.projectileSolidGridCache.set(chunk.id, projectileGrid);
+    this.strongProjectileSolidGridCache.set(chunk.id, strongProjectileGrid);
     this.liquidGridCache.set(chunk.id, liquidGrid);
     this.subTileColliderCache.set(chunk.id, subTiles);
     setChunkColliderTotal(solidCount);
@@ -332,6 +348,42 @@ export class MapSystem {
   getProjectileSolidGrid(chunk: MapChunk): Uint8Array {
     if (!this.projectileSolidGridCache.has(chunk.id)) this.getSolidGrid(chunk);
     return this.projectileSolidGridCache.get(chunk.id)!;
+  }
+
+  /**
+   * Like `getProjectileSolidGrid`, for a strong bullet: tiles of a `strongBulletCanPenetrate`
+   * sheet (trees) read as open too. A cell holding a tree and a wall stays blocked.
+   */
+  getStrongProjectileSolidGrid(chunk: MapChunk): Uint8Array {
+    if (!this.strongProjectileSolidGridCache.has(chunk.id)) this.getSolidGrid(chunk);
+    return this.strongProjectileSolidGridCache.get(chunk.id)!;
+  }
+
+  /**
+   * The playable area: 1 for every tile walkable from the spawn without crossing one of the map's
+   * transitions (`playableMask` over `getSolidGrid`, every door, threshold and area exit a wall). A forest opening joins the
+   * walking region to the woods past its trigger, so this — not the spawn's component — is what
+   * spawns and wander / flee targets are held to. Built once per chunk, never persisted.
+   */
+  getPlayableMask(chunk: MapChunk): Uint8Array {
+    const cached = this.playableMaskCache.get(chunk.id);
+    if (cached) return cached;
+    const solid = this.getSolidGrid(chunk);
+    const mask = playableMask(chunk.width, chunk.height, { x: chunk.spawnX, y: chunk.spawnY }, (i) => solid[i] === 1,
+      transitionZonesOf(chunk.interactables));
+    this.playableMaskCache.set(chunk.id, mask);
+    return mask;
+  }
+
+  /** The map's exits (`exitZonesOf`) as pixel boxes — where a wandering actor leaves the map. */
+  getExitBoxes(chunk: MapChunk): readonly AABB[] {
+    const cached = this.exitBoxCache.get(chunk.id);
+    if (cached) return cached;
+    const boxes = exitZonesOf(chunk.interactables).map((z) => ({
+      x: z.x * TILE_SIZE, y: z.y * TILE_SIZE, width: z.width * TILE_SIZE, height: z.height * TILE_SIZE,
+    }));
+    this.exitBoxCache.set(chunk.id, boxes);
+    return boxes;
   }
 
   /**

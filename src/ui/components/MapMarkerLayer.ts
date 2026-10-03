@@ -120,9 +120,9 @@ export class MapMarkerLayer {
       this.scannedDoors = doors;
       for (let i = 0; i < doors.length; i++) {
         const m = this.doors[i] ?? this.pushMarker(this.doors, MarkerKind.DOOR);
-        // A door's x/y is its tile; the marker points at that tile's centre.
-        m.worldX = (doors[i].x + 0.5) * TILE_SIZE;
-        m.worldY = (doors[i].y + 0.5) * TILE_SIZE;
+        // A door is a tile rectangle (one tile, or an area exit's span); the marker points at its centre.
+        m.worldX = (doors[i].x + doors[i].width / 2) * TILE_SIZE;
+        m.worldY = (doors[i].y + doors[i].height / 2) * TILE_SIZE;
         this.show(m, true);
       }
       for (let i = doors.length; i < this.doors.length; i++) this.show(this.doors[i], false);

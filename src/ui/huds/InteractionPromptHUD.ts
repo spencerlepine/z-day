@@ -21,6 +21,7 @@ import { DogSystem } from '../../systems/actors/DogSystem';
 import { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
 import { ItemSystem } from '../../systems/gameplay/ItemSystem';
 import { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
+import type { MountedWeaponSystem } from '../../systems/gameplay/MountedWeaponSystem';
 import { playerHeadAnchor, type TooltipPrompt, worldTooltipSystem } from '../../systems/feedback/WorldTooltipSystem';
 import { menuKeyHint, HintSource, type KeyHint } from '../MenuKeyHintHUD';
 
@@ -28,6 +29,12 @@ import { menuKeyHint, HintSource, type KeyHint } from '../MenuKeyHintHUD';
 const BUILD_MODE_HINTS: KeyHint[] = [
   { action: Action.ATTACK, label: 'Place/Pickup' },
   { action: Action.MISC, label: 'Exit' },
+];
+
+/** On a mounted gun. The arrows aim; the strip names only the two keys that aren't obvious. */
+const MOUNTED_HINTS: KeyHint[] = [
+  { action: Action.ATTACK, label: 'Fire' },
+  { action: Action.CONSUME, label: 'Dismount' },
 ];
 
 export function getLootPromptLabel(itemId: string): string {
@@ -46,6 +53,7 @@ export class InteractionPromptHUD {
   private interactableSystem: InteractableSystem;
   private placingSystem: PlacingSystem | null = null;
   private dogSystem: DogSystem | null = null;
+  private mountedWeaponSystem: MountedWeaponSystem | null = null;
   /** This frame's winning prompt, kept so `GameKeyHintHUD` can light its hand from it. */
   private activePrompt: TooltipPrompt | null = null;
 
@@ -60,6 +68,10 @@ export class InteractionPromptHUD {
 
   setDogSystem(dogSystem: DogSystem) {
     this.dogSystem = dogSystem;
+  }
+
+  setMountedWeaponSystem(mountedWeaponSystem: MountedWeaponSystem) {
+    this.mountedWeaponSystem = mountedWeaponSystem;
   }
 
   update() {
@@ -85,13 +97,18 @@ export class InteractionPromptHUD {
    * the build-mode and the normal game-loop paths.
    */
   private syncBuildModeHint() {
-    menuKeyHint.set(HintSource.GAMEPLAY, this.placingSystem?.isActive() ? BUILD_MODE_HINTS : null);
+    const hints = this.placingSystem?.isActive() ? BUILD_MODE_HINTS
+      : this.mountedWeaponSystem?.isMounted() ? MOUNTED_HINTS
+      : null;
+    menuKeyHint.set(HintSource.GAMEPLAY, hints);
   }
 
   private resolveHint(): TooltipPrompt | null {
     // Build mode's own hint is in the corner strip, and none of the proximity prompts below
     // apply while placing — so nothing is offered rather than advertising a stale press.
     if (this.placingSystem?.isActive()) return null;
+    // Mounted is a mode too, with its legend in the corner strip; nothing nearby is reachable.
+    if (this.mountedWeaponSystem?.isMounted()) return null;
 
     if (this.placingSystem?.canCutBarbwireInRange()) {
       return { action: Action.ATTACK, label: 'to cut', anchor: playerHeadAnchor };
@@ -112,6 +129,12 @@ export class InteractionPromptHUD {
     const tameableDog = this.dogSystem?.getTameableDogInRange();
     if (tameableDog) {
       return { action: Action.CONSUME, label: TAME_HINT_LABEL, anchor: () => tameableDog.tooltipAnchor() };
+    }
+
+    // A mounted gun in reach (null while already mounted).
+    const gun = this.mountedWeaponSystem?.getMountableInRange();
+    if (gun) {
+      return { action: Action.CONSUME, label: `to mount ${gun.name}`, anchor: gun.anchor };
     }
 
     // Interactable proximity hint — label comes directly from the def

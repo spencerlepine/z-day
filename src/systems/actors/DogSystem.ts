@@ -62,6 +62,7 @@ import {
   FleeEvent,
   followPath,
   isNearCamera,
+  isLeavingMap,
   pickClearWanderTarget,
   pickFleeRoute,
   pickSpawnPositions,
@@ -523,6 +524,7 @@ export class DogSystem {
    */
   update(dt: number) {
     const colliders = this.collisionWorld.dynamicColliders as AABB[];
+    this.removeWildDogsLeavingMap();
 
     for (const dog of this.dogs) {
       // Ahead of the near-camera cull, like a boss's: walking away is not what heals a dog.
@@ -599,6 +601,8 @@ export class DogSystem {
     if (!dog || !outline) return;
     this.tameOutline.texture = outline;
     this.tameOutline.position.copyFrom(dog.sprite.position);
+    this.tameOutline.scale.x = dog.sprite.scale.x;
+    this.tameOutline.anchor.x = dog.sprite.anchor.x;
     this.tameOutline.zIndex = dog.sprite.zIndex + TAME_OUTLINE_DEPTH_BIAS;
   }
 
@@ -910,7 +914,7 @@ export class DogSystem {
         return pickFleeRoute(
           dog, chunk, buildIsSolid(this.mapSystem, chunk, colliders), this.mapSystem.getComponentGrid(chunk),
           threat ? threat.centerX : dog.centerX, threat ? threat.centerY : dog.centerY,
-          flee.search, pathing.maxExpansions,
+          flee.search, pathing.maxExpansions, dog.tamed ? undefined : this.mapSystem.getPlayableMask(chunk),
         );
       },
       (nx, ny, stepSpeed) => this.step(dog, nx, ny, stepSpeed, dt),
@@ -1006,6 +1010,26 @@ export class DogSystem {
     destroyAgentDisplay(dog, this.worldContainer, this.animationSystem, [dog.healthBar]);
     if (dog.tamed && dog.saveId) gameStore.getState().removeDog(dog.saveId);
     debugRuntime.log(`[DEBUG] dog died: ${dog.id}${dog.saveId ? ` (save:${dog.saveId} removed)` : ''}`);
+  }
+
+  /**
+   * Wild dogs that walked into a forest opening's trigger have gone off into the woods: removed with
+   * no whimper, like `clearAll` — wild dogs are never saved, so there is nothing else to undo, and
+   * the next chunk load rolls the map's dogs afresh. A tamed dog is never removed here: it follows
+   * its owner through the transition (`spawnTamedDogs`).
+   */
+  private removeWildDogsLeavingMap() {
+    const chunk = this.currentChunkRef;
+    if (!chunk) return;
+    const exits = this.mapSystem.getExitBoxes(chunk);
+    if (exits.length === 0) return;
+    for (let i = this.dogs.length - 1; i >= 0; i--) {
+      const dog = this.dogs[i];
+      if (dog.tamed || !isLeavingMap(dog, exits)) continue;
+      this.dogs.splice(i, 1);
+      destroyAgentDisplay(dog, this.worldContainer, this.animationSystem, [dog.healthBar]);
+      debugRuntime.log(`[DEBUG] wild dog left the map: ${dog.id}`);
+    }
   }
 
   /** Heals the dog quickly once `healthRegenDelay` has passed since its last hit. */
@@ -1104,6 +1128,8 @@ export class DogSystem {
       leash: dog.tamed
         ? { x: player.centerX, y: player.centerY, radiusPx: DOG_AI_CONFIG.leashInnerTiles * TILE_SIZE }
         : undefined,
+      // A wild dog stays in the playable area; a tamed one goes where its leash takes it.
+      playable: !dog.tamed && this.currentChunkRef ? this.mapSystem.getPlayableMask(this.currentChunkRef) : undefined,
     });
   }
 

@@ -80,6 +80,7 @@ import {
   followPath,
   isNearCamera,
   jitterHeading,
+  isLeavingMap,
   pickClearWanderTarget,
   pickFleeRoute,
   pickSpawnPositions,
@@ -683,6 +684,13 @@ export class EnemySystem {
       if (enemy.bossId !== null) this.updateBossHealth(enemy, dt);
       updateEntityBuffs(enemy, dt);
       if (this.tickDebuffs(enemy, i, dt)) continue;
+
+      // Into a forest opening and past its trigger is out of the map: the enemy has walked off into
+      // the woods. A boss can't get there (its exits are walls — `bodiesFor`).
+      if (this.currentChunkRef && isLeavingMap(enemy, this.mapSystem.getExitBoxes(this.currentChunkRef))) {
+        this.removeQuietly(i);
+        continue;
+      }
 
       if (!isNearCamera(enemy, this.camera)) continue;
 
@@ -1383,7 +1391,7 @@ export class EnemySystem {
       enemy, dt, speed, flee, pathing,
       () => pickFleeRoute(
         enemy, chunk, buildIsSolid(this.mapSystem, chunk, colliders), this.mapSystem.getComponentGrid(chunk),
-        player.centerX, player.centerY, flee.search, pathing.maxExpansions,
+        player.centerX, player.centerY, flee.search, pathing.maxExpansions, this.mapSystem.getPlayableMask(chunk),
       ),
       (nx, ny, stepSpeed) => this.step(enemy, nx, ny, stepSpeed, dt),
     );
@@ -1672,6 +1680,20 @@ export class EnemySystem {
 
 
   /**
+   * Removes an enemy that walked out of the map through a forest opening, as if it had gone on into
+   * the woods: its display torn down like `clearAll`'s, with no death sound or animation, no loot, no
+   * kill and no boss record — the opposite of `killEnemy`, and deliberately not via `damageEnemy`.
+   * It stops counting toward the wave cap, so the next wave tops the map back up exactly as it does
+   * after a kill. Splices by index, like `killEnemy`.
+   */
+  private removeQuietly(index: number) {
+    const enemy = this.enemies[index];
+    destroyAgentDisplay(enemy, this.worldContainer, this.animationSystem, [enemy.healthBar, enemy.nameLabel]);
+    this.enemies.splice(index, 1);
+    debugRuntime.log(`[DEBUG] enemy left the map: ${enemy.typeName}`);
+  }
+
+  /**
    * A boss's bar is widened by `BossDef.healthBarScale`, so it is wider than its own hitbox —
    * hence centred on the hitbox rather than left-aligned to it — and its name sits centred on top.
    */
@@ -1759,10 +1781,10 @@ export class EnemySystem {
    * the boss is blocked by it.
    */
   private pickWanderTarget(enemy: Enemy) {
-    pickClearWanderTarget(
-      enemy, ENEMY_AI_CONFIG.wander, this.collisionWorld,
-      enemy.typeDef.boss ? { excludeBody: player.bounds } : undefined,
-    );
+    pickClearWanderTarget(enemy, ENEMY_AI_CONFIG.wander, this.collisionWorld, {
+      excludeBody: enemy.typeDef.boss ? player.bounds : undefined,
+      playable: this.currentChunkRef ? this.mapSystem.getPlayableMask(this.currentChunkRef) : undefined,
+    });
   }
 
   /**
@@ -1789,8 +1811,15 @@ export class EnemySystem {
    * rather than swarm them — it gets the soft separation instead). A dead player has no body at
    * all, which the PLAYER provider in `index.ts` handles rather than a check here.
    */
+  /**
+   * The HARD boxes this enemy moves against. For a boss, the map's exits too: it never leaves its
+   * arena, so a forest opening's trigger is a wall to it alone — every other enemy may follow the
+   * player in, and is removed on touching it (`removeQuietly`).
+   */
   private bodiesFor(enemy: Enemy): readonly AABB[] {
-    return hardBodiesFor(enemy, this.kindOf(enemy), this.collisionWorld, this.bodyScratch);
+    const bodies = hardBodiesFor(enemy, this.kindOf(enemy), this.collisionWorld, this.bodyScratch) as AABB[];
+    if (enemy.typeDef.boss && this.currentChunkRef) bodies.push(...this.mapSystem.getExitBoxes(this.currentChunkRef));
+    return bodies;
   }
 
   private pickRandomType(): EnemyType {

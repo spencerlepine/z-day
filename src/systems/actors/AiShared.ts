@@ -141,7 +141,9 @@ export function findRoute(
  * flee distance then shorter fallbacks, and returns the first route A* can actually find.
  *
  * Candidates in another connected region are skipped before searching: each of those used to
- * be a full flood, and a cornered agent tried up to 28 of them per pick.
+ * be a full flood, and a cornered agent tried up to 28 of them per pick. With `playable`
+ * (`MapSystem.getPlayableMask`), so is any candidate outside it — an agent never flees out of
+ * the map through a forest opening.
  */
 export function pickFleeRoute(
   agent: PathAgent,
@@ -152,6 +154,7 @@ export function pickFleeRoute(
   awayFromY: number,
   search: FleeSearchConfig,
   maxExpansions: number,
+  playable?: Uint8Array,
 ): PathStep[] | null {
   const awayAngle = Math.atan2(agent.centerY - awayFromY, agent.centerX - awayFromX);
   const startCol = Math.floor(agent.centerX / TILE_SIZE);
@@ -167,6 +170,7 @@ export function pickFleeRoute(
       const row = Math.round(startRow + Math.sin(angle) * dist);
       if (col < 0 || col >= chunk.width || row < 0 || row >= chunk.height) continue;
       if (isSolid(col, row)) continue;
+      if (playable && !playable[row * chunk.width + col]) continue;
       if (crossComponent(componentGrid, chunk.width, startCol, startRow, col, row)) continue;
       const path = findPath(startCol, startRow, col, row, chunk.width, chunk.height, isSolid, { maxExpansions });
       if (path && path.length > 0) return path;
@@ -411,22 +415,28 @@ export function separateFromBodies(
 // Spawn placement
 // ---------------------------------------------------------------------------------------
 
-/** Every walkable tile in the chunk, excluding tiles occupied by interactables. */
+/**
+ * Every walkable tile of the chunk's playable area (`MapSystem.getPlayableMask` — never past a
+ * forest opening's trigger), excluding tiles occupied by interactables.
+ */
 export function getOpenTiles(mapSystem: MapSystem, chunk: MapChunk): PathStep[] {
   const open: PathStep[] = [];
   const { width, height } = chunk;
+  const playable = mapSystem.getPlayableMask(chunk);
 
   const occupied = new Set<number>();
   if (chunk.interactables) {
     for (const obj of chunk.interactables) {
-      occupied.add(obj.y * width + obj.x);
+      for (let dy = 0; dy < (obj.height ?? 1); dy++) {
+        for (let dx = 0; dx < (obj.width ?? 1); dx++) occupied.add((obj.y + dy) * width + obj.x + dx);
+      }
     }
   }
 
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
       const idx = row * width + col;
-      if (occupied.has(idx)) continue;
+      if (occupied.has(idx) || !playable[idx]) continue;
       let solid = false;
       for (const layer of chunk.layers) {
         if (layer.data[idx] && mapSystem.isTileSolid(layer.data[idx])) {
@@ -739,6 +749,22 @@ export interface WanderTargetOptions {
   excludeBody?: AABB;
   /** Keep the target within `radiusPx` of a point — the tamed dog's leash to its owner. */
   leash?: { x: number; y: number; radiusPx: number };
+  /**
+   * Keep the target's centre on a tile of this mask (`MapSystem.getPlayableMask`, width = the
+   * chunk's) — so a wild actor never picks a leg out through a forest opening.
+   */
+  playable?: Uint8Array;
+}
+
+/**
+ * Whether an agent's box overlaps one of the map's exits (`MapSystem.getExitBoxes`) — the moment a
+ * wild actor that strayed into a forest opening has left the map, and its owner removes it.
+ */
+export function isLeavingMap(agent: { x: number; y: number; hitboxW: number; hitboxH: number }, exits: readonly AABB[]): boolean {
+  for (const e of exits) {
+    if (agent.x < e.x + e.width && agent.x + agent.hitboxW > e.x && agent.y < e.y + e.height && agent.y + agent.hitboxH > e.y) return true;
+  }
+  return false;
 }
 
 /**
@@ -753,7 +779,7 @@ export interface WanderTargetOptions {
  * pixel long. A target is clear when the body fits there (`isBoxClear`, dynamic obstacles
  * included), nothing solid lies on the line to it (`isSegmentClear` — wandering steers straight,
  * with no A*, so a spot behind a wall is one it can only grind against), it is on the map, and
- * it respects the caller's body exclusion and leash.
+ * it respects the caller's body exclusion, leash and playable mask.
  */
 export function pickClearWanderTarget(
   agent: AiActorAgent,
@@ -779,6 +805,7 @@ export function pickClearWanderTarget(
       // Off-map positions have no colliders and would read as "clear".
       if (box.x < 0 || box.y < 0 || box.x + box.width > mapW || box.y + box.height > mapH) continue;
       if (opts.leash && Math.hypot(toX - opts.leash.x, toY - opts.leash.y) > opts.leash.radiusPx) continue;
+      if (opts.playable && !opts.playable[Math.floor(toY / TILE_SIZE) * chunk.width + Math.floor(toX / TILE_SIZE)]) continue;
       if (!world.isBoxClear(box, true)) continue;
       if (!world.isSegmentClear(fromX, fromY, toX, toY)) continue;
       if (opts.excludeBody) {

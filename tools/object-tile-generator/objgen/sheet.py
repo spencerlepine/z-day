@@ -113,6 +113,9 @@ def build_sheet(sheet_path, workers=None):
         "firstgid": int(spec["firstgid"]),
         "objects": {},
     }
+    # Sheet-wide game flag: strong bullets (rifle rounds, a .50 cal) pass through its tiles.
+    if spec.get("strong_bullet_can_penetrate"):
+        out["strongBulletCanPenetrate"] = True
     images, warnings, tiles = {}, [], {}
     seen = set()
     for e, obj, path, (c0, r0) in zip(entries, objs, paths, places):

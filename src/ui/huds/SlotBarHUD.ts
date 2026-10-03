@@ -19,6 +19,7 @@ import { gameStore, WEAPON_SLOT_COUNT } from '../../state/gameStore';
 // type-only to break a cycle, back when the warning popup lived in this file and every system
 // imported it from here; the popups now live in `components/Popups`, so no cycle remains.)
 import type { DogSystem } from '../../systems/actors/DogSystem';
+import type { MountedWeaponSystem } from '../../systems/gameplay/MountedWeaponSystem';
 import type { PlacingSystem } from '../../systems/gameplay/PlacingSystem';
 import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { ItemSystem } from '../../systems/gameplay/ItemSystem';
@@ -45,6 +46,10 @@ export class SlotBarHUD {
   private itemSystem: ItemSystem | null = null;
   private dogSystem: DogSystem | null = null;
   private placingSystem: PlacingSystem | null = null;
+  private mountedWeaponSystem: MountedWeaponSystem | null = null;
+  /** `setVisible`'s verdict; the bar also steps aside while mounted (see `update`). */
+  private visible = true;
+  private hiddenByMount = false;
   private lastRenderKey = '';
   /**
    * What each slot's count badge said last render, keyed by slot index, so the *direction* of
@@ -133,8 +138,17 @@ export class SlotBarHUD {
 
   setPlacingSystem(sys: PlacingSystem) { this.placingSystem = sys; }
 
+  setMountedWeaponSystem(sys: MountedWeaponSystem) { this.mountedWeaponSystem = sys; }
+
   /** Handles slot cycling and the consume action, then re-renders if anything changed. */
   update() {
+    // On a gun the slots can't be used or scrolled, so the bar steps aside like the key hints do.
+    const mounted = this.mountedWeaponSystem?.isMounted() ?? false;
+    if (mounted !== this.hiddenByMount) {
+      this.hiddenByMount = mounted;
+      this.applyDisplay();
+    }
+
     if (this.input.getMode() !== InputMode.GAMEPLAY) return;
 
     if (this.input.justPressed(Action.SLOT_LEFT)) {
@@ -159,12 +173,16 @@ export class SlotBarHUD {
     // dog system owns the press when it takes it (it also warns when no bone is held).
     const tamed = !lootHasPriority && this.dogSystem?.tryTameNearbyDog();
 
+    // A mounted gun in reach outranks building and eating: the press climbs on. Dismounting is
+    // the gun's own (this chain doesn't run in MOUNTED mode — see the guard above).
+    const mounting = !lootHasPriority && !tamed && this.mountedWeaponSystem?.tryMount();
+
     // Build mode outranks eating: a press with a placeable held opens placement instead,
     // and while it's open the placing system owns the press entirely (it reads its own
     // keys) so W can't also consume the held item.
-    const building = !lootHasPriority && !tamed && this.placingSystem?.tryEnterBuildMode();
+    const building = !lootHasPriority && !tamed && !mounting && this.placingSystem?.tryEnterBuildMode();
 
-    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority && !tamed && !building) {
+    if (this.input.justPressed(Action.CONSUME) && !lootHasPriority && !tamed && !mounting && !building) {
       this.tryConsume();
     }
 
@@ -262,6 +280,11 @@ export class SlotBarHUD {
   }
 
   setVisible(visible: boolean) {
-    this.container.style.display = visible ? 'block' : 'none';
+    this.visible = visible;
+    this.applyDisplay();
+  }
+
+  private applyDisplay() {
+    this.container.style.display = this.visible && !this.hiddenByMount ? 'block' : 'none';
   }
 }

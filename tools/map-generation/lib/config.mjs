@@ -1,0 +1,1006 @@
+// `CONFIG` — every knob that controls generation — plus the notes on deferred (parked) passes.
+
+import { join, resolve } from 'path';
+import { Material } from './tiles.mjs';
+import {
+  AreaType, BorderKind, ContainerSite, ContainerType, Flora, Footing, InteriorFloor, ObjectRole, Region, TreeSize,
+} from './vocabulary.mjs';
+
+export const GAME_ROOT = resolve(import.meta.dirname, '..', '..', '..');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CONFIG — tweak these to control generation
+// ─────────────────────────────────────────────────────────────────────────────
+export const CONFIG = {
+  outputDir: join(GAME_ROOT, 'src', 'assets', 'maps'),
+
+  // The overworld chunks, one map each. Index order IS the map id (`001_overworld` is index 0), and
+  // `bosses` / `cutscenes` below are keyed by that index — reorder this list and move them with it.
+  // `region` places the chunk on the world map (see `world` below) and decides which species grow in
+  // it; `area` (an `AreaType`) decides what the chunk IS — its border, ground, objects, structures and
+  // containers, all read from `areaTypes[area]` below. `border` (a `BorderKind`) overrides both the
+  // profile's and `border.default` for that chunk.
+  rooms: [
+    // The start: a forest with a cabin and a pen, its groves the first thing the player walks round.
+    { name: 'Outskirts West', difficulty: 'nightmare', region: Region.FOREST, area: AreaType.FOREST },
+    { name: 'Outskirts East', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FIELD },
+    { name: 'Industrial Zone', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN },
+    // The forest between the start and the swamp: one trail through it, north to south.
+    { name: 'Pinewood Trail', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FOREST_PATH },
+    // A desert town, walled (the DESERT profile's border) — nothing grows on sand — and the one chunk
+    // that keeps the wall-ring pipeline exercised and verified.
+    { name: 'Town Center', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.DESERT },
+    { name: 'Factory Grounds', difficulty: 'hostile', region: Region.DOWNTOWN, area: AreaType.TOWN },
+    { name: 'Southern Fields', difficulty: 'safe', region: Region.SWAMP, area: AreaType.FIELD },
+    { name: 'Residential South', difficulty: 'moderate', region: Region.FOREST, area: AreaType.TOWN },
+    { name: 'Warehouse District', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN },
+    { name: 'The Dead Zone', difficulty: 'nightmare', region: Region.SWAMP, area: AreaType.RIVER },
+  ],
+
+  // What each `AreaType` puts in a chunk. Every pass that used to read one global number reads it from
+  // here instead, so a chunk's content is a data edit and nothing switches on the type:
+  //
+  //  - `border`: `kind` (a `BorderKind`, null for `border.default`) and `species` (the `Region` whose
+  //    `border.forest.regions` lattice and edge species the band takes, null for the chunk's own).
+  //  - `ground`: `desert` anchors a world desert on the chunk (`biome.deserts`); `floor` an
+  //    `InteriorFloor` for the playable area's underlay; `patches` the noise blobs of
+  //    `groundOverlay.patches` (null for those); `paths` how many of `paths` and of which materials.
+  //  - `objects`: `inside`, per `ObjectRole`, the chance per block INSIDE the ring (the region's
+  //    `flora` chance where a role is absent; a role the region does not grow never appears); `groves`,
+  //    dense uncrossable groups of lattice clusters inside the ring (`lib/area-content.mjs`) — `noise`
+  //    blobs of them (null: all of the playable area but the `trail`'s corridor), cut into world-aligned
+  //    `split`-tile pieces (null: whole) that are each kept or dropped alone; at most `maxStranded` cells
+  //    a grove may cut off (null for any), `clearance` tiles kept from the openings, `edgeChance` of
+  //    single trees dressing a grove's leftover cells, groves under `minCells` dropped.
+  //  - `structures`: counts (`{ min, max }`) of `compounds`, `buildings`, fence `pens` and `signs`;
+  //    `storeys`, weights of a building's storey count (1 = the roof alone).
+  //  - `containers`: per `ContainerSite`, a factor on its `chance` (1 where absent).
+  //  - `river`: a river across the chunk with one ford (`lib/river.mjs`), or null.
+  //  - `trail`: a trail from every opening to a clearing at the chunk's middle, or null.
+  areaTypes: {
+    [AreaType.FOREST]: {
+      border: { kind: null, species: null },
+      ground: {
+        desert: false,
+        floor: InteriorFloor.FOREST_FLOOR,
+        patches: [
+          { material: Material.DIRT, frequency: 0.10, threshold: 0.30, noiseOffset: 300 },
+          { material: Material.WATER, frequency: 0.05, threshold: 0.28, noiseOffset: 1100 },
+        ],
+        paths: { count: { min: 1, max: 2 }, material: [Material.DIRT] },
+      },
+      objects: {
+        inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.4, [ObjectRole.DEAD]: 0.15, [ObjectRole.SCATTER]: 0.35 },
+        groves: {
+          noise: { frequency: 0.06, threshold: 0.46, noiseOffset: 8300 }, split: 12,
+          minCells: 16, maxStranded: 24, clearance: 3, edgeChance: 0.5,
+        },
+      },
+      structures: {
+        compounds: { min: 0, max: 0 }, buildings: { min: 1, max: 2 }, storeys: { 1: 1 },
+        pens: { min: 1, max: 2 }, signs: { min: 1, max: 2 },
+      },
+      containers: {},
+      river: null,
+      trail: null,
+    },
+    [AreaType.FIELD]: {
+      border: { kind: null, species: null },
+      ground: {
+        desert: false,
+        floor: InteriorFloor.GRASS,
+        patches: [
+          { material: Material.DIRT, frequency: 0.10, threshold: 0.38, noiseOffset: 300 },
+          { material: Material.WATER, frequency: 0.05, threshold: 0.3, noiseOffset: 1100 },
+        ],
+        paths: { count: { min: 1, max: 2 }, material: [Material.DIRT] },
+      },
+      objects: {
+        // Dead trees, stumps, logs, bushes and rocks are the region's own (a swamp field is thick with them).
+        inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.2 },
+        groves: null,
+      },
+      structures: {
+        compounds: { min: 0, max: 0 }, buildings: { min: 0, max: 1 }, storeys: { 1: 3, 2: 1 },
+        pens: { min: 2, max: 4 }, signs: { min: 1, max: 2 },
+      },
+      containers: {},
+      river: null,
+      trail: null,
+    },
+    [AreaType.TOWN]: {
+      // Oak and prunus round a town wherever it is, as if planted.
+      border: { kind: null, species: Region.DOWNTOWN },
+      ground: {
+        desert: false,
+        floor: InteriorFloor.GRASS,
+        patches: null,
+        paths: { count: { min: 2, max: 4 }, material: [Material.GRAVEL] },
+      },
+      objects: {
+        inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0.08, [ObjectRole.DEAD]: 0.03, [ObjectRole.SCATTER]: 0.08 },
+        groves: null,
+      },
+      structures: {
+        compounds: { min: 2, max: 5 }, buildings: { min: 3, max: 6 }, storeys: { 1: 4, 2: 3, 3: 2 },
+        pens: { min: 1, max: 3 }, signs: { min: 2, max: 4 },
+      },
+      containers: { [ContainerSite.OPEN]: 0.5 },
+      river: null,
+      trail: null,
+    },
+    [AreaType.DESERT]: {
+      // Walled: nothing grows on sand, so a forest border would stand on a strip of forest floor.
+      border: { kind: BorderKind.WALL, species: null },
+      ground: {
+        desert: true,
+        floor: InteriorFloor.BIOME,
+        patches: null,
+        paths: { count: { min: 2, max: 3 }, material: [Material.GRAVEL] },
+      },
+      objects: { inside: {}, groves: null },
+      structures: {
+        compounds: { min: 2, max: 4 }, buildings: { min: 2, max: 4 }, storeys: { 1: 3, 2: 2 },
+        pens: { min: 0, max: 1 }, signs: { min: 2, max: 3 },
+      },
+      containers: {},
+      river: null,
+      trail: null,
+    },
+    [AreaType.RIVER]: {
+      border: { kind: null, species: null },
+      ground: {
+        desert: false,
+        floor: InteriorFloor.BIOME,
+        // No ponds: the river is the chunk's water.
+        patches: [
+          { material: Material.DIRT, frequency: 0.10, threshold: 0.36, noiseOffset: 300 },
+          { material: Material.GRAVEL, frequency: 0.12, threshold: 0.28, noiseOffset: 700 },
+        ],
+        paths: { count: { min: 1, max: 2 }, material: [Material.DIRT] },
+      },
+      objects: { inside: {}, groves: null },
+      structures: {
+        compounds: { min: 0, max: 0 }, buildings: { min: 0, max: 0 }, storeys: { 1: 1 },
+        pens: { min: 0, max: 1 }, signs: { min: 1, max: 2 },
+      },
+      containers: {},
+      // The river: `width` tiles of water (5+ can't be crossed, like a world river) along a course
+      // through the chunk's middle, turned as far from every link's bearing as it can get while keeping
+      // links on both banks, and wobbled sideways by `wobble`. It runs `reach` tiles into the border
+      // band at both ends, where the trees close round it (`sealRiver`), and is dry for `ford.width`
+      // tiles at `ford.offset` of the way from the middle to one end.
+      river: {
+        width: 6, reach: 3, angleStep: 5,
+        wobble: { amplitude: 3, wavelength: 34, noiseOffset: 9100 },
+        ford: { width: 2, offset: 0.3 },
+      },
+      trail: null,
+    },
+    [AreaType.FOREST_PATH]: {
+      border: { kind: null, species: Region.FOREST },
+      ground: {
+        desert: false,
+        floor: InteriorFloor.FOREST_FLOOR,
+        patches: [],
+        paths: { count: { min: 0, max: 0 }, material: [Material.DIRT] },
+      },
+      objects: {
+        // Nothing of the biome's own inside: the groves fill all of it but the trail.
+        inside: { [ObjectRole.CLUSTER]: 0, [ObjectRole.TREE]: 0, [ObjectRole.DEAD]: 0, [ObjectRole.SCATTER]: 0 },
+        groves: {
+          noise: null, split: null,
+          minCells: 1, maxStranded: null, clearance: 0, edgeChance: 1,
+        },
+      },
+      structures: {
+        compounds: { min: 0, max: 0 }, buildings: { min: 0, max: 0 }, storeys: { 1: 1 },
+        pens: { min: 0, max: 0 }, signs: { min: 1, max: 1 },
+      },
+      containers: { [ContainerSite.OPEN]: 0.5 },
+      river: null,
+      // The trail: `width` tiles kept clear (a `path`-wide trail of `material` down its middle) from
+      // each opening's own trail to a clearing `hub` tiles round the chunk's middle.
+      trail: { width: 3, path: 2, hub: 4, material: Material.DIRT },
+    },
+  },
+
+  // World layout — where each chunk sits on the world map, and how big it is. Layout only: none of
+  // this changes what is inside a chunk, and nothing at runtime reads it except through
+  // `globalPosistion` (the world map) and the connection doors it decides.
+  //
+  // Coordinates are WORLD TILES, origin top-left, y down — the same space as `globalPosistion`. The
+  // world map crops to the chunks' bounding box, so the origin itself never shows.
+  //
+  // Redesigning the world is an edit here and nothing else: move a region's `center`, give it more
+  // `radius` or bigger `chunkSize`, retag rooms into it, or draw a barrier between two regions.
+  // Anything that cannot be satisfied (a region too small for its chunks, a barrier that walls a
+  // region off completely) throws and names what to change.
+  world: {
+    // A region is a group of chunks that sit close together. Its chunks start at random spots
+    // within `radius` of `center` and are then pulled in toward `center` until they pack — so the
+    // radius is room to start in, not the size of the cluster, which is set by how many chunks it
+    // holds and how big they roll. `chunkSize` is that w/h range, and is what makes a region read
+    // as big or small on the map. Keep a region's disc on its own side of every barrier.
+    regions: {
+      [Region.FOREST]: { name: 'Forest', center: { x: 115, y: 110 }, radius: 170, chunkSize: { min: 72, max: 86 } },
+      [Region.DOWNTOWN]: { name: 'Downtown', center: { x: 295, y: 110 }, radius: 190, chunkSize: { min: 90, max: 104 } },
+      [Region.SWAMP]: { name: 'Swamp', center: { x: 205, y: 300 }, radius: 120, chunkSize: { min: 60, max: 66 } },
+    },
+
+    // A barrier is a polyline band of world space, `width` tiles across, that no chunk may sit in
+    // and no connection may cross — so the two sides only meet by going around it, through some
+    // other region. Purely layout: nothing is drawn in it yet, it reads as open ground on the map.
+    barriers: [
+      // Forest and Downtown face each other across it; the way between them is south, via the Swamp.
+      { name: 'Ridge Mountains', width: 20, points: [{ x: 202, y: -40 }, { x: 205, y: 95 }, { x: 201, y: 215 }] },
+    ],
+
+    // Empty tiles kept between two chunks' footprints — the WHOLE footprint, grass margin included.
+    // At least 1, or two chunks touch on the map. The inter-region gap is what makes regions read
+    // as separate groups rather than one sprawl.
+    intraRegionGap: 3,
+    interRegionGap: 24,
+
+    // Starting spots sampled per chunk before its region is declared too crowded to fit it.
+    placementAttempts: 1500,
+
+    // Fewest links a chunk must hold (`chunkShape`'s `doorCapacity`); sizes below it are re-rolled.
+    // At least 2, so a chunk on the spanning tree can always link onward.
+    minDoorCapacity: 2,
+  },
+
+  // World biome — terrain that spans the whole world rather than one chunk: lakes, rivers that run
+  // into them, and forests. Planned once from the seed (`planBiome`) and then QUERIED per world tile,
+  // so a chunk and the world map ask the same question about the same tile and get the same answer.
+  //
+  // Where a feature overlaps a chunk, the chunk takes the tiles that fall in its footprint — water
+  // into `ground-overlay`, trees onto `objects` — margin included, so the view past the wall carries
+  // the world on. Everywhere else it is only ever pixels on the world map (`gen-minimap.mjs`, which
+  // replays this plan), the ground the player can see but never reach. Purely additive scaffolding:
+  // a new feature kind is a block here plus one branch in `biomeCellAt`.
+  biome: {
+    // World tiles of terrain drawn past the outermost chunks, so the map has a rim of land instead
+    // of stopping at the last chunk's grass.
+    margin: 16,
+    // Ground outside the chunks' rings — the world-map gaps AND each chunk's grass margin, so the two
+    // meet without a seam — is grass with these patches over it, sampled in world coordinates. Same
+    // shape as `groundOverlay.patches`, but sparser: a chunk's patches go through clean-up passes
+    // that erase much of what it paints, and these are used raw. Water is left out on purpose — out
+    // here it comes from lakes and rivers.
+    gapPatches: [
+      { material: Material.DIRT, frequency: 0.05, threshold: 0.3, noiseOffset: 4100 },
+      { material: Material.GRAVEL, frequency: 0.07, threshold: 0.25, noiseOffset: 4700 },
+    ],
+
+    // A lake is a noisy disc. `shapeNoise` is how far its radius wanders (0 = a circle). Its widest
+    // possible shore keeps `ringClearance` tiles outside every chunk's border (`borderReach`: the ring,
+    // and a forest's band), so a lake can lap into a chunk's grass margin but never reaches the
+    // border, let alone across it.
+    lakes: { count: 3, radius: { min: 10, max: 18 }, shapeNoise: 0.45, ringClearance: 4, attempts: 400 },
+
+    // A river is a meandering band from a point on the world's rim into a lake — every river ends in
+    // one, round-robin over `lakes`. It NEVER crosses a chunk's border: its course is a
+    // shortest path (`routeRiver`) over world tiles with every border (`borderReach`), grown by `ringClearance` tiles
+    // of bank past the river's own half-width, walled off — so it goes around a town, through the
+    // gaps between them, and at most runs past one in its grass margin. That path is only the
+    // backbone: a shortest path on a tile grid is long straight and 45° runs, so `snake` (below)
+    // is what makes it wind. `meander` is how much a noise cost field (sampled at
+    // `meanderFrequency`) bends the backbone itself; `controlSpacing` is the tiles between the
+    // points it is thinned to before it is smoothed into a curve.
+    //
+    // `fordWidth` is for the water still inside a chunk — its own patches, and a lake lapping in —
+    // which is forded until the chunk's floor is one piece.
+    rivers: {
+      count: 2,
+      // At least 5, so no river can be waded or jumped: it is a hard edge of the world, not a hazard.
+      width: { min: 5, max: 6 },
+      ringClearance: 3,
+      meander: 1.5,
+      meanderFrequency: 0.05,
+      controlSpacing: 6,
+      // The snaking laid over the routed course (`snakeRiver`): a sideways swing of up to
+      // `amplitude` tiles, whose wavelength drifts by ±`wavelengthNoise` of `wavelength` so no two
+      // bends match, eased in and out over `taper` tiles at each end so the river still leaves the
+      // rim and meets its lake head-on. Near a town the swing shrinks so the bank keeps its clearance.
+      snake: { amplitude: 11, wavelength: 46, wavelengthNoise: 0.5, taper: 24 },
+      fordWidth: 4,
+    },
+
+    // A forest is a blob: a disc whose edge is pushed in and out by noise, `edgeNoise` of its radius
+    // either way, which makes it concave as often as convex. One is centred on each `anchors` region
+    // (jittered), plus `extra` anywhere in the world. What grows in it is `objects` below.
+    forests: {
+      anchors: [Region.FOREST],
+      extra: 2,
+      radius: { min: 35, max: 70 },
+      edgeNoise: 0.6,
+      noiseFrequency: 0.045,
+      // A forest's ground, on `ground-underlay` like a desert's sand: the whole blob, under the water
+      // and the dirt and gravel too. A full tile of it holds a tree exactly as full grass does. Null
+      // leaves forests on grass. A desert wins where the two overlap, and sand keeps a grass gap
+      // from it, since two materials on one layer cannot touch.
+      floor: Material.FOREST_FLOOR,
+    },
+
+    // The biome's objects — trees, stumps, bushes, rocks, logs — on the `objects` layer. All of it is
+    // data: the catalogue is read from the sheet JSONs, these rules sort it, and `flora` says what
+    // grows where. Adding art is a sheet in `sheets` (plus a `kinds` rule if its names are new);
+    // changing a region's look is an edit to `flora`. See "Biome objects" in the biome section.
+    objects: {
+      // Object sheets in `tiles/objects/static/` the catalogue is built from (their `name`s, which
+      // are also the `tilesets` entries a chunk lists when it places one of their objects).
+      sheets: ['trees', 'prunus-trees', 'oak-trees', 'hemlock-trees', 'fir-trees', 'shrubs', 'boulders', 'logs'],
+
+      // How each object NAME in those sheets is classified: the first rule whose `match` fits wins,
+      // and a name no rule fits throws. `family` and `size` come from the named groups unless the
+      // rule fixes them. `footings` is the ground every footprint cell must have.
+      kinds: [
+        { match: /^(?<family>[a-z]+)-tree-cluster-(?<size>small|medium|large)-variation-\d+$/, role: ObjectRole.CLUSTER, footings: [Footing.FULL_GRASS] },
+        { match: /^(?<family>[a-z]+)-tree-(?<size>small|medium|large)-variation-\d+$/, role: ObjectRole.TREE, footings: [Footing.FULL_GRASS] },
+        { match: /^(?<family>[a-z]+)-tree-(?<size>small|medium|large)-dead$/, role: ObjectRole.DEAD, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^(?:dead_trunk(?:_small)?|prunus-stump-small)$/, family: Flora.STUMP, size: TreeSize.SMALL, role: ObjectRole.DEAD, footings: [Footing.FULL_DIRT] },
+        { match: /^(?<family>bush)-low-small$/, size: TreeSize.SMALL, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS] },
+        { match: /^(?<family>rock)-(?<size>[a-z0-9-]+)-variation-\d+$/, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+        { match: /^(?<family>log)-(?<size>horizontal|vertical|small)-variation-\d+$/, role: ObjectRole.SCATTER, footings: [Footing.FULL_GRASS, Footing.FULL_DIRT] },
+      ],
+
+      // One placement grid per role. The world is cut into rows of `bands` (heights, repeating) and
+      // each row into blocks `w` wide; `stagger` shifts every other row one tile, brick-fashion. A
+      // block holds at most one object, its foot hashed among the block's `spot.cols` left columns
+      // and `spot.rows` bottom rows (the others tried in turn where the ground there holds nothing),
+      // and the object must fit inside the block less `gutter` tiles on its right and top — so two
+      // objects of one role never touch, and with `gutter: 0` they tile.
+      // `exactHeight` takes only objects as tall as their band; `forestInset` requires a forest
+      // round the object's footprint that many tiles deep (so clusters stop short of a forest's edge
+      // and the singles take it); `clearance` keeps that many tiles round the object free of every
+      // other object. Inside a chunk's wall ring a candidate is also thinned to `interiorDensity`.
+      grids: {
+        [ObjectRole.CLUSTER]: { w: 2, bands: [4, 5, 3, 4, 5, 4, 3, 5], stagger: true, spot: { cols: 1, rows: 1 }, gutter: 0, exactHeight: true, forestInset: 1, clearance: 0, interiorDensity: 0.75 },
+        [ObjectRole.TREE]: { w: 3, bands: [4, 5], stagger: false, spot: { cols: 2, rows: 2 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 0, interiorDensity: 1 },
+        [ObjectRole.DEAD]: { w: 5, bands: [6], stagger: true, spot: { cols: 3, rows: 2 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 1, interiorDensity: 1 },
+        [ObjectRole.SCATTER]: { w: 4, bands: [4], stagger: true, spot: { cols: 3, rows: 3 }, gutter: 1, exactHeight: false, forestInset: 0, clearance: 1, interiorDensity: 1 },
+      },
+
+      // What grows in each region (a tile's region is its nearest chunk's), per role: the chance a
+      // block gets one, `forest` where its foot is inside a forest blob and `open` elsewhere, and
+      // `families` weights (`sizes` weights too, for trees; uniform when absent). A role a region
+      // leaves out never appears there. Variations are chosen so no two neighbouring blocks repeat.
+      flora: {
+        [Region.FOREST]: {
+          [ObjectRole.CLUSTER]: { forest: 0.94, open: 0, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1 } },
+          [ObjectRole.TREE]: { forest: 0.85, open: 0.07, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1 }, sizes: { [TreeSize.SMALL]: 2, [TreeSize.MEDIUM]: 3, [TreeSize.LARGE]: 2 } },
+          [ObjectRole.DEAD]: { forest: 0.12, open: 0.1, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1, [Flora.STUMP]: 2 } },
+          [ObjectRole.SCATTER]: { forest: 0.3, open: 0.25, families: { [Flora.BUSH]: 3, [Flora.ROCK]: 2, [Flora.LOG]: 1 } },
+        },
+        [Region.DOWNTOWN]: {
+          [ObjectRole.TREE]: { forest: 0.5, open: 0.06, families: { [Flora.PRUNUS]: 1, [Flora.OAK]: 1 }, sizes: { [TreeSize.SMALL]: 3, [TreeSize.MEDIUM]: 2, [TreeSize.LARGE]: 1 } },
+          [ObjectRole.DEAD]: { forest: 0.05, open: 0.03, families: { [Flora.PRUNUS]: 1, [Flora.OAK]: 1, [Flora.STUMP]: 2 } },
+          [ObjectRole.SCATTER]: { forest: 0.2, open: 0.08, families: { [Flora.BUSH]: 2, [Flora.ROCK]: 3 } },
+        },
+        [Region.SWAMP]: {
+          [ObjectRole.DEAD]: { forest: 0.9, open: 0.75, families: { [Flora.FIR]: 1, [Flora.HEMLOCK]: 1, [Flora.OAK]: 1, [Flora.PRUNUS]: 1, [Flora.STUMP]: 2 } },
+          [ObjectRole.SCATTER]: { forest: 0.6, open: 0.5, families: { [Flora.LOG]: 4, [Flora.BUSH]: 2, [Flora.ROCK]: 1 } },
+        },
+      },
+    },
+
+    // Sand — the one material on `ground-underlay`, BENEATH the overlay, so dirt, gravel and water
+    // drawn over it show sand through their ragged edges instead of grass. Three sources, all
+    // sampled in WORLD tiles so a chunk's margin and the world-map gaps around it agree:
+    //
+    //  - `patches`: small sparse blobs on grass, which may run under a dirt patch (the dirt draws
+    //    over it) but never near gravel — `gravelGap` tiles of grass are kept between the two —
+    //    and never within `patchWaterClearance` of water, so a pond stays grass-bordered.
+    //  - `beaches`: a stretch of shore where the noise fires gets sand `width` tiles deep, and sand
+    //    under the water there too, so the water's ragged edge shows sand and the beach meets it
+    //    with no grass seam. Sparse on purpose — most water stays bordered by grass.
+    //  - a desert (below) is sand everywhere.
+    sand: {
+      patches: { frequency: 0.09, threshold: 0.24, noiseOffset: 6100 },
+      patchWaterClearance: 2,
+      gravelGap: 1,
+      beaches: {
+        frequency: 0.05, threshold: 0.32, noiseOffset: 6500,
+        width: { min: 1, max: 3 }, widthFrequency: 0.15, widthOffset: 6900,
+      },
+    },
+
+    // A desert is a blob like a forest, centred on each chunk whose area type says `ground.desert`
+    // (`areaTypes`) plus `extra` anywhere, whose floor is sand outright. On top of it the chunk's
+    // own patches are replaced by `patches` — gravel only, so the layering stays sand + gravel: no
+    // dirt patches, dirt paths or ponds inside one, and every structure floor in it is gravel. A
+    // lake or river the world runs through it still shows, over sand, as an oasis. Nothing grows on
+    // sand, so a desert has no trees.
+    deserts: {
+      extra: 0,
+      radius: { min: 62, max: 72 },
+      edgeNoise: 0.3,
+      noiseFrequency: 0.04,
+      patches: [
+        { material: Material.GRAVEL, frequency: 0.09, threshold: 0.38, noiseOffset: 7300 },
+      ],
+    },
+  },
+
+  // Seed for reproducibility. Set to a number for byte-identical reruns;
+  // null picks a random seed and logs it.
+  seed: 1337,
+
+  // Layer 1 — the grass shell around the room.
+  //
+  // The base fill is NOT the whole rectangle. It is the wall ring plus a noisy
+  // band of grass `outerMargin` tiles wide outside it; everything past that is
+  // left empty (gid 0). Filling the rectangle made every room read as a solid
+  // green square on the world minimap, so neighbouring rooms whose bounding
+  // boxes overlap painted over each other. An outlined shell keeps the corners
+  // transparent, so only the actual room silhouettes can ever overlap.
+  //
+  // The margin still has to be wide enough that the player, standing against the
+  // inside of the wall with the camera looking past it, never sees the edge of the
+  // fill — that is what the unconditional rectangle fill used to guarantee. Keep
+  // `outerMargin` above roughly half a viewport in tiles.
+  groundBase: {
+    // Tiles of grass kept outside the ring, at least — `chunkShellMargin` grows it to what the
+    // largest view needs (`border.forest.view`).
+    outerMargin: 10,
+    // Ragged outer edge of that band, so the shell is not a clean circle.
+    noiseAmplitude: 3,
+    noiseFrequency: 0.09,
+    noiseOffset: 2300,
+  },
+
+  // Circular perimeter — organic rounded boundary, drawn with real nine-slice wall
+  // pieces (see `resolveWallGids`). The gid per cell is derived, not configured.
+  perimeter: {
+    noiseAmplitude: 3,
+    noiseFrequency: 0.12,
+    radiusShrink: 0.42,
+    // Thickness of the wall ring, in tiles. ONE tile now that the ring is drawn with
+    // real wall art: each piece already blocks only the strip its rail covers (5px on
+    // the sides, 6px at the base of a top run), so a single course is impassable while
+    // reading as a wall rather than as a 3-deep block of stone.
+    thickness: 1,
+  },
+
+  // What closes each chunk in: `BorderKind.FOREST` (the default) or `BorderKind.WALL`, overridden per
+  // room by its own `border`. Either way the ring above is the playable area's edge — `computeInterior`
+  // reads it — and only what is drawn along it differs:
+  //
+  //  - WALL draws the ring itself, one course of the `walls` autotile, at `perimeter.radiusShrink`.
+  //  - FOREST clears the ring and packs tree clusters into the band outside it (`placeForestBorder`),
+  //    so the ground and the trees run on past the playable edge instead of stopping at a wall.
+  //
+  // Walled compounds INSIDE a town (`wallCompounds`) are a separate thing and stay whatever this says.
+  border: {
+    default: BorderKind.FOREST,
+    forest: {
+      // Tiles of band outside the ring that a FOOTPRINT may stand in (1 = the ring's own cells).
+      // Crowns may hang past it, or over the playable edge. About 5 already seals — a whole cluster in
+      // every lattice column, on every side, over the ring's staircase; 8 makes it read as a forest.
+      depth: 8,
+      // Tiles of ground every REACHABLE cell must have around it, so the camera never shows the void
+      // past the map: half the largest view `ViewportSystem` allows (32×18 tiles — `capVisible` holds
+      // it on any canvas up to its MAX_SCALE) plus one for the cell the player stands part-way into,
+      // the camera's 4 px lag and its 3 px shake. The camera does not clamp to the map. Every
+      // chunk's map, a wall chunk's too, is sized from its ring to hold this (`chunkMapSize`) and its grass shell grown to
+      // match (`chunkShellMargin`); `verify-maps.mjs` asserts it on every reachable cell.
+      view: { x: 17, y: 10 },
+      // Tiles past the ring a reachable pocket of the band can reach (a crown gap open to the
+      // playable side), counted on top of `view`.
+      pocketSlack: 3,
+      // The player's collider, in px. Two side-by-side clusters must leave a slot NARROWER than `w`
+      // between their boxes, or the band has a seam you can walk through (see `BORDER_LATTICE`), and
+      // the closure check (`borderLeakTest`) floods with a box this size.
+      player: { w: 12, h: 14 },
+      // The sealing lattice: columns `columnWidth` tiles wide (a cluster's width), each a stack of
+      // clusters cut by `bands` (heights, repeating down the column, each holding a cluster exactly
+      // that tall), every odd column shifted `shift` rows down. Per region, with the `families` that
+      // grow in it. Bands of 3 and 4 only: a 5-tall cluster's three crown rows leave a gap no
+      // neighbour can bridge. `shift` must put a neighbour's box beside every gap in a column — 1 or
+      // 2 for `[3]`, 2 for `[3, 4]`.
+      //
+      // The lattice's phase is the world's, not the ring's, so where a band would put a footprint on
+      // the playable side the cluster is dropped and the forest's inner edge is left ragged. `edge`
+      // dresses those cells: single trees and bushes (`ObjectRole.TREE` and bushes from
+      // `SCATTER`) of those family weights, at `edgeChance` per free band cell, sized by `edgeSizes`.
+      // Not part of the seal — the lattice is shut without them.
+      columnWidth: 2,
+      regions: {
+        // Fir has no cluster narrow enough for the tight columns, and hemlock no medium one, so the
+        // forest's border is small clusters only — see "Forest borders" in the README.
+        [Region.FOREST]: {
+          bands: [3], shift: 1, families: { [Flora.FIR]: 2, [Flora.HEMLOCK]: 1 },
+          edge: { [Flora.FIR]: 2, [Flora.HEMLOCK]: 2, [Flora.BUSH]: 1 },
+        },
+        [Region.DOWNTOWN]: {
+          bands: [3, 4], shift: 2, families: { [Flora.OAK]: 1, [Flora.PRUNUS]: 1 },
+          edge: { [Flora.OAK]: 2, [Flora.PRUNUS]: 2, [Flora.BUSH]: 1 },
+        },
+        [Region.SWAMP]: {
+          bands: [3, 4], shift: 2, families: { [Flora.HEMLOCK]: 1, [Flora.OAK]: 1 },
+          edge: { [Flora.HEMLOCK]: 1, [Flora.OAK]: 1, [Flora.BUSH]: 2 },
+        },
+      },
+      edgeChance: 0.7,
+      edgeSizes: { [TreeSize.SMALL]: 2, [TreeSize.MEDIUM]: 3, [TreeSize.LARGE]: 2 },
+      // Inside the ring, tiles of bare ground (no dirt, gravel or water) kept along the forest's edge,
+      // so no pond can touch the forest floor the clusters stand on.
+      clearInside: 2,
+      // A link is an OPENING (`planOpenings`): a straight corridor `width` tiles across (3-5), cut through
+      // the band from the playable edge out to the map's edge on the side facing the neighbour, with a
+      // trail down it, and an invisible `type` rectangle across it — the transition.
+      opening: {
+        type: 'area_exit',
+        width: 4,
+        // Tiles of forest kept between two openings' corridors, anywhere along them.
+        spacing: 6,
+        // Bearings tried, in degrees off the one straight at the neighbour, until one fits (clear of the
+        // other openings and of water, and leaving the border shut). A bearing picks the side — the
+        // nearest of the four — and where along it the corridor runs.
+        sweep: [0, 10, -10, 20, -20, 30, -30, 40, -40, 50, -50, 60, -60, 75, -75, 90, -90],
+        // The trigger: `depth` tiles thick, `inset` tiles out past the corridor's mouth (its first row
+        // clear of the playable area in every lane). It spans the corridor, plus up to `flank` tiles
+        // into the trees either side — the first of these that leaves the border shut, since a cut
+        // through the lattice can leave a crown pocket running alongside it. Overlapping a tree is
+        // harmless; the player only ever touches the part they can stand in.
+        trigger: { inset: 2, depth: 2, flank: [0, 1, 2, 3] },
+        // Tiles inside the playable edge, on the trail, that a player coming in lands on.
+        arrival: 2,
+        // Lanes of the corridor kept clear, from its first: the trail's and a strip beside it — the gap's
+        // visible width. Trees may stand in the rest (`openingAt`'s `beside`).
+        clear: 3,
+        // The trail: `width` lanes down the corridor (its middle north and south, its north lanes east
+        // and west — see `openingAt`), from `inward` tiles inside the playable
+        // edge out to the end of the ground (never over water). Gravel where dirt can't go (a desert).
+        path: { width: 2, inward: 7, material: Material.DIRT, desertMaterial: Material.GRAVEL },
+        // The flanks' dressing (`dressOpenings`): trees and bushes on every free cell within `reach`
+        // tiles of a corridor, so the cut reads `width` wide however many lattice clusters it took out.
+        dressing: { reach: 4 },
+      },
+    },
+  },
+
+  // Texture for the full ground tiles. Each material sheet carries four variants of its CENTER tile
+  // (row 3, drawn by tools/generate-ground-tiles), and every CENTER cell on a chunk's ground layers is
+  // swapped for one of them — or left plain — by `weights`: [plain, variant 1, 2, 3, 4]. Chosen by a
+  // hash of the world tile at build time, never at runtime, and LAST of all the passes, so nothing
+  // that reads a tile as "full dirt" or "full grass" ever sees a variant. Edges are never varied.
+  groundVariants: {
+    // Water's variants #3 and #4 ANIMATE — their frames ship on a separate sheet, played at runtime
+    // by TileCullingSystem; the map only stores the frame-0 gid, the same as for a still variant.
+    materials: [Material.GRASS, Material.DIRT, Material.GRAVEL, Material.SAND, Material.FOREST_FLOOR, Material.WATER],
+    weights: [0.20, 0.30, 0.166, 0.20, 0.134],
+    salt: 8800,
+  },
+
+  // Layer 2 — dirt / gravel / water blobs and paths.
+  groundOverlay: {
+    // Organic blotches, per material. `frequency` is the noise scale (smaller =
+    // larger, smoother patches) and `threshold` the fraction of the noise range
+    // that becomes material (higher = more coverage).
+    patches: [
+      // Thresholds are calibrated for the TWO-octave `groundNoise`, whose values
+      // cluster nearer 0.5 than a single octave's — retune them if the octave
+      // weighting changes, or coverage collapses.
+      { material: Material.DIRT, frequency: 0.10, threshold: 0.44, noiseOffset: 300 },
+      { material: Material.GRAVEL, frequency: 0.12, threshold: 0.36, noiseOffset: 700 },
+      { material: Material.WATER, frequency: 0.05, threshold: 0.31, noiseOffset: 1100 },
+    ],
+    // Blobs smaller than this are erased rather than drawn. A 1-2 tile speckle
+    // reads as noise, not as terrain, and rounding it produces mush.
+    minFeatureSize: 6,
+    // Narrowest a patch or path may be, in tiles. Must be >= 2: a 1-tile-wide
+    // run is a "peninsula" that needs ragged edges on two OPPOSITE sides at once,
+    // which no tile in the 15-tile sheet has, so it can only be drawn with a hard
+    // seam down one bank. `enforceMinThickness` erases anything narrower.
+    minThickness: 2,
+    // Boundary roughening. Long axis-aligned edges are the tell-tale of a noise
+    // threshold on a square grid (and of the square path brush); this perturbs the
+    // outline with a high-frequency noise so it wobbles instead. Higher amplitude =
+    // more wobble; frequency is the noise scale, and should stay high so the
+    // wobble is per-tile rather than a slow bulge.
+    edgeJitter: { amplitude: 0.5, frequency: 0.65, noiseOffset: 1900 },
+    // Passes of the round/thicken cleanup. Each pass shaves protruding knobs and
+    // fills single-tile notches, so more passes = rounder but smaller blobs.
+    smoothPasses: 3,
+    // Curvature smoothing (a 3×3 majority filter) — the main roundness control.
+    // Each pass chamfers convex corners and fills concave dents while leaving
+    // straight edges put, so more passes = rounder outlines at roughly constant
+    // area. `threshold` is how many of the 9 neighbours must be material for a cell
+    // to stay: 5 rounds aggressively, 6 is gentler.
+    curvaturePasses: 4,
+    curvatureThreshold: 5,
+    // Tiles of grass kept between any two different overlay materials. Must be
+    // >= 1: it is what guarantees every transition is material-over-grass, which
+    // is what makes two ground layers sufficient.
+    materialGap: 1,
+    // The building block of every body of water: a `waterMinWidth`² square with its four corner
+    // tiles cut off (`roundedStamp`). Every water cell must lie inside a fully-water stamp
+    // (`enforceWaterMinWidth`), so a lake is a union of them. That rules out the 1-2 tile spikes and
+    // channels a per-axis test lets through — and, because the stamp itself is chamfered, it rules
+    // out a SQUARE corner too: at every convex corner one arm steps after a single tile, which the
+    // corner and inner-corner tiles draw as a round. A plain square stamp left a right angle
+    // wherever two straight shores met. The matching closing (`fillWaterNotches`) uses the same
+    // stamp on the grass, so a notch into a lake is rounded the same way. Must be >= 4: at 3 the
+    // stamp is a plus sign, whose 1-wide arms the tile sheet cannot draw.
+    waterMinWidth: 4,
+    // Smallest body of water a chunk keeps, as the side of a square: a pond survives only if it
+    // holds one full `waterMinCore`² block of water (`eraseWaterWithoutCore`). Everything smaller
+    // — the puddles a noise threshold scatters — goes back to grass, so a town has a few real
+    // ponds rather than many specks. Must be >= `waterMinWidth`.
+    waterMinCore: 5,
+  },
+
+  // Paths — walkable routes across the room. How many, and of which material, is the chunk's area
+  // type's (`areaTypes[area].ground.paths`).
+  paths: {
+    // Must stay >= groundOverlay.minThickness. A 1-wide path cannot be ragged on
+    // BOTH banks — that needs a tile with two opposite transparent edges, which the
+    // 15-tile sheet does not contain — so it would draw with a hard seam down one
+    // side. Painting one anyway just gets it erased by enforceMinThickness.
+    width: { min: 2, max: 3 },
+    curveStrength: 0.3,
+    curveSegments: 10,
+  },
+
+  // Layer 2, inside the town — the ground a STRUCTURE lays for itself.
+  //
+  // The patches and paths above are noise that knows nothing about the town, and that used to be
+  // visible: a blob would floor half a compound's courtyard, run straight out through its wall and
+  // keep going into the field or the next compound. A walled yard only reads as a yard if its
+  // surface is ITS OWN, so every enclosure is now surfaced from its own footprint and the free-form
+  // paint is clipped out of that footprint and a band around it. See `planStructureGround`.
+  structureGround: {
+    // ONE material per enclosure, never two — a second would put a material boundary INSIDE a
+    // courtyard, where there is no room for the grass gap it would need. Gravel is the common case
+    // because a walled lot is a paved lot; dirt reads as a pen or a yard nobody surfaced.
+    floorMaterials: [Material.GRAVEL, Material.DIRT],
+    floorWeights: [0.65, 0.35],
+
+    // Tiles of bare grass kept around a floored footprint, and the entire proof that the grass-gap
+    // invariant still holds: inside the band every cell is floor or grass, so a FOREIGN material can
+    // only exist outside it, at least `apron + 1` tiles from the nearest floor cell against a
+    // `groundOverlay.materialGap` of 1. Must stay >= that gap. 2 matches `wallCompounds.spacing`, so
+    // the clean band is exactly the clearance a compound already keeps around itself.
+    apron: 2,
+    // A pen gets the 1-tile ring it already reserves instead. A pen is 4-6 tiles across, and a
+    // 2-tile apron round one would scrub a bigger hole in the ground than the pen covers.
+    fenceApron: 1,
+
+    // Worn edge. A courtyard floored to a perfect rectangle reads as a stamp, so cells within
+    // `depth` of the footprint's edge are nibbled away wherever a high-frequency noise falls below
+    // `chance` — ragged along the inside of the wall, untouched in the middle.
+    //
+    // Noise rather than `rng()`, so wear is a property of the PLACE: re-rolling one compound's size
+    // does not re-roll every other compound's edges with it.
+    //
+    // Compounds only. A 4-6 tile pen and a 3x2 door apron are at `groundOverlay.minFeatureSize`
+    // already, so nibbling one just gets the whole thing erased by the clean-up.
+    edgeWear: { chance: 0.33, depth: 2, frequency: 0.6, noiseOffset: 5300 },
+
+    // Chance a building's door gets a patch of ground in front of it — the ground worn by people
+    // using the door. Buildings have solid roofs and need no floor of their own; this is the only
+    // ground they lay. Skipped where there is floor already (a building in a courtyard needs no
+    // apron of its own), and never worn, since 3x2 is exactly `minFeatureSize`.
+    doorApronChance: 0.5,
+    doorApron: { w: 3, h: 2 },
+
+    // Tiles of margin around the water the structural passes must keep out of. Layer 2 does not
+    // exist when a compound picks its spot, so "is this water?" is answered from the biome plan and
+    // the patch noise — both pure functions of position — and this is the slack covering the tile or
+    // two the clean-up chain moves a water edge. Correctness does not rest on it: a floor forces any
+    // water that still lands under a structure back to grass. What it buys is that a lake or a river
+    // is never the thing that gets scrubbed.
+    //
+    // 1, not 2, and the pass itself explains why: the pre-image already covers far more than the
+    // finished water does, and each structure keeps its own `spacing` clear of it on top — so the real
+    // margin is 3 tiles. At 2 the reserved area grew enough to cost a fifth of the compounds and a
+    // third of the buildings their spot.
+    waterClearance: 1,
+  },
+
+  // Containers (crates, barrels, boxes) — placed where something would have put them: against the
+  // walls of the structures a chunk or a room actually has, never scattered at random. See
+  // `lib/containers.mjs`. So the count FOLLOWS the structures: a chunk with none gets only the `TRAIL`
+  // and `OPEN` allowance.
+  //
+  // Per `ContainerSite`: `chance` a structure gets any at all; `groups` per structure (a trail is one
+  // for `TRAIL`; the chunk is one for `OPEN`); `groupSize`, containers in a row along the wall; `lane`, tiles of walkable
+  // ground that must stay open straight out from the wall past a container (0 for the open sites,
+  // which need clear ground all round instead); `types`, weights per `ContainerType`. Metal ones need
+  // the crowbar the player starts with, and carry the guns (`metal_box` a Glock, `metal_crate` a
+  // shotgun) — so the metal share is highest where the yard is industrial, and lowest by a farm pen.
+  containers: {
+    // Its own seeded stream, per chunk and per room, so retuning containers re-rolls nothing else.
+    seedSalt: 0xc0a7e5,
+    // A door's approach: `halfWidth` columns either side of it, `depth` rows below it (a building door's
+    // apron is 3x2 below it). An opening's trigger and arrival, a compound's gate, a pen's gap and a
+    // room's pier gaps keep `clearance` tiles (Chebyshev) of container-free ground round them.
+    doorApproach: { halfWidth: 2, depth: 3 },
+    clearance: 2,
+    // Free tiles kept between two groups, any direction, so two groups never read as one long row.
+    groupSpacing: 2,
+    // Tiles from a trail cell a `TRAIL` container may stand.
+    trailReach: 3,
+    sites: {
+      [ContainerSite.PEN]: {
+        chance: 0.9, groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 2 }, lane: 1,
+        types: { [ContainerType.WOODEN_CRATE]: 0.35, [ContainerType.WOODEN_BARREL]: 0.35, [ContainerType.METAL_BOX]: 0.15, [ContainerType.METAL_CRATE]: 0.15 },
+      },
+      [ContainerSite.COMPOUND]: {
+        chance: 1, groups: { min: 2, max: 4 }, groupSize: { min: 1, max: 3 }, lane: 2,
+        types: { [ContainerType.METAL_CRATE]: 0.25, [ContainerType.WOODEN_CRATE]: 0.25, [ContainerType.METAL_BARREL]: 0.2, [ContainerType.WOODEN_BARREL]: 0.15, [ContainerType.METAL_BOX]: 0.15 },
+      },
+      [ContainerSite.BUILDING_SIDE]: {
+        chance: 0.7, groups: { min: 1, max: 2 }, groupSize: { min: 1, max: 2 }, lane: 2,
+        types: { [ContainerType.WOODEN_BARREL]: 0.4, [ContainerType.METAL_BARREL]: 0.25, [ContainerType.WOODEN_CRATE]: 0.35 },
+      },
+      [ContainerSite.BUILDING_SOUTH]: {
+        chance: 0.5, groups: { min: 1, max: 1 }, groupSize: { min: 1, max: 2 }, lane: 2,
+        types: { [ContainerType.WOODEN_CRATE]: 0.4, [ContainerType.WOODEN_BARREL]: 0.35, [ContainerType.METAL_BOX]: 0.25 },
+      },
+      [ContainerSite.INTERIOR_WALL]: {
+        chance: 1, groups: { min: 2, max: 4 }, groupSize: { min: 1, max: 2 }, lane: 2,
+        types: { [ContainerType.WOODEN_CRATE]: 0.3, [ContainerType.METAL_BOX]: 0.25, [ContainerType.WOODEN_BARREL]: 0.2, [ContainerType.METAL_CRATE]: 0.15, [ContainerType.METAL_BARREL]: 0.1 },
+      },
+      [ContainerSite.TRAIL]: {
+        chance: 0.6, groups: { min: 1, max: 1 }, groupSize: { min: 1, max: 2 }, lane: 0,
+        types: { [ContainerType.WOODEN_CRATE]: 0.5, [ContainerType.WOODEN_BARREL]: 0.5 },
+      },
+      [ContainerSite.OPEN]: {
+        chance: 1, groups: { min: 1, max: 3 }, groupSize: { min: 1, max: 1 }, lane: 0,
+        types: { [ContainerType.WOODEN_CRATE]: 0.4, [ContainerType.WOODEN_BARREL]: 0.4, [ContainerType.METAL_BARREL]: 0.2 },
+      },
+    },
+  },
+
+  // Buildings — square shells stamped from the `building-and-door` nine-slice.
+  //
+  // Square and at least 3×3 because that is the smallest footprint the nine-slice can
+  // draw: every cell of a 3×3 is a corner or an edge, and anything larger just repeats
+  // the middle row and column. There are no interiors yet, so the roof fill is solid
+  // and a door is decoration — the tile that marks where an entrance will go.
+  // How many a chunk gets, and how many storeys, is its area type's (`areaTypes[area].structures`).
+  buildings: {
+    size: { min: 3, max: 7 },
+    // Free tiles kept around a building, so two never share a wall and the player can
+    // always walk round one.
+    spacing: 2,
+    doorChance: 0.65,
+  },
+
+  // Walled compounds — large rectangular enclosures of the `walls` autotile: a parking
+  // lot, a yard fenced off in concrete, the alley between two of them.
+  //
+  // These replaced the free-floating horizontal wall runs that used to be scattered here.
+  // A lone straight strand in the middle of a field reads as a generator artefact, because
+  // nothing in a real town builds a wall that encloses nothing; a wall is only ever there
+  // to keep something in or out. So the unit of generation is an ENCLOSURE, and every wall
+  // tile belongs to one.
+  //
+  // Rectangles only, and never a circle or a blob — a poured-concrete boundary follows a
+  // property line. The deviation is a CORNER CUT (`cornerCutChance`), the one irregularity
+  // that stays rectilinear, and the autotile already has the step pieces to draw it since
+  // the map perimeter descends in the same staircase.
+  // How many a chunk gets is its area type's (`areaTypes[area].structures.compounds`).
+  wallCompounds: {
+    // Large, so the inside is usable space rather than a box. Squarish: `aspectSkew` is the
+    // most either side may deviate from the other, in tiles.
+    size: { min: 10, max: 20 },
+    aspectSkew: 4,
+    // Entrances. Long walls, small openings — so a few short gaps per compound, never one
+    // wide enough to read as a missing wall. Kept `cornerClearance` tiles clear of the
+    // corners, or the enclosure loses its shape.
+    //
+    // Weighted rather than a uniform range: one or two ways in is what a yard has, and a
+    // third opening starts to read as a wall with pieces missing, so it stays rare.
+    gapCounts: [1, 2, 3],
+    gapCountWeights: [0.45, 0.45, 0.1],
+    gapLength: { min: 2, max: 4 },
+    cornerClearance: 3,
+    // How much of one corner is squared off, in tiles, when a compound takes the cut.
+    cornerCutChance: 0.35,
+    cornerCut: { min: 3, max: 6 },
+    // Per-corner chance of a shallow staircase instead of a square turn, and how deep it
+    // goes. Shallow on purpose — this is a rounded-off corner, not a chamfer.
+    cornerRounding: { chance: 0.4, depth: { min: 1, max: 2 } },
+    // Free tiles kept around a compound, so two never share a wall — the gap between a
+    // pair of them is what makes an alley.
+    spacing: 2,
+  },
+
+  // Mounted guns (`MountedWeaponSystem` in the game), written to a map's `mountedWeapons`. Meant for
+  // military bases; until the generator has those, a walled compound's courtyard stands in — the
+  // closest thing to a fortified yard. Rare on purpose: each compound rolls `chancePerCompound`, and
+  // a chunk holds at most `maxPerRoom`. `type` is a `MountedWeaponId`. The gun needs a clear
+  // (2 * `clearance` + 1)-square of open ground (its base, the gunner, room to step off) and keeps
+  // `keepClearRadius` from the spawn, the boss, doors and crates; trees then keep clear of it.
+  // Rolled from its own seeded stream (`seedSalt`), so turning this on or retuning it re-rolls
+  // nothing else on the map.
+  mountedWeapons: {
+    type: 'mounted_50cal',
+    chancePerCompound: 0.06,
+    maxPerRoom: 1,
+    clearance: 1,
+    keepClearRadius: 3,
+    seedSalt: 0x50ca1,
+  },
+
+  // Layer 3 — non-collider cosmetics. Only rocks exist as V2-era art so far.
+  decor: {
+    rockGid: 3205,
+    density: 0.04,
+    clusterChance: 0.4,
+    clusterSize: { min: 2, max: 4 },
+  },
+
+  // The links between chunks. `doorType`, `minSeparation` and `minDoorGap` are a WALL
+  // chunk's doors: every door faces SOUTH — that is the only door art there is — and so needs floor
+  // below it, which puts all of a wall chunk's links on the ring's NORTH arc (`doorwayRingCells`). A
+  // forest chunk's links are openings on any side (`border.forest.opening`), with no key.
+  connections: {
+    // KEYLESS, like a forest trail: a link between chunks is the way back as well as the way on, and
+    // nothing places a key in the world — a keyed door here let a player in by a trail and never out.
+    // A wooden door is smashed open by hand, and draws the same south-facing door art.
+    // `verify-maps.mjs` asserts no link between chunks needs a key.
+    doorType: 'wooden_door',
+    // An extra (loop) link, on top of the spanning tree, is considered only between chunks whose
+    // footprints are at most this many empty tiles apart — so loops close within a region, and a
+    // second road between two regions never appears.
+    maxLoopGap: 10,
+    // Columns kept between two doors on the same arc, so a room with three links reads as three
+    // gates rather than as one long hole. A PREFERENCE — relaxed when the arc is too short for it,
+    // since losing a connection is worse than crowding one.
+    minSeparation: 6,
+    // Columns between two doors on the SAME ROW, as a hard floor. Below 3, the run pieces
+    // `squareDoorwayFlanks` writes would land on a neighbouring door and bury it under solid wall.
+    // Unlike `minSeparation` this is never relaxed — a dropped link is recoverable, a door silently
+    // replaced by wall is not.
+    minDoorGap: 3,
+  },
+
+  // Indoor rooms — the interiors behind building doors.
+  //
+  // A room is a floor rectangle inside a closed wall perimeter, with a door back to its parent and
+  // sometimes one deeper in, so the graph of overworld chunk -> building -> room -> nested room is
+  // exercised end to end. The perimeter is uniform and there is no interior subdivision yet.
+  interiors: {
+    size: { min: 10, max: 16 },
+
+    // The wall perimeter — see `paintRoomPerimeter` and `INDOOR_WALLS`.
+    perimeter: {
+      // Floor tiles that must survive INSIDE the ring. The ring eats the outermost row and column
+      // on all four sides, so a rolled size of N leaves an N-2 interior — and that interior still
+      // has to hold two doors `doorSpacing` apart on the north run plus a spawn point clear of
+      // them. 6 is that floor with a tile to spare; below it a room can roll small enough that a
+      // door lands on a corner piece, where a wall tile would bury it.
+      minInteriorSpan: 6,
+
+      // EVERY WALL IS ONE TILE. A wall's sage side lives INSIDE its own cell (cap at y0-5, face at
+      // y6-15), so one row is a complete wall with height — stacking extra face rows under it just
+      // makes one enormous slab, which is not what the art is for.
+      //
+      // So the perimeter carries no depth variation, and there is deliberately none to add: the only
+      // variation the ring can take is the per-cell shading roll on its side runs. A JOGGED
+      // perimeter would need a band that turns north and the equivalent of the outdoor sheet's four
+      // `step_*` pieces, and this sheet has neither — see `INDOOR_PIERS`. Room-to-room variety comes
+      // from the interior layout below instead.
+      sideRunAltChance: 0.5,
+    },
+
+    // INTERIOR LAYOUT — a hallway and the rooms either side of it.
+    //
+    // Built entirely from vertical PIERS, which is the one interior structure this sheet can express
+    // cleanly and is exactly what the reference room does: a full-height wall broken by a gap, so
+    // the two sides stay connected through it. Two piers give a corridor down the middle with a room
+    // on each side; one gives a single partition.
+    layout: {
+      // Rooms narrow enough that a corridor plus a room either side would leave slivers get one
+      // partition instead. Two piers need: floor, pier, corridor, pier, floor.
+      minWidthForHallway: 13,
+      corridorWidth: { min: 2, max: 3 },
+      // Floor columns that must survive between a pier and the side wall, so a partition never
+      // fences off a one-tile-wide strip.
+      minSideRoomWidth: 3,
+      // The passage through a pier. 2 is comfortable for a 12px-wide player; 1 would be a gap the
+      // width of a single tile with wall either side, which snags.
+      gapSize: { min: 2, max: 3 },
+      // Rows the partitioned side room may be deep. Kept shallow so it reads as a room off the main
+      // floor rather than as the room being halved — see `paintSideRoom`.
+      sideRoomDepth: { min: 2, max: 3 },
+    },
+
+    // Free-standing columns — see `paintColumns`.
+    columns: {
+      count: { min: 0, max: 3 },
+      // Open floor tiles that must surround a column on every side. 1 rather than 0 because a column
+      // flush against a wall reads as a lump in it, and 1 rather than 2 because at 2 a typical room
+      // has almost no qualifying cell left. Also what guarantees two columns are never adjacent, so
+      // no pair can fence off a strip between them.
+      clearance: 1,
+    },
+
+    // The DOORWAY threshold — the floor tile at the mouth of a passage through the perimeter, which is
+    // how a room links to the one deeper in. It replaces what used to be a second south-facing door on
+    // row 0: a threshold has no facing, so the passage can leave through the south wall OR either side
+    // wall, and an east-west corridor can lead somewhere. See `openPerimeterPassage`.
+    doorwayType: 'doorway',
+
+    // Floor detail. 12% puts a wear mark on roughly one tile in eight, which reads as scattered
+    // scuffing; at half the cells the marks land in a checker and read as a pattern instead.
+    scuffChance: 0.12,
+    // Total rooms across the whole world, counting nested ones. Building doors left over once it
+    // is spent are sealed back up — see `attachBuildingInteriors`.
+    maxTotal: 12,
+    // Interiors any ONE chunk may claim. This is what makes the global cap fair: chunks are
+    // generated in order and drain the same budget, so without a per-map limit the first few
+    // chunks took all of it — the last three got nothing and, because every depth-1 room is
+    // queued before any nested one is processed, NO nested room was ever reached. Capping per
+    // chunk leaves headroom for the deeper rooms.
+    maxPerMap: 1,
+    // Chance a room also holds a door to a DEEPER room, and how deep the chain may go.
+    // Depth 1 is a room off the street; depth 2 is the back room behind it.
+    nestedChance: 0.45,
+    maxDepth: 2,
+    // Doors are smash-to-open rather than key-locked: a locked building would need a key drop
+    // wired up to be enterable at all, and there is none yet.
+    doorType: 'wooden_door',
+    // Columns between the door back out and the door deeper in, so the two never touch.
+    doorSpacing: 4,
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // BOSSES — authored placements, keyed by chunk index (0-based; chunk 0 is `001_overworld`).
+  //
+  // A boss is hand-assigned, not rolled: at most one per map, on a chosen tile, and it must
+  // live HERE rather than in the map JSON, because the generator deletes and rewrites every
+  // generated map file. Editing a placement into a generated file loses it on the
+  // next run — this config is the only durable home for one.
+  //
+  // `type` is an `EnemyType` whose definition carries a `boss` block (see EnemyTypes.ts).
+  // `offsetX` / `offsetY` are tiles from the map's own spawn point, so a boss sits a fixed
+  // distance from where the player arrives however the terrain scattered this seed. The
+  // generator searches outward from that tile for a valid one, and warns if it finds none.
+  // ───────────────────────────────────────────────────────────────────────────
+  bosses: {
+    // TODO-DEV-TESTING: the Brute is pinned to the starting chunk so the fight is reachable
+    // without crossing the map. Move or remove this once boss rooms are placed properly.
+    0: { type: 'brute', offsetX: 8, offsetY: -6 },
+  },
+
+  // Optional cutscenes keyed by overworld map index. The scene plays once when that map is
+  // entered, before its location card appears.
+  cutscenes: {
+    0: 'intro',
+  },
+
+  // Rings (in tiles) searched outward from a boss's requested tile for a valid placement.
+  bossPlacementSearchRadius: 12,
+
+  // Ambient
+  ambientMusic: '/sfx/ambient/music/outdoor-night.mp3',
+  ambientSounds: ['/sfx/ambient/oneshots/eerie-1.wav', '/sfx/ambient/oneshots/eerie-2.wav'],
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DEFERRED — code kept for revival, not run in this pass
+//
+// Vehicles / military props are still out of scope for V2 because no V2 art exists
+// for them yet. Rather than delete the working generation code, it is parked here.
+// Buildings and the map border are LIVE again — see `placeBuildings` and
+// `resolveWallGids`, both fed by the nine-slice sheets.
+//
+// VEHICLES / MILITARY PROPS — the multi-tile object sheets in
+//    world/objects/*.json (humvee, tank, helicopter, shipping
+//    container, sandbag wall, lmtv). Their placement pass is retained below as
+//    the commented-out `placeVehicles`. They would be self-describing sheets with
+//    their own firstgids, so they need no tilesets.json entry — only a name in the
+//    map's `tilesets` array and a call from generateRoom. Read their objects the
+//    way the biome does (`loadObjectCatalogue`): every cell carries its own
+//    collider and depth, so there is no walk-behind row to special-case.
+//
+// (The map border is no longer deferred: a forest chunk's is its band of trees
+// (`placeForestBorder`), a wall chunk's the ring drawn with real nine-slice wall pieces, one
+// tile thick, picked per cell by `resolveWallGids`.)
+// ─────────────────────────────────────────────────────────────────────────────

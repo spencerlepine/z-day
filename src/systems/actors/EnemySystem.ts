@@ -686,8 +686,9 @@ export class EnemySystem {
       if (this.tickDebuffs(enemy, i, dt)) continue;
 
       // Into a forest opening and past its trigger is out of the map: the enemy has walked off into
-      // the woods. A boss can't get there (its exits are walls — `bodiesFor`).
-      if (this.currentChunkRef && isLeavingMap(enemy, this.mapSystem.getExitBoxes(this.currentChunkRef))) {
+      // the woods. Never a boss — it is never removed this way, and can't get there anyway (its exits
+      // are walls to it, `bodiesFor`).
+      if (!enemy.typeDef.boss && this.currentChunkRef && isLeavingMap(enemy, this.mapSystem.getExitBoxes(this.currentChunkRef))) {
         this.removeQuietly(i);
         continue;
       }

@@ -1,0 +1,348 @@
+// Area-type content inside a chunk's ring: a forest path's trail and clearing (`trail`), and the dense
+// uncrossable groves of a forest (`objects.groves`).
+
+import { gidFor, isWaterGid, Material, Tile } from './tiles.mjs';
+import { ContainerType, Side } from './vocabulary.mjs';
+import { CONFIG } from './config.mjs';
+import { areaProfile, borderRegionOf } from './area-profile.mjs';
+import { BORDER_LATTICE, gridBandAt, weightedKey } from './biome-objects.mjs';
+import { cellHash } from './biome.mjs';
+import { groundNoise } from './noise.mjs';
+import { CARDINAL_OFFSETS, idx, inBounds } from './grid.mjs';
+import { borderBlockCandidate } from './forest-border.mjs';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Groves — dense forest INSIDE the playable area
+//
+// The biome's own objects come out as groves with alleys inside a ring (`placeBiomeObjects` keeps a
+// walkable ring round every footprint, which is what makes them safe anywhere). A forest needs the
+// opposite: stands of trees the player has to walk ROUND. A grove is the border's sealing lattice
+// (`BORDER_LATTICE`, the chunk's border species) packed into a blob of the playable area, so it is
+// as shut as the border is, with single trees dressing its ragged edge.
+//
+// Two halves, because the ground has to know before the objects can be placed:
+//
+//  1. `planGroves`, with the plan: the blobs — `groves.noise` blobs of world noise, or with no noise
+//     the whole playable area but a forest path's trail and clearing — kept `clearance` tiles off the
+//     openings and off water, desert and every planned floor. Their cells are occupied (so no
+//     structure, container, sign, spawn or boss lands in one), floored in forest floor and kept free
+//     of dirt, gravel and water, so every cluster there stands on a full tile.
+//  2. `placeGroves`, with the biome's objects, once every door, container, spawn and boss is fixed:
+//     each blob's lattice clusters and edge trees, then a tile flood from the spawn. A grove that would
+//     cut off the spawn, the boss, an arrival, a gun or the walkable side of any interactable, leave a
+//     cell reachable only past a container, or strand more than `maxStranded` cells, is taken out again
+//     and its ground handed back to the biome. The flood is the playable mask's (every object cell is
+//     closed, a crown too — `MapSystem.getPlayableMask`), the most conservative there is, so the pixel
+//     floods in `verify-maps.mjs` only ever reach more.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Chebyshev distance of every cell from the nearest `sources` cell (indices), capped at `cap + 1`. */
+function distanceFrom(sources, width, height, cap) {
+  const dist = new Int32Array(width * height).fill(cap + 1);
+  const queue = [];
+  for (const i of sources) { dist[i] = 0; queue.push(i); }
+  for (let q = 0; q < queue.length; q++) {
+    const i = queue[q];
+    if (dist[i] >= cap) continue;
+    const x = i % width;
+    const y = (i - x) / width;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!inBounds(x + dx, y + dy, width, height)) continue;
+        const n = idx(x + dx, y + dy, width);
+        if (dist[n] <= dist[i] + 1) continue;
+        dist[n] = dist[i] + 1;
+        queue.push(n);
+      }
+    }
+  }
+  return dist;
+}
+
+/**
+ * A forest path's trail (`areaTypes[area].trail`), on the plan: from each opening's own trail, where it
+ * starts inside the ring, a curve to a clearing `hub` tiles round the free cell nearest the chunk's
+ * middle — on along the opening's own axis first, then turning onto the other (a quadratic with its
+ * control point at that corner), because the grove's lattice packs tight against a straight edge and
+ * leaves holes along a diagonal one. `width` tiles round the line (and the opening's inner trail) are
+ * the CORRIDOR, kept clear of the groves; a `path`-wide trail of `material` runs down its middle as a
+ * structure floor, the ground round it blocked, as `planTrail` lays an opening's. Returns `{ corridor,
+ * cells, hub }` (cell index sets, the hub's cell), or null when the area type has no trail.
+ */
+export function planAreaTrail(roomConfig, openings, plan, occupancy, interior, biomeGround) {
+  const spec = areaProfile(roomConfig).trail;
+  if (!spec) return null;
+  const { width, height } = roomConfig;
+
+  let hub = null;
+  let best = Infinity;
+  for (let i = 0; i < width * height; i++) {
+    if (!interior.mask[i] || occupancy[i] || biomeGround[i] === Material.WATER) continue;
+    const x = i % width;
+    const d = (x - width / 2) ** 2 + ((i - x) / width - height / 2) ** 2;
+    if (d < best) { best = d; hub = { x, y: (i - x) / width }; }
+  }
+  if (!hub) throw new Error(`${roomConfig.name}: no free ground for the trail's clearing`);
+
+  const corridor = new Set();
+  const cells = new Set();
+  const inside = (x, y) => inBounds(x, y, width, height) && interior.mask[idx(x, y, width)] === 1;
+  const around = (x, y, r, into) => {
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (inside(x + dx, y + dy)) into.add(idx(x + dx, y + dy, width));
+  };
+  const lo = -Math.floor((spec.path - 1) / 2);
+  const reach = Math.floor((spec.width - 1) / 2);
+  for (const o of openings) {
+    const lanes = o.trail.map((run) => run.filter((c) => o.uOf(c) <= o.edgeOf(c)));
+    for (const run of lanes) for (const c of run) around(c.x, c.y, reach, corridor);
+    // From the middle of the opening trail's innermost row.
+    const start = { x: lanes.reduce((s, run) => s + run[0].x, 0) / lanes.length, y: lanes.reduce((s, run) => s + run[0].y, 0) / lanes.length };
+    const len = Math.hypot(hub.x - start.x, hub.y - start.y);
+    const northSouth = o.side === Side.NORTH || o.side === Side.SOUTH;
+    const ctrl = northSouth ? { x: start.x, y: hub.y } : { x: hub.x, y: start.y };
+    const steps = Math.ceil(len * 4);
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
+      const u = 1 - t;
+      const px = Math.round(u * u * start.x + 2 * u * t * ctrl.x + t * t * hub.x);
+      const py = Math.round(u * u * start.y + 2 * u * t * ctrl.y + t * t * hub.y);
+      around(px, py, reach, corridor);
+      for (let dy = lo; dy < lo + spec.path; dy++) for (let dx = lo; dx < lo + spec.path; dx++) if (inside(px + dx, py + dy)) cells.add(idx(px + dx, py + dy, width));
+    }
+  }
+  for (let dy = -spec.hub; dy <= spec.hub; dy++) {
+    for (let dx = -spec.hub; dx <= spec.hub; dx++) if (dx * dx + dy * dy <= spec.hub * spec.hub && inside(hub.x + dx, hub.y + dy)) corridor.add(idx(hub.x + dx, hub.y + dy, width));
+  }
+
+  for (const i of cells) {
+    if (biomeGround[i] === Material.WATER) continue;
+    plan.floor[i] = spec.material;
+    plan.blocked[i] = 0;
+  }
+  for (const i of cells) {
+    const x = i % width;
+    const y = (i - x) / width;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!inBounds(x + dx, y + dy, width, height)) continue;
+        const n = idx(x + dx, y + dy, width);
+        if (plan.floor[n] === null) plan.blocked[n] = 1;
+      }
+    }
+  }
+  return { corridor, cells, hub };
+}
+
+/**
+ * The groves' blobs on the plan — see the section docblock, step 1. `keepFrom` is the openings' cells
+ * (corridors, trails, arrivals) the blobs keep `clearance` off; `trail` is `planAreaTrail`'s. Returns
+ * `{ mask, groves, keepOpen }` — `groves` each blob's cell indices, in map order; `keepOpen` the trail's
+ * corridor, which no grove cell may cover, crowns included — or null when the area type has none.
+ */
+export function planGroves(roomConfig, plan, occupancy, interior, biomeGround, keepFrom, trail) {
+  const spec = areaProfile(roomConfig).objects.groves;
+  if (!spec) return null;
+  const { width, height, globalX, globalY } = roomConfig;
+  const n = width * height;
+  const nearOpening = distanceFrom(keepFrom, width, height, spec.clearance);
+  const want = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (!interior.mask[i] || occupancy[i] || nearOpening[i] < spec.clearance || biomeGround[i] === Material.WATER) continue;
+    if (plan.desert[i] || plan.floor[i] !== null || plan.keepDry[i]) continue;
+    if (trail && trail.corridor.has(i)) continue;
+    const x = i % width;
+    const y = (i - x) / width;
+    if (spec.noise && groundNoise(globalX + x, globalY + y, spec.noise.frequency, spec.noise.noiseOffset) >= spec.noise.threshold) continue;
+    want[i] = 1;
+  }
+
+  const mask = new Uint8Array(n);
+  const groves = [];
+  const seen = new Uint8Array(n);
+  for (let s = 0; s < n; s++) {
+    if (!want[s] || seen[s]) continue;
+    const blob = [s];
+    seen[s] = 1;
+    for (let q = 0; q < blob.length; q++) {
+      const x = blob[q] % width;
+      const y = (blob[q] - x) / width;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!inBounds(x + dx, y + dy, width, height)) continue;
+          const j = idx(x + dx, y + dy, width);
+          if (want[j] && !seen[j]) { seen[j] = 1; blob.push(j); }
+        }
+      }
+    }
+    // Cut into world-aligned `split`-tile squares, so a grove that would cut something off costs only
+    // its piece of the blob, not the whole stand.
+    const pieces = new Map();
+    for (const i of blob.sort((a, b) => a - b)) {
+      const key = spec.split ? `${Math.floor((globalX + (i % width)) / spec.split)},${Math.floor((globalY + Math.floor(i / width)) / spec.split)}` : '';
+      if (!pieces.has(key)) pieces.set(key, []);
+      pieces.get(key).push(i);
+    }
+    for (const piece of pieces.values()) {
+      if (piece.length < spec.minCells) continue;
+      groves.push(piece);
+      for (const i of piece) mask[i] = 1;
+    }
+  }
+
+  for (let i = 0; i < n; i++) {
+    if (!mask[i]) continue;
+    occupancy[i] = true;
+    plan.blocked[i] = 1;
+    const x = i % width;
+    const y = (i - x) / width;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) if (inBounds(x + dx, y + dy, width, height)) plan.borderFloor[idx(x + dx, y + dy, width)] = 1;
+    }
+  }
+  return { mask, groves, keepOpen: trail ? trail.corridor : new Set() };
+}
+
+/**
+ * The groves' trees — see the section docblock, step 2. `keepClear` is `placeBiomeObjects`' (spawn,
+ * boss, interactables, door approaches, guns); `important` the cells that must stay reachable.
+ * Returns `{ placed, kept, dropped, stranded, sheets }`: objects per family, groves kept and taken
+ * out, cells cut off by the kept ones, and the sheets used.
+ */
+export function placeGroves(planned, biome, roomConfig, layers, occupancy, interior, keepClear, interactables, spawn, important) {
+  const { width, height, globalX, globalY } = roomConfig;
+  const { baseLayer, underlayLayer, overlayLayer, objectLayer, structureLayer } = layers;
+  const spec = areaProfile(roomConfig).objects.groves;
+  const lattice = BORDER_LATTICE[borderRegionOf(roomConfig)];
+  const salt = biome.treeSalt + lattice.salt + 9;
+  const { columnWidth, edgeSizes } = CONFIG.border.forest;
+  const n = width * height;
+  const fullForestFloor = gidFor(Material.FOREST_FLOOR, Tile.CENTER);
+  const nearKept = (x, y) => keepClear.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) <= p.r);
+
+  // Interactables that stand in the way (a trigger or a threshold is walked onto), and which are containers.
+  const containerTypes = new Set(Object.values(ContainerType));
+  const blocker = new Uint8Array(n);
+  const container = new Uint8Array(n);
+  const blockers = interactables.filter((it) => !it.width && !it.height && it.type !== CONFIG.interiors.doorwayType);
+  for (const it of blockers) {
+    blocker[idx(it.x, it.y, width)] = 1;
+    if (containerTypes.has(it.type)) container[idx(it.x, it.y, width)] = 1;
+  }
+  // Any object cell, crown included, is closed, as the playable mask floods.
+  const open = (i) => interior.mask[i] === 1 && baseLayer[i] !== 0 && structureLayer[i] === 0
+    && !isWaterGid(overlayLayer[i]) && objectLayer[i] === 0;
+  const flood = (passContainers) => {
+    const reach = new Uint8Array(n);
+    const start = idx(spawn.x, spawn.y, width);
+    const walk = (i) => open(i) && (!blocker[i] || (passContainers && container[i]));
+    if (!walk(start)) return reach;
+    const queue = [start];
+    reach[start] = 1;
+    for (let q = 0; q < queue.length; q++) {
+      const x = queue[q] % width;
+      const y = (queue[q] - x) / width;
+      for (const { dx, dy } of CARDINAL_OFFSETS) {
+        if (!inBounds(x + dx, y + dy, width, height)) continue;
+        const j = idx(x + dx, y + dy, width);
+        if (!reach[j] && walk(j)) { reach[j] = 1; queue.push(j); }
+      }
+    }
+    return reach;
+  };
+  let reach = flood(false);
+  // Every cell that must stay reachable: the given points, and the reachable side of every blocker.
+  const must = new Set(important.map((p) => idx(p.x, p.y, width)).filter((i) => reach[i]));
+  for (const it of blockers) {
+    for (const { dx, dy } of CARDINAL_OFFSETS) {
+      if (!inBounds(it.x + dx, it.y + dy, width, height)) continue;
+      const j = idx(it.x + dx, it.y + dy, width);
+      if (reach[j]) must.add(j);
+    }
+  }
+
+  const placed = {};
+  const sheets = new Set();
+  let kept = 0;
+  let dropped = 0;
+  let stranded = 0;
+  for (const grove of planned.groves) {
+    const inGrove = new Set(grove);
+    const cellsPlaced = [];
+    const tryPlace = (object, fx, fy) => {
+      const cells = object.cells.map((c) => ({ x: fx + c.dx, y: fy + c.dy, gid: c.gid, blocks: c.blocks }));
+      const fits = cells.every((c) => {
+        if (!inBounds(c.x, c.y, width, height)) return false;
+        const i = idx(c.x, c.y, width);
+        if (baseLayer[i] === 0 || structureLayer[i] !== 0 || isWaterGid(overlayLayer[i]) || objectLayer[i] !== 0) return false;
+        if ((occupancy[i] && !inGrove.has(i)) || nearKept(c.x, c.y) || planned.keepOpen.has(i)) return false;
+        return !c.blocks || (inGrove.has(i) && overlayLayer[i] === 0 && (underlayLayer[i] === 0 || underlayLayer[i] === fullForestFloor));
+      });
+      if (!fits) return false;
+      for (const c of cells) {
+        const i = idx(c.x, c.y, width);
+        objectLayer[i] = c.gid;
+        cellsPlaced.push({ i, wasOccupied: occupancy[i] });
+        occupancy[i] = true;
+      }
+      return true;
+    };
+    const objects = [];
+    const xs = grove.map((i) => i % width);
+    const ys = grove.map((i) => Math.floor(i / width));
+    const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    for (let bx = Math.floor((globalX + minX - 1) / columnWidth); bx <= Math.floor((globalX + maxX) / columnWidth); bx++) {
+      const shift = bx & 1 ? lattice.shift : 0;
+      for (let band = gridBandAt(lattice, globalY + minY - shift); band <= gridBandAt(lattice, globalY + maxY + 1 - shift); band++) {
+        const { object, x, y } = borderBlockCandidate(lattice, salt, bx, band);
+        if (tryPlace(object, x - globalX, y - globalY)) objects.push(object);
+      }
+    }
+    // The edge: single trees and bushes of the border's `edge` families on the cells the lattice left.
+    const edgeFamilies = [...new Set(lattice.edgePool.map((o) => o.family))];
+    for (const i of [...grove].reverse()) {
+      if (objectLayer[i] !== 0) continue;
+      const x = i % width;
+      const y = (i - x) / width;
+      if (cellHash(globalX + x, globalY + y, salt + 1) >= spec.edgeChance) continue;
+      const family = weightedKey(lattice.edge, edgeFamilies, cellHash(globalX + x, globalY + y, salt + 2));
+      const ofFamily = lattice.edgePool.filter((o) => o.family === family);
+      const sizes = [...new Set(ofFamily.map((o) => o.size))];
+      const size = weightedKey(edgeSizes, sizes, cellHash(globalX + x, globalY + y, salt + 3)) ?? sizes[0];
+      const variants = ofFamily.filter((o) => o.size === size);
+      const object = variants[Math.floor(cellHash(globalX + x, globalY + y, salt + 4) * variants.length)];
+      if (tryPlace(object, x, y)) objects.push(object);
+    }
+
+    // Cut off: what was reachable and is not now, outside the grove itself (its crowns' pockets are its own).
+    const own = new Set(cellsPlaced.map((c) => c.i));
+    const after = flood(false);
+    const passing = flood(true);
+    let lost = 0;
+    let ok = [...must].every((i) => after[i]);
+    for (let i = 0; ok && i < n; i++) {
+      if (passing[i] && !after[i] && !container[i]) ok = false;
+      if (reach[i] && !after[i] && open(i) && !inGrove.has(i) && !own.has(i)) lost++;
+    }
+    if (ok && spec.maxStranded !== null && lost > spec.maxStranded) ok = false;
+    if (!ok) {
+      for (const { i, wasOccupied } of cellsPlaced.reverse()) {
+        objectLayer[i] = 0;
+        occupancy[i] = wasOccupied;
+      }
+      for (const i of grove) occupancy[i] = false;
+      dropped++;
+      continue;
+    }
+    reach = after;
+    kept++;
+    stranded += lost;
+    for (const object of objects) {
+      const key = `${object.family} ${object.role}`;
+      placed[key] = (placed[key] ?? 0) + 1;
+      sheets.add(object.sheet);
+    }
+  }
+  // The trail's corridor stays clear of the biome's own objects too.
+  for (const i of planned.keepOpen) occupancy[i] = true;
+  return { placed, kept, dropped, stranded, sheets };
+}

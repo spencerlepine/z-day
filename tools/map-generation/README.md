@@ -17,15 +17,49 @@ node verify-maps.mjs
 
 # Rebuild the minimap manifest + debug PNG from the generated maps
 node gen-minimap.mjs
+
+# Optional: draw whole maps to PNG from their layers (default every chunk, to /tmp/z-day-renders)
+node render-chunk.mjs [001_overworld ...] [--shrink 2] [--out DIR]
 ```
 
 Run them in that order: the minimap is derived from the map JSON, so regenerating
 maps without regenerating the minimap leaves the in-game map screen stale.
 
-Output is **deterministic** — `CONFIG.seed` in `generate-maps.mjs` is a fixed number,
+Output is **deterministic** — `CONFIG.seed` in `lib/config.mjs` is a fixed number,
 and re-running produces byte-identical JSON. Every `rng()` call feeds one stream, so
 adding, removing or reordering calls changes all downstream output; a diff touching
 maps you didn't mean to change usually means an rng call moved.
+
+## Where the code lives
+
+`generate-maps.mjs` is the entry point (design docblock, `main()`, re-exports for the other two
+scripts); everything else is in `lib/`, one module per phase, imported in a one-way ladder:
+
+| File | Holds |
+|---|---|
+| `lib/tiles.mjs` | layer names, sheet schema, `Material`/`Tile`, GID allocation, nine-slice wall/building/indoor gids |
+| `lib/vocabulary.mjs` | map ids, regions, `AreaType`, `InteriorFloor`, `Footing`, `ObjectRole`, `Flora`, `BorderKind`, `Side`/`Facing`, `ContainerType`, `ContainerSite` |
+| `lib/config.mjs` | `CONFIG` — every tuning knob, the area-type profiles (`areaTypes`) included — and the DEFERRED notes |
+| `lib/area-profile.mjs` | `areaProfile(room)` and `borderRegionOf(room)` — the one lookup of a room's area-type profile |
+| `lib/rng.mjs` | the single seeded `rng()` stream and `randInt`/`randFloat`/`pick`/`weightedPick` |
+| `lib/noise.mjs` | value noise and `groundNoise` |
+| `lib/world-layout.mjs` | chunk sizes and shapes, scatter/compaction, barriers, `findConnections` |
+| `lib/biome-objects.mjs` | object catalogue, colliders, per-role grids, border lattice |
+| `lib/biome.mjs` | object candidates, lakes/rivers/forests/deserts/sand, `biomeTerrain`, `planWorld` |
+| `lib/grid.mjs` | `createLayer`, `idx`, `inBounds`, neighbour offsets |
+| `lib/perimeter.mjs` | layer 1: ground base, ring, wall autotile, `computeInterior` |
+| `lib/forest-border.mjs` | forest border placement and `borderLeakTest` |
+| `lib/openings.mjs` | forest openings, exits and trails |
+| `lib/ground-plan.mjs` | structure ground plans |
+| `lib/ground-overlay.mjs` | layer 2: overlay materials, blob shaping, tile resolve, fords |
+| `lib/ground-underlay.mjs` | sand/forest-floor underlay, water occupancy |
+| `lib/structures.mjs` | decor, mounted weapons, compounds, buildings, fences, doors — each leaving a structure record |
+| `lib/containers.mjs` | crates and barrels against the walls of those structures, and in indoor rooms |
+| `lib/collision.mjs` | real collider boxes per gid and a player-box flood that returns its route (`createPixelWorld`) |
+| `lib/river.mjs` | a RIVER chunk's own river: `riverCourse`, `layRiver`, `sealRiver` |
+| `lib/area-content.mjs` | a FOREST_PATH's trail (`planAreaTrail`) and a forest's groves (`planGroves`, `placeGroves`) |
+| `lib/interiors.mjs` | indoor `*_room` generation |
+| `lib/room.mjs` | `generateRoom`, center variants, biome object placement, boss |
 
 ## The layered ground system (V2)
 
@@ -86,7 +120,7 @@ sampled in world tiles (`sandWanted`), so a chunk's margin matches the world-map
 |---|---|
 | Patches | Sparse blobs on grass. They may sit under dirt, but keep `gravelGap` tiles of grass from gravel and `patchWaterClearance` from water |
 | Beaches | Where the beach noise fires, sand runs `width` (1-3) tiles up the shore **and under the water there**, so the water's edge shows sand. Sparse, so most water stays grass-bordered |
-| Deserts | A noisy blob, anchored on a chunk (`anchors`, room indices), whose floor is sand outright. Inside one, the chunk's patches are `deserts.patches` (gravel only), dirt paths stop at its edge, there are no ponds, and every structure floor is gravel. Nothing grows on sand, so a desert has no trees |
+| Deserts | A noisy blob, anchored on every chunk whose area type says `ground.desert`, whose floor is sand outright. Inside one, the chunk's patches are `deserts.patches` (gravel only), dirt paths stop at its edge, there are no ponds, and every structure floor is gravel. Nothing grows on sand, so a desert has no trees |
 
 **The forest floor is the forest's fill**, exactly as sand is the desert's: every forest blob
 (`CONFIG.biome.forests.floor`, null to turn it off) is floored with it, water and patches
@@ -241,15 +275,17 @@ of a patch that passed it on three sides. The order in `generateRoom` is now:
 |---|---|---|---|
 | 1 | `generateBaseAndPerimeter`, `computeInterior`, `doorwayRingCells` | — | Layer 1, the ring (cleared again for a forest) |
 | 2 | the biome's ground for this footprint | the world biome | `biomeGround` |
+| 2a | RIVER: `riverCourse`, `layRiver` | the links' bearings | `biomeGround` (the river), `plan.keepDry` (its ford) |
 | 2b | FOREST: `placeForestOpenings` (`planOpenings`, `placeForestBorder`, `borderLeakTest`), `planBorderGround`, `planTrail` | the ring, `biomeGround` | Layer 4, `area_exit` interactables, occupancy, `plan.blocked` / `plan.borderFloor` / `plan.floor` (trails) |
+| 2c | `planAreaTrail`, `planGroves` (area types with a `trail` / `groves`) | the openings | `plan.floor` / `plan.blocked` / `plan.borderFloor`, occupancy |
 | 3 | `markPlannedWaterOccupied` | `biomeGround`, `patchMaterialAt` | occupancy |
 | 4 | WALL: connection doors | the ring | Layer 5, `plan.keepDry` |
 | 5 | `placeWallCompounds` | occupancy | Layer 5, `plan.floor` |
 | 6 | `placeBuildings` + `attachBuildingInteriors` | occupancy | Layer 5, `plan.blocked`, the door aprons |
 | 7 | `placeFenceEnclosure` × N | occupancy | interactables, `plan.floor` |
 | 8 | **`generateGroundOverlay`** | `plan` | **Layer 2** |
-| 9 | `markWaterOccupied`, `markUnreachableOccupied` | Layer 2 | occupancy |
-| 10 | containers, signs, WALL: wall art, spawn, boss, `placeMountedWeapons` (in compound courtyards, own seeded stream), biome objects | everything | the rest, `mountedWeapons` |
+| 9 | `markWaterOccupied`, RIVER: `sealRiver`, `markUnreachableOccupied` | Layer 2 | occupancy, Layer 4 (the river's plugs) |
+| 10 | `placeChunkContainers` (from the compound, building, pen and trail records), signs, WALL: wall art, spawn, boss, `placeMountedWeapons` (in compound courtyards, own seeded stream), `placeGroves`, biome objects | everything | the rest, `mountedWeapons` |
 
 The one thing that made this circular is **water**, which is on Layer 2 but is *solid*, so a
 compound has to know where it is before it picks a spot. It is broken by splitting the question
@@ -353,10 +389,10 @@ they need no `tilesets.json` entry, only a name in the map's `tilesets` array.
 **Buildings** (`placeBuildings`) are squares, minimum 3×3, because that is what a
 nine-slice can draw: every cell of a 3×3 is a corner or an edge, and a bigger building
 repeats the middle row and column. The roof fill is solid — there are no interiors yet —
-and a door tile swapped into the bottom run marks where an entrance will go. At
-`twoStoreyChance` a building gets a **second storey**: one extra row of plain roof fill
-(`CENTER`) under the roof's south edge, which continues the facade with no seam. The door goes
-in that lowest row and is drawn with the `-lower-storey` door frames (a per-instance `sprites`
+and a door tile swapped into the bottom run marks where an entrance will go. A building of
+N **storeys** (weights per count in its chunk's area type, `structures.storeys`) has N - 1 extra
+rows of plain roof fill (`CENTER`) under the roof's south edge, which continue the facade with no
+seam. The door goes in the lowest row and is drawn with the `-lower-storey` door frames (a per-instance `sprites`
 override), because the standard door art carries the roof-edge strip in its top 4px.
 
 **Wall compounds** (`placeWallCompounds`) are the large rectangular enclosures — parking
@@ -376,8 +412,8 @@ tile belongs to one. Three rules keep them plausible:
   *straight* run (`straightWallRuns`), never within `cornerClearance` of a turn, so a gap
   can never eat a corner or read as a missing side. One or two entrances is the common case
   and a third is rare (`gapCountWeights`) — more than that reads as an unfinished wall.
-- **The courtyard is left as open floor** and is not marked occupied, so the later building,
-  container and sign passes fill it exactly as they fill open ground. It is, however,
+- **The courtyard is left as open floor** and is not marked occupied, so the later building and
+  sign passes fill it exactly as they fill open ground, and the containers line its walls. It is, however,
   *surfaced*: a compound records a gravel or dirt floor over its whole footprint on the ground
   plan, which Layer 2 is then built from — see "Structure floors and the apron band" above.
 
@@ -448,10 +484,42 @@ opened the perimeter on 8 of 10 maps.
 
 ### Deferred
 
-Still commented out in `generate-maps.mjs`, not deleted:
+Still commented out in `lib/structures.mjs`, not deleted:
 
 - **Vehicles / military props** — `placeVehicles`, retained and uncalled, because no V2 art
   exists for them yet. There is a note at the definition explaining what to restore.
+
+## Containers
+
+Crates, barrels and boxes (`ContainerType`, the loot defs in `InteractableRegistry.ts`) stand where
+someone would have put them, never at random: `lib/containers.mjs` reads the **structure records** the
+structural passes leave and offers, per `ContainerSite`, the cells against each structure's wall:
+
+| Site | Where | Record |
+|---|---|---|
+| `PEN` | inside a fenced pen, against the fence, off its gap | `placeFenceEnclosure` → `{ x, y, w, h, gap }` |
+| `COMPOUND` | inside a walled yard, against the wall, off its gates | `placeWallCompounds` → `{ yard, wall, gaps }` |
+| `BUILDING_SIDE` | outside a building, against its east or west wall (from its second row down) | `placeBuildings` → `{ x, y, side, depth }` |
+| `BUILDING_SOUTH` | outside a building, below its south wall, off the door's approach and apron | the same |
+| `INTERIOR_WALL` | inside an indoor room, against the perimeter, a pier or a partition (not a column) | `generateInteriorRoom` |
+| `TRAIL` | open ground within `trailReach` of a forest opening's trail | `planTrail` → `cells` |
+| `OPEN` | open ground anywhere, with walkable ground all round — the small per-chunk allowance | — |
+
+Never against a building's NORTH wall, which the camera can't see behind. `CONFIG.containers.sites`
+gives each site a `chance` (times the chunk's area type's factor for it, `containers`), a number of `groups`
+per structure (per chunk for `OPEN`), a `groupSize` (a run along the wall), a `lane` and the `types`
+weights — so the count follows the structures, and a chunk with none gets only the `TRAIL` / `OPEN`
+allowance. Two groups keep `groupSpacing` (2) free tiles between them, so they never read as one row. It runs after the unreachable sweep and before the
+signs, spawn, boss and biome objects (which keep clear of it); a room's runs once its layout and spawn
+are fixed.
+
+A container is solid (its box leaves 1 px a side), so every one is held, on a tile walkability grid, to:
+reachable from the map's middle (a room's spawn); a **simple point** (the walkable cells round it stay
+one 4-connected piece within its 3x3, so no route through it is lost and nothing is stranded); `lane`
+walkable tiles straight out from the wall past it; and off every approach (`doorApproach` below a door,
+`clearance` round a trigger, arrival, gate, and a pen's gap or a room's pier gaps by 1). Each map rolls
+its own stream (`seedSalt`), and ids are `<map>_container_NNN`, a namespace of their own — the save keys
+chest contents and damage by id, so ids move only when containers do.
 
 ## Biome objects (trees, stumps, bushes, rocks, logs)
 
@@ -472,21 +540,23 @@ rest is crown the player walks under. Roles are placed in order — `CLUSTER` (t
 forest walls, tiled band behind band), `TREE` (singles: forest edges, sparse in the open), `DEAD`
 (dead trees and stumps, standalone), `SCATTER` (bushes, rocks, logs) — and each block's candidate
 is a pure function of the world tile (`biomeObjectCandidates`), so the world-map gaps
-(`gapObjects`) and the chunks (`placeBiomeObjects`) agree. Inside the ring every footprint
-keeps a ring of walkable floor, so clusters there come out as groves, never walls. A tile's region
-is its nearest chunk's.
+(`gapObjects`) and the chunks (`placeBiomeObjects`) agree. Inside the ring the chance per block is the
+chunk's area type's (`objects.inside`, the region's where a role is absent) — each tile is in at most
+one ring, so that is still a function of the tile — and every footprint keeps a ring of walkable
+floor, so clusters there come out as groves with alleys, never walls (a forest's walls are its
+`groves`, see "Area types"). A tile's region is its nearest chunk's.
 
 New art: add the sheet to `sheets` (and a `kinds` rule if its names follow a new pattern); make it
 grow somewhere in `flora`. The sheets are append-only (reordering moves gids the maps store).
 
 ## Forest borders
 
-What closes a chunk in is its **border**, a `BorderKind`: `CONFIG.border.default` (`FOREST`), or a
-room's own `border`. Either way the noisy ring from `generateBaseAndPerimeter` is the playable
+What closes a chunk in is its **border**, a `BorderKind`: a room's own `border`, else its area type's
+`border.kind`, else `CONFIG.border.default` (`FOREST`). Either way the noisy ring from `generateBaseAndPerimeter` is the playable
 area's edge (`computeInterior` floods inside it), and only what is drawn along it differs. `WALL`
 draws the ring with the `walls` autotile, as described above, with its connection doors on the north
-arc (`doorwayRingCells`) — Town Center (a desert town, where nothing grows) keeps it, which also keeps
-that pipeline run and verified. `FOREST` clears the ring and fills the band outside it with trees (`placeForestBorder`), so
+arc (`doorwayRingCells`) — a DESERT chunk takes it (nothing grows on sand), so Town Center keeps that
+pipeline run and verified. `FOREST` clears the ring and fills the band outside it with trees (`placeForestBorder`), so
 the ground and the forest carry on past the playable edge. Walled compounds inside a town are
 unaffected either way.
 
@@ -535,12 +605,16 @@ the band from the playable edge to the map's edge; a trail (`planTrail`, a struc
 gravel in a desert) runs down its middle lanes from `path.inward` tiles inside; and an `area_exit`
 interactable — invisible, `width`×`height` tiles — lies across it `trigger.inset` tiles past the mouth,
 so the player walks a few tiles down the trail, sees it carry on between the trees, and is handed on.
-The cut drops every lattice cluster it touches — across the columns (east, west) whole clusters on
-both flanks — so `dressOpenings` then re-dresses every free cell within `dressing.reach` tiles of a
-corridor, from the mouth out to the end of the ground, with clusters, large to small trees and bushes
+Only the corridor's first `clear` lanes (3: the trail's two and a strip beside it) are kept clear;
+trees may stand in the rest. East and west the trail runs along the north lanes, against the trees
+above, and the strip lies under the crowns of the trees below. The cut still drops every lattice
+cluster it touches, so `dressOpenings` then re-dresses every free cell within `dressing.reach` tiles of
+a corridor, from the mouth out to the end of the ground, with clusters, large to small trees and bushes
 of the region's families (footprints outside the playable area, the ground under them planned like
-the band's). The trail reads `width` wide through a forest wall, past the trigger too; dressing only
-adds colliders, so the proven seal holds.
+the band's). Both happen before the cut is checked shut, and dressing only adds colliders. Verify
+measures the result: across the trail, from just inside the trigger to 4 tiles past it, the run of
+cells with no object must be at most 5 (it is 3 on every opening today). Where the ring bulges out
+beside the mouth, the playable area's own open ground still runs up alongside the trail.
 
 The trigger's instance also carries `arrival`, the tile a player coming IN through it lands on (two
 inside the edge, mid-corridor), and `arrivalFacing`, a `Direction` value facing into the map; the game
@@ -563,6 +637,63 @@ lattice's columns and can leave a crown pocket running alongside it, which a wid
 If none shuts it, the corridor the box got out beside moves to its next bearing; a leak nowhere near a
 corridor is the lattice's own and throws. `verify-maps.mjs`'s containment check runs the same flood on
 the output, stopping at the triggers.
+
+## Area types
+
+A chunk's `region` (`CONFIG.rooms`) places it on the world map and decides which species grow in it;
+its `area`, an `AreaType`, decides what it IS. Every pass that used to read one global number reads it
+from the room's profile, `CONFIG.areaTypes[area]` (via `areaProfile`), so nothing switches on the type
+and a new one is a new profile:
+
+| Key | What it decides |
+|---|---|
+| `border` | `kind` (a `BorderKind`; null for `border.default`) and `species` (whose `border.forest.regions` lattice the band takes) |
+| `ground` | `desert` (anchors a world desert on the chunk), `floor` (an `InteriorFloor` for the ring's underlay), `patches`, `paths` |
+| `objects` | `inside`: chance per `ObjectRole` per block inside the ring (the region's where absent); `groves` (below) |
+| `structures` | `compounds`, `buildings`, `pens`, `signs` as `{ min, max }`; `storeys` weights |
+| `containers` | a factor per `ContainerSite` on its `chance` |
+| `river`, `trail` | a river across the chunk, a forest path's trail — or null |
+
+| Room | Area | Why |
+|---|---|---|
+| 001 Outskirts West | FOREST | the start: groves to walk round, a cabin and a pen, the boss |
+| 002 Outskirts East | FIELD | a dead end off the start, open |
+| 003 Industrial Zone, 006 Factory Grounds, 008 Residential South, 009 Warehouse District | TOWN | the named towns |
+| 004 Pinewood Trail | FOREST_PATH | its two links are north and south: one trail straight through |
+| 005 Town Center | DESERT | the desert town, `WALL` bordered (the profile's), keeps the wall pipeline exercised |
+| 007 Southern Fields | FIELD | a swamp field: the swamp's dead trees and logs |
+| 010 The Dead Zone | RIVER | a swamp crossed by a river |
+
+**Groves** (`lib/area-content.mjs`) are the forest types' dense, uncrossable stands INSIDE the ring.
+The biome's own objects can't be that — inside a ring each footprint keeps a ring of walkable floor,
+which is what makes them safe anywhere, and turns a forest into groves with alleys. A grove is the
+border's sealing lattice packed into a blob of the playable area: `groves.noise` blobs, cut into
+`split`-tile pieces, or (no noise) the whole ring but a trail. The blobs are planned with the ground
+(occupied, floored in forest floor, kept free of patches), and their trees go in last, each piece
+checked by a flood with the playable mask's rules (any object cell closed): one that would cut off the
+spawn, the boss, an arrival, a gun or a reachable side of any interactable, leave a cell reachable only
+past a container, or strand more than `maxStranded` cells is taken out again.
+
+**A forest path** (`trail`) runs from each opening's own trail to a clearing round the chunk's middle,
+along the opening's axis first and then across (the lattice packs tight against a straight edge and
+leaves holes along a diagonal), `width` tiles clear with a `path`-wide dirt trail down it; the groves
+fill everything else. Pinewood Trail is an existing chunk converted rather than a new one inserted
+into a link: it already sits between the start and the swamp, and a new chunk would move the world
+layout, the links and every rng draw after them.
+
+**A river** (`lib/river.mjs`) is the chunk's own water, on the plan like a lake lapping in, so the
+minimap draws it from the chunk. Its course (`riverCourse`) is pure geometry — a line through the
+middle turned as far from every link's bearing as possible with links on both banks, wobbled — so
+`verify-maps.mjs` recomputes it; it is dry (`plan.keepDry`) over `ford.width` tiles, the one crossing,
+and runs `reach` tiles into the band, so it disappears into the trees. The band's lattice can't close
+round it: clusters keep two tiles off water, and a water edge tile blocks only its wet half, 8 px, so
+even a tree on the bank leaves a slot a 12 px player walks through. So `placeForestOpenings` leaves the
+band round it to `sealRiver`, which floods the finished chunk from one bank with the ford plugged and,
+wherever the box gets round an end (or further into the band than `pocketSlack`), stands a cluster, a
+log or a rock across its route, until no route is left.
+
+**A desert** (`ground.desert`) is a world desert anchored on the chunk (`biome.deserts`), so its sand
+runs on past the wall onto the world map; nothing grows on it.
 
 ## Minimap
 
@@ -624,6 +755,17 @@ things about whether a map is *playable*:
 - **The playable mask** — the game's spawn / wander / flee area (`MapSystem.getPlayableMask`: a tile
   flood from the spawn with every transition a wall), recomputed: it must stay off the map's outer 2
   tiles and the void, and hold every arrival.
+- **Opening width** — across every trail, from just inside its trigger to 4 tiles past it, at most 5
+  tiles with no object on them (printed per opening).
+- **Containers** — on every map, rooms included, with the same pixel flood from the spawn: every
+  container has a reached box centre within 20 px of its own; every open tile the flood reaches with
+  the containers taken away is still reached with them in; none within a tile of a door's face, a
+  threshold, a trigger or an arrival; none directly above a building tile (its north wall).
+- **Area types** — each chunk against its profile: no more compounds, buildings or pens than its
+  `max` (and one at least where `min` asks), clusters inside the ring (`chunkInterior`) only where it
+  grows groves, a forest path's walkable area a narrow trail (no 7×7-open ground outside its clearing,
+  bar 1%), a desert's floor 85%+ sand, and a river's course water off its ford, with the flood from the
+  spawn on one bank when the ford is blocked and on both when it is open.
 - **The way back** — for every transition A → B on every map, rooms included: from where the player
   lands in B, the 12×14 pixel flood reaches a door back to A without passing a keyed door (no key is
   placed in the world, so every keyed door is shut). And no link between two chunks needs a key.

@@ -1,0 +1,274 @@
+# object-tile-generator
+
+Turns small 3D models written as text (`models/**/*.object.yaml`) into the pixel-art **map object
+sheets** the game loads from `src/assets/sprites/tiles/objects/static/`: a PNG of 16×16 cells plus
+the JSON that gives every cell a gid, a collider and its depth line.
+
+A fork of `tools/sprite-generator` (same signed-distance shapes, 35° camera, light, cel shading and
+outline), minus bones and animation, plus what static objects need:
+
+- **procedural generators**: `scatter` (leaf clumps), `branches` (recursive limbs), `tiers`
+  (conifer skirts), and `noise` on any part, so a tree is 10 lines, not 60 ellipsoids;
+- **ramps of 3-6 tones** and an ambient-occlusion term, so crowns read as clumps of leaves;
+- **instances**: one object may be several shapes, each with its own foot, collider and shadow:
+  that is how a 2×2 cluster of four trees is one object;
+- **ground shadows**, translucent ellipses under everything;
+- **views**: `views: [0, 90, 180, 270]` renders a chest or a car from several sides (`render --yaw`);
+- **palette lock**: `enforce_palette: true` snaps every colour to `palettes/objects.yaml`;
+- **sheet packing**: writes the game's object-sheet JSON with per-cell colliders.
+
+```
+models/<kind>/*.object.yaml ──► python3 -m objgen render <file>   ──► output/<name>/preview.png
+sheets/<name>.sheet.yaml    ──► python3 -m objgen sheet <sheet>   ──► src/assets/.../16x16-<name>.png + <name>.json
+                                python3 -m objgen forest [sheets] ──► output/forest/forest.png  (mock map)
+```
+
+Needs numpy, pillow, pyyaml (`pip install -r requirements.txt`). A small tree renders in ~1-2 s.
+Everything is deterministic: same file, same pixels.
+
+---
+
+## How objects fit the map (read this before drawing anything)
+
+The rules come from the engine (`src/systems/world/TilesetSystem.ts`, `MapSystem.ts`):
+
+1. **A map cell holds one gid per layer, and trees live on the single `objects` layer.** So an
+   object is a rectangle of whole 16×16 cells and two objects can never share a cell. Art must
+   stay inside its own cells; nothing may hang over a neighbour.
+2. **Each cell sorts against entities on its own collider.** `getDepthBaseline` takes the lowest
+   box bottom among the cell's boxes with `y > 0`. The sheet builder therefore gives *every* cell
+   of an object the object's foot box(es), translated into that cell's pixels, so a crown three
+   cells above the trunk still sorts at the trunk's foot: an entity north of the foot is drawn
+   behind the whole tree, one south of it in front. (`trees.json`'s hand-made canopy does the same
+   with `y: 25`.)
+3. **Colliders are only the foot.** A 6×4 px box where the trunk meets the ground, so the player
+   can walk right up behind a tree, under its crown. A cluster's collider is the bounding box of
+   all four trunk feet (`collider: bbox`), so nobody slips in between its trees.
+
+### Standard sizes
+
+Every tree of a size class uses the same cells, foot and box, so they are interchangeable on the
+map. `foot` is the pixel where the trunk meets the ground, in the object image; the box is
+centred on foot x with its bottom edge on foot y.
+
+| class | cells (w×h) | foot | box | notes |
+|---|---|---|---|---|
+| bush / stump | 1×1 | `[8, 14]` | `[6, 4]` | low; crown top no higher than ~y 2 |
+| small tree, small dead | 1×2 | `[8, 29]` | `[6, 4]` | same footprint as the hand-drawn `prunus-tree-small-variation-1` |
+| medium tree, medium dead | 1×3 | `[8, 45]` | `[6, 4]` | one tile wide, taller |
+| large tree, large dead | 2×4 | `[16, 61]` | `[8, 5]` | two tiles wide; the trunk is centred on the seam |
+| small cluster | 2×3 | 4 feet | `collider: bbox` | footprint = bottom 2 rows; top row is crown |
+| medium cluster | 2×4 | 4 feet | `collider: bbox` | footprint = bottom 2 rows |
+| large cluster | 2×5 | 4 feet | `collider: bbox` | footprint = bottom 2 rows |
+
+### Clusters (how a forest gets dense)
+
+Single trees can't stand closer than one per cell, and tall ones block the cells above them, so
+the bulk of a forest is **2×2-footprint clusters of four trees**. Two trees stand in the back
+footprint row (feet around y = h·16 − 20) and two in the front (feet around y = h·16 − 4), x
+jittered around 8 and 24, with sizes and seeds varied so no two look alike. No dead trees in
+clusters.
+
+Clusters must **tile**: placed side by side, or one band directly south of another (the southern
+band's crown row covers the ground in front of the northern band's trunks), they should read as
+one continuous wood. So a cluster's crowns fill its full width (to the 1 px edge margin) and its
+top row. Check with `objgen forest`.
+
+### Size classes are different trees, not scaled copies
+
+A medium tree is not a small tree scaled up. Small = a young tree: thin trunk, one compact crown.
+Medium = taller trunk, crown in two or three masses. Large = mature: thick trunk, root flare, a
+crown of several big masses with gaps and visible limbs. Draw each class from its own parts.
+
+---
+
+## Making a new object (start here)
+
+1. Read this README and `palettes/objects.yaml`.
+2. Copy the closest model: `models/prunus/small-variation-2.object.yaml` is the boilerplate
+   single tree (read its comments). Name the file after the object, inside a folder per kind.
+3. `python3 -m objgen render models/<kind>/<file>.object.yaml` and **look at**
+   `output/<name>/preview.png`. Top row: 3× on the game's three ground colours. Bottom row: 8×,
+   and an 8× copy with the tile grid (yellow), the collider (red) and each foot (blue).
+   Judge it at 1× and 3×: that is what players see.
+4. Iterate until it reads, then fix every `WARNING` (art touching the image edge: shrink it or
+   move it in. A warning is an error).
+5. Add it to its `sheets/*.sheet.yaml` (append only: see [gids](#sheets-and-gids)) and run
+   `python3 -m objgen sheet sheets/<name>.sheet.yaml`, then look at `output/sheets/<name>.png`.
+6. `python3 -m objgen forest sheets/<name>.sheet.yaml` and look at `output/forest/forest.png`:
+   clusters must tile without holes, and the red marker figures just north of a collider must be
+   hidden by the crown, the ones just south drawn in front.
+
+### Art style
+
+The game: 1990s post-apocalyptic survival horror, dark and grey, rainy, gothic. 3/4 top-down,
+16-bit pixel art. Muted earth tones, olive drab, worn blacks; **no bright or saturated greens**.
+Thick solid outlines, flat cel shading, no gradients or dithering. Colours come from
+`palettes/objects.yaml`; add ramps there, never inline.
+
+What reads at this size (learned on the boilerplate tree):
+
+- **Clumps, not balls.** A crown is a `core` ellipsoid plus a `scatter` of 15-25 clumps on its
+  shell (`shell: 0.6-0.8`), with a little `noise`. The AO term darkens the crevices between clumps.
+- **Dark underside.** Shift the foliage `bands` up (the boilerplate uses `[-0.1, 0.25, 0.58, 0.86]`)
+  so the lower half of a crown sits in shade, like the hand-drawn tree.
+- **Crown and trunk in separate groups with `join: 0`**, so the crown has a crisp edge over the trunk.
+- **Nothing thinner than ~0.045 m radius** (1.5 px). Thinner branches flicker into a smudge.
+  Dead trees: few, thick, widely spread limbs (`depth: 2`, `spread: [35, 60]`), `inner_lines: none`.
+- **Conifers: `tiers` with `flat` ≈ 0.45** and `depth_jump` ≈ 0.2, so each skirt's rim draws a
+  line over the one below; `tufts` + `droop` make the silhouette ragged. Hemlock: soft, drooping,
+  a nodding leader (`lean`). Fir: stiff, regular, narrow spire.
+- `inner_lines` (selout) + a too-small `depth_jump` paints long dark arcs across a crown: keep it
+  ≥ 0.2 for foliage.
+
+---
+
+## Object file reference
+
+YAML. Units are metres; 1 m = 16 px = one tile wide (`render.px_per_m`). Authoring space:
+`+x` east (screen right), `+y` north (away from the camera), `+z` up. The origin is the object's
+foot on the ground; nothing renders below `z = 0`.
+
+### Top level
+
+| key | meaning |
+|---|---|
+| `name` | object name: the key in the sheet JSON and the output folder. Lowercase-kebab |
+| `description` | free text, copied into the sheet JSON |
+| `palette` | palette in `palettes/` (default `objects`) |
+| `cells` | `[w, h]` in 16 px tiles: the image is `w·16 × h·16` |
+| `views` | yaw angles in degrees to render (default `[0]`); only the first goes into a sheet |
+| `collider` | `instances` (one foot box per instance, default) or `bbox` (one box around all of them) |
+| `enforce_palette` | snap every colour to the palette's colours |
+| `render` | renderer overrides, below |
+| `materials` | `name: {ramp: <palette ramp>, bands: [...]}` or `{color: <single>}`; `priority` wins tiny details their pixel |
+| *single instance* | `foot`, `box`, `shadow`, `seed`, `groups`, `parts` at top level |
+| `instances` | or a list of instances, each with the keys above, or `include: <other.object.yaml>` + overrides |
+
+### Instances
+
+```yaml
+instances:
+  - include: ../prunus/small-variation-2.object.yaml   # take its parts, groups, materials, box, shadow
+    foot: [10, 27]      # px in THIS object's image
+    seed: 5             # reseeds every generator: same tree type, different clumps
+    scale: 0.95         # uniform size; stretch: [sx, sy, sz] for proportions
+    mirror: true        # flip east-west
+```
+
+- `box: [w, h]` the collider, px; `box: null` for none.
+- `shadow: {rx, ry, dx, dy}` ellipse radii in px, offset from the foot.
+- Instances are drawn back to front by foot y, each with its own outline.
+
+### Groups and parts
+
+```yaml
+groups:
+  trunk: {k: 0.04}              # parts in a group blend with radius k (0 = hard)
+  crown: {k: 0.07, join: 0.0}   # a later group joins the earlier ones with radius `join`
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0, 0, 0.75], r1: 0.095, r2: 0.08}}
+  - {group: crown, mat: leaf, ellipsoid: {c: [0, 0, 1.05], r: [0.32, 0.30, 0.34]}, noise: {amp: 0.03, freq: 8}}
+```
+
+| shape | fields |
+|---|---|
+| `ellipsoid` | `c` centre, `r` radii |
+| `cone` | tapered capsule from `a` (radius `r1`) to `b` (radius `r2`) |
+| `box` | `c` centre, `half` half-extents, `radius` corner rounding |
+
+Optional on any part: `rot: [pitch, yaw, roll]`, `squash: [sx, sy, sz]` (or `{scale, center}`),
+`noise: {amp, freq, seed}` (lumpy surface, metres), `op: subtract`, `regions: [{where, mat}]`
+(numpy expression in `x, y, z`, e.g. moss on the north side: `where: "y > 0.1"`).
+
+### Generators
+
+A part entry with one of these keys expands into many parts. `mat`, `group`, `noise` may sit
+beside the generator key. Each has a `seed`; the instance's `seed` is mixed in.
+
+```yaml
+- scatter: {count: 22, within: {c: [0, 0, 1.05], r: [0.34, 0.32, 0.36]}, shell: 0.75,
+            size: [0.11, 0.16], squash: [1, 1, 0.8], zmin: -0.5, seed: 1}
+  group: crown
+  mat: leaf
+- branches: {start: [0, 0, 0], dir: [0, 0, 1], length: 0.75, radius: 0.1, depth: 2,
+             split: [2, 3], spread: [35, 60], shrink: [0.6, 0.8], taper: 0.7,
+             min_radius: 0.045, side_start: [0.6, 1.0], gravity: 0.0, up_bias: 0.0, seed: 4}
+  mat: wood
+- tiers: {count: 4, base_z: 0.4, top_z: 1.75, base_r: 0.44, top_r: 0.16, height: 0.5,
+          flat: 0.45, tip: 0.1, tufts: 8, tuft_size: [0.06, 0.09], droop: 0.06,
+          jitter: 0.06, lean: [0.08, 0], seed: 1}
+  mat: leaf
+```
+
+- `scatter`: `count` ellipsoid blobs of radius `size` (a number or `[lo, hi]`) at random points
+  in the `within` ellipsoid; `shell` 0..1 keeps them near its surface; `zmin` (in units of the
+  region's z radius) keeps them off its bottom.
+- `branches`: a recursive tree of cones. Each limb ends in `split` children turned `spread`
+  degrees away, `shrink` times as long; `gravity` bends tips down, `up_bias` up.
+- `tiers`: conifer skirts from `base_z` to `top_z`, radius `base_r` to `top_r`; `flat` squashes
+  each into a lampshade; `tufts` ragged rim blobs hanging `droop` below it; `lean` bends the top.
+
+### Render settings
+
+```yaml
+render:
+  px_per_m: 16          # never change per object: it keeps every object to the same scale
+  elevation: 35         # the shared camera
+  supersample: 6
+  coverage: 0.4
+  outline: true
+  inner_lines: selout   # selout | black | none
+  depth_jump: 0.35
+  light: [-0.45, 0.65, 0.62]
+  ao: {strength: 1.0, threshold: 0.35}
+  margin: 1             # art keeps this many px from the image edge (room for the outline)
+```
+
+Default `bands` per ramp length are in `objgen/model.py` (`DEFAULT_BANDS`).
+
+---
+
+## Sheets and gids
+
+`sheets/<name>.sheet.yaml`:
+
+```yaml
+name: oak-trees                 # sheet name; tile keys are <name>-<col>-<row>
+firstgid: 4701                  # first gid; the sheet owns [firstgid, firstgid + max_tiles)
+max_tiles: 300
+columns: 16
+png: ../../../src/assets/sprites/tiles/objects/static/16x16-oak-trees.png
+json: ../../../src/assets/sprites/tiles/objects/static/oak-trees.json
+game_image: /sprites/tiles/objects/static/16x16-oak-trees.png
+minimap_color: "#2b4232"        # per-object override: minimap_color on the entry
+description: ...
+objects:
+  - {model: ../models/oak/small-variation-1.object.yaml}
+```
+
+Objects are packed first-fit **in listed order**, so appending one never moves the others. Never
+reorder or remove entries once maps place them: that changes gids. Allocated gid blocks:
+
+| sheet | firstgid | |
+|---|---|---|
+| `trees` (hand-drawn) | 4301 | not built by this tool |
+| `prunus-trees` | 4401 | |
+| `oak-trees` | 4701 | |
+| `hemlock-trees` | 5001 | |
+| `fir-trees` | 5301 | |
+| `shrubs` | 5601 | |
+
+The game auto-discovers any object sheet JSON in `src/assets/sprites/tiles/objects/static/`, so
+building a sheet is all the game needs to know about it. A map chunk only loads a sheet it lists
+in `tilesets`, and the map generator (`tools/map-generation/generate-maps.mjs`) decides what to place.
+
+## Repo layout
+
+```
+objgen/        the engine: sdf.py shapes, model.py loader + generators, render.py, sheet.py, preview.py, cli.py
+palettes/      objects.yaml, the shared colours
+models/<kind>/ one .object.yaml per object
+sheets/        one .sheet.yaml per game sheet
+output/        previews (git-ignored); the sheets themselves are written into src/assets
+```

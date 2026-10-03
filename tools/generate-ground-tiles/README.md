@@ -1,1 +1,35 @@
+# Ground tiles
+
+```bash
 cd tools/generate-ground-tiles/ && python3 generate-ground-tiles.py
+```
+
+Writes one sheet per terrain to `src/assets/sprites/tiles/ground/16x16-<name>.png`:
+
+- **Rows 0-2** — the 15-tile edge sheet, recolored from `template-grayscale-16x16.png`. Every tile,
+  the centre included, is one flat color.
+- **Row 3** — the centre tile four more times, each with a texture variant drawn
+  over it. The map generator picks plain-or-variant per tile at build time
+  (`CONFIG.groundVariants` in `tools/map-generation/generate-maps.mjs`).
+
+The variant art is stand-alone, one transparent 64×16 strip of four overlays per terrain in
+`variants/<name>-variants.png`. The script draws a strip from `VARIANTS` only when it is missing,
+so **hand-edit the strip PNGs freely** — rerunning just composites them. To throw an edit away and
+redraw from `VARIANTS`:
+
+```bash
+python3 generate-ground-tiles.py --redraw-variants            # every terrain
+python3 generate-ground-tiles.py --redraw-variants sand grass # just these
+```
+
+**Animated variants.** A variant written as `{"frames": n, "ops": [...]}` animates — water's #3
+(swaying ripples) and #4 (glints fading in turn) do. Its frames get a second hand-editable strip,
+`variants/<name>-frames.png` (one row per animated variant, one 16×16 overlay per frame), and
+the tool ships them as `16x16-<name>-frames.png` and writes the sheet's `animations` block into
+`tilesets.json` (gid → frame indices, `FRAME_DURATION` seconds each). Frame 0 is what row 3
+holds, so a map stores one gid either way; for an animated slot the frames strip wins over the
+variants strip. A looping motion should come back to where it started — `ripples` sways
+0, 1, 2, 1 rather than drifting, so the last frame meets the first with no jump.
+
+Keep a 1px transparent margin round each overlay: a feature touching the tile's edge is cut off
+where a plain tile sits beside it.

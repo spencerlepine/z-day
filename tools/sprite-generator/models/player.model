@@ -1,0 +1,325 @@
+# THE PLAYER. Built from player-v2 ("big head") of the 5-variant study - see player-v1..v5
+# and output/player-variants/compare.png for the alternatives and why this one won.
+#
+# 16 px tall, 8 px head (1:2.0), chibi soldier: brown hair, skin face, olive vest, bare arms,
+# dark gloves, fatigue-green trousers, worn-black boots. 32x32 frame, ground anchor [16, 26.5]
+# (PLAYER_STATS' feet hitbox is measured on it - change size with camera.scale, never these).
+#
+# NO OUTLINE (render.outline: false, inner_lines: none). The player is the one character that
+# drops the house outline: at 16 px it costs a ring of pixels the art needs, and the freed
+# border went straight back into the figure (scale 9.0 -> 10.2). With no outline, parts
+# separate by VALUE alone - pale skin against the dark vest, dark boots against the trousers -
+# so keep those contrasts if you recolour anything. Selout is off too: without a border its
+# shadow-to-outline pixels are isolated black specks.
+#
+# LEGS SET APART: hips at y = 0.19 with 0.12 m thighs leave a 2 px gap between the boots, so
+# two feet read at rest and in the down/up walk (the arms are allowed to overhang them).
+#
+# HOW IT IS BUILT, and the traps each choice avoids:
+#  - Designed from a PIXEL BUDGET, not anatomy. Down view rows: hair 4 | face 3, eyes on the
+#    middle row | vest 4 | trousers 2 with the fists beside them | boots 2.
+#  - The skull is a rounded BOX. An ellipsoid chin curves into the shadow band and reads as a
+#    dark bar under the face - a face mask, which this character does not wear.
+#  - Eyes are placed in PIXELS (1.5 px either side of the centre line, a pixel boundary at
+#    anchor x = 16), so each eye owns a column. In metres they drift off the grid with scale.
+#  - Hair is a crown mass plus fringe locks and side tufts: they step the hairline and notch
+#    the outline, which is all "messy" can be at this size.
+#  - far_shade only on the upper arm. The engine measures 'far' against the trunk's mean centre
+#    depth, and on a 35-degree camera a lower point is a farther one, so a forearm, hand or leg
+#    flagged far_shade darkens in every view, near side included.
+#
+# FRAME COUNTS are tied to game code - change them together:
+#  - walk and run: 8 frames at 16 fps = one stride per 0.5 s. PLAYER_WALK_GAIT / PLAYER_RUN_GAIT
+#    in src/entities/actors/PlayerConfig.ts carry frameDuration 1/16 to match.
+#  - idle, attack, interact play at the game's fixed 0.1 s/frame, not their fps; a stationary
+#    attack is cut at PLAYER_ATTACK_ANIM_DURATION (0.36 s), which is why contact is frame 1.
+#  - roll: 7 frames at 12 fps, PLAYER_ROLL_DURATION = 7/12. Unchanged from player-dummy.
+
+name: player
+description: The player - big-head chibi soldier (player-v2), no outline.
+palette: apocalypse
+frame: [32, 32]
+
+camera:
+  elevation: 35         # shared by every character
+  scale: 10.2           # pinned; this is the one knob that sets the sprite height (header)
+  anchor: [16, 26.5]    # shared by every player variant: PLAYER_STATS' feet hitbox is measured on it
+  fit: [idle, walk, run, attack, interact, roll, death]
+
+render:
+  outline: false
+  inner_lines: none
+
+output:
+  sheet_name: "32x32-{anim}-sheet"
+  columns: 7
+
+materials:
+  skin:    {ramp: skin_tan}      # face, neck, bare arms: the light value against the vest
+  hair:    {ramp: hair_brown}
+  vest:    {ramp: tactical_black}    # plate carrier
+  webbing: {ramp: gunmetal}  # pouch seams, straps: a step off the vest
+  tank:    {ramp: skin_tan}     # what shows between the plates (tank top, or bare skin)
+  pants:   {ramp: khaki}   # cargo trousers
+  gear:    {ramp: worn_black, priority: 2.0}   # boots, gloves, belt, knee pads: the darkest value
+  eye:     {color: nose, priority: 6}   # one pixel each; priority so it wins it
+
+groups:
+  body:  {k: 0.04}
+  head:  {k: 0.03, join: 0.02}
+  face:  {k: 0.0,  join: 0.0}    # eyes: crisp, never webbed into the skull
+  limb:  {k: 0.0,  join: 0.018}
+
+bones:
+  - {name: root,    pivot: [0, 0, 0]}
+  - {name: pelvis,  parent: root,   pivot: [0, 0, 0.34]}
+  - {name: chest,   parent: pelvis, pivot: [0, 0, 0.484]}       # bends at the waist
+  - {name: head,    parent: chest,  pivot: [0, 0, 0.9968]}       # base of the neck
+  - {name: arm,     parent: chest,  pivot: [0, 0.43, 0.82], mirror: true}  # shoulder
+  - {name: forearm, parent: arm,    pivot: [0, 0.43, 0.6016], mirror: true}  # elbow
+  - {name: leg,     parent: pelvis, pivot: [0, 0.19, 0.34], mirror: true}   # hip
+  - {name: shin,    parent: leg,    pivot: [0, 0.19, 0.1666], mirror: true}   # knee
+
+parts:
+  # --- trunk
+  - name: chest
+    bone: chest
+    group: body
+    mat: vest
+    regions:
+      - {where: "(x > 0) & (z > 0.77) & (abs(y) < 0.07)", mat: tank}   # tank-top scoop between the shoulder straps
+      - {where: "(abs(y) > 0.2088) & (abs(x) < 0.1395)", mat: tank}   # tank top between front and back plates: the side-view vest cue
+      - {where: "(x > 0.05) & (z < 0.62) & (z > 0.57)", mat: webbing}   # plate / pouch-row seam
+    ellipsoid: {c: [0, 0, 0.64], r: [0.31, 0.29, 0.25]}
+  # squares the shoulder line off: a man in a vest, not a bottle
+  - name: yoke
+    bone: chest
+    group: body
+    mat: vest
+    regions:
+      - {where: "(x > 0) & (z > 0.77) & (abs(y) < 0.07)", mat: tank}   # tank-top scoop between the shoulder straps
+    box: {c: [0, 0, 0.81], half: [0.17, 0.32, 0.055], radius: 0.03}
+  - name: hips
+    bone: pelvis
+    group: body
+    mat: pants
+    ellipsoid: {c: [0, 0, 0.4], r: [0.33, 0.29, 0.15]}
+  - {name: neck, bone: head, group: body, mat: skin,
+     cone: {a: [0, 0, 0.9668], b: [0, 0, 1.0768], r1: 0.12, r2: 0.12}}
+
+  # --- head
+  - name: skull
+    bone: head
+    group: head
+    mat: skin
+    regions:
+      - {where: "(z > 1.4918) | (x < -0.016)", mat: hair}   # hairline: front of the crown down, all of the back
+    ellipsoid: {c: [0, 0, 1.25], r: [0.32, 0.39, 0.31]}
+  # crown: a dome over the skull, deeper than it is tall at the back, so the side view is round
+  - {name: hair0, bone: head, group: head, mat: hair,
+     ellipsoid: {c: [-0.14, 0, 1.37], r: [0.36, 0.41, 0.23]}}
+  # fringe locks: break the hairline and the top edge into steps
+  - {name: hair1, bone: head, group: head, mat: hair,
+     ellipsoid: {c: [0.21, 0.17, 1.51], r: [0.11, 0.13, 0.09]}}
+  - {name: hair2, bone: head, group: head, mat: hair,
+     ellipsoid: {c: [0.18, -0.11, 1.56], r: [0.12, 0.15, 0.08]}}
+  # tufts at the back corners: notch the outline without making a brim
+  - {name: hair3, bone: head, group: head, mat: hair,
+     ellipsoid: {c: [-0.18, -0.22, 1.49], r: [0.12, 0.13, 0.11]}}
+  - {name: hair4, bone: head, group: head, mat: hair,
+     ellipsoid: {c: [-0.2, 0.24, 1.41], r: [0.12, 0.12, 0.1]}}
+  # eyes sit 1.5 px either side of the centre line, which is a pixel boundary
+  # (anchor x = 16), so each lands on its own column with skin between. Set in pixels, not metres.
+  - {name: eye, bone: head, group: face, mat: eye, mirror: true,
+     ellipsoid: {c: [0.29, 0.1471, 1.2748], r: [0.045, 0.063, 0.045]}}
+
+  # far_shade is on the upper arm ONLY. The engine measures 'far' against the trunk's mean
+  # centre depth, and on a 35-degree camera a lower point is a farther one - so anything below
+  # the chest (forearm, hand, leg) would drop a shade in every view, near side included.
+  # The upper arm sits at trunk height, so it alone darkens only when it really is behind.
+  # --- arms, bare to the glove. Each joint sits further inboard than the one above it, so the
+  # shoulders stay the widest point and the outline is a V.
+  - {name: upper_arm, bone: arm, mirror: true, group: limb, mat: skin, far_shade: true,
+     cone: {a: [0, 0.43, 0.82], b: [0, 0.43, 0.6016], r1: 0.14, r2: 0.11}}
+  - {name: lower_arm, bone: forearm, mirror: true, group: limb, mat: skin,
+     cone: {a: [0, 0.43, 0.6016], b: [0.02, 0.43, 0.4], r1: 0.11, r2: 0.099}}
+  - {name: hand, bone: forearm, mirror: true, group: limb, mat: gear,
+     ellipsoid: {c: [0.03, 0.43, 0.296], r: [0.13, 0.13, 0.13]}}
+
+  # --- legs: cargo trousers into boots, far enough apart that the gap survives 1x.
+  - name: thigh
+    bone: leg
+    mirror: true
+    group: limb
+    mat: pants
+    cone: {a: [0, 0.19, 0.34], b: [0, 0.19, 0.1666], r1: 0.12, r2: 0.1155}
+    squash: {center: [0, 0.19, 0.2533], scale: [1.3, 1, 1]}
+  - name: calf
+    bone: shin
+    mirror: true
+    group: limb
+    mat: pants
+    cone: {a: [0, 0.19, 0.1666], b: [0, 0.19, 0.16], r1: 0.1155, r2: 0.099}
+    squash: {center: [0, 0.19, 0.1633], scale: [1.3, 1, 1]}
+  - {name: boot, bone: shin, mirror: true, group: limb, mat: gear,
+     box: {c: [0.06, 0.19, 0.08], half: [0.2, 0.12, 0.08], radius: 0.025}}
+
+animations:
+  idle:
+    # 8 frames because idle plays at the game's fixed 0.1 s/frame (FRAME_DURATION), not at
+    # `fps`: 4 frames was a 0.4 s pant. Arms hang straight - the run is where they come up.
+    fps: 10
+    loop: true
+    frames: 8
+    vars:
+      breath: "0.5 - 0.5*cos(tau*f/8)"
+    channels:
+      chest.swell: "1 + 0.03*breath"
+      head.tz: "0.05*breath"              # half a pixel of bob, the head rides the breath
+      chest.pitch: "-2 - 2*breath"
+      arm.pitch: "3 + 2*breath"
+      arm.roll: "-3*breath"               # mirrored: the arms ease out a touch on the inhale
+      forearm.pitch: "6 + 3*breath"
+
+  walk:
+    # 8 frames at 16 fps = one stride in 0.5 s, the same cycle the 4-frame/8 fps sheet had, so
+    # PLAYER_WALK_GAIT's ground speed still matches. Short legs need big angles to move a pixel.
+    fps: 16
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+    channels:
+      root.tz: "0.035*abs(sin(ph))"
+      chest.pitch: -3
+      chest.yaw: "4*sin(ph)"               # shoulders counter the hips
+      leg_l.pitch: "32*sin(ph)"
+      leg_r.pitch: "-32*sin(ph)"
+      shin_l.pitch: "-48*max(0, -cos(ph))"  # the knee lifts only on that leg's swing through
+      shin_r.pitch: "-48*max(0, cos(ph))"
+      arm_l.pitch: "-26*sin(ph)"
+      arm_r.pitch: "26*sin(ph)"
+      forearm.pitch: "14 + 10*abs(sin(ph))"
+
+  run:
+    # 8 frames at 16 fps = 0.5 s, the old 6/12 cycle - PLAYER_RUN_GAIT moves to 1/16 with it.
+    # Arms PUMP: elbows bent near 90 and swung high, so the fists rise to the chest each beat.
+    fps: 16
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+    channels:
+      chest.pitch: -14                     # lean into it
+      head.pitch: 9                         # face up, or the lean reads as a bow
+      chest.yaw: "7*sin(ph)"
+      root.tz: "0.08*abs(sin(ph))"
+      leg_l.pitch: "50*sin(ph)"
+      leg_r.pitch: "-50*sin(ph)"
+      shin_l.pitch: "-80*max(0, -cos(ph))"
+      shin_r.pitch: "-80*max(0, cos(ph))"
+      arm_l.pitch: "10 - 55*sin(ph)"
+      arm_r.pitch: "10 + 55*sin(ph)"
+      forearm_l.pitch: "85 - 20*sin(ph)"   # tighter on the forward swing
+      forearm_r.pitch: "85 + 20*sin(ph)"
+      arm.roll: -6                          # elbows out a hair, so the arms stay visible head-on
+
+  attack:
+    # Right-hand straight punch. The game holds a stationary attack only 0.36 s at 0.1 s/frame
+    # (PLAYER_ATTACK_ANIM_DURATION), so frames 0-3 are what's seen: CONTACT is frame 1.
+    # Positive yaw turns the front toward +y and so brings the RIGHT shoulder forward - the coil
+    # is negative, the drive positive. (player-dummy had these inverted.)
+    fps: 10
+    loop: false
+    frames: 6
+    vars:
+      # Down and up see the twist face-on: at full strength the whole body turns and the punch
+      # reads as thrown sideways. Half the yaw keeps it aimed at the camera.
+      tw: "1.0 if dir == 'right' else 0.45"
+    channels:
+      # 0 coil | 1 CONTACT | 2 full extension | 3 hold | 4 retract | 5 guard
+      arm_r.pitch:     "seq(f, [-10, 78, 90, 88, 50, 24])"
+      forearm_r.pitch: "seq(f, [115, 18, 0, 4, 70, 100])"
+      arm_l.pitch:     "seq(f, [30, 22, 18, 18, 24, 30])"     # the guard hand stays up
+      forearm_l.pitch: "seq(f, [100, 108, 112, 112, 106, 100])"
+      arm.yaw:         "seq(f, [-6, -12, -14, -14, -9, -6])"  # mirrored: fists toward the centre line
+      chest.yaw:       "tw*seq(f, [-20, 16, 24, 22, 6, -4])"
+      pelvis.yaw:      "tw*seq(f, [-9, 8, 11, 10, 3, -2])"
+      chest.pitch:     "seq(f, [0, -10, -13, -12, -6, -2])"
+      head.pitch:      "seq(f, [0, 10, 13, 12, 6, 2])"       # undo the lean: keep the face, not the crown, to camera
+      head.yaw:        "tw*seq(f, [9, -6, -9, -8, -3, 0])"      # eyes stay on the target
+      leg_r.pitch:     "seq(f, [-10, 10, 13, 12, 4, 0])"     # step through
+      leg_l.pitch:     "seq(f, [6, -5, -7, -6, -2, 0])"
+      root.tx:         "seq(f, [-0.03, 0.06, 0.08, 0.08, 0.03, 0.0])"
+
+  interact:                            # both hands out to the world: a door, a crate, a dog
+    fps: 10
+    loop: false
+    frames: 4
+    channels:
+      arm.pitch:     "seq(f, [20, 70, 80, 46])"
+      forearm.pitch: "seq(f, [90, 20, 5, 54])"
+      arm.yaw:       "seq(f, [-8, -13, -15, -10])"  # mirrored: negative = both hands inward
+      chest.pitch:   "seq(f, [-3, -11, -16, -7])"
+      head.pitch:    "seq(f, [0, -8, -12, -4])"
+      leg.pitch:     "seq(f, [0, 6, 10, 4])"
+      shin.pitch:    "seq(f, [0, -10, -16, -6])"    # a knee bend to sell the reach
+      root.tx:       "seq(f, [0, 0.02, 0.04, 0.015])"
+
+  roll:
+    # A dive-roll, not a spin in place: crouch, launch a body-length forward, plant the hands,
+    # tuck into a ball, come round and rise. `spin` is a full -360 about a pivot raised to the
+    # ball's centre (`pivots`), so the body tumbles around its middle instead of pivoting on
+    # its feet; negative pitch sends the head forward and over. `tuck`/`dive`/`crouch` are
+    # independent, so one frame can be airborne-and-extended and the next airborne-and-balled.
+    fps: 12
+    loop: false
+    frames: 7
+    pivots:
+      root: [0, 0, 0.5656]
+    vars:
+      # A dive is almost entirely foreshortened in the down and up views - the body travels
+      # along the view axis, so frame 1 came out as a man standing with his legs apart. So
+      # those two directions get a quarter of the dive and reach the tuck a frame sooner,
+      # trading a launch nobody can see for a ball everybody can. Same trick as an `amp`
+      # variable, but applied to the phase as well as the amplitude.
+      side:   "1.0 if dir == 'right' else 0.0"
+      dive:   "seq(f, [0.25, 1.0, 0.8, 0.0, 0.0, 0.0, 0.0]) * (0.25 + 0.75*side)"
+      tuck:   "seq(f, [0.0, 0.2, 0.65, 1.0, 1.0, 0.55, 0.1]) if side else seq(f, [0.15, 0.8, 1.0, 1.0, 1.0, 0.6, 0.12])"
+      spin:   "seq(f, [0, -58, -125, -200, -272, -330, -360])"
+      crouch: "seq(f, [1.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.85])"
+      air:    "seq(f, [0.0, 0.2457, 0.1597, 0.02, 0.02, 0.0, 0.0]) * (0.45 + 0.55*side)"
+    channels:
+      root.pitch: "spin"
+      root.tz: "air - 0.1351*crouch"
+      # The dive is a body-length long: slide it back so launch and landing stay inboard.
+      root.tx: {right: "-0.1006*dive", down: "-0.1107*dive", up: "0.1006*dive"}
+      pelvis.pitch: "-20*tuck"
+      chest.pitch: "-52*tuck + 14*dive - 18*crouch"
+      head.pitch: "-46*tuck + 10*dive"
+      arm.pitch: "72*tuck + 92*dive - 20*crouch"
+      forearm.pitch: "96*tuck + 8*dive + 34*crouch"
+      arm.yaw: "-14*tuck"
+      leg.pitch: "104*tuck - 30*dive + 30*crouch"
+      shin.pitch: "-118*tuck - 12*dive - 54*crouch"
+
+  death:                               # knees buckle, slump forward, then sink out of sight
+    fps: 10
+    loop: false
+    frames: 8
+    vars:
+      hit: "between(f, 0, 1)"
+      kneel: "seq(f, [0, 0.5, 1, 1, 1, 1, 1, 1])"
+      slump: "seq(f, [0, 0, 0.4, 0.8, 1, 1, 1, 1])"
+      sink: "seq(f, [0, 0, 0, 0, 0, 0.2, 0.45, 1.0])"
+    channels:
+      root.tz: "-0.1597*kneel - sink"
+      root.tx: {right: "-0.1811*slump", down: "-0.2214*slump", up: "0.1811*slump"}
+      leg.pitch: "14*kneel"
+      shin.pitch: "-92*kneel"          # shins fold flat under the body
+      pelvis.pitch: "-18*slump"
+      chest.pitch: "8*hit - 62*slump"
+      head.pitch: "14*hit - 28*slump"
+      arm.pitch: "30*slump"
+      arm.roll: "-9 - 10*slump"
+      forearm.pitch: "26*slump"

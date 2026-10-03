@@ -2,22 +2,22 @@
  * InventoryOverlay — full-screen overlay: a tab strip over one bordered frame.
  *
  * The tabs are swapped in place with no transition by the slot-scroll keys (Q/E), which do nothing
- * else, and the walk wraps: past the last tab is the first. Every tab always shows its icon *and*
+ * else, and the walk stops at both ends — there is no wrap, so Q on the first tab does nothing and
+ * its cap isn't drawn. Every tab always shows its icon *and*
  * its label; the active one takes the lit fill. The strip carries no chrome of its own, is exactly
  * as wide as the frame, and clips rather than shrinks, so a strip wider than the frame slides —
  * see `syncTabScroll`.
  *  - INVENTORY: the scrollable item grid (`GRID_COLS` wide, `VISIBLE_ROWS` tall) with a
  *    decorative scrollbar, and beneath it the player section — the armor slot row and the weapon
  *    slot bar left-aligned under the grid, with one 1:2 portrait spanning both on their right.
- *  - PLAYER: the same portrait at full height beside a scrollable stat list (HP, stamina,
- *    attack, speed, active buffs, active afflictions). **Purely informational** — nothing on
- *    it is selectable, and the gear slots it used to own now live on the INVENTORY tab.
+ *  - There is no player tab. The live stat card (`StatHUD`) stays up over the inventory instead,
+ *    with its numbers showing — see `setGameplayHudHidden` in index.ts.
  *  - JOURNAL is **gated on a collectible** (the journal) and is still a placeholder page — a
  *    locked tab is absent from the strip entirely, not greyed out. See `TABS.unlockedBy` and
  *    `renderStubTab`. The map is not a tab: it is its own full-screen `MapOverlay`.
  *  - MONSTERDEX: one card per enemy type the player has killed, in order of first kill
- *    (`gameStore.discoveredEnemies`). Always present, and read-only like PLAYER — no cursor, and
- *    UP/DOWN scroll it through the same pane scroll the stat list uses (`paneScroll`).
+ *    (`gameStore.discoveredEnemies`). Always present, and read-only — no cursor, and UP/DOWN
+ *    scroll it (`paneScroll`).
  *
  * ### One cursor over three regions
  *
@@ -71,10 +71,7 @@
  */
 import { Action, Input } from '../../components/Input';
 import { debugRuntime } from '../../constants';
-import { playerBuffs } from '../../entities/traits/Buffs';
-import { playerDebuffs } from '../../entities/traits/Debuffs';
 import { EquipType, ITEM_REGISTRY, NEUTRAL_MULTIPLIER, Rarity, StatMultiplier } from '../../entities/items/ItemRegistry';
-import { player } from '../../entities/actors/Player';
 import { ItemId } from '../../entities/items/ItemId';
 import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
 import { gameStore, InventorySlot, lastPickedUpItemId, WEAPON_SLOT_COUNT } from '../../state/gameStore';
@@ -82,9 +79,8 @@ import { consumeInventoryItem } from '../../systems/gameplay/ItemConsumption';
 import { SoundSystem } from '../../systems/audio/SoundSystem';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 import { resolveAssetPath } from '../../utils/assetPath';
-import { buffTableHtml, statusRowHtml } from '../components/BuffIcons';
-import { StatMeterKind, statMeterHtml } from '../components/StatMeter';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { injectScrollBarStyles, SCROLLBAR_WIDTH_U, scrollBarHtml, syncScrollBarToPane } from '../components/ScrollBar';
 import {
   CELL_GAP_U,
   CELL_SIZE_U,
@@ -125,7 +121,6 @@ import {
 /** The tabs of the menu, switched with the slot-scroll keys. */
 enum InventoryTab {
   INVENTORY = 'inventory',
-  PLAYER = 'player',
   /** Unlocked by the journal collectible. Still a stub — the monster list is MONSTERDEX's. */
   JOURNAL = 'journal',
   /** Every enemy type killed so far, one read-only card each — see `renderMonsterdexTab`. */
@@ -168,8 +163,7 @@ const INVENTORY_TAB_ICON_FRAME = 'key-hint-backpack';
 /**
  * The tab strip, in cursor order left to right. Adding a tab here widens the strip and
  * extends the Q/E walk — the tab widths are derived from this length, not hardcoded. The icon
- * is markup rather than a path because not every tab has an image for one: the player tab
- * reuses the armor silhouette mask the empty gear slots draw. It is built on render rather than
+ * is markup rather than a path because not every tab has an image for one. It is built on render rather than
  * at module load, because an atlas frame resolves only once `spriteAtlas.load()` has run.
  */
 const TABS: readonly {
@@ -191,11 +185,6 @@ const TABS: readonly {
     tab: InventoryTab.INVENTORY,
     label: 'Inventory',
     icon: () => `<div class="inv-tab__icon">${spriteIconHtml(INVENTORY_TAB_ICON_FRAME)}</div>`,
-  },
-  {
-    tab: InventoryTab.PLAYER,
-    label: 'Player',
-    icon: () => '<div class="inv-tab__icon armor-silhouette"></div>',
   },
   {
     tab: InventoryTab.JOURNAL,
@@ -241,7 +230,7 @@ const PAGE_SCROLL_SOUND = '/sfx/ui/page-scroll.wav';
 /**
  * The map tab keeps the map's own open/close stings rather than the page-scroll click —
  * it used to be a screen of its own, and unfolding a map is a louder act than flipping
- * to the player sheet.
+ * a page.
  */
 // TODO-HUMAN: the map tab is disabled until fully implemented, so its two sounds are parked in
 // `.dev/assets/unused-sfx/ui/` (map-open.wav, map-close.wav) rather than shipped — src/assets/sfx
@@ -259,15 +248,6 @@ function formatMultiplier(multiplier: number): string {
   return `×${multiplier.toFixed(1)}`;
 }
 
-/**
- * A multiplier as the percentage it adds — `×2` reads `+100%`. Used for the small badge over
- * a bar, where the interesting number is what the boost gave you rather than the product.
- */
-function formatBoostPercent(multiplier: number): string {
-  const delta = Math.round((multiplier - NEUTRAL_MULTIPLIER) * 100);
-  return `${delta > 0 ? '+' : ''}${delta}%`;
-}
-
 /*
  * The layout constants below are all UI units (see the "UI scale" docblock in SharedStyles.ts) —
  * emitted through `uiPx()`, never as bare px. Frame borders are hairlines (`--ui-line-2`), which
@@ -278,8 +258,6 @@ function formatBoostPercent(multiplier: number): string {
 const GRID_PANEL_HEIGHT_U =
   VISIBLE_ROWS * CELL_SIZE_U + (VISIBLE_ROWS - 1) * CELL_GAP_U + GRID_PANEL_CHROME_U * 2;
 
-/** Width of the decorative scrollbar track beside the grid (UI units). */
-const SCROLLBAR_WIDTH_U = 8;
 
 /** Gap between the columns and rows inside the frame, and the frame's padding (UI units). */
 const SECTION_GAP_U = 8;
@@ -326,25 +304,20 @@ const FRAME_PADDING_HEIGHT_U = SECTION_GAP_U * 2;
 
 /**
  * The inventory tab's total height across both of its frames — the grid box, the gap, and the
- * gear box — excluding their borders (UI units). It is the taller tab, so this is what the player
- * tab pads itself out to; see `.inv-frame--player`'s margin-bottom.
+ * gear box — excluding their borders (UI units). It is the taller tab, so this is what the short
+ * tabs pad themselves out to; see `.inv-frame--short`'s margin-bottom.
  */
 const INVENTORY_TAB_HEIGHT_U =
   GRID_PANEL_HEIGHT_U + FRAME_PADDING_HEIGHT_U
   + FRAME_SPLIT_GAP_U
   + SMALL_PORTRAIT_HEIGHT_U + FRAME_PADDING_HEIGHT_U;
 
-/** Fraction of the frame's width the player tab's portrait column takes. */
-const PLAYER_TAB_PORTRAIT_PCT = 33;
-
 /**
- * The player tab's frame is shorter than the inventory tab's, and it is the *portrait* that sets
- * the height: the standing figure is 1:2, so a frame as tall as the item grid left a band of dead
- * air above and below it. The tab strip and the frame's top edge don't move — only the bottom
- * edge comes up — so switching tabs still can't shift anything the cursor is aiming at.
+ * The single-frame tabs (Monsterdex, the stubs) are shorter than the inventory tab's two frames:
+ * two-thirds of the frame's width. The tab strip and the frame's top edge don't move — only the bottom edge comes up —
+ * so switching tabs still can't shift anything the cursor is aiming at.
  */
-const PLAYER_FRAME_HEIGHT_U =
-  Math.round((FRAME_WIDTH_U * PLAYER_TAB_PORTRAIT_PCT) / 100) * 2;
+const SHORT_FRAME_HEIGHT_U = Math.round((FRAME_WIDTH_U * 33) / 100) * 2;
 
 /**
  * How long the item tooltip stays up on one cell before fading out (ms). It is a reminder, not a
@@ -354,7 +327,7 @@ const PLAYER_FRAME_HEIGHT_U =
 const TOOLTIP_LIFETIME_MS = 1800;
 
 /**
- * How far a scrollable pane — the player tab's stat list, the Monsterdex — moves per arrow press
+ * How far a scrollable pane — the Monsterdex — moves per arrow press
  * (UI units; converted to real px on use).
  */
 const PANE_SCROLL_STEP_U = 32;
@@ -418,8 +391,8 @@ export class InventoryOverlay {
   /** Index into EQUIPMENT_SLOTS, the same way `slotCursor` serves the weapon bar. */
   private armorCursor = 0;
   /**
-   * Scroll position of the active tab's scroll pane, in px — the player tab's stat list or the
-   * Monsterdex. One field, since only one is ever on screen and `setTab` resets it.
+   * Scroll position of the active tab's scroll pane, in px — today only the
+   * Monsterdex's. One field, so a second scrolling tab shares it; `setTab` resets it.
    */
   private paneScroll = 0;
   private tab = InventoryTab.INVENTORY;
@@ -471,6 +444,7 @@ export class InventoryOverlay {
     this.overlay.id = 'inventory-overlay';
     this.overlay.style.display = 'none';
     injectItemGridStyles();
+    injectScrollBarStyles();
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
   }
@@ -839,15 +813,15 @@ export class InventoryOverlay {
      */
     if (this.confirmModal.getIsOpen()) return;
 
-    // Tab switching is the slot-scroll keys' only job. It wraps at both ends, and it's suppressed
+    // Tab switching is the slot-scroll keys' only job. It stops at both ends, and it's suppressed
     // outside DEFAULT so a pending equip can't be stranded on the other tab.
     if (this.mode === InventoryMode.DEFAULT) {
       if (this.input.justPressed(Action.SLOT_LEFT)) this.stepTab(-1);
       if (this.input.justPressed(Action.SLOT_RIGHT)) this.stepTab(1);
     }
 
-    // The two informational tabs: nothing to select, only a pane to scroll.
-    if (this.tab === InventoryTab.PLAYER || this.tab === InventoryTab.MONSTERDEX) {
+    // The informational tab: nothing to select, only a pane to scroll.
+    if (this.tab === InventoryTab.MONSTERDEX) {
       this.updateScrollTab();
       return;
     }
@@ -868,7 +842,7 @@ export class InventoryOverlay {
   }
 
   /**
-   * The player tab and the Monsterdex are informational, so their only input is the pane's scroll —
+   * The Monsterdex is informational, so its only input is the pane's scroll —
    * driven from `justPressed` here rather than a `window` keydown listener, so it follows the same
    * modal input path as every other cursor in the menu. Clamped after render, by `syncPaneScroll`.
    */
@@ -1189,11 +1163,15 @@ export class InventoryOverlay {
     return TABS.filter((t) => t.unlockedBy === undefined || state.hasCollected(t.unlockedBy));
   }
 
-  /** Moves the active tab by `delta`, wrapping at both ends — past the last tab is the first. */
+  /**
+   * Moves the active tab by `delta`, stopping at both ends rather than wrapping — so the Q/E caps,
+   * drawn only toward a tab that exists, never advertise a press that does nothing (or a jump to
+   * the far end the cap doesn't point at).
+   */
   private stepTab(delta: number) {
     const tabs = this.visibleTabs();
-    const next = tabs[(((this.activeTabIndex() + delta) % tabs.length) + tabs.length) % tabs.length];
-    this.setTab(next.tab);
+    const index = Math.max(0, Math.min(tabs.length - 1, this.activeTabIndex() + delta));
+    this.setTab(tabs[index].tab);
   }
 
   private activeTabIndex(): number {
@@ -1349,7 +1327,6 @@ export class InventoryOverlay {
   private render() {
     this.syncGlobalKeyHint();
     switch (this.tab) {
-      case InventoryTab.PLAYER: this.renderPlayerTab(); return;
       // TODO-HUMAN: the journal is a placeholder (the monster list is the Monsterdex tab's). Only
       // the unlock is implemented — see `TABS.unlockedBy`.
       case InventoryTab.JOURNAL: this.renderStubTab('Journal'); return;
@@ -1359,39 +1336,34 @@ export class InventoryOverlay {
   }
 
   /**
-   * The tab strip. Every tab shows its icon; only the active one expands its text label and
-   * takes the lit background, so the strip stays narrow and the current page is unmistakable.
-   * Widths follow the tab count.
+   * The tab strip. Every tab shows its icon and label; the active one takes the lit background,
+   * so the current page is unmistakable. Widths follow the tab count.
    *
-   * The Q/E keycaps hang off the two ends, overlapping the outermost tabs in the direction
-   * each key travels — they are the strip's only affordance, since Q/E do nothing else in
-   * this menu and the tabs aren't clickable. Unlike a menu entry's cap these are always
-   * visible: the keys are live on every tab, not just a selected one.
+   * **The Q/E keycaps flank the active tab**, in the track just outside its border —
+   * `prev [Q] [ACTIVE] [E] next`. They are the strip's only affordance, since Q/E do nothing else
+   * in this menu and the tabs aren't clickable. In the track rather than pinned to the strip's
+   * ends, so they ride along with the cursor and can never hang past the frame's edge, and the
+   * strip's slide (`syncTabScroll`) keeps them in view with the tab. **Each is drawn only when that
+   * way has a tab to go to** — the walk doesn't wrap, so the first tab has no Q and the last no E.
    */
   private renderTabBar(): string {
-    const tabs = this.visibleTabs().map(({ tab, label, icon }) => {
-      const cls = 'inv-tab' + (tab === this.tab ? ' active' : '');
-      return `<div class="${cls}">${icon()}<span class="inv-tab__label">${label}</span></div>`;
+    const visible = this.visibleTabs();
+    const activeIndex = this.activeTabIndex();
+    const scrollLeft = activeIndex > 0
+      ? keycapHtml(Action.SLOT_LEFT, { placement: KeycapPlacement.STATIC, small: true })
+      : '';
+    const scrollRight = activeIndex < visible.length - 1
+      ? keycapHtml(Action.SLOT_RIGHT, { placement: KeycapPlacement.STATIC, small: true })
+      : '';
+    const tabs = visible.map(({ tab, label, icon }) => {
+      const body = `${icon()}<span class="inv-tab__label">${label}</span>`;
+      return tab === this.tab
+        ? `${scrollLeft}<div class="inv-tab active">${body}</div>${scrollRight}`
+        : `<div class="inv-tab">${body}</div>`;
     }).join('');
-    /*
-     * The Q/E caps are siblings of the strip rather than badges positioned over its ends: they
-     * label the strip as a whole, and an overlapping cap covered the very tab it was pointing at.
-     * So each sits just past its end of the run of tabs, which is what makes them read as "one more
-     * this way" rather than as chrome pinned to the frame's edge.
-     */
-    const scrollLeft = keycapHtml(Action.SLOT_LEFT, { placement: KeycapPlacement.STATIC, small: true });
-    const scrollRight = keycapHtml(Action.SLOT_RIGHT, { placement: KeycapPlacement.STATIC, small: true });
-    /*
-     * The group is what the caps are positioned against, and it exists because the strip itself
-     * clips: a cap inside the strip would be cut off by the very overflow rule that lets the tabs
-     * slide. So the group shrink-wraps the strip, the caps hang off its two outer edges, and the
-     * group's left edge is what gets flushed to the frame's.
-     */
-    return '<div class="inv-tab-bar"><div class="inv-tab-group">'
-      + scrollLeft
+    return '<div class="inv-tab-bar">'
       + `<div class="inv-tab-strip"><div class="inv-tab-track">${tabs}</div></div>`
-      + scrollRight
-      + '</div></div>';
+      + '</div>';
   }
 
   /**
@@ -1402,8 +1374,8 @@ export class InventoryOverlay {
    * **It moves only as far as the active tab needs**, from wherever it was left: a tab past the
    * right edge is brought in flush with it, a tab past the left edge flush with that, and a tab
    * already in view moves nothing. So walking right reveals tabs at the right edge and hides the
-   * leftmost, walking back left does the reverse, and wrapping from the last tab to the first
-   * slides the strip straight back to 0.
+   * leftmost, and walking back left does the reverse. The span kept in view is the active tab
+   * *with* its flanking Q/E caps, so a cap is never the part that gets clipped.
    *
    * Needs measurement, so it runs after the markup lands — the same reason `syncPaneScroll` does.
    */
@@ -1412,96 +1384,17 @@ export class InventoryOverlay {
     const active = this.overlay.querySelector('.inv-tab.active') as HTMLElement | null;
     if (!strip || !active) return;
     const view = strip.clientWidth;
-    const left = active.offsetLeft;
-    const right = left + active.offsetWidth;
+    const before = active.previousElementSibling as HTMLElement | null;
+    const after = active.nextElementSibling as HTMLElement | null;
+    const first = before?.classList.contains('ui-keycap') ? before : active;
+    const last = after?.classList.contains('ui-keycap') ? after : active;
+    const left = first.offsetLeft;
+    const right = last.offsetLeft + last.offsetWidth;
     let scroll = this.tabScroll;
     if (right > scroll + view) scroll = right - view;
     if (left < scroll) scroll = left;
     this.tabScroll = Math.max(0, Math.min(scroll, strip.scrollWidth - view));
     strip.scrollLeft = this.tabScroll;
-  }
-
-  /**
-   * Player tab: the portrait at full frame height on the left, a scrollable stat list on the
-   * right. Nothing here is selectable — see the docblock.
-   *
-   * A static snapshot, and that is correct rather than a shortcut: opening the inventory freezes
-   * the game loop, which is what ticks the buff and affliction timers, so nothing is counting
-   * down while this panel is on screen. The times shown are exactly what will still be there on
-   * closing.
-   */
-  private renderPlayerTab() {
-    const state = gameStore.getState();
-    const portrait = PLAYER_STANDING_PORTRAIT;
-
-    const healthFraction = state.maxHealth > 0 ? state.health / state.maxHealth : 0;
-    const healthBoost =
-      state.getArmorMultiplier(StatMultiplier.HEALTH) * playerBuffs.multiplier(StatMultiplier.HEALTH);
-
-    /*
-     * Stamina is read off the player's own pool rather than the store: it is transient by
-     * design and deliberately never persisted, so there is nothing in `gameStore` to read.
-     */
-    const pool = player.stamina;
-    const staminaMax = pool?.max ?? 0;
-    const staminaNow = pool ? pool.fraction * staminaMax : 0;
-    const staminaFraction = pool ? pool.fraction : 0;
-    const staminaBoost = playerBuffs.staminaMaxMultiplier;
-
-    /*
-     * Hunger, straight from the store — the reverse of stamina above, and the reason both are worth
-     * a row: one is transient and never saved, the other is the only meter that survives a reload.
-     * A static row is correct here, as it is for the buffs: the game loop is frozen while this tab is
-     * open, so nothing it shows can change under the player. Passed `NEUTRAL_MULTIPLIER` because
-     * nothing boosts the hunger ceiling, so the badge would never render anyway.
-     */
-    const hungerFraction = state.maxHunger > 0 ? state.hunger / state.maxHunger : 0;
-
-    const attackMultiplier =
-      state.getArmorMultiplier(StatMultiplier.ATTACK) * playerBuffs.multiplier(StatMultiplier.ATTACK);
-    const speedMultiplier =
-      state.getArmorMultiplier(StatMultiplier.SPEED) * playerBuffs.multiplier(StatMultiplier.SPEED);
-
-    /*
-     * The status row under the meters is the stat card's own — buffs, then afflictions, the same
-     * cells in the same order — so this tab reads as the HUD card enlarged. Afflictions appear only
-     * there: a debuff is damage over time and never a stat multiplier, so it would not show up in
-     * Attack or Speed at all. The named table further down is the one thing the card has no room
-     * for — what each buff is called and how many seconds it has left.
-     */
-    const buffs = playerBuffs.active;
-    const statusHtml = statusRowHtml(buffs, playerDebuffs.active, 'ui-status-row--meter-aligned inv-status-row');
-    const buffsHtml = buffs.length > 0
-      ? `<div class="inv-buffs"><div class="stat-label">Buffs</div>${buffTableHtml(buffs)}</div>`
-      : '';
-
-    this.overlay.innerHTML = `
-      <div class="inv-content">
-        ${this.renderTabBar()}
-        <div class="inv-frame inv-frame--player">
-          <div class="inv-portrait-col">
-            <img class="inv-portrait-large" src="${portrait}" alt="player" />
-          </div>
-          <div class="inv-stat-col">
-            <div class="inv-stat-scroll inv-scroll-pane">
-              ${this.statMeterRowHtml(StatMeterKind.HEALTH, staminaLabel(state.health, state.maxHealth), healthFraction, healthBoost)}
-              ${this.statMeterRowHtml(StatMeterKind.HUNGER, staminaLabel(state.hunger, state.maxHunger), hungerFraction, NEUTRAL_MULTIPLIER)}
-              ${this.statMeterRowHtml(StatMeterKind.STAMINA, staminaLabel(staminaNow, staminaMax), staminaFraction, staminaBoost)}
-              ${statusHtml}
-              ${this.statValueHtml('Attack', formatMultiplier(attackMultiplier))}
-              ${this.statValueHtml('Speed', formatMultiplier(speedMultiplier))}
-              ${buffsHtml}
-            </div>
-            <div class="inv-scroll-indicator"><span class="up">▲</span><span class="down">▼</span></div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    this.hideItemTooltip();
-    this.actionPopup.hide();
-    this.syncTabScroll();
-    this.syncPaneScroll();
   }
 
   /**
@@ -1537,9 +1430,9 @@ export class InventoryOverlay {
     this.overlay.innerHTML = `
       <div class="inv-content">
         ${this.renderTabBar()}
-        <div class="inv-frame inv-frame--player inv-frame--dex">
+        <div class="inv-frame inv-frame--short">
           <div class="inv-dex-scroll inv-scroll-pane">${body}</div>
-          <div class="inv-scroll-indicator"><span class="up">▲</span><span class="down">▼</span></div>
+          ${scrollBarHtml()}
         </div>
       </div>
     `;
@@ -1562,7 +1455,7 @@ export class InventoryOverlay {
     this.overlay.innerHTML = `
       <div class="inv-content">
         ${this.renderTabBar()}
-        <div class="inv-frame inv-frame--player">
+        <div class="inv-frame inv-frame--short">
           <div class="ui-panel ui-panel--inner inv-stub">
             <div class="ui-panel-title">${title}</div>
             <div class="ui-panel-content">Not yet available.</div>
@@ -1577,48 +1470,18 @@ export class InventoryOverlay {
   }
 
   /**
-   * One meter row: the stat card's own icon-and-bar meter (StatMeter.ts), an optional boost badge
-   * over the bar's top-left, and the raw `95/100` after it. The icon is the label — the same one
-   * the HUD card uses, so the two screens name each meter identically. The badge is only drawn
-   * when the stat is actually boosted, so a neutral 1 renders nothing rather than a noise-adding
-   * `+0%`.
-   */
-  private statMeterRowHtml(kind: StatMeterKind, value: string, fraction: number, multiplier: number): string {
-    const boosted = multiplier !== NEUTRAL_MULTIPLIER;
-    return `
-      <div class="inv-stat-row inv-stat-row--meter">
-        ${statMeterHtml(kind, {
-          fraction,
-          fillClass: boosted ? 'boosted' : '',
-          barExtraHtml: boosted ? `<div class="stat-boost">${formatBoostPercent(multiplier)}</div>` : '',
-          trailingHtml: `<div class="stat-value">${value}</div>`,
-        })}
-      </div>`;
-  }
-
-  /** One plain stat row: a label and a value, full width and left-aligned. */
-  private statValueHtml(label: string, value: string): string {
-    return `
-      <div class="inv-stat-row">
-        <div class="stat-label">${label}</div>
-        <div class="stat-value stat-value--wide">${value}</div>
-      </div>`;
-  }
-
-  /**
-   * Applies the active tab's pane scroll after the markup lands, and shows the `▲ ▼` marks only
-   * when the pane genuinely overflows. Both need measurement, so neither can be decided while
-   * building the HTML string. A tab opts in by marking its pane `.inv-scroll-pane` beside one
-   * `.inv-scroll-indicator`.
+   * Applies the active tab's pane scroll after the markup lands, and points the scrollbar's thumb
+   * at it. Both need measurement, so neither can be decided while building the HTML string. A tab
+   * opts in by marking its pane `.inv-scroll-pane` beside one `scrollBarHtml()`.
    */
   private syncPaneScroll() {
     const pane = this.overlay.querySelector('.inv-scroll-pane') as HTMLElement | null;
-    const indicator = this.overlay.querySelector('.inv-scroll-indicator') as HTMLElement | null;
-    if (!pane || !indicator) return;
+    const bar = this.overlay.querySelector('.ui-scrollbar') as HTMLElement | null;
+    if (!pane || !bar) return;
     const overflow = pane.scrollHeight - pane.clientHeight;
     this.paneScroll = Math.max(0, Math.min(this.paneScroll, Math.max(0, overflow)));
     pane.scrollTop = this.paneScroll;
-    indicator.style.display = overflow > 0 ? 'flex' : 'none';
+    syncScrollBarToPane(bar, pane);
   }
 
   /** Inventory tab: the item grid with its scrollbar, then the portrait and the two slot rows. */
@@ -1637,7 +1500,7 @@ export class InventoryOverlay {
         <div class="inv-frame inv-frame--grid">
           <div class="inv-grid-section">
             ${this.gridHtml(state)}
-            ${this.scrollbarHtml(totalRows)}
+            ${scrollBarHtml(VISIBLE_ROWS / totalRows, this.scrollOffset / totalRows)}
             ${this.capacityHtml(state)}
           </div>
         </div>
@@ -1723,19 +1586,6 @@ export class InventoryOverlay {
     const capacity = state.getInventoryCapacity();
     const used = state.inventory.slice(0, capacity).filter(Boolean).length;
     return `<div class="inv-capacity">${used}/${capacity}</div>`;
-  }
-
-  /**
-   * The decorative scrollbar beside the grid: a recessed track with a thumb sized and offset by
-   * the visible window. Deliberately not clickable — the grid scrolls by cursor position, and a
-   * draggable bar would be a second, disagreeing way to move the viewport.
-   */
-  private scrollbarHtml(totalRows: number): string {
-    const thumbPct = (VISIBLE_ROWS / totalRows) * 100;
-    const offsetPct = (this.scrollOffset / totalRows) * 100;
-    return '<div class="inv-scrollbar">'
-      + `<div class="inv-scrollbar__thumb" style="height:${thumbPct}%;top:${offsetPct}%"></div>`
-      + '</div>';
   }
 
   /**
@@ -1951,21 +1801,21 @@ export class InventoryOverlay {
         height: ${uiPx(SMALL_PORTRAIT_HEIGHT_U)};
         margin-top: ${uiPx(FRAME_SPLIT_GAP_U)};
       }
-      /* The player tab is two columns instead of stacked rows, and shorter — see
-         PLAYER_FRAME_HEIGHT_U. */
-      .inv-frame--player {
+      /* A single-frame tab: one box, shorter than the inventory tab's two — see
+         SHORT_FRAME_HEIGHT_U. */
+      .inv-frame--short {
         flex-direction: row;
         align-items: stretch;
-        height: ${uiPx(PLAYER_FRAME_HEIGHT_U)};
+        height: ${uiPx(SHORT_FRAME_HEIGHT_U)};
         /*
          * The overlay centers its content vertically, so a shorter tab would otherwise drift *up*
-         * and drag the tab strip with it. This reserves the height the player tab gives up against
+         * and drag the tab strip with it. This reserves the height a short tab gives up against
          * the inventory tab's two frames as empty space below, keeping the content box the same
          * size on both — so the tabs and the top edge hold still and only the bottom edge moves.
-         * The two hairlines are the second frame's top and bottom borders, which the player tab
+         * The two hairlines are the second frame's top and bottom borders, which a short tab
          * doesn't have.
          */
-        margin-bottom: calc(${uiPx(INVENTORY_TAB_HEIGHT_U - (PLAYER_FRAME_HEIGHT_U + FRAME_PADDING_HEIGHT_U))} + var(--ui-line-2) * 2);
+        margin-bottom: calc(${uiPx(INVENTORY_TAB_HEIGHT_U - (SHORT_FRAME_HEIGHT_U + FRAME_PADDING_HEIGHT_U))} + var(--ui-line-2) * 2);
       }
       /* Grid plus its scrollbar, side by side. Relative so the capacity readout can hang over the
          grid's bottom-right corner. */
@@ -2057,37 +1907,6 @@ export class InventoryOverlay {
         justify-content: flex-start;
       }
       /*
-       * Shrink-wraps the strip and anchors the two keycaps — see renderTabBar(). Its left edge is
-       * the frame's left edge, so the Q cap hangs just outside the frame.
-       */
-      .inv-tab-group {
-        position: relative;
-        display: flex;
-        min-width: 0;
-      }
-      /*
-       * The caps sit *entirely* outside the strip — right:100% and left:100% put them past its
-       * edges rather than overlapping them. An overlapping badge covered the very tab it pointed
-       * at, and these label the strip as a whole rather than any one tab. Absolute here, which
-       * overrides the in-flow STATIC placement they are rendered with.
-       */
-      .inv-tab-group > .ui-keycap {
-        position: absolute;
-        top: 50%;
-        bottom: auto;
-        transform: translateY(-50%);
-      }
-      .inv-tab-group > .ui-keycap:first-child {
-        right: 100%;
-        left: auto;
-        margin-right: ${uiPx(6)};
-      }
-      .inv-tab-group > .ui-keycap:last-child {
-        left: 100%;
-        right: auto;
-        margin-left: ${uiPx(6)};
-      }
-      /*
        * Clips the tabs, and slides — see syncTabScroll(). Every tab keeps its full label and icon,
        * so with enough tabs the strip outgrows the frame; sliding hides whichever end the cursor
        * has walked away from, where shrinking would eat the labels the tabs exist to show. A
@@ -2145,6 +1964,12 @@ export class InventoryOverlay {
       .inv-tab.active .inv-tab__icon {
         opacity: 1;
       }
+      /* The Q/E caps either side of the active tab, outside its border — see renderTabBar(). */
+      .inv-tab-track > .ui-keycap {
+        flex: none;
+        align-self: center;
+        margin: 0 ${uiPx(4)};
+      }
       /*
        * Stand-in for a chip with no art yet: the label's initial, sized and dimmed exactly like a
        * real icon so the strip's metrics don't shift when the art lands. TODO-HUMAN-ADD-ART.
@@ -2175,178 +2000,14 @@ export class InventoryOverlay {
        * it importing this surface. The slot box itself — ring, icon, rarity, count — is
        * components/SlotCell.ts, which the weapon and gear rows below use too.
        */
-      /*
-       * The decorative scrollbar: a recess exactly as tall as the grid, with a thumb reporting
-       * the visible window. Not clickable — see scrollbarHtml().
-       */
-      .inv-scrollbar {
-        position: relative;
-        width: ${uiPx(SCROLLBAR_WIDTH_U)};
-        height: ${uiPx(GRID_PANEL_HEIGHT_U)};
-        background: ${UI_THEME.inventoryRecess};
-        border: var(--ui-line) solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
-      }
-      .inv-scrollbar__thumb {
-        position: absolute;
-        left: 0;
-        right: 0;
-        min-height: ${uiPx(10)};
-        background: var(--ui-border-light);
-      }
       .inv-slot-row {
         display: flex;
         flex-direction: row;
         gap: ${uiPx(CELL_GAP_U)};
       }
-      /* ═══ Player tab ═══ */
-      .inv-portrait-col {
-        flex: 0 0 ${PLAYER_TAB_PORTRAIT_PCT}%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: ${UI_THEME.inventoryRecess};
-        border: var(--ui-line-2) solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
-      }
-      .inv-portrait-large {
-        max-width: 100%;
-        max-height: 100%;
-        image-rendering: pixelated;
-      }
-      /* Relative so the scroll marks hang in its bottom-right corner. */
-      .inv-stat-col {
-        position: relative;
-        flex: 1;
-        min-width: 0;
-      }
-      /*
-       * The scrollable stat list. Arrow keys drive scrollTop from update(); the native
-       * scrollbar is hidden because the ▲▼ marks are the affordance and a browser bar would
-       * be the only non-pixel chrome on screen.
-       */
-      .inv-stat-scroll {
-        height: 100%;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        padding: 0 ${uiPx(10)};
-      }
-      /* Each stat is its own full-width row, left-aligned. */
-      .inv-stat-row {
-        display: flex;
-        align-items: center;
-        gap: ${uiPx(8)};
-        /* Leaves room for the boost badge, which overlays the space above the bar. */
-        margin-top: ${uiPx(12)};
-      }
-      .stat-label {
-        font-size: var(--ui-font-body);
-        color: var(--ui-text-accent);
-        text-transform: uppercase;
-        flex: none;
-        width: ${uiPx(80)};
-      }
-      /*
-       * Sits just above the track's left end. Taken out of flow entirely so it can't shift the
-       * label, the bar, or the row height. Outlined to stay legible against the tiled panel.
-       */
-      .stat-boost {
-        position: absolute;
-        left: 0;
-        bottom: 100%;
-        font-size: var(--ui-font-caption);
-        line-height: 1;
-        color: var(--ui-text);
-        text-shadow:
-          calc(var(--ui-line) * -1) 0 black, 0 var(--ui-line) black,
-          var(--ui-line) 0 black, 0 calc(var(--ui-line) * -1) black;
-        white-space: nowrap;
-        pointer-events: none;
-      }
-      /*
-       * A meter row is the shared StatMeter, stretched across the row. Tighter than the text rows'
-       * margin: the meter's icon already gives each meter its own height, and the boost badge fits
-       * in the icon-height band above the bar.
-       */
-      .inv-stat-row--meter {
-        margin-top: ${uiPx(6)};
-      }
-      .inv-stat-row--meter .ui-stat-meter {
-        flex: 1;
-      }
-      .inv-stat-row--meter .stat-value {
-        margin-left: ${uiPx(8)};
-      }
-      /* Clear of the icon, which overlaps the bar's first few pixels, and of the bar's outer ring. */
-      .inv-stat-row--meter .stat-boost {
-        left: ${uiPx(6)};
-        bottom: calc(100% + ${uiPx(2)});
-      }
-      /*
-       * A boosted bar gets a lit line along the top of its filled portion, so it reads from the bar
-       * alone. The top edge only, not a full rim: the stamina bar's fill is a few px, and a rim took half
-       * of it, washing the whole bar out to ivory.
-       */
-      .ui-stat-meter__fill.boosted {
-        box-shadow: inset 0 var(--ui-line) 0 rgba(235, 236, 215, 0.85);
-      }
-      /* The stat card's status row, at the shared buff-cell size — this tab is the card enlarged. */
-      .inv-status-row {
-        margin-top: ${uiPx(8)};
-        --buff-size: var(--ui-size-buff);
-      }
-      .stat-value {
-        font-size: var(--ui-font-body);
-        color: var(--ui-text-primary);
-        flex: none;
-        width: ${uiPx(76)};
-        text-align: right;
-      }
-      /* A row with no bar has nothing to right-align against, so its value reads left. */
-      .stat-value--wide {
-        text-align: left;
-        width: auto;
-      }
-      /*
-       * A block, not a row: the heading takes a full line of its own and the table starts
-       * underneath it, both flush left. The stat rows above put their label in a fixed column,
-       * which is right when a bar has to line up beside it and wrong here.
-       */
-      .inv-buffs {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: ${uiPx(6)};
-        margin-top: ${uiPx(12)};
-        --buff-size: ${uiPx(26)};
-      }
-      /* Full-width heading: overrides the stat rows' fixed label column. */
-      .inv-buffs .stat-label {
-        width: 100%;
-      }
-      /* Shown only when the pane actually overflows — see syncPaneScroll. */
-      .inv-scroll-indicator {
-        position: absolute;
-        right: ${uiPx(2)};
-        bottom: 0;
-        display: none;
-        gap: ${uiPx(6)};
-        font-size: var(--ui-font-caption);
-        line-height: 1;
-        color: var(--ui-text-dim);
-        pointer-events: none;
-        user-select: none;
-      }
       /* ═══ Monsterdex tab ═══ */
-      /* The player tab's frame and height, holding one full-width scroll pane instead of two
-         columns. Relative so the scroll marks hang in its bottom-right corner. */
-      .inv-frame--dex {
-        position: relative;
-        flex-direction: column;
-      }
-      /* The card list. Scrolled from update() like the stat pane, native bar hidden likewise. */
+      /* The card list. The short frame's row layout puts the shared scrollbar on its right,
+         stretched to the frame's height. Scrolled from update() by paneScroll; native bar hidden. */
       .inv-dex-scroll {
         flex: 1;
         min-height: 0;
@@ -2427,7 +2088,7 @@ export class InventoryOverlay {
         z-index: 2;
       }
       /* Empty-slot hints: a helmet for headgear, a shield for the vest, a rucksack for the
-         backpack. Also the player tab's own icon, which is why the mask isn't scoped to a slot. */
+         backpack. */
       .armor-silhouette,
       .headgear-silhouette,
       .backpack-silhouette {
@@ -2509,11 +2170,6 @@ export class InventoryOverlay {
     `;
     document.head.appendChild(style);
   }
-}
-
-/** `95/100`, rounded so a fractional stamina point doesn't print six decimals. */
-function staminaLabel(current: number, max: number): string {
-  return `${Math.round(current)}/${Math.round(max)}`;
 }
 
 /**

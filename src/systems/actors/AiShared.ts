@@ -7,7 +7,7 @@
  * importing another.
  *
  * What lives here: route search and following, the wander leg, flee-route search and
- * following, collision-resolved stepping with speed-scaled animation and footsteps, sprint
+ * following, a flyer's landing-spot pick, collision-resolved stepping with speed-scaled animation and footsteps, sprint
  * speed, heading jitter, stall detection, interval sounds, the alert icon, directional
  * animation, the camera cull, weighted type rolls, spawn placement, and debug-overlay
  * build/teardown.
@@ -21,8 +21,8 @@
  * (`entities/actors/AiConfig.ts` declares the shapes; each `*_AI_CONFIG` holds an instance), so
  * changing how far a zombie wanders is a data edit in `EnemyTypes.ts`, never an edit here.
  *
- * Changing anything here changes the enemy, the dog and the rodent. Add a parameter rather
- * than special-casing one caller.
+ * Changing anything here changes the enemy, the dog, the rodent and the crow. Add a parameter
+ * rather than special-casing one caller.
  */
 import { findPath, SOLID_COMPONENT } from '../../components/Pathfinding';
 import { Container, Graphics, Sprite } from 'pixi.js';
@@ -63,7 +63,7 @@ export interface PathAgent {
 
 /** Anything that can play a sound at a world position — `SoundSystem`, or a test stub. */
 export interface PositionalSoundPlayer {
-  playAt: (sound: string, x: number, y: number) => void;
+  playAt: (sound: string, x: number, y: number, pitchVariation?: number) => void;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -501,7 +501,7 @@ export function spawnFieldFor(mapSystem: MapSystem, collisionWorld: CollisionWor
  * calls solid, because of a sub-tile collider) the first open neighbour's. `SOLID_COMPONENT`
  * when nothing nearby is open.
  */
-function componentNear(field: SpawnField, x: number, y: number): number {
+export function componentNear(field: Pick<SpawnField, 'width' | 'componentGrid'>, x: number, y: number): number {
   const col = Math.floor(x / TILE_SIZE);
   const row = Math.floor(y / TILE_SIZE);
   for (const [dc, dr] of [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0]]) {
@@ -562,6 +562,93 @@ export function pickSpawnPositions(
   return placed;
 }
 
+/**
+ * What `pickLandingSpot` needs to know about a chunk — `SpawnField` minus the open-tile list
+ * (a flyer samples points rather than enumerating tiles), plus a ground test.
+ */
+export interface LandingField {
+  width: number;
+  height: number;
+  /** `MapSystem.getComponentGrid` — walking regions over static solidity. */
+  componentGrid: Int32Array;
+  /** The clearance test a body must pass, static and dynamic obstacles both. */
+  isBoxClear: (box: AABB) => boolean;
+  /**
+   * Whether a tile has ground drawn on it. The static grid calls an empty cell open, and past a
+   * map's grass margin every cell is empty — a body set down there would stand on the void.
+   */
+  hasGround: (col: number, row: number) => boolean;
+}
+
+export interface LandingSearch {
+  /** [min, max] tiles from the flyer's centre to the spot's. */
+  legTiles: Range;
+  /** Random samples tried before giving up. */
+  attempts: number;
+  /** Aim the samples along this heading (radians, y-down) — absent means any direction. */
+  heading?: number;
+  /** Half-angle (radians) of the cone around `heading`. Ignored without a heading. */
+  coneHalfAngle?: number;
+  /**
+   * Walking region (`componentNear`) every tile under the spot must belong to — the player's,
+   * so a bird never settles somewhere the player could never reach or see it from.
+   * `SOLID_COMPONENT` lifts the rule.
+   */
+  region: number;
+  /** A point the spot's centre must stay clear of — the player, so it doesn't land beside them. */
+  avoid?: { x: number; y: number; radiusPx: number };
+}
+
+/**
+ * A random spot a flying body can come down on, as the body's top-left corner, or null when no
+ * sample qualified.
+ *
+ * The flyer's counterpart of `pickClearWanderTarget`: it has no line-of-sight test because
+ * nothing between here and there is in the way of something airborne, and every rule is about
+ * the spot itself instead — on the map, every tile under the box grounded and in `region`,
+ * outside `avoid`, and the box clear of colliders (dynamic ones included, so not on a crate).
+ */
+export function pickLandingSpot(
+  field: LandingField,
+  from: { x: number; y: number },
+  body: { hitboxW: number; hitboxH: number },
+  search: LandingSearch,
+): { x: number; y: number } | null {
+  const mapW = field.width * TILE_SIZE;
+  const mapH = field.height * TILE_SIZE;
+  for (let attempt = 0; attempt < search.attempts; attempt++) {
+    const angle = search.heading === undefined
+      ? Math.random() * Math.PI * 2
+      : search.heading + (Math.random() * 2 - 1) * (search.coneHalfAngle ?? 0);
+    const dist = randomInRange(search.legTiles) * TILE_SIZE;
+    const cx = from.x + Math.cos(angle) * dist;
+    const cy = from.y + Math.sin(angle) * dist;
+    const box: AABB = { x: cx - body.hitboxW / 2, y: cy - body.hitboxH / 2, width: body.hitboxW, height: body.hitboxH };
+    // Off-map positions have no colliders and would read as "clear".
+    if (box.x < 0 || box.y < 0 || box.x + box.width > mapW || box.y + box.height > mapH) continue;
+    if (search.avoid && Math.hypot(cx - search.avoid.x, cy - search.avoid.y) < search.avoid.radiusPx) continue;
+    if (!isGroundedIn(field, box, search.region)) continue;
+    if (!field.isBoxClear(box)) continue;
+    return { x: box.x, y: box.y };
+  }
+  return null;
+}
+
+/** Every tile a box touches has ground and, unless `region` is `SOLID_COMPONENT`, lies in it. */
+function isGroundedIn(field: LandingField, box: AABB, region: number): boolean {
+  const col0 = Math.floor(box.x / TILE_SIZE);
+  const row0 = Math.floor(box.y / TILE_SIZE);
+  const col1 = Math.floor((box.x + box.width - 1) / TILE_SIZE);
+  const row1 = Math.floor((box.y + box.height - 1) / TILE_SIZE);
+  for (let row = row0; row <= row1; row++) {
+    for (let col = col0; col <= col1; col++) {
+      if (!field.hasGround(col, row)) return false;
+      if (region !== SOLID_COMPONENT && componentAt(field.componentGrid, field.width, col, row) !== region) return false;
+    }
+  }
+  return true;
+}
+
 // ---------------------------------------------------------------------------------------
 // The AiActor surface and the per-frame helpers on it
 // ---------------------------------------------------------------------------------------
@@ -619,6 +706,7 @@ export function rollWeighted<T>(entries: ReadonlyArray<{ type: T; weight: number
  *   enemy.idleSoundTimer = tickIntervalSound(enemy.idleSoundTimer, dt, ...)
  *
  * The idle growl, the dog's bark and the rodent's peep were the same six lines three times.
+ * `pitchVariation` is `SoundSystem.playAt`'s: a ± rate jitter so one sample reads as several voices.
  */
 export function tickIntervalSound(
   timer: number,
@@ -627,10 +715,11 @@ export function tickIntervalSound(
   sound: string | null,
   agent: PathAgent,
   soundSystem: PositionalSoundPlayer,
+  pitchVariation = 0,
 ): number {
   timer -= dt;
   if (timer > 0) return timer;
-  if (sound) soundSystem.playAt(sound, agent.centerX, agent.centerY);
+  if (sound) soundSystem.playAt(sound, agent.centerX, agent.centerY, pitchVariation);
   return randomInRange(range);
 }
 

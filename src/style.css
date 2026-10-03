@@ -109,18 +109,21 @@ img, canvas, .pixel-art {
 }
 
 /*
- * 8 frames in a horizontal strip at 2x, 200ms each — steps(8) lands on each cell in turn.
+ * 19 frames in a horizontal strip at ~1.6x, 200ms each — steps(19) lands on each cell in turn.
+ * A cell is 102x91 (80% of a 2x cell): a whole-pixel width keeps every frame offset an
+ * integer, so no frame shows a sliver of its neighbour. Resizing means editing the width,
+ * height, background-size (19 x width) and the keyframe end (-19 x width) together.
  * The ::after runs the same strip one frame ahead and fades in over the last 10ms of every
  * frame, so each change cross-fades rather than cuts. Retiming means editing three numbers
- * together: the 1.6s cycle, the 200ms period (and -200ms lead), and the 95% fade start,
+ * together: the 3.8s cycle, the 200ms period (and -200ms lead), and the 95% fade start,
  * which is (period - fade) / period — keyframe selectors can't take a calc().
  */
 .loading-sprite,
 .loading-sprite::after {
-  width: 128px;
-  height: 114px;
-  background-image: url('/src/assets/sprites/hud/64x57-loading-brain.png');
-  background-size: 1024px 114px;
+  width: 102px;
+  height: 91px;
+  background-image: url('/src/assets/sprites/hud/64x57-loading-brain-v3.png');
+  background-size: 1938px 91px;
   background-position: 0 0;
   background-repeat: no-repeat;
   image-rendering: pixelated;
@@ -128,7 +131,7 @@ img, canvas, .pixel-art {
 
 .loading-sprite {
   position: relative;
-  animation: loading-sprite-frames 1.6s steps(8) infinite;
+  animation: loading-sprite-frames 3.8s steps(19) infinite;
 }
 
 .loading-sprite::after {
@@ -137,13 +140,13 @@ img, canvas, .pixel-art {
   inset: 0;
   opacity: 0;
   animation:
-    loading-sprite-frames 1.6s steps(8) -200ms infinite,
+    loading-sprite-frames 3.8s steps(19) -200ms infinite,
     loading-sprite-fade 200ms linear infinite;
 }
 
 @keyframes loading-sprite-frames {
   from { background-position: 0 0; }
-  to   { background-position: -1024px 0; }
+  to   { background-position: -1938px 0; }
 }
 
 @keyframes loading-sprite-fade {
@@ -184,13 +187,27 @@ img, canvas, .pixel-art {
   transition: width 0.2s linear;
 }
 
+/*
+ * Wraps the bar so the status text can hang below it without being a flex item. The wrapper
+ * is exactly the bar's height, so the centred sprite + bar group is identical to the
+ * pre-hydration screen in index.html (which has no status) and the sprite never jumps
+ * between the two screens or as the text changes.
+ */
+.loading-meter {
+  position: relative;
+}
+
 .loading-status {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 12px;
+  white-space: nowrap;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  /* Reserves both lines' height so the sprite and bar don't shift as the text changes. */
-  min-height: 28px;
   font-family: 'GameFont', monospace;
   font-size: 10px;
   letter-spacing: 0.08em;

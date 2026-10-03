@@ -25,12 +25,15 @@
  *                                                   trees) over the WHOLE world, gaps
  *                                                   between chunks included, replayed
  *                                                   from the generator's own plan.
+ *                                                   Led by `worldId`, a hash of the rest,
+ *                                                   so a save can tell its world moved.
  *   ../../src/assets/maps/world-minimap.debug.png — scaled composite image, for
  *                                                   eyeballing only; not shipped to
  *                                                   the runtime.
  *
  * Usage: node gen-minimap.mjs
  */
+import { createHash } from 'crypto';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { PNG } from 'pngjs';
@@ -548,8 +551,13 @@ function generateMinimap() {
     });
   }
 
-  // Write manifest
-  writeFileSync(OUT_JSON, JSON.stringify(manifest));
+  // Write manifest — led by `worldId`, a hash of everything else in it. Hashed from the content
+  // rather than taken from the generator's seed, because a CONFIG edit under the same seed moves the
+  // world too; anything saved against the old layout (the full-screen map's discovered cells) has
+  // to be able to tell. Deterministic like the rest, so a rerun on unchanged maps keeps the id.
+  const body = JSON.stringify(manifest);
+  const worldId = createHash('sha256').update(body).digest('hex').slice(0, 16);
+  writeFileSync(OUT_JSON, JSON.stringify({ worldId, ...manifest }));
 
   // Write debug PNG (scaled up for easier visual inspection). Composited in the same order as the
   // runtime world image (`drawWorldImage` in MapData.ts): the biome terrain, then every room's

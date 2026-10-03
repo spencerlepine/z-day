@@ -1,0 +1,68 @@
+import { describe, it, expect } from 'vitest';
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
+
+/**
+ * Every tileset owns the gid block [firstgid, firstgid + columns * rows), and a map cell stores
+ * only a gid — so two blocks that overlap make a map silently draw (and collide with) the wrong
+ * tile. Blocks are allocated by hand (`firstgid` in each object sheet, `tilesets.json` for
+ * terrain; the generated tree sheets' blocks are listed in tools/object-tile-generator/README.md),
+ * which is exactly how an overlap gets in.
+ *
+ * Also pins that an object sheet's declared gids match its art: `TilesetSystem` finds a tile's
+ * pixels from the gid alone (`local = gid - firstgid`, column/row from that), so a tile whose
+ * `position` disagrees with its gid would render another tile's pixels.
+ */
+
+const ASSETS = join(__dirname, '..', 'assets', 'sprites', 'tiles');
+
+interface Block { name: string; first: number; count: number }
+
+function objectSheets(): { file: string; sheet: any }[] {
+  const out: { file: string; sheet: any }[] = [];
+  for (const sub of ['static', 'interactable']) {
+    const dir = join(ASSETS, 'objects', sub);
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+      const sheet = JSON.parse(readFileSync(join(dir, f), 'utf-8'));
+      if (typeof sheet.firstgid === 'number' && sheet.objects) out.push({ file: `${sub}/${f}`, sheet });
+    }
+  }
+  return out;
+}
+
+function blocks(): Block[] {
+  const out: Block[] = [];
+  const terrain = JSON.parse(readFileSync(join(ASSETS, 'ground', 'tilesets.json'), 'utf-8'));
+  for (const ts of terrain.tilesets ?? terrain) {
+    out.push({ name: `tilesets.json:${ts.name}`, first: ts.firstgid, count: ts.columns * ts.rows });
+  }
+  for (const { file, sheet } of objectSheets()) {
+    out.push({ name: file, first: sheet.firstgid, count: sheet.size.x * sheet.size.y });
+  }
+  return out;
+}
+
+describe('tile gid blocks', () => {
+  it('never overlap', () => {
+    const sorted = blocks().sort((a, b) => a.first - b.first);
+    for (let i = 1; i < sorted.length; i++) {
+      const prev = sorted[i - 1];
+      expect(
+        sorted[i].first,
+        `${sorted[i].name} starts at ${sorted[i].first}, inside ${prev.name} [${prev.first}, ${prev.first + prev.count})`
+      ).toBeGreaterThanOrEqual(prev.first + prev.count);
+    }
+  });
+
+  it("match each object tile's position in its sheet", () => {
+    for (const { file, sheet } of objectSheets()) {
+      for (const [objName, obj] of Object.entries<any>(sheet.objects)) {
+        for (const [key, tile] of Object.entries<any>(obj.tiles)) {
+          const col = tile.position.x / sheet.tileWidth;
+          const row = tile.position.y / sheet.tileHeight;
+          expect(tile.gid, `${file} ${objName}.${key}`).toBe(sheet.firstgid + row * sheet.size.x + col);
+        }
+      }
+    }
+  });
+});

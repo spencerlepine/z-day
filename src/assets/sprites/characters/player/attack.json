@@ -28,7 +28,7 @@
     "image": "32x32-attack-sheet.png",
     "size": { "w": 224, "h": 96 },
     "scale": 1,
-    "fps": 12,
+    "fps": 10,
     "loop": false
   }
 }

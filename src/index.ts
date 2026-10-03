@@ -16,6 +16,7 @@ import { playerBuffs } from './entities/traits/Buffs';
 import { playerDebuffs } from './entities/traits/Debuffs';
 import { DogSystem } from './systems/actors/DogSystem';
 import { RodentSystem } from './systems/actors/RodentSystem';
+import { CrowSystem } from './systems/actors/CrowSystem';
 import { CombatSystem } from './systems/gameplay/CombatSystem';
 import { ItemSystem } from './systems/gameplay/ItemSystem';
 import { InteractableSystem } from './systems/gameplay/InteractableSystem';
@@ -41,6 +42,7 @@ import { MinimapHUD } from './ui/huds/MinimapHUD';
 import { GameKeyHintHUD } from './ui/huds/GameKeyHintHUD';
 import { SlotBarHUD } from './ui/huds/SlotBarHUD';
 import { setWarningPopupCombatProvider } from './ui/components/Popups';
+import { MapDiscovery } from './ui/components/MapDiscovery';
 import { StatHUD } from './ui/huds/StatHUD';
 import { ChestOverlay } from './ui/overlays/ChestOverlay';
 import { MapOverlay } from './ui/overlays/MapOverlay';
@@ -366,6 +368,11 @@ async function bootGame() {
   // combat, or collision registration beyond the read-only queries it needs — see
   // RodentSystem's docblock.
   const rodentSystem = new RodentSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer);
+  // Ambient crows, decoration on the same terms. They take the entity layer (not the rodents'
+  // worldContainer) so a perched crow y-sorts behind walls and an airborne one draws over them.
+  const crowSystem = new CrowSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, entityLayer);
+  // Test hook: lets the play-test harness find a crow to walk up to and startle.
+  (window as unknown as { __crowSystem: CrowSystem }).__crowSystem = crowSystem;
   const playerSystem = new PlayerSystem(animationSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
 
   // They all load their animation sets together — every constructor above is pure, and the
@@ -375,6 +382,7 @@ async function bootGame() {
     enemySystem.init(),
     dogSystem.init(),
     rodentSystem.init(),
+    crowSystem.init(),
     playerSystem.init(renderer.stage, entityLayer),
   ]);
 
@@ -444,6 +452,7 @@ async function bootGame() {
     enemySystem.spawnForChunk(chunk);
     dogSystem.spawnForChunk(chunk);
     rodentSystem.spawnForChunk(chunk);
+    crowSystem.spawnForChunk(chunk);
   }
 
   placingSystem.setEnemySystem(enemySystem);
@@ -455,6 +464,7 @@ async function bootGame() {
       enemySystem.spawnForChunk(currentChunk);
       dogSystem.spawnForChunk(currentChunk);
       rodentSystem.spawnForChunk(currentChunk);
+      crowSystem.spawnForChunk(currentChunk);
     }
   }, worldContainer, entityLayer);
   combatSystem.setPlayerSystem(playerSystem);
@@ -537,9 +547,12 @@ async function bootGame() {
         // The breather's tell — see StatHUDStats.staminaExhausted for why it's on the bar and not
         // on the sprite.
         staminaExhausted: playerSystem.staminaExhausted,
+        // The Wingbull Drink's deeper pool, as the badge over the stamina bar.
+        staminaBoost: playerBuffs.staminaMaxMultiplier,
         // The third meter, and the only one read straight from the store — hunger is persisted
         // precisely because stamina is not.
-        hungerFraction: st.maxHunger > 0 ? st.hunger / st.maxHunger : 0,
+        hunger: st.hunger,
+        maxHunger: st.maxHunger,
         // Already ordered least-remaining-first by the buff set, which is what puts the icon
         // about to vanish on the left and a freshly drunk one on the right.
         boosts: playerBuffs.active,
@@ -556,6 +569,7 @@ async function bootGame() {
   const minimapHud = new MinimapHUD();
   minimapHud.setEnemySystem(enemySystem);
   minimapHud.setInteractableSystem(interactableSystem);
+  minimapHud.setDogSystem(dogSystem);
   minimapHud.setMap(gameStore.getState().currentMap);
 
   const inventoryMenu = new InventoryOverlay(input, soundSystem);
@@ -568,6 +582,11 @@ async function bootGame() {
    */
   const chestOverlay = new ChestOverlay(input, soundSystem);
   const mapOverlay = new MapOverlay(input);
+  const mapDiscovery = new MapDiscovery(gameStore);
+  mapOverlay.setMapDiscovery(mapDiscovery);
+  mapOverlay.setEnemySystem(enemySystem);
+  mapOverlay.setDogSystem(dogSystem);
+  mapOverlay.setInteractableSystem(interactableSystem);
   screenManager.register(chestOverlay);
   inventoryMenu.setOnDrop((drops) => {
     const pos = gameStore.getState().playerPosition;
@@ -590,10 +609,15 @@ async function bootGame() {
    * Nothing is restored on the way back except the two permanent cards — the interaction prompt
    * decides its own visibility every frame from what is in reach, so forcing it back on would
    * advertise a prompt for whatever the player happened to be standing next to.
+   *
+   * `keepStatCard` is the inventory's: it hides everything else but leaves the stat card up, in
+   * its values mode — that card, with its numbers, is the inventory's stat readout. Every other
+   * call turns values mode back off, so no exit path (Back, pause, quit) can leave it on.
    */
-  const setGameplayHudHidden = (hidden: boolean) => {
+  const setGameplayHudHidden = (hidden: boolean, keepStatCard = false) => {
     hudSlotBar.setVisible(!hidden);
-    statHud.setVisible(!hidden);
+    statHud.setVisible(!hidden || keepStatCard);
+    statHud.setShowValues(hidden && keepStatCard);
     minimapHud.setVisible(!hidden);
     gameKeyHint.setVisible(!hidden);
     if (hidden) interactionPrompt.setVisible(false);
@@ -614,10 +638,13 @@ async function bootGame() {
    * loop's only involvement is freezing on `isOpen` and paging on `update()`; the played-once
    * rule and the input mode belong to the director. See StoryDirector.ts.
    */
-  const storyDirector = new StoryDirector(dialogUI, cutsceneUI, input, () => {
-    // Nothing to restore beyond the input mode the director already sets: a story overlay
-    // hides no HUD, so the frame it resumes into is the one it froze.
-  });
+  // A story pause shows only itself: the dialog box's dim would otherwise sit over a HUD that
+  // competes with it, and a cutscene is opaque anyway. The director restores the input mode.
+  const storyDirector = new StoryDirector(
+    dialogUI, cutsceneUI, input,
+    () => setGameplayHudHidden(true),
+    () => setGameplayHudHidden(false),
+  );
 
   interactableSystem.setOnDialog((pages) => storyDirector.showSign(pages));
 
@@ -715,8 +742,7 @@ async function bootGame() {
         inventoryMenu.close();
         pauseUI.hide();
         setGameplayHudHidden(true);
-        musicSystem.playMusic(null);
-        musicSystem.setAmbientSounds([]);
+        musicSystem.stopAll();
         screenManager.switchTo(ScreenId.TITLE);
         break;
     }
@@ -728,8 +754,7 @@ async function bootGame() {
     playerSystem.setVisible(true);
     enemySystem.setPlayerDead(false);
     setGameplayHudHidden(true);
-    musicSystem.playMusic(null);
-    musicSystem.setAmbientSounds([]);
+    musicSystem.stopAll();
     // Before clearSave, and that order is load-bearing: `clearAll` flushes every live boss's
     // health into the store (its "leaving the map" write point), so clearing the save first
     // would see that write land afterwards and resurrect the bar the reset just wiped.
@@ -759,6 +784,7 @@ async function bootGame() {
     enemySystem.clearAll();
     dogSystem.clearAll();
     rodentSystem.clearAll();
+    crowSystem.clearAll();
     combatSystem.clearAll();
     itemSystem.clearAll();
     placingSystem.clearAll();
@@ -789,6 +815,7 @@ async function bootGame() {
       enemySystem.spawnForChunk(newChunk);
       dogSystem.spawnForChunk(newChunk);
       rodentSystem.spawnForChunk(newChunk);
+      crowSystem.spawnForChunk(newChunk);
       musicSystem.playMusic(newChunk.ambientMusic ?? null);
       musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
       camera.follow(
@@ -875,8 +902,12 @@ async function bootGame() {
   const initialCutsceneOpened = resumedCutscene || (chunk?.cutscene
     ? storyDirector.playCutscene(chunk.cutscene)
     : false);
-  setGameplayHudHidden(false);
-  if (!initialCutsceneOpened) input.setMode(InputMode.GAMEPLAY);
+  // Only when no scene opened — an open one has already stepped the HUD aside, and its close
+  // brings it back.
+  if (!initialCutsceneOpened) {
+    setGameplayHudHidden(false);
+    input.setMode(InputMode.GAMEPLAY);
+  }
 
   /**
    * Main loop. Each frame takes exactly one path depending on the current mode, and most
@@ -927,12 +958,14 @@ async function bootGame() {
       enemySystem.update(rawDt);
       dogSystem.update(rawDt);
       rodentSystem.update(rawDt);
+      crowSystem.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
       // Kept ticking while dead: the player's own death animation plays over the death screen.
       deathAnimationSystem.update(rawDt);
       // Or the death screen would render un-graded.
       lighting.update(rawDt);
+      tileCulling.animate(rawDt);
       camera.updateShake(rawDt);
       tileCulling.update(camera);
       syncCameraTransform();
@@ -1024,7 +1057,7 @@ async function bootGame() {
       soundSystem.play(INVENTORY_OPEN_SOUND);
       input.setMode(InputMode.INVENTORY);
       inventoryMenu.open();
-      setGameplayHudHidden(true);
+      setGameplayHudHidden(true, true);
       debugRuntime.log('[DEBUG] screen: gameplay → inventory');
     }
 
@@ -1093,6 +1126,7 @@ async function bootGame() {
       enemySystem.update(rawDt);
       dogSystem.update(rawDt);
       rodentSystem.update(rawDt);
+      crowSystem.update(rawDt);
       const t4 = stamp();
       itemSystem.update(rawDt);
       interactionPrompt.update();
@@ -1107,6 +1141,8 @@ async function bootGame() {
       // hit-stop all return before this point, which is what freezes the radar sweep with no
       // pause flag reaching MinimapHUD. After the actor systems, so it samples this frame.
       minimapHud.update(rawDt);
+      // The full-screen map's fog of war — here for the same reason: only live play uncovers it.
+      mapDiscovery.update(gameStore.getState().currentMap, player.centerX, player.centerY);
       const t6 = stamp();
 
       frameCount++;
@@ -1125,6 +1161,7 @@ async function bootGame() {
       // Ticked only here and in the death branch, so every menu, cutscene and transition
       // freezes the clock with no pause flag reaching LightingSystem.
       lighting.update(rawDt);
+      tileCulling.animate(rawDt);
       camera.updateShake(rawDt);
       tileCulling.update(camera);
       syncCameraTransform();
@@ -1139,6 +1176,7 @@ async function bootGame() {
               enemySystem.clearAll();
               dogSystem.clearAll();
               rodentSystem.clearAll();
+              crowSystem.clearAll();
               combatSystem.clearAll();
               itemSystem.clearAll();
               placingSystem.clearAll();
@@ -1175,6 +1213,7 @@ async function bootGame() {
               enemySystem.spawnForChunk(newChunk);
               dogSystem.spawnForChunk(newChunk);
               rodentSystem.spawnForChunk(newChunk);
+              crowSystem.spawnForChunk(newChunk);
               musicSystem.playMusic(newChunk.ambientMusic ?? null);
               musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
               gameStore.getState().setCurrentMap(newChunk.id);

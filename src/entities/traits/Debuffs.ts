@@ -131,7 +131,7 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     type: DebuffType.BURN,
     name: 'Burning',
     sprite: 'debuff-burn',
-    theme: { fill: '#353f49' },
+    theme: { fill: '#343a3f' },
     // Physical for now: fire has no resistance to be cancelled by, and inventing
     // `DamageType.FIRE` before anything resists it would add a type nothing can answer.
     // A fire-resistant suit is the moment to split it out — one entry in DamageType.ts.
@@ -144,7 +144,7 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     type: DebuffType.POISON,
     name: 'Poisoned',
     sprite: 'debuff-poison',
-    theme: { fill: '#235228' },
+    theme: { fill: '#29432c' },
     damageType: DamageType.POISON,
     damagePerTick: 4,
     tickInterval: 0.3,
@@ -154,7 +154,7 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     type: DebuffType.SHOCK,
     name: 'Shocked',
     sprite: 'debuff-shock',
-    theme: { fill: '#403d5c' },
+    theme: { fill: '#3f3e4f' },
     damageType: DamageType.PHYSICAL,
     damagePerTick: 5,
     tickInterval: 0.25,
@@ -165,8 +165,9 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     name: 'Bleeding',
     sprite: 'debuff-bleed',
     // The reference square's darker inner band, not its bright `#b21e1e` centre: the art is red
-    // blood drops, and on a saturated red fill they all but vanished.
-    theme: { fill: '#660e0e' },
+    // blood drops, and on a saturated red fill they all but vanished. Since desaturated with the rest
+    // of the status palette.
+    theme: { fill: '#4e1d1d' },
     // Physical, like BURN: nothing resists bleeding, and a `DamageType.BLEED` that no buff answers
     // would only add a type with no counter. The bandage is the counter, and it is a cure rather
     // than a resistance — see `remove`.
@@ -181,7 +182,8 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     type: DebuffType.STARVING,
     name: 'Starving',
     sprite: 'debuff-starving',
-    theme: { fill: '#c08a3e' },
+    // The hunger bar's lit band (`statBarHungerLit`), so the affliction reads as that meter.
+    theme: { fill: '#92764d' },
     // Physical, like BURN and BLEED: hunger is not an element and a `DamageType.HUNGER` nothing
     // resists would only add a type with no counter. Food is the counter, and it is a cure.
     damageType: DamageType.PHYSICAL,

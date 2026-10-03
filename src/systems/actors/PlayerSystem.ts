@@ -560,8 +560,8 @@ export class PlayerSystem {
     this.animationSystem.play('player', animKey);
     // Cadence per animation, because the three cases want different things. The roll spreads
     // its whole sheet over the roll's fixed duration; a gait plays at the rate ITS OWN sheet was
-    // drawn for, scaled by the speed actually being travelled at — so the 6-frame run is not
-    // played at the 4-frame walk's rate, and a boots-buffed walk animates faster without turning
+    // drawn for, scaled by the speed actually being travelled at — so the run is not played at
+    // the walk's rate, and a boots-buffed walk animates faster without turning
     // into a run. Everything else (idle, attack, interact) takes the global cadence.
     // `gaitFrameDuration` is the same helper every other actor goes through, so there is one
     // definition of "the feet track the ground".

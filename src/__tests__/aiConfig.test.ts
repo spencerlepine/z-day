@@ -6,6 +6,7 @@ import { DEFAULT_MAX_EXPANSIONS } from '../components/Pathfinding';
 import { ENEMY_AI_CONFIG } from '../entities/actors/EnemyTypes';
 import { DOG_AI_CONFIG } from '../entities/actors/DogTypes';
 import { RODENT_AI_CONFIG } from '../entities/actors/RodentTypes';
+import { CROW_AI_CONFIG } from '../entities/actors/CrowTypes';
 
 describe('randomInRange', () => {
   it('stays inside the range', () => {
@@ -60,7 +61,8 @@ describe('the actor configs', () => {
   });
 
   it('declare sane wander ranges', () => {
-    for (const { wander } of [ENEMY_AI_CONFIG, DOG_AI_CONFIG, RODENT_AI_CONFIG]) {
+    // The crow has no pathing block (it flies), but its perch-and-flight cycle is a WanderConfig.
+    for (const { wander } of [ENEMY_AI_CONFIG, DOG_AI_CONFIG, RODENT_AI_CONFIG, CROW_AI_CONFIG]) {
       expect(wander.legTiles[0]).toBeGreaterThan(0);
       expect(wander.legTiles[0]).toBeLessThanOrEqual(wander.legTiles[1]);
       expect(wander.pause[0]).toBeLessThanOrEqual(wander.pause[1]);

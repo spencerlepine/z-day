@@ -1,0 +1,134 @@
+# Carrion crow - ambient wildlife, picking over the ruins.
+# Units: metres. Authoring space: +x = beak direction, +y = crow's LEFT, +z = up,
+# origin on the ground under the middle of the body. See README.md.
+#
+# Roughly life-size (0.45 m beak to tail) at the dog's 13.7 px/m, so it is deliberately SMALL on
+# screen: 9x7 px perched in `right` (outline included), under the 10x10 rats. The 16x16 frame's
+# spare room is for the open wings (14 px across in `down`/`up`) and the fly bob, not a bigger bird.
+#
+# At ~7 px of body every feature is a pixel, so the proportions are exaggerated where a real
+# crow would be a dark smudge: a head 1.6x life-size held high on a near-vertical neck (so it
+# clears the back as its own bump), a 1.25x wider body (head-on it isn't a 2 px stick), a beak in
+# a lighter warm dark than the plumage, and a tail long enough to poke out past the folded wings.
+#
+# The wings are authored SPREAD (span along +y, chord along x, thin in z), because that is the
+# frame a flap happens in: `wing.roll` raises/lowers the whole wing, `wing_tip.roll` bends the
+# hand. `idle` folds them flat against the flanks with one static rotation (see x-folded), so
+# rest.png shows the bird wings-out; the perched silhouette is idle frame 0 (turntable.gif).
+
+name: crow
+description: Carrion crow, glossy worn-black plumage, dark warm beak, small amber eye.
+palette: apocalypse
+frame: [16, 16]
+
+# Wider than a real crow so the body isn't a 2 px stick head-on; it also widens the spread wings,
+# which is why their authored span is shorter than life (1 m) - 14 px across is the frame's limit.
+stylize: [1.0, 1.25, 1.0]
+
+camera:
+  elevation: 35         # degrees above the horizon (shared by every character)
+  scale: 13.7           # pixels per metre: the Malinois' scale, so the crow sits life-size beside the dog
+  anchor: [8, 12]       # pixel under the crow's centre on the ground; 12 leaves headroom for raised wings
+  fit: [idle, fly]
+
+materials:
+  plumage: {ramp: crow_black}
+  beak:    {ramp: crow_beak, priority: 5}    # wins its 1 px against the head
+  eye:     {color: eye_amber, priority: 5}   # 5 = one pixel in right/down; higher, it eats the face
+
+groups:
+  body:   {k: 0.05}
+  head:   {k: 0.03,  join: 0.035}
+  beak:   {k: 0.0,   join: 0.01}
+  tail:   {k: 0.02,  join: 0.03}
+  wing:   {k: 0.015, join: 0.02}
+  leg:    {k: 0.0,   join: 0.02}
+  detail: {k: 0.0,   join: 0.0}
+
+bones:
+  - {name: root,     pivot: [0, 0, 0]}
+  - {name: body,     parent: root, pivot: [0, 0, 0.12]}
+  - {name: neck,     parent: body, pivot: [0.05, 0, 0.16]}
+  - {name: head,     parent: neck, pivot: [0.07, 0, 0.27], scale: 1.6}   # big head = a separate bump at 1x
+  - {name: tail,     parent: body, pivot: [-0.08, 0, 0.11]}
+  - {name: wing,     parent: body, pivot: [0.03, 0.075, 0.16], mirror: true}   # shoulder
+  - {name: wing_tip, parent: wing, pivot: [0.0, 0.20, 0.16],   mirror: true}   # wrist
+  - {name: leg,      parent: body, pivot: [0.0, 0.03, 0.07],   mirror: true}
+
+parts:
+  # body: a rounded teardrop, tipped a little nose-up the way a crow stands on the ground
+  - {name: torso, bone: body, group: body, mat: plumage,
+     ellipsoid: {c: [-0.015, 0, 0.12], r: [0.09, 0.07, 0.062], rot: [10, 0, 0]}}
+  - {name: breast, bone: body, group: body, mat: plumage,
+     ellipsoid: {c: [0.055, 0, 0.155], r: [0.06, 0.06, 0.07]}}
+  - {name: neck, bone: neck, group: body, mat: plumage,
+     cone: {a: [0.05, 0, 0.16], b: [0.07, 0, 0.27], r1: 0.042, r2: 0.032}}
+
+  # head: dark skull, wedge beak, amber eye
+  - {name: skull, bone: head, group: head, mat: plumage,
+     ellipsoid: {c: [0.085, 0, 0.29], r: [0.045, 0.036, 0.04]}}
+  - {name: beak, bone: head, group: beak, mat: beak,
+     cone: {a: [0.115, 0, 0.287], b: [0.175, 0, 0.278], r1: 0.018, r2: 0.008}}
+  - {name: eye, bone: head, mirror: true, group: detail, mat: eye,
+     ellipsoid: {c: [0.104, 0.031, 0.30], r: [0.011, 0.009, 0.011]}}
+
+  # tail: a flat fan, wider at the tip, angled down to the ground
+  - {name: tail, bone: tail, group: tail, mat: plumage,
+     cone: {a: [-0.08, 0, 0.11], b: [-0.25, 0, 0.06], r1: 0.03, r2: 0.045},
+     squash: {center: [-0.155, 0, 0.085], scale: [1, 1, 0.45]}}
+
+  # wings, spread: inner arm + swept-back hand
+  - {name: arm, bone: wing, mirror: true, group: wing, mat: plumage, far_shade: true,
+     ellipsoid: {c: [-0.01, 0.13, 0.16], r: [0.08, 0.08, 0.02]}}
+  - {name: hand, bone: wing_tip, mirror: true, group: wing, mat: plumage, far_shade: true,
+     ellipsoid: {c: [-0.03, 0.28, 0.16], r: [0.065, 0.09, 0.016], rot: [0, 12, 0]}}
+
+  # legs: thicker than life, and still only a pixel of foot under the belly in `right`
+  - {name: shin, bone: leg, mirror: true, group: leg, mat: plumage, far_shade: true,
+     cone: {a: [0.0, 0.03, 0.08], b: [0.01, 0.03, 0.01], r1: 0.028, r2: 0.024}}
+  - {name: foot, bone: leg, mirror: true, group: leg, mat: plumage, far_shade: true,
+     ellipsoid: {c: [0.025, 0.03, 0.01], r: [0.03, 0.016, 0.01]}}
+
+# Folding the spread wing flat along the flank: span +y -> -x (back), chord x -> +z, thin z -> -y.
+# Plus a 12 deg droop so the wingtips follow the tipped-up body down toward the tail, and the
+# hand folded back over the arm so the closed wing ends short of the tail instead of hiding it.
+x-folded: &folded {wing.pitch: 78, wing.yaw: 180, wing.roll: 90, wing_tip.yaw: -165}
+
+animations:
+  idle:
+    fps: 6
+    loop: true
+    frames: {down: 4, right: 12, up: 4}
+    vars:
+      breath: "0.5 - 0.5*cos(tau*f/4)"            # one breath every 4 frames
+      glance: "keys(f, [[3, 0], [5, 1], [7, 1], [8, 0]]) if dir == 'right' else 0"   # breath 2: look round
+      flick: "between(f, 9, 11)"                  # right only: tail flick on breath 3
+    channels:
+      <<: *folded
+      body.swell: "1 + 0.08*breath"               # the head stays put: a bobbing head blinks the 1 px eye
+      neck.pitch: "6*glance"                      # cock the head up and back...
+      head.yaw: "35*glance"                       # ...and turn it toward the camera
+      tail.pitch: "-35*flick"                     # - pitch lifts a tail that points backward
+
+  fly:                       # a looping flap: wings high (f0), down-stroke, low (f3), folded up-stroke
+    fps: 12
+    loop: true
+    frames: 6
+    vars:
+      ph: "tau*f/6"
+      up: "cos(ph)"                               # +1 wings at the top, -1 at the bottom
+      rec: "max(0, -sin(ph))"                     # 1 through the up-stroke (f4-f5): the hand folds in
+      amp: "0.8 if dir == 'right' else 1.0"       # the near wing swings down across the body in `right`,
+      bias: "16 if dir == 'right' else 8"         # ...so that view also beats higher
+    channels:
+      root.tz: "0.22 - 0.03*up"                   # airborne; the body sinks as the wings rise
+      body.pitch: -12                             # level out the perched nose-up tilt
+      neck.pitch: -38                             # head forward, not up (- pitch tips an upright part forward)
+      head.pitch: 20                              # keep the beak level
+      tail.pitch: -22                             # tail straight out behind (- pitch lifts a backward tail)
+      tail.swell: 1.2                             # fanned
+      wing.roll: "-(bias + amp*44*up)"            # - roll lifts an outstretched wing
+      wing.yaw: "6*rec"
+      wing_tip.roll: "-24*sin(ph)"                # the hand trails the arm on both strokes
+      wing_tip.yaw: "40*rec"                      # ...and sweeps back, shortening the span, on recovery
+      leg.pitch: -80                              # tucked back under the tail

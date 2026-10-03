@@ -38,6 +38,8 @@ export class StoryDirector {
     private dialogUI: DialogOverlay,
     private cutsceneUI: CutsceneOverlay,
     private input: Input,
+    /** Run when any story opens, so the caller can step the gameplay HUD aside. */
+    private onOpened: () => void,
     /** Run after any story closes, so the caller can restore gameplay HUD/mode. */
     private onClosed: () => void,
   ) {
@@ -122,6 +124,7 @@ export class StoryDirector {
     // A sign carries no id and so records nothing, which is right — it is re-readable anyway.
     if (sceneId) gameStore.getState().setPendingScene(sceneId);
     this.input.setMode(InputMode.DIALOG);
+    this.onOpened();
     debugRuntime.log(`[DEBUG] story: opened ${modal.id}${sceneId ? ` (${sceneId})` : ''}`);
   }
 

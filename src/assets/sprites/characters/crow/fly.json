@@ -1,0 +1,34 @@
+{
+  "frames": {
+    "fly_down_0": { "frame": { "x": 0, "y": 0, "w": 16, "h": 16 } },
+    "fly_down_1": { "frame": { "x": 16, "y": 0, "w": 16, "h": 16 } },
+    "fly_down_2": { "frame": { "x": 32, "y": 0, "w": 16, "h": 16 } },
+    "fly_down_3": { "frame": { "x": 48, "y": 0, "w": 16, "h": 16 } },
+    "fly_down_4": { "frame": { "x": 0, "y": 16, "w": 16, "h": 16 } },
+    "fly_down_5": { "frame": { "x": 16, "y": 16, "w": 16, "h": 16 } },
+    "fly_right_0": { "frame": { "x": 32, "y": 16, "w": 16, "h": 16 } },
+    "fly_right_1": { "frame": { "x": 48, "y": 16, "w": 16, "h": 16 } },
+    "fly_right_2": { "frame": { "x": 0, "y": 32, "w": 16, "h": 16 } },
+    "fly_right_3": { "frame": { "x": 16, "y": 32, "w": 16, "h": 16 } },
+    "fly_right_4": { "frame": { "x": 32, "y": 32, "w": 16, "h": 16 } },
+    "fly_right_5": { "frame": { "x": 48, "y": 32, "w": 16, "h": 16 } },
+    "fly_up_0": { "frame": { "x": 0, "y": 48, "w": 16, "h": 16 } },
+    "fly_up_1": { "frame": { "x": 16, "y": 48, "w": 16, "h": 16 } },
+    "fly_up_2": { "frame": { "x": 32, "y": 48, "w": 16, "h": 16 } },
+    "fly_up_3": { "frame": { "x": 48, "y": 48, "w": 16, "h": 16 } },
+    "fly_up_4": { "frame": { "x": 0, "y": 64, "w": 16, "h": 16 } },
+    "fly_up_5": { "frame": { "x": 16, "y": 64, "w": 16, "h": 16 } }
+  },
+  "animations": {
+    "fly_down": ["fly_down_0", "fly_down_1", "fly_down_2", "fly_down_3", "fly_down_4", "fly_down_5"],
+    "fly_right": ["fly_right_0", "fly_right_1", "fly_right_2", "fly_right_3", "fly_right_4", "fly_right_5"],
+    "fly_up": ["fly_up_0", "fly_up_1", "fly_up_2", "fly_up_3", "fly_up_4", "fly_up_5"]
+  },
+  "meta": {
+    "image": "16x16-fly-sheet.png",
+    "size": { "w": 64, "h": 80 },
+    "scale": 1,
+    "fps": 12,
+    "loop": true
+  }
+}

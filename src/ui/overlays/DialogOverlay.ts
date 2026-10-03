@@ -17,7 +17,8 @@ import { SCREEN_EDGE_INSET_U } from '../SafeArea';
  * styling, its paging, and its hint strip.
  *
  * The overlay is an *overlay* in the `ScreenManager` sense — a dim over live gameplay, which is
- * why the world stays visible around the edges. A cutscene is the opposite (see `CutsceneOverlay`).
+ * why the world stays visible around the edges. The gameplay HUD is stepped aside while it is
+ * open (see `StoryDirector`'s open/close callbacks in index.ts), so only the box draws focus. A cutscene is the opposite (see `CutsceneOverlay`).
  *
  * Paging, hints and completion all come from {@link StoryOverlay}; this file owns only what a
  * frame looks like.
@@ -135,8 +136,9 @@ const DIALOG_WIDTH_U = 720;
 const PORTRAIT_LANE_U = 240;
 
 /**
- * Space kept clear under the box, in UI units: the HUD slot bar (one cell, sat on the safe-area
- * inset) plus a little air, so the box sits above the bar rather than over it.
+ * Space kept clear under the box, in UI units: where the HUD slot bar (one cell, sat on the
+ * safe-area inset) would be, plus a little air. The HUD is hidden while a story is open, so this
+ * is purely placement — the box sits low but not on the screen edge.
  */
 const SLOT_BAR_CLEARANCE_U = SLOT_CELL_U + SCREEN_EDGE_INSET_U + 16;
 
@@ -164,7 +166,7 @@ function injectDialogStyles() {
       gap: 0;
       padding: 0 ${uiPx(16)} ${uiPx(SLOT_BAR_CLEARANCE_U)};
       box-sizing: border-box;
-      background: rgba(8, 10, 6, 0.55);
+      background: rgba(8, 10, 6, 0.75);
       font-family: var(--font-game);
       color: var(--ui-text);
     }

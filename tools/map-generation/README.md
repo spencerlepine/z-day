@@ -29,13 +29,14 @@ maps you didn't mean to change usually means an rng call moved.
 
 ## The layered ground system (V2)
 
-Every map has exactly five tile layers, in bottom-to-top draw order. The names are
+Every overworld map has exactly six tile layers, in bottom-to-top draw order. The names are
 the contract between the generator, `MapLayerName` in `src/systems/world/MapSystem.ts`, and
 the container routing in `src/systems/world/TileCullingSystem.ts`.
 
 | # | Layer | Contents | Container | Collision |
 |---|---|---|---|---|
 | 1 | `ground-base` | Grass center tile, wall ring + a noisy margin outside it | ground | none |
+| 1b | `ground-underlay` | Sand (patches, beaches, a desert's floor) and a forest's floor | ground | none |
 | 2 | `ground-overlay` | Dirt / gravel / water blobs and paths | ground | water only |
 | 3 | `ground-decor` | Cosmetics: rocks (pebbles, flowers, stairs to come) | decorations | none |
 | 4 | `objects` | Non-destructible tile colliders | wall | blocks |
@@ -64,6 +65,48 @@ inside the room.
 | `outerMargin` | `10` | Tiles of grass kept outside the wall ring |
 | `noiseAmplitude` | `3` | Raggedness of the shell's outer edge, in tiles |
 | `noiseFrequency` | `0.09` | Noise scale for that edge (smaller = longer wobbles) |
+
+### Sand is the underlay
+
+Sand is the one material that has to **touch** the others: a beach meets water, a
+desert has gravel lying on it, and a sand patch may run under a dirt patch. The
+overlay's grass gap forbids all three, so sand gets a layer of its own, BENEATH the
+overlay. Every overlay edge drawn over sand then shows sand through its ragged
+border instead of grass, which is all "layers properly" needs. `generateGroundUnderlay`
+builds it from the FINISHED overlay, and the overlay never reads it back.
+
+Everything is tuned in `CONFIG.biome.sand` and `CONFIG.biome.deserts`, and it is all
+sampled in world tiles (`sandWanted`), so a chunk's margin matches the world-map gaps:
+
+| Source | Rule |
+|---|---|
+| Patches | Sparse blobs on grass. They may sit under dirt, but keep `gravelGap` tiles of grass from gravel and `patchWaterClearance` from water |
+| Beaches | Where the beach noise fires, sand runs `width` (1-3) tiles up the shore **and under the water there**, so the water's edge shows sand. Sparse, so most water stays grass-bordered |
+| Deserts | A noisy blob, anchored on a chunk (`anchors`, room indices), whose floor is sand outright. Inside one, the chunk's patches are `deserts.patches` (gravel only), dirt paths stop at its edge, there are no ponds, and every structure floor is gravel. Nothing grows on sand, so a desert has no trees |
+
+**The forest floor is the forest's fill**, exactly as sand is the desert's: every forest blob
+(`CONFIG.biome.forests.floor`, null to turn it off) is floored with it, water and patches
+included, and a full tile of it holds a tree just as full grass does. A desert wins where
+the two overlap. Sand and forest floor share the layer, so they cannot touch — sand keeps
+a tile of grass off any forest floor, and `verify-maps.mjs` asserts it.
+
+**A beach never leaves a hairline of grass.** Land sand may not touch (8-way) water
+with no sand under it, or that water's ragged edge would show grass between the two.
+So a beach either runs under the water it meets or stops a tile short of it.
+`verify-maps.mjs` asserts this.
+
+### Texture variants of the full tile
+
+Grass, dirt, gravel, sand, forest floor and water each carry a **row 3** in their sheet: four
+variants of the CENTER tile (gids `firstgid + 15..18` — each sheet has 20 gids reserved),
+drawn by `tools/generate-ground-tiles`. `applyCenterVariants` swaps every plain CENTER
+cell for plain-or-a-variant by `CONFIG.groundVariants.weights`, hashed from the world
+tile, so it is fixed at build time and never rolled at runtime. It runs LAST in
+`generateRoom`, so every earlier pass — footing, underlay, reachability — still reads a
+full tile as the one plain CENTER gid. Edge pieces are never varied, and the world-map
+gaps stay plain. Water's variants #3 and #4 animate at runtime (`tilesets.json`
+`animations`, played by `TileCullingSystem`); the map stores only their frame-0 gid, and
+every water variant gid carries a `true` collider like the plain centre.
 
 ### The 15-tile material sheet
 
@@ -147,13 +190,37 @@ invariant above.
 5. `jitterBoundaries` — high-frequency noise wobble on the outlines, so edges don't run straight
 6. `smoothCurvature` × `curvaturePasses` — 3×3 majority filter; the main roundness lever
 7. `roundBlobs` × `smoothPasses` — shave protruding knobs, fill single-tile notches
-8. `wearStructureFloors` — nibble the inside edge of each compound floor
-9. `eraseUndersizedBlobs` / `separateMaterials` / `enforceMinThickness`, iterated to a fixed point
-10. `fordAcrossWater`
-11. `resolveOverlayGids` — 8-neighbour bitmask → sheet tile
+8. `fillWaterNotches` — flood grass inlets narrower than `waterMinWidth` cutting into a lake
+9. `wearStructureFloors` — nibble the inside edge of each compound floor
+10. `eraseUndersizedBlobs` / `separateMaterials` / `enforceMinThickness` / `enforceWaterMinWidth`,
+    iterated to a fixed point
+11. `fordAcrossWater`, then the invariant passes once more (a ford's square cut leaves slivers)
+12. `resolveOverlayGids` — 8-neighbour bitmask → sheet tile
 
-Stages 5–7 are the SHAPE passes and every write in them goes through `planAllows`, so a
-patch cannot wobble a tile into a structure's apron and a floor is never rounded off. Stage 9
+**Water is built of rounded blocks, so it is never thin and never square.** `enforceWaterMinWidth`
+is a morphological opening by a `waterMinWidth`² (4×4) square with its four corner tiles cut off
+(`roundedStamp`): a water tile survives only if a full stamp of water covers it, so every lake and
+river is a union of stamps — no spikes, slivers or necks, and no square convex corner, since every
+corner of the union is a stamp's chamfered one, a one-tile step the corner and inner-corner tiles
+draw as a curve. `fillWaterNotches` rounds concave corners with the same stamp on the grass; where
+the plan forbids flooding (a door's dry approach), `chamferSquareShoreCorners` rounds the corner
+from the water side instead. `verify-maps.mjs` asserts both. And a pond is kept only if it holds a full `waterMinCore`²
+(5×5) block (`eraseWaterWithoutCore`), so a town has a few real ponds rather than many puddles.
+Cells with no `ground-base` count as water for both, like off-map: a world river grazing the
+margin lands only a sliver on the ground, and that is the edge of a full river, not a thin one.
+
+**World water never crosses a wall ring.** A river is a shortest path (`routeRiver`, A* over world
+tiles) with every ring plus `rivers.ringClearance` tiles of bank walled off, so it winds between
+the towns and never enters one — which also means no ford is ever cut through it, and at 5-6 tiles
+wide it can't be crossed. A grid path is long straight and 45° runs, so it is only the backbone:
+`snakeRiver` pushes it sideways by a sine whose wavelength and height drift with noise
+(`rivers.snake`), eased out at both ends and shrunk wherever a town is near, so the bends never
+cost the clearance. The router also keeps off the world's own border except at the river's mouth. A lake's widest possible shore keeps `lakes.ringClearance` off every
+ring. The margin's dirt and gravel keep one tile off world water (`gapGroundAt`), or
+`separateMaterials` would erode the river side of the seam.
+
+Stages 5–8 are the SHAPE passes and every write in them goes through `planAllows`, so a
+patch cannot wobble a tile into a structure's apron and a floor is never rounded off. Stage 10
 holds the **invariant** passes, and those deliberately *do* run over the floors — they only
 ever erase, so the worst they can do to a courtyard is a cosmetic nibble, and in exchange a
 floor can never be the thing that ships an undrawable tile or a material-vs-material seam.
@@ -281,7 +348,11 @@ they need no `tilesets.json` entry, only a name in the map's `tilesets` array.
 **Buildings** (`placeBuildings`) are squares, minimum 3×3, because that is what a
 nine-slice can draw: every cell of a 3×3 is a corner or an edge, and a bigger building
 repeats the middle row and column. The roof fill is solid — there are no interiors yet —
-and a door tile swapped into the bottom run marks where an entrance will go.
+and a door tile swapped into the bottom run marks where an entrance will go. At
+`twoStoreyChance` a building gets a **second storey**: one extra row of plain roof fill
+(`CENTER`) under the roof's south edge, which continues the facade with no seam. The door goes
+in that lowest row and is drawn with the `-lower-storey` door frames (a per-instance `sprites`
+override), because the standard door art carries the roof-edge strip in its top 4px.
 
 **Wall compounds** (`placeWallCompounds`) are the large rectangular enclosures — parking
 lots, walled yards, and the alleys between a pair of them. They replaced free-floating
@@ -413,6 +484,9 @@ things about whether a map is *playable*:
   over the same material, or every shell tile over bare grass. A patch straddling a building's
   footprint *is* a patch running under and past it. Both hold by construction once Layer 2 is built
   from the ground plan, and both fail loudly on the pre-change output.
+- **Water vs walls** — no water under a wall-ring tile or touching one from both sides, and every
+  tile the world plan calls river (2+ tiles inside the drawn ground) is still water, so the clean-up
+  never narrowed a river below its planned width.
 - **Containment** — the player cannot walk out of the map. This one runs in **pixel space**
   against the real sub-tile collider boxes and a 12×14 player, because no tile-level check
   can see the failure it is looking for: collision is sub-tile, so a one-course perimeter can

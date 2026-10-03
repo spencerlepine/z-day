@@ -4,7 +4,7 @@
  * Tracks world position, bobbing animation state, and lifetime countdown.
  * Sprite is added to worldContainer so it scrolls with the map.
  */
-import { Graphics, Sprite } from 'pixi.js';
+import { Sprite } from 'pixi.js';
 
 /**
  * Seconds a dropped item stays on the ground before despawning.
@@ -30,7 +30,8 @@ export class GroundItem {
   y: number;
   baseY: number;
   sprite: Sprite;
-  glow: Graphics | null;
+  /** The traced outline drawn behind `sprite`, moved and faded with it. */
+  outline: Sprite;
   /**
    * Seconds left before this drop despawns. `Infinity` for a progression collectible, which is
    * how "never despawns" is expressed — no branch below has to know about the item class, and the
@@ -39,7 +40,7 @@ export class GroundItem {
   lifetime: number;
   elapsed = 0;
 
-  constructor(id: string, itemId: string, quantity: number, x: number, y: number, sprite: Sprite, lifetime = GROUND_ITEM_LIFETIME, glow: Graphics | null = null) {
+  constructor(id: string, itemId: string, quantity: number, x: number, y: number, sprite: Sprite, outline: Sprite, lifetime = GROUND_ITEM_LIFETIME) {
     this.id = id;
     this.itemId = itemId;
     this.quantity = quantity;
@@ -47,7 +48,7 @@ export class GroundItem {
     this.y = y;
     this.baseY = y;
     this.sprite = sprite;
-    this.glow = glow;
+    this.outline = outline;
     this.lifetime = lifetime;
     sprite.x = x;
     sprite.y = y;
@@ -67,13 +68,10 @@ export class GroundItem {
     this.lifetime -= dt;
     const bobOffset = Math.sin(this.elapsed * BOB_SPEED) * BOB_AMPLITUDE;
     this.sprite.y = this.baseY + bobOffset;
-    if (this.glow) {
-      this.glow.y = this.baseY + this.sprite.height / 2 + bobOffset;
-    }
+    this.outline.y = this.sprite.y;
     if (this.lifetime <= FADE_OUT_DURATION) {
-      const alpha = Math.max(0, this.lifetime / FADE_OUT_DURATION);
-      this.sprite.alpha = alpha;
-      if (this.glow) this.glow.alpha = alpha;
+      this.sprite.alpha = Math.max(0, this.lifetime / FADE_OUT_DURATION);
+      this.outline.alpha = this.sprite.alpha;
     }
     return this.lifetime <= 0;
   }
@@ -81,6 +79,6 @@ export class GroundItem {
   /** Shows or hides the item's display parts (used by distance culling). */
   setVisible(visible: boolean): void {
     this.sprite.visible = visible;
-    if (this.glow) this.glow.visible = visible;
+    this.outline.visible = visible;
   }
 }

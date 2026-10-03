@@ -100,10 +100,12 @@ export class BootOverlay {
     this.element.style.zIndex = String(UILayer.SCENE_FADE);
     this.element.innerHTML = `
       <div class="loading-sprite"></div>
-      <div class="loading-bar"><div class="loading-fill loading-fill--determinate"></div></div>
-      <div class="loading-status">
-        <div class="loading-label"></div>
-        <div class="loading-bytes"></div>
+      <div class="loading-meter">
+        <div class="loading-bar"><div class="loading-fill loading-fill--determinate"></div></div>
+        <div class="loading-status">
+          <div class="loading-label"></div>
+          <div class="loading-bytes"></div>
+        </div>
       </div>`;
     this.fill = this.element.querySelector('.loading-fill') as HTMLDivElement;
     this.label = this.element.querySelector('.loading-label') as HTMLDivElement;

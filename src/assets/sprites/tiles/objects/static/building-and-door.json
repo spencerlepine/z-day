@@ -1,6 +1,6 @@
 {
   "name": "building-and-door",
-  "description": "Nine-slice building shell plus the three single tiles that go with it: a south-facing door (closed and open) and a sign. Unlike the fence, a building blocks its whole footprint including the roof \u2014 only the north wall row is walk-behind, with a 6px base collider. Doors face SOUTH ONLY; there is deliberately no north/east/west door art, so every doorway in the game sits in a south-facing wall run.",
+  "description": "Nine-slice building shell plus the three single tiles that go with it: a south-facing door (closed and open) and a sign. Unlike the fence, a building blocks its whole footprint including the roof \u2014 only the north wall row is walk-behind, with a 6px base collider. Doors face SOUTH ONLY; there is deliberately no north/east/west door art, so every doorway in the game sits in a south-facing wall run. The `-lower-storey` door frames are the same doors with plain wall in place of the roof-edge strip, for the bottom row of a two-storey building, where the door sits below a full tile of facade instead of directly under the roof.",
   "image": "/sprites/tiles/objects/static/16x16-building-and-door.png",
   "tileWidth": 16,
   "tileHeight": 16,
@@ -26,6 +26,18 @@
     },
     "door-south-closed-highlight": {
       "x": 0,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "door-south-closed-lower-storey": {
+      "x": 16,
+      "y": 64,
+      "w": 16,
+      "h": 16
+    },
+    "door-south-open-lower-storey": {
+      "x": 32,
       "y": 64,
       "w": 16,
       "h": 16

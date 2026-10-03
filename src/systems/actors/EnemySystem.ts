@@ -373,10 +373,11 @@ export class EnemySystem {
           // Drop any half-performed strike, so a swing committed at the moment the player
           // died can't land on the next thing this enemy attacks.
           enemy.activeAbility = null;
-          // The fight is over, so the battle track hands back to the map's ambient — the
-          // death screen over boss music would read as still being in combat.
-          if (enemy.bossId !== null) this.endBossMusic(enemy);
         }
+        // The fight is over, so the battle track hands back to the map's ambient — the death
+        // screen over boss music would read as still being in combat. Outside the state check:
+        // a boss that was fleeing or wandering at the moment of death still owns the music.
+        if (enemy.bossId !== null) this.endBossMusic(enemy);
       }
     }
   }

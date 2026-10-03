@@ -127,13 +127,17 @@ def render_frame(model, posed, yaw, scale, anchor, pad=2, inner_lines=None):
                 nearer |= (zout - nz) > rnd["depth_jump"]
         sel = filled & nearer
         final[sel] = model.shadow_of[out[sel]] if mode == "selout" else 1
-    fp = np.pad(filled, 1)
-    sil = (~filled) & (fp[:-2, 1:-1] | fp[2:, 1:-1] | fp[1:-1, :-2] | fp[1:-1, 2:])
-    final[sil] = 1
+    # The silhouette outline is a ring of pixels OUTSIDE the filled shape, so a frame that draws
+    # it must keep its art one pixel in from every edge. Without it the art may use the border.
+    edge = 1 if rnd["outline"] else 0
+    if rnd["outline"]:
+        fp = np.pad(filled, 1)
+        sil = (~filled) & (fp[:-2, 1:-1] | fp[2:, 1:-1] | fp[1:-1, :-2] | fp[1:-1, 2:])
+        final[sil] = 1
 
     crop = final[pad:pad + fh, pad:pad + fw]
     inner = np.zeros_like(filled)
-    inner[pad + 1:pad + fh - 1, pad + 1:pad + fw - 1] = True
+    inner[pad + edge:pad + fh - edge, pad + edge:pad + fw - edge] = True
     overflow = bool((filled & ~inner).any())
     return crop, overflow
 

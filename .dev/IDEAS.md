@@ -1,43 +1,34 @@
-## Play-Testing Bugs
-
--
-
 ## Ideas
 
--> Feature: show map marker icon for TAMED dogs on the mini-map, tamed only
--> Bug: Dash needs to rolll foward sightly more tiles. the animation needs to take this long still, but I want it to dsah further forward, curerntly it's the same disatnce as walking, we're not gaining and distance/speed..
--> The "hurt" red flashing player sprite is rendering to far left sometimes, it's flash appearing and looks bad
-- Finalize the styles for LootItemDrop, use 1px shader highlight instead of a circle
-  - Feature: Shader for 1px white pixel outline? Instead of manually drawing them
-- Finalize art for tree and stump, get rid of the current sprites
-- Finalize the edges of water? make it smoother
-- Add bump texture to grass/gravel/dirt
-- Add wave text to water
-- Add more trees and real forest borders
-- Spawn logic
-  -> need to adjust the spawn rates per room? Indoor small rooms should not have many zombies spawn in small space. And it shouldn't calculate TOTAL mob count for an entire room globally, since large rooms can spawn them really far from player, and player can wander without many zombies. We need a simple system that spawns them in good locations for decent gameplay, and it's also slightly based on difficulty rating of a room. Maybe spawn rates don't vary as much, but difficulty determines the *type* of mobs that spawn, harder zone = stronger mobs.
-- Feature: Sand ground tile, just liek gravel/dirt patches
-- Feature: Fire extinguisher can spray, slows down zombies. need to create particle VFX
-- Feature: mountable stationary weapon (e.g. 50cal), can rotate and shot, weapon can overheat to avoid over-use
-  -> /home/ec2-user/workplace/z-day/.dev/MOUNTABLE-WEAPON-FEATURE.md
-- Feature: flare gun, + zombies chase a flare (shoot or throw)
-- Feature: light gas/propane with lighter+matches
-- Feature: rotate place-able items (Q/E keys)
-- Feature: place det wire and light with match?
-- NPC: Crow NPC
+- [IN PROGRESS] Player sprite
+- [IN PROGRESS] Build tree sprites
+- Object: dead logs (horizontal, vertical, 1x1 logs)
+- UI improvement: render white shader 1px highlight around dog sprite when it is tameable, like the chest highlight when in rage
+- Map Feature: add height illusions to world map rooms, add 1 layer tall "walls" throughout map, with "stairs" to pass through to get to next level
+- Map improvement: more trees and real forest borders, or building/fence borders, more natural than the current walls!
+- Feature: /home/ec2-user/workplace/z-day/.dev/MOUNTABLE-WEAPON-FEATURE.md
+- Improve build mode:
+  - make it much easier to place/pick up placeables..
+  - rotate place-able items (Q/E keys)
+- Feature: Journal UI page, Achievements/Stats/Tasks? Rewards? Days alive
+- Feature: Sleeping bag, beds in houses (sleep to be daytime..) (heals you to re-up health !!)
+- Ground tile: puddle tiles, splash sound when walking in them
+- Weapon: Rocket Launcher, implemenet the projectile/shooting part
+- Weapon: Flamethrower, implemenet the projectile/shooting part with flame VFX
+- Weapon: flare gun, implement projectile shot logic, have zombies chase a flare??
+- Weapon: Fire extinguisher can spray, slows down zombies. need to create particle VFX
 - Enemy: Swamp zombie, doesn't move, just popups up and throw posion balls (or brains)
-- Weapon: Rocket Launcher
-- Improve build mode, make it much easier to place/pick up placeables..
-- Weapon: Flamethrower
 - Weapon: Tear gas (cloud of gas), poision effect de-buff
 - UI Improvement: add VFX (combat, movement, dash, smashes, breaking items)
-- UI Improvement: VFC for Liquid, bubbling water/mud volcano
-- Feature: repairing items with material (radar/radio), like minor crafting?
-- Feature: VFX for smoke/smoldering fire, static world object animation?
-- Feature: UI page for Achievements/Stats, in the Journal? Checklist of tasks to complete, get an item?
-- Feature: weather, rain/fog
+- UI Improvement: VFX: steam, smoke, tear gas, smoldering fire - static world object animation?
+- Big Feature: repairing items with material (radar/radio), like minor crafting?
 - Feature: in-game weapon sprite (with small animations like flash vfx)
 - Feature: in-game armor sprite, rendered on top of current player sprite
+- Spawn logic
+  -> need to adjust the spawn rates per room? Indoor small rooms should not have many zombies spawn in small space. And it shouldn't calculate TOTAL mob count for an entire room globally, since large rooms can spawn them really far from player, and player can wander without many zombies. We need a simple system that spawns them in good locations for decent gameplay, and it's also slightly based on difficulty rating of a room. Maybe spawn rates don't vary as much, but difficulty determines the *type* of mobs that spawn, harder zone = stronger mobs.
+- Loot tables / Item progression - balancing the in-world items, so we can stay alive but still need to scavange.
+- Feature: light gas/propane with lighter+matches
+- Feature: place det wire and light with match?
 
 ## Game Content
 
@@ -70,13 +61,6 @@ Pokemon
 - Say hello to my little friend” (cut scene, achievement, or first time picking up a weapon, or item description)
 
 ## Tile Ideas
-
-Static Ground Tile:
-- Grass
-- Dirt
-- Gravel
-- Water
-- Sand
 
 Static World Object:
 - Tree

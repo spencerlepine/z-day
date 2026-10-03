@@ -3,7 +3,7 @@
  * Checks the V2 ground invariants on every generated map. Run after
  * generate-maps.mjs; exits non-zero if anything is violated.
  *
- *  1. `ground-base` is either the grass center tile or empty, and is never empty
+ *  1. `ground-base` is either a full grass tile (plain or a variant) or empty, and is never empty
  *     under a tile of any layer above it — no transparent gaps where it matters.
  *     (The base layer is a shell now, so the map corners are legitimately empty.)
  *  2. Every `ground-overlay` gid belongs to a known material sheet.
@@ -12,14 +12,27 @@
  *     it is worth asserting rather than trusting.
  *  4. Nothing is stranded in water. Water is solid, so an interactable standing in it
  *     is unreachable and a spawn point in it wedges the player inside a collider.
- *  5. The player cannot walk out of the map. Checked in PIXEL space against the real
+ *  5. Water is built of rounded blocks and has no square corners: every water tile lies inside a
+ *     full `WATER_MIN_WIDTH`² square of water with its four corner tiles cut off
+ *     (`groundOverlay.waterMinWidth` / `roundedStamp` in the generator), so no lake grows a thin
+ *     spike or channel; and no shore turns a right angle with straight arms of 2+ tiles, convex or
+ *     concave.
+ *  6. `ground-underlay` holds only sand and forest floor, the two never touch, and a shore never
+ *     leaves a hairline of grass: no land underlay cell touches (8-way) a water cell without the
+ *     same underlay material beneath it.
+ *  7. The player cannot walk out of the map. Checked in PIXEL space against the real
  *     sub-tile colliders, because the tile-level checks above cannot see this class of
  *     bug at all — see `checkContainment`.
+ *
+ *
+ * Then, after the containment and door checks: no water crosses a chunk's wall ring, and every
+ * world river is drawn at its full width wherever it runs over a chunk's ground.
  *
  * Usage: node verify-maps.mjs
  */
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { isRiverWater, planWorld } from './generate-maps.mjs';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
@@ -27,8 +40,24 @@ const GROUND_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'ground');
 const OBJECTS_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'objects');
 
 const MATERIAL_FIRSTGID = { grass: 4001, dirt: 4021, gravel: 4041, water: 4061 };
-const TILES_PER_SHEET = 15;
+/** Gids reserved per ground sheet: 15 edge-sheet tiles, then the centre variants (row 3). */
+const TILES_PER_SHEET = 20;
 const GRASS_CENTER_GID = 4007;
+/** Local index of the first centre variant, and how many there are — `CENTER_VARIANT_TILES` in the generator. */
+const FIRST_VARIANT_TILE = 15;
+const VARIANT_COUNT = 4;
+const CENTER_TILE = GRASS_CENTER_GID - 4001;
+/** Whether `gid` is the full centre tile of the sheet at `firstgid`, plain or any of its variants. */
+const isFullTile = (gid, firstgid) => gid === firstgid + CENTER_TILE
+  || (gid >= firstgid + FIRST_VARIANT_TILE && gid < firstgid + FIRST_VARIANT_TILE + VARIANT_COUNT);
+const SAND_FIRSTGID = 4081;
+const FOREST_FLOOR_FIRSTGID = 4101;
+const isSandGid = (gid) => gid >= SAND_FIRSTGID && gid < SAND_FIRSTGID + TILES_PER_SHEET;
+const isForestFloorGid = (gid) => gid >= FOREST_FLOOR_FIRSTGID && gid < FOREST_FLOOR_FIRSTGID + TILES_PER_SHEET;
+/** The underlay material of a gid: 'sand', 'forest-floor', or null. */
+const underlayMaterialOf = (gid) => (isSandGid(gid) ? 'sand' : isForestFloorGid(gid) ? 'forest-floor' : null);
+/** Must match `CONFIG.groundOverlay.waterMinWidth` in generate-maps.mjs. */
+const WATER_MIN_WIDTH = 4;
 
 /** Overworld chunks only — the `NNN_overworld.json` files, not their `NNN-NNN_room.json` interiors. */
 const OVERWORLD_PATTERN = /^\d{3}_overworld\.json$/;
@@ -54,9 +83,9 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
     continue;
   }
 
-  const wrongTile = base.filter((gid) => gid !== 0 && gid !== GRASS_CENTER_GID).length;
+  const wrongTile = base.filter((gid) => gid !== 0 && !isFullTile(gid, MATERIAL_FIRSTGID.grass)).length;
   if (wrongTile > 0) {
-    console.log(`${file}: ${wrongTile} ground-base cells are neither grass center nor empty`);
+    console.log(`${file}: ${wrongTile} ground-base cells are neither full grass nor empty`);
     problems++;
   }
 
@@ -105,6 +134,44 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
 
   const inWater = (x, y) => materialOf(overlay[y * map.width + x]) === 'water';
 
+  const underlay = layers['ground-underlay'];
+  if (!underlay) {
+    console.log(`${file}: missing the ground-underlay layer`);
+    problems++;
+  } else {
+    const unknownUnderlay = underlay.filter((gid) => gid !== 0 && underlayMaterialOf(gid) === null).length;
+    if (unknownUnderlay > 0) {
+      console.log(`${file}: ${unknownUnderlay} ground-underlay cells are neither sand nor forest floor`);
+      problems++;
+    }
+    const inMap = (x, y) => x >= 0 && y >= 0 && x < map.width && y < map.height;
+    const underAt = (x, y) => (inMap(x, y) ? underlayMaterialOf(underlay[y * map.width + x]) : null);
+    const wetAt = (x, y) => inMap(x, y) && inWater(x, y);
+    let seams = 0;
+    let touching = 0;
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        const m = underAt(x, y);
+        if (m === null) continue;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const other = underAt(x + dx, y + dy);
+            if (other !== null && other !== m) touching++;
+            if (!wetAt(x, y) && wetAt(x + dx, y + dy) && other !== m) seams++;
+          }
+        }
+      }
+    }
+    if (seams > 0) {
+      console.log(`${file}: ${seams} underlay cells meet water with grass beneath it — a grass seam`);
+      problems++;
+    }
+    if (touching > 0) {
+      console.log(`${file}: ${touching} sand / forest-floor adjacencies on ground-underlay`);
+      problems++;
+    }
+  }
+
   if (inWater(map.spawnX, map.spawnY)) {
     console.log(`${file}: spawn point (${map.spawnX}, ${map.spawnY}) is in water`);
     problems++;
@@ -113,6 +180,52 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
   const drowned = (map.interactables ?? []).filter((it) => inWater(it.x, it.y));
   if (drowned.length > 0) {
     console.log(`${file}: ${drowned.length} interactables in water, e.g. ${drowned[0].id} (${drowned[0].type})`);
+    problems++;
+  }
+
+  // Off-map counts as water, as it does in the generator, and so does a cell with no ground-base:
+  // a world river grazing the margin lands only a sliver on the ground, the edge of a full river.
+  const waterOrEdge = (x, y) => x < 0 || y < 0 || x >= map.width || y >= map.height
+    || !base[y * map.width + x] || inWater(x, y);
+  const last = WATER_MIN_WIDTH - 1;
+  const stamp = [];
+  for (let dy = 0; dy < WATER_MIN_WIDTH; dy++) {
+    for (let dx = 0; dx < WATER_MIN_WIDTH; dx++) {
+      if (!((dx === 0 || dx === last) && (dy === 0 || dy === last))) stamp.push([dx, dy]);
+    }
+  }
+  const coveredByStamp = (x, y) => stamp.some(([cx, cy]) => {
+    const ox = x - cx;
+    const oy = y - cy;
+    return stamp.every(([dx, dy]) => waterOrEdge(ox + dx, oy + dy));
+  });
+  let thinWater = 0;
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      if (inWater(x, y) && !coveredByStamp(x, y)) thinWater++;
+    }
+  }
+  if (thinWater > 0) {
+    console.log(`${file}: ${thinWater} water tiles not inside a full rounded ${WATER_MIN_WIDTH}x${WATER_MIN_WIDTH} block of water`);
+    problems++;
+  }
+
+  // A square shore corner: a 2x2 block of one side (water, or dry ground) whose two outer sides are
+  // straight runs of the other, three tiles each. `real` is water actually drawn on the ground.
+  const real = (x, y) => x >= 0 && y >= 0 && x < map.width && y < map.height && base[y * map.width + x] && inWater(x, y);
+  const dry = (x, y) => !waterOrEdge(x, y);
+  let squareCorners = 0;
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const block = (is) => is(x, y) && is(x + sx, y) && is(x, y + sy) && is(x + sx, y + sy);
+        const arms = (is) => is(x - sx, y) && is(x - sx, y + sy) && is(x, y - sy) && is(x + sx, y - sy) && is(x - sx, y - sy);
+        if ((block(real) && arms(dry)) || (block(dry) && arms(real))) squareCorners++;
+      }
+    }
+  }
+  if (squareCorners > 0) {
+    console.log(`${file}: ${squareCorners} square water corners (a right angle with straight 2+ tile arms)`);
     problems++;
   }
 }
@@ -516,7 +629,7 @@ console.log(`All ${knownMapIds.size} maps' door links resolve, both ways.`);
 // means two places occupy the same spot on the map. The generator's scatter spaces wall rings
 // apart by construction; this proves it on the output.
 // ─────────────────────────────────────────────────────────────────────────────
-const CONTENT_LAYERS = ['ground-overlay', 'ground-decor', 'objects', 'structures'];
+const CONTENT_LAYERS = ['ground-underlay', 'ground-overlay', 'ground-decor', 'objects', 'structures'];
 const worldContent = new Map();
 let overlapCells = 0;
 for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)).sort()) {
@@ -558,10 +671,10 @@ const treeGid = (name) => {
   }
   throw new Error(`trees.json has no tile named ${name}`);
 };
-const CANOPY_GID = treeGid('broadleaf_canopy');
-const TRUNK_GID = treeGid('broadleaf_trunk');
+const CANOPY_GID = treeGid('prunus-tree-small-variation-1-canopy');
+const TRUNK_GID = treeGid('prunus-tree-small-variation-1-trunk');
 const DEAD_TRUNK_GID = treeGid('dead_trunk');
-const DIRT_CENTER_GID = MATERIAL_FIRSTGID.dirt + (GRASS_CENTER_GID - MATERIAL_FIRSTGID.grass);
+
 
 let misplacedObjects = 0;
 for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)).sort()) {
@@ -569,6 +682,7 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
   const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
   const objects = layers['objects'];
   const overlay = layers['ground-overlay'];
+  const underlay = layers['ground-underlay'];
   const report = (x, y, problem) => {
     if (misplacedObjects < 10) console.log(`${file}: ${problem} at ${x},${y}`);
     misplacedObjects++;
@@ -580,9 +694,10 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
       if (gid === TRUNK_GID) {
         if (y === 0 || objects[i - map.width] !== CANOPY_GID) report(x, y, 'tree trunk with no canopy above it');
         if (overlay[i] !== 0) report(x, y, `tree on ${materialOf(overlay[i])} rather than full grass`);
+        else if (underlay[i] !== 0 && !isFullTile(underlay[i], FOREST_FLOOR_FIRSTGID)) report(x, y, 'tree on sand or a forest-floor edge rather than full ground');
       } else if (gid === CANOPY_GID) {
         if (y === map.height - 1 || objects[i + map.width] !== TRUNK_GID) report(x, y, 'tree canopy with no trunk below it');
-      } else if (gid === DEAD_TRUNK_GID && overlay[i] !== DIRT_CENTER_GID) {
+      } else if (gid === DEAD_TRUNK_GID && !isFullTile(overlay[i], MATERIAL_FIRSTGID.dirt)) {
         report(x, y, `dead trunk on ${overlay[i] === 0 ? 'grass' : materialOf(overlay[i])} rather than full dirt`);
       }
     }
@@ -592,7 +707,7 @@ if (misplacedObjects > 0) {
   console.log(`\n${misplacedObjects} biome object(s) on the wrong ground.`);
   process.exit(1);
 }
-console.log('Every tree stands on full grass and every dead trunk on full dirt.');
+console.log('Every tree stands on full grass or forest floor and every dead trunk on full dirt.');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Structure ground — does the overlay belong to the structures standing on it?
@@ -771,3 +886,102 @@ if (bossProblems > 0) {
   process.exit(1);
 }
 console.log(`All ${bossCount} boss placement(s) are clear of colliders.`);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Water vs the wall ring, and river width
+//
+// A river is routed around every ring (`routeRiver`) and a lake's widest shore keeps off one, so no
+// water may sit under a ring tile or touch it from both sides. Doors count as ring: the outside is
+// flood-filled from the map edge through everything that is neither.
+//
+// And a river is a hard edge of the world — at least 5 wide, so it can't be crossed. The chunk's
+// clean-up passes may not narrow it: every tile the world plan calls river, at least 2 tiles inside
+// the drawn ground, must be water. (At the very edge of the ground a river can graze it in 1-tile
+// teeth, and those are rightly erased.)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const { biome } = planWorld();
+let waterProblems = 0;
+for (const file of allMapFiles.filter((f) => OVERWORLD_PATTERN.test(f))) {
+  const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+  const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
+  const { width, height } = map;
+  const base = layers['ground-base'];
+  const overlay = layers['ground-overlay'];
+  const structures = layers.structures;
+  const isWater = (i) => materialOf(overlay[i]) === 'water';
+
+  const door = new Uint8Array(width * height);
+  for (const it of map.interactables ?? []) if (/door/.test(it.type)) door[it.y * width + it.x] = 1;
+  const solid = (i) => structures[i] !== 0 || door[i] === 1;
+  const outside = new Uint8Array(width * height);
+  const queue = [];
+  const seed = (i) => { if (!solid(i) && !outside[i]) { outside[i] = 1; queue.push(i); } };
+  for (let x = 0; x < width; x++) { seed(x); seed((height - 1) * width + x); }
+  for (let y = 0; y < height; y++) { seed(y * width); seed(y * width + width - 1); }
+  for (let q = 0; q < queue.length; q++) {
+    const x = queue[q] % width;
+    const y = (queue[q] - x) / width;
+    if (x > 0) seed(queue[q] - 1);
+    if (x < width - 1) seed(queue[q] + 1);
+    if (y > 0) seed(queue[q] - width);
+    if (y < height - 1) seed(queue[q] + width);
+  }
+
+  let crossing = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (!solid(i)) continue;
+      let ring = false;
+      let wetOutside = false;
+      let wetInside = false;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if ((dx === 0 && dy === 0) || nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          const j = ny * width + nx;
+          if (solid(j)) continue;
+          if (outside[j]) { ring = true; if (isWater(j)) wetOutside = true; } else if (isWater(j)) wetInside = true;
+        }
+      }
+      if (ring && (isWater(i) || (wetOutside && wetInside))) crossing++;
+    }
+  }
+  if (crossing > 0) {
+    console.log(`${file}: ${crossing} wall-ring tiles have water under them or on both sides`);
+    waterProblems++;
+  }
+
+  const onGround = (x, y) => {
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height || !base[ny * width + nx]) return false;
+      }
+    }
+    return true;
+  };
+  let narrowed = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!onGround(x, y) || isWater(y * width + x)) continue;
+      const gx = map.globalPosistion.x + x;
+      const gy = map.globalPosistion.y + y;
+      if (biome.rivers.some((r) => isRiverWater(r, gx, gy))) narrowed++;
+    }
+  }
+  if (narrowed > 0) {
+    console.log(`${file}: ${narrowed} river tiles were cleaned up to dry ground — the river is narrower than planned`);
+    waterProblems++;
+  }
+}
+
+if (waterProblems > 0) {
+  console.log(`\n${waterProblems} water problem(s).`);
+  process.exit(1);
+}
+const narrowest = Math.min(...biome.rivers.map((r) => r.width));
+console.log(`No water crosses a wall ring, and all ${biome.rivers.length} rivers keep their full width (narrowest ${narrowest}).`);

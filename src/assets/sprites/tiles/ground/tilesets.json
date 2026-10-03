@@ -15,7 +15,7 @@
       "tileWidth": 16,
       "tileHeight": 16,
       "columns": 5,
-      "rows": 3,
+      "rows": 4,
       "firstgid": 4001
     },
     {
@@ -24,7 +24,7 @@
       "tileWidth": 16,
       "tileHeight": 16,
       "columns": 5,
-      "rows": 3,
+      "rows": 4,
       "firstgid": 4021
     },
     {
@@ -33,8 +33,26 @@
       "tileWidth": 16,
       "tileHeight": 16,
       "columns": 5,
-      "rows": 3,
+      "rows": 4,
       "firstgid": 4041
+    },
+    {
+      "name": "sand",
+      "image": "/sprites/tiles/ground/16x16-sand.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 4081
+    },
+    {
+      "name": "forest-floor",
+      "image": "/sprites/tiles/ground/16x16-forest-floor.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 4101
     },
     {
       "name": "water",
@@ -42,7 +60,7 @@
       "tileWidth": 16,
       "tileHeight": 16,
       "columns": 5,
-      "rows": 3,
+      "rows": 4,
       "firstgid": 4061,
       "liquid": true,
       "colliders": {
@@ -100,7 +118,29 @@
           "height": 8
         },
         "4074": true,
-        "4075": true
+        "4075": true,
+        "4076": true,
+        "4077": true,
+        "4078": true,
+        "4079": true
+      },
+      "animations": {
+        "image": "/sprites/tiles/ground/16x16-water-frames.png",
+        "frameDuration": 0.4,
+        "tiles": {
+          "4078": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "4079": [
+            4,
+            5,
+            6,
+            7
+          ]
+        }
       }
     }
   ]

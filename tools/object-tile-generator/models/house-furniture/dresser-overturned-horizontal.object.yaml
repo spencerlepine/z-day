@@ -1,0 +1,29 @@
+# The dresser overturned (2x1), for the ransacked skin: the chest of drawers pulled over onto its
+# face, its plain back panel up, clothes spilled out from under it. Collides on its footprint.
+name: dresser-overturned-horizontal
+description: The veneer chest of drawers pulled over face-down, clothes spilled out from under it.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 6]
+shadow: {rx: 12, ry: 3, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  back:    {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6], priority: 2}
+  cloth:   {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+  cloth2:  {ramp: house-upholstery, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  clothes: {k: 0.03, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.36, 0.2], half: [0.74, 0.3, 0.2], radius: 0.015}
+    regions:
+      - {where: "(z > 0.38) & (abs(x) < 0.72) & (abs(y - 0.36) < 0.28)", mat: back}
+  - {group: clothes, mat: cloth, ellipsoid: {c: [-0.5, 0.04, 0.05], r: [0.2, 0.08, 0.05]}, noise: {amp: 0.02, freq: 10}}
+  - {group: clothes, mat: cloth2, ellipsoid: {c: [0.35, 0.03, 0.05], r: [0.18, 0.07, 0.05]}, noise: {amp: 0.02, freq: 10, seed: 2}}

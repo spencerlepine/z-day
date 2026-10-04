@@ -77,6 +77,9 @@ export const Tile = {
 //   bog 1181-1200    swamp-water 1201-1220  (a water skin — see `WATER_SKINS`)
 //   concrete-floor 1221-1240    metal-grate 1241-1260
 //   rock 1261-1280    snow 1281-1300    ash 1301-1320
+//   indoor floors (`CONFIG.floorSets`, read by name from tilesets.json — never overlay materials):
+//   wood-plank 1321-1340    carpet-beige 1341-1360    linoleum 1361-1380    bath-tile 1381-1400
+//   rug-red 1401-1420    rug-blue 1421-1440    floor-stains 1441-1460 (decals, 10 used)
 //
 // PATH sheets (tools/path-tile-generator) past the 15 + 4 grow extra rows — 45° chamfers, alternate
 // edges, track and lane-marking pieces — so each takes a 100-gid block from 2001, leaving 1321-2000

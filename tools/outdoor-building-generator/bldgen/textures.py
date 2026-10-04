@@ -205,10 +205,24 @@ def mesh(x, y, seed):
     return np.where((x % 2 == 0) & (y % 2 == 0), 1, 0)
 
 
+def fieldstone(u, w, seed):
+    """Fieldstone (a cabin chimney, a low wall): 4 px courses of 4-7 px stones, rounded (lit top row,
+    shaded bottom), each stone a tone up or down, mortar joints a tone darker."""
+    course = (w // 4) % 4
+    k = w % 4
+    breaks = np.array([[0, 5, 11], [2, 6, 13], [0, 6, 10], [3, 8, 13]])[course]   # stone starts, mod 16
+    uu = np.asarray(u % 16)[..., None]
+    joint = (k == 0) | (uu == breaks).any(-1)
+    stone = (uu >= breaks).sum(-1)
+    t = hash01(stone, w // 4, seed + 9)
+    out = np.where(t < 0.3, -1, np.where(t > 0.75, 1, 0)) + np.where(k == 3, 1, 0) - np.where(k == 1, 1, 0)
+    return np.where(joint, -1, np.clip(out, -1, 1))
+
+
 PATTERNS = {f.__name__: f for f in (clapboard, planks, brick, cinder, corrugated, door_planks,
                                      door_panel, rollup, boards, glass, slats,
                                      lettering, stripes, logs, shingles, tin, sod, roof_logs, tar, gravel, mesh,
-                                     staves, cells, shattered, seams, formwork)}
+                                     staves, cells, shattered, seams, formwork, fieldstone)}
 
 
 def _value_noise(a, b, seed, scale):

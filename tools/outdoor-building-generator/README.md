@@ -6,7 +6,10 @@ Exteriors only. Status: **prerequisite tool, phases 1-6** — box shapes, rotati
 wall materials; multi-block shapes (L, T, main + side shed / back wing / attached garage); overlays
 (windows, door states, boarding, holes, signs, awnings, chimneys, porches, moss / grime / rust);
 condition variants (abandoned x2, damaged, burnt, collapsed roof); pitched roofs (gable, hip, shed,
-quonset) in shingle, shake, tin, sod and split logs; game sheets + door atlases (`sheet`, not shipped). Sheet packing / gids / shipping to `src/assets` come later; nothing here touches the game.
+quonset, saltbox, gambrel, mansard, barrel, spire) in shingle, shake, tin, sod and split logs, valley
+joins and dormers; roof equipment and clutter (AC units, fans, vents, hatches, skylights, dishes, tanks,
+solar panels, rocks, puddles, moss, scrap); canopies on posts; shelled concrete ruins; game sheets +
+door atlases (`sheet`, not shipped). Sheet packing / gids / shipping to `src/assets` come later; nothing here touches the game.
 
 ```bash
 cd tools/outdoor-building-generator
@@ -61,7 +64,8 @@ features and the visible wall moved — so they suit `facade` buildings or a sec
 - `bldgen/textures.py` — 16-periodic wall patterns in (px along face, px up from ground) and roof
   patterns in (x, y): clapboard, planks, brick, cinder, corrugated, tar, gravel, door boards.
 - `palettes/buildings.yaml` — ramps (5 tones, dark -> light) and materials (ramp + pattern + flags).
-  Add colours there, never inline.
+  Add colours there, never inline. A patterned material added later carries `prop: true` so the older
+  families' `materials-3x.png` (every patterned material) stays as it was.
 - `bldgen/mockup.py`, `cli.py` — previews on real ground tiles with the player sprite for scale.
 
 ## Model file
@@ -121,9 +125,15 @@ features:
   - {type: chimney, x: 60, y: 24, h: 8}                          # block-local roof px
   - {type: weather, kind: moss}                                  # moss | grime | rust_streaks; u0/u1/z0/z1/band
   - {type: roof_moss}
+  - {type: ac_unit, x: 8, y: 40}                                 # roof equipment: see Roofs
 blocks:                                     # a porch is a block with `kind: porch`: deck, posts,
   - {rect: [1, 0, 4, 1], kind: porch, h: 1} #   rails with a gap for the steps, its own roof
 ```
+
+Roof equipment and clutter (`ac_unit`, `vent_fan`, `turbine_vent`, `roof_hatch`, `vent_pipe`,
+`skylight`, `satellite_dish`, `water_tank`, `solar_panel`, `antenna`, `roof_rocks`, `puddle`, `stain`,
+`moss_patch`, `scrap_sheet`, `roof_scatter`, `dormer`, `ruin_edge`) are features too: see Roofs. Window
+state `louvred` is a belfry's slatted opening.
 
 How they are made: openings are cut (subtractive solids; the cut shows glass or the dark inside, a
 hole's floor shows the wall). Frames, mullions, storey bands are decals. Sills, shutters, signs and
@@ -156,9 +166,80 @@ The eave board sits on the wall top so a one-storey wall stays readable. Faces k
 through rotation (`face_mats`, by the model's own normals): gable ends are wall with barge boards on
 both sloped edges, eave boards trim, quonset ends wall. Roof materials take `roof_pattern` in
 (along, down) the slope — `shingles`, `tin`, `sod` — and `crease: 1` darkens the shaded side of a
-ridge or hip. Wall material `logs` (round logs, chinks) for cabins. Chimneys on a pitched roof rise
+ridge or hip. Wall material `logs` (round logs, chinks) for cabins, `fieldstone` (rounded stones in 4 px
+courses) for a stone chimney (`{type: chimney, mat: fieldstone}`) or a low wall. Chimneys on a pitched roof rise
 from just under the ridge; roof holes and collapses cut through the slope (beams lean from the wall
 top); parapet bites only happen on flat roofs.
+
+More shapes (all one convex solid, or a few, so nothing new in the engine):
+
+```yaml
+roof: {type: gable, ridge: y, pitch: 1.4}          # steep (chapel): past 1.0 the back slope drops out of sight
+roof: {type: gable, ridge: x, pitch: 0.3}          # shallow (tin shed, warehouse)
+roof: {type: saltbox, ridge: x, pitch: 0.8, ridge_at: 0.35}   # ridge forward of centre, long back slope
+roof: {type: gambrel, ridge: y, pitch: 0.45, pitch_low: 1.4, knee: 0.4}   # barn: steep lower, shallow upper
+roof: {type: mansard, pitch_low: 1.4, knee: 0.45, pitch: 0.2}  # steep sides all round, low cap (0 = flat cap)
+roof: {type: barrel, ridge: x, rise: 10, facets: 10}   # an arch from eave to eave, rise px above the eaves
+roof: {type: spire, sides: 4, height: 40}          # a pyramid on a tower; sides: 8, cut: 14 = a snapped-off stub
+blocks:                                            # valley join: run the wing's roof into the main one
+  - {rect: [0, 2, 6, 5], roof: {type: gable, ridge: x}}
+  - {rect: [0, 0, 3, 2], roof: {type: gable, ridge: y, extend: {north: 24}}}
+```
+
+- `extend: {north|south|east|west: px}` runs a block's roof past its walls along its ridge into a
+  neighbour; where the two roofs cross is the valley (L / T houses, a garage run into a house's slope).
+  Extend to about the other roof's ridge; the rest is buried.
+- Keep `pitch_low` (and any slope seen side-on) at 1.4 or less: past ~1.5 px of depth per px a slope
+  turns into inner lines. Spires set `smooth` on their solid (no inner lines between two pixels of one
+  plane, `render.py`), so they can be steeper.
+- A church is blocks: a gable nave (`h: 2`) behind a tower block (`h: 3`, `roof: {type: spire}`), with
+  `louvred` windows for the belfry.
+- `{type: dormer, x, w, y, h, pitch, window}` on the front (south) slope of a ridge-x gable: a box with a
+  gable front and a window, its roof run back into the main one.
+
+### Roof equipment and clutter
+
+Roof features in block-local roof px (`x`, `y` = the thing's south-west corner), like `chimney`. They
+stand on the roof under them: the deck on a flat roof, the slope on a pitched one (`roofs.surface`).
+A feature over a `roof_hole` (a collapse) is dropped. On a flat roof keep `y + d + h <= D + parapet`
+or the sprite grows a row.
+
+| type | keys (defaults) | what |
+|---|---|---|
+| `ac_unit` | w d h (10 8 5) | condenser: louvred sides, fan grille on top |
+| `vent_fan` | w d h (8 8 3) | low exhaust fan housing, round grille |
+| `turbine_vent` | r h (3 2) | whirlybird: stub + ribbed dome; flat or pitched |
+| `roof_hatch` | w d h (9 8 2), open | curb + lid; `open: true` stands the lid up, shows the shaft |
+| `vent_pipe` | r h (1 5) | plumbing stack + cap; flat or pitched |
+| `skylight` | w d h (10 7 2), broken | curb, pane with a glazing bar; `broken` shows the dark inside |
+| `satellite_dish` | r h tilt (3.5 3 50) | dish on a post, tipped to the south sky |
+| `water_tank` | r legs h cap (6 4 8 3), mat, cap_mat | staved tank stub on legs, conical tin cap |
+| `solar_panel` | w d count tilt (8 6 2 25), broken | a row of tipped panels; `broken` shatters most |
+| `antenna` | h bars w (12 3 7) | mast stub with crossbars |
+| `roof_rocks` | w d count size (10 8 5 2.5), seed | a heap of stones in three tones |
+| `puddle` / `stain` / `moss_patch` | w d | ragged-edged decals (`pool` coverage) |
+| `scrap_sheet` | w d lift angle, mat (scrap_tin / scrap_ply) | a loose sheet lying askew, one end propped |
+| `roof_scatter` | kinds count seed | expands to that many of `kinds` at seeded spots (see Conditions) |
+| `dormer` | x w y h pitch window | see above |
+| `ruin_edge` | at depth levels rebar rubble floor_holes seed | see Ruins |
+
+### Canopies
+
+A block with `kind: canopy` is a flat slab on posts with nothing under it (gas station canopy,
+carport): `thick` (fascia px, 5), `post` (px, 3), `inset` (posts from the edge, 6), `posts_x` (2),
+`top` / `fascia` / `stripe` materials (canopy_top / canopy_fascia / canopy_stripe). The ground under
+it stays open and takes its shadow; roof features stand on it. Its collider is still the block's
+rect (posts-only collision is sheet metadata, a follow-up).
+
+### Ruins
+
+`{type: ruin_edge, at: ne, depth: 0.55, levels: 2, rebar: 5, rubble: 10, seed: 4}` blows the top of a
+block off on one corner (`ne nw se sw`) or side (`north south east west`), stepping down a storey at a
+time (`levels`): each floor's slab stays as a ledge (`concrete_slab`) broken through by a hole, the
+dark inside behind the break, ragged bites along it, bent rebar up from the slab edges, rubble on the
+ledges. A one-storey block breaks down to half its wall. Pair it with wall material `concrete`
+(formwork panels and tie holes). South and west breaks show the most inside; a north-east break
+mostly reads as a stepped-down roof until the building is turned.
 
 ## Conditions (`bldgen/conditions.py`)
 
@@ -178,6 +259,15 @@ same in every facing and height:
 New pieces they use, available to any model as features too: `{type: roof_hole, block, x, y, w, d,
 beams, slabs, debris}`, `{type: rim_bite, block, count}`, `{type: char, block}`, and the `soot`
 weather kind. Beams and slabs are slanted prisms, `uncut`, so the hole does not cut them.
+
+Any feature may carry `conditions: [abandoned, damaged-1, ...]` (a kind, or kind-n): it is only used in
+those variants (no `conditions` = always). With `roof_scatter` that gives rooftop clutter that only
+shows up once a building is abandoned, without touching the recipes:
+
+```yaml
+features:
+  - {type: roof_scatter, count: 4, seed: 3, conditions: [abandoned, damaged, collapsed]}
+```
 
 ## Sheets (`bldgen/sheet.py`, `sheets/*.sheet.yaml`)
 
@@ -234,6 +324,10 @@ asset nothing references.
 | `mockups/overlays/windows-doors-3x.png` | each window state, each door state |
 | `mockups/overlays/features-3x.png` | holes, sign + awning, moss, grime + rust, chimney, porch, a mixed house in S/E/N |
 
+Demo families for the roof work: `models/roof-accessories/` (equipment, clutter, kit),
+`models/roofs2/` (saltbox, gambrel, mansard, barrel, steep / shallow, valley joins, dormers, church,
+spire stub), `models/canopies/` (gas canopy, gas station, carport), `models/ruins/` (shelled concrete).
+
 ## Roadmap
 
 1. **Box family** (done in phase 1): outhouse 1x1, shed 2x2, small 4x3, medium house 5x4, garage/store 6x4.
@@ -243,7 +337,11 @@ asset nothing references.
    porches, moss / grime / rust. The box and shapes families now carry auto windows.
 4. **Conditions** (done): abandoned x2, damaged, burnt, collapsed roof.
 5. **Roofs** (done): `models/roofs/` — side gable, front gable, hip, lean-to, quonset, log cabin (sod).
-   Mossy = `roof_moss` / `abandoned-1`. Concrete/rebar ruins are a follow-up.
+   Mossy = `roof_moss` / `abandoned-1`.
+   **Roofs 2** (done): saltbox, gambrel, mansard, barrel, spire, valley joins (`extend`), dormers, roof
+   equipment and clutter, `roof_scatter` + per-feature `conditions`, canopies, `ruin_edge` concrete ruins
+   (see `.dev/features/ROOFS-TO-DRAW.md`). Follow-ups: posts-only canopy colliders in sheets, dormers on
+   other slopes, hip-roof dormers, ruin_edge on pitched roofs (it cuts them, but no slab ledges).
 6. **Sheets** (done, not shipped): packing, per-cell colliders and depth line, door atlases, map test.
    Next: ship + wire into `tools/seed-map-generator` (the feature prompt's phases 4-5).
 

@@ -1,0 +1,30 @@
+# The bathroom sink (1x1): a grimy white porcelain pedestal sink against the wall, a rust stain under
+# the tap. Collides on the pedestal's footprint.
+name: bathroom-sink
+description: A grimy white porcelain pedestal sink with a rust stain under the tap.
+cells: [1, 1]
+foot: [8, 15]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  porcelain: {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+  bowl:      {ramp: house-porcelain, bands: [-0.8, -0.4, 0.0], priority: 2}
+  rust:      {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  steel:     {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  sink: {k: 0.03}
+  tap: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: sink, mat: porcelain, cone: {a: [0, 0.24, 0.0], b: [0, 0.26, 0.36], r1: 0.1, r2: 0.07}}
+  - group: sink
+    mat: porcelain
+    box: {c: [0, 0.24, 0.42], half: [0.36, 0.22, 0.07], radius: 0.06}
+    regions:
+      - {where: "(z > 0.46) & ((x**2) / 0.06 + ((y - 0.2)**2) / 0.022 < 1)", mat: bowl}
+      - {where: "(z > 0.46) & (abs(x) < 0.04) & (y > 0.2) & (y < 0.34)", mat: rust}
+  - {group: tap, mat: steel, cone: {a: [0, 0.4, 0.48], b: [0, 0.32, 0.54], r1: 0.03, r2: 0.025}}

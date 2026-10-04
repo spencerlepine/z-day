@@ -5,6 +5,7 @@ name: hemlock-tree-cluster-large-variation-3
 description: A tall stand of four hemlocks, slim and leaning, leaders nodding apart.
 cells: [2, 5]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.1, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}
 materials: {bark: {ramp: conifer_bark}, leaf: {ramp: hemlock_leaf, bands: [-0.2, 0.15, 0.5, 0.82]}}
 instances:

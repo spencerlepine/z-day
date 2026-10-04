@@ -1,0 +1,177 @@
+// House interiors: the FLAT-suite floorplans behind a residential building's door (`CONFIG.houseInteriors`).
+
+import { INDOOR_PIERS, INDOOR_WALLS } from './tiles.mjs';
+import { CONFIG } from './config.mjs';
+import { createRng, rngSeed } from './rng.mjs';
+import { hashString } from './containers.mjs';
+import { weightedKey } from './biome-objects.mjs';
+import { paintZoneFloors } from './floors.mjs';
+import { placeZoneFurniture } from './furniture.mjs';
+
+/** The zones every house floorplan names. A plan may add `hall`; downstream passes treat it as optional. */
+export const HOUSE_ZONES = ['living', 'kitchen', 'bedroom', 'bathroom'];
+
+/** Whether a chunk's building interiors are houses. */
+export function isHouseChunk(chunkName) {
+  return CONFIG.houseInteriors.rooms.includes(chunkName);
+}
+
+/**
+ * Rolls one house for the room `mapId`: a floorplan from `CONFIG.houseInteriors.floorplans`, maybe
+ * mirrored east-west, a `skin` (`abandoned | ransacked | boarded`) and a wall material per zone from
+ * `walls`. Its own stream, so nothing the shared `rng` draws moves.
+ *
+ * The result rides on the room spec as `spec.house`, and is the contract the per-zone passes read:
+ *
+ *   { floorplan, mirrored, skin, width, height, exitX,
+ *     zones:    { living: { x, y, w, h }, kitchen, bedroom, bathroom, hall? }   floor rects, ring included
+ *     zoneGrid: [zone name | null] per cell (y * width + x) — every floor cell, gaps and pier gaps too
+ *     wallMaterials: { <zone>: material }   the `indoor-rooms-<material>` each zone's walls are drawn in
+ *     piers, partitions }                    the geometry `paintHouseLayout` draws
+ */
+export function rollHouse(mapId) {
+  const cfg = CONFIG.houseInteriors;
+  const roll = createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt);
+  const plan = cfg.floorplans[Math.floor(roll() * cfg.floorplans.length)];
+  const mirrored = roll() < cfg.mirrorChance;
+  const skin = weightedKey(cfg.skins, Object.keys(cfg.skins), roll());
+  const { width, height } = plan;
+  const fx = (x) => (mirrored ? width - 1 - x : x);
+
+  const zones = Object.fromEntries(Object.entries(plan.zones)
+    .map(([name, r]) => [name, { x: mirrored ? width - r.x - r.w : r.x, y: r.y, w: r.w, h: r.h }]));
+  const piers = plan.piers.map((p) => ({ x: fx(p.x), gap: p.gap }));
+  const partitions = plan.partitions.map((p) => ({
+    row: p.row,
+    from: mirrored ? (p.from === 'west' ? 'east' : 'west') : p.from,
+    to: fx(p.to),
+  }));
+  const wallMaterials = Object.fromEntries(Object.keys(zones)
+    .map((z) => [z, weightedKey(cfg.walls[z], Object.keys(cfg.walls[z]), roll())]));
+
+  return {
+    floorplan: plan.name, mirrored, skin, width, height, exitX: fx(plan.exitX),
+    zones, zoneGrid: zoneGridOf(zones, width, height), wallMaterials, piers, partitions,
+  };
+}
+
+/** Every interior cell's zone: the rect holding it, else (a pier's gap) the first zoned neighbour. */
+function zoneGridOf(zones, width, height) {
+  const grid = new Array(width * height).fill(null);
+  for (const [name, r] of Object.entries(zones)) {
+    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) grid[y * width + x] = name;
+  }
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      if (grid[y * width + x]) continue;
+      grid[y * width + x] = grid[y * width + x + 1] ?? grid[y * width + x - 1] ?? null;
+    }
+  }
+  return grid;
+}
+
+/** The zone holding floor cell (x, y), or null. */
+export function zoneAt(house, x, y) {
+  return house.zoneGrid[y * house.width + x] ?? null;
+}
+
+/**
+ * Draws a house's partitions over a painted ring: vertical piers (`INDOOR_PIERS`, hanging from the
+ * north band and rising from the south wall, the gap between them a doorway) and horizontal walls
+ * run off the west or east wall that stop short (`INDOOR_WALLS.RUN_N`, closed by `RUN_N_END_E` /
+ * `RUN_N_END_W`), the shortfall the doorway — the same pieces, and the same rules, as
+ * `paintRoomInterior` / `paintSideRoom`. Returns the passage cells (every doorway between zones).
+ */
+export function paintHouseLayout(structureLayer, width, height, house) {
+  const wall = (x, y, gid) => { structureLayer[y * width + x] = gid; };
+  const passages = [];
+
+  for (const { x, gap: [g0, g1] } of house.piers) {
+    if (g0 < 3 || g1 > height - 3) throw new Error(`house ${house.floorplan}: pier at ${x} gap ${g0}-${g1} leaves no room for its segments`);
+    wall(x, 0, INDOOR_PIERS.TEE_FROM_BAND);
+    for (let y = 1; y < g0 - 2; y++) wall(x, y, INDOOR_PIERS.RUN);
+    wall(x, g0 - 2, INDOOR_PIERS.FACE_START);
+    wall(x, g0 - 1, INDOOR_PIERS.FACE_END);
+    wall(x, g1 + 1, INDOOR_PIERS.NORTH_CAP);
+    for (let y = g1 + 2; y < height - 1; y++) wall(x, y, INDOOR_PIERS.RUN);
+    wall(x, height - 1, INDOOR_PIERS.SOUTH_TEE);
+    for (let y = g0; y <= g1; y++) passages.push(y * width + x);
+  }
+
+  for (const { row, from, to } of house.partitions) {
+    const west = from === 'west';
+    const [x0, x1] = west ? [1, to] : [to, width - 2];
+    for (let x = x0; x <= x1; x++) {
+      const end = west ? x === x1 : x === x0;
+      wall(x, row, end ? (west ? INDOOR_WALLS.RUN_N_END_E : INDOOR_WALLS.RUN_N_END_W) : INDOOR_WALLS.RUN_N);
+    }
+    // The doorway: open floor from the wall's cut end to the next wall along the row.
+    const step = west ? 1 : -1;
+    for (let x = (west ? x1 : x0) + step; x > 0 && x < width - 1 && structureLayer[row * width + x] === 0; x += step) {
+      passages.push(row * width + x);
+    }
+  }
+  return passages;
+}
+
+/**
+ * Which zone's material each wall cell is drawn in: the zone of the floor it faces — the cell below,
+ * else east, west, above. A material seam therefore falls on a cell edge, where every material's
+ * pieces join exactly (they share the template's silhouettes). Returns `Map<structure index, material>`.
+ */
+export function houseWallMaterials(structureLayer, width, height, house) {
+  const out = new Map();
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (structureLayer[i] === 0) continue;
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 1 || ny < 1 || nx > width - 2 || ny > height - 2 || structureLayer[ny * width + nx] !== 0) continue;
+        const zone = house.zoneGrid[ny * width + nx];
+        if (zone) { out.set(i, house.wallMaterials[zone]); break; }
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Decor weights for a house's walls: `CONFIG.houseInteriors.decor.kinds`, times its skin's
+ * `skinDecor` multipliers (boarded houses board their windows, ransacked ones stain and crack).
+ */
+export function houseDecorWeights(house) {
+  const { decor, skinDecor } = CONFIG.houseInteriors;
+  const boost = skinDecor[house.skin] ?? {};
+  return Object.fromEntries(Object.entries(decor.kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)]));
+}
+
+/**
+ * Per-zone FLOOR hook (Ground tiles): called once the walls and partitions are painted, before the
+ * walls are skinned. Lays the house's floor set (`CONFIG.houseInteriors.floorSet`, `paintZoneFloors`)
+ * — plank / carpet / linoleum / bath tile by zone, rugs, the skin's stains and debris — in ground-sheet
+ * gids, so `skinInteriorWalls` leaves them alone. Returns the sheet names drawn from.
+ */
+export function paintHouseFloors({ spec, house, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages }) {
+  return paintZoneFloors({
+    setName: CONFIG.houseInteriors.floorSet, skin: house.skin, mapId: spec.id, width, height,
+    baseLayer, overlayLayer, decorLayer, structureLayer, passages,
+    zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones,
+  });
+}
+
+/**
+ * Per-zone FURNITURE hook (World Object tiles): called after the floor hook, with the same context.
+ * Furnishes the house from its furniture set (`CONFIG.houseInteriors.furnitureSet`,
+ * `placeZoneFurniture`) — couch and TV, bed and dresser, the kitchen's counter run, the bath — on
+ * `objectLayer`, its skin swapping in the ransacked pieces, keeping off `passages` and adding the cells
+ * used to it, so containers keep off them too. Returns the sheet names drawn from.
+ */
+export function placeHouseFurniture({ spec, house, width, height, baseLayer, objectLayer, structureLayer, passages }) {
+  return placeZoneFurniture({
+    setName: CONFIG.houseInteriors.furnitureSet, skin: house.skin, mapId: spec.id, width, height,
+    baseLayer, structureLayer, objectLayer, passages,
+    zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: { x: house.exitX, y: 1 },
+  });
+}

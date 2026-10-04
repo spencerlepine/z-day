@@ -4,6 +4,7 @@ name: oak-tree-cluster-medium-variation-4
 description: "Four oaks of mixed sizes on a 2x2 footprint: a full-grown one behind with young ones round it. One collider around all the feet."
 cells: [2, 4]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
 instances:
   - {include: cluster-medium-variation-1.object.yaml, instance: 0, foot: [8, 44], seed: 386, stretch: [1.0, 1.0, 0.96]}

@@ -5,6 +5,7 @@ name: oak-tree-cluster-large-variation-3
 description: "Four tall oaks on a 2x2 footprint, the west front tree spreading wide."
 cells: [2, 5]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
 
 materials:

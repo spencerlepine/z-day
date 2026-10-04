@@ -1,0 +1,20 @@
+# Cabins family (woods): the log cabin with a little plank side shed on the east, a lean-to in rusted tin.
+name: cabins-cabin-shed
+description: Log cabin, 4x3, split-log gable, with a 2x2 plank lean-to shed on the east (rusted tin, rising to the back).
+blocks:
+  - {rect: [0, 0, 4, 3]}
+  - {rect: [4, 0, 6, 2], h: 1, windows: false, roof: {type: shed, low: south, pitch: 0.3, overhang: 1},
+     materials: {wall: planks, roof: roof_tin_rust}}
+heights: [1, 2]
+entry: enter
+seed: 102
+materials: {wall: logs, roof: roof_logs, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.55, overhang: 2}
+door: {block: 0, x: 12, w: 9, h: 13}
+windows: {spacing: 22, state: {intact: 2, shuttered: 1}}
+parts:
+  - {block: 1, box: [11, -1, 1, 20, 3, 12], mat: door_wood, subtract: true, tag: shed-door}
+features:
+  - {type: chimney, block: 0, x: 6, y: 22, w: 6, d: 5, h: 10, mat: fieldstone}
+  - {type: moss_patch, block: 0, x: 40, y: 30, w: 14, d: 8, conditions: [abandoned]}
+  - {type: roof_moss, conditions: [abandoned-1]}

@@ -2,12 +2,7 @@
 
 -> [IN PROG] Indoor rooms: /home/ec2-user/workplace/z-day/.dev/features/INDOOR-ROOM-CHECKLIST.md
   
--> [IN REVIEW] Buildings: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OUTDOOR-BUILDINGS-TODO.md
-  - [IN PROG] Run Roof tool extension prompt: /home/spenlep/workplace/z-day/.dev/features/ROOF-TOOL-ADDITION-PROMPT.md
-  - [BLOCKED] Update buliding prompt to be aware of walls:
-    -> Tell the OUTDOOR_WALL agent to add ideas or mention the walls that should be paired with certain buildings (doesn't have to be perfect 1:1 pairs, can be a mix): ``claude --resume 119ab10b-eee5-4743-b052-68402c23e88c``
-  - [BLOCKED] Finalize the building prompt with a fully built tool, do /prompt-review
-  - [BLOCKED] Run the final building feature prompt
+-> [IN PROG] Buildings: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OUTDOOR-BUILDINGS.md
 
 -> [IN PROG] Map border improvements -> /home/spenlep/workplace/z-day/.dev/features/MAP-BORDER-IMPROVEMENT.md
 

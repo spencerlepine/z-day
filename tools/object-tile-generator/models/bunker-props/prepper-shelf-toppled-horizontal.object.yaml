@@ -1,0 +1,38 @@
+# A raided prepper shelf (2x1) pulled over onto the bunker floor: the steel unit lying on its back, its
+# shelves standing up like ribs, empty tins and a split kraft box spilled out beside it.
+# Collides on its footprint.
+name: prepper-shelf-toppled-horizontal
+description: A steel prepper shelf pulled over on its back, empty tins and a split box spilled around it.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tin:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  spill: {k: 0.0, join: 0.0}
+
+parts:
+  # the two long side rails (the posts, now on the floor) and the shelves as ribs across them
+  - {group: shelf, mat: frame, box: {c: [0, 0.18, 0.04], half: [0.82, 0.03, 0.04]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.52, 0.04], half: [0.82, 0.03, 0.04]}}
+  - {group: shelf, mat: frame, box: {c: [-0.78, 0.35, 0.1], half: [0.02, 0.2, 0.1]}}
+  - group: shelf
+    mat: frame
+    box: {c: [-0.26, 0.35, 0.1], half: [0.02, 0.2, 0.1]}
+    regions:
+      - {where: "y > 0.42", mat: rust}
+  - {group: shelf, mat: frame, box: {c: [0.26, 0.35, 0.1], half: [0.02, 0.2, 0.1]}}
+  - {group: shelf, mat: frame, box: {c: [0.78, 0.35, 0.1], half: [0.02, 0.2, 0.1]}}
+  # spilled empties
+  - {group: spill, mat: tin, cone: {a: [-0.5, 0.12, 0.05], b: [-0.36, 0.06, 0.05], r1: 0.05, r2: 0.05}}
+  - {group: spill, mat: tin, cone: {a: [0.0, 0.3, 0.05], b: [0.0, 0.3, 0.14], r1: 0.05, r2: 0.05}}
+  - {group: spill, mat: card, box: {c: [0.52, 0.3, 0.06], half: [0.14, 0.11, 0.06]}, rot: [0, 0, 20]}

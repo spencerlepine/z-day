@@ -1,0 +1,46 @@
+# A kitchen sink counter (2x1): the counter run piece with a steel double sink set in the formica, a
+# gooseneck faucet, and a dirty pot left in one basin. Same cabinets, footprint and collider as
+# kitchen-counter-horizontal, so the two swap freely in a run.
+name: kitchen-counter-sink-horizontal
+description: A veneer kitchen counter with a steel double sink and faucet, a dirty pot in one basin.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  seam:    {ramp: house-veneer, bands: [0.8, 1.1, 1.4], priority: 2}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  top:     {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  basin:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  drain:   {ramp: trash-can-bag, bands: [0.9, 0.95, 0.99], priority: 3}
+  steel:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  pot:     {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: wood
+    box: {c: [0, 0.27, 0.24], half: [0.88, 0.24, 0.24]}
+    regions:
+      - {where: "(y < 0.06) & ((abs(x) < 0.015) | (abs(x - 0.44) < 0.012) | (abs(x + 0.44) < 0.012))", mat: seam}
+      - {where: "z < 0.05", mat: kick}
+  - group: top
+    mat: top
+    box: {c: [0, 0.28, 0.5], half: [0.92, 0.27, 0.025]}
+    regions:
+      - {where: "(abs(y - 0.26) < 0.17) & (((x > -0.5) & (x < -0.04)) | ((x > 0.04) & (x < 0.5)))", mat: basin}
+      - {where: "(abs(y - 0.26) < 0.11) & (((x > -0.42) & (x < -0.12)) | ((x > 0.12) & (x < 0.42)))", mat: drain}
+  - {group: top, mat: top, box: {c: [0, 0.53, 0.58], half: [0.92, 0.02, 0.06]}}
+  - {group: things, mat: steel, cone: {a: [0, 0.48, 0.52], b: [0, 0.46, 0.66], r1: 0.03, r2: 0.03}}
+  - {group: things, mat: steel, cone: {a: [0, 0.46, 0.66], b: [0, 0.34, 0.62], r1: 0.03, r2: 0.025}}
+  - {group: things, mat: pot, cone: {a: [0.27, 0.25, 0.5], b: [0.27, 0.25, 0.58], r1: 0.13, r2: 0.13}}
+  - {group: base, mat: steel, box: {c: [-0.22, 0.02, 0.33], half: [0.015, 0.02, 0.05]}}
+  - {group: base, mat: steel, box: {c: [0.22, 0.02, 0.33], half: [0.015, 0.02, 0.05]}}

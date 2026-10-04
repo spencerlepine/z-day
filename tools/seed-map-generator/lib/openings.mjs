@@ -1,6 +1,6 @@
 // Openings: how a forest chunk is left — corridors through the border, their exits and trails.
 
-import { Material } from './tiles.mjs';
+import { Material, PERIMETER_MARK } from './tiles.mjs';
 import { Flora, ObjectRole, Side, SIDE_AXES, TreeSize } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { BORDER_LATTICE, CELL_PX, OBJECTS_BY_ROLE } from './biome-objects.mjs';
@@ -195,6 +195,7 @@ export function placeForestOpenings(biome, roomConfig, layers, occupancy, interi
   const { width, height } = roomConfig;
   const { flank } = CONFIG.border.forest.opening.trigger;
   const occupancyBefore = occupancy.slice();
+  const structuresBefore = layers.structureLayer.slice();
   const rectPx = (r) => ({ x0: r.x * CELL_PX, y0: r.y * CELL_PX, x1: (r.x + r.w) * CELL_PX, y1: (r.y + r.h) * CELL_PX });
   const skip = links.map(() => 0);
   const guard = sealedLater.map((i) => rectPx({ x: i % width, y: Math.floor(i / width), w: 1, h: 1 }));
@@ -204,6 +205,28 @@ export function placeForestOpenings(biome, roomConfig, layers, occupancy, interi
     layers.objectLayer.fill(0);
     for (let i = 0; i < occupancy.length; i++) occupancy[i] = occupancyBefore[i];
     const keepOut = new Set(openings.flatMap((o) => [...o.cells].filter((i) => !o.beside.has(i))));
+    // A `wall` run's ring cells (`borderRuns`) give way to water and, within the dressing's reach, to every
+    // corridor and its trail — trees flank an opening — and a cell the cut leaves alone goes too.
+    for (let i = 0; i < structuresBefore.length; i++) layers.structureLayer[i] = structuresBefore[i];
+    const { reach } = CONFIG.border.forest.opening.dressing;
+    const cut = new Set([...openings.flatMap((o) => [...o.cells, ...o.trail.flat().map((c) => idx(c.x, c.y, width))]), ...sealedLater]);
+    const near = (x, y, r, test) => {
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (inBounds(x + dx, y + dy, width, height) && test(idx(x + dx, y + dy, width))) return true;
+      return false;
+    };
+    const unwall = (i) => { layers.structureLayer[i] = 0; occupancy[i] = false; };
+    for (let i = 0; i < width * height; i++) {
+      if (layers.structureLayer[i] !== PERIMETER_MARK) continue;
+      const x = i % width;
+      const y = (i - x) / width;
+      if (near(x, y, reach, (j) => cut.has(j)) || near(x, y, 1, (j) => biomeGround[j] === Material.WATER)) unwall(i);
+    }
+    for (let i = 0; i < width * height; i++) {
+      const x = i % width;
+      const y = (i - x) / width;
+      if (layers.structureLayer[i] === PERIMETER_MARK && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inBounds(x + dx, y + dy, width, height)
+        && layers.structureLayer[idx(x + dx, y + dy, width)] === PERIMETER_MARK)) unwall(i);
+    }
     for (const i of keepOut) occupancy[i] = true;
     for (const o of openings) {
       for (const c of o.trail.flat()) occupancy[idx(c.x, c.y, width)] = true;

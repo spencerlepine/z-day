@@ -1,0 +1,41 @@
+# The house dresser (2x1): a wide oak-veneer chest of drawers against the wall, two columns of three
+# drawers with steel pulls, a doily and a framed photo on top. Collides on its footprint. The wood
+# cabinet of the house set; base for dresser-ransacked-horizontal.
+name: dresser-horizontal
+description: A wide veneer chest of six drawers, a framed photo on top.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 5]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: house-veneer, bands: [0.8, 1.1, 1.4], priority: 2}
+  pull:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  frame:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+  photo:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.22, 0.32], half: [0.74, 0.2, 0.31], radius: 0.015}
+    regions:
+      - {where: "(y < 0.04) & ((abs(z - 0.22) < 0.012) | (abs(z - 0.42) < 0.012) | (abs(x) < 0.012) | (z < 0.04))", mat: seam}
+  - {group: body, mat: pull, box: {c: [-0.37, 0.0, 0.13], half: [0.07, 0.02, 0.015]}}
+  - {group: body, mat: pull, box: {c: [0.37, 0.0, 0.13], half: [0.07, 0.02, 0.015]}}
+  - {group: body, mat: pull, box: {c: [-0.37, 0.0, 0.33], half: [0.07, 0.02, 0.015]}}
+  - {group: body, mat: pull, box: {c: [0.37, 0.0, 0.33], half: [0.07, 0.02, 0.015]}}
+  - {group: body, mat: pull, box: {c: [-0.37, 0.0, 0.52], half: [0.07, 0.02, 0.015]}}
+  - {group: body, mat: pull, box: {c: [0.37, 0.0, 0.52], half: [0.07, 0.02, 0.015]}}
+  - group: top
+    mat: frame
+    rot: [-15, 0, 0]
+    box: {c: [0.4, 0.32, 0.69], half: [0.1, 0.015, 0.07]}
+    regions:
+      - {where: "(y < 0.3) & (abs(x - 0.4) < 0.065) & (abs(z - 0.69) < 0.05)", mat: photo}

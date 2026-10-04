@@ -13,7 +13,7 @@ import { CARDINAL_OFFSETS, createLayer, idx, inBounds, isPlayable } from './grid
 import {
   borderKindOf, computeInterior, generateBaseAndPerimeter, resolveWallGids,
 } from './perimeter.mjs';
-import { borderZones, capCanopy } from './forest-border.mjs';
+import { borderRuns, borderZones, capCanopy } from './forest-border.mjs';
 import { dressOpenings, placeForestOpenings, planBorderGround, planTrail } from './openings.mjs';
 import { createGroundPlan } from './ground-plan.mjs';
 import { generateGroundOverlay } from './ground-overlay.mjs';
@@ -24,7 +24,7 @@ import {
   doorwayRingCells, markUnreachableOccupied, placeBuildings, placeConnectionDoor,
   placeFenceEnclosure, placeMountedWeapons, placeWallCompounds, skinWalls, squareDoorwayFlanks,
 } from './structures.mjs';
-import { attachBuildingInteriors, placeBunker } from './interiors.mjs';
+import { attachBuildingInteriors, bunkersFor, placeBunker } from './interiors.mjs';
 import { placeChunkContainers } from './containers.mjs';
 import { placeChunkProps } from './props.mjs';
 import { allowRiverInBand, layRiver, riverCourse, riverGuard, sealRiver } from './river.mjs';
@@ -84,8 +84,12 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // first one's opening as a gap and disqualify the cells beside it. A forest chunk instead clears the
   // ring: its edge is drawn by trees, outside it.
   const doorArc = border === BorderKind.WALL ? doorwayRingCells(structureLayer, interior, width, height) : [];
+  // Bar its `wall` runs (`borderRuns`), whose ring cells stay to be drawn as wall.
   if (border === BorderKind.FOREST) {
-    for (let i = 0; i < width * height; i++) if (structureLayer[i] === PERIMETER_MARK) structureLayer[i] = 0;
+    const runAt = borderRuns(roomConfig);
+    for (let i = 0; i < width * height; i++) {
+      if (structureLayer[i] === PERIMETER_MARK && !runAt(i % width, Math.floor(i / width))?.spec.wall) structureLayer[i] = 0;
+    }
   }
 
   // 2. The world biome's ground, where it falls in this chunk's footprint: lakes and rivers anywhere,
@@ -158,7 +162,7 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
     // After the trails, so their floors are planned before the dressing's ground keeps patches off.
     const dressing = dressOpenings(roomConfig, placed.openings, { baseLayer, objectLayer }, occupancy, zones, biomeGround, plan);
     for (const sheet of dressing.sheets) forestBorder.sheets.add(sheet);
-    console.log(`  ${mapId}: forest border — ${forestBorder.seal} clusters + ${forestBorder.deep} deep-fill trees + ${forestBorder.placed.length - forestBorder.seal - forestBorder.deep - forestBorder.capPieces} edge trees and bushes `
+    console.log(`  ${mapId}: forest border — ${forestBorder.runs} run pieces + ${forestBorder.seal} clusters + ${forestBorder.deep} deep-fill trees + ${forestBorder.placed.length - forestBorder.runs - forestBorder.seal - forestBorder.deep - forestBorder.capPieces} edge trees and bushes `
       + `+ ${forestBorder.caps} caps (${forestBorder.capPieces} logs and rocks), `
       + `shut against a ${CONFIG.border.forest.player.w}x${CONFIG.border.forest.player.h} box with ${placed.openings.length} opening(s): `
       + placed.openings.map((o, k) => `${o.side} toward ${o.destId} (${o.degrees}° off, ${trailPlans[k].cells.length}-cell ${trailPlans[k].material} trail)`).join(', ')
@@ -355,8 +359,8 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
     }
   }
 
-  if (border === BorderKind.WALL) {
-    // 13. Perimeter wall art. Last of the structure passes: the piece each ring cell
+  if (border === BorderKind.WALL || structureLayer.includes(PERIMETER_MARK)) {
+    // 13. Perimeter wall art (a forest border's `wall` runs too). Last of the structure passes: the piece each ring cell
     // needs depends on the final shape, after doors are punched and gaps sealed.
     const unresolvedWalls = resolveWallGids(structureLayer, interior, width, height);
     if (unresolvedWalls > 0) {
@@ -413,10 +417,11 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // or a river wedges permanently, and its hitbox is the largest in the game.
   const boss = placeBoss(mapId, roomIdx, spawnX, spawnY, isValidSpawn);
 
-  // The authored bunker, if CONFIG.bunkers names one — placed like the boss, and before the keep-clear
-  // list is built so everything after keeps off its hatch and the tile a player climbs out onto.
-  const bunker = placeBunker(mapId, roomIdx, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, interiorSpecs.length);
-  if (bunker) {
+  // The authored bunkers, if CONFIG.bunkers names any — placed like the boss, and before the keep-clear
+  // list is built so everything after keeps off their hatches and the tiles a player climbs out onto.
+  for (const cfg of bunkersFor(roomIdx)) {
+    const bunker = placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, interiorSpecs.length);
+    if (!bunker) continue;
     interactables.push(bunker.entrance);
     interiorSpecs.push(bunker.spec);
   }
@@ -538,7 +543,7 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
       // The biome object sheets this chunk actually placed from — a chunk loads only what it lists.
       ...CONFIG.biome.objects.sheets.filter((sheet) => [biomeObjects, forestBorder, groveTrees, riverPlugs].some((placed) => placed?.sheets.has(sheet))),
       // And the prop sheets it placed from (`CONFIG.props`).
-      ...CONFIG.props.sheets.filter((sheet) => props.sheets.has(sheet)),
+      ...CONFIG.props.sheets.filter((sheet) => props.sheets.has(sheet) || forestBorder?.sheets.has(sheet)),
       // And the ledges, where it has a plateau.
       ...plateaus.sheets,
       // And the sunken water's banks, where a pond sank.

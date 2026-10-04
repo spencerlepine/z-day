@@ -1,5 +1,5 @@
 # Roofs to draw
-Status: [TODO] | [IN-PROGRESS] | [PENDING-APPROVAL] | [DONE]
+Status: [TODO] | [IN-PROGRESS] | [PENDING-APPROVAL] | [DONE] | [DEFERRED]
 
 Tool: `tools/outdoor-building-generator` (README "Roofs", "Overlays"). New demo models go in
 `models/roofs2/` (shapes) and `models/roof-accessories/` (accessories). Every existing model must stay
@@ -52,13 +52,20 @@ On a flat roof they stand on the deck; on a pitched roof they start on the slope
   gables meet in a valley (L / T houses, house + garage). Also hip-into-gable
 - [DONE] `dormer`: small gable box on a south slope (ridge x) with a window, `x y w h pitch window`. 2-storey houses, church
 
-## Chunk 7: church
-- [TODO] steeple: tower block (`h: 3`) + `spire` roof (pyramid, `pitch` steep) or `belfry` (louvred openings). Church `h2` + steeple `h3`
+## Chunk 7: church (approved unsupervised: user asked to run 7-9 without check-ins)
+- [DONE] `spire` roof type: pyramid on a tower block, `sides: 4|8`, `height` px, `cut` px = a snapped-off hollow stub;
+  spire solids are `smooth` (no inner lines down steep faces). Demo `roofs2/church` (4x6: `h2` nave, steep gable,
+  `h3` front tower + spire), `roofs2/ruined-steeple` (2x2 tower, octagonal stub)
+- [DONE] window state `louvred` (belfry openings)
 
 ## Chunk 8: canopy
-- [TODO] `canopy` block kind: flat slab on posts, thick fascia band (sign colour), open underneath, cast shadow on the ground.
-  Gas station canopy, motel drive-through, bus shelter. (Post-only collider = sheet metadata, follow-up)
+- [DONE] `kind: canopy` block: flat slab on posts (`thick`, `post`, `inset`, `posts_x`, `top`/`fascia`/`stripe` mats),
+  open underneath with its shadow on the ground, roof features stand on it. Demos `canopies/gas-canopy` (6x4),
+  `canopies/gas-station` (kiosk + canopy), `canopies/carport` (rusted tin, 6 posts)
+- [DEFERRED] posts-only collider for canopies (sheet metadata; the block rect still collides)
 
 ## Chunk 9: ruins
-- [TODO] `ruin_edge`: concrete roof/upper wall broken off in ragged steps on one corner/side, rebar rods sticking up,
-  rubble on the deck; `concrete` wall material. Dead Zone concrete buildings
+- [DONE] `ruin_edge`: corner (`ne nw se sw`) or side break stepping down storeys (`levels`), slab ledges with holes,
+  dark inside, ragged bites, rebar, rubble; `concrete` wall material (formwork). Demos `ruins/shelled-block`,
+  `ruins/broken-front`, `ruins/corner-west`
+- [DEFERRED] slab ledges on pitched-roof ruins; the flat "just foundations" ruin (`h1`, walkable inside) is a model task

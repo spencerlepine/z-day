@@ -1,0 +1,30 @@
+# A smashed CRT (1x1), for the ransacked skin: the TV off its stand, lying on the floor on its side
+# with the screen kicked in, glass shards round it. Collides on its footprint.
+name: crt-tv-smashed
+description: A boxy CRT television lying on the floor with its screen smashed in.
+cells: [1, 1]
+foot: [8, 14]
+box: [11, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  case:   {ramp: house-plastic, bands: [-0.3, 0.15, 0.6]}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  glass:  {ramp: house-screen, bands: [-0.3, 0.3, 0.8], priority: 2}
+
+groups:
+  set: {k: 0.0}
+  shards: {k: 0.0, join: 0.0}
+
+parts:
+  - group: set
+    mat: case
+    rot: [0, 0, 12]
+    box: {c: [0, 0.24, 0.18], half: [0.3, 0.2, 0.18], radius: 0.04}
+    regions:
+      - {where: "(y < 0.1) & (abs(x) < 0.24) & (abs(z - 0.2) < 0.14)", mat: glass}
+      - {where: "(y < 0.1) & ((x + 0.03)**2 + (z - 0.22)**2 < 0.009)", mat: hole}
+  - {group: shards, mat: glass, box: {c: [-0.3, -0.04, 0.012], half: [0.05, 0.03, 0.012]}, rot: [0, 30, 0]}
+  - {group: shards, mat: glass, box: {c: [0.26, -0.06, 0.012], half: [0.04, 0.03, 0.012]}, rot: [0, -20, 0]}

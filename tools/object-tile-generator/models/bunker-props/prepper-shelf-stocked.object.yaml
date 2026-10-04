@@ -1,0 +1,59 @@
+# A veteran's prepper shelf (2x2), fully stocked: a grey steel shelving unit against the bunker wall,
+# olive ammo cans and water jugs on the bottom shelf, rows of tinned food on the middle one, a white
+# first-aid kit and kraft boxes on top. The pristine stash. Collides on its footprint (bottom row).
+name: prepper-shelf-stocked
+description: A steel prepper shelf packed with ammo cans, water jugs, tinned food and a first-aid kit.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  ammo:   {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6], priority: 2}
+  jug:    {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tin:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  label:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  kit:    {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  # frame: four corner posts and three shelves
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.1, 0.68], half: [0.03, 0.03, 0.68]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.1, 0.68], half: [0.03, 0.03, 0.68]}}
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.48, 0.68], half: [0.03, 0.03, 0.68]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.48, 0.68], half: [0.03, 0.03, 0.68]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 0.08], half: [0.9, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 0.56], half: [0.9, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 1.04], half: [0.9, 0.22, 0.02]}}
+  # bottom: three ammo cans, two water jugs
+  - {group: goods, mat: ammo, box: {c: [-0.62, 0.26, 0.21], half: [0.15, 0.12, 0.11], radius: 0.01}}
+  - {group: goods, mat: ammo, box: {c: [-0.26, 0.26, 0.21], half: [0.15, 0.12, 0.11], radius: 0.01}}
+  - {group: goods, mat: ammo, box: {c: [-0.44, 0.28, 0.41], half: [0.17, 0.12, 0.08], radius: 0.01}}
+  - {group: goods, mat: jug, box: {c: [0.3, 0.26, 0.25], half: [0.15, 0.13, 0.15], radius: 0.04}}
+  - {group: goods, mat: jug, box: {c: [0.66, 0.26, 0.25], half: [0.15, 0.13, 0.15], radius: 0.04}}
+  # middle: a run of tins, labelled
+  - group: goods
+    mat: tin
+    box: {c: [-0.45, 0.25, 0.7], half: [0.38, 0.1, 0.12], radius: 0.03}
+    regions:
+      - {where: "(z > 0.66) & (z < 0.75)", mat: label}
+  - group: goods
+    mat: tin
+    box: {c: [0.42, 0.25, 0.7], half: [0.38, 0.1, 0.12], radius: 0.03}
+    regions:
+      - {where: "(z > 0.66) & (z < 0.75)", mat: label}
+  # top: first-aid kit with a red cross, two kraft boxes
+  - group: goods
+    mat: kit
+    box: {c: [-0.5, 0.26, 1.17], half: [0.26, 0.12, 0.11], radius: 0.02}
+    regions:
+      - {where: "(abs(x + 0.5) < 0.04) | (abs(z - 1.17) < 0.035)", mat: label}
+  - {group: goods, mat: card, box: {c: [0.22, 0.27, 1.2], half: [0.2, 0.14, 0.14]}}
+  - {group: goods, mat: card, box: {c: [0.64, 0.27, 1.17], half: [0.18, 0.14, 0.11]}}

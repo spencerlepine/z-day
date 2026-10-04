@@ -31,7 +31,8 @@ MOCKUPS = OUTPUT / 'mockups'
 # wall materials hold 50001-54xxx; interior materials start at 60001.
 FIRSTGIDS = {'drywall': 60001, 'wood-panel': 61001, 'cinderblock': 62001, 'concrete': 63001,
              'wallpaper': 64001, 'clinical': 65001, 'sewer-brick': 66001, 'steel': 67001, 'stone': 68001,
-             'cage': 69001, 'glass': 70001}
+             'cage': 69001, 'glass': 70001, 'wallpaper-floral': 71001, 'wallpaper-trellis': 72001,
+             'drywall-painted': 73001}
 
 
 def decor_pieces(pieces):

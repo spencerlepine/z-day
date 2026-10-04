@@ -1,0 +1,15 @@
+# Cabins family (woods): the plain log cabin. Log walls, split-log side gable, fieldstone chimney.
+name: cabins-cabin
+description: Log cabin, 4x3, split-log gable roof, fieldstone chimney.
+footprint: [4, 3]
+heights: [1, 2]
+entry: enter
+seed: 101
+materials: {wall: logs, roof: roof_logs, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.55, overhang: 2}
+door: {x: 14, w: 9, h: 13}
+windows: {spacing: 22, state: {intact: 2, shuttered: 1}}
+features:
+  - {type: chimney, x: 50, y: 22, w: 6, d: 5, h: 10, mat: fieldstone}
+  - {type: moss_patch, x: 6, y: 30, w: 14, d: 8, conditions: [abandoned]}
+  - {type: roof_moss, conditions: [abandoned-1]}

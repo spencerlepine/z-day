@@ -238,10 +238,11 @@ function sideInsets(object) {
  *
  * Two clusters side by side seal only if the slot between their boxes — one's right inset plus the
  * other's left — is narrower than the player. The sheets' boxes are each four trunks' bounding box,
- * so their insets are 5-6 px and two 6s make a 12 px slot, exactly a player. So the columns
- * alternate: odd columns are TIGHT (both insets ≤ ⌊slot / 2⌋) and even ones WIDE (≤ the rest), and
- * any neighbouring pair sums to at most `player.w - 1`. Read from the boxes, so a re-cut sheet
- * changes who qualifies with no edit here; a region whose families leave a pool empty throws.
+ * so their insets are 5-6 px and two 6s make a 12 px slot. So the columns alternate: odd columns are
+ * TIGHT (both insets ≤ ⌊slot / 2⌋) and even ones WIDE (≤ the rest), and any neighbouring pair sums to
+ * at most `player.w - 1` — which against the game's 14 px-wide player every cluster meets. Read from
+ * the boxes, so a re-cut sheet changes who qualifies with no edit here; a region whose families leave a
+ * pool empty throws.
  */
 export const BORDER_LATTICE = Object.fromEntries(Object.entries(CONFIG.border.forest.regions).map(([region, spec], n) => {
   const { player, columnWidth } = CONFIG.border.forest;

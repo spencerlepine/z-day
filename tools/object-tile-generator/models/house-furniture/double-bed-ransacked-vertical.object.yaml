@@ -1,0 +1,39 @@
+# The double bed ransacked (2x2): same frame and headboard as double-bed-vertical, the mattress
+# dragged askew and slashed (stained ticking showing), the quilt balled up at the foot, one pillow
+# gone. Same footprint and collider.
+name: double-bed-ransacked-vertical
+description: A double bed tossed over, the stained mattress dragged askew and slashed, the quilt balled up.
+cells: [2, 2]
+foot: [16, 30]
+box: [24, 17]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  slat:    {ramp: house-veneer, bands: [-0.6, -0.3, 0.1]}
+  ticking: {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6]}
+  stain:   {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 3}
+  quilt:   {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 2}
+  pillow:  {ramp: sign-trailhead-paper, bands: [-0.5, 0.0, 0.45], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+  top: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: frame, mat: slat, box: {c: [0, 0.95, 0.1], half: [0.7, 0.92, 0.09]}}
+  - {group: frame, mat: wood, box: {c: [0, 1.85, 0.34], half: [0.72, 0.05, 0.3], radius: 0.03}}
+  - {group: frame, mat: wood, box: {c: [0, 0.04, 0.15], half: [0.72, 0.04, 0.14], radius: 0.02}}
+  - group: bedding
+    mat: ticking
+    rot: [0, 9, 0]
+    box: {c: [0.04, 0.98, 0.23], half: [0.6, 0.8, 0.05], radius: 0.04}
+    regions:
+      - {where: "((x - 0.15)**2 / 0.06 + (y - 1.1)**2 / 0.03) < 1", mat: stain}
+      - {where: "(abs(x + 0.2 - 0.25 * (y - 0.6)) < 0.025) & (abs(y - 0.6) < 0.3) & (z > 0.25)", mat: stain}
+  - {group: top, mat: quilt, ellipsoid: {c: [-0.2, 0.3, 0.34], r: [0.4, 0.22, 0.1]}, noise: {amp: 0.03, freq: 9}}
+  - {group: top, mat: quilt, ellipsoid: {c: [0.3, 0.24, 0.31], r: [0.28, 0.18, 0.08]}, noise: {amp: 0.03, freq: 9, seed: 3}}
+  - {group: top, mat: pillow, rot: [0, -20, 0], ellipsoid: {c: [0.3, 1.55, 0.31], r: [0.26, 0.15, 0.06]}}

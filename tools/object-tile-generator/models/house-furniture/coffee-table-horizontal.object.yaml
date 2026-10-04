@@ -1,0 +1,35 @@
+# The coffee table (2x1): a low oak-veneer table on four square legs, an ashtray and a slumped stack
+# of magazines on it. Collides on its footprint. Base geometry for coffee-table-overturned-horizontal.
+name: coffee-table-horizontal
+description: A low veneer coffee table with an ashtray and a stack of old magazines on it.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 6]
+shadow: {rx: 12, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  leg:    {ramp: house-veneer, bands: [-0.6, -0.2, 0.2]}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 2}
+  cover:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glass:  {ramp: house-screen, bands: [-0.3, 0.3, 0.8], priority: 2}
+
+groups:
+  table: {k: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: table, mat: top, box: {c: [0, 0.3, 0.26], half: [0.72, 0.28, 0.03], radius: 0.01}}
+  - {group: table, mat: leg, box: {c: [-0.64, 0.08, 0.12], half: [0.035, 0.035, 0.12]}}
+  - {group: table, mat: leg, box: {c: [0.64, 0.08, 0.12], half: [0.035, 0.035, 0.12]}}
+  - {group: table, mat: leg, box: {c: [-0.64, 0.52, 0.12], half: [0.035, 0.035, 0.12]}}
+  - {group: table, mat: leg, box: {c: [0.64, 0.52, 0.12], half: [0.035, 0.035, 0.12]}}
+  - group: things
+    mat: paper
+    rot: [0, 12, 0]
+    box: {c: [-0.3, 0.3, 0.31], half: [0.2, 0.15, 0.025], radius: 0.005}
+    regions:
+      - {where: "z > 0.325", mat: cover}
+  - {group: things, mat: glass, cone: {a: [0.35, 0.32, 0.29], b: [0.35, 0.32, 0.32], r1: 0.08, r2: 0.09}}

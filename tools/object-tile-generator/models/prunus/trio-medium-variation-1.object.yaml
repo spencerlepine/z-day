@@ -4,6 +4,7 @@ name: prunus-tree-trio-medium-variation-1
 description: "Three prunus on a 2x2 footprint, the front-right slot open. One collider around all the feet."
 cells: [2, 4]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.24, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: cluster-medium-variation-1.object.yaml, instance: 0, foot: [8, 44], seed: 444, stretch: [1.0, 1.0, 1.04]}

@@ -45,7 +45,8 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   set can be regenerated flat later without touching art code.
 - **Decor is baked variants, not openings** (`decor.py`). Fake windows (boarded / curtained / dark),
   posters, vents, grime streaks, riser pipes with a valve, hairline cracks, and the lore set — wall
-  calendar, blood symbol, pinned area map — are drawn over a COPY of a face-bearing piece, on face
+  calendar, blood symbol, pinned area map, and the veteran bunkers' checklist / tally marks / last
+  words / bare outline / empty brackets — are drawn over a COPY of a face-bearing piece, on face
   pixels only, so the variant keeps its base piece's silhouette, collider and connecting edges and
   drops into any run the base can. 1-high walls use `wall_run_north_*`; tall walls use
   `mass_face_start_*` (streaks), `face_fill_*` (windows, posters, lore, pipes, cracks) and
@@ -58,7 +59,8 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   cage reads right in whatever room it stands.
 - **Gids are append-only.** Each material owns 1000 gids (`FIRSTGIDS`): drywall 60001,
   wood-panel 61001, cinderblock 62001, concrete 63001, wallpaper 64001, clinical 65001,
-  sewer-brick 66001, steel 67001, stone 68001, cage 69001, glass 70001 (50001-54xxx are the
+  sewer-brick 66001, steel 67001, stone 68001, cage 69001, glass 70001, wallpaper-floral 71001, wallpaper-trellis 72001,
+  drywall-painted 73001 (50001-54xxx are the
   outdoor wall materials).
   A new material takes the next free thousand. Piece k of a material is `firstgid + k`, with k the
   template gid minus 4201 — same layout, names, and colliders as the template.
@@ -87,7 +89,11 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
 `CONFIG.interiorMaterials.byRegion[region]`, and nested back rooms inherit it. Decor:
 `CONFIG.interiorMaterials.decor` (chance per plain north-run cell, weights per kind, `byMaterial`
 multipliers — bunkers grow pipes, stone grows cracks and blood), with `windowless` materials never
-rolling a fake window and `noDecor` (cage, glass) never rolling any. A new material here needs only
+rolling a fake window and `noDecor` (cage, glass) never rolling any. **The house wall set** — drywall,
+drywall-painted, wallpaper, wallpaper-floral, wallpaper-trellis, wood-panel, clinical, plus the
+`photo_frame` / `photo_frame_crooked` / `light_switch` / `outlet` / `door_trim` decor — is drawn per
+zone by `CONFIG.houseInteriors` (`HOUSE_WALL_SET`, lib/houses.mjs), `door_trim` on every band end
+beside a doorway. A new material here needs only
 a sheet shipped with `--ship` and a weight in one of those tables.
 
 **Mixed-material rooms.** `rollPartitionMaterials` can build a room's interior partitions — each

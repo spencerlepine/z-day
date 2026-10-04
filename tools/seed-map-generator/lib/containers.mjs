@@ -395,8 +395,9 @@ export function placeChunkContainers({ mapId, roomIdx, width, height, interior, 
  * partition (`isWall`; a free-standing column is not a wall), off the doors' approaches, the threshold,
  * the `passages` (the pier gaps and the side room's doorway, as cells) and the spawn. Runs once the
  * layout and the spawn are fixed; appends to `interactables` and returns the count per site.
+ * `siteScale` / `siteTypes` as for a chunk (an authored room's `containers` / `containerTypes`).
  */
-export function placeRoomContainers({ mapId, width, height, baseLayer, structureLayer, interactables, spawn, passages, isWall }) {
+export function placeRoomContainers({ mapId, width, height, baseLayer, structureLayer, interactables, spawn, passages, isWall, siteScale, siteTypes }) {
   const n = width * height;
   const blocker = new Uint8Array(n);
   for (const it of interactables) if (it.type !== CONFIG.interiors.doorwayType) blocker[idx(it.x, it.y, width)] = 1;
@@ -410,7 +411,7 @@ export function placeRoomContainers({ mapId, width, height, baseLayer, structure
   markAround(keepOut, width, height, spawn.x, spawn.y, 1);
 
   const roll = createRng(rngSeed ^ hashString(mapId) ^ CONFIG.containers.seedSalt);
-  const { fill, counts } = createPlacer({ mapId, width, height, walk, canHold: (i) => reach[i] === 1, keepOut, roll, interactables, occupancy: null });
+  const { fill, counts } = createPlacer({ mapId, width, height, walk, canHold: (i) => reach[i] === 1, keepOut, roll, interactables, occupancy: null, siteScale, siteTypes });
 
   const floor = [];
   for (let i = 0; i < n; i++) if (walk[i]) floor.push(i);

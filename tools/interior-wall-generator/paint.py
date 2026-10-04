@@ -37,6 +37,24 @@ def face_colour(mat, cell, x, y, shadows):
         # Vertical wallpaper stripes: 2px of print every 4px.
         if x % 4 in (1, 2):
             base = face['stripe'] if tone == 0 else shade(face['stripe'], 0.9)
+    elif kind == 'floral':
+        # A half-drop sprig print: a bud with a leaf off it every 8px, alternate rows shifted 4px.
+        for cx, cy in ((3, 3), (7, 7)):
+            dx, dy = (x - cx) % 8, (d - cy) % 8
+            if (dx, dy) == (0, 0):
+                base = face['flower']
+            elif (dx, dy) in ((1, 0), (0, 7)):
+                base = shade(face['flower'], 0.88)
+            elif (dx, dy) == (7, 1):
+                base = face['leaf']
+        if tone != 0 and base in (face['flower'], face['leaf']):
+            base = shade(base, 0.9)
+    elif kind == 'trellis':
+        # A diamond lattice every 8px, a dot in each diamond's heart.
+        if (x + d) % 8 == 0 or (x - d) % 8 == 0:
+            base = face['lattice'] if tone == 0 else shade(face['lattice'], 0.9)
+        elif x % 8 == 4 and d % 8 == 0:
+            base = face['dot']
     elif kind == 'bars':
         # A cage: 1px bars every 3px with a crossbar every 8 rows, over the shadowed space beyond.
         # The 'beyond' is a fixed dim tone rather than any floor, so a cage reads right whatever room

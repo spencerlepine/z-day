@@ -1,0 +1,36 @@
+# The house couch (3x1): a three-seat 90s sofa in faded rust-brown corduroy, its back against the
+# north wall, three sagging seat cushions, rolled arms, a stain on the middle cushion. Collides on
+# its footprint. Base geometry for couch-overturned-horizontal.
+name: couch-horizontal
+description: A three-seat sofa in faded rust-brown corduroy, three sagging cushions, one stained.
+cells: [3, 1]
+foot: [24, 15]
+box: [40, 5]
+shadow: {rx: 20, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  fabric:  {ramp: house-upholstery, bands: [-0.1, 0.4, 0.9]}
+  cushion: {ramp: house-upholstery, bands: [-0.6, -0.2, 0.3], priority: 2}
+  stain:   {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 3}
+  leg:     {ramp: house-veneer, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  frame: {k: 0.02}
+  cushions: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: fabric, box: {c: [0, 0.25, 0.13], half: [1.18, 0.23, 0.09], radius: 0.03}}
+  - {group: frame, mat: fabric, box: {c: [0, 0.44, 0.3], half: [1.12, 0.07, 0.2], radius: 0.05}}
+  - {group: frame, mat: fabric, box: {c: [-1.2, 0.25, 0.27], half: [0.09, 0.25, 0.12], radius: 0.04}}
+  - {group: frame, mat: fabric, box: {c: [1.2, 0.25, 0.27], half: [0.09, 0.25, 0.12], radius: 0.04}}
+  - {group: frame, mat: leg, box: {c: [-1.15, 0.06, 0.02], half: [0.04, 0.03, 0.02]}}
+  - {group: frame, mat: leg, box: {c: [1.15, 0.06, 0.02], half: [0.04, 0.03, 0.02]}}
+  - {group: cushions, mat: cushion, box: {c: [-0.74, 0.2, 0.25], half: [0.34, 0.2, 0.05], radius: 0.035}}
+  - group: cushions
+    mat: cushion
+    box: {c: [0, 0.2, 0.245], half: [0.34, 0.2, 0.05], radius: 0.035}
+    regions:
+      - {where: "((x - 0.08)**2 / 0.03 + (y - 0.2)**2 / 0.01) < 1", mat: stain}
+  - {group: cushions, mat: cushion, box: {c: [0.74, 0.2, 0.24], half: [0.34, 0.2, 0.05], radius: 0.035}}

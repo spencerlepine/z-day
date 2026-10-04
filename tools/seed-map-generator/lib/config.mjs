@@ -35,6 +35,18 @@ const INDUSTRIAL_WALLS = { materials: { concrete: 1 }, damage: 'heavy', overgrow
 const SCIENTIST_MARK = [{ decor: 'blood_symbol', on: ['partition', 'mass', 'north'] }];
 /** The industrial chunks' building interiors (`rooms[].interiorWalls`, see `CONFIG.interiorMaterials`). */
 const INDUSTRIAL_INTERIORS = { concrete: 0.45, cinderblock: 0.4, steel: 0.15 };
+/**
+ * THE shared house wall set (tools/interior-wall-generator): the wall materials per house zone, as
+ * weights — 90s wallpapers and painted drywall in the living spaces, plain drywall and tile in the
+ * kitchen and bathroom. Reused by every house-like interior (`CONFIG.houseInteriors.walls`).
+ */
+const HOUSE_WALL_SET = {
+  living: { wallpaper: 0.3, 'wallpaper-floral': 0.3, 'wallpaper-trellis': 0.15, 'drywall-painted': 0.15, 'wood-panel': 0.1 },
+  bedroom: { 'wallpaper-floral': 0.35, wallpaper: 0.25, 'wallpaper-trellis': 0.2, 'drywall-painted': 0.2 },
+  kitchen: { drywall: 0.4, 'drywall-painted': 0.35, 'wallpaper-trellis': 0.25 },
+  bathroom: { clinical: 0.6, 'drywall-painted': 0.4 },
+  hall: { drywall: 0.5, 'drywall-painted': 0.3, wallpaper: 0.2 },
+};
 /** Burnt ground where the army shelled its checkpoints (`rooms[].patches`): the chunks with the military props. */
 const SHELLED_PATCHES = [{ material: Material.ASH, frequency: 0.08, threshold: 0.36, noiseOffset: 2500 }];
 /** The army's ammo and supply crate stacks, left where it held the shelled chunks (`rooms[].containerTypes`). */
@@ -114,7 +126,7 @@ export const CONFIG = {
   //  - `trail`: a trail from every opening to a clearing at the chunk's middle, or null.
   areaTypes: {
     [AreaType.FOREST]: {
-      border: { kind: null, species: null },
+      border: { kind: null, species: null, runs: { length: { min: 4, max: 12 }, weights: { trees: 6, boulders: 2, deadwood: 1 } } },
       ground: {
         desert: false,
         floor: InteriorFloor.FOREST_FLOOR,
@@ -144,7 +156,7 @@ export const CONFIG = {
       trail: null,
     },
     [AreaType.FIELD]: {
-      border: { kind: null, species: null },
+      border: { kind: null, species: null, runs: { length: { min: 5, max: 12 }, weights: { trees: 3, wall: 3, boulders: 1 } } },
       ground: {
         desert: false,
         floor: InteriorFloor.GRASS,
@@ -174,7 +186,7 @@ export const CONFIG = {
     },
     [AreaType.TOWN]: {
       // Oak and prunus round a town wherever it is, as if planted.
-      border: { kind: null, species: Region.DOWNTOWN },
+      border: { kind: null, species: Region.DOWNTOWN, runs: { length: { min: 4, max: 10 }, weights: { trees: 2, wall: 3, junk: 2, barriers: 2, containers: 1 } } },
       ground: {
         desert: false,
         floor: InteriorFloor.GRASS,
@@ -216,7 +228,7 @@ export const CONFIG = {
       trail: null,
     },
     [AreaType.RIVER]: {
-      border: { kind: null, species: null },
+      border: { kind: null, species: null, runs: { length: { min: 4, max: 10 }, weights: { trees: 4, deadwood: 2, boulders: 1, junk: 1 } } },
       ground: {
         desert: false,
         floor: InteriorFloor.BIOME,
@@ -249,7 +261,7 @@ export const CONFIG = {
       trail: null,
     },
     [AreaType.FOREST_PATH]: {
-      border: { kind: null, species: Region.FOREST },
+      border: { kind: null, species: Region.FOREST, runs: { length: { min: 4, max: 12 }, weights: { trees: 6, boulders: 2, deadwood: 1 } } },
       ground: {
         desert: false,
         floor: InteriorFloor.FOREST_FLOOR,
@@ -585,6 +597,21 @@ export const CONFIG = {
   // Walled compounds INSIDE a town (`wallCompounds`) are a separate thing and stay whatever this says.
   border: {
     default: BorderKind.FOREST,
+    // A FOREST border's perimeter is cut into RUNS by bearing round the ring — `areaTypes[*].border.runs`:
+    // `length` tiles of the ring each (a hashed span), each a `weights` roll of `trees` (the band alone) or
+    // one of these — so the edge the player walks along changes every few tiles and never reads as one line.
+    // A run of `pieces` (catalogue objects or `CONFIG.props` props whose names match) packs the band's first
+    // `depth` tiles (a hashed `min`–`max`, so it bumps in and out) before the trees fill the rest round it;
+    // `wall` keeps the ring's own cells there as a run of the `walls` autotile, in the chunk's wall material
+    // (`skinWalls`). Either way the trees stand behind and the leak test and its caps hold it shut.
+    runs: {
+      boulders: { pieces: /^(rock-(large|cluster-[23])|rock-mossy-(large|cluster-2)|log-horizontal)-/, depth: { min: 1, max: 2 } },
+      deadwood: { pieces: /^(swamp|oak|hemlock|fir)-tree-(medium|large)-dead|-stump-small$|^log-/, depth: { min: 1, max: 3 } },
+      junk: { pieces: /^(scrap-pile|tire-pile-[23]|trash-bag-pile|oil-drum-rusty-cluster)-/, depth: { min: 1, max: 2 } },
+      barriers: { pieces: /^(jersey-barrier|road-barricade)-(horizontal|vertical)/, depth: { min: 1, max: 1 } },
+      containers: { pieces: /^shipping-container-/, depth: { min: 2, max: 3 } },
+      wall: { wall: true },
+    },
     forest: {
       // Tiles of band outside the ring that a FOOTPRINT may stand in (1 = the ring's own cells).
       // Crowns may hang past it, or over the playable edge. About 5 already seals — a whole cluster in
@@ -619,22 +646,22 @@ export const CONFIG = {
       // The lattice stands only in the band's first `sizeByDepth.seal` tiles; past them, see below.
       columnWidth: 2,
       regions: {
-        // Fir's tight columns take only its trios and mixed clusters (the four-tree ones' boxes are 6 px
-        // in), and hemlock's 4-tall ones likewise — see "Forest borders" in the README.
+        // Against the 14 px-wide player every cluster qualifies for both column kinds; the clusters' boxes are
+        // padded so the crown gaps shut to its 10 px height — see "Forest borders" in the README.
         [Region.FOREST]: {
-          bands: [3, 4], shift: 0, families: { [Flora.FIR]: 2, [Flora.HEMLOCK]: 1 },
+          bands: [3, 4], shift: 2, families: { [Flora.FIR]: 2, [Flora.HEMLOCK]: 1 },
           edge: { [Flora.FIR]: 2, [Flora.HEMLOCK]: 2, [Flora.BUSH]: 1 },
         },
         [Region.DOWNTOWN]: {
-          bands: [3, 4], shift: 0, families: { [Flora.OAK]: 1, [Flora.PRUNUS]: 1 },
+          bands: [3, 4], shift: 2, families: { [Flora.OAK]: 1, [Flora.PRUNUS]: 1 },
           edge: { [Flora.OAK]: 2, [Flora.PRUNUS]: 2, [Flora.BUSH]: 1 },
         },
         [Region.SWAMP]: {
-          bands: [3, 4], shift: 0, families: { [Flora.HEMLOCK]: 1, [Flora.OAK]: 1 },
+          bands: [3, 4], shift: 2, families: { [Flora.HEMLOCK]: 1, [Flora.OAK]: 1 },
           edge: { [Flora.HEMLOCK]: 1, [Flora.OAK]: 1, [Flora.BUSH]: 2 },
         },
       },
-      edgeChance: 0.7,
+      edgeChance: 0.9,
       // Trees grow bigger the deeper into the forest they stand (`lib/forest-depth.mjs`). A foot's depth
       // is how many tiles in from the edge the player walks along it is: `distOut` in this band (1 = the
       // ring's cells), the distance from walkable ground in a grove. Sizes are weighted `near` at depth 1,
@@ -652,7 +679,7 @@ export const CONFIG = {
         // (verify's 5-tile opening width), and small trees cover fewer cells.
         near: { [TreeSize.SMALL]: 2, [TreeSize.MEDIUM]: 3, [TreeSize.LARGE]: 1 },
         far: { [TreeSize.SMALL]: 0, [TreeSize.MEDIUM]: 1, [TreeSize.LARGE]: 4 },
-        clusterShare: 0.65,
+        clusterShare: 0.85,
       },
       // Caps (`capBorderLeaks`). The lattice's rows are walls north–south — side by side, two clusters' boxes
       // leave ≤ 12 px, under the player's 14 — but the crown rows between two rows run east–west, and no
@@ -1922,6 +1949,194 @@ export const CONFIG = {
     partitionShare: 0.5,
   },
 
+  // House interiors — a single-story FLAT-suite (`lib/houses.mjs`): the building interiors of the
+  // chunks in `rooms` are a floorplan from `floorplans` (maybe mirrored east-west), with zones
+  // `living`, `kitchen`, `bedroom`, `bathroom` (and maybe `hall`) linked by gaps in the partitions,
+  // and a `skin` per house. `spec.house` carries the rolled plan (zone rects, `zoneGrid`, skin, wall
+  // materials) to the per-zone floor and furniture passes (`paintHouseFloors`, `placeHouseFurniture`).
+  //
+  // A floorplan is authored in tiles, ring included: `piers` are vertical walls hanging from the
+  // north band and rising from the south, `gap` the doorway rows between (g0 >= 3, g1 <= height - 3);
+  // `partitions` horizontal walls run `from` the west or east wall to column `to`, the rest of the row
+  // up to the next wall the doorway (never touching a pier: the sheet has no junction for it). `exitX`
+  // is the front door, on the north wall, never on or beside a pier.
+  houseInteriors: {
+    seedSalt: 0x4A05,
+    rooms: ['Residential South'],
+    mirrorChance: 0.5,
+    // abandoned = baseline; ransacked = stains, cracks, blood; boarded = boarded windows dominate.
+    skins: { abandoned: 0.45, ransacked: 0.35, boarded: 0.2 },
+    walls: HOUSE_WALL_SET,
+    // The zone floors, rugs and floor decals: a `floorSets` entry (lib/floors.mjs), keyed by `skin`.
+    floorSet: 'house',
+    // The zone furniture: a `furnitureSets` entry (lib/furniture.mjs), its swaps keyed by `skin`.
+    furnitureSet: 'house',
+    // Chance per plain north-run cell (perimeter or partition), then which decor. Houses keep their
+    // decor even under a lore pin: a family photo is not a clue that drowns one out.
+    decor: {
+      chance: 0.3,
+      kinds: {
+        window_curtain: 0.3, window_boarded: 0.15, window_dark: 0.1, photo_frame: 0.2, light_switch: 0.1,
+        outlet: 0.08, poster: 0.04, stain: 0.08, crack: 0.06, blood_symbol: 0.01,
+      },
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: { stain: 4, crack: 4, blood_symbol: 6, photo_frame: 0.6, window_dark: 2, window_curtain: 0.6 },
+      boarded: { window_boarded: 8, window_curtain: 0.1, window_dark: 0.2 },
+    },
+    // Weathered-twin chance per skin, walls and floor.
+    weathered: { abandoned: 0.2, ransacked: 0.35, boarded: 0.25 },
+    weatheredFloor: { abandoned: 0.1, ransacked: 0.2, boarded: 0.12 },
+    // Interior door frames: every cut end of a band (a doorway's jamb) takes `door_trim`.
+    doorTrim: true,
+    floorplans: [
+      // Bedroom over bathroom west of a hall pier, living room over kitchen east of it.
+      {
+        name: 'split', width: 14, height: 10, exitX: 10,
+        piers: [{ x: 6, gap: [3, 4] }],
+        partitions: [{ row: 5, from: 'west', to: 3 }, { row: 5, from: 'east', to: 9 }],
+        zones: {
+          bedroom: { x: 1, y: 1, w: 5, h: 4 }, bathroom: { x: 1, y: 5, w: 5, h: 4 },
+          living: { x: 7, y: 1, w: 6, h: 4 }, kitchen: { x: 7, y: 5, w: 6, h: 4 },
+        },
+      },
+      // The small one: the same bones in 12 x 9.
+      {
+        name: 'compact', width: 12, height: 9, exitX: 8,
+        piers: [{ x: 5, gap: [4, 5] }],
+        partitions: [{ row: 4, from: 'west', to: 2 }, { row: 4, from: 'east', to: 8 }],
+        zones: {
+          bedroom: { x: 1, y: 1, w: 4, h: 3 }, bathroom: { x: 1, y: 4, w: 4, h: 4 },
+          living: { x: 6, y: 1, w: 5, h: 3 }, kitchen: { x: 6, y: 4, w: 5, h: 4 },
+        },
+      },
+      // A hallway down the middle from the front door: bedroom + en-suite bath one side, living
+      // room + kitchen the other.
+      {
+        name: 'hall', width: 15, height: 10, exitX: 7,
+        piers: [{ x: 5, gap: [3, 4] }, { x: 9, gap: [3, 4] }],
+        partitions: [{ row: 5, from: 'west', to: 2 }, { row: 5, from: 'east', to: 12 }],
+        zones: {
+          hall: { x: 6, y: 1, w: 3, h: 8 },
+          bedroom: { x: 1, y: 1, w: 4, h: 4 }, bathroom: { x: 1, y: 5, w: 4, h: 4 },
+          living: { x: 10, y: 1, w: 4, h: 4 }, kitchen: { x: 10, y: 5, w: 4, h: 4 },
+        },
+      },
+    ],
+  },
+
+  // Indoor FURNITURE SETS (`placeZoneFurniture`, lib/furniture.mjs): named, so every interior whose
+  // layout names zones can share one — `house` is THE shared house furniture set (two-story house,
+  // farmhouse, motel, trailer reuse it), drawn from tools/object-tile-generator's `house-furniture`
+  // sheet. Per zone, `pieces` in placement order:
+  //   object    the sheet object, or weights of several
+  //   skins     per skin: the object (or weights) that replaces it — the ransacked skin's overturned set
+  //   chance    a number, or per skin with a `default`
+  //   at        `wall` | `open` | { beside: id } | { front: id, gap }, or a list tried in order
+  //   id        names a placed piece for a later one's `beside` / `front`
+  // Furniture is props, not containers: loot stays with the wall containers (`placeRoomContainers`).
+  furnitureSets: {
+    house: {
+      seedSalt: 0xF0E1,
+      sheet: 'house-furniture',
+      zones: {
+        living: [
+          {
+            id: 'couch', object: 'couch-horizontal', at: 'wall',
+            skins: { ransacked: { 'couch-overturned-horizontal': 0.6, 'couch-horizontal': 0.4 } },
+          },
+          {
+            object: 'coffee-table-horizontal', at: { front: 'couch', gap: 1 }, chance: 0.8,
+            skins: { ransacked: { 'coffee-table-overturned-horizontal': 0.6, 'coffee-table-horizontal': 0.4 } },
+          },
+          {
+            object: 'crt-tv-stand-horizontal', at: ['wall', 'open'],
+            skins: { ransacked: { 'crt-tv-stand-empty-horizontal': 0.7, 'crt-tv-stand-horizontal': 0.3 } },
+          },
+          { object: 'crt-tv-smashed', at: 'open', chance: { ransacked: 0.6, default: 0 } },
+        ],
+        bedroom: [
+          {
+            id: 'bed', object: 'double-bed-vertical', at: 'wall',
+            skins: { ransacked: 'double-bed-ransacked-vertical' },
+          },
+          { object: 'nightstand', at: { beside: 'bed' }, chance: 0.8 },
+          {
+            object: 'dresser-horizontal', at: 'wall',
+            skins: { ransacked: { 'dresser-ransacked-horizontal': 0.6, 'dresser-overturned-horizontal': 0.4 } },
+          },
+        ],
+        // One counter run along the wall: the pieces share a row and stand flush in scan order.
+        kitchen: [
+          {
+            object: { fridge: 0.75, 'fridge-open-broken': 0.25 }, at: 'wall',
+            skins: { ransacked: { 'fridge-open-broken': 0.6, 'fridge-overturned': 0.4 } },
+          },
+          { object: 'kitchen-counter-sink-horizontal', at: 'wall' },
+          { object: 'stove', at: 'wall' },
+          { object: 'kitchen-counter-horizontal', at: 'wall', chance: 0.7 },
+        ],
+        // Bathrooms are small: a tub most times, else room for the toilet and sink both.
+        bathroom: [
+          { object: 'bathtub-horizontal', at: 'wall', chance: 0.7 },
+          { object: 'toilet', at: 'wall' },
+          { object: 'bathroom-sink', at: 'wall' },
+        ],
+      },
+    },
+  },
+
+  // Indoor FLOOR SETS (`paintZoneFloors`, lib/floors.mjs): named, so every interior whose layout names
+  // zones can share one — `house` is THE shared house set (two-story house, farmhouse, motel, trailer
+  // reuse it). Sheets are tools/ground-tile-generator's indoor floors in tilesets.json. Tables keyed by
+  // skin fall back to `default`.
+  //   zones     zone -> floor sheet weights, rolled once per zone (`fallback` for an unnamed zone)
+  //   variants  per skin: centre-variant weights [plain, 1, 2, 3, 4] per floor cell (#4 is the stained one)
+  //   rugs      zone -> chance of one straight-edged rug, `sheets` weights, size range, centre variants
+  //   decals    per skin: chance per open floor cell, then `kinds` weights (the sheet's `decals` names),
+  //             times `byZone` multipliers
+  floorSets: {
+    house: {
+      seedSalt: 0xF1A0,
+      zones: {
+        living: { 'wood-plank': 0.55, 'carpet-beige': 0.45 },
+        bedroom: { 'carpet-beige': 0.6, 'wood-plank': 0.4 },
+        hall: { 'wood-plank': 0.8, 'carpet-beige': 0.2 },
+        kitchen: { linoleum: 1 },
+        bathroom: { 'bath-tile': 1 },
+      },
+      fallback: 'wood-plank',
+      variants: {
+        default: [0.5, 0.2, 0.12, 0.1, 0.08],
+        ransacked: [0.3, 0.14, 0.14, 0.2, 0.22],
+      },
+      rugs: {
+        zones: { living: 0.8, bedroom: 0.55, hall: 0.3 },
+        sheets: { 'rug-red': 0.5, 'rug-blue': 0.5 },
+        width: { min: 2, max: 4 },
+        height: { min: 2, max: 3 },
+        variants: {
+          default: [0.7, 0.08, 0.1, 0.04, 0.08],
+          ransacked: [0.35, 0.3, 0.15, 0.1, 0.1],
+        },
+      },
+      decals: {
+        sheet: 'floor-stains',
+        chance: { abandoned: 0.04, ransacked: 0.16, boarded: 0.06, default: 0.04 },
+        kinds: {
+          default: { water_stain: 3, water_stain_large: 1, plaster: 2, grime: 1, crumbs: 0.5 },
+          ransacked: {
+            paper: 3, glass: 2, grime: 2, boot_prints: 2, water_stain: 1.5, water_stain_large: 1,
+            blood: 1, crumbs: 1, plaster: 1.5, soot: 0.5,
+          },
+          boarded: { water_stain: 2, water_stain_large: 1.5, plaster: 3, grime: 1, boot_prints: 0.5 },
+        },
+        byZone: { kitchen: { crumbs: 4, grime: 1.5 }, bathroom: { grime: 2, water_stain: 2, glass: 1.5 } },
+      },
+    },
+  },
+
   // ───────────────────────────────────────────────────────────────────────────
   // BOSSES — authored placements, keyed by chunk index (0-based; chunk 0 is `001_overworld`).
   //
@@ -1958,6 +2173,8 @@ export const CONFIG = {
   // kind from tools/interior-wall-generator's `DECOR`, kept off the exit door's column and the two
   // beside it.
   //
+  // A chunk may list several (an array); each is placed in turn, keeping off the hatches before it.
+  //
   // Chunk 0's is the player's own, from the intro: the "Day 20" calendar on the wall.
   bunkerHatchType: 'bunker_hatch',
   bunkers: {
@@ -1975,6 +2192,59 @@ export const CONFIG = {
         { sheet: 'bunker-props', object: 'sleeping-bag-vertical', x: 7, y: 4 },
         { sheet: 'bunker-props', object: 'tool-rack-horizontal', x: 1, y: 7 },
       ],
+    },
+    // The hidden veteran bunkers (plot: a suburb full of veterans with hidden bunkers), from
+    // `bunkerTemplates`. Residential South (7) has two, Pinewood Trail (3) one.
+    3: [{ template: 'veteran-dead', name: 'Hidden Bunker', offsetX: 14, offsetY: -10 }],
+    7: [
+      { template: 'veteran-pristine', name: 'Hidden Bunker', offsetX: -16, offsetY: 12 },
+      { template: 'veteran-raided', name: 'Hidden Bunker', offsetX: 18, offsetY: 14 },
+    ],
+  },
+
+  // Reusable bunker rooms: a `bunkers` entry naming one with `template` takes its keys, its own on
+  // top. The veteran bunkers are the smallest an authored room may be (8 x 8 with its ring, a 1-high
+  // north wall, the exit slot at column 2), one per variant: a pristine prepper stash, a long-dead
+  // occupant, and one already emptied and raided. `containers` / `containerTypes` tune its room containers
+  // as an area type's `containers` and a room's `containerTypes` do (the loot tier).
+  bunkerTemplates: {
+    'veteran-pristine': {
+      material: 'concrete', width: 8, height: 8, northDepth: 0, exitType: 'bunker_ladder',
+      lore: [{ decor: 'checklist', x: 4 }, { decor: 'wall_map', x: 6 }],
+      // The jackpot: the gun wall and a stocked shelf along the north wall, a made cot, the radio.
+      furniture: [
+        { sheet: 'bunker-props', object: 'gun-wall', x: 3, y: 1 },
+        { sheet: 'bunker-props', object: 'prepper-shelf-stocked', x: 5, y: 1 },
+        { sheet: 'bunker-props', object: 'cot-vertical', x: 1, y: 4 },
+        { sheet: 'bunker-props', object: 'ham-radio-desk-horizontal', x: 5, y: 6 },
+      ],
+      // Loot tier: ammo and supply crate stacks crowd out the usual room containers.
+      containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.AMMO_CRATE_STACK]: 1.2, [ContainerType.SUPPLY_CRATE_STACK]: 1.2 } },
+    },
+    'veteran-dead': {
+      material: 'concrete', width: 8, height: 8, northDepth: 0, exitType: 'bunker_ladder',
+      lore: [{ decor: 'tally_marks', x: 4 }, { decor: 'last_words', x: 6 }],
+      // The occupant on his cot by the east wall, the radio under his last words, a shelf run dry.
+      furniture: [
+        { sheet: 'bunker-props', object: 'prepper-shelf-sparse', x: 3, y: 1 },
+        { sheet: 'bunker-props', object: 'ham-radio-desk-horizontal', x: 5, y: 1 },
+        { sheet: 'bunker-props', object: 'cot-skeleton-vertical', x: 6, y: 3 },
+      ],
+      containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.SUPPLY_CRATE_STACK]: 0.6 } },
+    },
+    'veteran-raided': {
+      material: 'concrete', width: 8, height: 8, northDepth: 0, exitType: 'bunker_ladder',
+      lore: [{ decor: 'bare_outline', x: 4 }, { decor: 'empty_brackets', x: 6 }],
+      // Picked clean: a stripped shelf, one pulled over, the cot slashed, its owner in the corner.
+      furniture: [
+        { sheet: 'bunker-props', object: 'prepper-shelf-empty', x: 3, y: 1 },
+        { sheet: 'bunker-props', object: 'skeleton-slumped', x: 6, y: 1 },
+        { sheet: 'bunker-props', object: 'cot-bare-vertical', x: 1, y: 4 },
+        { sheet: 'bunker-props', object: 'prepper-shelf-toppled-horizontal', x: 4, y: 5 },
+      ],
+      // Fewer containers, mostly picked-over cardboard.
+      containers: { [ContainerSite.INTERIOR_WALL]: 0.5 },
+      containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.CARDBOARD_BOX_PILE]: 2 } },
     },
   },
 

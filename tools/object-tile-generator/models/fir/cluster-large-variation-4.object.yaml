@@ -4,6 +4,7 @@ name: fir-tree-cluster-large-variation-4
 description: "Four firs of mixed sizes on a 2x2 footprint: one towering behind, a medium beside it, a medium and a young one in front. One collider around all the feet."
 cells: [2, 5]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: medium-variation-3.object.yaml, foot: [8, 61], seed: 196, stretch: [0.95, 0.95, 1.33], mirror: true}

@@ -1,0 +1,30 @@
+# The fridge overturned (1x1), for the ransacked skin: the house fridge pulled over onto its back,
+# door up, handles up, the freezer end to the west. Collides on its footprint.
+name: fridge-overturned
+description: The yellowed refrigerator pulled over onto its back, its door and handles facing up.
+cells: [1, 1]
+foot: [8, 14]
+box: [13, 7]
+shadow: {rx: 7, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  enamel:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  seam:    {ramp: house-enamel, bands: [0.9, 1.2, 1.5], priority: 2}
+  handle:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  grime:   {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: enamel
+    box: {c: [0, 0.4, 0.21], half: [0.4, 0.37, 0.2], radius: 0.035}
+    regions:
+      - {where: "(z > 0.38) & (abs(x + 0.12) < 0.012)", mat: seam}
+      - {where: "(z < 0.12) & (y < 0.1)", mat: grime}
+  - {group: bits, mat: handle, box: {c: [-0.22, 0.64, 0.42], half: [0.06, 0.025, 0.02]}}
+  - {group: bits, mat: handle, box: {c: [0.1, 0.64, 0.42], half: [0.09, 0.025, 0.02]}}

@@ -53,6 +53,12 @@ ramps:
   concrete:        [[48, 48, 46], [68, 68, 65], [90, 89, 84], [114, 112, 104], [136, 133, 123]]   # weathered poured concrete
   rebar:           [[36, 24, 20], [52, 34, 26], [70, 44, 32], [88, 58, 42], [104, 72, 54]]        # rusted reinforcing bar
   rust:            [[48, 30, 24], [70, 42, 30], [92, 56, 38], [112, 72, 50], [130, 90, 64]]      # rust run-off
+  tarp_blue:       [[30, 36, 42], [42, 51, 60], [56, 68, 78], [74, 87, 95], [94, 106, 110]]      # sun-faded blue poly tarp, grimed
+  plywood:         [[52, 45, 35], [76, 66, 51], [100, 88, 68], [124, 110, 86], [144, 129, 103]]  # rained-on exterior plywood sheets
+  fs_tan:          [[56, 50, 38], [80, 72, 54], [104, 94, 70], [128, 116, 88], [148, 135, 104]]   # Forest Service tan: faded khaki-painted board siding
+  fs_brown:        [[42, 29, 23], [62, 42, 32], [84, 57, 42], [104, 74, 56], [124, 93, 72]]       # Forest Service brown: chocolate-brown paint, sun-dulled
+  greenhouse_glass: [[42, 52, 52], [62, 76, 76], [86, 100, 98], [112, 126, 122], [138, 150, 144]]  # greenhouse glazing: grimy panes, pale sky in them, a green cast from the beds inside
+  polycarb:        [[60, 62, 56], [86, 89, 81], [112, 115, 105], [136, 138, 126], [156, 157, 144]]  # sun-yellowed corrugated polycarbonate sheet, milky
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
 # the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
@@ -123,6 +129,16 @@ materials:
   louvre_dark:   {ramp: trim_wood, pattern: slats, offset: -1, prop: true}   # a belfry's slatted opening
   fieldstone:    {ramp: stone, pattern: fieldstone, prop: true}           # a cabin's stone chimney, a low yard wall
   trim_white:    {ramp: siding_cream, bevel: 1, prop: true}               # grimy white-painted barn trim, door frames
+  tarp:          {ramp: tarp_blue, pattern: glass, top_pattern: seams, roof_pattern: glass, prop: true}   # a scavenged poly tarp: a plastic sheen, fold creases on a top face
+  plywood:       {ramp: plywood, pattern: seams, top_pattern: boards, prop: true}   # scavenged plywood sheets nailed up (shanty walls)
+  fs_tan:        {ramp: fs_tan, pattern: planks, prop: true}       # painted vertical board siding (ranger station)
+  fs_brown:      {ramp: fs_brown, pattern: planks, prop: true}     # painted vertical board siding (hunting cabin)
+  trim_fs_brown: {ramp: fs_brown, bevel: 1, prop: true}           # brown-painted trim, eave and barge boards (ranger station)
+  glass_pane:    {ramp: greenhouse_glass, pattern: glass, roof_pattern: seams, top_pattern: seams, crease: 1, prop: true}   # greenhouse glazing: a sheen on walls, lapped panes and grime flecks on the roof (bars are trim decals in the model)
+  frame_white:   {ramp: canopy_white, offset: 1, bevel: 1, prop: true}   # white-painted greenhouse glazing bars, barge boards, door frame
+  glass_beds:    {ramp: greenhouse_glass, offset: -1, pattern: gravel, coverage: {kind: blotch, density: 0.45, scale: 2}, prop: true}   # benches of plants seen through the glass (a wall decal band)
+  glass_cracked: {ramp: greenhouse_glass, pattern: shattered, roof_pattern: shattered, top_pattern: shattered, prop: true}   # smashed greenhouse panes: cracks and holes (a decal: `stain` with `mat`)
+  polycarb:      {ramp: polycarb, pattern: corrugated, roof_pattern: tin, top_pattern: seams, crease: 1, prop: true}   # corrugated polycarbonate glazing (hoop / farm greenhouse)
   # canopies (block kind: canopy)
   canopy_top:    {ramp: canopy_white, top_pattern: seams}
   canopy_fascia: {ramp: canopy_white, bevel: 1}

@@ -1,0 +1,30 @@
+# A wooden table (2x1): a rough knotty-pine plank table on four square legs, the top's planks seamed
+# east-west. Its origin is the top's centre; the table sets include it. Collides on its footprint.
+name: wood-table-horizontal
+description: A rough knotty-pine plank table on four square legs.
+cells: [2, 1]
+foot: [16, 12]
+box: [18, 4]
+shadow: {rx: 10, ry: 2, dy: 0}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: cabin-pine, bands: [-0.3, 0.3, 0.95]}
+  seam:  {ramp: cabin-pine, bands: [0.9, 1.2, 1.5], priority: 2}
+  leg:   {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+
+groups:
+  legs: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: legs, mat: leg, box: {c: [-0.48, -0.15, 0.3], half: [0.035, 0.035, 0.3]}}
+  - {group: legs, mat: leg, box: {c: [0.48, -0.15, 0.3], half: [0.035, 0.035, 0.3]}}
+  - {group: legs, mat: leg, box: {c: [-0.48, 0.15, 0.3], half: [0.035, 0.035, 0.3]}}
+  - {group: legs, mat: leg, box: {c: [0.48, 0.15, 0.3], half: [0.035, 0.035, 0.3]}}
+  - group: top
+    mat: wood
+    box: {c: [0, 0, 0.62], half: [0.56, 0.24, 0.025], radius: 0.01}
+    regions:
+      - {where: "(z > 0.63) & (abs(y) < 0.012)", mat: seam}

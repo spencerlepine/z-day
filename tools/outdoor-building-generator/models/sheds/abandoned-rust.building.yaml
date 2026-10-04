@@ -1,0 +1,18 @@
+# Sheds family (woods, farm): a long-abandoned plank shed, 2x2, facade. Rusted tin lean-to (low at the
+# back) patched with a loose sheet and a rock, a tin patch on the wall, the door hanging ajar.
+name: sheds-abandoned-rust
+description: Abandoned plank shed, 2x2, rusted tin shed roof with a scrap sheet and rock, tin wall patch, door ajar (art only).
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 226
+materials: {wall: planks, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: shed, low: north, pitch: 0.35, overhang: 2, fascia: 1}
+parts:
+  - {box: [11, -1, 1, 21, 4, 12], mat: door_wood, subtract: true, tag: door}
+  - {box: [11, -1, 1, 13, 3, 12], mat: void, decal: true, tag: door-gap}
+  - {box: [22, -1, 2, 30, 3, 10], mat: metal_ribbed, decal: true, tag: patch-tin}
+features:
+  - {type: scrap_sheet, x: 4, y: 6, w: 13, d: 8, mat: scrap_tin, angle: -10, seed: 3}
+  - {type: roof_rocks, x: 8, y: 8, w: 5, d: 5, count: 1, size: 3, seed: 5}
+  - {type: weather, kind: grime}

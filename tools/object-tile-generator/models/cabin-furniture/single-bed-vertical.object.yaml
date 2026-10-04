@@ -1,0 +1,40 @@
+# The cabin single bed (1x2): a knotty-pine frame with a plank headboard against the north wall, lying
+# north-south, a faded red wool blanket tucked over the lower two-thirds and one flat pillow. Collides
+# on its whole footprint. Base for single-bed-ransacked-vertical.
+name: single-bed-vertical
+description: A narrow knotty-pine single bed with a plank headboard, a red wool blanket and one pillow.
+cells: [1, 2]
+foot: [8, 30]
+box: [13, 17]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: cabin-pine, bands: [-0.3, 0.3, 0.95]}
+  sheet:   {ramp: sign-trailhead-paper, bands: [-0.3, 0.3, 0.95]}
+  blanket: {ramp: cabin-plaid, bands: [-0.3, 0.3, 0.95], priority: 2}
+  stripe:  {ramp: campfire-char, bands: [-0.3, 0.3, 0.95], priority: 3}
+  band:    {ramp: sign-trailhead-paper, bands: [-0.3, 0.3, 0.95], priority: 3}
+  pillow:  {ramp: sign-trailhead-paper, bands: [-0.5, 0.0, 0.45], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: wood, box: {c: [0, 0.95, 0.1], half: [0.4, 0.92, 0.09]}}
+  - {group: frame, mat: wood, box: {c: [-0.38, 1.85, 0.3], half: [0.04, 0.04, 0.3], radius: 0.02}}
+  - {group: frame, mat: wood, box: {c: [0.38, 1.85, 0.3], half: [0.04, 0.04, 0.3], radius: 0.02}}
+  - {group: frame, mat: wood, box: {c: [0, 1.85, 0.4], half: [0.36, 0.03, 0.16]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.04, 0.15], half: [0.42, 0.04, 0.14], radius: 0.02}}
+  - {group: bedding, mat: sheet, box: {c: [0, 0.96, 0.23], half: [0.36, 0.86, 0.05], radius: 0.04}}
+  - group: bedding
+    mat: blanket
+    box: {c: [0, 0.6, 0.27], half: [0.38, 0.55, 0.035], radius: 0.03}
+    regions:
+      - {where: "(abs(y - 0.25) < 0.035) | (abs(y - 0.85) < 0.035)", mat: stripe}
+      - {where: "abs(y - 0.95) < 0.03", mat: band}
+      - {where: "y > 1.08", mat: sheet}
+  - {group: top, mat: pillow, ellipsoid: {c: [0, 1.56, 0.31], r: [0.3, 0.15, 0.06]}}

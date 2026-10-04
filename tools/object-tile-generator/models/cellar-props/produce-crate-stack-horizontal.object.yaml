@@ -1,0 +1,52 @@
+# Winter stores against the cellar wall (2x1): a crate of potatoes with a crate of apples stacked on
+# it (the crates of `potato-crate` / `apple-crate`), and beside them a slumped burlap sack of potatoes,
+# a few spilled at its mouth. Collides on its footprint.
+name: produce-crate-stack-horizontal
+description: A potato crate with an apple crate stacked on it, a slumped burlap potato sack beside them.
+cells: [2, 1]
+collider: bbox
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  crate:  {ramp: farm-fence-stake, bands: [-0.3, 0.3, 0.92]}
+  gap:    {ramp: campfire-char, bands: [0.5, 0.95, 0.97], priority: 2}
+  potato: {ramp: cellar-potato, bands: [-0.1, 0.4, 0.8]}
+  apple:  {ramp: cellar-apple, bands: [-0.3, 0.25, 0.75]}
+  sack:   {ramp: tall_grass_dry, bands: [-0.3, 0.2, 0.7]}
+  tie:    {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+instances:
+  # the two crates: potatoes below (only its slatted sides show), apples heaped in the top one
+  - foot: [11, 15]
+    box: [18, 6]
+    shadow: {rx: 8, ry: 2, dy: -1}
+    groups: {crate: {k: 0.0}, top: {k: 0.0, join: 0.0}, heap: {k: 0.0, join: 0.0}}
+    parts:
+      - group: crate
+        mat: crate
+        box: {c: [0, 0.3, 0.13], half: [0.5, 0.2, 0.13], radius: 0.01}
+        regions:
+          - {where: "(y < 0.12) & (abs(z - 0.13) < 0.025)", mat: gap}
+      - group: top
+        mat: crate
+        box: {c: [0, 0.32, 0.38], half: [0.48, 0.19, 0.12], radius: 0.01}
+        regions:
+          - {where: "(y < 0.15) & (abs(z - 0.38) < 0.025)", mat: gap}
+      - {group: top, mat: crate, op: subtract, box: {c: [0, 0.32, 0.45], half: [0.44, 0.15, 0.1]}}
+      - scatter: {count: 18, within: {c: [0, 0.32, 0.5], r: [0.4, 0.13, 0.08]}, shell: 0.5,
+                  size: [0.075, 0.085], squash: [1, 1, 0.95], zmin: -0.6, seed: 7}
+        group: heap
+        mat: apple
+  # the sack, slumped against the wall, tied off, two potatoes spilled at its foot
+  - foot: [25, 14]
+    box: [9, 5]
+    shadow: {rx: 5, ry: 2, dy: -1}
+    groups: {sack: {k: 0.08}, tie: {k: 0.0, join: 0.0}, spill: {k: 0.0, join: 0.0}}
+    parts:
+      - {group: sack, mat: sack, ellipsoid: {c: [0, 0.18, 0.17], r: [0.26, 0.2, 0.18]}, noise: {amp: 0.02, freq: 9}}
+      - {group: sack, mat: sack, ellipsoid: {c: [0, 0.22, 0.36], r: [0.17, 0.15, 0.14]}, noise: {amp: 0.02, freq: 9}}
+      - {group: tie, mat: tie, cone: {a: [0, 0.22, 0.46], b: [0, 0.22, 0.52], r1: 0.06, r2: 0.06}}
+      - {group: sack, mat: sack, ellipsoid: {c: [0, 0.22, 0.58], r: [0.08, 0.07, 0.07]}}
+      - {group: spill, mat: potato, ellipsoid: {c: [-0.22, -0.02, 0.05], r: [0.08, 0.06, 0.05]}}
+      - {group: spill, mat: potato, ellipsoid: {c: [-0.06, -0.06, 0.05], r: [0.07, 0.06, 0.05]}}

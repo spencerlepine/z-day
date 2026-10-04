@@ -62,6 +62,41 @@ DECOR = [
     # roots hanging from under the cap with a cobweb in its corner.
     ('root_tendrils', ('wall_run_north', 'face_fill')),
     ('root_tendrils_hanging', ('wall_run_north', 'face_fill')),
+    # Trailer dressing: a small aluminium-framed window with closed venetian blinds (and the same
+    # blinds yanked half out, dark glass behind), and a water stain where the ceiling sags under the cap.
+    ('window_blinds', ('wall_run_north', 'face_fill')),
+    ('window_blinds_broken', ('wall_run_north', 'face_fill')),
+    ('ceiling_sag', ('wall_run_north', 'mass_face_start')),
+    # Log cabin dressing (cabins, ranger stations, farmhouses): a small four-pane window between plank
+    # shutters with a sill, mounted antlers on a wood plaque, and a fieldstone fireplace — chimney
+    # breast, plank mantel, firebox with dying embers, hearthstone.
+    ('window_shuttered', ('wall_run_north', 'face_fill')),
+    ('antlers', ('wall_run_north', 'face_fill')),
+    ('fireplace', ('wall_run_north', 'face_fill')),
+    # Garage / workshop dressing (garages, auto shops, sheds, barns): a pegboard with its tools hung
+    # inside their painted outlines (and stripped bare, only the outlines left), a closed roll-up door
+    # three cells wide (west, middle, east pieces on a north run), and the open door's steel tracks on
+    # the band ends either side of an entrance (`doorTrim`: the door rolled up out of sight).
+    ('pegboard', ('wall_run_north', 'face_fill')),
+    ('pegboard_empty', ('wall_run_north', 'face_fill')),
+    ('rollup_door_west', ('wall_run_north',)),
+    ('rollup_door', ('wall_run_north',)),
+    ('rollup_door_east', ('wall_run_north',)),
+    ('rollup_track', ('wall_run_north_end_east', 'wall_run_north_west_end_faced')),
+    # Storefront dressing (video rental, pharmacy, liquor store; gas station kiosk, diner, gun shop): a
+    # full-width plate-glass pane in an aluminium storefront frame — a run of them reads as one long
+    # shop window — and the same pane boarded over with plywood; then per-shop packs on the 1-high run
+    # (movie one-sheets, a NEW RELEASES banner, the green pharmacy cross, a health poster, a beer neon,
+    # a lotto placard), and an EMPLOYEES ONLY plate beside the stock-room door's casing.
+    ('window_storefront', ('wall_run_north', 'face_fill')),
+    ('window_storefront_boarded', ('wall_run_north', 'face_fill')),
+    ('movie_posters', ('wall_run_north',)),
+    ('new_releases', ('wall_run_north',)),
+    ('pharmacy_cross', ('wall_run_north',)),
+    ('health_poster', ('wall_run_north',)),
+    ('beer_neon', ('wall_run_north',)),
+    ('lotto_sign', ('wall_run_north',)),
+    ('employees_only', ('wall_run_north_end_east', 'wall_run_north_west_end_faced')),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -104,7 +139,44 @@ SIGN_BLACK = (36, 34, 32)
 CASING = [(132, 104, 76), (104, 80, 58), (78, 60, 44)]  # trim face, its bevel, the shadow line
 ROOT = [(206, 188, 150), (170, 146, 108), (50, 38, 28)]  # pale root, its body, the shadow beside it
 ROOT_HOLE = [(30, 24, 20), (52, 40, 32)]  # the broken earth a root came through, its crumbled rim
+BLIND = [(198, 190, 168), (146, 138, 120), (112, 108, 98)]  # slat, the shadow between slats, headrail and wand
+SAG = [(0.86, 0.8, 0.66), (0.64, 0.56, 0.42)]  # water stain body, its tide line (per-channel)
 COBWEB = (196, 194, 186)
+SHUTTER = [(78, 98, 70), (58, 74, 52), (40, 50, 36)]  # faded green plank, its batten, the shadow edge
+SILL = (138, 110, 78)
+ANTLER = [(214, 202, 174), (170, 156, 128), (120, 108, 88)]  # bone tip, tine body, shadow
+PLAQUE = [(96, 66, 42), (68, 46, 30)]
+FIELDSTONE = [(140, 134, 124), (122, 116, 108), (156, 148, 136), (112, 108, 104)]
+STONE_MORTAR = (80, 74, 68)
+MANTEL = [(118, 86, 56), (84, 60, 40)]  # plank face, its shadowed underside
+FIREBOX = (22, 18, 18)
+EMBER = [(176, 78, 38), (118, 44, 28), (210, 140, 64)]  # coal, cooled coal, glow
+PEGBOARD = [(152, 120, 84), (112, 86, 58), (82, 62, 42)]  # hardboard, its frame, a peg hole
+TOOL_MARK = (46, 40, 36)  # the painted outline a tool hangs inside
+TOOL_STEEL = [(150, 154, 158), (102, 106, 112)]
+TOOL_GRIP = [(156, 58, 44), (186, 152, 62)]  # red hammer grip, yellow screwdriver handle
+ROLLUP = [(170, 168, 158), (198, 196, 186), (126, 124, 116)]  # steel slat, its lit lip, the rib groove
+TRACK = [(66, 68, 72), (104, 106, 110)]  # the steel track, its lit edge
+SEAL = (42, 40, 38)
+RUST = (124, 84, 56)
+ROPE = [(176, 156, 116), (134, 116, 84)]
+ALU = [(160, 162, 160), (124, 126, 128), (84, 86, 92)]  # storefront aluminium: lit face, rail, shadowed jamb
+PLATE_GLASS = [(40, 50, 58), (52, 64, 72), (30, 36, 42)]  # dark plate glass, its upper sheen, the grimy foot
+PLATE_GLINT = [(98, 114, 122), (72, 86, 94)]
+PLYWOOD = [(156, 124, 84), (134, 104, 70), (104, 80, 54)]  # sheet, grain, the seam between sheets
+NAIL = (62, 58, 54)
+SNAP_FRAME = (28, 26, 30)
+ONE_SHEET = [((116, 30, 34), (206, 176, 82)), ((40, 54, 104), (214, 128, 54))]  # (art, title) per poster
+BANNER = [(164, 40, 36), (124, 30, 28)]
+STAR = (222, 190, 70)
+VHS = [(34, 32, 36), (150, 46, 40), (62, 98, 150), (196, 170, 70)]  # clamshell, three cover colours
+RX_BOX = [(38, 44, 42), (24, 28, 28)]
+RX_CROSS = [(70, 150, 90), (136, 204, 146), (48, 108, 64)]  # tube, its lit core, the shadow edge
+HEALTH = [(64, 98, 150), (176, 54, 50)]  # header blue, the red pill half
+NEON = [(232, 92, 84), (102, 170, 230), (236, 204, 104)]  # red, blue, yellow tubes
+LOTTO = [(206, 176, 64), (170, 142, 50), (168, 44, 38)]  # yellow placard, its edge, red header
+BALL = (220, 216, 206)
+STAFF_PLATE = [(208, 204, 192), (176, 44, 40), (150, 146, 136)]  # plate, red lettering, its shadow edge
 
 
 def face_span(cell, x):
@@ -550,10 +622,244 @@ def root_tendrils_hanging(img, cell, seed):
             img[by0 + y, x] = (*((a + b) // 2 for a, b in zip(c, COBWEB)), 255)
 
 
+def window_blinds(img, cell, seed, broken):
+    """A small trailer window in an aluminium frame, venetian blinds drawn shut: headrail, slats with a
+    shadow line between each, the tilt wand hanging past the sill. Broken: slats torn out of the middle
+    onto dark glass, one dangling askew across the hole, another kinked, the wand gone."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 11
+    y0 = by0 + 1
+    y1 = min(y0 + 6, by1 - 3)
+    rect(img, cell, x0, y0, x1, y1, VENT_METAL)
+    gx0, gy0, gx1, gy1 = x0 + 1, y0 + 1, x1 - 1, y1 - 1
+    rect(img, cell, gx0, gy0, gx1, gy0, BLIND[2])
+    for y in range(gy0 + 1, gy1 + 1):
+        rect(img, cell, gx0, y, gx1, y, BLIND[(y - gy0 + 1) % 2])
+    if not broken:
+        put(img, cell, gx1, y1 + 1, BLIND[2])
+        put(img, cell, gx1, y1 + 2, BLIND[2])
+        return
+    hx = gx0 + ihash('tear', seed) % 2
+    rect(img, cell, hx, gy0 + 1, hx + 3, gy1, GLASS_DARK)
+    put(img, cell, hx + 3, gy0 + 1, GLASS_GLINT)
+    for d in range(4):
+        put(img, cell, hx + d, gy0 + 1 + d * (gy1 - gy0 - 1) // 3, BLIND[0])
+    kx = gx1
+    put(img, cell, kx, gy0 + 1, BLIND[1])
+    put(img, cell, kx, gy0 + 2, BLIND[0])
+    put(img, cell, gx0, y1 + 1, BLIND[0])  # a slat dropped below the sill
+    put(img, cell, gx0 + 1, y1 + 1, BLIND[1])
+
+
+def ceiling_sag(img, cell, seed):
+    """Water stain where the ceiling sags: a bowl of brown blooming down from under the cap, deepest
+    mid-cell, edged with a darker tide line, the bowed ceiling's shadow along the face top, and a drip
+    or two run down from the bottom. Columns 0-1 and 14-15 stay plain so the piece joins seamlessly."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    cx = 7.5 + (ihash('sag', seed) % 3 - 1) * 0.5
+
+    def tint(x, y, k):
+        if 0 <= y < T and cell.c[y, x] == FACE:
+            img[y, x] = (*(max(0, min(255, int(c * f))) for c, f in zip(img[y, x][:3], k)), 255)
+
+    bottom = {}
+    for x in range(2, T - 2):
+        depth = int(round(5.5 - (x - cx) ** 2 / 5 + (ihash('edge', seed, x) % 3 - 1) * 0.6))
+        if depth <= 0:
+            continue
+        bottom[x] = by0 + depth
+        for y in range(by0, by0 + depth):
+            tint(x, y, SAG[0] if y > by0 + depth // 2 else tuple(f * 0.92 for f in SAG[0]))
+        if ihash('tide', seed, x) % 3:
+            tint(x, by0 + depth, SAG[1])
+        if abs(x - cx) < 2.5:
+            tint(x, by0, (0.8, 0.8, 0.8))
+    for x in (int(cx) - 1 - ihash('d1', seed) % 2, int(cx) + 2):
+        if x in bottom:
+            for d in range(1, 2 + ihash('drip', seed, x) % 3):
+                tint(x, bottom[x] + d, SAG[0])
+
+
+def window_shuttered(img, cell):
+    """A small four-pane cabin window opened between two plank shutters — battened, a Z brace — over
+    a plank sill with its shadow under it."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 5, 10
+    y0 = by0 + 1
+    y1 = min(y0 + 5, by1 - 2)
+    rect(img, cell, x0, y0, x1, y1, FRAME)
+    gx0, gy0, gx1, gy1 = x0 + 1, y0 + 1, x1 - 1, y1 - 1
+    rect(img, cell, gx0, gy0, gx1, gy1, GLASS_DARK)
+    put(img, cell, gx0, gy0, GLASS_GLINT)
+    mx, my = (gx0 + gx1) // 2, (gy0 + gy1) // 2
+    rect(img, cell, mx, gy0, mx, gy1, FRAME)
+    rect(img, cell, gx0, my, gx1, my, FRAME)
+    for sx0, outer in ((2, 2), (11, 13)):
+        rect(img, cell, sx0, y0, sx0 + 2, y1, SHUTTER[0])
+        rect(img, cell, outer, y0, outer, y1, SHUTTER[2])
+        for y in (y0 + 1, y1 - 1):
+            rect(img, cell, sx0, y, sx0 + 2, y, SHUTTER[1])
+        put(img, cell, sx0 + 1, (y0 + y1) // 2, SHUTTER[1])
+    rect(img, cell, x0 - 1, y1 + 1, x1 + 1, y1 + 1, SILL)
+    for x in range(x0 - 1, x1 + 2):
+        if y1 + 2 < T and cell.c[y1 + 2, x] == FACE:
+            img[y1 + 2, x] = (*shade(tuple(int(v) for v in img[y1 + 2, x][:3]), 0.72), 255)
+
+
+def antlers(img, cell):
+    """A mounted rack of antlers on a shield-shaped wood plaque: two beams sweeping up and out, a tine
+    off each, pale bone tips, shadowed undersides."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y = by0
+    rect(img, cell, 6, y + 4, 9, y + 7, PLAQUE[0])
+    rect(img, cell, 9, y + 4, 9, y + 7, PLAQUE[1])
+    rect(img, cell, 6, y + 7, 9, y + 7, PLAQUE[1])
+    rect(img, cell, 7, y + 8, 8, y + 8, PLAQUE[1])
+    left = [((6, 3), 1), ((5, 2), 1), ((4, 2), 2), ((3, 1), 1), ((2, 0), 0), ((5, 1), 1), ((5, 0), 0),
+            ((4, 3), 2), ((7, 4), 1), ((7, 3), 1)]
+    for (x, dy), tone in left:
+        put(img, cell, x, y + dy, ANTLER[tone])
+        put(img, cell, T - 1 - x, y + dy, ANTLER[tone])
+
+
+def fireplace(img, cell, seed):
+    """A fieldstone fireplace built into the wall: chimney breast rising to the cap, a plank mantel
+    across it, the firebox's arched opening with a bed of dying embers, a hearthstone at its foot."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    ym = by0 + 2
+    fy0 = max(ym + 2, by1 - 5)
+
+    def stone(x, y, yb):
+        row = (y - yb) // 3
+        off = ihash('bond', seed, row) % 4
+        if (y - yb) % 3 == 2 or (x + off) % 4 == 0:
+            return STONE_MORTAR
+        return FIELDSTONE[ihash('stone', seed, row, (x + off) // 4) % len(FIELDSTONE)]
+
+    for y in range(by0, by1 + 1):
+        for x in range(2, 14):
+            if y < ym and not 4 <= x <= 11:
+                continue
+            edge = x in (2, 13) or (y < ym and x in (4, 11))
+            put(img, cell, x, y, shade(STONE_MORTAR, 0.8) if edge else stone(x, y, by0))
+    rect(img, cell, 1, ym, 14, ym, MANTEL[0])
+    rect(img, cell, 2, ym + 1, 13, ym + 1, MANTEL[1])
+    rect(img, cell, 5, fy0, 10, by1 - 1, FIREBOX)
+    put(img, cell, 5, fy0, shade(STONE_MORTAR, 0.8))
+    put(img, cell, 10, fy0, shade(STONE_MORTAR, 0.8))
+    for x in range(6, 10):
+        put(img, cell, x, by1 - 1, EMBER[ihash('coal', seed, x) % 2])
+    put(img, cell, 7 + ihash('glow', seed) % 2, by1 - 2, EMBER[2])
+    for x in range(2, 14):
+        put(img, cell, x, by1, STONE_MORTAR if x % 5 == 0 else FIELDSTONE[2])
+
+
+def pegboard(img, cell, empty):
+    """A pegboard of hardboard punched every 2px, its tools — hammer, open-end wrench, screwdriver —
+    hung on pegs inside the outlines painted round them. Empty: the tools gone, only the outlines and
+    one bent peg left."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 2, 13
+    y0 = by0 + 1
+    y1 = min(y0 + 7, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, PEGBOARD[0])
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if x in (x0, x1) or y in (y0, y1):
+                put(img, cell, x, y, PEGBOARD[1])
+            elif (x - x0) % 2 == 0 and (y - y0) % 2 == 0:
+                put(img, cell, x, y, PEGBOARD[2])
+    t = {}
+    for x in range(x0 + 2, x0 + 5):
+        t[(x, y0 + 2)] = TOOL_STEEL[0] if x < x0 + 4 else TOOL_STEEL[1]  # hammer head
+    for y in range(y0 + 3, y1 - 1):
+        t[(x0 + 3, y)] = TOOL_GRIP[0] if y >= y0 + 4 else TOOL_STEEL[1]
+    wx = x0 + 6
+    t[(wx - 1, y0 + 2)] = t[(wx + 1, y0 + 2)] = TOOL_STEEL[0]  # wrench jaw
+    t[(wx - 1, y0 + 3)] = t[(wx, y0 + 3)] = t[(wx + 1, y0 + 3)] = TOOL_STEEL[1]
+    for y in range(y0 + 4, y1 - 1):
+        t[(wx, y)] = TOOL_STEEL[0]
+    sx = x0 + 9
+    for y in range(y0 + 2, y0 + 4):
+        t[(sx, y)] = TOOL_GRIP[1]
+        t[(sx + 1, y)] = shade(TOOL_GRIP[1], 0.8)
+    for y in range(y0 + 4, y1 - 1):
+        t[(sx, y)] = TOOL_STEEL[0]
+    for (x, y) in t:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            n = (x + dx, y + dy)
+            if n not in t and x0 < n[0] < x1 and y0 < n[1] < y1:
+                put(img, cell, *n, TOOL_MARK)
+    if empty:
+        put(img, cell, wx, y0 + 1, TOOL_STEEL[1])  # a bent peg where the wrench hung
+        put(img, cell, wx + 1, y0 + 2, TOOL_STEEL[1])
+        return
+    for (x, y), colour in t.items():
+        put(img, cell, x, y, colour)
+
+
+def rollup_door(img, cell, part, seed):
+    """One third of a closed sectional roll-up door, seen from inside: steel slats in three ribbed
+    sections, the header bar under the cap, the rubber seal along the floor, the lift handle on the
+    middle piece, a steel track down each outer end, the odd rust speck."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    lo = 5 if part == 'west' else 0
+    hi = 10 if part == 'east' else T - 1
+    for y in range(by0, by1 + 1):
+        r = (y - by0 - 1) % 3
+        for x in range(lo, hi + 1):
+            if y == by0:
+                c = TRACK[0]
+            elif y == by1:
+                c = SEAL
+            else:
+                c = ROLLUP[1] if r == 0 else ROLLUP[2] if r == 2 else ROLLUP[0]
+                if ihash('rust', seed, x, y) % 41 == 0:
+                    c = RUST
+            put(img, cell, x, y, c)
+    if part == 'west':
+        rect(img, cell, 3, by0, 3, by1, TRACK[0])
+        rect(img, cell, 4, by0, 4, by1, TRACK[1])
+    elif part == 'east':
+        rect(img, cell, 11, by0, 11, by1, TRACK[1])
+        rect(img, cell, 12, by0, 12, by1, TRACK[0])
+    else:
+        rect(img, cell, 6, by1 - 2, 9, by1 - 2, TRACK[0])  # the lift handle
+        put(img, cell, 6, by1 - 3, TRACK[0])
+        put(img, cell, 9, by1 - 3, TRACK[0])
+
+
+def rollup_track(img, cell):
+    """The open roll-up door's steel track on the jamb beside the opening, bolted on by two brackets,
+    curving back into the ceiling under the cap; on the west jamb the pull rope hangs down it."""
+    east = 'end_east' in cell.name
+    fx = (lambda x: x) if east else (lambda x: T - 1 - x)
+    bx0, bx1, by0, by1 = face_box(cell)
+    for y in range(by0, by1 + 1):
+        put(img, cell, fx(12), y, shade(tuple(int(v) for v in img[y, fx(12)][:3]), 0.72))
+        put(img, cell, fx(13), y, TRACK[1])
+        put(img, cell, fx(14), y, TRACK[0])
+    for x in range(8, 15):
+        put(img, cell, fx(x), by0, TRACK[0])
+        put(img, cell, fx(x), by0 + 1, TRACK[1] if x > 8 else TRACK[0])
+    for y in (by0 + 3, by1 - 2):
+        put(img, cell, fx(11), y, TRACK[0])
+        put(img, cell, fx(12), y, TRACK[1])
+    if east:
+        for y in range(by0 + 2, by1 - 2):
+            put(img, cell, 10, y, ROPE[(y - by0) % 2])
+        put(img, cell, 10, by1 - 2, ROPE[1])
+        put(img, cell, 9, by1 - 2, ROPE[0])
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
-    if name.startswith('window_'):
+    if name in ('window_blinds', 'window_blinds_broken'):
+        window_blinds(img, cell, seed, name.endswith('broken'))
+    elif name == 'window_shuttered':
+        window_shuttered(img, cell)
+    elif name.startswith('window_'):
         window(img, cell, name.split('_', 1)[1])
     elif name == 'poster':
         poster(img, cell, seed)
@@ -597,6 +903,18 @@ def apply(name, base, cell, seed):
         root_tendrils(img, cell, seed)
     elif name == 'root_tendrils_hanging':
         root_tendrils_hanging(img, cell, seed)
+    elif name == 'ceiling_sag':
+        ceiling_sag(img, cell, seed)
+    elif name == 'antlers':
+        antlers(img, cell)
+    elif name == 'fireplace':
+        fireplace(img, cell, seed)
+    elif name in ('pegboard', 'pegboard_empty'):
+        pegboard(img, cell, name.endswith('empty'))
+    elif name.startswith('rollup_door'):
+        rollup_door(img, cell, name[len('rollup_door_'):] or 'middle', seed)
+    elif name == 'rollup_track':
+        rollup_track(img, cell)
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

@@ -72,12 +72,15 @@ export const CONFIG = {
   // `plateaus` keys over the area type's `plateaus.areas` entry (its count, its plateaus' `ground`).
   // `walls` (as in `areaTypes[area].structures.walls`) overrides the area type's wall materials.
   // `art` (as in `areaTypes[area].structures.art`) overrides the area type's building art.
+  // `buildings` (as in `areaTypes[area].structures.buildings`, `{ min, max }`) overrides its building count.
   // `containerTypes` (per `ContainerSite`, weights per `ContainerType`) adds to that site's `types` there.
   // `rail: true` runs a railway across the chunk (`CONFIG.rail`, lib/rail.mjs).
   rooms: [
     // The start: a forest with a cabin and a pen, its groves the first thing the player walks round.
     { name: 'Outskirts West', difficulty: 'nightmare', region: Region.FOREST, area: AreaType.FOREST },
+    // Shelled: war-torn concrete blocks and ruins (`CONFIG.buildings.sheets`), set per room (Southern Fields shares FIELD).
     { name: 'Outskirts East', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FIELD, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS, rail: true,
+      art: { 'buildings-concrete': 1 },
       plateaus: { count: { min: 2, max: 2 }, ground: [Material.ROCK, Material.ASH] } },
     // The industrial chunks floor some yards in metal grate (catwalk decking over drains) besides concrete.
     { name: 'Industrial Zone', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN, floors: INDUSTRIAL_FLOORS, walls: INDUSTRIAL_WALLS, interiorWalls: INDUSTRIAL_INTERIORS,
@@ -88,19 +91,24 @@ export const CONFIG = {
     // that keeps the wall-ring pipeline exercised and verified.
     { name: 'Town Center', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.DESERT },
     { name: 'Factory Grounds', difficulty: 'hostile', region: Region.DOWNTOWN, area: AreaType.TOWN, floors: INDUSTRIAL_FLOORS, walls: INDUSTRIAL_WALLS, interiorWalls: INDUSTRIAL_INTERIORS, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS,
+      art: { 'buildings-concrete': 2, 'building-and-door': 1 },
       plateaus: { count: { min: 2, max: 2 }, ground: [Material.ASH, Material.DIRT] } },
-    // The swamp's plateaus are mud (bog) and dead grass.
+    // The swamp's plateaus are mud (bog) and dead grass. Red barns (`CONFIG.buildings.sheets`), never the grey
+    // template; set here, not on AreaType.FIELD, which Outskirts East (shelled, military) shares.
     { name: 'Southern Fields', difficulty: 'safe', region: Region.SWAMP, area: AreaType.FIELD,
+      art: { 'buildings-barns': 1 },
       plateaus: { count: { min: 1, max: 1 }, ground: [Material.BOG] } },
     // Its lawns gone to seed: a dead-grass plateau and an overgrown one. Suburban homes
     // (`CONFIG.buildings.sheets`), never the grey template.
     { name: 'Residential South', difficulty: 'moderate', region: Region.FOREST, area: AreaType.TOWN, interiorLore: SCIENTIST_MARK,
-      art: { 'buildings-homes': 1, 'buildings-homes-2': 1 },
+      art: { 'buildings-homes': 1, 'buildings-homes-2': 1, 'buildings-garages': 0.5 },
       plateaus: { count: { min: 2, max: 2 }, ground: [Material.DEAD_GRASS, Material.GRASS], overgrownChance: 1 } },
     // The far north under the Ridge Mountains, the last chunk on the way from the start: snowed over.
     { name: 'Warehouse District', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN, interiorWalls: INDUSTRIAL_INTERIORS, patches: [{ material: Material.SNOW, frequency: 0.04, threshold: 0.6, noiseOffset: 2900 }],
       plateaus: { count: { min: 1, max: 2 }, ground: [Material.SNOW] } },
-    { name: 'The Dead Zone', difficulty: 'nightmare', region: Region.SWAMP, area: AreaType.RIVER, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS },
+    // Shelled ruins along the river: its own building count (RIVER has none) and the concrete sheet.
+    { name: 'The Dead Zone', difficulty: 'nightmare', region: Region.SWAMP, area: AreaType.RIVER, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS,
+      buildings: { min: 1, max: 3 }, art: { 'buildings-concrete': 1 } },
   ],
 
   // What each `AreaType` puts in a chunk. Every pass that used to read one global number reads it from
@@ -151,8 +159,8 @@ export const CONFIG = {
       },
       structures: {
         compounds: { min: 0, max: 0 }, buildings: { min: 1, max: 2 }, storeys: { 1: 1 },
-        // Log cabins (`CONFIG.buildings.sheets`), never the grey template.
-        art: { 'buildings-cabins': 1 },
+        // Log cabins (`CONFIG.buildings.sheets`), now and then a survivor's scrap shanty; never the grey template.
+        art: { 'buildings-cabins': 3, 'buildings-shanties': 1 },
         pens: { min: 1, max: 2 },
         signs: { min: 1, max: 2, art: { 'sign-wooden': 2, 'sign-trailhead': 2, 'sign-wooden-side': 1, 'sign-trailhead-side': 1 } },
         walls: { materials: { stone: 2, hedge: 1 }, damage: 'partial', overgrown: 0.35 },
@@ -1631,6 +1639,31 @@ export const CONFIG = {
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 3, 2: 1 },
         conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        // An outhouse beside the cabin (`companions`: sheet -> chance, placed `spacing` off its side or back).
+        companions: { 'buildings-outhouses': 0.6 },
+      },
+      // Survivor scrap shanties (3x2 h1, plywood / corrugated / tarp): forest clearings for now.
+      // TODO(swamp, town edges): add to Southern Fields' and Residential South's `rooms[].art`.
+      'buildings-shanties': {
+        models: { 'shanties-shanty-ply': 1, 'shanties-shanty-tarp': 1 },
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+      },
+      // Outhouses (1x1 facades): only ever a companion of a cabin. TODO(farm): a barn's companion too.
+      'buildings-outhouses': {
+        models: { 'outhouses-outhouse-tin': 2, 'outhouses-outhouse-rust': 2, 'outhouses-outhouse-tar': 1 },
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+      },
+      // Red farm barns: small gambrel, medium gambrel, medium arched (Southern Fields).
+      'buildings-barns': {
+        models: { 'barns-barn-small': 3, 'barns-barn-medium': 2, 'barns-barn-arched': 2 },
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 2: 1, 3: 1 },   // small is h2 only, medium / arched h3 only: placeSheetBuilding re-rolls a missing variant
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        companions: { 'buildings-outhouses': 0.4 },
       },
       // Suburban homes, split over two sheets by shape: box + L, then T + house-with-garage.
       'buildings-homes': {
@@ -1644,6 +1677,32 @@ export const CONFIG = {
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1, 2: 1 },
         conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
+      },
+      // Detached garages, 1-car 3x3 and 2-car 5x3 (Residential South, rarer than homes). Roll-up door down =
+      // facade (no door); `*-open-*` = the door run up, enterable. TODO: stand them beside a home (a
+      // `companions` roll drops the companion's door, so an open garage would lose its interactable).
+      'buildings-garages': {
+        models: {
+          'garages-1car-cream': 2, 'garages-1car-grey': 2, 'garages-1car-green': 2, 'garages-1car-tin': 1, 'garages-1car-open-grey': 2,
+          'garages-2car-cream': 1, 'garages-2car-grey': 1, 'garages-2car-green': 1, 'garages-2car-open-cream': 1,
+        },
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
+      },
+      // War-torn concrete (The Dead Zone, Outskirts East, Factory Grounds): standing blocks (h2-h3, all six
+      // conditions, enterable from the south), shelled ruins (h2-h3, intact / burnt, facades) and leftover
+      // foundations (h1, S, intact / abandoned, a walk-in slab). Missing combinations re-roll, so the
+      // foundations' weight makes up for their single facing and height.
+      'buildings-concrete': {
+        models: {
+          'concrete-small-block': 3, 'concrete-medium-block': 3,
+          'concrete-small-shelled': 2, 'concrete-small-gutted': 2, 'concrete-medium-shelled': 2, 'concrete-medium-blown': 2, 'concrete-medium-stub': 2,
+          'concrete-foundation': 8, 'concrete-foundation-small': 8,
+        },
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 1: 1, 2: 2, 3: 2 },
+        conditions: { intact: 3, 'abandoned-1': 2, 'abandoned-2': 1, damaged: 1, burnt: 2, collapsed: 1 },
       },
     },
   },
@@ -2071,17 +2130,23 @@ export const CONFIG = {
     walls: {
       kitchen: { 'wood-panel': 1 },
       living: { 'wood-panel': 1 },
-      bedroom: { 'wood-panel': 1 },
+      bedroom: { 'wood-panel': 0.6, 'wood-panel-dark': 0.4 },
     },
     floorSet: 'trailer',
     furnitureSet: 'trailer',
     decor: {
       chance: 0.3,
-      kinds: { window_curtain: 0.3, window_dark: 0.15, photo_frame: 0.1, outlet: 0.08, poster: 0.06, stain: 0.12, crack: 0.04 },
+      kinds: {
+        window_blinds: 0.35, window_blinds_broken: 0.08, window_curtain: 0.06, window_dark: 0.04, photo_frame: 0.08,
+        light_switch: 0.04, outlet: 0.08, poster: 0.05, stain: 0.08, ceiling_sag: 0.06, crack: 0.04,
+      },
     },
     skinDecor: {
       abandoned: {},
-      rusted: { stain: 4, crack: 3, window_dark: 2, window_curtain: 0.6 },
+      rusted: {
+        ceiling_sag: 4, window_blinds_broken: 4, window_blinds: 0.5, stain: 3, crack: 3, window_dark: 2,
+        window_curtain: 0.5, photo_frame: 0.5,
+      },
     },
     weathered: { abandoned: 0.25, rusted: 0.45 },
     weatheredFloor: { abandoned: 0.12, rusted: 0.3 },
@@ -2104,19 +2169,24 @@ export const CONFIG = {
     mirrorChance: 0.5,
     skins: { abandoned: 0.6, ransacked: 0.4 },
     walls: {
-      living: { 'wood-panel': 1 },
-      bedroom: { 'wood-panel': 1 },
-      pantry: { 'wood-panel': 1 },
+      living: { log: 1 },
+      bedroom: { log: 1 },
+      pantry: { log: 0.7, 'wood-panel': 0.3 },
     },
     floorSet: 'cabin',
     furnitureSet: 'cabin',
+    // Pinned per house (`rollHouse`): `{ decor, zone }` lands on a plain north-run cell of that zone.
+    lore: [{ decor: 'fireplace', zone: 'living' }],
     decor: {
       chance: 0.3,
-      kinds: { window_curtain: 0.25, window_boarded: 0.15, window_dark: 0.1, photo_frame: 0.1, stain: 0.1, crack: 0.05 },
+      kinds: {
+        window_shuttered: 0.3, antlers: 0.15, window_curtain: 0.1, window_boarded: 0.08, window_dark: 0.05,
+        photo_frame: 0.05, stain: 0.1, crack: 0.05,
+      },
     },
     skinDecor: {
       abandoned: {},
-      ransacked: { stain: 4, crack: 3, window_dark: 2, window_curtain: 0.6 },
+      ransacked: { stain: 4, crack: 3, window_boarded: 3, window_dark: 2, window_shuttered: 0.6, antlers: 0.5, window_curtain: 0.6 },
     },
     weathered: { abandoned: 0.25, ransacked: 0.4 },
     weatheredFloor: { abandoned: 0.12, ransacked: 0.25 },
@@ -2137,6 +2207,166 @@ export const CONFIG = {
     ],
   },
 
+  // Detached garage interiors (Suburbs): a house kind no chunk rolls — the door of a sheet building
+  // whose `CONFIG.buildings.sheets` entry sets `interiorKind: 'garage'` leads into one. The same keys as
+  // `houseInteriors`; a FLAT-single box (no piers or partitions), the `workshop` strip (workbench,
+  // shelving) beside the `bay` (car on blocks). `containers` / `containerTypes` tune its room containers
+  // as a bunker template's do.
+  garageInteriors: {
+    seedSalt: 0x6A2A,
+    rooms: [],
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.6, ransacked: 0.4 },
+    walls: {
+      workshop: { 'stud-plywood': 1 },
+      bay: { 'stud-plywood': 1 },
+    },
+    floorSet: 'garage',
+    furnitureSet: 'garage',
+    // A pegboard always hangs over the workbench; a 2-car plan's second bay is a closed roll-up door
+    // (its floorplan's `lore`), the first the open one you came in by.
+    lore: [{ decor: 'pegboard', zone: 'workshop' }],
+    decor: {
+      chance: 0.25,
+      kinds: {
+        pegboard: 0.15, pegboard_empty: 0.05, window_dark: 0.1, window_boarded: 0.08, poster: 0.08, stain: 0.2,
+        crack: 0.06, outlet: 0.08,
+      },
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: { pegboard: 0.3, pegboard_empty: 5, stain: 3, crack: 3, window_boarded: 2, window_dark: 2 },
+    },
+    weathered: { abandoned: 0.3, ransacked: 0.45 },
+    weatheredFloor: { abandoned: 0.15, ransacked: 0.25 },
+    // The way out is the open roll-up door: an artless threshold, its steel tracks on the band ends
+    // either side (`doorTrim` names the decor drawn there).
+    exitType: 'doorway',
+    doorTrim: 'rollup_track',
+    containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.TOOLBOX]: 1.5 } },
+    floorplans: [
+      { name: '1-car', width: 9, height: 8, exitX: 5, piers: [], partitions: [],
+        zones: { workshop: { x: 1, y: 1, w: 3, h: 6 }, bay: { x: 4, y: 1, w: 4, h: 6 } } },
+      { name: '2-car', width: 12, height: 8, exitX: 5, piers: [], partitions: [],
+        zones: { workshop: { x: 1, y: 1, w: 3, h: 6 }, bay: { x: 4, y: 1, w: 7, h: 6 } },
+        lore: [{ decor: 'rollup_door_west', x: 8 }, { decor: 'rollup_door', x: 9 }, { decor: 'rollup_door_east', x: 10 }] },
+    ],
+  },
+
+  // Storefront interiors (Downtown): a house kind (`rollHouseKind`, lib/houses.mjs) — every building
+  // interior of a `rooms` chunk is a storefront. The same keys as `houseInteriors`; a FLAT-suite of the
+  // front `retail` floor (by the door) and the `stock` room behind a partition doorway, where the good
+  // loot lives. A `skin` is the shop on those bones (video rental, pharmacy, liquor store); the rest of
+  // the skins (arcade, pawn shop, laundromat, office) are TODO.
+  storefrontInteriors: {
+    seedSalt: 0x5F0E,
+    rooms: ['Town Center'],
+    mirrorChance: 0.5,
+    skins: { 'video-rental': 1, pharmacy: 1, liquor: 1 },
+    walls: {
+      retail: { 'drywall-painted': 0.6, drywall: 0.4 },
+      stock: { cinderblock: 0.6, concrete: 0.4 },
+    },
+    floorSet: 'storefront',
+    furnitureSet: 'storefront',
+    decor: {
+      chance: 0.3,
+      kinds: { window_boarded: 0.15, window_dark: 0.1, poster: 0.15, stain: 0.1, crack: 0.06, outlet: 0.05, light_switch: 0.04 },
+    },
+    skinDecor: { 'video-rental': {}, pharmacy: {}, liquor: {} },
+    weathered: { 'video-rental': 0.25, pharmacy: 0.25, liquor: 0.3 },
+    weatheredFloor: { 'video-rental': 0.12, pharmacy: 0.12, liquor: 0.15 },
+    doorTrim: true,
+    floorplans: [
+      // The stock room across the back, through a doorway at the partition's east end.
+      {
+        name: 'deep', width: 13, height: 11, exitX: 6,
+        piers: [],
+        partitions: [{ row: 6, from: 'west', to: 9 }],
+        zones: { retail: { x: 1, y: 1, w: 11, h: 5 }, stock: { x: 1, y: 6, w: 11, h: 4 } },
+      },
+      // The stock room down one side, through the pier's gap.
+      {
+        name: 'side', width: 14, height: 10, exitX: 4,
+        piers: [{ x: 9, gap: [4, 5] }],
+        partitions: [],
+        zones: { retail: { x: 1, y: 1, w: 8, h: 8 }, stock: { x: 10, y: 1, w: 3, h: 8 } },
+      },
+    ],
+  },
+
+  // Motel room interiors (Downtown): a house kind (`rollHouseKind`, lib/houses.mjs) — `chance` of a
+  // `rooms` chunk's building interiors are a motel unit instead of what the chunk would roll, and
+  // `officeChance` of those the office (`CONFIG.motelOfficeInteriors`). A sheet building may also name
+  // it (`interiorKind: 'motel'`). The same keys as `houseInteriors`; one FLAT-single template room
+  // (`room`: bed, TV on dresser, nightstand) with the bathroom nook (`bath`) through a pier gap.
+  motelInteriors: {
+    seedSalt: 0x307E,
+    rooms: ['Town Center'],
+    chance: 0.35,
+    officeChance: 0.3,
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.5, ransacked: 0.35, trashed: 0.15 },
+    walls: {
+      room: { cinderblock: 1 },
+      bath: { cinderblock: 1 },
+    },
+    floorSet: 'motel',
+    furnitureSet: 'motel',
+    decor: {
+      chance: 0.3,
+      kinds: { window_curtain: 0.3, window_dark: 0.08, photo_frame: 0.12, light_switch: 0.06, outlet: 0.06, stain: 0.1, crack: 0.06 },
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: { stain: 3, crack: 3, window_dark: 2, window_curtain: 0.6, photo_frame: 0.6 },
+      trashed: { stain: 5, crack: 4, window_dark: 3, window_curtain: 0.4, photo_frame: 0.3 },
+    },
+    weathered: { abandoned: 0.25, ransacked: 0.4, trashed: 0.5 },
+    weatheredFloor: { abandoned: 0.12, ransacked: 0.22, trashed: 0.3 },
+    doorTrim: true,
+    floorplans: [
+      { name: 'standard', width: 11, height: 8, exitX: 3,
+        piers: [{ x: 7, gap: [3, 4] }], partitions: [],
+        zones: { room: { x: 1, y: 1, w: 6, h: 6 }, bath: { x: 8, y: 1, w: 2, h: 6 } } },
+      { name: 'compact', width: 10, height: 7, exitX: 3,
+        piers: [{ x: 6, gap: [3, 4] }], partitions: [],
+        zones: { room: { x: 1, y: 1, w: 5, h: 5 }, bath: { x: 7, y: 1, w: 2, h: 5 } } },
+    ],
+  },
+
+  // The motel office unit (`motelInteriors.officeChance`, or `interiorKind: 'motel-office'`): the
+  // `lobby` (front desk, key rack, vending machine) by the door, the manager's `back` room behind a
+  // partition doorway. Shares the `motel` floor and furniture sets.
+  motelOfficeInteriors: {
+    seedSalt: 0x307F,
+    rooms: [],
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.6, ransacked: 0.4 },
+    walls: {
+      lobby: { cinderblock: 1 },
+      back: { cinderblock: 0.6, 'wood-panel': 0.4 },
+    },
+    floorSet: 'motel',
+    furnitureSet: 'motel',
+    decor: {
+      chance: 0.3,
+      kinds: { window_curtain: 0.2, window_blinds: 0.15, window_dark: 0.08, photo_frame: 0.1, poster: 0.08, stain: 0.1, crack: 0.06 },
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: { stain: 3, crack: 3, window_dark: 2, window_curtain: 0.6, window_blinds: 0.6 },
+    },
+    weathered: { abandoned: 0.25, ransacked: 0.4 },
+    weatheredFloor: { abandoned: 0.12, ransacked: 0.22 },
+    doorTrim: true,
+    floorplans: [
+      { name: 'office', width: 10, height: 8, exitX: 6,
+        piers: [], partitions: [{ row: 4, from: 'east', to: 4 }],
+        zones: { lobby: { x: 1, y: 1, w: 8, h: 3 }, back: { x: 1, y: 4, w: 8, h: 3 } } },
+    ],
+  },
+
   // Indoor FURNITURE SETS (`placeZoneFurniture`, lib/furniture.mjs): named, so every interior whose
   // layout names zones can share one — `house` is THE shared house furniture set (two-story house,
   // farmhouse, motel, trailer reuse it), drawn from tools/object-tile-generator's `house-furniture`
@@ -2146,8 +2376,24 @@ export const CONFIG = {
   //   chance    a number, or per skin with a `default`
   //   at        `wall` | `open` | { beside: id } | { front: id, gap }, or a list tried in order
   //   id        names a placed piece for a later one's `beside` / `front`
+  //   sheet     the object's sheet when not the set's `sheet` (the trailer's reused house sink and stove)
   // Furniture is props, not containers: loot stays with the wall containers (`placeRoomContainers`).
   furnitureSets: {
+    // The motel (`CONFIG.motelInteriors` room + bath, `CONFIG.motelOfficeInteriors` lobby + back).
+    motel: {
+      seedSalt: 0x3F0E,
+      sheet: 'house-furniture',
+      zones: { room: [], bath: [], lobby: [], back: [] },
+    },
+    // The storefront (`CONFIG.storefrontInteriors`): front retail floor + stock room, per-shop skins.
+    storefront: {
+      seedSalt: 0xF0F5,
+      sheet: 'house-furniture',
+      zones: {
+        retail: [],
+        stock: [],
+      },
+    },
     house: {
       seedSalt: 0xF0E1,
       sheet: 'house-furniture',
@@ -2196,37 +2442,81 @@ export const CONFIG = {
         ],
       },
     },
-    // The trailer's strip (`CONFIG.trailerInteriors`): kitchenette, living, bed.
+    // The trailer's strip (`CONFIG.trailerInteriors`): kitchenette, living, bed — the `trailer-furniture`
+    // sheet plus the house sink counter and stove. `rusted` swaps in the broken / ransacked pieces.
     trailer: {
       seedSalt: 0xF0E2,
-      sheet: 'house-furniture',
+      sheet: 'trailer-furniture',
       zones: {
+        // One kitchenette run along the north wall, flush in scan order.
         kitchen: [
-          { object: 'fridge', at: 'wall' },
-          { object: 'kitchen-counter-sink-horizontal', at: 'wall' },
-          { object: 'stove', at: 'wall', chance: 0.7 },
+          { object: 'mini-fridge', at: 'wall', skins: { rusted: { 'mini-fridge-open': 0.6, 'mini-fridge': 0.4 } } },
+          { object: 'kitchenette-counter-horizontal', at: 'wall' },
+          { object: 'kitchen-counter-sink-horizontal', sheet: 'house-furniture', at: 'wall', chance: 0.6 },
+          { object: 'stove', sheet: 'house-furniture', at: 'wall', chance: 0.5 },
         ],
+        // Either side of the front door: the box TV on its cabinet, the fold-down table.
         living: [
-          { object: 'crt-tv-stand-horizontal', at: ['wall', 'open'] },
+          {
+            object: 'counter-box-tv-horizontal', at: ['wall', 'open'],
+            skins: { rusted: { 'counter-box-tv-smashed-horizontal': 0.6, 'counter-box-tv-horizontal': 0.4 } },
+          },
+          {
+            object: 'fold-down-table-horizontal', at: 'wall',
+            skins: { rusted: { 'fold-down-table-collapsed-horizontal': 0.5, 'fold-down-table-horizontal': 0.5 } },
+          },
         ],
         bedroom: [
-          { id: 'bed', object: 'double-bed-vertical', at: 'wall' },
-          { object: 'nightstand', at: { beside: 'bed' }, chance: 0.6 },
+          { id: 'bed', object: 'narrow-bed-vertical', at: 'wall', skins: { rusted: { 'narrow-bed-ransacked-vertical': 0.7, 'narrow-bed-vertical': 0.3 } } },
+          {
+            object: 'plastic-cabinet', at: [{ beside: 'bed' }, 'wall'], chance: 0.85,
+            skins: { rusted: { 'plastic-cabinet-ransacked': 0.6, 'plastic-cabinet': 0.4 } },
+          },
+          { object: 'plastic-cabinet', at: 'wall', chance: 0.35, skins: { rusted: 'plastic-cabinet-ransacked' } },
         ],
       },
     },
     // The log cabin (`CONFIG.cabinInteriors`): main room, tiny bedroom, pantry nook.
     cabin: {
       seedSalt: 0xF0E3,
-      sheet: 'house-furniture',
+      sheet: 'cabin-furniture',
       zones: {
         living: [
-          { object: 'double-bed-vertical', at: 'wall' },
+          { id: 'stove', object: 'wood-stove', at: 'wall' },
+          { object: 'firewood-pile', at: [{ beside: 'stove' }, 'wall'], chance: 0.85 },
+          { object: 'single-bed-vertical', at: 'wall', skins: { ransacked: 'single-bed-ransacked-vertical' } },
+          {
+            object: 'table-chairs', at: 'open',
+            skins: { ransacked: { 'table-chairs-overturned': 0.7, 'table-chairs': 0.3 } },
+          },
+          { object: 'record-player-stand', at: ['wall', 'open'] },
+          { object: 'rifle-rack', at: 'wall', chance: 0.7 },
         ],
+        // 3x4: the bed and a cupboard along the north wall, the pier-gap rows left clear.
         bedroom: [
-          { object: 'nightstand', at: 'wall' },
+          { object: 'single-bed-vertical', at: 'wall', skins: { ransacked: 'single-bed-ransacked-vertical' } },
+          {
+            object: 'wood-cabinet', at: 'wall',
+            skins: { ransacked: { 'wood-cabinet-ransacked': 0.7, 'wood-cabinet': 0.3 } },
+          },
         ],
-        pantry: [],
+        // Two wall cells beside the partition doorway: the pantry shelf, then a cupboard or sacks.
+        pantry: [
+          { object: 'pantry-shelf', at: 'wall', skins: { ransacked: 'pantry-shelf-looted' } },
+          {
+            object: { 'wood-cabinet': 0.6, 'grain-sacks': 0.4 }, at: 'wall',
+            skins: { ransacked: { 'wood-cabinet-ransacked': 0.6, 'grain-sacks': 0.4 } },
+          },
+        ],
+      },
+    },
+    // The detached garage (`CONFIG.garageInteriors`): workshop strip + car bay.
+    garage: {
+      seedSalt: 0xF0E4,
+      sheet: 'house-furniture',
+      zones: {
+        workshop: [],
+        bay: [],
       },
     },
   },
@@ -2236,11 +2526,73 @@ export const CONFIG = {
   // reuse it). Sheets are tools/ground-tile-generator's indoor floors in tilesets.json. Tables keyed by
   // skin fall back to `default`.
   //   zones     zone -> floor sheet weights, rolled once per zone (`fallback` for an unnamed zone)
+  //   skinZones per skin: zone -> floor sheet weights that replace `zones[zone]` for that skin
   //   variants  per skin: centre-variant weights [plain, 1, 2, 3, 4] per floor cell (#4 is the stained one)
+  //   doormat   per skin: chance of one multi-tile mat (`kinds` weights, `<kind>_<col>_<row>` on `sheet`)
+  //             on the floor cell inside the front door (`start`)
   //   rugs      zone -> chance of one straight-edged rug, `sheets` weights, size range, centre variants
+  //   lines     per skin: zone -> chance of painted north-south stall lines (`kind` / `wornKind` 1x3 cells on
+  //             `sheet`, one about every `stall` cells, `worn` chance per cell)
+  //   stamps    per skin: zone -> chance of one multi-tile decal (`kinds` weights, `<kind>_<col>_<row>` on `sheet`)
   //   decals    per skin: chance per open floor cell, then `kinds` weights (the sheet's `decals` names),
   //             times `byZone` multipliers
   floorSets: {
+    // The motel (`CONFIG.motelInteriors` room + bath, `CONFIG.motelOfficeInteriors` lobby + back).
+    motel: {
+      seedSalt: 0x3F1A,
+      zones: { room: { 'carpet-beige': 1 }, bath: { 'bath-tile': 1 }, lobby: { linoleum: 1 }, back: { 'carpet-thin': 1 } },
+      fallback: 'carpet-beige',
+      variants: { default: [0.45, 0.2, 0.15, 0.1, 0.1] },
+    },
+    // The storefront (`CONFIG.storefrontInteriors`): commercial vinyl retail floor with an entry mat
+    // inside the front door, bare-concrete stock room. Kiosk, gun shop, diner reuse the vinyl sheets.
+    storefront: {
+      seedSalt: 0xF1B5,
+      zones: { retail: { 'vinyl-checker': 0.5, 'vinyl-plain': 0.5 }, stock: { 'concrete-floor': 1 } },
+      skinZones: {
+        'video-rental': { retail: { 'vinyl-checker': 0.75, 'vinyl-plain': 0.25 } },
+        pharmacy: { retail: { 'vinyl-plain': 0.8, 'vinyl-checker': 0.2 } },
+      },
+      fallback: 'concrete-floor',
+      variants: { default: [0.45, 0.2, 0.15, 0.1, 0.1], liquor: [0.38, 0.2, 0.16, 0.12, 0.14] },
+      doormat: {
+        sheet: 'storefront-floor-decals',
+        chance: { default: 0.85 },
+        kinds: {
+          default: { doormat: 0.5, doormat_worn: 0.3, doormat_red: 0.2 },
+          pharmacy: { doormat: 0.6, doormat_red: 0.25, doormat_worn: 0.15 },
+          liquor: { doormat_worn: 0.5, doormat_red: 0.3, doormat: 0.2 },
+        },
+      },
+      decals: {
+        sheet: 'storefront-floor-decals',
+        chance: { default: 0.08, liquor: 0.1 },
+        kinds: {
+          default: {
+            scuff_marks: 3, receipts: 2, flyers: 1.5, grime: 2, water_stain: 1.5, boot_prints: 1.5,
+            wrappers: 1, grit: 1, cardboard: 0.5,
+          },
+          'video-rental': {
+            scuff_marks: 3, vhs_ribbon: 3, flyers: 2, receipts: 1.5, wrappers: 1.5, grime: 1.5,
+            water_stain: 1, boot_prints: 1, grit: 1, cardboard: 0.5,
+          },
+          pharmacy: {
+            pills: 3, receipts: 2.5, scuff_marks: 2, flyers: 1, grime: 1.5, water_stain: 1,
+            boot_prints: 1, wrappers: 1, grit: 1, cardboard: 0.5,
+          },
+          liquor: {
+            bottle_glass: 3, liquor_spill: 2.5, scuff_marks: 2, receipts: 1.5, grime: 2, boot_prints: 1.5,
+            water_stain: 1, wrappers: 1, grit: 1, cardboard: 0.5,
+          },
+        },
+        byZone: {
+          retail: { cardboard: 0.2, grit: 0.5 },
+          stock: {
+            cardboard: 6, grit: 4, wrappers: 2, water_stain: 2, scuff_marks: 0.4, receipts: 0.3, flyers: 0.2,
+          },
+        },
+      },
+    },
     house: {
       seedSalt: 0xF1A0,
       zones: {
@@ -2282,25 +2634,101 @@ export const CONFIG = {
     // The trailer (`CONFIG.trailerInteriors`): kitchenette, living strip, bed end.
     trailer: {
       seedSalt: 0xF1A1,
-      zones: { kitchen: { linoleum: 1 }, living: { 'carpet-beige': 1 }, bedroom: { 'carpet-beige': 1 } },
-      fallback: 'linoleum',
+      zones: {
+        kitchen: { 'linoleum-faux-wood': 1 },
+        living: { 'linoleum-faux-wood': 0.5, 'carpet-thin': 0.5 },
+        bedroom: { 'carpet-thin': 0.85, 'linoleum-faux-wood': 0.15 },
+      },
+      fallback: 'linoleum-faux-wood',
       variants: { default: [0.45, 0.2, 0.12, 0.1, 0.13], rusted: [0.25, 0.15, 0.15, 0.2, 0.25] },
+      // floor-rust: the rusted skin's see-through holes are decals only — no collider, no fall.
       decals: {
-        sheet: 'floor-stains',
-        chance: { default: 0.06, rusted: 0.14 },
+        sheet: 'floor-rust',
+        chance: { default: 0.06, rusted: 0.16 },
         kinds: {
-          default: { water_stain: 3, grime: 2, crumbs: 1, plaster: 1 },
-          rusted: { water_stain: 3, water_stain_large: 2, grime: 3, plaster: 1.5, glass: 1 },
+          default: { water_stain: 3, grime: 2, crumbs: 1, plaster: 1, rust_patch: 0.5, rust_flakes: 0.5 },
+          rusted: {
+            rust_hole: 3, rust_hole_large: 1.5, rust_patch: 3, rust_flakes: 2.5, soft_spot: 2,
+            water_stain: 2, water_stain_large: 1.5, grime: 2, plaster: 1,
+          },
         },
-        byZone: { kitchen: { crumbs: 4, grime: 1.5 } },
+        byZone: { kitchen: { crumbs: 4, grime: 1.5 }, bedroom: { soft_spot: 1.5, water_stain_large: 1.5 } },
       },
     },
     // The log cabin (`CONFIG.cabinInteriors`): main room, tiny bedroom, pantry nook.
     cabin: {
       seedSalt: 0xF1A2,
-      zones: { living: { 'wood-plank': 1 }, bedroom: { 'wood-plank': 1 }, pantry: { 'wood-plank': 1 } },
-      fallback: 'wood-plank',
-      variants: { default: [0.5, 0.2, 0.12, 0.1, 0.08] },
+      zones: {
+        living: { 'rustic-plank': 0.85, 'wood-plank': 0.15 },
+        bedroom: { 'rustic-plank': 0.8, 'wood-plank': 0.2 },
+        pantry: { 'rustic-plank': 1 },
+      },
+      fallback: 'rustic-plank',
+      variants: {
+        default: [0.42, 0.2, 0.16, 0.12, 0.1],
+        ransacked: [0.26, 0.16, 0.18, 0.18, 0.22],
+      },
+      rugs: {
+        zones: { living: 0.85, bedroom: 0.3 },
+        sheets: { 'rug-braided': 1 },
+        width: { min: 2, max: 4 },
+        height: { min: 2, max: 3 },
+        variants: {
+          default: [0.6, 0.1, 0.14, 0.06, 0.1],
+          ransacked: [0.3, 0.28, 0.14, 0.14, 0.14],
+        },
+      },
+      stamps: {
+        sheet: 'cabin-floor-decals',
+        zones: { default: { living: 0.6 }, ransacked: { living: 0.35 } },
+        kinds: { default: { bear_skin: 1 } },
+      },
+      decals: {
+        sheet: 'cabin-floor-decals',
+        chance: { default: 0.06, ransacked: 0.15 },
+        kinds: {
+          default: { pine_needles: 3, wood_chips: 2, hearth_ash: 1.5, mud_prints: 1, candle_wax: 1 },
+          ransacked: { mud_prints: 3, pine_needles: 2, hearth_ash: 2, wood_chips: 1.5, shell_casings: 1.5, candle_wax: 1 },
+        },
+        byZone: { living: { hearth_ash: 2.5, wood_chips: 1.5 }, pantry: { wood_chips: 2, hearth_ash: 0 } },
+      },
+    },
+    // The detached garage (`CONFIG.garageInteriors`): concrete slab, workshop strip + car bay. Its
+    // `floor-garage` sheet (oil, tire marks, drain, painted stall lines) is generic — auto repair shop,
+    // motor pool, warehouse and fire-station truck bays can reuse it.
+    garage: {
+      seedSalt: 0xF1A3,
+      zones: { workshop: { 'concrete-floor': 1 }, bay: { 'concrete-floor': 1 } },
+      fallback: 'concrete-floor',
+      variants: { default: [0.45, 0.2, 0.15, 0.1, 0.1], ransacked: [0.3, 0.15, 0.15, 0.2, 0.2] },
+      lines: {
+        sheet: 'floor-garage',
+        kind: 'paint_line',
+        wornKind: 'paint_line_worn',
+        stall: 3,
+        zones: { default: { bay: 0.6 } },
+        worn: { default: 0.35, ransacked: 0.6 },
+      },
+      stamps: {
+        sheet: 'floor-garage',
+        zones: { default: { bay: 0.55 }, ransacked: { bay: 0.75 } },
+        kinds: { default: { oil_slick: 1 } },
+      },
+      decals: {
+        sheet: 'floor-garage',
+        chance: { default: 0.08, ransacked: 0.16 },
+        kinds: {
+          default: { oil_stain: 3, oil_drip: 3, oil_stain_large: 1, tire_marks: 1.5, grime: 2, sawdust: 1, bolts: 1, drain_grate: 0.3 },
+          ransacked: {
+            oil_stain: 3, oil_drip: 2.5, oil_stain_large: 2, kitty_litter: 2, tire_marks: 2, grime: 2.5,
+            bolts: 2, paint_drips: 1.5, sawdust: 1, drain_grate: 0.3,
+          },
+        },
+        byZone: {
+          workshop: { sawdust: 4, bolts: 3, paint_drips: 2, tire_marks: 0, oil_stain_large: 0.3 },
+          bay: { oil_stain: 1.5, oil_stain_large: 2, tire_marks: 2, kitty_litter: 1.5, sawdust: 0.3 },
+        },
+      },
     },
     // THE shared earthen set: storm / root cellars (one `floor` zone), later sheds and barns.
     cellar: {
@@ -2456,9 +2884,20 @@ export const CONFIG = {
     'root-cellar': {
       material: 'shored-earth', width: 8, height: 8, northDepth: 0, exitType: 'cellar_ladder',
       hatchType: 'cellar_hatch', floorSet: 'cellar',
-      lore: [],
-      furniture: [],
-      containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.CARDBOARD_BOX_PILE]: 1 } },
+      lore: [{ decor: 'root_tendrils', x: 4 }, { decor: 'root_tendrils_hanging', x: 6 }],
+      // The food stash (sheets/cellar-props): preserve-jar shelves along the north and both side walls,
+      // a potato crate by the ladder, the cider barrel in the north-east corner, the herb rack standing
+      // free in the middle; the south wall is left for the containers.
+      furniture: [
+        { sheet: 'cellar-props', object: 'potato-crate', x: 1, y: 1 },
+        { sheet: 'cellar-props', object: 'preserve-shelf-full', x: 3, y: 1 },
+        { sheet: 'cellar-props', object: 'cider-barrel-crock-horizontal', x: 5, y: 1 },
+        { sheet: 'cellar-props', object: 'preserve-shelf-vertical', x: 1, y: 3 },
+        { sheet: 'cellar-props', object: 'herb-drying-rack-horizontal', x: 3, y: 3 },
+        { sheet: 'cellar-props', object: 'preserve-shelf-vertical', x: 6, y: 3 },
+      ],
+      // Loot tier: farm food stores, cardboard and wooden crates, no metal.
+      containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.CARDBOARD_BOX_PILE]: 1.2, [ContainerType.WOODEN_CRATE]: 0.8, [ContainerType.METAL_BOX]: 0, [ContainerType.METAL_CRATE]: 0, [ContainerType.METAL_BARREL]: 0 } },
     },
   },
 

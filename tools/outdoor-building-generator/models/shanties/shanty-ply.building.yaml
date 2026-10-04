@@ -1,0 +1,23 @@
+# Shanties family (woods, swamp, town edges): a survivor's scrap shack. Plywood sheets nailed up, a
+# corrugated sheet patching the east end, a rusted tin lean-to roof held down with rocks, a stovepipe.
+name: shanties-shanty-ply
+description: Survivor scrap shanty, 3x2, plywood walls patched with corrugated metal, rusted tin shed roof (rising to the back), scrap sheets and rocks on it, stovepipe.
+footprint: [3, 2]
+heights: [1]
+entry: enter
+seed: 201
+materials: {wall: plywood, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: shed, low: south, pitch: 0.3, overhang: 1, fascia: 1}
+door: {x: 20, w: 9, h: 12}
+parts:
+  - {box: [32, -1, 0, 47, 2, 14], mat: metal_ribbed, decal: true, tag: patch-tin}
+  - {box: [2, -1, 2, 14, 2, 12], mat: tarp, decal: true, tag: patch-tarp}    # tarp nailed over a window hole
+  - {box: [47, 4, 0, 49, 29, 13], mat: tarp, decal: true, tag: patch-tarp-east}
+features:
+  - {type: scrap_sheet, x: 3, y: 4, w: 15, d: 8, mat: roof_tin, angle: -8, seed: 2}      # a galvanized sheet over a rust hole
+  - {type: scrap_sheet, x: 25, y: 15, w: 13, d: 9, mat: scrap_ply, angle: 12, seed: 5}
+  - {type: roof_rocks, x: 2, y: 3, w: 5, d: 9, count: 2, size: 3, seed: 3}
+  - {type: roof_rocks, x: 15, y: 9, w: 5, d: 5, count: 1, size: 3, seed: 8}
+  - {type: roof_rocks, x: 34, y: 20, w: 7, d: 6, count: 2, size: 3, seed: 7}
+  - {type: vent_pipe, x: 40, y: 8, r: 1, h: 8}
+  - {type: moss_patch, x: 16, y: 20, w: 10, d: 7, conditions: [abandoned]}

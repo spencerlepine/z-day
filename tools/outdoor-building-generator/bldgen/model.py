@@ -341,10 +341,30 @@ def build(model, facing="S", height=None, condition=None):
         c = np.array([[x0, y0, 0], [x1, y1, 0]], float) @ rot.T + off
         lo, hi = c.min(0), c.max(0)
         colliders.append((int(lo[0]), int(img_h - hi[1]), int(hi[0] - lo[0]), int(hi[1] - lo[1])))
+    # `walkable` tile rects (south-facing, like blocks) are open floor inside the footprint (a ruin's
+    # slab): they leave the colliders, which become the rest of the footprint cut into rects
+    walkable = []
+    if model.get("walkable"):
+        Wt, Dt = model["footprint"]
+        solid = np.zeros((Dt, Wt), bool)
+        for b in model["blocks"]:
+            x0, y0, x1, y1 = b["rect"]
+            solid[y0:y1, x0:x1] = True
+        for x0, y0, x1, y1 in model["walkable"]:
+            solid[y0:y1, x0:x1] = False
+
+        def to_sprite(x0, y0, x1, y1):
+            c = np.array([[x0, y0, 0], [x1, y1, 0]], float) * TILE @ rot.T + off
+            lo, hi = c.min(0), c.max(0)
+            return (int(lo[0]), int(img_h - hi[1]), int(hi[0] - lo[0]), int(hi[1] - lo[1]))
+
+        colliders = [to_sprite(*r) for r in _rects(solid)]
+        walkable = [to_sprite(*r) for r in model["walkable"]]
     return {
         "scene": Scene(solids), "decals": decals, "size": (img_w, img_h), "height": height,
         "wall_rects": wall_rects,     # south-facing model px (only meaningful for facing S)
         "facing": facing, "footprint_tiles": (nW // TILE, nD // TILE), "colliders": colliders,
+        "walkable": walkable,         # open floor inside the footprint (`walkable`), sprite px
         # the bounding footprint: the bottom nD rows; everything above is walk-behind roof
         "collider": (0, img_h - nD, nW, nD),
         "warnings": warnings,

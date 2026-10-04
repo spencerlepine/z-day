@@ -303,6 +303,12 @@ wall materials, 50001-54160):
 | `buildings-shapes` | 110001 | 240 | 9120 |
 | `buildings-roofs` | 120001 | 240 | 7392 |
 | `buildings-cabins` | 130001 | 96 | 2784 (shipped; placed by `structures.art`) |
+| `buildings-homes` | 140001 | 192 | 8736 (shipped; Residential South `rooms[].art`) |
+| `buildings-barns` | 160001 | 72 | 4032 (shipped; Southern Fields `rooms[].art`) |
+| `buildings-homes-2` | 170001 | 192 | 9840 (shipped; Residential South `rooms[].art`) |
+| `buildings-outhouses` | 180001 | 72 | 240 (shipped; placed beside cabins, `companions`) |
+| `buildings-garages` | 190001 | 144 | 2976 (shipped; Residential South `rooms[].art`) |
+| `buildings-shanties` | 200001 | 48 | 672 (shipped; forest `structures.art`) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a

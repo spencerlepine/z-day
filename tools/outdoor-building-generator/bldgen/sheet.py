@@ -11,6 +11,8 @@ src/systems/world/TilesetSystem.ts), as tools/object-tile-generator writes it. A
   space, so the copies are the same world rectangle), and the box's y > 0 makes the cell sort at the
   footprint's south edge, so an entity standing behind the building is drawn behind its roof.
 * Cells with no building pixels (an L's notch, only shadow) have no collider: walkable ground.
+* WALKABLE cells (a model's `walkable` tile rects: a ruin's open floor slab) have no collider either, so
+  they are not depth sorted and draw under entities; the footprint's solid part is cut into rects round them.
 
 The door cell is a tile like any other (a `facade` building keeps it), and the door's own frames go
 in the atlas, keyed `<object>-door-closed` / `-open` / `-highlight`, for the map generator to swap in
@@ -117,10 +119,12 @@ def pack(sizes, columns):
     return out, max((r + h for (c, r), (w, h) in zip(out, sizes)), default=0)
 
 
-def cell_solid(colliders, img, cx, cy):
+def cell_solid(colliders, img, cx, cy, walkable=()):
     """`solid` for cell (cx, cy): True inside a footprint, the footprint box below it for roof over
-    open ground, None for open ground."""
+    open ground, None for open ground and for a `walkable` floor cell inside the footprint."""
     x0, y0 = cx * TILE, cy * TILE
+    if any(bx <= x0 and x0 + TILE <= bx + bw and by <= y0 and y0 + TILE <= by + bh for bx, by, bw, bh in walkable):
+        return None
     for bx, by, bw, bh in colliders:
         if bx <= x0 and x0 + TILE <= bx + bw and by <= y0 and y0 + TILE <= by + bh:
             return True
@@ -167,7 +171,7 @@ def build_sheet(sheet_path, workers=None, shadows=True):
         tiles = {}
         for cy in range(hh):
             for cx in range(w):
-                solid = cell_solid(b["colliders"], img, cx, cy)
+                solid = cell_solid(b["colliders"], img, cx, cy, b.get("walkable", ()))
                 if solid == "orphan":
                     warnings.append(f"{name}: cell {cx},{cy} has art but no footprint below it")
                     solid = None

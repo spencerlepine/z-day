@@ -1,0 +1,16 @@
+# Sheds family (suburbs): backyard shed painted to match a green house, 2x2, facade. Cedar-shake side
+# gable, a plank door off to one side and a small window beside it.
+name: sheds-wood-green
+description: Wooden shed, 2x2, green clapboard, shake side gable, plank door (art only) and a small window.
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 227
+materials: {wall: siding_green, roof: roof_shake, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.7, overhang: 2}
+parts:
+  - {box: [4, -1, 0, 16, 3, 13], mat: trim_wood, decal: true, tag: door-frame}
+  - {box: [5, -1, 1, 15, 4, 12], mat: door_wood, subtract: true, tag: door}
+features:
+  - {type: window, wall: south, x: 20, z: 5, w: 7, h: 5}
+  - {type: moss_patch, x: 16, y: 4, w: 10, d: 6, conditions: [abandoned]}

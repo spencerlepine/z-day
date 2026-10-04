@@ -47,7 +47,12 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   posters, vents, grime streaks, riser pipes with a valve, hairline cracks, and the lore set — wall
   calendar, blood symbol, pinned area map, and the veteran bunkers' checklist / tally marks / last
   words / bare outline / empty brackets, and the shelter set's tornado-safety `emergency_poster` and
-  yellow-and-black `shelter_sign` (storm cellar) — are drawn over a COPY of a face-bearing piece, on face
+  yellow-and-black `shelter_sign` (storm cellar), and the root cellar's `root_tendrils` (roots broken
+  through the lagging) and `root_tendrils_hanging` (a fringe of dangling roots, a cobweb), and the
+  trailer's `window_blinds` / `window_blinds_broken` (a small aluminium window, venetian blinds shut or
+  torn half out) and `ceiling_sag` (a water stain blooming under the cap), and the log cabin's
+  `window_shuttered` (four panes between green plank shutters), `antlers` (a mounted rack) and
+  `fireplace` (fieldstone chimney breast, mantel, embered firebox) — are drawn over a COPY of a face-bearing piece, on face
   pixels only, so the variant keeps its base piece's silhouette, collider and connecting edges and
   drops into any run the base can. 1-high walls use `wall_run_north_*`; tall walls use
   `mass_face_start_*` (streaks), `face_fill_*` (windows, posters, lore, pipes, cracks) and
@@ -61,7 +66,8 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
 - **Gids are append-only.** Each material owns 1000 gids (`FIRSTGIDS`): drywall 60001,
   wood-panel 61001, cinderblock 62001, concrete 63001, wallpaper 64001, clinical 65001,
   sewer-brick 66001, steel 67001, stone 68001, cage 69001, glass 70001, wallpaper-floral 71001, wallpaper-trellis 72001,
-  drywall-painted 73001, shored-earth 74001 (50001-54xxx are the
+  drywall-painted 73001, shored-earth 74001, wood-panel-dark 75001 (dark 70s trailer paneling), log 76001 (stacked
+  round logs, chinking, sawn log ends at cap corners — cabins, sheds, ranger stations, barns) (50001-54xxx are the
   outdoor wall materials).
   A new material takes the next free thousand. Piece k of a material is `firstgid + k`, with k the
   template gid minus 4201 — same layout, names, and colliders as the template.

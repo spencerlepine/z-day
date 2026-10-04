@@ -90,7 +90,9 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       // The chunk's `rooms[].interiorLore` pins go in its first interior (see `resolveLorePins`).
       ...(specs.length === 0 && interiorLore.length ? { lore: interiorLore } : {}),
       // A residential chunk's interiors are houses (`CONFIG.houseInteriors`, lib/houses.mjs).
-      ...(isHouseChunk(name) ? houseSpec(destId, rollHouseKind(destId, name)) : {}),
+      // A sheet building may name its own (`CONFIG.buildings.sheets[].interiorKind`: a detached garage).
+      ...(cell.interiorKind ? houseSpec(destId, cell.interiorKind)
+        : isHouseChunk(name) ? houseSpec(destId, rollHouseKind(destId, name)) : {}),
       // Rooms are not on the world minimap (gen-minimap.mjs skips anything `indoor`), but the
       // field is part of the map format, so it inherits the parent's slot rather than defaulting
       // to a meaningless (0, 0).
@@ -111,8 +113,12 @@ function houseSpec(destId, kind) {
   const house = rollHouse(destId, kind);
   return {
     house,
-    material: house.wallMaterials.living,
-    authored: { width: house.width, height: house.height, northDepth: 0, layout: false, exitX: house.exitX },
+    material: house.wallMaterials.living ?? Object.values(house.wallMaterials)[0],
+    authored: {
+      width: house.width, height: house.height, northDepth: 0, layout: false, exitX: house.exitX,
+      exitType: houseConfig(house).exitType,
+      containers: houseConfig(house).containers, containerTypes: houseConfig(house).containerTypes,
+    },
   };
 }
 
@@ -728,7 +734,7 @@ export function generateInteriorRoom(spec, budget) {
   assertRoomConnected(baseLayer, structureLayer, width, height, spawnX, spawnY, interactables, spec.id);
 
   // Material and decor LAST, once every pass that compares against the template gids is done.
-  const lore = [...(authored?.lore ?? []), ...(spec.lore ?? [])];
+  const lore = [...(authored?.lore ?? []), ...(spec.lore ?? []), ...(house?.lore ?? [])];
   const skin = skinInteriorWalls(baseLayer, structureLayer, width, height, spec.material, spec.id, lore, house);
   if (house) console.log(`  ${spec.id}: ${house.kind} "${house.floorplan}"${house.mirrored ? ' (mirrored)' : ''}, ${house.skin}`);
   console.log(`  ${spec.id}: ${skin.cells} cells drawn in ${skin.sheets.join(' + ')} (north wall ${northDepth + 1} high), `
@@ -963,8 +969,10 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
   const weatherChance = house ? houseCfg.weathered[house.skin] : cfg.weathered;
   const weatherFloorChance = house ? houseCfg.weatheredFloor[house.skin] : cfg.weatheredFloor;
   const quiet = lore.length > 0 && !house;
-  const trims = house && houseCfg.doorTrim
-    ? new Map([[INDOOR_WALLS.RUN_N_END_E, 'wall_run_north_end_east_door_trim'], [INDOOR_WALLS.RUN_N_END_W, 'wall_run_north_west_end_faced_door_trim']])
+  // `doorTrim`: true for `door_trim`, or the decor to draw there instead (a garage's `rollup_track`).
+  const trimKind = houseCfg?.doorTrim === true ? 'door_trim' : houseCfg?.doorTrim;
+  const trims = house && trimKind
+    ? new Map([[INDOOR_WALLS.RUN_N_END_E, `wall_run_north_end_east_${trimKind}`], [INDOOR_WALLS.RUN_N_END_W, `wall_run_north_west_end_faced_${trimKind}`]])
     : new Map();
   const pinned = resolveLorePins(lore, structureLayer, width, sheet, base, cellSheet, mapId);
   const sheets = new Set([sheet.name]);

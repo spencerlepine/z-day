@@ -1,0 +1,44 @@
+# The cabin pantry shelf (1x1): a tall open knotty-pine shelf unit against the wall, three shelves of
+# dull tin cans and a couple of preserve jars, a burlap sack slumped on the bottom. Collides on its
+# footprint. Base for pantry-shelf-looted.
+name: pantry-shelf
+description: A tall open pine pantry shelf of dented tin cans and preserve jars, a burlap sack on the bottom shelf.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 4]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.35}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.3, 0.95]}
+  back:   {ramp: cabin-pine, bands: [0.9, 1.2, 1.5]}
+  tin:    {ramp: cabin-tin, bands: [-0.3, 0.3, 0.95], priority: 2}
+  label:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  peach:  {ramp: cellar-jar-peach, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lid:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  sack:   {ramp: cabin-burlap, bands: [-0.3, 0.3, 0.95], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: back, box: {c: [0, 0.44, 0.37], half: [0.4, 0.02, 0.36]}}
+  - {group: frame, mat: wood, box: {c: [-0.39, 0.3, 0.37], half: [0.03, 0.15, 0.37]}}
+  - {group: frame, mat: wood, box: {c: [0.39, 0.3, 0.37], half: [0.03, 0.15, 0.37]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.3, 0.03], half: [0.37, 0.14, 0.02]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.3, 0.28], half: [0.37, 0.14, 0.015]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.3, 0.52], half: [0.37, 0.14, 0.015]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.3, 0.73], half: [0.4, 0.15, 0.015]}}
+  - {group: goods, mat: sack, ellipsoid: {c: [-0.12, 0.3, 0.13], r: [0.2, 0.11, 0.1]}, noise: {amp: 0.02, freq: 9}}
+  - {group: goods, mat: tin, cone: {a: [0.2, 0.28, 0.05], b: [0.2, 0.28, 0.17], r1: 0.06, r2: 0.06}, regions: [{where: "abs(z - 0.11) < 0.03", mat: label}]}
+  - {group: goods, mat: tin, cone: {a: [-0.24, 0.28, 0.295], b: [-0.24, 0.28, 0.41], r1: 0.06, r2: 0.06}, regions: [{where: "abs(z - 0.35) < 0.03", mat: label}]}
+  - {group: goods, mat: tin, cone: {a: [-0.1, 0.28, 0.295], b: [-0.1, 0.28, 0.41], r1: 0.06, r2: 0.06}}
+  - {group: goods, mat: peach, cone: {a: [0.06, 0.28, 0.295], b: [0.06, 0.28, 0.43], r1: 0.065, r2: 0.06}}
+  - {group: goods, mat: lid, cone: {a: [0.06, 0.28, 0.43], b: [0.06, 0.28, 0.45], r1: 0.055, r2: 0.055}}
+  - {group: goods, mat: tin, cone: {a: [0.22, 0.28, 0.295], b: [0.22, 0.28, 0.41], r1: 0.06, r2: 0.06}, regions: [{where: "abs(z - 0.35) < 0.03", mat: label}]}
+  - {group: goods, mat: tin, cone: {a: [-0.22, 0.28, 0.535], b: [-0.22, 0.28, 0.63], r1: 0.06, r2: 0.06}}
+  - {group: goods, mat: peach, cone: {a: [0.0, 0.28, 0.535], b: [0.0, 0.28, 0.67], r1: 0.065, r2: 0.06}}
+  - {group: goods, mat: lid, cone: {a: [0.0, 0.28, 0.67], b: [0.0, 0.28, 0.69], r1: 0.055, r2: 0.055}}
+  - {group: goods, mat: tin, cone: {a: [0.2, 0.28, 0.535], b: [0.2, 0.28, 0.63], r1: 0.06, r2: 0.06}, regions: [{where: "abs(z - 0.58) < 0.025", mat: label}]}

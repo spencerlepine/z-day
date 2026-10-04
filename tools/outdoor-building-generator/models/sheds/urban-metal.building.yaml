@@ -1,0 +1,15 @@
+# Sheds family (suburbs): a hardware-store galvanized steel shed, 2x2, facade. Ribbed walls, a low tin
+# side gable, twin sliding doors.
+name: sheds-urban-metal
+description: Steel shed, 2x2, galvanized ribbed walls, low tin side gable, twin sliding doors (art only).
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 225
+materials: {wall: metal_ribbed, roof: roof_tin, trim: trim_concrete, door: door_metal}
+roof: {type: gable, ridge: x, pitch: 0.3, overhang: 2}
+parts:
+  - {box: [6, -1, 1, 26, 3, 12], mat: door_metal, decal: true, tag: doors}
+  - {box: [15, -1, 1, 17, 3, 12], mat: trim_concrete, decal: true, tag: door-split}
+features:
+  - {type: weather, kind: rust_streaks, conditions: [abandoned]}

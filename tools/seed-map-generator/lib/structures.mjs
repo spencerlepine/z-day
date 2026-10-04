@@ -451,7 +451,7 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
     // A sheet building where the area type's `art` rolls one. No `art`, no roll: the template only.
     const sheet = art ? weightedKey(art, Object.keys(art), rng()) : TEMPLATE_ART;
     if (sheet !== TEMPLATE_ART) {
-      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects);
+      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets);
       if (door !== undefined) sheets.add(sheet);
       if (door) doorCells.push(door);
       continue;
@@ -563,13 +563,23 @@ function buildingSheet(name) {
  * The record pushed onto `placedRects` is the footprint's bounds, not the sprite's, so the containers
  * and props line the walls rather than the open ground under the roof. Returns the door cell, null
  * for a building with no door, or undefined when no spot fitted.
+ *
+ * A `facade` variant keeps its door tile: no door cell, no interactable. A sheet's `companions`
+ * (sheet -> chance) roll a small building beside this one (an outhouse by a cabin), `spacing` off its
+ * sprite: placed before this one's spacing ring is reserved, so the two may stand that close. `near`
+ * is that anchor's sprite rect; each sheet placed is added to `sheets`.
  */
-function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects) {
+function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null) {
   const { spacing } = CONFIG.buildings;
-  const { models, facings, heights, conditions } = CONFIG.buildings.sheets[sheetName];
+  const { models, facings, heights, conditions, companions } = CONFIG.buildings.sheets[sheetName];
   const sheet = buildingSheet(sheetName);
   const roll = (weights) => weightedKey(weights, Object.keys(weights), rng());
-  const name = `${roll(models)}-${roll(facings).toLowerCase()}-h${roll(heights)}-${roll(conditions)}`;
+  // Re-roll when a model doesn't come in the rolled height / facing / condition (barns: small h2 only, medium h3
+  // only; concrete foundations: h1 south only), often enough that a rare model still turns up.
+  let name;
+  for (let tries = 0; tries < 100 && !sheet.objects[name]; tries++) {
+    name = `${roll(models)}-${roll(facings).toLowerCase()}-h${roll(heights)}-${roll(conditions)}`;
+  }
   const object = sheet.objects[name];
   if (!object) throw new Error(`${sheetName}: no variant "${name}" (CONFIG.buildings.sheets)`);
 
@@ -586,8 +596,10 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
   };
 
   for (let attempt = 0; attempt < 60; attempt++) {
-    const bx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - w));
-    const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - h));
+    const { bx, by } = near ? besideSpot(near, w, h, spacing) : {
+      bx: randInt(interior.minX, Math.max(interior.minX, interior.maxX - w)),
+      by: randInt(interior.minY, Math.max(interior.minY, interior.maxY - h)),
+    };
 
     if (!footprintInside(interior, width, height, bx - spacing, by - spacing, w + spacing * 2, h + spacing * 2)) continue;
 
@@ -600,7 +612,8 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
     }
     if (!fits) continue;
 
-    const doorAt = object.door ? { x: bx + object.door.cell[0], y: by + object.door.cell[1] } : null;
+    const doorAt = object.door && object.entry !== 'facade'
+      ? { x: bx + object.door.cell[0], y: by + object.door.cell[1] } : null;
     let sealGid = 0;
     for (const c of cells) {
       const x = bx + c.cx;
@@ -610,6 +623,13 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
         continue;
       }
       structureLayer[idx(x, y, width)] = c.gid;
+    }
+
+    for (const [companion, chance] of Object.entries(companions ?? {})) {
+      if (rng() >= chance) continue;
+      const placed = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, companion, placedRects,
+        sheets, { x: bx, y: by, w, h });
+      if (placed !== undefined) sheets.add(companion);
     }
 
     for (let x = bx - spacing; x < bx + w + spacing; x++) {
@@ -624,9 +644,18 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
     placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0 });
     if (!doorAt) return null;
     const { closed, open, highlight } = object.door.frames;
-    return { ...doorAt, sealGid, sprites: { intact: closed, damaged: open, highlight } };
+    const { interiorKind } = CONFIG.buildings.sheets[sheetName];
+    return { ...doorAt, sealGid, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind ? { interiorKind } : {}) };
   }
   return undefined;
+}
+
+/** A w x h spot `gap` cells off one side of `near` (west, east or behind it), aligned to its back or front. */
+function besideSpot(near, w, h, gap) {
+  const side = randInt(0, 2);
+  if (side === 2) return { bx: randInt(near.x, near.x + near.w - w), by: near.y - gap - h };
+  const bx = side === 0 ? near.x - gap - w : near.x + near.w + gap;
+  return { bx, by: rng() < 0.5 ? near.y : near.y + near.h - h };
 }
 
 /**

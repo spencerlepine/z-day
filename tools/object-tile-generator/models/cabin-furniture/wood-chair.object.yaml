@@ -1,0 +1,28 @@
+# A wooden chair (1x1): a plain pine kitchen chair, plank seat on four legs, a two-slat back on the
+# north side (facing south). Its origin is the seat's centre, so `turn` spins it in place; the table
+# sets include it. Collides on its footprint.
+name: wood-chair
+description: A plain knotty-pine kitchen chair with a two-slat back.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 5]
+shadow: {rx: 4, ry: 2, dy: 0}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: cabin-pine, bands: [-0.3, 0.3, 0.95]}
+  leg:   {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+
+groups:
+  frame: {k: 0.0}
+  seat: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: leg, box: {c: [-0.14, -0.14, 0.19], half: [0.025, 0.025, 0.19]}}
+  - {group: frame, mat: leg, box: {c: [0.14, -0.14, 0.19], half: [0.025, 0.025, 0.19]}}
+  - {group: frame, mat: wood, box: {c: [-0.14, 0.14, 0.36], half: [0.025, 0.025, 0.36]}}
+  - {group: frame, mat: wood, box: {c: [0.14, 0.14, 0.36], half: [0.025, 0.025, 0.36]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.14, 0.66], half: [0.14, 0.02, 0.04]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.14, 0.52], half: [0.14, 0.02, 0.03]}}
+  - {group: seat, mat: wood, box: {c: [0, 0, 0.39], half: [0.18, 0.18, 0.025], radius: 0.01}}

@@ -182,6 +182,42 @@ MATERIALS = [
                   baseboard=(70, 54, 40), mottle=0.4),
         floor=[(104, 86, 66), (110, 91, 70)],
     ),
+    # Mobile home / trailer: the darker 70s walnut-look paneling, wide sheets with a deep groove.
+    dict(
+        name='wood-panel-dark',
+        label='Dark wood panel',
+        summary='dark 70s walnut-look trailer paneling, wide sheets with deep grooves, on a worn plank floor',
+        outline=[(32, 26, 24)],
+        cap=dict(ramp=[(122, 96, 72), (130, 104, 78)], joints=[7, 15], joint=(96, 74, 54)),
+        face=dict(kind='panel', ramp=[(98, 72, 52), (82, 60, 44), (90, 66, 48)],
+                  seam=(58, 42, 32), seam_every=8, baseboard=(64, 48, 36), mottle=0.4),
+        floor=[(124, 100, 76), (138, 114, 88)],
+    ),
+    # Log construction: cabins, sheds, ranger stations, barn lofts, farmhouses — stacked round logs
+    # with pale chinking, sawn log ends where the cap turns a corner; wide worn plank floor.
+    dict(
+        name='log',
+        label='Log',
+        summary='stacked weathered round logs with pale chinking between the courses, sawn log ends at the corners, on wide worn planks',
+        outline=[(36, 28, 22)],
+        cap=dict(ramp=[(146, 112, 76), (154, 120, 82)], joints=[], joint=(112, 84, 56),
+                 grain=(124, 94, 62), end=(176, 146, 104)),
+        face=dict(kind='logs', ramp=[(136, 100, 64), (116, 84, 54), (126, 92, 58)],
+                  joint=(170, 160, 136), grain=(106, 76, 48), baseboard=(78, 58, 38), mottle=0.35),
+        floor=[(126, 98, 70), (138, 110, 80)],
+    ),
+    # Unfinished framing: detached garages, auto shops, sheds, barns — bare 2x4 studs over the back of
+    # the plywood sheathing, a doubled top plate for the cap, the bottom plate at the foot; slab floor.
+    dict(
+        name='stud-plywood',
+        label='Stud and plywood',
+        summary='bare pine 2x4 studs and fire blocking over weathered plywood sheathing, a doubled top plate, on a grey concrete slab',
+        outline=[(38, 32, 28)],
+        cap=dict(ramp=[(170, 146, 108), (178, 154, 116)], joints=[7, 15], joint=(132, 110, 80)),
+        face=dict(kind='studs', ramp=[(140, 116, 84), (122, 100, 72), (130, 108, 78)],
+                  stud=(182, 156, 112), grain=(118, 96, 68), baseboard=(150, 126, 90), mottle=0.4),
+        floor=[(128, 128, 124), (140, 140, 136)],
+    ),
 ]
 
 

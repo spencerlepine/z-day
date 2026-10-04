@@ -1,0 +1,35 @@
+# The wooden cabinet (1x1): a tall knotty-pine cupboard against the wall, two plank doors with
+# battens and wooden turn-buttons, a moulded top. Collides on its footprint. Shared by the cabin,
+# ranger station and farmhouse; base for wood-cabinet-ransacked.
+name: wood-cabinet
+description: A tall knotty-pine cupboard with two batten doors and wooden turn-buttons, shut.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.3, 0.95]}
+  seam:   {ramp: cabin-pine, bands: [0.9, 1.2, 1.5], priority: 2}
+  batten: {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4], priority: 2}
+  knob:   {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.27, 0.36], half: [0.41, 0.19, 0.34], radius: 0.015}
+    regions:
+      - {where: "(y < 0.1) & ((abs(x) < 0.012) | (z < 0.05))", mat: seam}
+  - {group: body, mat: wood, box: {c: [0, 0.27, 0.71], half: [0.43, 0.21, 0.025], radius: 0.01}}
+  - {group: bits, mat: batten, box: {c: [-0.2, 0.075, 0.24], half: [0.16, 0.01, 0.025]}}
+  - {group: bits, mat: batten, box: {c: [0.2, 0.075, 0.24], half: [0.16, 0.01, 0.025]}}
+  - {group: bits, mat: batten, box: {c: [-0.2, 0.075, 0.55], half: [0.16, 0.01, 0.025]}}
+  - {group: bits, mat: batten, box: {c: [0.2, 0.075, 0.55], half: [0.16, 0.01, 0.025]}}
+  - {group: bits, mat: knob, box: {c: [-0.05, 0.065, 0.4], half: [0.025, 0.02, 0.025]}}
+  - {group: bits, mat: knob, box: {c: [0.05, 0.065, 0.4], half: [0.025, 0.02, 0.025]}}

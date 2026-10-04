@@ -1,5 +1,5 @@
 # The preserve shelf (1x2) turned to run north-south along a side wall: a low rough plank shelf on
-# posts, two shelves of mason jars. Collides on its footprint.
+# posts, two staggered rows of mason jars on it. Collides on its footprint.
 name: preserve-shelf-vertical
 description: A low rough plank shelf of preserve jars running along the cellar's side wall.
 cells: [1, 2]
@@ -22,29 +22,21 @@ groups:
   goods: {k: 0.0, join: 0.0}
 
 parts:
-  - {group: shelf, mat: post, box: {c: [-0.18, 0.22, 0.36], half: [0.035, 0.035, 0.36]}}
-  - {group: shelf, mat: post, box: {c: [-0.18, 1.5, 0.36], half: [0.035, 0.035, 0.36]}}
-  - {group: shelf, mat: post, box: {c: [0.18, 0.22, 0.36], half: [0.035, 0.035, 0.36]}}
-  - {group: shelf, mat: post, box: {c: [0.18, 1.5, 0.36], half: [0.035, 0.035, 0.36]}}
-  - {group: shelf, mat: wood, box: {c: [0, 0.86, 0.06], half: [0.22, 0.7, 0.025]}}
-  - {group: shelf, mat: wood, box: {c: [0, 0.86, 0.42], half: [0.22, 0.7, 0.025]}}
-  - {group: goods, mat: peach, box: {c: [0.00, 1.38, 0.21], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 1.38, 0.35], half: [0.085, 0.075, 0.025]}}
-  - {group: goods, mat: beet, box: {c: [0.00, 1.10, 0.21], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 1.10, 0.35], half: [0.085, 0.075, 0.025]}}
-  - {group: goods, mat: pickle, box: {c: [0.00, 0.82, 0.21], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 0.82, 0.35], half: [0.085, 0.075, 0.025]}}
-  - {group: goods, mat: peach, box: {c: [0.00, 0.54, 0.21], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 0.54, 0.35], half: [0.085, 0.075, 0.025]}}
-  - {group: goods, mat: beet, box: {c: [0.00, 0.30, 0.21], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 0.30, 0.35], half: [0.085, 0.075, 0.025]}}
-  - {group: goods, mat: beet, box: {c: [0.00, 1.38, 0.56], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 1.38, 0.71], half: [0.085, 0.075, 0.025]}}
-  - {group: goods, mat: pickle, box: {c: [0.00, 1.10, 0.56], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 1.10, 0.71], half: [0.085, 0.075, 0.025]}}
-  - {group: goods, mat: peach, box: {c: [0.00, 0.82, 0.56], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 0.82, 0.71], half: [0.085, 0.075, 0.025]}}
-  - {group: goods, mat: beet, box: {c: [0.00, 0.54, 0.56], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 0.54, 0.71], half: [0.085, 0.075, 0.025]}}
-  - {group: goods, mat: pickle, box: {c: [0.00, 0.30, 0.56], half: [0.1, 0.09, 0.12], radius: 0.04}}
-  - {group: goods, mat: lid, box: {c: [0.00, 0.30, 0.71], half: [0.085, 0.075, 0.025]}}
+  - {group: shelf, mat: post, box: {c: [-0.18, 0.22, 0.15], half: [0.035, 0.035, 0.15]}}
+  - {group: shelf, mat: post, box: {c: [-0.18, 1.5, 0.15], half: [0.035, 0.035, 0.15]}}
+  - {group: shelf, mat: post, box: {c: [0.18, 0.22, 0.15], half: [0.035, 0.035, 0.15]}}
+  - {group: shelf, mat: post, box: {c: [0.18, 1.5, 0.15], half: [0.035, 0.035, 0.15]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.86, 0.3], half: [0.24, 0.72, 0.025]}}
+  - {group: shelf, mat: post, box: {c: [0, 0.86, 0.06], half: [0.2, 0.68, 0.02]}}
+  - {group: goods, mat: peach, box: {c: [0.10, 1.42, 0.45], half: [0.09, 0.09, 0.12], radius: 0.04}}
+  - {group: goods, mat: lid, box: {c: [0.10, 1.42, 0.57], half: [0.055, 0.055, 0.02]}}
+  - {group: goods, mat: beet, box: {c: [-0.10, 1.20, 0.45], half: [0.09, 0.09, 0.12], radius: 0.04}}
+  - {group: goods, mat: lid, box: {c: [-0.10, 1.20, 0.57], half: [0.055, 0.055, 0.02]}}
+  - {group: goods, mat: pickle, box: {c: [0.10, 0.98, 0.45], half: [0.09, 0.09, 0.12], radius: 0.04}}
+  - {group: goods, mat: lid, box: {c: [0.10, 0.98, 0.57], half: [0.055, 0.055, 0.02]}}
+  - {group: goods, mat: peach, box: {c: [-0.10, 0.76, 0.45], half: [0.09, 0.09, 0.12], radius: 0.04}}
+  - {group: goods, mat: lid, box: {c: [-0.10, 0.76, 0.57], half: [0.055, 0.055, 0.02]}}
+  - {group: goods, mat: beet, box: {c: [0.10, 0.54, 0.45], half: [0.09, 0.09, 0.12], radius: 0.04}}
+  - {group: goods, mat: lid, box: {c: [0.10, 0.54, 0.57], half: [0.055, 0.055, 0.02]}}
+  - {group: goods, mat: pickle, box: {c: [-0.10, 0.32, 0.45], half: [0.09, 0.09, 0.12], radius: 0.04}}
+  - {group: goods, mat: lid, box: {c: [-0.10, 0.32, 0.57], half: [0.055, 0.055, 0.02]}}

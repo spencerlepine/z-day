@@ -1,0 +1,35 @@
+# The trailer narrow bed (1x2): a twin bed squeezed into the end of the strip, headboard against the
+# north wall, lying north-south, a faded mustard afghan pulled up over a thin mattress, one flat
+# pillow. Collides on its whole footprint. Base for narrow-bed-ransacked-vertical.
+name: narrow-bed-vertical
+description: A narrow twin bed with a laminate headboard, a faded mustard afghan and one flat pillow.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 17]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: trailer-laminate, bands: [-0.3, 0.15, 0.6]}
+  sheet:   {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6]}
+  blanket: {ramp: trailer-blanket, bands: [-0.7, -0.3, 0.2], priority: 2}
+  stripe:  {ramp: house-upholstery, bands: [-0.3, 0.15, 0.6], priority: 3}
+  pillow:  {ramp: sign-trailhead-paper, bands: [-0.5, 0.0, 0.45], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: wood, box: {c: [0, 0.95, 0.1], half: [0.36, 0.92, 0.09]}}
+  - {group: frame, mat: wood, box: {c: [0, 1.85, 0.32], half: [0.38, 0.05, 0.28], radius: 0.03}}
+  - {group: bedding, mat: sheet, box: {c: [0, 0.96, 0.22], half: [0.33, 0.86, 0.05], radius: 0.04}}
+  - group: bedding
+    mat: blanket
+    box: {c: [0, 0.6, 0.26], half: [0.35, 0.55, 0.035], radius: 0.03}
+    regions:
+      - {where: "(abs(y - 0.3) < 0.03) | (abs(y - 0.7) < 0.03)", mat: stripe}
+      - {where: "y > 1.08", mat: sheet}
+  - {group: top, mat: pillow, ellipsoid: {c: [0, 1.56, 0.3], r: [0.27, 0.15, 0.06]}}

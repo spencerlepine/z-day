@@ -1,0 +1,34 @@
+# The wooden cabinet ransacked (1x1): wood-cabinet with one door torn off and the other hanging ajar
+# on one hinge, the dark shelves inside picked bare but for a tipped tin. Same footprint and collider.
+name: wood-cabinet-ransacked
+description: The pine cupboard ransacked, one door torn off, the other hanging ajar, the shelves picked bare.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.3, 0.95]}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  shelf:  {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4], priority: 3}
+  door:   {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4], priority: 2}
+  tin:    {ramp: cabin-tin, bands: [-0.3, 0.3, 0.95], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  door: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.27, 0.36], half: [0.41, 0.19, 0.34], radius: 0.015}
+    regions:
+      - {where: "(y < 0.1) & (abs(x) < 0.37) & (z > 0.05) & (z < 0.66)", mat: hole}
+  - {group: body, mat: wood, box: {c: [0, 0.27, 0.71], half: [0.43, 0.21, 0.025], radius: 0.01}}
+  - {group: bits, mat: shelf, box: {c: [0, 0.07, 0.25], half: [0.37, 0.03, 0.015]}}
+  - {group: bits, mat: shelf, box: {c: [0, 0.07, 0.46], half: [0.37, 0.03, 0.015]}}
+  - {group: bits, mat: tin, rot: [90, 0, 0], cone: {a: [-0.2, 0.06, 0.29], b: [-0.2, 0.16, 0.29], r1: 0.04, r2: 0.04}}
+  - {group: door, mat: door, rot: [0, -35, 0], box: {c: [0.26, 0.0, 0.36], half: [0.18, 0.015, 0.3]}}

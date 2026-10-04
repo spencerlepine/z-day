@@ -1,0 +1,18 @@
+# Garages family (suburbs): the one-car garage with its roll-up door run up (enter): the dark bay under
+# the door's bottom panels. The real door cell sits in the middle of the opening.
+name: garages-1car-open-grey
+description: Detached 1-car garage, 3x3, grey clapboard, shingle side gable, roll-up door open.
+footprint: [3, 3]
+heights: [1]
+entry: enter
+seed: 195
+materials: {wall: siding_grey, roof: roof_shingle, trim: trim_wood, door: void}
+roof: {type: gable, ridge: x, pitch: 0.55, overhang: 2}
+door: {x: center, w: 9, h: 6, frame: 0}
+parts:
+  - {box: [10, -1, 1, 38, 14, 7], mat: void, subtract: true, tag: garage-bay}
+  - {box: [10, -1, 7, 38, 4, 12], mat: door_rollup, subtract: true, tag: garage-door-up}
+features:
+  - {type: window, wall: east, x: center, z: 4}
+  - {type: vent_pipe, x: 32, y: 30, h: 4}
+  - {type: moss_patch, x: 6, y: 6, w: 12, d: 8, conditions: [abandoned]}

@@ -1,0 +1,16 @@
+# Sheds family (suburbs): backyard shed painted to match a cream house, 2x2, facade. Front gable
+# (gable end to the street) in grey shingle, double plank doors.
+name: sheds-wood-cream
+description: Wooden shed, 2x2, cream clapboard, shingle front gable, double doors (art only).
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 222
+materials: {wall: siding_cream, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: y, pitch: 0.6, overhang: 2}
+parts:
+  - {box: [7, -1, 0, 25, 3, 15], mat: trim_wood, decal: true, tag: door-frame}
+  - {box: [8, -1, 1, 24, 4, 14], mat: door_wood, subtract: true, tag: doors}
+  - {box: [15, -1, 1, 17, 6, 14], mat: trim_wood, decal: true, tag: door-split}
+features:
+  - {type: moss_patch, x: 3, y: 6, w: 9, d: 8, conditions: [abandoned]}

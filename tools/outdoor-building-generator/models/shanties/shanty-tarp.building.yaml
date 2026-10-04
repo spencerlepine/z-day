@@ -1,0 +1,23 @@
+# Shanties family (woods, swamp, town edges): a corrugated-metal shack with a blue tarp lean-to off its
+# east side, the tarp weighed down with rocks; a plywood sheet nailed over the west end, a whirlybird.
+name: shanties-shanty-tarp
+description: Survivor scrap shanty, 3x2, 2x2 corrugated metal shack (plywood patch, rusted tin shed roof rising to the back) plus a 1x2 tarp lean-to on the east held down by rocks, scrap ply sheet, turbine vent.
+blocks:
+  - {rect: [0, 0, 2, 2]}
+  - {rect: [2, 0, 3, 2], roof: {type: shed, low: south, pitch: 0.15, overhang: 1, fascia: 1},
+     materials: {wall: tarp, roof: tarp}}
+heights: [1]
+entry: enter
+seed: 202
+materials: {wall: metal_ribbed, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: shed, low: south, pitch: 0.35, overhang: 1, fascia: 1}
+door: {block: 0, x: 20, w: 9, h: 12}
+parts:
+  - {block: 0, box: [1, -1, 0, 13, 2, 15], mat: plywood, decal: true, tag: patch-ply}
+features:
+  - {type: scrap_sheet, block: 0, x: 4, y: 14, w: 12, d: 8, mat: scrap_ply, angle: -10, seed: 6}
+  - {type: turbine_vent, block: 0, x: 20, y: 20, r: 3, h: 2}
+  - {type: roof_rocks, block: 0, x: 14, y: 15, w: 5, d: 5, count: 1, size: 3, seed: 12}
+  - {type: roof_rocks, block: 1, x: 3, y: 3, w: 10, d: 5, count: 2, size: 3, seed: 4}
+  - {type: roof_rocks, block: 1, x: 3, y: 18, w: 10, d: 6, count: 2, size: 3, seed: 9}
+  - {type: moss_patch, block: 0, x: 4, y: 3, w: 10, d: 6, conditions: [abandoned]}

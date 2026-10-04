@@ -187,12 +187,17 @@ construction), wrought-iron railing on stone (cemetery).
   -> Cabin with little side shed (two-box shape, the first 3D-model test), `6x3` (4x3 cabin + 2x2 plank shed east, shed stays `h1`) — roof: cabin gable + shed block `shed low: south` rusted tin
   -> No sod roof variant (rejected at sign-off: not a real roof material on its own)
   - Shipped: sheet `buildings-cabins`, gids 130001-132784 (96 variants: 2 models x S/E/W/N x h1/h2 x 6 conditions); models `tools/outdoor-building-generator/models/cabins/{cabin,cabin-shed}.building.yaml`; map gen places 1-2 per `AreaType.FOREST` chunk (`structures.art`, `CONFIG.buildings.sheets`), S facing enterable. TODO: `forest_path` (Pinewood Trail) has `buildings: 0` and no clearing big enough yet.
-- [TODO] Ranger station / hunting cabin: `4x3`, `h2`, `enter`, area: Pinewood Trail, `forest_path` trailheads — roof: gable shake or tin, chimney, `antenna`, `solar_panel` (1-2), `vent_pipe`
-- [ART-IN-PROGRESS] Outhouse: `1x1` footprint (1x2 sprite), `h1`, `facade` (door art, too small to enter), area: next to cabins and farms — roof: `shed` tin or flat tar, `vent_pipe`
-- [TODO] Survivor scrap shanty: tarp, plywood and corrugated metal ("someone was here" story), 2 variations: `3x2`, `h1`, `enter`, area: forest clearings, Region.SWAMP, edges of `town` — roof: `shed` `roof_tin_rust`, `scrap_sheet` (tin + ply), `roof_rocks` holding it down, `turbine_vent`/`vent_pipe` stovepipe
+- [ART-IN-PROGRESS] Ranger station / hunting cabin: `4x3`, `h2`, `enter`, area: Pinewood Trail, `forest_path` trailheads — roof: gable shake or tin, chimney, `antenna`, `solar_panel` (1-2), `vent_pipe`
+- [DONE] Outhouse: `1x1` footprint (1x2 sprite; shed-roof E/W/N facings are 1x3), `h1`, `facade` (door art, too small to enter), area: next to cabins and farms — roof: `shed` tin or flat tar, `vent_pipe`
+  -> 3 variations: galvanized tin shed, rusted tin shed, flat tar; plank walls, vent slot in the door; 4 facings x 6 conditions
+  - Shipped: sheet `buildings-outhouses`, gids 180001-180240 (72 variants); models `tools/outdoor-building-generator/models/outhouses/outhouse-{tin,rust,tar}.building.yaml`; map gen places one beside a placed cabin (chance 0.6, `CONFIG.buildings.sheets['buildings-cabins'].companions`, 2 cells off its side or back, `placeSheetBuilding`). TODO(farm): barn companion.
+- [DONE] Survivor scrap shanty: tarp, plywood and corrugated metal ("someone was here" story), 2 variations: `3x2`, `h1`, `enter`, area: forest clearings, Region.SWAMP, edges of `town` — roof: `shed` `roof_tin_rust`, `scrap_sheet` (tin + ply), `roof_rocks` holding it down, `turbine_vent`/`vent_pipe` stovepipe
+  -> Decided (approval gate waived): plywood shanty = plywood walls, corrugated sheet patching the east end, a tarp nailed over a window hole, `shed low: south` rusted tin, a galvanized `roof_tin` sheet + a ply `scrap_sheet` weighed with rocks, `vent_pipe` stovepipe; tarp shanty = 2x2 corrugated shack (plywood patch, rusted tin shed `low: south`, ply sheet, `turbine_vent`) + 1x2 blue tarp lean-to on the east (shallow shed, rocks holding the tarp down)
+  -> New materials (`prop: true`, existing patterns): `tarp` (ramp `tarp_blue`, faded blue poly tarp, `glass` sheen / `seams` creases), `plywood` (ramp `plywood`, `seams`); S/E/W/N, h1 only, all 6 conditions
+  - Shipped: sheet `buildings-shanties`, gids 200001-200672 (48 variants: 2 models x S/E/W/N x h1 x 6 conditions); models `tools/outdoor-building-generator/models/shanties/shanty-{ply,tarp}.building.yaml`; map gen rolls it in `AreaType.FOREST` chunks (`structures.art` cabins 3 : shanties 1), S facing enterable. TODO(swamp, town edges): add `buildings-shanties` to Southern Fields' and Residential South's `rooms[].art`.
 
 **Suburbs**
-- [IMPLEMENTATION-IN-PROGRESS] Human Home: area: Residential South (`town`) — roof: per variation below
+- [DONE] Human Home: area: Residential South (`town`) — roof: per variation below
   - 1 simple rectangular variation: `5x4`, `h1` (1-story) and `h2` (2-story), `enter` — roof: gable shingle (ridge x) or hip, chimney, `vent_pipe`; 2-storey: `dormer`s on h1 cape; abandoned: `roof_scatter` moss/stain
     - 3 color variations
     - 1 mostly intact variation
@@ -208,11 +213,16 @@ construction), wrought-iron railing on stone (cemetery).
   -> box `5x4`: side gable ridge x, 2 `dormer`s on both heights, brick chimney, `vent_pipe`, no porch
   -> L `6x5`: side-gable main + west front-gable wing (`extend` valley), door in the wing's gable end, porch in the notch beside it; T `6x5`: hip main + centre front-gable wing, door in the wing, porch on its west side; house + garage `6x5`: 4x5 front gable + 2x3 `h1` garage (gable ridge x `extend` west), roll-up door art only. Chimney, `vent_pipe`, `satellite_dish` (intact only)
   -> Porches sit beside the door, not in front of it (a porch block is solid, it would block the door); porches stay clean in abandoned/burnt variants
+  - Shipped: sheets `buildings-homes` (box + L, gids 140001-148736) and `buildings-homes-2` (T + garage, gids 170001-179840), 192 variants each (6 models x S/E/W/N x h1/h2 x 4 conditions); models `tools/outdoor-building-generator/models/homes/{box,l,t,garage}-{cream,grey,green}.building.yaml`; map gen places them in Residential South only (`CONFIG.rooms[].art`, weights in `CONFIG.buildings.sheets`), S facing enterable (house interiors).
 - [TODO] Mobile home / trailer, single-wide ('90s): `6x2`, `h1` (2 tall max), `enter`. Variants: intact, rusted, tipped over (tipped = `facade`). Area: Residential South, woods edges (trailer park: no area yet) — roof: `barrel` low `rise` (~4) tin or flat tin, `vent_pipe`, `satellite_dish`, `turbine_vent`; rusted: `roof_tin_rust`, `stain`
-- [TODO] Detached garage: 1-car `3x3`, 2-car `5x3`, `h1`, roll-up door closed = `facade`, open = `enter`, area: Residential South, next to homes — roof: gable shingle (ridge x) or `shed` tin, `vent_pipe`; abandoned: `moss_patch`
+- [DONE] Detached garage: 1-car `3x3`, 2-car `5x3`, `h1`, roll-up door closed = `facade`, open = `enter`, area: Residential South, next to homes — roof: gable shingle (ridge x) or `shed` tin, `vent_pipe`; abandoned: `moss_patch`
+  -> Spec (approval gate waived, agent's defaults): homes palette (cream / grey / green clapboard, `trim_wood`; cream+grey `roof_shingle`, green `roof_shake`), side gable ridge x pitch 0.55; 1-car tin = `cinder_block` under a `roof_tin` `shed` (low north); S/E/W/N, conditions `intact`, `abandoned-1`, `abandoned-2`, `burnt` (as homes)
+  -> 1-car: one 28 px roll-up; 2-car: two roll-ups with a pier between; a gable-end window on east (and west on the 2-car); `vent_pipe`; `moss_patch` on abandoned
+  -> Closed = no `door:` key (sheet `door: null`, `entry: facade`); open = roll-up run up (bottom panels under the header, dark bay below), the door cell is a `void` door in the bay (1-car centre; 2-car west bay open, east down)
+  - Shipped: sheet `buildings-garages`, gids 190001-192976 (144 variants: 9 models x S/E/W/N x h1 x 4 conditions); models `tools/outdoor-building-generator/models/garages/{1car-cream,1car-grey,1car-green,1car-tin,1car-open-grey,2car-cream,2car-grey,2car-green,2car-open-cream}.building.yaml`; map gen places them in Residential South (`CONFIG.rooms[].art` weight 0.5 vs homes 1+1, weights in `CONFIG.buildings.sheets`), open S facing enterable. TODO: stand them beside a home (`companions` drops the companion's door); route open garage doors to `garageInteriors` (they get a house interior today).
 - [TODO] Small church / chapel, gothic, short steeple: `5x6`, `h2` (steeple reaches `h3`), `enter`, area: Residential South edge — roof: steep gable (`pitch` 0.9-1.4) nave + tower block `h3` with `spire` and `louvred` belfry; ruined: `spire cut`
 - [TODO] Mausoleum / crypt, gothic: `3x3`, `h1`-`h2`, sealed = `facade`, 1 open variant = `enter`, area: next to the church (cemetery: no area yet) — roof: steep gable or hip stone (`pitch` 1.0), small `spire` finial; flat parapet variant, `moss_patch`
-- [TODO] Sheds (2x2, small, different rotations): `2x2`, `h1`, `facade`, area: Residential South, woods, farm — roof: abandoned `shed` rusted tin + `scrap_sheet`; urban flat tar + `vent_pipe`; wooden gable shingle/shake
+- [ART-IN-PROGRESS] Sheds (2x2, small, different rotations): `2x2`, `h1`, `facade`, area: Residential South, woods, farm — roof: abandoned `shed` rusted tin + `scrap_sheet`; urban flat tar + `vent_pipe`; wooden gable shingle/shake
   - Abandoned type
   - Urban type
   - Wooden type
@@ -234,7 +244,7 @@ construction), wrought-iron railing on stone (cemetery).
   - Canopy: `6x4` roof on 4 posts. Walk-under: only the posts collide, and the roof draws on a layer above the player — roof: `kind: canopy` block (flat on posts, `canopy_stripe` fascia); abandoned: `roof_rocks`, `moss_patch` (posts-only collider = follow-up)
   - Pumps, price sign: world objects, see TILE-IDEAS.md
   - area: Region.DOWNTOWN roadside, chunk-link roads
-- [TODO] Concrete buildings: area: The Dead Zone, Outskirts East (shelled chunks), Region.DOWNTOWN — roof: flat tar/gravel parapet, `concrete` walls, `ruin_edge` (corner/side, `levels`) for broken ones; intact: `ac_unit`, `water_tank`, `antenna`; rubble `roof_rocks`, `puddle`, `moss_patch`
+- [IMPLEMENTATION-IN-PROGRESS] Concrete buildings: area: The Dead Zone, Outskirts East (shelled chunks), Region.DOWNTOWN — roof: flat tar/gravel parapet, `concrete` walls, `ruin_edge` (corner/side, `levels`) for broken ones; intact: `ac_unit`, `water_tank`, `antenna`; rubble `roof_rocks`, `puddle`, `moss_patch`
   - Many variations, needs to look like warsaw war-torn city, make buildings blown up and just the concrete/rebar sticking out
   - Some intact, some broken
   - Some of them are mostly intact and player can enter then (`enter`; broken ones are `facade`)
@@ -249,8 +259,10 @@ construction), wrought-iron railing on stone (cemetery).
 - [TODO] Pump house / small substation building (start of the sludge pipeline): `3x3`, `h1`, `facade`, area: Industrial Zone, Factory Grounds, Region.SWAMP edge — roof: flat concrete/tar + `vent_fan`, `vent_pipe`s, `roof_hatch`; or shallow gable tin
 
 **Farm** (area: `field` chunks, Southern Fields; farm: no area yet)
-- [ART-IN-PROGRESS] Barn, red and weathered: small `5x4` `h2`, medium `6x5` `h3`, `enter` (big double doors) — roof: `gambrel` tin/shingle (ridge y, end doors south) or `barrel` arched (`arched-barn`); `turbine_vent` cupola stand-in; abandoned: holes, `roof_moss`
-- [TODO] Greenhouse, intact and shattered glass: `4x3`, `h1`, `enter` — roof: shallow gable in glass (needs a glass roof material, follow-up) or `solar_panel` rows as panes; shattered: `solar_broken`
+- [DONE] Barn, red and weathered: small `5x4` `h2`, medium `6x5` `h3`, `enter` (big double doors) — roof: `gambrel` tin/shingle (ridge y, end doors south) or `barrel` arched (`arched-barn`); `turbine_vent` cupola stand-in; abandoned: holes, `roof_moss`
+  -> Shipped as: small `5x4` `h2` gambrel rusted tin; medium `6x5` `h3` gambrel grey shingle (2 vents); medium `6x5` `h3` arched (`barrel`) galvanized tin. Big X-braced double doors (art, white `trim_white` trim) on both ends + hayloft door; the real door is a walk-in door beside them (the game door is one cell). Abandoned-2 gets a roof hole, abandoned-1 `roof_moss`.
+  - Shipped: sheet `buildings-barns`, gids 160001-164032 (72 variants: 3 models x S/E/W/N x 1 height x 6 conditions); models `tools/outdoor-building-generator/models/barns/{barn-small,barn-medium,barn-arched}.building.yaml`; map gen places 0-1 per Southern Fields (`rooms[].art`, `CONFIG.buildings.sheets['buildings-barns']`, outhouse companion 0.4), S facing enterable. Not on AreaType.FIELD (Outskirts East shares it). TODO: farm area.
+- [ART-IN-PROGRESS] Greenhouse, intact and shattered glass: `4x3`, `h1`, `enter` — roof: shallow gable in glass (needs a glass roof material, follow-up) or `solar_panel` rows as panes; shattered: `solar_broken`
 - [TODO] Grain silo / water tower stub (cut off at 3 tall): `2x2`, `h3`, `facade`, 1 facing (round) — roof: `spire sides: 8` low `height` (conical cap) on a 2x2 tower, or `water_tank` on a flat stub
 
 **Swamp**

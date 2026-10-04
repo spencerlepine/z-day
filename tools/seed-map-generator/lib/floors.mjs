@@ -68,6 +68,7 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  * - **Decals** (`ground-decor`): each open floor cell rolls the skin's `decals.chance` for one decal
  *   of the sheet's named `decals` (tilesets.json), by the skin's `kinds` weights times the zone's
  *   `byZone` multipliers — a ransacked house's stains, glass and paper.
+ *   A list of such passes draws from several sheets, a later pass over an earlier one.
  *
  * `zoneOf(i)` names the zone of cell i (or null); `zones` are the rects rugs go in. Rolled from the
  * room's own stream, so the shared `rng` draws nothing here. Returns the sheet names drawn from.
@@ -217,8 +218,8 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     sheets.add(sheet.name);
   }
 
-  const { decals } = set;
-  if (decals) {
+  // `decals` may be a list of passes, each its own sheet (the farmhouse's stains, then its mud).
+  for (const decals of [set.decals ?? []].flat()) {
     const sheet = groundSheet(decals.sheet);
     const chance = bySkin(decals.chance, skin);
     const kinds = bySkin(decals.kinds, skin);

@@ -1,0 +1,28 @@
+# Boathouses family (swamp): a weathered plank boathouse on the water's edge. The land end (south) has the
+# walk-in door; the water end (north) is the open boat bay, a dark slip with the water in it. Map gen
+# stands it with the water directly north of the footprint (`anchor: water-north`), so only the S facing
+# is placed; E/W/N show the bay side.
+name: boathouses-boathouse-tin
+description: Abandoned plank boathouse, 4x3, rusted tin gable (ridge y, gable ends to land and water), walk-in door on the land end, open boat bay on the water end.
+footprint: [4, 3]
+heights: [1]
+entry: enter
+seed: 291
+materials: {wall: planks, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: y, pitch: 0.55, overhang: 2}
+door: {x: 14, w: 9, h: 13}
+parts:
+  # boat bay, north (water) end: the slip cut in, the water inside it, a header beam over it
+  - {box: [10, 43, 1, 54, 49, 14], mat: void, subtract: true, tag: boat-bay}
+  - {box: [10, 43, 0, 54, 49, 2], mat: puddle, decal: true, tag: bay-water}
+  - {box: [9, 45, 14, 55, 47, 16], mat: trim_wood, tag: bay-header}
+features:
+  - {type: window, wall: south, x: 40, z: 6, w: 8, h: 6, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 40, z: 6, w: 8, h: 6, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 40, z: 6, w: 8, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 40, z: 6, w: 8, h: 6, state: broken, conditions: [damaged, collapsed]}
+  - {type: window, wall: south, x: 40, z: 6, w: 8, h: 6, state: empty, conditions: [burnt]}
+  - {type: moss_patch, x: 6, y: 30, w: 14, d: 9, conditions: [abandoned]}
+  - {type: roof_hole, x: 38, y: 20, w: 10, d: 9, conditions: [abandoned-2]}
+  - {type: stain, x: 40, y: 6, w: 12, d: 10, conditions: [abandoned-1]}
+  - {type: weather, kind: grime}

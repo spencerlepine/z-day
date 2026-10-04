@@ -1,0 +1,59 @@
+# The motor oil rack (1x2), looted: the rack of motor-oil-rack picked nearly bare, a few quarts left,
+# one antifreeze jug on its side, a dropped quart leaking on the floor. Collides on its footprint.
+name: motor-oil-rack-looted
+description: A picked-over wire rack, a few quarts of oil left, an antifreeze jug knocked over.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 22]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  oil:    {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  black:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cap:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  jug:    {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+  label:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  slick:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.7], priority: 1}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  floor: {k: 0.0}
+  shelf: {k: 0.0, join: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: slick, ellipsoid: {c: [0.05, 0.12, 0.0], r: [0.2, 0.11, 0.015]}, noise: {amp: 0.02, freq: 9}}
+  - {group: shelf, mat: frame, box: {c: [-0.2, 0.2, 0.42], half: [0.03, 0.03, 0.42]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 0.2, 0.42], half: [0.03, 0.03, 0.42]}}
+  - {group: shelf, mat: frame, box: {c: [-0.2, 1.3, 0.42], half: [0.03, 0.03, 0.42]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 1.3, 0.42], half: [0.03, 0.03, 0.42]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.06], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.42], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.78], half: [0.22, 0.57, 0.02]}}
+  # bottom: a crushed carton
+  - {group: goods, mat: card, box: {c: [0, 0.95, 0.12], half: [0.16, 0.22, 0.05]}, rot: [0, 0, 6]}
+  # middle: one jug left, one on its side
+  - group: goods
+    mat: jug
+    box: {c: [0, 1.12, 0.58], half: [0.15, 0.12, 0.14], radius: 0.04}
+    regions:
+      - {where: "(z > 0.54) & (z < 0.62)", mat: label}
+  - group: goods
+    mat: jug
+    box: {c: [0, 0.55, 0.53], half: [0.12, 0.15, 0.09], radius: 0.04}
+    regions:
+      - {where: "(y > 0.51) & (y < 0.59)", mat: label}
+  # top: a few quarts left
+  - {group: goods, mat: oil, box: {c: [-0.09, 1.19, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [-0.09, 1.17, 0.98], b: [-0.09, 1.17, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: black, box: {c: [0.09, 1.19, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 1.17, 0.98], b: [0.09, 1.17, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: black, box: {c: [0.09, 1.04, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 1.02, 0.98], b: [0.09, 1.02, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: oil, box: {c: [0.09, 0.47, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 0.45, 0.98], b: [0.09, 0.45, 1.02], r1: 0.035, r2: 0.035}}
+  # the dropped quart by the slick
+  - {group: goods, mat: oil, box: {c: [0.05, 0.1, 0.05], half: [0.08, 0.1, 0.05], radius: 0.02}, rot: [0, 0, 30]}

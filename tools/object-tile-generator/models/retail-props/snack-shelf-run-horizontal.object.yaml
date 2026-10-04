@@ -1,0 +1,106 @@
+# The snack shelf run (3x2): the gondola of shelf-run-stocked-horizontal racked for a gas station kiosk,
+# its three south-face shelves packed with pillowy chip bags in faded red, yellow, blue and teal, candy
+# bar boxes on the top shelf, a carton of overstock on the top cap. Collides on its footprint (bottom
+# row). Base for snack-shelf-run-looted-horizontal.
+name: snack-shelf-run-horizontal
+description: A kiosk gondola shelf packed with bags of chips and boxes of candy bars.
+cells: [3, 2]
+foot: [24, 29]
+box: [46, 8]
+shadow: {rx: 22, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: retail-gondola, bands: [-0.3, 0.2, 0.7]}
+  back:   {ramp: retail-gondola, bands: [-0.8, -0.72, -0.5], priority: 1}
+  kick:   {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2}
+  yellow: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:   {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7], priority: 2}
+  teal:   {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+  plum:   {ramp: retail-goods-plum, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  seam:   {ramp: trash-can-bag, bands: [0.6, 0.9, 1.2], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  # plinth, spine panel, end uprights, shelves, top cap
+  - {group: shelf, mat: kick, box: {c: [0, 0.3, 0.05], half: [1.38, 0.24, 0.05]}}
+  - {group: shelf, mat: back, box: {c: [0, 0.3, 0.7], half: [1.36, 0.03, 0.64]}}
+  - {group: shelf, mat: frame, box: {c: [-1.38, 0.3, 0.68], half: [0.035, 0.25, 0.68]}}
+  - {group: shelf, mat: frame, box: {c: [1.38, 0.3, 0.68], half: [0.035, 0.25, 0.68]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.17, 0.12], half: [1.36, 0.13, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.17, 0.52], half: [1.36, 0.13, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.17, 0.92], half: [1.36, 0.13, 0.02]}}
+  - {group: shelf, mat: back, box: {c: [0, 0.3, 1.34], half: [1.38, 0.25, 0.025]}}
+  # bottom shelf: big party-size chip bags, crimped tops
+  - group: goods
+    mat: red
+    box: {c: [-0.82, 0.17, 0.28], half: [0.48, 0.08, 0.15], radius: 0.06}
+    noise: {amp: 0.015, freq: 14}
+    regions:
+      - {where: "(x + 10) % 0.24 < 0.03", mat: seam}
+      - {where: "z > 0.4", mat: yellow}
+  - group: goods
+    mat: blue
+    box: {c: [0.08, 0.17, 0.28], half: [0.36, 0.08, 0.15], radius: 0.06}
+    noise: {amp: 0.015, freq: 14}
+    regions:
+      - {where: "(x + 10) % 0.24 < 0.03", mat: seam}
+  - group: goods
+    mat: yellow
+    box: {c: [0.9, 0.17, 0.28], half: [0.4, 0.08, 0.15], radius: 0.06}
+    noise: {amp: 0.015, freq: 14}
+    regions:
+      - {where: "(x + 10) % 0.2 < 0.03", mat: seam}
+      - {where: "(z > 0.25) & (z < 0.31)", mat: red}
+  # middle shelf: single-serve bags
+  - group: goods
+    mat: teal
+    box: {c: [-0.95, 0.17, 0.66], half: [0.36, 0.08, 0.12], radius: 0.05}
+    noise: {amp: 0.015, freq: 14}
+    regions:
+      - {where: "(x + 10) % 0.18 < 0.03", mat: seam}
+  - group: goods
+    mat: yellow
+    box: {c: [-0.2, 0.17, 0.66], half: [0.34, 0.08, 0.12], radius: 0.05}
+    noise: {amp: 0.015, freq: 14}
+    regions:
+      - {where: "(x + 10) % 0.17 < 0.03", mat: seam}
+  - group: goods
+    mat: red
+    box: {c: [0.55, 0.17, 0.66], half: [0.36, 0.08, 0.12], radius: 0.05}
+    noise: {amp: 0.015, freq: 14}
+    regions:
+      - {where: "(x + 10) % 0.18 < 0.03", mat: seam}
+  - group: goods
+    mat: plum
+    box: {c: [1.13, 0.17, 0.66], half: [0.18, 0.08, 0.12], radius: 0.05}
+    noise: {amp: 0.015, freq: 14}
+  # top shelf: candy bar boxes, open-front display cartons
+  - group: goods
+    mat: card
+    box: {c: [-0.85, 0.17, 1.0], half: [0.45, 0.1, 0.06]}
+    regions:
+      - {where: "(z > 0.99) & ((x + 10) % 0.15 < 0.09)", mat: red}
+      - {where: "(x + 10) % 0.3 < 0.02", mat: seam}
+  - group: goods
+    mat: card
+    box: {c: [0.05, 0.17, 1.0], half: [0.4, 0.1, 0.06]}
+    regions:
+      - {where: "(z > 0.99) & ((x + 10) % 0.15 < 0.09)", mat: yellow}
+      - {where: "(x + 10) % 0.3 < 0.02", mat: seam}
+  - group: goods
+    mat: card
+    box: {c: [0.9, 0.17, 1.0], half: [0.4, 0.1, 0.06]}
+    regions:
+      - {where: "(z > 0.99) & ((x + 10) % 0.15 < 0.09)", mat: blue}
+      - {where: "(x + 10) % 0.3 < 0.02", mat: seam}
+  - {group: goods, mat: plum, box: {c: [-0.2, 0.15, 1.1], half: [0.16, 0.06, 0.05]}}
+  # overstock on the top cap
+  - {group: goods, mat: card, box: {c: [-0.6, 0.3, 1.49], half: [0.32, 0.2, 0.13]}}
+  - {group: goods, mat: red, box: {c: [0.65, 0.28, 1.44], half: [0.22, 0.1, 0.08], radius: 0.05}, noise: {amp: 0.012, freq: 14}}

@@ -651,7 +651,7 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
     const { closed, open, highlight } = object.door.frames;
     const { interiorKind: sheetKind, interiorKinds } = CONFIG.buildings.sheets[sheetName];
     const interiorKind = interiorKinds?.[model] ?? sheetKind;
-    return { ...doorAt, sealGid, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind ? { interiorKind } : {}) };
+    return { ...doorAt, sealGid, sheet: sheetName, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind ? { interiorKind } : {}) };
   }
   return undefined;
 }

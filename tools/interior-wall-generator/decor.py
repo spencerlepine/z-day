@@ -106,6 +106,18 @@ DECOR = [
     ('window_curtain_heavy', ('wall_run_north', 'face_fill')),
     ('key_rack', ('wall_run_north',)),
     ('key_rack_empty', ('wall_run_north',)),
+    # Gas station kiosk dressing: the tobacco price board behind the register (red CIGARETTES header,
+    # three no-name packs on their price tags), and a blue ICE COLD drinks sign with a frosted edge.
+    ('cigarette_ad', ('wall_run_north',)),
+    ('ice_cold_sign', ('wall_run_north',)),
+    # Farmhouse dressing (the house wall set, farm flavour): a framed cross-stitch sampler (and knocked
+    # crooked, its glass cracked), a wall gun rack with its double-barrel shotgun (and looted bare), and
+    # the root-cellar door — a padlocked Z-braced plank door in its casing, decor only.
+    ('cross_stitch', ('wall_run_north',)),
+    ('cross_stitch_crooked', ('wall_run_north',)),
+    ('shotgun_rack', ('wall_run_north',)),
+    ('shotgun_rack_empty', ('wall_run_north',)),
+    ('cellar_door', ('wall_run_north',)),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -194,6 +206,18 @@ KEY_BOARD = [(112, 82, 54), (84, 60, 40)]  # stained pine board, its edge
 BRASS = [(190, 160, 78), (140, 114, 54)]  # hook, its shadow
 KEY = (182, 186, 190)
 FOB = [(170, 52, 44), (60, 110, 160), (70, 140, 80), (210, 140, 50)]  # red, blue, green, orange plastic fobs
+SMOKES_BOARD = [(214, 208, 192), (170, 164, 150), (172, 40, 36)]  # white price board, its edge, red header
+PACKS = [((178, 42, 38), (226, 222, 210)), ((54, 84, 150), (226, 222, 210)), ((60, 132, 84), (206, 220, 200))]  # (lid, body)
+PRICE_TAG = (230, 196, 70)
+ICE = [(56, 98, 168), (40, 70, 128), (222, 236, 246), (156, 200, 232)]  # sign blue, its edge, white lettering, frost
+LINEN = [(218, 206, 178), (202, 190, 162)]  # cream linen, its weave
+STITCH = [(168, 44, 42), (70, 120, 64)]  # red thread, green thread
+STITCH_FRAME = [(120, 88, 58), (86, 62, 40)]  # plain wood frame, its shadow edge
+GUN_RACK = [(112, 80, 52), (80, 56, 36)]  # peg block, its shadow
+GUN_STEEL = [(84, 88, 96), (46, 48, 54), (128, 132, 140)]  # barrel, the lower barrel, receiver highlight
+WALNUT = [(110, 64, 36), (82, 46, 26), (60, 34, 20)]  # stock, its grain, the butt plate
+PLANK = [(112, 84, 56), (150, 116, 78), (66, 50, 34), (104, 78, 52)]  # door board, batten and brace, seam/shadow, grain
+IRON = [(52, 50, 50), (92, 90, 88)]  # strap iron, its lit edge
 
 
 def face_span(cell, x):
@@ -1113,6 +1137,149 @@ def key_rack(img, cell, seed, empty):
             put(img, cell, x, hy + 2, FOB[ihash('fob', seed, r, i) % len(FOB)])
 
 
+def cigarette_ad(img, cell):
+    """The kiosk's tobacco price board: a red CIGARETTES header over three packs (red, blue, menthol
+    green; flip-top lid, white body, a brand chevron) each on a yellow price tag."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 2, 13, by0 + 1, by1 - 2
+    rect(img, cell, x0, y0, x1, y1, SMOKES_BOARD[0])
+    rect(img, cell, x0, y1, x1, y1, SMOKES_BOARD[1])
+    rect(img, cell, x1, y0, x1, y1, SMOKES_BOARD[1])
+    rect(img, cell, x0, y0, x1 - 1, y0 + 1, SMOKES_BOARD[2])
+    for x in range(x0 + 1, x1 - 1):
+        if x % 3 != 0:
+            put(img, cell, x, y0, SMOKES_BOARD[0])
+    for i, (lid, body) in enumerate(PACKS):
+        px = x0 + 1 + i * 4
+        rect(img, cell, px, y0 + 3, px + 2, y0 + 3, lid)
+        rect(img, cell, px, y0 + 4, px + 2, y0 + 5, body)
+        put(img, cell, px + 1, y0 + 4, lid)
+        rect(img, cell, px, y0 + 6, px + 2, y0 + 6, PRICE_TAG)
+        put(img, cell, px + 1, y0 + 6, INK)
+
+
+def ice_cold_sign(img, cell):
+    """A blue ICE COLD drinks sign: white lettering in two lines, frost dripping off its lower edge."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 3, 12, by0 + 1, by1 - 3
+    rect(img, cell, x0, y0, x1, y1, ICE[0])
+    rect(img, cell, x0, y1, x1, y1, ICE[1])
+    rect(img, cell, x1, y0, x1, y1, ICE[1])
+    for row in (y0 + 1, y0 + 3):
+        for x in range(x0 + 1, x1 - 1):
+            if x % 3 != 0:
+                put(img, cell, x, row, ICE[2])
+    for x in range(x0, x1 + 1):
+        put(img, cell, x, y0, ICE[3])
+        if x % 3 == 1:
+            put(img, cell, x, y1 + 1, ICE[3])
+        if x % 6 == 4:
+            put(img, cell, x, y1 + 2, ICE[3])
+
+
+def cross_stitch(img, cell, seed, crooked):
+    """A framed cross-stitch sampler: cream linen in a plain wood frame, a red stitched heart between
+    two rows of green stitched 'lettering'. Crooked: knocked askew on its nail, a crack across the glass
+    and a loose thread hanging from the bottom."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 12
+    y0 = by0 + 1
+    y1 = min(y0 + 7, by1 - 1)
+    heart = ((1, 0), (3, 0), (0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (1, 2), (2, 2), (3, 2), (2, 3))
+    px = {}
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if x in (x0, x1) or y in (y0, y1):
+                px[(x, y)] = STITCH_FRAME[1] if x == x1 or y == y1 else STITCH_FRAME[0]
+            else:
+                px[(x, y)] = LINEN[(x + y) % 2]
+    for x in range(x0 + 1, x1):
+        if ihash('word', seed, x) % 4:
+            px[(x, y0 + 1)] = STITCH[1]
+        if x % 2:
+            px[(x, y1 - 1)] = STITCH[1]
+    for dx, dy in heart:
+        px[(x0 + 2 + dx, y0 + 2 + dy)] = STITCH[0]
+    if crooked:
+        for d in range(4):
+            px[(x0 + 2 + d, y0 + 1 + d)] = PHOTO_GLINT
+        px[(x0 + 5, y1 + 1)] = STITCH[0]
+        px[(x0 + 5, y1 + 2)] = STITCH[0]
+    for (x, y), c in px.items():
+        put(img, cell, x + (((y - y0) // 3) if crooked else 0), y, c)
+    put(img, cell, (x0 + x1) // 2, y0 - 1, FRAME)
+
+
+def shotgun_rack(img, cell, empty):
+    """A wall gun rack: two wood peg blocks with a cradle lip each, a double-barrel shotgun laid across
+    them — dark steel barrels west, a lit receiver, trigger guard, walnut fore-end and dropped stock.
+    Empty: the pegs bare, a paler unfaded stripe where the gun hung."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    gy = by0 + 3
+    for px0 in (3, 11):
+        rect(img, cell, px0, gy - 2, px0 + 1, gy + 3, GUN_RACK[0])
+        rect(img, cell, px0 + 1, gy - 2, px0 + 1, gy + 3, GUN_RACK[1])
+        rect(img, cell, px0 - 1, gy + 2, px0 + 2, gy + 2, GUN_RACK[0])
+        put(img, cell, px0 - 1, gy + 1, GUN_RACK[0])
+        put(img, cell, px0 + 2, gy + 1, GUN_RACK[1])
+    if empty:
+        for y in (gy, gy + 1):
+            for x in range(1, 15):
+                if cell.c[y, x] == FACE and not 3 <= x <= 4 and not 11 <= x <= 12:
+                    img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), 1.1), 255)
+        return
+    rect(img, cell, 1, gy, 8, gy, GUN_STEEL[0])
+    rect(img, cell, 1, gy + 1, 8, gy + 1, GUN_STEEL[1])
+    rect(img, cell, 4, gy + 1, 7, gy + 1, WALNUT[1])
+    rect(img, cell, 9, gy, 10, gy + 1, GUN_STEEL[2])
+    put(img, cell, 10, gy + 1, GUN_STEEL[0])
+    put(img, cell, 9, gy + 2, GUN_STEEL[1])
+    put(img, cell, 10, gy + 2, GUN_STEEL[1])
+    rect(img, cell, 11, gy, 13, gy, WALNUT[0])
+    rect(img, cell, 11, gy + 1, 14, gy + 1, WALNUT[0])
+    rect(img, cell, 12, gy + 2, 14, gy + 2, WALNUT[1])
+    rect(img, cell, 14, gy, 14, gy + 2, WALNUT[2])
+    put(img, cell, 1, gy, GUN_STEEL[2])
+
+
+def cellar_door(img, cell, seed):
+    """The root-cellar door: vertical plank boards in a wood casing, floor to just under the cap, two
+    battens and a Z brace across them, a strap-iron hasp and padlock on the latch side."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 2, 13
+    rect(img, cell, x0, by0, x1, by0, CASING[0])
+    rect(img, cell, x0, by0, x0, by1, CASING[0])
+    rect(img, cell, x1, by0, x1, by1, CASING[1])
+    for x in (x0 - 1, x1 + 1):
+        for y in range(by0, by1 + 1):
+            if cell.c[y, x] == FACE:
+                img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), 0.78), 255)
+    for y in range(by0 + 1, by1 + 1):
+        for x in range(x0 + 1, x1):
+            c = PLANK[2] if (x - x0) % 3 == 0 else PLANK[0]
+            if c == PLANK[0] and ihash('grain', seed, x, y // 4) % 9 == 0:
+                c = PLANK[3]
+            put(img, cell, x, y, c)
+    ya, yb = by0 + 2, by1 - 2
+    for y in (ya, yb):
+        rect(img, cell, x0 + 1, y, x1 - 1, y, PLANK[1])
+        rect(img, cell, x0 + 1, y + 1, x1 - 1, y + 1, PLANK[2])
+    rows = yb - ya - 1
+    for i in range(rows):
+        y = yb - 1 - i
+        xa = x0 + 1 + i * (x1 - x0 - 2) // rows
+        xb = x0 + 1 + (i + 1) * (x1 - x0 - 2) // rows
+        rect(img, cell, xa, y, xb, y, PLANK[1])
+        if i:
+            put(img, cell, xa, y + 1, PLANK[2])
+    hy = by0 + 5
+    rect(img, cell, x1 - 4, hy, x1 - 1, hy, IRON[0])
+    put(img, cell, x1 - 4, hy - 1, IRON[1])
+    rect(img, cell, x1 - 2, hy + 1, x1 - 1, hy + 2, BRASS[0])
+    put(img, cell, x1 - 1, hy + 2, BRASS[1])
+    put(img, cell, x1 - 2, hy + 1, IRON[0])
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
@@ -1198,6 +1365,16 @@ def apply(name, base, cell, seed):
         art_cheap(img, cell, seed, name.endswith('crooked'))
     elif name in ('key_rack', 'key_rack_empty'):
         key_rack(img, cell, seed, name.endswith('empty'))
+    elif name == 'cigarette_ad':
+        cigarette_ad(img, cell)
+    elif name == 'ice_cold_sign':
+        ice_cold_sign(img, cell)
+    elif name in ('cross_stitch', 'cross_stitch_crooked'):
+        cross_stitch(img, cell, seed, name.endswith('crooked'))
+    elif name in ('shotgun_rack', 'shotgun_rack_empty'):
+        shotgun_rack(img, cell, name.endswith('empty'))
+    elif name == 'cellar_door':
+        cellar_door(img, cell, seed)
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

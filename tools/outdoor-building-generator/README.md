@@ -330,6 +330,7 @@ wall materials, 50001-54160):
 | `buildings-ranger` | 230001 | 48 | 1296 (shipped; Pinewood Trail's lot beside the clearing, FOREST_PATH `trail.lot`) |
 | `buildings-trailers` | 240001 | 96 | 1728 (shipped; Residential South `rooms[].art`, forest `structures.art`) |
 | `buildings-silos` | 250001 | 9 | 240 (shipped; companion of barns, `companions`; S only, round) |
+| `buildings-bunkers` | 270001 | 64 | 1152 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art`; facades, no doors) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a

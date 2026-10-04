@@ -215,5 +215,8 @@ ramps:
   motel-luggage:     [[50, 34, 36], [72, 48, 50], [96, 66, 64], [118, 86, 80]]                # scuffed oxblood hardshell suitcase
   motel-vending:     [[60, 32, 30], [88, 44, 38], [114, 60, 48], [136, 82, 64]]               # sun-faded cola-red machine shell
   motel-glow:        [[106, 110, 92], [138, 142, 116], [168, 170, 140]]                       # flickering pale backlit selection panel
+  # --- farmhouse furniture (farmhouse-furniture sheet): the big scrubbed-pine kitchen table and its benches
+  farmhouse-pine:    [[58, 48, 38], [86, 72, 56], [114, 98, 76], [138, 122, 96]]              # pale grey-scrubbed pine planks
+  farmhouse-crock:   [[52, 48, 42], [78, 72, 62], [106, 98, 84], [130, 122, 104]]             # salt-glazed grey stoneware jug / bowl
 singles:
   moss:          [70, 78, 52]

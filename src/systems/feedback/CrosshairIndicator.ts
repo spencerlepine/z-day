@@ -21,6 +21,8 @@ export interface CrosshairTarget {
   zIndex: number;
   sprite?: { parent: Container | null; zIndex: number } | null;
   hitboxW?: number;
+  /** Where to draw the reticle, when the art's middle isn't the hitbox's (a feet-only hitbox). */
+  reticleY?: number;
 }
 
 /** Fixed-size sprite crosshair, all drawn at one consistent size. */
@@ -153,7 +155,7 @@ export class CrosshairIndicator {
     this.sprite.visible = true;
     this.sprite.alpha = (PULSE_MIN_ALPHA + wave * (PULSE_MAX_ALPHA - PULSE_MIN_ALPHA)) * fade;
     this.sprite.x = tracked.centerX;
-    this.sprite.y = tracked.centerY;
+    this.sprite.y = tracked.reticleY ?? tracked.centerY;
   }
 
   /** Opacity multiplier for a target that has left striking distance. */

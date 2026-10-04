@@ -52,6 +52,11 @@ export interface DeathAnimationDef {
   animation: string;
   /** Seconds per frame. Omit for the global `FRAME_DURATION`. */
   frameDuration?: number;
+  /**
+   * Pixel row of the cell the feet stand on, so the corpse lands where the living sprite stood.
+   * Omit for a sheet whose feet are on the cell's bottom edge.
+   */
+  groundRowPx?: number;
 }
 
 /** The death sheets one entity type ships. `explosion` is optional; without it, every death

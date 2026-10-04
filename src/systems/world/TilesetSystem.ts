@@ -397,6 +397,11 @@ export class TilesetSystem {
     return texture;
   }
 
+  /** Name of the loaded tileset that owns a global id, or null for an empty or unknown id. */
+  tilesetNameOf(gid: number): string | null {
+    return this.gidToTileset(gid)?.name ?? null;
+  }
+
   /** Whether a tile id blocks movement (collision is a per-tile property). */
   isSolid(gid: number): boolean {
     return this.gidToTileset(gid)?.colliderMap.has(gid) ?? false;

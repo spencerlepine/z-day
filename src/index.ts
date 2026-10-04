@@ -19,6 +19,7 @@ import { playerDebuffs } from './entities/traits/Debuffs';
 import { DogSystem } from './systems/actors/DogSystem';
 import { RodentSystem } from './systems/actors/RodentSystem';
 import { CrowSystem } from './systems/actors/CrowSystem';
+import { DeerSystem } from './systems/actors/DeerSystem';
 import { CombatSystem } from './systems/gameplay/CombatSystem';
 import { MountedWeaponSystem } from './systems/gameplay/MountedWeaponSystem';
 import { WorldEffectSystem } from './systems/gameplay/WorldEffectSystem';
@@ -395,6 +396,10 @@ async function bootGame() {
   const crowSystem = new CrowSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, entityLayer);
   // Test hook: lets the play-test harness find a crow to walk up to and startle.
   (window as unknown as { __crowSystem: CrowSystem }).__crowSystem = crowSystem;
+  // Forest deer: ambient like the rodents, but shootable — the player's attacks reach them through
+  // `DeerSystem.damageDeer` (wired to combat, throwables and placed objects below).
+  const deerSystem = new DeerSystem(animationSystem, mapSystem, collisionWorld, camera, soundSystem, worldContainer, entityLayer);
+  (window as unknown as { __deerSystem: DeerSystem }).__deerSystem = deerSystem;
   const playerSystem = new PlayerSystem(animationSystem, collisionWorld, camera, input, viewport.scale, soundSystem);
   playerSystem.setIndoor(chunk?.indoor === true);
 
@@ -406,6 +411,7 @@ async function bootGame() {
     dogSystem.init(),
     rodentSystem.init(),
     crowSystem.init(),
+    deerSystem.init(),
     playerSystem.init(renderer.stage, entityLayer),
   ]);
 
@@ -476,9 +482,11 @@ async function bootGame() {
     dogSystem.spawnForChunk(chunk);
     rodentSystem.spawnForChunk(chunk);
     crowSystem.spawnForChunk(chunk);
+    deerSystem.spawnForChunk(chunk);
   }
 
   placingSystem.setEnemySystem(enemySystem);
+  placingSystem.setDeerSystem(deerSystem);
 
   const combatSystem = new CombatSystem(input, soundSystem, enemySystem, animationSystem, itemSystem, mapSystem, collisionWorld, () => {
     itemSystem.clearAll();
@@ -488,9 +496,11 @@ async function bootGame() {
       dogSystem.spawnForChunk(currentChunk);
       rodentSystem.spawnForChunk(currentChunk);
       crowSystem.spawnForChunk(currentChunk);
+      deerSystem.spawnForChunk(currentChunk);
     }
   }, worldContainer, entityLayer);
   combatSystem.setPlayerSystem(playerSystem);
+  combatSystem.setDeerSystem(deerSystem);
   combatSystem.setInteractableSystem(interactableSystem);
   // The overheat bar for `_overheat` hand weapons; on the aim layer, like the mounted gun's own.
   combatSystem.setHeatBar(new HeatBar(aimLayer, animationSystem));
@@ -526,6 +536,8 @@ async function bootGame() {
   throwableSystem.setInteractableSystem(interactableSystem);
   throwableSystem.setCamera(camera);
   throwableSystem.setDogSystem(dogSystem);
+  throwableSystem.setDeerSystem(deerSystem);
+  deerSystem.setBloodSystem(bloodSystem);
   // Lets a blast cook off placed fuel cans, which chain into further blasts.
   throwableSystem.setPlacingSystem(placingSystem);
   placingSystem.setThrowableSystem(throwableSystem);
@@ -534,9 +546,11 @@ async function bootGame() {
 
   const damageNumbers = new DamageNumberSystem(worldContainer);
   enemySystem.setDamageNumberSystem(damageNumbers);
+  deerSystem.setDamageNumberSystem(damageNumbers);
   // Required by EnemySystem.damageEnemy — the single choke point every damage source now
   // routes through — so a kill from any source drops loot.
   enemySystem.setItemSystem(itemSystem);
+  deerSystem.setLootDropper(itemSystem);
   // Boss battle music: EnemySystem owns the trigger, because it is the boss noticing the
   // player — a transition its state machine already detects.
   enemySystem.setMusicSystem(musicSystem);
@@ -548,6 +562,7 @@ async function bootGame() {
   const deathAnimationSystem = new DeathAnimationSystem(animationSystem, entityLayer);
   effectAssetsReady.push(deathAnimationSystem.init());
   enemySystem.setDeathAnimationSystem(deathAnimationSystem);
+  deerSystem.setDeathAnimationSystem(deathAnimationSystem);
 
   const dustSystem = new DustSystem(worldContainer, animationSystem);
   dustSystem.setEffectsLayer(effectsLayer);
@@ -844,6 +859,7 @@ async function bootGame() {
     dogSystem.clearAll();
     rodentSystem.clearAll();
     crowSystem.clearAll();
+    deerSystem.clearAll();
     combatSystem.clearAll();
     mountedWeaponSystem.clearAll();
     worldEffectSystem.clearAll();
@@ -878,6 +894,7 @@ async function bootGame() {
       dogSystem.spawnForChunk(newChunk);
       rodentSystem.spawnForChunk(newChunk);
       crowSystem.spawnForChunk(newChunk);
+      deerSystem.spawnForChunk(newChunk);
       mountedWeaponSystem.spawnForChunk(newChunk);
       worldEffectSystem.spawnForChunk(newChunk);
       playerSystem.setIndoor(newChunk.indoor === true);
@@ -906,6 +923,7 @@ async function bootGame() {
         dogSystem.clearAll();
         rodentSystem.clearAll();
         crowSystem.clearAll();
+        deerSystem.clearAll();
         combatSystem.clearAll();
         mountedWeaponSystem.clearAll();
         itemSystem.clearAll();
@@ -952,6 +970,7 @@ async function bootGame() {
         dogSystem.spawnForChunk(newChunk);
         rodentSystem.spawnForChunk(newChunk);
         crowSystem.spawnForChunk(newChunk);
+        deerSystem.spawnForChunk(newChunk);
         mountedWeaponSystem.spawnForChunk(newChunk);
         worldEffectSystem.spawnForChunk(newChunk);
         playerSystem.setIndoor(newChunk.indoor === true);
@@ -1107,6 +1126,7 @@ async function bootGame() {
       dogSystem.update(rawDt);
       rodentSystem.update(rawDt);
       crowSystem.update(rawDt);
+      deerSystem.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
       particleSystem.update(rawDt);
@@ -1279,6 +1299,7 @@ async function bootGame() {
       dogSystem.update(rawDt);
       rodentSystem.update(rawDt);
       crowSystem.update(rawDt);
+      deerSystem.update(rawDt);
       const t4 = stamp();
       itemSystem.update(rawDt);
       interactionPrompt.update();

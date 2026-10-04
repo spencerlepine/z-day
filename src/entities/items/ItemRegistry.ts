@@ -2035,13 +2035,22 @@ export const ITEM_USE_ACTIONS: Record<ItemUseKind, Action> = {
  */
 export function resolveLoot(enemyType: EnemyType): LootDrop[] {
   const def = ENEMY_TYPES[enemyType];
-  if (!def || def.lootTable.length === 0) return [];
+  if (!def) return [];
+  return resolveLootTable(def.lootTable, def.maxDrops);
+}
 
-  const rollCount = 1 + Math.floor(Math.random() * def.maxDrops);
+/**
+ * The roll behind `resolveLoot`, for anything else that carries a loot table (a deer). Same
+ * rules: 1..maxDrops rolls, failed rolls skipped.
+ */
+export function resolveLootTable(lootTable: LootTableEntry[], maxDrops: number): LootDrop[] {
+  if (lootTable.length === 0) return [];
+
+  const rollCount = 1 + Math.floor(Math.random() * maxDrops);
   const drops: LootDrop[] = [];
 
   for (let i = 0; i < rollCount; i++) {
-    const entry = pickWeightedRarity(def.lootTable);
+    const entry = pickWeightedRarity(lootTable);
     const item = pickFromEntry(entry);
     if (!item) continue;
     const quantity = item.stackable

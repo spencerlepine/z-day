@@ -3,13 +3,15 @@
 -> [IN PROG] Ledges: /home/ec2-user/workplace/z-day/.dev/FEATURE-OVERWORLD-HEIGHT.md
   -> /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OVERWORLD-HEIGHT-4-CLIFF-IDEA.md
   -> /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OVERWORLD-HEIGHT-5-WATER-DEPTH-IDEA.md
+  -> Variations, sand, rocky/stone, TODO_IDEAS
+    -> The main difference is the edges now, there's no grass to fray. It's just rougher transition edge with sand/sandstone itself, or little rocks. There's no fray to add or thing to blend as much..
+-> [IN PROG] UI Overhaul: /home/spenlep/workplace/z-day/.dev/features/FEATURE-UI-OVERHAUL-BRAINSTORM-TODO.md
+
 
 **P0 (must-have)**
 -> [TODO] Forest & Border Ledges
   -> re-use the existing ledge sprites, and integrate this in the map generation
   -> on the edge of forests, we can render some ledges in some spots now. Additionally, we could add a border to our world with ledges and cliffs. The border doesn't always have to be trees or walls now it can be natural landscapes and ledges.
--> [TODO] Feature: DEER -> /home/ec2-user/workplace/z-day/.dev/features/FEATURE-DEER-NPC-TODO.md
--> [TODO] UI Overhaul: TODO
 -> [TODO] Indoor Rooms: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-INDOOR-ROOMS-TODO.md [TODO]
 -> [TODO] Buildings: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OUTDOOR-BUILDINGS-TODO.md
 -> [TODO] More Tiles 
@@ -63,6 +65,7 @@
 
 
 **Honorable Mentions**
+- Rock stone wall (like picket fence)
 - Weapon: Tear gas (cloud of gas), poision effect de-buff
 - More VFX (combat, movement, dash, smashes, breaking items)
 - Big Feature: repairing items with material (radar/radio), like minor crafting?

@@ -43,6 +43,7 @@ import { MapSystem } from '../world/MapSystem';
 // Type-only: only the type is needed, so the throwable path doesn't pull in PlacingSystem
 // and the DOM modules behind it.
 import type { PlacingSystem } from './PlacingSystem';
+import type { DeerSystem } from '../actors/DeerSystem';
 import type { DogSystem } from '../actors/DogSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
@@ -273,6 +274,7 @@ export class ThrowableSystem {
   private interactableSystem: InteractableSystem | null = null;
   private placingSystem: PlacingSystem | null = null;
   private dogSystem: DogSystem | null = null;
+  private deerSystem: DeerSystem | null = null;
   private camera: Camera | null = null;
   private nextId = 0;
   private particleSystem: ParticleSystem | null = null;
@@ -311,6 +313,11 @@ export class ThrowableSystem {
   /** Blasts and burning ground hurt dogs; nothing else the player throws or fires does. */
   setDogSystem(dogSystem: DogSystem) {
     this.dogSystem = dogSystem;
+  }
+
+  /** Deer are caught by everything that catches an enemy — see `damageEnemiesInRadius`. */
+  setDeerSystem(deerSystem: DeerSystem) {
+    this.deerSystem = deerSystem;
   }
 
   setCamera(camera: Camera) {
@@ -734,16 +741,20 @@ export class ThrowableSystem {
     e.trail.emitter.moveTo(e.x - e.dirX * back, e.y - e.dirY * back, (x, y) => ps.emit(effect, x, y));
   }
 
-  /** Whether any spawned enemy's body overlaps a flat projectile's hitbox centred on (x, y). */
+  /** Whether any spawned enemy's (or deer's) body overlaps a flat projectile's hitbox centred on (x, y). */
   private hasEnemyContact(x: number, y: number): boolean {
     for (const enemy of this.enemySystem.getEnemies()) {
       if (enemy.state === EnemyState.SPAWNING) continue;
-      const reach = THROWABLE_HITBOX / 2 + enemy.hitboxW / 2;
-      const dx = enemy.centerX - x;
-      const dy = enemy.centerY - y;
-      if (dx * dx + dy * dy <= reach * reach) return true;
+      if (this.touches(enemy, x, y)) return true;
     }
-    return false;
+    return this.deerSystem?.getDeer().some((deer) => this.touches(deer, x, y)) ?? false;
+  }
+
+  private touches(body: { centerX: number; centerY: number; hitboxW: number }, x: number, y: number): boolean {
+    const reach = THROWABLE_HITBOX / 2 + body.hitboxW / 2;
+    const dx = body.centerX - x;
+    const dy = body.centerY - y;
+    return dx * dx + dy * dy <= reach * reach;
   }
 
   /**
@@ -957,7 +968,7 @@ export class ThrowableSystem {
   }
 
   /**
-   * Damage sweep of an impact round's landing: enemies only — a potato is no threat to
+   * Damage sweep of an impact round's landing: enemies and deer only — a potato is no threat to
    * the player, interactables, or fuel containers.
    */
   private applyImpactDamage(e: ThrowableEntity) {
@@ -991,6 +1002,8 @@ export class ThrowableSystem {
         if (debuff && !enemy.isDead) applyDebuff(enemy, debuff);
       }
     }
+    // Every enemy sweep is a deer sweep too: a deer is hurt by whatever a zombie standing there would be.
+    this.deerSystem?.damageDeerInRadius(x, y, radius, damage, damageType);
   }
 
   /** One damage tick of a molotov fire zone, hitting enemies and the player alike. */

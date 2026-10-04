@@ -1,0 +1,53 @@
+# Olive-drab canvas army squad tent pitched north-south (2x3 cells): the same tent as
+# army-tent-horizontal.object.yaml (low walls, ~20 deg ridge roof, end poles, guy ropes), turned so a
+# gable end faces the camera, with the door flap rolled up over a dark doorway. Same materials.
+# Origin = middle of the south bottom edge; the collider is the canvas's ground footprint.
+name: army-tent-vertical
+description: An olive-drab canvas army squad tent pitched north-south, door flap rolled up on the south gable end.
+cells: [2, 3]
+foot: [16, 44]
+box: [22, 20]
+shadow: {rx: 12, ry: 11, dy: -11}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  canvas: {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.62]}
+  seam:   {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.62], priority: 1.5}
+  flap:   {ramp: army-tent-flap, bands: [-0.5, -0.1, 0.4], priority: 2}
+  gap:    {ramp: army-tent-flap, bands: [0.99, 0.995, 0.999], priority: 2.5}
+  pole:   {ramp: dead_wood, bands: [0.1, 0.5, 0.95], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  roof: {k: 0.0, join: 0.0}
+  frame: {k: 0.0, join: 0.0}
+
+parts:
+  # low canvas side walls; the south end wall holds the door
+  - name: walls
+    group: body
+    mat: canvas
+    box: {c: [0, 1.22, 0.25], half: [0.72, 1.12, 0.25], radius: 0.01}
+    regions:
+      - {where: "z < 0.06", mat: seam}                                          # wet, muddy hem
+      - {where: "(y < 0.16) & (abs(x) < 0.2)", mat: gap}                         # open doorway
+      - {where: "(y < 0.16) & (abs(x) < 0.27) & (z > 0.38)", mat: flap}          # rolled-up flap
+  # the roof: a box turned 45 deg about y is a diamond in x-z, squashed about the eave line to a
+  # ~20 deg pitch; its south end face is the gable triangle over the door
+  - name: roof
+    group: roof
+    mat: canvas
+    box: {c: [0, 1.22, 0.5], half: [0.552, 1.16, 0.552], radius: 0.01}
+    rot: [45, 0, 0]
+    squash: {scale: [1, 1, 0.36], center: [0, 1.22, 0.5]}
+    regions:
+      - {where: "abs(np.sin(y * 4.6 + 0.3)) > 0.97", mat: seam}                 # panel seams down the slopes
+      - {where: "z > 0.75", mat: seam}                                          # ridge strip
+      - {where: "y < 0.1", mat: flap}                                           # gable end canvas
+      - {where: "(x > 0) & (abs(y - 1.6) < 0.13) & (abs(x - 0.35) < 0.11)", mat: flap}   # repair patch
+  # end poles poking through the ridge
+  - {name: pole-s, group: frame, mat: pole, cone: {a: [0, 0.2, 0.72], b: [0, 0.2, 1.0], r1: 0.05, r2: 0.045}}
+  - {name: pole-n, group: frame, mat: pole, cone: {a: [0, 2.28, 0.6], b: [0, 2.28, 1.0], r1: 0.05, r2: 0.045}}
+  # guy rope from the north pole top to a stake (the south one would hide the door)
+  - {name: rope-n, group: frame, mat: pole, cone: {a: [0, 2.3, 0.95], b: [0, 2.56, 0.02], r1: 0.045, r2: 0.045}}

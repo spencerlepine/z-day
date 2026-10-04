@@ -1,5 +1,5 @@
 /**
- * MapMarkerLayer — the location markers both map surfaces draw: opened doors, the boss and tamed
+ * MapMarkerLayer — the location markers both map surfaces draw: discovered doors, the boss and tamed
  * dogs, gathered from the live systems and edge-pinned with `clampToViewportEdge`. Radar blips
  * are deliberately not here — they are the minimap's alone, drawn on top of this by the HUD.
  *
@@ -7,12 +7,19 @@
  * (the minimap slides one map, the full-screen map crops and zooms the world). It only ever sees
  * "this world point is this far from the viewport's centre, in CSS px".
  *
+ * **Doors are a discovery.** A door gets a marker once the player has opened it or walked through
+ * it (either way — coming through a door discovers the one back: `traversedPassages`). A threshold
+ * or trail exit is a transition from the moment it spawns, so without this every passage out of a
+ * map would be marked before the player had found it.
+ *
  * **Cheap per frame by construction.** Doors are rebuilt only when `InteractableSystem` hands back
  * a new array (a map load, a door opening); everything else is a reused element, and `place`
  * writes a transform only when it changed — so a host may call `sync` + `place` every frame and a
  * frame standing still touches no DOM.
  */
 import { TILE_SIZE } from '../../constants';
+import type { TransitionZone } from '../../entities/world/MapTransition';
+import { gameStore } from '../../state/gameStore';
 import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 // Type-only: the systems are injected after construction rather than via the constructor.
 import type { DogSystem } from '../../systems/actors/DogSystem';
@@ -76,7 +83,7 @@ export class MapMarkerLayer {
   private doorCount = 0;
   private dogs: Marker[] = [];
   private dogCount = 0;
-  /** At most one boss per map (see CLAUDE.md). Built on first sight, once the atlas is loaded. */
+  /** At most one boss per map (see AGENTS.md). Built on first sight, once the atlas is loaded. */
   private boss: Marker | null = null;
   /** Whether the boss is alive on this map — kept apart from `boss.shown`, which `place` may veto. */
   private bossAlive = false;
@@ -116,17 +123,22 @@ export class MapMarkerLayer {
   /** Re-reads the doors (on a new array only), tamed dogs and the boss from the live systems. */
   sync() {
     const doors = this.interactableSystem?.getOpenedDoorsWithDestination();
+    // A rescan on a new array is enough: a passage is only ever traversed by a map change, which
+    // respawns the interactables and so hands back a new array.
     if (doors && doors !== this.scannedDoors) {
       this.scannedDoors = doors;
-      for (let i = 0; i < doors.length; i++) {
-        const m = this.doors[i] ?? this.pushMarker(this.doors, MarkerKind.DOOR);
+      let shown = 0;
+      for (const door of doors) {
+        if (!this.isDiscovered(door)) continue;
+        const m = this.doors[shown] ?? this.pushMarker(this.doors, MarkerKind.DOOR);
         // A door is a tile rectangle (one tile, or an area exit's span); the marker points at its centre.
-        m.worldX = (doors[i].x + doors[i].width / 2) * TILE_SIZE;
-        m.worldY = (doors[i].y + doors[i].height / 2) * TILE_SIZE;
+        m.worldX = (door.x + door.width / 2) * TILE_SIZE;
+        m.worldY = (door.y + door.height / 2) * TILE_SIZE;
         this.show(m, true);
+        shown++;
       }
-      for (let i = doors.length; i < this.doors.length; i++) this.show(this.doors[i], false);
-      this.doorCount = doors.length;
+      for (let i = shown; i < this.doors.length; i++) this.show(this.doors[i], false);
+      this.doorCount = shown;
     }
 
     // Wild dogs never get one — the marker is "where's my dog", not a radar contact.
@@ -151,6 +163,13 @@ export class MapMarkerLayer {
     }
     this.bossAlive = !!boss;
     if (this.boss) this.show(this.boss, this.bossAlive);
+  }
+
+  /** Whether the player has found `door` on the current map — see the docblock. */
+  private isDiscovered(door: TransitionZone): boolean {
+    if (door.opened) return true;
+    const { currentMap, isPassageTraversed } = gameStore.getState();
+    return !!currentMap && isPassageTraversed(currentMap, door.destination);
   }
 
   /**

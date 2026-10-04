@@ -1,0 +1,36 @@
+name: rock-large-variation-2
+description: A large dark boulder, a broad tilted slab.
+cells: [1, 1]
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone_dark}
+  moss: {color: moss}
+foot: [8, 13]
+box: [12, 5]
+shadow: {rx: 6.5, ry: 2.5}
+seed: 5
+parts:
+- group: rock
+  mat: rock
+  box:
+    c: [0.02, 0.03, 0.13]
+    half: [0.34, 0.2, 0.13]
+    radius: 0.03
+  rot: [-6, -12, 0]
+  noise: {amp: 0.018, freq: 6, seed: 180}
+- group: rock
+  mat: rock
+  box:
+    c: [0.12, 0.06, 0.25]
+    half: [0.16, 0.13, 0.07]
+    radius: 0.022
+  rot: [-8, 25, -5]
+- group: rock
+  mat: rock
+  box:
+    c: [-0.22, 0.0, 0.1]
+    half: [0.12, 0.13, 0.1]
+    radius: 0.022
+  rot: [5, 30, 0]
+groups:
+  rock: {k: 0.02}

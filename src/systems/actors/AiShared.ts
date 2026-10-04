@@ -531,7 +531,7 @@ export function componentNear(field: Pick<SpawnField, 'width' | 'componentGrid'>
  * (the dog, the rodent) tests the box of the one actually placed.
  *
  * Three spawners had this loop, and only two of them tested clearance: wave enemies were put
- * at the raw tile origin, which is exactly the placement CLAUDE.md → Collision says wedges a
+ * at the raw tile origin, which is exactly the placement AGENTS.md → Collision says wedges a
  * body next to a sub-tile collider. The region filter is new to all three — roughly half the
  * starting map's open tiles lie across the river from the spawn, and an enemy there can never
  * arrive, only cost a flooding search every time it notices the player.

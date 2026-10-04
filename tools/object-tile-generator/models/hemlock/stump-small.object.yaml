@@ -1,0 +1,15 @@
+# Small hemlock stump: the prunus stump (models/prunus/stump-small) in conifer red-brown bark,
+# banded darker (hemlock bark is deep and furrowed), mirrored so its roots differ from the fir's.
+# Standard 1x1 stump cell, foot and box.
+name: hemlock-stump-small
+description: A small sawn-off hemlock stump, dark red-brown bark and a pale ringed top.
+cells: [1, 1]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  bark: {ramp: conifer_bark, bands: [-0.2, 0.3, 0.8]}
+instances:
+  - include: ../prunus/stump-small.object.yaml
+    foot: [8, 14]
+    seed: 37
+    mirror: true
+    stretch: [0.95, 0.95, 1.0]

@@ -1,0 +1,10 @@
+# Hemlock pair, small: two young hemlocks, mismatched: a sturdy one and a slight one leaning on it.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: hemlock-tree-pair-small-variation-2
+description: "Two young hemlocks, mismatched: a sturdy one and a slight one leaning on it. One collider around both feet."
+cells: [2, 2]
+collider: bbox
+render: {depth_jump: 0.1, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: small-variation-3.object.yaml, foot: [9, 28], seed: 208, stretch: [1.0, 1.0, 1.1], mirror: true}
+  - {include: small-variation-1.object.yaml, foot: [24, 29], seed: 209, stretch: [0.95, 0.95, 0.85]}

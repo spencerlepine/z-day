@@ -1,0 +1,83 @@
+# Large prunus, variation 2: tall and leaning west. Four masses stepping up from a low east mass to a high west-of-centre top; a bare east limb shows through the gap under them.
+name: prunus-tree-large-variation-2
+description: "A large mature prunus leaning west: a tall, round-topped crown of four masses climbing to the west, a bare limb showing in a gap on the east."
+cells: [2, 4]
+foot: [16, 61]
+box: [8, 5]
+shadow: {rx: 11, ry: 4, dx: -1}
+seed: 32
+render: {depth_jump: 0.24, ao: {strength: 1.2, threshold: 0.3}}
+
+materials:
+  bark: {ramp: prunus_bark}
+  leaf: {ramp: prunus_leaf, bands: [-0.1, 0.25, 0.58, 0.86]}
+
+groups:
+  trunk: {k: 0.04}
+  crown0: {k: 0.07, join: 0.0}
+  crown1: {k: 0.07, join: 0.0}
+  crown2: {k: 0.07, join: 0.0}
+  crown3: {k: 0.07, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0.04, 0, 0], b: [-0.1, 0, 1.6], r1: 0.17, r2: 0.12}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0.06, 0.05], r: [0.24, 0.16, 0.16]}}
+  - {name: root0, group: trunk, mat: bark, cone: {a: [0, 0, 0.22], b: [-0.18, -0.052, 0.02], r1: 0.1, r2: 0.05}}
+  - {name: root1, group: trunk, mat: bark, cone: {a: [0, 0, 0.22], b: [0.355, 0.052, 0.02], r1: 0.1, r2: 0.05}}
+  - {name: root2, group: trunk, mat: bark, cone: {a: [0, 0, 0.22], b: [0.18, 0.26, 0.02], r1: 0.1, r2: 0.05}}
+  - {name: root3, group: trunk, mat: bark, cone: {a: [0, 0, 0.22], b: [-0.338, 0.103, 0.02], r1: 0.1, r2: 0.05}}
+  - {name: limb-e, group: trunk, mat: bark, cone: {a: [-0.04, 0, 1], b: [0.45, -0.05, 1.7], r1: 0.085, r2: 0.055}}
+  - {name: limb-w, group: trunk, mat: bark, cone: {a: [-0.1, 0, 1.5], b: [-0.4, 0.05, 2.3], r1: 0.08, r2: 0.06}}
+  - {name: limb-n, group: trunk, mat: bark, cone: {a: [-0.1, 0, 1.55], b: [-0.05, 0.15, 2.9], r1: 0.085, r2: 0.06}}
+  - name: core0
+    group: crown0
+    mat: leaf
+    ellipsoid: {c: [-0.12, 0.2, 3.12], r: [0.42, 0.36, 0.4]}
+    noise: {amp: 0.03, freq: 8}
+  - scatter:
+      seed: 320
+      count: 24
+      within: {c: [-0.12, 0.2, 3.12], r: [0.44, 0.38, 0.42]}
+      shell: 0.72
+      size: [0.12, 0.18]
+    group: crown0
+    mat: leaf
+  - name: core1
+    group: crown1
+    mat: leaf
+    ellipsoid: {c: [-0.36, 0.05, 2.55], r: [0.34, 0.3, 0.36]}
+    noise: {amp: 0.03, freq: 8}
+  - scatter:
+      seed: 321
+      count: 17
+      within: {c: [-0.36, 0.05, 2.55], r: [0.36, 0.32, 0.38]}
+      shell: 0.72
+      size: [0.12, 0.17]
+    group: crown1
+    mat: leaf
+  - name: core2
+    group: crown2
+    mat: leaf
+    ellipsoid: {c: [0.32, 0.15, 2.65], r: [0.34, 0.3, 0.34]}
+    noise: {amp: 0.03, freq: 8}
+  - scatter:
+      seed: 322
+      count: 16
+      within: {c: [0.32, 0.15, 2.65], r: [0.36, 0.32, 0.36]}
+      shell: 0.72
+      size: [0.12, 0.17]
+    group: crown2
+    mat: leaf
+  - name: core3
+    group: crown3
+    mat: leaf
+    ellipsoid: {c: [0.47, -0.2, 1.9], r: [0.26, 0.24, 0.24]}
+    noise: {amp: 0.03, freq: 8}
+  - scatter:
+      seed: 323
+      count: 11
+      within: {c: [0.47, -0.2, 1.9], r: [0.28, 0.26, 0.26]}
+      shell: 0.72
+      size: [0.1, 0.15]
+    group: crown3
+    mat: leaf

@@ -6,7 +6,7 @@
 > Below = what's still missing for each area in the plot (woods → road → suburbs → downtown → industrial/
 > junkyard → swamp → sewers → hospital → military base → underground lab).
 
-Ground tiles: - /home/ec2-user/workplace/z-day/tools/generate-ground-tiles
+Ground tiles: - /home/ec2-user/workplace/z-day/tools/ground-tile-generator
 - [TODO] Pavement roads
   - [TODO] Cracked/potholed asphalt variants (decay)
   - [TODO] Lane markings: faded yellow center dash, white edge line (N/S + E/W)
@@ -50,37 +50,37 @@ Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generato
 - [x] Garbage bin (can clyindar single tile) (street-props: trash-can-lid-on, trash-can-open, trash-can-knocked-over, trash-can-rusty-lid-on, gids 7404-7407; CONFIG.props family `trash-can`, building south/side walls + paths in town/desert chunks)
 - [x] Garbage bin (box shape) (street-props: trash-bin-box-green, trash-bin-box-grey, 1x2, gids 7408/7424, 7409/7425; CONFIG.props family `trash-bin-box`, building south/side walls in town/desert chunks)
 - [x] Orange cone (street-props 7410-7412: traffic-cone-standing, traffic-cone-standing-grimy, traffic-cone-tipped; CONFIG.props family `traffic-cone`, rows of 2-4 beside paths in Region.DOWNTOWN chunks)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] 1 tire (3 variations) (junk: tire-single-variation-1, tire-single-variation-2, tire-single-variation-3; staging: tools/object-tile-generator/output/staging/tire-single.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Pile of 2 tires (3 variations) (junk: tire-pile-2-variation-1..3; staging: tools/object-tile-generator/output/staging/tire-pile-2.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Pile of 3 tires (3 variations) (junk: tire-pile-3-variation-1, tire-pile-3-variation-2, tire-pile-3-variation-3; staging: tools/object-tile-generator/output/staging/tire-pile-3.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Telephone pole (no wires, just standalone pole) (street-props: telephone-pole-variation-1, telephone-pole-leaning; staging: tools/object-tile-generator/output/staging/telephone-pole.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Trash bag pile (2-3 variations) (junk: trash-bag-pile-variation-1, trash-bag-pile-variation-2, trash-bag-pile-variation-3; staging: tools/object-tile-generator/output/staging/trash-bag-pile.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Dumpster, large (alley/warehouse) (street-props: dumpster-green-horizontal, dumpster-blue-horizontal, dumpster-green-vertical, dumpster-blue-vertical; staging: tools/object-tile-generator/output/staging/dumpster.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Wooden road barricade (sawhorse w/ stripes) (barriers: road-barricade-horizontal, road-barricade-vertical, road-barricade-toppled; staging: tools/object-tile-generator/output/staging/road-barricade.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Concrete jersey barrier (N/S + E/W) (barriers: jersey-barrier-horizontal, jersey-barrier-vertical, jersey-barrier-horizontal-cracked, jersey-barrier-vertical-cracked; staging: tools/object-tile-generator/output/staging/jersey-barrier.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Fire hydrant (street-props: fire-hydrant-red, fire-hydrant-yellow; staging: tools/object-tile-generator/output/staging/fire-hydrant.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Mailbox (suburbs) (street-props: mailbox-standing, mailbox-standing-bluegrey, mailbox-leaning; staging: tools/object-tile-generator/output/staging/mailbox.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Payphone (90s flavor) (street-props: payphone-pole; staging: tools/object-tile-generator/output/staging/payphone.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Stop sign / street-name sign (street-props: stop-sign-variation-1, stop-sign-bent, street-name-sign-variation-1, street-name-sign-bent; staging: tools/object-tile-generator/output/staging/street-sign.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Bench / bus stop (street-props: bench-horizontal, bench-vertical, bus-stop-shelter; staging: tools/object-tile-generator/output/staging/bench-bus-stop.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Shopping cart (tipped over variant) (street-props: shopping-cart-upright, shopping-cart-tipped; staging: tools/object-tile-generator/output/staging/shopping-cart.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Picket fence (suburbs; straight + corner + broken gap) (fences: picket-fence-horizontal, picket-fence-vertical, picket-fence-corner-east-south, picket-fence-corner-west-south, picket-fence-corner-east-north, picket-fence-corner-west-north, picket-fence-broken-horizontal, picket-fence-broken-vertical; staging: tools/object-tile-generator/output/staging/picket-fence.sheet.yaml)
+- [x] 1 tire (3 variations) (junk 7701-7703: tire-single-variation-1..3; CONFIG.props families tire-single-industrial / -swamp / -forest-road)
+- [x] Pile of 2 tires (3 variations) (junk 7704-7706: tire-pile-2-variation-1..3; CONFIG.props family tire-pile-2 via new PropAnchor.KIN, a tile from the single tires, <=1 per chunk)
+- [x] Pile of 3 tires (3 variations) (junk 7707-7711: tire-pile-3-variation-1..3; props family `tire-pile-3`, KIN beside industrial tires / 2-tire piles, industrial rooms only)
+- [x] Telephone pole (no wires, just standalone pole) (street-props 7413/7414 cols, 1x4: telephone-pole-variation-1, telephone-pole-leaning; CONFIG.props telephone-pole-town (path, town/desert) + telephone-pole-trail (rare, forest/field trails))
+- [x] Trash bag pile (junk: trash-bag-pile-variation-1..3, gids 7712-7715; family `trash-bag-pile`: KIN of trash-can/trash-bin-box + building south/side wall, town chunks)
+- [x] Dumpster, large (alley/warehouse) (street-props: dumpster-green/blue-horizontal/vertical, gids 7415-7429; families dumpster-town (side/south wall) + dumpster-industrial (compound/side wall))
+- [x] Wooden road barricade (sawhorse w/ stripes) (barriers 10101-10132: road-barricade-horizontal, road-barricade-vertical, road-barricade-toppled; CONFIG.props family `road-barricade`, beside paths in town/industrial chunks)
+- [x] Concrete jersey barrier (N/S + E/W) (barriers 10106-10127: jersey-barrier-horizontal/-vertical/-horizontal-cracked/-vertical-cracked; props families jersey-barrier-street (path) + jersey-barrier-compound, Region.DOWNTOWN)
+- [x] Fire hydrant (street-props: fire-hydrant-red 7428, fire-hydrant-yellow 7440; CONFIG.props family `fire-hydrant`, path anchor, town chunks, 0-2 per chunk)
+- [x] Mailbox (suburbs) (street-props: mailbox-standing, mailbox-standing-bluegrey, mailbox-leaning, gids 7441/7457, 7444/7460, 7447/7463; family `mailbox`, Residential South, beside the path south of a house, else its front yard)
+- [x] Payphone (90s flavor) (street-props: payphone-pole, gids 7448/7464; family `payphone`, town chunks, beside a path or a building side wall, rare: 0-1 per chunk)
+- [x] Stop sign / street-name sign (street-props 7449-7452/7465-7468: stop-sign-variation-1, stop-sign-bent, street-name-sign-variation-1, street-name-sign-bent; family `street-sign`, beside paths in town chunks, 1-2 per chunk)
+- [x] Bench / bus stop (street-props 7453-7506: bench-horizontal, bench-vertical, bus-stop-shelter 3x3; families `bench` + `bus-stop-shelter`, town chunks, path / building-front, shelter ≤1 per chunk)
+- [x] Shopping cart (tipped over variant) (street-props: shopping-cart-upright 7456, shopping-cart-tipped 7458-7459; families shopping-cart-town / -swamp, building fronts + open ground in towns, strays in swamp junk)
+- [x] Picket fence (fences: picket-fence-horizontal/-vertical/-corner-*/-broken-*, gids 10401-10408; front-yard fences round houses in Residential South via `picket-fence-yard`, PropAnchor.YARD)
 - [TODO] Boarded-up window (wall overlay — sells the "survivors were here" feel)
 
 **Industrial / Junkyard**
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Oil drum: rusty, toxic-green leaking (single tile, + cluster of 3) (industrial-props: oil-drum-rusty, oil-drum-rusty-cluster-3-variation-1; staging: tools/object-tile-generator/output/staging/oil-drum.sheet.yaml) (TODO: toxic-green leaking variant)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Wooden pallet (flat + stacked) (industrial-props: pallet-flat-variation-1..2, pallet-stack-variation-1..2; staging: tools/object-tile-generator/output/staging/pallet.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Scrap metal pile (junkyard boss arena filler) (junk: scrap-pile-variation-1, scrap-pile-variation-2, scrap-pile-variation-3; staging: tools/object-tile-generator/output/staging/scrap-pile.sheet.yaml)
+- [x] Oil drum: rusty, toxic-green leaking (single tile, + cluster of 3) (industrial-props 7116 oil-drum-rusty 1x1, 7133-7134/7149-7150 oil-drum-rusty-cluster-3-variation-1 2x2; CONFIG.props families oil-drum-industrial (compound wall / building side / KIN of containers), oil-drum-cluster-industrial (KIN of drums/containers, <=1 per chunk), oil-drum-swamp (KIN of swamp tires/carts, else open); 12 total) (TODO: toxic-green leaking variant)
+- [x] Wooden pallet (flat + stacked) (industrial-props: pallet-flat-variation-1..2 7132/7135 walk-through on ground-decor, pallet-stack-variation-1..2 7136/7137; families pallet-stack-industrial / pallet-flat-industrial, industrial chunks, wall + KIN of containers/drums)
+- [x] Scrap metal pile (junk: scrap-pile-variation-1..3, gids 7717-7738; families scrap-pile-industrial (KIN of tires/drums, compounds, industrial rooms) + scrap-pile-swamp) (TODO: no junkyard room / boss arena exists yet — place around it once it does)
 - [TODO] Crushed car stack
 - [TODO] Chain-link fence w/ gate gap
 
 **Military Base**
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Sandbag wall (straight, corner, end cap) (military: sandbag-wall-horizontal, sandbag-wall-vertical, sandbag-wall-corner-ne/-nw/-se/-sw, sandbag-wall-end-west/-east/-north/-south; staging: tools/object-tile-generator/output/staging/sandbag-wall.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Concertina / barbed wire coil (military: concertina-wire-horizontal, concertina-wire-vertical, concertina-wire-single; staging: tools/object-tile-generator/output/staging/concertina-wire.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Military truck / Humvee (olive drab, both facings; + burnt) (military: humvee-horizontal, humvee-vertical, humvee-burnt-horizontal, humvee-burnt-vertical, humvee-tan-horizontal, humvee-tan-vertical; staging: tools/object-tile-generator/output/staging/humvee.sheet.yaml) (TODO: military truck)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Tank (static wreck) (military: tank-wreck-horizontal, tank-wreck-vertical, tank-wreck-burnt-horizontal, tank-wreck-burnt-vertical; staging: tools/object-tile-generator/output/staging/tank-wreck.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Guard tower (multi-tile) (military: guard-tower-wooden; staging: tools/object-tile-generator/output/staging/guard-tower.sheet.yaml)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Army tent (olive, multi-tile) (military: army-tent-horizontal, army-tent-vertical, army-tent-collapsed-horizontal; staging: tools/object-tile-generator/output/staging/army-tent.sheet.yaml)
+- [x] Sandbag wall (straight, corner, end cap) (military 10701-10710: sandbag-wall-horizontal, sandbag-wall-vertical, sandbag-wall-corner-ne/-nw/-se/-sw, sandbag-wall-end-west/-east/-north/-south; CONFIG.props family `sandbag-emplacement` — line/L/U runs facing a path via the `emplacement` block, one per chunk in The Dead Zone, Outskirts East, Factory Grounds) (TODO: military base placement once that room exists)
+- [x] Concertina / barbed wire coil (military 10711-10714/10729: concertina-wire-horizontal (2x1), concertina-wire-vertical (1x2), concertina-wire-single; CONFIG.props families `concertina-wire-kin` (KIN of sandbag-emplacement, 1-2 coils) and `concertina-wire-run` (2-3 piece east-west run beside a path), The Dead Zone, Outskirts East, Factory Grounds) (TODO: military base placement once that room exists; north-south runs need kin to grow south beside a N-S road)
+- [TODO] Military truck / Humvee (olive drab, both facings; + burnt) (first Humvee art rejected and removed 2026-10-04 — redo the models before importing)
+- [x] Tank (static wreck) (military 10717-10780: tank-wreck-horizontal / -burnt-horizontal 4x3, tank-wreck-vertical / -burnt-vertical 3x4; CONFIG.props family `tank-wreck` — 0-1 per chunk on open ground or beside a path, The Dead Zone, Outskirts East, Factory Grounds) (TODO: military base placement once that room exists)
+- [x] Guard tower (multi-tile) (military: guard-tower-wooden 3x5, gids 10765-10831; family `guard-tower`, KIN of sandbag-emplacement / compound, checkpoint chunks 002/006/010, very rare)
+- [x] Army tent (olive, multi-tile) (military: army-tent-horizontal 3x2, army-tent-vertical 2x3, army-tent-collapsed-horizontal 3x2, gids in 10744-10802; family `army-tent`, 0-1 per checkpoint chunk 002/006/010, KIN of sandbags else open ground) (TODO: military base placement once a base room exists)
 - [STATUS: SPRITE_CREATED, NEED TO IMPORT] Ammo crate / supply crate stack (static decor; lootable one is a container) (military: ammo-crate-single, supply-crate-stack-small, supply-crate-stack-wide, supply-crate-stack-large; staging: tools/object-tile-generator/output/staging/ammo-crate.sheet.yaml)
 - [TODO] Searchlight
 - [STATUS: SPRITE_CREATED, NEED TO IMPORT] Warning sign: "RESTRICTED AREA" / radiation trefoil (military: warning-sign-restricted-variation-1, warning-sign-radiation-variation-1; staging: tools/object-tile-generator/output/staging/warning-sign.sheet.yaml)

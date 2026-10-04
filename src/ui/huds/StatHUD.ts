@@ -6,7 +6,7 @@
  * no structural change. Only the player has one today — a boss shows its health on its own
  * enlarged floating bar instead (`BossDef.healthBarScale`).
  *
- * **DOM, not PixiJS** — per CLAUDE.md only the world is Pixi. Modelled on `SlotBarHUD`: pinned
+ * **DOM, not PixiJS** — per AGENTS.md only the world is Pixi. Modelled on `SlotBarHUD`: pinned
  * flush inside `SafeArea`, `image-rendering: pixelated`, `setVisible()`, and a
  * per-frame `update()` driven from the game loop.
  *

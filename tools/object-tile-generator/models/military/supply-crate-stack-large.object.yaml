@@ -1,0 +1,121 @@
+# Military supply props (static decor, not lootable: the lootable containers are the grey
+# interactable sheet). Olive-drab steel ammo boxes with a mustard stencil band, and wooden
+# slat crates with a dark frame and a diagonal brace. Origin = middle of the front (south)
+# ground edge; the collider is the pile's ground footprint.
+name: supply-crate-stack-large
+description: "A heap of military supply: wooden crates stacked two high at the back, olive ammo crates in front."
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 20]
+shadow: {rx: 15, ry: 7, dy: -10}
+seed: 1
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: bench-bus-stop-wood, bands: [-0.3, 0.1, 0.65]}
+  frame:   {ramp: telephone-pole-creosote, bands: [-0.2, 0.35, 0.85], priority: 2}
+  olive:   {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  lid:     {ramp: shipping-container-olive, bands: [-0.5, -0.1, 0.45]}
+  rim:     {ramp: shipping-container-olive, bands: [0.3, 0.95, 0.99], priority: 2}
+  stencil: {ramp: fire-hydrant-yellow, bands: [-0.2, 0.3, 0.9], priority: 3}
+  steel:   {ramp: stone_dark, priority: 2}
+
+groups:
+  b0: {k: 0.0}
+  b1: {k: 0.0, join: 0.0}
+  b2: {k: 0.0, join: 0.0}
+  b3: {k: 0.0, join: 0.0}
+  f0: {k: 0.0, join: 0.0}
+  f0l: {k: 0.0, join: 0.0}
+  f1: {k: 0.0, join: 0.0}
+  f1l: {k: 0.0, join: 0.0}
+  f2: {k: 0.0, join: 0.0}
+  f2l: {k: 0.0, join: 0.0}
+
+parts:
+  - group: b0
+    mat: wood
+    box: {c: [-0.45, 0.95, 0.24], half: [0.42, 0.28, 0.24], radius: 0.015}
+    regions:
+      - {where: "(abs(x - -0.45) > 0.365) | (abs(z - 0.24) > 0.185) | (abs(y - 0.95) > 0.225) & (z > 0.425)", mat: frame}
+      - {where: "(y < 0.71) & (abs((x - -0.45) - (z - 0.24) * 1.75) < 0.06)", mat: frame}
+  - group: b1
+    mat: wood
+    box: {c: [0.44, 0.97, 0.24], half: [0.42, 0.28, 0.24], radius: 0.015}
+    regions:
+      - {where: "(abs(x - 0.44) > 0.365) | (abs(z - 0.24) > 0.185) | (abs(y - 0.97) > 0.225) & (z > 0.425)", mat: frame}
+      - {where: "(y < 0.73) & (abs((x - 0.44) - (z - 0.24) * 1.75) < 0.06)", mat: frame}
+  - group: b2
+    mat: wood
+    box: {c: [-0.43, 0.97, 0.7], half: [0.4, 0.26, 0.22], radius: 0.015}
+    regions:
+      - {where: "(abs(x - -0.43) > 0.345) | (abs(z - 0.7) > 0.165) | (abs(y - 0.97) > 0.205) & (z > 0.865)", mat: frame}
+      - {where: "(y < 0.75) & (abs((x - -0.43) - (z - 0.7) * 1.818) < 0.06)", mat: frame}
+  - group: b3
+    mat: olive
+    box: {c: [0.44, 0.95, 0.61], half: [0.32, 0.18, 0.13], radius: 0.02}
+    regions:
+      - {where: "(y < 0.81) & (abs(z - 0.584) < 0.04) & (abs(x - 0.44) < 0.176)", mat: stencil}
+  - group: b3
+    mat: lid
+    box: {c: [0.44, 0.95, 0.77], half: [0.332, 0.192, 0.03], radius: 0.01}
+  - group: b3
+    mat: steel
+    box: {c: [0.28, 0.76, 0.71], half: [0.035, 0.025, 0.06]}
+  - group: b3
+    mat: steel
+    box: {c: [0.6, 0.76, 0.71], half: [0.035, 0.025, 0.06]}
+  - group: b3
+    mat: steel
+    cone: {a: [0.344, 0.95, 0.815], b: [0.536, 0.95, 0.815], r1: 0.03, r2: 0.03}
+  - group: f0
+    mat: olive
+    box: {c: [-0.5, 0.3, 0.16], half: [0.34, 0.2, 0.16], radius: 0.02}
+    regions:
+      - {where: "(y < 0.14) & (abs(z - 0.128) < 0.04) & (abs(x - -0.5) < 0.187)", mat: stencil}
+  - group: f0l
+    mat: lid
+    box: {c: [-0.5, 0.3, 0.35], half: [0.352, 0.212, 0.03], radius: 0.01}
+  - group: f0l
+    mat: steel
+    box: {c: [-0.67, 0.09, 0.29], half: [0.035, 0.025, 0.06]}
+  - group: f0l
+    mat: steel
+    box: {c: [-0.33, 0.09, 0.29], half: [0.035, 0.025, 0.06]}
+  - group: f0l
+    mat: steel
+    cone: {a: [-0.602, 0.3, 0.395], b: [-0.398, 0.3, 0.395], r1: 0.03, r2: 0.03}
+  - group: f1
+    mat: olive
+    box: {c: [0.38, 0.32, 0.16], half: [0.36, 0.2, 0.16], radius: 0.02}
+    regions:
+      - {where: "(y < 0.16) & (abs(z - 0.128) < 0.04) & (abs(x - 0.38) < 0.198)", mat: stencil}
+  - group: f1l
+    mat: lid
+    box: {c: [0.38, 0.32, 0.35], half: [0.372, 0.212, 0.03], radius: 0.01}
+  - group: f1l
+    mat: steel
+    box: {c: [0.2, 0.11, 0.29], half: [0.035, 0.025, 0.06]}
+  - group: f1l
+    mat: steel
+    box: {c: [0.56, 0.11, 0.29], half: [0.035, 0.025, 0.06]}
+  - group: f1l
+    mat: steel
+    cone: {a: [0.272, 0.32, 0.395], b: [0.488, 0.32, 0.395], r1: 0.03, r2: 0.03}
+  - group: f2
+    mat: olive
+    box: {c: [0.36, 0.33, 0.51], half: [0.3, 0.17, 0.12], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (abs(z - 0.486) < 0.04) & (abs(x - 0.36) < 0.165)", mat: stencil}
+  - group: f2l
+    mat: lid
+    box: {c: [0.36, 0.33, 0.66], half: [0.312, 0.182, 0.03], radius: 0.01}
+  - group: f2l
+    mat: steel
+    box: {c: [0.21, 0.15, 0.6], half: [0.035, 0.025, 0.06]}
+  - group: f2l
+    mat: steel
+    box: {c: [0.51, 0.15, 0.6], half: [0.035, 0.025, 0.06]}
+  - group: f2l
+    mat: steel
+    cone: {a: [0.27, 0.33, 0.705], b: [0.45, 0.33, 0.705], r1: 0.03, r2: 0.03}

@@ -1,0 +1,49 @@
+# Concrete jersey barrier lying east-west, built as the classic profile: a plinth whose long
+# faces are carved into the shallow lower slope (short lip at the foot), and a near-vertical
+# upper flank up to a narrow flat top; two drainage notches through the base. `crack` / `chip` paint as plain concrete here; the cracked variant
+# includes this file and only overrides those two materials.
+name: jersey-barrier-horizontal
+description: A grimy grey concrete jersey barrier lying east-west.
+cells: [2, 1]
+foot: [16, 14]
+box: [30, 7]
+shadow: {rx: 15, ry: 2.5, dy: -2}
+seed: 3
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  concrete: {ramp: jersey_barrier_concrete}
+  grime: {ramp: jersey_barrier_grime, priority: 1.5}
+  crack: {ramp: jersey_barrier_concrete}
+  chip: {ramp: jersey_barrier_concrete}
+
+groups:
+  plinth: {k: 0.015}
+  upper: {k: 0.015, join: 0.02}
+
+parts:
+  - name: plinth
+    group: plinth
+    mat: concrete
+    box: {c: [0, 0.26, 0.11], half: [0.9, 0.26, 0.11], radius: 0.01}
+    noise: {amp: 0.004, freq: 12}
+    regions: &marks
+      - {where: "z < 0.1", mat: grime}
+      - {where: "((x*2.3 + 0.37) % 1 < 0.14) & (z > 0.24) & (z < 0.5) & (y < 0.2)", mat: grime}
+      - {where: "(abs(x - 0.4 - 0.35*(z - 0.3) - 0.04*np.sin(z*40)) < 0.03) & (z > 0.12) & (y < 0.3)", mat: crack}
+      - {where: "(abs(x + 0.55 + 0.2*(z - 0.3)) < 0.025) & (z > 0.3) & (y < 0.3)", mat: crack}
+      - {where: "(x > 0.66) & (z > 0.5) & (y < 0.3)", mat: chip}
+  # lower slope: tilted cutters whose inner faces run from the lip (y 0.02, z 0.08) to the break (y 0.12, z 0.22)
+  - {name: cut-low-s, group: plinth, mat: concrete, op: subtract, rot: [0, 0, 35.5], box: {c: [0, -0.256, 0.382], half: [1.2, 0.4, 0.6]}}
+  - {name: cut-low-n, group: plinth, mat: concrete, op: subtract, rot: [0, 0, -35.5], box: {c: [0, 0.776, 0.382], half: [1.2, 0.4, 0.6]}}
+  - {name: drain-w, group: plinth, mat: grime, op: subtract, box: {c: [-0.5, 0.26, 0.02], half: [0.07, 0.4, 0.035]}}
+  - {name: drain-e, group: plinth, mat: grime, op: subtract, box: {c: [0.5, 0.26, 0.02], half: [0.07, 0.4, 0.035]}}
+  - name: upper
+    group: upper
+    mat: concrete
+    box: {c: [0, 0.26, 0.41], half: [0.9, 0.14, 0.19], radius: 0.015}
+    noise: {amp: 0.004, freq: 12}
+    regions: *marks
+  # upper flank: nearly vertical, from the break (y 0.12, z 0.22) to the top edge (y 0.15, z 0.6)
+  - {name: cut-up-s, group: upper, mat: concrete, op: subtract, rot: [0, 0, 4.5], box: {c: [0, -0.264, 0.441], half: [1.2, 0.4, 0.6]}}
+  - {name: cut-up-n, group: upper, mat: concrete, op: subtract, rot: [0, 0, -4.5], box: {c: [0, 0.784, 0.441], half: [1.2, 0.4, 0.6]}}

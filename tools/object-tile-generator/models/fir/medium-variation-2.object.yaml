@@ -1,0 +1,27 @@
+# Medium fir: broader fir, five widely spaced uneven tiers with daylight between them.
+name: fir-tree-medium-variation-2
+description: A medium fir, broader fir, five widely spaced uneven tiers with daylight between them.
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 6, ry: 2.4}
+seed: 12
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+
+materials:
+  bark: {ramp: conifer_bark}
+  leaf: {ramp: fir_leaf, bands: [-0.4, 0.0, 0.36, 0.7]}
+
+groups:
+  trunk: {k: 0.03}
+  crown: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0, 0, 1.2], r1: 0.09, r2: 0.06}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.02], r: [0.13, 0.11, 0.06]}}
+  - tiers: {count: 5, base_z: 0.85, top_z: 2.55, base_r: 0.40, top_r: 0.15, height: 0.34,
+            flat: 0.45, tip: 0.08, tufts: 8, tuft_size: [0.065, 0.085], droop: 0.05,
+            jitter: 0.09, lean: [0.04, 0], seed: 12}
+    group: crown
+    mat: leaf
+  - {name: spire, group: crown, mat: leaf, cone: {a: [0, 0, 2.65], b: [0, 0, 3.1], r1: 0.08, r2: 0.02}}

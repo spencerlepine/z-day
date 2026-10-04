@@ -1,0 +1,36 @@
+# Reeds, 1x1 lake/swamp-edge filler: a dense tuft of stiff, near-vertical sage blades (taller and
+# straighter than tall-grass-*) with three small buff plumes nodding at the tips. Walk-through: no
+# collider; the cell sorts at the foot (bush footprint).
+name: reeds-variation-1
+description: A tuft of stiff sage-green reeds with buff plumes. Non-blocking lake and swamp edge filler.
+cells: [1, 1]
+foot: [8, 14]
+box: null
+shadow: {rx: 5.5, ry: 1.8, dy: -0.5}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  blade: {ramp: cattails_reeds_leaf, bands: [-0.2, 0.2, 0.6]}
+  plume: {ramp: cattails_reeds_plume, bands: [-0.2, 0.2, 0.6], priority: 1}
+
+groups:
+  base: {k: 0.04}
+  back: {k: 0.02, join: 0.0}
+  front: {k: 0.02, join: 0.0}
+  plumes: {k: 0.03, join: 0.0}
+
+parts:
+  - {name: base, group: base, mat: blade, ellipsoid: {c: [0, 0.06, 0.07], r: [0.2, 0.13, 0.09]}, noise: {amp: 0.02, freq: 12}}
+  # back blades (tallest, nearly upright)
+  - {group: back, mat: blade, cone: {a: [-0.08, 0.12, 0.05], b: [-0.22, 0.18, 0.72], r1: 0.055, r2: 0.045}}
+  - {group: back, mat: blade, cone: {a: [-0.01, 0.14, 0.05], b: [-0.03, 0.20, 0.78], r1: 0.055, r2: 0.045}}
+  - {group: back, mat: blade, cone: {a: [0.07, 0.12, 0.05], b: [0.18, 0.18, 0.74], r1: 0.055, r2: 0.045}}
+  # front blades (shorter, a little splayed)
+  - {group: front, mat: blade, cone: {a: [-0.08, 0.02, 0.04], b: [-0.30, -0.04, 0.58], r1: 0.055, r2: 0.045}}
+  - {group: front, mat: blade, cone: {a: [0.0, 0.0, 0.04], b: [0.06, -0.06, 0.66], r1: 0.055, r2: 0.045}}
+  - {group: front, mat: blade, cone: {a: [0.08, 0.02, 0.04], b: [0.32, -0.02, 0.54], r1: 0.055, r2: 0.045}}
+  # nodding plumes at the back tips
+  - {group: plumes, mat: plume, ellipsoid: {c: [-0.27, 0.18, 0.70], r: [0.075, 0.06, 0.06]}, noise: {amp: 0.015, freq: 14}}
+  - {group: plumes, mat: plume, ellipsoid: {c: [0.01, 0.20, 0.76], r: [0.07, 0.06, 0.065]}, noise: {amp: 0.015, freq: 14}}
+  - {group: plumes, mat: plume, ellipsoid: {c: [0.23, 0.18, 0.72], r: [0.075, 0.06, 0.06]}, noise: {amp: 0.015, freq: 14}}

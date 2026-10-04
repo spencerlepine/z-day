@@ -8,6 +8,8 @@
  * Each throwable runs a state machine:
  *  - grenade: flying → fuse (blinking) → exploding
  *  - molotov: flying → burning (damage ticks over a duration) → done
+ *  - rocket: flying flat → exploding (on contact, a wall, or its target point)
+ *  - flare: flying → burning (no ticks — it just lies there for its duration) → done
  *
  * Blasts and fire are indiscriminate: they damage the player as readily as enemies,
  * so throwables carry real risk at close range. Explosives also damage interactables,
@@ -15,6 +17,13 @@
  *
  * Per-throwable stats come from ITEM_REGISTRY metadata; THROWABLE_DEFAULTS below is
  * only a fallback.
+ *
+ * Visuals are data too: a round's `_trailParticle` is emitted from its tail in flight (through
+ * `ParticleSystem`), its `_explosionEffect` plays once at native size where it goes off (default
+ * `grenade-explosion`), a `_groundEffect` replaces its sprite while it lies burning (the flare),
+ * and a burn zone with a radius is covered in `molotov-fire` flames (`FireLayout`). Effects that
+ * start on a random frame keep their own clock (`frameIndexAt`); the explosion uses an
+ * `AnimationSystem` state, released with the entity.
  */
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../../components/Camera';
@@ -37,6 +46,12 @@ import type { PlacingSystem } from './PlacingSystem';
 import type { DogSystem } from '../actors/DogSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
+import { frameIndexAt, setFps } from '../render/SheetFrames';
+import { VFX_SHEET_PATHS, VfxEffect } from '../../entities/VfxEffect';
+import { DistanceEmitter } from '../feedback/Emitters';
+import type { ParticleSystem } from '../feedback/ParticleSystem';
+import { fireLayout } from './FireLayout';
+import { advanceFlatFlight, advanceLinger, FlatFlightResult } from './ProjectileFlight';
 
 const SOUNDS = {
   explosion: '/sfx/explosives/explosion.ogg',
@@ -69,8 +84,37 @@ const THROWABLE_DEFAULTS = {
   throwSpeed: 15,
 };
 
-/** Size (px) of an in-flight projectile sprite. */
+/**
+ * Size (px) of an in-flight projectile sprite drawn from its inventory icon. A round with a
+ * `_projectileSprite` is drawn at that frame's native size instead (see `createEntity`).
+ */
 const PROJECTILE_SIZE = 8;
+
+/** Fallback burn time (seconds) of a flare whose item omits `_burnDuration`. */
+const DEFAULT_FLARE_BURN_DURATION = 9;
+
+/** Px of flight between trail particles — under a particle's width, so the line reads unbroken. */
+const TRAIL_SPACING_PX = 3;
+
+/**
+ * Molotov flames: a random cluster of 3–4 (`fireLayout`) within `FLAME_SPREAD_PX` of the landing
+ * point, at least `FLAME_MIN_GAP_PX` apart. Each flame's art is ~16x11, so the burn reads as a
+ * low, patchy ~24x20 px fire on the ground — smaller than the damage radius on purpose. They go
+ * out from the edge inward over the burn's last `FIRE_FADE_SECONDS`.
+ */
+const FLAME_COUNT_MIN = 3;
+const FLAME_COUNT_MAX = 4;
+const FLAME_SPREAD_PX = 5;
+const FLAME_MIN_GAP_PX = 4;
+const FIRE_FADE_SECONDS = 0.4;
+
+/** The sheets this system plays itself — the blasts and what lies burning on the ground. */
+const OWN_EFFECTS: VfxEffect[] = [
+  VfxEffect.GRENADE_EXPLOSION,
+  VfxEffect.ROCKET_EXPLOSION,
+  VfxEffect.MOLOTOV_FIRE,
+  VfxEffect.FLARE_BURN,
+];
 
 /**
  * Every throwable collides with the world as an 8x8 AABB centered on its position,
@@ -100,10 +144,11 @@ const SHADOW_WIDTH = 6;
 const SHADOW_HEIGHT = 3;
 const SHADOW_ALPHA = 0.35;
 
-/** Size (px) of the explosion animation sprite. */
-const EXPLOSION_SIZE = 32;
-
-/** Seconds the explosion animation plays before the entity is removed. */
+/**
+ * Seconds a blast entity lives when its explosion sheet hasn't loaded — the damage has already
+ * landed; this only keeps the entity's debug radius up for a beat. A loaded sheet ends the blast
+ * when its one-shot animation does.
+ */
 const EXPLOSION_DURATION = 0.6;
 
 /**
@@ -119,19 +164,12 @@ const FUSE_BLINK_RATE = 12;
 /** Alpha the sprite dims to on the "off" half of a blink. */
 const FUSE_BLINK_DIM_ALPHA = 0.4;
 
-/**
- * Multiplier on burn radius for the fire visual only — flames are drawn larger than
- * their damage radius so the blaze reads convincingly. Damage is unaffected.
- */
-const FIRE_VISUAL_SCALE = 2.4;
-
 /** Fallback tint colors used until each throwable's real sprite loads. */
 const FALLBACK_TINTS = {
   grenade: 0x556633,
   molotov: 0xcc6600,
   /** Anything with no art of its own — a cook-off blast has no projectile sprite. */
   other: 0x444444,
-  fire: 0xff6600,
 };
 
 /** Debug radius outline colors per throwable state. */
@@ -204,6 +242,21 @@ interface ThrowableEntity {
   debugHitbox: Graphics | null;
   shadow: Graphics | null;
   baseScale: number;
+  /**
+   * Drawn from a `_projectileSprite` frame at native size, centre-anchored and turned to its
+   * heading — never resized by the arc or the landing, unlike the 8x8 icon path.
+   */
+  nativeSprite: boolean;
+  /** The `_trailParticle` it leaves in flight, and the emitter spacing it by distance. */
+  trail: { effect: VfxEffect; emitter: DistanceEmitter } | null;
+  /** The sheet its blast plays — `_explosionEffect`, else the grenade's. */
+  explosionEffect: VfxEffect;
+  /** The `_groundEffect` drawn in place of its sprite while it lies burning, or null. */
+  groundEffect: VfxEffect | null;
+  /** Random first frame of the ground effect, so two flares don't flicker in step. */
+  groundStartFrame: number;
+  /** A burn zone's flames: each sprite, its random first frame, and when (timer s) it goes out. */
+  flames: Array<{ sprite: Sprite; startFrame: number; endAt: number }>;
 }
 
 export class ThrowableSystem {
@@ -222,8 +275,9 @@ export class ThrowableSystem {
   private dogSystem: DogSystem | null = null;
   private camera: Camera | null = null;
   private nextId = 0;
-  private explosionLoaded = false;
-  private fireLoaded = false;
+  private particleSystem: ParticleSystem | null = null;
+  /** Which of `OWN_EFFECTS` loaded; a missing one only drops that visual. */
+  private loadedEffects = new Set<VfxEffect>();
 
   constructor(
     worldContainer: Container,
@@ -263,6 +317,11 @@ export class ThrowableSystem {
     this.camera = camera;
   }
 
+  /** Draws the flight trails. */
+  setParticleSystem(particleSystem: ParticleSystem) {
+    this.particleSystem = particleSystem;
+  }
+
   /**
    * Container drawn between the floor and the walls/buildings. Effect sprites
    * (molotov fire, explosions) are reparented here so they render below walls,
@@ -273,16 +332,12 @@ export class ThrowableSystem {
   }
 
   async init() {
-    // Concurrent, but each keeps its own catch: one missing sheet must not cost the other
-    // its animation, so this can't collapse into a single `Promise.all` with one handler.
-    await Promise.all([
-      this.animationSystem.load('explosion', '/sprites/effects/explosion.json')
-        .then(() => { this.explosionLoaded = true; })
-        .catch(() => { /* fallback to no-animation */ }),
-      this.animationSystem.load('fire', '/sprites/effects/fire.json')
-        .then(() => { this.fireLoaded = true; })
-        .catch(() => { /* fallback */ }),
-    ]);
+    // Concurrent, but each keeps its own catch: one missing sheet must not cost the others
+    // their animation, so this can't collapse into a single `Promise.all` with one handler.
+    await Promise.all(OWN_EFFECTS.map((effect) =>
+      this.animationSystem.load(effect, VFX_SHEET_PATHS[effect])
+        .then(() => { this.loadedEffects.add(effect); })
+        .catch(() => { /* fallback to no visual */ })));
   }
 
   /** Throws a grenade toward a point; it detonates on a fuse timer after landing. */
@@ -314,6 +369,32 @@ export class ThrowableSystem {
     const entity = this.createEntity(ThrowType.IMPACT, fromX, fromY, toX, toY, meta);
     entity.blastRadius = (meta._impactRadius ?? 1.0) * TILE_SIZE;
     entity.damage = meta.attackStat ?? 0;
+    this.soundSystem.play(SOUNDS.throwWhoosh);
+  }
+
+  /**
+   * Fires a rocket toward a point: it flies flat, with no arc, shadow or landing scatter, and goes
+   * off through `explode` on the first enemy, wall or collider it touches, or on reaching the point.
+   */
+  spawnRocket(fromX: number, fromY: number, toX: number, toY: number, meta: Record<string, any>) {
+    const entity = this.createEntity(ThrowType.ROCKET, fromX, fromY, toX, toY, meta);
+    entity.blastRadius = (meta._blastRadius ?? THROWABLE_DEFAULTS.grenadeBlastRadius) * TILE_SIZE;
+    entity.damage = meta.attackStat ?? THROWABLE_DEFAULTS.grenadeDamage;
+    entity.isExplosive = true;
+    // Flat: it is never off the ground, so no shadow, and it flies to the exact point it was aimed at.
+    if (entity.shadow) { entity.shadow.parent?.removeChild(entity.shadow); entity.shadow = null; }
+    entity.targetX = fromX + entity.dirX * entity.maxDist;
+    entity.targetY = fromY + entity.dirY * entity.maxDist;
+    this.soundSystem.play(SOUNDS.throwWhoosh);
+  }
+
+  /** Throws a flare toward a point; it arcs, lands, and lies burning for `_burnDuration` seconds. */
+  spawnFlare(fromX: number, fromY: number, toX: number, toY: number, meta: Record<string, any>) {
+    const entity = this.createEntity(ThrowType.FLARE, fromX, fromY, toX, toY, meta);
+    entity.burnDuration = meta._burnDuration ?? DEFAULT_FLARE_BURN_DURATION;
+    // No ticks: a flare does no damage. The linger is the molotov's, with nothing to deal.
+    entity.burnTickRate = 0;
+    entity.damage = 0;
     this.soundSystem.play(SOUNDS.throwWhoosh);
   }
 
@@ -396,6 +477,8 @@ export class ThrowableSystem {
       switch (e.state) {
         case ThrowableState.FLYING:
           this.updateFlying(e, dt);
+          // After the move, including the frame it lands or goes off on, so the line reaches it.
+          this.emitTrail(e);
           break;
         case ThrowableState.FUSE:
           this.updateFuse(e, dt);
@@ -415,12 +498,7 @@ export class ThrowableSystem {
 
   /** Removes every throwable and its visuals — called on map transition. */
   clearAll() {
-    for (const e of this.entities) {
-      e.sprite.parent?.removeChild(e.sprite);
-      if (e.shadow) { e.shadow.parent?.removeChild(e.shadow); }
-      if (e.debugCircle) { this.worldContainer.removeChild(e.debugCircle); debugRuntime.deregister(e.debugCircle); }
-      this.clearDebugHitbox(e);
-    }
+    for (const e of this.entities) this.releaseVisuals(e);
     this.entities = [];
     // A queued cook-off belongs to the map that spawned it — its container is already gone
     // from that map's store entry, so firing it after a transition would be a blast in the
@@ -447,15 +525,27 @@ export class ThrowableSystem {
     }
 
     const sprite = new Sprite(Texture.WHITE);
-    sprite.width = PROJECTILE_SIZE;
-    sprite.height = PROJECTILE_SIZE;
     sprite.tint = throwType === ThrowType.GRENADE ? FALLBACK_TINTS.grenade
       : throwType === ThrowType.MOLOTOV ? FALLBACK_TINTS.molotov : FALLBACK_TINTS.other;
-    sprite.x = fromX - PROJECTILE_SIZE / 2;
-    sprite.y = fromY - PROJECTILE_SIZE / 2;
+    // A `_projectileSprite` is drawn at its own size, centred and turned to the heading. Its
+    // placeholder is sized through `scale`, not `width`/`height`: Pixi keeps an explicit width
+    // across a texture swap, which would squash the real frame into the 8x8 placeholder box.
+    const nativeSprite = typeof meta._projectileSprite === 'string';
+    if (nativeSprite) {
+      sprite.anchor.set(0.5);
+      sprite.scale.set(PROJECTILE_SIZE);
+      sprite.rotation = Math.atan2(dirY, dirX);
+      sprite.x = fromX;
+      sprite.y = fromY;
+    } else {
+      sprite.width = PROJECTILE_SIZE;
+      sprite.height = PROJECTILE_SIZE;
+      sprite.x = fromX - PROJECTILE_SIZE / 2;
+      sprite.y = fromY - PROJECTILE_SIZE / 2;
+    }
     this.worldContainer.addChild(sprite);
 
-    this.loadItemSprite(meta._sprite, sprite);
+    if (!nativeSprite) this.loadItemSprite(meta._sprite, sprite);
 
     const landingOffsetX = (Math.random() - 0.5) * TILE_SIZE * 0.8;
     const landingOffsetY = (Math.random() - 0.5) * TILE_SIZE * 0.8;
@@ -493,7 +583,14 @@ export class ThrowableSystem {
       debugHitbox: null,
       shadow: null,
       baseScale: 1,
+      nativeSprite,
+      trail: meta._trailParticle ? { effect: meta._trailParticle, emitter: new DistanceEmitter(TRAIL_SPACING_PX) } : null,
+      explosionEffect: meta._explosionEffect ?? VfxEffect.GRENADE_EXPLOSION,
+      groundEffect: meta._groundEffect ?? null,
+      groundStartFrame: 0,
+      flames: [],
     };
+    if (nativeSprite) this.loadNativeSprite(meta._projectileSprite, entity);
 
     // Ground shadow rendered on the effects layer (above ground, below entities)
     const shadow = new Graphics();
@@ -530,8 +627,27 @@ export class ThrowableSystem {
     sprite.height = PROJECTILE_SIZE;
   }
 
+  /**
+   * A `_projectileSprite` frame at its native size and aspect (`scale` 1 — integer, so pixel art
+   * stays crisp). Ignored if the round has already gone off, so a late load can't put the rocket
+   * back over its own explosion.
+   */
+  private async loadNativeSprite(frameName: string, e: ThrowableEntity) {
+    const tex = await spriteAtlas.getTextureAsync(frameName);
+    // Too late once it has gone off, or once a `_groundEffect` has taken over the sprite.
+    const showing = e.state === ThrowableState.FLYING || (e.state === ThrowableState.BURNING && !e.groundEffect);
+    if (!tex || !showing) return;
+    e.sprite.texture = tex;
+    e.sprite.tint = 0xffffff;
+    e.sprite.scale.set(1);
+  }
+
   /** Moves a projectile along its path with an arc effect and ease-out speed. */
   private updateFlying(e: ThrowableEntity, dt: number) {
+    if (e.throwType === ThrowType.ROCKET) {
+      this.updateRocket(e, dt);
+      return;
+    }
     // Ease-out: fast at start, decelerates toward landing. Kept shallow — a thrown object
     // barely loses horizontal speed in flight, and a strong ease-out reads as the grenade
     // running out of steam in mid-air.
@@ -564,12 +680,18 @@ export class ThrowableSystem {
     const progress = e.distTraveled / e.maxDist;
     const arcHeight = Math.sin(progress * Math.PI);
     const scale = 1 + (ARC_PEAK_SCALE - 1) * arcHeight;
-    // Sized in pixels, not via scale.set — the sprite's scale is relative to its texture
-    // size, which differs between the 1x1 placeholder and the loaded item art.
-    e.sprite.width = PROJECTILE_SIZE * scale;
-    e.sprite.height = PROJECTILE_SIZE * scale;
-    e.sprite.x = e.x - (PROJECTILE_SIZE * scale) / 2;
-    e.sprite.y = e.y - (PROJECTILE_SIZE * scale) / 2;
+    if (e.nativeSprite) {
+      // Native-size art keeps its integer scale through the arc; the shadow alone sells the height.
+      e.sprite.x = e.x;
+      e.sprite.y = e.y;
+    } else {
+      // Sized in pixels, not via scale.set — the sprite's scale is relative to its texture
+      // size, which differs between the 1x1 placeholder and the loaded item art.
+      e.sprite.width = PROJECTILE_SIZE * scale;
+      e.sprite.height = PROJECTILE_SIZE * scale;
+      e.sprite.x = e.x - (PROJECTILE_SIZE * scale) / 2;
+      e.sprite.y = e.y - (PROJECTILE_SIZE * scale) / 2;
+    }
 
     // Shadow stays on the ground, moves linearly toward target
     if (e.shadow) {
@@ -581,6 +703,47 @@ export class ThrowableSystem {
     }
 
     this.moveDebugHitbox(e);
+  }
+
+  /**
+   * A rocket's frame of flat flight: constant speed, no arc, sub-stepped so it can't tunnel through
+   * a zombie or a thin wall. Goes off on contact, against a solid, or at its target point.
+   */
+  private updateRocket(e: ThrowableEntity, dt: number) {
+    const result = advanceFlatFlight(
+      e, dt,
+      (x, y) => this.isBoxSolid(x, y),
+      (x, y) => this.hasEnemyContact(x, y),
+    );
+    e.sprite.x = e.x;
+    e.sprite.y = e.y;
+    this.moveDebugHitbox(e);
+    if (result === FlatFlightResult.FLYING) return;
+    this.explode(e);
+  }
+
+  /**
+   * Drops the round's `_trailParticle` every `TRAIL_SPACING_PX` along its path, from its tail —
+   * half a native sprite's length behind its centre along the heading (the rocket's exhaust end).
+   */
+  private emitTrail(e: ThrowableEntity) {
+    if (!e.trail || !this.particleSystem) return;
+    const back = e.nativeSprite ? e.sprite.texture.width / 2 : 0;
+    const ps = this.particleSystem;
+    const effect = e.trail.effect;
+    e.trail.emitter.moveTo(e.x - e.dirX * back, e.y - e.dirY * back, (x, y) => ps.emit(effect, x, y));
+  }
+
+  /** Whether any spawned enemy's body overlaps a flat projectile's hitbox centred on (x, y). */
+  private hasEnemyContact(x: number, y: number): boolean {
+    for (const enemy of this.enemySystem.getEnemies()) {
+      if (enemy.state === EnemyState.SPAWNING) continue;
+      const reach = THROWABLE_HITBOX / 2 + enemy.hitboxW / 2;
+      const dx = enemy.centerX - x;
+      const dy = enemy.centerY - y;
+      if (dx * dx + dy * dy <= reach * reach) return true;
+    }
+    return false;
   }
 
   /**
@@ -607,10 +770,13 @@ export class ThrowableSystem {
 
   /** Resets sprite scale and removes shadow on landing. */
   private landArc(e: ThrowableEntity) {
-    e.sprite.width = PROJECTILE_SIZE;
-    e.sprite.height = PROJECTILE_SIZE;
-    e.sprite.anchor.set(0.5, 0.5);
-    e.sprite.rotation = Math.random() * Math.PI * 2;
+    // Native-size art lands as it flew, at its own size and heading.
+    if (!e.nativeSprite) {
+      e.sprite.width = PROJECTILE_SIZE;
+      e.sprite.height = PROJECTILE_SIZE;
+      e.sprite.anchor.set(0.5, 0.5);
+      e.sprite.rotation = Math.random() * Math.PI * 2;
+    }
     if (e.shadow) {
       e.shadow.parent?.removeChild(e.shadow);
       e.shadow = null;
@@ -654,9 +820,23 @@ export class ThrowableSystem {
         e.timer = 0;
         e.burnTickTimer = 0;
         this.soundSystem.playAt(SOUNDS.glassBreak, e.x, e.y);
-        this.startFireVisual(e);
         if (debugRuntime.overlayEnabled) this.showDebugRadius(e, e.burnRadius, DEBUG_RADIUS_COLORS.molotovBurn);
         break;
+      case ThrowType.FLARE:
+        // The molotov's linger with no ticks: it lies where it fell until its duration runs out.
+        e.state = ThrowableState.BURNING;
+        e.timer = 0;
+        e.burnTickTimer = 0;
+        // Lies on the floor: under walls, chests and enemies, like the fire and the blasts.
+        this.moveToEffectsLayer(e.sprite);
+        break;
+    }
+
+    // What lies burning is drawn from data, whatever threw it: a `_groundEffect` replaces the
+    // sprite (the flare's burn sheet, which has the stick in it), a burn radius gets flames.
+    if (e.state === ThrowableState.BURNING) {
+      if (e.groundEffect) this.startGroundEffect(e);
+      else if (e.burnRadius > 0) this.startFlames(e);
     }
   }
 
@@ -671,22 +851,20 @@ export class ThrowableSystem {
   }
 
   private updateBurning(e: ThrowableEntity, dt: number) {
-    e.timer += dt;
-    e.burnTickTimer += dt;
+    const { tick, expired } = advanceLinger(e, dt);
 
-    // Update fire animation
-    if (this.fireLoaded) {
-      const tex = this.animationSystem.update(e.id, dt);
-      if (tex) e.sprite.texture = tex;
+    if (e.groundEffect) this.showLoopFrame(e.sprite, e.groundEffect, e.timer, e.groundStartFrame);
+    for (const flame of e.flames) {
+      if (e.timer >= flame.endAt) flame.sprite.visible = false;
+      else this.showLoopFrame(flame.sprite, VfxEffect.MOLOTOV_FIRE, e.timer, flame.startFrame);
     }
 
-    if (e.burnTickTimer >= e.burnTickRate) {
-      e.burnTickTimer -= e.burnTickRate;
+    if (tick) {
       this.soundSystem.playAt(SOUNDS.fireCrackle, e.x, e.y);
       this.applyBurnDamage(e);
     }
 
-    if (e.timer >= e.burnDuration) {
+    if (expired) {
       e.state = ThrowableState.DONE;
     }
   }
@@ -694,12 +872,12 @@ export class ThrowableSystem {
   private updateExploding(e: ThrowableEntity, dt: number) {
     e.timer += dt;
 
-    if (this.explosionLoaded) {
+    // Played once, to its empty last frame; without the sheet, a short fixed beat.
+    if (this.loadedEffects.has(e.explosionEffect)) {
       const tex = this.animationSystem.update(e.id, dt);
       if (tex) e.sprite.texture = tex;
-    }
-
-    if (e.timer >= EXPLOSION_DURATION) {
+      if (this.animationSystem.isFinished(e.id)) e.state = ThrowableState.DONE;
+    } else if (e.timer >= EXPLOSION_DURATION) {
       e.state = ThrowableState.DONE;
     }
   }
@@ -733,12 +911,11 @@ export class ThrowableSystem {
       this.interactableSystem.applyExplosionDamage(e.x, e.y, e.blastRadius, e.damage);
     }
 
-    // Switch to explosion animation
+    // Switch to the explosion animation: the round's own sheet, upright, at native size, its
+    // ground-zero anchor on the blast point.
     e.state = ThrowableState.EXPLODING;
     e.timer = 0;
-    e.sprite.width = EXPLOSION_SIZE;
-    e.sprite.height = EXPLOSION_SIZE;
-    e.sprite.anchor.set(0.5, 0.5);
+    e.sprite.rotation = 0;
     e.sprite.x = e.x;
     e.sprite.y = e.y;
     e.sprite.tint = 0xffffff;
@@ -747,8 +924,18 @@ export class ThrowableSystem {
     // Explosion renders below walls/buildings, chests and enemies but above the floor.
     this.moveToEffectsLayer(e.sprite);
 
-    if (this.explosionLoaded) {
-      this.animationSystem.play(e.id, 'explosion_0', 'explosion');
+    const set = this.loadedEffects.has(e.explosionEffect) ? this.animationSystem.getSet(e.explosionEffect) : undefined;
+    if (set) {
+      e.sprite.texture = set.textures[`${e.explosionEffect}_0`] ?? Texture.EMPTY;
+      // Explicit pixel size, which Pixi keeps across the frame swaps: scale 1 on every frame, and
+      // it overrides the 8x8 icon size a thrown sprite was given.
+      e.sprite.width = set.frameWidth;
+      e.sprite.height = set.frameHeight;
+      e.sprite.anchor.set(set.anchor?.x ?? 0.5, set.anchor?.y ?? 0.5);
+      this.animationSystem.reset(e.id);
+      this.animationSystem.play(e.id, e.explosionEffect, e.explosionEffect);
+    } else {
+      e.sprite.visible = false;
     }
 
     // Redraw the radius rather than dropping it, so with the overlay on the actual damage
@@ -839,26 +1026,60 @@ export class ThrowableSystem {
     }
   }
 
-  private startFireVisual(e: ThrowableEntity) {
-    // Scale the flames to overfill the burn radius so the fire reads as a
-    // real blaze rather than a tiny sprite. Damage radius (burnRadius) is
-    // unchanged — this only affects the visual size.
-    const size = e.burnRadius * FIRE_VISUAL_SCALE;
-    e.sprite.width = size;
-    e.sprite.height = size;
-    e.sprite.anchor.set(0.5, 0.5);
-    e.sprite.x = e.x;
-    e.sprite.y = e.y;
-    e.sprite.tint = 0xffffff;
-
-    // Flames render below walls/buildings, chests and enemies but above the floor.
-    this.moveToEffectsLayer(e.sprite);
-
-    if (this.fireLoaded) {
-      this.animationSystem.play(e.id, 'fire_0', 'fire');
-    } else {
-      e.sprite.tint = FALLBACK_TINTS.fire;
+  /**
+   * Lights a small random cluster of `molotov-fire` flames at native size (`fireLayout`), each on
+   * a random frame and randomly mirrored so no two match, and each going out on its own `endAt` —
+   * edge first — so the burn shrinks inward instead of vanishing at full size. The bottle is hidden.
+   *
+   * On the ground effects layer, not y-sorted with the actors: the fire is a puddle on the floor,
+   * so a zombie standing in it should be drawn over the flames, as it is over the dust and blood.
+   */
+  private startFlames(e: ThrowableEntity) {
+    e.sprite.visible = false;
+    const set = this.loadedEffects.has(VfxEffect.MOLOTOV_FIRE) ? this.animationSystem.getSet(VfxEffect.MOLOTOV_FIRE) : undefined;
+    if (!set) return;
+    const frames = set.frameCounts[VfxEffect.MOLOTOV_FIRE] ?? 1;
+    const count = FLAME_COUNT_MIN + Math.floor(Math.random() * (FLAME_COUNT_MAX - FLAME_COUNT_MIN + 1));
+    for (const point of fireLayout(count, FLAME_SPREAD_PX, FLAME_MIN_GAP_PX, FIRE_FADE_SECONDS)) {
+      const sprite = new Sprite(set.textures[`${VfxEffect.MOLOTOV_FIRE}_0`] ?? Texture.EMPTY);
+      sprite.anchor.set(set.anchor?.x ?? 0.5, set.anchor?.y ?? 0.5);
+      // Mirroring about the anchor column is an integer scale, so the pixel art stays crisp.
+      if (Math.random() < 0.5) sprite.scale.x = -1;
+      sprite.position.set(e.x + point.x, e.y + point.y);
+      (this.effectsLayer ?? this.worldContainer).addChild(sprite);
+      e.flames.push({
+        sprite,
+        startFrame: Math.floor(Math.random() * frames),
+        endAt: Math.min(e.burnDuration, e.burnDuration - point.endEarly),
+      });
     }
+  }
+
+  /**
+   * Swaps the landed round's sprite for its looping `_groundEffect` — upright, native size, on
+   * the sheet's ground anchor, from a random frame. The sheet draws the whole thing (the flare's
+   * has the stick in it), so nothing is drawn twice.
+   */
+  private startGroundEffect(e: ThrowableEntity) {
+    const effect = e.groundEffect!;
+    const set = this.loadedEffects.has(effect) ? this.animationSystem.getSet(effect) : undefined;
+    if (!set) return;
+    e.sprite.texture = set.textures[`${effect}_0`] ?? Texture.EMPTY;
+    e.sprite.width = set.frameWidth;
+    e.sprite.height = set.frameHeight;
+    e.sprite.rotation = 0;
+    e.sprite.alpha = 1;
+    e.sprite.anchor.set(set.anchor?.x ?? 0.5, set.anchor?.y ?? 0.5);
+    e.groundStartFrame = Math.floor(Math.random() * (set.frameCounts[effect] ?? 1));
+  }
+
+  /** Shows the frame of a looping effect `elapsed` seconds in, from `startFrame`. */
+  private showLoopFrame(sprite: Sprite, effect: VfxEffect, elapsed: number, startFrame: number) {
+    const set = this.loadedEffects.has(effect) ? this.animationSystem.getSet(effect) : undefined;
+    if (!set) return;
+    const frame = frameIndexAt(set.frameCounts[effect] ?? 0, setFps(set), elapsed, true, startFrame);
+    const tex = frame === null ? undefined : set.textures[`${effect}_${frame}`];
+    if (tex) sprite.texture = tex;
   }
 
   private showDebugRadius(e: ThrowableEntity, radius: number, color: number) {
@@ -940,11 +1161,21 @@ export class ThrowableSystem {
   }
 
   private removeEntity(index: number) {
-    const e = this.entities[index];
+    this.releaseVisuals(this.entities[index]);
+    this.entities.splice(index, 1);
+  }
+
+  /**
+   * Everything an entity put on screen, and its animation state — which must be released here:
+   * entity ids are never reused, so a state left behind would live for the whole session.
+   */
+  private releaseVisuals(e: ThrowableEntity) {
     e.sprite.parent?.removeChild(e.sprite);
     if (e.shadow) { e.shadow.parent?.removeChild(e.shadow); }
     if (e.debugCircle) { this.worldContainer.removeChild(e.debugCircle); debugRuntime.deregister(e.debugCircle); }
     this.clearDebugHitbox(e);
-    this.entities.splice(index, 1);
+    for (const flame of e.flames) flame.sprite.destroy();
+    e.flames = [];
+    this.animationSystem.reset(e.id);
   }
 }

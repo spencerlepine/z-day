@@ -1,0 +1,27 @@
+# Small fir: a young conifer, four stiff regular tiers and a sharp spire. Narrow, cold blue-grey.
+name: fir-tree-small-variation-1
+description: A small fir, young, four stiff tiers and a sharp spire.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5.5, ry: 2.2}
+seed: 1
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+
+materials:
+  bark: {ramp: conifer_bark}
+  leaf: {ramp: fir_leaf, bands: [-0.4, 0.0, 0.36, 0.7]}
+
+groups:
+  trunk: {k: 0.03}
+  crown: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0, 0, 0.7], r1: 0.075, r2: 0.06}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.02], r: [0.11, 0.10, 0.05]}}
+  - tiers: {count: 4, base_z: 0.5, top_z: 1.55, base_r: 0.42, top_r: 0.14, height: 0.3,
+            flat: 0.45, tip: 0.08, tufts: 7, tuft_size: [0.06, 0.08], droop: 0.05,
+            jitter: 0.03, seed: 1}
+    group: crown
+    mat: leaf
+  - {name: spire, group: crown, mat: leaf, cone: {a: [0, 0, 1.6], b: [0, 0, 2.05], r1: 0.07, r2: 0.02}}

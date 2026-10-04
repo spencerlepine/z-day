@@ -1,0 +1,40 @@
+# Large dead prunus: a mature tree that died standing. Thick trunk and root flare; three main
+# limbs fork from the trunk top and fork again, tips placed on a rounded outline so the bare
+# crown keeps the prunus silhouette. Hand-placed (the recursive `branches` generator can't aim
+# tips at a silhouette); nothing thinner than 0.045 m.
+name: prunus-tree-large-dead
+description: A large dead prunus, a round fan of bare weathered limbs on a thick trunk.
+cells: [2, 4]
+foot: [16, 61]
+box: [8, 5]
+shadow: {rx: 11, ry: 4}
+seed: 34
+render: {depth_jump: 0.3, inner_lines: none, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  wood: {ramp: dead_wood, bands: [-0.45, 0.1, 0.62]}
+
+groups:
+  wood: {k: 0.03}
+
+parts:
+  - {name: flare, group: wood, mat: wood, ellipsoid: {c: [0, 0.06, 0.05], r: [0.24, 0.16, 0.16]}}
+  - {name: root0, group: wood, mat: wood, cone: {a: [0, 0, 0.22], b: [-0.355, -0.0205, 0.02], r1: 0.1, r2: 0.05}}
+  - {name: root1, group: wood, mat: wood, cone: {a: [0, 0, 0.22], b: [0.327, -0.03, 0.02], r1: 0.1, r2: 0.05}}
+  - {name: root2, group: wood, mat: wood, cone: {a: [0, 0, 0.22], b: [0.355, 0.103, 0.02], r1: 0.1, r2: 0.05}}
+  - {name: root3, group: wood, mat: wood, cone: {a: [0, 0, 0.22], b: [-0.189, 0.26, 0.02], r1: 0.1, r2: 0.05}}
+  - {name: trunk, group: wood, mat: wood, cone: {a: [0, 0, 0], b: [0.021, 0, 1.32], r1: 0.17, r2: 0.13}}
+  - {name: limb-w, group: wood, mat: wood, cone: {a: [0, 0, 1.29], b: [-0.441, 0, 1.91], r1: 0.088, r2: 0.064}}
+  - {name: limb-w0, group: wood, mat: wood, cone: {a: [-0.441, 0, 1.91], b: [-0.84, 0, 2.27], r1: 0.056, r2: 0.046}}
+  - {name: limb-w1, group: wood, mat: wood, cone: {a: [-0.441, 0, 1.91], b: [-0.588, 0.06, 2.95], r1: 0.056, r2: 0.046}}
+  - {name: limb-c, group: wood, mat: wood, cone: {a: [0.021, 0, 1.26], b: [0.042, 0.12, 2.36], r1: 0.088, r2: 0.064}}
+  - {name: limb-c0, group: wood, mat: wood, cone: {a: [0.042, 0.12, 2.36], b: [-0.273, 0.12, 3.41], r1: 0.056, r2: 0.046}}
+  - {name: limb-c1, group: wood, mat: wood, cone: {a: [0.042, 0.12, 2.36], b: [0.315, 0.12, 3.41], r1: 0.056, r2: 0.046}}
+  - {name: limb-e, group: wood, mat: wood, cone: {a: [0.021, 0, 1.06], b: [0.462, -0.02, 1.72], r1: 0.088, r2: 0.064}}
+  - {name: limb-e0, group: wood, mat: wood, cone: {a: [0.462, -0.02, 1.72], b: [0.861, -0.02, 2.14], r1: 0.056, r2: 0.046}}
+  - {name: limb-e1, group: wood, mat: wood, cone: {a: [0.462, -0.02, 1.72], b: [0.63, 0.02, 2.85], r1: 0.056, r2: 0.046}}
+  - {name: tw1, group: wood, mat: wood, cone: {a: [-0.588, 0.06, 2.95], b: [-0.777, 0.06, 3.16], r1: 0.046, r2: 0.045}}
+  - {name: tw2, group: wood, mat: wood, cone: {a: [-0.273, 0.12, 3.41], b: [-0.399, 0.12, 3.6], r1: 0.046, r2: 0.045}}
+  - {name: tw3, group: wood, mat: wood, cone: {a: [0.315, 0.12, 3.41], b: [0.483, 0.12, 3.54], r1: 0.046, r2: 0.045}}
+  - {name: tw4, group: wood, mat: wood, cone: {a: [0.63, 0.02, 2.85], b: [0.819, 0.02, 2.98], r1: 0.046, r2: 0.045}}
+  - {name: tw5, group: wood, mat: wood, cone: {a: [0.042, 0.12, 2.36], b: [0.021, 0.14, 3.01], r1: 0.046, r2: 0.045}}

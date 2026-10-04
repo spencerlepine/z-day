@@ -1,0 +1,13 @@
+# dumpster-green-vertical in rust-streaked steel blue, mirrored so the rust falls differently.
+name: dumpster-blue-vertical
+description: A large rust-streaked blue steel dumpster, long side north-south, lids shut.
+cells: [2, 2]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint: {ramp: dumpster-blue, bands: [-0.3, 0.05, 0.7]}
+  rib: {ramp: dumpster-blue, bands: [-0.3, 0.3, 0.9]}
+  rim: {ramp: dumpster-blue, bands: [-0.6, -0.3, 0.08]}
+instances:
+  - include: dumpster-green-vertical.object.yaml
+    foot: [16, 30]
+    mirror: true

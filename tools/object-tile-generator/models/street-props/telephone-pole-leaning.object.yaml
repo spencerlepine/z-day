@@ -1,0 +1,32 @@
+# Telephone pole, leaning: the same creosote pole knocked askew, tipped east, its crossarm
+# cracked short and sagging with two insulators left, no transformer. One cell wide, four high;
+# only the foot collides. Colours shared with telephone-pole-variation-1.
+name: telephone-pole-leaning
+description: A weathered creosote-brown wooden telephone pole leaning east, its broken crossarm sagging, no wires.
+cells: [1, 4]
+foot: [7, 61]
+box: [6, 4]
+shadow: {rx: 4, ry: 1.6, dx: 1}
+seed: 11
+render: {inner_lines: none, depth_jump: 0.3, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  wood: {ramp: telephone-pole-creosote}
+  arm: {ramp: telephone-pole-creosote, bands: [-0.4, 0.1, 0.55]}
+  glass: {ramp: telephone-pole-insulator, priority: 2}
+  step: {ramp: stone, priority: 2}
+
+groups:
+  pole: {k: 0.02}
+  arm: {k: 0.01, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: pole, group: pole, mat: wood, cone: {a: [0, 0, 0], b: [0.3, 0, 4.0], r1: 0.085, r2: 0.085}}
+  - {name: base, group: pole, mat: wood, ellipsoid: {c: [0, 0, 0.02], r: [0.15, 0.13, 0.05]}}
+  - {name: heave, group: pole, mat: wood, ellipsoid: {c: [-0.06, 0, 0.0], r: [0.12, 0.1, 0.06]}}
+  - {name: crossarm, group: arm, mat: arm, rot: [12, 0, 0], box: {c: [0.17, -0.1, 3.62], half: [0.25, 0.05, 0.045], radius: 0.01}}
+  - {name: ins-1, group: bits, mat: glass, rot: [12, 0, 0], cone: {a: [-0.02, -0.1, 3.62], b: [-0.04, -0.1, 3.75], r1: 0.05, r2: 0.035}}
+  - {name: ins-2, group: bits, mat: glass, rot: [12, 0, 0], cone: {a: [0.36, -0.1, 3.72], b: [0.34, -0.1, 3.85], r1: 0.05, r2: 0.035}}
+  - {name: step-1, group: bits, mat: step, cone: {a: [0.07, -0.05, 1.75], b: [-0.07, -0.05, 1.75], r1: 0.025, r2: 0.025}}
+  - {name: step-2, group: bits, mat: step, cone: {a: [0.22, -0.05, 2.25], b: [0.36, -0.05, 2.25], r1: 0.025, r2: 0.025}}

@@ -1,0 +1,10 @@
+# Prunus pair, small: two young prunus, mismatched: a sturdy one and a slight one leaning on it.
+# Built from trees of the family's clusters (`include` + `instance`); see the README's "Standard sizes".
+name: prunus-tree-pair-small-variation-2
+description: "Two young prunus, mismatched: a sturdy one and a slight one leaning on it. One collider around both feet."
+cells: [2, 2]
+collider: bbox
+render: {depth_jump: 0.24, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: cluster-small-variation-3.object.yaml, instance: 0, foot: [9, 28], seed: 408, stretch: [1.0, 1.0, 1.1]}
+  - {include: cluster-small-variation-2.object.yaml, instance: 1, foot: [24, 29], seed: 409, stretch: [1.0, 1.0, 0.85]}

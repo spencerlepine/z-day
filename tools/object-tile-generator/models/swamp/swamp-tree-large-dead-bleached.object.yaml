@@ -1,0 +1,11 @@
+# Variant of swamp-tree-large-dead: mirrored, with sun-bleached grey wood instead of waterlogged.
+name: swamp-tree-large-dead-bleached
+description: "A dead old swamp tree with a massive bleached buttressed trunk and huge bare limbs hung with curtains of grey-green moss."
+cells: [2, 4]
+render: {depth_jump: 0.3, inner_lines: none, ao: {strength: 1.0, threshold: 0.35}}
+materials:
+  wood: {ramp: dead_wood}
+instances:
+  - include: swamp-tree-large-dead.object.yaml
+    foot: [16, 61]
+    mirror: true

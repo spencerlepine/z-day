@@ -8,21 +8,25 @@ outlined by the same rules, so they join with no seams.
 The model, in WORLD pixels (x east, y south, z up):
 
 - FOOTPRINT: the rounded outline of the cell mask (`outline.round_corners`, every corner a quarter
-  circle), with its south-facing edges moved FOOT px down so the bank's foot lies at the bottom of
-  the row below the top, as the face always has.
-- BANK: z rises from 0 at the footprint's edge to `HEIGHT` at `SLOPE` px in. BOULDERS — domes on a
-  16-px-periodic lattice — push the bank outward, so it bulges into rounded rocks and its foot and
-  brow are scalloped. Periodic in 16 both ways, so a cell's pixels depend only on the mask around it
-  and pieces still key by their 5x5 neighbourhood.
+  circle), with its south-facing edges moved FOOT px down, so the bank's foot lies near the bottom of
+  the row below the top — the cliff face's row.
+- BANK: z rises from 0 at the footprint's edge to HEIGHT, over a width set by which way it faces
+  (SLOPE_*): a steep, tall cliff south, a wide band on the sides, and north a slope a little wider
+  than the height, so a sliver shows behind the brow as the thin lip.
+- BOULDERS: an elliptic dome per ANCHOR, crown flush with the top — one on every cell boundary of
+  each south- and side-facing run, one in the middle of each rounded corner (none facing north). Every
+  anchor follows from the cells around it, so a cell's pixels depend only on the mask nearby and the
+  pieces key by their 5x5 neighbourhood (`outline.cell_key`).
 - PROJECTION: a world point (x, y, z) draws at screen (x, y - z), height straight up the screen, the
-  way the game's 3/4 art fakes it. Drawn back to front (painter's), so nearer rock hides farther.
+  way the game's 3/4 art fakes it, back to front (painter's), so nearer rock hides farther.
 
-So the visible bank is SLOPE + HEIGHT px tall on a south face, SLOPE - HEIGHT px of north slope
-behind a north brow (a thin lip), and SLOPE px wide on the sides.
+Then, on screen: tones from each pixel's normal against the shared object light; a dark crevice where
+two rocks meet; outlines where rock meets the ground or the top; the
+north edge as nothing but the grass ending, frayed (NORTH_FRAY) — the slope behind faces away and
+can't be seen; a ragged grass brow over the rock (BROW_HANG); a cast shadow at the foot.
 """
 
 import math
-import random
 
 import numpy as np
 
@@ -36,47 +40,23 @@ LIGHT = np.array([-0.45, -0.65, 0.62])   # objgen's light, with +y SOUTH here
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
 
 
-# ── Boulders: one 16x16 periodic tile of dome heights and ids ─────────────────
-# (x, y, radius) in a tile. Few and big, so a wall reads as chunks of rock, not a texture.
-BOULDERS = [(4.0, 4.5, 7.0), (12.5, 7.0, 6.5), (7.5, 13.0, 6.0)]
-BUMP = 5.0         # how far (px) a boulder's crown pushes the bank outward
-
 # The bank's width by which way it faces: a steep, tall cliff south, a wide rocky band on the sides,
 # and on the north a slope just wider than the height, so a sliver shows behind the brow as a lip.
 SLOPE_SOUTH, SLOPE_SIDE, SLOPE_NORTH = 4.0, 9.0, 14.0
-
-
-def boulder_tile():
-    h = np.zeros((T, T))
-    ids = np.full((T, T), -1)
-    for v in range(T):
-        for u in range(T):
-            best = 0.0
-            for k, (bx, by, r) in enumerate(BOULDERS):
-                for ox in (-T, 0, T):
-                    for oy in (-T, 0, T):
-                        d = math.hypot(u + 0.5 - bx - ox, v + 0.5 - by - oy)
-                        if d < r:
-                            dome = math.sqrt(1 - (d / r) ** 2)
-                            if dome > best:
-                                best, ids[v, u] = dome, k
-            h[v, u] = best
-    return h, ids
-
-
-B_H, B_ID = boulder_tile()
-B_GY, B_GX = np.gradient(np.tile(B_H, (3, 3)))
-B_GY, B_GX = B_GY[T:2 * T, T:2 * T], B_GX[T:2 * T, T:2 * T]
-LIGHT_X, LIGHT_Y = -0.45, -0.65     # the light's direction across the ground (from the north-west)
-RELIEF = 2.6                         # tones of relief across a boulder
 RIM_ROWS = 4                         # the north lip's rows: outline, earth, earth, earth
+FLOOR_PAINT = 8                      # px of a hole's floor, round its rims, painted solid
+NORTH_FACING = -0.25  # a bank whose outward normal has ny below this faces north: drawn as the grass edge
 
 
 # ── Footprint ─────────────────────────────────────────────────────────────────
 
-def footprint(R):
-    """Rounded loops of R in world px, south-facing segments moved FOOT down (vertical connectors)."""
-    return [pts for pts, _ in footprint_and_rocks(R)]
+def corner_faces_north(a, b, c):
+    """Whether the rounded corner at b (between edges a->b and b->c of a clockwise loop) faces north-ish."""
+    (ux, uy), _ = outline.unit(a, b)
+    (wx, wy), _ = outline.unit(b, c)
+    # The corner's outward normal is the mean of its two edges' outward normals (dy, -dx).
+    nx, ny = (uy + wy) / 2, (-ux - wx) / 2
+    return ny < 0 and abs(nx) > 0 and ny / (nx * nx + ny * ny) ** 0.5 < -0.5
 
 
 def footprint_and_rocks(R):
@@ -103,18 +83,22 @@ def footprint_and_rocks(R):
             dn = math.hypot(dx, dy)
             convex = ux * wy - uy * wx > 0
             nx, ny = (dx / dn, dy / dn) if convex else (-dx / dn, -dy / dn)
-            ax, ay = cx + (dx / dn) * outline.ROUND, cy + (dy / dn) * outline.ROUND
+            ax, ay = outline.snap(cx + (dx / dn) * outline.ROUND), outline.snap(cy + (dy / dn) * outline.ROUND)
             rocks.append((ax, ay, nx, ny))
-            # The run b -> c: a rock on each cell boundary between its two corners.
+            # The run b -> c: a rock on each cell boundary between its two corners — but not the one
+            # beside a corner that turns to face north: that corner has no rock, and a boulder by it,
+            # lifted the wall's full height, pokes up past the frayed north edge as a horn.
             onx, ony = wy, -wx
+            d = loop[(i + 2) % m]
             for k in range(1, length):
+                if onx != 0 and ((k == 1 and corner_faces_north(a, b, c)) or (k == length - 1 and corner_faces_north(b, c, d))):
+                    continue
                 rocks.append((vx + wx * (k * T), vy + wy * (k * T), onx, ony))
         rocks = [(x, y + (FOOT if ny > 0 else 0), nx, ny) for x, y, nx, ny in rocks if ny > -0.5]
-        out.append((None, rocks))
-        out[-1] = (loop, rocks)
+        out.append((loop, rocks))
     result = []
     for loop, rocks in out:
-        pts = outline.dedupe(outline.round_corners(loop, keep_square=False))
+        pts = outline.dedupe(outline.round_corners(loop))
         n = len(pts)
         face = [outline.is_face(pts[i], pts[(i + 1) % n]) for i in range(n)]
         vertical = [abs(pts[i][0] - pts[(i + 1) % n][0]) < 1e-9 for i in range(n)]
@@ -135,32 +119,6 @@ def footprint_and_rocks(R):
                 px.append(p)
         result.append((px, rocks))
     return result
-
-
-def _old_footprint(R):
-    out = []
-    for loop in outline.loops(R):
-        pts = outline.dedupe(outline.round_corners(loop, keep_square=False))
-        n = len(pts)
-        face = [outline.is_face(pts[i], pts[(i + 1) % n]) for i in range(n)]
-        vertical = [abs(pts[i][0] - pts[(i + 1) % n][0]) < 1e-9 for i in range(n)]
-        px = []
-        for i, (x, y) in enumerate(pts):
-            p, q = (x, y), (x, y + FOOT)
-            before, after = face[i - 1], face[i]
-            if before and after:
-                px.append(q)
-            elif before or after:
-                if vertical[i] if before else vertical[i - 1]:
-                    px.append(q)
-                elif before:
-                    px += [q, p]
-                else:
-                    px += [p, q]
-            else:
-                px.append(p)
-        out.append(px)
-    return out
 
 
 def bank(loops, X, Y, reach):
@@ -189,7 +147,7 @@ def bank(loops, X, Y, reach):
             if abs(ay - by) > 1e-12:
                 w_ = win(-1e9, max(ax, bx), min(ay, by), max(ay, by))
                 if w_:
-                    inside[w_] ^= ((ay > py[w_]) != (by > py[w_])) & (px[w_] < ax + (py[w_] - ay) * (bx - ax) / (by - ay))
+                    inside[w_] ^= ((ay > py[w_]) != (by > py[w_])) & (px[w_] - ax < (py[w_] - ay) * (bx - ax) / (by - ay))
             dx, dy = bx - ax, by - ay
             L = math.hypot(dx, dy)
             if L == 0:
@@ -202,7 +160,13 @@ def bank(loops, X, Y, reach):
             d = np.hypot(Xs - ax - t * dx, Ys - ay - t * dy)
             nx, ny = dy / L, -dx / L                     # outward normal (y south)
             w = SLOPE_SIDE * nx * nx + (SLOPE_SOUTH if ny > 0 else SLOPE_NORTH) * ny * ny
-            near = d < dist[w_]
+            # Nearest wins; an exact tie (the diagonal of a concave corner, equally far from both
+            # edges) goes to the steeper bank, then the lower normal — never to whichever edge the loop
+            # happened to meet first, which would make a cell depend on where its loop starts.
+            cur_d, cur_s, cur_nx, cur_ny = dist[w_], slope[w_], nxs[w_], nys[w_]
+            tie = np.abs(d - cur_d) < 1e-6
+            better = (w < cur_s - 1e-9) | ((np.abs(w - cur_s) < 1e-9) & ((ny < cur_ny - 1e-9) | ((np.abs(ny - cur_ny) < 1e-9) & (nx < cur_nx - 1e-9))))
+            near = (d < cur_d - 1e-6) | (tie & better)
             for arr, val in ((dist, d), (slope, w), (nxs, nx), (nys, ny)):
                 sub = arr[w_]
                 sub[near] = val[near] if isinstance(val, np.ndarray) else val
@@ -219,11 +183,15 @@ ROCK_SOUTH = dict(along=8.5, across=4.5, inset=2.0)
 ROCK_SIDE = dict(along=8.5, across=6.5, inset=5.0)
 
 
-def heights(R, x0, y0, w, h, margin):
-    """World heightfield z, boulder ids, shading tones and north-lip rows over the cells (+ margin rows south)."""
+def heights(R, x0, y0, w, h, margin, shift=0):
+    """
+    One level's world heightfield z (0..HEIGHT), boulder ids, shading tones and north-lip rows over
+    the cells (+ margin rows south). `shift` px moves the geometry south: a level drawn on top of
+    others is lifted by their height on screen, and shifting it by the same keeps it on its cells.
+    """
     W, H = w * T, h * T + margin
     X = np.arange(W)[None, :].repeat(H, 0) + x0 * T + 0.5
-    Y = np.arange(H)[:, None].repeat(W, 1) + y0 * T + 0.5
+    Y = np.arange(H)[:, None].repeat(W, 1) + y0 * T + 0.5 - shift
     fr = footprint_and_rocks(R)
     D, slope, nx, ny = bank([pts for pts, _ in fr], X, Y, SLOPE_NORTH + 4)
     z = HEIGHT * np.clip(D / slope, 0, 1)
@@ -237,7 +205,7 @@ def heights(R, x0, y0, w, h, margin):
             along = ROCK_SOUTH['along'] * f + ROCK_SIDE['along'] * (1 - f)
             across = ROCK_SOUTH['across'] * f + ROCK_SIDE['across'] * (1 - f)
             inset = ROCK_SOUTH['inset'] * f + ROCK_SIDE['inset'] * (1 - f)
-            cx, cy = ax - rnx * inset, ay - rny * inset
+            cx, cy = outline.snap(ax - rnx * inset), outline.snap(ay - rny * inset)
             r = int(along + 2)
             c0, c1 = max(0, int(cx - r - x_lo)), min(W, int(cx + r - x_lo) + 1)
             r0, r1 = max(0, int(cy - r - y_lo)), min(H, int(cy + r - y_lo) + 1)
@@ -262,11 +230,12 @@ def heights(R, x0, y0, w, h, margin):
     n /= np.linalg.norm(n, axis=-1, keepdims=True)
     lit = n @ LIGHT
     shade = (lit + SHADE_OFFSET) / SHADE_STEP
-    north = ny < -0.6
+    north = ny < NORTH_FACING
     rim_row = np.where(north, np.clip(D / SLOPE_NORTH * (RIM_ROWS + 0.999), 0, RIM_ROWS), -1).astype(int)
     return z, ids, shade, rim_row
 
 
+NORTH_FRAY = [2, 2, 2, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2]   # px of grass bulging past a north edge, per px along it: one broad clump a cell
 BROW_HANG = [0, 1, 2, 2, 1, 0, 0, 1, 1, 2, 3, 3, 2, 1, 0, 0]   # px of grass hanging over the rock, per px along the edge
 SHADE_OFFSET, SHADE_STEP = 0.85, 0.27     # N.L -> tone: -0.85 is tone 0, each 0.27 a tone lighter
 
@@ -281,12 +250,82 @@ def shifted(a, dy, dx, fill):
     return out
 
 
-def render(R, art, x0, y0, w, h):
+def render(R, x0, y0, w, h):
     """
-    (keys, solid) for cells x0..x0+w-1, y0..y0+h-1, like outline.render: colour keys (None =
-    transparent) and collider pixels on SCREEN.
+    Draw plateau R over cells x0..x0+w-1, y0..y0+h-1: (keys, solid, behind) — a (h*16, w*16) array of
+    colour keys (None = transparent), a bool array of the pixels that collide (the rock, the brow and
+    the north edge), and the north edge's pixels — its grass, the tufts frayed past it and their
+    outline — which someone standing north of it is behind.
     """
     z, ids, shade, rim_row = heights(R, x0, y0, w, h, margin=HEIGHT + 2)
+    level = np.where(z > 0, 1, 0)
+    keys, solid, behind, _ = draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h)
+    return keys, solid, behind
+
+
+MAX_LEVELS = 6    # the most levels one render may span, lowest hole to highest top
+
+
+def level_heights(levels, x0, y0, w, h, margin):
+    """
+    The heightfield of a whole LEVEL map — `levels` {(x, y): level}, every other cell 0, negative for
+    holes — as one level drawn on another: level k is the single-level bank of the cells at k or above,
+    lifted k-1 levels and shifted as far south. Only differences matter (a hole is the ground round it
+    raised a level), so levels are counted up from the lowest. Returns the same arrays as `heights` for
+    the highest level at each pixel, plus `level`, which level that is (0 = the lowest ground).
+    """
+    low = min(0, *levels.values())
+    top_level = max(0, *levels.values()) - low
+    if top_level > MAX_LEVELS:
+        raise ValueError(f'{top_level} levels in one render: at most {MAX_LEVELS}')
+    # Cells outside the map are at level 0, i.e. -low counted from the bottom: a hole's surroundings
+    # are a plateau as wide as the render (and a few cells more, so its own edges never show).
+    pad = 6
+    def at(x, y):
+        return levels.get((x, y), 0) - low
+    W, H = w * T, h * T + margin
+    z = np.zeros((H, W))
+    ids = np.full((H, W), -1)
+    shade = np.zeros((H, W))
+    rim_row = np.full((H, W), -1)
+    level = np.zeros((H, W), int)
+    for k in range(1, top_level + 1):
+        Rk = {(x, y) for x in range(x0 - pad, x0 + w + pad) for y in range(y0 - pad, y0 + h + pad) if at(x, y) >= k}
+        if not Rk:
+            continue
+        zk, ik, sk, rk = heights(Rk, x0, y0, w, h, margin, shift=(k - 1) * HEIGHT)
+        lifted = np.where(zk > 0, (k - 1) * HEIGHT + zk, 0)
+        win = lifted > z
+        z = np.where(win, lifted, z)
+        ids = np.where(win, np.where(ik >= 0, ik + k * 100000, -1), ids)
+        shade = np.where(win, sk, shade)
+        rim_row = np.where(win, rk, rim_row)
+        level = np.where(win, k, level)
+    return z, ids, shade, rim_row, level
+
+
+def render_levels(levels, x0, y0, w, h):
+    """
+    Like `render`, for a level map (see `level_heights`): plateaus stacked on plateaus, and holes.
+    Returns (keys, solid, behind, surface): `surface` is, per pixel, the absolute level whose TOP a
+    top-coloured pixel (grass, its brow, a tuft) belongs to — so a hole's floor can be another ground
+    (dirt) with its own edges drawn in its own colours.
+    """
+    z, ids, shade, rim_row, level = level_heights(levels, x0, y0, w, h, margin=(MAX_LEVELS + 1) * HEIGHT + 2)
+    low = min(0, *levels.values())
+    # A hole's floor cells get the dirt ground's full tile (the map generator's `finishHoleFloors`),
+    # so a piece paints no floor inside them: what it draws there sorts over the player.
+    floor_cells = np.zeros((h * T, w * T), bool)
+    for (x, y), lv in levels.items():
+        if lv < 0 and x0 <= x < x0 + w and y0 <= y < y0 + h:
+            floor_cells[(y - y0) * T:(y - y0 + 1) * T, (x - x0) * T:(x - x0 + 1) * T] = True
+    keys, solid, behind, surface = draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=-low,
+                                                floor_cells=floor_cells)
+    return keys, solid, behind, surface + low
+
+
+def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floor_cells=None):
+    """The screen pass shared by one level and many: painter's projection, tones, outlines, brow, fray."""
     Hs, Ws = h * T, w * T
     rows = z.shape[0]
     # Painter's, north to south: world row j, height k, draws at screen row j - k.
@@ -301,7 +340,9 @@ def render(R, art, x0, y0, w, h):
     drawn = src >= 0
     sj = np.clip(src, 0, rows - 1)
     ci = np.arange(Ws)[None, :].repeat(Hs, 0)
-    top = drawn & (z[sj, ci] >= HEIGHT - 1e-6)
+    lvl = np.where(drawn, level[sj, ci], 0)
+    # A flat top is a pixel at its own level's full height; anything else drawn is rock or bank.
+    top = drawn & (z[sj, ci] >= lvl * HEIGHT - 1e-6)
     wall = drawn & ~top
     bid = np.where(wall, ids[sj, ci], -2)
     tone = np.clip(np.floor(shade[sj, ci] + 0.5).astype(int), 0, 4)
@@ -318,29 +359,30 @@ def render(R, art, x0, y0, w, h):
         # left/upper) one, so it is one pixel wide.
         seam |= wall & nb_wall & (nb_bid != bid) & ((nb_row > srcrow + 1) | ((nb_row >= srcrow - 1) & ((dx == 1) | (dy == 1))))
     keys[seam] = 'e0'
-    # The north lip: the rim's profile, row by row from its foot.
-    rr = rim_row[sj, ci]
-    for k, key in enumerate(['O', 'e3', 'e3', 'e2']):
-        keys[wall & (rr == k)] = key
-    # Outlines: rock against low ground, and under the brow.
+    # A north-facing slope drops AWAY from the camera, so none of it can be seen: it is drawn as the
+    # top's own grass, and the edge is only the grass ending (outlined, frayed below).
+    north = wall & (rim_row[sj, ci] >= 0)
+    keys[north] = 't1'
+    # Outlines: rock against lower ground (the ground, or a lower level's top), and under the brow.
     ground = ~drawn
-    edge = wall & (shifted(ground, 1, 0, True) | shifted(ground, -1, 0, True) | shifted(ground, 0, 1, True) | shifted(ground, 0, -1, True) | shifted(top, -1, 0, False))
+    def lower(dy, dx):
+        """Where the pixel at (dy, dx) is ground lower than this pixel's level: none, or a lower top."""
+        return shifted(ground, dy, dx, True) | (shifted(top, dy, dx, False) & (shifted(lvl, dy, dx, 0) < lvl))
+    below_any = lower(1, 0) | lower(-1, 0) | lower(0, 1) | lower(0, -1)
+    edge = wall & (below_any | (shifted(top, -1, 0, False) & (shifted(lvl, -1, 0, 0) == lvl)))
     keys[edge] = 'O'
-    # The brow: a grass highlight along the top's edge, over the rock.
-    brow = top & (shifted(wall, 1, 0, False) | shifted(wall, 0, 1, False) | shifted(wall, 0, -1, False) | shifted(wall, -1, 0, False))
+    # The brow: a grass highlight along the top's edge, over its own level's rock only (a lower top
+    # under a higher face gets that face's shadow instead).
+    own = wall & ~north
+    brow = top & ((shifted(own, 1, 0, False) & (shifted(lvl, 1, 0, 0) == lvl)) | (shifted(own, 0, 1, False) & (shifted(lvl, 0, 1, 0) == lvl))
+                  | (shifted(own, 0, -1, False) & (shifted(lvl, 0, -1, 0) == lvl)) | (shifted(own, -1, 0, False) & (shifted(lvl, -1, 0, 0) == lvl)))
     keys[brow] = 't2'
     # A ragged brow: along the edge, the grass hangs over the rock in rounded clumps (BROW_HANG px,
-    # by the coordinate along the edge, 16-periodic so it tiles), and here and there the rock rises a
-    # pixel into the grass. Painted inline: the ground tiles under the top are never touched.
+    # by the coordinate along the edge, 16-periodic so it tiles), its highlight on the clumps' tips.
+    # Painted here, inline: the ground tiles under the top are never touched.
     def hang_into(cells, step, along):
         for yy, xx in cells:
             h_ = BROW_HANG[along(yy, xx) % T]
-            if h_ < 0:
-                by, bx = yy - step[0], xx - step[1]
-                keys[yy, xx] = 'O'
-                if 0 <= by < Hs and 0 <= bx < Ws and top[by, bx]:
-                    keys[by, bx] = 't2'
-                continue
             if h_ > 0:
                 keys[yy, xx] = 't1'      # the highlight moves down onto the clump's tip
             for k in range(1, h_ + 1):
@@ -357,8 +399,41 @@ def render(R, art, x0, y0, w, h):
     hang_into(zip(*np.nonzero(brow & shifted(wall, 1, 0, False))), (1, 0), wx_)
     hang_into(zip(*np.nonzero(brow & shifted(wall, 0, 1, False) & ~shifted(wall, 1, 0, False))), (0, 1), wy_)
     hang_into(zip(*np.nonzero(brow & shifted(wall, 0, -1, False) & ~shifted(wall, 1, 0, False))), (0, -1), wy_)
-    # Cast shadow on the ground under the foot.
-    shadow = ground & shifted(wall, -1, 0, False)
+    # The north edge frays like the south brow: rounded clumps of the top's grass bulge past its edge
+    # over the low ground behind (NORTH_FRAY px per column along the edge, 16-periodic so it tiles),
+    # their tips lit, and the outline is traced round them, so it stays one unbroken line.
+    tuft = np.zeros((Hs, Ws), bool)
+    surface = lvl.copy()
+    lower_north = lower(-1, 0)
+    # A hole's floor cells are the dirt ground's full tile, but past them — between a rim's outline and
+    # the edge of its own cell — the ground is grass: floor within FLOOR_PAINT px of anything of a
+    # higher level, outside the floor cells, is painted solid in the floor's own colour (levels below
+    # `dirt_below` are dirt floors), the same colour as the full tile, so it joins it unseen.
+    if dirt_below:
+        higher = drawn & ~(top & (lvl < dirt_below))
+        near = higher.copy()
+        for _ in range(FLOOR_PAINT):
+            near = near | shifted(near, 1, 0, False) | shifted(near, -1, 0, False) | shifted(near, 0, 1, False) | shifted(near, 0, -1, False)
+        empty = np.vectorize(lambda k: k is None, otypes=[bool])(keys)
+        floor = empty & (ground | top) & (lvl < dirt_below) & near & ~floor_cells
+        keys[floor] = 't1'
+    for yy, xx in zip(*np.nonzero(north & (keys == 'O') & lower_north)):
+        f = NORTH_FRAY[(x0 * T + xx) % T]
+        if not f:
+            continue
+        keys[yy, xx] = 't1'
+        for k in range(1, f + 1):
+            ty = yy - k
+            if ty < 0 or not (ground[ty, xx] or (top[ty, xx] and lvl[ty, xx] < lvl[yy, xx])):
+                break
+            keys[ty, xx] = 't2' if k == f else 't1'
+            tuft[ty, xx] = True
+            surface[ty, xx] = lvl[yy, xx]
+    under = ground | top
+    ring = under & ~tuft & ~brow & (shifted(tuft, 1, 0, False) | shifted(tuft, -1, 0, False) | shifted(tuft, 0, 1, False) | shifted(tuft, 0, -1, False))
+    keys[ring] = 'O'
+    # Cast shadow under the foot: on the ground, or on the lower top a higher face stands on.
+    shadow = (ground | (top & (shifted(lvl, -1, 0, 0) > lvl))) & shifted(wall, -1, 0, False) & ~tuft & ~ring
     keys[shadow] = 'sh'
     solid = wall | brow
-    return keys, solid
+    return keys, solid, north | tuft | ring, surface

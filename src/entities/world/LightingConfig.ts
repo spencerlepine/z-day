@@ -17,12 +17,6 @@ export enum TileClass {
   WATER = 'water',
 }
 
-/** Whether it is raining. A transient module-local state for now — nothing triggers it yet. */
-export enum Weather {
-  CLEAR = 'clear',
-  RAIN = 'rain',
-}
-
 /** An RGB multiplier, each channel 0..1. */
 export type Rgb = readonly [number, number, number];
 

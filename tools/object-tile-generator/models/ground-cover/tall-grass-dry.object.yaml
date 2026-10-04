@@ -1,0 +1,12 @@
+# Tall grass clump, dry: variation-1's shape in faded straw-brown, for roadsides, junkyards and
+# dead patches. Walk-through, no collider.
+name: tall-grass-dry
+description: A clump of tall, dry straw-brown grass. Non-blocking filler.
+cells: [1, 1]
+materials:
+  blade: {ramp: tall_grass_dry, bands: [-0.35, 0.05, 0.45]}
+instances:
+  - include: tall-grass-variation-1.object.yaml
+    foot: [8, 14]
+    mirror: true
+    stretch: [0.95, 1.0, 0.95]

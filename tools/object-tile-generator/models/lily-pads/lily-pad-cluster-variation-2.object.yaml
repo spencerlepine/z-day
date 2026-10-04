@@ -1,0 +1,26 @@
+# A cluster of lily pads, 1x1, no bloom: one medium pad and three small ones (scaled and mirrored)
+# in a looser drift than cluster-variation-1. Walk-over: no collider.
+name: lily-pad-cluster-variation-2
+description: A loose drift of lily pads floating on the water.
+cells: [1, 1]
+collider: instances
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.6, threshold: 0.35}}
+instances:
+  - include: lily-pad-small-variation-1.object.yaml
+    foot: [4, 4]
+    seed: 9
+    scale: 0.44
+  - include: lily-pad-small-variation-1.object.yaml
+    foot: [12, 5]
+    seed: 10
+    scale: 0.4
+    mirror: true
+  - include: lily-pad-variation-1.object.yaml
+    foot: [9, 10]
+    seed: 11
+    scale: 0.62
+  - include: lily-pad-small-variation-1.object.yaml
+    foot: [3, 13]
+    seed: 12
+    scale: 0.38
+    mirror: true

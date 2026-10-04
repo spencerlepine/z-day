@@ -109,21 +109,22 @@ img, canvas, .pixel-art {
 }
 
 /*
- * 19 frames in a horizontal strip at ~1.6x, 200ms each — steps(19) lands on each cell in turn.
+ * 24 frames in a horizontal strip at ~1.6x, 200ms each — steps(24) lands on each cell in turn.
+ * The last 5 are copies of the whole brain: a one-second hold before it breaks down again.
  * A cell is 102x91 (80% of a 2x cell): a whole-pixel width keeps every frame offset an
  * integer, so no frame shows a sliver of its neighbour. Resizing means editing the width,
- * height, background-size (19 x width) and the keyframe end (-19 x width) together.
+ * height, background-size (24 x width) and the keyframe end (-24 x width) together.
  * The ::after runs the same strip one frame ahead and fades in over the last 10ms of every
  * frame, so each change cross-fades rather than cuts. Retiming means editing three numbers
- * together: the 3.8s cycle, the 200ms period (and -200ms lead), and the 95% fade start,
+ * together: the 4.8s cycle, the 200ms period (and -200ms lead), and the 95% fade start,
  * which is (period - fade) / period — keyframe selectors can't take a calc().
  */
 .loading-sprite,
 .loading-sprite::after {
   width: 102px;
   height: 91px;
-  background-image: url('/src/assets/sprites/hud/64x57-loading-brain-v3.png');
-  background-size: 1938px 91px;
+  background-image: url('/src/assets/sprites/hud/64x57-loading-brain-v5.png');
+  background-size: 2448px 91px;
   background-position: 0 0;
   background-repeat: no-repeat;
   image-rendering: pixelated;
@@ -131,7 +132,7 @@ img, canvas, .pixel-art {
 
 .loading-sprite {
   position: relative;
-  animation: loading-sprite-frames 3.8s steps(19) infinite;
+  animation: loading-sprite-frames 4.8s steps(24) infinite;
 }
 
 .loading-sprite::after {
@@ -140,13 +141,13 @@ img, canvas, .pixel-art {
   inset: 0;
   opacity: 0;
   animation:
-    loading-sprite-frames 3.8s steps(19) -200ms infinite,
+    loading-sprite-frames 4.8s steps(24) -200ms infinite,
     loading-sprite-fade 200ms linear infinite;
 }
 
 @keyframes loading-sprite-frames {
   from { background-position: 0 0; }
-  to   { background-position: -1938px 0; }
+  to   { background-position: -2448px 0; }
 }
 
 @keyframes loading-sprite-fade {

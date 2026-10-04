@@ -1,0 +1,10 @@
+# Tall grass clump, variant 2: variation-1 mirrored and a touch shorter and wider, so a field of
+# them doesn't repeat. Walk-through, no collider.
+name: tall-grass-variation-2
+description: A clump of tall, dusky olive grass blades. Non-blocking forest floor filler.
+cells: [1, 1]
+instances:
+  - include: tall-grass-variation-1.object.yaml
+    foot: [8, 14]
+    mirror: true
+    stretch: [1.05, 1.0, 0.88]

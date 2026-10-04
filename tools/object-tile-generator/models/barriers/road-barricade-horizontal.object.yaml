@@ -1,0 +1,37 @@
+# Wooden road barricade (sawhorse) standing east-west: two splayed A-frame legs, a top beam, and
+# one plank across the south face painted in faded orange / off-white diagonal stripes.
+# Origin = middle of the south leg line; legs stand from y 0 (south feet) to y 0.42 (north feet).
+# Stripe and paint colours reuse the traffic-cone ramps so cones and barricades match.
+name: road-barricade-horizontal
+description: A wooden sawhorse road barricade, east-west, its plank striped faded orange and off-white.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 5]
+shadow: {rx: 14, ry: 3, dy: -2}
+seed: 3
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood: {ramp: dead_wood}
+  # the south face (N.L about -0.65) must sit in the mid tones, not the shade tone
+  orange: {ramp: traffic-cone-orange, bands: [-0.95, -0.8, 0.3]}
+  white: {ramp: traffic-cone-band, bands: [-0.95, -0.9, -0.5], priority: 1.5}
+
+groups:
+  frame: {k: 0.0}
+  plank: {k: 0.0, join: 0.0}
+
+parts:
+  # A-frames at each end: a south and a north leg meeting under the beam
+  - {name: leg-w-s, group: frame, mat: wood, cone: {a: [-0.84, 0.03, 0.0], b: [-0.66, 0.2, 0.68], r1: 0.05, r2: 0.045}}
+  - {name: leg-w-n, group: frame, mat: wood, cone: {a: [-0.84, 0.41, 0.0], b: [-0.66, 0.24, 0.68], r1: 0.05, r2: 0.045}}
+  - {name: leg-e-s, group: frame, mat: wood, cone: {a: [0.84, 0.03, 0.0], b: [0.66, 0.2, 0.68], r1: 0.05, r2: 0.045}}
+  - {name: leg-e-n, group: frame, mat: wood, cone: {a: [0.84, 0.41, 0.0], b: [0.66, 0.24, 0.68], r1: 0.05, r2: 0.045}}
+  - {name: beam, group: frame, mat: wood, box: {c: [0, 0.22, 0.71], half: [0.82, 0.06, 0.04], radius: 0.01}}
+  # the striped plank on the south face
+  - name: plank
+    group: plank
+    mat: orange
+    box: {c: [0, 0.14, 0.56], half: [0.88, 0.03, 0.12], radius: 0.01}
+    regions:
+      - {where: "(x - z + 10) % 0.36 < 0.18", mat: white}

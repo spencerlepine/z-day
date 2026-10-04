@@ -1,0 +1,12 @@
+# Fire hydrant, faded mustard-yellow paint: fire-hydrant-red re-painted via material overrides.
+name: fire-hydrant-yellow
+description: A cast-iron fire hydrant in faded, chipped mustard-yellow paint, rust showing through.
+cells: [1, 1]
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  paint: {ramp: fire-hydrant-yellow}
+  cap: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.6]}
+instances:
+  - include: fire-hydrant-red.object.yaml
+    foot: [8, 13]
+    seed: 8

@@ -1,0 +1,22 @@
+name: rock-mossy-cluster-2-variation-1
+description: 'Two mossy rocks: a medium forest-moss boulder behind, a smaller one in front.'
+cells: [1, 1]
+collider: bbox
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone}
+  moss: {ramp: mossy_rocks_moss_forest, bands: [-0.05, 0.3, 0.65]}
+instances:
+- include: medium-variation-1.object.yaml
+  foot: [6, 10]
+  scale: 0.9
+  box: [7, 3]
+  shadow: {rx: 4.0, ry: 1.5}
+  seed: 3
+- include: medium-variation-1.object.yaml
+  foot: [11, 13]
+  scale: 0.62
+  mirror: true
+  box: [5, 3]
+  shadow: {rx: 3.0, ry: 1.5}
+  seed: 4

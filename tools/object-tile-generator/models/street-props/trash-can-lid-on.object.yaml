@@ -1,0 +1,39 @@
+# Galvanized steel street trash can, lid on: a slightly flared cylinder with two corrugation ribs,
+# side handles, a shallow domed lid with a dark rim and a bar handle. Bush/stump size class
+# (1x1, foot [8, 13]); the collider is the can's round footprint.
+name: trash-can-lid-on
+description: A dented galvanized steel trash can with its lid on.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 4]
+shadow: {rx: 4.5, ry: 2, dy: -1}
+seed: 21
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  steel: {ramp: trash-can-steel}
+  rib: {ramp: trash-can-steel, bands: [0.05, 0.55, 0.95], priority: 2}
+  lid: {ramp: trash-can-steel, bands: [-0.3, 0.1, 0.5]}
+  rim: {ramp: trash-can-steel, bands: [0.6, 0.95, 0.99], priority: 3}
+
+groups:
+  can: {k: 0.0}
+  lid: {k: 0.02, join: 0.0}
+
+parts:
+  - name: body
+    group: can
+    mat: steel
+    cone: {a: [0, 0, -0.3], b: [0, 0, 0.56], r1: 0.2, r2: 0.22}
+    regions:
+      - {where: "((z > 0.15) & (z < 0.2)) | ((z > 0.35) & (z < 0.40))", mat: rib}
+  - {name: body-top, group: can, mat: steel, op: subtract, box: {c: [0, 0, 1.06], half: [0.5, 0.5, 0.5]}}
+  - {name: handle-w, group: can, mat: rib, box: {c: [-0.225, 0, 0.45], half: [0.03, 0.06, 0.02], radius: 0.01}}
+  - {name: handle-e, group: can, mat: rib, box: {c: [0.225, 0, 0.45], half: [0.03, 0.06, 0.02], radius: 0.01}}
+  - name: lid
+    group: lid
+    mat: lid
+    ellipsoid: {c: [0, 0, 0.57], r: [0.245, 0.245, 0.05]}
+    regions:
+      - {where: "z < 0.575", mat: rim}
+  - {name: lid-handle, group: lid, mat: lid, box: {c: [0, 0, 0.63], half: [0.08, 0.025, 0.02], radius: 0.01}}

@@ -44,6 +44,7 @@ import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 import type { DogSystem } from '../../systems/actors/DogSystem';
 import type { EnemySystem } from '../../systems/actors/EnemySystem';
 import type { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
+import type { MountedWeaponSystem } from '../../systems/gameplay/MountedWeaponSystem';
 import { decodeRoomPixels, findMinimapRoom, loadMinimapManifest } from '../components/MapData';
 import { MapMarkerLayer, MarkerEdge } from '../components/MapMarkerLayer';
 import { MINIMAP_TILE_PX, MINIMAP_VIEWPORT_TILES, MINIMAP_WIDTH_PX } from '../components/MinimapViewport';
@@ -113,6 +114,12 @@ export class MinimapHUD {
    */
   private wantVisible = false;
   private radarUnlocked = false;
+  /**
+   * Manning a gun steps the minimap aside on its own, without touching `wantVisible` — so every
+   * path that restores the gameplay HUD still lands right, mounted or not. Diffed in `update`.
+   */
+  private mountedWeaponSystem: MountedWeaponSystem | null = null;
+  private mounted = false;
   private radarIconBuilt = false;
   /**
    * The player position the terrain and blips were last placed against. Both only move when the
@@ -266,6 +273,8 @@ export class MinimapHUD {
 
   setDogSystem(sys: DogSystem) { this.markers.setDogSystem(sys); }
 
+  setMountedWeaponSystem(sys: MountedWeaponSystem) { this.mountedWeaponSystem = sys; }
+
   /**
    * Re-initialises for a new map. Called from each place `index.ts` populates a chunk (boot,
    * resume, door transition), rather than by polling `currentMap` every frame.
@@ -307,6 +316,12 @@ export class MinimapHUD {
 
   /** Repositions everything around the player. Nothing here creates DOM except on a change. */
   update(dt: number) {
+    const mounted = this.mountedWeaponSystem?.isMounted() ?? false;
+    if (mounted !== this.mounted) {
+      this.mounted = mounted;
+      this.applyDisplay();
+    }
+
     // Diffed: the only reason to touch the radar badge and blips is the instant it's found.
     const unlocked = gameStore.getState().hasCollected(ItemId.RADAR);
     if (unlocked !== this.radarUnlocked) {
@@ -396,6 +411,10 @@ export class MinimapHUD {
     // Re-read here as well as in `update`, so the frame the HUD comes up is already laid out.
     this.radarUnlocked = gameStore.getState().hasCollected(ItemId.RADAR);
     this.applyRadarMode();
-    this.container.style.display = visible ? 'block' : 'none';
+    this.applyDisplay();
+  }
+
+  private applyDisplay() {
+    this.container.style.display = this.wantVisible && !this.mounted ? 'block' : 'none';
   }
 }

@@ -1,0 +1,44 @@
+# A low, spread-out scrap pile (2x1): flattened rusted sheets, a bent pipe, a hubcap and a short
+# stack of crushed steel. Same materials and construction as scrap-pile-variation-1, laid flat.
+# Origin = front edge of the pile on the ground; the collider is its ground footprint.
+name: scrap-pile-variation-2
+description: A low spread of flattened rusted sheet metal, a pipe and a hubcap.
+cells: [2, 1]
+foot: [16, 14]
+box: [26, 7]
+shadow: {rx: 13, ry: 3, dy: -3}
+seed: 22
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  heap:     {ramp: tire-single-rubber-worn, bands: [-0.05, 0.35, 0.75]}
+  scrap:    {ramp: lamp_post_rust, bands: [-0.05, 0.35, 0.75]}
+  panel_a:  {ramp: trash-can-steel, bands: [-0.1, 0.3, 0.7]}
+  ridge_a:  {ramp: trash-can-steel, bands: [0.55, 0.85, 1.1]}
+  panel_b:  {ramp: shipping-container-rust}
+  rust:     {ramp: lamp_post_rust}
+  pipe:     {ramp: lamp_post_iron, priority: 2}
+  hubcap:   {ramp: payphone-steel, priority: 2}
+
+groups:
+  heap:  {k: 0.05}
+  pb:    {k: 0.0, join: 0.0}
+  pa:    {k: 0.0, join: 0.0}
+  pipe1: {k: 0.0, join: 0.0}
+  cap:   {k: 0.0, join: 0.0}
+
+parts:
+  # low lump of crushed steel in the middle-back, patched with rust
+  - {group: heap, mat: heap, ellipsoid: {c: [0.1, 0.38, 0.0], r: [0.55, 0.28, 0.36]}, noise: {amp: 0.06, freq: 8, seed: 3},
+     regions: [{where: "np.sin(x*9 + z*7) * np.sin(y*8 - z*5) > 0.45", mat: scrap}]}
+  # oxide-red sheet propped on the lump, sloping down to the east
+  - {group: pb, mat: panel_b, rot: [-16, 10, 8], box: {c: [0.35, 0.3, 0.2], half: [0.34, 0.22, 0.02], radius: 0.01},
+     regions: [{where: "np.sin(y * 40) > 0.4", mat: rust}]}
+  # corrugated galvanized sheet tipped up on the west side, its lower edge in the dirt
+  - {group: pa, mat: panel_a, rot: [10, -12, 50], box: {c: [-0.42, 0.24, 0.17], half: [0.26, 0.02, 0.18], radius: 0.01},
+     regions: [{where: "np.sin(x*48) > 0.2", mat: ridge_a}, {where: "z < 0.08", mat: rust}]}
+  # bent pipe lying across the front: two straight runs meeting at an elbow
+  - {group: pipe1, mat: pipe, cone: {a: [-0.7, 0.08, 0.06], b: [-0.05, 0.12, 0.06], r1: 0.05, r2: 0.05}}
+  - {group: pipe1, mat: pipe, cone: {a: [-0.05, 0.12, 0.06], b: [0.3, 0.3, 0.25], r1: 0.05, r2: 0.05}}
+  # hubcap lying flat-ish at the front east
+  - {group: cap, mat: hubcap, rot: [0, 0, 25], ellipsoid: {c: [0.55, 0.08, 0.06], r: [0.14, 0.14, 0.03]}}

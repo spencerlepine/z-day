@@ -1,0 +1,36 @@
+name: rock-medium-variation-2
+description: A medium dark boulder, a split slab leaning east.
+cells: [1, 1]
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone_dark}
+  moss: {color: moss}
+foot: [8, 13]
+box: [8, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 2
+parts:
+- group: rock
+  mat: rock
+  box:
+    c: [-0.04, 0.0, 0.11]
+    half: [0.16, 0.14, 0.11]
+    radius: 0.022
+  rot: [0, -20, 0]
+  noise: {amp: 0.015, freq: 6, seed: 70}
+- group: rock
+  mat: rock
+  box:
+    c: [0.12, 0.02, 0.08]
+    half: [0.11, 0.11, 0.08]
+    radius: 0.022
+  rot: [-5, 20, 0]
+- group: rock
+  mat: rock
+  box:
+    c: [-0.08, 0.06, 0.2]
+    half: [0.08, 0.08, 0.05]
+    radius: 0.022
+  rot: [8, 10, -6]
+groups:
+  rock: {k: 0.02}

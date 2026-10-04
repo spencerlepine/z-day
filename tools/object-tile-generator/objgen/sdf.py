@@ -1,6 +1,6 @@
 """Signed-distance primitives, blending operators and value noise (all vectorised over N points).
 
-Forked from tools/sprite-generator/spritegen/sdf.py; `value_noise` is new here (it is what roughens a
+Forked from tools/character-sprite-generator/spritegen/sdf.py; `value_noise` is new here (it is what roughens a
 crown or a rock without hand-placing every bump).
 """
 import numpy as np

@@ -1,0 +1,9 @@
+# Cattails variant: variation-1 mirrored and a touch shorter, so neighbouring stands don't repeat.
+name: cattails-variation-2
+description: A shorter, mirrored stand of cattails. Non-blocking lake and swamp edge filler.
+cells: [1, 2]
+instances:
+  - include: cattails-variation-1.object.yaml
+    foot: [8, 29]
+    mirror: true
+    stretch: [1.0, 1.0, 0.88]

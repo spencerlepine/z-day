@@ -1,0 +1,12 @@
+# Four young hemlocks on a 2x2-cell footprint: two in the back footprint row, two in front.
+# Crowns fill the full width and the top row so clusters tile side by side and band behind band.
+name: hemlock-tree-cluster-small-variation-1
+description: A clump of four young hemlocks on a 2x2 footprint, one collider around all four feet.
+cells: [2, 3]
+collider: bbox
+render: {depth_jump: 0.1, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}   # as the single trees
+instances:
+  - {include: small-variation-2.object.yaml, foot: [9, 28], seed: 31, stretch: [1.08, 1.08, 1.12]}
+  - {include: small-variation-1.object.yaml, foot: [24, 27], seed: 32, mirror: true, stretch: [1.08, 1.08, 1.15]}
+  - {include: small-variation-3.object.yaml, foot: [8, 44], seed: 33, stretch: [1.03, 1.03, 0.95]}
+  - {include: small-variation-1.object.yaml, foot: [23, 43], seed: 34, stretch: [1.1, 1.1, 1.0]}

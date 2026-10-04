@@ -1,0 +1,11 @@
+# Oak trio, medium: three oaks on a 2x2 footprint, the front-right slot open.
+# Built from trees of the family's clusters (`include` + `instance`); see the README's "Standard sizes".
+name: oak-tree-trio-medium-variation-1
+description: "Three oaks on a 2x2 footprint, the front-right slot open. One collider around all the feet."
+cells: [2, 4]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
+instances:
+  - {include: cluster-medium-variation-1.object.yaml, instance: 0, foot: [8, 44], seed: 344, stretch: [0.96, 0.96, 1.0]}
+  - {include: cluster-medium-variation-1.object.yaml, instance: 1, foot: [24, 45], seed: 345, stretch: [0.92, 0.92, 1.01]}
+  - {include: cluster-medium-variation-1.object.yaml, instance: 2, foot: [10, 60], seed: 346, stretch: [1.0, 1.0, 0.95]}

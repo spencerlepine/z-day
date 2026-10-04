@@ -27,6 +27,11 @@ export interface TransitionZone {
   width: number;
   height: number;
   destination: string;
+  /**
+   * Set on a door that had to be opened (smashed or unlocked) to become a transition, as opposed to
+   * a threshold or exit, open from the start. Opening one is what discovers it for the map markers.
+   */
+  opened?: boolean;
 }
 
 /** The tile rectangle `door` transitions to `destination` from. Doors without a size are one tile. */

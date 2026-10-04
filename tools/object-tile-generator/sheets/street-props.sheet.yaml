@@ -22,3 +22,24 @@ objects:
   - {model: ../models/street-props/traffic-cone-standing.object.yaml}
   - {model: ../models/street-props/traffic-cone-standing-grimy.object.yaml}
   - {model: ../models/street-props/traffic-cone-tipped.object.yaml}
+  - {model: ../models/street-props/telephone-pole-variation-1.object.yaml}
+  - {model: ../models/street-props/telephone-pole-leaning.object.yaml}
+  - {model: ../models/street-props/dumpster-green-horizontal.object.yaml}
+  - {model: ../models/street-props/dumpster-blue-horizontal.object.yaml}
+  - {model: ../models/street-props/dumpster-green-vertical.object.yaml}
+  - {model: ../models/street-props/dumpster-blue-vertical.object.yaml}
+  - {model: ../models/street-props/fire-hydrant-red.object.yaml}
+  - {model: ../models/street-props/fire-hydrant-yellow.object.yaml}
+  - {model: ../models/street-props/mailbox-standing.object.yaml}
+  - {model: ../models/street-props/mailbox-standing-bluegrey.object.yaml}
+  - {model: ../models/street-props/mailbox-leaning.object.yaml}
+  - {model: ../models/street-props/payphone-pole.object.yaml}
+  - {model: ../models/street-props/stop-sign-variation-1.object.yaml}
+  - {model: ../models/street-props/stop-sign-bent.object.yaml}
+  - {model: ../models/street-props/street-name-sign-variation-1.object.yaml}
+  - {model: ../models/street-props/street-name-sign-bent.object.yaml}
+  - {model: ../models/street-props/bench-horizontal.object.yaml}
+  - {model: ../models/street-props/bench-vertical.object.yaml}
+  - {model: ../models/street-props/bus-stop-shelter.object.yaml}
+  - {model: ../models/street-props/shopping-cart-upright.object.yaml}
+  - {model: ../models/street-props/shopping-cart-tipped.object.yaml}

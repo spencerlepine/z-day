@@ -1,0 +1,31 @@
+# Large fir, storm-worn: broad heavy skirts, eight uneven tiers, a dead limb stub poking out on the
+# west side and the leader bent slightly east.
+name: fir-tree-large-variation-2
+description: A large storm-worn fir, broad uneven tiers, a dead limb stub, a slightly bent leader.
+cells: [2, 4]
+foot: [16, 61]
+box: [8, 5]
+shadow: {rx: 11.5, ry: 4}
+seed: 5
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+
+materials:
+  bark: {ramp: conifer_bark}
+  leaf: {ramp: fir_leaf, bands: [-0.4, 0.0, 0.36, 0.7]}
+
+groups:
+  trunk: {k: 0.04}
+  crown: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0.04, 0, 3.0], r1: 0.18, r2: 0.08}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.28, 0.23, 0.09]}}
+  - {name: root-w, group: trunk, mat: bark, cone: {a: [0, 0, 0.1], b: [-0.32, -0.08, 0.0], r1: 0.1, r2: 0.05}}
+  - {name: root-e, group: trunk, mat: bark, cone: {a: [0, 0, 0.1], b: [0.25, -0.12, 0.0], r1: 0.08, r2: 0.05}}
+  - {name: stub, group: trunk, mat: bark, cone: {a: [0.03, 0, 2.55], b: [-0.54, -0.18, 2.7], r1: 0.06, r2: 0.05}}
+  - tiers: {count: 8, base_z: 0.95, top_z: 3.5, base_r: 0.86, top_r: 0.15, height: 0.46,
+            flat: 0.45, tip: 0.08, tufts: 12, tuft_size: [0.08, 0.11], droop: 0.07,
+            jitter: 0.1, lean: [0.12, 0], seed: 5}
+    group: crown
+    mat: leaf
+  - {name: spire, group: crown, mat: leaf, cone: {a: [0.12, 0, 3.6], b: [0.16, 0, 4.15], r1: 0.08, r2: 0.02}}

@@ -1,0 +1,48 @@
+# Concrete jersey barrier lying north-south: the same profile as jersey-barrier-horizontal
+# turned 90 degrees, so its south end shows the jersey silhouette to the camera. `crack` /
+# `chip` paint as plain concrete here; the cracked variant only overrides those materials.
+name: jersey-barrier-vertical
+description: A grimy grey concrete jersey barrier lying north-south.
+cells: [1, 2]
+foot: [8, 30]
+box: [9, 18]
+shadow: {rx: 5, ry: 9, dy: -9}
+seed: 5
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  concrete: {ramp: jersey_barrier_concrete}
+  grime: {ramp: jersey_barrier_grime, priority: 1.5}
+  crack: {ramp: jersey_barrier_concrete}
+  chip: {ramp: jersey_barrier_concrete}
+
+groups:
+  plinth: {k: 0.015}
+  upper: {k: 0.015, join: 0.02}
+
+parts:
+  - name: plinth
+    group: plinth
+    mat: concrete
+    box: {c: [0, 0.92, 0.11], half: [0.26, 0.9, 0.11], radius: 0.01}
+    noise: {amp: 0.004, freq: 12}
+    regions: &marks
+      - {where: "z < 0.1", mat: grime}
+      - {where: "(y < 0.1) & (abs(x + 0.05) < 0.03) & (z > 0.22) & (z < 0.5)", mat: grime}
+      - {where: "(abs(y - 1.1 - 0.3*x) < 0.03) & (z > 0.5)", mat: crack}
+      - {where: "(y < 0.1) & (abs(x - 0.03 - 0.25*(z - 0.3)) < 0.025) & (z > 0.15)", mat: crack}
+      - {where: "(y > 1.5) & (x > 0.02) & (z > 0.5)", mat: chip}
+  # lower slope: tilted cutters whose inner faces run from the lip (0.24 out, z 0.08) to the break (0.14 out, z 0.22)
+  - {name: cut-low-e, group: plinth, mat: concrete, op: subtract, rot: [35.5, 0, 0], box: {c: [0.516, 0.92, 0.382], half: [0.4, 1.2, 0.6]}}
+  - {name: cut-low-w, group: plinth, mat: concrete, op: subtract, rot: [-35.5, 0, 0], box: {c: [-0.516, 0.92, 0.382], half: [0.4, 1.2, 0.6]}}
+  - {name: drain-s, group: plinth, mat: grime, op: subtract, box: {c: [0, 0.45, 0.02], half: [0.4, 0.07, 0.035]}}
+  - {name: drain-n, group: plinth, mat: grime, op: subtract, box: {c: [0, 1.39, 0.02], half: [0.4, 0.07, 0.035]}}
+  - name: upper
+    group: upper
+    mat: concrete
+    box: {c: [0, 0.92, 0.41], half: [0.14, 0.9, 0.19], radius: 0.015}
+    noise: {amp: 0.004, freq: 12}
+    regions: *marks
+  # upper flank: nearly vertical, from the break (0.14 out, z 0.22) to the top edge (0.11 out, z 0.6)
+  - {name: cut-up-e, group: upper, mat: concrete, op: subtract, rot: [4.5, 0, 0], box: {c: [0.524, 0.92, 0.441], half: [0.4, 1.2, 0.6]}}
+  - {name: cut-up-w, group: upper, mat: concrete, op: subtract, rot: [-4.5, 0, 0], box: {c: [-0.524, 0.92, 0.441], half: [0.4, 1.2, 0.6]}}

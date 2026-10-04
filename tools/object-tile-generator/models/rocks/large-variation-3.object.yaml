@@ -1,0 +1,45 @@
+name: rock-large-variation-3
+description: A large grey boulder, tall back mass with a low shelf in front.
+cells: [1, 1]
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone}
+  moss: {color: moss}
+foot: [8, 13]
+box: [12, 5]
+shadow: {rx: 6.5, ry: 2.5}
+seed: 6
+parts:
+- group: rock
+  mat: rock
+  box:
+    c: [-0.04, 0.08, 0.18]
+    half: [0.25, 0.16, 0.18]
+    radius: 0.03
+  rot: [0, -20, 0]
+  noise: {amp: 0.015, freq: 6, seed: 220}
+  regions:
+  - {where: z > 0.39, mat: moss}
+- group: rock
+  mat: rock
+  box:
+    c: [0.12, -0.1, 0.06]
+    half: [0.24, 0.1, 0.06]
+    radius: 0.022
+  rot: [0, 10, 0]
+- group: rock
+  mat: rock
+  box:
+    c: [0.27, 0.04, 0.1]
+    half: [0.1, 0.12, 0.1]
+    radius: 0.022
+  rot: [-8, -35, 0]
+- group: rock
+  mat: rock
+  box:
+    c: [-0.27, -0.04, 0.08]
+    half: [0.09, 0.1, 0.08]
+    radius: 0.022
+  rot: [4, 25, 0]
+groups:
+  rock: {k: 0.02}

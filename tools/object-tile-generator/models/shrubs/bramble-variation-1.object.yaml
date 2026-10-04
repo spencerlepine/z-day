@@ -1,0 +1,35 @@
+# Thorny bramble, 1x1: a low, ragged tangle of thick wine-brown canes arching out and back down
+# to the ground over a few dark leaf clumps. Canes are 1.5 px+ thick so they read; the crossing
+# reddish arcs over dark leaves are what say "thorny" at this size.
+name: bramble-variation-1
+description: A low thorny bramble of arching wine-brown canes over dark leaves.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 7, ry: 2.3, dy: -0.5}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  cane: {ramp: bramble_cane, bands: [-0.4, 0.1, 0.6], priority: 2}
+  leaf: {ramp: bramble_leaf, bands: [-0.2, 0.25, 0.7]}
+
+groups:
+  leaf: {k: 0.05}
+  cane: {k: 0.01, join: 0.0}
+
+parts:
+  - {name: mound, group: leaf, mat: leaf, ellipsoid: {c: [0.02, 0.18, 0.13], r: [0.3, 0.18, 0.14]}, noise: {amp: 0.035, freq: 10}}
+  - scatter: {seed: 5, count: 10, within: {c: [0.02, 0.18, 0.15], r: [0.32, 0.19, 0.17]}, shell: 0.8, size: [0.06, 0.09], zmin: -0.2}
+    group: leaf
+    mat: leaf
+  # arching canes, each from a root to a tip that drops back to the ground, at uneven heights
+  - {name: a0, group: cane, mat: cane, cone: {a: [-0.04, 0.2, 0.02], b: [-0.22, 0.14, 0.4], r1: 0.05, r2: 0.047}}
+  - {name: a1, group: cane, mat: cane, cone: {a: [-0.22, 0.14, 0.4], b: [-0.4, 0.04, 0.12], r1: 0.047, r2: 0.045}}
+  - {name: b0, group: cane, mat: cane, cone: {a: [0.06, 0.24, 0.02], b: [0.22, 0.28, 0.5], r1: 0.05, r2: 0.047}}
+  - {name: b1, group: cane, mat: cane, cone: {a: [0.22, 0.28, 0.5], b: [0.4, 0.2, 0.26], r1: 0.047, r2: 0.045}}
+  - {name: c0, group: cane, mat: cane, cone: {a: [0.12, 0.16, 0.02], b: [0.2, 0.02, 0.28], r1: 0.05, r2: 0.047}}
+  - {name: c1, group: cane, mat: cane, cone: {a: [0.2, 0.02, 0.28], b: [0.06, -0.1, 0.06], r1: 0.047, r2: 0.045}}
+  - {name: d0, group: cane, mat: cane, cone: {a: [-0.06, 0.3, 0.02], b: [-0.1, 0.36, 0.38], r1: 0.05, r2: 0.047}}
+  - {name: d1, group: cane, mat: cane, cone: {a: [-0.1, 0.36, 0.38], b: [-0.3, 0.32, 0.46], r1: 0.047, r2: 0.045}}
+  - {name: e0, group: cane, mat: cane, cone: {a: [-0.14, 0.1, 0.02], b: [-0.12, -0.02, 0.24], r1: 0.048, r2: 0.045}}

@@ -1,0 +1,41 @@
+# Box-shaped wheelie bin, lid shut, seen from the front (south). The base model: colour variants
+# include it and override `plastic`. Origin = the middle of the bin's front (south) ground edge,
+# body extends north; the push handle sits on the back edge (wheels are hidden behind it).
+name: trash-bin-box-green
+description: A box-shaped wheelie trash bin in faded municipal green plastic, lid shut.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 6]
+shadow: {rx: 5.5, ry: 2.5, dy: -3}
+seed: 7
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  plastic: {ramp: trash-bin-box-green, bands: [-0.8, 0.0, 0.6]}
+  lid: {ramp: trash-bin-box-green, bands: [-0.6, -0.2, 0.5]}
+  rubber: {ramp: stone_dark}
+  seam: {ramp: trash-bin-box-green, bands: [5, 6, 7], priority: 2}
+
+groups:
+  body: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  gear: {k: 0.0, join: 0.0}
+
+parts:
+  - name: body
+    group: body
+    mat: plastic
+    box: {c: [0, 0.32, 0.44], half: [0.27, 0.28, 0.44], radius: 0.03}
+    regions:
+      # a dark grip slot under the lid lip, a moulded rib lower down, a grimy kick strip at the foot
+      - {where: "(y < 0.09) & (abs(z - 0.76) < 0.035) & (abs(x) < 0.13)", mat: seam}
+      - {where: "(y < 0.09) & (abs(z - 0.42) < 0.03)", mat: seam}
+      - {where: "z < 0.07", mat: seam}
+  - name: lid
+    group: lid
+    mat: lid
+    box: {c: [0, 0.3, 0.92], half: [0.3, 0.34, 0.05], radius: 0.02}
+  - name: handle
+    group: gear
+    mat: rubber
+    cone: {a: [-0.22, 0.66, 1.0], b: [0.22, 0.66, 1.0], r1: 0.05, r2: 0.05}

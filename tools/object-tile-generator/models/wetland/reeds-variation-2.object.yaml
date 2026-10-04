@@ -1,0 +1,9 @@
+# Reeds variant: variation-1 mirrored and slightly wider and shorter.
+name: reeds-variation-2
+description: A wider, mirrored tuft of reeds. Non-blocking lake and swamp edge filler.
+cells: [1, 1]
+instances:
+  - include: reeds-variation-1.object.yaml
+    foot: [8, 14]
+    mirror: true
+    stretch: [1.1, 1.0, 0.9]

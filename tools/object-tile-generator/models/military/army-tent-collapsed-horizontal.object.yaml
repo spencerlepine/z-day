@@ -1,0 +1,51 @@
+# The army-tent-horizontal.object.yaml squad tent half fallen in (3x2 cells): the east pole snapped
+# and lies on the ground, so the ridge slumps from the standing west pole down to the east end, the
+# walls sag and the canvas is torn open. Same materials and footprint as the standing tent.
+# Origin = middle of the south bottom edge; the collider is the canvas's ground footprint.
+name: army-tent-collapsed-horizontal
+description: A collapsed olive-drab army squad tent, its east pole snapped and the slumped canvas torn open.
+cells: [3, 2]
+foot: [24, 30]
+box: [38, 12]
+shadow: {rx: 21, ry: 4, dy: -6}
+seed: 7
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  canvas: {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.62]}
+  seam:   {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.62], priority: 1.5}
+  flap:   {ramp: army-tent-flap, bands: [-0.5, -0.1, 0.4], priority: 2}
+  gap:    {ramp: army-tent-flap, bands: [0.99, 0.995, 0.999], priority: 2.5}
+  pole:   {ramp: dead_wood, bands: [0.1, 0.5, 0.95], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  roof: {k: 0.0, join: 0.0}
+  frame: {k: 0.0, join: 0.0}
+
+parts:
+  # sagging, rumpled walls
+  - name: walls
+    group: body
+    mat: canvas
+    box: {c: [0, 0.75, 0.13], half: [1.16, 0.72, 0.13], radius: 0.02}
+    regions:
+      - {where: "z < 0.06", mat: seam}
+  # the roof, tipped down to the east (pitch) and rumpled; the diamond trick as in the standing tent
+  - name: roof
+    group: roof
+    mat: canvas
+    box: {c: [0, 0.75, 0.3], half: [1.2, 0.552, 0.552], radius: 0.01}
+    rot: [-28, 0, 45]
+    squash: {scale: [1, 1, 0.36], center: [0, 0.75, 0.3]}
+    noise: {amp: 0.03, freq: 3, seed: 4}
+    regions:
+      - {where: "abs(np.sin(x * 4.6 + 0.3)) > 0.97", mat: seam}
+      - {where: "(y < 0.75) & (abs(x + 0.5) < 0.13) & (abs(y - 0.35) < 0.11)", mat: flap}
+      # rips in the slumped east half
+      - {where: "(x > 0.15) & (np.sin(x * 8 + 1.0) * np.sin(y * 6 + 0.4) > 0.6)", mat: gap}
+  # the west pole still stands, with its guy rope
+  - {name: pole-w, group: frame, mat: pole, cone: {a: [-1.1, 0.75, 0.5], b: [-1.1, 0.75, 1.12], r1: 0.05, r2: 0.045}}
+  - {name: rope-w, group: frame, mat: pole, cone: {a: [-1.12, 0.75, 1.06], b: [-1.38, 0.75, 0.02], r1: 0.045, r2: 0.045}}
+  # the snapped east pole, lying on the ground beside the east end
+  - {name: pole-e, group: frame, mat: pole, cone: {a: [1.24, 0.12, 0.05], b: [1.36, 1.25, 0.05], r1: 0.05, r2: 0.045}}

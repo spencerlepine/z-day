@@ -1,0 +1,98 @@
+name: rock-cluster-3-variation-3
+description: Three grey rocks in a loose line.
+cells: [1, 1]
+collider: bbox
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone}
+  moss: {color: moss}
+instances:
+- foot: [4, 9]
+  box: [5, 3]
+  shadow: {rx: 3.0, ry: 1.5}
+  seed: 11
+  parts:
+  - group: rock
+    mat: rock
+    box:
+      c: [0, 0.0, 0.058499999999999996]
+      half: [0.13, 0.0845, 0.058499999999999996]
+      radius: 0.022
+    rot: [0, 30, 0]
+    noise: {amp: 0.012, freq: 6, seed: 58}
+  - group: rock
+    mat: rock
+    box:
+      c: [0.026000000000000002, 0.0195, 0.10400000000000001]
+      half: [0.078, 0.058499999999999996, 0.0325]
+      radius: 0.022
+    rot: [-5, -18.0, -6]
+  - group: rock
+    mat: rock
+    box:
+      c: [-0.0845, -0.026000000000000002, 0.039]
+      half: [0.052000000000000005, 0.045500000000000006, 0.039]
+      radius: 0.022
+    rot: [-4, -40, 0]
+  groups:
+    rock: {k: 0.02}
+- foot: [10, 10]
+  box: [5, 3]
+  shadow: {rx: 3.0, ry: 1.5}
+  seed: 12
+  parts:
+  - group: rock
+    mat: rock
+    box:
+      c: [0, 0.0, 0.063]
+      half: [0.13999999999999999, 0.091, 0.063]
+      radius: 0.022
+    rot: [0, -10, 0]
+    noise: {amp: 0.012, freq: 6, seed: 63}
+  - group: rock
+    mat: rock
+    box:
+      c: [-0.027999999999999997, 0.020999999999999998, 0.11199999999999999]
+      half: [0.08399999999999999, 0.063, 0.034999999999999996]
+      radius: 0.022
+    rot: [5, 6.0, 6]
+    regions:
+    - {where: z > 0.16, mat: moss}
+  - group: rock
+    mat: rock
+    box:
+      c: [0.091, -0.027999999999999997, 0.041999999999999996]
+      half: [0.055999999999999994, 0.049, 0.041999999999999996]
+      radius: 0.022
+    rot: [-4, 0, 0]
+  groups:
+    rock: {k: 0.02}
+- foot: [8, 14]
+  box: [5, 2]
+  shadow: {rx: 3.0, ry: 1.5}
+  seed: 13
+  parts:
+  - group: rock
+    mat: rock
+    box:
+      c: [0, 0.0, 0.054]
+      half: [0.12, 0.078, 0.054]
+      radius: 0.022
+    rot: [0, 20, 0]
+    noise: {amp: 0.012, freq: 6, seed: 54}
+  - group: rock
+    mat: rock
+    box:
+      c: [-0.024, 0.018, 0.096]
+      half: [0.072, 0.054, 0.03]
+      radius: 0.022
+    rot: [5, -12.0, 6]
+  - group: rock
+    mat: rock
+    box:
+      c: [0.078, -0.024, 0.036]
+      half: [0.048, 0.042, 0.036]
+      radius: 0.022
+    rot: [-4, -30, 0]
+  groups:
+    rock: {k: 0.02}

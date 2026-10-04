@@ -1,7 +1,7 @@
 """Load an `.object.yaml` file into instances of parts, materials and a palette.
 
 See README.md -> "Object file reference" for the format. Forked from
-tools/sprite-generator/spritegen/model.py, minus bones and animation (a map object does not move),
+tools/character-sprite-generator/spritegen/model.py, minus bones and animation (a map object does not move),
 plus procedural generators (`scatter`, `branches`, `tiers`), surface noise, and instances: one
 object may be several shapes, each with its own foot, which is how a cluster of four trees is
 one object.
@@ -431,9 +431,19 @@ class Object:
             if "include" in s:
                 inc_path = os.path.join(os.path.dirname(self.path), s.pop("include"))
                 inc = _load_yaml(inc_path)
+                # `instance: n` takes one tree out of a file with instances (a cluster's tuned crowns)
+                pick = s.pop("instance", None)
+                src = inc
                 if inc.get("instances"):
-                    raise ValueError(f"{path}: instances[{i}] includes {inc_path}, which itself has instances")
-                merged = {k: inc[k] for k in SHAPE_KEYS + ("seed",) if k in inc}
+                    if pick is None:
+                        raise ValueError(f"{path}: instances[{i}] includes {inc_path}, which has instances: "
+                                         "say which with `instance: <index>`")
+                    src = inc["instances"][int(pick)]
+                    if "include" in src:
+                        raise ValueError(f"{path}: instances[{i}] takes instance {pick} of {inc_path}, which is itself an include")
+                elif pick is not None:
+                    raise ValueError(f"{path}: instances[{i}] asks for instance {pick} of {inc_path}, which has no instances")
+                merged = {k: src[k] for k in SHAPE_KEYS + ("seed",) if k in src}
                 merged.update(s)
                 s = merged
                 for k, v in (inc.get("materials") or {}).items():

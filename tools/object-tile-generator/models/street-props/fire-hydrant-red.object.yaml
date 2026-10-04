@@ -1,0 +1,72 @@
+# Fire hydrant: a squat cast-iron street hydrant in faded red paint, chipped down to rust in
+# patches. Barrel on a flanged foot, domed bonnet with an operating nut, a big pumper nozzle facing
+# the camera (south) and two hose nozzles east/west. 1x1, bush/stump size class box; foot y 13 (like rocks) so the flange clears the cell edge.
+name: fire-hydrant-red
+description: A cast-iron fire hydrant in faded, chipped red paint, rust showing through.
+cells: [1, 1]
+foot: [8, 13]
+box: [6, 4]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 7
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  paint: {ramp: fire-hydrant-red}
+  rust: {ramp: lamp_post_rust}
+  iron: {ramp: lamp_post_iron, priority: 2}
+  cap: {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.6]}
+
+groups:
+  body: {k: 0.02}
+  fit: {k: 0.01, join: 0.01}
+
+parts:
+  # flanged foot ring
+  - name: flange
+    group: body
+    mat: cap
+    cone: {a: [0, 0, 0.02], b: [0, 0, 0.07], r1: 0.17, r2: 0.16}
+  # barrel
+  - name: barrel
+    group: body
+    mat: paint
+    cone: {a: [0, 0, 0.08], b: [0, 0, 0.5], r1: 0.13, r2: 0.125}
+    regions:
+      - {where: "(np.sin(x*29 + z*17 + 1.3) * np.sin(z*23 - x*11) > 0.55) & (z > 0.12)", mat: rust}
+  # collar ring under the bonnet
+  - name: collar
+    group: body
+    mat: paint
+    cone: {a: [0, 0, 0.49], b: [0, 0, 0.54], r1: 0.15, r2: 0.15}
+  # domed bonnet
+  - name: bonnet
+    group: body
+    mat: cap
+    ellipsoid: {c: [0, 0, 0.55], r: [0.13, 0.13, 0.1]}
+    regions:
+      - {where: "(np.sin(x*45 + y*31) > 0.7) & (z > 0.58)", mat: rust}
+  # operating nut on top
+  - name: nut
+    group: fit
+    mat: rust
+    cone: {a: [0, 0, 0.6], b: [0, 0, 0.68], r1: 0.05, r2: 0.045}
+  # pumper nozzle, facing the camera
+  - name: pumper
+    group: fit
+    mat: paint
+    cone: {a: [0, -0.08, 0.33], b: [0, -0.19, 0.33], r1: 0.07, r2: 0.07}
+    regions:
+      - {where: "y < -0.16", mat: iron}
+  # side hose nozzles
+  - name: hose-e
+    group: fit
+    mat: paint
+    cone: {a: [0.09, 0, 0.36], b: [0.2, 0, 0.36], r1: 0.05, r2: 0.05}
+    regions:
+      - {where: "x > 0.17", mat: iron}
+  - name: hose-w
+    group: fit
+    mat: paint
+    cone: {a: [-0.09, 0, 0.36], b: [-0.2, 0, 0.36], r1: 0.05, r2: 0.05}
+    regions:
+      - {where: "x < -0.17", mat: iron}

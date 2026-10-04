@@ -1,0 +1,31 @@
+# Suburban picket fence running east-west. Tiles seamlessly side by side: margin 0, the rails run
+# off both image edges and the two pickets sit on an 8 px pitch (x = 4 and 12 px), so the gap
+# across a cell seam matches the gap inside a cell. The fence line is the foot row (y 14); every
+# picket-fence-* piece shares that origin, so corners and straights line up.
+name: picket-fence-horizontal
+description: A weathered off-white picket fence running east-west; tiles side by side.
+cells: [1, 1]
+foot: [8, 14]
+box: [16, 3]
+shadow: {rx: 40, ry: 1.6, dy: 0.4}
+seed: 1
+render: {margin: 0, depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: picket-fence-paint, bands: [-0.7, -0.3, 0.15]}
+  rail: {ramp: picket-fence-paint, bands: [0.2, 0.6, 0.95]}
+  bare: {ramp: dead_wood}
+
+groups:
+  rails: {k: 0.0}
+  pickets: {k: 0.0, join: 0.0}
+
+parts:
+  # two rails behind (north of) the pickets, running off both edges
+  - {name: rail-low,  group: rails, mat: rail, box: {c: [0, 0.07, 0.2],  half: [0.75, 0.03, 0.05]}}
+  - {name: rail-high, group: rails, mat: rail, box: {c: [0, 0.07, 0.55], half: [0.75, 0.03, 0.05]}}
+  # pickets: a board plus a diamond tip; grimy, paint-flaked foot
+  - {name: picket-w, group: pickets, mat: paint, box: {c: [-0.25, 0, 0.34], half: [0.12, 0.025, 0.34]}, regions: [{where: "z < 0.08", mat: bare}]}
+  - {name: tip-w, group: pickets, mat: paint, rot: [45, 0, 0], squash: [1, 1, 1.5], box: {c: [-0.25, 0, 0.68], half: [0.085, 0.025, 0.085]}}
+  - {name: picket-e, group: pickets, mat: paint, box: {c: [0.25, 0, 0.34], half: [0.12, 0.025, 0.34]}, regions: [{where: "(z < 0.08) | ((z > 0.3) & (z < 0.4) & (x > 0.27))", mat: bare}]}
+  - {name: tip-e, group: pickets, mat: paint, rot: [45, 0, 0], squash: [1, 1, 1.5], box: {c: [0.25, 0, 0.68], half: [0.085, 0.025, 0.085]}}

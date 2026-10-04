@@ -1,0 +1,45 @@
+name: rock-large-variation-1
+description: A large grey boulder of several faceted masses.
+cells: [1, 1]
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone}
+  moss: {color: moss}
+foot: [8, 13]
+box: [12, 5]
+shadow: {rx: 6.5, ry: 2.5}
+seed: 4
+parts:
+- group: rock
+  mat: rock
+  box:
+    c: [0, 0.04, 0.15]
+    half: [0.3, 0.2, 0.15]
+    radius: 0.03
+  rot: [0, 15, 0]
+  noise: {amp: 0.015, freq: 6, seed: 190}
+- group: rock
+  mat: rock
+  box:
+    c: [-0.08, 0.06, 0.29]
+    half: [0.17, 0.13, 0.07]
+    radius: 0.022
+  rot: [4, -10, 4]
+  regions:
+  - {where: z > 0.36, mat: moss}
+- group: rock
+  mat: rock
+  box:
+    c: [0.2, -0.06, 0.09]
+    half: [0.13, 0.12, 0.09]
+    radius: 0.022
+  rot: [-4, -12, 0]
+- group: rock
+  mat: rock
+  box:
+    c: [-0.25, -0.04, 0.07]
+    half: [0.1, 0.1, 0.07]
+    radius: 0.022
+  rot: [0, 35, 0]
+groups:
+  rock: {k: 0.02}

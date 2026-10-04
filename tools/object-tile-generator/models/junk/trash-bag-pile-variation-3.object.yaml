@@ -1,0 +1,18 @@
+# Two-cell heap: two copies of trash-bag-pile-variation-1 (one mirrored and smaller) shoved
+# together, with olive bags mixed in. One bbox collider so nobody slips between them.
+name: trash-bag-pile-variation-3
+description: A long, two-cell heap of dark-grey and olive garbage bags.
+cells: [2, 1]
+collider: bbox
+render: {depth_jump: 0.1}
+materials:
+  bag_a: {ramp: trash-bag-pile-olive, bands: [-0.25, 0.3, 0.86]}
+instances:
+- include: trash-bag-pile-variation-1.object.yaml
+  foot: [11, 12]
+  seed: 3
+- include: trash-bag-pile-variation-1.object.yaml
+  foot: [22, 13]
+  mirror: true
+  scale: 0.9
+  seed: 4

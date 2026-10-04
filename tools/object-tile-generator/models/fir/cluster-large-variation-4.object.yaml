@@ -1,0 +1,12 @@
+# Fir mixed cluster, large: four firs of mixed sizes on a 2x2 footprint: one towering behind, a medium beside it, a medium and a young one in front.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: fir-tree-cluster-large-variation-4
+description: "Four firs of mixed sizes on a 2x2 footprint: one towering behind, a medium beside it, a medium and a young one in front. One collider around all the feet."
+cells: [2, 5]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-3.object.yaml, foot: [8, 61], seed: 196, stretch: [0.95, 0.95, 1.33], mirror: true}
+  - {include: medium-variation-2.object.yaml, foot: [24, 59], seed: 197, stretch: [0.95, 0.95, 0.95]}
+  - {include: small-variation-1.object.yaml, foot: [9, 76], seed: 198, stretch: [1.0, 1.0, 1.15]}
+  - {include: medium-variation-1.object.yaml, foot: [24, 77], seed: 199, stretch: [0.95, 0.95, 0.85], mirror: true}

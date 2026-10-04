@@ -2,7 +2,7 @@
  * ConfirmModal — the shared "are you sure?" popup: a prompt line over Confirm/Cancel.
  *
  * Lifted out of `SaveDataScreenUI`, which owned it while it was the only surface asking the
- * question. It lives in `components/` for the usual reason (see CLAUDE.md): a second surface
+ * question. It lives in `components/` for the usual reason (see AGENTS.md): a second surface
  * needed it, and a surface must never import another surface.
  *
  * It owns its own keyboard cursor — a `MenuNavigation` attached to the modal itself, with Cancel

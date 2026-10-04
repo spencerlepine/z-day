@@ -1,0 +1,40 @@
+# Mushroom cluster, 1x1 forest-floor / swamp clutter: one tall mushroom, two medium, two buttons.
+# Each mushroom is a stem cone + a flattened cap ellipsoid, in its own group so the outline
+# draws where caps overlap. Variants include this file and swap the cap ramp.
+# Walk-through: no collider; the cell sorts at the foot.
+name: mushroom-cluster-variation-1
+description: A small cluster of rust-brown forest mushrooms. Non-blocking ground clutter.
+cells: [1, 1]
+foot: [8, 14]
+box: null
+shadow: {rx: 6.0, ry: 2.0, dy: -0.5}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.35}}
+
+materials:
+  cap: {ramp: mushroom_clusters_cap_brown, bands: [-0.3, 0.1, 0.42]}
+  stem: {ramp: mushroom_clusters_stem, bands: [-0.2, 0.2, 0.55]}
+
+groups:
+  m0: {k: 0.02}
+  m1: {k: 0.02, join: 0.0}
+  m2: {k: 0.02, join: 0.0}
+  m3: {k: 0.02, join: 0.0}
+  m4: {k: 0.02, join: 0.0}
+
+parts:
+  # m0: tall mushroom, back centre-left
+  - {group: m0, mat: stem, cone: {a: [-0.06, 0.24, 0], b: [-0.07, 0.24, 0.30], r1: 0.05, r2: 0.045}}
+  - {group: m0, mat: cap, ellipsoid: {c: [-0.07, 0.24, 0.33], r: [0.16, 0.14, 0.09]}, noise: {amp: 0.008, freq: 18}}
+  # m1: medium, right
+  - {group: m1, mat: stem, cone: {a: [0.22, 0.12, 0], b: [0.24, 0.12, 0.17], r1: 0.05, r2: 0.045}}
+  - {group: m1, mat: cap, ellipsoid: {c: [0.24, 0.12, 0.20], r: [0.12, 0.11, 0.075]}, rot: [0, 0, 12], noise: {amp: 0.008, freq: 18}}
+  # m2: medium, front centre
+  - {group: m2, mat: stem, cone: {a: [0.02, 0.0, 0], b: [0.03, 0.0, 0.13], r1: 0.05, r2: 0.045}}
+  - {group: m2, mat: cap, ellipsoid: {c: [0.03, 0.0, 0.16], r: [0.11, 0.10, 0.07]}, rot: [0, 0, -8], noise: {amp: 0.008, freq: 18}}
+  # m3: button, left
+  - {group: m3, mat: stem, cone: {a: [-0.28, 0.06, 0], b: [-0.28, 0.06, 0.05], r1: 0.045, r2: 0.045}}
+  - {group: m3, mat: cap, ellipsoid: {c: [-0.28, 0.06, 0.08], r: [0.075, 0.07, 0.05]}}
+  # m4: button, front right
+  - {group: m4, mat: stem, cone: {a: [0.27, -0.10, 0], b: [0.27, -0.10, 0.04], r1: 0.045, r2: 0.045}}
+  - {group: m4, mat: cap, ellipsoid: {c: [0.27, -0.10, 0.07], r: [0.07, 0.065, 0.045]}}

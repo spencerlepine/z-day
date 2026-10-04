@@ -1,0 +1,11 @@
+# Oak trio, small: three young oaks on a 2x2 footprint, the front-right slot open.
+# Built from trees of the family's clusters (`include` + `instance`); see the README's "Standard sizes".
+name: oak-tree-trio-small-variation-1
+description: "Three young oaks on a 2x2 footprint, the front-right slot open. One collider around all the feet."
+cells: [2, 3]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
+instances:
+  - {include: cluster-small-variation-1.object.yaml, instance: 0, foot: [8, 28], seed: 334, stretch: [0.92, 0.92, 0.97]}
+  - {include: cluster-small-variation-3.object.yaml, instance: 1, foot: [24, 29], seed: 335, stretch: [0.88, 0.88, 1.0]}
+  - {include: cluster-small-variation-2.object.yaml, instance: 2, foot: [10, 44], seed: 336, stretch: [0.96, 0.96, 0.95]}

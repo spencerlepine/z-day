@@ -1,0 +1,22 @@
+# A cluster of lily pads covering the cell, 1x1: a bloom pad and two small pads (scaled and
+# mirrored), spaced so their outlines don't merge. Tiles side by side into a pad-choked pond.
+# Walk-over: no collider.
+name: lily-pad-cluster-variation-1
+description: A cluster of lily pads with one faded bloom.
+cells: [1, 1]
+collider: instances
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.6, threshold: 0.35}}
+instances:
+  - include: lily-pad-small-variation-1.object.yaml
+    foot: [11, 4]
+    seed: 5
+    scale: 0.5
+    mirror: true
+  - include: lily-pad-flower-variation-1.object.yaml
+    foot: [6, 8]
+    seed: 7
+    scale: 0.62
+  - include: lily-pad-small-variation-1.object.yaml
+    foot: [11, 12]
+    seed: 8
+    scale: 0.48

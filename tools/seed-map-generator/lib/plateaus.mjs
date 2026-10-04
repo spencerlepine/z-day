@@ -1,0 +1,575 @@
+// Plateaus: raised ground up to three levels high, and holes up to two deep, drawn with the `ledges`
+// sheet (tools/ledge-tile-generator).
+//
+// The world stays flat; the height is art plus colliders. A placement is a LEVEL MAP — every cell's
+// level, 0 for the ground round it, positive for raised ground, negative for a hole, whose floor is
+// planned as dirt. Each level sits inside the one below it on all eight sides, so the levels make
+// terraces, or, where a level runs on to the row the one below hangs its face from, a stacked cliff
+// (`growLevels`, mirroring tools/ledge-tile-generator/outline.py `random_level_map`). Every cell
+// within one of a raised or sunk cell (and the rows below, where faces hang) is drawn with the piece
+// whose `levelKeys` hold that cell's key — its 5×5 window, each cell's level counted from the window's
+// lowest — read from the ledge generator's keys file, which also has the old single-level `keys`.
+//
+// Ledge pieces are solid (rock walls, cliff faces, the north edge); STAIRS are not, and they are the
+// only way between two levels: every step between levels gets one, on a straight south, east or west
+// run (never north — a stair down away from the camera breaks the illusion). A south stair may climb
+// a stacked cliff several levels at once (its lower rows the `-cont` pieces); one leading up to a
+// hole's floor is `-to-floor`. Stone in a town, dirt elsewhere.
+//
+// Planned with the other structures, before Layer 2 (`planStructureGround`): a margin round every
+// placement is kept grass, a hole's floor is a dirt floor, the ledge cells and every stair's approach
+// and landing are occupied. Tops and hole floors stay free, so the biome's trees and scatter grow on
+// them. A placement whose cells include a key the sheet lacks is dropped and the next one tried, so a
+// rare shape the enumeration never drew can never ship as a gap. Nothing at runtime knows any of this.
+
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { CONFIG, GAME_ROOT } from './config.mjs';
+import { idx, inBounds } from './grid.mjs';
+import { createRng } from './rng.mjs';
+import { gidFor, Material, Tile } from './tiles.mjs';
+import { planStructureGround } from './ground-plan.mjs';
+
+/** The sheet, as the ledge generator wrote it (names and gids), and its keys (kept out of the bundled sheet). */
+const SHEET = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', 'ledges.json'), 'utf-8'));
+const KEYS = JSON.parse(readFileSync(join(GAME_ROOT, 'tools', 'ledge-tile-generator', 'ledges.keys.json'), 'utf-8'));
+export const LEDGE_TILESET = SHEET.name;
+const KEY_R = (KEYS.keyWindow - 1) / 2;
+const EMPTY_KEYS = new Set(KEYS.emptyKeys);
+const EMPTY_LEVEL_KEYS = new Set(KEYS.emptyLevelKeys);
+/** The most levels a placement rises (and sinks) — the sheet's enumeration covered no more. */
+const MAX_RAISE = 3;
+const MAX_DEPTH = 2;
+
+/** Per material (an object of the sheet): key → gid, level key → gid, and piece name → gid. */
+function materialTable(material) {
+  const object = SHEET.objects[material];
+  if (!object || !KEYS.materials[material]) throw new Error(`ledges.json has no material "${material}"`);
+  const byKey = new Map();
+  const byLevelKey = new Map();
+  const byName = new Map();
+  for (const tile of Object.values(object.tiles)) byName.set(tile.name, tile.gid);
+  for (const tile of KEYS.materials[material]) {
+    for (const k of tile.keys) byKey.set(k, tile.gid);
+    for (const k of tile.levelKeys) byLevelKey.set(k, tile.gid);
+  }
+  return { byKey, byLevelKey, byName };
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Shape: rules, family, keys — mirrors outline.py; change both together
+// ─────────────────────────────────────────────────────────────────────────────
+
+const key = (x, y) => `${x},${y}`;
+
+/** Why a top mask can't be drawn (empty if it can): outline.py `problems`. */
+export function shapeProblems(R) {
+  const has = (x, y) => R.has(key(x, y));
+  const out = [];
+  const cells = [...R].map((k) => k.split(',').map(Number));
+  for (const [x, y] of cells) {
+    const inBlock = [[-1, -1], [-1, 0], [0, -1], [0, 0]].some(([dx, dy]) =>
+      has(x + dx, y + dy) && has(x + dx + 1, y + dy) && has(x + dx, y + dy + 1) && has(x + dx + 1, y + dy + 1));
+    if (!inBlock) out.push(`one-cell arm at ${x},${y}`);
+    if (!has(x, y + 1) && has(x, y + 2)) out.push(`face sandwiched at ${x},${y + 1}`);
+    const bottom = (cx) => has(cx, y) && !has(cx, y + 1);
+    if (bottom(x) && !bottom(x - 1) && !bottom(x + 1)) out.push(`one-cell face at ${x},${y + 1}`);
+  }
+  const xs = cells.map(([x]) => x);
+  const ys = cells.map(([, y]) => y);
+  for (let x = Math.min(...xs) - 1; x <= Math.max(...xs); x++) {
+    for (let y = Math.min(...ys) - 1; y <= Math.max(...ys); y++) {
+      const a = has(x, y); const b = has(x + 1, y); const c = has(x, y + 1); const d = has(x + 1, y + 1);
+      if ((a && d && !b && !c) || (b && c && !a && !d)) out.push(`cells touching only diagonally at ${x},${y}`);
+    }
+  }
+  return out;
+}
+
+/** The 25-bit key of cell (x, y) for the mask `inR(x, y)`: outline.py `cell_key`, row-major from (x-2, y-2). */
+export function cellKey(inR, x, y) {
+  let k = 0;
+  let bit = 0;
+  for (let dy = -KEY_R; dy <= KEY_R; dy++) {
+    for (let dx = -KEY_R; dx <= KEY_R; dx++) {
+      if (inR(x + dx, y + dy)) k += 2 ** bit;
+      bit++;
+    }
+  }
+  return k;
+}
+
+/**
+ * The level key of cell (x, y): outline.py `level_key` — its 5x5 window row-major, each cell a letter
+ * for its level counted from the window's lowest, upper case for grass, lower case for a hole's floor.
+ */
+export function levelKey(at, x, y) {
+  const window = [];
+  for (let dy = -KEY_R; dy <= KEY_R; dy++) for (let dx = -KEY_R; dx <= KEY_R; dx++) window.push(at(x + dx, y + dy));
+  const low = Math.min(...window);
+  return window.map((v) => String.fromCharCode((v < 0 ? 97 : 65) + v - low)).join('');
+}
+
+/**
+ * The cells a level map draws into: within one of any raised or sunk cell, and up to MAX_RAISE + 1
+ * rows below (where stacked faces hang) — outline.py `level_keyed_cells`.
+ */
+export function keyedCells(levels) {
+  const near = new Set();
+  // Faces hang a row below each level they drop: as many rows as the placement rises (outline.py
+  // reserves MAX_RAISE + 1 for any map, which covers this; cells past what a map can reach draw nothing).
+  const rise = Math.max(0, ...levels.values());
+  for (const [k, v] of levels) {
+    if (!v) continue;
+    const [x, y] = k.split(',').map(Number);
+    for (let dy = -1; dy <= rise + 1; dy++) for (let dx = -1; dx <= 1; dx++) near.add(key(x + dx, y + dy));
+  }
+  return [...near].map((k) => k.split(',').map(Number));
+}
+
+function rect(R, x0, y0, x1, y1) {
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) R.add(key(x, y));
+}
+
+/** Remove a stair-stepped corner: outline.py `stair_cut` (south corners step 2 cells at a time). */
+function stairCut(R, corner, size, x0, y0, x1, y1) {
+  const tread = corner === 'nw' || corner === 'ne' ? 1 : 2;
+  for (let i = 0; i < size * tread; i++) {
+    for (let j = 0; j < size - Math.floor(i / tread); j++) {
+      const x = corner === 'nw' || corner === 'sw' ? x0 + i : x1 - i;
+      const y = corner === 'nw' || corner === 'ne' ? y0 + j : y1 - j;
+      R.delete(key(x, y));
+    }
+  }
+}
+
+/** One plateau of the family: up to `parts` rectangles of `size`, stair-cut corners, maybe a notch. */
+export function randomShape(rnd, { size, parts, cutChance }) {
+  const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const R = new Set();
+  const n = int(parts.min, parts.max);
+  for (let p = 0; p < n; p++) {
+    const w = int(size.w.min, size.w.max);
+    const h = int(size.h.min, size.h.max);
+    let x0 = 0;
+    let y0 = 0;
+    if (R.size) {
+      const all = [...R];
+      const [bx, by] = all[Math.floor(rnd() * all.length)].split(',').map(Number);
+      x0 = bx - int(0, w - 1);
+      y0 = by - int(0, h - 1);
+    }
+    const part = new Set();
+    rect(part, x0, y0, x0 + w - 1, y0 + h - 1);
+    for (const corner of ['nw', 'ne', 'sw', 'se']) {
+      if (rnd() < cutChance) stairCut(part, corner, int(1, Math.min(w, h) - 1), x0, y0, x0 + w - 1, y0 + h - 1);
+    }
+    for (const k of part) R.add(k);
+  }
+  return R;
+}
+
+/** The cells of R with all eight neighbours in R — where the next level may stand. */
+function inner(R) {
+  const out = new Set();
+  for (const k of R) {
+    const [x, y] = k.split(',').map(Number);
+    let all = true;
+    for (let dy = -1; dy <= 1 && all; dy++) for (let dx = -1; dx <= 1 && all; dx++) all = R.has(key(x + dx, y + dy));
+    if (all) out.add(k);
+  }
+  return out;
+}
+
+/** Pare a mask down until `shapeProblems` has nothing to say: outline.py `clean`. */
+function clean(R) {
+  R = new Set(R);
+  for (let pass = 0; pass < 200; pass++) {
+    const has = (x, y) => R.has(key(x, y));
+    const bad = new Set();
+    for (const k of R) {
+      const [x, y] = k.split(',').map(Number);
+      const inBlock = [[-1, -1], [-1, 0], [0, -1], [0, 0]].some(([dx, dy]) =>
+        has(x + dx, y + dy) && has(x + dx + 1, y + dy) && has(x + dx, y + dy + 1) && has(x + dx + 1, y + dy + 1));
+      if (!inBlock) bad.add(k);
+      if (!has(x, y + 1) && has(x, y + 2)) bad.add(key(x, y + 2));
+      const bottom = (cx) => has(cx, y) && !has(cx, y + 1);
+      if (bottom(x) && !bottom(x - 1) && !bottom(x + 1)) bad.add(k);
+      for (const dx of [-1, 1]) if (has(x + dx, y + 1) && !has(x + dx, y) && !has(x, y + 1)) bad.add(k);
+    }
+    if (!bad.size) return R;
+    for (const k of bad) R.delete(k);
+  }
+  return R;
+}
+
+/**
+ * A level map grown on a base shape to `roll` (`rollLevels`): levels inside levels, each the level
+ * below's inner room or a stair-cut rectangle of it, cleaned; a hole if the roll says so.
+ * outline.py `random_level_map`. Map key -> level, with `wanted`, the height (depth) it was rolled for.
+ */
+/** Roll what a placement should be: { hole, top } — a hole or not (`spec.holeChance`), and how many levels. */
+export function rollLevels(rnd, spec) {
+  const pickWeighted = (weights) => {
+    const entries = Object.entries(weights).map(([k, w]) => [Number(k), w]);
+    let r = rnd() * entries.reduce((t, [, w]) => t + w, 0);
+    for (const [k, w] of entries) { r -= w; if (r <= 0) return k; }
+    return entries[entries.length - 1][0];
+  };
+  const hole = rnd() < (spec.holeChance ?? 0);
+  return { hole, top: Math.min(hole ? pickWeighted(spec.holeDepth ?? { 1: 1 }) : pickWeighted(spec.levels ?? { 1: 1 }), hole ? MAX_DEPTH : MAX_RAISE) };
+}
+
+export function growLevels(rnd, base, spec, roll = rollLevels(rnd, spec)) {
+  const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const { hole, top } = roll;
+  const levels = new Map([...base].map((k) => [k, 1]));
+  let current = base;
+  for (let k = 2; k <= top; k++) {
+    const room = inner(current);
+    if (!room.size) break;
+    let part;
+    if (rnd() < 0.6) {
+      const cells = [...room].map((c) => c.split(',').map(Number));
+      const xs = cells.map(([x]) => x);
+      const ys = cells.map(([, y]) => y);
+      const spanX = Math.max(...xs) - Math.min(...xs) + 1;
+      const spanY = Math.max(...ys) - Math.min(...ys) + 1;
+      // At least 60% of the room each way, so a level leaves room for the next.
+      const w = int(Math.min(spanX, Math.max(3, Math.ceil(spanX * 0.6))), spanX);
+      const h = int(Math.min(spanY, Math.max(3, Math.ceil(spanY * 0.6))), spanY);
+      const x0 = int(Math.min(...xs), Math.max(...xs) - w + 1);
+      const y0 = int(Math.min(...ys), Math.max(...ys) - h + 1);
+      part = new Set();
+      rect(part, x0, y0, x0 + w - 1, y0 + h - 1);
+      for (const corner of ['nw', 'ne', 'sw', 'se']) {
+        if (rnd() < 0.4) stairCut(part, corner, int(1, Math.max(1, Math.min(w, h) - 1)), x0, y0, x0 + w - 1, y0 + h - 1);
+      }
+      for (const c of [...part]) if (!room.has(c)) part.delete(c);
+    } else {
+      part = new Set(room);
+    }
+    part = clean(part);
+    if (part.size < 6 || shapeProblems(part).length) break;
+    for (const c of part) levels.set(c, k);
+    current = part;
+  }
+  if (hole) for (const [c, v] of levels) levels.set(c, -v);
+  levels.wanted = top;
+  return levels;
+}
+
+/** Why a level map can't be drawn (empty if it can): outline.py `level_problems`. */
+export function levelProblems(levels) {
+  const at = (c) => levels.get(c) ?? 0;
+  const values = [0, ...levels.values()];
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const out = [];
+  if (hi > MAX_RAISE || -lo > MAX_DEPTH) out.push(`levels ${lo}..${hi} out of range`);
+  const check = (R, below, what) => {
+    const p = shapeProblems(R);
+    if (p.length) out.push(`${what}: ${p[0]}`);
+    if (below) {
+      for (const c of R) {
+        const [x, y] = c.split(',').map(Number);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!below.has(key(x + dx, y + dy))) { out.push(`${what} at ${c} not inside the level below`); return; }
+      }
+    }
+  };
+  for (let k = 1; k <= hi; k++) check(new Set([...levels.keys()].filter((c) => at(c) >= k)), k > 1 ? new Set([...levels.keys()].filter((c) => at(c) >= k - 1)) : null, `level ${k}`);
+  for (let k = 1; k <= -lo; k++) check(new Set([...levels.keys()].filter((c) => at(c) <= -k)), k > 1 ? new Set([...levels.keys()].filter((c) => at(c) <= -(k - 1))) : null, `depth ${k}`);
+  return out;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Stairs
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** A stair's step direction (downhill) by facing. */
+const STEP = { s: [0, 1], e: [1, 0], w: [-1, 0] };
+/** Cells of plain straight run kept either side of a stair, so it never sits on a corner's curve. */
+const CLEAR = 2;
+
+/**
+ * Candidate stairs of `facing` and `length` on level map `at`: [{ top, rows, cells }] — `top` the
+ * level it climbs to, `rows` how many levels it descends (a south stair may take a stacked cliff
+ * in one; a side stair one). A stair's column (or row) must read, from uphill: two cells of its top,
+ * then one cell per level down (the faces), then two cells of the bottom; and every cell beside it,
+ * CLEAR past each end, must read the same — a straight run. Longest runs first, middle first.
+ */
+function stairCandidates(at, cells, facing, length, maxRows) {
+  const [sx, sy] = STEP[facing];
+  const ax = facing === 's' ? 1 : 0;      // along the run
+  const ay = facing === 's' ? 0 : 1;
+  // Each cell's profile down the stair's axis, or null where no stair of up to maxRows fits.
+  const profile = (x, y) => {
+    const t = at(x - sx, y - sy);
+    if (at(x - 2 * sx, y - 2 * sy) !== t) return null;
+    for (let rows = 1; rows <= maxRows; rows++) {
+      let ok = true;
+      for (let i = 0; i < rows && ok; i++) ok = at(x + sx * i, y + sy * i) === t - 1 - i;
+      if (!ok) break;
+      const bottom = t - rows;
+      if (at(x + sx * rows, y + sy * rows) === bottom && at(x + sx * (rows + 1), y + sy * (rows + 1)) === bottom) {
+        // A side stair only climbs one level, and only where its column IS the higher level's wall.
+        if (facing !== 's' && (rows !== 1 || at(x, y) !== t)) return null;
+        return `${t}/${rows}`;
+      }
+    }
+    return null;
+  };
+  const sideProfile = (x, y) => (facing === 's' ? profile(x, y) : (at(x, y) === at(x - sx, y - sy) && at(x + sx, y + sy) === at(x, y) - 1
+    && at(x + 2 * sx, y + 2 * sy) === at(x, y) - 1 && at(x - 2 * sx, y - 2 * sy) === at(x, y) ? `${at(x, y)}/1` : null));
+  const lines = new Map();
+  for (const [x, y] of cells) {
+    const p = sideProfile(x, y);
+    if (!p) continue;
+    const line = `${facing === 's' ? y : x}:${p}`;
+    if (!lines.has(line)) lines.set(line, []);
+    lines.get(line).push(facing === 's' ? x : y);
+  }
+  const out = [];
+  for (const [line, along] of lines) {
+    const [fixed, prof] = line.split(':');
+    const [top, rows] = prof.split('/').map(Number);
+    along.sort((a, b) => a - b);
+    const runs = [];
+    let run = [along[0]];
+    for (const v of along.slice(1)) {
+      if (v === run[run.length - 1] + 1) run.push(v);
+      else { runs.push(run); run = [v]; }
+    }
+    runs.push(run);
+    for (const r of runs) {
+      if (r.length < length + 2 * CLEAR) continue;
+      const mid = Math.floor((r.length - length) / 2);
+      const offsets = [];
+      for (let o = CLEAR; o <= r.length - length - CLEAR; o++) offsets.push(o);
+      offsets.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+      for (const o of offsets) {
+        const stairCells = r.slice(o, o + length).map((v) => (ax ? [v, Number(fixed)] : [Number(fixed), v]));
+        out.push({ top, rows, cells: stairCells, len: r.length });
+      }
+    }
+  }
+  return out.sort((a, b) => b.len - a.len);
+}
+
+/** A stair's cells (every row), its approach (downhill) and landing (uphill), `depth` cells each, and `front`: the row just below it. */
+function stairFootprint(facing, st, depth) {
+  const [sx, sy] = STEP[facing];
+  const cells = [];
+  const approach = [];
+  const landing = [];
+  const front = [];
+  for (const [x, y] of st.cells) {
+    for (let r = 0; r < st.rows; r++) cells.push([x + sx * r, y + sy * r]);
+    front.push([x + sx * st.rows, y + sy * st.rows]);
+    for (let d = 1; d <= depth; d++) {
+      approach.push([x + sx * (st.rows - 1 + d), y + sy * (st.rows - 1 + d)]);
+      landing.push([x - sx * d, y - sy * d]);
+    }
+  }
+  return { cells, approach, landing, front };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Placement
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Plans and draws this chunk's plateaus and holes (`CONFIG.plateaus.areas[room.area]`). Writes ledge
+ * gids to `objectLayer` and stair gids to `decorLayer`, plans the ground (grass round them, dirt on a
+ * hole's floor), occupies the ledge cells and the stairs' approaches and landings. Returns
+ * { placed: [{ levels, stairs }], sheets }.
+ */
+export function placePlateaus({ mapId, roomIdx, room, width, height, interior, occupancy, plan, baseLayer, objectLayer, decorLayer, structureLayer }) {
+  const cfg = CONFIG.plateaus;
+  const spec = cfg.areas[room.area];
+  const placed = [];
+  if (!spec) return { placed, sheets: new Set() };
+  // Its own stream: a plateau re-rolled moves nothing in any other chunk.
+  const rnd = createRng((CONFIG.seed ?? 0) + cfg.seedSalt + roomIdx * 7919);
+  const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const { byKey, byLevelKey, byName } = materialTable(cfg.material);
+  const style = spec.stairStyle;
+  const count = int(spec.count.min, spec.count.max);
+  const dropped = { shape: 0, ground: 0, key: 0, stair: 0 };
+
+  const usable = (x, y) => {
+    if (!inBounds(x, y, width, height)) return false;
+    const i = idx(x, y, width);
+    return interior.mask[i] === 1 && !occupancy[i] && baseLayer[i] !== 0 && structureLayer[i] === 0 && objectLayer[i] === 0
+      && decorLayer[i] === 0 && plan.floor[i] === null && !plan.borderFloor[i] && !plan.desert[i] && !plan.path[i];
+  };
+
+  for (let n = 0; n < count; n++) {
+    let done = null;
+    let shape = null;
+    // What this one is to be is rolled once, so a tall plateau that is hard to fit is not quietly
+    // re-rolled into a short one by every shape that fails to find room.
+    const roll = rollLevels(rnd, spec);
+    for (let attempt = 0; attempt < cfg.attempts && !done; attempt++) {
+      // A drawable level map first, then `cfg.positions` places tried for it before rolling another.
+      if (attempt % cfg.positions === 0) {
+        shape = null;
+        for (let t = 0; t < cfg.attempts && !shape; t++) {
+          const base = randomShape(rnd, spec);
+          if (!base.size || base.size < cfg.minCells || shapeProblems(base).length) { dropped.shape++; continue; }
+          const grown = growLevels(rnd, base, spec, roll);
+          if (levelProblems(grown).length) { dropped.shape++; continue; }
+          // Hold out for the height (or depth) it rolled — a map whose upper levels found no room is
+          // smaller, so it fits more easily and would otherwise crowd out every tall one — until most
+          // of the budget is spent.
+          const got = Math.max(...[...grown.values()].map(Math.abs));
+          if (got < grown.wanted && attempt < cfg.attempts * 0.7) { dropped.shape++; continue; }
+          shape = grown;
+        }
+        if (!shape) break;
+      }
+      const cells = [...shape.keys()].map((k) => k.split(',').map(Number));
+      const xs = cells.map(([x]) => x);
+      const ys = cells.map(([, y]) => y);
+      const ox = int(interior.minX, interior.maxX - (Math.max(...xs) - Math.min(...xs))) - Math.min(...xs);
+      const oy = int(interior.minY, interior.maxY - (Math.max(...ys) - Math.min(...ys))) - Math.min(...ys);
+      const levels = new Map([...shape].map(([k, v]) => {
+        const [x, y] = k.split(',').map(Number);
+        return [key(x + ox, y + oy), v];
+      }));
+      const at = (x, y) => levels.get(key(x, y)) ?? 0;
+      const drawn = keyedCells(levels);
+      // Everything a placement touches, plus `margin` round it, must be open grass inside the ring.
+      const reserve = new Set();
+      for (const [x, y] of drawn) {
+        for (let dy = -cfg.margin; dy <= cfg.margin; dy++) for (let dx = -cfg.margin; dx <= cfg.margin; dx++) reserve.add(key(x + dx, y + dy));
+      }
+      if (![...reserve].every((k) => usable(...k.split(',').map(Number)))) { dropped.ground++; continue; }
+      // The pieces, by level key (a window of two grass levels may fall back to the single-level key);
+      // a key the sheet never drew drops the placement.
+      const gids = new Map();
+      let unknown = false;
+      for (const [x, y] of drawn) {
+        const lk = levelKey(at, x, y);
+        if (EMPTY_LEVEL_KEYS.has(lk)) continue;
+        let gid = byLevelKey.get(lk);
+        if (gid === undefined) {
+          const lows = new Set(lk);
+          const base = Math.min(...[...lk].map((c) => c.charCodeAt(0)));
+          if (lows.size === 2 && /^[A-Z]+$/.test(lk) && [...lows].every((c) => c.charCodeAt(0) - base <= 1)) {
+            const low = Math.min(...[...Array(25).keys()].map((i) => at(x - KEY_R + (i % 5), y - KEY_R + Math.floor(i / 5))));
+            const k = cellKey((cx, cy) => at(cx, cy) > low, x, y);
+            if (EMPTY_KEYS.has(k)) continue;
+            gid = byKey.get(k);
+          }
+        }
+        if (gid === undefined) { unknown = true; break; }
+        gids.set(key(x, y), gid);
+      }
+      if (unknown) { dropped.key++; continue; }
+      // Stairs: every step between two levels gets one — a south stair may climb several at once.
+      const values = [0, ...levels.values()];
+      const steps = [];
+      for (let lv = Math.min(...values) + 1; lv <= Math.max(...values); lv++) steps.push(lv);   // the step up to lv
+      const stairs = [];
+      const taken = new Set();
+      const covered = new Set();
+      for (const stepTo of [...steps].sort(() => rnd() - 0.5)) {
+        if (covered.has(stepTo)) continue;
+        let found = null;
+        for (const facing of [...spec.facings].sort(() => rnd() - 0.5)) {
+          const length = int(spec.stairs.length.min, spec.stairs.length.max);
+          for (const st of stairCandidates(at, drawn, facing, length, facing === 's' ? MAX_RAISE + MAX_DEPTH : 1)) {
+            if (!(st.top >= stepTo && st.top - st.rows < stepTo)) continue;
+            const fp = stairFootprint(facing, st, cfg.approach);
+            if ([...fp.cells, ...fp.approach, ...fp.landing].some(([x, y]) => taken.has(key(x, y)))) continue;
+            found = { facing, ...st, cells: st.cells, footprint: fp.cells, approach: fp.approach, landing: fp.landing, front: fp.front };
+            break;
+          }
+          if (found) break;
+        }
+        if (!found) break;
+        stairs.push(found);
+        for (const [x, y] of [...found.footprint, ...found.approach, ...found.landing]) taken.add(key(x, y));
+        for (let lv = found.top - found.rows + 1; lv <= found.top; lv++) covered.add(lv);
+      }
+      if (steps.some((lv) => !covered.has(lv))) { dropped.stair++; continue; }
+      done = { levels, at, gids, stairs, drawn };
+    }
+    if (!done) {
+      console.log(`  ${mapId}: plateau ${n + 1}/${count} found no room`);
+      continue;
+    }
+    // Draw: ledges on `objects`; a stair replaces its cells' pieces and clears the sliver of rock a
+    // neighbouring wall spills in front of it, so nothing stands across its foot.
+    const { levels, at, gids, stairs, drawn } = done;
+    for (const [k, gid] of gids) objectLayer[idx(...k.split(',').map(Number), width)] = gid;
+    const kind = style === 'dirt' ? 'dirt-stair' : 'stair';
+    for (const st of stairs) {
+      st.cells.forEach(([x, y], i) => {
+        const [sx, sy] = STEP[st.facing];
+        const part = i === 0 ? (st.facing === 's' ? 'w' : 'n') : i === st.cells.length - 1 ? (st.facing === 's' ? 'e' : 's') : 'mid';
+        for (let r = 0; r < st.rows; r++) {
+          const name = st.facing === 's'
+            ? `${kind}-s-${part}${r ? '-cont' : st.top < 0 ? '-to-floor' : ''}`
+            : `${kind}-${st.facing}-${part}`;
+          const gid = byName.get(name);
+          if (gid === undefined) throw new Error(`ledges.json has no stair piece "${name}"`);
+          objectLayer[idx(x + sx * r, y + sy * r, width)] = 0;
+          decorLayer[idx(x + sx * r, y + sy * r, width)] = gid;
+        }
+      });
+      for (const [x, y] of st.front) objectLayer[idx(x, y, width)] = 0;
+    }
+    // Ground: grass round it all, and a hole's floor — with the cells beside it east and west, under
+    // its side walls — planned as dirt.
+    const dc = drawn;
+    const bounds = { minX: Math.min(...dc.map(([x]) => x)), maxX: Math.max(...dc.map(([x]) => x)), minY: Math.min(...dc.map(([, y]) => y)), maxY: Math.max(...dc.map(([, y]) => y)) };
+    const sunk = (x, y) => at(x, y) < 0 || ((at(x - 1, y) < 0 || at(x + 1, y) < 0) && at(x, y) <= 0);
+    const holes = [...levels.values()].some((v) => v < 0);
+    planStructureGround(plan, width, height, bounds, cfg.margin, sunk, holes ? Material.DIRT : null);
+    for (const k of gids.keys()) occupancy[idx(...k.split(',').map(Number), width)] = true;
+    for (const st of stairs) {
+      for (const [x, y] of [...st.footprint, ...st.approach, ...st.landing]) {
+        if (inBounds(x, y, width, height)) occupancy[idx(x, y, width)] = true;
+      }
+    }
+    placed.push({
+      wanted: shape.wanted,
+      levels: [...levels].map(([k, v]) => [...k.split(',').map(Number), v]),
+      stairs: stairs.map(({ facing, cells, rows, top }) => ({ facing, cells, rows, top })),
+    });
+  }
+  if (placed.length || count) {
+    const describe = (p) => {
+      const vs = p.levels.map(([, , v]) => v);
+      const lo = Math.min(0, ...vs);
+      const hi = Math.max(0, ...vs);
+      const what = (lo < 0 ? `${-lo}-deep hole` : `${hi}-level plateau`) + (Math.max(-lo, hi) < p.wanted ? ` (rolled ${p.wanted})` : '');
+      return `${what} (${p.levels.length} cells), ${p.stairs.map((s) => `${s.cells.length}-wide ${s.facing}${s.rows > 1 ? ` ${s.rows}-level` : ''} ${style} stair`).join(' + ')}`;
+    };
+    console.log(`  ${mapId}: ${placed.length}/${count} plateau(s) — ${placed.map(describe).join('; ') || 'none'}`
+      + ` (attempts dropped: ${dropped.shape} undrawable shape, ${dropped.ground} no open ground, ${dropped.key} a key the sheet lacks, ${dropped.stair} no stair run)`);
+  }
+  return { placed, sheets: placed.length ? new Set([LEDGE_TILESET]) : new Set() };
+}
+
+/**
+ * Gives every hole's floor cell the dirt ground's full tile, over whatever edge tile Layer 2 picked
+ * (call it after `generateGroundOverlay`, before the centre variants). The patch's own frayed edge
+ * would otherwise show grass inside the hole, and the ledge pieces leave a floor cell's floor
+ * unpainted: anything they drew there would sort over a player standing on it. Returns the count.
+ */
+export function finishHoleFloors(overlayLayer, placed, width) {
+  const full = gidFor(Material.DIRT, Tile.CENTER);
+  let n = 0;
+  for (const { levels } of placed) {
+    for (const [x, y, v] of levels) {
+      if (v >= 0) continue;
+      overlayLayer[idx(x, y, width)] = full;
+      n++;
+    }
+  }
+  return n;
+}

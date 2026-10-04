@@ -20,7 +20,7 @@ of the choices you made.
 ## Hard rules
 
 - **No in-game testing.** Don't start the dev server or any browser (puppeteer, playwright,
-  `tools/play-tester/*`, the `run` skill). The checks are: the generator's own verifier, the build,
+  `tools/browser-play-tester/*`, the `run` skill). The checks are: the generator's own verifier, the build,
   and **looking at PNGs directly** with the Read tool. Upscale tiny ones first, e.g.
   `python3 -c "from PIL import Image; i=Image.open('X.png'); i.resize((i.width*4,i.height*4),0).save('/tmp/x4.png')"`.
 - `CLAUDE.md` at the repo root is binding. These are the rules that bite here:
@@ -81,7 +81,7 @@ variant counts and naming are your call: decide, and list the decisions in the f
 
 | kind | examples | art tool | lands in |
 |---|---|---|---|
-| **Ground material** | asphalt, sidewalk, mud, bog, concrete, grate, sludge, lab floor, biomass creep | `tools/generate-ground-tiles/` | `src/assets/sprites/tiles/ground/16x16-<name>.png` + `tilesets.json` |
+| **Ground material** | asphalt, sidewalk, mud, bog, concrete, grate, sludge, lab floor, biomass creep | `tools/ground-tile-generator/` | `src/assets/sprites/tiles/ground/16x16-<name>.png` + `tilesets.json` |
 | **Ground decal** | blood, oil, scorch, litter | `tools/object-tile-generator/` (flat 1×1 objects) | object sheet, placed on the `ground-decor` layer (no collision) |
 | **Static object** | nature, cars, tires, cones, barriers, furniture, tentacles | `tools/object-tile-generator/` | `src/assets/sprites/tiles/objects/static/16x16-<sheet>.png` + `<sheet>.json` |
 | **Interactable** | hatch, generator, ladder, sewer hole | `tools/object-tile-generator/` for the art | `src/assets/sprites/tiles/objects/interactable/` + `InteractableRegistry.ts` |
@@ -129,13 +129,13 @@ root.
 1. **Closest existing model to copy**, and the palette ramps that fit. Look in
    `tools/object-tile-generator/models/` and `palettes/objects.yaml`.
    For ground: the `REPLACEMENTS` / `VARIANTS` entries in
-   `tools/generate-ground-tiles/generate-ground-tiles.py` closest in feel.
+   `tools/ground-tile-generator/generate-ground-tiles.py` closest in feel.
 2. **Next free gid block.** Read every `firstgid` and `max_tiles` / `size` in
    `src/assets/sprites/tiles/objects/*/*.json` and `src/assets/sprites/tiles/ground/tilesets.json`.
    - Ground sheets take 20 gids each inside the reserved ground block 1001-3000 (currently 1001-1120).
    - Object sheets are spaced in 100/300 blocks; check the README table in
      `tools/object-tile-generator/README.md` "Sheets and gids".
-3. **Where in `tools/map-generation/generate-maps.mjs` the item hooks in.** Give line numbers and
+3. **Where in `tools/seed-map-generator/generate-maps.mjs` the item hooks in.** Give line numbers and
    say whether the existing hooks are enough or a new one is needed:
    - for biome objects: `Flora`, `Footing`, `ObjectRole`, and `CONFIG.biome.objects` (`sheets`,
      `kinds`, `grids`, `flora`);
@@ -144,7 +144,7 @@ root.
    - for structures: `CONFIG.buildings` / `wallCompounds` / `interactables` / `decor` / `interiors`.
    - Also check: does a **props pass** for man-made objects already exist? An earlier run of this
      prompt may have added one, e.g. `CONFIG.props`. If so, how is it configured?
-4. **What `tools/map-generation/verify-maps.mjs` and `gen-minimap.mjs` need for this kind.** For
+4. **What `tools/seed-map-generator/verify-maps.mjs` and `gen-minimap.mjs` need for this kind.** For
    example, the minimap colour of a new material, or footing checks.
 5. **For an interactable only:** how an existing comparable def is wired. Cover
    `src/entities/world/InteractableRegistry.ts` (`InteractableType`, `sprites`), its sheet JSON in
@@ -183,7 +183,7 @@ interactable sheet. Don't hand-paint.
 **Report:** model paths, sheet name, `firstgid`, every object name with its cells, and the preview
 PNG paths.
 
-### Ground material: `tools/generate-ground-tiles/`
+### Ground material: `tools/ground-tile-generator/`
 
 1. Add the terrain to `REPLACEMENTS`, with a muted colour that sits beside the existing ones.
 2. Add four centre-tile texture variants to `VARIANTS`, using the existing ops. An animated one
@@ -191,7 +191,7 @@ PNG paths.
 3. Register its sheet in `src/assets/sprites/tiles/ground/tilesets.json` at the next free 20-gid
    `firstgid`, in the same shape as its neighbours. If it blocks like water, add the matching
    `colliders`.
-4. Run `cd tools/generate-ground-tiles && python3 generate-ground-tiles.py`. Look at the 4×
+4. Run `cd tools/ground-tile-generator && python3 generate-ground-tiles.py`. Look at the 4×
    upscaled `16x16-<name>.png` and its variant strip.
 5. **Decals are not ground materials.** They're 1×1 objects; see the table in Step 0.
 
@@ -260,7 +260,7 @@ Pick the path by kind:
 **Verify.** All three commands must pass:
 
 ```bash
-cd tools/map-generation && node generate-maps.mjs && node verify-maps.mjs && node gen-minimap.mjs
+cd tools/seed-map-generator && node generate-maps.mjs && node verify-maps.mjs && node gen-minimap.mjs
 cd ../.. && npm run build
 ```
 

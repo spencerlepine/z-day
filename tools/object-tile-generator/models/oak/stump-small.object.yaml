@@ -1,0 +1,13 @@
+# Small oak stump: the prunus stump (models/prunus/stump-small) in oak's grey-brown bark, a touch
+# wider and squatter (oak trunks are stout). Same 1x1 cell, foot and box as every bush/stump.
+name: oak-stump-small
+description: A small sawn-off oak stump, grey-brown bark and a pale ringed top.
+cells: [1, 1]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  bark: {ramp: oak_bark, bands: [-0.55, -0.05, 0.55]}
+instances:
+  - include: ../prunus/stump-small.object.yaml
+    foot: [8, 14]
+    seed: 11
+    stretch: [1.08, 1.0, 0.92]

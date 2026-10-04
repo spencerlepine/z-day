@@ -1,0 +1,12 @@
+# Oak mixed cluster, medium: four oaks of mixed sizes on a 2x2 footprint: a full-grown one behind with young ones round it.
+# Built from trees of the family's clusters (`include` + `instance`); see the README's "Standard sizes".
+name: oak-tree-cluster-medium-variation-4
+description: "Four oaks of mixed sizes on a 2x2 footprint: a full-grown one behind with young ones round it. One collider around all the feet."
+cells: [2, 4]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
+instances:
+  - {include: cluster-medium-variation-1.object.yaml, instance: 0, foot: [8, 44], seed: 386, stretch: [1.0, 1.0, 0.96]}
+  - {include: cluster-small-variation-3.object.yaml, instance: 1, foot: [24, 45], seed: 387, stretch: [0.88, 0.88, 1.2]}
+  - {include: cluster-small-variation-2.object.yaml, instance: 2, foot: [9, 60], seed: 388, stretch: [0.81, 0.81, 1.05]}
+  - {include: cluster-small-variation-1.object.yaml, instance: 3, foot: [24, 61], seed: 389, stretch: [0.96, 0.96, 0.9]}

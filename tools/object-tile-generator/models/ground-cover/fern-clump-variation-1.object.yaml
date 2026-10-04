@@ -1,0 +1,44 @@
+# Fern clump, 1x1 forest-floor filler: a rosette of arching fronds, each two flat serrated
+# ellipsoids (rising inner half, drooping outer half), ragged edges from high-frequency noise.
+# Back fronds and front fronds in separate groups so the outline draws the overlap.
+# Walk-through: no collider; the cell sorts at the foot.
+name: fern-clump-variation-1
+description: A low clump of arching dark fern fronds. Non-blocking forest floor filler.
+cells: [1, 1]
+foot: [8, 14]
+box: null
+shadow: {rx: 6.5, ry: 2.0, dy: -0.5}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  frond: {ramp: fern_frond, bands: [-0.5, -0.12, 0.3]}
+
+groups:
+  core: {k: 0.03}
+  f0: {k: 0.03, join: 0.0}
+  f1: {k: 0.03, join: 0.0}
+  f2: {k: 0.03, join: 0.0}
+  f3: {k: 0.03, join: 0.0}
+  f4: {k: 0.03, join: 0.0}
+  f5: {k: 0.03, join: 0.0}
+  f6: {k: 0.03, join: 0.0}
+
+parts:
+  # dark heart of the rosette
+  - {group: core, mat: frond, ellipsoid: {c: [0, 0.06, 0.08], r: [0.09, 0.07, 0.09]}}
+  # each frond: a flat serrated blade rising out of the heart, then a tapered cone drooping to a point
+  - {group: f0, mat: frond, ellipsoid: {c: [-0.021, 0.178, 0.240], r: [0.160, 0.065, 0.03]}, rot: [45, 100, 0], noise: {amp: 0.018, freq: 24}}
+  - {group: f0, mat: frond, cone: {a: [-0.038, 0.277, 0.425], b: [-0.076, 0.493, 0.200], r1: 0.06, r2: 0.02}, noise: {amp: 0.015, freq: 24}}
+  - {group: f1, mat: frond, ellipsoid: {c: [-0.096, 0.115, 0.221], r: [0.147, 0.065, 0.03]}, rot: [45, 150, 0], noise: {amp: 0.018, freq: 24}}
+  - {group: f1, mat: frond, cone: {a: [-0.175, 0.161, 0.391], b: [-0.351, 0.262, 0.184], r1: 0.06, r2: 0.02}, noise: {amp: 0.015, freq: 24}}
+  - {group: f2, mat: frond, ellipsoid: {c: [0.093, 0.125, 0.228], r: [0.152, 0.065, 0.03]}, rot: [45, 35, 0], noise: {amp: 0.018, freq: 24}}
+  - {group: f2, mat: frond, cone: {a: [0.171, 0.180, 0.404], b: [0.342, 0.300, 0.190], r1: 0.06, r2: 0.02}, noise: {amp: 0.015, freq: 24}}
+  - {group: f3, mat: frond, ellipsoid: {c: [-0.102, 0.033, 0.211], r: [0.141, 0.065, 0.03]}, rot: [45, 195, 0], noise: {amp: 0.018, freq: 24}}
+  - {group: f3, mat: frond, cone: {a: [-0.187, 0.010, 0.374], b: [-0.374, -0.040, 0.176], r1: 0.06, r2: 0.02}, noise: {amp: 0.015, freq: 24}}
+  - {group: f4, mat: frond, ellipsoid: {c: [0.102, 0.033, 0.211], r: [0.141, 0.065, 0.03]}, rot: [45, -15, 0], noise: {amp: 0.018, freq: 24}}
+  - {group: f4, mat: frond, cone: {a: [0.187, 0.010, 0.374], b: [0.374, -0.040, 0.176], r1: 0.06, r2: 0.02}, noise: {amp: 0.015, freq: 24}}
+  - {group: f5, mat: frond, ellipsoid: {c: [-0.056, -0.021, 0.197], r: [0.131, 0.065, 0.03]}, rot: [45, 235, 0], noise: {amp: 0.018, freq: 24}}
+  - {group: f5, mat: frond, cone: {a: [-0.103, -0.088, 0.349], b: [-0.207, -0.236, 0.164], r1: 0.06, r2: 0.02}, noise: {amp: 0.015, freq: 24}}
+  - {group: f6, mat: frond, ellipsoid: {c: [0.048, -0.023, 0.192], r: [0.128, 0.065, 0.03]}, rot: [45, 300, 0], noise: {amp: 0.018, freq: 24}}
+  - {group: f6, mat: frond, cone: {a: [0.088, -0.092, 0.340], b: [0.176, -0.245, 0.160], r1: 0.06, r2: 0.02}, noise: {amp: 0.015, freq: 24}}

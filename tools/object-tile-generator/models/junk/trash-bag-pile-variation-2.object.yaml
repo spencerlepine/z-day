@@ -1,0 +1,12 @@
+# Variation of trash-bag-pile-variation-1: mirrored, reseeded wrinkles, one olive-drab bag.
+name: trash-bag-pile-variation-2
+description: A heap of three garbage bags, two worn dark-grey and one faded olive.
+cells: [1, 1]
+render: {depth_jump: 0.1}
+materials:
+  bag_b: {ramp: trash-bag-pile-olive, bands: [-0.25, 0.3, 0.86]}
+instances:
+- include: trash-bag-pile-variation-1.object.yaml
+  foot: [8, 13]
+  mirror: true
+  seed: 2

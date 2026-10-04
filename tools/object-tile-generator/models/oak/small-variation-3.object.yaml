@@ -1,0 +1,35 @@
+# Young oak, umbrella: flat wide crown in two halves, the fork bare beneath.
+name: oak-tree-small-variation-3
+description: "A young oak with an open, flat-topped crown held up on a bare two-way fork."
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 7, ry: 2.5}
+seed: 7
+render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
+
+materials:
+  bark: {ramp: oak_bark}
+  leaf: {ramp: oak_leaf, bands: [-0.1, 0.25, 0.58, 0.86]}
+
+groups:
+  trunk: {k: 0.04}
+  crown: {k: 0.03, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [-0.03, 0, 0.55], r1: 0.1, r2: 0.08}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.16, 0.13, 0.07]}}
+  - {name: limb-w, group: trunk, mat: bark, cone: {a: [-0.03, -0.02, 0.5], b: [-0.22, -0.06, 0.92], r1: 0.065, r2: 0.05}}
+  - {name: limb-e, group: trunk, mat: bark, cone: {a: [-0.03, -0.02, 0.52], b: [0.2, -0.06, 0.9], r1: 0.065, r2: 0.05}}
+  - {name: lobe-w, group: crown, mat: leaf, ellipsoid: {c: [-0.23, 0.02, 1.12], r: [0.2, 0.2, 0.13]}, noise: {amp: 0.025, freq: 8}}
+  - scatter: {seed: 1, count: 8, within: {c: [-0.23, 0.02, 1.12], r: [0.165, 0.165, 0.095]}, shell: 0.8, size: [0.07, 0.1], zmin: -0.1}
+    group: crown
+    mat: leaf
+  - {name: lobe-e, group: crown, mat: leaf, ellipsoid: {c: [0.2, 0.0, 1.06], r: [0.2, 0.2, 0.13]}, noise: {amp: 0.025, freq: 8}}
+  - scatter: {seed: 2, count: 8, within: {c: [0.2, 0.0, 1.06], r: [0.165, 0.165, 0.095]}, shell: 0.8, size: [0.07, 0.1], zmin: -0.1}
+    group: crown
+    mat: leaf
+  - {name: lobe-n, group: crown, mat: leaf, ellipsoid: {c: [0.0, 0.14, 1.2], r: [0.18, 0.14, 0.12]}, noise: {amp: 0.025, freq: 8}}
+  - scatter: {seed: 3, count: 5, within: {c: [0.0, 0.14, 1.2], r: [0.145, 0.105, 0.085]}, shell: 0.8, size: [0.07, 0.1], zmin: 0.0}
+    group: crown
+    mat: leaf

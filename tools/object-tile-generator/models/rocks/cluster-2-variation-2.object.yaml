@@ -1,0 +1,67 @@
+name: rock-cluster-2-variation-2
+description: Two dark rocks side by side, west one larger.
+cells: [1, 1]
+collider: bbox
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone_dark}
+  moss: {color: moss}
+instances:
+- foot: [5, 12]
+  box: [6, 3]
+  shadow: {rx: 3.5, ry: 1.5}
+  seed: 3
+  parts:
+  - group: rock
+    mat: rock
+    box:
+      c: [0, 0.0, 0.09179999999999999]
+      half: [0.17, 0.1105, 0.09179999999999999]
+      radius: 0.022
+    rot: [0, -15, 0]
+    noise: {amp: 0.012, freq: 6, seed: 91}
+  - group: rock
+    mat: rock
+    box:
+      c: [-0.034, 0.0255, 0.1632]
+      half: [0.102, 0.0765, 0.0425]
+      radius: 0.022
+    rot: [5, 9.0, 6]
+  - group: rock
+    mat: rock
+    box:
+      c: [0.1105, -0.034, 0.06119999999999999]
+      half: [0.068, 0.059500000000000004, 0.06119999999999999]
+      radius: 0.022
+    rot: [-4, 5, 0]
+  groups:
+    rock: {k: 0.02}
+- foot: [11, 11]
+  box: [5, 3]
+  shadow: {rx: 3.0, ry: 1.5}
+  seed: 4
+  parts:
+  - group: rock
+    mat: rock
+    box:
+      c: [0, 0.0, 0.058499999999999996]
+      half: [0.13, 0.0845, 0.058499999999999996]
+      radius: 0.022
+    rot: [0, 30, 0]
+    noise: {amp: 0.012, freq: 6, seed: 58}
+  - group: rock
+    mat: rock
+    box:
+      c: [0.026000000000000002, 0.0195, 0.10400000000000001]
+      half: [0.078, 0.058499999999999996, 0.0325]
+      radius: 0.022
+    rot: [-5, -18.0, -6]
+  - group: rock
+    mat: rock
+    box:
+      c: [-0.0845, -0.026000000000000002, 0.039]
+      half: [0.052000000000000005, 0.045500000000000006, 0.039]
+      radius: 0.022
+    rot: [-4, -40, 0]
+  groups:
+    rock: {k: 0.02}

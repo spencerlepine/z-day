@@ -1,0 +1,13 @@
+{
+  "name": "z-day-gemini-image-creation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node gemini-image.mjs"
+  },
+  "dependencies": {
+    "puppeteer": "^25.3.0",
+    "sharp": "^0.35.3"
+  }
+}

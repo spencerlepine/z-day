@@ -1,0 +1,50 @@
+# Small prunus, variation 3: a young tree whose slender trunk leans west, carrying a tall round
+# crown with a lower side lobe to the east (variation 2 is upright with one compact ball).
+name: prunus-tree-small-variation-3
+description: A small prunus with a leaning trunk and a tall, lopsided round crown.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 6.5, ry: 2.5}
+seed: 3
+render: {depth_jump: 0.24, ao: {strength: 1.2, threshold: 0.3}}
+
+materials:
+  bark: {ramp: prunus_bark}
+  leaf: {ramp: prunus_leaf, bands: [-0.1, 0.25, 0.58, 0.86]}
+
+groups:
+  trunk: {k: 0.04}
+  crown: {k: 0.07, join: 0.0}
+  lobe: {k: 0.06, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0.02, 0, 0], b: [-0.07, 0, 0.85], r1: 0.09, r2: 0.07}}
+  - {name: limb, group: trunk, mat: bark, cone: {a: [-0.03, 0, 0.5], b: [0.15, -0.02, 0.8], r1: 0.055, r2: 0.05}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0.02, 0, 0.03], r: [0.14, 0.12, 0.06]}}
+  - name: core
+    group: crown
+    mat: leaf
+    ellipsoid: {c: [-0.07, 0, 1.2], r: [0.27, 0.26, 0.32]}
+    noise: {amp: 0.03, freq: 8}
+  - name: lobe
+    group: lobe
+    mat: leaf
+    ellipsoid: {c: [0.17, -0.1, 0.88], r: [0.17, 0.18, 0.15]}
+    noise: {amp: 0.025, freq: 9}
+  - scatter:
+      seed: 11
+      count: 18
+      within: {c: [-0.07, 0, 1.2], r: [0.29, 0.28, 0.32]}
+      shell: 0.72
+      size: [0.1, 0.14]
+    group: crown
+    mat: leaf
+  - scatter:
+      seed: 12
+      count: 7
+      within: {c: [0.17, -0.1, 0.88], r: [0.18, 0.19, 0.16]}
+      shell: 0.7
+      size: [0.08, 0.11]
+    group: lobe
+    mat: leaf

@@ -5,7 +5,7 @@ explosions, gas, steam, fog and weapon-trail particles. Real-time particle syste
 CPU, so each effect is modelled once as simple 3D shapes (puffs, flames, debris) whose
 positions, sizes and colours change over time. That model is rendered through the same
 SDF ray-march, cel-shading and pixelising pipeline as the characters
-(forked from [`tools/sprite-generator/`](../sprite-generator/README.md)), and the sheet costs the
+(forked from [`tools/character-sprite-generator/`](../character-sprite-generator/README.md)), and the sheet costs the
 game no more than any other animated sprite.
 
 ```
@@ -162,7 +162,7 @@ floating particle. In screen pixels a point lands at
 | `output` | `dir` (`output/{name}`), `sheet_name` (`{w}x{h}-{name}-sheet`), `atlas_name` (`{name}`) |
 | `preview` | `trail:` options for the trail preview, below |
 | `materials`, `groups`, `emitters` | below |
-| `bones`, `parts`, `stylize` | optional static shapes (the char heap, the fuel slick), exactly as in [sprite-generator](../sprite-generator/README.md#bones). `bones` defaults to a single `root`; a part's `bone` defaults to `root` and its `group` to the first group |
+| `bones`, `parts`, `stylize` | optional static shapes (the char heap, the fuel slick), exactly as in [character-sprite-generator](../character-sprite-generator/README.md#bones). `bones` defaults to a single `root`; a part's `bone` defaults to `root` and its `group` to the first group |
 
 ### `animation`
 
@@ -174,7 +174,7 @@ animation:
   variants: 3       # optional: N seeded rows named <effect>_<v>_<i> (trail particles).
                     # Without it: one row named <effect>_<i>.
   vars: {}          # optional per-frame values for bone channels
-  channels: {}      # optional bone channels (bone.pitch / tx / scale / ...), as sprite-generator
+  channels: {}      # optional bone channels (bone.pitch / tx / scale / ...), as character-sprite-generator
 ```
 
 ### Materials
@@ -252,7 +252,7 @@ emitters:
 
 `sin cos tan abs min max sqrt exp pi tau radians degrees`, `clamp(x, a=0, b=1)`, `smooth(x)`
 (smoothstep), `lerp(a, b, t)`, `seq(f, [...])`, `keys(x, [[t, v], ...])`, `tri(x)`,
-`between(x, a, b)` and `a if cond else b`, as in sprite-generator.
+`between(x, a, b)` and `a if cond else b`, as in character-sprite-generator.
 
 ### Render settings
 
@@ -370,12 +370,14 @@ All have no outline (see [style rules](#style-rules)) and `scale` 16 px/m.
 | 10 | `rocket-smoke` | 8×8 | 6 | 12 | no | 3 | 4, 4 | 3 | hot core on frame 0 only, greys, breaks up |
 | 11 | `flame-particle` | 12×12 | 7 | 14 | no | 3 | 6, 6 | 4 | flash → fire_hot → fire → ember → soot wisp |
 | 12 | `extinguisher-puff` | 12×12 | 7 | 12 | no | 3 | 6, 6 | 4 | dense 90 % → billowing 60 % → disperses |
+| 13 | `flare-trail` | 8×8 | 7 | 12 | no | 3 | 4, 4 | 3 | red spark `flare_hot` → `flare` → `ember`, thin pinkish `flare_smoke` wisp breaks up |
+| 14 | `flare-burn` | 12×16 | 8 | 10 | yes | - | 5, 13 | 3 | road-flare stick on the ground, red flame + sputter sparks at its east end, pinkish wisps |
 
 (alpha levels = distinct translucent alphas in the sheet; 0 = fully opaque.)
 
 ---
 
-## Changes from sprite-generator
+## Changes from character-sprite-generator
 
 The fork keeps the SDF shapes, the ray marcher, the cel bands, the pixeliser and the
 expression language. It changes:
@@ -403,7 +405,7 @@ expression language. It changes:
 - **Culling**: particles whose projected bounds can't reach the frame are skipped. This is a
   pure speed-up with the same pixels.
 - **File names**: `<W>x<H>-<effect>-sheet.png` with the real cell size; the atlas is `<effect>.json`.
-- **Palette**: `palettes/apocalypse.yaml` is a verbatim copy of sprite-generator's (re-copy to
+- **Palette**: `palettes/apocalypse.yaml` is a verbatim copy of character-sprite-generator's (re-copy to
   sync, never edit). Effect ramps live in `palettes/vfx.yaml`, which `extends` it.
 - **Previews**: on the game's ground tiles at 1× and 3×, plus trail and tiling previews.
 

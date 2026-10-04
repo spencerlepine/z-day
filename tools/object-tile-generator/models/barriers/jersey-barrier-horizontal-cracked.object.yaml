@@ -1,0 +1,12 @@
+# Cracked jersey barrier lying east-west: jersey-barrier-horizontal with its `crack` and `chip`
+# regions painted dark (two cracks down the face, a broken-off top corner at the east end).
+name: jersey-barrier-horizontal-cracked
+description: A cracked, chipped grey concrete jersey barrier lying east-west.
+cells: [2, 1]
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  crack: {ramp: jersey_barrier_grime, bands: [5, 6, 7], priority: 2}
+  chip: {ramp: jersey_barrier_grime, priority: 2}
+instances:
+  - include: jersey-barrier-horizontal.object.yaml
+    foot: [16, 14]

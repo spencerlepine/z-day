@@ -4,7 +4,7 @@ Turns small 3D models written as text (`models/**/*.object.yaml`) into the pixel
 sheets** the game loads from `src/assets/sprites/tiles/objects/static/`: a PNG of 16×16 cells plus
 the JSON that gives every cell a gid, a collider and its depth line.
 
-A fork of `tools/sprite-generator` (same signed-distance shapes, 35° camera, light, cel shading and
+A fork of `tools/character-sprite-generator` (same signed-distance shapes, 35° camera, light, cel shading and
 outline), minus bones and animation, plus what static objects need:
 
 - **procedural generators**: `scatter` (leaf clumps), `branches` (recursive limbs), `tiers`
@@ -60,6 +60,12 @@ centred on foot x with its bottom edge on foot y.
 | small cluster | 2×3 | 4 feet | `collider: bbox` | footprint = bottom 2 rows; top row is crown |
 | medium cluster | 2×4 | 4 feet | `collider: bbox` | footprint = bottom 2 rows |
 | large cluster | 2×5 | 4 feet | `collider: bbox` | footprint = bottom 2 rows |
+| small trio | 2×3 | 3 feet | `collider: bbox` | a cluster with one front slot open; same box as a cluster |
+| medium trio | 2×4 | 3 feet | `collider: bbox` | |
+| large trio | 2×5 | 3 feet | `collider: bbox` | |
+| small pair | 2×2 | 2 feet, y ≈ 29 | `collider: bbox` | footprint = bottom row; top row is crown |
+| medium pair | 2×3 | 2 feet, y ≈ 45 | `collider: bbox` | |
+| large pair | 2×4 | 2 feet, y ≈ 61 | `collider: bbox` | tall medium trees, as a large cluster's |
 
 ### Clusters (how a forest gets dense)
 
@@ -68,6 +74,24 @@ the bulk of a forest is **2×2-footprint clusters of four trees**. Two trees sta
 footprint row (feet around y = h·16 − 20) and two in the front (feet around y = h·16 − 4), x
 jittered around 8 and 24, with sizes and seeds varied so no two look alike. No dead trees in
 clusters.
+
+So forests don't tile in a visible grid, there are smaller groupings too, on the same rules:
+
+- **Trios** (`<family>-tree-trio-<size>-variation-N`): a cluster's cells with one front slot left
+  open. Their `bbox` collider is a cluster's (the three feet still span both columns and both
+  rows), so the map generator treats them as clusters (`ObjectRole.CLUSTER`) and they seal like one.
+- **Pairs** (`<family>-tree-pair-<size>-variation-N`): two trees side by side on one footprint row,
+  one cell shorter than the size's cluster. The generator places them where single trees go.
+- **Mixed clusters** (`cluster-<size>-variation-4`): four trees of different sizes, e.g. one
+  towering over young ones; trios mix sizes too. Every tree still stands in its size class's cells.
+
+Every collider is the `bbox` round its trunks, so nobody slips between trees of one object. The
+border lattice (`tools/seed-map-generator`, "Forest borders") seals a column only with clusters whose
+box is ≤ 5 px in from each side for its tight columns (≤ 6 px for the wide ones): outermost feet at
+x 8 and 24. A tree there needs `stretch` ≤ 0.95 across to keep its crown 1 px off the image edge.
+Fir and hemlock groupings take the single trees (`include`); oak and prunus take trees out of their
+clusters (`include` + `instance`), whose broad crowns read as a stand where the singles' long bare
+trunks read as lollipops.
 
 Clusters must **tile**: placed side by side, or one band directly south of another (the southern
 band's crown row covers the ground in front of the northern band's trunks), they should read as
@@ -96,7 +120,7 @@ crown of several big masses with gaps and visible limbs. Draw each class from it
 5. Add it to its `sheets/*.sheet.yaml` (append only: see [gids](#sheets-and-gids)) and run
    `python3 -m objgen sheet sheets/<name>.sheet.yaml`, then look at `output/sheets/<name>.png`.
 6. `python3 -m objgen forest sheets/<name>.sheet.yaml` and look at `output/forest/forest.png`:
-   clusters must tile without holes, and the red marker figures just north of a collider must be
+   clusters (and trios, which it bands with them) must tile without holes, and the red marker figures just north of a collider must be
    hidden by the crown, the ones just south drawn in front.
 
 ### Art style
@@ -143,7 +167,7 @@ foot on the ground; nothing renders below `z = 0`.
 | `render` | renderer overrides, below |
 | `materials` | `name: {ramp: <palette ramp>, bands: [...]}` or `{color: <single>}`; `priority` wins tiny details their pixel |
 | *single instance* | `foot`, `box`, `shadow`, `seed`, `groups`, `parts` at top level |
-| `instances` | or a list of instances, each with the keys above, or `include: <other.object.yaml>` + overrides |
+| `instances` | or a list of instances, each with the keys above, or `include: <other.object.yaml>` (+ `instance: n` to take one of its instances) + overrides |
 
 ### Instances
 
@@ -154,6 +178,9 @@ instances:
     seed: 5             # reseeds every generator: same tree type, different clumps
     scale: 0.95         # uniform size; stretch: [sx, sy, sz] for proportions
     mirror: true        # flip east-west
+  - include: ../oak/cluster-medium-variation-1.object.yaml
+    instance: 2         # a file with instances: take that one (0-based), e.g. one tree of a cluster
+    foot: [9, 44]
 ```
 
 - `box: [w, h]` the collider, px; `box: null` for none.
@@ -263,13 +290,18 @@ reorder or remove entries once maps place them: that changes gids. Allocated gid
 | `boulders` | 5901 | not `rocks`: the ground tileset of that name exists |
 | `logs` | 6201 | |
 | `ground-cover` | 6501 | walk-through (no collider); the generator puts it on `ground-decor` |
+| `ledges` | 8001 | plateau edges and stairs; not built by this tool — `tools/ledge-tile-generator/`, 1024 gids per material |
 | `swamp-trees` | 6801 | swamp dead trees (medium 1x3, large 2x4) |
-| `industrial-props` | 7101 | man-made industrial props (shipping containers 3x2 / 2x3); placed by the map generator's `CONFIG.props` pass |
+| `industrial-props` | 7101 | man-made industrial props (shipping containers 3x2 / 2x3, rusty oil drums 1x1 / 2x2 cluster); placed by the map generator's `CONFIG.props` pass |
 | `street-props` | 7401 | man-made street props (lamp posts, trash cans, wheelie bins, ...); placed by `CONFIG.props` |
+| `junk` | 7701 | man-made junk (tires, tire piles, trash bags, scrap, ...); placed by `CONFIG.props` |
+| `barriers` | 10101 | road barriers (sawhorse barricades, later jersey barriers, sandbags, wire); placed by `CONFIG.props`. After `ledges`' 8001-10048 |
+| `fences` | 10401 | tiling fence runs (picket fence: straights, corners, walkable broken gaps); placed as front yards by `CONFIG.props` (`PropAnchor.YARD`) |
+| `military` | 10701 | military props (sandbag-wall runs, concertina wire, tank wrecks, guard tower, army tents, later crates, signs); placed by `CONFIG.props` |
 
 The game auto-discovers any object sheet JSON in `src/assets/sprites/tiles/objects/static/`, so
 building a sheet is all the game needs to know about it. A map chunk only loads a sheet it lists
-in `tilesets`, and the map generator (`tools/map-generation/generate-maps.mjs`) decides what to place.
+in `tilesets`, and the map generator (`tools/seed-map-generator/generate-maps.mjs`) decides what to place.
 
 ## Repo layout
 

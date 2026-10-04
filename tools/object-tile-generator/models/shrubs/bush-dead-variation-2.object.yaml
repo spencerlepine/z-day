@@ -1,0 +1,10 @@
+# Dead/brown bush, second variation: reseeded leaves, mirrored, a bit lower.
+name: bush-dead-variation-2
+description: A dead bush of bare twigs and a few withered brown leaves.
+cells: [1, 1]
+instances:
+  - include: bush-dead-variation-1.object.yaml
+    foot: [8, 14]
+    seed: 9
+    mirror: true
+    stretch: [0.97, 1.0, 0.9]

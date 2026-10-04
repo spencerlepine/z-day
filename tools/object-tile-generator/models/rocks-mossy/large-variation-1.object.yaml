@@ -1,0 +1,57 @@
+name: rock-mossy-large-variation-1
+description: A large grey boulder of several masses, its top and north side overgrown with olive forest moss.
+cells: [1, 1]
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone}
+  moss: {ramp: mossy_rocks_moss_forest, bands: [-0.05, 0.3, 0.65]}
+foot: [8, 13]
+box: [12, 5]
+shadow: {rx: 6.5, ry: 2.5}
+seed: 4
+# Moss as in medium-variation-1: a wavy line, lower on the north side; bare stone on the south face.
+parts:
+- group: rock
+  mat: rock
+  box:
+    c: [0, 0.04, 0.15]
+    half: [0.3, 0.2, 0.15]
+    radius: 0.03
+  rot: [0, 15, 0]
+  noise: {amp: 0.015, freq: 6, seed: 190}
+  regions:
+  - {where: "z - 0.7*maximum(y, 0) + 0.025*np.sin(x*38) > 0.27", mat: moss}
+- group: rock
+  mat: rock
+  box:
+    c: [-0.08, 0.06, 0.29]
+    half: [0.17, 0.13, 0.07]
+    radius: 0.022
+  rot: [4, -10, 4]
+  regions:
+  - {where: "z - 0.7*maximum(y, 0) + 0.025*np.sin(x*38) > 0.27", mat: moss}
+- group: rock
+  mat: rock
+  box:
+    c: [0.2, -0.06, 0.09]
+    half: [0.13, 0.12, 0.09]
+    radius: 0.022
+  rot: [-4, -12, 0]
+  regions:
+  - {where: "z - 0.7*maximum(y, 0) + 0.025*np.sin(x*38) > 0.2", mat: moss}
+- group: rock
+  mat: rock
+  box:
+    c: [-0.25, -0.04, 0.07]
+    half: [0.1, 0.1, 0.07]
+    radius: 0.022
+  rot: [0, 35, 0]
+  regions:
+  - {where: "z - 0.7*maximum(y, 0) + 0.025*np.sin(x*38) > 0.16", mat: moss}
+# lumpy moss cushions on the crown
+- group: rock
+  mat: moss
+  ellipsoid: {c: [-0.1, 0.07, 0.36], r: [0.14, 0.1, 0.04]}
+  noise: {amp: 0.012, freq: 11, seed: 3}
+groups:
+  rock: {k: 0.02}

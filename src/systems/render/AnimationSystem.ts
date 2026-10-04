@@ -26,11 +26,17 @@ export interface AnimationSet {
   frameHeight: number;
   /** Cached result of `headroom()`; absent until first asked. */
   headroom?: number;
+  /** Playback rate from the atlas `meta.fps`; absent = `FRAME_DURATION` per frame. */
+  fps?: number;
+  /** From `meta.loop`; `false` holds the last frame instead of wrapping. Absent = loops. */
+  loop?: boolean;
+  /** `meta.anchor` normalised to 0..1 of the cell (`x / frameWidth`, `y / frameHeight`). */
+  anchor?: { x: number; y: number };
 }
 
 export class AnimationSystem {
   private sets = new Map<string, AnimationSet>();
-  private states = new Map<string, { animation: string; setName: string; elapsed: number; frameIndex: number }>();
+  private states = new Map<string, { animation: string; setName: string; elapsed: number; frameIndex: number; finished: boolean }>();
 
   /** Loads a spritesheet + JSON atlas pair and registers it under `name`. */
   async load(name: string, jsonPath: string) {
@@ -54,7 +60,14 @@ export class AnimationSystem {
     const frameWidth = firstFrame.frame.w;
     const frameHeight = firstFrame.frame.h;
 
-    this.sets.set(name, { textures: sheet.textures, frameCounts, frameWidth, frameHeight });
+    const set: AnimationSet = { textures: sheet.textures, frameCounts, frameWidth, frameHeight };
+    const meta = data.meta ?? {};
+    if (typeof meta.fps === 'number' && meta.fps > 0) set.fps = meta.fps;
+    if (typeof meta.loop === 'boolean') set.loop = meta.loop;
+    if (meta.anchor && typeof meta.anchor.x === 'number' && typeof meta.anchor.y === 'number') {
+      set.anchor = { x: meta.anchor.x / frameWidth, y: meta.anchor.y / frameHeight };
+    }
+    this.sets.set(name, set);
   }
 
   getSet(name: string): AnimationSet | undefined {
@@ -112,7 +125,7 @@ export class AnimationSystem {
     const current = this.states.get(entityId);
     if (current?.animation === animation) return;
     const resolvedSet = setName ?? animation.split('_')[0];
-    this.states.set(entityId, { animation, setName: resolvedSet, elapsed: 0, frameIndex: 0 });
+    this.states.set(entityId, { animation, setName: resolvedSet, elapsed: 0, frameIndex: 0, finished: false });
   }
 
   /** Test-only: live animation-state count, used by the perf harness to detect leaks. */
@@ -129,9 +142,19 @@ export class AnimationSystem {
   }
 
   /**
+   * True once a non-looping animation has shown its last frame for a full frame duration.
+   * Always false for looping sets and for an entity with no animation.
+   */
+  isFinished(entityId: string): boolean {
+    return this.states.get(entityId)?.finished ?? false;
+  }
+
+  /**
    * Advances an entity's animation by `dt` and returns the texture to display,
    * or null if the entity has no animation or the set/frame is missing.
-   * Animations loop — the frame index wraps back to 0 past the last frame.
+   * Animations loop — the frame index wraps back to 0 past the last frame — unless the set's
+   * `loop` is false, which holds the last frame (see `isFinished`). With no `frameDuration`
+   * the set's `fps` sets the pace, else `FRAME_DURATION`.
    */
   update(entityId: string, dt: number, frameDuration?: number): Texture | null {
     const state = this.states.get(entityId);
@@ -143,11 +166,12 @@ export class AnimationSystem {
     const maxFrames = set.frameCounts[state.animation];
     if (!maxFrames) return null;
 
-    const duration = frameDuration ?? FRAME_DURATION;
+    const duration = frameDuration ?? (set.fps ? 1 / set.fps : FRAME_DURATION);
     state.elapsed += dt;
     if (state.elapsed >= duration) {
       state.elapsed = 0;
-      state.frameIndex = (state.frameIndex + 1) % maxFrames;
+      if (set.loop === false && state.frameIndex === maxFrames - 1) state.finished = true;
+      else state.frameIndex = (state.frameIndex + 1) % maxFrames;
     }
 
     const frameKey = `${state.animation}_${state.frameIndex}`;

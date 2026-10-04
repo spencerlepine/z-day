@@ -1,0 +1,30 @@
+# Large fir: a mature conifer, two tiles wide. Thick red-brown trunk with a root flare, nine
+# stiff regular tiers narrowing to a tall sharp spire.
+name: fir-tree-large-variation-1
+description: A large mature fir, nine regular tiers over a thick trunk, tall spire.
+cells: [2, 4]
+foot: [16, 61]
+box: [8, 5]
+shadow: {rx: 11, ry: 4}
+seed: 2
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+
+materials:
+  bark: {ramp: conifer_bark}
+  leaf: {ramp: fir_leaf, bands: [-0.4, 0.0, 0.36, 0.7]}
+
+groups:
+  trunk: {k: 0.04}
+  crown: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0, 0, 1.6], r1: 0.17, r2: 0.11}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.26, 0.22, 0.09]}}
+  - {name: root-w, group: trunk, mat: bark, cone: {a: [0, 0, 0.1], b: [-0.3, -0.05, 0.0], r1: 0.09, r2: 0.05}}
+  - {name: root-e, group: trunk, mat: bark, cone: {a: [0, 0, 0.1], b: [0.28, -0.1, 0.0], r1: 0.09, r2: 0.05}}
+  - tiers: {count: 9, base_z: 1.0, top_z: 3.65, base_r: 0.8, top_r: 0.16, height: 0.42,
+            flat: 0.45, tip: 0.08, tufts: 12, tuft_size: [0.08, 0.11], droop: 0.06,
+            jitter: 0.04, seed: 2}
+    group: crown
+    mat: leaf
+  - {name: spire, group: crown, mat: leaf, cone: {a: [0, 0, 3.75], b: [0, 0, 4.35], r1: 0.08, r2: 0.02}}

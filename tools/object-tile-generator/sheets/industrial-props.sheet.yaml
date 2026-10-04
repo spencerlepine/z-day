@@ -16,3 +16,9 @@ objects:
   - {model: ../models/containers/vertical-rust.object.yaml}
   - {model: ../models/containers/vertical-olive.object.yaml}
   - {model: ../models/containers/vertical-bluegrey.object.yaml}
+  - {model: ../models/drums/oil-drum-rusty.object.yaml}
+  - {model: ../models/drums/oil-drum-rusty-cluster-3-variation-1.object.yaml}
+  - {model: ../models/pallets/pallet-flat-variation-1.object.yaml}
+  - {model: ../models/pallets/pallet-flat-variation-2.object.yaml}
+  - {model: ../models/pallets/pallet-stack-variation-1.object.yaml}
+  - {model: ../models/pallets/pallet-stack-variation-2.object.yaml}

@@ -1,0 +1,33 @@
+# A low small bush, 1x1: three squat mounds of leaf clumps, wider than tall, no twigs
+# (at 1x they read as stray pixels). Low enough that the player's head shows over it; only the foot collides.
+name: bush-low-small
+description: A low, small bush of clumped muted leaves.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 6.5, ry: 2.2, dy: -0.5}
+seed: 1
+render: {depth_jump: 0.22, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  leaf: {ramp: bush_leaf, bands: [-0.25, 0.12, 0.5, 0.82]}   # shaded underside
+
+groups:
+  back: {k: 0.06}
+  west: {k: 0.06, join: 0.0}
+  east: {k: 0.06, join: 0.0}
+
+# three mounds (a taller one behind, two lower in front) so the bush reads as clumps, not a ball
+parts:
+  - {name: back, group: back, mat: leaf, ellipsoid: {c: [0.02, 0.26, 0.3], r: [0.26, 0.17, 0.24]}, noise: {amp: 0.03, freq: 9}}
+  - scatter: {seed: 3, count: 8, within: {c: [0.02, 0.26, 0.32], r: [0.27, 0.18, 0.25]}, shell: 0.75, size: [0.08, 0.12], zmin: -0.2}
+    group: back
+    mat: leaf
+  - {name: west, group: west, mat: leaf, ellipsoid: {c: [-0.17, 0.08, 0.17], r: [0.18, 0.15, 0.17]}, noise: {amp: 0.025, freq: 10}}
+  - scatter: {seed: 4, count: 6, within: {c: [-0.17, 0.08, 0.18], r: [0.19, 0.16, 0.18]}, shell: 0.75, size: [0.07, 0.1], zmin: -0.2}
+    group: west
+    mat: leaf
+  - {name: east, group: east, mat: leaf, ellipsoid: {c: [0.19, 0.06, 0.15], r: [0.16, 0.14, 0.15]}, noise: {amp: 0.025, freq: 10}}
+  - scatter: {seed: 5, count: 5, within: {c: [0.19, 0.06, 0.16], r: [0.17, 0.15, 0.16]}, shell: 0.75, size: [0.07, 0.1], zmin: -0.2}
+    group: east
+    mat: leaf

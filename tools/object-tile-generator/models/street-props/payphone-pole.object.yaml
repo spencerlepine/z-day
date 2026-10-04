@@ -1,0 +1,52 @@
+# 90s pedestal payphone: a steel post carrying the phone box under a three-sided metal hood with
+# a faded blue PHONE sign on top. The handset hangs off the hook on its cord, facing the camera.
+# Small-tree footprint (1x2, foot [8, 29], box [6, 4]): only the post's foot blocks.
+name: payphone-pole
+description: A 1990s pedestal payphone under a steel hood, faded blue sign on top, its handset dangling off the hook.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 3, dy: -1}
+seed: 7
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  post: {ramp: lamp_post_iron}
+  steel: {ramp: lamp_post_iron}
+  body: {ramp: payphone-steel, bands: [-0.9, -0.75, -0.5]}   # light comes from the north: lift the south face
+  sign: {ramp: payphone-sign, bands: [-0.9, -0.7, -0.3]}
+  letter: {ramp: traffic-cone-band, bands: [-5, -4, 5], priority: 2}
+  dark: {ramp: stone_dark, bands: [0.2, 0.7, 5]}
+  keypad: {ramp: traffic-cone-band, bands: [-5, 5, 6], priority: 2}
+
+groups:
+  post: {k: 0.02}
+  hood: {k: 0.0, join: 0.0}
+  phone: {k: 0.01, join: 0.0}
+  handset: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: base, group: post, mat: post, box: {c: [0, 0, 0.04], half: [0.1, 0.1, 0.04], radius: 0.01}}
+  - {name: post, group: post, mat: post, box: {c: [0, 0.02, 0.5], half: [0.06, 0.06, 0.5], radius: 0.01}}
+  # hood: back panel, two side wings, roof
+  - {name: hood-back, group: hood, mat: steel, box: {c: [0, 0.12, 1.25], half: [0.3, 0.03, 0.4]}}
+  - {name: hood-l, group: hood, mat: steel, box: {c: [-0.28, -0.02, 1.25], half: [0.03, 0.16, 0.4]}}
+  - {name: hood-r, group: hood, mat: steel, box: {c: [0.28, -0.02, 1.25], half: [0.03, 0.16, 0.4]}}
+  - {name: roof, group: hood, mat: steel, box: {c: [0, -0.01, 1.67], half: [0.32, 0.19, 0.03]}}
+  - name: sign
+    group: hood
+    mat: sign
+    box: {c: [0, 0.04, 1.82], half: [0.28, 0.04, 0.12]}
+    regions:
+      - {where: "(y < 0.01) & (abs(z - 1.82) < 0.035) & (abs(x) < 0.2)", mat: letter}
+  # the phone box on the back panel
+  - name: phone
+    group: phone
+    mat: steel
+    box: {c: [0, 0.0, 1.2], half: [0.18, 0.1, 0.27], radius: 0.015}
+    regions:
+      - {where: "(y < -0.08) & (abs(x - 0.07) < 0.06) & (abs(z - 1.13) < 0.1)", mat: keypad}
+      - {where: "(y < -0.08) & (abs(x + 0.09) < 0.06) & (z > 1.18) & (z < 1.4)", mat: dark}
+  # handset off the hook, hanging by its cord below the box
+  - {name: cord, group: handset, mat: dark, cone: {a: [-0.1, -0.11, 1.0], b: [-0.2, -0.17, 0.74], r1: 0.035, r2: 0.035}}
+  - {name: handset, group: handset, mat: dark, cone: {a: [-0.21, -0.18, 0.74], b: [-0.19, -0.18, 0.5], r1: 0.055, r2: 0.055}}

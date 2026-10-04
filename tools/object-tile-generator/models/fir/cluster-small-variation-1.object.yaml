@@ -1,0 +1,11 @@
+# Fir cluster: young firs, back pair taller, wide skirts closing the gaps.
+name: fir-tree-cluster-small-variation-1
+description: Four firs on a 2x2-cell footprint, young firs, back pair taller, wide skirts closing the gaps.
+cells: [2, 3]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: small-variation-1.object.yaml, foot: [10, 28], seed: 11, stretch: [1.15, 1.15, 0.97]}
+  - {include: small-variation-3.object.yaml, foot: [23, 27], seed: 12, stretch: [1.2, 1.2, 0.9], mirror: true}
+  - {include: small-variation-2.object.yaml, foot: [9, 44], seed: 13, stretch: [1.05, 1.05, 1.0]}
+  - {include: small-variation-1.object.yaml, foot: [23, 45], seed: 14, stretch: [1.15, 1.15, 0.9], mirror: true}

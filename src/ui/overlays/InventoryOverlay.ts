@@ -735,7 +735,7 @@ export class InventoryOverlay {
    * isn't free. Unequipping restores both the entry and the cell.
    *
    * **A `null` hole is kept, deliberately** — the gap left by consuming or dropping the last of a
-   * stack stays a visible empty cell. That is the positional-grid rule from CLAUDE.md: nothing
+   * stack stays a visible empty cell. That is the positional-grid rule from AGENTS.md: nothing
    * slides under the cursor while the player is draining a stack. The two cases differ because
    * equipping is a deliberate, occasional act the player is watching, and eating the last bandage
    * is not.

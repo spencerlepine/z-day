@@ -2,25 +2,26 @@
 """
 Ledge + stair autotile generator: the one-level height illusion on the overworld.
 
-    cd tools/ledge-tile-generator && python3 generate-ledge-tiles.py
+    cd tools/ledge-tile-generator && python3 generate-ledge-tiles.py [--ship]
 
-Writes the `ledges` object sheet (`src/assets/sprites/tiles/objects/static/16x16-ledges.png` +
-`ledges.json`) and, into `output/`, a test patch composed FROM the shipped pieces (`patch-1x.png`,
-`patch-3x.png`) and a labelled sheet preview (`sheet-4x.png`). See README.md for the piece set and
-why each piece exists.
+Writes the `ledges` object sheet (`16x16-ledges.png` + `ledges.json`) — to `output/` for looking at,
+or with --ship to `src/assets/sprites/tiles/objects/static/` — and, into `output/`, a test patch built
+from the sheet exactly as the map generator places it (`patch-1x.png`, `patch-3x.png`) and a labelled
+sheet preview with colliders (`sheet-4x.png`). README.md has the why.
 
 Two kinds of piece:
 
-- EDGE pieces (every lip, corner, diagonal, inner corner, face and face end) are not drawn one by
-  one: `outline.py` renders whole plateaus of a random shape family through the profiles below and
-  cuts them into cells, each keyed by the 5x5 mask around it. The map generator computes the same key
-  and finds the piece by it (`keys` on each tile, `emptyKeys` for cells that draw nothing). Their
-  slots are fixed in `pieces.lock.json`, so a gid never moves once a map stores it.
-- HAND pieces (stairs, the joins beside them, the face variants) are drawn here, and sit only on
-  straight runs, where the edge pieces they replace and abut are the plain profiles.
+- EDGE pieces — every lip, rock wall, cliff face and corner — are not drawn one by one.
+  `heightfield.py` models whole plateaus of a random shape family (`outline.py`) as a rocky bank in
+  3D and renders them; `outline.py` cuts the drawings into cells, each keyed by the 5x5 mask around
+  it. The map generator computes the same key and finds the piece by it (`keys` on each tile,
+  `emptyKeys` for cells that draw nothing). Their slots are fixed in `pieces.lock.json`, so a gid
+  never moves once a map stores it.
+- STAIR pieces are drawn here, and sit only on straight runs. A stair replaces its cells' edge
+  pieces outright; its kerbs are the border against the rock either side, so it needs no joins.
 
-A material is a palette: adding grass/rock or sand is a new `MATERIALS` entry (appended, so gids never
-move), not a redraw.
+A material is a palette: adding grass/rock or sand is a new `MATERIALS` entry (appended, so gids
+never move), not a redraw.
 """
 
 import json
@@ -32,6 +33,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import heightfield
 import outline
 
 HERE = Path(__file__).resolve().parent
@@ -46,11 +48,13 @@ FIRSTGID = 8001
 COLUMNS = 8
 # Tiles reserved per material: piece index i of material m is gid FIRSTGID + m * BLOCK + i. Fixed, so
 # a new material appends a block and every gid a map already stores stays put.
-BLOCK = 512
+BLOCK = 1024
 MAX_TILES = 2048
-AUTO_BASE = 64        # edge pieces start at this index in a block; hand pieces live below it
+AUTO_BASE = 64        # edge pieces start at this index in a block; stair pieces live below it
 LOCK = HERE / 'pieces.lock.json'
+KEYS_FILE = f'{SHEET_NAME}.keys.json'   # the edge pieces' keys, for the map generator (not bundled)
 SHAPES = int(os.environ.get('LEDGE_SHAPES', 1500))   # random plateaus the edge pieces are enumerated from
+LEVEL_MAPS = int(os.environ.get('LEDGE_LEVEL_MAPS', 1200))   # and random level maps (stacked plateaus, holes)
 
 OUTLINE = (31, 28, 24)  # the objects palette's warm worn-black
 
@@ -74,279 +78,66 @@ MATERIALS = [
 ]
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Pieces, in sheet order — APPEND ONLY (a piece's index is its gid offset in its material's block).
-# Naming: `lip-*` / `corner-*` / `inner-*` are cells of the plateau TOP; `face-*` the cliff row just
-# south of it; `stair-*` the walkable steps; `*-stair-*` a ledge cell with a stair beside it.
-# `solid`: list of collider boxes [x, y, w, h], True for the whole cell, or False (walkable).
+# Stair pieces, in sheet order — APPEND ONLY (a piece's index is its gid offset in its material's
+# block). All walkable (no collider). A piece is a 16x16 grid of colour keys (None = transparent, so
+# the ground layer beneath shows): 'O' outline, 't0/t1/t2' top dark/base/light, 'p*' the dirt ground,
+# 'e0'..'e4' earth, 's0'..'s3' stone, 'sh' translucent shadow.
 # ─────────────────────────────────────────────────────────────────────────────
-BOX = 6          # lip collider thickness: the rim's width, as thick as the walls' strips
-
-LIP_N = [[0, 0, 16, BOX]]
-LIP_W = [[0, 0, BOX, 16]]
-LIP_E = [[16 - BOX, 0, BOX, 16]]
-FACE = [[0, 0, 16, 15]]   # the cliff down to its base outline; the 1px of shadow below it is ground
-
-# Hand pieces. The plain lips and face are edge pieces (named lip-n / lip-w / lip-e / face-s), which
-# these must match pixel for pixel where they meet; `check_plain` asserts it.
 PIECES = [
-    ('face-s-2', FACE),
-    ('face-s-3', FACE),
-    ('face-s-stair-e', FACE),   # a face cell whose EAST neighbour is a south stair
-    ('face-s-stair-w', FACE),   # ... whose WEST neighbour is
-    ('lip-e-stair-s', LIP_E),   # an east lip directly NORTH of an east stair (the stair is to its south)
-    ('lip-e-stair-n', LIP_E),   # ... directly south of one
-    ('lip-w-stair-s', LIP_W),
-    ('lip-w-stair-n', LIP_W),
-    ('stair-s-w', False),
-    ('stair-s-mid', False),
-    ('stair-s-e', False),
-    ('stair-e-n', False),
-    ('stair-e-mid', False),
-    ('stair-e-s', False),
-    ('stair-w-n', False),
-    ('stair-w-mid', False),
-    ('stair-w-s', False),
-    ('dirt-stair-s-w', False),
-    ('dirt-stair-s-mid', False),
-    ('dirt-stair-s-e', False),
-    ('dirt-stair-e-n', False),
-    ('dirt-stair-e-mid', False),
-    ('dirt-stair-e-s', False),
-    ('dirt-stair-w-n', False),
-    ('dirt-stair-w-mid', False),
-    ('dirt-stair-w-s', False),
-    ('lip-e-dirt-stair-s', LIP_E),   # an east lip tapering out into a dirt stair below it
-    ('lip-e-dirt-stair-n', LIP_E),   # ... tapering back in below one
-    ('lip-w-dirt-stair-s', LIP_W),
-    ('lip-w-dirt-stair-n', LIP_W),
-    ('dirt-stair-s-w-to-dirt', False),
-    ('dirt-stair-s-mid-to-dirt', False),
-    ('dirt-stair-s-e-to-dirt', False),
+    'stair-s-w', 'stair-s-mid', 'stair-s-e',
+    'stair-e-n', 'stair-e-mid', 'stair-e-s',
+    'stair-w-n', 'stair-w-mid', 'stair-w-s',
+    'dirt-stair-s-w', 'dirt-stair-s-mid', 'dirt-stair-s-e',
+    'dirt-stair-e-n', 'dirt-stair-e-mid', 'dirt-stair-e-s',
+    'dirt-stair-w-n', 'dirt-stair-w-mid', 'dirt-stair-w-s',
+    'dirt-stair-s-w-to-dirt', 'dirt-stair-s-mid-to-dirt', 'dirt-stair-s-e-to-dirt',
+    # Multi-level: a south stair's lower rows on a stacked cliff, and stairs up to a hole's dirt floor.
+    'stair-s-w-cont', 'stair-s-mid-cont', 'stair-s-e-cont',
+    'dirt-stair-s-w-cont', 'dirt-stair-s-mid-cont', 'dirt-stair-s-e-cont',
+    'stair-s-w-to-floor', 'stair-s-mid-to-floor', 'stair-s-e-to-floor',
+    'dirt-stair-s-w-to-floor', 'dirt-stair-s-mid-to-floor', 'dirt-stair-s-e-to-floor',
 ]
 assert len(PIECES) <= AUTO_BASE
 
 DESCRIPTIONS = {
-    'lip-n': 'Plateau top, north edge: a thin rim (the cliff seen from behind). Blocks a 5px strip on the outside edge.',
-    'lip-w': 'Plateau top, west edge: thin rim, 5px strip collider.',
-    'lip-e': 'Plateau top, east edge: thin rim, 5px strip collider.',
-    'face-s': 'Cliff face, the row directly south of the plateau top: grass overhang, dirt and stones, full-cell collider.',
-    'face-s-2': 'Cliff face, stone variant 2 — same edges as face-s, interchangeable.',
-    'face-s-3': 'Cliff face, stone variant 3.',
-    'face-s-stair-e': 'Cliff face ending against a south stair on its east.',
-    'face-s-stair-w': 'Cliff face ending against a south stair on its west.',
-    'lip-e-stair-s': 'East lip ending against an east stair below it.',
-    'lip-e-stair-n': 'East lip starting again below an east stair.',
-    'lip-w-stair-s': 'West lip ending against a west stair below it.',
-    'lip-w-stair-n': 'West lip starting again below a west stair.',
-    'stair-s-w': 'South stair (descends toward the camera, cut into the face row), west column. Walkable.',
-    'stair-s-mid': 'South stair, a middle column for stairs wider than two. Walkable.',
-    'stair-s-e': 'South stair, east column. Walkable.',
-    'stair-e-n': 'East stair (descends east, in the east lip column), north row. Walkable.',
-    'stair-e-mid': 'East stair, a middle row. Walkable.',
-    'stair-e-s': 'East stair, south row. Walkable.',
-    'stair-w-n': 'West stair (descends west, in the west lip column), north row. Walkable.',
-    'stair-w-mid': 'West stair, a middle row. Walkable.',
-    'stair-w-s': 'West stair, south row. Walkable.',
-    'dirt-stair-s-w': 'Dirt stair: the south stair\'s shape in rough chunks of earth, for the woods and fields, leading up to grass: a ragged fringe of the top\'s grass hangs over its first step, which is what tells it from the face beside it. West column. Walkable; same joins as a stair.',
+    'stair-s-w': 'Stone south stair (descends toward the camera, in the cliff-face row), west column, with its kerb. Walkable.',
+    'stair-s-mid': 'Stone south stair, a middle column for stairs wider than two. Walkable.',
+    'stair-s-e': 'Stone south stair, east column. Walkable.',
+    'stair-e-n': 'Stone east stair (descends east, in the east wall column), north row: kerb, then the stepped cut. Walkable.',
+    'stair-e-mid': 'Stone east stair, a middle row. Walkable.',
+    'stair-e-s': 'Stone east stair, south row: its kerb. Walkable.',
+    'stair-w-n': 'Stone west stair, north row. Walkable.',
+    'stair-w-mid': 'Stone west stair, a middle row. Walkable.',
+    'stair-w-s': 'Stone west stair, south row. Walkable.',
+    'dirt-stair-s-w': "Dirt south stair (rough clods of earth, for the woods and fields) leading up to grass: a ragged fringe of the top's grass hangs over its first step. West column. Walkable.",
     'dirt-stair-s-mid': 'Dirt south stair, a middle column. Walkable.',
     'dirt-stair-s-e': 'Dirt south stair, east column. Walkable.',
-    'dirt-stair-e-n': 'Dirt east stair, north row. Walkable.',
+    'dirt-stair-e-n': 'Dirt east stair, north row: a rough kerb on a rounded end. Walkable.',
     'dirt-stair-e-mid': 'Dirt east stair, a middle row. Walkable.',
     'dirt-stair-e-s': 'Dirt east stair, south row. Walkable.',
     'dirt-stair-w-n': 'Dirt west stair, north row. Walkable.',
     'dirt-stair-w-mid': 'Dirt west stair, a middle row. Walkable.',
     'dirt-stair-w-s': 'Dirt west stair, south row. Walkable.',
-    'lip-e-dirt-stair-s': 'East lip whose rim tapers out into a dirt stair below it (a dirt stair has no hard end).',
-    'lip-e-dirt-stair-n': 'East lip whose rim tapers back in below a dirt stair.',
-    'lip-w-dirt-stair-s': 'West lip whose rim tapers out into a dirt stair below it.',
-    'lip-w-dirt-stair-n': 'West lip whose rim tapers back in below a dirt stair.',
-    'dirt-stair-s-w-to-dirt': 'Dirt south stair leading up to a DIRT top (a trail): the dirt ground crumbles over its first step instead of grass. West column.',
+    'dirt-stair-s-w-to-dirt': 'Dirt south stair leading up to a DIRT top (a trail): the dirt ground crumbles over its first step, and its outer columns fray back to grass where the trail\'s own edge tiles end. West column.',
     'dirt-stair-s-mid-to-dirt': 'Dirt south stair leading up to dirt, a middle column.',
     'dirt-stair-s-e-to-dirt': 'Dirt south stair leading up to dirt, east column.',
+    'stair-s-w-cont': 'Stone south stair, a LOWER row: steps and kerb, no grass top — under a stair-s-w where it climbs a stacked (multi-level) cliff, one per extra level. West column.',
+    'stair-s-mid-cont': 'Stone south stair, a lower row, a middle column.',
+    'stair-s-e-cont': 'Stone south stair, a lower row, east column.',
+    'dirt-stair-s-w-cont': 'Dirt south stair, a lower row on a stacked cliff. West column.',
+    'dirt-stair-s-mid-cont': 'Dirt south stair, a lower row, a middle column.',
+    'dirt-stair-s-e-cont': 'Dirt south stair, a lower row, east column.',
+    'stair-s-w-to-floor': "Stone south stair leading up to a HOLE's dirt floor (a pit inside a hole): its top in the dirt ground's colours. West column.",
+    'stair-s-mid-to-floor': "Stone south stair up to a hole's dirt floor, a middle column.",
+    'stair-s-e-to-floor': "Stone south stair up to a hole's dirt floor, east column.",
+    'dirt-stair-s-w-to-floor': "Dirt south stair up to a hole's dirt floor. West column.",
+    'dirt-stair-s-mid-to-floor': "Dirt south stair up to a hole's dirt floor, a middle column.",
+    'dirt-stair-s-e-to-floor': "Dirt south stair up to a hole's dirt floor, east column.",
 }
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Drawing primitives. A piece is a 16x16 grid of colour keys (None = transparent, so the ground layer
-# beneath shows): 'O' outline, 't0/t1/t2' top dark/base/light, 'e0'..'e4' earth, 's0'..'s3' stone.
-# ─────────────────────────────────────────────────────────────────────────────
-
 def blank():
     return [[None] * T for _ in range(T)]
-
-
-def put(grid, fn):
-    for v in range(T):
-        for u in range(T):
-            k = fn(u, v)
-            if k is not False:
-                grid[v][u] = k
-    return grid
-
-
-# ── The rim ───────────────────────────────────────────────────────────────────
-# Every N/E/W edge is one cross-section, by distance `d` in px in from the plateau's outer edge:
-#   0 outline (against the low ground)   1-3 the earth sliver (the cliff, seen from above)
-#   4 outline (the top's edge)           5 grass highlight            6+ the top (transparent)
-# A tuft moves the top's edge one px outward: grass hangs over the sliver.
-RIM_PROFILE = ['O', 'e3', 'e3', 'e2', 'O', 't2']
-RIM = len(RIM_PROFILE)
-
-# Where tufts hang, by the coordinate along the edge. Periodic in 16 with the ends clear, so runs of
-# any length repeat seamlessly and no tuft is cut by a corner.
-TUFTS = [0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0]
-
-
-def rim(d, along=None):
-    """The rim's colour at distance `d` (px, from pixel centre) inside the plateau's outer edge."""
-    if d < 0 or d >= RIM:
-        return None
-    i = int(d)
-    if along is not None and TUFTS[along % T]:
-        return {3: 'O', 4: 't2'}.get(i, RIM_PROFILE[i])
-    return RIM_PROFILE[i]
-
-
-def lip(side):
-    """A straight lip on `side` ('n', 'w', 'e')."""
-    def fn(u, v):
-        if side == 'n':
-            return rim(v + 0.5, u)
-        if side == 'w':
-            return rim(u + 0.5, v)
-        return rim(T - u - 0.5, v)
-    return put(blank(), fn)
-
-
-# ── The face ──────────────────────────────────────────────────────────────────
-# Rows of a face cell, top to bottom:
-#   0-1   the top's last rows (opaque base grass)   2  grass highlight   3  outline (or a hanging tuft)
-#   4-13  the cliff: plates of earth rock           14 outline where it meets the low ground
-#   15    the cliff's cast shadow on the low ground (translucent)
-# The rock is a Voronoi of plates over a 16-px-periodic strip, so it repeats across cells with no
-# seam; the variants re-roll the plates in the middle and are checked to leave columns 0 and 15
-# exactly as the base face draws them, so every face piece abuts every other.
-FACE_TUFTS = [0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0]
-FACE_TOP, FACE_BASE = 4, 14
-SHADOW_ROWS = (15,)
-EDGE_SEEDS = [(0.5, 6.0), (15.0, 10.5), (14.0, 5.0), (1.5, 11.0)]
-VARIANT_SEEDS = [
-    [(5.5, 7.5), (9.0, 5.0), (10.5, 11.0), (6.0, 11.5)],
-    [(6.5, 5.5), (8.5, 9.5), (4.5, 10.0), (11.0, 6.5)],
-    [(7.5, 6.5), (5.0, 9.0), (10.0, 10.5), (11.0, 4.5)],
-]
-
-
-def plates(seeds):
-    """Per body pixel: the index of its nearest seed (x wraps at 16), or -1 on a crack."""
-    out = {}
-    for v in range(FACE_TOP, FACE_BASE):
-        for u in range(T):
-            ds = []
-            for i, (sx, sy) in enumerate(seeds):
-                dx = min(abs(u + 0.5 - sx), T - abs(u + 0.5 - sx))
-                ds.append((math.hypot(dx, (v + 0.5 - sy) * 1.3), i))
-            ds.sort()
-            out[(u, v)] = -1 if ds[1][0] - ds[0][0] < 0.9 else ds[0][1]
-    return out
-
-
-def face_body(variant):
-    seeds = EDGE_SEEDS + VARIANT_SEEDS[variant]
-    p = plates(seeds)
-    g = blank()
-    for (u, v), i in p.items():
-        if i < 0:
-            g[v][u] = 'e0'
-            continue
-        above = p.get((u, v - 1), -1)
-        below = p.get((u, v + 1), -1)
-        if above != i:
-            k = 'e4'            # a plate's top lip catches the light
-        elif below != i:
-            k = 'e1'
-        else:
-            k = 'e3' if i % 3 else 'e2'
-        g[v][u] = k
-    return g
-
-
-def check_face_variants():
-    base = face_body(0)
-    for n in range(1, len(VARIANT_SEEDS)):
-        g = face_body(n)
-        for v in range(T):
-            if g[v][0] != base[v][0] or g[v][T - 1] != base[v][T - 1]:
-                raise SystemExit(f'face variant {n} changes an edge column at row {v}: re-roll VARIANT_SEEDS[{n}]')
-
-
-def face(variant=0, stair_e=False, stair_w=False):
-    """A plain face cell (the renderer's straight face, `check_plain` asserts), optionally ending at a stair."""
-    g = face_body(variant)
-    for u in range(T):
-        for v in range(FACE_TOP + 1):
-            if v < FACE_TOP or FACE_TUFTS[u]:
-                g[v][u] = face_row(v, u)
-        g[FACE_BASE][u] = 'O'
-        for v in SHADOW_ROWS:
-            g[v][u] = 'sh'
-    if stair_e:   # the face stops at a stair: a clean vertical end under the overhang
-        for v in range(3, FACE_BASE + 1):
-            g[v][T - 1] = 'O'
-    if stair_w:
-        for v in range(3, FACE_BASE + 1):
-            g[v][0] = 'O'
-    return g
-
-
-# ── Hooks the edge renderer (outline.py) draws through ─────────────────────────
-BODY = face_body(0)
-
-
-def face_row(r, u):
-    """Row r of a straight face at column u: overhang 0-2, outline (or tuft) 3, body, base 14, shadow 15."""
-    if r < 2:
-        return 't1'
-    if r == 2:
-        return 't2'
-    if r == 3:
-        return 't2' if FACE_TUFTS[u] else 'O'
-    if r == 4 and FACE_TUFTS[u]:
-        return 'O'
-    if r == FACE_BASE:
-        return 'O'
-    if r >= FACE_BASE + 1:
-        return 'sh'
-    return BODY[r][u]
-
-
-def face_end(r, i, base, u):
-    """
-    Row r of a face i px in from where it ends against low ground: the side lip's sliver runs down
-    the cliff's corner in the lip's own tones and opens into the rock, and the foot is rounded off.
-    """
-    if r > FACE_BASE:
-        return None if i == 0 else base
-    if r == FACE_BASE:
-        return 'O' if i < RIM - 1 else base
-    if i == 0:
-        return 'O'
-    if i == 1:
-        return 'e3'
-    if i == 2:
-        return 'e3' if r < 9 else 'e2'
-    if i == 3:
-        return 'e2'
-    if i == 4:
-        return 'O' if r == 3 else ('e2' if base in ('O', 'e0') else base)
-    if r == 3:
-        return 'O'
-    if r == 4 and base == 'O' and FACE_TUFTS[u]:
-        return 'e4'
-    return base
-
-
-ART = {'RIM': RIM, 'rim': rim, 'face_row': face_row, 'face_end': face_end}
 
 
 # ── Stairs ────────────────────────────────────────────────────────────────────
@@ -466,7 +257,7 @@ def trail_edge(g, col):
                 g[v][c(i)] = 't2' if v == 2 else 't1'
 
 
-def stair_s(col, style='stone', top='t'):
+def stair_s(col, style='stone', top='t', trail=True):
     g = blank()
     for v in range(4):
         for u in range(T):
@@ -494,47 +285,90 @@ def stair_s(col, style='stone', top='t'):
             g[3][c(1)] = g[3][c(2)] = 's3'
     if STAIR_STYLES[style]['rough']:
         fray(g, top)
-    if top == 'p' and col in ('w', 'e'):
+    if top == 'p' and trail and col in ('w', 'e'):
         trail_edge(g, col)
     return g
 
 
+def stair_s_cont(col, style='stone'):
+    """
+    A south stair's LOWER row, for a stair climbing a stacked cliff (one per level past the first):
+    steps the whole height and the kerb full length, no grass top — it continues the row above.
+    """
+    g = blank()
+
+    def at(u, v, k):
+        g[v][u] = k
+    rough_steps(g, style, at, 0, 4, seed=13)
+    for u in range(T):
+        g[T - 1][u] = 'O'
+    if col in ('w', 'e'):
+        kerb = STAIR_STYLES[style]['kerb']
+        c = (lambda i: i) if col == 'w' else (lambda i: T - 1 - i)
+        rough = STAIR_STYLES[style]['rough']
+        for v in range(T):
+            g[v][c(0)] = 'O'
+            g[v][c(1)] = kerb[0] if v < 15 else 'O'
+            g[v][c(2)] = kerb[1] if v < 15 else 'O'
+            if not rough:
+                g[v][c(3)] = 'O'
+            elif crumb(v, 0, 2) < 0.3 and v < 15:
+                g[v][c(2)] = 'e0'
+    return g
+
+
+KERB = 4   # a stair's kerb: outline, two tones, an inner line — the south stair's sides, a side stair's ends
+
+
 def stair_side(facing, row, style='stone'):
+    """
+    A side stair's cell. Like the south stair's sides, its north and south ends carry a kerb, so the
+    stair reads as a built thing against the rock either side; inside the north kerb, each lower step
+    shows one more px of the cut it is sunk into. A dirt stair's kerb is rough earth and follows its
+    rounded ends.
+    """
     g = blank()
     col = (lambda i: i) if facing == 'e' else (lambda i: T - 1 - i)
+    st = STAIR_STYLES[style]
+    rough = st['rough']
 
     def at(v, i, k):
         g[v][col(i)] = k
     rough_steps(g, style, at, 0, 4, seed={'n': 3, 'mid': 5, 's': 7}[row])
+
+    def kerb(rows, i):
+        # rows: the kerb's rows from its OUTER edge inward.
+        u = col(i)
+        for n_, v in enumerate(rows):
+            if not 0 <= v < T:
+                continue
+            if n_ == 0:
+                g[v][u] = 'O'
+            elif n_ == 3:
+                g[v][u] = 'O' if not rough else ('e0' if crumb(i, v, 4) < 0.5 else st['kerb'][1])
+            else:
+                k = st['kerb'][n_ - 1]
+                g[v][u] = 'e0' if rough and crumb(i, v, 2) < 0.25 else k
+
     for i in range(T):
         u = col(i)
-        if STAIR_STYLES[style]['rough']:
-            # No hard end: both corners of each end are rounded off into the ground, the top end
-            # under a grass highlight, the bottom end on a shadow.
-            inset = end_inset(i)
-            if row == 'n':
-                # The stepped cut the stair is sunk into, as on a stone stair (each lower step shows
-                # one more px of the bank above it), in dark earth under the rounded corner.
-                depth = round(i // 4 * 1.5)
-                for v in range(inset):
-                    g[v][u] = None
-                if inset > 0:
-                    g[inset - 1][u] = 't2'
-                for v in range(inset, inset + depth):
-                    g[v][u] = 'e2' if v == inset else 'e0'     # the bank's lit lip, then its dark face
-                g[inset + depth][u] = 'O' if depth else 'e1'
-            if row == 's':
-                for v in range(T - inset, T):
-                    g[v][u] = None
-                g[T - 1 - inset][u] = 'e0'
-            continue
-        k = i // 4                     # 0 = the top step
+        inset = end_inset(i) if rough else 0
         if row == 'n':
-            for v in range(k):
-                g[v][u] = STAIR_STYLES[style]['cut']
-            g[k][u] = 'O'
+            for v in range(inset):
+                g[v][u] = None
+            if rough and inset > 0:
+                g[inset - 1][u] = 't2'
+            kerb([inset + n_ for n_ in range(KERB)], i)
+            depth = round(i // 4 * 1.5) if rough else i // 4
+            first = inset + KERB
+            for v in range(first, first + depth):
+                g[v][u] = st['cut'] if not rough else ('e2' if v == first else 'e0')
+            if depth:
+                g[first + depth][u] = 'O'
         if row == 's':
-            g[T - 1][u] = 'O'
+            for v in range(T - inset, T):
+                g[v][u] = None
+            kerb([T - 1 - inset - n_ for n_ in range(KERB)], i)
     return g
 
 
@@ -553,43 +387,13 @@ def end_inset(i):
     return 0
 
 
-TAPER_ROWS = 6   # rows over which a lip narrows into a dirt stair
-
-
-def lip_tapered(side, stair_at):
-    """A side lip whose rim narrows to a sliver over its last TAPER_ROWS rows before a dirt stair."""
-    def fn(u, v):
-        d = (u + 0.5) if side == 'w' else (T - u - 0.5)
-        left = (T - 1 - v) if stair_at == 's' else v      # rows from the stair
-        if left < TAPER_ROWS:
-            f = 0.35 + 0.65 * (left + 0.5) / TAPER_ROWS
-            return rim(d / f, v) if d / f < RIM else None
-        return rim(d, v)
-    return put(blank(), fn)
-
-
-def lip_by_stair(side, _stair_at):
-    """
-    A side lip beside a stair. The stair draws the line where the two meet, so the lip runs straight
-    on: same pixels as the plain lip. A piece of its own anyway, so a later material can shape the
-    join without the generator changing.
-    """
-    return lip(side)
-
-
 def draw(name):
-    if name == 'face-s-2':
-        return face(1)
-    if name == 'face-s-3':
-        return face(2)
-    if name == 'face-s-stair-e':
-        return face(1, stair_e=True)
-    if name == 'face-s-stair-w':
-        return face(2, stair_w=True)
-    if name.startswith('lip-') and '-dirt-stair-' in name:
-        return lip_tapered(name[4], name[-1])
-    if name.startswith('lip-') and '-stair-' in name:
-        return lip_by_stair(name[4], name[-1])
+    part = name.split('-')[2 if name.startswith('stair-') else 3]
+    style = 'dirt' if name.startswith('dirt-') else 'stone'
+    if name.endswith('-cont'):
+        return stair_s_cont(part, style)
+    if name.endswith('-to-floor'):
+        return stair_s(part, style, top='p', trail=False)
     if name.startswith('stair-s-'):
         return stair_s(name.split('-')[-1])
     if name.startswith('dirt-stair-s-') and name.endswith('-to-dirt'):
@@ -628,65 +432,105 @@ def render(material, grid):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Edge pieces: enumerated, slotted, checked
+# Edge pieces: enumerated, named, slotted
 # ─────────────────────────────────────────────────────────────────────────────
 
 def as_grid(flat):
     return [list(flat[v * T:(v + 1) * T]) for v in range(T)]
 
 
-def check_plain(content_of):
-    """The edge renderer's straight pieces must be exactly the profiles the hand pieces are built on."""
-    want = {'lip-n': lip('n'), 'lip-w': lip('w'), 'lip-e': lip('e'), 'face-s': face(0)}
-    found = {}
-    for name, grid in want.items():
-        flat = tuple(k for row in grid for k in row)
-        match = [slot for slot, (pixels, _) in content_of.items() if pixels == flat]
-        if not match:
-            raise SystemExit(f'the edge renderer never draws the plain {name}: its profile and outline.py disagree')
-        found[name] = match[0]
-    return found
-
-
-def slot_edges(pieces, extra_names):
+def plain_keys():
     """
-    Group edge keys into sheet slots, keeping every slot `pieces.lock.json` already holds (so gids
-    stay put) and appending new ones. Returns [(name, keys, (pixels, boxes))].
+    The keys of the four plain pieces stairs sit on — the middle of a long straight north, west and
+    east wall and south face — read off a big rectangle, so they are whatever the renderer draws there.
+    """
+    R = outline.rect(0, 0, 11, 7)
+    return {'lip-n': outline.cell_key(R, 6, 0), 'lip-w': outline.cell_key(R, 0, 4),
+            'lip-e': outline.cell_key(R, 11, 4), 'face-s': outline.cell_key(R, 6, 8)}
+
+
+RETIRED = ((None,) * (T * T), ())   # a retired slot's content: blank, no collider
+
+
+def slot_edges(pieces, level_pieces, names_by_key, write_lock, empty=frozenset()):
+    """
+    Group edge keys — single-level `keys` (ints) and `levelKeys` (strings) alike, by what they draw —
+    into sheet slots, keeping every slot `pieces.lock.json` already holds (so gids stay put) and
+    appending new ones. A slot whose keys all draw nothing now is RETIRED: kept, blank, keyless, so
+    a map that still holds its gid draws nothing there. Returns [(name, keys, levelKeys, (pixels, boxes))].
     """
     lock = json.loads(LOCK.read_text()) if LOCK.exists() else []
     by_content = {}
     for key, entry in pieces.items():
-        by_content.setdefault(entry, []).append(key)
+        by_content.setdefault(entry, ([], []))[0].append(key)
+    for key, entry in level_pieces.items():
+        by_content.setdefault(entry, ([], []))[1].append(key)
     slots = []
-    placed = set()
+    placed, placed_lv = set(), set()
+    canonical = {n: k for k, n in names_by_key.items()}
     for item in lock:
         keys = [k for k in item['keys'] if k in pieces]
-        content = pieces[keys[0]] if keys else None
-        slots.append([item['name'], set(keys), content])
-        placed.update(keys)
-    for content, keys in sorted(by_content.items(), key=lambda kv: min(kv[1])):
-        new = [k for k in keys if k not in placed]
-        if not new:
+        lkeys = [k for k in item.get('levelKeys', []) if k in level_pieces]
+        if not keys and not lkeys and (item.get('retired') or (item['keys'] + item.get('levelKeys', []))) \
+                and all(k in empty for k in item['keys'] + item.get('levelKeys', [])):
+            slots.append([item['name'], set(), set(), RETIRED])
             continue
-        home = next((sl for sl in slots if sl[2] == content), None)
+        if not keys and not lkeys:
+            if '--ship' in sys.argv:
+                raise SystemExit(f'lock slot {item["name"]} lost all its keys: the shape family no longer draws it')
+            continue   # a quick run (few shapes) may not reach every slot
+        # The art may have changed since the lock was written, splitting a slot's keys: the slot keeps
+        # the keys that still draw alike — a named piece the ones its canonical key draws, any other the
+        # most — and the rest are re-homed below by what they draw now. Gids never move.
+        groups = {}
+        for k in keys:
+            groups.setdefault(pieces[k], ([], []))[0].append(k)
+        for k in lkeys:
+            groups.setdefault(level_pieces[k], ([], []))[1].append(k)
+        if item['name'] in canonical and canonical[item['name']] in pieces:
+            content = pieces[canonical[item['name']]]
+        else:
+            content = max(groups, key=lambda c: len(groups[c][0]) + len(groups[c][1]))
+        keep, keep_lv = groups[content]
+        slots.append([item['name'], set(keep), set(keep_lv), content])
+        placed.update(keep)
+        placed_lv.update(keep_lv)
+    def order(kv):
+        ints, strs = kv[1]
+        return (0, min(ints)) if ints else (1, min(strs))
+    for content, (ints, strs) in sorted(by_content.items(), key=order):
+        new = [k for k in ints if k not in placed]
+        new_lv = [k for k in strs if k not in placed_lv]
+        if not new and not new_lv:
+            continue
+        home = next((sl for sl in slots if sl[3] == content), None)
         if home is None:
-            name = extra_names.get(content) or f'edge-{len(slots):03d}'
-            home = [name, set(), content]
+            name = next((names_by_key[k] for k in ints if k in names_by_key), None)
+            if name is None:
+                # Numbered past every name the lock holds, so a quick run (which skips lock slots it
+                # never draws) can't hand out a name a skipped slot already has.
+                taken = {item['name'] for item in lock} | {sl[0] for sl in slots}
+                n = len(slots)
+                while f'edge-{n:03d}' in taken:
+                    n += 1
+                name = f'edge-{n:03d}'
+            home = [name, set(), set(), content]
             slots.append(home)
         home[1].update(new)
+        home[2].update(new_lv)
         placed.update(new)
-    for sl in slots:
-        if sl[2] is None:
-            raise SystemExit(f'lock slot {sl[0]} lost all its keys: the shape family no longer draws it')
-    LOCK.write_text(json.dumps([{'name': n, 'keys': sorted(k)} for n, k, _ in slots], indent=0) + '\n')
-    return [(n, sorted(k), c) for n, k, c in slots]
+        placed_lv.update(new_lv)
+    if write_lock:   # only a shipped sheet moves the lock: a preview or quick run never touches it
+        LOCK.write_text(json.dumps([{'name': n, 'keys': sorted(k), 'levelKeys': sorted(lk), **({'retired': True} if c is RETIRED else {})}
+                                    for n, k, lk, c in slots], indent=0) + '\n')
+    return [(n, sorted(k), sorted(lk), c) for n, k, lk, c in slots]
 
 
 EDGE_DESCRIPTIONS = {
-    'lip-n': 'Plateau top, north edge: the thin rim (the cliff seen from behind). Blocks a 6px strip on its outer edge.',
-    'lip-w': 'Plateau top, west edge: thin rim, 6px strip collider.',
-    'lip-e': 'Plateau top, east edge: thin rim, 6px strip collider.',
-    'face-s': 'Cliff face, the row south of the plateau top: grass overhang, earth plates, solid to its base line.',
+    'lip-n': 'Plateau top, north edge: the thin lip behind the brow. Solid to its foot.',
+    'lip-w': 'Plateau top, west wall: a column of rock. Solid across the rock.',
+    'lip-e': 'Plateau top, east wall: a column of rock. Solid across the rock.',
+    'face-s': 'Cliff face, the row south of the plateau top: a row of boulders under the grass brow. Solid to the foot.',
 }
 
 
@@ -694,26 +538,27 @@ EDGE_DESCRIPTIONS = {
 # Sheet
 # ─────────────────────────────────────────────────────────────────────────────
 
-def solid_json(solid):
-    if solid is True or solid is False:
-        return solid
-    boxes = [{'x': x, 'y': y, 'width': w, 'height': h} for x, y, w, h in solid]
-    return boxes[0] if len(boxes) == 1 else boxes
+def solid_json(boxes):
+    if not boxes:
+        return False
+    out = [{'x': x, 'y': y, 'width': w, 'height': h} for x, y, w, h in boxes]
+    return out[0] if len(out) == 1 else out
 
 
-def build_sheet(edges, empty):
+def build_sheet(edges, empty, level_empty):
     rows = math.ceil(len(MATERIALS) * BLOCK / COLUMNS)
     sheet = Image.new('RGBA', (COLUMNS * T, rows * T), (0, 0, 0, 0))
     objects = {}
     images_by_material = []
-    entries = [(i, name, draw(name), solid, None) for i, (name, solid) in enumerate(PIECES)]
-    entries += [(AUTO_BASE + j, name, as_grid(pixels), [list(b) for b in boxes] or False, keys)
-                for j, (name, keys, (pixels, boxes)) in enumerate(edges)]
+    key_tiles = {}
+    entries = [(i, name, draw(name), [], None, None) for i, name in enumerate(PIECES)]
+    entries += [(AUTO_BASE + j, name, as_grid(pixels), [list(b) for b in boxes], keys, lkeys)
+                for j, (name, keys, lkeys, (pixels, boxes)) in enumerate(edges)]
     assert AUTO_BASE + len(edges) <= BLOCK, f'{len(edges)} edge pieces overflow the {BLOCK}-tile block'
     for m, material in enumerate(MATERIALS):
         tiles = {}
         images = {}
-        for i, name, grid, solid, keys in entries:
+        for i, name, grid, boxes, keys, lkeys in entries:
             index = m * BLOCK + i
             col, row = index % COLUMNS, index // COLUMNS
             im = render(material, grid)
@@ -721,15 +566,19 @@ def build_sheet(edges, empty):
             sheet.paste(im, (col * T, row * T))
             tile = {
                 'name': name,
-                'description': DESCRIPTIONS.get(name) or EDGE_DESCRIPTIONS.get(name) or 'Edge piece, cut from the outline renderer (tools/ledge-tile-generator/outline.py); found by its keys.',
                 'gid': FIRSTGID + index,
                 'position': {'x': col * T, 'y': row * T},
                 'size': {'x': T, 'y': T},
-                'solid': solid_json(solid),
+                'solid': solid_json(boxes),
             }
+            # Only the hand pieces and the named plain ones carry a description: the hundreds of edge
+            # pieces are explained once, by the sheet's own, and this file is bundled into the game.
+            described = DESCRIPTIONS.get(name) or EDGE_DESCRIPTIONS.get(name)
+            if described:
+                tile['description'] = described
             if keys is not None:
-                tile['keys'] = keys
-            if solid is not False:
+                key_tiles.setdefault(material['name'], []).append({'name': name, 'gid': FIRSTGID + index, 'keys': keys, 'levelKeys': lkeys})
+            if boxes:
                 tile['minimapColor'] = material['minimap']
             tiles[f'{SHEET_NAME}-{col}-{row}'] = tile
         objects[material['name']] = {
@@ -742,36 +591,53 @@ def build_sheet(edges, empty):
     data = {
         'name': SHEET_NAME,
         'description': (
-            'Ledges and stairs: the one-level height illusion. One object per edge material, each a block of '
-            f'{BLOCK} tiles in the same order. EDGE pieces carry `keys`: the 25-bit mask of the 5x5 cells '
-            'around a cell (bit i = cell (x - 2 + i % 5, y - 2 + i // 5) is plateau top), and the map generator '
-            'places the piece whose keys hold that cell\'s key; `emptyKeys` are cells that draw nothing. HAND '
-            'pieces (stairs and the joins beside them) are found by name. Every collider runs from the top of '
-            'its cell, so no ledge tile depth-sorts. Generated by tools/ledge-tile-generator '
-            '(`python3 generate-ledge-tiles.py --ship`) — edit its palettes and profiles and rebuild, never this PNG.'
+            'Ledges and stairs: the height illusion — plateaus one to three levels high, and holes. One object '
+            f'per edge material, each a block of {BLOCK} tiles in the same order. EDGE pieces are found by the '
+            "key of the cell they stand in, kept OUT of this file (it is bundled into the game, which never reads "
+            "keys) in the ledge generator's keys file beside it; STAIR pieces are found by name and replace the "
+            'edge piece of every cell they cover. Every collider runs from the top of its cell, so no ledge tile '
+            'depth-sorts, except a north edge, which a player behind it walks behind. Generated by '
+            'tools/ledge-tile-generator (`python3 generate-ledge-tiles.py --ship`) — edit its palettes and model '
+            'and rebuild, never this PNG.'
         ),
         'image': f'/sprites/tiles/objects/static/{T}x{T}-{SHEET_NAME}.png',
         'tileWidth': T,
         'tileHeight': T,
         'size': {'x': COLUMNS, 'y': rows},
         'firstgid': FIRSTGID,
-        'keyWindow': 2 * outline.KEY_R + 1,
-        'emptyKeys': sorted(empty),
         'objects': objects,
     }
+    keydata = {
+        'description': (
+            "How the map generator finds the `ledges` sheet's EDGE pieces. Per material, per edge piece: `keys` — "
+            'the 25-bit mask of the 5x5 cells round a cell (bit i = cell (x - 2 + i % 5, y - 2 + i // 5) is '
+            "plateau top) — and `levelKeys`, for multi-level ground: the same window as 25 letters, each cell's "
+            "level counted from the window's lowest, upper case for grass, lower case for a hole's dirt floor. "
+            "Place the piece whose keys hold the cell's key; `emptyKeys` / `emptyLevelKeys` are cells that draw "
+            'nothing; any other key is a shape the sheet cannot draw. Generated with the sheet; never edit.'
+        ),
+        'sheet': SHEET_NAME,
+        'keyWindow': 2 * outline.KEY_R + 1,
+        'emptyKeys': sorted(empty),
+        'emptyLevelKeys': sorted(level_empty),
+        'materials': key_tiles,
+    }
     assert rows * COLUMNS <= MAX_TILES
-    return sheet, data, images_by_material
+    return sheet, data, keydata, images_by_material
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Test patch: looked up by key exactly as the map generator does, then stairs laid over it.
 # ─────────────────────────────────────────────────────────────────────────────
 
+STAIR_ON = {'s': 'face-s', 'e': 'lip-e', 'w': 'lip-w'}
+
+
 def classify(R, stairs, by_key, empty):
     """
     Cell -> piece name for plateau mask R and `stairs` [(shape mask, facing, length, style)]: edge
-    pieces by key, then each stair on the middle of the longest straight run of its facing that has a
-    plain join either side. Raises on a key the sheet has no piece for.
+    pieces by key, then each stair on the middle of the longest straight run of its facing with a
+    plain cell either side. Raises on a key the sheet has no piece for.
     """
     out = {}
     for c in outline.keyed_cells(R):
@@ -782,11 +648,8 @@ def classify(R, stairs, by_key, empty):
             raise ValueError(f'no piece for cell {c} (key {k})')
     for shape, facing, length, style in stairs:
         for cells in stair_runs(shape, out, facing, length):
-            try:
-                place_stair(out, facing, cells, (style,) if style else ())
+            if place_stair(out, facing, cells, style):
                 break
-            except ValueError:
-                continue
         else:
             print(f'WARNING: no room for a {length}-cell {facing} stair on the plateau at {min(shape)}')
     return out
@@ -842,29 +705,24 @@ def stair_runs(R, out, facing, length):
 
 
 def place_stair(out, facing, cells, style):
-    """Lay one stair over `out`: its cells and both joins must be plain runs, or nothing is written."""
-    kind = 'dirt-stair' if style and style[0] in ('dirt', 'dirt-to-dirt') else 'stair'
-    suffix = '-to-dirt' if style and style[0] == 'dirt-to-dirt' else ''
-    want = {'s': 'face-s', 'e': 'lip-e', 'w': 'lip-w'}[facing]
+    """Lay one stair over `out` if its cells and one cell either side are the plain run; returns whether it did."""
+    want = STAIR_ON[facing]
     (x0, y0), (x1, y1) = cells[0], cells[-1]
-    if facing == 's':
-        joins = {(x0 - 1, y0): 'face-s-stair-e', (x1 + 1, y1): 'face-s-stair-w'}
-    else:
-        joins = {(x0, y0 - 1): f'lip-{facing}-{kind}-s', (x1, y1 + 1): f'lip-{facing}-{kind}-n'}
-    for c in list(cells) + list(joins):
-        if out.get(c) != want:
-            raise ValueError(f'stair at {cells[0]} needs a plain {want} at {c}, found {out.get(c)}')
+    ends = [(x0 - 1, y0), (x1 + 1, y1)] if facing == 's' else [(x0, y0 - 1), (x1, y1 + 1)]
+    if any(out.get(c) != want for c in list(cells) + ends):
+        return False
+    kind = 'dirt-stair' if style in ('dirt', 'dirt-to-dirt') else 'stair'
+    suffix = '-to-dirt' if style == 'dirt-to-dirt' else ''
     for i, c in enumerate(cells):
         if facing == 's':
             part = 'w' if i == 0 else 'e' if i == len(cells) - 1 else 'mid'
         else:
             part = 'n' if i == 0 else 's' if i == len(cells) - 1 else 'mid'
         out[c] = f'{kind}-{facing}-{part}{suffix}'
-    out.update(joins)
+    return True
 
 
 rect = outline.rect
-
 
 def test_patch():
     """
@@ -888,7 +746,7 @@ def test_patch():
     for corner, size in (('ne', 5), ('sw', 3), ('nw', 2), ('se', 3)):
         cut(B, corner, size, box)
     shapes.append(B)
-    stairs += [(1, 'w', 2, None), (1, 'e', 3, None), (1, 's', 3, 'dirt')]
+    stairs += [(1, 'w', 3, None), (1, 'e', 3, 'dirt'), (1, 's', 3, 'dirt')]
     # C: a blob from two crossed rectangles, a to-dirt stair.
     box1, box2 = (47, 6, 66, 12), (49, 3, 64, 17)
     C = cut(cut(cut(cut(rect(*box1), 'nw', 2, box1), 'ne', 2, box1), 'sw', 2, box1), 'se', 2, box1)
@@ -911,17 +769,9 @@ def test_patch():
     # G: a long meandering ridge.
     G = rect(4, 43, 9, 48) | rect(8, 42, 15, 47) | rect(14, 44, 22, 49) | rect(21, 41, 30, 46) | rect(29, 43, 36, 48)
     shapes.append(G)
-    stairs += [(6, 'e', 3, 'dirt'), (6, 's', 3, None), (6, 'w', 3, None)]
+    stairs += [(6, 'e', 2, 'dirt'), (6, 's', 3, None), (6, 'w', 2, None)]
     R = set().union(*shapes)
     return W, H, R, shapes, [(shapes[i], f, n, st) for i, f, n, st in stairs]
-
-
-FACE_VARIANTS = ['face-s', 'face-s-2', 'face-s-3']
-
-
-def face_variant(x, y):
-    """Which face variant a plain face cell draws — hashed from the world cell, as the map generator does."""
-    return ((x * 73856093) ^ (y * 19349663)) % 7 % 3
 
 
 def compose(images, W, H, R, stairs, by_key, empty):
@@ -936,7 +786,7 @@ def compose(images, W, H, R, stairs, by_key, empty):
             r = rng.random()
             im.paste(variants[int(r * 40) % 4] if r < 0.1 else centre, (x * T, y * T))
     # Preview only: a dirt trail on the plateau leading to the to-dirt stair, from the dirt ground sheet.
-    dirt = Image.open(GRASS_SHEET.parent / '16x16-dirt.png').convert('RGBA')
+    dirt = Image.open(DIRT_SHEET).convert('RGBA')
     piece = lambda c, r: dirt.crop((c * T, r * T, (c + 1) * T, (r + 1) * T))
     for (x, y), name in [(c, n) for c, n in pieces.items() if n.endswith('-to-dirt')]:
         part = name.split('-')[3]
@@ -945,52 +795,130 @@ def compose(images, W, H, R, stairs, by_key, empty):
             row = 0 if yy == y - 4 else 1
             im.alpha_composite(piece(col, row), (x * T, yy * T))
     for (x, y), name in pieces.items():
-        if name == 'face-s':
-            name = FACE_VARIANTS[face_variant(x, y)]
         im.alpha_composite(images[name], (x * T, y * T))
     return im, pieces
 
 
+def level_scene():
+    """
+    The multi-level test patch: a three-level hill (terraces, a stacked two-row cliff, a level on top)
+    and a hole two levels deep — with stairs of several widths, one climbing the stacked cliff.
+    Stairs: (cells, facing, rows, style); a south stair's extra rows are its continuation pieces.
+    """
+    W, H = 50, 24
+    levels = {}
+
+    def fill(x0, y0, x1, y1, lv):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                levels[(x, y)] = lv
+    fill(3, 3, 26, 16, 1)
+    fill(5, 4, 13, 12, 2)
+    fill(14, 4, 22, 15, 2)          # runs on to level 1's last row: a stacked two-row cliff below it
+    fill(8, 5, 13, 8, 3)
+    fill(31, 4, 45, 15, -1)
+    fill(35, 8, 41, 12, -2)
+    stairs = [
+        ([(6, 17), (7, 17)], 's', 1, 'stone'),
+        ([(17, 16), (18, 16), (19, 16)], 's', 2, 'stone'),
+        ([(10, 9), (11, 9)], 's', 1, 'dirt'),
+        ([(3, 9), (3, 10)], 'w', 1, 'stone'),
+        ([(22, 7), (22, 8), (22, 9)], 'e', 1, 'stone'),
+        ([(36, 4), (37, 4), (38, 4), (39, 4)], 's', 1, 'stone'),
+        ([(37, 8), (38, 8)], 's', 1, 'stone'),
+    ]
+    return W, H, levels, stairs
+
+
+def compose_levels(images, W, H, levels, stairs, by_level_key, level_empty):
+    """The level scene from the sheet, by level key (the floor of a hole painted with the dirt ground)."""
+    grass = Image.open(GRASS_SHEET).convert('RGBA')
+    dirt = Image.open(DIRT_SHEET).convert('RGBA')
+    im = Image.new('RGBA', (W * T, H * T))
+    for y in range(H):
+        for x in range(W):
+            src = dirt if levels.get((x, y), 0) < 0 else grass
+            im.paste(src.crop((T, T, 2 * T, 2 * T)), (x * T, y * T))
+    out = {}
+    for c in outline.level_keyed_cells(levels):
+        k = outline.level_key(levels, *c)
+        if k in by_level_key:
+            out[c] = by_level_key[k]
+        elif k not in level_empty:
+            raise ValueError(f'no piece for level cell {c} (key {k})')
+    for cells, facing, rows, style in stairs:
+        kind = 'dirt-stair' if style == 'dirt' else 'stair'
+        for i, (x, y) in enumerate(cells):
+            if facing == 's':
+                part = 'w' if i == 0 else 'e' if i == len(cells) - 1 else 'mid'
+                floor = '-to-floor' if levels.get((x, y - 1), 0) < 0 else ''
+                out[(x, y)] = f'{kind}-s-{part}{floor}'
+                for r in range(1, rows):
+                    out[(x, y + r)] = f'{kind}-s-{part}-cont'
+            else:
+                part = 'n' if i == 0 else 's' if i == len(cells) - 1 else 'mid'
+                out[(x, y)] = f'{kind}-{facing}-{part}'
+    for (x, y), name in out.items():
+        if 0 <= x < W and 0 <= y < H:
+            im.alpha_composite(images[name], (x * T, y * T))
+    return im, out
+
+
 def main():
-    check_face_variants()
     W, H, R, shapes, stairs = test_patch()
-    pieces, empty = outline.enumerate_pieces(ART, SHAPES)
+    pieces, empty = outline.enumerate_pieces(heightfield.render, SHAPES)
     for shape in shapes:
         if outline.problems(shape):
             raise SystemExit(f'test shape is not drawable: {outline.problems(shape)[:3]}')
-        outline.add_shape(shape, ART, pieces, empty)
-    plain = check_plain({k: v for k, v in pieces.items()})
-    names = {pieces[k]: n for n, k in plain.items()}
-    edges = slot_edges(pieces, names)
-    sheet, data, images = build_sheet(edges, empty)
+        outline.add_shape(shape, heightfield.render, pieces, empty)
+    level_pieces, level_empty = outline.enumerate_levels(heightfield.render_levels, LEVEL_MAPS)
+    LW, LH, scene, scene_stairs = level_scene()
+    if outline.level_problems(scene):
+        raise SystemExit(f'the level scene is not drawable: {outline.level_problems(scene)[:3]}')
+    outline.add_levels(scene, heightfield.render_levels, level_pieces, level_empty)
+    names_by_key = {k: n for n, k in plain_keys().items()}
+    missing = [n for n, k in plain_keys().items() if k not in pieces]
+    if missing:
+        raise SystemExit(f'the renderer never drew the plain {missing}')
+    edges = slot_edges(pieces, level_pieces, names_by_key, write_lock='--ship' in sys.argv,
+                        empty=empty | set(level_empty))
+    sheet, data, keydata, images = build_sheet(edges, empty, level_empty)
     OUTPUT.mkdir(exist_ok=True)
     # Without --ship the sheet goes to output/ only, for looking at before it is wired into the game.
     dest = STATIC if '--ship' in sys.argv else OUTPUT
     sheet.save(dest / f'{T}x{T}-{SHEET_NAME}.png')
-    (dest / f'{SHEET_NAME}.json').write_text(json.dumps(data, indent=1) + '\n')
-    by_key = {k: name for name, keys, _ in edges for k in keys}
+    (dest / f'{SHEET_NAME}.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
+    # The keys only the map generator reads, beside this tool rather than in the bundled sheet.
+    (HERE if '--ship' in sys.argv else OUTPUT).joinpath(KEYS_FILE).write_text(json.dumps(keydata, separators=(',', ':')) + '\n')
+    by_key = {k: name for name, keys, _, _ in edges for k in keys}
     patch, used = compose(images[0], W, H, R, stairs, by_key, empty)
     patch.save(OUTPUT / 'patch-1x.png')
     patch.resize((patch.width * 3, patch.height * 3), Image.NEAREST).save(OUTPUT / 'patch-3x.png')
+    by_level_key = {k: name for name, _, lkeys, _ in edges for k in lkeys}
+    lpatch, lused = compose_levels(images[0], LW, LH, scene, scene_stairs, by_level_key, level_empty)
+    lpatch.save(OUTPUT / 'levels-patch-1x.png')
+    lpatch.resize((lpatch.width * 3, lpatch.height * 3), Image.NEAREST).save(OUTPUT / 'levels-patch-3x.png')
+    used = {**used, **{f'l{c}': n for c, n in lused.items()}}
     # Labelled sheet preview, 4x, with the colliders in red.
     s, pad = 4, 12
-    allp = [(n, sol) for n, sol in PIECES] + [(n, [list(b) for b in c[1]]) for n, _, c in edges]
+    allp = [(n, []) for n in PIECES] + [(n, [list(b) for b in c[1]]) for n, _, _, c in edges]
     prev = Image.new('RGBA', (COLUMNS * (T * s + pad), math.ceil(len(allp) / COLUMNS) * (T * s + pad + 10)), (60, 60, 60, 255))
     d = ImageDraw.Draw(prev)
-    for i, (name, solid) in enumerate(allp):
+    for i, (name, boxes) in enumerate(allp):
         col, row = i % COLUMNS, i // COLUMNS
         x, y = col * (T * s + pad), row * (T * s + pad + 10)
         bg = Image.new('RGBA', (T, T), (68, 94, 78, 255))
         bg.alpha_composite(images[0][name])
         prev.paste(bg.resize((T * s, T * s), Image.NEAREST), (x, y + 10))
         d.text((x, y), name, fill=(230, 230, 230, 255))
-        for bx, by, bw, bh in (solid or []):
+        for bx, by, bw, bh in boxes:
             d.rectangle([x + bx * s, y + 10 + by * s, x + (bx + bw) * s - 1, y + 10 + (by + bh) * s - 1], outline=(255, 60, 60, 255))
     prev.save(OUTPUT / 'sheet-4x.png')
-    unused = [n for n, _ in PIECES if n not in set(used.values()) and not n.startswith('face-s-')]
-    print(f'wrote {dest}: {SHEET_NAME}: {len(PIECES)} hand + {len(edges)} edge pieces x {len(MATERIALS)} material(s) '
-          f'({len(pieces)} keys, {len(empty)} empty)')
-    print(f'test patch uses {len(set(used.values()))} pieces' + (f'; hand pieces NOT exercised: {unused}' if unused else ''))
+    unused = [n for n in PIECES if n not in set(used.values())]
+    print(f'wrote {dest}: {SHEET_NAME}: {len(PIECES)} stair + {len(edges)} edge pieces x {len(MATERIALS)} material(s) '
+          f'({len(pieces)} keys + {len(level_pieces)} level keys, {len(empty)} + {len(level_empty)} empty), '
+          f'gids {FIRSTGID}-{FIRSTGID + AUTO_BASE + len(edges) - 1}')
+    print(f'test patch uses {len(set(used.values()))} pieces' + (f'; stairs NOT exercised: {unused}' if unused else ''))
     return 0
 
 

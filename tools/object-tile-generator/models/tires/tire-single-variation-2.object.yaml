@@ -1,0 +1,15 @@
+# tire-single-variation-1, mirrored, sun-greyed rubber and slightly squatter (a flatter, older tire).
+name: tire-single-variation-2
+description: A single sun-greyed old tire lying flat on its side.
+cells: [1, 1]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+materials:
+  rubber: {ramp: tire-single-rubber-worn}
+  tread: {ramp: tire-single-rubber-worn, bands: [5, 6, 7], priority: 2}
+  inner: {ramp: tire-single-rubber-worn, bands: [0.2, 0.7, 6]}
+instances:
+- include: tire-single-variation-1.object.yaml
+  foot: [8, 13]
+  seed: 7
+  mirror: true
+  stretch: [1.0, 1.0, 0.9]

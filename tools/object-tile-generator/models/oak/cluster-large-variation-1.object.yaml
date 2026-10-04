@@ -1,0 +1,175 @@
+# Large oak cluster, variation 1: two oaks in the back footprint row, two in front.
+# Each tree's crown is drawn for the cluster (broader, shorter-stemmed than the singles) so the
+# four crowns meet edge to edge and fill the top row.
+name: oak-tree-cluster-large-variation-1
+description: "Four tall oaks on a 2x2 footprint, broad lumpy crowns meeting into one canopy."
+cells: [2, 5]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
+
+materials:
+  bark: {ramp: oak_bark}
+  leaf: {ramp: oak_leaf, bands: [-0.1, 0.25, 0.58, 0.86]}
+
+instances:
+  - foot: [9, 60]   # back row: the dominant crown
+    seed: 71
+    box: [6, 4]
+    shadow: {rx: 7, ry: 2.5}
+    groups: {trunk: {k: 0.04}, crown: {k: 0.03, join: 0.0}}
+    parts:
+    - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0.0, 0, 2.609], r1: 0.13, r2: 0.094}}
+    - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.208, 0.169, 0.07]}}
+    - {name: low0, group: crown, mat: leaf, ellipsoid: {c: [-0.094, 0.0, 2.205], r: [0.297, 0.255, 0.484]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 1, count: 6, within: {c: [-0.094, 0.0, 2.205], r: [0.349, 0.3, 0.569]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: limb0, group: trunk, mat: bark, cone: {a: [0.0, -0.04, 1.297], b: [-0.075, -0.14, 2.034], r1: 0.07, r2: 0.05}}
+    - {name: low1, group: crown, mat: leaf, ellipsoid: {c: [0.469, 0.0, 2.105], r: [0.297, 0.255, 0.484]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 2, count: 6, within: {c: [0.469, 0.0, 2.105], r: [0.349, 0.3, 0.569]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: limb1, group: trunk, mat: bark, cone: {a: [0.0, -0.04, 1.297], b: [0.375, -0.14, 1.934], r1: 0.07, r2: 0.05}}
+    - {name: low2, group: crown, mat: leaf, ellipsoid: {c: [1.031, 0.0, 2.195], r: [0.297, 0.255, 0.484]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 3, count: 6, within: {c: [1.031, 0.0, 2.195], r: [0.349, 0.3, 0.569]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: limb2, group: trunk, mat: bark, cone: {a: [0.0, -0.04, 1.297], b: [0.825, -0.14, 2.024], r1: 0.07, r2: 0.05}}
+    - {name: mid0, group: crown, mat: leaf, ellipsoid: {c: [0.007, 0.06, 2.84], r: [0.297, 0.255, 0.484]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 5, count: 6, within: {c: [0.007, 0.06, 2.84], r: [0.349, 0.3, 0.569]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: mid1, group: crown, mat: leaf, ellipsoid: {c: [0.57, 0.06, 2.93], r: [0.297, 0.255, 0.484]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 6, count: 6, within: {c: [0.57, 0.06, 2.93], r: [0.349, 0.3, 0.569]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: mid2, group: crown, mat: leaf, ellipsoid: {c: [1.034, 0.06, 2.82], r: [0.297, 0.255, 0.484]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 7, count: 6, within: {c: [1.034, 0.06, 2.82], r: [0.349, 0.3, 0.569]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: high0, group: crown, mat: leaf, ellipsoid: {c: [0.047, 0.12, 3.678], r: [0.359, 0.238, 0.461]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 10, count: 7, within: {c: [0.047, 0.12, 3.678], r: [0.422, 0.28, 0.542]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: high1, group: crown, mat: leaf, ellipsoid: {c: [0.891, 0.12, 3.623], r: [0.359, 0.238, 0.461]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 11, count: 7, within: {c: [0.891, 0.12, 3.623], r: [0.422, 0.28, 0.542]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: edge-w0, group: crown, mat: leaf, ellipsoid: {c: [-0.325, 0.04, 2.555], r: [0.102, 0.187, 0.276]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 20, count: 3, within: {c: [-0.325, 0.04, 2.555], r: [0.12, 0.22, 0.325]}, shell: 0.9, size: [0.07, 0.1], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: edge-w1, group: crown, mat: leaf, ellipsoid: {c: [-0.325, 0.04, 3.422], r: [0.102, 0.187, 0.276]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 21, count: 3, within: {c: [-0.325, 0.04, 3.422], r: [0.12, 0.22, 0.325]}, shell: 0.9, size: [0.07, 0.1], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: edge-e0, group: crown, mat: leaf, ellipsoid: {c: [1.2, 0.04, 2.555], r: [0.102, 0.187, 0.276]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 20, count: 3, within: {c: [1.2, 0.04, 2.555], r: [0.12, 0.22, 0.325]}, shell: 0.9, size: [0.07, 0.1], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: edge-e1, group: crown, mat: leaf, ellipsoid: {c: [1.2, 0.04, 3.422], r: [0.102, 0.187, 0.276]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 21, count: 3, within: {c: [1.2, 0.04, 3.422], r: [0.12, 0.22, 0.325]}, shell: 0.9, size: [0.07, 0.1], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+  - foot: [23, 59]
+    seed: 72
+    box: [6, 4]
+    shadow: {rx: 7, ry: 2.5}
+    groups: {trunk: {k: 0.04}, crown: {k: 0.03, join: 0.0}}
+    parts:
+    - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0.0, 0, 2.136], r1: 0.13, r2: 0.094}}
+    - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.208, 0.169, 0.07]}}
+    - {name: low0, group: crown, mat: leaf, ellipsoid: {c: [-0.281, 0.0, 1.898], r: [0.23, 0.255, 0.632]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 1, count: 5, within: {c: [-0.281, 0.0, 1.898], r: [0.271, 0.3, 0.744]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: limb0, group: trunk, mat: bark, cone: {a: [0.0, -0.04, 0.973], b: [-0.225, -0.14, 1.675], r1: 0.07, r2: 0.05}}
+    - {name: low1, group: crown, mat: leaf, ellipsoid: {c: [0.156, 0.0, 1.988], r: [0.23, 0.255, 0.632]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 2, count: 5, within: {c: [0.156, 0.0, 1.988], r: [0.271, 0.3, 0.744]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: limb1, group: trunk, mat: bark, cone: {a: [0.0, -0.04, 0.973], b: [0.125, -0.14, 1.765], r1: 0.07, r2: 0.05}}
+    - {name: high0, group: crown, mat: leaf, ellipsoid: {c: [-0.062, 0.12, 2.884], r: [0.372, 0.238, 0.569]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 10, count: 7, within: {c: [-0.062, 0.12, 2.884], r: [0.438, 0.28, 0.669]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: edge-e0, group: crown, mat: leaf, ellipsoid: {c: [0.325, 0.04, 2.682], r: [0.102, 0.187, 0.253]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 20, count: 3, within: {c: [0.325, 0.04, 2.682], r: [0.12, 0.22, 0.298]}, shell: 0.9, size: [0.07, 0.1], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+  - foot: [9, 76]   # front row
+    seed: 73
+    box: [6, 4]
+    shadow: {rx: 7, ry: 2.5}
+    groups: {trunk: {k: 0.04}, crown: {k: 0.03, join: 0.0}}
+    parts:
+    - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0.03, 0, 1.648], r1: 0.13, r2: 0.094}}
+    - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.208, 0.169, 0.07]}}
+    - {name: low0, group: crown, mat: leaf, ellipsoid: {c: [-0.078, 0.0, 1.508], r: [0.247, 0.255, 0.613]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 1, count: 6, within: {c: [-0.078, 0.0, 1.508], r: [0.291, 0.3, 0.721]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: limb0, group: trunk, mat: bark, cone: {a: [0.015, -0.04, 0.584], b: [-0.062, -0.14, 1.291], r1: 0.07, r2: 0.05}}
+    - {name: low1, group: crown, mat: leaf, ellipsoid: {c: [0.391, 0.0, 1.398], r: [0.247, 0.255, 0.613]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 2, count: 6, within: {c: [0.391, 0.0, 1.398], r: [0.291, 0.3, 0.721]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: limb1, group: trunk, mat: bark, cone: {a: [0.015, -0.04, 0.584], b: [0.312, -0.14, 1.181], r1: 0.07, r2: 0.05}}
+    - {name: high0, group: crown, mat: leaf, ellipsoid: {c: [0.156, 0.12, 2.401], r: [0.399, 0.238, 0.552]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 10, count: 8, within: {c: [0.156, 0.12, 2.401], r: [0.469, 0.28, 0.649]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: edge-w0, group: crown, mat: leaf, ellipsoid: {c: [-0.263, 0.04, 2.177], r: [0.102, 0.187, 0.245]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 20, count: 3, within: {c: [-0.263, 0.04, 2.177], r: [0.12, 0.22, 0.288]}, shell: 0.9, size: [0.07, 0.1], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+  - foot: [23, 76]
+    seed: 74
+    box: [6, 4]
+    shadow: {rx: 7, ry: 2.5}
+    groups: {trunk: {k: 0.04}, crown: {k: 0.03, join: 0.0}}
+    parts:
+    - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0.0, 0, 1.48], r1: 0.13, r2: 0.094}}
+    - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.208, 0.169, 0.07]}}
+    - {name: low0, group: crown, mat: leaf, ellipsoid: {c: [-0.375, 0.0, 1.253], r: [0.264, 0.255, 0.554]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 1, count: 6, within: {c: [-0.375, 0.0, 1.253], r: [0.31, 0.3, 0.652]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: limb0, group: trunk, mat: bark, cone: {a: [0.0, -0.04, 0.519], b: [-0.3, -0.14, 1.057], r1: 0.07, r2: 0.05}}
+    - {name: low1, group: crown, mat: leaf, ellipsoid: {c: [0.125, 0.0, 1.313], r: [0.264, 0.255, 0.554]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 2, count: 6, within: {c: [0.125, 0.0, 1.313], r: [0.31, 0.3, 0.652]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.7}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: limb1, group: trunk, mat: bark, cone: {a: [0.0, -0.04, 0.519], b: [0.1, -0.14, 1.117], r1: 0.07, r2: 0.05}}
+    - {name: high0, group: crown, mat: leaf, ellipsoid: {c: [-0.125, 0.12, 2.188], r: [0.425, 0.238, 0.499]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 10, count: 8, within: {c: [-0.125, 0.12, 2.188], r: [0.5, 0.28, 0.587]}, shell: 0.8, size: [0.1, 0.16], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}
+    - {name: edge-e0, group: crown, mat: leaf, ellipsoid: {c: [0.325, 0.04, 1.958], r: [0.102, 0.187, 0.222]}, noise: {amp: 0.04, freq: 6}}
+    - scatter: {seed: 20, count: 3, within: {c: [0.325, 0.04, 1.958], r: [0.12, 0.22, 0.261]}, shell: 0.9, size: [0.07, 0.1], zmin: -0.6}
+      group: crown
+      mat: leaf
+      noise: {amp: 0.02, freq: 9}

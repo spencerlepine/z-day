@@ -1,0 +1,10 @@
+# Oak pair, small: two young oaks side by side, the right one a little taller.
+# Built from trees of the family's clusters (`include` + `instance`); see the README's "Standard sizes".
+name: oak-tree-pair-small-variation-1
+description: "Two young oaks side by side, the right one a little taller. One collider around both feet."
+cells: [2, 2]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
+instances:
+  - {include: cluster-small-variation-1.object.yaml, instance: 0, foot: [8, 29], seed: 304, stretch: [0.96, 0.96, 0.95]}
+  - {include: cluster-small-variation-3.object.yaml, instance: 1, foot: [24, 28], seed: 305, stretch: [0.81, 0.81, 1.12]}

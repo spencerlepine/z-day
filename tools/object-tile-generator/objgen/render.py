@@ -1,6 +1,6 @@
 """Orthographic 3/4 camera, ray marching, cel shading, pixelisation, outlines and compositing.
 
-Forked from tools/sprite-generator/spritegen/render.py. Differences: ramps may have any number of
+Forked from tools/character-sprite-generator/spritegen/render.py. Differences: ramps may have any number of
 tones (each material carries its own N.L thresholds), crevices are darkened by an ambient-occlusion
 term (what makes a crown read as clumps of leaves rather than one ball), every instance of an
 object is rendered on its own and composited back to front with its own outline, and ground

@@ -1,0 +1,28 @@
+# Darker, rain-soaked variant of pallet-flat-variation-1 with one deck board torn off.
+# Same grid and footprint (no collider). Deck x layout is pixel-aligned (2 px boards, 1 px gaps).
+name: pallet-flat-variation-2
+description: A rain-soaked brown wooden pallet lying flat, one deck board missing.
+cells: [1, 1]
+foot: [8, 13]
+box: null
+shadow: {rx: 6, ry: 2.5, dx: 0.5, dy: -3}
+seed: 1
+render: {depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  deck: {ramp: oak_bark, bands: [-0.5, -0.1, 0.4]}
+  block: {ramp: oak_bark, bands: [-0.1, 0.6, 0.95]}
+groups:
+  p0: {k: 0.0}
+parts:
+  - {group: p0, mat: block, box: {c: [-0.2500, 0.090, 0.070], half: [0.0813, 0.06, 0.070], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [-0.2500, 0.360, 0.070], half: [0.0813, 0.06, 0.070], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [-0.2500, 0.630, 0.070], half: [0.0813, 0.06, 0.070], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.0312, 0.090, 0.070], half: [0.0813, 0.06, 0.070], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.0312, 0.360, 0.070], half: [0.0813, 0.06, 0.070], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.0312, 0.630, 0.070], half: [0.0813, 0.06, 0.070], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.3125, 0.090, 0.070], half: [0.0813, 0.06, 0.070], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.3125, 0.360, 0.070], half: [0.0813, 0.06, 0.070], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.3125, 0.630, 0.070], half: [0.0813, 0.06, 0.070], radius: 0.01}}
+  - {group: p0, mat: deck, box: {c: [-0.2500, 0.360, 0.163], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p0, mat: deck, box: {c: [-0.0625, 0.360, 0.163], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p0, mat: deck, box: {c: [0.3125, 0.360, 0.163], half: [0.0625, 0.330, 0.022], radius: 0.006}}

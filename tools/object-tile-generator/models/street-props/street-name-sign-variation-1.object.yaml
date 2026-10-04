@@ -1,0 +1,32 @@
+# Street-name sign, 1x2 cells (small-tree footprint): two faded green blades crossed on a galvanized
+# post. The lower blade runs east-west and faces the camera, with a dashed grimy-white "name" line
+# (regions); the upper one runs roughly north-south, turned a little so its lit west face shows.
+# Blade faces get fixed `bands` because the light comes from the north (a south face is in shade).
+name: street-name-sign-variation-1
+description: A faded green street-name sign, two crossed blades on a galvanized steel post.
+cells: [1, 2]
+foot: [8, 29]
+box: [4, 3]              # only the post blocks
+shadow: {rx: 3, ry: 1.5}
+seed: 1
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:  {ramp: trash-can-steel}
+  blade: {ramp: dumpster-green, bands: [-0.95, -0.8, 0.2]}
+  text:  {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.2], priority: 2}
+
+groups:
+  post: {k: 0.0}
+  sign: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0, 1.9], r1: 0.05, r2: 0.045}}
+  - {name: cap, group: post, mat: post, ellipsoid: {c: [0, 0, 1.93], r: [0.055, 0.055, 0.04]}}
+  - name: blade-ew
+    group: sign
+    mat: blade
+    box: {c: [0, -0.06, 1.6], half: [0.37, 0.015, 0.13]}
+    regions:
+      - {where: "(abs(z - 1.6) < 0.035) & (abs(x) < 0.29) & (((x + 0.29) % 0.1) < 0.07)", mat: text}
+  - {name: blade-ns, group: sign, mat: blade, rot: [0, 45, 0], box: {c: [0, 0.02, 1.82], half: [0.32, 0.015, 0.11]}}   # no text: it reads as noise when turned

@@ -35,6 +35,9 @@
  * every method returns at once; turning it on builds everything lazily and re-runs the last
  * `setMap`.
  *
+ * **The weather is `weatherRuntime`** (`entities/world/Weather.ts`), read each frame; rain fades in
+ * and out over `RAIN.fadeSeconds` and never shows indoors.
+ *
  * **The clock is `dt`-driven.** `update` is called only from live gameplay and the death screen,
  * so pause, menus, cutscenes and transitions freeze it with no pause flag reaching this file.
  */
@@ -47,9 +50,9 @@ import {
   TIME_PERSIST_BUCKETS,
   VIGNETTE_INNER_RADIUS,
   VIGNETTE_TEXTURE_SIZE,
-  Weather,
 } from '../../entities/world/LightingConfig';
 import { deriveLightMap, type LightMapSource } from '../../entities/world/LightMap';
+import { Weather, weatherRuntime } from '../../entities/world/Weather';
 import { gameStore } from '../../state/gameStore';
 
 /** sRGB byte → linear 0..1. */
@@ -195,7 +198,6 @@ export class LightingSystem {
   /** The last value this system wrote to (or read from) the store. */
   private persistedTime: number;
 
-  private weather = Weather.CLEAR;
   /** 0..1 fade between clear and rain. */
   private rainAmount = 0;
 
@@ -259,7 +261,7 @@ export class LightingSystem {
     this.time = wrap01(this.time + dt / DAY_LENGTH_SECONDS);
     this.persistClock();
 
-    const target = this.weather === Weather.RAIN && !this.indoor ? 1 : 0;
+    const target = weatherRuntime.weather === Weather.RAIN && !this.indoor ? 1 : 0;
     const step = dt / RAIN.fadeSeconds;
     this.rainAmount = target > this.rainAmount
       ? Math.min(target, this.rainAmount + step)
@@ -294,14 +296,6 @@ export class LightingSystem {
       s.width = width;
       s.height = height;
     }
-  }
-
-  /**
-   * Sets the weather. Nothing calls this yet — the trigger is a later task. Rain fades in and
-   * out over `RAIN.fadeSeconds`, and never shows indoors.
-   */
-  setWeather(weather: Weather): void {
-    this.weather = weather;
   }
 
   /**

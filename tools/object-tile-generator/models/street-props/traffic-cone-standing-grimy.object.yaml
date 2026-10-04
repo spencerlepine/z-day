@@ -1,0 +1,10 @@
+# Weathered variant of traffic-cone-standing: the reflective collar has worn down to grey grime.
+name: traffic-cone-standing-grimy
+description: A standing traffic cone, its reflective band worn to grey grime.
+cells: [1, 1]
+materials:
+  band: {ramp: stone, priority: 2}
+instances:
+  - include: traffic-cone-standing.object.yaml
+    foot: [8, 13]
+    seed: 12

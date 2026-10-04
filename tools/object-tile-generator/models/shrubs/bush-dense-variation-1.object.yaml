@@ -1,0 +1,27 @@
+# Dense bush, 1x1: one big full mound of tight, many leaf clumps in a darker olive than
+# bush-low-small, so it reads as thick, impassable growth. Fills the cell edge to edge; top ~y 2.
+name: bush-dense-variation-1
+description: A dense, full bush of tightly packed dark olive leaves.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 7, ry: 2.4, dy: -0.5}
+seed: 1
+render: {depth_jump: 0.22, ao: {strength: 1.0, threshold: 0.35}}
+
+materials:
+  leaf: {ramp: bush_dense_leaf, bands: [-0.25, 0.12, 0.5, 0.82]}   # shaded underside
+
+groups:
+  body: {k: 0.05}
+  front: {k: 0.05, join: 0.0}
+
+parts:
+  - {name: body, group: body, mat: leaf, ellipsoid: {c: [0, 0.2, 0.3], r: [0.34, 0.21, 0.29]}, noise: {amp: 0.03, freq: 9}}
+  - scatter: {seed: 3, count: 18, within: {c: [0, 0.2, 0.32], r: [0.33, 0.21, 0.29]}, shell: 0.8, size: [0.07, 0.11], zmin: -0.2}
+    group: body
+    mat: leaf
+  - {name: front, group: front, mat: leaf, ellipsoid: {c: [0.02, 0.02, 0.16], r: [0.29, 0.14, 0.16]}, noise: {amp: 0.025, freq: 10}}
+  - scatter: {seed: 6, count: 10, within: {c: [0.02, 0.02, 0.17], r: [0.28, 0.15, 0.17]}, shell: 0.8, size: [0.06, 0.09], zmin: -0.2}
+    group: front
+    mat: leaf

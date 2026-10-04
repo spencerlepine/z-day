@@ -8,11 +8,15 @@
  *  - Ambient sounds: a pool of one-shots played at random intervals to keep a map
  *    from feeling static (distant screams, creaking metal).
  *
+ * Both are fed by `setAmbience` from the map's fields, filtered by the weather: the `rain*` bed
+ * and one-shots play only while `weatherRuntime` says rain, and a change re-applies them.
+ *
  * Playback is gated on the first user gesture, since browsers block audio before
  * then; requests made earlier are queued and flushed once unlocked.
  */
 import { Howl } from 'howler';
 import { debugRuntime, MUSIC_FADE_MS, MUSIC_VOLUME } from '../../constants';
+import { Weather, weatherRuntime } from '../../entities/world/Weather';
 import { gameStore } from '../../state/gameStore';
 import { SoundDebugHUD } from '../../ui/debug/SoundDebugHUD';
 import { resolveAssetPath } from '../../utils/assetPath';
@@ -32,6 +36,14 @@ interface MusicTrack {
   path: string;
   howl: Howl;
   priority: MusicPriority;
+}
+
+/** A map's ambient audio — the `MapChunk` fields of the same names. */
+export interface MapAmbience {
+  ambientMusic?: string;
+  ambientSounds?: string[];
+  rainMusic?: string;
+  rainSounds?: string[];
 }
 
 /** Volume for ambient one-shots — mixed below music so they sit in the background. */
@@ -54,6 +66,7 @@ export class MusicSystem {
   private current: MusicTrack | null = null;
   private musicAmbient: MusicTrack | null = null;
   private cache = new Map<string, Howl>();
+  private ambience: MapAmbience = {};
 
   private ambientSounds: string[] = [];
   private ambientTimer: ReturnType<typeof setTimeout> | null = null;
@@ -71,6 +84,7 @@ export class MusicSystem {
       this.musicEnabled = enabled;
       this.syncMusicState(enabled);
     });
+    weatherRuntime.onChange(() => this.applyAmbience());
   }
 
   private waitForGesture() {
@@ -91,13 +105,27 @@ export class MusicSystem {
     document.addEventListener('keydown', unlock);
   }
 
+  /** Sets the map's bed and one-shots. Call wherever a chunk is populated. */
+  setAmbience(ambience: MapAmbience) {
+    this.ambience = ambience;
+    this.applyAmbience();
+  }
+
+  /** Picks the bed and one-shot pool for the current weather; unchanged layers keep playing. */
+  private applyAmbience() {
+    const raining = weatherRuntime.weather === Weather.RAIN;
+    const { ambientMusic, ambientSounds = [], rainMusic, rainSounds = [] } = this.ambience;
+    this.playMusic((raining ? rainMusic : undefined) ?? ambientMusic ?? null);
+    this.setAmbientSounds(raining ? [...ambientSounds, ...rainSounds] : ambientSounds);
+  }
+
   // --- Music layer (loops forever) ---
 
   /**
    * Sets the map's looping ambient track (null stops music). Crossfades in only if no
    * higher-priority override is currently playing.
    */
-  playMusic(path: string | null) {
+  private playMusic(path: string | null) {
     if (!path) {
       this.pendingMusic = null;
       this.stopMusic();
@@ -153,6 +181,7 @@ export class MusicSystem {
    * map track, so a boss/combat override would otherwise keep playing over the title screen.
    */
   stopAll() {
+    this.ambience = {};
     this.pendingMusic = null;
     this.pendingAmbient = [];
     this.musicAmbient = null;
@@ -163,7 +192,7 @@ export class MusicSystem {
   // --- Ambient sound layer (intermittent random playback) ---
 
   /** Replaces the ambient one-shot pool and restarts the random schedule. */
-  setAmbientSounds(paths: string[]) {
+  private setAmbientSounds(paths: string[]) {
     if (!this.unlocked) {
       this.pendingAmbient = paths;
       return;

@@ -1,0 +1,269 @@
+# White-tailed deer, BUCK - a young buck with small antlers. A variant of `deer-doe`: same
+# bones, camera and animations (copy the doe's `animations` block when it changes), plus
+# antlers and a thicker neck. See deer-doe.model for the rig notes.
+name: deer-buck
+description: Young white-tailed buck, small two-tine antlers, thicker neck; otherwise the doe.
+palette: apocalypse
+frame: [32, 32]
+
+# Chunkier than life so the legs and neck survive at 1x: 25 % wider, a little shorter.
+stylize: [0.92, 1.25, 1.0]
+
+camera:
+  elevation: 35
+  scale: 13.7           # the Malinois' px/m: life-size beside the dog
+  anchor: [16, 26]
+  fit: [idle]
+
+output:
+  sheet_name: "32x32-{anim}-sheet"
+  eight_directions: true     # + down_right, up_right; the game mirrors them for the left-hand three
+  required: [idle, walk, run, eat, death]   # wildlife: grazes instead of attacking
+
+materials:
+  coat:  {ramp: deer_coat}
+  dark:  {ramp: deer_dark}
+  white: {ramp: deer_white}
+  hoof:  {ramp: worn_black}
+  antler: {ramp: antler, priority: 3}
+  eye:   {color: nose, priority: 4}
+  nose:  {color: nose, priority: 2.5}
+
+groups:
+  body:   {k: 0.09}
+  head:   {k: 0.04, join: 0.05}
+  ear:    {k: 0.0,  join: 0.02}
+  leg:    {k: 0.0,  join: 0.05}
+  tail:   {k: 0.02, join: 0.03}
+  antler: {k: 0.01, join: 0.0}     # crisp against the head and ears
+  detail: {k: 0.0,  join: 0.0}
+
+bones:
+  - {name: root,        pivot: [0, 0, 0]}
+  - {name: spine_front, parent: root,        pivot: [0, 0, 0.76]}
+  - {name: spine_rear,  parent: root,        pivot: [0, 0, 0.76]}
+  - {name: neck,        parent: spine_front, pivot: [0.33, 0, 0.84]}
+  - {name: head,        parent: neck,        pivot: [0.50, 0, 1.17], scale: 1.55}
+  - {name: ear,         parent: head,        pivot: [0.49, 0.045, 1.27], mirror: true}
+  - {name: tail,        parent: spine_rear,  pivot: [-0.47, 0, 0.88]}
+  - {name: fl,          parent: spine_front, pivot: [0.28, 0.10, 0.66], mirror: true}   # shoulder
+  - {name: fl_lower,    parent: fl,          pivot: [0.29, 0.10, 0.34], mirror: true}   # knee (carpus)
+  - {name: hl,          parent: spine_rear,  pivot: [-0.33, 0.11, 0.72], mirror: true}  # hip
+  - {name: hl_lower,    parent: hl,          pivot: [-0.25, 0.11, 0.46], mirror: true}  # stifle
+  - {name: hl_foot,     parent: hl_lower,    pivot: [-0.38, 0.11, 0.30], mirror: true}  # hock
+
+x-coat: &coat
+  - {where: "z > 0.90", mat: dark}                 # darker along the spine: the up view's shape
+  - {where: "z < 0.65", mat: white}                # belly
+
+parts:
+  # barrel
+  - {name: chest, bone: spine_front, mat: coat, regions: *coat,
+     ellipsoid: {c: [0.22, 0, 0.76], r: [0.19, 0.14, 0.17]}}
+  - {name: ribs,  bone: spine_front, mat: coat, regions: *coat,
+     ellipsoid: {c: [0.02, 0, 0.77], r: [0.22, 0.15, 0.16]}}
+  - {name: loin,  bone: spine_rear,  mat: coat, regions: *coat,
+     ellipsoid: {c: [-0.20, 0, 0.79], r: [0.18, 0.135, 0.14]}}
+  - name: rump
+    bone: spine_rear
+    mat: coat
+    regions:
+      - {where: "z > 0.90", mat: dark}
+      - {where: "(x < -0.44) & (z < 0.86)", mat: white}   # white rump patch under the tail
+      - {where: "z < 0.65", mat: white}
+    ellipsoid: {c: [-0.34, 0, 0.80], r: [0.15, 0.14, 0.15]}
+  - name: neck
+    bone: neck
+    mat: coat
+    regions:
+      - {where: "(z > 0.94) & (x > 0.43) & (z < 1.08)", mat: white}    # throat patch
+    cone: {a: [0.31, 0, 0.85], b: [0.49, 0, 1.15], r1: 0.125, r2: 0.075}   # rut neck: thicker than the doe's
+
+  # head: long tapered face, dark nose band, big ears
+  - {name: skull,  bone: head, group: head, mat: coat,
+     ellipsoid: {c: [0.52, 0, 1.22], r: [0.09, 0.065, 0.07]}}
+  - name: muzzle
+    bone: head
+    group: head
+    mat: coat
+    regions:
+      - {where: "(x > 0.615) & (x < 0.645)", mat: white}   # pale band behind the nose
+      - {where: "x > 0.645", mat: dark}
+    cone: {a: [0.56, 0, 1.20], b: [0.665, 0, 1.095], r1: 0.05, r2: 0.034}
+  - {name: nose, bone: head, group: detail, mat: nose,
+     ellipsoid: {c: [0.688, 0, 1.085], r: [0.022, 0.028, 0.024]}}
+  - {name: eye, bone: head, mirror: true, group: detail, mat: eye,
+     ellipsoid: {c: [0.565, 0.058, 1.24], r: [0.02, 0.018, 0.02]}}
+  - name: ear
+    bone: ear
+    mirror: true
+    group: ear
+    mat: coat
+    regions:
+      - {where: "y > 0.095", mat: dark}
+    cone: {a: [0.49, 0.045, 1.27], b: [0.455, 0.115, 1.355], r1: 0.048, r2: 0.018}   # short: stylize and the head scale both widen it
+    squash: {center: [0.47, 0.08, 1.31], scale: [0.6, 1, 1]}
+
+  # antlers: a short main beam curving up and forward, one brow tine. Authored at 1/1.55 of
+  # their on-screen size (the head bone's scale); radius 0.03 is the ~1.3 px minimum after it.
+  - {name: antler_base, bone: head, mirror: true, group: antler, mat: antler,
+     cone: {a: [0.505, 0.03, 1.27], b: [0.49, 0.06, 1.37], r1: 0.032, r2: 0.03}}
+  - {name: antler_beam, bone: head, mirror: true, group: antler, mat: antler,
+     cone: {a: [0.49, 0.06, 1.37], b: [0.565, 0.07, 1.43], r1: 0.03, r2: 0.026}}   # sweeps forward over the face
+  - {name: antler_tine, bone: head, mirror: true, group: antler, mat: antler,
+     cone: {a: [0.50, 0.06, 1.38], b: [0.51, 0.055, 1.46], r1: 0.028, r2: 0.024}}   # the upright tine
+
+  # front legs: slender, straight, black hoof
+  - {name: fl_upper, bone: fl, mirror: true, group: leg, mat: coat, far_shade: true,
+     cone: {a: [0.28, 0.10, 0.66], b: [0.29, 0.10, 0.34], r1: 0.065, r2: 0.045}}
+  - {name: fl_cannon, bone: fl_lower, mirror: true, group: leg, mat: coat, far_shade: true,
+     cone: {a: [0.29, 0.10, 0.34], b: [0.30, 0.10, 0.06], r1: 0.045, r2: 0.04}}
+  - {name: fl_hoof, bone: fl_lower, mirror: true, group: leg, mat: hoof, far_shade: true,
+     cone: {a: [0.30, 0.10, 0.06], b: [0.315, 0.10, 0.025], r1: 0.042, r2: 0.04}}
+
+  # hind legs: thigh forward to the stifle, back to a high hock, straight cannon down
+  - {name: hl_thigh, bone: hl, mirror: true, group: leg, mat: coat, far_shade: true,
+     cone: {a: [-0.33, 0.11, 0.72], b: [-0.25, 0.11, 0.46], r1: 0.11, r2: 0.06}}
+  - {name: hl_gaskin, bone: hl_lower, mirror: true, group: leg, mat: coat, far_shade: true,
+     cone: {a: [-0.25, 0.11, 0.46], b: [-0.38, 0.11, 0.30], r1: 0.055, r2: 0.042}}
+  - {name: hl_cannon, bone: hl_foot, mirror: true, group: leg, mat: coat, far_shade: true,
+     cone: {a: [-0.38, 0.11, 0.30], b: [-0.36, 0.11, 0.06], r1: 0.042, r2: 0.04}}
+  - {name: hl_hoof, bone: hl_foot, mirror: true, group: leg, mat: hoof, far_shade: true,
+     cone: {a: [-0.36, 0.11, 0.06], b: [-0.345, 0.11, 0.025], r1: 0.042, r2: 0.04}}
+
+  # tail: brown on top, white underneath (the flag that goes up when it bolts)
+  - name: tail
+    bone: tail
+    group: tail
+    mat: dark
+    regions:
+      - {where: "z < 0.82 - 0.6*(x + 0.47)", mat: white}
+    cone: {a: [-0.47, 0, 0.88], b: [-0.57, 0, 0.74], r1: 0.055, r2: 0.045}
+
+# Channels: <bone>.<pitch|yaw|roll|tx|ty|tz|scale|swell>. A mirrored base name (ear, fl, hl...)
+# drives both sides. The tail points back and down, so NEGATIVE pitch lifts it (the flag).
+animations:
+  idle:                      # stand alert: breathe, flick the tail, swivel an ear, glance
+    fps: 6
+    loop: true
+    frames: {down: 4, right: 12, up: 4}
+    vars:
+      breath: "0.5 - 0.5*cos(tau*f/4)"
+      flick: "between(f, 4, 6)"                  # right only: tail flick on breath 2
+      ear_tw: "between(f, 8, 10)"                # right only: ear swivel on breath 3
+      look: "keys(f, [[8, 0], [9, 1], [11, 1], [12, 0]])"
+    channels:
+      spine_front.swell: "1 + 0.03*breath"
+      neck.pitch: "1.5*breath"
+      tail.pitch: "-35*flick"
+      ear_l.pitch: "25*ear_tw"
+      ear_r.pitch: "-10*ear_tw"
+      head.yaw: "10*look"
+      head.pitch: "-4*look"
+
+  walk:                      # slow 4-beat walk (LH, LF, RH, RF a quarter apart), head nods
+    fps: 8
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+      amp: "0.6 + 0.4*side_on"     # shorter steps where the body is foreshortened
+      lh: "ph"
+      lf: "ph - tau/4"
+      rh: "ph - tau/2"
+      rf: "ph - 3*tau/4"
+    channels:
+      root.tz: "0.01*(0.5 - 0.5*cos(2*ph))"
+      spine_front.pitch: "1.2*sin(2*ph)"
+      neck.pitch: "-6 + 3*sin(2*ph)"
+      ear.pitch: 6
+      fl_l.pitch: "18*amp*sin(lf)"
+      fl_r.pitch: "18*amp*sin(rf)"
+      fl_lower_l.pitch: "-50*max(0, cos(lf))"   # hoof lifts while the leg swings forward
+      fl_lower_r.pitch: "-50*max(0, cos(rf))"
+      hl_l.pitch: "15*amp*sin(lh)"
+      hl_r.pitch: "15*amp*sin(rh)"
+      hl_lower_l.pitch: "-18*max(0, cos(lh))"
+      hl_lower_r.pitch: "-18*max(0, cos(rh))"
+      hl_foot_l.pitch: "26*max(0, cos(lh))"
+      hl_foot_r.pitch: "26*max(0, cos(rh))"
+      tail.pitch: "-4*sin(ph)"
+
+  run:                       # the bolt: bounding gallop, white tail flag up, ears back
+    fps: 12
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+      reach: "sin(ph)"               # +1 = front legs forward, hind legs back (stretched out)
+      ph2: "ph - 0.5"
+      amp: "0.65 + 0.35*side_on"
+    channels:
+      root.tx: {right: -0.04, down: -0.03, up: 0.03}
+      root.tz: "0.06*amp*(0.5 + 0.5*reach)"     # airborne while stretched out
+      root.pitch: "4*cos(ph)"
+      spine_front.pitch: "4*reach"
+      spine_rear.pitch: "-4*reach"
+      neck.pitch: "-14 - 4*reach"               # neck reaches forward
+      head.pitch: "6 + 3*reach"
+      ear.pitch: 25
+      ear.roll: -8
+      fl_l.pitch: "40*amp*sin(ph)"
+      fl_r.pitch: "40*amp*sin(ph2)"
+      fl_lower_l.pitch: "-90*max(0, cos(ph))"   # forelegs fold up under the chest
+      fl_lower_r.pitch: "-90*max(0, cos(ph2))"
+      hl_l.pitch: "-32*amp*sin(ph)"
+      hl_r.pitch: "-32*amp*sin(ph2)"
+      hl_lower_l.pitch: "-30*max(0, -cos(ph))"
+      hl_lower_r.pitch: "-30*max(0, -cos(ph2))"
+      hl_foot_l.pitch: "40*max(0, -cos(ph))"
+      hl_foot_r.pitch: "40*max(0, -cos(ph2))"
+      tail.pitch: "-95 + 6*reach"               # the flag
+
+  eat:                       # graze: head down to the grass, crop, tug, lift up to chew and look
+    fps: 6
+    loop: true
+    frames: 12
+    vars:
+      dn: "keys(f, [[0, 0], [2, 1], [8, 1], [10, 0]])"      # 0 = head up, 1 = muzzle in the grass
+      nib: "seq(f, [0, 0, 0, 1, 0, 1, 0.3, 1, 0, 0, 0, 0])"  # crop and tug
+      chew: "seq(f, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0])"
+    channels:
+      spine_front.pitch: "-6*dn"
+      spine_front.tz: "-0.03*dn"
+      neck.tx: "0.04*dn"
+      neck.tz: "-0.12*dn"
+      neck.pitch: "-78*dn + 4*nib"
+      head.pitch: "-28*dn - 6*nib + 3*chew"
+      ear.pitch: "10*dn"
+      ear.roll: "-6*dn"
+      fl.pitch: "6*dn"
+      tail.pitch: "-20*seq(f, [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0])"
+
+  death:                     # buckle, topple onto the left side, legs out, then sink
+    fps: 10
+    loop: false
+    frames: 8
+    pivots:
+      root: [0, 0.16, 0]
+    vars:
+      roll: "seq(f, [8, 30, 62, 92, 88, 88, 88, 88])"
+      fall: "sin(radians(roll))"
+      down: "seq(f, [0, 0, 0, 0, 0, 0.14, 0.30, 0.6])"
+      stiff: "seq(f, [0, 0.4, 0.8, 1, 1, 1, 1, 1])"
+    channels:
+      root.roll: "roll"
+      root.ty: {down: "-0.75*fall", up: "-0.75*fall", right: "-0.40*fall"}
+      root.tx: {down: "-0.40*fall", down_right: "-0.30*fall", up: "0.12*fall", right: "-0.05*fall"}
+      root.tz: "-down"
+      root.pitch: "seq(f, [8, 4, 0, 0, 0, 0, 0, 0])"
+      neck.pitch: "seq(f, [18, 6, -22, -46, -52, -52, -52, -52])"
+      neck.roll: "seq(f, [0, 0, 6, 12, 16, 16, 16, 16])"
+      head.pitch: "seq(f, [12, 4, -4, -10, -12, -12, -12, -12])"
+      ear.pitch: "seq(f, [20, 15, 10, 10, 10, 10, 10, 10])"
+      ear.roll: "seq(f, [0, -20, -50, -75, -80, -80, -80, -80])"   # ears point sideways: fold them with roll, not pitch
+      ear.yaw: "seq(f, [0, 20, 40, 55, 60, 60, 60, 60])"
+      fl.pitch: "-10 + 34*stiff"
+      fl_lower.pitch: "seq(f, [-30, -20, 0, 0, 0, 0, 0, 0])"
+      hl.pitch: "6 - 26*stiff"
+      tail.pitch: "seq(f, [-40, -20, 0, 10, 14, 14, 14, 14])"

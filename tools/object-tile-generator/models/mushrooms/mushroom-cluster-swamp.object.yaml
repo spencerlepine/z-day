@@ -1,0 +1,12 @@
+# Sickly dull-yellow swamp mushrooms: variation-1 slightly smaller and reseeded, swamp cap ramp.
+name: mushroom-cluster-swamp
+description: A small cluster of sickly dull-yellow swamp mushrooms. Non-blocking ground clutter.
+cells: [1, 1]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.35}}
+materials:
+  cap: {ramp: mushroom_clusters_cap_swamp, bands: [-0.3, 0.1, 0.42]}
+instances:
+- include: mushroom-cluster-variation-1.object.yaml
+  foot: [8, 14]
+  seed: 7
+  stretch: [1.0, 1.0, 1.15]

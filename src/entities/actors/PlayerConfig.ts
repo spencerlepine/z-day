@@ -40,7 +40,7 @@ export const PLAYER_STATS = {
 };
 
 /**
- * The ground point under the player's feet inside a 32×32 sheet cell (the sprite-generator's
+ * The ground point under the player's feet inside a 32×32 sheet cell (the character-sprite-generator's
  * `camera.anchor`, see the comment above). Anything drawn to stand exactly where the player
  * stands — a mounted gun's axis — lines its own frame anchor up with this one.
  */
@@ -232,7 +232,7 @@ export const PLAYER_SPRINT_HOLD_THRESHOLD = 0.14;
  *
  * `speed` is tiles/second and is *derived*, not typed in, so re-tuning `PLAYER_STATS.speed`
  * or the sprint multiplier can't silently desync the legs from the ground. `frameDuration`
- * is the fps each sheet was authored at in `tools/sprite-generator/models/player.model`
+ * is the fps each sheet was authored at in `tools/character-sprite-generator/models/player.model`
  * — walk and run both 8 frames at 16 fps, one stride per 0.5 s — which is the part that
  * cannot be derived. Re-cut either sheet and this changes with it.
  *

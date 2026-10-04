@@ -1,0 +1,33 @@
+# Base trash bag pile: three slumped, knotted bin bags heaped in one cell.
+# Each bag is its own group (join: 0) so the outline separates them; lumpy noise gives the
+# stuffed-plastic look. Variants include this file and override bag_a/bag_b/bag_c ramps.
+name: trash-bag-pile-variation-1
+description: A heap of three worn dark-grey garbage bags.
+cells: [1, 1]
+render: {depth_jump: 0.1}
+materials:
+  bag_a: {ramp: trash-bag-pile-black, bands: [-0.25, 0.3, 0.86]}
+  bag_b: {ramp: trash-bag-pile-black, bands: [-0.25, 0.3, 0.86]}
+  bag_c: {ramp: trash-bag-pile-black, bands: [-0.25, 0.3, 0.86]}
+foot: [8, 13]
+box: [12, 5]
+shadow: {rx: 6.5, ry: 2.5, dy: -1}
+seed: 1
+groups:
+  a: {k: 0.03}
+  b: {k: 0.03, join: 0.0}
+  c: {k: 0.03, join: 0.0}
+parts:
+# back-left bag, upright and full, tied neck with two flaps
+- {group: a, mat: bag_a, ellipsoid: {c: [-0.17, 0.13, 0.22], r: [0.2, 0.18, 0.23]}, noise: {amp: 0.035, freq: 5, seed: 11}}
+- {group: a, mat: bag_a, cone: {a: [-0.18, 0.13, 0.4], b: [-0.19, 0.13, 0.5], r1: 0.07, r2: 0.045}}
+- {group: a, mat: bag_a, ellipsoid: {c: [-0.25, 0.13, 0.56], r: [0.06, 0.045, 0.035]}, rot: [0, 0, 35]}
+- {group: a, mat: bag_a, ellipsoid: {c: [-0.13, 0.13, 0.56], r: [0.06, 0.045, 0.035]}, rot: [0, 0, -35]}
+# back-right bag, upright, a bit smaller
+- {group: b, mat: bag_b, ellipsoid: {c: [0.18, 0.11, 0.2], r: [0.18, 0.17, 0.2]}, rot: [0, 10, -8], noise: {amp: 0.035, freq: 5, seed: 12}}
+- {group: b, mat: bag_b, cone: {a: [0.2, 0.11, 0.36], b: [0.22, 0.11, 0.45], r1: 0.065, r2: 0.045}}
+- {group: b, mat: bag_b, ellipsoid: {c: [0.25, 0.11, 0.5], r: [0.06, 0.045, 0.035]}, rot: [0, 0, -30]}
+# front bag lying on its side, neck pointing east
+- {group: c, mat: bag_c, ellipsoid: {c: [-0.04, -0.12, 0.15], r: [0.23, 0.17, 0.15]}, rot: [0, -8, 6], noise: {amp: 0.03, freq: 5, seed: 13}}
+- {group: c, mat: bag_c, cone: {a: [0.16, -0.14, 0.15], b: [0.27, -0.15, 0.17], r1: 0.07, r2: 0.045}}
+- {group: c, mat: bag_c, ellipsoid: {c: [0.33, -0.15, 0.19], r: [0.04, 0.045, 0.06]}, rot: [0, 25, 0]}

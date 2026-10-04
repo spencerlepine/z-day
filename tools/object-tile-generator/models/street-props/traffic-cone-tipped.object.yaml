@@ -1,0 +1,28 @@
+# Tipped-over traffic cone lying east-west, base to the west, tip to the east.
+name: traffic-cone-tipped
+description: A traffic cone knocked over on its side, faded orange with a dirty reflective band.
+cells: [1, 1]
+foot: [8, 13]
+box: [10, 4]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 13
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  base: {ramp: stone_dark}
+  plastic: {ramp: traffic-cone-orange}
+  band: {ramp: traffic-cone-band, priority: 2}
+
+groups:
+  base: {k: 0.0}
+  cone: {k: 0.02, join: 0.0}
+
+parts:
+  # base stands on edge at the west end
+  - {name: base, group: base, mat: base, box: {c: [-0.27, 0, 0.15], half: [0.03, 0.15, 0.15], radius: 0.015}}
+  - name: cone
+    group: cone
+    mat: plastic
+    cone: {a: [-0.24, 0, 0.15], b: [0.30, 0, 0.05], r1: 0.14, r2: 0.04}
+    regions:
+      - {where: "(x > -0.02) & (x < 0.09)", mat: band}

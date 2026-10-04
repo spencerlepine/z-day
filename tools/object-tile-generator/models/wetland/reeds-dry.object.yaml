@@ -1,0 +1,9 @@
+# Reeds variant: variation-1 in dead winter straw (top-level materials win over the include's).
+name: reeds-dry
+description: A tuft of dead, straw-coloured reeds. Non-blocking lake and swamp edge filler.
+cells: [1, 1]
+materials:
+  blade: {ramp: cattails_reeds_dry, bands: [-0.2, 0.2, 0.6]}
+instances:
+  - include: reeds-variation-1.object.yaml
+    foot: [8, 14]

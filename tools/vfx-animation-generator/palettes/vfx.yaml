@@ -1,6 +1,6 @@
 # Effect colours, on top of the shared game palette.
 #
-# apocalypse.yaml is a verbatim copy of tools/sprite-generator/palettes/apocalypse.yaml: re-copy
+# apocalypse.yaml is a verbatim copy of tools/character-sprite-generator/palettes/apocalypse.yaml: re-copy
 # it to sync, never edit it here. Effect-only ramps live in this file, which `extends` it, so
 # every model can still use the character ramps (rust, concrete, ...) by name.
 #
@@ -33,6 +33,7 @@ ramps:
   # --- ground (lit)
   char:          [[30, 26, 24],    [44, 38, 34],    [62, 54, 48]]      # burnt wood, scorch
   fuel_slick:    [[34, 30, 28],    [50, 44, 40],    [70, 62, 54]]      # spilled petrol: oily dark brown
+  flare_casing:  [[86, 32, 34],    [120, 46, 48],   [160, 68, 64]]     # road-flare paper tube: the inventory icon's dark red (120, 46, 48)
   dirt_clod:     [[50, 40, 32],    [72, 58, 44],    [96, 78, 58]]      # kicked-up earth and debris
 
 singles:

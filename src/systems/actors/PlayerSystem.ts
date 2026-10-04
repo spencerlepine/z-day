@@ -449,9 +449,6 @@ export class PlayerSystem {
     stamina?.update(dt, this.rolling, playerDebuffs.has(DebuffType.STARVING));
     const exhausted = !!stamina?.isExhausted && !this.rolling;
 
-    // Ticked after the armor-sheet sync so the filter lands on the live sprite.
-    this.hitFlash.update(dt, this.sprite);
-
     // The tell for the rooted breather is UI-side — the stamina bar, via `staminaExhausted`
     // below. It used to be a gray pulse on the sprite, which read as a status effect (petrified,
     // dying) rather than as "winded", and competed with the damage tint for the same filter slot.
@@ -605,6 +602,12 @@ export class PlayerSystem {
       this.camera.follow(camTargetX, camTargetY);
     }
     this.syncSpritePosition(player.x, player.y);
+
+    // Last, once the sprite's frame and facing are final: the overlay copies the sprite's texture
+    // and anchor, and `applyDirectionalMirror` flips anchor.x on a left/right turn. Ticked any
+    // earlier, a turn on the flash frame drew the red copy a whole sprite-width off — and the
+    // hit-stop that rides the same damage froze it there.
+    this.hitFlash.update(dt, this.sprite);
   }
 
   /**

@@ -1,0 +1,34 @@
+# Small cast-iron street lamp, 1x3 cells (the medium-tree footprint): a square plinth, a thin
+# fluted pole and a gothic box lantern with a pointed cap. Unlit (dead grid). Base model for the
+# lamp-post-small-* variants, which include it and override `iron` / `glass`.
+name: lamp-post-small
+description: A small cast-iron street lamp with a box lantern, unlit; the power is long gone.
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 4.5, ry: 2}
+seed: 7
+render: {depth_jump: 0.25, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  iron: {ramp: lamp_post_iron, bands: [-0.35, 0.05, 0.55]}
+  glass: {ramp: lamp_post_glass, bands: [-0.5, -0.1, 0.4]}
+
+groups:
+  post: {k: 0.03}
+  lantern: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: plinth, group: post, mat: iron, box: {c: [0, 0, 0.13], half: [0.16, 0.16, 0.13], radius: 0.02}}
+  - {name: flare, group: post, mat: iron, cone: {a: [0, 0, 0.26], b: [0, 0, 0.62], r1: 0.11, r2: 0.06}}
+  - {name: pole, group: post, mat: iron, cone: {a: [0, 0, 0.6], b: [0, 0, 2.25], r1: 0.07, r2: 0.06}}
+  - {name: collar, group: post, mat: iron, ellipsoid: {c: [0, 0, 2.25], r: [0.1, 0.1, 0.06]}}
+  - {name: plate, group: lantern, mat: iron, box: {c: [0, 0, 2.32], half: [0.19, 0.19, 0.035], radius: 0.01}}
+  - name: glass
+    group: lantern
+    mat: glass
+    box: {c: [0, 0, 2.58], half: [0.16, 0.16, 0.23], radius: 0.01}
+    regions:
+      - {where: "(abs(x) > 0.12) & (abs(y) > 0.12)", mat: iron}
+  - {name: roof, group: lantern, mat: iron, cone: {a: [0, 0, 2.83], b: [0, 0, 2.95], r1: 0.2, r2: 0.03}}
+  - {name: finial, group: lantern, mat: iron, ellipsoid: {c: [0, 0, 3.02], r: [0.045, 0.045, 0.06]}}

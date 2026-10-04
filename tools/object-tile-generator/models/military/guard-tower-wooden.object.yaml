@@ -1,0 +1,91 @@
+# Military guard tower: four timber legs with X-bracing carry a plank cabin with an open
+# lookout band, corner posts and an overhanging olive-drab corrugated roof. A steel ladder runs up
+# the front (south) face. Origin = middle of the front leg line on the ground; the legs extend
+# north 1.5 m. 3x5 cells; only the leg footprint collides, and every cell sorts at the front legs.
+name: guard-tower-wooden
+description: A weathered timber military guard tower on four braced legs, with a plank lookout cabin, corrugated olive roof and a front ladder.
+cells: [3, 5]
+foot: [24, 75]
+box: [38, 14]
+shadow: {rx: 22, ry: 6, dy: -6}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  timber: {ramp: oak_bark}
+  brace: {ramp: oak_bark, bands: [-0.4, 0.1, 0.55]}
+  plank: {ramp: dead_wood, bands: [-0.5, -0.1, 0.4]}
+  seam: {ramp: oak_bark, bands: [5, 6, 7], priority: 2}
+  dark: {ramp: oak_bark, bands: [5, 6, 7]}
+  roof: {ramp: shipping-container-olive, bands: [0.2, 0.68, 0.98]}
+  rib: {ramp: shipping-container-olive, bands: [0.75, 0.99, 1.5], priority: 2}
+  fascia: {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7]}
+  steel: {ramp: lamp_post_iron, priority: 2}
+
+groups:
+  legs: {k: 0.0}
+  bracing: {k: 0.0, join: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+  cabin: {k: 0.0, join: 0.0}
+  roof: {k: 0.0, join: 0.0}
+
+parts:
+  # four legs, leaning slightly inward toward the cabin
+  - {name: leg-sw, group: legs, mat: timber, cone: {a: [-1.12, 0.0, 0.0], b: [-0.98, 0.12, 2.55], r1: 0.085, r2: 0.075}}
+  - {name: leg-se, group: legs, mat: timber, cone: {a: [1.12, 0.0, 0.0], b: [0.98, 0.12, 2.55], r1: 0.085, r2: 0.075}}
+  - {name: leg-nw, group: legs, mat: timber, cone: {a: [-1.12, 1.5, 0.0], b: [-0.98, 1.38, 2.55], r1: 0.085, r2: 0.075}}
+  - {name: leg-ne, group: legs, mat: timber, cone: {a: [1.12, 1.5, 0.0], b: [0.98, 1.38, 2.55], r1: 0.085, r2: 0.075}}
+  # front X-brace and a mid tie beam; side braces
+  - {name: brace-f1, group: bracing, mat: brace, cone: {a: [-1.08, -0.01, 0.35], b: [1.0, 0.1, 2.25], r1: 0.05, r2: 0.05}}
+  - {name: brace-f2, group: bracing, mat: brace, cone: {a: [1.08, -0.01, 0.35], b: [-1.0, 0.1, 2.25], r1: 0.05, r2: 0.05}}
+  - {name: tie-f, group: bracing, mat: brace, cone: {a: [-1.06, 0.04, 1.3], b: [1.06, 0.04, 1.3], r1: 0.05, r2: 0.05}}
+  - {name: brace-w, group: bracing, mat: brace, cone: {a: [-1.1, 0.05, 0.4], b: [-1.0, 1.35, 2.2], r1: 0.045, r2: 0.045}}
+  - {name: brace-e, group: bracing, mat: brace, cone: {a: [1.1, 0.05, 0.4], b: [1.0, 1.35, 2.2], r1: 0.045, r2: 0.045}}
+  # steel ladder up the front, offset east of centre
+  - {name: rail-w, group: ladder, mat: steel, cone: {a: [0.22, -0.26, 0.0], b: [0.22, -0.14, 2.6], r1: 0.035, r2: 0.035}}
+  - {name: rail-e, group: ladder, mat: steel, cone: {a: [0.58, -0.26, 0.0], b: [0.58, -0.14, 2.6], r1: 0.035, r2: 0.035}}
+  - {name: rung-1, group: ladder, mat: steel, cone: {a: [0.22, -0.24, 0.5], b: [0.58, -0.24, 0.5], r1: 0.03, r2: 0.03}}
+  - {name: rung-2, group: ladder, mat: steel, cone: {a: [0.22, -0.22, 1.0], b: [0.58, -0.22, 1.0], r1: 0.03, r2: 0.03}}
+  - {name: rung-3, group: ladder, mat: steel, cone: {a: [0.22, -0.2, 1.5], b: [0.58, -0.2, 1.5], r1: 0.03, r2: 0.03}}
+  - {name: rung-4, group: ladder, mat: steel, cone: {a: [0.22, -0.18, 2.0], b: [0.58, -0.18, 2.0], r1: 0.03, r2: 0.03}}
+  - {name: rung-5, group: ladder, mat: steel, cone: {a: [0.22, -0.16, 2.4], b: [0.58, -0.16, 2.4], r1: 0.03, r2: 0.03}}
+  # cabin: floor deck, plank half-walls, corner posts; the lookout band above is open
+  - {name: deck, group: cabin, mat: timber, box: {c: [0, 0.75, 2.6], half: [1.18, 0.9, 0.06]}}
+  - name: wall-s
+    group: cabin
+    mat: plank
+    box: {c: [0, -0.12, 2.9], half: [1.15, 0.03, 0.25]}
+    regions:
+      - {where: "abs(((z - 2.65) % 0.17) - 0.085) < 0.025", mat: seam}
+  - name: wall-n
+    group: cabin
+    mat: plank
+    box: {c: [0, 1.62, 2.9], half: [1.15, 0.03, 0.25]}
+  - name: wall-w
+    group: cabin
+    mat: plank
+    box: {c: [-1.15, 0.75, 2.9], half: [0.03, 0.87, 0.25]}
+    regions:
+      - {where: "abs(((z - 2.65) % 0.17) - 0.085) < 0.025", mat: seam}
+  - name: wall-e
+    group: cabin
+    mat: plank
+    box: {c: [1.15, 0.75, 2.9], half: [0.03, 0.87, 0.25]}
+    regions:
+      - {where: "abs(((z - 2.65) % 0.17) - 0.085) < 0.025", mat: seam}
+  # dark interior behind the lookout opening (back wall, upper half)
+  # dark interior volume: its front face shows through the open lookout band
+  - {name: interior, group: cabin, mat: dark, box: {c: [0, 0.8, 3.5], half: [1.1, 0.76, 0.4]}}
+  - {name: post-sw, group: cabin, mat: timber, box: {c: [-1.15, -0.12, 3.3], half: [0.06, 0.06, 0.65]}}
+  - {name: post-se, group: cabin, mat: timber, box: {c: [1.15, -0.12, 3.3], half: [0.06, 0.06, 0.65]}}
+  - {name: post-nw, group: cabin, mat: timber, box: {c: [-1.15, 1.62, 3.3], half: [0.06, 0.06, 0.65]}}
+  - {name: post-ne, group: cabin, mat: timber, box: {c: [1.15, 1.62, 3.3], half: [0.06, 0.06, 0.65]}}
+  - {name: sill-s, group: cabin, mat: timber, box: {c: [0, -0.12, 3.17], half: [1.15, 0.05, 0.03]}}
+  # overhanging corrugated roof, sloping down to the front
+  - name: roof
+    group: roof
+    mat: roof
+    box: {c: [0, 0.78, 4.0], half: [1.3, 0.94, 0.06], radius: 0.02}
+    regions:
+      - {where: "(z > 4.0) & (abs(((x + 1.3) % 0.3) - 0.15) < 0.035)", mat: rib}
+      - {where: "y < -0.1", mat: fascia}

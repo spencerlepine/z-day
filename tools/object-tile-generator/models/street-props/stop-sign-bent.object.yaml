@@ -1,0 +1,37 @@
+# Knocked-askew stop sign, 1x2 cells: same post foot, sign and materials as stop-sign-variation-1,
+# but the post is kinked back (north) above the base and the sign is turned and twisted.
+# The sign parts' centres, rotations and region expressions are the upright sign's, transformed by
+# one rotation (generated once; the region terms are the sign-local x/z written in world x, y, z).
+name: stop-sign-bent
+description: A stop sign on a galvanized post bent back by an impact, the sign knocked askew.
+cells: [1, 2]
+foot: [8, 29]
+box: [4, 3]
+shadow: {rx: 3, ry: 1.5}
+seed: 2
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post: {ramp: trash-can-steel}
+  red:  {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.2]}
+  rim:  {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.2], priority: 2}
+
+groups:
+  post: {k: 0.02}
+  sign: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post-low, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0.01, 0.55], r1: 0.05, r2: 0.048}}
+  - {name: post-high, group: post, mat: post, cone: {a: [0, 0.01, 0.55], b: [-0.045, 0.2, 1.33], r1: 0.048, r2: 0.045}}
+  - name: plate
+    group: sign
+    mat: red
+    rot: [14.0000, 18.0000, 16.0000]
+    box: {c: [-0.0430, 0.1620, 1.3880], half: [0.32, 0.02, 0.32]}
+    regions:
+      - {where: "maximum(maximum(abs(((x - -0.0500) * 0.9228 + (y - 0.1900) * 0.2998 + (z - 1.3800) * 0.2419)), abs(((x - -0.0500) * -0.3063 + (y - 0.1900) * 0.1903 + (z - 1.3800) * 0.9327))), (abs(((x - -0.0500) * 0.9228 + (y - 0.1900) * 0.2998 + (z - 1.3800) * 0.2419)) + abs(((x - -0.0500) * -0.3063 + (y - 0.1900) * 0.1903 + (z - 1.3800) * 0.9327))) * 0.7071) > 0.27", mat: rim}
+      - {where: "(abs(((x - -0.0500) * -0.3063 + (y - 0.1900) * 0.1903 + (z - 1.3800) * 0.9327)) < 0.035) & (abs(((x - -0.0500) * 0.9228 + (y - 0.1900) * 0.2998 + (z - 1.3800) * 0.2419)) < 0.19) & (abs(((x - -0.0500) * 0.9228 + (y - 0.1900) * 0.2998 + (z - 1.3800) * 0.2419) + 0.03) > 0.025)", mat: rim}
+  - {group: sign, mat: red, op: subtract, rot: [56.1593, 38.4868, 28.7023], box: {c: [0.1837, 0.3422, 1.8199], half: [0.2, 0.1, 0.2]}}
+  - {group: sign, mat: red, op: subtract, rot: [56.1593, 38.4868, 28.7023], box: {c: [0.4090, 0.2022, 1.1340], half: [0.2, 0.1, 0.2]}}
+  - {group: sign, mat: red, op: subtract, rot: [56.1593, 38.4868, 28.7023], box: {c: [-0.4949, 0.1217, 1.6420], half: [0.2, 0.1, 0.2]}}
+  - {group: sign, mat: red, op: subtract, rot: [56.1593, 38.4868, 28.7023], box: {c: [-0.2697, -0.0183, 0.9561], half: [0.2, 0.1, 0.2]}}

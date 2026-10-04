@@ -2,8 +2,7 @@
  * ItemGrid — the slot matrix itself: the recess, the cells, and what a cell draws.
  *
  * Promoted out of `InventoryOverlay` because the chest overlay shows the *same* grid — the same
- * cell art from `/sprites/hud/16x16-inventory-slots.png`, the same lit cursor frame over it, the
- * same quantity badge and rarity outline. `src/ui/` forbids surface-to-surface imports, so the chest
+ * cell ring, the same lit cursor frame, the same quantity badge and rarity ring. `src/ui/` forbids surface-to-surface imports, so the chest
  * overlay could not have reached into the inventory for them, and a second copy of the CSS is
  * exactly how the two grids would drift apart a sprite or a shade at a time.
  *
@@ -17,7 +16,8 @@
  */
 import { ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { gameStore, type InventorySlot } from '../../state/gameStore';
-import { UI_THEME, uiPx } from '../styles/SharedStyles';
+import { artPx, bunkerBevelCss, steppedCorners } from '../styles/BunkerStyles';
+import { uiPx } from '../styles/SharedStyles';
 import {
   injectSlotCellStyles,
   SLOT_CELL_U,
@@ -49,8 +49,8 @@ export const CELL_SIZE_U = SLOT_CELL_U;
 export const CELL_GAP_U = SLOT_GAP_U;
 
 /**
- * Grid panel padding + border per side (UI units), from `.inv-grid-panel`. The border is a
- * `--ui-line-2` hairline and the padding makes up the rest, so the chrome is exactly this.
+ * Grid panel chrome per side (UI units), from `.inv-grid-panel`: its padding. The sunken bevel's 2
+ * art px are painted inside it, and fit 5u at every scale step.
  */
 export const GRID_PANEL_CHROME_U = 5;
 
@@ -171,56 +171,62 @@ export function injectItemGridStyles() {
 
   const style = document.createElement('style');
   style.textContent = `
-    /* The grid recess — deliberately darker than any panel, so the matrix of cells inside
-       it reads as physically sunk into the console rather than laid on top of it. */
+    /*
+     * The grid recess — a sunken well, darker than any panel, lit along its bottom-right and shaded
+     * top-left, so the matrix of cells reads as physically sunk into the console.
+     */
     .inv-grid-panel {
-      background: ${UI_THEME.inventoryRecess};
-      border: var(--ui-line-2) solid var(--ui-border-dark);
-      box-shadow: inset 0 0 0 var(--ui-line) var(--ui-inner-line);
-      padding: calc(${uiPx(GRID_PANEL_CHROME_U)} - var(--ui-line-2));
+      --bv-outline: var(--ui-border-dark);
+      --bv-frame-top: var(--ui-bg-black);
+      --bv-frame: var(--ui-bg-black);
+      --bv-frame-shade: var(--ui-metal);
+      --bv-recess: var(--ui-inventory-recess);
+      --bv-face: var(--ui-inventory-recess);
+      --bv-face-shade: var(--ui-inventory-recess);
+      padding: ${uiPx(GRID_PANEL_CHROME_U)};
     }
+${bunkerBevelCss('.inv-grid-panel', { chamfer: 2, frame: 1, recess: 0 })}
     .inv-grid {
       display: grid;
       grid-template-columns: repeat(var(--grid-cols, ${GRID_COLS}), ${uiPx(CELL_SIZE_U)});
       grid-template-rows: repeat(var(--grid-rows, ${VISIBLE_ROWS}), ${uiPx(CELL_SIZE_U)});
       gap: ${uiPx(CELL_GAP_U)};
     }
-    .inv-cell {
-      background-color: ${UI_THEME.inventoryCellEmpty};
+    /*
+     * Fill hierarchy on the cell face (SlotCell sets empty and occupied): hover lighter, the cursor
+     * lightest. That, not an alternating checkerboard, is what makes the matrix legible at a glance.
+     * An empty cell is never transparent: the visible empty box is the whole point of a grid that
+     * shows the capacity a backpack bought you.
+     */
+    .inv-cell:hover {
+      --bv-face: var(--ui-inventory-cell-hover);
     }
     /*
-     * Fill hierarchy behind the slot art: an occupied cell reads a shade lighter than an
-     * empty one, hover lighter again, and the cursor cell lightest. That, not an
-     * alternating checkerboard, is what makes the matrix legible at a glance — a
-     * checkerboard would fight the item icons sitting on top of it.
-     *
-     * An empty cell is never transparent: the visible empty box is the whole point of a
-     * grid that shows the capacity a backpack bought you.
+     * A cell beyond current capacity: no slot box, only a faint stepped hollow, so the grid keeps its
+     * shape while reading as unavailable rather than as free room.
      */
-    .inv-cell:has(.slot-cell__icon) {
-      background-color: ${UI_THEME.inventoryCell};
-    }
-    .inv-cell:hover {
-      background-color: ${UI_THEME.inventoryCellHover};
-    }
-    .inv-cell.cursor {
-      background-color: ${UI_THEME.inventoryCellSelected};
-    }
-    /* A cell beyond current capacity: no slot box, just the recess showing through. */
     .inv-cell-void {
-      background-image: none;
-      background-color: transparent;
+      position: relative;
+    }
+    .inv-cell-void::before {
+      content: '';
+      position: absolute;
+      inset: ${artPx(2)};
+      clip-path: ${steppedCorners(2)};
+      background:
+        linear-gradient(var(--ui-inventory-cell-empty), var(--ui-inventory-cell-empty)) top / 100% ${artPx(1)} no-repeat,
+        linear-gradient(var(--ui-inventory-cell-empty), var(--ui-inventory-cell-empty)) bottom / 100% ${artPx(1)} no-repeat,
+        linear-gradient(var(--ui-inventory-cell-empty), var(--ui-inventory-cell-empty)) left / ${artPx(1)} 100% no-repeat,
+        linear-gradient(var(--ui-inventory-cell-empty), var(--ui-inventory-cell-empty)) right / ${artPx(1)} 100% no-repeat;
     }
     /*
      * The one "not your cursor right now" treatment, applied per *cell* — a grid cell, an armor
-     * slot, a weapon slot. Never to a row: opacity applies to the whole subtree, so a dimmed row
-     * could not host the bright destination slot a pending equip has to keep readable.
-     * Dimmed and desaturated rather than hidden, since the player still has to read what is
-     * there to decide.
+     * slot, a weapon slot. Never to a row, so a frozen row can still host the bright destination slot
+     * a pending equip has to keep readable. Drained and darkened rather than faded: the frame stays
+     * solid, and the player can still read what is there to decide.
      */
     .dimmed {
-      opacity: 0.35;
-      filter: grayscale(1);
+      filter: grayscale(1) brightness(0.5);
     }
   `;
   document.head.appendChild(style);

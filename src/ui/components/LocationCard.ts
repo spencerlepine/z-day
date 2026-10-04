@@ -9,7 +9,7 @@ import { Difficulty } from '../../entities/actors/EnemyTypes';
 import { DIFFICULTY_COLORS } from './MapData';
 import { UILayer } from '../Layers';
 import { uiPx } from '../styles/SharedStyles';
-import { artPx, bunkerBevelCss, injectBunkerStyles, plateCss, UI_BUNKER_CLASS } from '../styles/BunkerStyles';
+import { artPx, bunkerBevelCss, injectBunkerStyles, plateCss } from '../styles/BunkerStyles';
 
 /** Player-facing name for each difficulty tier, in ascending order — the pips follow it. */
 const DANGER_LABELS: Record<Difficulty, string> = {
@@ -33,7 +33,7 @@ export class LocationCard {
     injectBunkerStyles();
     injectStyles(fadeMs);
     this.el = document.createElement('div');
-    this.el.className = `ui-location-card ${UI_BUNKER_CLASS}`;
+    this.el.className = 'ui-location-card';
     (document.getElementById('game-container') || document.body).appendChild(this.el);
   }
 

@@ -21,7 +21,7 @@ import {
   paintFog,
   type DiscoveryStore,
 } from '../ui/components/MapDiscovery';
-import { MINIMAP_TILE_PX, MINIMAP_WIDTH_PX } from '../ui/components/MinimapViewport';
+import { MINIMAP_VIEWPORT_TILES_WIDE } from '../ui/components/MinimapViewport';
 
 /** A manifest with one 100×80 chunk at the world's origin — all `MapDiscovery` reads. */
 function fakeManifest(worldId = 'world-a'): MinimapManifest {
@@ -103,7 +103,7 @@ describe('DiscoveryGrid.revealCircle', () => {
 
 describe('discovery radius', () => {
   it('is half the minimap viewport\'s width, in tiles', () => {
-    expect(DISCOVERY_RADIUS_TILES).toBe(MINIMAP_WIDTH_PX / MINIMAP_TILE_PX / 2);
+    expect(DISCOVERY_RADIUS_TILES).toBe(MINIMAP_VIEWPORT_TILES_WIDE / 2);
   });
 });
 

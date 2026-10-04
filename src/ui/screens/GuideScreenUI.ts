@@ -8,7 +8,7 @@ import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { ButtonVariant, keycapHtml, KeycapPlacement, menuEntryHtml, uiPx, uiPxValue } from '../styles/SharedStyles';
-import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, UI_BUNKER_CLASS, windowHtml } from '../styles/BunkerStyles';
+import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, windowHtml } from '../styles/BunkerStyles';
 import { UILayer } from '../Layers';
 
 /**
@@ -65,7 +65,7 @@ export class GuideScreenUI implements Screen {
     // Deliberately NO .ui-screen fade-in: this screen can replace live gameplay (quit from
     // the pause menu), and fading in over it flashes the lit world for the fade's duration —
     // the pause dim is already gone by then. See .ui-screen in ui-styles.ts.
-    this.overlay.className = `ui-panel ${UI_BUNKER_CLASS}`;
+    this.overlay.className = 'ui-panel';
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);

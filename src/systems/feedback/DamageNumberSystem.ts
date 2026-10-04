@@ -1,13 +1,18 @@
 import { Container, Text } from 'pixi.js';
 import { createWorldText, WorldTextSize, worldTextStyle } from '../../ui/styles/GameText';
+import { UI_THEME } from '../../ui/styles/SharedStyles';
 
 /**
  * One style per flavour, built once. These used to be allocated per spawn, which meant a
  * fresh TextStyle for every hit landed in a fight.
+ *
+ * The palette's own colours — amber for a crit, the stat card's damage-flash red for a hit taken,
+ * ivory for a hit dealt — over the shared world-text stroke. A crit is told apart by size and colour,
+ * never bold: DotGothic16 has no bold face, so the canvas would smear a synthetic one.
  */
-const CRIT_STYLE = worldTextStyle({ size: WorldTextSize.LARGE, fill: '#ffcc00', bold: true });
-const PLAYER_STYLE = worldTextStyle({ fill: '#ff4444' });
-const ENEMY_STYLE = worldTextStyle({ fill: '#ffffff' });
+const CRIT_STYLE = worldTextStyle({ size: WorldTextSize.LARGE, fill: UI_THEME.buttonTextHover });
+const PLAYER_STYLE = worldTextStyle({ fill: UI_THEME.statBarHpFlashLit });
+const ENEMY_STYLE = worldTextStyle({ fill: UI_THEME.text });
 
 interface DamageNumber {
   text: Text;

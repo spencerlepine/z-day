@@ -1,7 +1,7 @@
 import { ScreenId, screenManager } from '../ScreenManager';
 import { MenuNavigation } from '../components/MenuNavigation';
 import { ButtonVariant, menuEntryHtml } from '../styles/SharedStyles';
-import { artPx, injectBunkerStyles, UI_BUNKER_CLASS } from '../styles/BunkerStyles';
+import { artPx, injectBunkerStyles } from '../styles/BunkerStyles';
 import type { Screen } from '../ScreenManager';
 import { UILayer } from '../Layers';
 
@@ -23,7 +23,7 @@ export class DeathScreenUI implements Screen {
     this.overlay = document.createElement('div');
     this.overlay.id = 'death-screen';
     // Shared screen fade-in — see .ui-screen in ui-styles.ts.
-    this.overlay.classList.add('ui-screen', UI_BUNKER_CLASS);
+    this.overlay.classList.add('ui-screen');
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);

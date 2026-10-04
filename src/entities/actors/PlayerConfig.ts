@@ -261,11 +261,7 @@ export const PLAYER_ROLL_DOUBLE_TAP_WINDOW = 0.28;
 /** Whoosh played once at the start of a roll. */
 export const PLAYER_ROLL_SOUND = '/sfx/footsteps/roll.ogg';
 
-/**
- * Seconds after a roll finishes before another can start. A small bar above the
- * player's head refills over this window, then hides — so the value doubles as the
- * refill animation duration.
- */
+/** Seconds after a roll finishes before another can start. */
 export const PLAYER_ROLL_COOLDOWN = 1.2;
 
 /**

@@ -24,7 +24,8 @@
  * HUD's own and follow the same rule. Both live in a layer above the frame rather than inside its
  * clipped screen, or the overhang would be cut off.
  *
- * The bezel is the shared `.ui-map-frame` (COMPACT), the same component as the full-screen map's.
+ * The bezel is the shared `.ui-map-frame` (COMPACT), the same bunker plate family as the full-screen
+ * map's LARGE frame.
  *
  * **Radar mode samples through `RadarSampler`**, which owns the rules: latched once per sweep, a
  * `dt` clock, squared range tests. Contacts carry their **world** position,
@@ -39,7 +40,6 @@ import { TILE_SIZE } from '../../constants';
 import { player } from '../../entities/actors/Player';
 import { ItemId } from '../../entities/items/ItemId';
 import { gameStore } from '../../state/gameStore';
-import { spriteIconHtml } from '../../systems/render/SpriteAtlas';
 // Type-only: the systems are injected after construction rather than via the constructor.
 import type { DogSystem } from '../../systems/actors/DogSystem';
 import type { EnemySystem } from '../../systems/actors/EnemySystem';
@@ -47,20 +47,22 @@ import type { InteractableSystem } from '../../systems/gameplay/InteractableSyst
 import type { MountedWeaponSystem } from '../../systems/gameplay/MountedWeaponSystem';
 import { decodeRoomPixels, findMinimapRoom, loadMinimapManifest } from '../components/MapData';
 import { MapMarkerLayer, MarkerEdge } from '../components/MapMarkerLayer';
-import { MINIMAP_TILE_PX, MINIMAP_VIEWPORT_TILES, MINIMAP_WIDTH_PX } from '../components/MinimapViewport';
+import { MINIMAP_TILE_ART, MINIMAP_VIEWPORT_TILES, MINIMAP_VIEWPORT_TILES_WIDE } from '../components/MinimapViewport';
 import { RadarSampler } from '../components/RadarSampler';
 import { clampToViewportEdge } from '../components/ViewportEdge';
-import {
-  injectSharedUIStyles,
-  MAP_FRAME_INSET_PX,
-  MapFrameSize,
-  UI_THEME,
-} from '../styles/SharedStyles';
+import { artPx, bunkerBevelCss, injectBunkerStyles } from '../styles/BunkerStyles';
+import { MAP_FRAME_COMPACT_INSET_ART, MapFrameSize, onUiScaleChange, UI_THEME, uiArtFor, uiScale } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 import { safeAreaRoot } from '../SafeArea';
 
-/** On-screen height of the panel: the viewport's tile count at `MINIMAP_TILE_PX` (120px). */
-const MINIMAP_HEIGHT_PX = MINIMAP_VIEWPORT_TILES * MINIMAP_TILE_PX;
+/*
+ * The panel follows the UI scale through the art pixel (`--ui-art`), so everything below is in art
+ * pixels: CSS writes it through `artPx()`, and JS that positions by number multiplies by `art`
+ * (whole px at every scale step). At 1280×720 one art pixel is 2px — a 6px tile, a 180×120 screen.
+ */
+/** The screen's size, in art pixels. */
+const SCREEN_W_ART = MINIMAP_VIEWPORT_TILES_WIDE * MINIMAP_TILE_ART;
+const SCREEN_H_ART = MINIMAP_VIEWPORT_TILES * MINIMAP_TILE_ART;
 
 /**
  * How far the minimap's radar sweep reaches, in tiles.
@@ -74,28 +76,27 @@ const MINIMAP_RADAR_RANGE_TILES = 18;
 const MINIMAP_RADAR_SWEEP_INTERVAL = 2;
 
 /** The bezel's thickness: the map screen sits this far in from the HUD's outer edge. */
-const BEZEL_PX = MAP_FRAME_INSET_PX[MapFrameSize.COMPACT];
+const BEZEL_ART = MAP_FRAME_COMPACT_INSET_ART;
 
-/** Blip diameter — a touch over one tile (6px), so a contact reads at a glance. */
-const BLIP_SIZE_PX = 8;
+/** Blip size — a touch over one tile, so a contact reads at a glance. */
+const BLIP_ART = 4;
+/** How far each corner of a blip is cut, making it a stepped plus-square rather than a box. */
+const BLIP_CUT_ART = 1;
 
 /** The player's dot: one tile's width, so it reads as "you are on this tile". */
-const PLAYER_DOT_PX = MINIMAP_TILE_PX;
+const PLAYER_DOT_ART = MINIMAP_TILE_ART;
 
 /**
- * The radar-mode badge on the top-right corner, and how far its box hangs past each edge.
- *
- * The box is much bigger than the radar looks, because the item sprite's art fills only the
- * middle ~40% × 70% of its 1024px frame; at this size the visible radar is about 24×40px. The
- * overhangs are uneven for the same reason — tuned so the *drawn* radar, not its transparent
- * margin, pokes a few px past the top and right edges.
+ * The radar-mode badge: a riveted tab bolted over the bezel's top-right corner, holding a pixel
+ * radar scope drawn for this size (`RADAR_BADGE_SRC`) — the radar item's own 1024px art turns to
+ * speckle at a few dozen pixels. In art pixels: the tab's side,
+ * how far it hangs past the top and right edges, and the scope (tab minus outline, band, recess).
  */
-const RADAR_ICON_PX = 40;
-const RADAR_ICON_OVERHANG_TOP_PX = 12;
-const RADAR_ICON_OVERHANG_RIGHT_PX = 15;
+const RADAR_TAB_ART = 16;
+const RADAR_TAB_OVERHANG_ART = 5;
+const RADAR_BADGE_ART = 10;
+const RADAR_BADGE_SRC = '/sprites/ui/10x10-radar-badge.png';
 
-/** CSS px per world pixel: a tile is `MINIMAP_TILE_PX` px across. */
-const SCALE = MINIMAP_TILE_PX / TILE_SIZE;
 
 export class MinimapHUD {
   private container: HTMLDivElement;
@@ -120,7 +121,6 @@ export class MinimapHUD {
    */
   private mountedWeaponSystem: MountedWeaponSystem | null = null;
   private mounted = false;
-  private radarIconBuilt = false;
   /**
    * The player position the terrain and blips were last placed against. Both only move when the
    * player does (or on a sweep, which clears this), so a frame standing still costs one
@@ -131,13 +131,18 @@ export class MinimapHUD {
   /** Reused by every `markers.place` call, so the per-frame projection allocates no closure. */
   private projectFromX = 0;
   private projectFromY = 0;
+  /** Screen px per art pixel at the live UI scale. Read after the shared styles set the scale. */
+  private art: number;
+  /** The decoded room's size in manifest pixels, and how many tiles each spans — kept to re-size on a scale change. */
+  private terrainSource: { w: number; h: number; tilesPerPixel: number } | null = null;
   private project = (worldX: number, worldY: number) => ({
-    x: (worldX - this.projectFromX) * SCALE,
-    y: (worldY - this.projectFromY) * SCALE,
+    x: (worldX - this.projectFromX) * this.pxPerWorldPx(),
+    y: (worldY - this.projectFromY) * this.pxPerWorldPx(),
   });
 
   constructor() {
-    injectSharedUIStyles();
+    injectBunkerStyles();
+    this.art = uiArtFor(uiScale());
 
     this.container = document.createElement('div');
     this.container.id = 'hud-minimap';
@@ -147,8 +152,8 @@ export class MinimapHUD {
           position: absolute;
           top: 0;
           right: 0;
-          width: ${MINIMAP_WIDTH_PX + BEZEL_PX * 2}px;
-          height: ${MINIMAP_HEIGHT_PX + BEZEL_PX * 2}px;
+          width: ${artPx(SCREEN_W_ART + BEZEL_ART * 2)};
+          height: ${artPx(SCREEN_H_ART + BEZEL_ART * 2)};
           z-index: ${UILayer.HUD};
           pointer-events: none;
         }
@@ -170,10 +175,10 @@ export class MinimapHUD {
          */
         #hud-minimap .minimap-pins {
           position: absolute;
-          left: ${BEZEL_PX}px;
-          top: ${BEZEL_PX}px;
-          width: ${MINIMAP_WIDTH_PX}px;
-          height: ${MINIMAP_HEIGHT_PX}px;
+          left: ${artPx(BEZEL_ART)};
+          top: ${artPx(BEZEL_ART)};
+          width: ${artPx(SCREEN_W_ART)};
+          height: ${artPx(SCREEN_H_ART)};
           z-index: 3;
         }
         #hud-minimap .minimap-terrain {
@@ -187,41 +192,52 @@ export class MinimapHUD {
           position: absolute;
           inset: 0;
         }
+        /* Two tones of one red: a fill inside a darker edge, the corners cut to a stepped plus. */
         #hud-minimap .minimap-blip {
           position: absolute;
           left: 0;
           top: 0;
-          width: ${BLIP_SIZE_PX}px;
-          height: ${BLIP_SIZE_PX}px;
-          border-radius: 1px;
-          /* Two tones of one red: the fill inside a darker hairline edge. */
-          background: var(--ui-radar-blip-hostile);
-          box-shadow: inset 0 0 0 1px var(--ui-radar-blip-hostile-edge);
+          width: ${artPx(BLIP_ART)};
+          height: ${artPx(BLIP_ART)};
+          background:
+            linear-gradient(var(--ui-radar-blip-hostile), var(--ui-radar-blip-hostile))
+              ${artPx(BLIP_CUT_ART)} ${artPx(BLIP_CUT_ART)} / ${artPx(BLIP_ART - BLIP_CUT_ART * 2)} ${artPx(BLIP_ART - BLIP_CUT_ART * 2)} no-repeat,
+            var(--ui-radar-blip-hostile-edge);
+          clip-path: ${blipShape()};
         }
         #hud-minimap .minimap-player {
           position: absolute;
-          left: ${(MINIMAP_WIDTH_PX - PLAYER_DOT_PX) / 2}px;
-          top: ${(MINIMAP_HEIGHT_PX - PLAYER_DOT_PX) / 2}px;
-          width: ${PLAYER_DOT_PX}px;
-          height: ${PLAYER_DOT_PX}px;
+          left: ${artPx((SCREEN_W_ART - PLAYER_DOT_ART) / 2)};
+          top: ${artPx((SCREEN_H_ART - PLAYER_DOT_ART) / 2)};
+          width: ${artPx(PLAYER_DOT_ART)};
+          height: ${artPx(PLAYER_DOT_ART)};
           background: var(--ui-map-player-mark);
-          box-shadow: inset 0 0 0 1px var(--ui-map-player-mark-edge);
+          box-shadow: inset 0 0 0 var(--ui-line) var(--ui-map-player-mark-edge);
         }
-        /* A sibling of the clipped frame, not a child — the chamfer would cut the overhang off. */
+        /* A sibling of the frame, not a child, so the bezel's screen clip can't cut the overhang off. */
         #hud-minimap .minimap-radar-icon {
+          --bv-outline: var(--ui-border-dark);
+          --bv-frame-top: var(--ui-metal-light);
+          --bv-frame: var(--ui-metal);
+          --bv-frame-shade: var(--ui-metal-shade);
+          --bv-recess: var(--ui-bg-black);
+          --bv-face: var(--ui-panel-dark);
+          --bv-face-shade: var(--ui-panel-dark);
           position: absolute;
-          top: -${RADAR_ICON_OVERHANG_TOP_PX}px;
-          right: -${RADAR_ICON_OVERHANG_RIGHT_PX}px;
-          width: ${RADAR_ICON_PX}px;
-          height: ${RADAR_ICON_PX}px;
+          top: ${artPx(-RADAR_TAB_OVERHANG_ART)};
+          right: ${artPx(-RADAR_TAB_OVERHANG_ART)};
+          width: ${artPx(RADAR_TAB_ART)};
+          height: ${artPx(RADAR_TAB_ART)};
           z-index: 2;
+          display: grid;
+          place-items: center;
         }
-        /*
-         * spriteIconHtml sets nearest-neighbour inline, which is right for 16px item art scaled
-         * up but speckles a 1024px sprite scaled down ~20×. Smooth it for this one icon.
-         */
-        #hud-minimap .minimap-radar-icon > div {
-          image-rendering: auto !important;
+${bunkerBevelCss('#hud-minimap .minimap-radar-icon', { chamfer: 2, frame: 1, positioned: false })}
+        #hud-minimap .minimap-radar-badge {
+          width: ${artPx(RADAR_BADGE_ART)};
+          height: ${artPx(RADAR_BADGE_ART)};
+          background: url(${RADAR_BADGE_SRC}) 0 0 / 100% 100% no-repeat;
+          image-rendering: pixelated;
         }
       </style>
     `;
@@ -255,12 +271,44 @@ export class MinimapHUD {
 
     this.radarIcon = document.createElement('div');
     this.radarIcon.className = 'minimap-radar-icon';
+    this.radarIcon.innerHTML = '<div class="minimap-radar-badge"></div>';
     this.container.appendChild(this.radarIcon);
 
     safeAreaRoot().appendChild(this.container);
 
     // Hidden until `index.ts` finishes booting and turns the gameplay HUD on — see SlotBarHUD.
     this.setVisible(false);
+
+    // The CSS follows the art pixel by itself; the numbers JS positions by need re-reading.
+    onUiScaleChange((scale) => {
+      this.art = uiArtFor(scale);
+      this.sizeTerrain();
+      this.placedAtX = NaN;
+    });
+  }
+
+  /** Screen px per world pixel: a tile is `MINIMAP_TILE_ART` art pixels across. */
+  private pxPerWorldPx(): number {
+    return (MINIMAP_TILE_ART * this.art) / TILE_SIZE;
+  }
+
+  /** The screen's size in screen px, at the live scale. */
+  private screenW(): number {
+    return SCREEN_W_ART * this.art;
+  }
+
+  private screenH(): number {
+    return SCREEN_H_ART * this.art;
+  }
+
+  /** Scales the decoded terrain canvas up to the live tile size. */
+  private sizeTerrain() {
+    if (!this.terrainSource) return;
+    const { w, h, tilesPerPixel } = this.terrainSource;
+    // A manifest pixel spans `tilesPerPixel` tiles; the CSS size is what scales it up.
+    const pxPerSourcePixel = tilesPerPixel * TILE_SIZE * this.pxPerWorldPx();
+    this.terrain.style.width = `${w * pxPerSourcePixel}px`;
+    this.terrain.style.height = `${h * pxPerSourcePixel}px`;
   }
 
   setEnemySystem(sys: EnemySystem) {
@@ -306,10 +354,8 @@ export class MinimapHUD {
     ctx.fillStyle = UI_THEME.minimapNoData;
     for (const [x, y, runW] of room.blocked) ctx.fillRect(x, y, runW, 1);
 
-    // A manifest pixel spans `tilesPerPixel` tiles; the CSS size is what scales it up.
-    const pxPerSourcePixel = manifest.tilesPerPixel * TILE_SIZE * SCALE;
-    this.terrain.style.width = `${w * pxPerSourcePixel}px`;
-    this.terrain.style.height = `${h * pxPerSourcePixel}px`;
+    this.terrainSource = { w, h, tilesPerPixel: manifest.tilesPerPixel };
+    this.sizeTerrain();
     this.terrain.style.display = 'block';
     this.placedAtX = NaN;
   }
@@ -349,14 +395,14 @@ export class MinimapHUD {
     this.markers.sync();
     this.projectFromX = playerCX;
     this.projectFromY = playerCY;
-    this.markers.place(this.project, MINIMAP_WIDTH_PX, MINIMAP_HEIGHT_PX);
+    this.markers.place(this.project, this.screenW(), this.screenH());
   }
 
   /** The terrain moves opposite to the player so their spot stays under the centre dot. */
   private placeTerrain(playerCX: number, playerCY: number) {
     // Rounded to whole px so the pixelated canvas doesn't shimmer between screen pixels.
-    const left = Math.round(MINIMAP_WIDTH_PX / 2 - playerCX * SCALE);
-    const top = Math.round(MINIMAP_HEIGHT_PX / 2 - playerCY * SCALE);
+    const left = Math.round(this.screenW() / 2 - playerCX * this.pxPerWorldPx());
+    const top = Math.round(this.screenH() / 2 - playerCY * this.pxPerWorldPx());
     this.terrain.style.transform = `translate(${left}px, ${top}px)`;
   }
 
@@ -372,14 +418,16 @@ export class MinimapHUD {
         this.blipEls.push(el);
       }
       el.style.display = 'block';
+      const scale = this.pxPerWorldPx();
       const p = clampToViewportEdge(
-        (contacts[i].worldX - playerCX) * SCALE,
-        (contacts[i].worldY - playerCY) * SCALE,
-        MINIMAP_WIDTH_PX,
-        MINIMAP_HEIGHT_PX,
+        (contacts[i].worldX - playerCX) * scale,
+        (contacts[i].worldY - playerCY) * scale,
+        this.screenW(),
+        this.screenH(),
       );
-      const x = MINIMAP_WIDTH_PX / 2 + p.x - BLIP_SIZE_PX / 2;
-      const y = MINIMAP_HEIGHT_PX / 2 + p.y - BLIP_SIZE_PX / 2;
+      const half = (BLIP_ART * this.art) / 2;
+      const x = Math.round(this.screenW() / 2 + p.x - half);
+      const y = Math.round(this.screenH() / 2 + p.y - half);
       el.style.transform = `translate(${x}px, ${y}px)`;
     }
     for (let i = contacts.length; i < this.blipEls.length; i++) {
@@ -393,13 +441,7 @@ export class MinimapHUD {
    */
   private applyRadarMode() {
     this.placedAtX = NaN;
-    // Built lazily, once the HUD is actually up: the sprite atlas is loaded by then, but not
-    // necessarily when the HUD is constructed, and an unloaded frame would latch an empty badge.
-    if (this.radarUnlocked && this.wantVisible && !this.radarIconBuilt) {
-      this.radarIcon.innerHTML = spriteIconHtml('radar');
-      this.radarIconBuilt = true;
-    }
-    this.radarIcon.style.display = this.radarUnlocked ? 'block' : 'none';
+    this.radarIcon.style.display = this.radarUnlocked ? '' : 'none';
     if (!this.radarUnlocked) {
       for (const el of this.blipEls) el.style.display = 'none';
     }
@@ -417,4 +459,12 @@ export class MinimapHUD {
   private applyDisplay() {
     this.container.style.display = this.wantVisible && !this.mounted ? 'block' : 'none';
   }
+}
+
+/** A blip's outline: a square with each corner cut `BLIP_CUT_ART` in — a stepped plus. */
+function blipShape(): string {
+  const a = artPx(BLIP_CUT_ART);
+  const b = artPx(BLIP_ART - BLIP_CUT_ART);
+  const e = artPx(BLIP_ART);
+  return `polygon(${a} 0, ${b} 0, ${b} ${a}, ${e} ${a}, ${e} ${b}, ${b} ${b}, ${b} ${e}, ${a} ${e}, ${a} ${b}, 0 ${b}, 0 ${a}, ${a} ${a})`;
 }

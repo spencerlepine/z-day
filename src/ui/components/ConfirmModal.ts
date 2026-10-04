@@ -27,16 +27,11 @@ export class ConfirmModal {
   /** Run after the modal closes, whichever way it closed — the caller's cue to take its keys back. */
   private onClose: (() => void) | null = null;
 
-  /**
-   * `rootClass` goes on the modal's root — `UI_BUNKER_CLASS` for the bunker chrome. It has to be
-   * passed in because the modal mounts on `#game-container`, outside the surface that owns it, so it
-   * can't inherit that surface's scope.
-   */
-  constructor(rootClass = '') {
+  constructor() {
     injectBunkerStyles();
     ConfirmModal.injectStyles();
     this.modal = document.createElement('div');
-    this.modal.className = `ui-confirm-modal${rootClass ? ` ${rootClass}` : ''}`;
+    this.modal.className = 'ui-confirm-modal';
     this.modal.style.display = 'none';
     this.modal.innerHTML = `
       <section class="ui-confirm-box ui-window">
@@ -110,7 +105,7 @@ export class ConfirmModal {
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(7, 8, 4, 0.75);
+        background: var(--ui-dim-modal);
         font-family: var(--font-game);
       }
       /* A small window with full-size buttons. Capped so a long prompt wraps rather than

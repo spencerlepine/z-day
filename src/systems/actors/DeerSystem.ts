@@ -27,7 +27,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { AABB } from '../../components/Physics';
-import { debugRuntime, HEALTH_BAR_COLORS, TILE_SIZE } from '../../constants';
+import { debugRuntime, TILE_SIZE } from '../../constants';
 import { Direction } from '../../entities/Direction';
 import { type FleeSearchConfig, randomInRange } from '../../entities/actors/AiConfig';
 import { Deer, DeerState } from '../../entities/actors/Deer';
@@ -68,7 +68,7 @@ import {
   WanderLegEvent,
 } from './AiShared';
 import { AnimationSystem } from '../render/AnimationSystem';
-import { drawBar } from '../feedback/BarRenderer';
+import { BAR_STYLES, drawBar, placeBar } from '../feedback/BarRenderer';
 import { BLOOD_CHANCE, type BloodSystem } from '../feedback/BloodSystem';
 import type { DamageNumberSystem } from '../feedback/DamageNumberSystem';
 import type { DeathAnimationSystem } from '../feedback/DeathAnimationSystem';
@@ -89,8 +89,7 @@ const SPAWN_FACINGS = Object.values(Direction);
 /** Max seconds a freshly spawned deer's animation is advanced, so a herd doesn't breathe in step. */
 const SPAWN_ANIMATION_DESYNC_SECONDS = 2;
 
-/** Pixel height of the pop-up health bar and its gap above the head — the dog's. */
-const HEALTH_BAR_HEIGHT = 2;
+/** World px between the pop-up health bar and the head — the dog's. */
 const HEALTH_BAR_GAP = 1;
 /** zIndex fraction that sorts the bar just in front of its own deer's sprite. */
 const HEALTH_BAR_DEPTH_BIAS = 0.5;
@@ -473,9 +472,8 @@ export class DeerSystem {
       0, deer.hitboxOffsetY - this.animationSystem.headroom(`${animPrefix(deer.typeName)}${DeerAnim.IDLE}`),
     );
     const barW = deer.hitboxW;
-    drawBar(deer.healthBar, barW, HEALTH_BAR_HEIGHT, deer.healthFraction, HEALTH_BAR_COLORS, 0.5);
-    deer.healthBar.x = deer.centerX - barW / 2;
-    deer.healthBar.y = deer.y - headAboveHitbox - HEALTH_BAR_GAP - HEALTH_BAR_HEIGHT;
+    const { width, height } = drawBar(deer.healthBar, barW, deer.healthFraction, BAR_STYLES.health);
+    placeBar(deer.healthBar, deer.centerX - width / 2, deer.y - headAboveHitbox - HEALTH_BAR_GAP - height);
     deer.healthBar.zIndex = deer.sprite.zIndex + HEALTH_BAR_DEPTH_BIAS;
   }
 

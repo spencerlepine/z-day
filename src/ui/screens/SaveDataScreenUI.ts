@@ -6,7 +6,7 @@ import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
 import { ButtonVariant, menuEntryHtml, uiPx } from '../styles/SharedStyles';
-import { injectBunkerStyles, UI_BUNKER_CLASS, windowHtml } from '../styles/BunkerStyles';
+import { injectBunkerStyles, windowHtml } from '../styles/BunkerStyles';
 
 /**
  * SaveDataScreenUI — save management: start over, or export/import a save file.
@@ -30,7 +30,7 @@ export class SaveDataScreenUI implements Screen {
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
   /** Owns its own second cursor while it is up — see ConfirmModal. */
-  private confirmModal = new ConfirmModal(UI_BUNKER_CLASS);
+  private confirmModal = new ConfirmModal();
   private feedback: FeedbackMessage | null = null;
 
   constructor() {
@@ -40,7 +40,7 @@ export class SaveDataScreenUI implements Screen {
     // Deliberately NO .ui-screen fade-in: this is a base screen, and a base switch has
     // nothing behind it — fading in reveals the empty page for the fade's duration. See
     // .ui-screen in ui-styles.ts.
-    this.overlay.className = `ui-panel ${UI_BUNKER_CLASS}`;
+    this.overlay.className = 'ui-panel';
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);

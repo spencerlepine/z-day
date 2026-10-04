@@ -1,6 +1,6 @@
 import { ScreenId } from '../ScreenManager';
 import { uiPx } from '../styles/SharedStyles';
-import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, plateCss, UI_BUNKER_CLASS } from '../styles/BunkerStyles';
+import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, plateCss } from '../styles/BunkerStyles';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { UILayer } from '../Layers';
 import { StoryOverlay } from './StoryOverlay';
@@ -46,7 +46,7 @@ export class DialogOverlay extends StoryOverlay<DialogFrame> {
     this.overlay = document.createElement('div');
     this.overlay.id = 'dialog-overlay';
     // Shared screen fade-in — see .ui-screen in ui-styles.ts.
-    this.overlay.classList.add('ui-screen', UI_BUNKER_CLASS);
+    this.overlay.classList.add('ui-screen');
     this.overlay.style.display = 'none';
     injectDialogStyles();
 

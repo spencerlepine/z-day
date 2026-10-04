@@ -63,7 +63,7 @@ import { menuKeyHint, HintSource } from '../MenuKeyHintHUD';
 import { UILayer } from '../Layers';
 import { Screen, ScreenId } from '../ScreenManager';
 import { uiPx } from '../styles/SharedStyles';
-import { injectBunkerStyles, UI_BUNKER_CLASS, windowHtml } from '../styles/BunkerStyles';
+import { injectBunkerStyles, windowHtml } from '../styles/BunkerStyles';
 
 /** Which grid the one cursor is in. Listed top to bottom, the order UP/DOWN walk them. */
 enum ChestGrid {
@@ -145,7 +145,6 @@ export class ChestOverlay implements Screen {
     this.injectStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'chest-overlay';
-    this.overlay.className = UI_BUNKER_CLASS;
     this.overlay.style.display = 'none';
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
   }

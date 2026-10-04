@@ -70,14 +70,6 @@ const ROW_GAP_PX = 0;
  * affliction type at once runs past it, unclipped.
  */
 const STATUS_ROW_PX = 22;
-/**
- * The status cells' border, and the gap between the inside of that border and the icon — this
- * card's overrides of the shared cell (one hairline, icon filling the body). The border thickens
- * inwards (the cell's outer size is still `STATUS_ROW_PX`),
- * and the gap shrinks the icon, so it sits in the cell rather than filling it.
- */
-const STATUS_CELL_BORDER_LINES = 2;
-const STATUS_ICON_INSET_PX = 3;
 /** Gap between the values mode's text and the bar's right end. */
 const VALUE_INSET_PX = 3;
 /** Space above the status row, so the meters read as one group and the cells as another. */
@@ -251,13 +243,6 @@ function injectStatHudStyles() {
       width: auto;
       height: 100%;
       aspect-ratio: 1;
-      padding: calc(var(--ui-line) * ${STATUS_CELL_BORDER_LINES});
-    }
-    .stat-hud .ui-status-row .ui-buff__icon {
-      inset: ${u(STATUS_ICON_INSET_PX)};
-      /* spriteIconHtml sizes the icon inline at 100%; let the inset size it instead. */
-      width: auto !important;
-      height: auto !important;
     }
   `;
   document.head.appendChild(style);

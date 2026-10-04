@@ -61,7 +61,8 @@ scripts); everything else is in `lib/`, one module per phase, imported in a one-
 | `lib/river.mjs` | a RIVER chunk's own river: `riverCourse`, `layRiver`, `sealRiver` |
 | `lib/area-content.mjs` | a FOREST_PATH's trail (`planAreaTrail`) and a forest's groves (`planGroves`, `placeGroves`) |
 | `lib/interiors.mjs` | indoor `*_room` generation |
-| `lib/plateaus.mjs` | raised ground and holes: level maps (1–3 levels per area type, holes with dirt floors), ledge pieces by key from `tools/ledge-tile-generator/ledges.keys.json`, and a stair per step (`CONFIG.plateaus`) |
+| `lib/plateaus.mjs` | raised ground and holes: level maps (1–3 levels per area type, holes with dirt floors), vertical cliffs (`growCliff`: 2–3 rows with the rock bump at the foot, on the ground, on a slope hill or with a terrace on top), ledge pieces by key from `tools/ledge-tile-generator/ledges.keys.json` (cliff keys near a cliff), and a stair per step — a south stair takes a whole cliff face; stone, dirt or log, or a weighted roll of them per plateau (`CONFIG.plateaus`, `cliffs` and `stairStyle` per area type) |
+| `lib/sunken-water.mjs` | sunken water: a chunk's ponds of `minCells`+ drawn below the ground behind a half-height bank or a 2-3 row cliff (`CONFIG.sunkenWater`, `kinds` per area type), every cell the full water tile and the bank pieces by key from `tools/ledge-tile-generator/water-ledges.keys.json`; a pond that can't be drawn (shape, mixed shore, crowded, a key the sheet lacks) stays flat, as do the world's lakes and rivers and swamp water |
 | `lib/room.mjs` | `generateRoom`, center variants, biome object placement, boss |
 
 ## The layered ground system (V2)
@@ -283,12 +284,13 @@ of a patch that passed it on three sides. The order in `generateRoom` is now:
 | 2c | `planAreaTrail`, `planGroves` (area types with a `trail` / `groves`) | the openings | `plan.floor` / `plan.blocked` / `plan.borderFloor`, occupancy |
 | 3 | `markPlannedWaterOccupied` | `biomeGround`, `patchMaterialAt` | occupancy |
 | 4 | WALL: connection doors | the ring | Layer 5, `plan.keepDry` |
-| 4b | `placePlateaus` (`lib/plateaus.mjs`; own seeded stream) | occupancy, `plan` | Layer 4 (ledges), Layer 3 (stairs), `plan.blocked`, the hole floors' dirt, occupancy |
+| 4b | `placePlateaus` (`lib/plateaus.mjs`; own seeded stream) | occupancy, `plan` | Layer 4 (ledges and cliffs), Layer 3 (stairs), `plan.blocked`, the hole floors' dirt, occupancy |
 | 5 | `placeWallCompounds` | occupancy | Layer 5, `plan.floor` |
 | 6 | `placeBuildings` + `attachBuildingInteriors` | occupancy | Layer 5, `plan.blocked`, the door aprons |
 | 7 | `placeFenceEnclosure` × N | occupancy | interactables, `plan.floor` |
 | 8 | **`generateGroundOverlay`** | `plan` | **Layer 2** |
 | 8a | `finishHoleFloors` (`lib/plateaus.mjs`) | the placed holes | Layer 2: every hole floor cell the full dirt tile |
+| 8c | `placeSunkenWater` (`lib/sunken-water.mjs`; own seeded stream), after the underlay | Layers 1b and 2 | Layer 2: a sunken pond's cells the full water tile; Layer 4 (its bank), occupancy, `waterReserve` |
 | 9 | `markWaterOccupied`, RIVER: `sealRiver`, `markUnreachableOccupied` | Layer 2 | occupancy, Layer 4 (the river's plugs) |
 | 9b | `placeChunkProps` (`CONFIG.props`, from the compound, building and path records; own seeded stream per family) | everything above, `plan.path` | Layer 4, occupancy, the prop sheets in `tilesets` |
 | 10 | `placeChunkContainers` (from the compound, building, pen and trail records), signs, WALL: wall art, spawn, boss, `placeMountedWeapons` (in compound courtyards, own seeded stream), `placeGroves`, biome objects, `placeWorldEffects` (own seeded stream, walk-through) | everything | the rest, `mountedWeapons`, `effects` |
@@ -791,6 +793,11 @@ things about whether a map is *playable*:
 - **Plateaus** — read back from the `ledges` gids: every plateau has a stair, every stair faces south,
   east or west with the top behind it and clear ground in front, and (pixel flood, real colliders)
   per stair: with every stair blocked its landing and its approach never meet, and with the stairs open the approach reaches the landing.
+  Vertical cliffs (the sheet's `-cliffs` blocks) are ledges like any other here, so they too are climbable
+  only by their stairs; and, from the sheet's keys, no cliff piece on a cliff top's plain north edge is a wall.
+- **Sunken water** — read back from the `water-ledges` gids: every sunken pond is full, solid water tiles,
+  clear of the map's edge, and holds exactly the bank pieces of its shape's keys for one kind and shore;
+  every bank piece belongs to a pond; and, from the sheet's keys, no piece on a plain south shore is solid from its top.
 - **The way back** — for every transition A → B on every map, rooms included: from where the player
   lands in B, the 12×14 pixel flood reaches a door back to A without passing a keyed door (no key is
   placed in the world, so every keyed door is shut). And no link between two chunks needs a key.

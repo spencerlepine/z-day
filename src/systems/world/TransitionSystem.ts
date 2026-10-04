@@ -7,7 +7,7 @@
  * Displays location name and danger level during transition.
  */
 import { Difficulty } from '../../entities/actors/EnemyTypes';
-import { DIFFICULTY_COLORS } from '../../ui/components/MapData';
+import { LocationCard } from '../../ui/components/LocationCard';
 import { UILayer } from '../../ui/Layers';
 import type { StorySceneId } from '../../entities/world/StoryScenes';
 
@@ -34,22 +34,10 @@ const LABEL_FADE_MS = 300;
  */
 const SETTLE_FRAMES = 2;
 
-/** Color used when a map declares no difficulty. */
-const UNKNOWN_DANGER_COLOR = '#888';
-
-/** Player-facing name for each difficulty tier on the transition card. */
-const DANGER_LABELS: Record<Difficulty, string> = {
-  [Difficulty.SAFE]: 'Safe Zone',
-  [Difficulty.MODERATE]: 'Moderate',
-  [Difficulty.DANGEROUS]: 'Dangerous',
-  [Difficulty.HOSTILE]: 'Hostile',
-  [Difficulty.NIGHTMARE]: 'Nightmare',
-  [Difficulty.HELL]: 'Hell',
-};
 
 export class TransitionSystem {
   private overlay: HTMLDivElement;
-  private locationLabel: HTMLDivElement;
+  private locationCard = new LocationCard(LABEL_FADE_MS);
   private _transitioning = false;
 
   get transitioning(): boolean {
@@ -60,24 +48,13 @@ export class TransitionSystem {
     this.overlay = document.createElement('div');
     this.overlay.id = 'transition-overlay';
     this.overlay.style.cssText = `
-      position: fixed; inset: 0; background: #000;
+      position: fixed; inset: 0; background: var(--ui-bg-deep);
       opacity: 0; pointer-events: none; z-index: ${UILayer.SCENE_FADE};
       transition: opacity ${FADE_MS}ms ease;
     `;
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
 
-    this.locationLabel = document.createElement('div');
-    this.locationLabel.id = 'transition-location';
-    this.locationLabel.style.cssText = `
-      position: fixed; inset: 0; pointer-events: none; z-index: ${UILayer.SCENE_FADE_LABEL};
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: flex-start;
-      padding-top: 25%;
-      color: #fff; font-family: var(--font-game); text-align: center;
-      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
-      opacity: 0; transition: opacity ${LABEL_FADE_MS}ms ease;
-    `;
-    (document.getElementById('game-container') || document.body).appendChild(this.locationLabel);
+
   }
 
   /**
@@ -119,15 +96,7 @@ export class TransitionSystem {
     if (beforeLabel) await this.wait(FADE_MS);
     if (beforeLabel) await beforeLabel(info);
 
-    // Build label from loaded chunk data
-    const name = info?.name ?? destination;
-    const dangerLabel = info?.difficulty ? DANGER_LABELS[info.difficulty] : 'unknown';
-    const dangerColor = this.getDangerColor(info?.difficulty);
-
-    this.locationLabel.innerHTML =
-      `<div style="font-size:20px;font-weight:bold;margin-bottom:6px">${name}</div>` +
-      `<div style="font-size:13px;color:${dangerColor}">Danger level: ${dangerLabel}</div>`;
-    this.locationLabel.style.opacity = '1';
+    this.locationCard.show(info?.name ?? destination, info?.difficulty);
 
     this.overlay.style.opacity = '0';
     await this.wait(FADE_MS);
@@ -135,13 +104,8 @@ export class TransitionSystem {
     // The card lingers over live gameplay, then fades out. Deliberately un-awaited so
     // it does not hold up player control.
     void this.wait(LABEL_LINGER_MS).then(() => {
-      this.locationLabel.style.opacity = '0';
+      this.locationCard.hide();
     });
-  }
-
-  private getDangerColor(difficulty?: Difficulty): string {
-    if (!difficulty) return UNKNOWN_DANGER_COLOR;
-    return DIFFICULTY_COLORS[difficulty] ?? UNKNOWN_DANGER_COLOR;
   }
 
   /** Resolves after `count` animation frames have been presented. */

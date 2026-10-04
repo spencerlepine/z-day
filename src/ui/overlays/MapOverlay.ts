@@ -77,7 +77,8 @@ import { MapMarkerLayer, MarkerEdge } from '../components/MapMarkerLayer';
 import { clampToViewportEdge } from '../components/ViewportEdge';
 import { UILayer } from '../Layers';
 import { HintSource, menuKeyHint, type KeyHint } from '../MenuKeyHintHUD';
-import { injectSharedUIStyles, MapFrameSize, pixelCorners, UI_THEME, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { MAP_FRAME_INSET_PX, MapFrameSize, UI_THEME, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { artPx, bunkerBevelCss, injectBunkerStyles, PLATE_ART, plateCss, UI_BUNKER_CLASS } from '../styles/BunkerStyles';
 
 /**
  * Zoom steps, as multiples of the largest whole scale at which the entire world fits the panel.
@@ -175,13 +176,15 @@ export class MapOverlay {
   private onDebugTeleport: ((mapId: string) => void) | null = null;
 
   constructor(input: Input) {
-    injectSharedUIStyles();
+    injectBunkerStyles();
     injectStyles();
     this.input = input;
 
     this.root = document.createElement('div');
     this.root.id = 'map-overlay';
+    this.root.className = UI_BUNKER_CLASS;
     this.root.innerHTML = `
+      <div class="map-overlay__plate">Field Map</div>
       <div class="map-overlay__frame ui-map-frame ${MapFrameSize.LARGE}">
         <div class="ui-map-frame__screen map-overlay__screen">
           <canvas class="map-overlay__canvas"></canvas>
@@ -557,7 +560,7 @@ function injectStyles() {
       display: none;
       align-items: center;
       justify-content: center;
-      background: color-mix(in srgb, var(--ui-bg-deep) 82%, transparent);
+      background: var(--ui-dim-pause);
       z-index: ${UILayer.MENU};
     }
     /*
@@ -574,6 +577,25 @@ function injectStyles() {
     }
     .map-overlay__screen {
       background: var(--ui-bg-deep);
+    }
+    /*
+     * The frame's title, riding the top bezel run. A sibling of the frame rather than a child: the
+     * frame pins its art pixel to the fixed-px bezel, and the plate has to follow the UI scale with
+     * its text. Centred on the bezel band, MAP_FRAME_INSET_PX[LARGE] / 2 below the frame's top.
+     */
+${plateCss('.map-overlay__plate')}
+    .map-overlay__plate {
+      position: absolute;
+      z-index: 1;
+      top: calc(${uiPx(FRAME_MARGIN_U)} + ${MAP_FRAME_INSET_PX[MapFrameSize.LARGE] / 2}px - ${artPx(PLATE_ART / 2)});
+      left: calc(${uiPx(FRAME_MARGIN_U)} + var(--ui-space-xl));
+      font-family: var(--font-game);
+      font-size: var(--ui-font-body);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ui-text-accent-light);
+      text-shadow: var(--ui-line) var(--ui-line) 0 var(--ui-bg-black);
+      pointer-events: none;
     }
     .map-overlay__canvas {
       display: block;
@@ -594,29 +616,32 @@ function injectStyles() {
       pointer-events: none;
       background:
         linear-gradient(color-mix(in srgb, var(--ui-text) 22%, transparent), color-mix(in srgb, var(--ui-text) 22%, transparent))
-          50% 0 / 1px 100% no-repeat,
+          50% 0 / var(--ui-line) 100% no-repeat,
         linear-gradient(color-mix(in srgb, var(--ui-text) 22%, transparent), color-mix(in srgb, var(--ui-text) 22%, transparent))
-          0 50% / 100% 1px no-repeat,
+          0 50% / 100% var(--ui-line) no-repeat,
         linear-gradient(90deg, color-mix(in srgb, var(--ui-text) 7%, transparent) 0 1px, transparent 1px)
           calc(50% + ${(RETICLE_CELL_PX - 1) / 2}px) 0 / ${RETICLE_CELL_PX}px 100% repeat-x,
         linear-gradient(180deg, color-mix(in srgb, var(--ui-text) 7%, transparent) 0 1px, transparent 1px)
           0 calc(50% + ${(RETICLE_CELL_PX - 1) / 2}px) / 100% ${RETICLE_CELL_PX}px repeat-y;
     }
     /*
-     * The labels share one look: a small chamfered plate of the bezel's own panel colour, lit
-     * hairline inside, so they read as part of the hardware rather than as text floating on
-     * the map.
+     * The labels share one look: a small stepped plate in the bezel's metal, so they read as part of
+     * the hardware rather than as text floating on the map.
      */
     .map-overlay__label,
     .map-overlay__legend {
+      --bv-outline: var(--ui-border-dark);
+      --bv-frame-top: var(--ui-metal-light);
+      --bv-frame: var(--ui-metal);
+      --bv-frame-shade: var(--ui-metal-shade);
+      --bv-recess: var(--ui-button-recess);
+      --bv-face: var(--ui-panel-dark);
+      --bv-face-shade: var(--ui-panel-dark-shade);
       position: absolute;
       display: flex;
       align-items: center;
       gap: var(--ui-space-sm);
-      padding: var(--ui-space-xs) var(--ui-space-sm);
-      background: var(--ui-panel-dark);
-      box-shadow: inset 0 0 0 var(--ui-line) var(--ui-border);
-      clip-path: ${pixelCorners(3)};
+      padding: calc(${artPx(3)} + var(--ui-space-xs)) calc(${artPx(3)} + var(--ui-space-sm));
       font-family: var(--font-game);
       font-size: var(--ui-font-body);
       line-height: 1;
@@ -625,6 +650,8 @@ function injectStyles() {
       color: var(--ui-text-secondary);
       pointer-events: none;
     }
+${bunkerBevelCss('.map-overlay__label', { chamfer: 1, frame: 1, positioned: false })}
+${bunkerBevelCss('.map-overlay__legend', { chamfer: 1, frame: 1, positioned: false })}
     /* Over the canvas, same coordinates: 0,0 is the screen's top-left; \`draw()\` places each label. */
     .map-overlay__labels {
       position: absolute;

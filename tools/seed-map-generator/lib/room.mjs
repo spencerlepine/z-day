@@ -31,6 +31,7 @@ import { allowRiverInBand, layRiver, riverCourse, riverGuard, sealRiver } from '
 import { placeGroves, planAreaTrail, planGroves } from './area-content.mjs';
 import { placeWorldEffects } from './world-effects.mjs';
 import { finishHoleFloors, placePlateaus } from './plateaus.mjs';
+import { placeSunkenWater } from './sunken-water.mjs';
 
 /** `plan.forestFloor`'s value inside the ring, per `InteriorFloor` (see `createGroundPlan`). */
 const FOREST_FLOOR_RULE = { [InteriorFloor.BIOME]: 0, [InteriorFloor.GRASS]: -1, [InteriorFloor.FOREST_FLOOR]: 1 };
@@ -269,6 +270,11 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   console.log(`  ${mapId}: underlay — ${underlay.cells} cells (${underlay.filled} desert/forest fill), `
     + `${underlay.erased} erased in clean-up, ${underlay.hardEdge} single-side fallback`);
 
+  // 8c. Sunken water (`CONFIG.sunkenWater`, `lib/sunken-water.mjs`): the bigger ponds drawn below the
+  // ground, behind a bank — from the finished water and shore ground, before the water is occupied.
+  const sunken = placeSunkenWater({ mapId, roomIdx, room: roomConfig, width, height, interior, occupancy, waterReserve,
+    interactables, baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer, skinned: Boolean(regional?.water) });
+
   // 9. Water blocks movement, so treat the FINISHED water as occupied — nothing below may be placed
   // in it, or it would be unreachable. The pre-image at step 3 covered the structural passes; this is
   // the real thing, and it is what the containers, signs, spawn point and boss are held to.
@@ -492,6 +498,8 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
       ...CONFIG.props.sheets.filter((sheet) => props.sheets.has(sheet)),
       // And the ledges, where it has a plateau.
       ...plateaus.sheets,
+      // And the sunken water's banks, where a pond sank.
+      ...sunken.sheets,
     ],
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },

@@ -26,6 +26,7 @@ north edge as nothing but the grass ending, frayed (NORTH_FRAY) — the slope be
 can't be seen; a ragged grass brow over the rock (BROW_HANG); a cast shadow at the foot.
 """
 
+import contextlib
 import math
 import random
 
@@ -47,6 +48,23 @@ SLOPE_SOUTH, SLOPE_SIDE, SLOPE_NORTH = 4.0, 9.0, 14.0
 RIM_ROWS = 4                         # the north lip's rows: outline, earth, earth, earth
 FLOOR_PAINT = 8                      # px of a hole's floor, round its rims, painted solid
 NORTH_FACING = -0.25  # a bank whose outward normal has ny below this faces north: drawn as the grass edge
+
+# SUNKEN WATER's bank: a hole half a level deep whose floor is water. FOOT keeps the face's top on the
+# cell boundary (FOOT = SLOPE_SOUTH + HEIGHT), so the face hangs in the water's first row and the rest
+# of that row is open water.
+SUNKEN = dict(HEIGHT=5, FOOT=9, SLOPE_SOUTH=4.0, SLOPE_SIDE=8.0, SLOPE_NORTH=8.0,
+              ROCK_SOUTH=dict(along=7.0, across=3.5, inset=1.5), ROCK_SIDE=dict(along=8.0, across=5.5, inset=4.0))
+
+
+@contextlib.contextmanager
+def profile(overrides):
+    """Draw with other bank dimensions (e.g. SUNKEN): the module's constants swapped for the block."""
+    old = {k: globals()[k] for k in overrides}
+    globals().update(overrides)
+    try:
+        yield
+    finally:
+        globals().update(old)
 
 
 # ── Footprint ─────────────────────────────────────────────────────────────────
@@ -435,7 +453,7 @@ def render(R, x0, y0, w, h):
 MAX_LEVELS = 6    # the most levels one render may span, lowest hole to highest top
 
 
-def level_heights(levels, x0, y0, w, h, margin, cliffs=None):
+def level_heights(levels, x0, y0, w, h, margin, cliffs=None, walled=None):
     """
     The heightfield of a whole LEVEL map — `levels` {(x, y): level}, every other cell 0, negative for
     holes — as one level drawn on another: level k is the single-level bank of the cells at k or above,
@@ -444,6 +462,8 @@ def level_heights(levels, x0, y0, w, h, margin, cliffs=None):
     the highest level at each pixel, plus `level`, which level that is (0 = the lowest ground), and the
     cliff wall fields (see `cliff_heights`; None without cliffs). A cliff (`outline.cliff_groups`) is drawn by
     one bank, with the level above its base: the levels it rises through draw nothing for its cells.
+    `walled` (a bump flag, or None) makes a one-depth hole's surroundings one such cliff, down to its floor:
+    a sunken water's cliff bank.
     """
     low = min(0, *levels.values())
     top_level = max(0, *levels.values()) - low
@@ -461,10 +481,14 @@ def level_heights(levels, x0, y0, w, h, margin, cliffs=None):
     rim_row = np.full((H, W), -1)
     level = np.zeros((H, W), int)
     groups = [(g, b - low, t - low, bump) for g, b, t, bump in outline.cliff_groups(levels, cliffs)] if cliffs else []
+    if walled is not None:
+        ring = {(x, y) for x in range(x0 - pad, x0 + w + pad) for y in range(y0 - pad, y0 + h + pad) if at(x, y) >= 1}
+        groups.append((ring, 0, top_level, walled))
     fields = None
     if groups:
         fields = dict(nx=np.zeros((H, W)), ny=np.zeros((H, W)), D=np.zeros((H, W)), bump=np.zeros((H, W), bool),
-                      on=np.zeros((H, W), bool), topz=np.zeros((H, W)))
+                      on=np.zeros((H, W), bool), topz=np.zeros((H, W)), own=np.zeros((H, W), bool),
+                      base=np.zeros((H, W)), clevel=np.zeros((H, W), int), cshade=np.zeros((H, W)))
     # Where each level's bank stands (and so how far it is shifted south): on the level below's top —
     # HEIGHT a level, or a cliff's full height for the levels on top of a cliff.
     lift, on_cliff = {1: 0}, {}
@@ -504,15 +528,20 @@ def level_heights(levels, x0, y0, w, h, margin, cliffs=None):
             rim_row = np.where(win, rk, rim_row)
             level = np.where(win, lv, level)
             if fields is not None:
-                for name, arr in fields.items():
-                    if name == 'topz':
-                        arr[win] = lift[k] + full
-                    else:
-                        arr[win] = fk[name][win] if fk is not None else (False if arr.dtype == bool else 0)
+                # A part standing on a cliff keeps the cliff's wall fields under it: its column, drawn
+                # down past its own base, is the cliff's wall there (`draw_heights`).
+                fields['topz'][win] = lift[k] + full
+                fields['base'][win] = lift[k]
+                fields['own'][win] = fk is not None
+                if fk is not None:
+                    for name in ('nx', 'ny', 'D', 'bump', 'on'):
+                        fields[name][win] = fk[name][win]
+                    fields['clevel'][win] = lv
+                    fields['cshade'][win] = sk[win]
     return z, ids, shade, rim_row, level, fields
 
 
-def render_levels(levels, x0, y0, w, h, cliffs=None):
+def render_levels(levels, x0, y0, w, h, cliffs=None, walled=None):
     """
     Like `render`, for a level map (see `level_heights`): plateaus stacked on plateaus, and holes.
     Returns (keys, solid, behind, surface): `surface` is, per pixel, the absolute level whose TOP a
@@ -520,7 +549,7 @@ def render_levels(levels, x0, y0, w, h, cliffs=None):
     (dirt) with its own edges drawn in its own colours.
     """
     z, ids, shade, rim_row, level, fields = level_heights(levels, x0, y0, w, h, margin=(MAX_LEVELS + 1) * HEIGHT + 2,
-                                                          cliffs=cliffs)
+                                                          cliffs=cliffs, walled=walled)
     low = min(0, *levels.values())
     # A hole's floor cells get the dirt ground's full tile (the map generator's `finishHoleFloors`),
     # so a piece paints no floor inside them: what it draws there sorts over the player.
@@ -552,19 +581,26 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
     sj = np.clip(src, 0, rows - 1)
     ci = np.arange(Ws)[None, :].repeat(Hs, 0)
     lvl = np.where(drawn, level[sj, ci], 0)
+    sh_px, rim_px = shade[sj, ci], rim_row[sj, ci]
+    if fields is not None:
+        # Drawn below the base of what stands on a cliff: the cliff's own wall.
+        support = drawn & fields['on'][sj, ci] & ~fields['own'][sj, ci] & (drawk < fields['base'][sj, ci] - 0.5)
+        lvl = np.where(support, fields['clevel'][sj, ci], lvl)
+        sh_px = np.where(support, fields['cshade'][sj, ci], sh_px)
+        rim_px = np.where(support, -1, rim_px)
     # A flat top is a pixel at its own level's full height; anything else drawn is rock or bank.
     top = drawn & (z[sj, ci] >= (lvl * HEIGHT if fields is None else fields['topz'][sj, ci]) - 1e-6)
     if fields is not None:
         # A cliff: its wall is what is drawn below its source's top (a vertical extrusion); of its top,
         # the px along a side are the side wall's band and those along the north the grass rim.
-        cl = drawn & fields['on'][sj, ci]
+        cl = drawn & fields['on'][sj, ci] & (fields['own'][sj, ci] | support)
         below = z[sj, ci] - drawk > 0.5
         side = (np.abs(fields['nx'][sj, ci]) > np.abs(fields['ny'][sj, ci])) & (fields['ny'][sj, ci] >= CLIFF_NORTH)
         band = side & (fields['D'][sj, ci] < CLIFF_SIDE)
-        top = np.where(cl, top & ~below & ~band & (rim_row[sj, ci] < 0), top)
+        top = np.where(cl, top & ~below & ~band & (rim_px < 0), top)
     wall = drawn & ~top
     bid = np.where(wall, ids[sj, ci], -2)
-    tone = np.clip(np.floor(shade[sj, ci] + 0.5).astype(int), 0, 4)
+    tone = np.clip(np.floor(sh_px + 0.5).astype(int), 0, 4)
     keys = np.full((Hs, Ws), None, object)
     for t_ in range(5):
         keys[wall & (tone == t_)] = f'e{t_}'
@@ -583,7 +619,7 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
         cw = wall & cl
         fnx, fny = fields['nx'][sj, ci], fields['ny'][sj, ci]
         wyy = np.arange(Hs)[:, None].repeat(Ws, 1) + y0 * T
-        tex = cliff_texture(ci + x0 * T, wyy, shade[sj, ci], np.abs(fny) >= np.abs(fnx), fields['bump'][sj, ci],
+        tex = cliff_texture(ci + x0 * T, wyy, sh_px, np.abs(fny) >= np.abs(fnx), fields['bump'][sj, ci],
                             fields['D'][sj, ci])
         rocks = fields['bump'][sj, ci]
         keys[cw & ~rocks] = tex[cw & ~rocks]
@@ -597,7 +633,7 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
         keys[rim_r] = 'O'
     # A north-facing slope drops AWAY from the camera, so none of it can be seen: it is drawn as the
     # top's own grass, and the edge is only the grass ending (outlined, frayed below).
-    north = wall & (rim_row[sj, ci] >= 0)
+    north = wall & (rim_px >= 0)
     keys[north] = 't1'
     # Outlines: rock against lower ground (the ground, or a lower level's top), and under the brow.
     ground = ~drawn

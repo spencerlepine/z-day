@@ -13,7 +13,8 @@
  */
 import { MenuNavigation } from './MenuNavigation';
 import { UILayer } from '../Layers';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
+import { ButtonVariant, menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
+import { injectBunkerStyles } from '../styles/BunkerStyles';
 
 /** Marks the injected stylesheet, so repeat constructions don't stack duplicates. */
 const STYLE_ID = 'ui-confirm-modal-styles';
@@ -26,11 +27,16 @@ export class ConfirmModal {
   /** Run after the modal closes, whichever way it closed — the caller's cue to take its keys back. */
   private onClose: (() => void) | null = null;
 
-  constructor() {
-    injectSharedUIStyles();
+  /**
+   * `rootClass` goes on the modal's root — `UI_BUNKER_CLASS` for the bunker chrome. It has to be
+   * passed in because the modal mounts on `#game-container`, outside the surface that owns it, so it
+   * can't inherit that surface's scope.
+   */
+  constructor(rootClass = '') {
+    injectBunkerStyles();
     ConfirmModal.injectStyles();
     this.modal = document.createElement('div');
-    this.modal.className = 'ui-confirm-modal';
+    this.modal.className = `ui-confirm-modal${rootClass ? ` ${rootClass}` : ''}`;
     this.modal.style.display = 'none';
     this.modal.innerHTML = `
       <section class="ui-confirm-box ui-window">

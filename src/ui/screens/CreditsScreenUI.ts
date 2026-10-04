@@ -2,7 +2,9 @@ import { Action, getScrollDirectionForKey } from '../../components/Input';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { ButtonVariant, menuEntryHtml, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { injectBunkerStyles, UI_BUNKER_CLASS, windowHtml } from '../styles/BunkerStyles';
+import { injectScrollBarStyles, scrollBarHtml, syncScrollBarToPane } from '../components/ScrollBar';
 import { UILayer } from '../Layers';
 import { GAME_VERSION } from '../../constants';
 
@@ -126,20 +128,25 @@ export class CreditsScreenUI implements Screen {
   private scrollHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor() {
-    injectSharedUIStyles();
+    injectBunkerStyles();
+    injectScrollBarStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'credits-screen';
     // Deliberately NO .ui-screen fade-in: this is a base screen, and a base switch has
     // nothing behind it — fading in reveals the empty page for the fade's duration. See
     // .ui-screen in ui-styles.ts.
-    this.overlay.className = 'ui-panel';
+    this.overlay.className = `ui-panel ${UI_BUNKER_CLASS}`;
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
 
     this.overlay.innerHTML = `
-      <div class="credits-content">
-        <h2 class="ui-heading">Credits</h2>
+      <div class="credits-layout">
+        ${windowHtml({
+          title: 'Credits',
+          extraClass: 'credits-window',
+          body: `
+        <div class="credits-content">
         <p class="credits-version">${GAME_VERSION}</p>
         <p>(c) Spencer Lepine 2026</p>
         <h3 class="section-title">Music</h3>
@@ -149,8 +156,11 @@ export class CreditsScreenUI implements Screen {
         ${SOUND_CREDITS.map(soundCreditHtml).join('\n        ')}
         <h3 class="section-title">Art</h3>
         <p>Rodent sprites by Tuomo Untinen (Reemax) & Jordan Irwin (AntumDeluge), CC BY 3.0</p>
+        </div>
+        ${scrollBarHtml()}`,
+        })}
         <div class="ui-menu">
-          ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
+          ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.BACK })}
         </div>
       </div>
     `;
@@ -168,13 +178,16 @@ export class CreditsScreenUI implements Screen {
     this.nav.attach(this.overlay, { onBack: () => this.goBack(), arrowKeysStepCursor: false });
     const pane = this.overlay.querySelector('.credits-content') as HTMLElement | null;
     if (!pane) return;
+    const bar = this.overlay.querySelector('.ui-scrollbar') as HTMLElement | null;
     pane.scrollTop = 0;
+    if (bar) syncScrollBarToPane(bar, pane);
     this.scrollHandler = (e: KeyboardEvent) => {
       const direction = getScrollDirectionForKey(e.code);
       if (!direction) return;
       e.preventDefault();
       const step = uiPxValue(SCROLL_STEP_U);
       pane.scrollTop += direction === Action.DOWN ? step : -step;
+      if (bar) syncScrollBarToPane(bar, pane);
     };
     window.addEventListener('keydown', this.scrollHandler);
   }
@@ -201,18 +214,41 @@ export class CreditsScreenUI implements Screen {
         font-family: var(--font-game);
         color: var(--ui-text);
       }
-      .credits-content {
+      /* Window above, Back below; the column fits the 500u-tall phone budget, and the window's
+         list scrolls internally rather than overflowing. */
+      .credits-layout {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: var(--ui-space-lg);
         width: 100%;
         max-width: ${uiPx(640)};
-        /* Fits the 500u-tall phone budget; scrolls internally rather than overflowing. */
-        max-height: calc(100vh - ${uiPx(16)});
-        overflow-y: auto;
+        max-height: calc(100vh - ${uiPx(32)});
         padding: var(--ui-space-lg);
         box-sizing: border-box;
+      }
+      .credits-window {
+        width: 100%;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      .credits-window .ui-window__body {
+        flex: 1 1 auto;
+        flex-direction: row;
+        min-height: 0;
+      }
+      .credits-content {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--ui-space-lg);
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .credits-content::-webkit-scrollbar {
+        display: none;
       }
       .credits-content p {
         margin: 0;
@@ -222,8 +258,26 @@ export class CreditsScreenUI implements Screen {
         text-align: center;
         overflow-wrap: break-word;
       }
+      /* A stencil label between two rule lines — lighter than a plate, so the window's plate
+         stays the only title. */
       .credits-content .section-title {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-md);
+        align-self: stretch;
         margin-top: var(--ui-space-md);
+        padding: 0;
+        font-size: var(--ui-font-body);
+        font-weight: normal;
+        color: var(--ui-text-accent);
+        letter-spacing: 0.12em;
+      }
+      .credits-content .section-title::before,
+      .credits-content .section-title::after {
+        content: '';
+        flex: 1;
+        height: var(--ui-line);
+        background: var(--ui-inner-line);
       }
       .credits-author {
         color: var(--ui-text);
@@ -231,10 +285,9 @@ export class CreditsScreenUI implements Screen {
       .credits-license {
         color: var(--ui-text-muted);
       }
-      .credits-version {
-        margin-top: calc(-1 * var(--ui-space-sm)) !important;
-        font-size: var(--ui-font-caption) !important;
-        color: var(--ui-text-muted) !important;
+      .credits-content .credits-version {
+        font-size: var(--ui-font-caption);
+        color: var(--ui-text-muted);
       }
     `;
     document.head.appendChild(style);

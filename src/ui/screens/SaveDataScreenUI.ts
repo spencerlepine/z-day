@@ -5,7 +5,8 @@ import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, uiPx } from '../styles/SharedStyles';
+import { ButtonVariant, menuEntryHtml, uiPx } from '../styles/SharedStyles';
+import { injectBunkerStyles, UI_BUNKER_CLASS, windowHtml } from '../styles/BunkerStyles';
 
 /**
  * SaveDataScreenUI — save management: start over, or export/import a save file.
@@ -29,17 +30,17 @@ export class SaveDataScreenUI implements Screen {
   private overlay: HTMLDivElement;
   private nav = new MenuNavigation();
   /** Owns its own second cursor while it is up — see ConfirmModal. */
-  private confirmModal = new ConfirmModal();
+  private confirmModal = new ConfirmModal(UI_BUNKER_CLASS);
   private feedback: FeedbackMessage | null = null;
 
   constructor() {
-    injectSharedUIStyles();
+    injectBunkerStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'load-game-screen';
     // Deliberately NO .ui-screen fade-in: this is a base screen, and a base switch has
     // nothing behind it — fading in reveals the empty page for the fade's duration. See
     // .ui-screen in ui-styles.ts.
-    this.overlay.className = 'ui-panel';
+    this.overlay.className = `ui-panel ${UI_BUNKER_CLASS}`;
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
@@ -111,7 +112,7 @@ export class SaveDataScreenUI implements Screen {
 
     // No timestamp means no save worth wiping or exporting.
     const isEmpty = !gameStore.getState().lastSaveTimestamp;
-    const newGameBtn = menuEntryHtml({ label: 'Clear Data', data: { action: 'new' }, disabled: isEmpty });
+    const newGameBtn = menuEntryHtml({ label: 'Clear Data', data: { action: 'new' }, variant: ButtonVariant.DANGER, disabled: isEmpty });
     const exportBtn = menuEntryHtml({ label: 'Export', data: { action: 'export' }, disabled: isEmpty });
 
     const feedbackLine = this.feedback
@@ -120,21 +121,19 @@ export class SaveDataScreenUI implements Screen {
         } ${this.feedback.text}</span>`
       : '';
 
-    this.overlay.innerHTML = `
-      <section class="load-content ui-window">
-        <header class="ui-window__header"><h2 class="ui-window__title">Save Data</h2></header>
-        <div class="ui-window__body">
+    this.overlay.innerHTML = windowHtml({
+      title: 'Save Data',
+      extraClass: 'load-content',
+      body: `
         <span class="load-save-info">Last save: ${saveInfo}</span>
         ${feedbackLine}
         <div class="ui-menu">
           ${newGameBtn}
           ${exportBtn}
           ${menuEntryHtml({ label: 'Import', data: { action: 'import' } })}
-          ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
-        </div>
-        </div>
-      </section>
-    `;
+          ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.BACK })}
+        </div>`,
+    });
 
     this.overlay.querySelectorAll('.ui-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {

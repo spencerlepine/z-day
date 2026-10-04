@@ -1597,11 +1597,16 @@ export const CONFIG = {
   // (`count`), the base shape's `size`, `parts` (rectangles unioned) and `cutChance` (a corner
   // stair-stepped), `levels` (weights of how high it rises), `holeChance` (that it sinks instead) and
   // `holeDepth` (weights), the stairs (`facings` tried; one per step between levels, `length` cells
-  // wide) and their `stairStyle` (`stone`, or `dirt` for the wilds). An area type absent here gets
+  // wide) and their `stairStyle` (`stone`, `dirt` or `log` for the wilds — or weights of them, rolled
+  // per plateau). An area type absent here gets
   // none. `margin` tiles of open grass round every drawn cell, `approach` tiles kept clear in front of
   // and behind every stair, `attempts` placements tried per plateau, `positions` of them per shape
   // before another is rolled. Rolled from its own stream (`seedSalt`), so a plateau re-rolls nothing
-  // in another chunk.
+  // in another chunk. `cliffs` (absent: none): the `chance` a plateau is a vertical cliff instead —
+  // `rows` (weights) how many levels its sheer wall rises at once, `bumpChance` of the rocks along its
+  // foot (2+ rows; the sheet also has bare-footed and one-row cliffs, unused for now: a bare foot reads
+  // unnatural), `kinds` (weights) plain, `on-slope` (standing on a slope hill) or `terrace` (a
+  // slope level on its top).
   plateaus: {
     material: 'grass-dirt',
     seedSalt: 0x9147ea,
@@ -1616,12 +1621,14 @@ export const CONFIG = {
         size: { w: { min: 8, max: 13 }, h: { min: 6, max: 10 } }, parts: { min: 1, max: 2 }, cutChance: 0.6,
         levels: { 1: 1, 2: 2, 3: 2 }, holeChance: 0.3, holeDepth: { 1: 2, 2: 1 },
         facings: ['s', 'e', 'w'], stairs: { length: { min: 2, max: 3 } }, stairStyle: 'dirt',
+        cliffs: { chance: 0.4, rows: { 2: 1, 3: 1 }, bumpChance: 1, kinds: { plain: 3, 'on-slope': 1, terrace: 1 } },
       },
       [AreaType.FOREST]: {
         count: { min: 1, max: 1 },
         size: { w: { min: 7, max: 12 }, h: { min: 6, max: 9 } }, parts: { min: 1, max: 2 }, cutChance: 0.6,
         levels: { 1: 2, 2: 2, 3: 1 }, holeChance: 0.35, holeDepth: { 1: 2, 2: 1 },
-        facings: ['s', 'e', 'w'], stairs: { length: { min: 2, max: 3 } }, stairStyle: 'dirt',
+        facings: ['s', 'e', 'w'], stairs: { length: { min: 2, max: 3 } }, stairStyle: { dirt: 1, log: 1 },
+        cliffs: { chance: 0.3, rows: { 2: 2, 3: 1 }, bumpChance: 1, kinds: { plain: 3, 'on-slope': 1, terrace: 1 } },
       },
       [AreaType.TOWN]: {
         count: { min: 0, max: 1 },
@@ -1629,6 +1636,22 @@ export const CONFIG = {
         levels: { 1: 2, 2: 1 }, holeChance: 0.1, holeDepth: { 1: 1 },
         facings: ['s', 'e', 'w'], stairs: { length: { min: 2, max: 2 } }, stairStyle: 'stone',
       },
+    },
+  },
+
+  // Sunken water — a chunk's ponds of `minCells` or more drawn below the ground round them, behind a
+  // bank (`lib/sunken-water.mjs`, the `water-ledges` sheet from tools/ledge-tile-generator/sunken.py).
+  // Per area type: the `chance` a pond is sunk, and `kinds` (weights): `b` a half-height rocky bank,
+  // `B2` / `B3` a vertical cliff two / three rows tall with rocks at the waterline (one that doesn't
+  // fit falls back to a lower one). A pond that can't be drawn stays flat; an area type absent here,
+  // a swamp-skinned chunk and the world's lakes and rivers always do.
+  sunkenWater: {
+    seedSalt: 0x5a7e12,
+    minCells: 40,
+    areas: {
+      [AreaType.FIELD]: { chance: 0.8, kinds: { b: 4, B2: 2, B3: 1 } },
+      [AreaType.FOREST]: { chance: 0.8, kinds: { b: 3, B2: 2, B3: 2 } },
+      [AreaType.TOWN]: { chance: 0.6, kinds: { b: 1 } },
     },
   },
 

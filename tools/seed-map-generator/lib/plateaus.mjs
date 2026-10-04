@@ -37,23 +37,30 @@ export const LEDGE_TILESET = SHEET.name;
 const KEY_R = (KEYS.keyWindow - 1) / 2;
 const EMPTY_KEYS = new Set(KEYS.emptyKeys);
 const EMPTY_LEVEL_KEYS = new Set(KEYS.emptyLevelKeys);
+const EMPTY_CLIFF_KEYS = new Set(KEYS.emptyCliffKeys ?? []);
+/** A cliff key's window: rows from CLIFF_UP above the cell to KEY_R below (outline.py `cliff_window`). */
+const CLIFF_UP = KEYS.cliffWindow?.up ?? 4;
+/** The most rows a vertical cliff's face hangs (outline.py MAX_CLIFF). */
+const MAX_CLIFF = CLIFF_UP - 1;
 /** The most levels a placement rises (and sinks) — the sheet's enumeration covered no more. */
 const MAX_RAISE = 3;
 const MAX_DEPTH = 2;
 
-/** Per material (an object of the sheet): key → gid, level key → gid, and piece name → gid. */
+/** Per material (an object of the sheet): key → gid, level key → gid, cliff key → gid, and piece name → gid. */
 function materialTable(material) {
   const object = SHEET.objects[material];
   if (!object || !KEYS.materials[material]) throw new Error(`ledges.json has no material "${material}"`);
   const byKey = new Map();
   const byLevelKey = new Map();
+  const byCliffKey = new Map();
   const byName = new Map();
   for (const tile of Object.values(object.tiles)) byName.set(tile.name, tile.gid);
   for (const tile of KEYS.materials[material]) {
     for (const k of tile.keys) byKey.set(k, tile.gid);
     for (const k of tile.levelKeys) byLevelKey.set(k, tile.gid);
+    for (const k of tile.cliffKeys ?? []) byCliffKey.set(k, tile.gid);
   }
-  return { byKey, byLevelKey, byName };
+  return { byKey, byLevelKey, byCliffKey, byName };
 }
 
 
@@ -284,6 +291,160 @@ export function levelProblems(levels) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Cliffs — mirrors outline.py's cliff section; change both together
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// A VERTICAL CLIFF rises several levels at once: a sheer wall whose south face hangs as many rows as
+// it rises. `cliffs` (map key -> bump) marks every cell standing on one — its top and any slope terrace
+// on it; `bump` is the heap of rocks along the face's foot. Cells with a cliff in their window are keyed
+// by `cliffKey`, a window taller upward (the face hangs past a 5x5 window); all others as before.
+
+/** The cliffs of a level map: [{ cells, base, top, bump }] per 4-connected group — outline.py `cliff_groups`. */
+export function cliffGroups(levels, cliffs) {
+  const at = (k) => levels.get(k) ?? 0;
+  const out = [];
+  const seen = new Set();
+  for (const start of [...cliffs.keys()].sort()) {
+    if (seen.has(start)) continue;
+    const cells = new Set();
+    const todo = [start];
+    while (todo.length) {
+      const k = todo.pop();
+      if (cells.has(k) || !cliffs.has(k)) continue;
+      cells.add(k);
+      const [x, y] = k.split(',').map(Number);
+      todo.push(key(x + 1, y), key(x - 1, y), key(x, y + 1), key(x, y - 1));
+    }
+    for (const k of cells) seen.add(k);
+    const ring = new Set();
+    for (const k of cells) {
+      const [x, y] = k.split(',').map(Number);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!cells.has(key(x + dx, y + dy))) ring.add(key(x + dx, y + dy));
+    }
+    out.push({ cells, base: Math.min(...[...ring].map(at)), top: Math.min(...[...cells].map(at)), bump: [...cells].some((k) => cliffs.get(k)) });
+  }
+  return out;
+}
+
+/** Whether cell (x, y) is keyed by `cliffKey`: a cliff cell in its window — outline.py `near_cliff`. */
+export function nearCliff(cliffs, x, y) {
+  for (let dy = -CLIFF_UP; dy <= KEY_R; dy++) for (let dx = -KEY_R; dx <= KEY_R; dx++) if (cliffs.has(key(x + dx, y + dy))) return true;
+  return false;
+}
+
+/**
+ * The cliff key of cell (x, y): outline.py `cliff_key` — the window 5 wide from CLIFF_UP rows above to
+ * KEY_R below, row-major, as `levelKey` letters, ':', then per cell '.', 'c' (a cliff) or 'b' (with the bump).
+ */
+export function cliffKey(at, cliffs, x, y) {
+  const cells = [];
+  for (let dy = -CLIFF_UP; dy <= KEY_R; dy++) for (let dx = -KEY_R; dx <= KEY_R; dx++) cells.push([x + dx, y + dy]);
+  const window = cells.map(([cx, cy]) => at(cx, cy));
+  const low = Math.min(...window);
+  return window.map((v) => String.fromCharCode((v < 0 ? 97 : 65) + v - low)).join('') + ':'
+    + cells.map(([cx, cy]) => { const k = key(cx, cy); return !cliffs.has(k) ? '.' : cliffs.get(k) ? 'b' : 'c'; }).join('');
+}
+
+/** Why a level map with cliffs can't be drawn (empty if it can): outline.py `cliff_problems`. */
+export function cliffProblems(levels, cliffs) {
+  const at = (k) => levels.get(k) ?? 0;
+  const out = [];
+  const flat = new Map(levels);
+  for (const { cells, base, top, bump } of cliffGroups(levels, cliffs)) {
+    const n = top - base;
+    const where = [...cells][0];
+    if (n < 1 || n > MAX_CLIFF) out.push(`cliff at ${where} rises ${n} levels`);
+    if (base < 0) out.push(`cliff at ${where} stands in a hole`);
+    if (bump && n < 2) out.push(`cliff at ${where} has a bump but is one row tall`);
+    const p = shapeProblems(cells);
+    if (p.length) out.push(`cliff at ${where}: ${p[0]}`);
+    for (const k of cells) {
+      const [x, y] = k.split(',').map(Number);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const r = key(x + dx, y + dy);
+          if (!cells.has(r) && (at(r) !== base || cliffs.has(r))) out.push(`cliff at ${where}: the ground round it is not all one level`);
+        }
+      }
+      if (cells.has(key(x, y + 1))) continue;
+      for (let k2 = 1; k2 <= n; k2++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const c = key(x + dx, y + k2);
+          if (cells.has(c)) { if (dx === 0) out.push(`cliff at ${where}: face sandwiched at ${c}`); }
+          else if (at(c) !== base || cliffs.has(c)) out.push(`cliff at ${where}: its face at ${c} is not on its base`);
+        }
+      }
+      if (cells.has(key(x, y + n + 1))) out.push(`cliff at ${where}: face sandwiched at ${x},${y + n}`);
+    }
+    for (const k of cells) flat.set(k, levels.get(k) - (n - 1));
+  }
+  return [...out, ...levelProblems(flat)];
+}
+
+/**
+ * A cliff placement grown on a base shape — outline.py `random_cliff_map`, its three kinds: a cliff
+ * `rows` high on the ground; one on a slope hill (the base shape), inside it with room for its face;
+ * one with a slope terrace on its top. Returns { levels, cliffs } (cliffs: key -> bump) or null.
+ */
+export function growCliff(rnd, base, spec) {
+  const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const c = spec.cliffs;
+  const pick = (weights) => {
+    const entries = Object.entries(weights);
+    let r = rnd() * entries.reduce((t, [, w]) => t + w, 0);
+    for (const [k, w] of entries) { r -= w; if (r <= 0) return k; }
+    return entries[entries.length - 1][0];
+  };
+  const kind = pick(c.kinds);
+  let rows = Number(pick(c.rows));
+  if (kind !== 'plain') rows = Math.min(rows, MAX_RAISE - 1);
+  const bump = rows >= 2 && rnd() < c.bumpChance;
+  const levels = new Map();
+  let cells = base;
+  let floor = 0;
+  if (kind === 'on-slope') {
+    for (const k of base) levels.set(k, 1);
+    floor = 1;
+    const hill = inner(base);
+    const room = new Set([...hill].filter((k) => {
+      const [x, y] = k.split(',').map(Number);
+      for (let r = 0; r <= rows; r++) for (let dx = -1; dx <= 1; dx++) if (!hill.has(key(x + dx, y + r))) return false;
+      return true;
+    }));
+    if (!room.size) return null;
+    const xy = [...room].map((k) => k.split(',').map(Number));
+    const xs = xy.map(([x]) => x);
+    const ys = xy.map(([, y]) => y);
+    const spanX = Math.max(...xs) - Math.min(...xs) + 1;
+    const spanY = Math.max(...ys) - Math.min(...ys) + 1;
+    const w = int(Math.min(4, spanX), spanX);
+    const h = int(Math.min(3, spanY), spanY);
+    const x0 = int(Math.min(...xs), Math.max(...xs) - w + 1);
+    const y0 = int(Math.min(...ys), Math.max(...ys) - h + 1);
+    const part = new Set();
+    rect(part, x0, y0, x0 + w - 1, y0 + h - 1);
+    for (const corner of ['nw', 'ne', 'sw', 'se']) {
+      if (rnd() < 0.4) stairCut(part, corner, int(1, Math.max(1, Math.min(w, h) - 1)), x0, y0, x0 + w - 1, y0 + h - 1);
+    }
+    cells = clean(new Set([...part].filter((k) => room.has(k))));
+  }
+  if (cells.size < 6 || shapeProblems(cells).length) return null;
+  for (const k of cells) levels.set(k, floor + rows);
+  if (kind === 'terrace') {
+    const room = inner(cells);
+    if (room.size < 6) return null;
+    const minY = Math.min(...[...room].map((k) => Number(k.split(',')[1])));
+    const cut = minY + int(2, 4);
+    const part = clean(rnd() < 0.5 ? room : new Set([...room].filter((k) => Number(k.split(',')[1]) <= cut)));
+    if (part.size < 6 || shapeProblems(part).length) return null;
+    for (const k of part) levels.set(k, floor + rows + 1);
+  }
+  const cliffs = new Map([...cells].map((k) => [k, bump]));
+  if (cliffProblems(levels, cliffs).length) return null;
+  return { levels, cliffs, rows, bump, kind };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Stairs
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -299,7 +460,7 @@ const CLEAR = 2;
  * then one cell per level down (the faces), then two cells of the bottom; and every cell beside it,
  * CLEAR past each end, must read the same — a straight run. Longest runs first, middle first.
  */
-function stairCandidates(at, cells, facing, length, maxRows) {
+function stairCandidates(at, cells, facing, length, maxRows, cliffBase = () => null) {
   const [sx, sy] = STEP[facing];
   const ax = facing === 's' ? 1 : 0;      // along the run
   const ay = facing === 's' ? 0 : 1;
@@ -307,6 +468,13 @@ function stairCandidates(at, cells, facing, length, maxRows) {
   const profile = (x, y) => {
     const t = at(x - sx, y - sy);
     if (at(x - 2 * sx, y - 2 * sy) !== t) return null;
+    // Below a vertical cliff the face rows are all its base's ground: a south stair takes the whole
+    // face (as many rows as the cliff rises), then two cells of that ground.
+    const b = facing === 's' ? cliffBase(x - sx, y - sy) : null;
+    if (b !== null && t - b > 1) {
+      for (let i = 0; i < t - b + 2; i++) if (at(x, y + i) !== b) return null;
+      return t - b <= maxRows ? `${t}/${t - b}` : null;
+    }
     for (let rows = 1; rows <= maxRows; rows++) {
       let ok = true;
       for (let i = 0; i < rows && ok; i++) ok = at(x + sx * i, y + sy * i) === t - 1 - i;
@@ -393,8 +561,15 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
   // Its own stream: a plateau re-rolled moves nothing in any other chunk.
   const rnd = createRng((CONFIG.seed ?? 0) + cfg.seedSalt + roomIdx * 7919);
   const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
-  const { byKey, byLevelKey, byName } = materialTable(cfg.material);
-  const style = spec.stairStyle;
+  const { byKey, byLevelKey, byCliffKey, byName } = materialTable(cfg.material);
+  // A style, or weights of styles rolled per plateau (`{ dirt: 1, log: 1 }`: either, now and then).
+  const rollStyle = () => {
+    if (typeof spec.stairStyle === 'string') return spec.stairStyle;
+    const entries = Object.entries(spec.stairStyle);
+    let r = rnd() * entries.reduce((t, [, w]) => t + w, 0);
+    for (const [k, w] of entries) { r -= w; if (r <= 0) return k; }
+    return entries[entries.length - 1][0];
+  };
   const count = int(spec.count.min, spec.count.max);
   const dropped = { shape: 0, ground: 0, key: 0, stair: 0 };
 
@@ -411,6 +586,9 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
     // What this one is to be is rolled once, so a tall plateau that is hard to fit is not quietly
     // re-rolled into a short one by every shape that fails to find room.
     const roll = rollLevels(rnd, spec);
+    // Or a vertical cliff (`spec.cliffs`), on the ground, on a slope hill, or with a terrace on top.
+    const cliffRoll = Boolean(spec.cliffs) && !roll.hole && rnd() < spec.cliffs.chance;
+    let shapeCliffs = null;
     for (let attempt = 0; attempt < cfg.attempts && !done; attempt++) {
       // A drawable level map first, then `cfg.positions` places tried for it before rolling another.
       if (attempt % cfg.positions === 0) {
@@ -418,6 +596,14 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
         for (let t = 0; t < cfg.attempts && !shape; t++) {
           const base = randomShape(rnd, spec);
           if (!base.size || base.size < cfg.minCells || shapeProblems(base).length) { dropped.shape++; continue; }
+          if (cliffRoll) {
+            const cliff = growCliff(rnd, base, spec);
+            if (!cliff) { dropped.shape++; continue; }
+            shape = cliff.levels;
+            shape.wanted = Math.max(...cliff.levels.values());
+            shapeCliffs = cliff;
+            continue;
+          }
           const grown = growLevels(rnd, base, spec, roll);
           if (levelProblems(grown).length) { dropped.shape++; continue; }
           // Hold out for the height (or depth) it rolled — a map whose upper levels found no room is
@@ -439,6 +625,12 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
         return [key(x + ox, y + oy), v];
       }));
       const at = (x, y) => levels.get(key(x, y)) ?? 0;
+      const cliffs = new Map(cliffRoll ? [...shapeCliffs.cliffs].map(([k, v]) => {
+        const [x, y] = k.split(',').map(Number);
+        return [key(x + ox, y + oy), v];
+      }) : []);
+      const groupsOf = cliffGroups(levels, cliffs);
+      const cliffBase = (x, y) => groupsOf.find((g) => g.cells.has(key(x, y)))?.base ?? null;
       const drawn = keyedCells(levels);
       // Everything a placement touches, plus `margin` round it, must be open grass inside the ring.
       const reserve = new Set();
@@ -451,6 +643,14 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
       const gids = new Map();
       let unknown = false;
       for (const [x, y] of drawn) {
+        if (cliffs.size && nearCliff(cliffs, x, y)) {
+          const ck = cliffKey(at, cliffs, x, y);
+          if (EMPTY_CLIFF_KEYS.has(ck)) continue;
+          const gid = byCliffKey.get(ck);
+          if (gid === undefined) { unknown = true; break; }
+          gids.set(key(x, y), gid);
+          continue;
+        }
         const lk = levelKey(at, x, y);
         if (EMPTY_LEVEL_KEYS.has(lk)) continue;
         let gid = byLevelKey.get(lk);
@@ -480,7 +680,7 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
         let found = null;
         for (const facing of [...spec.facings].sort(() => rnd() - 0.5)) {
           const length = int(spec.stairs.length.min, spec.stairs.length.max);
-          for (const st of stairCandidates(at, drawn, facing, length, facing === 's' ? MAX_RAISE + MAX_DEPTH : 1)) {
+          for (const st of stairCandidates(at, drawn, facing, length, facing === 's' ? MAX_RAISE + MAX_DEPTH : 1, cliffBase)) {
             if (!(st.top >= stepTo && st.top - st.rows < stepTo)) continue;
             const fp = stairFootprint(facing, st, cfg.approach);
             if ([...fp.cells, ...fp.approach, ...fp.landing].some(([x, y]) => taken.has(key(x, y)))) continue;
@@ -495,7 +695,7 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
         for (let lv = found.top - found.rows + 1; lv <= found.top; lv++) covered.add(lv);
       }
       if (steps.some((lv) => !covered.has(lv))) { dropped.stair++; continue; }
-      done = { levels, at, gids, stairs, drawn };
+      done = { levels, at, gids, stairs, drawn, cliff: cliffRoll ? shapeCliffs : null };
     }
     if (!done) {
       console.log(`  ${mapId}: plateau ${n + 1}/${count} found no room`);
@@ -503,9 +703,10 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
     }
     // Draw: ledges on `objects`; a stair replaces its cells' pieces and clears the sliver of rock a
     // neighbouring wall spills in front of it, so nothing stands across its foot.
-    const { levels, at, gids, stairs, drawn } = done;
+    const { levels, at, gids, stairs, drawn, cliff } = done;
     for (const [k, gid] of gids) objectLayer[idx(...k.split(',').map(Number), width)] = gid;
-    const kind = style === 'dirt' ? 'dirt-stair' : 'stair';
+    const style = rollStyle();
+    const kind = style === 'stone' ? 'stair' : `${style}-stair`;   // stone, dirt or log
     for (const st of stairs) {
       st.cells.forEach(([x, y], i) => {
         const [sx, sy] = STEP[st.facing];
@@ -537,8 +738,10 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
     }
     placed.push({
       wanted: shape.wanted,
+      style,
       levels: [...levels].map(([k, v]) => [...k.split(',').map(Number), v]),
       stairs: stairs.map(({ facing, cells, rows, top }) => ({ facing, cells, rows, top })),
+      cliff: cliff && { rows: cliff.rows, bump: cliff.bump, kind: cliff.kind },
     });
   }
   if (placed.length || count) {
@@ -546,8 +749,9 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
       const vs = p.levels.map(([, , v]) => v);
       const lo = Math.min(0, ...vs);
       const hi = Math.max(0, ...vs);
-      const what = (lo < 0 ? `${-lo}-deep hole` : `${hi}-level plateau`) + (Math.max(-lo, hi) < p.wanted ? ` (rolled ${p.wanted})` : '');
-      return `${what} (${p.levels.length} cells), ${p.stairs.map((s) => `${s.cells.length}-wide ${s.facing}${s.rows > 1 ? ` ${s.rows}-level` : ''} ${style} stair`).join(' + ')}`;
+      const what = (lo < 0 ? `${-lo}-deep hole` : `${hi}-level plateau`) + (Math.max(-lo, hi) < p.wanted ? ` (rolled ${p.wanted})` : '')
+        + (p.cliff ? ` with a ${p.cliff.rows}-row cliff${p.cliff.bump ? ' (bump)' : ''}${p.cliff.kind === 'plain' ? '' : ` ${p.cliff.kind}`}` : '');
+      return `${what} (${p.levels.length} cells), ${p.stairs.map((s) => `${s.cells.length}-wide ${s.facing}${s.rows > 1 ? ` ${s.rows}-level` : ''} ${p.style} stair`).join(' + ')}`;
     };
     console.log(`  ${mapId}: ${placed.length}/${count} plateau(s) — ${placed.map(describe).join('; ') || 'none'}`
       + ` (attempts dropped: ${dropped.shape} undrawable shape, ${dropped.ground} no open ground, ${dropped.key} a key the sheet lacks, ${dropped.stair} no stair run)`);

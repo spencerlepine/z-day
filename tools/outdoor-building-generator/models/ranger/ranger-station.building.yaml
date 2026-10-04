@@ -6,14 +6,15 @@ footprint: [4, 3]
 heights: [2]
 entry: enter
 seed: 231
-materials: {wall: fs_tan, roof: roof_tin, trim: trim_fs_brown, door: door_wood}
+materials: {wall: fs_tan, roof: roof_tin_dull, trim: trim_fs_brown, door: door_wood}
 roof: {type: gable, ridge: x, pitch: 0.45, overhang: 2}
 door: {x: 14, w: 9, h: 13}
 windows: {spacing: 20, state: intact}
 features:
-  - {type: sign, x: 30, z: 17, w: 22, h: 6}
+  - {type: sign, x: 11, z: 14, w: 15, h: 5}
   - {type: chimney, x: 52, y: 22, w: 5, d: 4, h: 9, mat: cinder_block}
-  - {type: solar_panel, x: 6, y: 6, count: 2}
+  - {type: solar_panel, x: 6, y: 6, count: 2, conditions: [intact, abandoned]}
+  - {type: solar_panel, x: 6, y: 6, count: 2, broken: true, seed: 3, conditions: [damaged, burnt, collapsed]}
   - {type: antenna, x: 44, y: 30, h: 12}
   - {type: vent_pipe, x: 34, y: 16}
   - {type: stain, x: 22, y: 4, w: 12, d: 6, conditions: [abandoned]}

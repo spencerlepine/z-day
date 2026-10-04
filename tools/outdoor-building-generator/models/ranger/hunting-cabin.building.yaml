@@ -12,7 +12,8 @@ door: {x: 30, w: 9, h: 13}
 windows: {spacing: 22, state: {intact: 2, shuttered: 1}}
 features:
   - {type: chimney, x: 6, y: 22, w: 6, d: 5, h: 10}
-  - {type: solar_panel, x: 38, y: 5, count: 1}
+  - {type: solar_panel, x: 38, y: 5, count: 1, conditions: [intact, abandoned]}
+  - {type: solar_panel, x: 38, y: 5, count: 1, broken: true, seed: 3, conditions: [damaged, burnt, collapsed]}
   - {type: antenna, x: 22, y: 30, h: 12}
   - {type: vent_pipe, x: 50, y: 14}
   - {type: moss_patch, x: 40, y: 30, w: 14, d: 8, conditions: [abandoned]}

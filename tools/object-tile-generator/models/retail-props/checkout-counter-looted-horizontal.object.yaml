@@ -1,0 +1,62 @@
+# The checkout counter (3x1), looted: the counter of checkout-counter-horizontal with the register
+# wrenched off its post and lying on its side at the belt, its cash drawer hanging open and empty, the
+# display smashed, the candy rack stripped and bent over. Collides on its footprint.
+name: checkout-counter-looted-horizontal
+description: A looted checkout counter, the register torn loose with its drawer open and empty.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 5]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: trailer-laminate, bands: [-0.3, 0.15, 0.6]}
+  stripe:  {ramp: payphone-sign, bands: [-0.3, 0.15, 0.6], priority: 2}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  top:     {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  grime:   {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 2}
+  belt:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  till:    {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  keys:    {ramp: house-plastic, bands: [-0.3, 0.15, 0.6], priority: 3}
+  hole:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glass:   {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  steel:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: wood
+    box: {c: [0, 0.3, 0.24], half: [1.36, 0.22, 0.24]}
+    regions:
+      - {where: "(y < 0.11) & (z > 0.3) & (z < 0.36)", mat: stripe}
+      - {where: "z < 0.05", mat: kick}
+      - {where: "(y < 0.11) & (abs(x - 0.55) < 0.12) & (z > 0.12) & (z < 0.28)", mat: hole}
+  - group: top
+    mat: top
+    box: {c: [0, 0.3, 0.5], half: [1.4, 0.25, 0.025]}
+    regions:
+      - {where: "(x - 0.9)**2 + (y - 0.25)**2 < 0.03", mat: grime}
+  - {group: things, mat: belt, box: {c: [-0.75, 0.3, 0.54], half: [0.6, 0.18, 0.02]}}
+  - {group: things, mat: steel, box: {c: [-0.75, 0.11, 0.55], half: [0.6, 0.02, 0.02]}}
+  # the stub of the display post, east end
+  - {group: things, mat: till, box: {c: [0.8, 0.46, 0.62], half: [0.03, 0.03, 0.1]}, rot: [0, 25, 0]}
+  # the register on its side by the belt, drawer out and empty
+  - group: things
+    mat: till
+    box: {c: [0.2, 0.34, 0.66], half: [0.26, 0.08, 0.15], radius: 0.02}
+    rot: [0, 0, -18]
+    regions:
+      - {where: "z > 0.75", mat: keys}
+  - {group: things, mat: hole, box: {c: [0.22, 0.17, 0.6], half: [0.2, 0.1, 0.03]}, rot: [0, 0, -18]}
+  - {group: things, mat: steel, box: {c: [0.22, 0.1, 0.6], half: [0.21, 0.02, 0.05]}, rot: [0, 0, -18]}
+  # the smashed display face down, glass on the top
+  - {group: things, mat: keys, box: {c: [1.05, 0.28, 0.55], half: [0.16, 0.06, 0.03]}, rot: [0, 0, 30]}
+  - {group: things, mat: glass, box: {c: [0.7, 0.18, 0.53], half: [0.05, 0.03, 0.01]}, rot: [0, 0, 40]}
+  - {group: things, mat: glass, box: {c: [1.25, 0.4, 0.53], half: [0.04, 0.03, 0.01]}, rot: [0, 0, -20]}
+  # the candy rack, stripped and bent
+  - {group: things, mat: steel, box: {c: [-0.25, 0.03, 0.17], half: [0.22, 0.03, 0.15]}, rot: [0, 18, 0]}

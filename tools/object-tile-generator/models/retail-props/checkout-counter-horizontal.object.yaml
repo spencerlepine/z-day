@@ -1,0 +1,61 @@
+# The checkout counter (3x1): a store's front counter run, faux-oak laminate front with a faded blue
+# kick stripe, beige formica top, a black rubber belt on the west end, a beige cash register with its
+# grey-green display on the east end, a rack of candy at its foot. THE shared retail register (gas
+# station kiosk, pharmacy, liquor). Collides on its footprint. Base for checkout-counter-looted.
+name: checkout-counter-horizontal
+description: A store checkout counter with a rubber belt, a beige cash register and a candy rack.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 5]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: trailer-laminate, bands: [-0.3, 0.15, 0.6]}
+  stripe:  {ramp: payphone-sign, bands: [-0.3, 0.15, 0.6], priority: 2}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  top:     {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  belt:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  till:    {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  keys:    {ramp: house-plastic, bands: [-0.3, 0.15, 0.6], priority: 3}
+  screen:  {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  red:     {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  yellow:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  steel:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: wood
+    box: {c: [0, 0.3, 0.24], half: [1.36, 0.22, 0.24]}
+    regions:
+      - {where: "(y < 0.11) & (z > 0.3) & (z < 0.36)", mat: stripe}
+      - {where: "z < 0.05", mat: kick}
+  - {group: top, mat: top, box: {c: [0, 0.3, 0.5], half: [1.4, 0.25, 0.025]}}
+  # the belt, west end
+  - {group: things, mat: belt, box: {c: [-0.75, 0.3, 0.54], half: [0.6, 0.18, 0.02]}}
+  - {group: things, mat: steel, box: {c: [-0.75, 0.11, 0.55], half: [0.6, 0.02, 0.02]}}
+  # the register, east end: body, cash drawer, keypad, display on a post
+  - group: things
+    mat: till
+    box: {c: [0.8, 0.26, 0.58], half: [0.3, 0.16, 0.06], radius: 0.02}
+    regions:
+      - {where: "(y < 0.15) & (z < 0.6)", mat: keys}
+  - {group: things, mat: keys, box: {c: [0.8, 0.2, 0.645], half: [0.2, 0.08, 0.01]}}
+  - {group: things, mat: till, box: {c: [0.8, 0.4, 0.66], half: [0.2, 0.05, 0.04]}, rot: [-15, 0, 0]}
+  - {group: things, mat: screen, box: {c: [0.8, 0.35, 0.66], half: [0.16, 0.01, 0.028]}, rot: [-15, 0, 0]}
+  # a bag of chips and a paper bag by the till
+  - {group: things, mat: yellow, box: {c: [0.25, 0.32, 0.6], half: [0.1, 0.06, 0.08], radius: 0.03}}
+  - {group: things, mat: top, box: {c: [1.2, 0.26, 0.6], half: [0.1, 0.08, 0.08]}}
+  # the candy rack at the front of the belt
+  - group: things
+    mat: steel
+    box: {c: [-0.2, 0.03, 0.2], half: [0.22, 0.03, 0.18]}
+    regions:
+      - {where: "(z > 0.06) & (z < 0.15)", mat: red}
+      - {where: "(z > 0.22) & (z < 0.31)", mat: yellow}

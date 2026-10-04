@@ -77,8 +77,8 @@ DECOR = [
     # inside their painted outlines (and stripped bare, only the outlines left), a closed roll-up door
     # three cells wide (west, middle, east pieces on a north run), and the open door's steel tracks on
     # the band ends either side of an entrance (`doorTrim`: the door rolled up out of sight).
-    ('pegboard', ('wall_run_north', 'face_fill')),
-    ('pegboard_empty', ('wall_run_north', 'face_fill')),
+    ('pegboard', ('wall_run_north',)),
+    ('pegboard_empty', ('wall_run_north',)),
     ('rollup_door_west', ('wall_run_north',)),
     ('rollup_door', ('wall_run_north',)),
     ('rollup_door_east', ('wall_run_north',)),
@@ -97,6 +97,15 @@ DECOR = [
     ('beer_neon', ('wall_run_north',)),
     ('lotto_sign', ('wall_run_north',)),
     ('employees_only', ('wall_run_north_end_east', 'wall_run_north_west_end_faced')),
+    # Motel dressing (motel rooms and office; reusable for cheap apartments): a cheap bolted-on
+    # seascape print in a thin gilt frame (and knocked crooked, its print torn), the picture window
+    # behind heavy lined drapes drawn shut under a valance, and the office's numbered key board — every
+    # hook with its key and diamond fob (the key mechanic's prop), and the same board stripped.
+    ('art_cheap', ('wall_run_north', 'face_fill')),
+    ('art_cheap_crooked', ('wall_run_north', 'face_fill')),
+    ('window_curtain_heavy', ('wall_run_north', 'face_fill')),
+    ('key_rack', ('wall_run_north',)),
+    ('key_rack_empty', ('wall_run_north',)),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -177,6 +186,14 @@ NEON = [(232, 92, 84), (102, 170, 230), (236, 204, 104)]  # red, blue, yellow tu
 LOTTO = [(206, 176, 64), (170, 142, 50), (168, 44, 38)]  # yellow placard, its edge, red header
 BALL = (220, 216, 206)
 STAFF_PLATE = [(208, 204, 192), (176, 44, 40), (150, 146, 136)]  # plate, red lettering, its shadow edge
+GILT = [(176, 148, 82), (128, 104, 58)]  # thin gilt frame, its shadow edge
+SEASCAPE = [(150, 168, 170), (176, 180, 164), (72, 104, 112), (96, 128, 132), (186, 168, 124), (210, 150, 84)]  # sky, haze, sea, swell, sand, sun
+PRINT_BACK = (204, 196, 176)  # the torn print's pale backing board
+DRAPE = [(124, 60, 52), (100, 46, 42), (142, 76, 64), (78, 36, 34)]  # lined drape, its fold, the lit fold, valance shadow
+KEY_BOARD = [(112, 82, 54), (84, 60, 40)]  # stained pine board, its edge
+BRASS = [(190, 160, 78), (140, 114, 54)]  # hook, its shadow
+KEY = (182, 186, 190)
+FOB = [(170, 52, 44), (60, 110, 160), (70, 140, 80), (210, 140, 50)]  # red, blue, green, orange plastic fobs
 
 
 def face_span(cell, x):
@@ -852,13 +869,261 @@ def rollup_track(img, cell):
         put(img, cell, 9, by1 - 2, ROPE[0])
 
 
+def window_storefront(img, cell, seed, boarded):
+    """A full-width plate-glass storefront pane: aluminium head rail and sill, a lit jamb west and a
+    shadowed one east (two side by side meet as one mullion), dark glass with diagonal glints and
+    grime at its foot. Boarded: plywood sheets nailed over it, a sliver of dark glass above them."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 1
+    y1 = by1 - 2 if cell.name.startswith('wall_run_north') else by1 - 1
+    rect(img, cell, 0, y0, T - 1, y0, ALU[1])
+    rect(img, cell, 0, y1, T - 1, y1, ALU[0])
+    rect(img, cell, 0, y0, 0, y1, ALU[0])
+    rect(img, cell, T - 1, y0, T - 1, y1, ALU[2])
+    for y in range(y0 + 1, y1):
+        for x in range(1, T - 1):
+            c = PLATE_GLASS[1] if y == y0 + 1 else PLATE_GLASS[2] if y == y1 - 1 else PLATE_GLASS[0]
+            g = x + y - y0
+            if g in (6, 7):
+                c = PLATE_GLINT[0]
+            elif g == 13:
+                c = PLATE_GLINT[1]
+            put(img, cell, x, y, c)
+    if not boarded:
+        return
+    for y in range(y0 + 2, y1):
+        for x in range(1, T - 1):
+            c = PLYWOOD[2] if x == 8 else PLYWOOD[1] if ihash('ply', seed, x // 4, y) % 5 == 0 else PLYWOOD[0]
+            put(img, cell, x, y, c)
+    for x in (2, 6, 10, 14):
+        put(img, cell, x, y0 + 2, NAIL)
+        put(img, cell, x, y1 - 1, NAIL)
+
+
+def one_sheet(img, cell, x0, y0, x1, y1, art, title, seed):
+    """A movie one-sheet in a black snap frame: title band, a lone figure on the art, credits line."""
+    rect(img, cell, x0, y0, x1, y1, SNAP_FRAME)
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 1, art)
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y0 + 1, title)
+    put(img, cell, x0 + 1 + ihash('gap', seed, x0) % (x1 - x0 - 1), y0 + 1, art)
+    fx = (x0 + x1) // 2
+    for y in range(y0 + 3, y1 - 1):
+        put(img, cell, fx, y, SNAP_FRAME)
+    put(img, cell, fx + 1, y1 - 2, SNAP_FRAME)
+    for x in range(x0 + 1, x1, 2):
+        put(img, cell, x, y1 - 1, PAPER_EDGE)
+
+
+def movie_posters(img, cell, seed):
+    """Two framed movie one-sheets side by side — a red horror bill and a blue action one."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0, y1 = by0 + 1, by1 - 2
+    for (x0, x1), (art, title) in zip(((2, 7), (9, 14)), ONE_SHEET):
+        one_sheet(img, cell, x0, y0, x1, y1, art, title, seed)
+
+
+def new_releases(img, cell):
+    """The NEW RELEASES banner — red, white lettering, a gold starburst — over three tapes face-out."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 1
+    rect(img, cell, 1, y0, 14, y0 + 2, BANNER[0])
+    rect(img, cell, 1, y0 + 3, 14, y0 + 3, BANNER[1])
+    for x in range(6, 14):
+        if x % 3 != 2:
+            put(img, cell, x, y0 + 1, PAPER)
+    for x, y in ((3, y0), (2, y0 + 1), (3, y0 + 1), (4, y0 + 1), (3, y0 + 2)):
+        put(img, cell, x, y, STAR)
+    for i, x0 in enumerate((3, 7, 11)):
+        rect(img, cell, x0, y0 + 5, x0 + 2, by1 - 2, VHS[0])
+        rect(img, cell, x0 + 1, y0 + 6, x0 + 1, by1 - 3, VHS[1 + i])
+
+
+def pharmacy_cross(img, cell):
+    """The green pharmacy cross, lit, on its dark sign box."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 4, 11, by0 + 1, by1 - 2
+    rect(img, cell, x0, y0, x1, y1, RX_BOX[0])
+    rect(img, cell, x0, y1, x1, y1, RX_BOX[1])
+    rect(img, cell, x1, y0, x1, y1, RX_BOX[1])
+    my = (y0 + y1) // 2
+    rect(img, cell, 7, y0 + 1, 8, y1 - 1, RX_CROSS[0])
+    rect(img, cell, x0 + 1, my - 1, x1 - 1, my, RX_CROSS[0])
+    rect(img, cell, 7, my - 1, 7, my, RX_CROSS[1])
+    put(img, cell, 8, y1 - 1, RX_CROSS[2])
+    put(img, cell, x1 - 1, my, RX_CROSS[2])
+
+
+def health_poster(img, cell, seed):
+    """A pharmacy health poster: blue header, a red-and-white capsule, the small print beside it."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 3, 12, by0 + 1, by1 - 2
+    rect(img, cell, x0, y0, x1, y1, PAPER)
+    rect(img, cell, x0, y1, x1, y1, PAPER_EDGE)
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y0 + 2, HEALTH[0])
+    for x in range(x0 + 2, x1 - 1, 2):
+        put(img, cell, x, y0 + 1 + ihash('head', seed, x) % 2, PAPER)
+    rect(img, cell, x0 + 1, y0 + 4, x0 + 2, y0 + 5, HEALTH[1])
+    rect(img, cell, x0 + 3, y0 + 4, x0 + 4, y0 + 5, SWITCH_PLATE[0])
+    for y in range(y0 + 4, y1, 2):
+        rect(img, cell, x0 + 6, y, x1 - 1 - ihash('line', seed, y) % 2, y, INK)
+    for x in (x0, x1):
+        put(img, cell, x, y0, TAPE)
+
+
+def neon(img, cell, tubes):
+    """Neon tubes {(x, y): colour}: a soft glow on the wall round them, then the tubes."""
+    for (x, y), colour in tubes.items():
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            n = (x + dx, y + dy)
+            if n in tubes or not (0 <= n[0] < T and 0 <= n[1] < T) or cell.c[n[1], n[0]] != FACE:
+                continue
+            c = tuple(int(v) for v in img[n[1], n[0]][:3])
+            img[n[1], n[0]] = (*((a * 4 + b) // 5 for a, b in zip(c, colour)), 255)
+    for (x, y), colour in tubes.items():
+        put(img, cell, x, y, colour)
+
+
+def beer_neon(img, cell):
+    """A beer neon in the window: a red oval ring round a blue script swash, a yellow underline."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0, y1 = by0 + 1, by0 + 6
+    tubes = {}
+    for x in range(4, 12):
+        tubes[(x, y0)] = NEON[0]
+        tubes[(x, y1)] = NEON[0]
+    for y in range(y0 + 1, y1):
+        tubes[(2 if y in (y0 + 2, y1 - 2) else 3, y)] = NEON[0]
+        tubes[(13 if y in (y0 + 2, y1 - 2) else 12, y)] = NEON[0]
+    for x in range(5, 11):
+        tubes[(x, y0 + 2 + (x % 3 == 0) + (x % 3 == 1))] = NEON[1]
+    for x in range(6, 10):
+        tubes[(x, y1 + 2)] = NEON[2]
+    neon(img, cell, tubes)
+
+
+def lotto_sign(img, cell):
+    """A LOTTO placard: yellow, red header, three numbered balls."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1, y0, y1 = 3, 12, by0 + 1, by1 - 2
+    rect(img, cell, x0, y0, x1, y1, LOTTO[0])
+    rect(img, cell, x0, y1, x1, y1, LOTTO[1])
+    rect(img, cell, x1, y0, x1, y1, LOTTO[1])
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y0 + 2, LOTTO[2])
+    for x in range(x0 + 2, x1 - 1, 2):
+        put(img, cell, x, y0 + 1, LOTTO[0])
+    for i, bx in enumerate((x0 + 1, x0 + 4, x0 + 7)):
+        rect(img, cell, bx, y0 + 4, bx + 1, y0 + 5, BALL)
+        put(img, cell, bx + 1, y0 + 5, (NEON[0], NEON[1], LOTTO[2])[i])
+
+
+def employees_only(img, cell):
+    """The stock-room doorway: the door casing on the jamb, an EMPLOYEES ONLY plate on the wall beside it."""
+    door_trim(img, cell)
+    east = 'east' in cell.name
+    x0 = 6 if east else 5
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 2
+    rect(img, cell, x0, y0, x0 + 4, y0 + 2, STAFF_PLATE[0])
+    rect(img, cell, x0, y0 + 2, x0 + 4, y0 + 2, STAFF_PLATE[2])
+    rect(img, cell, x0 + 1, y0 + 1, x0 + 3, y0 + 1, STAFF_PLATE[1])
+
+
+def art_cheap(img, cell, seed, crooked):
+    """A cheap motel print bolted to the wall: a faded seascape — sky, a low sun, the sea and a strip of
+    sand — in a thin gilt frame. Crooked: knocked askew on its one bolt, the print torn from a corner
+    down to the pale backing, a crack across the glass."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 2, 12 if crooked else 13
+    y0 = by0 + 1
+    y1 = min(y0 + 5, by1 - 2)
+    sea = y0 + (y1 - y0) // 2 + 1
+    px = {}
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if x in (x0, x1) or y in (y0, y1):
+                c = GILT[1] if x == x1 or y == y1 else GILT[0]
+            elif y < sea - 1:
+                c = SEASCAPE[0] if y < sea - 2 else SEASCAPE[1]
+            elif y < y1 - 1:
+                c = SEASCAPE[3] if (x + y + ihash('swell', seed, y) % 3) % 4 == 0 else SEASCAPE[2]
+            else:
+                c = SEASCAPE[4]
+            px[(x, y)] = c
+    px[(x1 - 3, sea - 2)] = SEASCAPE[5]
+    px[(x1 - 4, sea - 2)] = SEASCAPE[5]
+    if crooked:
+        for d in range(3):
+            for x in range(x0 + 1, x0 + 1 + 3 - d):
+                px[(x, y1 - 1 - d)] = PRINT_BACK  # the torn corner, the backing behind it
+        for d in range(4):
+            px[(x0 + 4 + d, y0 + 1 + d // 2)] = PHOTO_GLINT
+    for (x, y), c in px.items():
+        put(img, cell, x + (((y - y0) // 3) if crooked else 0), y, c)
+    put(img, cell, (x0 + x1) // 2, y0 - 1, FRAME)
+
+
+def window_curtain_heavy(img, cell, seed):
+    """The motel's picture window behind heavy lined drapes drawn shut: a valance across the top, the
+    drapes hanging in deep folds past the sill, a crack of dark glass where they don't quite meet."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 2, 13
+    y0 = by0 + 1
+    y1 = min(y0 + 6, by1 - 2)
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 2, FRAME)
+    gap = 7 + ihash('gap', seed) % 2
+    for y in range(y0 + 1, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if x == gap and y < y1 - 1:
+                c = GLASS_GLINT if y == y0 + 2 else GLASS_DARK
+            elif x in (x0, x1):
+                c = DRAPE[1]
+            else:
+                c = (DRAPE[0], DRAPE[2], DRAPE[0], DRAPE[1])[(x - x0) % 4]
+            put(img, cell, x, y, c)
+    rect(img, cell, x0, y0, x1, y0, DRAPE[2])
+    for x in range(x0, x1 + 1, 2):
+        put(img, cell, x, y0 + 1, DRAPE[3])
+    for x in range(x0, x1 + 1):
+        if y1 + 1 < T and cell.c[y1 + 1, x] == FACE and x % 4 != 0:
+            img[y1 + 1, x] = (*shade(tuple(int(v) for v in img[y1 + 1, x][:3]), 0.8), 255)
+
+
+def key_rack(img, cell, seed, empty):
+    """The motel office's key board: a stained pine board, two rows of brass hooks, a key and a
+    coloured plastic fob on every hook. Empty: the hooks bare, one torn off, its
+    screw hole left."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 2, 13
+    y0 = by0 + 1
+    y1 = min(y0 + 6, by1 - 2)
+    rect(img, cell, x0, y0, x1, y1, KEY_BOARD[0])
+    rect(img, cell, x0, y1, x1, y1, KEY_BOARD[1])
+    rect(img, cell, x1, y0, x1, y1, KEY_BOARD[1])
+    gone = ihash('gone', seed) % 10
+    for r, hy in enumerate((y0 + 1, y0 + 4)):
+        for i, x in enumerate(range(x0 + 1, x1 - 1, 2)):
+            if empty and r * 5 + i == gone:
+                put(img, cell, x, hy, KEY_BOARD[1])
+                continue
+            put(img, cell, x, hy, BRASS[0])
+            put(img, cell, x + 1, hy, BRASS[1])
+            if empty:
+                continue
+            put(img, cell, x, hy + 1, KEY)
+            put(img, cell, x, hy + 2, FOB[ihash('fob', seed, r, i) % len(FOB)])
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
     if name in ('window_blinds', 'window_blinds_broken'):
         window_blinds(img, cell, seed, name.endswith('broken'))
+    elif name == 'window_curtain_heavy':
+        window_curtain_heavy(img, cell, seed)
     elif name == 'window_shuttered':
         window_shuttered(img, cell)
+    elif name in ('window_storefront', 'window_storefront_boarded'):
+        window_storefront(img, cell, seed, name.endswith('boarded'))
     elif name.startswith('window_'):
         window(img, cell, name.split('_', 1)[1])
     elif name == 'poster':
@@ -915,6 +1180,24 @@ def apply(name, base, cell, seed):
         rollup_door(img, cell, name[len('rollup_door_'):] or 'middle', seed)
     elif name == 'rollup_track':
         rollup_track(img, cell)
+    elif name == 'movie_posters':
+        movie_posters(img, cell, seed)
+    elif name == 'new_releases':
+        new_releases(img, cell)
+    elif name == 'pharmacy_cross':
+        pharmacy_cross(img, cell)
+    elif name == 'health_poster':
+        health_poster(img, cell, seed)
+    elif name == 'beer_neon':
+        beer_neon(img, cell)
+    elif name == 'lotto_sign':
+        lotto_sign(img, cell)
+    elif name == 'employees_only':
+        employees_only(img, cell)
+    elif name in ('art_cheap', 'art_cheap_crooked'):
+        art_cheap(img, cell, seed, name.endswith('crooked'))
+    elif name in ('key_rack', 'key_rack_empty'):
+        key_rack(img, cell, seed, name.endswith('empty'))
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

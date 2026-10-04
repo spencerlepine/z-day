@@ -1,0 +1,39 @@
+# Stacked stock cartons (1x1): three taped kraft boxes stacked off-square, a printed case on top. Set
+# dressing for a stock room or behind a counter; not a container. Collides on its footprint.
+name: box-stack
+description: Three taped kraft cartons stacked off-square, a printed case on top.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  card:  {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6]}
+  tape:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 2}
+  print: {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0, join: 0.0}
+  c: {k: 0.0, join: 0.0}
+
+parts:
+  - group: a
+    mat: card
+    box: {c: [0, 0.22, 0.17], half: [0.38, 0.2, 0.17]}
+    regions:
+      - {where: "abs(x) < 0.03", mat: tape}
+  - group: b
+    mat: card
+    box: {c: [0.04, 0.24, 0.45], half: [0.32, 0.17, 0.11]}
+    rot: [0, 0, 8]
+    regions:
+      - {where: "abs(x - 0.04) < 0.03", mat: tape}
+  - group: c
+    mat: card
+    box: {c: [-0.04, 0.22, 0.63], half: [0.24, 0.13, 0.07]}
+    rot: [0, 0, -10]
+    regions:
+      - {where: "(y < 0.12) & (z > 0.6) & (z < 0.66)", mat: print}

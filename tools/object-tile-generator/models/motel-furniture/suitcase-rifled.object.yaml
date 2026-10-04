@@ -1,0 +1,36 @@
+# A rifled suitcase (1x1), for the ransacked skins: suitcase with its lid flung open against the
+# floor, clothes pulled out over the edge. Same footprint and collider.
+name: suitcase-rifled
+description: An oxblood hardshell suitcase flung open on the floor, clothes pulled out over its edge.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: motel-luggage, bands: [-0.3, 0.15, 0.6]}
+  lining: {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 2}
+  cloth:  {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+  cloth2: {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  case: {k: 0.0}
+  clothes: {k: 0.03, join: 0.0}
+
+parts:
+  # base to the south, lid flat on the floor behind it, both lined
+  - group: case
+    mat: shell
+    box: {c: [0, 0.12, 0.07], half: [0.38, 0.14, 0.07], radius: 0.03}
+    regions:
+      - {where: "(z > 0.11) & (abs(x) < 0.33) & (abs(y - 0.12) < 0.1)", mat: lining}
+  - group: case
+    mat: shell
+    box: {c: [0, 0.42, 0.03], half: [0.38, 0.14, 0.03], radius: 0.02}
+    regions:
+      - {where: "(z > 0.045) & (abs(x) < 0.33) & (abs(y - 0.42) < 0.1)", mat: lining}
+  - {group: clothes, mat: cloth, box: {c: [-0.12, 0.1, 0.14], half: [0.16, 0.08, 0.04], radius: 0.03}, rot: [0, 15, 0]}
+  - {group: clothes, mat: cloth2, box: {c: [0.22, -0.04, 0.05], half: [0.12, 0.06, 0.03], radius: 0.02}, rot: [0, -30, 0]}
+  - {group: clothes, mat: cloth, box: {c: [-0.32, -0.04, 0.03], half: [0.07, 0.05, 0.02], radius: 0.015}}

@@ -1,0 +1,41 @@
+# The motel TV dresser (2x1): the long low faux-walnut dresser every motel room has against the wall,
+# two rows of drawers with steel pulls, a boxy CRT set on one end and an ice bucket on the other.
+# Collides on its footprint. Base for dresser-tv-ransacked-horizontal.
+name: dresser-tv-horizontal
+description: A long low faux-walnut motel dresser with a boxy CRT television and an ice bucket on top.
+cells: [2, 1]
+foot: [16, 15]
+box: [26, 5]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: motel-walnut, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: motel-walnut, bands: [0.8, 1.1, 1.4], priority: 2}
+  pull:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  case:   {ramp: house-plastic, bands: [-0.3, 0.15, 0.6]}
+  screen: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  bucket: {ramp: trailer-plastic, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  body: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.26, 0.17], half: [0.84, 0.22, 0.17], radius: 0.015}
+    regions:
+      - {where: "(y < 0.06) & ((abs(z - 0.17) < 0.012) | (abs(x) < 0.012) | (z < 0.035))", mat: seam}
+  - {group: body, mat: pull, box: {c: [-0.42, 0.03, 0.25], half: [0.07, 0.02, 0.015]}}
+  - {group: body, mat: pull, box: {c: [0.42, 0.03, 0.25], half: [0.07, 0.02, 0.015]}}
+  - {group: body, mat: pull, box: {c: [-0.42, 0.03, 0.09], half: [0.07, 0.02, 0.015]}}
+  - {group: body, mat: pull, box: {c: [0.42, 0.03, 0.09], half: [0.07, 0.02, 0.015]}}
+  # the CRT: deep and boxy, the screen inset on its front face
+  - group: top
+    mat: case
+    box: {c: [-0.36, 0.28, 0.48], half: [0.3, 0.2, 0.15], radius: 0.04}
+    regions:
+      - {where: "(y < 0.1) & (abs(x + 0.4) < 0.21) & (abs(z - 0.48) < 0.1)", mat: screen}
+  - {group: top, mat: bucket, cone: {a: [0.46, 0.26, 0.34], b: [0.46, 0.26, 0.45], r1: 0.1, r2: 0.12}}

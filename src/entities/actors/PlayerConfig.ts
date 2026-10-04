@@ -27,11 +27,11 @@ import type { GaitConfig } from './AiConfig';
  */
 export const PLAYER_STATS = {
   // health: 250, // TODO-TEMP: hard-coded for dev testing
-  health: 420, // TODO-TEMP: hard-coded for dev testing
+  health: 1000, // TODO-TEMP: hard-coded for dev testing
   attackRadius: 1.5,
   attackCooldown: 0.5,
   damage: 25,
-  speed: 45,
+  speed: 60,
   // speed: 100,
   hitboxW: 14,
   hitboxH: 10,
@@ -103,8 +103,8 @@ export const PLAYER_ROLL_SPEED = (PLAYER_ROLL_DISTANCE_TILES * TILE_SIZE) / PLAY
  */
 export const PLAYER_STAMINA: StaminaConfig = {
   max: 100,
-  regenPerSecond: 18,
-  regenDelay: 0.6,
+  regenPerSecond: 35,
+  regenDelay: 0.3,
   exhaustionDuration: 0.5,
 };
 

@@ -114,6 +114,9 @@ REPLACEMENTS = {
     "vinyl-checker": "#c4bca6",
     "vinyl-plain": "#aeaa9c",
     "storefront-floor-decals": "#4a3c2c",
+    # Ugly patterned motel carpet — the classic hides-the-stains print (`CONFIG.floorSets.motel`).
+    "carpet-motel-burgundy": "#5a2430",
+    "carpet-motel-brown": "#4e3424",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -835,6 +838,49 @@ VARIANTS = {
             {"op": "specks", "color": "#3a3020", "alpha": 0.4, "count": 3, "stamps": [DOT]},
         ],
     ],
+    "carpet-motel-burgundy": [
+        # 1 — trodden flat between the bed and the door, the print faded
+        [
+            {"op": "blotch", "color": "#d8c4b0", "alpha": 0.13, "count": 1, "radius": (4, 6)},
+        ],
+        # 2 — cigarette burns, melted black pits with a scorched ring
+        [
+            {"op": "specks", "color": "#120c0a", "count": 2, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)], DASH_H]},
+            {"op": "specks", "color": "#2a1810", "alpha": 0.6, "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — a spilled-soda ring and ice-bucket water mark
+        [
+            {"op": "blotch", "color": "#3a1c10", "alpha": 0.24, "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": "#3a1c10", "alpha": 0.4, "count": 3, "stamps": [DOT, DASH_H]},
+        ],
+        # 4 — stained: a dark soaked-in patch the print half hides
+        [
+            {"op": "blotch", "color": "#140a08", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#2a1a0c", "alpha": 0.2, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#140a08", "alpha": 0.5, "count": 2, "stamps": [DOT]},
+        ],
+    ],
+    "carpet-motel-brown": [
+        # 1 — trodden flat and sun-faded
+        [
+            {"op": "blotch", "color": "#e0c8a0", "alpha": 0.13, "count": 1, "radius": (4, 6)},
+        ],
+        # 2 — cigarette burns
+        [
+            {"op": "specks", "color": "#100a06", "count": 2, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)], DASH_H]},
+            {"op": "specks", "color": "#2a1a0e", "alpha": 0.6, "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — a coffee spill ring
+        [
+            {"op": "blotch", "color": "#2a1608", "alpha": 0.26, "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": "#2a1608", "alpha": 0.4, "count": 3, "stamps": [DOT, DASH_H]},
+        ],
+        # 4 — stained: a dark greasy matted patch
+        [
+            {"op": "blotch", "color": "#120a04", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#4a3a1a", "alpha": 0.18, "count": 1, "radius": (2, 3)},
+        ],
+    ],
 }
 
 # Indoor floors are not flat: a PATTERN is laid over every pixel of the terrain colour on the whole
@@ -919,6 +965,30 @@ PATTERNS = {
         {"op": "weave", "color": ("shade", 1.1), "chance": 0.08, "salt": 112},
         {"op": "weave", "color": ("mix", "#6a7a6e", 0.5), "chance": 0.04, "salt": 113},
         {"op": "grid", "size": 8, "color": ("shade", 0.86), "light": ("shade", 1.02)},
+    ],
+    # 90s motel carpet: burgundy pile, teal diamond outlines round a gold pip, navy crosses between
+    # (period 8 divides 16 — no tile seam).
+    "carpet-motel-burgundy": [
+        {"op": "weave", "color": ("shade", 0.86), "chance": 0.16, "salt": 121},
+        {"op": "motif", "color": ("mix", "#2e7a74", 0.7), "spacing": (8, 8), "offset": (4, 4),
+         "stamp": [(0, -2), (1, -1), (2, 0), (1, 1), (0, 2), (-1, 1), (-2, 0), (-1, -1)]},
+        {"op": "motif", "color": ("mix", "#c8a040", 0.75), "stamp": DOT, "spacing": (8, 8), "offset": (4, 4)},
+        {"op": "motif", "color": ("mix", "#283a5a", 0.65), "stamp": [(0, -1), (-1, 0), (0, 0), (1, 0), (0, 1)],
+         "spacing": (8, 8), "offset": (0, 0)},
+        {"op": "weave", "color": ("shade", 1.12), "chance": 0.05, "salt": 122},
+    ],
+    # The other colourway: brown pile, an orange diagonal lattice, a mustard diamond in every cell.
+    "carpet-motel-brown": [
+        {"op": "weave", "color": ("shade", 0.86), "chance": 0.16, "salt": 131},
+        {"op": "motif", "color": ("mix", "#c0682a", 0.45), "spacing": (8, 8), "offset": (0, 0),
+         "stamp": [(k, k) for k in range(8)] + [(k, -k) for k in range(1, 8)]},
+        {"op": "motif", "color": ("mix", "#c8a038", 0.7), "stamp": [(0, -1), (-1, 0), (0, 0), (1, 0), (0, 1)],
+         "spacing": (8, 8), "offset": (4, 0)},
+        {"op": "motif", "color": ("mix", "#c8a038", 0.7), "stamp": [(0, -1), (-1, 0), (0, 0), (1, 0), (0, 1)],
+         "spacing": (8, 8), "offset": (0, 4)},
+        {"op": "motif", "color": ("shade", 0.7), "stamp": DOT, "spacing": (8, 8), "offset": (4, 0)},
+        {"op": "motif", "color": ("shade", 0.7), "stamp": DOT, "spacing": (8, 8), "offset": (0, 4)},
+        {"op": "weave", "color": ("shade", 1.1), "chance": 0.05, "salt": 132},
     ],
 }
 

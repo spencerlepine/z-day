@@ -439,8 +439,10 @@ function straightWallRuns(wall, isWall, width) {
  * `perRoom` (`{ min, max }`) and `storeys` (storey count → weight) are the chunk's area type's, and so
  * is `art` (`structures.art`): weights per sheet in `CONFIG.buildings.sheets`, `building-and-door` for
  * this nine-slice. Each sheet a building was placed from is added to `sheets`, for the map's tilesets.
+ * `lots` (optional, sprite corners `{ x, y }`, a forest path's `planAreaTrail` lot) pin the b-th sheet
+ * building to that spot instead of a random one.
  */
-export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys, art }, placedRects = [], sheets = new Set()) {
+export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys, art, lots = [] }, placedRects = [], sheets = new Set()) {
   const { size, spacing, doorChance } = CONFIG.buildings;
   const count = randInt(perRoom.min, perRoom.max);
   const doorCells = [];
@@ -451,7 +453,7 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
     // A sheet building where the area type's `art` rolls one. No `art`, no roll: the template only.
     const sheet = art ? weightedKey(art, Object.keys(art), rng()) : TEMPLATE_ART;
     if (sheet !== TEMPLATE_ART) {
-      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets);
+      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b]);
       if (door !== undefined) sheets.add(sheet);
       if (door) doorCells.push(door);
       continue;
@@ -567,9 +569,10 @@ function buildingSheet(name) {
  * A `facade` variant keeps its door tile: no door cell, no interactable. A sheet's `companions`
  * (sheet -> chance) roll a small building beside this one (an outhouse by a cabin), `spacing` off its
  * sprite: placed before this one's spacing ring is reserved, so the two may stand that close. `near`
- * is that anchor's sprite rect; each sheet placed is added to `sheets`.
+ * is that anchor's sprite rect; each sheet placed is added to `sheets`. `at` (`{ x, y }`) is the only spot
+ * tried, for a reserved lot.
  */
-function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null) {
+function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null) {
   const { spacing } = CONFIG.buildings;
   const { models, facings, heights, conditions, companions } = CONFIG.buildings.sheets[sheetName];
   const sheet = buildingSheet(sheetName);
@@ -595,8 +598,8 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
     y1: Math.max(...object.footprint.map((r) => r.y + r.height)) / th,
   };
 
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const { bx, by } = near ? besideSpot(near, w, h, spacing) : {
+  for (let attempt = 0; attempt < (at ? 1 : 60); attempt++) {
+    const { bx, by } = at ? { bx: at.x, by: at.y } : near ? besideSpot(near, w, h, spacing) : {
       bx: randInt(interior.minX, Math.max(interior.minX, interior.maxX - w)),
       by: randInt(interior.minY, Math.max(interior.minY, interior.maxY - h)),
     };

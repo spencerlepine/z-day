@@ -969,11 +969,25 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
   const weatherChance = house ? houseCfg.weathered[house.skin] : cfg.weathered;
   const weatherFloorChance = house ? houseCfg.weatheredFloor[house.skin] : cfg.weatheredFloor;
   const quiet = lore.length > 0 && !house;
-  // `doorTrim`: true for `door_trim`, or the decor to draw there instead (a garage's `rollup_track`).
-  const trimKind = houseCfg?.doorTrim === true ? 'door_trim' : houseCfg?.doorTrim;
-  const trims = house && trimKind
-    ? new Map([[INDOOR_WALLS.RUN_N_END_E, `wall_run_north_end_east_${trimKind}`], [INDOOR_WALLS.RUN_N_END_W, `wall_run_north_west_end_faced_${trimKind}`]])
-    : new Map();
+  // `doorTrim`: true for `door_trim`, or the decor to draw there instead (a garage's `rollup_track`),
+  // or `{ front, partition }`: one for the north wall's doorway jambs, one for the inner doorways'.
+  const trimMap = (k) => (house && k
+    ? new Map([[INDOOR_WALLS.RUN_N_END_E, `wall_run_north_end_east_${k === true ? 'door_trim' : k}`], [INDOOR_WALLS.RUN_N_END_W, `wall_run_north_west_end_faced_${k === true ? 'door_trim' : k}`]])
+    : new Map());
+  const trimSpec = houseCfg?.doorTrim;
+  const [frontTrims, trims] = trimSpec && typeof trimSpec === 'object'
+    ? [trimMap(trimSpec.front), trimMap(trimSpec.partition)] : [trimMap(trimSpec), trimMap(trimSpec)];
+  // A house's `decor.zones[zone]` ({ chance, kinds: multipliers }) retunes the runs facing that zone.
+  const zoneDecor = new Map();
+  const decorFor = (i) => {
+    const zone = house && houseCfg.decor.zones ? house.zoneGrid[i + width] ?? null : null;
+    if (!zone) return { weights, kinds, chance: decorChance };
+    if (!zoneDecor.has(zone)) {
+      const w = houseDecorWeights(house, zone);
+      zoneDecor.set(zone, { weights: w, kinds: kinds.filter((k) => w[k] > 0), chance: houseCfg.decor.zones[zone]?.chance ?? decorChance });
+    }
+    return zoneDecor.get(zone);
+  };
   const pinned = resolveLorePins(lore, structureLayer, width, sheet, base, cellSheet, mapId);
   const sheets = new Set([sheet.name]);
   const decorAt = new Map();
@@ -994,9 +1008,9 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
         const x = i % width;
         const y = Math.floor(i / width);
         if (pinned.has(i)) kind = pinned.get(i);
-        else if (trims.has(gid)) kind = trims.get(gid);
-        else if (gid === runN && !quiet && kinds.length && roll() < decorChance) {
-          kind = `wall_run_north_${weightedKey(weights, kinds, roll())}`;
+        else if ((y === 0 ? frontTrims : trims).has(gid)) kind = (y === 0 ? frontTrims : trims).get(gid);
+        else if (gid === runN && !quiet && decorFor(i).kinds.length && roll() < decorFor(i).chance) {
+          kind = `wall_run_north_${weightedKey(decorFor(i).weights, decorFor(i).kinds, roll())}`;
         } else if (gid === INDOOR_FACES.END && y > 0 && layer[i - width] !== undefined) {
           // Under a tall wall's run (already skinned — the row above came first).
           const above = decorAt.get(i - width);

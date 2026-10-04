@@ -1,0 +1,40 @@
+# The stock-room rack (2x2), half cleared: the rack of stock-rack-stocked with a torn-open carton and
+# a slumped one left on the middle deck, a tote on the bottom, the top bare. Collides on its footprint.
+name: stock-rack-sparse
+description: A half-cleared stock-room pallet rack, a torn carton and a tote left on it.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  upright: {ramp: retail-rack, bands: [-0.3, 0.2, 0.7]}
+  beam:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  card:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  tape:    {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+  hole:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tote:    {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  rack: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rack, mat: upright, box: {c: [-0.88, 0.1, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [0.88, 0.1, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [-0.88, 0.5, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [0.88, 0.5, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.1, 0.06], half: [0.86, 0.03, 0.03]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.3, 0.52], half: [0.86, 0.22, 0.025]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.3, 1.0], half: [0.86, 0.22, 0.025]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.3, 1.42], half: [0.86, 0.22, 0.02]}}
+  - {group: goods, mat: tote, box: {c: [0.44, 0.3, 0.18], half: [0.34, 0.18, 0.16], radius: 0.02}}
+  - group: goods
+    mat: card
+    box: {c: [-0.48, 0.3, 0.7], half: [0.3, 0.18, 0.16]}
+    regions:
+      - {where: "(z > 0.8) & (abs(x + 0.48) < 0.2)", mat: hole}
+  - {group: goods, mat: card, box: {c: [0.42, 0.28, 0.62], half: [0.22, 0.16, 0.08]}, rot: [0, 12, 0]}
+  - {group: goods, mat: tape, box: {c: [-0.2, 0.12, 1.06], half: [0.12, 0.08, 0.02]}, rot: [0, 0, 25]}

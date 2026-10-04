@@ -1,0 +1,48 @@
+# The garage steel shelving rack (2x2), picked over: the same grey rack with one oil jug on its side,
+# a lone paint can, an empty spray can and a crushed kraft box left. Collides on its footprint (bottom row).
+name: shelving-rack-sparse
+description: A grey steel garage shelving rack picked nearly bare, a tipped oil jug, a paint can and a crushed box.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  oil:    {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  can:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  label:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  spray:  {ramp: cellar-lantern, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.1, 0.68], half: [0.03, 0.03, 0.68]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.1, 0.68], half: [0.03, 0.03, 0.68]}}
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.48, 0.68], half: [0.03, 0.03, 0.68]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.48, 0.68], half: [0.03, 0.03, 0.68]}}
+  - group: shelf
+    mat: frame
+    box: {c: [0, 0.29, 0.08], half: [0.9, 0.22, 0.02]}
+    regions:
+      - {where: "x > 0.4", mat: rust}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 0.56], half: [0.9, 0.22, 0.02]}}
+  - group: shelf
+    mat: frame
+    box: {c: [0, 0.29, 1.04], half: [0.9, 0.22, 0.02]}
+    regions:
+      - {where: "x < -0.5", mat: rust}
+  - {group: goods, mat: oil, box: {c: [-0.5, 0.24, 0.17], half: [0.14, 0.09, 0.08], radius: 0.03}}
+  - group: goods
+    mat: can
+    cone: {a: [0.4, 0.26, 0.6], b: [0.4, 0.26, 0.76], r1: 0.12, r2: 0.12}
+    regions:
+      - {where: "(z > 0.64) & (z < 0.72)", mat: label}
+  - {group: goods, mat: spray, cone: {a: [-0.3, 0.2, 0.63], b: [-0.08, 0.26, 0.63], r1: 0.05, r2: 0.05}}
+  - {group: goods, mat: card, box: {c: [0.3, 0.27, 1.12], half: [0.24, 0.14, 0.06]}, rot: [0, 8, 0]}

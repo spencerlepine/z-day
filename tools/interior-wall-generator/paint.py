@@ -144,6 +144,11 @@ def face_colour(mat, cell, x, y, shadows):
         n = periodic_noise(('face', mat['name']), x, d % T, 4)
         base = shade(base, 1 + (n - 0.5) * 0.18 * m * 2)
 
+    # Drop-ceiling edge trim: the angle strip along the top of a wall's face, its shadow line under it.
+    trim = face.get('ceiling_trim')
+    if trim and d in (0, 1):
+        base = trim[d] if tone == 0 else shade(trim[d], 0.92)
+
     # Baseboard: 2px skirting where the wall stands on its base outline.
     bb = face.get('baseboard')
     if bb and (cell.is_face_base(x, y) or cell.is_face_base(x, min(T - 1, y + 1))):

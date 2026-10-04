@@ -1,0 +1,38 @@
+# The garage steel shelving rack pulled over (2x1), for the ransacked skin: the grey rack lying on its
+# back, shelves standing up like ribs, paint cans rolled out, one leaking a pale puddle, a split box.
+# Collides on its footprint.
+name: shelving-rack-toppled-horizontal
+description: A grey steel garage rack pulled over on its back, paint cans rolled out, one leaking.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  can:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  paint:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  spill: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: frame, box: {c: [0, 0.18, 0.04], half: [0.82, 0.03, 0.04]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.52, 0.04], half: [0.82, 0.03, 0.04]}}
+  - {group: shelf, mat: frame, box: {c: [-0.78, 0.35, 0.1], half: [0.02, 0.2, 0.1]}}
+  - group: shelf
+    mat: frame
+    box: {c: [-0.26, 0.35, 0.1], half: [0.02, 0.2, 0.1]}
+    regions:
+      - {where: "y > 0.42", mat: rust}
+  - {group: shelf, mat: frame, box: {c: [0.26, 0.35, 0.1], half: [0.02, 0.2, 0.1]}}
+  - {group: shelf, mat: frame, box: {c: [0.78, 0.35, 0.1], half: [0.02, 0.2, 0.1]}}
+  - {group: spill, mat: paint, ellipsoid: {c: [-0.42, 0.06, 0.0], r: [0.24, 0.07, 0.02]}}
+  - {group: spill, mat: can, cone: {a: [-0.62, 0.1, 0.09], b: [-0.46, 0.06, 0.09], r1: 0.09, r2: 0.09}}
+  - {group: spill, mat: can, cone: {a: [0.0, 0.34, 0.06], b: [0.0, 0.34, 0.2], r1: 0.09, r2: 0.09}}
+  - {group: spill, mat: card, box: {c: [0.52, 0.3, 0.07], half: [0.16, 0.12, 0.07]}, rot: [0, 0, 20]}

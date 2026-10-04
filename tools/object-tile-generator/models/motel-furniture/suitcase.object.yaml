@@ -1,0 +1,33 @@
+# A hardshell suitcase (1x1): a scuffed oxblood case lying flat on the floor, latched shut, its
+# handle to the south and a paper luggage tag hanging off it. Collides on its footprint. Base for
+# suitcase-rifled.
+name: suitcase
+description: A scuffed oxblood hardshell suitcase lying flat and latched shut, a paper tag on its handle.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: motel-luggage, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: motel-luggage, bands: [0.8, 1.1, 1.4], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tag:    {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  case: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: case
+    mat: shell
+    rot: [0, 6, 0]
+    box: {c: [0, 0.24, 0.1], half: [0.38, 0.26, 0.1], radius: 0.04}
+    regions:
+      - {where: "abs(z - 0.11) < 0.012", mat: seam}
+  - {group: bits, mat: steel, box: {c: [-0.2, -0.02, 0.11], half: [0.03, 0.015, 0.025]}}
+  - {group: bits, mat: steel, box: {c: [0.2, 0.02, 0.11], half: [0.03, 0.015, 0.025]}}
+  - {group: bits, mat: steel, cone: {a: [-0.08, -0.03, 0.08], b: [0.08, -0.01, 0.08], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: tag, box: {c: [0.12, -0.06, 0.03], half: [0.05, 0.03, 0.012]}, rot: [0, 25, 0]}

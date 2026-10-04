@@ -1,0 +1,36 @@
+# The dresser ransacked (2x1): dresser-horizontal with its drawers yanked out at all lengths, one
+# gone, clothes hanging out of them; nothing left on top. Same footprint and collider.
+name: dresser-ransacked-horizontal
+description: The veneer chest of drawers ransacked, drawers yanked half out and clothes spilling from them.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 5]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  seam:    {ramp: house-veneer, bands: [0.8, 1.1, 1.4], priority: 2}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  drawer:  {ramp: house-veneer, bands: [-0.1, 0.35, 0.8], priority: 2}
+  cloth:   {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+  cloth2:  {ramp: house-upholstery, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  drawers: {k: 0.0, join: 0.0}
+  clothes: {k: 0.03, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.26, 0.32], half: [0.74, 0.2, 0.31], radius: 0.015}
+    regions:
+      - {where: "(y < 0.08) & ((abs(z - 0.22) < 0.012) | (abs(z - 0.42) < 0.012) | (abs(x) < 0.012) | (z < 0.04))", mat: seam}
+      - {where: "(y < 0.08) & (x > 0.03) & (x < 0.71) & (z > 0.43) & (z < 0.61)", mat: hole}
+  - {group: drawers, mat: drawer, box: {c: [-0.37, 0.02, 0.33], half: [0.34, 0.08, 0.085]}}
+  - {group: drawers, mat: drawer, box: {c: [0.37, 0.04, 0.13], half: [0.34, 0.05, 0.085]}}
+  - {group: drawers, mat: drawer, rot: [0, 0, -6], box: {c: [-0.37, 0.05, 0.52], half: [0.34, 0.04, 0.08]}}
+  - {group: clothes, mat: cloth, ellipsoid: {c: [-0.45, 0.02, 0.42], r: [0.16, 0.07, 0.05]}, noise: {amp: 0.02, freq: 10}}
+  - {group: clothes, mat: cloth2, ellipsoid: {c: [0.3, 0.02, 0.22], r: [0.14, 0.05, 0.05]}, noise: {amp: 0.02, freq: 10, seed: 2}}

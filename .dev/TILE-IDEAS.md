@@ -18,7 +18,7 @@ Ground tiles: - /home/ec2-user/workplace/z-day/tools/ground-tile-generator
 - [x] Railroad (ground: rail-road 2301-, Material.RAIL_ROAD, tools/path-tile-generator; `rooms[].rail` — an L-shaped line across Outskirts East, lib/rail.mjs; track by lib/path-dressing.mjs: straights, sharp + wide turns, switches, crossing, 45°; TODO: no straight↔45° transition piece, no buffer stop at a line's end)
 - [x] Dead/brown grass patches (ground: dead-grass 1161-1180, Material.DEAD_GRASS; patches in FIELD + RIVER chunks — Outskirts East, Southern Fields, The Dead Zone) (TODO: military-base outskirts once that area exists)
 - [x] Swamp bog/muck ground + swamp water (see swamp idea above) (ground: bog 1181-1200, Material.BOG, animated bubbling variant; swamp-water 1201-1220, Material.SWAMP_WATER, liquid + water colliders, 2 animated variants; new `CONFIG.regionGround`: SWAMP chunks get bog noise patches and draw all their water — and the world map's swamp-side water — as swamp water; TODO: bog has no slow/sink mechanic, it is plain walkable ground)
-- [x] Concrete floor, cracked (warehouses, bunkers, parking lots) (ground: concrete-floor 1221-1240, Material.CONCRETE_FLOOR; new `regionGround.floors`: DOWNTOWN compound / pen / door-apron floors roll gravel 0.4, concrete 0.4, dirt 0.2 — Industrial Zone, Factory Grounds, Warehouse District; TODO: bunkers + warehouse interiors once those exist, interiors use their own floor sheet)
+- [x] Concrete floor, cracked (warehouses, bunkers, parking lots) (ground: concrete-floor 1221-1240, Material.CONCRETE_FLOOR; new `regionGround.floors`: DOWNTOWN compound / pen / door-apron floors roll gravel 0.4, concrete 0.4, dirt 0.2 — Industrial Zone, Factory Grounds, Warehouse District; bunkers (player + hidden veteran) and warehouse interiors use the interior `indoor-rooms-concrete` sheet's floor instead)
 - [x] Metal grate / catwalk floor (ground gids 1241-1260, Material.METAL_GRATE; structure-floor roll of Industrial Zone + Factory Grounds via rooms[].floors) (TODO: sewer + lab floors once those areas exist)
 - [TODO] Sewer sludge water, brown green (animated, like water-frames)
 - [TODO] Lab / hospital floor (dirty checker or white tile, cracked)
@@ -146,27 +146,27 @@ Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generato
 - [TODO] Radioactive barrel (glowing green — pairs w/ sludge + chem-suit gate)
 
 **Indoor furniture** (houses, stores, hospital, bunkers)
-- [TODO] Store shelves (stocked / empty / knocked over)
+- [TODO] Store shelves (stocked / empty / knocked over) (bunker steel-shelving version done: bunker-props `prepper-shelf-stocked` / `-sparse` / `-empty` 2x2, `prepper-shelf-toppled-horizontal` 2x1, hidden veteran bunkers; retail store shelf runs still TODO)
   - [TODO] Shop storage / stockroom shelving (back-room metal racks of boxed stock; a lootable variant would be a container type)
-- [TODO] Bed, sleeping bag, bunk bed (ties into sleep idea) (sleeping bag done: bunker-props sheet `sleeping-bag-vertical`, 15401; bed + bunk bed still TODO)
+- [TODO] Bed, sleeping bag, bunk bed (ties into sleep idea) (sleeping bag done: bunker-props sheet `sleeping-bag-vertical`, 15401; army cot done: `cot-vertical` / `cot-bare-vertical` 1x2, hidden veteran bunkers; double bed done: house-furniture `double-bed-vertical` 2x2 + `double-bed-ransacked-vertical`, nightstand, dresser, single-story house; bunk bed still TODO)
 - [TODO] Desk, chair, table (+ overturned)
-- [TODO] Couch, CRT TV (+ TV wall for the cut-scene reference)
-- [TODO] Kitchen counter, fridge, stove
+- [x] Couch, CRT TV (+ TV wall for the cut-scene reference) (house-furniture sheet 15601-: `couch-horizontal` 3x1, `crt-tv-stand-horizontal` 2x1, `coffee-table-horizontal`, ransacked `couch-overturned-horizontal` / `crt-tv-stand-empty-horizontal` / `crt-tv-smashed`; placed per zone by `CONFIG.furnitureSets.house`, lib/furniture.mjs, single-story house) (TODO: dedicated TV wall for the cut-scene reference)
+- [x] Kitchen counter, fridge, stove (house-furniture sheet: `kitchen-counter-horizontal`, `kitchen-counter-sink-horizontal`, `fridge`, `fridge-open-broken` 2x1, `fridge-overturned`, `stove`; kitchen zone of `CONFIG.furnitureSets.house`) (TODO: not lootable yet)
 - [TODO] Filing cabinet, metal locker
   - [TODO] Tall cabinets as lootable containers: 1x2-cell objects standing against a wall, art fills about the lower 1.5 cells (not a full cube); need north-wall placement indoors, which `containers.mjs` currently forbids outside (no container against a building's north wall)
 - [TODO] Bookshelf
   - [TODO] Indoor bookshelves / cabinets against a wall, ~1.5 cells tall: 1x2-cell object, art in the lower ~1.5 cells; needs indoor north-wall placement (see tall cabinets above)
-- [TODO] Wall calendar ("Day 20" intro), posters/research diagrams, blood symbols on wall (plot clues) (calendar, blood symbol, wall map, generic poster done as wall decor in tools/interior-wall-generator — north runs, partitions, mass faces; pinned by map gen's lore pins: the bunker's calendar, Residential South's blood mark. Research diagrams / zombie-design posters still TODO)
+- [TODO] Wall calendar ("Day 20" intro), posters/research diagrams, blood symbols on wall (plot clues) (calendar, blood symbol, wall map, generic poster done as wall decor in tools/interior-wall-generator — north runs, partitions, mass faces; pinned by map gen's lore pins: the bunker's calendar, Residential South's blood mark; the hidden veteran bunkers' `checklist`, `tally_marks`, `last_words`, `bare_outline`, `empty_brackets` via `CONFIG.bunkerTemplates[*].lore`. Research diagrams / zombie-design posters still TODO)
 - [TODO] Hospital bed, gurney, IV stand
 - [TODO] Lab table w/ beakers, computer terminal (CRT), server rack
 - [x] Cardboard box pile (lootable, smash: cardboard_box_pile, 4 facings, loot-containers atlas; building side/south walls + interiors; sfx cardboard-break)
-- [TODO] Corpse / skeleton remains (2-3 poses — gothic tone, no gameplay)
+- [x] Corpse / skeleton remains (2-3 poses — gothic tone, no gameplay) (bunker-props sheet: `cot-skeleton-vertical` 1x2 laid out on a cot under a blanket, `skeleton-slumped` 1x1 sat against a wall; placed by the hidden veteran bunkers' `CONFIG.bunkerTemplates` furniture) (TODO: a floor-sprawled pose for crypts / vents)
 
 Interactable World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generator
 - [TODO] Ladder down hole ground tile
 - [x] Ladder up wall tile (interactable/bunker-hatch atlas: bunker-ladder-up; `bunker_ladder` InteractableType — walked into, the bunker room's exit at the end of its door slot) (TODO: other rooms' ladders, e.g. sewer shafts, once those rooms exist)
 - [TODO] Sewer hole ground tile
-- [x] Bunker hatch (player's starting bunker exit) (interactable/bunker-hatch atlas: bunker-hatch-closed / -open, models/bunker-hatch/ in tools/object-tile-generator; `bunker_hatch` InteractableType — opened by hand, walked over, the open shaft is the way down; placed by map gen's `CONFIG.bunkers` / `placeBunker`) (the way back out is the `bunker_ladder`, see Ladder up wall tile)
+- [x] Bunker hatch (player's starting bunker exit) (interactable/bunker-hatch atlas: bunker-hatch-closed / -open, models/bunker-hatch/ in tools/object-tile-generator; `bunker_hatch` InteractableType — opened by hand, walked over, the open shaft is the way down; placed by map gen's `CONFIG.bunkers` / `placeBunker`) (the way back out is the `bunker_ladder`, see Ladder up wall tile) (reused as-is by the hidden veteran bunkers, `CONFIG.bunkerTemplates`, chunks 3 + 7)
 - [TODO] Generator (broken → repaired, for repair idea)
 - [x] Loot container art (replace the grayscale placeholders; atlas `loot-containers`, models/loot-containers/; in-reach highlight is now a runtime outline, no baked frames)
   - [x] wooden crate, metal crate, metal box: closed / open, 4 facings (south north east west) (TODO: open-north on metal crate / metal box reads almost closed)

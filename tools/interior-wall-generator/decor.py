@@ -38,6 +38,22 @@ DECOR = [
     ('blood_symbol', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east')),
     ('wall_map', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east')),
     ('poster', ('mass_face_start', 'mass_face_start_west', 'mass_face_start_east')),
+    # The veteran bunkers' lore, one look per variant: a prepper's neat clipboard checklist, a dying
+    # occupant's tally marks and last scrawl, and a raided wall's pale outline and empty brackets.
+    ('checklist', ('wall_run_north', 'face_fill')),
+    ('tally_marks', ('wall_run_north', 'face_fill')),
+    ('last_words', ('wall_run_north', 'face_fill')),
+    ('bare_outline', ('wall_run_north', 'face_fill')),
+    ('empty_brackets', ('wall_run_north', 'face_fill')),
+    # The house wall set's dressing: framed family photos (straight, and knocked crooked with the
+    # glass cracked for a ransacked house), a light switch, a low outlet, and the wood casing of an
+    # interior door frame on a band's cut end, the jamb either side of a doorway.
+    ('photo_frame', ('wall_run_north', 'face_fill')),
+    ('photo_frame_crooked', ('wall_run_north', 'face_fill')),
+    ('light_switch', ('wall_run_north', 'face_fill')),
+    ('outlet', ('wall_run_north', 'face_end')),
+    ('door_trim', ('wall_run_north_end_east', 'wall_run_north_west_end_faced', 'face_fill_east', 'face_fill_west',
+                   'face_end_east', 'face_end_west')),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -63,6 +79,16 @@ PAPER_EDGE = (150, 140, 118)
 INK = (84, 78, 66)
 VENT_METAL = (108, 110, 112)
 VENT_SLAT = (72, 74, 78)
+CLIPBOARD = (110, 84, 58)
+TICK = (64, 118, 60)
+CHARCOAL = (44, 40, 40)
+SCRAWL = (70, 34, 30)
+PHOTO_FRAME = [(92, 66, 44), (66, 46, 32)]  # gilt-brown wood, shadow edge
+PHOTO = [(150, 128, 100), (122, 102, 80), (96, 80, 66)]  # faded sepia print: sky, figures, ground
+PHOTO_GLINT = (182, 170, 150)
+SWITCH_PLATE = [(206, 198, 178), (166, 158, 140)]  # almond plastic, its edge
+SWITCH_SLOT = (92, 86, 76)
+CASING = [(132, 104, 76), (104, 80, 58), (78, 60, 44)]  # trim face, its bevel, the shadow line
 
 
 def face_span(cell, x):
@@ -257,6 +283,161 @@ def crack(img, cell, seed):
             img[y, x + 1] = (*shade(tuple(int(v) for v in img[y, x + 1][:3]), CRACK[1]), 255)
 
 
+def checklist(img, cell, seed):
+    """A prepper's clipboard: metal clip, ruled list, every line ticked off in green."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 5, 10
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, CLIPBOARD)
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y1 - 1, PAPER)
+    rect(img, cell, x0 + 2, y0, x1 - 2, y0, VENT_METAL)
+    for y in range(y0 + 2, y1 - 1, 2):
+        put(img, cell, x0 + 1, y, TICK)
+        rect(img, cell, x0 + 2, y, x1 - 1 - ihash('item', seed, y) % 2, y, INK)
+
+
+def tally_marks(img, cell, seed):
+    """Days counted in charcoal: a struck group of five, then a second group never finished."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 1
+    for x in (4, 6, 8, 10):
+        for y in range(y0 + ihash('top', seed, x) % 2, y0 + 4):
+            put(img, cell, x, y, CHARCOAL)
+    for x in range(3, 12):
+        put(img, cell, x, y0 + 3 - (x - 3) * 3 // 8, CHARCOAL)
+    for x in (4, 6, 8):
+        for y in range(y0 + 5, min(y0 + 9, by1) - ihash('short', seed, x) % 2):
+            put(img, cell, x, y, CHARCOAL)
+
+
+def last_words(img, cell, seed):
+    """A dying hand's scrawl in dried blood: shaky lines that shorten, the last trailing off down the wall."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y = by0 + 1
+    for x0, x1 in ((3, 12), (3, 10), (4, 7)):
+        for x in range(x0, x1 + 1):
+            if ihash('gap', seed, x, y) % 5 == 0:
+                continue
+            put(img, cell, x, y + ihash('jit', seed, x, y) % 2, SCRAWL)
+        y += 3
+    x, y = 8, y - 3
+    while y < by1:
+        y += 1
+        x += ihash('drag', seed, y) % 2
+        put(img, cell, x, y, SCRAWL)
+
+
+def bare_outline(img, cell, seed):
+    """Where something hung and was taken: a paler unfaded patch, a grime ring, the nail, a torn scrap."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 11
+    y0 = by0 + 1
+    y1 = min(y0 + 6, by1 - 1)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if cell.c[y, x] == FACE:
+                edge = x in (x0, x1) or y in (y0, y1)
+                img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), 0.8 if edge else 1.12), 255)
+    put(img, cell, (x0 + x1) // 2, y0 - 1, FRAME)
+    corner = ihash('scrap', seed) % 2
+    put(img, cell, x1 - 1 if corner else x0 + 1, y0 + 1, PAPER_EDGE)
+
+
+def empty_brackets(img, cell, seed):
+    """A stripped rack: two bare shelf brackets, the clean stripe where the shelf sat, empty screw holes."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 2
+    for x in range(4, 12):
+        put(img, cell, x, y0 - 1, shade(tuple(int(v) for v in img[y0 - 1, x][:3]), 1.1))
+    for x, inward in ((3, 1), (12, -1)):
+        rect(img, cell, x, y0, x, y0 + 3, VENT_SLAT)
+        put(img, cell, x + inward, y0, VENT_SLAT)
+        put(img, cell, x + 2 * inward, y0, VENT_SLAT)
+        put(img, cell, x + inward, y0 + 1, FRAME)
+        put(img, cell, x, y0 + 4, FRAME)
+    for x in range(5, 11, 2):
+        if ihash('hole', seed, x) % 3:
+            put(img, cell, x, y0 + 4, FRAME)
+
+
+def frame(img, cell, x0, y0, x1, y1, skew=0):
+    """A framed photo: wood frame, a faded print of two figures on a horizon, hung on a nail. `skew`
+    shifts each pair of rows one pixel, for a frame knocked crooked."""
+    def at(x, y):
+        return x + ((y - y0) // 2) * skew
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            edge = x in (x0, x1) or y in (y0, y1)
+            if edge:
+                colour = PHOTO_FRAME[1] if x == x1 or y == y1 else PHOTO_FRAME[0]
+            else:
+                colour = PHOTO[0] if y < (y0 + y1) // 2 else PHOTO[2]
+                if x in (x0 + 1 + (x1 - x0) // 3, x1 - 1 - (x1 - x0) // 3) and y >= y0 + 2:
+                    colour = PHOTO[1]  # the figures
+            put(img, cell, at(x, y), y, colour)
+    put(img, cell, at((x0 + x1) // 2, y0), y0 - 1, FRAME)
+
+
+def photo_frame(img, cell, crooked):
+    """Framed family photos: a big one and a small one beside it — or, crooked, the big one knocked
+    askew with its glass cracked and the small one gone, only its nail and an unfaded patch left."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    y0 = by0 + 1
+    if not crooked:
+        frame(img, cell, 3, y0, 8, min(y0 + 5, by1 - 2))
+        frame(img, cell, 10, y0 + 1, 13, min(y0 + 4, by1 - 2))
+        put(img, cell, 5, y0 + 1, PHOTO_GLINT)
+        return
+    frame(img, cell, 3, y0, 8, min(y0 + 5, by1 - 2), skew=1)
+    for d in range(4):
+        put(img, cell, 4 + d + (d // 2), y0 + 1 + d, PHOTO_GLINT)  # the cracked glass
+    for y in range(y0 + 1, min(y0 + 5, by1 - 1)):
+        for x in range(10, 14):
+            if cell.c[y, x] == FACE:
+                img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), 1.1), 255)
+    put(img, cell, 11, y0, FRAME)
+
+
+def light_switch(img, cell):
+    """An almond toggle-switch plate at shoulder height, by where a door would be."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, y0 = 11, by0 + 3
+    rect(img, cell, x0, y0, x0 + 2, y0 + 3, SWITCH_PLATE[0])
+    for y in range(y0, y0 + 4):
+        put(img, cell, x0 + 2, y, SWITCH_PLATE[1])
+    rect(img, cell, x0, y0 + 3, x0 + 2, y0 + 3, SWITCH_PLATE[1])
+    put(img, cell, x0 + 1, y0 + 1, SWITCH_SLOT)
+
+
+def outlet(img, cell):
+    """A wall outlet low on the wall, just above the baseboard: plate and its two sockets."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, y1 = 3, by1 - 3
+    y0 = max(by0, y1 - 3)
+    rect(img, cell, x0, y0, x0 + 2, y1, SWITCH_PLATE[0])
+    for y in range(y0, y1 + 1):
+        put(img, cell, x0 + 2, y, SWITCH_PLATE[1])
+    put(img, cell, x0 + 1, y0 + 1, SWITCH_SLOT)
+    put(img, cell, x0 + 1, y1 - 1, SWITCH_SLOT)
+
+
+def door_trim(img, cell):
+    """An interior door frame's wood casing down the face at the cut end of a band — the jamb beside a
+    doorway — floor to cap: bevel at the edge, the casing, a shadow line on the wall inward of it."""
+    east = 'east' in cell.name
+    cols = [x for x in range(T) if face_span(cell, x)]
+    cols = sorted(cols, reverse=east)[:3]
+    for colour, x in zip((CASING[1], CASING[0]), cols):
+        top, bottom = face_span(cell, x)
+        for y in range(top, bottom + 1):
+            put(img, cell, x, y, colour)
+    top, bottom = face_span(cell, cols[2])
+    for y in range(top, bottom + 1):
+        if cell.c[y, cols[2]] == FACE:
+            img[y, cols[2]] = (*shade(tuple(int(v) for v in img[y, cols[2]][:3]), 0.78), 255)
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
@@ -278,6 +459,24 @@ def apply(name, base, cell, seed):
         wall_map(img, cell)
     elif name == 'crack':
         crack(img, cell, seed)
+    elif name == 'checklist':
+        checklist(img, cell, seed)
+    elif name == 'tally_marks':
+        tally_marks(img, cell, seed)
+    elif name == 'last_words':
+        last_words(img, cell, seed)
+    elif name == 'bare_outline':
+        bare_outline(img, cell, seed)
+    elif name == 'empty_brackets':
+        empty_brackets(img, cell, seed)
+    elif name in ('photo_frame', 'photo_frame_crooked'):
+        photo_frame(img, cell, name.endswith('crooked'))
+    elif name == 'light_switch':
+        light_switch(img, cell)
+    elif name == 'outlet':
+        outlet(img, cell)
+    elif name == 'door_trim':
+        door_trim(img, cell)
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

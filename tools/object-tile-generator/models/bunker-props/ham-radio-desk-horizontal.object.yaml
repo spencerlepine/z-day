@@ -1,0 +1,44 @@
+# The veteran's HAM radio (2x1): the low steel-legged plank desk of `desk-bean-can-horizontal` with a
+# grey-black transceiver on it, its dial window lit a dim amber and a row of knobs, a desk microphone on
+# its stand and a log pad beside it. Collides on its footprint.
+name: ham-radio-desk-horizontal
+description: A low plank desk with a HAM radio transceiver, its dial lit amber, a desk microphone and a log pad.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: bench-bus-stop-wood, bands: [-0.3, 0.15, 0.6]}
+  leg:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  case:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  dial:   {ramp: dial-glow, bands: [-0.3, 0.2], priority: 3}
+  knob:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 2}
+
+groups:
+  desk: {k: 0.0}
+  set: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: desk, mat: top, box: {c: [0, 0.3, 0.42], half: [0.85, 0.22, 0.03], radius: 0.01}}
+  - {group: desk, mat: leg, box: {c: [-0.78, 0.16, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: desk, mat: leg, box: {c: [0.78, 0.16, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: desk, mat: leg, box: {c: [-0.78, 0.46, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: desk, mat: leg, box: {c: [0.78, 0.46, 0.2], half: [0.03, 0.03, 0.2]}}
+  # the transceiver: dial window on its face, knobs along the bottom
+  - group: set
+    mat: case
+    box: {c: [-0.3, 0.34, 0.57], half: [0.42, 0.14, 0.12], radius: 0.015}
+    regions:
+      - {where: "(y < 0.22) & (abs(x + 0.42) < 0.17) & (z > 0.59) & (z < 0.66)", mat: dial}
+  - {group: set, mat: knob, cone: {a: [-0.06, 0.2, 0.52], b: [-0.06, 0.17, 0.52], r1: 0.045, r2: 0.045}}
+  - {group: set, mat: knob, cone: {a: [0.04, 0.2, 0.52], b: [0.04, 0.17, 0.52], r1: 0.045, r2: 0.045}}
+  # desk microphone on its stand
+  - {group: set, mat: leg, cone: {a: [0.4, 0.34, 0.45], b: [0.4, 0.34, 0.47], r1: 0.08, r2: 0.07}}
+  - {group: set, mat: leg, cone: {a: [0.4, 0.34, 0.47], b: [0.4, 0.33, 0.6], r1: 0.025, r2: 0.025}}
+  - {group: set, mat: case, ellipsoid: {c: [0.4, 0.32, 0.64], r: [0.05, 0.045, 0.06]}}
+  # log pad
+  - {group: set, mat: paper, box: {c: [0.66, 0.25, 0.46], half: [0.12, 0.12, 0.012]}}

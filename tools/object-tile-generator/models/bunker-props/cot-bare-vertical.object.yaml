@@ -1,0 +1,29 @@
+# A raided army cot (1x2): the same olive cot as `cot-vertical`, stripped of its bedding, the canvas
+# slashed open down the middle where someone went looking for a stash. Collides on its footprint.
+name: cot-bare-vertical
+description: A stripped army cot, no bedding, its olive canvas slashed open down the middle.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  canvas: {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6]}
+  slash:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  leg:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  cot: {k: 0.0}
+
+parts:
+  - group: cot
+    mat: canvas
+    box: {c: [0, 0.95, 0.26], half: [0.28, 0.82, 0.04], radius: 0.02}
+    regions:
+      - {where: "(abs(x - 0.03 * np.sin(y * 9)) < 0.035) & (y > 0.45) & (y < 1.5)", mat: slash}
+  - {group: cot, mat: leg, box: {c: [-0.26, 0.2, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: cot, mat: leg, box: {c: [0.26, 0.2, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: cot, mat: leg, box: {c: [-0.26, 1.7, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: cot, mat: leg, box: {c: [0.26, 1.7, 0.12], half: [0.03, 0.03, 0.12]}}

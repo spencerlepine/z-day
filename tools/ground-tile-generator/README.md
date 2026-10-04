@@ -33,3 +33,12 @@ variants strip. A looping motion should come back to where it started — `rippl
 
 Keep a 1px transparent margin round each overlay: a feature touching the tile's edge is cut off
 where a plain tile sits beside it.
+
+**Indoor floors** (the shared house set: `wood-plank`, `carpet-beige`, `linoleum`, `bath-tile`, rugs
+`rug-red` / `rug-blue`, decals `floor-stains`). A terrain in `PATTERNS` gets planks / checker / a tile
+grid laid over every pixel of its colour, sampled per tile so it runs on across tile edges, and its
+variants are part-transparent wear (`alpha` ops) so the pattern shows through. `RECTS` terrains (rugs)
+are built with straight edges in the template's 15-tile layout instead of its ragged outdoor ones.
+`DECALS` sheets are transparent single-cell overlays, `(name, ops)` per cell; the names are written
+to the sheet's tilesets.json entry as `decals` (append-only — maps store the gid). The map generator
+lays them per zone from `CONFIG.floorSets` (`tools/seed-map-generator/lib/floors.mjs`).

@@ -1,0 +1,28 @@
+# The toilet (1x1): a grimy white porcelain toilet against the wall, its lid up and a dark stain in
+# the bowl. Collides on its footprint.
+name: toilet
+description: A grimy white porcelain toilet against the wall, lid up, a dark stain in the bowl.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 6]
+shadow: {rx: 4, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  porcelain: {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+  bowl:      {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.04}
+  tank: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: porcelain, cone: {a: [0, 0.22, 0.0], b: [0, 0.22, 0.14], r1: 0.1, r2: 0.12}}
+  - group: base
+    mat: porcelain
+    ellipsoid: {c: [0, 0.22, 0.17], r: [0.17, 0.2, 0.07]}
+    regions:
+      - {where: "(z > 0.2) & (x**2 / 0.012 + (y - 0.2)**2 / 0.018 < 1)", mat: bowl}
+  - {group: tank, mat: porcelain, box: {c: [0, 0.46, 0.32], half: [0.19, 0.07, 0.15], radius: 0.03}}
+  - {group: tank, mat: porcelain, rot: [-8, 0, 0], box: {c: [0, 0.38, 0.38], half: [0.17, 0.015, 0.14], radius: 0.02}}

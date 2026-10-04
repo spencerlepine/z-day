@@ -5,6 +5,7 @@ name: oak-tree-cluster-medium-variation-2
 description: "Four oaks on a 2x2 footprint, the east back tree spreading over the rest."
 cells: [2, 4]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
 
 materials:

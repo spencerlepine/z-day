@@ -3,6 +3,7 @@ name: fir-tree-cluster-small-variation-3
 description: Four firs on a 2x2-cell footprint, young firs of uneven height, the front pair staggered.
 cells: [2, 3]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: small-variation-2.object.yaml, foot: [9, 29], seed: 31, stretch: [1.15, 1.15, 1.15]}

@@ -4,6 +4,7 @@ name: prunus-tree-trio-large-variation-2
 description: "Three prunus of mixed sizes on a 2x2 footprint: one towering at the back, a medium and a young one, the front-left slot open. One collider around all the feet."
 cells: [2, 5]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.24, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: cluster-large-variation-1.object.yaml, instance: 0, foot: [8, 60], seed: 458, stretch: [1.0, 1.0, 1.01]}

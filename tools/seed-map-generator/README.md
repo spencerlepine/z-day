@@ -61,6 +61,8 @@ scripts); everything else is in `lib/`, one module per phase, imported in a one-
 | `lib/river.mjs` | a RIVER chunk's own river: `riverCourse`, `layRiver`, `sealRiver` |
 | `lib/area-content.mjs` | a FOREST_PATH's trail (`planAreaTrail`) and a forest's groves (`planGroves`, `placeGroves`) |
 | `lib/interiors.mjs` | indoor `*_room` generation |
+| `lib/floors.mjs` | indoor floor sets (`CONFIG.floorSets`, `paintZoneFloors`): a floor material per named zone, rugs on `ground-overlay`, stain/debris decals on `ground-decor`, per skin |
+| `lib/furniture.mjs` | indoor furniture sets (`CONFIG.furnitureSets`, `placeZoneFurniture`): `house-furniture` pieces per named zone on `objects` — against a wall, beside or in front of another piece, or free-standing — the skin swapping in ransacked variants; never strands floor or a doorway |
 | `lib/plateaus.mjs` | raised ground and holes: level maps (1–3 levels per area type, holes with dirt floors), vertical cliffs (`growCliff`: 2–3 rows with the rock bump at the foot, on the ground, on a slope hill or with a terrace on top), ledge pieces by key from `tools/ledge-tile-generator/ledges.keys.json` (cliff keys near a cliff), and a stair per step — a south stair takes a whole cliff face; stone, dirt or log, or a weighted roll of them per plateau (`CONFIG.plateaus`, `cliffs` and `stairStyle` per area type); each plateau's ground (`ground`: grass, or a patch of rock, gravel, dirt, dead grass, bog, snow or ash planned under it, drawn in that ledge material; `overgrownChance`; `rooms[].plateaus` per chunk), and `skinPlateaus` redraws pieces on forest floor or desert sand in their material |
 | `lib/sunken-water.mjs` | sunken water: a chunk's ponds of `minCells`+ drawn below the ground behind a half-height bank or a 2-3 row cliff (`CONFIG.sunkenWater`, `kinds` per area type), every cell the full water tile and the bank pieces by key from `tools/ledge-tile-generator/water-ledges.keys.json`; a pond that can't be drawn (shape, mixed shore, crowded, a key the sheet lacks) stays flat, as do the world's lakes and rivers and swamp water |
 | `lib/room.mjs` | `generateRoom`, center variants, biome object placement, boss |
@@ -612,6 +614,7 @@ All the tuning is `CONFIG.border.forest`:
 | `player` | the player's collider the seal is built and checked against — the game's `PLAYER_STATS` hitbox (14×10), read by `gamePlayerBox` |
 | `columnWidth`, `regions[region]` | the sealing lattice: `bands` (cluster heights down a column), `shift` (odd columns' offset), `families` (cluster species), `edge` (single-tree / bush species for the dressing) |
 | `edgeChance` | how much edge dressing |
+| `cap` | the deadfall that closes what the lattice leaves open: piece `families`, `maxInset`, `from` depth, `groveReach`, `canopy` — see "Caps" |
 | `sizeByDepth` | trees bigger the deeper in (`lib/forest-depth.mjs`): `near` / `far` size weights at depth 1 and at `full` tiles, interpolated; the lattice only within `seal` tiles (a grove's `groveSeal`), the deep fill past them, a cluster tried first at `clusterShare` of its feet — see "Size by depth" |
 | `clearInside` | tiles of bare ground (no dirt, gravel, water) kept inside the ring along the trees |
 | `opening` | the links: `type` (the trigger's `InteractableType`), corridor `width`, `spacing` between corridors, the bearing `sweep`, the `trigger` (`inset` past the mouth, `depth`, `flank` widths tried), `arrival` depth, the `path` (lanes, `inward` reach, material) and the flanks' `dressing.reach` — see "Openings" |
@@ -625,13 +628,28 @@ boxes chain shut both across the band and along it. Only 3- and 4-tall clusters 
 three crown rows leave a gap no neighbour reaches across.
 
 **Why the columns alternate tight and wide.** A cluster's box is the bounding box of its four trunks,
-5-6 px in from each side, so two side by side leave a 10-12 px slot — and 12 px is exactly a player.
-Even columns take clusters with both side insets ≤ 6, odd ones ≤ 5 (`BORDER_LATTICE`, read from the
-sheets' boxes), so every pair leaves ≤ 11 px. Fir's four-tree clusters and hemlock's 4-tall ones are
-6 px in, so they stand only in the wide columns; the trios and mixed clusters (`cluster-*-variation-4`)
-of every family have their outer feet at x 8 and 24 (5 px in) and qualify for both. That is what lets
-the forest region's border take `[3, 4]` bands, small and medium, like the others. Widening the
-sheets' remaining cluster boxes by a pixel a side would let them in too; the pools would follow with no edit here.
+5-6 px in from each side, so two side by side leave a 10-12 px slot. Even columns take clusters with both
+side insets ≤ ⌈(player.w − 1) / 2⌉, odd ones ≤ ⌊(player.w − 1) / 2⌋ (`BORDER_LATTICE`, read from the
+sheets' boxes), so every pair leaves less than the player is wide. Against the game's 14 px-wide box that
+is 7 and 6, which every cluster meets; the split only bites for a narrower player.
+
+**Why the clusters' boxes are padded.** The player is only 10 px tall, so the lattice is shut along a band
+only if a crown gap in one column overlaps the neighbour's crown gap by less than that. A cluster's bare
+trunk box covers rows 7-28 of its 32 px foot, which on the 16 px grid leaves 11 px with any `shift`; so the
+forest families' clusters and trios pad it (`collider_pad: [3, 2]` in `tools/object-tile-generator`) to
+rows 5-30, and the overlap is 7. The band was once checked against a 12×14 box while the game's was 14×10,
+and every forest chunk leaked — hence `gamePlayerBox`, which reads the box from `PlayerConfig.ts`.
+
+**Caps** (`capBorderLeaks`, `border.forest.cap`). Where the lattice still lets the box through — its
+ragged inner edge, an opening's cut, the deep fill's and dressing's own gaps — the flood's route says
+where, and the first tree it crosses `cap.from` or more tiles in is swapped for deadfall: a stack of
+vertical logs and boulders down one of its columns (1-wide pieces whose boxes reach within `maxInset` of
+their cells' edges, so stacked they leave ≤ 8 px), one more at the foot of the other column and a single
+tree above that. The flood counts as out once it is `pocketSlack` into the band (the openings' corridors
+aside) or stands `canopy` tiles deep under objects. A handful of caps a chunk is normal. `sealRiver` caps
+the same way where no free cell of its route takes a plug, the groves are capped where the box gets
+`groveReach` into one (`placeGroves`), and once every object stands `capCanopy` caps any pocket a later
+pass closed over the player.
 
 **The edge.** The lattice's phase is the world's, not the ring's, so where a band would put a
 footprint on the playable side the cluster is dropped. An edge pass fills the band's leftover cells
@@ -810,6 +828,8 @@ things about whether a map is *playable*:
   flood stops at a box touching an `area_exit`, every one must be touched, and escaping anywhere else
   fails. Every `arrival` must be clear for the player, off every trigger and in the reached region, and
   every link between two chunks must have one on its far side's door back.
+- **The canopy** — from every tile the containment flood reaches, some cell within `border.forest.cap.canopy`
+  (2) tiles holds no object: the player can't walk in under a band's or a grove's crowns.
 - **The playable mask** — the game's spawn / wander / flee area (`MapSystem.getPlayableMask`: a tile
   flood from the spawn with every transition a wall), recomputed: it must stay off the map's outer 2
   tiles and the void, and hold every arrival.

@@ -4,6 +4,7 @@ name: fir-tree-trio-medium-variation-1
 description: "Three firs on a 2x2 footprint, the front-right slot open. One collider around all the feet."
 cells: [2, 4]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: medium-variation-1.object.yaml, foot: [8, 44], seed: 144, stretch: [0.95, 0.95, 1.0]}

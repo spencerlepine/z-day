@@ -167,5 +167,19 @@ ramps:
   campfire-ember: [[66, 32, 26], [96, 46, 32], [124, 66, 40], [148, 90, 54]]                  # dull smouldering coals: dark red to burnt orange
   campfire-ash:   [[60, 57, 53], [82, 78, 72], [104, 99, 90], [124, 118, 106]]                # warm grey ash
   campfire-char:  [[30, 28, 26], [40, 37, 34], [54, 50, 45], [70, 65, 58]]                    # soot / charred wood, worn near-black
+  # --- bunker props (bunker-props: prepper shelves, cots, skeletons, HAM radio, gun wall)
+  bone:           [[70, 64, 52], [104, 97, 80], [138, 129, 106], [164, 154, 128]]             # old yellowed bone, dust-greyed
+  radio-panel:    [[34, 36, 34], [48, 51, 48], [66, 69, 64], [88, 90, 82]]                    # grey-black crackle-painted radio case
+  dial-glow:      [[96, 74, 36], [132, 104, 48], [164, 134, 66]]                              # dim amber dial lamp
+  # --- house furniture (house-furniture sheet): 90s suburban furniture and appliances, grimy and faded
+  house-upholstery: [[50, 38, 31], [72, 55, 42], [96, 74, 55], [118, 94, 70]]                 # faded rust-brown corduroy couch
+  house-veneer:     [[46, 33, 26], [68, 49, 36], [92, 67, 48], [114, 86, 62]]                 # warm oak-veneer furniture wood
+  house-plastic:    [[38, 38, 37], [54, 54, 52], [74, 73, 69], [96, 94, 88]]                  # dark grey TV / VCR plastic
+  house-screen:     [[24, 30, 30], [34, 42, 42], [48, 58, 56], [72, 84, 80]]                  # dead CRT glass, grey-green
+  house-enamel:     [[68, 66, 58], [98, 95, 83], [126, 122, 104], [148, 143, 122]]            # yellowed appliance enamel
+  house-porcelain:  [[64, 67, 66], [94, 98, 96], [124, 128, 122], [150, 152, 144]]            # grimy cold-white porcelain
+  house-formica:    [[58, 56, 50], [84, 81, 72], [110, 106, 94], [132, 127, 112]]             # speckled beige countertop
+  house-bedding:    [[38, 43, 52], [52, 59, 70], [70, 79, 90], [92, 100, 108]]                # faded dusty-blue quilt
+  house-grime:      [[34, 33, 28], [46, 44, 37], [60, 57, 47], [76, 72, 60]]                  # mould, rot and dried spill stains
 singles:
   moss:          [70, 78, 52]

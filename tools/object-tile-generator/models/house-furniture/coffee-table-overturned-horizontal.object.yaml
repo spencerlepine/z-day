@@ -1,0 +1,15 @@
+# Coffee table overturned (2x1), for the ransacked skin: coffee-table-horizontal flipped legs-up on
+# the floor (`tilt` roll 180, lifted back onto the ground), its magazines and ashtray gone.
+name: coffee-table-overturned-horizontal
+description: The veneer coffee table flipped upside down, legs in the air.
+cells: [2, 1]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  top:    {ramp: house-veneer, bands: [-0.6, -0.1, 0.4]}
+instances:
+  - include: coffee-table-horizontal.object.yaml
+    foot: [16, 14]
+    seed: 2
+    tilt: [0, 180]
+    pivot: [0, 0.3]
+    sink: -0.29

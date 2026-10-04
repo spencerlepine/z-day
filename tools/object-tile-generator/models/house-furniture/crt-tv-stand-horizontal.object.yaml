@@ -1,0 +1,38 @@
+# The house TV (2x1): a low oak-veneer TV stand against the wall with a boxy grey CRT on it, dead
+# grey-green screen, rabbit-ear antenna, and a VCR on the shelf beside it. Collides on its footprint.
+name: crt-tv-stand-horizontal
+description: A boxy grey CRT television with rabbit ears on a low veneer stand, a VCR beside it.
+cells: [2, 1]
+foot: [16, 15]
+box: [26, 5]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  shelf:  {ramp: house-veneer, bands: [0.6, 0.9, 1.2], priority: 2}
+  case:   {ramp: house-plastic, bands: [-0.3, 0.15, 0.6]}
+  screen: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  vcr:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  stand: {k: 0.0}
+  set: {k: 0.0, join: 0.0}
+
+parts:
+  - group: stand
+    mat: wood
+    box: {c: [0, 0.24, 0.13], half: [0.82, 0.22, 0.13], radius: 0.01}
+    regions:
+      - {where: "(y < 0.05) & (z > 0.04) & (z < 0.22) & (abs(x) < 0.76)", mat: shelf}
+  - {group: stand, mat: vcr, box: {c: [0.4, 0.22, 0.13], half: [0.3, 0.17, 0.045], radius: 0.01}}
+  # the CRT: deep box, the screen inset on its front face
+  - group: set
+    mat: case
+    box: {c: [-0.22, 0.27, 0.48], half: [0.36, 0.2, 0.22], radius: 0.04}
+    regions:
+      - {where: "(y < 0.1) & (abs(x + 0.26) < 0.25) & (abs(z - 0.48) < 0.16)", mat: screen}
+  - {group: set, mat: steel, cone: {a: [-0.14, 0.33, 0.69], b: [0.04, 0.4, 0.8], r1: 0.025, r2: 0.02}}
+  - {group: set, mat: steel, cone: {a: [-0.3, 0.33, 0.69], b: [-0.46, 0.4, 0.8], r1: 0.025, r2: 0.02}}

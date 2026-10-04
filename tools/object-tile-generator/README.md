@@ -86,6 +86,9 @@ So forests don't tile in a visible grid, there are smaller groupings too, on the
   towering over young ones; trios mix sizes too. Every tree still stands in its size class's cells.
 
 Every collider is the `bbox` round its trunks, so nobody slips between trees of one object. The
+clusters and trios of the four forest families pad it `collider_pad: [3, 2]`, to rows 5-30 of their
+32 px footprint: the border lattice's crown gaps are only shut to the player's 10 px-tall box if a
+column's box overlaps its neighbour's gap by 7 px or less, and the bare trunk box (rows 7-28) leaves 11. The
 border lattice (`tools/seed-map-generator`, "Forest borders") seals a column only with clusters whose
 box is ≤ 5 px in from each side for its tight columns (≤ 6 px for the wide ones): outermost feet at
 x 8 and 24. A tree there needs `stretch` ≤ 0.95 across to keep its crown 1 px off the image edge.
@@ -163,6 +166,7 @@ foot on the ground; nothing renders below `z = 0`.
 | `cells` | `[w, h]` in 16 px tiles: the image is `w·16 × h·16` |
 | `views` | yaw angles in degrees to render (default `[0]`); only the first goes into a sheet |
 | `collider` | `instances` (one foot box per instance, default) or `bbox` (one box around all of them) |
+| `collider_pad` | `[top, bottom]` px the collider grows up and down (default `[0, 0]`); keep it inside the footprint |
 | `enforce_palette` | snap every colour to the palette's colours |
 | `render` | renderer overrides, below |
 | `materials` | `name: {ramp: <palette ramp>, bands: [...]}` or `{color: <single>}`; `priority` wins tiny details their pixel; `cutout: "<numpy expr in px, py>"` (whole-pixel coords in the object image) makes the material see-through where true: those pixels are transparent and the outline is not drawn into them, e.g. a chain-link mesh, `"((px + py) % 4 != 0) & ((px - py) % 4 != 0)"`. A hole does not show what is behind it in the same instance; put that in an earlier-drawn instance. Keep the pattern's period a divisor of 16 so tiling pieces meet at the seams |
@@ -305,7 +309,8 @@ reorder or remove entries once maps place them: that changes gids. Allocated gid
 | `military` | 10701 | military props (sandbag-wall runs, concertina wire, tank wrecks, guard tower, army tents, later crates, signs); placed by `CONFIG.props` |
 | `water-ledges` | 11001 | sunken water's banks (11001-15096, 512 per shore ground); not built by this tool — `tools/ledge-tile-generator/sunken.py` |
 | `woods-props` | 15101 | backwoods props (firewood stack 2x1, chopping block with axe 1x1, rowboat beached / flipped 4x2, half sunk 3x2 with no collider, for water tiles). After `water-ledges` |
-| `bunker-props` | 15401 | the player's bunker furniture (sleeping bag 1x2 walked over, desk with a can of beans 2x1, tool shelf with crowbar and body armor 2x1); placed by the map generator's `CONFIG.bunkers` `furniture`. After `woods-props` |
+| `bunker-props` | 15401 | the player's bunker furniture (sleeping bag 1x2 walked over, desk with a can of beans 2x1, tool shelf with crowbar and body armor 2x1) and the hidden veteran bunkers' (prepper shelves stocked / sparse / stripped 2x2 and toppled 2x1, cots made / bare / with a skeleton 1x2, slumped skeleton 1x1, HAM radio desk 2x1, gun wall 2x2); placed by the map generator's `CONFIG.bunkers` / `bunkerTemplates` `furniture`. After `woods-props` |
+| `house-furniture` | 15601 | THE shared house furniture set, 400 gids (15601-16000): couch 3x1, CRT TV on its stand 2x1, coffee table 2x1, double bed 2x2, nightstand 1x1, dresser 2x1, kitchen counter / sink counter 2x1, stove / fridge 1x1 (one row, so they sit flush in a counter run), bathroom sink / toilet 1x1, tub 2x1, plus ransacked variants (overturned couch / coffee table / dresser / fridge, ransacked bed and dresser, emptied TV stand, smashed CRT, fridge wrenched open 2x1); placed by the map generator's `CONFIG.furnitureSets.house` (lib/furniture.mjs). After `bunker-props`, before `ledges-forest-floor` (16001) |
 
 The game auto-discovers any object sheet JSON in `src/assets/sprites/tiles/objects/static/`, so
 building a sheet is all the game needs to know about it. A map chunk only loads a sheet it lists

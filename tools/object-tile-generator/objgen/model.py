@@ -20,6 +20,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULTS = {
     "views": [0],
     "collider": "instances",
+    "collider_pad": [0, 0],
     "enforce_palette": False,
     "render": {
         "px_per_m": 16.0,        # one tile = one metre, for every object, so sizes stay comparable
@@ -438,6 +439,7 @@ class Object:
         self.rnd = cfg["render"]
         self.views = [float(v) for v in cfg["views"]]
         self.collider_mode = cfg["collider"]
+        self.collider_pad = (int(cfg["collider_pad"][0]), int(cfg["collider_pad"][1]))
         self.enforce_palette = bool(cfg["enforce_palette"])
         cells = raw.get("cells", [1, 1])
         self.cells = (int(cells[0]), int(cells[1]))
@@ -542,4 +544,5 @@ class Object:
             x1 = max(b[0] + b[2] for b in boxes)
             y1 = max(b[1] + b[3] for b in boxes)
             boxes = [(x0, y0, x1 - x0, y1 - y0)]
-        return boxes
+        top, bottom = self.collider_pad
+        return [(x, y - top, w, h + top + bottom) for x, y, w, h in boxes]

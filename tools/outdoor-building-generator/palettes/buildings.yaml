@@ -121,6 +121,7 @@ materials:
   # wall materials added after the first families: `prop` keeps them off the older families' materials sheet
   barn_red:      {ramp: barn_red, pattern: planks, prop: true}
   louvre_dark:   {ramp: trim_wood, pattern: slats, offset: -1, prop: true}   # a belfry's slatted opening
+  fieldstone:    {ramp: stone, pattern: fieldstone, prop: true}           # a cabin's stone chimney, a low yard wall
   # canopies (block kind: canopy)
   canopy_top:    {ramp: canopy_white, top_pattern: seams}
   canopy_fascia: {ramp: canopy_white, bevel: 1}

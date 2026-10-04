@@ -4,6 +4,7 @@ name: hemlock-tree-cluster-medium-variation-4
 description: "Four hemlocks of mixed sizes on a 2x2 footprint: a full-grown one behind with young ones round it. One collider around all the feet."
 cells: [2, 4]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.1, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: medium-variation-1.object.yaml, foot: [8, 44], seed: 286, stretch: [0.95, 0.95, 1.0]}

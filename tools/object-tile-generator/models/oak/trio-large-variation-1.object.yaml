@@ -4,6 +4,7 @@ name: oak-tree-trio-large-variation-1
 description: "Three tall old oaks on a 2x2 footprint, the front-right slot open. One collider around all the feet."
 cells: [2, 5]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
 instances:
   - {include: cluster-large-variation-3.object.yaml, instance: 0, foot: [8, 59], seed: 354, stretch: [0.96, 0.96, 0.98]}

@@ -1,0 +1,29 @@
+# A veteran's army cot (1x2), made up: an olive canvas cot on steel legs, running north-south, a grey
+# blanket folded square at its foot and a rolled pillow at the head. Collides on its footprint.
+name: cot-vertical
+description: A made-up olive army cot on steel legs, a folded grey blanket and a rolled pillow on it.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  canvas: {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6]}
+  leg:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  blanket: {ramp: dead_wood, bands: [-0.3, 0.2, 0.7], priority: 2}
+  pillow: {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  cot: {k: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: cot, mat: canvas, box: {c: [0, 0.95, 0.26], half: [0.28, 0.82, 0.04], radius: 0.02}}
+  - {group: cot, mat: leg, box: {c: [-0.26, 0.2, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: cot, mat: leg, box: {c: [0.26, 0.2, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: cot, mat: leg, box: {c: [-0.26, 1.7, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: cot, mat: leg, box: {c: [0.26, 1.7, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: bedding, mat: blanket, box: {c: [0, 0.42, 0.34], half: [0.24, 0.2, 0.05], radius: 0.02}}
+  - {group: bedding, mat: pillow, cone: {a: [-0.2, 1.6, 0.36], b: [0.2, 1.6, 0.36], r1: 0.07, r2: 0.07}}

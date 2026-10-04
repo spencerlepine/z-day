@@ -5,6 +5,7 @@ name: prunus-tree-cluster-large-variation-2
 description: "A cluster of four large prunus. Four living prunus on a 2x2-cell footprint, two feet in the back footprint row and two in the front, one collider around all four feet. Crowns fill the full width and the top row so clusters tile side by side and band behind band."
 cells: [2, 5]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.24, ao: {strength: 1.2, threshold: 0.3}}
 
 materials:

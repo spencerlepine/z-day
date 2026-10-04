@@ -4,11 +4,12 @@ import { gidFor, isWaterGid, Material, Tile } from './tiles.mjs';
 import { CONFIG } from './config.mjs';
 import { Footing, ObjectRole } from './vocabulary.mjs';
 import {
-  BORDER_LATTICE, CELL_PX, gridBand, gridBandAt, OBJECT_CATALOGUE, OBJECT_TILE_COLLIDERS, OBJECTS_BY_ROLE, weightedKey,
+  BORDER_LATTICE, CELL_PX, gridBand, gridBandAt, OBJECT_CATALOGUE, OBJECT_TILE_COLLIDERS, OBJECTS_BY_ROLE, PROP_CATALOGUE, weightedKey,
 } from './biome-objects.mjs';
 import { cellHash } from './biome.mjs';
 import { idx, inBounds } from './grid.mjs';
-import { borderRegionOf } from './area-profile.mjs';
+import { areaProfile, borderRegionOf } from './area-profile.mjs';
+import { ringBaseRadius } from './perimeter.mjs';
 import { deepFillCandidates, sizeAtDepth } from './forest-depth.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -31,8 +32,9 @@ import { deepFillCandidates, sizeAtDepth } from './forest-depth.mjs';
 // only the band's first `sizeByDepth.seal` tiles; past them a deep fill of bigger trees, larger the
 // deeper (`lib/forest-depth.mjs`), stands where nothing has to seal.
 //
-// Whether it is shut is not argued but CHECKED: `borderLeakTest` floods the chunk with a
-// player-sized box against the real collider boxes and throws if it gets past the band.
+// Whether it is shut is not argued but CHECKED: `borderLeakTest` floods the chunk with the game's own
+// player box against the real collider boxes, and wherever it gets into the band past `pocketSlack` (or
+// deep under the crowns), `capBorderLeaks` swaps the first tree on its route for deadfall that shuts it.
 //
 // A link is an OPENING: a straight corridor cut through the band on the side facing the neighbour,
 // a trail down it, and an invisible `area_exit` across it a few tiles out — see "Openings" below.
@@ -87,6 +89,46 @@ export function borderBlockCandidate(lattice, salt, bx, band) {
   return { object, x: bx * CONFIG.border.forest.columnWidth, y: top + (odd ? lattice.shift : 0) + h - 1 };
 }
 
+/** Each `border.runs` kind's pieces: the catalogue objects and props its `pieces` matches (none for a `wall`). */
+const RUN_PIECES = Object.fromEntries(Object.entries(CONFIG.border.runs).map(([kind, spec]) => {
+  // On the band's forest floor, a full tile (`Footing.FULL_GRASS`), so only what may stand there.
+  const pieces = spec.pieces ? [...OBJECT_CATALOGUE, ...PROP_CATALOGUE]
+    .filter((o) => !o.walkThrough && o.footings.includes(Footing.FULL_GRASS) && spec.pieces.test(o.name)) : [];
+  if (!spec.wall && pieces.length === 0) throw new Error(`border.runs.${kind}: no object or prop matches ${spec.pieces}`);
+  return [kind, pieces];
+}));
+
+/**
+ * The run of a chunk's border each cell falls in, by its bearing from the chunk's middle
+ * (`areaTypes[*].border.runs`): `runAt(x, y)` is `{ kind, depth, spec }`, or null where the run is the
+ * trees alone. The ring is cut into spans of `length` tiles (each hashed from the chunk's world origin and
+ * its index), each a `weights` roll, and a pieces run's `depth` rolled once for the span. Pure in the chunk.
+ */
+export function borderRuns(roomConfig) {
+  const runs = areaProfile(roomConfig).border.runs;
+  if (!runs) return () => null;
+  const { width, height, globalX, globalY } = roomConfig;
+  const radius = Math.max(1, ringBaseRadius(width, height));
+  const total = 2 * Math.PI * radius;
+  const kinds = Object.keys(runs.weights);
+  const spans = [];
+  for (let at = 0, k = 0; at < total; k++) {
+    const roll = (salt) => cellHash(globalX + k, globalY, 613 + salt);
+    const length = runs.length.min + Math.floor(roll(0) * (runs.length.max - runs.length.min + 1));
+    const kind = weightedKey(runs.weights, kinds, roll(1));
+    const spec = CONFIG.border.runs[kind];
+    if (kind !== 'trees' && !spec) throw new Error(`${roomConfig.name}: border run "${kind}" is not a CONFIG.border.runs kind`);
+    const depth = spec?.depth ? spec.depth.min + Math.floor(roll(2) * (spec.depth.max - spec.depth.min + 1)) : 1;
+    spans.push({ to: at + length, run: kind === 'trees' ? null : { kind, depth, spec } });
+    at += length;
+  }
+  return (x, y) => {
+    const angle = Math.atan2(y + 0.5 - height / 2, x + 0.5 - width / 2) + Math.PI;
+    const at = angle * radius;
+    return (spans.find((s) => at < s.to) ?? spans[spans.length - 1]).run;
+  };
+}
+
 /**
  * Packs the forest border onto `objectLayer` and returns `{ placed, sheets }` — each `{ object, x, y }`
  * (chunk-local foot) and the sheets they came from, with `seal` and `deep` counting the first two. Three passes:
@@ -130,6 +172,31 @@ export function placeForestBorder(biome, roomConfig, layers, occupancy, zones, k
     return true;
   };
 
+  // The runs of pieces first (`borderRuns`): each packs its band's first `depth` tiles, bottom row first,
+  // with the first of its pieces (from a hashed one on) that fits; the lattice fills in round them.
+  // Not within the openings' dressing reach: trees flank a corridor.
+  const { reach: dressing } = CONFIG.border.forest.opening.dressing;
+  const nearCut = new Uint8Array(width * height);
+  for (const i of keepOut) {
+    const x = i % width;
+    const y = (i - x) / width;
+    for (let dy = -dressing; dy <= dressing; dy++) {
+      for (let dx = -dressing; dx <= dressing; dx++) if (inBounds(x + dx, y + dy, width, height)) nearCut[idx(x + dx, y + dy, width)] = 1;
+    }
+  }
+  const runAt = borderRuns(roomConfig);
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      const run = zones.distOut[i] >= 1 ? runAt(x, y) : null;
+      if (!run || run.spec.wall || zones.distOut[i] > run.depth || nearCut[i] || objectLayer[i] !== 0 || occupancy[i]) continue;
+      const pool = RUN_PIECES[run.kind];
+      const first = Math.floor(cellHash(globalX + x, globalY + y, salt + 30) * pool.length);
+      for (let k = 0; k < pool.length; k++) if (tryPlace(pool[(first + k) % pool.length], x, y, run.depth)) break;
+    }
+  }
+  const runs = placed.length;
+
   for (let bx = Math.floor(globalX / columnWidth); bx <= Math.floor((globalX + width - 1) / columnWidth); bx++) {
     const shift = bx & 1 ? lattice.shift : 0;
     const lastBand = gridBandAt(lattice, globalY + height - 1 - shift);
@@ -138,7 +205,7 @@ export function placeForestBorder(biome, roomConfig, layers, occupancy, zones, k
       tryPlace(object, x - globalX, y - globalY, sealDepth);
     }
   }
-  const seal = placed.length;
+  const seal = placed.length - runs;
 
   const deepFeet = [];
   for (let i = 0; i < width * height; i++) if (zones.distOut[i] > sealDepth && zones.distOut[i] <= depth) deepFeet.push(i);
@@ -154,7 +221,7 @@ export function placeForestBorder(biome, roomConfig, layers, occupancy, zones, k
       if (tryPlace(object, x, y)) break;
     }
   }
-  const deep = placed.length - seal;
+  const deep = placed.length - runs - seal;
 
   const edgeFamilies = [...new Set(lattice.edgePool.map((o) => o.family))];
   for (let y = height - 1; y >= 0; y--) {
@@ -172,7 +239,7 @@ export function placeForestBorder(biome, roomConfig, layers, occupancy, zones, k
       tryPlace(variants[Math.floor(cellHash(wx, wy, salt + 4) * variants.length)], x, y);
     }
   }
-  return { placed, seal, deep, sheets };
+  return { placed, runs, seal, deep, sheets };
 }
 
 /**
@@ -191,8 +258,8 @@ const CAP_PIECES = (() => {
   return pieces;
 })();
 
-/** Whether a cap may stand in place of `object`: a tree or a bush, never the deadfall it is made of. */
-const cappable = (object) => object.role === ObjectRole.CLUSTER || object.role === ObjectRole.TREE
+/** Whether a cap may stand in place of `object`: a tree, a dead one or a bush, never the deadfall it is made of. */
+const cappable = (object) => object.role === ObjectRole.CLUSTER || object.role === ObjectRole.TREE || object.role === ObjectRole.DEAD
   || (object.role === ObjectRole.SCATTER && !(CONFIG.border.forest.cap.families[object.family] > 0));
 
 /** Gid → `{ object, cell }` for every catalogue object's cells, so an object on a layer is found from any of its cells. */

@@ -180,15 +180,19 @@ support taller walls without hiding the player.
 
 ## Suburbs
 
-- [TODO] **House, single-story** — `M`, `wh1`, `FLAT-suite`, depth 1
+- [DONE] **House, single-story** — `M`, `wh1`, `FLAT-suite`, depth 1
   - Living room (couch, CRT TV), kitchen (counter/fridge/stove), bedroom, bathroom
   - 2-3 floorplan variations; abandoned / ransacked / boarded interior skins
-  - [TODO] Ground tiles
+  - Map gen: `CONFIG.houseInteriors` + tools/seed-map-generator/lib/houses.mjs (`rollHouse`, `paintHouseLayout`) — floorplans `split` 14x10, `compact` 12x9, `hall` 15x10 (optional `hall` zone), mirrored E-W half the time; zones living/kitchen/bedroom/bathroom on `spec.house` (`zones`, `zoneGrid`, `skin`); skins abandoned/ransacked/boarded (0.45/0.35/0.2); used for `Residential South` building interiors (still capped by `interiors.maxPerMap` 1)
+  - [DONE] Ground tiles
     - Ideas: THE shared house set — wood plank + beige carpet + kitchen linoleum + bathroom tile, area-rug overlays, water-stain/grime decals for ransacked skin
-  - [TODO] Interior/Environment tiles
+    - Done: tools/ground-tile-generator new sheets `wood-plank` (1321), `carpet-beige` (1341), `linoleum` (1361), `bath-tile` (1381), rugs `rug-red` (1401) / `rug-blue` (1421), decal sheet `floor-stains` (1441: water stains, grime, boot prints, paper, glass, blood, crumbs, soot, plaster). Laid per zone by `CONFIG.floorSets.house` via `paintZoneFloors` (lib/floors.mjs) — rugs on ground-overlay, skin-weighted decals on ground-decor. Generic non-house rooms keep their wall-material floors
+  - [DONE] Interior/Environment tiles
     - Ideas: THE shared house wall set — wallpaper (2-3 90s patterns) + painted drywall, interior door frames, fake curtained windows + boarded-window variant, framed family photos, light switches/outlets as tiny decor
-  - [TODO] World Object tiles
+    - Done: tools/interior-wall-generator new materials `wallpaper-floral` (71001), `wallpaper-trellis` (72001), `drywall-painted` (73001) alongside the existing drywall/wallpaper/wood-panel/clinical; new decor `photo_frame`, `photo_frame_crooked` (ransacked), `light_switch`, `outlet`, `door_trim` (casing at doorway wall ends); all sheets re-shipped. Per-zone wall weights in `HOUSE_WALL_SET` (lib/config.mjs), skin decor boosts in `CONFIG.houseInteriors.skinDecor`. Door states still TODO (shared)
+  - [DONE] World Object tiles
     - Ideas: THE shared house furniture set — couch, CRT TV (+ TV stand), coffee table, double bed, dresser (wood cabinet), kitchen counter run, fridge (intact + broken/open), stove, bathroom sink + tub, overturned-furniture variants for ransacked skin
+    - Done: tools/object-tile-generator `house-furniture` sheet (15601-16000): couch, CRT TV on stand, coffee table, double bed, nightstand, dresser, kitchen counter (+ sink), fridge, stove, bathroom sink, toilet, bathtub, plus ransacked variants (overturned couch/coffee table/dresser/fridge, ransacked bed/dresser, empty stand, smashed TV, broken/open fridge). Placed per zone by `CONFIG.furnitureSets.house` via `placeZoneFurniture` (lib/furniture.mjs). Not lootable yet (props only); north-wall-only placement means small floorplans sometimes drop the TV/dresser
 - [TODO] **House, two-story** — `M`, `wh2` walls downstairs, `MULTI-LEVEL`, depth 2
   - Ground floor suite + stairwell/ladder up to bedroom floor
   - First clean test case for the multi-level floor map — small, box-shaped, exactly 2 levels
@@ -586,21 +590,25 @@ Nesting depth 3-5. Build it as connected sub-maps, one per level/wing:
 ## Special / one-off interiors
 
 - [TODO] **Player's car trunk / metal box** — not a room; stays a world container (listed to say: SKIP)
-- [TODO] **Hidden veteran bunkers** (plot: suburb full of veterans with hidden bunkers) — `S`, `wh1`, `FLAT-single`, hatch-entered, depth 1
+- [DONE] **Hidden veteran bunkers** (plot: suburb full of veterans with hidden bunkers) — `S`, `wh1`, `FLAT-single`, hatch-entered, depth 1
   - 2-3 variations: pristine prepper stash, long-dead occupant (gothic), empty-and-raided
   - Repeatable secret-reward template scattered in woods/suburbs
-  - [TODO] Ground tiles
+  - Map gen: `CONFIG.bunkerTemplates` (`veteran-pristine` / `veteran-dead` / `veteran-raided`, 8x8 concrete, 1-high walls, `bunker_ladder` exit), placed through `CONFIG.bunkers` (a chunk may now list several; `bunkersFor` + `placeBunker` in tools/seed-map-generator/lib/interiors.mjs): Pinewood Trail (3) has the dead one, Residential South (7) the pristine and raided ones
+  - [DONE] Ground tiles
     - Ideas: reuse bunker concrete + ladder-up hatch tile (shared with player bunker — build once)
-  - [TODO] Interior/Environment tiles
+    - Done: reuses the player bunker's ground set unchanged — `indoor-rooms-concrete` floor, overworld `bunker_hatch`, `bunker_ladder` exit. Still TODO (nice-to-have): per-variant floor decals (raided debris, dead-occupant stain). Interior `GROUND_OVERLAY`/`GROUND_DECOR` have no decal sheet or placement code yet
+  - [DONE] Interior/Environment tiles
     - Ideas: reuse bunker walls; per-variant decor: neat prepper checklists vs. deathbed scrawl vs. stripped-bare walls
-  - [TODO] World Object tiles
+    - Done via tools/interior-wall-generator: new lore decor `checklist`, `tally_marks`, `last_words`, `bare_outline`, `empty_brackets` on the existing `indoor-rooms-concrete` walls (pin-only, not in the random decor weights), pinned per variant by `CONFIG.bunkerTemplates[*].lore` at north-run columns 4 and 6
+  - [DONE] World Object tiles
     - Ideas: prepper shelves (ammo/food/meds loot tiers per variant), cot, skeleton occupant (corpse set), HAM radio, wall of guns (pristine variant jackpot)
-- [TODO] **Storm cellar** (suburb/farm) — same bones as root cellar, tornado-country flavor
-  - [TODO] Ground tiles
+    - Done: tools/object-tile-generator `bunker-props` sheet (15401, appended) — prepper shelves stocked/sparse/empty/toppled, cots made/bare/with skeleton, slumped skeleton, HAM radio desk, gun wall — placed by `CONFIG.bunkerTemplates[*].furniture`. Loot tiers via per-template `containers` / `containerTypes` (pristine: ammo/supply crate stacks, raided: fewer, cardboard)
+- [ART-IN-PROGRESS] **Storm cellar** (suburb/farm) — same bones as root cellar, tornado-country flavor
+  - [ART-IN-PROGRESS] Ground tiles
     - Ideas: reuse root-cellar dirt/concrete + hatch-ladder tiles
-  - [TODO] Interior/Environment tiles
+  - [ART-IN-PROGRESS] Interior/Environment tiles
     - Ideas: reuse shored-earth walls, emergency-supplies poster decor
-  - [TODO] World Object tiles
+  - [ART-IN-PROGRESS] World Object tiles
     - Ideas: bench seats, emergency kit boxes, water jugs, battery lantern
 - [TODO] **Mine / cave tunnel** (optional, woods) — natural-wall `COMPLEX-network`, depth 2
   - Would need rock-wall interior tiles (different sheet family); nice-to-have, cut if scope hurts
@@ -621,8 +629,8 @@ Nesting depth 3-5. Build it as connected sub-maps, one per level/wing:
 - [TODO] **MULTI-LEVEL floor-map support** — the big new system: per-level tile layers, ladder-up wall tile + ladder-down hole tile (TILE-IDEAS interactables), stairwells, one-way drops, draw-order/occlusion between levels
   - Suggested rollout: auto-shop service pit (micro) → two-story house (clean 2-level box) → warehouse catwalk (level inside one room) → sewers (network × levels) → lab (everything)
 - [TODO] **COMPLEX-network assembly** — tunnel/corridor piece templates + junction assembly in seed-map-generator (closer to chunk-linking than to box-room gen)
-- [TODO] **Shared GROUND tile sets** (build once, reuse everywhere): rustic wood plank, house set (plank/carpet/linoleum/bath tile), commercial vinyl, institutional linoleum, medical white/checker, military concrete+linoleum, bunker steel/concrete, sewer brick + sludge channel, stone flag, packed dirt; plus the vertical-link tiles (stairs, ladder holes, hatches, drops)
-- [IMPLEMENTATION-IN-PROGRESS] **Shared INTERIOR/ENVIRONMENT sets** (tools/interior-wall-generator — DONE: drywall, wallpaper, wood-panel, cinderblock, concrete, clinical, sewer-brick, steel, stone, cage, glass, each with weathered variants; decor: fake windows (boarded/curtained/dark), posters, vents, stains, pipes, cracks, calendar, blood symbol, wall map. STILL TODO: log walls, corrugated industrial, curved sewer-brick arcs, per-style window variants, door states): house wallpaper/drywall, log/plank, corrugated industrial, institutional block, clinical, military block, bunker steel, sewer brick arc, stone, cage/bars (see-through), glass panel; cross-cutting decor packs (fake windows per style, posters/lore decor, blood symbols, pipes/conduits) and door states (open/closed/locked/blast/roll-up)
-- [TODO] **Shared WORLD OBJECT sets**: house furniture, retail shelving + counters, office (desk/CRT/filing cabinets), medical (beds/gurney/IV/cabinets), industrial (racks/machinery/tool chests), military (bunks/lockers/crates/racks), cabinets family in all three materials (metal/plastic/wood), appliance family incl. broken fridge, lab set (tanks/tubes/benches) — each room template declares which sets it pulls from (maps onto the Indoor Furniture list in `.dev/TILE-IDEAS.md`)
+- [IMPLEMENTATION-IN-PROGRESS] **Shared GROUND tile sets** (build once, reuse everywhere; DONE: house set — wood-plank/carpet-beige/linoleum/bath-tile + rug-red/rug-blue overlays + floor-stains decals, `CONFIG.floorSets.house` + `paintZoneFloors` in lib/floors.mjs, reusable by name): rustic wood plank, house set (plank/carpet/linoleum/bath tile), commercial vinyl, institutional linoleum, medical white/checker, military concrete+linoleum, bunker steel/concrete, sewer brick + sludge channel, stone flag, packed dirt; plus the vertical-link tiles (stairs, ladder holes, hatches, drops)
+- [IMPLEMENTATION-IN-PROGRESS] **Shared INTERIOR/ENVIRONMENT sets** (tools/interior-wall-generator — DONE: drywall, wallpaper, wood-panel, cinderblock, concrete, clinical, sewer-brick, steel, stone, cage, glass, each with weathered variants; decor: fake windows (boarded/curtained/dark), posters, vents, stains, pipes, cracks, calendar, blood symbol, wall map. house wall set: wallpaper-floral, wallpaper-trellis, drywall-painted + photo_frame/photo_frame_crooked/light_switch/outlet/door_trim decor, `HOUSE_WALL_SET` per-zone weights. STILL TODO: log walls, corrugated industrial, curved sewer-brick arcs, per-style window variants, door states): house wallpaper/drywall, log/plank, corrugated industrial, institutional block, clinical, military block, bunker steel, sewer brick arc, stone, cage/bars (see-through), glass panel; cross-cutting decor packs (fake windows per style, posters/lore decor, blood symbols, pipes/conduits) and door states (open/closed/locked/blast/roll-up)
+- [IMPLEMENTATION-IN-PROGRESS] **Shared WORLD OBJECT sets** (DONE: house furniture — `house-furniture` sheet 15601-, `CONFIG.furnitureSets.house` + `placeZoneFurniture` in lib/furniture.mjs, reusable by name): house furniture, retail shelving + counters, office (desk/CRT/filing cabinets), medical (beds/gurney/IV/cabinets), industrial (racks/machinery/tool chests), military (bunks/lockers/crates/racks), cabinets family in all three materials (metal/plastic/wood), appliance family incl. broken fridge, lab set (tanks/tubes/benches) — each room template declares which sets it pulls from (maps onto the Indoor Furniture list in `.dev/TILE-IDEAS.md`)
 - [TODO] **Darkness/light gating** — unlit `void_` sections requiring night vision (basements, sewers, lab deep levels)
 - [TODO] **Locked doors + keys** — per-door key gating inside interiors (armories, back rooms, blast doors) — core progression loop

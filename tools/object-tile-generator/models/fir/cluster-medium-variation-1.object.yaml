@@ -3,6 +3,7 @@ name: fir-tree-cluster-medium-variation-1
 description: Four firs on a 2x2-cell footprint, firs, back pair tall, front pair a little shorter.
 cells: [2, 4]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: medium-variation-1.object.yaml, foot: [9, 44], seed: 41, stretch: [1.15, 1.15, 1.0]}

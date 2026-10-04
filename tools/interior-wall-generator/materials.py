@@ -137,6 +137,38 @@ MATERIALS = [
                   mullion=(70, 76, 82), glint=(132, 150, 154), baseboard=(70, 76, 82)),
         floor=[(126, 128, 124), (138, 140, 136)],
     ),
+    # THE house wall set (with drywall, wallpaper, wood-panel, clinical): two more 90s wallpapers and
+    # a painted drywall, for the suburban houses and everything that reuses them.
+    dict(
+        name='wallpaper-floral',
+        label='Floral wallpaper',
+        summary='faded 90s sprig-print wallpaper, dusty rose buds and sage leaves on yellowed cream',
+        outline=[(44, 38, 44)],
+        cap=dict(ramp=[(208, 200, 186), (216, 208, 194)], joints=[], joint=(184, 176, 162)),
+        face=dict(kind='floral', ramp=[(188, 178, 154), (166, 156, 136), (176, 166, 144)],
+                  flower=(152, 108, 106), leaf=(120, 130, 102), baseboard=(104, 86, 70), mottle=0.3),
+        floor=[(150, 130, 104), (164, 144, 118)],
+    ),
+    dict(
+        name='wallpaper-trellis',
+        label='Trellis wallpaper',
+        summary='90s country trellis wallpaper, a cream diamond lattice over faded hunter green, burgundy dots',
+        outline=[(36, 40, 40)],
+        cap=dict(ramp=[(200, 198, 186), (208, 206, 194)], joints=[], joint=(176, 174, 162)),
+        face=dict(kind='trellis', ramp=[(128, 142, 128), (112, 124, 112), (120, 133, 120)],
+                  lattice=(166, 164, 144), dot=(124, 78, 78), baseboard=(96, 80, 66), mottle=0.3),
+        floor=[(148, 130, 106), (162, 144, 120)],
+    ),
+    dict(
+        name='drywall-painted',
+        label='Painted drywall',
+        summary='drywall painted a dusty 90s colonial blue, scuffed white trim, beige floor',
+        outline=[(38, 42, 50)],
+        cap=dict(ramp=[(206, 206, 202), (214, 214, 210)], joints=[], joint=(182, 182, 178)),
+        face=dict(kind='flat', ramp=[(146, 158, 168), (128, 140, 150), (136, 148, 158)],
+                  baseboard=(186, 182, 170), mottle=0.4),
+        floor=[(156, 146, 128), (170, 160, 142)],
+    ),
 ]
 
 

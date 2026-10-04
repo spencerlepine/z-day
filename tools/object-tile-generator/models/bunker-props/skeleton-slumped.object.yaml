@@ -1,0 +1,45 @@
+# A skeleton slumped against the bunker wall (1x1): sat with its back to the wall, skull dropped to its
+# chest, knees drawn up, the rags of an olive field jacket still on its shoulders. Corpse set; whoever
+# didn't make it out. Collides on its footprint.
+name: skeleton-slumped
+description: A skeleton slumped against the wall, skull dropped forward, in the rags of an olive field jacket.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hollow: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 4}
+  rag:    {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  body: {k: 0.02}
+  head: {k: 0.0, join: 0.0}
+
+parts:
+  # pelvis on the floor against the wall
+  - {group: body, mat: bone, ellipsoid: {c: [0, 0.36, 0.08], r: [0.14, 0.09, 0.07]}}
+  # torso leaning back on the wall, jacket rags over the shoulders
+  - group: body
+    mat: rag
+    ellipsoid: {c: [0, 0.4, 0.3], r: [0.17, 0.08, 0.16]}
+    noise: {amp: 0.012, freq: 10}
+    regions:
+      - {where: "(abs(x) < 0.06) & (z < 0.36)", mat: bone}
+      - {where: "(abs(x) < 0.06) & (z < 0.36) & (np.sin(z * 60) > 0.4)", mat: hollow}
+  # knees drawn up: thigh bones up from the pelvis, shins back down to the floor
+  - {group: body, mat: bone, cone: {a: [-0.08, 0.32, 0.08], b: [-0.12, 0.14, 0.22], r1: 0.035, r2: 0.035}}
+  - {group: body, mat: bone, cone: {a: [-0.12, 0.14, 0.22], b: [-0.14, 0.04, 0.03], r1: 0.035, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [0.08, 0.32, 0.08], b: [0.16, 0.16, 0.12], r1: 0.035, r2: 0.035}}
+  - {group: body, mat: bone, cone: {a: [0.16, 0.16, 0.12], b: [0.2, 0.06, 0.03], r1: 0.035, r2: 0.03}}
+  # arm hanging down to the floor at the side
+  - {group: body, mat: bone, cone: {a: [0.17, 0.4, 0.38], b: [0.24, 0.36, 0.06], r1: 0.035, r2: 0.03}}
+  # skull dropped forward onto the chest
+  - group: head
+    mat: bone
+    ellipsoid: {c: [0.02, 0.33, 0.5], r: [0.1, 0.1, 0.09]}
+    regions:
+      - {where: "(y < 0.27) & (abs(abs(x - 0.02) - 0.045) < 0.028) & (z > 0.47) & (z < 0.53)", mat: hollow}

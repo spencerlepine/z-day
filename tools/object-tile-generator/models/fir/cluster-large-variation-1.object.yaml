@@ -3,6 +3,7 @@ name: fir-tree-cluster-large-variation-1
 description: Four firs on a 2x2-cell footprint, tall old firs, back pair towering, crowded close.
 cells: [2, 5]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: medium-variation-1.object.yaml, foot: [10, 60], seed: 71, stretch: [1.18, 1.18, 1.32]}

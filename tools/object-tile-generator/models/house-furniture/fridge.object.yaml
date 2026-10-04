@@ -1,0 +1,32 @@
+# The house fridge (1x1): a yellowed-enamel 90s top-freezer refrigerator against the wall, two steel
+# handles, a couple of magnets. Stands flush in a counter run. Collides on its footprint.
+name: fridge
+description: A yellowed top-freezer refrigerator, shut, a couple of magnets on the door.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  enamel:  {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  seam:    {ramp: house-enamel, bands: [0.9, 1.2, 1.5], priority: 2}
+  handle:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  magnet:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: enamel
+    box: {c: [0, 0.23, 0.37], half: [0.42, 0.21, 0.37], radius: 0.035}
+    regions:
+      - {where: "(y < 0.05) & (abs(z - 0.52) < 0.012)", mat: seam}
+      - {where: "z < 0.04", mat: kick}
+  - {group: bits, mat: handle, box: {c: [0.3, 0.01, 0.62], half: [0.025, 0.02, 0.07]}}
+  - {group: bits, mat: handle, box: {c: [0.3, 0.01, 0.38], half: [0.025, 0.02, 0.1]}}
+  - {group: bits, mat: magnet, box: {c: [-0.15, 0.02, 0.42], half: [0.04, 0.01, 0.035]}}

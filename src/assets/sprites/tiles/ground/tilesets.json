@@ -326,6 +326,81 @@
       "firstgid": 1301
     },
     {
+      "name": "wood-plank",
+      "image": "/sprites/tiles/ground/16x16-wood-plank.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1321
+    },
+    {
+      "name": "carpet-beige",
+      "image": "/sprites/tiles/ground/16x16-carpet-beige.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1341
+    },
+    {
+      "name": "linoleum",
+      "image": "/sprites/tiles/ground/16x16-linoleum.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1361
+    },
+    {
+      "name": "bath-tile",
+      "image": "/sprites/tiles/ground/16x16-bath-tile.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1381
+    },
+    {
+      "name": "rug-red",
+      "image": "/sprites/tiles/ground/16x16-rug-red.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1401
+    },
+    {
+      "name": "rug-blue",
+      "image": "/sprites/tiles/ground/16x16-rug-blue.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1421
+    },
+    {
+      "name": "floor-stains",
+      "image": "/sprites/tiles/ground/16x16-floor-stains.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 2,
+      "firstgid": 1441,
+      "decals": [
+        "water_stain_large",
+        "water_stain",
+        "grime",
+        "boot_prints",
+        "paper",
+        "glass",
+        "blood",
+        "crumbs",
+        "soot",
+        "plaster"
+      ]
+    },
+    {
       "name": "dirt-path",
       "image": "/sprites/tiles/ground/16x16-dirt-path.png",
       "tileWidth": 16,

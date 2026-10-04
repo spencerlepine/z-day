@@ -4,6 +4,7 @@ name: fir-tree-trio-small-variation-2
 description: "Three young firs of mixed heights on a 2x2 footprint, the front-left slot open. One collider around all the feet."
 cells: [2, 3]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: small-variation-2.object.yaml, foot: [8, 29], seed: 138, stretch: [0.95, 0.95, 0.9], mirror: true}

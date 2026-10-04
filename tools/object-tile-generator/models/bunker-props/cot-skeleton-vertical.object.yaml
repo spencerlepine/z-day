@@ -1,0 +1,53 @@
+# The long-dead occupant (1x2): the olive army cot of `cot-vertical` with a yellowed skeleton laid out on
+# it, skull on the rolled pillow, ribs bare, a dark olive blanket still pulled up over the legs. The
+# gothic variant's centrepiece (corpse set). Collides on its footprint.
+name: cot-skeleton-vertical
+description: An army cot with a long-dead occupant on it, a skeleton under a blanket pulled up to its ribs.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  canvas:  {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6]}
+  leg:     {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  pillow:  {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.6], priority: 2}
+  blanket: {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.6], priority: 2}
+  bone:    {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hollow:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  cot: {k: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+  body: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: cot, mat: canvas, box: {c: [0, 0.95, 0.26], half: [0.28, 0.82, 0.04], radius: 0.02}}
+  - {group: cot, mat: leg, box: {c: [-0.26, 0.2, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: cot, mat: leg, box: {c: [0.26, 0.2, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: cot, mat: leg, box: {c: [-0.26, 1.7, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: cot, mat: leg, box: {c: [0.26, 1.7, 0.12], half: [0.03, 0.03, 0.12]}}
+  - {group: bedding, mat: pillow, cone: {a: [-0.2, 1.62, 0.36], b: [0.2, 1.62, 0.36], r1: 0.07, r2: 0.07}}
+  # the blanket over the legs, rumpled
+  - group: bedding
+    mat: blanket
+    box: {c: [0, 0.55, 0.33], half: [0.27, 0.34, 0.05], radius: 0.04}
+    noise: {amp: 0.015, freq: 9}
+  # skull on the pillow, eye sockets dark
+  - group: body
+    mat: bone
+    ellipsoid: {c: [0, 1.5, 0.45], r: [0.11, 0.12, 0.1]}
+    regions:
+      - {where: "(y < 1.42) & (abs(abs(x) - 0.045) < 0.03) & (z > 0.43) & (z < 0.5)", mat: hollow}
+  # ribcage, banded dark between the ribs, and the arms laid at its sides
+  - group: body
+    mat: bone
+    ellipsoid: {c: [0, 1.2, 0.4], r: [0.17, 0.19, 0.07]}
+    regions:
+      - {where: "np.sin(y * 48) > 0.35", mat: hollow}
+  - {group: body, mat: bone, cone: {a: [-0.2, 1.32, 0.37], b: [-0.22, 0.98, 0.37], r1: 0.035, r2: 0.03}}
+  - {group: body, mat: bone, cone: {a: [0.2, 1.32, 0.37], b: [0.18, 0.98, 0.42], r1: 0.035, r2: 0.03}}
+  # a hand on the blanket
+  - {group: body, mat: bone, ellipsoid: {c: [0.14, 0.92, 0.44], r: [0.05, 0.05, 0.025]}}

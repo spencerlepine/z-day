@@ -31,6 +31,11 @@ Usage:
     python3 generate-ground-tiles.py --redraw-variants sand grass   ...only those terrains
     python3 generate-ground-tiles.py --out mud           stage a new terrain in output/ (see below)
 
+Indoor floors (the shared house set) add three things: a PATTERN (planks, checker, tile grid) laid
+over every pixel of the terrain colour, RECTS terrains (rugs) built with straight edges instead of
+the ragged template, and DECALS sheets — transparent single-cell overlays (stains, debris) whose
+names land in tilesets.json as `decals`. See PATTERNS / RECTS / DECALS below.
+
 A terrain in REPLACEMENTS that has no tilesets.json entry yet is NOT IMPORTED: a normal run skips
 it, so no unreferenced PNG lands in src/assets (assetUsage.test.ts would fail). `--out` builds such
 terrains (all of them, or only those named) into STAGING_DIR instead — sheet, variant strips and an
@@ -84,6 +89,14 @@ REPLACEMENTS = {
     "rock": "#66676a",
     "snow": "#c9d0d6",
     "ash": "#4a4644",
+    # Indoor floors — the shared house set (`CONFIG.floorSets` in tools/seed-map-generator).
+    "wood-plank": "#76593d",
+    "carpet-beige": "#a2937a",
+    "linoleum": "#b3ab92",
+    "bath-tile": "#bfc6c8",
+    "rug-red": "#74372f",
+    "rug-blue": "#3d5069",
+    "floor-stains": "#4a3c2c",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -526,6 +539,241 @@ VARIANTS = {
             {"op": "specks", "color": ("shade", 0.84), "count": 2, "stamps": [DOT]},
         ],
     ],
+    # Indoor floors carry a PATTERN (planks, checker, tile grid — see PATTERNS) on every tile, so
+    # their variants are see-through wear: an `alpha` op tints the boards rather than painting over
+    # them, and the pattern shows through.
+    "wood-plank": [
+        # 1 — a knot and a little grain
+        [
+            {"op": "specks", "color": ("shade", 0.62), "count": 1, "stamps": [[(0, 0), (1, 0)]]},
+            {"op": "specks", "color": ("shade", 0.80), "count": 3, "stamps": [[(0, 0), (1, 0), (2, 0)], DASH_H]},
+        ],
+        # 2 — a worn, sun-paled patch where feet went
+        [
+            {"op": "blotch", "color": "#e8d8b8", "alpha": 0.16, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": ("shade", 1.14), "count": 2, "stamps": [DASH_H]},
+        ],
+        # 3 — scratches dragged across the boards
+        [
+            {"op": "specks", "color": ("shade", 1.22), "count": 3, "stamps": [DIAG, ANTI, [(0, 0), (1, 1), (2, 1)]]},
+            {"op": "specks", "color": ("shade", 0.82), "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — a dark water-soaked board end
+        [
+            {"op": "blotch", "color": "#1e140c", "alpha": 0.26, "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": ("shade", 0.70), "count": 2, "stamps": [DOT]},
+        ],
+    ],
+    "carpet-beige": [
+        # 1 — flattened pile: a paler trodden path
+        [
+            {"op": "blotch", "color": "#f0e6d0", "alpha": 0.14, "count": 1, "radius": (4, 6)},
+        ],
+        # 2 — a small coffee ring
+        [
+            {"op": "blotch", "color": "#4a3020", "alpha": 0.22, "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": "#4a3020", "alpha": 0.35, "count": 3, "stamps": [DOT, DASH_H]},
+        ],
+        # 3 — lint, crumbs and fluff
+        [
+            {"op": "specks", "color": ("shade", 1.18), "count": 4, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": ("shade", 0.74), "count": 3, "stamps": [DOT]},
+        ],
+        # 4 — a darker grubby patch
+        [
+            {"op": "blotch", "color": "#2a2218", "alpha": 0.18, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": ("shade", 0.82), "count": 3, "stamps": [DOT]},
+        ],
+    ],
+    "linoleum": [
+        # 1 — black heel scuffs
+        [
+            {"op": "specks", "color": "#2a2622", "alpha": 0.55, "count": 3, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)], ANTI]},
+        ],
+        # 2 — a chipped spot showing the backing
+        [
+            {"op": "pebbles", "fill": "#5a5246", "light": "#6a6254", "shadow": ("shade", 0.82), "count": 1, "size": [(2, 1), (3, 2)]},
+            {"op": "specks", "color": ("shade", 0.86), "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — a split in the sheet
+        [
+            {"op": "crack", "color": ("shade", 0.66), "count": 1, "length": (7, 10), "branches": (0, 1), "branch_length": (2, 3)},
+        ],
+        # 4 — yellowed grease grime
+        [
+            {"op": "blotch", "color": "#6a5420", "alpha": 0.20, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#3a3020", "alpha": 0.40, "count": 3, "stamps": [DOT]},
+        ],
+    ],
+    "bath-tile": [
+        # 1 — a cracked tile
+        [
+            {"op": "crack", "color": ("shade", 0.62), "count": 1, "length": (5, 8), "branches": (1, 1), "branch_length": (2, 2)},
+        ],
+        # 2 — mildew in the grout
+        [
+            {"op": "specks", "color": "#3a4a34", "alpha": 0.50, "count": 6, "stamps": [DOT, DASH_H, DASH_V]},
+            {"op": "blotch", "color": "#4a5a3a", "alpha": 0.14, "count": 1, "radius": (2, 4)},
+        ],
+        # 3 — a missing tile, the grey bed showing
+        [
+            {"op": "pebbles", "fill": "#6a6862", "light": "#7a7872", "shadow": "#4a4844", "count": 1, "size": [(3, 2)]},
+            {"op": "specks", "color": ("shade", 0.74), "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — soap scum and grime
+        [
+            {"op": "blotch", "color": "#5a5440", "alpha": 0.18, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": ("shade", 1.08), "count": 3, "stamps": [DOT]},
+        ],
+    ],
+    "rug-red": [
+        # 1 — a dark spill soaked in
+        [
+            {"op": "blotch", "color": "#180c08", "alpha": 0.28, "count": 1, "radius": (2, 4)},
+        ],
+        # 2 — worn thin, the weave showing
+        [
+            {"op": "blotch", "color": "#d8c0a0", "alpha": 0.16, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#d8c0a0", "alpha": 0.30, "count": 4, "stamps": [DASH_H]},
+        ],
+        # 3 — a cigarette burn
+        [
+            {"op": "specks", "color": "#1a1410", "count": 1, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)]]},
+            {"op": "specks", "color": "#3a2a20", "alpha": 0.6, "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — lint and crumbs
+        [
+            {"op": "specks", "color": ("shade", 1.35), "count": 4, "stamps": [DOT]},
+            {"op": "specks", "color": ("shade", 0.70), "count": 2, "stamps": [DOT]},
+        ],
+    ],
+    "rug-blue": [
+        [
+            {"op": "blotch", "color": "#0c0c10", "alpha": 0.28, "count": 1, "radius": (2, 4)},
+        ],
+        [
+            {"op": "blotch", "color": "#c8c4b0", "alpha": 0.16, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#c8c4b0", "alpha": 0.30, "count": 4, "stamps": [DASH_H]},
+        ],
+        [
+            {"op": "specks", "color": "#141210", "count": 1, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)]]},
+            {"op": "specks", "color": "#2a2a26", "alpha": 0.6, "count": 2, "stamps": [DOT]},
+        ],
+        [
+            {"op": "specks", "color": ("shade", 1.45), "count": 4, "stamps": [DOT]},
+            {"op": "specks", "color": ("shade", 0.70), "count": 2, "stamps": [DOT]},
+        ],
+    ],
+}
+
+# Indoor floors are not flat: a PATTERN is laid over every pixel of the terrain colour on the whole
+# sheet (edges, centre and the centre under each variant), sampled at the pixel's position inside
+# its tile, so the boards / squares / weave line up from tile to tile with no seam. Pattern ops,
+# painted onto one full 16x16 tile (no margin — a pattern is meant to cross the tile edge):
+#   boards  — horizontal planks `height` px tall: a dark `seam` row under each, a butt `joint` at
+#             `joints` [x per board, None for an unbroken board], a `light` pixel beside it, and a per-board
+#             `tones` shade so neighbouring planks differ
+#   checker — `size`-px squares alternating the terrain colour and `color`
+#   grid    — `size`-px tiles: grout `color` on each tile's last row and column, `light` on its first
+#   weave   — a hashed speckle: `color` wherever a hash of the tile pixel falls under `chance`
+#   motif   — `stamp` in `color` every `spacing` px from `offset` (a rug's field pattern)
+PATTERNS = {
+    "wood-plank": [
+        {"op": "boards", "height": 4, "seam": ("shade", 0.66), "joint": ("shade", 0.78), "light": ("shade", 1.06),
+         "joints": [5, None, 12, None], "tones": [1.0, 0.93, 1.05, 0.96]},
+        {"op": "weave", "color": ("shade", 0.88), "chance": 0.07, "salt": 11},
+    ],
+    "carpet-beige": [
+        {"op": "weave", "color": ("shade", 0.93), "chance": 0.20, "salt": 21},
+        {"op": "weave", "color": ("shade", 1.05), "chance": 0.10, "salt": 22},
+    ],
+    "linoleum": [
+        {"op": "checker", "size": 8, "color": ("mix", "#7e8e78", 0.55)},
+        {"op": "weave", "color": ("shade", 0.95), "chance": 0.05, "salt": 31},
+    ],
+    "bath-tile": [
+        {"op": "grid", "size": 4, "color": ("shade", 0.84), "light": ("shade", 1.03)},
+    ],
+    "rug-red": [
+        {"op": "weave", "color": ("shade", 0.88), "chance": 0.15, "salt": 41},
+        {"op": "motif", "color": ("mix", "#b8a27a", 0.55), "stamp": [(0, -1), (-1, 0), (1, 0), (0, 1)], "spacing": (8, 8), "offset": (4, 4)},
+        {"op": "motif", "color": ("shade", 0.70), "stamp": DOT, "spacing": (8, 8), "offset": (4, 4)},
+        {"op": "motif", "color": ("mix", "#b8a27a", 0.30), "stamp": DOT, "spacing": (8, 8), "offset": (0, 0)},
+    ],
+    "rug-blue": [
+        {"op": "weave", "color": ("shade", 0.88), "chance": 0.15, "salt": 51},
+        {"op": "motif", "color": ("mix", "#a89c80", 0.50), "stamp": [(-1, 0), (0, 0), (1, 0)], "spacing": (8, 4), "offset": (4, 1)},
+        {"op": "motif", "color": ("mix", "#a89c80", 0.25), "stamp": [(-1, 0), (0, 0), (1, 0)], "spacing": (8, 4), "offset": (0, 3)},
+    ],
+}
+
+# Terrains drawn with STRAIGHT edges rather than the template's ragged outdoor ones: a rug laid
+# on a floor. Same 15-tile layout slot for slot (so the map generator's `Tile` names work), built
+# procedurally: each tile knows which of its sides / corners face the background, and a pixel's
+# distance in from those decides what it is — `inset` px of nothing, an `outline`, a `border` band
+# of `border_color`, then the patterned field.
+RECTS = {
+    "rug-red": {"inset": 1, "outline": ("shade", 0.45), "border": 2, "border_color": "#a8926c"},
+    "rug-blue": {"inset": 1, "outline": ("shade", 0.45), "border": 2, "border_color": "#9a8e72"},
+}
+
+# Decal sheets: transparent, not terrain. Every cell is one stand-alone overlay, a (name, ops) pair,
+# for the `ground-decor` layer over any floor (a ransacked room's stains and debris). Their colours
+# are fixed hexes, most part-transparent (`alpha`), so a stain darkens whatever it lies on. The
+# names, in cell order, are written to the sheet's tilesets.json entry as `decals` — what the map
+# generator picks them by. Append-only: a map stores the gid.
+DECALS = {
+    "floor-stains": {"columns": 5, "cells": [
+        # 0 — a big dried water stain: a pale centre inside a darker tide ring
+        ("water_stain_large", [
+            {"op": "blotch", "color": "#3a2c1c", "alpha": 0.22, "count": 1, "radius": (5, 6)},
+            {"op": "blotch", "color": "#5a4a34", "alpha": 0.10, "count": 1, "radius": (3, 4)},
+        ]),
+        # 1 — a small water stain
+        ("water_stain", [
+            {"op": "blotch", "color": "#3a2c1c", "alpha": 0.22, "count": 1, "radius": (2, 3)},
+        ]),
+        # 2 — a grime smear dragged across the floor
+        ("grime", [
+            {"op": "blotch", "color": "#1e1a14", "alpha": 0.24, "count": 2, "radius": (2, 3)},
+            {"op": "specks", "color": "#1e1a14", "alpha": 0.40, "count": 4, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)]]},
+        ]),
+        # 3 — muddy boot prints
+        ("boot_prints", [
+            {"op": "specks", "color": "#3a2e20", "alpha": 0.55, "count": 2,
+             "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2), (0, 4), (1, 4)]]},
+        ]),
+        # 4 — torn paper scraps
+        ("paper", [
+            {"op": "specks", "color": "#d8d2c0", "count": 3, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)], [(0, 0), (1, 0), (2, 0), (1, 1)], DASH_H]},
+            {"op": "specks", "color": "#9a9482", "count": 2, "stamps": [DOT]},
+        ]),
+        # 5 — broken glass: pale shards and glints
+        ("glass", [
+            {"op": "specks", "color": "#b8c8cc", "alpha": 0.75, "count": 4, "stamps": [DIAG, ANTI, DOT]},
+            {"op": "specks", "color": "#eef4f4", "count": 2, "stamps": [DOT]},
+        ]),
+        # 6 — a dried blood smear
+        ("blood", [
+            {"op": "blotch", "color": "#4a0c0a", "alpha": 0.55, "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": "#3a0806", "alpha": 0.70, "count": 3, "stamps": [DOT, DASH_V]},
+        ]),
+        # 7 — spilled cereal / crumbs
+        ("crumbs", [
+            {"op": "specks", "color": "#b89a5a", "count": 5, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": "#7a6038", "count": 3, "stamps": [DOT]},
+        ]),
+        # 8 — a soot / ash scorch
+        ("soot", [
+            {"op": "blotch", "color": "#141210", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#141210", "alpha": 0.55, "count": 3, "stamps": [DOT]},
+        ]),
+        # 9 — fallen plaster chunks from the ceiling
+        ("plaster", [
+            {"op": "pebbles", "fill": "#c8c0b0", "light": "#dcd6c8", "shadow": "#4a4438", "count": 3, "size": [(1, 1), (2, 1), (2, 2)]},
+            {"op": "specks", "color": "#bcb4a2", "alpha": 0.6, "count": 4, "stamps": [DOT]},
+        ]),
+    ]},
 }
 
 # -------------------------------------------------------------------------
@@ -602,9 +850,9 @@ class Canvas:
     def free(self, cells) -> bool:
         return all(self.inside(x, y) and (x, y) not in self.claimed for x, y in cells)
 
-    def paint(self, cells, color, claim: bool = True) -> None:
+    def paint(self, cells, color, claim: bool = True, alpha: float = 1.0) -> None:
         for x, y in cells:
-            self.px[x, y] = (*color, 255)
+            self.px[x, y] = (*color, round(255 * alpha))
             if claim:
                 self.claimed.add((x, y))
 
@@ -636,7 +884,7 @@ def op_blotch(canvas: Canvas, rnd: random.Random, op) -> None:
                     if Canvas.inside(x, y):
                         cells.append((x, y))
         # Blotches go down first and are ground, not objects — they don't block later features.
-        canvas.paint(cells, color, claim=False)
+        canvas.paint(cells, color, claim=False, alpha=op.get("alpha", 1.0))
 
 
 def op_specks(canvas: Canvas, rnd: random.Random, op) -> None:
@@ -644,7 +892,7 @@ def op_specks(canvas: Canvas, rnd: random.Random, op) -> None:
     for _ in range(op["count"]):
         cells = place(canvas, rnd, rnd.choice(op["stamps"]))
         if cells:
-            canvas.paint(cells, color)
+            canvas.paint(cells, color, alpha=op.get("alpha", 1.0))
 
 
 def op_pebbles(canvas: Canvas, rnd: random.Random, op) -> None:
@@ -725,7 +973,7 @@ def op_crack(canvas: Canvas, rnd: random.Random, op) -> None:
             bx, by = rnd.choice(trunk[2:-2])
             avoid = {(cx, cy) for cx, cy in cells if max(abs(cx - bx), abs(cy - by)) > 2}
             cells += crack_walk(rnd, bx, by, (h + rnd.choice((-2, -1, 1, 2))) % 8, rnd.randint(*op["branch_length"]), avoid)
-        canvas.paint(cells, color)
+        canvas.paint(cells, color, alpha=op.get("alpha", 1.0))
 
 
 def op_lattice(canvas: Canvas, rnd: random.Random, op) -> None:
@@ -826,6 +1074,109 @@ def draw_frames_strip(name: str, base: tuple[int, int, int]) -> Image.Image:
     return strip
 
 
+def pattern_tile(name: str, base: tuple[int, int, int]) -> list[list[tuple[int, int, int]]]:
+    """The terrain's PATTERNS drawn onto one full 16x16 tile, starting from the flat terrain colour."""
+    tile = [[base] * TILE for _ in range(TILE)]  # tile[y][x]
+    for op in PATTERNS[name]:
+        kind = op["op"]
+        for y in range(TILE):
+            for x in range(TILE):
+                here = tile[y][x]
+                if kind == "boards":
+                    board, row = divmod(y, op["height"])
+                    tone = op["tones"][board % len(op["tones"])]
+                    joint = op["joints"][board % len(op["joints"])]
+                    if row == op["height"] - 1:
+                        here = resolve_color(op["seam"], base)
+                    elif x == joint:
+                        here = resolve_color(op["joint"], base)
+                    elif joint is not None and x == (joint + 1) % TILE:
+                        here = resolve_color(op["light"], darken(base, tone))
+                    else:
+                        here = darken(base, tone)
+                elif kind == "checker":
+                    if ((x // op["size"]) + (y // op["size"])) % 2:
+                        here = resolve_color(op["color"], base)
+                elif kind == "grid":
+                    s = op["size"]
+                    if x % s == s - 1 or y % s == s - 1:
+                        here = resolve_color(op["color"], base)
+                    elif x % s == 0 or y % s == 0:
+                        here = resolve_color(op["light"], base)
+                elif kind == "weave":
+                    if pixel_hash(x, y, op["salt"]) < op["chance"]:
+                        here = resolve_color(op["color"], here)
+                elif kind == "motif":
+                    (sx, sy), (ox, oy) = op["spacing"], op["offset"]
+                    if any((x - dx - ox) % sx == 0 and (y - dy - oy) % sy == 0 for dx, dy in op["stamp"]):
+                        here = resolve_color(op["color"], base)
+                tile[y][x] = here
+    return tile
+
+
+def apply_pattern(sheet: Image.Image, name: str, base: tuple[int, int, int]) -> int:
+    """Lays the terrain's pattern over every opaque pixel of its flat colour; returns how many."""
+    tile = pattern_tile(name, base)
+    px = sheet.load()
+    laid = 0
+    for y in range(sheet.height):
+        for x in range(sheet.width):
+            r, g, b, a = px[x, y]
+            if a == 255 and (r, g, b) == base:
+                px[x, y] = (*tile[y % TILE][x % TILE], 255)
+                laid += 1
+    return laid
+
+
+# Which sides (and, for the inner corners and diagonals, which corners) of each tile in the 15-tile
+# layout face the background — the same slots the template's ragged pieces fill.
+RECT_LAYOUT = {
+    (0, 0): ("NW", ""), (1, 0): ("N", ""), (2, 0): ("NE", ""),
+    (0, 1): ("W", ""), (1, 1): ("", ""), (2, 1): ("E", ""),
+    (0, 2): ("SW", ""), (1, 2): ("S", ""), (2, 2): ("SE", ""),
+    (3, 0): ("", "SE"), (4, 0): ("", "SW"), (3, 1): ("", "NE"), (4, 1): ("", "NW"),
+    (3, 2): ("", "NE SW"), (4, 2): ("", "NW SE"),
+}
+
+
+def rect_sheet(name: str, base: tuple[int, int, int]):
+    """A straight-edged 15-tile sheet for a RECTS terrain, laid out like the template's."""
+    cfg = RECTS[name]
+    outline = resolve_color(cfg["outline"], base)
+    border = hex_to_rgb(cfg["border_color"])
+    sheet = Image.new("RGBA", (5 * TILE, 3 * TILE), (0, 0, 0, 0))
+    px = sheet.load()
+    for (col, row), (sides, corners) in RECT_LAYOUT.items():
+        for y in range(TILE):
+            for x in range(TILE):
+                gaps = {"N": y, "S": TILE - 1 - y, "W": x, "E": TILE - 1 - x}
+                d = min([gaps[s] for s in sides] or [TILE])
+                for corner in corners.split():
+                    d = min(d, max(gaps[corner[0]], gaps[corner[1]]))
+                if d < cfg["inset"]:
+                    continue
+                d -= cfg["inset"]
+                color = outline if d < 1 else border if d < 1 + cfg["border"] else base
+                px[col * TILE + x, row * TILE + y] = (*color, 255)
+    return sheet, 0, 0, outline
+
+
+def decal_sheet(name: str) -> Image.Image:
+    """A DECALS sheet: each cell one transparent overlay, `columns` to a row."""
+    cfg = DECALS[name]
+    base = hex_to_rgb(REPLACEMENTS[name])
+    cols = cfg["columns"]
+    rows = -(-len(cfg["cells"]) // cols)
+    sheet = Image.new("RGBA", (cols * TILE, rows * TILE), (0, 0, 0, 0))
+    for k, (_, ops) in enumerate(cfg["cells"]):
+        rnd = random.Random(f"{name}:{k}")
+        canvas = Canvas(base)
+        for op in ops:
+            OPS[op["op"]](canvas, rnd, op)
+        sheet.alpha_composite(canvas.image, ((k % cols) * TILE, (k // cols) * TILE))
+    return sheet
+
+
 def variant_strip_path(name: str, staged: bool = False) -> Path:
     return (STAGING_DIR if staged else VARIANTS_DIR) / f"{name}-variants.png"
 
@@ -847,6 +1198,15 @@ def write_animations(name: str, animations) -> None:
     REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
 
 
+def write_entry_key(name: str, key: str, value) -> None:
+    """Sets one key on this sheet's tilesets.json entry."""
+    registry = json.loads(REGISTRY.read_text())
+    for entry in registry["tilesets"]:
+        if entry["name"] == name:
+            entry[key] = value
+    REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
+
+
 def main(argv: list[str]) -> None:
     redraw = "--redraw-variants" in argv
     staged = "--out" in argv
@@ -862,9 +1222,18 @@ def main(argv: list[str]) -> None:
             if not staged:
                 print(f"{name}: not imported (no tilesets.json entry) — skipped; build with --out")
             continue
+        if name in DECALS:
+            path = out_dir / f"{OUTPUT_PREFIX}{name}.png"
+            decal_sheet(name).save(path)
+            if not staged:
+                write_entry_key(name, "decals", [n for n, _ in DECALS[name]["cells"]])
+            print(f"{path.name}: {len(DECALS[name]['cells'])} decals")
+            continue
         base = hex_to_rgb(color)
-        sheet, replaced, mid_replaced, mid_target = recolor(template, base)
+        sheet, replaced, mid_replaced, mid_target = rect_sheet(name, base) if name in RECTS else recolor(template, base)
         extra = ""
+        if name in PATTERNS:
+            extra += f" + pattern ({apply_pattern(sheet, name, base)} px)"
 
         if name in VARIANTS:
             wants_redraw = staged or (redraw and (not only or name in only))

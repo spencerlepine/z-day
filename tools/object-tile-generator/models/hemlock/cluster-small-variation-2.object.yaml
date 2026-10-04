@@ -4,6 +4,7 @@ name: hemlock-tree-cluster-small-variation-2
 description: A clump of four young hemlocks, the back pair taller and nodding apart.
 cells: [2, 3]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.1, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}   # as the single trees
 instances:
   - {include: small-variation-3.object.yaml, foot: [8, 27], seed: 41, mirror: true, stretch: [1.08, 1.08, 1.18]}

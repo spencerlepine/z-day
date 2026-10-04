@@ -4,6 +4,7 @@ name: hemlock-tree-trio-large-variation-2
 description: "Three hemlocks of mixed sizes on a 2x2 footprint: one towering at the back, a medium and a young one, the front-left slot open. One collider around all the feet."
 cells: [2, 5]
 collider: bbox
+collider_pad: [3, 2]
 render: {depth_jump: 0.1, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}
 instances:
   - {include: medium-variation-1.object.yaml, foot: [8, 60], seed: 258, stretch: [0.95, 0.95, 1.33]}

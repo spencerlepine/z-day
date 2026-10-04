@@ -1,0 +1,16 @@
+# Concrete family (war-torn): the small block with its south-west (street) corner shelled down the floors.
+name: concrete-small-shelled
+description: Concrete block, 4x3, SW corner blown off floor by floor, slabs, rebar and rubble showing.
+footprint: [4, 3]
+heights: [2, 3]
+entry: facade
+seed: 153
+materials: {wall: concrete, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 1}
+door: {x: 44, w: 9, h: 13}
+windows: {spacing: 14, w: 7, h: 7, state: {broken: 3, empty: 2}}
+features:
+  - {type: ruin_edge, at: sw, depth: 0.7, rebar: 6, rubble: 10, seed: 11}
+  - {type: antenna, x: 50, y: 34, h: 8}
+  - {type: roof_rocks, x: 44, y: 18, w: 12, d: 8, count: 4, mat: rubble}
+  - {type: stain, x: 34, y: 30, w: 14, d: 8}

@@ -1,0 +1,21 @@
+# Homes family (suburbs): the L house. A side-gable main block across the back, a front-gable wing on the
+# west run into it (valley), the front door in the wing's gable end, a porch in the notch. Colour
+# variants share the shape (l-*.building.yaml).
+name: homes-l-green
+description: Suburban L house, 6x5, green clapboard, shingle cross gable (valley), porch in the notch, chimney, satellite dish.
+blocks:
+  - {rect: [0, 2, 6, 5], roof: {type: gable, ridge: x}}
+  - {rect: [0, 0, 3, 2], roof: {type: gable, ridge: y, extend: {north: 24}}}
+  - {rect: [3, 1, 6, 2], kind: porch, h: 1}
+heights: [1, 2]
+entry: enter
+seed: 153
+materials: {wall: siding_green, roof: roof_shake, trim: trim_wood, door: door_wood}
+roof: {type: gable, pitch: 0.6, overhang: 2}
+door: {block: 1, w: 9, h: 13}
+windows: {spacing: 20, state: {intact: 3, shuttered: 1}}
+features:
+  - {type: chimney, block: 0, x: 80, y: 28, w: 6, d: 5, h: 8}
+  - {type: vent_pipe, block: 0, x: 56, y: 12, h: 4}
+  - {type: satellite_dish, block: 0, x: 66, y: 10, r: 2.5, h: 2, conditions: [intact]}
+  - {type: roof_scatter, block: 0, kinds: [moss_patch, stain], count: 3, seed: 2, conditions: [abandoned]}

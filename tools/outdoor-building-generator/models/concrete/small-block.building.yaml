@@ -1,0 +1,16 @@
+# Concrete family (downtown, war-torn): a small poured-concrete block, intact enough to enter.
+name: concrete-small-block
+description: Concrete block, 4x3, flat tar roof, rows of small windows, AC unit and antenna stub.
+footprint: [4, 3]
+heights: [2, 3]
+entry: enter
+seed: 151
+materials: {wall: concrete, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 1}
+door: {x: 20, w: 9, h: 13}
+windows: {spacing: 14, w: 7, h: 7, state: {intact: 3, broken: 1}}
+features:
+  - {type: ac_unit, x: 8, y: 26}
+  - {type: antenna, x: 50, y: 34, h: 10}
+  - {type: vent_pipe, x: 40, y: 12}
+  - {type: roof_scatter, kinds: [roof_rocks, puddle, moss_patch], count: 3, seed: 5, conditions: [abandoned, damaged, burnt, collapsed]}

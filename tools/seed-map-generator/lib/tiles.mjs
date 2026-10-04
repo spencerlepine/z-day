@@ -80,6 +80,7 @@ export const Tile = {
 //   indoor floors (`CONFIG.floorSets`, read by name from tilesets.json — never overlay materials):
 //   wood-plank 1321-1340    carpet-beige 1341-1360    linoleum 1361-1380    bath-tile 1381-1400
 //   rug-red 1401-1420    rug-blue 1421-1440    floor-stains 1441-1460 (decals, 10 used)
+//   packed-dirt 1701-1720    floor-litter 1721-1740 (decals, 6 used)
 //
 // PATH sheets (tools/path-tile-generator) past the 15 + 4 grow extra rows — 45° chamfers, alternate
 // edges, track and lane-marking pieces — so each takes a 100-gid block from 2001, leaving 1321-2000

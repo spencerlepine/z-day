@@ -1,0 +1,17 @@
+# Concrete family (war-torn): what is left of a medium block, one tall stub of wall and floors at the
+# west end, the rest knocked down to a storey of broken wall: rebar everywhere.
+name: concrete-medium-stub
+description: Concrete ruin, 6x4, a tall stub at the west end, the east two-thirds down to one ragged storey.
+blocks:
+  - {rect: [0, 0, 2, 4]}
+  - {rect: [2, 0, 6, 4], h: 1}
+heights: [3, 2]
+entry: facade
+seed: 157
+materials: {wall: concrete, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 1}
+door: {block: 1, x: 40, w: 10, h: 14}
+windows: {spacing: 15, w: 7, h: 7, state: {broken: 2, empty: 3}}
+features:
+  - {type: ruin_edge, block: 0, at: east, depth: 0.7, levels: 2, rebar: 6, seed: 16}
+  - {type: ruin_edge, block: 1, at: south, depth: 0.9, rebar: 8, rubble: 14, seed: 17}

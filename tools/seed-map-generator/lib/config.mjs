@@ -71,6 +71,7 @@ export const CONFIG = {
   // `groundOverlay.patches`) are noise blobs put ahead of the region's and the area type's own;
   // `plateaus` keys over the area type's `plateaus.areas` entry (its count, its plateaus' `ground`).
   // `walls` (as in `areaTypes[area].structures.walls`) overrides the area type's wall materials.
+  // `art` (as in `areaTypes[area].structures.art`) overrides the area type's building art.
   // `containerTypes` (per `ContainerSite`, weights per `ContainerType`) adds to that site's `types` there.
   // `rail: true` runs a railway across the chunk (`CONFIG.rail`, lib/rail.mjs).
   rooms: [
@@ -91,8 +92,10 @@ export const CONFIG = {
     // The swamp's plateaus are mud (bog) and dead grass.
     { name: 'Southern Fields', difficulty: 'safe', region: Region.SWAMP, area: AreaType.FIELD,
       plateaus: { count: { min: 1, max: 1 }, ground: [Material.BOG] } },
-    // Its lawns gone to seed: a dead-grass plateau and an overgrown one.
+    // Its lawns gone to seed: a dead-grass plateau and an overgrown one. Suburban homes
+    // (`CONFIG.buildings.sheets`), never the grey template.
     { name: 'Residential South', difficulty: 'moderate', region: Region.FOREST, area: AreaType.TOWN, interiorLore: SCIENTIST_MARK,
+      art: { 'buildings-homes': 1, 'buildings-homes-2': 1 },
       plateaus: { count: { min: 2, max: 2 }, ground: [Material.DEAD_GRASS, Material.GRASS], overgrownChance: 1 } },
     // The far north under the Ridge Mountains, the last chunk on the way from the start: snowed over.
     { name: 'Warehouse District', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN, interiorWalls: INDUSTRIAL_INTERIORS, patches: [{ material: Material.SNOW, frequency: 0.04, threshold: 0.6, noiseOffset: 2900 }],
@@ -1629,6 +1632,19 @@ export const CONFIG = {
         heights: { 1: 3, 2: 1 },
         conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
       },
+      // Suburban homes, split over two sheets by shape: box + L, then T + house-with-garage.
+      'buildings-homes': {
+        models: { 'homes-box-cream': 2, 'homes-box-grey': 2, 'homes-box-green': 2, 'homes-l-cream': 1, 'homes-l-grey': 1, 'homes-l-green': 1 },
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 1: 1, 2: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
+      },
+      'buildings-homes-2': {
+        models: { 'homes-t-cream': 1, 'homes-t-grey': 1, 'homes-t-green': 1, 'homes-garage-cream': 1, 'homes-garage-grey': 1, 'homes-garage-green': 1 },
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 1: 1, 2: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
+      },
     },
   },
 
@@ -1935,6 +1951,7 @@ export const CONFIG = {
         'sewer-brick': { pipe: 5, stain: 3, crack: 2 },
         cinderblock: { pipe: 2 },
         stone: { crack: 3, blood_symbol: 3 },
+        'shored-earth': { stain: 3, pipe: 0, crack: 0, vent: 0.5 },
       },
       // A tall north wall's lower face row: the chance it takes its own low decor, and which. A pipe
       // is never rolled here — it only ever continues one coming down from the run above.
@@ -1945,7 +1962,7 @@ export const CONFIG = {
     // 20-29), to break up long runs of one piece — walls, and (lower, or the floor reads dirty) floors.
     weathered: 0.2,
     weatheredFloor: 0.1,
-    windowless: ['concrete', 'steel', 'sewer-brick'],
+    windowless: ['concrete', 'steel', 'sewer-brick', 'shored-earth'],
     // See-through walls carry no decor at all: a poster on cage bars or a glass pane reads as a bug.
     noDecor: ['cage', 'glass'],
     // Per ROOM material, the chance a room builds its interior partitions (piers, the side room's
@@ -2041,6 +2058,85 @@ export const CONFIG = {
     ],
   },
 
+  // Mobile home / trailer interiors: a house kind (`rollHouseKind`, lib/houses.mjs) — `chance` of a
+  // `rooms` chunk's building interiors are a trailer instead of a house. The same keys as
+  // `houseInteriors`; its floorplans are one long thin FLAT-single strip (no piers or partitions),
+  // kitchenette / living / bed end to end. `rusted` = the rusted-through variant (floor holes, stains).
+  trailerInteriors: {
+    seedSalt: 0x7A11E5,
+    rooms: ['Residential South'],
+    chance: 0.35,
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.55, rusted: 0.45 },
+    walls: {
+      kitchen: { 'wood-panel': 1 },
+      living: { 'wood-panel': 1 },
+      bedroom: { 'wood-panel': 1 },
+    },
+    floorSet: 'trailer',
+    furnitureSet: 'trailer',
+    decor: {
+      chance: 0.3,
+      kinds: { window_curtain: 0.3, window_dark: 0.15, photo_frame: 0.1, outlet: 0.08, poster: 0.06, stain: 0.12, crack: 0.04 },
+    },
+    skinDecor: {
+      abandoned: {},
+      rusted: { stain: 4, crack: 3, window_dark: 2, window_curtain: 0.6 },
+    },
+    weathered: { abandoned: 0.25, rusted: 0.45 },
+    weatheredFloor: { abandoned: 0.12, rusted: 0.3 },
+    doorTrim: false,
+    floorplans: [
+      { name: 'single-wide', width: 18, height: 7, exitX: 8, piers: [], partitions: [],
+        zones: { kitchen: { x: 1, y: 1, w: 5, h: 5 }, living: { x: 6, y: 1, w: 5, h: 5 }, bedroom: { x: 11, y: 1, w: 6, h: 5 } } },
+      { name: 'single-wide-short', width: 15, height: 7, exitX: 7, piers: [], partitions: [],
+        zones: { kitchen: { x: 1, y: 1, w: 4, h: 5 }, living: { x: 5, y: 1, w: 5, h: 5 }, bedroom: { x: 10, y: 1, w: 4, h: 5 } } },
+    ],
+  },
+
+  // Log cabin interiors (Woods): a house kind (`rollHouseKind`, lib/houses.mjs) — every building
+  // interior of a `rooms` chunk is a cabin. The same keys as `houseInteriors`; a FLAT-suite of one main
+  // room (`living`: fireplace, bed, table, record player) east of a pier, the tiny `bedroom` off it
+  // through the pier gap, the `pantry` nook behind the bedroom through a partition doorway.
+  cabinInteriors: {
+    seedSalt: 0xCAB1,
+    rooms: ['Outskirts West'],
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.6, ransacked: 0.4 },
+    walls: {
+      living: { 'wood-panel': 1 },
+      bedroom: { 'wood-panel': 1 },
+      pantry: { 'wood-panel': 1 },
+    },
+    floorSet: 'cabin',
+    furnitureSet: 'cabin',
+    decor: {
+      chance: 0.3,
+      kinds: { window_curtain: 0.25, window_boarded: 0.15, window_dark: 0.1, photo_frame: 0.1, stain: 0.1, crack: 0.05 },
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: { stain: 4, crack: 3, window_dark: 2, window_curtain: 0.6 },
+    },
+    weathered: { abandoned: 0.25, ransacked: 0.4 },
+    weatheredFloor: { abandoned: 0.12, ransacked: 0.25 },
+    doorTrim: true,
+    floorplans: [
+      {
+        name: 'cabin', width: 12, height: 9, exitX: 8,
+        piers: [{ x: 4, gap: [3, 4] }],
+        partitions: [{ row: 5, from: 'west', to: 2 }],
+        zones: { bedroom: { x: 1, y: 1, w: 3, h: 4 }, pantry: { x: 1, y: 5, w: 3, h: 3 }, living: { x: 5, y: 1, w: 6, h: 7 } },
+      },
+      {
+        name: 'cabin-long', width: 13, height: 9, exitX: 9,
+        piers: [{ x: 4, gap: [3, 4] }],
+        partitions: [{ row: 5, from: 'west', to: 2 }],
+        zones: { bedroom: { x: 1, y: 1, w: 3, h: 4 }, pantry: { x: 1, y: 5, w: 3, h: 3 }, living: { x: 5, y: 1, w: 7, h: 7 } },
+      },
+    ],
+  },
+
   // Indoor FURNITURE SETS (`placeZoneFurniture`, lib/furniture.mjs): named, so every interior whose
   // layout names zones can share one — `house` is THE shared house furniture set (two-story house,
   // farmhouse, motel, trailer reuse it), drawn from tools/object-tile-generator's `house-furniture`
@@ -2100,6 +2196,39 @@ export const CONFIG = {
         ],
       },
     },
+    // The trailer's strip (`CONFIG.trailerInteriors`): kitchenette, living, bed.
+    trailer: {
+      seedSalt: 0xF0E2,
+      sheet: 'house-furniture',
+      zones: {
+        kitchen: [
+          { object: 'fridge', at: 'wall' },
+          { object: 'kitchen-counter-sink-horizontal', at: 'wall' },
+          { object: 'stove', at: 'wall', chance: 0.7 },
+        ],
+        living: [
+          { object: 'crt-tv-stand-horizontal', at: ['wall', 'open'] },
+        ],
+        bedroom: [
+          { id: 'bed', object: 'double-bed-vertical', at: 'wall' },
+          { object: 'nightstand', at: { beside: 'bed' }, chance: 0.6 },
+        ],
+      },
+    },
+    // The log cabin (`CONFIG.cabinInteriors`): main room, tiny bedroom, pantry nook.
+    cabin: {
+      seedSalt: 0xF0E3,
+      sheet: 'house-furniture',
+      zones: {
+        living: [
+          { object: 'double-bed-vertical', at: 'wall' },
+        ],
+        bedroom: [
+          { object: 'nightstand', at: 'wall' },
+        ],
+        pantry: [],
+      },
+    },
   },
 
   // Indoor FLOOR SETS (`paintZoneFloors`, lib/floors.mjs): named, so every interior whose layout names
@@ -2148,6 +2277,41 @@ export const CONFIG = {
           boarded: { water_stain: 2, water_stain_large: 1.5, plaster: 3, grime: 1, boot_prints: 0.5 },
         },
         byZone: { kitchen: { crumbs: 4, grime: 1.5 }, bathroom: { grime: 2, water_stain: 2, glass: 1.5 } },
+      },
+    },
+    // The trailer (`CONFIG.trailerInteriors`): kitchenette, living strip, bed end.
+    trailer: {
+      seedSalt: 0xF1A1,
+      zones: { kitchen: { linoleum: 1 }, living: { 'carpet-beige': 1 }, bedroom: { 'carpet-beige': 1 } },
+      fallback: 'linoleum',
+      variants: { default: [0.45, 0.2, 0.12, 0.1, 0.13], rusted: [0.25, 0.15, 0.15, 0.2, 0.25] },
+      decals: {
+        sheet: 'floor-stains',
+        chance: { default: 0.06, rusted: 0.14 },
+        kinds: {
+          default: { water_stain: 3, grime: 2, crumbs: 1, plaster: 1 },
+          rusted: { water_stain: 3, water_stain_large: 2, grime: 3, plaster: 1.5, glass: 1 },
+        },
+        byZone: { kitchen: { crumbs: 4, grime: 1.5 } },
+      },
+    },
+    // The log cabin (`CONFIG.cabinInteriors`): main room, tiny bedroom, pantry nook.
+    cabin: {
+      seedSalt: 0xF1A2,
+      zones: { living: { 'wood-plank': 1 }, bedroom: { 'wood-plank': 1 }, pantry: { 'wood-plank': 1 } },
+      fallback: 'wood-plank',
+      variants: { default: [0.5, 0.2, 0.12, 0.1, 0.08] },
+    },
+    // THE shared earthen set: storm / root cellars (one `floor` zone), later sheds and barns.
+    cellar: {
+      seedSalt: 0xCE11,
+      zones: { floor: { 'packed-dirt': 0.8, 'concrete-floor': 0.2 } },
+      fallback: 'packed-dirt',
+      variants: { default: [0.45, 0.2, 0.15, 0.1, 0.1] },
+      decals: {
+        sheet: 'floor-litter',
+        chance: { default: 0.1 },
+        kinds: { default: { straw: 3, grit: 2, mud_puddle: 1.5, splinters: 1.5, wrappers: 1, batteries: 0.5 } },
       },
     },
   },
@@ -2215,6 +2379,8 @@ export const CONFIG = {
       { template: 'veteran-pristine', name: 'Hidden Bunker', offsetX: -16, offsetY: 12 },
       { template: 'veteran-raided', name: 'Hidden Bunker', offsetX: 18, offsetY: 14 },
     ],
+    // Outskirts East's farm fields: the root cellar.
+    1: [{ template: 'root-cellar', name: 'Root Cellar', offsetX: -12, offsetY: 10 }],
     // Southern Fields' farm: the storm cellar.
     6: [{ template: 'storm-cellar', name: 'Storm Cellar', offsetX: 10, offsetY: 8 }],
   },
@@ -2266,9 +2432,33 @@ export const CONFIG = {
     // A farm's storm cellar (tornado country): the same bones, hatch-entered. `hatchType` overrides
     // `bunkerHatchType`; `floorSet` lays its floor from `CONFIG.floorSets` as one `floor` zone.
     'storm-cellar': {
-      material: 'concrete', width: 8, height: 8, northDepth: 0, exitType: 'bunker_ladder',
+      material: 'shored-earth', width: 8, height: 8, northDepth: 0, exitType: 'cellar_ladder',
+      hatchType: 'cellar_hatch', floorSet: 'cellar',
+      lore: [{ decor: 'emergency_poster', x: 4 }, { decor: 'shelter_sign', x: 6 }],
+      // Sitting out the storm (sheets/cellar-props): benches along the north and both side walls, the
+      // lantern between them, the water and the kits by the walls, the radio in the corner; the
+      // south-west corner is left for the supplies.
+      furniture: [
+        { sheet: 'cellar-props', object: 'emergency-kit', x: 1, y: 1 },
+        { sheet: 'cellar-props', object: 'bench-horizontal', x: 3, y: 1 },
+        { sheet: 'cellar-props', object: 'water-jug-crate-horizontal', x: 5, y: 1 },
+        { sheet: 'cellar-props', object: 'bench-vertical', x: 1, y: 3 },
+        { sheet: 'cellar-props', object: 'bench-vertical', x: 6, y: 3 },
+        { sheet: 'cellar-props', object: 'battery-lantern', x: 3, y: 4 },
+        { sheet: 'cellar-props', object: 'water-jugs', x: 6, y: 5 },
+        { sheet: 'cellar-props', object: 'emergency-kit-stack-horizontal', x: 4, y: 6 },
+        { sheet: 'cellar-props', object: 'weather-radio-crate', x: 6, y: 6 },
+      ],
+      // Loot tier: a few supply boxes, mostly cardboard.
+      containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.CARDBOARD_BOX_PILE]: 1.5, [ContainerType.SUPPLY_CRATE_STACK]: 0.5 } },
+    },
+    // A farm's root cellar (also the cabin cellar): the storm cellar's bones and hatch, lined with food stores.
+    'root-cellar': {
+      material: 'shored-earth', width: 8, height: 8, northDepth: 0, exitType: 'cellar_ladder',
+      hatchType: 'cellar_hatch', floorSet: 'cellar',
       lore: [],
       furniture: [],
+      containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.CARDBOARD_BOX_PILE]: 1 } },
     },
   },
 

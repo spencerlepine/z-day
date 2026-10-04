@@ -1,0 +1,15 @@
+# Outhouses family (woods, farms): weathered plank privy, rusted tin lean-to roof, vent stack.
+name: outhouses-outhouse-rust
+description: Plank outhouse, 1x1, rusted tin shed roof (low north), vent pipe, vent slot in the door.
+footprint: [1, 1]
+heights: [1]
+entry: facade
+seed: 182
+materials: {wall: planks, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: shed, low: north, pitch: 0.35, overhang: 1, fascia: 0}
+door: {x: center, w: 8, h: 12}
+parts:
+  - {box: [7, -1, 9, 9, 6, 11], mat: void, decal: true, tag: door-vent}
+features:
+  - {type: vent_pipe, x: 3, y: 3, h: 4}
+  - {type: moss_patch, x: 8, y: 2, w: 6, d: 5, conditions: [abandoned]}

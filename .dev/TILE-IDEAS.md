@@ -23,7 +23,7 @@ Ground tiles: - /home/ec2-user/workplace/z-day/tools/ground-tile-generator
 - [TODO] Sewer sludge water, brown green (animated, like water-frames)
 - [TODO] Lab / hospital floor (dirty checker or white tile, cracked)
 - [TODO] Biomass creep ground (purple/red flesh ooze spreading from the base center — the tentacle "infection" zone)
-- [TODO] Ground decals (overlay, no collision): blood splatter, oil stain, scorch mark, scattered litter/newspaper, shell casings
+- [TODO] Ground decals (overlay, no collision): blood splatter, oil stain, scorch mark, scattered litter/newspaper, shell casings (indoor: `floor-stains` house decals; `floor-litter` 1721 — straw, mud puddle, splinters, batteries, wrappers, grit — storm cellar; outdoor overlay still TODO)
 
 Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generator
 **Nature**
@@ -164,9 +164,9 @@ Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generato
 
 Interactable World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generator
 - [TODO] Ladder down hole ground tile
-- [x] Ladder up wall tile (interactable/bunker-hatch atlas: bunker-ladder-up; `bunker_ladder` InteractableType — walked into, the bunker room's exit at the end of its door slot) (TODO: other rooms' ladders, e.g. sewer shafts, once those rooms exist)
+- [x] Ladder up wall tile (interactable/bunker-hatch atlas: bunker-ladder-up; `bunker_ladder` InteractableType — walked into, the bunker room's exit at the end of its door slot) (wooden `cellar_ladder` variant: interactable/cellar-hatch atlas `cellar-ladder-up`, storm cellar) (TODO: other rooms' ladders, e.g. sewer shafts, once those rooms exist)
 - [TODO] Sewer hole ground tile
-- [x] Bunker hatch (player's starting bunker exit) (interactable/bunker-hatch atlas: bunker-hatch-closed / -open, models/bunker-hatch/ in tools/object-tile-generator; `bunker_hatch` InteractableType — opened by hand, walked over, the open shaft is the way down; placed by map gen's `CONFIG.bunkers` / `placeBunker`) (the way back out is the `bunker_ladder`, see Ladder up wall tile) (reused as-is by the hidden veteran bunkers, `CONFIG.bunkerTemplates`, chunks 3 + 7)
+- [x] Bunker hatch (player's starting bunker exit) (interactable/bunker-hatch atlas: bunker-hatch-closed / -open, models/bunker-hatch/ in tools/object-tile-generator; `bunker_hatch` InteractableType — opened by hand, walked over, the open shaft is the way down; placed by map gen's `CONFIG.bunkers` / `placeBunker`) (the way back out is the `bunker_ladder`, see Ladder up wall tile) (reused as-is by the hidden veteran bunkers, `CONFIG.bunkerTemplates`, chunks 3 + 7) (wooden slanted-door `cellar_hatch` variant: interactable/cellar-hatch atlas `cellar-hatch-closed` / `-open`, models/cellar-hatch/; storm cellar, chunk 6, via template `hatchType`)
 - [TODO] Generator (broken → repaired, for repair idea)
 - [x] Loot container art (replace the grayscale placeholders; atlas `loot-containers`, models/loot-containers/; in-reach highlight is now a runtime outline, no baked frames)
   - [x] wooden crate, metal crate, metal box: closed / open, 4 facings (south north east west) (TODO: open-north on metal crate / metal box reads almost closed)

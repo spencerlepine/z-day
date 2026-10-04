@@ -52,6 +52,10 @@ export enum InteractableType {
   BUNKER_HATCH = 'bunker_hatch',
   /** The ladder back up out of a bunker room, at the end of its door slot. Walked into. */
   BUNKER_LADDER = 'bunker_ladder',
+  /** Slanted wooden double doors in the ground, the way down into a cellar (`hatchType`). As BUNKER_HATCH. */
+  CELLAR_HATCH = 'cellar_hatch',
+  /** The wooden ladder back up out of a cellar room. As BUNKER_LADDER. */
+  CELLAR_LADDER = 'cellar_ladder',
   /**
    * An invisible area transition: the rectangle a forest border's trail opening hands the player on
    * to the next chunk through. Its size is instance data (`MapInteractable.width` / `height`), so a
@@ -393,6 +397,39 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     fallbackColor: { intact: 0x6a6e72, damaged: 0x6a6e72 },
     tileHeight: 1,
     interactSound: '/sfx/world/door-metal.ogg',
+  },
+  /** The storm / root cellar's wooden doors (models/cellar-hatch/): BUNKER_HATCH in wood. */
+  [InteractableType.CELLAR_HATCH]: {
+    type: InteractableType.CELLAR_HATCH,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'cellar-hatch-closed',
+      [MapObjectState.DAMAGED]: 'cellar-hatch-open',
+    },
+    fallbackColor: { intact: 0x6a5a44, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+  },
+  /** The wooden ladder up out of a cellar: BUNKER_LADDER in wood. */
+  [InteractableType.CELLAR_LADDER]: {
+    type: InteractableType.CELLAR_LADDER,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'cellar-ladder-up',
+      [MapObjectState.DAMAGED]: 'cellar-ladder-up',
+    },
+    fallbackColor: { intact: 0x6a5a44, damaged: 0x6a5a44 },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
   },
   /**
    * A doorway threshold — the floor tile at the end of a passage that leads to another map.

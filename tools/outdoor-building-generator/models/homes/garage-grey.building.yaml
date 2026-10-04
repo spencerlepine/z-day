@@ -1,0 +1,22 @@
+# Homes family (suburbs): house + attached garage. A front-gable house on the west, a one-storey garage
+# on the east whose side gable runs into the house's slope (valley), roll-up door. Colour variants share
+# the shape (garage-*.building.yaml).
+name: homes-garage-grey
+description: Suburban house, 4x5 front gable, attached 2x3 garage (gable run into the house), grey clapboard, chimney.
+blocks:
+  - {rect: [0, 0, 4, 5], roof: {type: gable, ridge: y}}
+  - {rect: [4, 0, 6, 3], h: 1, windows: false, roof: {type: gable, ridge: x, extend: {west: 20}}}
+heights: [1, 2]
+entry: enter
+seed: 172
+materials: {wall: siding_grey, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, pitch: 0.6, overhang: 2}
+door: {block: 0, w: 9, h: 13}
+windows: {spacing: 20, state: {intact: 3, shuttered: 1}}
+parts:
+  - {block: 1, box: [3, 1, 1, 29, 4, 12], mat: door_rollup, subtract: true, tag: garage-door}
+features:
+  - {type: chimney, block: 0, x: 34, y: 56, w: 6, d: 5, h: 8}
+  - {type: vent_pipe, block: 0, x: 40, y: 30, h: 4}
+  - {type: satellite_dish, block: 0, x: 44, y: 60, r: 2.5, h: 2, conditions: [intact]}
+  - {type: roof_scatter, block: 0, kinds: [moss_patch, stain], count: 3, seed: 4, conditions: [abandoned]}

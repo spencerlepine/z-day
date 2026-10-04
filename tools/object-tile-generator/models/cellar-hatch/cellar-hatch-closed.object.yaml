@@ -1,0 +1,50 @@
+# A farm's storm cellar doors, shut (the `cellar_hatch` interactable, INTACT). Tornado-country
+# bulkhead: two weathered plank leaves meeting at a centre seam, sloping down to the south off a low
+# concrete curb, iron strap hinges across them and a rusted pull ring on each leaf.
+# Walk-over: `box: null`, so it blocks nothing while shut — opening it is what makes it a way down.
+name: cellar-hatch-closed
+description: Slanted wooden storm-cellar doors on a low concrete curb, shut.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  curb:  {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  plank: {ramp: farm-fence-plank, bands: [-0.1, 0.35, 0.8]}
+  seam:  {ramp: campfire-char, bands: [9, 9, 9], priority: 2}
+  iron:  {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  curb: {k: 0.0}
+  doors: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  # the concrete curb the doors sit on, its dark mouth showing at the centre seam
+  - {group: curb, mat: curb, box: {c: [0, 0.48, 0.04], half: [0.43, 0.41, 0.04], radius: 0.01}, noise: {amp: 0.006, freq: 9}}
+  - {group: curb, mat: seam, box: {c: [0, 0.48, 0.081], half: [0.36, 0.34, 0.002]}}
+  # the two leaves, sloping down to the south, a plank joint down each
+  - group: doors
+    mat: plank
+    rot: [-18, 0, 0]
+    box: {c: [-0.185, 0.48, 0.17], half: [0.17, 0.35, 0.022], radius: 0.006}
+    regions:
+      - {where: "abs(x + 0.185) < 0.014", mat: seam}
+  - group: doors
+    mat: plank
+    rot: [-18, 0, 0]
+    box: {c: [0.185, 0.48, 0.17], half: [0.17, 0.35, 0.022], radius: 0.006}
+    regions:
+      - {where: "abs(x - 0.185) < 0.014", mat: seam}
+  # strap hinges across each leaf, top and bottom
+  - {group: fit, mat: iron, rot: [-18, 0, 0], box: {c: [-0.2, 0.62, 0.2], half: [0.14, 0.024, 0.012]}}
+  - {group: fit, mat: iron, rot: [-18, 0, 0], box: {c: [0.2, 0.62, 0.2], half: [0.14, 0.024, 0.012]}}
+  - {group: fit, mat: iron, rot: [-18, 0, 0], box: {c: [-0.2, 0.3, 0.13], half: [0.14, 0.024, 0.012]}}
+  - {group: fit, mat: iron, rot: [-18, 0, 0], box: {c: [0.2, 0.3, 0.13], half: [0.14, 0.024, 0.012]}}
+  # a pull ring each side of the seam
+  - {group: fit, mat: rust, ellipsoid: {c: [-0.06, 0.44, 0.19], r: [0.03, 0.03, 0.02]}}
+  - {group: fit, mat: rust, ellipsoid: {c: [0.06, 0.44, 0.19], r: [0.03, 0.03, 0.02]}}

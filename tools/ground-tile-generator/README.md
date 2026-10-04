@@ -35,7 +35,7 @@ Keep a 1px transparent margin round each overlay: a feature touching the tile's 
 where a plain tile sits beside it.
 
 **Indoor floors** (the shared house set: `wood-plank`, `carpet-beige`, `linoleum`, `bath-tile`, rugs
-`rug-red` / `rug-blue`, decals `floor-stains`). A terrain in `PATTERNS` gets planks / checker / a tile
+`rug-red` / `rug-blue`, decals `floor-stains`; the earthen `packed-dirt` + decals `floor-litter` for cellars/sheds). A terrain in `PATTERNS` gets planks / checker / a tile
 grid laid over every pixel of its colour, sampled per tile so it runs on across tile edges, and its
 variants are part-transparent wear (`alpha` ops) so the pattern shows through. `RECTS` terrains (rugs)
 are built with straight edges in the template's 15-tile layout instead of its ragged outdoor ones.

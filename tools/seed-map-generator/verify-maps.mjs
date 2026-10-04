@@ -402,6 +402,8 @@ const INTERACTABLE_FRAMES = {
   toolbox: 'toolbox-closed-south',
   bunker_hatch: 'bunker-hatch-closed',
   bunker_ladder: 'bunker-ladder-up',
+  cellar_hatch: 'cellar-hatch-closed',
+  cellar_ladder: 'cellar-ladder-up',
   cardboard_box_pile: 'cardboard-box-pile-closed-south',
   wooden_sign: 'sign-wooden',
   ...Object.fromEntries(

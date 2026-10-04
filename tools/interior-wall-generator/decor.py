@@ -58,6 +58,10 @@ DECOR = [
     # poster with its supply checklist, and the yellow-and-black shelter sign.
     ('emergency_poster', ('wall_run_north', 'face_fill')),
     ('shelter_sign', ('wall_run_north', 'face_fill')),
+    # Root cellar dressing: roots broken through the lagging and snaking down it, and a mat of fine
+    # roots hanging from under the cap with a cobweb in its corner.
+    ('root_tendrils', ('wall_run_north', 'face_fill')),
+    ('root_tendrils_hanging', ('wall_run_north', 'face_fill')),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -98,6 +102,9 @@ TAPE = (196, 190, 168)
 SIGN_YELLOW = [(196, 168, 62), (160, 136, 52)]
 SIGN_BLACK = (36, 34, 32)
 CASING = [(132, 104, 76), (104, 80, 58), (78, 60, 44)]  # trim face, its bevel, the shadow line
+ROOT = [(206, 188, 150), (170, 146, 108), (50, 38, 28)]  # pale root, its body, the shadow beside it
+ROOT_HOLE = [(30, 24, 20), (52, 40, 32)]  # the broken earth a root came through, its crumbled rim
+COBWEB = (196, 194, 186)
 
 
 def face_span(cell, x):
@@ -490,6 +497,59 @@ def shelter_sign(img, cell):
     put(img, cell, (x0 + x1) // 2, y0 - 1, FRAME)
 
 
+def root_strand(img, cell, x, y0, y1, seed, key, thick=True):
+    """One root wandering down from (x, y0) to y1, kept off the joining columns: pale-banded body, its
+    shadow east of it, now and then a hair off its west side."""
+    for y in range(y0, y1 + 1):
+        if y > y0 and ihash(key, seed, y) % 3 == 0:
+            x = max(3, min(11, x + (1 if ihash('dir', key, seed, y) % 2 else -1)))
+        put(img, cell, x, y, ROOT[0] if (y - y0) % 3 == 0 else ROOT[1])
+        if thick:
+            put(img, cell, x + 1, y, ROOT[2])
+        if ihash('hair', key, seed, y) % 5 == 0:
+            put(img, cell, x - 1, y + 1, ROOT[1])
+    put(img, cell, x, y1 + 1, ROOT[0])  # the pale growing tip
+
+
+def root_tendrils(img, cell, seed):
+    """Roots broken through the shoring: a crumbled hole high on the face, two roots out of it snaking
+    down the lagging, and a lone thin one squeezed out between the boards further along."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    hx, hy = 5 + ihash('hole', seed) % 2, by0 + 1
+    rect(img, cell, hx - 1, hy, hx + 2, hy + 1, ROOT_HOLE[0])
+    for dx, dy in ((-2, 0), (-1, -1), (3, 1), (2, 2), (0, 2), (3, 0)):
+        put(img, cell, hx + dx, hy + dy, ROOT_HOLE[1])
+    root_strand(img, cell, hx, hy + 1, min(by1 - 2, hy + 9), seed, 'a')
+    root_strand(img, cell, hx + 2, hy + 2, min(by1 - 3, hy + 5), seed, 'b')
+    root_strand(img, cell, 11, by0, min(by1 - 3, by0 + 4), seed, 'c', thick=False)
+
+
+def root_tendrils_hanging(img, cell, seed):
+    """Fine roots hanging from under the cap: a dark matted fringe along the face top, strands of
+    uneven length dangling from it with pale tips, and a cobweb strung in its west corner."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    for x in range(3, 13):
+        put(img, cell, x, by0, ROOT[2])
+        if ihash('mat', seed, x) % 2:
+            put(img, cell, x, by0 + 1, ROOT[1 + ihash('knot', seed, x) % 2])
+    for x in range(6, 13):
+        if ihash('hang', seed, x) % 3 == 0:
+            continue
+        n = 2 + ihash('len', seed, x) % 6
+        xx = x
+        for d in range(n):
+            y = by0 + 1 + d
+            if y >= by1 - 1:
+                break
+            if d and ihash('sway', seed, x, d) % 4 == 0:
+                xx = max(3, min(12, xx + (1 if ihash('way', seed, x, d) % 2 else -1)))
+            put(img, cell, xx, y, ROOT[0] if d == n - 1 else ROOT[1])
+    for x, y in ((3, 1), (4, 2), (5, 3), (6, 4), (3, 3), (4, 4), (5, 1), (6, 2), (7, 1), (3, 5), (4, 6)):
+        if cell.c[by0 + y, x] == FACE:
+            c = tuple(int(v) for v in img[by0 + y, x][:3])
+            img[by0 + y, x] = (*((a + b) // 2 for a, b in zip(c, COBWEB)), 255)
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
@@ -533,6 +593,10 @@ def apply(name, base, cell, seed):
         emergency_poster(img, cell, seed)
     elif name == 'shelter_sign':
         shelter_sign(img, cell)
+    elif name == 'root_tendrils':
+        root_tendrils(img, cell, seed)
+    elif name == 'root_tendrils_hanging':
+        root_tendrils_hanging(img, cell, seed)
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

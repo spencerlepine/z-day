@@ -1,0 +1,15 @@
+# Outhouses family (woods, farms): plank privy, galvanized tin lean-to roof falling to the back, vent stack.
+name: outhouses-outhouse-tin
+description: Plank outhouse, 1x1, galvanized tin shed roof (low north), vent pipe, vent slot in the door.
+footprint: [1, 1]
+heights: [1]
+entry: facade
+seed: 181
+materials: {wall: planks, roof: roof_tin, trim: trim_wood, door: door_wood}
+roof: {type: shed, low: north, pitch: 0.35, overhang: 1, fascia: 0}
+door: {x: center, w: 8, h: 12}
+parts:
+  - {box: [7, -1, 9, 9, 6, 11], mat: void, decal: true, tag: door-vent}
+features:
+  - {type: vent_pipe, x: 11, y: 3, h: 4}
+  - {type: stain, x: 2, y: 3, w: 8, d: 6, conditions: [abandoned, damaged]}

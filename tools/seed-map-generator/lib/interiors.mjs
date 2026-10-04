@@ -15,7 +15,8 @@ import { hashString, placeRoomContainers } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
 import { paintZoneFloors } from './floors.mjs';
 import {
-  houseDecorWeights, houseWallMaterials, isHouseChunk, paintHouseFloors, paintHouseLayout, placeHouseFurniture, rollHouse,
+  houseConfig, houseDecorWeights, houseWallMaterials, isHouseChunk, paintHouseFloors, paintHouseLayout, placeHouseFurniture,
+  rollHouse, rollHouseKind,
 } from './houses.mjs';
 
 // Indoor rooms
@@ -89,7 +90,7 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       // The chunk's `rooms[].interiorLore` pins go in its first interior (see `resolveLorePins`).
       ...(specs.length === 0 && interiorLore.length ? { lore: interiorLore } : {}),
       // A residential chunk's interiors are houses (`CONFIG.houseInteriors`, lib/houses.mjs).
-      ...(isHouseChunk(name) ? houseSpec(destId) : {}),
+      ...(isHouseChunk(name) ? houseSpec(destId, rollHouseKind(destId, name)) : {}),
       // Rooms are not on the world minimap (gen-minimap.mjs skips anything `indoor`), but the
       // field is part of the map format, so it inherits the parent's slot rather than defaulting
       // to a meaningless (0, 0).
@@ -106,8 +107,8 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
  * of its floorplan's size with a 1-high north wall and no pier layout of its own (the floorplan is
  * its layout), and the living room's wall material as the room's.
  */
-function houseSpec(destId) {
-  const house = rollHouse(destId);
+function houseSpec(destId, kind) {
+  const house = rollHouse(destId, kind);
   return {
     house,
     material: house.wallMaterials.living,
@@ -596,7 +597,9 @@ export function generateInteriorRoom(spec, budget) {
   // Height is bounded by what a pier needs to split into two segments with a gap between them: three
   // rows for the upper, two for the lower, and the widest gap on top of that.
   // A tall north wall eats its extra row off the top on top of that.
-  const minHeight = Math.max(minWidth, 3 + CONFIG.interiors.layout.gapSize.max + 2) + northDepth;
+  // An authored room with no pier layout of its own (a trailer's long thin strip) sets its own height.
+  const minHeight = authored?.layout === false ? 5 + northDepth
+    : Math.max(minWidth, 3 + CONFIG.interiors.layout.gapSize.max + 2) + northDepth;
   const width = Math.max(minWidth, authored?.width ?? randInt(size.min, size.max));
   const height = Math.max(minHeight, authored?.height ?? randInt(size.min, size.max));
 
@@ -727,7 +730,7 @@ export function generateInteriorRoom(spec, budget) {
   // Material and decor LAST, once every pass that compares against the template gids is done.
   const lore = [...(authored?.lore ?? []), ...(spec.lore ?? [])];
   const skin = skinInteriorWalls(baseLayer, structureLayer, width, height, spec.material, spec.id, lore, house);
-  if (house) console.log(`  ${spec.id}: house "${house.floorplan}"${house.mirrored ? ' (mirrored)' : ''}, ${house.skin}`);
+  if (house) console.log(`  ${spec.id}: ${house.kind} "${house.floorplan}"${house.mirrored ? ' (mirrored)' : ''}, ${house.skin}`);
   console.log(`  ${spec.id}: ${skin.cells} cells drawn in ${skin.sheets.join(' + ')} (north wall ${northDepth + 1} high), `
     + `${skin.decor} decor, ${skin.weathered} weathered`
     + (skin.partitions.length ? `, ${skin.partitions.join(', ')} partition(s)` : ''));
@@ -955,7 +958,7 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
     for (const [i, m] of houseWallMaterials(structureLayer, width, height, house)) zoneSheet.set(i, indoorSheet(m));
   }
   const floorSheet = (i) => (house?.zoneGrid[i] ? indoorSheet(house.wallMaterials[house.zoneGrid[i]]) : null);
-  const houseCfg = CONFIG.houseInteriors;
+  const houseCfg = houseConfig(house);
   const decorChance = house ? houseCfg.decor.chance : cfg.decor.chance;
   const weatherChance = house ? houseCfg.weathered[house.skin] : cfg.weathered;
   const weatherFloorChance = house ? houseCfg.weatheredFloor[house.skin] : cfg.weatheredFloor;

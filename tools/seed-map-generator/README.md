@@ -61,7 +61,7 @@ scripts); everything else is in `lib/`, one module per phase, imported in a one-
 | `lib/river.mjs` | a RIVER chunk's own river: `riverCourse`, `layRiver`, `sealRiver` |
 | `lib/area-content.mjs` | a FOREST_PATH's trail (`planAreaTrail`) and a forest's groves (`planGroves`, `placeGroves`) |
 | `lib/interiors.mjs` | indoor `*_room` generation |
-| `lib/plateaus.mjs` | raised ground and holes: level maps (1–3 levels per area type, holes with dirt floors), vertical cliffs (`growCliff`: 2–3 rows with the rock bump at the foot, on the ground, on a slope hill or with a terrace on top), ledge pieces by key from `tools/ledge-tile-generator/ledges.keys.json` (cliff keys near a cliff), and a stair per step — a south stair takes a whole cliff face; stone, dirt or log, or a weighted roll of them per plateau (`CONFIG.plateaus`, `cliffs` and `stairStyle` per area type) |
+| `lib/plateaus.mjs` | raised ground and holes: level maps (1–3 levels per area type, holes with dirt floors), vertical cliffs (`growCliff`: 2–3 rows with the rock bump at the foot, on the ground, on a slope hill or with a terrace on top), ledge pieces by key from `tools/ledge-tile-generator/ledges.keys.json` (cliff keys near a cliff), and a stair per step — a south stair takes a whole cliff face; stone, dirt or log, or a weighted roll of them per plateau (`CONFIG.plateaus`, `cliffs` and `stairStyle` per area type); each plateau's ground (`ground`: grass, or a patch of rock, gravel, dirt, dead grass, bog, snow or ash planned under it, drawn in that ledge material; `overgrownChance`; `rooms[].plateaus` per chunk), and `skinPlateaus` redraws pieces on forest floor or desert sand in their material |
 | `lib/sunken-water.mjs` | sunken water: a chunk's ponds of `minCells`+ drawn below the ground behind a half-height bank or a 2-3 row cliff (`CONFIG.sunkenWater`, `kinds` per area type), every cell the full water tile and the bank pieces by key from `tools/ledge-tile-generator/water-ledges.keys.json`; a pond that can't be drawn (shape, mixed shore, crowded, a key the sheet lacks) stays flat, as do the world's lakes and rivers and swamp water |
 | `lib/room.mjs` | `generateRoom`, center variants, biome object placement, boss |
 
@@ -148,7 +148,20 @@ tile, so it is fixed at build time and never rolled at runtime. It runs LAST in
 full tile as the one plain CENTER gid. Edge pieces are never varied, and the world-map
 gaps stay plain. Water's variants #3 and #4 animate at runtime (`tilesets.json`
 `animations`, played by `TileCullingSystem`); the map stores only their frame-0 gid, and
-every water variant gid carries a `true` collider like the plain centre.
+every water variant gid carries a `true` collider like the plain centre. Dirt-road's sheet comes from
+`tools/path-tile-generator`, and its #1/#2 are ruts running N/S and E/W: by
+`CONFIG.groundVariants.headings`, a roll for either lays the one along the road's heading
+(`roadHeading` — the longer same-material run through the cell, by 2×), or plain at a junction.
+
+### Path sheets
+
+`dirt-path`, `gravel-path`, `paved-road` and `rail-road` are path sheets (`PATH_SHEETS` in
+lib/tiles.mjs, 100-gid blocks from 2001): the ground sheets' 19 tiles slot for slot, then more
+pieces, named by their tilesets.json `pieces`. `dressPathSheets` (lib/path-dressing.mjs) redraws
+them just before the centre variants: 45° chamfers on diagonal staircases, alternate edges, a
+paved road's edge lines and centre dash, and a rail bed's track (straights, sharp and wide turns,
+switches, crossing, 45°). A railway is `rooms[].rail` (lib/rail.mjs): a 3-wide L-shaped bed planned
+like a trail, placed by `cellHash`, each arm stopping square at the first ground it can't cross.
 
 ### The 15-tile material sheet
 
@@ -390,7 +403,8 @@ some geometry slipped past the thickness rule.
 ## Structures: the wall perimeter, buildings and wall compounds
 
 All three are drawn from **nine-slice object sheets** in
-`src/assets/sprites/tiles/objects/` (`outdoor-walls.json`, `building-and-door.json`). Those are
+`src/assets/sprites/tiles/objects/` (`outdoor-walls.json`, `building-and-door.json`; walls are then
+redrawn in a material, see "Wall materials" below). Those are
 self-describing — they carry their own per-tile collider boxes and walk-behind flags — so
 they need no `tilesets.json` entry, only a name in the map's `tilesets` array.
 
@@ -475,6 +489,26 @@ defect. Worth knowing before editing either the art or `resolveWallGids`:
 
 The colliders are 8px halves rather than whole tiles for the same reason the art is: the wall
 is one tile thick and should read that way.
+
+### Wall materials
+
+The `walls` sheet stays grayscale: it is the autotile's vocabulary, not art a map shows. Once every
+pass that reads the structure layer is done, `skinWalls` redraws each piece in a material — the
+`walls-<material>` sheets from `tools/outdoor-wall-generator/` (brick, concrete, stone, sandstone,
+hedge; 1000 gids each from 50001). Every block of a material sheet is the template's 4×4 layout again,
+so the remap is arithmetic, `firstgid + 16 × block + (gid − 4181)`, and the autotiler's choice and the
+colliders are untouched.
+
+- **One material per wall.** Each compound rolls its own; every wall cell left over is the perimeter
+  ring and rolls one for all of it. A wall that changed material mid-run would read as two walls.
+- **Damage per cell**, as a block of the same piece: weathered, partly or heavily damaged, overgrown
+  (`CONFIG.wallMaterials.levels`). A damaged piece keeps its connecting edges, so it joins any neighbour.
+- **Data, not code.** An area type's `structures.walls` gives the material weights, the damage level
+  and the overgrowth chance; `rooms[].walls` overrides it (the industrial chunks are concrete).
+- Its own seeded stream (`createRng` off the map id), so adding it moved no other roll.
+
+Each sheet used is added to the map's `tilesets`; `verify-maps.mjs` counts every `outdoor-walls*`
+sheet's gids as wall.
 
 ### Why the ring is a simple closed curve
 
@@ -575,7 +609,7 @@ All the tuning is `CONFIG.border.forest`:
 |---|---|
 | `depth` | band width in tiles a footprint may stand in (1 = the ring's own cells) |
 | `view`, `pocketSlack` | ground every reachable cell must see round it (half the 32×18 max view, +1), and how far past the ring a reachable band pocket goes — they size every chunk's map (`chunkMapSize`) |
-| `player` | the 12×14 px collider the seal is built and checked against |
+| `player` | the player's collider the seal is built and checked against — the game's `PLAYER_STATS` hitbox (14×10), read by `gamePlayerBox` |
 | `columnWidth`, `regions[region]` | the sealing lattice: `bands` (cluster heights down a column), `shift` (odd columns' offset), `families` (cluster species), `edge` (single-tree / bush species for the dressing) |
 | `edgeChance` | how much edge dressing |
 | `sizeByDepth` | trees bigger the deeper in (`lib/forest-depth.mjs`): `near` / `far` size weights at depth 1 and at `full` tiles, interpolated; the lattice only within `seal` tiles (a grove's `groveSeal`), the deep fill past them, a cluster tried first at `clusterShare` of its feet — see "Size by depth" |
@@ -767,7 +801,7 @@ things about whether a map is *playable*:
   the camera does not clamp, so anything less shows the void.
 - **Containment** — the player cannot walk out of the map: a flood from the spawn never reaches
   the outer 2 tiles or a tile with no `ground-base`. This one runs in **pixel space**
-  against the real sub-tile collider boxes and a 12×14 player, because no tile-level check
+  against the real sub-tile collider boxes and the game's 14×10 player box (`gamePlayerBox`), because no tile-level check
   can see the failure it is looking for: collision is sub-tile, so a one-course perimeter can
   be watertight tile-by-tile and still have a 10px slot at a corner where two pieces block
   different strips — and a forest band's clusters block only their 2×2 feet. Interactable colliders
@@ -799,5 +833,5 @@ things about whether a map is *playable*:
   clear of the map's edge, and holds exactly the bank pieces of its shape's keys for one kind and shore;
   every bank piece belongs to a pond; and, from the sheet's keys, no piece on a plain south shore is solid from its top.
 - **The way back** — for every transition A → B on every map, rooms included: from where the player
-  lands in B, the 12×14 pixel flood reaches a door back to A without passing a keyed door (no key is
+  lands in B, the 14×10 pixel flood reaches a door back to A without passing a keyed door (no key is
   placed in the world, so every keyed door is shut). And no link between two chunks needs a key.

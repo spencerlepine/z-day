@@ -1,0 +1,322 @@
+"""python3 -m bldgen render <model.building.yaml>...   one model: every facing and height + preview
+python3 -m bldgen mockups [models/<family>]          the family sheets -> output/mockups/<family>/
+python3 -m bldgen overlays                           every overlay on the test house -> output/mockups/overlays/
+python3 -m bldgen sheet sheets/<name>.sheet.yaml [--ship]   pack a game sheet + door atlas (output/sheets/)
+"""
+import argparse
+import copy
+import json
+from pathlib import Path
+
+from PIL import Image
+
+from . import mockup as mk
+from .model import ROOT, TILE, build, load_model, load_palette
+from .render import render
+
+OUT = ROOT / "output"
+
+
+SETTINGS = {"shadows": True}   # set once from the command line (--shadow-enabled)
+
+
+CONDITIONS = ["intact", "abandoned-1", "abandoned-2", "damaged", "burnt", "collapsed"]
+
+
+def render_one(model, palette, facing="S", height=None, condition=None):
+    b = build(model, facing, height, condition)
+    for w in b["warnings"]:
+        print("WARNING", w)
+    img, _ = render(b["scene"], b["decals"], *b["size"], palette["materials"], palette, model["seed"],
+                    shadows=SETTINGS["shadows"])
+    return img, b
+
+
+def cmd_render(paths, condition=None):
+    pal = load_palette()
+    for path in paths:
+        m = load_model(path)
+        if condition:
+            m["condition"] = condition
+            m["name"] = f"{m['name']}-{condition}"
+        d = OUT / m["name"]
+        d.mkdir(parents=True, exist_ok=True)
+        rows, titles = [], []
+        for h in m["heights"]:
+            row = []
+            for f in m["facings"]:
+                img, b = render_one(m, pal, f, h)
+                stem = f"{m['name']}-{f}-h{h}"
+                img.save(d / f"{stem}.png")
+                (d / f"{stem}.json").write_text(json.dumps({
+                    "name": stem, "facing": f, "height": h, "cells": [img.width // TILE, img.height // TILE],
+                    "footprint": list(b["footprint_tiles"]), "collider_px": list(b["collider"]),
+                    "colliders_px": [list(c) for c in b["colliders"]],
+                    "entry": m.get("entry")}, indent=2))
+                row.append(mk.label(mk.scene_tile(img), f"{f}  {b['footprint_tiles'][0]}x{b['footprint_tiles'][1]}", 3))
+            rows.append(row)
+            titles.append(f"h{h}")
+        sheet = mk.table(rows, m["facings"], titles)
+        s_img, s_b = render_one(m, pal, "S", m["heights"][0])
+        grid = mk.grid_overlay(s_img, s_b["collider"], 6, s_b["colliders"])
+        out = Image.new("RGBA", (max(sheet.width, grid.width + 16), sheet.height + grid.height + 24), mk.BG)
+        out.alpha_composite(sheet, (0, 0))
+        out.alpha_composite(grid, (8, sheet.height + 16))
+        mk.save(out, d / "preview.png")
+
+
+def family(folder):
+    models = [load_model(p) for p in Path(folder).glob("*.building.yaml")]
+    return sorted(models, key=lambda m: (m["footprint"][0] * m["footprint"][1], m["name"]))
+
+
+def short(m):
+    return m["name"].split("-", 1)[-1]
+
+
+def cmd_mockups(folder):
+    """The family sheets for one folder of models, into output/mockups/<folder name>/."""
+    pal = load_palette()
+    models = family(folder)
+    dest = OUT / "mockups" / Path(folder).name
+
+    # 1. overview: the family left to right, south facing, default height, 3x and 1x
+    imgs = [(m, *render_one(m, pal)) for m in models]
+    row3 = [mk.label(mk.scene_tile(img, seed=i), f"{short(m)}  {m['footprint'][0]}x{m['footprint'][1]} h{b['height']}", 3)
+            for i, (m, img, b) in enumerate(imgs)]
+    row1 = [mk.label(mk.scene_tile(img, seed=i), "1x", 1) for i, (m, img, b) in enumerate(imgs)]
+    mk.save(mk.table([row3, row1], [""] * len(imgs), ["3x", "1x"]), dest / "overview-3x.png")
+
+    # 2. facings: every model S/E/W/N at its default height
+    rows = [[mk.label(mk.scene_tile(render_one(m, pal, f)[0]), f, 3) for f in "SEWN"] for m in models]
+    mk.save(mk.table(rows, ["S (door)", "E", "W", "N"], [short(m) for m in models]), dest / "facings-3x.png")
+
+    # 3. heights: every model at h1, h2, h3 (south facing; a block's `h` follows the model height)
+    rows = [[mk.label(mk.scene_tile(render_one(m, pal, "S", h)[0]), f"h{h}", 3) for h in (1, 2, 3)] for m in models]
+    mk.save(mk.table(rows, ["h1", "h2", "h3"], [short(m) for m in models]), dest / "heights-3x.png")
+
+    # 4. materials: the family's middle model in every wall material
+    base = models[len(models) // 2]
+    walls = [k for k, v in pal["materials"].items() if v.get("pattern") and not k.startswith("door") and not v.get("prop")]
+    cells = []
+    for wm in walls:
+        mm = copy.deepcopy(base)
+        mm["materials"]["wall"] = wm
+        cells.append(mk.label(mk.scene_tile(render_one(mm, pal)[0], people=False), wm, 3))
+    half = (len(cells) + 1) // 2
+    rows = [cells[:half], cells[half:] + [None] * (2 * half - len(cells))]
+    mk.save(mk.table(rows, [""] * half, [short(base), ""]), dest / "materials-3x.png")
+
+    # 5. grid: each model south facing with tiles, colliders and walk-behind band
+    grids = [mk.grid_overlay(img, b["collider"], 4, b["colliders"]) for m, img, b in imgs]
+    mk.save(mk.table([grids], [short(m) for m in models], ["4x"]), dest / "grid-4x.png")
+
+    # 6. conditions: every model in every condition variant (south facing)
+    rows = [[mk.label(mk.scene_tile(render_one(m, pal, "S", None, c)[0], people=False), c, 3) for c in CONDITIONS]
+            for m in models]
+    mk.save(mk.table(rows, CONDITIONS, [short(m) for m in models]), dest / "conditions-3x.png")
+
+    # 7. street: the family on a block, mixed facings and heights, players for scale
+    street(models, pal, dest)
+
+
+def street(models, pal, dest):
+    """Shelf-pack every model twice (south, then a turned facing at another height) north of and south
+    of a sidewalk, a tile of grass between buildings, players on the sidewalk and in the gaps."""
+    W = 30 * TILE
+    picks = []
+    for i, m in enumerate(models):
+        picks.append((m, "S", m["heights"][0]))
+        picks.append((m, "EWN"[i % 3], m["heights"][-1]))
+    sprites = [render_one(m, pal, f, h) for m, f, h in picks]
+    rows, row, x = [], [], TILE
+    for img, b in sprites:
+        if x + img.width > W - TILE:
+            rows.append(row)
+            row, x = [], TILE
+        row.append((x, img))
+        x += img.width + TILE
+    rows.append(row)
+    heights = [max(im.height for _, im in r) for r in rows]
+    walk = 2 * TILE
+    H = sum(heights) + TILE * (len(rows) + 1) + walk
+    canvas = mk.ground(W, H, "grass", 3)
+    mid = len(rows) // 2 + len(rows) % 2
+    y = TILE
+    items = []
+    for ri, r in enumerate(rows):
+        if ri == mid:
+            canvas.alpha_composite(mk.ground(W, walk, "sidewalk", 4), (0, y - TILE // 2))
+            items += [(y + 10, ("p", px, y + 10)) for px in range(3 * TILE, W, 7 * TILE)]
+            y += walk
+        for x, im in r:
+            top = y + heights[ri] - im.height
+            items.append((top + im.height, ("b", im, x, top)))
+            items.append((top + im.height - 2, ("p", x + im.width + 8, top + im.height - 2)))
+        y += heights[ri] + TILE
+    for _, it in sorted(items, key=lambda e: e[0]):
+        if it[0] == "b":
+            canvas.alpha_composite(it[1], (it[2], it[3]))
+        else:
+            mk.stamp_player(canvas, it[1], it[2])
+    mk.save(mk.zoom(canvas, 3), dest / "street-3x.png")
+    mk.save(canvas, dest / "street-1x.png")
+
+
+def cmd_overlays():
+    """Every overlay on the test house, one at a time -> output/mockups/overlays/."""
+    pal = load_palette()
+    base = load_model(ROOT / "models" / "overlays" / "test-house.building.yaml")
+    dest = OUT / "mockups" / "overlays"
+
+    def variant(**kw):
+        m = copy.deepcopy(base)
+        for k, v in kw.items():
+            if k == "door":
+                m["door"] = {**m["door"], **v}
+            else:
+                m[k] = v
+        return m
+
+    def cell(m, title, facing="S"):
+        return mk.label(mk.scene_tile(render_one(m, pal, facing)[0], people=False), title, 3)
+
+    win = lambda st: {"type": "window", "state": st}
+    states = ["intact", "broken", "boarded", "shuttered", "empty"]
+    # windows: one state per building, a window each side of the door on both storeys
+    rows = [[cell(variant(windows={"walls": ["south"], "spacing": 20, "state": st}), st) for st in states]]
+    # doors
+    rows.append([cell(variant(door={"state": st}), f"door {st}") for st in ("closed", "open", "broken", "boarded")] + [None])
+    mk.save(mk.table(rows, [""] * 5, ["windows", "doors"]), dest / "windows-doors-3x.png")
+
+    holes = [{"type": "hole", "size": "small", "x": 8, "z": 6}, {"type": "hole", "size": "medium", "x": 52, "z": 20},
+             {"type": "hole", "size": "large", "x": 10, "z": 17}, {"type": "hole", "size": "small", "x": 62, "z": 4}]
+    extras = [
+        ("holes", variant(features=holes)),
+        ("sign + awning", variant(features=[{"type": "sign", "x": 28, "z": 18, "w": 24, "h": 6},
+                                            {"type": "awning", "x": 30, "z": 14, "w": 17}])),
+        ("moss", variant(features=[{"type": "weather", "kind": "moss"}, {"type": "roof_moss"}])),
+        ("grime + rust", variant(features=[{"type": "weather", "kind": "grime"},
+                                           {"type": "weather", "kind": "rust_streaks", "u0": 50, "u1": 80}])),
+        ("chimney", variant(features=[{"type": "chimney", "x": 60, "y": 24, "h": 8}])),
+    ]
+    rows = [[cell(m, t) for t, m in extras]]
+    porch = variant(blocks=[{"rect": [0, 1, 5, 4]}, {"rect": [1, 0, 4, 1], "kind": "porch", "h": 1}],
+                    door={"x": 34 - 16})
+    porch["footprint"] = [5, 4]
+    lived = variant(windows={"spacing": 20, "state": {"intact": 3, "broken": 1, "boarded": 1, "shuttered": 1}},
+                    features=[{"type": "chimney", "x": 60, "y": 24, "h": 8}, {"type": "weather", "kind": "grime"}])
+    rows.append([cell(porch, "porch"), cell(lived, "mixed S"), cell(lived, "mixed E", "E"),
+                 cell(lived, "mixed N", "N"), None])
+    mk.save(mk.table(rows, [""] * 5, ["", ""]), dest / "features-3x.png")
+
+
+def maptest(js, sheet, doors_json, k=3):
+    """Lay a few variants on the ground FROM THE SHEET JSON ALONE, as the game would: the door cell
+    left empty and the door atlas' closed frame drawn there, tiles without a baseline under the
+    entities, the rest depth-sorted with the players by baseline (TilesetSystem.getDepthBaseline).
+    Players stand just behind each building (must be hidden) and just in front (must not be)."""
+    import json as _json
+    atlas = _json.loads(open(doors_json).read())
+    aimg = Image.open(OUT / "sheets" / f"16x16-{atlas['name']}.png").convert("RGBA")
+    names = [n for n in js["objects"] if n.endswith("-intact") or n.endswith("-collapsed")]
+    pick = [n for n in names if "-s-" in n][:5] + [n for n in names if "-e-" in n][:2]
+    W, x, placed, rowh = 30 * 16, 16, [], 0
+    for n in pick:
+        o = js["objects"][n]
+        placed.append((n, x, 16))
+        x += (o["size"]["x"] + 1) * 16
+        rowh = max(rowh, o["size"]["y"])
+    H = (rowh + 3) * 16
+    canvas = mk.ground(max(W, x), H, "grass", 7)
+    unsorted, sortable = [], []
+    for n, ox, oy in placed:
+        o = js["objects"][n]
+        oy = 16 + (rowh - o["size"]["y"]) * 16
+        door = tuple(o["door"]["cell"]) if o.get("door") else None
+        for t in o["tiles"].values():
+            cx = (t["position"]["x"] // 16) - o["position"]["x"]
+            cy = (t["position"]["y"] // 16) - o["position"]["y"]
+            wx, wy = ox + cx * 16, oy + cy * 16
+            if door == (cx, cy):
+                f = atlas["frames"][o["door"]["frames"]["closed"]]
+                crop = aimg.crop((f["x"], f["y"], f["x"] + 16, f["y"] + 16))
+                unsorted.append((crop, wx, wy))
+                continue
+            crop = sheet.crop((t["position"]["x"], t["position"]["y"], t["position"]["x"] + 16, t["position"]["y"] + 16))
+            sol = t.get("solid")
+            if isinstance(sol, dict) and sol["y"] > 0:
+                sortable.append((wy + sol["y"] + sol["height"], "t", crop, wx, wy))
+            else:
+                unsorted.append((crop, wx, wy))
+        top = oy + min(b["y"] for b in o["footprint"])
+        bottom = oy + max(b["y"] + b["height"] for b in o["footprint"])
+        sortable.append((top - 2, "p", None, ox + 10, top - 2))           # behind: just north of the footprint
+        sortable.append((bottom + 6, "p", None, ox + 6, bottom + 6))      # in front
+    for crop, wx, wy in unsorted:
+        canvas.alpha_composite(crop, (wx, wy))
+    for _, kind, crop, wx, wy in sorted(sortable, key=lambda e: e[0]):
+        if kind == "t":
+            canvas.alpha_composite(crop, (wx, wy))
+        else:
+            mk.stamp_player(canvas, wx, wy)
+    mk.save(mk.zoom(canvas, k), OUT / "sheets" / f"{js['name']}-maptest-3x.png")
+
+
+def cmd_sheet(paths, ship):
+    """Pack sheets; check every object reassembles from its tiles; write a collider preview."""
+    from PIL import ImageDraw
+    from .sheet import write
+    for path in paths:
+        js, img, warnings = write(path, ship=ship, shadows=SETTINGS["shadows"])
+        # preview: the sheet at 2x, footprint cells tinted red, walk-behind cells blue (with their box)
+        k = 2
+        z = mk.zoom(img, k)
+        bg = Image.new("RGBA", z.size, mk.BG)
+        bg.alpha_composite(z)
+        d = ImageDraw.Draw(bg, "RGBA")
+        bad = 0
+        for name, obj in js["objects"].items():
+            for t in obj["tiles"].values():
+                x, y = t["position"]["x"] * k, t["position"]["y"] * k
+                sol = t.get("solid")
+                if sol is True:
+                    d.rectangle([x, y, x + 16 * k - 1, y + 16 * k - 1], fill=(230, 60, 60, 45))
+                elif isinstance(sol, dict):
+                    d.rectangle([x, y, x + 16 * k - 1, y + 16 * k - 1], fill=(80, 140, 230, 45))
+                    if sol["y"] < 0 or sol["y"] + sol["height"] <= 0:
+                        bad += 1
+            ox, oy = obj["position"]["x"] * 16 * k, obj["position"]["y"] * 16 * k
+            d.rectangle([ox, oy, ox + obj["size"]["x"] * 16 * k - 1, oy + obj["size"]["y"] * 16 * k - 1],
+                        outline=(220, 210, 110, 160))
+        mk.save(bg, OUT / "sheets" / f"{js['name']}-preview-2x.png")
+        maptest(js, img, OUT / "sheets" / f"{js['name']}-doors.json")
+        print(f"{js['name']}: {len(warnings)} warnings, {bad} walk-behind boxes above their cell")
+
+
+def main():
+    # accepted before or after the subcommand; SUPPRESS so a subcommand's default can't undo the former
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--shadow-enabled", choices=["true", "false"], default=argparse.SUPPRESS,
+                        help="cast shadows on the building and open ground (default true)")
+    ap = argparse.ArgumentParser(prog="bldgen", parents=[common])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("render", parents=[common])
+    r.add_argument("models", nargs="+")
+    r.add_argument("--condition", choices=CONDITIONS, help="render this condition variant (name gets a suffix)")
+    sub.add_parser("overlays", parents=[common])
+    sh = sub.add_parser("sheet", parents=[common])
+    sh.add_argument("sheets", nargs="+")
+    sh.add_argument("--ship", action="store_true", help="also write into src/assets (then wire it into map gen)")
+    mo = sub.add_parser("mockups", parents=[common])
+    mo.add_argument("folder", nargs="?", default=str(ROOT / "models" / "box"))
+    a = ap.parse_args()
+    SETTINGS["shadows"] = getattr(a, "shadow_enabled", "true") == "true"
+    if a.cmd == "render":
+        cmd_render(a.models, a.condition)
+    elif a.cmd == "overlays":
+        cmd_overlays()
+    elif a.cmd == "sheet":
+        cmd_sheet(a.sheets, a.ship)
+    else:
+        cmd_mockups(a.folder)

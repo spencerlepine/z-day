@@ -1,0 +1,33 @@
+# Chain-link fence, top run of the nine-slice ring (`metal_fence_t`), running east-west; tiles side by
+# side. margin 0: the mesh and the top rail run off both image edges, and the mesh's `cutout`
+# lattice (wire where (px + py) or (px - py) is a multiple of 4) repeats every 4 px, so it carries
+# across the cell seam. The fence line is the foot row (y 12): the art is y0-12, the collider the
+# 6 px strip above it. chain-link-fence-b is the same fence 3 px lower (foot y 15).
+name: chain-link-fence-t
+description: A weathered, rust-streaked chain-link fence running east-west; the top run of a fenced pen.
+cells: [1, 1]
+foot: [8, 12]
+box: [16, 6]
+shadow: {rx: 40, ry: 1.2, dy: 0.3}
+seed: 1
+render: {margin: 0, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+materials:
+  mesh: {ramp: chain-link-steel, bands: [-0.9, -0.8, -0.7], cutout: "((px + py) % 4 != 0) & ((px - py) % 4 != 0)"}
+  mesh-rust: {ramp: lamp_post_rust, bands: [-0.9, -0.8, -0.7], cutout: "((px + py) % 4 != 0) & ((px - py) % 4 != 0)"}
+  steel: {ramp: chain-link-steel, bands: [-0.6, -0.25, 0.25], priority: 2}
+  rail: {ramp: chain-link-steel, bands: [-0.6, 0.0, 0.55], priority: 2}
+  rust: {ramp: lamp_post_rust, priority: 2}
+
+groups:
+  mesh: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: mesh, group: mesh, mat: mesh, box: {c: [0, 0.01, 0.38], half: [0.75, 0.012, 0.36]},
+     regions: [{where: "(z < 0.16) | ((z < 0.32) & (abs(x + 0.2) < 0.09))", mat: mesh-rust}]}
+  - {name: rail, group: frame, mat: rail, cone: {a: [-0.75, -0.01, 0.76], b: [0.75, -0.01, 0.76], r1: 0.04, r2: 0.04}}
+  - {name: bottom-wire, group: frame, mat: rust, cone: {a: [-0.75, -0.01, 0.06], b: [0.75, -0.01, 0.06], r1: 0.03, r2: 0.03}}
+  - {name: post, group: frame, mat: steel, box: {c: [0, -0.06, 0.44], half: [0.06, 0.03, 0.38], radius: 0.02},
+     regions: [{where: "z < 0.2", mat: rust}]}
+  - {name: post-cap, group: frame, mat: steel, ellipsoid: {c: [0, -0.06, 0.82], r: [0.07, 0.07, 0.04]}}

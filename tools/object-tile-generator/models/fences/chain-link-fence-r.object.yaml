@@ -1,0 +1,22 @@
+# Chain-link fence, east rail of the nine-slice ring (`metal_fence_r`), running north-south; tiles end
+# to end. Seen along its line, the mesh is edge-on (and a real top rail would hide it), so it is
+# drawn as a 2 px strip of wire, zigzagging through a checkerboard `cutout` (period 2, so it carries
+# across the cell seam). margin 0: it runs off the top and bottom edges. The art is columns x3-6 (outline included), which is also the collider:
+# the foot sits on x 5, the bottom edge, and the 4 px box runs the full height.
+name: chain-link-fence-r
+description: A weathered chain-link fence running north-south; the east side of a fenced pen.
+cells: [1, 1]
+foot: [5, 16]
+box: [4, 16]
+shadow: {rx: 1.6, ry: 40}
+seed: 1
+render: {margin: 0, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+materials:
+  mesh: {ramp: chain-link-steel, bands: [-0.9, -0.8, -0.7], cutout: "(px + py) % 2 != 0"}
+
+groups:
+  mesh: {k: 0.0}
+
+parts:
+  - {name: mesh, group: mesh, mat: mesh, box: {c: [0, 0, 0.4], half: [0.0625, 2.5, 0.38]}}

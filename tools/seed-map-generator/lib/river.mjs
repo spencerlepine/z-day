@@ -10,6 +10,7 @@ import { cellHash } from './biome.mjs';
 import { idx, inBounds } from './grid.mjs';
 import { ringBaseRadius } from './perimeter.mjs';
 import { createPixelWorld } from './collision.mjs';
+import { createCapper } from './forest-border.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The chunk river
@@ -126,6 +127,10 @@ export function layRiver(course, { width, height }, baseLayer, interior, zones, 
       } else if (d < course.halfWidth) {
         biomeGround[i] = Material.WATER;
         water.push(i);
+      } else {
+        // Its bank stays grass: a path or patch painted across the river would otherwise touch the water,
+        // and the material gap it needs erodes the river, not the path.
+        plan.blocked[i] = 1;
       }
     }
   }
@@ -234,6 +239,9 @@ export function sealRiver(course, river, roomConfig, layers, occupancy, interact
 
   const placed = [];
   const sheets = new Set();
+  const wet = Array.from(overlayLayer, (gid) => (isWaterGid(gid) ? Material.WATER : null));
+  const capper = zones && createCapper(roomConfig, layers, occupancy, zones, keepOut, wet, { waterMargin: 0, dress: false });
+  const candidatesUnder = (route) => (zones ? route.filter((c) => zones.distOut[idx(c.x, c.y, width)] >= 1).sort((a, b) => toEnd(a) - toEnd(b)) : []);
   for (let round = 0; ; round++) {
     const world = createPixelWorld(width, height);
     for (const layer of [overlayLayer, objectLayer, structureLayer]) world.blockLayer(layer);
@@ -254,28 +262,41 @@ export function sealRiver(course, river, roomConfig, layers, occupancy, interact
     if (round >= 200) throw new Error(`${mapId}: the river still leaks round an end after ${round} plugs`);
 
     const candidates = route.filter((c) => free(c.x, c.y)).sort((a, b) => toEnd(a) - toEnd(b));
-    let plugged = false;
-    for (const cell of candidates) {
-      for (const object of plugs) {
-        for (const foot of object.cells.filter((c) => c.blocks)) {
-          const fx = cell.x - foot.dx;
-          const fy = cell.y - foot.dy;
-          const cells = object.cells.map((c) => ({ x: fx + c.dx, y: fy + c.dy, gid: c.gid, blocks: c.blocks }));
-          if (!cells.every((c) => free(c.x, c.y))) continue;
-          if (!cells.every((c) => !c.blocks || object.footings.includes(footingAt(idx(c.x, c.y, width))))) continue;
-          for (const c of cells) {
-            objectLayer[idx(c.x, c.y, width)] = c.gid;
-            occupancy[idx(c.x, c.y, width)] = true;
+    const plugFree = (cells) => {
+      for (const cell of cells) {
+        for (const object of plugs) {
+          for (const foot of object.cells.filter((c) => c.blocks)) {
+            const fx = cell.x - foot.dx;
+            const fy = cell.y - foot.dy;
+            const cells = object.cells.map((c) => ({ x: fx + c.dx, y: fy + c.dy, gid: c.gid, blocks: c.blocks }));
+            if (!cells.every((c) => free(c.x, c.y))) continue;
+            if (!cells.every((c) => !c.blocks || object.footings.includes(footingAt(idx(c.x, c.y, width))))) continue;
+            for (const c of cells) {
+              objectLayer[idx(c.x, c.y, width)] = c.gid;
+              occupancy[idx(c.x, c.y, width)] = true;
+            }
+            placed.push({ object, x: fx, y: fy });
+            sheets.add(object.sheet);
+            return true;
           }
-          placed.push({ object, x: fx, y: fy });
-          sheets.add(object.sheet);
-          plugged = true;
-          break;
         }
-        if (plugged) break;
       }
-      if (plugged) break;
-    }
+      return false;
+    };
+    // Under the band's crowns no cell of the route is free: cap the tree it runs beneath instead.
+    const capUnder = () => {
+      for (const cell of candidatesUnder(route)) {
+        const pieces = capper.capObject(cell.x, cell.y);
+        if (pieces.length === 0) continue;
+        placed.push(...pieces);
+        for (const sheet of capper.sheets) sheets.add(sheet);
+        return true;
+      }
+      return false;
+    };
+    // In the band first, where a slot is narrow enough for one object to shut; open ground only failing that.
+    const inBand = (c) => zones !== null && zones.distOut[idx(c.x, c.y, width)] >= 1;
+    const plugged = plugFree(candidates.filter(inBand)) || capUnder() || plugFree(candidates.filter((c) => !inBand(c)));
     if (!plugged) {
       const at = route[Math.floor(route.length / 2)];
       throw new Error(`${mapId}: the river leaks round an end past (${at.x}, ${at.y}) and nothing fits across the route`);

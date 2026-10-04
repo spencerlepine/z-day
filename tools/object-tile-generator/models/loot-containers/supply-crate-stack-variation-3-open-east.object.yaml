@@ -1,0 +1,6 @@
+name: supply-crate-stack-variation-3-open-east
+description: Three smashed tan supply crates, empty shells, broken planks and a fallen lid, front facing east.
+cells: [1, 1]
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: supply-crate-stack-variation-3-open-base.object.yaml, foot: [8, 15], turn: 90, pivot: [0, 0.48]}

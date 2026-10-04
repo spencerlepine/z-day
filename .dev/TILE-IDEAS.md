@@ -8,10 +8,14 @@
 
 Ground tiles: - /home/ec2-user/workplace/z-day/tools/ground-tile-generator
 - [TODO] Pavement roads
-  - [TODO] Cracked/potholed asphalt variants (decay)
-  - [TODO] Lane markings: faded yellow center dash, white edge line (N/S + E/W)
+  - [x] paved-road (ground: paved-road 2201-, Material.PAVED_ROAD, tools/path-tile-generator; TOWN paths; 45° chamfers on staircases)
+  - [x] Cracked/potholed asphalt variants (decay) (paved-road variants: crack, pothole, patch, oil stain)
+  - [x] Lane markings: faded yellow center dash, white edge line (N/S + E/W) (LANE_DASH_NS/EW down a 3-wide road's middle, `_LINED` edge set — the line follows the curb round corners; TODO: no 45° dash)
 - [x] Concrete sidewalk / curb edge (suburbs, downtown, base), thin (no height needed, could be visual edge though 1-2px) (ground: sidewalk 1121-1140, Material.SIDEWALK overlay; path material in TOWN + DESERT chunks; TODO: curb edge uses the wavy shared template, not a straight lip; TODO: military base doesn't exist yet)
-- [x] Dirt road w/ tire ruts (woods → town path) (ground: dirt-road 1141-1160, Material.DIRT_ROAD overlay; every chunk-link opening trail (3 wide, gravel in a desert), Pinewood Trail's trail, half of FOREST paths; TODO: rut variants pick N/S or E/W at random, not along the road's heading)
+- [x] Dirt road w/ tire ruts (woods → town path) (ground: dirt-road 1141-1160, Material.DIRT_ROAD overlay; every chunk-link opening trail (3 wide, gravel in a desert), Pinewood Trail's trail, half of FOREST paths; art from tools/path-tile-generator: soft earthy edge, broken 2px ruts #1 N/S + #2 E/W laid along the road's heading (`CONFIG.groundVariants.headings`), plain at junctions)
+- [x] Dirt footpath (ground: dirt-path 2001-, Material.DIRT_PATH, tools/path-tile-generator; FOREST + FIELD paths)
+- [x] Gravel path (ground: gravel-path 2101-, Material.GRAVEL_PATH, tools/path-tile-generator; DESERT paths)
+- [x] Railroad (ground: rail-road 2301-, Material.RAIL_ROAD, tools/path-tile-generator; `rooms[].rail` — an L-shaped line across Outskirts East, lib/rail.mjs; track by lib/path-dressing.mjs: straights, sharp + wide turns, switches, crossing, 45°; TODO: no straight↔45° transition piece, no buffer stop at a line's end)
 - [x] Dead/brown grass patches (ground: dead-grass 1161-1180, Material.DEAD_GRASS; patches in FIELD + RIVER chunks — Outskirts East, Southern Fields, The Dead Zone) (TODO: military-base outskirts once that area exists)
 - [x] Swamp bog/muck ground + swamp water (see swamp idea above) (ground: bog 1181-1200, Material.BOG, animated bubbling variant; swamp-water 1201-1220, Material.SWAMP_WATER, liquid + water colliders, 2 animated variants; new `CONFIG.regionGround`: SWAMP chunks get bog noise patches and draw all their water — and the world map's swamp-side water — as swamp water; TODO: bog has no slow/sink mechanic, it is plain walkable ground)
 - [x] Concrete floor, cracked (warehouses, bunkers, parking lots) (ground: concrete-floor 1221-1240, Material.CONCRETE_FLOOR; new `regionGround.floors`: DOWNTOWN compound / pen / door-apron floors roll gravel 0.4, concrete 0.4, dirt 0.2 — Industrial Zone, Factory Grounds, Warehouse District; TODO: bunkers + warehouse interiors once those exist, interiors use their own floor sheet)
@@ -32,11 +36,11 @@ Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generato
 - [x] Dead swamp tree w/ hanging moss (swamp-trees sheet 6801: swamp-tree-medium-dead, -medium-dead-bleached, -large-dead, -large-dead-bleached; Flora.SWAMP_TREE, DEAD role in Region.SWAMP)
 - [x] Mushroom cluster (ground-cover: mushroom-cluster-variation-1/-2 6512-6513 forest floor, mushroom-cluster-swamp 6514 swamp; GROUND_COVER role, Flora.MUSHROOM / SWAMP_MUSHROOM)
 - [x] Lily pads (on water) (ground-cover 6515-6520: lily-pad-variation-1/2, lily-pad-small-variation-1, lily-pad-flower-variation-1, lily-pad-cluster-variation-1/2; ObjectRole.FLOATING on open water, forest/town/swamp)
+- [x] Puddle (static, walk-through, no collider, visual only) (ground-cover: Flora.PUDDLE, GROUND_COVER role on FULL_DIRT, forest/town/swamp)
+  - [x] Single puddle, 3 sizes (small / medium / large) (puddle-small-variation-1 6521, puddle-medium-variation-1 6525, puddle-large-variation-1 6526-6527)
+  - [x] Puddle pair, small + medium side by side, slightly overlapping (3 variations) (puddle-pair-variation-1/2/3 6528-6529, 6530-6531, 6533-6534)
 
 **Town / Roads**
-- [TODO] Building roof(s)
-- [TODO] Stair N/S
-- [TODO] Stair E/W
 - [TODO] Sedan Car (one of these, for each color: red, blue, olive green, gray, white)
   - [TODO] Sedan Car (both vertical/horizontal facing)
   - [TODO] Burnt Sedan Car
@@ -45,6 +49,9 @@ Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generato
   - [TODO] Sedan Truck (both vertical/horizontal facing)
   - [TODO] Burnt Sedan Truck
   - [TODO] Damaged Sedan Truck (broken into) (both vertical/horizontal facing)
+- [TODO] School bus (2 colors for each: Yellow & Rusted color)
+  - [TODO] Short bus (4 directions)
+  - [TODO] Long bus (4 directions)
 - [x] Shipping Container (industrial-props 7101-7148: shipping-container-horizontal-{rust,olive,bluegrey} 3x2, shipping-container-vertical-{rust,olive,bluegrey} 2x3; new generic `CONFIG.props` pass (lib/props.mjs, PropAnchor, Footing.PAVED): flush against compound walls / building side walls in Industrial Zone, Factory Grounds, Warehouse District, 1-3 groups of 1-2 per chunk (8 total))
 - [x] Small Lamp post (street-props 7401-7448: lamp-post-small, lamp-post-small-rusted, lamp-post-small-bent; CONFIG.props family `lamp-post-small`, PATH anchor in TOWN + DESERT chunks)
 - [x] Garbage bin (can clyindar single tile) (street-props: trash-can-lid-on, trash-can-open, trash-can-knocked-over, trash-can-rusty-lid-on, gids 7404-7407; CONFIG.props family `trash-can`, building south/side walls + paths in town/desert chunks)
@@ -65,14 +72,36 @@ Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generato
 - [x] Bench / bus stop (street-props 7453-7506: bench-horizontal, bench-vertical, bus-stop-shelter 3x3; families `bench` + `bus-stop-shelter`, town chunks, path / building-front, shelter ≤1 per chunk)
 - [x] Shopping cart (tipped over variant) (street-props: shopping-cart-upright 7456, shopping-cart-tipped 7458-7459; families shopping-cart-town / -swamp, building fronts + open ground in towns, strays in swamp junk)
 - [x] Picket fence (fences: picket-fence-horizontal/-vertical/-corner-*/-broken-*, gids 10401-10408; front-yard fences round houses in Residential South via `picket-fence-yard`, PropAnchor.YARD)
-- [TODO] Boarded-up window (wall overlay — sells the "survivors were here" feel)
+- [x] Readable sign (interactable/signs atlas: sign-wooden, sign-road-metal, sign-trailhead, each + a -side (east/west-facing) turn, all + -highlight; `wooden_sign` instances pick art per area type via `structures.signs.art`)
+  - [x] Wooden sign
+  - [x] Metal / gray road sign
+  - [x] Mini billboard, like a hiking trailhead
+- [TODO] Gas pump island (2 pumps on a curb, intact + smashed/tipped) (pairs w/ gas station canopy)
+- [TODO] Gas station price sign on a pole (1x3, faded/broken numbers) (pairs w/ gas station)
+- [TODO] Ice machine + soda vending machine (1x1 each, against a wall) (pairs w/ motel, gas station kiosk)
+- [TODO] Motel / diner roadside sign on a pole (neon, broken letters, 2x3) (pairs w/ motel, diner)
+- [TODO] Newspaper vending box (1x1, few colors) (pairs w/ newsstand, diner, storefronts)
+- [x] AC condenser unit, ground-level (1x1, rusty) (street-props: ac-condenser-rusty-variation-1/-2, gids 7469-7470; CONFIG.props family ac-condenser, TOWN/DESERT building side + south walls, 1-2 per chunk) (TODO: no building kinds, so not targeted at homes/storefronts/clinic specifically)
+- [TODO] Clothesline w/ hanging rags (2x1 / 1x2) (pairs w/ mobile home, homes)
+- [TODO] Propane tank (1x2 horizontal, white/rusty) (pairs w/ mobile home, log cabin, barn)
+- [TODO] Satellite dish, ground-pole '90s (1x1) (pairs w/ mobile home, homes)
+- [TODO] Basketball hoop on a pole (1x2) (pairs w/ detached garage driveway)
+- [TODO] Police cruiser (sedan variant, both facings; + burnt) (pairs w/ police station)
+- [TODO] Fire truck wreck (both facings) (pairs w/ fire station bay doors)
+- [TODO] Ambulance wreck (both facings) (pairs w/ medical clinic)
 
 **Industrial / Junkyard**
 - [x] Oil drum: rusty, toxic-green leaking (single tile, + cluster of 3) (industrial-props 7116 oil-drum-rusty 1x1, 7133-7134/7149-7150 oil-drum-rusty-cluster-3-variation-1 2x2; CONFIG.props families oil-drum-industrial (compound wall / building side / KIN of containers), oil-drum-cluster-industrial (KIN of drums/containers, <=1 per chunk), oil-drum-swamp (KIN of swamp tires/carts, else open); 12 total) (TODO: toxic-green leaking variant)
 - [x] Wooden pallet (flat + stacked) (industrial-props: pallet-flat-variation-1..2 7132/7135 walk-through on ground-decor, pallet-stack-variation-1..2 7136/7137; families pallet-stack-industrial / pallet-flat-industrial, industrial chunks, wall + KIN of containers/drums)
 - [x] Scrap metal pile (junk: scrap-pile-variation-1..3, gids 7717-7738; families scrap-pile-industrial (KIN of tires/drums, compounds, industrial rooms) + scrap-pile-swamp) (TODO: no junkyard room / boss arena exists yet — place around it once it does)
 - [TODO] Crushed car stack
-- [TODO] Chain-link fence w/ gate gap
+- [x] Chain-link fence w/ gate gap
+- [x] Electrical transformer box + caged substation fence w/ "HIGH VOLTAGE" sign (industrial-props: transformer-box-olive 7138 / transformer-box-rusted 7140 2x2, substation-caged 7151 3x3; CONFIG.props families transformer-box-industrial + substation-industrial, industrial rooms, <=1 each per chunk) (TODO: pair with pump house / substation building once it exists; sign is iconography only, no legible text)
+  - [x] Pad-mount transformer box, standalone (olive + rusted grey)
+  - [x] Caged substation: transformer inside a chain-link cage, "HIGH VOLTAGE" warning sign on the south fence
+- [TODO] Above-ground pipe run (straight, corner, valve wheel; rusty, green sludge drip variant — the sludge pipeline to the boss lair) (pairs w/ pump house)
+- [TODO] Engine block on the ground + jerry can (1x1 each) (pairs w/ auto repair shop, motor pool garage)
+- [TODO] Car on a jack / up on blocks, no wheels (both facings) (pairs w/ auto repair shop open bay)
 
 **Military Base**
 - [x] Sandbag wall (straight, corner, end cap) (military 10701-10710: sandbag-wall-horizontal, sandbag-wall-vertical, sandbag-wall-corner-ne/-nw/-se/-sw, sandbag-wall-end-west/-east/-north/-south; CONFIG.props family `sandbag-emplacement` — line/L/U runs facing a path via the `emplacement` block, one per chunk in The Dead Zone, Outskirts East, Factory Grounds) (TODO: military base placement once that room exists)
@@ -81,9 +110,33 @@ Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generato
 - [x] Tank (static wreck) (military 10717-10780: tank-wreck-horizontal / -burnt-horizontal 4x3, tank-wreck-vertical / -burnt-vertical 3x4; CONFIG.props family `tank-wreck` — 0-1 per chunk on open ground or beside a path, The Dead Zone, Outskirts East, Factory Grounds) (TODO: military base placement once that room exists)
 - [x] Guard tower (multi-tile) (military: guard-tower-wooden 3x5, gids 10765-10831; family `guard-tower`, KIN of sandbag-emplacement / compound, checkpoint chunks 002/006/010, very rare)
 - [x] Army tent (olive, multi-tile) (military: army-tent-horizontal 3x2, army-tent-vertical 2x3, army-tent-collapsed-horizontal 3x2, gids in 10744-10802; family `army-tent`, 0-1 per checkpoint chunk 002/006/010, KIN of sandbags else open ground) (TODO: military base placement once a base room exists)
-- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Ammo crate / supply crate stack (static decor; lootable one is a container) (military: ammo-crate-single, supply-crate-stack-small, supply-crate-stack-wide, supply-crate-stack-large; staging: tools/object-tile-generator/output/staging/ammo-crate.sheet.yaml)
+- [STATUS: SPRITE_CREATED, NEED TO IMPORT] Ammo crate / supply crate stack (static decor; lootable one is a container)
+  - [x] Lootable versions: ammo_crate_stack (crowbar chest) + supply_crate_stack (smash), 3 variations x 4 facings each, loot-containers atlas; `MILITARY_CONTAINERS` on the shelled chunks (Outskirts East, Factory Grounds, The Dead Zone) (military: ammo-crate-single, supply-crate-stack-small, supply-crate-stack-wide, supply-crate-stack-large; staging: tools/object-tile-generator/output/staging/ammo-crate.sheet.yaml)
 - [TODO] Searchlight
 - [STATUS: SPRITE_CREATED, NEED TO IMPORT] Warning sign: "RESTRICTED AREA" / radiation trefoil (military: warning-sign-restricted-variation-1, warning-sign-radiation-variation-1; staging: tools/object-tile-generator/output/staging/warning-sign.sheet.yaml)
+- [TODO] Boom gate / gate arm, red-white striped (horizontal 3x1 + vertical 1x3; raised + lowered + snapped) (pairs w/ guard shack)
+- [TODO] Flagpole w/ tattered US flag (1x3) (pairs w/ barracks, police station, fire station)
+- [TODO] Radio antenna mast / lattice stub (1x3, ≤3 tall) (pairs w/ radio shack)
+- [TODO] Blast-door warning stripes floor decal (yellow/black hazard, walk-through) (pairs w/ blast-door bunker, lab surface entrance)
+
+**Woods / Swamp (building-adjacent)**
+- [x] Firewood stack + chopping block w/ axe (woods-props: firewood-stack-horizontal 15101 2x1, chopping-block-axe 15103 1x1; CONFIG.props families firewood-forest (building side/south or open, forest rooms, 0-1/chunk) + chopping-block-forest (KIN of firewood)) (TODO: pair with log cabin / ranger station once they exist)
+- [x] Burn barrel / campfire ring, smoldering (junk 7716/7723-7725: burn-barrel-variation-1..2, campfire-ring-variation-1..2, 1x1; CONFIG.props families `burn-barrel-industrial` / `-town` / `-swamp` (0-1 per chunk, KIN of scrap piles / oil drums / trash bags, else building side / compound / open) and `campfire-ring-wild` (0-1 per chunk, open dirt/grass or by a trail, Outskirts, Pinewood Trail, Southern Fields)) (TODO: animated `smolder` flicker on top; pair with survivor scrap shanty once it exists)
+- [TODO] Tarp lean-to / clothesline of rags (2x2) (pairs w/ survivor scrap shanty)
+- [TODO] Wooden dock / pier planks (straight + end, N/S + E/W, broken-plank variant) (pairs w/ boathouse)
+- [x] Rowboat (beached, half-sunk, flipped) (woods-props: rowboat-beached-horizontal 15104 / rowboat-flipped-horizontal 15108 4x2, rowboat-half-sunk-horizontal 15112 3x2 on water; families rowboat-shore + rowboat-sunk via PropAnchor.WATER_EDGE, forest + swamp rooms) (TODO: pair with boathouse / dock once they exist; vertical facings)
+
+**Farm**
+- [TODO] Hay bales (round + square, single + stack) (pairs w/ barn)
+- [TODO] Water trough (2x1, rusty) (pairs w/ barn)
+- [TODO] Rusted tractor wreck (both facings) (pairs w/ barn)
+- [TODO] Scarecrow (1x2) (pairs w/ greenhouse, farm plots)
+- [TODO] Crop rows, dead + growing (ground overlay; ties to the "build farms" idea) (pairs w/ greenhouse, barn)
+
+**Cemetery / Church**
+- [TODO] Gravestones (3-4 shapes: rounded, cross, broken, tipped) (pairs w/ church, mausoleum)
+- [TODO] Wrought-iron fence + gate (straight, corner, broken) (pairs w/ cemetery around church, mausoleum)
+- [TODO] Open grave / dirt mound (2x1) (pairs w/ cemetery)
 
 **Underground Lab / Infection**
 - [TODO] Tentacle growth bursting from ground (small/medium/large; static, maybe idle wobble)
@@ -94,21 +147,29 @@ Static World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generato
 
 **Indoor furniture** (houses, stores, hospital, bunkers)
 - [TODO] Store shelves (stocked / empty / knocked over)
-- [TODO] Bed, sleeping bag, bunk bed (ties into sleep idea)
+  - [TODO] Shop storage / stockroom shelving (back-room metal racks of boxed stock; a lootable variant would be a container type)
+- [TODO] Bed, sleeping bag, bunk bed (ties into sleep idea) (sleeping bag done: bunker-props sheet `sleeping-bag-vertical`, 15401; bed + bunk bed still TODO)
 - [TODO] Desk, chair, table (+ overturned)
 - [TODO] Couch, CRT TV (+ TV wall for the cut-scene reference)
 - [TODO] Kitchen counter, fridge, stove
 - [TODO] Filing cabinet, metal locker
+  - [TODO] Tall cabinets as lootable containers: 1x2-cell objects standing against a wall, art fills about the lower 1.5 cells (not a full cube); need north-wall placement indoors, which `containers.mjs` currently forbids outside (no container against a building's north wall)
 - [TODO] Bookshelf
-- [TODO] Wall calendar ("Day 20" intro), posters/research diagrams, blood symbols on wall (plot clues)
+  - [TODO] Indoor bookshelves / cabinets against a wall, ~1.5 cells tall: 1x2-cell object, art in the lower ~1.5 cells; needs indoor north-wall placement (see tall cabinets above)
+- [TODO] Wall calendar ("Day 20" intro), posters/research diagrams, blood symbols on wall (plot clues) (calendar, blood symbol, wall map, generic poster done as wall decor in tools/interior-wall-generator — north runs, partitions, mass faces; pinned by map gen's lore pins: the bunker's calendar, Residential South's blood mark. Research diagrams / zombie-design posters still TODO)
 - [TODO] Hospital bed, gurney, IV stand
 - [TODO] Lab table w/ beakers, computer terminal (CRT), server rack
-- [TODO] Cardboard box pile
+- [x] Cardboard box pile (lootable, smash: cardboard_box_pile, 4 facings, loot-containers atlas; building side/south walls + interiors; sfx cardboard-break)
 - [TODO] Corpse / skeleton remains (2-3 poses — gothic tone, no gameplay)
 
 Interactable World Object: - /home/ec2-user/workplace/z-day/tools/object-tile-generator
 - [TODO] Ladder down hole ground tile
-- [TODO] Ladder up wall tile
+- [x] Ladder up wall tile (interactable/bunker-hatch atlas: bunker-ladder-up; `bunker_ladder` InteractableType — walked into, the bunker room's exit at the end of its door slot) (TODO: other rooms' ladders, e.g. sewer shafts, once those rooms exist)
 - [TODO] Sewer hole ground tile
-- [TODO] Bunker hatch (player's starting bunker exit)
+- [x] Bunker hatch (player's starting bunker exit) (interactable/bunker-hatch atlas: bunker-hatch-closed / -open, models/bunker-hatch/ in tools/object-tile-generator; `bunker_hatch` InteractableType — opened by hand, walked over, the open shaft is the way down; placed by map gen's `CONFIG.bunkers` / `placeBunker`) (the way back out is the `bunker_ladder`, see Ladder up wall tile)
 - [TODO] Generator (broken → repaired, for repair idea)
+- [x] Loot container art (replace the grayscale placeholders; atlas `loot-containers`, models/loot-containers/; in-reach highlight is now a runtime outline, no baked frames)
+  - [x] wooden crate, metal crate, metal box: closed / open, 4 facings (south north east west) (TODO: open-north on metal crate / metal box reads almost closed)
+  - [x] wooden barrel, metal barrel: closed / open, 1 facing (round)
+  - [x] per-facing `sprites` override from each placement's `normal` (containers.mjs `FACED_FRAMES`)
+- [x] Toolbox (new lootable container type: small red-rust steel toolbox, garages / workshops / pickup beds; tools and crafting loot) (toolbox, chest opened by hand, 4 facings; compounds, building sides, interiors; sfx toolbox-open/close) (TODO: pickup beds once vehicles exist)

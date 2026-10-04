@@ -29,6 +29,7 @@ import math
 import os
 import random
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -41,6 +42,7 @@ ROOT = HERE.parent.parent
 STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
 OUTPUT = HERE / 'output'
 GRASS_SHEET = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'ground' / '16x16-grass.png'
+ground_sheet = lambda name: GRASS_SHEET.with_name(f'16x16-{name}.png')
 
 T = 16
 SHEET_NAME = 'ledges'
@@ -57,7 +59,7 @@ SHAPES = int(os.environ.get('LEDGE_SHAPES', 1500))   # random plateaus the edge 
 LEVEL_MAPS = int(os.environ.get('LEDGE_LEVEL_MAPS', 1200))   # and random level maps (stacked plateaus, holes)
 CLIFF_MAPS = int(os.environ.get('LEDGE_CLIFF_MAPS', 1200))   # and random level maps with cliffs
 # Cliff pieces have a block of their own after the materials' (cliffs outnumber what is left of a
-# material's block): material m's cliffs are block len(MATERIALS) + m, slotted by their own lock.
+# material's block): a sheet's material m's cliffs are block len(its materials) + m, slotted by their own lock.
 CLIFF_LOCK = HERE / 'cliff-pieces.lock.json'
 CLIFF_BASE = 32       # cliff pieces start at this index in their block; below it is kept for hand-drawn ones
 
@@ -68,11 +70,18 @@ OUTLINE = (31, 28, 24)  # the objects palette's warm worn-black
 #   top:   the plateau surface's colours. `base` MUST equal the ground sheet's centre colour, because
 #          the face's top rows are opaque and continue the top that the ground layer draws.
 #   earth: the cliff's soil (rim sliver and face body).   stone: face stones and the stair treads.
+#   sheet / firstgid: a material past the `ledges` sheet's full range is a sheet of its own (same
+#          layout: its edge block, then its cliff block), at a free firstgid.
+#   ground: the ground sheet its top continues, for the previews.
+#   edge:  how the top's edge is drawn (`heightfield.EDGE`): 'fray' (default), grass clumps, or one of
+#          `heightfield.EDGES` (e.g. 'rough', a crumbling lip with loose stones past it, for a ground
+#          with no grass).   accent: the edge's extras (puddles, icicles, embers, vines), dark -> light.
 # ─────────────────────────────────────────────────────────────────────────────
 MATERIALS = [
     {
         'name': 'grass-dirt',
         'description': 'Grass plateau over a dirt-and-stone cliff, with stone stairs.',
+        'ground': 'grass',
         'top': {'base': (68, 94, 78), 'light': (86, 114, 93), 'dark': (60, 83, 69)},
         # The dirt ground sheet's own colours (its centre is `base`), for a stair leading up to dirt.
         'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
@@ -80,6 +89,160 @@ MATERIALS = [
         'stone': [(50, 49, 46), (68, 67, 62), (88, 86, 79), (108, 105, 96)],
         'minimap': '#4a4636',
         # A log stair's logs: bark dark -> light, and the sawn ends (the object sheets' conifer_bark, cut_wood).
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'forest-floor',
+        'description': 'Forest-floor plateau over a dirt-and-stone cliff: the grass-dirt pieces with a forest-floor top.',
+        'sheet': 'ledges-forest-floor',
+        'firstgid': 16001,
+        'ground': 'forest-floor',
+        # The forest-floor ground sheet's colours (sunken.py's forest-floor shore).
+        'top': {'base': (74, 69, 48), 'light': (86, 80, 57), 'dark': (64, 60, 41)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(46, 38, 30), (63, 52, 40), (80, 67, 51), (97, 82, 62), (116, 99, 75)],
+        'stone': [(50, 49, 46), (68, 67, 62), (88, 86, 79), (108, 105, 96)],
+        'minimap': '#4a4636',
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'sand',
+        'description': 'Sand plateau over a sandstone cliff, a crumbling edge, with sandstone stairs.',
+        'sheet': 'ledges-sand',
+        'firstgid': 19001,
+        'ground': 'sand',
+        'edge': 'rough',
+        # sunken.py's sand shore.
+        'top': {'base': (168, 148, 106), 'light': (186, 167, 124), 'dark': (152, 133, 94)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(88, 64, 44), (116, 86, 58), (142, 108, 72), (166, 130, 88), (188, 152, 106)],
+        'stone': [(110, 92, 66), (140, 120, 88), (170, 150, 112), (196, 178, 140)],
+        'minimap': '#74563a',
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'gravel',
+        'description': 'Gravel plateau over a grey rock cliff, a broken edge of pebbles, with stone stairs.',
+        'sheet': 'ledges-gravel',
+        'firstgid': 22001,
+        'ground': 'gravel',
+        'edge': 'rough',
+        'top': {'base': (126, 123, 121), 'light': (139, 135, 133), 'dark': (113, 111, 109)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(44, 45, 49), (62, 63, 67), (82, 82, 85), (102, 101, 103), (120, 119, 120)],
+        'stone': [(88, 87, 86), (114, 112, 110), (146, 144, 140), (176, 174, 170)],
+        'minimap': '#3e3f43',
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'dirt',
+        'description': 'Dirt plateau over a dark earth cliff, a rough edge of clods and stones, with stone stairs.',
+        'sheet': 'ledges-dirt',
+        'firstgid': 25001,
+        'ground': 'dirt',
+        'edge': 'rough',
+        'top': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(34, 27, 22), (48, 39, 31), (63, 51, 40), (80, 66, 51), (98, 82, 63)],
+        'stone': [(50, 49, 46), (68, 67, 62), (88, 86, 79), (108, 105, 96)],
+        'minimap': '#30271f',
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'dead-grass',
+        'description': 'Dead-grass plateau over a dirt-and-stone cliff: the grass-dirt pieces with a dead-grass top.',
+        'sheet': 'ledges-dead-grass',
+        'firstgid': 28001,
+        'ground': 'dead-grass',
+        'top': {'base': (85, 78, 56), 'light': (95, 87, 63), 'dark': (75, 69, 49)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(46, 38, 30), (63, 52, 40), (80, 67, 51), (97, 82, 62), (116, 99, 75)],
+        'stone': [(50, 49, 46), (68, 67, 62), (88, 86, 79), (108, 105, 96)],
+        'minimap': '#4a4636',
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'rock',
+        'description': 'Rock plateau over a granite cliff, a hard angular lip, with stone stairs.',
+        'sheet': 'ledges-rock',
+        'firstgid': 31001,
+        'ground': 'rock',
+        'edge': 'angular',
+        'top': {'base': (102, 103, 106), 'light': (118, 119, 122), 'dark': (88, 89, 92)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(38, 39, 43), (54, 55, 60), (72, 73, 78), (92, 93, 98), (114, 115, 120)],
+        'stone': [(72, 72, 74), (96, 96, 98), (124, 124, 126), (152, 152, 154)],
+        'minimap': '#36373c',
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'mud',
+        'description': 'Mud plateau over a wet earth bank, a slumped lip and puddles at its foot, with dirt and log stairs.',
+        'sheet': 'ledges-mud',
+        'firstgid': 34001,
+        'ground': 'bog',
+        'edge': 'slumped',
+        'top': {'base': (59, 56, 40), 'light': (70, 66, 48), 'dark': (50, 47, 34)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(26, 22, 17), (38, 32, 24), (52, 44, 33), (68, 58, 43), (96, 86, 66)],
+        'stone': [(46, 46, 42), (62, 62, 56), (80, 80, 72), (98, 97, 88)],
+        'accent': [(38, 44, 46), (84, 98, 102)],
+        'minimap': '#28221a',
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'snow',
+        'description': 'Snow plateau over a frosted slate cliff, a rounded cornice with icicles, with stone stairs.',
+        'sheet': 'ledges-snow',
+        'firstgid': 37001,
+        'ground': 'snow',
+        'edge': 'drift',
+        'top': {'base': (201, 208, 214), 'light': (226, 232, 238), 'dark': (178, 187, 196)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(40, 44, 52), (58, 63, 72), (80, 86, 96), (104, 110, 122), (132, 140, 152)],
+        'stone': [(84, 90, 100), (112, 118, 128), (146, 152, 162), (184, 190, 198)],
+        'accent': [(150, 178, 200), (222, 238, 248)],
+        'minimap': '#3a3f48',
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'ash',
+        'description': 'Ash plateau over a charred cliff, a cinder lip with embers, with stone stairs.',
+        'sheet': 'ledges-ash',
+        'firstgid': 40001,
+        'ground': 'ash',
+        'edge': 'cinder',
+        'top': {'base': (74, 70, 68), 'light': (86, 82, 79), 'dark': (62, 58, 56)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(26, 24, 24), (38, 35, 34), (52, 48, 46), (68, 63, 60), (86, 80, 76)],
+        'stone': [(56, 54, 53), (76, 73, 71), (98, 95, 92), (122, 118, 114)],
+        'accent': [(150, 68, 30), (222, 128, 52)],
+        'minimap': '#262222',
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
+    },
+    {
+        'name': 'grass-overgrown',
+        'description': 'Grass plateau over a dirt-and-stone cliff whose south faces are overgrown: vines hang down the rock.',
+        'sheet': 'ledges-grass-overgrown',
+        'firstgid': 43001,
+        'ground': 'grass',
+        'edge': 'overgrown',
+        'top': {'base': (68, 94, 78), 'light': (86, 114, 93), 'dark': (60, 83, 69)},
+        'path': {'base': (69, 59, 46), 'light': (76, 65, 51), 'dark': (58, 50, 39)},
+        'earth': [(46, 38, 30), (63, 52, 40), (80, 67, 51), (97, 82, 62), (116, 99, 75)],
+        'stone': [(50, 49, 46), (68, 67, 62), (88, 86, 79), (108, 105, 96)],
+        'accent': [(54, 88, 56), (96, 134, 78)],
+        'minimap': '#4a4636',
         'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
         'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
     },
@@ -260,15 +423,21 @@ def rough_steps(g, style, along, first, count, seed):
 # How far the top's edge hangs down over a dirt south stair's first step, per column (px past row
 # 2). Periodic in 16, so stairs of any width tile; 1 at both ends, to meet the face's overhang line.
 STAIR_FRAY = [1, 2, 1, 3, 2, 1, 2, 3, 3, 1, 2, 1, 2, 3, 2, 1]
+# Another edge style's (`heightfield.EDGES`): a crumbling lip, or a smooth sagging one.
+STAIR_FRAYS = {
+    'fray': STAIR_FRAY, 'overgrown': STAIR_FRAY, 'drift': STAIR_FRAY,
+    'rough': [1, 1, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 1], 'cinder': [1, 1, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 1],
+    'angular': [1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 1], 'slumped': [1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 1],
+}
 
 
-def fray(g, top):
+def fray(g, top, edge='fray'):
     """
     Hang the top's edge over a dirt stair: `top` 't' (grass) or 'p' (the dirt ground). Its tips catch
     the light, and a line of shadow lies under them on the step.
     """
     for u in range(T):
-        h = STAIR_FRAY[u]
+        h = STAIR_FRAYS[edge][u]
         for v in range(3, 3 + h):
             g[v][u] = f'{top}1' if v < 2 + h else f'{top}2'
         g[3 + h][u] = 'e0'
@@ -302,7 +471,7 @@ def trail_edge(g, col):
                 g[v][c(i)] = 't2' if v == 2 else 't1'
 
 
-def stair_s(col, style='stone', top='t', trail=True):
+def stair_s(col, style='stone', top='t', trail=True, edge='fray'):
     g = blank()
     for v in range(4):
         for u in range(T):
@@ -330,7 +499,7 @@ def stair_s(col, style='stone', top='t', trail=True):
             g[3][c(1)] = g[3][c(2)] = 's3'
         log_ends(g, c, style, 4, 3)
     if STAIR_STYLES[style]['rough']:
-        fray(g, top)
+        fray(g, top, edge)
     if top == 'p' and trail and col in ('w', 'e'):
         trail_edge(g, col)
     return g
@@ -445,23 +614,23 @@ def end_inset(i):
     return 0
 
 
-def draw(name):
+def draw(name, edge='fray'):
     part = name.split('-')[2 if name.startswith('stair-') else 3]
     style = 'dirt' if name.startswith('dirt-') else 'log' if name.startswith('log-') else 'stone'
     if name.endswith('-cont'):
         return stair_s_cont(part, style)
     if name.endswith('-to-floor'):
-        return stair_s(part, style, top='p', trail=False)
+        return stair_s(part, style, top='p', trail=False, edge=edge)
     if name.startswith('stair-s-'):
         return stair_s(name.split('-')[-1])
     if name.startswith('dirt-stair-s-') and name.endswith('-to-dirt'):
-        return stair_s(name.split('-')[3], 'dirt', top='p')
+        return stair_s(name.split('-')[3], 'dirt', top='p', edge=edge)
     if name.startswith('dirt-stair-s-'):
-        return stair_s(name.split('-')[-1], 'dirt')
+        return stair_s(name.split('-')[-1], 'dirt', edge=edge)
     if name.startswith('dirt-stair-'):
         return stair_side(name[11], name.split('-')[-1], 'dirt')
     if name.startswith('log-stair-s-'):
-        return stair_s(name.split('-')[-1], 'log')
+        return stair_s(name.split('-')[-1], 'log', edge=edge)
     if name.startswith('log-stair-'):
         return stair_side(name[10], name.split('-')[-1], 'log')
     if name.startswith('stair-e-') or name.startswith('stair-w-'):
@@ -478,7 +647,7 @@ def colour(material, key):
     if key == 'sh':
         return SHADOW[:3]
     ramp = {'t': None, 'p': None, 'e': material['earth'], 's': material['stone'], 'w': material.get('wood'),
-            'g': material.get('grain')}[key[0]]
+            'g': material.get('grain'), 'a': material.get('accent')}[key[0]]
     if key[0] in 'tp':
         top = material['top' if key[0] == 't' else 'path']
         return [top['dark'], top['base'], top['light']][int(key[1])]
@@ -635,6 +804,29 @@ def slot_cliffs(cliff_pieces, write_lock, empty=frozenset()):
     return [(n, sorted(k), c) for n, k, c in slots]
 
 
+def restyle(edges, cliff_edges, drawn):
+    """
+    The slots of `slot_edges` / `slot_cliffs` with the pixels another edge style draws (`drawn`, that
+    style's `enumerate_all`): the same names, keys and colliders, so a material swaps in piece for
+    piece; a slot that style draws as nothing is blank. Fails if the style splits a slot.
+    """
+    pieces, empty, level_pieces, level_empty, cliff_pieces, cliff_empty = drawn
+
+    def pixels(name, keys, table, none):
+        got = set()
+        for k in keys:
+            t, e = (table, none) if isinstance(k, int) or table is cliff_pieces else (level_pieces, level_empty)
+            assert k in t or k in e, f'key {k} of slot {name} drawn in one edge style only'
+            got.add(t[k][0] if k in t else RETIRED[0])
+        if len(got) > 1:
+            raise SystemExit(f'slot {name} draws two ways in another edge style: its key is not enough')
+        return got.pop() if got else RETIRED[0]
+
+    out = [(n, k, lk, c if c is RETIRED else (pixels(n, k + lk, pieces, empty), c[1])) for n, k, lk, c in edges]
+    cliffs = [(n, k, c if c is RETIRED else (pixels(n, k, cliff_pieces, cliff_empty), c[1])) for n, k, c in cliff_edges]
+    return out, cliffs
+
+
 EDGE_DESCRIPTIONS = {
     'lip-n': 'Plateau top, north edge: the thin lip behind the brow. Solid to its foot.',
     'lip-w': 'Plateau top, west wall: a column of rock. Solid across the rock.',
@@ -654,23 +846,69 @@ def solid_json(boxes):
     return out[0] if len(out) == 1 else out
 
 
-def build_sheet(edges, empty, level_empty, cliff_edges, cliff_empty):
-    rows = math.ceil(2 * len(MATERIALS) * BLOCK / COLUMNS)
+def sheets_of_materials():
+    """Sheet name -> (firstgid, its materials in order): `ledges` and any material's own sheet."""
+    out = {}
+    for material in MATERIALS:
+        name = material.get('sheet', SHEET_NAME)
+        out.setdefault(name, (material.get('firstgid', FIRSTGID), []))[1].append(material)
+    return out
+
+
+def build_sheet(styled, empty, level_empty, cliff_empty):
+    """`styled`: edge style -> (edge slots, cliff slots), the same slots drawn in that style (`restyle`)."""
+    entries, cliff_entries = {}, {}
+    for edge, (edges, cliff_edges) in styled.items():
+        entries[edge] = [(i, name, draw(name, edge), [], None, None) for i, name in enumerate(PIECES)]
+        entries[edge] += [(AUTO_BASE + j, name, as_grid(pixels), [list(b) for b in boxes], keys, lkeys)
+                          for j, (name, keys, lkeys, (pixels, boxes)) in enumerate(edges)]
+        assert AUTO_BASE + len(edges) <= BLOCK, f'{len(edges)} edge pieces overflow the {BLOCK}-tile block'
+        cliff_entries[edge] = [(CLIFF_BASE + j, name, as_grid(pixels), [list(b) for b in boxes], ckeys)
+                               for j, (name, ckeys, (pixels, boxes)) in enumerate(cliff_edges)]
+        assert CLIFF_BASE + len(cliff_edges) <= BLOCK, f'{len(cliff_edges)} cliff pieces overflow the {BLOCK}-tile block'
+    sheets = []
+    images_by_material = {}
+    key_tiles = {}
+    sheet_of = {}
+    for sheet_name, (firstgid, materials) in sheets_of_materials().items():
+        sheet, data = build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, key_tiles, images_by_material)
+        sheets.append((sheet_name, sheet, data))
+        sheet_of.update({material['name']: sheet_name for material in materials})
+    keydata = {
+        'description': (
+            "How the map generator finds the `ledges` sheet's EDGE pieces. Per material, per edge piece: `keys` — "
+            'the 25-bit mask of the 5x5 cells round a cell (bit i = cell (x - 2 + i % 5, y - 2 + i // 5) is '
+            "plateau top) — and `levelKeys`, for multi-level ground: the same window as 25 letters, each cell's "
+            "level counted from the window's lowest, upper case for grass, lower case for a hole's dirt floor. "
+            "`cliffKeys`, for cells near a vertical cliff: a window `cliffWindow` cells wide, from `cliffWindow.up` rows "
+            "above to `cliffWindow.down` below, as level letters, ':', then per cell '.' (no cliff), 'c' (a cliff) or 'b' "
+            "(a cliff whose face has the bump at its foot). "
+            "Place the piece whose keys hold the cell's key; `emptyKeys` / `emptyLevelKeys` / `emptyCliffKeys` are cells "
+            'that draw nothing; any other key is a shape the sheet cannot draw. A material past the `ledges` sheet '
+            "is in a sheet of its own, the same layout (`sheets`: material -> sheet). Generated with the sheet; never edit."
+        ),
+        'sheet': SHEET_NAME,
+        'sheets': sheet_of,
+        'keyWindow': 2 * outline.KEY_R + 1,
+        'emptyKeys': sorted(empty),
+        'emptyLevelKeys': sorted(level_empty),
+        'cliffWindow': {'width': 2 * outline.KEY_R + 1, 'up': outline.CLIFF_UP, 'down': outline.KEY_R},
+        'emptyCliffKeys': sorted(cliff_empty),
+        'materials': key_tiles,
+    }
+    return sheets, keydata, images_by_material
+
+
+def build_one_sheet(sheet_name, firstgid, materials, entries, cliff_entries, key_tiles, images_by_material):
+    rows = math.ceil(2 * len(materials) * BLOCK / COLUMNS)
+    assert rows * COLUMNS <= MAX_TILES
     sheet = Image.new('RGBA', (COLUMNS * T, rows * T), (0, 0, 0, 0))
     objects = {}
-    images_by_material = []
-    key_tiles = {}
-    entries = [(i, name, draw(name), [], None, None) for i, name in enumerate(PIECES)]
-    entries += [(AUTO_BASE + j, name, as_grid(pixels), [list(b) for b in boxes], keys, lkeys)
-                for j, (name, keys, lkeys, (pixels, boxes)) in enumerate(edges)]
-    assert AUTO_BASE + len(edges) <= BLOCK, f'{len(edges)} edge pieces overflow the {BLOCK}-tile block'
-    cliff_entries = [(CLIFF_BASE + j, name, as_grid(pixels), [list(b) for b in boxes], ckeys)
-                     for j, (name, ckeys, (pixels, boxes)) in enumerate(cliff_edges)]
-    assert CLIFF_BASE + len(cliff_edges) <= BLOCK, f'{len(cliff_edges)} cliff pieces overflow the {BLOCK}-tile block'
-    for m, material in enumerate(MATERIALS):
+    for m, material in enumerate(materials):
         tiles = {}
         images = {}
-        for i, name, grid, boxes, keys, lkeys in entries:
+        edge = material.get('edge', 'fray')
+        for i, name, grid, boxes, keys, lkeys in entries[edge]:
             index = m * BLOCK + i
             col, row = index % COLUMNS, index // COLUMNS
             im = render(material, grid)
@@ -678,7 +916,7 @@ def build_sheet(edges, empty, level_empty, cliff_edges, cliff_empty):
             sheet.paste(im, (col * T, row * T))
             tile = {
                 'name': name,
-                'gid': FIRSTGID + index,
+                'gid': firstgid + index,
                 'position': {'x': col * T, 'y': row * T},
                 'size': {'x': T, 'y': T},
                 'solid': solid_json(boxes),
@@ -689,10 +927,10 @@ def build_sheet(edges, empty, level_empty, cliff_edges, cliff_empty):
             if described:
                 tile['description'] = described
             if keys is not None:
-                key_tiles.setdefault(material['name'], []).append({'name': name, 'gid': FIRSTGID + index, 'keys': keys, 'levelKeys': lkeys})
+                key_tiles.setdefault(material['name'], []).append({'name': name, 'gid': firstgid + index, 'keys': keys, 'levelKeys': lkeys})
             if boxes:
                 tile['minimapColor'] = material['minimap']
-            tiles[f'{SHEET_NAME}-{col}-{row}'] = tile
+            tiles[f'{sheet_name}-{col}-{row}'] = tile
         objects[material['name']] = {
             'description': material['description'],
             'position': {'x': 0, 'y': m * BLOCK // COLUMNS},
@@ -701,31 +939,31 @@ def build_sheet(edges, empty, level_empty, cliff_edges, cliff_empty):
         }
         # The material's cliff pieces, in their own block.
         tiles = {}
-        for i, name, grid, boxes, ckeys in cliff_entries:
-            index = (len(MATERIALS) + m) * BLOCK + i
+        for i, name, grid, boxes, ckeys in cliff_entries[edge]:
+            index = (len(materials) + m) * BLOCK + i
             col, row = index % COLUMNS, index // COLUMNS
             im = render(material, grid)
             images[name] = im
             sheet.paste(im, (col * T, row * T))
-            tiles[f'{SHEET_NAME}-{col}-{row}'] = {
+            tiles[f'{sheet_name}-{col}-{row}'] = {
                 'name': name,
-                'gid': FIRSTGID + index,
+                'gid': firstgid + index,
                 'position': {'x': col * T, 'y': row * T},
                 'size': {'x': T, 'y': T},
                 'solid': solid_json(boxes),
                 **({'minimapColor': material['minimap']} if boxes else {}),
             }
-            key_tiles.setdefault(material['name'], []).append({'name': name, 'gid': FIRSTGID + index, 'keys': [], 'levelKeys': [],
+            key_tiles.setdefault(material['name'], []).append({'name': name, 'gid': firstgid + index, 'keys': [], 'levelKeys': [],
                                                                'cliffKeys': ckeys})
         objects[f"{material['name']}-cliffs"] = {
             'description': f"{material['description']} Its vertical cliffs: sheer walls one to three rows tall, found by key like the other edge pieces.",
-            'position': {'x': 0, 'y': (len(MATERIALS) + m) * BLOCK // COLUMNS},
+            'position': {'x': 0, 'y': (len(materials) + m) * BLOCK // COLUMNS},
             'size': {'x': COLUMNS, 'y': BLOCK // COLUMNS},
             'tiles': tiles,
         }
-        images_by_material.append(images)
+        images_by_material[material['name']] = images
     data = {
-        'name': SHEET_NAME,
+        'name': sheet_name,
         'description': (
             'Ledges and stairs: the height illusion — plateaus one to three levels high, vertical cliffs, and holes. '
             f'One object per edge material, each a block of {BLOCK} tiles in the same order, then one per material for '
@@ -737,35 +975,14 @@ def build_sheet(edges, empty, level_empty, cliff_edges, cliff_empty):
             'tools/ledge-tile-generator (`python3 generate-ledge-tiles.py --ship`) — edit its palettes and model '
             'and rebuild, never this PNG.'
         ),
-        'image': f'/sprites/tiles/objects/static/{T}x{T}-{SHEET_NAME}.png',
+        'image': f'/sprites/tiles/objects/static/{T}x{T}-{sheet_name}.png',
         'tileWidth': T,
         'tileHeight': T,
         'size': {'x': COLUMNS, 'y': rows},
-        'firstgid': FIRSTGID,
+        'firstgid': firstgid,
         'objects': objects,
     }
-    keydata = {
-        'description': (
-            "How the map generator finds the `ledges` sheet's EDGE pieces. Per material, per edge piece: `keys` — "
-            'the 25-bit mask of the 5x5 cells round a cell (bit i = cell (x - 2 + i % 5, y - 2 + i // 5) is '
-            "plateau top) — and `levelKeys`, for multi-level ground: the same window as 25 letters, each cell's "
-            "level counted from the window's lowest, upper case for grass, lower case for a hole's dirt floor. "
-            "`cliffKeys`, for cells near a vertical cliff: a window `cliffWindow` cells wide, from `cliffWindow.up` rows "
-            "above to `cliffWindow.down` below, as level letters, ':', then per cell '.' (no cliff), 'c' (a cliff) or 'b' "
-            "(a cliff whose face has the bump at its foot). "
-            "Place the piece whose keys hold the cell's key; `emptyKeys` / `emptyLevelKeys` / `emptyCliffKeys` are cells "
-            'that draw nothing; any other key is a shape the sheet cannot draw. Generated with the sheet; never edit.'
-        ),
-        'sheet': SHEET_NAME,
-        'keyWindow': 2 * outline.KEY_R + 1,
-        'emptyKeys': sorted(empty),
-        'emptyLevelKeys': sorted(level_empty),
-        'cliffWindow': {'width': 2 * outline.KEY_R + 1, 'up': outline.CLIFF_UP, 'down': outline.KEY_R},
-        'emptyCliffKeys': sorted(cliff_empty),
-        'materials': key_tiles,
-    }
-    assert rows * COLUMNS <= MAX_TILES
-    return sheet, data, keydata, images_by_material
+    return sheet, data
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -916,9 +1133,9 @@ def test_patch():
     return W, H, R, shapes, [(shapes[i], f, n, st) for i, f, n, st in stairs]
 
 
-def compose(images, W, H, R, stairs, by_key, empty):
+def compose(images, W, H, R, stairs, by_key, empty, ground=GRASS_SHEET):
     pieces = classify(R, stairs, by_key, empty)
-    grass = Image.open(GRASS_SHEET).convert('RGBA')
+    grass = Image.open(ground).convert('RGBA')
     centre = grass.crop((T, T, 2 * T, 2 * T))
     variants = [grass.crop((i * T, 3 * T, (i + 1) * T, 4 * T)) for i in range(4)]
     im = Image.new('RGBA', (W * T, H * T))
@@ -1002,9 +1219,9 @@ def log_scene():
     return W, H, levels, stairs
 
 
-def compose_levels(images, W, H, levels, stairs, by_level_key, level_empty):
+def compose_levels(images, W, H, levels, stairs, by_level_key, level_empty, ground=GRASS_SHEET):
     """The level scene from the sheet, by level key (the floor of a hole painted with the dirt ground)."""
-    grass = Image.open(GRASS_SHEET).convert('RGBA')
+    grass = Image.open(ground).convert('RGBA')
     dirt = Image.open(DIRT_SHEET).convert('RGBA')
     im = Image.new('RGBA', (W * T, H * T))
     for y in range(H):
@@ -1092,9 +1309,9 @@ def cliff_scene():
     return W, H, maps, stairs
 
 
-def compose_cliffs(images, W, H, maps, stairs, by_level_key, level_empty, by_cliff_key, cliff_empty):
+def compose_cliffs(images, W, H, maps, stairs, by_level_key, level_empty, by_cliff_key, cliff_empty, ground=GRASS_SHEET):
     """The cliff scene from the sheet, by cliff key near a cliff and level key elsewhere, then its stairs."""
-    grass = Image.open(GRASS_SHEET).convert('RGBA')
+    grass = Image.open(ground).convert('RGBA')
     im = Image.new('RGBA', (W * T, H * T))
     for y in range(H):
         for x in range(W):
@@ -1128,28 +1345,41 @@ def compose_cliffs(images, W, H, maps, stairs, by_level_key, level_empty, by_cli
     return im, out
 
 
+def enumerate_all(edge='fray'):
+    """Every edge piece, drawn with the top's edge in style `edge`: the random families and the test scenes."""
+    with heightfield.profile({'EDGE': edge}):
+        pieces, empty = outline.enumerate_pieces(heightfield.render, SHAPES)
+        for shape in test_patch()[3]:
+            if outline.problems(shape):
+                raise SystemExit(f'test shape is not drawable: {outline.problems(shape)[:3]}')
+            outline.add_shape(shape, heightfield.render, pieces, empty)
+        level_pieces, level_empty = outline.enumerate_levels(heightfield.render_levels, LEVEL_MAPS)
+        for scene in (level_scene()[2], log_scene()[2]):
+            if outline.level_problems(scene):
+                raise SystemExit(f'a level scene is not drawable: {outline.level_problems(scene)[:3]}')
+            outline.add_levels(scene, heightfield.render_levels, level_pieces, level_empty)
+        cliff_pieces, cliff_empty = outline.enumerate_cliffs(heightfield.render_levels, CLIFF_MAPS, level_pieces, level_empty)
+        for lv, cl in cliff_scene()[2]:
+            if outline.cliff_problems(lv, cl):
+                raise SystemExit(f'the cliff scene is not drawable: {outline.cliff_problems(lv, cl)[:3]}')
+            outline.add_cliffs(lv, cl, heightfield.render_levels, level_pieces, level_empty, cliff_pieces, cliff_empty)
+    return pieces, empty, level_pieces, level_empty, cliff_pieces, cliff_empty
+
+
 def main():
     W, H, R, shapes, stairs = test_patch()
-    pieces, empty = outline.enumerate_pieces(heightfield.render, SHAPES)
-    for shape in shapes:
-        if outline.problems(shape):
-            raise SystemExit(f'test shape is not drawable: {outline.problems(shape)[:3]}')
-        outline.add_shape(shape, heightfield.render, pieces, empty)
-    level_pieces, level_empty = outline.enumerate_levels(heightfield.render_levels, LEVEL_MAPS)
     LW, LH, scene, scene_stairs = level_scene()
-    if outline.level_problems(scene):
-        raise SystemExit(f'the level scene is not drawable: {outline.level_problems(scene)[:3]}')
-    outline.add_levels(scene, heightfield.render_levels, level_pieces, level_empty)
     GW, GH, log_levels, log_stairs = log_scene()
-    if outline.level_problems(log_levels):
-        raise SystemExit(f'the log scene is not drawable: {outline.level_problems(log_levels)[:3]}')
-    outline.add_levels(log_levels, heightfield.render_levels, level_pieces, level_empty)
-    cliff_pieces, cliff_empty = outline.enumerate_cliffs(heightfield.render_levels, CLIFF_MAPS, level_pieces, level_empty)
     CW, CH, cliff_maps, cliff_stairs = cliff_scene()
-    for lv, cl in cliff_maps:
-        if outline.cliff_problems(lv, cl):
-            raise SystemExit(f'the cliff scene is not drawable: {outline.cliff_problems(lv, cl)[:3]}')
-        outline.add_cliffs(lv, cl, heightfield.render_levels, level_pieces, level_empty, cliff_pieces, cliff_empty)
+    # One render of everything per edge style, side by side.
+    styles = sorted({material.get('edge', 'fray') for material in MATERIALS}, key=lambda e: e != 'fray')
+    with ProcessPoolExecutor(len(styles)) as pool:
+        drawn = dict(zip(styles, pool.map(enumerate_all, styles)))
+    pieces, empty, level_pieces, level_empty, cliff_pieces, cliff_empty = drawn['fray']
+    for edge in styles[1:]:
+        p_, _, lp_, _, cp_, _ = drawn[edge]
+        if (set(p_) & empty) | (set(lp_) & level_empty) | (set(cp_) & cliff_empty):
+            raise SystemExit(f'the {edge} edge draws in a cell the fray leaves empty')
     names_by_key = {k: n for n, k in plain_keys().items()}
     missing = [n for n, k in plain_keys().items() if k not in pieces]
     if missing:
@@ -1157,12 +1387,15 @@ def main():
     edges = slot_edges(pieces, level_pieces, names_by_key, write_lock='--ship' in sys.argv,
                         empty=empty | set(level_empty))
     cliff_edges = slot_cliffs(cliff_pieces, write_lock='--ship' in sys.argv, empty=cliff_empty)
-    sheet, data, keydata, images = build_sheet(edges, empty, level_empty, cliff_edges, cliff_empty)
+    styled = {edge: restyle(edges, cliff_edges, drawn[edge]) if edge != 'fray' else (edges, cliff_edges) for edge in styles}
+    sheets, keydata, by_material = build_sheet(styled, empty, level_empty, cliff_empty)
+    images = list(by_material.values())
     OUTPUT.mkdir(exist_ok=True)
     # Without --ship the sheet goes to output/ only, for looking at before it is wired into the game.
     dest = STATIC if '--ship' in sys.argv else OUTPUT
-    sheet.save(dest / f'{T}x{T}-{SHEET_NAME}.png')
-    (dest / f'{SHEET_NAME}.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
+    for sheet_name, sheet, data in sheets:
+        sheet.save(dest / f'{T}x{T}-{sheet_name}.png')
+        (dest / f'{sheet_name}.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
     # The keys only the map generator reads, beside this tool rather than in the bundled sheet.
     (HERE if '--ship' in sys.argv else OUTPUT).joinpath(KEYS_FILE).write_text(json.dumps(keydata, separators=(',', ':')) + '\n')
     by_key = {k: name for name, keys, _, _ in edges for k in keys}
@@ -1180,6 +1413,16 @@ def main():
     cpatch, cused = compose_cliffs(images[0], CW, CH, cliff_maps, cliff_stairs, by_level_key, level_empty, by_cliff_key, cliff_empty)
     cpatch.save(OUTPUT / 'cliffs-patch-1x.png')
     cpatch.resize((cpatch.width * 3, cpatch.height * 3), Image.NEAREST).save(OUTPUT / 'cliffs-patch-3x.png')
+    # Every material's patches, on its own ground.
+    (OUTPUT / 'materials').mkdir(exist_ok=True)
+    for material in MATERIALS:
+        ims, ground = by_material[material['name']], ground_sheet(material['ground'])
+        for stem, (mpatch, _) in [
+                ('patch', compose(ims, W, H, R, stairs, by_key, empty, ground)),
+                ('levels', compose_levels(ims, LW, LH, scene, scene_stairs, by_level_key, level_empty, ground)),
+                ('cliffs', compose_cliffs(ims, CW, CH, cliff_maps, cliff_stairs, by_level_key, level_empty, by_cliff_key,
+                                          cliff_empty, ground))]:
+            mpatch.resize((mpatch.width * 3, mpatch.height * 3), Image.NEAREST).save(OUTPUT / 'materials' / f"{material['name']}-{stem}-3x.png")
     used = {**used, **{f'l{c}': n for c, n in lused.items()}, **{f'c{c}': n for c, n in cused.items()},
             **{f'g{c}': n for c, n in gused.items()}}
     # Labelled sheet preview, 4x, with the colliders in red.
@@ -1202,11 +1445,11 @@ def main():
     first = (len(allp) - len(cliff_edges)) // COLUMNS * (T * s + pad + 10)
     prev.crop((0, first, prev.width, prev.height)).save(OUTPUT / 'cliffs-sheet-4x.png')
     unused = [n for n in PIECES if n not in set(used.values())]
-    print(f'wrote {dest}: {SHEET_NAME}: {len(PIECES)} stair + {len(edges)} edge pieces x {len(MATERIALS)} material(s) '
+    print(f'wrote {dest}: {", ".join(n for n, _, _ in sheets)}: {len(PIECES)} stair + {len(edges)} edge pieces x {len(MATERIALS)} material(s) '
           f'({len(pieces)} keys + {len(level_pieces)} level keys, {len(empty)} + {len(level_empty)} empty), '
           f'gids {FIRSTGID}-{FIRSTGID + AUTO_BASE + len(edges) - 1}; {len(cliff_edges)} cliff pieces '
-          f'({len(cliff_pieces)} cliff keys, {len(cliff_empty)} empty), gids {FIRSTGID + len(MATERIALS) * BLOCK + CLIFF_BASE}-'
-          f'{FIRSTGID + len(MATERIALS) * BLOCK + CLIFF_BASE + len(cliff_edges) - 1}')
+          f'({len(cliff_pieces)} cliff keys, {len(cliff_empty)} empty), gids {FIRSTGID + BLOCK + CLIFF_BASE}-'
+          f'{FIRSTGID + BLOCK + CLIFF_BASE + len(cliff_edges) - 1} (per sheet, from its firstgid)')
     print(f'test patch uses {len(set(used.values()))} pieces' + (f'; stairs NOT exercised: {unused}' if unused else ''))
     return 0
 

@@ -1,0 +1,36 @@
+# Picket fence end post at the east end of an east-west run (the fence continues west).
+# Shares the picket-fence-* origin (foot [8, 14]; ground y 0 = the east-west fence line, x 0 = the
+# north-south line) and the straights' picket pitch, so its arms run straight into
+# picket-fence-horizontal / -vertical. Colliders are invisible extra instances (one part below
+# ground) because a box always sits on its own instance's foot; see picket-fence-vertical.
+name: picket-fence-end-east
+description: "Picket fence end post: the east end of an east-west run (the fence continues west)."
+cells: [1, 1]
+render: {margin: 0, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: picket-fence-paint, bands: [-0.7, -0.3, 0.15]}
+  shade: {ramp: picket-fence-paint, bands: [0.0, 0.5, 0.95]}
+  rail: {ramp: picket-fence-paint, bands: [0.2, 0.6, 0.95]}
+  bare: {ramp: dead_wood}
+  splinter: {ramp: cut_wood, priority: 2}
+
+instances:
+  - foot: [8, 14]
+    box: null
+    shadow: {rx: 5, ry: 2, dx: -3, dy: 0.4}
+    groups:
+      rails: {k: 0.0}
+      pickets: {k: 0.0, join: 0.0}
+      post: {k: 0.0, join: 0.0}
+    parts:
+      - {name: post, group: post, mat: paint, box: {c: [0, 0.1, 0.36], half: [0.12, 0.11, 0.36]}, regions: [{where: "x > 0.05", mat: shade}, {where: "z < 0.08", mat: bare}]}
+      - {name: post-cap, group: post, mat: paint, box: {c: [0, 0.1, 0.72], half: [0.14, 0.13, 0.035]}, regions: [{where: "x > 0.07", mat: shade}]}
+      - {name: rail-h-low, group: rails, mat: rail, box: {c: [-0.375, 0.07, 0.2], half: [0.375, 0.03, 0.05]}}
+      - {name: rail-h-high, group: rails, mat: rail, box: {c: [-0.375, 0.07, 0.55], half: [0.375, 0.03, 0.05]}}
+      - {name: picket-west, group: pickets, mat: paint, box: {c: [-0.25, 0, 0.340], half: [0.12, 0.025, 0.340]}, regions: [{where: "z < 0.08", mat: bare}]}
+      - {name: picket-west-tip, group: pickets, mat: paint, rot: [45, 0, 0], squash: [1, 1, 1.5], box: {c: [-0.25, 0, 0.68], half: [0.085, 0.025, 0.085]}}
+  # collider only
+  - foot: [5, 14]
+    box: [10, 3]
+    parts: [{name: collider, mat: bare, ellipsoid: {c: [0, 0, -1], r: [0.01, 0.01, 0.01]}}]

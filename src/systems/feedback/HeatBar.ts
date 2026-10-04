@@ -5,7 +5,9 @@
  *
  * It is the enemy health bar's popup, for heat: it comes up once the gauge passes
  * `HEAT_BAR_SHOW_FRACTION` (or is locked out) and lingers `HEALTH_BAR_VISIBLE_DURATION` after, so
- * it eases off rather than blinking out. Hitting the cap blinks its rim ivory twice (`flashPeak`).
+ * it eases off rather than blinking out. Its fill runs green → orange → red as it climbs, and goes
+ * white-hot at the cap and through the lockout; hitting the cap blinks the fill white twice
+ * (`flashPeak`).
  *
  * **One instance per owner.** The two owners can't both be live — mounted, the held weapon is
  * holstered — and each hides its own bar whenever it isn't the one firing. The bar knows nothing
@@ -21,9 +23,11 @@ import { BAR_STYLES, type BarStyle, drawBar, placeBar } from './BarRenderer';
 const HEAT_BAR_WIDTH = 14;
 const HEAT_BAR_GAP = 1;
 const HEAT_BAR_SHOW_FRACTION = 0.6;
-/** Above this the fill turns from amber to the damage red — the next shots will lock the gun out. */
+/** Above this the fill turns from green to orange. */
+const HEAT_BAR_WARM_FRACTION = 0.7;
+/** Above this the fill turns from orange to red — the next shots will lock the gun out. */
 const HEAT_BAR_HOT_FRACTION = 0.9;
-/** Hitting the cap blinks the rim ivory twice: on/off phases of this many seconds, four of them. */
+/** Hitting the cap blinks the fill white twice: on/off phases of this many seconds, four of them. */
 const HEAT_BAR_PEAK_BLINK_PHASE = 0.09;
 const HEAT_BAR_PEAK_BLINKS = 2;
 
@@ -51,7 +55,7 @@ export class HeatBar {
     layer.addChild(this.bar);
   }
 
-  /** Starts the ivory double blink — call on the shot that hit the cap. */
+  /** Starts the white double blink — call on the shot that hit the cap. */
   flashPeak() {
     this.peakBlinkTimer = HEAT_BAR_PEAK_BLINK_PHASE * HEAT_BAR_PEAK_BLINKS * 2;
   }
@@ -73,9 +77,10 @@ export class HeatBar {
     this.bar.visible = this.visibleTimer > 0;
     if (!this.bar.visible) return;
 
-    // The cap and the lockout light the rim ivory; the peak blink alternates that with the hot
+    // The cap and the lockout turn the fill white-hot; the peak blink alternates that with the hot
     // style. Counting down, the odd phases are the lit ones.
-    let style: BarStyle = fraction < HEAT_BAR_HOT_FRACTION ? BAR_STYLES.heat : BAR_STYLES.heatHot;
+    let style: BarStyle =
+      fraction < HEAT_BAR_WARM_FRACTION ? BAR_STYLES.heatCool : fraction < HEAT_BAR_HOT_FRACTION ? BAR_STYLES.heat : BAR_STYLES.heatHot;
     if (this.peakBlinkTimer > 0) {
       if (Math.floor(this.peakBlinkTimer / HEAT_BAR_PEAK_BLINK_PHASE) % 2 === 1) style = BAR_STYLES.heatPeak;
     } else if (heat.isOverheated || fraction >= 1) {

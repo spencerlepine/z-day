@@ -83,7 +83,7 @@ export const Footing = {
   FULL_DIRT: 'full_dirt',
   /**
    * Open water (any water gid, edge pieces and skins included). Only `ObjectRole.FLOATING` objects
-   * stand here; it is also told apart from `NONE` so `ObjectRole.SHORE` flora can find the water
+   * and afloat props (a `CONFIG.props` family whose sole footing it is) stand here; it is also told apart from `NONE` so `ObjectRole.SHORE` flora can find the water
    * beside its foot.
    */
   WATER: 'water',
@@ -160,6 +160,10 @@ export const Flora = {
   MUSHROOM: 'mushroom',
   /** The sickly dull-yellow swamp mushroom cluster. */
   SWAMP_MUSHROOM: 'swamp-mushroom',
+  /** A rain puddle, single (small / medium / large) or a small + medium pair — walk-through ground clutter (`ObjectRole.GROUND_COVER`). */
+  PUDDLE: 'puddle',
+  /** A black oil spill, same shapes as the rain puddles — walk-through ground clutter (`ObjectRole.GROUND_COVER`). */
+  OIL_PUDDLE: 'oil-puddle',
   /** Cattails and reeds — `ObjectRole.SHORE` flora on the land cells beside a lake, river or swamp water. */
   CATTAIL: 'cattail',
   REED: 'reed',
@@ -241,6 +245,10 @@ export const ContainerType = {
   METAL_CRATE: 'metal_crate',
   METAL_BARREL: 'metal_barrel',
   METAL_BOX: 'metal_box',
+  AMMO_CRATE_STACK: 'ammo_crate_stack',
+  SUPPLY_CRATE_STACK: 'supply_crate_stack',
+  TOOLBOX: 'toolbox',
+  CARDBOARD_BOX_PILE: 'cardboard_box_pile',
 };
 
 /**
@@ -296,6 +304,11 @@ export const PropAnchor = {
   /** Open ground anywhere in that same strip south of a building, with clear ground all round. */
   BUILDING_FRONT: 'building_front',
   /**
+   * The shore, open water standing in for the wall: a dry family's footprint flush against water (a
+   * beached boat), or an afloat family's (`footings: [Footing.WATER]`) flush against reached dry land.
+   */
+  WATER_EDGE: 'water_edge',
+  /**
    * A fenced front yard: a run of the family's `yard.style` pieces (`FencePiece`) from beside a
    * building's south-west corner, south, east along a row past its door approach and back north to
    * its south-east corner, with a walkable gate in line with the door. A family with this anchor
@@ -338,6 +351,15 @@ export const WallPiece = {
   END_EAST: 'end-east',
   END_NORTH: 'end-north',
   END_SOUTH: 'end-south',
+};
+
+/**
+ * A walk-through opening in a `WallPiece` run (`<style>-gap-horizontal`: the gap in an east-west
+ * run). No collider — drawn on `ground-decor`. Only a style whose family sets `gapChance` needs them.
+ */
+export const WallGapPiece = {
+  HORIZONTAL: 'gap-horizontal',
+  VERTICAL: 'gap-vertical',
 };
 
 /**

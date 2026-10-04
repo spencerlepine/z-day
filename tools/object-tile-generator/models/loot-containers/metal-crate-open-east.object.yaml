@@ -1,0 +1,6 @@
+name: metal-crate-open-east
+description: "Lootable military weapons crate, open, front facing east."
+cells: [1, 1]
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: metal-crate-open-base.object.yaml, foot: [8, 15], turn: 90, pivot: [0, 0.48]}

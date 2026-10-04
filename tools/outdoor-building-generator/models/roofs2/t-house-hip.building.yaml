@@ -1,0 +1,13 @@
+# Roofs 2: a T house, a front-gable entrance wing run into a hip roof.
+name: roofs2-t-house-hip
+description: T-shaped brick house, 6x5, hip main roof with a front gable wing.
+blocks:
+  - {rect: [0, 2, 6, 5], roof: {type: hip}}
+  - {rect: [2, 0, 4, 2], roof: {type: gable, ridge: y, extend: {north: 24}}}
+heights: [1, 2]
+entry: enter
+seed: 69
+materials: {wall: brick, roof: roof_shake, trim: trim_wood, door: door_wood}
+roof: {type: gable, pitch: 0.6, overhang: 2}
+door: {block: 1, w: 9, h: 13}
+windows: {spacing: 20}

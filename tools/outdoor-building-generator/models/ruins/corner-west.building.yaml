@@ -1,0 +1,14 @@
+# Ruins: a three-storey concrete corner building, the south-west corner (the street corner) shelled.
+name: ruins-corner-west
+description: Concrete corner building, 5x4, three storeys, SW corner blown off down two floors.
+footprint: [5, 4]
+heights: [3, 2]
+entry: facade
+seed: 93
+materials: {wall: concrete, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 56, w: 9, h: 13}
+windows: {spacing: 18, w: 7, h: 8, state: {broken: 3, empty: 2}}
+features:
+  - {type: ruin_edge, at: sw, depth: 0.65, levels: 2, seed: 7}
+  - {type: ac_unit, x: 54, y: 40}

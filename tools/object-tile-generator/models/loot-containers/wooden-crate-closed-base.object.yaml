@@ -1,0 +1,43 @@
+# Lootable wooden crate (`wooden_crate`, smash, no tool), closed. Include source for the four
+# wooden-crate-closed-<facing> frames; not listed in a sheet itself. Faces south (turn 0).
+# Rain-greyed slat planks with dark gaps and creosote corner battens. FRONT: a framed face with a
+# diagonal brace; BACK: plain slats; EAST end: a cut-out hand-hold; WEST end: a cross batten X.
+# The lid carries a burnt brand on its front plank and a batten along the front edge, so the
+# top alone says which way the crate faces when only a side is towards the camera.
+name: wooden-crate-closed-base
+description: A slatted wooden plank crate, nailed shut, a diagonal brace across its front.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 6, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: bench-bus-stop-wood, bands: [-0.95, -0.7, 0.3]}
+  frame: {ramp: telephone-pole-creosote, bands: [0.0, 0.5, 0.95]}
+  gap:   {ramp: telephone-pole-creosote, bands: [5, 6, 7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+
+parts:
+  - name: body
+    group: body
+    mat: wood
+    box: {c: [0, 0.49, 0.2], half: [0.34, 0.33, 0.2], radius: 0.015}
+    regions:
+      # walls: one slat gap; lid: three planks running front-to-back
+      - {where: "(z < 0.385) & (y > 0.17) & (abs(z - 0.19) < 0.025)", mat: gap}
+      - {where: "(z > 0.385) & (abs(abs(x) - 0.115) < 0.02)", mat: gap}
+      # corner battens up every vertical edge, and a cleat at each lid corner
+      - {where: "(abs(x) > 0.28) & (abs(y - 0.49) > 0.27)", mat: frame}
+      # lid batten across the front plank ends
+      - {where: "(z > 0.385) & (y < 0.27)", mat: frame}
+      # east end: a dark cut-out hand-hold slot; west end: a cross batten X over the slats
+      - {where: "(x > 0.33) & (abs(z - 0.31) < 0.03) & (abs(y - 0.49) < 0.09)", mat: gap}
+      - {where: "(x < -0.33) & (z < 0.385) & ((abs((z - 0.2) - 0.62 * (y - 0.49)) < 0.045) | (abs((z - 0.2) + 0.62 * (y - 0.49)) < 0.045))", mat: frame}
+      # burnt brand on the lid, off-centre toward the west front corner
+      - {where: "(z > 0.385) & (abs(x + 0.2) < 0.045) & (abs(y - 0.4) < 0.06)", mat: gap}
+      # front: framed face with a diagonal brace
+      - {where: "(y < 0.17) & ((abs(x) > 0.27) | (z < 0.05) | (z > 0.35) | (abs((z - 0.2) - 0.55 * x) < 0.03))", mat: frame}

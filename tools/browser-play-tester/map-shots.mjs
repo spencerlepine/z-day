@@ -28,6 +28,9 @@
  *               screenshot itself.
  *   --debug     leave the debug overlay (colliders) ON in the screenshots.
  *   --lighting on  keep the day/night pass; off by default so colours read true.
+ *   --size WxH  window/canvas size in CSS px (default 1280x800) — e.g. 3840x2160 to check the
+ *               largest view for void past the ground.
+ *   --headless  run Chrome headless (a host with no display and no Xvfb; pair with --swiftshader).
  *   --swiftshader  software WebGL — required on a host with no GPU (run under Xvfb:
  *                  `Xvfb :99 -screen 0 1280x800x24 &` then `DISPLAY=:99 node map-shots.mjs …`).
  *
@@ -50,6 +53,8 @@ const SWIFTSHADER = argv.includes('--swiftshader');
 const PERF = argv.includes('--perf');
 const DEBUG = argv.includes('--debug');
 const LIGHTING = flag('--lighting', 'off') === 'on';
+const [WIN_W, WIN_H] = flag('--size', '1280x800').split('x').map(Number);
+const HEADLESS = argv.includes('--headless');
 const URL = argv.find(a => a.startsWith('http')) || 'http://localhost:5173';
 
 /** Visible map area at the default zoom, in tiles — the window `--dense` scores. */
@@ -134,14 +139,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function run() {
   const browser = await puppeteer.launch({
-    headless: false,
+    headless: HEADLESS ? 'shell' : false,
     args: [
-      '--window-size=1280,800',
+      `--window-size=${WIN_W},${WIN_H}`,
       ...(SWIFTSHADER ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []),
     ],
   });
   const page = await browser.newPage();
-  await page.setViewport({ width: 1280, height: 800 });
+  await page.setViewport({ width: WIN_W, height: WIN_H });
   const errors = [];
   const perfLines = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -154,6 +159,7 @@ async function run() {
 
   await page.goto(URL, { waitUntil: 'networkidle2' });
   await sleep(2500);
+  await page.waitForFunction(() => window.__gameStore, { timeout: 120000 });
   await page.evaluate((id) => window.__gameStore.getState().setCurrentMap(id), MAP);
   await press('KeyD');
 

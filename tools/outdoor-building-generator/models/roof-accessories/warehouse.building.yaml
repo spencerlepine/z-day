@@ -1,0 +1,18 @@
+# Roof accessories: a two-storey block warehouse, gravel roof, a row of turbine vents, the hatch left open.
+name: roof-accessories-warehouse
+description: Cinder-block warehouse, 6x4, gravel roof, turbine vents, open hatch, broken skylight.
+footprint: [6, 4]
+heights: [2, 1]
+entry: enter
+seed: 52
+materials: {wall: cinder_block, roof: roof_gravel, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 4, parapet: 3, rim: 2}
+door: {x: 16, w: 10, h: 14}
+windows: {spacing: 24, w: 10}
+features:
+  - {type: turbine_vent, x: 14, y: 46}
+  - {type: turbine_vent, x: 34, y: 46}
+  - {type: turbine_vent, x: 54, y: 46}
+  - {type: vent_fan, x: 74, y: 40, w: 10, d: 10, h: 4}
+  - {type: roof_hatch, x: 70, y: 14, open: true}
+  - {type: skylight, x: 20, y: 12, w: 16, d: 9, broken: true}

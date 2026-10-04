@@ -34,6 +34,7 @@ import { ItemSystem } from './ItemSystem';
 import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
+import { createOutlineTexture } from '../render/SpriteOutline';
 
 /** The def's frames with the instance's `sprites` override applied. */
 function spritesFor(def: InteractableDef, instance: MapInteractable): InteractableDef['sprites'] {
@@ -73,6 +74,12 @@ const INTERACT_BLOCKED_SOUND = '/sfx/ui/blocked.ogg';
  */
 const BEHIND_TOLERANCE = TILE_SIZE / 2;
 
+/** The in-reach rim: the same white one-art-pixel outline as a tameable dog's (see SpriteOutline). */
+const HIGHLIGHT_OUTLINE_COLOR = 0xffffff;
+
+/** zIndex fraction that sorts the highlight outline just behind its own object's sprite. */
+const HIGHLIGHT_OUTLINE_DEPTH_BIAS = -0.25;
+
 export class InteractableSystem {
   private active: ActiveInteractable[] = [];
   private worldContainer: Container;
@@ -105,11 +112,12 @@ export class InteractableSystem {
   /** Tracks keyed interactables already auto-processed this proximity visit. */
   private autoInteracted = new Set<string>();
   /**
-   * The entry currently drawn with its white-outline highlight frame, or null. Held so the
-   * previous one can be restored to its normal INTACT frame when the player walks out of
-   * range or on to a different object.
+   * The one outline sprite, behind whichever object `updateHighlight` picks — only the nearest is
+   * ever highlighted. Its texture follows that object's drawn frame, each frame traced once.
    */
-  private highlightedEntry: ActiveInteractable | null = null;
+  private highlightOutline = new Sprite(Texture.EMPTY);
+  /** Per frame, its outline silhouette — or null where the pixels couldn't be read. */
+  private highlightOutlineCache = new WeakMap<Texture, Texture | null>();
 
   constructor(
     worldContainer: Container,
@@ -345,7 +353,7 @@ export class InteractableSystem {
     }
     this.active = [];
     this.invisible = [];
-    this.highlightedEntry = null;
+    this.highlightOutline.removeFromParent();
     this.autoInteracted.clear();
     this.dirty = true;
     if (this.debugGraphics) this.debugGraphics.clear();
@@ -482,18 +490,16 @@ export class InteractableSystem {
   }
 
   /**
-   * Draws the white-outline highlight on the nearest intact interactable in reach, and only
-   * that one — the standard "this can be interacted with" telegraph.
-   *
-   * The old highlight is always cleared before the new one is set, so walking from one crate
-   * straight to the next can't leave two outlined. A definition without a `highlight` frame
-   * simply gets no outline; nothing else about it changes.
+   * Draws the white outline behind the nearest intact interactable in reach, and only that one —
+   * the standard "this can be interacted with" telegraph. One sprite serves every object, so
+   * walking from one crate straight to the next can't leave two outlined. A definition without
+   * `highlight` simply gets no outline; nothing else about it changes.
    */
   private updateHighlight() {
     let nearest: { entry: ActiveInteractable; def: InteractableDef } | null = null;
     let nearestDist = Infinity;
     for (const candidate of this.intactInReach()) {
-      if (!spritesFor(candidate.def, candidate.entry.instance).highlight) continue;
+      if (!candidate.def.highlight) continue;
       const center = this.objectCenter(candidate.entry.instance);
       const dx = center.x - player.centerX;
       const dy = center.y - player.centerY;
@@ -504,23 +510,32 @@ export class InteractableSystem {
       }
     }
 
-    if (this.highlightedEntry === nearest?.entry) return;
-
-    const previous = this.highlightedEntry;
-    if (previous) {
-      this.highlightedEntry = null;
-      // Only an entry still INTACT gets its closed frame back — one that was opened or
-      // smashed while highlighted has already been given its DAMAGED frame.
-      if (previous.state === MapObjectState.INTACT) {
-        const prevDef = INTERACTABLE_DEFS[previous.instance.type];
-        if (prevDef) this.loadSpriteTexture(spritesFor(prevDef, previous.instance)[MapObjectState.INTACT], previous.sprite);
-      }
+    const sprite = nearest?.entry.sprite;
+    const outline = sprite ? this.outlineFor(sprite.texture) : null;
+    if (!sprite || !outline) {
+      this.highlightOutline.removeFromParent();
+      return;
     }
-
-    if (nearest) {
-      this.highlightedEntry = nearest.entry;
-      this.loadSpriteTexture(spritesFor(nearest.def, nearest.entry.instance).highlight!, nearest.entry.sprite);
+    // Same parent as the object, just behind it: sorted by zIndex in the depth layer, by child
+    // order in the world container.
+    if (this.highlightOutline.parent !== sprite.parent) {
+      this.highlightOutline.removeFromParent();
+      sprite.parent!.addChildAt(this.highlightOutline, sprite.parent!.getChildIndex(sprite));
     }
+    this.highlightOutline.texture = outline;
+    this.highlightOutline.position.copyFrom(sprite.position);
+    this.highlightOutline.width = sprite.width;
+    this.highlightOutline.height = sprite.height;
+    this.highlightOutline.zIndex = sprite.zIndex + HIGHLIGHT_OUTLINE_DEPTH_BIAS;
+  }
+
+  /** A frame's outline, traced on first sight; an object's cells are small, so this is cheap. */
+  private outlineFor(texture: Texture): Texture | null {
+    if (!this.highlightOutlineCache.has(texture)) {
+      const { width, height } = texture.frame;
+      this.highlightOutlineCache.set(texture, createOutlineTexture(texture, HIGHLIGHT_OUTLINE_COLOR, 1 / Math.max(width, height, 1)));
+    }
+    return this.highlightOutlineCache.get(texture)!;
   }
 
   /**

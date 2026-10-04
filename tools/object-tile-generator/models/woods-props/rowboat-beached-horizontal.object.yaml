@@ -1,0 +1,55 @@
+# Wooden rowboat beached upright (4x2), ~3.5 x 1.3 m, bow pointing east. Base model for every
+# rowboat: variants include this file and override materials, `tilt` and `sink` (an instance's
+# top-level materials win over the include's). The hull is a tall ellipsoid cut flat at the gunwale
+# (z 0.5) and the bottom (z 0), the inside hollowed by a smaller ellipsoid, a flat transom at the stern and the
+# bow pinched by two yawed cuts. Three thwarts span the inside; a keel strip runs along the bottom
+# (hidden here, it shows on the flipped variant). Origin = the hull's south side at mid-length on
+# the ground, so the hull's centre line is y = 0.65; the collider is the hull's ground footprint.
+name: rowboat-beached-horizontal
+description: A beached wooden rowboat, faded blue-grey paint worn through to the planks.
+cells: [4, 2]
+foot: [32, 27]
+box: [52, 10]
+shadow: {rx: 27, ry: 3.5, dy: -5}
+seed: 4
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: shipping-container-bluegrey, bands: [-0.95, -0.55, 0.35]}   # low bands: the south side faces away from the light
+  worn:   {ramp: farm-fence-plank, bands: [-0.95, -0.55, 0.35], priority: 1.5}
+  inside: {ramp: bench-bus-stop-wood, bands: [-0.4, 0.05, 0.55]}
+  trim:   {ramp: farm-fence-stake, bands: [-0.2, 0.3, 0.8], priority: 2}
+  thwart: {ramp: sign-wood-plank, bands: [-0.4, 0.1, 0.6], priority: 2}
+  keel:   {ramp: farm-fence-stake, bands: [-0.2, 0.3, 0.8]}
+
+groups:
+  hull: {k: 0.02}
+  seats: {k: 0.0, join: 0.0}
+  keel: {k: 0.0, join: 0.0}
+
+parts:
+  - name: hull
+    group: hull
+    mat: paint
+    ellipsoid: {c: [0, 0.65, 0.5], r: [1.75, 0.66, 1.0]}   # tall: near-upright topsides
+    regions:
+      # inner face: bare wood (inside the hollow's slightly grown shell)
+      - {where: "(x / 1.66)**2 + ((y - 0.65) / 0.575)**2 + ((z - 0.5) / 0.425)**2 < 1.06", mat: inside}
+      # paint worn through to the planks in a few blotches on the topsides
+      - {where: "(np.sin(x * 3.1 + 0.6) * np.sin(z * 9.0 + 1.1) * np.cos(y * 4.0) > 0.6) & ((x / 1.66)**2 + ((y - 0.65) / 0.575)**2 + ((z - 0.5) / 0.425)**2 >= 1.06)", mat: worn}
+      # gunwale rail and a rubbing strake
+      - {where: "z > 0.485", mat: trim}
+      - {where: "abs(z - 0.27) < 0.025", mat: trim}
+      # plank seams along the flat bottom (on the ground here; they show on the flipped variant)
+      - {where: "(z < 0.02) & (abs(abs(y - 0.65) - 0.3) < 0.03)", mat: trim}
+  - {name: hollow, group: hull, mat: paint, op: subtract, ellipsoid: {c: [0, 0.65, 0.5], r: [1.65, 0.57, 0.43]}}
+  - {name: flat-bottom, group: hull, mat: paint, op: subtract, box: {c: [0, 0.65, -0.5], half: [2.0, 1.0, 0.5]}}
+  - {name: gunwale-cut, group: hull, mat: paint, op: subtract, box: {c: [0, 0.65, 1.0], half: [2.0, 1.0, 0.5]}}
+  - {name: transom, group: hull, mat: paint, op: subtract, box: {c: [-1.95, 0.65, 0.5], half: [0.42, 1.0, 1.0]}}
+  - {name: bow-s, group: hull, mat: paint, op: subtract, rot: [0, 34, 0], box: {c: [1.5, -0.1, 0.5], half: [0.9, 0.3, 1.0]}}
+  - {name: bow-n, group: hull, mat: paint, op: subtract, rot: [0, -34, 0], box: {c: [1.5, 1.4, 0.5], half: [0.9, 0.3, 1.0]}}
+  - {name: keel, group: keel, mat: keel, box: {c: [0.05, 0.65, -0.03], half: [1.45, 0.06, 0.05], radius: 0.02}}   # below z 0: ground-clipped upright
+  # thwarts (seats) across the inside
+  - {name: thwart-stern, group: seats, mat: thwart, box: {c: [-1.05, 0.65, 0.4], half: [0.11, 0.5, 0.025]}}
+  - {name: thwart-mid, group: seats, mat: thwart, box: {c: [0.0, 0.65, 0.4], half: [0.11, 0.6, 0.025]}}
+  - {name: thwart-bow, group: seats, mat: thwart, box: {c: [0.95, 0.65, 0.4], half: [0.1, 0.42, 0.025]}}

@@ -1,0 +1,13 @@
+# Rowboat flipped keel-up (4x2): rowboat-beached-horizontal rolled 180 degrees about its centre
+# line (`tilt` roll about pivot y 0.65) and lifted back onto the ground (`sink: -0.5`, the hull's
+# depth), so it rests on its gunwales. Same hull, bow east, same foot and footprint collider; the
+# hull bottom shows its faded oxide-red bottom paint, grimed and worn to the planks, and the keel.
+name: rowboat-flipped-horizontal
+description: A wooden rowboat lying upside down, keel up, its faded red bottom paint grimy and worn.
+cells: [4, 2]
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint: {ramp: shipping-container-rust, bands: [-0.4, 0.3, 0.97]}   # keeps off the brightest tone
+  worn:  {ramp: tank-wreck-char, bands: [-0.4, 0.3, 0.97], priority: 1.5}   # grime blotches
+instances:
+  - {include: rowboat-beached-horizontal.object.yaml, foot: [32, 27], seed: 4, tilt: [0, 180], pivot: [0, 0.65], sink: -0.5}

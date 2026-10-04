@@ -151,7 +151,8 @@ function objectGeometry(sheetName, { name, w, h, raw }, footprint) {
  * the geometry `objectGeometry` gives (its footprint is the cells its collider covers) plus `family`
  * and `footings` (the union of every taking entry's, which is what `verify-maps.mjs` checks). A prop
  * with no collider at all (a fence's broken gap) is `walkThrough`: its footprint is every cell and it
- * goes on `ground-decor` (a fence's gap, a flat pallet), standing on footed ground like a footprint. Throws on a name no family matches or a
+ * goes on `ground-decor` (a fence's gap, a flat pallet), standing on footed ground like a footprint;
+ * `onWater` when its families are afloat (`footings: [Footing.WATER]`: a half-sunk boat). Throws on a name no family matches or a
  * family whose `sheet` is not listed — so new art can't be half-wired. Read by `placeChunkProps` and
  * by `verify-maps.mjs`.
  */
@@ -166,9 +167,12 @@ function loadPropCatalogue() {
       const takers = families.filter((f) => f.sheet === sheetName && f.match.test(object.name));
       if (takers.length === 0) throw new Error(`${sheetName}: no CONFIG.props.families entry matches object "${object.name}"`);
       const walkThrough = !object.raw.some((c) => c.blocks);
+      // An afloat family (`footings: [Footing.WATER]`) stands its objects on water, every cell.
+      const onWater = takers.map((f) => f.footings.includes(Footing.WATER));
+      if (onWater.some((w) => w !== onWater[0])) throw new Error(`${sheetName}: "${object.name}" is taken by afloat and dry families both`);
       catalogue.push({
         ...objectGeometry(sheetName, object, walkThrough ? object.raw : object.raw.filter((c) => c.blocks)),
-        family: takers[0].name, footings: [...new Set(takers.flatMap((f) => f.footings))], walkThrough, onWater: false,
+        family: takers[0].name, footings: [...new Set(takers.flatMap((f) => f.footings))], walkThrough, onWater: onWater[0],
       });
     }
   }
@@ -255,7 +259,7 @@ export const BORDER_LATTICE = Object.fromEntries(Object.entries(CONFIG.border.fo
     }
     return [h, pool];
   })));
-  if (!(spec.shift > 0 && spec.shift < starts[spec.bands.length])) throw new Error(`border.forest.regions.${region}: shift must be inside one band cycle`);
+  if (!(spec.shift >= 0 && spec.shift < starts[spec.bands.length])) throw new Error(`border.forest.regions.${region}: shift must be inside one band cycle`);
   const edgePool = OBJECT_CATALOGUE.filter((o) => (o.role === ObjectRole.TREE || (o.role === ObjectRole.SCATTER && o.family === Flora.BUSH))
     && (spec.edge[o.family] ?? 0) > 0);
   if (edgePool.length === 0) throw new Error(`border.forest.regions.${region}.edge: no single tree or bush of those families`);

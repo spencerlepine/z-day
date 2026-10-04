@@ -1,0 +1,183 @@
+# Lootable military ammo-can stack (`ammo_crate_stack`), variation 2: two cans end-on side by side at the
+# bottom, one laid across the top. Include source only; the facing files turn it.
+name: ammo-crate-stack-variation-2-closed-base
+description: Stacked olive-drab steel ammo cans, lids latched, faded stencil bands.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 6, ry: 1.5, dy: -1}
+seed: 1
+render:
+  margin: 2
+  depth_jump: 0.15
+  inner_lines: selout
+  ao: {strength: 0.6, threshold: 0.3}
+materials:
+  olive:
+    ramp: shipping-container-olive
+    bands: [-0.3, 0.05, 0.6]
+  lid:
+    ramp: shipping-container-olive
+    bands: [-0.4, -0.05, 0.5]
+  seam:
+    ramp: tank-wreck-char
+    bands: [0.3, 0.9, 0.99]
+    priority: 2
+  stencil:
+    ramp: fire-hydrant-yellow
+    bands: [-0.2, 0.3, 0.9]
+    priority: 3
+  steel: {ramp: stone_dark, priority: 2}
+  inside:
+    ramp: tank-wreck-char
+    bands: [0.3, 0.9, 0.99]
+    priority: 4
+groups:
+  can0: {k: 0.0, join: 0.0}
+  lid0: {k: 0.0, join: 0.0}
+  fit0: {k: 0.0, join: 0.0}
+  can1: {k: 0.0, join: 0.0}
+  lid1: {k: 0.0, join: 0.0}
+  fit1: {k: 0.0, join: 0.0}
+  can2: {k: 0.0, join: 0.0}
+  lid2: {k: 0.0, join: 0.0}
+  fit2: {k: 0.0, join: 0.0}
+parts:
+- group: can0
+  mat: olive
+  box:
+    c: [-0.135, 0.39, 0.065]
+    half: [0.25, 0.125, 0.065]
+    radius: 0.012
+  rot: [0, -90, 0]
+- group: can0
+  mat: stencil
+  box:
+    c: [-0.264, 0.44, 0.065]
+    half: [0.15, 0.008, 0.032]
+  rot: [0, -90, 0]
+- group: lid0
+  mat: seam
+  box:
+    c: [-0.135, 0.39, 0.126]
+    half: [0.27, 0.145, 0.016]
+  rot: [0, -90, 0]
+- group: lid0
+  mat: lid
+  box:
+    c: [-0.135, 0.39, 0.153]
+    half: [0.26, 0.135, 0.015]
+    radius: 0.008
+  rot: [0, -90, 0]
+- group: fit0
+  mat: steel
+  cone:
+    a: [-0.115, 0.48, 0.185]
+    b: [-0.115, 0.3, 0.185]
+    r1: 0.022
+    r2: 0.022
+- group: fit0
+  mat: steel
+  box:
+    c: [-0.135, 0.126, 0.105]
+    half: [0.014, 0.05, 0.05]
+  rot: [0, -90, 0]
+- group: fit0
+  mat: steel
+  cone:
+    a: [0.002, 0.515, 0.14]
+    b: [0.002, 0.365, 0.14]
+    r1: 0.02
+    r2: 0.02
+- group: can1
+  mat: olive
+  box:
+    c: [0.135, 0.37, 0.065]
+    half: [0.25, 0.125, 0.065]
+    radius: 0.012
+  rot: [0, -90, 0]
+- group: can1
+  mat: stencil
+  box:
+    c: [0.006, 0.42, 0.065]
+    half: [0.15, 0.008, 0.032]
+  rot: [0, -90, 0]
+- group: lid1
+  mat: seam
+  box:
+    c: [0.135, 0.37, 0.126]
+    half: [0.27, 0.145, 0.016]
+  rot: [0, -90, 0]
+- group: lid1
+  mat: lid
+  box:
+    c: [0.135, 0.37, 0.153]
+    half: [0.26, 0.135, 0.015]
+    radius: 0.008
+  rot: [0, -90, 0]
+- group: fit1
+  mat: steel
+  cone:
+    a: [0.155, 0.46, 0.185]
+    b: [0.155, 0.28, 0.185]
+    r1: 0.022
+    r2: 0.022
+- group: fit1
+  mat: steel
+  box:
+    c: [0.135, 0.106, 0.105]
+    half: [0.014, 0.05, 0.05]
+  rot: [0, -90, 0]
+- group: fit1
+  mat: steel
+  cone:
+    a: [0.272, 0.495, 0.14]
+    b: [0.272, 0.345, 0.14]
+    r1: 0.02
+    r2: 0.02
+- group: can2
+  mat: olive
+  box:
+    c: [-0.01, 0.46, 0.225]
+    half: [0.25, 0.125, 0.065]
+    radius: 0.012
+  rot: [0, -16, 0]
+- group: can2
+  mat: stencil
+  box:
+    c: [0.0025, 0.3222, 0.225]
+    half: [0.15, 0.008, 0.032]
+  rot: [0, -16, 0]
+- group: lid2
+  mat: seam
+  box:
+    c: [-0.01, 0.46, 0.286]
+    half: [0.27, 0.145, 0.016]
+  rot: [0, -16, 0]
+- group: lid2
+  mat: lid
+  box:
+    c: [-0.01, 0.46, 0.313]
+    half: [0.26, 0.135, 0.015]
+    radius: 0.008
+  rot: [0, -16, 0]
+- group: fit2
+  mat: steel
+  cone:
+    a: [-0.091, 0.504, 0.345]
+    b: [0.082, 0.4544, 0.345]
+    r1: 0.022
+    r2: 0.022
+- group: fit2
+  mat: steel
+  box:
+    c: [0.2438, 0.3872, 0.265]
+    half: [0.014, 0.05, 0.05]
+  rot: [0, -16, 0]
+- group: fit2
+  mat: steel
+  cone:
+    a: [-0.0924, 0.6261, 0.3]
+    b: [0.0518, 0.5848, 0.3]
+    r1: 0.02
+    r2: 0.02

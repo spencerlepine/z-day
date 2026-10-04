@@ -1,0 +1,17 @@
+# Shapes family: a two-storey house with a one-storey attached garage forward on the east, roll-up
+# door. Different heights, different walls: the house's south face shows above the garage roof.
+name: shapes-house-garage
+description: Clapboard house 4x4 set back one tile, attached metal garage 2x4 on the east, 6x5 bounds.
+blocks:
+  - {rect: [0, 1, 4, 5]}
+  - {rect: [4, 0, 6, 4], h: 1, windows: false, materials: {wall: metal_ribbed}}
+heights: [2, 1]
+entry: enter
+seed: 25
+materials: {wall: siding_cream, roof: roof_gravel, trim: trim_concrete, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {block: 0, x: 26, w: 9, h: 13}
+parts:
+  - {block: 1, box: [3, -1, 1, 29, 2, 12], mat: door_rollup, subtract: true, tag: garage-door}
+  - {block: 0, box: [8, "D-12", "deck", 18, "D-6", "deck+4"], mat: metal_ribbed, tag: ac-unit}
+windows: {spacing: 20}

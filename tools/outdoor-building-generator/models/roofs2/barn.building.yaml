@@ -1,0 +1,11 @@
+# Roofs 2: a gambrel barn, the ridge pointing at the camera so the barn's end (and its doors) faces south.
+name: roofs2-barn
+description: Red plank barn, 5x6, rusted tin gambrel roof.
+footprint: [5, 6]
+heights: [2, 3]
+entry: enter
+seed: 64
+materials: {wall: barn_red, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: gambrel, ridge: y, pitch: 0.45, pitch_low: 1.4, knee: 0.4, overhang: 2}
+door: {w: 16, h: 16}
+windows: {spacing: 40, w: 7, h: 6, z: 20, walls: [south, north]}

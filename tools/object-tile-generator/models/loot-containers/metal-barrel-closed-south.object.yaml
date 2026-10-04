@@ -1,0 +1,36 @@
+# Lootable steel drum (crowbar), closed. Round, so one facing. A straight drum (unlike the bulged
+# wooden barrel) in faded blue-grey paint, not the static rust oil drum: a buff stencil band on the
+# front, rust chips, two dark rolling hoops; the flat lid has a dark locking ring and a bung.
+name: metal-barrel-closed-south
+description: A painted blue-grey steel drum with a stencil band, lid clamped shut.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 5.5, ry: 1.5, dy: -1}
+seed: 43
+render: {margin: 2, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  paint:   {ramp: shipping-container-bluegrey, bands: [-0.3, 0.1, 0.6]}
+  chip:    {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75], priority: 2}
+  hoop:    {ramp: shipping-container-bluegrey, bands: [0.4, 0.85, 0.98], priority: 2}
+  stencil: {ramp: humvee-tan, bands: [-0.2, 0.3, 0.85], priority: 3}
+  top:     {ramp: shipping-container-bluegrey, bands: [-0.9, -0.6, -0.2]}
+  ring:    {ramp: stone_dark, bands: [0.0, 0.6, 0.92], priority: 3}
+
+groups:
+  drum: {k: 0.0}
+
+parts:
+  - name: body
+    group: drum
+    mat: paint
+    cone: {a: [0, 0.42, -0.3], b: [0, 0.42, 0.8], r1: 0.28, r2: 0.28}
+    regions:
+      - {where: "(y < 0.36) & (z > 0.2) & (z < 0.29) & (abs(x) < 0.17)", mat: stencil}
+      - {where: "(np.sin(x * 31 + z * 13) + np.sin((y - 0.42) * 27 - x * 9 + z * 37)) > 1.45", mat: chip}
+      - {where: "((z > 0.08) & (z < 0.14)) | ((z > 0.33) & (z < 0.38))", mat: hoop}
+      - {where: "z > 0.415", mat: top}
+      - {where: "(z > 0.4) & ((x * x + (y - 0.42) ** 2) > 0.048)", mat: ring}
+      - {where: "(z > 0.415) & (((x - 0.12) ** 2 + (y - 0.5) ** 2) < 0.0022)", mat: ring}
+  - {group: drum, mat: paint, op: subtract, box: {c: [0, 0.42, 0.93], half: [0.5, 0.5, 0.5]}}

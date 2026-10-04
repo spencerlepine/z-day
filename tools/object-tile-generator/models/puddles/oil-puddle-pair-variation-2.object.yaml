@@ -1,0 +1,17 @@
+# A pair of oil spills, 2x1: mirrored: medium west, small lapping over its south-east bank. Derived from the small and medium oil spill bases (include + foot/scale/mirror).
+# Walk-through: no collider.
+name: oil-puddle-pair-variation-2
+description: A small and a medium spill of black oil, side by side.
+cells: [2, 1]
+collider: instances
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.4, threshold: 0.35}}
+instances:
+  - include: oil-puddle-medium-variation-1.object.yaml
+    foot: [12, 7]
+    seed: 5
+    mirror: true
+  - include: oil-puddle-small-variation-1.object.yaml
+    foot: [22, 11]
+    seed: 6
+    scale: 0.9
+    mirror: true

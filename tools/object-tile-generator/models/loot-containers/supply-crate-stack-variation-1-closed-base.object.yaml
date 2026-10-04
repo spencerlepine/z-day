@@ -1,0 +1,58 @@
+# Lootable military supply crate stack (`supply_crate_stack`, smash, no tool), variation 1, closed.
+# Include source for the four supply-crate-stack-variation-1-closed-<facing> frames; not in a sheet.
+# Two closed plank-panel crates in faded desert-tan paint, dark creosote battens on the edges, a
+# dark stencil block + mustard tag on the FRONT, rope handle on the east end, stencilled code on the
+# west end; the smaller top crate rides on two skids east of centre, slightly turned, a cleat on its east end.
+name: supply-crate-stack-variation-1-closed-base
+description: Two faded tan military supply crates stacked, a smaller one on top.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 6, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:   {ramp: humvee-tan, bands: [-0.3, 0.05, 0.6]}
+  top:     {ramp: humvee-tan, bands: [-0.5, -0.1, 0.45]}
+  frame:   {ramp: telephone-pole-creosote, bands: [0.0, 0.5, 0.95], priority: 2}
+  stencil: {ramp: telephone-pole-creosote, bands: [5, 6, 7], priority: 3}
+  mark:    {ramp: fire-hydrant-yellow, bands: [-0.9, -0.5, 0.2], priority: 3}
+  rope:    {ramp: bench-bus-stop-wood, bands: [-0.6, -0.1, 0.5], priority: 3}
+  raw:     {ramp: bench-bus-stop-wood, bands: [-0.95, -0.7, 0.3]}
+  iron:    {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+  inside:  {ramp: tank-wreck-char, bands: [-2, 0.9, 0.99], priority: 4}
+
+groups:
+  b: {k: 0.0}
+  bf: {k: 0.0, join: 0.0}
+  s: {k: 0.0, join: 0.0}
+  t: {k: 0.0, join: 0.0}
+  tf: {k: 0.0, join: 0.0}
+
+parts:
+  - group: b
+    mat: paint
+    box: {c: [0, 0.48, 0.11], half: [0.32, 0.33, 0.11], radius: 0.012}
+    regions:
+      - {where: "(abs(((x - 0) * 1 + (y - 0.48) * 0)) > 0.285) & (abs(((y - 0.48) * 1 - (x - 0) * 0)) > 0.295)", mat: frame}
+      - {where: "((z - 0) < 0.03)", mat: frame}
+      - {where: "((z - 0) > 0.208) & (abs(((x - 0) * 1 + (y - 0.48) * 0)) > 0.285)", mat: frame}
+      - {where: "(((y - 0.48) * 1 - (x - 0) * 0) < -0.31) & (abs((z - 0) - 0.11) < 0.055) & (((x - 0) * 1 + (y - 0.48) * 0) > -0.198) & (((x - 0) * 1 + (y - 0.48) * 0) < 0.048)", mat: stencil}
+      - {where: "(((y - 0.48) * 1 - (x - 0) * 0) < -0.31) & (abs((z - 0) - 0.11) < 0.03) & (((x - 0) * 1 + (y - 0.48) * 0) > 0.09) & (((x - 0) * 1 + (y - 0.48) * 0) < 0.192)", mat: mark}
+      - {where: "(((x - 0) * 1 + (y - 0.48) * 0) < -0.3) & (abs((z - 0) - 0.11) < 0.044) & (abs(((y - 0.48) * 1 - (x - 0) * 0)) < 0.149)", mat: stencil}
+  - {group: bf, mat: rope, cone: {a: [0.34, 0.364, 0.127], b: [0.345, 0.595, 0.127], r1: 0.022, r2: 0.022}}
+  - {group: s, mat: frame, rot: [0, 7, 0], box: {c: [-0.059, 0.505, 0.235], half: [0.035, 0.18, 0.015]}}
+  - {group: s, mat: frame, rot: [0, 7, 0], box: {c: [0.179, 0.535, 0.235], half: [0.035, 0.18, 0.015]}}
+  - group: t
+    mat: paint
+    rot: [0, 7, 0]
+    box: {c: [0.06, 0.52, 0.335], half: [0.2, 0.17, 0.085], radius: 0.012}
+    regions:
+      - {where: "(abs(((x - 0.06) * 0.993 + (y - 0.52) * 0.122)) > 0.165) & (abs(((y - 0.52) * 0.993 - (x - 0.06) * 0.122)) > 0.135)", mat: frame}
+      - {where: "((z - 0.25) < 0.03)", mat: frame}
+      - {where: "((z - 0.25) > 0.158) & (abs(((x - 0.06) * 0.993 + (y - 0.52) * 0.122)) > 0.165)", mat: frame}
+      - {where: "(((y - 0.52) * 0.993 - (x - 0.06) * 0.122) < -0.15) & (abs((z - 0.25) - 0.085) < 0.043) & (((x - 0.06) * 0.993 + (y - 0.52) * 0.122) > -0.124) & (((x - 0.06) * 0.993 + (y - 0.52) * 0.122) < 0.03)", mat: stencil}
+      - {where: "(((y - 0.52) * 0.993 - (x - 0.06) * 0.122) < -0.15) & (abs((z - 0.25) - 0.085) < 0.026) & (((x - 0.06) * 0.993 + (y - 0.52) * 0.122) > 0.056) & (((x - 0.06) * 0.993 + (y - 0.52) * 0.122) < 0.12)", mat: mark}
+      - {where: "((z - 0.25) > 0.158) & (((x - 0.06) * 0.993 + (y - 0.52) * 0.122) > -0.13) & (((x - 0.06) * 0.993 + (y - 0.52) * 0.122) < -0.02) & (((y - 0.52) * 0.993 - (x - 0.06) * 0.122) > -0.05) & (((y - 0.52) * 0.993 - (x - 0.06) * 0.122) < 0.07)", mat: stencil}
+  - {group: tf, mat: frame, box: {c: [0.273, 0.546, 0.352], half: [0.02, 0.068, 0.025]}, rot: [0, 7, 0]}

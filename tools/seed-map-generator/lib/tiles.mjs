@@ -1,6 +1,9 @@
 // Tile vocabulary: layer names, the V2 sheet schema, materials and GID allocation, the nine-slice
 // wall/building/indoor gid tables, and the perimeter/hand marks.
 
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Layer names — must match MapLayerName in src/systems/MapSystem.ts, which is
@@ -72,7 +75,14 @@ export const Tile = {
 //   sand   1081-1100    forest-floor 1101-1120   (Layer 1b, `ground-underlay` — never overlay materials)
 //   sidewalk 1121-1140    dirt-road 1141-1160    dead-grass 1161-1180
 //   bog 1181-1200    swamp-water 1201-1220  (a water skin — see `WATER_SKINS`)
-//   concrete-floor 1221-1240
+//   concrete-floor 1221-1240    metal-grate 1241-1260
+//   rock 1261-1280    snow 1281-1300    ash 1301-1320
+//
+// PATH sheets (tools/path-tile-generator) past the 15 + 4 grow extra rows — 45° chamfers, alternate
+// edges, track and lane-marking pieces — so each takes a 100-gid block from 2001, leaving 1321-2000
+// to 20-gid sheets. Their layout is the sheet's `pieces` list in tilesets.json (`PATH_SHEETS`).
+//
+//   dirt-path 2001-    gravel-path 2101-    paved-road 2201-    rail-road 2301-
 //   rocks  3205  (V1 sheet, retained for ground-decor)
 // ─────────────────────────────────────────────────────────────────────────────
 export const Material = {
@@ -89,6 +99,13 @@ export const Material = {
   SWAMP_WATER: 'swamp-water',
   CONCRETE_FLOOR: 'concrete-floor',
   METAL_GRATE: 'metal-grate',
+  ROCK: 'rock',
+  SNOW: 'snow',
+  ASH: 'ash',
+  DIRT_PATH: 'dirt-path',
+  GRAVEL_PATH: 'gravel-path',
+  PAVED_ROAD: 'paved-road',
+  RAIL_ROAD: 'rail-road',
 };
 
 const MATERIAL_FIRSTGID = {
@@ -105,7 +122,40 @@ const MATERIAL_FIRSTGID = {
   [Material.SWAMP_WATER]: 1201,
   [Material.CONCRETE_FLOOR]: 1221,
   [Material.METAL_GRATE]: 1241,
+  [Material.ROCK]: 1261,
+  [Material.SNOW]: 1281,
+  [Material.ASH]: 1301,
+  [Material.DIRT_PATH]: 2001,
+  [Material.GRAVEL_PATH]: 2101,
+  [Material.PAVED_ROAD]: 2201,
+  [Material.RAIL_ROAD]: 2301,
 };
+
+/**
+ * The path sheets' layouts, read from their tilesets.json entries (written by
+ * tools/path-tile-generator): material -> { names (local index -> piece name), index (name -> local
+ * index) }. A path sheet keeps the ground sheets' first 19 tiles slot for slot, so everything that
+ * works in `Tile` works on it; the rest is reached by name (`pathPieceGid`).
+ */
+const REGISTRY = join(import.meta.dirname, '..', '..', '..', 'src', 'assets', 'sprites', 'tiles', 'ground', 'tilesets.json');
+export const PATH_SHEETS = Object.fromEntries(JSON.parse(readFileSync(REGISTRY, 'utf-8')).tilesets
+  .filter((entry) => entry.pieces)
+  .map((entry) => {
+    if (MATERIAL_FIRSTGID[entry.name] !== entry.firstgid) throw new Error(`${entry.name}: firstgid ${entry.firstgid} in tilesets.json, ${MATERIAL_FIRSTGID[entry.name]} here`);
+    return [entry.name, { names: entry.pieces, index: new Map(entry.pieces.map((name, i) => [name, i]).filter(([name]) => name)) }];
+  }));
+
+/** The gid of a named piece on a path sheet, or null if the sheet has none of that name. */
+export function pathPieceGid(material, name) {
+  const local = PATH_SHEETS[material]?.index.get(name);
+  return local === undefined ? null : MATERIAL_FIRSTGID[material] + local;
+}
+
+/** The piece name of a path-sheet gid of `material` (null for any other gid). */
+export function pathPieceOf(gid, material) {
+  const sheet = PATH_SHEETS[material];
+  return sheet && isMaterialGid(gid, material) ? sheet.names[gid - MATERIAL_FIRSTGID[material]] : null;
+}
 
 /** Resolve a material + local sheet tile to a global tile id. */
 export function gidFor(material, tile) {
@@ -130,11 +180,13 @@ export const GRASS_CENTER_GID = gidFor(Material.GRASS, Tile.CENTER);
 const WATER_FIRSTGID = MATERIAL_FIRSTGID[Material.WATER];
 const TILES_PER_SHEET = SHEET_COLUMNS * 3;
 /**
- * Gids reserved per ground sheet — the firstgids in tilesets.json are 20 apart. The 15-tile edge
- * sheet takes the first 15; every ground sheet but rocks uses four more for the
- * variants of their full centre tile (sheet row 3), so a gid's MATERIAL is read across all 20.
+ * Gids per ground sheet — the 20-gid sheets' firstgids in tilesets.json are 20 apart. The 15-tile
+ * edge sheet takes the first 15; every ground sheet but rocks uses four more for the variants of
+ * their full centre tile (sheet row 3), so a gid's MATERIAL is read across all 20. A path sheet has
+ * as many as its `pieces`.
  */
 const GIDS_PER_SHEET = 20;
+const gidsOf = (material) => PATH_SHEETS[material]?.names.length ?? GIDS_PER_SHEET;
 /** Local tile indices of the centre variants: sheet row 3, columns 0-3. See `applyCenterVariants`. */
 export const CENTER_VARIANT_TILES = [sheetTile(0, 3), sheetTile(1, 3), sheetTile(2, 3), sheetTile(3, 3)];
 
@@ -167,22 +219,23 @@ export function applyWaterSkin(layer, skin) {
 // Overlay materials, i.e. everything that is painted ON grass. Grass itself is
 // never an overlay — it is the base layer, so it never needs an edge tile. Sand is
 // not one either: it has a layer of its own beneath the overlay (`generateGroundUnderlay`).
-export const OVERLAY_MATERIALS = [Material.DIRT, Material.GRAVEL, Material.WATER, Material.SIDEWALK, Material.DIRT_ROAD, Material.DEAD_GRASS, Material.BOG, Material.SWAMP_WATER, Material.CONCRETE_FLOOR, Material.METAL_GRATE];
+export const OVERLAY_MATERIALS = [Material.DIRT, Material.GRAVEL, Material.WATER, Material.SIDEWALK, Material.DIRT_ROAD, Material.DEAD_GRASS, Material.BOG, Material.SWAMP_WATER, Material.CONCRETE_FLOOR, Material.METAL_GRATE, Material.ROCK, Material.SNOW, Material.ASH,
+  Material.DIRT_PATH, Material.GRAVEL_PATH, Material.PAVED_ROAD, Material.RAIL_ROAD];
 
 /** The hard, man-made floors whose full CENTER tile is `Footing.PAVED` — what man-made props stand on. */
-export const PAVED_MATERIALS = [Material.GRAVEL, Material.SIDEWALK, Material.DIRT_ROAD, Material.CONCRETE_FLOOR, Material.METAL_GRATE];
+export const PAVED_MATERIALS = [Material.GRAVEL, Material.SIDEWALK, Material.DIRT_ROAD, Material.CONCRETE_FLOOR, Material.METAL_GRATE, Material.GRAVEL_PATH, Material.PAVED_ROAD];
 
 /** Whether `gid` is any tile of `material`'s sheet — edges and centre variants included. */
 export function isMaterialGid(gid, material) {
   const first = MATERIAL_FIRSTGID[material];
-  return gid >= first && gid < first + GIDS_PER_SHEET;
+  return gid >= first && gid < first + gidsOf(material);
 }
 
 /** The overlay material a gid draws, or null for an empty cell. */
 export function overlayMaterialOf(gid) {
   for (const material of OVERLAY_MATERIALS) {
     const first = MATERIAL_FIRSTGID[material];
-    if (gid >= first && gid < first + GIDS_PER_SHEET) return material;
+    if (gid >= first && gid < first + gidsOf(material)) return material;
   }
   return null;
 }
@@ -192,6 +245,8 @@ export function overlayMaterialOf(gid) {
 //
 //   walls              4181-4196   4×4 autotile: 3×3 ring + 4 step pieces
 //   building-and-door  4161-4172   3×3 shell, then door (4170) and sign (4171)
+//   walls-<material>   50001-…     `walls` redrawn per material: 1000 gids each from 50001,
+//                                  16 per block (`CONFIG.wallMaterials`, `skinWalls`)
 //
 // Both are self-describing object sheets in world/objects/, auto-discovered by
 // TilesetSystem, so they need no tilesets.json entry — only a name in the map's
@@ -219,6 +274,9 @@ function nineSlice(firstgid) {
  * only one corner per turn direction, so the second turn came out 4px off-column with an
  * uncapped band end. STEP_* are those four missing turns.
  */
+/** First gid of the grayscale `walls` sheet: a piece's index in every `walls-<material>` block. */
+export const WALL_FIRSTGID = 4181;
+
 export const WALL = {
   TL: 4181, T: 4182, TR: 4183,
   L: 4185, CENTER: 4186, R: 4187,
@@ -284,6 +342,31 @@ export const INDOOR_WALLS = {
   // Shading variants of the two side runs — same 7px stripe, ~70 of 256 pixels different. Rolled
   // per cell so a long side wall does not read as one extruded strip.
   RUN_W_ALT: 4265, RUN_E_ALT: 4266,
+};
+
+/**
+ * A TALL north wall's extra rows — the face continuing below `INDOOR_WALLS.RUN_N`, as the reference
+ * room (`.dev/assets/sprites/indoor-room-2-high-wall/sample_indoor_32.json`) stacks it: RUN_N, then
+ * zero or more FILL rows, then END, whose outline at y15 is the wall meeting the floor. Beside a
+ * doorway cut through the wall the face closes on that edge: `_E` pieces sit west of the doorway
+ * (closed on their east edge), `_W` pieces east of it. Beside a side wall's stripe or a pier the plain
+ * pieces are right — the stripe or pier carries the outline.
+ */
+export const INDOOR_FACES = {
+  FILL: 4244, FILL_E: 4224, FILL_W: 4234,
+  END: 4222, END_E: 4218, END_W: 4235,
+};
+
+/**
+ * A free-standing MASS wall — a block several cells deep in plan, from the sheet's `mass_*` family, as
+ * the reference room stacks one: the CAP row (outline across its top), zero or more W / INTERIOR / E
+ * rows (cap all through, closed on the outer sides), the FACE_START row (the cap's south edge, then
+ * the side face from y6), and an `INDOOR_FACES` END row where that face meets the floor.
+ */
+export const INDOOR_MASS = {
+  CAP_NW: 4205, CAP_N: 4206, CAP_NE: 4207,
+  W: 4215, INTERIOR: 4216, E: 4217,
+  FACE_START_W: 4225, FACE_START: 4226, FACE_START_E: 4227,
 };
 
 /**

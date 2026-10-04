@@ -1,0 +1,16 @@
+# Roof accessories: a pitched roof with moss clumps and stains, more of them once abandoned.
+name: roof-accessories-scatter-house
+description: Clapboard house, 4x4, shingle hip roof, moss clumps and a stain.
+footprint: [4, 4]
+heights: [1, 2]
+entry: enter
+seed: 56
+materials: {wall: siding_green, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: hip, pitch: 0.6, overhang: 2}
+door: {x: 26, w: 9, h: 13}
+windows: {spacing: 20}
+features:
+  - {type: moss_patch, x: 8, y: 12, w: 14, d: 10}
+  - {type: stain, x: 36, y: 24, w: 12, d: 8}
+  - {type: vent_pipe, x: 44, y: 34}
+  - {type: roof_scatter, kinds: [moss_patch, stain], count: 3, seed: 1, conditions: [abandoned]}

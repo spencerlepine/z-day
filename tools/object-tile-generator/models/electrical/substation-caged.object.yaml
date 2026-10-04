@@ -1,0 +1,125 @@
+# Small fenced substation, 3x3 cells: a 2.6 m x 2.0 m chain-link cage (galvanized posts, top rail,
+# see-through diamond mesh as in models/fences/chain-link-fence-*) on a gravel bed, enclosing
+# transformer-box-olive with three insulator bushings on its lid. A "HIGH VOLTAGE" plate hangs
+# centred on the south fence: dull red header band, faded yellow face, worn-black lightning bolt.
+# Instances draw back to front by foot y, so each fence is its own instance (the mesh holes show
+# whatever an earlier instance drew): gravel, north fence, side fences, transformer, bushings,
+# south fence. Every instance's parts are placed from its own foot; the south fence line is
+# image y 45. The collider is one invisible instance covering the whole fenced rectangle.
+name: substation-caged
+description: A small chain-link-caged electrical substation with a transformer and a HIGH VOLTAGE sign.
+cells: [3, 3]
+seed: 1
+render: {depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.3, threshold: 0.3}}
+
+materials:
+  gravel:    {ramp: stone_dark, bands: [-0.9, 0.9, 0.95]}
+  mesh:      {ramp: chain-link-steel, bands: [-0.9, -0.8, -0.7], cutout: "((px + py) % 8 != 0) & ((px - py) % 8 != 0)"}
+  mesh-rust: {ramp: lamp_post_rust, bands: [-0.9, -0.8, -0.7], cutout: "((px + py) % 8 != 0) & ((px - py) % 8 != 0)"}
+  side-mesh: {ramp: chain-link-steel, bands: [-0.9, -0.8, -0.7], cutout: "(px + py) % 2 != 0"}
+  steel:     {ramp: chain-link-steel, bands: [-0.6, -0.25, 0.25], priority: 2}
+  rail:      {ramp: chain-link-steel, bands: [-0.6, 0.0, 0.55], priority: 2}
+  rust:      {ramp: lamp_post_rust, priority: 2}
+  insulator: {ramp: telephone-pole-insulator, priority: 2}
+  sign-face: {ramp: fire-hydrant-yellow, bands: [-0.95, -0.8, 0.2], priority: 3}
+  sign-head: {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.2], priority: 3}
+  sign-bolt: {ramp: trash-can-bag, bands: [-0.95, -0.8, 0.2], priority: 3.5}
+
+instances:
+  # gravel bed inside the cage (foot on the north fence line, listed first: drawn under everything)
+  - foot: [24, 26.64]
+    box: null
+    groups: {bed: {k: 0.0}}
+    parts:
+      - {name: gravel, group: bed, mat: gravel, box: {c: [0, -1.0, 0.015], half: [1.3, 1.0, 0.015]}}
+  # north fence (fence line at image y 45 - 2.0 m * 9.18 px/m)
+  - foot: [24, 26.64]
+    box: null
+    shadow: {rx: 21, ry: 1.2, dy: 0.3}
+    groups:
+      mesh: {k: 0.0}
+      frame: {k: 0.0, join: 0.0}
+    parts:
+      - {name: mesh, group: mesh, mat: mesh, box: {c: [0, 0.01, 0.75], half: [1.3, 0.012, 0.72]},
+         regions: [{where: "(z < 0.16) | ((z < 0.4) & (abs(x - 0.7) < 0.12))", mat: mesh-rust}]}
+      - {name: rail, group: frame, mat: rail, cone: {a: [-1.3, -0.01, 1.5], b: [1.3, -0.01, 1.5], r1: 0.04, r2: 0.04}}
+      - {name: bottom-wire, group: frame, mat: rust, cone: {a: [-1.3, -0.01, 0.06], b: [1.3, -0.01, 0.06], r1: 0.03, r2: 0.03}}
+      - {name: post-w, group: frame, mat: steel, box: {c: [-1.3, -0.04, 0.78], half: [0.06, 0.04, 0.78], radius: 0.02}, regions: [{where: "z < 0.2", mat: rust}]}
+      - {name: post-m, group: frame, mat: steel, box: {c: [0, -0.04, 0.78], half: [0.06, 0.04, 0.78], radius: 0.02}, regions: [{where: "z < 0.2", mat: rust}]}
+      - {name: post-e, group: frame, mat: steel, box: {c: [1.3, -0.04, 0.78], half: [0.06, 0.04, 0.78], radius: 0.02}, regions: [{where: "z < 0.2", mat: rust}]}
+  # west and east fences (edge-on: a 2 px strip of wire, a top rail and a mid post)
+  - foot: [24, 44.9]
+    box: null
+    shadow: {rx: 1.4, ry: 9, dx: -20.8, dy: -9}
+    groups:
+      mesh: {k: 0.0}
+      frame: {k: 0.0, join: 0.0}
+    parts:
+      - {name: mesh, group: mesh, mat: side-mesh, box: {c: [-1.3, 1.0, 0.75], half: [0.0625, 1.0, 0.72]}}
+      - {name: rail, group: frame, mat: rail, cone: {a: [-1.3, 0.0, 1.5], b: [-1.3, 2.0, 1.5], r1: 0.04, r2: 0.04}}
+      - {name: post, group: frame, mat: steel, box: {c: [-1.3, 1.0, 0.78], half: [0.05, 0.05, 0.78], radius: 0.02}, regions: [{where: "z < 0.2", mat: rust}]}
+  - foot: [24.01, 44.9]
+    box: null
+    shadow: {rx: 1.4, ry: 9, dx: 20.8, dy: -9}
+    groups:
+      mesh: {k: 0.0}
+      frame: {k: 0.0, join: 0.0}
+    parts:
+      - {name: mesh, group: mesh, mat: side-mesh, box: {c: [1.3, 1.0, 0.75], half: [0.0625, 1.0, 0.72]}}
+      - {name: rail, group: frame, mat: rail, cone: {a: [1.3, 0.0, 1.5], b: [1.3, 2.0, 1.5], r1: 0.04, r2: 0.04}}
+      - {name: post, group: frame, mat: steel, box: {c: [1.3, 1.0, 0.78], half: [0.05, 0.05, 0.78], radius: 0.02}, regions: [{where: "z < 0.2", mat: rust}]}
+  # the transformer, 0.5 m inside the south fence (its origin = cabinet south edge)
+  - include: transformer-box-olive.object.yaml
+    foot: [24, 40.41]
+    box: null
+    seed: 3
+  # insulator bushings on the lid (same foot, listed after: drawn over the transformer)
+  - foot: [24, 40.41]
+    box: null
+    groups: {bush: {k: 0.0}}
+    parts:
+      - {name: bushing-w, group: bush, mat: insulator, cone: {a: [-0.42, 0.72, 1.22], b: [-0.42, 0.72, 1.55], r1: 0.075, r2: 0.055}}
+      - {name: bushing-m, group: bush, mat: insulator, cone: {a: [0, 0.72, 1.22], b: [0, 0.72, 1.55], r1: 0.075, r2: 0.055}}
+      - {name: bushing-e, group: bush, mat: insulator, cone: {a: [0.42, 0.72, 1.22], b: [0.42, 0.72, 1.55], r1: 0.075, r2: 0.055}}
+      - {name: cap-w, group: bush, mat: steel, ellipsoid: {c: [-0.42, 0.72, 1.6], r: [0.06, 0.06, 0.04]}}
+      - {name: cap-m, group: bush, mat: steel, ellipsoid: {c: [0, 0.72, 1.6], r: [0.06, 0.06, 0.04]}}
+      - {name: cap-e, group: bush, mat: steel, ellipsoid: {c: [0.42, 0.72, 1.6], r: [0.06, 0.06, 0.04]}}
+  # south fence with the warning plate
+  - foot: [24, 45]
+    box: null
+    shadow: {rx: 21, ry: 1.2, dy: 0.3}
+    groups:
+      mesh: {k: 0.0}
+      frame: {k: 0.0, join: 0.0}
+    parts:
+      - {name: mesh, group: mesh, mat: mesh, box: {c: [0, 0.01, 0.75], half: [1.3, 0.012, 0.72]},
+         regions: [{where: "(z < 0.16)", mat: mesh-rust}]}
+      - {name: rail, group: frame, mat: rail, cone: {a: [-1.3, -0.01, 1.5], b: [1.3, -0.01, 1.5], r1: 0.04, r2: 0.04}}
+      - {name: bottom-wire, group: frame, mat: rust, cone: {a: [-1.3, -0.01, 0.06], b: [1.3, -0.01, 0.06], r1: 0.03, r2: 0.03}}
+      - {name: post-w, group: frame, mat: steel, box: {c: [-1.3, -0.04, 0.78], half: [0.06, 0.04, 0.78], radius: 0.02}, regions: [{where: "z < 0.2", mat: rust}]}
+      - {name: post-e, group: frame, mat: steel, box: {c: [1.3, -0.04, 0.78], half: [0.06, 0.04, 0.78], radius: 0.02}, regions: [{where: "z < 0.2", mat: rust}]}
+      - {name: cap-w, group: frame, mat: steel, ellipsoid: {c: [-1.3, -0.04, 1.58], r: [0.07, 0.07, 0.04]}}
+      - {name: cap-e, group: frame, mat: steel, ellipsoid: {c: [1.3, -0.04, 1.58], r: [0.07, 0.07, 0.04]}}
+  # the warning plate: its own instance (same foot line, x a hair east so it draws after the
+  # fence) so it gets its own outline. The bolt is laid out pixel row by pixel row.
+  - foot: [24.02, 45]
+    box: null
+    groups: {sign: {k: 0.0}}
+    parts:
+      - name: plate
+        group: sign
+        mat: sign-face
+        box: {c: [0, -0.05, 0.85], half: [0.34, 0.015, 0.3], radius: 0.01}
+        regions:
+          - {where: "z > 0.962", mat: sign-head}
+          # lightning bolt, top to bottom: ..XX / .XX. / XXXX / .XX. / XX.. (row / column centres
+          # are the image pixel centres: z = (45.6 - row) / 13.1, x = (col + 0.5 - 24.02) / 16)
+          - {where: "(abs(z - 0.9235) < 0.03) & (abs(x - 0.061) < 0.05)", mat: sign-bolt}
+          - {where: "(abs(z - 0.847) < 0.03) & (abs(x + 0.001) < 0.05)", mat: sign-bolt}
+          - {where: "(abs(z - 0.771) < 0.03) & (abs(x + 0.001) < 0.11)", mat: sign-bolt}
+          - {where: "(abs(z - 0.6945) < 0.03) & (abs(x + 0.001) < 0.05)", mat: sign-bolt}
+          - {where: "(abs(z - 0.618) < 0.03) & (abs(x + 0.064) < 0.05)", mat: sign-bolt}
+  # collider only: the whole fenced rectangle
+  - foot: [24, 46]
+    box: [42, 20]
+    parts: [{name: collider, mat: steel, ellipsoid: {c: [0, 0, -1], r: [0.01, 0.01, 0.01]}}]

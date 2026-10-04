@@ -15,11 +15,18 @@ src/systems/world/TilesetSystem.ts). Two rules shape it:
 
 Gids are first-fit in the order objects are listed, so APPENDING an object never moves an existing
 one; reordering or removing does, and would break every map that already places them.
+
+A sheet with `format: atlas` is an interactable sprite atlas instead (the `frames` format
+`SpriteAtlas` reads, beside `src/assets/sprites/tiles/objects/interactable/`): one named frame per
+object, its `solid` the object's foot boxes, and with `highlight: true` a `<name>-highlight` copy
+ringed 1 px in the palette's `highlight` colour, which the game draws while the player is in reach.
+Frames are addressed by name, so an atlas has no gids and its order is free.
 """
 import json
 import os
 from multiprocessing import get_context
 
+import numpy as np
 import yaml
 from PIL import Image
 
@@ -173,11 +180,74 @@ def _footprint_doc(boxes):
     return [{"x": x, "y": y, "width": w, "height": h} for x, y, w, h in boxes]
 
 
+def highlight(img, rgb):
+    """The object with a 1 px ring (4-neighbour) round its opaque pixels; ground shadow kept."""
+    a = np.asarray(img)
+    solid = a[..., 3] == 255
+    sp = np.pad(solid, 1)
+    ring = (~solid) & (sp[:-2, 1:-1] | sp[2:, 1:-1] | sp[1:-1, :-2] | sp[1:-1, 2:])
+    out = a.copy()
+    out[ring] = (*rgb, 255)
+    return Image.fromarray(out, "RGBA")
+
+
+def build_atlas(sheet_path, workers=None):
+    """Returns (atlas JSON dict, atlas image, {frame name: image}, warnings)."""
+    base = os.path.dirname(os.path.abspath(sheet_path))
+    with open(sheet_path) as fh:
+        spec = yaml.safe_load(fh)
+    entries = spec["objects"]
+    paths = [os.path.join(base, e["model"]) for e in entries]
+    rendered = render_many(paths, workers)
+    objs = [Object(p) for p in paths]
+    frames, warnings = [], []
+    for e, obj, path in zip(entries, objs, paths):
+        img, warns = rendered[path]
+        warnings += warns
+        boxes = [{"x": x, "y": y, "width": w, "height": h} for x, y, w, h in obj.foot_boxes()]
+        frames.append((obj.name, img, boxes, (e.get("description") or "").strip()))
+        if spec.get("highlight"):
+            al = np.asarray(img)[..., 3] == 255
+            if al[0].any() or al[-1].any() or al[:, 0].any() or al[:, -1].any():
+                warnings.append(f"{obj.name}: outlined art touches the image edge, so its highlight "
+                                "ring is cut off (use `margin: 2`)")
+            frames.append((f"{obj.name}-highlight", highlight(img, obj.highlight_rgb), None, ""))
+    names = [f[0] for f in frames]
+    if len(set(names)) != len(names):
+        raise ValueError(f"{spec['name']}: two frames share a name")
+    cols = int(spec["columns"])
+    places, rows = pack([(f[1].width // 16, f[1].height // 16) for f in frames], cols)
+    sheet = Image.new("RGBA", (cols * 16, rows * 16), (0, 0, 0, 0))
+    out = {
+        "description": spec.get("description", "").strip(),
+        "image": spec["game_image"],
+        "size": {"w": cols * 16, "h": rows * 16},
+        "frames": {},
+    }
+    for (name, img, boxes, desc), (c, r) in zip(frames, places):
+        sheet.alpha_composite(img, (c * 16, r * 16))
+        fr = {"x": c * 16, "y": r * 16, "w": img.width, "h": img.height}
+        if desc:
+            fr["_comment"] = desc
+        if boxes:
+            fr["solid"] = boxes[0] if len(boxes) == 1 else boxes
+        elif boxes is not None:
+            # `box: null`: walked over. An EMPTY list, because a frame with no `solid` at all blocks
+            # its whole cell (SpriteAtlas.getFrameCollider). Highlight frames (None) stay without one.
+            fr["solid"] = []
+        out["frames"][name] = fr
+    return out, sheet, {f[0]: f[1] for f in frames}, warnings
+
+
 def write_sheet(sheet_path, workers=None):
     base = os.path.dirname(os.path.abspath(sheet_path))
     with open(sheet_path) as fh:
         spec = yaml.safe_load(fh)
-    data, img, images, warnings, tiles, objs, places = build_sheet(sheet_path, workers)
+    if spec.get("format") == "atlas":
+        data, img, images, warnings = build_atlas(sheet_path, workers)
+        tiles = objs = places = None
+    else:
+        data, img, images, warnings, tiles, objs, places = build_sheet(sheet_path, workers)
     png = os.path.normpath(os.path.join(base, spec["png"]))
     js = os.path.normpath(os.path.join(base, spec["json"]))
     os.makedirs(os.path.dirname(png), exist_ok=True)

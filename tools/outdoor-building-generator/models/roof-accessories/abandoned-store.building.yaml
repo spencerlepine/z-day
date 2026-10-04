@@ -1,0 +1,19 @@
+# Roof accessories: surface clutter on a flat roof, and clutter limited to the abandoned variants.
+name: roof-accessories-abandoned-store
+description: Cinder-block store, 5x4, flat tar roof with rocks, puddles, moss, stains and a loose sheet.
+footprint: [5, 4]
+heights: [1, 2]
+entry: enter
+seed: 55
+materials: {wall: cinder_block, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 30, w: 10, h: 13}
+windows: {spacing: 22}
+features:
+  - {type: ac_unit, x: 8, y: 42}
+  - {type: roof_rocks, x: 48, y: 36, w: 18, d: 13, count: 5}
+  - {type: puddle, x: 20, y: 10, w: 16, d: 9}
+  - {type: moss_patch, x: 4, y: 4, w: 14, d: 12}
+  - {type: stain, x: 56, y: 12, w: 14, d: 9}
+  - {type: scrap_sheet, x: 30, y: 30, w: 11, d: 8}
+  - {type: roof_scatter, count: 4, seed: 3, conditions: [abandoned, damaged, collapsed]}

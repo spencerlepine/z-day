@@ -1,0 +1,219 @@
+"""
+Interior wall sheets: the grayscale `indoor-rooms` template re-skinned in every material. See README.md.
+
+    python3 generate-interior-walls.py                            # every material, to output/ only
+    python3 generate-interior-walls.py drywall concrete           # just these (mockups too)
+    python3 generate-interior-walls.py --shadows-enabled false    # no baked shadows
+    python3 generate-interior-walls.py --ship                     # material sheets into src/assets
+    python3 generate-interior-walls.py --ship-base drywall        # overwrite the canonical
+                                                                  # 16x16-indoor-rooms.* with this material
+"""
+import copy
+import json
+import sys
+
+import numpy as np
+from PIL import Image
+
+from decor import DECOR, apply as apply_decor
+from materials import MATERIALS
+from mockup import PLANS, decor_plan, draw_plan, grid, label, sheet_preview
+from paint import check, paint
+from template import HERE, T, Cell, load_classes, load_pieces
+from weather import OFFSET as WEATHERED, check as check_weathered, weather
+
+ROOT = HERE.parent.parent
+STATIC = ROOT / 'src' / 'assets' / 'sprites' / 'tiles' / 'objects' / 'static'
+OUTPUT = HERE / 'output'
+MOCKUPS = OUTPUT / 'mockups'
+
+# Gid ranges: each material owns 1000 gids from its firstgid, append-only once shipped. The outdoor
+# wall materials hold 50001-54xxx; interior materials start at 60001.
+FIRSTGIDS = {'drywall': 60001, 'wood-panel': 61001, 'cinderblock': 62001, 'concrete': 63001,
+             'wallpaper': 64001, 'clinical': 65001, 'sewer-brick': 66001, 'steel': 67001, 'stone': 68001,
+             'cage': 69001, 'glass': 70001}
+
+
+def decor_pieces(pieces):
+    """The decor tiles' metadata: appended after the template's 100 cells, rows 10+ (append-only)."""
+    by_name = {p['name']: p for p in pieces}
+    out = []
+    k = 0
+    for dname, applies in DECOR:
+        for pname in applies:
+            base = by_name[pname]
+            out.append(dict(name=f'{pname}_{dname}', decor=dname, base=base, index=100 + k,
+                            cx=k % 10, cy=10 + k // 10, solid=base['solid'],
+                            description=f"{base['name']} with a baked {dname.replace('_', ' ')} decal on its face — "
+                                        f"same silhouette, connecting edges and collider as the base piece, which "
+                                        f"its description explains. A fake window is a decal, not an opening."))
+            k += 1
+    if len(out) > WEATHERED - 100:
+        raise SystemExit(f'{len(out)} decor tiles overflow the decor rows (100-{WEATHERED - 1})')
+    return out
+
+
+def weathered_pieces(pieces):
+    """The weathered twins' metadata: every named base piece again at firstgid + 200 + k, rows 20-29."""
+    return [dict(name=f"{p['name']}_weathered", base=p, index=WEATHERED + p['index'], cx=p['cx'],
+                 cy=WEATHERED // 10 + p['cy'], solid=p['solid'],
+                 description=f"{p['name']}, weathered — grime, a water streak, a chipped cap, dust; recoloured only, "
+                             f"and nothing within 2px of a cell edge, so it joins exactly as the base piece does. Same "
+                             f"silhouette and collider as the base piece, which its description explains.")
+            for p in pieces if not p['name'].startswith('unused_')]
+
+
+SHEET_ROWS = WEATHERED // 10 + 10
+
+
+def build(mat, classes, tones, scales, pieces, decor, weathered, shadows):
+    """The material's sheet image (base, decor rows, weathered rows) and each piece's image by index."""
+    images = {}
+    cells = {}
+    rows = SHEET_ROWS
+    sheet = np.zeros((rows * T, 10 * T, 4), np.uint8)
+    for p in pieces:
+        box = (slice(p['cy'] * T, (p['cy'] + 1) * T), slice(p['cx'] * T, (p['cx'] + 1) * T))
+        cell = Cell(classes[box], tones[box], scales[box], p['name'])
+        cells[p['name']] = cell
+        im = paint(cell, mat, shadows)
+        check(cell, im, mat['name'])
+        images[p['index']] = im
+        sheet[p['cy'] * T:(p['cy'] + 1) * T, p['cx'] * T:(p['cx'] + 1) * T] = im
+    for d in decor:
+        cell = cells[d['base']['name']]
+        im = apply_decor(d['decor'], images[d['base']['index']], cell, d['index'])
+        check(cell, im, mat['name'])
+        images[d['index']] = im
+        sheet[d['cy'] * T:(d['cy'] + 1) * T, d['cx'] * T:(d['cx'] + 1) * T] = im
+    for w in weathered:
+        cell = cells[w['base']['name']]
+        base = images[w['base']['index']]
+        im = weather(base, cell, (mat['name'], w['index']))
+        check_weathered(cell, base, im, mat['name'])
+        images[w['index']] = im
+        sheet[w['cy'] * T:(w['cy'] + 1) * T, w['cx'] * T:(w['cx'] + 1) * T] = im
+    return Image.fromarray(sheet, 'RGBA'), images
+
+
+def tile_entries(sheet_name, pieces, extras, firstgid):
+    tiles = {}
+    for p in pieces + list(extras):
+        tiles[f"{sheet_name}-{p['cx']}-{p['cy']}"] = {
+            'name': p['name'],
+            'description': p['description'],
+            'gid': firstgid + p['index'],
+            'position': {'x': p['cx'] * T, 'y': p['cy'] * T},
+            'size': {'x': T, 'y': T},
+            'solid': copy.deepcopy(p['solid']),
+        }
+    return tiles
+
+
+def sheet_json(mat, template, obj_name, obj, pieces, decor, weathered, firstgid, shadows):
+    """The material's sheet JSON: the template's tiles verbatim plus the decor and weathered rows."""
+    name = f"{template['name']}-{mat['name']}"
+    rows = SHEET_ROWS
+    return {
+        'name': name,
+        'description': f"{mat['label']} interior walls: {mat['summary']}. Generated by "
+                       f"tools/interior-wall-generator from the grayscale `indoor-rooms` template — never hand-edit. "
+                       f"Rows 0-9 are the template's layout, piece names, and colliders: firstgid + (indoor-rooms gid "
+                       f"- {template['firstgid']}) is the same piece in this material. Rows 10+ are baked DECOR "
+                       f"variants of face pieces (fake windows, posters, vents, grime) — same silhouette and collider "
+                       f"as their base piece, append-only (100-199). Rows 20-29 are WEATHERED twins of the base: "
+                       f"firstgid + 200 + k is piece k, grimier, joining exactly as the base does. Baked shadows "
+                       f"{'on' if shadows else 'off'}.\n\n{template['description']}",
+        'image': f"/sprites/tiles/objects/static/{T}x{T}-indoor-rooms-{mat['name']}.png",
+        'tileWidth': T,
+        'tileHeight': T,
+        'size': {'x': 10, 'y': rows},
+        'firstgid': firstgid,
+        'objects': {f"{obj_name}-{mat['name']}": {**{k: copy.deepcopy(v) for k, v in obj.items() if k != 'tiles'},
+                                                  'size': {'x': 10, 'y': rows},
+                                                  'tiles': tile_entries(name, pieces, decor + weathered, firstgid)}},
+    }
+
+
+def flag(name, default):
+    if name not in sys.argv:
+        return default
+    v = sys.argv[sys.argv.index(name) + 1].lower()
+    if v not in ('true', 'false'):
+        raise SystemExit(f'{name} takes true or false')
+    return v == 'true'
+
+
+def main():
+    argv = sys.argv[1:]
+    shadows = flag('--shadows-enabled', True)
+    ship = '--ship' in argv
+    ship_base = argv[argv.index('--ship-base') + 1] if '--ship-base' in argv else None
+    skip = {'--ship'}
+    if '--shadows-enabled' in argv:
+        i = argv.index('--shadows-enabled')
+        skip |= {argv[i], argv[i + 1]}
+    if ship_base:
+        i = argv.index('--ship-base')
+        skip |= {argv[i], argv[i + 1]}
+    args = [a for a in argv if a not in skip and not a.startswith('--')]
+
+    unknown = set(args) - {m['name'] for m in MATERIALS}
+    if unknown:
+        raise SystemExit(f'unknown material(s): {sorted(unknown)}')
+    if ship_base and ship_base not in {m['name'] for m in MATERIALS}:
+        raise SystemExit(f'--ship-base: unknown material {ship_base}')
+    mats = [m for m in MATERIALS if not args or m['name'] in args or m['name'] == ship_base]
+
+    classes, tones, scales = load_classes()
+    template, obj_name, obj, pieces = load_pieces()
+    decor = decor_pieces(pieces)
+    weathered = weathered_pieces(pieces)
+    by_name = {p['name']: p['index'] for p in pieces}
+    by_name.update({d['name']: d['index'] for d in decor})
+    MOCKUPS.mkdir(parents=True, exist_ok=True)
+
+    template_images = {}
+    tpl = np.array(Image.open(HERE / 'template' / f'{T}x{T}-indoor-rooms.png').convert('RGBA'))
+    for p in pieces:
+        template_images[p['index']] = tpl[p['cy'] * T:(p['cy'] + 1) * T, p['cx'] * T:(p['cx'] + 1) * T]
+
+    by_mat = {}
+    for mat in mats:
+        if mat['name'] not in FIRSTGIDS:
+            raise SystemExit(f"{mat['name']}: no firstgid in FIRSTGIDS")
+        firstgid = FIRSTGIDS[mat['name']]
+        sheet, images = build(mat, classes, tones, scales, pieces, decor, weathered, shadows)
+        data = sheet_json(mat, template, obj_name, obj, pieces, decor, weathered, firstgid, shadows)
+        for dest in [OUTPUT] + ([STATIC] if ship else []):
+            sheet.save(dest / f"{T}x{T}-indoor-rooms-{mat['name']}.png")
+            (dest / f"indoor-rooms-{mat['name']}.json").write_text(json.dumps(data, separators=(',', ':')) + '\n')
+        by_mat[mat['name']] = images
+        sheet_preview(images, pieces, decor).save(MOCKUPS / f"{mat['name']}-sheet-4x.png")
+        plans = PLANS + [('decor-demo', decor_plan([d['name'] for d in decor]))]
+        rows = [[label(draw_plan(plan, images, by_name), f"{mat['label']} — {pname}")] for pname, plan in plans]
+        grid(rows).save(MOCKUPS / f"{mat['name']}-rooms-3x.png")
+
+        if ship_base == mat['name']:
+            # Replace the canonical grayscale sheet in-game: same gids (4201-4300), names, image path —
+            # every existing map keeps working, it just draws this material now. ONLY the 10x10:
+            # `trees` owns 4301+, so decor rows live in the per-material sheets, never here.
+            base = copy.deepcopy(template)
+            base['description'] = (f"GENERATED by tools/interior-wall-generator ({mat['label']}; baked shadows "
+                                   f"{'on' if shadows else 'off'}) — never hand-edit; the grayscale master lives in "
+                                   f"that tool's template/. Decor variants (fake windows, posters, vents) are only in "
+                                   f"the per-material `indoor-rooms-<material>` sheets.\n\n{template['description']}")
+            sheet.crop((0, 0, 10 * T, 10 * T)).save(STATIC / f'{T}x{T}-indoor-rooms.png')
+            (STATIC / '16x16-indoor-rooms.json').write_text(json.dumps(base, separators=(',', ':')) + '\n')
+            print(f"shipped {mat['name']} as the base indoor-rooms sheet (gids {template['firstgid']}+)")
+        print(f"{mat['name']}: gids {firstgid}-{firstgid + WEATHERED + 99} ({len(decor)} decor, {len(weathered)} weathered)")
+
+    # Side-by-side: the template and every built material on the suite plan.
+    cols = {'template': template_images, **by_mat}
+    rows = [[label(draw_plan(PLANS[1][1], images, by_name), name)] for name, images in cols.items()]
+    grid([[r[0] for r in rows[i:i + 2]] for i in range(0, len(rows), 2)]).save(MOCKUPS / 'compare-3x.png')
+    print(f"wrote {OUTPUT}" + (f' and {STATIC}' if ship or ship_base else '') + f": {', '.join(m['name'] for m in mats)}")
+
+
+if __name__ == '__main__':
+    main()

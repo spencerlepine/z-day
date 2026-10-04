@@ -77,11 +77,12 @@ def _shade(obj, inst, yaw, p):
             band += (ndl[m] > th).astype(int)
         band = np.maximum(band - drop[m], 0)
         out[m] = np.asarray(mat["idx"])[band]
-    return out
+    return out, names
 
 
 def render_instance(obj, inst, yaw):
-    """Render one instance into the object's full frame. Returns (indices[h, w], filled mask)."""
+    """Render one instance into the object's full frame.
+    Returns (indices[h, w], filled mask, holes mask: pixels a `cutout` material left see-through)."""
     rnd = obj.rnd
     W, H = obj.size
     ss = int(rnd["supersample"])
@@ -99,7 +100,7 @@ def render_instance(obj, inst, yaw):
     r1 = min(int(math.ceil(ay - v.min() * scale)) + 1, H)
     out = np.zeros((H, W), np.int32)
     if c1 <= c0 or r1 <= r0:
-        return out, out > 0
+        return out, out > 0, out > 0
     w, h = c1 - c0, r1 - r0
     cols = c0 + (np.arange(w * ss) + 0.5) / ss
     rows = r0 + (np.arange(h * ss) + 0.5) / ss
@@ -108,15 +109,33 @@ def render_instance(obj, inst, yaw):
     vs = ((ay - rr) / scale).ravel()
     hit, t, p = _raymarch(inst, yaw, rnd["elevation"], us, vs)
     idx = np.zeros(len(us), np.int32)
+    cut = np.zeros(len(us), bool)
     if hit.any():
-        idx[hit] = _shade(obj, inst, yaw, p[hit])
+        hidx, names = _shade(obj, inst, yaw, p[hit])
+        # see-through materials (chain-link, grates): `cutout` is a numpy expression in the object
+        # image's whole-pixel coords px, py; where it holds, the sample is a hole, not a hit
+        hcut = np.zeros(len(hidx), bool)
+        for name in set(names):
+            expr = obj.mats[name].get("cutout")
+            if expr:
+                m = names == name
+                px = np.floor(cc.ravel()[hit][m]).astype(int)
+                py = np.floor(rr.ravel()[hit][m]).astype(int)
+                hcut[m] = np.asarray(eval(expr, {"np": np, "abs": np.abs}, {"px": px, "py": py}), bool)
+        hidx[hcut] = 0
+        idx[hit] = hidx
+        cut[hit] = hcut
+        hit = hit & ~cut
     depth = np.where(hit, t, np.inf)
 
     blocks = idx.reshape(h, ss, w, ss).transpose(0, 2, 1, 3).reshape(h, w, ss * ss)
     dblocks = depth.reshape(h, ss, w, ss).transpose(0, 2, 1, 3).reshape(h, w, ss * ss)
+    cblocks = cut.reshape(h, ss, w, ss).transpose(0, 2, 1, 3).reshape(h, w, ss * ss)
     sub = np.zeros((h, w), np.int32)
     zsub = np.full((h, w), np.inf)
     need = rnd["coverage"] * ss * ss
+    holes = np.zeros((H, W), bool)
+    holes[r0:r1, c0:c1] = cblocks.sum(-1) >= need
     npal = len(obj.palette)
     for r in range(h):
         for c in range(w):
@@ -141,14 +160,16 @@ def render_instance(obj, inst, yaw):
         sel = filled & nearer
         final[sel] = obj.shadow_of[sub[sel]] if mode == "selout" else 1
     out[r0:r1, c0:c1] = final
-    return out, out > 0
+    return out, out > 0, holes & (out == 0)
 
 
-def outline(ind):
-    """Add the 1 px silhouette ring around the filled pixels (palette index 1)."""
+def outline(ind, holes=None):
+    """Add the 1 px silhouette ring around the filled pixels (palette index 1); `holes` stay clear."""
     filled = ind > 0
     fp = np.pad(filled, 1)
     sil = (~filled) & (fp[:-2, 1:-1] | fp[2:, 1:-1] | fp[1:-1, :-2] | fp[1:-1, 2:])
+    if holes is not None:
+        sil &= ~holes
     out = ind.copy()
     out[sil] = 1
     return out
@@ -175,14 +196,14 @@ def render_object(obj, yaw=0.0):
     order = sorted(range(len(obj.instances)), key=lambda i: (obj.instances[i].foot[1], obj.instances[i].foot[0]))
     for i in order:
         inst = obj.instances[i]
-        ind, filled = render_instance(obj, inst, yaw)
+        ind, filled, holes = render_instance(obj, inst, yaw)
         if margin:
             inner = np.zeros_like(filled)
             inner[margin:H - margin, margin:W - margin] = True
             if (filled & ~inner).any():
                 warnings.append(f"{obj.name}: instance {i} touches the image edge (keep {margin}px clear)")
         if obj.rnd["outline"]:
-            ind = outline(ind)
+            ind = outline(ind, holes)
         canvas = np.where(ind > 0, ind, canvas)
     rgb = obj.palette[canvas]
     a = np.where(canvas > 0, 255, 0).astype(np.uint8)

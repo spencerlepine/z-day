@@ -1,0 +1,39 @@
+# Trailhead kiosk, 1x1 cell (the `wooden_sign` interactable): a wide brown board between two
+# creosote posts under a small peaked roof (two slabs pitched about the y axis, gable to the
+# camera, overhanging the front). On the face a buff trail map (green trail lines, regions) and a
+# small notice pinned beside it. Board faces south with fixed `bands`. Same foot and box as every sign-*; `margin: 2` keeps the
+# outline 1 px off the edge for the atlas's highlight ring.
+name: sign-trailhead
+description: A trailhead kiosk, a mini billboard under a peaked roof, a trail map and a notice pinned to it.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 4]
+shadow: {rx: 6, ry: 1.5, dy: -0.5}
+seed: 1
+render: {margin: 2, depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:  {ramp: telephone-pole-creosote}
+  board: {ramp: bench-bus-stop-wood, bands: [-0.95, -0.8, 5]}
+  paper: {ramp: sign-trailhead-paper, bands: [-0.95, -0.8, 0.2], priority: 2}
+  trail: {ramp: dumpster-green, bands: [-0.95, -0.8, 0.2], priority: 3}
+  roof:  {ramp: telephone-pole-creosote, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  posts: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+  roof:  {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post-w, group: posts, mat: post, cone: {a: [-0.3, 0.06, 0], b: [-0.3, 0.06, 0.62], r1: 0.05, r2: 0.05}}
+  - {name: post-e, group: posts, mat: post, cone: {a: [0.3, 0.06, 0], b: [0.3, 0.06, 0.62], r1: 0.05, r2: 0.05}}
+  - name: board
+    group: board
+    mat: board
+    box: {c: [0, 0.03, 0.42], half: [0.28, 0.02, 0.19]}
+    regions:
+      - {where: "(x > -0.22) & (x < 0.08) & (abs(z - 0.42) < 0.13)", mat: paper}
+      - {where: "(x > 0.13) & (x < 0.23) & (abs(z - 0.47) < 0.07)", mat: paper}
+      - {where: "(x > -0.22) & (x < 0.08) & (abs(z - 0.42) < 0.13) & ((abs((z - 0.38) - 0.6 * (x + 0.07)) < 0.03) | (abs(x + 0.14) < 0.025) & (z > 0.42))", mat: trail}
+  - {name: roof-w, group: roof, mat: roof, rot: [42, 0, 0], box: {c: [-0.15, 0.02, 0.68], half: [0.21, 0.12, 0.03]}}
+  - {name: roof-e, group: roof, mat: roof, rot: [-42, 0, 0], box: {c: [0.15, 0.02, 0.68], half: [0.21, 0.12, 0.03]}}

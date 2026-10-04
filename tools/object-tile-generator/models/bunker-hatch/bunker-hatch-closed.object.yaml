@@ -1,0 +1,42 @@
+# The player's bunker hatch, shut (the `bunker_hatch` interactable, INTACT). Lies flat in the ground:
+# a square poured-concrete collar, and inside it an olive-drab steel lid with a raised rim, a central
+# handwheel on a hub, and a hinge bar along its north edge. Rust where rain pools at the south lip.
+# Walk-over: `box: null`, so it blocks nothing while shut — opening it is what makes it a way down.
+name: bunker-hatch-closed
+description: An olive-drab steel hatch with a handwheel, set flush in a concrete collar, shut.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null    # flush with the ground
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  collar: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  lid:    {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  iron:   {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+  hub:    {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6], priority: 4}
+
+groups:
+  collar: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  # concrete collar filling the cell
+  - {group: collar, mat: collar, box: {c: [0, 0.48, 0.03], half: [0.43, 0.42, 0.03], radius: 0.01}, noise: {amp: 0.006, freq: 9}}
+  # the steel lid, a hair proud of the collar
+  - group: lid
+    mat: lid
+    box: {c: [0, 0.48, 0.065], half: [0.34, 0.33, 0.02], radius: 0.01}
+    regions:
+      - {where: "(y < 0.24) & (x < -0.12)", mat: rust}
+  # hinge bar along the north edge
+  - {group: fit, mat: iron, box: {c: [0, 0.8, 0.09], half: [0.28, 0.025, 0.02]}}
+  # handwheel: a dark ring, four spokes, a bright hub
+  - {group: fit, mat: iron, ellipsoid: {c: [0, 0.47, 0.1], r: [0.19, 0.19, 0.014]}}
+  - {group: fit, mat: lid, ellipsoid: {c: [0, 0.47, 0.11], r: [0.13, 0.13, 0.03]}, op: subtract}
+  - {group: fit, mat: iron, box: {c: [0, 0.47, 0.1], half: [0.15, 0.014, 0.012]}}
+  - {group: fit, mat: iron, box: {c: [0, 0.47, 0.1], half: [0.014, 0.15, 0.012]}}
+  - {group: fit, mat: hub, ellipsoid: {c: [0, 0.47, 0.12], r: [0.045, 0.045, 0.025]}}

@@ -1,0 +1,17 @@
+# Roof accessories: rooftop kit on a flat roof (satellite dish, antenna stub, solar panels, a water tank).
+name: roof-accessories-radio-shack
+description: Concrete-block comms hut, 5x4, flat tar roof, dish, antenna, solar panels, water tank stub.
+footprint: [5, 4]
+heights: [1, 2]
+entry: enter
+seed: 57
+materials: {wall: cinder_block, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 14, w: 10, h: 13}
+windows: {spacing: 22}
+features:
+  - {type: water_tank, x: 54, y: 34}
+  - {type: satellite_dish, x: 10, y: 40}
+  - {type: antenna, x: 30, y: 46, h: 12}
+  - {type: solar_panel, x: 8, y: 10, count: 3}
+  - {type: solar_panel, x: 46, y: 10, count: 2, broken: true, seed: 2}

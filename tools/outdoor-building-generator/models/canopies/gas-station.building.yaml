@@ -1,0 +1,17 @@
+# Canopies: a gas canopy on its kiosk, the kiosk block (flat tar, AC unit) with the canopy block out front.
+name: canopies-gas-station
+description: Gas station, 6x7, a 4x3 kiosk at the back and a 6x4 canopy over the pumps in front.
+blocks:
+  - {rect: [1, 4, 5, 7], h: 1}
+  - {rect: [0, 0, 6, 4], kind: canopy, h: 2, thick: 8, inset: 10}
+heights: [1]
+entry: enter
+seed: 83
+materials: {wall: cinder_block, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {block: 0, x: 26, w: 10, h: 13}
+windows: {spacing: 14, w: 9, h: 7, walls: [south]}
+features:
+  - {type: ac_unit, block: 0, x: 8, y: 26}
+  - {type: vent_pipe, block: 0, x: 50, y: 34}
+  - {type: sign, block: 0, x: 4, z: 9, w: 14, h: 4}

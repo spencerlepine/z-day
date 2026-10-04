@@ -1,0 +1,15 @@
+# Roofs 2: a storey-and-a-half house, a steeper side gable with two dormers in the front slope.
+name: roofs2-dormer-house
+description: Clapboard cape house, 5x4, shingle side gable, two dormers.
+footprint: [5, 4]
+heights: [1, 2]
+entry: enter
+seed: 71
+materials: {wall: siding_grey, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.8, overhang: 2}
+door: {x: 34, w: 9, h: 13}
+windows: {spacing: 20}
+features:
+  - {type: dormer, x: 10, w: 14}
+  - {type: dormer, x: 56, w: 14}
+  - {type: chimney, x: 36, y: 30, h: 8}

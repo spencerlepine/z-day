@@ -1,0 +1,12 @@
+# sign-road-metal turned 90 degrees: the board runs north-south and faces east/west, seen edge-on.
+# The same parts (include); the box and shadow are the turned footprint, which yaw does not rotate.
+name: sign-road-metal-side
+description: The sign-road-metal turned to face east/west.
+cells: [1, 1]
+views: [90]
+render: {margin: 2, depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - include: sign-road-metal.object.yaml
+    foot: [8, 12]
+    box: [4, 6]
+    shadow: {rx: 2, ry: 3.5, dy: -0.5}

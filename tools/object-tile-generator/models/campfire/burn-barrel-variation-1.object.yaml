@@ -1,0 +1,59 @@
+# Burn barrel: the rusty 55-gallon drum (models/drums/oil-drum-rusty) with its lid cut away. The
+# hollow shows a bed of dull embers and two charred sticks poking out; the rim and the upper body
+# are soot-blackened. Same 1x1 cell, foot and round foot box as the oil drum, so a smolder effect
+# (ground row 14) can sit on it. Target sheet: junk (firstgid 7701).
+# Variants include this file and override `vent` / `dent` / `streak` (plain rust here).
+name: burn-barrel-variation-1
+description: A rusted oil drum with the top cut out, embers smouldering inside, soot-blackened rim.
+cells: [1, 1]
+foot: [8, 12]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 41
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  rust:     {ramp: shipping-container-rust}
+  corroded: {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75]}
+  hoop:     {ramp: lamp_post_rust, bands: [0.3, 0.8, 0.98], priority: 2}
+  soot:     {ramp: campfire-char, bands: [-0.3, 0.3, 0.8]}
+  rim:      {ramp: campfire-char, bands: [-0.6, 0.0, 0.5], priority: 3}
+  vent:     {ramp: shipping-container-rust}
+  dent:     {ramp: shipping-container-rust}
+  streak:   {ramp: shipping-container-rust}
+  ember:    {ramp: campfire-ember, bands: [-0.6, -0.1, 0.45], priority: 4}
+  stick:    {ramp: campfire-char, priority: 4}
+  coal:     {ramp: campfire-char, bands: [-0.6, 0.0, 0.6], priority: 4}
+
+groups:
+  drum:  {k: 0.0}
+  fire:  {k: 0.03, join: 0.0}
+  stick: {k: 0.0, join: 0.0}
+
+parts:
+  - name: body
+    group: drum
+    mat: rust
+    cone: {a: [0, 0, -0.3], b: [0, 0, 0.9], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(np.sin(x * 29 + z * 9) + np.sin(y * 23 - x * 11 + z * 31)) > 1.1", mat: corroded}
+      - {where: "((z > 0.18) & (z < 0.23)) | ((z > 0.40) & (z < 0.45))", mat: hoop}
+      - {where: "(z > 0.47 + 0.06 * np.sin(x * 23)) & (z < 0.6)", mat: soot}
+      - {where: "(z > 0.22 + 0.1 * np.sin(x * 61)) & (z < 0.55) & (np.sin(x * 41) > 0.82)", mat: streak}
+      - {where: "(z > 0.09) & (z < 0.15) & (np.sin(np.arctan2(y, x) * 11) > 0.5)", mat: vent}
+      - {where: "((x + 0.1) ** 2 + (z - 0.32) ** 2) < 0.004", mat: dent}
+      - {where: "z > 0.57", mat: rim}
+      # the coals: a part's colour comes from the nearest uncarved part, and inside the hollow that is the
+      # solid drum, so the ember bed is coloured here rather than by its own material
+      - {where: "(x * x + y * y < 0.033) & (z < 0.6)", mat: ember}
+      - {where: "(x * x + y * y < 0.033) & (z < 0.6) & (np.sin(x * 47 + 1) * np.sin(y * 53) > 0.35)", mat: coal}
+  - {name: body-top, group: drum, mat: rust, op: subtract, box: {c: [0, 0, 1.12], half: [0.5, 0.5, 0.5]}}
+  - {name: hollow, group: drum, mat: soot, op: subtract, cone: {a: [0, 0, 0.62], b: [0, 0, 1.3], r1: 0.2, r2: 0.2}}
+  # ember bed filling the bottom of the hollow, lumpy coals
+  - {group: fire, mat: ember, ellipsoid: {c: [0, 0, 0.53], r: [0.2, 0.2, 0.05]}, noise: {amp: 0.02, freq: 14, seed: 3}}
+  - scatter: {count: 6, within: {c: [0, 0.02, 0.57], r: [0.14, 0.14, 0.02]}, shell: 0.3, size: [0.04, 0.06], squash: [1, 1, 0.7], seed: 5}
+    group: fire
+    mat: ember
+  # two charred sticks leaning out over the rim
+  - {group: stick, mat: stick, cone: {a: [-0.04, 0.06, 0.52], b: [-0.15, 0.14, 0.68], r1: 0.04, r2: 0.035}}
+  - {group: stick, mat: stick, cone: {a: [0.05, 0.08, 0.52], b: [0.14, 0.16, 0.64], r1: 0.04, r2: 0.035}}

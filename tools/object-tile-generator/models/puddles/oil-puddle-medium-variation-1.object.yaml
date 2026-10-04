@@ -1,0 +1,36 @@
+# A medium oil spill, 1x1: two overlapping pools of black oil in one grimy stained rim, so the
+# outline is lobed, not an oval; one flat strip of faint oily sheen. Walk-through: no collider.
+# Also the medium base the pairs include.
+name: oil-puddle-medium-variation-1
+description: A medium spill of black oil in a grimy stained rim.
+cells: [1, 1]
+foot: [8, 9]
+box: null
+shadow: null    # lies flat on the ground
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.4, threshold: 0.35}}
+
+materials:
+  mud: {ramp: oil_rim, bands: [0.05, 0.5]}
+  water: {ramp: oil_slick, bands: [0.05, 0.5, 2.0]}
+  sheen: {ramp: oil_slick, bands: [-9, -9, -9]}
+
+groups:
+  rim: {k: 0.04}
+  water: {k: 0.05, join: 0.0}
+
+parts:
+  - {name: rim, group: rim, mat: mud, ellipsoid: {c: [-0.06, 0.02, 0.0], r: [0.34, 0.30, 0.02]}, noise: {amp: 0.012, freq: 8}}
+  - {name: rim-lobe, group: rim, mat: mud, ellipsoid: {c: [0.16, -0.08, 0.0], r: [0.24, 0.22, 0.02]}, noise: {amp: 0.012, freq: 8}}
+  - name: water
+    group: water
+    mat: water
+    ellipsoid: {c: [-0.05, 0.03, 0.01], r: [0.27, 0.23, 0.02]}
+    noise: {amp: 0.01, freq: 9}
+    regions:
+      - {where: "abs(y - 0.6 * x - 0.06) < 0.05", mat: sheen}
+  - name: water-lobe
+    group: water
+    mat: water
+    ellipsoid: {c: [0.16, -0.07, 0.01], r: [0.18, 0.16, 0.02]}
+    noise: {amp: 0.01, freq: 9}

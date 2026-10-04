@@ -43,3 +43,5 @@ objects:
   - {model: ../models/street-props/bus-stop-shelter.object.yaml}
   - {model: ../models/street-props/shopping-cart-upright.object.yaml}
   - {model: ../models/street-props/shopping-cart-tipped.object.yaml}
+  - {model: ../models/street-props/ac-condenser-rusty-variation-1.object.yaml}
+  - {model: ../models/street-props/ac-condenser-rusty-variation-2.object.yaml}

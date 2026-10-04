@@ -424,6 +424,36 @@ def cliff_texture(wx, wy, shade, south, bump, D):
 
 NORTH_FRAY = [2, 2, 2, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2]   # px of grass bulging past a north edge, per px along it: one broad clump a cell
 BROW_HANG = [0, 1, 2, 2, 1, 0, 0, 1, 1, 2, 3, 3, 2, 1, 0, 0]   # px of grass hanging over the rock, per px along the edge
+# How the top's edge is drawn (swapped by `profile`): 'fray', grass — the clumps above — or one of
+# EDGES, per px along the edge (16-periodic, so it tiles): `north` px past a north edge (-1: a bite into
+# it), within NORTH_FRAY's reach so it draws in no other cell; `stones` a loose stone 2 px past it
+# ({px: key}); `hang` px over the rock; `brow` 0 where the lip's highlight breaks to `notch`; `drip`
+# px a vine or icicle runs down a south face below the lip (`drip_keys`: body, tip), `moss` px of moss
+# on the rock under the lip; `foot` puddles at a face's foot: per row from its shadow down ({px: key}),
+# in the shadow's cell. 'a' keys are the material's `accent` ramp.
+EDGE = 'fray'
+EDGES = {
+    # Sand, gravel, dirt: a broken lip of sharp 1 px crumbs and bites, loose stones, hanging a px at most.
+    'rough': dict(north=[1, 0, 1, 1, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 2, 1], stones={1: 's3', 2: 's1', 12: 's2'},
+                  hang=[0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0], brow=[1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0]),
+    # Rock: square steps and flat runs, no hang, the lip split into facets.
+    'angular': dict(north=[1, 1, 1, 1, 0, 0, 0, 0, -1, -1, -1, 0, 1, 1, 2, 2], stones={3: 's3', 4: 's1'},
+                    hang=[0] * T, brow=[1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0], notch='O'),
+    # Mud: a low, smooth lip sagging over the rock, puddles at the foot.
+    'slumped': dict(north=[1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+                    hang=[1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 1],
+                    foot=[{2: 'a0', 3: 'a0', 4: 'a1', 5: 'a0', 6: 'a0', 10: 'a0', 11: 'a1', 12: 'a0', 13: 'a0'},
+                          {3: 'a0', 4: 'a0', 5: 'a1', 11: 'a0', 12: 'a0'}]),
+    # Snow: a rounded cornice over the edge, icicles under it.
+    'drift': dict(north=NORTH_FRAY, hang=[1, 2, 2, 2, 1, 1, 1, 1, 2, 2, 3, 3, 2, 2, 1, 1],
+                  drip={2: 2, 5: 3, 6: 1, 11: 2, 12: 4, 14: 1}, drip_keys=('a1', 'a0')),
+    # Ash: a charred, crumbling lip, cinders and an ember past it.
+    'cinder': dict(north=[0, 1, 0, 1, 0, -1, 0, 0, 0, -1, 0, 1, 0, 1, 1, 0], stones={1: 's2', 3: 'a1', 12: 's1', 14: 's0'},
+                   hang=[0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0], brow=[1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0]),
+    # Grass with its south faces overgrown: the fray, and vines hanging down the rock.
+    'overgrown': dict(drip={1: 8, 4: 4, 9: 11, 10: 5, 13: 7}, drip_keys=('a0', 'a1'),
+                      moss=[2, 3, 2, 1, 0, 0, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2]),
+}
 SHADE_OFFSET, SHADE_STEP = 0.85, 0.27     # N.L -> tone: -0.85 is tone 0, each 0.27 a tone lighter
 
 
@@ -652,9 +682,13 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
     # A ragged brow: along the edge, the grass hangs over the rock in rounded clumps (BROW_HANG px,
     # by the coordinate along the edge, 16-periodic so it tiles), its highlight on the clumps' tips.
     # Painted here, inline: the ground tiles under the top are never touched.
+    style = EDGES.get(EDGE, {})
+
     def hang_into(cells, step, along):
         for yy, xx in cells:
-            h_ = BROW_HANG[along(yy, xx) % T]
+            h_ = style.get('hang', BROW_HANG)[along(yy, xx) % T]
+            if not style.get('brow', [1] * T)[along(yy, xx) % T]:
+                keys[yy, xx] = style.get('notch', 't0')
             if h_ > 0:
                 keys[yy, xx] = 't1'      # the highlight moves down onto the clump's tip
             for k in range(1, h_ + 1):
@@ -665,6 +699,19 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
                 oy, ox = ty + step[0], tx + step[1]
                 if 0 <= oy < Hs and 0 <= ox < Ws and wall[oy, ox] and k == h_:
                     keys[oy, ox] = 'O'
+            # A vine or icicle down a south face, from under the lip, over the rock only, in its cell.
+            n_ = style.get('drip', {}).get(along(yy, xx) % T, 0) if step == (1, 0) else 0
+            for k in range(1, (style['moss'][along(yy, xx) % T] if 'moss' in style and step == (1, 0) else 0) + 1):
+                ty = yy + h_ + k
+                if ty // T != yy // T or not wall[ty, xx]:
+                    break
+                if keys[ty, xx] != 'O':
+                    keys[ty, xx] = 'a1' if k == 1 else 'a0'
+            for k in range(1, n_ + 1):
+                ty = yy + h_ + k
+                if ty // T != yy // T or not wall[ty, xx]:
+                    break
+                keys[ty, xx] = style['drip_keys'][k == n_ or k % 3 == 0]
 
     wx_ = lambda yy, xx: x0 * T + xx
     wy_ = lambda yy, xx: y0 * T + yy
@@ -689,9 +736,14 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
         empty = np.vectorize(lambda k: k is None, otypes=[bool])(keys)
         floor = empty & (ground | top) & (lvl < dirt_below) & near & ~floor_cells
         keys[floor] = 't1'
+    stones = []
     for yy, xx in zip(*np.nonzero(north & (keys == 'O') & lower_north)):
-        f = NORTH_FRAY[(x0 * T + xx) % T]
-        if not f:
+        f = style.get('north', NORTH_FRAY)[(x0 * T + xx) % T]
+        if (x0 * T + xx) % T in style.get('stones', {}):
+            stones.append((yy - 2, xx, yy))
+        if f < 0 and yy + 1 < Hs and north[yy + 1, xx]:
+            keys[yy, xx], keys[yy + 1, xx] = None, 'O'
+        if f <= 0:
             continue
         keys[yy, xx] = 't1'
         for k in range(1, f + 1):
@@ -704,8 +756,18 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
     under = ground | top
     ring = under & ~tuft & ~brow & (shifted(tuft, 1, 0, False) | shifted(tuft, -1, 0, False) | shifted(tuft, 0, 1, False) | shifted(tuft, 0, -1, False))
     keys[ring] = 'O'
+    for ty, xx, yy in stones:
+        if ty >= 0 and keys[ty, xx] is None and keys[ty + 1, xx] is None and (ground[ty, xx] or (top[ty, xx] and lvl[ty, xx] < lvl[yy, xx])):
+            keys[ty, xx] = style['stones'][(x0 * T + xx) % T]
     # Cast shadow under the foot: on the ground, or on the lower top a higher face stands on.
     shadow = (ground | (top & (shifted(lvl, -1, 0, 0) > lvl))) & shifted(wall, -1, 0, False) & ~tuft & ~ring
     keys[shadow] = 'sh'
+    rows_ = np.arange(Hs)[:, None]
+    for d, puddle in enumerate(style.get('foot', [])):
+        at = shifted(shadow, -d, 0, False) & (rows_ // T == (rows_ - d) // T)
+        if d:
+            at &= np.vectorize(lambda k: k is None, otypes=[bool])(keys)
+        for u, k in puddle.items():
+            keys[at & ((x0 * T + np.arange(Ws)[None, :]) % T == u)] = k
     solid = wall | brow
     return keys, solid, north | tuft | ring, surface

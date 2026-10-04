@@ -1,0 +1,41 @@
+# Firewood stack (2x1): split logs piled in three rows between two stakes, sawn ends facing south
+# so the pale cut faces read at 1x. Each log is a rounded box running north-south (a flat end, which
+# a capsule would not give); the ends are staggered a few cm so the selout line separates them.
+# The collider is the stack's ground footprint.
+name: firewood-stack-horizontal
+description: A stack of split firewood logs between two stakes, sawn ends facing out.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 14, ry: 2.5, dy: -2}
+seed: 1
+render: {depth_jump: 0.03, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  bark:   {ramp: oak_bark, bands: [-0.5, -0.05, 0.5]}
+  bark_b: {ramp: conifer_bark, bands: [-0.5, -0.05, 0.5]}
+  bark_c: {ramp: dead_wood, bands: [-0.5, -0.05, 0.5]}
+  end:    {ramp: cut_wood, bands: [-5, 0.5], priority: 1.5}   # the two pale tones only: sawn faces pop
+  stake:  {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  logs: {k: 0.0}
+  stakes: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: logs, mat: bark, box: {c: [-0.675, 0.190, 0.120], half: [0.118, 0.19, 0.113], radius: 0.07}, regions: [{where: "y < 0.020", mat: end}]}
+  - {group: logs, mat: bark_c, box: {c: [-0.405, 0.210, 0.120], half: [0.110, 0.19, 0.105], radius: 0.07}, regions: [{where: "y < 0.040", mat: end}]}
+  - {group: logs, mat: bark, box: {c: [-0.135, 0.225, 0.120], half: [0.124, 0.19, 0.119], radius: 0.07}, regions: [{where: "y < 0.055", mat: end}]}
+  - {group: logs, mat: bark_b, box: {c: [0.135, 0.240, 0.120], half: [0.118, 0.19, 0.113], radius: 0.07}, regions: [{where: "y < 0.070", mat: end}]}
+  - {group: logs, mat: bark, box: {c: [0.405, 0.260, 0.120], half: [0.110, 0.19, 0.105], radius: 0.07}, regions: [{where: "y < 0.090", mat: end}]}
+  - {group: logs, mat: bark_c, box: {c: [0.675, 0.190, 0.120], half: [0.124, 0.19, 0.119], radius: 0.07}, regions: [{where: "y < 0.020", mat: end}]}
+  - {group: logs, mat: bark, box: {c: [-0.540, 0.210, 0.335], half: [0.118, 0.19, 0.113], radius: 0.07}, regions: [{where: "y < 0.040", mat: end}]}
+  - {group: logs, mat: bark_b, box: {c: [-0.270, 0.225, 0.335], half: [0.110, 0.19, 0.105], radius: 0.07}, regions: [{where: "y < 0.055", mat: end}]}
+  - {group: logs, mat: bark, box: {c: [0.000, 0.240, 0.335], half: [0.124, 0.19, 0.119], radius: 0.07}, regions: [{where: "y < 0.070", mat: end}]}
+  - {group: logs, mat: bark_c, box: {c: [0.270, 0.260, 0.335], half: [0.118, 0.19, 0.113], radius: 0.07}, regions: [{where: "y < 0.090", mat: end}]}
+  - {group: logs, mat: bark, box: {c: [0.540, 0.190, 0.335], half: [0.110, 0.19, 0.105], radius: 0.07}, regions: [{where: "y < 0.020", mat: end}]}
+  - {group: logs, mat: bark_b, box: {c: [-0.405, 0.210, 0.550], half: [0.124, 0.19, 0.119], radius: 0.07}, regions: [{where: "y < 0.040", mat: end}]}
+  - {group: logs, mat: bark, box: {c: [-0.135, 0.225, 0.550], half: [0.118, 0.19, 0.113], radius: 0.07}, regions: [{where: "y < 0.055", mat: end}]}
+  - {group: logs, mat: bark_c, box: {c: [0.270, 0.240, 0.550], half: [0.110, 0.19, 0.105], radius: 0.07}, regions: [{where: "y < 0.070", mat: end}]}
+  - {name: stake-w, group: stakes, mat: stake, cone: {a: [-0.88, 0.2, 0], b: [-0.88, 0.2, 0.6], r1: 0.05, r2: 0.045}}
+  - {name: stake-e, group: stakes, mat: stake, cone: {a: [0.88, 0.2, 0], b: [0.88, 0.2, 0.58], r1: 0.05, r2: 0.045}}

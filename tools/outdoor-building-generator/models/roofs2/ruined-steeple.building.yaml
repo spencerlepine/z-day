@@ -1,0 +1,15 @@
+# Roofs 2: a shelled chapel tower: an octagonal spire broken off to a stub, on a burnt-out stone base.
+name: roofs2-ruined-steeple
+description: Block bell tower, 2x2, octagonal spire snapped off to a stub.
+footprint: [2, 2]
+heights: [3, 2]
+entry: facade
+seed: 73
+materials: {wall: cinder_block, roof: roof_shake, trim: trim_concrete, door: door_wood}
+roof: {type: spire, sides: 8, height: 36, cut: 14, overhang: 1}
+door: {w: 9, h: 14}
+features:
+  - {type: window, x: center, w: 6, h: 8, z: 34, state: louvred}
+  - {type: window, wall: east, x: center, w: 6, h: 8, z: 34, state: louvred}
+  - {type: window, wall: west, x: center, w: 6, h: 8, z: 34, state: louvred}
+  - {type: window, wall: north, x: center, w: 6, h: 8, z: 34, state: louvred}

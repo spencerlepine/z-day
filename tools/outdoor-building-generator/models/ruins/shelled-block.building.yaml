@@ -1,0 +1,15 @@
+# Ruins: a two-storey concrete block with its north-east corner blown off, floor by floor.
+name: ruins-shelled-block
+description: Concrete apartment block, 6x4, flat roof, NE corner shelled away in steps, rebar, rubble.
+footprint: [6, 4]
+heights: [2, 3]
+entry: facade
+seed: 91
+materials: {wall: concrete, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 20, w: 10, h: 14}
+windows: {spacing: 18, w: 8, h: 8, state: {broken: 2, empty: 3, boarded: 1}}
+features:
+  - {type: ruin_edge, at: ne, depth: 0.6, seed: 4}
+  - {type: roof_rocks, x: 10, y: 34, w: 14, d: 10, count: 5, mat: rubble}
+  - {type: stain, x: 6, y: 8, w: 18, d: 10}

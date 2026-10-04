@@ -1,0 +1,1518 @@
+{
+  "name": "indoor-rooms",
+  "description": "Interior tileset for indoor rooms — a 10x10 grid of 16x16 tiles, gids 4201-4300, where gid = firstgid + (row * 10 + col) and a tile's `position` is its PIXEL offset (col * 16, row * 16). All 100 cells are declared; 50 hold art and 50 are fully transparent and marked `unused_`.\n\nHalved from the 32x32 authoring sheet beside it (`32x32-walls-palette.*`), and losslessly: that sheet has no feature thinner than 2px — every one of its 2x2 pixel blocks is uniform — so sampling every second pixel loses nothing, and re-upscaling this image reproduces the 32px original byte for byte. Edit the 32px sheet and re-halve it; do not touch this PNG directly.\n\nFOUR COLOURS CARRY EVERYTHING. Dark #3A3A50 is outline. White #F8F8F8 is a wall's TOP surface, the part you see from above. Sage #9CA99E is a wall's SOUTH-FACING SIDE, drawn hanging below its cap and over the floor. Grey tile is FLOOR. So white-over-sage is a wall you see the front of, white alone is a wall seen only from above, and grey is where you walk.\n\nTWO SHAPES BUILD EVERY WALL. A horizontal wall is a 6px CAP BAND — outline y0, white y1-4, outline y5 — and that band is the wall's footprint in plan. A vertical wall is a 7px STRIPE — outline, 5px white, outline — and which side of its cell the stripe hugs is how this sheet carries handedness: a stripe at x9-15 has floor to its east and so is a WEST wall, a stripe at x0-6 is an EAST wall. Mixing the two in one run makes a wall jump 9px mid-length, which is the same failure `outdoor-walls.json` documents outdoors.\n\nA WALL'S HEIGHT IS DRAWN AS SEPARATE CELLS, and that is the one thing that makes this sheet different from `outdoor-walls.json` to use. Outdoors a wall's footprint and its height share a single cell, so its collider has to be the thin strip at its base — which is what makes it walk-behind, and what lets the player overlap its upper pixels. Here a north wall is a cap cell, then zero or more `face_fill` cells, then a `face_end` cell, and every one of them is wall through and through. So they block whole, none of them is walk-behind, and none needs to be: the cap always blocks before the player could reach a position north of a face.\n\nThe pieces fall into six families, named by their prefix. `wall_` is the room perimeter — runs, end caps and openings for all four sides. `face_` is the sage side hanging below a wall, in fill and terminating variants. `mass_` is a wall several cells thick in plan, with its own nine-slice edges. `pier_` is a free-standing interior wall, including the corners and T where one meets another. `floor_` is the walkable grey tile, plain plus grout-edge variants. `void_` is unlit space.",
+  "image": "/sprites/tiles/objects/static/16x16-indoor-rooms.png",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "size": {
+    "x": 10,
+    "y": 10
+  },
+  "firstgid": 4201,
+  "objects": {
+    "indoor-rooms": {
+      "description": "The whole 10x10 sheet as one object, in grid order, so every cell's gid, key and pixel offset line up arithmetically and none can be forgotten. A tile's family is carried by its `name` prefix rather than by object grouping — see the sheet description.",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "x": 10,
+        "y": 10
+      },
+      "tiles": {
+        "indoor-rooms-0-0": {
+          "name": "unused_c0_r0",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4201,
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-1-0": {
+          "name": "void_fill",
+          "description": "Flat unlit dark, the same colour every outline uses, with no shading and no edge — unlit space rather than a surface. Blocks: a void is not somewhere to walk.",
+          "gid": 4202,
+          "position": {
+            "x": 16,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-2-0": {
+          "name": "unused_c2_r0",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4203,
+          "position": {
+            "x": 32,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-3-0": {
+          "name": "unused_c3_r0",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4204,
+          "position": {
+            "x": 48,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-4-0": {
+          "name": "mass_cap_north_west",
+          "description": "North-west corner of a wall MASS — a structure several cells thick in plan. Cap outline across y0, then the west outline runs down x0 from y5. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4205,
+          "position": {
+            "x": 64,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-5-0": {
+          "name": "mass_cap_north",
+          "description": "North edge of a wall mass — cap outline across y0, white below it, no vertical outline. Repeat horizontally. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4206,
+          "position": {
+            "x": 80,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-6-0": {
+          "name": "mass_cap_north_east",
+          "description": "North-east corner of a wall mass — mirror of mass_cap_north_west, with the east outline down x15. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4207,
+          "position": {
+            "x": 96,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-7-0": {
+          "name": "wall_run_north_end_east",
+          "description": "A north wall run that STOPS: cap closed at its east edge (x15 outlined at y1-4) with the sage side face below at y6-15. A band is drawn to continue, so a run that ends needs this or it shows raw fill. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4208,
+          "position": {
+            "x": 112,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-8-0": {
+          "name": "unused_c8_r0",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4209,
+          "position": {
+            "x": 128,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-9-0": {
+          "name": "unused_c9_r0",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4210,
+          "position": {
+            "x": 144,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-0-1": {
+          "name": "wall_west_north_end",
+          "description": "North end of a WEST wall. A vertical wall is a 7px stripe — outline, 5px of white top surface, outline — and which side of its cell the stripe hugs is how this sheet carries handedness. A stripe at x9-15 sits against floor to its EAST, so it is a WEST wall; a stripe at x0-6 is an EAST wall. Mixing the two in one run is what makes a wall jump 9px mid-length. The horizontal outline at y5 is a course seam, so a long run does not read as one extruded block. Collider is exactly the 7 columns the stripe covers, full height: a wall is crossed sideways, and a shorter box would leave a hole between rows.",
+          "gid": 4211,
+          "position": {
+            "x": 0,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 9,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        },
+        "indoor-rooms-1-1": {
+          "name": "wall_run_north",
+          "description": "The north wall run, repeat horizontally. The cap is the 6px band every horizontal wall in this sheet is built from — outline at y0, white top surface at y1-4, outline at y5. It is the wall's FOOTPRINT in plan; anything sage below it is the wall's side, drawn over the floor rather than standing on it. Here the face begins in this same cell at y6-15 and continues into the cells below — see face_fill and face_end. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4212,
+          "position": {
+            "x": 16,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-2-1": {
+          "name": "wall_east_north_end",
+          "description": "North end of an EAST wall — mirror of wall_west_north_end, stripe at x0-6, same course seam at y5. A vertical wall is a 7px stripe — outline, 5px of white top surface, outline — and which side of its cell the stripe hugs is how this sheet carries handedness. A stripe at x9-15 sits against floor to its EAST, so it is a WEST wall; a stripe at x0-6 is an EAST wall. Mixing the two in one run is what makes a wall jump 9px mid-length.",
+          "gid": 4213,
+          "position": {
+            "x": 32,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        },
+        "indoor-rooms-3-1": {
+          "name": "unused_c3_r1",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4214,
+          "position": {
+            "x": 48,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-4-1": {
+          "name": "mass_west",
+          "description": "A wall mass's west edge — outline down x0, white east of it. Repeat vertically. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4215,
+          "position": {
+            "x": 64,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-5-1": {
+          "name": "mass_interior",
+          "description": "A wall mass's interior — white edge to edge, no outline anywhere. Fill the middle of a mass with it. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4216,
+          "position": {
+            "x": 80,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-6-1": {
+          "name": "mass_east",
+          "description": "A wall mass's east edge — outline down x15. Repeat vertically. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4217,
+          "position": {
+            "x": 96,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-7-1": {
+          "name": "face_end_east",
+          "description": "The bottom of a wall's sage side face, closed on its EAST edge (x15) and by the outline across y15 where it meets the floor. Pixel-identical to the cell at (6, 3). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4218,
+          "position": {
+            "x": 112,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-8-1": {
+          "name": "unused_c8_r1",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4219,
+          "position": {
+            "x": 128,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-9-1": {
+          "name": "unused_c9_r1",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4220,
+          "position": {
+            "x": 144,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-0-2": {
+          "name": "wall_west_run",
+          "description": "WEST wall run, repeat vertically — stripe at x9-15, no seam and no cap, so it tiles against itself. A vertical wall is a 7px stripe — outline, 5px of white top surface, outline — and which side of its cell the stripe hugs is how this sheet carries handedness. A stripe at x9-15 sits against floor to its EAST, so it is a WEST wall; a stripe at x0-6 is an EAST wall. Mixing the two in one run is what makes a wall jump 9px mid-length.",
+          "gid": 4221,
+          "position": {
+            "x": 0,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 9,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        },
+        "indoor-rooms-1-2": {
+          "name": "face_end",
+          "description": "The bottom of a wall's sage side face — sage down to y14, then the outline at y15 that is the wall meeting the floor. Repeat horizontally. Pixel-identical to the cell at (5, 3). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4222,
+          "position": {
+            "x": 16,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-2-2": {
+          "name": "wall_east_run",
+          "description": "EAST wall run, repeat vertically — stripe at x0-6. A vertical wall is a 7px stripe — outline, 5px of white top surface, outline — and which side of its cell the stripe hugs is how this sheet carries handedness. A stripe at x9-15 sits against floor to its EAST, so it is a WEST wall; a stripe at x0-6 is an EAST wall. Mixing the two in one run is what makes a wall jump 9px mid-length.",
+          "gid": 4223,
+          "position": {
+            "x": 32,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        },
+        "indoor-rooms-3-2": {
+          "name": "face_fill_east",
+          "description": "Wall side face, middle course, closed on its EAST edge (outline at x15). Tiles vertically between a cap above and a face_end below, for a wall taller than two cells. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4224,
+          "position": {
+            "x": 48,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-4-2": {
+          "name": "mass_face_start_west",
+          "description": "A mass's south-west corner where its side face begins: west outline down x0, cap ending at y5, sage face below. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4225,
+          "position": {
+            "x": 64,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-5-2": {
+          "name": "mass_face_start",
+          "description": "A mass's south edge where its side face begins — cap at y0-4 with no vertical outline, so it continues north into mass_interior, then the face from y6. Repeat horizontally. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4226,
+          "position": {
+            "x": 80,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-6-2": {
+          "name": "mass_face_start_east",
+          "description": "Mirror of mass_face_start_west — the mass's south-east corner, east outline down x15. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4227,
+          "position": {
+            "x": 96,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-7-2": {
+          "name": "wall_run_north_west_end_faced",
+          "description": "Like mass_face_start_west but ALSO closed across y0, so its cap does not continue north — a wall exactly one cap deep, ending at its west edge, with a face below. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4228,
+          "position": {
+            "x": 112,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-8-2": {
+          "name": "unused_c8_r2",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4229,
+          "position": {
+            "x": 128,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-9-2": {
+          "name": "unused_c9_r2",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4230,
+          "position": {
+            "x": 144,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-0-3": {
+          "name": "wall_west_south_end",
+          "description": "South end of a WEST wall — the stripe's last 6px (x9-15, y0-5), closed on all four sides with nothing below. Collider is that block alone, so the floor south of where the wall stops stays walkable right up to it.",
+          "gid": 4231,
+          "position": {
+            "x": 0,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 9,
+            "y": 0,
+            "width": 7,
+            "height": 6
+          }
+        },
+        "indoor-rooms-1-3": {
+          "name": "wall_run_south",
+          "description": "The SOUTH wall run, repeat horizontally — cap band only, with nothing below it. A south wall shows no sage face: its side would point away from the camera, into the void beyond the room. Collider is the band, which is also the whole of the art, so the player walks up to the wall from the north and stops at it.",
+          "gid": 4232,
+          "position": {
+            "x": 16,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 16,
+            "height": 6
+          }
+        },
+        "indoor-rooms-2-3": {
+          "name": "wall_east_south_end",
+          "description": "South end of an EAST wall — mirror of wall_west_south_end, the stripe's last 6px at x0-6.",
+          "gid": 4233,
+          "position": {
+            "x": 32,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 7,
+            "height": 6
+          }
+        },
+        "indoor-rooms-3-3": {
+          "name": "face_fill_west",
+          "description": "Wall side face, middle course, closed on its WEST edge (outline at x0). Mirror of face_fill_east. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4234,
+          "position": {
+            "x": 48,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-4-3": {
+          "name": "face_end_west",
+          "description": "The bottom of a wall's side face, closed on its WEST edge (x0) and by the outline at y15. Pixel-identical to the cell at (7, 3). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4235,
+          "position": {
+            "x": 64,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-5-3": {
+          "name": "face_end_alt",
+          "description": "Pixel-identical to face_end at (1, 2) — the face bottom, no vertical outline. Declared separately because it is the copy the sample room actually uses under the north wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4236,
+          "position": {
+            "x": 80,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-6-3": {
+          "name": "face_end_east_alt",
+          "description": "Pixel-identical to face_end_east at (7, 1) — the face bottom closed on its east edge. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4237,
+          "position": {
+            "x": 96,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-7-3": {
+          "name": "face_end_west_alt",
+          "description": "Pixel-identical to face_end_west at (4, 3) — the face bottom closed on its west edge. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4238,
+          "position": {
+            "x": 112,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-8-3": {
+          "name": "unused_c8_r3",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4239,
+          "position": {
+            "x": 128,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-9-3": {
+          "name": "unused_c9_r3",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4240,
+          "position": {
+            "x": 144,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-0-4": {
+          "name": "unused_c0_r4",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4241,
+          "position": {
+            "x": 0,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-1-4": {
+          "name": "unused_c1_r4",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4242,
+          "position": {
+            "x": 16,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-2-4": {
+          "name": "unused_c2_r4",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4243,
+          "position": {
+            "x": 32,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-3-4": {
+          "name": "face_fill",
+          "description": "Wall side face, middle course, no outline on any edge — sage across the whole cell. Tiles in both axes, so it fills the middle of any face taller or wider than the pieces around it. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4244,
+          "position": {
+            "x": 48,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-4-4": {
+          "name": "floor_edge_north_east",
+          "description": "Interior floor, grey tile pattern, with sage grout along part of its north-east and a sage run across its south edge. Walkable: a floor that blocked would seal the room.",
+          "gid": 4245,
+          "position": {
+            "x": 64,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-5-4": {
+          "name": "floor_edge_north",
+          "description": "Interior floor with sage grout at its north-east corner only. Walkable.",
+          "gid": 4246,
+          "position": {
+            "x": 80,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-6-4": {
+          "name": "floor_plain_a",
+          "description": "Interior floor, grey tile pattern edge to edge with no grout seam. Walkable.",
+          "gid": 4247,
+          "position": {
+            "x": 96,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-7-4": {
+          "name": "pier_corner_west_to_south",
+          "description": "A cap band arriving from the WEST that turns south into a full-width wall: band closed at x15, wall below outlined down both edges. The north-east corner of a free-standing interior wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4248,
+          "position": {
+            "x": 112,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-8-4": {
+          "name": "pier_tee_from_band",
+          "description": "A cap band running clean through (white across all of y1-4) with a full-width wall dropping south below it — the T-piece, for where an east-west run continues PAST a north-south wall instead of turning at it. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4249,
+          "position": {
+            "x": 128,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-9-4": {
+          "name": "pier_corner_east_to_south",
+          "description": "Mirror of pier_corner_west_to_south — the band arrives from the EAST and turns south. The north-west corner of a free-standing interior wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4250,
+          "position": {
+            "x": 144,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-0-5": {
+          "name": "unused_c0_r5",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4251,
+          "position": {
+            "x": 0,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-1-5": {
+          "name": "unused_c1_r5",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4252,
+          "position": {
+            "x": 16,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-2-5": {
+          "name": "unused_c2_r5",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4253,
+          "position": {
+            "x": 32,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-3-5": {
+          "name": "unused_c3_r5",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4254,
+          "position": {
+            "x": 48,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-4-5": {
+          "name": "floor_edge_south",
+          "description": "Interior floor with a sage grout run across the west half of its south edge. Walkable.",
+          "gid": 4255,
+          "position": {
+            "x": 64,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-5-5": {
+          "name": "floor_plain_b",
+          "description": "Interior floor, grey tile pattern edge to edge — the plain fill tile, and the one to reach for when filling a room. Hardcoded as `INDOOR_FLOOR_GID` in tools/seed-map-generator/generate-maps.mjs, which fills every generated room's ground-base layer with it, so this gid must not move. Walkable: a floor that blocked would seal the room.",
+          "gid": 4256,
+          "position": {
+            "x": 80,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-6-5": {
+          "name": "floor_edge_south_east",
+          "description": "Interior floor with sage grout down its east edge and across its south edge. Walkable.",
+          "gid": 4257,
+          "position": {
+            "x": 96,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-7-5": {
+          "name": "unused_c7_r5",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4258,
+          "position": {
+            "x": 112,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-8-5": {
+          "name": "pier_north_cap",
+          "description": "North cap of a free-standing interior wall — outline across y0 and down both edges, open at the bottom so it continues south. Pixel-identical to the cell at (6, 6). Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4259,
+          "position": {
+            "x": 128,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-9-5": {
+          "name": "unused_c9_r5",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4260,
+          "position": {
+            "x": 144,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-0-6": {
+          "name": "unused_c0_r6",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4261,
+          "position": {
+            "x": 0,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-1-6": {
+          "name": "unused_c1_r6",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4262,
+          "position": {
+            "x": 16,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-2-6": {
+          "name": "unused_c2_r6",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4263,
+          "position": {
+            "x": 32,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-3-6": {
+          "name": "unused_c3_r6",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4264,
+          "position": {
+            "x": 48,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-4-6": {
+          "name": "wall_west_run_alt",
+          "description": "WEST wall run — same 7px stripe at x9-15 as wall_west_run, with slightly different shading. A vertical wall is a 7px stripe — outline, 5px of white top surface, outline — and which side of its cell the stripe hugs is how this sheet carries handedness. A stripe at x9-15 sits against floor to its EAST, so it is a WEST wall; a stripe at x0-6 is an EAST wall. Mixing the two in one run is what makes a wall jump 9px mid-length.",
+          "gid": 4265,
+          "position": {
+            "x": 64,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 9,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        },
+        "indoor-rooms-5-6": {
+          "name": "wall_east_run_alt",
+          "description": "EAST wall run — same 7px stripe at x0-6 as wall_east_run, with slightly different shading. A vertical wall is a 7px stripe — outline, 5px of white top surface, outline — and which side of its cell the stripe hugs is how this sheet carries handedness. A stripe at x9-15 sits against floor to its EAST, so it is a WEST wall; a stripe at x0-6 is an EAST wall. Mixing the two in one run is what makes a wall jump 9px mid-length.",
+          "gid": 4266,
+          "position": {
+            "x": 80,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 7,
+            "height": 16
+          }
+        },
+        "indoor-rooms-6-6": {
+          "name": "column_head",
+          "description": "A free-standing COLUMN's head. Pixel-identical to pier_north_cap at (8, 5) — the sheet ships the two as duplicates — and this copy is the one repurposed for columns, which is why its collider differs from its twin's. Stack it over pier_face_end to get a one-tile-wide, two-tall pillar: white top, sage front, outlined on all four sides.\n\nCollider is a narrow 10x10 box rather than the whole cell, and its `y` of 6 is load-bearing twice over: it keeps the box off the head's top edge so the player can brush past a pillar rather than colliding with a full tile, and being above y0 it makes the head WALK-BEHIND (getDepthBaseline), so an entity passing north of the pillar is drawn behind it. Its twin keeps the whole-cell box because a pier is a wall and has to seal.",
+          "gid": 4267,
+          "position": {
+            "x": 96,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 6,
+            "width": 10,
+            "height": 10
+          }
+        },
+        "indoor-rooms-7-6": {
+          "name": "unused_c7_r6",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4268,
+          "position": {
+            "x": 112,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-8-6": {
+          "name": "pier_run",
+          "description": "A free-standing interior wall's vertical run, repeat vertically — outline down x0 and x15, white between, no horizontal outline so it tiles against itself. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4269,
+          "position": {
+            "x": 128,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-9-6": {
+          "name": "unused_c9_r6",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4270,
+          "position": {
+            "x": 144,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-0-7": {
+          "name": "unused_c0_r7",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4271,
+          "position": {
+            "x": 0,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-1-7": {
+          "name": "unused_c1_r7",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4272,
+          "position": {
+            "x": 16,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-2-7": {
+          "name": "unused_c2_r7",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4273,
+          "position": {
+            "x": 32,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-3-7": {
+          "name": "unused_c3_r7",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4274,
+          "position": {
+            "x": 48,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-4-7": {
+          "name": "wall_run_south_end_east",
+          "description": "A south wall run that STOPS at its EAST edge (outline at x15, y1-4), with nothing below. Use as the last cell before an opening in the south wall.",
+          "gid": 4275,
+          "position": {
+            "x": 64,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 16,
+            "height": 6
+          }
+        },
+        "indoor-rooms-5-7": {
+          "name": "wall_run_south_end_west",
+          "description": "Mirror of wall_run_south_end_east — a south wall run closed at its WEST edge. Use as the first cell after an opening.",
+          "gid": 4276,
+          "position": {
+            "x": 80,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 16,
+            "height": 6
+          }
+        },
+        "indoor-rooms-6-7": {
+          "name": "wall_run_south_tee",
+          "description": "A south wall run whose TOP row is white between the two edge outlines rather than solid outline, so a free-standing wall coming down from the north merges into it instead of butting against a line. The T where an interior wall meets the south wall.",
+          "gid": 4277,
+          "position": {
+            "x": 96,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 0,
+            "width": 16,
+            "height": 6
+          }
+        },
+        "indoor-rooms-7-7": {
+          "name": "unused_c7_r7",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4278,
+          "position": {
+            "x": 112,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-8-7": {
+          "name": "pier_face_start",
+          "description": "Where a free-standing wall running south TURNS to show its side: cap ends at the outline across y5, sage face from y6. This is how a wall terminates in open floor rather than against another wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4279,
+          "position": {
+            "x": 128,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-9-7": {
+          "name": "unused_c9_r7",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4280,
+          "position": {
+            "x": 144,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-0-8": {
+          "name": "unused_c0_r8",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4281,
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-1-8": {
+          "name": "unused_c1_r8",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4282,
+          "position": {
+            "x": 16,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-2-8": {
+          "name": "unused_c2_r8",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4283,
+          "position": {
+            "x": 32,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-3-8": {
+          "name": "unused_c3_r8",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4284,
+          "position": {
+            "x": 48,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-4-8": {
+          "name": "wall_south_opening_jamb_west",
+          "description": "The south wall turning south to form the WEST side of an opening — cap band closed at its east edge, then a 7px stripe running south at x9-15. TWO collider boxes, not one: this footprint is an L, and the bounding box of an L would block the 9px of floor the art leaves open inside the opening. The band plus the stripe IS the shape.",
+          "gid": 4285,
+          "position": {
+            "x": 64,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 16,
+              "height": 6
+            },
+            {
+              "x": 9,
+              "y": 6,
+              "width": 7,
+              "height": 10
+            }
+          ]
+        },
+        "indoor-rooms-5-8": {
+          "name": "wall_south_opening_jamb_east",
+          "description": "Mirror of wall_south_opening_jamb_west — the EAST side of an opening in the south wall, stripe at x0-6. Two boxes, for the same reason.",
+          "gid": 4286,
+          "position": {
+            "x": 80,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 16,
+              "height": 6
+            },
+            {
+              "x": 0,
+              "y": 6,
+              "width": 7,
+              "height": 10
+            }
+          ]
+        },
+        "indoor-rooms-6-8": {
+          "name": "unused_c6_r8",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4287,
+          "position": {
+            "x": 96,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-7-8": {
+          "name": "unused_c7_r8",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4288,
+          "position": {
+            "x": 112,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-8-8": {
+          "name": "pier_face_end",
+          "description": "That face closing — sage to y14, then the outline at y15 where the wall meets the floor. The last cell of a free-standing wall. Solid as a whole cell because the art covers the whole cell, and because nothing in this sheet ever lets the player stand north of a wall's side face — the cap above it always blocks first. That is why no tile here needs the base-strip walk-behind trick `outdoor-walls.json` relies on outdoors: there, a wall's height and footprint share one cell, so the player must be able to overlap its upper pixels. Here a wall's height is drawn as SEPARATE cells, so each one is wall through and through.",
+          "gid": 4289,
+          "position": {
+            "x": 128,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "indoor-rooms-9-8": {
+          "name": "unused_c9_r8",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4290,
+          "position": {
+            "x": 144,
+            "y": 128
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-0-9": {
+          "name": "unused_c0_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4291,
+          "position": {
+            "x": 0,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-1-9": {
+          "name": "unused_c1_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4292,
+          "position": {
+            "x": 16,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-2-9": {
+          "name": "unused_c2_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4293,
+          "position": {
+            "x": 32,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-3-9": {
+          "name": "unused_c3_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4294,
+          "position": {
+            "x": 48,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-4-9": {
+          "name": "unused_c4_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4295,
+          "position": {
+            "x": 64,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-5-9": {
+          "name": "unused_c5_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4296,
+          "position": {
+            "x": 80,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-6-9": {
+          "name": "unused_c6_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4297,
+          "position": {
+            "x": 96,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-7-9": {
+          "name": "unused_c7_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4298,
+          "position": {
+            "x": 112,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-8-9": {
+          "name": "unused_c8_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4299,
+          "position": {
+            "x": 128,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        },
+        "indoor-rooms-9-9": {
+          "name": "unused_c9_r9",
+          "description": "Unused — all 256 pixels transparent. Declared so the grid is complete and this gid is spoken for. If art is painted here, rename it, describe how it connects, and set `solid` to follow that art.",
+          "gid": 4300,
+          "position": {
+            "x": 144,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# sign-trailhead turned 90 degrees: the board runs north-south and faces east/west, seen edge-on.
+# The same parts (include); the box and shadow are the turned footprint, which yaw does not rotate.
+name: sign-trailhead-side
+description: The sign-trailhead turned to face east/west.
+cells: [1, 1]
+views: [90]
+render: {margin: 2, depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - include: sign-trailhead.object.yaml
+    foot: [8, 12]
+    stretch: [0.5, 1, 0.78]   # narrower run north-south, so the edge-on board fits the cell
+    box: [4, 5]
+    shadow: {rx: 2, ry: 3.5, dy: -0.5}

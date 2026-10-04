@@ -1,0 +1,15 @@
+# Roofs 2: a front-gable house with a lower side-gable garage run into its slope.
+name: roofs2-house-garage-valley
+description: Clapboard house, 4x5, front gable, attached 3x3 garage roof run into the house's slope.
+blocks:
+  - {rect: [0, 0, 4, 5], roof: {type: gable, ridge: y}}
+  - {rect: [4, 0, 7, 3], h: 1, roof: {type: gable, ridge: x, extend: {west: 20}}, materials: {wall: siding_cream}}
+heights: [1, 2]
+entry: enter
+seed: 70
+materials: {wall: siding_cream, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, pitch: 0.6, overhang: 2}
+door: {block: 0, w: 9, h: 13}
+windows: {spacing: 22}
+parts:
+  - {block: 1, box: [6, 1, 1, 38, 4, 13], mat: door_rollup, subtract: true, tag: garage-door}

@@ -1,0 +1,11 @@
+# Roofs 2: a shallow gable (pitch 0.3), a long low tin shed or small warehouse.
+name: roofs2-low-shed
+description: Corrugated metal shed, 6x4, shallow tin gable.
+footprint: [6, 4]
+heights: [1, 2]
+entry: enter
+seed: 62
+materials: {wall: metal_ribbed, roof: roof_tin, trim: trim_concrete, door: door_rollup}
+roof: {type: gable, ridge: x, pitch: 0.3, overhang: 2}
+door: {x: 34, w: 14, h: 13}
+windows: {spacing: 30, w: 8, h: 5}

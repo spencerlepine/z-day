@@ -30,6 +30,7 @@ import { isCollectible, ITEM_REGISTRY, type LootDrop, resolveLoot } from '../../
 import { player } from '../../entities/actors/Player';
 import { gameStore, type GroundItemSave } from '../../state/gameStore';
 import { showWarningPopup } from '../../ui/components/Popups';
+import { UI_THEME } from '../../ui/styles/SharedStyles';
 import { MapSystem } from '../world/MapSystem';
 import { isNearPlayer, playerCenter, reportObjectCounts } from '../world/ObjectCulling';
 // Type-only: PlayerSystem reaches this module through InteractableSystem, so a value
@@ -37,6 +38,7 @@ import { isNearPlayer, playerCenter, reportObjectCounts } from '../world/ObjectC
 import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
+import { getLootRaysTexture } from '../render/LootRays';
 import { createOutlineTexture } from '../render/SpriteOutline';
 
 /** Pixel radius around the player within which a ground item can be picked up. */
@@ -66,6 +68,11 @@ const GROUND_ITEM_SIZE = 12;
  */
 const LOOT_OUTLINE_COLOR = 0xffffff;
 const LOOT_OUTLINE_WIDTH = 1 / 16;
+/**
+ * The outline is traced white and tinted down to this gray at rest; only the item a use press
+ * would pick up shows it white — that highlight is the loot's whole prompt.
+ */
+const LOOT_OUTLINE_IDLE_TINT = UI_THEME.textDim;
 
 /**
  * Drop scatter tuning. The first attempt fans drops out at `angleStep` radians apart
@@ -105,6 +112,7 @@ export class ItemSystem {
   private pullingItems: Array<{
     sprite: Sprite;
     outline: Sprite;
+    rays: Sprite | null;
     fromX: number;
     fromY: number;
     dx: number;
@@ -118,6 +126,7 @@ export class ItemSystem {
   private soundSystem: SoundSystem;
   private nextId = 0;
   private pickupCooldown = 0;
+  private onPickup: ((itemId: string, quantity: number) => void) | null = null;
   private _didPickupThisFrame = false;
   /** True while the current use-key hold has been grabbing loot, so other actions stay suppressed. */
   private holdClaimedByPickup = false;
@@ -146,6 +155,8 @@ export class ItemSystem {
 
   /** Injected only to play the interact pose when loot is picked up. */
   setPlayerSystem(sys: PlayerSystem) { this.playerSystem = sys; }
+  /** Called with each successful pickup, for the HUD's pickup log. */
+  setOnPickup(cb: (itemId: string, quantity: number) => void) { this.onPickup = cb; }
   get didPickupThisFrame() { return this._didPickupThisFrame; }
 
   /**
@@ -236,6 +247,12 @@ export class ItemSystem {
         this.holdClaimedByPickup = false;
         this._useKeyFreed = true;
       }
+    }
+
+    // After pickup, so the highlight moves to the next item the same frame one is taken.
+    const target = this.getPickupTarget();
+    for (const item of this.groundItems) {
+      item.outline.tint = item === target ? LOOT_OUTLINE_COLOR : LOOT_OUTLINE_IDLE_TINT;
     }
   }
 
@@ -335,14 +352,20 @@ export class ItemSystem {
     }
     this.groundItems = [];
     for (const pull of this.pullingItems) {
-      this.worldContainer.removeChild(pull.sprite, pull.outline);
+      this.removePullDisplay(pull);
     }
     this.pullingItems = [];
   }
 
-  /** Removes a ground item's sprite and outline from the stage. */
+  /** Removes a ground item's sprite, outline and rays from the stage. */
   private removeItemDisplay(item: GroundItem) {
     this.worldContainer.removeChild(item.sprite, item.outline);
+    if (item.rays) this.worldContainer.removeChild(item.rays);
+  }
+
+  private removePullDisplay(pull: { sprite: Sprite; outline: Sprite; rays: Sprite | null }) {
+    this.worldContainer.removeChild(pull.sprite, pull.outline);
+    if (pull.rays) this.worldContainer.removeChild(pull.rays);
   }
 
   /**
@@ -371,6 +394,7 @@ export class ItemSystem {
       this.soundSystem.play(PICKUP_SOUND);
       this.playerSystem?.playInteractAnimation();
       gameStore.getState().autoEquipToSlot(closest.itemId);
+      this.onPickup?.(closest.itemId, closest.quantity);
       return PickupResult.PICKED_UP;
     }
 
@@ -396,6 +420,7 @@ export class ItemSystem {
     this.pullingItems.push({
       sprite: item.sprite,
       outline: item.outline,
+      rays: item.rays,
       fromX: item.sprite.x,
       fromY: item.sprite.y,
       dx: toX * scale,
@@ -419,9 +444,13 @@ export class ItemSystem {
       pull.sprite.alpha = 1 - t;
       pull.outline.position.copyFrom(pull.sprite.position);
       pull.outline.alpha = pull.sprite.alpha;
+      if (pull.rays) {
+        pull.rays.position.set(x + pull.sprite.width / 2, y + pull.sprite.height / 2);
+        pull.rays.alpha = pull.sprite.alpha;
+      }
 
       if (t >= 1) {
-        this.worldContainer.removeChild(pull.sprite, pull.outline);
+        this.removePullDisplay(pull);
         this.pullingItems.splice(i, 1);
       }
     }
@@ -501,10 +530,19 @@ export class ItemSystem {
     sprite.y = y;
     // Same box as the art, added first so it sits behind it — only the rim shows (see SpriteOutline).
     const outline = new Sprite(this.outlineCache.get(itemId) ?? Texture.EMPTY);
+    outline.tint = LOOT_OUTLINE_IDLE_TINT;
     outline.width = GROUND_ITEM_SIZE;
     outline.height = GROUND_ITEM_SIZE;
     outline.x = x;
     outline.y = y;
+    // Rare and up get a burst behind the outline, centred on the art; the item's bob moves it.
+    const raysTexture = getLootRaysTexture(ITEM_REGISTRY[itemId]?.metadata?._rarity);
+    const rays = raysTexture ? new Sprite(raysTexture) : null;
+    if (rays) {
+      rays.anchor.set(0.5);
+      rays.position.set(x + GROUND_ITEM_SIZE / 2, y + GROUND_ITEM_SIZE / 2);
+      this.worldContainer.addChild(rays);
+    }
     this.worldContainer.addChild(outline, sprite);
 
     const spawnedAt = Date.now();
@@ -515,7 +553,7 @@ export class ItemSystem {
     // as a condition inside the per-frame expiry — `GroundItem.update` then never reaches its
     // fade-out branch (`Infinity - dt` is still `Infinity`) and the item simply bobs forever.
     const lifetime = isCollectible(itemId) ? Infinity : restored?.lifetime;
-    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, outline, lifetime);
+    const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, outline, lifetime, rays);
     this.groundItems.push(groundItem);
     if (!restored) {
       this.pendingPersist.push({

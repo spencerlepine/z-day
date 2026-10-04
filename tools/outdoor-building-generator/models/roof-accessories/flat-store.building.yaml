@@ -1,0 +1,18 @@
+# Roof accessories: a flat tar store roof with the usual kit (AC units, a fan, a hatch, a skylight, a stack).
+name: roof-accessories-flat-store
+description: Brick store, 6x4, flat tar roof with rooftop equipment.
+footprint: [6, 4]
+heights: [1, 2]
+entry: enter
+seed: 51
+materials: {wall: brick, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 40, w: 10, h: 13}
+windows: {spacing: 22}
+features:
+  - {type: ac_unit, x: 8, y: 40}
+  - {type: ac_unit, x: 22, y: 42, w: 12, d: 9, h: 6}
+  - {type: vent_fan, x: 72, y: 46}
+  - {type: roof_hatch, x: 50, y: 22}
+  - {type: skylight, x: 14, y: 12, w: 14, d: 8}
+  - {type: vent_pipe, x: 82, y: 14}

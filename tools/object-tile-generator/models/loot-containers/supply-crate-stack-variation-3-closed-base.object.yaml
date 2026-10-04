@@ -1,0 +1,67 @@
+# Lootable military supply crate stack (`supply_crate_stack`, smash, no tool), variation 3, closed.
+# Include source for the four supply-crate-stack-variation-3-closed-<facing> frames; not in a sheet.
+# Two narrow plank-panel crates side by side (the east one a little forward), a third laid askew
+# across them on skids. Faded desert-tan paint, creosote edge battens. FRONT: stencil block on the
+# west crate; west end: stencilled code; east end: rope handle; the top crate's cleat points east.
+name: supply-crate-stack-variation-3-closed-base
+description: Three faded tan supply crates, two side by side with one set askew on top.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 6, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:   {ramp: humvee-tan, bands: [-0.3, 0.05, 0.6]}
+  top:     {ramp: humvee-tan, bands: [-0.5, -0.1, 0.45]}
+  frame:   {ramp: telephone-pole-creosote, bands: [0.0, 0.5, 0.95], priority: 2}
+  stencil: {ramp: telephone-pole-creosote, bands: [5, 6, 7], priority: 3}
+  mark:    {ramp: fire-hydrant-yellow, bands: [-0.9, -0.5, 0.2], priority: 3}
+  rope:    {ramp: bench-bus-stop-wood, bands: [-0.6, -0.1, 0.5], priority: 3}
+  raw:     {ramp: bench-bus-stop-wood, bands: [-0.95, -0.7, 0.3]}
+  iron:    {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+  inside:  {ramp: tank-wreck-char, bands: [-2, 0.9, 0.99], priority: 4}
+
+groups:
+  a: {k: 0.0}
+  af: {k: 0.0, join: 0.0}
+  b: {k: 0.0, join: 0.0}
+  bf: {k: 0.0, join: 0.0}
+  s: {k: 0.0, join: 0.0}
+  t: {k: 0.0, join: 0.0}
+  tf: {k: 0.0, join: 0.0}
+
+parts:
+  - group: a
+    mat: paint
+    box: {c: [-0.165, 0.49, 0.12], half: [0.155, 0.32, 0.12], radius: 0.012}
+    regions:
+      - {where: "(abs(((x - -0.165) * 1 + (y - 0.49) * 0)) > 0.12) & (abs(((y - 0.49) * 1 - (x - -0.165) * 0)) > 0.285)", mat: frame}
+      - {where: "((z - 0) < 0.03)", mat: frame}
+      - {where: "((z - 0) > 0.228) & (abs(((x - -0.165) * 1 + (y - 0.49) * 0)) > 0.12)", mat: frame}
+      - {where: "(((y - 0.49) * 1 - (x - -0.165) * 0) < -0.3) & (abs((z - 0) - 0.12) < 0.06) & (((x - -0.165) * 1 + (y - 0.49) * 0) > -0.096) & (((x - -0.165) * 1 + (y - 0.49) * 0) < 0.023)", mat: stencil}
+      - {where: "(((y - 0.49) * 1 - (x - -0.165) * 0) < -0.3) & (abs((z - 0) - 0.12) < 0.03) & (((x - -0.165) * 1 + (y - 0.49) * 0) > 0.043) & (((x - -0.165) * 1 + (y - 0.49) * 0) < 0.093)", mat: mark}
+      - {where: "(((x - -0.165) * 1 + (y - 0.49) * 0) < -0.135) & (abs((z - 0) - 0.12) < 0.045) & (abs(((y - 0.49) * 1 - (x - -0.165) * 0)) < 0.144)", mat: stencil}
+  - group: b
+    mat: paint
+    box: {c: [0.165, 0.47, 0.12], half: [0.155, 0.32, 0.12], radius: 0.012}
+    regions:
+      - {where: "(abs(((x - 0.165) * 1 + (y - 0.47) * 0)) > 0.12) & (abs(((y - 0.47) * 1 - (x - 0.165) * 0)) > 0.285)", mat: frame}
+      - {where: "((z - 0) < 0.03)", mat: frame}
+      - {where: "((z - 0) > 0.228) & (abs(((x - 0.165) * 1 + (y - 0.47) * 0)) > 0.12)", mat: frame}
+  - {group: bf, mat: rope, cone: {a: [0.34, 0.358, 0.138], b: [0.345, 0.582, 0.138], r1: 0.022, r2: 0.022}}
+  - {group: s, mat: frame, rot: [0, -11, 0], box: {c: [-0.11, 0.525, 0.255], half: [0.035, 0.18, 0.015]}}
+  - {group: s, mat: frame, rot: [0, -11, 0], box: {c: [0.15, 0.475, 0.255], half: [0.035, 0.18, 0.015]}}
+  - group: t
+    mat: paint
+    rot: [0, -11, 0]
+    box: {c: [0.02, 0.5, 0.345], half: [0.22, 0.17, 0.075], radius: 0.012}
+    regions:
+      - {where: "(abs(((x - 0.02) * 0.982 + (y - 0.5) * -0.191)) > 0.185) & (abs(((y - 0.5) * 0.982 - (x - 0.02) * -0.191)) > 0.135)", mat: frame}
+      - {where: "((z - 0.27) < 0.03)", mat: frame}
+      - {where: "((z - 0.27) > 0.138) & (abs(((x - 0.02) * 0.982 + (y - 0.5) * -0.191)) > 0.185)", mat: frame}
+      - {where: "(((y - 0.5) * 0.982 - (x - 0.02) * -0.191) < -0.15) & (abs((z - 0.27) - 0.075) < 0.037) & (((x - 0.02) * 0.982 + (y - 0.5) * -0.191) > -0.136) & (((x - 0.02) * 0.982 + (y - 0.5) * -0.191) < 0.033)", mat: stencil}
+      - {where: "(((y - 0.5) * 0.982 - (x - 0.02) * -0.191) < -0.15) & (abs((z - 0.27) - 0.075) < 0.022) & (((x - 0.02) * 0.982 + (y - 0.5) * -0.191) > 0.062) & (((x - 0.02) * 0.982 + (y - 0.5) * -0.191) < 0.132)", mat: mark}
+      - {where: "((z - 0.27) > 0.138) & (((x - 0.02) * 0.982 + (y - 0.5) * -0.191) > 0.04) & (((x - 0.02) * 0.982 + (y - 0.5) * -0.191) < 0.15) & (((y - 0.5) * 0.982 - (x - 0.02) * -0.191) > -0.06) & (((y - 0.5) * 0.982 - (x - 0.02) * -0.191) < 0.06)", mat: stencil}
+  - {group: tf, mat: frame, box: {c: [0.251, 0.455, 0.36], half: [0.02, 0.068, 0.025]}, rot: [0, -11, 0]}

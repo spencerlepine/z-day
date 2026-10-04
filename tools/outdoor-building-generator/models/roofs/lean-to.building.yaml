@@ -1,0 +1,10 @@
+# Roofs family: a lean-to shed, mono-pitch rusted tin falling away from a tall front.
+name: roofs-lean-to
+description: Plank lean-to shed, 3x2, rusted tin shed roof.
+footprint: [3, 2]
+heights: [1]
+entry: facade
+seed: 44
+materials: {wall: planks, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: shed, low: north, pitch: 0.35, overhang: 2}
+door: {x: 6, w: 10, h: 12}

@@ -1,0 +1,14 @@
+# Roof accessories on a pitched roof: a plumbing stack and a whirlybird standing on the slope.
+name: roof-accessories-gable-house
+description: Clapboard house, 5x4, shingle gable roof with a vent pipe and a turbine vent.
+footprint: [5, 4]
+heights: [1, 2]
+entry: enter
+seed: 53
+materials: {wall: siding_grey, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.6, overhang: 2}
+door: {x: 34, w: 9, h: 13}
+windows: {spacing: 20}
+features:
+  - {type: vent_pipe, x: 18, y: 18, h: 5}
+  - {type: turbine_vent, x: 52, y: 20}

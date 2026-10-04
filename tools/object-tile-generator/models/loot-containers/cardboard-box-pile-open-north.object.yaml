@@ -1,0 +1,6 @@
+name: cardboard-box-pile-open-north
+description: A pile of cardboard boxes, stamped flat and torn open, empty, front facing north.
+cells: [1, 1]
+render: {margin: 2, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+instances:
+  - {include: cardboard-box-pile-open-base.object.yaml, foot: [8, 15], turn: 180, pivot: [0, 0.35]}

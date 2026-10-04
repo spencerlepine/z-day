@@ -1,0 +1,10 @@
+# Size 1 of the box family: an outhouse. Door art only (`facade`), too small to enter.
+name: box-outhouse
+description: Plank outhouse, 1x1 footprint, flat tar roof.
+footprint: [1, 1]
+heights: [1]
+entry: facade
+seed: 11
+materials: {wall: planks, roof: roof_tar, trim: trim_wood, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {w: 8, h: 12, depth: 1}

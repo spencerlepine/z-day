@@ -1,0 +1,17 @@
+# Variation of burn-barrel-variation-1: a dented, squatter drum turned on its foot, a row of punched
+# air holes round the base with embers glowing through, and soot streaks run down the side.
+# Same cell, foot and box. Target sheet: junk (firstgid 7701).
+name: burn-barrel-variation-2
+description: A dented burn barrel with punched air holes glowing at the base and soot-streaked sides.
+cells: [1, 1]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  vent:   {ramp: campfire-ember, bands: [-0.9, -0.5, 0.2], priority: 4}
+  dent:   {ramp: lamp_post_rust, bands: [0.2, 0.75, 0.98], priority: 3}
+  streak: {ramp: campfire-char, bands: [-0.3, 0.3, 0.8], priority: 2}
+instances:
+  - include: burn-barrel-variation-1.object.yaml
+    foot: [8, 12]
+    seed: 43
+    turn: 35
+    stretch: [1.04, 1.0, 0.93]

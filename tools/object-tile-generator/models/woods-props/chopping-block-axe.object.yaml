@@ -1,0 +1,50 @@
+# Chopping block with an axe (1x1): a short, thick sawn stump (built like models/prunus/stump-small:
+# a bark drum flattened by a subtracted box, a pale ringed top) with an axe bitten into the top at
+# an angle, its handle leaning up to the east. The axe is its own instance (same foot, drawn after
+# the block, no box) so the drum's buried volume can't claim the head's pixels. Standard stump
+# cell and foot, a small foot box.
+name: chopping-block-axe
+description: A thick chopping-block stump with a rusty axe sunk into its top.
+cells: [1, 1]
+seed: 2
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  bark:   {ramp: oak_bark, bands: [-0.55, -0.05, 0.55]}
+  top:    {ramp: cut_wood, bands: [-5, -4]}              # always the lightest tone
+  ring:   {ramp: cut_wood, bands: [-5, 5], priority: 2}  # always the middle tone
+  handle: {ramp: bench-bus-stop-wood, bands: [-0.4, 0.1, 0.6], priority: 2}
+  head:   {ramp: stone_dark, bands: [-0.1, 0.5, 0.9], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+instances:
+  - foot: [8, 14]
+    box: [8, 4]
+    shadow: {rx: 6, ry: 2.2, dy: -1}
+    groups:
+      block: {k: 0.015}
+    parts:
+      - name: drum
+        group: block
+        mat: bark
+        cone: {a: [0, 0.22, 0], b: [0, 0.22, 0.5], r1: 0.3, r2: 0.29}
+        noise: {amp: 0.008, freq: 12}
+        regions:
+          - {where: "z > 0.337", mat: top}
+          - {where: "(z > 0.337) & (abs(sqrt(x*x + (y - 0.22)**2) - 0.17) < 0.024)", mat: ring}
+      - {name: root-w, group: block, mat: bark, ellipsoid: {c: [-0.29, 0.16, 0.03], r: [0.1, 0.08, 0.07]}}
+      - {name: root-e, group: block, mat: bark, ellipsoid: {c: [0.28, 0.14, 0.03], r: [0.09, 0.08, 0.06]}}
+      - {name: saw-cut, group: block, mat: bark, op: subtract, box: {c: [0, 0, 0.68], half: [0.6, 0.6, 0.33]}}
+  # the axe: a wedge head sunk into the top west of centre, the handle rising east at ~40 degrees
+  - foot: [8, 14]
+    box: null
+    groups:
+      axe: {k: 0.0}
+    parts:
+      - name: head
+        group: axe
+        mat: head
+        box: {c: [-0.08, 0.2, 0.4], half: [0.13, 0.06, 0.08], radius: 0.02}
+        regions:
+          - {where: "(x < -0.15) | (z > 0.46)", mat: rust}
+      - {name: handle, group: axe, mat: handle, cone: {a: [-0.02, 0.2, 0.44], b: [0.36, 0.2, 0.76], r1: 0.048, r2: 0.045}}

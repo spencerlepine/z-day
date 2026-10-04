@@ -1,0 +1,44 @@
+# The player's bunker hatch, thrown open (the `bunker_hatch` interactable, DAMAGED — opened by hand).
+# The same concrete collar, now round a dark shaft with the top rungs of a steel ladder going down;
+# the lid stands up on its hinge along the north edge, its underside to the camera. Walk-over
+# (`box: null`): stepping onto the open shaft is the transition down.
+name: bunker-hatch-open
+description: The concrete-collared bunker hatch thrown open on its hinge, a ladder going down into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  collar: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  shaft:  {ramp: oil_slick, bands: [9, 9, 9]}
+  rung:   {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6], priority: 3}
+  lid:    {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  iron:   {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+
+groups:
+  collar: {k: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: collar, mat: collar, box: {c: [0, 0.44, 0.03], half: [0.43, 0.38, 0.03], radius: 0.01}, noise: {amp: 0.006, freq: 9}}
+  # the dark shaft, flush with the collar top
+  - {group: shaft, mat: shaft, box: {c: [0, 0.42, 0.062], half: [0.32, 0.28, 0.004]}}
+  # ladder: two stiles and two rungs showing at the top of the shaft
+  - {group: fit, mat: rung, box: {c: [-0.14, 0.42, 0.066], half: [0.02, 0.28, 0.003]}}
+  - {group: fit, mat: rung, box: {c: [0.14, 0.42, 0.066], half: [0.02, 0.28, 0.003]}}
+  - {group: fit, mat: rung, box: {c: [0, 0.28, 0.067], half: [0.14, 0.018, 0.003]}}
+  - {group: fit, mat: rung, box: {c: [0, 0.52, 0.067], half: [0.14, 0.018, 0.003]}}
+  # hinge bar, and the lid standing up on it, underside braced
+  - {group: fit, mat: iron, box: {c: [0, 0.76, 0.08], half: [0.3, 0.025, 0.02]}}
+  - group: lid
+    mat: lid
+    box: {c: [0, 0.78, 0.25], half: [0.34, 0.02, 0.19], radius: 0.008}
+    regions:
+      - {where: "z > 0.38", mat: rust}
+  - {group: fit, mat: iron, box: {c: [0, 0.755, 0.25], half: [0.03, 0.006, 0.15]}}

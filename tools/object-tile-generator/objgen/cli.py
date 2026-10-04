@@ -45,10 +45,14 @@ def cmd_sheet(a):
             print("WARNING:", w)
             bad = True
         d = out_dir("sheets")
-        pv.contact_sheet(list(images.items())).save(os.path.join(d, f"{data['name']}.png"))
-        n = data["size"]["x"] * data["size"]["y"]
-        print(f"{data['name']}: {len(images)} objects, {n} tiles (gids {data['firstgid']}-{data['firstgid'] + n - 1}), "
-              f"{time.time() - t:.0f}s\n  {png}\n  {js}\n  preview: {d}/{data['name']}.png")
+        name = os.path.basename(path).split(".")[0]
+        if "frames" in data:
+            what = f"{len(data['frames'])} frames (atlas)"
+        else:
+            n = data["size"]["x"] * data["size"]["y"]
+            what = f"{len(images)} objects, {n} tiles (gids {data['firstgid']}-{data['firstgid'] + n - 1})"
+        pv.contact_sheet(list(images.items())).save(os.path.join(d, f"{name}.png"))
+        print(f"{name}: {what}, {time.time() - t:.0f}s\n  {png}\n  {js}\n  preview: {d}/{name}.png")
     if bad:
         sys.exit(1)
 

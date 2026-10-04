@@ -1,0 +1,10 @@
+# Canopies: a gas-station canopy, a flat white slab on four posts, open underneath (walk under it).
+name: canopies-gas-canopy
+description: Gas station canopy, 6x4, flat on four posts, red stripe.
+blocks:
+  - {rect: [0, 0, 6, 4], kind: canopy, h: 2, thick: 8, inset: 10}
+heights: [2]
+entry: facade
+seed: 81
+materials: {wall: cinder_block, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat}

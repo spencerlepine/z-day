@@ -1,0 +1,13 @@
+# Roofs family: the checklist's woods log cabin. Log walls, a split-log gable roof, a block chimney.
+name: roofs-log-cabin
+description: Log cabin, 4x3, split-log gable roof, stone chimney.
+footprint: [4, 3]
+heights: [1, 2]
+entry: enter
+seed: 46
+materials: {wall: logs, roof: roof_logs, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.55, overhang: 2}
+door: {x: 14, w: 9, h: 13}
+windows: {spacing: 22, state: shuttered}
+features:
+  - {type: chimney, x: 50, y: 22, w: 5, d: 5, h: 10, mat: cinder_block}

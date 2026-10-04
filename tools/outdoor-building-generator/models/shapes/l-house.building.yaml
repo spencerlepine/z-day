@@ -1,0 +1,17 @@
+# Shapes family: an L. Main block across the back, a wing jutting forward on the west. Same height,
+# so one continuous parapet round the L. The door is in the main block's south wall, in the corner.
+name: shapes-l-house
+description: L-shaped clapboard house, 6x5 bounds, flat gravel roof.
+blocks:
+  - {rect: [0, 2, 6, 5]}            # main, tiles [x0, y0, x1, y1]
+  - {rect: [0, 0, 3, 2]}            # front wing
+heights: [1, 2]
+entry: enter
+seed: 21
+materials: {wall: siding_green, roof: roof_gravel, trim: trim_concrete, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {block: 0, x: 62, w: 9, h: 13}
+parts:
+  - {block: 0, box: ["W-14", "D-10", "deck", "W-10", "D-6", "deck+6"], mat: brick, tag: chimney}
+  - {block: 1, box: [10, 6, "deck", 20, 14, "deck+4"], mat: metal_ribbed, tag: ac-unit}
+windows: {spacing: 20}

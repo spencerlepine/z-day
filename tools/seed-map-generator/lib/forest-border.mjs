@@ -1,9 +1,10 @@
 // The forest border: tree clusters packed around a forest chunk and the leak test that proves it shut.
 
-import { Material } from './tiles.mjs';
+import { gidFor, isWaterGid, Material, Tile } from './tiles.mjs';
 import { CONFIG } from './config.mjs';
+import { Footing, ObjectRole } from './vocabulary.mjs';
 import {
-  BORDER_LATTICE, CELL_PX, gridBand, gridBandAt, OBJECT_TILE_COLLIDERS, weightedKey,
+  BORDER_LATTICE, CELL_PX, gridBand, gridBandAt, OBJECT_CATALOGUE, OBJECT_TILE_COLLIDERS, OBJECTS_BY_ROLE, weightedKey,
 } from './biome-objects.mjs';
 import { cellHash } from './biome.mjs';
 import { idx, inBounds } from './grid.mjs';
@@ -107,43 +108,22 @@ export function borderBlockCandidate(lattice, salt, bx, band) {
  */
 export function placeForestBorder(biome, roomConfig, layers, occupancy, zones, keepOut, biomeGround) {
   const { width, height, globalX, globalY } = roomConfig;
-  const { baseLayer, objectLayer } = layers;
+  const { objectLayer } = layers;
   const { depth, columnWidth, edgeChance } = CONFIG.border.forest;
   const sealDepth = CONFIG.border.forest.sizeByDepth.seal;
   const region = borderRegionOf(roomConfig);
   const lattice = BORDER_LATTICE[region];
   if (!lattice) throw new Error(`border.forest.regions has no lattice for region "${region}"`);
   const salt = biome.treeSalt + lattice.salt;
-  const onBase = (x, y) => inBounds(x, y, width, height) && baseLayer[idx(x, y, width)] !== 0;
-  const nearWater = (x, y) => {
-    for (let dy = -2; dy <= 2; dy++) {
-      for (let dx = -2; dx <= 2; dx++) {
-        if (inBounds(x + dx, y + dy, width, height) && biomeGround[idx(x + dx, y + dy, width)] === Material.WATER) return true;
-      }
-    }
-    return false;
-  };
-  const groundAround = (x, y) => {
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) if (!onBase(x + dx, y + dy)) return false;
-    }
-    return true;
-  };
+  const fits = bandFits(roomConfig, layers, occupancy, zones, keepOut, biomeGround);
   const placed = [];
   const sheets = new Set();
   /** Places `object` with its foot at chunk cell (fx, fy) if it fits, its footprint within `reach` of the edge; whether it did. */
   const tryPlace = (object, fx, fy, reach = depth) => {
-    const cells = object.cells.map((c) => ({ x: fx + c.dx, y: fy + c.dy, gid: c.gid, blocks: c.blocks }));
-    const fits = cells.every((c) => {
-      if (!onBase(c.x, c.y)) return false;
-      const i = idx(c.x, c.y, width);
-      if (objectLayer[i] !== 0 || occupancy[i] || keepOut.has(i) || nearWater(c.x, c.y)) return false;
-      return !c.blocks || (zones.distOut[i] >= 1 && zones.distOut[i] <= reach && groundAround(c.x, c.y));
-    });
-    if (!fits) return false;
-    for (const c of cells) {
-      objectLayer[idx(c.x, c.y, width)] = c.gid;
-      occupancy[idx(c.x, c.y, width)] = true;
+    if (!fits(object, fx, fy, reach)) return false;
+    for (const c of object.cells) {
+      objectLayer[idx(fx + c.dx, fy + c.dy, width)] = c.gid;
+      occupancy[idx(fx + c.dx, fy + c.dy, width)] = true;
     }
     placed.push({ object, x: fx, y: fy });
     sheets.add(object.sheet);
@@ -195,6 +175,220 @@ export function placeForestBorder(biome, roomConfig, layers, occupancy, zones, k
   return { placed, seal, deep, sheets };
 }
 
+/**
+ * The pieces a cap stacks (`border.forest.cap`): 1-wide `SCATTER` objects of its `families` whose boxes
+ * reach within `maxInset` px of the top of their top cell and the bottom of their foot cell.
+ */
+const CAP_PIECES = (() => {
+  const { families, maxInset } = CONFIG.border.forest.cap;
+  const pieces = OBJECTS_BY_ROLE[ObjectRole.SCATTER].filter((o) => {
+    if (o.w !== 1 || o.walkThrough || !(families[o.family] > 0)) return false;
+    const top = Math.min(...o.boxes.map((b) => b.y)) - o.minDy * CELL_PX;
+    const bottom = CELL_PX - Math.max(...o.boxes.map((b) => b.y + b.height));
+    return top <= maxInset.top && bottom <= maxInset.bottom;
+  });
+  if (pieces.length === 0) throw new Error('border.forest.cap: no 1-wide piece of those families is tall enough to stack');
+  return pieces;
+})();
+
+/** Whether a cap may stand in place of `object`: a tree or a bush, never the deadfall it is made of. */
+const cappable = (object) => object.role === ObjectRole.CLUSTER || object.role === ObjectRole.TREE
+  || (object.role === ObjectRole.SCATTER && !(CONFIG.border.forest.cap.families[object.family] > 0));
+
+/** Gid → `{ object, cell }` for every catalogue object's cells, so an object on a layer is found from any of its cells. */
+const OBJECT_OF_GID = new Map(OBJECT_CATALOGUE.flatMap((object) => object.cells.map((cell) => [cell.gid, { object, cell }])));
+
+/**
+ * The cap tool for one chunk's band: `capObject(x, y)` swaps the cluster, pair, tree or bush standing on chunk
+ * cell (x, y), if any, for a cap — `border.forest.cap`'s deadfall: a stack of pieces down one of its
+ * columns, crown row to foot, one at the foot of the other and a single tree above that, each where the band's objects may stand
+ * (`bandFits`) and a pure function of the world tile — and `plugAt(x, y)` stands one piece with its foot
+ * on a free cell, `waterMargin` tiles or more off world water (the tree above the foot only with `dress`)
+ * and, given `footing(i)`, every footprint on a `Footing` its kind allows — once the ground is laid. Each returns the pieces placed as `{ object, x, y }` (empty when nothing fits, and
+ * then nothing changed); `sheets` collects their sheets.
+ */
+export function createCapper(roomConfig, layers, occupancy, zones, keepOut, biomeGround, { waterMargin = 2, dress = true, footing = null } = {}) {
+  const { width, height, globalX, globalY } = roomConfig;
+  const { objectLayer } = layers;
+  const { cap, depth } = CONFIG.border.forest;
+  const inBand = bandFits(roomConfig, layers, occupancy, zones, keepOut, biomeGround, waterMargin);
+  const fits = (o, x, y, reach) => inBand(o, x, y, reach)
+    && (!footing || o.cells.every((c) => !c.blocks || o.footings.includes(footing(idx(x + c.dx, y + c.dy, width)))));
+  const salt = BORDER_LATTICE[borderRegionOf(roomConfig)].salt + 40;
+  const families = [...new Set(CAP_PIECES.map((o) => o.family))];
+  const singles = BORDER_LATTICE[borderRegionOf(roomConfig)].edgePool.filter((o) => o.role === ObjectRole.TREE && o.w === 1);
+  const sheets = new Set();
+  const put = (pieces) => {
+    for (const { object, x, y } of pieces) {
+      for (const c of object.cells) {
+        objectLayer[idx(x + c.dx, y + c.dy, width)] = c.gid;
+        occupancy[idx(x + c.dx, y + c.dy, width)] = true;
+      }
+      sheets.add(object.sheet);
+    }
+    return pieces;
+  };
+  /** A piece for foot (x, y) at most `rows` tall, or null: a family by weight, then a hashed variant. */
+  const pieceAt = (x, y, rows, roll) => {
+    const pool = CAP_PIECES.filter((o) => o.h <= rows && fits(o, x, y, depth));
+    const family = weightedKey(cap.families, families.filter((f) => pool.some((o) => o.family === f)), cellHash(globalX + x, globalY + y, salt + roll));
+    const ofFamily = pool.filter((o) => o.family === family);
+    return ofFamily.length ? ofFamily[Math.floor(cellHash(globalX + x, globalY + y, salt + roll + 1) * ofFamily.length)] : null;
+  };
+  const capObject = (x, y) => {
+    if (!inBounds(x, y, width, height)) return [];
+    const found = OBJECT_OF_GID.get(objectLayer[idx(x, y, width)]);
+    if (!found || !cappable(found.object)) return [];
+    const { object } = found;
+    const fx = x - found.cell.dx;
+    const fy = y - found.cell.dy;
+    const cells = object.cells.map((c) => ({ i: idx(fx + c.dx, fy + c.dy, width), gid: c.gid }));
+    for (const { i } of cells) { objectLayer[i] = 0; occupancy[i] = false; }
+    const [x0, x1, y0, y1] = [fx + object.minDx, fx + object.maxDx, fy + object.minDy, fy + object.maxDy];
+    const stackX = cellHash(globalX + x0, globalY + y1, salt + 2) < 0.5 ? x0 : x1;
+    const pieces = [];
+    // Bottom up, so a 2-tall piece's top cell is never one another piece took.
+    for (let py = y1; py >= y0;) {
+      const piece = pieceAt(stackX, py, py - y0 + 1, 3);
+      if (piece) pieces.push({ object: piece, x: stackX, y: py });
+      py -= piece ? piece.h : 1;
+    }
+    const other = stackX === x0 ? x1 : x0;
+    const foot = other !== stackX ? pieceAt(other, y1, 1, 5) : null;
+    if (foot) pieces.push({ object: foot, x: other, y: y1 });
+    // Above that foot, a single tree of the border's own, so a cap reads as deadfall in the wood, not a cairn.
+    const trees = dress && other !== stackX ? singles.filter((o) => o.h <= y1 - y0 && fits(o, other, y1 - 1, depth)) : [];
+    if (trees.length) pieces.push({ object: trees[Math.floor(cellHash(globalX + other, globalY + y1, salt + 9) * trees.length)], x: other, y: y1 - 1 });
+    if (pieces.length === 0) {
+      for (const { i, gid } of cells) { objectLayer[i] = gid; occupancy[i] = true; }
+      return [];
+    }
+    return put(pieces);
+  };
+  const plugAt = (x, y) => {
+    if (!inBounds(x, y, width, height) || objectLayer[idx(x, y, width)] !== 0) return [];
+    const piece = pieceAt(x, y, 2, 7);
+    return piece ? put([{ object: piece, x, y }]) : [];
+  };
+  return { capObject, plugAt, sheets };
+}
+
+/**
+ * Caps the forest border's leaks, in place: floods it (`borderLeakTest`, with `extra` boxes — the
+ * triggers — plugged), and while the box gets further into the band than `pocketSlack` (as far as the map
+ * is sized to show; the `allowed` cells — the openings' corridors up to their triggers — aside) or more
+ * than `cap.canopy` tiles under the trees anywhere, caps the first tree its route crosses `cap.from` (a
+ * hashed depth) or more tiles into the band (any tile in, failing that), or plugs the first free band cell of it (`createCapper`). Returns the escape still left — null when the
+ * border is shut — and counts the caps on `border.caps`, their pieces on `border.capPieces`, adding
+ * those to `border.placed`.
+ */
+export function capBorderLeaks(roomConfig, layers, occupancy, zones, keepOut, biomeGround, border, extra, allowed) {
+  const { width, height } = roomConfig;
+  const { cap, pocketSlack } = CONFIG.border.forest;
+  const capper = createCapper(roomConfig, layers, occupancy, zones, keepOut, biomeGround);
+  border.caps = 0;
+  border.capPieces = 0;
+  for (let round = 0; ; round++) {
+    const escape = borderLeakTest(width, height, layers, zones, biomeGround, { reach: pocketSlack, allowed, canopy: cap.canopy })(extra);
+    if (!escape || round >= cap.rounds) {
+      for (const sheet of capper.sheets) border.sheets.add(sheet);
+      return escape;
+    }
+    // `cap.from` tiles in first — a depth hashed from where the route enters the band, so the caps along a
+    // side don't line up — and the trees along the edge stay trees; nearer only where nothing deeper takes one.
+    const entry = escape.route.find((c) => zones.distOut[idx(c.x, c.y, width)] >= 1) ?? escape;
+    const deep = cap.from.min + Math.floor(cellHash(roomConfig.globalX + entry.x, roomConfig.globalY + entry.y, 977) * (cap.from.max - cap.from.min + 1));
+    let pieces = [];
+    for (const from of [deep, 1]) {
+      for (const c of escape.route) {
+        if (zones.distOut[idx(c.x, c.y, width)] < from) continue;
+        pieces = capper.capObject(c.x, c.y);
+        if (pieces.length === 0) pieces = capper.plugAt(c.x, c.y);
+        if (pieces.length > 0) break;
+      }
+      if (pieces.length > 0) break;
+    }
+    if (pieces.length === 0) return escape;
+    border.placed.push(...pieces);
+    border.caps++;
+    border.capPieces += pieces.length;
+  }
+}
+
+/**
+ * The last word on the canopy, once every object stands: a flood of the player's box from the playable
+ * area (`borderLeakTest`, the `triggers` — every door and opening — shut) that may go anywhere it can, but while it stands
+ * `cap.canopy` tiles deep under the trees — every cell that near holding an object — the first tree of
+ * its route caps it (`createCapper`, in that tree's own cells: nothing the tile floods reach changes).
+ * Later passes (the openings' dressing, the biome's own trees) can close a pocket over the player after
+ * the band and the groves were capped. Returns the number of caps and their sheets as `{ caps, sheets }`.
+ */
+export function capCanopy(roomConfig, layers, occupancy, interior, zones, triggers) {
+  const { width, height } = roomConfig;
+  const { overlayLayer, underlayLayer, objectLayer } = layers;
+  const { canopy, rounds } = CONFIG.border.forest.cap;
+  const n = width * height;
+  // Zones of its own: an object cell anywhere 1 (where a cap may stand), the ground of the playable area
+  // 0 (the seeds), the rest the band's own depth.
+  const distOut = new Int32Array(n);
+  for (let i = 0; i < n; i++) distOut[i] = objectLayer[i] !== 0 ? 1 : interior.mask[i] ? 0 : Math.max(1, zones?.distOut[i] ?? 1);
+  const own = { distOut };
+  const wet = Array.from(overlayLayer, (gid) => (isWaterGid(gid) ? Material.WATER : null));
+  const fullDirt = gidFor(Material.DIRT, Tile.CENTER);
+  const fullForestFloor = gidFor(Material.FOREST_FLOOR, Tile.CENTER);
+  const footing = (i) => {
+    if (overlayLayer[i] !== 0) return overlayLayer[i] === fullDirt ? Footing.FULL_DIRT : Footing.NONE;
+    return underlayLayer[i] === 0 || underlayLayer[i] === fullForestFloor ? Footing.FULL_GRASS : Footing.NONE;
+  };
+  const capper = createCapper(roomConfig, layers, occupancy.map(() => false), own, new Set(), wet, { waterMargin: 0, footing });
+  let caps = 0;
+  for (; caps < rounds; caps++) {
+    const escape = borderLeakTest(width, height, layers, own, wet, { reach: Infinity, canopy })(triggers);
+    if (!escape) break;
+    let pieces = [];
+    for (const c of [...escape.route].reverse()) {
+      pieces = capper.capObject(c.x, c.y);
+      if (pieces.length > 0) break;
+    }
+    if (pieces.length === 0) throw new Error(`${roomConfig.name}: the player stands ${canopy} tiles under the trees at (${escape.x}, ${escape.y}) and no cap fits`);
+    for (const p of pieces) for (const c of p.object.cells) occupancy[idx(p.x + c.dx, p.y + c.dy, width)] = true;
+  }
+  return { caps, sheets: capper.sheets };
+}
+
+/**
+ * Whether `object` fits with its foot at chunk cell (fx, fy) in a forest band: every cell on the ground
+ * fill, free, outside `keepOut` and `waterMargin`+ tiles off world water, and every FOOTPRINT cell in the band within
+ * `reach` of the edge (`1 ≤ distOut ≤ reach`) with ground all round it.
+ */
+function bandFits(roomConfig, layers, occupancy, zones, keepOut, biomeGround, waterMargin = 2) {
+  const { width, height } = roomConfig;
+  const { baseLayer, objectLayer } = layers;
+  const onBase = (x, y) => inBounds(x, y, width, height) && baseLayer[idx(x, y, width)] !== 0;
+  const nearWater = (x, y) => {
+    for (let dy = -waterMargin; dy <= waterMargin; dy++) {
+      for (let dx = -waterMargin; dx <= waterMargin; dx++) {
+        if (inBounds(x + dx, y + dy, width, height) && biomeGround[idx(x + dx, y + dy, width)] === Material.WATER) return true;
+      }
+    }
+    return false;
+  };
+  const groundAround = (x, y) => {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) if (!onBase(x + dx, y + dy)) return false;
+    }
+    return true;
+  };
+  return (object, fx, fy, reach) => object.cells.every((c) => {
+    const x = fx + c.dx;
+    const y = fy + c.dy;
+    if (!onBase(x, y)) return false;
+    const i = idx(x, y, width);
+    if (objectLayer[i] !== 0 || occupancy[i] || keepOut.has(i) || nearWater(x, y)) return false;
+    return !c.blocks || (zones.distOut[i] >= 1 && zones.distOut[i] <= reach && groundAround(x, y));
+  });
+}
+
 /** Collider boxes of a gid at cell (x, y), in the chunk's pixels, as `{ x0, y0, x1, y1 }`. */
 function cellBoxesPx(gid, x, y) {
   return (OBJECT_TILE_COLLIDERS.get(gid) ?? []).map((b) => ({
@@ -212,11 +406,14 @@ function wholeCellPx(x, y) {
  * `structures` gid's real collider boxes (`OBJECT_TILE_COLLIDERS`), world water as whole tiles — it
  * returns `leak(extra)`, which adds the `extra` boxes and floods the chunk from every interior cell
  * with a `player`-sized box over 2 px steps. Escaping is the box's centre reaching a cell past the
- * band (`distOut > depth`), off the ground fill, or within 2 tiles of the map edge; `leak` returns
- * that cell, or null when the border is shut. `verify-maps.mjs` runs the same flood on the output.
+ * band (`distOut > reach`, `depth` by default — bar the `allowed` cells), off the ground fill, within 2
+ * tiles of the map edge, or — given `canopy` — with objects on every cell within `canopy` of it, buried
+ * under the trees; `leak` returns
+ * that cell with the `route` of cells the box's centre crossed to it from the interior, or null when
+ * the border is shut. `verify-maps.mjs` runs the same flood on the output.
  */
-export function borderLeakTest(width, height, layers, zones, biomeGround) {
-  const { depth, player } = CONFIG.border.forest;
+export function borderLeakTest(width, height, layers, zones, biomeGround, { reach = CONFIG.border.forest.depth, allowed = null, canopy = null } = {}) {
+  const { player } = CONFIG.border.forest;
   const pxW = width * CELL_PX;
   const pxH = height * CELL_PX;
   const markInto = (blocked) => (b) => {
@@ -232,7 +429,18 @@ export function borderLeakTest(width, height, layers, zones, biomeGround) {
     if (biomeGround[i] === Material.WATER) markInto(standing)(wholeCellPx(x, y));
   }
   const escaped = (cx, cy) => cx < 2 || cy < 2 || cx >= width - 2 || cy >= height - 2
-    || layers.baseLayer[idx(cx, cy, width)] === 0 || zones.distOut[idx(cx, cy, width)] > depth;
+    || layers.baseLayer[idx(cx, cy, width)] === 0
+    || (zones.distOut[idx(cx, cy, width)] > reach && !allowed?.has(idx(cx, cy, width)))
+    || (canopy !== null && buried(cx, cy));
+  /** Whether every cell within `canopy` of (cx, cy) holds an object: the box is that deep under the trees. */
+  const buried = (cx, cy) => {
+    for (let dy = -canopy; dy <= canopy; dy++) {
+      for (let dx = -canopy; dx <= canopy; dx++) {
+        if (!inBounds(cx + dx, cy + dy, width, height) || layers.objectLayer[idx(cx + dx, cy + dy, width)] === 0) return false;
+      }
+    }
+    return true;
+  };
   const STEP = 2;
   const cols = Math.ceil(pxW / STEP);
 
@@ -250,29 +458,40 @@ export function borderLeakTest(width, height, layers, zones, biomeGround) {
     }
     const clear = (x, y) => x >= 0 && y >= 0 && x + player.w <= pxW && y + player.h <= pxH
       && sum[(y + player.h) * sumW + x + player.w] - sum[y * sumW + x + player.w] - sum[(y + player.h) * sumW + x] + sum[y * sumW + x] === 0;
-    const seen = new Uint8Array(cols * Math.ceil(pxH / STEP));
+    const parent = new Int32Array(cols * Math.ceil(pxH / STEP)).fill(-2);
     const queue = [];
-    const visit = (x, y) => {
+    const visit = (x, y, from) => {
       const k = (y / STEP) * cols + x / STEP;
-      if (seen[k] || !clear(x, y)) return;
-      seen[k] = 1;
+      if (parent[k] !== -2 || !clear(x, y)) return;
+      parent[k] = from;
       queue.push(x, y);
     };
     for (let i = 0; i < width * height; i++) {
       if (zones.distOut[i] !== 0) continue;
       const x = i % width;
-      visit(x * CELL_PX + 2, ((i - x) / width) * CELL_PX + 2);
+      visit(x * CELL_PX + 2, ((i - x) / width) * CELL_PX + 2, -1);
     }
+    const cellOf = (k) => ({
+      x: Math.floor(((k % cols) * STEP + player.w / 2) / CELL_PX),
+      y: Math.floor((Math.floor(k / cols) * STEP + player.h / 2) / CELL_PX),
+    });
     for (let qi = 0; qi < queue.length; qi += 2) {
       const x = queue[qi];
       const y = queue[qi + 1];
-      const cx = Math.floor((x + player.w / 2) / CELL_PX);
-      const cy = Math.floor((y + player.h / 2) / CELL_PX);
-      if (escaped(cx, cy)) return { x: cx, y: cy };
-      visit(x + STEP, y);
-      visit(x - STEP, y);
-      visit(x, y + STEP);
-      visit(x, y - STEP);
+      const k = (y / STEP) * cols + x / STEP;
+      const at = cellOf(k);
+      if (escaped(at.x, at.y)) {
+        const route = [];
+        for (let j = k; j >= 0; j = parent[j]) {
+          const c = cellOf(j);
+          if (!route.length || route[route.length - 1].x !== c.x || route[route.length - 1].y !== c.y) route.push(c);
+        }
+        return { ...at, route: route.reverse() };
+      }
+      visit(x + STEP, y, k);
+      visit(x - STEP, y, k);
+      visit(x, y + STEP, k);
+      visit(x, y - STEP, k);
     }
     return null;
   };

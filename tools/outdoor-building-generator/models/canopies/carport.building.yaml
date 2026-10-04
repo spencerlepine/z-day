@@ -1,0 +1,13 @@
+# Canopies: a motel / house carport, a thin rusted tin slab on three pairs of posts.
+name: canopies-carport
+description: Carport, 3x5, rusted tin on six steel posts.
+blocks:
+  - {rect: [0, 0, 3, 5], kind: canopy, h: 1, thick: 3, inset: 2, post: 2, posts_x: 3, top: roof_tin_rust, fascia: trim_wood, stripe: trim_wood}
+heights: [1]
+entry: facade
+seed: 82
+materials: {wall: planks, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: flat}
+features:
+  - {type: roof_rocks, x: 30, y: 50, count: 3}
+  - {type: moss_patch, x: 4, y: 10, w: 14, d: 12, conditions: [abandoned]}

@@ -1,0 +1,6 @@
+name: metal-box-open-north
+description: A worn blue-grey steel footlocker, pried open and empty, front facing north.
+cells: [1, 1]
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: metal-box-open-base.object.yaml, foot: [8, 15], turn: 180, pivot: [0, 0.35]}

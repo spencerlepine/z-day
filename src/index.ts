@@ -47,6 +47,7 @@ import { BootOverlay, BootPhase } from './ui/overlays/BootOverlay';
 import { loadGameFont } from './ui/styles/GameText';
 import { MinimapHUD } from './ui/huds/MinimapHUD';
 import { GameKeyHintHUD } from './ui/huds/GameKeyHintHUD';
+import { PickupLogHUD } from './ui/huds/PickupLogHUD';
 import { SlotBarHUD } from './ui/huds/SlotBarHUD';
 import { setWarningPopupCombatProvider } from './ui/components/Popups';
 import { MapDiscovery } from './ui/components/MapDiscovery';
@@ -672,6 +673,8 @@ async function bootGame() {
   interactionPrompt.setMountedWeaponSystem(mountedWeaponSystem);
   const gameKeyHint = new GameKeyHintHUD();
   gameKeyHint.setPlacingSystem(placingSystem);
+  const pickupLog = new PickupLogHUD();
+  itemSystem.setOnPickup((itemId, quantity) => pickupLog.push(itemId, quantity));
 
   /**
    * Steps the whole gameplay HUD aside for a full-screen surface, and back afterwards. **The one
@@ -694,6 +697,7 @@ async function bootGame() {
     statHud.setShowValues(hidden && keepStatCard);
     minimapHud.setVisible(!hidden);
     gameKeyHint.setVisible(!hidden);
+    pickupLog.setVisible(!hidden);
     if (hidden) interactionPrompt.setVisible(false);
   };
 
@@ -869,6 +873,7 @@ async function bootGame() {
     bloodSystem.clearAll();
     damageNumbers.clearAll();
     worldTooltipSystem.clear();
+    pickupLog.clear();
     dustSystem.clearAll();
     particleSystem.clearAll();
     deathAnimationSystem.clearAll();
@@ -1302,6 +1307,7 @@ async function bootGame() {
       deerSystem.update(rawDt);
       const t4 = stamp();
       itemSystem.update(rawDt);
+      pickupLog.update(rawDt);
       interactionPrompt.update();
       gameKeyHint.update(interactionPrompt.getActivePrompt());
       // After playerSystem and itemSystem so the tooltip re-anchors to this frame's

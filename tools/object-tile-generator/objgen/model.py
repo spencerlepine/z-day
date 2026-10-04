@@ -305,6 +305,16 @@ class Instance:
         self.scale = float(spec.get("scale", 1.0))
         self.stretch = np.asarray(spec.get("stretch", [1, 1, 1]), float) * self.scale
         self.mirror = bool(spec.get("mirror", False))
+        # `turn` spins the instance about the vertical line through `pivot` (metres from the foot),
+        # so one model yields its other facings while the foot and collider stay put
+        self.turn = float(spec.get("turn", 0.0))
+        self.pivot = np.array([*spec.get("pivot", [0, 0]), 0.0], float)
+        # `tilt: [pitch, roll]` tips the instance about the ground point at `pivot` (same sense as a
+        # part's `rot`) and `sink` lowers it (m); the ground clip then cuts it flat at z = 0, e.g. a
+        # wreck settled in water or mud
+        tilt = spec.get("tilt")
+        self.tilt = None if not tilt else euler(float(tilt[0]), 0.0, float(tilt[1]))
+        self.sink = float(spec.get("sink", 0.0))
         box = spec.get("box", [6, 4])
         self.box = None if box is None else (int(box[0]), int(box[1]))
         sh = spec.get("shadow")
@@ -330,6 +340,14 @@ class Instance:
             a = math.radians(-yaw)
             c, s = math.cos(a), math.sin(a)
             P = P @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]]).T
+        if self.turn:
+            a = math.radians(-self.turn)
+            c, s = math.cos(a), math.sin(a)
+            P = (P - self.pivot) @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]]).T + self.pivot
+        if self.sink:
+            P = P + [0, 0, self.sink]
+        if self.tilt is not None:
+            P = self.pivot + (P - self.pivot) @ self.tilt
         if self.mirror:
             P = P * [-1, 1, 1]
         return P / self.stretch
@@ -389,7 +407,14 @@ class Instance:
         if self.mirror:
             lo, hi = np.minimum(lo * [-1, 1, 1], hi * [-1, 1, 1]), np.maximum(lo * [-1, 1, 1], hi * [-1, 1, 1])
         r = np.max(np.abs(np.concatenate([lo[:, :2], hi[:, :2]])), axis=0).max()
-        return np.array([-r, -r, max(lo[:, 2].min(), 0)]), np.array([r, r, hi[:, 2].max()])
+        if self.turn:
+            r += 2 * np.linalg.norm(self.pivot)
+        zlo, zhi = lo[:, 2].min(), hi[:, 2].max()
+        if self.tilt is not None:
+            r3 = np.abs(np.concatenate([lo, hi])).max() + np.linalg.norm(self.pivot)
+            r, zlo, zhi = max(r, r3), -r3, r3
+        zhi -= self.sink
+        return np.array([-r, -r, max(zlo - self.sink, 0)]), np.array([r, r, zhi])
 
 
 # ------------------------------------------------------------------ the object file
@@ -471,9 +496,10 @@ class Object:
 
         colors = [(0, 0, 0), tuple(raw.get("outline", lib["outline"]))]
         self.shadow_rgba = tuple(lib["shadow"])
+        self.highlight_rgb = tuple(lib.get("highlight", (255, 255, 255)))
         self.mats = {}
         for name, spec in materials.items():
-            m = {"priority": float(spec.get("priority", 1.0))}
+            m = {"priority": float(spec.get("priority", 1.0)), "cutout": spec.get("cutout")}
             if "ramp" in spec:
                 ramp = spec["ramp"]
                 ramp = lib["ramps"][ramp] if isinstance(ramp, str) else ramp

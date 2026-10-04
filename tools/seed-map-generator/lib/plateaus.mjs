@@ -27,13 +27,19 @@ import { join } from 'path';
 import { CONFIG, GAME_ROOT } from './config.mjs';
 import { idx, inBounds } from './grid.mjs';
 import { createRng } from './rng.mjs';
-import { gidFor, Material, Tile } from './tiles.mjs';
+import { gidFor, isMaterialGid, Material, Tile } from './tiles.mjs';
 import { planStructureGround } from './ground-plan.mjs';
 
 /** The sheet, as the ledge generator wrote it (names and gids), and its keys (kept out of the bundled sheet). */
 const SHEET = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', 'ledges.json'), 'utf-8'));
 const KEYS = JSON.parse(readFileSync(join(GAME_ROOT, 'tools', 'ledge-tile-generator', 'ledges.keys.json'), 'utf-8'));
 export const LEDGE_TILESET = SHEET.name;
+/** Every material's sheet: `ledges`, and the sheet of its own any later material has (keys file `sheets`). */
+const SHEETS = new Map([[SHEET.name, SHEET]]);
+for (const name of new Set(Object.values(KEYS.sheets ?? {}))) {
+  if (!SHEETS.has(name)) SHEETS.set(name, JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${name}.json`), 'utf-8')));
+}
+const sheetOf = (material) => SHEETS.get(KEYS.sheets?.[material] ?? SHEET.name);
 const KEY_R = (KEYS.keyWindow - 1) / 2;
 const EMPTY_KEYS = new Set(KEYS.emptyKeys);
 const EMPTY_LEVEL_KEYS = new Set(KEYS.emptyLevelKeys);
@@ -48,7 +54,7 @@ const MAX_DEPTH = 2;
 
 /** Per material (an object of the sheet): key → gid, level key → gid, cliff key → gid, and piece name → gid. */
 function materialTable(material) {
-  const object = SHEET.objects[material];
+  const object = sheetOf(material)?.objects[material];
   if (!object || !KEYS.materials[material]) throw new Error(`ledges.json has no material "${material}"`);
   const byKey = new Map();
   const byLevelKey = new Map();
@@ -555,21 +561,19 @@ function stairFootprint(facing, st, depth) {
  */
 export function placePlateaus({ mapId, roomIdx, room, width, height, interior, occupancy, plan, baseLayer, objectLayer, decorLayer, structureLayer }) {
   const cfg = CONFIG.plateaus;
-  const spec = cfg.areas[room.area];
+  // The area type's, with the room's own keys over it (`rooms[].plateaus`).
+  const spec = cfg.areas[room.area] && { ...cfg.areas[room.area], ...room.plateaus };
   const placed = [];
   if (!spec) return { placed, sheets: new Set() };
   // Its own stream: a plateau re-rolled moves nothing in any other chunk.
   const rnd = createRng((CONFIG.seed ?? 0) + cfg.seedSalt + roomIdx * 7919);
+  // And the look of each one placed (its ground, overgrown) another, so it moves no placement.
+  const look = createRng((CONFIG.seed ?? 0) + cfg.seedSalt + roomIdx * 7919 + 1);
   const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const { byKey, byLevelKey, byCliffKey, byName } = materialTable(cfg.material);
   // A style, or weights of styles rolled per plateau (`{ dirt: 1, log: 1 }`: either, now and then).
-  const rollStyle = () => {
-    if (typeof spec.stairStyle === 'string') return spec.stairStyle;
-    const entries = Object.entries(spec.stairStyle);
-    let r = rnd() * entries.reduce((t, [, w]) => t + w, 0);
-    for (const [k, w] of entries) { r -= w; if (r <= 0) return k; }
-    return entries[entries.length - 1][0];
-  };
+  const rollStyle = () => (typeof spec.stairStyle === 'string' ? spec.stairStyle : weighted(spec.stairStyle, rnd));
+  const sheets = new Set();
   const count = int(spec.count.min, spec.count.max);
   const dropped = { shape: 0, ground: 0, key: 0, stair: 0 };
 
@@ -577,7 +581,7 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
     if (!inBounds(x, y, width, height)) return false;
     const i = idx(x, y, width);
     return interior.mask[i] === 1 && !occupancy[i] && baseLayer[i] !== 0 && structureLayer[i] === 0 && objectLayer[i] === 0
-      && decorLayer[i] === 0 && plan.floor[i] === null && !plan.borderFloor[i] && !plan.desert[i] && !plan.path[i];
+      && decorLayer[i] === 0 && plan.floor[i] === null && !plan.borderFloor[i] && (spec.onDesert || !plan.desert[i]) && !plan.path[i];
   };
 
   for (let n = 0; n < count; n++) {
@@ -704,7 +708,16 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
     // Draw: ledges on `objects`; a stair replaces its cells' pieces and clears the sliver of rock a
     // neighbouring wall spills in front of it, so nothing stands across its foot.
     const { levels, at, gids, stairs, drawn, cliff } = done;
-    for (const [k, gid] of gids) objectLayer[idx(...k.split(',').map(Number), width)] = gid;
+    // Its look: a ground of its own (`spec.ground`, weights, or one per plateau in turn; grass keeps the ground round it, which
+    // `skinPlateaus` follows later), drawn in that ground's material — or, on grass, overgrown.
+    const ground = Array.isArray(spec.ground) ? spec.ground[placed.length % spec.ground.length]
+      : spec.ground ? weighted(spec.ground, look) : Material.GRASS;
+    const overgrown = ground === Material.GRASS && look() < (spec.overgrownChance ?? 0);
+    const material = ground !== Material.GRASS ? cfg.grounds[ground] : overgrown ? cfg.overgrown : cfg.material;
+    const swap = swapTable(cfg.material, material);
+    const put = (gid) => swap.get(gid) ?? gid;
+    sheets.add(sheetOf(material).name);
+    for (const [k, gid] of gids) objectLayer[idx(...k.split(',').map(Number), width)] = put(gid);
     const style = rollStyle();
     const kind = style === 'stone' ? 'stair' : `${style}-stair`;   // stone, dirt or log
     for (const st of stairs) {
@@ -718,7 +731,7 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
           const gid = byName.get(name);
           if (gid === undefined) throw new Error(`ledges.json has no stair piece "${name}"`);
           objectLayer[idx(x + sx * r, y + sy * r, width)] = 0;
-          decorLayer[idx(x + sx * r, y + sy * r, width)] = gid;
+          decorLayer[idx(x + sx * r, y + sy * r, width)] = put(gid);
         }
       });
       for (const [x, y] of st.front) objectLayer[idx(x, y, width)] = 0;
@@ -729,6 +742,16 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
     const bounds = { minX: Math.min(...dc.map(([x]) => x)), maxX: Math.max(...dc.map(([x]) => x)), minY: Math.min(...dc.map(([, y]) => y)), maxY: Math.max(...dc.map(([, y]) => y)) };
     const sunk = (x, y) => at(x, y) < 0 || ((at(x - 1, y) < 0 || at(x + 1, y) < 0) && at(x, y) <= 0);
     const holes = [...levels.values()].some((v) => v < 0);
+    if (ground !== Material.GRASS) {
+      // Its own ground under it all and `margin` round its cells (not the bounds' corners), so it
+      // stands in a patch of it.
+      const cells = new Set([...levels.keys(), ...drawn.map(([x, y]) => key(x, y))]);
+      const near = (x, y) => {
+        for (let dy = -cfg.margin; dy <= cfg.margin; dy++) for (let dx = -cfg.margin; dx <= cfg.margin; dx++) if (cells.has(key(x + dx, y + dy))) return true;
+        return false;
+      };
+      planStructureGround(plan, width, height, bounds, cfg.margin, (x, y) => near(x, y) && !sunk(x, y), ground);
+    }
     planStructureGround(plan, width, height, bounds, cfg.margin, sunk, holes ? Material.DIRT : null);
     for (const k of gids.keys()) occupancy[idx(...k.split(',').map(Number), width)] = true;
     for (const st of stairs) {
@@ -742,6 +765,7 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
       levels: [...levels].map(([k, v]) => [...k.split(',').map(Number), v]),
       stairs: stairs.map(({ facing, cells, rows, top }) => ({ facing, cells, rows, top })),
       cliff: cliff && { rows: cliff.rows, bump: cliff.bump, kind: cliff.kind },
+      material,
     });
   }
   if (placed.length || count) {
@@ -751,12 +775,58 @@ export function placePlateaus({ mapId, roomIdx, room, width, height, interior, o
       const hi = Math.max(0, ...vs);
       const what = (lo < 0 ? `${-lo}-deep hole` : `${hi}-level plateau`) + (Math.max(-lo, hi) < p.wanted ? ` (rolled ${p.wanted})` : '')
         + (p.cliff ? ` with a ${p.cliff.rows}-row cliff${p.cliff.bump ? ' (bump)' : ''}${p.cliff.kind === 'plain' ? '' : ` ${p.cliff.kind}`}` : '');
-      return `${what} (${p.levels.length} cells), ${p.stairs.map((s) => `${s.cells.length}-wide ${s.facing}${s.rows > 1 ? ` ${s.rows}-level` : ''} ${p.style} stair`).join(' + ')}`;
+      return `${what} (${p.levels.length} cells, ${p.material}), ${p.stairs.map((s) => `${s.cells.length}-wide ${s.facing}${s.rows > 1 ? ` ${s.rows}-level` : ''} ${p.style} stair`).join(' + ')}`;
     };
     console.log(`  ${mapId}: ${placed.length}/${count} plateau(s) — ${placed.map(describe).join('; ') || 'none'}`
       + ` (attempts dropped: ${dropped.shape} undrawable shape, ${dropped.ground} no open ground, ${dropped.key} a key the sheet lacks, ${dropped.stair} no stair run)`);
   }
-  return { placed, sheets: placed.length ? new Set([LEDGE_TILESET]) : new Set() };
+  return { placed, sheets };
+}
+
+/** A key of `weights` (`{ key: weight }`), picked by one roll of `rng`. */
+function weighted(weights, rng) {
+  const entries = Object.entries(weights);
+  let r = rng() * entries.reduce((t, [, w]) => t + w, 0);
+  for (const [k, w] of entries) { r -= w; if (r <= 0) return k; }
+  return entries[entries.length - 1][0];
+}
+
+/** Gid of each piece of ledge material `from` (edges, stairs and cliffs) -> the same piece of `to`. */
+function swapTable(from, to) {
+  const byGid = new Map();
+  if (from === to) return byGid;
+  const a = sheetOf(from);
+  const b = sheetOf(to);
+  for (const suffix of ['', '-cliffs']) {
+    const names = new Map(Object.values(b.objects[to + suffix].tiles).map((t) => [t.name, t.gid]));
+    for (const t of Object.values(a.objects[from + suffix].tiles)) if (names.has(t.name)) byGid.set(t.gid, names.get(t.name));
+  }
+  return byGid;
+}
+
+/**
+ * Redraws every ledge and stair piece of `cfg.material` standing on a ground `cfg.grounds` names
+ * (`{ [Material]: ledge material }`) with that material's same piece, so a plateau's top and rim
+ * continue the ground under it (call it once the underlay is final). Adds the sheets it drew from
+ * to `sheets`. Returns the count.
+ */
+export function skinPlateaus(objectLayer, decorLayer, underlayLayer, sheets) {
+  const cfg = CONFIG.plateaus;
+  let n = 0;
+  for (const [ground, material] of Object.entries(cfg.grounds ?? {})) {
+    const to = sheetOf(material);
+    // An overgrown plateau's pieces too: on another ground it is that ground's.
+    const byGid = new Map([...swapTable(cfg.material, material), ...(cfg.overgrown ? swapTable(cfg.overgrown, material) : [])]);
+    for (const layer of [objectLayer, decorLayer]) {
+      for (let i = 0; i < layer.length; i++) {
+        if (!byGid.has(layer[i]) || !isMaterialGid(underlayLayer[i], ground)) continue;
+        layer[i] = byGid.get(layer[i]);
+        sheets.add(to.name);
+        n++;
+      }
+    }
+  }
+  return n;
 }
 
 /**

@@ -1,0 +1,16 @@
+# Chain-link fence, bottom run of the nine-slice ring (`metal_fence_b`): chain-link-fence-t
+# 3 px lower in the cell (foot y 15, art y3-15). Its collider is the same 6 px strip, anchored on the
+# cell's bottom edge (y10-16), so it is an invisible extra instance (one part below ground).
+name: chain-link-fence-b
+description: "A weathered, rust-streaked chain-link fence running east-west; the bottom run of a fenced pen."
+cells: [1, 1]
+render: {margin: 0, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+instances:
+  - include: chain-link-fence-t.object.yaml
+    foot: [8, 15]
+    box: null
+  # collider only
+  - foot: [8, 16]
+    box: [16, 6]
+    parts: [{name: collider, mat: steel, ellipsoid: {c: [0, 0, -1], r: [0.01, 0.01, 0.01]}}]

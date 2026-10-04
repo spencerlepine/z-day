@@ -7,7 +7,7 @@ import { BORDER_LATTICE, CELL_PX, OBJECTS_BY_ROLE } from './biome-objects.mjs';
 import { cellHash } from './biome.mjs';
 import { idx, inBounds } from './grid.mjs';
 import { borderRegionOf } from './area-profile.mjs';
-import { borderLeakTest, placeForestBorder } from './forest-border.mjs';
+import { borderLeakTest, capBorderLeaks, placeForestBorder } from './forest-border.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Openings — how a forest chunk is left (`border.forest.opening`)
@@ -212,11 +212,16 @@ export function placeForestOpenings(biome, roomConfig, layers, occupancy, interi
       }
     }
     const border = placeForestBorder(biome, roomConfig, layers, occupancy, zones, keepOut, biomeGround);
-    const leak = borderLeakTest(width, height, layers, zones, biomeGround);
+    const plugs = (f) => [...openings.map((o) => rectPx(o.triggerAt(f))), ...guard];
 
-    let escape = null;
-    for (const f of flank) {
-      escape = leak([...openings.map((o) => rectPx(o.triggerAt(f))), ...guard]);
+    // Caps first, with the narrowest triggers; a wider trigger only if the caps can't shut it.
+    const corridors = new Set(openings.flatMap((o) => [...o.reach]));
+    // No cap in the band `sealRiver` closes for itself: a piece by the river would dry its water out.
+    let escape = capBorderLeaks(roomConfig, layers, occupancy, zones, keepOut.union(new Set(sealedLater)), biomeGround, border, plugs(flank[0]), corridors);
+    if (!escape) return { border, openings, flank: flank[0] };
+    const leak = borderLeakTest(width, height, layers, zones, biomeGround);
+    for (const f of flank.slice(1)) {
+      escape = leak(plugs(f));
       if (!escape) return { border, openings, flank: f };
     }
     // Blame the corridor the box got out beside. One nowhere near any is the lattice's own leak, which

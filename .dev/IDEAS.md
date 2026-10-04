@@ -1,61 +1,48 @@
 ## Ideas
 
-**P0 (must-have)**
--> [TODO] Bug: cooldown is not rendering bright colors for the tempature, its too dull, doesn't show overheating well (green -> orange -> red -> white hot)
+-> [IN PROG] Indoor rooms: /home/ec2-user/workplace/z-day/.dev/features/INDOOR-ROOM-CHECKLIST.md
+  
+-> [IN REVIEW] Buildings: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OUTDOOR-BUILDINGS-TODO.md
+  - [IN PROG] Run Roof tool extension prompt: /home/spenlep/workplace/z-day/.dev/features/ROOF-TOOL-ADDITION-PROMPT.md
+  - [BLOCKED] Update buliding prompt to be aware of walls:
+    -> Tell the OUTDOOR_WALL agent to add ideas or mention the walls that should be paired with certain buildings (doesn't have to be perfect 1:1 pairs, can be a mix): ``claude --resume 119ab10b-eee5-4743-b052-68402c23e88c``
+  - [BLOCKED] Finalize the building prompt with a fully built tool, do /prompt-review
+  - [BLOCKED] Run the final building feature prompt
 
--> [TODO] Ledges Variations
-    -> See existing one for dirt/grass/water..
-    -> sand, rocky/stone, TODO_IDEAS
-    -> The main difference is the edges now, there's no grass to fray. It's just rougher transition edge with sand/sandstone itself, or little rocks. There's no fray to add or thing to blend as much..
--> [TODO] Room border improvements
-  -> Forest & Border Ledges
-  -> re-use the existing ledge sprites, and integrate this in the map generation
-  -> on the edge of forests, we can render some ledges in some spots now. Additionally, we could add a border to our world with ledges and cliffs. The border doesn't always have to be trees or walls now it can be natural landscapes and ledges.
--> [TODO] Indoor Rooms: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-INDOOR-ROOMS-TODO.md [TODO]
--> [TODO] Buildings: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OUTDOOR-BUILDINGS-TODO.md
--> [TODO] More Tiles 
-  -> /home/ec2-user/workplace/z-day/.dev/TILE-IDEAS.md
-  -> /home/ec2-user/workplace/z-day/.dev/TILE-IMPLEMENT-FROM-TODO-LIST.md
-  -> School buses?
-- [TODO] Player sprite
-  -> Needs to match the art style..
-  -> Add an outline
-  -> Try to make it more like the reference art:
-    -> /home/ec2-user/workplace/z-day/.dev/assets/sprites/16x32-main-character
-    -> /home/ec2-user/workplace/z-day/.dev/assets/sprites/256x256-main-character
-- [TODO] Build more enemy sprites
+-> [IN PROG] Map border improvements -> /home/spenlep/workplace/z-day/.dev/features/MAP-BORDER-IMPROVEMENT.md
+
+**P0 (must-have)** 
+
+- [BLOCKED] Build more enemy sprites
   -> With outline (existing art style)
   -> 8 directional movement now!
   -> Better attack animations - make it holding weapons???
-- [TODO] Build more boss sprites
+- [BLOCKED] Build more boss sprites
   -> With outline (existing art style)
   -> 8 directional movement now!
   -> Better attack animations - make it holding weapons???
   -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
 
 **P1 (nice-to-have)**
+-> Indent 1/2 height holes for interiors, adds depth, basically an indoor cliff/ledge feature
+  -> the waist-high metal fence on ledge, big drop (industrial factory, like silo)
+-> [TODO] New ground tiles: trenches, blast craters.
 -> [TODO] Journal Feature
-  -> Journal UI page, Achievements/Stats/Tasks? Rewards? Days alive
+    -> Journal UI page, Achievements/Stats/Tasks? Rewards? Days alive
 -> [TODO] Sleeper zombie
-  -> Spawns in sleep mode
-  -> Wakes up if there are player footsteps nearby!
+    -> Spawns in sleep mode
+    -> Wakes up if there are player footsteps nearby!
 -> [TODO] Sleeping bag Feature
-  -> Create sleeping bag world object, make it interactable
-  -> Create sleeping bag loot item, make it placeable (player can have it in his inventory)
-  -> We can also extend the interactable system and share it with stationary world objects like bed variations (in houses, indoors)
-  -> If player is within range, and they press the interact key, we "mount" the bed (like mounting the 50cal weapon) and it triggers the sleep transition.
-  -> black fade screen transition, reset to daytime, full heal the health bar
-  -> DO NOT change the hunger level, hunger status the same
--> [TODO] Puddle Tile
-  -> Static object like bush/rock, no hit-box
-  -> For now, don't add a sound effect or anything, it's just visual
-  -> 3 varitaions of the puddle, different sizes
-  -> 3 more variations of pairs of puddle, one smaller, one medium (next to eachother, slightly overlapping)
-  -> 6 in total!
+    -> Create sleeping bag world object, make it interactable
+    -> Create sleeping bag loot item, make it placeable (player can have it in his inventory)
+    -> We can also extend the interactable system and share it with stationary world objects like bed variations (in houses, indoors)
+    -> If player is within range, and they press the interact key, we "mount" the bed (like mounting the 50cal weapon) and it triggers the sleep transition.
+    -> black fade screen transition, reset to daytime, full heal the health bar
+    -> DO NOT change the hunger level, hunger status the same
 -> [TODO] Player armor/items
-  -> Maybe remove ARMS from the default player model, and have arms_boilerplate, then each item has arms_item_model standlone?
-  - Feature: in-game weapon/item sprite, player is holding it (idle, and shoot/use animation) (with small animations like flash vfx)
-  - Feature: in-game armor sprite, rendered on top of current player sprite
+    -> Maybe remove ARMS from the default player model, and have arms_boilerplate, then each item has arms_item_model standlone?
+    - Feature: in-game weapon/item sprite, player is holding it (idle, and shoot/use animation) (with small animations like flash vfx)
+    - Feature: in-game armor sprite, rendered on top of current player sprite
 -> [TODO] Swamp Zombie
   -> Generate a sprite, 8 directional
    Swamp zombie, doesn't move, just popups up and throw posion balls (or brains)
@@ -65,7 +52,11 @@
 
 
 **Honorable Mentions**
-- Rock stone wall (like picket fence)
+-> Indoor room generator makes bumpy walls for caves (like cliff rocky walls)
+- Rail road track ground tiles
+- Trains biome??
+- Red blast zone highlight (better UX, i can tell if I'm out of the blast zone, and it's easer to see the little grenade on ground. Maybe little flashing red radius outline)
+  -> also maybe show the landing spot of rockets? (half-way after they launch, then show it)
 - Weapon: Tear gas (cloud of gas), poision effect de-buff
 - More VFX (combat, movement, dash, smashes, breaking items)
 - Big Feature: repairing items with material (radar/radio), like minor crafting?

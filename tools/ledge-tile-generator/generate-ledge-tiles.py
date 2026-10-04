@@ -79,6 +79,9 @@ MATERIALS = [
         'earth': [(46, 38, 30), (63, 52, 40), (80, 67, 51), (97, 82, 62), (116, 99, 75)],
         'stone': [(50, 49, 46), (68, 67, 62), (88, 86, 79), (108, 105, 96)],
         'minimap': '#4a4636',
+        # A log stair's logs: bark dark -> light, and the sawn ends (the object sheets' conifer_bark, cut_wood).
+        'wood': [(42, 31, 27), (62, 45, 37), (84, 62, 49), (106, 82, 64)],
+        'grain': [(96, 82, 62), (122, 104, 79), (156, 138, 108)],
     },
 ]
 
@@ -101,6 +104,12 @@ PIECES = [
     'dirt-stair-s-w-cont', 'dirt-stair-s-mid-cont', 'dirt-stair-s-e-cont',
     'stair-s-w-to-floor', 'stair-s-mid-to-floor', 'stair-s-e-to-floor',
     'dirt-stair-s-w-to-floor', 'dirt-stair-s-mid-to-floor', 'dirt-stair-s-e-to-floor',
+    # Log stairs: thin logs set into the earth for treads, between rough dirt sides.
+    'log-stair-s-w', 'log-stair-s-mid', 'log-stair-s-e',
+    'log-stair-e-n', 'log-stair-e-mid', 'log-stair-e-s',
+    'log-stair-w-n', 'log-stair-w-mid', 'log-stair-w-s',
+    'log-stair-s-w-cont', 'log-stair-s-mid-cont', 'log-stair-s-e-cont',
+    'log-stair-s-w-to-floor', 'log-stair-s-mid-to-floor', 'log-stair-s-e-to-floor',
 ]
 assert len(PIECES) <= AUTO_BASE
 
@@ -138,6 +147,21 @@ DESCRIPTIONS = {
     'dirt-stair-s-w-to-floor': "Dirt south stair up to a hole's dirt floor. West column.",
     'dirt-stair-s-mid-to-floor': "Dirt south stair up to a hole's dirt floor, a middle column.",
     'dirt-stair-s-e-to-floor': "Dirt south stair up to a hole's dirt floor, east column.",
+    'log-stair-s-w': "Log south stair (thin logs set into the earth for treads, between rough dirt sides, a ragged fringe of the top's grass over its first log). West column. Walkable.",
+    'log-stair-s-mid': 'Log south stair, a middle column. Walkable.',
+    'log-stair-s-e': 'Log south stair, east column. Walkable.',
+    'log-stair-e-n': 'Log east stair, north row: a rough dirt end. Walkable.',
+    'log-stair-e-mid': 'Log east stair, a middle row. Walkable.',
+    'log-stair-e-s': 'Log east stair, south row. Walkable.',
+    'log-stair-w-n': 'Log west stair, north row. Walkable.',
+    'log-stair-w-mid': 'Log west stair, a middle row. Walkable.',
+    'log-stair-w-s': 'Log west stair, south row. Walkable.',
+    'log-stair-s-w-cont': 'Log south stair, a lower row on a stacked cliff or a tall vertical one. West column.',
+    'log-stair-s-mid-cont': 'Log south stair, a lower row, a middle column.',
+    'log-stair-s-e-cont': 'Log south stair, a lower row, east column.',
+    'log-stair-s-w-to-floor': "Log south stair up to a hole's dirt floor. West column.",
+    'log-stair-s-mid-to-floor': "Log south stair up to a hole's dirt floor, a middle column.",
+    'log-stair-s-e-to-floor': "Log south stair up to a hole's dirt floor, east column.",
 }
 
 
@@ -157,6 +181,8 @@ def blank():
 STAIR_STYLES = {
     'stone': {'step': ['s3', 's2', 's1', 's0'], 'kerb': ['s2', 's1'], 'cut': 'e1', 'rough': False},
     'dirt': {'step': ['e4', 'e3', 'e2', 'e0'], 'kerb': ['e2', 'e1'], 'cut': 'e0', 'rough': True},
+    # A dirt stair whose steps are logs: its sides, ends and fringe are the dirt stair's.
+    'log': {'step': ['e3', 'w3', 'w1', 'e0'], 'kerb': ['e2', 'e1'], 'cut': 'e0', 'rough': True, 'logs': True},
 }
 
 
@@ -191,6 +217,20 @@ def rough_steps(g, style, along, first, count, seed):
     tones = STAIR_STYLES[style]['step']
     for k in range(count):
         start = first + 4 * k
+        if STAIR_STYLES[style].get('logs'):
+            # A step: a tread of packed earth, then the thin log that holds it, lit along its top,
+            # its bark cracked here and there, then its shadow on the next tread. The marks are a hash
+            # of the position, 16-periodic, so the logs tile.
+            for a in range(T):
+                for j in range(4):
+                    along(a, start + j, tones[j])
+                if crumb(a, k, seed + 3) < 0.25:
+                    along(a, start, 'e2' if crumb(a, k, seed + 4) < 0.6 else 'e4')
+                if crumb(a, k, seed + 1) < 0.18:
+                    along(a, start + 1, 'w2')
+                if crumb(a, k, seed) < 0.2:
+                    along(a, start + 2, 'w0' if crumb(a, k, seed + 2) < 0.4 else 'w2')
+            continue
         if not STAIR_STYLES[style]['rough']:
             for a in range(T):
                 for j in range(4):
@@ -288,6 +328,7 @@ def stair_s(col, style='stone', top='t', trail=True):
                 g[v][c(2)] = 'e0'              # a dirt stair's side is rough earth, not a kerb
         if not rough:
             g[3][c(1)] = g[3][c(2)] = 's3'
+        log_ends(g, c, style, 4, 3)
     if STAIR_STYLES[style]['rough']:
         fray(g, top)
     if top == 'p' and trail and col in ('w', 'e'):
@@ -319,7 +360,19 @@ def stair_s_cont(col, style='stone'):
                 g[v][c(3)] = 'O'
             elif crumb(v, 0, 2) < 0.3 and v < 15:
                 g[v][c(2)] = 'e0'
+        log_ends(g, c, style, 0, 4)
     return g
+
+
+def log_ends(g, c, style, first, count):
+    """A log stair's outer column: each log's sawn end, its pale rings, where it runs into the dirt side."""
+    if not STAIR_STYLES[style].get('logs'):
+        return
+    for k in range(count):
+        start = first + 4 * k
+        for j, tone in ((1, 'g2'), (2, 'g1')):
+            g[start + j][c(3)] = tone
+        g[start + 2][c(4)] = 'g0'
 
 
 KERB = 4   # a stair's kerb: outline, two tones, an inner line — the south stair's sides, a side stair's ends
@@ -394,7 +447,7 @@ def end_inset(i):
 
 def draw(name):
     part = name.split('-')[2 if name.startswith('stair-') else 3]
-    style = 'dirt' if name.startswith('dirt-') else 'stone'
+    style = 'dirt' if name.startswith('dirt-') else 'log' if name.startswith('log-') else 'stone'
     if name.endswith('-cont'):
         return stair_s_cont(part, style)
     if name.endswith('-to-floor'):
@@ -407,6 +460,10 @@ def draw(name):
         return stair_s(name.split('-')[-1], 'dirt')
     if name.startswith('dirt-stair-'):
         return stair_side(name[11], name.split('-')[-1], 'dirt')
+    if name.startswith('log-stair-s-'):
+        return stair_s(name.split('-')[-1], 'log')
+    if name.startswith('log-stair-'):
+        return stair_side(name[10], name.split('-')[-1], 'log')
     if name.startswith('stair-e-') or name.startswith('stair-w-'):
         return stair_side(name[6], name.split('-')[-1])
     raise ValueError(name)
@@ -420,7 +477,8 @@ def colour(material, key):
         return OUTLINE
     if key == 'sh':
         return SHADOW[:3]
-    ramp = {'t': None, 'p': None, 'e': material['earth'], 's': material['stone']}[key[0]]
+    ramp = {'t': None, 'p': None, 'e': material['earth'], 's': material['stone'], 'w': material.get('wood'),
+            'g': material.get('grain')}[key[0]]
     if key[0] in 'tp':
         top = material['top' if key[0] == 't' else 'path']
         return [top['dark'], top['base'], top['light']][int(key[1])]
@@ -914,6 +972,36 @@ def level_scene():
     return W, H, levels, stairs
 
 
+STAIR_KIND = {'stone': 'stair', 'dirt': 'dirt-stair', 'log': 'log-stair'}   # a stair style's piece names
+
+
+def log_scene():
+    """
+    The log stair test patch, as `level_scene`: a hill two levels high with a stacked cliff, a hole
+    with a pit in it, and log stairs of every kind — south up one level and up the stacked cliff, east
+    and west, and up to the hole's floor.
+    """
+    W, H = 42, 18
+    levels = {}
+
+    def fill(x0, y0, x1, y1, lv):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                levels[(x, y)] = lv
+    fill(3, 3, 22, 13, 1)
+    fill(14, 4, 20, 12, 2)
+    fill(27, 3, 38, 12, -1)
+    fill(30, 7, 35, 10, -2)
+    stairs = [
+        ([(6, 14), (7, 14)], 's', 1, 'log'),
+        ([(16, 13), (17, 13), (18, 13)], 's', 2, 'log'),
+        ([(3, 6), (3, 7), (3, 8)], 'w', 1, 'log'),
+        ([(22, 6), (22, 7), (22, 8)], 'e', 1, 'log'),
+        ([(31, 7), (32, 7), (33, 7)], 's', 1, 'log'),
+    ]
+    return W, H, levels, stairs
+
+
 def compose_levels(images, W, H, levels, stairs, by_level_key, level_empty):
     """The level scene from the sheet, by level key (the floor of a hole painted with the dirt ground)."""
     grass = Image.open(GRASS_SHEET).convert('RGBA')
@@ -931,7 +1019,7 @@ def compose_levels(images, W, H, levels, stairs, by_level_key, level_empty):
         elif k not in level_empty:
             raise ValueError(f'no piece for level cell {c} (key {k})')
     for cells, facing, rows, style in stairs:
-        kind = 'dirt-stair' if style == 'dirt' else 'stair'
+        kind = STAIR_KIND[style]
         for i, (x, y) in enumerate(cells):
             if facing == 's':
                 part = 'w' if i == 0 else 'e' if i == len(cells) - 1 else 'mid'
@@ -992,12 +1080,12 @@ def cliff_scene():
         ([(6, 21), (7, 21), (8, 21)], 's', 2, 'stone'),
         ([(13, 27), (14, 27)], 's', 1, 'stone'),
         ([(26, 19), (27, 19)], 's', 1, 'dirt'),
-        ([(31, 22), (32, 22), (33, 22)], 's', 2, 'dirt'),
+        ([(31, 22), (32, 22), (33, 22)], 's', 2, 'log'),
         ([(52, 16), (52, 17), (52, 18)], 'e', 1, 'dirt'),
         ([(40, 17), (40, 18)], 'w', 1, 'dirt'),
         ([(44, 21), (45, 21), (46, 21), (47, 21)], 's', 1, 'dirt'),
         ([(60, 21), (61, 21), (62, 21)], 's', 3, 'stone'),
-        ([(66, 21), (67, 21)], 's', 3, 'dirt'),
+        ([(65, 21), (66, 21), (67, 21)], 's', 3, 'dirt'),
         ([(17, 41), (18, 41)], 's', 2, 'stone'),
         ([(29, 42), (30, 42)], 's', 2, 'dirt'),
     ]
@@ -1024,7 +1112,7 @@ def compose_cliffs(images, W, H, maps, stairs, by_level_key, level_empty, by_cli
         elif k not in empty:
             raise ValueError(f'no piece for cliff scene cell {c} (key {k})')
     for cells, facing, rows, style in stairs:
-        kind = 'dirt-stair' if style == 'dirt' else 'stair'
+        kind = STAIR_KIND[style]
         for i, (x, y) in enumerate(cells):
             if facing == 's':
                 part = 'w' if i == 0 else 'e' if i == len(cells) - 1 else 'mid'
@@ -1052,6 +1140,10 @@ def main():
     if outline.level_problems(scene):
         raise SystemExit(f'the level scene is not drawable: {outline.level_problems(scene)[:3]}')
     outline.add_levels(scene, heightfield.render_levels, level_pieces, level_empty)
+    GW, GH, log_levels, log_stairs = log_scene()
+    if outline.level_problems(log_levels):
+        raise SystemExit(f'the log scene is not drawable: {outline.level_problems(log_levels)[:3]}')
+    outline.add_levels(log_levels, heightfield.render_levels, level_pieces, level_empty)
     cliff_pieces, cliff_empty = outline.enumerate_cliffs(heightfield.render_levels, CLIFF_MAPS, level_pieces, level_empty)
     CW, CH, cliff_maps, cliff_stairs = cliff_scene()
     for lv, cl in cliff_maps:
@@ -1081,11 +1173,15 @@ def main():
     lpatch, lused = compose_levels(images[0], LW, LH, scene, scene_stairs, by_level_key, level_empty)
     lpatch.save(OUTPUT / 'levels-patch-1x.png')
     lpatch.resize((lpatch.width * 3, lpatch.height * 3), Image.NEAREST).save(OUTPUT / 'levels-patch-3x.png')
+    gpatch, gused = compose_levels(images[0], GW, GH, log_levels, log_stairs, by_level_key, level_empty)
+    gpatch.save(OUTPUT / 'logs-patch-1x.png')
+    gpatch.resize((gpatch.width * 3, gpatch.height * 3), Image.NEAREST).save(OUTPUT / 'logs-patch-3x.png')
     by_cliff_key = {k: name for name, ckeys, _ in cliff_edges for k in ckeys}
     cpatch, cused = compose_cliffs(images[0], CW, CH, cliff_maps, cliff_stairs, by_level_key, level_empty, by_cliff_key, cliff_empty)
     cpatch.save(OUTPUT / 'cliffs-patch-1x.png')
     cpatch.resize((cpatch.width * 3, cpatch.height * 3), Image.NEAREST).save(OUTPUT / 'cliffs-patch-3x.png')
-    used = {**used, **{f'l{c}': n for c, n in lused.items()}, **{f'c{c}': n for c, n in cused.items()}}
+    used = {**used, **{f'l{c}': n for c, n in lused.items()}, **{f'c{c}': n for c, n in cused.items()},
+            **{f'g{c}': n for c, n in gused.items()}}
     # Labelled sheet preview, 4x, with the colliders in red.
     s, pad = 4, 12
     allp = ([(n, []) for n in PIECES] + [(n, [list(b) for b in c[1]]) for n, _, _, c in edges]

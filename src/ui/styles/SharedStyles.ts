@@ -180,6 +180,55 @@ export const UI_THEME = {
    */
   mapPlayerMark: '#a9c79b',
   mapPlayerMarkEdge: '#7c9a6e',
+
+  /*
+   * ═══ Bunker chrome ═══
+   * The stepped, riveted plate-metal look of every `.ui-bunker` surface — see BunkerStyles.ts.
+   * Additions only: the legacy chrome above still dresses the inventory and the HUDs.
+   */
+  /** A window's frame plate, lit top-left and shaded bottom-right. */
+  metal: '#4a4c40',
+  metalLight: '#6a6d5a',
+  metalShade: '#33352b',
+  /** Corrosion. Decorative only — never a semantic colour. The UI texture PNGs carry the same ramp. */
+  rust: '#7a5236',
+  rustDark: '#58442a',
+  /** Title-plate rims, the slider fill, the hazard band. Warm, but not a warning. */
+  brass: '#92764d',
+  brassLight: '#b59a64',
+  brassShade: '#5c5640',
+  /** The Back button: a cooler bare-steel plate, so a retreat reads without borrowing red. */
+  steel: '#3a3f3c',
+  steelLight: '#5c6560',
+  steelFrame: '#474e4a',
+  steelShade: '#2a2f2c',
+  steelHover: '#485049',
+  steelFrameHover: '#7c8780',
+  /** The one-art-pixel dark line under each face's top edge, per surface and state. */
+  buttonFaceShade: '#1f201a',
+  buttonHoverShade: '#2f3428',
+  buttonPressed: '#1d1e19',
+  buttonFrameHot: '#666955',
+  confirmFaceShade: '#1b241d',
+  confirmFrameShade: '#2a3328',
+  dangerFaceShade: '#2c241f',
+  dangerFrameShade: '#33241f',
+  steelFaceShade: '#262a28',
+  panelShade: '#1d1e18',
+  panelDarkShade: '#141914',
+  insetShade: '#2c2d25',
+  rowActive: '#22281f',
+  thumbHover: '#6a6d58',
+  /** A disabled plate goes dead — a flat face and a dim label, never opacity. */
+  disabledFace: '#1e1f1a',
+  disabledText: '#50523f',
+  /** Screen dims, darkest last. Alpha in the hex so every dim is still a token. */
+  dimOverlay: '#0a0f0980',
+  dimModal: '#0a0f099e',
+  dimPause: '#0a0f09bd',
+  dimDeath: '#300e0ca8',
+  /** The drop line under YOU DIED. */
+  deathTitleShadow: '#2c1210',
 };
 
 /*
@@ -264,6 +313,15 @@ export function uiLineFor(scale: number): number {
   return Math.max(1, Math.floor(scale));
 }
 
+/**
+ * One pixel of the bunker chrome's art (`--ui-art`) at `scale`: about 2u, but always whole screen
+ * pixels, so frames, rivets and textures never smear — the frame weight steps at half-scale steps
+ * instead of tracking the unit exactly. See BunkerStyles.ts.
+ */
+export function uiArtFor(scale: number): number {
+  return Math.max(1, Math.floor(scale * 2));
+}
+
 let currentScale = 1;
 const scaleListeners: Array<(scale: number) => void> = [];
 
@@ -297,6 +355,7 @@ function applyUiScale() {
   const root = document.documentElement.style;
   root.setProperty('--ui-scale', String(scale));
   root.setProperty('--ui-line', `${uiLineFor(scale)}px`);
+  root.setProperty('--ui-art', `${uiArtFor(scale)}px`);
   if (scale === currentScale) return;
   currentScale = scale;
   for (const listener of scaleListeners) listener(scale);
@@ -380,8 +439,9 @@ export const UI_SPACE = {
  * `background: var(--ui-panel) ${UI_BG_TILE};`
  */
 const TILE_PX = 32;
-const TILE_SRC = '/sprites/hud/military-grid-tile.png';
-export const UI_BG_TILE = `url(${TILE_SRC}) repeat`;
+/** The grid tile's path — BunkerStyles lays it at art-pixel scale rather than `TILE_PX`. */
+export const UI_BG_TILE_SRC = '/sprites/hud/military-grid-tile.png';
+export const UI_BG_TILE = `url(${UI_BG_TILE_SRC}) repeat`;
 
 /** The `background-size` / `image-rendering` pair that must accompany `UI_BG_TILE`. */
 export const UI_BG_TILE_PROPS = `
@@ -640,7 +700,10 @@ function mapFrameStyles(): string {
 export enum ButtonVariant {
   PRIMARY = '',
   CONFIRM = 'ui-btn--confirm',
+  /** Destructive or exiting: Quit, Clear Data, Cancel. */
   DANGER = 'ui-btn--danger',
+  /** A retreat to the previous screen. Drawn only by the bunker chrome (steel plate + chevron). */
+  BACK = 'ui-btn--back',
 }
 
 /**

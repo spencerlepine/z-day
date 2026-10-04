@@ -3,6 +3,7 @@ import {
   UI_SCALE_MAX,
   UI_SCALE_MIN,
   UI_SCALE_QUANTUM,
+  uiArtFor,
   uiLineFor,
   uiScaleFor,
 } from '../ui/styles/SharedStyles';
@@ -52,6 +53,32 @@ describe('UI scale', () => {
       const line = uiLineFor(scale);
       expect(Number.isInteger(line)).toBe(true);
       expect(line).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  /*
+   * The bunker chrome's art pixel (`--ui-art`) per screen — the frame weight a player sees. A change to
+   * the scale steps or to `uiArtFor` shows up here as a deliberate edit, like the table above.
+   */
+  const artMatrix: Array<[width: number, height: number, art: number]> = [
+    [844, 390, 1],
+    [1024, 768, 2],
+    [1280, 720, 2],
+    [1440, 900, 3],
+    [1920, 1080, 3],
+    [2560, 1440, 5],
+    [3840, 2160, 7],
+  ];
+
+  it.each(artMatrix)('%i×%i → art pixel %ipx', (width, height, art) => {
+    expect(uiArtFor(uiScaleFor(width, height))).toBe(art);
+  });
+
+  it('keeps the art pixel whole and never thinner than the hairline', () => {
+    for (let scale = UI_SCALE_MIN; scale <= UI_SCALE_MAX; scale += UI_SCALE_QUANTUM) {
+      const art = uiArtFor(scale);
+      expect(Number.isInteger(art)).toBe(true);
+      expect(art).toBeGreaterThanOrEqual(uiLineFor(scale));
     }
   });
 });

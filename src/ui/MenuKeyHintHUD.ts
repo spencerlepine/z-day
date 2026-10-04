@@ -1,5 +1,6 @@
 import { Action } from '../components/Input';
-import { injectSharedUIStyles, keycapHtml, KeycapPlacement, uiPx } from './styles/SharedStyles';
+import { keycapHtml, KeycapPlacement, uiPx } from './styles/SharedStyles';
+import { artPx, injectBunkerStyles, UI_BUNKER_CLASS } from './styles/BunkerStyles';
 import { UILayer } from './Layers';
 import { safeAreaRoot } from './SafeArea';
 
@@ -77,6 +78,13 @@ const SOURCE_PRIORITY: HintSource[] = [
 
 const CONTAINER_ID = 'global-key-hint';
 
+/**
+ * The sources whose surfaces wear the bunker chrome, so the strip matches them. The rest keep the
+ * legacy caps until their surface migrates (the chest writes INVENTORY, so it waits with the
+ * inventory — a human decision, see the UI overhaul design doc §11 Q1).
+ */
+const BUNKER_SOURCES = new Set<HintSource>([HintSource.SCREEN, HintSource.STORY, HintSource.MAP]);
+
 class MenuKeyHintHUD {
   private el: HTMLDivElement | null = null;
   private slots = new Map<HintSource, KeyHint[]>();
@@ -122,6 +130,9 @@ class MenuKeyHintHUD {
       })
       .join('');
 
+    // The chrome follows the source even when the hint text doesn't change across a handover.
+    const source = this.resolveSource();
+    this.el?.classList.toggle(UI_BUNKER_CLASS, source !== null && BUNKER_SOURCES.has(source));
     if (html === this.currentHtml) return;
     const wasShowing = this.isShowing();
     this.currentHtml = html;
@@ -129,6 +140,7 @@ class MenuKeyHintHUD {
     const el = this.ensureElement();
     el.innerHTML = html;
     el.style.display = html ? 'flex' : 'none';
+    el.classList.toggle(UI_BUNKER_CLASS, source !== null && BUNKER_SOURCES.has(source));
     if (this.isShowing() !== wasShowing) {
       for (const listener of this.visibilityListeners) listener(this.isShowing());
     }
@@ -143,9 +155,14 @@ class MenuKeyHintHUD {
     return [];
   }
 
+  /** The source whose hints are showing — the first claimant in priority order, or null. */
+  private resolveSource(): HintSource | null {
+    return SOURCE_PRIORITY.find((source) => this.slots.has(source)) ?? null;
+  }
+
   private ensureElement(): HTMLDivElement {
     if (this.el) return this.el;
-    injectSharedUIStyles();
+    injectBunkerStyles();
     injectStyles();
 
     const div = document.createElement('div');
@@ -218,6 +235,18 @@ function injectStyles() {
       color: var(--ui-text);
       -webkit-text-stroke: var(--ui-line) #000;
       paint-order: stroke fill;
+    }
+    /* Bunker: a hard one-line outline in the theme's black instead of a web stroke, and the strip
+       steps in so it clears a menu screen's corroded bezel. */
+    #${CONTAINER_ID}.${UI_BUNKER_CLASS} {
+      right: ${artPx(6)};
+      bottom: ${artPx(6)};
+    }
+    #${CONTAINER_ID}.${UI_BUNKER_CLASS} .global-key-hint__label {
+      -webkit-text-stroke: 0;
+      text-shadow:
+        var(--ui-line) 0 0 var(--ui-bg-black), calc(var(--ui-line) * -1) 0 0 var(--ui-bg-black),
+        0 var(--ui-line) 0 var(--ui-bg-black), 0 calc(var(--ui-line) * -1) 0 var(--ui-bg-black);
     }
   `;
   document.head.appendChild(style);

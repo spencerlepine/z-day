@@ -607,6 +607,9 @@ def cliff_problems(levels, cliffs):
                             out.append(f'cliff at {where}: face sandwiched at {c}')
                     elif at(c) != base or c in cliffs:
                         out.append(f'cliff at {where}: its face at {c} is not on its base')
+            # and the ground it stands on runs on a row past its foot before the cliff resumes.
+            if (x, y + n + 1) in g:
+                out.append(f'cliff at {where}: face sandwiched at {(x, y + n)}')
         # Otherwise the levels follow the usual rules, the cliff counted as one level.
         for c in g:
             flat[c] = levels[c] - (n - 1)

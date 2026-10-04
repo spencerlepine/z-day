@@ -7,7 +7,8 @@ import {
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, UI_THEME, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { ButtonVariant, keycapHtml, KeycapPlacement, menuEntryHtml, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, UI_BUNKER_CLASS, windowHtml } from '../styles/BunkerStyles';
 import { UILayer } from '../Layers';
 
 /**
@@ -23,40 +24,31 @@ import { UILayer } from '../Layers';
 /** One arrow press scrolls the content pane this far, in UI units. */
 const SCROLL_STEP_U = 60;
 
-/** One inert, round key in the controls diagram: a letter or an inline SVG glyph. */
+/** One inert key in the controls diagram: a letter or an inline SVG glyph. */
 interface LegendKeyDef {
   label: string;
   html?: string;
 }
 
-/** `sizeU` is the key's diameter in UI units. */
-function makeLegendKey(def: LegendKeyDef, sizeU: number): HTMLDivElement {
+/**
+ * `sizeU` is the key's side in UI units. The look is `.guide-key` (a stepped bunker cap); the face
+ * buttons add `.guide-key--action`. Only placement is inline, since it is per key.
+ */
+function makeLegendKey(def: LegendKeyDef, sizeU: number, action = false): HTMLDivElement {
   const el = document.createElement('div');
+  el.className = action ? 'guide-key guide-key--action' : 'guide-key';
   if (def.html) el.innerHTML = def.html;
   else el.textContent = def.label;
-  el.style.cssText = `
-    position: absolute;
-    width: ${uiPx(sizeU)};
-    height: ${uiPx(sizeU)};
-    background: ${UI_THEME.buttonBg};
-    color: ${UI_THEME.text};
-    border: var(--ui-line-2) solid ${UI_THEME.borderDark};
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 var(--ui-line) ${UI_THEME.border}, inset 0 var(--ui-line) 0 ${UI_THEME.borderHighlight};
-    font-family: var(--font-game, 'GameFont', monospace);
-    font-size: var(--ui-font-heading);
-    font-weight: bold;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    pointer-events: none;
-    user-select: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-  `;
+  el.style.cssText = `position: absolute; width: ${uiPx(sizeU)}; height: ${uiPx(sizeU)};`;
   return el;
 }
+
+/** A static key badge for a control row. */
+const rowKey = (action: Action) => keycapHtml(action, { placement: KeycapPlacement.STATIC, small: true });
+
+/** A pixel arrow glyph; `crispEdges` keeps its diagonals stepped rather than anti-aliased. */
+const arrowSvg = (points: string) =>
+  `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="${points}" fill="currentColor"/></svg>`;
 
 export class GuideScreenUI implements Screen {
   readonly id = ScreenId.GUIDE;
@@ -67,13 +59,13 @@ export class GuideScreenUI implements Screen {
   private onBack: (() => void) | null = null;
 
   constructor() {
-    injectSharedUIStyles();
+    injectBunkerStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'guide-screen';
     // Deliberately NO .ui-screen fade-in: this screen can replace live gameplay (quit from
     // the pause menu), and fading in over it flashes the lit world for the fade's duration —
     // the pause dim is already gone by then. See .ui-screen in ui-styles.ts.
-    this.overlay.className = 'ui-panel';
+    this.overlay.className = `ui-panel ${UI_BUNKER_CLASS}`;
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
@@ -142,34 +134,40 @@ export class GuideScreenUI implements Screen {
     const useKey = getKeyForAction(Action.CONSUME);
     const invKey = getKeyForAction(Action.INVENTORY_OPEN);
     const backKey = getKeyForAction(Action.BACK);
-    const pauseKey = getKeyForAction(Action.PAUSE);
-    const slotLeftKey = getKeyForAction(Action.SLOT_LEFT);
-    const slotRightKey = getKeyForAction(Action.SLOT_RIGHT);
+
+    const control = (keys: string, label: string) =>
+      `<div class="guide-control"><span class="guide-control__keys">${keys}</span><span>${label}</span></div>`;
 
     this.overlay.innerHTML = `
       <div class="guide-content">
-        <h2 class="ui-heading">Guide</h2>
-        <div class="guide-body">
-          <div class="guide-section">
-            <h3>Controls</h3>
-            <p>Arrow Keys — Move / Navigate menus</p>
-            <p>${attackKey} — Attack / Select</p>
-            <p>${useKey} — Use / Interact / Pickup</p>
-            <p>${invKey} — Inventory</p>
-            <p>${backKey} — Back / Close</p>
-            <p>${slotLeftKey} / ${slotRightKey} — Cycle slots / Navigate menus</p>
-            <p>${pauseKey} — Pause</p>
-          </div>
-          <div class="guide-section">
-            <h3>Survival Tips</h3>
-            <p>Scavenge containers for supplies.</p>
-            <p>Equip weapons from inventory to fight.</p>
-            <p>Use consumables to heal.</p>
-            <p>Watch your ammo count.</p>
-          </div>
-        </div>
+        ${windowHtml({
+          title: 'How to Play',
+          extraClass: 'guide-window',
+          body: `
+          <div class="guide-body">
+            <div class="guide-section">
+              <h3>Controls</h3>
+              ${control('<span class="ui-keycap ui-keycap--static ui-keycap--small guide-keycap--wide"><span class="ui-keycap__glyph">Arrows</span></span>', 'Move / Navigate menus')}
+              ${control(rowKey(Action.ATTACK), 'Attack / Select')}
+              ${control(rowKey(Action.CONSUME), 'Use / Interact / Pickup')}
+              ${control(rowKey(Action.INVENTORY_OPEN), 'Inventory')}
+              ${control(rowKey(Action.BACK), 'Back / Close')}
+              ${control(`${rowKey(Action.SLOT_LEFT)}<span class="guide-control__slash">/</span>${rowKey(Action.SLOT_RIGHT)}`, 'Cycle slots / Navigate menus')}
+              ${control(rowKey(Action.PAUSE), 'Pause')}
+            </div>
+            <div class="guide-section">
+              <h3>Survival Tips</h3>
+              <p class="guide-tip">Scavenge containers for supplies.</p>
+              <p class="guide-tip">Equip weapons from inventory to fight.</p>
+              <p class="guide-tip">Use consumables to heal.</p>
+              <p class="guide-tip">Watch your ammo count.</p>
+            </div>
+          </div>`,
+        })}
         <div class="controls-legend" id="guide-controls-legend"></div>
-        ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.DANGER })}
+        <div class="ui-menu">
+          ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.BACK })}
+        </div>
       </div>
     `;
 
@@ -190,10 +188,10 @@ export class GuideScreenUI implements Screen {
     const SUBLABEL_U = 16;
 
     const dpadDefs: LegendKeyDef[] = [
-      { label: '', html: `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16"><polygon points="8,2 14,14 2,14" fill="currentColor"/></svg>` },
-      { label: '', html: `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16"><polygon points="8,14 2,2 14,2" fill="currentColor"/></svg>` },
-      { label: '', html: `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16"><polygon points="2,8 14,2 14,14" fill="currentColor"/></svg>` },
-      { label: '', html: `<svg style="width: ${uiPx(18)}; height: ${uiPx(18)};" viewBox="0 0 16 16"><polygon points="14,8 2,2 2,14" fill="currentColor"/></svg>` },
+      { label: '', html: arrowSvg('8,2 14,14 2,14') },
+      { label: '', html: arrowSvg('8,14 2,2 14,2') },
+      { label: '', html: arrowSvg('2,8 14,2 14,14') },
+      { label: '', html: arrowSvg('14,8 2,2 2,14') },
     ];
 
     const actionDefs: (LegendKeyDef & { sublabel: string })[] = [
@@ -223,7 +221,8 @@ export class GuideScreenUI implements Screen {
 
     // Divider
     const divider = document.createElement('div');
-    divider.style.cssText = `width: var(--ui-line); height: ${uiPx(SIZE * 2 + GAP)}; background: var(--ui-inner-line);`;
+    divider.className = 'controls-legend__divider';
+    divider.style.height = uiPx(SIZE * 2 + GAP);
 
     // Action group
     const actGroup = document.createElement('div');
@@ -240,12 +239,12 @@ export class GuideScreenUI implements Screen {
       const wrapper = document.createElement('div');
       wrapper.style.cssText = `position: absolute; left: ${uiPx(actPositions[i].x)}; top: ${uiPx(actPositions[i].y)}; display: flex; flex-direction: column; align-items: center;`;
 
-      const btn = makeLegendKey(actionDefs[i], SIZE);
+      const btn = makeLegendKey(actionDefs[i], SIZE, true);
       btn.style.position = 'relative';
 
       const sub = document.createElement('span');
+      sub.className = 'controls-legend__sublabel';
       sub.textContent = actionDefs[i].sublabel;
-      sub.style.cssText = `font-size: var(--ui-font-caption); color: var(--ui-text-muted); margin-top: ${uiPx(2)}; font-family: var(--font-game, monospace);`;
 
       wrapper.appendChild(btn);
       wrapper.appendChild(sub);
@@ -286,20 +285,18 @@ export class GuideScreenUI implements Screen {
       .guide-content::-webkit-scrollbar {
         display: none;
       }
-      .guide-body {
+      .guide-window {
+        width: 100%;
         flex-shrink: 0;
-        padding: var(--ui-space-md) var(--ui-space-lg);
-        background: var(--ui-panel);
-        border: var(--ui-line-2) solid var(--ui-border-dark);
-        box-shadow:
-          inset 0 0 0 var(--ui-line) var(--ui-border),
-          inset 0 var(--ui-line) 0 var(--ui-border-light);
       }
-      .guide-section {
-        margin-bottom: var(--ui-space-lg);
+      .guide-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--ui-space-xl);
       }
       .guide-section h3 {
-        font-size: var(--ui-font-heading);
+        font-size: var(--ui-font-body);
+        font-weight: normal;
         color: var(--ui-text-accent);
         margin: 0 0 var(--ui-space-sm);
         text-transform: uppercase;
@@ -311,16 +308,93 @@ export class GuideScreenUI implements Screen {
         margin: var(--ui-space-xs) 0;
         line-height: 1.3;
       }
+      /* A fixed key column, so every label starts on the same line. */
+      .guide-control {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-sm);
+        margin: var(--ui-space-xs) 0;
+        font-size: var(--ui-font-body);
+        color: var(--ui-text-primary);
+      }
+      .guide-control__keys {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-xs);
+        flex: none;
+        width: ${uiPx(64)};
+      }
+      .guide-control__slash {
+        color: var(--ui-text-dim);
+      }
+      .guide-keycap--wide {
+        width: auto;
+        padding: 0 var(--ui-space-xs);
+      }
+      /* A brass bullet per tip. */
+      .guide-tip {
+        position: relative;
+        padding-left: var(--ui-space-md);
+      }
+      .guide-tip::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.5em;
+        width: ${artPx(3)};
+        height: ${artPx(3)};
+        background: var(--ui-brass);
+      }
       .controls-legend {
+        --bv-outline: var(--ui-border-dark);
+        --bv-frame-top: var(--ui-border);
+        --bv-frame: var(--ui-inner-line);
+        --bv-frame-shade: var(--ui-inset-shade);
+        --bv-recess: var(--ui-button-recess);
+        --bv-face: var(--ui-panel-dark);
+        --bv-face-shade: var(--ui-panel-dark-shade);
         display: flex;
         align-items: center;
         justify-content: center;
         gap: var(--ui-space-xl);
         flex-shrink: 0;
-        border: var(--ui-line-2) solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 var(--ui-line) var(--ui-border);
-        background: var(--ui-panel-dark);
         padding: var(--ui-space-lg) var(--ui-space-xl);
+      }
+${bunkerBevelCss('.controls-legend', { chamfer: 2, frame: 1, faceLayers: [BUNKER_TEXTURE.grid] })}
+      .controls-legend__divider {
+        width: ${artPx(1)};
+        background: var(--ui-inner-line);
+      }
+      .controls-legend__sublabel {
+        margin-top: ${uiPx(2)};
+        font-size: var(--ui-font-caption);
+        color: var(--ui-text-muted);
+      }
+      .guide-key {
+        --bv-outline: var(--ui-border-dark);
+        --bv-frame-top: var(--ui-button-frame-light);
+        --bv-frame: var(--ui-button-frame);
+        --bv-frame-shade: var(--ui-metal-shade);
+        --bv-recess: var(--ui-button-recess);
+        --bv-face: var(--ui-button-bg);
+        --bv-face-shade: var(--ui-button-face-shade);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        color: var(--ui-text);
+        font-size: var(--ui-font-heading);
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+${bunkerBevelCss('.guide-key', { chamfer: 3, frame: 2, positioned: false })}
+      .guide-key--action {
+        --bv-frame-top: var(--ui-confirm-frame-light);
+        --bv-frame: var(--ui-confirm-frame);
+        --bv-frame-shade: var(--ui-confirm-frame-shade);
+        --bv-face: var(--ui-confirm-bg);
+        --bv-face-shade: var(--ui-confirm-face-shade);
+        color: var(--ui-confirm-text);
       }
     `;
     document.head.appendChild(style);

@@ -298,6 +298,7 @@ reorder or remove entries once maps place them: that changes gids. Allocated gid
 | `barriers` | 10101 | road barriers (sawhorse barricades, later jersey barriers, sandbags, wire); placed by `CONFIG.props`. After `ledges`' 8001-10048 |
 | `fences` | 10401 | tiling fence runs (picket fence: straights, corners, walkable broken gaps); placed as front yards by `CONFIG.props` (`PropAnchor.YARD`) |
 | `military` | 10701 | military props (sandbag-wall runs, concertina wire, tank wrecks, guard tower, army tents, later crates, signs); placed by `CONFIG.props` |
+| `water-ledges` | 11001 | sunken water's banks (11001-15096, 512 per shore ground); not built by this tool — `tools/ledge-tile-generator/sunken.py` |
 
 The game auto-discovers any object sheet JSON in `src/assets/sprites/tiles/objects/static/`, so
 building a sheet is all the game needs to know about it. A map chunk only loads a sheet it lists

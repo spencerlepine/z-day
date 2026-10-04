@@ -1,5 +1,6 @@
 import { ScreenId } from '../ScreenManager';
-import { injectSharedUIStyles, uiPx } from '../styles/SharedStyles';
+import { uiPx } from '../styles/SharedStyles';
+import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles, plateCss, UI_BUNKER_CLASS } from '../styles/BunkerStyles';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { UILayer } from '../Layers';
 import { StoryOverlay } from './StoryOverlay';
@@ -30,6 +31,8 @@ export class DialogOverlay extends StoryOverlay<DialogFrame> {
   private portrait: HTMLImageElement;
   private nameEl: HTMLDivElement;
   private textEl: HTMLDivElement;
+  /** "2/3" on a multi-page sign. */
+  private pagesEl: HTMLDivElement;
   /**
    * Who spoke the previous frame, so the slide-in only plays when the speaker actually changes.
    * Reset on every open, or the first line of a scene would skip its entrance whenever the last
@@ -39,11 +42,11 @@ export class DialogOverlay extends StoryOverlay<DialogFrame> {
 
   constructor() {
     super();
-    injectSharedUIStyles();
+    injectBunkerStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'dialog-overlay';
     // Shared screen fade-in — see .ui-screen in ui-styles.ts.
-    this.overlay.classList.add('ui-screen');
+    this.overlay.classList.add('ui-screen', UI_BUNKER_CLASS);
     this.overlay.style.display = 'none';
     injectDialogStyles();
 
@@ -54,12 +57,14 @@ export class DialogOverlay extends StoryOverlay<DialogFrame> {
       <div class="dialog-box">
         <div class="dialog-name"></div>
         <div class="dialog-text"></div>
+        <div class="dialog-pages"></div>
       </div>
     `;
 
     this.portrait = this.overlay.querySelector('.dialog-portrait') as HTMLImageElement;
     this.nameEl = this.overlay.querySelector('.dialog-name') as HTMLDivElement;
     this.textEl = this.overlay.querySelector('.dialog-text') as HTMLDivElement;
+    this.pagesEl = this.overlay.querySelector('.dialog-pages') as HTMLDivElement;
 
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
     this.attach(this.overlay);
@@ -95,6 +100,9 @@ export class DialogOverlay extends StoryOverlay<DialogFrame> {
    */
   protected renderFrame(frame: DialogFrame) {
     this.textEl.textContent = frame.text;
+    // Only a sign counts its pages — a conversation's beats aren't pages.
+    const counted = frame.speaker === undefined && this.frames.length > 1;
+    this.pagesEl.textContent = counted ? `${this.frameIndex + 1}/${this.frames.length}` : '';
 
     if (frame.speaker === undefined) {
       this.portrait.removeAttribute('src');
@@ -166,7 +174,7 @@ function injectDialogStyles() {
       gap: 0;
       padding: 0 ${uiPx(16)} ${uiPx(SLOT_BAR_CLEARANCE_U)};
       box-sizing: border-box;
-      background: rgba(8, 10, 6, 0.75);
+      background: var(--ui-dim-modal);
       font-family: var(--font-game);
       color: var(--ui-text);
     }
@@ -211,24 +219,43 @@ function injectDialogStyles() {
       to   { opacity: 1; transform: translateX(0); }
     }
 
-    /* The box itself — the one text panel signs and conversations share. */
+    /*
+     * The box itself — the one text panel signs and conversations share: a riveted bunker frame.
+     * The speaker's name rides a pointed plate across the top run (the frame host is unclipped);
+     * a sign has no speaker, so it wears a hazard stripe there instead — a posted notice, not a voice.
+     */
     .dialog-box {
+      --bv-outline: var(--ui-border-dark);
+      --bv-frame-top: var(--ui-metal-light);
+      --bv-frame: var(--ui-metal);
+      --bv-frame-shade: var(--ui-metal-shade);
+      --bv-recess: var(--ui-button-recess);
+      --bv-face: var(--ui-panel-dark);
+      --bv-face-shade: var(--ui-panel-dark-shade);
       width: ${uiPx(DIALOG_WIDTH_U)};
       max-width: 100%;
       box-sizing: border-box;
-      padding: ${uiPx(16)} ${uiPx(24)};
-      background: var(--ui-panel);
-      border: var(--ui-line-2) solid var(--ui-border-dark);
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-border),
-        inset 0 var(--ui-line) 0 var(--ui-border-light);
+      padding: calc(${artPx(5)} + ${uiPx(16)}) calc(${artPx(5)} + ${uiPx(24)});
     }
+${bunkerBevelCss('.dialog-box', {
+  chamfer: 3,
+  frame: 3,
+  frameLayers: [...BUNKER_TEXTURE.smallRivets, BUNKER_TEXTURE.grimeFrame, BUNKER_TEXTURE.rust],
+  faceLayers: [BUNKER_TEXTURE.grimeFace, BUNKER_TEXTURE.grid],
+})}
+    #dialog-overlay.dialog-overlay--no-speaker .dialog-box {
+      --bv-band: ${BUNKER_TEXTURE.hazardBand};
+    }
+${plateCss('.dialog-name')}
     .dialog-name {
+      position: absolute;
+      top: ${artPx(-7)};
+      left: ${uiPx(24)};
       font-size: var(--ui-font-body);
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--ui-text-muted);
-      margin-bottom: var(--ui-space-sm);
+      color: var(--ui-button-text-hover);
+      text-shadow: var(--ui-line) var(--ui-line) 0 var(--ui-bg-black);
     }
     #dialog-overlay.dialog-overlay--no-speaker .dialog-name { display: none; }
     .dialog-text {
@@ -237,6 +264,13 @@ function injectDialogStyles() {
       color: var(--ui-text-primary);
       /* Two lines of dialog and one of sign text must not resize the box. */
       min-height: 2.8em;
+    }
+    .dialog-pages {
+      position: absolute;
+      right: calc(${artPx(5)} + ${uiPx(12)});
+      bottom: calc(${artPx(5)} + ${uiPx(4)});
+      font-size: var(--ui-font-caption);
+      color: var(--ui-text-dim);
     }
   `;
   document.head.appendChild(style);

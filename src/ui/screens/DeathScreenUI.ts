@@ -1,6 +1,7 @@
 import { ScreenId, screenManager } from '../ScreenManager';
 import { MenuNavigation } from '../components/MenuNavigation';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml } from '../styles/SharedStyles';
+import { ButtonVariant, menuEntryHtml } from '../styles/SharedStyles';
+import { artPx, injectBunkerStyles, UI_BUNKER_CLASS } from '../styles/BunkerStyles';
 import type { Screen } from '../ScreenManager';
 import { UILayer } from '../Layers';
 
@@ -18,11 +19,11 @@ export class DeathScreenUI implements Screen {
   private onMainMenu: (() => void) | null = null;
 
   constructor() {
-    injectSharedUIStyles();
+    injectBunkerStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'death-screen';
     // Shared screen fade-in — see .ui-screen in ui-styles.ts.
-    this.overlay.classList.add('ui-screen');
+    this.overlay.classList.add('ui-screen', UI_BUNKER_CLASS);
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
@@ -66,7 +67,7 @@ export class DeathScreenUI implements Screen {
       #death-screen {
         position: fixed;
         inset: 0;
-        background: rgba(23, 9, 7, 0.88);
+        background: var(--ui-dim-death);
         z-index: ${UILayer.MODAL};
         display: flex;
         align-items: center;
@@ -84,10 +85,13 @@ export class DeathScreenUI implements Screen {
         font-size: var(--ui-font-display);
         letter-spacing: 0.125em;
         margin: 0;
-        color: var(--ui-rift);
+        color: var(--ui-damage);
         text-transform: uppercase;
-        -webkit-text-stroke: var(--ui-line-2) #000;
-        paint-order: stroke fill;
+        /* A one-art-pixel hard outline plus a drop line — pixel type, not a stroked web font. */
+        text-shadow:
+          ${artPx(1)} 0 0 var(--ui-bg-black), ${artPx(-1)} 0 0 var(--ui-bg-black),
+          0 ${artPx(1)} 0 var(--ui-bg-black), 0 ${artPx(-1)} 0 var(--ui-bg-black),
+          ${artPx(1)} ${artPx(2)} 0 var(--ui-death-title-shadow);
       }
     `;
     document.head.appendChild(style);

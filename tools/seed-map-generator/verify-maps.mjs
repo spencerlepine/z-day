@@ -37,6 +37,7 @@ import {
   areaProfile, BUILDING, chunkInterior, CONFIG, ContainerType, Footing, OBJECT_CATALOGUE, ObjectRole, isRiverWater, PAVED_MATERIALS, planWorld, PROP_CATALOGUE,
   riverCourse, WorldEffect,
 } from './generate-maps.mjs';
+import { sunkenKeyedCells, waterKey } from './lib/sunken-water.mjs';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
@@ -1209,19 +1210,38 @@ console.log('No two chunks overlap on the world map.');
 // Man-made props (`CONFIG.props`, `lib/props.mjs`) are checked the same way: whole, on `objects`, off
 // water, every footprint cell on one of its family's footings (`Footing.PAVED` for a yard's floor).
 // ─────────────────────────────────────────────────────────────────────────────
+/** The `water-ledges` sheet: every gid, and per shore ground its key → gid (see "Sunken water" below). */
+const BANKS = (() => {
+  const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, 'static', 'water-ledges.json'), 'utf-8'));
+  const keys = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'ledge-tile-generator', 'water-ledges.keys.json'), 'utf-8'));
+  const gids = new Set();
+  const solidOf = new Map();
+  for (const object of Object.values(sheet.objects)) {
+    for (const tile of Object.values(object.tiles)) {
+      gids.add(tile.gid);
+      solidOf.set(tile.gid, tile.solid);
+    }
+  }
+  const byKey = Object.fromEntries(Object.entries(keys.shores).map(([shore, tiles]) => [shore, new Map(tiles.flatMap((t) => t.keys.map((k) => [k, t.gid])))]));
+  return { name: sheet.name, gids, solidOf, keys, byKey, empty: new Set(keys.emptyKeys) };
+})();
 /** The `ledges` sheet: every gid, and the stair pieces' facing by gid (see "Plateaus" below). */
 const LEDGES = (() => {
   const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, 'static', 'ledges.json'), 'utf-8'));
   const gids = new Set();
   const stairFacing = new Map();
-  for (const object of Object.values(sheet.objects)) {
+  const cliffGids = new Set();
+  const solidOf = new Map();
+  for (const [name, object] of Object.entries(sheet.objects)) {
     for (const tile of Object.values(object.tiles)) {
       gids.add(tile.gid);
-      const m = tile.name.match(/^(?:dirt-)?stair-([a-z])-/);
+      solidOf.set(tile.gid, tile.solid);
+      if (name.endsWith('-cliffs')) cliffGids.add(tile.gid);
+      const m = tile.name.match(/^(?:dirt-|log-)?stair-([a-z])-/);
       if (m) stairFacing.set(tile.gid, m[1]);
     }
   }
-  return { gids, stairFacing };
+  return { gids, stairFacing, cliffGids, solidOf };
 })();
 const objectCellOf = new Map();
 for (const object of [...OBJECT_CATALOGUE, ...PROP_CATALOGUE]) {
@@ -1261,6 +1281,7 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
         const hit = objectCellOf.get(gid);
         if (walkThrough && !hit?.object.walkThrough) continue;
         if (!hit && LEDGES.gids.has(gid)) continue; // a plateau's ledge: checked under "Plateaus" below
+        if (!hit && BANKS.gids.has(gid)) continue; // a sunken pond's bank: checked under "Sunken water" below
         if (!hit) { report(x, y, `gid ${gid} on objects is no biome object's or prop's cell`); continue; }
         const { object, cell } = hit;
         if (object.walkThrough !== walkThrough) { report(x, y, `${object.name} is on ${layerName}`); continue; }
@@ -1831,7 +1852,9 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
 // level above on its uphill side (its LANDING) and clear ground below on its downhill side (its
 // APPROACH). Then the rule the whole illusion rests on, per stair, in pixels against the real
 // colliders: with every stair blocked its landing and its approach are apart — and with the stairs
-// open, its approach reaches its landing.
+// open, its approach reaches its landing. Vertical cliffs (the sheet's `-cliffs` objects) are ledges
+// like any other here, so a cliff is climbable only by its stairs too; and no cliff piece is a wall
+// on a cliff top's north edge (checked once, from the sheet's keys).
 // ─────────────────────────────────────────────────────────────────────────────
 {
   const STAIR_STEP = { s: [0, 1], e: [1, 0], w: [-1, 0] };
@@ -1902,6 +1925,27 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
     if (plateauProblems < 10) console.log(`${file}: ${problem}`);
     plateauProblems++;
   };
+  // Vertical cliffs face south and to the sides only: from the sheet's own keys, a cliff piece on the
+  // plain north edge of a cliff top (the top either side of it and south of all three, lower open ground
+  // north) is the grass rim — walk-behind, its box starting below the cell's top — never wall.
+  {
+    const keys = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'ledge-tile-generator', 'ledges.keys.json'), 'utf-8'));
+    const win = keys.cliffWindow;
+    for (const tiles of Object.values(keys.materials)) {
+      for (const tile of tiles) {
+        for (const k of tile.cliffKeys ?? []) {
+          const [lv, fl] = k.split(':');
+          const at = (dx, dy) => (win.up + dy) * win.width + (win.width - 1) / 2 + dx;
+          const c = at(0, 0);
+          if (fl[c] === '.') continue;
+          const edge = [-1, 0, 1].every((dx) => lv[at(dx, 0)] === lv[c] && fl[at(dx, 0)] !== '.' && lv[at(dx, -1)] < lv[c] && fl[at(dx, -1)] === '.'
+            && lv[at(dx, 1)] === lv[c]);      // and nothing else in the cell: the top runs on south of it
+          const solid = LEDGES.solidOf.get(tile.gid);
+          if (edge && solid && [solid].flat().some((b) => b.y === 0)) report('ledges.keys.json', `cliff piece ${tile.name} draws a north-facing wall (key ${k})`);
+        }
+      }
+    }
+  }
   for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)).sort()) {
     const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
     const { width: W, height: H } = map;
@@ -1922,6 +1966,7 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
       }
     }
     if (!ledge.size && !stairOf.size) continue;
+    const cliffTiles = [...ledge].filter((i) => LEDGES.cliffGids.has(objects[i])).length;
     if (!(map.tilesets ?? []).includes('ledges')) report(file, 'places ledges but does not list the ledges tileset');
     // Stairs: south, east or west only. A stair is a COLUMN of stair tiles down its facing — one tile,
     // or for a south stair climbing a stacked cliff one per level — with the top behind its first tile
@@ -1985,11 +2030,112 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
       if (!region(openFlood, s.approach, 'o').has(s.landing)) report(file, `the stair at ${x},${y} cannot be climbed`);
     }
     plateauSummary.push(`  ${file.replace('.json', '')}: ${groups} plateau(s), stairs ${[...new Set(stairs.map((s) => s.facing))].join('/')} `
-      + `(${stairs.length} stairs, ${stairOf.size} stair tiles), ${ledge.size} ledge tiles`);
+      + `(${stairs.length} stairs, ${stairOf.size} stair tiles), ${ledge.size} ledge tiles`
+      + `${cliffTiles ? ` (${cliffTiles} of them cliff)` : ''}`);
   }
   if (plateauProblems > 0) {
     console.log(`\n${plateauProblems} plateau problem(s).`);
     process.exit(1);
   }
   console.log(`Every plateau has a south, east or west stair and can be climbed only by its stairs:\n${plateauSummary.join('\n') || '  (no plateaus)'}`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sunken water — ponds below the ground round them, behind a bank (`lib/sunken-water.mjs`).
+//
+// Read back from the layers: a sunken pond is a 4-connected body of water with `water-ledges` pieces
+// round it (on `objects`, the sheet in the map's tilesets). Every one of its cells is a FULL water tile —
+// solid all over, so it is never entered from the bank and no ragged edge lies under a piece — and,
+// for one kind and one shore ground, every cell it draws into holds exactly the piece of its key (so
+// the art is the model's, nothing missing or stray). From the sheet's keys: no piece on a plain south
+// shore — the bank facing away from the camera — is solid from its top (it is the frayed edge only,
+// walk-behind). Only the chunk's own ponds sink, never the world's lakes and rivers (which run on past
+// the chunk's border): no pond with banks comes within reach of the map's edge. A river chunk has no
+// ponds, so its river and ford are untouched.
+// ─────────────────────────────────────────────────────────────────────────────
+{
+  let problems = 0;
+  const summary = [];
+  const report = (file, problem) => {
+    if (problems < 10) console.log(`${file}: ${problem}`);
+    problems++;
+  };
+  {
+    const KR = (BANKS.keys.keyWindow - 1) / 2;
+    for (const tiles of Object.values(BANKS.keys.shores)) {
+      for (const tile of tiles) {
+        for (const k of tile.keys) {
+          const [kind, w] = k.split(':');
+          const up = BANKS.keys.kinds[kind].rows ? BANKS.keys.cliffWindow.up : KR;
+          const at = (dx, dy) => w[(up + dy) * (2 * KR + 1) + KR + dx];
+          const southShore = [-1, 0, 1].every((dx) => at(dx, -1) === '~' && at(dx, 0) === '.' && at(dx, 1) === '.');
+          const solid = BANKS.solidOf.get(tile.gid);
+          if (southShore && solid && [solid].flat().some((b) => b.y === 0)) report(`${BANKS.name}.keys.json`, `${tile.name} draws a north-facing bank (key ${k})`);
+        }
+      }
+    }
+  }
+  for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)).sort()) {
+    const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+    const { width: W, height: H } = map;
+    const layers = Object.fromEntries(map.layers.map((l) => [l.name, l.data]));
+    const banks = new Set();
+    for (const l of map.layers) {
+      for (let i = 0; i < l.data.length; i++) {
+        if (!BANKS.gids.has(l.data[i])) continue;
+        if (l.name !== 'objects') report(file, `a bank piece on ${l.name} at ${i % W},${Math.floor(i / W)}`);
+        banks.add(i);
+      }
+    }
+    if (!banks.size) continue;
+    if (!map.tilesets.includes(BANKS.name)) report(file, `has bank pieces but no ${BANKS.name} tileset`);
+    const overlay = layers['ground-overlay'];
+    const wet = (x, y) => x >= 0 && y >= 0 && x < W && y < H && materialOf(overlay[y * W + x]) === 'water';
+    const seen = new Set();
+    const accounted = new Set();
+    const kinds = [];
+    for (let i0 = 0; i0 < W * H; i0++) {
+      if (seen.has(i0) || !wet(i0 % W, Math.floor(i0 / W))) continue;
+      const water = new Set();
+      const cells = [];
+      const todo = [i0];
+      seen.add(i0);
+      while (todo.length) {
+        const i = todo.pop();
+        const x = i % W;
+        const y = Math.floor(i / W);
+        water.add(`${x},${y}`);
+        cells.push([x, y]);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const j = (y + dy) * W + x + dx;
+          if (wet(x + dx, y + dy) && !seen.has(j)) { seen.add(j); todo.push(j); }
+        }
+      }
+      const ring = sunkenKeyedCells(water);
+      if (!ring.some(([x, y]) => banks.has(y * W + x))) continue;
+      const where = `the sunken pond at ${cells[0][0]},${cells[0][1]}`;
+      const reach = BANKS.keys.cliffWindow.up + 1;
+      if (cells.some(([x, y]) => x < reach || y < reach || x >= W - reach || y >= H - reach)) report(file, `${where} reaches the map's edge`);
+      for (const [x, y] of cells) {
+        if (colliderRules.get(overlay[y * W + x]) !== true) report(file, `${where}: ${x},${y} is not a full, solid water tile`);
+      }
+      const placedAt = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? layers.objects[y * W + x] : -1);
+      const fit = Object.keys(BANKS.keys.kinds).flatMap((kind) => Object.keys(BANKS.byKey).map((shore) => [kind, shore]))
+        .find(([kind, shore]) => ring.every(([x, y]) => {
+          const k = waterKey(water, kind, x, y);
+          const want = BANKS.empty.has(k) ? 0 : BANKS.byKey[shore].get(k);
+          return want !== undefined && placedAt(x, y) === want;
+        }));
+      if (!fit) report(file, `${where}: its bank pieces are not the pieces of its shape (any kind, any shore)`);
+      else kinds.push(`${cells.length}-cell ${fit[0]} on ${fit[1]}`);
+      for (const [x, y] of ring) accounted.add(y * W + x);
+    }
+    for (const i of banks) if (!accounted.has(i)) report(file, `a bank piece at ${i % W},${Math.floor(i / W)} belongs to no pond`);
+    summary.push(`  ${file.replace('.json', '')}: ${kinds.join('; ')}`);
+  }
+  if (problems > 0) {
+    console.log(`\n${problems} sunken water problem(s).`);
+    process.exit(1);
+  }
+  console.log(`Every sunken pond is full, solid water drawn with exactly its shape's bank pieces:\n${summary.join('\n') || '  (no sunken ponds)'}`);
 }

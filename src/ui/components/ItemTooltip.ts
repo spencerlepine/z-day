@@ -27,7 +27,8 @@
  * same bubble in world space with PixiJS. Nothing is shared in code: that one is `Graphics`,
  * this one is DOM.
  */
-import { injectSharedUIStyles, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { uiPx, uiPxValue } from '../styles/SharedStyles';
+import { artPx, BUNKER_TEXTURE, bunkerBevelCss, injectBunkerStyles } from '../styles/BunkerStyles';
 import { UILayer } from '../Layers';
 
 /** Which side of the anchor the box ended up on. The tail always points back at the anchor. */
@@ -80,7 +81,7 @@ export class AnchoredTooltip {
 
   /** `extraClass` lets a caller restyle one instance (see the inventory's action popup). */
   constructor(extraClass = '') {
-    injectSharedUIStyles();
+    injectBunkerStyles();
     injectStyles();
     this.extraClass = extraClass;
     this.el = document.createElement('div');
@@ -181,6 +182,38 @@ export class AnchoredTooltip {
   }
 }
 
+/** Which way a tail points (towards its anchor). */
+enum TailSide {
+  LEFT,
+  RIGHT,
+  UP,
+  DOWN,
+}
+
+/** Art pixels from a tail's base to its tip — it fits `TAIL_DEPTH_U` × `TAIL_SPAN_U` at every scale step. */
+const TAIL_STEPS = 5;
+
+/**
+ * The tail as a 45° staircase of whole art pixels, base flush on the box's edge and centred on the
+ * span: each step in is one art pixel narrower on both sides, ending in a two-pixel tip.
+ */
+function steppedTail(side: TailSide): string {
+  const pts: Array<[depth: number, offset: number]> = [];
+  for (let k = 0; k < TAIL_STEPS; k++) pts.push([k, -(TAIL_STEPS - k)], [k + 1, -(TAIL_STEPS - k)]);
+  for (let k = TAIL_STEPS - 1; k >= 0; k--) pts.push([k + 1, TAIL_STEPS - k], [k, TAIL_STEPS - k]);
+  const along = (offset: number) => `calc(50% + ${artPx(offset)})`;
+  const fromEnd = (depth: number) => (depth === 0 ? '100%' : `calc(100% - ${artPx(depth)})`);
+  const point = ([depth, offset]: [number, number]) => {
+    switch (side) {
+      case TailSide.LEFT: return `${fromEnd(depth)} ${along(offset)}`;
+      case TailSide.RIGHT: return `${artPx(depth)} ${along(offset)}`;
+      case TailSide.UP: return `${along(offset)} ${fromEnd(depth)}`;
+      case TailSide.DOWN: return `${along(offset)} ${artPx(depth)}`;
+    }
+  };
+  return `polygon(${pts.map(point).join(', ')})`;
+}
+
 function injectStyles() {
   if (stylesInjected) return;
   stylesInjected = true;
@@ -192,36 +225,39 @@ function injectStyles() {
      * frame of whatever anchored it — see the docblock. Never interactive: it is a caption.
      */
     .ui-atip {
+      --bv-outline: var(--ui-border-dark);
+      --bv-frame-top: var(--ui-metal-light);
+      --bv-frame: var(--ui-metal);
+      --bv-frame-shade: var(--ui-metal-shade);
+      --bv-recess: var(--ui-button-recess);
+      --bv-face: var(--ui-panel-dark);
+      --bv-face-shade: var(--ui-panel-dark-shade);
       position: fixed;
       z-index: ${UILayer.MENU_TOOLTIP};
       max-width: min(${uiPx(MAX_WIDTH_U)}, calc(100vw - ${uiPx(VIEWPORT_MARGIN_U * 2)}));
-      background: var(--ui-panel-dark);
-      border: var(--ui-line-2) solid var(--ui-border-dark);
-      box-shadow:
-        inset 0 0 0 var(--ui-line) var(--ui-border),
-        inset 0 var(--ui-line) 0 var(--ui-border-light);
       font-family: var(--font-game);
       color: var(--ui-text);
       pointer-events: none;
-      image-rendering: pixelated;
       opacity: 1;
       transition: opacity ${FADE_MS}ms linear;
     }
+${bunkerBevelCss('.ui-atip', { chamfer: 2, frame: 2, positioned: false, frameLayers: [BUNKER_TEXTURE.grimeFrame, BUNKER_TEXTURE.rust], faceLayers: [BUNKER_TEXTURE.grimeFace] })}
     /* Timed out: gone to the eye, still positioned so the next show() needs no re-measure. */
     .ui-atip--faded {
       opacity: 0;
     }
+    /* Inside the bevel's outline + band + recess (4 art px). */
     .ui-atip__body {
-      padding: ${uiPx(8)} ${uiPx(12)};
+      padding: calc(${artPx(4)} + ${uiPx(8)}) calc(${artPx(4)} + ${uiPx(12)});
     }
     /*
-     * A solid triangle in the outer border's colour rather than a two-tone one: at this depth the
-     * inner line would be a single pixel and read as a rendering artefact. It sits flush
-     * against the box's own border, so the pair still reads as one outlined bubble.
+     * A solid stair-stepped triangle in the frame's metal, flush against the box's edge. One flat
+     * colour rather than a bevel: at this depth an outline would be a single pixel and read as a
+     * rendering artefact.
      */
     .ui-atip__tail {
       position: absolute;
-      background: var(--ui-border-dark);
+      background: var(--ui-metal);
     }
     .ui-atip--right > .ui-atip__tail,
     .ui-atip--left > .ui-atip__tail {
@@ -236,19 +272,19 @@ function injectStyles() {
     /* Each tail hangs off the edge nearest the anchor and points back at it. */
     .ui-atip--right > .ui-atip__tail {
       left: ${uiPx(-TAIL_DEPTH_U)};
-      clip-path: polygon(100% 0, 100% 100%, 0 50%);
+      clip-path: ${steppedTail(TailSide.LEFT)};
     }
     .ui-atip--left > .ui-atip__tail {
       right: ${uiPx(-TAIL_DEPTH_U)};
-      clip-path: polygon(0 0, 0 100%, 100% 50%);
+      clip-path: ${steppedTail(TailSide.RIGHT)};
     }
     .ui-atip--below > .ui-atip__tail {
       top: ${uiPx(-TAIL_DEPTH_U)};
-      clip-path: polygon(0 100%, 100% 100%, 50% 0);
+      clip-path: ${steppedTail(TailSide.UP)};
     }
     .ui-atip--above > .ui-atip__tail {
       bottom: ${uiPx(-TAIL_DEPTH_U)};
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      clip-path: ${steppedTail(TailSide.DOWN)};
     }
   `;
   document.head.appendChild(style);

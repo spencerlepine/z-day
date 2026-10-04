@@ -5,7 +5,8 @@ import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { UILayer } from '../Layers';
 import { SCREEN_EDGE_INSET_U } from '../SafeArea';
-import { injectSharedUIStyles, menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
+import { menuEntryHtml, UI_THEME, uiPx } from '../styles/SharedStyles';
+import { injectBunkerStyles, UI_BUNKER_CLASS } from '../styles/BunkerStyles';
 
 /**
  * TitleScreenUI — the game's entry screen.
@@ -20,9 +21,10 @@ export class TitleScreenUI implements Screen {
   private nav = new MenuNavigation();
 
   constructor() {
-    injectSharedUIStyles();
+    injectBunkerStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'title-screen';
+    this.overlay.className = UI_BUNKER_CLASS;
     // Deliberately NO .ui-screen fade-in: this screen can replace live gameplay (quit from
     // the pause menu), and fading in over it flashes the lit world for the fade's duration —
     // the pause dim is already gone by then. See .ui-screen in ui-styles.ts.

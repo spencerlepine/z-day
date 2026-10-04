@@ -1,15 +1,15 @@
 ## Ideas
 
--> [IN PROG] Ledges: /home/ec2-user/workplace/z-day/.dev/FEATURE-OVERWORLD-HEIGHT.md
-  -> /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OVERWORLD-HEIGHT-4-CLIFF-IDEA.md
-  -> /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OVERWORLD-HEIGHT-5-WATER-DEPTH-IDEA.md
-  -> Variations, sand, rocky/stone, TODO_IDEAS
-    -> The main difference is the edges now, there's no grass to fray. It's just rougher transition edge with sand/sandstone itself, or little rocks. There's no fray to add or thing to blend as much..
 -> [IN PROG] UI Overhaul: /home/spenlep/workplace/z-day/.dev/features/FEATURE-UI-OVERHAUL-BRAINSTORM-TODO.md
-
+  -> DESIGN-DOC-PHASE
 
 **P0 (must-have)**
--> [TODO] Forest & Border Ledges
+-> [TODO] Ledges Variations
+    -> See existing one for dirt/grass/water..
+    -> sand, rocky/stone, TODO_IDEAS
+    -> The main difference is the edges now, there's no grass to fray. It's just rougher transition edge with sand/sandstone itself, or little rocks. There's no fray to add or thing to blend as much..
+-> [TODO] Room border improvements
+  -> Forest & Border Ledges
   -> re-use the existing ledge sprites, and integrate this in the map generation
   -> on the edge of forests, we can render some ledges in some spots now. Additionally, we could add a border to our world with ledges and cliffs. The border doesn't always have to be trees or walls now it can be natural landscapes and ledges.
 -> [TODO] Indoor Rooms: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-INDOOR-ROOMS-TODO.md [TODO]
@@ -19,6 +19,7 @@
   -> /home/ec2-user/workplace/z-day/.dev/TILE-IMPLEMENT-FROM-TODO-LIST.md
   -> School buses?
 - [TODO] Player sprite
+  -> Needs to match the art style..
   -> Add an outline
   -> Try to make it more like the reference art:
     -> /home/ec2-user/workplace/z-day/.dev/assets/sprites/16x32-main-character

@@ -2,7 +2,8 @@ import { onInputSourceChange } from '../../components/Input';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
-import { ButtonVariant, injectSharedUIStyles, menuEntryHtml, uiPx } from '../styles/SharedStyles';
+import { ButtonVariant, menuEntryHtml } from '../styles/SharedStyles';
+import { artPx, injectBunkerStyles, UI_BUNKER_CLASS, windowHtml } from '../styles/BunkerStyles';
 import { UILayer } from '../Layers';
 
 /**
@@ -29,11 +30,11 @@ export class PauseScreenUI implements Screen {
   private unsubSource: (() => void) | null = null;
 
   constructor() {
-    injectSharedUIStyles();
+    injectBunkerStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'pause-overlay';
     // Shared screen fade-in — see .ui-screen in ui-styles.ts.
-    this.overlay.classList.add('ui-screen');
+    this.overlay.classList.add('ui-screen', UI_BUNKER_CLASS);
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
@@ -74,15 +75,14 @@ export class PauseScreenUI implements Screen {
   private render() {
     this.overlay.innerHTML = `
       <div class="pause-content">
-        <section class="pause-box ui-window">
-          <header class="ui-window__header"><h2 class="ui-window__title">Paused</h2></header>
-          <div class="ui-window__body">
-          ${menuEntryHtml({ label: 'Resume', data: { action: PauseAction.RESUME }, variant: ButtonVariant.CONFIRM })}
-          ${menuEntryHtml({ label: 'How to Play', data: { action: PauseAction.GUIDE } })}
-          ${menuEntryHtml({ label: 'Settings', data: { action: PauseAction.SETTINGS } })}
-          ${menuEntryHtml({ label: 'Quit', data: { action: PauseAction.QUIT }, variant: ButtonVariant.DANGER })}
-          </div>
-        </section>
+        ${windowHtml({
+          title: 'Paused',
+          extraClass: 'pause-box',
+          body: menuEntryHtml({ label: 'Resume', data: { action: PauseAction.RESUME }, variant: ButtonVariant.CONFIRM })
+            + menuEntryHtml({ label: 'How to Play', data: { action: PauseAction.GUIDE } })
+            + menuEntryHtml({ label: 'Settings', data: { action: PauseAction.SETTINGS } })
+            + menuEntryHtml({ label: 'Quit', data: { action: PauseAction.QUIT }, variant: ButtonVariant.DANGER }),
+        })}
       </div>
     `;
 
@@ -100,7 +100,7 @@ export class PauseScreenUI implements Screen {
       #pause-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(7, 8, 4, 0.9);
+        background: var(--ui-dim-pause);
         z-index: ${UILayer.PAUSE};
         display: flex;
         align-items: center;
@@ -117,7 +117,7 @@ export class PauseScreenUI implements Screen {
       /* The shared menu-stack width plus the body's padding and the window chrome, so the
          buttons read the same width as on the title. */
       .pause-box {
-        width: min(90vw, calc(var(--ui-size-menu-width) + 2 * var(--ui-space-lg) + ${uiPx(12)}));
+        width: min(90vw, calc(var(--ui-size-menu-width) + 2 * var(--ui-space-lg) + ${artPx(14)}));
       }
     `;
     document.head.appendChild(style);

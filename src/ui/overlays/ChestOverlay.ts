@@ -62,7 +62,8 @@ import { showWarningPopup } from '../components/Popups';
 import { menuKeyHint, HintSource } from '../MenuKeyHintHUD';
 import { UILayer } from '../Layers';
 import { Screen, ScreenId } from '../ScreenManager';
-import { injectSharedUIStyles, uiPx } from '../styles/SharedStyles';
+import { uiPx } from '../styles/SharedStyles';
+import { injectBunkerStyles, UI_BUNKER_CLASS, windowHtml } from '../styles/BunkerStyles';
 
 /** Which grid the one cursor is in. Listed top to bottom, the order UP/DOWN walk them. */
 enum ChestGrid {
@@ -139,11 +140,12 @@ export class ChestOverlay implements Screen {
   constructor(input: Input, soundSystem: SoundSystem) {
     this.input = input;
     this.soundSystem = soundSystem;
-    injectSharedUIStyles();
+    injectBunkerStyles();
     injectItemGridStyles();
     this.injectStyles();
     this.overlay = document.createElement('div');
     this.overlay.id = 'chest-overlay';
+    this.overlay.className = UI_BUNKER_CLASS;
     this.overlay.style.display = 'none';
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);
   }
@@ -490,12 +492,9 @@ export class ChestOverlay implements Screen {
     this.syncKeyHints();
   }
 
-  /** One labelled section: which grid this is, then the grid. */
+  /** One labelled section: a window whose plate names the grid. */
   private sectionHtml(grid: ChestGrid): string {
-    return '<div class="chest-section">'
-      + `<div class="chest-section__label">${GRID_LABELS[grid]}</div>`
-      + this.gridHtml(grid)
-      + '</div>';
+    return windowHtml({ title: GRID_LABELS[grid], body: this.gridHtml(grid), extraClass: 'chest-section' });
   }
 
   /**
@@ -579,7 +578,7 @@ export class ChestOverlay implements Screen {
          * between the sections is 2 cell gaps, not more.
          */
         gap: ${uiPx(CELL_GAP_U * 2)};
-        background: rgba(0, 0, 0, 0.55);
+        background: var(--ui-dim-overlay);
       }
       /*
        * Both panels take the same fixed width, so the pair stays a column of two even when the
@@ -589,28 +588,12 @@ export class ChestOverlay implements Screen {
         width: ${uiPx(panel.width)};
         box-sizing: border-box;
       }
-      .chest-section {
-        display: flex;
-        flex-direction: column;
-        gap: var(--ui-space-xs);
-      }
       /*
-       * Names the grid it sits over, at the panel's top-left. Deliberately bare — no
-       * outline and no chrome — because it labels a panel that already has a border of its own,
-       * and the pair of panels is meant to read as the only structure on the screen.
+       * No body padding: the grid panel brings its own chrome, and two 3-row windows must still fit
+       * the 500u-tall phone budget (844×390) with the top plate's overhang.
        */
-      .chest-section__label {
-        /*
-         * Aligned by text rather than by align-self: the label's box is already the panel's full
-         * width, so moving the box does nothing.
-         */
-        width: 100%;
-        text-align: left;
-        font-family: var(--font-game);
-        font-size: var(--ui-font-body);
-        line-height: 1;
-        letter-spacing: 0.04em;
-        color: var(--ui-text);
+      .chest-section .ui-window__body {
+        padding: 0;
       }
       /*
        * Centred inside its cell and inset, so the item under it stays readable while the ring

@@ -1,0 +1,251 @@
+# outdoor-building-generator
+
+Turns building models written as text (`models/**/*.building.yaml`) into building exterior sprites in
+the game's projection: every facing (S, E, W, N) and wall height (h1-h3), plus mockups to judge them.
+Exteriors only. Status: **prerequisite tool, phases 1-6** — box shapes, rotations, heights, flat roofs,
+wall materials; multi-block shapes (L, T, main + side shed / back wing / attached garage); overlays
+(windows, door states, boarding, holes, signs, awnings, chimneys, porches, moss / grime / rust);
+condition variants (abandoned x2, damaged, burnt, collapsed roof); pitched roofs (gable, hip, shed,
+quonset) in shingle, shake, tin, sod and split logs; game sheets + door atlases (`sheet`, not shipped). Sheet packing / gids / shipping to `src/assets` come later; nothing here touches the game.
+
+```bash
+cd tools/outdoor-building-generator
+python3 -m bldgen mockups                         # the box family -> output/mockups/box/*.png
+python3 -m bldgen mockups models/shapes           # any family folder -> output/mockups/<folder>/
+python3 -m bldgen overlays                        # every overlay on the test house -> output/mockups/overlays/
+python3 -m bldgen mockups --shadow-enabled false  # any command: no cast shadows (building or ground)
+python3 -m bldgen render models/box/small.building.yaml --condition burnt   # one condition variant
+python3 -m bldgen sheet sheets/buildings-box.sheet.yaml           # pack the game sheet -> output/sheets/
+python3 -m bldgen sheet sheets/buildings-box.sheet.yaml --ship    # ...and into src/assets (see below first)
+python3 -m bldgen render models/box/*.building.yaml   # per model: every facing x height + preview.png
+```
+
+Needs numpy, pillow, pyyaml (`pip install -r requirements.txt`). On a box without them:
+`uv run --python 3.12 --with 'numpy<2.3' --with 'pillow<12' --with pyyaml python -m bldgen mockups`.
+A full mockup run takes ~2 s. Deterministic: same file, same pixels.
+
+## The projection (why this is not a fork of the object/character tools)
+
+Those tools render a 35° orthographic camera, which foreshortens the ground, so a 4x3 footprint
+would not land on 4x3 map cells. Here a screen row is the line `y + z = const`: one tile north on the
+ground and one tile up a wall are both 16 px up the screen. So a building of footprint `W x D` tiles
+and wall height `h` tiles is a sprite of exactly `W x (D + h)` cells:
+
+- the **bottom D rows are the footprint** — solid, the collider (red in `grid-4x.png`);
+- the **top h rows are roof over open ground** — walk-behind (blue): an entity there is drawn behind;
+- only **top faces and south faces are visible**; east/west walls are edge-on (the 16-bit town look).
+
+Consequence for facings: a door on an east, west or north wall cannot be seen, and the game only has
+south doors (`AGENTS.md`). E/W/N facings are the same parts turned — footprint swapped, roof
+features and the visible wall moved — so they suit `facade` buildings or a second, south door.
+
+## How it works
+
+- `bldgen/geometry.py` — solids are convex polytopes (planes `n.p <= d`): a box today; a wedge, gable
+  prism or hip roof is the same code with other planes. A scene is additive solids minus subtractive
+  ones (door recess now; later window recesses, holes, missing chunks). Rays are cast exactly
+  (Cyrus-Beck), one per pixel centre, so edges sit on whole pixels.
+- `bldgen/model.py` — model -> solids. A building is one or more **blocks** (boxes on the ground, each
+  with its own height and material overrides). Blocks of one height share one roof: the parapet is
+  the union's outline eroded by `rim`, so an L has one continuous ring, while a lower block keeps its
+  rim against a taller block's wall. Authored facing south; `build(model, facing, height)` rotates by
+  90° steps and re-anchors the footprint. Roof builders live in `ROOFS` (only `flat` so far: parapet
+  ring, trim band down the facade, recessed deck). Upper storeys get a band (trim + shadow line).
+  Open ground inside the sprite (an L's notch) takes the building's cast shadow, translucent.
+  `--shadow-enabled false` (any command, default true) drops every cast shadow, on the building and on
+  that ground; tones, bevels, outlines and inner lines stay, so a roof still reads.
+- `bldgen/render.py` — N.L tone bands per material, cast shadows (light from the south-west, high:
+  the parapet's west/south rims shade the deck, a door lintel shades its recess), a lit bevel on top
+  edges that fold over a south face, inner lines on the far side of depth jumps, and the silhouette
+  outline drawn *inside* the sprite (a building fills its cells exactly; nothing hangs over a neighbour).
+- `bldgen/textures.py` — 16-periodic wall patterns in (px along face, px up from ground) and roof
+  patterns in (x, y): clapboard, planks, brick, cinder, corrugated, tar, gravel, door boards.
+- `palettes/buildings.yaml` — ramps (5 tones, dark -> light) and materials (ramp + pattern + flags).
+  Add colours there, never inline.
+- `bldgen/mockup.py`, `cli.py` — previews on real ground tiles with the player sprite for scale.
+
+## Model file
+
+```yaml
+name: box-small
+footprint: [4, 3]          # tiles, W x D, facing south
+heights: [1, 2]            # wall heights to render (tiles, 3 max); the first is the default
+facings: [S, E, W, N]      # default all four
+entry: enter               # enter | facade (metadata for map gen later)
+seed: 13                   # reseeds texture noise
+materials: {wall: siding_grey, roof: roof_tar, trim: trim_concrete, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 1}   # px
+door: {x: 12, w: 9, h: 13, depth: 2, sill: 1, frame: 1}             # px; x may be "center"
+parts:                     # extra boxes, px, south-facing coordinates; may use W D H deck door_x ...
+  - {box: [6, "D-10", "deck", 12, "D-5", "deck+3"], mat: metal_ribbed, tag: roof-hatch}
+    # subtract: true cuts a hole; decal: true only repaints the surface inside it
+```
+
+Multi-block (`models/shapes/`): `blocks` replaces `footprint`; the bounds are the footprint.
+
+```yaml
+blocks:
+  - {rect: [0, 1, 4, 5]}                                        # tiles [x0, y0, x1, y1], south-facing
+  - {rect: [4, 0, 6, 4], h: 1, materials: {wall: metal_ribbed}} # h: tiles or an expression in h ("h-1"), 1..3
+door: {block: 0, x: 26, w: 9, h: 13}       # x/parts are relative to that block; W D H deck are the block's
+parts:
+  - {block: 1, box: [3, -1, 1, 29, 2, 12], mat: door_rollup, subtract: true, tag: garage-door}
+```
+
+A shaped building's sprite is still its bounds' cells; cells no block covers are transparent ground
+(collider: one rect per block, `colliders_px` in the per-sprite JSON; red in `grid-4x.png`).
+
+Rules: the highest point is `H` at the north edge (so the sprite top is the parapet); nothing may stick
+out south at ground level (it would fall below the sprite). The build warns if a solid leaves the sprite.
+
+## Overlays (`bldgen/features.py`)
+
+Built once, used by every building. Wall features are authored in a **wall frame** — `wall:` is the
+model's own `south | east | north | west`, `x` px along it from its left end as seen from outside
+(or `center`), `z` px up — so one definition works on any wall of any block, and turning the model
+brings each wall to the camera. Features on a wall that is edge-on in a facing are left out (they
+would only notch the outline).
+
+```yaml
+door: {x: 34, w: 9, h: 13, state: closed}   # closed | open | broken | boarded; wall/block as below
+windows:                                    # auto rows: every storey of every listed wall, spaced,
+  spacing: 20                               #   skipping the door and wall another block covers
+  w: 8                                      # opening px (h: 7, z: 4 above each storey's floor)
+  walls: [south, east, north, west]
+  state: intact                             # or weights: {intact: 3, broken: 1, boarded: 1, shuttered: 1}
+features:
+  - {type: window, wall: east, x: 10, z: 20, state: shuttered}   # intact | broken | boarded | shuttered | empty
+  - {type: hole, size: medium, x: 52, z: 20}                     # small | medium | large, or w/h; ragged
+  - {type: sign, x: 28, z: 18, w: 24, h: 6}
+  - {type: awning, x: 30, z: 14, w: 17, depth: 5}
+  - {type: chimney, x: 60, y: 24, h: 8}                          # block-local roof px
+  - {type: weather, kind: moss}                                  # moss | grime | rust_streaks; u0/u1/z0/z1/band
+  - {type: roof_moss}
+blocks:                                     # a porch is a block with `kind: porch`: deck, posts,
+  - {rect: [1, 0, 4, 1], kind: porch, h: 1} #   rails with a gap for the steps, its own roof
+```
+
+How they are made: openings are cut (subtractive solids; the cut shows glass or the dark inside, a
+hole's floor shows the wall). Frames, mullions, storey bands are decals. Sills, shutters, signs and
+awnings stand 1 px proud and cast shadows. **Boarding** is separate planks, `uncut` so the opening
+behind does not cut them: one of four jobs per opening by seed — rows (uneven ends, odd short one),
+an X, rows with one thrown across, sparse with one hanging off a nail — tilted planks are slanted
+prisms (`Wall.add_planes`), three plank tones mixed, the dark inside showing through the gaps.
+Weathering decals carry a `coverage` noise (textures `COVERAGE`): moss blotches thinning upwards,
+streaks running down; `darken: 1` keeps the wall and drops a tone (grime) instead of repainting.
+
+Game note: the door in these sprites is art; the game's door is an interactable in the door cell,
+south walls only. Cutting that cell out (and the open/closed frames) comes with sheet packing.
+
+## Roofs (`bldgen/roofs.py`)
+
+`roof:` on the model or on one block. `flat` (default) is the parapet roof above; the rest are one
+convex solid each over walls inset under the eaves, so the roof still sits exactly on the cells and
+the sprite grows upward to fit the ridge (`img_h` = the highest point, rounded up to a tile).
+
+```yaml
+roof: {type: gable, ridge: x, pitch: 0.6, overhang: 2, fascia: 2}   # ridge x: across the camera; y: at it
+roof: {type: hip, pitch: 0.6}
+roof: {type: shed, low: north, pitch: 0.35}       # lean-to: tall front, falling away (low: south = rising)
+roof: {type: quonset, ridge: y}                   # half cylinder, block height tall; ends are walls
+blocks:
+  - {rect: [0, 0, 4, 3], roof: {type: gable}}     # per block: a gable house with a flat-roofed garage
+```
+
+The eave board sits on the wall top so a one-storey wall stays readable. Faces keep their material
+through rotation (`face_mats`, by the model's own normals): gable ends are wall with barge boards on
+both sloped edges, eave boards trim, quonset ends wall. Roof materials take `roof_pattern` in
+(along, down) the slope — `shingles`, `tin`, `sod` — and `crease: 1` darkens the shaded side of a
+ridge or hip. Wall material `logs` (round logs, chinks) for cabins. Chimneys on a pitched roof rise
+from just under the ridge; roof holes and collapses cut through the slope (beams lean from the wall
+top); parapet bites only happen on flat roofs.
+
+## Conditions (`bldgen/conditions.py`)
+
+`condition: <kind>[-n]` on a model (or `--condition` on `render`, or the `conditions-3x.png` sheet)
+turns into ordinary features from a recipe, seeded by the model seed + kind + n, so a variant is the
+same in every facing and height:
+
+| condition | windows | door | also |
+|---|---|---|---|
+| `intact` | as authored | closed | — |
+| `abandoned-1` | mostly boarded / broken | broken | overgrown: moss up the walls and over the roof, grime |
+| `abandoned-2` | boarded up | boarded | grime and rust runs, a hole or two, a parapet bite |
+| `damaged` | broken / empty | broken or open | 2-4 wall holes, parapet bites, a hole in the roof |
+| `burnt` | empty / broken | open or broken | soot over the walls, a charred roof, roof holes with a beam |
+| `collapsed` | broken / empty / boarded | broken or boarded | most of the roof down: a ragged hole off-centre, a fallen slab, broken beams, rubble; moss |
+
+New pieces they use, available to any model as features too: `{type: roof_hole, block, x, y, w, d,
+beams, slabs, debris}`, `{type: rim_bite, block, count}`, `{type: char, block}`, and the `soot`
+weather kind. Beams and slabs are slanted prisms, `uncut`, so the hole does not cut them.
+
+## Sheets (`bldgen/sheet.py`, `sheets/*.sheet.yaml`)
+
+A sheet lists `entries` (a model plus the `conditions`, `heights`, `facings` to bake; heights and
+facings default to the model's). Each entry expands condition x height x facing into one object per
+variant, `<model>-<facing>-h<height>-<condition>`, packed first-fit into a PNG of 16x16 cells, and the
+object-sheet JSON `TilesetSystem` reads (same format as tools/object-tile-generator writes):
+
+- **footprint cells** `solid: true` (nothing stands inside them, so they need no depth sort);
+- **roof cells over open ground** (the walk-behind band, a turned building's overhang) carry the
+  footprint box below them in cell-local px, unclipped — the same world rectangle, so collision is
+  unchanged, and `y > 0` makes `getDepthBaseline` sort the cell at the footprint's south edge: an
+  entity behind the building is drawn behind its roof;
+- **open cells** (an L's notch, shadow only) no collider.
+
+Each object also records `facing`, `height`, `condition`, `entry`, `footprint` (px rects) and `door`:
+for a south facing `{cell: [cx, cy], frames: {closed, open, highlight}}` naming frames in the
+`<sheet>-doors` interactable atlas (the door cell itself is left empty on the map and the door
+interactable draws those, as `placeBuildings` does with the template); other facings `door: null`
+and `entry: facade` — the game's doors face south. Doors snap to the centre of one cell.
+
+`output/sheets/<name>-preview-2x.png` tints footprint cells red and walk-behind cells blue;
+`<name>-maptest-3x.png` rebuilds a few variants from the JSON alone, door frames in, with players
+sorted against the tiles by baseline — one just behind each building (must be hidden), one in front.
+
+**Gids are append-only.** Never reorder entries or edit an entry's lists once a map places the sheet;
+add a new entry. Blocks: 10000 gids per sheet from 100001 (clear of the ledges, 8001-45048, and the
+wall materials, 50001-54160):
+
+| sheet | firstgid | variants | gids used |
+|---|---|---|---|
+| `buildings-box` | 100001 | 216 | 5088 |
+| `buildings-shapes` | 110001 | 240 | 9120 |
+| `buildings-roofs` | 120001 | 240 | 7392 |
+
+Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
+`src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a
+sheet until the map generator places it: `src/__tests__/assetUsage.test.ts` fails the build on an
+asset nothing references.
+
+## Outputs (`output/`, git-ignored)
+
+| file | what |
+|---|---|
+| `mockups/<family>/overview-3x.png` | the family by size, south facing, 3x and 1x |
+| `mockups/<family>/facings-3x.png` | every model S / E / W / N |
+| `mockups/<family>/heights-3x.png` | every model at h1 / h2 / h3 |
+| `mockups/<family>/materials-3x.png` | the family's middle model in every wall material |
+| `mockups/<family>/conditions-3x.png` | every model in every condition, south facing |
+| `mockups/<family>/grid-4x.png` | tile grid, collider (red), walk-behind band (blue) |
+| `mockups/<family>/street-3x.png`, `street-1x.png` | the family twice (S, then turned) round a sidewalk, players for scale |
+| `<name>/<name>-<F>-h<n>.png` + `.json` | one sprite per facing/height, cells, footprint, collider px |
+| `<name>/preview.png` | that model's facing x height table and a 6x grid overlay |
+| `mockups/overlays/windows-doors-3x.png` | each window state, each door state |
+| `mockups/overlays/features-3x.png` | holes, sign + awning, moss, grime + rust, chimney, porch, a mixed house in S/E/N |
+
+## Roadmap
+
+1. **Box family** (done in phase 1): outhouse 1x1, shed 2x2, small 4x3, medium house 5x4, garage/store 6x4.
+2. **Shapes** (done): `models/shapes/` — L house, T store, cabin + side shed, back wing, house +
+   attached garage (roll-up door). Porch and chimney add-ons come with the overlay phase.
+3. **Overlays** (done): windows, door states, scrappy boarding, holes, signs, awnings, chimneys,
+   porches, moss / grime / rust. The box and shapes families now carry auto windows.
+4. **Conditions** (done): abandoned x2, damaged, burnt, collapsed roof.
+5. **Roofs** (done): `models/roofs/` — side gable, front gable, hip, lean-to, quonset, log cabin (sod).
+   Mossy = `roof_moss` / `abandoned-1`. Concrete/rebar ruins are a follow-up.
+6. **Sheets** (done, not shipped): packing, per-cell colliders and depth line, door atlases, map test.
+   Next: ship + wire into `tools/seed-map-generator` (the feature prompt's phases 4-5).
+
+The grayscale template (`src/assets/.../16x16-building-and-door.png`) stays where it is: the map
+generator still places it (`building-and-door` in `tools/seed-map-generator/lib/room.mjs`).

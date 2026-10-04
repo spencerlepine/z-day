@@ -165,7 +165,7 @@ foot on the ground; nothing renders below `z = 0`.
 | `collider` | `instances` (one foot box per instance, default) or `bbox` (one box around all of them) |
 | `enforce_palette` | snap every colour to the palette's colours |
 | `render` | renderer overrides, below |
-| `materials` | `name: {ramp: <palette ramp>, bands: [...]}` or `{color: <single>}`; `priority` wins tiny details their pixel |
+| `materials` | `name: {ramp: <palette ramp>, bands: [...]}` or `{color: <single>}`; `priority` wins tiny details their pixel; `cutout: "<numpy expr in px, py>"` (whole-pixel coords in the object image) makes the material see-through where true: those pixels are transparent and the outline is not drawn into them, e.g. a chain-link mesh, `"((px + py) % 4 != 0) & ((px - py) % 4 != 0)"`. A hole does not show what is behind it in the same instance; put that in an earlier-drawn instance. Keep the pattern's period a divisor of 16 so tiling pieces meet at the seams |
 | *single instance* | `foot`, `box`, `shadow`, `seed`, `groups`, `parts` at top level |
 | `instances` | or a list of instances, each with the keys above, or `include: <other.object.yaml>` (+ `instance: n` to take one of its instances) + overrides |
 
@@ -178,6 +178,8 @@ instances:
     seed: 5             # reseeds every generator: same tree type, different clumps
     scale: 0.95         # uniform size; stretch: [sx, sy, sz] for proportions
     mirror: true        # flip east-west
+    turn: 90            # spin about the vertical through `pivot` ([x, y] m from the foot, default
+    pivot: [0, 0.4]     # [0, 0]); same sense as `views` yaw. One model, four facings, one foot/box
   - include: ../oak/cluster-medium-variation-1.object.yaml
     instance: 2         # a file with instances: take that one (0-based), e.g. one tree of a cluster
     foot: [9, 44]
@@ -185,6 +187,9 @@ instances:
 
 - `box: [w, h]` the collider, px; `box: null` for none.
 - `shadow: {rx, ry, dx, dy}` ellipse radii in px, offset from the foot.
+- `tilt: [pitch, roll]` (degrees, a part's `rot` sense) tips the instance about the ground point at
+  `pivot`; `sink: m` lowers it. The ground clip cuts what goes below z = 0 flat, which is how a
+  wreck settles half under water or mud (`models/woods-props/rowboat-half-sunk-horizontal`).
 - Instances are drawn back to front by foot y, each with its own outline.
 
 ### Groups and parts
@@ -292,17 +297,26 @@ reorder or remove entries once maps place them: that changes gids. Allocated gid
 | `ground-cover` | 6501 | walk-through (no collider); the generator puts it on `ground-decor` |
 | `ledges` | 8001 | plateau edges and stairs; not built by this tool — `tools/ledge-tile-generator/`, 1024 gids per material |
 | `swamp-trees` | 6801 | swamp dead trees (medium 1x3, large 2x4) |
-| `industrial-props` | 7101 | man-made industrial props (shipping containers 3x2 / 2x3, rusty oil drums 1x1 / 2x2 cluster); placed by the map generator's `CONFIG.props` pass |
+| `industrial-props` | 7101 | man-made industrial props (shipping containers 3x2 / 2x3, rusty oil drums 1x1 / 2x2 cluster, pad-mount transformers 2x2, caged substation 3x3); placed by the map generator's `CONFIG.props` pass |
 | `street-props` | 7401 | man-made street props (lamp posts, trash cans, wheelie bins, ...); placed by `CONFIG.props` |
 | `junk` | 7701 | man-made junk (tires, tire piles, trash bags, scrap, ...); placed by `CONFIG.props` |
 | `barriers` | 10101 | road barriers (sawhorse barricades, later jersey barriers, sandbags, wire); placed by `CONFIG.props`. After `ledges`' 8001-10048 |
 | `fences` | 10401 | tiling fence runs (picket fence: straights, corners, walkable broken gaps); placed as front yards by `CONFIG.props` (`PropAnchor.YARD`) |
 | `military` | 10701 | military props (sandbag-wall runs, concertina wire, tank wrecks, guard tower, army tents, later crates, signs); placed by `CONFIG.props` |
 | `water-ledges` | 11001 | sunken water's banks (11001-15096, 512 per shore ground); not built by this tool — `tools/ledge-tile-generator/sunken.py` |
+| `woods-props` | 15101 | backwoods props (firewood stack 2x1, chopping block with axe 1x1, rowboat beached / flipped 4x2, half sunk 3x2 with no collider, for water tiles). After `water-ledges` |
+| `bunker-props` | 15401 | the player's bunker furniture (sleeping bag 1x2 walked over, desk with a can of beans 2x1, tool shelf with crowbar and body armor 2x1); placed by the map generator's `CONFIG.bunkers` `furniture`. After `woods-props` |
 
 The game auto-discovers any object sheet JSON in `src/assets/sprites/tiles/objects/static/`, so
 building a sheet is all the game needs to know about it. A map chunk only loads a sheet it lists
 in `tilesets`, and the map generator (`tools/seed-map-generator/generate-maps.mjs`) decides what to place.
+
+`format: atlas` (no `firstgid`/`max_tiles`) writes an interactable sprite atlas instead, into
+`src/assets/sprites/tiles/objects/interactable/`: one named frame per object, `solid` = its foot
+boxes; `highlight: true` adds a `<name>-highlight` frame ringed 1 px in the palette's `highlight`
+colour, so its models need `margin: 2` (the outline takes the first px, the ring the second). A model with
+`box: null` gets `solid: []` — walked over, like a flat hatch — since a frame with no `solid` at all
+blocks its whole cell.
 
 ## Repo layout
 

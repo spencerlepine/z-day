@@ -1,0 +1,89 @@
+# Lootable military supply crate stack (`supply_crate_stack`), variation 2, smashed open.
+# Include source for the four supply-crate-stack-variation-2-open-<facing> frames; not in a sheet.
+# The long crate broken down to a low empty shell (dark interior; front stub keeps the stencil
+# block, the east end its cleat), a jagged back wall on the east half; the small crate tumbled off the WEST end, open and
+# empty; smashed lid planks, a splinter on the west end, and the rope handle lie about. Centred on pivot (0, 0.35).
+name: supply-crate-stack-variation-2-open-base
+description: A smashed long tan supply crate, empty, its small top crate tumbled off the west end.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 6, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:   {ramp: humvee-tan, bands: [-0.3, 0.05, 0.6]}
+  top:     {ramp: humvee-tan, bands: [-0.5, -0.1, 0.45]}
+  frame:   {ramp: telephone-pole-creosote, bands: [0.0, 0.5, 0.95], priority: 2}
+  stencil: {ramp: telephone-pole-creosote, bands: [5, 6, 7], priority: 3}
+  mark:    {ramp: fire-hydrant-yellow, bands: [-0.9, -0.5, 0.2], priority: 3}
+  rope:    {ramp: bench-bus-stop-wood, bands: [-0.6, -0.1, 0.5], priority: 3}
+  raw:     {ramp: bench-bus-stop-wood, bands: [-0.95, -0.7, 0.3]}
+  iron:    {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+  inside:  {ramp: tank-wreck-char, bands: [-2, 0.9, 0.99], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  walls: {k: 0.0, join: 0.0}
+  small: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - name: shell
+    group: base
+    mat: paint
+    box: {c: [0.03, 0.34, 0.05], half: [0.25, 0.18, 0.05], radius: 0.008}
+    regions:
+      - {where: "(abs(x - 0.03) > 0.215) & (abs(y - 0.34) > 0.145)", mat: frame}
+      - {where: "(y < 0.17) & (z > 0.02) & (z < 0.08) & (x > -0.1) & (x < 0.06)", mat: stencil}
+      - {where: "(abs(x - 0.03) < 0.212) & (abs(y - 0.35) < 0.142) & (z < 0.098)", mat: inside}
+  - group: base
+    mat: inside
+    op: subtract
+    box: {c: [0.03, 0.35, 0.1], half: [0.21, 0.14, 0.08], radius: 0.008}
+  - group: walls
+    mat: paint
+    rot: [0, 4, 0]
+    box: {c: [0.12, 0.53, 0.09], half: [0.15, 0.02, 0.09], radius: 0.008}
+    regions:
+      - {where: "x > 0.23", mat: frame}
+  - group: walls
+    mat: frame
+    box: {c: [0.26, 0.52, 0.11], half: [0.03, 0.03, 0.11], radius: 0.008}
+  - group: small
+    mat: paint
+    rot: [0, 22, 0]
+    box: {c: [-0.13, 0.42, 0.08], half: [0.1, 0.11, 0.08], radius: 0.008}
+    regions:
+      - {where: "z < 0.03", mat: frame}
+      - {where: "(z > 0.045) & ((x + 0.13) ** 2 + (y - 0.42) ** 2 < 0.0075)", mat: inside}
+  - group: small
+    mat: inside
+    op: subtract
+    rot: [0, 22, 0]
+    box: {c: [-0.13, 0.42, 0.13], half: [0.07, 0.08, 0.08], radius: 0.008}
+  - group: bits
+    mat: paint
+    rot: [0, -12, -8]
+    box: {c: [0.1, 0.26, 0.07], half: [0.14, 0.03, 0.02], radius: 0.008}
+    regions:
+      - {where: "x > 0.2", mat: frame}
+  - group: bits
+    mat: raw
+    rot: [0, 55, 0]
+    box: {c: [0.22, 0.4, 0.06], half: [0.1, 0.025, 0.02], radius: 0.008}
+  - group: bits
+    mat: frame
+    rot: [0, 18, 0]
+    box: {c: [-0.07, 0.2, 0.03], half: [0.07, 0.02, 0.02], radius: 0.008}
+  - group: bits
+    mat: raw
+    rot: [0, 25, 0]
+    box: {c: [-0.25, 0.5, 0.03], half: [0.02, 0.07, 0.02], radius: 0.008}
+  - group: walls
+    mat: frame
+    box: {c: [0.295, 0.33, 0.065], half: [0.016, 0.08, 0.022], radius: 0.008}
+  - group: bits
+    mat: rope
+    cone: {a: [-0.27, 0.24, 0.02], b: [-0.24, 0.32, 0.02], r1: 0.02, r2: 0.02}

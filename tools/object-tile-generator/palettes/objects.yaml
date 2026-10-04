@@ -9,6 +9,7 @@
 
 outline: [31, 28, 24]          # warm worn-black, same as the hand-drawn prunus tree
 shadow: [31, 28, 24, 110]      # ground shadow: RGBA, translucent
+highlight: [255, 255, 255]     # an interactable's in-reach ring (atlas `highlight: true`); UI, so pure white
 
 ramps:
   # --- foliage (5 tones: deep shade, shade, base, lit, highlight)
@@ -57,6 +58,14 @@ ramps:
   # --- lily pads (lily-pad-*): flat pads floating on water, a rare faded bloom
   lily_pads_leaf:   [[38, 46, 34], [52, 63, 43], [68, 80, 53], [88, 98, 66]]                    # dull olive pads, warm against blue-grey water
   lily_pads_flower: [[94, 66, 70], [124, 88, 92], [150, 114, 114], [170, 140, 134]]            # faded dusty-rose bloom
+
+  # --- puddles (puddle-*): standing rain water on dirt/grass, an overcast sky in a murky surface
+  puddle_water: [[40, 45, 50], [52, 59, 66], [66, 74, 81], [88, 96, 101]]                     # murky blue-grey, darkest at the edge; top tone = the dull sky sheen
+  puddle_mud:   [[33, 29, 24], [43, 37, 30], [54, 46, 36]]                                    # wet dark-brown rim, darker than every ground
+
+  # --- oil puddles (oil-puddle-*): spilled black oil on dirt; near-black pool, faint cold sheen, stained rim
+  oil_slick: [[9, 9, 11], [16, 16, 20], [26, 26, 33], [54, 52, 64]]                           # near-black, top tone = faint violet-grey oily sheen
+  oil_rim:   [[22, 20, 19], [30, 28, 26], [40, 37, 34]]                                       # oil-soaked dark earth rim, a touch lighter than the pool
 
   # --- jersey barriers (jersey-barrier-*): grimy poured-concrete road barriers
   jersey_barrier_concrete: [[52, 52, 50], [78, 78, 74], [104, 103, 96], [132, 130, 120]]        # cool pale concrete, lighter than boulder stone
@@ -125,6 +134,13 @@ ramps:
   # --- picket fences (picket-fence-*): suburban pickets, flaking off-white paint (bare wood from dead_wood)
   picket-fence-paint: [[66, 64, 58], [96, 93, 84], [126, 122, 108], [152, 147, 130]]           # weathered, grimy off-white paint
 
+  # --- farm fences (farm-fence-*): split stakes and two rough planks, unpainted and rained on
+  farm-fence-plank: [[50, 42, 33], [74, 62, 47], [99, 85, 64], [124, 108, 83]]                 # weathered grey-brown boards
+  farm-fence-stake: [[40, 33, 27], [58, 47, 37], [80, 66, 50], [102, 86, 66]]                  # darker, damp split stakes
+
+  # --- chain-link fences (chain-link-fence-*): galvanized posts, rail and wire mesh (rust from lamp_post_rust)
+  chain-link-steel: [[50, 54, 55], [74, 79, 79], [102, 106, 103], [130, 133, 126]]             # dull, rain-dulled galvanized steel
+
   # --- army tents (army-tent-*): olive-drab canvas ridge tents, a darker patched/flap canvas
   army-tent-canvas: [[44, 45, 32], [62, 64, 43], [84, 85, 57], [108, 106, 74]]                # faded, rain-stained olive-drab canvas
   army-tent-flap:   [[34, 35, 27], [47, 49, 35], [63, 65, 45], [82, 82, 58]]                  # darker, wet canvas: door flaps, repair patches
@@ -135,5 +151,21 @@ ramps:
   # --- humvees (humvee-*): olive from shipping-container-olive, char from tank-wreck-char
   humvee-tan:   [[62, 52, 39], [88, 75, 55], [114, 98, 72], [138, 121, 90]]                   # faded, dusty desert-tan paint
 
+  # --- stone walls (stone-wall-*): dry-stacked fieldstone, cooler and paler than the boulders' `stone`
+  stone-wall-grey:   [[40, 43, 46], [60, 64, 67], [84, 89, 90], [112, 116, 113]]               # cool blue-grey fieldstone
+  stone-wall-buff:   [[52, 47, 40], [76, 69, 58], [102, 94, 79], [128, 119, 99]]               # sandy buff fieldstone
+  stone-wall-slate:  [[34, 36, 38], [49, 52, 55], [68, 72, 74], [90, 94, 94]]                  # dark slate, the odd stone
+  stone-wall-lichen: [[46, 52, 39], [64, 72, 51], [86, 94, 65], [108, 114, 82]]                # grey-green lichen and moss flecks
+
+  # --- readable signs (sign-*): posts from telephone-pole-creosote / payphone-steel, plate trash-can-steel
+  sign-wood-plank:      [[50, 44, 37], [76, 67, 55], [104, 93, 76], [128, 116, 95]]           # sun-silvered, rain-greyed plank
+  sign-trailhead-paper: [[72, 68, 56], [102, 96, 78], [130, 122, 98], [148, 139, 112]]        # faded, damp buff notice paper
+
+  # --- cardboard box piles (cardboard-box-pile-*): tape from sign-trailhead-paper, print from trash-can-bag
+  loot-cardboard-kraft: [[58, 49, 37], [84, 72, 54], [110, 95, 71], [126, 110, 83]]           # damp, faded grey-brown kraft card
+  # --- burn barrels / campfire rings (burn-barrel-*, campfire-ring-*): drum from shipping-container-rust, stones stone
+  campfire-ember: [[66, 32, 26], [96, 46, 32], [124, 66, 40], [148, 90, 54]]                  # dull smouldering coals: dark red to burnt orange
+  campfire-ash:   [[60, 57, 53], [82, 78, 72], [104, 99, 90], [124, 118, 106]]                # warm grey ash
+  campfire-char:  [[30, 28, 26], [40, 37, 34], [54, 50, 45], [70, 65, 58]]                    # soot / charred wood, worn near-black
 singles:
   moss:          [70, 78, 52]

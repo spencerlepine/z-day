@@ -81,7 +81,9 @@ REPLACEMENTS = {
     "swamp-water": "#3b4334",
     "dead-grass": "#554e38",
     "sidewalk": "#888b8a",
-    "dirt-road": "#5a5246",
+    "rock": "#66676a",
+    "snow": "#c9d0d6",
+    "ash": "#4a4644",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -277,34 +279,6 @@ VARIANTS = {
             {"op": "specks", "color": ("shade", 0.80), "count": 3, "stamps": [DASH_H]},
         ],
     ],
-    "dirt-road": [
-        # 1 — tire ruts running N/S: two darker grooves, a pale packed lip beside each
-        [
-            {"op": "seam", "axis": "v", "at": (4, 4), "color": ("shade", 0.82), "light": ("shade", 1.06)},
-            {"op": "seam", "axis": "v", "at": (11, 11), "color": ("shade", 0.82), "light": ("shade", 1.06)},
-            {"op": "specks", "color": ("shade", 0.88), "count": 3, "stamps": [DOT]},
-        ],
-        # 2 — tire ruts running E/W
-        [
-            {"op": "seam", "axis": "h", "at": (4, 4), "color": ("shade", 0.82), "light": ("shade", 1.06)},
-            {"op": "seam", "axis": "h", "at": (11, 11), "color": ("shade", 0.82), "light": ("shade", 1.06)},
-            {"op": "specks", "color": ("shade", 0.88), "count": 3, "stamps": [DOT]},
-        ],
-        # 3 — N/S ruts with rainwater standing in one groove (dark wet, a wet-dark lip)
-        [
-            {"op": "seam", "axis": "v", "at": (4, 4), "color": ("shade", 0.82), "light": ("shade", 1.06)},
-            {"op": "seam", "axis": "v", "at": (10, 10), "color": ("mix", "#3d4b52", 0.65),
-             "light": ("mix", "#4b616c", 0.5)},
-            {"op": "specks", "color": ("shade", 0.80), "count": 3, "stamps": [DOT]},
-        ],
-        # 4 — packed gravel strewn over the road
-        [
-            {"op": "pebbles", "fill": ("mix", "#7e7b79", 0.45), "light": ("mix", "#8e8a85", 0.5),
-             "shadow": ("shade", 0.76), "count": 4, "size": [(1, 1), (2, 1), (2, 2)]},
-            {"op": "specks", "color": ("mix", "#7e7b79", 0.3), "count": 5, "stamps": [DOT]},
-            {"op": "specks", "color": ("shade", 0.86), "count": 3, "stamps": [DOT]},
-        ],
-    ],
     "sidewalk": [
         # 1 — expansion joint: a dark seam across the slab with a pale lip, a few grit specks
         [
@@ -472,6 +446,84 @@ VARIANTS = {
         [
             {"op": "blotch", "color": ("shade", 0.92), "count": 1, "radius": (3, 4)},
             {"op": "specks", "color": ("mix", "#4f5434", 0.6), "count": 2, "stamps": [SPRIG, TUFT]},
+        ],
+    ],
+    "rock": [
+        # 1 — a branching hairline crack through the stone, a few grains
+        [
+            {"op": "crack", "color": ("shade", 0.76), "count": 1, "length": (10, 13),
+             "branches": (1, 2), "branch_length": (2, 3)},
+            {"op": "specks", "color": ("shade", 0.88), "count": 3, "stamps": [DOT]},
+            {"op": "specks", "color": ("shade", 1.12), "count": 2, "stamps": [DOT]},
+        ],
+        # 2 — angular flecks: darker shards and pale grains in the granite
+        [
+            {"op": "specks", "color": ("shade", 0.82), "count": 4, "stamps": [ANTI, DIAG, [(0, 0), (1, 0), (1, 1)]]},
+            {"op": "specks", "color": ("shade", 1.14), "count": 4, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": ("shade", 0.90), "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — lighter chips: flaked spots, each with a dark broken lip beneath
+        [
+            {"op": "pebbles", "fill": ("shade", 1.16), "light": ("shade", 1.26), "shadow": ("shade", 0.76),
+             "count": 3, "size": [(2, 1), (1, 1), (3, 1)]},
+            {"op": "specks", "color": ("shade", 0.88), "count": 3, "stamps": [DOT]},
+        ],
+        # 4 — a weathered darker patch crossed by a short crack
+        [
+            {"op": "blotch", "color": ("shade", 0.92), "count": 1, "radius": (3, 5)},
+            {"op": "crack", "color": ("shade", 0.74), "count": 1, "length": (5, 7)},
+            {"op": "specks", "color": ("shade", 1.10), "count": 3, "stamps": [DOT]},
+        ],
+    ],
+    "snow": [
+        # 1 — subtle: faint blue-grey drift shadows and a couple of glints
+        [
+            {"op": "specks", "color": ("mix", "#a9b6c4", 0.45), "count": 4, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)]]},
+            {"op": "specks", "color": ("mix", "#eef3f7", 0.6), "count": 2, "stamps": [DOT]},
+        ],
+        # 2 — a soft drift: a brighter mound with a cool shadow line beneath
+        [
+            {"op": "blotch", "color": ("mix", "#dde3e8", 0.7), "count": 1, "radius": (3, 4)},
+            {"op": "specks", "color": ("mix", "#a9b6c4", 0.5), "count": 3, "stamps": [[(0, 0), (1, 0), (2, 0)], DASH_H]},
+            {"op": "specks", "color": ("mix", "#f4f7fa", 0.7), "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — ice glints: a glassy blue patch with sparkles
+        [
+            {"op": "blotch", "color": ("mix", "#b4c4d2", 0.45), "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": ("mix", "#f4f7fa", 0.75), "count": 4, "stamps": [DOT]},
+            {"op": "specks", "color": ("mix", "#a9b6c4", 0.4), "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — a twig poking out of the snow, a trodden dent beside it
+        [
+            {"op": "blotch", "color": ("mix", "#aab6c2", 0.4), "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": ("mix", "#4e4336", 0.7), "count": 1, "stamps": [SPRIG, DIAG]},
+            {"op": "specks", "color": ("mix", "#eef3f7", 0.6), "count": 2, "stamps": [DOT]},
+        ],
+    ],
+    "ash": [
+        # 1 — subtle: dark cinder grains and pale ash flecks
+        [
+            {"op": "specks", "color": ("shade", 0.80), "count": 6, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": ("shade", 1.16), "count": 4, "stamps": [DOT]},
+        ],
+        # 2 — a soot blotch, charred black at its heart
+        [
+            {"op": "blotch", "color": ("shade", 0.84), "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": ("shade", 0.74), "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": ("shade", 1.12), "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — cinders: little clinker lumps, one faint ember still glowing
+        [
+            {"op": "pebbles", "fill": ("shade", 0.76), "light": ("shade", 0.95), "shadow": ("shade", 0.62),
+             "count": 3, "size": [(1, 1), (2, 1)]},
+            {"op": "specks", "color": ("mix", "#a2502a", 0.5), "count": 1, "stamps": [DOT]},
+            {"op": "specks", "color": ("shade", 1.14), "count": 3, "stamps": [DOT]},
+        ],
+        # 4 — pale drifted ash with charred twig bits
+        [
+            {"op": "blotch", "color": ("shade", 1.12), "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": ("shade", 0.70), "count": 3, "stamps": [DIAG, ANTI, DASH_H]},
+            {"op": "specks", "color": ("shade", 0.84), "count": 2, "stamps": [DOT]},
         ],
     ],
 }

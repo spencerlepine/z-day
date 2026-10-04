@@ -18,7 +18,8 @@ turn and stair, assembled from the sheet exactly as the map generator places it)
 `output/levels-patch-3x.png` (a three-level hill with a stacked cliff and a two-deep hole, the same
 way), `output/logs-patch-3x.png` (every log stair, the same way), `output/cliffs-patch-3x.png` (cliffs of every height, with and without the bump, stepped, on a
 slope hill, under a terrace, and their stairs, the same way), `output/sheet-4x.png` (every piece,
-colliders in red) and `output/cliffs-sheet-4x.png` (the cliff pieces alone) after any change.
+colliders in red) and `output/cliffs-sheet-4x.png` (the cliff pieces alone) after any change; every
+material's patches on its own ground are `output/materials/<material>-{patch,levels,cliffs}-3x.png`.
 
 ## How it works
 
@@ -80,6 +81,16 @@ The world is flat: a plateau is art plus colliders, and the game knows nothing a
   its rounded 4x4 stamp — so the keys cover real ponds; one the sheet lacks leaves that pond flat.
   `python3 sunken.py [--ship]` (about 14 minutes; `LEDGE_WATER_MAPS=60` for a quick look); look at
   `output/water-patch-<shore>-3x.png`, `water-patch-anim-3x.gif` and `water-sheet-4x.png`.
+- **Edge styles** (`heightfield.EDGE`, a material's `edge`): how the top's edge is drawn. `fray` (the
+  default) is grass — the clumps past a north edge and the brow hanging over the rock. The others
+  (`heightfield.EDGES`) are tables per px along the edge, 16-periodic so they tile: a north lip and its
+  bites, loose stones past it, the hang, breaks in the brow, vines or icicles down a south face, moss,
+  puddles at the foot (`rough` sand/gravel/dirt, `angular` rock, `slumped` mud, `drift` snow, `cinder`
+  ash, `overgrown` grass). Their extras are the material's `accent` ramp (`a0`, `a1`). The whole family is
+  rendered once per style (in parallel); `restyle` keeps the `fray` slots, names, keys and colliders and
+  takes only the pixels, so every sheet has the same pieces and the map generator swaps by name. What a
+  style draws stays inside the fray's reach and the cell it starts in: the build fails if a style splits
+  a slot or draws in a cell the fray leaves empty; a slot it draws as nothing is blank.
 - **Colliders** are one plain box per cell, from y 0 (so no ledge tile depth-sorts) to its lowest rock
   pixel; a cell with only a sliver of rock gets none. A pure north-edge cell's box starts 1 px down,
   which makes it walk-behind: a player north of it is drawn behind the edge.
@@ -93,8 +104,16 @@ The world is flat: a plateau is art plus colliders, and the game knows nothing a
   lock. Deleting it renumbers every edge gid, so do it only before maps that store them are committed.
   A slot whose keys all come to draw nothing is retired (`"retired": true`): kept as a blank tile, so
   its gid stays valid.
-- A new material is a new `MATERIALS` entry, not a redraw — but with the cliffs' block the sheet's
-  reserved range (8001-10048) is full, so it needs that range widened into a free one first.
+- A new material is a new `MATERIALS` entry, not a redraw. The `ledges` sheet's range (8001-10048) is
+  full, so a later material names a sheet of its own (`sheet`, `firstgid`: same layout, its edge block
+  then its cliff block, same locks), 2048 gids each: `forest-floor` 16001-18048, `sand` 19001-21048,
+  `gravel` 22001-24048, `dirt` 25001-27048, `dead-grass` 28001-30048, `rock` 31001-33048, `mud` (on
+  `bog`) 34001-36048, `snow` 37001-39048, `ash` 40001-42048, `grass-overgrown` 43001-45048, each
+  `ledges-<name>`. A new material's `top.base` is its ground's centre colour. The map
+  generator places `grass-dirt`; a plateau that rolls a ground of its own (`ground` per area type or
+  room) stands in a patch of it and is drawn in its material, one on grass may be `grass-overgrown`, and
+  every piece standing on an underlay ground in `CONFIG.plateaus.grounds` (forest floor, desert sand) is
+  redrawn in that ground's material (`skinPlateaus`, once the underlay is final).
 - `water-ledges` owns gids 11001-15096 (512 per shore palette, `water-pieces.lock.json`); its keys are
   `water-ledges.keys.json`. Its rules (`water_problems`) and key are mirrored in
   `tools/seed-map-generator/lib/sunken-water.mjs`.

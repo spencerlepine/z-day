@@ -1,0 +1,11 @@
+# Roofs 2: a rounded (arched-rafter) barn, its end facing south, a taller arch.
+name: roofs2-arched-barn
+description: Plank barn, 5x5, shingle arched roof, ridge north-south.
+footprint: [5, 5]
+heights: [2]
+entry: enter
+seed: 67
+materials: {wall: planks, roof: roof_shake, trim: trim_wood, door: door_wood}
+roof: {type: barrel, ridge: y, rise: 18, overhang: 2, facets: 12}
+door: {w: 16, h: 16}
+windows: {spacing: 40, w: 7, h: 6, z: 20, walls: [south, north]}

@@ -1,0 +1,31 @@
+# The way back out of the bunker (the `bunker_ladder` interactable): a steel ladder bolted against the
+# end of the slot in the north wall, rising to the hatch above, its stiles worn bright where they are
+# gripped. Walked into, never blocks: `box: null`.
+name: bunker-ladder-up
+description: A steel ladder bolted against the wall, rising up the shaft to the hatch.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  rail:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  rung:  {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shaft: {k: 0.0}
+  ladder: {k: 0.0, join: 0.0}
+
+parts:
+  # the dark of the shaft behind the ladder
+  - {group: shaft, mat: shaft, box: {c: [0, 0.4, 0.27], half: [0.32, 0.02, 0.26]}}
+  - {group: ladder, mat: rail, box: {c: [-0.2, 0.3, 0.27], half: [0.03, 0.03, 0.27]}, regions: [{where: "z < 0.06", mat: rust}]}
+  - {group: ladder, mat: rail, box: {c: [0.2, 0.3, 0.27], half: [0.03, 0.03, 0.27]}, regions: [{where: "z < 0.06", mat: rust}]}
+  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.1], half: [0.18, 0.02, 0.018]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.24], half: [0.18, 0.02, 0.018]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.38], half: [0.18, 0.02, 0.018]}}
+  - {group: ladder, mat: rung, box: {c: [0, 0.3, 0.5], half: [0.18, 0.02, 0.018]}}

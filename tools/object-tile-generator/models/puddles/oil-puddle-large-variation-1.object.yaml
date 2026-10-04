@@ -1,0 +1,46 @@
+# A large oil spill, 2x1: a wide, irregular sheet of black oil (three overlapping pools, a
+# bite out of the south bank) in a grimy stained rim; two flat strips of faint oily sheen. Walk-through:
+# no collider.
+name: oil-puddle-large-variation-1
+description: A large, irregular spill of black oil in a grimy stained rim.
+cells: [2, 1]
+foot: [16, 9]
+box: null
+shadow: null    # lies flat on the ground
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.4, threshold: 0.35}}
+
+materials:
+  mud: {ramp: oil_rim, bands: [0.05, 0.5]}
+  water: {ramp: oil_slick, bands: [0.05, 0.5, 2.0]}
+  sheen: {ramp: oil_slick, bands: [-9, -9, -9]}
+
+groups:
+  rim: {k: 0.05}
+  water: {k: 0.06, join: 0.0}
+
+parts:
+  - {name: rim-west, group: rim, mat: mud, ellipsoid: {c: [-0.46, -0.04, 0.0], r: [0.36, 0.34, 0.02]}, noise: {amp: 0.014, freq: 7}}
+  - {name: rim-mid, group: rim, mat: mud, ellipsoid: {c: [0.02, 0.02, 0.0], r: [0.44, 0.42, 0.02]}, noise: {amp: 0.014, freq: 7}}
+  - {name: rim-east, group: rim, mat: mud, ellipsoid: {c: [0.5, 0.14, 0.0], r: [0.32, 0.3, 0.02]}, noise: {amp: 0.014, freq: 7}}
+  - {name: bite, group: rim, mat: mud, op: subtract, ellipsoid: {c: [0.42, -0.36, 0.0], r: [0.16, 0.14, 0.1]}}
+  - name: water-west
+    group: water
+    mat: water
+    ellipsoid: {c: [-0.45, -0.03, 0.01], r: [0.29, 0.27, 0.02]}
+    noise: {amp: 0.012, freq: 8}
+    regions: &sheen
+      - {where: "(abs(y - 0.6 * x - 0.3) < 0.05) | (abs(y - 0.6 * x + 0.02) < 0.045)", mat: sheen}
+  - name: water-mid
+    group: water
+    mat: water
+    ellipsoid: {c: [0.02, 0.03, 0.01], r: [0.37, 0.35, 0.02]}
+    noise: {amp: 0.012, freq: 8}
+    regions: *sheen
+  - name: water-east
+    group: water
+    mat: water
+    ellipsoid: {c: [0.5, 0.15, 0.01], r: [0.25, 0.23, 0.02]}
+    noise: {amp: 0.012, freq: 8}
+    regions: *sheen
+  - {name: bite-water, group: water, mat: water, op: subtract, ellipsoid: {c: [0.42, -0.36, 0.0], r: [0.23, 0.21, 0.1]}}

@@ -1,0 +1,6 @@
+name: cardboard-box-pile-closed-south
+description: A pile of cardboard boxes, taped shut, front facing south.
+cells: [1, 1]
+render: {margin: 2, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+instances:
+  - {include: cardboard-box-pile-closed-base.object.yaml, foot: [8, 15], turn: 0, pivot: [0, 0.35]}

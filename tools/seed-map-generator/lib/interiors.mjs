@@ -1,15 +1,18 @@
 // Indoor rooms: the `*_room` maps behind building doors.
 
 import {
-  BUILDING, DOOR_LOWER_STOREY_SPRITES, INDOOR_COLUMN, INDOOR_FLOOR, INDOOR_OPENINGS, INDOOR_PIERS,
-  INDOOR_TILESET, INDOOR_WALLS, LayerName,
+  BUILDING, DOOR_LOWER_STOREY_SPRITES, INDOOR_COLUMN, INDOOR_FACES, INDOOR_FLOOR, INDOOR_MASS, INDOOR_OPENINGS, INDOOR_PIERS,
+  INDOOR_WALLS, LayerName,
 } from './tiles.mjs';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { childMapId, ContainerSite, Facing } from './vocabulary.mjs';
-import { CONFIG } from './config.mjs';
-import { randInt, rng } from './rng.mjs';
+import { CONFIG, GAME_ROOT } from './config.mjs';
+import { createRng, randInt, rng, rngSeed } from './rng.mjs';
 import { createLayer, idx } from './grid.mjs';
 import { planDoorApron } from './structures.mjs';
-import { placeRoomContainers } from './containers.mjs';
+import { hashString, placeRoomContainers } from './containers.mjs';
+import { weightedKey } from './biome-objects.mjs';
 
 // Indoor rooms
 //
@@ -44,8 +47,10 @@ import { placeRoomContainers } from './containers.mjs';
  *
  * Returns the specs for the rooms that now need generating.
  */
-export function attachBuildingInteriors(interactables, structureLayer, width, height, plan, doorCells, mapId, roomIdx, difficulty, name, idCounter, budget) {
+export function attachBuildingInteriors(interactables, structureLayer, width, height, plan, doorCells, mapId, roomIdx, difficulty, name, idCounter, budget, interiorWalls, interiorLore = []) {
   const specs = [];
+  // Its own stream, so rolling a material moves nothing else the shared `rng` draws.
+  const materialRoll = createRng(rngSeed ^ hashString(mapId) ^ CONFIG.interiorMaterials.seedSalt);
 
   for (const cell of doorCells) {
     if (budget.remaining <= 0 || specs.length >= CONFIG.interiors.maxPerMap) {
@@ -74,6 +79,10 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       depth: 1,
       difficulty,
       name: `${name} — Interior ${specs.length + 1}`,
+      // One material per building, inherited by the rooms nested behind it (`CONFIG.interiorMaterials`).
+      material: rollInteriorMaterial(interiorWalls, materialRoll()),
+      // The chunk's `rooms[].interiorLore` pins go in its first interior (see `resolveLorePins`).
+      ...(specs.length === 0 && interiorLore.length ? { lore: interiorLore } : {}),
       // Rooms are not on the world minimap (gen-minimap.mjs skips anything `indoor`), but the
       // field is part of the map format, so it inherits the parent's slot rather than defaulting
       // to a meaningless (0, 0).
@@ -86,11 +95,79 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
 }
 
 /**
+ * The authored bunker for this chunk, if `CONFIG.bunkers` names one: a hatch (`CONFIG.bunkerHatchType`)
+ * on open ground near the spawn, and the spec of the room it leads down into. Returns null when there is none,
+ * or when no tile near the requested one fits — a chunk with no bunker still plays.
+ *
+ * Placed like a boss: the requested tile is an offset from the spawn, then the nearest valid tile
+ * outward from it, so terrain that varies per seed cannot drop it into a river or a wall. The tile
+ * SOUTH of it must be valid too: the hatch is a door, and verify-maps holds every door to walkable
+ * ground directly below it — which is also where a player climbing back OUT lands (`arrival`), off
+ * the shaft, or walking out would hand them straight back down.
+ *
+ * The hatch never blocks, shut or open (InteractableRegistry `BUNKER_HATCH`); opening it by hand is
+ * what makes it a way down. The room is AUTHORED (`spec.authored`):
+ * fixed size, tall walls, no pier layout, no room deeper in, and its lore pinned rather than rolled.
+ * It does not draw on the interior budget — like a boss, it is placed, not rolled.
+ */
+export function placeBunker(mapId, roomIdx, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, childIndex) {
+  const cfg = CONFIG.bunkers[roomIdx];
+  if (!cfg) return null;
+  const taken = (x, y) => interactables.some((it) => !it.width && it.x === x && it.y === y);
+  const free = (x, y) => isValidSpawn(x, y) && !taken(x, y);
+  const wantX = spawnX + cfg.offsetX;
+  const wantY = spawnY + cfg.offsetY;
+
+  for (let r = 0; r <= CONFIG.bossPlacementSearchRadius; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = wantX + dx;
+        const y = wantY + dy;
+        if (!free(x, y) || (x === spawnX && y === spawnY)) continue;
+        if (!free(x, y + 1)) continue;
+        const destId = childMapId(mapId, childIndex);
+        console.log(`  ${mapId}: bunker "${cfg.name}" at (${x},${y})${r > 0 ? `, nudged ${r} from (${wantX},${wantY})` : ''}`);
+        return {
+          entrance: {
+            id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
+            type: CONFIG.bunkerHatchType,
+            x,
+            y,
+            destination: destId,
+            arrival: { x, y: y + 1 },
+            arrivalFacing: Facing.DOWN,
+          },
+          spec: {
+            id: destId,
+            parentId: mapId,
+            depth: 1,
+            difficulty,
+            name: cfg.name,
+            material: cfg.material,
+            authored: {
+              width: cfg.width, height: cfg.height, northDepth: cfg.northDepth, layout: false,
+              lore: cfg.lore ?? [], exitType: cfg.exitType, furniture: cfg.furniture ?? [],
+            },
+            globalX: 0,
+            globalY: 0,
+          },
+        };
+      }
+    }
+  }
+  console.warn(`  ${mapId}: WARNING no valid bunker tile within ${CONFIG.bossPlacementSearchRadius} of (${wantX},${wantY}) — no bunker placed`);
+  return null;
+}
+
+/**
  * Draws a room: a one-tile wall ring, the floor inside it, and a pier layout subdividing that floor.
  *
- * EVERY WALL IS ONE TILE. The north run's sage side sits inside its own cell, so a single row is a
- * complete wall with visible height; there is no stacking, and the ring is exactly the outermost row
- * and column on each side.
+ * The ring is one tile thick on every side. The north run's sage side sits inside its own cell, so a
+ * single row is a complete wall with visible height; a TALL north wall (`northDepth` 1) stacks one
+ * more face row under it — RUN_N, then `INDOOR_FACES.END` — exactly as the reference room does, and
+ * eats that row off the top of the floor. A doorway cuts through every row of the north wall, the
+ * face closing on each side of the slot (`INDOOR_FACES` `_E` / `_W`), and the slot is floor.
  *
  * FLOOR IS LAID ONLY WHERE IT SHOULD SHOW, which is the one thing this differs from outdoors on. A
  * chunk fills `ground-base` under everything, margin included, so a transparent gap is impossible.
@@ -103,7 +180,7 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
  * dynamic collider that clears when it opens, so a tile on its cell would both hide it and block the
  * doorway permanently. `checkDoorOrientation` in verify-maps.mjs asserts this on rooms.
  */
-function paintRoomPerimeter(baseLayer, structureLayer, width, height, doorXs) {
+function paintRoomPerimeter(baseLayer, structureLayer, width, height, doorXs, northDepth = 0) {
   const { perimeter, scuffChance } = CONFIG.interiors;
   const doorSet = new Set(doorXs);
   const wall = (x, y, gid) => { structureLayer[y * width + x] = gid; };
@@ -129,6 +206,14 @@ function paintRoomPerimeter(baseLayer, structureLayer, width, height, doorXs) {
     const cutE = doorSet.has(x + 1);
     const cutW = doorSet.has(x - 1);
     wall(x, 0, cutE ? INDOOR_WALLS.RUN_N_END_E : cutW ? INDOOR_WALLS.RUN_N_END_W : INDOOR_WALLS.RUN_N);
+    // The tall wall's face rows: FILL down to the last, which is END. Beside a doorway the face closes
+    // on the slot's side, the same way the band above it does.
+    for (let y = 1; y <= northDepth; y++) {
+      const end = y === northDepth;
+      wall(x, y, cutE ? (end ? INDOOR_FACES.END_E : INDOOR_FACES.FILL_E)
+        : cutW ? (end ? INDOOR_FACES.END_W : INDOOR_FACES.FILL_W)
+          : end ? INDOOR_FACES.END : INDOOR_FACES.FILL);
+    }
   }
 
   for (let y = 1; y < last.y; y++) {
@@ -136,7 +221,8 @@ function paintRoomPerimeter(baseLayer, structureLayer, width, height, doorXs) {
       baseLayer[y * width + x] = rng() < scuffChance ? INDOOR_FLOOR.SCUFF : INDOOR_FLOOR.PLAIN;
     }
   }
-  // A doorway is a hole in the north run, so it needs its own floor to stand on.
+  // A doorway is a hole in the north run, so it needs its own floor to stand on — the whole slot
+  // through a tall wall.
   for (const x of doorSet) baseLayer[x] = INDOOR_FLOOR.PLAIN;
 }
 
@@ -156,7 +242,7 @@ function paintRoomPerimeter(baseLayer, structureLayer, width, height, doorXs) {
  * Returns `{ columns, passages }`: the pier columns, and the cells of every way through the layout —
  * each pier's gap and the side room's doorway — which the containers keep off.
  */
-function paintRoomInterior(baseLayer, structureLayer, width, height, doorXs) {
+function paintRoomInterior(baseLayer, structureLayer, width, height, doorXs, northDepth = 0) {
   const { layout } = CONFIG.interiors;
   const doorSet = new Set(doorXs);
   const wall = (x, y, gid) => { structureLayer[y * width + x] = gid; };
@@ -165,11 +251,13 @@ function paintRoomInterior(baseLayer, structureLayer, width, height, doorXs) {
   for (const x of columns) {
     // Split the height into upper segment, gap, lower segment. The upper needs 3 rows minimum (the
     // tee it hangs from, then the two cells its side face takes) and the lower needs 2 (a cap and the
-    // tee into the south wall), so the gap is placed inside what is left.
+    // tee into the south wall), so the gap is placed inside what is left. Under a tall north wall the
+    // upper segment runs straight down through the face rows first (the pier's cells replace them, as
+    // in the reference room), so its own side face starts below the wall's.
     const gap = randInt(layout.gapSize.min, layout.gapSize.max);
-    const slack = height - 3 - gap - 2;
+    const slack = height - 3 - gap - 2 - northDepth;
     if (slack < 0) continue;
-    const upperEnd = 2 + randInt(0, slack);      // last row of the upper segment
+    const upperEnd = 2 + northDepth + randInt(0, slack);      // last row of the upper segment
     const lowerStart = upperEnd + gap + 1;       // first row of the lower segment
 
     wall(x, 0, INDOOR_PIERS.TEE_FROM_BAND);
@@ -182,7 +270,7 @@ function paintRoomInterior(baseLayer, structureLayer, width, height, doorXs) {
     wall(x, height - 1, INDOOR_PIERS.SOUTH_TEE);
   }
 
-  const passages = columns.length ? paintSideRoom(structureLayer, width, height, columns[0], doorSet) : [];
+  const passages = columns.length ? paintSideRoom(structureLayer, width, height, columns[0], doorSet, northDepth) : [];
   for (const x of columns) {
     for (let y = 1; y < height - 1; y++) if (structureLayer[y * width + x] === 0) passages.push(y * width + x);
   }
@@ -201,27 +289,34 @@ function paintRoomInterior(baseLayer, structureLayer, width, height, doorXs) {
  * Its west end needs no cap: the west wall's own stripe carries an outline down x15, which is the same
  * thing that joins the perimeter's north run to the corner.
  *
+ * In a room whose north wall is tall (`northDepth` 1), the partition is too — the same RUN_N row with an
+ * `INDOOR_FACES.END` row under it, END_E under its east end — so every wall in a building stands the same
+ * height. The doorway then runs two rows deep, and both rows are passage.
+ *
  * Returns the doorway's cells (empty when no partition was drawn).
  */
-function paintSideRoom(structureLayer, width, height, pierX, doorSet) {
+function paintSideRoom(structureLayer, width, height, pierX, doorSet, northDepth = 0) {
   const { layout } = CONFIG.interiors;
   const doorway = randInt(layout.gapSize.min, layout.gapSize.max);
   // Last column of the wall. Everything from here to the pier is the doorway.
   const endX = pierX - doorway - 1;
   if (endX < 2) return [];
 
-  // Row 1 would sit directly under the north wall and could seal a doorway's approach tile, so the
-  // partition starts at row 2. Kept in the top few rows so the room it encloses reads as a side room
-  // rather than as the room being cut in half.
-  const maxRow = Math.min(height - 4, 2 + layout.sideRoomDepth.max - 1);
-  if (maxRow < 2) return [];
-  const row = randInt(2, maxRow);
+  // The first floor row would sit directly under the north wall and could seal a doorway's approach
+  // tile, so the partition starts one row below it. Kept in the top few rows so the room it encloses
+  // reads as a side room rather than as the room being cut in half.
+  const tall = layout.tallPartitions && northDepth > 0 ? 1 : 0;
+  const minRow = 2 + northDepth;
+  const maxRow = Math.min(height - 4 - tall, minRow + layout.sideRoomDepth.max - 1);
+  if (maxRow < minRow) return [];
+  const row = randInt(minRow, maxRow);
   for (let x = 1; x <= endX; x++) {
     if (doorSet.has(x) && row === 1) return [];
     structureLayer[row * width + x] = x === endX ? INDOOR_WALLS.RUN_N_END_E : INDOOR_WALLS.RUN_N;
+    if (tall) structureLayer[(row + 1) * width + x] = x === endX ? INDOOR_FACES.END_E : INDOOR_FACES.END;
   }
   const doorwayCells = [];
-  for (let x = endX + 1; x < pierX; x++) doorwayCells.push(row * width + x);
+  for (let y = row; y <= row + tall; y++) for (let x = endX + 1; x < pierX; x++) doorwayCells.push(y * width + x);
   return doorwayCells;
 }
 
@@ -317,7 +412,7 @@ function paintColumns(baseLayer, structureLayer, width, height) {
  * opening just stops the stripe run above the gap and restarts it below, with the same end caps the
  * corners are made of.
  */
-function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, pierCols) {
+function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, pierCols, northDepth = 0) {
   const doorSet = new Set(doorXs);
   const piers = new Set(pierCols);
   const wall = (x, y, gid) => { structureLayer[y * width + x] = gid; };
@@ -336,7 +431,7 @@ function openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, 
   // corner, and open floor inward on both sides — a side room's partition (`paintSideRoom`) runs from
   // the west wall, and a column may stand one tile in. West or east, chosen by coin flip.
   const sideRows = [];
-  for (let y = 2; y <= last.y - 2; y++) {
+  for (let y = 2 + northDepth; y <= last.y - 2; y++) {
     if (structureLayer[y * width + 1] === 0 && structureLayer[y * width + last.x - 1] === 0) sideRows.push(y);
   }
 
@@ -455,6 +550,12 @@ function assertRoomConnected(baseLayer, structureLayer, width, height, spawnX, s
  */
 export function generateInteriorRoom(spec, budget) {
   const { size, nestedChance, maxDepth, doorType, doorSpacing, perimeter } = CONFIG.interiors;
+  // An AUTHORED room (`spec.authored`, e.g. a bunker from `CONFIG.bunkers`) fixes its own size, wall
+  // depth and lore, takes no pier layout when `layout` is false, and never leads deeper.
+  const authored = spec.authored ?? null;
+  // Its own stream, so a tall wall moves nothing else the shared `rng` draws.
+  const depthRoll = createRng(rngSeed ^ hashString(spec.id) ^ CONFIG.interiorMaterials.seedSalt ^ 0x7A11);
+  const northDepth = authored?.northDepth ?? (depthRoll() < perimeter.tallNorthWallChance ? 1 : 0);
   // The ring eats the outermost row and column on every side, so a rolled size is floor PLUS wall.
   // Raise a small roll rather than let the interior shrink below what the doors need. Height needs
   // more headroom than width, because the north wall can be several rows deep and eats them off the
@@ -462,9 +563,10 @@ export function generateInteriorRoom(spec, budget) {
   const minWidth = perimeter.minInteriorSpan + 2;
   // Height is bounded by what a pier needs to split into two segments with a gap between them: three
   // rows for the upper, two for the lower, and the widest gap on top of that.
-  const minHeight = Math.max(minWidth, 3 + CONFIG.interiors.layout.gapSize.max + 2);
-  const width = Math.max(minWidth, randInt(size.min, size.max));
-  const height = Math.max(minHeight, randInt(size.min, size.max));
+  // A tall north wall eats its extra row off the top on top of that.
+  const minHeight = Math.max(minWidth, 3 + CONFIG.interiors.layout.gapSize.max + 2) + northDepth;
+  const width = Math.max(minWidth, authored?.width ?? randInt(size.min, size.max));
+  const height = Math.max(minHeight, authored?.height ?? randInt(size.min, size.max));
 
   // Both start empty: `paintRoomPerimeter` lays the floor as well as the walls, because which cells
   // may carry floor depends on where the part-transparent wall pieces land.
@@ -481,7 +583,8 @@ export function generateInteriorRoom(spec, budget) {
   const exitX = Math.max(1, centerX - Math.floor(doorSpacing / 2));
   interactables.push({
     id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
-    type: doorType,
+    // An authored room may leave some other way — a bunker climbs out by its ladder.
+    type: authored?.exitType ?? doorType,
     x: exitX,
     y: doorY,
     destination: spec.parentId,
@@ -492,7 +595,7 @@ export function generateInteriorRoom(spec, budget) {
 
   // Is there a room deeper in? Decided BEFORE anything is painted, because the passage to it is cut
   // through the perimeter and the walls have to be drawn around it.
-  const wantsChild = spec.depth < maxDepth && budget.remaining > 0 && rng() < nestedChance;
+  const wantsChild = !authored && spec.depth < maxDepth && budget.remaining > 0 && rng() < nestedChance;
   let childId = null;
   if (wantsChild) {
     budget.remaining--;
@@ -502,15 +605,25 @@ export function generateInteriorRoom(spec, budget) {
   // Painted last, so every door column on row 0 is known and can be left open.
   const structureLayer = createLayer(width, height, 0);
   const doorXs = interactables.map((it) => it.x);
-  paintRoomPerimeter(baseLayer, structureLayer, width, height, doorXs);
-  const { columns: pierCols, passages } = paintRoomInterior(baseLayer, structureLayer, width, height, doorXs);
-  paintColumns(baseLayer, structureLayer, width, height);
+  paintRoomPerimeter(baseLayer, structureLayer, width, height, doorXs, northDepth);
+  const withLayout = authored?.layout !== false;
+  const { columns: pierCols, passages } = withLayout
+    ? paintRoomInterior(baseLayer, structureLayer, width, height, doorXs, northDepth)
+    : { columns: [], passages: [] };
+  if (withLayout) paintColumns(baseLayer, structureLayer, width, height);
+  // A door through a tall wall is reached up a slot; keep its mouth clear as well as the slot itself.
+  for (const x of doorXs) for (let y = 1; y <= northDepth + 1; y++) passages.push(y * width + x);
+  if (withLayout && northDepth > 0) paintMasses(baseLayer, structureLayer, width, height, passages, spec.id);
+  // An authored room's furniture, on the objects layer; its cells join the passages, so no container
+  // lands on a desk.
+  const objectLayer = createLayer(width, height, 0);
+  const furnitureSheets = placeFurniture(objectLayer, baseLayer, structureLayer, width, height, authored?.furniture ?? [], passages, spec.id);
 
   // The room deeper in is reached through a passage cut in the perimeter, with a DOORWAY threshold on
   // the floor tile at its mouth. A threshold rather than a second south-facing door, so the passage can
   // leave through a side wall as readily as through the south one.
   if (childId) {
-    const mouth = openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, pierCols);
+    const mouth = openPerimeterPassage(baseLayer, structureLayer, width, height, doorXs, pierCols, northDepth);
     if (mouth) {
       interactables.push({
         id: `${spec.id}_${String(idCounter[0]++).padStart(3, '0')}`,
@@ -528,6 +641,7 @@ export function generateInteriorRoom(spec, budget) {
         depth: spec.depth + 1,
         difficulty: spec.difficulty,
         name: `${spec.name} — Back Room`,
+        material: spec.material,
         globalX: spec.globalX,
         globalY: spec.globalY,
       });
@@ -558,6 +672,13 @@ export function generateInteriorRoom(spec, budget) {
   // to line up from shipping as a sealed-off half of a room.
   assertRoomConnected(baseLayer, structureLayer, width, height, spawnX, spawnY, interactables, spec.id);
 
+  // Material and decor LAST, once every pass that compares against the template gids is done.
+  const lore = [...(authored?.lore ?? []), ...(spec.lore ?? [])];
+  const skin = skinInteriorWalls(baseLayer, structureLayer, width, height, spec.material, spec.id, lore);
+  console.log(`  ${spec.id}: ${skin.cells} cells drawn in ${skin.sheets.join(' + ')} (north wall ${northDepth + 1} high), `
+    + `${skin.decor} decor, ${skin.weathered} weathered`
+    + (skin.partitions.length ? `, ${skin.partitions.join(', ')} partition(s)` : ''));
+
   const map = {
     id: spec.id,
     globalPosistion: { x: spec.globalX, y: spec.globalY },
@@ -572,12 +693,12 @@ export function generateInteriorRoom(spec, budget) {
     indoor: true,
     spawnX,
     spawnY,
-    tilesets: [INDOOR_TILESET],
+    tilesets: [...skin.sheets, ...furnitureSheets],
     layers: [
       { name: LayerName.GROUND_BASE, data: baseLayer },
       { name: LayerName.GROUND_OVERLAY, data: createLayer(width, height, 0) },
       { name: LayerName.GROUND_DECOR, data: createLayer(width, height, 0) },
-      { name: LayerName.OBJECTS, data: createLayer(width, height, 0) },
+      { name: LayerName.OBJECTS, data: objectLayer },
       { name: LayerName.STRUCTURES, data: structureLayer },
     ],
     interactables,
@@ -585,4 +706,352 @@ export function generateInteriorRoom(spec, budget) {
   };
 
   return { map, childSpecs };
+}
+
+/**
+ * Free-standing MASS walls — a block of wall standing in the open floor, several cells deep in plan,
+ * built from the template's `mass_*` family (see `INDOOR_MASS`): a cap row, `rows` more cap rows, the
+ * row where its side face starts, and the face's end. That face is two cells, so a mass only goes in a
+ * room whose north wall is tall too, and a building's walls all stand the same height.
+ *
+ * Placed like a column (`paintColumns`), and as cautiously: every cell of the block and everything
+ * within `clearance` of it must be open floor, off every passage (pier gaps, the side room's doorway,
+ * a door slot). Then the floor must still be one connected region — a block that would cut any of it
+ * off is taken back up — so `assertRoomConnected` never sees a mass strand anything.
+ *
+ * Returns the count placed.
+ */
+function paintMasses(baseLayer, structureLayer, width, height, passages, mapId) {
+  const cfg = CONFIG.interiors.masses;
+  if (width < cfg.minRoomWidth) return 0;
+  const roll = createRng(rngSeed ^ hashString(mapId) ^ CONFIG.interiorMaterials.seedSalt ^ 0x3A55);
+  const blocked = new Set(passages);
+  const free = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1
+    && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0 && !blocked.has(y * width + x);
+  let placed = 0;
+  const wanted = roll() < cfg.chance ? 1 + (roll() < cfg.secondChance ? 1 : 0) : 0;
+
+  for (let attempt = 0; placed < wanted && attempt < cfg.attempts; attempt++) {
+    const w = cfg.width.min + Math.floor(roll() * (cfg.width.max - cfg.width.min + 1));
+    const deep = cfg.extraCapRows.min + Math.floor(roll() * (cfg.extraCapRows.max - cfg.extraCapRows.min + 1));
+    const h = 3 + deep;
+    const x0 = 1 + Math.floor(roll() * Math.max(1, width - 2 - w));
+    const y0 = 1 + Math.floor(roll() * Math.max(1, height - 2 - h));
+    let ok = true;
+    for (let y = y0 - cfg.clearance; y < y0 + h + cfg.clearance && ok; y++) {
+      for (let x = x0 - cfg.clearance; x < x0 + w + cfg.clearance; x++) if (!free(x, y)) { ok = false; break; }
+    }
+    if (!ok) continue;
+
+    const before = [];
+    const row = (y, west, mid, east) => {
+      for (let x = x0; x < x0 + w; x++) {
+        before.push([y * width + x, structureLayer[y * width + x]]);
+        structureLayer[y * width + x] = x === x0 ? west : x === x0 + w - 1 ? east : mid;
+      }
+    };
+    row(y0, INDOOR_MASS.CAP_NW, INDOOR_MASS.CAP_N, INDOOR_MASS.CAP_NE);
+    for (let d = 1; d <= deep; d++) row(y0 + d, INDOOR_MASS.W, INDOOR_MASS.INTERIOR, INDOOR_MASS.E);
+    row(y0 + deep + 1, INDOOR_MASS.FACE_START_W, INDOOR_MASS.FACE_START, INDOOR_MASS.FACE_START_E);
+    row(y0 + deep + 2, INDOOR_FACES.END_W, INDOOR_FACES.END, INDOOR_FACES.END_E);
+
+    if (!floorConnected(baseLayer, structureLayer, width, height)) {
+      for (const [i, gid] of before) structureLayer[i] = gid;
+      continue;
+    }
+    for (let y = y0 - cfg.clearance; y < y0 + h + cfg.clearance; y++) {
+      for (let x = x0 - cfg.clearance; x < x0 + w + cfg.clearance; x++) blocked.add(y * width + x);
+    }
+    placed++;
+  }
+  if (placed) console.log(`  ${mapId}: ${placed} mass wall(s)`);
+  return placed;
+}
+
+/** Whether every open floor cell (floor, nothing on `structures`) is one 4-connected region. */
+function floorConnected(baseLayer, structureLayer, width, height) {
+  const open = (i) => baseLayer[i] !== 0 && structureLayer[i] === 0;
+  let start = -1;
+  let total = 0;
+  for (let i = 0; i < width * height; i++) if (open(i)) { total++; if (start < 0) start = i; }
+  if (start < 0) return true;
+  const seen = new Uint8Array(width * height);
+  const stack = [start];
+  seen[start] = 1;
+  let reached = 0;
+  while (stack.length) {
+    const i = stack.pop();
+    reached++;
+    const x = i % width;
+    for (const j of [i - width, i + width, x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1]) {
+      if (j >= 0 && j < width * height && !seen[j] && open(j)) { seen[j] = 1; stack.push(j); }
+    }
+  }
+  return reached === total;
+}
+
+/** A static object sheet's JSON by sheet name, with each object's cells: `{ gid, dx, dy, solid }`. */
+const objectSheets = new Map();
+function objectSheet(name) {
+  if (!objectSheets.has(name)) {
+    const sheet = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${name}.json`), 'utf-8'));
+    sheet.cellsOf = new Map(Object.entries(sheet.objects).map(([object, o]) => {
+      const tiles = Object.values(o.tiles);
+      const x0 = Math.min(...tiles.map((t) => t.position.x));
+      const y0 = Math.min(...tiles.map((t) => t.position.y));
+      return [object, tiles.map((t) => ({ gid: t.gid, dx: (t.position.x - x0) / 16, dy: (t.position.y - y0) / 16, solid: t.solid }))];
+    }));
+    objectSheets.set(name, sheet);
+  }
+  return objectSheets.get(name);
+}
+
+/**
+ * An authored room's furniture (`spec.authored.furniture`: `{ sheet, object, x, y }`, the object's
+ * top-left cell). Each piece goes on the objects layer whole or not at all: every cell must be open
+ * floor, off every passage and off another piece — a piece that does not fit is skipped with a
+ * warning rather than half-drawn. Its cells then join `passages`, so no container lands on it.
+ * Returns the sheets drawn from, for the room's `tilesets`.
+ */
+function placeFurniture(objectLayer, baseLayer, structureLayer, width, height, furniture, passages, mapId) {
+  const sheets = new Set();
+  const blocked = new Set(passages);
+  for (const piece of furniture) {
+    const sheet = objectSheet(piece.sheet);
+    const cells = sheet.cellsOf.get(piece.object);
+    if (!cells) throw new Error(`${mapId}: furniture "${piece.object}" is not an object in ${piece.sheet}.json`);
+    const at = cells.map((c) => ({ ...c, i: (piece.y + c.dy) * width + piece.x + c.dx, x: piece.x + c.dx, y: piece.y + c.dy }));
+    const fits = at.every((c) => c.x > 0 && c.y > 0 && c.x < width - 1 && c.y < height - 1
+      && baseLayer[c.i] !== 0 && structureLayer[c.i] === 0 && objectLayer[c.i] === 0 && !blocked.has(c.i));
+    if (!fits) {
+      console.warn(`  ${mapId}: WARNING furniture "${piece.object}" does not fit at (${piece.x},${piece.y}) — skipped`);
+      continue;
+    }
+    for (const c of at) {
+      objectLayer[c.i] = c.gid;
+      passages.push(c.i);
+      blocked.add(c.i);
+    }
+    sheets.add(sheet.name);
+  }
+  return [...sheets];
+}
+
+/** The `indoor-rooms` sheet JSON (or `indoor-rooms-<material>`), read once each. */
+const indoorSheets = new Map();
+function indoorSheet(material) {
+  const key = material ?? '';
+  if (!indoorSheets.has(key)) {
+    const file = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static',
+      material ? `indoor-rooms-${material}.json` : '16x16-indoor-rooms.json');
+    const sheet = JSON.parse(readFileSync(file, 'utf-8'));
+    const tiles = Object.values(Object.values(sheet.objects)[0].tiles);
+    sheet.gidByName = new Map(tiles.map((t) => [t.name, t.gid]));
+    indoorSheets.set(key, sheet);
+  }
+  return indoorSheets.get(key);
+}
+
+/**
+ * A building's interior material: a key of `weights` (the chunk's `rooms[].interiorWalls`, else its
+ * region's `CONFIG.interiorMaterials.byRegion` entry), else `fallback`.
+ */
+function rollInteriorMaterial(weights, roll) {
+  const pool = weights ?? CONFIG.interiorMaterials.fallback;
+  return weightedKey(pool, Object.keys(pool), roll);
+}
+
+/**
+ * Moves every `indoor-rooms` gid of a room onto the same piece of its material's sheet, and gives some
+ * plain north-run cells a decor variant (`CONFIG.interiorMaterials`). A decor variant shares its base
+ * piece's silhouette, connecting edges and collider, so it can stand on any cell the base piece did.
+ *
+ * On a TALL north wall the face row under the run decorates too: a pipe on the run carries on down
+ * into it (`face_end_pipe`), and otherwise it may roll its own low decor (`decor.lowKinds`). `lore`
+ * pins decor by hand, on the north run, a partition or a mass wall — see `resolveLorePins` — and a
+ * room with any lore rolls no other run decor, so a clue is never drowned out by posters. Any cell
+ * left plain may then take its WEATHERED twin (`weathered`), the same piece 200 gids on, which joins
+ * exactly as the plain one does.
+ *
+ * Rolled from the room's own stream, so the shared `rng` draws nothing here. A room with no material
+ * stays on the base sheet. Returns `{ sheets, cells, decor, weathered, partitions }`.
+ */
+function skinInteriorWalls(baseLayer, structureLayer, width, height, material, mapId, lore = []) {
+  const cfg = CONFIG.interiorMaterials;
+  const base = indoorSheet(null);
+  if (!material) return { sheets: [base.name], cells: 0, decor: 0, partitions: [] };
+  const sheet = indoorSheet(material);
+  const span = Object.keys(Object.values(base.objects)[0].tiles).length;
+  const isPiece = (gid) => gid >= base.firstgid && gid < base.firstgid + span;
+  const roll = createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt ^ 0x5EED);
+  const runN = INDOOR_WALLS.RUN_N;
+  const boost = cfg.decor.byMaterial[material] ?? {};
+  const weights = Object.fromEntries(Object.entries(cfg.decor.kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)]));
+  const kinds = cfg.noDecor.includes(material) ? [] : Object.keys(weights)
+    .filter((k) => !(cfg.windowless.includes(material) && k.startsWith('window_')))
+    .filter((k) => sheet.gidByName.has(`wall_run_north_${k}`));
+  const lowKinds = kinds.length === 0 ? [] : Object.keys(cfg.decor.lowKinds)
+    .filter((k) => sheet.gidByName.has(`face_end_${k}`));
+  const { cellSheet, partitions } = rollPartitionMaterials(structureLayer, width, height, material, mapId);
+  const pinned = resolveLorePins(lore, structureLayer, width, sheet, base, cellSheet, mapId);
+  const sheets = new Set([sheet.name]);
+  const decorAt = new Map();
+  let cells = 0;
+  let decor = 0;
+  let weathered = 0;
+
+  for (const layer of [baseLayer, structureLayer]) {
+    const onStructures = layer === structureLayer;
+    for (let i = 0; i < layer.length; i++) {
+      const gid = layer[i];
+      if (!isPiece(gid)) continue;
+      const own = onStructures ? cellSheet.get(i) : null;
+      const target = own ?? sheet;
+      let to = target.firstgid + gid - base.firstgid;
+      let kind = null;
+      if (onStructures && !own) {
+        const x = i % width;
+        const y = Math.floor(i / width);
+        if (pinned.has(i)) kind = pinned.get(i);
+        else if (gid === runN && lore.length === 0 && kinds.length && roll() < cfg.decor.chance) {
+          kind = `wall_run_north_${weightedKey(weights, kinds, roll())}`;
+        } else if (gid === INDOOR_FACES.END && y > 0 && layer[i - width] !== undefined) {
+          // Under a tall wall's run (already skinned — the row above came first).
+          const above = decorAt.get(i - width);
+          if (above === 'wall_run_north_pipe') kind = 'face_end_pipe';
+          else if (lowKinds.length && roll() < cfg.decor.lowChance) kind = `face_end_${weightedKey(cfg.decor.lowKinds, lowKinds, roll())}`;
+        }
+        if (kind && !sheet.gidByName.has(kind)) {
+          console.warn(`  ${mapId}: ${sheet.name} has no decor "${kind}" — left plain`);
+          kind = null;
+        }
+      }
+      if (kind) {
+        to = sheet.gidByName.get(kind);
+        decorAt.set(i, kind);
+        decor++;
+      } else if (roll() < (onStructures ? cfg.weathered : cfg.weatheredFloor)) {
+        const twin = target.gidByName.get(`${pieceName(base, gid)}_weathered`);
+        if (twin) { to = twin; weathered++; }
+      }
+      layer[i] = to;
+      sheets.add(target.name);
+      cells++;
+    }
+  }
+  return { sheets: [...sheets], cells, decor, weathered, partitions };
+}
+
+/**
+ * Where a room's `lore` goes: structure index -> the decor tile to draw there. A pin is one of
+ *
+ *   { decor, x }          the north run at column x (the original form, e.g. the bunker's calendar)
+ *   { decor, x, y }       exactly that cell — a north run, a partition's run or a mass's face-start row
+ *   { decor, on: [...] }  the first kind of wall in `on` that has room for it — `north`, `partition`
+ *                         (a side room's wall) or `mass` (a free-standing block's face) — at a cell
+ *                         picked by seed, so a chunk can ask for "a blood symbol on a partition, else a
+ *                         mass, else the north wall" without knowing the layout its room will roll.
+ *
+ * Read off the template gids before anything is skinned. A cell in another material (a cage or glass
+ * partition) never takes lore, nor does a cell already pinned. A pin that finds nowhere it fits is
+ * dropped with a warning, never forced.
+ */
+function resolveLorePins(lore, structureLayer, width, sheet, base, cellSheet, mapId) {
+  const pins = new Map();
+  if (!lore.length) return pins;
+  const roll = createRng(rngSeed ^ hashString(mapId) ^ CONFIG.interiorMaterials.seedSalt ^ 0x10E5);
+  const massFace = new Set([INDOOR_MASS.FACE_START_W, INDOOR_MASS.FACE_START, INDOOR_MASS.FACE_START_E]);
+  const kindOf = (i) => {
+    const gid = structureLayer[i];
+    if (gid === INDOOR_WALLS.RUN_N) return i < width ? 'north' : 'partition';
+    return massFace.has(gid) ? 'mass' : null;
+  };
+  // The tile a pin would draw at `i`, if that cell can take it.
+  const tileAt = (i, decor) => {
+    if (pins.has(i) || cellSheet.has(i) || !kindOf(i)) return null;
+    const name = `${pieceName(base, structureLayer[i])}_${decor}`;
+    return sheet.gidByName.has(name) ? name : null;
+  };
+  const byKind = { north: [], partition: [], mass: [] };
+  for (let i = 0; i < structureLayer.length; i++) { const k = kindOf(i); if (k) byKind[k].push(i); }
+
+  for (const pin of lore) {
+    let at = null;
+    if (pin.on) {
+      for (const kind of [pin.on].flat()) {
+        const open = (byKind[kind] ?? []).filter((i) => tileAt(i, pin.decor));
+        if (open.length) { at = open[Math.floor(roll() * open.length)]; break; }
+      }
+    } else {
+      const i = (pin.y ?? 0) * width + pin.x;
+      if (tileAt(i, pin.decor)) at = i;
+    }
+    if (at === null) {
+      const where = pin.on ? `on ${[pin.on].flat().join(' / ')}` : `at (${pin.x},${pin.y ?? 0})`;
+      console.warn(`  ${mapId}: WARNING lore "${pin.decor}" ${where} has no plain wall to go on — not placed`);
+      continue;
+    }
+    pins.set(at, tileAt(at, pin.decor));
+  }
+  return pins;
+}
+
+/** A base-sheet gid's piece name. */
+function pieceName(base, gid) {
+  if (!base.nameByGid) base.nameByGid = new Map([...base.gidByName].map(([name, g]) => [g, name]));
+  return base.nameByGid.get(gid);
+}
+
+/**
+ * Picks which of a room's interior walls stand in a different material — a cage or glass PARTITION
+ * in a room of concrete or clinical tile (`CONFIG.interiorMaterials.partitions`). Each partition rolls
+ * on its own: every pier column is one, and the side room's horizontal wall is one.
+ *
+ * Only a partition's BODY changes material. The cells where it meets the ring — a pier's tee from the
+ * north band and its tee into the south wall — stay in the room's material, so the seam between two
+ * materials always falls between a wall and its own partition, never across the ring.
+ *
+ * Read off the painted template gids rather than handed down from the layout pass, so nothing upstream
+ * changes. A column's base shares its gid with a pier's face end; the cell above tells them apart.
+ * Returns `{ cellSheet: Map<structure index, sheet>, partitions: [material names] }`.
+ */
+function rollPartitionMaterials(structureLayer, width, height, material, mapId) {
+  const table = CONFIG.interiorMaterials.partitions[material];
+  const cellSheet = new Map();
+  const partitions = [];
+  if (!table) return { cellSheet, partitions };
+  const roll = createRng(rngSeed ^ hashString(mapId) ^ CONFIG.interiorMaterials.seedSalt ^ 0xCA6E);
+  const at = (x, y) => structureLayer[y * width + x];
+  const pierBody = new Set([INDOOR_PIERS.RUN, INDOOR_PIERS.NORTH_CAP, INDOOR_PIERS.FACE_START, INDOOR_PIERS.FACE_END]);
+  const sideWall = new Set([INDOOR_WALLS.RUN_N, INDOOR_WALLS.RUN_N_END_E]);
+  const sideFace = new Set([INDOOR_FACES.END, INDOOR_FACES.END_E]);
+
+  const groups = new Map();
+  const add = (key, i) => { if (!groups.has(key)) groups.set(key, []); groups.get(key).push(i); };
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const gid = at(x, y);
+      if (pierBody.has(gid) && !(gid === INDOOR_COLUMN.BASE && at(x, y - 1) === INDOOR_COLUMN.HEAD)) add(`pier-${x}`, y * width + x);
+      else if (sideWall.has(gid)) add(`side-${y}`, y * width + x);
+      // A tall partition's face row, under a side-wall cell (never the perimeter's: row 0 is no group).
+      else if (sideFace.has(gid) && sideWall.has(at(x, y - 1)) && y - 1 >= 1) add(`side-${y - 1}`, y * width + x);
+    }
+  }
+
+  // ONE partition material per room, rolled once — a cell block is bars, not bars and glass. `table`
+  // values are chances in [0, 1]; what they leave over is the room not mixing at all.
+  if (groups.size === 0) return { cellSheet, partitions };
+  let left = roll();
+  const pick = Object.keys(table).find((k) => (left -= table[k]) < 0);
+  if (!pick) return { cellSheet, partitions };
+  const partSheet = indoorSheet(pick);
+  const all = [...groups.values()];
+  // Then each partition takes it on its own chance, and at least one always does.
+  const chosen = all.filter(() => roll() < CONFIG.interiorMaterials.partitionShare);
+  if (chosen.length === 0) chosen.push(all[Math.floor(roll() * all.length)]);
+  for (const cells of chosen) {
+    for (const i of cells) cellSheet.set(i, partSheet);
+    partitions.push(pick);
+  }
+  return { cellSheet, partitions };
 }

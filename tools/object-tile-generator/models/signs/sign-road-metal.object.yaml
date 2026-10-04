@@ -1,0 +1,35 @@
+# Galvanized road/info sign, 1x1 cell (the `wooden_sign` interactable): a landscape steel plate on one
+# thin steel post, a grimy off-white reflective border, two faded black paint lines and four
+# dark bolt heads on the rim (regions). Plate faces south with fixed `bands`. Same foot and box as every sign-*; `margin: 2` keeps the
+# outline 1 px off the edge for the atlas's highlight ring.
+name: sign-road-metal
+description: A grey galvanized steel road sign, bolted to a thin post, its paint faded.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 4]
+shadow: {rx: 5, ry: 1.5, dy: -0.5}
+seed: 1
+render: {margin: 2, depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:  {ramp: payphone-steel}
+  plate: {ramp: trash-can-steel, bands: [-0.95, -0.8, 0.2]}
+  rim:   {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.2], priority: 2}
+  paint: {ramp: trash-can-bag, bands: [-0.95, -0.8, 0.2], priority: 2}
+  bolt:  {ramp: trash-can-bag, bands: [5, 6, 7], priority: 3}
+
+groups:
+  posts: {k: 0.0}
+  plate: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post, group: posts, mat: post, cone: {a: [0, 0.06, 0], b: [0, 0.06, 0.5], r1: 0.05, r2: 0.045}}
+  - name: plate
+    group: plate
+    mat: plate
+    box: {c: [0, 0.0, 0.6], half: [0.3, 0.015, 0.24]}
+    regions:
+      - {where: "(abs(x) > 0.25) | (abs(z - 0.6) > 0.19)", mat: rim}
+      - {where: "(abs(abs(x) - 0.18) < 0.03) & (abs(abs(z - 0.6) - 0.215) < 0.03)", mat: bolt}
+      - {where: "(abs(z - 0.7) < 0.03) & (abs(x) < 0.17)", mat: paint}
+      - {where: "(abs(z - 0.5) < 0.03) & (abs(x + 0.05) < 0.12)", mat: paint}

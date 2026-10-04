@@ -1,0 +1,59 @@
+# Lootable wooden crate (`wooden_crate`), smashed open: include source for the four
+# wooden-crate-open-<facing> frames; not listed in a sheet itself. Faces south (turn 0).
+# What's left after the smash: the empty floor inside the broken base frame, the back wall
+# snapped off low and jagged, the ends broken down, and the braced front wall knocked flat
+# outward onto the ground in front (so the brace still shows which way it faced), with a few
+# loose splinters. Same materials as wooden-crate-closed-base.
+name: wooden-crate-open-base
+description: A smashed wooden crate, front wall knocked flat, broken planks round an empty floor.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 6, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: bench-bus-stop-wood, bands: [-0.95, -0.7, 0.3]}
+  frame: {ramp: telephone-pole-creosote, bands: [0.0, 0.5, 0.95]}
+  gap:   {ramp: telephone-pole-creosote, bands: [5, 6, 7], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  walls: {k: 0.0, join: 0.0}
+  fallen: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # empty floor with its plank gaps, inside the broken base frame
+  - name: floor
+    group: base
+    mat: wood
+    box: {c: [0, 0.57, 0.02], half: [0.32, 0.24, 0.02]}
+    regions:
+      - {where: "abs(y - 0.58) < 0.03", mat: gap}
+  - {name: rail-w, group: base, mat: frame, box: {c: [-0.3, 0.57, 0.05], half: [0.035, 0.24, 0.03]}}
+  - {name: rail-e, group: base, mat: frame, rot: [0, -4, 0], box: {c: [0.29, 0.55, 0.04], half: [0.035, 0.2, 0.025]}}
+  # back wall snapped off low, jagged top; corner posts broken at different heights
+  - name: back
+    group: walls
+    mat: wood
+    box: {c: [-0.1, 0.79, 0.12], half: [0.2, 0.025, 0.12]}
+    regions:
+      - {where: "abs(z - 0.12) < 0.022", mat: gap}
+  - {name: back-e, group: walls, mat: wood, box: {c: [0.18, 0.79, 0.05], half: [0.1, 0.025, 0.05]}}
+  - {name: post-nw, group: walls, mat: frame, box: {c: [-0.3, 0.78, 0.16], half: [0.04, 0.04, 0.16]}}
+  - {name: post-ne, group: walls, mat: frame, box: {c: [0.3, 0.78, 0.08], half: [0.04, 0.04, 0.08]}}
+  # west end broken down to a stub sloping toward the front; east end gone but one slat
+  - {name: end-w, group: walls, mat: wood, rot: [0, 0, -14], box: {c: [-0.31, 0.6, 0.1], half: [0.025, 0.15, 0.06]}}
+  # front wall knocked flat outward, brace up
+  - name: front
+    group: fallen
+    mat: wood
+    rot: [0, 7, 0]
+    box: {c: [0.02, 0.255, 0.025], half: [0.31, 0.1, 0.022]}
+    regions:
+      - {where: "(abs(x - 0.02) > 0.26) | (abs((y - 0.255) - 0.32 * (x - 0.02)) < 0.06)", mat: frame}
+  # loose splinters
+  - {name: spl-1, group: bits, mat: wood, rot: [0, 35, 0], box: {c: [0.16, 0.6, 0.06], half: [0.14, 0.03, 0.022]}}
+  - {name: spl-3, group: bits, mat: frame, rot: [10, 20, 0], box: {c: [0.27, 0.2, 0.06], half: [0.07, 0.03, 0.02]}}

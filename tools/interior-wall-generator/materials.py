@@ -1,0 +1,175 @@
+"""
+Interior wall materials: palette and texture treatment per material.
+
+Indoor walls are FLUSH, FULL-TILE art — no gaps, no crumbling silhouettes like the outdoor walls.
+A material only recolours the template's classes and layers decals/texture INSIDE them, so every
+corner and seam joins exactly the way the grayscale template joins.
+
+Every texture is a function of a pixel's CELL coordinates (and, on the face, of its depth below the
+wall top — see template.face_depth), so it repeats every 16px and runs on unbroken from one piece
+into the next, including up a 2-high wall's stacked cells.
+
+Palettes are 1990s gothic-apocalypse interior: muted, grimy, no pure colour, against the game's
+dark/gray theme.
+
+Per class a material gives one colour per template tone (see template.TONES):
+  outline: 1 tone.  cap: 2 (main, alt).  face: 3 (main, alt-dark, alt-mid).  floor: 2 (tile, grout).
+Face `kind`: 'flat' (paint + mottle), 'panel' (vertical seams), 'blocks' (4px running-bond courses),
+'stripes' (vertical wallpaper stripes), 'tile' (4px square grid), 'steel' (riveted panels).
+Optional: `seam` colour + `seam_every` for panels/steel, `joint` for blocks/tile, `stripe` for
+stripes, `rivet` for steel, `baseboard` (2px skirting where a wall meets the floor), `mottle`
+strength (0..1).
+Cap `joints`: slab joint positions along the cap's stroke, or [] for a seamless cap.
+"""
+
+from template import T
+
+
+MATERIALS = [
+    dict(
+        name='drywall',
+        label='Drywall',
+        summary='painted drywall in a faded 90s off-white, dark baseboard, grimy wood-tone floor',
+        outline=[(43, 40, 48)],
+        cap=dict(ramp=[(214, 208, 196), (222, 216, 204)], joints=[], joint=(190, 184, 172)),
+        face=dict(kind='flat', ramp=[(196, 188, 172), (176, 168, 152), (184, 176, 160)],
+                  baseboard=(96, 82, 68), mottle=0.35),
+        floor=[(158, 138, 112), (172, 152, 126)],
+    ),
+    dict(
+        name='wood-panel',
+        label='Wood panel',
+        summary='vertical 70s/90s wood panelling, warm brown, on a darker plank floor',
+        outline=[(40, 32, 28)],
+        cap=dict(ramp=[(148, 118, 86), (156, 126, 94)], joints=[7, 15], joint=(118, 92, 66)),
+        face=dict(kind='panel', ramp=[(134, 102, 72), (114, 86, 60), (124, 94, 66)],
+                  seam=(94, 70, 50), seam_every=4, baseboard=(84, 62, 44), mottle=0.3),
+        floor=[(130, 106, 80), (144, 120, 92)],
+    ),
+    dict(
+        name='cinderblock',
+        label='Cinder block',
+        summary='institutional painted cinder block, olive-grey two-tone, bare concrete floor',
+        outline=[(38, 40, 42)],
+        cap=dict(ramp=[(150, 152, 146), (158, 160, 154)], joints=[7, 15], joint=(126, 128, 122)),
+        face=dict(kind='blocks', ramp=[(136, 140, 128), (118, 122, 112), (126, 130, 120)],
+                  joint=(102, 106, 98), baseboard=(88, 92, 84), mottle=0.25),
+        floor=[(138, 136, 130), (152, 150, 144)],
+    ),
+    dict(
+        name='concrete',
+        label='Concrete',
+        summary='poured bunker concrete, cold grey, stained; sealed concrete floor',
+        outline=[(36, 38, 44)],
+        cap=dict(ramp=[(142, 143, 140), (150, 151, 148)], joints=[7], joint=(120, 121, 118)),
+        face=dict(kind='panel', ramp=[(124, 126, 124), (108, 110, 108), (116, 118, 116)],
+                  seam=(96, 98, 96), seam_every=8, baseboard=(82, 84, 82), mottle=0.45),
+        floor=[(128, 128, 122), (142, 142, 136)],
+    ),
+    dict(
+        name='wallpaper',
+        label='Wallpaper',
+        summary='faded 90s striped wallpaper, dusty mauve on cream, over a worn wood floor',
+        outline=[(44, 38, 46)],
+        cap=dict(ramp=[(206, 198, 188), (214, 206, 196)], joints=[], joint=(182, 174, 164)),
+        face=dict(kind='stripes', ramp=[(190, 178, 162), (168, 156, 142), (178, 166, 150)],
+                  stripe=(158, 134, 134), baseboard=(102, 86, 74), mottle=0.3),
+        floor=[(152, 132, 106), (166, 146, 120)],
+    ),
+    dict(
+        name='clinical',
+        label='Clinical tile',
+        summary='grimy white hospital/lab wall tile in a 4px grid, pale sealed floor',
+        outline=[(42, 44, 48)],
+        cap=dict(ramp=[(196, 198, 196), (204, 206, 204)], joints=[7, 15], joint=(172, 174, 172)),
+        face=dict(kind='tile', ramp=[(188, 190, 186), (170, 172, 168), (178, 180, 176)],
+                  joint=(150, 152, 148), baseboard=(110, 114, 110), mottle=0.35),
+        floor=[(168, 168, 164), (182, 182, 178)],
+    ),
+    dict(
+        name='sewer-brick',
+        label='Sewer brick',
+        summary='dark moss-slicked brick, near-black grout, wet stone floor',
+        outline=[(26, 30, 30)],
+        cap=dict(ramp=[(88, 94, 86), (94, 100, 92)], joints=[7, 15], joint=(70, 76, 68)),
+        face=dict(kind='blocks', ramp=[(78, 86, 74), (64, 72, 62), (70, 78, 68)],
+                  joint=(46, 52, 46), baseboard=(52, 58, 52), mottle=0.5),
+        floor=[(84, 88, 82), (96, 100, 92)],
+    ),
+    dict(
+        name='steel',
+        label='Riveted steel',
+        summary='cold blue-grey riveted steel panels, bunker/lab deep levels, steel plate floor',
+        outline=[(30, 34, 42)],
+        cap=dict(ramp=[(118, 124, 134), (126, 132, 142)], joints=[7], joint=(98, 104, 114)),
+        face=dict(kind='steel', ramp=[(104, 110, 122), (90, 96, 108), (96, 102, 114)],
+                  seam=(74, 80, 92), seam_every=8, rivet=(128, 134, 146),
+                  baseboard=(68, 74, 84), mottle=0.3),
+        floor=[(108, 112, 120), (120, 124, 132)],
+    ),
+    dict(
+        name='stone',
+        label='Stone',
+        summary='cool grey cut stone for the church, crypt and catacombs; stone flag floor',
+        outline=[(32, 32, 40)],
+        cap=dict(ramp=[(132, 130, 138), (140, 138, 146)], joints=[7, 15], joint=(108, 106, 116)),
+        face=dict(kind='blocks', ramp=[(118, 116, 124), (102, 100, 110), (110, 108, 118)],
+                  joint=(78, 76, 88), baseboard=(80, 78, 88), mottle=0.4),
+        floor=[(122, 120, 126), (134, 132, 138)],
+    ),
+    dict(
+        name='cage',
+        label='Cage bars',
+        summary='see-through steel bars over shadowed space — cells, armories, the gun shop cage, animal pens',
+        outline=[(28, 30, 36)],
+        cap=dict(ramp=[(104, 108, 116), (112, 116, 124)], joints=[], joint=(84, 88, 96)),
+        face=dict(kind='bars', ramp=[(48, 50, 58), (44, 46, 54), (46, 48, 56)],
+                  bar=(116, 120, 128), rail=(92, 96, 104), beyond=(46, 48, 56)),
+        floor=[(118, 118, 114), (130, 130, 126)],
+    ),
+    dict(
+        name='glass',
+        label='Glass panel',
+        summary='grimy glass panes in steel mullions — greenhouse, observation windows, storefront partitions',
+        outline=[(34, 38, 44)],
+        cap=dict(ramp=[(120, 126, 132), (128, 134, 140)], joints=[], joint=(100, 106, 112)),
+        face=dict(kind='glass', ramp=[(88, 104, 110), (80, 96, 102), (84, 100, 106)],
+                  mullion=(70, 76, 82), glint=(132, 150, 154), baseboard=(70, 76, 82)),
+        floor=[(126, 128, 124), (138, 140, 136)],
+    ),
+]
+
+
+def ihash(*args):
+    """A small deterministic integer hash (Python's own `hash` is salted per run for strings)."""
+    h = 2166136261
+    for a in args:
+        for ch in str(a):
+            h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+        h = ((h ^ 0x9E) * 16777619) & 0xFFFFFFFF
+    h ^= h >> 13
+    h = (h * 0x5BD1E995) & 0xFFFFFFFF
+    h ^= h >> 15
+    return h
+
+
+def unit_fraction(*args):
+    return ihash(*args) / 0xFFFFFFFF
+
+
+def periodic_noise(seed, x, y, cells=4):
+    """Value noise that repeats every 16px in both axes: `cells` lattice cells per period, bilinear."""
+    step = T / cells
+    gx, gy = x / step, y / step
+    x0, y0 = int(gx) % cells, int(gy) % cells
+    x1, y1 = (x0 + 1) % cells, (y0 + 1) % cells
+    fx, fy = gx - int(gx), gy - int(gy)
+    v = lambda a, b: unit_fraction(seed, a, b)
+    top = v(x0, y0) * (1 - fx) + v(x1, y0) * fx
+    bot = v(x0, y1) * (1 - fx) + v(x1, y1) * fx
+    return top * (1 - fy) + bot * fy
+
+
+def shade(colour, k):
+    """`colour` scaled by `k`, clamped."""
+    return tuple(max(0, min(255, int(round(c * k)))) for c in colour)

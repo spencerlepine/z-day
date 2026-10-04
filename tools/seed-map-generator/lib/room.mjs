@@ -1,19 +1,19 @@
 // Chunk generation: `generateRoom`, center variants, biome object placement and the boss.
 
 import {
-  applyWaterSkin, CENTER_VARIANT_TILES, gidFor, isWaterGid, LayerName, Material, PERIMETER_MARK, Tile,
+  applyWaterSkin, CENTER_VARIANT_TILES, gidFor, isMaterialGid, isWaterGid, LayerName, Material, PATH_SHEETS, PERIMETER_MARK, Tile,
 } from './tiles.mjs';
 import { BorderKind, Footing, InteriorFloor, INWARD_FACING, overworldMapId, Region } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { areaProfile } from './area-profile.mjs';
 import { randInt } from './rng.mjs';
-import { cellFooting, OBJECT_GRIDS } from './biome-objects.mjs';
+import { CELL_PX, cellFooting, OBJECT_GRIDS, weightedKey } from './biome-objects.mjs';
 import { biomeCellAt, biomeObjectCandidates, cellHash, clearOfOthers, isDesert } from './biome.mjs';
 import { CARDINAL_OFFSETS, createLayer, idx, inBounds, isPlayable } from './grid.mjs';
 import {
   borderKindOf, computeInterior, generateBaseAndPerimeter, resolveWallGids,
 } from './perimeter.mjs';
-import { borderZones } from './forest-border.mjs';
+import { borderZones, capCanopy } from './forest-border.mjs';
 import { dressOpenings, placeForestOpenings, planBorderGround, planTrail } from './openings.mjs';
 import { createGroundPlan } from './ground-plan.mjs';
 import { generateGroundOverlay } from './ground-overlay.mjs';
@@ -22,16 +22,18 @@ import {
 } from './ground-underlay.mjs';
 import {
   doorwayRingCells, markUnreachableOccupied, placeBuildings, placeConnectionDoor,
-  placeFenceEnclosure, placeMountedWeapons, placeWallCompounds, squareDoorwayFlanks,
+  placeFenceEnclosure, placeMountedWeapons, placeWallCompounds, skinWalls, squareDoorwayFlanks,
 } from './structures.mjs';
-import { attachBuildingInteriors } from './interiors.mjs';
+import { attachBuildingInteriors, placeBunker } from './interiors.mjs';
 import { placeChunkContainers } from './containers.mjs';
 import { placeChunkProps } from './props.mjs';
 import { allowRiverInBand, layRiver, riverCourse, riverGuard, sealRiver } from './river.mjs';
 import { placeGroves, planAreaTrail, planGroves } from './area-content.mjs';
 import { placeWorldEffects } from './world-effects.mjs';
-import { finishHoleFloors, placePlateaus } from './plateaus.mjs';
+import { finishHoleFloors, placePlateaus, skinPlateaus } from './plateaus.mjs';
 import { placeSunkenWater } from './sunken-water.mjs';
+import { dressPathSheets, roadHeading } from './path-dressing.mjs';
+import { planRail } from './rail.mjs';
 
 /** `plan.forestFloor`'s value inside the ring, per `InteriorFloor` (see `createGroundPlan`). */
 const FOREST_FLOOR_RULE = { [InteriorFloor.BIOME]: 0, [InteriorFloor.GRASS]: -1, [InteriorFloor.FOREST_FLOOR]: 1 };
@@ -57,11 +59,12 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   const profile = areaProfile(roomConfig);
   // What the structural passes below want from Layer 2. Layer 2 is built from it, after them.
   // The region's own ground on top (`CONFIG.regionGround`): its patches ahead of the area type's, and
-  // its structure floors unless the room names its own (`rooms[].floors`).
+  // its structure floors unless the room names its own (`rooms[].floors`); the room's own patches
+  // (`rooms[].patches`) ahead of both.
   const regional = CONFIG.regionGround[roomConfig.region] ?? null;
   const plan = createGroundPlan(width, height, {
     ...profile.ground,
-    patches: [...(regional?.patches ?? []), ...(profile.ground.patches ?? CONFIG.groundOverlay.patches)],
+    patches: [...(roomConfig.patches ?? []), ...(regional?.patches ?? []), ...(profile.ground.patches ?? CONFIG.groundOverlay.patches)],
     floors: roomConfig.floors ?? regional?.floors ?? null,
   });
 
@@ -155,7 +158,8 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
     // After the trails, so their floors are planned before the dressing's ground keeps patches off.
     const dressing = dressOpenings(roomConfig, placed.openings, { baseLayer, objectLayer }, occupancy, zones, biomeGround, plan);
     for (const sheet of dressing.sheets) forestBorder.sheets.add(sheet);
-    console.log(`  ${mapId}: forest border — ${forestBorder.seal} clusters + ${forestBorder.deep} deep-fill trees + ${forestBorder.placed.length - forestBorder.seal - forestBorder.deep} edge trees and bushes, `
+    console.log(`  ${mapId}: forest border — ${forestBorder.seal} clusters + ${forestBorder.deep} deep-fill trees + ${forestBorder.placed.length - forestBorder.seal - forestBorder.deep - forestBorder.capPieces} edge trees and bushes `
+      + `+ ${forestBorder.caps} caps (${forestBorder.capPieces} logs and rocks), `
       + `shut against a ${CONFIG.border.forest.player.w}x${CONFIG.border.forest.player.h} box with ${placed.openings.length} opening(s): `
       + placed.openings.map((o, k) => `${o.side} toward ${o.destId} (${o.degrees}° off, ${trailPlans[k].cells.length}-cell ${trailPlans[k].material} trail)`).join(', ')
       + (placed.openings.length ? `; triggers flank ${placed.flank}, ${dressing.placed.length} trees and bushes dressing their flanks` : ''));
@@ -167,6 +171,9 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   const openingCells = openings.flatMap((o) => [...o.cells, ...o.trail.flat().map((c) => idx(c.x, c.y, width)), idx(o.arrival.x, o.arrival.y, width)]);
   const groves = planGroves(roomConfig, plan, occupancy, interior, biomeGround, openingCells, trail);
   if (trail) console.log(`  ${mapId}: trail — ${trail.cells.size} trail cells, a ${trail.corridor.size}-cell corridor to the clearing at (${trail.hub.x}, ${trail.hub.y})`);
+  // The room's railway, if it has one (`rooms[].rail`): planned like a trail, before anything is built.
+  const rail = planRail(roomConfig, plan, occupancy, interior, biomeGround);
+  if (rail) console.log(`  ${mapId}: railway — ${rail.cells.length} bed cells, turning at (${rail.turn.x}, ${rail.turn.y}) to the ${rail.turn.toward.join(' and ')}`);
 
   // 3. The water the structural passes have to keep out of. A pre-image, because Layer 2 is now
   // built AFTER them — see `markPlannedWaterOccupied` for why that inversion is necessary and what
@@ -234,7 +241,8 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // sealed-up door cell has to go back to being wall BEFORE `resolveWallGids` and the
   // reachability sweep read the final structure layer.
   const interiorSpecs = attachBuildingInteriors(interactables, structureLayer, width, height, plan,
-    buildingDoorCells, mapId, roomIdx, difficulty, name, idCounter, interiorBudget);
+    buildingDoorCells, mapId, roomIdx, difficulty, name, idCounter, interiorBudget,
+    roomConfig.interiorWalls ?? CONFIG.interiorMaterials.byRegion[roomConfig.region], roomConfig.interiorLore);
   console.log(`  ${mapId}: ${buildingDoorCells.length} building doors — ${interiorSpecs.length} lead to interiors, `
     + `${buildingDoorCells.length - interiorSpecs.length} sealed`);
 
@@ -269,6 +277,8 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   const underlay = generateGroundUnderlay(underlayLayer, overlayLayer, baseLayer, width, height, globalX, globalY, plan, biome);
   console.log(`  ${mapId}: underlay — ${underlay.cells} cells (${underlay.filled} desert/forest fill), `
     + `${underlay.erased} erased in clean-up, ${underlay.hardEdge} single-side fallback`);
+  // And a plateau's pieces on forest floor take its ledge material, so its rim continues that ground.
+  skinPlateaus(objectLayer, decorLayer, underlayLayer, plateaus.sheets);
 
   // 8c. Sunken water (`CONFIG.sunkenWater`, `lib/sunken-water.mjs`): the bigger ponds drawn below the
   // ground, behind a bank — from the finished water and shore ground, before the water is occupied.
@@ -304,7 +314,7 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // the finished water and the unreachable sweep, which they are held to, and before the containers
   // and everything after them, which keep off them. See `lib/props.mjs`.
   const props = placeChunkProps({
-    mapId, roomIdx, room: roomConfig, width, height, interior, occupancy, interactables,
+    mapId, roomIdx, room: roomConfig, width, height, interior, occupancy, waterReserve, interactables,
     layers: { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
     structures: { compounds: compoundRects, buildings: buildingRects, pens, trails: [...trailPlans.map((t) => t.cells), ...(trail ? [[...trail.cells]] : [])], path: plan.path },
   });
@@ -317,6 +327,7 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
     layers: { baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
     structures: { pens, compounds: compoundRects, buildings: buildingRects, trails: [...trailPlans.map((t) => t.cells), ...(trail ? [[...trail.cells]] : [])] },
     siteScale: profile.containers,
+    siteTypes: roomConfig.containerTypes,
   });
   console.log(`  ${mapId}: ${Object.values(containers).reduce((a, b) => a + b, 0)} containers — `
     + Object.entries(containers).filter(([, k]) => k > 0).map(([site, k]) => `${k} ${site}`).join(', '));
@@ -328,11 +339,15 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
       const x = randInt(interior.minX, interior.maxX);
       const y = randInt(interior.minY, interior.maxY);
       if (isPlayable(x, y, width, height, structureLayer) && interior.mask[idx(x, y, width)] && !occupancy[idx(x, y, width)]) {
+        // A hash, not the rng: picking the art leaves every later roll of the chunk where it was.
+        const art = profile.structures.signs.art;
+        const frame = weightedKey(art, Object.keys(art), cellHash(x, y, roomIdx));
         interactables.push({
           id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
           type: 'wooden_sign',
           x, y,
           dialog: { pages: [`You are in ${name}. Difficulty: ${difficulty}.`] },
+          sprites: { intact: frame, damaged: frame, highlight: `${frame}-highlight` },
         });
         occupancy[idx(x, y, width)] = true;
         break;
@@ -398,6 +413,14 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // or a river wedges permanently, and its hitbox is the largest in the game.
   const boss = placeBoss(mapId, roomIdx, spawnX, spawnY, isValidSpawn);
 
+  // The authored bunker, if CONFIG.bunkers names one — placed like the boss, and before the keep-clear
+  // list is built so everything after keeps off its hatch and the tile a player climbs out onto.
+  const bunker = placeBunker(mapId, roomIdx, spawnX, spawnY, isValidSpawn, interactables, idCounter, difficulty, interiorSpecs.length);
+  if (bunker) {
+    interactables.push(bunker.entrance);
+    interiorSpecs.push(bunker.spec);
+  }
+
   // The biome's objects, LAST — every door, container, spawn and boss is fixed by now, so each one
   // only has to keep clear of what is already here, never of something placed after it. `r` is the
   // Chebyshev distance kept: 2 round the spawn, the boss and a door and its approach; 1 (not touching)
@@ -424,7 +447,7 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
     : null;
   if (groveTrees) {
     console.log(`  ${mapId}: groves — ${groveTrees.kept} kept, ${groveTrees.dropped} taken out (would cut something off), `
-      + `${groveTrees.stranded} cells behind them; ${Object.entries(groveTrees.placed).map(([kind, k]) => `${k} ${kind}`).join(', ') || 'no trees'}`);
+      + `${groveTrees.stranded} cells behind them, ${groveTrees.caps} caps; ${Object.entries(groveTrees.placed).map(([kind, k]) => `${k} ${kind}`).join(', ') || 'no trees'}`);
   }
   const insideChance = (role, wx, wy) => {
     const x = wx - globalX;
@@ -434,6 +457,13 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   const biomeObjects = placeBiomeObjects(biome, roomConfig, { baseLayer, underlayLayer, overlayLayer, decorLayer, objectLayer, structureLayer },
     occupancy, interior, keepClear, insideChance, waterReserve);
   console.log(`  ${mapId}: biome objects — ${Object.entries(biomeObjects.placed).map(([kind, n]) => `${n} ${kind}`).join(', ') || 'none'}`);
+  // Last of the objects: no pocket the passes above closed over the player is left standing under the trees.
+  const canopy = capCanopy(roomConfig, { baseLayer, underlayLayer, overlayLayer, objectLayer, structureLayer }, occupancy, interior, zones,
+    interactables.filter((it) => it.destination).map((it) => ({
+      x0: it.x * CELL_PX, y0: it.y * CELL_PX, x1: (it.x + (it.width ?? 1)) * CELL_PX, y1: (it.y + (it.height ?? 1)) * CELL_PX,
+    })));
+  for (const sheet of canopy.sheets) biomeObjects.sheets.add(sheet);
+  if (canopy.caps) console.log(`  ${mapId}: ${canopy.caps} cap(s) where a later pass closed the canopy over the player`);
 
   // Ambient effects (`CONFIG.worldEffects`), after everything they must keep off; they occupy
   // nothing, so nothing after them needs to know. Before the texture variants, so footing reads
@@ -448,11 +478,20 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
     console.log(`  ${mapId}: effects — ${Object.entries(byType).map(([type, n]) => `${n} ${type}`).join(', ')}`);
   }
 
+  // Wall materials, once every pass that reads the structure layer is done (`CONFIG.wallMaterials`).
+  const wallSheets = new Set();
+  const skinned = skinWalls(structureLayer, compoundRects, roomConfig.walls ?? profile.structures.walls, mapId, wallSheets);
+  console.log(`  ${mapId}: ${skinned} wall cells drawn in ${[...wallSheets].join(', ') || 'no material'}`);
+
   // Texture, LAST: every pass above reads a full tile as the plain CENTER gid, and none of them
   // needs to know variants exist. A salt per layer, so the grass under a dirt patch does not vary
   // in lockstep with it (only the top one shows, but the minimap averages all of them).
   if (regional?.water) console.log(`  ${mapId}: ${applyWaterSkin(overlayLayer, regional.water)} water tiles drawn as ${regional.water}`);
   const { salt } = CONFIG.groundVariants;
+  const dressed = dressPathSheets(overlayLayer, width, height, globalX, globalY, salt + 3);
+  if (Object.values(dressed).some(Boolean)) {
+    console.log(`  ${mapId}: path sheets — ${Object.entries(dressed).filter(([, n]) => n).map(([kind, n]) => `${n} ${kind}`).join(', ')}`);
+  }
   const varied = applyCenterVariants(baseLayer, width, height, globalX, globalY, salt)
     + applyCenterVariants(underlayLayer, width, height, globalX, globalY, salt + 1)
     + applyCenterVariants(overlayLayer, width, height, globalX, globalY, salt + 2);
@@ -487,10 +526,14 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
       Material.SWAMP_WATER,
       Material.CONCRETE_FLOOR,
       Material.METAL_GRATE,
+      // The path sheets this chunk drew.
+      ...Object.keys(PATH_SHEETS).filter((m) => overlayLayer.some((gid) => isMaterialGid(gid, m))),
       'rocks',
-      // Nine-slice structure sheets. `walls` draws a wall chunk's ring and the compounds; `building-and-door` draws the buildings. Both are object
+      // Nine-slice structure sheets. `walls` is the autotile a wall chunk's ring and the compounds are pieced from, and
+      // `walls-<material>` the sheets `skinWalls` redrew them in; `building-and-door` draws the buildings. All are object
       // sheets, so they carry their own per-tile collision and overhead flags.
       'walls',
+      ...wallSheets,
       'building-and-door',
       // The biome object sheets this chunk actually placed from — a chunk loads only what it lists.
       ...CONFIG.biome.objects.sheets.filter((sheet) => [biomeObjects, forestBorder, groveTrees, riverPlugs].some((placed) => placed?.sheets.has(sheet))),
@@ -527,9 +570,13 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
  * centre or one of its `CENTER_VARIANT_TILES`, by `groundVariants.weights`, and returns how many
  * cells got a variant. The roll is `cellHash` of the WORLD tile, so it is fixed by the place: a
  * rerun, or a change to some other chunk, picks the same tile here.
+ *
+ * A material in `groundVariants.headings` has DIRECTIONAL variants (dirt-road's ruts): a roll for
+ * either of them lays the one along the road's heading here (`roadHeading`), or the plain centre
+ * at a junction, where the road runs both ways.
  */
 function applyCenterVariants(layer, width, height, globalX, globalY, salt) {
-  const { materials, weights } = CONFIG.groundVariants;
+  const { materials, weights, headings } = CONFIG.groundVariants;
   if (weights.length !== CENTER_VARIANT_TILES.length + 1) {
     throw new Error(`groundVariants.weights needs ${CENTER_VARIANT_TILES.length + 1} entries (plain + each variant)`);
   }
@@ -544,6 +591,11 @@ function applyCenterVariants(layer, width, height, globalX, globalY, salt) {
       let roll = cellHash(globalX + x, globalY + y, salt) * total;
       let pick = 0;
       while (pick < weights.length - 1 && roll >= weights[pick]) roll -= weights[pick++];
+      const directional = headings[material];
+      if (directional && Object.values(directional).includes(pick)) {
+        const heading = roadHeading(layer, width, height, x, y, material);
+        pick = heading ? directional[heading] : 0;
+      }
       if (pick === 0) continue;
       layer[i] = gidFor(material, CENTER_VARIANT_TILES[pick - 1]);
       varied++;

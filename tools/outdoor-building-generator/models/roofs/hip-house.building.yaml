@@ -1,0 +1,11 @@
+# Roofs family: a hip roof, sloping on all four sides.
+name: roofs-hip-house
+description: Green clapboard house, 5x4, shingle hip roof.
+footprint: [5, 4]
+heights: [1, 2]
+entry: enter
+seed: 43
+materials: {wall: siding_green, roof: roof_shingle, trim: trim_concrete, door: door_wood}
+roof: {type: hip, pitch: 0.6, overhang: 2}
+door: {x: 20, w: 9, h: 13}
+windows: {spacing: 20}

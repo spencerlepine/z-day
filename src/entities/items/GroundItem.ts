@@ -32,6 +32,8 @@ export class GroundItem {
   sprite: Sprite;
   /** The traced outline drawn behind `sprite`, moved and faded with it. */
   outline: Sprite;
+  /** The rarity burst behind the outline, centred on the art — null below rare. */
+  rays: Sprite | null;
   /**
    * Seconds left before this drop despawns. `Infinity` for a progression collectible, which is
    * how "never despawns" is expressed — no branch below has to know about the item class, and the
@@ -40,7 +42,7 @@ export class GroundItem {
   lifetime: number;
   elapsed = 0;
 
-  constructor(id: string, itemId: string, quantity: number, x: number, y: number, sprite: Sprite, outline: Sprite, lifetime = GROUND_ITEM_LIFETIME) {
+  constructor(id: string, itemId: string, quantity: number, x: number, y: number, sprite: Sprite, outline: Sprite, lifetime = GROUND_ITEM_LIFETIME, rays: Sprite | null = null) {
     this.id = id;
     this.itemId = itemId;
     this.quantity = quantity;
@@ -49,6 +51,7 @@ export class GroundItem {
     this.baseY = y;
     this.sprite = sprite;
     this.outline = outline;
+    this.rays = rays;
     this.lifetime = lifetime;
     sprite.x = x;
     sprite.y = y;
@@ -69,9 +72,11 @@ export class GroundItem {
     const bobOffset = Math.sin(this.elapsed * BOB_SPEED) * BOB_AMPLITUDE;
     this.sprite.y = this.baseY + bobOffset;
     this.outline.y = this.sprite.y;
+    if (this.rays) this.rays.y = this.sprite.y + this.sprite.height / 2;
     if (this.lifetime <= FADE_OUT_DURATION) {
       this.sprite.alpha = Math.max(0, this.lifetime / FADE_OUT_DURATION);
       this.outline.alpha = this.sprite.alpha;
+      if (this.rays) this.rays.alpha = this.sprite.alpha;
     }
     return this.lifetime <= 0;
   }
@@ -80,5 +85,6 @@ export class GroundItem {
   setVisible(visible: boolean): void {
     this.sprite.visible = visible;
     this.outline.visible = visible;
+    if (this.rays) this.rays.visible = visible;
   }
 }

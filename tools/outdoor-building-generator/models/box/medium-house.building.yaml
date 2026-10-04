@@ -1,0 +1,14 @@
+# Size 4 of the box family: a medium house, one or two storeys.
+name: box-medium-house
+description: Medium clapboard house, 5x4 footprint, flat gravel roof.
+footprint: [5, 4]
+heights: [1, 2]
+entry: enter
+seed: 14
+materials: {wall: siding_cream, roof: roof_gravel, trim: trim_concrete, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 30, w: 9, h: 13}
+parts:
+  - {box: [8, "D-14", "deck", 18, "D-6", "deck+4"], mat: metal_ribbed, tag: ac-unit}
+  - {box: ["W-12", "D-10", "deck", "W-8", "D-6", "deck+6"], mat: brick, tag: chimney}
+windows: {spacing: 20}

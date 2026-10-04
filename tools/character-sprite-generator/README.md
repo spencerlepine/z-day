@@ -44,7 +44,7 @@ zombie and output the sheets"*. Do every step; look at every image you produce.
 1. **Read this whole README**, the [art style](#art-style) section in particular, and
    `palettes/apocalypse.yaml` (the shared colours).
 2. **Pick a starting file.** Four legs → copy `models/malinois.model`. Two legs → copy
-   `models/player.model` and turn the outline back on (delete its `render` block). Save it as
+   `models/player.model` and delete its `render` block (it turns inner lines off). Save it as
    `models/<name>.model` (lowercase, no spaces) and set `name: <name>`.
 3. **Build the rest pose.** Edit bones and parts until the silhouette is right, then run
    ```bash
@@ -125,8 +125,11 @@ interact 4 play at the game's fixed 0.1 s/frame, and the roll's 7 frames are pin
 `PLAYER_ROLL_DURATION`. The model's header lists which constant goes with which sheet.
 
 It is **32×32**, because the roll's dive frame is wider than the character is tall, but the
-figure is a 16 px chibi (8 px head), and it is the one character drawn with **no outline**
-(`render.outline: false`) - the freed border pixels went into the figure. And it is the one
+figure is a 16 px chibi (8 px head). It has the house outline but **no inner lines**
+(`render.inner_lines: none`): on a round 8 px head, selout turns the chin's shadow into a black
+bar. It once dropped the outline too, and blended into the ground beside the outlined world, so
+it was put back around the figure at the same scale (`.dev/assets/sprites/player-sprite-study/`
+compares five variants in game). And it is the one
 character with **eight directions** (`output.eight_directions`, below); everything else is
 four-way, and the game never asks a four-way sheet for a diagonal.
 
@@ -173,7 +176,7 @@ How the renderer enforces it (all characters share these, so don't change them p
 - Shading: each material has a 3-colour ramp (shadow, base, highlight), picked by N·L thresholds.
   No blending between them.
 - 1 px outline in the warm near-black `outline` colour around the silhouette (`render.outline`;
-  only the player turns it off), plus darker "selout"
+  `false` drops it), plus darker "selout"
   lines where a nearer part overlaps a farther one (a leg in front of the body).
 - Parts marked `far_shade` (limbs) drop one shade when they're on the far side of the body,
   the classic sprite depth cue.
@@ -400,7 +403,7 @@ render:
 ```
 
 `outline: false` is for a character whose art needs every pixel more than it needs the house
-outline (the player). The outline is drawn *outside* the filled shape, so a frame that has one
+outline (no character uses it now: the player tried it and blended into the ground). The outline is drawn *outside* the filled shape, so a frame that has one
 must keep its art a pixel in from each edge; with it off, the frame-edge check lets the art use
 the border too, and the freed pixels go to the art (pinned `scale` up). Pair it with
 `inner_lines: none`: selout darkens a shadow pixel to the outline colour, and with no border

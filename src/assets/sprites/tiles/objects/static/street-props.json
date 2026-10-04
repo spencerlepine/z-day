@@ -2264,6 +2264,86 @@
           }
         }
       }
+    },
+    "ac-condenser-rusty-variation-1": {
+      "description": "A faded off-white '90s residential AC condenser unit, rust-streaked, fan grille on top.",
+      "position": {
+        "x": 4,
+        "y": 4
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 3,
+          "y": 10,
+          "width": 10,
+          "height": 4
+        }
+      ],
+      "tiles": {
+        "street-props-4-4": {
+          "name": "ac-condenser-rusty-variation-1-0-0",
+          "gid": 7469,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 64,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 10,
+            "width": 10,
+            "height": 4
+          }
+        }
+      }
+    },
+    "ac-condenser-rusty-variation-2": {
+      "description": "A heavily rusted, grimy olive AC condenser unit with a coil-guard panel missing.",
+      "position": {
+        "x": 5,
+        "y": 4
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 3,
+          "y": 10,
+          "width": 10,
+          "height": 4
+        }
+      ],
+      "tiles": {
+        "street-props-5-4": {
+          "name": "ac-condenser-rusty-variation-2-0-0",
+          "gid": 7470,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 80,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 10,
+            "width": 10,
+            "height": 4
+          }
+        }
+      }
     }
   }
 }

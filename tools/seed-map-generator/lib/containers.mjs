@@ -1,7 +1,7 @@
 // Containers: crates, barrels and boxes, placed against the walls of the structures a map has.
 
 import { isWaterGid } from './tiles.mjs';
-import { ContainerSite } from './vocabulary.mjs';
+import { ContainerSite, ContainerType } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { createRng, rngSeed } from './rng.mjs';
 import { CARDINAL_OFFSETS, idx, inBounds } from './grid.mjs';
@@ -43,6 +43,43 @@ const BLOCKING_OBJECT_GIDS = new Set([...OBJECT_CATALOGUE, ...PROP_CATALOGUE].fl
 /** Every cell of a man-made prop, crown included: no container stands under one, or on a walk-through one (`lib/props.mjs`). */
 const PROP_GIDS = new Set(PROP_CATALOGUE.flatMap((o) => o.cells.map((c) => c.gid)));
 const OPEN_NORMAL = { dx: 0, dy: 0 };
+
+/**
+ * The container types drawn in four facings, by their frame prefix in the `loot-containers` atlas
+ * (`<prefix>-<closed|open>-<facing>`) and how many `variations` they come in (`<prefix>-variation-<n>-…`).
+ * The def draws variation 1 facing south; a container against a wall faces away from it, and one
+ * whose `normal` points elsewhere or whose variation (a hash of its tile, so no roll moves) isn't the
+ * first gets a `sprites` override. Barrels are round, drawn only facing south, so they are absent;
+ * an open-ground container (no normal) faces south.
+ */
+const FACED_FRAMES = {
+  [ContainerType.WOODEN_CRATE]: { prefix: 'wooden-crate', variations: 1 },
+  [ContainerType.METAL_CRATE]: { prefix: 'metal-crate', variations: 1 },
+  [ContainerType.METAL_BOX]: { prefix: 'metal-box', variations: 1 },
+  [ContainerType.AMMO_CRATE_STACK]: { prefix: 'ammo-crate-stack', variations: 3 },
+  [ContainerType.SUPPLY_CRATE_STACK]: { prefix: 'supply-crate-stack', variations: 3 },
+  [ContainerType.TOOLBOX]: { prefix: 'toolbox', variations: 1 },
+  [ContainerType.CARDBOARD_BOX_PILE]: { prefix: 'cardboard-box-pile', variations: 1 },
+};
+
+/** The facing a `normal` points: south for none, and for a wall to the north. */
+function facingOf({ dx, dy }) {
+  if (dx === 1) return 'east';
+  if (dx === -1) return 'west';
+  if (dy === -1) return 'north';
+  return 'south';
+}
+
+/** The per-instance frames of a container at (x, y) facing along `normal`, or undefined when the def's do. */
+function facedSprites(mapId, type, x, y, normal) {
+  const art = FACED_FRAMES[type];
+  if (!art) return undefined;
+  const facing = facingOf(normal);
+  const variation = 1 + (hashString(`${mapId}:${x},${y}`) % art.variations);
+  if (facing === 'south' && variation === 1) return undefined;
+  const name = art.variations > 1 ? `${art.prefix}-variation-${variation}` : art.prefix;
+  return { intact: `${name}-closed-${facing}`, damaged: `${name}-open-${facing}` };
+}
 
 const rollInt = (roll, { min, max }) => min + Math.floor(roll() * (max - min + 1));
 
@@ -139,7 +176,7 @@ function againstWall(cells, width, isWall) {
  * fills each structure's candidates with groups. `walk` is updated as it places, so every later
  * container is held to the earlier ones.
  */
-function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, interactables, occupancy, siteScale = {} }) {
+function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, interactables, occupancy, siteScale = {}, siteTypes = {} }) {
   const containerAt = new Uint8Array(width * height);
   const counts = Object.fromEntries(Object.values(ContainerSite).map((site) => [site, 0]));
   let serial = 1;
@@ -188,12 +225,13 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
     return isSimplePoint(x, y);
   };
 
-  const place = (x, y, site, type) => {
+  const place = ({ x, y, normal }, site, type) => {
     const i = idx(x, y, width);
     walk[i] = 0;
     containerAt[i] = 1;
     if (occupancy) occupancy[i] = true;
-    interactables.push({ id: `${mapId}_container_${String(serial++).padStart(3, '0')}`, type, x, y });
+    const sprites = facedSprites(mapId, type, x, y, normal);
+    interactables.push({ id: `${mapId}_container_${String(serial++).padStart(3, '0')}`, type, x, y, ...(sprites && { sprites }) });
     counts[site]++;
   };
 
@@ -204,6 +242,7 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
    */
   const fill = (site, candidates) => {
     const cfg = CONFIG.containers.sites[site];
+    const types = siteTypes[site] ? { ...cfg.types, ...siteTypes[site] } : cfg.types;
     if (candidates.length === 0 || roll() >= cfg.chance * (siteScale[site] ?? 1)) return;
     const key = (x, y, normal) => `${x},${y},${normal.dx},${normal.dy}`;
     const offered = new Set(candidates.map((c) => key(c.x, c.y, c.normal)));
@@ -220,7 +259,7 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
         const anchor = order[next];
         if (!fits(anchor, cfg.lane, [])) continue;
         const group = [idx(anchor.x, anchor.y, width)];
-        place(anchor.x, anchor.y, site, rollType(roll, cfg.types));
+        place(anchor, site, rollType(roll, types));
         // Along the wall; an open-ground run goes east.
         const along = anchor.normal.dx !== 0 ? { dx: 0, dy: 1 } : { dx: 1, dy: 0 };
         for (let k = 1; k < size; k++) {
@@ -228,7 +267,7 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
           if (!offered.has(key(cell.x, cell.y, cell.normal))) break;
           if (!fits(cell, cfg.lane, group)) break;
           group.push(idx(cell.x, cell.y, width));
-          place(cell.x, cell.y, site, rollType(roll, cfg.types));
+          place(cell, site, rollType(roll, types));
         }
         next++;
         break;
@@ -255,9 +294,10 @@ function createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, inte
  * in one may still hold a building's container: nothing else can have claimed it but water and the
  * unreachable sweep, and both are tested here directly.
  *
- * `siteScale` is the area type's `containers`: a factor per `ContainerSite` on its `chance`.
+ * `siteScale` is the area type's `containers`: a factor per `ContainerSite` on its `chance`; `siteTypes`
+ * the room's `containerTypes`: per `ContainerSite`, type weights added to (or overriding) the site's.
  */
-export function placeChunkContainers({ mapId, roomIdx, width, height, interior, layers, occupancy, interactables, structures, siteScale }) {
+export function placeChunkContainers({ mapId, roomIdx, width, height, interior, layers, occupancy, interactables, structures, siteScale, siteTypes }) {
   const { baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer } = layers;
   const { pens, compounds, buildings, trails } = structures;
   const n = width * height;
@@ -300,7 +340,7 @@ export function placeChunkContainers({ mapId, roomIdx, width, height, interior, 
   for (const p of pens) markAround(keepOut, width, height, p.gap.x, p.gap.y, 1);
 
   const roll = createRng(rngSeed ^ Math.imul(roomIdx + 1, 0x85EBCA77) ^ CONFIG.containers.seedSalt);
-  const { fill, counts } = createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, interactables, occupancy, siteScale });
+  const { fill, counts } = createPlacer({ mapId, width, height, walk, canHold, keepOut, roll, interactables, occupancy, siteScale, siteTypes });
 
   for (const p of pens) {
     const inner = [];

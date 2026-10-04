@@ -38,6 +38,8 @@ import {
   riverCourse, WorldEffect,
 } from './generate-maps.mjs';
 import { sunkenKeyedCells, waterKey } from './lib/sunken-water.mjs';
+import { gamePlayerBox } from './lib/config.mjs';
+import { PATH_SHEETS, pathPieceGid } from './lib/tiles.mjs';
 
 const ASSETS_DIR = join(import.meta.dirname, '..', '..', 'src', 'assets');
 const MAPS_DIR = join(ASSETS_DIR, 'maps');
@@ -46,12 +48,17 @@ const OBJECTS_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'objects');
 
 const MATERIAL_FIRSTGID = {
   grass: 1001, dirt: 1021, gravel: 1041, water: 1061, sidewalk: 1121, 'dirt-road': 1141, 'dead-grass': 1161, bog: 1181,
-  'swamp-water': 1201, 'concrete-floor': 1221, 'metal-grate': 1241,
+  'swamp-water': 1201, 'concrete-floor': 1221, 'metal-grate': 1241, rock: 1261, snow: 1281, ash: 1301,
+  'dirt-path': 2001, 'gravel-path': 2101, 'paved-road': 2201, 'rail-road': 2301,
 };
 /** Sheets that draw water in another look (`WATER_SKINS` in lib/tiles.mjs): checked as water. */
 const WATER_SKINS = new Set(['swamp-water']);
 /** Gids reserved per ground sheet: 15 edge-sheet tiles, then the centre variants (row 3). */
 const TILES_PER_SHEET = 20;
+/** A path sheet (tools/path-tile-generator) has as many as its tilesets.json `pieces`. */
+const tilesOf = (material) => PATH_SHEETS[material]?.names.length ?? TILES_PER_SHEET;
+/** Path-sheet centres dressed with a marking (`dressPathSheets`) — still the full tile underfoot. */
+const MARKED_CENTRES = new Set(['LANE_DASH_NS', 'LANE_DASH_EW'].map((name) => pathPieceGid('paved-road', name)));
 const GRASS_CENTER_GID = 1007;
 /** Local index of the first centre variant, and how many there are — `CENTER_VARIANT_TILES` in the generator. */
 const FIRST_VARIANT_TILE = 15;
@@ -59,7 +66,8 @@ const VARIANT_COUNT = 4;
 const CENTER_TILE = GRASS_CENTER_GID - MATERIAL_FIRSTGID.grass;
 /** Whether `gid` is the full centre tile of the sheet at `firstgid`, plain or any of its variants. */
 const isFullTile = (gid, firstgid) => gid === firstgid + CENTER_TILE
-  || (gid >= firstgid + FIRST_VARIANT_TILE && gid < firstgid + FIRST_VARIANT_TILE + VARIANT_COUNT);
+  || (gid >= firstgid + FIRST_VARIANT_TILE && gid < firstgid + FIRST_VARIANT_TILE + VARIANT_COUNT)
+  || (MARKED_CENTRES.has(gid) && firstgid === MATERIAL_FIRSTGID['paved-road']);
 const SAND_FIRSTGID = 1081;
 const FOREST_FLOOR_FIRSTGID = 1101;
 const isSandGid = (gid) => gid >= SAND_FIRSTGID && gid < SAND_FIRSTGID + TILES_PER_SHEET;
@@ -74,7 +82,7 @@ const OVERWORLD_PATTERN = /^\d{3}_overworld\.json$/;
 
 function materialOf(gid) {
   for (const [material, first] of Object.entries(MATERIAL_FIRSTGID)) {
-    if (gid >= first && gid < first + TILES_PER_SHEET) return WATER_SKINS.has(material) ? 'water' : material;
+    if (gid >= first && gid < first + tilesOf(material)) return WATER_SKINS.has(material) ? 'water' : material;
   }
   return null;
 }
@@ -318,7 +326,7 @@ console.log('All interactables are reachable from their spawn point.');
 //
 // Every check above works on whole tiles, so none of them can see this. Collision is
 // SUB-TILE: a fence rail blocks 8px of its cell, a wall's side run 5px, a walk-behind
-// top run only the 6px at its base. The player hitbox is 12px wide, so a one-course
+// top run only the 6px at its base. The player hitbox is 14px wide, so a one-course
 // perimeter can be watertight tile-by-tile and still have a 10px slot at a corner where
 // two pieces block different strips — and the tile-level reachability fill, which treats
 // every structure cell as fully solid, reports it as sealed.
@@ -337,8 +345,13 @@ console.log('All interactables are reachable from their spawn point.');
 // door's `arrival` must be in the region the fill reached, clear for the player, and off every trigger.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const PLAYER_W = 12;
-const PLAYER_H = 14;
+// The game's own collider (`PLAYER_STATS` in PlayerConfig.ts, 14×10), never a restated one: the band was
+// once sealed and checked against 12×14 while the player was 14×10 — 4 px shorter, so it slipped
+// sideways under every crown gap that 12×14 box couldn't, and walked out of 9 maps that all passed here.
+const { w: PLAYER_W, h: PLAYER_H } = gamePlayerBox();
+if (CONFIG.border.forest.player.w !== PLAYER_W || CONFIG.border.forest.player.h !== PLAYER_H) {
+  throw new Error(`border.forest.player is ${CONFIG.border.forest.player.w}x${CONFIG.border.forest.player.h}, the game's player ${PLAYER_W}x${PLAYER_H}`);
+}
 
 /**
  * Transitions that are walked INTO rather than opened, and so draw no door: `doorway` (a threshold
@@ -376,19 +389,25 @@ for (const entry of readdirSync(OBJECTS_DIR, { recursive: true })) {
  *
  * This mapping is `sprites[INTACT]` in InteractableRegistry.ts. It is restated because that
  * is TypeScript and this is a plain script — but it is only NAMES, and the geometry that
- * actually gets tuned is read from the JSON above.
+ * actually gets tuned is read from the JSON above. An instance's own `sprites.intact` wins.
  */
 const INTERACTABLE_FRAMES = {
-  metal_box: 'grayscale-box-closed',
-  wooden_crate: 'grayscale-box-closed',
-  metal_crate: 'grayscale-box-closed',
-  wooden_barrel: 'grayscale-barrel-closed',
-  metal_barrel: 'grayscale-barrel-closed',
-  wooden_sign: 'grayscale-sign',
+  metal_box: 'metal-box-closed-south',
+  wooden_crate: 'wooden-crate-closed-south',
+  metal_crate: 'metal-crate-closed-south',
+  wooden_barrel: 'wooden-barrel-closed-south',
+  metal_barrel: 'metal-barrel-closed-south',
+  ammo_crate_stack: 'ammo-crate-stack-variation-1-closed-south',
+  supply_crate_stack: 'supply-crate-stack-variation-1-closed-south',
+  toolbox: 'toolbox-closed-south',
+  bunker_hatch: 'bunker-hatch-closed',
+  bunker_ladder: 'bunker-ladder-up',
+  cardboard_box_pile: 'cardboard-box-pile-closed-south',
+  wooden_sign: 'sign-wooden',
   ...Object.fromEntries(
     ['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br'].map((v) => [
       `metal_fence_${v}`,
-      `grayscale-fence-${v}`,
+      `chain-link-fence-${v}`,
     ])
   ),
 };
@@ -465,7 +484,7 @@ function checkContainment(file, map, rules) {
     const tx = it.x * TS;
     const ty = it.y * TS;
     // A frame may declare several boxes — the L-shaped fence corners do.
-    const shaped = FRAME_COLLIDERS.get(INTERACTABLE_FRAMES[it.type]);
+    const shaped = FRAME_COLLIDERS.get(it.sprites?.intact ?? INTERACTABLE_FRAMES[it.type]);
     if (shaped) for (const box of shaped) mark(tx + box.x, ty + box.y, box.width, box.height);
     else mark(tx, ty, TS, TS);
   }
@@ -811,6 +830,43 @@ if (seeOut > 0) {
 console.log(`No reachable tile sees past the ground (a ${2 * VIEW_HALF.x + 1}x${2 * VIEW_HALF.y + 1}-tile view round each).`);
 
 // ─────────────────────────────────────────────────────────────────────────────
+// The canopy — can the player walk in under the trees?
+//
+// A tree blocks only its foot; its crown is walked under. A forest's lattice rows leave a corridor under
+// their crowns, a 10 px-tall box slips along it, and the tile checks above close every object cell, so none
+// of them sees a player wandering through a "solid" border or grove out of sight. From every tile the
+// containment flood reaches, at least one cell within `border.forest.cap.canopy` tiles must hold no object.
+// ─────────────────────────────────────────────────────────────────────────────
+{
+  const K = CONFIG.border.forest.cap.canopy;
+  let buriedMaps = 0;
+  for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f))) {
+    const map = JSON.parse(readFileSync(join(MAPS_DIR, file), 'utf-8'));
+    const { width: W, height: H } = map;
+    const objects = map.layers.find((l) => l.name === 'objects').data;
+    const buried = [...(reachedTiles.get(file) ?? [])].filter((i) => {
+      const x = i % W;
+      const y = (i - x) / W;
+      for (let dy = -K; dy <= K; dy++) {
+        for (let dx = -K; dx <= K; dx++) {
+          if (x + dx < 0 || y + dy < 0 || x + dx >= W || y + dy >= H || !objects[(y + dy) * W + x + dx]) return false;
+        }
+      }
+      return true;
+    });
+    if (buried.length > 0) {
+      buriedMaps++;
+      console.log(`${file}: the player walks ${K}+ tiles in under the trees at ${buried.length} tile(s), e.g. (${buried[0] % W}, ${Math.floor(buried[0] / W)})`);
+    }
+  }
+  if (buriedMaps > 0) {
+    console.log(`\n${buriedMaps} map(s) the player can walk into the trees on.`);
+    process.exit(1);
+  }
+  console.log(`No reachable tile is ${K}+ tiles under the trees.`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Door orientation — is there walkable floor DIRECTLY BELOW every door?
 //
 // The door sprite is drawn face-on from the south, so the player stands on the cell BELOW a
@@ -937,7 +993,7 @@ console.log(`All ${knownMapIds.size} maps' door links resolve, both ways.`);
 //
 // Every transition A → B, on every map (chunks, rooms, rooms behind rooms): the player lands in B on
 // the `arrival` of B's door back to A (or B's spawn, when it declares none — exactly as `arrivalTile`
-// in src/entities/world/MapTransition.ts resolves it). From there a pixel flood with the real 12×14
+// in src/entities/world/MapTransition.ts resolves it). From there a pixel flood with the real 14×10
 // box must reach a door back to A, without passing a locked door. A door is locked when it needs a key
 // (`requiresKey` on the instance, or a keyed type) that is not provably somewhere in the world — and the
 // generator places no keys, so every keyed door counts as shut. Every other door and threshold is a
@@ -984,7 +1040,7 @@ function doorsReachableFrom(map, rules, tx, ty, solid = () => true) {
       continue;
     }
     if (!solid(it)) continue;
-    const shaped = FRAME_COLLIDERS.get(INTERACTABLE_FRAMES[it.type]);
+    const shaped = FRAME_COLLIDERS.get(it.sprites?.intact ?? INTERACTABLE_FRAMES[it.type]);
     if (shaped) for (const box of shaped) mark(it.x * TS + box.x, it.y * TS + box.y, box.width, box.height);
     else mark(it.x * TS, it.y * TS, TS, TS);
   }
@@ -1205,10 +1261,12 @@ console.log('No two chunks overlap on the world map.');
 //  - every footprint cell (the ones its collider covers) has a footing the object's kind allows —
 //    full grass or forest floor (no overlay at all), or the dirt sheet's full CENTER tile;
 //  - no cell, crown included, is over water — except floating flora (`ObjectRole.FLOATING`: lily
-//    pads), every cell of which is over water with water on all eight sides;
+//    pads), every cell of which is over water with water on all eight sides, and afloat props;
 //  - shore flora (`ObjectRole.SHORE`: cattails, reeds) has a footprint cell with water among its eight neighbours.
 // Man-made props (`CONFIG.props`, `lib/props.mjs`) are checked the same way: whole, on `objects`, off
-// water, every footprint cell on one of its family's footings (`Footing.PAVED` for a yard's floor).
+// water, every footprint cell on one of its family's footings (`Footing.PAVED` for a yard's floor) —
+// so an afloat family's (`footings: [Footing.WATER]`, a half-sunk boat) every cell is on water, and
+// one has dry land beside it.
 // ─────────────────────────────────────────────────────────────────────────────
 /** The `water-ledges` sheet: every gid, and per shore ground its key → gid (see "Sunken water" below). */
 const BANKS = (() => {
@@ -1225,30 +1283,35 @@ const BANKS = (() => {
   const byKey = Object.fromEntries(Object.entries(keys.shores).map(([shore, tiles]) => [shore, new Map(tiles.flatMap((t) => t.keys.map((k) => [k, t.gid])))]));
   return { name: sheet.name, gids, solidOf, keys, byKey, empty: new Set(keys.emptyKeys) };
 })();
-/** The `ledges` sheet: every gid, and the stair pieces' facing by gid (see "Plateaus" below). */
+/** The `ledges` sheets (`ledges` and any material's own): every gid, its sheet, and the stair pieces' facing by gid (see "Plateaus" below). */
 const LEDGES = (() => {
-  const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, 'static', 'ledges.json'), 'utf-8'));
+  const keys = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'ledge-tile-generator', 'ledges.keys.json'), 'utf-8'));
+  const sheets = new Set(['ledges', ...Object.values(keys.sheets ?? {})]);
   const gids = new Set();
+  const sheetOf = new Map();
   const stairFacing = new Map();
   const cliffGids = new Set();
   const solidOf = new Map();
-  for (const [name, object] of Object.entries(sheet.objects)) {
-    for (const tile of Object.values(object.tiles)) {
-      gids.add(tile.gid);
-      solidOf.set(tile.gid, tile.solid);
-      if (name.endsWith('-cliffs')) cliffGids.add(tile.gid);
-      const m = tile.name.match(/^(?:dirt-|log-)?stair-([a-z])-/);
-      if (m) stairFacing.set(tile.gid, m[1]);
+  for (const sheet of [...sheets].map((s) => JSON.parse(readFileSync(join(OBJECTS_DIR, 'static', `${s}.json`), 'utf-8')))) {
+    for (const [name, object] of Object.entries(sheet.objects)) {
+      for (const tile of Object.values(object.tiles)) {
+        gids.add(tile.gid);
+        sheetOf.set(tile.gid, sheet.name);
+        solidOf.set(tile.gid, tile.solid);
+        if (name.endsWith('-cliffs')) cliffGids.add(tile.gid);
+        const m = tile.name.match(/^(?:dirt-|log-)?stair-([a-z])-/);
+        if (m) stairFacing.set(tile.gid, m[1]);
+      }
     }
   }
-  return { gids, stairFacing, cliffGids, solidOf };
+  return { gids, sheetOf, stairFacing, cliffGids, solidOf };
 })();
 const objectCellOf = new Map();
 for (const object of [...OBJECT_CATALOGUE, ...PROP_CATALOGUE]) {
   for (const cell of object.cells) objectCellOf.set(cell.gid, { object, cell });
 }
 /** `PAVED_MATERIALS` in lib/tiles.mjs: the hard floors whose full tile is `Footing.PAVED`. */
-const PAVED_FIRSTGIDS = ['gravel', 'sidewalk', 'dirt-road', 'concrete-floor', 'metal-grate'].map((m) => MATERIAL_FIRSTGID[m]);
+const PAVED_FIRSTGIDS = ['gravel', 'sidewalk', 'dirt-road', 'concrete-floor', 'metal-grate', 'gravel-path', 'paved-road'].map((m) => MATERIAL_FIRSTGID[m]);
 const footingOf = (overlayGid, underlayGid) => {
   if (materialOf(overlayGid) === 'water') return Footing.WATER;
   if (overlayGid !== 0) {
@@ -1305,7 +1368,7 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
           if ((materialOf(overlay[i]) === 'water') !== object.onWater) {
             report(footX + c.dx, footY + c.dy, object.onWater ? `${object.name} floats off the water` : `${object.name} has a cell over water`);
           }
-          if (object.onWater && !besideWater(footX + c.dx, footY + c.dy, true)) {
+          if (object.role === ObjectRole.FLOATING && !besideWater(footX + c.dx, footY + c.dy, true)) {
             report(footX + c.dx, footY + c.dy, `${object.name} floats beside the shore, not in open water`);
           }
           const footing = footingOf(overlay[i], underlay[i]);
@@ -1315,6 +1378,14 @@ for (const file of readdirSync(MAPS_DIR).filter((f) => OVERWORLD_PATTERN.test(f)
         }
         if (object.role === ObjectRole.SHORE && !object.cells.some((c) => c.foot && besideWater(footX + c.dx, footY + c.dy))) {
           report(footX, footY, `${object.name} is a shore kind with no water beside its footprint`);
+        }
+        // An afloat prop (its families' footing is water) lies at the bank: some cell beside dry land.
+        const besideLand = (x0, y0) => [[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => {
+          const j = at(x0 + dx, y0 + dy);
+          return j >= 0 && materialOf(overlay[j]) !== 'water';
+        });
+        if (object.onWater && object.role !== ObjectRole.FLOATING && !object.cells.some((c) => besideLand(footX + c.dx, footY + c.dy))) {
+          report(footX, footY, `${object.name} is afloat with no dry land beside it`);
         }
       }
     }
@@ -1626,8 +1697,11 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
 //    with it open (the containment flood) it reaches both — so the ford is the one crossing.
 // ─────────────────────────────────────────────────────────────────────────────
 {
-  const WALL_FIRSTGID = 4181;
-  const WALL_COUNT = 16;
+  // Every wall sheet's gid range: the grayscale `walls` and each `walls-<material>` it is redrawn in.
+  const WALL_RANGES = readdirSync(join(OBJECTS_DIR, 'static')).filter((f) => /^outdoor-walls(-.+)?\.json$/.test(f)).map((f) => {
+    const sheet = JSON.parse(readFileSync(join(OBJECTS_DIR, 'static', f), 'utf-8'));
+    return [sheet.firstgid, sheet.firstgid + sheet.size.x * sheet.size.y];
+  });
   const { placedRooms, connections } = planWorld();
   let areaProblems = 0;
   const summary = [];
@@ -1654,7 +1728,7 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
     }
     for (const it of map.interactables ?? []) {
       if (THRESHOLD_TYPES.has(it.type)) continue;
-      const shaped = FRAME_COLLIDERS.get(INTERACTABLE_FRAMES[it.type]);
+      const shaped = FRAME_COLLIDERS.get(it.sprites?.intact ?? INTERACTABLE_FRAMES[it.type]);
       if (shaped) for (const box of shaped) mark(it.x * TS + box.x, it.y * TS + box.y, box.width, box.height);
       else mark(it.x * TS, it.y * TS, TS, TS);
     }
@@ -1727,7 +1801,7 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
       }
       return found;
     };
-    const isWall = (i) => structures[i] >= WALL_FIRSTGID && structures[i] < WALL_FIRSTGID + WALL_COUNT;
+    const isWall = (i) => WALL_RANGES.some(([first, end]) => structures[i] >= first && structures[i] < end);
     // A compound's entrances cut its wall into pieces: two pieces are one compound when a straight run
     // of one carries on, across a gap no longer than an entrance (`wallCompounds.gapLength.max`), into a
     // straight run of the other — or when their bounding boxes overlap.
@@ -1878,7 +1952,7 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
     }
     for (const it of map.interactables ?? []) {
       if (THRESHOLD_TYPES.has(it.type) || it.type === 'area_exit') continue;
-      const shaped = FRAME_COLLIDERS.get(INTERACTABLE_FRAMES[it.type]);
+      const shaped = FRAME_COLLIDERS.get(it.sprites?.intact ?? INTERACTABLE_FRAMES[it.type]);
       if (shaped) for (const box of shaped) mark(it.x * TS + box.x, it.y * TS + box.y, box.width, box.height);
       else mark(it.x * TS, it.y * TS, TS, TS);
     }
@@ -1967,7 +2041,9 @@ console.log(`No water crosses a chunk's border, and all ${biome.rivers.length} r
     }
     if (!ledge.size && !stairOf.size) continue;
     const cliffTiles = [...ledge].filter((i) => LEDGES.cliffGids.has(objects[i])).length;
-    if (!(map.tilesets ?? []).includes('ledges')) report(file, 'places ledges but does not list the ledges tileset');
+    for (const sheet of new Set([...[...ledge].map((i) => objects[i]), ...[...stairOf.keys()].map((i) => decor[i])].map((g) => LEDGES.sheetOf.get(g)))) {
+      if (!(map.tilesets ?? []).includes(sheet)) report(file, `places ledges but does not list the ${sheet} tileset`);
+    }
     // Stairs: south, east or west only. A stair is a COLUMN of stair tiles down its facing — one tile,
     // or for a south stair climbing a stacked cliff one per level — with the top behind its first tile
     // (its LANDING) and clear ground past its last (its APPROACH).

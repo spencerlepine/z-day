@@ -16,7 +16,6 @@
  */
 import { Action } from '../../components/Input';
 import { TAME_HINT_LABEL } from '../../entities/actors/DogTypes';
-import { EquipType, ITEM_REGISTRY } from '../../entities/items/ItemRegistry';
 import { DogSystem } from '../../systems/actors/DogSystem';
 import { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
 import { ItemSystem } from '../../systems/gameplay/ItemSystem';
@@ -36,17 +35,6 @@ const MOUNTED_HINTS: KeyHint[] = [
   { action: Action.ATTACK, label: 'Fire' },
   { action: Action.CONSUME, label: 'Dismount' },
 ];
-
-export function getLootPromptLabel(itemId: string): string {
-  const def = ITEM_REGISTRY[itemId];
-  if (!def) return itemId;
-
-  const metadata = def.metadata;
-  if (metadata?._equipType === EquipType.BACKPACK && metadata.inventorySize !== undefined) {
-    return `${def.name} [${metadata.inventorySize}]`;
-  }
-  return def.name;
-}
 
 export class InteractionPromptHUD {
   private itemSystem: ItemSystem;
@@ -79,7 +67,7 @@ export class InteractionPromptHUD {
     // Re-asserted every frame: the tooltip diffs on the composed text, so repeating an
     // unchanged prompt rebuilds nothing.
     this.activePrompt = this.resolveHint();
-    worldTooltipSystem.setPrompt(this.activePrompt);
+    worldTooltipSystem.setPrompt(this.activePrompt?.silent ? null : this.activePrompt);
   }
 
   /**
@@ -114,14 +102,10 @@ export class InteractionPromptHUD {
       return { action: Action.ATTACK, label: 'to cut', anchor: playerHeadAnchor };
     }
 
-    // Loot names itself: the tooltip replaced the separate floating label that used to do it.
+    // Loot draws no bubble: ItemSystem whitens the target's outline instead.
     const loot = this.itemSystem.getPickupTarget();
     if (loot) {
-      return {
-        action: Action.CONSUME,
-        label: getLootPromptLabel(loot.itemId),
-        anchor: () => loot.tooltipAnchor(),
-      };
+      return { action: Action.CONSUME, label: '', anchor: () => loot.tooltipAnchor(), silent: true };
     }
 
     // Untamed dog in reach (the getter returns null once the tamed-dog cap is reached, so
@@ -134,7 +118,7 @@ export class InteractionPromptHUD {
     // A mounted gun in reach (null while already mounted).
     const gun = this.mountedWeaponSystem?.getMountableInRange();
     if (gun) {
-      return { action: Action.CONSUME, label: `to mount ${gun.name}`, anchor: gun.anchor };
+      return { action: Action.CONSUME, label: '', anchor: gun.anchor };
     }
 
     // Interactable proximity hint — label comes directly from the def

@@ -1,0 +1,10 @@
+# The overlay test bench: a plain two-storey box the `overlays` mockups dress up one feature at a time.
+name: overlays-test-house
+description: Clapboard test house, 5x3, for the overlay sheets.
+footprint: [5, 3]
+heights: [2]
+entry: enter
+seed: 31
+materials: {wall: siding_grey, roof: roof_tar, trim: trim_concrete, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 34, w: 9, h: 13}

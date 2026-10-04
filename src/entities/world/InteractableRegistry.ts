@@ -46,6 +46,13 @@ export enum InteractableType {
   LAB_DOOR = 'lab_door',
   DOORWAY = 'doorway',
   /**
+   * A steel hatch lying flat in the ground, the way down into an authored bunker room
+   * (`CONFIG.bunkers` in tools/seed-map-generator). Opened by hand, then stepped onto.
+   */
+  BUNKER_HATCH = 'bunker_hatch',
+  /** The ladder back up out of a bunker room, at the end of its door slot. Walked into. */
+  BUNKER_LADDER = 'bunker_ladder',
+  /**
    * An invisible area transition: the rectangle a forest border's trail opening hands the player on
    * to the next chunk through. Its size is instance data (`MapInteractable.width` / `height`), so a
    * 4-tile opening is one trigger, not four.
@@ -56,6 +63,10 @@ export enum InteractableType {
   METAL_BARREL = 'metal_barrel',
   WOODEN_CRATE = 'wooden_crate',
   METAL_CRATE = 'metal_crate',
+  AMMO_CRATE_STACK = 'ammo_crate_stack',
+  SUPPLY_CRATE_STACK = 'supply_crate_stack',
+  TOOLBOX = 'toolbox',
+  CARDBOARD_BOX_PILE = 'cardboard_box_pile',
   FENCE_GATE = 'fence_gate',
   METAL_FENCE_TL = 'metal_fence_tl',
   METAL_FENCE_T = 'metal_fence_t',
@@ -180,13 +191,13 @@ export interface InteractableDef {
   sprites: {
     [MapObjectState.INTACT]: string;
     [MapObjectState.DAMAGED]: string;
-    /**
-     * White-outlined copy of the INTACT frame, drawn while the player is in reach so the
-     * object telegraphs that it can be interacted with. Baked by
-     * `tools/generate-highlights/generate-highlights.py`; omitted means no highlight.
-     */
-    highlight?: string;
   };
+  /**
+   * Outlined in white while the player is in reach, so the object telegraphs that it can be
+   * interacted with. The rim is traced from the drawn frame at runtime (see SpriteOutline),
+   * never painted into the art; omitted means no highlight.
+   */
+  highlight?: boolean;
   fallbackColor: { intact: number; damaged: number };
   tileHeight: number;
   interactSound: string;
@@ -231,8 +242,8 @@ export interface MapInteractable {
   /**
    * Per-instance replacements for the def's frames, for an instance whose surroundings need
    * different art from the same object. The generator writes one for a door in the bottom row of
-   * a two-storey building, where the standard door's roof-edge strip would draw mid-wall.
-   * Replace `highlight` along with `INTACT`, or the old frame comes back while in reach.
+   * a two-storey building, where the standard door's roof-edge strip would draw mid-wall, and one
+   * for a container facing away from the south (its frames are `<type>-<state>-<facing>`).
    */
   sprites?: Partial<InteractableDef['sprites']>;
 }
@@ -270,10 +281,10 @@ function keyedDoorDefs(): Record<KeyedDoorType, InteractableDef> {
     interactAction: InteractAction.CONSUME,
     hintLabel: 'to open',
     unableToInteractText: refusal,
+    highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'door-south-closed',
       [MapObjectState.DAMAGED]: 'door-south-open',
-      highlight: 'door-south-closed-highlight',
     },
     fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
     tileHeight: 1,
@@ -298,10 +309,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     requiresInventory: ItemId.CROWBAR,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to pry open',
+    highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'door-south-closed',
       [MapObjectState.DAMAGED]: 'door-south-open',
-      highlight: 'door-south-closed-highlight',
     },
     fallbackColor: { intact: 0x6b6b6b, damaged: 0x4a4a4a },
     tileHeight: 1,
@@ -318,10 +329,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.CONSUME,
     hintLabel: 'to open',
     unableToInteractText: 'I need a key',
+    highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'door-south-closed',
       [MapObjectState.DAMAGED]: 'door-south-open',
-      highlight: 'door-south-closed-highlight',
     },
     fallbackColor: { intact: 0x4a4a4a, damaged: 0x333333 },
     tileHeight: 1,
@@ -332,6 +343,57 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
   // only in the key they demand and the line they refuse with, and spelling out three near-copies
   // of the industrial door is exactly how the two would drift apart.
   ...keyedDoorDefs(),
+  /**
+   * A bunker hatch — a door that lies flat. One press opens it (`durability` 1, no tool needed), which
+   * moves it to DAMAGED: `removesColliderOnDamage` is what makes an opened door a transition, so the
+   * open shaft then takes the player down when they step onto it.
+   *
+   * It never blocks, open or shut: both frames declare an empty `solid` (models/bunker-hatch/ in
+   * tools/object-tile-generator), so the player walks over the closed lid like ground. Highlighted
+   * in reach by the runtime outline, as the containers are; the atlas ships no highlight frames.
+   */
+  [InteractableType.BUNKER_HATCH]: {
+    type: InteractableType.BUNKER_HATCH,
+    durability: 1,
+    minState: MapObjectState.DAMAGED,
+    // PERSIST, as WOODEN_DOOR: the opened hatch has to stay drawn, and its entry alive, because
+    // `getOpenedDoorsWithDestination` reads the surviving instance to find the `destination`.
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    removesColliderOnDamage: true,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'bunker-hatch-closed',
+      [MapObjectState.DAMAGED]: 'bunker-hatch-open',
+    },
+    fallbackColor: { intact: 0x505638, damaged: 0x16161c },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-metal.ogg',
+  },
+  /**
+   * The ladder up out of a bunker — the bunker room's exit, standing where a wall door would, at the
+   * north end of the slot through its wall. Walked into, like a threshold: `alwaysOpen`, so it is a
+   * transition the moment it spawns, never blocks, and claims no key press (no `interactAction`). It
+   * differs from DOORWAY only in its art — a ladder, not a floor tile — and in being reached from the
+   * tile below it, as a door is.
+   *
+   * `durability` and `minState` are the shape the def requires; with `alwaysOpen` nothing damages it.
+   */
+  [InteractableType.BUNKER_LADDER]: {
+    type: InteractableType.BUNKER_LADDER,
+    durability: 1,
+    minState: MapObjectState.INTACT,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    alwaysOpen: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'bunker-ladder-up',
+      [MapObjectState.DAMAGED]: 'bunker-ladder-up',
+    },
+    fallbackColor: { intact: 0x6a6e72, damaged: 0x6a6e72 },
+    tileHeight: 1,
+    interactSound: '/sfx/world/door-metal.ogg',
+  },
   /**
    * A doorway threshold — the floor tile at the end of a passage that leads to another map.
    *
@@ -394,10 +456,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     removesColliderOnDamage: true,
     interactAction: InteractAction.ATTACK,
     hintLabel: 'to smash',
+    highlight: true,
     sprites: {
       [MapObjectState.INTACT]: 'door-south-closed',
       [MapObjectState.DAMAGED]: 'door-south-open',
-      highlight: 'door-south-closed-highlight',
     },
     fallbackColor: { intact: 0xa0522d, damaged: 0x654321 },
     tileHeight: 1,
@@ -424,10 +486,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.BANDAGE, chance: 0.6, minQuantity: 1, maxQuantity: 3 },
       { itemId: ItemId.GLOCK, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
     ],
+    highlight: true,
     sprites: {
-      [MapObjectState.INTACT]: 'grayscale-box-closed',
-      [MapObjectState.DAMAGED]: 'grayscale-box-open',
-      highlight: 'grayscale-box-closed-highlight',
+      [MapObjectState.INTACT]: 'metal-box-closed-south',
+      [MapObjectState.DAMAGED]: 'metal-box-open-south',
     },
     fallbackColor: { intact: 0x556b2f, damaged: 0x3b4a23 },
     tileHeight: 1,
@@ -447,10 +509,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_9MM, chance: 0.5, minQuantity: 5, maxQuantity: 10 },
       { itemId: ItemId.AMMO_22LR, chance: 0.5, minQuantity: 10, maxQuantity: 20 },
     ],
+    highlight: true,
     sprites: {
-      [MapObjectState.INTACT]: 'grayscale-barrel-closed',
-      [MapObjectState.DAMAGED]: 'grayscale-barrel-open',
-      highlight: 'grayscale-barrel-closed-highlight',
+      [MapObjectState.INTACT]: 'wooden-barrel-closed-south',
+      [MapObjectState.DAMAGED]: 'wooden-barrel-open-south',
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x5c4a0e },
     tileHeight: 1,
@@ -471,10 +533,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_12G, chance: 0.3, minQuantity: 2, maxQuantity: 8 },
       { itemId: ItemId.AMMO_44MAG, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
     ],
+    highlight: true,
     sprites: {
-      [MapObjectState.INTACT]: 'grayscale-barrel-closed',
-      [MapObjectState.DAMAGED]: 'grayscale-barrel-open',
-      highlight: 'grayscale-barrel-closed-highlight',
+      [MapObjectState.INTACT]: 'metal-barrel-closed-south',
+      [MapObjectState.DAMAGED]: 'metal-barrel-open-south',
     },
     fallbackColor: { intact: 0x5a5a5a, damaged: 0x3d3d3d },
     tileHeight: 1,
@@ -495,10 +557,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_9MM, chance: 0.3, minQuantity: 3, maxQuantity: 8 },
       { itemId: ItemId.AMMO_22LR, chance: 0.4, minQuantity: 8, maxQuantity: 16 },
     ],
+    highlight: true,
     sprites: {
-      [MapObjectState.INTACT]: 'grayscale-box-closed',
-      [MapObjectState.DAMAGED]: 'grayscale-box-open',
-      highlight: 'grayscale-box-closed-highlight',
+      [MapObjectState.INTACT]: 'wooden-crate-closed-south',
+      [MapObjectState.DAMAGED]: 'wooden-crate-open-south',
     },
     fallbackColor: { intact: 0x9b7b3a, damaged: 0x6b5528 },
     tileHeight: 1,
@@ -520,14 +582,124 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
       { itemId: ItemId.AMMO_44MAG, chance: 0.4, minQuantity: 5, maxQuantity: 12 },
       { itemId: ItemId.SHOTGUN, chance: 0.1, minQuantity: 1, maxQuantity: 1 },
     ],
+    highlight: true,
     sprites: {
-      [MapObjectState.INTACT]: 'grayscale-box-closed',
-      [MapObjectState.DAMAGED]: 'grayscale-box-open',
-      highlight: 'grayscale-box-closed-highlight',
+      [MapObjectState.INTACT]: 'metal-crate-closed-south',
+      [MapObjectState.DAMAGED]: 'metal-crate-open-south',
     },
     fallbackColor: { intact: 0x4a5a4a, damaged: 0x333d33 },
     tileHeight: 1,
     interactSound: '/sfx/world/container-open.ogg',
+
+  },
+  [InteractableType.AMMO_CRATE_STACK]: {
+    type: InteractableType.AMMO_CRATE_STACK,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    requiresInventory: ItemId.CROWBAR,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to pry open',
+    chestSlots: CHEST_SLOTS,
+    chestOpenHintLabel: 'to search',
+    chestSounds: {
+      open: '/sfx/world/container-open.ogg',
+      close: '/sfx/world/container-close.ogg',
+    },
+    lootTable: [
+      { itemId: ItemId.AMMO_556, chance: 0.6, minQuantity: 15, maxQuantity: 40 },
+      { itemId: ItemId.AMMO_9MM, chance: 0.6, minQuantity: 10, maxQuantity: 30 },
+      { itemId: ItemId.AMMO_12G, chance: 0.4, minQuantity: 4, maxQuantity: 12 },
+      { itemId: ItemId.GRENADE, chance: 0.2, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.M4A4, chance: 0.05, minQuantity: 1, maxQuantity: 1 },
+    ],
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'ammo-crate-stack-variation-1-closed-south',
+      [MapObjectState.DAMAGED]: 'ammo-crate-stack-variation-1-open-south',
+    },
+    fallbackColor: { intact: 0x4a5a3a, damaged: 0x333d28 },
+    tileHeight: 1,
+    interactSound: '/sfx/world/container-open.ogg',
+
+  },
+  [InteractableType.SUPPLY_CRATE_STACK]: {
+    type: InteractableType.SUPPLY_CRATE_STACK,
+    durability: 50,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to smash',
+    lootTable: [
+      { itemId: ItemId.SPAM_CAN, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.WATER_BOTTLE, chance: 0.5, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.BANDAGE, chance: 0.5, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.MED_KIT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BATTERIES, chance: 0.3, minQuantity: 1, maxQuantity: 2 },
+    ],
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'supply-crate-stack-variation-1-closed-south',
+      [MapObjectState.DAMAGED]: 'supply-crate-stack-variation-1-open-south',
+    },
+    fallbackColor: { intact: 0x7a6a3a, damaged: 0x54492a },
+    tileHeight: 1,
+    interactSound: '/sfx/world/wood-break.ogg',
+
+  },
+  [InteractableType.TOOLBOX]: {
+    type: InteractableType.TOOLBOX,
+    durability: 100,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to open',
+    chestSlots: CHEST_SLOTS,
+    chestOpenHintLabel: 'to search',
+    chestSounds: {
+      open: '/sfx/world/toolbox-open.ogg',
+      close: '/sfx/world/toolbox-close.ogg',
+    },
+    lootTable: [
+      { itemId: ItemId.DUCT_TAPE, chance: 0.6, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.WIRE_CUTTERS, chance: 0.2, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.PIPE_WRENCH, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BATTERIES, chance: 0.4, minQuantity: 1, maxQuantity: 3 },
+      { itemId: ItemId.FLASHLIGHT, chance: 0.15, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.ROPE, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
+    ],
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'toolbox-closed-south',
+      [MapObjectState.DAMAGED]: 'toolbox-open-south',
+    },
+    fallbackColor: { intact: 0x7a3a2a, damaged: 0x54281d },
+    tileHeight: 1,
+    interactSound: '/sfx/world/toolbox-open.ogg',
+
+  },
+  [InteractableType.CARDBOARD_BOX_PILE]: {
+    type: InteractableType.CARDBOARD_BOX_PILE,
+    durability: 25,
+    minState: MapObjectState.DAMAGED,
+    destroyedBehavior: DestroyedBehavior.PERSIST,
+    interactAction: InteractAction.ATTACK,
+    hintLabel: 'to smash',
+    lootTable: [
+      { itemId: ItemId.BEANS, chance: 0.4, minQuantity: 1, maxQuantity: 2 },
+      { itemId: ItemId.COLA_BOTTLE, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.MATCHES, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.DUCT_TAPE, chance: 0.2, minQuantity: 1, maxQuantity: 1 },
+      { itemId: ItemId.BANDAGE, chance: 0.3, minQuantity: 1, maxQuantity: 1 },
+    ],
+    highlight: true,
+    sprites: {
+      [MapObjectState.INTACT]: 'cardboard-box-pile-closed-south',
+      [MapObjectState.DAMAGED]: 'cardboard-box-pile-open-south',
+    },
+    fallbackColor: { intact: 0x8a7350, damaged: 0x5e4e37 },
+    tileHeight: 1,
+    interactSound: '/sfx/world/cardboard-break.ogg',
 
   },
   [InteractableType.FENCE_GATE]: {
@@ -541,14 +713,14 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     hintLabel: 'to cut',
     narrowInteract: true,
     strongBulletCanPenetrate: true,
-    // TODO-HUMAN-ADD-ART: no grayscale gate art exists, so both states borrow the plain fence
+    // TODO-HUMAN-ADD-ART: no gate art exists, so both states borrow the plain fence
     // run. The gate reads as a section of fence until then, which is why the generator no
     // longer places one — a fence enclosure gets an open gap instead (see
     // `placeFenceEnclosure`). This definition is kept for when the art and the open/close
     // behaviour land; nothing on a map references it today.
     sprites: {
-      [MapObjectState.INTACT]: 'grayscale-fence-b',
-      [MapObjectState.DAMAGED]: 'grayscale-fence-b',
+      [MapObjectState.INTACT]: 'chain-link-fence-b',
+      [MapObjectState.DAMAGED]: 'chain-link-fence-b',
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,
@@ -572,10 +744,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
     interactAction: InteractAction.DIALOG,
     hintLabel: 'to read',
     narrowInteract: true,
+    highlight: true,
     sprites: {
-      [MapObjectState.INTACT]: 'grayscale-sign',
-      [MapObjectState.DAMAGED]: 'grayscale-sign',
-      highlight: 'grayscale-sign-highlight',
+      [MapObjectState.INTACT]: 'sign-wooden',
+      [MapObjectState.DAMAGED]: 'sign-wooden',
     },
     fallbackColor: { intact: 0x8b6914, damaged: 0x8b6914 },
     tileHeight: 1,
@@ -589,10 +761,10 @@ export const INTERACTABLE_DEFS: Record<InteractableType, InteractableDef> = {
  * Builds a fence-segment definition. Every segment behaves identically — cut with
  * wire cutters while facing it, then removed entirely — and differs only in which
  * sprite variant it draws, so `variant` is just the atlas frame suffix (`tl`, `t`, `c`, …).
- * Where each one blocks is `solid` on that frame in `grayscale-fence.json`, which is why all
+ * Where each one blocks is `solid` on that frame in `chain-link-fence.json`, which is why all
  * nine share one definition body.
  *
- * DAMAGED reuses the intact frame: the grayscale art has no cut variant yet, and the
+ * DAMAGED reuses the intact frame: the fence art has no cut variant yet, and the
  * cut is already legible from the collider dropping out. Give it its own frame when
  * damaged art lands.
  */
@@ -608,8 +780,8 @@ function makeFenceDef(type: InteractableType, variant: string): InteractableDef 
     narrowInteract: true,
     strongBulletCanPenetrate: true,
     sprites: {
-      [MapObjectState.INTACT]: `grayscale-fence-${variant}`,
-      [MapObjectState.DAMAGED]: `grayscale-fence-${variant}`,
+      [MapObjectState.INTACT]: `chain-link-fence-${variant}`,
+      [MapObjectState.DAMAGED]: `chain-link-fence-${variant}`,
     },
     fallbackColor: { intact: 0x7a7a7a, damaged: 0x5a5a5a },
     tileHeight: 1,

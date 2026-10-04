@@ -1,0 +1,14 @@
+# Ruins: a small concrete store with its whole front edge knocked in (a side break, not a corner).
+name: ruins-broken-front
+description: Concrete store, 4x3, one storey, the front of the roof caved in along the facade.
+footprint: [4, 3]
+heights: [1, 2]
+entry: facade
+seed: 92
+materials: {wall: concrete, roof: roof_gravel, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 12, w: 9, h: 13}
+windows: {spacing: 20, state: empty}
+features:
+  - {type: ruin_edge, at: south, depth: 0.7, rebar: 7, seed: 2}
+  - {type: moss_patch, x: 40, y: 30, w: 14, d: 10}

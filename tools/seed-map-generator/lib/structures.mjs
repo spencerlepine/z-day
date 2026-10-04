@@ -1,13 +1,17 @@
 // Layers 3-5 and interactables: decor, mounted weapons, compounds, buildings, fences and doors.
 // (Containers are placed from the records these leave — `lib/containers.mjs`.)
 
-import { BUILDING, isWaterGid, PERIMETER_MARK, WALL } from './tiles.mjs';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { BUILDING, isWaterGid, PERIMETER_MARK, WALL, WALL_FIRSTGID } from './tiles.mjs';
 import { Facing } from './vocabulary.mjs';
-import { CONFIG } from './config.mjs';
+import { CONFIG, GAME_ROOT } from './config.mjs';
 import { createRng, pick, randInt, rng, rngSeed, weightedPick } from './rng.mjs';
 import { CARDINAL_OFFSETS, CORNER_SIGNS, idx, inBounds, isPlayable } from './grid.mjs';
 import { autotileWallCells, footprintInside } from './perimeter.mjs';
 import { planDryCorridor, planStructureGround, rollFloorMaterial } from './ground-plan.mjs';
+import { weightedKey } from './biome-objects.mjs';
+import { hashString } from './containers.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Layers 3-5 — decor, objects, structures
@@ -823,3 +827,49 @@ export function placeConnectionDoor(interactables, structureLayer, plan, width, 
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+
+/** The `outdoor-walls-<material>` sheet JSON, read once per material. */
+const wallSheets = new Map();
+function wallSheet(material) {
+  if (!wallSheets.has(material)) {
+    const file = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `outdoor-walls-${material}.json`);
+    wallSheets.set(material, JSON.parse(readFileSync(file, 'utf-8')));
+  }
+  return wallSheets.get(material);
+}
+
+/**
+ * Redraws every grayscale `walls` piece in a material — see `CONFIG.wallMaterials`. One material per
+ * wall: each compound (`compounds[].wall`) rolls its own, and every wall cell left over is the chunk's
+ * perimeter ring and rolls one for all of it. Damage is rolled per cell, and only moves a cell to the
+ * same piece in another block, so the autotiler's choice and the colliders stand. Last of the passes
+ * that read the structure layer, so none of them needs to know a wall can be anything but `walls`.
+ * Adds the sheets it drew from to `sheets`. Returns the count of cells redrawn.
+ */
+export function skinWalls(structureLayer, compounds, walls, mapId, sheets) {
+  const cfg = CONFIG.wallMaterials;
+  const level = cfg.levels[walls.damage];
+  if (!level) throw new Error(`${mapId}: wall damage "${walls.damage}" is not a wallMaterials.levels key`);
+  const roll = createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt);
+  const materials = Object.keys(walls.materials);
+  const isPiece = (gid) => gid >= WALL_FIRSTGID && gid < WALL_FIRSTGID + cfg.blockSize;
+  let n = 0;
+
+  const skin = (cells) => {
+    const sheet = wallSheet(weightedKey(walls.materials, materials, roll()));
+    for (const i of cells) {
+      if (!isPiece(structureLayer[i])) continue;
+      const damaged = roll() < level.damaged && level.blocks.length > 0;
+      const block = roll() < walls.overgrown ? cfg.overgrownBlocks[damaged ? 'damaged' : 'intact']
+        : damaged ? level.blocks[Math.floor(roll() * level.blocks.length)]
+          : roll() < cfg.weathered ? 1 : 0;
+      structureLayer[i] = sheet.firstgid + block * cfg.blockSize + structureLayer[i] - WALL_FIRSTGID;
+      sheets.add(sheet.name);
+      n++;
+    }
+  };
+
+  for (const compound of compounds) skin(compound.wall);
+  skin(structureLayer.keys());
+  return n;
+}

@@ -40,12 +40,14 @@ export const BAR_STYLES = {
   health: { ...METAL_RIM, fill: [UI_THEME.statBarHpLit, UI_THEME.statBarHp] },
   /** A boss: a row taller, with ticks every tenth — the fight is long, so the bar is read often. */
   boss: { ...METAL_RIM, fill: [UI_THEME.statBarHpLit, UI_THEME.statBarHp, UI_THEME.statBarHpShade], tickEvery: 0.1 },
-  /** Heat climbing: the hunger bar's amber — warm, and not red, which is reserved for damage. */
-  heat: { ...METAL_RIM, fill: [UI_THEME.statBarHungerLit, UI_THEME.statBarHunger] },
-  /** Heat near the cap: the damage red, as a warning that the next shots will lock the gun out. */
-  heatHot: { ...METAL_RIM, fill: [UI_THEME.redBright, UI_THEME.statBarHpLit] },
-  /** The cap blink and the lockout: the rim lights ivory around a red track. */
-  heatPeak: { rimLit: UI_THEME.text, rim: UI_THEME.text, rimShade: UI_THEME.text, fill: [UI_THEME.redBright, UI_THEME.statBarHpLit] },
+  /** Heat low: green — the gun has room. */
+  heatCool: { ...METAL_RIM, fill: [UI_THEME.heatCoolLit, UI_THEME.heatCool] },
+  /** Heat climbing: orange. */
+  heat: { ...METAL_RIM, fill: [UI_THEME.heatWarmLit, UI_THEME.heatWarm] },
+  /** Heat near the cap: red, as a warning that the next shots will lock the gun out. */
+  heatHot: { ...METAL_RIM, fill: [UI_THEME.heatHotLit, UI_THEME.heatHot] },
+  /** The cap blink and the lockout: the fill goes white-hot; the rim stays metal. */
+  heatPeak: { ...METAL_RIM, fill: [UI_THEME.heatWhiteLit, UI_THEME.heatWhite] },
 } satisfies Record<string, BarStyle>;
 
 /** A bar's height in world px — for the callers that stack things above it. */

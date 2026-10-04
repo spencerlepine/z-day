@@ -1,0 +1,76 @@
+# '90s pad-mount utility transformer, 2x2 cells: a squat steel cabinet (1.4 m wide x 1.0 m deep x
+# 1.2 m tall) on a concrete pad, olive-drab paint. Front (south) double access doors with a centre
+# seam and hinge lines, a handle, a small pale warning decal; cooling-fin blocks on the east and
+# west sides. Base model for every transformer: variants include this file and override only the
+# `tx-*` materials (`tx-streak` / `tx-patch` are subtle olive grime here, rust on the rusted one).
+# Material names carry a `tx-` prefix so substation-caged can include this next to fence materials.
+# Origin = the cabinet's south-bottom edge at mid-width (the pad reaches 0.1 m further south);
+# the collider is the cabinet's ground footprint.
+name: transformer-box-olive
+description: A squat olive-drab pad-mount utility transformer cabinet on a concrete pad.
+cells: [2, 2]
+foot: [16, 28]
+box: [22, 9]
+shadow: {rx: 14, ry: 3, dy: -4}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  tx-paint:  {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  tx-fin:    {ramp: shipping-container-olive, bands: [0.05, 0.5, 0.95]}
+  tx-trim:   {ramp: shipping-container-olive, bands: [0.3, 0.95, 0.99], priority: 2}
+  tx-seam:   {ramp: trash-can-bag, bands: [0.9, 0.95, 0.99], priority: 2.5}
+  tx-metal:  {ramp: trash-can-steel, bands: [-0.95, -0.8, 0.2], priority: 2.5}
+  tx-decal:  {ramp: sign-trailhead-paper, bands: [-0.95, -0.8, 0.2], priority: 2.5}
+  tx-rust:   {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6], priority: 1.5}
+  tx-streak: {ramp: shipping-container-olive, bands: [0.3, 0.95, 0.99], priority: 1.5}
+  tx-patch:  {ramp: shipping-container-olive, bands: [0.05, 0.5, 0.95], priority: 1.5}
+  tx-pad:    {ramp: jersey_barrier_concrete}
+  tx-grime:  {ramp: jersey_barrier_grime, priority: 1}
+
+groups:
+  pad: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+
+parts:
+  - name: pad
+    group: pad
+    mat: tx-pad
+    box: {c: [0, 0.5, 0.05], half: [0.86, 0.62, 0.05], radius: 0.01}
+    regions:
+      - {where: "np.sin(x * 5.3 + 0.7) * np.sin(y * 6.1 + 0.2) > 0.55", mat: tx-grime}
+  - name: cabinet
+    group: body
+    mat: tx-paint
+    box: {c: [0, 0.5, 0.65], half: [0.7, 0.5, 0.55], radius: 0.02}
+    regions:
+      # rust creeping up from the pad, grime / rust streaks down the doors
+      - {where: "z < 0.2 + 0.07 * np.sin(x * 4.1 + 1.3)", mat: tx-rust}
+      - {where: "(y < 0.04) & (abs(x - 0.38) < 0.03) & (z > 0.45)", mat: tx-streak}
+      - {where: "(y < 0.04) & (abs(x + 0.52) < 0.03) & (z > 0.7)", mat: tx-streak}
+      - {where: "(y < 0.04) & (z < 0.4 + 0.1 * np.sin(x * 5.0)) & (abs(x + 0.15) < 0.12)", mat: tx-streak}
+      # door seam, hinges, handle, warning decal
+      - {where: "(y < 0.04) & (abs(x) < 0.03) & (z > 0.18) & (z < 1.08)", mat: tx-seam}
+      - {where: "(y < 0.04) & (abs(abs(x) - 0.6) < 0.035) & (abs(abs(z - 0.64) - 0.3) < 0.05)", mat: tx-seam}
+      - {where: "(y < 0.04) & (abs(x - 0.11) < 0.035) & (abs(z - 0.62) < 0.1)", mat: tx-metal}
+      - {where: "(y < 0.04) & (abs(x + 0.3) < 0.12) & (abs(z - 0.86) < 0.07)", mat: tx-decal}
+      # lid lip
+      - {where: "z > 1.13", mat: tx-trim}
+  - name: lid
+    group: body
+    mat: tx-paint
+    box: {c: [0, 0.5, 1.2], half: [0.72, 0.52, 0.03], radius: 0.01}
+    regions:
+      - {where: "z < 1.19", mat: tx-trim}
+      - {where: "np.sin(x * 3.1 + 0.3) * np.sin(y * 4.4 + 1.0) > 0.62", mat: tx-patch}
+  # cooling fins: vertical plates along the east and west sides (stripes running north-south)
+  - name: fins-east
+    group: body
+    mat: tx-paint
+    box: {c: [0.76, 0.5, 0.6], half: [0.06, 0.38, 0.4]}
+    regions: [{where: "np.sin(y * 20) > 0.0", mat: tx-fin}]
+  - name: fins-west
+    group: body
+    mat: tx-paint
+    box: {c: [-0.76, 0.5, 0.6], half: [0.06, 0.38, 0.4]}
+    regions: [{where: "np.sin(y * 20) > 0.0", mat: tx-fin}]

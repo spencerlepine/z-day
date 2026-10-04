@@ -2,14 +2,14 @@
 // uncrossable groves of a forest (`objects.groves`).
 
 import { gidFor, isWaterGid, Material, Tile } from './tiles.mjs';
-import { ContainerType, Side } from './vocabulary.mjs';
+import { ContainerType, Footing, Side } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { areaProfile, borderRegionOf } from './area-profile.mjs';
-import { BORDER_LATTICE, gridBandAt, weightedKey } from './biome-objects.mjs';
+import { BORDER_LATTICE, CELL_PX, gridBandAt, weightedKey } from './biome-objects.mjs';
 import { cellHash } from './biome.mjs';
 import { groundNoise } from './noise.mjs';
 import { CARDINAL_OFFSETS, idx, inBounds } from './grid.mjs';
-import { borderBlockCandidate } from './forest-border.mjs';
+import { borderBlockCandidate, borderLeakTest, createCapper } from './forest-border.mjs';
 import { deepFillCandidates, sizeAtDepth } from './forest-depth.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -363,7 +363,59 @@ export function placeGroves(planned, biome, roomConfig, layers, occupancy, inter
       sheets.add(object.sheet);
     }
   }
+  const capped = capGroves(planned, roomConfig, layers, occupancy, interior, nearKept, interactables);
+  for (const sheet of capped.sheets) sheets.add(sheet);
   // The trail's corridor stays clear of the biome's own objects too.
   for (const i of planned.keepOpen) occupancy[i] = true;
-  return { placed, kept, dropped, stranded, sheets };
+  return { placed, kept, dropped, stranded, caps: capped.caps, sheets };
+}
+
+/**
+ * Shuts the groves to the player's real box: the tile checks above close every object cell, but a crown
+ * is walked under, and between two rows of a grove's lattice runs a corridor under them. So a pixel flood
+ * from all the walkable ground round the groves (`borderLeakTest`, their depths for its zones), and
+ * wherever it gets more than `border.forest.cap.groveReach` tiles into one, the first of its trees the
+ * route crosses is capped (`createCapper`) — in that tree's own cells, which the tile floods already
+ * closed, so no route they found is lost. Returns `{ caps, sheets }`.
+ */
+function capGroves(planned, roomConfig, layers, occupancy, interior, nearKept, interactables) {
+  const { width, height } = roomConfig;
+  const { underlayLayer, overlayLayer, objectLayer } = layers;
+  const { groveReach, rounds } = CONFIG.border.forest.cap;
+  const n = width * height;
+  // The groves' depths in the border's terms: a grove's tree cell, its tiles in from any cell that isn't one
+  // — open ground, a clearing the grove left, the band's pockets a grove by the ring may open onto — the
+  // ground inside the ring 0 (the flood's seeds), and the rest -1 (never a seed, never out).
+  const wooded = (i) => planned.mask[i] && objectLayer[i] !== 0;
+  const depth = distanceFrom([...Array(n).keys()].filter((i) => !wooded(i)), width, height, groveReach + 2);
+  const distOut = new Int32Array(n);
+  for (let i = 0; i < n; i++) distOut[i] = wooded(i) ? Math.max(1, depth[i]) : interior.mask[i] ? 0 : -1;
+  const zones = { distOut };
+  const keepOut = new Set(planned.keepOpen);
+  // A grove cell is free to the capper where nothing stands on it; everything else stays as it is.
+  const free = Uint8Array.from(occupancy, (o, i) => (planned.mask[i] && objectLayer[i] === 0 ? 0 : o ? 1 : 0));
+  for (let i = 0; i < n; i++) if (planned.mask[i] && nearKept(i % width, Math.floor(i / width))) keepOut.add(i);
+  const wet = Array.from(overlayLayer, (gid) => (isWaterGid(gid) ? Material.WATER : null));
+  // The openings' triggers shut, as the border's flood has them: past one the player is handed on.
+  const triggers = interactables.filter((it) => it.width || it.height).map((it) => ({
+    x0: it.x * CELL_PX, y0: it.y * CELL_PX, x1: (it.x + (it.width ?? 1)) * CELL_PX, y1: (it.y + (it.height ?? 1)) * CELL_PX,
+  }));
+  const fullForestFloor = gidFor(Material.FOREST_FLOOR, Tile.CENTER);
+  const footing = (i) => (planned.mask[i] && overlayLayer[i] === 0 && (underlayLayer[i] === 0 || underlayLayer[i] === fullForestFloor)
+    ? Footing.FULL_GRASS : Footing.NONE);
+  const capper = createCapper(roomConfig, layers, free, zones, keepOut, wet, { waterMargin: 0, footing });
+  let caps = 0;
+  for (; caps < rounds; caps++) {
+    const escape = borderLeakTest(width, height, layers, zones, wet, { reach: groveReach })(triggers);
+    if (!escape) break;
+    let pieces = [];
+    for (const c of escape.route) {
+      if (distOut[idx(c.x, c.y, width)] < 1) continue;
+      pieces = capper.capObject(c.x, c.y);
+      if (pieces.length > 0) break;
+    }
+    if (pieces.length === 0) throw new Error(`${roomConfig.name}: a grove is open ${groveReach}+ tiles deep at (${escape.x}, ${escape.y}) and no cap fits`);
+    for (const p of pieces) for (const c of p.object.cells) occupancy[idx(p.x + c.dx, p.y + c.dy, width)] = true;
+  }
+  return { caps, sheets: capper.sheets };
 }

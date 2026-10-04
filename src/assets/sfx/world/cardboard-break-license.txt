@@ -1,0 +1,25 @@
+File: cardboard-break.ogg
+A mix of the following recordings.
+
+Title:   "quick-rip-tear-cardboard-box.wav"
+Author:  newagesoup
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/newagesoup/sounds/364739/
+Note:    the crunch and tear, at the head
+
+Title:   "Cardboard Box Drop.wav"
+Author:  VSokorelos
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/VSokorelos/sounds/346169/
+Note:    the drop, low-passed, at 0.30 s
+
+Title:   "CardboardBoxes_02.wav"
+Author:  TheWAVLab
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/TheWAVLab/sounds/215474/
+Note:    the last hit, low-passed, at 0.52 s
+
+Changes: edited for Z-Day (layered, trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

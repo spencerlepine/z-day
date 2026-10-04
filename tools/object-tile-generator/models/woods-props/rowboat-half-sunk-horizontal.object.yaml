@@ -1,0 +1,26 @@
+# Rowboat half sunk (3x2): rowboat-beached-horizontal pitched bow-up 12 degrees about its
+# mid-length (`tilt`, pivot on the centre line) and sunk 0.45 m (`sink`), so the ground clip cuts
+# the hull flat at the waterline and the stern half is gone under the surface. A second instance,
+# drawn first so the hull overlaps it, is the murky water standing in the swamped bow: the hull's
+# hollow tilted the same way, cut 2 cm above the waterline by a box rotated back level
+# (rot pitch -12), and stopped where the gunwales go under. It sits on water tiles, so no collider and no ground shadow. Three cells, not
+# four: only the bow half is drawn.
+name: rowboat-half-sunk-horizontal
+description: A swamped wooden rowboat settled stern-first in murky water, only its bow above the surface.
+cells: [3, 2]
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  water: {ramp: puddle_water, bands: [-5, 0.9, 5]}   # flat: the two middle tones, a sheen where lit
+instances:
+  - foot: [14, 27]
+    seed: 4
+    tilt: [12, 0]
+    pivot: [0, 0.65]
+    sink: 0.45
+    box: null
+    groups: {film: {k: 0.0}}
+    parts:
+      - {name: bilge-water, group: film, mat: water, ellipsoid: {c: [0, 0.65, 0.5], r: [1.645, 0.565, 0.425]}}
+      - {name: sunk-stern, group: film, mat: water, op: subtract, box: {c: [-1.5, 0.65, 0.5], half: [1.25, 1.0, 1.0]}}   # under water past where the gunwales go under
+      - {name: water-surface, group: film, mat: water, op: subtract, rot: [-12, 0, 0], box: {c: [0, 0.65, 1.5], half: [3.0, 2.0, 1.0]}}
+  - {include: rowboat-beached-horizontal.object.yaml, foot: [14, 27], seed: 4, tilt: [12, 0], pivot: [0, 0.65], sink: 0.45, box: null, shadow: null}

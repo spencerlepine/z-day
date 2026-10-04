@@ -142,6 +142,18 @@ export const UI_THEME = {
   statBarHpFlashLit: '#cc7370',
   statBarHpFlash: '#b65956',
   statBarHpFlashShade: '#8b5350',
+  /*
+   * The overheat bar's ramp, cool to white-hot. Deliberately saturated, outside the muted palette:
+   * the bar is a warning, and the climb has to read at a glance over a busy fight.
+   */
+  heatCoolLit: '#8ee05a',
+  heatCool: '#4fb22e',
+  heatWarmLit: '#ffb347',
+  heatWarm: '#f07a12',
+  heatHotLit: '#ff5a3c',
+  heatHot: '#d81e12',
+  heatWhiteLit: '#ffffff',
+  heatWhite: '#ffe9a8',
 
   /*
    * ═══ Inventory grid ═══

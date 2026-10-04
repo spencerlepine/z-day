@@ -1,0 +1,17 @@
+# Shapes family: main + lower side shed (the log-cabin checklist's "cabin with little side shed").
+# The shed is a storey lower, so it keeps its own rim against the cabin's east wall.
+name: shapes-cabin-side-shed
+description: Plank cabin, 4x3, with a 2x2 lean-to shed on the east a storey lower.
+blocks:
+  - {rect: [0, 0, 4, 3]}
+  - {rect: [4, 0, 6, 2], h: "h-1", windows: false, materials: {wall: planks, trim: trim_wood, door: door_wood}}
+heights: [2, 1]
+entry: enter
+seed: 23
+materials: {wall: planks, roof: roof_tar, trim: trim_wood, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {block: 0, x: 12, w: 9, h: 13}
+parts:
+  - {block: 0, box: [6, "D-8", "deck", 10, "D-4", "deck+6"], mat: trim_concrete, tag: stovepipe}
+  - {block: 1, box: [11, -1, 1, 19, 1, 12], mat: door_wood, subtract: true, tag: shed-door}
+windows: {spacing: 20}

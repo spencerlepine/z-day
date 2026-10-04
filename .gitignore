@@ -2,6 +2,8 @@
 CLAUDE.md
 !AGENTS.md
 tmp
+cdk.out/
+package-lock.json
 # Logs
 logs
 *.log

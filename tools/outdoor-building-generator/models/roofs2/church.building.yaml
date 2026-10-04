@@ -1,0 +1,20 @@
+# Roofs 2: a small chapel, a steep front-gable nave (h2) behind a square tower (h3) with a spire and a belfry.
+name: roofs2-church
+description: Clapboard church, 4x6, steep shingle nave, front tower with louvred belfry and a spire.
+blocks:
+  - {rect: [0, 2, 4, 6], h: 2, roof: {type: gable, ridge: y, pitch: 0.9}}
+  - {rect: [1, 0, 3, 2], h: 3, roof: {type: spire, height: 40, overhang: 1}}
+heights: [2]
+entry: enter
+seed: 72
+materials: {wall: siding_cream, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, overhang: 2}
+door: {block: 1, w: 10, h: 15}
+windows: {spacing: 16, w: 5, h: 10, walls: [east, west]}
+features:
+  - {type: window, block: 1, x: center, w: 6, h: 8, z: 34, state: louvred}
+  - {type: window, block: 1, wall: east, x: center, w: 6, h: 8, z: 34, state: louvred}
+  - {type: window, block: 1, wall: west, x: center, w: 6, h: 8, z: 34, state: louvred}
+  - {type: window, block: 1, wall: north, x: center, w: 6, h: 8, z: 34, state: louvred}
+  - {type: window, block: 0, wall: south, x: 4, w: 5, h: 10, z: 18}
+  - {type: window, block: 0, wall: south, x: 51, w: 5, h: 10, z: 18}

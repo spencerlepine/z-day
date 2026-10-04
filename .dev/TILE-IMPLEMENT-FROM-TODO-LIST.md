@@ -23,7 +23,7 @@ of the choices you made.
   `tools/browser-play-tester/*`, the `run` skill). The checks are: the generator's own verifier, the build,
   and **looking at PNGs directly** with the Read tool. Upscale tiny ones first, e.g.
   `python3 -c "from PIL import Image; i=Image.open('X.png'); i.resize((i.width*4,i.height*4),0).save('/tmp/x4.png')"`.
-- `CLAUDE.md` at the repo root is binding. These are the rules that bite here:
+- `AGENTS.md` at the repo root is binding. These are the rules that bite here:
   - **Never hand-edit `src/assets/maps/*.json` or any sprite PNG.** Edit the generator or model,
     then regenerate.
   - **Dead code fails the build** (`noUnusedLocals`). Use enums for fixed sets. New content is a
@@ -296,7 +296,7 @@ table, the sample coordinates.
    `- [x] Orange cone (street-props: traffic-cone-1..3, downtown + industrial)`.
    Mark each sub-bullet that's actually done. **Leave anything not done unmarked**, with a short
    `(TODO: …)` note.
-2. Update a `CLAUDE.md` or README line only if you changed a rule it states, e.g. a new props pass
+2. Update an `AGENTS.md`, tool `CLAUDE.md` or README line only if you changed a rule it states, e.g. a new props pass
    or a new gid block. Follow the "Maintaining this file" rules.
 
 Then give the final report:

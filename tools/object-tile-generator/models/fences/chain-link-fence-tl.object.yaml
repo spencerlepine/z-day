@@ -1,0 +1,48 @@
+# Chain-link fence, top-left corner of the nine-slice ring (`metal_fence_tl`): a corner post with the
+# fence running east from it and south. Same heights, materials and `cutout` lattices as
+# chain-link-fence-t / -l, all patterns in image px, so the run carries straight into
+# chain-link-fence-t and the arm into chain-link-fence-l.
+# The arm is its own instance listed first (same foot, so it is drawn first): the post is
+# composited over it rather than vanishing behind the arm's see-through top face. Colliders are
+# invisible extra instances (one part below ground), in the order the game's frames list them.
+name: chain-link-fence-tl
+description: "A chain-link fence corner post; the fence runs east and south from it (a pen's north-west corner)."
+cells: [1, 1]
+render: {margin: 0, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.0, threshold: 0.3}}
+
+materials:
+  mesh: {ramp: chain-link-steel, bands: [-0.9, -0.8, -0.7], cutout: "((px + py) % 4 != 0) & ((px - py) % 4 != 0)"}
+  mesh-rust: {ramp: lamp_post_rust, bands: [-0.9, -0.8, -0.7], cutout: "((px + py) % 4 != 0) & ((px - py) % 4 != 0)"}
+  arm: {ramp: chain-link-steel, bands: [-0.9, -0.8, -0.7], cutout: "(px + py) % 2 != 0"}
+  steel: {ramp: chain-link-steel, bands: [-0.6, -0.25, 0.25], priority: 2}
+  rail: {ramp: chain-link-steel, bands: [-0.6, 0.0, 0.55], priority: 2}
+  rust: {ramp: lamp_post_rust, priority: 2}
+
+instances:
+  - foot: [11, 12]
+    box: null
+    shadow: {rx: 1.6, ry: 40, dy: -1}
+    groups: {mesh: {k: 0.0}}
+    parts:
+      - {name: arm, group: mesh, mat: arm, box: {c: [0, -0.375, 0.4], half: [0.0625, 0.375, 0.38]}}
+  - foot: [11, 12]
+    box: null
+    shadow: {rx: 40, ry: 1.2, dx: 41, dy: 0.3}
+    groups:
+      mesh: {k: 0.0}
+      frame: {k: 0.0, join: 0.0}
+    parts:
+      - {name: mesh, group: mesh, mat: mesh, box: {c: [0.375, 0.01, 0.38], half: [0.375, 0.012, 0.36]},
+         regions: [{where: "(z < 0.16) | ((z < 0.3) & (abs(x - 0.2) < 0.07))", mat: mesh-rust}]}
+      - {name: rail, group: frame, mat: rail, cone: {a: [0, -0.01, 0.76], b: [0.75, -0.01, 0.76], r1: 0.04, r2: 0.04}}
+      - {name: bottom-wire, group: frame, mat: rust, cone: {a: [0, -0.01, 0.06], b: [0.75, -0.01, 0.06], r1: 0.03, r2: 0.03}}
+      - {name: post, group: frame, mat: steel, box: {c: [0, -0.06, 0.44], half: [0.06, 0.03, 0.38], radius: 0.02},
+         regions: [{where: "z < 0.2", mat: rust}]}
+      - {name: post-cap, group: frame, mat: steel, ellipsoid: {c: [0, -0.06, 0.82], r: [0.07, 0.07, 0.04]}}
+  # colliders only
+  - foot: [12.5, 12]
+    box: [7, 6]
+    parts: [{name: collider, mat: steel, ellipsoid: {c: [0, 0, -1], r: [0.01, 0.01, 0.01]}}]
+  - foot: [11, 16]
+    box: [4, 4]
+    parts: [{name: collider, mat: steel, ellipsoid: {c: [0, 0, -1], r: [0.01, 0.01, 0.01]}}]

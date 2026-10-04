@@ -1,0 +1,6 @@
+name: supply-crate-stack-variation-2-open-east
+description: A smashed long tan supply crate, empty, its small top crate tumbled off the west end, front facing east.
+cells: [1, 1]
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: supply-crate-stack-variation-2-open-base.object.yaml, foot: [8, 15], turn: 90, pivot: [0, 0.35]}

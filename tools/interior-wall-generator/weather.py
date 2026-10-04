@@ -1,0 +1,80 @@
+"""
+Weathered variants: every base piece again, grimier — for breaking up long runs of one piece.
+
+A weathered piece only RECOLOURS: grime blotches, a water streak down a face, a chipped cap, dust
+on the floor. Nothing within MARGIN px of any cell edge changes, so a weathered piece meets a plain
+neighbour (or another weathered one) exactly where the plain pieces would. The build fails if a
+variant moves its silhouette or touches the margin.
+
+Weathered pieces sit at firstgid + 200 + k (rows 20-29), k the template index — the same layout as
+the base, so a map moves a plain piece to its weathered twin by adding 200.
+"""
+import numpy as np
+
+from materials import ihash, shade
+from template import CAP, EMPTY, FACE, FLOOR, OUTLINE, T
+
+MARGIN = 2
+OFFSET = 200
+
+
+def _darken(img, x, y, k):
+    img[y, x] = (*shade(tuple(int(v) for v in img[y, x][:3]), k), 255)
+
+
+def _inside(x, y):
+    return MARGIN <= x < T - MARGIN and MARGIN <= y < T - MARGIN
+
+
+def weather(base, cell, seed):
+    """The weathered twin of a painted piece."""
+    img = np.array(base, copy=True)
+    if cell.blank:
+        return img
+    c = cell.c
+
+    # Grime blotches: 1-3 soft round patches on wall faces and floors.
+    for b in range(1 + ihash('n', seed) % 3):
+        cx = MARGIN + 1 + ihash('bx', seed, b) % (T - 2 * MARGIN - 2)
+        cy = MARGIN + 1 + ihash('by', seed, b) % (T - 2 * MARGIN - 2)
+        r = 1 + ihash('br', seed, b) % 2
+        for y in range(cy - r, cy + r + 1):
+            for x in range(cx - r, cx + r + 1):
+                if not _inside(x, y) or c[y, x] not in (FACE, FLOOR):
+                    continue
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r + (ihash('edge', seed, x, y) % 2):
+                    _darken(img, x, y, 0.86 if c[y, x] == FACE else 0.9)
+
+    # A water streak down a face, from the first face row in its column.
+    if (c == FACE).any():
+        x = MARGIN + 1 + ihash('sx', seed) % (T - 2 * MARGIN - 2)
+        ys = [y for y in range(T) if c[y, x] == FACE and _inside(x, y)]
+        for n, y in enumerate(ys[:4 + ihash('sl', seed) % 5]):
+            _darken(img, x, y, 0.8 + 0.03 * n)
+
+    # A chip off the cap: one or two darker pixels.
+    caps = [(x, y) for y in range(T) for x in range(T) if c[y, x] == CAP and _inside(x, y)]
+    if caps:
+        x, y = caps[ihash('chip', seed) % len(caps)]
+        _darken(img, x, y, 0.82)
+        if _inside(x + 1, y) and c[y, x + 1] == CAP:
+            _darken(img, x + 1, y, 0.9)
+
+    # Dust specks on floor pixels.
+    for y in range(MARGIN, T - MARGIN):
+        for x in range(MARGIN, T - MARGIN):
+            if c[y, x] == FLOOR and ihash('dust', seed, x, y) % 23 == 0:
+                _darken(img, x, y, 0.88)
+    return img
+
+
+def check(cell, base, im, mname):
+    """Same silhouette as the base, and nothing changed within MARGIN of an edge."""
+    if ((cell.c == EMPTY) != (im[..., 3] == 0)).any():
+        raise SystemExit(f'{mname} {cell.name}_weathered: silhouette differs from the template')
+    edge = np.ones((T, T), bool)
+    edge[MARGIN:T - MARGIN, MARGIN:T - MARGIN] = False
+    if (im[edge] != base[edge]).any():
+        raise SystemExit(f'{mname} {cell.name}_weathered: weathering reaches a cell edge')
+    if (im[cell.c == OUTLINE] != base[cell.c == OUTLINE]).any():
+        raise SystemExit(f'{mname} {cell.name}_weathered: weathering recoloured an outline')

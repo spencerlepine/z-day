@@ -1,0 +1,74 @@
+# The `toolbox` opened (see toolbox-closed-base): the split lid swung apart on its cantilever arms,
+# each half carrying a shallow tray up and out over the front and back, so the dark well between
+# them shows, with a few dark tool shapes left in it. The latch clasp hangs open. Include source
+# only; centred on the pivot (0, 0.28) like the closed box.
+name: toolbox-open-base
+description: A faded red steel cantilever toolbox, opened, trays swung out.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 12]
+shadow: {rx: 5, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 2, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: fire-hydrant-red, bands: [-0.3, 0.05, 0.6]}
+  lid:   {ramp: fire-hydrant-red, bands: [-0.5, -0.1, 0.45]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cap:   {ramp: stone_dark, bands: [-0.3, 0.2, 0.7], priority: 2}
+  iron:  {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+  well:  {ramp: stone_dark, bands: [5, 6, 7], priority: 3}
+  tool:  {ramp: payphone-steel, bands: [-0.2, 0.3, 0.8], priority: 4}
+  bin:   {ramp: stone_dark, bands: [0.3, 0.9, 0.99], priority: 3}
+  clasp: {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 4}
+  label: {ramp: sign-trailhead-paper, bands: [-0.6, -0.2, 0.4], priority: 3}
+
+groups:
+  box: {k: 0.0}
+  tray: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: paint
+    box: {c: [0, 0.28, 0.1], half: [0.195, 0.14, 0.1], radius: 0.006}
+    regions:
+      - {where: "z < 0.025", mat: rust}
+      - {where: "(x < -0.12) & (z < 0.09) & (y < 0.2)", mat: rust}
+      - {where: "(x > 0.15) & (z > 0.16) & (y > 0.38)", mat: rust}
+      - {where: "(y < 0.16) & (x > 0.06) & (x < 0.155) & (abs(z - 0.1) < 0.035)", mat: label}
+      - {where: "(abs(x) < 0.155) & (abs(y - 0.28) < 0.115) & (z > 0.02)", mat: well}
+  - {group: box, mat: paint, op: subtract, box: {c: [0, 0.28, 0.17], half: [0.17, 0.115, 0.12]}}
+  - group: box
+    mat: cap
+    box: {c: [-0.205, 0.28, 0.11], half: [0.015, 0.145, 0.11], radius: 0.008}
+    regions:
+      - {where: "(abs(y - 0.27) < 0.12) & (z < 0.19)", mat: rust}
+  - {group: box, mat: cap, box: {c: [0.205, 0.28, 0.11], half: [0.015, 0.145, 0.11], radius: 0.008}}
+  # tool shapes left in the well: a wrench and a hammer handle
+  - {group: fit, mat: tool, cone: {a: [-0.16, 0.2, 0.08], b: [0.0, 0.36, 0.12], r1: 0.03, r2: 0.03}}
+  - {group: fit, mat: tool, box: {c: [0.12, 0.26, 0.07], half: [0.05, 0.03, 0.03]}}
+  # back tray + lid half swung up and back
+  - group: tray
+    mat: lid
+    box: {c: [0.01, 0.45, 0.27], half: [0.185, 0.05, 0.025], radius: 0.006}
+    regions:
+      - {where: "(z > 0.28) & (abs(x - 0.01) < 0.15) & (abs(y - 0.45) < 0.025) & (abs(x - 0.03) > 0.02)", mat: bin}
+      - {where: "(x < -0.1) & (y > 0.47)", mat: rust}
+      - {where: "(z > 0.28) & (x > 0.04) & (x < 0.17) & (y > 0.475)", mat: label}
+  # front tray swung forward and down, its half of the handle folded flat
+  - group: tray
+    mat: lid
+    box: {c: [-0.01, 0.12, 0.24], half: [0.185, 0.05, 0.025], radius: 0.006}
+    regions:
+      - {where: "(z > 0.25) & (abs(x + 0.01) < 0.15) & (abs(y - 0.12) < 0.025) & (abs(x + 0.04) > 0.02)", mat: bin}
+      - {where: "(x < -0.08) & (y < 0.1)", mat: rust}
+  # carry handle lying folded on the back tray
+  - {group: fit, mat: clasp, cone: {a: [0.0, 0.49, 0.3], b: [0.19, 0.47, 0.3], r1: 0.025, r2: 0.025}}
+  # cantilever arms on each end
+  - {group: fit, mat: iron, cone: {a: [-0.2, 0.17, 0.22], b: [-0.2, 0.42, 0.26], r1: 0.025, r2: 0.025}}
+  - {group: fit, mat: iron, cone: {a: [0.2, 0.36, 0.2], b: [0.2, 0.13, 0.22], r1: 0.025, r2: 0.025}}
+  # east end: a bright steel padlock tab
+  - {group: fit, mat: clasp, box: {c: [0.21, 0.28, 0.12], half: [0.013, 0.09, 0.05]}}
+  # latch clasp hanging open below the front tray
+  - {group: fit, mat: clasp, box: {c: [0, 0.075, 0.2], half: [0.04, 0.015, 0.04]}}

@@ -2,16 +2,25 @@
 # heads 1:2.0-1:2.6), then rounded off: a round skull and a deep, soft side profile, because
 # the box head and flat profile it started with read as Minecraft at this size.
 #
-# 16 px tall, 8 px head (1:2.0), chibi soldier: brown hair, skin face, olive vest, bare arms,
-# dark gloves, fatigue-green trousers, worn-black boots. 32x32 frame, ground anchor [16, 26.5]
+# 16 px tall, 8 px head (1:2.0), chibi soldier: brown hair under an olive headband, skin face,
+# black plate carrier, bare arms, dark gloves, khaki trousers, worn-black boots. 32x32 frame, ground anchor [16, 26.5]
 # (PLAYER_STATS' feet hitbox is measured on it - change size with camera.scale, never these).
 #
-# NO OUTLINE (render.outline: false, inner_lines: none). The player is the one character that
-# drops the house outline: at 16 px it costs a ring of pixels the art needs, and the freed
-# border went straight back into the figure (scale 9.0 -> 10.2). With no outline, parts
-# separate by VALUE alone - pale skin against the dark vest, dark boots against the trousers -
-# so keep those contrasts if you recolour anything. Selout is off too: without a border its
-# shadow-to-outline pixels are isolated black specks.
+# HOUSE OUTLINE, NO INNER LINES (render.outline: true, inner_lines: none). The player once
+# dropped the outline to spend its ring of pixels on the figure (scale 9.0 -> 10.2), but in game it
+# blended into the dark ground beside the outlined trees and zombies. A five-variant study
+# (.dev/assets/sprites/player-sprite-study/) put it back AROUND the figure: scale stays 10.2, so
+# the coloured pixels - and the feet hitbox measured on them - are unchanged. Inner lines stay
+# off: selout turns the round chin's shadow into a black bar, and black lines are noise at 16 px.
+# Parts still separate by VALUE - pale skin against the black vest, khaki trousers against the
+# boots - so keep those contrasts if you recolour anything.
+#
+# OFF ROW 31: the outline needs the frame's last pixel, so the roll's and death's down/up
+# root.tx slides are longer than the motion alone needs; they move the art, not the pose.
+#
+# HEADBAND: the `band` region on the skull is the top face row (z 1.40-1.50); the crown carries it
+# round the back half only (its front is under the fringe), and the fringe locks turn band below
+# z 1.56 so the band reads as one unbroken row head-on.
 #
 # LEGS SET APART: hips at y = 0.19 with 0.12 m thighs leave a 2 px gap between the boots, so
 # two feet read at rest and in the down/up walk (the arms are allowed to overhang them).
@@ -45,7 +54,7 @@
 #  - roll: 7 frames at 12 fps, PLAYER_ROLL_DURATION = 7/12.
 
 name: player
-description: The player - big-head chibi soldier, no outline, eight directions.
+description: The player - big-head chibi soldier, house outline, eight directions.
 palette: apocalypse
 frame: [32, 32]
 
@@ -56,13 +65,16 @@ camera:
   fit: [idle, walk, run, attack, interact, roll, death]
 
 render:
-  outline: false
+  outline: true
   inner_lines: none
 
 output:
   sheet_name: "32x32-{anim}-sheet"
   columns: 7
   eight_directions: true   # + down_right, up_right; the game mirrors them for the left-hand pair
+
+x-band: &band [{where: "(z > 1.40) & (z < 1.50)", mat: band}]   # headband where the tufts overlie it
+x-fringe: &fringe [{where: "z < 1.56", mat: band}]   # the fringe locks tuck under the band: only their tips stay hair
 
 materials:
   skin:    {ramp: skin_tan}      # face, neck, bare arms: the light value against the vest
@@ -73,6 +85,7 @@ materials:
   pants:   {ramp: khaki}   # cargo trousers
   gear:    {ramp: worn_black, priority: 2.0}   # boots, gloves, belt, knee pads: the darkest value
   eye:     {color: nose, priority: 6}   # one pixel each; priority so it wins it
+  band:    {ramp: olive_drab}   # headband
 
 groups:
   body:  {k: 0.04}
@@ -124,19 +137,21 @@ parts:
     mat: skin
     regions:
       - {where: "(z > 1.4918) | (x < -0.016)", mat: hair}   # hairline: front of the crown down, all of the back
+      - {where: "(z > 1.40) & (z < 1.50)", mat: band}   # headband: the top face row, all the way round
     ellipsoid: {c: [0, 0, 1.25], r: [0.32, 0.39, 0.31]}
   # crown: a dome over the skull, deeper than it is tall at the back, so the side view is round
-  - {name: hair0, bone: head, group: head, mat: hair,
+  - {name: hair0, bone: head, group: head, mat: hair,   # band on the back half only: the front is under the fringe
+     regions: [{where: "(z > 1.40) & (z < 1.50) & (x < -0.06)", mat: band}],
      ellipsoid: {c: [-0.14, 0, 1.37], r: [0.36, 0.41, 0.23]}}
   # fringe locks: break the hairline and the top edge into steps
-  - {name: hair1, bone: head, group: head, mat: hair,
+  - {name: hair1, bone: head, group: head, mat: hair, regions: *fringe,
      ellipsoid: {c: [0.21, 0.17, 1.51], r: [0.11, 0.13, 0.09]}}
-  - {name: hair2, bone: head, group: head, mat: hair,
+  - {name: hair2, bone: head, group: head, mat: hair, regions: *fringe,
      ellipsoid: {c: [0.18, -0.11, 1.56], r: [0.12, 0.15, 0.08]}}
   # tufts at the back corners: notch the outline without making a brim
-  - {name: hair3, bone: head, group: head, mat: hair,
+  - {name: hair3, bone: head, group: head, mat: hair, regions: *band,
      ellipsoid: {c: [-0.18, -0.22, 1.49], r: [0.12, 0.13, 0.11]}}
-  - {name: hair4, bone: head, group: head, mat: hair,
+  - {name: hair4, bone: head, group: head, mat: hair, regions: *band,
      ellipsoid: {c: [-0.2, 0.24, 1.41], r: [0.12, 0.12, 0.1]}}
   # eyes sit 1.5 px either side of the centre line, which is a pixel boundary
   # (anchor x = 16), so each lands on its own column with skin between. Set in pixels, not metres.
@@ -305,7 +320,7 @@ animations:
       root.pitch: "spin"
       root.tz: "air - 0.1351*crouch"
       # The dive is a body-length long: slide it back so launch and landing stay inboard.
-      root.tx: {right: "-0.1006*dive", down: "-0.1107*dive", up: "0.1006*dive"}
+      root.tx: {right: "-0.1006*dive", down: "-0.75*dive", up: "0.9*dive"}   # longer in down/up: keeps the dive off row 31 (outline)
       pelvis.pitch: "-20*tuck"
       chest.pitch: "-52*tuck + 14*dive - 18*crouch"
       head.pitch: "-46*tuck + 10*dive"
@@ -326,7 +341,7 @@ animations:
       sink: "seq(f, [0, 0, 0, 0, 0, 0.2, 0.45, 1.0])"
     channels:
       root.tz: "-0.1597*kneel - sink"
-      root.tx: {right: "-0.1811*slump", down: "-0.2214*slump", up: "0.1811*slump"}
+      root.tx: {right: "-0.1811*slump", down: "-0.40*slump", down_right: "-0.33*slump", up: "0.1811*slump"}   # down/up longer: off row 31 (outline)
       leg.pitch: "14*kneel"
       shin.pitch: "-92*kneel"          # shins fold flat under the body
       pelvis.pitch: "-18*slump"

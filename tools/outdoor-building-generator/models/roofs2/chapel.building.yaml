@@ -1,0 +1,11 @@
+# Roofs 2: a steep front gable (pitch past 1: the back slope drops out of sight), a chapel's nave.
+name: roofs2-chapel
+description: Clapboard chapel, 4x6, steep shingle front gable.
+footprint: [4, 6]
+heights: [2, 1]
+entry: enter
+seed: 61
+materials: {wall: siding_cream, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: y, pitch: 1.4, overhang: 2}
+door: {w: 10, h: 14}
+windows: {spacing: 18, h: 9, w: 6}

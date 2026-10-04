@@ -1,0 +1,133 @@
+# Colours and materials for building exteriors.
+# 1990s post-apocalyptic survival horror: muted, rained-on, grimy; no bright or saturated colours.
+# Tuned against the game's ground colours (grass #445e4e, forest-floor #4a4530, dirt #453b2e) and the
+# object sheets (tools/object-tile-generator/palettes/objects.yaml), whose outline this shares.
+#
+# Ramps run darkest -> lightest, 5 tones. A face's tone is picked by N.L against the material's `bands`
+# (see DEFAULT_BANDS in bldgen/render.py: a lit roof is tone 3, a south wall tone 2, cast shadow drops
+# one), then the material's `pattern` adds -1/0/+1 per pixel. Add ramps here, never inline in a model.
+
+outline: [31, 28, 24]           # warm worn-black, same as every object sheet
+shadow: [31, 28, 24, 110]       # cast shadow on open ground inside the sprite: RGBA, as the object sheets'
+
+ramps:
+  # --- walls
+  siding_grey:     [[44, 46, 48], [64, 67, 69], [88, 92, 92], [114, 117, 113], [138, 140, 132]]   # faded, rain-greyed painted clapboard
+  siding_green:    [[38, 44, 40], [54, 63, 56], [74, 85, 74], [96, 106, 92], [120, 128, 110]]     # chalky sage paint
+  siding_cream:    [[60, 56, 48], [88, 82, 70], [116, 109, 92], [140, 132, 112], [160, 151, 128]] # grimy off-white
+  plank_wood:      [[42, 36, 30], [62, 53, 42], [84, 72, 56], [106, 93, 73], [128, 114, 90]]      # weathered grey-brown boards
+  barn_red:        [[46, 28, 26], [70, 38, 34], [94, 50, 42], [116, 66, 54], [136, 86, 70]]      # faded barn-paint red boards
+  brick_red:       [[48, 32, 28], [72, 44, 36], [96, 60, 46], [118, 78, 60], [136, 100, 80]]      # soot-dulled red brick
+  cinder_block:    [[52, 52, 50], [74, 74, 71], [98, 97, 92], [122, 120, 112], [142, 140, 130]]   # grey concrete block
+  metal_galv:      [[46, 50, 52], [66, 71, 72], [90, 95, 94], [116, 120, 116], [140, 143, 136]]   # dull galvanized sheet
+
+  # --- roofs
+  roof_tar:        [[34, 33, 33], [46, 45, 44], [60, 58, 56], [76, 74, 70], [94, 91, 85]]         # black tar paper, sun-greyed
+  roof_gravel:     [[44, 42, 38], [60, 57, 51], [78, 74, 66], [98, 93, 83], [118, 112, 100]]      # gravel ballast over tar
+
+  shingle_grey:    [[36, 36, 38], [50, 50, 52], [66, 66, 66], [84, 83, 80], [104, 102, 96]]       # weathered asphalt shingles
+  shingle_brown:   [[42, 32, 28], [60, 45, 38], [80, 60, 48], [100, 78, 62], [120, 98, 80]]       # old cedar shakes
+  tin_rust:        [[46, 32, 26], [68, 46, 34], [92, 62, 44], [114, 82, 60], [134, 104, 80]]      # rusted corrugated tin
+  log_wood:        [[40, 31, 25], [60, 46, 36], [82, 64, 48], [104, 84, 64], [124, 104, 82]]      # dark weathered logs
+
+  # --- trim, doors
+  trim_concrete:   [[50, 50, 48], [72, 72, 69], [96, 95, 90], [122, 120, 112], [146, 144, 134]]   # parapet coping, sills
+  trim_wood:       [[40, 35, 30], [58, 51, 43], [78, 69, 57], [100, 90, 74], [122, 111, 92]]      # dark-stained fascia boards
+  door_wood:       [[36, 28, 24], [52, 40, 32], [70, 54, 42], [90, 71, 55], [110, 89, 70]]        # dark brown door
+  door_metal:      [[38, 42, 44], [54, 59, 61], [72, 78, 79], [94, 100, 99], [116, 121, 118]]     # painted steel door
+
+  # --- overlays: windows, holes, signs, weathering
+  glass:           [[30, 34, 38], [40, 46, 52], [52, 60, 66], [70, 80, 84], [96, 106, 106]]      # grimy dark window glass, dull sky sheen
+  void:            [[18, 17, 16], [22, 21, 19], [26, 24, 22], [30, 28, 25], [34, 32, 28]]        # the dark inside, through a doorway or hole
+  sign:            [[46, 42, 34], [70, 64, 50], [96, 88, 68], [122, 112, 88], [146, 136, 108]]   # faded painted sign board
+  awning:          [[50, 34, 30], [74, 48, 40], [98, 64, 50], [120, 84, 66], [140, 106, 86]]     # sun-faded red canvas
+  moss:            [[34, 40, 30], [46, 54, 38], [60, 70, 46], [76, 86, 56], [94, 102, 68]]       # dull olive moss, as the mossy rocks'
+  grime:           [[34, 32, 28], [44, 41, 36], [56, 52, 45], [68, 64, 55], [82, 77, 66]]        # soot and rain-grime
+  # --- roof equipment
+  equip_grey:      [[56, 57, 54], [80, 81, 77], [106, 106, 100], [132, 131, 122], [154, 152, 140]]   # sun-bleached painted sheet metal (AC units, fan housings)
+  grille_dark:     [[22, 22, 22], [30, 30, 30], [40, 40, 39], [52, 52, 50], [66, 66, 63]]           # a fan grille, the dark behind it
+  stone:           [[50, 49, 46], [72, 70, 65], [96, 93, 86], [120, 116, 106], [142, 137, 124]]   # loose stones, broken concrete
+  puddle:          [[22, 25, 28], [30, 34, 38], [40, 45, 50], [54, 60, 64], [72, 78, 80]]        # standing water, dull sky in it
+  solar:           [[20, 24, 32], [28, 34, 46], [38, 46, 60], [52, 62, 78], [72, 82, 96]]          # solar panel glass, dull blue-black
+  canopy_white:    [[60, 60, 57], [88, 88, 83], [116, 115, 107], [142, 140, 130], [164, 161, 148]]  # grimy white-painted canopy sheet
+  concrete:        [[48, 48, 46], [68, 68, 65], [90, 89, 84], [114, 112, 104], [136, 133, 123]]   # weathered poured concrete
+  rebar:           [[36, 24, 20], [52, 34, 26], [70, 44, 32], [88, 58, 42], [104, 72, 54]]        # rusted reinforcing bar
+  rust:            [[48, 30, 24], [70, 42, 30], [92, 56, 38], [112, 72, 50], [130, 90, 64]]      # rust run-off
+
+# Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
+# the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
+# bldgen/textures.py. `shadow` = tones a cast shadow drops (default 1). `bevel` = tones added to a
+# top face's south edge (a lit lip; default 0).
+materials:
+  siding_grey:   {ramp: siding_grey, pattern: clapboard}
+  siding_green:  {ramp: siding_green, pattern: clapboard}
+  siding_cream:  {ramp: siding_cream, pattern: clapboard}
+  planks:        {ramp: plank_wood, pattern: planks}
+  brick:         {ramp: brick_red, pattern: brick}
+  cinder_block:  {ramp: cinder_block, pattern: cinder}
+  metal_ribbed:  {ramp: metal_galv, pattern: corrugated}
+  logs:          {ramp: log_wood, pattern: logs}
+  roof_tar:      {ramp: roof_tar, top_pattern: tar}
+  # pitched roofs: `roof_pattern` runs along/down the slope; `crease` darkens the far side of a ridge
+  roof_shingle:  {ramp: shingle_grey, roof_pattern: shingles, crease: 1}
+  roof_shake:    {ramp: shingle_brown, roof_pattern: shingles, crease: 1}
+  roof_tin:      {ramp: metal_galv, roof_pattern: tin, crease: 1}
+  roof_tin_rust: {ramp: tin_rust, roof_pattern: tin, crease: 1}
+  roof_sod:      {ramp: moss, roof_pattern: sod, crease: 1}
+  roof_logs:     {ramp: log_wood, roof_pattern: roof_logs, crease: 1}    # split-log cabin roof, all brown
+  roof_gravel:   {ramp: roof_gravel, top_pattern: gravel}
+  trim_concrete: {ramp: trim_concrete, bevel: 1}
+  trim_wood:     {ramp: trim_wood, bevel: 1}
+  band_shadow:   {ramp: trim_concrete, offset: -2}   # the shadow line under a storey band (`offset` = tones added)
+  door_wood:     {ramp: door_wood, pattern: door_planks, shadow: 1}
+  door_metal:    {ramp: door_metal, pattern: door_panel, shadow: 1}
+  door_rollup:   {ramp: metal_galv, pattern: rollup, shadow: 1}       # garage / bay roll-up door
+  glass:         {ramp: glass, pattern: glass}
+  void:          {ramp: void, shadow: 0}
+  boards:        {ramp: plank_wood, pattern: boards, offset: -1}     # boarding-up planks, three tones mixed
+  boards_dark:   {ramp: plank_wood, pattern: boards, offset: -2}
+  boards_light:  {ramp: plank_wood, pattern: boards}
+  shutter:       {ramp: trim_wood, pattern: slats}
+  sign_panel:    {ramp: sign, pattern: lettering}
+  awning:        {ramp: awning, pattern: stripes, top_pattern: stripes}
+  # decals with `coverage` only take where their noise says so (bldgen/textures.py COVERAGE)
+  glass_shards:  {ramp: glass, pattern: glass, coverage: {kind: edge}}
+  moss:          {ramp: moss, top_pattern: gravel, coverage: {kind: blotch, density: 0.7, scale: 3, rise: 0.8}}
+  roof_moss:     {ramp: moss, top_pattern: gravel, coverage: {kind: blotch, density: 0.35, scale: 5}}
+  grime:         {ramp: grime, darken: 1, coverage: {kind: streak, density: 0.5, length: 12, width: 2, jitter: 4}}   # `darken`: keep the wall, drop tones
+  roof_slab:     {ramp: roof_tar, top_pattern: gravel, offset: -1}     # a fallen piece of roof, in the dark of the hole
+  soot:          {ramp: grime, darken: 2, coverage: {kind: blotch, density: 0.6, scale: 5}}   # fire-blackened walls
+  char:          {ramp: grime, darken: 2, coverage: {kind: blotch, density: 0.75, scale: 6}}  # a burnt roof
+  rust_streaks:  {ramp: rust, coverage: {kind: streak, density: 0.3, length: 7, jitter: 2}}
+  # roof equipment (bldgen/features.py ROOF_FEATURES)
+  equipment:     {ramp: equip_grey, bevel: 1}
+  louvre:        {ramp: equip_grey, pattern: slats, prop: true}   # an AC unit's slatted sides
+  grille:        {ramp: grille_dark, top_pattern: mesh, shadow: 0}   # a fan grille
+  turbine:       {ramp: metal_galv, pattern: corrugated, roof_pattern: tin, prop: true}   # a whirlybird's ribbed cap
+  pipe:          {ramp: metal_galv}
+  skylight_glass: {ramp: glass, top_pattern: glass}
+  rock:          {ramp: stone, bevel: 1}
+  rock_dark:     {ramp: stone, bevel: 1, offset: -1}
+  rock_light:    {ramp: stone, bevel: 1, offset: 1}
+  puddle:        {ramp: puddle, top_pattern: glass, shadow: 0, coverage: {kind: pool, rough: 0.5}}
+  moss_patch:    {ramp: moss, top_pattern: gravel, coverage: {kind: pool, rough: 1.4, grain: 0.6, fill: 0.8}}
+  roof_stain:    {ramp: grime, darken: 1, coverage: {kind: pool, rough: 0.9, grain: 0.4}}
+  scrap_tin:     {ramp: tin_rust, top_pattern: corrugated}
+  scrap_ply:     {ramp: plank_wood, top_pattern: boards}
+  dish:          {ramp: equip_grey, offset: 1}                          # a satellite dish's face
+  tank_wood:     {ramp: plank_wood, pattern: staves, prop: true}        # a wooden water tank's staves and hoops
+  solar:         {ramp: solar, top_pattern: cells, roof_pattern: cells}
+  solar_broken:  {ramp: solar, top_pattern: shattered, roof_pattern: shattered}
+  # wall materials added after the first families: `prop` keeps them off the older families' materials sheet
+  barn_red:      {ramp: barn_red, pattern: planks, prop: true}
+  louvre_dark:   {ramp: trim_wood, pattern: slats, offset: -1, prop: true}   # a belfry's slatted opening
+  # canopies (block kind: canopy)
+  canopy_top:    {ramp: canopy_white, top_pattern: seams}
+  canopy_fascia: {ramp: canopy_white, bevel: 1}
+  canopy_stripe: {ramp: awning, offset: 1}                              # the brand stripe round the fascia
+  # ruins (ruin_edge)
+  concrete:      {ramp: concrete, pattern: formwork, top_pattern: gravel, prop: true}
+  concrete_slab: {ramp: concrete, top_pattern: gravel, offset: -2}       # an exposed floor slab, dusty
+  rebar:         {ramp: rebar, shadow: 0}
+  rubble:        {ramp: concrete, bevel: 1}
+  rubble_dark:   {ramp: concrete, bevel: 1, offset: -1}

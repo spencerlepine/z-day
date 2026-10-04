@@ -1,0 +1,12 @@
+# Roofs family: a quonset hut (military base), a half cylinder of corrugated tin, door in the end wall.
+name: roofs-quonset
+description: Quonset hut, 4x6, two tiles tall, galvanized tin, ribbed end walls.
+footprint: [4, 6]
+heights: [2]
+facings: [S, E, W, N]
+entry: enter
+seed: 45
+materials: {wall: metal_ribbed, roof: roof_tin, trim: trim_concrete, door: door_metal}
+roof: {type: quonset, ridge: y}
+door: {w: 12, h: 14}
+windows: {spacing: 40, w: 6, h: 5, z: 18}

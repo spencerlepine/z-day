@@ -1,0 +1,74 @@
+# '90s residential AC condenser, 1x1: a squat sheet-metal cabinet (0.6 m wide x 0.48 m deep x
+# 0.52 m tall, shrunk from a real ~0.75 m unit to fit one cell) on a thin concrete pad. Faded
+# off-white paint on the corner posts, louvred coil-guard fins on the faces, a dark round fan
+# grille on top with a hub, rust creeping up from the feet and streaking down the front, and a
+# black insulated line-set stub on the east side heading north toward the house wall.
+# Base model for every condenser: variants include this file and override only the `ac-*`
+# materials (`ac-patch` / `ac-hole*` / `ac-dent` are inert paint/fin here, rust and gaps on the
+# rusty one). Origin = the cabinet's south-bottom edge at mid-width; the collider is its footprint.
+name: ac-condenser-rusty-variation-1
+description: A faded off-white '90s residential AC condenser unit, rust-streaked, fan grille on top.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 4]
+shadow: {rx: 6, ry: 2.5, dy: -2}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ac-paint:  {ramp: picket-fence-paint, bands: [-0.3, 0.05, 0.6]}
+  ac-fin:    {ramp: picket-fence-paint, bands: [0.3, 0.8, 0.98]}
+  ac-top:    {ramp: picket-fence-paint, bands: [-0.9, -0.6, -0.3]}
+  ac-fan:    {ramp: trash-can-bag, bands: [0.9, 0.95, 0.99], priority: 2}
+  ac-hub:    {ramp: trash-can-steel, bands: [-0.95, -0.8, 0.2], priority: 2.5}
+  ac-rust:   {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6], priority: 1.5}
+  ac-streak: {ramp: lamp_post_rust, bands: [-0.3, 0.05, 0.6], priority: 1.5}
+  ac-patch:  {ramp: picket-fence-paint, bands: [-0.3, 0.05, 0.6], priority: 1.5}
+  ac-hole:   {ramp: picket-fence-paint, bands: [0.3, 0.8, 0.98], priority: 1.6}
+  ac-hole-gap: {ramp: picket-fence-paint, bands: [-0.3, 0.05, 0.6], priority: 1.6}
+  ac-dent:   {ramp: picket-fence-paint, bands: [-0.9, -0.6, -0.3], priority: 1.6}
+  ac-pipe:   {ramp: trash-can-bag}
+  ac-pad:    {ramp: jersey_barrier_concrete}
+  ac-grime:  {ramp: jersey_barrier_grime, priority: 1}
+
+groups:
+  pad: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  pipe: {k: 0.02, join: 0.0}
+
+parts:
+  - name: pad
+    group: pad
+    mat: ac-pad
+    box: {c: [0, 0.22, 0.025], half: [0.36, 0.3, 0.025], radius: 0.01}
+    regions:
+      - {where: "np.sin(x * 9.3 + 0.7) * np.sin(y * 8.1 + 0.2) > 0.5", mat: ac-grime}
+  - name: cabinet
+    group: body
+    mat: ac-paint
+    box: {c: [0, 0.24, 0.3], half: [0.3, 0.24, 0.26], radius: 0.02}
+    regions:
+      # louvred coil guard on the south and east/west faces, corner posts stay paint
+      - {where: "(abs(x) < 0.24) & (z > 0.1) & (z < 0.5) & (np.sin(z * 44) > 0.0)", mat: ac-fin}
+      - {where: "(abs(y - 0.24) < 0.18) & (abs(x) > 0.27) & (z > 0.1) & (z < 0.5) & (np.sin(z * 44) > 0.0)", mat: ac-fin}
+      # variant hooks, inert here: rust blotches between the fins, a missing guard panel
+      - {where: "(np.sin(x * 7.1 + 0.4) * np.sin(z * 9.0 + 1.1) > 0.3) & (np.sin(z * 44) <= 0.0)", mat: ac-patch}
+      - {where: "(y < 0.04) & (x > 0.0) & (x < 0.24) & (z > 0.12) & (z < 0.46) & (np.sin(z * 44) > 0.0)", mat: ac-hole}
+      - {where: "(y < 0.04) & (x > 0.0) & (x < 0.24) & (z > 0.12) & (z < 0.46) & (np.sin(z * 44) <= 0.0)", mat: ac-hole-gap}
+      # rust up from the feet, streaks down the front, rusty top corners
+      - {where: "z < 0.12 + 0.04 * np.sin(x * 9.1 + 1.3)", mat: ac-rust}
+      - {where: "(y < 0.04) & (abs(x + 0.26) < 0.035) & (z > 0.2)", mat: ac-streak}
+      - {where: "(y < 0.04) & (abs(x + 0.1) < 0.03) & (z < 0.3)", mat: ac-streak}
+      - {where: "(abs(x) > 0.26) & (z > 0.48)", mat: ac-streak}
+  - name: lid
+    group: body
+    mat: ac-top
+    box: {c: [0, 0.24, 0.57], half: [0.31, 0.25, 0.02], radius: 0.01}
+    regions:
+      - {where: "(x * x + (y - 0.25) ** 2) < 0.042", mat: ac-fan}
+      - {where: "(x * x + (y - 0.25) ** 2) < 0.004", mat: ac-hub}
+      - {where: "(abs(x) > 0.22) & (abs(y - 0.24) > 0.16)", mat: ac-streak}
+      - {where: "(x < -0.1) & (y < 0.18)", mat: ac-dent}
+  # insulated line-set stub out of the east side, running north to the wall
+  - {name: pipe-out, group: pipe, mat: ac-pipe, cone: {a: [0.28, 0.3, 0.32], b: [0.38, 0.3, 0.32], r1: 0.045, r2: 0.045}}
+  - {name: pipe-run, group: pipe, mat: ac-pipe, cone: {a: [0.38, 0.3, 0.32], b: [0.38, 0.52, 0.12], r1: 0.045, r2: 0.045}}

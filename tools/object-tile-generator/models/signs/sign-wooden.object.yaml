@@ -1,0 +1,43 @@
+# Weathered wooden sign, 1x1 cell (the `wooden_sign` interactable): two silvered planks, a gap
+# between, nailed across two creosote posts whose pointed tops stick up past the board. The face looks south, at
+# the camera, so it gets fixed `bands` (the light is from the north). Carved lettering = two short
+# rows of dark dashes (regions). The planks hang a touch crooked (roll). Every sign-* shares this
+# foot and box (verify-maps reads one collider for the interactable); `margin: 2`
+# keeps the outline 1 px off the edge for the atlas's highlight ring.
+name: sign-wooden
+description: A weathered wooden plank sign on two posts, carved lettering worn into it.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 4]
+shadow: {rx: 5, ry: 1.5, dy: -0.5}
+seed: 1
+render: {margin: 2, depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:  {ramp: telephone-pole-creosote}
+  plank: {ramp: sign-wood-plank, bands: [-0.95, -0.8, 0.2]}
+  carve: {ramp: telephone-pole-creosote, bands: [5, 6, 7], priority: 2}
+
+groups:
+  posts: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post-w, group: posts, mat: post, cone: {a: [-0.26, 0.06, 0], b: [-0.26, 0.06, 0.74], r1: 0.05, r2: 0.045}}
+  - {name: post-e, group: posts, mat: post, cone: {a: [0.26, 0.06, 0], b: [0.26, 0.06, 0.74], r1: 0.05, r2: 0.045}}
+  - {name: tip-w, group: posts, mat: post, cone: {a: [-0.26, 0.06, 0.74], b: [-0.26, 0.06, 0.82], r1: 0.045, r2: 0.01}}
+  - {name: tip-e, group: posts, mat: post, cone: {a: [0.26, 0.06, 0.74], b: [0.26, 0.06, 0.82], r1: 0.045, r2: 0.01}}
+  - name: plank-top
+    group: board
+    mat: plank
+    rot: [0, 0, 3]
+    box: {c: [0, 0.0, 0.64], half: [0.34, 0.025, 0.1]}
+    regions:
+      - {where: "(abs(z - 0.64) < 0.03) & (abs(x) < 0.24) & (((x + 0.24) % 0.12) < 0.08)", mat: carve}
+  - name: plank-low
+    group: board
+    mat: plank
+    rot: [0, 0, -6]
+    box: {c: [0.02, 0.0, 0.42], half: [0.31, 0.025, 0.09]}
+    regions:
+      - {where: "(abs(z - 0.42) < 0.03) & (abs(x + 0.04) < 0.16) & (((x + 0.2) % 0.12) < 0.08)", mat: carve}

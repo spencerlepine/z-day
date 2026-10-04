@@ -1,0 +1,29 @@
+# A small rain puddle, 1x1, flat on the ground: murky grey-blue water in a wet mud rim, one
+# flat strip of dull sky sheen. Walk-through: no collider. Also the small base the pairs include.
+name: puddle-small-variation-1
+description: A small puddle of murky rain water in a wet mud rim.
+cells: [1, 1]
+foot: [8, 9]
+box: null
+shadow: null    # lies flat on the ground
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.4, threshold: 0.35}}
+
+materials:
+  mud: {ramp: puddle_mud, bands: [0.05, 0.5]}
+  water: {ramp: puddle_water, bands: [0.05, 0.5, 2.0]}
+  sheen: {ramp: puddle_water, bands: [-9, -9, -9]}
+
+groups:
+  rim: {k: 0.0}
+  water: {k: 0.03, join: 0.0}
+
+parts:
+  - {name: rim, group: rim, mat: mud, ellipsoid: {c: [0, 0, 0.0], r: [0.25, 0.23, 0.02]}, noise: {amp: 0.01, freq: 9}}
+  - name: water
+    group: water
+    mat: water
+    ellipsoid: {c: [0.01, 0.01, 0.01], r: [0.19, 0.17, 0.02]}
+    noise: {amp: 0.008, freq: 10}
+    regions:
+      - {where: "abs(y - 0.6 * x - 0.03) < 0.045", mat: sheen}

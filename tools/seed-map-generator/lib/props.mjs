@@ -2,7 +2,7 @@
 // them), placed against the structures a chunk has and beside its paths. Data in `CONFIG.props`.
 
 import { isWaterGid } from './tiles.mjs';
-import { EmplacementShape, FencePiece, Footing, PropAnchor, WallPiece } from './vocabulary.mjs';
+import { EmplacementShape, FencePiece, Footing, PropAnchor, WallGapPiece, WallPiece } from './vocabulary.mjs';
 import { CONFIG } from './config.mjs';
 import { createRng, rngSeed } from './rng.mjs';
 import { CARDINAL_OFFSETS, idx, inBounds } from './grid.mjs';
@@ -38,6 +38,12 @@ import { floodReach, hashString, markAround, markApproaches } from './containers
  *    wall, water, object, interactable or earlier prop — and `spacing` tiles from any other group;
  *  - **stand on the wrong ground**: every footprint cell has one of the family's `footings`.
  *
+ * ── Afloat props (`footings: [Footing.WATER]`) ───────────────────────────────
+ * A family whose only footing is water (a half-sunk boat) places collider-less objects on
+ * `ground-decor` over bare water, at `PropAnchor.WATER_EDGE` only: flush against reached dry land,
+ * so it is seen from the bank. Water is occupied and never walked, so for it "dry, free and reached"
+ * reads "bare water", and its ring may be water or walkable ground; every other rule holds.
+ *
  * ── Fenced yards (`PropAnchor.YARD`) ─────────────────────────────────────────
  * A `yard` family places a RUN of 1x1 fence pieces rather than one object: a U from beside a
  * building's south-west corner down `depth` rows, east along a row below its door approach and back
@@ -55,7 +61,11 @@ import { floodReach, hashString, markAround, markApproaches } from './containers
  * path), else a random way; flanks run back from the front's ends, and the far side stays open. Each
  * cell's piece follows from its run neighbours (`WallPiece`). It keeps every rule of a single prop,
  * applied to the whole run: the ring round every run cell walkable (the open U inside included),
- * `spacing` from other groups, and the route.
+ * `spacing` from other groups, and the route. With `gapChance`, that share of its straights become
+ * walk-through gaps (`WallGapPiece`, on `ground-decor`) whose run neighbours then take end caps; a
+ * gap only stands where every piece beside it still has a run neighbour, and its step in and out lie in
+ * the walkable ring. The ground round each gap is marked occupied, as a yard's gate is, so nothing
+ * after stands in it.
  *
  * Both run kinds share one check-and-commit (`tryRun`): only how the cells are laid out differs.
  *
@@ -88,7 +98,11 @@ const PROPS_BY_FAMILY = Object.fromEntries(CONFIG.props.families.map((f) => [f.n
     if (PROPS_BY_FAMILY[f.name].length === 0) throw new Error(`props.families.${f.name}: no object of ${f.sheet} matches ${f.match}`);
     for (const room of f.where.rooms ?? []) if (!roomNames.has(room)) throw new Error(`props.families.${f.name}: no room named "${room}"`);
     for (const a of Object.keys(f.anchors)) if (!anchors.has(a)) throw new Error(`props.families.${f.name}: "${a}" is not a PropAnchor`);
-    for (const ft of f.footings) if (!footings.has(ft) || ft === Footing.WATER) throw new Error(`props.families.${f.name}: footing "${ft}" — a dry Footing only`);
+    for (const ft of f.footings) if (!footings.has(ft)) throw new Error(`props.families.${f.name}: "${ft}" is not a Footing`);
+    if (f.footings.includes(Footing.WATER) && (f.footings.length !== 1 || Object.keys(f.anchors).some((a) => a !== PropAnchor.WATER_EDGE) || f.emplacement)) {
+      throw new Error(`props.families.${f.name}: Footing.WATER is an afloat family's only footing, and PropAnchor.WATER_EDGE its only anchor`);
+    }
+    if (f.footings.includes(Footing.WATER) && PROPS_BY_FAMILY[f.name].some((o) => !o.walkThrough)) throw new Error(`props.families.${f.name}: an afloat family's objects have no collider`);
     if ((PropAnchor.YARD in f.anchors) !== Boolean(f.yard)) throw new Error(`props.families.${f.name}: a \`yard\` block goes with PropAnchor.YARD, and only with it`);
     if (f.yard && Object.keys(f.anchors).length !== 1) throw new Error(`props.families.${f.name}: PropAnchor.YARD is a yard family's only anchor`);
     for (const piece of f.yard ? Object.values(FencePiece) : []) {
@@ -97,6 +111,9 @@ const PROPS_BY_FAMILY = Object.fromEntries(CONFIG.props.families.map((f) => [f.n
     if ((PropAnchor.KIN in f.anchors) !== Boolean(f.kin?.length)) throw new Error(`props.families.${f.name}: a \`kin\` list goes with PropAnchor.KIN, and only with it`);
     if (f.yard && f.emplacement) throw new Error(`props.families.${f.name}: a \`yard\` or an \`emplacement\`, not both`);
     for (const piece of f.emplacement ? Object.values(WallPiece) : []) {
+      if (!PROPS_BY_FAMILY[f.name].some((o) => o.name === `${f.emplacement.style}-${piece}`)) throw new Error(`props.families.${f.name}: no "${f.emplacement.style}-${piece}" in ${f.sheet}`);
+    }
+    for (const piece of f.emplacement?.gapChance ? Object.values(WallGapPiece) : []) {
       if (!PROPS_BY_FAMILY[f.name].some((o) => o.name === `${f.emplacement.style}-${piece}`)) throw new Error(`props.families.${f.name}: no "${f.emplacement.style}-${piece}" in ${f.sheet}`);
     }
     for (const shape of Object.keys(f.emplacement?.shapes ?? {})) if (!Object.values(EmplacementShape).includes(shape)) throw new Error(`props.families.${f.name}: "${shape}" is not an EmplacementShape`);
@@ -151,11 +168,12 @@ function footprintBox(object) {
  * `{ placed, sheets }`: the count per family and the sheets drawn from (the chunk lists those in
  * `tilesets`).
  *
- * `structures` are the structural passes' records: `compounds` (`{ yard, wall, gaps }`), `buildings`
+ * `waterReserve` marks the cells occupied only to keep structures off the planned water (a
+ * `PropAnchor.WATER_EDGE` placement may stand there). `structures` are the structural passes' records: `compounds` (`{ yard, wall, gaps }`), `buildings`
  * (`{ x, y, side, depth }`), `pens` (`{ gap }`, kept clear only), `trails` (cell-index arrays) and
  * `path` (the plan's `path` mask) — the last two are what `PropAnchor.PATH` stands beside.
  */
-export function placeChunkProps({ mapId, roomIdx, room, width, height, interior, layers, occupancy, interactables, structures }) {
+export function placeChunkProps({ mapId, roomIdx, room, width, height, interior, layers, occupancy, waterReserve, interactables, structures }) {
   const placed = {};
   const sheets = new Set();
   const families = CONFIG.props.families.filter((f) => appliesTo(f.where, room));
@@ -179,6 +197,10 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
     }
   }
   const dryFree = (i) => interior.mask[i] === 1 && baseLayer[i] !== 0 && structureLayer[i] === 0 && !isWaterGid(overlayLayer[i]);
+  // Water with nothing on it yet; `wetFree` also bare of ground decor, for an afloat family's cells.
+  const openWater = (i) => interior.mask[i] === 1 && baseLayer[i] !== 0 && structureLayer[i] === 0 && objectLayer[i] === 0 && isWaterGid(overlayLayer[i]);
+  const wetFree = (i) => openWater(i) && decorLayer[i] === 0;
+  const afloatOf = (family) => family.footings.includes(Footing.WATER);
   const walk = new Uint8Array(n);
   for (let i = 0; i < n; i++) walk[i] = dryFree(i) && !BLOCKING_OBJECT_GIDS.has(objectLayer[i]) && !blocker[i] ? 1 : 0;
 
@@ -277,6 +299,15 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
     },
     [PropAnchor.BUILDING_PATH]: () => anchorCandidates[PropAnchor.PATH]().filter(inFront),
     [PropAnchor.BUILDING_FRONT]: () => anchorCandidates[PropAnchor.OPEN]().filter(inFront),
+    // The shore: a dry family's cells beside open water, or an afloat family's beside reached dry land.
+    // Its candidates may stand in `waterReserve` (the band kept for water before it was finished).
+    [PropAnchor.WATER_EDGE]: (family) => {
+      const afloat = afloatOf(family);
+      const cells = [];
+      for (let i = 0; i < n; i++) if (afloat ? wetFree(i) : walk[i]) cells.push(i);
+      const other = afloat ? (i) => walk[i] === 1 && reach[i] === 1 : openWater;
+      return againstWall(cells, (x, y) => inBounds(x, y, width, height) && other(idx(x, y, width))).map((c) => ({ ...c, shore: true }));
+    },
     [PropAnchor.OPEN]: () => {
       const out = [];
       for (let i = 0; i < n; i++) if (walk[i]) out.push({ x: i % width, y: Math.floor(i / width), normal: OPEN_NORMAL, isWall: null });
@@ -298,13 +329,15 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
     const cells = object.cells.map((c) => ({ x: footX + c.dx, y: footY + c.dy, gid: c.gid, blocks: c.blocks }));
     const wallAt = (x, y) => isWall !== null && isWall(x, y);
     const avoided = (i) => cand.avoid?.[i] === 1;
+    // An afloat family stands on water, which is occupied and never walked: `wetFree` is its ground.
+    const afloat = afloatOf(family);
 
     for (const c of cells) {
       if (!inBounds(c.x, c.y, width, height)) return null;
       const i = idx(c.x, c.y, width);
-      if (!dryFree(i) || objectLayer[i] !== 0 || interactableAt[i] || keepOut[i] || propAt[i] || wallAt(c.x, c.y) || avoided(i)) return null;
-      if (occupancy[i] && !spacingRing[i]) return null;
-      if ((c.blocks || object.walkThrough) && (!walk[i] || !reach[i] || !family.footings.includes(cellFooting(baseLayer[i], overlayLayer[i], underlayLayer[i])))) return null;
+      if (!(afloat ? wetFree(i) : dryFree(i)) || objectLayer[i] !== 0 || interactableAt[i] || keepOut[i] || propAt[i] || wallAt(c.x, c.y) || avoided(i)) return null;
+      if (occupancy[i] && !spacingRing[i] && !afloat && !(cand.shore && waterReserve[i])) return null;
+      if ((c.blocks || object.walkThrough) && ((!afloat && (!walk[i] || !reach[i])) || !family.footings.includes(cellFooting(baseLayer[i], overlayLayer[i], underlayLayer[i])))) return null;
     }
     // Flush: every footprint cell on the wall side touches the wall.
     if (isWall !== null) {
@@ -332,7 +365,7 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
         if (x >= fx0 && x < fx0 + fp.w && y >= fy0 && y < fy0 + fp.h) continue;
         if (!inBounds(x, y, width, height)) return null;
         const i = idx(x, y, width);
-        if (!walk[i] && !wallAt(x, y) && propAt[i] !== group) return null;
+        if (!walk[i] && !wallAt(x, y) && propAt[i] !== group && !(afloat && wetFree(i))) return null;
       }
     }
     // The route: nothing reached before may be cut off.
@@ -462,11 +495,26 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
     const flanks = shape === EmplacementShape.U ? [0, length - 1] : shape === EmplacementShape.L ? [flank ? 0 : length - 1] : [];
     for (const u of flanks) for (let v = 1; v < depth; v++) local.push(at(u, v));
     const inRun = new Set(local.map((c) => `${c.x},${c.y}`));
+    const joinOf = (c, walls) => JOIN_OFFSETS.reduce((bits, o) => bits | (walls.has(`${c.x + o.dx},${c.y + o.dy}`) ? o.bit : 0), 0);
+    const walls = new Set(inRun);
+    const gaps = new Map();
+    for (const c of local) {
+      const key = `${c.x},${c.y}`;
+      const straight = WALL_PIECE_BY_JOIN[joinOf(c, inRun)];
+      if (!emplacement.gapChance || (straight !== WallPiece.HORIZONTAL && straight !== WallPiece.VERTICAL) || roll() >= emplacement.gapChance) continue;
+      if (JOIN_OFFSETS.some((o) => gaps.has(`${c.x + o.dx},${c.y + o.dy}`))) continue;
+      walls.delete(key);
+      if (local.some((d) => walls.has(`${d.x},${d.y}`) && joinOf(d, walls) === 0)) walls.add(key);
+      else gaps.set(key, straight === WallPiece.HORIZONTAL ? WallGapPiece.HORIZONTAL : WallGapPiece.VERTICAL);
+    }
+    const piece = (name) => PROPS_BY_FAMILY[family.name].find((o) => o.name === `${emplacement.style}-${name}`);
     const cells = local.map((c) => {
-      const join = JOIN_OFFSETS.reduce((bits, o) => bits | (inRun.has(`${c.x + o.dx},${c.y + o.dy}`) ? o.bit : 0), 0);
-      return { ...c, object: PROPS_BY_FAMILY[family.name].find((o) => o.name === `${emplacement.style}-${WALL_PIECE_BY_JOIN[join]}`) };
+      const gap = gaps.get(`${c.x},${c.y}`);
+      return { ...c, gap: Boolean(gap), object: piece(gap ?? WALL_PIECE_BY_JOIN[joinOf(c, walls)]) };
     });
-    return tryRun(family, cells, { ring: true, spacing: family.spacing }) !== 0;
+    if (tryRun(family, cells, { ring: true, spacing: family.spacing }) === 0) return false;
+    for (const c of cells) if (c.gap) markAround(occupancy, width, height, c.x, c.y, 1);
+    return true;
   };
 
   for (const family of families) {

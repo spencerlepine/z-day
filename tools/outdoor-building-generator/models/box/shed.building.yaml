@@ -1,0 +1,13 @@
+# Size 2 of the box family: a garden shed. `facade`: small door, no real entrance.
+name: box-shed
+description: Plank shed, 2x2 footprint, flat tar roof.
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 12
+materials: {wall: planks, roof: roof_tar, trim: trim_wood, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {w: 9, h: 12, depth: 2}
+parts:
+  - {box: [4, "D-7", "deck", 7, "D-4", "deck+4"], mat: trim_concrete, tag: stovepipe}   # back-left: shows the turn
+windows: {walls: [east, west], w: 6, h: 5, spacing: 20}

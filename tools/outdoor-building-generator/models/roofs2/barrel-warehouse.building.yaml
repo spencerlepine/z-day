@@ -1,0 +1,14 @@
+# Roofs 2: a low barrel roof across the camera (a 1950s warehouse / bowstring-truss hall), tin.
+name: roofs2-barrel-warehouse
+description: Concrete-block warehouse, 6x4, low galvanized barrel roof, ridge east-west.
+footprint: [6, 4]
+heights: [2, 1]
+entry: enter
+seed: 66
+materials: {wall: cinder_block, roof: roof_tin, trim: trim_concrete, door: door_rollup}
+roof: {type: barrel, ridge: x, rise: 10, overhang: 2}
+door: {x: 30, w: 16, h: 14}
+windows: {spacing: 24, w: 10, h: 5, z: 20}
+features:
+  - {type: turbine_vent, x: 20, y: 28}
+  - {type: turbine_vent, x: 64, y: 28}

@@ -1,0 +1,11 @@
+# Roofs 2: a mansard, steep shingled sides all round and a low cap (downtown, a police station, motel office).
+name: roofs2-mansard
+description: Brick office, 6x4, slate mansard roof.
+footprint: [6, 4]
+heights: [2, 1]
+entry: enter
+seed: 65
+materials: {wall: brick, roof: roof_shingle, trim: trim_concrete, door: door_metal}
+roof: {type: mansard, pitch_low: 1.4, knee: 0.45, pitch: 0.2, overhang: 2}
+door: {x: 40, w: 10, h: 14}
+windows: {spacing: 20}

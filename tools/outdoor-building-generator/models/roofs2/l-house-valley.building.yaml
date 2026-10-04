@@ -1,0 +1,15 @@
+# Roofs 2: an L house with two gables meeting in a valley: the front wing's ridge runs into the main roof.
+name: roofs2-l-house-valley
+description: L-shaped clapboard house, 6x5, shingle cross gable (valley join).
+blocks:
+  - {rect: [0, 2, 6, 5], roof: {type: gable, ridge: x}}
+  - {rect: [0, 0, 3, 2], roof: {type: gable, ridge: y, extend: {north: 24}}}
+heights: [1, 2]
+entry: enter
+seed: 68
+materials: {wall: siding_green, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, pitch: 0.6, overhang: 2}
+door: {block: 0, x: 62, w: 9, h: 13}
+windows: {spacing: 20}
+features:
+  - {type: chimney, block: 0, x: 80, y: 26, h: 8}

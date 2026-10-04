@@ -1,0 +1,31 @@
+# Trailers family (suburbs, woods edges): an older, neglected single-wide. Sun-faded harvest-tan ribbed
+# siding with a brown band, rust runs and grime, skirting kicked out in places, the door near the west
+# end over a little wooden step, a rusted tin barrel roof with stains and a loose patch sheet.
+name: trailers-trailer-rusted
+description: Single-wide mobile home, 6x2, faded tan ribbed siding with a brown band, rust runs, rusted tin barrel roof with stains, door near the west end.
+footprint: [6, 2]
+heights: [1]
+entry: enter
+seed: 243
+materials: {wall: trailer_tan, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: barrel, ridge: x, rise: 4, overhang: 2, fascia: 0}
+door: {x: 20, w: 8, h: 13, sill: 4}
+windows: {spacing: 22, w: 10, h: 4, z: 8, walls: [south, north]}
+parts:
+  - {box: [-1, -1, 0, 38, 33, 4], mat: skirting, decal: true, tag: skirting}
+  - {box: [38, -1, 0, 50, 3, 4], mat: void, decal: true, tag: skirting-gap}     # a skirting panel kicked out
+  - {box: [50, -1, 0, 97, 33, 4], mat: skirting, decal: true, tag: skirting}
+  - {box: [38, 4, 0, 50, 33, 4], mat: skirting, decal: true, tag: skirting}
+  - {box: [-1, -1, 4, 19, 33, 6], mat: trailer_band_brown, decal: true, tag: band}      # round the door
+  - {box: [29, -1, 4, 97, 33, 6], mat: trailer_band_brown, decal: true, tag: band}
+  - {box: [19, 4, 4, 29, 33, 6], mat: trailer_band_brown, decal: true, tag: band}
+  - {box: [18, 0, 0, 30, 2, 3], mat: planks, tag: step}
+features:
+  - {type: weather, kind: rust_streaks}
+  - {type: weather, kind: grime}
+  - {type: vent_pipe, x: 30, y: 18, h: 4}
+  - {type: turbine_vent, x: 58, y: 14}
+  - {type: stain, x: 8, y: 4, w: 16, d: 10}
+  - {type: stain, x: 64, y: 16, w: 14, d: 9}
+  - {type: scrap_sheet, x: 40, y: 6, w: 14, d: 9, mat: roof_tin, angle: -6, seed: 2}
+  - {type: roof_rocks, x: 44, y: 9, w: 5, d: 5, count: 1, size: 3, seed: 5}

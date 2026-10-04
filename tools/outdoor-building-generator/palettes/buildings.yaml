@@ -59,6 +59,11 @@ ramps:
   fs_brown:        [[42, 29, 23], [62, 42, 32], [84, 57, 42], [104, 74, 56], [124, 93, 72]]       # Forest Service brown: chocolate-brown paint, sun-dulled
   greenhouse_glass: [[42, 52, 52], [62, 76, 76], [86, 100, 98], [112, 126, 122], [138, 150, 144]]  # greenhouse glazing: grimy panes, pale sky in them, a green cast from the beds inside
   polycarb:        [[60, 62, 56], [86, 89, 81], [112, 115, 105], [136, 138, 126], [156, 157, 144]]  # sun-yellowed corrugated polycarbonate sheet, milky
+  trailer_white:   [[60, 60, 56], [90, 89, 82], [118, 116, 105], [142, 139, 125], [162, 158, 142]]  # mobile home: grimy off-white ribbed aluminium siding
+  trailer_tan:     [[58, 52, 40], [86, 77, 59], [112, 101, 78], [136, 124, 97], [156, 143, 113]]   # mobile home: sun-faded harvest-tan aluminium siding
+  wh_blue:         [[34, 42, 48], [48, 60, 68], [64, 79, 88], [86, 100, 106], [108, 120, 122]]     # warehouse: chalky faded factory-blue ribbed steel siding
+  wh_green:        [[36, 44, 40], [50, 62, 56], [68, 82, 72], [90, 102, 90], [112, 122, 106]]     # warehouse: faded industrial green ribbed steel siding
+  wh_tan:          [[56, 50, 42], [80, 72, 60], [104, 95, 79], [128, 118, 99], [148, 137, 116]]   # warehouse: sun-bleached tan / buff ribbed steel siding
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
 # the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
@@ -142,6 +147,24 @@ materials:
   glass_cracked: {ramp: greenhouse_glass, pattern: shattered, roof_pattern: shattered, top_pattern: shattered, prop: true}   # smashed greenhouse panes: cracks and holes (a decal: `stain` with `mat`)
   polycarb:      {ramp: polycarb, pattern: corrugated, roof_pattern: tin, top_pattern: seams, crease: 1, prop: true}   # corrugated polycarbonate glazing (hoop / farm greenhouse)
   polycarb_crazed: {ramp: polycarb, offset: -1, pattern: shattered, roof_pattern: shattered, top_pattern: shattered, prop: true}   # sun-crazed, cracked polycarbonate (a decal: `stain` with `mat`)
+  trailer_white: {ramp: trailer_white, pattern: corrugated, top_pattern: corrugated, prop: true}   # mobile home ribbed aluminium siding (walls; top: a tipped-over trailer's side)
+  trailer_tan:   {ramp: trailer_tan, pattern: corrugated, top_pattern: corrugated, prop: true}
+  trailer_band_brown: {ramp: fs_brown, pattern: corrugated, top_pattern: corrugated, prop: true}   # the painted colour band along a trailer (a wall decal)
+  trailer_band_blue:  {ramp: tarp_blue, pattern: corrugated, top_pattern: corrugated, prop: true}
+  skirting:      {ramp: siding_cream, pattern: planks, top_pattern: planks, offset: -2, prop: true}   # vinyl skirting panels round a trailer's base (a wall decal)
+  wh_galv:       {ramp: metal_galv, pattern: corrugated, offset: -1, prop: true}   # warehouse walls: weathered galvanized ribbed steel, a tone under metal_ribbed
+  wh_blue:       {ramp: wh_blue, pattern: corrugated, prop: true}     # warehouse walls: painted ribbed steel
+  wh_green:      {ramp: wh_green, pattern: corrugated, prop: true}
+  wh_tan:        {ramp: wh_tan, pattern: corrugated, prop: true}
+  trim_galv:     {ramp: metal_galv, bevel: 1, prop: true}             # galvanized corner / eave / barge flashing, door headers (warehouses)
+  block_base:    {ramp: cinder_block, pattern: cinder, offset: -1, prop: true}   # the concrete-block knee wall under a warehouse's steel siding (a wall decal band)
+  # silos (farm): round drums are `water_tank` features, `mat` / `cap_mat` below
+  bin_galv:      {ramp: metal_galv, pattern: rollup, offset: 1, prop: true}      # grain bin: bright galvanized sheet, horizontal corrugations
+  bin_galv_dull: {ramp: metal_galv, pattern: rollup, prop: true}                 # the same, years out and dulled
+  bin_rust:      {ramp: tin_rust, pattern: rollup, prop: true}                  # the same, rusted through
+  stave_concrete: {ramp: concrete, pattern: brick, prop: true}                # concrete-stave silo: staves laid in running bond
+  stave_concrete_stained: {ramp: concrete, pattern: brick, offset: -1, prop: true}   # the same, rain-stained dark
+  tank_wood_dark: {ramp: plank_wood, pattern: staves, offset: -1, prop: true}  # a wooden water tank gone grey and wet
   # canopies (block kind: canopy)
   canopy_top:    {ramp: canopy_white, top_pattern: seams}
   canopy_fascia: {ramp: canopy_white, bevel: 1}

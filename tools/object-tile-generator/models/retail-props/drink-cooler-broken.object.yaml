@@ -1,0 +1,48 @@
+# The drink cooler (2x2), broken: the cooler of drink-cooler gone dark and dead, its west door glass
+# smashed out to the frame, the east door hanging open, the shelves stripped but for a few cans,
+# glass and a crushed can on the floor in front. Collides on its footprint (bottom row).
+name: drink-cooler-broken
+description: A dead drink cooler, one glass door smashed out and the other hanging open, shelves stripped.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  header:  {ramp: fire-hydrant-red, bands: [-0.9, -0.6, -0.2], priority: 2}
+  dark:    {ramp: campfire-char, bands: [-0.7, -0.3, 0.2], priority: 2}
+  glass:   {ramp: garage-glass, bands: [-0.7, -0.3, 0.2], priority: 2}
+  shard:   {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  shelf:   {ramp: payphone-steel, bands: [-0.7, -0.3, 0.2], priority: 3}
+  can:     {ramp: cellar-jar-peach, bands: [-0.7, -0.3, 0.2], priority: 3}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  handle:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: body
+    box: {c: [0, 0.3, 0.72], half: [0.88, 0.24, 0.72], radius: 0.02}
+    regions:
+      - {where: "(y < 0.08) & (z > 1.24) & (z < 1.38) & (abs(x) < 0.8)", mat: header}
+      - {where: "(y < 0.08) & (z < 0.1)", mat: kick}
+      - {where: "(z < 0.25) & (x > 0.5) & (y < 0.1)", mat: rust}
+      - {where: "(y < 0.08) & (x > 0.05) & (x < 0.82) & (z > 0.14) & (z < 1.2)", mat: dark}
+      - {where: "(y < 0.08) & (x < -0.05) & (x > -0.82) & (z > 0.14) & (z < 1.2)", mat: dark}
+      - {where: "(y < 0.08) & (z > 0.14) & (z < 1.2) & (abs(x) > 0.05) & (abs(x) < 0.82) & (abs(((z - 0.14) % 0.27) - 0.02) < 0.02)", mat: shelf}
+      - {where: "(y < 0.08) & (x < -0.4) & (x > -0.6) & (z > 0.47) & (z < 0.6)", mat: can}
+      - {where: "(y < 0.08) & (x < -0.05) & (x > -0.82) & (z > 0.14) & (z < 1.2) & ((x + z * 0.6 + 10) % 0.5 < 0.07)", mat: shard}
+  # the east door swung open, edge-on
+  - {group: bits, mat: glass, box: {c: [0.84, -0.0, 0.68], half: [0.03, 0.06, 0.55]}, rot: [0, 0, -50]}
+  - {group: bits, mat: handle, box: {c: [-0.12, 0.05, 0.68], half: [0.02, 0.03, 0.26]}}
+  # glass and a crushed can on the floor
+  - {group: bits, mat: shard, box: {c: [-0.5, 0.03, 0.015], half: [0.05, 0.03, 0.01]}, rot: [0, 0, 30]}
+  - {group: bits, mat: shard, box: {c: [-0.2, 0.04, 0.015], half: [0.04, 0.025, 0.01]}, rot: [0, 0, -20]}
+  - {group: bits, mat: can, cone: {a: [0.2, 0.03, 0.04], b: [0.32, 0.05, 0.04], r1: 0.04, r2: 0.035}}

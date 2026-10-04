@@ -1,0 +1,30 @@
+# Silos family (farm): a galvanized corrugated steel grain bin on a concrete pad, cut off at 3 tiles. Round, so
+# one facing (S). The block is only the pad (fascia 15 / parapet 14 leave a 2 px slab); the drum and its low
+# conical cap are a big `water_tank` feature (16-sided, so it shades round). Per-condition drums swap `mat`.
+name: silos-silo-bin
+description: Galvanized steel grain bin, 2x2, round drum on a concrete pad, low conical tin cap, ladder, aeration fan.
+footprint: [2, 2]
+blocks:
+  - {rect: [0, 0, 2, 2], h: 1}
+heights: [3]
+facings: [S]
+entry: facade
+seed: 251
+materials: {wall: trim_concrete, roof: concrete_slab, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 15, parapet: 14, rim: 0, storey_band: 0}
+features:
+  - {type: water_tank, x: 1.5, y: 1.5, r: 14.5, legs: 0, h: 42, cap: 9, mat: bin_galv, cap_mat: roof_tin, conditions: [intact]}
+  - {type: water_tank, x: 1.5, y: 1.5, r: 14.5, legs: 0, h: 42, cap: 9, mat: bin_galv_dull, cap_mat: roof_tin_dull, conditions: [abandoned-1]}
+  - {type: water_tank, x: 1.5, y: 1.5, r: 14.5, legs: 0, h: 42, cap: 9, mat: bin_rust, cap_mat: roof_tin_rust, conditions: [abandoned-2]}
+  - {type: scrap_sheet, x: 2, y: 2, w: 9, d: 6, angle: 20, mat: scrap_tin, conditions: [abandoned-2]}
+parts:
+  # bolted ring seams round the drum
+  - {box: [0, 0, 17, 32, 32, 18], mat: frame_galv, decal: true, tag: seam}
+  - {box: [0, 0, 32, 32, 32, 33], mat: frame_galv, decal: true, tag: seam}
+  # ladder up the south side (rails + cage hoops are paint on the drum)
+  - {box: [9, 0, 5, 13, 4, 44], mat: louvre, decal: true, tag: ladder}
+  - {box: [9, 0, 5, 10, 4, 44], mat: equipment, decal: true, tag: ladder}
+  - {box: [12, 0, 5, 13, 4, 44], mat: equipment, decal: true, tag: ladder}
+  # aeration fan housing at the foot, south-east
+  - {box: [24, 1, 2, 31, 7, 9], mat: equipment, tag: fan}
+  - {box: [25, 0.5, 3, 30, 1.5, 8], mat: grille, decal: true, tag: fan-grille}

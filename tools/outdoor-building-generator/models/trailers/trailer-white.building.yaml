@@ -1,0 +1,25 @@
+# Trailers family (suburbs, woods edges): a '90s single-wide, the blue-band colourway of trailer-cream:
+# off-white ribbed aluminium siding with a faded blue band, vinyl skirting, small windows, the door near
+# the east end over a little wooden step (inside the footprint, under the eave), a low galvanized barrel roof.
+name: trailers-trailer-white
+description: Single-wide mobile home, 6x2, off-white ribbed siding with a faded blue band, skirting, low tin barrel roof, door near the east end.
+footprint: [6, 2]
+heights: [1]
+entry: enter
+seed: 242
+materials: {wall: trailer_white, roof: roof_tin, trim: trim_concrete, door: door_metal}
+roof: {type: barrel, ridge: x, rise: 4, overhang: 2, fascia: 0}
+door: {x: 68, w: 8, h: 13, sill: 4}
+windows: {spacing: 22, w: 10, h: 4, z: 8, walls: [south, north]}
+parts:
+  - {box: [-1, -1, 0, 97, 33, 4], mat: skirting, decal: true, tag: skirting}
+  - {box: [-1, -1, 4, 67, 33, 6], mat: trailer_band_blue, decal: true, tag: band}      # round the door
+  - {box: [77, -1, 4, 97, 33, 6], mat: trailer_band_blue, decal: true, tag: band}
+  - {box: [67, 4, 4, 77, 33, 6], mat: trailer_band_blue, decal: true, tag: band}
+  - {box: [66, 0, 0, 78, 2, 3], mat: trim_wood, tag: step}
+  - {box: [69, -1, 9, 75, 5, 12], mat: glass, decal: true, tag: door-window}
+features:
+  - {type: vent_pipe, x: 62, y: 18, h: 4}
+  - {type: turbine_vent, x: 36, y: 14}
+  - {type: satellite_dish, x: 10, y: 8, conditions: [intact]}
+  - {type: roof_scatter, kinds: [stain], count: 2, seed: 6, conditions: [abandoned]}

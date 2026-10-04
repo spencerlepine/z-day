@@ -240,7 +240,7 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   const buildingRects = [];
   const buildingSheets = new Set();
   const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior, plan,
-    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art }, buildingRects, buildingSheets);
+    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art, lots: trail?.lot ? [trail.lot] : [] }, buildingRects, buildingSheets);
 
   // 6b. Interiors behind those doors. Runs here, immediately after the buildings, because a
   // sealed-up door cell has to go back to being wall BEFORE `resolveWallGids` and the

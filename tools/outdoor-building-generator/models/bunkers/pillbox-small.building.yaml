@@ -1,0 +1,26 @@
+# Bunkers family (military): a small Cold War pillbox, 3x3, thick poured concrete, no door. Firing slits
+# (dark horizontal slots, `void` cuts with a concrete lintel) on every wall; a flat gravel roof slab with
+# two vent stacks and a sod patch growing over it.
+name: bunkers-pillbox-small
+description: Concrete pillbox, 3x3, firing slits on all four walls, flat gravel roof, vent pipes, sod patch.
+footprint: [3, 3]
+heights: [1]
+entry: facade
+seed: 271
+materials: {wall: concrete, roof: roof_gravel, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 4, parapet: 1, rim: 3}
+parts:
+  # each slit: a 1 px embrasure recess round it, then the dark slot cut deep
+  - {box: [13, -1, 5, 35, 1, 12], mat: concrete, subtract: true, tag: embrasure}
+  - {box: [16, -1, 7, 32, 4, 10], mat: void, subtract: true, tag: slit}
+  - {box: ["W-1", 13, 5, "W+1", 35, 12], mat: concrete, subtract: true, tag: embrasure}
+  - {box: ["W-4", 16, 7, "W+1", 32, 10], mat: void, subtract: true, tag: slit}
+  - {box: [-1, 13, 5, 1, 35, 12], mat: concrete, subtract: true, tag: embrasure}
+  - {box: [-1, 16, 7, 4, 32, 10], mat: void, subtract: true, tag: slit}
+  - {box: [15, "D-1", 5, 33, "D+1", 12], mat: concrete, subtract: true, tag: embrasure}
+  - {box: [18, "D-4", 7, 30, "D+1", 10], mat: void, subtract: true, tag: slit}
+features:
+  - {type: vent_pipe, x: 9, y: 30, h: 4}
+  - {type: vent_pipe, x: 36, y: 30, h: 3}
+  - {type: moss_patch, x: 18, y: 18, w: 16, d: 12}
+  - {type: roof_scatter, kinds: [roof_rocks, puddle, moss_patch], count: 2, seed: 7, conditions: [abandoned, damaged, burnt]}

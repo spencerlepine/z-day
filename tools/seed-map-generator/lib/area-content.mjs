@@ -129,13 +129,12 @@ export function planAreaTrail(roomConfig, openings, plan, occupancy, interior, b
           if (!inside(x, y)) return false;
           const i = idx(x, y, width);
           if (occupancy[i] || biomeGround[i] === Material.WATER) return false;
-          if (x >= x0 && x < x0 + w && y >= y0 && y < y0 + h && corridor.has(i) && !lotOk(i)) return false;
+          // The sprite stays off the trail's corridor and the clearing; its ring may run onto them.
+          if (x >= x0 && x < x0 + w && y >= y0 && y < y0 + h && corridor.has(i)) return false;
         }
       }
       return true;
     };
-    // The sprite may not stand on the trail or the clearing; its ring may.
-    const lotOk = (i) => false;
     const sides = (hub.x + hub.y) % 2 ? [-1, 1] : [1, -1];
     for (const dy of [0, -1, 1, -2, 2]) {
       for (const side of sides) {

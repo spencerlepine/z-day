@@ -1,0 +1,64 @@
+# The pharmacy's dispensary shelf (2x2), looted: the shelf of pill-shelf swept nearly bare, bottles on
+# their sides, a torn box and spilled bottles on the floor in front. Collides on its footprint.
+name: pill-shelf-looted
+description: A looted pharmacy wall shelf, bottles knocked over, gaps everywhere, pills spilled.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: retail-gondola, bands: [-0.3, 0.2, 0.7]}
+  back:   {ramp: retail-gondola, bands: [-0.8, -0.72, -0.5]}
+  amber:  {ramp: cellar-jar-peach, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cap:    {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  white:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:   {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2}
+  teal:   {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: back, box: {c: [0, 0.50, 0.71], half: [0.86, 0.02, 0.71]}}
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.30, 0.71], half: [0.035, 0.22, 0.71]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.30, 0.71], half: [0.035, 0.22, 0.71]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 1.42], half: [0.92, 0.24, 0.025]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 0.08], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 0.42], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 0.76], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 1.10], half: [0.86, 0.22, 0.02]}}
+  - {group: goods, mat: amber, cone: {a: [-0.160, 0.240, 0.120], b: [-0.160, 0.240, 0.230], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [-0.160, 0.240, 0.230], b: [-0.160, 0.240, 0.270], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: white, box: {c: [0.125, 0.240, 0.222], half: [0.100, 0.09, 0.102]}}
+  - {group: goods, mat: amber, cone: {a: [0.409, 0.240, 0.120], b: [0.409, 0.240, 0.230], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [0.409, 0.240, 0.230], b: [0.409, 0.240, 0.270], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: amber, cone: {a: [-0.575, 0.240, 0.460], b: [-0.575, 0.240, 0.570], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [-0.575, 0.240, 0.570], b: [-0.575, 0.240, 0.610], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: amber, cone: {a: [-0.355, 0.240, 0.460], b: [-0.355, 0.240, 0.570], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [-0.355, 0.240, 0.570], b: [-0.355, 0.240, 0.610], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: amber, cone: {a: [0.514, 0.240, 0.460], b: [0.514, 0.240, 0.570], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [0.514, 0.240, 0.570], b: [0.514, 0.240, 0.610], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: teal, box: {c: [0.713, 0.240, 0.490], half: [0.144, 0.08, 0.03]}, rot: [0, 0, -6]}
+  - {group: goods, mat: white, box: {c: [-0.703, 0.240, 0.943], half: [0.127, 0.09, 0.143]}}
+  - {group: goods, mat: amber, cone: {a: [-0.276, 0.240, 0.800], b: [-0.276, 0.240, 0.910], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [-0.276, 0.240, 0.910], b: [-0.276, 0.240, 0.950], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: amber, cone: {a: [0.274, 0.240, 0.800], b: [0.274, 0.240, 0.910], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [0.274, 0.240, 0.910], b: [0.274, 0.240, 0.950], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: white, box: {c: [0.728, 0.240, 0.830], half: [0.172, 0.08, 0.03]}, rot: [0, 0, 23]}
+  - {group: goods, mat: amber, cone: {a: [-0.795, 0.240, 1.140], b: [-0.795, 0.240, 1.250], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [-0.795, 0.240, 1.250], b: [-0.795, 0.240, 1.290], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: amber, cone: {a: [-0.620, 0.240, 1.165], b: [-0.500, 0.210, 1.165], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: blue, box: {c: [-0.370, 0.240, 1.170], half: [0.145, 0.08, 0.03]}, rot: [0, 0, 8]}
+  - {group: goods, mat: amber, cone: {a: [0.525, 0.240, 1.140], b: [0.525, 0.240, 1.250], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [0.525, 0.240, 1.250], b: [0.525, 0.240, 1.290], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: amber, cone: {a: [0.745, 0.240, 1.140], b: [0.745, 0.240, 1.250], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: cap, cone: {a: [0.745, 0.240, 1.250], b: [0.745, 0.240, 1.290], r1: 0.049999999999999996, r2: 0.049999999999999996}}
+  - {group: goods, mat: amber, cone: {a: [-0.45, 0.04, 0.045], b: [-0.35, 0.06, 0.045], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: amber, cone: {a: [0.3, 0.05, 0.045], b: [0.4, 0.07, 0.045], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: amber, cone: {a: [0.6, 0.03, 0.045], b: [0.7, 0.05, 0.045], r1: 0.045, r2: 0.045}}
+  - {group: goods, mat: white, box: {c: [0.0, 0.05, 0.03], half: [0.12, 0.07, 0.03]}, rot: [0, 0, 15]}

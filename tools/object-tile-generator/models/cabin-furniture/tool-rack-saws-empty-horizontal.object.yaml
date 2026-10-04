@@ -1,0 +1,45 @@
+# The shed tool rack (2x1), picked over: tool-rack-saws-horizontal's plank board with the bow saw and
+# the axe taken, only their unfaded outlines left on the smoke-darkened planks, and the crosscut saw
+# knocked askew on its peg. Collides on its footprint. The ransacked skin's twin.
+name: tool-rack-saws-empty-horizontal
+description: A pine plank tool board picked over, pale outlines where a bow saw and an axe hung, one hand saw left askew.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 4]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.3, 0.95]}
+  board:  {ramp: cabin-pine, bands: [-0.6, -0.1, 0.4]}
+  seam:   {ramp: cabin-pine, bands: [0.9, 1.2, 1.5], priority: 2}
+  ghost:  {ramp: cabin-pine, bands: [-2, -1.5, -1], priority: 2}
+  peg:    {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7], priority: 3}
+  blade:  {ramp: trash-can-steel, bands: [-0.6, -0.1, 0.4], priority: 3}
+  handle: {ramp: bench-bus-stop-wood, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  back: {k: 0.0}
+  tools: {k: 0.0, join: 0.0}
+
+parts:
+  # the board, the bow saw's and the axe's outlines left pale on it
+  - group: back
+    mat: board
+    box: {c: [0, 0.42, 0.42], half: [0.86, 0.03, 0.34]}
+    regions:
+      - {where: "(abs(z - 0.3) < 0.012) | (abs(z - 0.53) < 0.012)", mat: seam}
+      - {where: "(abs(x + 0.54) < 0.25) & (z > 0.27) & (z < 0.33 + 0.36 * (1 - abs(x + 0.55) / 0.25)) & ((z < 0.33) | (z > 0.27 + 0.36 * (1 - abs(x + 0.55) / 0.25)))", mat: ghost}
+      - {where: "((abs(x - 0.56) < 0.04) & (z > 0.13) & (z < 0.62)) | ((abs(x - 0.5) < 0.12) & (abs(z - 0.64) < 0.065))", mat: ghost}
+  - {group: back, mat: wood, box: {c: [-0.88, 0.36, 0.4], half: [0.05, 0.08, 0.39]}}
+  - {group: back, mat: wood, box: {c: [0.88, 0.36, 0.4], half: [0.05, 0.08, 0.39]}}
+  - {group: back, mat: wood, box: {c: [0, 0.3, 0.05], half: [0.84, 0.12, 0.05], radius: 0.01}}
+  # the bare pegs
+  - {group: tools, mat: peg, box: {c: [-0.55, 0.34, 0.7], half: [0.03, 0.06, 0.03]}}
+  - {group: tools, mat: peg, box: {c: [0.47, 0.33, 0.5], half: [0.03, 0.06, 0.03]}}
+  - {group: tools, mat: peg, box: {c: [0.65, 0.33, 0.5], half: [0.03, 0.06, 0.03]}}
+  # the crosscut saw left, hanging crooked off its peg
+  - {group: tools, mat: blade, box: {c: [0.04, 0.37, 0.37], half: [0.07, 0.012, 0.21]}, rot: [0, 0, 14]}
+  - {group: tools, mat: handle, box: {c: [0.0, 0.36, 0.62], half: [0.1, 0.02, 0.06], radius: 0.015}, rot: [0, 0, 14]}
+  - {group: tools, mat: peg, box: {c: [0.0, 0.33, 0.7], half: [0.03, 0.06, 0.03]}}

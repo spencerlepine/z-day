@@ -17,6 +17,10 @@
   -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
 
 **P1 (nice-to-have)**
+-> Don't render roomm title when we enter rooms - only overworld rooms..
+-> Pavement is buggy, not like real roads
+-> Walk slow when shooting, make it hard to run and shoot
+-> Add white outline highlight to bunker doors
 -> Indent 1/2 height holes for interiors, adds depth, basically an indoor cliff/ledge feature
   -> the waist-high metal fence on ledge, big drop (industrial factory, like silo)
 -> [TODO] New ground tiles: trenches, blast craters.

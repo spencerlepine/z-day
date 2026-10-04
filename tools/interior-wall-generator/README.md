@@ -59,12 +59,16 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   `window_storefront` / `window_storefront_boarded` (a full-width plate-glass pane in an aluminium frame, a run
   of them one long shop window; plywood nailed over it), per-shop run decor (`movie_posters`, `new_releases`,
   `pharmacy_cross`, `health_poster`, `beer_neon`, `lotto_sign`) and `employees_only` (door casing plus an
-  EMPLOYEES ONLY plate, on the band ends beside the stock-room doorway) — are drawn over a COPY of a face-bearing piece, on face
+  EMPLOYEES ONLY plate, on the band ends beside the stock-room doorway), and the motel's `art_cheap` /
+  `art_cheap_crooked` (a seascape print in a thin gilt frame; knocked askew, torn to the backing),
+  `window_curtain_heavy` (heavy lined drapes drawn shut under a valance) and `key_rack` / `key_rack_empty`
+  (the office's key board, every hook with its key and fob — the key mechanic's prop — or stripped) — are drawn over a COPY of a face-bearing piece, on face
   pixels only, so the variant keeps its base piece's silhouette, collider and connecting edges and
   drops into any run the base can. 1-high walls use `wall_run_north_*`; tall walls use
   `mass_face_start_*` (streaks), `face_fill_*` (windows, posters, lore, pipes, cracks) and
   `face_end_*` (vents, pipes, cracks). A pipe runs off its face top and bottom, so stacked tall-wall
-  cells continue it. They sit in rows 10+ of each material sheet, `firstgid + 100 + k`, and `DECOR`
+  cells continue it. They sit in rows 10+ of each material sheet, `firstgid + 100 + k`; past 100 tiles
+  they continue at `firstgid + 300` (rows 30-39, `DECOR_OVERFLOW`, after the weathered rows), and `DECOR`
   is append-only: a new kind goes at the end so no shipped gid moves.
 - **See-through walls are materials, not new pieces.** `cage` (1px bars + crossbar over a fixed dim
   "beyond" tone) and `glass` (panes, mullions, a diagonal glint) re-skin the same template pieces,
@@ -77,14 +81,15 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   round logs, chinking, sawn log ends at cap corners — cabins, sheds, ranger stations, barns), stud-plywood 77001
   (bare 2x4 studs and fire blocking over plywood sheathing — garages, auto shops, sheds, barns), drywall-commercial
   78001 (storefront mauve-taupe drywall; its face `ceiling_trim` bakes a drop-ceiling edge strip along every
-  wall top, black vinyl cove base) (50001-54xxx are the
+  wall top, black vinyl cove base), cinderblock-painted 79001 (motel block under cheap cream-peach paint,
+  soft painted-over joints, brown rubber base) (50001-54xxx are the
   outdoor wall materials).
   A new material takes the next free thousand. Piece k of a material is `firstgid + k`, with k the
   template gid minus 4201 — same layout, names, and colliders as the template.
 - **Weathered twins** (`weather.py`). Every named base piece again at `firstgid + 200 + k` (rows
   20-29), recoloured only — grime blotches, a water streak down a face, a chipped cap, floor dust —
   and nothing within 2px of a cell edge or on an outline, so a weathered piece meets a plain one
-  exactly. The build fails if a twin moves its silhouette or touches the margin. Decor keeps 100-199.
+  exactly. The build fails if a twin moves its silhouette or touches the margin. Decor keeps 100-199 and 300-399.
 - **`--ship-base` ships only the 10x10.** `trees` owns gid 4301+, so the canonical
   `16x16-indoor-rooms.*` can never grow; decor exists only in the per-material sheets. The game
   registers every `static/*.json` (`SpriteAtlas.ts` glob), so a shipped material sheet is live as

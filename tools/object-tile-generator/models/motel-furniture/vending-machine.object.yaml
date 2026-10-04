@@ -1,0 +1,34 @@
+# The motel soda machine (1x2): a tall faded cola-red vending machine against the wall, its big
+# front selection panel still glowing a sickly pale on some backup circuit, a steel button column
+# and coin slot down the right, the dark dispense flap at the bottom. Collides on its foot (the
+# bottom cell and the back of the top). Base for vending-machine-smashed.
+name: vending-machine
+description: A tall faded red soda vending machine, its front selection panel still glowing a dim pale.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 11]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: motel-vending, bands: [-0.3, 0.15, 0.6]}
+  glow:   {ramp: motel-glow, bands: [-0.2, 0.5], priority: 3}
+  logo:   {ramp: motel-vending, bands: [0.4, 0.8, 1.2], priority: 4}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  slot:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.38, 0.78], half: [0.43, 0.36, 0.78], radius: 0.03}
+    regions:
+      - {where: "(y < 0.05) & (x < 0.18) & (x > -0.36) & (z > 0.5) & (z < 1.45)", mat: glow}
+      - {where: "(y < 0.05) & (x < 0.18) & (x > -0.36) & (abs(z - 1.02) < 0.07)", mat: logo}
+      - {where: "(y < 0.05) & (abs(x + 0.09) < 0.24) & (z > 0.12) & (z < 0.3)", mat: slot}
+  - {group: bits, mat: steel, box: {c: [0.3, 0.02, 1.06], half: [0.06, 0.02, 0.3]}}
+  - {group: bits, mat: slot, box: {c: [0.3, 0.0, 0.7], half: [0.025, 0.02, 0.04]}}

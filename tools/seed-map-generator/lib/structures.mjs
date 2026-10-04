@@ -580,8 +580,10 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
   // Re-roll when a model doesn't come in the rolled height / facing / condition (barns: small h2 only, medium h3
   // only; concrete foundations: h1 south only), often enough that a rare model still turns up.
   let name;
+  let model;
   for (let tries = 0; tries < 100 && !sheet.objects[name]; tries++) {
-    name = `${roll(models)}-${roll(facings).toLowerCase()}-h${roll(heights)}-${roll(conditions)}`;
+    model = roll(models);
+    name = `${model}-${roll(facings).toLowerCase()}-h${roll(heights)}-${roll(conditions)}`;
   }
   const object = sheet.objects[name];
   if (!object) throw new Error(`${sheetName}: no variant "${name}" (CONFIG.buildings.sheets)`);
@@ -647,7 +649,8 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
     placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0 });
     if (!doorAt) return null;
     const { closed, open, highlight } = object.door.frames;
-    const { interiorKind } = CONFIG.buildings.sheets[sheetName];
+    const { interiorKind: sheetKind, interiorKinds } = CONFIG.buildings.sheets[sheetName];
+    const interiorKind = interiorKinds?.[model] ?? sheetKind;
     return { ...doorAt, sealGid, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind ? { interiorKind } : {}) };
   }
   return undefined;

@@ -177,6 +177,14 @@ courses) for a stone chimney (`{type: chimney, mat: fieldstone}`) or a low wall.
 from just under the ridge; roof holes and collapses cut through the slope (beams lean from the wall
 top); parapet bites only happen on flat roofs.
 
+Glazing (palette only, `prop: true`): `glass_pane` (greenhouse glass, walls and roof: a sheen on walls,
+lapped panes on a slope) and `polycarb` (corrugated polycarbonate) work as both `wall` and `roof`
+materials; glazing bars are 1 px `decal` part slabs in `frame_white` or `frame_galv` (an x-slab through
+the whole model is a mullion on the south / north walls and a rafter down a ridge-x slope).
+`glass_beds` is a blotchy wall/roof decal band for plants seen through the glass; `glass_cracked` /
+`polycarb_crazed` are broken panes, laid as `{type: stain, mat: glass_cracked, ...}` with `conditions`.
+Demo: `models/greenhouses/`.
+
 More shapes (all one convex solid, or a few, so nothing new in the engine):
 
 ```yaml
@@ -316,8 +324,12 @@ wall materials, 50001-54160):
 | `buildings-homes-2` | 170001 | 192 | 9840 (shipped; Residential South `rooms[].art`) |
 | `buildings-outhouses` | 180001 | 72 | 240 (shipped; placed beside cabins, `companions`) |
 | `buildings-garages` | 190001 | 144 | 2976 (shipped; Residential South `rooms[].art`) |
-| `buildings-shanties` | 200001 | 48 | 672 (shipped; forest `structures.art`) |
+| `buildings-shanties` | 200001 | 48 | 672 (shipped; forest `structures.art`, Residential South `rooms[].art` 0.2) |
+| `buildings-greenhouses` | 210001 | 40 | 864 (shipped; Southern Fields `rooms[].art`) |
 | `buildings-sheds` | 220001 | 168 | 1296 (shipped; Residential South `rooms[].art`, companion of homes, cabins, barns) |
+| `buildings-ranger` | 230001 | 48 | 1296 (shipped; Pinewood Trail's lot beside the clearing, FOREST_PATH `trail.lot`) |
+| `buildings-trailers` | 240001 | 96 | 1728 (shipped; Residential South `rooms[].art`, forest `structures.art`) |
+| `buildings-silos` | 250001 | 9 | 240 (shipped; companion of barns, `companions`; S only, round) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a

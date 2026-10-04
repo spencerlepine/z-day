@@ -1,0 +1,21 @@
+# Homes family (suburbs): the T house. A hip-roofed main block across the back, a front-gable entrance
+# wing in the middle run into it, a small porch on the west side of the wing. Colour variants share the
+# shape (t-*.building.yaml).
+name: homes-t-green
+description: Suburban T house, 6x5, green clapboard, hip main roof with a front-gable entrance wing, side porch, chimney.
+blocks:
+  - {rect: [0, 2, 6, 5], roof: {type: hip}}
+  - {rect: [2, 0, 4, 2], roof: {type: gable, ridge: y, extend: {north: 24}}}
+  - {rect: [0, 1, 2, 2], kind: porch, h: 1}
+heights: [1, 2]
+entry: enter
+seed: 163
+materials: {wall: siding_green, roof: roof_shake, trim: trim_wood, door: door_wood}
+roof: {type: gable, pitch: 0.6, overhang: 2}
+door: {block: 1, w: 9, h: 13}
+windows: {spacing: 20, state: {intact: 3, shuttered: 1}}
+features:
+  - {type: chimney, block: 0, x: 76, y: 26, w: 6, d: 5, h: 8}
+  - {type: vent_pipe, block: 0, x: 20, y: 22, h: 4}
+  - {type: satellite_dish, block: 0, x: 74, y: 8, r: 2.5, h: 2, conditions: [intact]}
+  - {type: roof_scatter, block: 0, kinds: [moss_patch, stain], count: 3, seed: 3, conditions: [abandoned]}

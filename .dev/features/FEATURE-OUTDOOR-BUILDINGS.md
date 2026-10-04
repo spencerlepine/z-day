@@ -188,11 +188,11 @@ construction), wrought-iron railing on stone (cemetery).
   -> No sod roof variant (rejected at sign-off: not a real roof material on its own)
   - Shipped: sheet `buildings-cabins`, gids 130001-132784 (96 variants: 2 models x S/E/W/N x h1/h2 x 6 conditions); models `tools/outdoor-building-generator/models/cabins/{cabin,cabin-shed}.building.yaml`; map gen places 1-2 per `AreaType.FOREST` chunk (`structures.art`, `CONFIG.buildings.sheets`), S facing enterable. TODO: `forest_path` (Pinewood Trail) has `buildings: 0` and no clearing big enough yet.
 - [TODO] Ranger station / hunting cabin: `4x3`, `h2`, `enter`, area: Pinewood Trail, `forest_path` trailheads — roof: gable shake or tin, chimney, `antenna`, `solar_panel` (1-2), `vent_pipe`
-- [TODO] Outhouse: `1x1` footprint (1x2 sprite), `h1`, `facade` (door art, too small to enter), area: next to cabins and farms — roof: `shed` tin or flat tar, `vent_pipe`
+- [ART-IN-PROGRESS] Outhouse: `1x1` footprint (1x2 sprite), `h1`, `facade` (door art, too small to enter), area: next to cabins and farms — roof: `shed` tin or flat tar, `vent_pipe`
 - [TODO] Survivor scrap shanty: tarp, plywood and corrugated metal ("someone was here" story), 2 variations: `3x2`, `h1`, `enter`, area: forest clearings, Region.SWAMP, edges of `town` — roof: `shed` `roof_tin_rust`, `scrap_sheet` (tin + ply), `roof_rocks` holding it down, `turbine_vent`/`vent_pipe` stovepipe
 
 **Suburbs**
-- [TODO] Human Home: area: Residential South (`town`) — roof: per variation below
+- [IMPLEMENTATION-IN-PROGRESS] Human Home: area: Residential South (`town`) — roof: per variation below
   - 1 simple rectangular variation: `5x4`, `h1` (1-story) and `h2` (2-story), `enter` — roof: gable shingle (ridge x) or hip, chimney, `vent_pipe`; 2-storey: `dormer`s on h1 cape; abandoned: `roof_scatter` moss/stain
     - 3 color variations
     - 1 mostly intact variation
@@ -204,6 +204,10 @@ construction), wrought-iron railing on stone (cemetery).
     - 2 abandon variations
     - 1 burnt variations
   - Add-on pieces shared by all homes: front porch, attached garage, chimney — roof: porch block's own roof, garage `gable ridge x, extend` into the house, chimney
+  -> Signed off: 4 shapes x 3 colours (cream / grey / green clapboard; cream+grey `roof_shingle`, green `roof_shake`; existing ramps only), `h1`+`h2`, S/E/W/N, conditions `intact`, `abandoned-1`, `abandoned-2`, `burnt` (no damaged/collapsed)
+  -> box `5x4`: side gable ridge x, 2 `dormer`s on both heights, brick chimney, `vent_pipe`, no porch
+  -> L `6x5`: side-gable main + west front-gable wing (`extend` valley), door in the wing's gable end, porch in the notch beside it; T `6x5`: hip main + centre front-gable wing, door in the wing, porch on its west side; house + garage `6x5`: 4x5 front gable + 2x3 `h1` garage (gable ridge x `extend` west), roll-up door art only. Chimney, `vent_pipe`, `satellite_dish` (intact only)
+  -> Porches sit beside the door, not in front of it (a porch block is solid, it would block the door); porches stay clean in abandoned/burnt variants
 - [TODO] Mobile home / trailer, single-wide ('90s): `6x2`, `h1` (2 tall max), `enter`. Variants: intact, rusted, tipped over (tipped = `facade`). Area: Residential South, woods edges (trailer park: no area yet) — roof: `barrel` low `rise` (~4) tin or flat tin, `vent_pipe`, `satellite_dish`, `turbine_vent`; rusted: `roof_tin_rust`, `stain`
 - [TODO] Detached garage: 1-car `3x3`, 2-car `5x3`, `h1`, roll-up door closed = `facade`, open = `enter`, area: Residential South, next to homes — roof: gable shingle (ridge x) or `shed` tin, `vent_pipe`; abandoned: `moss_patch`
 - [TODO] Small church / chapel, gothic, short steeple: `5x6`, `h2` (steeple reaches `h3`), `enter`, area: Residential South edge — roof: steep gable (`pitch` 0.9-1.4) nave + tower block `h3` with `spire` and `louvred` belfry; ruined: `spire cut`
@@ -245,7 +249,7 @@ construction), wrought-iron railing on stone (cemetery).
 - [TODO] Pump house / small substation building (start of the sludge pipeline): `3x3`, `h1`, `facade`, area: Industrial Zone, Factory Grounds, Region.SWAMP edge — roof: flat concrete/tar + `vent_fan`, `vent_pipe`s, `roof_hatch`; or shallow gable tin
 
 **Farm** (area: `field` chunks, Southern Fields; farm: no area yet)
-- [TODO] Barn, red and weathered: small `5x4` `h2`, medium `6x5` `h3`, `enter` (big double doors) — roof: `gambrel` tin/shingle (ridge y, end doors south) or `barrel` arched (`arched-barn`); `turbine_vent` cupola stand-in; abandoned: holes, `roof_moss`
+- [ART-IN-PROGRESS] Barn, red and weathered: small `5x4` `h2`, medium `6x5` `h3`, `enter` (big double doors) — roof: `gambrel` tin/shingle (ridge y, end doors south) or `barrel` arched (`arched-barn`); `turbine_vent` cupola stand-in; abandoned: holes, `roof_moss`
 - [TODO] Greenhouse, intact and shattered glass: `4x3`, `h1`, `enter` — roof: shallow gable in glass (needs a glass roof material, follow-up) or `solar_panel` rows as panes; shattered: `solar_broken`
 - [TODO] Grain silo / water tower stub (cut off at 3 tall): `2x2`, `h3`, `facade`, 1 facing (round) — roof: `spire sides: 8` low `height` (conical cap) on a 2x2 tower, or `water_tank` on a flat stub
 

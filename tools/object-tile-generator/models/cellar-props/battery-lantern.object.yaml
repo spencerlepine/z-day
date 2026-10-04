@@ -1,0 +1,27 @@
+# A battery lantern (1x1): a 90s green camp lantern standing on the cellar floor, its frosted globe lit
+# a dim amber, a wire bail handle folded up over its cap. Collides on its foot.
+name: battery-lantern
+description: A green battery camp lantern on the floor, its globe glowing a dim amber.
+cells: [1, 1]
+foot: [8, 13]
+box: [6, 4]
+shadow: {rx: 4, ry: 1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  body:  {ramp: cellar-lantern, bands: [-0.3, 0.3, 0.85]}
+  glow:  {ramp: dial-glow, bands: [-0.5, 0.2], priority: 2}
+  wire:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  lantern: {k: 0.0}
+  bail: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: lantern, mat: body, box: {c: [0, 0, 0.06], half: [0.14, 0.12, 0.06], radius: 0.04}}
+  - {group: lantern, mat: glow, box: {c: [0, 0, 0.24], half: [0.11, 0.1, 0.12], radius: 0.05}}
+  - {group: lantern, mat: body, box: {c: [0, 0, 0.4], half: [0.13, 0.11, 0.04], radius: 0.03}}
+  - {group: bail, mat: wire, box: {c: [-0.1, 0, 0.53], half: [0.03, 0.03, 0.1]}}
+  - {group: bail, mat: wire, box: {c: [0.1, 0, 0.53], half: [0.03, 0.03, 0.1]}}
+  - {group: bail, mat: wire, box: {c: [0, 0, 0.64], half: [0.13, 0.03, 0.03]}}

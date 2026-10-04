@@ -1,0 +1,31 @@
+# The storm-cellar bench seat (1x2) of `bench-horizontal`, turned to run north-south along a side wall:
+# two rough-sawn planks on plank trestle legs. Collides on its footprint.
+name: bench-vertical
+description: A rough plank bench seat on trestle legs, running along the cellar's side wall.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 24]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  seat: {ramp: farm-fence-plank, bands: [-0.3, 0.3, 0.92]}
+  seam: {ramp: farm-fence-stake, bands: [0.5, 0.95, 0.97], priority: 2}
+  leg:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  legs: {k: 0.0}
+  seat: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: legs, mat: leg, box: {c: [0, 0.34, 0.15], half: [0.16, 0.05, 0.15]}}
+  - {group: legs, mat: leg, box: {c: [0, 1.56, 0.15], half: [0.16, 0.05, 0.15]}}
+  - {group: legs, mat: leg, box: {c: [0, 0.95, 0.1], half: [0.025, 0.6, 0.03]}}
+  # two planks, the seam between them and a knot or two
+  - group: seat
+    mat: seat
+    box: {c: [0, 0.95, 0.33], half: [0.22, 0.84, 0.025], radius: 0.01}
+    regions:
+      - {where: "abs(x) < 0.035", mat: seam}
+      - {where: "((x + 0.12)**2 + (y - 1.4)**2 < 0.005) | ((x - 0.12)**2 + (y - 0.6)**2 < 0.005)", mat: seam}

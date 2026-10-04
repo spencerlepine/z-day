@@ -1,0 +1,14 @@
+# Concrete family (war-torn): the small block with its whole front torn open, every floor's slab showing.
+name: concrete-small-gutted
+description: Concrete block, 4x3, the facade blown in along the front, floor slabs hanging, rebar.
+footprint: [4, 3]
+heights: [2, 3]
+entry: facade
+seed: 154
+materials: {wall: concrete, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 1}
+door: {x: 12, w: 9, h: 13}
+windows: {spacing: 14, w: 7, h: 7, state: {broken: 2, empty: 3}}
+features:
+  - {type: ruin_edge, at: south, depth: 0.75, rebar: 8, rubble: 12, seed: 12}
+  - {type: moss_patch, x: 8, y: 34, w: 14, d: 8}

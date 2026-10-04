@@ -122,6 +122,7 @@ materials:
   barn_red:      {ramp: barn_red, pattern: planks, prop: true}
   louvre_dark:   {ramp: trim_wood, pattern: slats, offset: -1, prop: true}   # a belfry's slatted opening
   fieldstone:    {ramp: stone, pattern: fieldstone, prop: true}           # a cabin's stone chimney, a low yard wall
+  trim_white:    {ramp: siding_cream, bevel: 1, prop: true}               # grimy white-painted barn trim, door frames
   # canopies (block kind: canopy)
   canopy_top:    {ramp: canopy_white, top_pattern: seams}
   canopy_fascia: {ramp: canopy_white, bevel: 1}

@@ -11,26 +11,47 @@ import { placeZoneFurniture } from './furniture.mjs';
 /** The zones every house floorplan names. A plan may add `hall`; downstream passes treat it as optional. */
 export const HOUSE_ZONES = ['living', 'kitchen', 'bedroom', 'bathroom'];
 
-/** Whether a chunk's building interiors are houses. */
+/** The config block each house kind is rolled from: a trailer is a house with its own floorplans and sets. */
+const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabin: 'cabinInteriors' };
+
+/** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
+export function houseConfig(house) {
+  return CONFIG[HOUSE_KINDS[house?.kind ?? 'house']];
+}
+
+/** Whether a chunk's building interiors are houses (or trailers, or log cabins). */
 export function isHouseChunk(chunkName) {
-  return CONFIG.houseInteriors.rooms.includes(chunkName);
+  return CONFIG.houseInteriors.rooms.includes(chunkName) || CONFIG.trailerInteriors.rooms.includes(chunkName)
+    || CONFIG.cabinInteriors.rooms.includes(chunkName);
+}
+
+/**
+ * Which kind of house the room `mapId` in `chunkName` is: a cabin chunk's are all log cabins, else a
+ * trailer `CONFIG.trailerInteriors.chance` of the time.
+ */
+export function rollHouseKind(mapId, chunkName) {
+  if (CONFIG.cabinInteriors.rooms.includes(chunkName)) return 'cabin';
+  const cfg = CONFIG.trailerInteriors;
+  if (!cfg.rooms.includes(chunkName)) return 'house';
+  if (!CONFIG.houseInteriors.rooms.includes(chunkName)) return 'trailer';
+  return createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt ^ 0x7A1E)() < cfg.chance ? 'trailer' : 'house';
 }
 
 /**
  * Rolls one house for the room `mapId`: a floorplan from `CONFIG.houseInteriors.floorplans`, maybe
- * mirrored east-west, a `skin` (`abandoned | ransacked | boarded`) and a wall material per zone from
+ * mirrored east-west, a `skin` (`abandoned | ransacked | boarded`; a trailer's `CONFIG.trailerInteriors.skins`) and a wall material per zone from
  * `walls`. Its own stream, so nothing the shared `rng` draws moves.
  *
  * The result rides on the room spec as `spec.house`, and is the contract the per-zone passes read:
  *
- *   { floorplan, mirrored, skin, width, height, exitX,
+ *   { kind, floorplan, mirrored, skin, width, height, exitX,
  *     zones:    { living: { x, y, w, h }, kitchen, bedroom, bathroom, hall? }   floor rects, ring included
  *     zoneGrid: [zone name | null] per cell (y * width + x) — every floor cell, gaps and pier gaps too
  *     wallMaterials: { <zone>: material }   the `indoor-rooms-<material>` each zone's walls are drawn in
  *     piers, partitions }                    the geometry `paintHouseLayout` draws
  */
-export function rollHouse(mapId) {
-  const cfg = CONFIG.houseInteriors;
+export function rollHouse(mapId, kind = 'house') {
+  const cfg = CONFIG[HOUSE_KINDS[kind]];
   const roll = createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt);
   const plan = cfg.floorplans[Math.floor(roll() * cfg.floorplans.length)];
   const mirrored = roll() < cfg.mirrorChance;
@@ -50,7 +71,7 @@ export function rollHouse(mapId) {
     .map((z) => [z, weightedKey(cfg.walls[z], Object.keys(cfg.walls[z]), roll())]));
 
   return {
-    floorplan: plan.name, mirrored, skin, width, height, exitX: fx(plan.exitX),
+    kind, floorplan: plan.name, mirrored, skin, width, height, exitX: fx(plan.exitX),
     zones, zoneGrid: zoneGridOf(zones, width, height), wallMaterials, piers, partitions,
   };
 }
@@ -142,7 +163,7 @@ export function houseWallMaterials(structureLayer, width, height, house) {
  * `skinDecor` multipliers (boarded houses board their windows, ransacked ones stain and crack).
  */
 export function houseDecorWeights(house) {
-  const { decor, skinDecor } = CONFIG.houseInteriors;
+  const { decor, skinDecor } = houseConfig(house);
   const boost = skinDecor[house.skin] ?? {};
   return Object.fromEntries(Object.entries(decor.kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)]));
 }
@@ -155,7 +176,7 @@ export function houseDecorWeights(house) {
  */
 export function paintHouseFloors({ spec, house, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages }) {
   return paintZoneFloors({
-    setName: CONFIG.houseInteriors.floorSet, skin: house.skin, mapId: spec.id, width, height,
+    setName: houseConfig(house).floorSet, skin: house.skin, mapId: spec.id, width, height,
     baseLayer, overlayLayer, decorLayer, structureLayer, passages,
     zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones,
   });
@@ -170,7 +191,7 @@ export function paintHouseFloors({ spec, house, width, height, baseLayer, overla
  */
 export function placeHouseFurniture({ spec, house, width, height, baseLayer, objectLayer, structureLayer, passages }) {
   return placeZoneFurniture({
-    setName: CONFIG.houseInteriors.furnitureSet, skin: house.skin, mapId: spec.id, width, height,
+    setName: houseConfig(house).furnitureSet, skin: house.skin, mapId: spec.id, width, height,
     baseLayer, structureLayer, objectLayer, passages,
     zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: { x: house.exitX, y: 1 },
   });

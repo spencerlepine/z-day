@@ -1,0 +1,19 @@
+# Concrete family (war-torn): all that is left of a block, its ground floor blown down to a slab with
+# broken wall stubs round the back and sides. The front is open: the slab's inner cells are walkable
+# (`walkable`), the wall ring behind and beside them is solid. South facing only: turned, a wall
+# would face the camera and its top would fall over the walkable cells.
+name: concrete-foundation-small
+description: Concrete ruin, 4x3, a floor slab with broken wall stubs on three sides, rubble, rebar; walk-in.
+footprint: [4, 3]
+heights: [1]
+facings: [S]
+entry: facade
+walkable: [[1, 0, 3, 2]]
+seed: 159
+materials: {wall: concrete, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+features:
+  - {type: ruin_edge, at: south, depth: 0.9, rebar: 10, rubble: 16, floor_holes: false, seed: 21}
+  - {type: ruin_edge, at: ne, depth: 0.3, rebar: 4, rubble: 4, floor_holes: false, seed: 22}
+  - {type: ruin_edge, at: east, depth: 0.1, rebar: 3, rubble: 3, floor_holes: false, seed: 23}
+  - {type: moss_patch, x: 20, y: 14, w: 14, d: 10, conditions: [abandoned]}

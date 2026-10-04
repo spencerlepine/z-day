@@ -1,0 +1,35 @@
+# A weather radio on a crate (1x1): a grey-black battery weather-band radio, its dial lit a dim amber
+# and its whip antenna pulled up, sitting on an upturned slatted farm crate. Collides on its footprint.
+name: weather-radio-crate
+description: A battery weather radio with an amber-lit dial and its antenna up, on an upturned wooden crate.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  crate: {ramp: farm-fence-plank, bands: [-0.3, 0.3, 0.92]}
+  gap:   {ramp: farm-fence-stake, bands: [0.5, 0.95, 0.97], priority: 2}
+  case:  {ramp: radio-panel, bands: [-0.3, 0.3, 0.85]}
+  dial:  {ramp: dial-glow, bands: [-0.5, 0.2], priority: 3}
+  wire:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  crate: {k: 0.0}
+  radio: {k: 0.0, join: 0.0}
+
+parts:
+  - group: crate
+    mat: crate
+    box: {c: [0, 0.3, 0.14], half: [0.36, 0.2, 0.14], radius: 0.01}
+    regions:
+      - {where: "(y < 0.12) & (abs(z - 0.14) < 0.025)", mat: gap}
+      - {where: "(z > 0.27) & (abs(y - 0.3) < 0.03)", mat: gap}
+  - group: radio
+    mat: case
+    box: {c: [-0.02, 0.3, 0.36], half: [0.24, 0.1, 0.09], radius: 0.02}
+    regions:
+      - {where: "(y < 0.21) & (x > -0.16) & (x < 0.06) & (abs(z - 0.38) < 0.035)", mat: dial}
+  - {group: radio, mat: wire, cone: {a: [0.17, 0.32, 0.45], b: [0.3, 0.36, 0.72], r1: 0.035, r2: 0.03}}

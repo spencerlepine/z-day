@@ -1,0 +1,40 @@
+# The storm cellar doors thrown open (the `cellar_hatch` interactable, DAMAGED — opened by hand). The
+# same concrete curb round a dark stairwell, the top treads of rough plank steps going down; the two
+# leaves flung back flat to east and west, their braced undersides up. Walk-over (`box: null`):
+# stepping onto the open stairwell is the transition down.
+name: cellar-hatch-open
+description: The storm cellar's wooden doors flung open, plank steps going down into the dark.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  curb:  {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  shaft: {ramp: oil_slick, bands: [9, 9, 9]}
+  tread: {ramp: dead_wood, bands: [-0.2, 0.3, 0.8], priority: 3}
+  plank: {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6]}
+  iron:  {ramp: stone_dark, bands: [-0.2, 0.3, 0.8], priority: 3}
+
+groups:
+  curb: {k: 0.0}
+  shaft: {k: 0.0, join: 0.0}
+  doors: {k: 0.0, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: curb, mat: curb, box: {c: [0, 0.48, 0.04], half: [0.24, 0.41, 0.04], radius: 0.01}, noise: {amp: 0.006, freq: 9}}
+  # the dark stairwell, flush with the curb top
+  - {group: shaft, mat: shaft, box: {c: [0, 0.46, 0.082], half: [0.17, 0.33, 0.004]}}
+  # plank treads stepping down, the top ones catching the light
+  - {group: fit, mat: tread, box: {c: [0, 0.34, 0.086], half: [0.15, 0.022, 0.003]}}
+  - {group: fit, mat: tread, box: {c: [0, 0.62, 0.086], half: [0.15, 0.022, 0.003]}}
+  # the leaves flung back flat beside the curb, braces across their undersides
+  - {group: doors, mat: plank, box: {c: [-0.34, 0.48, 0.025], half: [0.1, 0.36, 0.022], radius: 0.006}}
+  - {group: doors, mat: plank, box: {c: [0.34, 0.48, 0.025], half: [0.1, 0.36, 0.022], radius: 0.006}}
+  - {group: fit, mat: iron, box: {c: [-0.34, 0.66, 0.05], half: [0.08, 0.022, 0.008]}}
+  - {group: fit, mat: iron, box: {c: [0.34, 0.66, 0.05], half: [0.08, 0.022, 0.008]}}
+  - {group: fit, mat: iron, box: {c: [-0.34, 0.3, 0.05], half: [0.08, 0.022, 0.008]}}
+  - {group: fit, mat: iron, box: {c: [0.34, 0.3, 0.05], half: [0.08, 0.022, 0.008]}}

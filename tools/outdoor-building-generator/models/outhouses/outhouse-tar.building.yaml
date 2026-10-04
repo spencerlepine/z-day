@@ -1,0 +1,15 @@
+# Outhouses family (woods, farms): plank privy with a flat tar-paper roof and a vent stack.
+name: outhouses-outhouse-tar
+description: Plank outhouse, 1x1, flat tar roof, vent pipe, vent slot in the door.
+footprint: [1, 1]
+heights: [1]
+entry: facade
+seed: 183
+materials: {wall: planks, roof: roof_tar, trim: trim_wood, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: center, w: 8, h: 12}
+parts:
+  - {box: [7, -1, 9, 9, 6, 11], mat: void, decal: true, tag: door-vent}
+features:
+  - {type: vent_pipe, x: 10, y: 6, h: 4}
+  - {type: puddle, x: 3, y: 4, w: 6, d: 4, conditions: [abandoned, damaged]}

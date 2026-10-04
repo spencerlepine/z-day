@@ -1,0 +1,18 @@
+# Homes family (suburbs): the simple box house. A 5x4 side-gable cape, two dormers in the front slope,
+# brick chimney on the east, a plumbing stack. Colour variants share the shape (box-*.building.yaml).
+name: homes-box-grey
+description: Suburban house, 5x4, grey clapboard, shingle side gable with two dormers, brick chimney.
+footprint: [5, 4]
+heights: [1, 2]
+entry: enter
+seed: 142
+materials: {wall: siding_grey, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.7, overhang: 2}
+door: {x: 34, w: 9, h: 13}
+windows: {spacing: 20, state: {intact: 3, shuttered: 1}}
+features:
+  - {type: dormer, x: 8, w: 16, h: 9, pitch: 0.55}
+  - {type: dormer, x: 52, w: 16, h: 9, pitch: 0.55}
+  - {type: chimney, x: 64, y: 30, w: 6, d: 5, h: 9}
+  - {type: vent_pipe, x: 30, y: 40, h: 4}
+  - {type: roof_scatter, kinds: [moss_patch, stain], count: 3, seed: 1, conditions: [abandoned]}

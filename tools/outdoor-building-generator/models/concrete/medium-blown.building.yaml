@@ -1,0 +1,15 @@
+# Concrete family (war-torn): the medium block with its front blown out down to the ground, a shell.
+name: concrete-medium-blown
+description: Concrete block, 6x4, the middle of the facade blown out to the ground floor, slabs and rebar.
+footprint: [6, 4]
+heights: [3, 2]
+entry: facade
+seed: 156
+materials: {wall: concrete, roof: roof_gravel, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 1}
+door: {x: 12, w: 10, h: 14}
+windows: {spacing: 15, w: 7, h: 7, state: {broken: 3, empty: 3}}
+features:
+  - {type: ruin_edge, at: south, depth: 0.85, rebar: 9, rubble: 14, seed: 15}
+  - {type: water_tank, x: 70, y: 40, mat: concrete, cap_mat: roof_tin}
+  - {type: moss_patch, x: 6, y: 40, w: 16, d: 10}

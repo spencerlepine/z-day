@@ -176,15 +176,6 @@ export const CAMERA_SHAKE_MAX_DISTANCE = 10 * TILE_SIZE;
 export const MUSIC_VOLUME = 0.3;
 export const MUSIC_FADE_MS = 1500;
 
-/**
- * Floating health bar styling, shared by the player and enemy bars so damage
- * feedback reads identically for both.
- */
-export const HEALTH_BAR_COLORS = {
-  background: 0x555555,
-  fill: 0xdd2222,
-  border: 0x888888,
-};
 /** Seconds a health bar stays visible after the entity last took or gained health. */
 export const HEALTH_BAR_VISIBLE_DURATION = 0.5;
 

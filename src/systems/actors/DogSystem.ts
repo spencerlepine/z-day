@@ -27,7 +27,7 @@ import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input } from '../../components/Input';
 import { AABB, Physics } from '../../components/Physics';
-import { debugRuntime, HEALTH_BAR_COLORS, TILE_SIZE } from '../../constants';
+import { debugRuntime, TILE_SIZE } from '../../constants';
 import { createOutlineTexture } from '../render/SpriteOutline';
 import { ActorKind } from '../../entities/actors/ActorCollision';
 import { randomInRange } from '../../entities/actors/AiConfig';
@@ -87,7 +87,7 @@ import {
   withinHysteresis,
 } from './AiShared';
 import { drawAlertIcon } from '../feedback/AlertIcon';
-import { drawBar } from '../feedback/BarRenderer';
+import { BAR_STYLES, barHeight, drawBar, placeBar } from '../feedback/BarRenderer';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
 import { DogTargetMarker } from './DogTargetMarker';
 import { EnemySystem } from './EnemySystem';
@@ -145,8 +145,7 @@ const ALERT_ICON_GAP = 2;
 /** zIndex fraction that sorts the "!" in front of its own dog's sprite and nothing else. */
 const ALERT_ICON_DEPTH_BIAS = 0.5;
 
-/** Pixel height of the floating health bar and its gap above the dog's head — the enemy's. */
-const HEALTH_BAR_HEIGHT = 2;
+/** World px between the floating health bar and the dog's head — the enemy's. */
 const HEALTH_BAR_GAP = 1;
 
 /**
@@ -573,7 +572,7 @@ export class DogSystem {
         0, dog.hitboxOffsetY - this.animationSystem.headroom(`${this.animPrefix(dog)}${DogAnim.IDLE}`),
       );
       const barShown = this.drawHealthBar(dog, dt, headAboveHitbox);
-      const barClearance = barShown ? HEALTH_BAR_HEIGHT + HEALTH_BAR_GAP : 0;
+      const barClearance = barShown ? barHeight(BAR_STYLES.health) + HEALTH_BAR_GAP : 0;
       tickAlertIcon(dog, dt, ALERT_ICON_GAP + headAboveHitbox + barClearance);
       // Just in front of its own sprite, the rule an enemy's health bar follows: over the dog,
       // and behind whatever the dog itself is behind.
@@ -1052,9 +1051,8 @@ export class DogSystem {
     dog.healthBar.visible = shown;
     if (!shown) return false;
     const barW = dog.hitboxW;
-    drawBar(dog.healthBar, barW, HEALTH_BAR_HEIGHT, dog.healthFraction, HEALTH_BAR_COLORS, 0.5);
-    dog.healthBar.x = dog.centerX - barW / 2;
-    dog.healthBar.y = dog.y - headAboveHitbox - HEALTH_BAR_GAP - HEALTH_BAR_HEIGHT;
+    const { width, height } = drawBar(dog.healthBar, barW, dog.healthFraction, BAR_STYLES.health);
+    placeBar(dog.healthBar, dog.centerX - width / 2, dog.y - headAboveHitbox - HEALTH_BAR_GAP - height);
     dog.healthBar.zIndex = dog.sprite.zIndex + ALERT_ICON_DEPTH_BIAS;
     return true;
   }

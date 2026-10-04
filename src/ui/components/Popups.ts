@@ -21,7 +21,8 @@
  */
 import { worldTooltipSystem } from '../../systems/feedback/WorldTooltipSystem';
 import { GAME_TEXT_CLASS } from '../styles/GameText';
-import { UI_THEME, uiPx } from '../styles/SharedStyles';
+import { artPx } from '../styles/BunkerStyles';
+import { uiPx } from '../styles/SharedStyles';
 import { UILayer } from '../Layers';
 
 /** Milliseconds the floating heal popup stays on screen; must match its CSS animation. */
@@ -31,23 +32,9 @@ const HEAL_POPUP_DURATION_MS = 800;
 export function showHealPopup(amount: number) {
   const el = document.createElement('div');
   el.textContent = `+${amount}`;
-  // Font and outline come from GAME_TEXT_CLASS; the green fill overrides its white. Its fixed
-  // 16px size and 2px stroke are overridden onto the UI scale (body type, a scaled hairline), so
-  // the receipt reads at the same size as the rest of the HUD on a large screen.
-  el.className = GAME_TEXT_CLASS;
-  el.style.cssText = `
-    position: fixed;
-    top: 45%;
-    left: 50%;
-    transform: translate(-50%, 0);
-    font-size: var(--ui-font-body);
-    -webkit-text-stroke: var(--ui-line-2) #000;
-    font-weight: bold;
-    color: ${UI_THEME.confirmText};
-    pointer-events: none;
-    z-index: ${UILayer.HUD_POPUP};
-    animation: heal-float 0.8s ease-out forwards;
-  `;
+  // The font comes from GAME_TEXT_CLASS; `.ui-heal-popup` puts it on the UI scale and swaps its
+  // white-and-black stroke for the palette — see the rule below.
+  el.className = `${GAME_TEXT_CLASS} ui-heal-popup`;
   (document.getElementById('game-container') || document.body).appendChild(el);
   setTimeout(() => el.remove(), HEAL_POPUP_DURATION_MS);
 }
@@ -94,6 +81,28 @@ if (!document.getElementById('heal-float-style')) {
   const style = document.createElement('style');
   style.id = 'heal-float-style';
   style.textContent = `
+    /*
+     * Body type on the UI scale, so the receipt reads at the HUD's size on a large screen. The
+     * outline is a hard one-art-pixel ring of four zero-blur shadows plus a drop line, in bgBlack —
+     * not a stroke, whose centred half-pixel edge smears the pixel font, and not bold, which
+     * DotGothic16 has no face for.
+     */
+    .ui-heal-popup {
+      position: fixed;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, 0);
+      font-size: var(--ui-font-body);
+      color: var(--ui-confirm-text);
+      -webkit-text-stroke: 0;
+      text-shadow:
+        ${artPx(1)} 0 0 var(--ui-bg-black), ${artPx(-1)} 0 0 var(--ui-bg-black),
+        0 ${artPx(1)} 0 var(--ui-bg-black), 0 ${artPx(-1)} 0 var(--ui-bg-black),
+        ${artPx(1)} ${artPx(2)} 0 var(--ui-bg-black);
+      pointer-events: none;
+      z-index: ${UILayer.HUD_POPUP};
+      animation: heal-float 0.8s ease-out forwards;
+    }
     @keyframes heal-float {
       0% { opacity: 1; transform: translate(-50%, 0); }
       100% { opacity: 0; transform: translate(-50%, ${uiPx(-40)}); }

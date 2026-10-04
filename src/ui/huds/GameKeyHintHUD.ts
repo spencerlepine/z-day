@@ -36,7 +36,8 @@ import { SLOT_ART_U } from '../components/SlotCell';
 import { UILayer } from '../Layers';
 import { menuKeyHint } from '../MenuKeyHintHUD';
 import { safeAreaRoot } from '../SafeArea';
-import { UI_THEME, uiPx } from '../styles/SharedStyles';
+import { bunkerBevelCss } from '../styles/BunkerStyles';
+import { uiPx } from '../styles/SharedStyles';
 
 /** What a cell draws. */
 export enum KeyHintIcon {
@@ -81,7 +82,7 @@ const ICON_U = ICON_ART_PX * SLOT_ART_U;
  */
 const ICON_GAP_U = 16;
 
-/** Diameter of the round key badge on each lit icon (UI units). */
+/** Side of the key badge on each lit icon (UI units). */
 const KEY_BADGE_U = 20;
 
 /*
@@ -203,11 +204,18 @@ function injectStyles() {
       filter: grayscale(1);
     }
     /*
-     * The key, as a round green badge tucked into the icon's bottom-left corner — the slot bar's old
-     * inline keycap, grown to read at a glance. Round so it can't be mistaken for the chamfered menu
-     * keycap. The cell is the icon box, so its corner is the icon's.
+     * The key, as a stepped cap in confirm green tucked into the icon's bottom-left corner — the
+     * Bunker keycap, in the colour that means "this press works". Green and cornered, so it can't be
+     * mistaken for the menu keycap. The cell is the icon box, so its corner is the icon's.
      */
     .game-key-hint__key {
+      --bv-outline: var(--ui-confirm-border-dark);
+      --bv-frame-top: var(--ui-green-bright);
+      --bv-frame: var(--ui-confirm-border);
+      --bv-frame-shade: var(--ui-confirm-frame);
+      --bv-recess: var(--ui-confirm-border-dark);
+      --bv-face: var(--ui-green-dark);
+      --bv-face-shade: var(--ui-confirm-frame);
       position: absolute;
       bottom: 0;
       left: 0;
@@ -217,17 +225,14 @@ function injectStyles() {
       padding-bottom: ${KEY_GLYPH_LIFT_PADDING_EM}em;
       display: grid;
       place-items: center;
-      border-radius: 50%;
-      background: ${UI_THEME.greenDark};
-      border: var(--ui-line) solid ${UI_THEME.confirmBorderDark};
-      box-shadow: inset 0 0 0 var(--ui-line) ${UI_THEME.confirmBorder};
       font-family: var(--font-game);
       font-size: var(--ui-font-caption);
       line-height: 1;
       text-transform: uppercase;
-      color: ${UI_THEME.text};
-      text-shadow: var(--ui-line) var(--ui-line) 0 ${UI_THEME.bgBlack};
+      color: var(--ui-text);
+      text-shadow: var(--ui-line) var(--ui-line) 0 var(--ui-bg-black);
     }
+${bunkerBevelCss('.game-key-hint__key', { chamfer: 1, frame: 1, recess: 0, positioned: false })}
   `;
   document.head.appendChild(style);
 }

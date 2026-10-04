@@ -155,3 +155,96 @@ sprite('4x7-chevron.png', ['...H', '..HL', '.HL.', 'HL..', '.HL.', '..HL', '...H
 
 /* Hazard stripe: a stair-stepped 45° band, so no diagonal is ever anti-aliased. 8×8, repeats. */
 write('8x8-hazard.png', 8, 8, (x, y) => rgba((x + y) % 8 < 4 ? C.brass : C.hazardDark));
+
+/*
+ * ═══ Empty gear-slot silhouettes (inventory armor row) ═══
+ * One per EquipType, 16×16, drawn at one art pixel per texel inside the slot. Flat `#` plus a
+ * darker inner line `+` — the textDim / border ramp of UI_THEME.
+ */
+{
+  const pal = { '#': rgba('#767c6a'), '+': rgba('#4e5245') };
+  const silhouette = (name, rows) => write(name, 16, 16, (x, y) => pal[rows[y][x]] || null);
+  silhouette('16x16-silhouette-headgear.png', [
+    '................', '................', '.....######.....', '...##########...', '..############..', '..####++++####..',
+    '.####+....+####.', '.###+......+###.', '.###........###.', '.###........###.', '.##############.', '################',
+    '################', '................', '................', '................']);
+  silhouette('16x16-silhouette-vest.png', [
+    '................', '...###....###...', '..####....####..', '..#####..#####..', '..############..', '..####+##+####..',
+    '..####+##+####..', '..############..', '..##++####++##..', '..############..', '..##++####++##..', '..############..',
+    '..############..', '...##########...', '................', '................']);
+  silhouette('16x16-silhouette-boots.png', [
+    '................', '................', '...####..####...', '...####..####...', '...####..####...', '...####..####...',
+    '...####..####...', '...####..####...', '...+###..###+...', '..#####..#####..', '.######..######.', '.######..######.',
+    '.++++++..++++++.', '................', '................', '................']);
+  silhouette('16x16-silhouette-backpack.png', [
+    '................', '......####......', '.....#....#.....', '...##########...', '..############..', '..##+######+##..',
+    '..############..', '..############..', '..###++++++###..', '..###+....+###..', '..###++++++###..', '..############..',
+    '..############..', '...##########...', '................', '................']);
+}
+
+/*
+ * ═══ Radar badge (minimap HUD, radar mode) ═══
+ * A 10×10 pixel scope for the tab bolted onto the minimap's corner: range ring, cross hairs, a
+ * sage sweep and one hostile contact. Drawn for its size — the radar item's own 1024px art turns to
+ * speckle at a few dozen pixels. Reds/sages mirror radarBlipHostile / mapPlayerMarkEdge.
+ */
+{
+  const pal = {
+    o: rgba(C.borderDark), R: rgba('#4e5245'), g: rgba('#142018'), C: rgba('#3c4a38'),
+    S: rgba('#7c9a6e'), r: rgba('#c42412'),
+  };
+  const rows = [
+    '..oooooo..',
+    '.oRRRRRRo.',
+    'oRgggCgSRo',
+    'oRgggCSSRo',
+    'oRgggCSgRo',
+    'oRCCCSCCRo',
+    'oRgggCggRo',
+    'oRgrgCggRo',
+    '.oRRRRRRo.',
+    '..oooooo..',
+  ];
+  write('10x10-radar-badge.png', 10, 10, (x, y) => pal[rows[y][x]] || null);
+}
+
+/*
+ * ═══ World-space chrome (WorldTooltipSystem) ═══
+ * The prompt/warning bubble, its tail and its key cap, at one texel per *bubble pixel*
+ * (`uiSizedWorldText().pixel`). Nine-sliced, so they are drawn once and only stretched along flat
+ * runs. Outside in: a bgBlack ring with its corners stepped, a metal rim lit along the top and left,
+ * a recess line, then the face with its own shaded top row. The colours mirror UI_THEME
+ * (bgBlack, metalLight/metalShade, buttonRecess, panelDark/panelDarkShade; the warn set redBright,
+ * dangerFrame, dangerBg; the cap buttonFrameHover/buttonHover/metalShade).
+ */
+{
+  const plate = (lit, shade, face, faceShade) => ({
+    O: rgba('#070804'), L: rgba(lit), S: rgba(shade), R: rgba('#12140e'), d: rgba(faceShade), F: rgba(face),
+  });
+  // 9×9, nine-slice insets 4 on every side: the corner keeps the whole chrome plus the face's shade.
+  const bubble = [
+    '..OOOOO..',
+    '.OLLLLLO.',
+    'OLRRRRRSO',
+    'OLRdddRSO',
+    'OLRFFFRSO',
+    'OLRFFFRSO',
+    'OLRRRRRSO',
+    '.OSSSSSO.',
+    '..OOOOO..',
+  ];
+  // 8×4, centred under the box with its first row laid over the box's bottom ring, so the rim runs
+  // on into the tail instead of the tail hanging a pixel below it.
+  const tail = ['OSSSSSSO', '.OSSSSO.', '..OSSO..', '...OO...'];
+  const grid = (name, rows, pal) => write(name, rows[0].length, rows.length, (x, y) => pal[rows[y][x]] || null);
+  const normal = plate('#6a6d5a', '#33352b', '#1a201a', '#141914');
+  const warn = plate('#966562', '#4a3532', '#3e332c', '#4a3532');
+  grid('9x9-world-bubble.png', bubble, normal);
+  grid('9x9-world-bubble-warn.png', bubble, warn);
+  grid('8x4-world-tail.png', tail, normal);
+  grid('8x4-world-tail-warn.png', tail, warn);
+  // 5×5, insets 2: the menu keycap at bubble scale.
+  grid('5x5-world-keycap.png', ['.OOO.', 'OHHHO', 'OHFSO', 'OSSSO', '.OOO.'], {
+    O: rgba('#070804'), H: rgba('#80846d'), F: rgba('#3c4233'), S: rgba('#33352b'),
+  });
+}

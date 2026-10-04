@@ -19,7 +19,7 @@
  */
 import type { MapDiscoverySave } from '../../state/gameStore';
 import { chunkToMapPoint, loadMinimapManifest, type MinimapManifest, type MinimapRoom } from './MapData';
-import { MINIMAP_TILE_PX, MINIMAP_WIDTH_PX } from './MinimapViewport';
+import { MINIMAP_VIEWPORT_TILES_WIDE } from './MinimapViewport';
 
 /** Side of one discovery cell, in tiles. */
 export const DISCOVERY_CELL_TILES = 8;
@@ -28,7 +28,7 @@ export const DISCOVERY_CELL_TILES = 8;
  * How far around the player the map is uncovered, in tiles: half the minimap's width, so walking
  * uncovers what the minimap was showing.
  */
-export const DISCOVERY_RADIUS_TILES = MINIMAP_WIDTH_PX / MINIMAP_TILE_PX / 2;
+export const DISCOVERY_RADIUS_TILES = MINIMAP_VIEWPORT_TILES_WIDE / 2;
 
 /**
  * Each uncovered cell is punched out of the fog as a disc this many cells in radius, centred on the

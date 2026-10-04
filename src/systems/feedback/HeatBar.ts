@@ -5,35 +5,25 @@
  *
  * It is the enemy health bar's popup, for heat: it comes up once the gauge passes
  * `HEAT_BAR_SHOW_FRACTION` (or is locked out) and lingers `HEALTH_BAR_VISIBLE_DURATION` after, so
- * it eases off rather than blinking out. Hitting the cap blinks it white twice (`flashPeak`).
+ * it eases off rather than blinking out. Hitting the cap blinks its rim ivory twice (`flashPeak`).
  *
  * **One instance per owner.** The two owners can't both be live — mounted, the held weapon is
  * holstered — and each hides its own bar whenever it isn't the one firing. The bar knows nothing
  * about guns: it reads a fraction and a lockout flag, which `OverheatGauge` already exposes.
  */
 import { Container, Graphics } from 'pixi.js';
-import { HEALTH_BAR_COLORS, HEALTH_BAR_VISIBLE_DURATION } from '../../constants';
+import { HEALTH_BAR_VISIBLE_DURATION } from '../../constants';
 import { player } from '../../entities/actors/Player';
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import type { AnimationSystem } from '../render/AnimationSystem';
-import { drawBar } from './BarRenderer';
+import { BAR_STYLES, type BarStyle, drawBar, placeBar } from './BarRenderer';
 
 const HEAT_BAR_WIDTH = 14;
-const HEAT_BAR_HEIGHT = 2;
 const HEAT_BAR_GAP = 1;
 const HEAT_BAR_SHOW_FRACTION = 0.6;
-/**
- * Fill colour by heat, over the range the bar is visible in: green, yellow, orange, red, then
- * white at the cap. World graphics (Pixi), like `HEALTH_BAR_COLORS`, not UI-theme CSS.
- */
-const HEAT_BAR_STOPS: Array<[upTo: number, color: number]> = [
-  [0.7, 0x5c9a3c],
-  [0.8, 0xd8c24a],
-  [0.9, 0xe0862c],
-  [1.0, 0xc8342c],
-];
-const HEAT_BAR_MAX_COLOR = 0xf0ead8;
-/** Hitting the cap blinks the bar white twice: on/off phases of this many seconds, four of them. */
+/** Above this the fill turns from amber to the damage red — the next shots will lock the gun out. */
+const HEAT_BAR_HOT_FRACTION = 0.9;
+/** Hitting the cap blinks the rim ivory twice: on/off phases of this many seconds, four of them. */
 const HEAT_BAR_PEAK_BLINK_PHASE = 0.09;
 const HEAT_BAR_PEAK_BLINKS = 2;
 
@@ -61,7 +51,7 @@ export class HeatBar {
     layer.addChild(this.bar);
   }
 
-  /** Starts the white double blink — call on the shot that hit the cap. */
+  /** Starts the ivory double blink — call on the shot that hit the cap. */
   flashPeak() {
     this.peakBlinkTimer = HEAT_BAR_PEAK_BLINK_PHASE * HEAT_BAR_PEAK_BLINKS * 2;
   }
@@ -83,19 +73,18 @@ export class HeatBar {
     this.bar.visible = this.visibleTimer > 0;
     if (!this.bar.visible) return;
 
-    // The peak blink alternates white with the hottest stop (red) — the cap's own colour is white,
-    // so blinking against it would show nothing. Counting down, the odd phases are the white ones.
-    let fill: number;
+    // The cap and the lockout light the rim ivory; the peak blink alternates that with the hot
+    // style. Counting down, the odd phases are the lit ones.
+    let style: BarStyle = fraction < HEAT_BAR_HOT_FRACTION ? BAR_STYLES.heat : BAR_STYLES.heatHot;
     if (this.peakBlinkTimer > 0) {
-      const white = Math.floor(this.peakBlinkTimer / HEAT_BAR_PEAK_BLINK_PHASE) % 2 === 1;
-      fill = white ? HEAT_BAR_MAX_COLOR : HEAT_BAR_STOPS[HEAT_BAR_STOPS.length - 1][1];
-    } else {
-      fill = HEAT_BAR_STOPS.find(([upTo]) => fraction < upTo)?.[1] ?? HEAT_BAR_MAX_COLOR;
+      if (Math.floor(this.peakBlinkTimer / HEAT_BAR_PEAK_BLINK_PHASE) % 2 === 1) style = BAR_STYLES.heatPeak;
+    } else if (heat.isOverheated || fraction >= 1) {
+      style = BAR_STYLES.heatPeak;
     }
-    drawBar(this.bar, HEAT_BAR_WIDTH, HEAT_BAR_HEIGHT, fraction, { ...HEALTH_BAR_COLORS, fill }, 0.5);
+    const { width, height } = drawBar(this.bar, HEAT_BAR_WIDTH, fraction, style);
     // Just above the head itself — the cell top less the art's measured headroom, the way a boss's
     // bar finds its head.
     const headY = player.y - PLAYER_STATS.hitboxOffsetY + this.animationSystem.headroom('idle');
-    this.bar.position.set(player.centerX - HEAT_BAR_WIDTH / 2, headY - HEAT_BAR_GAP - HEAT_BAR_HEIGHT);
+    placeBar(this.bar, player.centerX - width / 2, headY - HEAT_BAR_GAP - height);
   }
 }

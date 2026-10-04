@@ -1,9 +1,8 @@
 ## Ideas
 
--> [IN PROG] UI Overhaul: /home/spenlep/workplace/z-day/.dev/features/FEATURE-UI-OVERHAUL-BRAINSTORM-TODO.md
-  -> DESIGN-DOC-PHASE
-
 **P0 (must-have)**
+-> [TODO] Bug: cooldown is not rendering bright colors for the tempature, its too dull, doesn't show overheating well (green -> orange -> red -> white hot)
+
 -> [TODO] Ledges Variations
     -> See existing one for dirt/grass/water..
     -> sand, rocky/stone, TODO_IDEAS

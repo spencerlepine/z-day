@@ -83,18 +83,16 @@ export function worldTextResolution(screenPxPerUnit = viewport.scale): number {
 interface WorldTextStyleOptions {
   size?: WorldTextSize;
   fill?: string;
-  bold?: boolean;
   /** Set false only for text on an opaque background (the speech bubble), which needs no outline. */
   outline?: boolean;
 }
 
 /** Builds the shared world-space text style. Hoist the result — styles are reusable. */
 export function worldTextStyle(options: WorldTextStyleOptions = {}): TextStyle {
-  const { size = WorldTextSize.NORMAL, fill = '#ffffff', bold = false, outline = true } = options;
+  const { size = WorldTextSize.NORMAL, fill = '#ffffff', outline = true } = options;
   return new TextStyle({
     fontFamily: GAME_FONT_FAMILY,
     fontSize: size,
-    fontWeight: bold ? 'bold' : 'normal',
     fill,
     ...(outline
       ? { stroke: { color: WORLD_TEXT_STROKE_COLOR, width: WORLD_TEXT_STROKE_WIDTH } }
@@ -132,8 +130,8 @@ export function createWorldText(
  * ~4% of the screen's height at 1080p; this ties it to the UI scale instead.
  *
  * Two numbers, because the chrome and the text want different things:
- * - `pixel` — screen px per bubble pixel, for the padding, the doubled border and the tail. A
- *   whole number (twice the UI scale, rounded), so a 1px border in the bubble's art stays one crisp
+ * - `pixel` — screen px per bubble pixel, for the padding, the plate chrome, the tail and the
+ *   floating bars. A whole number (twice the UI scale, rounded), so a 1px border in the art stays one crisp
  *   step. Whole numbers move in coarse jumps, though — 0.75 and 1 both round to 2.
  * - `fontSize` — the label's size *in bubble pixels*, chosen so it lands on screen at the UI
  *   heading size (`--ui-font-heading`), snapped to the font's 16px device-pixel grid. Heading is

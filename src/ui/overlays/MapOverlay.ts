@@ -77,8 +77,8 @@ import { MapMarkerLayer, MarkerEdge } from '../components/MapMarkerLayer';
 import { clampToViewportEdge } from '../components/ViewportEdge';
 import { UILayer } from '../Layers';
 import { HintSource, menuKeyHint, type KeyHint } from '../MenuKeyHintHUD';
-import { MAP_FRAME_INSET_PX, MapFrameSize, UI_THEME, uiPx, uiPxValue } from '../styles/SharedStyles';
-import { artPx, bunkerBevelCss, injectBunkerStyles, PLATE_ART, plateCss, UI_BUNKER_CLASS } from '../styles/BunkerStyles';
+import { MAP_FRAME_LARGE_INSET_PX, MapFrameSize, UI_THEME, uiPx, uiPxValue } from '../styles/SharedStyles';
+import { artPx, bunkerBevelCss, injectBunkerStyles, PLATE_ART, plateCss } from '../styles/BunkerStyles';
 
 /**
  * Zoom steps, as multiples of the largest whole scale at which the entire world fits the panel.
@@ -182,7 +182,6 @@ export class MapOverlay {
 
     this.root = document.createElement('div');
     this.root.id = 'map-overlay';
-    this.root.className = UI_BUNKER_CLASS;
     this.root.innerHTML = `
       <div class="map-overlay__plate">Field Map</div>
       <div class="map-overlay__frame ui-map-frame ${MapFrameSize.LARGE}">
@@ -581,13 +580,13 @@ function injectStyles() {
     /*
      * The frame's title, riding the top bezel run. A sibling of the frame rather than a child: the
      * frame pins its art pixel to the fixed-px bezel, and the plate has to follow the UI scale with
-     * its text. Centred on the bezel band, MAP_FRAME_INSET_PX[LARGE] / 2 below the frame's top.
+     * its text. Centred on the bezel band, MAP_FRAME_LARGE_INSET_PX / 2 below the frame's top.
      */
 ${plateCss('.map-overlay__plate')}
     .map-overlay__plate {
       position: absolute;
       z-index: 1;
-      top: calc(${uiPx(FRAME_MARGIN_U)} + ${MAP_FRAME_INSET_PX[MapFrameSize.LARGE] / 2}px - ${artPx(PLATE_ART / 2)});
+      top: calc(${uiPx(FRAME_MARGIN_U)} + ${MAP_FRAME_LARGE_INSET_PX / 2}px - ${artPx(PLATE_ART / 2)});
       left: calc(${uiPx(FRAME_MARGIN_U)} + var(--ui-space-xl));
       font-family: var(--font-game);
       font-size: var(--ui-font-body);

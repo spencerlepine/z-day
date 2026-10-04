@@ -25,7 +25,6 @@ import {
   CAMERA_SHAKE_DURATION,
   CAMERA_SHAKE_INTENSITY,
   debugRuntime,
-  HEALTH_BAR_COLORS,
   TILE_SIZE,
 } from '../../constants';
 import { drawAlertIcon } from '../feedback/AlertIcon';
@@ -105,7 +104,7 @@ import {
   withinHysteresis,
 } from './AiShared';
 import { AnimationSystem, FRAME_DURATION } from '../render/AnimationSystem';
-import { drawBar } from '../feedback/BarRenderer';
+import { BAR_STYLES, barHeight, type BarStyle, drawBar, placeBar } from '../feedback/BarRenderer';
 import { createWorldText, WorldTextSize, worldTextStyle } from '../../ui/styles/GameText';
 import { BLOOD_CHANCE, BloodSystem } from '../feedback/BloodSystem';
 import { DamageNumberSystem } from '../feedback/DamageNumberSystem';
@@ -123,8 +122,7 @@ import { ThrowableSystem, THROWABLE_HITBOX } from '../gameplay/ThrowableSystem';
 const SPAWN_ANIM_FRAMES = 10;
 const SPAWN_ANIM_DURATION = SPAWN_ANIM_FRAMES * FRAME_DURATION;
 
-/** Pixel height of the floating enemy health bar and its gap above the sprite. */
-const HEALTH_BAR_HEIGHT = 2;
+/** Gap in world px between the floating health bar and the sprite below it. */
 const HEALTH_BAR_GAP = 1;
 
 /**
@@ -135,7 +133,11 @@ const OVERHEAD_DEPTH_BIAS = 0.5;
 /** Gap between a boss's name and the top of its health bar. */
 const BOSS_NAME_GAP = 1;
 
-/** White and outlined, so the name reads over anything behind it. */
+/**
+ * White and outlined, so the name reads over anything behind it. **Deliberately not Bunker chrome**
+ * (human decision, 2026-10-03): every other world bubble and bar wears the plate, but the boss's name
+ * stays this bare white text with its black stroke — no plate, no border, no background.
+ */
 const BOSS_NAME_STYLE = worldTextStyle({ size: WorldTextSize.SMALL });
 BOSS_NAME_STYLE.fontSize = WorldTextSize.SMALL * 0.9;
 
@@ -148,7 +150,12 @@ BOSS_NAME_STYLE.fontSize = WorldTextSize.SMALL * 0.9;
  */
 function healthBarRise(enemy: Enemy): number {
   const headAboveHitbox = enemy.typeDef.boss ? Math.max(0, enemy.hitboxOffsetY - enemy.spriteHeadroom) : 0;
-  return headAboveHitbox + HEALTH_BAR_HEIGHT + HEALTH_BAR_GAP;
+  return headAboveHitbox + barHeight(healthBarStyle(enemy)) + HEALTH_BAR_GAP;
+}
+
+/** A boss gets the taller, ticked bar. */
+function healthBarStyle(enemy: Enemy): BarStyle {
+  return enemy.typeDef.boss ? BAR_STYLES.boss : BAR_STYLES.health;
 }
 
 /**
@@ -1712,9 +1719,9 @@ export class EnemySystem {
   private drawHealthBar(enemy: Enemy) {
     const barW = enemy.hitboxW * (enemy.typeDef.boss?.healthBarScale ?? 1);
 
-    drawBar(enemy.healthBar, barW, HEALTH_BAR_HEIGHT, enemy.healthFraction, HEALTH_BAR_COLORS, 0.5);
-    enemy.healthBar.x = enemy.centerX - barW / 2;
-    enemy.healthBar.y = enemy.y - healthBarRise(enemy);
+    const { width } = drawBar(enemy.healthBar, barW, enemy.healthFraction, healthBarStyle(enemy));
+    const barY = enemy.y - healthBarRise(enemy);
+    placeBar(enemy.healthBar, enemy.centerX - width / 2, barY);
     // The enemy's own depth (its sprite's, set in `syncSpriteToPosition` just before this), so
     // the bar is in front of whatever the enemy is in front of and behind whatever it is behind.
     // The fraction is what breaks the tie with its own sprite, so the bar never sinks into it.
@@ -1722,7 +1729,7 @@ export class EnemySystem {
 
     if (enemy.nameLabel) {
       enemy.nameLabel.x = enemy.centerX;
-      enemy.nameLabel.y = enemy.healthBar.y - BOSS_NAME_GAP;
+      enemy.nameLabel.y = barY - BOSS_NAME_GAP;
       enemy.nameLabel.zIndex = enemy.healthBar.zIndex;
     }
   }

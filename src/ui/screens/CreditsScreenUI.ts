@@ -3,7 +3,7 @@ import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
 import { ScreenId, screenManager } from '../ScreenManager';
 import { ButtonVariant, menuEntryHtml, uiPx, uiPxValue } from '../styles/SharedStyles';
-import { injectBunkerStyles, UI_BUNKER_CLASS, windowHtml } from '../styles/BunkerStyles';
+import { injectBunkerStyles, windowHtml } from '../styles/BunkerStyles';
 import { injectScrollBarStyles, scrollBarHtml, syncScrollBarToPane } from '../components/ScrollBar';
 import { UILayer } from '../Layers';
 import { GAME_VERSION } from '../../constants';
@@ -135,7 +135,7 @@ export class CreditsScreenUI implements Screen {
     // Deliberately NO .ui-screen fade-in: this is a base screen, and a base switch has
     // nothing behind it — fading in reveals the empty page for the fade's duration. See
     // .ui-screen in ui-styles.ts.
-    this.overlay.className = `ui-panel ${UI_BUNKER_CLASS}`;
+    this.overlay.className = 'ui-panel';
     this.overlay.style.display = 'none';
     this.injectStyles();
     (document.getElementById('game-container') || document.body).appendChild(this.overlay);

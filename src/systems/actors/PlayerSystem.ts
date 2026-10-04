@@ -9,7 +9,7 @@
  * **This system owns the player's *presentation*, not its state.** Position, facing,
  * health, and the hitbox live on the `player` entity (see entities/Player.ts), which is
  * itself a façade over `gameStore`. What lives here is the sprite, the animation set, the
- * debug overlays, the floating health bar, and the roll/interact timers — none of which are
+ * debug overlays, and the roll/interact timers — none of which are
  * persisted. The split matters because other systems read the player's position constantly
  * and must not have to know which system happens to own it.
  *

@@ -101,6 +101,7 @@ for values genuinely shared across domains.
 **Choke points — don't bypass them or add a second path**
 - Enemy damage: `EnemySystem.damageEnemy` (feedback, resistance, kill, loot, boss defeat record).
   Player damage: `EnemySystem.damagePlayer`. Dog damage: `DogSystem.damageDog` (area hazards only).
+  Deer damage: `DeerSystem.damageDeer` — a new player damage source calls it beside `damageEnemy`.
 - Consuming an item: `consumeInventoryItem` in `ItemConsumption.ts`.
 - What is solid: `CollisionWorld`. Dynamic colliders/bodies register once in `index.ts`; who
   blocks whom is the single `ACTOR_BLOCKS` table. Use `isBoxClear` (not tile tests) for spawns.

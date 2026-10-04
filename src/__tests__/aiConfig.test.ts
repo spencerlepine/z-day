@@ -7,6 +7,7 @@ import { ENEMY_AI_CONFIG } from '../entities/actors/EnemyTypes';
 import { DOG_AI_CONFIG } from '../entities/actors/DogTypes';
 import { RODENT_AI_CONFIG } from '../entities/actors/RodentTypes';
 import { CROW_AI_CONFIG } from '../entities/actors/CrowTypes';
+import { DEER_AI_CONFIG } from '../entities/actors/DeerTypes';
 
 describe('randomInRange', () => {
   it('stays inside the range', () => {
@@ -58,11 +59,13 @@ describe('the actor configs', () => {
       expect(cfg.pathing.maxExpansions).toBe(DEFAULT_MAX_EXPANSIONS);
       expect(cfg.flee.search).toBe(DEFAULT_FLEE_SEARCH);
     }
+    // The deer bolts farther and wider than the default search, but on the same budget.
+    expect(DEER_AI_CONFIG.pathing.maxExpansions).toBe(DEFAULT_MAX_EXPANSIONS);
   });
 
   it('declare sane wander ranges', () => {
     // The crow has no pathing block (it flies), but its perch-and-flight cycle is a WanderConfig.
-    for (const { wander } of [ENEMY_AI_CONFIG, DOG_AI_CONFIG, RODENT_AI_CONFIG, CROW_AI_CONFIG]) {
+    for (const { wander } of [ENEMY_AI_CONFIG, DOG_AI_CONFIG, RODENT_AI_CONFIG, CROW_AI_CONFIG, DEER_AI_CONFIG]) {
       expect(wander.legTiles[0]).toBeGreaterThan(0);
       expect(wander.legTiles[0]).toBeLessThanOrEqual(wander.legTiles[1]);
       expect(wander.pause[0]).toBeLessThanOrEqual(wander.pause[1]);

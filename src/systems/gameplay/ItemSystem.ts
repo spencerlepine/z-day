@@ -26,7 +26,7 @@ import { Action, Input, InputMode } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { Enemy } from '../../entities/actors/Enemy';
 import { GROUND_ITEM_LIFETIME, GroundItem } from '../../entities/items/GroundItem';
-import { isCollectible, ITEM_REGISTRY, resolveLoot } from '../../entities/items/ItemRegistry';
+import { isCollectible, ITEM_REGISTRY, type LootDrop, resolveLoot } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
 import { gameStore, type GroundItemSave } from '../../state/gameStore';
 import { showWarningPopup } from '../../ui/components/Popups';
@@ -241,19 +241,23 @@ export class ItemSystem {
 
   /** Rolls a killed enemy's loot table and scatters the results around its corpse. */
   dropEnemyLoot(enemy: Enemy) {
-    const drops = resolveLoot(enemy.typeName);
+    this.dropLoot(resolveLoot(enemy.typeName), enemy.centerX, enemy.centerY);
+  }
+
+  /** Scatters already-rolled drops around a world point — the shared half of every kill's loot. */
+  dropLoot(drops: LootDrop[], centerX: number, centerY: number) {
     if (drops.length === 0) return;
 
     const placed: Array<{ x: number; y: number }> = [];
     for (let i = 0; i < drops.length; i++) {
-      const pos = this.findValidDropPosition(enemy.centerX, enemy.centerY, i, placed);
+      const pos = this.findValidDropPosition(centerX, centerY, i, placed);
       placed.push(pos);
       this.spawnGroundItem(drops[i].itemId, drops[i].quantity, pos.x, pos.y);
     }
 
     if (debugRuntime.overlayEnabled) {
-      const tileX = Math.floor(enemy.centerX / TILE_SIZE);
-      const tileY = Math.floor(enemy.centerY / TILE_SIZE);
+      const tileX = Math.floor(centerX / TILE_SIZE);
+      const tileY = Math.floor(centerY / TILE_SIZE);
       const summary = drops.map(d => `${d.itemId}x${d.quantity}`).join(', ');
       console.log(`[DEBUG] loot dropped: ${summary} at tile:(${tileX},${tileY})`);
     }

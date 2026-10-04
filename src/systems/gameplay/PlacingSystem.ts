@@ -22,6 +22,7 @@ import { AABB, Physics } from '../../components/Physics';
 import { Action, Input } from '../../components/Input';
 import { MapSystem } from '../world/MapSystem';
 import { InteractableSystem } from './InteractableSystem';
+import type { DeerSystem } from '../actors/DeerSystem';
 import { EnemySystem } from '../actors/EnemySystem';
 import { SoundSystem } from '../audio/SoundSystem';
 // Type-only: ThrowableSystem is injected after construction, and a value import here
@@ -87,6 +88,7 @@ export class PlacingSystem {
   private mapSystem: MapSystem;
   private interactableSystem: InteractableSystem;
   private enemySystem: EnemySystem | null = null;
+  private deerSystem: DeerSystem | null = null;
   private throwableSystem: ThrowableSystem | null = null;
   private soundSystem: SoundSystem;
 
@@ -150,6 +152,11 @@ export class PlacingSystem {
 
   setEnemySystem(enemySystem: EnemySystem) {
     this.enemySystem = enemySystem;
+  }
+
+  /** A deer that wanders into barbwire is cut like an enemy. */
+  setDeerSystem(deerSystem: DeerSystem) {
+    this.deerSystem = deerSystem;
   }
 
   /** Needed so a placed charge can detonate through the one blast implementation. */
@@ -824,6 +831,11 @@ export class PlacingSystem {
             this.enemySystem.damageEnemy(i, contactDamage, { alert: true });
           }
         }
+      }
+
+      const deer = this.deerSystem?.getDeer() ?? [];
+      for (let i = deer.length - 1; i >= 0; i--) {
+        if (Physics.intersects(deer[i].bounds, objBox)) this.deerSystem!.damageDeer(deer[i], contactDamage);
       }
     }
   }

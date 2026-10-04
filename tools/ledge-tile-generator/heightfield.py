@@ -27,6 +27,7 @@ can't be seen; a ragged grass brow over the rock (BROW_HANG); a cast shadow at t
 """
 
 import math
+import random
 
 import numpy as np
 
@@ -235,6 +236,174 @@ def heights(R, x0, y0, w, h, margin, shift=0):
     return z, ids, shade, rim_row
 
 
+# ── Cliffs ────────────────────────────────────────────────────────────────────
+# A VERTICAL CLIFF is a sheer wall N rows tall instead of a rocky slope one row tall. It rises N levels
+# at once: its top is the cells' rounded outline lifted CLIFF_Z(N) px and moved as far south, so on
+# screen the top lies on its own cells and the wall hangs straight down N rows below every south-
+# facing edge (row 14 of the last), corners and all — the painter's projection of a vertical
+# extrusion. Nothing of the wall shows on a side or the north (they face across or away), so on screen
+# the top's own edge px are given over to them: a CLIFF_SIDE px rock band along a side, the same 4 px
+# grass rim and fray as a slope's along the north. No boulders: the wall's flat slabs are drawn on
+# screen (`cliff_texture`), so they tile every 16 px along the face and down it. A BUMP is a row of
+# small boulders heaped along the foot of the south face, in its bottom row, lit and outlined like the
+# slope's boulders: the wall ends BUMP px higher and the rocks run out from it to the foot.
+
+CLIFF_SIDE = 8       # px: a cliff's side wall band, inside its top
+BUMP = 4             # px the bump's rocks run out past the wall's foot
+RUBBLE_STEP = 8      # px between their centres along the foot (world x multiples, so it tiles)
+RUBBLE_KINDS = T // RUBBLE_STEP   # rocks a cell along the foot, each with its own look
+RUBBLE = dict(along=(4.5, 7.5), across=4.0, height=(4.5, 9.5), jitter=2.0)   # their half-length, half-depth, crown: (min, max) per rock
+CLIFF_NORTH = -0.05  # a cliff edge whose outward normal has ny below this is drawn as the north grass rim
+CLIFF_TILT = 0.55    # the slabs' normals lean this far (radians) up from horizontal, for their light
+
+
+def cliff_profile(rows, bump=False):
+    """A cliff `rows` rows tall: the wall's height in px (its foot on row 14 of the last row), and its bump."""
+    height = rows * T - 2 - (BUMP if bump else 0)
+    # The top stands a px short of the drop, so on screen it runs on a px into the face row, where the
+    # brow lies as a slope's does (a stair there covers it).
+    return dict(rows=rows, height=height, top=height - 1, bump=bump)
+
+
+def cliff_heights(R, x0, y0, w, h, margin, shift, profile):
+    """
+    `heights` for a cliff: z, ids (none), shade, rim rows — plus the fields the screen pass needs:
+    per plan pixel the nearest edge's outward normal (nx, ny), the distance D inside the top's edge,
+    and whether it is the bump.
+    """
+    Z = profile['height']
+    W, H = w * T, h * T + margin
+    X = np.arange(W)[None, :].repeat(H, 0) + x0 * T + 0.5
+    Y = np.arange(H)[:, None].repeat(W, 1) + y0 * T + 0.5 - shift - Z
+    loops = [outline.dedupe(outline.round_corners(loop)) for loop in outline.loops(R)]
+    D, _, nx, ny = bank(loops, X, Y, T)
+    z = np.where(D > 0, float(profile['top']), 0.0)
+    ids = np.full(X.shape, -1)
+    rock_z = np.zeros(X.shape)
+    if profile['bump']:
+        rubble(loops, X, Y, rock_z, ids)
+    bump = rock_z > z
+    z = np.maximum(z, rock_z)
+    n = np.stack([nx * np.cos(CLIFF_TILT), ny * np.cos(CLIFF_TILT), np.full(X.shape, np.sin(CLIFF_TILT))], -1)
+    # The rocks are lit by their real normals, as the slope's boulders are.
+    gy, gx = np.gradient(rock_z)
+    rn = np.stack([-gx, -gy, np.ones_like(z)], -1)
+    n = np.where(bump[..., None], rn / np.linalg.norm(rn, axis=-1, keepdims=True), n)
+    shade = (n @ LIGHT + SHADE_OFFSET) / SHADE_STEP
+    # Anything leaning north at all is the grass rim (so a north edge's steps meander as grass, with no
+    # side wall), and only an edge facing square across or south gets the side band.
+    rim = (ny < CLIFF_NORTH) & (D > 0) & (D < RIM_ROWS)
+    rim_row = np.where(rim, np.floor(D).astype(int), -1)
+    return z, ids, shade, rim_row, dict(nx=nx, ny=ny, D=D, bump=bump, on=np.ones(X.shape, bool))
+
+
+def rubble(loops, X, Y, rock_z, ids):
+    """
+    The bump's rocks into rock_z / ids: an elliptic dome every RUBBLE_STEP px of world x along each
+    south-facing stretch of the top's outline (its rounded corners too, so the heap wraps them), sat
+    on the wall's foot. Each rock's size comes from a hash of its spot within its cell, so a cell's rocks
+    depend only on the outline near it.
+    """
+    x_lo, y_lo = X[0, 0], Y[0, 0]
+    Hh, Ww = X.shape
+    for pts in loops:
+        n = len(pts)
+        for i in range(n):
+            (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
+            if ax - bx < 1e-9:
+                continue                       # not running west: not south-facing
+            L = math.hypot(bx - ax, by - ay)
+            snx, sny = (by - ay) / L, (ax - bx) / L
+            if sny < 0.15:
+                continue
+            # Along the foot, a rock every RUBBLE_STEP of x; round a corner, where the foot turns up the
+            # side, every half step of y as well, so the heap wraps it.
+            spots = [(k * RUBBLE_STEP, ay + (by - ay) * (k * RUBBLE_STEP - ax) / (bx - ax), k % RUBBLE_KINDS)
+                     for k in range(math.ceil(bx / RUBBLE_STEP - 1e-9), math.ceil(ax / RUBBLE_STEP - 1e-9))]
+            if abs(snx) > 0.4:
+                half = RUBBLE_STEP / 2
+                lo, hi = sorted((ay, by))
+                spots += [(ax + (bx - ax) * (j * half - ay) / (by - ay), j * half, 100 + j % (2 * RUBBLE_KINDS))
+                          for j in range(math.ceil(lo / half - 1e-9), math.ceil(hi / half - 1e-9))]
+            # (a rock's look is a hash of its spot within the cell, so the heap repeats every cell and tiles)
+            for rx, ry, k in spots:
+                rng = random.Random(k * 7919 + 17)
+                rx += RUBBLE['jitter'] * (2 * rng.random() - 1) * sny
+                size = rng.random()            # one size for both, so a rock is a big boulder or a small stone
+                along = RUBBLE['along'][0] + (RUBBLE['along'][1] - RUBBLE['along'][0]) * size
+                crown = RUBBLE['height'][0] + (RUBBLE['height'][1] - RUBBLE['height'][0]) * (0.7 * size + 0.3 * rng.random())
+                across = RUBBLE['across'] * (0.5 + 0.5 * sny)
+                cx, cy = outline.snap(rx + snx * (BUMP - across)), outline.snap(ry + sny * (BUMP - across))
+                r = int(along + 2)
+                c0, c1 = max(0, int(cx - r - x_lo)), min(Ww, int(cx + r - x_lo) + 1)
+                r0, r1 = max(0, int(cy - r - y_lo)), min(Hh, int(cy + r - y_lo) + 1)
+                if c0 >= c1 or r0 >= r1:
+                    continue
+                Xs, Ys = X[r0:r1, c0:c1] - cx, Y[r0:r1, c0:c1] - cy
+                a_ = Xs * -sny + Ys * snx
+                c_ = Xs * snx + Ys * sny
+                dome = crown * np.sqrt(np.clip(1 - (a_ / along) ** 2 - (c_ / across) ** 2, 0, 1))
+                sub_z, sub_id = rock_z[r0:r1, c0:c1], ids[r0:r1, c0:c1]
+                win = dome > sub_z
+                sub_z[win] = dome[win]
+                sub_id[win] = k
+                rock_z[r0:r1, c0:c1], ids[r0:r1, c0:c1] = sub_z, sub_id
+
+
+# Slabs on screen, 16-periodic both ways, so a wall row tiles along the face and down it: a fixed
+# periodic Voronoi of SLAB_SEEDS, stretched across (slabs wider than tall), each slab one flat facet
+# leaning its own way (SLAB_LEAN tones), lit along its upper edge and split from the next by a crevice.
+SLAB_SEEDS = ((1, 2), (8, 4), (13, 0), (4, 10), (11, 12))
+SLAB_LEAN = (0.3, -0.3, 0.1, -0.1, 0.25)
+SLAB_STRETCH = 0.8   # x distances count this much: slabs run along the wall
+
+
+def slab_map():
+    """The slab id of each px of the 16x16 period (nearest seed on the torus), and its crevices."""
+    ids = np.zeros((T, T), int)
+    for v in range(T):
+        for u in range(T):
+            best = None
+            for i, (sx, sy) in enumerate(SLAB_SEEDS):
+                dx = min(abs(u - sx), T - abs(u - sx)) * SLAB_STRETCH
+                dy = min(abs(v - sy), T - abs(v - sy))
+                d = round((dx * dx + dy * dy) * 64)
+                if best is None or d < best[0]:
+                    best = (d, i)
+            ids[v, u] = best[1]
+    right, down = np.roll(ids, -1, 1), np.roll(ids, -1, 0)
+    up, left = np.roll(ids, 1, 0), np.roll(ids, 1, 1)
+    crevice = (ids != right) | (ids != down)
+    lit = (ids != up) & ~crevice
+    # Each slab two facets, split through its seed: the upper-left one toward the light.
+    facet = np.zeros((T, T))
+    for v in range(T):
+        for u in range(T):
+            sx, sy = SLAB_SEEDS[ids[v, u]]
+            du = (u - sx + T // 2) % T - T // 2
+            dv = (v - sy + T // 2) % T - T // 2
+            facet[v, u] = 0.3 if du + 2 * dv < 0 else -0.25
+    return ids, crevice, lit, facet
+
+
+SLABS = slab_map()
+
+
+def cliff_texture(wx, wy, shade, south, bump, D):
+    """Per wall pixel (world screen coords): its key — a tone, or the crevice 'e0'."""
+    ids, crevice, lit, facet = SLABS
+    u, v = wx % T, wy % T
+    sid = ids[v, u]
+    s = shade + np.array(SLAB_LEAN)[sid] + facet[v, u] + np.where(lit[v, u], 0.6, 0.0)
+    seam = crevice[v, u]
+    # A side band: the same slabs, its inner px in the shadow of the brow.
+    s = np.where(south, s, s + np.where(D > CLIFF_SIDE - 1.5, -0.5, 0.0))
+    tone = np.clip(np.floor(s + 0.5).astype(int), 0, 4)
+    keys = np.array([f'e{t}' for t in range(5)], object)[tone]
+    keys[seam] = 'e0'
+    return keys
+
+
 NORTH_FRAY = [2, 2, 2, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2]   # px of grass bulging past a north edge, per px along it: one broad clump a cell
 BROW_HANG = [0, 1, 2, 2, 1, 0, 0, 1, 1, 2, 3, 3, 2, 1, 0, 0]   # px of grass hanging over the rock, per px along the edge
 SHADE_OFFSET, SHADE_STEP = 0.85, 0.27     # N.L -> tone: -0.85 is tone 0, each 0.27 a tone lighter
@@ -266,13 +435,15 @@ def render(R, x0, y0, w, h):
 MAX_LEVELS = 6    # the most levels one render may span, lowest hole to highest top
 
 
-def level_heights(levels, x0, y0, w, h, margin):
+def level_heights(levels, x0, y0, w, h, margin, cliffs=None):
     """
     The heightfield of a whole LEVEL map — `levels` {(x, y): level}, every other cell 0, negative for
     holes — as one level drawn on another: level k is the single-level bank of the cells at k or above,
     lifted k-1 levels and shifted as far south. Only differences matter (a hole is the ground round it
     raised a level), so levels are counted up from the lowest. Returns the same arrays as `heights` for
-    the highest level at each pixel, plus `level`, which level that is (0 = the lowest ground).
+    the highest level at each pixel, plus `level`, which level that is (0 = the lowest ground), and the
+    cliff wall fields (see `cliff_heights`; None without cliffs). A cliff (`outline.cliff_groups`) is drawn by
+    one bank, with the level above its base: the levels it rises through draw nothing for its cells.
     """
     low = min(0, *levels.values())
     top_level = max(0, *levels.values()) - low
@@ -289,29 +460,67 @@ def level_heights(levels, x0, y0, w, h, margin):
     shade = np.zeros((H, W))
     rim_row = np.full((H, W), -1)
     level = np.zeros((H, W), int)
+    groups = [(g, b - low, t - low, bump) for g, b, t, bump in outline.cliff_groups(levels, cliffs)] if cliffs else []
+    fields = None
+    if groups:
+        fields = dict(nx=np.zeros((H, W)), ny=np.zeros((H, W)), D=np.zeros((H, W)), bump=np.zeros((H, W), bool),
+                      on=np.zeros((H, W), bool), topz=np.zeros((H, W)))
+    # Where each level's bank stands (and so how far it is shifted south): on the level below's top —
+    # HEIGHT a level, or a cliff's full height for the levels on top of a cliff.
+    lift, on_cliff = {1: 0}, {}
     for k in range(1, top_level + 1):
         Rk = {(x, y) for x in range(x0 - pad, x0 + w + pad) for y in range(y0 - pad, y0 + h + pad) if at(x, y) >= k}
-        if not Rk:
-            continue
-        zk, ik, sk, rk = heights(Rk, x0, y0, w, h, margin, shift=(k - 1) * HEIGHT)
-        lifted = np.where(zk > 0, (k - 1) * HEIGHT + zk, 0)
-        win = lifted > z
-        z = np.where(win, lifted, z)
-        ids = np.where(win, np.where(ik >= 0, ik + k * 100000, -1), ids)
-        shade = np.where(win, sk, shade)
-        rim_row = np.where(win, rk, rim_row)
-        level = np.where(win, k, level)
-    return z, ids, shade, rim_row, level
+        parts = []
+        lift.setdefault(k + 1, lift[k] + HEIGHT)
+        for g, base, top, bump in groups:
+            if base < k <= top:
+                Rk -= g
+                if Rk & {(x + dx, y + dy) for x, y in g for dx in (-1, 0, 1) for dy in (-1, 0, 1)}:
+                    raise ValueError(f'level {k} stands beside a cliff it is inside')
+            if k == base + 1:
+                profile = cliff_profile(top - base, bump)
+                parts.append((g, top, profile))
+                if top + 1 in on_cliff and lift[top + 1] != lift[k] + profile['top']:
+                    raise ValueError(f'two cliffs lift level {top + 1} differently: one placement a render')
+                lift[top + 1] = lift[k] + profile['top']
+                on_cliff.setdefault(top + 1, set()).update(g)
+        # A level above a cliff stands on it: anything else at that level would be lifted with it.
+        if k in on_cliff and not Rk <= on_cliff[k]:
+            raise ValueError(f'level {k} is on a cliff and off it: one placement a render')
+        if Rk:
+            parts.insert(0, (Rk, k, None))
+        for cells, lv, profile in parts:
+            if profile is None:
+                zk, ik, sk, rk = heights(cells, x0, y0, w, h, margin, shift=lift[k])
+                fk, full = None, HEIGHT
+            else:
+                zk, ik, sk, rk, fk = cliff_heights(cells, x0, y0, w, h, margin, lift[k], profile)
+                full = profile['top']
+            lifted = np.where(zk > 0, lift[k] + zk, 0)
+            win = lifted > z
+            z = np.where(win, lifted, z)
+            ids = np.where(win, np.where(ik >= 0, ik + k * 100000, -1), ids)
+            shade = np.where(win, sk, shade)
+            rim_row = np.where(win, rk, rim_row)
+            level = np.where(win, lv, level)
+            if fields is not None:
+                for name, arr in fields.items():
+                    if name == 'topz':
+                        arr[win] = lift[k] + full
+                    else:
+                        arr[win] = fk[name][win] if fk is not None else (False if arr.dtype == bool else 0)
+    return z, ids, shade, rim_row, level, fields
 
 
-def render_levels(levels, x0, y0, w, h):
+def render_levels(levels, x0, y0, w, h, cliffs=None):
     """
     Like `render`, for a level map (see `level_heights`): plateaus stacked on plateaus, and holes.
     Returns (keys, solid, behind, surface): `surface` is, per pixel, the absolute level whose TOP a
     top-coloured pixel (grass, its brow, a tuft) belongs to — so a hole's floor can be another ground
     (dirt) with its own edges drawn in its own colours.
     """
-    z, ids, shade, rim_row, level = level_heights(levels, x0, y0, w, h, margin=(MAX_LEVELS + 1) * HEIGHT + 2)
+    z, ids, shade, rim_row, level, fields = level_heights(levels, x0, y0, w, h, margin=(MAX_LEVELS + 1) * HEIGHT + 2,
+                                                          cliffs=cliffs)
     low = min(0, *levels.values())
     # A hole's floor cells get the dirt ground's full tile (the map generator's `finishHoleFloors`),
     # so a piece paints no floor inside them: what it draws there sorts over the player.
@@ -320,16 +529,17 @@ def render_levels(levels, x0, y0, w, h):
         if lv < 0 and x0 <= x < x0 + w and y0 <= y < y0 + h:
             floor_cells[(y - y0) * T:(y - y0 + 1) * T, (x - x0) * T:(x - x0 + 1) * T] = True
     keys, solid, behind, surface = draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=-low,
-                                                floor_cells=floor_cells)
+                                                floor_cells=floor_cells, fields=fields)
     return keys, solid, behind, surface + low
 
 
-def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floor_cells=None):
+def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floor_cells=None, fields=None):
     """The screen pass shared by one level and many: painter's projection, tones, outlines, brow, fray."""
     Hs, Ws = h * T, w * T
     rows = z.shape[0]
     # Painter's, north to south: world row j, height k, draws at screen row j - k.
     src = np.full((Hs, Ws), -1, int)
+    drawk = np.zeros((Hs, Ws), int)
     zi = np.floor(z + 0.5).astype(int)
     for j in range(rows):
         for k in range(0, int(zi[j].max()) + 1):
@@ -337,12 +547,21 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
             if 0 <= yy < Hs:
                 m = (zi[j] >= k) & (z[j] > 0)
                 src[yy, m] = j
+                drawk[yy, m] = k
     drawn = src >= 0
     sj = np.clip(src, 0, rows - 1)
     ci = np.arange(Ws)[None, :].repeat(Hs, 0)
     lvl = np.where(drawn, level[sj, ci], 0)
     # A flat top is a pixel at its own level's full height; anything else drawn is rock or bank.
-    top = drawn & (z[sj, ci] >= lvl * HEIGHT - 1e-6)
+    top = drawn & (z[sj, ci] >= (lvl * HEIGHT if fields is None else fields['topz'][sj, ci]) - 1e-6)
+    if fields is not None:
+        # A cliff: its wall is what is drawn below its source's top (a vertical extrusion); of its top,
+        # the px along a side are the side wall's band and those along the north the grass rim.
+        cl = drawn & fields['on'][sj, ci]
+        below = z[sj, ci] - drawk > 0.5
+        side = (np.abs(fields['nx'][sj, ci]) > np.abs(fields['ny'][sj, ci])) & (fields['ny'][sj, ci] >= CLIFF_NORTH)
+        band = side & (fields['D'][sj, ci] < CLIFF_SIDE)
+        top = np.where(cl, top & ~below & ~band & (rim_row[sj, ci] < 0), top)
     wall = drawn & ~top
     bid = np.where(wall, ids[sj, ci], -2)
     tone = np.clip(np.floor(shade[sj, ci] + 0.5).astype(int), 0, 4)
@@ -359,6 +578,23 @@ def draw_heights(z, ids, shade, rim_row, level, x0, y0, w, h, dirt_below=0, floo
         # left/upper) one, so it is one pixel wide.
         seam |= wall & nb_wall & (nb_bid != bid) & ((nb_row > srcrow + 1) | ((nb_row >= srcrow - 1) & ((dx == 1) | (dy == 1))))
     keys[seam] = 'e0'
+    if fields is not None:
+        # A cliff's wall: its slabs, by where the pixel is on screen.
+        cw = wall & cl
+        fnx, fny = fields['nx'][sj, ci], fields['ny'][sj, ci]
+        wyy = np.arange(Hs)[:, None].repeat(Ws, 1) + y0 * T
+        tex = cliff_texture(ci + x0 * T, wyy, shade[sj, ci], np.abs(fny) >= np.abs(fnx), fields['bump'][sj, ci],
+                            fields['D'][sj, ci])
+        rocks = fields['bump'][sj, ci]
+        keys[cw & ~rocks] = tex[cw & ~rocks]
+        # A nearer wall over a farther one (a face in front of one set back): the nearer one's outline.
+        far = np.zeros((Hs, Ws), bool)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            far |= cw & ~rocks & shifted(cw & ~rocks, dy, dx, False) & (shifted(srcrow, dy, dx, -10 ** 6) > srcrow + 3)
+        keys[far] = 'O'
+        # The bump's rocks are outlined against the wall behind them, as a boulder is against the brow.
+        rim_r = rocks & wall & (shifted(cw & ~rocks, -1, 0, False) | shifted(cw & ~rocks, 0, 1, False) | shifted(cw & ~rocks, 0, -1, False))
+        keys[rim_r] = 'O'
     # A north-facing slope drops AWAY from the camera, so none of it can be seen: it is drawn as the
     # top's own grass, and the edge is only the grass ending (outlined, frayed below).
     north = wall & (rim_row[sj, ci] >= 0)

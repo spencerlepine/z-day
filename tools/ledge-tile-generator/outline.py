@@ -514,3 +514,205 @@ def enumerate_levels(render_levels, count, seed=2):
     for _ in range(count):
         add_levels(random_level_map(rng), render_levels, pieces, empty)
     return pieces, empty
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Cliffs: sheer walls that rise several levels at once
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# A level map may mark cells as standing on a CLIFF: `cliffs` {cell: bump}, every cell of the cliff's
+# top and of anything built on it, `bump` whether its south face has the heap of rocks at its foot. A
+# cliff is drawn as one wall from its base (the level all round it) to its top, its south face as many
+# rows tall as the levels it rises (heightfield.cliff_heights). The face hangs up to MAX_CLIFF rows
+# below the top, past a 5x5 window, so a cell with a cliff anywhere near it is keyed by `cliff_key`:
+# a window CLIFF_UP rows taller upward. Every other cell keeps its `level_key` / `cell_key`.
+
+MAX_CLIFF = 3
+CLIFF_UP = MAX_CLIFF + 1    # a cliff key's window reaches this many rows up: a face's last row sees its top's last two
+
+
+def cliff_groups(levels, cliffs):
+    """
+    The cliffs of a level map: `cliffs` {cell: bump} marks the cells standing on a cliff (its top and
+    anything built on it). Per 4-connected group: (cells, base, top, bump) — the level of the ground
+    round it, the level of its top (its lowest cell), and whether its south face has the bump.
+    """
+    out, seen = [], set()
+    for c in sorted(cliffs):
+        if c in seen:
+            continue
+        group, todo = set(), [c]
+        while todo:
+            x, y = todo.pop()
+            if (x, y) in group or (x, y) not in cliffs:
+                continue
+            group.add((x, y))
+            todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+        seen |= group
+        ring = {(x + dx, y + dy) for x, y in group for dx in (-1, 0, 1) for dy in (-1, 0, 1)} - group
+        out.append((group, min(levels.get(r, 0) for r in ring), min(levels.get(g, 0) for g in group),
+                    any(cliffs[g] for g in group)))
+    return out
+
+
+def cliff_window(x, y):
+    return [(x + dx, y + dy) for dy in range(-CLIFF_UP, KEY_R + 1) for dx in range(-KEY_R, KEY_R + 1)]
+
+
+def near_cliff(cliffs, x, y):
+    """Whether cell (x, y) is keyed by `cliff_key`: a cliff cell in its window."""
+    return any(c in cliffs for c in cliff_window(x, y))
+
+
+def cliff_key(levels, cliffs, x, y):
+    """
+    The cliff key of cell (x, y): its window — 5 wide, from CLIFF_UP rows above to 2 below, row-major —
+    as `level_key` letters, then ':', then per cell '.' (no cliff), 'c' (a cliff) or 'b' (one with the bump).
+    """
+    cells = cliff_window(x, y)
+    window = [levels.get(c, 0) for c in cells]
+    low = min(window)
+    return (''.join(chr((ord('a') if v < 0 else ord('A')) + v - low) for v in window) + ':'
+            + ''.join('.' if c not in cliffs else 'b' if cliffs[c] else 'c' for c in cells))
+
+
+def cliff_problems(levels, cliffs):
+    """Why a level map with cliffs can't be drawn (empty if it can)."""
+    out = []
+    at = lambda c: levels.get(c, 0)
+    flat = dict(levels)
+    for g, base, top, bump in cliff_groups(levels, cliffs):
+        n = top - base
+        where = min(g)
+        if not 1 <= n <= MAX_CLIFF:
+            out.append(f'cliff at {where} rises {n} levels: 1..{MAX_CLIFF}')
+        if base < 0:
+            out.append(f'cliff at {where} stands in a hole')
+        if bump and n < 2:
+            out.append(f'cliff at {where} has a bump but is one row tall')
+        if problems(g):
+            out.append(f'cliff at {where}: {problems(g)[0]}')
+        ring = {(x + dx, y + dy) for x, y in g for dx in (-1, 0, 1) for dy in (-1, 0, 1)} - g
+        if any(at(r) != base or r in cliffs for r in ring):
+            out.append(f'cliff at {where}: the ground round it is not all one level')
+        # The face hangs n rows below every south edge: on its base's ground, clear of the cliff itself.
+        for (x, y) in g:
+            if (x, y + 1) in g:
+                continue
+            for k in range(1, n + 1):
+                for dx in (-1, 0, 1):
+                    c = (x + dx, y + k)
+                    if c in g:
+                        if dx == 0:
+                            out.append(f'cliff at {where}: face sandwiched at {c}')
+                    elif at(c) != base or c in cliffs:
+                        out.append(f'cliff at {where}: its face at {c} is not on its base')
+        # Otherwise the levels follow the usual rules, the cliff counted as one level.
+        for c in g:
+            flat[c] = levels[c] - (n - 1)
+    return out + level_problems(flat)
+
+
+def random_cliff_map(rng, tries=400):
+    """
+    One level map with a cliff, of the family the map generator places: a cliff 1-MAX_CLIFF rows tall
+    on the ground, with or without the bump — or standing on a slope plateau, or with a slope terrace
+    on its top. Returns (levels, cliffs).
+    """
+    for _ in range(tries):
+        kind = rng.choice(['plain', 'plain', 'on-slope', 'terrace'])
+        n = rng.choice([1, 2, 2, 3]) if kind == 'plain' else rng.choice([1, 2])
+        bump = n >= 2 and rng.random() < 0.5
+        levels, base = {}, 0
+        if kind == 'on-slope':
+            w, h = rng.randint(10, 18), rng.randint(8 + n, 13 + n)
+            hill = rect(0, 0, w - 1, h - 1)
+            for corner in ('nw', 'ne', 'sw', 'se'):
+                if rng.random() < 0.6:
+                    stair_cut(hill, corner, rng.randint(1, 3), 0, 0, w - 1, h - 1)
+            hill = clean(hill)
+            if problems(hill):
+                continue
+            levels = {c: 1 for c in hill}
+            base = 1
+            room = {(x, y) for (x, y) in inner(hill) if all((x + dx, y + k) in inner(hill) for dx in (-1, 0, 1) for k in range(n + 1))}
+            if not room:
+                continue
+            xs, ys = [x for x, _ in room], [y for _, y in room]
+            cw = rng.randint(min(4, max(xs) - min(xs) + 1), max(xs) - min(xs) + 1)
+            ch = rng.randint(min(3, max(ys) - min(ys) + 1), max(ys) - min(ys) + 1)
+            cx0, cy0 = rng.randint(min(xs), max(xs) - cw + 1), rng.randint(min(ys), max(ys) - ch + 1)
+            cells = rect(cx0, cy0, cx0 + cw - 1, cy0 + ch - 1)
+            for corner in ('nw', 'ne', 'sw', 'se'):
+                if rng.random() < 0.4:
+                    stair_cut(cells, corner, rng.randint(1, max(1, min(cw, ch) - 1)), cx0, cy0, cx0 + cw - 1, cy0 + ch - 1)
+            cells = clean(cells & room)
+        else:
+            cells = valid_shape(rng)
+        if len(cells) < 6 or problems(cells):
+            continue
+        for c in cells:
+            levels[c] = base + n
+        if kind == 'terrace':
+            room = inner(cells)
+            if len(room) < 6:
+                continue
+            part = clean(room if rng.random() < 0.5 else {c for c in room if c[1] <= min(y for _, y in room) + rng.randint(2, 4)})
+            if len(part) < 6 or problems(part):
+                continue
+            for c in part:
+                levels[c] = base + n + 1
+        cliffs = {c: bump for c in cells}
+        if not cliff_problems(levels, cliffs):
+            return levels, cliffs
+    raise RuntimeError('no valid cliff map')
+
+
+def add_cliffs(levels, cliffs, render_levels, level_pieces, level_empty, cliff_pieces, cliff_empty):
+    """
+    Render a level map with cliffs and collect its cells: by `cliff_key` near a cliff, by `level_key`
+    elsewhere — into the level pieces, so those must draw as every other level map draws them.
+    """
+    xs, ys = [x for x, _ in levels], [y for _, y in levels]
+    x0, y0 = min(xs) - 3, min(ys) - 3
+    w, h = max(xs) - x0 + 4, max(ys) - y0 + MAX_RAISE + 6
+    keys, solid, behind, surface = render_levels(levels, x0, y0, w, h, cliffs=cliffs)
+    for (j, i) in zip(*np.nonzero(surface < 0)):
+        k = keys[j, i]
+        if k is not None and k[0] == 't':
+            keys[j, i] = 'p' + k[1]
+    cells = set(level_keyed_cells(levels))
+    for cy in range(h):
+        for cx in range(w):
+            x, y = x0 + cx, y0 + cy
+            k16 = keys[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T]
+            drawn = any(v is not None for v in k16.flat)
+            if (x, y) not in cells:
+                if drawn:
+                    raise AssertionError(f'a cliff map drew outside its keyed cells at {(x, y)}')
+                continue
+            if near_cliff(cliffs, x, y):
+                key, pieces, empty = cliff_key(levels, cliffs, x, y), cliff_pieces, cliff_empty
+            else:
+                key, pieces, empty = level_key(levels, x, y), level_pieces, level_empty
+            if not drawn:
+                if key in pieces:
+                    raise AssertionError(f'key {key} draws both nothing and a piece')
+                empty.add(key)
+                continue
+            if key in empty:
+                raise AssertionError(f'key {key} draws both nothing and a piece')
+            entry = (tuple(k16.flat), tuple(map(tuple, cell_boxes(solid[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T], behind[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T]))))
+            if key in pieces and pieces[key] != entry:
+                raise AssertionError(f'key {key} draws two ways — the key window is not enough')
+            pieces[key] = entry
+
+
+def enumerate_cliffs(render_levels, count, level_pieces, level_empty, seed=3):
+    """Render `count` random cliff maps; (pieces, empty) by cliff key, adding their other cells to the level pieces."""
+    rng = random.Random(seed)
+    pieces, empty = {}, set()
+    for _ in range(count):
+        levels, cliffs = random_cliff_map(rng)
+        add_cliffs(levels, cliffs, render_levels, level_pieces, level_empty, pieces, empty)
+    return pieces, empty

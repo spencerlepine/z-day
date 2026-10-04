@@ -55,6 +55,11 @@ LOCK = HERE / 'pieces.lock.json'
 KEYS_FILE = f'{SHEET_NAME}.keys.json'   # the edge pieces' keys, for the map generator (not bundled)
 SHAPES = int(os.environ.get('LEDGE_SHAPES', 1500))   # random plateaus the edge pieces are enumerated from
 LEVEL_MAPS = int(os.environ.get('LEDGE_LEVEL_MAPS', 1200))   # and random level maps (stacked plateaus, holes)
+CLIFF_MAPS = int(os.environ.get('LEDGE_CLIFF_MAPS', 1200))   # and random level maps with cliffs
+# Cliff pieces have a block of their own after the materials' (cliffs outnumber what is left of a
+# material's block): material m's cliffs are block len(MATERIALS) + m, slotted by their own lock.
+CLIFF_LOCK = HERE / 'cliff-pieces.lock.json'
+CLIFF_BASE = 32       # cliff pieces start at this index in their block; below it is kept for hand-drawn ones
 
 OUTLINE = (31, 28, 24)  # the objects palette's warm worn-black
 
@@ -526,6 +531,52 @@ def slot_edges(pieces, level_pieces, names_by_key, write_lock, empty=frozenset()
     return [(n, sorted(k), sorted(lk), c) for n, k, lk, c in slots]
 
 
+def slot_cliffs(cliff_pieces, write_lock, empty=frozenset()):
+    """
+    `slot_edges` for the cliff pieces (keyed by `cliffKeys`) in their own block and lock: every slot
+    `cliff-pieces.lock.json` holds is kept (a split slot keeps its majority, an empty one is retired),
+    new content gets new slots. Returns [(name, cliffKeys, (pixels, boxes))].
+    """
+    lock = json.loads(CLIFF_LOCK.read_text()) if CLIFF_LOCK.exists() else []
+    slots, placed = [], set()
+    for item in lock:
+        keys = [k for k in item['cliffKeys'] if k in cliff_pieces]
+        if not keys and all(k in empty for k in item['cliffKeys']):
+            slots.append([item['name'], set(), RETIRED])
+            continue
+        if not keys:
+            if '--ship' in sys.argv:
+                raise SystemExit(f'cliff lock slot {item["name"]} lost all its keys: the cliff family no longer draws it')
+            continue
+        groups = {}
+        for k in keys:
+            groups.setdefault(cliff_pieces[k], []).append(k)
+        content = max(groups, key=lambda c: len(groups[c]))
+        slots.append([item['name'], set(groups[content]), content])
+        placed.update(groups[content])
+    by_content = {}
+    for key, entry in cliff_pieces.items():
+        by_content.setdefault(entry, []).append(key)
+    taken = {item['name'] for item in lock}
+    for content, keys in sorted(by_content.items(), key=lambda kv: min(kv[1])):
+        new = [k for k in keys if k not in placed]
+        if not new:
+            continue
+        home = next((sl for sl in slots if sl[2] == content), None)
+        if home is None:
+            n = len(slots)
+            while f'cliff-{n:03d}' in taken | {sl[0] for sl in slots}:
+                n += 1
+            home = [f'cliff-{n:03d}', set(), content]
+            slots.append(home)
+        home[1].update(new)
+        placed.update(new)
+    if write_lock:
+        CLIFF_LOCK.write_text(json.dumps([{'name': n, 'cliffKeys': sorted(k), **({'retired': True} if c is RETIRED else {})}
+                                          for n, k, c in slots], indent=0) + '\n')
+    return [(n, sorted(k), c) for n, k, c in slots]
+
+
 EDGE_DESCRIPTIONS = {
     'lip-n': 'Plateau top, north edge: the thin lip behind the brow. Solid to its foot.',
     'lip-w': 'Plateau top, west wall: a column of rock. Solid across the rock.',
@@ -545,8 +596,8 @@ def solid_json(boxes):
     return out[0] if len(out) == 1 else out
 
 
-def build_sheet(edges, empty, level_empty):
-    rows = math.ceil(len(MATERIALS) * BLOCK / COLUMNS)
+def build_sheet(edges, empty, level_empty, cliff_edges, cliff_empty):
+    rows = math.ceil(2 * len(MATERIALS) * BLOCK / COLUMNS)
     sheet = Image.new('RGBA', (COLUMNS * T, rows * T), (0, 0, 0, 0))
     objects = {}
     images_by_material = []
@@ -555,6 +606,9 @@ def build_sheet(edges, empty, level_empty):
     entries += [(AUTO_BASE + j, name, as_grid(pixels), [list(b) for b in boxes], keys, lkeys)
                 for j, (name, keys, lkeys, (pixels, boxes)) in enumerate(edges)]
     assert AUTO_BASE + len(edges) <= BLOCK, f'{len(edges)} edge pieces overflow the {BLOCK}-tile block'
+    cliff_entries = [(CLIFF_BASE + j, name, as_grid(pixels), [list(b) for b in boxes], ckeys)
+                     for j, (name, ckeys, (pixels, boxes)) in enumerate(cliff_edges)]
+    assert CLIFF_BASE + len(cliff_edges) <= BLOCK, f'{len(cliff_edges)} cliff pieces overflow the {BLOCK}-tile block'
     for m, material in enumerate(MATERIALS):
         tiles = {}
         images = {}
@@ -587,12 +641,37 @@ def build_sheet(edges, empty, level_empty):
             'size': {'x': COLUMNS, 'y': BLOCK // COLUMNS},
             'tiles': tiles,
         }
+        # The material's cliff pieces, in their own block.
+        tiles = {}
+        for i, name, grid, boxes, ckeys in cliff_entries:
+            index = (len(MATERIALS) + m) * BLOCK + i
+            col, row = index % COLUMNS, index // COLUMNS
+            im = render(material, grid)
+            images[name] = im
+            sheet.paste(im, (col * T, row * T))
+            tiles[f'{SHEET_NAME}-{col}-{row}'] = {
+                'name': name,
+                'gid': FIRSTGID + index,
+                'position': {'x': col * T, 'y': row * T},
+                'size': {'x': T, 'y': T},
+                'solid': solid_json(boxes),
+                **({'minimapColor': material['minimap']} if boxes else {}),
+            }
+            key_tiles.setdefault(material['name'], []).append({'name': name, 'gid': FIRSTGID + index, 'keys': [], 'levelKeys': [],
+                                                               'cliffKeys': ckeys})
+        objects[f"{material['name']}-cliffs"] = {
+            'description': f"{material['description']} Its vertical cliffs: sheer walls one to three rows tall, found by key like the other edge pieces.",
+            'position': {'x': 0, 'y': (len(MATERIALS) + m) * BLOCK // COLUMNS},
+            'size': {'x': COLUMNS, 'y': BLOCK // COLUMNS},
+            'tiles': tiles,
+        }
         images_by_material.append(images)
     data = {
         'name': SHEET_NAME,
         'description': (
-            'Ledges and stairs: the height illusion — plateaus one to three levels high, and holes. One object '
-            f'per edge material, each a block of {BLOCK} tiles in the same order. EDGE pieces are found by the '
+            'Ledges and stairs: the height illusion — plateaus one to three levels high, vertical cliffs, and holes. '
+            f'One object per edge material, each a block of {BLOCK} tiles in the same order, then one per material for '
+            f'its cliff pieces, a block of {BLOCK} each. EDGE pieces are found by the '
             "key of the cell they stand in, kept OUT of this file (it is bundled into the game, which never reads "
             "keys) in the ledge generator's keys file beside it; STAIR pieces are found by name and replace the "
             'edge piece of every cell they cover. Every collider runs from the top of its cell, so no ledge tile '
@@ -613,13 +692,18 @@ def build_sheet(edges, empty, level_empty):
             'the 25-bit mask of the 5x5 cells round a cell (bit i = cell (x - 2 + i % 5, y - 2 + i // 5) is '
             "plateau top) — and `levelKeys`, for multi-level ground: the same window as 25 letters, each cell's "
             "level counted from the window's lowest, upper case for grass, lower case for a hole's dirt floor. "
-            "Place the piece whose keys hold the cell's key; `emptyKeys` / `emptyLevelKeys` are cells that draw "
-            'nothing; any other key is a shape the sheet cannot draw. Generated with the sheet; never edit.'
+            "`cliffKeys`, for cells near a vertical cliff: a window `cliffWindow` cells wide, from `cliffWindow.up` rows "
+            "above to `cliffWindow.down` below, as level letters, ':', then per cell '.' (no cliff), 'c' (a cliff) or 'b' "
+            "(a cliff whose face has the bump at its foot). "
+            "Place the piece whose keys hold the cell's key; `emptyKeys` / `emptyLevelKeys` / `emptyCliffKeys` are cells "
+            'that draw nothing; any other key is a shape the sheet cannot draw. Generated with the sheet; never edit.'
         ),
         'sheet': SHEET_NAME,
         'keyWindow': 2 * outline.KEY_R + 1,
         'emptyKeys': sorted(empty),
         'emptyLevelKeys': sorted(level_empty),
+        'cliffWindow': {'width': 2 * outline.KEY_R + 1, 'up': outline.CLIFF_UP, 'down': outline.KEY_R},
+        'emptyCliffKeys': sorted(cliff_empty),
         'materials': key_tiles,
     }
     assert rows * COLUMNS <= MAX_TILES
@@ -864,6 +948,98 @@ def compose_levels(images, W, H, levels, stairs, by_level_key, level_empty):
     return im, out
 
 
+def cliff_scene():
+    """
+    The cliff test patch: cliffs 1-3 rows tall with and without the bump, stepped and notched (convex
+    and concave corners, a meandering north edge); a cliff on a slope hill, a slope terrace on a cliff,
+    a slope plateau beside a cliff; and stairs — south ones climbing every height, side ones on a
+    one-row cliff. Each placement is its own (levels, cliffs) map, spaced so no key window sees two.
+    """
+    W, H = 76, 47
+    maps = []
+
+    def cliff(cells, n, bump, base=None, terrace=None):
+        levels = dict(base or {})
+        for c in cells:
+            levels[c] = (1 if base else 0) + n
+        for c in terrace or ():
+            levels[c] = (1 if base else 0) + n + 1
+        maps.append((levels, {c: bump for c in cells}))
+
+    def cut(R, corner, size, box, tread=None):
+        outline.stair_cut(R, corner, size, *box, tread=tread)
+        return R
+    # Row 1: every height, with and without the bump, stepped south and north edges.
+    for i, (n, bump) in enumerate([(1, False), (2, False), (2, True), (3, False), (3, True)]):
+        box = (2 + i * 15, 2, 11 + i * 15, 6)
+        R = cut(cut(rect(*box), 'se', 1, box, tread=3), 'nw', 1, box)
+        if i % 2:
+            R = cut(R, 'sw', 1, box, tread=2)
+        cliff(R, n, bump)
+    # Row 2: a cliff on a slope hill; a slope terrace on a cliff; side stairs on a one-row cliff; a
+    # three-row cliff with two stairs.
+    cliff(rect(4, 15, 11, 20), 2, False, base={c: 1 for c in rect(2, 14, 17, 26)})
+    cliff(rect(22, 14, 35, 21), 2, True, terrace=rect(24, 15, 30, 18))
+    cliff(rect(40, 14, 52, 20), 1, False)
+    cliff(rect(57, 14, 70, 20), 3, False)
+    # Row 3: a slope plateau beside a cliff; a notched L; a meandering ridge.
+    maps.append(({c: 1 for c in rect(2, 35, 10, 40)}, {}))
+    cliff(rect(14, 35, 22, 40), 2, True)
+    L = (rect(27, 34, 44, 38) | rect(27, 39, 33, 41)) - rect(35, 34, 38, 35)
+    cliff(L, 2, False)
+    cliff(rect(49, 35, 54, 39) | rect(53, 34, 60, 38) | rect(59, 36, 66, 40), 1, False)
+    stairs = [
+        ([(6, 21), (7, 21), (8, 21)], 's', 2, 'stone'),
+        ([(13, 27), (14, 27)], 's', 1, 'stone'),
+        ([(26, 19), (27, 19)], 's', 1, 'dirt'),
+        ([(31, 22), (32, 22), (33, 22)], 's', 2, 'dirt'),
+        ([(52, 16), (52, 17), (52, 18)], 'e', 1, 'dirt'),
+        ([(40, 17), (40, 18)], 'w', 1, 'dirt'),
+        ([(44, 21), (45, 21), (46, 21), (47, 21)], 's', 1, 'dirt'),
+        ([(60, 21), (61, 21), (62, 21)], 's', 3, 'stone'),
+        ([(66, 21), (67, 21)], 's', 3, 'dirt'),
+        ([(17, 41), (18, 41)], 's', 2, 'stone'),
+        ([(29, 42), (30, 42)], 's', 2, 'dirt'),
+    ]
+    return W, H, maps, stairs
+
+
+def compose_cliffs(images, W, H, maps, stairs, by_level_key, level_empty, by_cliff_key, cliff_empty):
+    """The cliff scene from the sheet, by cliff key near a cliff and level key elsewhere, then its stairs."""
+    grass = Image.open(GRASS_SHEET).convert('RGBA')
+    im = Image.new('RGBA', (W * T, H * T))
+    for y in range(H):
+        for x in range(W):
+            im.paste(grass.crop((T, T, 2 * T, 2 * T)), (x * T, y * T))
+    levels = {c: v for lv, _ in maps for c, v in lv.items()}
+    cliffs = {c: b for _, cl in maps for c, b in cl.items()}
+    out = {}
+    for c in outline.level_keyed_cells(levels):
+        if outline.near_cliff(cliffs, *c):
+            k, table, empty = outline.cliff_key(levels, cliffs, *c), by_cliff_key, cliff_empty
+        else:
+            k, table, empty = outline.level_key(levels, *c), by_level_key, level_empty
+        if k in table:
+            out[c] = table[k]
+        elif k not in empty:
+            raise ValueError(f'no piece for cliff scene cell {c} (key {k})')
+    for cells, facing, rows, style in stairs:
+        kind = 'dirt-stair' if style == 'dirt' else 'stair'
+        for i, (x, y) in enumerate(cells):
+            if facing == 's':
+                part = 'w' if i == 0 else 'e' if i == len(cells) - 1 else 'mid'
+                out[(x, y)] = f'{kind}-s-{part}'
+                for r in range(1, rows):
+                    out[(x, y + r)] = f'{kind}-s-{part}-cont'
+            else:
+                part = 'n' if i == 0 else 's' if i == len(cells) - 1 else 'mid'
+                out[(x, y)] = f'{kind}-{facing}-{part}'
+    for (x, y), name in out.items():
+        if 0 <= x < W and 0 <= y < H:
+            im.alpha_composite(images[name], (x * T, y * T))
+    return im, out
+
+
 def main():
     W, H, R, shapes, stairs = test_patch()
     pieces, empty = outline.enumerate_pieces(heightfield.render, SHAPES)
@@ -876,13 +1052,20 @@ def main():
     if outline.level_problems(scene):
         raise SystemExit(f'the level scene is not drawable: {outline.level_problems(scene)[:3]}')
     outline.add_levels(scene, heightfield.render_levels, level_pieces, level_empty)
+    cliff_pieces, cliff_empty = outline.enumerate_cliffs(heightfield.render_levels, CLIFF_MAPS, level_pieces, level_empty)
+    CW, CH, cliff_maps, cliff_stairs = cliff_scene()
+    for lv, cl in cliff_maps:
+        if outline.cliff_problems(lv, cl):
+            raise SystemExit(f'the cliff scene is not drawable: {outline.cliff_problems(lv, cl)[:3]}')
+        outline.add_cliffs(lv, cl, heightfield.render_levels, level_pieces, level_empty, cliff_pieces, cliff_empty)
     names_by_key = {k: n for n, k in plain_keys().items()}
     missing = [n for n, k in plain_keys().items() if k not in pieces]
     if missing:
         raise SystemExit(f'the renderer never drew the plain {missing}')
     edges = slot_edges(pieces, level_pieces, names_by_key, write_lock='--ship' in sys.argv,
                         empty=empty | set(level_empty))
-    sheet, data, keydata, images = build_sheet(edges, empty, level_empty)
+    cliff_edges = slot_cliffs(cliff_pieces, write_lock='--ship' in sys.argv, empty=cliff_empty)
+    sheet, data, keydata, images = build_sheet(edges, empty, level_empty, cliff_edges, cliff_empty)
     OUTPUT.mkdir(exist_ok=True)
     # Without --ship the sheet goes to output/ only, for looking at before it is wired into the game.
     dest = STATIC if '--ship' in sys.argv else OUTPUT
@@ -898,10 +1081,15 @@ def main():
     lpatch, lused = compose_levels(images[0], LW, LH, scene, scene_stairs, by_level_key, level_empty)
     lpatch.save(OUTPUT / 'levels-patch-1x.png')
     lpatch.resize((lpatch.width * 3, lpatch.height * 3), Image.NEAREST).save(OUTPUT / 'levels-patch-3x.png')
-    used = {**used, **{f'l{c}': n for c, n in lused.items()}}
+    by_cliff_key = {k: name for name, ckeys, _ in cliff_edges for k in ckeys}
+    cpatch, cused = compose_cliffs(images[0], CW, CH, cliff_maps, cliff_stairs, by_level_key, level_empty, by_cliff_key, cliff_empty)
+    cpatch.save(OUTPUT / 'cliffs-patch-1x.png')
+    cpatch.resize((cpatch.width * 3, cpatch.height * 3), Image.NEAREST).save(OUTPUT / 'cliffs-patch-3x.png')
+    used = {**used, **{f'l{c}': n for c, n in lused.items()}, **{f'c{c}': n for c, n in cused.items()}}
     # Labelled sheet preview, 4x, with the colliders in red.
     s, pad = 4, 12
-    allp = [(n, []) for n in PIECES] + [(n, [list(b) for b in c[1]]) for n, _, _, c in edges]
+    allp = ([(n, []) for n in PIECES] + [(n, [list(b) for b in c[1]]) for n, _, _, c in edges]
+            + [(n, [list(b) for b in c[1]]) for n, _, c in cliff_edges])
     prev = Image.new('RGBA', (COLUMNS * (T * s + pad), math.ceil(len(allp) / COLUMNS) * (T * s + pad + 10)), (60, 60, 60, 255))
     d = ImageDraw.Draw(prev)
     for i, (name, boxes) in enumerate(allp):
@@ -914,10 +1102,15 @@ def main():
         for bx, by, bw, bh in boxes:
             d.rectangle([x + bx * s, y + 10 + by * s, x + (bx + bw) * s - 1, y + 10 + (by + bh) * s - 1], outline=(255, 60, 60, 255))
     prev.save(OUTPUT / 'sheet-4x.png')
+    # The cliff pieces alone, the rows from the first one on.
+    first = (len(allp) - len(cliff_edges)) // COLUMNS * (T * s + pad + 10)
+    prev.crop((0, first, prev.width, prev.height)).save(OUTPUT / 'cliffs-sheet-4x.png')
     unused = [n for n in PIECES if n not in set(used.values())]
     print(f'wrote {dest}: {SHEET_NAME}: {len(PIECES)} stair + {len(edges)} edge pieces x {len(MATERIALS)} material(s) '
           f'({len(pieces)} keys + {len(level_pieces)} level keys, {len(empty)} + {len(level_empty)} empty), '
-          f'gids {FIRSTGID}-{FIRSTGID + AUTO_BASE + len(edges) - 1}')
+          f'gids {FIRSTGID}-{FIRSTGID + AUTO_BASE + len(edges) - 1}; {len(cliff_edges)} cliff pieces '
+          f'({len(cliff_pieces)} cliff keys, {len(cliff_empty)} empty), gids {FIRSTGID + len(MATERIALS) * BLOCK + CLIFF_BASE}-'
+          f'{FIRSTGID + len(MATERIALS) * BLOCK + CLIFF_BASE + len(cliff_edges) - 1}')
     print(f'test patch uses {len(set(used.values()))} pieces' + (f'; stairs NOT exercised: {unused}' if unused else ''))
     return 0
 

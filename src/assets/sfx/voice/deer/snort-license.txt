@@ -1,0 +1,9 @@
+File: snort.ogg
+
+Title:   "Hot summer woods hawk Deer snort Little Grassy RTR Trail July 2 2025"
+Author:  kvgarlic
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://freesound.org/people/kvgarlic/sounds/816601/
+
+Changes: edited for Z-Day (trimmed, faded, level-adjusted) and converted to Ogg Vorbis, 44.1 kHz.

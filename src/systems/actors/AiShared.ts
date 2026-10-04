@@ -30,7 +30,7 @@ import { CollisionWorld } from '../../components/CollisionWorld';
 import { AABB, Physics, Translation } from '../../components/Physics';
 import type { ActorKind } from '../../entities/actors/ActorCollision';
 import { ALERT_ICON_COOLDOWN, ALERT_ICON_VISIBLE_DURATION, debugRuntime, TILE_SIZE } from '../../constants';
-import { animationRow, applyDirectionalMirror, Direction, facingFromVelocity } from '../../entities/Direction';
+import { animationRow, applyDirectionalMirror, Direction, facing8FromAngle, facingFromVelocity } from '../../entities/Direction';
 import { HeadingJitter, PathStatus, PathStep } from '../../entities/Entity';
 import {
   randomInRange,
@@ -239,6 +239,8 @@ export interface StepOptions {
   walkSound: string | null;
   walkSoundInterval: number;
   soundSystem: PositionalSoundPlayer;
+  /** Face the nearest of eight directions rather than four — only for a type with diagonal art. */
+  eightWay?: boolean;
 }
 
 /**
@@ -259,7 +261,7 @@ export function stepAgent(
   dt: number,
   opts: StepOptions,
 ): number {
-  agent.direction = facingFromVelocity(nx, ny);
+  agent.direction = opts.eightWay ? facing8FromAngle(nx, ny) : facingFromVelocity(nx, ny);
   const fromX = agent.x;
   const fromY = agent.y;
   moveWithCollision(agent, nx * speedPx * dt, ny * speedPx * dt, opts.collisionWorld, opts.buf, opts.bodies);

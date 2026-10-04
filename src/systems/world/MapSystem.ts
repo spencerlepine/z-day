@@ -84,6 +84,9 @@ import { debugRuntime, TILE_SIZE } from '../../constants';
 import { TileCollider, TilesetSystem } from './TilesetSystem';
 import { resolveAssetPath } from '../../utils/assetPath';
 
+/** The ground-tile sheet the generator paints under a whole forest (`Material.FOREST_FLOOR`). */
+const FOREST_FLOOR_TILESET = 'forest-floor';
+
 /**
  * The tile layers a map declares, in bottom-to-top draw order. These
  * strings are the `name` field in the map JSON and are what routes a layer to its
@@ -214,6 +217,8 @@ export class MapSystem {
   private playableMaskCache = new Map<string, Uint8Array>();
   /** Per chunk: `getExitBoxes`. */
   private exitBoxCache = new Map<string, readonly AABB[]>();
+  /** Per chunk: `getForestMask`. */
+  private forestMaskCache = new Map<string, Uint8Array>();
   private loading = new Set<string>();
   private tilesets: TilesetSystem;
 
@@ -391,6 +396,24 @@ export class MapSystem {
     }));
     this.exitBoxCache.set(chunk.id, boxes);
     return boxes;
+  }
+
+  /**
+   * 1 for every tile whose `ground-underlay` is forest floor — the inside of a forest biome, as
+   * the generator painted it. Where wildlife that lives in the woods may spawn. Static, so cached.
+   */
+  getForestMask(chunk: MapChunk): Uint8Array {
+    const cached = this.forestMaskCache.get(chunk.id);
+    if (cached) return cached;
+    const mask = new Uint8Array(chunk.width * chunk.height);
+    const underlay = chunk.layers.find((l) => l.name === MapLayerName.GROUND_UNDERLAY);
+    if (underlay) {
+      for (let i = 0; i < underlay.data.length; i++) {
+        if (this.tilesets.tilesetNameOf(underlay.data[i]) === FOREST_FLOOR_TILESET) mask[i] = 1;
+      }
+    }
+    this.forestMaskCache.set(chunk.id, mask);
+    return mask;
   }
 
   /**

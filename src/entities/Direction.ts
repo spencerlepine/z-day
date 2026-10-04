@@ -2,12 +2,13 @@
  * Direction — the facing every entity uses, plus the conversions between a facing and the
  * geometry it implies.
  *
- * **Four-way for everyone but the player.** Only the player has diagonal art (its sheets are
- * built with `output.eight_directions` in `tools/character-sprite-generator`), and only the player
- * produces a diagonal facing — via `facing8FromVector`, from two held keys. Every AI facing
- * comes from `facingFromVelocity`, which stays four-way, so an enemy, dog or crow can never be
- * asked for a diagonal row its sheet doesn't have. Give a type diagonal art before pointing
- * `facing8FromVector` at it.
+ * **Four-way for everyone but the player and the deer.** Only those two have diagonal art (their
+ * sheets are built with `output.eight_directions` in `tools/character-sprite-generator`). The
+ * player's diagonal comes from `facing8FromVector` (two held keys), the deer's from
+ * `facing8FromAngle` (`StepOptions.eightWay`). Every other AI facing comes from
+ * `facingFromVelocity`, which stays four-way, so an enemy, dog or crow can never be asked for a
+ * diagonal row its sheet doesn't have. Give a type diagonal art before pointing an eight-way
+ * helper at it.
  *
  * Lives in its own module because it is genuinely shared: the player, enemies, dogs, and
  * the interactable facing checks all use it. It previously sat in `Enemy.ts`, which meant
@@ -76,7 +77,8 @@ const FACINGS_BY_OCTANT: Direction[] = [
 /**
  * Eight-way facing nearest to an arbitrary vector — its angle snapped to the closest 45°.
  * Unlike `facing8FromVector`, which reads only the signs of held keys, this one is for aiming at
- * a point (a mounted gun turning toward its cursor). Player-only art applies, as above.
+ * a point (a mounted gun turning toward its cursor) or along a heading (a deer's travel). Only
+ * types with diagonal art may use it, as above.
  */
 export function facing8FromAngle(x: number, y: number): Direction {
   const octant = Math.round(Math.atan2(y, x) / (Math.PI / 4));

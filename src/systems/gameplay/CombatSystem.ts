@@ -21,11 +21,12 @@
  * the DeathScreenUI screen. The older in-place respawn path is preserved, commented, at the
  * bottom of this file.
  */
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input, InputMode } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { angleFromDirection, Direction, vectorFromDirection } from '../../entities/Direction';
+import type { Deer } from '../../entities/actors/Deer';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
 import { isShootablePlacedTarget, ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
@@ -39,6 +40,7 @@ import { RateEmitter } from '../feedback/Emitters';
 import type { ParticleSystem } from '../feedback/ParticleSystem';
 import type { VfxEffect } from '../../entities/VfxEffect';
 import { DustSystem } from '../feedback/DustSystem';
+import type { DeerSystem } from '../actors/DeerSystem';
 import { EnemySystem } from '../actors/EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
 import type { ItemSystem } from './ItemSystem';
@@ -50,6 +52,18 @@ import { SoundSystem } from '../audio/SoundSystem';
 import { ThrowableSystem } from './ThrowableSystem';
 import { marchRay, RayStop } from './RayMarch';
 import { jitterSpray } from './SprayCone';
+
+/** What auto-aim and the reticle need of a target — an enemy or a deer. */
+interface AimCandidate {
+  id: string;
+  typeName: string;
+  centerX: number;
+  centerY: number;
+  sprite: Sprite;
+  hitboxW: number;
+  /** See `CrosshairTarget.reticleY`. */
+  reticleY?: number;
+}
 
 /**
  * Auto-aim radius used when a weapon doesn't declare its own `_detectionRange`.
@@ -192,6 +206,7 @@ export class CombatSystem {
   private playerSystem: PlayerSystem | null = null;
   private throwableSystem: ThrowableSystem | null = null;
   private dustSystem: DustSystem | null = null;
+  private deerSystem: DeerSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
 
   private worldContainer: Container;
@@ -205,7 +220,7 @@ export class CombatSystem {
    * Scratch buffers reused by `getClosestTarget` so per-frame target resolution
    * allocates nothing. Parallel arrays: candidate enemies and their squared distances.
    */
-  private candidates: Enemy[] = [];
+  private candidates: AimCandidate[] = [];
   private candidateDistSq: number[] = [];
   /** Seconds since the player last pressed anything, and the counter it was read from. */
   private idleSeconds = 0;
@@ -282,6 +297,11 @@ export class CombatSystem {
 
   setInteractableSystem(interactableSystem: InteractableSystem) {
     this.interactableSystem = interactableSystem;
+  }
+
+  /** Deer are shot, swung at and aimed at like enemies — see `DeerSystem.damageDeer`. */
+  setDeerSystem(deerSystem: DeerSystem) {
+    this.deerSystem = deerSystem;
   }
 
   setDustSystem(dustSystem: DustSystem) {
@@ -502,6 +522,12 @@ export class CombatSystem {
         // A melee swing lands inside the enemy's own awareness radius, so no `alert`.
         this.enemySystem.damageEnemy(i, damage, { crit: isCrit });
       }
+    }
+    const deer = this.deerSystem?.getDeer() ?? [];
+    for (let i = deer.length - 1; i >= 0; i--) {
+      if (Math.hypot(deer[i].centerX - playerCX, deer[i].centerY - playerCY) > radius) continue;
+      landed = true;
+      this.deerSystem!.damageDeer(deer[i], damage, { crit: isCrit });
     }
     if (landed) this.soundSystem.play(MELEE_HIT_SOUND);
   }
@@ -740,12 +766,8 @@ export class CombatSystem {
   }
 
   /**
-   * Nearest attackable enemy within `radius` of the player, or null.
-   *
-   * Distances are compared squared (no `sqrt`) and, when `requireLineOfSight` is set,
-   * candidates are LOS-tested in nearest-first order so the expensive ray march runs
-   * only until one passes — usually once. Scratch arrays are reused, so a frame that
-   * resolves a target allocates nothing.
+   * Nearest attackable enemy within `radius` of the player, or failing that the nearest deer,
+   * or null. Hostiles first, so wildlife never steals the aim mid-fight.
    */
   private getClosestTarget(
     playerCX: number,
@@ -753,22 +775,46 @@ export class CombatSystem {
     radius: number,
     requireLineOfSight: boolean,
     requireAimArc: boolean,
-  ): Enemy | null {
-    const enemies = this.enemySystem.getEnemies();
+  ): AimCandidate | null {
+    return this.getClosestOf(
+      this.enemySystem.getEnemies(), (enemy) => enemy.state !== EnemyState.SPAWNING,
+      playerCX, playerCY, radius, requireLineOfSight, requireAimArc,
+    ) ?? this.getClosestOf(
+      this.deerSystem?.getDeer() ?? [], () => true, playerCX, playerCY, radius, requireLineOfSight, requireAimArc,
+    );
+  }
+
+  /**
+   * Nearest of `targets` that `canTarget` accepts within `radius` of the player, or null.
+   *
+   * Distances are compared squared (no `sqrt`) and, when `requireLineOfSight` is set,
+   * candidates are LOS-tested in nearest-first order so the expensive ray march runs
+   * only until one passes — usually once. Scratch arrays are reused, so a frame that
+   * resolves a target allocates nothing.
+   */
+  private getClosestOf<T extends AimCandidate>(
+    targets: readonly T[],
+    canTarget: (target: T) => boolean,
+    playerCX: number,
+    playerCY: number,
+    radius: number,
+    requireLineOfSight: boolean,
+    requireAimArc: boolean,
+  ): T | null {
     const facing = this.getFacingVector();
     const radiusSq = radius * radius;
     const candidates = this.candidates;
     const distsSq = this.candidateDistSq;
     let count = 0;
 
-    for (const enemy of enemies) {
-      if (enemy.state === EnemyState.SPAWNING) continue;
-      const dx = enemy.centerX - playerCX;
-      const dy = enemy.centerY - playerCY;
+    for (const target of targets) {
+      if (!canTarget(target)) continue;
+      const dx = target.centerX - playerCX;
+      const dy = target.centerY - playerCY;
       const distSq = dx * dx + dy * dy;
       if (distSq > radiusSq) continue;
       if (requireAimArc && !this.isInAimArc(dx, dy, distSq, facing)) continue;
-      candidates[count] = enemy;
+      candidates[count] = target;
       distsSq[count] = distSq;
       count++;
     }
@@ -788,13 +834,13 @@ export class CombatSystem {
       }
       if (bestIdx < 0) break;
 
-      const enemy = candidates[bestIdx];
+      const target = candidates[bestIdx] as T;
       if (!requireLineOfSight
         || this.collisionWorld.hasLineOfSight(
-          playerCX, playerCY, enemy.centerX, enemy.centerY, { ignoreLiquid: true },
+          playerCX, playerCY, target.centerX, target.centerY, { ignoreLiquid: true },
         )) {
         this.releaseCandidates(count);
-        return enemy;
+        return target;
       }
       // Blocked — take it out of contention and try the next nearest.
       distsSq[bestIdx] = Infinity;
@@ -883,6 +929,7 @@ export class CombatSystem {
       zIndex: enemy.sprite.zIndex,
       sprite: enemy.sprite,
       hitboxW: enemy.hitboxW,
+      reticleY: enemy.reticleY,
     };
 
     const enemyDistSq = (enemy.centerX - playerCX) ** 2 + (enemy.centerY - playerCY) ** 2;
@@ -897,6 +944,7 @@ export class CombatSystem {
       zIndex: enemy.sprite.zIndex,
       sprite: enemy.sprite,
       hitboxW: enemy.hitboxW,
+      reticleY: enemy.reticleY,
     };
   }
 
@@ -916,9 +964,9 @@ export class CombatSystem {
     return dx * facing.x + dy * facing.y >= AIM_ASSIST_MIN_COS * Math.sqrt(distSq);
   }
 
-  /** Drops scratch-array references so resolved enemies aren't retained until next call. */
+  /** Drops scratch-array references so resolved targets aren't retained until next call. */
   private releaseCandidates(count: number) {
-    for (let i = 0; i < count; i++) this.candidates[i] = undefined as unknown as Enemy;
+    for (let i = 0; i < count; i++) this.candidates[i] = undefined as unknown as AimCandidate;
   }
 
   /**
@@ -1120,10 +1168,15 @@ export class CombatSystem {
       : this.mapSystem.getProjectileSolidGrid(chunk);
     const gridWidth = chunk.width;
 
+    // Deer ride on the end of the enemy list, so one march stops at whichever is hit first and
+    // every index below `enemies.length` still names an enemy.
+    const enemies = this.enemySystem.getEnemies();
+    const deer = this.deerSystem?.getDeer() ?? [];
+    const targets: readonly (Enemy | Deer)[] = deer.length > 0 ? [...enemies, ...deer] : enemies;
     const { dist, blocked, hitIndices } = marchRay({
       startX, startY, dirX, dirY, maxRange, step: RAY_STEP, impactRadius, piercing,
-      targets: this.enemySystem.getEnemies(),
-      canHit: (enemy) => enemy.state !== EnemyState.SPAWNING,
+      targets,
+      canHit: (target) => !(target instanceof Enemy) || target.state !== EnemyState.SPAWNING,
       stopAt: (rx, ry) => {
         const col = Math.floor(rx / TILE_SIZE);
         const row = Math.floor(ry / TILE_SIZE);
@@ -1154,8 +1207,12 @@ export class CombatSystem {
       if (blocked) this.soundSystem.playAt(BULLET_IMPACT_SOUND, endX, endY, GUNSHOT_PITCH_VARIATION);
     }
 
-    const enemies = this.enemySystem.getEnemies();
+    // Highest first, so the deer (and their splices) go before any enemy index is used.
     for (const i of hitIndices) {
+      if (i >= enemies.length) {
+        this.deerSystem!.damageDeer(targets[i] as Deer, damage);
+        continue;
+      }
       const enemy = enemies[i];
       // Gunfire can land from well beyond the enemy's awareness radius, so it alerts. So does a
       // spray: a sleeping zombie set alight should come for whoever lit it.

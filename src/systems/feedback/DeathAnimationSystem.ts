@@ -25,6 +25,7 @@ import {
   resolveDeathAnimation,
 } from '../../entities/DeathAnimation';
 import { Direction, animationRow, isLeftFacing } from '../../entities/Direction';
+import { DEER_TYPES } from '../../entities/actors/DeerTypes';
 import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
 import { PLAYER_DEATH_ANIMATIONS } from '../../entities/actors/PlayerConfig';
 import type { Entity } from '../../entities/Entity';
@@ -55,7 +56,7 @@ export class DeathAnimationSystem {
   /**
    * Loads every distinct death sheet declared anywhere in the game.
    *
-   * Driven off `ENEMY_TYPES` and the player's own set rather than a hand-written list — the same
+   * Driven off `ENEMY_TYPES`, `DEER_TYPES` and the player's own set rather than a hand-written list — the same
    * arrangement `EnemySystem.init` uses — so pointing a new type at its own sheet needs no change
    * here. Distinct atlases are deduped by path, which is also the `AnimationSystem` set name, so
    * the twenty types sharing the placeholder cost one load.
@@ -68,6 +69,7 @@ export class DeathAnimationSystem {
     for (const def of Object.values(ENEMY_TYPES)) {
       if (def.deathAnimations) sets.push(def.deathAnimations);
     }
+    for (const def of Object.values(DEER_TYPES)) sets.push(def.deathAnimations);
 
     const defs = new Map<string, DeathAnimationDef>();
     for (const set of sets) {
@@ -108,11 +110,11 @@ export class DeathAnimationSystem {
     const textures = this.animationSystem.getSet(def.atlas)?.textures;
     const sprite = new Sprite(textures?.[`${animation}_0`] ?? Texture.EMPTY);
 
-    // Anchored bottom-centre, so a death sheet whose cells are a different size from the
+    // Anchored bottom-centre (or on its declared ground row), so a death sheet whose cells are a different size from the
     // entity's walk sheet still lands on the same feet. That also makes the left-facing mirror a
     // bare `scale.x = -1`: `applyDirectionalMirror` flips the anchor instead, which only works
     // for the top-left anchoring every live entity sprite uses.
-    sprite.anchor.set(0.5, 1);
+    sprite.anchor.set(0.5, def.groundRowPx === undefined ? 1 : def.groundRowPx / sprite.texture.height);
     sprite.x = entity.centerX;
     sprite.y = entity.y + entity.hitboxH;
     sprite.scale.x = isLeftFacing(entity.direction) ? -1 : 1;

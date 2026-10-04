@@ -1,0 +1,19 @@
+# Silos family (farm): a farm water tower cut off at 3 tiles: a wooden stave tank on short steel legs, standing
+# on a cinder-block pump house with a flat tar roof. Round tank, one facing (S); steel door is art only.
+name: silos-water-tank
+description: Wooden water tank on a cinder-block pump house, 2x2, staved tank, iron hoops, low conical tin cap.
+footprint: [2, 2]
+heights: [3]
+blocks:
+  - {rect: [0, 0, 2, 2], h: 1}
+facings: [S]
+entry: facade
+seed: 253
+materials: {wall: cinder_block, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+features:
+  - {type: water_tank, x: 3, y: 3, r: 13, legs: 4, h: 28, cap: 5, mat: tank_wood, cap_mat: roof_tin, conditions: [intact]}
+  - {type: water_tank, x: 3, y: 3, r: 13, legs: 4, h: 28, cap: 5, mat: tank_wood, cap_mat: roof_tin_dull, conditions: [abandoned-1]}
+  - {type: water_tank, x: 3, y: 3, r: 13, legs: 4, h: 28, cap: 5, mat: tank_wood_dark, cap_mat: roof_tin_rust, conditions: [abandoned-2]}
+parts:
+  - {box: [11, -1, 1, 21, 3, 13], mat: door_metal, decal: true, tag: door}

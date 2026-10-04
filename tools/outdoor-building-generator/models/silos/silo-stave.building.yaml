@@ -1,0 +1,29 @@
+# Silos family (farm): a concrete-stave silo cut off at 3 tiles: interlocking concrete staves in running bond,
+# rusted steel hoops, a galvanized chute up the south side, a low tin dome. Same build as silo-bin: a 2 px
+# concrete pad block and the drum as a 16-sided `water_tank` feature; per-condition drums swap `mat`.
+name: silos-silo-stave
+description: Concrete-stave silo, 2x2, round stave drum with steel hoops, galvanized chute, low tin dome.
+footprint: [2, 2]
+blocks:
+  - {rect: [0, 0, 2, 2], h: 1}
+heights: [3]
+facings: [S]
+entry: facade
+seed: 252
+materials: {wall: trim_concrete, roof: concrete_slab, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 15, parapet: 14, rim: 0, storey_band: 0}
+features:
+  - {type: water_tank, x: 1.5, y: 1.5, r: 14.5, legs: 0, h: 42, cap: 7, mat: stave_concrete, cap_mat: roof_tin, conditions: [intact]}
+  - {type: water_tank, x: 1.5, y: 1.5, r: 14.5, legs: 0, h: 42, cap: 7, mat: stave_concrete, cap_mat: roof_tin_dull, conditions: [abandoned-1]}
+  - {type: water_tank, x: 1.5, y: 1.5, r: 14.5, legs: 0, h: 42, cap: 7, mat: stave_concrete_stained, cap_mat: roof_tin_rust, conditions: [abandoned-2]}
+  - {type: roof_rocks, x: 22, y: 1, w: 8, d: 6, count: 4, size: 2, seed: 5, conditions: [abandoned-2]}
+parts:
+  # steel hoops round the staves
+  - {box: [0, 0, 8, 32, 32, 9], mat: band_shadow, decal: true, tag: hoop}
+  - {box: [0, 0, 16, 32, 32, 17], mat: band_shadow, decal: true, tag: hoop}
+  - {box: [0, 0, 24, 32, 32, 25], mat: band_shadow, decal: true, tag: hoop}
+  - {box: [0, 0, 32, 32, 32, 33], mat: band_shadow, decal: true, tag: hoop}
+  - {box: [0, 0, 39, 32, 32, 40], mat: band_shadow, decal: true, tag: hoop}
+  # the unloading chute up the south face
+  - {box: [12, 0.5, 2, 19, 4, 44], mat: metal_ribbed, tag: chute}
+  - {box: [11, 0.5, 2, 20, 4, 3], mat: trim_concrete, tag: chute-foot}

@@ -1,0 +1,36 @@
+# Trailers family (suburbs, woods edges): a single-wide blown over onto its front (facade). The old
+# roof faces the camera (galvanized ribs, eave trim along both edges); the old back wall lies face-up:
+# ribbed off-white siding, the brown band and windows, the skirting torn along the far edge. The
+# underside faces north, out of sight. 6x1 footprint (the trailer's wall height), 2 tall (its depth).
+name: trailers-trailer-tipped
+description: Single-wide mobile home tipped over onto its front, 6x1, 2 tall; old roof facing south, old back wall face-up with windows (art only, facade).
+footprint: [6, 1]
+heights: [2]
+entry: facade
+seed: 244
+materials: {wall: metal_ribbed, roof: trailer_white, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 1, parapet: 0, rim: 0}
+parts:
+  # the old roof (south face): eave trim along the top and bottom, the vent holes
+  - {box: [-1, -1, 0, 97, 0.5, 2], mat: trim_concrete, decal: true, tag: eave-low}
+  - {box: [-1, -1, 29, 97, 0.5, 31], mat: trim_concrete, decal: true, tag: eave-high}
+  - {box: [28, -1, 14, 31, 0.5, 17], mat: void, decal: true, tag: vent-hole}
+  - {box: [57, -1, 16, 61, 0.5, 20], mat: void, decal: true, tag: vent-hole}
+  # the old back wall, face-up (top, block px y north): eave edge south, band, windows, skirting north
+  - {box: [-1, 1, 30, 97, 3, 33], mat: trailer_band_brown, decal: true, tag: band}
+  - {box: [-1, 12, 30, 97, 17, 33], mat: skirting, decal: true, tag: skirting}
+  - {box: [5, 4, 30, 15, 8, 33], mat: glass, decal: true, tag: window}
+  - {box: [27, 4, 30, 37, 8, 33], mat: void, decal: true, tag: window-broken}
+  - {box: [49, 4, 30, 59, 8, 33], mat: glass, decal: true, tag: window}
+  - {box: [71, 4, 30, 81, 8, 33], mat: glass, decal: true, tag: window}
+  - {box: [44, 12, 30, 58, 17, 33], mat: void, decal: true, tag: skirting-torn}
+  # the underside (north face, seen when turned): black belly board, two rusted frame rails; the ends are siding
+  - {box: [-1, 15.5, 0, 97, 17, 31], mat: roof_tar, decal: true, tag: belly}
+  - {box: [-1, 15.5, 6, 97, 17, 9], mat: rebar, decal: true, tag: frame-rail}
+  - {box: [-1, 15.5, 22, 97, 17, 25], mat: rebar, decal: true, tag: frame-rail}
+  - {box: [-1, 0.5, 0, 0.5, 15.5, 31], mat: trailer_white, decal: true, tag: end-wall}
+  - {box: [95.5, 0.5, 0, 97, 15.5, 31], mat: trailer_white, decal: true, tag: end-wall}
+features:
+  - {type: weather, kind: grime}
+  - {type: roof_rocks, x: 84, y: 5, w: 8, d: 7, count: 2, size: 2.5, seed: 9}
+  - {type: moss_patch, x: 8, y: 6, w: 12, d: 6, conditions: [abandoned]}

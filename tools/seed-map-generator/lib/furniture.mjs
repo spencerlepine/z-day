@@ -37,9 +37,16 @@ const bySkin = (table, skin) => table[skin] ?? table.default;
  * - `wall`: back against a wall — every cell above its top row is a wall (the north wall, or a
  *   partition's run), scanning the zone's rows north to south, west to east or east to west (one
  *   roll per zone, so a kitchen's pieces line up as one counter run).
+ * - `side`: back against the west or east wall — every cell beside its outer column is a wall — its
+ *   lane the column in front of it (a shelving rack along a garage's side wall).
  * - `{ beside: id }`: against the same wall, flush east or west of the piece placed as `id`.
  * - `{ front: id, gap }`: free-standing, `gap` rows south of `id`, centred under it (a coffee table).
  * - `open`: free-standing, every cell round it open floor (a smashed TV kicked into the room).
+ * - `aisle`: free-standing, the rows above and below it open, its ends may touch a wall or another
+ *   piece; both rows are its lanes (a store's gondola shelf runs).
+ *
+ * `wall`, `side`, `open` and `aisle` scan rows north to south, or south to north for a piece with `southFirst`
+ * (a car parked clear of the door).
  *
  * A piece goes down whole or not at all: every cell inside its zone's rect, open floor, off every
  * passage and every lane. A wall piece also needs its LANE — the row in front of it — open, and keeps
@@ -80,7 +87,7 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
       const w = Math.max(...cells.map((c) => c.dx)) + 1;
       const h = Math.max(...cells.map((c) => c.dy)) + 1;
 
-      const fits = (x, y, against, ring) => {
+      const fits = (x, y, against, ring, side, aisle) => {
         for (let dy = 0; dy < h; dy++) {
           for (let dx = 0; dx < w; dx++) {
             if (!inZone(x + dx, y + dy) || !open(x + dx, y + dy) || blocked.has((y + dy) * width + x + dx)) return false;
@@ -88,6 +95,10 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
         }
         for (let dx = 0; dx < w; dx++) {
           if (against && (!isWall(x + dx, y - 1) || !open(x + dx, y + h))) return false;
+          if (aisle && (!open(x + dx, y - 1) || !open(x + dx, y + h))) return false;
+        }
+        for (let dy = 0; side && dy < h; dy++) {
+          if (!isWall(side < 0 ? x - 1 : x + w, y + dy) || !open(side < 0 ? x + w : x - 1, y + dy)) return false;
         }
         if (ring) {
           for (let dy = -1; dy <= h; dy++) for (let dx = -1; dx <= w; dx++) if (!open(x + dx, y + dy)) return false;
@@ -97,11 +108,17 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
 
       const spots = [];
       for (const at of [piece.at].flat()) {
-        if (at === 'wall' || at === 'open') {
-          for (let y = rect.y; y <= rect.y + rect.h - h; y++) {
+        const rows = Array.from({ length: Math.max(0, rect.h - h + 1) }, (_, k) => rect.y + k);
+        if (piece.southFirst) rows.reverse();
+        if (at === 'wall' || at === 'open' || at === 'aisle') {
+          for (const y of rows) {
             const xs = [];
             for (let x = rect.x; x <= rect.x + rect.w - w; x++) xs.push(x);
-            for (const x of eastward ? xs : xs.reverse()) spots.push({ x, y, against: at === 'wall', ring: at === 'open' });
+            for (const x of eastward ? xs : xs.reverse()) spots.push({ x, y, against: at === 'wall', ring: at === 'open', aisle: at === 'aisle' });
+          }
+        } else if (at === 'side') {
+          for (const y of rows) {
+            for (const side of eastward ? [1, -1] : [-1, 1]) spots.push({ x: side < 0 ? rect.x : rect.x + rect.w - w, y, side });
           }
         } else if (at.beside && placed[at.beside]) {
           const p = placed[at.beside];
@@ -113,15 +130,17 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
         }
       }
 
-      for (const { x, y, against, ring } of spots) {
-        if (!fits(x, y, against, ring)) continue;
+      for (const { x, y, against, ring, side, aisle } of spots) {
+        if (!fits(x, y, against, ring, side, aisle)) continue;
         const at = cells.map((c) => (y + c.dy) * width + x + c.dx);
         cells.forEach((c, k) => { objectLayer[at[k]] = c.gid; });
         if (!floorConnected(open, width, height, start)) {
           for (const i of at) objectLayer[i] = 0;
           continue;
         }
-        const lane = against ? Array.from({ length: w }, (_, dx) => (y + h) * width + x + dx) : [];
+        const lane = against ? Array.from({ length: w }, (_, dx) => (y + h) * width + x + dx)
+          : side ? Array.from({ length: h }, (_, dy) => (y + dy) * width + (side < 0 ? x + w : x - 1))
+            : aisle ? Array.from({ length: w }, (_, dx) => [(y - 1) * width + x + dx, (y + h) * width + x + dx]).flat() : [];
         for (const i of [...at, ...lane]) { blocked.add(i); passages.push(i); }
         if (piece.id) placed[piece.id] = { x, y, w, h };
         drawn.add(furnitureSheet(sheetName).name);

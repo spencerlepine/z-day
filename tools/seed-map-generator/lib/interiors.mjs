@@ -117,7 +117,7 @@ function houseSpec(destId, kind) {
     authored: {
       width: house.width, height: house.height, northDepth: 0, layout: false, exitX: house.exitX,
       exitType: houseConfig(house).exitType,
-      containers: houseConfig(house).containers, containerTypes: houseConfig(house).containerTypes,
+      containers: houseConfig(house).containers, containerTypes: house.containerTypes ?? houseConfig(house).containerTypes,
     },
   };
 }

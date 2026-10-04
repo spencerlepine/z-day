@@ -1,0 +1,131 @@
+# The liquor wall shelf (2x2): dark-stained wood shelving against the wall, four shelves of bottles,
+# amber whiskey, green gin and wine, clear vodka, a price-strip on every shelf lip. Collides on its
+# footprint (bottom row). Base for bottle-shelf-smashed.
+name: bottle-shelf
+description: A dark wood liquor store wall shelf lined with whiskey, gin and wine bottles.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  back:   {ramp: house-veneer, bands: [-0.8, -0.72, -0.5]}
+  strip:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+  spill:  {ramp: house-grime, bands: [-0.3, 0.15, 0.6], priority: 2}
+  amber:  {ramp: cellar-jar-peach, bands: [-0.3, 0.2, 0.7], priority: 2}
+  green:  {ramp: cellar-jar-pickle, bands: [-0.3, 0.2, 0.7], priority: 2}
+  clear:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wine:   {ramp: cellar-jar-beet, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: back, box: {c: [0, 0.50, 0.71], half: [0.86, 0.02, 0.71]}}
+  - {group: shelf, mat: wood, box: {c: [-0.88, 0.30, 0.71], half: [0.035, 0.22, 0.71]}}
+  - {group: shelf, mat: wood, box: {c: [0.88, 0.30, 0.71], half: [0.035, 0.22, 0.71]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.30, 1.42], half: [0.92, 0.24, 0.025]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.30, 0.08], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.30, 0.42], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.30, 0.76], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.30, 1.10], half: [0.86, 0.22, 0.02]}}
+  - {group: goods, mat: amber, cone: {a: [-0.780, 0.240, 0.120], b: [-0.780, 0.240, 0.220], r1: 0.060, r2: 0.060}}
+  - {group: goods, mat: amber, cone: {a: [-0.780, 0.240, 0.220], b: [-0.780, 0.240, 0.272], r1: 0.045, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [-0.644, 0.240, 0.120], b: [-0.644, 0.240, 0.245], r1: 0.056, r2: 0.056}}
+  - {group: goods, mat: green, cone: {a: [-0.644, 0.240, 0.245], b: [-0.644, 0.240, 0.307], r1: 0.042, r2: 0.025}}
+  - {group: goods, mat: wine, cone: {a: [-0.506, 0.240, 0.120], b: [-0.506, 0.240, 0.216], r1: 0.062, r2: 0.062}}
+  - {group: goods, mat: wine, cone: {a: [-0.506, 0.240, 0.216], b: [-0.506, 0.240, 0.266], r1: 0.046, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [-0.361, 0.240, 0.120], b: [-0.361, 0.240, 0.265], r1: 0.063, r2: 0.063}}
+  - {group: goods, mat: amber, cone: {a: [-0.361, 0.240, 0.265], b: [-0.361, 0.240, 0.336], r1: 0.048, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [-0.214, 0.240, 0.120], b: [-0.214, 0.240, 0.234], r1: 0.064, r2: 0.064}}
+  - {group: goods, mat: amber, cone: {a: [-0.214, 0.240, 0.234], b: [-0.214, 0.240, 0.292], r1: 0.048, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [-0.073, 0.240, 0.120], b: [-0.073, 0.240, 0.235], r1: 0.057, r2: 0.057}}
+  - {group: goods, mat: amber, cone: {a: [-0.073, 0.240, 0.235], b: [-0.073, 0.240, 0.294], r1: 0.043, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [0.071, 0.240, 0.120], b: [0.071, 0.240, 0.222], r1: 0.067, r2: 0.067}}
+  - {group: goods, mat: green, cone: {a: [0.071, 0.240, 0.222], b: [0.071, 0.240, 0.274], r1: 0.050, r2: 0.025}}
+  - {group: goods, mat: clear, cone: {a: [0.363, 0.240, 0.120], b: [0.363, 0.240, 0.250], r1: 0.058, r2: 0.058}}
+  - {group: goods, mat: clear, cone: {a: [0.363, 0.240, 0.250], b: [0.363, 0.240, 0.314], r1: 0.044, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [0.510, 0.240, 0.120], b: [0.510, 0.240, 0.232], r1: 0.069, r2: 0.069}}
+  - {group: goods, mat: green, cone: {a: [0.510, 0.240, 0.232], b: [0.510, 0.240, 0.289], r1: 0.052, r2: 0.025}}
+  - {group: goods, mat: clear, cone: {a: [0.657, 0.240, 0.120], b: [0.657, 0.240, 0.244], r1: 0.059, r2: 0.059}}
+  - {group: goods, mat: clear, cone: {a: [0.657, 0.240, 0.244], b: [0.657, 0.240, 0.306], r1: 0.044, r2: 0.025}}
+  - {group: goods, mat: wine, cone: {a: [0.795, 0.240, 0.120], b: [0.795, 0.240, 0.267], r1: 0.059, r2: 0.059}}
+  - {group: goods, mat: wine, cone: {a: [0.795, 0.240, 0.267], b: [0.795, 0.240, 0.338], r1: 0.044, r2: 0.025}}
+  - {group: goods, mat: strip, box: {c: [0, 0.09, 0.10], half: [0.86, 0.01, 0.025]}}
+  - {group: goods, mat: amber, cone: {a: [-0.780, 0.240, 0.460], b: [-0.780, 0.240, 0.604], r1: 0.060, r2: 0.060}}
+  - {group: goods, mat: amber, cone: {a: [-0.780, 0.240, 0.604], b: [-0.780, 0.240, 0.675], r1: 0.045, r2: 0.025}}
+  - {group: goods, mat: clear, cone: {a: [-0.636, 0.240, 0.460], b: [-0.636, 0.240, 0.601], r1: 0.064, r2: 0.064}}
+  - {group: goods, mat: clear, cone: {a: [-0.636, 0.240, 0.601], b: [-0.636, 0.240, 0.670], r1: 0.048, r2: 0.025}}
+  - {group: goods, mat: clear, cone: {a: [-0.489, 0.240, 0.460], b: [-0.489, 0.240, 0.578], r1: 0.064, r2: 0.064}}
+  - {group: goods, mat: clear, cone: {a: [-0.489, 0.240, 0.578], b: [-0.489, 0.240, 0.636], r1: 0.048, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [-0.340, 0.240, 0.460], b: [-0.340, 0.240, 0.555], r1: 0.065, r2: 0.065}}
+  - {group: goods, mat: amber, cone: {a: [-0.340, 0.240, 0.555], b: [-0.340, 0.240, 0.605], r1: 0.049, r2: 0.025}}
+  - {group: goods, mat: clear, cone: {a: [-0.188, 0.240, 0.460], b: [-0.188, 0.240, 0.568], r1: 0.067, r2: 0.067}}
+  - {group: goods, mat: clear, cone: {a: [-0.188, 0.240, 0.568], b: [-0.188, 0.240, 0.623], r1: 0.050, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [-0.039, 0.240, 0.460], b: [-0.039, 0.240, 0.561], r1: 0.062, r2: 0.062}}
+  - {group: goods, mat: amber, cone: {a: [-0.039, 0.240, 0.561], b: [-0.039, 0.240, 0.613], r1: 0.046, r2: 0.025}}
+  - {group: goods, mat: wine, cone: {a: [0.103, 0.240, 0.460], b: [0.103, 0.240, 0.593], r1: 0.059, r2: 0.059}}
+  - {group: goods, mat: wine, cone: {a: [0.103, 0.240, 0.593], b: [0.103, 0.240, 0.659], r1: 0.044, r2: 0.025}}
+  - {group: goods, mat: wine, cone: {a: [0.244, 0.240, 0.460], b: [0.244, 0.240, 0.583], r1: 0.062, r2: 0.062}}
+  - {group: goods, mat: wine, cone: {a: [0.244, 0.240, 0.583], b: [0.244, 0.240, 0.644], r1: 0.046, r2: 0.025}}
+  - {group: goods, mat: wine, cone: {a: [0.385, 0.240, 0.460], b: [0.385, 0.240, 0.575], r1: 0.059, r2: 0.059}}
+  - {group: goods, mat: wine, cone: {a: [0.385, 0.240, 0.575], b: [0.385, 0.240, 0.633], r1: 0.044, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [0.521, 0.240, 0.460], b: [0.521, 0.240, 0.562], r1: 0.057, r2: 0.057}}
+  - {group: goods, mat: green, cone: {a: [0.521, 0.240, 0.562], b: [0.521, 0.240, 0.614], r1: 0.043, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [0.666, 0.240, 0.460], b: [0.666, 0.240, 0.562], r1: 0.067, r2: 0.067}}
+  - {group: goods, mat: green, cone: {a: [0.666, 0.240, 0.562], b: [0.666, 0.240, 0.615], r1: 0.051, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [0.814, 0.240, 0.460], b: [0.814, 0.240, 0.584], r1: 0.061, r2: 0.061}}
+  - {group: goods, mat: amber, cone: {a: [0.814, 0.240, 0.584], b: [0.814, 0.240, 0.645], r1: 0.045, r2: 0.025}}
+  - {group: goods, mat: strip, box: {c: [0, 0.09, 0.44], half: [0.86, 0.01, 0.025]}}
+  - {group: goods, mat: amber, cone: {a: [-0.775, 0.240, 0.800], b: [-0.775, 0.240, 0.933], r1: 0.065, r2: 0.065}}
+  - {group: goods, mat: amber, cone: {a: [-0.775, 0.240, 0.933], b: [-0.775, 0.240, 0.999], r1: 0.049, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [-0.629, 0.240, 0.800], b: [-0.629, 0.240, 0.898], r1: 0.061, r2: 0.061}}
+  - {group: goods, mat: amber, cone: {a: [-0.629, 0.240, 0.898], b: [-0.629, 0.240, 0.948], r1: 0.046, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [-0.479, 0.240, 0.800], b: [-0.479, 0.240, 0.917], r1: 0.070, r2: 0.070}}
+  - {group: goods, mat: amber, cone: {a: [-0.479, 0.240, 0.917], b: [-0.479, 0.240, 0.975], r1: 0.052, r2: 0.025}}
+  - {group: goods, mat: clear, cone: {a: [-0.334, 0.240, 0.800], b: [-0.334, 0.240, 0.900], r1: 0.055, r2: 0.055}}
+  - {group: goods, mat: clear, cone: {a: [-0.334, 0.240, 0.900], b: [-0.334, 0.240, 0.952], r1: 0.041, r2: 0.025}}
+  - {group: goods, mat: clear, cone: {a: [-0.203, 0.240, 0.800], b: [-0.203, 0.240, 0.904], r1: 0.056, r2: 0.056}}
+  - {group: goods, mat: clear, cone: {a: [-0.203, 0.240, 0.904], b: [-0.203, 0.240, 0.957], r1: 0.042, r2: 0.025}}
+  - {group: goods, mat: wine, cone: {a: [-0.063, 0.240, 0.800], b: [-0.063, 0.240, 0.919], r1: 0.064, r2: 0.064}}
+  - {group: goods, mat: wine, cone: {a: [-0.063, 0.240, 0.919], b: [-0.063, 0.240, 0.978], r1: 0.048, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [0.083, 0.240, 0.800], b: [0.083, 0.240, 0.919], r1: 0.062, r2: 0.062}}
+  - {group: goods, mat: amber, cone: {a: [0.083, 0.240, 0.919], b: [0.083, 0.240, 0.979], r1: 0.046, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [0.231, 0.240, 0.800], b: [0.231, 0.240, 0.919], r1: 0.066, r2: 0.066}}
+  - {group: goods, mat: amber, cone: {a: [0.231, 0.240, 0.919], b: [0.231, 0.240, 0.978], r1: 0.050, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [0.387, 0.240, 0.800], b: [0.387, 0.240, 0.922], r1: 0.069, r2: 0.069}}
+  - {group: goods, mat: amber, cone: {a: [0.387, 0.240, 0.922], b: [0.387, 0.240, 0.982], r1: 0.052, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [0.542, 0.240, 0.800], b: [0.542, 0.240, 0.909], r1: 0.066, r2: 0.066}}
+  - {group: goods, mat: amber, cone: {a: [0.542, 0.240, 0.909], b: [0.542, 0.240, 0.964], r1: 0.050, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [0.688, 0.240, 0.800], b: [0.688, 0.240, 0.913], r1: 0.059, r2: 0.059}}
+  - {group: goods, mat: green, cone: {a: [0.688, 0.240, 0.913], b: [0.688, 0.240, 0.969], r1: 0.044, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [0.833, 0.240, 0.800], b: [0.833, 0.240, 0.910], r1: 0.067, r2: 0.067}}
+  - {group: goods, mat: green, cone: {a: [0.833, 0.240, 0.910], b: [0.833, 0.240, 0.966], r1: 0.050, r2: 0.025}}
+  - {group: goods, mat: strip, box: {c: [0, 0.09, 0.78], half: [0.86, 0.01, 0.025]}}
+  - {group: goods, mat: amber, cone: {a: [-0.773, 0.240, 1.140], b: [-0.773, 0.240, 1.249], r1: 0.067, r2: 0.067}}
+  - {group: goods, mat: amber, cone: {a: [-0.773, 0.240, 1.249], b: [-0.773, 0.240, 1.304], r1: 0.050, r2: 0.025}}
+  - {group: goods, mat: wine, cone: {a: [-0.619, 0.240, 1.140], b: [-0.619, 0.240, 1.260], r1: 0.066, r2: 0.066}}
+  - {group: goods, mat: wine, cone: {a: [-0.619, 0.240, 1.260], b: [-0.619, 0.240, 1.319], r1: 0.049, r2: 0.025}}
+  - {group: goods, mat: clear, cone: {a: [-0.468, 0.240, 1.140], b: [-0.468, 0.240, 1.258], r1: 0.065, r2: 0.065}}
+  - {group: goods, mat: clear, cone: {a: [-0.468, 0.240, 1.258], b: [-0.468, 0.240, 1.317], r1: 0.049, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [-0.322, 0.240, 1.140], b: [-0.322, 0.240, 1.227], r1: 0.060, r2: 0.060}}
+  - {group: goods, mat: green, cone: {a: [-0.322, 0.240, 1.227], b: [-0.322, 0.240, 1.273], r1: 0.045, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [-0.180, 0.240, 1.140], b: [-0.180, 0.240, 1.259], r1: 0.062, r2: 0.062}}
+  - {group: goods, mat: amber, cone: {a: [-0.180, 0.240, 1.259], b: [-0.180, 0.240, 1.319], r1: 0.047, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [-0.033, 0.240, 1.140], b: [-0.033, 0.240, 1.252], r1: 0.065, r2: 0.065}}
+  - {group: goods, mat: amber, cone: {a: [-0.033, 0.240, 1.252], b: [-0.033, 0.240, 1.308], r1: 0.049, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [0.119, 0.240, 1.140], b: [0.119, 0.240, 1.250], r1: 0.067, r2: 0.067}}
+  - {group: goods, mat: green, cone: {a: [0.119, 0.240, 1.250], b: [0.119, 0.240, 1.305], r1: 0.050, r2: 0.025}}
+  - {group: goods, mat: wine, cone: {a: [0.270, 0.240, 1.140], b: [0.270, 0.240, 1.222], r1: 0.065, r2: 0.065}}
+  - {group: goods, mat: wine, cone: {a: [0.270, 0.240, 1.222], b: [0.270, 0.240, 1.265], r1: 0.048, r2: 0.025}}
+  - {group: goods, mat: green, cone: {a: [0.421, 0.240, 1.140], b: [0.421, 0.240, 1.222], r1: 0.066, r2: 0.066}}
+  - {group: goods, mat: green, cone: {a: [0.421, 0.240, 1.222], b: [0.421, 0.240, 1.265], r1: 0.050, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [0.571, 0.240, 1.140], b: [0.571, 0.240, 1.238], r1: 0.064, r2: 0.064}}
+  - {group: goods, mat: amber, cone: {a: [0.571, 0.240, 1.238], b: [0.571, 0.240, 1.288], r1: 0.048, r2: 0.025}}
+  - {group: goods, mat: amber, cone: {a: [0.725, 0.240, 1.140], b: [0.725, 0.240, 1.246], r1: 0.070, r2: 0.070}}
+  - {group: goods, mat: amber, cone: {a: [0.725, 0.240, 1.246], b: [0.725, 0.240, 1.299], r1: 0.052, r2: 0.025}}
+  - {group: goods, mat: strip, box: {c: [0, 0.09, 1.12], half: [0.86, 0.01, 0.025]}}

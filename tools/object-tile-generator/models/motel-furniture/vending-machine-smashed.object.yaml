@@ -1,0 +1,36 @@
+# The soda machine smashed (1x2): vending-machine with its front panel dark and caved in, glass
+# shards on the floor, the dispense flap torn off, a couple of cans rolled out. Same footprint and
+# collider.
+name: vending-machine-smashed
+description: The red soda machine smashed, its panel dark and caved in, the flap torn off and cans rolled out.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 11]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: motel-vending, bands: [-0.3, 0.15, 0.6]}
+  broken: {ramp: oil_slick, bands: [0.6, 0.9, 0.99], priority: 3}
+  glass:  {ramp: house-screen, bands: [-0.2, 0.3, 0.8], priority: 4}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  slot:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  can:    {ramp: cabin-tin, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.38, 0.78], half: [0.43, 0.36, 0.78], radius: 0.03}
+    regions:
+      - {where: "(y < 0.05) & (x < 0.18) & (x > -0.36) & (z > 0.5) & (z < 1.45)", mat: broken}
+      - {where: "(y < 0.05) & (x < 0.18) & (x > -0.36) & (z > 0.5) & (z < 1.45) & ((abs(x + 0.09 - 0.5 * (z - 0.98)) < 0.02) | (abs(x + 0.09 + 0.4 * (z - 0.98)) < 0.02) | (abs(z - 0.7) < 0.015))", mat: glass}
+      - {where: "(y < 0.05) & (abs(x + 0.09) < 0.24) & (z > 0.1) & (z < 0.32)", mat: slot}
+  - {group: bits, mat: steel, box: {c: [0.3, 0.02, 1.06], half: [0.06, 0.02, 0.3]}}
+  - {group: bits, mat: can, rot: [0, 70, 0], cone: {a: [-0.26, -0.04, 0.035], b: [-0.14, -0.05, 0.035], r1: 0.035, r2: 0.035}}
+  - {group: bits, mat: can, rot: [0, -20, 0], cone: {a: [0.1, -0.06, 0.035], b: [0.22, -0.05, 0.035], r1: 0.035, r2: 0.035}}
+  - {group: bits, mat: glass, box: {c: [0.32, -0.04, 0.01], half: [0.04, 0.025, 0.01]}, rot: [0, 30, 0]}

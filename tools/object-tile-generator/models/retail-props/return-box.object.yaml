@@ -1,0 +1,33 @@
+# The video store's tape return box (1x1): a squat blue steel drop box, rounded hood, a dark mail slot
+# with a yellow RETURNS plate, dented and chipped. Stands by the counter or the door. Collides on its
+# footprint.
+name: return-box
+description: A squat blue steel VHS return drop box with a rounded hood and a mail slot.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7]}
+  slot:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  plate:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.02}
+
+parts:
+  - group: body
+    mat: steel
+    box: {c: [0, 0.2, 0.2], half: [0.3, 0.17, 0.2], radius: 0.02}
+    regions:
+      - {where: "(y < 0.05) & (z > 0.06) & (z < 0.14)", mat: plate}
+      - {where: "(z < 0.04) & (x > 0.1)", mat: rust}
+  - group: body
+    mat: steel
+    cone: {a: [-0.14, 0.2, 0.4], b: [0.14, 0.2, 0.4], r1: 0.17, r2: 0.17}
+    regions:
+      - {where: "(y < 0.14) & (z > 0.42) & (z < 0.5) & (abs(x) < 0.18)", mat: slot}

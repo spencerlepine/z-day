@@ -62,7 +62,7 @@ scripts); everything else is in `lib/`, one module per phase, imported in a one-
 | `lib/area-content.mjs` | a FOREST_PATH's trail (`planAreaTrail`) and a forest's groves (`planGroves`, `placeGroves`) |
 | `lib/interiors.mjs` | indoor `*_room` generation |
 | `lib/floors.mjs` | indoor floor sets (`CONFIG.floorSets`, `paintZoneFloors`): a floor material per named zone (`skinZones` per skin), an entry doormat by the front door, rugs, painted stall lines and stamps on `ground-overlay`, stain/debris decals on `ground-decor`, per skin |
-| `lib/furniture.mjs` | indoor furniture sets (`CONFIG.furnitureSets`, `placeZoneFurniture`): `house-furniture` / `trailer-furniture` / `cabin-furniture` pieces per named zone on `objects` (a piece's `sheet` overrides the set's) — against a wall, beside or in front of another piece, or free-standing — the skin swapping in ransacked variants; never strands floor or a doorway |
+| `lib/furniture.mjs` | indoor furniture sets (`CONFIG.furnitureSets`, `placeZoneFurniture`): `house-furniture` / `trailer-furniture` / `cabin-furniture` / `motel-furniture` / `garage-props` / `retail-props` pieces per named zone on `objects` (a piece's `sheet` overrides the set's) — against the back or a side wall, beside or in front of another piece, or free-standing — the skin swapping in ransacked variants; never strands floor or a doorway |
 | `lib/plateaus.mjs` | raised ground and holes: level maps (1–3 levels per area type, holes with dirt floors), vertical cliffs (`growCliff`: 2–3 rows with the rock bump at the foot, on the ground, on a slope hill or with a terrace on top), ledge pieces by key from `tools/ledge-tile-generator/ledges.keys.json` (cliff keys near a cliff), and a stair per step — a south stair takes a whole cliff face; stone, dirt or log, or a weighted roll of them per plateau (`CONFIG.plateaus`, `cliffs` and `stairStyle` per area type); each plateau's ground (`ground`: grass, or a patch of rock, gravel, dirt, dead grass, bog, snow or ash planned under it, drawn in that ledge material; `overgrownChance`; `rooms[].plateaus` per chunk), and `skinPlateaus` redraws pieces on forest floor or desert sand in their material |
 | `lib/sunken-water.mjs` | sunken water: a chunk's ponds of `minCells`+ drawn below the ground behind a half-height bank or a 2-3 row cliff (`CONFIG.sunkenWater`, `kinds` per area type), every cell the full water tile and the bank pieces by key from `tools/ledge-tile-generator/water-ledges.keys.json`; a pond that can't be drawn (shape, mixed shore, crowded, a key the sheet lacks) stays flat, as do the world's lakes and rivers and swamp water |
 | `lib/room.mjs` | `generateRoom`, center variants, biome object placement, boss |
@@ -426,7 +426,9 @@ is rolled by model, facing, height and condition and stamped cell by cell from t
 solid, the roof rows above them walk-behind. A south facing's door cell is left empty for the door
 interactable, which draws that variant's frames from the `<sheet>-doors` atlas (`sprites`); a sealed door
 gets the sheet's own door tile back. Turned facings are facades. The building record is the footprint's
-bounds, so containers and props line its walls.
+bounds, so containers and props line its walls. A sheet's `interiorKind` (or per model, `interiorKinds`)
+names the house kind behind its door — the detached garage, the two-box cabin's `cabin-shed` (the cabin
+plus its side `shed` zone, `CONFIG.cabinInteriors.kindFloorplans`).
 
 **Wall compounds** (`placeWallCompounds`) are the large rectangular enclosures — parking
 lots, walled yards, and the alleys between a pair of them. They replaced free-floating

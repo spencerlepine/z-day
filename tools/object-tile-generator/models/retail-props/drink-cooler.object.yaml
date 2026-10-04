@@ -1,0 +1,42 @@
+# The drink cooler (2x2): a two-door upright glass-front cooler against the wall, grimy steel cabinet,
+# a faded red header panel, dark glass doors showing shelves of beer cans and bottles, long steel door
+# handles. The broken-fridge family (gas station kiosk, liquor store). Collides on its footprint
+# (bottom row). Base for drink-cooler-broken.
+name: drink-cooler
+description: A two-door glass-front drink cooler, shelves of beer cans and bottles behind the glass.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  header:  {ramp: fire-hydrant-red, bands: [-0.7, -0.3, 0.2], priority: 2}
+  glass:   {ramp: garage-glass, bands: [-0.7, -0.3, 0.2], priority: 2}
+  shelf:   {ramp: payphone-steel, bands: [-0.7, -0.3, 0.2], priority: 3}
+  can:     {ramp: cellar-jar-peach, bands: [-0.7, -0.3, 0.2], priority: 3}
+  can2:    {ramp: payphone-sign, bands: [-0.7, -0.3, 0.2], priority: 3}
+  can3:    {ramp: cellar-jar-pickle, bands: [-0.7, -0.3, 0.2], priority: 3}
+  handle:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: body
+    box: {c: [0, 0.3, 0.72], half: [0.88, 0.24, 0.72], radius: 0.02}
+    regions:
+      - {where: "(y < 0.08) & (z > 1.24) & (z < 1.38) & (abs(x) < 0.8)", mat: header}
+      - {where: "(y < 0.08) & (z < 0.1)", mat: kick}
+      - {where: "(y < 0.08) & (z > 0.14) & (z < 1.2) & (abs(x) > 0.05) & (abs(x) < 0.82)", mat: glass}
+      - {where: "(y < 0.08) & (z > 0.14) & (z < 1.2) & (abs(x) > 0.05) & (abs(x) < 0.82) & (abs(((z - 0.14) % 0.27) - 0.02) < 0.02)", mat: shelf}
+      - {where: "(y < 0.08) & (z > 0.14) & (z < 1.2) & (abs(x) > 0.05) & (abs(x) < 0.82) & (((z - 0.14) % 0.27) > 0.06) & (((z - 0.14) % 0.27) < 0.2) & ((x + 10) % 0.18 < 0.08)", mat: can}
+      - {where: "(y < 0.08) & (z > 0.41) & (z < 0.68) & (abs(x) > 0.05) & (abs(x) < 0.82) & (((z - 0.14) % 0.27) > 0.06) & (((z - 0.14) % 0.27) < 0.2) & ((x + 10) % 0.18 >= 0.08) & ((x + 10) % 0.18 < 0.14)", mat: can2}
+      - {where: "(y < 0.08) & (z > 0.95) & (z < 1.2) & (abs(x) > 0.05) & (abs(x) < 0.82) & (((z - 0.14) % 0.27) > 0.06) & (((z - 0.14) % 0.27) < 0.2) & ((x + 10) % 0.18 >= 0.08) & ((x + 10) % 0.18 < 0.14)", mat: can3}
+  - {group: bits, mat: handle, box: {c: [-0.12, 0.05, 0.68], half: [0.02, 0.03, 0.26]}}
+  - {group: bits, mat: handle, box: {c: [0.12, 0.05, 0.68], half: [0.02, 0.03, 0.26]}}

@@ -13,7 +13,7 @@ export const HOUSE_ZONES = ['living', 'kitchen', 'bedroom', 'bathroom'];
 
 /** The config block each house kind is rolled from: a trailer is a house with its own floorplans and sets. */
 const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabin: 'cabinInteriors', garage: 'garageInteriors', storefront: 'storefrontInteriors',
-  motel: 'motelInteriors', 'motel-office': 'motelOfficeInteriors' };
+  motel: 'motelInteriors', 'motel-office': 'motelOfficeInteriors', 'cabin-shed': 'cabinInteriors' };
 
 /** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
 export function houseConfig(house) {
@@ -57,13 +57,16 @@ export function rollHouseKind(mapId, chunkName) {
  *     zoneGrid: [zone name | null] per cell (y * width + x) — every floor cell, gaps and pier gaps too
  *     wallMaterials: { <zone>: material }   the `indoor-rooms-<material>` each zone's walls are drawn in
  *     piers, partitions                      the geometry `paintHouseLayout` draws
- *     lore: [{ decor, x }] }                 north-run pins from `cfg.lore` (the cabin's fireplace)
+ *     lore: [{ decor, x }]                   north-run pins from `cfg.lore` (the cabin's fireplace)
+ *     containerTypes? }                      the plan's own room-container weights (the cabin shed's toolbox)
  */
 export function rollHouse(mapId, kind = 'house') {
   const cfg = CONFIG[HOUSE_KINDS[kind]];
   const roll = createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt);
-  const plan = cfg.floorplans[Math.floor(roll() * cfg.floorplans.length)];
-  const mirrored = roll() < cfg.mirrorChance;
+  // A kind sharing a config block may roll its own plans (`kindFloorplans`: the cabin with its side shed).
+  const plans = cfg.kindFloorplans?.[kind] ?? cfg.floorplans;
+  const plan = plans[Math.floor(roll() * plans.length)];
+  const mirrored = roll() < (plan.mirrorChance ?? cfg.mirrorChance);
   const skin = weightedKey(cfg.skins, Object.keys(cfg.skins), roll());
   const { width, height } = plan;
   const fx = (x) => (mirrored ? width - 1 - x : x);
@@ -94,6 +97,7 @@ export function rollHouse(mapId, kind = 'house') {
   return {
     kind, floorplan: plan.name, mirrored, skin, width, height, exitX,
     zones, zoneGrid: zoneGridOf(zones, width, height), wallMaterials, piers, partitions, lore,
+    ...(plan.containerTypes ? { containerTypes: plan.containerTypes } : {}),
   };
 }
 

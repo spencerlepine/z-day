@@ -15,7 +15,8 @@ dark/gray theme.
 Per class a material gives one colour per template tone (see template.TONES):
   outline: 1 tone.  cap: 2 (main, alt).  face: 3 (main, alt-dark, alt-mid).  floor: 2 (tile, grout).
 Face `kind`: 'flat' (paint + mottle), 'panel' (vertical seams), 'blocks' (4px running-bond courses),
-'stripes' (vertical wallpaper stripes), 'tile' (4px square grid), 'steel' (riveted panels).
+'stripes' (vertical wallpaper stripes), 'tile' (4px square grid), 'steel' (riveted panels),
+'shored' (timber lagging and posts over packed earth: `post`, `earth`, `grain`).
 Optional: `seam` colour + `seam_every` for panels/steel, `joint` for blocks/tile, `stripe` for
 stripes, `rivet` for steel, `baseboard` (2px skirting where a wall meets the floor), `mottle`
 strength (0..1).
@@ -168,6 +169,18 @@ MATERIALS = [
         face=dict(kind='flat', ramp=[(146, 158, 168), (128, 140, 150), (136, 148, 158)],
                   baseboard=(186, 182, 170), mottle=0.4),
         floor=[(156, 146, 128), (170, 160, 142)],
+    ),
+    # Dug-out rooms: root and storm cellars, mine galleries — rough timber shoring packed earth.
+    dict(
+        name='shored-earth',
+        label='Shored earth',
+        summary='rough-cut timber lagging and squared posts holding back packed earth, a mudsill at the foot; packed dirt floor',
+        outline=[(34, 28, 24)],
+        cap=dict(ramp=[(112, 92, 70), (120, 99, 76)], joints=[], joint=(92, 74, 56)),
+        face=dict(kind='shored', ramp=[(124, 100, 72), (106, 86, 62), (114, 92, 66)],
+                  post=(98, 76, 54), earth=(62, 48, 38), grain=(102, 80, 56),
+                  baseboard=(70, 54, 40), mottle=0.4),
+        floor=[(104, 86, 66), (110, 91, 70)],
     ),
 ]
 

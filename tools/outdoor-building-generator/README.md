@@ -302,6 +302,7 @@ wall materials, 50001-54160):
 | `buildings-box` | 100001 | 216 | 5088 |
 | `buildings-shapes` | 110001 | 240 | 9120 |
 | `buildings-roofs` | 120001 | 240 | 7392 |
+| `buildings-cabins` | 130001 | 96 | 2784 (shipped; placed by `structures.art`) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a

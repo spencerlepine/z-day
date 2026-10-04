@@ -181,5 +181,8 @@ ramps:
   house-formica:    [[58, 56, 50], [84, 81, 72], [110, 106, 94], [132, 127, 112]]             # speckled beige countertop
   house-bedding:    [[38, 43, 52], [52, 59, 70], [70, 79, 90], [92, 100, 108]]                # faded dusty-blue quilt
   house-grime:      [[34, 33, 28], [46, 44, 37], [60, 57, 47], [76, 72, 60]]                  # mould, rot and dried spill stains
+  # --- cellar props (cellar-props sheet): storm / root cellar benches, emergency supplies, water, lantern
+  cellar-jug-blue:  [[40, 52, 64], [56, 72, 88], [78, 96, 112], [106, 124, 136]]              # dusty translucent-blue water-jug plastic
+  cellar-lantern:   [[38, 48, 40], [52, 66, 54], [70, 86, 70], [92, 106, 88]]                 # chipped camp-lantern green enamel
 singles:
   moss:          [70, 78, 52]

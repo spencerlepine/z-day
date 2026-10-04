@@ -401,6 +401,32 @@
       ]
     },
     {
+      "name": "packed-dirt",
+      "image": "/sprites/tiles/ground/16x16-packed-dirt.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1701
+    },
+    {
+      "name": "floor-litter",
+      "image": "/sprites/tiles/ground/16x16-floor-litter.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 2,
+      "firstgid": 1721,
+      "decals": [
+        "straw",
+        "mud_puddle",
+        "splinters",
+        "batteries",
+        "wrappers",
+        "grit"
+      ]
+    },
+    {
       "name": "dirt-path",
       "image": "/sprites/tiles/ground/16x16-dirt-path.png",
       "tileWidth": 16,

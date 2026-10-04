@@ -4,8 +4,6 @@
   
 -> [IN PROG] Buildings: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OUTDOOR-BUILDINGS.md
 
--> [IN PROG] Map border improvements -> /home/spenlep/workplace/z-day/.dev/features/MAP-BORDER-IMPROVEMENT.md
-
 **P0 (must-have)** 
 
 - [BLOCKED] Build more enemy sprites

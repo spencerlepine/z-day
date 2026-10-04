@@ -97,6 +97,9 @@ REPLACEMENTS = {
     "rug-red": "#74372f",
     "rug-blue": "#3d5069",
     "floor-stains": "#4a3c2c",
+    # Earthen indoor floors — cellars, sheds, barns (`CONFIG.floorSets.cellar`).
+    "packed-dirt": "#5a4a38",
+    "floor-litter": "#4a3c2c",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -664,6 +667,28 @@ VARIANTS = {
             {"op": "specks", "color": ("shade", 0.70), "count": 2, "stamps": [DOT]},
         ],
     ],
+    "packed-dirt": [
+        # 1 — small stones trodden into the earth
+        [
+            {"op": "pebbles", "fill": ("shade", 1.22), "light": ("shade", 1.38), "shadow": ("shade", 0.72),
+             "count": 3, "size": [(1, 1), (2, 1)]},
+            {"op": "specks", "color": ("shade", 0.82), "count": 2, "stamps": [DOT]},
+        ],
+        # 2 — a foot-polished patch, smoother and paler
+        [
+            {"op": "blotch", "color": "#d8c4a0", "alpha": 0.14, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": ("shade", 1.12), "count": 2, "stamps": [DASH_H]},
+        ],
+        # 3 — a dry shrinkage crack
+        [
+            {"op": "crack", "color": ("shade", 0.66), "count": 1, "length": (7, 10), "branches": (1, 2), "branch_length": (2, 3)},
+        ],
+        # 4 — damp earth where water seeped in
+        [
+            {"op": "blotch", "color": "#1a140e", "alpha": 0.28, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#1a140e", "alpha": 0.40, "count": 3, "stamps": [DOT]},
+        ],
+    ],
 }
 
 # Indoor floors are not flat: a PATTERN is laid over every pixel of the terrain colour on the whole
@@ -704,6 +729,10 @@ PATTERNS = {
         {"op": "weave", "color": ("shade", 0.88), "chance": 0.15, "salt": 51},
         {"op": "motif", "color": ("mix", "#a89c80", 0.50), "stamp": [(-1, 0), (0, 0), (1, 0)], "spacing": (8, 4), "offset": (4, 1)},
         {"op": "motif", "color": ("mix", "#a89c80", 0.25), "stamp": [(-1, 0), (0, 0), (1, 0)], "spacing": (8, 4), "offset": (0, 3)},
+    ],
+    "packed-dirt": [
+        {"op": "weave", "color": ("shade", 0.86), "chance": 0.12, "salt": 61},
+        {"op": "weave", "color": ("shade", 1.10), "chance": 0.06, "salt": 62},
     ],
 }
 
@@ -772,6 +801,41 @@ DECALS = {
         ("plaster", [
             {"op": "pebbles", "fill": "#c8c0b0", "light": "#dcd6c8", "shadow": "#4a4438", "count": 3, "size": [(1, 1), (2, 1), (2, 2)]},
             {"op": "specks", "color": "#bcb4a2", "alpha": 0.6, "count": 4, "stamps": [DOT]},
+        ]),
+    ]},
+    # Earthen-floor litter (cellars, sheds, barns): what gets tracked in and dropped down there.
+    "floor-litter": {"columns": 5, "cells": [
+        # 0 — loose straw
+        ("straw", [
+            {"op": "specks", "color": "#a8904e", "count": 5, "stamps": [DIAG, ANTI, [(0, 0), (1, 0), (2, 0)], [(0, 0), (1, 1), (2, 1)]]},
+            {"op": "specks", "color": "#7a6636", "count": 3, "stamps": [DASH_H, DIAG]},
+        ]),
+        # 1 — a mud puddle, a wet glint on it
+        ("mud_puddle", [
+            {"op": "blotch", "color": "#1e1810", "alpha": 0.45, "count": 1, "radius": (3, 4)},
+            {"op": "blotch", "color": "#2a2218", "alpha": 0.35, "count": 1, "radius": (2, 2)},
+            {"op": "specks", "color": "#7a7a72", "alpha": 0.55, "count": 2, "stamps": [DASH_H, DOT]},
+        ]),
+        # 2 — wood scraps and splinters
+        ("splinters", [
+            {"op": "pebbles", "fill": "#7a5a3a", "light": "#9a7a52", "shadow": "#2a2018", "count": 1, "size": [(4, 1), (3, 1)]},
+            {"op": "specks", "color": "#8a6a46", "count": 4, "stamps": [DIAG, ANTI, DASH_H]},
+        ]),
+        # 3 — dropped batteries
+        ("batteries", [
+            {"op": "pebbles", "fill": "#3a3a36", "light": "#c8a040", "shadow": "#1a1814", "count": 2, "size": [(2, 1), (1, 2)]},
+            {"op": "pebbles", "fill": "#7a3a2a", "light": "#b8b4a8", "shadow": "#1a1814", "count": 1, "size": [(2, 1)]},
+        ]),
+        # 4 — candy and ration wrappers
+        ("wrappers", [
+            {"op": "specks", "color": "#a8a090", "count": 2, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)], [(0, 0), (1, 0), (2, 0), (1, 1)]]},
+            {"op": "specks", "color": "#8a3a30", "count": 1, "stamps": [[(0, 0), (1, 0), (1, 1)]]},
+            {"op": "specks", "color": "#c8b878", "count": 2, "stamps": [DOT, DASH_H]},
+        ]),
+        # 5 — spilled gravel and grit
+        ("grit", [
+            {"op": "pebbles", "fill": "#6e6a62", "light": "#8e8a80", "shadow": "#2a2620", "count": 4, "size": [(1, 1), (2, 1)]},
+            {"op": "specks", "color": "#4e4a44", "count": 4, "stamps": [DOT]},
         ]),
     ]},
 }

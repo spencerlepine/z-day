@@ -182,10 +182,11 @@ footing (military/industrial), cinder block (trailer park, motel), corrugated-me
 construction), wrought-iron railing on stone (cemetery).
 
 **Woods**
-- [IMPLEMENTATION-IN-PROGRESS] Log cabins (2 variations, then 4 directions of each variation): `4x3`, `h1`-`h2`, `enter`, area: Region.FOREST (`forest` / `forest_path` clearings, Pinewood Trail) — roof: gable `roof_logs`, `fieldstone` chimney; abandoned: `moss_patch`, `roof_moss`
+- [DONE] Log cabins (2 variations, then 4 directions of each variation): `4x3`, `h1`-`h2`, `enter`, area: Region.FOREST (`forest` / `forest_path` clearings, Pinewood Trail) — roof: gable `roof_logs`, `fieldstone` chimney; abandoned: `moss_patch`, `roof_moss`
   -> Just the cabin — roof: gable split logs, chimney
   -> Cabin with little side shed (two-box shape, the first 3D-model test), `6x3` (4x3 cabin + 2x2 plank shed east, shed stays `h1`) — roof: cabin gable + shed block `shed low: south` rusted tin
   -> No sod roof variant (rejected at sign-off: not a real roof material on its own)
+  - Shipped: sheet `buildings-cabins`, gids 130001-132784 (96 variants: 2 models x S/E/W/N x h1/h2 x 6 conditions); models `tools/outdoor-building-generator/models/cabins/{cabin,cabin-shed}.building.yaml`; map gen places 1-2 per `AreaType.FOREST` chunk (`structures.art`, `CONFIG.buildings.sheets`), S facing enterable. TODO: `forest_path` (Pinewood Trail) has `buildings: 0` and no clearing big enough yet.
 - [TODO] Ranger station / hunting cabin: `4x3`, `h2`, `enter`, area: Pinewood Trail, `forest_path` trailheads — roof: gable shake or tin, chimney, `antenna`, `solar_panel` (1-2), `vent_pipe`
 - [TODO] Outhouse: `1x1` footprint (1x2 sprite), `h1`, `facade` (door art, too small to enter), area: next to cabins and farms — roof: `shed` tin or flat tar, `vent_pipe`
 - [TODO] Survivor scrap shanty: tarp, plywood and corrugated metal ("someone was here" story), 2 variations: `3x2`, `h1`, `enter`, area: forest clearings, Region.SWAMP, edges of `town` — roof: `shed` `roof_tin_rust`, `scrap_sheet` (tin + ply), `roof_rocks` holding it down, `turbine_vent`/`vent_pipe` stovepipe

@@ -116,7 +116,8 @@ export const CONFIG = {
   //    a grove may cut off (null for any), `clearance` tiles kept from the openings, `edgeChance` of
   //    single trees dressing a grove's leftover cells, groves under `minCells` dropped.
   //  - `structures`: counts (`{ min, max }`) of `compounds`, `buildings`, fence `pens` and `signs`;
-  //    `storeys`, weights of a building's storey count (1 = the roof alone). `signs.art` weighs the
+  //    `storeys`, weights of a building's storey count (1 = the roof alone); `art`, weights per
+  //    `buildings.sheets` sheet and `building-and-door` for the template (absent: the template only). `signs.art` weighs the
   //    sign's frame in `interactable/signs.json` (each sign's own, by a hash of its tile); a `-side`
   //    frame is the same sign turned to face east/west. `walls`: the material of its compound and perimeter
   //    walls — `materials`, weights per `outdoor-walls-<material>` sheet, one roll per wall — and its
@@ -147,6 +148,8 @@ export const CONFIG = {
       },
       structures: {
         compounds: { min: 0, max: 0 }, buildings: { min: 1, max: 2 }, storeys: { 1: 1 },
+        // Log cabins (`CONFIG.buildings.sheets`), never the grey template.
+        art: { 'buildings-cabins': 1 },
         pens: { min: 1, max: 2 },
         signs: { min: 1, max: 2, art: { 'sign-wooden': 2, 'sign-trailhead': 2, 'sign-wooden-side': 1, 'sign-trailhead-side': 1 } },
         walls: { materials: { stone: 2, hedge: 1 }, damage: 'partial', overgrown: 0.35 },
@@ -1615,6 +1618,18 @@ export const CONFIG = {
     // always walk round one.
     spacing: 2,
     doorChance: 0.65,
+    // Sheet buildings: whole building sprites from tools/outdoor-building-generator, placed where an
+    // area type's `structures.art` rolls the sheet (`placeSheetBuilding`). Per sheet, weights of the
+    // variant's model, facing, height and condition (`<model>-<facing>-h<height>-<condition>` in the sheet
+    // JSON). Only a south facing has a door; the turned ones are facades.
+    sheets: {
+      'buildings-cabins': {
+        models: { 'cabins-cabin': 3, 'cabins-cabin-shed': 2 },
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 1: 3, 2: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+      },
+    },
   },
 
   // Wall materials — the `outdoor-walls-<material>` sheets (tools/outdoor-wall-generator) the
@@ -2200,6 +2215,8 @@ export const CONFIG = {
       { template: 'veteran-pristine', name: 'Hidden Bunker', offsetX: -16, offsetY: 12 },
       { template: 'veteran-raided', name: 'Hidden Bunker', offsetX: 18, offsetY: 14 },
     ],
+    // Southern Fields' farm: the storm cellar.
+    6: [{ template: 'storm-cellar', name: 'Storm Cellar', offsetX: 10, offsetY: 8 }],
   },
 
   // Reusable bunker rooms: a `bunkers` entry naming one with `template` takes its keys, its own on
@@ -2245,6 +2262,13 @@ export const CONFIG = {
       // Fewer containers, mostly picked-over cardboard.
       containers: { [ContainerSite.INTERIOR_WALL]: 0.5 },
       containerTypes: { [ContainerSite.INTERIOR_WALL]: { [ContainerType.CARDBOARD_BOX_PILE]: 2 } },
+    },
+    // A farm's storm cellar (tornado country): the same bones, hatch-entered. `hatchType` overrides
+    // `bunkerHatchType`; `floorSet` lays its floor from `CONFIG.floorSets` as one `floor` zone.
+    'storm-cellar': {
+      material: 'concrete', width: 8, height: 8, northDepth: 0, exitType: 'bunker_ladder',
+      lore: [],
+      furniture: [],
     },
   },
 

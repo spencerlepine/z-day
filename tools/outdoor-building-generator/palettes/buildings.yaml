@@ -63,7 +63,10 @@ ramps:
   trailer_tan:     [[58, 52, 40], [86, 77, 59], [112, 101, 78], [136, 124, 97], [156, 143, 113]]   # mobile home: sun-faded harvest-tan aluminium siding
   wh_blue:         [[34, 42, 48], [48, 60, 68], [64, 79, 88], [86, 100, 106], [108, 120, 122]]     # warehouse: chalky faded factory-blue ribbed steel siding
   wh_green:        [[36, 44, 40], [50, 62, 56], [68, 82, 72], [90, 102, 90], [112, 122, 106]]     # warehouse: faded industrial green ribbed steel siding
-  wh_tan:          [[56, 50, 42], [80, 72, 60], [104, 95, 79], [128, 118, 99], [148, 137, 116]]   # warehouse: sun-bleached tan / buff ribbed steel siding
+  wh_tan:          [[54, 51, 44], [78, 74, 64], [102, 97, 84], [126, 120, 104], [146, 139, 121]]   # warehouse: sun-bleached tan / buff ribbed steel siding
+  chapel_white:    [[62, 62, 58], [92, 91, 85], [122, 120, 111], [148, 145, 134], [170, 166, 153]]  # church: grimy white-painted clapboard
+  slate:           [[28, 30, 34], [40, 43, 48], [54, 58, 64], [70, 74, 79], [88, 92, 95]]        # church: dark blue-grey roofing slate
+  plank_silver:    [[40, 41, 40], [60, 61, 58], [82, 82, 77], [104, 103, 96], [126, 124, 115]]    # boathouse: sun- and water-silvered cedar boards
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
 # the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
@@ -165,6 +168,13 @@ materials:
   stave_concrete: {ramp: concrete, pattern: brick, prop: true}                # concrete-stave silo: staves laid in running bond
   stave_concrete_stained: {ramp: concrete, pattern: brick, offset: -1, prop: true}   # the same, rain-stained dark
   tank_wood_dark: {ramp: plank_wood, pattern: staves, offset: -1, prop: true}  # a wooden water tank gone grey and wet
+  # churches (Residential South chapel)
+  clapboard_white: {ramp: chapel_white, pattern: clapboard, prop: true}       # white-painted church clapboard
+  roof_slate:    {ramp: slate, roof_pattern: shingles, crease: 1, prop: true}   # slate roof and spire
+  door_red:      {ramp: barn_red, pattern: door_planks, shadow: 1, prop: true}  # a faded red church door
+  cross_iron:    {ramp: grille_dark, bevel: 1, prop: true}                     # the iron cross on a spire
+  # boathouses (swamp)
+  planks_silver: {ramp: plank_silver, pattern: planks, prop: true}   # silvered vertical boards (boathouse walls)
   # canopies (block kind: canopy)
   canopy_top:    {ramp: canopy_white, top_pattern: seams}
   canopy_fascia: {ramp: canopy_white, bevel: 1}

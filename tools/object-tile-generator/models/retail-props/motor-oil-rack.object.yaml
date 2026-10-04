@@ -1,0 +1,81 @@
+# The motor oil rack (1x2) run north-south along a kiosk side wall: a short grey wire rack, rows of
+# yellow and black quart oil bottles on its two upper shelves, gallon antifreeze jugs and a carton of
+# quarts on the bottom. Collides on its footprint. Base for motor-oil-rack-looted.
+name: motor-oil-rack
+description: A short grey wire rack of quart motor oil bottles and antifreeze jugs along the wall.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 22]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  oil:    {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  black:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cap:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  jug:    {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+  label:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: frame, box: {c: [-0.2, 0.2, 0.42], half: [0.03, 0.03, 0.42]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 0.2, 0.42], half: [0.03, 0.03, 0.42]}}
+  - {group: shelf, mat: frame, box: {c: [-0.2, 1.3, 0.42], half: [0.03, 0.03, 0.42]}}
+  - {group: shelf, mat: frame, box: {c: [0.2, 1.3, 0.42], half: [0.03, 0.03, 0.42]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.06], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.42], half: [0.22, 0.57, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.75, 0.78], half: [0.22, 0.57, 0.02]}}
+  # bottom: cartons of quarts
+  - {group: goods, mat: card, box: {c: [0, 1.0, 0.18], half: [0.17, 0.26, 0.1]}}
+  - {group: goods, mat: card, box: {c: [0, 0.45, 0.16], half: [0.16, 0.2, 0.08]}}
+  # middle: gallon antifreeze jugs
+  - group: goods
+    mat: jug
+    box: {c: [0, 1.12, 0.58], half: [0.15, 0.12, 0.14], radius: 0.04}
+    regions:
+      - {where: "(z > 0.54) & (z < 0.62)", mat: label}
+  - group: goods
+    mat: jug
+    box: {c: [0, 0.84, 0.58], half: [0.15, 0.12, 0.14], radius: 0.04}
+    regions:
+      - {where: "(z > 0.54) & (z < 0.62)", mat: label}
+  - group: goods
+    mat: jug
+    box: {c: [0, 0.5, 0.58], half: [0.15, 0.12, 0.14], radius: 0.04}
+    regions:
+      - {where: "(z > 0.54) & (z < 0.62)", mat: label}
+  # top: quart oil bottles, yellow and black, red caps
+  - {group: goods, mat: oil, box: {c: [-0.09, 0.32, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [-0.09, 0.30, 0.98], b: [-0.09, 0.30, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: oil, box: {c: [-0.09, 0.46, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [-0.09, 0.44, 0.98], b: [-0.09, 0.44, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: oil, box: {c: [-0.09, 0.61, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [-0.09, 0.59, 0.98], b: [-0.09, 0.59, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: oil, box: {c: [-0.09, 0.75, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [-0.09, 0.73, 0.98], b: [-0.09, 0.73, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: oil, box: {c: [-0.09, 0.90, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [-0.09, 0.88, 0.98], b: [-0.09, 0.88, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: oil, box: {c: [-0.09, 1.04, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [-0.09, 1.02, 0.98], b: [-0.09, 1.02, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: oil, box: {c: [-0.09, 1.19, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [-0.09, 1.17, 0.98], b: [-0.09, 1.17, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: black, box: {c: [0.09, 0.32, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 0.30, 0.98], b: [0.09, 0.30, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: black, box: {c: [0.09, 0.46, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 0.44, 0.98], b: [0.09, 0.44, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: black, box: {c: [0.09, 0.61, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 0.59, 0.98], b: [0.09, 0.59, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: black, box: {c: [0.09, 0.75, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 0.73, 0.98], b: [0.09, 0.73, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: black, box: {c: [0.09, 0.90, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 0.88, 0.98], b: [0.09, 0.88, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: black, box: {c: [0.09, 1.04, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 1.02, 0.98], b: [0.09, 1.02, 1.02], r1: 0.035, r2: 0.035}}
+  - {group: goods, mat: black, box: {c: [0.09, 1.19, 0.89], half: [0.075, 0.065, 0.09], radius: 0.02}}
+  - {group: goods, mat: cap, cone: {a: [0.09, 1.17, 0.98], b: [0.09, 1.17, 1.02], r1: 0.035, r2: 0.035}}

@@ -62,7 +62,8 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   EMPLOYEES ONLY plate, on the band ends beside the stock-room doorway), and the motel's `art_cheap` /
   `art_cheap_crooked` (a seascape print in a thin gilt frame; knocked askew, torn to the backing),
   `window_curtain_heavy` (heavy lined drapes drawn shut under a valance) and `key_rack` / `key_rack_empty`
-  (the office's key board, every hook with its key and fob — the key mechanic's prop — or stripped) — are drawn over a COPY of a face-bearing piece, on face
+  (the office's key board, every hook with its key and fob — the key mechanic's prop — or stripped), and the gas station kiosk's `cigarette_ad` (tobacco price board) and
+  `ice_cold_sign` (blue ICE COLD drinks sign) — are drawn over a COPY of a face-bearing piece, on face
   pixels only, so the variant keeps its base piece's silhouette, collider and connecting edges and
   drops into any run the base can. 1-high walls use `wall_run_north_*`; tall walls use
   `mass_face_start_*` (streaks), `face_fill_*` (windows, posters, lore, pipes, cracks) and

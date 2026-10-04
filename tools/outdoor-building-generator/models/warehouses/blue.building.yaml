@@ -42,18 +42,18 @@ features:
   - {type: window, wall: east, x: 44, z: 20, w: 8, h: 5, state: intact, conditions: [damaged]}
   - {type: window, wall: east, x: 44, z: 20, w: 8, h: 5, state: empty, conditions: [burnt]}
   - {type: window, wall: east, x: 44, z: 20, w: 8, h: 5, state: empty, conditions: [collapsed]}
-  - {type: window, wall: north, x: 62, z: 20, w: 8, h: 5, state: intact, conditions: [intact]}
-  - {type: window, wall: north, x: 62, z: 20, w: 8, h: 5, state: broken, conditions: [abandoned-1]}
-  - {type: window, wall: north, x: 62, z: 20, w: 8, h: 5, state: boarded, conditions: [abandoned-2]}
-  - {type: window, wall: north, x: 62, z: 20, w: 8, h: 5, state: broken, conditions: [damaged]}
-  - {type: window, wall: north, x: 62, z: 20, w: 8, h: 5, state: empty, conditions: [burnt]}
-  - {type: window, wall: north, x: 62, z: 20, w: 8, h: 5, state: empty, conditions: [collapsed]}
-  - {type: window, wall: north, x: 80, z: 20, w: 8, h: 5, state: intact, conditions: [intact]}
-  - {type: window, wall: north, x: 80, z: 20, w: 8, h: 5, state: broken, conditions: [abandoned-1]}
-  - {type: window, wall: north, x: 80, z: 20, w: 8, h: 5, state: boarded, conditions: [abandoned-2]}
-  - {type: window, wall: north, x: 80, z: 20, w: 8, h: 5, state: broken, conditions: [damaged]}
-  - {type: window, wall: north, x: 80, z: 20, w: 8, h: 5, state: broken, conditions: [burnt]}
-  - {type: window, wall: north, x: 80, z: 20, w: 8, h: 5, state: broken, conditions: [collapsed]}
+  - {type: window, wall: north, x: 6, z: 20, w: 8, h: 5, state: intact, conditions: [intact]}
+  - {type: window, wall: north, x: 6, z: 20, w: 8, h: 5, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: north, x: 6, z: 20, w: 8, h: 5, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 6, z: 20, w: 8, h: 5, state: broken, conditions: [damaged]}
+  - {type: window, wall: north, x: 6, z: 20, w: 8, h: 5, state: empty, conditions: [burnt]}
+  - {type: window, wall: north, x: 6, z: 20, w: 8, h: 5, state: empty, conditions: [collapsed]}
+  - {type: window, wall: north, x: 22, z: 20, w: 8, h: 5, state: intact, conditions: [intact]}
+  - {type: window, wall: north, x: 22, z: 20, w: 8, h: 5, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: north, x: 22, z: 20, w: 8, h: 5, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 22, z: 20, w: 8, h: 5, state: broken, conditions: [damaged]}
+  - {type: window, wall: north, x: 22, z: 20, w: 8, h: 5, state: broken, conditions: [burnt]}
+  - {type: window, wall: north, x: 22, z: 20, w: 8, h: 5, state: broken, conditions: [collapsed]}
   - {type: turbine_vent, x: 12, y: 27}
   - {type: turbine_vent, x: 34, y: 27}
   - {type: turbine_vent, x: 56, y: 27}

@@ -428,7 +428,8 @@ interactable, which draws that variant's frames from the `<sheet>-doors` atlas (
 gets the sheet's own door tile back. Turned facings are facades. The building record is the footprint's
 bounds, so containers and props line its walls. A sheet's `interiorKind` (or per model, `interiorKinds`)
 names the house kind behind its door — the detached garage, the two-box cabin's `cabin-shed` (the cabin
-plus its side `shed` zone, `CONFIG.cabinInteriors.kindFloorplans`).
+plus its side `shed` zone, `CONFIG.cabinInteriors.kindFloorplans`), the gas station's `kiosk`
+(`CONFIG.kioskInteriors`; until that sheet ships, a Town Center interior rolls one `chance` of the time).
 
 **Wall compounds** (`placeWallCompounds`) are the large rectangular enclosures — parking
 lots, walled yards, and the alleys between a pair of them. They replaced free-floating

@@ -13,7 +13,8 @@ export const HOUSE_ZONES = ['living', 'kitchen', 'bedroom', 'bathroom'];
 
 /** The config block each house kind is rolled from: a trailer is a house with its own floorplans and sets. */
 const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabin: 'cabinInteriors', garage: 'garageInteriors', storefront: 'storefrontInteriors',
-  motel: 'motelInteriors', 'motel-office': 'motelOfficeInteriors', 'cabin-shed': 'cabinInteriors' };
+  motel: 'motelInteriors', 'motel-office': 'motelOfficeInteriors', 'cabin-shed': 'cabinInteriors', kiosk: 'kioskInteriors',
+  farmhouse: 'farmhouseInteriors' };
 
 /** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
 export function houseConfig(house) {
@@ -38,6 +39,8 @@ export function rollHouseKind(mapId, chunkName) {
     const roll = createRng(rngSeed ^ hashString(mapId) ^ motel.seedSalt ^ 0x3E1);
     if (roll() < motel.chance) return roll() < motel.officeChance ? 'motel-office' : 'motel';
   }
+  const kiosk = CONFIG.kioskInteriors;
+  if (kiosk.rooms.includes(chunkName) && createRng(rngSeed ^ hashString(mapId) ^ kiosk.seedSalt ^ 0x6A5)() < kiosk.chance) return 'kiosk';
   if (CONFIG.storefrontInteriors.rooms.includes(chunkName)) return 'storefront';
   const cfg = CONFIG.trailerInteriors;
   if (!cfg.rooms.includes(chunkName)) return 'house';
@@ -87,11 +90,27 @@ export function rollHouse(mapId, kind = 'house') {
   // `_west` / `_east` piece swapped when the plan is mirrored.
   const flip = (decor) => (mirrored ? decor.replace(/_(west|east)$/, (_, s) => (s === 'west' ? '_east' : '_west')) : decor);
   // A pin with a `skin` is that skin's only (the pharmacy's cross).
-  const lore = [...(cfg.lore ?? []), ...(plan.lore ?? [])].filter((p) => !p.skin || p.skin === skin).flatMap(({ decor, zone, x }) => {
-    if (x !== undefined) return [{ decor: flip(decor), x: fx(x) }];
+  // A zone pin with `wall: 'partition'` goes on the partition run along the zone's top row instead
+  // (the farmhouse kitchen's cellar door); `keepClear` keeps furniture off the floor cell below it.
+  // Zone pins on the north run skip columns an earlier pin took (the kiosk's lotto sign and cigarette ad).
+  const pinned = new Set();
+  const lore = [...(cfg.lore ?? []), ...(plan.lore ?? [])].filter((p) => !p.skin || p.skin === skin).flatMap(({ decor, zone, x, wall, keepClear }) => {
+    if (x !== undefined) {
+      pinned.add(fx(x));
+      return [{ decor: flip(decor), x: fx(x) }];
+    }
     const r = zones[zone];
-    const xs = r ? Array.from({ length: r.w }, (_, k) => r.x + k).filter((x) => Math.abs(x - exitX) > 1) : [];
-    return xs.length ? [{ decor, x: xs[Math.floor(roll() * xs.length)] }] : [];
+    if (wall === 'partition') {
+      const xs = !r ? [] : partitions.filter((p) => p.row === r.y)
+        .flatMap((p) => (p.from === 'west' ? Array.from({ length: p.to - 1 }, (_, k) => 1 + k) : Array.from({ length: width - 2 - p.to }, (_, k) => p.to + 1 + k)))
+        .filter((x) => x >= r.x && x < r.x + r.w);
+      return xs.length ? [{ decor, x: xs[Math.floor(roll() * xs.length)], y: r.y, ...(keepClear ? { keepClear } : {}) }] : [];
+    }
+    const xs = r ? Array.from({ length: r.w }, (_, k) => r.x + k).filter((x) => Math.abs(x - exitX) > 1 && !pinned.has(x)) : [];
+    if (!xs.length) return [];
+    const px = xs[Math.floor(roll() * xs.length)];
+    pinned.add(px);
+    return [{ decor, x: px }];
   });
 
   return {
@@ -216,6 +235,7 @@ export function paintHouseFloors({ spec, house, width, height, baseLayer, overla
  * used to it, so containers keep off them too. Returns the sheet names drawn from.
  */
 export function placeHouseFurniture({ spec, house, width, height, baseLayer, objectLayer, structureLayer, passages }) {
+  for (const pin of house.lore) if (pin.keepClear) passages.push((pin.y + 1) * width + pin.x);
   return placeZoneFurniture({
     setName: houseConfig(house).furnitureSet, skin: house.skin, mapId: spec.id, width, height,
     baseLayer, structureLayer, objectLayer, passages,

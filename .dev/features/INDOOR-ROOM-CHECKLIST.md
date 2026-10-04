@@ -155,6 +155,7 @@ support taller walls without hiding the player.
     - Done: pure reuse, no new art — `cabinInteriors.walls.shed` `stud-plywood` 0.6 / `log` 0.4, the tool-hung `pegboard` decor pinned on the shed's north run (`lore` `{ decor: 'pegboard', zone: 'shed' }`), `decor.zones.shed` drops antlers/curtains/photos for more stains/cracks. The way in is a pier gap off the cabin's main room (no door art). Hanging saws/axe went to World Objects (indoor decor space is contended)
   - [ART-IN-PROGRESS] World Object tiles
     - Ideas: workbench, firewood stack, hanging saws/axe, toolbox container (exists), barrel
+    - Done via tools/object-tile-generator: appended to `cabin-furniture` — `tool-rack-saws-horizontal` 2x1 (93026-93027: pine plank board, bow saw, crosscut saw, felling axe on pegs) + `tool-rack-saws-empty-horizontal` 2x1 (93028-93029: pale outlines, one saw left; ransacked skin 0.7); placed `at: 'wall'`, chance 0.8, in `CONFIG.furnitureSets.cabin.zones.shed`. Existing gids unmoved. Reused: garage-props workbench (+ ransacked) and gas can, woods-props firewood stack and chopping block with axe, industrial-props rusty oil drum; barrel = the `WOODEN_BARREL` container, toolbox = `TOOLBOX`
 - [TODO] **Ranger station / hunting cabin** — `M`, `wh1`, `FLAT-suite`, depth 1-2
   - Front office with maps/radio, bunk room, small lookout storage
   - Lore: ranger logbook, trail map of the woods (teach the player the region)
@@ -334,14 +335,18 @@ support taller walls without hiding the player.
     - Ideas: white clinical walls (grimy variant), privacy-curtain rail pieces, anatomy-poster + eye-chart wall decor, double swing doors (OR), morgue cold wall with body-drawer fronts (wall decor family)
   - [TODO] World Object tiles
     - Ideas: hospital bed + gurney + IV stand (TILE-IDEAS TODO), waiting-room chair rows, reception desk, pharmacy shelving (high-value lootable), operating table + lamp, morgue slab, biohazard bins
-- [ART-IN-PROGRESS] **Gas station kiosk interior** — `S`, `wh1`, `FLAT-single`, depth 1
+- [DONE] **Gas station kiosk interior** — `S`, `wh1`, `FLAT-single`, depth 1
   - Shelves, register, maybe tiny back closet
-  - [ART-IN-PROGRESS] Ground tiles
+  - Map gen: `CONFIG.kioskInteriors` — a house kind `kiosk` (`HOUSE_KINDS` / `rollHouseKind`, lib/houses.mjs): `chance` 0.2 of a `Town Center` building interior (after the motel roll, before storefront). Floorplans `counter` 8x7 (one 6x5 `shop`) / `closet` 11x7 (shop + 2x5 stock `closet` through a pier gap), mirrored half the time; skins abandoned/ransacked. The gas station kiosk building (`canopies/gas-station`) isn't on a shipped sheet yet — give its `CONFIG.buildings.sheets` entry `interiorKind: 'kiosk'` when it ships
+  - [DONE] Ground tiles
     - Ideas: reuse commercial vinyl, grimy entrance mat
-  - [ART-IN-PROGRESS] Interior/Environment tiles
+    - Done: pure reuse, no new art. `CONFIG.floorSets.kiosk`: shop `vinyl-checker` / `vinyl-plain`, closet `concrete-floor`; `storefront-floor-decals` doormat inside the door (worn-heavy), boot prints / grime / receipts / wrappers decals (ransacked: bottle glass, liquor spill); closet cardboard + grit. No oil decals (floor-garage is its own decal sheet; one decal sheet per set)
+  - [DONE] Interior/Environment tiles
     - Ideas: reuse retail walls, cigarette-ad + lotto-sign wall decor, big storefront fake window to the pumps
-  - [ART-IN-PROGRESS] World Object tiles
+    - Done: walls reuse `drywall-commercial` / `cinderblock-painted` (shop), `cinderblock` / `concrete` (closet); storefront window + lotto sign reused. New decor (tools/interior-wall-generator, every material, overflow slots firstgid+307/308): `cigarette_ad` (tobacco price board, red CIGARETTES header, three no-name packs on price tags) and `ice_cold_sign` (blue ICE COLD drinks sign). `CONFIG.kioskInteriors` pins `cigarette_ad` beside `lotto_sign` in the shop (zone pins no longer share a column, lib/houses.mjs), both new kinds in `decor.kinds`, zeroed in the closet
+  - [DONE] World Object tiles
     - Ideas: reuse retail shelf set (snack skins), register counter, drink cooler (broken fridge family), motor-oil rack
+    - Done: tools/object-tile-generator appended to `retail-props` (95113-95136): `snack-shelf-run-horizontal` 3x2 (+ looted), `motor-oil-rack` 2x2 (+ looted), `coffee-station-horizontal` 2x1 (+ smashed). `CONFIG.furnitureSets.kiosk`: reused checkout counter + register, drink cooler (+ broken), snack-heavy gondola run, oil rack, coffee station, beer cases; closet box stacks / stock racks. The oil rack lands ~20% of the time (the 6x5 shop's back wall fills up first). No hot-dog roller
 - [TODO] **Concrete ruin interiors (war-torn buildings)** — `S-M`, `wh1-wh2`, `FLAT-single/suite`, depth 1
   - Shelled-out rooms: rubble piles, holes in walls as extra openings, partial floors
   - A collapsed-floor variant where a hole drops you to a basement level (`MULTI-LEVEL`, one-way drop — needs thought: how does the player get back out? ladder at the far end)

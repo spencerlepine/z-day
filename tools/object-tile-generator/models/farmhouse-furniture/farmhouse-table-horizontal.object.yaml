@@ -1,0 +1,78 @@
+# The big farmhouse kitchen table (3x2): a long scrubbed-pine plank table on four turned legs, the
+# top's planks seamed east-west, a salt-glazed stoneware jug and a mixing bowl left on it, a plank
+# bench along each long side (north and south). Three instances, each with its origin on its own
+# south edge: north bench, table, south bench. One collider round the whole set (`collider: bbox`).
+# Base for farmhouse-table-overturned-horizontal.
+name: farmhouse-table-horizontal
+description: A long scrubbed-pine farmhouse table on turned legs with a plank bench along each side, a stoneware jug and bowl on top.
+cells: [3, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: farmhouse-pine, bands: [-0.3, 0.3, 0.95]}
+  seam:  {ramp: farmhouse-pine, bands: [0.9, 1.2, 1.5], priority: 2}
+  leg:   {ramp: farmhouse-pine, bands: [-0.6, -0.1, 0.4]}
+  crock: {ramp: farmhouse-crock, bands: [-0.3, 0.2, 0.7], priority: 2}
+  dark:  {ramp: farmhouse-crock, bands: [0.9, 1.2, 1.5], priority: 3}
+
+instances:
+  # north bench
+  - foot: [24, 17]
+    box: [36, 2]
+    shadow: {rx: 17, ry: 1, dy: -1}
+    seed: 1
+    groups:
+      legs: {k: 0.0}
+      seat: {k: 0.0, join: 0.0}
+    parts:
+      - {group: legs, mat: leg, box: {c: [-0.86, 0.12, 0.2], half: [0.03, 0.1, 0.2]}}
+      - {group: legs, mat: leg, box: {c: [0.86, 0.12, 0.2], half: [0.03, 0.1, 0.2]}}
+      - {group: legs, mat: leg, box: {c: [0, 0.12, 0.12], half: [0.84, 0.02, 0.025]}}
+      - {group: seat, mat: wood, box: {c: [0, 0.12, 0.42], half: [1.04, 0.12, 0.025], radius: 0.01}}
+  # table
+  - foot: [24, 26]
+    box: [40, 8]
+    shadow: {rx: 20, ry: 4, dy: -4}
+    seed: 1
+    groups:
+      legs: {k: 0.02}
+      top: {k: 0.0, join: 0.0}
+      things: {k: 0.02, join: 0.0}
+    parts:
+      - {group: legs, mat: leg, cone: {a: [-1.06, 0.08, 0], b: [-1.06, 0.08, 0.72], r1: 0.035, r2: 0.04}}
+      - {group: legs, mat: leg, ellipsoid: {c: [-1.06, 0.08, 0.4], r: [0.065, 0.065, 0.1]}}
+      - {group: legs, mat: leg, box: {c: [-1.06, 0.08, 0.64], half: [0.05, 0.05, 0.07]}}
+      - {group: legs, mat: leg, cone: {a: [1.06, 0.08, 0], b: [1.06, 0.08, 0.72], r1: 0.035, r2: 0.04}}
+      - {group: legs, mat: leg, ellipsoid: {c: [1.06, 0.08, 0.4], r: [0.065, 0.065, 0.1]}}
+      - {group: legs, mat: leg, box: {c: [1.06, 0.08, 0.64], half: [0.05, 0.05, 0.07]}}
+      - {group: legs, mat: leg, cone: {a: [-1.06, 0.76, 0], b: [-1.06, 0.76, 0.72], r1: 0.035, r2: 0.04}}
+      - {group: legs, mat: leg, ellipsoid: {c: [-1.06, 0.76, 0.4], r: [0.065, 0.065, 0.1]}}
+      - {group: legs, mat: leg, box: {c: [-1.06, 0.76, 0.64], half: [0.05, 0.05, 0.07]}}
+      - {group: legs, mat: leg, cone: {a: [1.06, 0.76, 0], b: [1.06, 0.76, 0.72], r1: 0.035, r2: 0.04}}
+      - {group: legs, mat: leg, ellipsoid: {c: [1.06, 0.76, 0.4], r: [0.065, 0.065, 0.1]}}
+      - {group: legs, mat: leg, box: {c: [1.06, 0.76, 0.64], half: [0.05, 0.05, 0.07]}}
+      - {group: legs, mat: leg, box: {c: [0, 0.08, 0.65], half: [1.02, 0.02, 0.05]}}
+      - group: top
+        mat: wood
+        box: {c: [0, 0.42, 0.74], half: [1.22, 0.42, 0.03], radius: 0.01}
+        regions:
+          - {where: "(z > 0.755) & ((abs(y - 0.21) < 0.012) | (abs(y - 0.42) < 0.012) | (abs(y - 0.63) < 0.012))", mat: seam}
+      - {group: things, mat: crock, ellipsoid: {c: [-0.6, 0.5, 0.88], r: [0.1, 0.1, 0.12]}}
+      - {group: things, mat: crock, cone: {a: [-0.6, 0.5, 0.96], b: [-0.6, 0.5, 1.06], r1: 0.05, r2: 0.04}}
+      - {group: things, mat: crock, cone: {a: [-0.5, 0.5, 1.01], b: [-0.48, 0.5, 0.86], r1: 0.025, r2: 0.025}}
+      - {group: things, mat: crock, ellipsoid: {c: [0.45, 0.4, 0.81], r: [0.17, 0.17, 0.065]}}
+      - {group: things, mat: dark, ellipsoid: {c: [0.45, 0.4, 0.85], r: [0.12, 0.12, 0.03]}}
+  # south bench
+  - foot: [24, 30]
+    box: [36, 2]
+    shadow: {rx: 17, ry: 1, dy: -1}
+    seed: 1
+    groups:
+      legs: {k: 0.0}
+      seat: {k: 0.0, join: 0.0}
+    parts:
+      - {group: legs, mat: leg, box: {c: [-0.86, 0.12, 0.2], half: [0.03, 0.1, 0.2]}}
+      - {group: legs, mat: leg, box: {c: [0.86, 0.12, 0.2], half: [0.03, 0.1, 0.2]}}
+      - {group: legs, mat: leg, box: {c: [0, 0.12, 0.12], half: [0.84, 0.02, 0.025]}}
+      - {group: seat, mat: wood, box: {c: [0, 0.12, 0.42], half: [1.04, 0.12, 0.025], radius: 0.01}}

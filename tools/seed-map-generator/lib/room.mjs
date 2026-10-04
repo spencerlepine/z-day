@@ -241,6 +241,12 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   const buildingSheets = new Set();
   const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior, plan,
     { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art, lots: trail?.lot ? [trail.lot] : [] }, buildingRects, buildingSheets);
+  // `rooms[].interiorKinds` (sheet -> house kind): this chunk's doors of that sheet lead into that kind
+  // (Southern Fields' homes are farmhouses).
+  for (const cell of buildingDoorCells) {
+    const kind = roomConfig.interiorKinds?.[cell.sheet];
+    if (kind) cell.interiorKind = kind;
+  }
 
   // 6b. Interiors behind those doors. Runs here, immediately after the buildings, because a
   // sealed-up door cell has to go back to being wall BEFORE `resolveWallGids` and the

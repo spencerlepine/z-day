@@ -1,0 +1,21 @@
+# Garages family (suburbs): the two-car garage with the west roll-up door run up (enter), the east one
+# down. The real door cell sits in the middle of the open bay.
+name: garages-2car-open-cream
+description: Detached 2-car garage, 5x3, cream clapboard, shingle side gable, west roll-up door open.
+footprint: [5, 3]
+heights: [1]
+entry: enter
+seed: 199
+materials: {wall: siding_cream, roof: roof_shingle, trim: trim_wood, door: void}
+roof: {type: gable, ridge: x, pitch: 0.55, overhang: 2}
+door: {x: 17, w: 9, h: 6, frame: 0}
+parts:
+  - {box: [8, -1, 1, 36, 14, 7], mat: void, subtract: true, tag: garage-bay}
+  - {box: [8, -1, 7, 36, 4, 12], mat: door_rollup, subtract: true, tag: garage-door-up}
+  - {box: [44, -1, 1, 72, 4, 12], mat: door_rollup, subtract: true, tag: garage-door-east}
+features:
+  - {type: window, wall: east, x: center, z: 4}
+  - {type: window, wall: west, x: center, z: 4}
+  - {type: vent_pipe, x: 56, y: 30, h: 4}
+  - {type: moss_patch, x: 10, y: 5, w: 14, d: 8, conditions: [abandoned]}
+  - {type: moss_patch, x: 50, y: 34, w: 12, d: 7, conditions: [abandoned-1]}

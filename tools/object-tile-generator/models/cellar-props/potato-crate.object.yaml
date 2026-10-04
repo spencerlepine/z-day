@@ -1,0 +1,31 @@
+# A potato crate (1x1): an open slatted farm crate heaped with dusty, earth-crusted winter-store
+# potatoes, set on the root-cellar floor. Collides on its footprint.
+name: potato-crate
+description: An open slatted wooden crate heaped with dusty stored potatoes.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  crate:  {ramp: farm-fence-stake, bands: [-0.3, 0.3, 0.92]}
+  gap:    {ramp: campfire-char, bands: [0.5, 0.95, 0.97], priority: 2}
+  potato: {ramp: cellar-potato, bands: [-0.1, 0.4, 0.8]}
+
+groups:
+  crate: {k: 0.0}
+  heap: {k: 0.0, join: 0.0}
+
+parts:
+  - group: crate
+    mat: crate
+    box: {c: [0, 0.3, 0.13], half: [0.36, 0.2, 0.13], radius: 0.01}
+    regions:
+      - {where: "(y < 0.12) & (abs(z - 0.13) < 0.025)", mat: gap}
+  - {group: crate, mat: crate, op: subtract, box: {c: [0, 0.3, 0.2], half: [0.32, 0.16, 0.1]}}
+  - scatter: {count: 18, within: {c: [0, 0.3, 0.27], r: [0.29, 0.15, 0.09]}, shell: 0.5,
+              size: [0.065, 0.085], squash: [1.25, 1, 0.8], zmin: -0.6, seed: 3}
+    group: heap
+    mat: potato

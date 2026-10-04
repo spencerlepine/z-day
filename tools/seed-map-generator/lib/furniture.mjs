@@ -32,7 +32,7 @@ const bySkin = (table, skin) => table[skin] ?? table.default;
  *
  * Each zone's `pieces` are tried in order. A piece rolls its `chance` (a number, or per skin), then
  * its object: `skins[skin]` if the skin swaps it (the ransacked house's overturned couch), else
- * `object` — a name or a weights table. Then the first spot its `at` allows, in order:
+ * `object` — a name or a weights table — from the piece's `sheet`, else the set's. Then the first spot its `at` allows, in order:
  *
  * - `wall`: back against a wall — every cell above its top row is a wall (the north wall, or a
  *   partition's run), scanning the zone's rows north to south, west to east or east to west (one
@@ -54,7 +54,7 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
   const set = CONFIG.furnitureSets[setName];
   if (!set) throw new Error(`${mapId}: no furniture set "${setName}" in CONFIG.furnitureSets`);
   const roll = createRng(rngSeed ^ hashString(mapId) ^ set.seedSalt);
-  const sheet = furnitureSheet(set.sheet);
+  const drawn = new Set();
   const blocked = new Set(passages);
   const inMap = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1;
   const open = (x, y) => inMap(x, y) && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0
@@ -74,8 +74,9 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
       if (roll() >= chance) continue;
       const choice = piece.skins?.[skin] ?? piece.object;
       const object = typeof choice === 'string' ? choice : weightedKey(choice, Object.keys(choice), roll());
-      const cells = sheet.cellsOf.get(object);
-      if (!cells) throw new Error(`${mapId}: furniture "${object}" is not an object in ${set.sheet}.json`);
+      const sheetName = piece.sheet ?? set.sheet;
+      const cells = furnitureSheet(sheetName).cellsOf.get(object);
+      if (!cells) throw new Error(`${mapId}: furniture "${object}" is not an object in ${sheetName}.json`);
       const w = Math.max(...cells.map((c) => c.dx)) + 1;
       const h = Math.max(...cells.map((c) => c.dy)) + 1;
 
@@ -123,13 +124,14 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
         const lane = against ? Array.from({ length: w }, (_, dx) => (y + h) * width + x + dx) : [];
         for (const i of [...at, ...lane]) { blocked.add(i); passages.push(i); }
         if (piece.id) placed[piece.id] = { x, y, w, h };
+        drawn.add(furnitureSheet(sheetName).name);
         count++;
         break;
       }
     }
   }
-  console.log(`  ${mapId}: ${count} furniture piece(s) from ${set.sheet} (${skin})`);
-  return count ? [sheet.name] : [];
+  console.log(`  ${mapId}: ${count} furniture piece(s) from ${[...drawn].join(', ') || set.sheet} (${skin})`);
+  return [...drawn];
 }
 
 /** Whether every open cell is one 4-connected region reached from `start` ({ x, y }). */

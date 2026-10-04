@@ -1,0 +1,49 @@
+# The trailer kitchenette counter (2x1): a short faux-oak laminate cabinet run with a beige formica
+# top, a two-burner electric hot plate and a dish rack with a mug. Same height, footprint and collider
+# as the house kitchen counter, so it stands flush beside the house sink counter / stove in one run.
+name: kitchenette-counter-horizontal
+description: A cheap laminate kitchenette counter with a two-burner hot plate and a dish rack.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: trailer-laminate, bands: [-0.3, 0.15, 0.6]}
+  seam:    {ramp: trailer-laminate, bands: [0.8, 1.1, 1.4], priority: 2}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  top:     {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  plate:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  burner:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  steel:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  mug:     {ramp: cellar-jug-blue, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: wood
+    box: {c: [0, 0.27, 0.24], half: [0.88, 0.24, 0.24]}
+    regions:
+      - {where: "(y < 0.06) & ((abs(x) < 0.015) | (abs(x - 0.44) < 0.012) | (abs(x + 0.44) < 0.012))", mat: seam}
+      - {where: "z < 0.05", mat: kick}
+  - {group: top, mat: top, box: {c: [0, 0.28, 0.5], half: [0.92, 0.27, 0.025]}}
+  - {group: top, mat: top, box: {c: [0, 0.53, 0.58], half: [0.92, 0.02, 0.06]}}
+  # the hot plate: an enamel slab with two dark coils
+  - group: things
+    mat: plate
+    box: {c: [-0.4, 0.27, 0.55], half: [0.34, 0.17, 0.03], radius: 0.01}
+    regions:
+      - {where: "(z > 0.57) & (((x + 0.57)**2 + (y - 0.27)**2 < 0.013) | ((x + 0.23)**2 + (y - 0.27)**2 < 0.013))", mat: burner}
+  # the dish rack and a mug
+  - {group: things, mat: steel, box: {c: [0.42, 0.3, 0.56], half: [0.28, 0.15, 0.04]}}
+  - {group: things, mat: steel, box: {c: [0.36, 0.32, 0.64], half: [0.02, 0.12, 0.06]}}
+  - {group: things, mat: steel, box: {c: [0.5, 0.32, 0.64], half: [0.02, 0.12, 0.06]}}
+  - {group: things, mat: mug, cone: {a: [0.12, 0.2, 0.53], b: [0.12, 0.2, 0.62], r1: 0.06, r2: 0.06}}
+  - {group: base, mat: steel, box: {c: [-0.22, 0.02, 0.33], half: [0.015, 0.02, 0.05]}}
+  - {group: base, mat: steel, box: {c: [0.22, 0.02, 0.33], half: [0.015, 0.02, 0.05]}}

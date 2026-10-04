@@ -1,0 +1,39 @@
+# The cabin single bed ransacked (1x2): same pine frame as single-bed-vertical, the stained mattress
+# dragged askew off the slats, the red blanket balled up at the foot, the pillow gone. Same footprint
+# and collider.
+name: single-bed-ransacked-vertical
+description: The pine single bed tossed over, the stained mattress dragged askew, the blanket balled up.
+cells: [1, 2]
+foot: [8, 30]
+box: [13, 17]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: cabin-pine, bands: [-0.3, 0.3, 0.95]}
+  slat:    {ramp: cabin-pine, bands: [-0.6, -0.3, 0.1]}
+  ticking: {ramp: sign-trailhead-paper, bands: [-0.3, 0.3, 0.95]}
+  stain:   {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 3}
+  blanket: {ramp: cabin-plaid, bands: [-0.3, 0.3, 0.95], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+  top: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: frame, mat: slat, box: {c: [0, 0.95, 0.1], half: [0.4, 0.92, 0.09]}}
+  - {group: frame, mat: wood, box: {c: [-0.38, 1.85, 0.3], half: [0.04, 0.04, 0.3], radius: 0.02}}
+  - {group: frame, mat: wood, box: {c: [0.38, 1.85, 0.3], half: [0.04, 0.04, 0.3], radius: 0.02}}
+  - {group: frame, mat: wood, box: {c: [0, 1.85, 0.4], half: [0.36, 0.03, 0.16]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.04, 0.15], half: [0.42, 0.04, 0.14], radius: 0.02}}
+  - group: bedding
+    mat: ticking
+    rot: [0, 7, 0]
+    box: {c: [0.03, 1.02, 0.23], half: [0.32, 0.76, 0.05], radius: 0.04}
+    regions:
+      - {where: "((x - 0.08)**2 / 0.03 + (y - 1.2)**2 / 0.04) < 1", mat: stain}
+      - {where: "(abs(x + 0.1 - 0.2 * (y - 0.7)) < 0.025) & (abs(y - 0.7) < 0.25) & (z > 0.25)", mat: stain}
+  - {group: top, mat: blanket, ellipsoid: {c: [-0.08, 0.3, 0.33], r: [0.3, 0.2, 0.1]}, noise: {amp: 0.03, freq: 9}}
+  - {group: top, mat: blanket, ellipsoid: {c: [0.2, 0.2, 0.3], r: [0.16, 0.14, 0.08]}, noise: {amp: 0.03, freq: 9, seed: 3}}

@@ -1,0 +1,16 @@
+# Sheds family (suburbs, woods, farm): backyard tool shed, 2x2, facade (small door art, no door cell).
+# Weathered plank walls under a grey shingle side gable, a plank door in a dark-stained frame.
+name: sheds-wood-plank
+description: Wooden tool shed, 2x2, weathered planks, shingle side gable, plank door (art only).
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 221
+materials: {wall: planks, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.7, overhang: 2}
+parts:
+  - {box: [10, -1, 0, 22, 3, 13], mat: trim_wood, decal: true, tag: door-frame}
+  - {box: [11, -1, 1, 21, 4, 12], mat: door_wood, subtract: true, tag: door}
+features:
+  - {type: window, wall: east, x: center, z: 5, w: 6, h: 5}
+  - {type: moss_patch, x: 4, y: 4, w: 10, d: 6, conditions: [abandoned]}

@@ -1,0 +1,14 @@
+# The cabin table set (2x2): the pine plank table (wood-table-horizontal) with four wood-chairs
+# pulled up round it — one each side, the south one's back to the camera. Free-standing in the room's
+# open floor. One collider round the whole set (`collider: bbox`). Base for table-chairs-overturned.
+name: table-chairs
+description: A rough pine plank table with four plain kitchen chairs pulled up round it.
+cells: [2, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: wood-chair.object.yaml, foot: [16, 20]}
+  - {include: wood-chair.object.yaml, foot: [5, 23], turn: 90}
+  - {include: wood-chair.object.yaml, foot: [27, 23], turn: -90}
+  - {include: wood-table-horizontal.object.yaml, foot: [16, 24]}
+  - {include: wood-chair.object.yaml, foot: [16, 28], turn: 180}

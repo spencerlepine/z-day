@@ -1,0 +1,33 @@
+# The trailer plastic cabinet ransacked (1x1): plastic-cabinet with its drawers yanked out at all
+# lengths, the top one gone, a shirt hanging out of the middle one. Same footprint and collider.
+name: plastic-cabinet-ransacked
+description: The plastic storage cabinet ransacked, drawers yanked out, the top one gone, a shirt hanging out.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plastic: {ramp: trailer-plastic, bands: [-0.7, -0.3, 0.2]}
+  seam:    {ramp: trailer-plastic, bands: [0.8, 1.1, 1.4], priority: 2}
+  hole:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  drawer:  {ramp: trailer-plastic, bands: [0.2, 0.55, 0.9], priority: 2}
+  cloth:   {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  drawers: {k: 0.0, join: 0.0}
+  clothes: {k: 0.03, join: 0.0}
+
+parts:
+  - group: body
+    mat: plastic
+    box: {c: [0, 0.24, 0.3], half: [0.3, 0.16, 0.3], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(x) < 0.26) & (z > 0.42) & (z < 0.56)", mat: hole}
+      - {where: "(y < 0.1) & ((abs(z - 0.21) < 0.012) | (abs(z - 0.39) < 0.012))", mat: seam}
+  - {group: drawers, mat: drawer, box: {c: [0, 0.06, 0.13], half: [0.26, 0.06, 0.07]}}
+  - {group: drawers, mat: drawer, rot: [0, 0, 5], box: {c: [0, 0.02, 0.31], half: [0.26, 0.08, 0.07]}}
+  - {group: clothes, mat: cloth, ellipsoid: {c: [0.1, -0.04, 0.3], r: [0.12, 0.05, 0.08]}, noise: {amp: 0.02, freq: 10}}

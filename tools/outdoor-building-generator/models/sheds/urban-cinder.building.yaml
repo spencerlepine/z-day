@@ -1,0 +1,16 @@
+# Sheds family (suburbs): cinder-block utility shed, 2x2, facade. Flat tar roof behind a low parapet, a
+# painted steel door, a plumbing vent stack.
+name: sheds-urban-cinder
+description: Utility shed, 2x2, cinder block, flat tar roof, steel door (art only), vent pipe.
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 224
+materials: {wall: cinder_block, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+parts:
+  - {box: [10, -1, 0, 21, 1, 14], mat: trim_concrete, decal: true, tag: door-frame}
+  - {box: [11, -1, 1, 20, 2, 13], mat: door_metal, subtract: true, tag: door}
+features:
+  - {type: vent_pipe, x: 22, y: 20, h: 4}
+  - {type: puddle, x: 6, y: 8, w: 9, d: 6, conditions: [abandoned]}

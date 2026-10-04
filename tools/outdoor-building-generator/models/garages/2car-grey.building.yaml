@@ -1,0 +1,19 @@
+# Garages family (suburbs): detached two-car garage, 5x3, side gable, two roll-up doors down (facade:
+# no door cell). Colours match the homes family (models/homes/); 2car-*.building.yaml share the shape.
+name: garages-2car-grey
+description: Detached 2-car garage, 5x3, grey clapboard, shingle side gable, two roll-up doors closed.
+footprint: [5, 3]
+heights: [1]
+entry: facade
+seed: 197
+materials: {wall: siding_grey, roof: roof_shingle, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.55, overhang: 2}
+parts:
+  - {box: [8, -1, 1, 36, 4, 12], mat: door_rollup, subtract: true, tag: garage-door-west}
+  - {box: [44, -1, 1, 72, 4, 12], mat: door_rollup, subtract: true, tag: garage-door-east}
+features:
+  - {type: window, wall: east, x: center, z: 4}
+  - {type: window, wall: west, x: center, z: 4}
+  - {type: vent_pipe, x: 56, y: 30, h: 4}
+  - {type: moss_patch, x: 10, y: 5, w: 14, d: 8, conditions: [abandoned]}
+  - {type: moss_patch, x: 50, y: 34, w: 12, d: 7, conditions: [abandoned-1]}

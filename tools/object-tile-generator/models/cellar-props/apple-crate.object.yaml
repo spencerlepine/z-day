@@ -1,0 +1,31 @@
+# An apple crate (1x1): the slatted farm crate of `potato-crate` heaped with dull red winter-store
+# apples, set on the root-cellar floor. Collides on its footprint.
+name: apple-crate
+description: An open slatted wooden crate heaped with dull red stored apples.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  crate:  {ramp: farm-fence-stake, bands: [-0.3, 0.3, 0.92]}
+  gap:    {ramp: campfire-char, bands: [0.5, 0.95, 0.97], priority: 2}
+  apple:  {ramp: cellar-apple, bands: [-0.3, 0.25, 0.75]}
+
+groups:
+  crate: {k: 0.0}
+  heap: {k: 0.02, join: 0.0}
+
+parts:
+  - group: crate
+    mat: crate
+    box: {c: [0, 0.3, 0.13], half: [0.36, 0.2, 0.13], radius: 0.01}
+    regions:
+      - {where: "(y < 0.12) & (abs(z - 0.13) < 0.025)", mat: gap}
+  - {group: crate, mat: crate, op: subtract, box: {c: [0, 0.3, 0.2], half: [0.32, 0.16, 0.1]}}
+  - scatter: {count: 15, within: {c: [0, 0.3, 0.27], r: [0.29, 0.15, 0.09]}, shell: 0.5,
+              size: [0.075, 0.085], squash: [1, 1, 0.95], zmin: -0.6, seed: 5}
+    group: heap
+    mat: apple

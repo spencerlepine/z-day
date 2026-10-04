@@ -1,0 +1,32 @@
+# The cabin pantry shelf looted (1x1): pantry-shelf stripped, one dented tin left on its side, the
+# sack slit and slumped flat. Same footprint and collider.
+name: pantry-shelf-looted
+description: The pine pantry shelf picked bare, one dented tin on its side and a slit, empty sack.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 4]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.35}}
+
+materials:
+  wood:   {ramp: cabin-pine, bands: [-0.3, 0.3, 0.95]}
+  back:   {ramp: cabin-pine, bands: [0.9, 1.2, 1.5]}
+  tin:    {ramp: cabin-tin, bands: [-0.3, 0.3, 0.95], priority: 2}
+  sack:   {ramp: cabin-burlap, bands: [-0.3, 0.3, 0.95], priority: 2}
+  stain:  {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: back, box: {c: [0, 0.44, 0.37], half: [0.4, 0.02, 0.36]}}
+  - {group: frame, mat: wood, box: {c: [-0.39, 0.3, 0.37], half: [0.03, 0.15, 0.37]}}
+  - {group: frame, mat: wood, box: {c: [0.39, 0.3, 0.37], half: [0.03, 0.15, 0.37]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.3, 0.03], half: [0.37, 0.14, 0.02]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.3, 0.28], half: [0.37, 0.14, 0.015]}, regions: [{where: "((x - 0.1)**2 / 0.02 + (y - 0.3)**2 / 0.006) < 1", mat: stain}]}
+  - {group: frame, mat: wood, box: {c: [0, 0.3, 0.52], half: [0.37, 0.14, 0.015]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.3, 0.73], half: [0.4, 0.15, 0.015]}}
+  - {group: goods, mat: sack, ellipsoid: {c: [0.05, 0.3, 0.07], r: [0.26, 0.12, 0.04]}, noise: {amp: 0.015, freq: 10}}
+  - {group: goods, mat: tin, rot: [90, 0, 25], cone: {a: [-0.2, 0.22, 0.6], b: [-0.2, 0.34, 0.6], r1: 0.06, r2: 0.06}}

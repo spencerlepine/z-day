@@ -1,0 +1,33 @@
+# The trailer fold-down table collapsed (2x1): fold-down-table-horizontal with its hinge torn, the
+# leaf dropped and hanging askew against the wall, the drop leg fallen across the floor and the mug
+# smashed by it. Same footprint and collider.
+name: fold-down-table-collapsed-horizontal
+description: The laminate fold-down table torn off its hinge, hanging against the wall, its leg on the floor.
+cells: [2, 1]
+foot: [16, 15]
+box: [24, 5]
+shadow: {rx: 12, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: trailer-laminate, bands: [-0.3, 0.15, 0.6]}
+  under:  {ramp: trailer-laminate, bands: [-0.6, -0.3, 0.1]}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  mug:    {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  leaf: {k: 0.0, join: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: steel, box: {c: [0, 0.44, 0.42], half: [0.74, 0.03, 0.05]}}
+  # the leaf, dropped off the rail, its east end still caught on it
+  - group: leaf
+    mat: under
+    rot: [0, 0, -14]
+    box: {c: [-0.04, 0.36, 0.24], half: [0.72, 0.025, 0.2], radius: 0.01}
+  - {group: things, mat: steel, rot: [0, 0, 70], cone: {a: [-0.5, 0.1, 0.03], b: [0.3, 0.2, 0.03], r1: 0.03, r2: 0.03}}
+  - {group: things, mat: mug, ellipsoid: {c: [0.48, 0.14, 0.03], r: [0.06, 0.04, 0.03]}}
+  - {group: things, mat: mug, ellipsoid: {c: [0.6, 0.08, 0.02], r: [0.04, 0.03, 0.02]}}

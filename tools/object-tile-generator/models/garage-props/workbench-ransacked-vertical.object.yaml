@@ -1,0 +1,16 @@
+# The picked-over workbench (1x2) along a side wall, for the ransacked skin: workbench-ransacked-
+# horizontal turned a quarter. Collides on its footprint.
+name: workbench-ransacked-vertical
+description: A plywood workbench along the side wall, a buckled leg, stripped of its tools, an oil jug split below.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 26]
+instances:
+  - include: workbench-ransacked-horizontal.object.yaml
+    foot: [8, 30]
+    box: [10, 26]
+    shadow: {rx: 5, ry: 2, dy: -1}
+    turn: 90
+    pivot: [-0.285, 0.565]
+    scale: 0.9
+    seed: 1

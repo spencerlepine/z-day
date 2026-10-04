@@ -1,0 +1,19 @@
+# Ranger family (woods, Pinewood Trail): a hunting cabin. Brown-painted vertical board siding, white trim,
+# cedar shake side gable, brick chimney, TV antenna, one solar panel, stovepipe.
+name: ranger-hunting-cabin
+description: Hunting cabin, 4x3, brown board siding, white trim, shake gable, brick chimney, antenna, solar panel, vent pipe.
+footprint: [4, 3]
+heights: [2]
+entry: enter
+seed: 232
+materials: {wall: fs_brown, roof: roof_shake, trim: trim_white, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.6, overhang: 2}
+door: {x: 30, w: 9, h: 13}
+windows: {spacing: 22, state: {intact: 2, shuttered: 1}}
+features:
+  - {type: chimney, x: 6, y: 22, w: 6, d: 5, h: 10}
+  - {type: solar_panel, x: 38, y: 5, count: 1}
+  - {type: antenna, x: 22, y: 30, h: 12}
+  - {type: vent_pipe, x: 50, y: 14}
+  - {type: moss_patch, x: 40, y: 30, w: 14, d: 8, conditions: [abandoned]}
+  - {type: roof_moss, conditions: [abandoned-1]}

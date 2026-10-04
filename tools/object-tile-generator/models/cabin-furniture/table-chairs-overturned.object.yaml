@@ -1,0 +1,13 @@
+# The cabin table set overturned (2x2), for the ransacked skin: table-chairs' plank table flipped
+# legs-up on the floor (`tilt` roll 180, lifted back onto the ground, as the house's overturned coffee
+# table), one chair upended beside it, another shoved askew, the rest gone. Same cells and a `bbox`
+# collider round what is left.
+name: table-chairs-overturned
+description: The pine table flipped legs-up, one chair upended beside it and another shoved askew.
+cells: [2, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: wood-chair.object.yaml, foot: [6, 20], turn: 35}
+  - {include: wood-table-horizontal.object.yaml, foot: [16, 22], seed: 2, turn: 6, tilt: [0, 180], sink: -0.645}
+  - {include: wood-chair.object.yaml, foot: [25, 27], turn: -20, tilt: [0, 180], sink: -0.415}

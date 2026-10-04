@@ -1,0 +1,114 @@
+# Greenhouses family (farm): glass panes on a white-painted frame, shallow glass gable (ridge x), concrete
+# footing, benches of plants seen through the glass, a steel door. Palette-only: `glass_pane` walls and roof,
+# `frame_white` bars. Glazing bars are 1 px decal slabs: x-slabs are the wall mullions and the rafters down
+# both slopes, y-slabs at the ends the gable-end mullions. Broken panes per condition: `stain` decals in
+# `glass_cracked` (cracked), small `roof_hole`s (pane gone), `window` broken / empty in the wall panes.
+# Generated part lists: keep the blocks together when editing.
+name: greenhouses-greenhouse-glass
+description: Glass greenhouse, 4x3, white frame, shallow glass gable roof, concrete footing, steel door.
+footprint: [4, 3]
+heights: [1]
+entry: enter
+seed: 211
+materials: {wall: glass_pane, roof: glass_pane, trim: frame_white, door: door_metal}
+roof: {type: gable, ridge: x, pitch: 0.35, overhang: 1, fascia: 1, storey_band: 0}
+door: {x: 19, w: 10, h: 13}
+parts:
+  # benches of plants inside, seen through the glass (before the bars: later decals win)
+  - {box: [-1, -1, 3, 65, 1.5, 8], mat: glass_beds, decal: true, tag: beds}
+  - {box: [-1, 46.5, 3, 65, 49, 8], mat: glass_beds, decal: true, tag: beds}
+  - {box: [-1, -1, 3, 0.5, 49, 8], mat: glass_beds, decal: true, tag: beds}
+  - {box: [63.5, -1, 3, 65, 49, 8], mat: glass_beds, decal: true, tag: beds}
+  - {box: [4, 5, 14, 60, 17, 40], mat: glass_beds, decal: true, tag: beds-roof}
+  - {box: [4, 31, 14, 60, 43, 40], mat: glass_beds, decal: true, tag: beds-roof}
+  # glazing bars
+  - {box: [8, -1, -1, 9, 49, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [16, -1, -1, 17, 49, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [32, -1, -1, 33, 49, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [40, -1, -1, 41, 49, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [48, -1, -1, 49, 49, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [56, -1, -1, 57, 49, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [24, -1, 13, 25, 49, 40], mat: frame_white, decal: true, tag: glazing-bar}    # over the door
+  - {box: [24, 1.5, -1, 25, 49, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [-1, 8, -1, 1, 9, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [63, 8, -1, 65, 9, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [-1, 16, -1, 1, 17, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [63, 16, -1, 65, 17, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [-1, 24, -1, 1, 25, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [63, 24, -1, 65, 25, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [-1, 32, -1, 1, 33, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [63, 32, -1, 65, 33, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [-1, 40, -1, 1, 41, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  - {box: [63, 40, -1, 65, 41, 40], mat: frame_white, decal: true, tag: glazing-bar}
+  # ridge cap, concrete footing round the walls
+  - {box: [-1, 23.5, 20, 65, 24.5, 40], mat: frame_white, decal: true, tag: ridge-cap}
+  - {box: [-1, -1, -1, 65, 1.5, 3], mat: trim_concrete, decal: true, tag: footing}
+  - {box: [-1, 46.5, -1, 65, 49, 3], mat: trim_concrete, decal: true, tag: footing}
+  - {box: [-1, -1, -1, 0.5, 49, 3], mat: trim_concrete, decal: true, tag: footing}
+  - {box: [63.5, -1, -1, 65, 49, 3], mat: trim_concrete, decal: true, tag: footing}
+features:
+  - {type: vent_pipe, x: 50, y: 30, h: 3, conditions: [intact]}
+  # abandoned-1: 2 cracked + 1 missing roof panes, 2 broken + 0 empty wall panes
+  - {type: stain, mat: glass_cracked, x: 33, y: 37, w: 7, d: 9, conditions: [abandoned-1]}
+  - {type: stain, mat: glass_cracked, x: 33, y: 2, w: 7, d: 10, conditions: [abandoned-1]}
+  - {type: roof_hole, x: 2, y: 27, w: 5, d: 7, beams: 0, debris: 0, seed: 97, conditions: [abandoned-1]}
+  - {type: window, wall: east, x: 9, z: 4, w: 6, h: 9, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 50, z: 4, w: 6, h: 9, state: broken, conditions: [abandoned-1]}
+  # abandoned-2: 5 cracked + 2 missing roof panes, 4 broken + 2 empty wall panes
+  - {type: stain, mat: glass_cracked, x: 9, y: 37, w: 7, d: 9, conditions: [abandoned-2]}
+  - {type: stain, mat: glass_cracked, x: 25, y: 13, w: 7, d: 9, conditions: [abandoned-2]}
+  - {type: stain, mat: glass_cracked, x: 57, y: 26, w: 7, d: 9, conditions: [abandoned-2]}
+  - {type: stain, mat: glass_cracked, x: 41, y: 2, w: 7, d: 10, conditions: [abandoned-2]}
+  - {type: stain, mat: glass_cracked, x: 1, y: 13, w: 7, d: 9, conditions: [abandoned-2]}
+  - {type: roof_hole, x: 2, y: 38, w: 5, d: 7, beams: 0, debris: 0, seed: 440, conditions: [abandoned-2]}
+  - {type: roof_hole, x: 50, y: 27, w: 5, d: 7, beams: 0, debris: 0, seed: 449, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 1, z: 4, w: 6, h: 9, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 33, z: 4, w: 6, h: 9, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 25, z: 4, w: 6, h: 9, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: west, x: 24, z: 4, w: 6, h: 9, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 42, z: 4, w: 6, h: 9, state: empty, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 17, z: 4, w: 6, h: 9, state: empty, conditions: [abandoned-2]}
+  # damaged: 10 cracked + 8 missing roof panes, 7 broken + 6 empty wall panes
+  - {type: stain, mat: glass_cracked, x: 1, y: 26, w: 7, d: 9, conditions: [damaged]}
+  - {type: stain, mat: glass_cracked, x: 49, y: 2, w: 7, d: 10, conditions: [damaged]}
+  - {type: stain, mat: glass_cracked, x: 33, y: 37, w: 7, d: 9, conditions: [damaged]}
+  - {type: stain, mat: glass_cracked, x: 9, y: 37, w: 7, d: 9, conditions: [damaged]}
+  - {type: stain, mat: glass_cracked, x: 33, y: 26, w: 7, d: 9, conditions: [damaged]}
+  - {type: stain, mat: glass_cracked, x: 9, y: 13, w: 7, d: 9, conditions: [damaged]}
+  - {type: stain, mat: glass_cracked, x: 25, y: 26, w: 7, d: 9, conditions: [damaged]}
+  - {type: stain, mat: glass_cracked, x: 49, y: 13, w: 7, d: 9, conditions: [damaged]}
+  - {type: stain, mat: glass_cracked, x: 17, y: 2, w: 7, d: 10, conditions: [damaged]}
+  - {type: stain, mat: glass_cracked, x: 1, y: 13, w: 7, d: 9, conditions: [damaged]}
+  - {type: roof_hole, x: 2, y: 38, w: 5, d: 7, beams: 0, debris: 0, seed: 369, conditions: [damaged]}
+  - {type: roof_hole, x: 34, y: 3, w: 5, d: 8, beams: 0, debris: 0, seed: 25, conditions: [damaged]}
+  - {type: roof_hole, x: 42, y: 3, w: 5, d: 8, beams: 0, debris: 0, seed: 438, conditions: [damaged]}
+  - {type: roof_hole, x: 10, y: 27, w: 5, d: 7, beams: 0, debris: 0, seed: 273, conditions: [damaged]}
+  - {type: roof_hole, x: 58, y: 14, w: 5, d: 7, beams: 0, debris: 0, seed: 623, conditions: [damaged]}
+  - {type: roof_hole, x: 50, y: 38, w: 5, d: 7, beams: 0, debris: 0, seed: 817, conditions: [damaged]}
+  - {type: roof_hole, x: 18, y: 14, w: 5, d: 7, beams: 0, debris: 0, seed: 649, conditions: [damaged]}
+  - {type: roof_hole, x: 26, y: 14, w: 5, d: 7, beams: 0, debris: 0, seed: 801, conditions: [damaged]}
+  - {type: window, wall: north, x: 25, z: 4, w: 6, h: 9, state: broken, conditions: [damaged]}
+  - {type: window, wall: south, x: 34, z: 4, w: 6, h: 9, state: broken, conditions: [damaged]}
+  - {type: window, wall: north, x: 17, z: 4, w: 6, h: 9, state: broken, conditions: [damaged]}
+  - {type: window, wall: south, x: 42, z: 4, w: 6, h: 9, state: broken, conditions: [damaged]}
+  - {type: window, wall: south, x: 10, z: 4, w: 6, h: 9, state: broken, conditions: [damaged]}
+  - {type: window, wall: west, x: 16, z: 4, w: 6, h: 9, state: broken, conditions: [damaged]}
+  - {type: window, wall: east, x: 17, z: 4, w: 6, h: 9, state: broken, conditions: [damaged]}
+  - {type: window, wall: west, x: 24, z: 4, w: 6, h: 9, state: empty, conditions: [damaged]}
+  - {type: window, wall: east, x: 25, z: 4, w: 6, h: 9, state: empty, conditions: [damaged]}
+  - {type: window, wall: south, x: 50, z: 4, w: 6, h: 9, state: empty, conditions: [damaged]}
+  - {type: window, wall: east, x: 9, z: 4, w: 6, h: 9, state: empty, conditions: [damaged]}
+  - {type: window, wall: north, x: 49, z: 4, w: 6, h: 9, state: empty, conditions: [damaged]}
+  - {type: window, wall: west, x: 40, z: 4, w: 6, h: 9, state: empty, conditions: [damaged]}
+  # collapsed: 5 cracked + 0 missing roof panes, 3 broken + 3 empty wall panes
+  - {type: stain, mat: glass_cracked, x: 17, y: 13, w: 7, d: 9, conditions: [collapsed]}
+  - {type: stain, mat: glass_cracked, x: 33, y: 26, w: 7, d: 9, conditions: [collapsed]}
+  - {type: stain, mat: glass_cracked, x: 25, y: 13, w: 7, d: 9, conditions: [collapsed]}
+  - {type: stain, mat: glass_cracked, x: 1, y: 26, w: 7, d: 9, conditions: [collapsed]}
+  - {type: stain, mat: glass_cracked, x: 49, y: 26, w: 7, d: 9, conditions: [collapsed]}
+  - {type: window, wall: east, x: 33, z: 4, w: 6, h: 9, state: broken, conditions: [collapsed]}
+  - {type: window, wall: east, x: 25, z: 4, w: 6, h: 9, state: broken, conditions: [collapsed]}
+  - {type: window, wall: west, x: 16, z: 4, w: 6, h: 9, state: broken, conditions: [collapsed]}
+  - {type: window, wall: south, x: 50, z: 4, w: 6, h: 9, state: empty, conditions: [collapsed]}
+  - {type: window, wall: north, x: 17, z: 4, w: 6, h: 9, state: empty, conditions: [collapsed]}
+  - {type: window, wall: south, x: 42, z: 4, w: 6, h: 9, state: empty, conditions: [collapsed]}

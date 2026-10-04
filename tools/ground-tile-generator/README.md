@@ -35,10 +35,16 @@ Keep a 1px transparent margin round each overlay: a feature touching the tile's 
 where a plain tile sits beside it.
 
 **Indoor floors** (the shared house set: `wood-plank`, `carpet-beige`, `linoleum`, `bath-tile`, rugs
-`rug-red` / `rug-blue`, decals `floor-stains`; the earthen `packed-dirt` + decals `floor-litter` for cellars/sheds). A terrain in `PATTERNS` gets planks / checker / a tile
+`rug-red` / `rug-blue`, decals `floor-stains`; the earthen `packed-dirt` + decals `floor-litter` for cellars/sheds; the trailer's `linoleum-faux-wood`,
+`carpet-thin` + decals `floor-rust` — rusted-through holes drawn by the `hole` op, visual only; the shared rustic set — `rustic-plank`, braided rug
+`rug-braided`, decals `cabin-floor-decals` with the 3x2 `bear_skin`; the garage / vehicle-bay decals `floor-garage` on `concrete-floor` —
+oil, tire marks, a drain drawn by the `grate` op, the 2x2 `oil_slick`, 1x3 `paint_line` / `paint_line_worn` laid by `lines`). A terrain in `PATTERNS` gets planks / checker / a tile
 grid laid over every pixel of its colour, sampled per tile so it runs on across tile edges, and its
 variants are part-transparent wear (`alpha` ops) so the pattern shows through. `RECTS` terrains (rugs)
-are built with straight edges in the template's 15-tile layout instead of its ragged outdoor ones.
+are built with straight edges in the template's 15-tile layout instead of its ragged outdoor ones
+(optionally ringed `bands`, a `braid` twist and `round`ed outer corners — `rug-braided`).
 `DECALS` sheets are transparent single-cell overlays, `(name, ops)` per cell; the names are written
-to the sheet's tilesets.json entry as `decals` (append-only — maps store the gid). The map generator
+to the sheet's tilesets.json entry as `decals` (append-only — maps store the gid). A SPAN cell
+`(name, {"span": (w, h), "draw": ...})` is one multi-tile picture (`SPAN_ART`) cut into cells named
+`<name>_<col>_<row>`, laid whole by `stamps`. The map generator
 lays them per zone from `CONFIG.floorSets` (`tools/seed-map-generator/lib/floors.mjs`).

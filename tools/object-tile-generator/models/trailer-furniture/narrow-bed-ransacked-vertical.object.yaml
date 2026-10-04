@@ -1,0 +1,34 @@
+# The trailer narrow bed ransacked (1x2): narrow-bed-vertical with the thin mattress dragged askew and
+# water-stained, the afghan balled up at the foot, the pillow gone. Same footprint and collider.
+name: narrow-bed-ransacked-vertical
+description: The narrow twin bed tossed over, the stained mattress dragged askew, the afghan balled up.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 17]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: trailer-laminate, bands: [-0.3, 0.15, 0.6]}
+  slat:    {ramp: trailer-laminate, bands: [-0.6, -0.3, 0.1]}
+  ticking: {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6]}
+  stain:   {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 3}
+  blanket: {ramp: trailer-blanket, bands: [-0.7, -0.3, 0.2], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+  top: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: frame, mat: slat, box: {c: [0, 0.95, 0.1], half: [0.36, 0.92, 0.09]}}
+  - {group: frame, mat: wood, box: {c: [0, 1.85, 0.32], half: [0.38, 0.05, 0.28], radius: 0.03}}
+  - group: bedding
+    mat: ticking
+    rot: [0, 6, 0]
+    box: {c: [0.02, 1.0, 0.22], half: [0.3, 0.78, 0.05], radius: 0.04}
+    regions:
+      - {where: "((x - 0.05)**2 / 0.012 + (y - 1.15)**2 / 0.02) < 1", mat: stain}
+      - {where: "((x + 0.08)**2 / 0.006 + (y - 0.6)**2 / 0.008) < 1", mat: stain}
+  - {group: top, mat: blanket, ellipsoid: {c: [-0.05, 0.28, 0.32], r: [0.3, 0.2, 0.1]}, noise: {amp: 0.03, freq: 9}}

@@ -13,7 +13,7 @@ seed: 159
 materials: {wall: concrete, roof: roof_tar, trim: trim_concrete, door: door_metal}
 roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
 features:
-  - {type: ruin_edge, at: south, depth: 0.9, rebar: 10, rubble: 16, floor_holes: false, seed: 21}
-  - {type: ruin_edge, at: ne, depth: 0.3, rebar: 4, rubble: 4, floor_holes: false, seed: 22}
-  - {type: ruin_edge, at: east, depth: 0.1, rebar: 3, rubble: 3, floor_holes: false, seed: 23}
+  - {type: ruin_edge, at: south, depth: 0.9, levels: 1, rebar: 10, rubble: 16, floor_holes: false, seed: 21}
+  - {type: ruin_edge, at: ne, depth: 0.3, levels: 1, rebar: 4, rubble: 4, floor_holes: false, seed: 22}
+  - {type: ruin_edge, at: east, depth: 0.1, levels: 1, rebar: 3, rubble: 3, floor_holes: false, seed: 23}
   - {type: moss_patch, x: 20, y: 14, w: 14, d: 10, conditions: [abandoned]}

@@ -1,0 +1,41 @@
+# A herb drying rack (2x2): two rough posts on plank feet carrying a pole at head height, bundles of
+# dried sage, thyme and straw-coloured chamomile hung from it upside down on twine. Stands against
+# the cellar wall. Collides on its footprint (bottom row).
+name: herb-drying-rack-horizontal
+description: A rough timber rack hung with upside-down bundles of dried herbs on twine.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 6]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  pole:  {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6]}
+  herb:  {ramp: cellar-herb, bands: [-0.3, 0.2, 0.7]}
+  straw: {ramp: tall_grass_dry, bands: [-0.3, 0.2, 0.7]}
+  twine: {ramp: sign-trailhead-paper, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  rack: {k: 0.0}
+  bundles: {k: 0.03, join: 0.0}
+
+parts:
+  # feet, posts and the pole across them
+  - {group: rack, mat: post, box: {c: [-0.82, 0.3, 0.03], half: [0.05, 0.2, 0.03]}}
+  - {group: rack, mat: post, box: {c: [0.82, 0.3, 0.03], half: [0.05, 0.2, 0.03]}}
+  - {group: rack, mat: post, box: {c: [-0.82, 0.3, 0.62], half: [0.045, 0.045, 0.62]}}
+  - {group: rack, mat: post, box: {c: [0.82, 0.3, 0.62], half: [0.045, 0.045, 0.62]}}
+  - {group: rack, mat: pole, cone: {a: [-0.86, 0.3, 1.2], b: [0.86, 0.3, 1.2], r1: 0.04, r2: 0.04}}
+  # bundles: twine at the pole, stems bound, leaves spreading below
+  - {group: bundles, mat: twine, cone: {a: [-0.56, 0.3, 1.2], b: [-0.56, 0.3, 1.08], r1: 0.035, r2: 0.035}}
+  - {group: bundles, mat: herb, cone: {a: [-0.56, 0.3, 1.08], b: [-0.56, 0.3, 0.64], r1: 0.045, r2: 0.14}, noise: {amp: 0.025, freq: 14, seed: 1}}
+  - {group: bundles, mat: twine, cone: {a: [-0.28, 0.3, 1.2], b: [-0.28, 0.3, 1.1], r1: 0.035, r2: 0.035}}
+  - {group: bundles, mat: straw, cone: {a: [-0.28, 0.3, 1.1], b: [-0.28, 0.3, 0.7], r1: 0.04, r2: 0.13}, noise: {amp: 0.025, freq: 14, seed: 2}}
+  - {group: bundles, mat: twine, cone: {a: [0, 0.3, 1.2], b: [0, 0.3, 1.08], r1: 0.035, r2: 0.035}}
+  - {group: bundles, mat: herb, cone: {a: [0, 0.3, 1.08], b: [0, 0.3, 0.6], r1: 0.045, r2: 0.15}, noise: {amp: 0.025, freq: 14, seed: 3}}
+  - {group: bundles, mat: twine, cone: {a: [0.28, 0.3, 1.2], b: [0.28, 0.3, 1.1], r1: 0.035, r2: 0.035}}
+  - {group: bundles, mat: herb, cone: {a: [0.28, 0.3, 1.1], b: [0.28, 0.3, 0.68], r1: 0.04, r2: 0.13}, noise: {amp: 0.025, freq: 14, seed: 4}}
+  - {group: bundles, mat: twine, cone: {a: [0.56, 0.3, 1.2], b: [0.56, 0.3, 1.08], r1: 0.035, r2: 0.035}}
+  - {group: bundles, mat: straw, cone: {a: [0.56, 0.3, 1.08], b: [0.56, 0.3, 0.64], r1: 0.045, r2: 0.14}, noise: {amp: 0.025, freq: 14, seed: 5}}

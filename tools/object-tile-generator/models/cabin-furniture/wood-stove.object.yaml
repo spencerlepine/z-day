@@ -1,0 +1,41 @@
+# The cabin wood stove (1x1): a squat sooty cast-iron box stove on four stubby legs, a latched firebox
+# door with a dull ember glow through its draught slots, a flat cooking top and a stovepipe rising
+# to the wall behind. Free-standing against a wall. Collides on its footprint.
+name: wood-stove
+description: A squat cast-iron wood stove on stubby legs, embers glowing dull in its draught slots, a stovepipe up the wall.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron:   {ramp: cabin-iron, bands: [-0.3, 0.3, 0.95]}
+  door:   {ramp: cabin-iron, bands: [-0.6, -0.1, 0.4], priority: 2}
+  ember:  {ramp: campfire-ember, bands: [-0.3, 0.2, 0.7], priority: 3}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  pipe:   {ramp: cabin-iron, bands: [-0.6, -0.1, 0.4]}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  flue: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: iron, cone: {a: [-0.24, 0.1, 0], b: [-0.24, 0.1, 0.08], r1: 0.04, r2: 0.035}}
+  - {group: body, mat: iron, cone: {a: [0.24, 0.1, 0], b: [0.24, 0.1, 0.08], r1: 0.04, r2: 0.035}}
+  - {group: body, mat: iron, cone: {a: [-0.24, 0.42, 0], b: [-0.24, 0.42, 0.08], r1: 0.04, r2: 0.035}}
+  - {group: body, mat: iron, cone: {a: [0.24, 0.42, 0], b: [0.24, 0.42, 0.08], r1: 0.04, r2: 0.035}}
+  - group: body
+    mat: iron
+    box: {c: [0, 0.26, 0.24], half: [0.3, 0.2, 0.16], radius: 0.02}
+  - {group: body, mat: iron, box: {c: [0, 0.26, 0.41], half: [0.33, 0.22, 0.02], radius: 0.01}}
+  - group: bits
+    mat: door
+    box: {c: [0, 0.05, 0.24], half: [0.19, 0.02, 0.11], radius: 0.01}
+    regions:
+      - {where: "(z < 0.2) & (z > 0.16) & ((abs(x + 0.09) < 0.025) | (abs(x) < 0.025) | (abs(x - 0.09) < 0.025))", mat: ember}
+  - {group: bits, mat: steel, box: {c: [0.15, 0.03, 0.29], half: [0.035, 0.02, 0.012]}}
+  - {group: flue, mat: pipe, cone: {a: [0.08, 0.36, 0.42], b: [0.08, 0.36, 0.73], r1: 0.075, r2: 0.075}}
+  - {group: flue, mat: iron, cone: {a: [0.08, 0.36, 0.58], b: [0.08, 0.36, 0.6], r1: 0.09, r2: 0.09}}

@@ -1,0 +1,16 @@
+# Garages family (suburbs): detached one-car garage, 3x3, side gable, roll-up door down (facade: no
+# door cell). Colours match the homes family (models/homes/); 1car-*, 2car-*.building.yaml share the shape.
+name: garages-1car-green
+description: Detached 1-car garage, 3x3, green clapboard, shake side gable, roll-up door closed.
+footprint: [3, 3]
+heights: [1]
+entry: facade
+seed: 193
+materials: {wall: siding_green, roof: roof_shake, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.55, overhang: 2}
+parts:
+  - {box: [10, -1, 1, 38, 4, 12], mat: door_rollup, subtract: true, tag: garage-door}
+features:
+  - {type: window, wall: east, x: center, z: 4}
+  - {type: vent_pipe, x: 32, y: 30, h: 4}
+  - {type: moss_patch, x: 6, y: 6, w: 12, d: 8, conditions: [abandoned]}

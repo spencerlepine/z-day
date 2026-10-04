@@ -401,6 +401,57 @@
       ]
     },
     {
+      "name": "vinyl-checker",
+      "image": "/sprites/tiles/ground/16x16-vinyl-checker.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1521
+    },
+    {
+      "name": "vinyl-plain",
+      "image": "/sprites/tiles/ground/16x16-vinyl-plain.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1541
+    },
+    {
+      "name": "storefront-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-storefront-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 5,
+      "firstgid": 1561,
+      "decals": [
+        "doormat_0_0",
+        "doormat_1_0",
+        "doormat_2_0",
+        "doormat_worn_0_0",
+        "doormat_worn_1_0",
+        "doormat_worn_2_0",
+        "doormat_red_0_0",
+        "doormat_red_1_0",
+        "doormat_red_2_0",
+        "scuff_marks",
+        "receipts",
+        "flyers",
+        "pills",
+        "vhs_ribbon",
+        "bottle_glass",
+        "liquor_spill",
+        "cardboard",
+        "grime",
+        "water_stain",
+        "boot_prints",
+        "grit",
+        "wrappers"
+      ]
+    },
+    {
       "name": "packed-dirt",
       "image": "/sprites/tiles/ground/16x16-packed-dirt.png",
       "tileWidth": 16,
@@ -424,6 +475,45 @@
         "batteries",
         "wrappers",
         "grit"
+      ]
+    },
+    {
+      "name": "linoleum-faux-wood",
+      "image": "/sprites/tiles/ground/16x16-linoleum-faux-wood.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1601
+    },
+    {
+      "name": "carpet-thin",
+      "image": "/sprites/tiles/ground/16x16-carpet-thin.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1621
+    },
+    {
+      "name": "floor-rust",
+      "image": "/sprites/tiles/ground/16x16-floor-rust.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 2,
+      "firstgid": 1641,
+      "decals": [
+        "rust_hole_large",
+        "rust_hole",
+        "rust_patch",
+        "rust_flakes",
+        "soft_spot",
+        "water_stain",
+        "water_stain_large",
+        "grime",
+        "crumbs",
+        "plaster"
       ]
     },
     {
@@ -673,6 +763,78 @@
         "TRACK_WIDE_SW_D",
         null,
         null
+      ]
+    },
+    {
+      "name": "rustic-plank",
+      "image": "/sprites/tiles/ground/16x16-rustic-plank.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1801
+    },
+    {
+      "name": "rug-braided",
+      "image": "/sprites/tiles/ground/16x16-rug-braided.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1821
+    },
+    {
+      "name": "cabin-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-cabin-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 4,
+      "firstgid": 1841,
+      "decals": [
+        "bear_skin_0_0",
+        "bear_skin_1_0",
+        "bear_skin_2_0",
+        "bear_skin_0_1",
+        "bear_skin_1_1",
+        "bear_skin_2_1",
+        "hearth_ash",
+        "wood_chips",
+        "mud_prints",
+        "pine_needles",
+        "candle_wax",
+        "shell_casings"
+      ]
+    },
+    {
+      "name": "floor-garage",
+      "image": "/sprites/tiles/ground/16x16-floor-garage.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1901,
+      "decals": [
+        "oil_drip",
+        "oil_stain",
+        "oil_stain_large",
+        "tire_marks",
+        "drain_grate",
+        "kitty_litter",
+        "bolts",
+        "sawdust",
+        "grime",
+        "paint_drips",
+        "paint_line_0_0",
+        "paint_line_0_1",
+        "paint_line_0_2",
+        "paint_line_worn_0_0",
+        "paint_line_worn_0_1",
+        "paint_line_worn_0_2",
+        "oil_slick_0_0",
+        "oil_slick_1_0",
+        "oil_slick_0_1",
+        "oil_slick_1_1"
       ]
     }
   ]

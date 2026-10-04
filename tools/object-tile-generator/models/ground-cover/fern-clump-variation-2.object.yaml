@@ -1,0 +1,10 @@
+# Fern clump, variant 2: variation-1 mirrored, a little wider and lower, so neighbours differ.
+# Walk-through, no collider.
+name: fern-clump-variation-2
+description: A low clump of arching dark fern fronds. Non-blocking forest floor filler.
+cells: [1, 1]
+instances:
+  - include: fern-clump-variation-1.object.yaml
+    foot: [8, 14]
+    mirror: true
+    stretch: [1.04, 1.0, 0.9]

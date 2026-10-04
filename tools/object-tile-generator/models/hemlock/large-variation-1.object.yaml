@@ -1,0 +1,313 @@
+# Hemlock: soft drooping tiers (each its own hard-joined group so its rim draws a line over the
+# one below), ragged rim tufts, a broad base and a nodding leader. Generated parts, flattened.
+name: hemlock-tree-large-variation-1
+description: 'A mature hemlock: thick flared trunk, nine drooping tiers with broad sagging lower boughs, the leader
+  nodding east.'
+shadow: {rx: 12, ry: 4}
+seed: 21
+render: {depth_jump: 0.18, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}
+cells: [2, 4]
+foot: [16, 61]
+box: [8, 5]
+materials: {bark: {ramp: conifer_bark}, leaf: {ramp: hemlock_leaf, bands: [-0.2, 0.15, 0.5, 0.82]}}
+groups:
+  trunk: {k: 0.03}
+  t0: {k: 0.04, join: 0.0}
+  t1: {k: 0.04, join: 0.0}
+  t2: {k: 0.04, join: 0.0}
+  t3: {k: 0.04, join: 0.0}
+  t4: {k: 0.04, join: 0.0}
+  t5: {k: 0.04, join: 0.0}
+  t6: {k: 0.04, join: 0.0}
+  leader: {k: 0.03, join: 0.0}
+parts:
+- {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0, 0, 3.0], r1: 0.15, r2: 0.07}}
+- {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.24, 0.2, 0.08]}}
+- name: tier0
+  group: t0
+  mat: leaf
+  ellipsoid: {c: [-0.016, 0.0, 1.4], r: [0.745, 0.685, 0.22]}
+  noise: {amp: 0.035, freq: 9, seed: 1}
+- name: tier0bough0
+  group: t0
+  mat: leaf
+  cone: {a: &id001 [0.248, 0.371, 1.4], b: [0.416, 0.605, 1.092], r1: 0.154, r2: 0.11}
+  squash: {scale: [1, 1, 0.8], center: *id001}
+  noise: {amp: 0.035, freq: 10, seed: 60}
+- name: tier0bough1
+  group: t0
+  mat: leaf
+  cone: {a: &id002 [-0.12, 0.433, 1.4], b: [-0.18, 0.68, 1.092], r1: 0.154, r2: 0.11}
+  squash: {scale: [1, 1, 0.8], center: *id002}
+  noise: {amp: 0.035, freq: 10, seed: 61}
+- name: tier0bough2
+  group: t0
+  mat: leaf
+  cone: {a: &id003 [-0.486, 0.099, 1.4], b: [-0.771, 0.158, 1.092], r1: 0.154, r2: 0.11}
+  squash: {scale: [1, 1, 0.8], center: *id003}
+  noise: {amp: 0.035, freq: 10, seed: 62}
+- name: tier0bough3
+  group: t0
+  mat: leaf
+  cone: {a: &id004 [-0.29, -0.364, 1.4], b: [-0.421, -0.538, 1.092], r1: 0.154, r2: 0.11}
+  squash: {scale: [1, 1, 0.8], center: *id004}
+  noise: {amp: 0.035, freq: 10, seed: 63}
+- name: tier0bough4
+  group: t0
+  mat: leaf
+  cone: {a: &id005 [0.043, -0.44, 1.4], b: [0.082, -0.726, 1.092], r1: 0.154, r2: 0.11}
+  squash: {scale: [1, 1, 0.8], center: *id005}
+  noise: {amp: 0.035, freq: 10, seed: 64}
+- name: tier0bough5
+  group: t0
+  mat: leaf
+  cone: {a: &id006 [0.453, -0.102, 1.4], b: [0.75, -0.166, 1.092], r1: 0.154, r2: 0.11}
+  squash: {scale: [1, 1, 0.8], center: *id006}
+  noise: {amp: 0.035, freq: 10, seed: 65}
+- name: tier0rim
+  group: t0
+  mat: leaf
+  scatter: {count: 10, within: {c: [-0.016, 0.0, 1.257], r: [0.815, 0.753, 0.11]}, shell: 0.9, size: &id013 [0.06,
+      0.09], squash: [1, 1, 0.75], seed: 11}
+- name: tier1
+  group: t1
+  mat: leaf
+  ellipsoid: {c: [-0.011, 0.0, 1.767], r: [0.671, 0.618, 0.202]}
+  noise: {amp: 0.035, freq: 9, seed: 2}
+- name: tier1bough0
+  group: t1
+  mat: leaf
+  cone: {a: &id007 [0.424, -0.004, 1.767], b: [0.693, -0.006, 1.488], r1: 0.141, r2: 0.101}
+  squash: {scale: [1, 1, 0.8], center: *id007}
+  noise: {amp: 0.035, freq: 10, seed: 67}
+- name: tier1bough1
+  group: t1
+  mat: leaf
+  cone: {a: &id008 [0.243, 0.324, 1.767], b: [0.414, 0.542, 1.488], r1: 0.141, r2: 0.101}
+  squash: {scale: [1, 1, 0.8], center: *id008}
+  noise: {amp: 0.035, freq: 10, seed: 68}
+- name: tier1bough2
+  group: t1
+  mat: leaf
+  cone: {a: &id009 [-0.292, 0.304, 1.767], b: [-0.421, 0.443, 1.488], r1: 0.141, r2: 0.101}
+  squash: {scale: [1, 1, 0.8], center: *id009}
+  noise: {amp: 0.035, freq: 10, seed: 69}
+- name: tier1bough3
+  group: t1
+  mat: leaf
+  cone: {a: &id010 [-0.438, 0.074, 1.767], b: [-0.684, 0.116, 1.488], r1: 0.141, r2: 0.101}
+  squash: {scale: [1, 1, 0.8], center: *id010}
+  noise: {amp: 0.035, freq: 10, seed: 70}
+- name: tier1bough4
+  group: t1
+  mat: leaf
+  cone: {a: &id011 [-0.15, -0.379, 1.767], b: [-0.225, -0.583, 1.488], r1: 0.141, r2: 0.101}
+  squash: {scale: [1, 1, 0.8], center: *id011}
+  noise: {amp: 0.035, freq: 10, seed: 71}
+- name: tier1bough5
+  group: t1
+  mat: leaf
+  cone: {a: &id012 [0.166, -0.365, 1.767], b: [0.262, -0.566, 1.488], r1: 0.141, r2: 0.101}
+  squash: {scale: [1, 1, 0.8], center: *id012}
+  noise: {amp: 0.035, freq: 10, seed: 72}
+- name: tier1rim
+  group: t1
+  mat: leaf
+  scatter: {count: 9, within: {c: [-0.011, 0.0, 1.636], r: [0.735, 0.679, 0.101]}, shell: 0.9, size: *id013, squash: [
+      1, 1, 0.75], seed: 12}
+- name: tier2
+  group: t2
+  mat: leaf
+  ellipsoid: {c: [0.009, 0.0, 2.133], r: [0.563, 0.518, 0.183]}
+  noise: {amp: 0.035, freq: 9, seed: 3}
+- name: tier2bough0
+  group: t2
+  mat: leaf
+  cone: {a: &id014 [0.373, 0.022, 2.133], b: [0.565, 0.034, 1.884], r1: 0.128, r2: 0.091}
+  squash: {scale: [1, 1, 0.8], center: *id014}
+  noise: {amp: 0.035, freq: 10, seed: 74}
+- name: tier2bough1
+  group: t2
+  mat: leaf
+  cone: {a: &id015 [0.132, 0.315, 2.133], b: [0.191, 0.467, 1.884], r1: 0.128, r2: 0.091}
+  squash: {scale: [1, 1, 0.8], center: *id015}
+  noise: {amp: 0.035, freq: 10, seed: 75}
+- name: tier2bough2
+  group: t2
+  mat: leaf
+  cone: {a: &id016 [-0.194, 0.278, 2.133], b: [-0.291, 0.41, 1.884], r1: 0.128, r2: 0.091}
+  squash: {scale: [1, 1, 0.8], center: *id016}
+  noise: {amp: 0.035, freq: 10, seed: 76}
+- name: tier2bough3
+  group: t2
+  mat: leaf
+  cone: {a: &id017 [-0.35, -0.055, 2.133], b: [-0.527, -0.082, 1.884], r1: 0.128, r2: 0.091}
+  squash: {scale: [1, 1, 0.8], center: *id017}
+  noise: {amp: 0.035, freq: 10, seed: 77}
+- name: tier2bough4
+  group: t2
+  mat: leaf
+  cone: {a: &id018 [-0.178, -0.287, 2.133], b: [-0.295, -0.466, 1.884], r1: 0.128, r2: 0.091}
+  squash: {scale: [1, 1, 0.8], center: *id018}
+  noise: {amp: 0.035, freq: 10, seed: 78}
+- name: tier2bough5
+  group: t2
+  mat: leaf
+  cone: {a: &id019 [0.252, -0.25, 2.133], b: [0.392, -0.394, 1.884], r1: 0.128, r2: 0.091}
+  squash: {scale: [1, 1, 0.8], center: *id019}
+  noise: {amp: 0.035, freq: 10, seed: 79}
+- name: tier2rim
+  group: t2
+  mat: leaf
+  scatter: {count: 8, within: {c: [0.009, 0.0, 2.014], r: [0.616, 0.569, 0.091]}, shell: 0.9, size: *id013, squash: [
+      1, 1, 0.75], seed: 13}
+- name: tier3
+  group: t3
+  mat: leaf
+  ellipsoid: {c: [0.042, 0.0, 2.5], r: [0.514, 0.473, 0.165]}
+  noise: {amp: 0.035, freq: 9, seed: 4}
+- name: tier3bough0
+  group: t3
+  mat: leaf
+  cone: {a: &id020 [0.107, 0.3, 2.5], b: [0.148, 0.49, 2.28], r1: 0.115, r2: 0.083}
+  squash: {scale: [1, 1, 0.8], center: *id020}
+  noise: {amp: 0.035, freq: 10, seed: 81}
+- name: tier3bough1
+  group: t3
+  mat: leaf
+  cone: {a: &id021 [-0.113, 0.271, 2.5], b: [-0.192, 0.408, 2.28], r1: 0.115, r2: 0.083}
+  squash: {scale: [1, 1, 0.8], center: *id021}
+  noise: {amp: 0.035, freq: 10, seed: 82}
+- name: tier3bough2
+  group: t3
+  mat: leaf
+  cone: {a: &id022 [-0.283, -0.065, 2.5], b: [-0.478, -0.104, 2.28], r1: 0.115, r2: 0.083}
+  squash: {scale: [1, 1, 0.8], center: *id022}
+  noise: {amp: 0.035, freq: 10, seed: 83}
+- name: tier3bough3
+  group: t3
+  mat: leaf
+  cone: {a: &id023 [-0.031, -0.299, 2.5], b: [-0.069, -0.457, 2.28], r1: 0.115, r2: 0.083}
+  squash: {scale: [1, 1, 0.8], center: *id023}
+  noise: {amp: 0.035, freq: 10, seed: 84}
+- name: tier3bough4
+  group: t3
+  mat: leaf
+  cone: {a: &id024 [0.277, -0.217, 2.5], b: [0.415, -0.345, 2.28], r1: 0.115, r2: 0.083}
+  squash: {scale: [1, 1, 0.8], center: *id024}
+  noise: {amp: 0.035, freq: 10, seed: 85}
+- name: tier3bough5
+  group: t3
+  mat: leaf
+  cone: {a: &id025 [0.375, 0.012, 2.5], b: [0.564, 0.018, 2.28], r1: 0.115, r2: 0.083}
+  squash: {scale: [1, 1, 0.8], center: *id025}
+  noise: {amp: 0.035, freq: 10, seed: 86}
+- name: tier3rim
+  group: t3
+  mat: leaf
+  scatter: {count: 7, within: {c: [0.042, 0.0, 2.393], r: [0.563, 0.52, 0.083]}, shell: 0.9, size: *id013, squash: [
+      1, 1, 0.75], seed: 14}
+- name: tier4
+  group: t4
+  mat: leaf
+  ellipsoid: {c: [0.042, 0.0, 2.867], r: [0.403, 0.371, 0.147]}
+  noise: {amp: 0.035, freq: 9, seed: 5}
+- name: tier4bough0
+  group: t4
+  mat: leaf
+  cone: {a: &id026 [0.258, -0.134, 2.867], b: [0.368, -0.202, 2.676], r1: 0.103, r2: 0.073}
+  squash: {scale: [1, 1, 0.8], center: *id026}
+  noise: {amp: 0.035, freq: 10, seed: 88}
+- name: tier4bough1
+  group: t4
+  mat: leaf
+  cone: {a: &id027 [0.288, 0.081, 2.867], b: [0.385, 0.114, 2.676], r1: 0.103, r2: 0.073}
+  squash: {scale: [1, 1, 0.8], center: *id027}
+  noise: {amp: 0.035, freq: 10, seed: 89}
+- name: tier4bough2
+  group: t4
+  mat: leaf
+  cone: {a: &id028 [0.125, 0.227, 2.867], b: [0.173, 0.359, 2.676], r1: 0.103, r2: 0.073}
+  squash: {scale: [1, 1, 0.8], center: *id028}
+  noise: {amp: 0.035, freq: 10, seed: 90}
+- name: tier4bough3
+  group: t4
+  mat: leaf
+  cone: {a: &id029 [-0.144, 0.168, 2.867], b: [-0.224, 0.24, 2.676], r1: 0.103, r2: 0.073}
+  squash: {scale: [1, 1, 0.8], center: *id029}
+  noise: {amp: 0.035, freq: 10, seed: 91}
+- name: tier4bough4
+  group: t4
+  mat: leaf
+  cone: {a: &id030 [-0.204, -0.078, 2.867], b: [-0.341, -0.121, 2.676], r1: 0.103, r2: 0.073}
+  squash: {scale: [1, 1, 0.8], center: *id030}
+  noise: {amp: 0.035, freq: 10, seed: 92}
+- name: tier4bough5
+  group: t4
+  mat: leaf
+  cone: {a: &id031 [0.006, -0.237, 2.867], b: [-0.012, -0.351, 2.676], r1: 0.103, r2: 0.073}
+  squash: {scale: [1, 1, 0.8], center: *id031}
+  noise: {amp: 0.035, freq: 10, seed: 93}
+- name: tier4rim
+  group: t4
+  mat: leaf
+  scatter: {count: 6, within: {c: [0.042, 0.0, 2.771], r: [0.441, 0.408, 0.073]}, shell: 0.9, size: *id013, squash: [
+      1, 1, 0.75], seed: 15}
+- name: tier5
+  group: t5
+  mat: leaf
+  ellipsoid: {c: [0.074, 0.0, 3.233], r: [0.281, 0.258, 0.128]}
+  noise: {amp: 0.035, freq: 9, seed: 6}
+- name: tier5bough0
+  group: t5
+  mat: leaf
+  cone: {a: &id032 [-0.094, 0.062, 3.233], b: [-0.176, 0.092, 3.072], r1: 0.09, r2: 0.064}
+  squash: {scale: [1, 1, 0.8], center: *id032}
+  noise: {amp: 0.035, freq: 10, seed: 95}
+- name: tier5bough1
+  group: t5
+  mat: leaf
+  cone: {a: &id033 [-0.068, -0.104, 3.233], b: [-0.124, -0.145, 3.072], r1: 0.09, r2: 0.064}
+  squash: {scale: [1, 1, 0.8], center: *id033}
+  noise: {amp: 0.035, freq: 10, seed: 96}
+- name: tier5bough2
+  group: t5
+  mat: leaf
+  cone: {a: &id034 [0.099, -0.165, 3.233], b: [0.107, -0.217, 3.072], r1: 0.09, r2: 0.064}
+  squash: {scale: [1, 1, 0.8], center: *id034}
+  noise: {amp: 0.035, freq: 10, seed: 97}
+- name: tier5bough3
+  group: t5
+  mat: leaf
+  cone: {a: &id035 [0.227, -0.091, 3.233], b: [0.298, -0.133, 3.072], r1: 0.09, r2: 0.064}
+  squash: {scale: [1, 1, 0.8], center: *id035}
+  noise: {amp: 0.035, freq: 10, seed: 98}
+- name: tier5bough4
+  group: t5
+  mat: leaf
+  cone: {a: &id036 [0.192, 0.127, 3.233], b: [0.244, 0.184, 3.072], r1: 0.09, r2: 0.064}
+  squash: {scale: [1, 1, 0.8], center: *id036}
+  noise: {amp: 0.035, freq: 10, seed: 99}
+- name: tier5bough5
+  group: t5
+  mat: leaf
+  cone: {a: &id037 [0.057, 0.166, 3.233], b: [0.051, 0.223, 3.072], r1: 0.09, r2: 0.064}
+  squash: {scale: [1, 1, 0.8], center: *id037}
+  noise: {amp: 0.035, freq: 10, seed: 100}
+- name: tier5rim
+  group: t5
+  mat: leaf
+  scatter: {count: 5, within: {c: [0.074, 0.0, 3.15], r: [0.307, 0.284, 0.064]}, shell: 0.9, size: *id013, squash: [
+      1, 1, 0.75], seed: 16}
+- name: tier6
+  group: t6
+  mat: leaf
+  ellipsoid: {c: [0.104, 0.0, 3.6], r: [0.145, 0.133, 0.11]}
+  noise: {amp: 0.035, freq: 9, seed: 7}
+- name: tier6rim
+  group: t6
+  mat: leaf
+  scatter: {count: 4, within: {c: [0.104, 0.0, 3.529], r: [0.135, 0.125, 0.055]}, shell: 0.9, size: *id013, squash: [
+      1, 1, 0.75], seed: 17}
+- {name: leader0, group: leader, mat: leaf, cone: {a: [0.12, 0, 3.66], b: [0.17, 0, 4.04], r1: 0.06, r2: 0.045}}
+- {name: leader1, group: leader, mat: leaf, cone: {a: [0.17, 0, 4.04], b: [0.37, 0, 3.98], r1: 0.045, r2: 0.045}}

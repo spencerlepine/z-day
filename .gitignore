@@ -1,3 +1,7 @@
+.claude
+CLAUDE.md
+!AGENTS.md
+
 # Logs
 logs
 *.log
@@ -147,8 +151,5 @@ nwjs/build/
 nwjs/cache/
 nwjs/node_modules/
 
-# Raw Gemini output staged before install-item-sprites.mjs copies it into src/assets/
-tools/image-generation/output/
-
-# Transient work ledger rebuilt by build-item-queue.mjs
-tools/image-generation/item-queue.json
+# Raw Gemini output from tools/gemini-image-creation/gemini-image.mjs
+tools/gemini-image-creation/output/

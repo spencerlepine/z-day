@@ -1,0 +1,28 @@
+# Standing traffic cone: a square rubber base and a tapered sun-faded orange cone with a grimy
+# reflective collar. Bush/stump size class (1x1, foot [8, 14], box [6, 4]).
+name: traffic-cone-standing
+description: A standing traffic cone, sun-faded orange with a dirty reflective band.
+cells: [1, 1]
+foot: [8, 13]
+box: [6, 4]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 11
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  base: {ramp: stone_dark}
+  plastic: {ramp: traffic-cone-orange}
+  band: {ramp: traffic-cone-band, priority: 2}
+
+groups:
+  base: {k: 0.0}
+  cone: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: base, group: base, mat: base, box: {c: [0, 0, 0.03], half: [0.18, 0.16, 0.03], radius: 0.015}}
+  - name: cone
+    group: cone
+    mat: plastic
+    cone: {a: [0, 0, 0.06], b: [0, 0, 0.58], r1: 0.15, r2: 0.03}
+    regions:
+      - {where: "(z > 0.30) & (z < 0.40)", mat: band}

@@ -1,0 +1,16 @@
+# Variation of scrap-pile-variation-1: mirrored, reseeded, with an olive sheet in front and a
+# faded blue-grey car door at the back.
+name: scrap-pile-variation-3
+description: A heap of rusted sheet metal, pipes and a hubcap, with an olive panel and a blue-grey car door.
+cells: [2, 2]
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+materials:
+  panel_b: {ramp: shipping-container-olive}
+  ridge_b: {ramp: shipping-container-olive, bands: [0.2, 0.6, 0.95]}
+  panel_c: {ramp: shipping-container-bluegrey}
+  ridge_a: {ramp: trash-can-steel, bands: [0.55, 0.85, 1.1]}
+instances:
+- include: scrap-pile-variation-1.object.yaml
+  foot: [16, 29]
+  mirror: true
+  seed: 23

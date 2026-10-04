@@ -1,0 +1,81 @@
+# Two worn tyres stacked flat, the top one slightly askew.
+# Each tyre is two stacked rings of 16 cone segments (boxy tread, flat sidewalls), generated
+# offline; the two tyres sit in separate groups (join 0) so the outline separates them.
+name: tire-pile-2-variation-1
+description: Two worn car tires stacked flat on the ground.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5.5, ry: 3, dy: -3}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  rubber: {ramp: tire-single-rubber}
+groups:
+  lower: {k: 0.03}
+  upper: {k: 0.03, join: 0.0}
+parts:
+  - {name: bottom-lo-0, group: lower, mat: rubber, cone: {a: [0.220, 0.300, 0.080], b: [0.203, 0.384, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-1, group: lower, mat: rubber, cone: {a: [0.203, 0.384, 0.080], b: [0.156, 0.456, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-2, group: lower, mat: rubber, cone: {a: [0.156, 0.456, 0.080], b: [0.084, 0.503, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-3, group: lower, mat: rubber, cone: {a: [0.084, 0.503, 0.080], b: [0.000, 0.520, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-4, group: lower, mat: rubber, cone: {a: [0.000, 0.520, 0.080], b: [-0.084, 0.503, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-5, group: lower, mat: rubber, cone: {a: [-0.084, 0.503, 0.080], b: [-0.156, 0.456, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-6, group: lower, mat: rubber, cone: {a: [-0.156, 0.456, 0.080], b: [-0.203, 0.384, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-7, group: lower, mat: rubber, cone: {a: [-0.203, 0.384, 0.080], b: [-0.220, 0.300, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-8, group: lower, mat: rubber, cone: {a: [-0.220, 0.300, 0.080], b: [-0.203, 0.216, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-9, group: lower, mat: rubber, cone: {a: [-0.203, 0.216, 0.080], b: [-0.156, 0.144, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-10, group: lower, mat: rubber, cone: {a: [-0.156, 0.144, 0.080], b: [-0.084, 0.097, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-11, group: lower, mat: rubber, cone: {a: [-0.084, 0.097, 0.080], b: [-0.000, 0.080, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-12, group: lower, mat: rubber, cone: {a: [-0.000, 0.080, 0.080], b: [0.084, 0.097, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-13, group: lower, mat: rubber, cone: {a: [0.084, 0.097, 0.080], b: [0.156, 0.144, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-14, group: lower, mat: rubber, cone: {a: [0.156, 0.144, 0.080], b: [0.203, 0.216, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-lo-15, group: lower, mat: rubber, cone: {a: [0.203, 0.216, 0.080], b: [0.220, 0.300, 0.080], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-0, group: lower, mat: rubber, cone: {a: [0.220, 0.300, 0.140], b: [0.203, 0.384, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-1, group: lower, mat: rubber, cone: {a: [0.203, 0.384, 0.140], b: [0.156, 0.456, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-2, group: lower, mat: rubber, cone: {a: [0.156, 0.456, 0.140], b: [0.084, 0.503, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-3, group: lower, mat: rubber, cone: {a: [0.084, 0.503, 0.140], b: [0.000, 0.520, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-4, group: lower, mat: rubber, cone: {a: [0.000, 0.520, 0.140], b: [-0.084, 0.503, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-5, group: lower, mat: rubber, cone: {a: [-0.084, 0.503, 0.140], b: [-0.156, 0.456, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-6, group: lower, mat: rubber, cone: {a: [-0.156, 0.456, 0.140], b: [-0.203, 0.384, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-7, group: lower, mat: rubber, cone: {a: [-0.203, 0.384, 0.140], b: [-0.220, 0.300, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-8, group: lower, mat: rubber, cone: {a: [-0.220, 0.300, 0.140], b: [-0.203, 0.216, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-9, group: lower, mat: rubber, cone: {a: [-0.203, 0.216, 0.140], b: [-0.156, 0.144, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-10, group: lower, mat: rubber, cone: {a: [-0.156, 0.144, 0.140], b: [-0.084, 0.097, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-11, group: lower, mat: rubber, cone: {a: [-0.084, 0.097, 0.140], b: [-0.000, 0.080, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-12, group: lower, mat: rubber, cone: {a: [-0.000, 0.080, 0.140], b: [0.084, 0.097, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-13, group: lower, mat: rubber, cone: {a: [0.084, 0.097, 0.140], b: [0.156, 0.144, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-14, group: lower, mat: rubber, cone: {a: [0.156, 0.144, 0.140], b: [0.203, 0.216, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: bottom-hi-15, group: lower, mat: rubber, cone: {a: [0.203, 0.216, 0.140], b: [0.220, 0.300, 0.140], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-0, group: upper, mat: rubber, cone: {a: [0.272, 0.333, 0.327], b: [0.254, 0.416, 0.332], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-1, group: upper, mat: rubber, cone: {a: [0.254, 0.416, 0.332], b: [0.206, 0.488, 0.333], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-2, group: upper, mat: rubber, cone: {a: [0.206, 0.488, 0.333], b: [0.135, 0.535, 0.328], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-3, group: upper, mat: rubber, cone: {a: [0.135, 0.535, 0.328], b: [0.051, 0.552, 0.319], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-4, group: upper, mat: rubber, cone: {a: [0.051, 0.552, 0.319], b: [-0.032, 0.535, 0.308], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-5, group: upper, mat: rubber, cone: {a: [-0.032, 0.535, 0.308], b: [-0.102, 0.488, 0.295], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-6, group: upper, mat: rubber, cone: {a: [-0.102, 0.488, 0.295], b: [-0.149, 0.416, 0.283], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-7, group: upper, mat: rubber, cone: {a: [-0.149, 0.416, 0.283], b: [-0.165, 0.333, 0.274], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-8, group: upper, mat: rubber, cone: {a: [-0.165, 0.333, 0.274], b: [-0.147, 0.249, 0.268], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-9, group: upper, mat: rubber, cone: {a: [-0.147, 0.249, 0.268], b: [-0.099, 0.178, 0.268], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-10, group: upper, mat: rubber, cone: {a: [-0.099, 0.178, 0.268], b: [-0.028, 0.130, 0.272], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-11, group: upper, mat: rubber, cone: {a: [-0.028, 0.130, 0.272], b: [0.056, 0.113, 0.281], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-12, group: upper, mat: rubber, cone: {a: [0.056, 0.113, 0.281], b: [0.139, 0.130, 0.293], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-13, group: upper, mat: rubber, cone: {a: [0.139, 0.130, 0.293], b: [0.210, 0.178, 0.306], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-14, group: upper, mat: rubber, cone: {a: [0.210, 0.178, 0.306], b: [0.256, 0.249, 0.318], r1: 0.08, r2: 0.08}}
+  - {name: top-lo-15, group: upper, mat: rubber, cone: {a: [0.256, 0.249, 0.318], b: [0.272, 0.333, 0.327], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-0, group: upper, mat: rubber, cone: {a: [0.265, 0.327, 0.386], b: [0.247, 0.411, 0.392], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-1, group: upper, mat: rubber, cone: {a: [0.247, 0.411, 0.392], b: [0.199, 0.482, 0.392], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-2, group: upper, mat: rubber, cone: {a: [0.199, 0.482, 0.392], b: [0.128, 0.530, 0.388], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-3, group: upper, mat: rubber, cone: {a: [0.128, 0.530, 0.388], b: [0.044, 0.547, 0.379], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-4, group: upper, mat: rubber, cone: {a: [0.044, 0.547, 0.379], b: [-0.039, 0.530, 0.367], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-5, group: upper, mat: rubber, cone: {a: [-0.039, 0.530, 0.367], b: [-0.110, 0.482, 0.354], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-6, group: upper, mat: rubber, cone: {a: [-0.110, 0.482, 0.354], b: [-0.156, 0.411, 0.342], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-7, group: upper, mat: rubber, cone: {a: [-0.156, 0.411, 0.342], b: [-0.172, 0.327, 0.333], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-8, group: upper, mat: rubber, cone: {a: [-0.172, 0.327, 0.333], b: [-0.154, 0.244, 0.328], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-9, group: upper, mat: rubber, cone: {a: [-0.154, 0.244, 0.328], b: [-0.106, 0.172, 0.327], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-10, group: upper, mat: rubber, cone: {a: [-0.106, 0.172, 0.327], b: [-0.035, 0.125, 0.332], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-11, group: upper, mat: rubber, cone: {a: [-0.035, 0.125, 0.332], b: [0.049, 0.108, 0.341], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-12, group: upper, mat: rubber, cone: {a: [0.049, 0.108, 0.341], b: [0.132, 0.125, 0.352], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-13, group: upper, mat: rubber, cone: {a: [0.132, 0.125, 0.352], b: [0.202, 0.172, 0.365], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-14, group: upper, mat: rubber, cone: {a: [0.202, 0.172, 0.365], b: [0.249, 0.244, 0.377], r1: 0.08, r2: 0.08}}
+  - {name: top-hi-15, group: upper, mat: rubber, cone: {a: [0.249, 0.244, 0.377], b: [0.265, 0.327, 0.386], r1: 0.08, r2: 0.08}}

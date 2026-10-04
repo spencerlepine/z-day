@@ -1,0 +1,11 @@
+# Fir cluster: young firs of uneven height, the front pair staggered.
+name: fir-tree-cluster-small-variation-3
+description: Four firs on a 2x2-cell footprint, young firs of uneven height, the front pair staggered.
+cells: [2, 3]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: small-variation-2.object.yaml, foot: [9, 29], seed: 31, stretch: [1.15, 1.15, 1.15]}
+  - {include: small-variation-1.object.yaml, foot: [23, 28], seed: 32, stretch: [1.15, 1.15, 0.95], mirror: true}
+  - {include: small-variation-3.object.yaml, foot: [8, 43], seed: 33, stretch: [1.15, 1.15, 0.85], mirror: true}
+  - {include: small-variation-1.object.yaml, foot: [23, 45], seed: 34, stretch: [1.1, 1.1, 1.0]}

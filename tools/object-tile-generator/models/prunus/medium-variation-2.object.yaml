@@ -1,0 +1,64 @@
+# Medium prunus, variation 2: wide and rounded. West and east lobes low and forward, a big round top mass behind and above them.
+name: prunus-tree-medium-variation-2
+description: "A medium prunus: a wide crown of three masses, two low side lobes in front of a big round top."
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 7, ry: 2.6}
+seed: 22
+render: {depth_jump: 0.24, ao: {strength: 1.2, threshold: 0.3}}
+
+materials:
+  bark: {ramp: prunus_bark}
+  leaf: {ramp: prunus_leaf, bands: [-0.1, 0.25, 0.58, 0.86]}
+
+groups:
+  trunk: {k: 0.04}
+  crown0: {k: 0.07, join: 0.0}
+  crown1: {k: 0.07, join: 0.0}
+  crown2: {k: 0.07, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0, 0, 1.05], r1: 0.1, r2: 0.08}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.16, 0.14, 0.07]}}
+  - {name: limb-w, group: trunk, mat: bark, cone: {a: [0, 0, 0.8], b: [-0.2, -0.05, 1.15], r1: 0.06, r2: 0.05}}
+  - {name: limb-e, group: trunk, mat: bark, cone: {a: [0, 0, 0.85], b: [0.2, -0.05, 1.1], r1: 0.06, r2: 0.05}}
+  - name: core0
+    group: crown0
+    mat: leaf
+    ellipsoid: {c: [0, 0.12, 1.78], r: [0.34, 0.27, 0.33]}
+    noise: {amp: 0.03, freq: 8}
+  - scatter:
+      seed: 220
+      count: 22
+      within: {c: [0, 0.12, 1.78], r: [0.36, 0.29, 0.35]}
+      shell: 0.72
+      size: [0.1, 0.15]
+    group: crown0
+    mat: leaf
+  - name: core1
+    group: crown1
+    mat: leaf
+    ellipsoid: {c: [-0.17, -0.12, 1.36], r: [0.2, 0.18, 0.2]}
+    noise: {amp: 0.03, freq: 8}
+  - scatter:
+      seed: 221
+      count: 9
+      within: {c: [-0.17, -0.12, 1.36], r: [0.22, 0.2, 0.22]}
+      shell: 0.72
+      size: [0.09, 0.12]
+    group: crown1
+    mat: leaf
+  - name: core2
+    group: crown2
+    mat: leaf
+    ellipsoid: {c: [0.18, -0.14, 1.3], r: [0.18, 0.17, 0.19]}
+    noise: {amp: 0.03, freq: 8}
+  - scatter:
+      seed: 222
+      count: 8
+      within: {c: [0.18, -0.14, 1.3], r: [0.2, 0.19, 0.21]}
+      shell: 0.72
+      size: [0.09, 0.12]
+    group: crown2
+    mat: leaf

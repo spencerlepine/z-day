@@ -1,0 +1,10 @@
+# Dense bush, second variation: the same bush reseeded, mirrored and a touch narrower and taller.
+name: bush-dense-variation-2
+description: A dense, full bush of tightly packed dark olive leaves.
+cells: [1, 1]
+instances:
+  - include: bush-dense-variation-1.object.yaml
+    foot: [8, 14]
+    seed: 7
+    mirror: true
+    stretch: [0.94, 1.0, 1.06]

@@ -1,0 +1,44 @@
+# Corrugated steel shipping container lying north-south (2x3 cells): the cargo-door end faces the
+# camera. Base model for every vertical container; the colour variants include this file and
+# override only `paint` / `rib` / `frame` / `rust` / `bar`. Origin = the south-bottom edge at
+# mid-width; the collider is the body's ground footprint.
+name: shipping-container-vertical-rust
+description: A rusty corrugated shipping container lying north-south, cargo doors facing south.
+cells: [2, 3]
+foot: [16, 45]
+box: [18, 26]
+shadow: {rx: 10, ry: 13, dy: -13}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6]}
+  rib:   {ramp: shipping-container-rust, bands: [0.05, 0.5, 0.95]}
+  frame: {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:  {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 1.5}
+  bar:   {ramp: dead_wood, bands: [0.1, 0.5, 0.95], priority: 3}
+
+groups:
+  body: {k: 0.0}
+
+parts:
+  - name: body
+    group: body
+    mat: paint
+    box: {c: [0, 1.4, 0.65], half: [0.6, 1.4, 0.65], radius: 0.02}
+    regions:
+      # door end: panel ribs on the two leaves, cross ribs on the roof
+      - {where: "(y < 0.04) & (np.sin(x * 22 + 0.8) > 0.35)", mat: rib}
+      - {where: "(z > 1.27) & (np.sin(y * 22) > 0.4)", mat: rib}
+      # rust: creeping up the doors from the sill, blooms on the roof
+      - {where: "(z < 0.2 + 0.1 * np.sin(x * 5.3 + 1.1)) & (np.sin(x * 3.7 + 0.5) > -0.3)", mat: rust}
+      - {where: "(z > 1.27) & (np.sin(y * 2.7 + 0.3) * np.sin(x * 4.4 + 1.0) > 0.5)", mat: rust}
+      # steel frame: corner posts, roof rails, door sill and header, the seam between the leaves
+      - {where: "abs(x) > 0.53", mat: frame}
+      - {where: "(z > 1.21) & (y < 0.08)", mat: frame}
+      - {where: "(z > 1.21) & (y > 2.72)", mat: frame}
+      - {where: "z < 0.09", mat: frame}
+      - {where: "(y < 0.04) & (abs(x) < 0.025)", mat: frame}
+      # vertical locking bars, two per leaf, with a handle stub
+      - {where: "(y < 0.04) & (abs(abs(x) - 0.33) < 0.035) & (z > 0.1) & (z < 1.2)", mat: bar}
+      - {where: "(y < 0.04) & (abs(abs(x) - 0.12) < 0.035) & (z > 0.1) & (z < 1.2)", mat: bar}

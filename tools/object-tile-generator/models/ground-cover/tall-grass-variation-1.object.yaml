@@ -1,0 +1,36 @@
+# Tall grass clump, 1x1 forest-floor filler: a fan of thick tapered blades (cones, nothing under
+# 0.045 m radius) leaning out from one root, with a dark core so the fan reads at 1x on grass,
+# dirt and gravel. Walk-through: no collider; the cell sorts at the foot.
+name: tall-grass-variation-1
+description: A clump of tall, dusky olive grass blades. Non-blocking forest floor filler.
+cells: [1, 1]
+foot: [8, 14]
+box: null
+shadow: {rx: 5.5, ry: 1.8, dy: -0.5}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  blade: {ramp: tall_grass_blade, bands: [-0.35, 0.05, 0.45]}
+
+groups:
+  base: {k: 0.04}
+  back: {k: 0.02, join: 0.0}
+  front: {k: 0.02, join: 0.0}
+
+parts:
+  # dense low root mound
+  - {name: base, group: base, mat: blade, ellipsoid: {c: [0, 0.08, 0.07], r: [0.17, 0.12, 0.08]}, noise: {amp: 0.02, freq: 12}}
+  # back blades: tall, thin, tips taper to a point (r2 only at the very tip)
+  - {group: back, mat: blade, cone: {a: [-0.05, 0.11, 0.05], b: [-0.36, 0.2, 0.44], r1: 0.055, r2: 0.02}}
+  - {group: back, mat: blade, cone: {a: [-0.03, 0.12, 0.05], b: [-0.2, 0.26, 0.7], r1: 0.055, r2: 0.02}}
+  - {group: back, mat: blade, cone: {a: [-0.01, 0.12, 0.05], b: [-0.06, 0.3, 0.84], r1: 0.055, r2: 0.02}}
+  - {group: back, mat: blade, cone: {a: [0.01, 0.11, 0.05], b: [0.1, 0.24, 0.62], r1: 0.055, r2: 0.02}}
+  - {group: back, mat: blade, cone: {a: [0.03, 0.12, 0.05], b: [0.18, 0.3, 0.8], r1: 0.055, r2: 0.02}}
+  - {group: back, mat: blade, cone: {a: [0.05, 0.1, 0.05], b: [0.38, 0.14, 0.52], r1: 0.055, r2: 0.02}}
+  # front blades: shorter, splayed, crossing the back ones
+  - {group: front, mat: blade, cone: {a: [-0.05, 0.07, 0.05], b: [-0.42, -0.02, 0.28], r1: 0.055, r2: 0.02}}
+  - {group: front, mat: blade, cone: {a: [-0.03, 0.06, 0.05], b: [-0.24, -0.1, 0.54], r1: 0.055, r2: 0.02}}
+  - {group: front, mat: blade, cone: {a: [0.0, 0.07, 0.05], b: [-0.04, -0.06, 0.46], r1: 0.055, r2: 0.02}}
+  - {group: front, mat: blade, cone: {a: [0.02, 0.06, 0.05], b: [0.12, -0.12, 0.6], r1: 0.055, r2: 0.02}}
+  - {group: front, mat: blade, cone: {a: [0.05, 0.07, 0.05], b: [0.4, -0.04, 0.34], r1: 0.055, r2: 0.02}}

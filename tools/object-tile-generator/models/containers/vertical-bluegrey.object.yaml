@@ -1,0 +1,12 @@
+# Sun-bleached blue-grey variant of vertical-rust.object.yaml, mirrored so the door bars and rust sit differently.
+name: shipping-container-vertical-bluegrey
+description: A sun-bleached blue-grey corrugated shipping container lying north-south, cargo doors facing south, rust breaking through.
+cells: [2, 3]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint: {ramp: shipping-container-bluegrey, bands: [-0.3, 0.05, 0.6]}
+  rib:   {ramp: shipping-container-bluegrey, bands: [0.05, 0.5, 0.95]}
+  frame: {ramp: shipping-container-bluegrey, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:  {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6], priority: 1.5}
+instances:
+  - {include: vertical-rust.object.yaml, foot: [16, 45], seed: 7, mirror: true}

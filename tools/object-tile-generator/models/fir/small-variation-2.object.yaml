@@ -1,0 +1,27 @@
+# Small fir, squat: three broad tiers, short spire, ragged (jittered) tier widths.
+name: fir-tree-small-variation-2
+description: A small fir, squat and broad-based, three stiff tiers and a short spire.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5.5, ry: 2.2}
+seed: 4
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+
+materials:
+  bark: {ramp: conifer_bark}
+  leaf: {ramp: fir_leaf, bands: [-0.4, 0.0, 0.36, 0.7]}
+
+groups:
+  trunk: {k: 0.03}
+  crown: {k: 0.02, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0, 0, 0.7], r1: 0.075, r2: 0.06}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.02], r: [0.11, 0.10, 0.05]}}
+  - tiers: {count: 3, base_z: 0.45, top_z: 1.3, base_r: 0.43, top_r: 0.2, height: 0.36,
+            flat: 0.45, tip: 0.08, tufts: 7, tuft_size: [0.06, 0.08], droop: 0.05,
+            jitter: 0.08, seed: 3}
+    group: crown
+    mat: leaf
+  - {name: spire, group: crown, mat: leaf, cone: {a: [0.0, 0, 1.45], b: [0.02, 0, 1.85], r1: 0.08, r2: 0.02}}

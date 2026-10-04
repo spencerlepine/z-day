@@ -1,0 +1,43 @@
+# Suburban post-mounted mailbox, seen side-on: a weathered wooden post, a mounting board, and a
+# dark painted steel box (flat sides, rounded top) running east-west, its door at the west end and
+# a faded red flag raised on the camera side. Small-tree size class (1x2, foot [8, 29]); only the
+# post foot collides. The `body` / `door` / `flag` materials are what variants override.
+name: mailbox-standing
+description: A suburban post-mounted mailbox, dark painted steel on a wooden post, flag raised.
+cells: [1, 2]
+foot: [8, 29]
+box: [4, 3]
+shadow: {rx: 4, ry: 1.5, dy: -1}
+seed: 3
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  post: {ramp: dead_wood}
+  body: {ramp: lamp_post_iron}
+  door: {ramp: lamp_post_iron, bands: [-5, -4, -3], priority: 1}
+  flag: {ramp: mailbox-flag, priority: 2}
+
+groups:
+  post: {k: 0.0}
+  box: {k: 0.02, join: 0.0}
+  flag: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post, group: post, mat: post, box: {c: [0, 0, 0.39], half: [0.055, 0.055, 0.39], radius: 0.01}}
+  - {name: board, group: post, mat: post, box: {c: [0, 0, 0.79], half: [0.22, 0.08, 0.025], radius: 0.005}}
+  - name: shell
+    group: box
+    mat: body
+    box: {c: [0, 0, 0.89], half: [0.3, 0.1, 0.07], radius: 0.01}
+    regions:
+      - {where: "x < -0.28", mat: door}
+  - name: roof
+    group: box
+    mat: body
+    cone: {a: [-0.3, 0, 0.94], b: [0.3, 0, 0.94], r1: 0.1, r2: 0.1}
+    regions:
+      - {where: "x < -0.28", mat: door}
+  - {name: cap-w, group: box, mat: body, op: subtract, box: {c: [-0.53, 0, 0.9], half: [0.23, 0.4, 0.4]}}
+  - {name: cap-e, group: box, mat: body, op: subtract, box: {c: [0.53, 0, 0.9], half: [0.23, 0.4, 0.4]}}
+  - {name: flag-arm, group: flag, mat: flag, box: {c: [0.25, -0.125, 1.08], half: [0.028, 0.025, 0.2]}}
+  - {name: flag-tip, group: flag, mat: flag, box: {c: [0.33, -0.125, 1.23], half: [0.1, 0.025, 0.055]}}

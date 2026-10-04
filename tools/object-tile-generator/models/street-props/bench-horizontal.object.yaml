@@ -1,0 +1,34 @@
+# Park / street bench lying east-west, seat facing south (toward the camera), backrest on the north.
+# Weathered wooden slats on two cast-iron end frames. Origin = middle of the bench's front (south)
+# ground edge; the bench extends north. bench-vertical is the same bench re-laid north-south.
+name: bench-horizontal
+description: A weathered park bench, wooden slats on cast-iron ends, lying east-west and facing south.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 5]
+shadow: {rx: 14, ry: 2.5, dy: -3}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  wood: {ramp: bench-bus-stop-wood}
+  iron: {ramp: bench-bus-stop-steel, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  frame: {k: 0.02}
+  slats: {k: 0.0, join: 0.0}
+
+parts:
+  # cast-iron end frames: front leg, rear leg rising into the back support, armrest
+  - {name: leg-front-w, group: frame, mat: iron, cone: {a: [-0.72, 0.06, 0.0], b: [-0.72, 0.08, 0.40], r1: 0.05, r2: 0.045}}
+  - {name: leg-back-w, group: frame, mat: iron, cone: {a: [-0.72, 0.30, 0.0], b: [-0.72, 0.38, 0.70], r1: 0.05, r2: 0.045}}
+  - {name: arm-w, group: frame, mat: iron, cone: {a: [-0.76, 0.04, 0.54], b: [-0.76, 0.36, 0.56], r1: 0.045, r2: 0.045}}
+  - {name: leg-front-e, group: frame, mat: iron, cone: {a: [0.72, 0.06, 0.0], b: [0.72, 0.08, 0.40], r1: 0.05, r2: 0.045}}
+  - {name: leg-back-e, group: frame, mat: iron, cone: {a: [0.72, 0.30, 0.0], b: [0.72, 0.38, 0.70], r1: 0.05, r2: 0.045}}
+  - {name: arm-e, group: frame, mat: iron, cone: {a: [0.76, 0.04, 0.54], b: [0.76, 0.36, 0.56], r1: 0.045, r2: 0.045}}
+  # seat slats (south to north) and two backrest slats
+  - {name: seat-1, group: slats, mat: wood, box: {c: [0, 0.08, 0.42], half: [0.82, 0.055, 0.03], radius: 0.01}}
+  - {name: seat-2, group: slats, mat: wood, box: {c: [0, 0.20, 0.42], half: [0.82, 0.055, 0.03], radius: 0.01}}
+  - {name: seat-3, group: slats, mat: wood, box: {c: [0, 0.31, 0.43], half: [0.82, 0.05, 0.03], radius: 0.01}}
+  - {name: back-1, group: slats, mat: wood, box: {c: [0, 0.37, 0.52], half: [0.82, 0.03, 0.04], radius: 0.01}}
+  - {name: back-2, group: slats, mat: wood, box: {c: [0, 0.39, 0.675], half: [0.82, 0.03, 0.04], radius: 0.01}}

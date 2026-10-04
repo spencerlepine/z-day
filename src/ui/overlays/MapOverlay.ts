@@ -41,8 +41,8 @@
  * opening (the world is frozen while it is up), black with a hard-edged disc cleared per
  * uncovered cell, and scaled with the terrain so its edge steps in whole map pixels. It sits over
  * the terrain and under everything else. A chunk's pin and name show once the player has *entered*
- * that chunk (`visitedLocations`), not when its pin's pixel is uncovered; doors and the boss show
- * only on uncovered ground, while the player's mark and tamed dogs always show. With
+ * that chunk (`visitedLocations`), not when its pin's pixel is uncovered; doors (once discovered —
+ * see `MapMarkerLayer`) and the boss show only on uncovered ground, while the player's mark and tamed dogs always show. With
  * `debugRuntime.overlayEnabled` the fog is see-through and every pin and marker shows.
  *
  * ### Chrome
@@ -58,7 +58,7 @@
  * reticle, which is why it doesn't pan — and a one-line legend for the player's mark.
  */
 import { Action, Input } from '../../components/Input';
-import { debugRuntime } from '../../constants';
+import { DEBUG_MODE, debugRuntime } from '../../constants';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
 import {
@@ -169,6 +169,10 @@ export class MapOverlay {
   private fog: HTMLCanvasElement | null = null;
   /** The debug view, read once per opening: see-through fog, every pin and marker shown. */
   private seeThrough = false;
+  /** Each pin's head as last drawn, in canvas (device) px — what a `DEBUG_MODE` click hit-tests. */
+  private pinHeads: { mapId: string; x: number; y: number }[] = [];
+  /** `DEBUG_MODE` only: a click on a pin hands its chunk here. Injected by `index.ts`. */
+  private onDebugTeleport: ((mapId: string) => void) | null = null;
 
   constructor(input: Input) {
     injectSharedUIStyles();
@@ -191,6 +195,13 @@ export class MapOverlay {
     // Under the town labels, so a name stays legible over a marker standing on it.
     this.labelLayer.before(this.markers.el);
     this.ctx = this.canvas.getContext('2d')!;
+    if (DEBUG_MODE) {
+      const screen = this.root.querySelector<HTMLElement>('.map-overlay__screen')!;
+      screen.addEventListener('click', (e) => this.handleDebugClick(e));
+      screen.addEventListener('mousemove', (e) => {
+        screen.style.cursor = this.pinAt(e) ? 'pointer' : '';
+      });
+    }
     (document.getElementById('game-container') || document.body).appendChild(this.root);
 
     void this.load();
@@ -223,6 +234,35 @@ export class MapOverlay {
   setInteractableSystem(sys: InteractableSystem) { this.markers.setInteractableSystem(sys); }
 
   setMapDiscovery(discovery: MapDiscovery) { this.discovery = discovery; }
+
+  /** Dev-only: clicking a pin teleports to its chunk. Never wired outside `DEBUG_MODE`. */
+  setOnDebugTeleport(cb: (mapId: string) => void) { this.onDebugTeleport = cb; }
+
+  /** The pin under a mouse event, by the same radius the crosshair hover uses, or null. */
+  private pinAt(e: MouseEvent): string | null {
+    const rect = this.canvas.getBoundingClientRect();
+    const dpr = this.dpr();
+    const x = (e.clientX - rect.left) * dpr;
+    const y = (e.clientY - rect.top) * dpr;
+    let best = (uiPxValue(PIN_HOVER_RADIUS_U) * dpr) ** 2;
+    let hit: string | null = null;
+    for (const pin of this.pinHeads) {
+      const d2 = (pin.x - x) ** 2 + (pin.y - y) ** 2;
+      if (d2 <= best) {
+        best = d2;
+        hit = pin.mapId;
+      }
+    }
+    return hit;
+  }
+
+  private handleDebugClick(e: MouseEvent) {
+    if (!this.isOpen || !this.onDebugTeleport) return;
+    const mapId = this.pinAt(e);
+    if (!mapId) return;
+    debugRuntime.log(`[DEBUG] map teleport → ${mapId}`);
+    this.onDebugTeleport(mapId);
+  }
 
   /** Shows the map centred on the player, zoomed to fit the area they are in. */
   open() {
@@ -472,6 +512,7 @@ export class MapOverlay {
     let hoverDist2 = (uiPxValue(PIN_HOVER_RADIUS_U) * dpr) ** 2;
     let hovered: HTMLElement | null = null;
     const { visitedLocations } = gameStore.getState();
+    this.pinHeads = [];
     for (const { room, el } of this.labels) {
       el.style.display = 'none';
       if (!this.seeThrough && !visitedLocations[room.mapId]) continue;
@@ -489,6 +530,7 @@ export class MapOverlay {
         }
       });
       el.style.transform = `translate(${tipX / dpr}px, ${y0 / dpr}px) translate(-50%, -100%)`;
+      this.pinHeads.push({ mapId: room.mapId, x: tipX, y: tipY - artH / 2 });
       // Measured to the pin's head, the part the eye aims the crosshair at.
       const d2 = (tipX - cx) ** 2 + (tipY - artH / 2 - cy) ** 2;
       if (d2 <= hoverDist2) {

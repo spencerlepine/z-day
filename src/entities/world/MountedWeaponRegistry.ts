@@ -6,7 +6,7 @@
  * between guns (art, anchor, ballistics, how fast it overheats, how far its cursor reaches) is a
  * field on the def. Mounted guns have infinite ammo; `heat` is what limits them.
  *
- * Each gun has two sheets in its `sprite` folder, built by `tools/sprite-generator` at the
+ * Each gun has two sheets in its `sprite` folder, built by `tools/character-sprite-generator` at the
  * player's scale (see `models/mounted-50cal.model`): `idle.json` (`idle_<row>_0`, the gun at rest)
  * and `fire.json` (`fire_<row>_<n>`, the same gun with its muzzle flash). Rows are the gun's own
  * `facings`, not the player's eight: a gun can turn in finer steps than the gunner. The gun and
@@ -26,7 +26,7 @@ export interface MountedWeaponDef {
   sprite: string;
   /**
    * The turret axis, in pixels within one frame — the point the gun turns around and the player's
-   * feet stand on. The sprite-generator's `camera.anchor`.
+   * feet stand on. The character-sprite-generator's `camera.anchor`.
    */
   frameAnchor: { x: number; y: number };
   /**
@@ -130,7 +130,7 @@ export const MOUNTED_WEAPON_DEFS: Record<MountedWeaponId, MountedWeaponDef> = {
 
 /**
  * One placed gun on a map. Tile coordinates; the axis is the tile's centre. Authored per map like
- * `boss` — emitted by `tools/map-generation/generate-maps.mjs`, never typed into a map JSON.
+ * `boss` — emitted by `tools/seed-map-generator/generate-maps.mjs`, never typed into a map JSON.
  */
 export interface MapMountedWeapon {
   id: string;

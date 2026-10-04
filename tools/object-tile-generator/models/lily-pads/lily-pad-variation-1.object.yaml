@@ -1,0 +1,21 @@
+# A single floating lily pad, 1x1, flat on water: a thin disc with the classic notch cut to its
+# centre. Walk-over: no collider. Also the base the cluster models include (scale/mirror it).
+name: lily-pad-variation-1
+description: A single dull olive lily pad floating flat on the water.
+cells: [1, 1]
+foot: [8, 11]
+box: null
+shadow: null    # floats: a ground shadow would show through the notch as a dark smear
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.6, threshold: 0.35}}
+
+materials:
+  pad: {ramp: lily_pads_leaf, bands: [-0.2, 0.2, 0.62]}
+
+groups:
+  pad: {k: 0.0}
+
+parts:
+  - {name: pad, group: pad, mat: pad, ellipsoid: {c: [0, 0, 0.03], r: [0.36, 0.34, 0.035]}, noise: {amp: 0.012, freq: 9}}
+  # notch: a tapered cone = a wedge, point at the centre, opening past the south rim (faces the camera, so it reads)
+  - {name: notch, group: pad, mat: pad, op: subtract, cone: {a: [0.0, 0.0, 0.03], b: [0.26, -0.5, 0.03], r1: 0.02, r2: 0.22}}

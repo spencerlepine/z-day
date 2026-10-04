@@ -1,0 +1,53 @@
+# A single worn car tire lying flat on its sidewall. The torus is a ring of short capsules
+# (two stacked rings, blended) so the cross-section is a squared-off tread, not a round tube.
+# Tread grooves are a region on the outer face. tire-single-variation-2 includes this file.
+name: tire-single-variation-1
+description: A single worn car tire lying flat on its side.
+cells: [1, 1]
+foot: [8, 13]
+box: [10, 5]
+shadow: {rx: 5, ry: 3, dy: -3}
+seed: 3
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  rubber: {ramp: tire-single-rubber}
+  tread: {ramp: tire-single-rubber, bands: [5, 6, 7], priority: 2}
+  inner: {ramp: tire-single-rubber, bands: [0.2, 0.7, 6]}
+
+groups:
+  tire: {k: 0.03}
+
+parts:
+  - {group: tire, mat: rubber, cone: {a: [0.25, 0.3, 0.07], b: [0.231, 0.3957, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.231, 0.3957, 0.07], b: [0.1768, 0.4768, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.1768, 0.4768, 0.07], b: [0.0957, 0.531, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.0957, 0.531, 0.07], b: [0.0, 0.55, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.0, 0.55, 0.07], b: [-0.0957, 0.531, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.0957, 0.531, 0.07], b: [-0.1768, 0.4768, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.1768, 0.4768, 0.07], b: [-0.231, 0.3957, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.231, 0.3957, 0.07], b: [-0.25, 0.3, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.25, 0.3, 0.07], b: [-0.231, 0.2043, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.231, 0.2043, 0.07], b: [-0.1768, 0.1232, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.1768, 0.1232, 0.07], b: [-0.0957, 0.069, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.0957, 0.069, 0.07], b: [-0.0, 0.05, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.0, 0.05, 0.07], b: [0.0957, 0.069, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.0957, 0.069, 0.07], b: [0.1768, 0.1232, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.1768, 0.1232, 0.07], b: [0.231, 0.2043, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.231, 0.2043, 0.07], b: [0.25, 0.3, 0.07], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.25, 0.3, 0.135], b: [0.231, 0.3957, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.231, 0.3957, 0.135], b: [0.1768, 0.4768, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.1768, 0.4768, 0.135], b: [0.0957, 0.531, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.0957, 0.531, 0.135], b: [0.0, 0.55, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.0, 0.55, 0.135], b: [-0.0957, 0.531, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.0957, 0.531, 0.135], b: [-0.1768, 0.4768, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.1768, 0.4768, 0.135], b: [-0.231, 0.3957, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.231, 0.3957, 0.135], b: [-0.25, 0.3, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.25, 0.3, 0.135], b: [-0.231, 0.2043, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.231, 0.2043, 0.135], b: [-0.1768, 0.1232, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.1768, 0.1232, 0.135], b: [-0.0957, 0.069, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.0957, 0.069, 0.135], b: [-0.0, 0.05, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [-0.0, 0.05, 0.135], b: [0.0957, 0.069, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.0957, 0.069, 0.135], b: [0.1768, 0.1232, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.1768, 0.1232, 0.135], b: [0.231, 0.2043, 0.135], r1: 0.068, r2: 0.068}}
+  - {group: tire, mat: rubber, cone: {a: [0.231, 0.2043, 0.135], b: [0.25, 0.3, 0.135], r1: 0.068, r2: 0.068}}

@@ -81,7 +81,7 @@ const TAIL_HEIGHT = TAIL_ROWS + 1;
 const BORDER_WIDTH = 1;
 
 /*
- * Pure #000 / #fff, and deliberately not `UI_THEME` tokens. CLAUDE.md's "nothing is pure
+ * Pure #000 / #fff, and deliberately not `UI_THEME` tokens. AGENTS.md's "nothing is pure
  * black or pure white" rule governs the DOM menu chrome; this is world-space art that has
  * to stay legible over arbitrary terrain at 16px tile scale, where an olive-tinted bubble
  * disappears into grass. Don't "fix" these into theme colors.

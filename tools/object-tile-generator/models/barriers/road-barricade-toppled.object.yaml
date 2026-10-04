@@ -1,0 +1,38 @@
+# Wooden road barricade (sawhorse) knocked over backwards, lying east-west: its striped plank
+# faces the sky, the front legs lie flat behind it and the back legs stick up at an angle.
+# Same materials as road-barricade-horizontal.object.yaml. Origin = middle of the south edge.
+name: road-barricade-toppled
+description: A wooden sawhorse road barricade knocked flat on its back, striped plank facing up.
+cells: [2, 1]
+views: [-9]           # knocked askew: the whole thing turned a little off the road line
+foot: [16, 14]
+box: [27, 6]
+shadow: {rx: 14, ry: 4, dy: -4}
+seed: 3
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood: {ramp: dead_wood}
+  orange: {ramp: traffic-cone-orange}
+  white: {ramp: traffic-cone-band, priority: 1.5}
+
+groups:
+  frame: {k: 0.0}
+  plank: {k: 0.0, join: 0.0}
+
+parts:
+  # the old top beam, now lying along the south edge
+  - {name: beam, group: frame, mat: wood, box: {c: [0, 0.16, 0.04], half: [0.78, 0.05, 0.04], radius: 0.01}}
+  # the front legs, flat on the ground, pointing north
+  - {name: leg-w-front, group: frame, mat: wood, cone: {a: [-0.62, 0.12, 0.05], b: [-0.79, 0.8, 0.05], r1: 0.045, r2: 0.05}}
+  - {name: leg-e-front, group: frame, mat: wood, cone: {a: [0.62, 0.12, 0.05], b: [0.79, 0.8, 0.05], r1: 0.045, r2: 0.05}}
+  # the back legs, propped up in the air
+  - {name: leg-w-back, group: frame, mat: wood, cone: {a: [-0.62, 0.14, 0.08], b: [-0.81, 0.72, 0.24], r1: 0.045, r2: 0.05}}
+  - {name: leg-e-back, group: frame, mat: wood, cone: {a: [0.62, 0.14, 0.08], b: [0.74, 0.76, 0.26], r1: 0.045, r2: 0.05}}
+  # the striped plank, lying on the front legs, face up
+  - name: plank
+    group: plank
+    mat: orange
+    box: {c: [0, 0.24, 0.11], half: [0.83, 0.16, 0.025], radius: 0.01}
+    regions:
+      - {where: "(x + 0.6 * y + 10) % 0.44 < 0.22", mat: white}

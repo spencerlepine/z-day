@@ -1,0 +1,37 @@
+# Rusty 55-gallon oil drum, standing: a straight steel cylinder (a capsule sunk below the ground and
+# sliced flat on top). Paint is gone: the side is oxide rust with darker corroded blotches (a
+# sine-noise region) and two dark rolling hoops; the flat top catches the light, ringed by a dark
+# chime (rim) with a bung cap. Hoops and rim are regions, not geometry: at 1x a protruding ring
+# only rounds the silhouette into a blob. Slightly larger than the trash can; 1x1, foot y 12 (one
+# above the hydrant, so the wider base clears the cell edge); the collider is the round footprint.
+name: oil-drum-rusty
+description: A rusted-through 55-gallon steel oil drum, standing upright.
+cells: [1, 1]
+foot: [8, 12]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 31
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  rust: {ramp: shipping-container-rust}
+  corroded: {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75]}
+  hoop: {ramp: lamp_post_rust, bands: [0.3, 0.8, 0.98], priority: 2}
+  top: {ramp: shipping-container-rust, bands: [-0.9, -0.6, -0.3]}
+  chime: {ramp: lamp_post_rust, bands: [0.2, 0.7, 0.95], priority: 3}
+
+groups:
+  drum: {k: 0.0}
+
+parts:
+  - name: body
+    group: drum
+    mat: rust
+    cone: {a: [0, 0, -0.3], b: [0, 0, 0.9], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(np.sin(x * 29 + z * 9) + np.sin(y * 23 - x * 11 + z * 31)) > 1.1", mat: corroded}
+      - {where: "((z > 0.18) & (z < 0.23)) | ((z > 0.40) & (z < 0.45))", mat: hoop}
+      - {where: "z > 0.6", mat: top}
+      - {where: "(z > 0.6) & ((x * x + y * y) > 0.034)", mat: chime}
+      - {where: "(z > 0.6) & (((x - 0.1) ** 2 + (y - 0.07) ** 2) < 0.0018)", mat: chime}
+  - {name: body-top, group: drum, mat: rust, op: subtract, box: {c: [0, 0, 1.12], half: [0.5, 0.5, 0.5]}}

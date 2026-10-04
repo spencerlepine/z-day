@@ -1,0 +1,11 @@
+# Prunus trio, small: three young prunus of mixed heights on a 2x2 footprint, the front-left slot open.
+# Built from trees of the family's clusters (`include` + `instance`); see the README's "Standard sizes".
+name: prunus-tree-trio-small-variation-2
+description: "Three young prunus of mixed heights on a 2x2 footprint, the front-left slot open. One collider around all the feet."
+cells: [2, 3]
+collider: bbox
+render: {depth_jump: 0.24, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: cluster-small-variation-2.object.yaml, instance: 0, foot: [8, 29], seed: 438, stretch: [1.0, 1.0, 0.9]}
+  - {include: cluster-small-variation-1.object.yaml, instance: 1, foot: [24, 27], seed: 439, stretch: [1.0, 1.0, 1.02]}
+  - {include: cluster-small-variation-3.object.yaml, instance: 3, foot: [22, 44], seed: 440, stretch: [1.0, 1.0, 0.8]}

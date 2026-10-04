@@ -1,0 +1,62 @@
+# Three pallet-flat-style pallets stacked square. The foot box covers the stack's ground
+# footprint so it blocks. Each pallet is its own group (join 0) so an outline separates them.
+name: pallet-stack-variation-1
+description: A neat stack of three weathered wooden pallets.
+cells: [1, 1]
+foot: [8, 14]
+box: [14, 6]
+shadow: {rx: 6.5, ry: 2.5, dx: 0.5, dy: -3}
+seed: 1
+render: {depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  deck: {ramp: dead_wood, bands: [-0.5, -0.1, 0.4]}
+  block: {ramp: dead_wood, bands: [-0.1, 0.6, 0.95]}
+  deck_b: {ramp: oak_bark, bands: [-0.5, -0.1, 0.4]}
+  block_b: {ramp: oak_bark, bands: [-0.1, 0.6, 0.95]}
+groups:
+  p0: {k: 0.0}
+  p1: {k: 0.0, join: 0.0}
+  p2: {k: 0.0, join: 0.0}
+parts:
+  # pallet 1 (bottom = 1)
+  - {group: p0, mat: block, box: {c: [-0.2500, 0.090, 0.055], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [-0.2500, 0.360, 0.055], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [-0.2500, 0.630, 0.055], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.0312, 0.090, 0.055], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.0312, 0.360, 0.055], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.0312, 0.630, 0.055], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.3125, 0.090, 0.055], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.3125, 0.360, 0.055], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p0, mat: block, box: {c: [0.3125, 0.630, 0.055], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p0, mat: deck, box: {c: [-0.2500, 0.360, 0.133], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p0, mat: deck, box: {c: [-0.0625, 0.360, 0.133], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p0, mat: deck, box: {c: [0.1250, 0.360, 0.133], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p0, mat: deck, box: {c: [0.3125, 0.360, 0.133], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  # pallet 2 (bottom = 1)
+  - {group: p1, mat: block_b, box: {c: [-0.2500, 0.090, 0.210], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p1, mat: block_b, box: {c: [-0.2500, 0.360, 0.210], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p1, mat: block_b, box: {c: [-0.2500, 0.630, 0.210], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p1, mat: block_b, box: {c: [0.0312, 0.090, 0.210], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p1, mat: block_b, box: {c: [0.0312, 0.360, 0.210], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p1, mat: block_b, box: {c: [0.0312, 0.630, 0.210], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p1, mat: block_b, box: {c: [0.3125, 0.090, 0.210], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p1, mat: block_b, box: {c: [0.3125, 0.360, 0.210], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p1, mat: block_b, box: {c: [0.3125, 0.630, 0.210], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p1, mat: deck_b, box: {c: [-0.2500, 0.360, 0.288], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p1, mat: deck_b, box: {c: [-0.0625, 0.360, 0.288], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p1, mat: deck_b, box: {c: [0.1250, 0.360, 0.288], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p1, mat: deck_b, box: {c: [0.3125, 0.360, 0.288], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  # pallet 3 (bottom = 1)
+  - {group: p2, mat: block, box: {c: [-0.2500, 0.100, 0.365], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p2, mat: block, box: {c: [-0.2500, 0.370, 0.365], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p2, mat: block, box: {c: [-0.2500, 0.640, 0.365], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p2, mat: block, box: {c: [0.0312, 0.100, 0.365], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p2, mat: block, box: {c: [0.0312, 0.370, 0.365], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p2, mat: block, box: {c: [0.0312, 0.640, 0.365], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p2, mat: block, box: {c: [0.3125, 0.100, 0.365], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p2, mat: block, box: {c: [0.3125, 0.370, 0.365], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p2, mat: block, box: {c: [0.3125, 0.640, 0.365], half: [0.0813, 0.06, 0.055], radius: 0.01}}
+  - {group: p2, mat: deck, box: {c: [-0.2500, 0.370, 0.443], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p2, mat: deck, box: {c: [-0.0625, 0.370, 0.443], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p2, mat: deck, box: {c: [0.1250, 0.370, 0.443], half: [0.0625, 0.330, 0.022], radius: 0.006}}
+  - {group: p2, mat: deck, box: {c: [0.3125, 0.370, 0.443], half: [0.0625, 0.330, 0.022], radius: 0.006}}

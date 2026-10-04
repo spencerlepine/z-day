@@ -1,0 +1,11 @@
+# Fir cluster: firs, back pair tall, front pair a little shorter.
+name: fir-tree-cluster-medium-variation-1
+description: Four firs on a 2x2-cell footprint, firs, back pair tall, front pair a little shorter.
+cells: [2, 4]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-1.object.yaml, foot: [9, 44], seed: 41, stretch: [1.15, 1.15, 1.0]}
+  - {include: medium-variation-3.object.yaml, foot: [23, 43], seed: 42, stretch: [1.2, 1.2, 0.94], mirror: true}
+  - {include: medium-variation-2.object.yaml, foot: [9, 60], seed: 43, stretch: [1.12, 1.12, 0.9], mirror: true}
+  - {include: medium-variation-1.object.yaml, foot: [23, 61], seed: 44, stretch: [1.12, 1.12, 0.85]}

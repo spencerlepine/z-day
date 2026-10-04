@@ -1,0 +1,12 @@
+# Fir mixed cluster, small: four young firs of mixed heights on a 2x2 footprint: a tall pair behind, a short one and a slight one in front.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: fir-tree-cluster-small-variation-4
+description: "Four young firs of mixed heights on a 2x2 footprint: a tall pair behind, a short one and a slight one in front. One collider around all the feet."
+cells: [2, 3]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: small-variation-1.object.yaml, foot: [8, 28], seed: 176, stretch: [0.95, 0.95, 1.02]}
+  - {include: small-variation-2.object.yaml, foot: [24, 29], seed: 177, stretch: [0.95, 0.95, 1.08], mirror: true}
+  - {include: small-variation-3.object.yaml, foot: [9, 45], seed: 178, stretch: [1.0, 1.0, 0.8], mirror: true}
+  - {include: small-variation-1.object.yaml, foot: [24, 43], seed: 179, stretch: [0.95, 0.95, 0.95]}

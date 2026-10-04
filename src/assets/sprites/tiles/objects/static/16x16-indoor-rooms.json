@@ -828,7 +828,7 @@
         },
         "indoor-rooms-5-5": {
           "name": "floor_plain_b",
-          "description": "Interior floor, grey tile pattern edge to edge — the plain fill tile, and the one to reach for when filling a room. Hardcoded as `INDOOR_FLOOR_GID` in tools/map-generation/generate-maps.mjs, which fills every generated room's ground-base layer with it, so this gid must not move. Walkable: a floor that blocked would seal the room.",
+          "description": "Interior floor, grey tile pattern edge to edge — the plain fill tile, and the one to reach for when filling a room. Hardcoded as `INDOOR_FLOOR_GID` in tools/seed-map-generator/generate-maps.mjs, which fills every generated room's ground-base layer with it, so this gid must not move. Walkable: a floor that blocked would seal the room.",
           "gid": 4256,
           "position": {
             "x": 80,

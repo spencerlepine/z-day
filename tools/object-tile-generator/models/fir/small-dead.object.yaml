@@ -1,0 +1,28 @@
+# Small fir: a dead fir, a straight bleached trunk with short stiff limbs in
+# whorls, shrinking toward a bare snapped top, so it keeps the fir's cone silhouette.
+name: fir-tree-small-dead
+description: A small fir, dead, a straight grey trunk with short stiff limbs shrinking toward the top.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4, ry: 1.6}
+seed: 3
+render: {inner_lines: none, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  wood: {ramp: dead_wood}
+
+groups:
+  wood: {k: 0.025}
+
+parts:
+  - {name: trunk, group: wood, mat: wood, cone: {a: [0, 0, 0], b: [0, 0, 1.95], r1: 0.075, r2: 0.03}}
+  - {name: flare, group: wood, mat: wood, ellipsoid: {c: [0, 0, 0.02], r: [0.11, 0.1, 0.05]}}
+  - {name: limb0-0, group: wood, mat: wood, cone: {a: [0, 0, 0.50], b: [0.28, -0.16, 0.45], r1: 0.047, r2: 0.045}}
+  - {name: limb0-1, group: wood, mat: wood, cone: {a: [0, 0, 0.50], b: [-0.13, -0.05, 0.47], r1: 0.047, r2: 0.045}}
+  - {name: limb1-0, group: wood, mat: wood, cone: {a: [0, 0, 0.85], b: [0.22, 0.13, 0.80], r1: 0.047, r2: 0.045}}
+  - {name: limb1-1, group: wood, mat: wood, cone: {a: [0, 0, 0.85], b: [-0.25, 0.10, 0.83], r1: 0.047, r2: 0.045}}
+  - {name: limb2-0, group: wood, mat: wood, cone: {a: [0, 0, 1.20], b: [0.22, -0.08, 1.16], r1: 0.047, r2: 0.045}}
+  - {name: limb2-1, group: wood, mat: wood, cone: {a: [0, 0, 1.20], b: [-0.23, -0.05, 1.16], r1: 0.047, r2: 0.045}}
+  - {name: limb3-0, group: wood, mat: wood, cone: {a: [0, 0, 1.55], b: [0.13, 0.06, 1.52], r1: 0.047, r2: 0.045}}
+  - {name: limb3-1, group: wood, mat: wood, cone: {a: [0, 0, 1.55], b: [-0.14, 0.03, 1.52], r1: 0.047, r2: 0.045}}

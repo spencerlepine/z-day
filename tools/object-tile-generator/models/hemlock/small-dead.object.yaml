@@ -1,0 +1,36 @@
+# Dead hemlock: a straight bleached trunk with short drooping limbs shrinking toward the top,
+# so the bare tree keeps the cone silhouette. Generated parts, flattened.
+name: hemlock-tree-small-dead
+description: 'A dead young hemlock: straight bare trunk, short drooping dead branches shrinking toward the top.'
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 5, ry: 2}
+seed: 4
+render: {inner_lines: none, ao: {strength: 1.0, threshold: 0.35}}
+materials: {wood: {ramp: dead_wood}}
+groups: {trunk: {k: 0.03}, limbs: {k: 0.025, join: 0.03}}
+parts:
+- {name: trunk, group: trunk, mat: wood, cone: {a: [0, 0, 0], b: [0.04, 0, 1.75], r1: 0.075, r2: 0.045}}
+- {name: flare, group: trunk, mat: wood, ellipsoid: {c: [0, 0, 0.03], r: [0.12, 0.1, 0.06]}}
+- {name: limb0, group: limbs, mat: wood, cone: {a: [0.01, 0, 0.45], b: [0.218, -0.073, 0.376], r1: 0.055, r2: 0.046}}
+- {name: limb0tip, group: limbs, mat: wood, cone: {a: [0.218, -0.073, 0.376], b: [0.357, -0.122, 0.229], r1: 0.046,
+    r2: 0.045}}
+- {name: limb1, group: limbs, mat: wood, cone: {a: [0.014, 0, 0.633], b: [-0.147, -0.12, 0.566], r1: 0.053, r2: 0.046}}
+- {name: limb1tip, group: limbs, mat: wood, cone: {a: [-0.147, -0.12, 0.566], b: [-0.254, -0.199, 0.432], r1: 0.046,
+    r2: 0.045}}
+- {name: limb2, group: limbs, mat: wood, cone: {a: [0.019, 0, 0.817], b: [0.207, 0.026, 0.753], r1: 0.052, r2: 0.046}}
+- {name: limb2tip, group: limbs, mat: wood, cone: {a: [0.207, 0.026, 0.753], b: [0.333, 0.043, 0.627], r1: 0.046,
+    r2: 0.045}}
+- {name: limb3, group: limbs, mat: wood, cone: {a: [0.023, 0, 1.0], b: [-0.16, -0.001, 0.939], r1: 0.051, r2: 0.046}}
+- {name: limb3tip, group: limbs, mat: wood, cone: {a: [-0.16, -0.001, 0.939], b: [-0.282, -0.001, 0.817], r1: 0.046,
+    r2: 0.045}}
+- {name: limb4, group: limbs, mat: wood, cone: {a: [0.027, 0, 1.183], b: [0.158, -0.028, 1.139], r1: 0.049, r2: 0.046}}
+- {name: limb4tip, group: limbs, mat: wood, cone: {a: [0.158, -0.028, 1.139], b: [0.245, -0.047, 1.049], r1: 0.046,
+    r2: 0.045}}
+- {name: limb5, group: limbs, mat: wood, cone: {a: [0.031, 0, 1.367], b: [-0.065, -0.058, 1.329], r1: 0.048, r2: 0.046}}
+- {name: limb5tip, group: limbs, mat: wood, cone: {a: [-0.065, -0.058, 1.329], b: [-0.129, -0.096, 1.255], r1: 0.046,
+    r2: 0.045}}
+- {name: limb6, group: limbs, mat: wood, cone: {a: [0.035, 0, 1.55], b: [0.109, -0.041, 1.522], r1: 0.046, r2: 0.046}}
+- {name: limb6tip, group: limbs, mat: wood, cone: {a: [0.109, -0.041, 1.522], b: [0.158, -0.068, 1.466], r1: 0.046,
+    r2: 0.045}}

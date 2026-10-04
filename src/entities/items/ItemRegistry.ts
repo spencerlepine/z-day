@@ -12,6 +12,8 @@ import { BuffType } from '../traits/Buffs';
 import { DamageType } from '../traits/DamageType';
 import type { DebuffApplication } from '../traits/Debuffs';
 import { DebuffType } from '../traits/Debuffs';
+import type { OverheatConfig } from '../traits/Overheat';
+import { VfxEffect } from '../VfxEffect';
 // Narrowed to what the loot resolver genuinely needs from the enemy roster: `resolveLoot`
 // reads ENEMY_TYPES, and `_camouflageFrom` names enemy types. Rarity is a leaf of its own.
 import { ENEMY_TYPES, EnemyType } from '../actors/EnemyTypes';
@@ -41,6 +43,13 @@ export enum WeaponType {
    * thrown one is and inherits water sinking, wall collision, and chain blasts for free.
    */
   LAUNCHER = 'launcher',
+  /**
+   * A held-trigger stream (flamethrower, fire extinguisher): one short piercing ray per
+   * `attackCooldown` tick while attack is held, `_maxRange` tiles long, hitting every enemy within
+   * `_impactRadius` of it for `attackStat`. Walls and solid colliders stop it. No ammo — a spray
+   * that needs a limit declares `_overheat`. See `CombatSystem.performSprayAttack`.
+   */
+  SPRAY = 'spray',
 }
 
 export enum ThrowType {
@@ -57,6 +66,17 @@ export enum ThrowType {
    * code path rather than a second implementation of "something exploded here".
    */
   CHAIN_BLAST = 'chainBlast',
+  /**
+   * A rocket: flies flat at constant speed (no arc, no shadow, no fuse) and goes off through the
+   * grenade's blast path on the first enemy, wall or solid collider it touches, or on reaching its
+   * target point. Blast from `_blastRadius` / `attackStat`, like a grenade.
+   */
+  ROCKET = 'rocket',
+  /**
+   * A signal flare: arcs like any throw, then lies burning for `_burnDuration` seconds and is
+   * gone. The molotov's lingering state with no damage tick — no blast, no fire zone.
+   */
+  FLARE = 'flare',
 }
 
 
@@ -242,8 +262,35 @@ export interface ItemMetadata {
   _impactRadius?: number;
   /** Auto-aim radius — deliberately wider than `_maxRange`. See getEngagementRange. */
   _detectionRange?: number;
+  /**
+   * A `SPRAY`'s cone: degrees either side of the aim each tick's ray is jittered within (see
+   * SprayCone.ts). Locked on a target, the jitter is capped so the tick still lands.
+   */
+  _sprayConeDegrees?: number;
+  /** A `SPRAY`'s length blip, 0..1: each tick's reach is shortened by up to this fraction. */
+  _sprayLengthJitter?: number;
+  /** The particle a `SPRAY` streams along its ray while held. Absent = no stream drawn. */
+  _sprayParticle?: VfxEffect;
+  /**
+   * On a thrown or launched round: the particle it trails in flight, one every few px of path,
+   * from its tail (rocket smoke, flare sparks). Absent = no trail.
+   */
+  _trailParticle?: VfxEffect;
+  /** On a blasting round: the explosion sheet it plays. Absent = `VfxEffect.GRENADE_EXPLOSION`. */
+  _explosionEffect?: VfxEffect;
+  /**
+   * On a round that lies on the ground after landing (the flare): the looping sheet drawn in its
+   * place while it lies there, replacing the projectile sprite.
+   */
+  _groundEffect?: VfxEffect;
   _critChance?: number;
   _critMultiplier?: number;
+  /**
+   * Heat economy for a weapon with no ammo to run out of — see Overheat.ts. Any weapon declaring
+   * it gets a gauge (one per item id, cooling while holstered), a heat bar over the player, and a
+   * lockout with a dry click; `heatPerShot` is per attack (per tick, for a `SPRAY`).
+   */
+  _overheat?: OverheatConfig;
 
   // --- Throwables ---
   _throwType?: ThrowType;
@@ -254,6 +301,12 @@ export interface ItemMetadata {
   _burnRadius?: number;
   _burnDuration?: number;
   _burnTickRate?: number;
+  /**
+   * SpriteAtlas frame drawn for this round *in flight* (and on the ground), at its native size and
+   * aspect, turned to its heading — instead of the inventory icon squashed to 8x8. On ammo items:
+   * the rocket, the flare.
+   */
+  _projectileSprite?: string;
 
   // --- Equipment & worn effects ---
   _equipType?: EquipType;
@@ -748,11 +801,16 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     // A handful at most — they are bulky, and the launcher they feed is Legendary.
     maxStack: 5,
-    // No loot-table entry anywhere yet, on purpose: the Rocket Launcher is still inert, so this
-    // exists to be pointed at by its `_ammoType` when that lands. Like every other ammo item it
-    // declares no `_rarity`, which keeps it out of random rarity rolls — ammo drops only where a
-    // loot table names it.
-    metadata: { _migrationStatus: 'imageCreated' },
+    // No loot-table entry anywhere yet. Like every other ammo item it declares no `_rarity`, which
+    // keeps it out of random rarity rolls — ammo drops only where a loot table names it.
+    // The round itself: a flat-flying `ThrowType.ROCKET` whose blast is the grenade's path, bigger
+    // and harder — 120 damage over 2.5 tiles. Drawn in flight as the 10x5 `rocket-tiny` frame —
+    // flare-sized, so the round reads as a projectile rather than a vehicle.
+    metadata: {
+      attackStat: 120, _throwType: ThrowType.ROCKET, _blastRadius: 2.5,
+      _projectileSprite: 'rocket-tiny', _trailParticle: VfxEffect.ROCKET_SMOKE,
+      _explosionEffect: VfxEffect.ROCKET_EXPLOSION, _migrationStatus: 'imageCreated',
+    },
   },
   [ItemId.BARBWIRE]: {
     id: ItemId.BARBWIRE,
@@ -1282,7 +1340,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
   // Each entry below reaches its art through a per-item JSON named for the item, so real art
   // lands as a PNG swap with no registry edit. Every one of them now has its own PNG and carries
   // `_migrationStatus: 'imageCreated'` — nothing here is on the shared placeholder any more.
-  // `tools/image-generation/` is what generated them — see its README to add or redo one.
+  // `tools/gemini-image-creation/` is what generated them — see its README to add or redo one.
   //
   // Items whose *behaviour* isn't built yet deliberately declare **no** `_weaponType` /
   // `_throwType` / `_buff`, so nothing half-works: they are inventory objects with a
@@ -1604,16 +1662,27 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN: implement this item — deliberately declares NO `_weaponType`, so it is inert
-    // rather than half a melee weapon. It wants a sustained cone spray that douses a molotov's
-    // fire zone (ThrowableSystem) and blinds what it hits, which is a new attack shape, not a
-    // stat block.
-    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
+    // The flamethrower's `SPRAY` shape, shorter and nearly harmless: 1 damage per 0.2 s tick is
+    // 5 per second, an eighth of the flamethrower's — a nuisance, not a weapon. No `_overheat`, so
+    // it never locks out. Its `attackStat` is per tick, so — like the flamethrower's — it is not
+    // comparable to a per-swing or per-shot number, which is why `rarity.test.ts` bands only
+    // RANGED and MELEE and a spray sits outside them.
+    // TODO-FEATURE: dousing a molotov's fire zone (the slow is its `_debuff`, below).
+    metadata: {
+      _rarity: Rarity.RARE, _weaponType: WeaponType.SPRAY, attackStat: 1, attackCooldown: 0.2,
+      _maxRange: 1.5, _impactRadius: 0.5, _detectionRange: 2.5,
+      // A wide, breathing cloud: ±13 degrees, the tip pulled in by up to a quarter.
+      _sprayConeDegrees: 13, _sprayLengthJitter: 0.25, _sprayParticle: VfxEffect.EXTINGUISHER_PUFF,
+      // Half speed on whatever it coats, refreshed by every tick that lands.
+      _debuff: { type: DebuffType.SLOWED },
+      // TODO-HUMAN-ADD-SFX: an extinguisher hiss; the hand-throw whoosh stands in.
+      _fireSound: '/sfx/melee/throw.ogg',
+      _migrationStatus: 'imageCreated',
+    },
   },
 
   // --- Firearms ------------------------------------------------------------------------------
-  // The six below are fully functional; the three launchers after them are inert pending their own
-  // projectile behaviour.
+  // The six guns below, then the rocket launcher, the flamethrower (a `SPRAY`) and the flare gun.
   [ItemId.RUGER_10_22]: makeWeapon(WEAPON_BASE.ruger1022, ItemId.RUGER_10_22, Rarity.RARE, { attackStat: 24, attackCooldown: 0.25, _detectionRange: 13 }, 'A rimfire hunting rifle. The rounds are small, but it puts them where you point it, quickly.'),
   [ItemId.M1911]: makeWeapon(WEAPON_BASE.m1911, ItemId.M1911, Rarity.RARE, { attackStat: 28, attackCooldown: 0.45, _detectionRange: 7 }, 'A well-kept service automatic. More gun than the 9mm it shares rounds with.'),
   [ItemId.REVOLVER]: makeWeapon(WEAPON_BASE.revolver, ItemId.REVOLVER, Rarity.RARE, { attackStat: 32, attackCooldown: 0.7, _detectionRange: 7 }, 'A six-shot wheel gun. Six chances, then a long reload.'),
@@ -1630,11 +1699,16 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN: implement this item — no `_weaponType`, so it is inert. It is *nearly*
-    // `WeaponType.LAUNCHER` (which already lobs a throwable as ammo, see the M320), but a rocket
-    // should fly flat and detonate on contact rather than arc and fuse, so it still needs a new
-    // `ThrowType` in ThrowableSystem. Its ammo already exists: `_ammoType: ItemId.AMMO_ROCKET`.
-    metadata: { _rarity: Rarity.LEGENDARY, _migrationStatus: 'imageCreated' },
+    // A launcher like the M320: the blast is the rocket's own metadata (`ThrowType.ROCKET`, flat
+    // flight, contact fuse); only the reach and the speed are the tube's. Slower than the M320's
+    // lob, so a flat shot stays readable on screen.
+    metadata: {
+      _rarity: Rarity.LEGENDARY, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.AMMO_ROCKET, _ammoCost: 1,
+      attackCooldown: 1.8, _throwRange: 14, _throwSpeed: 18, _detectionRange: 14,
+      // TODO-HUMAN-ADD-SFX: a rocket launch; the M320's thump stands in.
+      _fireSound: '/sfx/firearms/launcher.ogg',
+      _migrationStatus: 'imageCreated',
+    },
   },
   [ItemId.FLAMETHROWER]: {
     id: ItemId.FLAMETHROWER,
@@ -1646,10 +1720,29 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN: implement this item — no `_weaponType`, so it is inert. Needs a sustained cone
-    // that lays down the molotov's fire zone while held, and a fuel drain; the BURN debuff and
-    // the fire zone already exist, the continuous-fire weapon shape does not.
-    metadata: { _rarity: Rarity.EPIC, _migrationStatus: 'imageCreated' },
+    // `WeaponType.SPRAY`: a 3-tile piercing stream, 6 damage every 0.15 s (40 per second) to
+    // everything in it. No ammo — heat is the limit: 20 ticks (3 s of held fire) from cold to the
+    // cap, then at least 2.5 s locked out. `attackStat` is per tick, so it sits outside the
+    // RANGED/MELEE bands `rarity.test.ts` checks (see the extinguisher).
+    // TODO-FEATURE: a fuel drain, the BURN debuff on what it hits, and fire zones left behind.
+    metadata: {
+      _rarity: Rarity.EPIC, _weaponType: WeaponType.SPRAY, attackStat: 6, attackCooldown: 0.15,
+      _maxRange: 3, _impactRadius: 0.6, _detectionRange: 4,
+      // A tight stream: ±7 degrees of waver, the tip flickering in by up to 15%.
+      _sprayConeDegrees: 7, _sprayLengthJitter: 0.15, _sprayParticle: VfxEffect.FLAME_PARTICLE,
+      _overheat: {
+        max: 100,
+        heatPerShot: 5,
+        coolPerSecond: 30,
+        coolJitter: 0.5,
+        coolDelay: 0.4,
+        overheatDuration: 2.5,
+        rearmFraction: 0.4,
+      },
+      // TODO-HUMAN-ADD-SFX: a flamethrower roar (ideally a loop); the molotov's crackle stands in.
+      _fireSound: '/sfx/explosives/fire-crackle.ogg',
+      _migrationStatus: 'imageCreated',
+    },
   },
   [ItemId.FLARE_GUN]: {
     id: ItemId.FLARE_GUN,
@@ -1661,10 +1754,15 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     consumable: false,
     stackable: false,
     maxStack: 1,
-    // TODO-HUMAN: implement this item — it should shoot ItemId.FLARE, so once the flare itself
-    // is a throwable this becomes `WeaponType.LAUNCHER` with `_ammoType: ItemId.FLARE` and a
-    // flight override, exactly as the M320 does for grenades. Inert until then.
-    metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
+    // Fires the flare item itself, exactly as the M320 fires grenades: the burn is the flare's own
+    // metadata (`ThrowType.FLARE`), and only the flight — much further and faster — is the gun's.
+    metadata: {
+      _rarity: Rarity.RARE, _weaponType: WeaponType.LAUNCHER, _ammoType: ItemId.FLARE, _ammoCost: 1,
+      attackCooldown: 1.0, _throwRange: 11, _throwSpeed: 24, _detectionRange: 11,
+      // TODO-HUMAN-ADD-SFX: a flare-pistol pop; the potato launcher's stands in.
+      _fireSound: '/sfx/firearms/spud-gun.ogg',
+      _migrationStatus: 'imageCreated',
+    },
   },
 
   // --- Throwables ----------------------------------------------------------------------------
@@ -1680,12 +1778,17 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     maxStack: 10,
     // This one item is also the Flare Gun's ammo — thrown by hand, or fired further by the gun.
     // Deliberately not a second cartridge item: there is one flare, and the gun is a way to
-    // deliver it. See the Flare Gun's TODO.
-    // TODO-FEATURE: throwable, add throwable functionality for flare item. No `_weaponType` /
-    // `_throwType` yet on purpose — a flare is not a grenade: it should land, stick, and burn for
-    // a while, lighting the area and (ideally) drawing enemies to it. Closest existing shape is
-    // ThrowType.MOLOTOV's lingering zone minus the damage, so it wants its own ThrowType.
-    metadata: { _rarity: Rarity.COMMON },
+    // deliver it.
+    // `ThrowType.FLARE`: lands, lies burning for `_burnDuration` seconds, and is gone — no damage,
+    // no blast. The small stick (`_projectileSprite`) is what flies and what lies on the ground.
+    // TODO-FEATURE: lighting the area round it (LightingSystem has no dynamic lights yet) and
+    // drawing enemies to it.
+    metadata: {
+      _rarity: Rarity.COMMON, _weaponType: WeaponType.THROWABLE, _throwType: ThrowType.FLARE,
+      attackCooldown: 0.8, _throwRange: 5, _throwSpeed: 13, _burnDuration: 9,
+      _projectileSprite: 'flare-small', _trailParticle: VfxEffect.FLARE_TRAIL,
+      _groundEffect: VfxEffect.FLARE_BURN,
+    },
   },
   [ItemId.TEAR_GAS]: {
     id: ItemId.TEAR_GAS,
@@ -1698,7 +1801,7 @@ export const ITEM_REGISTRY: Record<string, ItemDef> = {
     stackable: true,
     maxStack: 10,
     // TODO-HUMAN: implement this item — inert (no `_throwType`). The insertion point is already
-    // named in CLAUDE.md: a lingering cloud is the molotov's refresh-per-tick zone with a
+    // named in AGENTS.md: a lingering cloud is the molotov's refresh-per-tick zone with a
     // debuff instead of fire, so it needs a GAS ThrowType in ThrowableSystem.
     metadata: { _rarity: Rarity.RARE, _migrationStatus: 'imageCreated' },
   },

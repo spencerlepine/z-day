@@ -982,7 +982,9 @@ export class EnemySystem {
       }
     }
 
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE * enemy.wanderLegSpeedFactor;
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * enemy.wanderLegSpeedFactor
+      // A slow hinders every gait, unlike a buff, which only scales the chosen chase.
+      * enemy.debuffs.multiplier(StatMultiplier.SPEED);
     const event = tickWanderLeg(
       enemy, dt, speed, ENEMY_AI_CONFIG.wander,
       (nx, ny, stepSpeed) => this.step(enemy, nx, ny, stepSpeed, dt),
@@ -1137,7 +1139,9 @@ export class EnemySystem {
    * stimulant that made a zombie mill about faster would read as a bug rather than as a threat.
    */
   private chaseSpeed(enemy: Enemy, dt: number): number {
-    const base = enemy.typeDef.stats.speed * TILE_SIZE * enemy.buffs.multiplier(StatMultiplier.SPEED);
+    // Afflictions scale it too (the extinguisher's slow), resolved on read like the buffs.
+    const base = enemy.typeDef.stats.speed * TILE_SIZE
+      * enemy.buffs.multiplier(StatMultiplier.SPEED) * enemy.debuffs.multiplier(StatMultiplier.SPEED);
     return sprintSpeed(enemy.stamina, enemy.typeDef.sprint, base, dt);
   }
 
@@ -1387,7 +1391,9 @@ export class EnemySystem {
     }
 
     const { flee, pathing } = ENEMY_AI_CONFIG;
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE * flee.speedFactor;
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * flee.speedFactor
+      // A slow hinders every gait, unlike a buff, which only scales the chosen chase.
+      * enemy.debuffs.multiplier(StatMultiplier.SPEED);
     const event = tickFleeRoute(
       enemy, dt, speed, flee, pathing,
       () => pickFleeRoute(
@@ -1565,7 +1571,9 @@ export class EnemySystem {
    */
   private updateReposition(enemy: Enemy, dt: number) {
     if (dt <= 0) return;
-    const speed = enemy.typeDef.stats.speed * TILE_SIZE * enemy.reposition.speedFactor;
+    const speed = enemy.typeDef.stats.speed * TILE_SIZE * enemy.reposition.speedFactor
+      // A slow hinders every gait, unlike a buff, which only scales the chosen chase.
+      * enemy.debuffs.multiplier(StatMultiplier.SPEED);
     // Never past the end of the shuffle: the last step is shortened to land exactly on it.
     const step = Math.min(speed * dt, enemy.reposition.remaining);
     const travelled = this.step(enemy, enemy.reposition.dirX, enemy.reposition.dirY, step / dt, dt);

@@ -1,0 +1,11 @@
+# Variant of swamp-tree-medium-dead: mirrored, with sun-bleached grey wood instead of waterlogged.
+name: swamp-tree-medium-dead-bleached
+description: "A dead swamp tree with bleached grey wood and crooked bare limbs draped in hanging grey-green moss."
+cells: [1, 3]
+render: {depth_jump: 0.3, inner_lines: none, ao: {strength: 1.0, threshold: 0.35}}
+materials:
+  wood: {ramp: dead_wood}
+instances:
+  - include: swamp-tree-medium-dead.object.yaml
+    foot: [8, 45]
+    mirror: true

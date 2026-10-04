@@ -3,7 +3,7 @@
  * geometry it implies.
  *
  * **Four-way for everyone but the player.** Only the player has diagonal art (its sheets are
- * built with `output.eight_directions` in `tools/sprite-generator`), and only the player
+ * built with `output.eight_directions` in `tools/character-sprite-generator`), and only the player
  * produces a diagonal facing — via `facing8FromVector`, from two held keys. Every AI facing
  * comes from `facingFromVelocity`, which stays four-way, so an enemy, dog or crow can never be
  * asked for a diagonal row its sheet doesn't have. Give a type diagonal art before pointing

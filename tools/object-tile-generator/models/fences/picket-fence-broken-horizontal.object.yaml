@@ -1,0 +1,33 @@
+# Broken gap in an east-west picket fence. Walkable: no collider. Rail ends run off both edges into the neighbours.
+# Shares the picket-fence-* origin (foot [8, 14]; ground y 0 = the east-west fence line, x 0 = the
+# north-south line) and the straights' picket pitch, so its arms run straight into
+# picket-fence-horizontal / -vertical. Colliders are invisible extra instances (one part below
+# ground) because a box always sits on its own instance's foot; see picket-fence-vertical.
+name: picket-fence-broken-horizontal
+description: "A smashed gap in an east-west picket fence: snapped rails and stubs, one picket lying in the grass. Walkable."
+cells: [1, 1]
+render: {margin: 0, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: picket-fence-paint, bands: [-0.7, -0.3, 0.15]}
+  shade: {ramp: picket-fence-paint, bands: [0.0, 0.5, 0.95]}
+  rail: {ramp: picket-fence-paint, bands: [0.2, 0.6, 0.95]}
+  bare: {ramp: dead_wood}
+  splinter: {ramp: cut_wood, priority: 2}
+
+instances:
+  - foot: [8, 14]
+    box: null
+    shadow: {rx: 40, ry: 1.2, dy: 0.4}
+    groups:
+      rails: {k: 0.0}
+      pickets: {k: 0.0, join: 0.0}
+      post: {k: 0.0, join: 0.0}
+    parts:
+      - {name: rail-w-low, group: rails, mat: rail, box: {c: [-0.525, 0.07, 0.2], half: [0.225, 0.03, 0.05]}}
+      - {name: rail-w-high, group: rails, mat: rail, box: {c: [-0.525, 0.07, 0.55], half: [0.225, 0.03, 0.05]}}
+      - {name: rail-e-low, group: rails, mat: rail, box: {c: [0.525, 0.07, 0.2], half: [0.225, 0.03, 0.05]}}
+      - {name: rail-e-high, group: rails, mat: rail, box: {c: [0.525, 0.07, 0.55], half: [0.225, 0.03, 0.05]}}
+      - {name: picket-w, group: pickets, mat: paint, box: {c: [-0.25, 0, 0.200], half: [0.12, 0.025, 0.200]}, regions: [{where: "z < 0.08", mat: bare}, {where: "z > 0.330", mat: splinter}]}
+      - {name: picket-e, group: pickets, mat: paint, box: {c: [0.27, 0, 0.080], half: [0.12, 0.025, 0.080]}, regions: [{where: "z < 0.08", mat: bare}, {where: "z > 0.090", mat: splinter}]}
+      - {name: fallen, group: pickets, mat: paint, rot: [0, 10, 0], box: {c: [0.0, 0.12, 0.03], half: [0.26, 0.1, 0.025]}, regions: [{where: "x < -0.22", mat: splinter}]}

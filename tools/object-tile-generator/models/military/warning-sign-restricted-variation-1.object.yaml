@@ -1,0 +1,39 @@
+# "RESTRICTED AREA" military warning sign, 2x2 cells: a wide grimy off-white panel on two galvanized
+# posts, facing south at the camera. The words can't be legible at 16 px, so they are suggested:
+# a faded-red header band ("WARNING") and two dashed worn-black lines of "text" below it (regions).
+# Panel faces get fixed `bands` because the light comes from the north (a south face is in shade).
+# The collider spans both post feet, so the sign reads as a barrier nobody slips through.
+# Base model for restricted-sign variants (include + material overrides).
+name: warning-sign-restricted-variation-1
+description: A grimy off-white "RESTRICTED AREA" military warning sign with a faded red header, on two galvanized steel posts.
+cells: [2, 2]
+foot: [16, 29]
+box: [22, 3]
+shadow: {rx: 12, ry: 1.5}
+seed: 1
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:   {ramp: trash-can-steel}
+  panel:  {ramp: picket-fence-paint, bands: [-0.95, -0.8, 0.2]}
+  header: {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.2], priority: 2}
+  text:   {ramp: trash-can-bag, bands: [-0.95, -0.8, 0.2], priority: 2}
+  header-text: {ramp: picket-fence-paint, bands: [-0.95, -0.8, 0.2], priority: 3}
+
+groups:
+  post: {k: 0.0}
+  sign: {k: 0.0, join: 0.0}
+
+parts:
+  # posts run up behind the panel and poke out above it, so it reads as a sign, not a table
+  - {name: post-w, group: post, mat: post, cone: {a: [-0.6, 0.01, 0], b: [-0.6, 0.02, 1.86], r1: 0.045, r2: 0.04}}
+  - {name: post-e, group: post, mat: post, cone: {a: [0.6, 0.01, 0], b: [0.6, 0.02, 1.86], r1: 0.045, r2: 0.04}}
+  - name: panel
+    group: sign
+    mat: panel
+    box: {c: [0, -0.04, 1.32], half: [0.82, 0.015, 0.44], radius: 0.01}
+    regions:
+      - {where: "z > 1.52", mat: header}
+      - {where: "(z > 1.52) & (abs(z - 1.64) < 0.05) & (abs(x) < 0.4) & (((x + 0.4) % 0.2) < 0.15)", mat: header-text}
+      - {where: "(abs(z - 1.36) < 0.035) & (abs(x) < 0.62) & (((x + 0.62) % 0.2) < 0.15)", mat: text}
+      - {where: "(abs(z - 1.16) < 0.035) & (abs(x) < 0.42) & (((x + 0.42) % 0.21) < 0.16)", mat: text}

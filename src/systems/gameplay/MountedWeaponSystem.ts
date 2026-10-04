@@ -31,13 +31,13 @@
  * skips collision resolution (`PlayerSystem.setAnchored`). A manned gun's base drops out of the
  * colliders, so enemies reach and hit the gunner exactly as they would a player on foot.
  */
-import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { Camera } from '../../components/Camera';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { HitFlash, HitFlashColor } from '../../components/HitFlash';
 import { Action, Input, InputMode } from '../../components/Input';
 import { AABB } from '../../components/Physics';
-import { debugRuntime, HEALTH_BAR_COLORS, HEALTH_BAR_VISIBLE_DURATION, TILE_SIZE } from '../../constants';
+import { debugRuntime, TILE_SIZE } from '../../constants';
 import { PLAYER_FRAME_ANCHOR, PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { angleFromDirection, Direction, facing8FromAngle } from '../../entities/Direction';
@@ -52,7 +52,7 @@ import { resolveAssetPath } from '../../utils/assetPath';
 import type { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import type { AnchorProvider } from '../feedback/WorldTooltipSystem';
-import { drawBar } from '../feedback/BarRenderer';
+import { HeatBar } from '../feedback/HeatBar';
 import { AnimationSystem } from '../render/AnimationSystem';
 import { createOutlineTexture } from '../render/SpriteOutline';
 import type { MapChunk } from '../world/MapSystem';
@@ -66,30 +66,6 @@ const CURSOR_TEXTURE_URL = resolveAssetPath('/sprites/hud/15x15-crosshair.png');
  */
 const CURSOR_SCREEN_PAD_X = 0.15;
 const CURSOR_SCREEN_PAD_Y = 0.1;
-
-/**
- * The heat bar over the gunner's head — the enemy health bar's popup, for heat. It comes up once
- * the gun passes `HEAT_BAR_SHOW_FRACTION` (or is locked out) and lingers the health bar's
- * `HEALTH_BAR_VISIBLE_DURATION` after, so it eases off rather than blinking out.
- */
-const HEAT_BAR_WIDTH = 14;
-const HEAT_BAR_HEIGHT = 2;
-const HEAT_BAR_GAP = 1;
-const HEAT_BAR_SHOW_FRACTION = 0.6;
-/**
- * Fill colour by heat, over the range the bar is visible in: green, yellow, orange, red, then
- * white at the cap. World graphics (Pixi), like `HEALTH_BAR_COLORS`, not UI-theme CSS.
- */
-const HEAT_BAR_STOPS: Array<[upTo: number, color: number]> = [
-  [0.7, 0x5c9a3c],
-  [0.8, 0xd8c24a],
-  [0.9, 0xe0862c],
-  [1.0, 0xc8342c],
-];
-const HEAT_BAR_MAX_COLOR = 0xf0ead8;
-/** Hitting the cap blinks the bar white twice: on/off phases of this many seconds, four of them. */
-const HEAT_BAR_PEAK_BLINK_PHASE = 0.09;
-const HEAT_BAR_PEAK_BLINKS = 2;
 
 /**
  * While a gun is locked out it pulses orange (`HitFlash`), once per this many seconds — under the
@@ -213,11 +189,8 @@ export class MountedWeaponSystem {
   private cursorX = 0;
   private cursorY = 0;
   private fireTimer = 0;
-  private heatBar = new Graphics();
-  /** Seconds the heat bar stays up — refilled while it should show, then run down. */
-  private heatBarTimer = 0;
-  /** Seconds left on the peak blink, from hitting the cap. */
-  private peakBlinkTimer = 0;
+  /** The heat bar over the gunner's head — the shared one, see HeatBar.ts. */
+  private heatBar: HeatBar;
   /** The one outline sprite, behind whichever gun `findMountable` offers. */
   private mountOutline = new Sprite(Texture.EMPTY);
   /** Per gun frame, its traced outline — or null where the pixels couldn't be read. */
@@ -246,8 +219,7 @@ export class MountedWeaponSystem {
     this.cursor.anchor.set(0.5);
     this.cursor.visible = false;
     overlayLayer.addChild(this.cursor);
-    this.heatBar.visible = false;
-    overlayLayer.addChild(this.heatBar);
+    this.heatBar = new HeatBar(overlayLayer, animationSystem);
   }
 
   /** Loads every gun type's sheet and the cursor art. Await before the first `spawnForChunk`. */
@@ -367,7 +339,7 @@ export class MountedWeaponSystem {
 
     const gun = this.mounted;
     if (!gun) {
-      this.heatBar.visible = false;
+      this.heatBar.hide();
       return;
     }
 
@@ -395,7 +367,7 @@ export class MountedWeaponSystem {
         this.fireTimer = gun.def.fireInterval;
         if (gun.flashTime === null) gun.flashTime = 0;
         if (gun.heat.addShot()) {
-          this.peakBlinkTimer = HEAT_BAR_PEAK_BLINK_PHASE * HEAT_BAR_PEAK_BLINKS * 2;
+          this.heatBar.flashPeak();
           this.soundSystem.play(DRY_FIRE_SOUND);
           debugRuntime.log(`[DEBUG] mounted: ${gun.id} overheated`);
         }
@@ -404,7 +376,7 @@ export class MountedWeaponSystem {
 
     this.syncGunSprite(gun);
     this.cursor.position.set(this.cursorX, this.cursorY);
-    this.updateHeatBar(gun, dt);
+    this.heatBar.update(dt, gun.heat);
     this.leanCamera(gun);
   }
 
@@ -432,32 +404,6 @@ export class MountedWeaponSystem {
       gun.overheatPulseTimer = 0;
     }
     gun.overheatFlash.update(dt, gun.sprite);
-  }
-
-  /** The heat bar over the gunner's head: when to show it, its fill, its colour and its blink. */
-  private updateHeatBar(gun: MountedGun, dt: number) {
-    const fraction = gun.heat.fraction;
-    if (fraction > HEAT_BAR_SHOW_FRACTION || gun.heat.isOverheated) this.heatBarTimer = HEALTH_BAR_VISIBLE_DURATION;
-    else this.heatBarTimer = Math.max(0, this.heatBarTimer - dt);
-    if (this.peakBlinkTimer > 0) this.peakBlinkTimer = Math.max(0, this.peakBlinkTimer - dt);
-
-    this.heatBar.visible = this.heatBarTimer > 0;
-    if (!this.heatBar.visible) return;
-
-    // The peak blink alternates white with the hottest stop (red) — the cap's own colour is white,
-    // so blinking against it would show nothing. Counting down, the odd phases are the white ones.
-    let fill: number;
-    if (this.peakBlinkTimer > 0) {
-      const white = Math.floor(this.peakBlinkTimer / HEAT_BAR_PEAK_BLINK_PHASE) % 2 === 1;
-      fill = white ? HEAT_BAR_MAX_COLOR : HEAT_BAR_STOPS[HEAT_BAR_STOPS.length - 1][1];
-    } else {
-      fill = HEAT_BAR_STOPS.find(([upTo]) => fraction < upTo)?.[1] ?? HEAT_BAR_MAX_COLOR;
-    }
-    drawBar(this.heatBar, HEAT_BAR_WIDTH, HEAT_BAR_HEIGHT, fraction, { ...HEALTH_BAR_COLORS, fill }, 0.5);
-    // Just above the head itself — the cell top less the art's measured headroom, the way a boss's
-    // bar finds its head.
-    const headY = player.y - PLAYER_STATS.hitboxOffsetY + this.animationSystem.headroom('idle');
-    this.heatBar.position.set(player.centerX - HEAT_BAR_WIDTH / 2, headY - HEAT_BAR_GAP - HEAT_BAR_HEIGHT);
   }
 
   private findMountable(): MountedGun | null {
@@ -517,9 +463,7 @@ export class MountedWeaponSystem {
     this.camera?.setLead(0, 0);
     this.camera?.glide();
     this.cursor.visible = false;
-    this.heatBar.visible = false;
-    this.heatBarTimer = 0;
-    this.peakBlinkTimer = 0;
+    this.heatBar.hide();
     this.syncGunSprite(gun);
     debugRuntime.log(`[DEBUG] dismounted: ${gun.id}`);
   }

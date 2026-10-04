@@ -1,0 +1,38 @@
+# Telephone pole: a standalone creosote-brown wooden pole, no wires. One crossarm near the top
+# with four grimy glass insulators, a diagonal brace, a few climbing-step stubs and a grey
+# transformer can. Medium-tall: one cell wide, four high; only the foot collides.
+name: telephone-pole-variation-1
+description: A weathered creosote-brown wooden telephone pole with a crossarm, glass insulators and a transformer can, no wires.
+cells: [1, 4]
+foot: [8, 61]
+box: [6, 4]
+shadow: {rx: 4, ry: 1.6}
+seed: 7
+render: {inner_lines: none, depth_jump: 0.3, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  wood: {ramp: telephone-pole-creosote}
+  arm: {ramp: telephone-pole-creosote, bands: [-0.4, 0.1, 0.55]}
+  glass: {ramp: telephone-pole-insulator, priority: 2}
+  can: {ramp: stone_dark}
+  step: {ramp: stone, priority: 2}
+
+groups:
+  pole: {k: 0.02}
+  arm: {k: 0.01, join: 0.0}
+  can: {k: 0.01, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: pole, group: pole, mat: wood, cone: {a: [0, 0, 0], b: [0, 0, 4.2], r1: 0.085, r2: 0.085}}
+  - {name: base, group: pole, mat: wood, ellipsoid: {c: [0, 0, 0.02], r: [0.14, 0.13, 0.05]}}
+  - {name: crossarm, group: arm, mat: arm, box: {c: [0, -0.1, 3.85], half: [0.4, 0.05, 0.045], radius: 0.01}}
+  - {name: brace-e, group: bits, mat: step, cone: {a: [0, -0.09, 3.5], b: [0.26, -0.1, 3.8], r1: 0.022, r2: 0.022}}
+  - {name: ins-1, group: bits, mat: glass, cone: {a: [-0.34, -0.1, 3.9], b: [-0.34, -0.1, 4.04], r1: 0.05, r2: 0.035}}
+  - {name: ins-2, group: bits, mat: glass, cone: {a: [-0.17, -0.1, 3.9], b: [-0.17, -0.1, 4.04], r1: 0.05, r2: 0.035}}
+  - {name: ins-3, group: bits, mat: glass, cone: {a: [0.17, -0.1, 3.9], b: [0.17, -0.1, 4.04], r1: 0.05, r2: 0.035}}
+  - {name: ins-4, group: bits, mat: glass, cone: {a: [0.34, -0.1, 3.9], b: [0.34, -0.1, 4.04], r1: 0.05, r2: 0.035}}
+  - {name: transformer, group: can, mat: can, cone: {a: [-0.2, -0.06, 2.7], b: [-0.2, -0.06, 3.15], r1: 0.12, r2: 0.12}}
+  - {name: transformer-lid, group: can, mat: can, ellipsoid: {c: [-0.2, -0.06, 3.17], r: [0.13, 0.13, 0.05]}}
+  - {name: step-1, group: bits, mat: step, cone: {a: [-0.06, -0.05, 1.75], b: [-0.2, -0.05, 1.75], r1: 0.025, r2: 0.025}}
+  - {name: step-3, group: bits, mat: step, cone: {a: [0.06, -0.05, 2.25], b: [0.2, -0.05, 2.25], r1: 0.025, r2: 0.025}}

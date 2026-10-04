@@ -1,0 +1,10 @@
+# Oak pair, large: a towering oak with a medium one beside it.
+# Built from trees of the family's clusters (`include` + `instance`); see the README's "Standard sizes".
+name: oak-tree-pair-large-variation-2
+description: "A towering oak with a medium one beside it. One collider around both feet."
+cells: [2, 4]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
+instances:
+  - {include: cluster-large-variation-2.object.yaml, instance: 0, foot: [9, 61], seed: 328, stretch: [1.0, 1.0, 1.04]}
+  - {include: cluster-medium-variation-2.object.yaml, instance: 1, foot: [24, 60], seed: 329, stretch: [1.0, 1.0, 1.02]}

@@ -1,0 +1,65 @@
+# Base scrap metal pile: a low lumpy mound of crushed rusted junk with sheet-metal panels
+# leaning on it, a couple of pipes across the top, a hubcap and a tire. Junkyard boss-arena filler.
+# Origin = front edge of the heap on the ground; the heap runs north (+y) from there, so the
+# collider (box) is its ground footprint and the cell sorts at its front edge.
+# Each panel / pipe is its own group (join: 0) so the outline separates the pieces.
+# Variants include this file and override the panel_* / pipe materials.
+name: scrap-pile-variation-1
+description: A heap of rusted sheet metal, pipes and a hubcap, junkyard scrap.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 14, ry: 4, dy: -5}
+seed: 21
+scale: 0.92
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  heap:     {ramp: tire-single-rubber-worn, bands: [-0.05, 0.35, 0.75]}
+  scrap:    {ramp: lamp_post_rust, bands: [-0.05, 0.35, 0.75]}
+  panel_a:  {ramp: trash-can-steel, bands: [-0.1, 0.3, 0.7]}
+  ridge_a:  {ramp: trash-can-steel, bands: [0.2, 0.6, 0.95]}
+  panel_b:  {ramp: shipping-container-rust}
+  ridge_b:  {ramp: shipping-container-rust, bands: [0.2, 0.6, 0.95]}
+  panel_c:  {ramp: shipping-container-olive}
+  rust:     {ramp: lamp_post_rust}
+  pipe:     {ramp: lamp_post_iron, priority: 2}
+  hubcap:   {ramp: payphone-steel, priority: 2}
+  rubber:   {ramp: tire-single-rubber}
+
+groups:
+  heap:  {k: 0.06}
+  pc:    {k: 0.0, join: 0.0}
+  pipe1: {k: 0.0, join: 0.0}
+  pb:    {k: 0.0, join: 0.0}
+  pa:    {k: 0.0, join: 0.0}
+  pipe2: {k: 0.0, join: 0.0}
+  tire:  {k: 0.0, join: 0.0}
+  cap:   {k: 0.0, join: 0.0}
+
+parts:
+  # crushed-junk mound: a tall lumpy core and a lower east hump, mostly hidden by the pieces;
+  # rusted scraps patch the grey crushed steel
+  - {group: heap, mat: heap, ellipsoid: {c: [-0.05, 0.62, 0.0], r: [0.5, 0.38, 0.72]}, noise: {amp: 0.07, freq: 8, seed: 1},
+     regions: [{where: "np.sin(x*9 + z*7) * np.sin(y*8 - z*5) > 0.45", mat: scrap}]}
+  - {group: heap, mat: heap, ellipsoid: {c: [0.5, 0.6, 0.0], r: [0.4, 0.34, 0.45]}, noise: {amp: 0.07, freq: 8, seed: 2},
+     regions: [{where: "np.sin(x*9 + z*7) * np.sin(y*8 - z*5) > 0.45", mat: scrap}]}
+  # olive car door standing up at the back, tipped west, window hole cut out of its top half
+  - {group: pc, mat: panel_c, rot: [14, 8, -8], box: {c: [-0.22, 0.92, 0.74], half: [0.3, 0.025, 0.3], radius: 0.01},
+     regions: [{where: "z < 0.55", mat: rust}]}
+  - {group: pc, mat: panel_c, op: subtract, rot: [14, 8, -8], box: {c: [-0.2, 0.92, 0.88], half: [0.2, 0.1, 0.11]}}
+  # long pipe sticking diagonally up out of the heap
+  - {group: pipe1, mat: pipe, cone: {a: [-0.1, 0.5, 0.35], b: [0.6, 0.85, 1.05], r1: 0.055, r2: 0.05}}
+  # corrugated oxide-red sheet leaning on the east front
+  - {group: pb, mat: panel_b, rot: [-6, -15, 40], box: {c: [0.48, 0.32, 0.26], half: [0.3, 0.022, 0.26], radius: 0.01},
+     regions: [{where: "np.sin((x + z) * 40) > 0.2", mat: ridge_b}]}
+  # corrugated galvanized sheet leaning on the west front, rusted along its foot
+  - {group: pa, mat: panel_a, rot: [8, 18, 34], box: {c: [-0.4, 0.3, 0.3], half: [0.32, 0.022, 0.3], radius: 0.01},
+     regions: [{where: "np.sin(x*48) > 0.2", mat: ridge_a}, {where: "z < 0.1", mat: rust}]}
+  # short pipe lying at the front
+  - {group: pipe2, mat: pipe, cone: {a: [-0.05, 0.1, 0.06], b: [0.55, 0.16, 0.06], r1: 0.05, r2: 0.05}}
+  # a tire leaning on the east foot
+  - {group: tire, mat: rubber, rot: [0, 0, 70], ellipsoid: {c: [0.68, 0.42, 0.2], r: [0.2, 0.2, 0.08]}}
+  - {group: tire, mat: rubber, op: subtract, rot: [0, 0, 70], cone: {a: [0.68, 0.42, 0.0], b: [0.68, 0.42, 0.4], r1: 0.09, r2: 0.09}}
+  # hubcap lying at the front, tipped toward the camera
+  - {group: cap, mat: hubcap, rot: [0, 0, 35], ellipsoid: {c: [-0.1, 0.1, 0.1], r: [0.15, 0.15, 0.03]}}

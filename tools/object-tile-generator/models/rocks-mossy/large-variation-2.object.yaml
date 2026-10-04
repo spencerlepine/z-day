@@ -1,0 +1,12 @@
+name: rock-mossy-large-variation-2
+description: A large dark boulder overgrown with wet grey-green swamp moss (large-variation-1, mirrored, swamp materials).
+cells: [1, 1]
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone_dark}
+  moss: {ramp: mossy_rocks_moss_swamp, bands: [-0.05, 0.3, 0.65]}
+instances:
+- include: large-variation-1.object.yaml
+  foot: [8, 13]
+  seed: 5
+  mirror: true

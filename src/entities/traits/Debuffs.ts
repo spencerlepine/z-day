@@ -40,6 +40,7 @@
  */
 import { DamageType } from './DamageType';
 import type { StatusIconFill } from './StatusIconTheme';
+import { NEUTRAL_MULTIPLIER, StatMultiplier } from './StatMultiplier';
 // Type-only: `Entity` declares a `DebuffSet` field, so a value import would close a cycle.
 import type { Entity } from '../Entity';
 
@@ -97,6 +98,12 @@ export enum DebuffType {
    * what stops a bug in the drain leaving the player starving forever.
    */
   STARVING = 'starving',
+  /**
+   * Slowed — a cloud of extinguisher powder in the face. The one affliction that costs speed
+   * rather than health: no damage ticks, just a `multipliers` entry, resolved on read wherever
+   * speed is (`DebuffSet.multiplier`). Refreshed, never stacked, by every spray tick that lands.
+   */
+  SLOWED = 'slowed',
 }
 
 /** What an affliction is and what it costs its victim. Purely declarative. */
@@ -124,6 +131,12 @@ export interface DebuffDef {
   tickInterval: number;
   /** Seconds it lasts when the applying source doesn't override it. */
   durationSeconds: number;
+  /**
+   * Stat scaling while it lasts — `BuffDef.multipliers`' mirror, resolved through
+   * `DebuffSet.multiplier` on read. Absent entries mean `NEUTRAL_MULTIPLIER`. An affliction with
+   * multipliers and `damagePerTick: 0` is a pure status effect (the slow) and bills nothing.
+   */
+  multipliers?: Partial<Record<StatMultiplier, number>>;
 }
 
 export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
@@ -198,6 +211,22 @@ export const DEBUFF_DEFS: Record<DebuffType, DebuffDef> = {
     // the badge promptly even if the explicit cure were ever missed.
     durationSeconds: 3,
   },
+  [DebuffType.SLOWED]: {
+    type: DebuffType.SLOWED,
+    name: 'Slowed',
+    // TODO-HUMAN-ADD-ART: no slow/frost icon in `hud/debuff-icons` yet; shock's stands in.
+    sprite: 'debuff-shock',
+    theme: { fill: '#3a4650' },
+    // Physical, so nothing resists it — there is no cold or powder damage type to answer.
+    damageType: DamageType.PHYSICAL,
+    // No damage: the extinguisher's own 1-per-tick hit is the harm; this is the hindrance.
+    damagePerTick: 0,
+    tickInterval: 1,
+    // Half speed, gone 1.5 s after the spray stops landing — each tick refreshes the clock, and
+    // a second application replaces rather than multiplies (one record per type).
+    durationSeconds: 1.5,
+    multipliers: { [StatMultiplier.SPEED]: 0.5 },
+  },
 };
 
 /**
@@ -257,6 +286,18 @@ export class DebuffSet {
    */
   get active(): DebuffRecord[] {
     return [...this.records].sort((a, b) => debuffRemaining(a) - debuffRemaining(b));
+  }
+
+  /**
+   * The combined multiplier the active afflictions apply to a stat, or 1 when none touch it —
+   * `BuffSet.multiplier`'s mirror, so speed reads compose `buffs × debuffs` generically.
+   */
+  multiplier(stat: StatMultiplier): number {
+    if (this.records.length === 0) return NEUTRAL_MULTIPLIER;
+    return this.records.reduce(
+      (product, record) => product * (DEBUFF_DEFS[record.type].multipliers?.[stat] ?? NEUTRAL_MULTIPLIER),
+      NEUTRAL_MULTIPLIER,
+    );
   }
 
   has(type: DebuffType): boolean {
@@ -325,7 +366,8 @@ export class DebuffSet {
       // every tick it covered rather than silently dropping them.
       while (record.tickTimer <= 0) {
         record.tickTimer += def.tickInterval;
-        (ticks ??= []).push({ damage: def.damagePerTick, damageType: def.damageType });
+        // A status-only affliction (the slow) bills nothing, so no zero-damage hit is reported.
+        if (def.damagePerTick > 0) (ticks ??= []).push({ damage: def.damagePerTick, damageType: def.damageType });
       }
       if (record.elapsed >= record.duration) expired = true;
     }

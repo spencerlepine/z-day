@@ -1,0 +1,55 @@
+# Large steel dumpster turned north-south: the short end faces the camera, the two lids run
+# side by side along the length. Base geometry for dumpster-*-vertical (same parts as the
+# horizontal one, axes swapped). Foot = middle of the front bottom edge; the collider is the
+# whole ground footprint north of it.
+name: dumpster-green-vertical
+description: A large faded-green steel dumpster, long side north-south, lids shut, rusting at the base.
+cells: [2, 2]
+foot: [16, 30]
+box: [18, 16]
+shadow: {rx: 10, ry: 8, dy: -8}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: dumpster-green, bands: [-0.3, 0.05, 0.7]}
+  rib: {ramp: dumpster-green, bands: [-0.3, 0.3, 0.9]}
+  rim: {ramp: dumpster-green, bands: [-0.6, -0.3, 0.08]}
+  rust: {ramp: lamp_post_rust, priority: 2}
+  lid: {ramp: trash-can-bag, bands: [-0.15, 0.35, 0.97]}
+  seam: {ramp: trash-can-bag, bands: [0.9, 1.5, 2.0], priority: 2}
+  steel: {ramp: stone_dark}
+
+groups:
+  body: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  - name: body
+    group: body
+    mat: paint
+    box: {c: [0, 0.82, 0.5], half: [0.5, 0.78, 0.4], radius: 0.03}
+    regions:
+      - {where: "z < 0.2 + 0.05 * np.sin(y * 17.0 + x * 9.0) + 0.04 * np.sin(x * 37.0 + 1.3)", mat: rust}
+      - {where: "(abs(x - 0.2) < 0.05) & (z < 0.55) & (y < 0.1)", mat: rust}
+  - name: rim
+    group: body
+    mat: rim
+    box: {c: [0, 0.82, 0.87], half: [0.54, 0.82, 0.05], radius: 0.01}
+  - {name: pocket-w, group: body, mat: steel, box: {c: [-0.54, 0.82, 0.46], half: [0.06, 0.4, 0.07]}}
+  - {name: pocket-e, group: body, mat: steel, box: {c: [0.54, 0.82, 0.46], half: [0.06, 0.4, 0.07]}}
+  - {name: rib-c, group: body, mat: rib, box: {c: [-0.12, 0.06, 0.46], half: [0.04, 0.04, 0.32]}}
+  - {name: caster-sw, group: body, mat: steel, box: {c: [-0.36, 0.14, 0.06], half: [0.06, 0.07, 0.06]}}
+  - {name: caster-se, group: body, mat: steel, box: {c: [0.36, 0.14, 0.06], half: [0.06, 0.07, 0.06]}}
+  - name: lid-s
+    group: lid
+    mat: lid
+    rot: [0, 0, -6]
+    box: {c: [0, 0.47, 0.97], half: [0.52, 0.39, 0.035], radius: 0.01}
+    regions:
+      - {where: "y > 0.74", mat: seam}
+  - name: lid-n
+    group: lid
+    mat: lid
+    rot: [0, 0, -6]
+    box: {c: [0, 1.25, 0.97], half: [0.52, 0.39, 0.035], radius: 0.01}

@@ -1,0 +1,11 @@
+# Fir cluster: firs, a slender spire back right over broad skirts in front.
+name: fir-tree-cluster-medium-variation-2
+description: Four firs on a 2x2-cell footprint, firs, a slender spire back right over broad skirts in front.
+cells: [2, 4]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-2.object.yaml, foot: [9, 45], seed: 51, stretch: [1.08, 1.08, 0.95]}
+  - {include: medium-variation-3.object.yaml, foot: [23, 43], seed: 52, stretch: [1.2, 1.2, 0.93]}
+  - {include: medium-variation-1.object.yaml, foot: [9, 59], seed: 53, stretch: [1.15, 1.15, 0.8], mirror: true}
+  - {include: medium-variation-2.object.yaml, foot: [23, 61], seed: 54, stretch: [1.12, 1.12, 0.92], mirror: true}

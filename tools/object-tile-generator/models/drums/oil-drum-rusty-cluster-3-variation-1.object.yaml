@@ -1,0 +1,19 @@
+# Three rusty oil drums huddled together: two in the back row, one in front between them, all
+# instances of oil-drum-rusty.object.yaml (mirrored/scaled so the blotches differ). 2x2 cells; the
+# collider is the bbox of the three feet (`collider: bbox`) so nobody slips between the drums.
+name: oil-drum-rusty-cluster-3-variation-1
+description: A huddle of three rusted-through 55-gallon oil drums.
+cells: [2, 2]
+collider: bbox
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+instances:
+  - include: oil-drum-rusty.object.yaml
+    foot: [10, 18]
+  - include: oil-drum-rusty.object.yaml
+    foot: [22, 17]
+    mirror: true
+    scale: 0.96
+  - include: oil-drum-rusty.object.yaml
+    foot: [16, 27]
+    mirror: true

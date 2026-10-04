@@ -758,7 +758,7 @@ export class InteractableSystem {
 
       // Opened doors become walkable transition zones
       if (entry.state !== MapObjectState.INTACT && entry.instance.destination && def.removesColliderOnDamage) {
-        this.cachedDoors.push(transitionZoneOf(entry.instance, entry.instance.destination));
+        this.cachedDoors.push({ ...transitionZoneOf(entry.instance, entry.instance.destination), opened: true });
       }
 
       // Skip collider if destroyed+removed

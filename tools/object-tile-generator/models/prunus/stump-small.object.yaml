@@ -1,0 +1,33 @@
+# Small prunus stump: a trunk sawn off low. A bark drum (set north of the foot so its front face
+# ends at the foot line) flattened by a subtracted box, a pale sawn top with growth rings, and a
+# little root flare. The cut-wood materials use out-of-range bands to pin a single flat tone.
+name: prunus-stump-small
+description: A small sawn-off prunus stump with a pale ringed top.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 6, ry: 2.2, dy: -1}
+seed: 5
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  bark: {ramp: prunus_bark, bands: [-0.55, -0.05, 0.55]}   # lighter than default: the drum faces the camera
+  top: {ramp: cut_wood, bands: [-5, -4]}              # always the lightest tone
+  ring: {ramp: cut_wood, bands: [-5, 5], priority: 2} # always the middle tone
+
+groups:
+  stump: {k: 0.015}
+
+parts:
+  - name: drum
+    group: stump
+    mat: bark
+    cone: {a: [0, 0.25, 0], b: [0, 0.25, 0.55], r1: 0.28, r2: 0.26}
+    noise: {amp: 0.008, freq: 12}
+    regions:
+      - {where: "z > 0.447", mat: top}
+      - {where: "(z > 0.447) & (abs(sqrt(x*x + (y - 0.25)**2) - 0.15) < 0.024)", mat: ring}
+      - {where: "(z > 0.447) & (sqrt(x*x + (y - 0.25)**2) < 0.03)", mat: ring}
+  - {name: root-w, group: stump, mat: bark, ellipsoid: {c: [-0.27, 0.18, 0.03], r: [0.11, 0.08, 0.07]}}
+  - {name: root-e, group: stump, mat: bark, ellipsoid: {c: [0.27, 0.16, 0.03], r: [0.1, 0.08, 0.06]}}
+  - {name: saw-cut, group: stump, mat: bark, op: subtract, box: {c: [0, 0, 0.78], half: [0.6, 0.6, 0.33]}}

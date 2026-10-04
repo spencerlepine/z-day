@@ -1,0 +1,44 @@
+# Military supply props (static decor, not lootable: the lootable containers are the grey
+# interactable sheet). Olive-drab steel ammo boxes with a mustard stencil band, and wooden
+# slat crates with a dark frame and a diagonal brace. Origin = middle of the front (south)
+# ground edge; the collider is the pile's ground footprint.
+name: ammo-crate-single
+description: "A single olive-drab steel ammo crate, lid latched, faded stencil band."
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6.5, ry: 2.5, dy: -3}
+seed: 1
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: bench-bus-stop-wood, bands: [-0.3, 0.1, 0.65]}
+  frame:   {ramp: telephone-pole-creosote, bands: [-0.2, 0.35, 0.85], priority: 2}
+  olive:   {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  lid:     {ramp: shipping-container-olive, bands: [-0.5, -0.1, 0.45]}
+  rim:     {ramp: shipping-container-olive, bands: [0.3, 0.95, 0.99], priority: 2}
+  stencil: {ramp: fire-hydrant-yellow, bands: [-0.2, 0.3, 0.9], priority: 3}
+  steel:   {ramp: stone_dark, priority: 2}
+
+groups:
+  box: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: olive
+    box: {c: [0, 0.22, 0.16], half: [0.36, 0.2, 0.16], radius: 0.02}
+    regions:
+      - {where: "(y < 0.06) & (abs(z - 0.128) < 0.04) & (abs(x - 0) < 0.198)", mat: stencil}
+  - group: lid
+    mat: lid
+    box: {c: [0, 0.22, 0.35], half: [0.372, 0.212, 0.03], radius: 0.01}
+  - group: lid
+    mat: steel
+    box: {c: [-0.18, 0.01, 0.29], half: [0.035, 0.025, 0.06]}
+  - group: lid
+    mat: steel
+    box: {c: [0.18, 0.01, 0.29], half: [0.035, 0.025, 0.06]}
+  - group: lid
+    mat: steel
+    cone: {a: [-0.108, 0.22, 0.395], b: [0.108, 0.22, 0.395], r1: 0.03, r2: 0.03}

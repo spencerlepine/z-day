@@ -1,0 +1,48 @@
+# Suburban picket fence running north-south, seen end-on along the line: the pickets stack up the
+# screen on a 4 px pitch (ground y = k * 0.43586 m, i.e. 16 px / sin 35 / 4), so the pattern
+# repeats exactly every 16 px and the piece tiles north-south. margin 0: rails and pickets run off
+# the top and bottom edges. Same origin as every picket-fence-* piece (foot [8, 14], ground y 0 =
+# the east-west fence line), so a corner's north/south arm continues straight into this piece.
+# The collider is a 4 px strip down the whole cell, carried by an invisible second instance
+# (its one part is below ground, so nothing renders) because a box sits on its instance's foot.
+name: picket-fence-vertical
+description: A weathered off-white picket fence running north-south; tiles end to end.
+cells: [1, 1]
+render: {margin: 0, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: picket-fence-paint, bands: [-0.7, -0.3, 0.15]}
+  rail: {ramp: picket-fence-paint, bands: [0.2, 0.6, 0.95]}
+  shade: {ramp: picket-fence-paint, bands: [0.0, 0.5, 0.95]}
+  bare: {ramp: dead_wood}
+
+instances:
+  - foot: [8, 14]
+    box: null
+    shadow: {rx: 3, ry: 40, dx: 1.5}
+    groups:
+      rails: {k: 0.0}
+      pickets: {k: 0.0, join: 0.0}
+    parts:
+      - {name: rail-low,  group: rails, mat: shade, box: {c: [0.17, 0, 0.2], half: [0.04, 2.5, 0.05]}}
+      - {name: rail-high, group: rails, mat: shade, box: {c: [0.17, 0, 0.55], half: [0.04, 2.5, 0.05]}}
+      - {name: picket--3, group: pickets, mat: paint, box: {c: [0, -1.3076, 0.34], half: [0.1, 0.12, 0.34]}, regions: [{where: "x > 0.035", mat: shade}, {where: "z < 0.08", mat: bare}]}
+      - {name: tip--3, group: pickets, mat: paint, rot: [0, 0, 45], squash: [1, 1, 1.5], box: {c: [0, -1.3076, 0.68], half: [0.1, 0.085, 0.085]}, regions: [{where: "x > 0.035", mat: shade}]}
+      - {name: picket--2, group: pickets, mat: paint, box: {c: [0, -0.8717, 0.34], half: [0.1, 0.12, 0.34]}, regions: [{where: "x > 0.035", mat: shade}, {where: "z < 0.08", mat: bare}]}
+      - {name: tip--2, group: pickets, mat: paint, rot: [0, 0, 45], squash: [1, 1, 1.5], box: {c: [0, -0.8717, 0.68], half: [0.1, 0.085, 0.085]}, regions: [{where: "x > 0.035", mat: shade}]}
+      - {name: picket--1, group: pickets, mat: paint, box: {c: [0, -0.4359, 0.34], half: [0.1, 0.12, 0.34]}, regions: [{where: "x > 0.035", mat: shade}, {where: "z < 0.08", mat: bare}]}
+      - {name: tip--1, group: pickets, mat: paint, rot: [0, 0, 45], squash: [1, 1, 1.5], box: {c: [0, -0.4359, 0.68], half: [0.1, 0.085, 0.085]}, regions: [{where: "x > 0.035", mat: shade}]}
+      - {name: picket-0, group: pickets, mat: paint, box: {c: [0, 0.0, 0.34], half: [0.1, 0.12, 0.34]}, regions: [{where: "x > 0.035", mat: shade}, {where: "z < 0.08", mat: bare}]}
+      - {name: tip-0, group: pickets, mat: paint, rot: [0, 0, 45], squash: [1, 1, 1.5], box: {c: [0, 0.0, 0.68], half: [0.1, 0.085, 0.085]}, regions: [{where: "x > 0.035", mat: shade}]}
+      - {name: picket-1, group: pickets, mat: paint, box: {c: [0, 0.4359, 0.34], half: [0.1, 0.12, 0.34]}, regions: [{where: "x > 0.035", mat: shade}, {where: "z < 0.08", mat: bare}]}
+      - {name: tip-1, group: pickets, mat: paint, rot: [0, 0, 45], squash: [1, 1, 1.5], box: {c: [0, 0.4359, 0.68], half: [0.1, 0.085, 0.085]}, regions: [{where: "x > 0.035", mat: shade}]}
+      - {name: picket-2, group: pickets, mat: paint, box: {c: [0, 0.8717, 0.34], half: [0.1, 0.12, 0.34]}, regions: [{where: "x > 0.035", mat: shade}, {where: "z < 0.08", mat: bare}]}
+      - {name: tip-2, group: pickets, mat: paint, rot: [0, 0, 45], squash: [1, 1, 1.5], box: {c: [0, 0.8717, 0.68], half: [0.1, 0.085, 0.085]}, regions: [{where: "x > 0.035", mat: shade}]}
+      - {name: picket-3, group: pickets, mat: paint, box: {c: [0, 1.3076, 0.34], half: [0.1, 0.12, 0.34]}, regions: [{where: "x > 0.035", mat: shade}, {where: "z < 0.08", mat: bare}]}
+      - {name: tip-3, group: pickets, mat: paint, rot: [0, 0, 45], squash: [1, 1, 1.5], box: {c: [0, 1.3076, 0.68], half: [0.1, 0.085, 0.085]}, regions: [{where: "x > 0.035", mat: shade}]}
+      - {name: picket-4, group: pickets, mat: paint, box: {c: [0, 1.7434, 0.34], half: [0.1, 0.12, 0.34]}, regions: [{where: "x > 0.035", mat: shade}, {where: "z < 0.08", mat: bare}]}
+      - {name: tip-4, group: pickets, mat: paint, rot: [0, 0, 45], squash: [1, 1, 1.5], box: {c: [0, 1.7434, 0.68], half: [0.1, 0.085, 0.085]}, regions: [{where: "x > 0.035", mat: shade}]}
+  # collider only
+  - foot: [8, 16]
+    box: [5, 16]
+    parts: [{name: collider, mat: bare, ellipsoid: {c: [0, 0, -1], r: [0.01, 0.01, 0.01]}}]

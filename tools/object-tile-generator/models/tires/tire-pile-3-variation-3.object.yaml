@@ -1,0 +1,31 @@
+# A slumped heap: two worn tires lying flat side by side, a third thrown across them, tilted.
+# Same tire construction as tire-pile-3-variation-1.
+name: tire-pile-3-variation-3
+description: A heap of three worn tires, two flat on the ground and one tilted across them.
+cells: [2, 1]
+foot: [16, 14]
+box: [24, 6]
+shadow: {rx: 12, ry: 3, dy: -3}
+seed: 13
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  rubber: {ramp: tire-single-rubber}
+  worn: {ramp: tire-single-rubber-worn}
+
+groups:
+  t1: {k: 0.0}
+  t2: {k: 0.0, join: 0.0}
+  t3: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: t1, mat: rubber, ellipsoid: {c: [-0.33, 0.36, 0.095], r: [0.31, 0.31, 0.14]}}
+  - {group: t1, mat: rubber, op: subtract, cone: {a: [-0.33, 0.36, -0.205], b: [-0.33, 0.36, 0.395], r1: 0.17, r2: 0.17}}
+  - {group: t1, mat: rubber, op: subtract, box: {c: [-0.33, 0.36, 0.385], half: [0.4, 0.4, 0.2]}}
+  - {group: t2, mat: worn, ellipsoid: {c: [0.34, 0.32, 0.095], r: [0.31, 0.31, 0.14]}}
+  - {group: t2, mat: worn, op: subtract, cone: {a: [0.34, 0.32, -0.205], b: [0.34, 0.32, 0.395], r1: 0.17, r2: 0.17}}
+  - {group: t2, mat: worn, op: subtract, box: {c: [0.34, 0.32, 0.385], half: [0.4, 0.4, 0.2]}}
+  - {group: t3, mat: rubber, rot: [15, 0, -28], ellipsoid: {c: [0, 0.3, 0.31], r: [0.31, 0.31, 0.14]}}
+  - {group: t3, mat: rubber, op: subtract, cone: {a: [0.069, 0.441, 0.054], b: [-0.069, 0.159, 0.566], r1: 0.17, r2: 0.17}}
+  - {group: t3, mat: rubber, op: subtract, rot: [15, 0, -28], box: {c: [-0.066, 0.164, 0.557], half: [0.4, 0.4, 0.2]}}
+  - {group: t3, mat: rubber, op: subtract, rot: [15, 0, -28], box: {c: [0.066, 0.436, 0.063], half: [0.4, 0.4, 0.2]}}

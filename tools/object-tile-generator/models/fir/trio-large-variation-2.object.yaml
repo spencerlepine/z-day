@@ -1,0 +1,11 @@
+# Fir trio, large: three firs of mixed sizes on a 2x2 footprint: one towering at the back, a medium and a young one, the front-left slot open.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: fir-tree-trio-large-variation-2
+description: "Three firs of mixed sizes on a 2x2 footprint: one towering at the back, a medium and a young one, the front-left slot open. One collider around all the feet."
+cells: [2, 5]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-1.object.yaml, foot: [8, 60], seed: 158, stretch: [0.95, 0.95, 1.33]}
+  - {include: medium-variation-2.object.yaml, foot: [24, 61], seed: 159, stretch: [0.95, 0.95, 0.95], mirror: true}
+  - {include: small-variation-2.object.yaml, foot: [22, 77], seed: 160, stretch: [1.05, 1.05, 1.1]}

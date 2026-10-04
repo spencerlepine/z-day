@@ -25,7 +25,7 @@ import { TILE_SIZE } from '../../constants';
 // Type-only: the source is injected after construction, the same shape SlotBarHUD uses.
 import type { EnemySystem } from '../../systems/actors/EnemySystem';
 
-/** What a contact represents. An enum rather than string literals — see CLAUDE.md. */
+/** What a contact represents. An enum rather than string literals — see AGENTS.md. */
 export enum ContactKind {
   HOSTILE = 'hostile',
 }

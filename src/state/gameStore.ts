@@ -241,6 +241,11 @@ const DEV_INITIAL_EQUIPPED: (string | null)[] = normalizeSlots(
  * first-session play (before a rehydrate replaces the array) pollute the defaults
  * themselves, so a later "new game" would inherit the drained quantities.
  */
+/** The `traversedPassages` key of the passage between two maps — the same in either direction. */
+export function passageKey(mapIdA: string, mapIdB: string): string {
+  return mapIdA < mapIdB ? `${mapIdA}|${mapIdB}` : `${mapIdB}|${mapIdA}`;
+}
+
 export function freshDefaultState() {
   return {
     version: GAME_VERSION,
@@ -263,6 +268,7 @@ export function freshDefaultState() {
     equippedBackpack: ItemId.ASSAULT_PACK as string | null,
     lastSaveTimestamp: null as number | null,
     visitedLocations: {} as Record<string, boolean>,
+    traversedPassages: {} as Record<string, boolean>,
     placedObjects: {} as Record<string, PlacedObject[]>,
     mapObjectDurabilities: {} as Record<string, Record<string, number>>,
     mapObjectStates: {} as Record<string, Record<string, MapObjectState>>,
@@ -391,6 +397,13 @@ export interface GameState {
   equippedBackpack: string | null;
   lastSaveTimestamp: number | null;
   visitedLocations: Record<string, boolean>;
+  /**
+   * Every passage the player has walked through, keyed by `passageKey` of the two maps it joins —
+   * so coming through a door also discovers the door back. The map markers show a doorway or a
+   * trail's exit only once it is in here (a door the player opened is discovered by opening it).
+   * Sparse: absent means undiscovered.
+   */
+  traversedPassages: Record<string, boolean>;
   placedObjects: Record<string, PlacedObject[]>;
   mapObjectDurabilities: Record<string, Record<string, number>>;
   mapObjectStates: Record<string, Record<string, MapObjectState>>;
@@ -569,6 +582,8 @@ export interface GameState {
   setActiveBuffs: (buffs: BuffRecord[]) => void;
   setActiveDebuffs: (debuffs: DebuffRecord[]) => void;
   markLocationVisited: (mapId: string) => void;
+  markPassageTraversed: (fromMapId: string, toMapId: string) => void;
+  isPassageTraversed: (mapIdA: string, mapIdB: string) => boolean;
   setMapDiscovery: (discovery: MapDiscoverySave) => void;
   isLocationVisited: (mapId: string) => boolean;
   placeObject: (obj: PlacedObject) => void;
@@ -1065,7 +1080,7 @@ export const gameStore = createStore<GameState>()(
        *
        * **The only thing besides `addToInventory` that compacts the grid, and it compacts it
        * completely**: every `null` hole is closed rather than preserved. That is the deliberate
-       * exception to the positional-grid rule in CLAUDE.md — the player asked for it, so nothing
+       * exception to the positional-grid rule in AGENTS.md — the player asked for it, so nothing
        * is sliding under the cursor unbidden. The whole array is written back through the store
        * rather than spliced in place.
        *
@@ -1172,7 +1187,9 @@ export const gameStore = createStore<GameState>()(
         // `StatMultiplier` so it is the same one term for every present and future buff.
         return PLAYER_STATS.speed
           * state.getArmorMultiplier(StatMultiplier.SPEED)
-          * playerBuffs.multiplier(StatMultiplier.SPEED);
+          * playerBuffs.multiplier(StatMultiplier.SPEED)
+          // A slowing affliction means the same thing on the player as on an enemy.
+          * playerDebuffs.multiplier(StatMultiplier.SPEED);
       },
 
       /**
@@ -1216,6 +1233,17 @@ export const gameStore = createStore<GameState>()(
 
       isLocationVisited: (mapId) => {
         return !!get().visitedLocations[mapId];
+      },
+
+      markPassageTraversed: (fromMapId, toMapId) => {
+        const key = passageKey(fromMapId, toMapId);
+        // Written only on a first traversal — the store is IndexedDB.
+        if (get().traversedPassages[key]) return;
+        set((state) => ({ traversedPassages: { ...state.traversedPassages, [key]: true } }));
+      },
+
+      isPassageTraversed: (mapIdA, mapIdB) => {
+        return !!get().traversedPassages[passageKey(mapIdA, mapIdB)];
       },
 
       /** Called only by `MapDiscovery`, when a reveal uncovers at least one new cell. */

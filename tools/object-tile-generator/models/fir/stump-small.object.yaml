@@ -1,0 +1,13 @@
+# Small fir stump: the prunus stump (models/prunus/stump-small) in conifer red-brown bark,
+# narrower and a little taller (a straight, slim fir bole). Standard 1x1 stump cell, foot and box.
+name: fir-stump-small
+description: A small sawn-off fir stump, red-brown bark and a pale ringed top.
+cells: [1, 1]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  bark: {ramp: conifer_bark, bands: [-0.55, -0.05, 0.55]}
+instances:
+  - include: ../prunus/stump-small.object.yaml
+    foot: [8, 14]
+    seed: 23
+    stretch: [0.9, 0.95, 1.05]

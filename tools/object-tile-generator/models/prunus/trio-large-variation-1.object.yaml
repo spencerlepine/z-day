@@ -1,0 +1,11 @@
+# Prunus trio, large: three tall old prunus on a 2x2 footprint, the front-right slot open.
+# Built from trees of the family's clusters (`include` + `instance`); see the README's "Standard sizes".
+name: prunus-tree-trio-large-variation-1
+description: "Three tall old prunus on a 2x2 footprint, the front-right slot open. One collider around all the feet."
+cells: [2, 5]
+collider: bbox
+render: {depth_jump: 0.24, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: cluster-large-variation-3.object.yaml, instance: 0, foot: [8, 59], seed: 454, stretch: [1.0, 1.0, 1.02]}
+  - {include: cluster-large-variation-2.object.yaml, instance: 1, foot: [24, 61], seed: 455, stretch: [1.0, 1.0, 0.99]}
+  - {include: cluster-large-variation-1.object.yaml, instance: 2, foot: [10, 76], seed: 456, stretch: [1.0, 1.0, 0.88]}

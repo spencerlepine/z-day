@@ -1,0 +1,56 @@
+# Olive-drab canvas army squad tent pitched east-west (3x2 cells): low canvas side walls under a
+# shallow (~20 deg) ridge roof, so from the 35 deg camera both slopes show: the north slope catches
+# the light, the south slope sits in shade, and the ridge reads as the line between them. End poles
+# poke through the ridge; guy ropes run from them to stakes. The door is a rolled-up flap in the
+# south wall (the gable ends face east/west, edge-on to this camera; the vertical facing shows one). Base model: army-tent-collapsed-horizontal includes this file's materials.
+# Origin = middle of the south bottom edge; the collider is the canvas's ground footprint.
+name: army-tent-horizontal
+description: An olive-drab canvas army squad tent pitched east-west, door flap rolled up on the south side.
+cells: [3, 2]
+foot: [24, 30]
+box: [38, 12]
+shadow: {rx: 21, ry: 4, dy: -6}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  canvas: {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.62]}
+  seam:   {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.62], priority: 1.5}
+  flap:   {ramp: army-tent-flap, bands: [-0.5, -0.1, 0.4], priority: 2}
+  gap:    {ramp: army-tent-flap, bands: [0.99, 0.995, 0.999], priority: 2.5}
+  pole:   {ramp: dead_wood, bands: [0.1, 0.5, 0.95], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  roof: {k: 0.0, join: 0.0}
+  frame: {k: 0.0, join: 0.0}
+
+parts:
+  # low canvas side walls
+  - name: walls
+    group: body
+    mat: canvas
+    box: {c: [0, 0.75, 0.25], half: [1.16, 0.72, 0.25], radius: 0.01}
+    regions:
+      - {where: "z < 0.06", mat: seam}                                        # wet, muddy hem
+      - {where: "(y < 0.1) & (abs(x - 0.35) < 0.2)", mat: gap}                 # open doorway
+      - {where: "(y < 0.1) & (abs(x - 0.35) < 0.26) & (z > 0.38)", mat: flap}  # rolled-up flap
+  # the roof: a box turned 45 deg about x is a diamond in y-z; the squash about the eave line
+  # flattens it to a ~20 deg pitch (0.78 m half-span -> 0.28 m rise): any steeper and the
+  # north slope drops out of the 35 deg camera's view. Its lower half hides in the walls.
+  - name: roof
+    group: roof
+    mat: canvas
+    box: {c: [0, 0.75, 0.5], half: [1.2, 0.552, 0.552], radius: 0.01}
+    rot: [0, 0, 45]
+    squash: {scale: [1, 1, 0.36], center: [0, 0.75, 0.5]}
+    regions:
+      - {where: "abs(np.sin(x * 4.6 + 0.3)) > 0.97", mat: seam}                 # panel seams down the slopes
+      - {where: "z > 0.75", mat: seam}                                          # ridge strip
+      - {where: "(y < 0.75) & (abs(x - 0.55) < 0.13) & (abs(y - 0.35) < 0.11)", mat: flap}  # repair patch
+  # end poles poking through the ridge
+  - {name: pole-w, group: frame, mat: pole, cone: {a: [-1.1, 0.75, 0.6], b: [-1.1, 0.75, 1.0], r1: 0.05, r2: 0.045}}
+  - {name: pole-e, group: frame, mat: pole, cone: {a: [1.1, 0.75, 0.6], b: [1.1, 0.75, 1.0], r1: 0.05, r2: 0.045}}
+  # guy ropes from each pole top down to a stake past the end walls
+  - {name: rope-w, group: frame, mat: pole, cone: {a: [-1.12, 0.75, 0.95], b: [-1.38, 0.75, 0.02], r1: 0.045, r2: 0.045}}
+  - {name: rope-e, group: frame, mat: pole, cone: {a: [1.12, 0.75, 0.95], b: [1.38, 0.75, 0.02], r1: 0.045, r2: 0.045}}

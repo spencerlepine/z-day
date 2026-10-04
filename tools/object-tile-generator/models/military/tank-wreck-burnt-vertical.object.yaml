@@ -1,0 +1,12 @@
+# Burnt-out variant of tank-wreck-vertical.object.yaml (same geometry): paint burnt off to ashy char,
+# heat rust blooming through it.
+name: tank-wreck-burnt-vertical
+description: A burnt-out battle tank wreck lying north-south, blackened by fire and rusting.
+cells: [3,4]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint: {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  trim:  {ramp: tank-wreck-char, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.05, 0.6], priority: 1.5}
+instances:
+  - {include: tank-wreck-vertical.object.yaml, foot: [24,60], seed: 3}

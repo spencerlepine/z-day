@@ -1,0 +1,32 @@
+# bench-horizontal re-laid north-south: seat faces east, backrest on the west, for a bench along a
+# north-south path. Same parts with x/y swapped. Origin = middle of the bench's south end on the
+# ground; the bench extends north.
+name: bench-vertical
+description: A weathered park bench, wooden slats on cast-iron ends, lying north-south and facing east.
+cells: [1, 2]
+foot: [8, 30]
+box: [8, 15]
+shadow: {rx: 4.5, ry: 8, dy: -8}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  wood: {ramp: bench-bus-stop-wood}
+  iron: {ramp: bench-bus-stop-steel, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  frame: {k: 0.02}
+  slats: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: leg-front-s, group: frame, mat: iron, cone: {a: [0.15, 0.12, 0.0], b: [0.13, 0.12, 0.40], r1: 0.05, r2: 0.045}}
+  - {name: leg-back-s, group: frame, mat: iron, cone: {a: [-0.09, 0.12, 0.0], b: [-0.17, 0.12, 0.70], r1: 0.05, r2: 0.045}}
+  - {name: arm-s, group: frame, mat: iron, cone: {a: [0.17, 0.08, 0.54], b: [-0.15, 0.08, 0.56], r1: 0.045, r2: 0.045}}
+  - {name: leg-front-n, group: frame, mat: iron, cone: {a: [0.15, 1.56, 0.0], b: [0.13, 1.56, 0.40], r1: 0.05, r2: 0.045}}
+  - {name: leg-back-n, group: frame, mat: iron, cone: {a: [-0.09, 1.56, 0.0], b: [-0.17, 1.56, 0.70], r1: 0.05, r2: 0.045}}
+  - {name: arm-n, group: frame, mat: iron, cone: {a: [0.17, 1.60, 0.54], b: [-0.15, 1.60, 0.56], r1: 0.045, r2: 0.045}}
+  - {name: seat-1, group: slats, mat: wood, box: {c: [0.13, 0.84, 0.42], half: [0.055, 0.82, 0.03], radius: 0.01}}
+  - {name: seat-2, group: slats, mat: wood, box: {c: [0.01, 0.84, 0.42], half: [0.055, 0.82, 0.03], radius: 0.01}}
+  - {name: seat-3, group: slats, mat: wood, box: {c: [-0.10, 0.84, 0.43], half: [0.05, 0.82, 0.03], radius: 0.01}}
+  - {name: back-1, group: slats, mat: wood, box: {c: [-0.16, 0.84, 0.53], half: [0.03, 0.82, 0.045], radius: 0.01}}
+  - {name: back-2, group: slats, mat: wood, box: {c: [-0.18, 0.84, 0.70], half: [0.03, 0.82, 0.045], radius: 0.01}}

@@ -1,0 +1,11 @@
+# Fir cluster: firs of uneven height, crowded and staggered.
+name: fir-tree-cluster-medium-variation-3
+description: Four firs on a 2x2-cell footprint, firs of uneven height, crowded and staggered.
+cells: [2, 4]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-3.object.yaml, foot: [10, 43], seed: 61, stretch: [1.2, 1.2, 0.94], mirror: true}
+  - {include: medium-variation-1.object.yaml, foot: [23, 45], seed: 62, stretch: [1.15, 1.15, 0.92]}
+  - {include: medium-variation-3.object.yaml, foot: [9, 61], seed: 63, stretch: [1.15, 1.15, 0.9]}
+  - {include: medium-variation-2.object.yaml, foot: [23, 59], seed: 64, stretch: [1.12, 1.12, 0.85], mirror: true}

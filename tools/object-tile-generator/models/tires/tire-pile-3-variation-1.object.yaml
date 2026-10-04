@@ -1,0 +1,34 @@
+# Three worn car tires stacked flat, each a little off the one below. A tire is a squashed
+# ellipsoid (bulged tread) with its top/bottom sliced flat by subtract boxes (the sidewalls) and a
+# vertical cone subtracted for the rim hole; each tire is its own group with join 0 so the outline
+# draws a crisp seam between them.
+name: tire-pile-3-variation-1
+description: A stack of three worn car tires, lying flat.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5.5, ry: 3, dy: -3}
+seed: 11
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  rubber: {ramp: tire-single-rubber}
+  worn: {ramp: tire-single-rubber-worn}
+
+groups:
+  t1: {k: 0.0}
+  t2: {k: 0.0, join: 0.0}
+  t3: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: t1, mat: rubber, ellipsoid: {c: [0, 0.3, 0.095], r: [0.31, 0.31, 0.14]}}
+  - {group: t1, mat: rubber, op: subtract, cone: {a: [0, 0.3, -0.205], b: [0, 0.3, 0.395], r1: 0.17, r2: 0.17}}
+  - {group: t1, mat: rubber, op: subtract, box: {c: [0, 0.3, 0.385], half: [0.4, 0.4, 0.2]}}
+  - {group: t2, mat: worn, rot: [4, 0, 0], ellipsoid: {c: [0.045, 0.28, 0.285], r: [0.31, 0.31, 0.14]}}
+  - {group: t2, mat: worn, op: subtract, cone: {a: [0.066, 0.28, -0.014], b: [0.024, 0.28, 0.584], r1: 0.17, r2: 0.17}}
+  - {group: t2, mat: worn, op: subtract, rot: [4, 0, 0], box: {c: [0.025, 0.28, 0.574], half: [0.4, 0.4, 0.2]}}
+  - {group: t2, mat: worn, op: subtract, rot: [4, 0, 0], box: {c: [0.065, 0.28, -0.004], half: [0.4, 0.4, 0.2]}}
+  - {group: t3, mat: rubber, rot: [0, 0, -14], ellipsoid: {c: [-0.035, 0.31, 0.48], r: [0.31, 0.31, 0.14]}}
+  - {group: t3, mat: rubber, op: subtract, cone: {a: [-0.035, 0.383, 0.189], b: [-0.035, 0.237, 0.771], r1: 0.17, r2: 0.17}}
+  - {group: t3, mat: rubber, op: subtract, rot: [0, 0, -14], box: {c: [-0.035, 0.24, 0.761], half: [0.4, 0.4, 0.2]}}
+  - {group: t3, mat: rubber, op: subtract, rot: [0, 0, -14], box: {c: [-0.035, 0.38, 0.199], half: [0.4, 0.4, 0.2]}}

@@ -1,0 +1,40 @@
+# Corrugated steel shipping container lying east-west (3x2 cells), oxide-red paint gone to rust.
+# Base model for every horizontal container: the colour variants include this file and override
+# only `paint` / `rib` / `frame` / `rust` (an instance's top-level materials win over the include's).
+# Origin = the south-bottom edge at mid-length, so the foot is where the long south face meets the
+# ground; the collider is the body's ground footprint.
+name: shipping-container-horizontal-rust
+description: A rusty corrugated shipping container lying east-west.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 10]
+shadow: {rx: 23, ry: 3, dy: -4}
+seed: 3
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: shipping-container-rust, bands: [-0.3, 0.05, 0.6]}
+  rib:   {ramp: shipping-container-rust, bands: [0.05, 0.5, 0.95]}
+  frame: {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:  {ramp: shipping-container-rust, bands: [0.3, 0.95, 0.99], priority: 1.5}
+
+groups:
+  body: {k: 0.0}
+
+parts:
+  - name: body
+    group: body
+    mat: paint
+    box: {c: [0, 0.56, 0.65], half: [1.4, 0.56, 0.65], radius: 0.02}
+    regions:
+      # corrugation: vertical ribs on the long south face, cross ribs on the roof
+      - {where: "(y < 0.04) & (np.sin(x * 22) > 0.1)", mat: rib}
+      - {where: "(z > 1.27) & (np.sin(x * 22) > 0.4)", mat: rib}
+      # rust: creeping up from the bottom rail, drip streaks under the roof, blooms on the roof
+      - {where: "(z < 0.22 + 0.12 * np.sin(x * 2.3 + 1.1)) & (np.sin(x * 1.7 + 0.5) > -0.2)", mat: rust}
+      - {where: "(y < 0.04) & (abs(np.sin(x * 3.6 + 0.9)) > 0.988) & (z > 0.6)", mat: rust}
+      - {where: "(z > 1.27) & (np.sin(x * 3.1 + 0.3) * np.sin(y * 4.4 + 1.0) > 0.55)", mat: rust}
+      # steel frame: corner posts, top and bottom rails
+      - {where: "abs(x) > 1.32", mat: frame}
+      - {where: "(z > 1.21) & ((y < 0.08) | (y > 1.04))", mat: frame}
+      - {where: "z < 0.09", mat: frame}

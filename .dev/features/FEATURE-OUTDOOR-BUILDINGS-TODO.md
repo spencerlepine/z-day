@@ -1,0 +1,6 @@
+  -> Outdoor buildings
+  - Concrete builds, broken, variations
+  - Town homes
+  - Market houses, simple american downtown, resturaunt, broken down abandoned 
+  - Roofs/varations of roofs
+  - TODO

@@ -9,6 +9,7 @@ import { LightingSystem } from './systems/render/LightingSystem';
 import type { LightMapSource } from './entities/world/LightMap';
 import { TileClass } from './entities/world/LightingConfig';
 import { arrivalTile, overlapsZone, type TransitionZone } from './entities/world/MapTransition';
+import { weatherRuntime } from './entities/world/Weather';
 import { PlayerSystem } from './systems/actors/PlayerSystem';
 import { hydratePlayerBuffs, resetPlayerBuffs } from './systems/actors/PlayerBuffs';
 import { resetCamouflage } from './systems/actors/PlayerCamouflage';
@@ -20,6 +21,7 @@ import { RodentSystem } from './systems/actors/RodentSystem';
 import { CrowSystem } from './systems/actors/CrowSystem';
 import { CombatSystem } from './systems/gameplay/CombatSystem';
 import { MountedWeaponSystem } from './systems/gameplay/MountedWeaponSystem';
+import { WorldEffectSystem } from './systems/gameplay/WorldEffectSystem';
 import { ItemSystem } from './systems/gameplay/ItemSystem';
 import { InteractableSystem } from './systems/gameplay/InteractableSystem';
 import { PlacingSystem } from './systems/gameplay/PlacingSystem';
@@ -29,6 +31,8 @@ import { BloodSystem } from './systems/feedback/BloodSystem';
 import { DeathAnimationSystem } from './systems/feedback/DeathAnimationSystem';
 import { DustSystem } from './systems/feedback/DustSystem';
 import { DamageNumberSystem } from './systems/feedback/DamageNumberSystem';
+import { HeatBar } from './systems/feedback/HeatBar';
+import { ParticleSystem } from './systems/feedback/ParticleSystem';
 import { hitStop } from './systems/feedback/HitStop';
 import { worldTooltipSystem } from './systems/feedback/WorldTooltipSystem';
 import { SoundSystem } from './systems/audio/SoundSystem';
@@ -51,7 +55,7 @@ import { MapOverlay } from './ui/overlays/MapOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import type { StorySceneId } from './entities/world/StoryScenes';
-import { debugRuntime, ENTITY_LAYER_Z, lightingRuntime, MAX_FRAME_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z, AIM_LAYER_Z } from './constants';
+import { DEBUG_MODE, debugRuntime, ENTITY_LAYER_Z, lightingRuntime, MAX_FRAME_DT, setScreenShakeEnabled, TILE_SIZE, TOOLTIP_LAYER_Z, AIM_LAYER_Z } from './constants';
 import { viewport } from './systems/render/ViewportSystem';
 import { PLAYER_SOUNDS, PLAYER_STATS } from './entities/actors/PlayerConfig';
 import { ActorKind } from './entities/actors/ActorCollision';
@@ -149,7 +153,7 @@ screenManager.setChangeCallback((_from, to) => {
 
 requestPersistentStorage();
 
-// Test hook: lets the perf harness in tools/play-tester toggle the debug overlay
+// Test hook: lets the perf harness in tools/browser-play-tester toggle the debug overlay
 // before entering the game. Read-only handle on the store — mutations still go
 // through store actions.
 (window as unknown as { __gameStore: typeof gameStore }).__gameStore = gameStore;
@@ -308,8 +312,9 @@ async function bootGame() {
   const lighting = new LightingSystem(
     renderer.stage, renderer.app.screen.width, renderer.app.screen.height, viewport.scale,
   );
-  // Test hook: lets the play-test harness set the weather for screenshots.
+  // Test hooks: let the play-test harness drive the lighting and set the weather.
   (window as unknown as { __lighting: LightingSystem }).__lighting = lighting;
+  (window as unknown as { __weather: typeof weatherRuntime }).__weather = weatherRuntime;
 
   /**
    * What the light map needs from a chunk. The tile-id judgements live here rather than in
@@ -369,8 +374,7 @@ async function bootGame() {
     tileCulling.setChunk(chunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
     lighting.setMap(lightSourceFor(chunk));
     redrawDebugTileColliders(chunk);
-    musicSystem.playMusic(chunk.ambientMusic ?? null);
-    musicSystem.setAmbientSounds(chunk.ambientSounds ?? []);
+    musicSystem.setAmbience(chunk);
   }
 
   progress.begin(BootPhase.ENTITIES);
@@ -488,6 +492,8 @@ async function bootGame() {
   }, worldContainer, entityLayer);
   combatSystem.setPlayerSystem(playerSystem);
   combatSystem.setInteractableSystem(interactableSystem);
+  // The overheat bar for `_overheat` hand weapons; on the aim layer, like the mounted gun's own.
+  combatSystem.setHeatBar(new HeatBar(aimLayer, animationSystem));
 
   // Heavy guns fixed in the world. Spawned per chunk like the actors (boot here; resume and door
   // transitions below), after the collision world knows the chunk.
@@ -500,13 +506,19 @@ async function bootGame() {
   collisionWorld.registerColliderProvider('mountedWeapons', () => mountedWeaponSystem.getColliders());
   (window as unknown as { __mountedWeaponSystem: MountedWeaponSystem }).__mountedWeaponSystem = mountedWeaponSystem;
 
+  // Ambient world effects: the map's smoulders and steam. Purely visual and never saved;
+  // populated per chunk at the same three sites as the guns. Its sheets load with the other
+  // effect sheets below; a chunk handed in before then waits.
+  const worldEffectSystem = new WorldEffectSystem(entityLayer, animationSystem, camera);
+  if (chunk) worldEffectSystem.spawnForChunk(chunk);
+
   const throwableSystem = new ThrowableSystem(worldContainer, mapSystem, collisionWorld, enemySystem, soundSystem, animationSystem);
   throwableSystem.setEffectsLayer(effectsLayer);
   // The effect sheets (explosion, fire, blood, dust) are started here and awaited once, below,
   // just before the loop starts. Nothing between this point and there spawns an effect, and
   // each system already no-ops until its own sheet has arrived, so overlapping the three loads
   // with the remaining wiring is free.
-  const effectAssetsReady: Promise<void>[] = [throwableSystem.init()];
+  const effectAssetsReady: Promise<void>[] = [throwableSystem.init(), worldEffectSystem.init()];
   combatSystem.setThrowableSystem(throwableSystem);
 
   const bloodSystem = new BloodSystem(entityLayer, animationSystem);
@@ -544,6 +556,14 @@ async function bootGame() {
   enemySystem.setDustSystem(dustSystem);
   playerSystem.setDustSystem(dustSystem);
   throwableSystem.setDustSystem(dustSystem);
+
+  // Weapon trails — rocket smoke, flare sparks, the spray streams. Ground effects layer, like dust.
+  const particleSystem = new ParticleSystem(effectsLayer, animationSystem);
+  effectAssetsReady.push(particleSystem.init());
+  combatSystem.setParticleSystem(particleSystem);
+  throwableSystem.setParticleSystem(particleSystem);
+  (window as unknown as { __particleSystem: ParticleSystem }).__particleSystem = particleSystem;
+  (window as unknown as { __throwableSystem: ThrowableSystem }).__throwableSystem = throwableSystem;
 
   // Warning bubbles stay quiet mid-fight unless they opt out — see WarningPopupOptions.
   setWarningPopupCombatProvider(() => enemySystem.isInCombat());
@@ -601,6 +621,7 @@ async function bootGame() {
   minimapHud.setEnemySystem(enemySystem);
   minimapHud.setInteractableSystem(interactableSystem);
   minimapHud.setDogSystem(dogSystem);
+  minimapHud.setMountedWeaponSystem(mountedWeaponSystem);
   minimapHud.setMap(gameStore.getState().currentMap);
 
   const inventoryMenu = new InventoryOverlay(input, soundSystem);
@@ -618,6 +639,12 @@ async function bootGame() {
   mapOverlay.setEnemySystem(enemySystem);
   mapOverlay.setDogSystem(dogSystem);
   mapOverlay.setInteractableSystem(interactableSystem);
+  if (DEBUG_MODE) {
+    mapOverlay.setOnDebugTeleport((mapId) => {
+      closeMap();
+      travelTo(mapId, null);
+    });
+  }
   screenManager.register(chestOverlay);
   inventoryMenu.setOnDrop((drops) => {
     const pos = gameStore.getState().playerPosition;
@@ -819,6 +846,7 @@ async function bootGame() {
     crowSystem.clearAll();
     combatSystem.clearAll();
     mountedWeaponSystem.clearAll();
+    worldEffectSystem.clearAll();
     itemSystem.clearAll();
     placingSystem.clearAll();
     throwableSystem.clearAll();
@@ -826,6 +854,7 @@ async function bootGame() {
     damageNumbers.clearAll();
     worldTooltipSystem.clear();
     dustSystem.clearAll();
+    particleSystem.clearAll();
     deathAnimationSystem.clearAll();
     tileCulling.clear();
     lighting.clear();
@@ -850,9 +879,9 @@ async function bootGame() {
       rodentSystem.spawnForChunk(newChunk);
       crowSystem.spawnForChunk(newChunk);
       mountedWeaponSystem.spawnForChunk(newChunk);
+      worldEffectSystem.spawnForChunk(newChunk);
       playerSystem.setIndoor(newChunk.indoor === true);
-      musicSystem.playMusic(newChunk.ambientMusic ?? null);
-      musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
+      musicSystem.setAmbience(newChunk);
       camera.follow(
         player.centerX,
         player.centerY,
@@ -863,6 +892,93 @@ async function bootGame() {
     gameStore.getState().markLocationVisited(state.currentMap);
     gameStore.getState().touchSaveTimestamp();
   };
+
+  /**
+   * Fades to a new chunk and populates it — the door path, and the map's `DEBUG_MODE` pin
+   * teleport. `fromMap` picks the destination's door back to arrive on; null lands on its spawn.
+   */
+  function travelTo(destination: string, fromMap: string | null) {
+    transitionSystem.transition(
+      destination,
+      () => {
+        interactableSystem.clearAll();
+        enemySystem.clearAll();
+        dogSystem.clearAll();
+        rodentSystem.clearAll();
+        crowSystem.clearAll();
+        combatSystem.clearAll();
+        mountedWeaponSystem.clearAll();
+        itemSystem.clearAll();
+        placingSystem.clearAll();
+        throwableSystem.clearAll();
+        bloodSystem.clearAll();
+        damageNumbers.clearAll();
+        dustSystem.clearAll();
+        particleSystem.clearAll();
+        deathAnimationSystem.clearAll();
+        worldEffectSystem.clearAll();
+        worldTooltipSystem.clear();
+        tileCulling.clear();
+        lighting.clear();
+        effectsLayer.removeChildren();
+      },
+      async (mapId) => {
+        const newChunk = await mapSystem.loadChunk(mapId);
+        if (!newChunk) return undefined;
+        tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
+        lighting.setMap(lightSourceFor(newChunk));
+        collisionWorld.setActiveChunk(newChunk);
+        redrawDebugTileColliders(newChunk);
+        if (newChunk.interactables) {
+          interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
+        }
+        minimapHud.setMap(newChunk.id);
+        placingSystem.spawnForChunk(newChunk.id);
+        itemSystem.spawnForChunk(newChunk.id);
+        // The player moves first: every actor spawn measures its safety radius from the
+        // player and refreshes the body lists from their box, so spawning before this
+        // placed the first wave against the OLD map's player position. They land just inside
+        // the new map's door back to the old one when it declares an `arrival` (a trail's
+        // opening, a wall door), else on its spawn — see `arrivalTile`.
+        const arrival = arrivalTile(newChunk, fromMap);
+        gameStore.getState().updatePosition({
+          x: arrival.x * TILE_SIZE,
+          y: arrival.y * TILE_SIZE,
+        });
+        // Facing into the map, away from the door they came through. Presentation state on the
+        // façade (`Entity.direction`), not the save — the next step overrides it as ever.
+        if (arrival.facing) player.direction = arrival.facing;
+        enemySystem.spawnForChunk(newChunk);
+        dogSystem.spawnForChunk(newChunk);
+        rodentSystem.spawnForChunk(newChunk);
+        crowSystem.spawnForChunk(newChunk);
+        mountedWeaponSystem.spawnForChunk(newChunk);
+        worldEffectSystem.spawnForChunk(newChunk);
+        playerSystem.setIndoor(newChunk.indoor === true);
+        musicSystem.setAmbience(newChunk);
+        gameStore.getState().setCurrentMap(newChunk.id);
+        gameStore.getState().markLocationVisited(newChunk.id);
+        // Discovers the door walked through and the one back, for the map markers. A debug
+        // teleport (`fromMap` null) came through no door.
+        if (fromMap) gameStore.getState().markPassageTraversed(fromMap, newChunk.id);
+        debugRuntime.log(`[DEBUG] map transition: ${fromMap} → ${newChunk.id} arrival tile:(${arrival.x},${arrival.y})`);
+        camera.follow(
+          arrival.x * TILE_SIZE + PLAYER_STATS.hitboxW / 2,
+          arrival.y * TILE_SIZE + PLAYER_STATS.hitboxH / 2,
+        );
+        // entityLayer/tooltipLayer sit on the stage and mirror worldContainer's
+        // transform by hand. The loop's sync is skipped while `transitioning`, so
+        // without this the depth-sorted wall tiles, interactables and the player
+        // draw at the OLD camera offset for the whole fade-in and then snap.
+        syncCameraTransform();
+        tileCulling.update(camera);
+        return { name: newChunk.name, difficulty: newChunk.difficulty, cutscene: newChunk.cutscene };
+      },
+      async (info) => {
+        if (info?.cutscene) await storyDirector.playCutsceneAndWait(info.cutscene);
+      },
+    );
+  }
 
   /** AABB test of the player against a door's tile rectangle, used to trigger map transitions. */
   function playerOverlapsDoor(door: TransitionZone): boolean {
@@ -993,6 +1109,7 @@ async function bootGame() {
       crowSystem.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
+      particleSystem.update(rawDt);
       // Kept ticking while dead: the player's own death animation plays over the death screen.
       deathAnimationSystem.update(rawDt);
       // Or the death screen would render un-graded.
@@ -1148,6 +1265,7 @@ async function bootGame() {
       damageNumbers.update(rawDt);
       bloodSystem.update(rawDt);
       dustSystem.update(rawDt);
+      particleSystem.update(rawDt);
       deathAnimationSystem.update(rawDt);
       const t1 = stamp();
       interactableSystem.update(rawDt);
@@ -1196,6 +1314,8 @@ async function bootGame() {
       // freezes the clock with no pause flag reaching LightingSystem.
       lighting.update(rawDt);
       tileCulling.animate(rawDt);
+      // After the player and camera moved, so the cull reads this frame's view.
+      worldEffectSystem.update(rawDt);
       camera.updateShake(rawDt);
       tileCulling.update(camera);
       syncCameraTransform();
@@ -1203,83 +1323,8 @@ async function bootGame() {
       const openedDoors = interactableSystem.getOpenedDoorsWithDestination();
       for (const door of openedDoors) {
         if (playerOverlapsDoor(door)) {
-          // Read now: the store's `currentMap` is still the map being left, which is what picks the
-          // destination's door back (and so where on it the player arrives).
-          const fromMap = gameStore.getState().currentMap;
-          transitionSystem.transition(
-            door.destination,
-            () => {
-              interactableSystem.clearAll();
-              enemySystem.clearAll();
-              dogSystem.clearAll();
-              rodentSystem.clearAll();
-              crowSystem.clearAll();
-              combatSystem.clearAll();
-              itemSystem.clearAll();
-              placingSystem.clearAll();
-              throwableSystem.clearAll();
-              bloodSystem.clearAll();
-              damageNumbers.clearAll();
-              dustSystem.clearAll();
-              deathAnimationSystem.clearAll();
-              worldTooltipSystem.clear();
-              tileCulling.clear();
-              lighting.clear();
-              effectsLayer.removeChildren();
-            },
-            async (mapId) => {
-              const newChunk = await mapSystem.loadChunk(mapId);
-              if (!newChunk) return undefined;
-              tileCulling.setChunk(newChunk, groundLayer, wallLayer, decorationsLayer, entityLayer);
-              lighting.setMap(lightSourceFor(newChunk));
-              collisionWorld.setActiveChunk(newChunk);
-              redrawDebugTileColliders(newChunk);
-              if (newChunk.interactables) {
-                interactableSystem.spawnForChunk(newChunk.id, newChunk.interactables);
-              }
-              minimapHud.setMap(newChunk.id);
-              placingSystem.spawnForChunk(newChunk.id);
-              itemSystem.spawnForChunk(newChunk.id);
-              // The player moves first: every actor spawn measures its safety radius from the
-              // player and refreshes the body lists from their box, so spawning before this
-              // placed the first wave against the OLD map's player position. They land just inside
-              // the new map's door back to the old one when it declares an `arrival` (a trail's
-              // opening, a wall door), else on its spawn — see `arrivalTile`.
-              const arrival = arrivalTile(newChunk, fromMap);
-              gameStore.getState().updatePosition({
-                x: arrival.x * TILE_SIZE,
-                y: arrival.y * TILE_SIZE,
-              });
-              // Facing into the map, away from the door they came through. Presentation state on the
-              // façade (`Entity.direction`), not the save — the next step overrides it as ever.
-              if (arrival.facing) player.direction = arrival.facing;
-              enemySystem.spawnForChunk(newChunk);
-              dogSystem.spawnForChunk(newChunk);
-              rodentSystem.spawnForChunk(newChunk);
-              crowSystem.spawnForChunk(newChunk);
-              mountedWeaponSystem.spawnForChunk(newChunk);
-              playerSystem.setIndoor(newChunk.indoor === true);
-              musicSystem.playMusic(newChunk.ambientMusic ?? null);
-              musicSystem.setAmbientSounds(newChunk.ambientSounds ?? []);
-              gameStore.getState().setCurrentMap(newChunk.id);
-              gameStore.getState().markLocationVisited(newChunk.id);
-              debugRuntime.log(`[DEBUG] map transition: ${fromMap} → ${newChunk.id} arrival tile:(${arrival.x},${arrival.y})`);
-              camera.follow(
-                arrival.x * TILE_SIZE + PLAYER_STATS.hitboxW / 2,
-                arrival.y * TILE_SIZE + PLAYER_STATS.hitboxH / 2,
-              );
-              // entityLayer/tooltipLayer sit on the stage and mirror worldContainer's
-              // transform by hand. The loop's sync is skipped while `transitioning`, so
-              // without this the depth-sorted wall tiles, interactables and the player
-              // draw at the OLD camera offset for the whole fade-in and then snap.
-              syncCameraTransform();
-              tileCulling.update(camera);
-              return { name: newChunk.name, difficulty: newChunk.difficulty, cutscene: newChunk.cutscene };
-            },
-            async (info) => {
-              if (info?.cutscene) await storyDirector.playCutsceneAndWait(info.cutscene);
-            },
-          );
+          // Read now: the store's `currentMap` is still the map being left.
+          travelTo(door.destination, gameStore.getState().currentMap);
           break;
         }
       }

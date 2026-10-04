@@ -1,0 +1,10 @@
+# Fir pair, small: two young firs side by side, the right one a little taller.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: fir-tree-pair-small-variation-1
+description: "Two young firs side by side, the right one a little taller. One collider around both feet."
+cells: [2, 2]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: small-variation-1.object.yaml, foot: [8, 29], seed: 104, stretch: [0.95, 0.95, 0.95]}
+  - {include: small-variation-2.object.yaml, foot: [24, 28], seed: 105, stretch: [0.95, 0.95, 1.12], mirror: true}

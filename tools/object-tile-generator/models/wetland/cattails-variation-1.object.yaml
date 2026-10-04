@@ -1,0 +1,42 @@
+# Cattails, 1x2 lake/swamp-edge filler: a stand of tall upright stalks, five topped by fat
+# rust-brown spikes, with a few strap leaves arching out low. Spikes are thick (r 0.07 m) so they
+# read as dark beads at 1x against water, grass and dirt. Walk-through: no collider; the cell
+# sorts at the foot (small-tree footprint).
+name: cattails-variation-1
+description: A stand of cattails with rust-brown seed spikes. Non-blocking lake and swamp edge filler.
+cells: [1, 2]
+foot: [8, 29]
+box: null
+shadow: {rx: 6, ry: 2, dy: -0.5}
+seed: 1
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.9, threshold: 0.35}}
+
+materials:
+  stalk: {ramp: cattails_reeds_leaf, bands: [-0.2, 0.2, 0.6]}
+  head: {ramp: cattails_reeds_head, bands: [-0.2, 0.2, 0.6], priority: 1}
+
+groups:
+  base: {k: 0.04}
+  stalks: {k: 0.02, join: 0.0}
+  leaves: {k: 0.02, join: 0.0}
+  heads: {k: 0.02, join: 0.0}
+
+parts:
+  # wet root mound
+  - {name: base, group: base, mat: stalk, ellipsoid: {c: [0, 0.06, 0.07], r: [0.24, 0.16, 0.09]}, noise: {amp: 0.02, freq: 12}}
+  # upright stalks, each poking a short tip above its spike
+  - {group: stalks, mat: stalk, cone: {a: [-0.14, 0.12, 0.05], b: [-0.3, 0.2, 1.8], r1: 0.05, r2: 0.045}}
+  - {group: stalks, mat: stalk, cone: {a: [0.0, 0.14, 0.05], b: [-0.02, 0.22, 1.95], r1: 0.05, r2: 0.045}}
+  - {group: stalks, mat: stalk, cone: {a: [0.12, 0.12, 0.05], b: [0.3, 0.18, 1.75], r1: 0.05, r2: 0.045}}
+  - {group: stalks, mat: stalk, cone: {a: [-0.06, 0.0, 0.05], b: [-0.16, -0.04, 1.45], r1: 0.05, r2: 0.045}}
+  - {group: stalks, mat: stalk, cone: {a: [0.07, 0.0, 0.05], b: [0.14, -0.06, 1.55], r1: 0.05, r2: 0.045}}
+  # seed spikes just below the stalk tips
+  - {group: heads, mat: head, cone: {a: [-0.262, 0.181, 1.38], b: [-0.285, 0.193, 1.64], r1: 0.065, r2: 0.065}}
+  - {group: heads, mat: head, cone: {a: [-0.016, 0.202, 1.53], b: [-0.018, 0.213, 1.79], r1: 0.065, r2: 0.065}}
+  - {group: heads, mat: head, cone: {a: [0.256, 0.165, 1.33], b: [0.283, 0.174, 1.59], r1: 0.065, r2: 0.065}}
+  - {group: heads, mat: head, cone: {a: [-0.130, -0.028, 1.03], b: [-0.149, -0.035, 1.29], r1: 0.065, r2: 0.065}}
+  - {group: heads, mat: head, cone: {a: [0.120, -0.043, 1.13], b: [0.133, -0.054, 1.39], r1: 0.065, r2: 0.065}}
+  # strap leaves arching out low
+  - {group: leaves, mat: stalk, cone: {a: [-0.08, 0.04, 0.05], b: [-0.40, -0.02, 0.60], r1: 0.055, r2: 0.045}}
+  - {group: leaves, mat: stalk, cone: {a: [0.08, 0.04, 0.05], b: [0.40, 0.00, 0.70], r1: 0.055, r2: 0.045}}
+  - {group: leaves, mat: stalk, cone: {a: [0.0, -0.02, 0.04], b: [0.04, -0.12, 0.62], r1: 0.055, r2: 0.045}}

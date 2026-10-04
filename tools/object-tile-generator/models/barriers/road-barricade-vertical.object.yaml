@@ -1,0 +1,47 @@
+# Wooden road barricade (sawhorse) standing north-south: the same parts and colours as
+# road-barricade-horizontal.object.yaml, turned. Striped planks hang on both sides (from the
+# south a single plank is edge-on), tilted with the splayed legs so their faces catch the camera.
+# Origin = middle of the south end; the barricade runs north from y 0 to y 1.65.
+name: road-barricade-vertical
+description: A wooden sawhorse road barricade, north-south, its plank striped faded orange and off-white.
+cells: [1, 2]
+foot: [8, 29]
+box: [10, 16]
+shadow: {rx: 5, ry: 8, dy: -8}
+seed: 3
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood: {ramp: dead_wood}
+  orange: {ramp: traffic-cone-orange}
+  white: {ramp: traffic-cone-band, priority: 1.5}
+  # the east plank faces away from the light: lift it out of the shade tone
+  orange-e: {ramp: traffic-cone-orange, bands: [-0.95, -0.6, 0.3]}
+  white-e: {ramp: traffic-cone-band, bands: [-0.95, -0.6, 0.3], priority: 1.5}
+
+groups:
+  frame: {k: 0.0}
+  plank: {k: 0.0, join: 0.0}
+
+parts:
+  # A-frames at each end: a west and an east leg meeting under the beam
+  - {name: leg-s-w, group: frame, mat: wood, cone: {a: [-0.3, 0.14, 0.0], b: [-0.03, 0.22, 0.68], r1: 0.05, r2: 0.045}}
+  - {name: leg-s-e, group: frame, mat: wood, cone: {a: [0.3, 0.14, 0.0], b: [0.03, 0.22, 0.68], r1: 0.05, r2: 0.045}}
+  - {name: leg-n-w, group: frame, mat: wood, cone: {a: [-0.3, 1.52, 0.0], b: [-0.03, 1.44, 0.68], r1: 0.05, r2: 0.045}}
+  - {name: leg-n-e, group: frame, mat: wood, cone: {a: [0.3, 1.52, 0.0], b: [0.03, 1.44, 0.68], r1: 0.05, r2: 0.045}}
+  - {name: beam, group: frame, mat: wood, box: {c: [0, 0.83, 0.71], half: [0.06, 0.74, 0.04], radius: 0.01}}
+  # striped planks on both sides, leaning in with the legs
+  - name: plank-w
+    group: plank
+    mat: orange
+    rot: [-22, 0, 0]
+    box: {c: [-0.17, 0.83, 0.42], half: [0.03, 0.8, 0.13], radius: 0.01}
+    regions:
+      - {where: "(y + 10.1) % 0.56 < 0.28", mat: white}
+  - name: plank-e
+    group: plank
+    mat: orange-e
+    rot: [22, 0, 0]
+    box: {c: [0.17, 0.83, 0.42], half: [0.03, 0.8, 0.13], radius: 0.01}
+    regions:
+      - {where: "(y + 10.1) % 0.56 < 0.28", mat: white-e}

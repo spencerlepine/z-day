@@ -1,0 +1,10 @@
+# Hemlock pair, large: two tall old hemlocks side by side.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: hemlock-tree-pair-large-variation-1
+description: "Two tall old hemlocks side by side. One collider around both feet."
+cells: [2, 4]
+collider: bbox
+render: {depth_jump: 0.1, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-1.object.yaml, foot: [8, 60], seed: 224, stretch: [0.95, 0.95, 1.3]}
+  - {include: medium-variation-3.object.yaml, foot: [24, 61], seed: 225, stretch: [0.95, 0.95, 1.22], mirror: true}

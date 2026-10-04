@@ -1,0 +1,44 @@
+# Galvanized steel street trash can knocked over on its side, its open mouth turned toward the
+# camera (south-east, via the 30-degree view yaw) and a split black bin bag spilling out with
+# paper scraps. Same can and materials as trash-can-lid-on. 1x1, the collider is the lying can's
+# footprint (the spilled bag does not block).
+name: trash-can-knocked-over
+description: A galvanized steel trash can knocked on its side, a split bin bag spilling from its mouth.
+cells: [1, 1]
+views: [30]
+foot: [8, 10]
+box: [9, 5]
+scale: 0.85
+shadow: {rx: 5.5, ry: 2.5, dy: -1}
+seed: 23
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  steel: {ramp: trash-can-steel}
+  rib: {ramp: trash-can-steel, bands: [0.05, 0.55, 0.95], priority: 2}
+  rim: {ramp: trash-can-steel, bands: [-0.6, -0.2, 0.2], priority: 2}
+  inside: {ramp: trash-can-bag, bands: [0.9, 0.95, 0.99], priority: 2}
+  bag: {ramp: trash-can-bag, bands: [-0.2, 0.3, 0.75]}
+  paper: {ramp: cattails_reeds_plume, priority: 3}
+
+groups:
+  can: {k: 0.0}
+  spill: {k: 0.03, join: 0.0}
+
+parts:
+  # can axis along y, closed bottom to the north, mouth to the south
+  - name: body
+    group: can
+    mat: steel
+    cone: {a: [0, 0.28, 0.21], b: [0, -0.24, 0.21], r1: 0.2, r2: 0.215}
+    regions:
+      - {where: "((y > 0.07) & (y < 0.12)) | ((y > -0.13) & (y < -0.08))", mat: rib}
+      - {where: "(y < -0.22) & (x*x + (z - 0.21)**2 >= 0.0342)", mat: rim}
+      - {where: "x*x + (z - 0.21)**2 < 0.0342", mat: inside}
+  - {name: cut-bottom, group: can, mat: steel, op: subtract, box: {c: [0, 0.8, 0.2], half: [0.6, 0.5, 0.6]}}
+  - {name: cut-mouth, group: can, mat: steel, op: subtract, box: {c: [0, -0.75, 0.2], half: [0.6, 0.5, 0.6]}}
+  - {name: hollow, group: can, mat: steel, op: subtract, cone: {a: [0, -0.8, 0.21], b: [0, 0.15, 0.21], r1: 0.185, r2: 0.185}}
+  # the spill, on the ground in front of the mouth
+  - {name: bag, group: spill, mat: bag, ellipsoid: {c: [0.06, -0.44, 0.08], r: [0.16, 0.1, 0.09]}, noise: {amp: 0.015, freq: 9}}
+  - {name: paper-1, group: spill, mat: paper, box: {c: [-0.2, -0.42, 0.012], half: [0.06, 0.045, 0.012], radius: 0.005}, rot: [0, 25, 0]}
+  - {name: paper-2, group: spill, mat: paper, box: {c: [0.27, -0.3, 0.012], half: [0.05, 0.04, 0.012], radius: 0.005}, rot: [0, -15, 0]}

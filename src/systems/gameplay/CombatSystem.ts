@@ -6,6 +6,12 @@
  * first enemy along ray; shotgun pierces all within impact radius up to max range.
  * Ammo is consumed from inventory; empty weapons play a dry click and apply cooldown.
  * Throwables delegate to ThrowableSystem once the throw target is resolved.
+ * Spray (flamethrower, extinguisher): the same ray, short and piercing, once per cooldown tick
+ * while attack is held — no ammo, no tracer.
+ *
+ * Overheat is generic: any weapon whose metadata declares `_overheat` gets a gauge (`WeaponHeat`,
+ * one per item id, cooling while holstered), the shared heat bar over the player, and a lockout
+ * during which a trigger press only dry-clicks. Nothing here names a weapon to do it.
  *
  * Aiming is assisted: ranged and thrown attacks snap to the nearest enemy inside the
  * weapon's detection range and within `AIM_ASSIST_ARC_DEGREES` of the player's facing,
@@ -24,8 +30,14 @@ import { Enemy, EnemyState } from '../../entities/actors/Enemy';
 import { isShootablePlacedTarget, ITEM_REGISTRY, ItemId, ThrowType, WeaponType } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
 import { PLAYER_ATTACK_ANIM_DURATION, PLAYER_SOUNDS, PLAYER_STATS } from '../../entities/actors/PlayerConfig';
+import { WeaponHeat } from '../../entities/items/WeaponHeat';
+import { applyDebuff, type DebuffApplication } from '../../entities/traits/Debuffs';
 import { gameStore } from '../../state/gameStore';
 import type { AnimationSystem } from '../render/AnimationSystem';
+import type { HeatBar } from '../feedback/HeatBar';
+import { RateEmitter } from '../feedback/Emitters';
+import type { ParticleSystem } from '../feedback/ParticleSystem';
+import type { VfxEffect } from '../../entities/VfxEffect';
 import { DustSystem } from '../feedback/DustSystem';
 import { EnemySystem } from '../actors/EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
@@ -36,6 +48,8 @@ import { breakCamouflage, updateCamouflage } from '../actors/PlayerCamouflage';
 import { PlayerSystem } from '../actors/PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { ThrowableSystem } from './ThrowableSystem';
+import { marchRay, RayStop } from './RayMarch';
+import { jitterSpray } from './SprayCone';
 
 /**
  * Auto-aim radius used when a weapon doesn't declare its own `_detectionRange`.
@@ -98,6 +112,24 @@ const TRACER_SPEED = 1200;
 /** Length of the tracer line in pixels. */
 const TRACER_LENGTH = 8;
 
+/** How a `castRay` presents itself; the march and the damage are the same either way. */
+interface RayOptions {
+  /** Keep going through enemies (shotgun, spray) rather than stopping at the first. */
+  piercing?: boolean;
+  /** A strong bullet passes through trees and fences (`strongBulletCanPenetrate`); walls still stop it. */
+  strong?: boolean;
+  /** Pixels from the start before the tracer is drawn — the ray itself hits from the start. */
+  tracerSkip?: number;
+  /** Inflicted on every enemy the ray hits (the extinguisher's slow), through `applyDebuff`. */
+  debuff?: DebuffApplication | null;
+  /**
+   * A bullet (the default): draws its tracer, kicks up dust and plays the ricochet where it
+   * stops, and sets off a shootable container it reaches. A spray does none of that — a tank in
+   * its path just stops it, like any collider.
+   */
+  bullet?: boolean;
+}
+
 interface BulletTracer {
   x: number;
   y: number;
@@ -108,6 +140,33 @@ interface BulletTracer {
 }
 
 const EMPTY_SOUND = '/sfx/firearms/dry-fire.ogg';
+
+/**
+ * How far off an auto-aimed spray tick may wander from its target's centre, as a fraction of the
+ * spray's hit radius. Under 1 with margin for the ray's sample spacing, so the tick always lands.
+ */
+const SPRAY_ON_TARGET_FRACTION = 0.7;
+
+/** Spray particles emitted per second while a stream is live. */
+const SPRAY_PARTICLE_RATE = 70;
+
+/** Px ahead of the player's centre a spray stream's particles start — about the nozzle. */
+const SPRAY_MUZZLE_PX = 5;
+
+/**
+ * Fraction of the tick's half-angle a stream particle is scattered within around the tick's ray,
+ * so the drawn stream sits over where the damage goes rather than filling the whole cone.
+ */
+const SPRAY_PARTICLE_SPREAD = 0.6;
+
+/**
+ * A stream stays drawn this many tick intervals after its last tick, bridging to the next one;
+ * releasing the trigger lets it run out.
+ */
+const SPRAY_STREAM_HOLD_TICKS = 1.25;
+
+/** `playAtOnce` key for a spray's fire sound, so a held trigger loops it rather than stacking it. */
+const SPRAY_SOUND_KEY = 'player-spray';
 
 /** A bullet stopped by a wall, tree or obstacle — not by an enemy, whose hurt voice covers that. */
 const BULLET_IMPACT_SOUND = '/sfx/firearms/impact.ogg';
@@ -151,6 +210,18 @@ export class CombatSystem {
   /** Seconds since the player last pressed anything, and the counter it was read from. */
   private idleSeconds = 0;
   private lastActivityCounter = -1;
+  /** Heat of every `_overheat` hand weapon, held or holstered. Transient; reset in `clearAll`. */
+  private weaponHeat = new WeaponHeat();
+  private heatBar: HeatBar | null = null;
+  private particleSystem: ParticleSystem | null = null;
+  /**
+   * The spray stream being drawn: the last tick's ray, held for a little past the next tick so the
+   * stream is continuous while the trigger is down. Visual only; null when nothing sprays.
+   */
+  private sprayStream: {
+    effect: VfxEffect; angle: number; length: number; halfAngle: number; remaining: number;
+  } | null = null;
+  private sprayEmitter = new RateEmitter(SPRAY_PARTICLE_RATE);
   // Play-test debug logging — player health is damaged from several systems
   // (enemy melee, explosions, barbwire), so watch the store value centrally.
   private debugLastHealth = -1;
@@ -217,6 +288,16 @@ export class CombatSystem {
     this.dustSystem = dustSystem;
   }
 
+  /** The heat bar for `_overheat` hand weapons — its own instance; the mounted gun has another. */
+  setHeatBar(heatBar: HeatBar) {
+    this.heatBar = heatBar;
+  }
+
+  /** Draws the spray streams. */
+  setParticleSystem(particleSystem: ParticleSystem) {
+    this.particleSystem = particleSystem;
+  }
+
   private logDebugPlayerDamage() {
     const health = gameStore.getState().health;
     if (this.debugLastHealth < 0) {
@@ -239,6 +320,8 @@ export class CombatSystem {
     // Ticked once per frame here rather than per enemy — the camouflage checks in
     // EnemySystem are then pure reads.
     updateCamouflage(dt);
+    // Every gauge cools, held or not, before this frame's shot can add heat.
+    this.weaponHeat.update(dt);
 
     if (this.attackCooldownTimer > 0) {
       this.attackCooldownTimer -= dt;
@@ -271,6 +354,8 @@ export class CombatSystem {
 
     this.updateTracers(dt);
     this.updateCrosshairIndicator(dt);
+    this.updateHeatBar(dt);
+    this.updateSprayStream(dt);
 
     if (debugRuntime.overlayEnabled) {
       this.updateDebugVisuals(dt);
@@ -315,29 +400,64 @@ export class CombatSystem {
     }
   }
 
-  private performPlayerAttack() {
+  /**
+   * The weapon in the active slot, or null. A slot whose item is no longer in the inventory
+   * counts as empty (matching the HUD, which renders such a slot blank).
+   */
+  private getHeldItemId(): string | null {
     const state = gameStore.getState();
     const equipped = state.equippedSlots[state.activeSlotIndex];
-    // Treat a slot whose item is no longer in the inventory as empty (matches the
-    // HUD, which renders such a slot blank). An empty slot performs the default
-    // unarmed melee attack rather than a dry weapon click.
-    const hasItem = equipped ? state.inventory.some((s) => s?.itemId === equipped) : false;
-    const def = equipped && hasItem ? ITEM_REGISTRY[equipped] : null;
+    return equipped && state.inventory.some((s) => s?.itemId === equipped) ? equipped : null;
+  }
+
+  private performPlayerAttack() {
+    const equipped = this.getHeldItemId();
+    // An empty slot performs the default unarmed melee attack rather than a dry weapon click.
+    const def = equipped ? ITEM_REGISTRY[equipped] : null;
     const weaponType = def?.metadata?._weaponType;
+
+    // A locked-out weapon doesn't fire at all — no camouflage break, no cooldown. Held, the
+    // trigger is silent; each fresh press dry-clicks, as on a mounted gun.
+    const heat = this.weaponHeat.gaugeFor(equipped);
+    if (heat && !heat.canFire) {
+      if (this.input.justPressed(Action.ATTACK)) this.soundSystem.play(EMPTY_SOUND);
+      return;
+    }
 
     // Any attack blows camouflage cover for a while, so a hidden player can't farm
     // camouflaged enemies with impunity.
     breakCamouflage();
 
+    let fired = true;
     if (!def || !weaponType || weaponType === WeaponType.MELEE) {
       this.performMeleeAttack(def);
     } else if (weaponType === WeaponType.RANGED) {
-      this.performRangedAttack(equipped!, def);
+      fired = this.performRangedAttack(equipped!, def);
     } else if (weaponType === WeaponType.THROWABLE) {
-      this.performThrowableAttack(equipped!, def);
+      fired = this.performThrowableAttack(equipped!, def);
     } else if (weaponType === WeaponType.LAUNCHER) {
-      this.performLauncherAttack(def);
+      fired = this.performLauncherAttack(def);
+    } else if (weaponType === WeaponType.SPRAY) {
+      this.performSprayAttack(def);
     }
+
+    // Only an attack that actually went off heats the weapon — a dry fire doesn't.
+    if (heat && fired && heat.addShot()) {
+      this.heatBar?.flashPeak();
+      this.soundSystem.play(EMPTY_SOUND);
+      debugRuntime.log(`[DEBUG] ${equipped} overheated`);
+    }
+  }
+
+  /**
+   * The heat bar over the player for the held weapon's gauge; hidden for a weapon with none, and
+   * while mounted (the gun shows its own).
+   */
+  private updateHeatBar(dt: number) {
+    if (!this.heatBar) return;
+    const heat = this.input.getMode() === InputMode.MOUNTED ? null : this.weaponHeat.gaugeFor(this.getHeldItemId());
+    if (heat) this.heatBar.update(dt, heat);
+    else this.heatBar.hide();
   }
 
   /**
@@ -389,8 +509,9 @@ export class CombatSystem {
   /**
    * Fires a gun: consumes ammo and casts a hitscan ray. The cooldown is applied even
    * on a dry fire, so spamming an empty weapon isn't free. Only the shotgun pierces.
+   * Returns whether a round was fired.
    */
-  private performRangedAttack(weaponId: string, def: typeof ITEM_REGISTRY[string]) {
+  private performRangedAttack(weaponId: string, def: typeof ITEM_REGISTRY[string]): boolean {
     const meta = def.metadata!;
     const ammoCost = meta._ammoCost!;
     const ammoType = meta._ammoType!;
@@ -403,7 +524,7 @@ export class CombatSystem {
 
     if (ammoCount <= 0) {
       this.soundSystem.play(EMPTY_SOUND);
-      return;
+      return false;
     }
 
     // Fire as long as at least one round is available; if the remaining ammo is
@@ -423,7 +544,83 @@ export class CombatSystem {
     const piercing = weaponId === ItemId.SHOTGUN;
     const strong = ITEM_REGISTRY[ammoType]?.metadata?._strongBullet === true;
 
-    this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, piercing, strong);
+    this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, { piercing, strong });
+    return true;
+  }
+
+  /**
+   * One tick of a spray (flamethrower, extinguisher): a short piercing ray along the fire
+   * direction that hits every enemy within `_impactRadius` of it, stopped by walls and colliders.
+   * No ammo; no tracer, dust or ricochet. Held, this runs once per `attackCooldown` — the tick.
+   * No attack pose either, like a gun: the pose would gate the next tick behind its own duration.
+   */
+  private performSprayAttack(def: typeof ITEM_REGISTRY[string]) {
+    const meta = def.metadata!;
+    const tick = meta.attackCooldown ?? PLAYER_STATS.attackCooldown;
+    this.attackCooldownTimer = tick;
+
+    const playerCX = player.centerX;
+    const playerCY = player.centerY;
+    // Keyed, so a held trigger loops the sound instead of stacking one per tick.
+    this.soundSystem.playAtOnce(meta._fireSound ?? null, playerCX, playerCY, SPRAY_SOUND_KEY);
+
+    // Aimed at the auto-aim target if there is one, else straight along the facing; then the
+    // tick wavers inside the weapon's cone (`jitterSpray`), staying on a locked target.
+    const detectionRangePx = (meta._detectionRange ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE) * TILE_SIZE;
+    const impactRadiusPx = (meta._impactRadius ?? 0) * TILE_SIZE;
+    const target = this.getClosestCrosshairTarget(playerCX, playerCY, detectionRangePx, true, true, true);
+    const baseAngle = target
+      ? Math.atan2(target.centerY - playerCY, target.centerX - playerCX)
+      : angleFromDirection(this.playerSystem?.getFacingDirection() ?? Direction.DOWN);
+    const lock = target
+      ? { distPx: Math.hypot(target.centerX - playerCX, target.centerY - playerCY), keepWithinPx: impactRadiusPx * SPRAY_ON_TARGET_FRACTION }
+      : null;
+    const cone = {
+      halfAngle: ((meta._sprayConeDegrees ?? 0) * Math.PI) / 180,
+      lengthJitter: meta._sprayLengthJitter ?? 0,
+    };
+    const { angle, rangePx, halfAngle } = jitterSpray(baseAngle, (meta._maxRange ?? 0) * TILE_SIZE, cone, lock);
+
+    const length = this.castRay(
+      playerCX, playerCY, Math.cos(angle), Math.sin(angle),
+      rangePx, impactRadiusPx, meta.attackStat ?? 0,
+      { piercing: true, bullet: false, debuff: meta._debuff ?? null },
+    );
+
+    if (meta._sprayParticle) {
+      this.sprayStream = {
+        effect: meta._sprayParticle, angle, length, halfAngle, remaining: tick * SPRAY_STREAM_HOLD_TICKS,
+      };
+    }
+  }
+
+  /**
+   * Draws a live spray stream: `SPRAY_PARTICLE_RATE` particles a second from the nozzle, each
+   * launched along the current tick's ray (scattered a little inside its cone) to drift out to
+   * where that ray stopped — so the stream shows where the damage is going and never passes a wall.
+   */
+  private updateSprayStream(dt: number) {
+    const stream = this.sprayStream;
+    if (!stream) return;
+    stream.remaining -= dt;
+    if (stream.remaining <= 0 || this.input.getMode() === InputMode.MOUNTED) {
+      this.sprayStream = null;
+      this.sprayEmitter.reset();
+      return;
+    }
+    const count = this.sprayEmitter.advance(dt);
+    if (count === 0 || !this.particleSystem) return;
+    const reach = Math.max(0, stream.length - SPRAY_MUZZLE_PX);
+    for (let n = 0; n < count; n++) {
+      const a = stream.angle + (Math.random() * 2 - 1) * stream.halfAngle * SPRAY_PARTICLE_SPREAD;
+      const dx = Math.cos(a);
+      const dy = Math.sin(a);
+      this.particleSystem.emitStream(
+        stream.effect,
+        player.centerX + dx * SPRAY_MUZZLE_PX, player.centerY + dy * SPRAY_MUZZLE_PX,
+        dx, dy, reach,
+      );
+    }
   }
 
   /**
@@ -441,14 +638,14 @@ export class CombatSystem {
     breakCamouflage();
     this.soundSystem.play(sound, GUNSHOT_PITCH_VARIATION);
     const maxRangePx = maxRangeTiles === Infinity ? UNLIMITED_RANGE_PX : maxRangeTiles * TILE_SIZE;
-    this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, false, strong, tracerSkip);
+    this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, { strong, tracerSkip });
   }
 
   /**
-   * Consumes one throwable and hands it to ThrowableSystem.
+   * Consumes one throwable and hands it to ThrowableSystem. Returns whether it was thrown.
    */
-  private performThrowableAttack(itemId: string, def: typeof ITEM_REGISTRY[string]) {
-    if (!this.throwableSystem) return;
+  private performThrowableAttack(itemId: string, def: typeof ITEM_REGISTRY[string]): boolean {
+    if (!this.throwableSystem) return false;
 
     const meta = def.metadata!;
     const cooldown = meta.attackCooldown ?? DEFAULT_THROWABLE_COOLDOWN;
@@ -461,7 +658,7 @@ export class CombatSystem {
 
     if (itemCount < 1) {
       this.soundSystem.play(EMPTY_SOUND);
-      return;
+      return false;
     }
 
     state.removeFromInventory(itemId, 1);
@@ -469,15 +666,29 @@ export class CombatSystem {
     const playerCX = player.centerX;
     const playerCY = player.centerY;
 
-    const throwType = meta._throwType;
-
     const target = this.getThrowTarget(playerCX, playerCY, meta._throwRange ?? DEFAULT_THROW_RANGE_TILES);
     const enrichedMeta = { ...meta, _sprite: def.sprite };
 
-    if (throwType === ThrowType.GRENADE) {
-      this.throwableSystem.spawnGrenade(playerCX, playerCY, target.x, target.y, enrichedMeta);
-    } else if (throwType === ThrowType.MOLOTOV) {
-      this.throwableSystem.spawnMolotov(playerCX, playerCY, target.x, target.y, enrichedMeta);
+    this.spawnRound(meta._throwType, playerCX, playerCY, target, enrichedMeta);
+    return true;
+  }
+
+  /**
+   * Hands a thrown or launched round to ThrowableSystem by its `ThrowType` — the one dispatch both
+   * paths share, so a new throw type is thrown by hand and fired from a launcher alike. An
+   * untyped round flies as a grenade.
+   */
+  private spawnRound(
+    throwType: ThrowType | undefined, fromX: number, fromY: number, target: { x: number; y: number },
+    meta: Record<string, any>,
+  ) {
+    const throwables = this.throwableSystem!;
+    switch (throwType) {
+      case ThrowType.MOLOTOV: throwables.spawnMolotov(fromX, fromY, target.x, target.y, meta); break;
+      case ThrowType.IMPACT: throwables.spawnImpact(fromX, fromY, target.x, target.y, meta); break;
+      case ThrowType.ROCKET: throwables.spawnRocket(fromX, fromY, target.x, target.y, meta); break;
+      case ThrowType.FLARE: throwables.spawnFlare(fromX, fromY, target.x, target.y, meta); break;
+      default: throwables.spawnGrenade(fromX, fromY, target.x, target.y, meta); break;
     }
   }
 
@@ -486,10 +697,10 @@ export class CombatSystem {
    * projectile. The round's behavior (blast radius, fuse, damage) is entirely the ammo
    * item's metadata — the launcher only overrides the flight, so a launched grenade lands
    * exactly like a thrown one, just further and faster. Cooldown applies even on a dry
-   * fire, matching guns.
+   * fire, matching guns. Returns whether a round was fired.
    */
-  private performLauncherAttack(def: typeof ITEM_REGISTRY[string]) {
-    if (!this.throwableSystem) return;
+  private performLauncherAttack(def: typeof ITEM_REGISTRY[string]): boolean {
+    if (!this.throwableSystem) return false;
 
     const meta = def.metadata!;
     this.attackCooldownTimer = meta.attackCooldown ?? PLAYER_STATS.attackCooldown;
@@ -502,7 +713,7 @@ export class CombatSystem {
 
     if (ammoCount < 1) {
       this.soundSystem.play(EMPTY_SOUND);
-      return;
+      return false;
     }
 
     state.removeFromInventory(ammoType, Math.min(meta._ammoCost ?? 1, ammoCount));
@@ -524,13 +735,8 @@ export class CombatSystem {
       _throwSpeed: meta._throwSpeed ?? ammoMeta._throwSpeed,
     };
 
-    if (ammoMeta._throwType === ThrowType.MOLOTOV) {
-      this.throwableSystem.spawnMolotov(playerCX, playerCY, target.x, target.y, launchMeta);
-    } else if (ammoMeta._throwType === ThrowType.IMPACT) {
-      this.throwableSystem.spawnImpact(playerCX, playerCY, target.x, target.y, launchMeta);
-    } else {
-      this.throwableSystem.spawnGrenade(playerCX, playerCY, target.x, target.y, launchMeta);
-    }
+    this.spawnRound(ammoMeta._throwType, playerCX, playerCY, target, launchMeta);
+    return true;
   }
 
   /**
@@ -748,6 +954,17 @@ export class CombatSystem {
       };
     }
 
+    if (weaponType === WeaponType.SPRAY) {
+      // The stream's reach; it never sets off a shootable container, so it never targets one.
+      const aimTiles = meta!._detectionRange ?? DEFAULT_DETECTION_RADIUS / TILE_SIZE;
+      return {
+        radius: Math.min(aimTiles, meta!._maxRange ?? 0) * TILE_SIZE,
+        requireLineOfSight: true,
+        canTargetPlacedObjects: false,
+        requireAimArc: true,
+      };
+    }
+
     if (weaponType === WeaponType.THROWABLE || weaponType === WeaponType.LAUNCHER) {
       const throwTiles = meta!._throwRange ?? DEFAULT_THROW_RANGE_TILES;
       const aimRadius = weaponType === WeaponType.LAUNCHER && meta!._detectionRange !== undefined
@@ -810,9 +1027,15 @@ export class CombatSystem {
     }
   }
 
-  /** Drops the crosshair target — call when enemies are wiped (e.g. map transition). */
+  /**
+   * Drops the crosshair target and cools every hand weapon — call when enemies are wiped (map
+   * transition, resume and new game).
+   */
   clearAll() {
     this.crosshairIndicator.clearAll();
+    this.weaponHeat.reset();
+    this.heatBar?.hide();
+    this.sprayStream = null;
   }
 
   /**
@@ -869,10 +1092,10 @@ export class CombatSystem {
   }
 
   /**
-   * Marches a hitscan ray, collecting enemies within `impactRadius` of the path and
+   * Marches a hitscan ray (`marchRay`), collecting enemies within `impactRadius` of the path and
    * stopping at the first solid tile, the map edge, or `maxRange`.
    *
-   * A non-piercing shot stops at the first enemy it touches; a piercing one (shotgun)
+   * A non-piercing shot stops at the first enemy it touches; a piercing one (shotgun, spray)
    * keeps going and hits everything along the way. Damage is applied after the march
    * in descending index order so removing dead enemies can't shift pending indices.
    *
@@ -883,15 +1106,12 @@ export class CombatSystem {
     startX: number, startY: number,
     dirX: number, dirY: number,
     maxRange: number, impactRadius: number,
-    damage: number, piercing: boolean,
-    /** A strong bullet passes through trees and fences (`strongBulletCanPenetrate`); walls still stop it. */
-    strong: boolean,
-    /** Pixels from the start before the tracer is drawn — the ray itself hits from the start. */
-    tracerSkip = 0,
-  ) {
+    damage: number,
+    { piercing = false, strong = false, tracerSkip = 0, bullet = true, debuff = null }: RayOptions = {},
+  ): number {
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);
-    if (!chunk) return;
+    if (!chunk) return 0;
 
     // Water is solid to walking but not to a bullet, so the projectile grid is the right
     // one here — a shot crosses a river and reaches whatever is standing in it.
@@ -899,61 +1119,52 @@ export class CombatSystem {
       ? this.mapSystem.getStrongProjectileSolidGrid(chunk)
       : this.mapSystem.getProjectileSolidGrid(chunk);
     const gridWidth = chunk.width;
-    const enemies = this.enemySystem.getEnemies();
-    const hitIndices = new Set<number>();
 
-    let dist = 0;
-    let blocked = false;
-    while (dist < maxRange) {
-      dist += RAY_STEP;
-      const rx = startX + dirX * dist;
-      const ry = startY + dirY * dist;
+    const { dist, blocked, hitIndices } = marchRay({
+      startX, startY, dirX, dirY, maxRange, step: RAY_STEP, impactRadius, piercing,
+      targets: this.enemySystem.getEnemies(),
+      canHit: (enemy) => enemy.state !== EnemyState.SPAWNING,
+      stopAt: (rx, ry) => {
+        const col = Math.floor(rx / TILE_SIZE);
+        const row = Math.floor(ry / TILE_SIZE);
+        if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) return RayStop.END;
+        if (solidGrid[row * gridWidth + col] === 1) return RayStop.BLOCKED;
 
-      const col = Math.floor(rx / TILE_SIZE);
-      const row = Math.floor(ry / TILE_SIZE);
-      if (col < 0 || col >= gridWidth || row < 0 || row >= chunk.height) break;
-      if (solidGrid[row * gridWidth + col] === 1) { blocked = true; break; }
+        // A shootable container (propane tank) stops the bullet and cooks off. The blast is
+        // queued rather than immediate, so it can't disturb the enemy indices collected below.
+        // Checked before the plain collider test below, or the tank's own collider would stop
+        // the bullet without setting it off.
+        if (bullet && this.throwableSystem?.tryShootDetonate(rx, ry)) return RayStop.END;
 
-      // A shootable container (propane tank) stops the bullet and cooks off. The blast is
-      // queued rather than immediate, so it can't disturb the enemy indices collected below.
-      // Checked before the plain collider test below, or the tank's own collider would stop
-      // the bullet without setting it off.
-      if (this.throwableSystem?.tryShootDetonate(rx, ry)) break;
-
-      // Dynamic obstacles — crates, chests, barrels, placed objects — stop a bullet the
-      // same way a wall does; the shared impact dust spawns at the stop point below.
-      if (this.isDynamicColliderAt(rx, ry, strong)) { blocked = true; break; }
-
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        if (hitIndices.has(i)) continue;
-        const enemy = enemies[i];
-        if (enemy.state === EnemyState.SPAWNING) continue;
-        const dx = enemy.centerX - rx;
-        const dy = enemy.centerY - ry;
-        const eDist = Math.sqrt(dx * dx + dy * dy);
-        if (eDist <= impactRadius) {
-          hitIndices.add(i);
-          if (!piercing) break;
-        }
-      }
-
-      if (!piercing && hitIndices.size > 0) break;
-    }
+        // Dynamic obstacles — crates, chests, barrels, placed objects — stop a bullet the
+        // same way a wall does; the shared impact dust spawns at the stop point below.
+        if (this.isDynamicColliderAt(rx, ry, strong)) return RayStop.BLOCKED;
+        return RayStop.NONE;
+      },
+    });
 
     const endX = startX + dirX * dist;
     const endY = startY + dirY * dist;
-    if (dist > tracerSkip) {
-      this.spawnTracer(startX + dirX * tracerSkip, startY + dirY * tracerSkip, dirX, dirY, dist - tracerSkip);
-    }
     if (debugRuntime.overlayEnabled) this.drawDebugRay(startX, startY, endX, endY);
-    this.dustSystem?.spawn(endX, endY);
-    if (blocked) this.soundSystem.playAt(BULLET_IMPACT_SOUND, endX, endY, GUNSHOT_PITCH_VARIATION);
-
-    const sortedIndices = Array.from(hitIndices).sort((a, b) => b - a);
-    for (const i of sortedIndices) {
-      // Gunfire can land from well beyond the enemy's awareness radius, so it alerts.
-      this.enemySystem.damageEnemy(i, damage, { alert: true });
+    if (bullet) {
+      if (dist > tracerSkip) {
+        this.spawnTracer(startX + dirX * tracerSkip, startY + dirY * tracerSkip, dirX, dirY, dist - tracerSkip);
+      }
+      this.dustSystem?.spawn(endX, endY);
+      if (blocked) this.soundSystem.playAt(BULLET_IMPACT_SOUND, endX, endY, GUNSHOT_PITCH_VARIATION);
     }
+
+    const enemies = this.enemySystem.getEnemies();
+    for (const i of hitIndices) {
+      const enemy = enemies[i];
+      // Gunfire can land from well beyond the enemy's awareness radius, so it alerts. So does a
+      // spray: a sleeping zombie set alight should come for whoever lit it.
+      this.enemySystem.damageEnemy(i, damage, { alert: true });
+      // After the hit, on survivors only — as the blasts do. A held spray re-applies it every
+      // tick, which refreshes the affliction rather than stacking it.
+      if (debuff && !enemy.isDead) applyDebuff(enemy, debuff);
+    }
+    return dist;
   }
 
   /**

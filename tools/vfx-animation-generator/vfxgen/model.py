@@ -1,8 +1,8 @@
 """Load an effect `.model` file (YAML): materials, optional static parts on bones, particle
 emitters, and the one animation the effect plays.
 
-See README.md -> "Model file reference" for the format. Forked from tools/sprite-generator's
-spritegen/model.py; the differences are listed in the README ("Changes from sprite-generator").
+See README.md -> "Model file reference" for the format. Forked from tools/character-sprite-generator's
+spritegen/model.py; the differences are listed in the README ("Changes from character-sprite-generator").
 """
 import copy
 import math

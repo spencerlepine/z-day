@@ -1,0 +1,34 @@
+# GENERATED-BY-HAND RULES (keep when editing): every sandbag-wall-* piece shares one grid so pieces
+# tile. Origin frame = the [8,14] px foot: east-west runs sit on y 0.0-0.4 m (centre y 0.2), north-south
+# runs on x -0.2..0.2 m. Bags: 4 courses 0.155 m apart (odd courses staggered half a bag),
+# 0.5 m long east-west (2 per cell) and 0.581 m north-south (3 per 1.743 m, which is one 16 px cell
+# of ground y at the 35 deg camera). A bag's colour/jitter keys off (course, grid index mod bags-per-cell), and
+# there is no surface noise (it is not periodic), so runs tile exactly. margin 0: runs leave the image edge.
+# End cap: south end, run continues north.
+name: sandbag-wall-end-south
+description: The south end cap of a north-south sandbag wall (the wall continues north).
+cells: [1, 1]
+render: {margin: 0, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+materials:
+  burlap: {ramp: tall_grass_dry}
+  olive: {ramp: shipping-container-olive}
+instances:
+  - foot: [8, 14]
+    box: [7, 14]
+    shadow: {rx: 5, ry: 40}
+    groups: {bags: {k: 0.0}}
+    parts:
+    - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [0.012, 0.2906, 0.092], half: [0.2, 0.2686, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, -3.0], box: {c: [0.012, 0.8717, 0.08], half: [0.2, 0.2686, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [0.0, 1.5311, 0.08], half: [0.2, 0.3469, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [0.024, 0.1453, 0.247], half: [0.2, 0.1233, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [-0.024, 0.5811, 0.229], half: [0.2, 0.2686, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, -3.0], box: {c: [0.024, 1.1623, 0.229], half: [0.2, 0.2686, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [0.024, 1.6764, 0.247], half: [0.2, 0.2016, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [-0.012, 0.2906, 0.402], half: [0.2, 0.2686, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, -3.0], box: {c: [-0.024, 0.8717, 0.402], half: [0.2, 0.2686, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [-0.024, 1.5311, 0.39], half: [0.2, 0.3469, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [-0.012, 0.1453, 0.539], half: [0.17, 0.1233, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [0.0, 0.5811, 0.545], half: [0.17, 0.2686, 0.085], radius: 0.084}}
+    - {group: bags, mat: olive, rot: [0, 0, 3.0], box: {c: [0.0, 1.1623, 0.539], half: [0.17, 0.2686, 0.085], radius: 0.084}}
+    - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [-0.012, 1.6764, 0.539], half: [0.17, 0.2016, 0.085], radius: 0.084}}

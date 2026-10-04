@@ -66,8 +66,10 @@ def cmd_forest(a):
         o, t = load_game_sheet(os.path.join(base, spec["json"]), os.path.join(base, spec["png"]))
         objs.update(o)
         tiles.update(t)
-    clusters = sorted(n for n in objs if "cluster" in n)
-    singles = sorted(n for n in objs if "cluster" not in n)
+    # trios (a cluster with one slot open) tile band behind band like the clusters
+    is_cluster = lambda n: "cluster" in n or "-trio-" in n
+    clusters = sorted(n for n in objs if is_cluster(n))
+    singles = sorted(n for n in objs if not is_cluster(n))
     cols = a.width
     placements = []
     used = set()

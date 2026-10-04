@@ -1,0 +1,10 @@
+# Fir pair, medium: two firs side by side, one full-grown and one a little shorter.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: fir-tree-pair-medium-variation-1
+description: "Two firs side by side, one full-grown and one a little shorter. One collider around both feet."
+cells: [2, 3]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-1.object.yaml, foot: [8, 45], seed: 114, stretch: [0.95, 0.95, 1.0]}
+  - {include: medium-variation-2.object.yaml, foot: [24, 44], seed: 115, stretch: [0.95, 0.95, 0.88], mirror: true}

@@ -1,0 +1,10 @@
+# lamp-post-small with its paint gone: same model, rusted iron.
+name: lamp-post-small-rusted
+description: A small street lamp, paint long gone, rusted through; unlit.
+cells: [1, 3]
+render: {depth_jump: 0.25, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  iron: {ramp: lamp_post_rust, bands: [-0.35, 0.05, 0.55]}
+instances:
+  - include: lamp-post-small.object.yaml
+    foot: [8, 45]

@@ -1,0 +1,82 @@
+# 90s bus-stop shelter seen from the street side (south): steel posts, flat roof, a three-pane
+# glass back wall (west pane papered with a faded poster, east pane smashed out to jagged shards),
+# glass side panels and a slatted bench along the back. Origin = middle of the shelter's front
+# (south) ground edge; it extends north. The whole footprint collides.
+name: bus-stop-shelter
+description: A rundown bus-stop shelter with a bench inside, a faded poster and one smashed glass pane.
+cells: [3, 3]
+foot: [24, 46]
+box: [44, 10]
+shadow: {rx: 22, ry: 5, dy: -5}
+seed: 5
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  steel: {ramp: bench-bus-stop-steel, bands: [-0.3, 0.2, 0.7]}
+  glass: {ramp: bench-bus-stop-glass, bands: [-0.2, 0.3, 0.75]}
+  streak: {ramp: bench-bus-stop-glass, bands: [5, 6, 7], priority: 2}
+  poster: {ramp: traffic-cone-band, bands: [-0.2, 0.3, 0.75]}
+  ink: {ramp: bramble_cane, bands: [-0.2, 0.3, 0.75], priority: 2}
+  wood: {ramp: bench-bus-stop-wood}
+  roof: {ramp: bench-bus-stop-steel, bands: [0.2, 0.68, 0.98]}
+  rib: {ramp: bench-bus-stop-steel, bands: [0.75, 0.99, 1.5], priority: 2}
+
+groups:
+  panes: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  bench: {k: 0.0, join: 0.0}
+  roof: {k: 0.0, join: 0.0}
+
+parts:
+  # back wall: three glass panes between mullions, from kick height to just under the roof
+  - name: pane-w
+    group: panes
+    mat: poster
+    box: {c: [-0.86, 1.05, 1.05], half: [0.40, 0.02, 0.80]}
+    regions:
+      # a faded advert: dark title band and a block of print
+      - {where: "abs(z - 1.6) < 0.08", mat: ink}
+      - {where: "(abs(z - 0.95) < 0.25) & (abs(x + 0.86) < 0.22)", mat: ink}
+      - {where: "z < 0.42", mat: glass}
+  - name: pane-c
+    group: panes
+    mat: glass
+    box: {c: [0, 1.05, 1.05], half: [0.40, 0.02, 0.80]}
+    regions:
+      - {where: "abs((z - 1.05) - 1.4 * x) < 0.07", mat: streak}
+      - {where: "abs((z - 1.45) - 1.4 * (x + 0.15)) < 0.04", mat: streak}
+  - name: pane-e
+    group: panes
+    mat: glass
+    box: {c: [0.86, 1.05, 1.05], half: [0.40, 0.02, 0.80]}
+  # smashed east pane: a jagged hole knocked through, shards left around the frame
+  - {name: hole-1, group: panes, mat: glass, op: subtract, ellipsoid: {c: [0.86, 1.05, 1.1], r: [0.32, 0.2, 0.55]}, noise: {amp: 0.08, freq: 9, seed: 3}}
+  - {name: hole-2, group: panes, mat: glass, op: subtract, ellipsoid: {c: [0.96, 1.05, 0.62], r: [0.2, 0.2, 0.22]}, noise: {amp: 0.06, freq: 11, seed: 4}}
+  # side panes, seen nearly edge-on
+  - {name: side-w, group: panes, mat: glass, box: {c: [-1.30, 0.58, 1.05], half: [0.02, 0.42, 0.80]}}
+  - {name: side-e, group: panes, mat: glass, box: {c: [1.30, 0.58, 1.05], half: [0.02, 0.42, 0.80]}}
+  # steel frame: four posts, mullions, a kick rail
+  - {name: post-sw, group: frame, mat: steel, cone: {a: [-1.30, 0.10, 0.0], b: [-1.30, 0.10, 1.95], r1: 0.055, r2: 0.055}}
+  - {name: post-se, group: frame, mat: steel, cone: {a: [1.30, 0.10, 0.0], b: [1.30, 0.10, 1.95], r1: 0.055, r2: 0.055}}
+  - {name: post-nw, group: frame, mat: steel, cone: {a: [-1.30, 1.05, 0.0], b: [-1.30, 1.05, 1.95], r1: 0.055, r2: 0.055}}
+  - {name: post-ne, group: frame, mat: steel, cone: {a: [1.30, 1.05, 0.0], b: [1.30, 1.05, 1.95], r1: 0.055, r2: 0.055}}
+  - {name: mullion-w, group: frame, mat: steel, cone: {a: [-0.43, 1.05, 0.2], b: [-0.43, 1.05, 1.9], r1: 0.045, r2: 0.045}}
+  - {name: mullion-e, group: frame, mat: steel, cone: {a: [0.43, 1.05, 0.2], b: [0.43, 1.05, 1.9], r1: 0.045, r2: 0.045}}
+  - {name: kick-rail, group: frame, mat: steel, cone: {a: [-1.30, 1.05, 0.24], b: [1.30, 1.05, 0.24], r1: 0.05, r2: 0.05}}
+  # bench along the back wall
+  - {name: bench-seat-1, group: bench, mat: wood, box: {c: [0, 0.74, 0.44], half: [0.95, 0.07, 0.03], radius: 0.01}}
+  - {name: bench-seat-2, group: bench, mat: wood, box: {c: [0, 0.90, 0.44], half: [0.95, 0.07, 0.03], radius: 0.01}}
+  - {name: bench-leg-w, group: bench, mat: steel, box: {c: [-0.75, 0.82, 0.2], half: [0.04, 0.12, 0.2]}}
+  - {name: bench-leg-e, group: bench, mat: steel, box: {c: [0.75, 0.82, 0.2], half: [0.04, 0.12, 0.2]}}
+  # glass shards on the ground under the smashed pane
+  - {name: shard-1, group: bench, mat: glass, box: {c: [0.72, 0.60, 0.01], half: [0.07, 0.035, 0.012]}}
+  - {name: shard-2, group: bench, mat: glass, box: {c: [1.04, 0.44, 0.01], half: [0.05, 0.035, 0.012]}}
+  # flat roof, overhanging the front
+  - name: roof
+    group: roof
+    mat: roof
+    box: {c: [0, 0.52, 2.0], half: [1.42, 0.66, 0.06], radius: 0.02}
+    regions:
+      # corrugated roof ribs running front to back, and a darker front fascia
+      - {where: "(z > 2.03) & (abs(((x + 1.42) % 0.36) - 0.18) < 0.04)", mat: rib}
+      - {where: "y < -0.1", mat: steel}

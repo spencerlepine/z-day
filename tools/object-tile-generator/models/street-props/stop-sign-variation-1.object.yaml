@@ -1,0 +1,35 @@
+# Stop sign on a galvanized post, 1x2 cells (small-tree footprint). The octagon faces south, at the
+# camera; its face is lit flat by fixed `bands` (the light comes from the north, so a south face
+# would otherwise sit in full shade). Octagon = a thin plate with its four corners cut by 45-degree
+# boxes (`pitch` turns about the y axis). Grimy off-white rim and a 1 px "STOP" line (one letter gap) via regions.
+name: stop-sign-variation-1
+description: A sun-faded red octagonal stop sign on a galvanized steel post.
+cells: [1, 2]
+foot: [8, 29]
+box: [4, 3]              # only the post blocks
+shadow: {rx: 3, ry: 1.5}
+seed: 1
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post: {ramp: trash-can-steel}
+  red:  {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.2]}
+  rim:  {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.2], priority: 2}
+
+groups:
+  post: {k: 0.0}
+  sign: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0.02, 1.5], r1: 0.05, r2: 0.045}}
+  - name: plate
+    group: sign
+    mat: red
+    box: {c: [0, -0.03, 1.55], half: [0.32, 0.02, 0.32]}
+    regions:
+      - {where: "maximum(maximum(abs(x), abs(z - 1.55)), (abs(x) + abs(z - 1.55)) * 0.7071) > 0.27", mat: rim}
+      - {where: "(abs(z - 1.55) < 0.035) & (abs(x) < 0.19) & (abs(x + 0.03) > 0.025)", mat: rim}
+  - {group: sign, mat: red, op: subtract, rot: [45, 0, 0], box: {c: [0.368, -0.03, 1.918], half: [0.2, 0.1, 0.2]}}
+  - {group: sign, mat: red, op: subtract, rot: [45, 0, 0], box: {c: [-0.368, -0.03, 1.918], half: [0.2, 0.1, 0.2]}}
+  - {group: sign, mat: red, op: subtract, rot: [45, 0, 0], box: {c: [0.368, -0.03, 1.182], half: [0.2, 0.1, 0.2]}}
+  - {group: sign, mat: red, op: subtract, rot: [45, 0, 0], box: {c: [-0.368, -0.03, 1.182], half: [0.2, 0.1, 0.2]}}

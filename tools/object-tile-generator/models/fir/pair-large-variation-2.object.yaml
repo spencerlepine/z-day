@@ -1,0 +1,10 @@
+# Fir pair, large: a towering fir with a medium one beside it.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: fir-tree-pair-large-variation-2
+description: "A towering fir with a medium one beside it. One collider around both feet."
+cells: [2, 4]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-2.object.yaml, foot: [9, 61], seed: 128, stretch: [1.0, 1.0, 1.32]}
+  - {include: medium-variation-1.object.yaml, foot: [24, 60], seed: 129, stretch: [0.95, 0.95, 0.95], mirror: true}

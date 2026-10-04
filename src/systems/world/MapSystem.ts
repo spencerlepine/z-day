@@ -79,6 +79,7 @@ import type { StorySceneId } from '../../entities/world/StoryScenes';
 import { MapInteractable } from '../../entities/world/InteractableRegistry';
 import { exitZonesOf, playableMask, transitionZonesOf } from '../../entities/world/MapTransition';
 import type { MapMountedWeapon } from '../../entities/world/MountedWeaponRegistry';
+import type { MapWorldEffect } from '../../entities/world/WorldEffectRegistry';
 import { debugRuntime, TILE_SIZE } from '../../constants';
 import { TileCollider, TilesetSystem } from './TilesetSystem';
 import { resolveAssetPath } from '../../utils/assetPath';
@@ -87,7 +88,7 @@ import { resolveAssetPath } from '../../utils/assetPath';
  * The tile layers a map declares, in bottom-to-top draw order. These
  * strings are the `name` field in the map JSON and are what routes a layer to its
  * render container — see TileCullingSystem.setChunk. Kept in sync with `LayerName`
- * in tools/map-generation/generate-maps.mjs.
+ * in tools/seed-map-generator/generate-maps.mjs.
  */
 export enum MapLayerName {
   GROUND_BASE = 'ground-base',
@@ -123,7 +124,7 @@ export interface MapChunk {
    *
    * MapOverlay must gate its zoom-out on this: an indoor map opens in MapView.ROOM and the ATTACK
    * press must NOT escalate to MapView.WORLD, with the "Zoom In" hint suppressed. A room has no
-   * meaningful place in the world, which is also why `tools/map-generation/gen-minimap.mjs`
+   * meaningful place in the world, which is also why `tools/seed-map-generator/gen-minimap.mjs`
    * leaves indoor maps out of the world minimap entirely.
    *
    * Defaults to false when absent, so overworld chunks need not declare it.
@@ -144,8 +145,14 @@ export interface MapChunk {
   boss?: MapBoss;
   /** Mounted guns standing on this map (`MountedWeaponSystem`); absent on most maps. */
   mountedWeapons?: MapMountedWeapon[];
+  /** Ambient smoulders and steam (`WorldEffectSystem`); absent on a map with none. */
+  effects?: MapWorldEffect[];
+  /** The ambient bed and one-shot pool in clear weather. */
   ambientMusic?: string;
   ambientSounds?: string[];
+  /** While it rains: the bed that replaces `ambientMusic`, and one-shots added to the pool. */
+  rainMusic?: string;
+  rainSounds?: string[];
 }
 
 /**
@@ -157,7 +164,7 @@ export interface MapChunk {
  * because placement and behaviour are independent: `EnemyType.BRUTE` says what a boss does,
  * this says which room it headlines.
  *
- * **It must be emitted by `tools/map-generation/generate-maps.mjs`, not typed into a map
+ * **It must be emitted by `tools/seed-map-generator/generate-maps.mjs`, not typed into a map
  * JSON.** The generator deletes and rewrites every generated map file, so a
  * hand-edited placement is lost on the next run.
  */

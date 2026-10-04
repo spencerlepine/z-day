@@ -1,0 +1,148 @@
+# Hemlock: soft drooping tiers (each its own hard-joined group so its rim draws a line over the
+# one below), ragged rim tufts, a broad base and a nodding leader. Generated parts, flattened.
+name: hemlock-tree-medium-variation-1
+description: A hemlock, six soft drooping tiers over a bare foot of trunk, the leader nodding east.
+shadow: {rx: 6.5, ry: 2.5}
+seed: 11
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+render: {depth_jump: 0.1, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}
+materials: {bark: {ramp: conifer_bark}, leaf: {ramp: hemlock_leaf, bands: [-0.2, 0.15, 0.5, 0.82]}}
+groups:
+  trunk: {k: 0.03}
+  t0: {k: 0.04, join: 0.0}
+  t1: {k: 0.04, join: 0.0}
+  t2: {k: 0.04, join: 0.0}
+  t3: {k: 0.04, join: 0.0}
+  t4: {k: 0.04, join: 0.0}
+  t5: {k: 0.04, join: 0.0}
+  leader: {k: 0.03, join: 0.0}
+parts:
+- {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [0, 0, 2.2], r1: 0.09, r2: 0.05}}
+- {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.14, 0.12, 0.07]}}
+- name: tier0
+  group: t0
+  mat: leaf
+  ellipsoid: {c: [0.014, 0.0, 0.8], r: [0.408, 0.375, 0.17]}
+  noise: {amp: 0.025, freq: 9, seed: 1}
+- name: tier0sag0
+  group: t0
+  mat: leaf
+  ellipsoid: {c: [-0.276, 0.118, 0.681], r: [0.131, 0.163, 0.128]}
+  noise: {amp: 0.025, freq: 11, seed: 40}
+- name: tier0sag1
+  group: t0
+  mat: leaf
+  ellipsoid: {c: [0.316, 0.09, 0.681], r: [0.131, 0.163, 0.128]}
+  noise: {amp: 0.025, freq: 11, seed: 41}
+- name: tier0rim
+  group: t0
+  mat: leaf
+  scatter: {count: 10, within: {c: [0.014, 0.0, 0.698], r: [0.379, 0.351, 0.085]}, shell: 0.9, size: &id001 [0.05,
+      0.075], squash: [1, 1, 0.75], seed: 11}
+- name: tier1
+  group: t1
+  mat: leaf
+  ellipsoid: {c: [-0.007, 0.0, 1.13], r: [0.375, 0.345, 0.154]}
+  noise: {amp: 0.025, freq: 9, seed: 2}
+- name: tier1sag0
+  group: t1
+  mat: leaf
+  ellipsoid: {c: [-0.3, -0.001, 1.022], r: [0.12, 0.15, 0.115]}
+  noise: {amp: 0.025, freq: 11, seed: 42}
+- name: tier1sag1
+  group: t1
+  mat: leaf
+  ellipsoid: {c: [0.285, -0.016, 1.022], r: [0.12, 0.15, 0.115]}
+  noise: {amp: 0.025, freq: 11, seed: 43}
+- name: tier1rim
+  group: t1
+  mat: leaf
+  scatter: {count: 9, within: {c: [-0.007, 0.0, 1.038], r: [0.349, 0.323, 0.077]}, shell: 0.9, size: *id001, squash: [
+      1, 1, 0.75], seed: 12}
+- name: tier2
+  group: t2
+  mat: leaf
+  ellipsoid: {c: [0.009, 0.0, 1.46], r: [0.313, 0.288, 0.138]}
+  noise: {amp: 0.025, freq: 9, seed: 3}
+- name: tier2sag0
+  group: t2
+  mat: leaf
+  ellipsoid: {c: [-0.22, 0.076, 1.363], r: [0.1, 0.125, 0.104]}
+  noise: {amp: 0.025, freq: 11, seed: 44}
+- name: tier2sag1
+  group: t2
+  mat: leaf
+  ellipsoid: {c: [0.224, -0.104, 1.363], r: [0.1, 0.125, 0.104]}
+  noise: {amp: 0.025, freq: 11, seed: 45}
+- name: tier2rim
+  group: t2
+  mat: leaf
+  scatter: {count: 8, within: {c: [0.009, 0.0, 1.377], r: [0.291, 0.269, 0.069]}, shell: 0.9, size: *id001, squash: [
+      1, 1, 0.75], seed: 13}
+- name: tier3
+  group: t3
+  mat: leaf
+  ellipsoid: {c: [0.037, 0.0, 1.79], r: [0.257, 0.236, 0.122]}
+  noise: {amp: 0.025, freq: 9, seed: 4}
+- name: tier3sag0
+  group: t3
+  mat: leaf
+  ellipsoid: {c: [-0.147, 0.072, 1.705], r: [0.082, 0.103, 0.091]}
+  noise: {amp: 0.025, freq: 11, seed: 46}
+- name: tier3sag1
+  group: t3
+  mat: leaf
+  ellipsoid: {c: [0.237, -0.015, 1.705], r: [0.082, 0.103, 0.091]}
+  noise: {amp: 0.025, freq: 11, seed: 47}
+- name: tier3rim
+  group: t3
+  mat: leaf
+  scatter: {count: 6, within: {c: [0.037, 0.0, 1.717], r: [0.239, 0.221, 0.061]}, shell: 0.9, size: *id001, squash: [
+      1, 1, 0.75], seed: 14}
+- name: tier4
+  group: t4
+  mat: leaf
+  ellipsoid: {c: [0.026, 0.0, 2.12], r: [0.182, 0.167, 0.106]}
+  noise: {amp: 0.025, freq: 9, seed: 5}
+- name: tier4sag0
+  group: t4
+  mat: leaf
+  ellipsoid: {c: [-0.091, -0.073, 2.046], r: [0.058, 0.073, 0.08]}
+  noise: {amp: 0.025, freq: 11, seed: 48}
+- name: tier4sag1
+  group: t4
+  mat: leaf
+  ellipsoid: {c: [0.167, -0.008, 2.046], r: [0.058, 0.073, 0.08]}
+  noise: {amp: 0.025, freq: 11, seed: 49}
+- name: tier4rim
+  group: t4
+  mat: leaf
+  scatter: {count: 5, within: {c: [0.026, 0.0, 2.056], r: [0.169, 0.157, 0.053]}, shell: 0.9, size: *id001, squash: [
+      1, 1, 0.75], seed: 15}
+- name: tier5
+  group: t5
+  mat: leaf
+  ellipsoid: {c: [0.067, 0.0, 2.45], r: [0.103, 0.095, 0.09]}
+  noise: {amp: 0.025, freq: 9, seed: 6}
+- name: tier5sag0
+  group: t5
+  mat: leaf
+  ellipsoid: {c: [-0.009, -0.023, 2.387], r: [0.033, 0.041, 0.068]}
+  noise: {amp: 0.025, freq: 11, seed: 50}
+- name: tier5sag1
+  group: t5
+  mat: leaf
+  ellipsoid: {c: [0.136, 0.037, 2.387], r: [0.033, 0.041, 0.068]}
+  noise: {amp: 0.025, freq: 11, seed: 51}
+- name: tier5rim
+  group: t5
+  mat: leaf
+  scatter: {count: 4, within: {c: [0.067, 0.0, 2.396], r: [0.096, 0.089, 0.045]}, shell: 0.9, size: *id001, squash: [
+      1, 1, 0.75], seed: 16}
+- {name: leader0, group: leader, mat: leaf, cone: {a: [0.07, 0, 2.5], b: [0.11, 0, 2.82], r1: 0.06, r2: 0.045}}
+- name: leader1
+  group: leader
+  mat: leaf
+  cone: {a: [0.11, 0, 2.82], b: [0.24, 0, 2.781], r1: 0.045, r2: 0.045}

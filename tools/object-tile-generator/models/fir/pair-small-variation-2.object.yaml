@@ -1,0 +1,10 @@
+# Fir pair, small: two young firs, mismatched: a sturdy one and a slight one leaning on it.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: fir-tree-pair-small-variation-2
+description: "Two young firs, mismatched: a sturdy one and a slight one leaning on it. One collider around both feet."
+cells: [2, 2]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: small-variation-3.object.yaml, foot: [9, 28], seed: 108, stretch: [1.0, 1.0, 0.94], mirror: true}
+  - {include: small-variation-1.object.yaml, foot: [24, 29], seed: 109, stretch: [0.95, 0.95, 0.85]}

@@ -1,0 +1,11 @@
+# Hemlock trio, large: three tall old hemlocks on a 2x2 footprint, the front-right slot open.
+# Built from the family's single trees (`include`); see the README's "Standard sizes".
+name: hemlock-tree-trio-large-variation-1
+description: "Three tall old hemlocks on a 2x2 footprint, the front-right slot open. One collider around all the feet."
+cells: [2, 5]
+collider: bbox
+render: {depth_jump: 0.1, inner_lines: black, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-3.object.yaml, foot: [8, 59], seed: 254, stretch: [0.95, 0.95, 1.3], mirror: true}
+  - {include: medium-variation-1.object.yaml, foot: [24, 61], seed: 255, stretch: [0.95, 0.95, 1.26]}
+  - {include: medium-variation-2.object.yaml, foot: [10, 76], seed: 256, stretch: [1.1, 1.1, 1.12]}

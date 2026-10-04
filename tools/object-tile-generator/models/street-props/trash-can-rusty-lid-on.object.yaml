@@ -1,0 +1,14 @@
+# Rusted variant of trash-can-lid-on: the galvanizing has gone and the whole can is rust-brown.
+name: trash-can-rusty-lid-on
+description: A rusted-through steel trash can with its lid on.
+cells: [1, 1]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+materials:
+  steel: {ramp: lamp_post_rust}
+  rib: {ramp: lamp_post_rust, bands: [0.05, 0.55, 0.95], priority: 2}
+  lid: {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.5]}
+  rim: {ramp: lamp_post_rust, bands: [0.6, 0.95, 0.99], priority: 3}
+instances:
+  - include: trash-can-lid-on.object.yaml
+    foot: [8, 13]
+    seed: 24

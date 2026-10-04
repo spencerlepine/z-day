@@ -1,0 +1,48 @@
+# Knocked mailbox: the same post-mounted box as mailbox-standing (same dimensions), but its post
+# leans east, the paint has gone to bare galvanized steel blotched with rust, the roof is dented
+# in and the flag is folded down along its side. Own geometry because a lean can't be done with include overrides.
+# Small-tree size class (1x2, foot [8, 29]); only the post foot collides.
+name: mailbox-leaning
+description: A knocked, leaning suburban mailbox, dented and rusted, flag down.
+cells: [1, 2]
+foot: [8, 29]
+box: [4, 3]
+shadow: {rx: 4.5, ry: 1.5, dx: 1, dy: -1}
+seed: 7
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  post: {ramp: dead_wood}
+  body: {ramp: trash-can-steel}
+  rust: {ramp: lamp_post_rust, priority: 1}
+  flag: {ramp: mailbox-flag, priority: 2}
+
+groups:
+  post: {k: 0.0}
+  box: {k: 0.02, join: 0.0}
+  flag: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post, group: post, mat: post, cone: {a: [0, 0, 0.0], b: [0.1, 0, 0.77], r1: 0.058, r2: 0.055}}
+  - {name: board, group: post, mat: post, rot: [-12, 0, 0], box: {c: [0.105, 0, 0.78], half: [0.22, 0.08, 0.025], radius: 0.005}}
+  - name: shell
+    group: box
+    mat: body
+    rot: [-12, 0, 0]
+    box: {c: [0.12, 0, 0.88], half: [0.3, 0.1, 0.07], radius: 0.01}
+    noise: {amp: 0.008, freq: 12}
+    regions:
+      - {where: "(x > 0.2) & (z < 0.88)", mat: rust}
+      - {where: "(x < -0.12) & (z < 0.84)", mat: rust}
+  - name: roof
+    group: box
+    mat: body
+    rot: [-12, 0, 0]
+    cone: {a: [-0.18, 0, 0.93], b: [0.42, 0, 0.93], r1: 0.1, r2: 0.1}
+    noise: {amp: 0.008, freq: 12}
+    regions:
+      - {where: "(x > 0.25) & (z > 0.95)", mat: rust}
+  - {name: cap-w, group: box, mat: body, rot: [-12, 0, 0], op: subtract, box: {c: [-0.41, 0, 0.89], half: [0.23, 0.4, 0.4]}}
+  - {name: cap-e, group: box, mat: body, rot: [-12, 0, 0], op: subtract, box: {c: [0.65, 0, 0.89], half: [0.23, 0.4, 0.4]}}
+  - {name: dent, group: box, mat: body, op: subtract, ellipsoid: {c: [0.02, -0.04, 1.06], r: [0.11, 0.09, 0.06]}}
+  - {name: flag-arm, group: flag, mat: flag, rot: [-12, 0, 0], box: {c: [0.2, -0.125, 0.9], half: [0.14, 0.025, 0.028]}}

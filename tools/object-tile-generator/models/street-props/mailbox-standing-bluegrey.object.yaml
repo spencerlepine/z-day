@@ -1,0 +1,12 @@
+# Colour variant of mailbox-standing: same box and post, painted a sun-bleached blue-grey; the
+# faded red flag still up.
+name: mailbox-standing-bluegrey
+description: A suburban post-mounted mailbox, sun-bleached blue-grey paint, flag raised.
+cells: [1, 2]
+materials:
+  body: {ramp: shipping-container-bluegrey}
+  door: {ramp: shipping-container-bluegrey, bands: [-5, -4, -3], priority: 1}
+instances:
+  - include: mailbox-standing.object.yaml
+    foot: [8, 29]
+    seed: 4

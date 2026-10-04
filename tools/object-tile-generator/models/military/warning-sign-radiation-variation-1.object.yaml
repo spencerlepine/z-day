@@ -1,0 +1,32 @@
+# Radiation warning sign, 1x2 cells (small-tree footprint): a square faded-yellow plate on a
+# galvanized post, facing south at the camera, with a worn-black trefoil painted on it (regions:
+# a centre dot plus three 60-degree ring sectors at 30/150/270 deg). The outline is the border.
+# Plate faces get fixed `bands` because the light comes from the north (a south face is in shade).
+# Base model for radiation-sign variants (include + material overrides).
+name: warning-sign-radiation-variation-1
+description: A faded yellow radiation warning sign with a worn-black trefoil, on a galvanized steel post.
+cells: [1, 2]
+foot: [8, 29]
+box: [4, 3]              # only the post blocks
+shadow: {rx: 3, ry: 1.5}
+seed: 1
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:   {ramp: trash-can-steel}
+  plate:  {ramp: fire-hydrant-yellow, bands: [-0.95, -0.8, 0.2]}
+  symbol: {ramp: trash-can-bag, bands: [-0.95, -0.8, 0.2], priority: 2}
+
+groups:
+  post: {k: 0.0}
+  sign: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0.02, 1.3], r1: 0.05, r2: 0.045}}
+  - name: plate
+    group: sign
+    mat: plate
+    box: {c: [0, -0.03, 1.4], half: [0.36, 0.015, 0.42], radius: 0.01}
+    regions:   # z is stretched by 0.85 so the symbol stays round under the 35-degree foreshortening
+      - {where: "sqrt(x**2 + ((z - 1.4) * 0.85)**2) < 0.06", mat: symbol}
+      - {where: "(sqrt(x**2 + ((z - 1.4) * 0.85)**2) > 0.13) & (sqrt(x**2 + ((z - 1.4) * 0.85)**2) < 0.3) & ((np.degrees(np.arctan2(z - 1.4, x)) % 120) < 60)", mat: symbol}

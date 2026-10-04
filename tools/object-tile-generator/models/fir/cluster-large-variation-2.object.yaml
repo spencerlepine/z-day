@@ -1,0 +1,11 @@
+# Fir cluster: tall old firs, a needle spire back right, broad skirts in front.
+name: fir-tree-cluster-large-variation-2
+description: Four firs on a 2x2-cell footprint, tall old firs, a needle spire back right, broad skirts in front.
+cells: [2, 5]
+collider: bbox
+render: {depth_jump: 0.2, ao: {strength: 1.2, threshold: 0.3}}
+instances:
+  - {include: medium-variation-2.object.yaml, foot: [9, 61], seed: 81, stretch: [1.18, 1.18, 1.3]}
+  - {include: medium-variation-3.object.yaml, foot: [23, 59], seed: 82, stretch: [1.18, 1.18, 1.26]}
+  - {include: medium-variation-1.object.yaml, foot: [9, 75], seed: 83, stretch: [1.18, 1.18, 1.05], mirror: true}
+  - {include: medium-variation-2.object.yaml, foot: [23, 77], seed: 84, stretch: [1.15, 1.15, 1.18], mirror: true}

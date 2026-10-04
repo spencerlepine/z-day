@@ -1,0 +1,30 @@
+# A lily pad with a rare, faded dusty-rose bloom, 1x1. Same pad as lily-pad-variation-1 (notch
+# turned to the south-west) plus a small cup of petal blobs sitting on it. Walk-over: no collider.
+name: lily-pad-flower-variation-1
+description: A floating lily pad with a single faded water-lily bloom.
+cells: [1, 1]
+foot: [8, 11]
+box: null
+shadow: null    # floats: a ground shadow would show through the notch as a dark smear
+seed: 2
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.35}}
+
+materials:
+  pad: {ramp: lily_pads_leaf, bands: [-0.2, 0.2, 0.62]}
+  bloom: {ramp: lily_pads_flower, bands: [-0.3, 0.1, 0.5], priority: 3}
+
+groups:
+  pad: {k: 0.0}
+  bloom: {k: 0.03, join: 0.0}
+
+parts:
+  - {name: pad, group: pad, mat: pad, ellipsoid: {c: [0, 0, 0.03], r: [0.36, 0.34, 0.035]}, noise: {amp: 0.012, freq: 9, seed: 2}}
+  - {name: notch, group: pad, mat: pad, op: subtract, cone: {a: [0.0, 0.0, 0.03], b: [-0.3, -0.48, 0.03], r1: 0.02, r2: 0.22}}
+  # bloom: a small heart with five petals cupped up and out, off-centre to the north-east so it
+  # stays clear of the notch; reads at 1x as a faded rose fleck on the pad
+  - {name: heart, group: bloom, mat: bloom, ellipsoid: {c: [0.06, 0.08, 0.09], r: [0.075, 0.07, 0.06]}}
+  - {group: bloom, mat: bloom, cone: {a: [0.06, 0.08, 0.07], b: [0.2, 0.1, 0.16], r1: 0.05, r2: 0.035}}
+  - {group: bloom, mat: bloom, cone: {a: [0.06, 0.08, 0.07], b: [-0.08, 0.1, 0.16], r1: 0.05, r2: 0.035}}
+  - {group: bloom, mat: bloom, cone: {a: [0.06, 0.08, 0.07], b: [0.12, -0.03, 0.15], r1: 0.05, r2: 0.035}}
+  - {group: bloom, mat: bloom, cone: {a: [0.06, 0.08, 0.07], b: [-0.01, -0.03, 0.15], r1: 0.05, r2: 0.035}}
+  - {group: bloom, mat: bloom, cone: {a: [0.06, 0.08, 0.07], b: [0.06, 0.2, 0.17], r1: 0.05, r2: 0.035}}

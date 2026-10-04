@@ -4,7 +4,7 @@
  *
  * `ENEMY_AI_CONFIG`, `DOG_AI_CONFIG` and `RODENT_AI_CONFIG` each hold one instance of these
  * blocks; the mechanics in `systems/actors/AiShared.ts` import only the *types*. That split
- * is what keeps tuning numbers in `entities/` (CLAUDE.md: "tuning numbers belong beside the
+ * is what keeps tuning numbers in `entities/` (AGENTS.md: "tuning numbers belong beside the
  * thing they tune") while the code that reads them stays shared — before this file the flee
  * search constants sat in `AiShared.ts` and the flee / wander timings were declared three
  * times with near-identical values, one copy per system, drifting.

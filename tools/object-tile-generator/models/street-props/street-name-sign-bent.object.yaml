@@ -1,0 +1,34 @@
+# Bent street-name sign, 1x2 cells: street-name-sign-variation-1 with its post kinked back (north)
+# at 0.6 m and everything above turned and pitched forward; blades slightly shorter so the twist fits the cell, as if hit from behind. The upper parts are the
+# upright sign's, transformed by one rotation about the kink (generated once; the region terms are
+# the blade-local x/z written in world x, y, z).
+name: street-name-sign-bent
+description: A faded green street-name sign whose galvanized post is bent over, the blades knocked askew.
+cells: [1, 2]
+foot: [8, 29]
+box: [4, 3]
+shadow: {rx: 3, ry: 1.5}
+seed: 2
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:  {ramp: trash-can-steel}
+  blade: {ramp: dumpster-green, bands: [-0.95, -0.8, 0.2]}
+  text:  {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.2], priority: 2}
+
+groups:
+  post: {k: 0.02}
+  sign: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post-low, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0.01, 0.6], r1: 0.05, r2: 0.048}}
+  - {name: post-high, group: post, mat: post, cone: {a: [0.0000, 0.0100, 0.6000], b: [-0.0835, -0.2471, 1.8716], r1: 0.048, r2: 0.045}}
+  - {name: cap, group: post, mat: post, ellipsoid: {c: [-0.0855, -0.2530, 1.9009], r: [0.055, 0.055, 0.04]}}
+  - name: blade-ew
+    group: sign
+    mat: blade
+    rot: [0.0000, -18.0000, -12.0000]
+    box: {c: [-0.0854, -0.2529, 1.5636], half: [0.34, 0.015, 0.13]}
+    regions:
+      - {where: "(abs(((x - 0.0000) * -0.0642 + (y - 0.0100) * -0.1977 + (z - 0.6000) * 0.9781 + 0.6000) - 1.6) < 0.035) & (abs(((x - 0.0000) * 0.9511 + (y - 0.0100) * -0.3090 + (z - 0.6000) * 0.0000)) < 0.26) & (((((x - 0.0000) * 0.9511 + (y - 0.0100) * -0.3090 + (z - 0.6000) * 0.0000) + 0.26) % 0.1) < 0.07)", mat: text}
+  - {name: blade-ns, group: sign, mat: blade, rot: [8.4540, 26.3671, -8.5476], box: {c: [-0.0754, -0.2219, 1.7954], half: [0.3, 0.015, 0.11]}}

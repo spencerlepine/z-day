@@ -1,0 +1,10 @@
+# Cattails variant: variation-1 with dead winter-straw stalks (top-level materials win over the include's).
+name: cattails-dry
+description: A stand of dead, straw-coloured cattails. Non-blocking lake and swamp edge filler.
+cells: [1, 2]
+materials:
+  stalk: {ramp: cattails_reeds_dry, bands: [-0.2, 0.2, 0.6]}
+instances:
+  - include: cattails-variation-1.object.yaml
+    foot: [8, 29]
+    stretch: [1.0, 1.0, 0.94]

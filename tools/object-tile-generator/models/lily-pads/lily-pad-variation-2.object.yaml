@@ -1,0 +1,17 @@
+# Two lily pads, 1x1: a medium pad behind (the lily-pad-variation-1 pad, mirrored) and a small one
+# in front (lily-pad-small-variation-1). Walk-over: no collider.
+name: lily-pad-variation-2
+description: A pair of dull olive lily pads floating on the water.
+cells: [1, 1]
+collider: instances
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.6, threshold: 0.35}}
+instances:
+  - include: lily-pad-variation-1.object.yaml
+    foot: [6, 6]
+    seed: 3
+    scale: 0.7
+    mirror: true
+  - include: lily-pad-small-variation-1.object.yaml
+    foot: [11, 12]
+    seed: 4
+    scale: 0.5

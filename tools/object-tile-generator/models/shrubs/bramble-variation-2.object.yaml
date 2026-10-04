@@ -1,0 +1,10 @@
+# Thorny bramble, second variation: reseeded leaves, mirrored, slightly wider and lower.
+name: bramble-variation-2
+description: A low thorny bramble of arching wine-brown canes over dark leaves.
+cells: [1, 1]
+instances:
+  - include: bramble-variation-1.object.yaml
+    foot: [8, 14]
+    seed: 8
+    mirror: true
+    stretch: [1.04, 1.0, 0.92]

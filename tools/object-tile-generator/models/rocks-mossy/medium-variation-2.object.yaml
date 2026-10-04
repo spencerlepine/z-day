@@ -1,0 +1,13 @@
+name: rock-mossy-medium-variation-2
+description: A medium dark boulder capped with wet grey-green swamp moss (medium-variation-1, mirrored, swamp materials).
+cells: [1, 1]
+render: {depth_jump: 0.2}
+materials:
+  rock: {ramp: stone_dark}
+  moss: {ramp: mossy_rocks_moss_swamp, bands: [-0.05, 0.3, 0.65]}
+instances:
+- include: medium-variation-1.object.yaml
+  foot: [8, 13]
+  seed: 2
+  mirror: true
+  stretch: [1.1, 1.0, 1.2]

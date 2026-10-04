@@ -1,0 +1,12 @@
+# Pale buff-grey forest mushrooms: variation-1 mirrored and reseeded, pale cap ramp.
+name: mushroom-cluster-variation-2
+description: A small cluster of pale buff-grey mushrooms. Non-blocking ground clutter.
+cells: [1, 1]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.8, threshold: 0.35}}
+materials:
+  cap: {ramp: mushroom_clusters_cap_pale, bands: [-0.3, 0.1, 0.42]}
+instances:
+- include: mushroom-cluster-variation-1.object.yaml
+  foot: [8, 14]
+  seed: 4
+  mirror: true

@@ -1,0 +1,44 @@
+# Medium oak, high crown: bare trunk, low spur tuft east, crown in two lumps.
+name: oak-tree-medium-variation-3
+description: "A tall-stemmed oak: a long bare trunk with one low leafy spur and a wide crown of two big lumps on top."
+cells: [1, 3]
+foot: [8, 45]
+box: [6, 4]
+shadow: {rx: 7, ry: 2.5}
+seed: 17
+render: {depth_jump: 0.2, ao: {strength: 1.3, threshold: 0.3}}
+
+materials:
+  bark: {ramp: oak_bark}
+  leaf: {ramp: oak_leaf, bands: [-0.1, 0.25, 0.58, 0.86]}
+
+groups:
+  trunk: {k: 0.04}
+  crown: {k: 0.03, join: 0.0}
+
+parts:
+  - {name: trunk, group: trunk, mat: bark, cone: {a: [0, 0, 0], b: [-0.03, 0, 1.5], r1: 0.11, r2: 0.085}}
+  - {name: flare, group: trunk, mat: bark, ellipsoid: {c: [0, 0, 0.03], r: [0.19, 0.15, 0.08]}}
+  - {name: limb-w, group: trunk, mat: bark, cone: {a: [-0.03, -0.02, 1.4], b: [-0.22, -0.06, 1.95], r1: 0.07, r2: 0.05}}
+  - {name: limb-e, group: trunk, mat: bark, cone: {a: [-0.03, -0.02, 1.35], b: [0.22, -0.06, 1.9], r1: 0.07, r2: 0.05}}
+  - {name: spur, group: trunk, mat: bark, cone: {a: [0, -0.02, 0.8], b: [0.2, -0.04, 1.0], r1: 0.055, r2: 0.045}}
+  - {name: tuft, group: crown, mat: leaf, ellipsoid: {c: [0.189, -0.03, 1.03], r: [0.074, 0.08, 0.056]}, noise: {amp: 0.03, freq: 6}}
+  - scatter: {seed: 1, count: 4, within: {c: [0.189, -0.03, 1.03], r: [0.092, 0.1, 0.07]}, shell: 0.8, size: [0.05, 0.07], zmin: -0.5}
+    group: crown
+    mat: leaf
+    noise: {amp: 0.02, freq: 9}
+  - {name: crown-w, group: crown, mat: leaf, ellipsoid: {c: [-0.164, 0.02, 2.1], r: [0.154, 0.16, 0.16]}, noise: {amp: 0.03, freq: 6}}
+  - scatter: {seed: 2, count: 9, within: {c: [-0.164, 0.02, 2.1], r: [0.193, 0.2, 0.2]}, shell: 0.8, size: [0.08, 0.13], zmin: -0.5}
+    group: crown
+    mat: leaf
+    noise: {amp: 0.02, freq: 9}
+  - {name: crown-e, group: crown, mat: leaf, ellipsoid: {c: [0.164, 0.0, 2.04], r: [0.154, 0.16, 0.152]}, noise: {amp: 0.03, freq: 6}}
+  - scatter: {seed: 3, count: 9, within: {c: [0.164, 0.0, 2.04], r: [0.193, 0.2, 0.19]}, shell: 0.8, size: [0.08, 0.13], zmin: -0.5}
+    group: crown
+    mat: leaf
+    noise: {amp: 0.02, freq: 9}
+  - {name: crown-n, group: crown, mat: leaf, ellipsoid: {c: [-0.033, 0.12, 2.38], r: [0.177, 0.12, 0.136]}, noise: {amp: 0.03, freq: 6}}
+  - scatter: {seed: 4, count: 8, within: {c: [-0.033, 0.12, 2.38], r: [0.221, 0.15, 0.17]}, shell: 0.8, size: [0.08, 0.13], zmin: -0.1}
+    group: crown
+    mat: leaf
+    noise: {amp: 0.02, freq: 9}

@@ -1,0 +1,11 @@
+# Grey colour variant of trash-bin-box-green: same shape, `plastic`/`lid`/`seam` recoloured.
+name: trash-bin-box-grey
+description: A box-shaped wheelie trash bin in dusty slate-grey plastic, lid shut.
+cells: [1, 2]
+materials:
+  plastic: {ramp: trash-bin-box-grey, bands: [-0.8, 0.0, 0.6]}
+  lid: {ramp: trash-bin-box-grey, bands: [-0.6, -0.2, 0.5]}
+  seam: {ramp: trash-bin-box-grey, bands: [5, 6, 7], priority: 2}
+instances:
+  - include: trash-bin-box-green.object.yaml
+    foot: [8, 29]

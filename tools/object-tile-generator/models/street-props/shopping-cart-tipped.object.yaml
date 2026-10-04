@@ -1,0 +1,168 @@
+# The shopping-cart-upright model laid on its side: same parts with (x, y, z) -> (x, 0.42 - z, y + 0.205),
+# so the open top faces south (camera) and the casters poke out north; the slant pitch becomes a yaw.
+# Rendered at yaw 30 so it lies askew. 2x1 cells, foot [16, 12]; collider = the footprint lying down.
+name: shopping-cart-tipped
+description: A rusty wire shopping cart tipped over on its side, casters sticking out.
+cells: [2, 1]
+views: [30.0]
+render:
+  depth_jump: 0.3
+  inner_lines: selout
+  ao: {strength: 0.8, threshold: 0.3}
+materials:
+  wire:
+    ramp: trash-can-steel
+    bands: [-0.55, -0.05, 0.6]
+  rust: {ramp: lamp_post_rust}
+  frame: {ramp: lamp_post_rust}
+  wheel: {ramp: tire-single-rubber, priority: 2}
+  handle: {ramp: fire-hydrant-red, priority: 2}
+instances:
+- foot: [16, 12]
+  box: [16, 6]
+  shadow: {rx: 9, ry: 3, dy: -1}
+  seed: 32
+  scale: 0.85
+  groups:
+    cart: {k: 0.0}
+    frame: {k: 0.01, join: 0.0}
+    wheels: {k: 0.0, join: 0.0}
+    handle: {k: 0.0, join: 0.0}
+  parts:
+  - name: floor
+    group: cart
+    mat: wire
+    box:
+      c: [0.0, -0.04, 0.205]
+      half: [0.25, 0.02, 0.2]
+  - name: wall-back
+    group: cart
+    mat: wire
+    box:
+      c: [-0.23000000000000004, 0.11, 0.205]
+      half: [0.02, 0.17, 0.2]
+  - name: wall-n
+    group: cart
+    mat: wire
+    box:
+      c: [0.060000000000000005, 0.11, 0.385]
+      half: [0.31, 0.17, 0.02]
+    regions:
+    - {where: z < 0.06, mat: rust}
+  - name: wall-s
+    group: cart
+    mat: wire
+    box:
+      c: [0.060000000000000005, 0.11, 0.025]
+      half: [0.31, 0.17, 0.02]
+    regions:
+    - {where: z < 0.06, mat: rust}
+  - name: wall-front
+    group: cart
+    mat: wire
+    rot: [0, -19, 0]
+    box:
+      c: [0.291, 0.116, 0.205]
+      half: [0.02, 0.18, 0.2]
+  - name: slant-cut
+    group: cart
+    mat: wire
+    op: subtract
+    rot: [0, -19, 0]
+    box:
+      c: [0.499, 0.045, 0.205]
+      half: [0.2, 0.4, 0.5]
+  - name: slot-0
+    group: cart
+    mat: wire
+    op: subtract
+    box:
+      c: [-0.12000000000000001, 0.13, 0.205]
+      half: [0.055, 0.09, 0.4]
+  - name: slot-1
+    group: cart
+    mat: wire
+    op: subtract
+    box:
+      c: [0.05, 0.13, 0.205]
+      half: [0.055, 0.09, 0.4]
+  - name: leg-back-n
+    group: frame
+    mat: frame
+    cone:
+      a: [-0.2, -0.36, 0.365]
+      b: [-0.22000000000000003, -0.04, 0.365]
+      r1: 0.035
+      r2: 0.035
+  - name: leg-front-n
+    group: frame
+    mat: frame
+    cone:
+      a: [0.29, -0.36, 0.365]
+      b: [0.22999999999999998, -0.04, 0.365]
+      r1: 0.035
+      r2: 0.035
+  - name: handle-arm-n
+    group: frame
+    mat: wire
+    cone:
+      a: [-0.24, 0.24, 0.385]
+      b: [-0.34, 0.4, 0.385]
+      r1: 0.035
+      r2: 0.035
+  - name: wheel-back-n
+    group: wheels
+    mat: wheel
+    ellipsoid:
+      c: [-0.2, -0.37, 0.365]
+      r: [0.05, 0.05, 0.03]
+  - name: wheel-front-n
+    group: wheels
+    mat: wheel
+    ellipsoid:
+      c: [0.29, -0.37, 0.365]
+      r: [0.05, 0.05, 0.03]
+  - name: leg-back-s
+    group: frame
+    mat: frame
+    cone:
+      a: [-0.2, -0.36, 0.045]
+      b: [-0.22000000000000003, -0.04, 0.045]
+      r1: 0.035
+      r2: 0.035
+  - name: leg-front-s
+    group: frame
+    mat: frame
+    cone:
+      a: [0.29, -0.36, 0.045]
+      b: [0.22999999999999998, -0.04, 0.045]
+      r1: 0.035
+      r2: 0.035
+  - name: handle-arm-s
+    group: frame
+    mat: wire
+    cone:
+      a: [-0.24, 0.24, 0.065]
+      b: [-0.34, 0.4, 0.065]
+      r1: 0.035
+      r2: 0.035
+  - name: wheel-back-s
+    group: wheels
+    mat: wheel
+    ellipsoid:
+      c: [-0.2, -0.37, 0.045]
+      r: [0.05, 0.05, 0.03]
+  - name: wheel-front-s
+    group: wheels
+    mat: wheel
+    ellipsoid:
+      c: [0.29, -0.37, 0.045]
+      r: [0.05, 0.05, 0.03]
+  - name: handle
+    group: handle
+    mat: handle
+    cone:
+      a: [-0.34, 0.41, -0.005]
+      b: [-0.34, 0.41, 0.415]
+      r1: 0.045
+      r2: 0.045

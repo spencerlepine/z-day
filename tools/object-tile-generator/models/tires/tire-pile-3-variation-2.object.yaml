@@ -1,0 +1,32 @@
+# Two worn tires stacked flat, a third standing on its tread beside them, leaning back a little,
+# its rim hole facing the camera. Same tire construction as tire-pile-3-variation-1.
+name: tire-pile-3-variation-2
+description: Two worn tires stacked flat with a third standing on its tread beside them.
+cells: [2, 1]
+foot: [16, 14]
+box: [22, 6]
+shadow: {rx: 12, ry: 3, dy: -3}
+seed: 12
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  rubber: {ramp: tire-single-rubber}
+  worn: {ramp: tire-single-rubber-worn}
+
+groups:
+  t1: {k: 0.0}
+  t2: {k: 0.0, join: 0.0}
+  t3: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: t1, mat: worn, ellipsoid: {c: [-0.38, 0.34, 0.095], r: [0.31, 0.31, 0.14]}}
+  - {group: t1, mat: worn, op: subtract, cone: {a: [-0.38, 0.34, -0.205], b: [-0.38, 0.34, 0.395], r1: 0.17, r2: 0.17}}
+  - {group: t1, mat: worn, op: subtract, box: {c: [-0.38, 0.34, 0.385], half: [0.4, 0.4, 0.2]}}
+  - {group: t2, mat: rubber, ellipsoid: {c: [-0.34, 0.33, 0.285], r: [0.31, 0.31, 0.14]}}
+  - {group: t2, mat: rubber, op: subtract, cone: {a: [-0.34, 0.33, -0.015], b: [-0.34, 0.33, 0.585], r1: 0.17, r2: 0.17}}
+  - {group: t2, mat: rubber, op: subtract, box: {c: [-0.34, 0.33, 0.575], half: [0.4, 0.4, 0.2]}}
+  - {group: t2, mat: rubber, op: subtract, box: {c: [-0.34, 0.33, -0.005], half: [0.4, 0.4, 0.2]}}
+  - {group: t3, mat: rubber, rot: [-8, 0, 80], ellipsoid: {c: [0.33, 0.24, 0.3], r: [0.31, 0.31, 0.14]}}
+  - {group: t3, mat: rubber, op: subtract, cone: {a: [0.323, -0.055, 0.248], b: [0.337, 0.535, 0.352], r1: 0.17, r2: 0.17}}
+  - {group: t3, mat: rubber, op: subtract, rot: [-8, 0, 80], box: {c: [0.337, 0.526, 0.35], half: [0.4, 0.4, 0.2]}}
+  - {group: t3, mat: rubber, op: subtract, rot: [-8, 0, 80], box: {c: [0.323, -0.046, 0.25], half: [0.4, 0.4, 0.2]}}

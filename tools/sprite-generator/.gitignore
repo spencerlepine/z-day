@@ -1,8 +1,0 @@
-__pycache__/
-*.pyc
-.DS_Store
-# scratch renders from `spritegen frame` / templates
-output/*/preview/frame.png
-output/_*/
-.venv/
-output/*

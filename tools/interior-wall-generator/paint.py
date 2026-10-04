@@ -10,7 +10,7 @@ column painted in two different pieces matches pixel for pixel where the pieces 
 """
 import numpy as np
 
-from materials import periodic_noise, shade
+from materials import ihash, periodic_noise, shade
 from template import CAP, EMPTY, FACE, FLOOR, OUTLINE, T, face_depth
 
 
@@ -55,6 +55,24 @@ def face_colour(mat, cell, x, y, shadows):
             base = face['lattice'] if tone == 0 else shade(face['lattice'], 0.9)
         elif x % 8 == 4 and d % 8 == 0:
             base = face['dot']
+    elif kind == 'shored':
+        # Shored earth: long rough-cut lagging planks in 4px courses, packed earth in the gaps and
+        # where a plank has rotted out, held by a squared post every 16px. 16-periodic in depth.
+        row = (d // 4) % 4
+        dim = 1.0 if tone == 0 else 0.9
+        px = x % T
+        if px in (11, 12, 13):
+            base = shade(face['post'], (1.18 if px == 11 else 0.78 if px == 13 else 1.0) * dim)
+            if d % 8 == 5 and px == 12:
+                base = shade(face['earth'], dim)  # a spike head
+        elif d % 4 == 3 or px == 14 or (px + row * 5) % 11 == 3 and row % 2 or (row == 2 and 2 <= px <= 6):
+            base = shade(face['earth'], dim)
+            if ihash('pebble', px, d % T) % 6 == 0:
+                base = shade(face['earth'], 1.3 * dim)
+        elif d % 4 == 1 and ihash('grain', px // 3, row) % 3 == 0:
+            base = shade(face['grain'], dim)
+        elif d % 4 == 0:
+            base = shade(base, 1.08)  # the plank's sunlit upper edge
     elif kind == 'bars':
         # A cage: 1px bars every 3px with a crossbar every 8 rows, over the shadowed space beyond.
         # The 'beyond' is a fixed dim tone rather than any floor, so a cage reads right whatever room

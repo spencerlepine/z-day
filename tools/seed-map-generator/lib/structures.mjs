@@ -436,9 +436,11 @@ function straightWallRuns(wall, isWall, width) {
  * Each building's shell is pushed onto `placedRects` as `{ x, y, side, depth }` — the record the
  * container pass stands barrels and crates against its side and south walls from.
  *
- * `perRoom` (`{ min, max }`) and `storeys` (storey count → weight) are the chunk's area type's.
+ * `perRoom` (`{ min, max }`) and `storeys` (storey count → weight) are the chunk's area type's, and so
+ * is `art` (`structures.art`): weights per sheet in `CONFIG.buildings.sheets`, `building-and-door` for
+ * this nine-slice. Each sheet a building was placed from is added to `sheets`, for the map's tilesets.
  */
-export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys }, placedRects = []) {
+export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys, art }, placedRects = [], sheets = new Set()) {
   const { size, spacing, doorChance } = CONFIG.buildings;
   const count = randInt(perRoom.min, perRoom.max);
   const doorCells = [];
@@ -446,6 +448,14 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
   const storeyWeights = storeyCounts.map((n) => storeys[n]);
 
   for (let b = 0; b < count; b++) {
+    // A sheet building where the area type's `art` rolls one. No `art`, no roll: the template only.
+    const sheet = art ? weightedKey(art, Object.keys(art), rng()) : TEMPLATE_ART;
+    if (sheet !== TEMPLATE_ART) {
+      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects);
+      if (door !== undefined) sheets.add(sheet);
+      if (door) doorCells.push(door);
+      continue;
+    }
     const side = randInt(size.min, size.max);
     // Footprint depth: the square roof, plus a facade row per storey above the first.
     const depth = side + weightedPick(storeyCounts, storeyWeights) - 1;
@@ -525,6 +535,98 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
   }
 
   return doorCells;
+}
+
+/** `art` key for the `building-and-door` nine-slice, as opposed to a `CONFIG.buildings.sheets` sheet. */
+const TEMPLATE_ART = 'building-and-door';
+
+/** A `CONFIG.buildings.sheets` sheet's JSON, read once per sheet. */
+const buildingSheets = new Map();
+function buildingSheet(name) {
+  if (!buildingSheets.has(name)) {
+    const file = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${name}.json`);
+    buildingSheets.set(name, JSON.parse(readFileSync(file, 'utf-8')));
+  }
+  return buildingSheets.get(name);
+}
+
+/**
+ * Stamps one building from a `tools/outdoor-building-generator` sheet (`CONFIG.buildings.sheets`): a
+ * variant rolled by model, facing, height and condition, every cell the sheet's own tile — footprint
+ * cells solid, the roof rows above them walk-behind. It fits as the template's square does: the
+ * sprite's whole rectangle plus `spacing` must be free interior floor.
+ *
+ * A south facing's door cell is left EMPTY for the door interactable, which draws the variant's own
+ * frames from the `<sheet>-doors` atlas (`sprites`); the sheet's door tile (`sealGid`) is what
+ * `attachBuildingInteriors` puts back when it seals the door. Turned facings have no door.
+ *
+ * The record pushed onto `placedRects` is the footprint's bounds, not the sprite's, so the containers
+ * and props line the walls rather than the open ground under the roof. Returns the door cell, null
+ * for a building with no door, or undefined when no spot fitted.
+ */
+function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects) {
+  const { spacing } = CONFIG.buildings;
+  const { models, facings, heights, conditions } = CONFIG.buildings.sheets[sheetName];
+  const sheet = buildingSheet(sheetName);
+  const roll = (weights) => weightedKey(weights, Object.keys(weights), rng());
+  const name = `${roll(models)}-${roll(facings).toLowerCase()}-h${roll(heights)}-${roll(conditions)}`;
+  const object = sheet.objects[name];
+  if (!object) throw new Error(`${sheetName}: no variant "${name}" (CONFIG.buildings.sheets)`);
+
+  const { tileWidth: tw, tileHeight: th } = sheet;
+  const { x: w, y: h } = object.size;
+  const cells = Object.values(object.tiles).map((t) => ({
+    cx: t.position.x / tw - object.position.x, cy: t.position.y / th - object.position.y, gid: t.gid,
+  }));
+  const foot = {
+    x0: Math.min(...object.footprint.map((r) => r.x)) / tw,
+    y0: Math.min(...object.footprint.map((r) => r.y)) / th,
+    x1: Math.max(...object.footprint.map((r) => r.x + r.width)) / tw,
+    y1: Math.max(...object.footprint.map((r) => r.y + r.height)) / th,
+  };
+
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const bx = randInt(interior.minX, Math.max(interior.minX, interior.maxX - w));
+    const by = randInt(interior.minY, Math.max(interior.minY, interior.maxY - h));
+
+    if (!footprintInside(interior, width, height, bx - spacing, by - spacing, w + spacing * 2, h + spacing * 2)) continue;
+
+    let fits = true;
+    for (let x = bx - spacing; x < bx + w + spacing && fits; x++) {
+      for (let y = by - spacing; y < by + h + spacing && fits; y++) {
+        const i = idx(x, y, width);
+        if (structureLayer[i] !== 0 || occupancy[i]) fits = false;
+      }
+    }
+    if (!fits) continue;
+
+    const doorAt = object.door ? { x: bx + object.door.cell[0], y: by + object.door.cell[1] } : null;
+    let sealGid = 0;
+    for (const c of cells) {
+      const x = bx + c.cx;
+      const y = by + c.cy;
+      if (doorAt && x === doorAt.x && y === doorAt.y) {
+        sealGid = c.gid;
+        continue;
+      }
+      structureLayer[idx(x, y, width)] = c.gid;
+    }
+
+    for (let x = bx - spacing; x < bx + w + spacing; x++) {
+      for (let y = by - spacing; y < by + h + spacing; y++) {
+        if (inBounds(x, y, width, height)) occupancy[idx(x, y, width)] = true;
+      }
+    }
+
+    planStructureGround(plan, width, height, { minX: bx, minY: by, maxX: bx + w - 1, maxY: by + h - 1 },
+      CONFIG.structureGround.apron, () => false, null);
+
+    placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0 });
+    if (!doorAt) return null;
+    const { closed, open, highlight } = object.door.frames;
+    return { ...doorAt, sealGid, sprites: { intact: closed, damaged: open, highlight } };
+  }
+  return undefined;
 }
 
 /**

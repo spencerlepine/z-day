@@ -54,6 +54,10 @@ DECOR = [
     ('outlet', ('wall_run_north', 'face_end')),
     ('door_trim', ('wall_run_north_end_east', 'wall_run_north_west_end_faced', 'face_fill_east', 'face_fill_west',
                    'face_end_east', 'face_end_west')),
+    # Shelter dressing (storm cellars, bunkers, school basements): a civil-defense tornado-safety
+    # poster with its supply checklist, and the yellow-and-black shelter sign.
+    ('emergency_poster', ('wall_run_north', 'face_fill')),
+    ('shelter_sign', ('wall_run_north', 'face_fill')),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -88,6 +92,11 @@ PHOTO = [(150, 128, 100), (122, 102, 80), (96, 80, 66)]  # faded sepia print: sk
 PHOTO_GLINT = (182, 170, 150)
 SWITCH_PLATE = [(206, 198, 178), (166, 158, 140)]  # almond plastic, its edge
 SWITCH_SLOT = (92, 86, 76)
+ALERT = (150, 64, 40)  # faded civil-defense red-orange
+FUNNEL = [(70, 70, 76), (100, 100, 106)]
+TAPE = (196, 190, 168)
+SIGN_YELLOW = [(196, 168, 62), (160, 136, 52)]
+SIGN_BLACK = (36, 34, 32)
 CASING = [(132, 104, 76), (104, 80, 58), (78, 60, 44)]  # trim face, its bevel, the shadow line
 
 
@@ -438,6 +447,49 @@ def door_trim(img, cell):
             img[y, cols[2]] = (*shade(tuple(int(v) for v in img[y, cols[2]][:3]), 0.78), 255)
 
 
+def emergency_poster(img, cell, seed):
+    """A taped-up TORNADO SAFETY poster: red header band, a funnel cloud, the supply checklist beside it."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 3, 12
+    y0 = by0 + 1
+    y1 = min(y0 + 8, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, PAPER)
+    rect(img, cell, x0, y1, x1, y1, PAPER_EDGE)
+    rect(img, cell, x0 + 1, y0 + 1, x1 - 1, y0 + 2, ALERT)
+    for x in range(x0 + 2, x1 - 1, 2):
+        put(img, cell, x, y0 + 1 + ihash('head', seed, x) % 2, PAPER)  # the header's lettering
+    fx = x0 + 1
+    for dy, (a, b) in enumerate(((0, 3), (1, 3), (1, 2), (2, 2))):
+        for x in range(fx + a, fx + b + 1):
+            put(img, cell, x, y0 + 4 + dy, FUNNEL[(x + dy) % 2])
+    for y in range(y0 + 4, y1, 2):
+        put(img, cell, x0 + 5, y, TICK)
+        rect(img, cell, x0 + 6, y, x1 - 1 - ihash('item', seed, y) % 2, y, INK)
+    for x in (x0, x1):
+        put(img, cell, x, y0, TAPE)
+
+
+def shelter_sign(img, cell):
+    """The yellow-and-black shelter sign: a black disc on yellow, three yellow wedges pointing down."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 4, 11
+    y0 = by0 + 1
+    y1 = min(y0 + 7, by1 - 1)
+    rect(img, cell, x0, y0, x1, y1, SIGN_YELLOW[0])
+    rect(img, cell, x0, y1, x1, y1, SIGN_YELLOW[1])
+    rect(img, cell, x1, y0, x1, y1, SIGN_YELLOW[1])
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    for y in range(y0 + 1, y1):
+        for x in range(x0 + 1, x1):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= 7.5:
+                put(img, cell, x, y, SIGN_BLACK)
+    mx, my = int(cx), int(cy)
+    for x, y in ((mx - 1, my - 1), (mx, my - 1), (mx - 1, my), (mx + 1, my - 1), (mx + 2, my - 1), (mx + 2, my),
+                 (mx, my + 1), (mx + 1, my + 1), (mx, my + 2), (mx + 1, my + 2)):
+        put(img, cell, x, y, SIGN_YELLOW[0])
+    put(img, cell, (x0 + x1) // 2, y0 - 1, FRAME)
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
@@ -477,6 +529,10 @@ def apply(name, base, cell, seed):
         outlet(img, cell)
     elif name == 'door_trim':
         door_trim(img, cell)
+    elif name == 'emergency_poster':
+        emergency_poster(img, cell, seed)
+    elif name == 'shelter_sign':
+        shelter_sign(img, cell)
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

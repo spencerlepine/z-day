@@ -419,6 +419,15 @@ rows of plain roof fill (`CENTER`) under the roof's south edge, which continue t
 seam. The door goes in the lowest row and is drawn with the `-lower-storey` door frames (a per-instance `sprites`
 override), because the standard door art carries the roof-edge strip in its top 4px.
 
+**Sheet buildings** (`placeSheetBuilding`) are whole building sprites from
+`tools/outdoor-building-generator` (`CONFIG.buildings.sheets`, e.g. `buildings-cabins`), used where an
+area type's `structures.art` rolls the sheet instead of the template (FOREST: log cabins only). A variant
+is rolled by model, facing, height and condition and stamped cell by cell from the sheet: footprint cells
+solid, the roof rows above them walk-behind. A south facing's door cell is left empty for the door
+interactable, which draws that variant's frames from the `<sheet>-doors` atlas (`sprites`); a sealed door
+gets the sheet's own door tile back. Turned facings are facades. The building record is the footprint's
+bounds, so containers and props line its walls.
+
 **Wall compounds** (`placeWallCompounds`) are the large rectangular enclosures — parking
 lots, walled yards, and the alleys between a pair of them. They replaced free-floating
 horizontal wall runs, which read as a generator artefact: nothing in a real town builds a

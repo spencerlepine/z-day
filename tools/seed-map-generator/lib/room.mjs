@@ -238,8 +238,9 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   // enough to find a spot in what is left — including inside a compound's courtyard, which
   // is what turns one into a walled yard rather than an empty lot.
   const buildingRects = [];
+  const buildingSheets = new Set();
   const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior, plan,
-    { perRoom: profile.structures.buildings, storeys: profile.structures.storeys }, buildingRects);
+    { perRoom: profile.structures.buildings, storeys: profile.structures.storeys, art: profile.structures.art }, buildingRects, buildingSheets);
 
   // 6b. Interiors behind those doors. Runs here, immediately after the buildings, because a
   // sealed-up door cell has to go back to being wall BEFORE `resolveWallGids` and the
@@ -540,6 +541,8 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
       'walls',
       ...wallSheets,
       'building-and-door',
+      // And the building sheets it placed from (`CONFIG.buildings.sheets`).
+      ...buildingSheets,
       // The biome object sheets this chunk actually placed from — a chunk loads only what it lists.
       ...CONFIG.biome.objects.sheets.filter((sheet) => [biomeObjects, forestBorder, groveTrees, riverPlugs].some((placed) => placed?.sheets.has(sheet))),
       // And the prop sheets it placed from (`CONFIG.props`).

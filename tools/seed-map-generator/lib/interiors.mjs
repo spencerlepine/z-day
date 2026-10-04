@@ -13,6 +13,7 @@ import { createLayer, idx } from './grid.mjs';
 import { planDoorApron } from './structures.mjs';
 import { hashString, placeRoomContainers } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
+import { paintZoneFloors } from './floors.mjs';
 import {
   houseDecorWeights, houseWallMaterials, isHouseChunk, paintHouseFloors, paintHouseLayout, placeHouseFurniture, rollHouse,
 } from './houses.mjs';
@@ -57,7 +58,7 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
 
   for (const cell of doorCells) {
     if (budget.remaining <= 0 || specs.length >= CONFIG.interiors.maxPerMap) {
-      structureLayer[idx(cell.x, cell.y, width)] = cell.lowerStorey ? BUILDING.CENTER : BUILDING.B;
+      structureLayer[idx(cell.x, cell.y, width)] = cell.sealGid ?? (cell.lowerStorey ? BUILDING.CENTER : BUILDING.B);
       budget.sealed++;
       continue;
     }
@@ -74,7 +75,8 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       // Stepping back out of the building: on the floor below its door, facing away from it.
       arrival: { x: cell.x, y: cell.y + 1 },
       arrivalFacing: Facing.DOWN,
-      ...(cell.lowerStorey ? { sprites: DOOR_LOWER_STOREY_SPRITES } : {}),
+      // A sheet building's door draws its own variant's frames (`placeSheetBuilding`).
+      ...(cell.sprites ? { sprites: cell.sprites } : cell.lowerStorey ? { sprites: DOOR_LOWER_STOREY_SPRITES } : {}),
     });
     specs.push({
       id: destId,
@@ -160,7 +162,7 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
         return {
           entrance: {
             id: `${mapId}_${String(idCounter[0]++).padStart(3, '0')}`,
-            type: CONFIG.bunkerHatchType,
+            type: cfg.hatchType ?? CONFIG.bunkerHatchType,
             x,
             y,
             destination: destId,
@@ -177,7 +179,7 @@ export function placeBunker(cfg, mapId, spawnX, spawnY, isValidSpawn, interactab
             authored: {
               width: cfg.width, height: cfg.height, northDepth: cfg.northDepth, layout: false,
               lore: cfg.lore ?? [], exitType: cfg.exitType, furniture: cfg.furniture ?? [],
-              containers: cfg.containers, containerTypes: cfg.containerTypes,
+              containers: cfg.containers, containerTypes: cfg.containerTypes, floorSet: cfg.floorSet,
             },
             globalX: 0,
             globalY: 0,
@@ -657,6 +659,15 @@ export function generateInteriorRoom(spec, budget) {
   if (house) {
     const ctx = { spec, house, width, height, baseLayer, overlayLayer, decorLayer, objectLayer, structureLayer, passages };
     furnitureSheets.push(...paintHouseFloors(ctx), ...placeHouseFurniture(ctx));
+  }
+  // An authored room's floor set (`authored.floorSet`): the whole interior is one `floor` zone.
+  if (authored?.floorSet) {
+    const zone = { x: 1, y: 1 + northDepth, w: width - 2, h: height - 2 - northDepth };
+    furnitureSheets.push(...paintZoneFloors({
+      setName: authored.floorSet, skin: 'default', mapId: spec.id, width, height,
+      baseLayer, overlayLayer, decorLayer, structureLayer, passages,
+      zoneOf: () => 'floor', zones: { floor: zone },
+    }));
   }
 
   // The room deeper in is reached through a passage cut in the perimeter, with a DOORWAY threshold on

@@ -1,0 +1,28 @@
+# Boathouses family (swamp): the lean-to boathouse, a plank shed whose rusted tin roof falls away to the
+# water (`shed low: north`), a galvanized sheet nailed over a rust hole, a corrugated patch on the wall.
+# Door on the land end (south), boat bay on the water end (north). See boathouse-tin.
+name: boathouses-boathouse-leanto
+description: Abandoned plank lean-to boathouse, 4x3, rusted tin shed roof falling to the water, tin patches, walk-in door on the land end, open boat bay on the water end.
+footprint: [4, 3]
+heights: [1]
+entry: enter
+seed: 293
+materials: {wall: planks, roof: roof_tin_rust, trim: trim_wood, door: door_wood}
+roof: {type: shed, low: north, pitch: 0.3, overhang: 2, fascia: 1}
+door: {x: 13, w: 9, h: 13}
+parts:
+  - {box: [44, -1, 1, 58, 3, 12], mat: metal_ribbed, decal: true, tag: patch-tin}
+  # boat bay, north (water) end: the slip cut in, the water inside it, a header beam over it
+  - {box: [10, 43, 1, 54, 49, 11], mat: void, subtract: true, tag: boat-bay}
+  - {box: [10, 43, 0, 54, 49, 2], mat: puddle, decal: true, tag: bay-water}
+  - {box: [9, 45, 11, 55, 47, 13], mat: trim_wood, tag: bay-header}
+features:
+  - {type: window, wall: south, x: 30, z: 6, w: 8, h: 6, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 30, z: 6, w: 8, h: 6, state: broken, conditions: [abandoned-1, damaged]}
+  - {type: window, wall: south, x: 30, z: 6, w: 8, h: 6, state: boarded, conditions: [abandoned-2, collapsed]}
+  - {type: window, wall: south, x: 30, z: 6, w: 8, h: 6, state: empty, conditions: [burnt]}
+  - {type: scrap_sheet, x: 30, y: 16, w: 16, d: 10, mat: roof_tin, angle: -6, seed: 4}
+  - {type: roof_rocks, x: 34, y: 18, w: 6, d: 6, count: 2, size: 3, seed: 6}
+  - {type: moss_patch, x: 6, y: 4, w: 14, d: 10, conditions: [abandoned]}
+  - {type: roof_hole, x: 10, y: 24, w: 10, d: 8, conditions: [abandoned-2]}
+  - {type: weather, kind: grime}

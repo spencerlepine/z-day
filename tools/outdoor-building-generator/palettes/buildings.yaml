@@ -66,7 +66,13 @@ ramps:
   wh_tan:          [[54, 51, 44], [78, 74, 64], [102, 97, 84], [126, 120, 104], [146, 139, 121]]   # warehouse: sun-bleached tan / buff ribbed steel siding
   chapel_white:    [[62, 62, 58], [92, 91, 85], [122, 120, 111], [148, 145, 134], [170, 166, 153]]  # church: grimy white-painted clapboard
   slate:           [[28, 30, 34], [40, 43, 48], [54, 58, 64], [70, 74, 79], [88, 92, 95]]        # church: dark blue-grey roofing slate
+  blast_olive:     [[44, 48, 38], [60, 66, 50], [78, 84, 64], [98, 104, 80], [118, 122, 96]]      # blast bunker: chalky faded olive-drab paint on a steel blast door
   plank_silver:    [[40, 41, 40], [60, 61, 58], [82, 82, 77], [104, 103, 96], [126, 124, 115]]    # boathouse: sun- and water-silvered cedar boards
+  granite:         [[52, 54, 56], [76, 78, 80], [102, 104, 104], [128, 129, 127], [150, 150, 146]]  # mausoleum: cool grey dressed granite, rain-dulled
+  limestone:       [[62, 58, 50], [90, 85, 74], [118, 112, 97], [143, 136, 118], [163, 156, 136]]   # mausoleum: buff Indiana limestone, grimed
+  bronze:          [[30, 30, 25], [44, 44, 35], [60, 59, 45], [80, 77, 58], [102, 96, 72]]         # mausoleum: dark weathered bronze door
+  shop_white:      [[60, 59, 55], [88, 86, 79], [114, 112, 102], [138, 135, 122], [158, 154, 139]]  # auto shop: grimy white-painted cinder block
+  shop_blue:       [[42, 48, 54], [60, 68, 74], [80, 90, 94], [102, 111, 112], [124, 132, 130]]    # auto shop: chalky pale blue-grey painted block
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
 # the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
@@ -173,8 +179,27 @@ materials:
   roof_slate:    {ramp: slate, roof_pattern: shingles, crease: 1, prop: true}   # slate roof and spire
   door_red:      {ramp: barn_red, pattern: door_planks, shadow: 1, prop: true}  # a faded red church door
   cross_iron:    {ramp: grille_dark, bevel: 1, prop: true}                     # the iron cross on a spire
+  # blast bunkers (military): the heavy steel blast door and its frame
+  door_blast:    {ramp: blast_olive, pattern: door_panel, shadow: 1, prop: true}   # olive-drab painted steel blast door
+  door_blast_rust: {ramp: rust, pattern: door_panel, shadow: 1, prop: true}        # the same, paint gone, rusted
+  blast_steel:   {ramp: door_metal, offset: 1, bevel: 1, prop: true}               # the blast door's steel frame, hinges, locking dogs
   # boathouses (swamp)
   planks_silver: {ramp: plank_silver, pattern: planks, prop: true}   # silvered vertical boards (boathouse walls)
+  # mausoleums (beside the church)
+  granite:       {ramp: granite, pattern: brick, prop: true}            # dressed granite ashlar (8 x 4 px blocks)
+  limestone:     {ramp: limestone, pattern: brick, prop: true}          # dressed limestone ashlar
+  trim_granite:  {ramp: granite, offset: 1, bevel: 1, prop: true}       # granite coping, pilasters, door surround, plinth
+  trim_limestone: {ramp: limestone, offset: 1, bevel: 1, prop: true}
+  roof_granite:  {ramp: granite, top_pattern: seams, prop: true}        # a flat roof of granite slabs, joints and grit
+  frieze_limestone: {ramp: limestone, pattern: lettering, offset: 1, prop: true}   # the family name cut in the frieze
+  door_bronze:   {ramp: bronze, pattern: door_panel, shadow: 1, prop: true}   # a mausoleum's bronze door
+  door_iron:     {ramp: grille_dark, pattern: door_panel, shadow: 1, offset: 1, prop: true}   # a black-painted iron door
+  # auto shops (industrial / downtown edge)
+  block_white:   {ramp: shop_white, pattern: cinder, prop: true}        # painted cinder block (auto shop walls)
+  block_blue:    {ramp: shop_blue, pattern: cinder, prop: true}
+  stripe_red:    {ramp: awning, offset: 1, prop: true}                 # a painted shop stripe along the wall (decal band)
+  oil_stain:     {ramp: grime, darken: 2, coverage: {kind: pool, rough: 1.1, grain: 0.5}, prop: true}   # motor oil soaked into a bay floor or apron
+  bay_floor:     {ramp: concrete, top_pattern: gravel, offset: -2, prop: true}   # the concrete floor seen inside an open bay
   # canopies (block kind: canopy)
   canopy_top:    {ramp: canopy_white, top_pattern: seams}
   canopy_fascia: {ramp: canopy_white, bevel: 1}

@@ -117,6 +117,8 @@ REPLACEMENTS = {
     # Ugly patterned motel carpet — the classic hides-the-stains print (`CONFIG.floorSets.motel`).
     "carpet-motel-burgundy": "#5a2430",
     "carpet-motel-brown": "#4e3424",
+    # Government-green sheet linoleum — ranger station office, institutional rooms (`CONFIG.floorSets['ranger-station']`).
+    "linoleum-green": "#7e8c6c",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -628,6 +630,26 @@ VARIANTS = {
             {"op": "specks", "color": "#3a3020", "alpha": 0.40, "count": 3, "stamps": [DOT]},
         ],
     ],
+    "linoleum-green": [
+        # 1 — black heel scuffs
+        [
+            {"op": "specks", "color": "#2a2622", "alpha": 0.55, "count": 3, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)], ANTI]},
+        ],
+        # 2 — a chipped spot showing the backing
+        [
+            {"op": "pebbles", "fill": "#5a5246", "light": "#6a6254", "shadow": ("shade", 0.82), "count": 1, "size": [(2, 1), (3, 2)]},
+            {"op": "specks", "color": ("shade", 0.86), "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — a split in the sheet
+        [
+            {"op": "crack", "color": ("shade", 0.66), "count": 1, "length": (7, 10), "branches": (0, 1), "branch_length": (2, 3)},
+        ],
+        # 4 — yellowed grease grime
+        [
+            {"op": "blotch", "color": "#6a5420", "alpha": 0.20, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#3a3020", "alpha": 0.40, "count": 3, "stamps": [DOT]},
+        ],
+    ],
     "bath-tile": [
         # 1 — a cracked tile
         [
@@ -907,6 +929,10 @@ PATTERNS = {
     "linoleum": [
         {"op": "checker", "size": 8, "color": ("mix", "#7e8e78", 0.55)},
         {"op": "weave", "color": ("shade", 0.95), "chance": 0.05, "salt": 31},
+    ],
+    "linoleum-green": [
+        {"op": "checker", "size": 8, "color": ("mix", "#5c6a50", 0.45)},
+        {"op": "weave", "color": ("shade", 0.94), "chance": 0.05, "salt": 33},
     ],
     "bath-tile": [
         {"op": "grid", "size": 4, "color": ("shade", 0.84), "light": ("shade", 1.03)},

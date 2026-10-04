@@ -18,7 +18,7 @@ import { dressOpenings, placeForestOpenings, planBorderGround, planTrail } from 
 import { createGroundPlan } from './ground-plan.mjs';
 import { generateGroundOverlay } from './ground-overlay.mjs';
 import {
-  generateGroundUnderlay, isDryLand, markPlannedWaterOccupied, markWaterOccupied,
+  generateGroundUnderlay, isDryLand, markPlannedWaterOccupied, markWaterOccupied, plannedWaterMask,
 } from './ground-underlay.mjs';
 import {
   doorwayRingCells, markUnreachableOccupied, placeBuildings, placeConnectionDoor,
@@ -240,7 +240,9 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   const buildingRects = [];
   const buildingSheets = new Set();
   const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior, plan,
-    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art, lots: trail?.lot ? [trail.lot] : [] }, buildingRects, buildingSheets);
+    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art, lots: trail?.lot ? [trail.lot] : [],
+      // A water-edge sheet's shore (`anchor` in `CONFIG.buildings.sheets`): the planned water and the margin reserved round it.
+      shore: { wet: plannedWaterMask(width, height, interior, biomeGround, plan), reserve: waterReserve } }, buildingRects, buildingSheets);
   // `rooms[].interiorKinds` (sheet -> house kind): this chunk's doors of that sheet lead into that kind
   // (Southern Fields' homes are farmhouses).
   for (const cell of buildingDoorCells) {

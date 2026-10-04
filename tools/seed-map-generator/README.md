@@ -429,7 +429,10 @@ gets the sheet's own door tile back. Turned facings are facades. The building re
 bounds, so containers and props line its walls. A sheet's `interiorKind` (or per model, `interiorKinds`)
 names the house kind behind its door — the detached garage, the two-box cabin's `cabin-shed` (the cabin
 plus its side `shed` zone, `CONFIG.cabinInteriors.kindFloorplans`), the gas station's `kiosk`
-(`CONFIG.kioskInteriors`; until that sheet ships, a Town Center interior rolls one `chance` of the time).
+(`CONFIG.kioskInteriors`; until that sheet ships, a Town Center interior rolls one `chance` of the time),
+the `buildings-ranger` sheet's `ranger-station` (`CONFIG.rangerInteriors`: office, bunk room, lookout storage).
+A chunk's `rooms[].interiorKinds` (sheet -> kind) overrides it there: Southern Fields' homes lead into a
+`farmhouse` (`CONFIG.farmhouseInteriors` — the house floorplans with farm floor / wall / furniture sets).
 
 **Wall compounds** (`placeWallCompounds`) are the large rectangular enclosures — parking
 lots, walled yards, and the alleys between a pair of them. They replaced free-floating

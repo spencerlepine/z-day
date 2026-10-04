@@ -1,0 +1,23 @@
+# The farmhouse table overturned (3x2), for the ransacked skin: farmhouse-table-horizontal's table
+# knocked onto its long side (`tilt` pitch 90), its planked top turned to the room and the legs
+# sticking out north, the south bench tipped over at the east end, the north bench shoved askew, the
+# jug gone and the bowl smashed on the floor. Same cells and a `bbox` collider round what is left.
+name: farmhouse-table-overturned-horizontal
+description: The farmhouse table knocked onto its side, a bench tipped over beside it and the bowl smashed on the floor.
+cells: [3, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+instances:
+  - {include: farmhouse-table-horizontal.object.yaml, instance: 0, foot: [23, 14], turn: 6, seed: 2}
+  - {include: farmhouse-table-horizontal.object.yaml, instance: 1, foot: [24, 23], box: [40, 7], seed: 2, tilt: [0, -90], pivot: [0, 0.77], sink: -0.77}
+  - foot: [7, 26]
+    box: null
+    seed: 2
+    groups:
+      shards: {k: 0.0}
+    parts:
+      - {group: shards, mat: crock, ellipsoid: {c: [0, 0, 0], r: [0.12, 0.1, 0.05]}}
+      - {group: shards, mat: crock, ellipsoid: {c: [0.22, 0.06, 0], r: [0.06, 0.05, 0.03]}}
+      - {group: shards, mat: crock, ellipsoid: {c: [-0.2, -0.04, 0], r: [0.05, 0.04, 0.025]}}
+  - {include: farmhouse-table-horizontal.object.yaml, instance: 3, foot: [26, 30], box: [32, 3], seed: 2, turn: -5, tilt: [0, 180], pivot: [0, 0.12], sink: -0.445}

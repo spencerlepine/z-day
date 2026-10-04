@@ -63,7 +63,10 @@ assembles them), and `output/mockups/compare-3x.png` (every material beside the 
   `art_cheap_crooked` (a seascape print in a thin gilt frame; knocked askew, torn to the backing),
   `window_curtain_heavy` (heavy lined drapes drawn shut under a valance) and `key_rack` / `key_rack_empty`
   (the office's key board, every hook with its key and fob — the key mechanic's prop — or stripped), and the gas station kiosk's `cigarette_ad` (tobacco price board) and
-  `ice_cold_sign` (blue ICE COLD drinks sign) — are drawn over a COPY of a face-bearing piece, on face
+  `ice_cold_sign` (blue ICE COLD drinks sign), and the farmhouse's `cross_stitch` / `cross_stitch_crooked`
+  (a framed stitched-heart sampler; knocked askew, glass cracked), `shotgun_rack` / `shotgun_rack_empty`
+  (a two-peg wall rack with its double-barrel, or bare) and `cellar_door` (the root cellar's padlocked
+  Z-braced plank door, decor only) — are drawn over a COPY of a face-bearing piece, on face
   pixels only, so the variant keeps its base piece's silhouette, collider and connecting edges and
   drops into any run the base can. 1-high walls use `wall_run_north_*`; tall walls use
   `mass_face_start_*` (streaks), `face_fill_*` (windows, posters, lore, pipes, cracks) and

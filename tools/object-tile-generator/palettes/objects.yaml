@@ -218,5 +218,8 @@ ramps:
   # --- farmhouse furniture (farmhouse-furniture sheet): the big scrubbed-pine kitchen table and its benches
   farmhouse-pine:    [[58, 48, 38], [86, 72, 56], [114, 98, 76], [138, 122, 96]]              # pale grey-scrubbed pine planks
   farmhouse-crock:   [[52, 48, 42], [78, 72, 62], [106, 98, 84], [130, 122, 104]]             # salt-glazed grey stoneware jug / bowl
+  # --- station furniture (station-furniture sheet): government steel desks, bunks, cabinets, lockers
+  station-steel:     [[38, 42, 38], [55, 61, 55], [76, 83, 74], [100, 106, 95]]               # chipped grey-green government-issue steel enamel
+  station-mattress:  [[60, 58, 50], [86, 83, 72], [112, 108, 94], [134, 129, 112]]            # stained grey-buff ticking mattress
 singles:
   moss:          [70, 78, 52]

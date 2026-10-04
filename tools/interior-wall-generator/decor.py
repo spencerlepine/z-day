@@ -118,6 +118,12 @@ DECOR = [
     ('shotgun_rack', ('wall_run_north',)),
     ('shotgun_rack_empty', ('wall_run_north',)),
     ('cellar_door', ('wall_run_north',)),
+    # Notice-board dressing (ranger stations; reusable for police stations, military offices, schools):
+    # a cork board in a wood frame with pinned notices — a red-headed trail closure notice, a fire
+    # danger card with its dial, a MISSING flyer with a photo — and the same board torn down: unfaded
+    # patches and empty pin holes where notices hung, the flyer hanging by its last pin, scraps left.
+    ('corkboard', ('wall_run_north', 'face_fill')),
+    ('corkboard_torn', ('wall_run_north', 'face_fill')),
 ]
 
 PIPE = [(92, 86, 78), (120, 112, 100), (68, 62, 56)]  # body, highlight, shadow
@@ -218,6 +224,13 @@ GUN_STEEL = [(84, 88, 96), (46, 48, 54), (128, 132, 140)]  # barrel, the lower b
 WALNUT = [(110, 64, 36), (82, 46, 26), (60, 34, 20)]  # stock, its grain, the butt plate
 PLANK = [(112, 84, 56), (150, 116, 78), (66, 50, 34), (104, 78, 52)]  # door board, batten and brace, seam/shadow, grain
 IRON = [(52, 50, 50), (92, 90, 88)]  # strap iron, its lit edge
+CORK = [(170, 126, 80), (148, 106, 64), (190, 148, 100), (126, 90, 54)]  # cork, its speckle, an unfaded patch, a pin hole
+CORK_FRAME = [(98, 70, 46), (70, 50, 32)]  # wood frame, its shadow edge
+NOTICE = [(222, 216, 200), (190, 182, 164)]  # white notice paper, its torn / shadowed edge
+CLOSURE_RED = (172, 46, 38)
+DANGER = [(214, 150, 58), (70, 136, 64), (220, 196, 64), (180, 50, 38), (40, 36, 34)]  # card, green, yellow, red, the needle
+MUG = [(118, 112, 104), (82, 76, 70)]  # the flyer's grey photo, the face in it
+PINS = [(200, 52, 44), (60, 100, 176), (214, 186, 60)]  # red, blue, yellow push-pins
 
 
 def face_span(cell, x):
@@ -1280,6 +1293,74 @@ def cellar_door(img, cell, seed):
     put(img, cell, x1 - 2, hy + 1, IRON[0])
 
 
+def corkboard(img, cell, seed, torn):
+    """A cork notice board in a wood frame, three notices pinned on it: a trail closure notice (red
+    header, ruled text), a fire danger card (green-yellow-red dial, the needle at red) and a MISSING
+    flyer (dark heading, grey photo, a text line). Torn: the closure notice and card torn down — paler
+    unfaded patches, a pin left with scraps under it, empty pin holes — the flyer hanging askew by its
+    last pin, its free corner dropped past the frame."""
+    bx0, bx1, by0, by1 = face_box(cell)
+    x0, x1 = 1, 14
+    y0 = by0 + 1
+    y1 = min(y0 + 6, by1 - 2)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if x in (x0, x1) or y in (y0, y1):
+                c = CORK_FRAME[1] if x == x1 or y == y1 else CORK_FRAME[0]
+            else:
+                c = CORK[1] if ihash('cork', seed, x, y) % 4 == 0 else CORK[0]
+            put(img, cell, x, y, c)
+    a = y0 + 1
+    closure = {}
+    for x in range(2, 6):
+        closure[(x, a)] = CLOSURE_RED
+        closure[(x, a + 1)] = NOTICE[0]
+        closure[(x, a + 2)] = INK if x < 5 - ihash('rule', seed) % 2 else NOTICE[0]
+        closure[(x, a + 3)] = NOTICE[1]
+    closure[(3, a)] = PINS[1]
+    card = {}
+    for x in range(7, 10):
+        card[(x, a)] = DANGER[0]
+        card[(x, a + 3)] = shade(DANGER[0], 0.8)
+    card[(8, a)] = PINS[0]
+    card[(7, a + 1)], card[(8, a + 1)], card[(9, a + 1)] = DANGER[1], DANGER[2], DANGER[3]
+    card[(7, a + 2)], card[(8, a + 2)], card[(9, a + 2)] = DANGER[0], DANGER[4], DANGER[0]
+    flyer = {}
+    for y in range(a, min(a + 5, y1)):
+        for x in range(10, 14):
+            flyer[(x, y)] = NOTICE[0]
+    for x in range(10, 14):
+        flyer[(x, a)] = INK if x != 13 else NOTICE[0]
+        flyer[(x, min(a + 4, y1 - 1))] = NOTICE[1]
+    for y in (a + 1, a + 2):
+        flyer[(11, y)] = flyer[(12, y)] = MUG[0]
+    flyer[(11, a + 1)] = MUG[1]
+    if a + 3 < y1:
+        flyer[(10, a + 3)] = flyer[(11, a + 3)] = flyer[(12, a + 3)] = INK
+    flyer[(10, a)] = PINS[2]
+    if not torn:
+        for px in (closure, card, flyer):
+            for (x, y), c in px.items():
+                put(img, cell, x, y, c)
+        return
+    for px in (closure, card, flyer):
+        for (x, y) in px:
+            if y < y1:
+                put(img, cell, x, y, CORK[2])
+    put(img, cell, 3, a, PINS[1])
+    put(img, cell, 2, a, NOTICE[0])
+    put(img, cell, 4, a, NOTICE[1])
+    put(img, cell, 2, a + 1, NOTICE[1])
+    put(img, cell, 8, a, CORK[3])
+    put(img, cell, 7, a + 2, CORK[3])
+    for x in (12, 13):
+        put(img, cell, x, a, CORK[3])
+    for (x, y), c in flyer.items():
+        if (x, y) == (13, a + 4):
+            continue  # the torn-off corner
+        put(img, cell, x, y + (x - 10 + 1) // 2, c)
+
+
 def apply(name, base, cell, seed):
     """Decor `name` baked over a copy of the painted base piece."""
     img = np.array(base, copy=True)
@@ -1375,6 +1456,8 @@ def apply(name, base, cell, seed):
         shotgun_rack(img, cell, name.endswith('empty'))
     elif name == 'cellar_door':
         cellar_door(img, cell, seed)
+    elif name in ('corkboard', 'corkboard_torn'):
+        corkboard(img, cell, seed, name.endswith('torn'))
     else:
         raise SystemExit(f'decor {name}: no painter')
     return img

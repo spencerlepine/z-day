@@ -40,7 +40,7 @@ where a plain tile sits beside it.
 `rug-braided`, decals `cabin-floor-decals` with the 3x2 `bear_skin`; the garage / vehicle-bay decals `floor-garage` on `concrete-floor` —
 oil, tire marks, a drain drawn by the `grate` op, the 2x2 `oil_slick`, 1x3 `paint_line` / `paint_line_worn` laid by `lines`; the shared commercial vinyl `vinyl-checker` / `vinyl-plain` + decals
 `storefront-floor-decals` — shop debris and the 3x1 entry mats `doormat` / `doormat_worn` / `doormat_red` laid by `doormat`; the ugly patterned motel carpets `carpet-motel-burgundy` /
-`carpet-motel-brown`, cigarette burns in their variants). A terrain in `PATTERNS` gets planks / checker / a tile
+`carpet-motel-brown`, cigarette burns in their variants; the government-green sheet linoleum `linoleum-green` for the ranger station office and institutional rooms). A terrain in `PATTERNS` gets planks / checker / a tile
 grid laid over every pixel of its colour, sampled per tile so it runs on across tile edges, and its
 variants are part-transparent wear (`alpha` ops) so the pattern shows through. `RECTS` terrains (rugs)
 are built with straight edges in the template's 15-tile layout instead of its ragged outdoor ones

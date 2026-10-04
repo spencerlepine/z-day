@@ -1,0 +1,39 @@
+# Blast bunkers family (military): a Cold War entrance bunker, 4x3, thick poured concrete with the only
+# way in: a heavy olive-drab steel blast door set deep in a concrete portal, in a steel frame with hinges
+# and a locking bar. A firing slit beside the door and in each end; flat gravel roof slab with a vent fan,
+# a vent stack, an antenna stub and a sod patch. Matches models/bunkers/ (same concrete, slab, slits).
+name: blast-bunkers-blast-bunker
+description: Concrete entrance bunker, 4x3, steel blast door in a deep portal, firing slits, flat gravel roof, vent fan, vent pipe, antenna.
+footprint: [4, 3]
+heights: [1]
+entry: enter
+seed: 301
+materials: {wall: concrete, roof: roof_gravel, trim: trim_concrete, door: door_blast}
+roof: {type: flat, fascia: 4, parapet: 1, rim: 3}
+# the blast door stays shut in every condition (no boarding / hanging off a hinge); the sheet's open frame
+# still forces it open
+door: {x: 18, w: 12, h: 11, depth: 2, sill: 1, frame: 0, state: closed, force: true}
+parts:
+  # the portal: a recess round the door, then the steel frame on its back wall
+  - {box: [16, -1, 1, 32, 1, 13], mat: concrete, subtract: true, tag: portal}
+  - {box: [17, 0, 1, 31, 1.5, 12], mat: blast_steel, decal: true, tag: door-frame}
+  # hinges (west) and the locking bar across the door
+  - {box: [18, 0.5, 2, 20, 3.5, 4], mat: blast_steel, decal: true, tag: hinge}
+  - {box: [18, 0.5, 8, 20, 3.5, 10], mat: blast_steel, decal: true, tag: hinge}
+  - {box: [21, 0.5, 6, 29, 3.5, 7], mat: blast_steel, decal: true, tag: locking-bar}
+  # firing slit east of the door, each in a 1 px embrasure recess
+  - {box: [40, -1, 5, 58, 1, 12], mat: concrete, subtract: true, tag: embrasure}
+  - {box: [43, -1, 7, 55, 4, 10], mat: void, subtract: true, tag: slit}
+  # ends and back
+  - {box: ["W-1", 13, 5, "W+1", 35, 12], mat: concrete, subtract: true, tag: embrasure}
+  - {box: ["W-4", 16, 7, "W+1", 32, 10], mat: void, subtract: true, tag: slit}
+  - {box: [-1, 13, 5, 1, 35, 12], mat: concrete, subtract: true, tag: embrasure}
+  - {box: [-1, 16, 7, 4, 32, 10], mat: void, subtract: true, tag: slit}
+  - {box: [22, "D-1", 5, 42, "D+1", 12], mat: concrete, subtract: true, tag: embrasure}
+  - {box: [25, "D-4", 7, 39, "D+1", 10], mat: void, subtract: true, tag: slit}
+features:
+  - {type: vent_fan, x: 8, y: 28}
+  - {type: vent_pipe, x: 42, y: 34, h: 4}
+  - {type: antenna, x: 50, y: 22, h: 10}
+  - {type: moss_patch, x: 24, y: 10, w: 18, d: 12}
+  - {type: roof_scatter, kinds: [roof_rocks, puddle, moss_patch], count: 2, seed: 8, conditions: [abandoned, damaged, burnt]}

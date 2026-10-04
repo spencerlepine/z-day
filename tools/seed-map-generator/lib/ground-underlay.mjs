@@ -165,6 +165,24 @@ export function isDryLand(overlayLayer, width, x, y) {
 }
 
 /**
+ * The planned water, before Layer 2 exists: the world biome's lakes and rivers (`biomeGround`) and the
+ * chunk's own ponds (`patchMaterialAt`), 1 per cell. A pre-image (see `markPlannedWaterOccupied`): the
+ * finished water is the clean-up's erosion of it. Also what a water-edge building reads (`placeSheetBuilding`).
+ */
+export function plannedWaterMask(width, height, interior, biomeGround, plan) {
+  const wet = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = idx(x, y, width);
+      if (biomeGround[i] === Material.WATER) { wet[i] = 1; continue; }
+      if (!interior.mask[i]) continue;
+      if (patchMaterialAt(x, y, plan.desert[i] === 1, plan.patches) === Material.WATER) wet[i] = 1;
+    }
+  }
+  return wet;
+}
+
+/**
  * Marks the water the STRUCTURAL passes have to keep out of, before Layer 2 exists.
  *
  * `markWaterOccupied` cannot answer this: it reads resolved gids, and the overlay is now built AFTER
@@ -181,17 +199,7 @@ export function isDryLand(overlayLayer, width, x, y) {
  */
 export function markPlannedWaterOccupied(occupancy, width, height, interior, biomeGround, plan) {
   const { waterClearance } = CONFIG.structureGround;
-  const count = width * height;
-  const wet = new Uint8Array(count);
-
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = idx(x, y, width);
-      if (biomeGround[i] === Material.WATER) { wet[i] = 1; continue; }
-      if (!interior.mask[i]) continue;
-      if (patchMaterialAt(x, y, plan.desert[i] === 1, plan.patches) === Material.WATER) wet[i] = 1;
-    }
-  }
+  const wet = plannedWaterMask(width, height, interior, biomeGround, plan);
 
   let reserved = 0;
   for (let y = 0; y < height; y++) {

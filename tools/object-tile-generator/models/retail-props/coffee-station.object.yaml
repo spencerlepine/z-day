@@ -1,0 +1,51 @@
+# The kiosk coffee station (1x1): a short faux-oak laminate counter cabinet with a beige formica top,
+# a black drip brewer with its glass pot of stale coffee on the hot plate, a stack of white foam cups
+# and a sugar caddy beside it. Stands flush against a wall. Collides on its footprint. Base for
+# coffee-station-ransacked.
+name: coffee-station
+description: A kiosk coffee counter, a black drip brewer with a glass pot, a stack of foam cups.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: trailer-laminate, bands: [-0.3, 0.15, 0.6]}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  top:     {ramp: house-formica, bands: [-0.3, 0.15, 0.6]}
+  brewer:  {ramp: house-plastic, bands: [-0.3, 0.15, 0.6], priority: 2}
+  glass:   {ramp: lamp_post_glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  coffee:  {ramp: oil_rim, bands: [-0.2, 0.5], priority: 3}
+  cup:     {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 2}
+  red:     {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: wood
+    box: {c: [0, 0.27, 0.22], half: [0.38, 0.2, 0.22]}
+    regions:
+      - {where: "z < 0.05", mat: kick}
+      - {where: "(y < 0.1) & (abs(x) < 0.012)", mat: kick}
+  - {group: top, mat: top, box: {c: [0, 0.27, 0.46], half: [0.4, 0.22, 0.025]}}
+  # the brewer: base plate, back tower, head over the pot
+  - {group: things, mat: brewer, box: {c: [-0.12, 0.28, 0.5], half: [0.16, 0.14, 0.02]}}
+  - {group: things, mat: brewer, box: {c: [-0.12, 0.38, 0.6], half: [0.15, 0.06, 0.12], radius: 0.02}}
+  - {group: things, mat: brewer, box: {c: [-0.12, 0.28, 0.72], half: [0.15, 0.12, 0.03], radius: 0.02}}
+  - {group: things, mat: red, box: {c: [0.02, 0.17, 0.72], half: [0.02, 0.01, 0.02]}}
+  # the glass pot
+  - group: things
+    mat: glass
+    ellipsoid: {c: [-0.12, 0.24, 0.58], r: [0.09, 0.08, 0.07]}
+    regions:
+      - {where: "z < 0.6", mat: coffee}
+  - {group: things, mat: brewer, box: {c: [-0.12, 0.15, 0.6], half: [0.03, 0.03, 0.05]}}
+  # foam cups and the sugar caddy
+  - {group: things, mat: cup, cone: {a: [0.22, 0.32, 0.49], b: [0.22, 0.32, 0.66], r1: 0.06, r2: 0.075}}
+  - {group: things, mat: red, box: {c: [0.22, 0.14, 0.53], half: [0.07, 0.05, 0.05]}}

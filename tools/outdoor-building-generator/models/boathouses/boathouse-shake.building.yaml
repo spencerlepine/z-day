@@ -1,0 +1,29 @@
+# Boathouses family (swamp): the silvered-cedar boathouse, old shakes on a steeper gable (ridge y), a
+# slatted vent up in the land-end gable, a stovepipe. Door on the land end (south), boat bay on the water
+# end (north). See boathouse-tin.
+name: boathouses-boathouse-shake
+description: Abandoned silvered-plank boathouse, 4x3, cedar-shake gable (ridge y), gable vent, stovepipe, walk-in door on the land end, open boat bay on the water end.
+footprint: [4, 3]
+heights: [1]
+entry: enter
+seed: 292
+materials: {wall: planks_silver, roof: roof_shake, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: y, pitch: 0.65, overhang: 2}
+door: {x: 38, w: 9, h: 13}
+parts:
+  # slatted vent in the south gable
+  - {box: [28, -1, 20, 36, 3, 26], mat: louvre_dark, subtract: true, tag: gable-vent}
+  # boat bay, north (water) end: the slip cut in, the water inside it, a header beam over it
+  - {box: [12, 43, 1, 52, 49, 14], mat: void, subtract: true, tag: boat-bay}
+  - {box: [12, 43, 0, 52, 49, 2], mat: puddle, decal: true, tag: bay-water}
+  - {box: [11, 45, 14, 53, 47, 16], mat: trim_wood, tag: bay-header}
+features:
+  - {type: window, wall: south, x: 14, z: 6, w: 7, h: 6, state: shuttered, conditions: [intact]}
+  - {type: window, wall: south, x: 14, z: 6, w: 7, h: 6, state: boarded, conditions: [abandoned-1, abandoned-2]}
+  - {type: window, wall: south, x: 14, z: 6, w: 7, h: 6, state: broken, conditions: [damaged, collapsed]}
+  - {type: window, wall: south, x: 14, z: 6, w: 7, h: 6, state: empty, conditions: [burnt]}
+  - {type: vent_pipe, x: 44, y: 34, r: 1, h: 6}
+  - {type: moss_patch, x: 38, y: 8, w: 16, d: 10, conditions: [abandoned]}
+  - {type: moss_patch, x: 8, y: 30, w: 10, d: 8, conditions: [abandoned-1]}
+  - {type: roof_hole, x: 14, y: 14, w: 10, d: 9, conditions: [abandoned-2]}
+  - {type: weather, kind: grime}

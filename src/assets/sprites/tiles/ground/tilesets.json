@@ -478,6 +478,15 @@
       ]
     },
     {
+      "name": "linoleum-green",
+      "image": "/sprites/tiles/ground/16x16-linoleum-green.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1741
+    },
+    {
       "name": "linoleum-faux-wood",
       "image": "/sprites/tiles/ground/16x16-linoleum-faux-wood.png",
       "tileWidth": 16,

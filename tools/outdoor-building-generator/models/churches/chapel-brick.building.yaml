@@ -72,67 +72,67 @@ features:
 - {type: roof_scatter, block: 0, kinds: [moss_patch, stain], count: 3, seed: 4, conditions: [abandoned]}
 - {type: moss_patch, block: 2, x: 6, y: 20, w: 10, d: 8, conditions: [abandoned, collapsed]}
 parts:
-- {block: 0, box: [7, -1.5, 15, 8, 1.6, 16], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [10, -1.5, 15, 11, 1.6, 16], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [7, -1.5, 14, 8, 1.6, 15], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [10, -1.5, 14, 11, 1.6, 15], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [37, -1.5, 15, 38, 1.6, 16], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [40, -1.5, 15, 41, 1.6, 16], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [37, -1.5, 14, 38, 1.6, 15], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [40, -1.5, 14, 41, 1.6, 15], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [21, -1.5, 34, 23, 1.6, 35], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [25, -1.5, 34, 27, 1.6, 35], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [21, -1.5, 33, 22, 1.6, 34], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [26, -1.5, 33, 27, 1.6, 34], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 84, 21, 3.6, 86, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 81, 21, 3.6, 83, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 85, 20, 3.6, 86, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 81, 20, 3.6, 82, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 62, 21, 3.6, 64, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 59, 21, 3.6, 61, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 63, 20, 3.6, 64, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 59, 20, 3.6, 60, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 40, 21, 3.6, 42, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 37, 21, 3.6, 39, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 41, 20, 3.6, 42, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 37, 20, 3.6, 38, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 18, 21, 3.6, 20, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 15, 21, 3.6, 17, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 19, 20, 3.6, 20, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [0.5, 15, 20, 3.6, 16, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [25, 94.4, 23, 27, 97.5, 24], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [21, 94.4, 23, 23, 97.5, 24], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [26, 94.4, 22, 27, 97.5, 23], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 0, box: [21, 94.4, 22, 22, 97.5, 23], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [14, -0.5, 19, 15, 2.6, 20], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [17, -0.5, 19, 18, 2.6, 20], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [14, -0.5, 18, 15, 2.6, 19], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [17, -0.5, 18, 18, 2.6, 19], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [13, -0.5, 41, 15, 2.6, 42], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [17, -0.5, 41, 19, 2.6, 42], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [13, -0.5, 40, 14, 2.6, 41], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [18, -0.5, 40, 19, 2.6, 41], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [29.400000000000006, 13, 41, 32.5, 15, 42], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [29.400000000000006, 17, 41, 32.5, 19, 42], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [29.400000000000006, 13, 40, 32.5, 14, 41], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [29.400000000000006, 18, 40, 32.5, 19, 41], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [-0.5, 17, 41, 2.6000000000000014, 19, 42], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [-0.5, 13, 41, 2.6000000000000014, 15, 42], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [-0.5, 18, 40, 2.6000000000000014, 19, 41], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [-0.5, 13, 40, 2.6000000000000014, 14, 41], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [17, 29.4, 41, 19, 32.5, 42], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [13, 29.4, 41, 15, 32.5, 42], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [18, 29.4, 40, 19, 32.5, 41], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [13, 29.4, 40, 14, 32.5, 41], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [29.400000000000006, 14, 21, 32.5, 15, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [29.400000000000006, 17, 21, 32.5, 18, 22], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [29.400000000000006, 14, 20, 32.5, 15, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {block: 1, box: [29.400000000000006, 17, 20, 32.5, 18, 21], mat: trim_white, decal: true, tag: lancet-head}
-- {box: [19, -1.5, 15, 23, 4.6, 16], mat: trim_white, decal: true, tag: door-head}
-- {box: [25, -1.5, 15, 29, 4.6, 16], mat: trim_white, decal: true, tag: door-head}
-- {box: [19, -1.5, 14, 21, 4.6, 15], mat: trim_white, decal: true, tag: door-head}
-- {box: [27, -1.5, 14, 29, 4.6, 15], mat: trim_white, decal: true, tag: door-head}
-- {box: [19, -1.5, 13, 20, 4.6, 14], mat: trim_white, decal: true, tag: door-head}
-- {box: [28, -1.5, 13, 29, 4.6, 14], mat: trim_white, decal: true, tag: door-head}
-- {block: 1, box: [15, 15, 81, 17, 17, 91], mat: cross_iron, tag: cross}
-- {block: 1, box: [13, 15, 86, 19, 17, 88], mat: cross_iron, tag: cross}
+- {block: 0, box: [7, -1.5, 14, 8, 1.6, 15], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [10, -1.5, 14, 11, 1.6, 15], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [7, -1.5, 13, 8, 1.6, 14], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [10, -1.5, 13, 11, 1.6, 14], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [37, -1.5, 14, 38, 1.6, 15], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [40, -1.5, 14, 41, 1.6, 15], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [37, -1.5, 13, 38, 1.6, 14], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [40, -1.5, 13, 41, 1.6, 14], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [21, -1.5, 33, 23, 1.6, 34], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [25, -1.5, 33, 27, 1.6, 34], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [21, -1.5, 32, 22, 1.6, 33], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [26, -1.5, 32, 27, 1.6, 33], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 84, 20, 3.6, 86, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 81, 20, 3.6, 83, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 85, 19, 3.6, 86, 20], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 81, 19, 3.6, 82, 20], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 62, 20, 3.6, 64, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 59, 20, 3.6, 61, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 63, 19, 3.6, 64, 20], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 59, 19, 3.6, 60, 20], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 40, 20, 3.6, 42, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 37, 20, 3.6, 39, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 41, 19, 3.6, 42, 20], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 37, 19, 3.6, 38, 20], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 18, 20, 3.6, 20, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 15, 20, 3.6, 17, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 19, 19, 3.6, 20, 20], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [0.5, 15, 19, 3.6, 16, 20], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [25, 94.4, 22, 27, 97.5, 23], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [21, 94.4, 22, 23, 97.5, 23], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [26, 94.4, 21, 27, 97.5, 22], mat: brick, decal: true, tag: lancet-head}
+- {block: 0, box: [21, 94.4, 21, 22, 97.5, 22], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [14, -0.5, 18, 15, 2.6, 19], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [17, -0.5, 18, 18, 2.6, 19], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [14, -0.5, 17, 15, 2.6, 18], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [17, -0.5, 17, 18, 2.6, 18], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [13, -0.5, 40, 15, 2.6, 41], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [17, -0.5, 40, 19, 2.6, 41], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [13, -0.5, 39, 14, 2.6, 40], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [18, -0.5, 39, 19, 2.6, 40], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [29.400000000000006, 13, 40, 32.5, 15, 41], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [29.400000000000006, 17, 40, 32.5, 19, 41], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [29.400000000000006, 13, 39, 32.5, 14, 40], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [29.400000000000006, 18, 39, 32.5, 19, 40], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [-0.5, 17, 40, 2.6000000000000014, 19, 41], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [-0.5, 13, 40, 2.6000000000000014, 15, 41], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [-0.5, 18, 39, 2.6000000000000014, 19, 40], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [-0.5, 13, 39, 2.6000000000000014, 14, 40], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [17, 29.4, 40, 19, 32.5, 41], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [13, 29.4, 40, 15, 32.5, 41], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [18, 29.4, 39, 19, 32.5, 40], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [13, 29.4, 39, 14, 32.5, 40], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [29.400000000000006, 14, 20, 32.5, 15, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [29.400000000000006, 17, 20, 32.5, 18, 21], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [29.400000000000006, 14, 19, 32.5, 15, 20], mat: brick, decal: true, tag: lancet-head}
+- {block: 1, box: [29.400000000000006, 17, 19, 32.5, 18, 20], mat: brick, decal: true, tag: lancet-head}
+- {box: [19, -1.5, 13, 23, 4.6, 14], mat: brick, decal: true, tag: door-head}
+- {box: [25, -1.5, 13, 29, 4.6, 14], mat: brick, decal: true, tag: door-head}
+- {box: [19, -1.5, 12, 21, 4.6, 13], mat: brick, decal: true, tag: door-head}
+- {box: [27, -1.5, 12, 29, 4.6, 13], mat: brick, decal: true, tag: door-head}
+- {box: [19, -1.5, 11, 20, 4.6, 12], mat: brick, decal: true, tag: door-head}
+- {box: [28, -1.5, 11, 29, 4.6, 12], mat: brick, decal: true, tag: door-head}
+- {block: 1, box: [16, 15.5, 81, 17, 16.5, 91], mat: cross_iron, tag: cross}
+- {block: 1, box: [14, 15.5, 87, 19, 16.5, 88], mat: cross_iron, tag: cross}

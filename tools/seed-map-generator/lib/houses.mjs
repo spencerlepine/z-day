@@ -14,7 +14,7 @@ export const HOUSE_ZONES = ['living', 'kitchen', 'bedroom', 'bathroom'];
 /** The config block each house kind is rolled from: a trailer is a house with its own floorplans and sets. */
 const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabin: 'cabinInteriors', garage: 'garageInteriors', storefront: 'storefrontInteriors',
   motel: 'motelInteriors', 'motel-office': 'motelOfficeInteriors', 'cabin-shed': 'cabinInteriors', kiosk: 'kioskInteriors',
-  farmhouse: 'farmhouseInteriors' };
+  farmhouse: 'farmhouseInteriors', 'ranger-station': 'rangerInteriors', shanty: 'shantyInteriors', diner: 'dinerInteriors' };
 
 /** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
 export function houseConfig(house) {
@@ -41,6 +41,8 @@ export function rollHouseKind(mapId, chunkName) {
   }
   const kiosk = CONFIG.kioskInteriors;
   if (kiosk.rooms.includes(chunkName) && createRng(rngSeed ^ hashString(mapId) ^ kiosk.seedSalt ^ 0x6A5)() < kiosk.chance) return 'kiosk';
+  const diner = CONFIG.dinerInteriors;
+  if (diner.rooms.includes(chunkName) && createRng(rngSeed ^ hashString(mapId) ^ diner.seedSalt ^ 0xD1E)() < diner.chance) return 'diner';
   if (CONFIG.storefrontInteriors.rooms.includes(chunkName)) return 'storefront';
   const cfg = CONFIG.trailerInteriors;
   if (!cfg.rooms.includes(chunkName)) return 'house';

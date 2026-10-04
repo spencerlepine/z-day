@@ -1,7 +1,7 @@
 # The big farmhouse kitchen table (3x2): a long scrubbed-pine plank table on four turned legs, the
 # top's planks seamed east-west, a salt-glazed stoneware jug and a mixing bowl left on it, a plank
-# bench along each long side (north and south). Three instances, each with its origin on its own
-# south edge: north bench, table, south bench. One collider round the whole set (`collider: bbox`).
+# bench along each long side (north and south). Instances, each with its origin on its own south
+# edge: north bench, table, the jug and bowl, south bench. One collider round the whole set (`collider: bbox`).
 # Base for farmhouse-table-overturned-horizontal.
 name: farmhouse-table-horizontal
 description: A long scrubbed-pine farmhouse table on turned legs with a plank bench along each side, a stoneware jug and bowl on top.
@@ -18,7 +18,7 @@ materials:
 
 instances:
   # north bench
-  - foot: [24, 17]
+  - foot: [24, 13]
     box: [36, 2]
     shadow: {rx: 17, ry: 1, dy: -1}
     seed: 1
@@ -38,7 +38,6 @@ instances:
     groups:
       legs: {k: 0.02}
       top: {k: 0.0, join: 0.0}
-      things: {k: 0.02, join: 0.0}
     parts:
       - {group: legs, mat: leg, cone: {a: [-1.06, 0.08, 0], b: [-1.06, 0.08, 0.72], r1: 0.035, r2: 0.04}}
       - {group: legs, mat: leg, ellipsoid: {c: [-1.06, 0.08, 0.4], r: [0.065, 0.065, 0.1]}}
@@ -57,12 +56,19 @@ instances:
         mat: wood
         box: {c: [0, 0.42, 0.74], half: [1.22, 0.42, 0.03], radius: 0.01}
         regions:
-          - {where: "(z > 0.755) & ((abs(y - 0.21) < 0.012) | (abs(y - 0.42) < 0.012) | (abs(y - 0.63) < 0.012))", mat: seam}
-      - {group: things, mat: crock, ellipsoid: {c: [-0.6, 0.5, 0.88], r: [0.1, 0.1, 0.12]}}
-      - {group: things, mat: crock, cone: {a: [-0.6, 0.5, 0.96], b: [-0.6, 0.5, 1.06], r1: 0.05, r2: 0.04}}
-      - {group: things, mat: crock, cone: {a: [-0.5, 0.5, 1.01], b: [-0.48, 0.5, 0.86], r1: 0.025, r2: 0.025}}
-      - {group: things, mat: crock, ellipsoid: {c: [0.45, 0.4, 0.81], r: [0.17, 0.17, 0.065]}}
-      - {group: things, mat: dark, ellipsoid: {c: [0.45, 0.4, 0.85], r: [0.12, 0.12, 0.03]}}
+          - {where: "(z > 0.755) & ((abs(y - 0.28) < 0.04) | (abs(y - 0.56) < 0.04))", mat: seam}
+  # stoneware jug and mixing bowl on the table top (one px south of the table's foot, so drawn over it)
+  - foot: [24, 27]
+    box: null
+    seed: 1
+    groups:
+      things: {k: 0.02}
+    parts:
+      - {group: things, mat: crock, ellipsoid: {c: [-0.6, 0.61, 0.88], r: [0.1, 0.1, 0.12]}}
+      - {group: things, mat: crock, cone: {a: [-0.6, 0.61, 0.96], b: [-0.6, 0.61, 1.06], r1: 0.05, r2: 0.04}}
+      - {group: things, mat: crock, cone: {a: [-0.5, 0.61, 1.01], b: [-0.48, 0.61, 0.86], r1: 0.025, r2: 0.025}}
+      - {group: things, mat: crock, ellipsoid: {c: [0.45, 0.51, 0.81], r: [0.17, 0.17, 0.065]}}
+      - {group: things, mat: dark, ellipsoid: {c: [0.45, 0.51, 0.85], r: [0.12, 0.12, 0.03]}}
   # south bench
   - foot: [24, 30]
     box: [36, 2]

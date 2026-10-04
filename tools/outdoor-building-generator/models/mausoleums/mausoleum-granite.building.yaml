@@ -1,0 +1,18 @@
+# Mausoleums family (beside the church; cemetery: no area yet): a small Gothic Revival family mausoleum.
+# Grey granite ashlar, a steep slate front gable (gable end to the path), sealed bronze double door under a
+# pointed head, pilasters at the corners, a granite plinth, an iron cross on the apex. Facade: door art only.
+name: mausoleums-granite
+description: Granite mausoleum, 3x3, slate front gable (pitch 1.0), sealed bronze door, cross finial.
+footprint: [3, 3]
+heights: [1, 2]
+entry: facade
+seed: 311
+materials: {wall: granite, roof: roof_slate, trim: trim_granite, door: door_bronze}
+roof: {type: gable, ridge: y, pitch: 1.0, overhang: 2, storey_band: 0}
+parts:
+  - {box: [1, 1, 0, 47, 3, 2], mat: trim_granite, tag: plinth}
+  - {box: [2, 1, 2, 6, 3, "H-1"], mat: trim_granite, tag: pilaster}
+  - {box: [42, 1, 2, 46, 3, "H-1"], mat: trim_granite, tag: pilaster}
+  - {box: [16, 0, 2, 32, 3, "15 if H < 20 else 21"], mat: trim_granite, decal: true, tag: door-surround}
+  - {box: [18, 0, 2, 30, 4, "14 if H < 20 else 20"], mat: door_bronze, subtract: true, tag: door}
+  - {box: [23.5, 0, 2, 24.5, 4.5, "14 if H < 20 else 20"], mat: trim_granite, decal: true, tag: door-split}

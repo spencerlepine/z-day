@@ -1,0 +1,46 @@
+# Paint cans (1x1): a cluster of four old gallon cans on the garage floor, two stacked, lids crusted
+# with dried drips of the colours inside. Collides on its footprint.
+name: paint-cans
+description: A cluster of old gallon paint cans, two stacked, lids crusted with dried drips.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  label:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:   {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 3}
+  red:    {ramp: mailbox-flag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  cream:  {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  cans: {k: 0.0}
+
+parts:
+  - group: cans
+    mat: can
+    cone: {a: [-0.2, 0.36, 0.0], b: [-0.2, 0.36, 0.2], r1: 0.13, r2: 0.13}
+    regions:
+      - {where: "z > 0.19", mat: cream}
+      - {where: "(z > 0.06) & (z < 0.13)", mat: label}
+  - group: cans
+    mat: can
+    cone: {a: [-0.2, 0.36, 0.22], b: [-0.2, 0.36, 0.4], r1: 0.12, r2: 0.12}
+    regions:
+      - {where: "z > 0.39", mat: blue}
+      - {where: "(z > 0.27) & (z < 0.33)", mat: label}
+  - group: cans
+    mat: can
+    cone: {a: [0.18, 0.34, 0.0], b: [0.18, 0.34, 0.2], r1: 0.13, r2: 0.13}
+    regions:
+      - {where: "z > 0.19", mat: red}
+      - {where: "(z > 0.06) & (z < 0.13)", mat: label}
+  - group: cans
+    mat: can
+    cone: {a: [0.02, 0.1, 0.0], b: [0.02, 0.1, 0.18], r1: 0.13, r2: 0.13}
+    regions:
+      - {where: "(z > 0.17) | ((x > 0.08) & (z > 0.1))", mat: blue}
+      - {where: "(z > 0.05) & (z < 0.11)", mat: label}

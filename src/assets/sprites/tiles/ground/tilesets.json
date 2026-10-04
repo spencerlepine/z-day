@@ -517,6 +517,24 @@
       ]
     },
     {
+      "name": "carpet-motel-burgundy",
+      "image": "/sprites/tiles/ground/16x16-carpet-motel-burgundy.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1661
+    },
+    {
+      "name": "carpet-motel-brown",
+      "image": "/sprites/tiles/ground/16x16-carpet-motel-brown.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1681
+    },
+    {
       "name": "dirt-path",
       "image": "/sprites/tiles/ground/16x16-dirt-path.png",
       "tileWidth": 16,

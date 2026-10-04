@@ -218,6 +218,30 @@ MATERIALS = [
                   stud=(182, 156, 112), grain=(118, 96, 68), baseboard=(150, 126, 90), mottle=0.4),
         floor=[(128, 128, 124), (140, 140, 136)],
     ),
+    # Storefronts (video rental, pharmacy, liquor; diner, gas station, offices): commercial painted
+    # drywall under the drop ceiling's edge trim, a black vinyl cove base at the foot.
+    dict(
+        name='drywall-commercial',
+        label='Commercial drywall',
+        summary='storefront drywall in a 90s dusty mauve-taupe under a drop-ceiling edge trim, black vinyl cove base',
+        outline=[(40, 36, 42)],
+        cap=dict(ramp=[(204, 200, 194), (212, 208, 202)], joints=[], joint=(180, 176, 170)),
+        face=dict(kind='flat', ramp=[(164, 150, 148), (146, 132, 130), (155, 141, 139)],
+                  ceiling_trim=[(216, 214, 206), (124, 114, 114)], baseboard=(56, 54, 58), mottle=0.35),
+        floor=[(150, 146, 136), (164, 160, 150)],
+    ),
+    # Roadside motel rooms and offices: cinder block under coats of cheap cream-peach paint, the
+    # joints filled soft by it, a scuffed brown rubber base at the foot.
+    dict(
+        name='cinderblock-painted',
+        label='Painted motel block',
+        summary='motel cinder block under thick cheap cream-peach paint, soft painted-over joints, scuffed brown rubber base',
+        outline=[(44, 38, 38)],
+        cap=dict(ramp=[(214, 202, 184), (222, 210, 192)], joints=[7, 15], joint=(190, 178, 160)),
+        face=dict(kind='blocks', ramp=[(200, 180, 156), (180, 160, 138), (190, 170, 147)],
+                  joint=(176, 156, 134), baseboard=(92, 72, 58), mottle=0.45),
+        floor=[(150, 138, 120), (164, 152, 134)],
+    ),
 ]
 
 

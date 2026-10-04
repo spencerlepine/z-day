@@ -1,0 +1,33 @@
+# A gas can (1x1): a red steel jerry can with its spout capped, a plastic funnel and a rag beside it on
+# the garage floor, a dark oil stain under them. Collides on its footprint.
+name: gas-can
+description: A red steel jerry can, capped, with a funnel and an oily rag beside it.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7]}
+  cap:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  funnel: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rag:    {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+  slick:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.7], priority: 1}
+
+groups:
+  floor: {k: 0.0}
+  can: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: slick, ellipsoid: {c: [0.0, 0.2, 0.0], r: [0.32, 0.16, 0.015]}, noise: {amp: 0.03, freq: 9}}
+  - group: can
+    mat: can
+    box: {c: [-0.08, 0.3, 0.2], half: [0.2, 0.08, 0.2], radius: 0.03}
+    regions:
+      - {where: "abs(x + 0.08) < 0.02", mat: cap}
+  - {group: can, mat: can, box: {c: [-0.08, 0.3, 0.42], half: [0.12, 0.025, 0.02]}}
+  - {group: can, mat: cap, cone: {a: [0.06, 0.3, 0.4], b: [0.1, 0.3, 0.46], r1: 0.035, r2: 0.035}}
+  - {group: can, mat: funnel, cone: {a: [0.26, 0.12, 0.02], b: [0.26, 0.12, 0.14], r1: 0.03, r2: 0.09}}
+  - {group: can, mat: rag, ellipsoid: {c: [-0.22, 0.06, 0.02], r: [0.12, 0.06, 0.03]}, noise: {amp: 0.015, freq: 12}}

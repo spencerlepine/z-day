@@ -93,15 +93,16 @@ export const CONFIG = {
     { name: 'Factory Grounds', difficulty: 'hostile', region: Region.DOWNTOWN, area: AreaType.TOWN, floors: INDUSTRIAL_FLOORS, walls: INDUSTRIAL_WALLS, interiorWalls: INDUSTRIAL_INTERIORS, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS,
       art: { 'buildings-concrete': 2, 'building-and-door': 1 },
       plateaus: { count: { min: 2, max: 2 }, ground: [Material.ASH, Material.DIRT] } },
-    // The swamp's plateaus are mud (bog) and dead grass. Red barns (`CONFIG.buildings.sheets`), never the grey
-    // template; set here, not on AreaType.FIELD, which Outskirts East (shelled, military) shares.
+    // The swamp's plateaus are mud (bog) and dead grass. Red barns and greenhouses (`CONFIG.buildings.sheets`), never
+    // the grey template; set here, not on AreaType.FIELD, which Outskirts East (shelled, military) shares. One more
+    // building than FIELD's 0-1, for the greenhouse.
     { name: 'Southern Fields', difficulty: 'safe', region: Region.SWAMP, area: AreaType.FIELD,
-      art: { 'buildings-barns': 1 },
+      art: { 'buildings-barns': 2, 'buildings-greenhouses': 1 }, buildings: { min: 0, max: 2 },
       plateaus: { count: { min: 1, max: 1 }, ground: [Material.BOG] } },
     // Its lawns gone to seed: a dead-grass plateau and an overgrown one. Suburban homes
     // (`CONFIG.buildings.sheets`), never the grey template.
     { name: 'Residential South', difficulty: 'moderate', region: Region.FOREST, area: AreaType.TOWN, interiorLore: SCIENTIST_MARK,
-      art: { 'buildings-homes': 1, 'buildings-homes-2': 1, 'buildings-garages': 0.5 },
+      art: { 'buildings-homes': 1, 'buildings-homes-2': 1, 'buildings-garages': 0.5, 'buildings-sheds': 0.5 },
       plateaus: { count: { min: 2, max: 2 }, ground: [Material.DEAD_GRASS, Material.GRASS], overgrownChance: 1 } },
     // The far north under the Ridge Mountains, the last chunk on the way from the start: snowed over.
     { name: 'Warehouse District', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN, interiorWalls: INDUSTRIAL_INTERIORS, patches: [{ material: Material.SNOW, frequency: 0.04, threshold: 0.6, noiseOffset: 2900 }],
@@ -1640,7 +1641,7 @@ export const CONFIG = {
         heights: { 1: 3, 2: 1 },
         conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
         // An outhouse beside the cabin (`companions`: sheet -> chance, placed `spacing` off its side or back).
-        companions: { 'buildings-outhouses': 0.6 },
+        companions: { 'buildings-outhouses': 0.6, 'buildings-sheds': 0.3 },
       },
       // Survivor scrap shanties (3x2 h1, plywood / corrugated / tarp): forest clearings for now.
       // TODO(swamp, town edges): add to Southern Fields' and Residential South's `rooms[].art`.
@@ -1663,7 +1664,15 @@ export const CONFIG = {
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 2: 1, 3: 1 },   // small is h2 only, medium / arched h3 only: placeSheetBuilding re-rolls a missing variant
         conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
-        companions: { 'buildings-outhouses': 0.4 },
+        companions: { 'buildings-outhouses': 0.4, 'buildings-sheds': 0.5 },
+      },
+      // Farm greenhouses (4x3 h1, enterable from the south): white-framed glass gable, polycarbonate hoop house
+      // (Southern Fields). No burnt variant: `damaged` is the shattered-glass one.
+      'buildings-greenhouses': {
+        models: { 'greenhouses-greenhouse-glass': 1, 'greenhouses-greenhouse-poly': 1 },
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 2, collapsed: 1 },
       },
       // Suburban homes, split over two sheets by shape: box + L, then T + house-with-garage.
       'buildings-homes': {
@@ -1671,12 +1680,14 @@ export const CONFIG = {
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1, 2: 1 },
         conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
+        companions: { 'buildings-sheds': 0.3 },   // a backyard shed beside or behind the house
       },
       'buildings-homes-2': {
         models: { 'homes-t-cream': 1, 'homes-t-grey': 1, 'homes-t-green': 1, 'homes-garage-cream': 1, 'homes-garage-grey': 1, 'homes-garage-green': 1 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1, 2: 1 },
         conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
+        companions: { 'buildings-sheds': 0.3 },   // a backyard shed beside or behind the house
       },
       // Detached garages, 1-car 3x3 and 2-car 5x3 (Residential South, rarer than homes). Roll-up door down =
       // facade (no door); `*-open-*` = the door run up, enterable. TODO: stand them beside a home (a
@@ -1689,6 +1700,18 @@ export const CONFIG = {
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1 },
         conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
+      },
+      // Sheds (2x2 h1 facades, door art only): wooden (plank, cream, grey gambrel, green), urban (cinder block
+      // flat tar, galvanized steel) and an abandoned rusted lean-to. Residential South `rooms[].art`, and a
+      // companion of homes, cabins (woods) and barns (farm).
+      'buildings-sheds': {
+        models: {
+          'sheds-wood-plank': 2, 'sheds-wood-cream': 2, 'sheds-wood-grey': 2, 'sheds-wood-green': 2,
+          'sheds-urban-cinder': 1, 'sheds-urban-metal': 2, 'sheds-abandoned-rust': 2,
+        },
+        facings: { S: 2, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
       },
       // War-torn concrete (The Dead Zone, Outskirts East, Factory Grounds): standing blocks (h2-h3, all six
       // conditions, enterable from the south), shelled ruins (h2-h3, intact / burnt, facades) and leftover
@@ -2264,19 +2287,45 @@ export const CONFIG = {
     mirrorChance: 0.5,
     skins: { 'video-rental': 1, pharmacy: 1, liquor: 1 },
     walls: {
-      retail: { 'drywall-painted': 0.6, drywall: 0.4 },
+      retail: { 'drywall-commercial': 0.5, 'drywall-painted': 0.3, drywall: 0.2 },
       stock: { cinderblock: 0.6, concrete: 0.4 },
     },
     floorSet: 'storefront',
     furnitureSet: 'storefront',
+    // Each skin's signature sign, pinned on the retail floor's north run.
+    lore: [
+      { decor: 'new_releases', zone: 'retail', skin: 'video-rental' },
+      { decor: 'pharmacy_cross', zone: 'retail', skin: 'pharmacy' },
+      { decor: 'beer_neon', zone: 'retail', skin: 'liquor' },
+    ],
+    // Storefront glass dominates the retail run; the per-shop packs are zeroed for the other skins
+    // (`skinDecor`), and the stock room (`zones.stock`) gets no glass or shop dressing, only grime.
     decor: {
       chance: 0.3,
-      kinds: { window_boarded: 0.15, window_dark: 0.1, poster: 0.15, stain: 0.1, crack: 0.06, outlet: 0.05, light_switch: 0.04 },
+      kinds: {
+        window_storefront: 0.5, window_storefront_boarded: 0.2, poster: 0.06, stain: 0.08, crack: 0.05, outlet: 0.04,
+        light_switch: 0.03, movie_posters: 0.25, new_releases: 0.05, health_poster: 0.2, pharmacy_cross: 0.04,
+        beer_neon: 0.12, lotto_sign: 0.12,
+      },
+      zones: {
+        retail: { chance: 0.6 },
+        stock: {
+          chance: 0.2,
+          kinds: {
+            window_storefront: 0, window_storefront_boarded: 0, movie_posters: 0, new_releases: 0, health_poster: 0,
+            pharmacy_cross: 0, beer_neon: 0, lotto_sign: 0, poster: 2, stain: 3, crack: 3,
+          },
+        },
+      },
     },
-    skinDecor: { 'video-rental': {}, pharmacy: {}, liquor: {} },
+    skinDecor: {
+      'video-rental': { health_poster: 0, pharmacy_cross: 0, beer_neon: 0, lotto_sign: 0 },
+      pharmacy: { movie_posters: 0, new_releases: 0, beer_neon: 0, lotto_sign: 0 },
+      liquor: { movie_posters: 0, new_releases: 0, health_poster: 0, pharmacy_cross: 0, window_storefront_boarded: 1.5 },
+    },
     weathered: { 'video-rental': 0.25, pharmacy: 0.25, liquor: 0.3 },
     weatheredFloor: { 'video-rental': 0.12, pharmacy: 0.12, liquor: 0.15 },
-    doorTrim: true,
+    doorTrim: { front: 'door_trim', partition: 'employees_only' },
     floorplans: [
       // The stock room across the back, through a doorway at the partition's east end.
       {
@@ -2538,11 +2587,42 @@ export const CONFIG = {
   //             times `byZone` multipliers
   floorSets: {
     // The motel (`CONFIG.motelInteriors` room + bath, `CONFIG.motelOfficeInteriors` lobby + back).
+    // Wall-to-wall patterned motel carpet (two colourways, cigarette burns in variant #2), a bath-tile
+    // nook; the office lobby is carpet or vinyl, the manager's back room thin carpet. No rugs.
     motel: {
       seedSalt: 0x3F1A,
-      zones: { room: { 'carpet-beige': 1 }, bath: { 'bath-tile': 1 }, lobby: { linoleum: 1 }, back: { 'carpet-thin': 1 } },
-      fallback: 'carpet-beige',
-      variants: { default: [0.45, 0.2, 0.15, 0.1, 0.1] },
+      zones: {
+        room: { 'carpet-motel-burgundy': 0.5, 'carpet-motel-brown': 0.5 },
+        bath: { 'bath-tile': 1 },
+        lobby: { 'carpet-motel-brown': 0.4, 'vinyl-plain': 0.35, linoleum: 0.25 },
+        back: { 'carpet-thin': 0.6, 'carpet-motel-brown': 0.25, linoleum: 0.15 },
+      },
+      fallback: 'carpet-motel-burgundy',
+      variants: {
+        default: [0.45, 0.2, 0.15, 0.1, 0.1],
+        ransacked: [0.3, 0.15, 0.2, 0.15, 0.2],
+        trashed: [0.22, 0.12, 0.22, 0.16, 0.28],
+      },
+      decals: {
+        sheet: 'floor-stains',
+        chance: { default: 0.04, ransacked: 0.14, trashed: 0.22 },
+        kinds: {
+          default: { water_stain: 3, water_stain_large: 1, grime: 1, plaster: 1, crumbs: 0.5 },
+          ransacked: {
+            paper: 3, glass: 2, grime: 2, boot_prints: 2, water_stain: 1.5, water_stain_large: 1,
+            crumbs: 1.5, blood: 1, plaster: 1,
+          },
+          trashed: {
+            grime: 3, glass: 2.5, blood: 2, paper: 2, boot_prints: 2, soot: 1.5, water_stain_large: 1.5,
+            plaster: 1.5, crumbs: 1, water_stain: 1,
+          },
+        },
+        byZone: {
+          bath: { grime: 2, water_stain: 2, glass: 1.5, paper: 0.4, boot_prints: 0.5, crumbs: 0.3 },
+          lobby: { paper: 2, boot_prints: 1.5 },
+          back: { paper: 1.5 },
+        },
+      },
     },
     // The storefront (`CONFIG.storefrontInteriors`): commercial vinyl retail floor with an entry mat
     // inside the front door, bare-concrete stock room. Kiosk, gun shop, diner reuse the vinyl sheets.

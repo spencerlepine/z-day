@@ -1,0 +1,45 @@
+# The motel TV dresser ransacked (2x1): dresser-tv-horizontal with its drawers yanked out, one
+# gone, the CRT knocked askew with its screen caved in and the ice bucket gone. Same footprint and
+# collider.
+name: dresser-tv-ransacked-horizontal
+description: The motel dresser ransacked, drawers yanked out, its CRT knocked askew with the screen caved in.
+cells: [2, 1]
+foot: [16, 15]
+box: [26, 5]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:   {ramp: motel-walnut, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: motel-walnut, bands: [0.8, 1.1, 1.4], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  drawer: {ramp: motel-walnut, bands: [-0.1, 0.35, 0.8], priority: 2}
+  cloth:  {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+  case:   {ramp: house-plastic, bands: [-0.3, 0.15, 0.6]}
+  broken: {ramp: oil_slick, bands: [0.6, 0.9, 0.99], priority: 3}
+  glass:  {ramp: house-screen, bands: [-0.2, 0.3, 0.8], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  drawers: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: wood
+    box: {c: [0, 0.28, 0.17], half: [0.84, 0.2, 0.17], radius: 0.015}
+    regions:
+      - {where: "(y < 0.1) & ((abs(z - 0.17) < 0.012) | (abs(x) < 0.012) | (z < 0.035))", mat: seam}
+      - {where: "(y < 0.1) & (x > 0.06) & (x < 0.78) & (z > 0.19) & (z < 0.32)", mat: hole}
+  # drawers yanked out at different lengths, clothes hanging out of one
+  - {group: drawers, mat: drawer, box: {c: [-0.42, 0.02, 0.25], half: [0.36, 0.1, 0.07]}}
+  - {group: drawers, mat: drawer, box: {c: [0.44, 0.05, 0.09], half: [0.34, 0.08, 0.07]}}
+  - {group: drawers, mat: cloth, box: {c: [-0.5, -0.06, 0.2], half: [0.12, 0.03, 0.09], radius: 0.02}, rot: [0, 0, 10]}
+  - group: top
+    mat: case
+    rot: [0, -8, 14]
+    box: {c: [-0.26, 0.28, 0.48], half: [0.3, 0.2, 0.15], radius: 0.04}
+    regions:
+      - {where: "(y < 0.12) & (abs(x + 0.3) < 0.19) & (abs(z - 0.48) < 0.09)", mat: broken}
+      - {where: "(y < 0.12) & (abs(x + 0.3) < 0.19) & (abs(z - 0.48) < 0.09) & ((abs(x + 0.3 - (z - 0.48)) < 0.02) | (abs(x + 0.3 + 0.6 * (z - 0.48)) < 0.02))", mat: glass}

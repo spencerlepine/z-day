@@ -1,0 +1,30 @@
+# The stock-room rack (2x2), stripped: the rack of stock-rack-stocked with every deck bare, a flattened
+# carton on the bottom and a strip of torn tape. Collides on its footprint (bottom row).
+name: stock-rack-empty
+description: A stripped stock-room pallet rack, bare decks and a flattened carton on the bottom.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  upright: {ramp: retail-rack, bands: [-0.3, 0.2, 0.7]}
+  beam:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  card:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  rack: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: rack, mat: upright, box: {c: [-0.88, 0.1, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [0.88, 0.1, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [-0.88, 0.5, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: upright, box: {c: [0.88, 0.5, 0.72], half: [0.04, 0.035, 0.72]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.1, 0.06], half: [0.86, 0.03, 0.03]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.3, 0.52], half: [0.86, 0.22, 0.025]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.3, 1.0], half: [0.86, 0.22, 0.025]}}
+  - {group: rack, mat: beam, box: {c: [0, 0.3, 1.42], half: [0.86, 0.22, 0.02]}}
+  - {group: goods, mat: card, box: {c: [0.1, 0.3, 0.05], half: [0.5, 0.2, 0.015]}, rot: [0, 0, 8]}

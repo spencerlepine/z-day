@@ -69,8 +69,11 @@ function distanceFrom(sources, width, height, cap) {
  * control point at that corner), because the grove's lattice packs tight against a straight edge and
  * leaves holes along a diagonal one. `width` tiles round the line (and the opening's inner trail) are
  * the CORRIDOR, kept clear of the groves; a `path`-wide trail of `material` runs down its middle as a
- * structure floor, the ground round it blocked, as `planTrail` lays an opening's. Returns `{ corridor,
- * cells, hub }` (cell index sets, the hub's cell), or null when the area type has no trail.
+ * structure floor, the ground round it blocked, as `planTrail` lays an opening's. With `lot` (a sprite's
+ * `{ w, h }` tiles) a building lot beside the clearing joins the corridor: the sprite plus the buildings'
+ * `spacing` ring, west or east of the hub with its south ring level with it, off the trail. Returns
+ * `{ corridor, cells, hub, lot }` (cell index sets, the hub's cell, the lot's sprite corner or null), or
+ * null when the area type has no trail.
  */
 export function planAreaTrail(roomConfig, openings, plan, occupancy, interior, biomeGround) {
   const spec = areaProfile(roomConfig).trail;
@@ -116,6 +119,35 @@ export function planAreaTrail(roomConfig, openings, plan, occupancy, interior, b
   for (let dy = -spec.hub; dy <= spec.hub; dy++) {
     for (let dx = -spec.hub; dx <= spec.hub; dx++) if (dx * dx + dy * dy <= spec.hub * spec.hub && inside(hub.x + dx, hub.y + dy)) corridor.add(idx(hub.x + dx, hub.y + dy, width));
   }
+  let lot = null;
+  if (spec.lot) {
+    const { spacing } = CONFIG.buildings;
+    const { w, h } = spec.lot;
+    const fits = (x0, y0) => {
+      for (let y = y0 - spacing; y < y0 + h + spacing; y++) {
+        for (let x = x0 - spacing; x < x0 + w + spacing; x++) {
+          if (!inside(x, y)) return false;
+          const i = idx(x, y, width);
+          if (occupancy[i] || biomeGround[i] === Material.WATER) return false;
+          if (x >= x0 && x < x0 + w && y >= y0 && y < y0 + h && corridor.has(i) && !lotOk(i)) return false;
+        }
+      }
+      return true;
+    };
+    // The sprite may not stand on the trail or the clearing; its ring may.
+    const lotOk = (i) => false;
+    const sides = (hub.x + hub.y) % 2 ? [-1, 1] : [1, -1];
+    for (const dy of [0, -1, 1, -2, 2]) {
+      for (const side of sides) {
+        const x = side < 0 ? hub.x - spec.hub - w : hub.x + spec.hub + 1;
+        const y = hub.y + dy - h;
+        if (!lot && fits(x, y)) lot = { x, y };
+      }
+    }
+    if (lot) {
+      for (let y = lot.y - spacing; y < lot.y + h + spacing; y++) for (let x = lot.x - spacing; x < lot.x + w + spacing; x++) corridor.add(idx(x, y, width));
+    }
+  }
 
   for (const i of cells) {
     if (biomeGround[i] === Material.WATER) continue;
@@ -133,7 +165,7 @@ export function planAreaTrail(roomConfig, openings, plan, occupancy, interior, b
       }
     }
   }
-  return { corridor, cells, hub };
+  return { corridor, cells, hub, lot };
 }
 
 /**

@@ -38,7 +38,9 @@ where a plain tile sits beside it.
 `rug-red` / `rug-blue`, decals `floor-stains`; the earthen `packed-dirt` + decals `floor-litter` for cellars/sheds; the trailer's `linoleum-faux-wood`,
 `carpet-thin` + decals `floor-rust` — rusted-through holes drawn by the `hole` op, visual only; the shared rustic set — `rustic-plank`, braided rug
 `rug-braided`, decals `cabin-floor-decals` with the 3x2 `bear_skin`; the garage / vehicle-bay decals `floor-garage` on `concrete-floor` —
-oil, tire marks, a drain drawn by the `grate` op, the 2x2 `oil_slick`, 1x3 `paint_line` / `paint_line_worn` laid by `lines`). A terrain in `PATTERNS` gets planks / checker / a tile
+oil, tire marks, a drain drawn by the `grate` op, the 2x2 `oil_slick`, 1x3 `paint_line` / `paint_line_worn` laid by `lines`; the shared commercial vinyl `vinyl-checker` / `vinyl-plain` + decals
+`storefront-floor-decals` — shop debris and the 3x1 entry mats `doormat` / `doormat_worn` / `doormat_red` laid by `doormat`; the ugly patterned motel carpets `carpet-motel-burgundy` /
+`carpet-motel-brown`, cigarette burns in their variants). A terrain in `PATTERNS` gets planks / checker / a tile
 grid laid over every pixel of its colour, sampled per tile so it runs on across tile edges, and its
 variants are part-transparent wear (`alpha` ops) so the pattern shows through. `RECTS` terrains (rugs)
 are built with straight edges in the template's 15-tile layout instead of its ragged outdoor ones

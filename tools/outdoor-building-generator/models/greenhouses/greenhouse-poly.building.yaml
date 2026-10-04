@@ -1,0 +1,91 @@
+# Greenhouses family (farm): a hoop house, corrugated polycarbonate sheet on galvanized steel hoops (barrel
+# roof, ridge x), a plank kickboard round the base, a steel door in the long side. Palette-only: `polycarb`
+# walls and roof, `frame_galv` hoops and end-wall studs as 1 px decal slabs. Damage per condition:
+# `stain` decals in `polycarb_crazed`, small `roof_hole`s (sheet torn away),
+# `window` broken / empty in the wall bays. Generated part lists: keep the blocks together when editing.
+name: greenhouses-greenhouse-poly
+description: Polycarbonate hoop house, 4x3, galvanized hoops, arched corrugated roof, plank kickboard, steel door.
+footprint: [4, 3]
+heights: [1]
+entry: enter
+seed: 213
+materials: {wall: polycarb, roof: polycarb, trim: frame_galv, door: door_metal}
+roof: {type: barrel, ridge: x, rise: 9, facets: 10, overhang: 1, fascia: 0, storey_band: 0}
+door: {x: 35, w: 10, h: 13}
+parts:
+  # benches of plants inside, a dark shape through the milky sheet (before the hoops: later decals win)
+  - {box: [-1, -1, 4, 65, 1.5, 9], mat: glass_beds, decal: true, tag: beds}
+  - {box: [-1, 46.5, 4, 65, 49, 9], mat: glass_beds, decal: true, tag: beds}
+  - {box: [-1, -1, 4, 0.5, 49, 9], mat: glass_beds, decal: true, tag: beds}
+  - {box: [63.5, -1, 4, 65, 49, 9], mat: glass_beds, decal: true, tag: beds}
+  # galvanized hoops over the roof and down the long walls, studs in the end walls
+  - {box: [10, -1, -1, 11, 49, 40], mat: frame_galv, decal: true, tag: hoop}
+  - {box: [21, -1, -1, 22, 49, 40], mat: frame_galv, decal: true, tag: hoop}
+  - {box: [43, -1, -1, 44, 49, 40], mat: frame_galv, decal: true, tag: hoop}
+  - {box: [54, -1, -1, 55, 49, 40], mat: frame_galv, decal: true, tag: hoop}
+  - {box: [32, -1, 15, 33, 49, 40], mat: frame_galv, decal: true, tag: hoop}    # over the door
+  - {box: [32, 1.5, -1, 33, 49, 40], mat: frame_galv, decal: true, tag: hoop}
+  - {box: [-1, 12, -1, 1, 13, 40], mat: frame_galv, decal: true, tag: stud}
+  - {box: [63, 12, -1, 65, 13, 40], mat: frame_galv, decal: true, tag: stud}
+  - {box: [-1, 24, -1, 1, 25, 40], mat: frame_galv, decal: true, tag: stud}
+  - {box: [63, 24, -1, 65, 25, 40], mat: frame_galv, decal: true, tag: stud}
+  - {box: [-1, 36, -1, 1, 37, 40], mat: frame_galv, decal: true, tag: stud}
+  - {box: [63, 36, -1, 65, 37, 40], mat: frame_galv, decal: true, tag: stud}
+  # eave plate (fascia 0 keeps the sprite 4 rows tall), a hip rail along the walls, a plank kickboard round the base
+  - {box: [-1, -1, 15, 65, 49, 16], mat: frame_galv, decal: true, tag: eave-plate}
+  - {box: [-1, -1, 11, 65, 49, 12], mat: frame_galv, decal: true, tag: hip-rail}
+  - {box: [-1, -1, -1, 65, 1.5, 4], mat: planks, decal: true, tag: kickboard}
+  - {box: [-1, 46.5, -1, 65, 49, 4], mat: planks, decal: true, tag: kickboard}
+  - {box: [-1, -1, -1, 0.5, 49, 4], mat: planks, decal: true, tag: kickboard}
+  - {box: [63.5, -1, -1, 65, 49, 4], mat: planks, decal: true, tag: kickboard}
+features:
+  # abandoned-1: 2 crazed + 1 torn-out roof bays, 1 broken + 1 empty wall bays
+  - {type: stain, mat: polycarb_crazed, x: 1, y: 33, w: 9, d: 12, conditions: [abandoned-1]}
+  - {type: stain, mat: polycarb_crazed, x: 44, y: 33, w: 10, d: 12, conditions: [abandoned-1]}
+  - {type: roof_hole, x: 13, y: 5, w: 6, d: 8, beams: 0, debris: 0, seed: 279, conditions: [abandoned-1]}
+  - {type: window, wall: west, x: 14, z: 5, w: 7, h: 5, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: north, x: 23, z: 5, w: 7, h: 5, state: empty, conditions: [abandoned-1]}
+  # abandoned-2: 4 crazed + 2 torn-out roof bays, 3 broken + 1 empty wall bays
+  - {type: stain, mat: polycarb_crazed, x: 22, y: 33, w: 10, d: 12, conditions: [abandoned-2]}
+  - {type: stain, mat: polycarb_crazed, x: 1, y: 3, w: 9, d: 12, conditions: [abandoned-2]}
+  - {type: stain, mat: polycarb_crazed, x: 44, y: 33, w: 10, d: 12, conditions: [abandoned-2]}
+  - {type: stain, mat: polycarb_crazed, x: 1, y: 17, w: 9, d: 14, conditions: [abandoned-2]}
+  - {type: roof_hole, x: 35, y: 35, w: 6, d: 8, beams: 0, debris: 0, seed: 454, conditions: [abandoned-2]}
+  - {type: roof_hole, x: 35, y: 5, w: 6, d: 8, beams: 0, debris: 0, seed: 921, conditions: [abandoned-2]}
+  - {type: window, wall: west, x: 2, z: 5, w: 7, h: 5, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: east, x: 38, z: 5, w: 7, h: 5, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: west, x: 14, z: 5, w: 7, h: 5, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 34, z: 5, w: 7, h: 5, state: empty, conditions: [abandoned-2]}
+  # damaged: 7 crazed + 6 torn-out roof bays, 5 broken + 4 empty wall bays
+  - {type: stain, mat: polycarb_crazed, x: 55, y: 3, w: 8, d: 12, conditions: [damaged]}
+  - {type: stain, mat: polycarb_crazed, x: 44, y: 3, w: 10, d: 12, conditions: [damaged]}
+  - {type: stain, mat: polycarb_crazed, x: 33, y: 17, w: 10, d: 14, conditions: [damaged]}
+  - {type: stain, mat: polycarb_crazed, x: 33, y: 33, w: 10, d: 12, conditions: [damaged]}
+  - {type: stain, mat: polycarb_crazed, x: 1, y: 3, w: 9, d: 12, conditions: [damaged]}
+  - {type: stain, mat: polycarb_crazed, x: 44, y: 17, w: 10, d: 14, conditions: [damaged]}
+  - {type: stain, mat: polycarb_crazed, x: 22, y: 33, w: 10, d: 12, conditions: [damaged]}
+  - {type: roof_hole, x: 24, y: 19, w: 6, d: 10, beams: 0, debris: 0, seed: 77, conditions: [damaged]}
+  - {type: roof_hole, x: 13, y: 35, w: 6, d: 8, beams: 0, debris: 0, seed: 384, conditions: [damaged]}
+  - {type: roof_hole, x: 24, y: 5, w: 6, d: 8, beams: 0, debris: 0, seed: 242, conditions: [damaged]}
+  - {type: roof_hole, x: 35, y: 5, w: 6, d: 8, beams: 0, debris: 0, seed: 495, conditions: [damaged]}
+  - {type: roof_hole, x: 13, y: 19, w: 6, d: 10, beams: 0, debris: 0, seed: 599, conditions: [damaged]}
+  - {type: roof_hole, x: 46, y: 35, w: 6, d: 8, beams: 0, debris: 0, seed: 932, conditions: [damaged]}
+  - {type: window, wall: west, x: 2, z: 5, w: 7, h: 5, state: broken, conditions: [damaged]}
+  - {type: window, wall: south, x: 12, z: 5, w: 7, h: 5, state: broken, conditions: [damaged]}
+  - {type: window, wall: north, x: 23, z: 5, w: 7, h: 5, state: broken, conditions: [damaged]}
+  - {type: window, wall: north, x: 45, z: 5, w: 7, h: 5, state: broken, conditions: [damaged]}
+  - {type: window, wall: south, x: 56, z: 5, w: 7, h: 5, state: broken, conditions: [damaged]}
+  - {type: window, wall: west, x: 14, z: 5, w: 7, h: 5, state: empty, conditions: [damaged]}
+  - {type: window, wall: north, x: 2, z: 5, w: 7, h: 5, state: empty, conditions: [damaged]}
+  - {type: window, wall: east, x: 38, z: 5, w: 7, h: 5, state: empty, conditions: [damaged]}
+  - {type: window, wall: east, x: 14, z: 5, w: 7, h: 5, state: empty, conditions: [damaged]}
+  # collapsed: 4 crazed + 0 torn-out roof bays, 3 broken + 2 empty wall bays
+  - {type: stain, mat: polycarb_crazed, x: 1, y: 33, w: 9, d: 12, conditions: [collapsed]}
+  - {type: stain, mat: polycarb_crazed, x: 1, y: 17, w: 9, d: 14, conditions: [collapsed]}
+  - {type: stain, mat: polycarb_crazed, x: 1, y: 3, w: 9, d: 12, conditions: [collapsed]}
+  - {type: stain, mat: polycarb_crazed, x: 33, y: 33, w: 10, d: 12, conditions: [collapsed]}
+  - {type: window, wall: north, x: 56, z: 5, w: 7, h: 5, state: broken, conditions: [collapsed]}
+  - {type: window, wall: south, x: 56, z: 5, w: 7, h: 5, state: broken, conditions: [collapsed]}
+  - {type: window, wall: south, x: 2, z: 5, w: 7, h: 5, state: broken, conditions: [collapsed]}
+  - {type: window, wall: west, x: 26, z: 5, w: 7, h: 5, state: empty, conditions: [collapsed]}
+  - {type: window, wall: east, x: 2, z: 5, w: 7, h: 5, state: empty, conditions: [collapsed]}

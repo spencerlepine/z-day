@@ -83,7 +83,8 @@ export function rollHouse(mapId, kind = 'house') {
   // A plan's own `lore` may pin `{ decor, x }` at a column (a closed roll-up door's three pieces), its
   // `_west` / `_east` piece swapped when the plan is mirrored.
   const flip = (decor) => (mirrored ? decor.replace(/_(west|east)$/, (_, s) => (s === 'west' ? '_east' : '_west')) : decor);
-  const lore = [...(cfg.lore ?? []), ...(plan.lore ?? [])].flatMap(({ decor, zone, x }) => {
+  // A pin with a `skin` is that skin's only (the pharmacy's cross).
+  const lore = [...(cfg.lore ?? []), ...(plan.lore ?? [])].filter((p) => !p.skin || p.skin === skin).flatMap(({ decor, zone, x }) => {
     if (x !== undefined) return [{ decor: flip(decor), x: fx(x) }];
     const r = zones[zone];
     const xs = r ? Array.from({ length: r.w }, (_, k) => r.x + k).filter((x) => Math.abs(x - exitX) > 1) : [];
@@ -182,10 +183,11 @@ export function houseWallMaterials(structureLayer, width, height, house) {
  * Decor weights for a house's walls: `CONFIG.houseInteriors.decor.kinds`, times its skin's
  * `skinDecor` multipliers (boarded houses board their windows, ransacked ones stain and crack).
  */
-export function houseDecorWeights(house) {
+export function houseDecorWeights(house, zone = null) {
   const { decor, skinDecor } = houseConfig(house);
   const boost = skinDecor[house.skin] ?? {};
-  return Object.fromEntries(Object.entries(decor.kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)]));
+  const zoned = decor.zones?.[zone]?.kinds ?? {};
+  return Object.fromEntries(Object.entries(decor.kinds).map(([k, w]) => [k, w * (boost[k] ?? 1) * (zoned[k] ?? 1)]));
 }
 
 /**

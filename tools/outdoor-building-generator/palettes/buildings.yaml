@@ -134,11 +134,14 @@ materials:
   fs_tan:        {ramp: fs_tan, pattern: planks, prop: true}       # painted vertical board siding (ranger station)
   fs_brown:      {ramp: fs_brown, pattern: planks, prop: true}     # painted vertical board siding (hunting cabin)
   trim_fs_brown: {ramp: fs_brown, bevel: 1, prop: true}           # brown-painted trim, eave and barge boards (ranger station)
+  roof_tin_dull: {ramp: metal_galv, roof_pattern: tin, crease: 1, offset: -1, prop: true}   # weathered galvanized tin, a tone down so a lit slope does not glare (ranger station)
   glass_pane:    {ramp: greenhouse_glass, pattern: glass, roof_pattern: seams, top_pattern: seams, crease: 1, prop: true}   # greenhouse glazing: a sheen on walls, lapped panes and grime flecks on the roof (bars are trim decals in the model)
   frame_white:   {ramp: canopy_white, offset: 1, bevel: 1, prop: true}   # white-painted greenhouse glazing bars, barge boards, door frame
+  frame_galv:    {ramp: metal_galv, offset: -1, prop: true}   # galvanized greenhouse hoops and studs, a tone under the sheet they hold
   glass_beds:    {ramp: greenhouse_glass, offset: -1, pattern: gravel, coverage: {kind: blotch, density: 0.45, scale: 2}, prop: true}   # benches of plants seen through the glass (a wall decal band)
   glass_cracked: {ramp: greenhouse_glass, pattern: shattered, roof_pattern: shattered, top_pattern: shattered, prop: true}   # smashed greenhouse panes: cracks and holes (a decal: `stain` with `mat`)
   polycarb:      {ramp: polycarb, pattern: corrugated, roof_pattern: tin, top_pattern: seams, crease: 1, prop: true}   # corrugated polycarbonate glazing (hoop / farm greenhouse)
+  polycarb_crazed: {ramp: polycarb, offset: -1, pattern: shattered, roof_pattern: shattered, top_pattern: shattered, prop: true}   # sun-crazed, cracked polycarbonate (a decal: `stain` with `mat`)
   # canopies (block kind: canopy)
   canopy_top:    {ramp: canopy_white, top_pattern: seams}
   canopy_fascia: {ramp: canopy_white, bevel: 1}

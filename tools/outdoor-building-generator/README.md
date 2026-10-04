@@ -99,6 +99,12 @@ parts:
 A shaped building's sprite is still its bounds' cells; cells no block covers are transparent ground
 (collider: one rect per block, `colliders_px` in the per-sprite JSON; red in `grid-4x.png`).
 
+Open floor inside the footprint (a ruin's slab, `models/concrete/foundation`): `walkable: [[x0, y0, x1,
+y1], ...]` tile rects, south-facing like `blocks`. Those cells leave the colliders (the rest of the
+footprint is cut into rects round them), so in a sheet they carry no collider: walkable, not depth
+sorted, drawn under entities. Keep any wall that would fall over them (a wall facing the camera,
+its top rising into the cell north of it) out of the model, or the facing out of `facings`.
+
 Rules: the highest point is `H` at the north edge (so the sprite top is the parapet); nothing may stick
 out south at ground level (it would fall below the sprite). The build warns if a solid leaves the sprite.
 
@@ -282,6 +288,7 @@ object-sheet JSON `TilesetSystem` reads (same format as tools/object-tile-genera
   unchanged, and `y > 0` makes `getDepthBaseline` sort the cell at the footprint's south edge: an
   entity behind the building is drawn behind its roof;
 - **open cells** (an L's notch, shadow only) no collider.
+- **walkable cells** (a model's `walkable` floor) no collider either, art and all.
 
 Each object also records `facing`, `height`, `condition`, `entry`, `footprint` (px rects) and `door`:
 for a south facing `{cell: [cx, cy], frames: {closed, open, highlight}}` naming frames in the
@@ -304,11 +311,13 @@ wall materials, 50001-54160):
 | `buildings-roofs` | 120001 | 240 | 7392 |
 | `buildings-cabins` | 130001 | 96 | 2784 (shipped; placed by `structures.art`) |
 | `buildings-homes` | 140001 | 192 | 8736 (shipped; Residential South `rooms[].art`) |
+| `buildings-concrete` | 150001 | 182 | 5760 (shipped; The Dead Zone, Outskirts East, Factory Grounds `rooms[].art`) |
 | `buildings-barns` | 160001 | 72 | 4032 (shipped; Southern Fields `rooms[].art`) |
 | `buildings-homes-2` | 170001 | 192 | 9840 (shipped; Residential South `rooms[].art`) |
 | `buildings-outhouses` | 180001 | 72 | 240 (shipped; placed beside cabins, `companions`) |
 | `buildings-garages` | 190001 | 144 | 2976 (shipped; Residential South `rooms[].art`) |
 | `buildings-shanties` | 200001 | 48 | 672 (shipped; forest `structures.art`) |
+| `buildings-sheds` | 220001 | 168 | 1296 (shipped; Residential South `rooms[].art`, companion of homes, cabins, barns) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a

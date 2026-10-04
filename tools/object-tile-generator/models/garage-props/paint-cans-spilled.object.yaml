@@ -1,0 +1,36 @@
+# Paint cans knocked over (1x1), for the ransacked skin: the cluster kicked across the floor, one can
+# on its side bleeding a dried cream puddle, a lid off, one still standing. Collides on its footprint.
+name: paint-cans-spilled
+description: Paint cans kicked over, one on its side in a dried puddle of cream paint, a lid off.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  label:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:   {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 3}
+  cream:  {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  spill: {k: 0.0}
+  cans: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: spill, mat: cream, ellipsoid: {c: [-0.05, 0.2, 0.0], r: [0.36, 0.2, 0.015]}, noise: {amp: 0.03, freq: 9}}
+  - group: cans
+    mat: can
+    cone: {a: [-0.32, 0.3, 0.12], b: [-0.1, 0.22, 0.12], r1: 0.12, r2: 0.12}
+    regions:
+      - {where: "x > -0.12", mat: cream}
+      - {where: "(x > -0.26) & (x < -0.18)", mat: label}
+  - group: cans
+    mat: can
+    cone: {a: [0.22, 0.4, 0.0], b: [0.22, 0.4, 0.2], r1: 0.12, r2: 0.12}
+    regions:
+      - {where: "z > 0.19", mat: blue}
+      - {where: "(z > 0.06) & (z < 0.13)", mat: label}
+  - {group: cans, mat: can, cone: {a: [0.22, 0.06, 0.01], b: [0.22, 0.06, 0.03], r1: 0.11, r2: 0.11}}

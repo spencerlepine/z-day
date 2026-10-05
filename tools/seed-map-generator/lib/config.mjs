@@ -111,20 +111,25 @@ export const CONFIG = {
   // `walls` (as in `areaTypes[area].structures.walls`) overrides the area type's wall materials.
   // `art` (as in `areaTypes[area].structures.art`) overrides the area type's building art.
   // `interiorKinds` (sheet -> house kind) sends that sheet's doors in this chunk into that interior kind.
+  // `maxInteriors` overrides `CONFIG.interiors.maxPerMap`: how many of its building doors open.
   // `buildings` (as in `areaTypes[area].structures.buildings`, `{ min, max }`) overrides its building count.
   // `containerTypes` (per `ContainerSite`, weights per `ContainerType`) adds to that site's `types` there.
   // `rail: true` runs a railway across the chunk (`CONFIG.rail`, lib/rail.mjs).
   // `landmarks` (sheet names) are placed first, one each, before `art` rolls the rest (`placeBuildings`): a one-off building.
+  // `lots` (as in `areaTypes[area].structures.lots`): `'street'`, or a list of sheets — those sheets (`'street'`: every
+  // sheet `art` rolls) stand on a street lot, their south front facing a path or way in (`streetSpots`).
+  // `yardWalls` (as in `buildings.yardWalls` entries) is the wall of every compound holding a sheet building there.
   rooms: [
     // The start: a forest with a cabin and a pen, its groves the first thing the player walks round.
     { name: 'Outskirts West', difficulty: 'nightmare', region: Region.FOREST, area: AreaType.FOREST },
     // Shelled: war-torn concrete blocks and ruins (`CONFIG.buildings.sheets`), set per room (Southern Fields shares FIELD).
     { name: 'Outskirts East', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FIELD, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS, rail: true,
-      art: { 'buildings-concrete': 1, 'buildings-bunkers': 0.5, 'buildings-blast-bunkers': 0.5, 'buildings-quonsets': 0.7, 'buildings-barracks': 0.5, 'buildings-radio': 0.4, 'buildings-motorpools': 0.5, 'buildings-guardshacks': 0.5 },
+      art: { 'buildings-concrete': 1, 'buildings-bunkers': 0.5, 'buildings-blast-bunkers': 0.5, 'buildings-quonsets': 0.7, 'buildings-barracks': 0.5, 'buildings-radio': 0.4, 'buildings-motorpools': 0.5, 'buildings-guardshacks': 0.5, 'buildings-vents': 0.3 },
       plateaus: { count: { min: 2, max: 2 }, ground: [Material.ROCK, Material.ASH] } },
     // The industrial chunks floor some yards in metal grate (catwalk decking over drains) besides concrete.
     { name: 'Industrial Zone', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN, floors: INDUSTRIAL_FLOORS, walls: INDUSTRIAL_WALLS, interiorWalls: INDUSTRIAL_INTERIORS,
       art: { 'buildings-warehouses': 3, 'buildings-autoshops': 1.5, 'building-and-door': 0.5, 'buildings-pumphouses': 0.5 },
+      lots: ['buildings-autoshops'],
       plateaus: { ground: [Material.GRAVEL] } },
     // The forest between the start and the swamp: one trail through it, north to south.
     { name: 'Pinewood Trail', difficulty: 'moderate', region: Region.FOREST, area: AreaType.FOREST_PATH },
@@ -132,7 +137,9 @@ export const CONFIG = {
     // that keeps the wall-ring pipeline exercised and verified.
     // Main-street storefronts (`CONFIG.buildings.sheets['buildings-shops']`), a small share of the grey template.
     { name: 'Town Center', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.DESERT,
-      art: { 'buildings-shops': 3, 'building-and-door': 0.5, 'buildings-gunshops': 2, 'buildings-diners': 0.6, 'buildings-police': 1, 'buildings-firestations': 0.5 } },
+      art: { 'buildings-shops': 3, 'building-and-door': 0.5, 'buildings-gunshops': 2, 'buildings-diners': 0.6, 'buildings-police': 1, 'buildings-firestations': 0.5, 'buildings-clinics': 0.5, 'buildings-kiosks': 0.3, 'buildings-gas-canopies': 0.5, 'buildings-motels': 0.5 },
+      // Storefronts along the streets; a compound round one of its buildings is the desert town's sandstone.
+      lots: 'street', yardWalls: { materials: { sandstone: 3, concrete: 1 }, damage: 'heavy' } },
     { name: 'Factory Grounds', difficulty: 'hostile', region: Region.DOWNTOWN, area: AreaType.TOWN, floors: INDUSTRIAL_FLOORS, walls: INDUSTRIAL_WALLS, interiorWalls: INDUSTRIAL_INTERIORS, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS,
       art: { 'buildings-concrete': 2, 'building-and-door': 1, 'buildings-bunkers': 1, 'buildings-warehouses': 2, 'buildings-blast-bunkers': 0.5, 'buildings-quonsets': 0.5, 'buildings-pumphouses': 0.5, 'buildings-motorpools': 0.3, 'buildings-guardshacks': 0.5 },
       plateaus: { count: { min: 2, max: 2 }, ground: [Material.ASH, Material.DIRT] } },
@@ -148,14 +155,17 @@ export const CONFIG = {
     // (`CONFIG.buildings.sheets`), never the grey template.
     { name: 'Residential South', difficulty: 'moderate', region: Region.FOREST, area: AreaType.TOWN, interiorLore: SCIENTIST_MARK,
       art: { 'buildings-homes': 1, 'buildings-homes-2': 1, 'buildings-garages': 0.5, 'buildings-sheds': 0.5, 'buildings-trailers': 0.4, 'buildings-shanties': 0.2, 'buildings-churches': 0.3 },
+      // Homes on the street; sheds and shanties wherever they fit.
+      lots: ['buildings-homes', 'buildings-homes-2', 'buildings-garages', 'buildings-trailers', 'buildings-churches'],
       plateaus: { count: { min: 2, max: 2 }, ground: [Material.DEAD_GRASS, Material.GRASS], overgrownChance: 1 } },
     // The far north under the Ridge Mountains, the last chunk on the way from the start: snowed over.
     { name: 'Warehouse District', difficulty: 'dangerous', region: Region.DOWNTOWN, area: AreaType.TOWN, interiorWalls: INDUSTRIAL_INTERIORS, patches: [{ material: Material.SNOW, frequency: 0.04, threshold: 0.6, noiseOffset: 2900 }],
       art: { 'buildings-warehouses': 4, 'buildings-autoshops': 0.5, 'building-and-door': 1 },
+      lots: ['buildings-autoshops'],
       plateaus: { count: { min: 1, max: 2 }, ground: [Material.SNOW] } },
     // Shelled ruins along the river: its own building count (RIVER has none) and the concrete sheet.
     { name: 'The Dead Zone', difficulty: 'nightmare', region: Region.SWAMP, area: AreaType.RIVER, patches: SHELLED_PATCHES, containerTypes: MILITARY_CONTAINERS,
-      buildings: { min: 1, max: 3 }, art: { 'buildings-concrete': 1, 'buildings-bunkers': 0.5, 'buildings-boathouses': 0.4, 'buildings-blast-bunkers': 0.5, 'buildings-quonsets': 0.7, 'buildings-barracks': 0.5, 'buildings-radio': 0.4, 'buildings-motorpools': 0.5, 'buildings-guardshacks': 0.5 },
+      buildings: { min: 1, max: 3 }, art: { 'buildings-concrete': 1, 'buildings-bunkers': 0.5, 'buildings-boathouses': 0.4, 'buildings-blast-bunkers': 0.5, 'buildings-quonsets': 0.7, 'buildings-barracks': 0.5, 'buildings-radio': 0.4, 'buildings-motorpools': 0.5, 'buildings-guardshacks': 0.5, 'buildings-vents': 0.3 },
       // The plot's endgame: the military chunk the secret lab lies under. Its surface head-house, always tried first.
       landmarks: ['buildings-lab'] },
   ],
@@ -182,6 +192,7 @@ export const CONFIG = {
   //    frame is the same sign turned to face east/west. `walls`: the material of its compound and perimeter
   //    walls — `materials`, weights per `outdoor-walls-<material>` sheet, one roll per wall — and its
   //    `damage` (a `wallMaterials.levels` key) and `overgrown` chances, rolled per cell (`skinWalls`).
+  //    `lots` (optional, as `rooms[].lots`): street lots for its sheet buildings.
   //  - `containers`: per `ContainerSite`, a factor on its `chance` (1 where absent).
   //  - `river`: a river across the chunk with one ford (`lib/river.mjs`), or null.
   //  - `trail`: a trail from every opening to a clearing at the chunk's middle, or null.
@@ -1683,6 +1694,54 @@ export const CONFIG = {
     // always walk round one.
     spacing: 2,
     doorChance: 0.65,
+    // Street lots (`rooms[].lots`, `streetSpots`): how many rows past its `spacing` ring a building's road may run.
+    streetReach: 2,
+    // Yard walls paired with a building (`pairCompoundWalls`): a compound whose courtyard holds a sheet building
+    // of one of these sheets rolls its wall from that entry (`structures.walls`' shape; absent `damage` /
+    // `overgrown` are the chunk's) instead of the chunk's. `rooms[].yardWalls` (one entry) overrides it per chunk.
+    // From the Walls table in .dev/features/FEATURE-OUTDOOR-BUILDINGS.md.
+    yardWalls: {
+      'buildings-cabins': { materials: { stone: 2, hedge: 1 }, damage: 'partial', overgrown: 0.5 },
+      'buildings-ranger': { materials: { stone: 2, hedge: 1 }, damage: 'partial', overgrown: 0.5 },
+      'buildings-outhouses': { materials: { stone: 2, hedge: 1 }, damage: 'partial', overgrown: 0.5 },
+      'buildings-shanties': { materials: { concrete: 1, brick: 1 }, damage: 'heavy' },
+      'buildings-homes': { materials: { hedge: 2, brick: 1 }, damage: 'partial', overgrown: 0.3 },
+      'buildings-homes-2': { materials: { hedge: 2, brick: 1 }, damage: 'partial', overgrown: 0.3 },
+      'buildings-garages': { materials: { hedge: 2, brick: 1 }, damage: 'partial', overgrown: 0.3 },
+      'buildings-sheds': { materials: { hedge: 2, brick: 1 }, damage: 'partial', overgrown: 0.3 },
+      'buildings-trailers': { materials: { hedge: 1, concrete: 1 }, damage: 'partial' },
+      'buildings-churches': { materials: { stone: 3, brick: 1 }, damage: 'partial', overgrown: 0.5 },
+      'buildings-mausoleums': { materials: { stone: 3, brick: 1 }, damage: 'partial', overgrown: 0.5 },
+      'buildings-shops': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
+      'buildings-diners': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
+      'buildings-motels': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
+      'buildings-motel-offices': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
+      'buildings-gunshops': { materials: { brick: 2, concrete: 1 }, damage: 'partial' },
+      'buildings-police': { materials: { brick: 1, concrete: 2 }, damage: 'partial' },
+      'buildings-firestations': { materials: { brick: 1, concrete: 2 }, damage: 'partial' },
+      'buildings-clinics': { materials: { brick: 1, concrete: 2 }, damage: 'partial' },
+      'buildings-gas': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-gas-canopies': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-kiosks': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-concrete': { materials: { concrete: 3, brick: 1 }, damage: 'heavy' },
+      'buildings-warehouses': { materials: { concrete: 3, brick: 1 }, damage: 'heavy', overgrown: 0.05 },
+      'buildings-autoshops': { materials: { concrete: 3, brick: 1 }, damage: 'heavy', overgrown: 0.05 },
+      'buildings-pumphouses': { materials: { concrete: 3, brick: 1 }, damage: 'heavy', overgrown: 0.05 },
+      'buildings-barns': { materials: { stone: 2, hedge: 2 }, damage: 'partial', overgrown: 0.4 },
+      'buildings-greenhouses': { materials: { stone: 2, hedge: 2 }, damage: 'partial', overgrown: 0.4 },
+      'buildings-silos': { materials: { stone: 2, hedge: 2 }, damage: 'partial', overgrown: 0.4 },
+      'buildings-boathouses': { materials: { stone: 1, hedge: 1 }, damage: 'heavy', overgrown: 0.6 },
+      // Military: concrete only.
+      'buildings-bunkers': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-blast-bunkers': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-quonsets': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-barracks': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-radio': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-motorpools': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-guardshacks': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-lab': { materials: { concrete: 1 }, damage: 'heavy' },
+      'buildings-vents': { materials: { concrete: 1 }, damage: 'heavy' },
+    },
     // Sheet buildings: whole building sprites from tools/outdoor-building-generator, placed where an
     // area type's `structures.art` rolls the sheet (`placeSheetBuilding`). Per sheet, weights of the
     // variant's model, facing, height and condition (`<model>-<facing>-h<height>-<condition>` in the sheet
@@ -1714,6 +1773,7 @@ export const CONFIG = {
       // re-rolls, so it turns up ~1 in 7. TODO(trailer park): no area yet.
       'buildings-trailers': {
         models: { 'trailers-trailer-cream': 2, 'trailers-trailer-white': 2, 'trailers-trailer-rusted': 2, 'trailers-trailer-tipped': 2 },
+        interiorKind: 'trailer',
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 2, 2: 1 },
         conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
@@ -1797,6 +1857,7 @@ export const CONFIG = {
           'garages-1car-cream': 2, 'garages-1car-grey': 2, 'garages-1car-green': 2, 'garages-1car-tin': 1, 'garages-1car-open-grey': 2,
           'garages-2car-cream': 1, 'garages-2car-grey': 1, 'garages-2car-green': 1, 'garages-2car-open-cream': 1,
         },
+        interiorKind: 'garage',
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1 },
         conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
@@ -1828,6 +1889,9 @@ export const CONFIG = {
         heights: { 2: 1 },
         conditions: { intact: 2, 'abandoned-1': 1, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
         companions: { 'buildings-pumphouses': 0.3 },   // a pump house / substation beside the warehouse
+        // The doors lead into a warehouse (`CONFIG.warehouseInteriors`); the small rusted garage into a garage.
+        interiorKind: 'warehouse',
+        interiorKinds: { 'warehouses-garage-rust': 'garage' },
       },
       'buildings-concrete': {
         models: {
@@ -1875,12 +1939,14 @@ export const CONFIG = {
       // The one enterable bunker: a Cold War 4x3 h1 concrete entrance bunker, its olive-drab steel blast door (shut in
       // every condition) the only way in. Standing (intact / abandoned / damaged / burnt) and SE end blasted
       // (intact / abandoned-1 / burnt; missing combinations re-roll). S-heavy facings so the door is usually real.
-      // The checkpoint chunks (Outskirts East, Factory Grounds, The Dead Zone) via `rooms[].art`.
+      // The checkpoint chunks (Outskirts East, Factory Grounds, The Dead Zone) via `rooms[].art`; the blast door
+      // leads into the armory (`CONFIG.armoryInteriors`).
       'buildings-blast-bunkers': {
         models: { 'blast-bunkers-blast-bunker': 3, 'blast-bunkers-blast-bunker-blasted': 1 },
         facings: { S: 6, E: 1, W: 1, N: 1 },
         heights: { 1: 1 },
         conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 1, damaged: 1, burnt: 1 },
+        interiorKind: 'armory',
       },
       // '90s independent auto repair shops (6x3 h1, enterable from the south by the office door; roll-up bays are art,
       // one run up on a dark, oil-stained bay): white-painted block (2 bays), red brick under a tin lean-to + flat office,
@@ -1896,12 +1962,13 @@ export const CONFIG = {
       // WWII / Cold War corrugated steel Quonset huts (4x6 h2, the door in the south end wall): galvanized with a
       // plywood end wall, olive-drab with an entry vestibule, rusted with a patched galvanized end (no collapsed:
       // its fallen beams are timber). The checkpoint chunks (Outskirts East, Factory Grounds, The Dead Zone) via
-      // `rooms[].art`. TODO(military base): no area yet.
+      // `rooms[].art`; doors lead into `quonsetInteriors`. TODO(military base): no area yet.
       'buildings-quonsets': {
         models: { 'quonsets-quonset-galv': 2, 'quonsets-quonset-olive': 2, 'quonsets-quonset-rust': 1 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 2: 1 },
         conditions: { intact: 2, 'abandoned-1': 1, 'abandoned-2': 2, damaged: 1, burnt: 1 },
+        interiorKind: 'quonset',
       },
       // Cold War single-storey Army barracks (8x3 h1, one south entry door over a concrete stoop): white clapboard and
       // olive-drab clapboard under shallow tin gables with a turbine vent row, grey cinder block under a flat tar roof.
@@ -1942,14 +2009,14 @@ export const CONFIG = {
       // US Army motor pool maintenance sheds (6x4 h2, ribbed steel on a block knee wall, vehicle bays as art, the
       // steel person door south): olive-drab under a galvanized gable (3 bays), galvanized under a low barrel (2 wide
       // bays), olive-drab under a rusted gable (2 open bays) (no collapsed: re-rolls). Outskirts East and The Dead
-      // Zone `rooms[].art` 0.5, Factory Grounds 0.3; doors lead into the service bay (`autoShopInteriors`).
+      // Zone `rooms[].art` 0.5, Factory Grounds 0.3; doors lead into the motor pool garage (`motorPoolInteriors`).
       // TODO(military base): no area yet.
       'buildings-motorpools': {
         models: { 'motorpools-olive-gable': 2, 'motorpools-galv-barrel': 2, 'motorpools-olive-rust': 1 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 2: 1 },
         conditions: { intact: 2, 'abandoned-1': 1, 'abandoned-2': 2, damaged: 1, burnt: 1 },
-        interiorKind: 'auto-shop',
+        interiorKind: 'motor-pool',
       },
       // The underground lab's surface head-house (4x4 h2, an unmarked '90s government building: poured concrete, tan
       // precast panels, concrete with an entry vestibule; a steel double door south under a concrete hood). One per
@@ -1962,16 +2029,29 @@ export const CONFIG = {
         facings: { S: 1 },
         heights: { 2: 1 },
         conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 0.5 },
+        companions: { 'buildings-vents': 0.9 },   // a ventilation-shaft housing beside or behind the head-house
       },
-      // Sludge-line pump houses and a substation house (3x3 h1 facades, steel door art only): red brick under a shallow
-      // tin gable, cinder block under a flat tar slab (both with the main out of the wall into the ground), poured
-      // concrete with a gravel roof and double doors (no collapsed for the slab roofs: re-rolls). Industrial Zone and
-      // Factory Grounds `rooms[].art` 0.5, Southern Fields (swamp edge) 0.3, and a companion of warehouses (0.3).
+      // Ventilation-shaft housings over the underground lab (2x2 h1 facades, no door): poured concrete with louvred
+      // grilles, louvred galvanized steel on a concrete curb, tan precast panels with a steel maintenance door; a flat
+      // concrete roof with one big exhaust fan and whirlybirds (no collapsed: re-rolls). A companion of the lab
+      // head-house (0.9), and The Dead Zone / Outskirts East `rooms[].art` 0.3.
+      'buildings-vents': {
+        models: { 'vents-vent-concrete': 2, 'vents-vent-louvred': 2, 'vents-vent-panel': 1 },
+        facings: { S: 3, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1 },
+      },
+      // Sludge-line pump houses and a substation house (3x3 h1, a steel door cell south; E/W/N facades): red brick under a
+      // shallow tin gable, cinder block under a flat tar slab (both with the main out of the wall into the ground), poured
+      // concrete with a gravel roof and a wide door (no collapsed for the slab roofs: re-rolls). Industrial Zone and
+      // Factory Grounds `rooms[].art` 0.5, Southern Fields (swamp edge) 0.3, and a companion of warehouses (0.3); doors
+      // lead into `pumpHouseInteriors`.
       'buildings-pumphouses': {
         models: { 'pumphouses-pumphouse-brick': 2, 'pumphouses-pumphouse-block': 2, 'pumphouses-substation-concrete': 1 },
         facings: { S: 3, E: 1, W: 1, N: 1 },
         heights: { 1: 1 },
         conditions: { intact: 2, 'abandoned-1': 1, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        interiorKind: 'pump-house',
       },
       // '90s main-street storefronts (one base, 8 skins; 4x3 video rental / pawn / liquor / office, 6x3 arcade /
       // laundromat / pharmacy / restaurant), each a 1-storey (`-1`, h1) and a 2-storey (`-2`, h2) model: a missing
@@ -1983,9 +2063,25 @@ export const CONFIG = {
           'shops-arcade-1': 1, 'shops-arcade-2': 1, 'shops-laundromat-1': 1, 'shops-laundromat-2': 1,
           'shops-pharmacy-1': 1, 'shops-pharmacy-2': 1, 'shops-restaurant-1': 1, 'shops-restaurant-2': 1,
         },
+        interiorKind: 'storefront',
         facings: { S: 8, E: 1, W: 1, N: 1 },
         heights: { 1: 1, 2: 1 },
         conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        // A newsstand / food stand / booth beside the storefront (`buildings-kiosks`).
+        companions: { 'buildings-kiosks': 0.3 },
+      },
+      // '90s sidewalk kiosks (facades, steel booths under a tin lid): a green newsstand with an open front and magazine
+      // racks and a white hot-dog / coffee stand under a striped awning (2x1, S / N only: 2x2 sprites), a red ticket
+      // booth and a yellow key-cutting booth (1x1, all facings) (no collapsed: re-rolls). A companion of storefronts
+      // (0.3, beside the shop), and Town Center `rooms[].art` 0.3 with `anchor: 'opening'`: beside a link's road just
+      // inside the playable edge, else anywhere. TODO: no sidewalk / path-edge lots inside a chunk yet.
+      'buildings-kiosks': {
+        models: { 'kiosks-newsstand-green': 3, 'kiosks-hotdog-white': 2, 'kiosks-ticket-red': 1, 'kiosks-keys-yellow': 1 },
+        anchor: 'opening',
+        perChunk: 2,
+        facings: { S: 6, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1 },
       },
       // '50s stainless diners as they stand in the '90s (6x3 h1, the real door in the south front): a flat-roof roadside
       // diner (red stripe, glass-block door surround), the same with a projecting 2x1 glass-block vestibule (teal), and a
@@ -2015,10 +2111,35 @@ export const CONFIG = {
       // '90s small-town police stations (6x4 h2, enterable by the front door): red brick with a recessed glass entry
       // under a concrete hood and a rooftop flagpole, tan-painted block with an east entry under a canopy on posts, and
       // an older buff-brick one under a shingle mansard. Town Center `rooms[].art` 1 (the 6x4 lot often won't fit),
-      // `perChunk: 1`; the door leads into the default chunk interior. TODO: a police station interior kind.
+      // `perChunk: 1`; the door leads into the police station interior (`CONFIG.policeInteriors`).
+      // '60s roadside motor court rooms as they stand in the '90s (8x3 h1 room row: five rooms under a covered walkway, the
+      // middle room's door the real one, the rest art): cream stucco / turquoise doors, white-painted block / red doors,
+      // mint stucco / brown doors. Town Center `rooms[].art` 0.5, `perChunk: 1`; the door leads into a motel room
+      // (`CONFIG.motelInteriors`), and the office unit stands beside the row (`companions`). TODO: roadside placement
+      // along chunk-link roads (no road-edge lots yet).
+      'buildings-motels': {
+        models: { 'motels-motel-stucco': 2, 'motels-motel-block': 2, 'motels-motel-mint': 1 },
+        perChunk: 1,
+        interiorKind: 'motel',
+        facings: { S: 6, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        companions: { 'buildings-motel-offices': 0.9 },
+      },
+      // The motel office unit (3x3 h1, enterable by the glass door): flat tar roof with a satellite dish and a faded red
+      // sign board, or a shingle mansard with a blue sign over the door. Only a `companions` entry of `buildings-motels`;
+      // its door leads into the motel office (`CONFIG.motelOfficeInteriors`) after the row's door has first call.
+      'buildings-motel-offices': {
+        models: { 'motels-office-flat': 1, 'motels-office-mansard': 1 },
+        interiorKind: 'motel-office',
+        facings: { S: 6, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+      },
       'buildings-police': {
         models: { 'police-brick': 2, 'police-block': 2, 'police-mansard': 1 },
         perChunk: 1,
+        interiorKind: 'police',
         facings: { S: 8, E: 1, W: 1, N: 1 },
         heights: { 2: 1 },
         conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
@@ -2026,13 +2147,52 @@ export const CONFIG = {
       // '90s small-town fire stations (6x4 h2, enterable by the steel person door; the two roll-up apparatus bays are
       // art): flat-roofed red brick (west bay run up), a gabled two-bay hall with a flat office wing, and brown brick
       // under a black sign board; a civil-defence siren mast on each roof. Town Center `rooms[].art` 0.5, `perChunk: 1`;
-      // the door leads into the default chunk interior. TODO: a fire station interior kind (apparatus bay, bunk room).
+      // the door leads into the fire station interior (`CONFIG.fireStationInteriors`).
       'buildings-firestations': {
         models: { 'firestations-brick': 2, 'firestations-gable': 2, 'firestations-brown': 2 },
         perChunk: 1,
+        interiorKind: 'fire-station',
         facings: { S: 8, E: 1, W: 1, N: 1 },
         heights: { 2: 1 },
         conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+      },
+      // '90s independent roadside gas stations, in two pieces map gen assembles: the pump canopy (6x4 h2 facade, a flat
+      // white slab on four white columns, faded red or blue brand stripe, no readable brand; no collapsed: re-rolls) is
+      // the anchor, stood beside a link's road (`anchor: 'opening'`), and its kiosk / convenience store (4x3 h1, cream
+      // stucco, white block, tan stucco with barred windows) always stands beside or behind it (`companions`), its glass
+      // front door enterable into the kiosk interior (`CONFIG.kioskInteriors`). Town Center `rooms[].art` 0.5, `perChunk: 1`.
+      // The canopy is solid throughout for now. TODO: walk-under canopy (posts-only collider + slab drawn over entities)
+      // needs a sort-only tile collider in the game (any collider marks the cell solid for paths, bullets and sight).
+      // TODO: pumps and the price sign are world objects (.dev/TILE-IDEAS.md), not placed here.
+      'buildings-gas-canopies': {
+        models: { 'gas-canopy-red': 1, 'gas-canopy-blue': 1 },
+        anchor: 'opening',
+        perChunk: 1,
+        facings: { S: 4, E: 1, W: 1, N: 1 },
+        heights: { 2: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1 },
+        companions: { 'buildings-gas': 1 },
+      },
+      // The gas station's kiosk: only ever a companion of a pump canopy (above).
+      'buildings-gas': {
+        models: { 'gas-kiosk-stucco': 2, 'gas-kiosk-block': 2, 'gas-kiosk-tan': 1 },
+        interiorKind: 'kiosk',
+        facings: { S: 8, E: 1, W: 1, N: 1 },
+        heights: { 1: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+      },
+      // '90s small-town medical clinics, standing in for the hospital (6x4, h1 / h2 as separate models): tan brick with a
+      // red-cross sign board and white panels with a blue "H" board, ribbon windows, the real glass door in a recessed
+      // entry bay under a flat canopy. Town Center `rooms[].art` 0.5, `perChunk: 1`; the door leads into the infirmary
+      // (`infirmaryInteriors`, the shared medical sets) as a stand-in. TODO: a clinic interior kind (waiting room,
+      // exam rooms, pharmacy cage) — repoint `interiorKind` when it ships.
+      'buildings-clinics': {
+        models: { 'clinics-brick-1': 1, 'clinics-brick-2': 1, 'clinics-panel-1': 1, 'clinics-panel-2': 1 },
+        perChunk: 1,
+        facings: { S: 8, E: 1, W: 1, N: 1 },
+        heights: { 1: 1, 2: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        interiorKind: 'infirmary',
       },
     },
   },
@@ -2289,13 +2449,18 @@ export const CONFIG = {
     scuffChance: 0.12,
     // Total rooms across the whole world, counting nested ones. Building doors left over once it
     // is spent are sealed back up — see `attachBuildingInteriors`.
-    maxTotal: 12,
-    // Interiors any ONE chunk may claim. This is what makes the global cap fair: chunks are
+    // Sized for every chunk filling `maxPerMap` with room left for the nested ones.
+    maxTotal: 80,
+    // Interiors any ONE chunk may claim — one per building door, the rest sealed (a chunk's
+    // `rooms[].maxInteriors` overrides it). This is what makes the global cap fair: chunks are
     // generated in order and drain the same budget, so without a per-map limit the first few
     // chunks took all of it — the last three got nothing and, because every depth-1 room is
     // queued before any nested one is processed, NO nested room was ever reached. Capping per
     // chunk leaves headroom for the deeper rooms.
-    maxPerMap: 1,
+    maxPerMap: 5,
+    // Rolled kinds (`rollHouseKind`) a chunk holds at most one of, so its several buildings become
+    // different places rather than two of the same shop. A building's explicit `interiorKind` keeps it.
+    uniquePerMap: ['motel-office', 'kiosk', 'diner', 'gun-shop'],
     // Chance a room also holds a door to a DEEPER room, and how deep the chain may go.
     // Depth 1 is a room off the street; depth 2 is the back room behind it.
     nestedChance: 0.45,
@@ -2347,8 +2512,13 @@ export const CONFIG = {
       lowChance: 0.15,
       lowKinds: { vent: 0.5, crack: 0.5 },
       // Run decor that carries on down into that face row (its `face_end_<kind>` tile): the pipe, and
-      // the church's two-cell lancet windows.
-      continueDown: ['pipe', 'stained_glass_tall', 'stained_glass_tall_shattered'],
+      // the church's two-cell lancet windows, the motor pool's tall chain hoists and roll-up bay doors, the
+      // fire station's turnout gear (bunker pants and boots under the coats), the command building's
+      // briefing map and records-room research board.
+      continueDown: ['pipe', 'stained_glass_tall', 'stained_glass_tall_shattered', 'hoist_chain_tall', 'hoist_chain_tall_hook',
+        'rollup_door_tall_west', 'rollup_door_tall', 'rollup_door_tall_east', 'arch_rib', 'turnout_hooks', 'turnout_hooks_empty',
+        'briefing_map_west', 'briefing_map', 'briefing_map_east', 'briefing_map_torn_west', 'briefing_map_torn', 'briefing_map_torn_east',
+        'classified_board', 'classified_board_torn'],
     },
     // Chance a cell left plain is drawn as its weathered twin instead (`indoor-rooms-<material>` rows
     // 20-29), to break up long runs of one piece — walls, and (lower, or the floor reads dirty) floors.
@@ -2800,21 +2970,24 @@ export const CONFIG = {
     furnitureSet: 'radio-shack',
     lore: [
       { decor: 'wall_map', zone: 'comms' },
-      { decor: 'duty_roster', zone: 'comms', skin: 'abandoned' },
-      { decor: 'duty_roster_torn', zone: 'comms', skin: 'ransacked' },
+      { decor: 'frequency_chart', zone: 'comms', skin: 'abandoned' },
+      { decor: 'frequency_chart_torn', zone: 'comms', skin: 'ransacked' },
     ],
     decor: {
-      chance: 0.3,
+      chance: 0.45,
       kinds: {
-        window_high: 0.25, window_high_boarded: 0.05, window_high_broken: 0.03, propaganda_poster: 0.06,
-        propaganda_poster_torn: 0.01, vent: 0.1, calendar: 0.04, stain: 0.1, crack: 0.06,
+        cable_tray: 0.4, cable_tray_sagging: 0.02, transmission_log: 0.06,
+        window_high: 0.2, window_high_boarded: 0.05, window_high_broken: 0.03, propaganda_poster: 0.04,
+        propaganda_poster_torn: 0.01, vent: 0.08, calendar: 0.03, stain: 0.08, crack: 0.05,
       },
+      // The cable tray runs on along the wall and ends where its bundle drops to the desks.
+      runs: [{ kinds: ['cable_tray'], extend: 0.85, west: 'cable_tray_west', east: 'cable_tray_east', single: 'cable_tray_single' }],
     },
     skinDecor: {
       abandoned: {},
       ransacked: {
         stain: 4, crack: 3, window_high_boarded: 6, window_high_broken: 6, window_high: 0.5, propaganda_poster: 0.3,
-        propaganda_poster_torn: 6,
+        propaganda_poster_torn: 6, cable_tray: 0.6, cable_tray_sagging: 12, transmission_log: 0.4,
       },
     },
     weathered: { abandoned: 0.25, ransacked: 0.4 },
@@ -2833,6 +3006,296 @@ export const CONFIG = {
         zones: { comms: { x: 1, y: 1, w: 6, h: 5 } } },
       { name: 'comms-wide', width: 9, height: 7, exitX: 4, piers: [], partitions: [],
         zones: { comms: { x: 1, y: 1, w: 7, h: 5 } } },
+    ],
+  },
+
+  // Armory interiors (Military base): a house kind no chunk rolls — the `buildings-blast-bunkers` sheet's
+  // blast door leads into one (`interiorKind: 'armory'`). The same keys as `houseInteriors`; THE gun loot
+  // room: an `issue` strip by the door and the arms `cage` behind a see-through cage partition
+  // (`partitionMaterial`), or one bare `cage` vault. Skins: `sealed` (racks still full — the late-game
+  // payoff), abandoned, ransacked. Reuses the shared military wall / floor sets. Key gating NOT done: the
+  // generator places no keys, so a keyed door would shut the room for good (verify-maps' round trip).
+  armoryInteriors: {
+    seedSalt: 0xA2E0,
+    rooms: [],
+    mirrorChance: 0.5,
+    skins: { sealed: 0.3, abandoned: 0.4, ransacked: 0.3 },
+    walls: {
+      issue: { 'military-block': 0.7, concrete: 0.3 },
+      cage: { concrete: 0.6, 'military-block': 0.4 },
+    },
+    partitionMaterial: 'cage',
+    floorSet: 'armory',
+    furnitureSet: 'armory',
+    // The duty roster and weapons sign-out board in the issue strip, the AMMUNITION HANDLING sign wired to the
+    // cage's bars (torn when ransacked); the vault plan pins its own on its north run.
+    lore: [
+      { decor: 'duty_roster', zone: 'issue', skin: 'sealed' },
+      { decor: 'duty_roster', zone: 'issue', skin: 'abandoned' },
+      { decor: 'duty_roster_torn', zone: 'issue', skin: 'ransacked' },
+      { decor: 'sign_out_board', zone: 'issue' },
+      { decor: 'ammo_sign', zone: 'cage', wall: 'partition', skin: 'sealed' },
+      { decor: 'ammo_sign', zone: 'cage', wall: 'partition', skin: 'abandoned' },
+      { decor: 'ammo_sign_torn', zone: 'cage', wall: 'partition', skin: 'ransacked' },
+    ],
+    decor: {
+      chance: 0.35,
+      kinds: {
+        gun_rack: 0.12, gun_rack_empty: 0.1, window_high: 0.06, window_high_boarded: 0.03, propaganda_poster: 0.04,
+        propaganda_poster_torn: 0.01, vent: 0.1, stain: 0.08, crack: 0.05, ammo_sign: 0.03, ammo_sign_torn: 0.01,
+      },
+      zones: {
+        cage: { chance: 0.25, kinds: { window_high: 0, window_high_boarded: 0, propaganda_poster: 0, propaganda_poster_torn: 0, gun_rack: 2, stain: 2, ammo_sign: 0, ammo_sign_torn: 0 } },
+      },
+    },
+    skinDecor: {
+      sealed: { gun_rack_empty: 0.2, stain: 0.5, crack: 0.5, ammo_sign_torn: 0 },
+      abandoned: {},
+      ransacked: { gun_rack: 0.15, gun_rack_empty: 3, stain: 4, crack: 3, window_high_boarded: 4, propaganda_poster: 0.3, propaganda_poster_torn: 6, ammo_sign: 0.2, ammo_sign_torn: 4 },
+    },
+    weathered: { sealed: 0.12, abandoned: 0.25, ransacked: 0.4 },
+    weatheredFloor: { sealed: 0.06, abandoned: 0.12, ransacked: 0.25 },
+    // The outer door's reinforced jamb (ARMORY / AUTHORIZED PERSONNEL ONLY; decor only, not key-gated).
+    doorTrim: { front: 'armory_door_front', partition: 'cage_door' },
+    // The arms room's stores: ammo crate stacks, steel crates (shotguns) and boxes; no barrels, cartons or toolboxes.
+    containers: { [ContainerSite.INTERIOR_WALL]: 1 },
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.AMMO_CRATE_STACK]: 1.2, [ContainerType.METAL_CRATE]: 1.2, [ContainerType.METAL_BOX]: 1,
+        [ContainerType.WOODEN_BARREL]: 0, [ContainerType.METAL_BARREL]: 0, [ContainerType.CARDBOARD_BOX_PILE]: 0, [ContainerType.TOOLBOX]: 0,
+      },
+    },
+    floorplans: [
+      // The cage across the back, its door at the partition's east end.
+      {
+        name: 'armory', width: 11, height: 9, exitX: 4,
+        piers: [],
+        partitions: [{ row: 4, from: 'west', to: 7 }],
+        zones: { issue: { x: 1, y: 1, w: 9, h: 3 }, cage: { x: 1, y: 4, w: 9, h: 4 } },
+      },
+      // A wider issue strip, the cage door at the partition's west end.
+      {
+        name: 'armory-wide', width: 13, height: 9, exitX: 7,
+        piers: [],
+        partitions: [{ row: 4, from: 'east', to: 3 }],
+        zones: { issue: { x: 1, y: 1, w: 11, h: 3 }, cage: { x: 1, y: 4, w: 11, h: 4 } },
+      },
+      // A bare vault: one box, racks round the walls.
+      { name: 'armory-vault', width: 9, height: 8, exitX: 4, piers: [], partitions: [],
+        zones: { cage: { x: 1, y: 1, w: 7, h: 6 } },
+        lore: [
+          { decor: 'sign_out_board', zone: 'cage' },
+          { decor: 'ammo_sign', zone: 'cage', skin: 'sealed' },
+          { decor: 'ammo_sign', zone: 'cage', skin: 'abandoned' },
+          { decor: 'ammo_sign_torn', zone: 'cage', skin: 'ransacked' },
+        ] },
+    ],
+  },
+
+  // Pump house / substation interiors (Industrial / Junkyard): a house kind no chunk rolls — the
+  // `buildings-pumphouses` sheet's door leads into one (`interiorKind: 'pump-house'`). The same keys as
+  // `houseInteriors`; a FLAT-single box, one `pump` zone (pump machinery, the generator, gauge panels), the
+  // `substation` plan adds a `transformer` bay behind a cage partition. The ladder down to a maintenance
+  // tunnel is skipped (MULTI-LEVEL); the generator repair is art only (broken / running props, no mechanic).
+  pumpHouseInteriors: {
+    seedSalt: 0x9A51,
+    rooms: [],
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.55, ransacked: 0.45 },
+    walls: {
+      pump: { concrete: 0.45, cinderblock: 0.35, steel: 0.2 },
+      transformer: { concrete: 0.6, cinderblock: 0.4 },
+    },
+    floorSet: 'pump-house',
+    furnitureSet: 'pump-house',
+    // The DANGER HIGH VOLTAGE sign wired to the transformer bay's cage (substation only), a breaker panel
+    // on the pump room's run (its door hanging open when ransacked).
+    lore: [
+      { decor: 'high_voltage_sign', zone: 'transformer', wall: 'partition' },
+      { decor: 'breaker_panel', zone: 'pump', skin: 'abandoned' },
+      { decor: 'breaker_panel_open', zone: 'pump', skin: 'ransacked' },
+    ],
+    decor: {
+      chance: 0.6,
+      kinds: {
+        pipe_run: 0.5, valve_wheel: 0.15, pressure_gauges: 0.1, transformer_cage: 0.04, high_voltage_sign: 0.03,
+        pipe: 0.06, vent: 0.08, window_high: 0.06, window_high_boarded: 0.03, stain: 0.08, crack: 0.05,
+      },
+      // The bay's only run is its cage partition: nothing rolls on the bars but the pinned sign.
+      zones: { transformer: { chance: 0 } },
+      // The pipe runs on along the wall, elbowing down into the floor at its ends; a middle may carry a valve.
+      runs: [{ kinds: ['pipe_run'], extend: 0.85, west: 'pipe_run_west', east: 'pipe_run_east', single: 'pipe_run_single',
+        inner: { chance: 0.5, kinds: { pipe_run_valve: 1, pipe_run_leaking: 0.15 } } }],
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: { stain: 3, crack: 3, window_high: 0.5, window_high_boarded: 4, pipe_run_leaking: 6 },
+    },
+    weathered: { abandoned: 0.3, ransacked: 0.45 },
+    weatheredFloor: { abandoned: 0.15, ransacked: 0.25 },
+    doorTrim: { front: 'door_trim', partition: 'cage_door' },
+    // A utility hut's spares: toolboxes, steel boxes, an oil drum; no wooden barrels.
+    containers: { [ContainerSite.INTERIOR_WALL]: 0.5 },
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.TOOLBOX]: 1.2, [ContainerType.METAL_BOX]: 1, [ContainerType.METAL_BARREL]: 0.4,
+        [ContainerType.WOODEN_BARREL]: 0, [ContainerType.CARDBOARD_BOX_PILE]: 0.2,
+      },
+    },
+    floorplans: [
+      { name: 'pump', width: 8, height: 7, exitX: 3, piers: [], partitions: [],
+        zones: { pump: { x: 1, y: 1, w: 6, h: 5 } } },
+      { name: 'pump-wide', width: 9, height: 7, exitX: 4, piers: [], partitions: [],
+        zones: { pump: { x: 1, y: 1, w: 7, h: 5 } } },
+      // The substation: a transformer bay across the back behind cage bars, its gate at the partition's west end.
+      { name: 'substation', width: 9, height: 8, exitX: 5, piers: [],
+        partitions: [{ row: 4, from: 'east', to: 3, material: 'cage' }],
+        zones: { pump: { x: 1, y: 1, w: 7, h: 3 }, transformer: { x: 1, y: 4, w: 7, h: 3 } } },
+    ],
+  },
+
+  // Quonset hut interiors (Military base): a house kind no chunk rolls — the `buildings-quonsets` sheet's
+  // south end-wall door leads into one (`interiorKind: 'quonset'`). The same keys as `houseInteriors`, plus
+  // `northDepth` 1 (the tall arched end wall). A FLAT-single open half-cylinder, one `hut` zone, long
+  // north-south from the door: `supply` (crate stacks, stored tents), `triage` (a field-hospital cot row
+  // down each side of a clear aisle), `ransacked` (a picked-over supply depot).
+  quonsetInteriors: {
+    seedSalt: 0x0A75,
+    rooms: [],
+    northDepth: 1,
+    mirrorChance: 0.5,
+    skins: { supply: 0.45, triage: 0.35, ransacked: 0.2 },
+    // The arched shell: galvanized `quonset` or the olive-drab `quonset-olive`.
+    walls: { hut: { quonset: 0.6, 'quonset-olive': 0.4 } },
+    floorSet: 'quonset',
+    furnitureSet: 'quonset',
+    lore: [
+      { decor: 'wall_map', zone: 'hut', skin: 'supply' },
+      { decor: 'duty_roster', zone: 'hut', skin: 'triage' },
+      { decor: 'duty_roster_torn', zone: 'hut', skin: 'ransacked' },
+      { decor: 'louvre_vent', zone: 'hut', skin: 'supply' },
+      { decor: 'louvre_vent', zone: 'hut', skin: 'triage' },
+      { decor: 'louvre_vent', zone: 'hut', skin: 'ransacked' },
+    ],
+    decor: {
+      chance: 0.3,
+      kinds: {
+        window_high: 0.2, window_high_boarded: 0.04, window_high_broken: 0.03, propaganda_poster: 0.06,
+        propaganda_poster_torn: 0.01, vent: 0.12, stain: 0.12, crack: 0.04, louvre_vent: 0.14, arch_rib: 0.18,
+      },
+    },
+    skinDecor: {
+      supply: {},
+      triage: { propaganda_poster: 0.3, stain: 1.5 },
+      ransacked: {
+        stain: 3, crack: 2, window_high_boarded: 5, window_high_broken: 5, window_high: 0.5, propaganda_poster: 0.3,
+        propaganda_poster_torn: 6, arch_rib: 0.7,
+      },
+    },
+    weathered: { supply: 0.25, triage: 0.3, ransacked: 0.45 },
+    weatheredFloor: { supply: 0.12, triage: 0.15, ransacked: 0.25 },
+    // The end wall's door leaves swung open flat either side of the doorway (run + the face row under it).
+    doorTrim: { front: 'end_door' },
+    // Base stores: supply and ammo crate stacks, metal boxes, ration cartons; no barrels.
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.SUPPLY_CRATE_STACK]: 1.5, [ContainerType.AMMO_CRATE_STACK]: 0.6, [ContainerType.METAL_BOX]: 0.8,
+        [ContainerType.CARDBOARD_BOX_PILE]: 0.5, [ContainerType.WOODEN_BARREL]: 0, [ContainerType.METAL_BARREL]: 0,
+      },
+    },
+    // Rows 0-1 are the tall end wall, so the zone starts on row 2; the door on the middle column.
+    floorplans: [
+      { name: 'hut', width: 11, height: 12, exitX: 5, piers: [], partitions: [],
+        zones: { hut: { x: 1, y: 2, w: 9, h: 9 } } },
+      { name: 'hut-long', width: 11, height: 14, exitX: 5, piers: [], partitions: [],
+        zones: { hut: { x: 1, y: 2, w: 9, h: 11 } } },
+    ],
+  },
+
+  // Infirmary interiors (Military base): a house kind no chunk rolls — no military infirmary building is
+  // shipped, so the Town Center `buildings-clinics` sheet stands in (`interiorKind: 'infirmary'`) until the
+  // Medical clinic room ships its own kind. The same keys as `houseInteriors`; a FLAT-suite of the long
+  // `ward` (bed / cot rows, privacy curtains) by the door, the `exam` room through a pier gap, and on the long
+  // plan the `isolation` (quarantine) room under it through a partition doorway. Its medical floor / wall
+  // decor / furniture sets are THE shared medical sets (the clinic and the lab reuse them).
+  infirmaryInteriors: {
+    seedSalt: 0x1F12,
+    rooms: [],
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.45, ransacked: 0.35, quarantine: 0.2 },
+    walls: {
+      ward: { clinical: 0.7, 'military-block': 0.3 },
+      exam: { clinical: 1 },
+      isolation: { clinical: 0.7, concrete: 0.3 },
+    },
+    floorSet: 'infirmary',
+    furnitureSet: 'infirmary',
+    // The first-aid station in the ward (looted when ransacked), the eye chart in the exam room, and the
+    // lab-experiment breadcrumb: a QUARANTINE notice on the isolation room's partition (torn when
+    // ransacked), and on the ward's north run too when the base was sealed under quarantine.
+    lore: [
+      { decor: 'first_aid_station', zone: 'ward', skin: 'abandoned' },
+      { decor: 'first_aid_station', zone: 'ward', skin: 'quarantine' },
+      { decor: 'first_aid_station_looted', zone: 'ward', skin: 'ransacked' },
+      { decor: 'quarantine_notice', zone: 'ward', skin: 'quarantine' },
+      { decor: 'health_poster', zone: 'ward' },
+      { decor: 'eye_chart', zone: 'exam' },
+      { decor: 'quarantine_notice', zone: 'isolation', wall: 'partition', skin: 'abandoned' },
+      { decor: 'quarantine_notice', zone: 'isolation', wall: 'partition', skin: 'quarantine' },
+      { decor: 'quarantine_notice_torn', zone: 'isolation', wall: 'partition', skin: 'ransacked' },
+    ],
+    decor: {
+      chance: 0.45,
+      kinds: {
+        curtain_rail: 0.8, curtain_rail_open: 0.1, curtain_rail_torn: 0.02, first_aid_station: 0.03,
+        first_aid_station_looted: 0.01, anatomy_poster: 0.03, eye_chart: 0.01, quarantine_notice: 0.01,
+        quarantine_notice_torn: 0.005, biohazard_sign: 0.01, window_high: 0.2, window_high_boarded: 0.05,
+        window_high_broken: 0.03, health_poster: 0.05, vent: 0.08, stain: 0.12, crack: 0.05,
+      },
+      // The privacy curtain runs on along its rail between the cots, its ends at the stops.
+      runs: [{ kinds: ['curtain_rail'], extend: 0.8, west: 'curtain_rail_west', east: 'curtain_rail_east', single: 'curtain_rail_single' }],
+      zones: {
+        exam: { kinds: { curtain_rail: 0.4, curtain_rail_open: 1.5, anatomy_poster: 5, eye_chart: 0, window_high: 0.5 } },
+        isolation: {
+          kinds: {
+            curtain_rail: 0, curtain_rail_open: 0, curtain_rail_torn: 0, anatomy_poster: 0, eye_chart: 0, first_aid_station: 0.5,
+            biohazard_sign: 12, quarantine_notice: 6, quarantine_notice_torn: 6, window_high: 0.3, health_poster: 0, vent: 2, stain: 2,
+          },
+        },
+      },
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: {
+        stain: 4, crack: 3, window_high_boarded: 6, window_high_broken: 6, window_high: 0.5, curtain_rail: 0.4,
+        curtain_rail_open: 2, curtain_rail_torn: 14, first_aid_station: 0.2, first_aid_station_looted: 6,
+        quarantine_notice: 0.3, quarantine_notice_torn: 6,
+      },
+      quarantine: { stain: 2, window_high_boarded: 8, window_high: 0.3, biohazard_sign: 8, quarantine_notice: 5, curtain_rail_open: 0.5 },
+    },
+    weathered: { abandoned: 0.25, ransacked: 0.4, quarantine: 0.35 },
+    weatheredFloor: { abandoned: 0.12, ransacked: 0.25, quarantine: 0.2 },
+    doorTrim: true,
+    // Medical stores: metal boxes, supply crates, cartons of dressings; no barrels.
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.METAL_BOX]: 1.2, [ContainerType.SUPPLY_CRATE_STACK]: 0.8, [ContainerType.CARDBOARD_BOX_PILE]: 0.8,
+        [ContainerType.AMMO_CRATE_STACK]: 0.15, [ContainerType.WOODEN_BARREL]: 0, [ContainerType.METAL_BARREL]: 0, [ContainerType.TOOLBOX]: 0,
+      },
+    },
+    floorplans: [
+      {
+        name: 'infirmary', width: 17, height: 10, exitX: 5,
+        piers: [{ x: 11, gap: [3, 4] }],
+        partitions: [],
+        zones: { ward: { x: 1, y: 1, w: 10, h: 8 }, exam: { x: 12, y: 1, w: 4, h: 8 } },
+      },
+      {
+        name: 'infirmary-long', width: 19, height: 10, exitX: 6,
+        piers: [{ x: 13, gap: [3, 4] }],
+        partitions: [{ row: 5, from: 'east', to: 15 }],
+        zones: { ward: { x: 1, y: 1, w: 12, h: 8 }, exam: { x: 14, y: 1, w: 4, h: 4 }, isolation: { x: 14, y: 5, w: 4, h: 4 } },
+      },
     ],
   },
 
@@ -2905,6 +3368,7 @@ export const CONFIG = {
       kinds: {
         pegboard: 0.15, pegboard_empty: 0.05, window_dark: 0.08, window_boarded: 0.08, poster: 0.06, stain: 0.2,
         crack: 0.06, outlet: 0.06, pipe: 0.06, tire_rack: 0.25, tire_rack_empty: 0.05, fan_belts: 0.16, oil_sign: 0.12,
+        hoist_chain: 0.06,
       },
       zones: {
         parts: { chance: 0.25, kinds: { window_dark: 0, window_boarded: 0, pegboard: 2, tire_rack: 2, fan_belts: 2.5, oil_sign: 0.5 } },
@@ -2949,6 +3413,76 @@ export const CONFIG = {
           { decor: 'pegboard', zone: 'parts' }, { decor: 'shop_calendar', zone: 'bay' },
         ],
       },
+    ],
+  },
+
+  // Motor pool garage interiors (Military base): a house kind no chunk rolls — the `buildings-motorpools`
+  // sheet's door leads into one (`interiorKind: 'motor-pool'`). The same keys as `houseInteriors`, plus
+  // `northDepth` 1 (a 2-high shed). A FLAT-single box: the open vehicle `bays` (closed roll-up doors on
+  // their north run, a Humvee husk, painted bay lines) beside a `tools` strip (benches, tool chests, parts
+  // shelving). Reuses the auto shop's garage props and floors and the shared military / corrugated walls.
+  motorPoolInteriors: {
+    seedSalt: 0x3B01,
+    rooms: [],
+    northDepth: 1,
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.55, ransacked: 0.45 },
+    walls: {
+      bays: { corrugated: 0.6, 'military-block': 0.4 },
+      tools: { 'military-block': 0.6, corrugated: 0.4 },
+    },
+    floorSet: 'motor-pool',
+    furnitureSet: 'motor-pool',
+    // A pegboard over the tool strip; the 2-high roll-up doors, a chain hoist (its bare chain and hook when
+    // ransacked) and the duty roster (torn when ransacked) in the bays (its floorplan's `lore`).
+    lore: [{ decor: 'pegboard', zone: 'tools' }],
+    decor: {
+      chance: 0.3,
+      kinds: {
+        pegboard: 0.1, pegboard_empty: 0.04, tire_rack: 0.15, tire_rack_empty: 0.04, fan_belts: 0.12, oil_sign: 0.06,
+        window_high: 0.18, window_high_boarded: 0.04, window_high_broken: 0.03, propaganda_poster: 0.04,
+        vent: 0.08, pipe: 0.06, stain: 0.16, crack: 0.06, hoist_chain_tall: 0.15, hoist_chain_tall_hook: 0.06,
+      },
+      zones: {
+        tools: { chance: 0.35, kinds: { window_high: 0.3, pegboard: 3, pegboard_empty: 2, fan_belts: 2.5, tire_rack: 1.5, hoist_chain_tall: 0, hoist_chain_tall_hook: 0 } },
+      },
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: {
+        pegboard: 0.3, pegboard_empty: 5, tire_rack: 0.3, tire_rack_empty: 6, stain: 3, crack: 3,
+        window_high: 0.5, window_high_boarded: 5, window_high_broken: 5, propaganda_poster: 0.3,
+        hoist_chain_tall: 0.5, hoist_chain_tall_hook: 3,
+      },
+    },
+    weathered: { abandoned: 0.35, ransacked: 0.5 },
+    weatheredFloor: { abandoned: 0.2, ransacked: 0.3 },
+    doorTrim: true,
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.TOOLBOX]: 1.2, [ContainerType.METAL_BOX]: 0.8, [ContainerType.AMMO_CRATE_STACK]: 0.3,
+        [ContainerType.METAL_BARREL]: 0.6, [ContainerType.WOODEN_BARREL]: 0,
+      },
+    },
+    // Rows 0-1 are the tall north wall, so the zones start on row 2. The person door at the bays' west end,
+    // the closed roll-up bay doors along their north run, the tool strip down the east side.
+    floorplans: [
+      { name: 'motor-pool', width: 16, height: 12, exitX: 2, piers: [], partitions: [],
+        zones: { bays: { x: 1, y: 2, w: 11, h: 9 }, tools: { x: 12, y: 2, w: 3, h: 9 } },
+        lore: [
+          { decor: 'rollup_door_tall_west', x: 4 }, { decor: 'rollup_door_tall', x: 5 }, { decor: 'rollup_door_tall_east', x: 6 },
+          { decor: 'rollup_door_tall_west', x: 8 }, { decor: 'rollup_door_tall', x: 9 }, { decor: 'rollup_door_tall_east', x: 10 },
+          { decor: 'hoist_chain_tall', zone: 'bays', skin: 'abandoned' }, { decor: 'hoist_chain_tall_hook', zone: 'bays', skin: 'ransacked' },
+          { decor: 'duty_roster', zone: 'bays', skin: 'abandoned' }, { decor: 'duty_roster_torn', zone: 'bays', skin: 'ransacked' },
+        ] },
+      { name: 'motor-pool-wide', width: 19, height: 12, exitX: 2, piers: [], partitions: [],
+        zones: { bays: { x: 1, y: 2, w: 14, h: 9 }, tools: { x: 15, y: 2, w: 3, h: 9 } },
+        lore: [
+          { decor: 'rollup_door_tall_west', x: 5 }, { decor: 'rollup_door_tall', x: 6 }, { decor: 'rollup_door_tall_east', x: 7 },
+          { decor: 'rollup_door_tall_west', x: 10 }, { decor: 'rollup_door_tall', x: 11 }, { decor: 'rollup_door_tall_east', x: 12 },
+          { decor: 'hoist_chain_tall', zone: 'bays', skin: 'abandoned' }, { decor: 'hoist_chain_tall_hook', zone: 'bays', skin: 'ransacked' },
+          { decor: 'duty_roster', zone: 'bays', skin: 'abandoned' }, { decor: 'duty_roster_torn', zone: 'bays', skin: 'ransacked' },
+        ] },
     ],
   },
 
@@ -3118,7 +3652,7 @@ export const CONFIG = {
 
   // Gas station kiosk interiors (Downtown): a house kind (`rollHouseKind`, lib/houses.mjs) — `chance` of a
   // `rooms` chunk's building interiors are a kiosk instead of a storefront; the gas station's kiosk
-  // building (not shipped yet) names it with `interiorKind: 'kiosk'`. The same keys as `houseInteriors`;
+  // building (`buildings-gas`, a pump canopy's companion) names it with `interiorKind: 'kiosk'`. The same keys as `houseInteriors`;
   // one FLAT-single `shop` box (register counter, cooler, a gondola run, big glass to the pumps), now and
   // then a tiny stock `closet` through a pier gap. Reuses the storefront's walls, vinyl and retail props.
   kioskInteriors: {
@@ -3646,8 +4180,8 @@ export const CONFIG = {
   },
 
   // Police station interiors (Downtown): a house kind no chunk rolls — a sheet building whose
-  // `CONFIG.buildings.sheets` entry sets `interiorKind: 'police'` leads into one (no police station
-  // building is shipped yet). The same keys as `houseInteriors`, plus `northDepth` 1 (every wall 2-high).
+  // `CONFIG.buildings.sheets` entry sets `interiorKind: 'police'` leads into one (`buildings-police`).
+  // The same keys as `houseInteriors`, plus `northDepth` 1 (every wall 2-high).
   // A FLAT-suite: the `lobby` (front desk) by the door between two piers, the office `bullpen` west of
   // it through one pier's gap, the `armory` behind the bullpen's partition doorway (its reinforced door
   // is decor — no key gating yet), the holding `cells` east behind the other pier, drawn as cell bars
@@ -3715,6 +4249,261 @@ export const CONFIG = {
     ],
   },
 
+  // Command building interiors (Military base): a house kind no chunk rolls — a sheet building whose
+  // `CONFIG.buildings.sheets` entry sets `interiorKind: 'command'` leads in (no command / HQ building is
+  // shipped yet, so nothing does). The same keys as `houseInteriors`, plus `northDepth` 1 (every wall 2-high).
+  // A FLAT-suite: the `briefing` room (wall map, briefing table) by the door between two piers, the staff
+  // `office` west of it through one pier's gap, the `records` room behind the office's partition doorway
+  // (the research-paper lore cache; its locked door is decor — no key gating yet), the CO's office (`co`)
+  // east behind the other pier.
+  commandInteriors: {
+    seedSalt: 0xC0A1,
+    rooms: [],
+    northDepth: 1,
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.55, ransacked: 0.45 },
+    walls: {
+      briefing: { 'military-block': 1 },
+      office: { 'military-block': 0.7, 'cinderblock-painted': 0.3 },
+      records: { 'military-block': 0.5, concrete: 0.5 },
+      co: { 'military-block': 0.6, 'cinderblock-painted': 0.4 },
+    },
+    floorSet: 'command',
+    furnitureSet: 'command',
+    // Briefing and CO pins are per floorplan (`lore` x pins: the big map, the clock row); the records
+    // room's research board is two cells tall (`decor.continueDown`).
+    lore: [
+      { decor: 'corkboard', zone: 'records', skin: 'abandoned' },
+      { decor: 'corkboard_torn', zone: 'records', skin: 'ransacked' },
+      { decor: 'classified_board', zone: 'records', skin: 'abandoned' },
+      { decor: 'classified_board_torn', zone: 'records', skin: 'ransacked' },
+    ],
+    decor: {
+      chance: 0.3,
+      kinds: {
+        window_high: 0.26, window_high_boarded: 0.05, window_high_broken: 0.03, propaganda_poster: 0.1, propaganda_poster_torn: 0.02,
+        frequency_chart: 0.04, calendar: 0.04, vent: 0.06, stain: 0.1, crack: 0.05, outlet: 0.03, light_switch: 0.03,
+      },
+      zones: {
+        co: { kinds: { calendar: 2.5, vent: 0.5, frequency_chart: 0.5 } },
+        records: { chance: 0.2, kinds: { propaganda_poster: 0, propaganda_poster_torn: 0, calendar: 0, frequency_chart: 0, window_high: 0.4, vent: 2, stain: 2, crack: 2 } },
+      },
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: {
+        stain: 4, crack: 3, window_high_boarded: 6, window_high_broken: 6, window_high: 0.5, propaganda_poster: 0.3,
+        propaganda_poster_torn: 6, frequency_chart: 0.5,
+      },
+    },
+    weathered: { abandoned: 0.25, ransacked: 0.4 },
+    weatheredFloor: { abandoned: 0.12, ransacked: 0.25 },
+    // The locked records-room door on the office's partition doorway (decor only).
+    doorTrim: { front: 'door_trim', partition: 'records_door' },
+    // HQ stores: steel boxes, cartons of files, the odd ammo / supply crate; no barrels.
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.METAL_BOX]: 1.4, [ContainerType.CARDBOARD_BOX_PILE]: 0.8, [ContainerType.AMMO_CRATE_STACK]: 0.3,
+        [ContainerType.SUPPLY_CRATE_STACK]: 0.4, [ContainerType.WOODEN_BARREL]: 0, [ContainerType.METAL_BARREL]: 0, [ContainerType.TOOLBOX]: 0,
+      },
+    },
+    // Rows 0-1 are the tall north wall, so every zone starts on row 2. The door on the briefing room
+    // between the piers; the office through the west pier's gap, the records room north of it behind
+    // the partition (its doorway beside the pier); the CO's office east through the other pier's gap.
+    floorplans: [
+      { name: 'hq', width: 21, height: 12, exitX: 11,
+        piers: [{ x: 7, gap: [7, 8] }, { x: 15, gap: [7, 8] }],
+        partitions: [{ row: 5, from: 'west', to: 5 }],
+        zones: { records: { x: 1, y: 2, w: 6, h: 3 }, office: { x: 1, y: 5, w: 6, h: 6 }, briefing: { x: 8, y: 2, w: 7, h: 9 }, co: { x: 16, y: 2, w: 4, h: 9 } },
+        // The briefing map's two end pieces (no room for the middle beside the door), the roster and poster.
+        lore: [
+          { decor: 'briefing_map_west', x: 13, skin: 'abandoned' }, { decor: 'briefing_map_east', x: 14, skin: 'abandoned' },
+          { decor: 'briefing_map_torn_west', x: 13, skin: 'ransacked' }, { decor: 'briefing_map_torn_east', x: 14, skin: 'ransacked' },
+          { decor: 'duty_roster', x: 8, skin: 'abandoned' }, { decor: 'duty_roster_torn', x: 8, skin: 'ransacked' },
+          { decor: 'propaganda_poster', x: 9, skin: 'abandoned' }, { decor: 'propaganda_poster_torn', x: 9, skin: 'ransacked' },
+          { decor: 'clocks_row_west', x: 16 }, { decor: 'clocks_row', x: 17, skin: 'abandoned' }, { decor: 'clocks_row_stopped', x: 17, skin: 'ransacked' },
+          { decor: 'clocks_row_east', x: 18 }, { decor: 'precinct_map', x: 19 },
+        ] },
+      { name: 'hq-wide', width: 23, height: 13, exitX: 12,
+        piers: [{ x: 7, gap: [8, 9] }, { x: 17, gap: [8, 9] }],
+        partitions: [{ row: 6, from: 'west', to: 5 }],
+        zones: { records: { x: 1, y: 2, w: 6, h: 4 }, office: { x: 1, y: 6, w: 6, h: 6 }, briefing: { x: 8, y: 2, w: 9, h: 10 }, co: { x: 18, y: 2, w: 4, h: 10 } },
+        lore: [
+          { decor: 'briefing_map_west', x: 14, skin: 'abandoned' }, { decor: 'briefing_map', x: 15, skin: 'abandoned' }, { decor: 'briefing_map_east', x: 16, skin: 'abandoned' },
+          { decor: 'briefing_map_torn_west', x: 14, skin: 'ransacked' }, { decor: 'briefing_map_torn', x: 15, skin: 'ransacked' }, { decor: 'briefing_map_torn_east', x: 16, skin: 'ransacked' },
+          { decor: 'duty_roster', x: 8, skin: 'abandoned' }, { decor: 'duty_roster_torn', x: 8, skin: 'ransacked' },
+          { decor: 'propaganda_poster', x: 10, skin: 'abandoned' }, { decor: 'propaganda_poster_torn', x: 10, skin: 'ransacked' },
+          { decor: 'clocks_row_west', x: 18 }, { decor: 'clocks_row', x: 19, skin: 'abandoned' }, { decor: 'clocks_row_stopped', x: 19, skin: 'ransacked' },
+          { decor: 'clocks_row_east', x: 20 }, { decor: 'precinct_map', x: 21 },
+        ] },
+    ],
+  },
+
+  // Fire station interiors (Downtown): a house kind no chunk rolls — the `buildings-firestations` sheet's
+  // person door leads into one (`interiorKind: 'fire-station'`). The same keys as `houseInteriors`, plus
+  // `northDepth` 1 (every wall 2-high). A FLAT-suite: the big open truck `bay` by the door (closed roll-up
+  // apparatus doors on its north run, the engine parked in it), the `kitchen` east through the pier's
+  // gap, the `bunks` room north of it behind the partition doorway. The fireman pole is flavor only
+  // (a 2-level variant is MULTI-LEVEL).
+  fireStationInteriors: {
+    seedSalt: 0xF12E,
+    rooms: [],
+    northDepth: 1,
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.55, ransacked: 0.45 },
+    walls: {
+      bay: { 'cinderblock-painted': 0.6, cinderblock: 0.4 },
+      bunks: { 'cinderblock-painted': 0.6, 'drywall-painted': 0.4 },
+      kitchen: { 'cinderblock-painted': 0.55, drywall: 0.45 },
+    },
+    floorSet: 'fire-station',
+    furnitureSet: 'fire-station',
+    // A corkboard in the kitchen; the 2-high roll-up doors, the chalkboard duty roster (smudged when
+    // ransacked) and the turnout gear hooks (stripped when ransacked) in the bay (its floorplan's `lore`).
+    lore: [
+      { decor: 'corkboard', zone: 'kitchen', skin: 'abandoned' },
+      { decor: 'corkboard_torn', zone: 'kitchen', skin: 'ransacked' },
+    ],
+    decor: {
+      chance: 0.3,
+      kinds: {
+        window_high: 0.16, window_high_boarded: 0.04, window_high_broken: 0.03, window_blinds: 0.08, window_blinds_broken: 0.03,
+        calendar: 0.05, poster: 0.06, vent: 0.08, pipe: 0.06, stain: 0.12, crack: 0.05, outlet: 0.03, light_switch: 0.03,
+        turnout_hooks: 0.1, turnout_hooks_empty: 0.03, maltese_cross: 0.05, extinguisher: 0.06, chalkboard_roster: 0.02,
+      },
+      zones: {
+        bay: { chance: 0.3, kinds: { window_blinds: 0, window_blinds_broken: 0, outlet: 0.5, light_switch: 0.5, turnout_hooks: 2, turnout_hooks_empty: 2, maltese_cross: 1.5, extinguisher: 1.5, chalkboard_roster: 0 } },
+        bunks: { chance: 0.3, kinds: { window_high: 0.3, pipe: 0.3, window_blinds: 2.5, window_blinds_broken: 2.5, calendar: 1.5, turnout_hooks: 0, turnout_hooks_empty: 0, extinguisher: 0.5, maltese_cross: 1.5 } },
+        kitchen: { chance: 0.3, kinds: { window_high: 0.4, window_blinds: 2, window_blinds_broken: 2, calendar: 2, stain: 1.5, turnout_hooks: 0, turnout_hooks_empty: 0, extinguisher: 2, chalkboard_roster: 2 } },
+      },
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: {
+        stain: 3, crack: 3, window_high: 0.5, window_high_boarded: 5, window_high_broken: 5,
+        window_blinds: 0.5, window_blinds_broken: 4, poster: 0.5,
+        turnout_hooks: 0.3, turnout_hooks_empty: 5, chalkboard_roster: 0.2, extinguisher: 0.5,
+      },
+    },
+    weathered: { abandoned: 0.3, ransacked: 0.45 },
+    weatheredFloor: { abandoned: 0.15, ransacked: 0.25 },
+    doorTrim: true,
+    // Station stores: steel boxes and toolboxes off the apparatus floor, cartons of supplies; no ammo.
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.METAL_BOX]: 1.2, [ContainerType.TOOLBOX]: 0.7, [ContainerType.CARDBOARD_BOX_PILE]: 0.7,
+        [ContainerType.AMMO_CRATE_STACK]: 0, [ContainerType.WOODEN_BARREL]: 0, [ContainerType.METAL_BARREL]: 0.3,
+      },
+    },
+    // Rows 0-1 are the tall north wall, so every zone starts on row 2. The person door at the bay's west
+    // end, the closed roll-up apparatus doors along its north run; the kitchen through the pier's gap,
+    // the bunk room north of it behind the partition (its doorway beside the pier).
+    floorplans: [
+      { name: 'station', width: 21, height: 12, exitX: 2,
+        piers: [{ x: 12, gap: [8, 9] }],
+        partitions: [{ row: 5, from: 'east', to: 16 }],
+        zones: { bay: { x: 1, y: 2, w: 11, h: 9 }, bunks: { x: 13, y: 2, w: 7, h: 3 }, kitchen: { x: 13, y: 5, w: 7, h: 6 } },
+        lore: [
+          { decor: 'rollup_door_tall_west', x: 4 }, { decor: 'rollup_door_tall', x: 5 }, { decor: 'rollup_door_tall_east', x: 6 },
+          { decor: 'rollup_door_tall_west', x: 8 }, { decor: 'rollup_door_tall', x: 9 }, { decor: 'rollup_door_tall_east', x: 10 },
+          { decor: 'chalkboard_roster', zone: 'bay', skin: 'abandoned' }, { decor: 'chalkboard_roster_smudged', zone: 'bay', skin: 'ransacked' },
+          { decor: 'turnout_hooks', zone: 'bay', skin: 'abandoned' }, { decor: 'turnout_hooks_empty', zone: 'bay', skin: 'ransacked' },
+        ] },
+      { name: 'station-wide', width: 23, height: 13, exitX: 2,
+        piers: [{ x: 14, gap: [9, 10] }],
+        partitions: [{ row: 6, from: 'east', to: 18 }],
+        zones: { bay: { x: 1, y: 2, w: 13, h: 10 }, bunks: { x: 15, y: 2, w: 7, h: 4 }, kitchen: { x: 15, y: 6, w: 7, h: 6 } },
+        lore: [
+          { decor: 'rollup_door_tall_west', x: 5 }, { decor: 'rollup_door_tall', x: 6 }, { decor: 'rollup_door_tall_east', x: 7 },
+          { decor: 'rollup_door_tall_west', x: 10 }, { decor: 'rollup_door_tall', x: 11 }, { decor: 'rollup_door_tall_east', x: 12 },
+          { decor: 'chalkboard_roster', zone: 'bay', skin: 'abandoned' }, { decor: 'chalkboard_roster_smudged', zone: 'bay', skin: 'ransacked' },
+          { decor: 'turnout_hooks', zone: 'bay', skin: 'abandoned' }, { decor: 'turnout_hooks_empty', zone: 'bay', skin: 'ransacked' },
+        ] },
+    ],
+  },
+
+  // Warehouse interiors (Industrial / Junkyard): a house kind no chunk rolls — the `buildings-warehouses`
+  // sheet's person / office door leads into one (`interiorKind: 'warehouse'`). The same keys as
+  // `houseInteriors`, plus `northDepth` 1 (every wall 2-high: reads tall, capped at 2). A FLAT-suite: the
+  // big open `floor` by the door (closed roll-up dock doors on its north run, shelving-rack aisles laid by
+  // the furniture pass's `at: 'aisle'`), the `dock` staging strip east through the pier's gap, the small
+  // `office` box north of it behind the partition doorway. The catwalk ring is MULTI-LEVEL: skipped.
+  warehouseInteriors: {
+    seedSalt: 0xA4E1,
+    rooms: [],
+    northDepth: 1,
+    mirrorChance: 0.5,
+    skins: { abandoned: 0.55, ransacked: 0.45 },
+    walls: {
+      floor: { corrugated: 0.7, cinderblock: 0.3 },
+      dock: { corrugated: 0.6, cinderblock: 0.4 },
+      office: { 'cinderblock-painted': 0.5, 'stud-plywood': 0.3, 'drywall-commercial': 0.2 },
+    },
+    floorSet: 'warehouse',
+    furnitureSet: 'warehouse',
+    // A FORKLIFT TRAFFIC sign on the dock's partition; the stenciled dock number and the SAFETY FIRST placard
+    // (torn when ransacked) on the floor after the roll-up door pins (its floorplan's `lore`).
+    lore: [{ decor: 'forklift_sign', zone: 'dock', wall: 'partition' }],
+    // The clerestory strip runs along the floor's north wall (`runs`: a rolled pane carries on into the next
+    // cell), never on the office or the dock's partition.
+    decor: {
+      chance: 0.3,
+      kinds: {
+        window_clerestory: 0.22, window_clerestory_broken: 0.04, window_high: 0.06, window_high_boarded: 0.03, window_high_broken: 0.02,
+        vent: 0.08, pipe: 0.08, stain: 0.14, crack: 0.06, oil_sign: 0.03, calendar: 0.03, window_blinds: 0.04, forklift_sign: 0.02,
+      },
+      zones: {
+        floor: { chance: 0.45, kinds: { window_clerestory: 3, window_clerestory_broken: 3, window_high: 0.3, calendar: 0 } },
+        office: { chance: 0.4, kinds: { window_clerestory: 0, window_clerestory_broken: 0, window_high: 0.6, pipe: 0.3, window_blinds: 4, calendar: 4, oil_sign: 0, forklift_sign: 0 } },
+        dock: { kinds: { window_clerestory: 0, window_clerestory_broken: 0, window_high: 0, window_high_boarded: 0, window_high_broken: 0, forklift_sign: 3, calendar: 0 } },
+      },
+      runs: [{ kinds: ['window_clerestory', 'window_clerestory_broken'], extend: 0.8 }],
+    },
+    skinDecor: {
+      abandoned: {},
+      ransacked: {
+        stain: 3, crack: 3, window_clerestory: 0.4, window_clerestory_broken: 6, window_high: 0.5, window_high_boarded: 5,
+        window_high_broken: 5, window_blinds: 0.5,
+      },
+    },
+    weathered: { abandoned: 0.35, ransacked: 0.5 },
+    weatheredFloor: { abandoned: 0.2, ransacked: 0.3 },
+    doorTrim: true,
+    // Warehouse stock: cartons, crates and steel boxes along the walls; a few drums, no ammo.
+    containerTypes: {
+      [ContainerSite.INTERIOR_WALL]: {
+        [ContainerType.CARDBOARD_BOX_PILE]: 1.2, [ContainerType.WOODEN_CRATE]: 0.8, [ContainerType.METAL_CRATE]: 0.5,
+        [ContainerType.METAL_BOX]: 0.6, [ContainerType.SUPPLY_CRATE_STACK]: 0.3, [ContainerType.METAL_BARREL]: 0.3,
+        [ContainerType.AMMO_CRATE_STACK]: 0, [ContainerType.WOODEN_BARREL]: 0,
+      },
+    },
+    // Rows 0-1 are the tall north wall, so every zone starts on row 2. The person door at the floor's west
+    // end, closed roll-up dock doors along its north run; the dock strip through the pier's gap, the office
+    // north of it behind the partition (its doorway beside the pier).
+    floorplans: [
+      { name: 'warehouse', width: 22, height: 15, exitX: 2,
+        piers: [{ x: 16, gap: [10, 11] }],
+        partitions: [{ row: 6, from: 'east', to: 18 }],
+        zones: { floor: { x: 1, y: 2, w: 15, h: 12 }, office: { x: 17, y: 2, w: 4, h: 4 }, dock: { x: 17, y: 6, w: 4, h: 8 } },
+        lore: [
+          { decor: 'rollup_door_tall_west', x: 5 }, { decor: 'rollup_door_tall', x: 6 }, { decor: 'rollup_door_tall_east', x: 7 },
+          { decor: 'rollup_door_tall_west', x: 10 }, { decor: 'rollup_door_tall', x: 11 }, { decor: 'rollup_door_tall_east', x: 12 },
+          { decor: 'dock_number', x: 4 },
+          { decor: 'safety_first', zone: 'floor', skin: 'abandoned' }, { decor: 'safety_first_torn', zone: 'floor', skin: 'ransacked' },
+        ] },
+      { name: 'warehouse-wide', width: 24, height: 16, exitX: 2,
+        piers: [{ x: 17, gap: [11, 12] }],
+        partitions: [{ row: 7, from: 'east', to: 19 }],
+        zones: { floor: { x: 1, y: 2, w: 16, h: 13 }, office: { x: 18, y: 2, w: 5, h: 5 }, dock: { x: 18, y: 7, w: 5, h: 8 } },
+        lore: [
+          { decor: 'rollup_door_tall_west', x: 5 }, { decor: 'rollup_door_tall', x: 6 }, { decor: 'rollup_door_tall_east', x: 7 },
+          { decor: 'rollup_door_tall_west', x: 11 }, { decor: 'rollup_door_tall', x: 12 }, { decor: 'rollup_door_tall_east', x: 13 },
+          { decor: 'dock_number', x: 4 },
+          { decor: 'safety_first', zone: 'floor', skin: 'abandoned' }, { decor: 'safety_first_torn', zone: 'floor', skin: 'ransacked' },
+        ] },
+    ],
+  },
+
   // Indoor FURNITURE SETS (`placeZoneFurniture`, lib/furniture.mjs): named, so every interior whose
   // layout names zones can share one — `house` is THE shared house furniture set (two-story house,
   // farmhouse, motel, trailer reuse it), drawn from tools/object-tile-generator's `house-furniture`
@@ -3729,6 +4518,101 @@ export const CONFIG = {
   //   sheet     the object's sheet when not the set's `sheet` (the trailer's reused house sink and stove)
   // Furniture is props, not containers: loot stays with the wall containers (`placeRoomContainers`).
   furnitureSets: {
+    // The command building (`CONFIG.commandInteriors`), from the `command-props` sheet: the briefing
+    // room's projection screen and head table on the north wall either side of the door, rows of steel
+    // chairs facing them down both sides of the centre aisle, the slide projector on its cart in the
+    // aisle at the back; CRT and typewriter desks, a CRT stand and filing cabinets in the staff office;
+    // security filing-cabinet banks and a safe in the records room; the CO's desk, chair, flag and safe.
+    command: {
+      seedSalt: 0xC0A3,
+      sheet: 'command-props',
+      zones: {
+        briefing: [
+          {
+            id: 'screen', object: 'projection-screen', at: 'wall', doorColumn: 'off', chance: 0.9,
+            skins: { abandoned: { 'projection-screen': 0.85, 'projection-screen-torn': 0.15 }, ransacked: { 'projection-screen-torn': 0.75, 'projection-screen': 0.25 } },
+          },
+          {
+            object: 'briefing-table-horizontal', at: ['wall', 'south'], doorColumn: 'off', chance: 0.85,
+            skins: { ransacked: { 'briefing-table-overturned-horizontal': 0.7, 'briefing-table-horizontal': 0.3 } },
+          },
+          {
+            object: 'projector-cart', at: 'aisle', doorColumn: 'on', southFirst: true, chance: 0.75,
+            skins: { ransacked: { 'projector-cart-smashed': 0.7, 'projector-cart': 0.3 } },
+          },
+          ...[1, 1, 0.8, 0.8, 0.5, 0.5].map((chance) => ({
+            object: 'chair-row-north-horizontal', at: 'aisle', doorColumn: 'off', southFirst: true, chance,
+            skins: { ransacked: { 'chair-row-scattered-horizontal': 0.65, 'chair-row-north-horizontal': 0.35 } },
+          })),
+          ...[0.7, 0.5].map((chance) => ({
+            object: 'chair-pair-north-horizontal', at: 'aisle', doorColumn: 'off', southFirst: true, chance,
+            skins: { ransacked: { 'chair-pair-scattered-horizontal': 0.65, 'chair-pair-north-horizontal': 0.35 } },
+          })),
+        ],
+        office: [
+          {
+            id: 'desk', object: 'bullpen-desk-terminal-horizontal', sheet: 'police-props', at: 'wall',
+            skins: { ransacked: { 'bullpen-desk-terminal-ransacked-horizontal': 0.75, 'bullpen-desk-terminal-horizontal': 0.25 } },
+          },
+          {
+            object: 'office-chair-facing-north', sheet: 'police-props', at: { foot: 'desk' },
+            skins: { ransacked: { 'office-chair-toppled': 0.5, 'office-chair-facing-north': 0.5 } },
+          },
+          {
+            id: 'typewriter', object: 'typewriter-desk-horizontal', at: 'wall', chance: 0.75,
+            skins: { ransacked: { 'typewriter-desk-ransacked-horizontal': 0.75, 'typewriter-desk-horizontal': 0.25 } },
+          },
+          {
+            object: 'folding-chair-steel', sheet: 'station-furniture', at: { foot: 'typewriter' }, chance: 0.8,
+            skins: { ransacked: { 'folding-chair-steel-toppled': 0.6, 'folding-chair-steel': 0.4 } },
+          },
+          {
+            object: 'filing-cabinet-metal', sheet: 'station-furniture', at: [{ beside: 'desk' }, 'wall', 'side'],
+            skins: { ransacked: { 'filing-cabinet-metal-ransacked': 0.7, 'filing-cabinet-metal': 0.3 } },
+          },
+          {
+            object: 'crt-terminal-stand', sheet: 'comms-props', at: 'side', chance: 0.45,
+            skins: { ransacked: { 'crt-terminal-stand-smashed': 0.7, 'crt-terminal-stand': 0.3 } },
+          },
+        ],
+        records: [
+          ...[1, 1, 0.85].map((chance) => ({
+            object: 'filing-cabinet-bank-horizontal', at: 'wall', chance,
+            skins: { ransacked: { 'filing-cabinet-bank-ransacked-horizontal': 0.75, 'filing-cabinet-bank-horizontal': 0.25 } },
+          })),
+          {
+            object: 'office-safe', at: ['side', 'wall'], chance: 0.75,
+            skins: { abandoned: { 'office-safe': 0.9, 'office-safe-cracked': 0.1 }, ransacked: { 'office-safe-cracked': 0.75, 'office-safe': 0.25 } },
+          },
+          {
+            object: 'filing-cabinet-metal', sheet: 'station-furniture', at: ['side', 'wall'], chance: 0.5,
+            skins: { ransacked: { 'filing-cabinet-metal-ransacked': 0.75, 'filing-cabinet-metal': 0.25 } },
+          },
+        ],
+        co: [
+          {
+            id: 'desk', object: 'co-desk-horizontal', sheet: 'station-furniture', at: 'wall',
+            skins: { ransacked: { 'co-desk-ransacked-horizontal': 0.75, 'co-desk-horizontal': 0.25 } },
+          },
+          {
+            object: 'office-chair-facing-north', sheet: 'police-props', at: { foot: 'desk' }, chance: 0.9,
+            skins: { ransacked: { 'office-chair-toppled': 0.6, 'office-chair-facing-north': 0.4 } },
+          },
+          {
+            object: 'flag-stand', sheet: 'station-furniture', at: [{ beside: 'desk' }, 'wall', 'side'],
+            skins: { abandoned: { 'flag-stand': 0.85, 'flag-stand-toppled': 0.15 }, ransacked: { 'flag-stand-toppled': 0.7, 'flag-stand': 0.3 } },
+          },
+          {
+            object: 'office-safe', at: ['side', 'wall'], chance: 0.7,
+            skins: { abandoned: { 'office-safe': 0.9, 'office-safe-cracked': 0.1 }, ransacked: { 'office-safe-cracked': 0.75, 'office-safe': 0.25 } },
+          },
+          {
+            object: 'filing-cabinet-metal', sheet: 'station-furniture', at: ['side', 'wall'], chance: 0.5,
+            skins: { ransacked: { 'filing-cabinet-metal-ransacked': 0.7, 'filing-cabinet-metal': 0.3 } },
+          },
+        ],
+      },
+    },
     // The police station (`CONFIG.policeInteriors`), from the `police-props` sheet: the motel's front desk
     // in the lobby, CRT terminal desks with office chairs pulled up and steel filing cabinets in the
     // bullpen, weapon racks on the wall beside the gun lockers and an ammo rack in the armory, slab
@@ -4618,62 +5502,325 @@ export const CONFIG = {
         ],
       },
     },
-    // The mess hall (`CONFIG.messHallInteriors`): the hall's tables and steel chairs; the kitchen's
-    // grill, fryer, prep table and fridge; the walk-in pantry's shelving.
+    // The mess hall (`CONFIG.messHallInteriors`), from the `mess-props` sheet: the serving line under the
+    // serving window by the kitchen pier (`at: { lore }`), the tray stack and coffee urn beside it, long mess
+    // tables with benches in rows off the door's column, a stray steel chair; the kitchen's range and steam
+    // kettles on the wall, the diner's grill / prep table and the house fridge; the walk-in pantry's canned-goods
+    // shelving (loot stays the wall containers). Ransacked swaps in the looted / overturned / wrecked twins.
     'mess-hall': {
       seedSalt: 0x3E56,
-      sheet: 'diner-props',
+      sheet: 'mess-props',
       zones: {
         mess: [
-          ...[0.95, 0.85, 0.6].map((chance) => ({
-            object: 'table-chairs', sheet: 'cabin-furniture', at: 'open', chance,
-            skins: { ransacked: { 'table-chairs-overturned': 0.7, 'table-chairs': 0.3 } },
+          {
+            id: 'line', object: { 'serving-line-vertical': 0.5, 'serving-line-horizontal': 0.5 },
+            at: [{ lore: ['serving_window', 'serving_window_shuttered'] }, 'side', 'wall'],
+            skins: {
+              abandoned: { 'serving-line-vertical': 0.4, 'serving-line-horizontal': 0.4, 'serving-line-looted-vertical': 0.1, 'serving-line-looted-horizontal': 0.1 },
+              ransacked: { 'serving-line-looted-vertical': 0.4, 'serving-line-looted-horizontal': 0.4, 'serving-line-vertical': 0.1, 'serving-line-horizontal': 0.1 },
+            },
+          },
+          {
+            id: 'trays', object: 'tray-stack', at: [{ beside: 'line' }, { front: 'line', gap: 0 }, 'wall'], chance: 0.85,
+            skins: { ransacked: { 'tray-stack-scattered': 0.7, 'tray-stack': 0.3 } },
+          },
+          {
+            object: 'coffee-urn', at: [{ beside: 'trays' }, { beside: 'line' }, 'wall', 'side'], chance: 0.6,
+            skins: { ransacked: { 'coffee-urn-toppled': 0.7, 'coffee-urn': 0.3 } },
+          },
+          ...[1, 0.95, 0.85, 0.6].map((chance) => ({
+            object: 'mess-table-horizontal', at: 'aisle', doorColumn: 'off', chance,
+            skins: {
+              abandoned: { 'mess-table-horizontal': 0.8, 'mess-table-ransacked-horizontal': 0.2 },
+              ransacked: { 'mess-table-ransacked-horizontal': 0.45, 'mess-table-overturned-horizontal': 0.4, 'mess-table-horizontal': 0.15 },
+            },
           })),
-          { object: 'folding-chair-steel', sheet: 'station-furniture', at: 'open', chance: { abandoned: 0.3, ransacked: 0.6 }, skins: { ransacked: { 'folding-chair-steel-toppled': 0.7, 'folding-chair-steel': 0.3 } } },
+          { object: 'tray-stack-scattered', at: 'open', chance: { ransacked: 0.5, default: 0 } },
+          { object: 'folding-chair-steel', sheet: 'station-furniture', at: 'open', chance: { abandoned: 0.25, ransacked: 0.5 }, skins: { ransacked: { 'folding-chair-steel-toppled': 0.7, 'folding-chair-steel': 0.3 } } },
         ],
         kitchen: [
           {
-            id: 'grill', object: { 'flat-top-grill-horizontal': 0.6, 'flat-top-grill-wrecked-horizontal': 0.4 }, at: 'wall',
+            id: 'range', object: 'range-horizontal', at: 'wall',
+            skins: { abandoned: { 'range-horizontal': 0.8, 'range-wrecked-horizontal': 0.2 }, ransacked: { 'range-wrecked-horizontal': 0.75, 'range-horizontal': 0.25 } },
+          },
+          {
+            id: 'kettle', object: 'steam-kettle', at: [{ beside: 'range' }, 'wall', 'side'],
+            skins: { abandoned: { 'steam-kettle': 0.8, 'steam-kettle-wrecked': 0.2 }, ransacked: { 'steam-kettle-wrecked': 0.75, 'steam-kettle': 0.25 } },
+          },
+          {
+            object: 'steam-kettle', at: [{ beside: 'kettle' }, { beside: 'range' }], chance: 0.5,
+            skins: { abandoned: { 'steam-kettle': 0.8, 'steam-kettle-wrecked': 0.2 }, ransacked: { 'steam-kettle-wrecked': 0.75, 'steam-kettle': 0.25 } },
+          },
+          {
+            object: { 'flat-top-grill-horizontal': 0.6, 'flat-top-grill-wrecked-horizontal': 0.4 }, sheet: 'diner-props', at: ['wall', 'aisle'], chance: 0.4,
             skins: { ransacked: { 'flat-top-grill-wrecked-horizontal': 0.75, 'flat-top-grill-horizontal': 0.25 } },
           },
           {
-            object: { fryer: 0.6, 'fryer-wrecked': 0.4 }, at: [{ beside: 'grill' }, 'wall', 'side'],
-            skins: { ransacked: { 'fryer-wrecked': 0.75, fryer: 0.25 } },
+            object: { 'prep-table-horizontal': 0.6, 'prep-table-ransacked-horizontal': 0.4 }, sheet: 'diner-props', at: ['aisle', 'wall'], chance: 0.7,
+            skins: { ransacked: { 'prep-table-ransacked-horizontal': 0.75, 'prep-table-horizontal': 0.25 } },
           },
           {
-            object: { 'prep-table-horizontal': 0.6, 'prep-table-ransacked-horizontal': 0.4 }, at: ['wall', 'aisle'], chance: 0.7,
-            skins: { ransacked: { 'prep-table-ransacked-horizontal': 0.75, 'prep-table-horizontal': 0.25 } },
+            object: { fridge: 0.5, 'fridge-open-broken': 0.5 }, sheet: 'house-furniture', at: ['side', 'wall'], chance: 0.4,
+            skins: { ransacked: { 'fridge-open-broken': 0.6, 'fridge-overturned': 0.4 } },
           },
         ],
         pantry: [
           {
-            object: 'shelving-rack-stocked-vertical', sheet: 'garage-props', at: 'side',
-            skins: { ransacked: 'shelving-rack-sparse-vertical' },
+            object: 'pantry-shelf', at: 'wall', chance: 0.85,
+            skins: { abandoned: { 'pantry-shelf': 0.8, 'pantry-shelf-looted': 0.2 }, ransacked: { 'pantry-shelf-looted': 0.75, 'pantry-shelf': 0.25 } },
+          },
+          ...[1, 0.6].map((chance) => ({
+            object: 'pantry-shelf-vertical', at: 'side', chance,
+            skins: { abandoned: { 'pantry-shelf-vertical': 0.8, 'pantry-shelf-looted-vertical': 0.2 }, ransacked: { 'pantry-shelf-looted-vertical': 0.75, 'pantry-shelf-vertical': 0.25 } },
+          })),
+        ],
+      },
+    },
+    // The armory (`CONFIG.armoryInteriors`), from the `armory-props` sheet: the issue strip's armorer's bench, a
+    // sign-out desk (the ranger station's logbook desk) and a gun locker by the door; the cage's rifle and
+    // launcher racks along the partition, a grenade locker and a gun safe on the side walls, an ammo can pallet
+    // or the military crate stacks (`quonset-props`) on the south wall — sealed racks full (the payoff),
+    // abandoned mixed, ransacked mostly stripped. Few enough pieces to leave the walls for the containers.
+    armory: {
+      seedSalt: 0xA2F1,
+      sheet: 'armory-props',
+      clearDoorways: true,
+      zones: {
+        issue: [
+          {
+            object: 'armorer-bench-horizontal', at: 'wall', doorColumn: 'off', chance: 0.85,
+            skins: { abandoned: { 'armorer-bench-horizontal': 0.7, 'armorer-bench-ransacked-horizontal': 0.3 }, ransacked: { 'armorer-bench-ransacked-horizontal': 0.8, 'armorer-bench-horizontal': 0.2 } },
+          },
+          {
+            object: 'ranger-desk-logbook-horizontal', sheet: 'station-furniture', at: 'wall', doorColumn: 'off', chance: 0.2,
+            skins: { ransacked: { 'ranger-desk-logbook-ransacked-horizontal': 0.8, 'ranger-desk-logbook-horizontal': 0.2 } },
+          },
+          {
+            object: 'gun-locker', sheet: 'station-furniture', at: 'side', chance: 0.4,
+            skins: { sealed: 'gun-locker', abandoned: { 'gun-locker': 0.6, 'gun-locker-open': 0.4 }, ransacked: { 'gun-locker-open': 0.85, 'gun-locker': 0.15 } },
+          },
+        ],
+        cage: [
+          {
+            id: 'rack', object: 'rifle-rack-full-horizontal', at: 'wall',
+            skins: { abandoned: { 'rifle-rack-full-horizontal': 0.55, 'rifle-rack-empty-horizontal': 0.45 }, ransacked: { 'rifle-rack-empty-horizontal': 0.85, 'rifle-rack-full-horizontal': 0.15 } },
+          },
+          {
+            object: 'launcher-rack-horizontal', at: [{ beside: 'rack' }, 'wall'], chance: 0.7,
+            skins: { abandoned: { 'launcher-rack-horizontal': 0.5, 'launcher-rack-empty-horizontal': 0.5 }, ransacked: { 'launcher-rack-empty-horizontal': 0.9, 'launcher-rack-horizontal': 0.1 } },
+          },
+          {
+            object: 'rifle-rack-full-horizontal', at: [{ beside: 'rack' }, 'wall'], chance: 0.3,
+            skins: { abandoned: { 'rifle-rack-full-horizontal': 0.45, 'rifle-rack-empty-horizontal': 0.55 }, ransacked: { 'rifle-rack-empty-horizontal': 0.9, 'rifle-rack-full-horizontal': 0.1 } },
+          },
+          {
+            object: 'grenade-locker', at: 'side', chance: 0.7,
+            skins: { abandoned: { 'grenade-locker': 0.5, 'grenade-locker-looted': 0.5 }, ransacked: { 'grenade-locker-looted': 0.85, 'grenade-locker': 0.15 } },
+          },
+          {
+            object: 'gun-safe', sheet: 'retail-props', at: 'side', chance: 0.4,
+            skins: { sealed: 'gun-safe', abandoned: { 'gun-safe': 0.7, 'gun-safe-open': 0.3 }, ransacked: { 'gun-safe-open': 0.7, 'gun-safe': 0.3 } },
+          },
+          {
+            object: 'ammo-can-pallet-horizontal', at: 'south', chance: 0.55,
+            skins: { abandoned: { 'ammo-can-pallet-horizontal': 0.6, 'ammo-can-pallet-looted-horizontal': 0.4 }, ransacked: { 'ammo-can-pallet-looted-horizontal': 0.85, 'ammo-can-pallet-horizontal': 0.15 } },
+          },
+          {
+            object: 'supply-crate-stack-small', sheet: 'quonset-props', at: 'south', chance: 0.3,
+            skins: { sealed: { 'supply-crate-stack-small': 0.5, 'ammo-crate-single': 0.5 }, abandoned: { 'supply-crate-stack-small': 0.5, 'ammo-crate-single': 0.5 }, ransacked: { 'ammo-crate-single': 1 } },
           },
         ],
       },
     },
-    // The radio shack (`CONFIG.radioShackInteriors`): radio desks on the north wall, filing cabinets and a
-    // wall locker down the sides, the operator's chair knocked over when ransacked.
+    // The radio shack (`CONFIG.radioShackInteriors`), from the `comms-props` sheet: the comms desk (stacked
+    // radio sets, headset, the open transmission log; art only) and the police bullpen's CRT terminal desk
+    // on the north wall, the operator's steel chair at the desk's foot (knocked over mid-transmission),
+    // equipment racks down the sides (still lit when abandoned, gutted when ransacked), a CRT terminal
+    // stand and a filing cabinet.
     'radio-shack': {
       seedSalt: 0x2AD3,
-      sheet: 'station-furniture',
+      sheet: 'comms-props',
       zones: {
         comms: [
           {
-            id: 'desk', object: 'ranger-desk-radio-horizontal', at: 'wall',
-            skins: { ransacked: { 'ranger-desk-radio-smashed-horizontal': 0.7, 'ranger-desk-radio-horizontal': 0.3 } },
+            id: 'desk', object: 'comms-desk-horizontal', at: 'wall',
+            skins: { abandoned: { 'comms-desk-horizontal': 0.85, 'comms-desk-smashed-horizontal': 0.15 }, ransacked: { 'comms-desk-smashed-horizontal': 0.75, 'comms-desk-horizontal': 0.25 } },
           },
-          { object: 'folding-chair-steel', at: { foot: 'desk' }, chance: 0.9, skins: { abandoned: { 'folding-chair-steel': 0.6, 'folding-chair-steel-toppled': 0.4 }, ransacked: { 'folding-chair-steel-toppled': 0.8, 'folding-chair-steel': 0.2 } } },
+          { object: 'folding-chair-steel', sheet: 'station-furniture', at: { foot: 'desk' }, chance: 0.9, skins: { abandoned: { 'folding-chair-steel-toppled': 0.65, 'folding-chair-steel': 0.35 }, ransacked: { 'folding-chair-steel-toppled': 0.85, 'folding-chair-steel': 0.15 } } },
           {
-            object: 'ranger-desk-logbook-horizontal', at: [{ beside: 'desk' }, 'wall'], chance: 0.7,
-            skins: { ransacked: { 'ranger-desk-logbook-ransacked-horizontal': 0.75, 'ranger-desk-logbook-horizontal': 0.25 } },
+            object: 'bullpen-desk-terminal-horizontal', sheet: 'police-props', at: [{ beside: 'desk' }, 'wall'], chance: 0.6,
+            skins: { ransacked: { 'bullpen-desk-terminal-ransacked-horizontal': 0.75, 'bullpen-desk-terminal-horizontal': 0.25 } },
+          },
+          ...[1, 0.7].map((chance) => ({
+            object: 'equipment-rack', at: 'side', chance,
+            skins: { abandoned: { 'equipment-rack': 0.45, 'equipment-rack-lit': 0.4, 'equipment-rack-gutted': 0.15 }, ransacked: { 'equipment-rack-gutted': 0.7, 'equipment-rack': 0.3 } },
+          })),
+          {
+            object: 'crt-terminal-stand', at: ['side', 'wall'], chance: 0.6,
+            skins: { ransacked: { 'crt-terminal-stand-smashed': 0.75, 'crt-terminal-stand': 0.25 } },
           },
           {
-            object: 'filing-cabinet-metal', at: ['side', 'wall'],
+            object: 'filing-cabinet-metal', sheet: 'station-furniture', at: ['side', 'wall'], chance: 0.8,
             skins: { ransacked: { 'filing-cabinet-metal-ransacked': 0.7, 'filing-cabinet-metal': 0.3 } },
           },
-          { object: 'wall-locker', at: ['side', 'south'], chance: 0.5, skins: { ransacked: { 'wall-locker-open': 0.7, 'wall-locker': 0.3 } } },
+        ],
+      },
+    },
+    // The pump house / substation (`CONFIG.pumpHouseInteriors`), from the shared `utility-props`: the pump machinery
+    // block as the centrepiece, the diesel generator (abandoned: mostly broken, some still running; ransacked: broken —
+    // static props, no repair mechanic), a gauge panel and valve stations on the walls, spare-parts crates, garage
+    // spares. The substation's transformer bay (2 floor rows behind the cage): a pad-mount transformer and a
+    // switchgear cabinet on a side wall, valve stations against the cage, a crate at the back.
+    'pump-house': {
+      seedSalt: 0x9A52,
+      sheet: 'utility-props',
+      zones: {
+        pump: [
+          {
+            object: 'pump-machinery', at: ['open', 'wall', 'south'], doorColumn: 'off', chance: 0.95,
+            skins: { abandoned: { 'pump-machinery': 0.7, 'pump-machinery-wrecked': 0.3 }, ransacked: { 'pump-machinery-wrecked': 0.7, 'pump-machinery': 0.3 } },
+          },
+          {
+            object: 'generator-broken', at: ['south', 'wall', 'side'], doorColumn: 'off', chance: 0.85,
+            skins: { abandoned: { 'generator-broken': 0.6, 'generator-running': 0.4 } },
+          },
+          { object: 'gauge-panel', at: ['side', 'wall'], chance: 0.75, skins: { ransacked: { 'gauge-panel-smashed': 0.7, 'gauge-panel': 0.3 } } },
+          { object: 'valve-station', at: ['wall', 'side', 'south'], chance: 0.6, skins: { ransacked: { 'valve-station-broken': 0.6, 'valve-station': 0.4 } } },
+          { object: 'spare-parts-crate', at: ['side', 'south', 'wall'], chance: 0.7, skins: { ransacked: { 'spare-parts-crate-rifled': 0.75, 'spare-parts-crate': 0.25 } } },
+          {
+            object: 'tool-chest-rolling', sheet: 'garage-props', at: ['side', 'south'], chance: 0.3,
+            skins: { ransacked: { 'tool-chest-rolling-ransacked': 0.75, 'tool-chest-rolling': 0.25 } },
+          },
+          {
+            object: 'parts-shelving-vertical', sheet: 'garage-props', at: 'side', chance: 0.35,
+            skins: { ransacked: { 'parts-shelving-looted-vertical': 0.7, 'parts-shelving-vertical': 0.3 } },
+          },
+          { object: { 'jerry-cans-olive': 1, 'gas-can': 1 }, sheet: 'garage-props', at: ['south', 'side'], chance: 0.45 },
+          { object: 'valve-station', at: ['wall', 'side', 'south'], chance: 0.3, skins: { ransacked: { 'valve-station-broken': 0.6, 'valve-station': 0.4 } } },
+        ],
+        transformer: [
+          {
+            object: 'transformer-box-olive', sheet: 'industrial-props', at: 'side', chance: 0.7,
+            skins: { abandoned: { 'transformer-box-olive': 0.6, 'transformer-box-rusted': 0.4 }, ransacked: 'transformer-box-rusted' },
+          },
+          {
+            object: 'switchgear-cabinet', at: 'side', chance: 0.85,
+            skins: { abandoned: { 'switchgear-cabinet': 0.75, 'switchgear-cabinet-burnt': 0.25 }, ransacked: { 'switchgear-cabinet-burnt': 0.65, 'switchgear-cabinet': 0.35 } },
+          },
+          ...[0.7, 0.4].map((chance) => ({ object: 'valve-station', at: 'wall', chance, skins: { ransacked: { 'valve-station-broken': 0.6, 'valve-station': 0.4 } } })),
+          { object: 'spare-parts-crate', at: ['south', 'wall'], chance: 0.4, skins: { ransacked: 'spare-parts-crate-rifled' } },
+        ],
+      },
+    },
+    // The Quonset hut (`CONFIG.quonsetInteriors`): one open `hut` floor, the door's column kept clear as the aisle,
+    // a field table at its far end under the south wall. supply: an army tent stored indoors, crate stacks, pallets
+    // and jerry cans along the walls, an oil heater; triage: triage cots down both side walls, an IV stand at the
+    // head of some, the table laid with med supplies, medical chests; ransacked: the depot picked over — a
+    // collapsed tent, pried crates, bloodied / collapsed cots, the table overturned, the heater tipped.
+    quonset: {
+      seedSalt: 0x0A76,
+      sheet: 'quonset-props',
+      zones: {
+        hut: [
+          {
+            id: 'table', object: 'field-table-maps-horizontal', at: 'south', doorColumn: 'on', chance: { supply: 0.75, triage: 0.95, ransacked: 0.8 },
+            skins: { triage: 'field-table-medical-horizontal', ransacked: { 'field-table-overturned-horizontal': 0.7, 'field-table-medical-horizontal': 0.3 } },
+          },
+          { object: 'folding-chair-steel', sheet: 'station-furniture', at: { foot: 'table' }, chance: { supply: 0.6, triage: 0.5, ransacked: 0.6 }, skins: { ransacked: 'folding-chair-steel-toppled' } },
+          { object: 'army-tent-horizontal', sheet: 'military', at: 'open', doorColumn: 'off', chance: { supply: 0.7, triage: 0, ransacked: 0.5 }, skins: { ransacked: 'army-tent-collapsed-horizontal' } },
+          // cot rows down both side walls, filled north to south a pair of rows at a time; an IV stand takes a
+          // slot in the row, standing at the head of the next cot south of it
+          ...['cot', 'cot', 'iv', 'cot', 'cot', 'iv', 'cot', 'cot', 'iv', 'cot', 'cot'].map((kind, k) => (kind === 'cot' ? {
+            object: 'triage-cot-vertical', at: 'side', chance: { triage: 1 - k * 0.03, supply: k < 2 ? 0.25 : 0, ransacked: 0.45 - k * 0.02 },
+            skins: { ransacked: { 'triage-cot-collapsed-vertical': 0.45, 'triage-cot-bloodied-vertical': 0.4, 'triage-cot-vertical': 0.15 } },
+          } : { object: 'iv-stand', at: 'side', chance: { triage: 0.75, ransacked: 0.35 }, skins: { ransacked: { 'iv-stand-toppled': 0.75, 'iv-stand': 0.25 } } })),
+          {
+            object: 'supply-crate-stack-large', at: ['side', 'south'], doorColumn: 'off', chance: { supply: 0.85, triage: 0.2, ransacked: 0.7 },
+            skins: { ransacked: { 'supply-crate-stack-large-pried': 0.75, 'supply-crate-stack-large': 0.25 } },
+          },
+          ...[0.9, 0.6].map((chance) => ({
+            object: 'supply-crate-stack-wide', at: ['south', 'wall', 'side'], doorColumn: 'off', chance: { supply: chance, triage: chance * 0.3, ransacked: chance * 0.7 },
+            skins: { ransacked: { 'supply-crate-stack-wide-pried': 0.75, 'supply-crate-stack-wide': 0.25 } },
+          })),
+          { object: 'medical-crate', at: [{ beside: 'table' }, 'side', 'wall'], doorColumn: 'off', chance: { triage: 0.85, supply: 0.3, ransacked: 0.5 }, skins: { ransacked: 'medical-crate-pried' } },
+          { object: 'medical-crate', at: ['side', 'wall', 'south'], doorColumn: 'off', chance: { triage: 0.5, supply: 0.15, ransacked: 0.3 }, skins: { ransacked: 'medical-crate-pried' } },
+          { object: 'supply-crate-stack-small', at: ['side', 'wall', 'south'], doorColumn: 'off', chance: { supply: 0.7, triage: 0.2, ransacked: 0.4 } },
+          { object: 'ammo-crate-single', at: ['side', 'wall', 'south'], doorColumn: 'off', chance: { supply: 0.5, triage: 0.1, ransacked: 0.3 } },
+          { object: 'pallet-stack-variation-1', sheet: 'industrial-props', at: ['side', 'wall'], doorColumn: 'off', chance: { supply: 0.5, ransacked: 0.4 } },
+          { object: 'jerry-cans', at: ['side', 'south', 'wall'], doorColumn: 'off', chance: { supply: 0.65, triage: 0.2, ransacked: 0.5 }, skins: { ransacked: 'jerry-cans-tipped' } },
+          { object: 'oil-heater', at: 'open', doorColumn: 'off', chance: { supply: 0.7, triage: 0.85, ransacked: 0.6 }, skins: { ransacked: 'oil-heater-tipped' } },
+        ],
+      },
+    },
+    // The infirmary (`CONFIG.infirmaryInteriors`): the shared `medical-props` set. Ward — a hospital-bed row on
+    // the north wall (IV stands, a privacy screen and a triage cot chained `beside`), a head-south row on the
+    // south wall, a glass med cabinet, a stray gurney, biohazard bins; exam — exam table + instrument trolley,
+    // med cabinet, scale, bin, `station-furniture` filing cabinet / desk; isolation — a bed or gurney behind
+    // biohazard bins. Ransacked / quarantine swap in the stripped / bloodied / toppled twins. The med cabinet
+    // is a prop, not a container; loot stays the wall containers.
+    infirmary: {
+      seedSalt: 0x1F13,
+      sheet: 'medical-props',
+      zones: {
+        ward: [
+          ...['bed1', 'bed2', 'bed3', 'bed4'].flatMap((id, n) => [
+            {
+              id, object: 'hospital-bed-vertical', at: n ? [{ beside: `sep${n}` }, { beside: `bed${n}` }, 'wall'] : 'wall', chance: [1, 0.95, 0.85, 0.6][n],
+              skins: {
+                ransacked: { 'hospital-bed-stripped-vertical': 0.45, 'hospital-bed-bloodied-vertical': 0.3, 'hospital-bed-vertical': 0.25 },
+                quarantine: { 'hospital-bed-bloodied-vertical': 0.5, 'hospital-bed-stripped-vertical': 0.3, 'hospital-bed-vertical': 0.2 },
+              },
+            },
+            n % 2 === 0
+              ? { id: `sep${n + 1}`, object: 'iv-stand', sheet: 'quonset-props', at: { beside: id }, chance: 0.6, skins: { ransacked: { 'iv-stand-toppled': 0.7, 'iv-stand': 0.3 }, quarantine: { 'iv-stand-toppled': 0.4, 'iv-stand': 0.6 } } }
+              : { id: `sep${n + 1}`, object: 'privacy-screen-vertical', at: { beside: id }, chance: 0.55, skins: { ransacked: { 'privacy-screen-toppled-vertical': 0.65, 'privacy-screen-vertical': 0.35 } } },
+          ]),
+          {
+            object: 'triage-cot-vertical', sheet: 'quonset-props', at: [{ beside: 'sep4' }, { beside: 'bed4' }, 'wall'], chance: 0.5,
+            skins: { ransacked: { 'triage-cot-collapsed-vertical': 0.5, 'triage-cot-bloodied-vertical': 0.35, 'triage-cot-vertical': 0.15 }, quarantine: { 'triage-cot-bloodied-vertical': 0.6, 'triage-cot-vertical': 0.4 } },
+          },
+          // the second row, heads to the south wall, clear of the door
+          ...['sbed1', 'sbed2', 'sbed3'].flatMap((id, n) => [
+            {
+              id, object: 'hospital-bed-head-south-vertical', at: n ? [{ beside: `ssep${n}` }, { beside: `sbed${n}` }, 'south'] : 'south', doorColumn: 'off', chance: [0.9, 0.8, 0.55][n],
+              skins: {
+                ransacked: { 'hospital-bed-stripped-head-south-vertical': 0.45, 'hospital-bed-bloodied-head-south-vertical': 0.3, 'hospital-bed-head-south-vertical': 0.25 },
+                quarantine: { 'hospital-bed-bloodied-head-south-vertical': 0.5, 'hospital-bed-stripped-head-south-vertical': 0.3, 'hospital-bed-head-south-vertical': 0.2 },
+              },
+            },
+            { id: `ssep${n + 1}`, object: 'iv-stand', sheet: 'quonset-props', at: { beside: id }, doorColumn: 'off', chance: 0.4, skins: { ransacked: { 'iv-stand-toppled': 0.7, 'iv-stand': 0.3 } } },
+          ]),
+          { object: 'med-cabinet', at: ['side', 'wall', 'south'], doorColumn: 'off', chance: 0.75, skins: { ransacked: { 'med-cabinet-looted': 0.8, 'med-cabinet': 0.2 }, quarantine: { 'med-cabinet-looted': 0.5, 'med-cabinet': 0.5 } } },
+          { object: 'gurney-vertical', at: 'open', doorColumn: 'off', chance: { abandoned: 0.3, ransacked: 0.45, quarantine: 0.4 }, skins: { ransacked: { 'gurney-overturned-vertical': 0.6, 'gurney-vertical': 0.4 } } },
+          { object: 'biohazard-bin', at: ['side', 'south', 'wall'], doorColumn: 'off', chance: { abandoned: 0.35, ransacked: 0.45, quarantine: 0.9 }, skins: { ransacked: { 'biohazard-bin-tipped': 0.6, 'biohazard-bin': 0.4 }, quarantine: { 'biohazard-bin-tipped': 0.35, 'biohazard-bin': 0.65 } } },
+          { object: 'biohazard-bin', at: ['side', 'south', 'wall'], doorColumn: 'off', chance: { quarantine: 0.6, default: 0 }, skins: { quarantine: { 'biohazard-bin-tipped': 0.4, 'biohazard-bin': 0.6 } } },
+          { object: 'privacy-screen-vertical', at: 'open', doorColumn: 'off', chance: { abandoned: 0.25, ransacked: 0.35, quarantine: 0.25 }, skins: { ransacked: 'privacy-screen-toppled-vertical' } },
+        ],
+        exam: [
+          {
+            id: 'table', object: 'exam-table-vertical', at: ['wall', 'side'],
+            skins: { ransacked: { 'exam-table-ransacked-vertical': 0.7, 'exam-table-vertical': 0.3 }, quarantine: { 'exam-table-ransacked-vertical': 0.6, 'exam-table-vertical': 0.4 } },
+          },
+          { object: 'instrument-trolley', at: [{ beside: 'table' }, 'wall', 'side'], chance: 0.8, skins: { ransacked: { 'instrument-trolley-toppled': 0.7, 'instrument-trolley': 0.3 }, quarantine: { 'instrument-trolley-toppled': 0.35, 'instrument-trolley': 0.65 } } },
+          { object: 'med-cabinet', at: ['wall', 'side', 'south'], chance: 0.9, skins: { ransacked: { 'med-cabinet-looted': 0.8, 'med-cabinet': 0.2 }, quarantine: { 'med-cabinet-looted': 0.5, 'med-cabinet': 0.5 } } },
+          { object: 'balance-scale', at: ['side', 'wall', 'south'], chance: 0.7, skins: { ransacked: { 'balance-scale-toppled': 0.65, 'balance-scale': 0.35 } } },
+          { object: 'biohazard-bin', at: ['side', 'south', 'wall'], chance: { abandoned: 0.6, ransacked: 0.6, quarantine: 0.95 }, skins: { ransacked: { 'biohazard-bin-tipped': 0.6, 'biohazard-bin': 0.4 }, quarantine: { 'biohazard-bin-tipped': 0.3, 'biohazard-bin': 0.7 } } },
+          { object: 'filing-cabinet-metal', sheet: 'station-furniture', at: ['side', 'wall', 'south'], chance: 0.5, skins: { ransacked: { 'filing-cabinet-metal-ransacked': 0.7, 'filing-cabinet-metal': 0.3 } } },
+          { id: 'desk', object: 'co-desk-horizontal', sheet: 'station-furniture', at: ['south', 'wall'], chance: 0.3, skins: { ransacked: { 'co-desk-ransacked-horizontal': 0.75, 'co-desk-horizontal': 0.25 } } },
+          { object: 'folding-chair-steel', sheet: 'station-furniture', at: { foot: 'desk' }, chance: 0.8, skins: { ransacked: { 'folding-chair-steel-toppled': 0.6, 'folding-chair-steel': 0.4 } } },
+        ],
+        isolation: [
+          {
+            id: 'bed', object: { 'hospital-bed-vertical': 0.6, 'gurney-vertical': 0.4 }, at: ['wall', 'side'],
+            skins: {
+              ransacked: { 'hospital-bed-stripped-vertical': 0.4, 'hospital-bed-bloodied-vertical': 0.3, 'gurney-overturned-vertical': 0.3 },
+              quarantine: { 'hospital-bed-bloodied-vertical': 0.7, 'hospital-bed-stripped-vertical': 0.15, 'gurney-vertical': 0.15 },
+            },
+          },
+          { object: 'iv-stand', sheet: 'quonset-props', at: [{ beside: 'bed' }, 'wall'], chance: 0.5, skins: { ransacked: { 'iv-stand-toppled': 0.7, 'iv-stand': 0.3 }, quarantine: { 'iv-stand-toppled': 0.5, 'iv-stand': 0.5 } } },
+          { object: 'biohazard-bin', at: ['side', 'south', 'wall'], chance: { abandoned: 0.6, ransacked: 0.6, quarantine: 1 }, skins: { ransacked: { 'biohazard-bin-tipped': 0.6, 'biohazard-bin': 0.4 }, quarantine: { 'biohazard-bin-tipped': 0.4, 'biohazard-bin': 0.6 } } },
+          { object: 'biohazard-bin', at: ['side', 'south', 'wall'], chance: { quarantine: 0.85, default: 0.2 }, skins: { ransacked: 'biohazard-bin-tipped', quarantine: { 'biohazard-bin-tipped': 0.5, 'biohazard-bin': 0.5 } } },
+          { object: 'medical-crate', sheet: 'quonset-props', at: ['side', 'south'], chance: 0.35, skins: { ransacked: 'medical-crate-pried', quarantine: { 'medical-crate-pried': 0.5, 'medical-crate': 0.5 } } },
         ],
       },
     },
@@ -4878,6 +6025,213 @@ export const CONFIG = {
         ],
       },
     },
+    // The motor pool garage (`CONFIG.motorPoolInteriors`): the shared `garage-props` sheet — a Humvee husk
+    // on blocks in the bays (stripped or burnt out when ransacked; now and then a car on blocks instead)
+    // with the engine hoist and pulled engine block, tires, gas and jerry cans by the side wall, a jerry can
+    // rack on the back wall; the tool strip's benches, rolling tool chest, parts shelving and a wall locker.
+    'motor-pool': {
+      seedSalt: 0x3B03,
+      sheet: 'garage-props',
+      zones: {
+        bays: [
+          {
+            object: 'humvee-husk-vertical', at: 'open', southFirst: true, doorColumn: 'off', chance: 0.97,
+            skins: {
+              abandoned: { 'humvee-husk-vertical': 0.75, 'humvee-husk-stripped-vertical': 0.17, 'car-on-blocks-vertical': 0.08 },
+              ransacked: { 'humvee-husk-stripped-vertical': 0.5, 'humvee-husk-burnt-vertical': 0.42, 'car-on-blocks-stripped-vertical': 0.08 },
+            },
+          },
+          { object: 'engine-hoist', at: ['open', 'side'], southFirst: true, chance: 0.65 },
+          { object: 'engine-block', at: ['side', 'open'], southFirst: true, chance: { ransacked: 0.6, default: 0.45 } },
+          {
+            object: 'tool-chest-rolling', at: ['wall', 'open'], chance: 0.6,
+            skins: { ransacked: { 'tool-chest-rolling-ransacked': 0.75, 'tool-chest-rolling': 0.25 } },
+          },
+          {
+            object: { 'tire-pile-2-variation-1': 1, 'tire-pile-3-variation-1': 1, 'tire-pile-3-variation-2': 1 },
+            sheet: 'junk', at: 'side', southFirst: true, chance: 0.75,
+          },
+          { object: 'gas-can', at: ['side', 'open'], southFirst: true, chance: 0.6 },
+          { object: 'jerry-cans-olive', at: ['side', 'open'], southFirst: true, chance: 0.75 },
+          { object: 'jerry-cans-olive', at: ['side', 'open'], chance: { ransacked: 0.25, default: 0.4 } },
+          { object: 'jerry-can-rack-horizontal', at: 'wall', chance: { ransacked: 0.3, default: 0.55 } },
+          { object: 'oil-drum-rusty', sheet: 'industrial-props', at: 'side', chance: 0.5 },
+          { object: 'shelving-rack-toppled-horizontal', at: 'open', chance: { ransacked: 0.35, default: 0 } },
+        ],
+        tools: [
+          {
+            object: 'workbench-vertical', at: 'side',
+            skins: { ransacked: { 'workbench-ransacked-vertical': 0.7, 'workbench-vertical': 0.3 } },
+          },
+          {
+            object: 'parts-shelving-vertical', at: 'side',
+            skins: {
+              abandoned: { 'parts-shelving-vertical': 0.6, 'parts-shelving-looted-vertical': 0.4 },
+              ransacked: { 'parts-shelving-looted-vertical': 0.8, 'parts-shelving-vertical': 0.2 },
+            },
+          },
+          {
+            object: 'tool-chest-rolling', at: ['wall', 'open'], chance: 0.8,
+            skins: { ransacked: { 'tool-chest-rolling-ransacked': 0.75, 'tool-chest-rolling': 0.25 } },
+          },
+          { object: 'air-compressor', at: ['side', 'wall'], chance: 0.6 },
+          {
+            object: 'wall-locker', sheet: 'station-furniture', at: ['side', 'wall'], chance: 0.5,
+            skins: { ransacked: { 'wall-locker-open': 0.7, 'wall-locker': 0.3 } },
+          },
+          {
+            object: 'shelving-rack-stocked-vertical', at: 'side', chance: 0.5,
+            skins: { ransacked: { 'shelving-rack-sparse-vertical': 0.7, 'shelving-rack-stocked-vertical': 0.3 } },
+          },
+        ],
+      },
+    },
+    // The fire station (`CONFIG.fireStationInteriors`): the `firehouse-props` pumper parked in the truck
+    // bay off the door column (wrecked when ransacked), turnout gear lockers and hose racks round its
+    // walls, the fireman pole, the garage's shelving and tool chest; a row of bunks with footlockers and
+    // wall lockers; the house kitchen run and the cabin table in the kitchen.
+    'fire-station': {
+      seedSalt: 0xF130,
+      sheet: 'station-furniture',
+      zones: {
+        bay: [
+          {
+            object: 'fire-truck-vertical', sheet: 'firehouse-props', at: 'open', southFirst: true, doorColumn: 'off', chance: 0.97,
+            skins: {
+              abandoned: { 'fire-truck-vertical': 0.8, 'fire-truck-wrecked-vertical': 0.2 },
+              ransacked: { 'fire-truck-wrecked-vertical': 0.7, 'fire-truck-vertical': 0.3 },
+            },
+          },
+          {
+            object: 'turnout-locker-bank', sheet: 'firehouse-props', at: ['wall', 'side'],
+            skins: {
+              abandoned: { 'turnout-locker-bank': 0.75, 'turnout-locker-bank-looted': 0.25 },
+              ransacked: { 'turnout-locker-bank-looted': 0.8, 'turnout-locker-bank': 0.2 },
+            },
+          },
+          {
+            object: 'turnout-locker', sheet: 'firehouse-props', at: ['side', 'wall'], chance: 0.7,
+            skins: {
+              abandoned: { 'turnout-locker': 0.75, 'turnout-locker-looted': 0.25 },
+              ransacked: { 'turnout-locker-looted': 0.8, 'turnout-locker': 0.2 },
+            },
+          },
+          {
+            object: 'hose-rack', sheet: 'firehouse-props', at: ['side', 'wall'], chance: 0.8,
+            skins: { abandoned: { 'hose-rack': 0.7, 'hose-rack-empty': 0.3 }, ransacked: { 'hose-rack-empty': 0.75, 'hose-rack': 0.25 } },
+          },
+          { object: 'fireman-pole', sheet: 'firehouse-props', at: 'open', chance: 0.55 },
+          {
+            object: 'turnout-locker', sheet: 'firehouse-props', at: ['side', 'wall'], chance: 0.4,
+            skins: {
+              abandoned: { 'turnout-locker': 0.75, 'turnout-locker-looted': 0.25 },
+              ransacked: { 'turnout-locker-looted': 0.8, 'turnout-locker': 0.2 },
+            },
+          },
+          {
+            object: 'hose-rack', sheet: 'firehouse-props', at: ['side', 'wall'], chance: 0.4,
+            skins: { abandoned: { 'hose-rack': 0.7, 'hose-rack-empty': 0.3 }, ransacked: { 'hose-rack-empty': 0.75, 'hose-rack': 0.25 } },
+          },
+          {
+            object: 'shelving-rack-stocked-vertical', sheet: 'garage-props', at: 'side', chance: 0.4,
+            skins: { ransacked: { 'shelving-rack-sparse-vertical': 0.7, 'shelving-rack-stocked-vertical': 0.3 } },
+          },
+          {
+            object: 'tool-chest-rolling', sheet: 'garage-props', at: ['side', 'wall'], chance: 0.4,
+            skins: { ransacked: { 'tool-chest-rolling-ransacked': 0.75, 'tool-chest-rolling': 0.25 } },
+          },
+          { object: 'gas-can', sheet: 'garage-props', at: ['side', 'open'], southFirst: true, chance: 0.4 },
+        ],
+        bunks: [
+          { id: 'bunk1', object: 'bunk-bed-vertical', at: 'wall', skins: { ransacked: { 'bunk-bed-stripped-vertical': 0.7, 'bunk-bed-vertical': 0.3 } } },
+          { object: 'footlocker', at: { foot: 'bunk1' }, chance: 0.8, skins: { ransacked: { 'footlocker-rifled': 0.75, footlocker: 0.25 } } },
+          { id: 'locker1', object: 'wall-locker', at: { beside: 'bunk1' }, chance: 0.6, skins: { ransacked: { 'wall-locker-open': 0.7, 'wall-locker': 0.3 } } },
+          { id: 'bunk2', object: 'bunk-bed-vertical', at: [{ beside: 'locker1' }, { beside: 'bunk1' }, 'wall'], skins: { ransacked: { 'bunk-bed-stripped-vertical': 0.7, 'bunk-bed-vertical': 0.3 } } },
+          { object: 'footlocker', at: { foot: 'bunk2' }, chance: 0.8, skins: { ransacked: { 'footlocker-rifled': 0.75, footlocker: 0.25 } } },
+          { id: 'bunk3', object: 'bunk-bed-vertical', at: [{ beside: 'bunk2' }, 'wall'], chance: 0.8, skins: { ransacked: { 'bunk-bed-stripped-vertical': 0.7, 'bunk-bed-vertical': 0.3 } } },
+          { object: 'footlocker', at: { foot: 'bunk3' }, chance: 0.8, skins: { ransacked: { 'footlocker-rifled': 0.75, footlocker: 0.25 } } },
+          { object: 'wall-locker', at: ['side', 'wall'], chance: 0.5, skins: { ransacked: { 'wall-locker-open': 0.7, 'wall-locker': 0.3 } } },
+        ],
+        kitchen: [
+          {
+            object: { fridge: 0.75, 'fridge-open-broken': 0.25 }, sheet: 'house-furniture', at: 'wall',
+            skins: { ransacked: { 'fridge-open-broken': 0.6, 'fridge-overturned': 0.4 } },
+          },
+          { object: 'kitchen-counter-sink-horizontal', sheet: 'house-furniture', at: 'wall' },
+          { object: 'stove', sheet: 'house-furniture', at: 'wall' },
+          { object: 'kitchen-counter-horizontal', sheet: 'house-furniture', at: 'wall', chance: 0.6 },
+          { id: 'table', object: 'wood-table-horizontal', sheet: 'cabin-furniture', at: ['open', 'south'], chance: 0.85 },
+          {
+            object: 'folding-chair-steel', at: [{ beside: 'table' }, 'open'], chance: 0.8,
+            skins: { ransacked: { 'folding-chair-steel-toppled': 0.7, 'folding-chair-steel': 0.3 } },
+          },
+        ],
+      },
+    },
+    // The warehouse (`CONFIG.warehouseInteriors`), from the `warehouse-props` sheet: pallet-rack runs laid end
+    // to end across the open floor (`at: 'aisle'`), so they read as parallel east-west aisles, kept off the
+    // front door's column (the main north-south corridor); a dead forklift parked near the south wall; pallets,
+    // wrapped loads, crate stacks and a pallet jack on the dock strip; a desk, chair and filing cabinet in the
+    // office box. The racks are generic: factory / power plant stores reuse them.
+    warehouse: {
+      seedSalt: 0xA4E3,
+      sheet: 'warehouse-props',
+      zones: {
+        floor: [
+          {
+            object: { 'forklift-husk-vertical': 1 }, at: 'open', southFirst: true, doorColumn: 'off', chance: 0.6,
+            skins: { ransacked: { 'forklift-husk-vertical': 0.5, 'forklift-husk-burnt-vertical': 0.5 } },
+          },
+          ...[1, 1, 1, 1, 1, 1, 0.9, 0.9, 0.9, 0.8, 0.8, 0.8].map((chance) => ({
+            object: {
+              'warehouse-rack-stocked-horizontal': 0.35, 'warehouse-rack-sparse-horizontal': 0.25, 'warehouse-rack-empty-horizontal': 0.05,
+              'warehouse-rack-stocked-short-horizontal': 0.2, 'warehouse-rack-sparse-short-horizontal': 0.15,
+            },
+            at: 'aisle', doorColumn: 'off', chance,
+            skins: {
+              ransacked: {
+                'warehouse-rack-sparse-horizontal': 0.25, 'warehouse-rack-empty-horizontal': 0.25, 'warehouse-rack-toppled-horizontal': 0.2,
+                'warehouse-rack-sparse-short-horizontal': 0.15, 'warehouse-rack-empty-short-horizontal': 0.15,
+              },
+            },
+          })),
+        ],
+        dock: [
+          {
+            object: 'pallet-wrapped-tower', at: ['side', 'open'],
+            skins: { ransacked: { 'pallet-wrapped-tower-torn': 0.7, 'pallet-wrapped-tower': 0.3 } },
+          },
+          { object: 'crate-stack-wooden', at: ['side', 'open'], chance: 0.7 },
+          { object: { 'pallet-stack-variation-1': 1, 'pallet-stack-variation-2': 1 }, sheet: 'industrial-props', at: ['side', 'open'] },
+          { object: { 'pallet-flat-variation-1': 1, 'pallet-flat-variation-2': 1 }, sheet: 'industrial-props', at: ['side', 'open'], chance: 0.6 },
+          { object: 'box-pallet-horizontal', sheet: 'retail-props', at: ['side', 'open'], chance: 0.6 },
+          { object: 'pallet-jack', at: ['side', 'open'], chance: 0.75 },
+          { object: 'oil-drum-rusty', sheet: 'industrial-props', at: 'side', chance: 0.4 },
+          {
+            object: 'forklift-husk-vertical', at: 'open', chance: 0.2,
+            skins: { ransacked: { 'forklift-husk-vertical': 0.5, 'forklift-husk-burnt-vertical': 0.5 } },
+          },
+        ],
+        office: [
+          {
+            id: 'desk', object: 'bullpen-desk-terminal-horizontal', sheet: 'police-props', at: 'wall',
+            skins: { ransacked: { 'bullpen-desk-terminal-ransacked-horizontal': 0.7, 'bullpen-desk-terminal-horizontal': 0.3 } },
+          },
+          {
+            object: 'office-chair-facing-north', sheet: 'police-props', at: { foot: 'desk' }, chance: 0.9,
+            skins: { ransacked: { 'office-chair-toppled': 0.5, 'office-chair-facing-north': 0.5 } },
+          },
+          {
+            object: 'filing-cabinet-metal', sheet: 'station-furniture', at: [{ beside: 'desk' }, 'wall', 'side'], chance: 0.85,
+            skins: { ransacked: { 'filing-cabinet-metal-ransacked': 0.7, 'filing-cabinet-metal': 0.3 } },
+          },
+          {
+            object: 'filing-cabinet-metal', sheet: 'station-furniture', at: ['side', 'wall'], chance: 0.4,
+            skins: { ransacked: { 'filing-cabinet-metal-ransacked': 0.7, 'filing-cabinet-metal': 0.3 } },
+          },
+        ],
+      },
+    },
   },
 
   // Indoor FLOOR SETS (`paintZoneFloors`, lib/floors.mjs): named, so every interior whose layout names
@@ -4891,7 +6245,7 @@ export const CONFIG = {
   //             on the floor cell inside the front door (`start`)
   //   rugs      zone -> chance of one straight-edged rug, `sheets` weights, size range, centre variants
   //   lines     per skin: zone -> chance of painted north-south stall lines (`kind` / `wornKind` 1x3 cells on
-  //             `sheet`, one about every `stall` cells, `worn` chance per cell)
+  //             `sheet`, one about every `stall` cells, `worn` chance per cell); a list is several passes
   //   runner    per skin: zone -> chance of one carpet runner down the front door's column (`kind` / `wornKind`
   //             1x3 cells on `sheet`, either per skin; `worn` chance per cell) — a church aisle
   //   stamps    per skin: zone -> chance of one multi-tile decal (`kinds` weights, `<kind>_<col>_<row>` on `sheet`)
@@ -4899,6 +6253,45 @@ export const CONFIG = {
   //             times `byZone` multipliers; or a list of such passes, each its own `sheet`
   //   liquidEdge `<kind>_<col>_0` cells of `sheet` along every floor cell north of liquid floor (a dock lip)
   floorSets: {
+    // The command building (`CONFIG.commandInteriors`): the shared military floors — olive linoleum in the
+    // briefing room and staff office, thin office carpet in the CO's office, sealed concrete in the
+    // records room; paperwork everywhere, drifts of it in the records room, brass and blood once ransacked.
+    command: {
+      seedSalt: 0xC0A2,
+      zones: {
+        briefing: { 'linoleum-olive': 0.8, 'concrete-military': 0.2 },
+        office: { 'linoleum-olive': 0.85, 'linoleum-green': 0.15 },
+        records: { 'concrete-military': 0.6, 'linoleum-olive': 0.4 },
+        co: { 'carpet-thin': 0.85, 'linoleum-olive': 0.15 },
+      },
+      fallback: 'linoleum-olive',
+      variants: {
+        default: [0.48, 0.16, 0.14, 0.1, 0.12],
+        ransacked: [0.28, 0.14, 0.18, 0.18, 0.22],
+      },
+      decals: [{
+        sheet: 'military-floor-decals',
+        chance: { default: 0.05, ransacked: 0.15 },
+        kinds: {
+          default: { paperwork: 3, boot_prints: 2.5, scuff_marks: 2.5, dust: 2, grime: 1, mud: 0.8, cigarette_butts: 1, cable_coil: 0.4 },
+          ransacked: {
+            paperwork: 4, boot_prints: 2.5, shell_casings: 2, blood: 1.5, blood_drag: 1, glass: 1.5, mud: 1.5,
+            cigarette_butts: 1.2, grime: 1.2, scuff_marks: 1.2, mre_wrapper: 0.8, dog_tags: 0.4, cable_cut: 0.4,
+          },
+        },
+        byZone: {
+          briefing: { cigarette_butts: 2, cable_coil: 2 },
+          records: { paperwork: 3, dust: 2.5, grime: 1.5, mud: 0.3, cigarette_butts: 0.3, cable_coil: 0 },
+          co: { mud: 0.3, scuff_marks: 0.5, cable_coil: 0, shell_casings: 1.5 },
+        },
+      }, {
+        // Spilled files drifted across the records room floor (its own pass: the room only).
+        sheet: 'military-floor-decals',
+        chance: { default: 0.1, ransacked: 0.22 },
+        kinds: { default: { paperwork: 3, dust: 1 }, ransacked: { paperwork: 4, dust: 0.6 } },
+        byZone: { briefing: { paperwork: 0, dust: 0 }, office: { paperwork: 0, dust: 0 }, co: { paperwork: 0, dust: 0 } },
+      }],
+    },
     // The police station (`CONFIG.policeInteriors`): government-green linoleum lobby and bullpen (the
     // ranger station's `linoleum-green`), bare concrete armory and cell block; a mat inside the door,
     // boot prints and paper tracked through, blood and glass once it's been ransacked.
@@ -5664,8 +7057,59 @@ export const CONFIG = {
         },
       ],
     },
+    // The armory (`CONFIG.armoryInteriors`): the shared military sealed concrete, bare concrete in the cage;
+    // the painted AUTHORIZED PERSONNEL stripe inside the door, a hazard-striped threshold across the cage
+    // doorway; boots and dust, a NO SMOKING stencil, oily rags; loose rounds, clips and grenade pins when ransacked.
+    armory: {
+      seedSalt: 0xA2F2,
+      zones: { issue: { 'concrete-military': 1 }, cage: { 'concrete-military': 0.6, 'concrete-floor': 0.4 } },
+      fallback: 'concrete-military',
+      variants: {
+        default: [0.5, 0.16, 0.14, 0.1, 0.1],
+        ransacked: [0.28, 0.14, 0.18, 0.18, 0.22],
+      },
+      doormat: {
+        sheet: 'armory-floor-decals',
+        chance: { default: 0.9, sealed: 0.95, ransacked: 0.85 },
+        kinds: {
+          default: { authorized_stripe_ew: 0.45, authorized_stripe_ew_worn: 0.55 },
+          sealed: { authorized_stripe_ew: 0.8, authorized_stripe_ew_worn: 0.2 },
+          ransacked: { authorized_stripe_ew: 0.2, authorized_stripe_ew_worn: 0.8 },
+        },
+      },
+      thresholds: {
+        sheet: 'armory-floor-decals',
+        kind: 'cage_threshold_ew',
+        wornKind: 'cage_threshold_ew_worn',
+        chance: { default: 0.9 },
+        worn: { default: 0.4, sealed: 0.15, ransacked: 0.65 },
+      },
+      decals: [{
+        sheet: 'military-floor-decals',
+        chance: { default: 0.05, sealed: 0.03, ransacked: 0.15 },
+        kinds: {
+          default: { boot_prints: 3, scuff_marks: 3, dust: 3, grime: 1.5, paperwork: 0.6 },
+          sealed: { dust: 5, scuff_marks: 1, boot_prints: 1 },
+          ransacked: { boot_prints: 3, shell_casings: 4, paperwork: 1.5, blood: 1.2, blood_drag: 0.8, glass: 1, scuff_marks: 1.5, grime: 1.5, mud: 1 },
+        },
+        byZone: { cage: { dust: 2, shell_casings: 1.5, paperwork: 0.3 } },
+      }, {
+        sheet: 'armory-floor-decals',
+        chance: { default: 0.03, sealed: 0.02, ransacked: 0.08 },
+        kinds: {
+          default: { no_smoking: 0.6, floor_arrow: 0.5, oil_rag: 1.2, stripper_clip: 0.6, loose_rounds: 0.6, ammo_carton: 0.5, anchor_bolts: 0.3 },
+          sealed: { no_smoking: 1, floor_arrow: 0.8, oil_rag: 1 },
+          ransacked: { loose_rounds: 3, stripper_clip: 2, grenade_pins: 1.5, ammo_carton: 2, anchor_bolts: 1.5, oil_rag: 1, no_smoking: 0.3, floor_arrow: 0.3 },
+        },
+        byZone: {
+          issue: { no_smoking: 1.5, floor_arrow: 2, anchor_bolts: 0.3 },
+          cage: { floor_arrow: 0, no_smoking: 0.5, anchor_bolts: 2, loose_rounds: 1.5 },
+        },
+      }],
+    },
     // The radio shack (`CONFIG.radioShackInteriors`): the shared military floors — olive linoleum over sealed
-    // concrete; boots, paperwork and cigarette butts by the radios; ransacked: brass, glass, blood.
+    // concrete; a cable run taped across the middle of the floor, coils, junction boxes, boots, paperwork and
+    // cigarette butts by the radios; ransacked: cut cables, brass, glass, blood.
     'radio-shack': {
       seedSalt: 0x2AD2,
       zones: { comms: { 'linoleum-olive': 0.7, 'concrete-military': 0.3 } },
@@ -5674,17 +7118,216 @@ export const CONFIG = {
         default: [0.48, 0.16, 0.14, 0.1, 0.12],
         ransacked: [0.28, 0.14, 0.18, 0.18, 0.22],
       },
+      lines: {
+        sheet: 'military-floor-decals',
+        kind: 'cable_run_ew',
+        wornKind: 'cable_run_ew_taped',
+        axis: 'ew',
+        center: true,
+        zones: { default: { comms: 0.8 }, ransacked: { comms: 0.65 } },
+        worn: { default: 0.45, ransacked: 0.25 },
+      },
       decals: {
         sheet: 'military-floor-decals',
-        chance: { default: 0.05, ransacked: 0.14 },
+        chance: { default: 0.09, ransacked: 0.17 },
         kinds: {
-          default: { boot_prints: 2.5, scuff_marks: 3, dust: 2.5, paperwork: 2.5, cigarette_butts: 2, grime: 1, mre_wrapper: 0.6 },
+          default: {
+            cable_coil: 3, cable_bend: 3, cable_taped: 3, cable_junction: 1.5, boot_prints: 1.5, scuff_marks: 2, dust: 1.5,
+            paperwork: 2, cigarette_butts: 1.5, grime: 0.6, mre_wrapper: 0.4,
+          },
           ransacked: {
-            boot_prints: 3, paperwork: 3, shell_casings: 2, glass: 2, blood: 1.5, blood_drag: 1, cigarette_butts: 1.5,
-            scuff_marks: 1.5, mre_wrapper: 1, dog_tags: 0.4,
+            cable_cut: 3, cable_coil: 2.5, cable_bend: 2, cable_taped: 1, cable_junction: 1, boot_prints: 2, paperwork: 2.5,
+            shell_casings: 1.5, glass: 1.5, blood: 1, blood_drag: 0.6, cigarette_butts: 1, scuff_marks: 1, mre_wrapper: 0.6,
+            dog_tags: 0.3,
           },
         },
       },
+    },
+    // The pump house / substation (`CONFIG.pumpHouseInteriors`): bare concrete slab (the outdoor `metal-grate`
+    // deck now and then — its plain centre a steel plate, variants grate / rusted grate / sludge / welded plate),
+    // the transformer bay often on grate. `utility-floor-decals`: a sealed 2x2 maintenance hatch (visual only — the
+    // ladder down is MULTI-LEVEL), pipe stubs, a sump, leaks, puddles and tools in the pump room; the transformer
+    // bay kept bare — scorch marks, grit; the garage's oil and drains over both.
+    'pump-house': {
+      seedSalt: 0x9A53,
+      zones: {
+        pump: { 'concrete-floor': 0.55, 'concrete-military': 0.35, 'metal-grate': 0.1 },
+        transformer: { 'metal-grate': 0.5, 'concrete-floor': 0.35, 'concrete-military': 0.15 },
+      },
+      fallback: 'concrete-floor',
+      variants: {
+        default: [0.46, 0.17, 0.13, 0.12, 0.12],
+        ransacked: [0.3, 0.15, 0.18, 0.17, 0.2],
+      },
+      stamps: {
+        sheet: 'utility-floor-decals',
+        zones: { default: { pump: 0.35 }, ransacked: { pump: 0.4 } },
+        kinds: { default: { maintenance_hatch: 1 } },
+      },
+      decals: [
+        {
+          sheet: 'utility-floor-decals',
+          chance: { default: 0.08, ransacked: 0.13 },
+          kinds: {
+            default: {
+              pipe_stub: 1.5, pipe_stub_open: 0.4, cable_floor: 0.8, sump_grate: 0.8, hatch_round: 0.4, hatch_square: 0.3,
+              water_puddle: 2, drip_puddle: 1.5, rust_stain: 2, coolant_spill: 0.6, sludge_leak: 0.8, scorch_mark: 0.6,
+              coiled_hose: 0.8, bolts_washers: 1.2, wrench: 0.5, grit: 2.5,
+            },
+            ransacked: {
+              pipe_stub: 1, pipe_stub_open: 1.2, cable_floor: 0.8, sump_grate: 0.6, hatch_round: 0.3, hatch_square: 0.3,
+              water_puddle: 2.5, drip_puddle: 1.5, rust_stain: 2, coolant_spill: 1.2, sludge_leak: 1.5, scorch_mark: 1.5,
+              coiled_hose: 0.6, bolts_washers: 2, wrench: 1, grit: 3,
+            },
+          },
+          byZone: {
+            transformer: {
+              scorch_mark: 3, grit: 1.5, cable_floor: 1.5, pipe_stub: 0, pipe_stub_open: 0, sump_grate: 0, hatch_round: 0,
+              hatch_square: 0, water_puddle: 0.2, drip_puddle: 0, coolant_spill: 0, sludge_leak: 0, coiled_hose: 0,
+              rust_stain: 0.3, wrench: 0.4, bolts_washers: 0.4,
+            },
+          },
+        },
+        {
+          sheet: 'floor-garage',
+          chance: { default: 0.05, ransacked: 0.08 },
+          kinds: {
+            default: { oil_drip: 3, oil_stain: 2, drain_grate: 1, grime: 2 },
+            ransacked: { oil_drip: 2, oil_stain: 3, oil_stain_large: 1, drain_grate: 0.8, grime: 3, kitty_litter: 0.6 },
+          },
+          byZone: { transformer: { oil_drip: 0.4, oil_stain: 0.3, oil_stain_large: 0, drain_grate: 0, kitty_litter: 0, grime: 1 } },
+        },
+      ],
+    },
+    // The Quonset hut (`CONFIG.quonsetInteriors`): the shared military slab, or plywood sheets laid over packed
+    // dirt; boots, dust and MRE wrappers in a supply hut; ransacked: brass, glass, blood.
+    quonset: {
+      seedSalt: 0x0A77,
+      zones: { hut: { 'concrete-military': 0.8, 'packed-dirt': 0.2 } },
+      skinZones: {
+        triage: { hut: { 'concrete-military': 0.6, 'packed-dirt': 0.4 } },
+        ransacked: { hut: { 'concrete-military': 0.6, 'packed-dirt': 0.4 } },
+      },
+      fallback: 'concrete-military',
+      variants: {
+        default: [0.48, 0.16, 0.14, 0.1, 0.12],
+        ransacked: [0.28, 0.14, 0.18, 0.18, 0.22],
+      },
+      rugs: {
+        zones: { hut: 0.5 },
+        sheets: { 'rug-plywood': 1 },
+        width: { min: 2, max: 3 },
+        height: { min: 2, max: 3 },
+        variants: { default: [0.5, 0.16, 0.12, 0.1, 0.12], ransacked: [0.25, 0.2, 0.2, 0.17, 0.18] },
+      },
+      stamps: {
+        sheet: 'triage-floor-decals',
+        zones: { default: {}, triage: { hut: 0.8 }, ransacked: { hut: 0.2 } },
+        kinds: { default: { chalk_zone: 1, chalk_zone_ns: 1 } },
+      },
+      decals: [
+        {
+          sheet: 'military-floor-decals',
+          chance: { default: 0.05, ransacked: 0.14 },
+          kinds: {
+            default: { boot_prints: 3, scuff_marks: 2.5, dust: 3, grime: 1.5, mud: 1.5, mre_wrapper: 1.5, cigarette_butts: 1, paperwork: 0.6 },
+            triage: { boot_prints: 3, mud: 2, blood: 2, blood_drag: 1, grime: 1.5, dust: 1, paperwork: 1, dog_tags: 0.6, mre_wrapper: 0.6 },
+            ransacked: {
+              boot_prints: 3, mud: 2, shell_casings: 2.5, glass: 1.5, blood: 1.5, blood_drag: 1, mre_wrapper: 2.5,
+              paperwork: 1.5, grime: 1.5, dog_tags: 0.4,
+            },
+          },
+        },
+        {
+          sheet: 'triage-floor-decals',
+          chance: { default: 0.003, triage: 0.1, ransacked: 0.035 },
+          kinds: {
+            default: { bandage_wrappers: 2, pills: 1 },
+            triage: {
+              chalk_t1: 1.2, chalk_t2: 1.2, chalk_t3: 1, chalk_x: 0.8, chalk_arrow: 0.8, bloody_gauze: 2.5, bandage_wrappers: 2.5,
+              syringe: 1.2, iv_bag: 1, aid_kit_lid: 0.6, iodine_stain: 1, blood_pool: 1.2, blood_spatter: 1.5, pills: 0.8, glove: 1.2, shears: 0.4,
+            },
+            ransacked: {
+              chalk_x: 0.6, bloody_gauze: 1.5, bandage_wrappers: 2, syringe: 1, iv_bag: 0.6, aid_kit_lid: 0.8, blood_pool: 1.5,
+              blood_spatter: 1.5, pills: 1.5, glove: 0.6,
+            },
+          },
+        },
+      ],
+    },
+    // The infirmary (`CONFIG.infirmaryInteriors`): THE shared medical tile — dirty white checkered olive in the
+    // ward, grey in the exam room, white or bare slab in isolation; a blue wayfinding stripe down the ward, red
+    // quarantine tape across the exam / isolation rooms and blood trails in the quarantine skin; swabs, clipboards,
+    // drains, then the triage debris (gauze, syringes, pills, blood). Clinic and lab levels reuse the sheets.
+    infirmary: {
+      seedSalt: 0x1F14,
+      zones: {
+        ward: { 'medical-tile-olive': 0.7, 'medical-tile': 0.3 },
+        exam: { 'medical-tile': 1 },
+        isolation: { 'medical-tile': 0.7, 'concrete-military': 0.3 },
+      },
+      fallback: 'medical-tile-olive',
+      variants: {
+        default: [0.48, 0.16, 0.14, 0.1, 0.12],
+        ransacked: [0.28, 0.14, 0.18, 0.18, 0.22],
+        quarantine: [0.32, 0.12, 0.16, 0.18, 0.22],
+      },
+      lines: [
+        {
+          sheet: 'medical-floor-decals',
+          kind: 'direction_stripe_ew',
+          wornKind: 'direction_stripe_ew_worn',
+          axis: 'ew',
+          center: true,
+          zones: { default: { ward: 0.75 }, ransacked: { ward: 0.6 }, quarantine: { ward: 0.6 } },
+          worn: { default: 0.3, ransacked: 0.6, quarantine: 0.45 },
+        },
+        {
+          sheet: 'medical-floor-decals',
+          kind: 'quarantine_tape_ew',
+          axis: 'ew',
+          center: true,
+          zones: { default: {}, ransacked: { isolation: 0.2 }, quarantine: { exam: 0.5, isolation: 0.9 } },
+        },
+      ],
+      stamps: {
+        sheet: 'medical-floor-decals',
+        zones: {
+          default: { ward: 0.1 },
+          ransacked: { ward: 0.4, isolation: 0.3 },
+          quarantine: { ward: 0.5, exam: 0.3, isolation: 0.7 },
+        },
+        kinds: { default: { blood_trail: 1 } },
+      },
+      decals: [
+        {
+          sheet: 'medical-floor-decals',
+          chance: { default: 0.035, ransacked: 0.07, quarantine: 0.08 },
+          kinds: {
+            default: { swabs_caps: 2, clipboard: 1.5, floor_drain: 0.5, bloody_footprints: 0.4, chemical_spill: 0.3 },
+            ransacked: { swabs_caps: 2, clipboard: 2, bloody_footprints: 2.5, biohazard_bag: 1, chemical_spill: 0.6, floor_drain: 0.3 },
+            quarantine: { biohazard_bag: 2.5, chemical_spill: 2, bloody_footprints: 2, swabs_caps: 1.5, clipboard: 1, floor_drain: 0.4 },
+          },
+          byZone: {
+            exam: { floor_drain: 2, clipboard: 1.5 },
+            isolation: { floor_drain: 3, chemical_spill: 2.5, bloody_footprints: 2, biohazard_bag: 1.5 },
+          },
+        },
+        {
+          sheet: 'triage-floor-decals',
+          chance: { default: 0.03, ransacked: 0.07, quarantine: 0.06 },
+          kinds: {
+            default: { bandage_wrappers: 2, pills: 1, glove: 1, syringe: 0.6, iodine_stain: 0.6 },
+            ransacked: {
+              bloody_gauze: 2, bandage_wrappers: 2, pills: 2, blood_spatter: 1.5, blood_pool: 1, syringe: 1, aid_kit_lid: 0.6, glove: 0.8,
+            },
+            quarantine: {
+              blood_pool: 2, blood_spatter: 2, bloody_gauze: 2, syringe: 1.2, glove: 1.5, iv_bag: 0.6, iodine_stain: 0.8, chalk_x: 0.4,
+            },
+          },
+          byZone: { isolation: { blood_pool: 2.5, blood_spatter: 2.5, bloody_gauze: 1.5, bandage_wrappers: 0.5 } },
+        },
+      ],
     },
     // The ranger station (`CONFIG.rangerInteriors`): government-green office linoleum, plank bunk room and storage,
     // mud and pine needles tracked in off the trail.
@@ -5798,6 +7441,135 @@ export const CONFIG = {
         },
       },
     },
+    // The motor pool garage (`CONFIG.motorPoolInteriors`): the military sealed slab and the garage's
+    // concrete under a trench drain and painted bay lines, the auto shop's covered service pit and oil slicks, floor drains,
+    // oil and tire marks; the military sheet's boots and brass over it.
+    'motor-pool': {
+      seedSalt: 0x3B02,
+      zones: { bays: { 'concrete-military': 0.6, 'concrete-floor': 0.4 }, tools: { 'concrete-military': 0.7, 'concrete-floor': 0.3 } },
+      fallback: 'concrete-military',
+      variants: { default: [0.4, 0.2, 0.15, 0.12, 0.13], ransacked: [0.28, 0.15, 0.15, 0.2, 0.22] },
+      lines: [
+        {
+          sheet: 'floor-garage-pit',
+          kind: 'trench_drain_ew',
+          wornKind: 'trench_drain_ew_clogged',
+          axis: 'ew',
+          center: true,
+          zones: { default: { bays: 0.7 } },
+          worn: { default: 0.3, ransacked: 0.6 },
+        },
+        {
+          sheet: 'floor-garage',
+          kind: 'paint_line',
+          wornKind: 'paint_line_worn',
+          stall: 4,
+          zones: { default: { bays: 0.85 } },
+          worn: { default: 0.45, ransacked: 0.65 },
+        },
+      ],
+      stamps: [
+        {
+          sheet: 'floor-garage-pit',
+          zones: { default: { bays: 0.5 } },
+          kinds: { default: { service_pit: 3, service_pit_open: 1 }, ransacked: { service_pit: 1, service_pit_open: 3 } },
+        },
+        {
+          sheet: 'floor-garage',
+          zones: { default: { bays: 0.75 }, ransacked: { bays: 0.9 } },
+          kinds: { default: { oil_slick: 1 } },
+        },
+      ],
+      decals: [
+        {
+          sheet: 'floor-garage',
+          chance: { default: 0.1, ransacked: 0.16 },
+          kinds: {
+            default: { oil_stain: 3, oil_drip: 3, oil_stain_large: 1.5, tire_marks: 2.5, grime: 2, bolts: 1.5, drain_grate: 0.6, kitty_litter: 1 },
+            ransacked: {
+              oil_stain: 3, oil_drip: 2.5, oil_stain_large: 2, kitty_litter: 2, tire_marks: 2.5, grime: 2.5,
+              bolts: 2.5, paint_drips: 1, drain_grate: 0.6,
+            },
+          },
+          byZone: {
+            bays: { oil_stain_large: 2, tire_marks: 2.5, kitty_litter: 1.5, drain_grate: 0.8 },
+            tools: { bolts: 3, grime: 1.5, tire_marks: 0, oil_stain_large: 0.3, drain_grate: 0 },
+          },
+        },
+        {
+          sheet: 'military-floor-decals',
+          chance: { default: 0.03, ransacked: 0.06 },
+          kinds: {
+            default: { boot_prints: 3, mud: 2, scuff_marks: 2, cigarette_butts: 1, dust: 1 },
+            ransacked: { boot_prints: 3, mud: 2, shell_casings: 2, blood: 1, blood_drag: 0.6, mre_wrapper: 1, cigarette_butts: 1 },
+          },
+        },
+      ],
+    },
+    // The fire station (`CONFIG.fireStationInteriors`): the truck bay's sealed slab under painted lane
+    // lines and the motor pool's trench drain across the middle, oil and tire marks; the police station's
+    // government-green linoleum in the bunk room, greasy quarry tile in the kitchen, crumbs and boot prints.
+    'fire-station': {
+      seedSalt: 0xF12F,
+      zones: {
+        bay: { 'concrete-military': 0.65, 'concrete-floor': 0.35 },
+        bunks: { 'linoleum-green': 0.75, 'vinyl-plain': 0.25 },
+        kitchen: { 'kitchen-tile-greasy': 0.55, linoleum: 0.25, 'linoleum-green': 0.2 },
+      },
+      fallback: 'concrete-military',
+      variants: { default: [0.42, 0.2, 0.15, 0.12, 0.11], ransacked: [0.28, 0.16, 0.16, 0.18, 0.22] },
+      lines: [
+        {
+          sheet: 'floor-garage-pit',
+          kind: 'trench_drain_ew',
+          wornKind: 'trench_drain_ew_clogged',
+          axis: 'ew',
+          center: true,
+          zones: { default: { bay: 0.75 } },
+          worn: { default: 0.3, ransacked: 0.6 },
+        },
+        {
+          sheet: 'floor-garage',
+          kind: 'paint_line',
+          wornKind: 'paint_line_worn',
+          stall: 4,
+          zones: { default: { bay: 0.9 } },
+          worn: { default: 0.4, ransacked: 0.6 },
+        },
+      ],
+      stamps: {
+        sheet: 'floor-garage',
+        zones: { default: { bay: 0.5 }, ransacked: { bay: 0.7 } },
+        kinds: { default: { oil_slick: 1 } },
+      },
+      decals: [
+        {
+          sheet: 'floor-garage',
+          chance: { default: 0.08, ransacked: 0.12 },
+          kinds: {
+            default: { oil_drip: 3, oil_stain: 2, tire_marks: 2.5, grime: 2, drain_grate: 0.8, bolts: 0.5 },
+            ransacked: { oil_drip: 2.5, oil_stain: 2.5, oil_stain_large: 1, tire_marks: 2.5, grime: 2.5, kitty_litter: 1, drain_grate: 0.8, bolts: 1 },
+          },
+          byZone: {
+            bunks: { oil_drip: 0, oil_stain: 0, oil_stain_large: 0, tire_marks: 0, grime: 0, drain_grate: 0, bolts: 0, kitty_litter: 0 },
+            kitchen: { oil_drip: 0, oil_stain: 0, oil_stain_large: 0, tire_marks: 0, grime: 0, drain_grate: 0, bolts: 0, kitty_litter: 0 },
+          },
+        },
+        {
+          sheet: 'floor-stains',
+          chance: { default: 0.05, ransacked: 0.12 },
+          kinds: {
+            default: { boot_prints: 3, water_stain: 2, grime: 1.5, crumbs: 1, paper: 1 },
+            ransacked: { boot_prints: 2.5, glass: 2, blood: 1.5, grime: 2, water_stain: 1.5, paper: 1.5, soot: 1, crumbs: 1 },
+          },
+          byZone: {
+            bay: { crumbs: 0, paper: 0.3, water_stain: 1.5, soot: 2 },
+            bunks: { crumbs: 0.3, paper: 2 },
+            kitchen: { crumbs: 4, water_stain: 1.5 },
+          },
+        },
+      ],
+    },
     // THE shared earthen set: storm / root cellars (one `floor` zone), later sheds and barns.
     cellar: {
       seedSalt: 0xCE11,
@@ -5809,6 +7581,80 @@ export const CONFIG = {
         chance: { default: 0.1 },
         kinds: { default: { straw: 3, grit: 2, mud_puddle: 1.5, splinters: 1.5, wrappers: 1, batteries: 0.5 } },
       },
+    },
+    // The warehouse (`CONFIG.warehouseInteriors`): sealed concrete on the floor and the dock strip, a hazard
+    // stripe along the roll-up doors' north row, yellow aisle lines across the floor, a hazard lane through
+    // the dock; pallet ghosts where stock stood, forklift tracks, oil, shrink wrap, broken pallets, spilled
+    // stock once ransacked; a tidy vinyl / linoleum office box.
+    warehouse: {
+      seedSalt: 0xA4E2,
+      zones: {
+        floor: { 'concrete-floor': 0.7, 'concrete-military': 0.3 },
+        dock: { 'concrete-floor': 0.7, 'concrete-military': 0.3 },
+        office: { 'vinyl-plain': 0.6, linoleum: 0.4 },
+      },
+      fallback: 'concrete-floor',
+      variants: { default: [0.42, 0.2, 0.15, 0.12, 0.11], ransacked: [0.28, 0.16, 0.16, 0.18, 0.22] },
+      lines: [
+        {
+          sheet: 'warehouse-floor-decals', kind: 'hazard_stripe_ew', wornKind: 'hazard_stripe_ew_worn', axis: 'ew', first: true, stall: 1,
+          zones: { default: { floor: 0.75 } },
+          worn: { abandoned: 0.25, ransacked: 0.5 },
+        },
+        {
+          sheet: 'warehouse-floor-decals', kind: 'aisle_line_ew', wornKind: 'aisle_line_ew_worn', axis: 'ew', stall: 4,
+          zones: { default: { floor: 0.85 }, ransacked: { floor: 0.75 } },
+          worn: { abandoned: 0.3, ransacked: 0.55 },
+        },
+        {
+          sheet: 'warehouse-floor-decals', kind: 'hazard_stripe_ew', wornKind: 'hazard_stripe_ew_worn', axis: 'ew', center: true,
+          zones: { default: { dock: 0.5 } },
+          worn: { abandoned: 0.3, ransacked: 0.55 },
+        },
+      ],
+      stamps: [
+        { sheet: 'warehouse-floor-decals', zones: { default: { floor: 0.6, dock: 0.7 } }, kinds: { default: { pallet_ghost: 1 } } },
+        { sheet: 'warehouse-floor-decals', zones: { default: { floor: 0.35 } }, kinds: { default: { pallet_ghost: 1 } } },
+        { sheet: 'floor-garage', zones: { default: { floor: 0.15, dock: 0.2 } }, kinds: { default: { oil_slick: 1 } } },
+      ],
+      decals: [
+        {
+          sheet: 'floor-garage',
+          chance: { default: 0.05, ransacked: 0.08 },
+          kinds: {
+            default: { oil_stain: 2, oil_drip: 2, tire_marks: 3, grime: 2, sawdust: 1.5, drain_grate: 0.4 },
+            ransacked: { oil_stain: 2, oil_drip: 2, tire_marks: 3, grime: 3, sawdust: 1.5, bolts: 1, drain_grate: 0.4 },
+          },
+          byZone: { office: { tire_marks: 0, oil_stain: 0.2, oil_drip: 0.2, drain_grate: 0, sawdust: 0.3 } },
+        },
+        {
+          sheet: 'warehouse-floor-decals',
+          chance: { default: 0.06, ransacked: 0.1 },
+          kinds: {
+            default: { pallet_shadow: 3, forklift_tracks: 3, shrink_wrap: 1.5, pallet_boards: 0.8 },
+            ransacked: { pallet_shadow: 2, forklift_tracks: 2.5, shrink_wrap: 3, pallet_boards: 2.5 },
+          },
+          byZone: {
+            dock: { pallet_shadow: 1.5, pallet_boards: 1.5 },
+            office: { pallet_shadow: 0, forklift_tracks: 0, shrink_wrap: 0.2, pallet_boards: 0 },
+          },
+        },
+        {
+          sheet: 'storefront-floor-decals',
+          chance: { default: 0.025, ransacked: 0.07 },
+          kinds: {
+            default: { cardboard: 3, wrappers: 1, boot_prints: 1.5, receipts: 0.5 },
+            ransacked: { cardboard: 4, wrappers: 2, boot_prints: 2, receipts: 1.5, bottle_glass: 0.8 },
+          },
+          byZone: { office: { cardboard: 0.3, receipts: 4, wrappers: 1.5 } },
+        },
+        {
+          sheet: 'floor-litter',
+          chance: { default: 0, ransacked: 0.04 },
+          kinds: { default: { tin_cans: 4, splinters: 2, grit: 1 } },
+          byZone: { office: { tin_cans: 0.3, splinters: 0 } },
+        },
+      ],
     },
   },
 

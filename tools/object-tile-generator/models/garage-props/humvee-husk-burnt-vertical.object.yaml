@@ -1,0 +1,14 @@
+# Burnt-out variant of humvee-husk-stripped-vertical.object.yaml (same geometry): paint burnt off to
+# ashy char, the seats burnt to their frames, heat rust blooming through. Origin and collider as the
+# base husk's.
+name: humvee-husk-burnt-vertical
+description: A burnt-out Humvee husk on cinder blocks, blackened by fire, seats burnt down, rusting.
+cells: [3, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint: {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  trim:  {ramp: tank-wreck-char, bands: [0.3, 0.95, 0.99], priority: 2}
+  seat:  {ramp: campfire-ash, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+instances:
+  - {include: humvee-husk-stripped-vertical.object.yaml, foot: [24, 62], seed: 1}

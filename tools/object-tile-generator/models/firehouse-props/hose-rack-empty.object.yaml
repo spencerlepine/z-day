@@ -1,0 +1,34 @@
+# The hose rack emptied (1x2): hose-rack picked bare, the shelves empty but for one flattened length
+# of hose sagging off the bottom shelf onto the floor, the nozzle gone. Same footprint and collider.
+name: hose-rack-empty
+description: The steel hose rack stripped bare, one flat length of hose sagging onto the floor.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: trash-can-steel, bands: [-0.3, 0.15, 0.6]}
+  back:   {ramp: trash-can-steel, bands: [0.5, 0.9, 0.99]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  hose:   {ramp: church-linen, bands: [-0.1, 0.4, 0.8]}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tag:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  hose: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: back, box: {c: [0, 0.58, 0.72], half: [0.36, 0.02, 0.62]}, regions: [{where: "(z > 1.2) & (abs(x) < 0.2)", mat: tag}]}
+  - {group: frame, mat: frame, box: {c: [-0.35, 0.4, 0.68], half: [0.025, 0.2, 0.68]}}
+  - {group: frame, mat: frame, box: {c: [0.35, 0.4, 0.68], half: [0.025, 0.2, 0.68]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.4, 0.12], half: [0.34, 0.2, 0.02]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.4, 0.66], half: [0.34, 0.2, 0.02]}, regions: [{where: "np.sin(x * 23.0) > 0.6", mat: rust}]}
+  - {group: frame, mat: frame, box: {c: [0, 0.4, 1.34], half: [0.36, 0.2, 0.02]}}
+  # one flat length sagging off the bottom shelf to the floor, its coupling in front
+  - {group: hose, mat: hose, rot: [-40, 0, 0], box: {c: [-0.05, 0.22, 0.1], half: [0.07, 0.14, 0.015]}}
+  - {group: hose, mat: hose, rot: [0, 0, 25], box: {c: [0.02, 0.08, 0.015], half: [0.07, 0.12, 0.015]}}
+  - {group: hose, mat: brass, box: {c: [0.08, -0.03, 0.03], half: [0.05, 0.03, 0.03], radius: 0.015}}

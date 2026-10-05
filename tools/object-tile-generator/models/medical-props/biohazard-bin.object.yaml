@@ -1,0 +1,43 @@
+# A biohazard waste bin (1x1): a red pedal step-can with a domed lid, a yellow-and-black biohazard
+# label band round its middle and a red bag rim showing under the lid, a white sharps box beside it.
+# Generic: infirmary, clinic, hospital, lab (quarantine wing). Collides on its footprint. Base for
+# biohazard-bin-tipped.
+name: biohazard-bin
+description: A red biohazard pedal bin with a yellow warning band, a white sharps box beside it.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.15, 0.6]}
+  label:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  ink:    {ramp: radio-panel, bands: [-0.6, -0.2, 0.3], priority: 3}
+  bag:    {ramp: comms-wire, bands: [-0.3, 0.3], priority: 2}
+  pedal:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  sharps: {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  bin: {k: 0.02}
+  lid: {k: 0.0, join: 0.0}
+  box: {k: 0.0, join: 0.0}
+
+parts:
+  - group: bin
+    mat: red
+    cone: {a: [-0.1, 0.3, 0.02], b: [-0.1, 0.3, 0.42], r1: 0.2, r2: 0.22}
+    regions:
+      - {where: "(abs(z - 0.24) < 0.06)", mat: label}
+      - {where: "(abs(z - 0.24) < 0.03) & (abs(x + 0.1) < 0.04) & (y < 0.2)", mat: ink}
+  - {group: bin, mat: pedal, box: {c: [-0.1, 0.08, 0.03], half: [0.08, 0.04, 0.015]}}
+  - {group: lid, mat: bag, cone: {a: [-0.1, 0.3, 0.44], b: [-0.1, 0.3, 0.46], r1: 0.225, r2: 0.225}}
+  - {group: lid, mat: red, ellipsoid: {c: [-0.1, 0.3, 0.47], r: [0.22, 0.22, 0.07]}}
+  # the sharps box
+  - group: box
+    mat: sharps
+    box: {c: [0.28, 0.22, 0.13], half: [0.1, 0.09, 0.13], radius: 0.015}
+    regions:
+      - {where: "z > 0.22", mat: red}
+      - {where: "(y < 0.14) & (abs(z - 0.12) < 0.03)", mat: label}

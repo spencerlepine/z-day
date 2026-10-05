@@ -1,0 +1,38 @@
+# An examination table (1x2): a white enamel steel cabinet base with drawers, a padded dark teal vinyl
+# top with its head section raised at the north end, a strip of white exam paper pulled down its
+# length from the roll at the head, and a pull-out step at the foot. Generic: infirmary exam room,
+# clinic, hospital, school nurse, lab. Collides on its footprint. Base for exam-table-ransacked-vertical.
+name: exam-table-vertical
+description: A padded teal vinyl exam table on an enamel drawer base, exam paper pulled down it, a step at the foot.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  enamel: {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: house-porcelain, bands: [0.9, 1.2, 1.5], priority: 2}
+  vinyl:  {ramp: medical-vinyl, bands: [-0.3, 0.15, 0.6]}
+  paper:  {ramp: church-linen, bands: [-0.4, 0.0, 0.5], priority: 2}
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: enamel
+    box: {c: [0, 0.98, 0.3], half: [0.3, 0.68, 0.3], radius: 0.015}
+    regions:
+      - {where: "(y < 0.32) & ((abs(z - 0.2) < 0.012) | (abs(z - 0.42) < 0.012))", mat: seam}
+  - {group: base, mat: enamel, box: {c: [0, 0.18, 0.12], half: [0.24, 0.12, 0.03], radius: 0.01}}
+  - {group: top, mat: vinyl, box: {c: [0, 0.82, 0.64], half: [0.34, 0.62, 0.05], radius: 0.04}}
+  - {group: top, mat: vinyl, rot: [0, 0, -25], box: {c: [0, 1.56, 0.76], half: [0.34, 0.22, 0.05], radius: 0.04}}
+  - {group: bits, mat: paper, box: {c: [0, 0.95, 0.7], half: [0.2, 0.55, 0.01]}}
+  - {group: bits, mat: paper, cone: {a: [-0.22, 1.76, 0.9], b: [0.22, 1.76, 0.9], r1: 0.045, r2: 0.045}}
+  - {group: bits, mat: chrome, box: {c: [0, 0.32, 0.32], half: [0.08, 0.012, 0.012]}}
+  - {group: bits, mat: chrome, box: {c: [0, 0.32, 0.1], half: [0.08, 0.012, 0.012]}}

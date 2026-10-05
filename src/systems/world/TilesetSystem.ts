@@ -160,6 +160,23 @@ export interface TileAnimation {
   frameDuration: number;
 }
 
+/**
+ * One whole object from an object sheet, for a system that acts on the object as a unit (a bed
+ * slept in) rather than tile by tile. Found by name or by the gid of its top-left tile.
+ */
+export interface SheetObject {
+  /** Its key in the sheet JSON, e.g. `single-bed-vertical`. */
+  name: string;
+  /** The tileset it lives on — `ensureLoaded` it before `getObjectTexture`. */
+  tileset: string;
+  /** Size in tiles. */
+  width: number;
+  height: number;
+  /** Top-left cell on the sheet, in tiles. */
+  column: number;
+  row: number;
+}
+
 /** One sliced tile of a multi-tile object, as authored in an object sheet JSON. */
 interface ObjectTileDef {
   gid: number;
@@ -279,6 +296,10 @@ export class TilesetSystem {
   private loading = new Map<string, Promise<void>>();
   private textureCache = new Map<number, Texture>();
   private animations = new Map<number, TileAnimation>();
+  /** Every sheet object, by the gid of its top-left tile and by name (first sheet wins a name). */
+  private objectsByOrigin = new Map<number, SheetObject>();
+  private objectsByName = new Map<string, SheetObject>();
+  private objectTextureCache = new Map<SheetObject, Texture>();
 
   /**
    * Fetches tileset metadata but does NOT load any images. Object sheets discovered
@@ -288,12 +309,63 @@ export class TilesetSystem {
     const response = await fetch(resolveAssetPath(registryPath));
     const data: { tilesets: TilesetDef[] } = await response.json();
 
-    const objectSheets = Object.values(OBJECT_SHEET_MODULES)
+    const sheets = Object.values(OBJECT_SHEET_MODULES)
       .map((mod) => mod.default)
-      .filter(isObjectSheet)
-      .map(objectSheetToTileset);
+      .filter(isObjectSheet);
+    for (const sheet of sheets) this.indexObjects(sheet);
 
-    this.registry = [...data.tilesets, ...objectSheets];
+    this.registry = [...data.tilesets, ...sheets.map(objectSheetToTileset)];
+  }
+
+  private indexObjects(sheet: ObjectSheetDef): void {
+    for (const [name, object] of Object.entries(sheet.objects)) {
+      const origin = Object.values(object.tiles).find((tile) =>
+        tile.position.x === object.position.x * sheet.tileWidth
+        && tile.position.y === object.position.y * sheet.tileHeight);
+      if (!origin) continue;
+      const entry: SheetObject = {
+        name,
+        tileset: sheet.name,
+        width: object.size.x,
+        height: object.size.y,
+        column: object.position.x,
+        row: object.position.y,
+      };
+      this.objectsByOrigin.set(origin.gid, entry);
+      if (!this.objectsByName.has(name)) this.objectsByName.set(name, entry);
+    }
+  }
+
+  /** The object whose top-left tile is `gid`, or null for any other tile. Needs no image loaded. */
+  getObjectAtOrigin(gid: number): SheetObject | null {
+    return this.objectsByOrigin.get(gid) ?? null;
+  }
+
+  getObjectByName(name: string): SheetObject | null {
+    return this.objectsByName.get(name) ?? null;
+  }
+
+  /** The object's whole image, or null until its tileset is loaded. */
+  getObjectTexture(object: SheetObject): Texture | null {
+    const cached = this.objectTextureCache.get(object);
+    if (cached) return cached;
+
+    const ts = this.loaded.get(object.tileset);
+    if (!ts) return null;
+
+    const srcTileW = ts.texture.source.width / ts.columns;
+    const srcTileH = ts.texture.source.height / ts.rows;
+    const texture = new Texture({
+      source: ts.texture.source,
+      frame: new Rectangle(
+        object.column * srcTileW,
+        object.row * srcTileH,
+        object.width * srcTileW,
+        object.height * srcTileH,
+      ),
+    });
+    this.objectTextureCache.set(object, texture);
+    return texture;
   }
 
   /** Loads images for the named tilesets. Skips already-loaded sheets. */

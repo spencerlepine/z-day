@@ -1,0 +1,42 @@
+# The instrument trolley toppled (1x1), for the ransacked skin: instrument-trolley tipped onto its
+# back, casters in the air, its tray, kidney dish and instruments scattered across the floor in front.
+# Same footprint and collider.
+name: instrument-trolley-toppled
+description: The stainless instrument cart tipped onto its back, its tray, dish and instruments scattered across the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  dish:   {ramp: diner-frost, bands: [-0.3, 0.2, 0.7], priority: 2}
+  gauze:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 3}
+  blood:  {ramp: church-blood, bands: [-0.3, 0.3], priority: 4}
+
+groups:
+  floor: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+
+parts:
+  # the tray and its spill on the floor in front
+  - {group: floor, mat: steel, rot: [0, 18, 0], box: {c: [0.12, 0.08, 0.02], half: [0.22, 0.1, 0.02]}}
+  - {group: floor, mat: dish, ellipsoid: {c: [-0.24, 0.06, 0.025], r: [0.1, 0.06, 0.025]}}
+  - group: floor
+    mat: gauze
+    box: {c: [0.3, 0.04, 0.012], half: [0.08, 0.05, 0.012]}
+    regions:
+      - {where: "x < 0.3", mat: blood}
+  - {group: floor, mat: steel, cone: {a: [-0.08, -0.04, 0.015], b: [0.08, -0.02, 0.015], r1: 0.014, r2: 0.012}}
+  # the cart on its back: shelves standing up, legs reaching south, casters up
+  - {group: frame, mat: steel, box: {c: [0, 0.44, 0.3], half: [0.3, 0.012, 0.18]}}
+  - {group: frame, mat: steel, box: {c: [0, 0.38, 0.03], half: [0.3, 0.06, 0.02]}}
+  - {group: frame, mat: steel, cone: {a: [-0.28, 0.44, 0.14], b: [-0.28, 0.2, 0.14], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: steel, cone: {a: [0.28, 0.44, 0.14], b: [0.28, 0.2, 0.14], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: steel, cone: {a: [-0.28, 0.44, 0.44], b: [-0.28, 0.2, 0.44], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: steel, cone: {a: [0.28, 0.44, 0.44], b: [0.28, 0.2, 0.44], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [-0.28, 0.18, 0.14], r: [0.03, 0.025, 0.03]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [0.28, 0.18, 0.14], r: [0.03, 0.025, 0.03]}}

@@ -127,6 +127,10 @@ def door(wl, mats, u, f, seed):
             wl.add((u, 2, sill + 3, u + int(dw * 0.6), 3, dh - 1), mats["door"], "door-leaf", uncut=True)
         elif state == "boarded":
             _boards(wl, u, u + dw, sill + 1, dh, 3, "door-boards", seed + u + 5)
+        elif state == "barricaded":    # a scrap sheet over the doorway, two planks nailed across it
+            _scrap_sheet(wl, u - 1, u + dw + 1, sill, dh - 1, "door-scrap", seed + u + 7)
+            _plank(wl, u - 2, sill + 3, u + dw + 2, dh - 4, "door-boards", BOARD_MATS[0], v0=-2)
+            _plank(wl, u - 2, dh - 4, u + dw + 2, sill + 3, "door-boards", BOARD_MATS[2], v0=-3)
     if fr:
         wl.decal((u - fr, -1, 0, u + dw + fr, 0.5, dh + fr), mats["trim"], "door-frame")
 
@@ -149,6 +153,8 @@ def window(wl, mats, u, z, f, seed):
         wl.decal((u, depth - 0.5, z, u + w, depth + 0.5, z + h), "glass_shards", "shards")
     elif state == "boarded":
         _boards(wl, u, u + w, z, z + h, 2, "window-boards", seed + u)
+    elif state == "scrap":     # a sheet of scrap metal / ply bolted over the opening
+        _scrap_sheet(wl, u - fr - 1, u + w + fr + 1, z - fr, z + h + fr, "window-scrap", seed + u + z)
     elif state == "louvred":
         wl.decal((u, depth - 0.5, z, u + w, depth + 0.5, z + h), "louvre_dark", "louvre")
     elif state == "shuttered":
@@ -844,3 +850,236 @@ def roof_scatter(f, block_px, inset, seed):
             g.update(w=w, d=d)
         out.append(g)
     return out
+
+
+# --- cross-cutting layers (opt-in): survivor fortification, painted symbols, graffiti, drips, north moss.
+# Painted marks are pixel masks (rows top -> bottom) laid as 1 px decal runs: on a wall in the wall
+# frame (1:1 with the screen when the wall faces the camera), on a roof as screen-aligned prisms so the
+# letters stay square on any roof shape and in any facing.
+
+LAYER_FEATURES = ("graffiti", "paint", "smear", "barricade", "drips")   # laid in model.py after the windows
+SCRAP_MATS = ("layer_scrap_tin", "plate_rust", "layer_scrap_ply", "layer_scrap_galv")
+
+
+def _scrap_sheet(wl, ua, ub, za, zb, tag, seed, v0=-1, mat=None):
+    """A scrap sheet nailed flat over the wall from ua..ub, za..zb, hung a little askew."""
+    r = lambda k: hash01(k, seed, 61)
+    m = mat or SCRAP_MATS[int(r(0) * len(SCRAP_MATS))]
+    t = (r(1) - 0.5) * 2
+    _plank(wl, ua, za - 0.5 + t / 2, ub, za - 0.5 - t / 2, tag, m, v0=v0, thick=zb - za + 0.5)
+
+
+def _glyph(rows):
+    return np.array([[c == "#" for c in r] for r in rows], bool)
+
+
+PAINT_GLYPHS = {k: _glyph(v) for k, v in {
+    "A": [".#.", "#.#", "###", "#.#", "#.#"], "B": ["##.", "#.#", "##.", "#.#", "##."],
+    "C": [".##", "#..", "#..", "#..", ".##"], "D": ["##.", "#.#", "#.#", "#.#", "##."],
+    "E": ["###", "#..", "##.", "#..", "###"], "F": ["###", "#..", "##.", "#..", "#.."],
+    "G": [".##", "#..", "#.#", "#.#", ".##"], "H": ["#.#", "#.#", "###", "#.#", "#.#"],
+    "I": ["###", ".#.", ".#.", ".#.", "###"], "J": ["..#", "..#", "..#", "#.#", ".#."],
+    "K": ["#.#", "#.#", "##.", "#.#", "#.#"], "L": ["#..", "#..", "#..", "#..", "###"],
+    "M": ["#...#", "##.##", "#.#.#", "#...#", "#...#"], "N": ["#..#", "##.#", "#.##", "#..#", "#..#"],
+    "O": ["###", "#.#", "#.#", "#.#", "###"], "P": ["##.", "#.#", "##.", "#..", "#.."],
+    "Q": [".#.", "#.#", "#.#", "#.#", ".##"], "R": ["##.", "#.#", "##.", "#.#", "#.#"],
+    "S": ["###", "#..", "###", "..#", "###"], "T": ["###", ".#.", ".#.", ".#.", ".#."],
+    "U": ["#.#", "#.#", "#.#", "#.#", "###"], "V": ["#.#", "#.#", "#.#", "#.#", ".#."],
+    "W": ["#...#", "#...#", "#.#.#", "##.##", "#...#"], "X": ["#.#", "#.#", ".#.", "#.#", "#.#"],
+    "Y": ["#.#", "#.#", ".#.", ".#.", ".#."], "Z": ["###", "..#", ".#.", "#..", "###"],
+    "!": ["#", "#", "#", ".", "#"], "-": ["...", "...", "###", "...", "..."],
+    "1": [".#", "##", ".#", ".#", ".#"], "2": ["##.", "..#", ".#.", "#..", "###"],
+    "3": ["##.", "..#", ".#.", "..#", "##."], "4": ["#.#", "#.#", "###", "..#", "..#"],
+}.items()}
+
+# symbols: `glyph: x | cross | arrow_l | arrow_r | arrow_u | arrow_d | circle_x`
+PAINT_SYMBOLS = {k: _glyph(v) for k, v in {
+    "x": ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
+    "cross": ["..#..", "..#..", "#####", "..#..", "..#.."],
+    "arrow_r": ["..#..", "...#.", "#####", "...#.", "..#.."],
+    "arrow_l": ["..#..", ".#...", "#####", ".#...", "..#.."],
+    "arrow_u": ["..#..", ".###.", "#.#.#", "..#..", "..#.."],
+    "arrow_d": ["..#..", "..#..", "#.#.#", ".###.", "..#.."],
+    "circle_x": [".###.", "##.##", "#.#.#", "##.##", ".###."],
+}.items()}
+
+PAINT_DRIPS = {"layer_paint_white": "layer_paint_white_drip", "layer_paint_red": "layer_paint_red_drip",
+               "layer_blood": "layer_blood_drip"}
+
+
+def text_mask(text=None, glyph=None, scale=1):
+    """A painted word (PAINT_GLYPHS letters, spaces) or a symbol as a bool mask, `scale` px per pixel."""
+    if glyph:
+        m = PAINT_SYMBOLS[glyph]
+    else:
+        cols = []
+        for ch in str(text).upper():
+            if ch == " ":
+                cols.append(np.zeros((5, 2), bool))
+            else:
+                if cols and cols[-1].shape[1] != 2:
+                    cols.append(np.zeros((5, 1), bool))
+                cols.append(PAINT_GLYPHS[ch])
+        m = np.concatenate(cols, 1) if cols else np.zeros((5, 1), bool)
+    return np.kron(m, np.ones((scale, scale), bool)).astype(bool)
+
+
+TAG_LETTERS = "AEKNRSTXZ"
+
+
+def tag_mask(seed, letters=None):
+    """A spray tag: 3-4 letters, italic, each bobbing a pixel, run together over a swoosh underline."""
+    r = lambda k: hash01(k, seed, 63)
+    if letters is None:
+        n = 3 + int(r(0) * 2)
+        letters = "".join(TAG_LETTERS[int(r(1 + k) * len(TAG_LETTERS))] for k in range(n))
+    gl = [PAINT_GLYPHS[c] for c in letters]
+    W = sum(g.shape[1] for g in gl) + len(gl) + 5
+    m = np.zeros((8, W), bool)
+    x = 1
+    for k, g in enumerate(gl):
+        dy = int(r(10 + k) * 2)
+        for row in range(5):
+            sh = (4 - row) // 2                                  # italic: the top leans right
+            m[row + dy, x + sh:x + sh + g.shape[1]] |= g[row]
+        x += g.shape[1] + (1 if r(20 + k) < 0.7 else 0)
+    m[7, 0:x] = True                                             # the swoosh under it, flicked up at the end
+    m[6, x:x + 1] = True
+    m[5, x + 1:x + 2] = True
+    return m[:, :max(x + 2, 1)]
+
+
+def throwup_mask(seed, letters=None):
+    """A throw-up: 2-3 bubble letters (scale 2), filled, with a 1 px outline round them. -> (fill, outline)."""
+    r = lambda k: hash01(k, seed, 64)
+    if letters is None:
+        n = 2 + int(r(0) * 2)
+        letters = "".join("AEKNORSZ"[int(r(1 + k) * 8)] for k in range(n))
+    fill = text_mask(letters, scale=2)
+    fill = np.pad(fill, 1)
+    near = fill.copy()
+    near[1:] |= fill[:-1]
+    near[:-1] |= fill[1:]
+    near[:, 1:] |= fill[:, :-1]
+    near[:, :-1] |= fill[:, 1:]
+    return fill, near & ~fill
+
+
+def _runs(row):
+    out, x = [], 0
+    while x < len(row):
+        if row[x]:
+            a = x
+            while x < len(row) and row[x]:
+                x += 1
+            out.append((a, x))
+        x += 1
+    return out
+
+
+def mask_on_wall(wl, mask, u, z, mat, tag, v0=-1):
+    """Lay a mask on a wall: its bottom row at z, left column at u (painting what stands out to v0)."""
+    H = mask.shape[0]
+    for r in range(H):
+        zz = z + H - 1 - r
+        for a, b in _runs(mask[r]):
+            wl.decal((u + a, v0, zz, u + b, 0.5, zz + 1), mat, tag)
+
+
+def mask_on_roof(mask, centre, zc, ex, ey, clip, mat, tag):
+    """A mask painted on a roof as seen from the camera: each run is a prism aligned with the screen
+    (world x across, world y + z down the rows), so letters stay square on a slope and in every facing.
+    centre = local (x, y) the mask's middle sits on, zc the roof's z there; ex / ey = the world x / y
+    axes in local plan coords; clip = local (x0, y0, x1, y1, z0, z1) the prisms are held inside."""
+    H, W = mask.shape
+    cx, cy = round(centre[0]), round(centre[1])
+    zc = round(zc)
+    kx, ky = ex[0] * cx + ex[1] * cy, ey[0] * cx + ey[1] * cy
+    x0, y0, x1, y1, z0, z1 = clip
+    bound = [(-1, 0, 0, -x0), (1, 0, 0, x1), (0, -1, 0, -y0), (0, 1, 0, y1), (0, 0, -1, -z0), (0, 0, 1, z1)]
+    out = []
+    for r in range(H):
+        s0 = H // 2 - 1 - r                                       # screen rows above the centre
+        for a, b in _runs(mask[r]):
+            ua, ub = a - W // 2, b - W // 2
+            P = bound + [(ex[0], ex[1], 0, ub + kx), (-ex[0], -ex[1], 0, -(ua + kx)),
+                         (ey[0], ey[1], 1, s0 + 1 + ky + zc), (-ey[0], -ey[1], -1, -(s0 + ky + zc))]
+            out.append(Solid(P, mat, tag=tag))
+    return out
+
+
+def drip_box(u0, u1, z_top, length):
+    """A wall-frame decal box that streak coverage runs down from: under a sill, a sign, a painted word."""
+    return (u0, -1, max(0, z_top - length), u1, 0.5, z_top)
+
+
+def free_spot(L, top, w, h, blocked, rng, zs=None, margin=2):
+    """Somewhere on a wall of length L (wall top `top`) a w x h mark fits clear of `blocked`
+    [(u0, z0, u1, z1)]: tries seeded spots on preferred heights `zs`; None if the wall is full."""
+    zs = zs or [3, 5, 2]
+    for z in zs:
+        if z + h > top - 1:
+            continue
+        us = list(range(2, int(L - w - 1)))
+        rng.shuffle(us)
+        for u in us:
+            if all(u + w + margin <= a or u - margin >= b or z + h + margin <= c or z - margin >= d
+                   for a, c, b, d in blocked):
+                return u, z
+    return None
+
+
+def barricade(wl, f, L, top, blocked, walls_free, seed):
+    """Scrap piled against the foot of a wall where survivors dug in: sheets of tin, ply and rusted
+    plate leaning on it side by side, a plank nailed across, filling the stretches between the
+    ground-floor openings (`blocked`). f: h (default 9), u0 / u1 (default the whole wall)."""
+    r = lambda k: hash01(k, seed, 67)
+    h = min(f.get("h", 9), top - 2)
+    lo, hi = f.get("u0", 1), f.get("u1", L - 1)
+    low = sorted((a - 2, b + 2) for a, c, b, d in blocked if c < h + 2)
+    spans, u = [], lo
+    for a, b in low + [(hi, hi)]:
+        if a - u >= 6:
+            spans.append((u, min(a, hi)))
+        u = max(u, b)
+    k = 0
+    for a, b in spans:
+        u = a
+        while b - u >= 4:
+            w = int(5 + r(k) * 7)
+            if b - (u + w) < 4:
+                w = b - u
+            if walls_free(u + w / 2, 2):
+                ht = h - int(r(k + 100) * 4)
+                t = (r(k + 200) - 0.5) * 3
+                m = SCRAP_MATS[int(r(k + 300) * len(SCRAP_MATS))]
+                # alternate sheets stand a half pixel further out, so overlaps are clean
+                v0 = -1 if k % 2 == 0 else -0.5
+                wl.add_planes([(-1, 0, 0, -u), (1, 0, 0, u + w), (0, -1, 0, -v0), (0, 1, 0, 0),
+                               (0, 0, -1, 0), (t / w, 0, 1, ht + t / 2 + t / w * u)], m, "barricade")
+            u += w - 1
+            k += 1
+        if b - a >= 10 and r(k + 400) < 0.7:        # a plank across the lot
+            za = 3 + r(k + 500) * 2
+            _plank(wl, a, za, b, za + (r(k + 600) - 0.5) * 2, "barricade-plank", BOARD_MATS[int(r(k + 700) * 3)], v0=-2)
+
+
+def graffiti_marks(f, seed):
+    """The masks for one graffiti feature: [(mask, mat)] in paint order, and its (w, h)."""
+    style = f.get("style", "tag")
+    s = int(f.get("seed", 0)) * 7919 + seed
+    paints = ["layer_paint_black", "layer_paint_red", "layer_paint_blue", "layer_paint_white"]
+    if style == "throwup":
+        fill, line = throwup_mask(s, f.get("letters"))
+        fm = f.get("mat", ("layer_paint_white", "layer_paint_yellow", "layer_paint_blue")[int(hash01(1, s, 65) * 3)])
+        lm = f.get("outline", "layer_paint_black" if fm != "layer_paint_blue" else "layer_paint_white")
+        return [(line, lm), (fill, fm)], fill.shape[::-1]
+    m = tag_mask(s, f.get("letters"))
+    return [(m, f.get("mat", paints[int(hash01(2, s, 65) * len(paints))]))], m.shape[::-1]
+
+
+def smear(wl, u, z, f, seed):
+    """A blood smear on the wall: a ragged blotch (w x h, default 8 x 5) with runs dripping off it."""
+    w, h = f.get("w", 8), f.get("h", 5)
+    wl.decal((u, -1, z, u + w, 0.5, z + h), f.get("mat", "layer_blood_smear"), "smear")
+    wl.decal(drip_box(u + 1, u + w - 1, z + 1, f.get("length", 6)), f.get("drip_mat", "layer_blood_drip"), "smear-drip")

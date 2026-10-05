@@ -1,0 +1,35 @@
+# A manual pallet jack (1x2) parked forks north: two long steel forks on little rollers, the chipped
+# safety-orange pump body at the south end and its loop handle standing up. Generic (warehouse dock,
+# later factory / store stock room). Collides on the pump body and the forks.
+name: pallet-jack
+description: A chipped orange manual pallet jack, forks to the north, its loop handle standing up.
+cells: [1, 2]
+foot: [8, 29]
+box: [12, 20]
+shadow: {rx: 6, ry: 9, dy: -9}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint: {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7]}
+  steel: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  wheel: {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  grip:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  forks: {k: 0.0}
+  body: {k: 0.02, join: 0.0}
+  handle: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: forks, mat: paint, box: {c: [-0.3, 0.92, 0.05], half: [0.05, 0.66, 0.05]}}
+  - {group: forks, mat: paint, box: {c: [0.3, 0.92, 0.05], half: [0.05, 0.66, 0.05]}}
+  - {group: forks, mat: wheel, cone: {a: [-0.34, 1.48, 0.04], b: [-0.26, 1.48, 0.04], r1: 0.04, r2: 0.04}}
+  - {group: forks, mat: wheel, cone: {a: [0.26, 1.48, 0.04], b: [0.34, 1.48, 0.04], r1: 0.04, r2: 0.04}}
+  - {group: body, mat: paint, box: {c: [0, 0.22, 0.12], half: [0.38, 0.1, 0.1], radius: 0.02}}
+  - {group: body, mat: steel, cone: {a: [0, 0.2, 0.16], b: [0, 0.2, 0.36], r1: 0.07, r2: 0.06}}
+  - {group: body, mat: wheel, cone: {a: [-0.08, 0.16, 0.07], b: [0.08, 0.16, 0.07], r1: 0.07, r2: 0.07}}
+  - {group: handle, mat: steel, cone: {a: [0, 0.18, 0.36], b: [0, 0.08, 0.95], r1: 0.035, r2: 0.035}}
+  - {group: handle, mat: grip, cone: {a: [-0.14, 0.06, 1.0], b: [0.14, 0.06, 1.0], r1: 0.045, r2: 0.045}}
+  - {group: handle, mat: grip, cone: {a: [-0.14, 0.06, 1.0], b: [0, 0.08, 0.9], r1: 0.035, r2: 0.035}}
+  - {group: handle, mat: grip, cone: {a: [0.14, 0.06, 1.0], b: [0, 0.08, 0.9], r1: 0.035, r2: 0.035}}

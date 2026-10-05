@@ -1,0 +1,43 @@
+# The valve station broken (1x1): valve-station with its hand wheel wrenched off and dropped on the
+# floor, the stem bent and rusted, water seeping from the riser's flange. Same footprint and collider.
+name: valve-station-broken
+description: The valve station broken, its hand wheel wrenched off and lying on the floor, the stem bent, water leaking round the riser.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  flange: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.7, -0.2, 0.3]}
+  wheel:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  water:  {ramp: utility-water, bands: [-0.3, 0.2], priority: 1}
+
+groups:
+  floor: {k: 0.0}
+  pipe: {k: 0.0}
+  valve: {k: 0.0, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: water, ellipsoid: {c: [-0.05, 0.14, 0.0], r: [0.4, 0.16, 0.012]}, noise: {amp: 0.03, freq: 9}}
+  - {group: pipe, mat: flange, ellipsoid: {c: [0, 0.22, 0.03], r: [0.2, 0.17, 0.03]}}
+  - group: pipe
+    mat: pipe
+    cone: {a: [0, 0.22, 0.0], b: [0, 0.22, 0.3], r1: 0.1, r2: 0.1}
+    regions:
+      - {where: "z < 0.12 + 0.03 * np.sin(x * 30.0)", mat: rust}
+  - {group: pipe, mat: pipe, cone: {a: [0.0, 0.22, 0.2], b: [0.34, 0.22, 0.2], r1: 0.08, r2: 0.08}}
+  - {group: pipe, mat: flange, ellipsoid: {c: [0.36, 0.22, 0.2], r: [0.03, 0.11, 0.11]}}
+  # the gate valve body and bonnet, the stem
+  - {group: valve, mat: iron, box: {c: [0, 0.22, 0.36], half: [0.13, 0.11, 0.08], radius: 0.03}}
+  - {group: valve, mat: iron, box: {c: [0, 0.22, 0.48], half: [0.07, 0.07, 0.05], radius: 0.02}}
+  - {group: valve, mat: rust, cone: {a: [0, 0.22, 0.52], b: [0.08, 0.2, 0.6], r1: 0.025, r2: 0.025}}
+  # the hand wheel wrenched off, on the floor in front
+  - {group: wheel, mat: wheel, ellipsoid: {c: [-0.22, 0.02, 0.03], r: [0.2, 0.16, 0.025]}}
+  - {group: wheel, mat: wheel, op: subtract, ellipsoid: {c: [-0.22, 0.02, 0.03], r: [0.13, 0.1, 0.1]}}
+  - {group: wheel, mat: wheel, box: {c: [-0.22, 0.02, 0.03], half: [0.16, 0.02, 0.02]}}

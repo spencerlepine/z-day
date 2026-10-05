@@ -1,0 +1,42 @@
+# The switchgear cabinet (1x2): a tall grey-green steel switchgear / transformer cabinet for a wall,
+# louvred vents top and bottom, a door with a yellow HIGH VOLTAGE plate, a black breaker handle and
+# a meter window, conduit stubs out of the top. Generic: substation bay, power plant, factory,
+# bunker generator room. Collides on its footprint (bottom row). Base for switchgear-cabinet-burnt.
+name: switchgear-cabinet
+description: A tall grey-green steel switchgear cabinet with louvred vents, a yellow high-voltage plate, a breaker handle and a meter window.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  vent:   {ramp: radio-panel, bands: [0.9, 1.2, 1.5], priority: 3}
+  plate:  {ramp: fire-hydrant-yellow, bands: [-0.6, -0.2, 0.3], priority: 4}
+  handle: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 4}
+  meter:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 4}
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.78], half: [0.32, 0.22, 0.78], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (abs(x) < 0.015) & (z > 0.1) & (z < 1.42)", mat: seam}
+      - {where: "(y < 0.2) & (abs(x) < 0.26) & (abs(z - 1.4) < 0.07) & (np.floor(z * 30) % 2 == 0)", mat: vent}
+      - {where: "(y < 0.2) & (abs(x) < 0.26) & (abs(z - 0.16) < 0.07) & (np.floor(z * 30) % 2 == 0)", mat: vent}
+      - {where: "z < 0.08 + 0.04 * np.sin(x * 23.0)", mat: rust}
+      - {where: "(y < 0.2) & (abs(x + 0.15) < 0.11) & (abs(z - 1.08) < 0.08)", mat: plate}
+      - {where: "(y < 0.2) & (abs(x - 0.15) < 0.08) & (abs(z - 1.1) < 0.06)", mat: meter}
+  - {group: bits, mat: handle, box: {c: [0.14, 0.17, 0.74], half: [0.03, 0.02, 0.1]}}
+  - {group: bits, mat: handle, box: {c: [-0.12, 0.17, 0.74], half: [0.02, 0.015, 0.04]}}
+  - {group: bits, mat: pipe, cone: {a: [-0.2, 0.4, 1.56], b: [-0.2, 0.4, 1.66], r1: 0.04, r2: 0.04}}
+  - {group: bits, mat: pipe, cone: {a: [0.2, 0.4, 1.56], b: [0.2, 0.4, 1.66], r1: 0.04, r2: 0.04}}

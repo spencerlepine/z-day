@@ -1,0 +1,12 @@
+# The chair row scattered (3x1), for the ransacked skin: chair-row-north-horizontal shoved out of line,
+# one chair knocked over onto its back (station-furniture's folding-chair-steel-toppled), one skewed
+# round, one gap where a chair was dragged off. Same cells and a `bbox` collider round what is left.
+name: chair-row-scattered-horizontal
+description: The row of steel folding chairs shoved out of line, one knocked over, one turned askew, one gone.
+cells: [3, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+instances:
+  - {include: ../station-furniture/folding-chair-steel.object.yaml, foot: [8, 15], turn: 155, pivot: [0, 0.27], seed: 2}
+  - {include: ../station-furniture/folding-chair-steel-toppled.object.yaml, foot: [39, 15], turn: 20, pivot: [0, 0.35], seed: 2}

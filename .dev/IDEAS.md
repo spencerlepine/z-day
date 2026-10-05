@@ -1,61 +1,48 @@
 ## Ideas
 
--> [IN PROG] Indoor rooms: /home/ec2-user/workplace/z-day/.dev/features/INDOOR-ROOM-CHECKLIST.md
   
 -> [IN PROG] Buildings: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OUTDOOR-BUILDINGS.md
 
 **P0 (must-have)** 
-
-- [BLOCKED] Build more enemy sprites
+-> [TODO] Indoor rooms: /home/ec2-user/workplace/z-day/.dev/features/INDOOR-ROOM-CHECKLIST.md
+-> [TODO] Draw a better item sprite for sleeping bag
+-> [TODO] Build more enemy sprites
   -> With outline (existing art style)
   -> 8 directional movement now!
   -> Better attack animations - make it holding weapons???
-- [BLOCKED] Build more boss sprites
+- [TODO] Build more boss sprites
   -> With outline (existing art style)
   -> 8 directional movement now!
   -> Better attack animations - make it holding weapons???
   -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
+-> [TODO] Pavement is buggy, not like real roads
 
 **P1 (nice-to-have)**
--> Don't render roomm title when we enter rooms - only overworld rooms..
--> Pavement is buggy, not like real roads
--> Walk slow when shooting, make it hard to run and shoot
--> Add white outline highlight to bunker doors
--> Indent 1/2 height holes for interiors, adds depth, basically an indoor cliff/ledge feature
-  -> the waist-high metal fence on ledge, big drop (industrial factory, like silo)
--> [TODO] New ground tiles: trenches, blast craters.
--> [TODO] Journal Feature
+-> New ground tiles: trenches, blast craters.
+-> Journal Feature
     -> Journal UI page, Achievements/Stats/Tasks? Rewards? Days alive
--> [TODO] Sleeper zombie
+-> Sleeper zombie
     -> Spawns in sleep mode
     -> Wakes up if there are player footsteps nearby!
--> [TODO] Sleeping bag Feature
-    -> Create sleeping bag world object, make it interactable
-    -> Create sleeping bag loot item, make it placeable (player can have it in his inventory)
-    -> We can also extend the interactable system and share it with stationary world objects like bed variations (in houses, indoors)
-    -> If player is within range, and they press the interact key, we "mount" the bed (like mounting the 50cal weapon) and it triggers the sleep transition.
-    -> black fade screen transition, reset to daytime, full heal the health bar
-    -> DO NOT change the hunger level, hunger status the same
--> [TODO] Player armor/items
+-> Player armor/items
     -> Maybe remove ARMS from the default player model, and have arms_boilerplate, then each item has arms_item_model standlone?
     - Feature: in-game weapon/item sprite, player is holding it (idle, and shoot/use animation) (with small animations like flash vfx)
     - Feature: in-game armor sprite, rendered on top of current player sprite
--> [TODO] Swamp Zombie
+-> Swamp Zombie
   -> Generate a sprite, 8 directional
    Swamp zombie, doesn't move, just popups up and throw posion balls (or brains)
   -> Just the head popping out of water, then arms come up when it throws
   -> Can plop into water and dissappear, needs idle animations. Like: underwater, half_above_water_creeping, above _water_notices_player, above_water_throw_animation
   -> Need to wire up a throwable item in-game, like grenade throwing
-
-
-**Honorable Mentions**
--> Indoor room generator makes bumpy walls for caves (like cliff rocky walls)
-- Rail road track ground tiles
-- Trains biome??
-- Red blast zone highlight (better UX, i can tell if I'm out of the blast zone, and it's easer to see the little grenade on ground. Maybe little flashing red radius outline)
-  -> also maybe show the landing spot of rockets? (half-way after they launch, then show it)
+-> Indoor room improvements
+  -> Rounder indoor walls (sewer)
+  -> More advanced indoor rooms, larger floor maps that overflow the viewpoirt (mostly underground or large buildings, not ground-level)
+  -> Indoor room generator makes bumpy walls for caves (like cliff rocky walls)
+  -> Indent 1/2 height holes for interiors, adds depth, basically an indoor cliff/ledge feature
+    -> the waist-high metal fence on ledge, big drop (industrial factory, like silo)
+- Trains biome
 - Weapon: Tear gas (cloud of gas), poision effect de-buff
-- More VFX (combat, movement, dash, smashes, breaking items)
+- More in-game VFX (combat, movement, dash, smashes, breaking items)
 - Big Feature: repairing items with material (radar/radio), like minor crafting?
   -> repair generators, doors, machines, to unlock new parts of the map!
   -> static objects can have "inventories"??
@@ -67,6 +54,7 @@
 -> Improve build mode:
   - make it much easier to place/pick up placeables..
   - rotate place-able items (Q/E keys)
+-> Ambient fog
 
 ## Game Content
 

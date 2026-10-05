@@ -1,0 +1,14 @@
+# Burnt-out variant of forklift-husk-vertical.object.yaml (same geometry): paint burnt off to ashy char,
+# the seat burnt to its frame, the tyres melted grey, heat rust blooming through. Origin and collider as
+# the base husk's.
+name: forklift-husk-burnt-vertical
+description: A burnt-out forklift, blackened by fire, seat burnt down, rust blooming through.
+cells: [2, 3]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint: {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  seat:  {ramp: campfire-ash, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tyre:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+instances:
+  - {include: forklift-husk-vertical.object.yaml, foot: [16, 46], seed: 1}

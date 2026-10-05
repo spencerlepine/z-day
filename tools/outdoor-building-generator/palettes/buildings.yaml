@@ -103,7 +103,20 @@ ramps:
   # labs (the underground lab's surface head-house): tan precast concrete panels
   lab_precast_tan: [[58, 54, 46], [84, 79, 68], [110, 104, 90], [134, 127, 110], [154, 146, 127]]  # lab: sand-tan exposed-aggregate precast panels, grimed
   # motels ('60s roadside motor court seen in the '90s): pastel stucco
-  motel_mint:      [[44, 52, 48], [64, 76, 70], [86, 100, 92], [106, 120, 110], [126, 138, 126]]   # motel: faded '60s mint-green painted stucco
+  motel_mint:      [[40, 54, 47], [58, 80, 68], [78, 106, 90], [98, 128, 108], [120, 148, 126]]   # motel: faded '60s mint-green painted stucco
+  # kiosks (downtown newsstands, ticket / key booths, a hot-dog stand): painted sheet steel
+  kiosk_green:     [[28, 40, 34], [40, 58, 48], [54, 78, 62], [72, 98, 78], [94, 118, 96]]       # kiosk: faded dark-green enamel on sheet steel (newsstand)
+  kiosk_red:       [[50, 28, 27], [76, 40, 36], [100, 54, 46], [122, 72, 60], [142, 94, 80]]     # kiosk: faded signal-red enamel on sheet steel (ticket booth)
+  kiosk_yellow:    [[62, 52, 30], [92, 78, 42], [122, 104, 56], [146, 126, 70], [166, 146, 88]]  # kiosk: sun-faded chrome-yellow enamel (key-cutting booth)
+  # gas stations ('90s independent roadside station): a cleaner white for the canopy
+  gas_white:       [[66, 66, 63], [98, 98, 93], [130, 129, 121], [158, 156, 146], [182, 179, 166]]  # gas station: weathered white-painted canopy sheet and posts
+  # cross-cutting layers (graffiti, painted messages, blood, survivor scrap): spray paint dulled by weather
+  layer_paint_white:  [[70, 70, 66], [104, 103, 96], [136, 134, 124], [160, 157, 145], [178, 174, 160]]  # white spray / house paint, grimed
+  layer_paint_red:    [[54, 24, 22], [82, 34, 30], [108, 44, 36], [128, 58, 46], [146, 74, 60]]       # red spray paint, sun-faded
+  layer_paint_black:  [[20, 20, 20], [26, 26, 25], [34, 33, 32], [44, 43, 41], [56, 54, 51]]          # black spray paint
+  layer_paint_blue:   [[30, 38, 52], [42, 54, 72], [56, 70, 92], [72, 88, 108], [90, 104, 120]]       # blue spray paint, faded
+  layer_paint_yellow: [[70, 60, 30], [100, 86, 42], [126, 110, 56], [148, 130, 70], [166, 148, 86]]   # yellow spray paint, faded
+  layer_blood:        [[32, 14, 14], [46, 18, 17], [60, 24, 21], [74, 31, 26], [88, 38, 32]]          # dried blood, near black-brown
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
 # the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
@@ -304,6 +317,24 @@ materials:
   motel_door_red:  {ramp: diner_red, pattern: door_panel, shadow: 1, prop: true}    # a faded red-painted steel room door
   motel_door_brown: {ramp: fs_brown, pattern: door_panel, shadow: 1, prop: true}    # a brown-painted steel room door
   motel_trim_teal: {ramp: diner_teal, bevel: 1, prop: true}                      # turquoise-painted fascia and trim
+  # kiosks (downtown newsstands, ticket / key booths, a hot-dog stand): painted steel booths under a tin lid
+  kiosk_panel_green: {ramp: kiosk_green, pattern: seams, prop: true}             # green-painted steel wall panels (newsstand)
+  kiosk_panel_red: {ramp: kiosk_red, pattern: seams, prop: true}                 # red-painted steel wall panels (ticket booth)
+  kiosk_panel_yellow: {ramp: kiosk_yellow, pattern: seams, prop: true}           # yellow-painted steel wall panels (key booth)
+  kiosk_panel_white: {ramp: shop_white, pattern: seams, prop: true}              # white-painted steel wall panels (hot-dog / coffee stand)
+  kiosk_trim_green: {ramp: kiosk_green, offset: -1, bevel: 1, prop: true}        # the newsstand's darker green frames, lid edge
+  kiosk_trim_red: {ramp: kiosk_red, offset: -1, bevel: 1, prop: true}
+  kiosk_trim_yellow: {ramp: kiosk_yellow, offset: -1, bevel: 1, prop: true}
+  kiosk_roof_green: {ramp: kiosk_green, roof_pattern: tin, crease: 1, prop: true}   # green-painted ribbed tin lid
+  kiosk_flap_green: {ramp: kiosk_green, offset: 1, prop: true}                   # the newsstand's front flap, propped up / folded down
+  kiosk_newsprint: {ramp: canopy_white, pattern: lettering, offset: -1, prop: true}   # stacked newspapers on a counter (grey, column strokes)
+  kiosk_key_board: {ramp: warn_yellow, pattern: lettering, offset: -2, prop: true}    # a dark pegboard hung with rows of brass key blanks
+  # gas stations (downtown roadside): the canopy's white sheet, fascia and posts, its faded brand stripes
+  gas_canopy_top:  {ramp: gas_white, top_pattern: seams, prop: true}             # white-painted sheet-metal canopy deck
+  gas_canopy_fascia: {ramp: gas_white, bevel: 1, prop: true}                     # the canopy's white fascia band
+  gas_post_white:  {ramp: gas_white, offset: 1, bevel: 1, prop: true}           # white-painted square steel canopy columns
+  gas_stripe_red:  {ramp: diner_red, offset: 1, prop: true}                      # a faded red brand stripe round the fascia (no lettering)
+  gas_stripe_blue: {ramp: diner_blue, offset: 1, prop: true}                     # a faded blue brand stripe round the fascia
   # canopies (block kind: canopy)
   canopy_top:    {ramp: canopy_white, top_pattern: seams}
   canopy_fascia: {ramp: canopy_white, bevel: 1}
@@ -314,3 +345,21 @@ materials:
   rebar:         {ramp: rebar, shadow: 0}
   rubble:        {ramp: concrete, bevel: 1}
   rubble_dark:   {ramp: concrete, bevel: 1, offset: -1}
+  # cross-cutting layers (features.py "cross-cutting layers", README "Layers"): paint is flat so 1 px letters
+  # read; `over: true` (the smear) keeps the surface's pattern under it; drips are streak decals under things
+  layer_paint_white:  {ramp: layer_paint_white}
+  layer_paint_red:    {ramp: layer_paint_red}
+  layer_paint_black:  {ramp: layer_paint_black}
+  layer_paint_blue:   {ramp: layer_paint_blue}
+  layer_paint_yellow: {ramp: layer_paint_yellow}
+  layer_blood:        {ramp: layer_blood}                                                 # letters / marks in blood
+  layer_paint_white_drip: {ramp: layer_paint_white, coverage: {kind: streak, density: 0.3, length: 4, jitter: 1}}
+  layer_paint_red_drip:   {ramp: layer_paint_red, coverage: {kind: streak, density: 0.3, length: 4, jitter: 1}}
+  layer_blood_drip:   {ramp: layer_blood, coverage: {kind: streak, density: 0.45, length: 6, jitter: 1}}
+  layer_blood_smear:  {ramp: layer_blood, over: true, coverage: {kind: blotch, density: 0.55, scale: 2}}   # a smeared blood stain
+  layer_water_streaks: {ramp: grime, darken: 1, coverage: {kind: streak, density: 0.45, length: 9, jitter: 1}}   # rain run-off under a sill / sign
+  layer_rust_drips:   {ramp: rust, coverage: {kind: streak, density: 0.4, length: 8, jitter: 1}}   # rust run-off under metal (sign brackets, awning frames, bars)
+  layer_moss_north:   {ramp: moss, top_pattern: gravel, coverage: {kind: blotch, density: 0.6, scale: 4, north: 0.6}}   # roof moss on the damp north side
+  layer_scrap_tin:    {ramp: tin_rust, pattern: corrugated, prop: true}                    # rusted corrugated sheet nailed over a window / against a wall
+  layer_scrap_galv:   {ramp: metal_galv, pattern: corrugated, offset: -1, prop: true}      # grey galvanised sheet, the same
+  layer_scrap_ply:    {ramp: plywood, pattern: boards, prop: true}                         # a rained-on plywood sheet, the same

@@ -337,6 +337,34 @@ MATERIALS = [
                             stripe=(54, 58, 44))),
         floor=[(126, 128, 124), (138, 140, 136)],
     ),
+    # Quonset hut shell (quonsets, field hospitals, motor pool sheds, any arched steel hut): galvanized
+    # corrugated ribs that flatten and darken toward the wall top as the half-cylinder arcs overhead,
+    # an arched steel rib seam every 16px, a bolted purlin line, a timber curb at the foot; sealed grey
+    # slab. Face kind `quonset`; weathered twins rust (`weather_tint`). `quonset-olive`: the olive-drab shell.
+    dict(
+        name='quonset',
+        label='Quonset shell',
+        summary='galvanized corrugated half-cylinder shell, ribs darkening as it arcs overhead, arched steel rib seams, a bolted purlin, a timber curb, on a grey slab',
+        outline=[(32, 34, 38)],
+        cap=dict(ramp=[(132, 136, 138), (140, 144, 146)], joints=[7, 15], joint=(104, 108, 112)),
+        face=dict(kind='quonset', ramp=[(142, 146, 146), (126, 130, 132), (134, 138, 140)],
+                  rib=(104, 108, 112), seam=(82, 84, 88), screw=(178, 180, 178), rust=(134, 82, 50),
+                  rust_amount=0.25, baseboard=(104, 82, 58), mottle=0.3),
+        floor=[(124, 126, 122), (136, 138, 134)],
+        weather_tint=(134, 82, 50),
+    ),
+    dict(
+        name='quonset-olive',
+        label='Quonset shell (olive)',
+        summary='olive-drab painted corrugated half-cylinder shell, ribs darkening as it arcs overhead, arched steel rib seams, a bolted purlin, a timber curb, on a grey slab',
+        outline=[(32, 34, 28)],
+        cap=dict(ramp=[(112, 118, 86), (120, 126, 92)], joints=[7, 15], joint=(86, 92, 64)),
+        face=dict(kind='quonset', ramp=[(112, 118, 82), (98, 104, 72), (105, 111, 77)],
+                  rib=(80, 86, 58), seam=(62, 66, 46), screw=(150, 152, 140), rust=(128, 80, 48),
+                  rust_amount=0.2, baseboard=(96, 76, 54), mottle=0.35),
+        floor=[(124, 126, 122), (136, 138, 134)],
+        weather_tint=(128, 80, 48),
+    ),
 ]
 
 

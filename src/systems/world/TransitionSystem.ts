@@ -16,6 +16,7 @@ interface TransitionInfo {
   name?: string;
   difficulty?: Difficulty;
   cutscene?: StorySceneId;
+  indoor?: boolean;
 }
 
 /** Milliseconds for the fade-out and fade-in halves of a transition. */
@@ -96,7 +97,8 @@ export class TransitionSystem {
     if (beforeLabel) await this.wait(FADE_MS);
     if (beforeLabel) await beforeLabel(info);
 
-    this.locationCard.show(info?.name ?? destination, info?.difficulty);
+    // Rooms entered through a door carry no card — only overworld maps announce themselves.
+    if (!info?.indoor) this.locationCard.show(info?.name ?? destination, info?.difficulty);
 
     this.overlay.style.opacity = '0';
     await this.wait(FADE_MS);
@@ -106,6 +108,25 @@ export class TransitionSystem {
     void this.wait(LABEL_LINGER_MS).then(() => {
       this.locationCard.hide();
     });
+  }
+
+  /**
+   * Fades to black, runs `atBlack` while the screen is covered, holds `holdMs`, and fades back
+   * in — a transition with no map swap and no card. Input is released as the fade-in starts, the
+   * same as `transition`.
+   */
+  async fadeThrough(atBlack: () => void, holdMs: number): Promise<void> {
+    if (this._transitioning) return;
+    this._transitioning = true;
+
+    this.overlay.style.opacity = '1';
+    await this.wait(FADE_MS);
+    atBlack();
+    await this.wait(holdMs);
+
+    this.overlay.style.opacity = '0';
+    this._transitioning = false;
+    await this.wait(FADE_MS);
   }
 
   /** Resolves after `count` animation frames have been presented. */

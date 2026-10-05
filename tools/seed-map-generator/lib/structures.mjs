@@ -446,8 +446,10 @@ function straightWallRuns(wall, isWall, width) {
  * (the count is raised to fit them), so a one-off building (the lab's head-house) is always tried and its
  * door has first call on the chunk's interiors. `roads` (cells `{ x, y }`: the chunk's links' trails inside the
  * playable edge, below a wall door) is what an `anchor: 'opening'` sheet (a checkpoint booth) stands beside.
+ * `street` (`{ cells, sheets }`, a `rooms[].lots: 'street'` chunk's: road cell index -> its material, and the
+ * sheets that front them, null for every one) stands the sheets `art` rolls on a street lot (`streetSpots`).
  */
-export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys, art, lots = [], shore = null, landmarks = [], roads = [] }, placedRects = [], sheets = new Set()) {
+export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys, art, lots = [], shore = null, landmarks = [], roads = [], street = null }, placedRects = [], sheets = new Set()) {
   const { size, spacing, doorChance } = CONFIG.buildings;
   const count = Math.max(randInt(perRoom.min, perRoom.max), landmarks.length);
   const doorCells = [];
@@ -464,7 +466,8 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
     if (b >= landmarks.length && sheet !== TEMPLATE_ART && capped(sheet)) sheet = weightedKey(art, Object.keys(art).filter((k) => !capped(k)), rng()) ?? TEMPLATE_ART;
     if (sheet !== TEMPLATE_ART) {
       const companionDoors = [];
-      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore, companionDoors, roads);
+      const front = street && b >= landmarks.length && (!street.sheets || street.sheets.has(sheet)) ? street.cells : null;
+      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore, companionDoors, roads, front);
       if (door !== undefined) { sheets.add(sheet); placedPerSheet[sheet] = (placedPerSheet[sheet] ?? 0) + 1; }
       if (door) doorCells.push(door);
       // An enterable companion's door after its anchor's, so the anchor keeps first call on the chunk's interiors.
@@ -592,8 +595,13 @@ function buildingSheet(name) {
  *
  * A sheet with `anchor: 'opening'` (a guard shack) stands beside the way in: one of the spots
  * `openingSpots` finds by `roads`, or a random spot as any sheet's when there is none.
+ *
+ * `front` (road cell index -> material, a street-lot chunk's) stands an unanchored sheet on a street lot
+ * instead: one of the spots `streetSpots` finds, picked with one draw, or a random spot when there is none.
+ * Its door cell carries the `walk` from the door down to the road, which `attachBuildingInteriors` lays in
+ * place of the door apron.
  */
-function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null, shore = null, doors = null, roads = null) {
+function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null, shore = null, doors = null, roads = null, front = null) {
   const { spacing } = CONFIG.buildings;
   const { models, facings, heights, conditions, companions, anchor } = CONFIG.buildings.sheets[sheetName];
   const sheet = buildingSheet(sheetName);
@@ -627,9 +635,13 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
   const roadside = anchor === OPENING && !at && !near
     ? openingSpots(structureLayer, width, height, occupancy, interior, roads, w, h, spacing) : null;
   if (roadside?.length) spots = roadside;
+  const streetside = front && !anchor && !at && !near
+    ? streetSpots(structureLayer, width, height, occupancy, interior, front, w, h, foot, spacing,
+      object.door && object.entry !== 'facade' ? object.door.cell[0] : null) : null;
+  if (streetside?.length) spots = streetside;
 
   for (let attempt = 0; attempt < (at || spots ? 1 : 60); attempt++) {
-    const { bx, by, core } = at ? { bx: at.x, by: at.y } : spots ? spots[randInt(0, spots.length - 1)] : near ? besideSpot(near, w, h, spacing) : {
+    const { bx, by, core, walk } = at ? { bx: at.x, by: at.y } : spots ? spots[randInt(0, spots.length - 1)] : near ? besideSpot(near, w, h, spacing) : {
       bx: randInt(interior.minX, Math.max(interior.minX, interior.maxX - w)),
       by: randInt(interior.minY, Math.max(interior.minY, interior.maxY - h)),
     };
@@ -678,12 +690,12 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
         CONFIG.structureGround.apron, () => false, null);
     }
 
-    placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0 });
+    placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0, sheet: sheetName, ...(streetside?.length ? { street: true } : {}) });
     if (!doorAt) return null;
     const { closed, open, highlight } = object.door.frames;
     const { interiorKind: sheetKind, interiorKinds } = CONFIG.buildings.sheets[sheetName];
     const interiorKind = interiorKinds?.[model] ?? sheetKind;
-    return { ...doorAt, sealGid, sheet: sheetName, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind ? { interiorKind } : {}) };
+    return { ...doorAt, sealGid, sheet: sheetName, sprites: { intact: closed, damaged: open, highlight }, ...(interiorKind ? { interiorKind } : {}), ...(walk ? { walk } : {}) };
   }
   return undefined;
 }
@@ -720,6 +732,61 @@ function openingSpots(structureLayer, width, height, occupancy, interior, roads,
     }
   }
   return spots;
+}
+
+/**
+ * Every street lot `{ bx, by, walk }` a w x h sprite (footprint `foot`, door column `doorCol` in sprite cells,
+ * null for none) may stand at, in scan order: the sprite and its `spacing` ring free interior floor and clear of
+ * every `front` cell (road cell index -> material), so the road stays open, and a road cell no more than
+ * `buildings.streetReach` rows past the ring, under the door (or anywhere along the footprint with no door).
+ * So the footprint's south edge, where a door is, faces the road `spacing` + 1 to `spacing` + `streetReach` rows
+ * off. `walk` (the door's, when the road there has a material): the 3-wide strip from the footprint down to
+ * that road cell, every cell past the ring free too.
+ */
+function streetSpots(structureLayer, width, height, occupancy, interior, front, w, h, foot, spacing, doorCol) {
+  const { streetReach } = CONFIG.buildings;
+  const free = (x, y) => inBounds(x, y, width, height) && structureLayer[idx(x, y, width)] === 0 && !occupancy[idx(x, y, width)];
+  const spots = [];
+  for (let by = interior.minY; by <= interior.maxY - h + 1; by++) {
+    for (let bx = interior.minX; bx <= interior.maxX - w + 1; bx++) {
+      if (!footprintInside(interior, width, height, bx - spacing, by - spacing, w + spacing * 2, h + spacing * 2)) continue;
+      let ok = true;
+      for (let x = bx - spacing; x < bx + w + spacing && ok; x++) {
+        for (let y = by - spacing; y < by + h + spacing && ok; y++) {
+          if (!free(x, y) || front.has(idx(x, y, width))) ok = false;
+        }
+      }
+      if (!ok) continue;
+      const [x0, x1] = doorCol === null ? [bx + foot.x0, bx + foot.x1] : [bx + doorCol, bx + doorCol + 1];
+      let road = -1;
+      for (let y = by + h + spacing; y < by + h + spacing + streetReach && road < 0; y++) {
+        for (let x = x0; x < x1 && road < 0; x++) if (inBounds(x, y, width, height) && front.has(idx(x, y, width))) road = idx(x, y, width);
+      }
+      if (road < 0) continue;
+      const rx = road % width;
+      const ry = (road - rx) / width;
+      for (let y = by + h + spacing; y < ry && ok; y++) for (let x = rx - 1; x <= rx + 1 && ok; x++) if (!free(x, y)) ok = false;
+      if (!ok) continue;
+      const material = doorCol === null ? null : front.get(road);
+      spots.push({ bx, by, walk: material ? { minX: rx - 1, maxX: rx + 1, minY: by + foot.y1, maxY: ry - 1, material } : null });
+    }
+  }
+  return spots;
+}
+
+/**
+ * Lays a street-lot door's `walk` (`streetSpots`) — the strip from the door down to the road, in the road's
+ * material — as plan floor, joined to the road and so needing no grass gap from it: the door apron of a building
+ * on a street lot, which a `planStructureGround` apron would cut the road with.
+ */
+export function planDoorWalk(plan, width, height, { minX, maxX, minY, maxY, material }) {
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      if (!inBounds(x, y, width, height)) continue;
+      plan.floor[idx(x, y, width)] = material;
+      plan.blocked[idx(x, y, width)] = 0;
+    }
+  }
 }
 
 /**
@@ -1124,28 +1191,53 @@ function wallSheet(material) {
 }
 
 /**
+ * Pairs each compound's wall with the building it encloses (`CONFIG.buildings.yardWalls`): the first sheet
+ * building (`buildings[].sheet`) standing in its courtyard whose sheet has a pairing sets the compound's
+ * `walls` to it — or to `override` (`rooms[].yardWalls`, one spec for every sheet building in the chunk).
+ * `skinWalls` then rolls that compound's material from it rather than from the chunk's. Returns the count paired.
+ */
+export function pairCompoundWalls(compounds, buildings, width, override = null) {
+  let paired = 0;
+  for (const compound of compounds) {
+    const yard = new Set(compound.yard);
+    const building = buildings.find((b) => b.sheet && (override ?? CONFIG.buildings.yardWalls[b.sheet])
+      && yard.has(idx(b.x + Math.floor(b.side / 2), b.y + Math.floor(b.depth / 2), width)));
+    if (!building) continue;
+    compound.walls = override ?? CONFIG.buildings.yardWalls[building.sheet];
+    paired++;
+  }
+  return paired;
+}
+
+/**
  * Redraws every grayscale `walls` piece in a material — see `CONFIG.wallMaterials`. One material per
- * wall: each compound (`compounds[].wall`) rolls its own, and every wall cell left over is the chunk's
- * perimeter ring and rolls one for all of it. Damage is rolled per cell, and only moves a cell to the
+ * wall: each compound (`compounds[].wall`) rolls its own — from its paired building's `walls`
+ * (`pairCompoundWalls`; its `damage` and `overgrown` too, where given) or the chunk's — and every wall cell
+ * left over is the chunk's perimeter ring and rolls one for all of it. Damage is rolled per cell, and only moves a cell to the
  * same piece in another block, so the autotiler's choice and the colliders stand. Last of the passes
  * that read the structure layer, so none of them needs to know a wall can be anything but `walls`.
  * Adds the sheets it drew from to `sheets`. Returns the count of cells redrawn.
  */
 export function skinWalls(structureLayer, compounds, walls, mapId, sheets) {
   const cfg = CONFIG.wallMaterials;
-  const level = cfg.levels[walls.damage];
-  if (!level) throw new Error(`${mapId}: wall damage "${walls.damage}" is not a wallMaterials.levels key`);
+  const levelOf = (damage) => {
+    if (!cfg.levels[damage]) throw new Error(`${mapId}: wall damage "${damage}" is not a wallMaterials.levels key`);
+    return cfg.levels[damage];
+  };
+  levelOf(walls.damage);
   const roll = createRng(rngSeed ^ hashString(mapId) ^ cfg.seedSalt);
-  const materials = Object.keys(walls.materials);
   const isPiece = (gid) => gid >= WALL_FIRSTGID && gid < WALL_FIRSTGID + cfg.blockSize;
   let n = 0;
 
-  const skin = (cells) => {
-    const sheet = wallSheet(weightedKey(walls.materials, materials, roll()));
+  const skin = (cells, paired = null) => {
+    const materials = paired?.materials ?? walls.materials;
+    const level = levelOf(paired?.damage ?? walls.damage);
+    const overgrown = paired?.overgrown ?? walls.overgrown;
+    const sheet = wallSheet(weightedKey(materials, Object.keys(materials), roll()));
     for (const i of cells) {
       if (!isPiece(structureLayer[i])) continue;
       const damaged = roll() < level.damaged && level.blocks.length > 0;
-      const block = roll() < walls.overgrown ? cfg.overgrownBlocks[damaged ? 'damaged' : 'intact']
+      const block = roll() < overgrown ? cfg.overgrownBlocks[damaged ? 'damaged' : 'intact']
         : damaged ? level.blocks[Math.floor(roll() * level.blocks.length)]
           : roll() < cfg.weathered ? 1 : 0;
       structureLayer[i] = sheet.firstgid + block * cfg.blockSize + structureLayer[i] - WALL_FIRSTGID;
@@ -1154,7 +1246,7 @@ export function skinWalls(structureLayer, compounds, walls, mapId, sheets) {
     }
   };
 
-  for (const compound of compounds) skin(compound.wall);
+  for (const compound of compounds) skin(compound.wall, compound.walls);
   skin(structureLayer.keys());
   return n;
 }

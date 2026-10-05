@@ -1,0 +1,46 @@
+# The armorer's bench ransacked (2x1): armorer-bench-horizontal stripped, the rifle gone, the cleaning
+# mat dragged half off, the drawer yanked out and dumped, the oil bottle knocked over and a slick of gun
+# oil on the floor below. Same footprint and collider.
+name: armorer-bench-ransacked-horizontal
+description: The armorer's bench ransacked, the rifle gone, mat dragged askew, drawer yanked out, oil spilled.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: station-steel, bands: [-0.5, -0.1, 0.4]}
+  leg:    {ramp: station-steel, bands: [-0.2, 0.3, 0.8]}
+  mat:    {ramp: army-tent-canvas, bands: [-0.3, 0.1, 0.6], priority: 2}
+  gun:    {ramp: cabin-iron, bands: [-0.6, -0.2, 0.3], priority: 3}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  vise:   {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7], priority: 2}
+  oil:    {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rag:    {ramp: station-mattress, bands: [-0.3, 0.2, 0.7], priority: 3}
+  spill:  {ramp: oil_slick, bands: [0.2, 0.6, 0.95]}
+
+groups:
+  bench: {k: 0.0}
+  tools: {k: 0.0, join: 0.0}
+
+parts:
+  # grey-green steel bench: top, four legs, a drawer box and a lower shelf
+  - {group: bench, mat: top, box: {c: [0, 0.28, 0.5], half: [0.92, 0.26, 0.035]}}
+  - {group: bench, mat: leg, box: {c: [-0.84, 0.08, 0.24], half: [0.035, 0.035, 0.24]}}
+  - {group: bench, mat: leg, box: {c: [-0.84, 0.48, 0.24], half: [0.035, 0.035, 0.24]}}
+  - {group: bench, mat: leg, box: {c: [0.84, 0.08, 0.24], half: [0.035, 0.035, 0.24]}}
+  - {group: bench, mat: leg, box: {c: [0.84, 0.48, 0.24], half: [0.035, 0.035, 0.24]}}
+  - {group: bench, mat: top, box: {c: [0, 0.3, 0.1], half: [0.82, 0.2, 0.02]}}
+  - {group: bench, mat: leg, box: {c: [-0.45, 0.02, 0.38], half: [0.2, 0.16, 0.06]}}
+  # the mat dragged askew, a lone bolt carrier, the oil knocked over
+  - {group: tools, mat: mat, rot: [0, 0, 12], box: {c: [0.05, 0.28, 0.54], half: [0.45, 0.18, 0.005]}}
+  - {group: tools, mat: gun, rot: [0, 0, 30], box: {c: [-0.2, 0.3, 0.56], half: [0.07, 0.03, 0.02]}}
+  - {group: tools, mat: oil, cone: {a: [0.5, 0.3, 0.56], b: [0.36, 0.22, 0.56], r1: 0.04, r2: 0.025}}
+  - {group: tools, mat: steel, cone: {a: [-0.7, 0.36, 0.545], b: [0.1, 0.44, 0.545], r1: 0.012, r2: 0.012}}
+  - {group: tools, mat: spill, box: {c: [0.42, 0.06, 0.004], half: [0.2, 0.06, 0.003], radius: 0.03}}
+  - {group: tools, mat: vise, box: {c: [0.72, 0.12, 0.6], half: [0.12, 0.1, 0.07], radius: 0.02}}
+  - {group: tools, mat: steel, cone: {a: [0.62, 0, 0.62], b: [0.84, 0, 0.62], r1: 0.02, r2: 0.02}}
+  - {group: tools, mat: rag, box: {c: [-0.1, 0.04, 0.012], half: [0.08, 0.05, 0.01], radius: 0.01}}

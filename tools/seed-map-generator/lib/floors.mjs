@@ -67,6 +67,10 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  *   `doormat` rolls the skin's `chance` for one multi-tile mat of the skin's `kinds` (`<kind>_<col>_<row>`
  *   on `doormat.sheet`) on `start`'s row, its middle on `start.x` (else shifted a cell), on open floor.
  *   Rugs and stamps keep off it.
+ * - **Thresholds** (`ground-overlay`): given `doorways` (each partition doorway's cells along its row,
+ *   west to east), a set with `thresholds` rolls the skin's `chance` per doorway for a strip across it from
+ *   the 3x1 `<kind>_<col>_0` cells of `thresholds.sheet` (west end, middle, east end), a cell `worn` of
+ *   the time from `wornKind` — the armory cage door's hazard threshold. Rugs and stamps keep off it.
  * - **Rugs** (`ground-overlay`): a zone in `rugs.zones` rolls its chance for one straight-edged rug
  *   (`rugs.sheets`, the RECTS sheets), the largest that fits on open floor inside the zone rect, off
  *   every passage, nearest the zone's middle. Corner, edge and centre pieces from the 15-tile layout.
@@ -76,6 +80,8 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  *   a cell `worn` of the time from `wornKind`; capped wherever a passage, wall or rug cuts the run.
  *   `axis: 'ew'` runs them east-west from 3x1 `<kind>_<col>_0` cells instead; `center` lays just one,
  *   through the middle of the zone rect, over passages (it marks the walkway — a barracks hall).
+ *   `first` lays only the first of the stall lines — the zone's north row east-west (a warehouse's dock-door stripe).
+ *   A list of such passes draws from several sheets, a later line capped at an earlier one.
  * - **Runner** (`ground-overlay`): a zone in the skin's `runner.zones` rolls its chance for one carpet
  *   runner down `start`'s column (the front door's — a church aisle), the zone's top row to its bottom:
  *   the 1x3 `<kind>_0_<row>` cells of `runner.sheet` (end, middle, end), a cell `worn` of the time from
@@ -92,7 +98,7 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  * `zoneOf(i)` names the zone of cell i (or null); `zones` are the rects rugs go in. Rolled from the
  * room's own stream, so the shared `rng` draws nothing here. Returns the sheet names drawn from.
  */
-export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, zoneOf, zones, start }) {
+export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, zoneOf, zones, start, doorways = [] }) {
   const set = CONFIG.floorSets[setName];
   if (!set) throw new Error(`${mapId}: no floor set "${setName}" in CONFIG.floorSets`);
   const roll = createRng(rngSeed ^ hashString(mapId) ^ set.seedSalt);
@@ -161,6 +167,24 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     }
   }
 
+  const { thresholds } = set;
+  for (const doorway of thresholds ? doorways : []) {
+    if (roll() >= bySkin(thresholds.chance, skin)) continue;
+    const sheet = groundSheet(thresholds.sheet);
+    const [plain] = stampCells(sheet, thresholds.kind);
+    const [scuffed] = thresholds.wornKind ? stampCells(sheet, thresholds.wornKind) : [plain];
+    if (plain?.length !== 3 || scuffed?.length !== 3) throw new Error(`${mapId}: threshold "${thresholds.kind}" needs 3 cells on ${sheet.name}`);
+    const worn = bySkin(thresholds.worn ?? {}, skin) ?? 0;
+    const run = doorway.filter((i) => open(i) && overlayLayer[i] === 0);
+    if (run.length < 2 || run.length !== doorway.length) continue;
+    run.forEach((i, k) => {
+      const piece = k === 0 ? 0 : k === run.length - 1 ? 2 : 1;
+      overlayLayer[i] = sheet.firstgid + (roll() < worn ? scuffed : plain)[piece];
+      blocked.add(i);
+    });
+    sheets.add(sheet.name);
+  }
+
   const { rugs } = set;
   for (const [zone, rect] of Object.entries(zones ?? {})) {
     if (!rugs || roll() >= (rugs.zones[zone] ?? 0)) continue;
@@ -199,9 +223,9 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     sheets.add(sheet.name);
   }
 
-  const { lines } = set;
-  for (const [zone, rect] of Object.entries(zones ?? {})) {
-    if (!lines || roll() >= (bySkin(lines.zones, skin)[zone] ?? 0)) continue;
+  // `lines` may be a list of passes, each its own sheet (the motor pool's trench drain, then its stall lines).
+  for (const lines of [set.lines ?? []].flat()) for (const [zone, rect] of Object.entries(zones ?? {})) {
+    if (roll() >= (bySkin(lines.zones, skin)[zone] ?? 0)) continue;
     const sheet = groundSheet(lines.sheet);
     const ew = lines.axis === 'ew';
     // A north-south line's cells are [row][0]; an east-west one's [0][col].
@@ -217,7 +241,7 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     const [a0, t0, across, along] = ew ? [rect.y, rect.x, rect.h, rect.w] : [rect.x, rect.y, rect.w, rect.h];
     const cellAt = (a, t) => (ew ? a * width + t : t * width + a);
     const stalls = lines.center ? 0 : Math.max(1, Math.round((across - 1) / lines.stall));
-    for (let k = 0; k <= stalls; k++) {
+    for (let k = 0; k <= (lines.first ? 0 : stalls); k++) {
       const a = lines.center ? a0 + Math.floor((across - 1) / 2) : a0 + Math.round((k * (across - 1)) / stalls);
       const run = new Set();
       for (let t = t0; t < t0 + along; t++) {
@@ -301,6 +325,8 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
       const boost = decals.byZone?.[zoneOf(i)] ?? {};
       const weights = Object.fromEntries(Object.entries(kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)]));
       const kind = weightedKey(weights, Object.keys(weights), roll());
+      // A zone whose `byZone` zeroes every kind keeps this pass off its floor (the fire station's oil stays in the bay).
+      if (kind === null) continue;
       const local = sheet.decals.indexOf(kind);
       if (local < 0) throw new Error(`${mapId}: decal "${kind}" is not on ${sheet.name}`);
       decorLayer[i] = sheet.firstgid + local;

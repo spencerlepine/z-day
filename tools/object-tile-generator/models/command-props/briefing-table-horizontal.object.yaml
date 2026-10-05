@@ -1,0 +1,55 @@
+# The briefing table (3x2): a long grey-green steel-framed conference table with a dark linoleum top,
+# a topo map spread across it held down by a coffee mug, manila folders stamped red, a glass ashtray
+# and a field phone. The command building's briefing room head table; generic for any military / police
+# office. Collides on its footprint. Base for briefing-table-overturned-horizontal.
+name: briefing-table-horizontal
+description: A long steel briefing table, a topo map spread over it, red-stamped folders, an ashtray and a field phone.
+cells: [3, 2]
+foot: [24, 30]
+box: [44, 16]
+shadow: {rx: 22, ry: 5, dy: -7}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: station-steel, bands: [-0.7, -0.35, 0.1]}
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  leg:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  map:    {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 2}
+  ink:    {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7], priority: 3}
+  folder: {ramp: loot-cardboard-kraft, bands: [-0.6, -0.2, 0.3], priority: 3}
+  stamp:  {ramp: command-stamp, bands: [-0.2, 0.4], priority: 4}
+  mug:    {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  phone:  {ramp: shipping-container-olive, bands: [-0.5, -0.1, 0.4], priority: 3}
+  glass:  {ramp: payphone-steel, bands: [-0.1, 0.4, 0.9], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: top, box: {c: [0, 0.86, 0.74], half: [1.36, 0.72, 0.03], radius: 0.015}}
+  - {group: frame, mat: steel, box: {c: [0, 0.86, 0.68], half: [1.3, 0.68, 0.04]}}
+  - {group: frame, mat: leg, cone: {a: [-1.24, 0.24, 0], b: [-1.24, 0.24, 0.66], r1: 0.035, r2: 0.035}}
+  - {group: frame, mat: leg, cone: {a: [1.24, 0.24, 0], b: [1.24, 0.24, 0.66], r1: 0.035, r2: 0.035}}
+  - {group: frame, mat: leg, cone: {a: [-1.24, 1.5, 0], b: [-1.24, 1.5, 0.66], r1: 0.035, r2: 0.035}}
+  - {group: frame, mat: leg, cone: {a: [1.24, 1.5, 0], b: [1.24, 1.5, 0.66], r1: 0.035, r2: 0.035}}
+  # the topo map, contour lines and a grid drawn in olive ink
+  - group: bits
+    mat: map
+    rot: [0, 4, 0]
+    box: {c: [-0.1, 0.9, 0.775], half: [0.66, 0.5, 0.006]}
+    regions:
+      - {where: "(np.abs(np.sin((x * 1.3 + y) * 9 + np.sin(x * 5) * 2)) < 0.22) | (np.abs(x - 0.1) < 0.015) | (np.abs(y - 0.9) < 0.015)", mat: ink}
+  - {group: bits, mat: mug, cone: {a: [0.44, 1.2, 0.77], b: [0.44, 1.2, 0.86], r1: 0.055, r2: 0.055}}
+  # red-stamped folders at the west end, an ashtray, the field phone at the east end
+  - group: bits
+    mat: folder
+    rot: [0, -8, 0]
+    box: {c: [-1.0, 0.55, 0.79], half: [0.2, 0.17, 0.02]}
+    regions:
+      - {where: "(z > 0.8) & (np.abs(y - 0.5) < 0.05) & (x > -1.12) & (x < -0.92)", mat: stamp}
+  - {group: bits, mat: folder, rot: [0, 14, 0], box: {c: [-0.95, 1.2, 0.78], half: [0.18, 0.13, 0.012]}}
+  - {group: bits, mat: glass, cone: {a: [0.75, 0.42, 0.77], b: [0.75, 0.42, 0.8], r1: 0.07, r2: 0.08}}
+  - {group: bits, mat: phone, box: {c: [1.04, 1.0, 0.83], half: [0.16, 0.13, 0.06], radius: 0.02}}
+  - {group: bits, mat: phone, cone: {a: [0.94, 1.0, 0.92], b: [1.14, 1.0, 0.92], r1: 0.035, r2: 0.035}}

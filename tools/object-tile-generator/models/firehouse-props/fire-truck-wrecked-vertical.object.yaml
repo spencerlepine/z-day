@@ -1,0 +1,124 @@
+# The fire engine wrecked (3x6): fire-truck-vertical gutted and burnt in its bay, the tires flat on the
+# rims, the windshield smashed in, fire scorch and soot blooming over the red, the light bar shattered,
+# the ladder and hose stripped off the top leaving bare brackets and an empty hose bed, two compartment
+# doors hanging open and a turnout coat and helmet dropped beside it. Same origin and collider.
+name: fire-truck-wrecked-vertical
+description: The fire engine wrecked, tires flat, windshield smashed, scorched, ladder and hose stripped, compartments hanging open.
+cells: [3, 6]
+foot: [24, 93]
+box: [38, 56]
+shadow: {rx: 20, ry: 28, dy: -28}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: fire-hydrant-red, bands: [-0.1, 0.25, 0.8]}
+  trim:   {ramp: fire-hydrant-red, bands: [0.3, 0.95, 0.99], priority: 2}
+  char:   {ramp: tank-wreck-char, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  stripe: {ramp: picket-fence-paint, bands: [0.0, 0.5, 0.9], priority: 2}
+  roof:   {ramp: picket-fence-paint, bands: [-0.2, 0.3, 0.8]}
+  chrome: {ramp: payphone-steel, bands: [-0.1, 0.4, 0.9], priority: 3}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2.5}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  shard:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  grille: {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2.5}
+  beacon: {ramp: comms-led-red, bands: [0.3, 0.8], priority: 3}
+  tire:   {ramp: tire-single-rubber-worn, bands: [-0.3, 0.2, 0.7]}
+  hub:    {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  under:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  bed:    {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  door:   {ramp: fire-hydrant-red, bands: [-0.6, -0.1, 0.4], priority: 2}
+  coat:   {ramp: humvee-tan, bands: [-0.3, 0.2, 0.7], priority: 3}
+  helmet: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  wheels: {k: 0.0}
+  body: {k: 0.02, join: 0.0}
+  cab: {k: 0.02, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+  door: {k: 0.0, join: 0.0}
+  floor: {k: 0.0, join: 0.0}
+
+parts:
+  # wheels flat on the rims, the rubber bulged and sagging
+  - {group: wheels, mat: tire, box: {c: [-0.96, 1.1, 0.24], half: [0.17, 0.5, 0.24], radius: 0.14}}
+  - {group: wheels, mat: tire, box: {c: [0.96, 1.1, 0.26], half: [0.17, 0.5, 0.26], radius: 0.14}}
+  - {group: wheels, mat: tire, box: {c: [-0.9, 5.0, 0.24], half: [0.23, 0.5, 0.24], radius: 0.14}}
+  - {group: wheels, mat: tire, box: {c: [0.9, 5.0, 0.26], half: [0.23, 0.5, 0.26], radius: 0.14}}
+  - {group: wheels, mat: hub, box: {c: [-1.12, 1.1, 0.36], half: [0.02, 0.18, 0.18], radius: 0.01}}
+  - {group: wheels, mat: hub, box: {c: [1.12, 1.1, 0.36], half: [0.02, 0.18, 0.18], radius: 0.01}}
+  - {group: wheels, mat: hub, box: {c: [-1.12, 5.0, 0.36], half: [0.02, 0.18, 0.18], radius: 0.01}}
+  - {group: wheels, mat: hub, box: {c: [1.12, 5.0, 0.36], half: [0.02, 0.18, 0.18], radius: 0.01}}
+  - {group: wheels, mat: under, box: {c: [0, 3.4, 0.36], half: [0.6, 3.2, 0.1]}}
+  # cab: scorched, windshield smashed in, roof sooted, the light bar shattered
+  - name: cab
+    group: cab
+    mat: paint
+    box: {c: [0, 1.15, 1.42], half: [1.08, 1.05, 0.9], radius: 0.05}
+    regions:
+      - {where: "np.sin(x * 3.7 + 0.4) * np.sin(y * 2.9 + 1.1) + np.sin(z * 5.0) * 0.3 > 0.45", mat: char}
+      - {where: "abs(z - 0.97) < 0.06", mat: stripe}
+      - {where: "(z > 2.28) & (np.sin(x * 5.1) * np.sin(y * 4.3 + 0.7) > 0.1)", mat: char}
+      - {where: "z > 2.28", mat: roof}
+      - {where: "(z < 0.75) & (abs(x) > 1.0)", mat: rust}
+  - group: cab
+    mat: hole
+    box: {c: [-0.5, 0.09, 1.77], half: [0.45, 0.03, 0.34]}
+    regions: [{where: "(np.abs(x + 0.5 - (z - 1.77) * 0.8) < 0.05) | (np.abs(x + 0.85) < 0.06) | ((z < 1.5) & (np.sin(x * 40) > 0.3))", mat: shard}]
+  - group: cab
+    mat: glass
+    box: {c: [0.5, 0.09, 1.77], half: [0.45, 0.03, 0.34]}
+    regions: [{where: "(np.abs((x - 0.4) * 1.2 - (z - 1.8)) < 0.04) | (np.abs((x - 0.4) * -0.9 - (z - 1.8)) < 0.04) | ((x - 0.4) ** 2 + (z - 1.8) ** 2 < 0.012)", mat: shard}]
+  - {group: top, mat: chrome, box: {c: [0, 0.45, 2.38], half: [0.86, 0.1, 0.06], radius: 0.02}}
+  - {group: top, mat: beacon, box: {c: [-0.55, 0.45, 2.4], half: [0.25, 0.11, 0.07], radius: 0.03}}
+  - {group: top, mat: hole, box: {c: [0.55, 0.45, 2.4], half: [0.22, 0.09, 0.05], radius: 0.02}}
+  # nose: bumper sagging on one side, grille stove in
+  - {group: trim, mat: chrome, rot: [0, 0, -3], box: {c: [0, 0.04, 0.5], half: [1.1, 0.08, 0.12], radius: 0.03}}
+  - {group: trim, mat: chrome, box: {c: [0, 0.07, 1.02], half: [0.56, 0.02, 0.34]}}
+  - {group: trim, mat: grille, box: {c: [0, 0.05, 1.02], half: [0.5, 0.02, 0.3]}, regions: [{where: "(np.floor(z * 16) % 2 == 0) & (x < 0.1)", mat: chrome}, {where: "x >= 0.1", mat: hole}]}
+  - {group: trim, mat: hole, box: {c: [-0.82, 0.07, 1.02], half: [0.15, 0.03, 0.11]}}
+  - {group: trim, mat: shard, box: {c: [0.82, 0.07, 1.02], half: [0.15, 0.03, 0.11]}}
+  # pump panel, caps pulled
+  - {group: body, mat: chrome, box: {c: [0, 2.42, 1.07], half: [1.04, 0.2, 0.75]}, regions: [{where: "np.sin(x * 6.0) * np.sin(z * 7.0) > 0.4", mat: char}]}
+  - {group: top, mat: chrome, box: {c: [0, 2.42, 1.9], half: [0.22, 0.16, 0.08], radius: 0.03}}
+  # body: scorched down the flanks, compartment seams, rust at the sills
+  - name: body
+    group: body
+    mat: paint
+    box: {c: [0, 4.0, 1.17], half: [1.08, 1.4, 0.75], radius: 0.04}
+    regions:
+      - {where: "np.sin(x * 3.3 + 1.8) * np.sin(y * 2.3 + 0.2) + np.sin(z * 4.0 + 1.0) * 0.3 > 0.3", mat: char}
+      - {where: "abs(z - 0.97) < 0.06", mat: stripe}
+      - {where: "abs(z - 0.54) < 0.05", mat: chrome}
+      - {where: "(z < 0.62) & (abs(x) > 1.0)", mat: rust}
+  - name: rear
+    group: body
+    mat: paint
+    box: {c: [0, 6.05, 1.07], half: [1.08, 0.68, 0.65], radius: 0.04}
+    regions:
+      - {where: "np.sin(x * 4.1 + 0.3) * np.sin(y * 3.1 + 0.9) > 0.35", mat: char}
+      - {where: "abs(z - 0.97) < 0.06", mat: stripe}
+      - {where: "abs(z - 0.54) < 0.05", mat: chrome}
+  - {group: body, mat: paint, box: {c: [-1.02, 6.05, 1.82], half: [0.06, 0.68, 0.12]}}
+  - {group: body, mat: paint, box: {c: [1.02, 6.05, 1.82], half: [0.06, 0.68, 0.12]}, regions: [{where: "y > 6.1", mat: char}]}
+  - {group: trim, mat: chrome, box: {c: [0, 6.76, 0.44], half: [1.0, 0.08, 0.05]}}
+  - {group: trim, mat: hole, box: {c: [-0.85, 6.74, 1.42], half: [0.1, 0.03, 0.08]}}
+  - {group: trim, mat: beacon, box: {c: [0.85, 6.74, 1.42], half: [0.1, 0.03, 0.08]}}
+  # top: the empty hose bed, one dragged-out length of hose; the bare ladder brackets
+  - {group: top, mat: bed, box: {c: [0, 6.05, 1.74], half: [0.94, 0.64, 0.02], radius: 0.01}}
+  - {group: top, mat: brass, box: {c: [0.5, 5.6, 1.78], half: [0.07, 0.04, 0.07], radius: 0.02}}
+  - {group: top, mat: chrome, box: {c: [-0.25, 3.0, 1.96], half: [0.44, 0.05, 0.04]}}
+  - {group: top, mat: chrome, box: {c: [-0.25, 5.0, 1.96], half: [0.44, 0.05, 0.04]}}
+  - {group: top, mat: rust, box: {c: [0.66, 2.9, 1.98], half: [0.12, 0.05, 0.06]}}
+  - {group: top, mat: rust, box: {c: [0.66, 5.0, 1.98], half: [0.12, 0.05, 0.06]}}
+  # two compartment doors hanging open off the west flank, the dark compartments behind
+  - {group: door, mat: hole, box: {c: [-1.07, 3.4, 1.15], half: [0.03, 0.45, 0.4]}}
+  - {group: door, mat: hole, box: {c: [-1.07, 4.4, 1.15], half: [0.03, 0.3, 0.4]}}
+  - {group: door, mat: door, rot: [0, 0, 55], box: {c: [-1.22, 3.15, 1.15], half: [0.02, 0.32, 0.4]}}
+  - {group: door, mat: door, rot: [0, 0, -40], box: {c: [-1.2, 4.6, 0.95], half: [0.02, 0.24, 0.36]}}
+  # dropped on the floor beside the cab: a turnout coat and a black helmet
+  - {group: floor, mat: coat, rot: [0, 0, 20], box: {c: [1.3, 2.6, 0.03], half: [0.13, 0.3, 0.03], radius: 0.02}}
+  - {group: floor, mat: helmet, ellipsoid: {c: [-1.28, 0.6, 0.07], r: [0.12, 0.14, 0.08]}}

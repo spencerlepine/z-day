@@ -50,6 +50,9 @@ export const MAX_ENEMY_COUNT: Record<Difficulty, number> = {
   [Difficulty.HELL]: 99,
 };
 
+/** Indoor rooms allow one enemy per this many tiles, so a small room can't hold the full cap. */
+export const INDOOR_TILES_PER_ENEMY = 30;
+
 /**
  * Wave pacing for one difficulty tier.
  *

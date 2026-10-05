@@ -1,0 +1,66 @@
+# The hospital bed bloodied (1x2), for the ransacked / quarantine skins: hospital-bed-vertical with the
+# blanket flung half off over the east rail, the sheets soaked dark with old blood round the middle
+# and the pillow stained, a leather restraint strap trailing from the west rail. Same footprint and
+# collider.
+name: hospital-bed-bloodied-vertical
+description: The ward hospital bed with its sheets soaked in old blood, the blanket flung half off, a restraint strap trailing from the rail.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  chrome:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  panel:   {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6], priority: 2}
+  wheel:   {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  sheet:   {ramp: church-linen, bands: [-0.3, 0.1, 0.55]}
+  blood:   {ramp: church-blood, bands: [-0.3, 0.3], priority: 3}
+  blanket: {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 2}
+  pillow:  {ramp: church-linen, bands: [-0.6, -0.2, 0.3], priority: 2}
+  strap:   {ramp: church-oak, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  bed: {k: 0.0, join: 0.0}
+  ends: {k: 0.0, join: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+
+parts:
+  # casters, legs and the deck frame
+  - {group: frame, mat: wheel, ellipsoid: {c: [-0.3, 0.18, 0.04], r: [0.035, 0.04, 0.04]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [0.3, 0.18, 0.04], r: [0.035, 0.04, 0.04]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [-0.3, 1.66, 0.04], r: [0.035, 0.04, 0.04]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [0.3, 1.66, 0.04], r: [0.035, 0.04, 0.04]}}
+  - {group: frame, mat: chrome, cone: {a: [-0.3, 0.18, 0.06], b: [-0.3, 0.18, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, cone: {a: [0.3, 0.18, 0.06], b: [0.3, 0.18, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, cone: {a: [-0.3, 1.66, 0.06], b: [-0.3, 1.66, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, cone: {a: [0.3, 1.66, 0.06], b: [0.3, 1.66, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, box: {c: [0, 0.92, 0.32], half: [0.33, 0.8, 0.03]}}
+  # headboard (north) and footboard (south): tube frames round an enamel panel
+  - {group: ends, mat: panel, box: {c: [0, 1.74, 0.56], half: [0.3, 0.02, 0.15]}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 1.75, 0.1], b: [-0.34, 1.75, 0.72], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: chrome, cone: {a: [0.34, 1.75, 0.1], b: [0.34, 1.75, 0.72], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 1.75, 0.72], b: [0.34, 1.75, 0.72], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: panel, box: {c: [0, 0.1, 0.47], half: [0.3, 0.02, 0.1]}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 0.09, 0.1], b: [-0.34, 0.09, 0.6], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: chrome, cone: {a: [0.34, 0.09, 0.1], b: [0.34, 0.09, 0.6], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 0.09, 0.6], b: [0.34, 0.09, 0.6], r1: 0.03, r2: 0.03}}
+  - group: bed
+    mat: sheet
+    box: {c: [0, 0.92, 0.4], half: [0.31, 0.78, 0.06], radius: 0.03}
+    regions:
+      - {where: "((x + 0.04) ** 2 / 0.06 + (y - 0.95) ** 2 / 0.12 < 1) | ((x - 0.16) ** 2 + (y - 0.45) ** 2 < 0.008)", mat: blood}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 0.95, 0.58], b: [-0.34, 1.55, 0.58], r1: 0.025, r2: 0.025}}
+  - {group: ends, mat: chrome, cone: {a: [0.34, 0.95, 0.58], b: [0.34, 1.55, 0.58], r1: 0.025, r2: 0.025}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 1.0, 0.4], b: [-0.34, 1.0, 0.58], r1: 0.02, r2: 0.02}}
+  - {group: ends, mat: chrome, cone: {a: [0.34, 1.0, 0.4], b: [0.34, 1.0, 0.58], r1: 0.02, r2: 0.02}}
+  # blanket flung half off over the east side, a strap hanging off the west rail
+  - {group: bedding, mat: blanket, rot: [0, 0, -25], box: {c: [0.22, 0.45, 0.42], half: [0.16, 0.3, 0.03], radius: 0.02}}
+  - {group: bedding, mat: strap, cone: {a: [-0.35, 1.2, 0.58], b: [-0.36, 1.22, 0.3], r1: 0.022, r2: 0.022}}
+  - group: bedding
+    mat: pillow
+    box: {c: [0.03, 1.5, 0.49], half: [0.22, 0.12, 0.05], radius: 0.04}
+    regions:
+      - {where: "(x - 0.1) ** 2 + (y - 1.47) ** 2 < 0.006", mat: blood}

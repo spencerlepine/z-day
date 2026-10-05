@@ -1,0 +1,200 @@
+# The mess hall's walk-in pantry shelving (2x2) against the wall: four tiers of grey-green steel shelving
+# stocked with labelled tin cans, big #10 cans, kraft cartons and stencilled olive-drab ration cases. Goods laid
+# out by a seeded script. Collides on its footprint (bottom row). Base for pantry-shelf-looted.
+name: pantry-shelf
+description: Grey-green steel pantry shelving stocked with tin cans, #10 cans and olive ration cases.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.5, -0.1, 0.4]}
+  post:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  tin:    {ramp: cabin-tin, bands: [-0.3, 0.2, 0.7], priority: 2}
+  label:  {ramp: cellar-jar-peach, bands: [-0.5, -0.1, 0.4], priority: 3}
+  label2: {ramp: fire-hydrant-red, bands: [-0.9, -0.6, -0.2], priority: 3}
+  box:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  ration: {ramp: army-tent-canvas, bands: [-0.3, 0.2, 0.7], priority: 2}
+  stencil: {ramp: army-tent-flap, bands: [-0.9, -0.6, -0.2], priority: 3}
+  rot:    {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: post, box: {c: [-0.86, 0.1, 0.72], half: [0.025, 0.025, 0.72]}}
+  - {group: shelf, mat: post, box: {c: [-0.86, 0.5, 0.72], half: [0.025, 0.025, 0.72]}}
+  - {group: shelf, mat: post, box: {c: [0.86, 0.1, 0.72], half: [0.025, 0.025, 0.72]}}
+  - {group: shelf, mat: post, box: {c: [0.86, 0.5, 0.72], half: [0.025, 0.025, 0.72]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.3, 0.06], half: [0.88, 0.22, 0.015]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.3, 0.5], half: [0.88, 0.22, 0.015]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.3, 0.94], half: [0.88, 0.22, 0.015]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.3, 1.38], half: [0.88, 0.22, 0.015]}}
+  - group: goods
+    mat: tin
+    cone: {a: [-0.735, 0.180, 0.075], b: [-0.735, 0.180, 0.195], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 0.135) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.735, 0.400, 0.075], b: [-0.735, 0.400, 0.195], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 0.135) < 0.034", mat: label2}]
+  - group: goods
+    mat: ration
+    box: {c: [-0.490, 0.300, 0.195], half: [0.145, 0.180, 0.120], radius: 0.01}
+    regions: [{where: "(abs(z - 0.195) < 0.02) & (abs(x - -0.490) < 0.087)", mat: stencil}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.245, 0.180, 0.075], b: [-0.245, 0.180, 0.195], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 0.135) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.245, 0.400, 0.075], b: [-0.245, 0.400, 0.195], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 0.135) < 0.034", mat: label}]
+  - group: goods
+    mat: box
+    box: {c: [-0.010, 0.300, 0.185], half: [0.135, 0.170, 0.110], radius: 0.01}
+    regions: [{where: "(z > 0.285) & (abs(x - -0.010) < 0.015)", mat: tin}]
+  - group: goods
+    mat: box
+    box: {c: [0.310, 0.300, 0.185], half: [0.135, 0.170, 0.110], radius: 0.01}
+    regions: [{where: "(z > 0.285) & (abs(x - 0.310) < 0.015)", mat: tin}]
+  - group: goods
+    mat: ration
+    box: {c: [0.640, 0.300, 0.195], half: [0.145, 0.180, 0.120], radius: 0.01}
+    regions: [{where: "(abs(z - 0.195) < 0.02) & (abs(x - 0.640) < 0.087)", mat: stencil}]
+  - group: goods
+    mat: ration
+    box: {c: [-0.640, 0.300, 0.635], half: [0.145, 0.180, 0.120], radius: 0.01}
+    regions: [{where: "(abs(z - 0.635) < 0.02) & (abs(x - -0.640) < 0.087)", mat: stencil}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.375, 0.300, 0.515], b: [-0.375, 0.300, 0.685], r1: 0.075, r2: 0.075}
+    regions: [{where: "abs(z - 0.600) < 0.048", mat: label}]
+  - group: goods
+    mat: ration
+    box: {c: [-0.110, 0.300, 0.635], half: [0.145, 0.180, 0.120], radius: 0.01}
+    regions: [{where: "(abs(z - 0.635) < 0.02) & (abs(x - -0.110) < 0.087)", mat: stencil}]
+  - group: goods
+    mat: ration
+    box: {c: [0.230, 0.300, 0.635], half: [0.145, 0.180, 0.120], radius: 0.01}
+    regions: [{where: "(abs(z - 0.635) < 0.02) & (abs(x - 0.230) < 0.087)", mat: stencil}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.475, 0.180, 0.515], b: [0.475, 0.180, 0.635], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 0.575) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.475, 0.400, 0.515], b: [0.475, 0.400, 0.635], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 0.575) < 0.034", mat: label}]
+  - group: goods
+    mat: box
+    box: {c: [-0.650, 0.300, 1.065], half: [0.135, 0.170, 0.110], radius: 0.01}
+    regions: [{where: "(z > 1.165) & (abs(x - -0.650) < 0.015)", mat: tin}]
+  - group: goods
+    mat: box
+    box: {c: [-0.330, 0.300, 1.065], half: [0.135, 0.170, 0.110], radius: 0.01}
+    regions: [{where: "(z > 1.165) & (abs(x - -0.330) < 0.015)", mat: tin}]
+  - group: goods
+    mat: box
+    box: {c: [-0.010, 0.300, 1.065], half: [0.135, 0.170, 0.110], radius: 0.01}
+    regions: [{where: "(z > 1.165) & (abs(x - -0.010) < 0.015)", mat: tin}]
+  - group: goods
+    mat: box
+    box: {c: [0.310, 0.300, 1.065], half: [0.135, 0.170, 0.110], radius: 0.01}
+    regions: [{where: "(z > 1.165) & (abs(x - 0.310) < 0.015)", mat: tin}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.545, 0.180, 0.955], b: [0.545, 0.180, 1.075], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.015) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.545, 0.400, 0.955], b: [0.545, 0.400, 1.075], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.015) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.715, 0.300, 0.955], b: [0.715, 0.300, 1.125], r1: 0.075, r2: 0.075}
+    regions: [{where: "abs(z - 1.040) < 0.048", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.735, 0.180, 1.395], b: [-0.735, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.735, 0.400, 1.395], b: [-0.735, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.585, 0.180, 1.395], b: [-0.585, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.585, 0.400, 1.395], b: [-0.585, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.435, 0.180, 1.395], b: [-0.435, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.435, 0.400, 1.395], b: [-0.435, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.285, 0.180, 1.395], b: [-0.285, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.285, 0.400, 1.395], b: [-0.285, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.135, 0.180, 1.395], b: [-0.135, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [-0.135, 0.400, 1.395], b: [-0.135, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.015, 0.180, 1.395], b: [0.015, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.015, 0.400, 1.395], b: [0.015, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.165, 0.180, 1.395], b: [0.165, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.165, 0.400, 1.395], b: [0.165, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.315, 0.180, 1.395], b: [0.315, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.315, 0.400, 1.395], b: [0.315, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.465, 0.180, 1.395], b: [0.465, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.465, 0.400, 1.395], b: [0.465, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.615, 0.180, 1.395], b: [0.615, 0.180, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label2}]
+  - group: goods
+    mat: tin
+    cone: {a: [0.615, 0.400, 1.395], b: [0.615, 0.400, 1.515], r1: 0.055, r2: 0.055}
+    regions: [{where: "abs(z - 1.455) < 0.034", mat: label}]

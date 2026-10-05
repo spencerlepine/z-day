@@ -7,7 +7,7 @@
  * (the minimap slides one map, the full-screen map crops and zooms the world). It only ever sees
  * "this world point is this far from the viewport's centre, in CSS px".
  *
- * **Doors are a discovery.** A door gets a marker once the player has opened it or walked through
+ * **Doors are a discovery.** Only a passage to an overworld map is marked — never a door into a room. A door gets a marker once the player has opened it or walked through
  * it (either way — coming through a door discovers the one back: `traversedPassages`). A threshold
  * or trail exit is a transition from the moment it spawns, so without this every passage out of a
  * map would be marked before the player had found it.
@@ -26,6 +26,11 @@ import type { DogSystem } from '../../systems/actors/DogSystem';
 import type { EnemySystem } from '../../systems/actors/EnemySystem';
 import type { InteractableSystem } from '../../systems/gameplay/InteractableSystem';
 import { clampToViewportEdge, type ViewportPoint } from './ViewportEdge';
+
+/** Indoor rooms are the `*_room` maps; a door into one is never marked, only one that leads to an overworld map. */
+function leadsOutdoors(door: TransitionZone): boolean {
+  return !door.destination.endsWith('_room');
+}
 
 /** A kind of location marker. Adding another is an entry here and in `MARKER_ICONS`. */
 export enum MarkerKind {
@@ -129,7 +134,7 @@ export class MapMarkerLayer {
       this.scannedDoors = doors;
       let shown = 0;
       for (const door of doors) {
-        if (!this.isDiscovered(door)) continue;
+        if (!leadsOutdoors(door) || !this.isDiscovered(door)) continue;
         const m = this.doors[shown] ?? this.pushMarker(this.doors, MarkerKind.DOOR);
         // A door is a tile rectangle (one tile, or an area exit's span); the marker points at its centre.
         m.worldX = (door.x + door.width / 2) * TILE_SIZE;

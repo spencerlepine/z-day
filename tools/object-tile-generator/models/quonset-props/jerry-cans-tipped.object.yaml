@@ -1,0 +1,38 @@
+# The jerry cans kicked over (1x1): one of jerry-cans' pair still standing, the other knocked flat on
+# its side with its spout cap off, a dark slick of spilled fuel run out in front. Same cell.
+name: jerry-cans-tipped
+description: A jerry can knocked over on its side, cap off and fuel spilled, the other still standing.
+cells: [1, 1]
+render: {depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:     {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  rib:     {ramp: shipping-container-olive, bands: [0.3, 0.8, 0.95], priority: 2}
+  handle:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  slick:   {ramp: oil_slick, priority: 1}
+
+instances:
+  - foot: [8, 13]
+    box: null
+    seed: 2
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - {group: floor, mat: slick, ellipsoid: {c: [0.1, 0.06, 0.006], r: [0.2, 0.07, 0.006]}, noise: {amp: 0.02, freq: 10, seed: 5}}
+  - foot: [8, 13]
+    box: [12, 5]
+    shadow: {rx: 6.5, ry: 2, dy: -1}
+    seed: 1
+    groups:
+      c0: {k: 0.0}
+      c1: {k: 0.0, join: 0.0}
+      h: {k: 0.0, join: 0.0}
+    parts:
+      - {group: c0, mat: can, box: {c: [-0.2, 0.25, 0.27], half: [0.17, 0.09, 0.25], radius: 0.025}}
+      - {group: h, mat: handle, cone: {a: [-0.32, 0.25, 0.55], b: [-0.12, 0.25, 0.55], r1: 0.025, r2: 0.025}}
+      # the second can lying on its flank, spout to the east
+      - group: c1
+        mat: can
+        box: {c: [0.17, 0.05, 0.09], half: [0.25, 0.17, 0.09], radius: 0.025}
+        regions:
+          - {where: "(z > 0.14) & (abs(abs(y - 0.05) - (x - 0.17) * 0.55) < 0.025) & (abs(x - 0.17) < 0.17)", mat: rib}

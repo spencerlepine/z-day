@@ -63,6 +63,34 @@ def patchwork(face, base, x, d, tone):
         return shade(face['grain'], dim)
     return shade(face['ply'], (1.06 if px == 7 else 1.0) * dim)
 
+
+def quonset(face, base, x, d, tone):
+    """A Quonset hut's half-cylinder shell: the corrugated ribs every 4px, flattening and darkening toward
+    the wall top as the shell arcs away overhead, a lit band where the curve catches the light; an
+    arched steel rib seam every 16px (a lap with a bolt every 4 rows), a bolted purlin line every 16px
+    of depth, rust bleeding from the bolts. 16-periodic."""
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.92
+    t = max(0.0, min(1.0, d / 18))
+    arc = (0.68 + 0.32 * t ** 0.7) * (1.07 if 5 <= d <= 8 else 1.0) * dim
+    if x == 15:
+        return shade(face['rib'], arc * (1.25 if dd % 4 == 1 else 1.0))
+    if x == 0:
+        return shade(face['rib'], arc * 1.18)
+    if dd == 4:
+        return shade(face['seam'], arc)
+    if dd == 3 and x % 8 == 4:
+        return shade(face['screw'], arc)
+    k = (1 + (RIB[x % 4] - 1) * (0.5 + 0.5 * t)) * arc * (1.06 if dd == 5 else 1.0)
+    a = 0.0
+    if x % 8 == 4:
+        n = 2 + ihash('qstreak', x // 8) % 7
+        s = dd - 5
+        if 0 <= s < n:
+            a = min(0.85, face['rust_amount'] * 2) * (1 - s / (n + 1))
+    return shade(mix(base, face['rust'], a), k)
+
+
 def face_colour(mat, cell, x, y, shadows):
     face = mat['face']
     ramp = face['ramp']
@@ -262,6 +290,8 @@ def face_colour(mat, cell, x, y, shadows):
         base = corrugated(face, base, x, d, tone, face['rust_amount'], 'corr')
     elif kind == 'patchwork':
         base = patchwork(face, base, x, d, tone)
+    elif kind == 'quonset':
+        base = quonset(face, base, x, d, tone)
     elif kind in ('panel', 'steel'):
         if x % face['seam_every'] == face['seam_every'] - 1:
             base = face['seam'] if tone == 0 else shade(face['seam'], 0.92)

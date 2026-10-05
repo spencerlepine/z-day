@@ -1,0 +1,40 @@
+# The office safe cracked (1x1), for the ransacked skin: office-safe's door blown open and hanging off
+# its hinges to the west, the dial punched out, the lock face scorched, the empty strongbox dark inside
+# and a few singed papers spilt at its foot. Same footprint and collider.
+name: office-safe-cracked
+description: The olive-drab office safe cracked, its door hanging open, the dial punched out, papers spilt.
+cells: [1, 1]
+foot: [8, 15]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: command-safe, bands: [-0.3, 0.15, 0.6]}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  scorch: {ramp: cabin-iron, bands: [-0.3, 0.3, 0.8], priority: 3}
+  steel:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.6, -0.2, 0.3], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  door: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0.08, 0.34, 0.3], half: [0.24, 0.15, 0.27], radius: 0.03}
+    regions:
+      - {where: "(y < 0.22) & (abs(x - 0.08) < 0.18) & (abs(z - 0.3) < 0.21)", mat: hole}
+  - {group: bits, mat: steel, box: {c: [0.08, 0.3, 0.22], half: [0.16, 0.1, 0.008]}}
+  # the door swung wide open on its west hinge, its face scorched where the dial was
+  - group: door
+    mat: shell
+    rot: [0, 60, 0]
+    box: {c: [-0.26, 0.18, 0.3], half: [0.15, 0.025, 0.24], radius: 0.02}
+    regions:
+      - {where: "(z > 0.25) & (z < 0.45)", mat: scorch}
+  - {group: bits, mat: paper, rot: [0, 30, 0], box: {c: [0.12, 0.1, 0.008], half: [0.1, 0.06, 0.006]}}
+  - {group: bits, mat: paper, rot: [0, -20, 0], box: {c: [0.32, 0.12, 0.012], half: [0.08, 0.05, 0.006]}}

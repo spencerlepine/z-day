@@ -47,6 +47,7 @@ import type { DeerSystem } from '../actors/DeerSystem';
 import type { DogSystem } from '../actors/DogSystem';
 import { SoundSystem } from '../audio/SoundSystem';
 import { spriteAtlas } from '../render/SpriteAtlas';
+import { blastWarningFrame } from '../render/BlastWarningRing';
 import { frameIndexAt, setFps } from '../render/SheetFrames';
 import { VFX_SHEET_PATHS, VfxEffect } from '../../entities/VfxEffect';
 import { DistanceEmitter } from '../feedback/Emitters';
@@ -242,6 +243,8 @@ interface ThrowableEntity {
   debugCircle: Graphics | null;
   debugHitbox: Graphics | null;
   shadow: Graphics | null;
+  /** The pulsing `BlastWarningRing` where it will go off — a grenade's fuse, a rocket's target. */
+  warningRing: Sprite | null;
   baseScale: number;
   /**
    * Drawn from a `_projectileSprite` frame at native size, centre-anchored and turned to its
@@ -392,6 +395,7 @@ export class ThrowableSystem {
     if (entity.shadow) { entity.shadow.parent?.removeChild(entity.shadow); entity.shadow = null; }
     entity.targetX = fromX + entity.dirX * entity.maxDist;
     entity.targetY = fromY + entity.dirY * entity.maxDist;
+    this.showWarningRing(entity, entity.targetX, entity.targetY);
     this.soundSystem.play(SOUNDS.throwWhoosh);
   }
 
@@ -589,6 +593,7 @@ export class ThrowableSystem {
       debugCircle: null,
       debugHitbox: null,
       shadow: null,
+      warningRing: null,
       baseScale: 1,
       nativeSprite,
       trail: meta._trailParticle ? { effect: meta._trailParticle, emitter: new DistanceEmitter(TRAIL_SPACING_PX) } : null,
@@ -725,6 +730,8 @@ export class ThrowableSystem {
     e.sprite.x = e.x;
     e.sprite.y = e.y;
     this.moveDebugHitbox(e);
+    e.timer += dt;
+    this.pulseWarningRing(e, e.distTraveled / e.maxDist);
     if (result === FlatFlightResult.FLYING) return;
     this.explode(e);
   }
@@ -824,6 +831,7 @@ export class ThrowableSystem {
       case ThrowType.GRENADE:
         e.state = ThrowableState.FUSE;
         e.timer = 0;
+        this.showWarningRing(e, e.x, e.y);
         if (debugRuntime.overlayEnabled) this.showDebugRadius(e, e.blastRadius, DEBUG_RADIUS_COLORS.grenadeBlast);
         break;
       case ThrowType.MOLOTOV:
@@ -855,6 +863,7 @@ export class ThrowableSystem {
     e.timer += dt;
     // Blink the sprite while fuse is active
     e.sprite.alpha = Math.sin(e.timer * FUSE_BLINK_RATE) > 0 ? 1 : FUSE_BLINK_DIM_ALPHA;
+    this.pulseWarningRing(e, e.timer / e.fuseTimer);
 
     if (e.timer >= e.fuseTimer) {
       this.explode(e);
@@ -921,6 +930,8 @@ export class ThrowableSystem {
     if (e.isExplosive && this.interactableSystem) {
       this.interactableSystem.applyExplosionDamage(e.x, e.y, e.blastRadius, e.damage);
     }
+
+    this.clearWarningRing(e);
 
     // Switch to the explosion animation: the round's own sheet, upright, at native size, its
     // ground-zero anchor on the blast point.
@@ -1033,6 +1044,31 @@ export class ThrowableSystem {
   }
 
   /** Reparents a sprite into the ground-level effects layer, if one is set. */
+  /** Puts the warning ring on the floor at (x, y), where the blast will land. */
+  private showWarningRing(e: ThrowableEntity, x: number, y: number) {
+    const frame = blastWarningFrame(0, 0);
+    const ring = new Sprite(frame.texture);
+    ring.anchor.set(0.5);
+    ring.x = Math.round(x);
+    ring.y = Math.round(y);
+    ring.alpha = frame.alpha;
+    (this.effectsLayer ?? this.worldContainer).addChild(ring);
+    e.warningRing = ring;
+  }
+
+  private pulseWarningRing(e: ThrowableEntity, progress: number) {
+    if (!e.warningRing) return;
+    const frame = blastWarningFrame(e.timer, progress);
+    e.warningRing.texture = frame.texture;
+    e.warningRing.alpha = frame.alpha;
+  }
+
+  private clearWarningRing(e: ThrowableEntity) {
+    if (!e.warningRing) return;
+    e.warningRing.destroy();
+    e.warningRing = null;
+  }
+
   private moveToEffectsLayer(sprite: Sprite) {
     if (this.effectsLayer && sprite.parent !== this.effectsLayer) {
       this.effectsLayer.addChild(sprite);
@@ -1185,6 +1221,7 @@ export class ThrowableSystem {
   private releaseVisuals(e: ThrowableEntity) {
     e.sprite.parent?.removeChild(e.sprite);
     if (e.shadow) { e.shadow.parent?.removeChild(e.shadow); }
+    this.clearWarningRing(e);
     if (e.debugCircle) { this.worldContainer.removeChild(e.debugCircle); debugRuntime.deregister(e.debugCircle); }
     this.clearDebugHitbox(e);
     for (const flame of e.flames) flame.sprite.destroy();

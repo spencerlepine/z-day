@@ -1,0 +1,28 @@
+# tray-stack scattered (1x1): the dolly kicked over on its side and the trays dumped across the floor
+# in a skid, one upended, a dented cup rolled away. Walked over (no collider).
+name: tray-stack-scattered
+description: A tray dolly kicked over, stainless mess trays scattered across the floor.
+cells: [1, 1]
+foot: [8, 15]
+box: null
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.5, -0.1, 0.4]}
+  tray:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  cup:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  chow:   {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  trays: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: trays, mat: frame, rot: [0, 20, 0], box: {c: [0.1, 0.42, 0.07], half: [0.24, 0.03, 0.07]}}
+  - {group: trays, mat: tray, rot: [0, 30, 0], box: {c: [-0.15, 0.32, 0.015], half: [0.2, 0.13, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, rot: [0, -15, 0], box: {c: [0.18, 0.22, 0.04], half: [0.2, 0.13, 0.012], radius: 0.01}}
+  - {group: trays, mat: tray, rot: [0, 50, 0], box: {c: [-0.08, 0.1, 0.065], half: [0.2, 0.13, 0.012], radius: 0.01}}
+  - {group: bits, mat: chow, ellipsoid: {c: [0.25, 0.08, 0.02], r: [0.08, 0.05, 0.012]}}
+  - {group: bits, mat: cup, cone: {a: [-0.28, 0.06, 0.045], b: [-0.17, 0.04, 0.045], r1: 0.04, r2: 0.045}}

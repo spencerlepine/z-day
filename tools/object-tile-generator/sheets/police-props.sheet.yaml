@@ -1,5 +1,5 @@
 name: police-props
-firstgid: 117001
+firstgid: 700001
 max_tiles: 400
 columns: 16
 png: ../../../src/assets/sprites/tiles/objects/static/16x16-police-props.png

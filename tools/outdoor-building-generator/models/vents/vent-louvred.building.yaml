@@ -1,0 +1,37 @@
+# Vents family (military / lab): a ventilation-shaft housing as a louvred steel enclosure on a concrete curb under a
+# cast concrete lid, 2x2, facade. Banks of galvanized louvres on every side, a warning plate on the front.
+# Flat concrete slab roof: one big exhaust fan housing centred at the front and two whirlybirds behind it.
+name: vents-vent-louvred
+description: Ventilation-shaft housing, 2x2 h1, louvred galvanized steel sides on a concrete curb, concrete lid, warning plate, flat concrete roof with a big exhaust fan and 2 turbine vents.
+footprint: [2, 2]
+heights: [1]
+entry: facade
+seed: 493
+materials: {wall: wh_galv, roof: lab_roof_concrete, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2, storey_band: 0}
+parts:
+  # the concrete curb all round
+  - {box: [-1, -1, 0, 33, 33, 3], mat: trim_concrete, decal: true, tag: curb}
+  # louvre banks: two on the front either side of a steel panel, one each on the ends and the back
+  - {box: [1, -1, 3, 31, 0.5, 13], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [2, -1, 4, 12, 1, 12], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [20, -1, 4, 30, 1, 12], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [31.5, 1, 3, 33, 31, 13], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [31, 2, 4, 33, 30, 12], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [-1, 1, 3, 0.5, 31, 13], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [-1, 2, 4, 1, 30, 12], mat: louvre, subtract: true, tag: vent-louvre}
+  - {box: [1, 31.5, 3, 31, 33, 13], mat: trim_galv, decal: true, tag: vent-frame}
+  - {box: [2, 31, 4, 30, 33, 12], mat: louvre, subtract: true, tag: vent-louvre}
+  # warning plate on the steel panel between the banks
+  - {box: [13, -1, 5, 19, 0.5, 11], mat: sign_warning, decal: true, tag: warning-plate}
+  # the fan's blades seen through the grille
+  - {box: [12, 10.5, "deck+2", 20, 11.5, "deck+3.5"], mat: door_metal, decal: true, tag: fan-blade}
+  - {box: [15.5, 7, "deck+2", 16.5, 15, "deck+3.5"], mat: door_metal, decal: true, tag: fan-blade}
+features:
+  - {type: vent_fan, x: 9, y: 4, w: 14, d: 14, h: 4, mat: trim_galv, conditions: [intact, abandoned-1, damaged]}
+  - {type: vent_fan, x: 9, y: 4, w: 14, d: 14, h: 4, mat: pipe_rust, conditions: [abandoned-2, burnt]}
+  - {type: turbine_vent, x: 3, y: 21}
+  - {type: turbine_vent, x: 23, y: 21}
+  - {type: roof_scatter, kinds: [roof_rocks, puddle, stain], count: 1, seed: 5, conditions: [abandoned, damaged, burnt]}
+  - {type: weather, kind: grime, conditions: [abandoned]}
+  - {type: weather, kind: rust_streaks, conditions: [abandoned-2, burnt]}

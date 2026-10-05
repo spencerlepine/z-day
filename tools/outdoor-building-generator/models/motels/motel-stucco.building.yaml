@@ -9,9 +9,9 @@ footprint: [8, 3]
 heights: [1]
 entry: enter
 seed: 4701
-materials: {wall: stucco_cream, roof: roof_tar, trim: motel_trim_teal, door: motel_door_teal}
+materials: {wall: stucco_cream, roof: roof_tar, trim: trim_white, door: motel_door_teal}
 roof: {type: hip, pitch: 0, overhang: 4, fascia: 2, extend: {north: -3, east: -3, west: -3}}   # walls x 4..124, y 4..44
-door: {x: 52, w: 8, h: 11}
+door: {x: 52, w: 7, h: 11}
 windows: {spacing: 24, w: 5, h: 3, z: 8, walls: [north]}   # small high bathroom windows at the back
 parts:
   # the walkway: a concrete slab under the overhang, posts between the room bays, a gravel stop round the roof
@@ -26,6 +26,11 @@ parts:
   - {box: [3, 43.5, 18, 125, 45, 19], mat: motel_trim_teal, tag: gravel-stop}
   - {box: [3, 0, 18, 4.5, 45, 19], mat: motel_trim_teal, tag: gravel-stop}
   - {box: [123.5, 0, 18, 125, 45, 19], mat: motel_trim_teal, tag: gravel-stop}
+  # the painted fascia round the slab edge
+  - {box: [2.5, -0.5, 16, 125.5, 0.5, 18], mat: motel_trim_teal, decal: true, tag: fascia}
+  - {box: [2.5, 44.5, 16, 125.5, 45.5, 18], mat: motel_trim_teal, decal: true, tag: fascia}
+  - {box: [2.5, -0.5, 16, 3.5, 45.5, 18], mat: motel_trim_teal, decal: true, tag: fascia}
+  - {box: [124.5, -0.5, 16, 125.5, 45.5, 18], mat: motel_trim_teal, decal: true, tag: fascia}
   # through-wall AC sleeves under each room's window (1.5 px proud), louvred grille
   - {box: [19, 2.5, 1, 25, 4, 3.5], mat: equipment, tag: wall-ac}
   - {box: [19.5, 2, 1.5, 24.5, 3, 3], mat: louvre, decal: true, tag: wall-ac-grille}
@@ -38,60 +43,60 @@ parts:
   - {box: [115, 2.5, 1, 121, 4, 3.5], mat: equipment, tag: wall-ac}
   - {box: [115.5, 2, 1.5, 120.5, 3, 3], mat: louvre, decal: true, tag: wall-ac-grille}
 features:
-  - {type: window, wall: south, x: 14, z: 4, w: 8, h: 6, state: intact, conditions: [intact]}
-  - {type: window, wall: south, x: 14, z: 4, w: 8, h: 6, state: broken, conditions: [abandoned-1]}
-  - {type: window, wall: south, x: 14, z: 4, w: 8, h: 6, state: boarded, conditions: [abandoned-2]}
-  - {type: window, wall: south, x: 14, z: 4, w: 8, h: 6, state: broken, conditions: [damaged]}
-  - {type: window, wall: south, x: 14, z: 4, w: 8, h: 6, state: empty, conditions: [burnt]}
-  - {type: window, wall: south, x: 14, z: 4, w: 8, h: 6, state: broken, conditions: [collapsed]}
-  - {type: door, wall: south, x: 4, w: 8, h: 11, state: closed, conditions: [intact]}
-  - {type: door, wall: south, x: 4, w: 8, h: 11, state: open, conditions: [abandoned-1]}
-  - {type: door, wall: south, x: 4, w: 8, h: 11, state: boarded, conditions: [abandoned-2]}
-  - {type: door, wall: south, x: 4, w: 8, h: 11, state: broken, conditions: [damaged]}
-  - {type: door, wall: south, x: 4, w: 8, h: 11, state: open, conditions: [burnt]}
-  - {type: door, wall: south, x: 4, w: 8, h: 11, state: broken, conditions: [collapsed]}
-  - {type: window, wall: south, x: 38, z: 4, w: 8, h: 6, state: intact, conditions: [intact]}
-  - {type: window, wall: south, x: 38, z: 4, w: 8, h: 6, state: boarded, conditions: [abandoned-1]}
-  - {type: window, wall: south, x: 38, z: 4, w: 8, h: 6, state: boarded, conditions: [abandoned-2]}
-  - {type: window, wall: south, x: 38, z: 4, w: 8, h: 6, state: empty, conditions: [damaged]}
-  - {type: window, wall: south, x: 38, z: 4, w: 8, h: 6, state: broken, conditions: [burnt]}
-  - {type: window, wall: south, x: 38, z: 4, w: 8, h: 6, state: boarded, conditions: [collapsed]}
-  - {type: door, wall: south, x: 28, w: 8, h: 11, state: closed, conditions: [intact]}
-  - {type: door, wall: south, x: 28, w: 8, h: 11, state: closed, conditions: [abandoned-1]}
-  - {type: door, wall: south, x: 28, w: 8, h: 11, state: boarded, conditions: [abandoned-2]}
-  - {type: door, wall: south, x: 28, w: 8, h: 11, state: open, conditions: [damaged]}
-  - {type: door, wall: south, x: 28, w: 8, h: 11, state: broken, conditions: [burnt]}
-  - {type: door, wall: south, x: 28, w: 8, h: 11, state: boarded, conditions: [collapsed]}
-  - {type: window, wall: south, x: 62, z: 4, w: 8, h: 6, state: intact, conditions: [intact]}
-  - {type: window, wall: south, x: 62, z: 4, w: 8, h: 6, state: intact, conditions: [abandoned-1]}
-  - {type: window, wall: south, x: 62, z: 4, w: 8, h: 6, state: boarded, conditions: [abandoned-2]}
-  - {type: window, wall: south, x: 62, z: 4, w: 8, h: 6, state: broken, conditions: [damaged]}
-  - {type: window, wall: south, x: 62, z: 4, w: 8, h: 6, state: empty, conditions: [burnt]}
-  - {type: window, wall: south, x: 62, z: 4, w: 8, h: 6, state: empty, conditions: [collapsed]}
-  - {type: window, wall: south, x: 86, z: 4, w: 8, h: 6, state: intact, conditions: [intact]}
-  - {type: window, wall: south, x: 86, z: 4, w: 8, h: 6, state: broken, conditions: [abandoned-1]}
-  - {type: window, wall: south, x: 86, z: 4, w: 8, h: 6, state: broken, conditions: [abandoned-2]}
-  - {type: window, wall: south, x: 86, z: 4, w: 8, h: 6, state: intact, conditions: [damaged]}
-  - {type: window, wall: south, x: 86, z: 4, w: 8, h: 6, state: empty, conditions: [burnt]}
-  - {type: window, wall: south, x: 86, z: 4, w: 8, h: 6, state: broken, conditions: [collapsed]}
-  - {type: door, wall: south, x: 76, w: 8, h: 11, state: closed, conditions: [intact]}
-  - {type: door, wall: south, x: 76, w: 8, h: 11, state: broken, conditions: [abandoned-1]}
-  - {type: door, wall: south, x: 76, w: 8, h: 11, state: closed, conditions: [abandoned-2]}
-  - {type: door, wall: south, x: 76, w: 8, h: 11, state: closed, conditions: [damaged]}
-  - {type: door, wall: south, x: 76, w: 8, h: 11, state: open, conditions: [burnt]}
-  - {type: door, wall: south, x: 76, w: 8, h: 11, state: boarded, conditions: [collapsed]}
-  - {type: window, wall: south, x: 110, z: 4, w: 8, h: 6, state: intact, conditions: [intact]}
-  - {type: window, wall: south, x: 110, z: 4, w: 8, h: 6, state: boarded, conditions: [abandoned-1]}
-  - {type: window, wall: south, x: 110, z: 4, w: 8, h: 6, state: boarded, conditions: [abandoned-2]}
-  - {type: window, wall: south, x: 110, z: 4, w: 8, h: 6, state: empty, conditions: [damaged]}
-  - {type: window, wall: south, x: 110, z: 4, w: 8, h: 6, state: broken, conditions: [burnt]}
-  - {type: window, wall: south, x: 110, z: 4, w: 8, h: 6, state: boarded, conditions: [collapsed]}
-  - {type: door, wall: south, x: 100, w: 8, h: 11, state: closed, conditions: [intact]}
-  - {type: door, wall: south, x: 100, w: 8, h: 11, state: closed, conditions: [abandoned-1]}
-  - {type: door, wall: south, x: 100, w: 8, h: 11, state: boarded, conditions: [abandoned-2]}
-  - {type: door, wall: south, x: 100, w: 8, h: 11, state: broken, conditions: [damaged]}
-  - {type: door, wall: south, x: 100, w: 8, h: 11, state: broken, conditions: [burnt]}
-  - {type: door, wall: south, x: 100, w: 8, h: 11, state: broken, conditions: [collapsed]}
+  - {type: window, wall: south, x: 15, z: 4, w: 6, h: 6, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 15, z: 4, w: 6, h: 6, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 15, z: 4, w: 6, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 15, z: 4, w: 6, h: 6, state: broken, conditions: [damaged]}
+  - {type: window, wall: south, x: 15, z: 4, w: 6, h: 6, state: empty, conditions: [burnt]}
+  - {type: window, wall: south, x: 15, z: 4, w: 6, h: 6, state: broken, conditions: [collapsed]}
+  - {type: door, wall: south, x: 4, w: 7, h: 11, state: closed, conditions: [intact]}
+  - {type: door, wall: south, x: 4, w: 7, h: 11, state: open, conditions: [abandoned-1]}
+  - {type: door, wall: south, x: 4, w: 7, h: 11, state: boarded, conditions: [abandoned-2]}
+  - {type: door, wall: south, x: 4, w: 7, h: 11, state: broken, conditions: [damaged]}
+  - {type: door, wall: south, x: 4, w: 7, h: 11, state: open, conditions: [burnt]}
+  - {type: door, wall: south, x: 4, w: 7, h: 11, state: broken, conditions: [collapsed]}
+  - {type: window, wall: south, x: 39, z: 4, w: 6, h: 6, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 39, z: 4, w: 6, h: 6, state: boarded, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 39, z: 4, w: 6, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 39, z: 4, w: 6, h: 6, state: empty, conditions: [damaged]}
+  - {type: window, wall: south, x: 39, z: 4, w: 6, h: 6, state: broken, conditions: [burnt]}
+  - {type: window, wall: south, x: 39, z: 4, w: 6, h: 6, state: boarded, conditions: [collapsed]}
+  - {type: door, wall: south, x: 28, w: 7, h: 11, state: closed, conditions: [intact]}
+  - {type: door, wall: south, x: 28, w: 7, h: 11, state: closed, conditions: [abandoned-1]}
+  - {type: door, wall: south, x: 28, w: 7, h: 11, state: boarded, conditions: [abandoned-2]}
+  - {type: door, wall: south, x: 28, w: 7, h: 11, state: open, conditions: [damaged]}
+  - {type: door, wall: south, x: 28, w: 7, h: 11, state: broken, conditions: [burnt]}
+  - {type: door, wall: south, x: 28, w: 7, h: 11, state: boarded, conditions: [collapsed]}
+  - {type: window, wall: south, x: 63, z: 4, w: 6, h: 6, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 63, z: 4, w: 6, h: 6, state: intact, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 63, z: 4, w: 6, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 63, z: 4, w: 6, h: 6, state: broken, conditions: [damaged]}
+  - {type: window, wall: south, x: 63, z: 4, w: 6, h: 6, state: empty, conditions: [burnt]}
+  - {type: window, wall: south, x: 63, z: 4, w: 6, h: 6, state: empty, conditions: [collapsed]}
+  - {type: window, wall: south, x: 87, z: 4, w: 6, h: 6, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 87, z: 4, w: 6, h: 6, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 87, z: 4, w: 6, h: 6, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 87, z: 4, w: 6, h: 6, state: intact, conditions: [damaged]}
+  - {type: window, wall: south, x: 87, z: 4, w: 6, h: 6, state: empty, conditions: [burnt]}
+  - {type: window, wall: south, x: 87, z: 4, w: 6, h: 6, state: broken, conditions: [collapsed]}
+  - {type: door, wall: south, x: 76, w: 7, h: 11, state: closed, conditions: [intact]}
+  - {type: door, wall: south, x: 76, w: 7, h: 11, state: broken, conditions: [abandoned-1]}
+  - {type: door, wall: south, x: 76, w: 7, h: 11, state: closed, conditions: [abandoned-2]}
+  - {type: door, wall: south, x: 76, w: 7, h: 11, state: closed, conditions: [damaged]}
+  - {type: door, wall: south, x: 76, w: 7, h: 11, state: open, conditions: [burnt]}
+  - {type: door, wall: south, x: 76, w: 7, h: 11, state: boarded, conditions: [collapsed]}
+  - {type: window, wall: south, x: 111, z: 4, w: 6, h: 6, state: intact, conditions: [intact]}
+  - {type: window, wall: south, x: 111, z: 4, w: 6, h: 6, state: boarded, conditions: [abandoned-1]}
+  - {type: window, wall: south, x: 111, z: 4, w: 6, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: south, x: 111, z: 4, w: 6, h: 6, state: empty, conditions: [damaged]}
+  - {type: window, wall: south, x: 111, z: 4, w: 6, h: 6, state: broken, conditions: [burnt]}
+  - {type: window, wall: south, x: 111, z: 4, w: 6, h: 6, state: boarded, conditions: [collapsed]}
+  - {type: door, wall: south, x: 100, w: 7, h: 11, state: closed, conditions: [intact]}
+  - {type: door, wall: south, x: 100, w: 7, h: 11, state: closed, conditions: [abandoned-1]}
+  - {type: door, wall: south, x: 100, w: 7, h: 11, state: boarded, conditions: [abandoned-2]}
+  - {type: door, wall: south, x: 100, w: 7, h: 11, state: broken, conditions: [damaged]}
+  - {type: door, wall: south, x: 100, w: 7, h: 11, state: broken, conditions: [burnt]}
+  - {type: door, wall: south, x: 100, w: 7, h: 11, state: broken, conditions: [collapsed]}
   - {type: ac_unit, x: 18, y: 14}
   - {type: ac_unit, x: 90, y: 14}
   - {type: vent_pipe, x: 12, y: 34, h: 4}

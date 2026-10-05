@@ -43,6 +43,7 @@ import { DustSystem } from '../feedback/DustSystem';
 import type { DeerSystem } from '../actors/DeerSystem';
 import { EnemySystem } from '../actors/EnemySystem';
 import { InteractableSystem } from './InteractableSystem';
+import type { SleepSystem } from './SleepSystem';
 import type { ItemSystem } from './ItemSystem';
 import { CrosshairIndicator, CrosshairTarget } from '../feedback/CrosshairIndicator';
 import { MapSystem } from '../world/MapSystem';
@@ -116,6 +117,9 @@ const AIM_ASSIST_MIN_COS = Math.cos((AIM_ASSIST_ARC_DEGREES / 2) * (Math.PI / 18
  * raise it to push the player harder toward standing still before firing.
  */
 const SPRINT_SPREAD_MULTIPLIER = 4;
+
+/** Seconds the firing slowdown outlasts an attack's cooldown, so a held trigger never flickers it off. */
+const FIRING_SLOW_GRACE = 0.1;
 
 /** Seconds the debug hitscan ray stays visible before fading out. */
 const DEBUG_RAY_FADE_DURATION = 0.15;
@@ -201,6 +205,8 @@ export class CombatSystem {
   private mapSystem: MapSystem;
   private collisionWorld: CollisionWorld;
   private attackCooldownTimer = 0;
+  private firingSlowTimer = 0;
+  private firingMoveMultiplier = 1;
   private isAttacking = false;
   private attackAnimTimer = 0;
   private playerSystem: PlayerSystem | null = null;
@@ -208,6 +214,7 @@ export class CombatSystem {
   private dustSystem: DustSystem | null = null;
   private deerSystem: DeerSystem | null = null;
   private interactableSystem: InteractableSystem | null = null;
+  private sleepSystem: SleepSystem | null = null;
 
   private worldContainer: Container;
   private debugRangeCircle: Graphics | null = null;
@@ -299,6 +306,11 @@ export class CombatSystem {
     this.interactableSystem = interactableSystem;
   }
 
+  /** A bed in reach owns the attack key like an attack interactable does — see `SleepSystem`. */
+  setSleepSystem(sleepSystem: SleepSystem) {
+    this.sleepSystem = sleepSystem;
+  }
+
   /** Deer are shot, swung at and aimed at like enemies — see `DeerSystem.damageDeer`. */
   setDeerSystem(deerSystem: DeerSystem) {
     this.deerSystem = deerSystem;
@@ -335,6 +347,11 @@ export class CombatSystem {
     return this.isAttacking;
   }
 
+  /** Walk-speed scale from the weapon just fired (`_firingMoveMultiplier`); 1 when not firing. */
+  get moveSpeedScale(): number {
+    return this.firingSlowTimer > 0 ? this.firingMoveMultiplier : 1;
+  }
+
   /** Ticks cooldowns and fires an attack if the attack key is held and ready. */
   update(dt: number) {
     // Ticked once per frame here rather than per enemy — the camouflage checks in
@@ -345,6 +362,9 @@ export class CombatSystem {
 
     if (this.attackCooldownTimer > 0) {
       this.attackCooldownTimer -= dt;
+    }
+    if (this.firingSlowTimer > 0) {
+      this.firingSlowTimer -= dt;
     }
 
     // Moving cancels the attack pose early so the player never looks frozen mid-swing.
@@ -367,7 +387,7 @@ export class CombatSystem {
       !this.isAttacking &&
       !this.playerSystem?.isRolling
     ) {
-      if (!this.interactableSystem?.isPlayerNearAttackInteractable()) {
+      if (!this.interactableSystem?.isPlayerNearAttackInteractable() && !this.sleepSystem?.getSleepSpotInRange()) {
         this.performPlayerAttack();
       }
     }
@@ -459,6 +479,12 @@ export class CombatSystem {
       fired = this.performLauncherAttack(def);
     } else if (weaponType === WeaponType.SPRAY) {
       this.performSprayAttack(def);
+    }
+
+    const slow = def?.metadata?._firingMoveMultiplier;
+    if (slow !== undefined && fired) {
+      this.firingMoveMultiplier = slow;
+      this.firingSlowTimer = this.attackCooldownTimer + FIRING_SLOW_GRACE;
     }
 
     // Only an attack that actually went off heats the weapon — a dry fire doesn't.

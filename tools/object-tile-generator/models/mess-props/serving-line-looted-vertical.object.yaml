@@ -1,0 +1,43 @@
+# serving-line-vertical looted (1x3): the run picked clean, the northern pans gone to black empty
+# wells, one pan dumped crooked on the top, mould in the last, the sneeze guard smashed down to a
+# shard on one post. Same cells and collider.
+name: serving-line-looted-vertical
+description: A looted serving line along a wall, the hotel pans gone or overturned, the sneeze guard smashed.
+cells: [1, 3]
+foot: [8, 46]
+box: [12, 38]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  pan:    {ramp: trash-can-steel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  well:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  kick:   {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  shard:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  post:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  rot:    {ramp: diner-rot, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: steel
+    box: {c: [0, 1.4, 0.26], half: [0.24, 1.32, 0.26], radius: 0.015}
+    regions:
+      - {where: "(z > 0.5) & (abs(x) < 0.17) & (abs(((y - 0.08) % 0.66) - 0.33) < 0.27) & (y > 1.4)", mat: well}
+      - {where: "(z > 0.5) & (abs(x) < 0.17) & (abs(((y - 0.08) % 0.66) - 0.33) < 0.27) & (y < 1.4)", mat: pan}
+      - {where: "z < 0.04", mat: kick}
+  - {group: body, mat: steel, box: {c: [-0.27, 1.4, 0.45], half: [0.025, 1.3, 0.015]}}
+  - {group: body, mat: steel, rot: [0, 0, 4], box: {c: [0.27, 1.3, 0.45], half: [0.025, 1.15, 0.015]}}
+  - {group: bits, mat: rot, box: {c: [0, 0.41, 0.515], half: [0.14, 0.23, 0.012], radius: 0.01}}
+  - {group: bits, mat: pan, rot: [0, 0, 18], box: {c: [0, 1.1, 0.58], half: [0.15, 0.26, 0.04], radius: 0.01}}
+  - {group: bits, mat: post, cone: {a: [0, 0.14, 0.52], b: [0, 0.14, 0.8], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: post, cone: {a: [0, 1.4, 0.52], b: [0.06, 1.5, 0.66], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: post, cone: {a: [0, 2.66, 0.52], b: [0, 2.66, 0.8], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: shard, rot: [0, 0, 10], box: {c: [0, 2.35, 0.81], half: [0.05, 0.3, 0.012]}}
+  - {group: bits, mat: shard, rot: [0, 0, 35], box: {c: [0.02, 1.75, 0.53], half: [0.08, 0.05, 0.01]}}
+  - {group: bits, mat: shard, rot: [0, 0, -30], box: {c: [-0.03, 2.0, 0.53], half: [0.06, 0.04, 0.01]}}

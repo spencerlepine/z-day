@@ -1,0 +1,44 @@
+# The biohazard bin tipped over (1x1), for the ransacked / quarantine skins: biohazard-bin kicked over
+# onto its side, lid off, a split red waste bag spilling bloodied gauze and syringes across the floor,
+# the sharps box crushed flat. Same footprint and collider.
+name: biohazard-bin-tipped
+description: The red biohazard bin kicked over, a split waste bag spilling bloodied gauze and syringes across the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.15, 0.6]}
+  label:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bag:    {ramp: comms-wire, bands: [-0.3, 0.3], priority: 2}
+  gauze:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 3}
+  blood:  {ramp: church-blood, bands: [-0.3, 0.3], priority: 4}
+  needle: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 4}
+  sharps: {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+
+groups:
+  floor: {k: 0.0}
+  bin: {k: 0.02, join: 0.0}
+
+parts:
+  # spilt bag, gauze and syringes
+  - {group: floor, mat: bag, ellipsoid: {c: [0.12, 0.18, 0.05], r: [0.2, 0.14, 0.06]}, noise: {amp: 0.02, freq: 9}}
+  - group: floor
+    mat: gauze
+    ellipsoid: {c: [0.28, 0.08, 0.03], r: [0.09, 0.06, 0.03]}
+    regions:
+      - {where: "x > 0.3", mat: blood}
+  - {group: floor, mat: gauze, ellipsoid: {c: [0.0, 0.03, 0.03], r: [0.07, 0.05, 0.03]}}
+  - {group: floor, mat: needle, cone: {a: [0.16, 0.0, 0.02], b: [0.28, -0.02, 0.02], r1: 0.018, r2: 0.012}}
+  - {group: floor, mat: needle, cone: {a: [-0.12, 0.0, 0.02], b: [-0.04, 0.05, 0.02], r1: 0.018, r2: 0.012}}
+  - {group: floor, mat: sharps, box: {c: [-0.26, 0.1, 0.04], half: [0.1, 0.08, 0.04], radius: 0.01}}
+  # the bin on its side, mouth to the east
+  - group: bin
+    mat: red
+    cone: {a: [-0.24, 0.42, 0.17], b: [0.08, 0.38, 0.17], r1: 0.15, r2: 0.17}
+    regions:
+      - {where: "(abs(x + 0.1) < 0.06)", mat: label}
+  - {group: bin, mat: bag, op: subtract, cone: {a: [0.0, 0.38, 0.17], b: [0.2, 0.38, 0.17], r1: 0.13, r2: 0.13}}

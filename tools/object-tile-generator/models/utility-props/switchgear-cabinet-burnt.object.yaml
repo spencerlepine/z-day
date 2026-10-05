@@ -1,0 +1,53 @@
+# The switchgear cabinet burnt (1x2): switchgear-cabinet after an arc fault — the door blown open and
+# hanging off its hinge on the west side, the interior a charred, gutted breaker stack, soot streaking up
+# the sides and round the vents, ash spilled on the floor in front. Same footprint and collider.
+name: switchgear-cabinet-burnt
+description: The switchgear cabinet burnt out, its door blown open on a charred interior, soot streaking up from the vents, ash on the floor.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  vent:   {ramp: radio-panel, bands: [0.9, 1.2, 1.5], priority: 3}
+  plate:  {ramp: fire-hydrant-yellow, bands: [-0.6, -0.2, 0.3], priority: 4}
+  handle: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 4}
+  meter:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 4}
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  char:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2.5}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  ash:    {ramp: crypt-ash, bands: [-0.3, 0.2], priority: 1}
+
+groups:
+  floor: {k: 0.0}
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: ash, ellipsoid: {c: [-0.02, 0.14, 0.0], r: [0.28, 0.1, 0.012]}, noise: {amp: 0.03, freq: 9}}
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.78], half: [0.32, 0.22, 0.78], radius: 0.02}
+    regions:
+      - {where: "z < 0.08 + 0.04 * np.sin(x * 23.0)", mat: rust}
+      - {where: "(abs(x - 0.06) < 0.235) & (z > 0.13) & (z < 1.43) & (y > 0.05)", mat: hole}
+      - {where: "z > 1.3 + 0.12 * np.sin(x * 19.0 + 1.0)", mat: char}
+      - {where: "(abs(x) > 0.26) & (z > 0.9 + 0.3 * np.sin(z * 7.0 + x * 5.0))", mat: char}
+  - {group: body, mat: hole, op: subtract, box: {c: [0.06, 0.16, 0.78], half: [0.23, 0.12, 0.64]}}
+  # the west door leaf blown open, hanging off its hinge, its plate scorched
+  - group: bits
+    mat: shell
+    box: {c: [-0.37, 0.08, 0.8], half: [0.015, 0.14, 0.62]}
+    rot: [0, 0, -15]
+    regions:
+      - {where: "z > 0.9 + 0.2 * np.sin(y * 21.0)", mat: char}
+  # the charred breaker stack inside
+  - {group: bits, mat: char, box: {c: [0.06, 0.24, 1.05], half: [0.17, 0.04, 0.16]}}
+  - {group: bits, mat: char, box: {c: [0.06, 0.24, 0.5], half: [0.17, 0.04, 0.16]}}
+  - {group: bits, mat: pipe, cone: {a: [-0.2, 0.4, 1.56], b: [-0.2, 0.4, 1.66], r1: 0.04, r2: 0.04}}
+  - {group: bits, mat: char, cone: {a: [0.2, 0.4, 1.56], b: [0.2, 0.4, 1.64], r1: 0.04, r2: 0.04}}

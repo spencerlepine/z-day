@@ -1,0 +1,60 @@
+# The pressure-gauge panel smashed (1x2): gauge-panel vandalised — the west gauge's glass kicked in, its
+# needle bent, the east gauge torn off its stub and lying on the floor, the small gauge cracked, one
+# hand wheel snapped off the manifold and an impulse line broken through, water seeping round the
+# foot. Same footprint and collider.
+name: gauge-panel-smashed
+description: The gauge panel smashed, the gauge glass kicked in, one gauge torn off and lying on the floor, a hand wheel gone, an impulse line snapped.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 8]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  board:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  rim:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  face:   {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 4}
+  needle: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 5}
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wheel:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 4}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 5}
+  water:  {ramp: utility-water, bands: [-0.3, 0.2], priority: 1}
+
+groups:
+  floor: {k: 0.0}
+  frame: {k: 0.0}
+  board: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: water, ellipsoid: {c: [0.05, 0.2, 0.0], r: [0.34, 0.14, 0.012]}, noise: {amp: 0.03, freq: 8}}
+  # angle-iron uprights on foot plates, the board between them
+  - {group: frame, mat: frame, box: {c: [-0.36, 0.4, 0.75], half: [0.035, 0.035, 0.75]}}
+  - {group: frame, mat: frame, box: {c: [0.36, 0.4, 0.75], half: [0.035, 0.035, 0.75]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.4, 0.03], half: [0.42, 0.1, 0.03]}}
+  - group: board
+    mat: board
+    box: {c: [0, 0.44, 0.98], half: [0.33, 0.025, 0.45]}
+    regions:
+      - {where: "z < 0.62 + 0.05 * np.sin(x * 17.0)", mat: rust}
+  # the west gauge smashed, the east one torn off (its stub left), the small one cracked
+  - {group: bits, mat: rim, ellipsoid: {c: [-0.16, 0.39, 1.24], r: [0.15, 0.035, 0.15]}}
+  - {group: bits, mat: hole, ellipsoid: {c: [-0.16, 0.36, 1.24], r: [0.105, 0.02, 0.105]}}
+  - {group: bits, mat: needle, box: {c: [-0.15, 0.34, 1.2], half: [0.018, 0.01, 0.06]}, rot: [0, 70, 0]}
+  - {group: bits, mat: pipe, cone: {a: [0.16, 0.42, 1.18], b: [0.16, 0.36, 1.18], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: rim, ellipsoid: {c: [0.0, 0.39, 1.02], r: [0.08, 0.03, 0.08]}}
+  - {group: bits, mat: hole, ellipsoid: {c: [0.0, 0.37, 1.02], r: [0.05, 0.02, 0.05]}}
+  - {group: floor, mat: rim, ellipsoid: {c: [0.22, 0.12, 0.03], r: [0.13, 0.11, 0.03]}}
+  - {group: floor, mat: face, ellipsoid: {c: [0.22, 0.12, 0.05], r: [0.09, 0.075, 0.012]}}
+  # the manifold: a header with two hand wheels, lines up to the gauges and down to the floor
+  - {group: bits, mat: pipe, cone: {a: [-0.28, 0.36, 0.86], b: [0.28, 0.36, 0.86], r1: 0.045, r2: 0.045}}
+  - {group: bits, mat: pipe, cone: {a: [-0.2, 0.37, 0.86], b: [-0.2, 0.37, 1.14], r1: 0.022, r2: 0.022}}
+  - {group: bits, mat: pipe, cone: {a: [0.2, 0.37, 0.86], b: [0.2, 0.37, 1.04], r1: 0.022, r2: 0.022}}
+  - {group: bits, mat: wheel, ellipsoid: {c: [-0.12, 0.29, 0.86], r: [0.08, 0.02, 0.08]}}
+  - {group: bits, mat: rust, cone: {a: [0.12, 0.34, 0.86], b: [0.12, 0.3, 0.86], r1: 0.02, r2: 0.02}}
+  - {group: bits, mat: pipe, cone: {a: [-0.24, 0.36, 0.86], b: [-0.24, 0.36, 0.5], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: pipe, cone: {a: [-0.24, 0.36, 0.08], b: [-0.24, 0.36, 0.36], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: pipe, cone: {a: [0.24, 0.36, 0.86], b: [0.24, 0.36, 0.08], r1: 0.03, r2: 0.03}}

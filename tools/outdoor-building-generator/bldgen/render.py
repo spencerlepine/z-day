@@ -40,6 +40,26 @@ def _slope_coords(p, n, axes):
     return np.floor(along).astype(int), np.floor(down).astype(int)
 
 
+def _pattern(mat, p, n, m, south, top, axes, seed):
+    """A material's per-pixel pattern offsets over the pixels in mask m."""
+    u = np.floor(p[m, 0]).astype(int)
+    pat = np.zeros(m.sum(), int)
+    if mat.get("pattern"):
+        w = np.floor(p[m, 2]).astype(int)
+        pw = PATTERNS[mat["pattern"]](u, w, seed)
+        pat = np.where(south[m], pw, pat)
+    if mat.get("top_pattern"):
+        y = np.floor(p[m, 1]).astype(int)
+        pt = PATTERNS[mat["top_pattern"]](u, y, seed)
+        pat = np.where(top[m], pt, pat)
+    if mat.get("roof_pattern"):
+        # pitched roofs: courses run along the ridge, so the pattern takes (along, down) the slope
+        along, down = _slope_coords(p[m], n[m], axes[m])
+        pr = PATTERNS[mat["roof_pattern"]](along, down, seed)
+        pat = np.where(n[m, 2] > 0.2, pr, pat)
+    return pat
+
+
 def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
     """Render a scene into a W x H sprite. `decals` are solids that only repaint the surface inside
     them (a door frame, later a sign). `shadows=False` drops every cast shadow, on the building and
@@ -61,6 +81,7 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
             mat_name[(si == i) & (n @ v > 0.9)] = fm
     uncut = np.array([getattr(s, "uncut", False) for s in scene.solids] + [False])
     darken = np.zeros(H * W, int)
+    under = None          # what `over` decals (paint) were laid on, for its pattern
     for dec in decals:
         # a decal paints the wall, never boards or a door leaf standing in front of it
         inside = hit & dec.inside(p - n * 0.25) & ~uncut[si]
@@ -77,8 +98,14 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
         dk = mats[dec.mat].get("darken")
         if dk:
             darken[inside] = np.maximum(darken[inside], int(dk))   # grime: the same wall, a tone darker
+        elif mats[dec.mat].get("over"):
+            if under is None:
+                under = mat_name.copy()
+            mat_name[inside] = dec.mat
         else:
             mat_name[inside] = dec.mat
+            if under is not None:
+                under[inside] = dec.mat
 
     top = hit & (n[:, 2] > 0.5)
     south = hit & (n[:, 1] < -0.5) & (np.abs(n[:, 2]) < 0.3)     # walls; a roof slope facing south is not one
@@ -94,21 +121,17 @@ def render(scene: Scene, decals, W, H, mats, palette, seed=0, shadows=True):
         m = hit & (mat_name == name)
         mat = mats[name]
         tt = _tone(mat, ndl[m])
-        u = np.floor(p[m, 0]).astype(int)
-        pat = np.zeros(m.sum(), int)
-        if mat.get("pattern"):
-            w = np.floor(p[m, 2]).astype(int)
-            pw = PATTERNS[mat["pattern"]](u, w, seed)
-            pat = np.where(south[m], pw, pat)
-        if mat.get("top_pattern"):
-            y = np.floor(p[m, 1]).astype(int)
-            pt = PATTERNS[mat["top_pattern"]](u, y, seed)
-            pat = np.where(top[m], pt, pat)
-        if mat.get("roof_pattern"):
-            # pitched roofs: courses run along the ridge, so the pattern takes (along, down) the slope
-            along, down = _slope_coords(p[m], n[m], axes[m])
-            pr = PATTERNS[mat["roof_pattern"]](along, down, seed)
-            pat = np.where(n[m, 2] > 0.2, pr, pat)
+        if mat.get("over") and under is not None:
+            # paint: its own ramp, the surface's pattern under it (lap lines, mortar through a tag)
+            pat = np.zeros(m.sum(), int)
+            um = under[m]
+            for un in set(um):
+                k = um == un
+                mk = m.copy()
+                mk[m] = k
+                pat[k] = _pattern(mats[un], p, n, mk, south, top, axes, seed)
+        else:
+            pat = _pattern(mat, p, n, m, south, top, axes, seed)
         tt = tt + pat - shade[m] * int(mat.get("shadow", 1)) + int(mat.get("offset", 0)) - darken[m]
         tone[m] = tt
 

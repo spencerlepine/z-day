@@ -1,0 +1,56 @@
+# The records filing cabinet bank (2x1): two grey-green three-drawer steel security filing cabinets
+# side by side against the wall, a steel locking bar down each one's drawer fronts with a brass
+# padlock, red-tabbed card holders (the classified research files), a stack of folders on top. The
+# command building's records room; generic for any military / police / lab records office. Collides
+# on its footprint. Base for filing-cabinet-bank-ransacked-horizontal.
+name: filing-cabinet-bank-horizontal
+description: Two steel security filing cabinets side by side, locking bars and padlocks, red file tabs, folders on top.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  pull:   {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+  tab:    {ramp: command-stamp, bands: [-0.2, 0.4], priority: 3}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+  folder: {ramp: loot-cardboard-kraft, bands: [-0.6, -0.2, 0.3], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: steel
+    box: {c: [-0.46, 0.27, 0.34], half: [0.4, 0.19, 0.34], radius: 0.015}
+    regions:
+      - {where: "(y < 0.1) & ((abs(z - 0.23) < 0.014) | (abs(z - 0.45) < 0.014) | (z < 0.03))", mat: seam}
+  - group: body
+    mat: steel
+    box: {c: [0.46, 0.27, 0.34], half: [0.4, 0.19, 0.34], radius: 0.015}
+    regions:
+      - {where: "(y < 0.1) & ((abs(z - 0.23) < 0.014) | (abs(z - 0.45) < 0.014) | (z < 0.03))", mat: seam}
+  # drawer pulls and red-tabbed card holders, both cabinets
+  - {group: bits, mat: pull, box: {c: [-0.52, 0.07, 0.57], half: [0.09, 0.015, 0.015]}}
+  - {group: bits, mat: pull, box: {c: [-0.52, 0.07, 0.36], half: [0.09, 0.015, 0.015]}}
+  - {group: bits, mat: pull, box: {c: [-0.52, 0.07, 0.12], half: [0.09, 0.015, 0.015]}}
+  - {group: bits, mat: pull, box: {c: [0.4, 0.07, 0.57], half: [0.09, 0.015, 0.015]}}
+  - {group: bits, mat: pull, box: {c: [0.4, 0.07, 0.36], half: [0.09, 0.015, 0.015]}}
+  - {group: bits, mat: pull, box: {c: [0.4, 0.07, 0.12], half: [0.09, 0.015, 0.015]}}
+  - {group: bits, mat: tab, box: {c: [-0.52, 0.075, 0.63], half: [0.06, 0.01, 0.022]}}
+  - {group: bits, mat: tab, box: {c: [-0.52, 0.075, 0.43], half: [0.06, 0.01, 0.022]}}
+  - {group: bits, mat: tab, box: {c: [0.4, 0.075, 0.63], half: [0.06, 0.01, 0.022]}}
+  - {group: bits, mat: tab, box: {c: [0.4, 0.075, 0.43], half: [0.06, 0.01, 0.022]}}
+  # the locking bars down the drawer fronts, a padlock at each bar's foot
+  - {group: bits, mat: pull, box: {c: [-0.2, 0.06, 0.38], half: [0.022, 0.018, 0.32]}}
+  - {group: bits, mat: pull, box: {c: [0.72, 0.06, 0.38], half: [0.022, 0.018, 0.32]}}
+  - {group: bits, mat: brass, box: {c: [-0.2, 0.045, 0.1], half: [0.035, 0.015, 0.04], radius: 0.01}}
+  - {group: bits, mat: brass, box: {c: [0.72, 0.045, 0.1], half: [0.035, 0.015, 0.04], radius: 0.01}}
+  # folders stacked on top
+  - {group: bits, mat: folder, rot: [0, 6, 0], box: {c: [0.38, 0.27, 0.7], half: [0.2, 0.13, 0.016]}}
+  - {group: bits, mat: tab, rot: [0, 6, 0], box: {c: [0.3, 0.15, 0.71], half: [0.05, 0.008, 0.012]}}

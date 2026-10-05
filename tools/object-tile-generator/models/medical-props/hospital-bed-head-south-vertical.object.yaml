@@ -1,0 +1,10 @@
+# The hospital bed head to the south (1x2): hospital-bed-vertical turned 180 degrees in place, head to the south wall
+# and foot to the north, for a bed row backed against a ward's south wall. Same footprint and collider.
+name: hospital-bed-head-south-vertical
+description: The ward hospital bed head to the south wall.
+cells: [1, 2]
+instances:
+  - include: hospital-bed-vertical.object.yaml
+    foot: [8, 30]
+    turn: 180
+    pivot: [0, 0.92]

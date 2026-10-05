@@ -1,0 +1,26 @@
+# Kiosks family (downtown sidewalks): a '90s hot-dog / coffee stand, 2x1, facade. White-painted steel panels under a
+# galvanized ribbed-tin lid overhanging 2 px all round (a `hip` at pitch 0, walls inset 3 px, `extend: -1`, fascia 1:
+# every facing stays a 2x2 sprite), a red-striped canvas awning over the serving hatch, a stainless counter, a black
+# menu board and a red sign board east of it, a grill flue on the lid. Abandoned: the hatch let down (roll shutter).
+# A steel door in the back. S / N only (2x2 sprites).
+name: kiosks-hotdog-white
+description: Hot-dog / coffee stand, 2x1 h1, white-painted steel, open serving hatch under a red-striped awning, steel counter, menu board, red sign, tin lid with a grill flue.
+footprint: [2, 1]
+heights: [1]
+facings: [S, N]
+entry: facade
+seed: 502
+materials: {wall: kiosk_panel_white, roof: roof_tin_dull, trim: trim_steel, door: door_metal}
+roof: {type: hip, pitch: 0, overhang: 3, fascia: 1, extend: {north: -1, south: -1, east: -1, west: -1}}
+parts:
+  - {box: [5, 12.5, 0, 13, 14, 14], mat: trim_steel, decal: true, tag: back-door-frame}
+  - {box: [6, 11, 1, 12, 14, 13], mat: door_metal, subtract: true, tag: back-door}
+features:
+  - {type: window, x: 3, z: 5, w: 11, h: 6, depth: 2, state: empty, conditions: [intact, damaged, burnt]}
+  - {type: sign, x: 2, z: 4, w: 13, h: 8, mat: door_rollup, conditions: [abandoned]}
+  - {type: awning, x: 2, z: 4, w: 13, depth: 1, h: 1, mat: trim_steel, conditions: [intact, damaged]}
+  - {type: awning, x: 1, z: 12, w: 15, depth: 3, h: 2, mat: awning, conditions: [intact, abandoned-1, damaged]}
+  - {type: sign, x: 18, z: 3, w: 6, h: 6, mat: sign_dark, conditions: [intact, abandoned, damaged]}
+  - {type: sign, x: 17, z: 11, w: 8, h: 2, mat: sign_red}
+  - {type: vent_pipe, x: 23, y: 7, h: 4}
+  - {type: roof_scatter, kinds: [stain, puddle], count: 2, seed: 6, conditions: [abandoned, damaged, burnt]}

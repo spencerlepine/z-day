@@ -1,0 +1,94 @@
+# The armory rifle rack (2x1): a pale steel backboard bolted to the arms-room wall, olive uprights, a
+# stencilled butt tray along the floor and a notched top rail, six black M16-style service rifles
+# standing in it in profile (stock, carry handle, pistol grip and magazine, ribbed handguard, front
+# sight post), a steel locking bar across them padlocked to the east upright. THE armory payoff (art
+# only, not pickups). Collides on its footprint. Base for rifle-rack-empty-horizontal.
+name: rifle-rack-full-horizontal
+description: A steel armory rack of six black service rifles standing in a row, a locking bar padlocked across them.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 6]
+shadow: {rx: 13, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  board:  {ramp: payphone-steel, bands: [-1.0, -0.95, -0.9]}
+  frame:  {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  peg:    {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 2}
+  stencil: {ramp: fire-hydrant-yellow, bands: [-0.2, 0.3, 0.9], priority: 2}
+  gun:    {ramp: cabin-iron, bands: [-0.6, -0.2, 0.3], priority: 3}
+  stock:  {ramp: cabin-iron, bands: [-0.9, -0.5, 0.0], priority: 3}
+  mag:    {ramp: oil_slick, bands: [-0.3, 0.3, 0.8], priority: 3}
+  guard:  {ramp: cabin-iron, bands: [-0.3, 0.1, 0.6], priority: 3}
+  olive:  {ramp: shipping-container-olive, bands: [-0.5, -0.05, 0.5], priority: 3}
+  cap:    {ramp: cabin-iron, bands: [-0.5, -0.1, 0.4], priority: 4}
+  chain:  {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3], priority: 4}
+  lock:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  frame: {k: 0.0}
+  pegs: {k: 0.0, join: 0.0}
+  guns: {k: 0.0, join: 0.0}
+  chain: {k: 0.0, join: 0.0}
+
+parts:
+  # steel backboard bolted to the wall, olive uprights, a butt tray along the floor, a notched top rail
+  - {group: frame, mat: board, box: {c: [0, 0.44, 0.38], half: [0.86, 0.02, 0.36]}}
+  - {group: frame, mat: frame, box: {c: [-0.88, 0.36, 0.38], half: [0.04, 0.1, 0.38]}}
+  - {group: frame, mat: frame, box: {c: [0.88, 0.36, 0.38], half: [0.04, 0.1, 0.38]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.32, 0.04], half: [0.86, 0.12, 0.04]}}
+  - {group: frame, mat: stencil, box: {c: [0, 0.2, 0.05], half: [0.2, 0.005, 0.015]}}
+  - {group: frame, mat: frame, box: {c: [0, 0.38, 0.64], half: [0.86, 0.07, 0.022]}}
+  # six service rifles
+  - {group: guns, mat: stock, box: {c: [-0.7, 0.3, 0.17], half: [0.045, 0.03, 0.12], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [-0.7, 0.3, 0.39], half: [0.045, 0.032, 0.1]}}
+  - {group: guns, mat: gun, box: {c: [-0.765, 0.3, 0.4], half: [0.025, 0.02, 0.07]}}
+  - {group: guns, mat: gun, box: {c: [-0.64, 0.3, 0.32], half: [0.035, 0.025, 0.022]}}
+  - {group: guns, mat: mag, box: {c: [-0.62, 0.3, 0.44], half: [0.04, 0.025, 0.05]}}
+  - {group: guns, mat: guard, cone: {a: [-0.7, 0.3, 0.49], b: [-0.7, 0.3, 0.65], r1: 0.042, r2: 0.036}}
+  - {group: guns, mat: gun, box: {c: [-0.75, 0.3, 0.65], half: [0.025, 0.018, 0.025]}}
+  - {group: guns, mat: gun, cone: {a: [-0.7, 0.3, 0.65], b: [-0.7, 0.3, 0.75], r1: 0.026, r2: 0.024}}
+  - {group: guns, mat: stock, box: {c: [-0.42, 0.3, 0.17], half: [0.045, 0.03, 0.12], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [-0.42, 0.3, 0.39], half: [0.045, 0.032, 0.1]}}
+  - {group: guns, mat: gun, box: {c: [-0.485, 0.3, 0.4], half: [0.025, 0.02, 0.07]}}
+  - {group: guns, mat: gun, box: {c: [-0.36, 0.3, 0.32], half: [0.035, 0.025, 0.022]}}
+  - {group: guns, mat: mag, box: {c: [-0.34, 0.3, 0.44], half: [0.04, 0.025, 0.05]}}
+  - {group: guns, mat: guard, cone: {a: [-0.42, 0.3, 0.49], b: [-0.42, 0.3, 0.65], r1: 0.042, r2: 0.036}}
+  - {group: guns, mat: gun, box: {c: [-0.47, 0.3, 0.65], half: [0.025, 0.018, 0.025]}}
+  - {group: guns, mat: gun, cone: {a: [-0.42, 0.3, 0.65], b: [-0.42, 0.3, 0.75], r1: 0.026, r2: 0.024}}
+  - {group: guns, mat: stock, box: {c: [-0.14, 0.3, 0.17], half: [0.045, 0.03, 0.12], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [-0.14, 0.3, 0.39], half: [0.045, 0.032, 0.1]}}
+  - {group: guns, mat: gun, box: {c: [-0.205, 0.3, 0.4], half: [0.025, 0.02, 0.07]}}
+  - {group: guns, mat: gun, box: {c: [-0.08, 0.3, 0.32], half: [0.035, 0.025, 0.022]}}
+  - {group: guns, mat: mag, box: {c: [-0.06, 0.3, 0.44], half: [0.04, 0.025, 0.05]}}
+  - {group: guns, mat: guard, cone: {a: [-0.14, 0.3, 0.49], b: [-0.14, 0.3, 0.65], r1: 0.042, r2: 0.036}}
+  - {group: guns, mat: gun, box: {c: [-0.19, 0.3, 0.65], half: [0.025, 0.018, 0.025]}}
+  - {group: guns, mat: gun, cone: {a: [-0.14, 0.3, 0.65], b: [-0.14, 0.3, 0.75], r1: 0.026, r2: 0.024}}
+  - {group: guns, mat: stock, box: {c: [0.14, 0.3, 0.17], half: [0.045, 0.03, 0.12], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [0.14, 0.3, 0.39], half: [0.045, 0.032, 0.1]}}
+  - {group: guns, mat: gun, box: {c: [0.075, 0.3, 0.4], half: [0.025, 0.02, 0.07]}}
+  - {group: guns, mat: gun, box: {c: [0.2, 0.3, 0.32], half: [0.035, 0.025, 0.022]}}
+  - {group: guns, mat: mag, box: {c: [0.22, 0.3, 0.44], half: [0.04, 0.025, 0.05]}}
+  - {group: guns, mat: guard, cone: {a: [0.14, 0.3, 0.49], b: [0.14, 0.3, 0.65], r1: 0.042, r2: 0.036}}
+  - {group: guns, mat: gun, box: {c: [0.09, 0.3, 0.65], half: [0.025, 0.018, 0.025]}}
+  - {group: guns, mat: gun, cone: {a: [0.14, 0.3, 0.65], b: [0.14, 0.3, 0.75], r1: 0.026, r2: 0.024}}
+  - {group: guns, mat: stock, box: {c: [0.42, 0.3, 0.17], half: [0.045, 0.03, 0.12], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [0.42, 0.3, 0.39], half: [0.045, 0.032, 0.1]}}
+  - {group: guns, mat: gun, box: {c: [0.355, 0.3, 0.4], half: [0.025, 0.02, 0.07]}}
+  - {group: guns, mat: gun, box: {c: [0.48, 0.3, 0.32], half: [0.035, 0.025, 0.022]}}
+  - {group: guns, mat: mag, box: {c: [0.5, 0.3, 0.44], half: [0.04, 0.025, 0.05]}}
+  - {group: guns, mat: guard, cone: {a: [0.42, 0.3, 0.49], b: [0.42, 0.3, 0.65], r1: 0.042, r2: 0.036}}
+  - {group: guns, mat: gun, box: {c: [0.37, 0.3, 0.65], half: [0.025, 0.018, 0.025]}}
+  - {group: guns, mat: gun, cone: {a: [0.42, 0.3, 0.65], b: [0.42, 0.3, 0.75], r1: 0.026, r2: 0.024}}
+  - {group: guns, mat: stock, box: {c: [0.7, 0.3, 0.17], half: [0.045, 0.03, 0.12], radius: 0.01}}
+  - {group: guns, mat: gun, box: {c: [0.7, 0.3, 0.39], half: [0.045, 0.032, 0.1]}}
+  - {group: guns, mat: gun, box: {c: [0.635, 0.3, 0.4], half: [0.025, 0.02, 0.07]}}
+  - {group: guns, mat: gun, box: {c: [0.76, 0.3, 0.32], half: [0.035, 0.025, 0.022]}}
+  - {group: guns, mat: mag, box: {c: [0.78, 0.3, 0.44], half: [0.04, 0.025, 0.05]}}
+  - {group: guns, mat: guard, cone: {a: [0.7, 0.3, 0.49], b: [0.7, 0.3, 0.65], r1: 0.042, r2: 0.036}}
+  - {group: guns, mat: gun, box: {c: [0.65, 0.3, 0.65], half: [0.025, 0.018, 0.025]}}
+  - {group: guns, mat: gun, cone: {a: [0.7, 0.3, 0.65], b: [0.7, 0.3, 0.75], r1: 0.026, r2: 0.024}}
+  # a steel locking bar across the rifles, padlocked to the east upright
+  - {group: chain, mat: chain, box: {c: [0, 0.22, 0.3], half: [0.86, 0.018, 0.018]}}
+  - {group: chain, mat: lock, box: {c: [0.84, 0.19, 0.24], half: [0.04, 0.02, 0.04], radius: 0.01}}

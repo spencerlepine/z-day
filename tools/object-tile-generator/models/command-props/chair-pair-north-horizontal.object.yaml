@@ -1,0 +1,12 @@
+# A pair of steel folding chairs facing north (2x1): chair-row-north-horizontal's short end, for the
+# narrow side of the briefing room's centre aisle. One collider round the pair (`collider: bbox`).
+# Base for chair-pair-scattered-horizontal.
+name: chair-pair-north-horizontal
+description: Two steel folding chairs side by side facing north, toward the briefing wall map.
+cells: [2, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+instances:
+  - {include: ../station-furniture/folding-chair-steel.object.yaml, foot: [8, 15], turn: 180, pivot: [0, 0.27], seed: 1}
+  - {include: ../station-furniture/folding-chair-steel.object.yaml, foot: [24, 15], turn: 180, pivot: [0, 0.27], seed: 1}

@@ -1,0 +1,35 @@
+# A medical supply crate (1x1): an olive-drab steel field chest with a white panel and red cross on
+# its lid and front, latched shut, carry handles at the ends. Generic: quonset triage ward, infirmary,
+# aid station, bunker. A prop, not a container. Base for medical-crate-pried.
+name: medical-crate
+description: An olive steel medical supply chest, a red cross on a white panel on its lid and front.
+cells: [1, 1]
+foot: [8, 14]
+box: [14, 7]
+shadow: {rx: 7.5, ry: 2.5, dy: -3}
+seed: 1
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  olive:  {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  panel:  {ramp: church-linen, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cross:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  steel:  {ramp: stone_dark, priority: 2}
+
+groups:
+  box: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: box
+    mat: olive
+    box: {c: [0, 0.26, 0.2], half: [0.42, 0.24, 0.2], radius: 0.02}
+    regions:
+      - {where: "(y < 0.04) & (abs(x) < 0.15) & (abs(z - 0.2) < 0.12)", mat: panel}
+      - {where: "(y < 0.04) & (((abs(x) < 0.035) & (abs(z - 0.2) < 0.09)) | ((abs(x) < 0.1) & (abs(z - 0.2) < 0.03)))", mat: cross}
+      - {where: "(z > 0.38) & (abs(x) < 0.18) & (abs(y - 0.26) < 0.15)", mat: panel}
+      - {where: "(z > 0.38) & (((abs(x) < 0.04) & (abs(y - 0.26) < 0.12)) | ((abs(x) < 0.13) & (abs(y - 0.26) < 0.035)))", mat: cross}
+  - {group: bits, mat: steel, box: {c: [-0.3, 0.02, 0.33], half: [0.035, 0.025, 0.05]}}
+  - {group: bits, mat: steel, box: {c: [0.3, 0.02, 0.33], half: [0.035, 0.025, 0.05]}}
+  - {group: bits, mat: steel, box: {c: [-0.44, 0.26, 0.28], half: [0.02, 0.07, 0.025]}}
+  - {group: bits, mat: steel, box: {c: [0.44, 0.26, 0.28], half: [0.02, 0.07, 0.025]}}

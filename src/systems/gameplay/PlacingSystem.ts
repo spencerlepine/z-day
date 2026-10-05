@@ -21,6 +21,7 @@ import { gameStore } from '../../state/gameStore';
 import { AABB, Physics } from '../../components/Physics';
 import { Action, Input } from '../../components/Input';
 import { MapSystem } from '../world/MapSystem';
+import { TilesetSystem } from '../world/TilesetSystem';
 import { InteractableSystem } from './InteractableSystem';
 import type { DeerSystem } from '../actors/DeerSystem';
 import { EnemySystem } from '../actors/EnemySystem';
@@ -86,6 +87,7 @@ export class PlacingSystem {
   private worldContainer: Container;
   private input: Input;
   private mapSystem: MapSystem;
+  private tilesets: TilesetSystem;
   private interactableSystem: InteractableSystem;
   private enemySystem: EnemySystem | null = null;
   private deerSystem: DeerSystem | null = null;
@@ -114,12 +116,14 @@ export class PlacingSystem {
     worldContainer: Container,
     input: Input,
     mapSystem: MapSystem,
+    tilesets: TilesetSystem,
     interactableSystem: InteractableSystem,
     soundSystem: SoundSystem,
   ) {
     this.worldContainer = worldContainer;
     this.input = input;
     this.mapSystem = mapSystem;
+    this.tilesets = tilesets;
     this.interactableSystem = interactableSystem;
     this.soundSystem = soundSystem;
 
@@ -441,7 +445,8 @@ export class PlacingSystem {
     // A placed object that isn't retrievable (a C4 charge) reads as blocked rather than as
     // a pickup, so attack never offers to reclaim something that can't be reclaimed.
     const canRetrieve = this.getRetrievableAt(target.tileX, target.tileY) !== null;
-    const valid = !occupied && this.hasPlaceableEquipped() && this.isTileOpen(target.tileX, target.tileY);
+    const valid = !occupied && this.hasPlaceableEquipped() && this.isTileOpen(target.tileX, target.tileY)
+      && this.isFootprintClear(target.tileX, target.tileY);
 
     this.drawHighlight(target.tileX, target.tileY, valid, canRetrieve);
 
@@ -550,6 +555,30 @@ export class PlacingSystem {
     return true;
   }
 
+  /**
+   * Whether the rest of a `_placedObject`'s cells — everything past the placed tile — are in
+   * bounds and not solid, so a sleeping bag can't be rolled out into a wall. Walkable art only
+   * needs the floor under it; a one-tile item has nothing more to check.
+   */
+  private isFootprintClear(tileX: number, tileY: number): boolean {
+    const state = gameStore.getState();
+    const objectName = ITEM_REGISTRY[state.equippedSlots[state.activeSlotIndex] ?? '']?.metadata?._placedObject;
+    const object = objectName ? this.tilesets.getObjectByName(objectName) : null;
+    const chunk = this.mapSystem.getChunk(state.currentMap);
+    if (!object || !chunk) return true;
+
+    const solidGrid = this.mapSystem.getSolidGrid(chunk);
+    for (let dy = 0; dy < object.height; dy++) {
+      for (let dx = 0; dx < object.width; dx++) {
+        const x = tileX + dx;
+        const y = tileY + dy;
+        if (x >= chunk.width || y >= chunk.height) return false;
+        if (solidGrid[y * chunk.width + x] === 1) return false;
+      }
+    }
+    return true;
+  }
+
   private hasPlacedObjectAt(tileX: number, tileY: number): boolean {
     const objects = gameStore.getState().getPlacedObjectsForMap(this.currentMapId);
     return objects.some((o) => o.tileX === tileX && o.tileY === tileY);
@@ -634,9 +663,24 @@ export class PlacingSystem {
     this.worldContainer.addChild(sprite);
     this.sprites.push(sprite);
 
-    if (def?.sprite) {
+    if (def?.metadata?._placedObject) {
+      this.loadObjectTexture(def.metadata._placedObject, sprite);
+    } else if (def?.sprite) {
       this.loadTexture(def.sprite, sprite);
     }
+  }
+
+  /** A `_placedObject` placement: the sheet object's own art, at its own size. */
+  private async loadObjectTexture(name: string, sprite: Sprite) {
+    const object = this.tilesets.getObjectByName(name);
+    if (!object) return;
+    await this.tilesets.ensureLoaded([object.tileset]);
+    const texture = this.tilesets.getObjectTexture(object);
+    if (!texture) return;
+    sprite.texture = texture;
+    sprite.tint = 0xffffff;
+    sprite.width = object.width * TILE_SIZE;
+    sprite.height = object.height * TILE_SIZE;
   }
 
   private async loadTexture(frameName: string, sprite: Sprite) {

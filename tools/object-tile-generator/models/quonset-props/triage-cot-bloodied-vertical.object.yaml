@@ -1,0 +1,44 @@
+# The triage cot bloodied (1x2): triage-cot-vertical after the last patient — the canvas soaked
+# dark-red down the middle, the blanket flung half off over the east pole, the sheet balled at the
+# head, a bloody bandage roll dropped beside it. Same footprint and collider.
+name: triage-cot-bloodied-vertical
+description: The field triage cot soaked with dried blood, its blanket flung half off and the sheet balled up.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  canvas:  {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6]}
+  blood:   {ramp: church-blood, bands: [-0.3, 0.3], priority: 3}
+  pole:    {ramp: bench-bus-stop-wood, bands: [-0.3, 0.2, 0.7], priority: 2}
+  leg:     {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  blanket: {ramp: shanty-duffel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  sheet:   {ramp: church-linen, bands: [-0.4, 0.0, 0.5], priority: 2}
+
+groups:
+  legs: {k: 0.0}
+  cot: {k: 0.0, join: 0.0}
+  bedding: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: legs, mat: leg, cone: {a: [-0.24, 0.18, 0.0], b: [0.24, 0.18, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [0.24, 0.18, 0.0], b: [-0.24, 0.18, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [-0.24, 0.95, 0.0], b: [0.24, 0.95, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [0.24, 0.95, 0.0], b: [-0.24, 0.95, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [-0.24, 1.72, 0.0], b: [0.24, 1.72, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [0.24, 1.72, 0.0], b: [-0.24, 1.72, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: cot, mat: pole, cone: {a: [-0.27, 0.1, 0.32], b: [-0.27, 1.8, 0.32], r1: 0.035, r2: 0.035}}
+  - {group: cot, mat: pole, cone: {a: [0.27, 0.1, 0.32], b: [0.27, 1.8, 0.32], r1: 0.035, r2: 0.035}}
+  - group: cot
+    mat: canvas
+    box: {c: [0, 0.95, 0.3], half: [0.25, 0.78, 0.025], radius: 0.01}
+    regions:
+      - {where: "(x * x / 0.03 + (y - 1.05) ** 2 / 0.16 + 0.4 * np.sin(x * 31 + y * 17)) < 1.0", mat: blood}
+      - {where: "((x - 0.08) ** 2 + (y - 0.5) ** 2) < 0.006", mat: blood}
+  # blanket dragged half off over the east pole, hanging down the side
+  - {group: bedding, mat: blanket, box: {c: [0.14, 0.45, 0.35], half: [0.16, 0.2, 0.03], radius: 0.02}, noise: {amp: 0.015, freq: 12, seed: 4}}
+  - {group: bedding, mat: blanket, box: {c: [0.31, 0.42, 0.2], half: [0.03, 0.18, 0.14], radius: 0.02}, noise: {amp: 0.015, freq: 12, seed: 5}}
+  - {group: bedding, mat: sheet, ellipsoid: {c: [-0.08, 1.58, 0.38], r: [0.15, 0.13, 0.07]}, noise: {amp: 0.02, freq: 12, seed: 6}}

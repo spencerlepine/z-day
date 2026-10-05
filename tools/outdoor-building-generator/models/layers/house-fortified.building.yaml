@@ -1,0 +1,13 @@
+# Cross-cutting layers demo: a flat-roofed clapboard house that survivors dug into. The `fortified`
+# condition (fortified-1 holed up: SOS on the roof; fortified-2 overrun: DEAD INSIDE, blood) is opt-in.
+name: layers-house-fortified
+description: Clapboard house, 5x3, flat tar roof; shows the fortified-1 / fortified-2 conditions.
+footprint: [5, 3]
+heights: [1, 2]
+entry: enter
+seed: 52
+materials: {wall: siding_grey, roof: roof_tar, trim: trim_concrete, door: door_wood}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 34, w: 9, h: 13}
+windows: {spacing: 22}
+mockup_conditions: [fortified-1, fortified-2]

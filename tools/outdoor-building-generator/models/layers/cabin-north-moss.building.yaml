@@ -1,0 +1,17 @@
+# Cross-cutting layers demo: moss on the damp north side of a shake roof (thick to the world north,
+# thinning south, whatever way the cabin is turned) and rain streaks under the sills. A real roof
+# material with moss on it, not a green roof.
+name: layers-cabin-north-moss
+description: Log cabin, 4x3, shake gable roof with north-side moss, water streaks under the sills.
+footprint: [4, 3]
+heights: [1, 2]
+entry: enter
+seed: 55
+materials: {wall: logs, roof: roof_shake, trim: trim_wood, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.55, overhang: 2}
+door: {x: 14, w: 9, h: 13}
+windows: {spacing: 22}
+features:
+  - {type: north_moss}
+  - {type: drips, kind: water}
+  - {type: chimney, x: 50, y: 22, w: 5, d: 5, h: 10, mat: fieldstone}

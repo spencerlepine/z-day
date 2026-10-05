@@ -1,0 +1,63 @@
+# The ammo can pallet looted (2x1): ammo-can-pallet-horizontal picked over, the strap cut, a few cans
+# left on the deck, one with its lid flipped open and empty, another tipped on the boards, spent brass
+# scattered. Same footprint and collider.
+name: ammo-can-pallet-looted-horizontal
+description: The ammo can pallet picked over, the strap cut, a few cans left, one lid hanging open, brass scattered.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 7]
+shadow: {rx: 14, ry: 2.5, dy: -3}
+seed: 1
+render: {depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: bench-bus-stop-wood, bands: [-0.3, 0.1, 0.65]}
+  dark:    {ramp: telephone-pole-creosote, bands: [-0.2, 0.35, 0.85], priority: 2}
+  can:     {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  can2:    {ramp: shipping-container-olive, bands: [0.0, 0.4, 0.9]}
+  lid:     {ramp: shipping-container-olive, bands: [-0.5, -0.1, 0.45], priority: 2}
+  stencil: {ramp: fire-hydrant-yellow, bands: [-0.2, 0.3, 0.9], priority: 3}
+  steel:   {ramp: stone_dark, priority: 3}
+  strap:   {ramp: army-tent-flap, bands: [-0.3, 0.1, 0.6], priority: 4}
+  brass:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  pallet: {k: 0.0}
+  cans: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # wooden pallet: deck boards on three stringers
+  - {group: pallet, mat: dark, box: {c: [-0.8, 0.3, 0.03], half: [0.05, 0.24, 0.03]}}
+  - {group: pallet, mat: dark, box: {c: [0, 0.3, 0.03], half: [0.05, 0.24, 0.03]}}
+  - {group: pallet, mat: dark, box: {c: [0.8, 0.3, 0.03], half: [0.05, 0.24, 0.03]}}
+  - {group: pallet, mat: wood, box: {c: [0, 0.1, 0.075], half: [0.86, 0.05, 0.015]}}
+  - {group: pallet, mat: wood, box: {c: [0, 0.22, 0.075], half: [0.86, 0.05, 0.015]}}
+  - {group: pallet, mat: wood, box: {c: [0, 0.34, 0.075], half: [0.86, 0.05, 0.015]}}
+  - {group: pallet, mat: wood, box: {c: [0, 0.46, 0.075], half: [0.86, 0.05, 0.015]}}
+  # the cans left
+  - {group: cans, mat: can, box: {c: [-0.66, 0.4, 0.17], half: [0.14, 0.08, 0.08], radius: 0.01}}
+  - {group: cans, mat: stencil, box: {c: [-0.66, 0.319, 0.16], half: [0.08, 0.005, 0.015]}}
+  - {group: cans, mat: lid, box: {c: [-0.66, 0.4, 0.26], half: [0.155, 0.085, 0.015]}}
+  - {group: cans, mat: steel, box: {c: [-0.66, 0.4, 0.29], half: [0.06, 0.012, 0.012]}}
+  - {group: cans, mat: can, box: {c: [-0.33, 0.4, 0.17], half: [0.14, 0.08, 0.08], radius: 0.01}}
+  - {group: cans, mat: stencil, box: {c: [-0.33, 0.319, 0.16], half: [0.08, 0.005, 0.015]}}
+  - {group: cans, mat: lid, box: {c: [-0.33, 0.4, 0.26], half: [0.155, 0.085, 0.015]}}
+  - {group: cans, mat: steel, box: {c: [-0.33, 0.4, 0.29], half: [0.06, 0.012, 0.012]}}
+  - {group: cans, mat: can, box: {c: [-0.66, 0.4, 0.36], half: [0.14, 0.08, 0.08], radius: 0.01}}
+  - {group: cans, mat: stencil, box: {c: [-0.66, 0.319, 0.35], half: [0.08, 0.005, 0.015]}}
+  - {group: cans, mat: lid, box: {c: [-0.66, 0.4, 0.45], half: [0.155, 0.085, 0.015]}}
+  - {group: cans, mat: steel, box: {c: [-0.66, 0.4, 0.48], half: [0.06, 0.012, 0.012]}}
+  - {group: cans, mat: can, box: {c: [0.33, 0.4, 0.17], half: [0.14, 0.08, 0.08], radius: 0.01}}
+  - {group: cans, mat: stencil, box: {c: [0.33, 0.319, 0.16], half: [0.08, 0.005, 0.015]}}
+  - {group: cans, mat: lid, rot: [-10, 0, 0], box: {c: [0.33, 0.5, 0.29], half: [0.15, 0.012, 0.08]}}
+  - {group: cans, mat: can, rot: [0, 0, 25], box: {c: [-0.36, 0.18, 0.17], half: [0.14, 0.08, 0.08], radius: 0.01}}
+  - {group: cans, mat: stencil, rot: [0, 0, 25], box: {c: [-0.36, 0.099, 0.16], half: [0.08, 0.005, 0.015]}}
+  - {group: cans, mat: lid, rot: [0, 0, 25], box: {c: [-0.36, 0.18, 0.26], half: [0.155, 0.085, 0.015]}}
+  - {group: cans, mat: steel, rot: [0, 0, 25], box: {c: [-0.36, 0.18, 0.29], half: [0.06, 0.012, 0.012]}}
+  # spent brass on the deck
+  - {group: bits, mat: brass, cone: {a: [0.1, 0.18, 0.1], b: [0.15, 0.18, 0.1], r1: 0.016, r2: 0.016}}
+  - {group: bits, mat: brass, cone: {a: [0.22, 0.12, 0.1], b: [0.27, 0.12, 0.1], r1: 0.016, r2: 0.016}}
+  - {group: bits, mat: brass, cone: {a: [0.62, 0.2, 0.1], b: [0.67, 0.2, 0.1], r1: 0.016, r2: 0.016}}
+  - {group: bits, mat: brass, cone: {a: [0.7, 0.36, 0.1], b: [0.75, 0.36, 0.1], r1: 0.016, r2: 0.016}}
+  - {group: bits, mat: brass, cone: {a: [0.02, 0.32, 0.1], b: [0.07, 0.32, 0.1], r1: 0.016, r2: 0.016}}

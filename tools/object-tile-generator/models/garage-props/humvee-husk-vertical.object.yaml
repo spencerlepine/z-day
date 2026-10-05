@@ -1,0 +1,90 @@
+# A Humvee husk (3x4), nose to the south: an olive-drab M998 HMMWV up on cinder blocks in the motor
+# pool, wheels off, the bare hubs on the blocks, the hood lifted off an engine bay with the engine
+# pulled, the canvas top sagging over the cab and bed. Base for humvee-husk-stripped-vertical. Origin = the middle of the
+# front bumper on the ground; the collider is the truck's whole ground footprint north of it.
+name: humvee-husk-vertical
+description: An olive-drab Humvee husk up on cinder blocks, wheels off, hood off an empty engine bay.
+cells: [3, 4]
+foot: [24, 62]
+box: [36, 38]
+shadow: {rx: 18, ry: 17, dy: -19}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  trim:   {ramp: shipping-container-olive, bands: [0.3, 0.95, 0.99], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  canvas: {ramp: army-tent-flap, bands: [-0.3, 0.1, 0.6]}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  grille: {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2.5}
+  lamp:   {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  bay:    {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  seat:   {ramp: army-tent-flap, bands: [-0.3, 0.2, 0.7], priority: 2}
+  under:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  block:  {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  slick:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.7], priority: 1}
+
+groups:
+  floor: {k: 0.0}
+  blocks: {k: 0.0, join: 0.0}
+  body: {k: 0.02, join: 0.0}
+  cab: {k: 0.02, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: slick, ellipsoid: {c: [0.1, 1.0, 0.0], r: [0.6, 0.4, 0.015]}, noise: {amp: 0.05, freq: 6}}
+  # cinder blocks under the four hubs, the bare hubs and the chassis rails
+  - {group: blocks, mat: block, box: {c: [-0.92, 0.8, 0.17], half: [0.17, 0.2, 0.17]}}
+  - {group: blocks, mat: block, box: {c: [0.92, 0.8, 0.17], half: [0.17, 0.2, 0.17]}}
+  - {group: blocks, mat: block, box: {c: [-0.92, 3.45, 0.17], half: [0.17, 0.2, 0.17]}}
+  - {group: blocks, mat: block, box: {c: [0.92, 3.45, 0.17], half: [0.17, 0.2, 0.17]}}
+  - {group: blocks, mat: under, box: {c: [0, 2.1, 0.42], half: [0.62, 1.95, 0.08]}}
+  - {group: blocks, mat: under, cone: {a: [-1.12, 0.8, 0.44], b: [-0.7, 0.8, 0.44], r1: 0.11, r2: 0.11}}
+  - {group: blocks, mat: under, cone: {a: [0.7, 0.8, 0.44], b: [1.12, 0.8, 0.44], r1: 0.11, r2: 0.11}}
+  - {group: blocks, mat: under, cone: {a: [-1.12, 3.45, 0.44], b: [-0.7, 3.45, 0.44], r1: 0.11, r2: 0.11}}
+  - {group: blocks, mat: under, cone: {a: [0.7, 3.45, 0.44], b: [1.12, 3.45, 0.44], r1: 0.11, r2: 0.11}}
+  # lower body: the wide flat hull, fenders out over the empty wheel wells
+  - name: hull
+    group: body
+    mat: paint
+    box: {c: [0, 2.15, 0.72], half: [0.98, 2.0, 0.2], radius: 0.04}
+    regions:
+      - {where: "np.sin(x * 4.3 + 0.6) * np.sin(y * 3.1 + 1.4) > 0.72", mat: rust}
+      - {where: "(z < 0.6) & (abs(x) > 0.98)", mat: rust}
+  - {group: body, op: subtract, mat: paint, cone: {a: [-1.2, 0.8, 0.5], b: [1.2, 0.8, 0.5], r1: 0.36, r2: 0.36}}
+  - {group: body, op: subtract, mat: paint, cone: {a: [-1.2, 3.45, 0.5], b: [1.2, 3.45, 0.5], r1: 0.36, r2: 0.36}}
+  # the empty engine bay, hood gone: the radiator behind the grille, loose hoses, the firewall
+  - {group: body, op: subtract, mat: paint, box: {c: [0, 0.95, 0.92], half: [0.56, 0.62, 0.2]}}
+  - {group: trim, mat: bay, box: {c: [0, 0.95, 0.66], half: [0.54, 0.6, 0.04]}}
+  - {group: trim, mat: grille, box: {c: [0, 0.42, 0.8], half: [0.48, 0.07, 0.12]}}
+  - {group: trim, mat: rust, box: {c: [0.12, 1.15, 0.72], half: [0.16, 0.2, 0.05], radius: 0.02}}
+  - {group: trim, mat: under, cone: {a: [-0.32, 0.55, 0.74], b: [-0.1, 1.3, 0.72], r1: 0.04, r2: 0.04}}
+  - {group: trim, mat: under, cone: {a: [0.3, 0.55, 0.74], b: [0.42, 1.0, 0.72], r1: 0.04, r2: 0.04}}
+  - {group: trim, mat: grille, box: {c: [0, 0.14, 0.72], half: [0.4, 0.04, 0.14]}}
+  - {group: trim, mat: lamp, box: {c: [-0.78, 0.14, 0.78], half: [0.09, 0.04, 0.06]}}
+  - {group: trim, mat: lamp, box: {c: [0.78, 0.14, 0.78], half: [0.09, 0.04, 0.06]}}
+  - {group: trim, mat: under, box: {c: [0, 0.08, 0.5], half: [1.0, 0.06, 0.07]}}
+  # cab: doors, the split windshield, a sagging canvas top over the seats
+  - name: cab
+    group: cab
+    mat: paint
+    box: {c: [0, 2.15, 1.02], half: [0.98, 0.58, 0.12], radius: 0.03}
+    regions:
+      - {where: "abs(y - 2.15) < 0.02", mat: trim}
+  - {group: cab, mat: glass, box: {c: [-0.44, 1.6, 1.3], half: [0.4, 0.03, 0.18]}}
+  - {group: cab, mat: glass, box: {c: [0.44, 1.6, 1.3], half: [0.4, 0.03, 0.18]}}
+  - {group: cab, mat: trim, box: {c: [0, 1.6, 1.5], half: [0.98, 0.05, 0.03]}}
+  - {group: cab, mat: trim, box: {c: [0, 1.6, 1.3], half: [0.04, 0.05, 0.2]}}
+  - {group: cab, mat: trim, box: {c: [-0.96, 1.6, 1.3], half: [0.04, 0.05, 0.2]}}
+  - {group: cab, mat: trim, box: {c: [0.96, 1.6, 1.3], half: [0.04, 0.05, 0.2]}}
+  - name: top
+    group: cab
+    mat: canvas
+    box: {c: [0, 2.2, 1.58], half: [0.97, 0.6, 0.05], radius: 0.03}
+    noise: {amp: 0.025, freq: 6}
+  # cargo bed: low steel sides, an empty floor, the tailgate
+  - {group: body, mat: paint, box: {c: [-0.98, 3.5, 1.0], half: [0.07, 0.62, 0.1]}}
+  - {group: body, mat: paint, box: {c: [0.98, 3.5, 1.0], half: [0.07, 0.62, 0.1]}}
+  - {group: body, mat: trim, box: {c: [0, 4.12, 1.0], half: [1.04, 0.05, 0.1]}}
+  - {group: trim, mat: bay, box: {c: [0, 3.48, 0.93], half: [0.9, 0.58, 0.02]}}

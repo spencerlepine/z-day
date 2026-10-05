@@ -98,7 +98,11 @@ export const Tile = {
 //
 //   concrete-military 2401-2420    linoleum-olive 2421-2440
 //   military-floor-decals 2441-2480 (decals, 30-tile sheet, 26 used)
-//   floor-garage-pit 2481-2500 (decals, 6 used)    crypt-floor-decals 2501-2520 (decals, 20 used)
+//   floor-garage-pit 2481-2500 (decals, 12 used)    crypt-floor-decals 2501-2520 (decals, 20 used)
+//   triage-floor-decals 2521-2540 (decals, 20 used)    warehouse-floor-decals 2541-2560 (decals, 20 used)
+//   medical-tile 2581-2600    medical-tile-olive 2601-2620    medical-floor-decals 2621-2640 (decals, 20 used)
+//   utility-floor-decals 2561-2580 (decals, 20 used)
+//   armory-floor-decals 2641-2660 (decals, 20 used)
 //
 //   rocks  3205  (V1 sheet, retained for ground-decor)
 // ─────────────────────────────────────────────────────────────────────────────

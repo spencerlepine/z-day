@@ -1,0 +1,29 @@
+# coffee-urn toppled (1x1): the urn knocked off its stand and lying on the floor, its lid off, a dried
+# brown coffee stain spread out in front, the cups gone. Same cells and collider.
+name: coffee-urn-toppled
+description: A coffee urn knocked off its stand onto the floor, lid off, a dried coffee stain spread out in front.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stand:  {ramp: station-steel, bands: [-0.5, -0.1, 0.4]}
+  urn:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  black:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  coffee: {ramp: oil_rim, bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  stand: {k: 0.0}
+  urn: {k: 0.02, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stand, mat: stand, box: {c: [0, 0.34, 0.17], half: [0.4, 0.14, 0.17]}}
+  - {group: stand, mat: stand, box: {c: [0, 0.34, 0.355], half: [0.42, 0.15, 0.015]}}
+  - {group: bits, mat: coffee, ellipsoid: {c: [0.05, 0.08, 0.005], r: [0.36, 0.08, 0.01]}}
+  - {group: urn, mat: urn, cone: {a: [-0.3, 0.1, 0.13], b: [0.02, 0.1, 0.13], r1: 0.12, r2: 0.12}}
+  - {group: urn, mat: black, ellipsoid: {c: [0.04, 0.1, 0.13], r: [0.01, 0.09, 0.09]}}
+  - {group: bits, mat: urn, ellipsoid: {c: [0.3, 0.1, 0.03], r: [0.1, 0.08, 0.03]}}

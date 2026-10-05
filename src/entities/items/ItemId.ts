@@ -43,6 +43,7 @@ export enum ItemId {
   LAB_DOOR_KEY = 'labDoorKey',
   FUEL_CAN = 'fuelCan',
   PROPANE_TANK = 'propaneTank',
+  SLEEPING_BAG = 'sleepingBag',
   SYRINGE = 'syringe',
   C4 = 'c4',
   CHOCOLATE = 'chocolate',

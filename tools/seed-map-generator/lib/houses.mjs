@@ -15,8 +15,9 @@ export const HOUSE_ZONES = ['living', 'kitchen', 'bedroom', 'bathroom'];
 const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabin: 'cabinInteriors', garage: 'garageInteriors', storefront: 'storefrontInteriors',
   motel: 'motelInteriors', 'motel-office': 'motelOfficeInteriors', 'cabin-shed': 'cabinInteriors', kiosk: 'kioskInteriors',
   farmhouse: 'farmhouseInteriors', 'ranger-station': 'rangerInteriors', shanty: 'shantyInteriors', diner: 'dinerInteriors',
-  greenhouse: 'greenhouseInteriors', boathouse: 'boathouseInteriors', 'stilt-shack': 'stiltShackInteriors', church: 'churchInteriors', mausoleum: 'mausoleumInteriors', barracks: 'barracksInteriors', 'mess-hall': 'messHallInteriors', 'radio-shack': 'radioShackInteriors', quonset: 'quonsetInteriors',
-  'gun-shop': 'gunShopInteriors', 'auto-shop': 'autoShopInteriors', police: 'policeInteriors' };
+  greenhouse: 'greenhouseInteriors', boathouse: 'boathouseInteriors', 'stilt-shack': 'stiltShackInteriors', church: 'churchInteriors', mausoleum: 'mausoleumInteriors', barracks: 'barracksInteriors', 'mess-hall': 'messHallInteriors', 'radio-shack': 'radioShackInteriors', 'pump-house': 'pumpHouseInteriors', quonset: 'quonsetInteriors',
+  'gun-shop': 'gunShopInteriors', 'auto-shop': 'autoShopInteriors', 'motor-pool': 'motorPoolInteriors', police: 'policeInteriors', command: 'commandInteriors',
+  'fire-station': 'fireStationInteriors', warehouse: 'warehouseInteriors', infirmary: 'infirmaryInteriors', armory: 'armoryInteriors' };
 
 /** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
 export function houseConfig(house) {
@@ -32,21 +33,24 @@ export function isHouseChunk(chunkName) {
 
 /**
  * Which kind of house the room `mapId` in `chunkName` is: a cabin chunk's are all log cabins, else a
- * trailer `CONFIG.trailerInteriors.chance` of the time.
+ * trailer `CONFIG.trailerInteriors.chance` of the time. `taken` holds the kinds the chunk's other
+ * interiors already are: a kind in `CONFIG.interiors.uniquePerMap` is not rolled twice (the roll falls
+ * through to the next kind, a second motel office to a motel unit).
  */
-export function rollHouseKind(mapId, chunkName) {
+export function rollHouseKind(mapId, chunkName, taken = new Set()) {
   if (CONFIG.cabinInteriors.rooms.includes(chunkName)) return 'cabin';
+  const free = (kind) => !taken.has(kind) || !CONFIG.interiors.uniquePerMap.includes(kind);
   const motel = CONFIG.motelInteriors;
   if (motel.rooms.includes(chunkName)) {
     const roll = createRng(rngSeed ^ hashString(mapId) ^ motel.seedSalt ^ 0x3E1);
-    if (roll() < motel.chance) return roll() < motel.officeChance ? 'motel-office' : 'motel';
+    if (roll() < motel.chance) return roll() < motel.officeChance && free('motel-office') ? 'motel-office' : 'motel';
   }
   const kiosk = CONFIG.kioskInteriors;
-  if (kiosk.rooms.includes(chunkName) && createRng(rngSeed ^ hashString(mapId) ^ kiosk.seedSalt ^ 0x6A5)() < kiosk.chance) return 'kiosk';
+  if (kiosk.rooms.includes(chunkName) && free('kiosk') && createRng(rngSeed ^ hashString(mapId) ^ kiosk.seedSalt ^ 0x6A5)() < kiosk.chance) return 'kiosk';
   const diner = CONFIG.dinerInteriors;
-  if (diner.rooms.includes(chunkName) && createRng(rngSeed ^ hashString(mapId) ^ diner.seedSalt ^ 0xD1E)() < diner.chance) return 'diner';
+  if (diner.rooms.includes(chunkName) && free('diner') && createRng(rngSeed ^ hashString(mapId) ^ diner.seedSalt ^ 0xD1E)() < diner.chance) return 'diner';
   const gunShop = CONFIG.gunShopInteriors;
-  if (gunShop.rooms.includes(chunkName) && createRng(rngSeed ^ hashString(mapId) ^ gunShop.seedSalt ^ 0x6A7)() < gunShop.chance) return 'gun-shop';
+  if (gunShop.rooms.includes(chunkName) && free('gun-shop') && createRng(rngSeed ^ hashString(mapId) ^ gunShop.seedSalt ^ 0x6A7)() < gunShop.chance) return 'gun-shop';
   if (CONFIG.storefrontInteriors.rooms.includes(chunkName)) return 'storefront';
   const cfg = CONFIG.trailerInteriors;
   if (!cfg.rooms.includes(chunkName)) return 'house';
@@ -262,6 +266,17 @@ export function paintHouseFloors({ spec, house, width, height, baseLayer, overla
     setName: houseConfig(house).floorSet, skin: house.skin, mapId: spec.id, width, height,
     baseLayer, overlayLayer, decorLayer, structureLayer, passages,
     zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: { x: house.exitX, y: 1 },
+    doorways: partitionDoorways(structureLayer, width, house),
+  });
+}
+
+/** Each partition's doorway cells along its row, west to east: the open floor past its cut end. */
+function partitionDoorways(structureLayer, width, house) {
+  return house.partitions.map(({ row, from, to }) => {
+    const step = from === 'west' ? 1 : -1;
+    const cells = [];
+    for (let x = to + step; x > 0 && x < width - 1 && structureLayer[row * width + x] === 0; x += step) cells.push(row * width + x);
+    return step > 0 ? cells : cells.reverse();
   });
 }
 
@@ -277,6 +292,6 @@ export function placeHouseFurniture({ spec, house, width, height, baseLayer, obj
   return placeZoneFurniture({
     setName: houseConfig(house).furnitureSet, skin: house.skin, mapId: spec.id, width, height,
     baseLayer, structureLayer, objectLayer, passages,
-    zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: { x: house.exitX, y: 1 },
+    zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: { x: house.exitX, y: 1 }, lore: house.lore,
   });
 }

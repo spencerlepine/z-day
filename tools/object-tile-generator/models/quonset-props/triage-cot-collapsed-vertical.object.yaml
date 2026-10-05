@@ -1,0 +1,35 @@
+# The triage cot collapsed and stripped (1x2): triage-cot-vertical with its X legs folded flat, the
+# frame dropped onto the floor, the canvas torn open at the head end and sagging to the ground, the
+# bedding gone, one side pole knocked askew. Same footprint and collider.
+name: triage-cot-collapsed-vertical
+description: The field triage cot collapsed flat on its folded legs, stripped, the canvas torn and sagging.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 3
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  canvas:  {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6]}
+  torn:    {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.6], priority: 2}
+  pole:    {ramp: bench-bus-stop-wood, bands: [-0.3, 0.2, 0.7], priority: 2}
+  leg:     {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  legs: {k: 0.0}
+  cot: {k: 0.0, join: 0.0}
+
+parts:
+  # legs folded flat under the frame
+  - {group: legs, mat: leg, cone: {a: [-0.24, 0.12, 0.03], b: [0.24, 0.3, 0.03], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [-0.24, 0.88, 0.03], b: [0.24, 1.06, 0.03], r1: 0.025, r2: 0.025}}
+  - {group: legs, mat: leg, cone: {a: [0.24, 1.62, 0.03], b: [-0.24, 1.8, 0.03], r1: 0.025, r2: 0.025}}
+  - {group: cot, mat: pole, cone: {a: [-0.27, 0.1, 0.07], b: [-0.27, 1.8, 0.07], r1: 0.035, r2: 0.035}}
+  - {group: cot, mat: pole, cone: {a: [0.27, 0.1, 0.07], b: [0.18, 1.8, 0.07], r1: 0.035, r2: 0.035}}
+  - group: cot
+    mat: canvas
+    box: {c: [0, 0.8, 0.05], half: [0.24, 0.62, 0.02], radius: 0.01}
+    regions:
+      - {where: "(y > 1.15) & (np.sin(x * 23 + y * 9) > 0.2)", mat: torn}
+  - {group: cot, mat: torn, box: {c: [-0.05, 1.55, 0.03], half: [0.16, 0.16, 0.015], radius: 0.01}, rot: [0, 0, 25]}

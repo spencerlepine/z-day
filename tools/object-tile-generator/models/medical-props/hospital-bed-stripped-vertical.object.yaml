@@ -1,0 +1,59 @@
+# The hospital bed stripped (1x2), for the ransacked skin: hospital-bed-vertical with its bedding torn
+# off, the stained ticking mattress bare and shoved askew, the east rail dropped, the sheet balled up
+# at the foot. Same footprint and collider.
+name: hospital-bed-stripped-vertical
+description: The ward hospital bed stripped to its stained ticking mattress, a rail dropped and the sheet balled up at the foot.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  chrome:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  panel:    {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6], priority: 2}
+  wheel:    {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  mattress: {ramp: station-mattress, bands: [-0.3, 0.15, 0.6]}
+  stain:    {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 2}
+  sheet:    {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  bed: {k: 0.0, join: 0.0}
+  ends: {k: 0.0, join: 0.0}
+  bedding: {k: 0.0, join: 0.0}
+
+parts:
+  # casters, legs and the deck frame
+  - {group: frame, mat: wheel, ellipsoid: {c: [-0.3, 0.18, 0.04], r: [0.035, 0.04, 0.04]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [0.3, 0.18, 0.04], r: [0.035, 0.04, 0.04]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [-0.3, 1.66, 0.04], r: [0.035, 0.04, 0.04]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [0.3, 1.66, 0.04], r: [0.035, 0.04, 0.04]}}
+  - {group: frame, mat: chrome, cone: {a: [-0.3, 0.18, 0.06], b: [-0.3, 0.18, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, cone: {a: [0.3, 0.18, 0.06], b: [0.3, 0.18, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, cone: {a: [-0.3, 1.66, 0.06], b: [-0.3, 1.66, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, cone: {a: [0.3, 1.66, 0.06], b: [0.3, 1.66, 0.3], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, box: {c: [0, 0.92, 0.32], half: [0.33, 0.8, 0.03]}}
+  # headboard (north) and footboard (south): tube frames round an enamel panel
+  - {group: ends, mat: panel, box: {c: [0, 1.74, 0.56], half: [0.3, 0.02, 0.15]}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 1.75, 0.1], b: [-0.34, 1.75, 0.72], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: chrome, cone: {a: [0.34, 1.75, 0.1], b: [0.34, 1.75, 0.72], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 1.75, 0.72], b: [0.34, 1.75, 0.72], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: panel, box: {c: [0, 0.1, 0.47], half: [0.3, 0.02, 0.1]}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 0.09, 0.1], b: [-0.34, 0.09, 0.6], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: chrome, cone: {a: [0.34, 0.09, 0.1], b: [0.34, 0.09, 0.6], r1: 0.03, r2: 0.03}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 0.09, 0.6], b: [0.34, 0.09, 0.6], r1: 0.03, r2: 0.03}}
+  # bare mattress shoved askew, stained
+  - group: bed
+    mat: mattress
+    rot: [0, 4, 0]
+    box: {c: [0.02, 0.95, 0.4], half: [0.3, 0.74, 0.06], radius: 0.03}
+    regions:
+      - {where: "((x - 0.08) ** 2 + (y - 1.05) ** 2 < 0.03) | ((x + 0.12) ** 2 + (y - 0.6) ** 2 < 0.012)", mat: stain}
+  # the west rail still up, the east one dropped
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 0.95, 0.58], b: [-0.34, 1.55, 0.58], r1: 0.025, r2: 0.025}}
+  - {group: ends, mat: chrome, cone: {a: [-0.34, 1.0, 0.4], b: [-0.34, 1.0, 0.58], r1: 0.02, r2: 0.02}}
+  - {group: ends, mat: chrome, cone: {a: [0.36, 0.95, 0.24], b: [0.36, 1.55, 0.24], r1: 0.025, r2: 0.025}}
+  # the sheet balled up at the foot
+  - {group: bedding, mat: sheet, ellipsoid: {c: [-0.06, 0.32, 0.52], r: [0.2, 0.13, 0.08]}, noise: {amp: 0.03, freq: 9}}

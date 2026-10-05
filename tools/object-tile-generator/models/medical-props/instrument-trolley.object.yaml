@@ -1,0 +1,41 @@
+# An instrument trolley (1x1): a two-tier stainless steel cart on casters with a raised-lip top tray
+# laid with a kidney dish, forceps, scissors and a gauze pad, a basin and boxed dressings on the lower
+# shelf. Generic: infirmary exam room, clinic, operating theatre, morgue, lab. Collides on its
+# footprint. Base for instrument-trolley-toppled.
+name: instrument-trolley
+description: A two-tier stainless steel instrument cart on casters, a tray of kidney dish, forceps and gauze on top.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  dish:   {ramp: diner-frost, bands: [-0.3, 0.2, 0.7], priority: 2}
+  gauze:  {ramp: church-linen, bands: [-0.3, 0.1, 0.55], priority: 3}
+  box:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  tray: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: steel, cone: {a: [-0.28, 0.12, 0.04], b: [-0.28, 0.12, 0.5], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: steel, cone: {a: [0.28, 0.12, 0.04], b: [0.28, 0.12, 0.5], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: steel, cone: {a: [-0.28, 0.42, 0.04], b: [-0.28, 0.42, 0.5], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: steel, cone: {a: [0.28, 0.42, 0.04], b: [0.28, 0.42, 0.5], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [-0.28, 0.12, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: frame, mat: wheel, ellipsoid: {c: [0.28, 0.12, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: frame, mat: steel, box: {c: [0, 0.27, 0.16], half: [0.3, 0.17, 0.012]}}
+  - {group: tray, mat: steel, box: {c: [0, 0.27, 0.5], half: [0.32, 0.18, 0.02], radius: 0.01}}
+  - {group: tray, mat: steel, box: {c: [0, 0.27, 0.53], half: [0.32, 0.18, 0.015]}}
+  - {group: tray, mat: steel, op: subtract, box: {c: [0, 0.27, 0.54], half: [0.3, 0.16, 0.02]}}
+  - {group: bits, mat: dish, ellipsoid: {c: [-0.14, 0.3, 0.54], r: [0.11, 0.07, 0.03]}}
+  - {group: bits, mat: gauze, box: {c: [0.16, 0.32, 0.535], half: [0.08, 0.07, 0.01]}}
+  - {group: bits, mat: steel, cone: {a: [0.04, 0.16, 0.53], b: [0.24, 0.2, 0.53], r1: 0.014, r2: 0.012}}
+  - {group: bits, mat: dish, ellipsoid: {c: [-0.12, 0.27, 0.21], r: [0.12, 0.1, 0.05]}}
+  - {group: bits, mat: box, box: {c: [0.15, 0.27, 0.23], half: [0.1, 0.08, 0.06]}}

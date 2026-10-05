@@ -332,7 +332,7 @@ export class InteractableSystem {
 
       // Same rule the wall tiles follow: an object that leaves standable space in its own
       // cell is y-sorted against the entities, not drawn unconditionally beneath them.
-      const baseline = this.depthBaseline(spritePath);
+      const baseline = def.flat ? 0 : this.depthBaseline(spritePath);
       if (baseline !== null && this.sortedContainer) {
         sprite.zIndex = instance.y * TILE_SIZE + baseline;
         this.sortedContainer.addChild(sprite);

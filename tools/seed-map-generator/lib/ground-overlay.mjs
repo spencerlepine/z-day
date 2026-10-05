@@ -50,18 +50,56 @@ function paintMaterialPatches(materials, width, height, interior, desert, patche
 }
 
 /**
- * Paint one curved path of `material` between two points.
+ * The chunk's paths — how many and of what is its area type's (`plan.paths`), width and shape
+ * `CONFIG.paths` — as `paintPath` specs, every `rng()` draw they take made here, in the order the overlay
+ * always made them. `generateGroundOverlay` draws them itself unless a street-lot chunk drew them before
+ * its buildings (`plan.pathSpecs`, to stand them along the roads).
+ */
+export function planPaths(plan, width, height) {
+  const { curveStrength } = CONFIG.paths;
+  const pathCount = randInt(plan.paths.count.min, plan.paths.count.max);
+  const spanX = Math.floor(width * 0.3);
+  const spanY = Math.floor(height * 0.3);
+  const mcx = Math.floor(width / 2);
+  const mcy = Math.floor(height / 2);
+  const specs = [];
+  for (let p = 0; p < pathCount; p++) {
+    const pathWidth = randInt(CONFIG.paths.width.min, CONFIG.paths.width.max);
+    const material = pick(plan.paths.material);
+    const startX = mcx + randInt(-spanX, spanX);
+    const startY = mcy + randInt(-spanY, spanY);
+    const endX = mcx + randInt(-spanX, spanX);
+    const endY = mcy + randInt(-spanY, spanY);
+    const midX = (startX + endX) / 2 + randFloat(-curveStrength * width * 0.5, curveStrength * width * 0.5);
+    const midY = (startY + endY) / 2 + randFloat(-curveStrength * height * 0.5, curveStrength * height * 0.5);
+    specs.push({ material, pathWidth, startX, startY, endX, endY, midX, midY });
+  }
+  return specs;
+}
+
+/**
+ * Every cell the paths `specs` (`planPaths`) will brush, mapped to its material — what a street lot
+ * (`placeBuildings`) faces, known before Layer 2 is painted.
+ */
+export function pathCells(specs, width, height, interior, desert) {
+  const materials = new Array(width * height).fill(null);
+  const brushed = new Uint8Array(width * height);
+  for (const spec of specs) paintPath(materials, width, height, interior, desert, spec, brushed);
+  const cells = new Map();
+  for (let i = 0; i < brushed.length; i++) if (brushed[i]) cells.set(i, materials[i]);
+  return cells;
+}
+
+/**
+ * Paint one curved path of `material` between two points, bowed through its `midX`, `midY` control point.
  *
  * Width comes from CONFIG.paths.width. A width of 1 is allowed but cannot be
  * ragged on both banks — see the note on that config field. A dirt path stops at a
  * desert's edge (`desert`), as if the sand had drifted over it. Every cell painted is marked in
  * `brushed` (the plan's `path`).
  */
-function paintPath(materials, width, height, interior, desert, material, pathWidth, startX, startY, endX, endY, brushed) {
-  const { curveStrength, curveSegments } = CONFIG.paths;
-
-  const midX = (startX + endX) / 2 + randFloat(-curveStrength * width * 0.5, curveStrength * width * 0.5);
-  const midY = (startY + endY) / 2 + randFloat(-curveStrength * height * 0.5, curveStrength * height * 0.5);
+function paintPath(materials, width, height, interior, desert, { material, pathWidth, startX, startY, endX, endY, midX, midY }, brushed) {
+  const { curveSegments } = CONFIG.paths;
 
   const points = [];
   for (let i = 0; i <= curveSegments; i++) {
@@ -764,22 +802,10 @@ export function generateGroundOverlay(overlayLayer, width, height, interior, bio
 
   paintMaterialPatches(materials, width, height, interior, plan.desert, plan.patches);
 
-  // Paths go on after the blobs so a route is never chopped up by a patch.
-  // How many and of what is the chunk's area type's (`plan.paths`); width and shape are `CONFIG.paths`.
-  const pathCount = randInt(plan.paths.count.min, plan.paths.count.max);
-  const spanX = Math.floor(width * 0.3);
-  const spanY = Math.floor(height * 0.3);
-  const mcx = Math.floor(width / 2);
-  const mcy = Math.floor(height / 2);
-
-  for (let p = 0; p < pathCount; p++) {
-    const pathWidth = randInt(CONFIG.paths.width.min, CONFIG.paths.width.max);
-    const material = pick(plan.paths.material);
-    const sx = mcx + randInt(-spanX, spanX);
-    const sy = mcy + randInt(-spanY, spanY);
-    const ex = mcx + randInt(-spanX, spanX);
-    const ey = mcy + randInt(-spanY, spanY);
-    paintPath(materials, width, height, interior, plan.desert, material, pathWidth, sx, sy, ex, ey, plan.path);
+  // Paths go on after the blobs so a route is never chopped up by a patch — drawn here, or earlier
+  // by a street-lot chunk (`plan.pathSpecs`, see `planPaths`).
+  for (const spec of plan.pathSpecs ?? planPaths(plan, width, height)) {
+    paintPath(materials, width, height, interior, plan.desert, spec, plan.path);
   }
 
   for (let i = 0; i < materials.length; i++) {

@@ -1,0 +1,70 @@
+# The pump machinery block (2x2): a blue-green finned electric motor on a concrete plinth with its
+# terminal box on top, coupled through a yellow guard to a cast-iron centrifugal pump volute at the east
+# end; the suction pipe runs off the east side and the discharge rises from the volute through a red
+# valve wheel to a flanged elbow heading north. Generic: pump house, sewer maintenance, power plant.
+# Collides on its footprint (bottom row). Base for pump-machinery-wrecked.
+name: pump-machinery
+description: An electric motor coupled to a cast-iron centrifugal pump on a concrete plinth, pipes out the side and a red valve wheel on the discharge.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 14, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  plinth: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  grime:  {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7], priority: 1}
+  motor:  {ramp: utility-pump, bands: [-0.3, 0.15, 0.6]}
+  fin:    {ramp: utility-pump, bands: [0.4, 0.9, 1.3], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.7, -0.2, 0.3]}
+  guard:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.15, 0.6], priority: 2}
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  flange: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wheel:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+
+groups:
+  base: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  pipes: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: plinth
+    box: {c: [-0.05, 0.3, 0.07], half: [0.82, 0.3, 0.07], radius: 0.01}
+    regions:
+      - {where: "np.sin(x * 5.3 + 0.7) * np.sin(y * 6.1 + 0.2) > 0.5", mat: grime}
+  # the motor: a finned drum on feet, a terminal box on top, a fan cowl at the west end
+  - group: body
+    mat: motor
+    cone: {a: [-0.62, 0.3, 0.42], b: [-0.34, 0.3, 0.42], r1: 0.26, r2: 0.26}
+    regions:
+      - {where: "(x > -0.56) & (np.floor(x * 20) % 2 == 0)", mat: fin}
+  - {group: body, mat: motor, box: {c: [-0.46, 0.3, 0.2], half: [0.24, 0.2, 0.06]}}
+  - {group: bits, mat: motor, box: {c: [-0.46, 0.3, 0.74], half: [0.1, 0.1, 0.08], radius: 0.02}}
+  - {group: bits, mat: iron, ellipsoid: {c: [-0.7, 0.3, 0.42], r: [0.06, 0.24, 0.24]}}
+  # the coupling guard
+  - {group: body, mat: guard, box: {c: [-0.05, 0.3, 0.42], half: [0.1, 0.15, 0.14], radius: 0.03}}
+  # the pump volute: a cast-iron snail on its foot, the suction pipe out its east face
+  - group: body
+    mat: iron
+    ellipsoid: {c: [0.25, 0.3, 0.46], r: [0.16, 0.24, 0.32]}
+    regions:
+      - {where: "z < 0.24 + 0.04 * np.sin(x * 20.0)", mat: rust}
+  - {group: body, mat: iron, box: {c: [0.25, 0.3, 0.2], half: [0.12, 0.2, 0.06]}}
+  - {group: pipes, mat: flange, ellipsoid: {c: [0.42, 0.3, 0.42], r: [0.04, 0.15, 0.15]}}
+  - {group: pipes, mat: pipe, cone: {a: [0.44, 0.3, 0.42], b: [0.74, 0.3, 0.42], r1: 0.11, r2: 0.11}}
+  - {group: pipes, mat: flange, ellipsoid: {c: [0.74, 0.3, 0.42], r: [0.04, 0.15, 0.15]}}
+  # the discharge: up from the top of the volute, through the valve, an elbow heading north
+  - {group: pipes, mat: pipe, cone: {a: [0.25, 0.3, 0.7], b: [0.25, 0.3, 1.08], r1: 0.09, r2: 0.09}}
+  - {group: pipes, mat: flange, ellipsoid: {c: [0.25, 0.3, 0.88], r: [0.15, 0.15, 0.06]}}
+  - {group: pipes, mat: pipe, cone: {a: [0.25, 0.3, 1.08], b: [0.25, 0.66, 1.08], r1: 0.09, r2: 0.09}}
+  - {group: pipes, mat: flange, ellipsoid: {c: [0.25, 0.66, 1.08], r: [0.13, 0.04, 0.13]}}
+  # the valve wheel on its stem, out the south side of the valve body
+  - {group: bits, mat: flange, cone: {a: [0.25, 0.25, 0.88], b: [0.25, 0.08, 0.88], r1: 0.025, r2: 0.025}}
+  - {group: bits, mat: wheel, ellipsoid: {c: [0.25, 0.075, 0.88], r: [0.2, 0.025, 0.2]}}
+  - {group: bits, mat: wheel, op: subtract, ellipsoid: {c: [0.25, 0.075, 0.88], r: [0.13, 0.1, 0.13]}}
+  - {group: bits, mat: wheel, box: {c: [0.25, 0.075, 0.88], half: [0.16, 0.015, 0.025]}}
+  - {group: bits, mat: wheel, box: {c: [0.25, 0.075, 0.88], half: [0.025, 0.015, 0.16]}}

@@ -1,0 +1,81 @@
+# The diesel generator broken (2x2): generator-running gone cold — the control box door hanging open on
+# its hinge, the panel dark and stripped, the alternator's end bell missing, the valve cover pulled and
+# dropped on the floor, the exhaust stub knocked crooked, rust creeping up from the skid and a black oil
+# puddle spread under it. The broken state a future repair interactable would map to generator-running
+# (not implemented: both are static props). Same footprint and collider.
+name: generator-broken
+description: A cold, broken mustard diesel generator, its control box hanging open and dark, parts missing, an oil puddle underneath.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 9]
+shadow: {rx: 14, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  skid:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  paint:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.15, 0.6]}
+  engine: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  grille: {ramp: radio-panel, bands: [0.9, 1.2, 1.5], priority: 2}
+  box:    {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  face:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  dial:   {ramp: dial-glow, bands: [-0.3, 0.2], priority: 4}
+  red:    {ramp: comms-led-red, bands: [-0.5, 0.0], priority: 5}
+  green:  {ramp: comms-led-green, bands: [-0.5, 0.0], priority: 5}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  slick:  {ramp: oil_slick, bands: [-0.3, 0.2, 0.7], priority: 1}
+  wire:   {ramp: comms-wire, bands: [-0.3, 0.2], priority: 4}
+
+groups:
+  floor: {k: 0.0}
+  skid: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  gear: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: floor, mat: slick, ellipsoid: {c: [0.1, 0.06, 0.0], r: [0.55, 0.16, 0.012]}, noise: {amp: 0.03, freq: 7}}
+  - group: skid
+    mat: skid
+    box: {c: [0, 0.3, 0.05], half: [0.88, 0.3, 0.05]}
+    regions:
+      - {where: "np.sin(x * 7.3 + 0.4) > 0.5", mat: rust}
+  - group: body
+    mat: paint
+    box: {c: [-0.76, 0.3, 0.45], half: [0.08, 0.26, 0.36], radius: 0.02}
+    regions:
+      - {where: "(x < -0.82) & (abs(y - 0.3) < 0.2) & (z > 0.18) & (z < 0.74) & (np.floor(z * 24) % 2 == 0)", mat: grille}
+      - {where: "z < 0.22 + 0.08 * np.sin(y * 11.0)", mat: rust}
+  - group: body
+    mat: paint
+    box: {c: [-0.34, 0.3, 0.4], half: [0.32, 0.22, 0.3], radius: 0.04}
+    regions:
+      - {where: "z < 0.26", mat: engine}
+      - {where: "(y < 0.1) & (abs(x + 0.34) < 0.2) & (abs(z - 0.48) < 0.05)", mat: engine}
+      - {where: "(y < 0.1) & (abs(x + 0.12) < 0.04) & (z > 0.3)", mat: rust}
+  # valve cover off: the bare rocker gear dark on top
+  - {group: body, mat: engine, box: {c: [-0.34, 0.3, 0.72], half: [0.26, 0.12, 0.03], radius: 0.02}}
+  # the alternator, its east end bell gone: a dark open end
+  - group: body
+    mat: paint
+    cone: {a: [0.0, 0.3, 0.42], b: [0.5, 0.3, 0.42], r1: 0.27, r2: 0.27}
+    regions:
+      - {where: "abs(x - 0.06) < 0.04", mat: grille}
+      - {where: "x > 0.42", mat: hole}
+      - {where: "z < 0.2 + 0.06 * np.sin(x * 9.0)", mat: rust}
+  # the control box dark, its door hanging open to the west, wires pulled out
+  - group: body
+    mat: box
+    box: {c: [0.74, 0.3, 0.52], half: [0.13, 0.24, 0.42], radius: 0.02}
+    regions:
+      - {where: "(y < 0.08) & (abs(x - 0.74) < 0.1) & (z > 0.16) & (z < 0.9)", mat: hole}
+  - {group: gear, mat: box, box: {c: [0.57, -0.02, 0.53], half: [0.02, 0.1, 0.36]}, rot: [0, 0, -25]}
+  - {group: bits, mat: wire, cone: {a: [0.72, 0.05, 0.6], b: [0.8, -0.04, 0.12], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: face, box: {c: [0.74, 0.05, 0.72], half: [0.06, 0.01, 0.05]}}
+  # exhaust knocked crooked, the muffler rusted through
+  - {group: gear, mat: rust, cone: {a: [-0.5, 0.42, 0.92], b: [-0.12, 0.42, 0.92], r1: 0.08, r2: 0.08}}
+  - {group: gear, mat: rust, cone: {a: [-0.14, 0.42, 0.92], b: [-0.02, 0.4, 1.12], r1: 0.05, r2: 0.05}}
+  # the valve cover dropped on the floor in front
+  - {group: floor, mat: paint, box: {c: [-0.5, -0.06, 0.03], half: [0.22, 0.08, 0.03], radius: 0.02}, rot: [0, 0, 12]}

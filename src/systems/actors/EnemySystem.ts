@@ -58,6 +58,7 @@ import {
   enemySpriteFolders,
   EnemyType,
   MAX_ENEMY_COUNT,
+  INDOOR_TILES_PER_ENEMY,
   SPAWN_WAVE_CONFIG,
   SPAWN_WEIGHTS,
   SpawnWaveConfig,
@@ -434,7 +435,11 @@ export class EnemySystem {
     this.spawnBoss(chunk);
 
     const diff = chunk.difficulty ?? Difficulty.SAFE;
-    const maxCount = MAX_ENEMY_COUNT[diff] ?? 0;
+    let maxCount = MAX_ENEMY_COUNT[diff] ?? 0;
+    if (maxCount > 0 && chunk.indoor) {
+      const roomCap = Math.max(1, Math.floor((chunk.width * chunk.height) / INDOOR_TILES_PER_ENEMY));
+      maxCount = Math.min(maxCount, roomCap);
+    }
     const waveConfig = SPAWN_WAVE_CONFIG[diff];
     if (maxCount === 0) return;
 

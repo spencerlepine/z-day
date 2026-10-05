@@ -1,0 +1,43 @@
+# The valve station (1x1): a pipe riser out of the floor on a bolted flange, a cast-iron gate valve on
+# it and a big red hand wheel on the bonnet's stem, a branch stub out the east side capped by a blind
+# flange. Generic: pump house, sewer maintenance, power plant, outdoor pipe runs. Collides on its footprint.
+# Base for valve-station-broken.
+name: valve-station
+description: A pipe riser on a floor flange with a cast-iron gate valve and a big red hand wheel on top.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 6]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pipe:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  flange: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.7, -0.2, 0.3]}
+  wheel:  {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+
+groups:
+  pipe: {k: 0.0}
+  valve: {k: 0.0, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: pipe, mat: flange, ellipsoid: {c: [0, 0.22, 0.03], r: [0.2, 0.17, 0.03]}}
+  - group: pipe
+    mat: pipe
+    cone: {a: [0, 0.22, 0.0], b: [0, 0.22, 0.3], r1: 0.1, r2: 0.1}
+    regions:
+      - {where: "z < 0.12 + 0.03 * np.sin(x * 30.0)", mat: rust}
+  - {group: pipe, mat: pipe, cone: {a: [0.0, 0.22, 0.2], b: [0.34, 0.22, 0.2], r1: 0.08, r2: 0.08}}
+  - {group: pipe, mat: flange, ellipsoid: {c: [0.36, 0.22, 0.2], r: [0.03, 0.11, 0.11]}}
+  # the gate valve body and bonnet, the stem
+  - {group: valve, mat: iron, box: {c: [0, 0.22, 0.36], half: [0.13, 0.11, 0.08], radius: 0.03}}
+  - {group: valve, mat: iron, box: {c: [0, 0.22, 0.48], half: [0.07, 0.07, 0.05], radius: 0.02}}
+  - {group: valve, mat: flange, cone: {a: [0, 0.22, 0.52], b: [0, 0.22, 0.64], r1: 0.025, r2: 0.025}}
+  # the hand wheel, flat on top
+  - {group: wheel, mat: wheel, ellipsoid: {c: [0, 0.22, 0.6], r: [0.26, 0.22, 0.03]}}
+  - {group: wheel, mat: wheel, op: subtract, ellipsoid: {c: [0, 0.22, 0.6], r: [0.17, 0.14, 0.1]}}
+  - {group: wheel, mat: wheel, box: {c: [0, 0.22, 0.6], half: [0.2, 0.02, 0.02]}}
+  - {group: wheel, mat: wheel, box: {c: [0, 0.22, 0.6], half: [0.02, 0.17, 0.02]}}

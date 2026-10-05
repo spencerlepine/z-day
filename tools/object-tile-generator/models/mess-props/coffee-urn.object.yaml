@@ -1,0 +1,37 @@
+# The mess hall coffee urn (1x1): a tall stainless percolator urn on a grey-green steel stand, a black
+# spigot at the front over a drip tray, a sight-glass gauge, steel cups beside it. Stands at the end of
+# the serving line. Collides on its footprint. Base for coffee-urn-toppled.
+name: coffee-urn
+description: A tall stainless coffee urn on a steel stand, a black spigot and drip tray, steel cups beside it.
+cells: [1, 1]
+foot: [8, 15]
+box: [14, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stand:  {ramp: station-steel, bands: [-0.5, -0.1, 0.4]}
+  urn:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  black:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  gauge:  {ramp: oil_rim, bands: [-0.2, 0.5], priority: 3}
+  cup:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  stand: {k: 0.0}
+  urn: {k: 0.02, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stand, mat: stand, box: {c: [0, 0.26, 0.17], half: [0.4, 0.22, 0.17]}}
+  - {group: stand, mat: stand, box: {c: [0, 0.26, 0.355], half: [0.42, 0.23, 0.015]}}
+  - group: urn
+    mat: urn
+    cone: {a: [-0.1, 0.3, 0.37], b: [-0.1, 0.3, 0.66], r1: 0.15, r2: 0.15}
+    regions:
+      - {where: "(abs(x + 0.1) < 0.025) & (y < 0.2) & (z > 0.45) & (z < 0.62)", mat: gauge}
+  - {group: urn, mat: urn, ellipsoid: {c: [-0.1, 0.3, 0.67], r: [0.15, 0.15, 0.04]}}
+  - {group: urn, mat: black, ellipsoid: {c: [-0.1, 0.3, 0.72], r: [0.04, 0.04, 0.03]}}
+  - {group: bits, mat: black, box: {c: [-0.1, 0.12, 0.42], half: [0.03, 0.04, 0.025]}}
+  - {group: bits, mat: black, box: {c: [-0.1, 0.1, 0.38], half: [0.08, 0.06, 0.008]}}
+  - {group: bits, mat: cup, cone: {a: [0.22, 0.2, 0.37], b: [0.22, 0.2, 0.47], r1: 0.055, r2: 0.06}}

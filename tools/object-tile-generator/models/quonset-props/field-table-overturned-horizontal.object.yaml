@@ -1,0 +1,47 @@
+# The field table overturned (2x1), for the ransacked skin: field-table-maps-horizontal's camp table
+# knocked onto its long side, the top standing at the back and its A-frame legs sticking out south, the
+# torn map and a spilled bandage roll on the floor. Same cells; a `bbox` collider round the table.
+name: field-table-overturned-horizontal
+description: The folding camp table knocked onto its side, a torn map and a spilled bandage roll on the floor.
+cells: [2, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:     {ramp: shipping-container-olive, bands: [-0.3, 0.1, 0.6]}
+  leg:     {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  map:     {ramp: sign-trailhead-paper, bands: [-0.5, 0.0, 0.5], priority: 2}
+  bandage: {ramp: church-linen, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  - foot: [16, 11]
+    box: [28, 5]
+    shadow: {rx: 13, ry: 2, dy: 0}
+    seed: 1
+    groups:
+      table: {k: 0.0}
+      legs: {k: 0.0, join: 0.0}
+    parts:
+      # the top standing on its long edge at the back, its underside to the room, the A-frame legs
+      # sticking out south toward the door
+      - {group: table, mat: top, box: {c: [0, 0.2, 0.25], half: [0.88, 0.025, 0.24], radius: 0.01}}
+      - {group: legs, mat: leg, cone: {a: [-0.76, 0.17, 0.06], b: [-0.76, -0.12, 0.2], r1: 0.025, r2: 0.025}}
+      - {group: legs, mat: leg, cone: {a: [-0.76, 0.17, 0.4], b: [-0.76, -0.12, 0.2], r1: 0.025, r2: 0.025}}
+      - {group: legs, mat: leg, cone: {a: [0.76, 0.17, 0.06], b: [0.76, -0.12, 0.2], r1: 0.025, r2: 0.025}}
+      - {group: legs, mat: leg, cone: {a: [0.76, 0.17, 0.4], b: [0.76, -0.12, 0.2], r1: 0.025, r2: 0.025}}
+      - {group: legs, mat: leg, cone: {a: [-0.76, 0.16, 0.25], b: [0.76, 0.16, 0.25], r1: 0.02, r2: 0.02}}
+  - foot: [9, 14]
+    box: null
+    seed: 2
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - {group: floor, mat: map, rot: [0, 0, -14], box: {c: [0, 0, 0.006], half: [0.24, 0.12, 0.006]}}
+  - foot: [24, 15]
+    box: null
+    seed: 3
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - {group: floor, mat: bandage, cone: {a: [-0.1, 0.02, 0.05], b: [0.02, 0.05, 0.05], r1: 0.05, r2: 0.05}}
+      - {group: floor, mat: bandage, box: {c: [0.12, 0.0, 0.006], half: [0.14, 0.03, 0.006]}, rot: [0, 0, 10]}

@@ -1,0 +1,14 @@
+# A row of steel folding chairs facing north (3x1): three of station-furniture's folding-chair-steel
+# turned round (`turn` 180), backrests to the south, set out in a row facing the briefing room's wall
+# map and projection screen. Generic for any lecture / briefing / meeting room. One collider round
+# the row (`collider: bbox`). Base for chair-row-scattered-horizontal.
+name: chair-row-north-horizontal
+description: A row of three steel folding chairs facing north, toward the briefing wall map.
+cells: [3, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+instances:
+  - {include: ../station-furniture/folding-chair-steel.object.yaml, foot: [8, 15], turn: 180, pivot: [0, 0.27], seed: 1}
+  - {include: ../station-furniture/folding-chair-steel.object.yaml, foot: [24, 15], turn: 180, pivot: [0, 0.27], seed: 1}
+  - {include: ../station-furniture/folding-chair-steel.object.yaml, foot: [40, 15], turn: 180, pivot: [0, 0.27], seed: 1}

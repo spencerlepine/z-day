@@ -1,0 +1,64 @@
+# The briefing table overturned (3x2), for the ransacked skin: briefing-table-horizontal knocked onto
+# its long side (`tilt` roll 90), its top turned to the room like a barricade and the legs sticking out
+# north, the topo map, the red-stamped folders and the field phone strewn on the floor south of it.
+# Same cells and a `bbox` collider round what is left.
+name: briefing-table-overturned-horizontal
+description: The briefing table knocked onto its side like a barricade, map, folders and the field phone strewn on the floor.
+cells: [3, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: station-steel, bands: [-0.7, -0.35, 0.1]}
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  leg:    {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  map:    {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 2}
+  ink:    {ramp: shipping-container-olive, bands: [-0.3, 0.2, 0.7], priority: 3}
+  folder: {ramp: loot-cardboard-kraft, bands: [-0.6, -0.2, 0.3], priority: 3}
+  stamp:  {ramp: command-stamp, bands: [-0.2, 0.4], priority: 4}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.6, -0.2, 0.3], priority: 3}
+  scuff:  {ramp: station-steel, bands: [0.0, 0.5, 1.0], priority: 2}
+  phone:  {ramp: shipping-container-olive, bands: [-0.5, -0.1, 0.4], priority: 3}
+
+instances:
+  # the table on its side: top a wall facing south, legs pointing north
+  - foot: [24, 24]
+    box: [44, 6]
+    shadow: {rx: 22, ry: 3, dy: -2}
+    seed: 2
+    groups:
+      frame: {k: 0.0}
+    parts:
+      - group: frame
+        mat: top
+        box: {c: [0, 0.03, 0.52], half: [1.36, 0.03, 0.5], radius: 0.015}
+        regions:
+          - {where: "(np.abs(z - 0.52) > 0.45) | (np.abs(x) > 1.31)", mat: leg}
+          - {where: "((x + 0.4) ** 2 / 0.09 + (z - 0.35) ** 2 / 0.02 < 1) | ((x - 0.7) ** 2 / 0.04 + (z - 0.7) ** 2 / 0.01 < 1)", mat: scuff}
+      - {group: frame, mat: steel, box: {c: [0, 0.1, 0.52], half: [1.3, 0.04, 0.46]}}
+      - {group: frame, mat: leg, cone: {a: [-1.26, 0.1, 0.16], b: [-1.24, 0.72, 0.18], r1: 0.035, r2: 0.035}}
+      - {group: frame, mat: leg, cone: {a: [1.22, 0.14, 0.16], b: [1.25, 0.74, 0.14], r1: 0.035, r2: 0.035}}
+      - {group: frame, mat: leg, cone: {a: [-1.26, 0.1, 0.88], b: [-1.24, 0.72, 0.88], r1: 0.035, r2: 0.035}}
+      - {group: frame, mat: leg, cone: {a: [1.22, 0.14, 0.86], b: [1.25, 0.74, 0.88], r1: 0.035, r2: 0.035}}
+  # map, folders, loose sheets and the field phone on the floor in front of it
+  - foot: [24, 30]
+    box: null
+    seed: 2
+    groups:
+      floor: {k: 0.0}
+    parts:
+      - group: floor
+        mat: map
+        rot: [0, 18, 0]
+        box: {c: [-0.35, 0.26, 0.008], half: [0.46, 0.2, 0.006]}
+        regions:
+          - {where: "(np.abs(np.sin((x * 1.3 + y) * 9 + np.sin(x * 5) * 2)) < 0.22)", mat: ink}
+      - group: floor
+        mat: folder
+        rot: [0, -25, 0]
+        box: {c: [0.55, 0.2, 0.012], half: [0.2, 0.15, 0.01]}
+        regions:
+          - {where: "(z > 0.015) & (np.abs(y - 0.16) < 0.04)", mat: stamp}
+      - {group: floor, mat: paper, rot: [0, 35, 0], box: {c: [0.95, 0.35, 0.006], half: [0.12, 0.09, 0.005]}}
+      - {group: floor, mat: paper, rot: [0, -12, 0], box: {c: [-1.1, 0.3, 0.006], half: [0.12, 0.09, 0.005]}}
+      - {group: floor, mat: phone, rot: [0, 30, 0], box: {c: [1.15, 0.12, 0.05], half: [0.15, 0.12, 0.05], radius: 0.02}}

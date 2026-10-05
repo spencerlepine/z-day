@@ -10,7 +10,7 @@ import { childMapId, ContainerSite, Facing } from './vocabulary.mjs';
 import { CONFIG, GAME_ROOT } from './config.mjs';
 import { createRng, randInt, rng, rngSeed } from './rng.mjs';
 import { createLayer, idx } from './grid.mjs';
-import { planDoorApron } from './structures.mjs';
+import { planDoorApron, planDoorWalk } from './structures.mjs';
 import { hashString, placeRoomContainers } from './containers.mjs';
 import { weightedKey } from './biome-objects.mjs';
 import { isLiquidGid, paintFrontingMats, paintZoneFloors } from './floors.mjs';
@@ -52,19 +52,26 @@ import {
  *
  * Returns the specs for the rooms that now need generating.
  */
-export function attachBuildingInteriors(interactables, structureLayer, width, height, plan, doorCells, mapId, roomIdx, difficulty, name, idCounter, budget, interiorWalls, interiorLore = []) {
+export function attachBuildingInteriors(interactables, structureLayer, width, height, plan, doorCells, mapId, roomIdx, difficulty, name, idCounter, budget, interiorWalls, interiorLore = [], maxPerMap = CONFIG.interiors.maxPerMap) {
   const specs = [];
   // Its own stream, so rolling a material moves nothing else the shared `rng` draws.
   const materialRoll = createRng(rngSeed ^ hashString(mapId) ^ CONFIG.interiorMaterials.seedSalt);
+  // Kinds this chunk's interiors already are, so `rollHouseKind` does not roll a second of a one-off
+  // kind (`CONFIG.interiors.uniquePerMap`). Seeded with the explicit kinds of the doors that will open.
+  const takenKinds = new Set(doorCells.slice(0, Math.min(maxPerMap, Math.max(0, budget.remaining)))
+    .map((c) => c.interiorKind).filter(Boolean));
 
   for (const cell of doorCells) {
-    if (budget.remaining <= 0 || specs.length >= CONFIG.interiors.maxPerMap) {
+    if (budget.remaining <= 0 || specs.length >= maxPerMap) {
       structureLayer[idx(cell.x, cell.y, width)] = cell.sealGid ?? (cell.lowerStorey ? BUILDING.CENTER : BUILDING.B);
       budget.sealed++;
       continue;
     }
     budget.remaining--;
-    if (rng() < CONFIG.structureGround.doorApronChance) planDoorApron(plan, width, height, cell.x, cell.y);
+    // A street lot's door (`walk`, `streetSpots`) gets its walk down to the road instead of an apron.
+    const apron = rng() < CONFIG.structureGround.doorApronChance;
+    if (cell.walk) planDoorWalk(plan, width, height, cell.walk);
+    else if (apron) planDoorApron(plan, width, height, cell.x, cell.y);
 
     const destId = childMapId(mapId, specs.length);
     interactables.push({
@@ -92,7 +99,7 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
       // A residential chunk's interiors are houses (`CONFIG.houseInteriors`, lib/houses.mjs).
       // A sheet building may name its own (`CONFIG.buildings.sheets[].interiorKind`: a detached garage).
       ...(cell.interiorKind ? houseSpec(destId, cell.interiorKind)
-        : isHouseChunk(name) ? houseSpec(destId, rollHouseKind(destId, name)) : {}),
+        : isHouseChunk(name) ? houseSpec(destId, takeKind(takenKinds, rollHouseKind(destId, name, takenKinds))) : {}),
       // Rooms are not on the world minimap (gen-minimap.mjs skips anything `indoor`), but the
       // field is part of the map format, so it inherits the parent's slot rather than defaulting
       // to a meaningless (0, 0).
@@ -102,6 +109,12 @@ export function attachBuildingInteriors(interactables, structureLayer, width, he
   }
 
   return specs;
+}
+
+/** Records `kind` as taken in this chunk and returns it. */
+function takeKind(taken, kind) {
+  taken.add(kind);
+  return kind;
 }
 
 /**
@@ -1004,6 +1017,12 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
   const pinned = resolveLorePins(lore, structureLayer, width, sheet, base, cellSheet, mapId);
   const sheets = new Set([sheet.name]);
   const decorAt = new Map();
+  // A house's `decor.runs` ([{ kinds, extend, west, east, single, inner? }]): a run kind rolled on the north run
+  // carries on into the next plain run cell with chance `extend`, then each stretch takes its end pieces
+  // (the comms hut's cable tray) — read off its neighbours, so mirroring needs nothing.
+  const runSpecs = house ? houseCfg.decor.runs ?? [] : [];
+  const runOf = (k) => runSpecs.find((r) => r.kinds.some((n) => k === `wall_run_north_${n}`));
+  const runCells = new Map();
   let cells = 0;
   let decor = 0;
   let weathered = 0;
@@ -1022,6 +1041,7 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
         const y = Math.floor(i / width);
         if (pinned.has(i)) kind = pinned.get(i);
         else if ((y <= tallRows ? frontTrims : trims).has(gid)) kind = (y <= tallRows ? frontTrims : trims).get(gid);
+        else if (gid === runN && runCells.has(i - 1) && roll() < runCells.get(i - 1).spec.extend) kind = decorAt.get(i - 1);
         else if (gid === runN && !quiet && decorFor(i).kinds.length && roll() < decorFor(i).chance) {
           kind = `wall_run_north_${weightedKey(decorFor(i).weights, decorFor(i).kinds, roll())}`;
         } else if (gid === INDOOR_FACES.END && y > 0 && layer[i - width] !== undefined) {
@@ -1041,6 +1061,7 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
         to = target.gidByName.get(kind);
         decorAt.set(i, kind);
         decor++;
+        if (onStructures && runOf(kind)) runCells.set(i, { target, spec: runOf(kind) });
       } else if (roll() < (onStructures ? weatherChance : weatherFloorChance)) {
         const twin = target.gidByName.get(`${pieceName(base, gid)}_weathered`);
         if (twin) { to = twin; weathered++; }
@@ -1048,6 +1069,22 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
       layer[i] = to;
       sheets.add(target.name);
       cells++;
+    }
+  }
+  for (const [i, { target, spec }] of runCells) {
+    const w = runCells.get(i - 1)?.spec === spec;
+    const e = runCells.get(i + 1)?.spec === spec;
+    const end = w && e ? null : w ? spec.east : e ? spec.west : spec.single;
+    // `inner` ({ chance, kinds }): a stretch's middle cell may swap to a variant (the pump house's valve),
+    // its weights scaled by the skin's `skinDecor`.
+    const inner = !end && spec.inner && roll() < spec.inner.chance
+      ? weightedKey(Object.fromEntries(Object.entries(spec.inner.kinds).map(([k, v]) => [k, v * (houseCfg.skinDecor?.[house.skin]?.[k] ?? 1)])),
+        Object.keys(spec.inner.kinds), roll())
+      : null;
+    const name = (end ?? inner) && `wall_run_north_${end ?? inner}`;
+    if (name && target.gidByName.has(name)) {
+      structureLayer[i] = target.gidByName.get(name);
+      decorAt.set(i, name);
     }
   }
   return { sheets: [...sheets], cells, decor, weathered, partitions };

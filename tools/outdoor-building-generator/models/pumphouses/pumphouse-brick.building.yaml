@@ -1,22 +1,22 @@
-# Pumphouses family (industrial / swamp edge): a small brick sewage pump house, 3x3, facade (steel door art, no
-# door cell). Soot-dulled red brick under a shallow galvanized tin side gable (overhang 4, so the walls sit 4 px
+# Pumphouses family (industrial / swamp edge): a small brick sewage pump house, 3x3, enterable (a real steel door
+# cell, south). Soot-dulled red brick under a shallow galvanized tin side gable (overhang 4, so the walls sit 4 px
 # inside the footprint and the pipe has room); a louvred steel vent, a steel door, a warning plate, and the
 # sludge main coming out of the front wall and turning down into the ground in a concrete collar.
 name: pumphouses-pumphouse-brick
-description: Brick pump house, 3x3, shallow tin side gable, louvred vent, steel door (art only), warning plate, pipe stub into the ground.
+description: Brick pump house, 3x3, shallow tin side gable, louvred vent, steel door, warning plate, pipe stub into the ground.
 footprint: [3, 3]
 heights: [1]
-entry: facade
+entry: enter
 seed: 351
 materials: {wall: brick, roof: roof_tin, trim: trim_galv, door: door_metal}
 roof: {type: gable, ridge: x, pitch: 0.3, overhang: 4}
+door: {x: 20, w: 10, h: 12}
 parts:
   # louvred vent (west of the door)
   - {box: [5, 3, 5, 17, 4.5, 14], mat: trim_galv, decal: true, tag: vent-frame}
   - {box: [6, 3, 6, 16, 5, 13], mat: louvre, subtract: true, tag: vent-louvre}
   # steel door
   - {box: [19, 3, 0, 31, 4.5, 15], mat: trim_galv, decal: true, tag: door-frame}
-  - {box: [20, 3, 1, 30, 6, 14], mat: door_metal, subtract: true, tag: door}
   # the main: out of the wall, down into a concrete collar
   - {box: [37, 0.5, 0, 42, 4, 11], mat: pipe_iron, tag: pipe}
   - {box: [36, 0, 7, 43, 4, 8], mat: pipe_iron, tag: pipe-flange}

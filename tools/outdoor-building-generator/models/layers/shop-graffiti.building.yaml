@@ -1,0 +1,22 @@
+# Cross-cutting layers demo: a downtown brick shop tagged all over (tags and a throw-up), rust running
+# off its sign and awning frame, rain streaks under the sills.
+name: layers-shop-graffiti
+description: Brick shop, 6x4, flat roof, sign + awning; graffiti, rust drips, water streaks.
+footprint: [6, 4]
+heights: [2]
+entry: enter
+seed: 54
+materials: {wall: brick, roof: roof_gravel, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 44, w: 9, h: 13}
+windows: {spacing: 40, walls: [north]}
+features:
+  - {type: window, x: 10, z: 4, w: 14, h: 8}
+  - {type: window, x: 66, z: 4, w: 14, h: 8}
+  - {type: sign, x: 26, z: 18, w: 44, h: 7, conditions: [intact, abandoned, damaged, collapsed, fortified]}
+  - {type: awning, x: 38, z: 14, w: 21, depth: 4}
+  - {type: graffiti, style: throwup, wall: south, x: 6, z: 20, seed: 1}
+  - {type: graffiti, count: 4, seed: 2}
+  - {type: drips, kind: rust, under: [sign, awning], length: 10}
+  - {type: drips, kind: water, under: [window]}
+  - {type: ac_unit, x: 60, y: 30}

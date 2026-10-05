@@ -1,23 +1,19 @@
 ## Ideas
-
   
--> [IN PROG] Buildings: /home/ec2-user/workplace/z-day/.dev/features/FEATURE-OUTDOOR-BUILDINGS.md
-
 **P0 (must-have)** 
 -> [TODO] Indoor rooms: /home/ec2-user/workplace/z-day/.dev/features/INDOOR-ROOM-CHECKLIST.md
--> [TODO] Draw a better item sprite for sleeping bag
--> [TODO] Build more enemy sprites
-  -> With outline (existing art style)
-  -> 8 directional movement now!
-  -> Better attack animations - make it holding weapons???
+-> [TODO] Bug: Draw a better item sprite for sleeping bag
+-> [TODO] Bug: Pavement is buggy, not like real roads
 - [TODO] Build more boss sprites
   -> With outline (existing art style)
   -> 8 directional movement now!
   -> Better attack animations - make it holding weapons???
   -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
--> [TODO] Pavement is buggy, not like real roads
 
 **P1 (nice-to-have)**
+-> Graffiti decals
+-> Remove the "D" to cut fence feature? Need to create cut sprites maybe..
+-> Fix fence sprite to have partially damage variations, when grenade impacts them
 -> New ground tiles: trenches, blast craters.
 -> Journal Feature
     -> Journal UI page, Achievements/Stats/Tasks? Rewards? Days alive

@@ -218,9 +218,10 @@ export function placeWallCompounds(structureLayer, width, height, occupancy, int
  * makes a courtyard's surface follow its corner cut and its stepped corners instead of being a
  * rectangle laid under a non-rectangular wall. See `planStructureGround`.
  *
- * Returns the shape as cell indices: `{ yard, wall, gaps }`.
+ * Returns the shape as cell indices: `{ yard, wall, gaps }`. `gates` (wall cell indices, a district's —
+ * `lib/districts.mjs`) are cut as the entrances instead of the rolled ones, and the big corner cut is skipped.
  */
-function stampWallCompound(structureLayer, width, height, occupancy, plan, ox, oy, cw, ch) {
+export function stampWallCompound(structureLayer, width, height, occupancy, plan, ox, oy, cw, ch, gates = null) {
   const { gapCounts, gapCountWeights, gapLength, cornerClearance,
     cornerCutChance, cornerCut, cornerRounding } = CONFIG.wallCompounds;
 
@@ -242,7 +243,7 @@ function stampWallCompound(structureLayer, width, height, occupancy, plan, ox, o
 
   const cutEast = rng() < 0.5;
   const cutSouth = rng() < 0.5;
-  if (rng() < cornerCutChance) {
+  if (rng() < cornerCutChance && !gates) {
     // Bounded so the cut can never eat a whole side and leave an L of wall.
     notchCorner(Math.min(randInt(cornerCut.min, cornerCut.max), cw - cornerClearance - 2),
       Math.min(randInt(cornerCut.min, cornerCut.max), ch - cornerClearance - 2),
@@ -303,8 +304,8 @@ function stampWallCompound(structureLayer, width, height, occupancy, plan, ox, o
   //    shape. Long walls, short openings: that is what reads as a gate rather than as a
   //    wall the generator forgot to finish.
   const runs = straightWallRuns(wall, isWall, width);
-  const gapCount = weightedPick(gapCounts, gapCountWeights);
-  const gaps = [];
+  const gapCount = gates ? 0 : weightedPick(gapCounts, gapCountWeights);
+  const gaps = gates ? gates.filter((i) => wall.delete(i)) : [];
   for (let g = 0; g < gapCount; g++) {
     const length = randInt(gapLength.min, gapLength.max);
     const usable = runs.filter((run) => run.length >= length + cornerClearance * 2);
@@ -447,7 +448,8 @@ function straightWallRuns(wall, isWall, width) {
  * door has first call on the chunk's interiors. `roads` (cells `{ x, y }`: the chunk's links' trails inside the
  * playable edge, below a wall door) is what an `anchor: 'opening'` sheet (a checkpoint booth) stands beside.
  * `street` (`{ cells, sheets }`, a `rooms[].lots: 'street'` chunk's: road cell index -> its material, and the
- * sheets that front them, null for every one) stands the sheets `art` rolls on a street lot (`streetSpots`).
+ * sheets that front them, null for every one) stands the sheets `art` rolls on a street lot (`streetSpots`), and
+ * keeps every other building's `spacing` ring off the road cells too, so the roads stay open.
  */
 export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys, art, lots = [], shore = null, landmarks = [], roads = [], street = null }, placedRects = [], sheets = new Set()) {
   const { size, spacing, doorChance } = CONFIG.buildings;
@@ -466,8 +468,9 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
     if (b >= landmarks.length && sheet !== TEMPLATE_ART && capped(sheet)) sheet = weightedKey(art, Object.keys(art).filter((k) => !capped(k)), rng()) ?? TEMPLATE_ART;
     if (sheet !== TEMPLATE_ART) {
       const companionDoors = [];
-      const front = street && b >= landmarks.length && (!street.sheets || street.sheets.has(sheet)) ? street.cells : null;
-      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore, companionDoors, roads, front);
+      const front = Boolean(street) && b >= landmarks.length && (!street.sheets || street.sheets.has(sheet));
+      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore, companionDoors, roads,
+        street && { cells: street.cells, front });
       if (door !== undefined) { sheets.add(sheet); placedPerSheet[sheet] = (placedPerSheet[sheet] ?? 0) + 1; }
       if (door) doorCells.push(door);
       // An enterable companion's door after its anchor's, so the anchor keeps first call on the chunk's interiors.
@@ -491,7 +494,7 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
       for (let x = bx - spacing; x < bx + side + spacing && fits; x++) {
         for (let y = by - spacing; y < by + depth + spacing && fits; y++) {
           const i = idx(x, y, width);
-          if (structureLayer[i] !== 0 || occupancy[i]) fits = false;
+          if (structureLayer[i] !== 0 || occupancy[i] || street?.cells.has(i)) fits = false;
         }
       }
       if (!fits) continue;
@@ -560,7 +563,7 @@ const TEMPLATE_ART = 'building-and-door';
 
 /** A `CONFIG.buildings.sheets` sheet's JSON, read once per sheet. */
 const buildingSheets = new Map();
-function buildingSheet(name) {
+export function buildingSheet(name) {
   if (!buildingSheets.has(name)) {
     const file = join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${name}.json`);
     buildingSheets.set(name, JSON.parse(readFileSync(file, 'utf-8')));
@@ -587,7 +590,8 @@ function buildingSheet(name) {
  * sprite: placed before this one's spacing ring is reserved, so the two may stand that close. `near`
  * is that anchor's sprite rect; each sheet placed is added to `sheets`. An enterable companion's door cell
  * (an open mausoleum by a church) is pushed onto `doors`, which `placeBuildings` adds to its door cells after
- * the anchor's own. `at` (`{ x, y }`) is the only spot tried, for a reserved lot.
+ * the anchor's own. `at` (`{ x, y }`) is the only spot tried, for a reserved lot; as a function
+ * (`(w, h, object, name) => { x, y }`, a district's) it is asked for the rolled variant's lot, and null gives up.
  *
  * A sheet with `anchor: 'water-north'` (a boathouse) stands on the shore instead: one of every spot
  * `shoreSpots` finds (`shore`, from `placeBuildings`), or nowhere when there is none — never a random
@@ -596,29 +600,34 @@ function buildingSheet(name) {
  * A sheet with `anchor: 'opening'` (a guard shack) stands beside the way in: one of the spots
  * `openingSpots` finds by `roads`, or a random spot as any sheet's when there is none.
  *
- * `front` (road cell index -> material, a street-lot chunk's) stands an unanchored sheet on a street lot
- * instead: one of the spots `streetSpots` finds, picked with one draw, or a random spot when there is none.
- * Its door cell carries the `walk` from the door down to the road, which `attachBuildingInteriors` lays in
- * place of the door apron.
+ * `street` (`{ cells, front }`, a street-lot chunk's: road cell index -> material) keeps the sprite's ring off
+ * the road cells, and with `front` stands an unanchored sheet on a street lot instead: one of the spots
+ * `streetSpots` finds, picked with one draw, or a random spot when there is none. Its door cell carries the
+ * `walk` from the door down to the road, which `attachBuildingInteriors` lays in place of the door apron.
  */
-function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null, shore = null, doors = null, roads = null, front = null) {
-  const { spacing } = CONFIG.buildings;
-  const { models, facings, heights, conditions, companions, anchor } = CONFIG.buildings.sheets[sheetName];
+export function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null, shore = null, doors = null, roads = null, street = null) {
+  // A district's block (`lib/districts.mjs`) stands its buildings closer: its sub-interior names the spacing.
+  const spacing = interior.spacing ?? CONFIG.buildings.spacing;
+  const { models, facings, heights, conditions, companions, anchor, layers } = CONFIG.buildings.sheets[sheetName];
   const sheet = buildingSheet(sheetName);
+  // `layers`: the overflow sheet a full sheet's layer variants (fortified) were packed into; looked up second.
+  const overflow = layers ? buildingSheet(layers) : null;
+  const variant = (n) => sheet.objects[n] ?? overflow?.objects[n];
   const roll = (weights) => weightedKey(weights, Object.keys(weights), rng());
   // Re-roll when a model doesn't come in the rolled height / facing / condition (barns: small h2 only, medium h3
   // only; concrete foundations: h1 south only), often enough that a rare model still turns up.
   let name;
   let model;
-  for (let tries = 0; tries < 100 && !sheet.objects[name]; tries++) {
+  for (let tries = 0; tries < 100 && !variant(name); tries++) {
     model = roll(models);
     name = `${model}-${roll(facings).toLowerCase()}-h${roll(heights)}-${roll(conditions)}`;
   }
-  const object = sheet.objects[name];
+  const object = variant(name);
   if (!object) throw new Error(`${sheetName}: no variant "${name}" (CONFIG.buildings.sheets)`);
 
   const { tileWidth: tw, tileHeight: th } = sheet;
   const { x: w, y: h } = object.size;
+  if (typeof at === 'function' && !(at = at(w, h, object, name))) return undefined;
   const cells = Object.values(object.tiles).map((t) => ({
     cx: t.position.x / tw - object.position.x, cy: t.position.y / th - object.position.y, gid: t.gid,
   }));
@@ -635,8 +644,8 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
   const roadside = anchor === OPENING && !at && !near
     ? openingSpots(structureLayer, width, height, occupancy, interior, roads, w, h, spacing) : null;
   if (roadside?.length) spots = roadside;
-  const streetside = front && !anchor && !at && !near
-    ? streetSpots(structureLayer, width, height, occupancy, interior, front, w, h, foot, spacing,
+  const streetside = street?.front && !anchor && !at && !near
+    ? streetSpots(structureLayer, width, height, occupancy, interior, street.cells, w, h, foot, spacing,
       object.door && object.entry !== 'facade' ? object.door.cell[0] : null) : null;
   if (streetside?.length) spots = streetside;
 
@@ -652,7 +661,7 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
     for (let x = bx - spacing; x < bx + w + spacing && fits; x++) {
       for (let y = by - spacing; y < by + h + spacing && fits; y++) {
         const i = idx(x, y, width);
-        if (structureLayer[i] !== 0 || occupancy[i]) fits = false;
+        if (structureLayer[i] !== 0 || occupancy[i] || (!at && street?.cells.has(i))) fits = false;
       }
     }
     if (!fits && !spots) continue;
@@ -673,7 +682,7 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
     for (const [companion, chance] of Object.entries(companions ?? {})) {
       if (rng() >= chance) continue;
       const placed = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, companion, placedRects,
-        sheets, { x: bx, y: by, w, h }, null, null, doors);
+        sheets, { x: bx, y: by, w, h }, null, null, doors, null, street && { cells: street.cells, front: false });
       if (placed !== undefined) sheets.add(companion);
       if (placed) doors?.push(placed);
     }
@@ -690,6 +699,7 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
         CONFIG.structureGround.apron, () => false, null);
     }
 
+    if (!sheet.objects[name]) sheets.add(layers);   // the map loads the overflow sheet's tileset too
     placedRects.push({ x: bx + foot.x0, y: by + foot.y0, side: foot.x1 - foot.x0, depth: foot.y1 - foot.y0, sheet: sheetName, ...(streetside?.length ? { street: true } : {}) });
     if (!doorAt) return null;
     const { closed, open, highlight } = object.door.frames;
@@ -1202,7 +1212,8 @@ export function pairCompoundWalls(compounds, buildings, width, override = null) 
     const yard = new Set(compound.yard);
     const building = buildings.find((b) => b.sheet && (override ?? CONFIG.buildings.yardWalls[b.sheet])
       && yard.has(idx(b.x + Math.floor(b.side / 2), b.y + Math.floor(b.depth / 2), width)));
-    if (!building) continue;
+    // A district's compound keeps the wall it names (`CONFIG.districts[*].walls`).
+    if (!building || compound.walls) continue;
     compound.walls = override ?? CONFIG.buildings.yardWalls[building.sheet];
     paired++;
   }

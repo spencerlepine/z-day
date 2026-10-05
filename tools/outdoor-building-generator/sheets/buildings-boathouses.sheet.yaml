@@ -20,3 +20,7 @@ entries:
   - {model: ../models/boathouses/boathouse-tin.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/boathouses/boathouse-shake.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/boathouses/boathouse-leanto.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
+  # cross-cutting layer variants (opt-in conditions, README "Conditions" / "Layers")
+  - {model: ../models/boathouses/boathouse-tin.building.yaml, conditions: [mossy-1, mossy-2], facings: [S]}
+  - {model: ../models/boathouses/boathouse-shake.building.yaml, conditions: [mossy-1, mossy-2], facings: [S]}
+  - {model: ../models/boathouses/boathouse-leanto.building.yaml, conditions: [mossy-1, mossy-2], facings: [S]}

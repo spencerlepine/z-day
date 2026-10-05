@@ -35,6 +35,7 @@ import { ActorKind } from '../../entities/actors/ActorCollision';
 import { randomInRange } from '../../entities/actors/AiConfig';
 import { Enemy, EnemyState } from '../../entities/actors/Enemy';
 import { PathStatus } from '../../entities/Entity';
+import { Direction } from '../../entities/Direction';
 import {
   AbilityKind,
   AbilityReposition,
@@ -189,8 +190,8 @@ const ENEMY_ANIMATIONS = ['idle', 'run', 'attack', 'spawn'] as const;
 
 /**
  * The set every movement — wander, chase, flee, shuffle — is drawn with, at a cadence scaled to
- * the actual speed (`EnemyTypeDef.run`). No enemy folder ships a `walk` set; a type that gets one
- * would pick it here for its wander.
+ * the actual speed (`EnemyTypeDef.run`). Some folders ship a `walk` sheet, but nothing loads it
+ * yet; a type that wants it would pick it here for its wander.
  */
 const ENEMY_MOVE_ANIMATION = 'run';
 const ENEMY_IDLE_ANIMATION = 'idle';
@@ -285,6 +286,8 @@ export class EnemySystem {
    * rather than a fresh object allocated per enemy per frame.
    */
   private stepOpts: StepOptions;
+  /** Sprite folders whose every set ships diagonal rows, so their types face eight ways (`init`). */
+  private eightWayFolders = new Set<string>();
   /**
    * Seconds of enemy updates so far — the clock `Enemy.throwClearance.checkedAt` is stamped
    * from. Only ever compared against itself, so it needn't be wall time or persist.
@@ -410,6 +413,17 @@ export class EnemySystem {
       }
     }
     await Promise.all(loads);
+    // A folder is eight-way only if every set it loads has the diagonal rows: a type that faced
+    // `down_right` with a four-way idle would freeze on its last frame. Everything else stays
+    // four-way, which is every sheet drawn before the generator could render diagonals.
+    for (const folder of enemySpriteFolders()) {
+      const prefix = enemyAnimPrefix(folder);
+      const eightWay = animationsForFolder(folder).every((anim) => {
+        const counts = this.animationSystem.getSet(`${prefix}${anim}`)?.frameCounts;
+        return !!counts?.[`${anim}_${Direction.DOWN_RIGHT}`] && !!counts[`${anim}_${Direction.UP_RIGHT}`];
+      });
+      if (eightWay) this.eightWayFolders.add(folder);
+    }
     this.assetsLoaded = true;
   }
 
@@ -1820,6 +1834,7 @@ export class EnemySystem {
     opts.bodies = this.bodiesFor(enemy);
     opts.setPrefix = enemyAnimPrefix(enemy.typeDef.sprite);
     opts.gait = enemy.typeDef.run;
+    opts.eightWay = this.eightWayFolders.has(enemy.typeDef.sprite);
     opts.walkSound = enemy.typeDef.sounds.walkSound;
     return stepAgent(enemy, nx, ny, speedPx, dt, opts);
   }

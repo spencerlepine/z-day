@@ -24,3 +24,11 @@ entries:
   - {model: ../models/sheds/urban-cinder.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/sheds/urban-metal.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/sheds/abandoned-rust.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
+  # cross-cutting layer variants (opt-in conditions, README "Conditions" / "Layers")
+  - {model: ../models/sheds/wood-plank.building.yaml, conditions: [mossy-1, mossy-2]}
+  - {model: ../models/sheds/wood-cream.building.yaml, conditions: [mossy-1, mossy-2]}
+  - {model: ../models/sheds/wood-grey.building.yaml, conditions: [mossy-1, mossy-2]}
+  - {model: ../models/sheds/wood-green.building.yaml, conditions: [mossy-1, mossy-2]}
+  - {model: ../models/sheds/urban-cinder.building.yaml, conditions: [mossy-1, mossy-2]}
+  - {model: ../models/sheds/urban-metal.building.yaml, conditions: [mossy-1, mossy-2]}
+  - {model: ../models/sheds/abandoned-rust.building.yaml, conditions: [mossy-1, mossy-2]}

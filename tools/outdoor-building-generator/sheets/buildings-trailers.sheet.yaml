@@ -22,3 +22,7 @@ entries:
   - {model: ../models/trailers/trailer-white.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/trailers/trailer-rusted.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/trailers/trailer-tipped.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
+  # cross-cutting layer variants (opt-in conditions, README "Conditions" / "Layers")
+  - {model: ../models/trailers/trailer-cream.building.yaml, conditions: [fortified-1, fortified-2]}
+  - {model: ../models/trailers/trailer-white.building.yaml, conditions: [fortified-1, fortified-2]}
+  - {model: ../models/trailers/trailer-rusted.building.yaml, conditions: [fortified-1, fortified-2]}

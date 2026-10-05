@@ -34,6 +34,7 @@ import { finishHoleFloors, placePlateaus, skinPlateaus } from './plateaus.mjs';
 import { placeSunkenWater } from './sunken-water.mjs';
 import { dressPathSheets, roadHeading } from './path-dressing.mjs';
 import { planRail } from './rail.mjs';
+import { districtsFor, placeDistricts, remainingArt } from './districts.mjs';
 
 /** `plan.forestFloor`'s value inside the ring, per `InteriorFloor` (see `createGroundPlan`). */
 const FOREST_FLOOR_RULE = { [InteriorFloor.BIOME]: 0, [InteriorFloor.GRASS]: -1, [InteriorFloor.FOREST_FLOOR]: 1 };
@@ -48,18 +49,19 @@ const FOREST_FLOOR_RULE = { [InteriorFloor.BIOME]: 0, [InteriorFloor.GRASS]: -1,
  * shared `rng()` stream and the interior budget; then for real from the same start, after which both are put
  * back where the plain chunk left them. So opting a chunk in re-rolls that chunk alone, never the ones after it
  * (its interiors may then run the world's `interiors.maxTotal` over by the few more doors it opened). Should the
- * street-lot pass throw, the plain chunk is kept.
+ * street-lot pass throw, the plain chunk is kept. A district chunk (`CONFIG.districts`) is generated the same way,
+ * its plain run without its districts.
  */
 export function generateRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome) {
   const lots = roomConfig.lots ?? areaProfile(roomConfig).structures.lots ?? null;
-  if (!lots) return buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome, null);
+  if (!lots && !districtsFor(roomConfig).length) return buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome, null);
   const start = rng.state();
   const plainBudget = { ...interiorBudget };
   const { log, warn } = console;
   console.log = console.warn = () => {};
   let plain;
   try {
-    plain = buildRoom(roomConfig, allRooms, roomIdx, connections, plainBudget, biome, null);
+    plain = buildRoom(roomConfig, allRooms, roomIdx, connections, plainBudget, biome, null, false);
   } finally {
     console.log = log;
     console.warn = warn;
@@ -70,7 +72,7 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   try {
     map = buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome, lots);
   } catch (error) {
-    console.warn(`  ${plain.id}: WARNING street lots failed (${error.message}) — kept the chunk without them`);
+    console.warn(`  ${plain.id}: WARNING street lots / districts failed (${error.message}) — kept the chunk without them`);
     map = plain;
   }
   Object.assign(interiorBudget, plainBudget);
@@ -78,8 +80,8 @@ export function generateRoom(roomConfig, allRooms, roomIdx, connections, interio
   return map;
 }
 
-/** `generateRoom`'s chunk, its street lots (`lots`, null for none) on. */
-function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome, lots) {
+/** `generateRoom`'s chunk, its street lots (`lots`, null for none) on, and its districts unless `withDistricts` is false. */
+function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, biome, lots, withDistricts = true) {
   const { width, height, difficulty, name, globalX, globalY } = roomConfig;
   const mapId = overworldMapId(roomIdx);
 
@@ -256,7 +258,13 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     console.log(`  ${mapId}: ${placedDoors.length}/${myConnections.length} connection doors on a ${doorArc.length}-cell north arc`);
   }
 
-  // 4b. Plateaus and holes (`CONFIG.plateaus`, `lib/plateaus.mjs`): raised ground with ledges and
+  // 4b. Districts (`CONFIG.districts`, lib/districts.mjs): a planned block — its wall, lanes and buildings —
+  // ahead of the plateaus and the chunk's own structures, which fill in round it; merged into their records below. Null, and no
+  // draw, for a room with none.
+  const districts = withDistricts ? placeDistricts({ mapId, room: roomConfig, width, height, interior, occupancy, plan,
+    structureLayer, objectLayer, interactables, idCounter, openings, placedDoors }) : null;
+
+  // 4c. Plateaus and holes (`CONFIG.plateaus`, `lib/plateaus.mjs`): raised ground with ledges and
   // stairs. Before the other structures — a plateau three levels high needs the most open ground of
   // anything placed, and finds none once the compounds and buildings are down — which then keep off
   // its ledges and stairs (occupied); its top and a hole's floor stay free. Before Layer 2, which the
@@ -267,7 +275,7 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // 5. Walled compounds. First of the structural passes, since they are the largest thing
   // placed and the least able to find a gap once the room is busy — a compound is several
   // times a building's footprint, so going second left most rooms with one or none.
-  const compoundRects = [];
+  const compoundRects = [...(districts?.compounds ?? [])];
   const compoundCount = placeWallCompounds(structureLayer, width, height, occupancy, interior, plan, profile.structures.compounds, compoundRects);
   console.log(`  ${mapId}: ${compoundCount} wall compounds`);
 
@@ -295,9 +303,15 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
     street = { cells, sheets: lots === 'street' ? null : new Set(lots) };
   }
   const buildingDoorCells = placeBuildings(structureLayer, width, height, occupancy, interior, plan,
-    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: roomConfig.art ?? profile.structures.art, lots: trail?.lot ? [trail.lot] : [], landmarks: roomConfig.landmarks ?? [], roads, street,
+    { perRoom: roomConfig.buildings ?? profile.structures.buildings, storeys: profile.structures.storeys, art: remainingArt(districts, roomConfig.art ?? profile.structures.art), lots: trail?.lot ? [trail.lot] : [], landmarks: roomConfig.landmarks ?? [], roads, street,
       // A water-edge sheet's shore (`anchor` in `CONFIG.buildings.sheets`): the planned water and the margin reserved round it.
       shore: { wet: plannedWaterMask(width, height, interior, biomeGround, plan), reserve: waterReserve } }, buildingRects, buildingSheets);
+  // The districts' buildings after the chunk's own, so a landmark keeps first call on the interiors.
+  if (districts) {
+    buildingDoorCells.push(...districts.doors);
+    buildingRects.push(...districts.buildings);
+    for (const sheet of districts.sheets) buildingSheets.add(sheet);
+  }
   // `rooms[].interiorKinds` (sheet -> house kind): this chunk's doors of that sheet lead into that kind
   // (Southern Fields' homes are farmhouses).
   for (const cell of buildingDoorCells) {
@@ -310,7 +324,7 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // reachability sweep read the final structure layer.
   const interiorSpecs = attachBuildingInteriors(interactables, structureLayer, width, height, plan,
     buildingDoorCells, mapId, roomIdx, difficulty, name, idCounter, interiorBudget,
-    roomConfig.interiorWalls ?? CONFIG.interiorMaterials.byRegion[roomConfig.region], roomConfig.interiorLore, roomConfig.maxInteriors);
+    roomConfig.interiorWalls ?? CONFIG.interiorMaterials.byRegion[roomConfig.region], roomConfig.interiorLore, districts?.maxInteriors ?? roomConfig.maxInteriors);
   console.log(`  ${mapId}: ${buildingDoorCells.length} building doors — ${interiorSpecs.length} lead to interiors, `
     + `${buildingDoorCells.length - interiorSpecs.length} sealed`);
   if (street) console.log(`  ${mapId}: ${buildingRects.filter((b) => b.street).length} of ${buildingRects.length} buildings on street lots`);
@@ -319,7 +333,7 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
   // plan — a pen is the only one small enough to pitch inside a compound's courtyard AND outside
   // every wall, so it is also the one most likely to want to adopt a surface rather than lay one.
   const fenceCount = randInt(profile.structures.pens.min, profile.structures.pens.max);
-  const pens = [];
+  const pens = [...(districts?.pens ?? [])];
   for (let f = 0; f < fenceCount; f++) {
     const pen = placeFenceEnclosure(interactables, width, height, occupancy, structureLayer, mapId, idCounter, interior, plan);
     if (pen) pens.push(pen);

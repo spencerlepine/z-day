@@ -21,7 +21,7 @@ import {
 // Both moved to leaf modules of their own — an item rarity tier and a player-and-enemy sound
 // set had no business being declared in the enemy roster. Re-exported below so every existing
 // `from './EnemyTypes'` import keeps working.
-import type { DeathAnimationSet } from '../DeathAnimation';
+import { DeathAnimationKind, type DeathAnimationSet } from '../DeathAnimation';
 import type { EntitySounds } from '../EntitySounds';
 import { ItemId } from '../items/ItemId';
 import { Rarity, type LootTableEntry } from '../items/Rarity';
@@ -112,6 +112,10 @@ export enum EnemyType {
   SPRINTER = 'sprinter',
   /** The boss. Authored onto a map by id, never rolled from SPAWN_WEIGHTS — see BossDef. */
   BRUTE = 'brute',
+  SCIENTIST_ZOMBIE = 'scientist-zombie',
+  NAKED_ZOMBIE = 'naked-zombie',
+  HUNCHBACK_ZOMBIE = 'hunchback-zombie',
+  LURCHER_ZOMBIE = 'lurcher-zombie',
 }
 
 /**
@@ -336,6 +340,68 @@ export function enemySpriteFolders(): string[] {
  * built at. One constant rather than five literals, since all five sheets share the cadence.
  */
 const ENEMY_RUN_FRAME_DURATION = 0.1;
+
+/**
+ * The basic zombies built by `tools/character-sprite-generator` (`models/<folder>.model`): eight
+ * directions, 12 fps run sheets, and their own death sheet in the folder. Feet sit on row 18 of
+ * the 24×24 cell (`camera.anchor: auto`), so the hitbox and the corpse register there, not on the
+ * bottom row the hand-drawn sheets use.
+ */
+const GENERATED_ZOMBIE_RUN_FRAME_DURATION = 1 / 12;
+const GENERATED_ZOMBIE_GROUND_ROW_PX = 18;
+
+const GENERATED_ZOMBIE_SOUNDS: EntitySounds = {
+  attackSound: '/sfx/voice/zombie/attack.ogg',
+  hurtSound: '/sfx/voice/zombie/hurt.ogg',
+  deathSound: '/sfx/voice/zombie/death.ogg',
+  spawnSound: '/sfx/voice/zombie/idle.ogg',
+  walkSound: '/sfx/footsteps/shuffle.ogg',
+  idleSound: '/sfx/voice/zombie/idle.ogg',
+  idleSoundInterval: [4, 8],
+};
+
+/** A basic walk-up-and-bite zombie from the generator: no abilities, so its melee is `stats`. */
+function generatedZombie(
+  folder: string,
+  name: string,
+  description: string,
+  tuning: { health: number; attack: number; speed: number; awarenessRadius: number; biteCausesBleed: number },
+): EnemyTypeDef {
+  const sprite = `/sprites/characters/enemy/${folder}/`;
+  return {
+    name,
+    // TODO-HUMAN: placeholder flavour copy.
+    description,
+    sprite,
+    attackSprite: `${sprite}16x16-attack-sheet.png`,
+    sounds: GENERATED_ZOMBIE_SOUNDS,
+    stats: {
+      health: tuning.health,
+      attack: tuning.attack,
+      speed: tuning.speed,
+      // Same corner-contact reasoning as the shambler's — see `contactGapPx`.
+      attackRadius: 1.25,
+      attackCooldown: 1.0,
+      awarenessRadius: tuning.awarenessRadius,
+      hitboxW: 12,
+      hitboxH: 14,
+      hitboxOffsetX: 6,
+      hitboxOffsetY: GENERATED_ZOMBIE_GROUND_ROW_PX - 14,
+    },
+    run: { speed: tuning.speed, frameDuration: GENERATED_ZOMBIE_RUN_FRAME_DURATION },
+    lootTable: [Rarity.COMMON],
+    maxDrops: 2,
+    biteCausesBleed: tuning.biteCausesBleed,
+    deathAnimations: {
+      [DeathAnimationKind.DEFAULT]: {
+        atlas: `${sprite}death.json`,
+        animation: 'death',
+        frameDuration: 0.1,
+        groundRowPx: GENERATED_ZOMBIE_GROUND_ROW_PX,
+      },
+    },
+  };
+}
 
 export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
   [EnemyType.SHAMBLER]: {
@@ -707,6 +773,30 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
       },
     ],
   },
+  [EnemyType.SCIENTIST_ZOMBIE]: generatedZombie(
+    'scientist-zombie',
+    'Scientist',
+    'A lab worker still in a bloodied coat, shuffling through the halls it once ran.',
+    { health: 50, attack: 5, speed: 0.8, awarenessRadius: 4, biteCausesBleed: 0.15 },
+  ),
+  [EnemyType.NAKED_ZOMBIE]: generatedZombie(
+    'naked-zombie',
+    'Rotter',
+    'Stripped to its rags and torn open, it lurches after anything warm.',
+    { health: 40, attack: 6, speed: 0.9, awarenessRadius: 4, biteCausesBleed: 0.2 },
+  ),
+  [EnemyType.HUNCHBACK_ZOMBIE]: generatedZombie(
+    'hunchback-zombie',
+    'Hunchback',
+    'Bent double, long arms dragging — slow, but it takes a beating.',
+    { health: 80, attack: 7, speed: 0.6, awarenessRadius: 3.5, biteCausesBleed: 0.15 },
+  ),
+  [EnemyType.LURCHER_ZOMBIE]: generatedZombie(
+    'lurcher-zombie',
+    'Lurcher',
+    'A dead soldier listing to one side, head cocked, still walking a patrol.',
+    { health: 60, attack: 6, speed: 0.75, awarenessRadius: 5, biteCausesBleed: 0.15 },
+  ),
 };
 
 /**
@@ -716,11 +806,16 @@ export const ENEMY_TYPES: Record<EnemyType, EnemyTypeDef> = {
 // Boss types are deliberately absent: a boss is placed on a specific tile of a specific map
 // (see MapBoss in MapSystem.ts) and must never turn up in a random wave.
 export const SPAWN_WEIGHTS: { type: EnemyType; weight: number }[] = [
-  // TODO-DEV-TESTING: bloater-heavy weights while play-testing.
-  { type: EnemyType.SPRINTER, weight: 0.16 },
-  { type: EnemyType.SHAMBLER, weight: 0.16 },
-  { type: EnemyType.BLOATER, weight: 0.5 },
-  { type: EnemyType.REVENANT, weight: 0.16 },
+  // TODO-DEV-TESTING: bloater-heavy weights while play-testing. `rollWeighted` doesn't normalise,
+  // so these must sum to 1 or the last entries never spawn.
+  { type: EnemyType.SPRINTER, weight: 0.1 },
+  { type: EnemyType.SHAMBLER, weight: 0.1 },
+  { type: EnemyType.BLOATER, weight: 0.3 },
+  { type: EnemyType.REVENANT, weight: 0.1 },
+  { type: EnemyType.SCIENTIST_ZOMBIE, weight: 0.1 },
+  { type: EnemyType.NAKED_ZOMBIE, weight: 0.1 },
+  { type: EnemyType.HUNCHBACK_ZOMBIE, weight: 0.1 },
+  { type: EnemyType.LURCHER_ZOMBIE, weight: 0.1 },
 ];
 
 /**

@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 48,
-    "y": 27
+    "y": 30
   },
   "firstgid": 230001,
   "objects": {
@@ -19477,6 +19477,1734 @@
           "position": {
             "x": 656,
             "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "ranger-station-s-h2-mossy-1": {
+      "description": "Ranger station, 4x3, tan board siding, brown trim, galvanized tin gable, block chimney, antenna, 2 solar panels, sign over the door.",
+      "position": {
+        "x": 7,
+        "y": 22
+      },
+      "size": {
+        "x": 4,
+        "y": 6
+      },
+      "facing": "S",
+      "height": 2,
+      "condition": "mossy-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          5
+        ],
+        "frames": {
+          "closed": "ranger-station-s-h2-mossy-1-door-closed",
+          "open": "ranger-station-s-h2-mossy-1-door-open",
+          "highlight": "ranger-station-s-h2-mossy-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-ranger-7-22": {
+          "name": "ranger-station-s-h2-mossy-1-0-0",
+          "gid": 231064,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 112,
+            "y": 352
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-8-22": {
+          "name": "ranger-station-s-h2-mossy-1-1-0",
+          "gid": 231065,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 128,
+            "y": 352
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-9-22": {
+          "name": "ranger-station-s-h2-mossy-1-2-0",
+          "gid": 231066,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 144,
+            "y": 352
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-10-22": {
+          "name": "ranger-station-s-h2-mossy-1-3-0",
+          "gid": 231067,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 160,
+            "y": 352
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-7-23": {
+          "name": "ranger-station-s-h2-mossy-1-0-1",
+          "gid": 231112,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 112,
+            "y": 368
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-8-23": {
+          "name": "ranger-station-s-h2-mossy-1-1-1",
+          "gid": 231113,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 128,
+            "y": 368
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-9-23": {
+          "name": "ranger-station-s-h2-mossy-1-2-1",
+          "gid": 231114,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 144,
+            "y": 368
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-10-23": {
+          "name": "ranger-station-s-h2-mossy-1-3-1",
+          "gid": 231115,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 160,
+            "y": 368
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-7-24": {
+          "name": "ranger-station-s-h2-mossy-1-0-2",
+          "gid": 231160,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 112,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-8-24": {
+          "name": "ranger-station-s-h2-mossy-1-1-2",
+          "gid": 231161,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 128,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-9-24": {
+          "name": "ranger-station-s-h2-mossy-1-2-2",
+          "gid": 231162,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 144,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-10-24": {
+          "name": "ranger-station-s-h2-mossy-1-3-2",
+          "gid": 231163,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 160,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-7-25": {
+          "name": "ranger-station-s-h2-mossy-1-0-3",
+          "gid": 231208,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 112,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-8-25": {
+          "name": "ranger-station-s-h2-mossy-1-1-3",
+          "gid": 231209,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 128,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-9-25": {
+          "name": "ranger-station-s-h2-mossy-1-2-3",
+          "gid": 231210,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 144,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-10-25": {
+          "name": "ranger-station-s-h2-mossy-1-3-3",
+          "gid": 231211,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 160,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-7-26": {
+          "name": "ranger-station-s-h2-mossy-1-0-4",
+          "gid": 231256,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 112,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-8-26": {
+          "name": "ranger-station-s-h2-mossy-1-1-4",
+          "gid": 231257,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 128,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-9-26": {
+          "name": "ranger-station-s-h2-mossy-1-2-4",
+          "gid": 231258,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 144,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-10-26": {
+          "name": "ranger-station-s-h2-mossy-1-3-4",
+          "gid": 231259,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 160,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-7-27": {
+          "name": "ranger-station-s-h2-mossy-1-0-5",
+          "gid": 231304,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 112,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-8-27": {
+          "name": "ranger-station-s-h2-mossy-1-1-5",
+          "gid": 231305,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 128,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-9-27": {
+          "name": "ranger-station-s-h2-mossy-1-2-5",
+          "gid": 231306,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 144,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-10-27": {
+          "name": "ranger-station-s-h2-mossy-1-3-5",
+          "gid": 231307,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 160,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "ranger-station-s-h2-mossy-2": {
+      "description": "Ranger station, 4x3, tan board siding, brown trim, galvanized tin gable, block chimney, antenna, 2 solar panels, sign over the door.",
+      "position": {
+        "x": 34,
+        "y": 23
+      },
+      "size": {
+        "x": 4,
+        "y": 6
+      },
+      "facing": "S",
+      "height": 2,
+      "condition": "mossy-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          5
+        ],
+        "frames": {
+          "closed": "ranger-station-s-h2-mossy-2-door-closed",
+          "open": "ranger-station-s-h2-mossy-2-door-open",
+          "highlight": "ranger-station-s-h2-mossy-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-ranger-34-23": {
+          "name": "ranger-station-s-h2-mossy-2-0-0",
+          "gid": 231139,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 544,
+            "y": 368
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-35-23": {
+          "name": "ranger-station-s-h2-mossy-2-1-0",
+          "gid": 231140,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 560,
+            "y": 368
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-36-23": {
+          "name": "ranger-station-s-h2-mossy-2-2-0",
+          "gid": 231141,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 576,
+            "y": 368
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-37-23": {
+          "name": "ranger-station-s-h2-mossy-2-3-0",
+          "gid": 231142,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 592,
+            "y": 368
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-34-24": {
+          "name": "ranger-station-s-h2-mossy-2-0-1",
+          "gid": 231187,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 544,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-35-24": {
+          "name": "ranger-station-s-h2-mossy-2-1-1",
+          "gid": 231188,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 560,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-36-24": {
+          "name": "ranger-station-s-h2-mossy-2-2-1",
+          "gid": 231189,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 576,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-37-24": {
+          "name": "ranger-station-s-h2-mossy-2-3-1",
+          "gid": 231190,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 592,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-34-25": {
+          "name": "ranger-station-s-h2-mossy-2-0-2",
+          "gid": 231235,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 544,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-35-25": {
+          "name": "ranger-station-s-h2-mossy-2-1-2",
+          "gid": 231236,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 560,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-36-25": {
+          "name": "ranger-station-s-h2-mossy-2-2-2",
+          "gid": 231237,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 576,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-37-25": {
+          "name": "ranger-station-s-h2-mossy-2-3-2",
+          "gid": 231238,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 592,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-34-26": {
+          "name": "ranger-station-s-h2-mossy-2-0-3",
+          "gid": 231283,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 544,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-35-26": {
+          "name": "ranger-station-s-h2-mossy-2-1-3",
+          "gid": 231284,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 560,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-36-26": {
+          "name": "ranger-station-s-h2-mossy-2-2-3",
+          "gid": 231285,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 576,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-37-26": {
+          "name": "ranger-station-s-h2-mossy-2-3-3",
+          "gid": 231286,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 592,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-34-27": {
+          "name": "ranger-station-s-h2-mossy-2-0-4",
+          "gid": 231331,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 544,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-35-27": {
+          "name": "ranger-station-s-h2-mossy-2-1-4",
+          "gid": 231332,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 560,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-36-27": {
+          "name": "ranger-station-s-h2-mossy-2-2-4",
+          "gid": 231333,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 576,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-37-27": {
+          "name": "ranger-station-s-h2-mossy-2-3-4",
+          "gid": 231334,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 592,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-34-28": {
+          "name": "ranger-station-s-h2-mossy-2-0-5",
+          "gid": 231379,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 544,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-35-28": {
+          "name": "ranger-station-s-h2-mossy-2-1-5",
+          "gid": 231380,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 560,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-36-28": {
+          "name": "ranger-station-s-h2-mossy-2-2-5",
+          "gid": 231381,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 576,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-37-28": {
+          "name": "ranger-station-s-h2-mossy-2-3-5",
+          "gid": 231382,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 592,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "ranger-hunting-cabin-s-h2-mossy-1": {
+      "description": "Hunting cabin, 4x3, brown board siding, white trim, shake gable, brick chimney, antenna, solar panel, vent pipe.",
+      "position": {
+        "x": 11,
+        "y": 24
+      },
+      "size": {
+        "x": 4,
+        "y": 6
+      },
+      "facing": "S",
+      "height": 2,
+      "condition": "mossy-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          2,
+          5
+        ],
+        "frames": {
+          "closed": "ranger-hunting-cabin-s-h2-mossy-1-door-closed",
+          "open": "ranger-hunting-cabin-s-h2-mossy-1-door-open",
+          "highlight": "ranger-hunting-cabin-s-h2-mossy-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-ranger-11-24": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-0-0",
+          "gid": 231164,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 176,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-12-24": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-1-0",
+          "gid": 231165,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 192,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-13-24": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-2-0",
+          "gid": 231166,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 208,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-14-24": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-3-0",
+          "gid": 231167,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 224,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-11-25": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-0-1",
+          "gid": 231212,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 176,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-12-25": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-1-1",
+          "gid": 231213,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 192,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-13-25": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-2-1",
+          "gid": 231214,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 208,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-14-25": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-3-1",
+          "gid": 231215,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 224,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-11-26": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-0-2",
+          "gid": 231260,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 176,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-12-26": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-1-2",
+          "gid": 231261,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 192,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-13-26": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-2-2",
+          "gid": 231262,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 208,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-14-26": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-3-2",
+          "gid": 231263,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 224,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-11-27": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-0-3",
+          "gid": 231308,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 176,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-12-27": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-1-3",
+          "gid": 231309,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 192,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-13-27": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-2-3",
+          "gid": 231310,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 208,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-14-27": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-3-3",
+          "gid": 231311,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 224,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-11-28": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-0-4",
+          "gid": 231356,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 176,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-12-28": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-1-4",
+          "gid": 231357,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 192,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-13-28": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-2-4",
+          "gid": 231358,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 208,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-14-28": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-3-4",
+          "gid": 231359,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 224,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-11-29": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-0-5",
+          "gid": 231404,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 176,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-12-29": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-1-5",
+          "gid": 231405,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 192,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-13-29": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-2-5",
+          "gid": 231406,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 208,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-14-29": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-1-3-5",
+          "gid": 231407,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 224,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "ranger-hunting-cabin-s-h2-mossy-2": {
+      "description": "Hunting cabin, 4x3, brown board siding, white trim, shake gable, brick chimney, antenna, solar panel, vent pipe.",
+      "position": {
+        "x": 21,
+        "y": 24
+      },
+      "size": {
+        "x": 4,
+        "y": 6
+      },
+      "facing": "S",
+      "height": 2,
+      "condition": "mossy-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          2,
+          5
+        ],
+        "frames": {
+          "closed": "ranger-hunting-cabin-s-h2-mossy-2-door-closed",
+          "open": "ranger-hunting-cabin-s-h2-mossy-2-door-open",
+          "highlight": "ranger-hunting-cabin-s-h2-mossy-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-ranger-21-24": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-0-0",
+          "gid": 231174,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 336,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-22-24": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-1-0",
+          "gid": 231175,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 352,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-23-24": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-2-0",
+          "gid": 231176,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 368,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-24-24": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-3-0",
+          "gid": 231177,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 384,
+            "y": 384
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-21-25": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-0-1",
+          "gid": 231222,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 336,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-22-25": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-1-1",
+          "gid": 231223,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 352,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-23-25": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-2-1",
+          "gid": 231224,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 368,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-24-25": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-3-1",
+          "gid": 231225,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 384,
+            "y": 400
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-21-26": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-0-2",
+          "gid": 231270,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 336,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-22-26": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-1-2",
+          "gid": 231271,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 352,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-23-26": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-2-2",
+          "gid": 231272,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 368,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-24-26": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-3-2",
+          "gid": 231273,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 384,
+            "y": 416
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-ranger-21-27": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-0-3",
+          "gid": 231318,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 336,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-22-27": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-1-3",
+          "gid": 231319,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 352,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-23-27": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-2-3",
+          "gid": 231320,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 368,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-24-27": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-3-3",
+          "gid": 231321,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 384,
+            "y": 432
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-21-28": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-0-4",
+          "gid": 231366,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 336,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-22-28": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-1-4",
+          "gid": 231367,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 352,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-23-28": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-2-4",
+          "gid": 231368,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 368,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-24-28": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-3-4",
+          "gid": 231369,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 384,
+            "y": 448
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-21-29": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-0-5",
+          "gid": 231414,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 336,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-22-29": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-1-5",
+          "gid": 231415,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 352,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-23-29": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-2-5",
+          "gid": 231416,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 368,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-ranger-24-29": {
+          "name": "ranger-hunting-cabin-s-h2-mossy-2-3-5",
+          "gid": 231417,
+          "minimapColor": "#6a5c44",
+          "position": {
+            "x": 384,
+            "y": 464
           },
           "size": {
             "x": 16,

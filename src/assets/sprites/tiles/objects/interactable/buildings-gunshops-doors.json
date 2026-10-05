@@ -330,6 +330,186 @@
       "y": 16,
       "w": 16,
       "h": 16
+    },
+    "gunshops-brick-s-h1-fortified-1-door-closed": {
+      "x": 352,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-fortified-1-door-open": {
+      "x": 368,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-fortified-1-door-highlight": {
+      "x": 384,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-fortified-2-door-closed": {
+      "x": 400,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-fortified-2-door-open": {
+      "x": 416,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-fortified-2-door-highlight": {
+      "x": 432,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-fortified-1-door-closed": {
+      "x": 448,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-fortified-1-door-open": {
+      "x": 464,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-fortified-1-door-highlight": {
+      "x": 480,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-fortified-2-door-closed": {
+      "x": 496,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-fortified-2-door-open": {
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-fortified-2-door-highlight": {
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-tagged-1-door-closed": {
+      "x": 32,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-tagged-1-door-open": {
+      "x": 48,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-tagged-1-door-highlight": {
+      "x": 64,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-tagged-2-door-closed": {
+      "x": 80,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-tagged-2-door-open": {
+      "x": 96,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-brick-s-h1-tagged-2-door-highlight": {
+      "x": 112,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-tagged-1-door-closed": {
+      "x": 128,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-tagged-1-door-open": {
+      "x": 144,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-tagged-1-door-highlight": {
+      "x": 160,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-tagged-2-door-closed": {
+      "x": 176,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-tagged-2-door-open": {
+      "x": 192,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-sporting-s-h1-tagged-2-door-highlight": {
+      "x": 208,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-fortified-s-h1-tagged-1-door-closed": {
+      "x": 224,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-fortified-s-h1-tagged-1-door-open": {
+      "x": 240,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-fortified-s-h1-tagged-1-door-highlight": {
+      "x": 256,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-fortified-s-h1-tagged-2-door-closed": {
+      "x": 272,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-fortified-s-h1-tagged-2-door-open": {
+      "x": 288,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "gunshops-fortified-s-h1-tagged-2-door-highlight": {
+      "x": 304,
+      "y": 32,
+      "w": 16,
+      "h": 16
     }
   }
 }

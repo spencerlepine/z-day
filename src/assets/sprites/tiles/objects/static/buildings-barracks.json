@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 48,
-    "y": 57
+    "y": 66
   },
   "firstgid": 370001,
   "objects": {
@@ -38785,6 +38785,6470 @@
           "position": {
             "x": 640,
             "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-white-s-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, white clapboard, olive trim, concrete footing + stoop, shallow tin gable, turbine vent row, vent pipes.",
+      "position": {
+        "x": 6,
+        "y": 51
+      },
+      "size": {
+        "x": 8,
+        "y": 5
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 128,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          3,
+          4
+        ],
+        "frames": {
+          "closed": "barracks-barracks-white-s-h1-fortified-2-door-closed",
+          "open": "barracks-barracks-white-s-h1-fortified-2-door-open",
+          "highlight": "barracks-barracks-white-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-barracks-6-51": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-0-0",
+          "gid": 372455,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-7-51": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-1-0",
+          "gid": 372456,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-8-51": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-2-0",
+          "gid": 372457,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-9-51": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-3-0",
+          "gid": 372458,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-10-51": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-4-0",
+          "gid": 372459,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-11-51": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-5-0",
+          "gid": 372460,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-12-51": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-6-0",
+          "gid": 372461,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-13-51": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-7-0",
+          "gid": 372462,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-6-52": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-0-1",
+          "gid": 372503,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-7-52": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-1-1",
+          "gid": 372504,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-8-52": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-2-1",
+          "gid": 372505,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-9-52": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-3-1",
+          "gid": 372506,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-10-52": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-4-1",
+          "gid": 372507,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-11-52": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-5-1",
+          "gid": 372508,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-12-52": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-6-1",
+          "gid": 372509,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-13-52": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-7-1",
+          "gid": 372510,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-6-53": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-0-2",
+          "gid": 372551,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-7-53": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-1-2",
+          "gid": 372552,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-8-53": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-2-2",
+          "gid": 372553,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-9-53": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-3-2",
+          "gid": 372554,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-10-53": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-4-2",
+          "gid": 372555,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-11-53": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-5-2",
+          "gid": 372556,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-12-53": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-6-2",
+          "gid": 372557,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-13-53": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-7-2",
+          "gid": 372558,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-6-54": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-0-3",
+          "gid": 372599,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-7-54": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-1-3",
+          "gid": 372600,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-8-54": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-2-3",
+          "gid": 372601,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-9-54": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-3-3",
+          "gid": 372602,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-10-54": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-4-3",
+          "gid": 372603,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-11-54": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-5-3",
+          "gid": 372604,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-12-54": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-6-3",
+          "gid": 372605,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-13-54": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-7-3",
+          "gid": 372606,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-6-55": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-0-4",
+          "gid": 372647,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-7-55": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-1-4",
+          "gid": 372648,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-8-55": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-2-4",
+          "gid": 372649,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-9-55": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-3-4",
+          "gid": 372650,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-10-55": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-4-4",
+          "gid": 372651,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-11-55": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-5-4",
+          "gid": 372652,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-12-55": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-6-4",
+          "gid": 372653,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-13-55": {
+          "name": "barracks-barracks-white-s-h1-fortified-2-7-4",
+          "gid": 372654,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-white-e-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, white clapboard, olive trim, concrete footing + stoop, shallow tin gable, turbine vent row, vent pipes.",
+      "position": {
+        "x": 45,
+        "y": 48
+      },
+      "size": {
+        "x": 3,
+        "y": 10
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 48,
+          "height": 128
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-barracks-45-48": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-0",
+          "gid": 372350,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 768
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-46-48": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-0",
+          "gid": 372351,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 768
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-47-48": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-0",
+          "gid": 372352,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 768
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-45-49": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-1",
+          "gid": 372398,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 784
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-46-49": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-1",
+          "gid": 372399,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 784
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-47-49": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-1",
+          "gid": 372400,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 784
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-45-50": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-2",
+          "gid": 372446,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 800
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-46-50": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-2",
+          "gid": 372447,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 800
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-47-50": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-2",
+          "gid": 372448,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 800
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-45-51": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-3",
+          "gid": 372494,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-46-51": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-3",
+          "gid": 372495,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-47-51": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-3",
+          "gid": 372496,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-45-52": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-4",
+          "gid": 372542,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-46-52": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-4",
+          "gid": 372543,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-47-52": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-4",
+          "gid": 372544,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-45-53": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-5",
+          "gid": 372590,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-46-53": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-5",
+          "gid": 372591,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-47-53": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-5",
+          "gid": 372592,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-45-54": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-6",
+          "gid": 372638,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-46-54": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-6",
+          "gid": 372639,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-47-54": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-6",
+          "gid": 372640,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-45-55": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-7",
+          "gid": 372686,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-46-55": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-7",
+          "gid": 372687,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-47-55": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-7",
+          "gid": 372688,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-45-56": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-8",
+          "gid": 372734,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-46-56": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-8",
+          "gid": 372735,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-47-56": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-8",
+          "gid": 372736,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-45-57": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-0-9",
+          "gid": 372782,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 720,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-46-57": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-1-9",
+          "gid": 372783,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 736,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-47-57": {
+          "name": "barracks-barracks-white-e-h1-fortified-2-2-9",
+          "gid": 372784,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 752,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-white-w-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, white clapboard, olive trim, concrete footing + stoop, shallow tin gable, turbine vent row, vent pipes.",
+      "position": {
+        "x": 41,
+        "y": 49
+      },
+      "size": {
+        "x": 3,
+        "y": 10
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 48,
+          "height": 128
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-barracks-41-49": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-0",
+          "gid": 372394,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 784
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-42-49": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-0",
+          "gid": 372395,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 784
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-43-49": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-0",
+          "gid": 372396,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 784
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-41-50": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-1",
+          "gid": 372442,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 800
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-42-50": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-1",
+          "gid": 372443,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 800
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-43-50": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-1",
+          "gid": 372444,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 800
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-41-51": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-2",
+          "gid": 372490,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-42-51": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-2",
+          "gid": 372491,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-43-51": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-2",
+          "gid": 372492,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-41-52": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-3",
+          "gid": 372538,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-42-52": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-3",
+          "gid": 372539,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-43-52": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-3",
+          "gid": 372540,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-41-53": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-4",
+          "gid": 372586,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-42-53": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-4",
+          "gid": 372587,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-43-53": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-4",
+          "gid": 372588,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-41-54": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-5",
+          "gid": 372634,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-42-54": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-5",
+          "gid": 372635,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-43-54": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-5",
+          "gid": 372636,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-41-55": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-6",
+          "gid": 372682,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-42-55": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-6",
+          "gid": 372683,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-43-55": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-6",
+          "gid": 372684,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-41-56": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-7",
+          "gid": 372730,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-42-56": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-7",
+          "gid": 372731,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-43-56": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-7",
+          "gid": 372732,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-41-57": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-8",
+          "gid": 372778,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-42-57": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-8",
+          "gid": 372779,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-43-57": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-8",
+          "gid": 372780,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-41-58": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-0-9",
+          "gid": 372826,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 656,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-42-58": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-1-9",
+          "gid": 372827,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 672,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-43-58": {
+          "name": "barracks-barracks-white-w-h1-fortified-2-2-9",
+          "gid": 372828,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 688,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-white-n-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, white clapboard, olive trim, concrete footing + stoop, shallow tin gable, turbine vent row, vent pipes.",
+      "position": {
+        "x": 25,
+        "y": 51
+      },
+      "size": {
+        "x": 8,
+        "y": 5
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 128,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-barracks-25-51": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-0-0",
+          "gid": 372474,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 400,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-26-51": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-1-0",
+          "gid": 372475,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 416,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-27-51": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-2-0",
+          "gid": 372476,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 432,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-28-51": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-3-0",
+          "gid": 372477,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-29-51": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-4-0",
+          "gid": 372478,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-30-51": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-5-0",
+          "gid": 372479,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-31-51": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-6-0",
+          "gid": 372480,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 496,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-32-51": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-7-0",
+          "gid": 372481,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 512,
+            "y": 816
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-25-52": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-0-1",
+          "gid": 372522,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 400,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-26-52": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-1-1",
+          "gid": 372523,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 416,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-27-52": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-2-1",
+          "gid": 372524,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 432,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-28-52": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-3-1",
+          "gid": 372525,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-29-52": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-4-1",
+          "gid": 372526,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-30-52": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-5-1",
+          "gid": 372527,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-31-52": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-6-1",
+          "gid": 372528,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 496,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-32-52": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-7-1",
+          "gid": 372529,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 512,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-25-53": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-0-2",
+          "gid": 372570,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 400,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-26-53": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-1-2",
+          "gid": 372571,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 416,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-27-53": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-2-2",
+          "gid": 372572,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 432,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-53": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-3-2",
+          "gid": 372573,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-53": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-4-2",
+          "gid": 372574,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-53": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-5-2",
+          "gid": 372575,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-31-53": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-6-2",
+          "gid": 372576,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 496,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-32-53": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-7-2",
+          "gid": 372577,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 512,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-25-54": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-0-3",
+          "gid": 372618,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 400,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-26-54": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-1-3",
+          "gid": 372619,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 416,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-27-54": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-2-3",
+          "gid": 372620,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 432,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-54": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-3-3",
+          "gid": 372621,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-54": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-4-3",
+          "gid": 372622,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-54": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-5-3",
+          "gid": 372623,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-31-54": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-6-3",
+          "gid": 372624,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 496,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-32-54": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-7-3",
+          "gid": 372625,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 512,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-25-55": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-0-4",
+          "gid": 372666,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 400,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-26-55": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-1-4",
+          "gid": 372667,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 416,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-27-55": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-2-4",
+          "gid": 372668,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 432,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-55": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-3-4",
+          "gid": 372669,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-55": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-4-4",
+          "gid": 372670,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-55": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-5-4",
+          "gid": 372671,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-31-55": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-6-4",
+          "gid": 372672,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 496,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-32-55": {
+          "name": "barracks-barracks-white-n-h1-fortified-2-7-4",
+          "gid": 372673,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 512,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-olive-s-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, olive-drab clapboard, white trim, concrete footing + stoop, dull tin gable, turbine vent row, block chimney, vent pipes.",
+      "position": {
+        "x": 33,
+        "y": 52
+      },
+      "size": {
+        "x": 8,
+        "y": 5
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 128,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          4,
+          4
+        ],
+        "frames": {
+          "closed": "barracks-barracks-olive-s-h1-fortified-2-door-closed",
+          "open": "barracks-barracks-olive-s-h1-fortified-2-door-open",
+          "highlight": "barracks-barracks-olive-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-barracks-33-52": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-0-0",
+          "gid": 372530,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 528,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-34-52": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-1-0",
+          "gid": 372531,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 544,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-35-52": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-2-0",
+          "gid": 372532,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 560,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-36-52": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-3-0",
+          "gid": 372533,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 576,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-37-52": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-4-0",
+          "gid": 372534,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 592,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-38-52": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-5-0",
+          "gid": 372535,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 608,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-39-52": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-6-0",
+          "gid": 372536,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 624,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-40-52": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-7-0",
+          "gid": 372537,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 640,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-33-53": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-0-1",
+          "gid": 372578,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 528,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-34-53": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-1-1",
+          "gid": 372579,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 544,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-35-53": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-2-1",
+          "gid": 372580,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 560,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-36-53": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-3-1",
+          "gid": 372581,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 576,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-37-53": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-4-1",
+          "gid": 372582,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 592,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-38-53": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-5-1",
+          "gid": 372583,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 608,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-39-53": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-6-1",
+          "gid": 372584,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 624,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-40-53": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-7-1",
+          "gid": 372585,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 640,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-33-54": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-0-2",
+          "gid": 372626,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 528,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-34-54": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-1-2",
+          "gid": 372627,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 544,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-35-54": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-2-2",
+          "gid": 372628,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 560,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-36-54": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-3-2",
+          "gid": 372629,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 576,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-37-54": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-4-2",
+          "gid": 372630,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 592,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-38-54": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-5-2",
+          "gid": 372631,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 608,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-39-54": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-6-2",
+          "gid": 372632,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 624,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-40-54": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-7-2",
+          "gid": 372633,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 640,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-33-55": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-0-3",
+          "gid": 372674,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 528,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-34-55": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-1-3",
+          "gid": 372675,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 544,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-35-55": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-2-3",
+          "gid": 372676,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 560,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-36-55": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-3-3",
+          "gid": 372677,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 576,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-37-55": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-4-3",
+          "gid": 372678,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 592,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-38-55": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-5-3",
+          "gid": 372679,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 608,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-39-55": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-6-3",
+          "gid": 372680,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 624,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-40-55": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-7-3",
+          "gid": 372681,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 640,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-33-56": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-0-4",
+          "gid": 372722,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 528,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-34-56": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-1-4",
+          "gid": 372723,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 544,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-35-56": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-2-4",
+          "gid": 372724,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 560,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-36-56": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-3-4",
+          "gid": 372725,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 576,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-37-56": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-4-4",
+          "gid": 372726,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 592,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-38-56": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-5-4",
+          "gid": 372727,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 608,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-39-56": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-6-4",
+          "gid": 372728,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 624,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-40-56": {
+          "name": "barracks-barracks-olive-s-h1-fortified-2-7-4",
+          "gid": 372729,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 640,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-olive-e-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, olive-drab clapboard, white trim, concrete footing + stoop, dull tin gable, turbine vent row, block chimney, vent pipes.",
+      "position": {
+        "x": 14,
+        "y": 52
+      },
+      "size": {
+        "x": 3,
+        "y": 10
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 48,
+          "height": 128
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-barracks-14-52": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-0",
+          "gid": 372511,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-15-52": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-0",
+          "gid": 372512,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-16-52": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-0",
+          "gid": 372513,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 832
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-14-53": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-1",
+          "gid": 372559,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-15-53": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-1",
+          "gid": 372560,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-16-53": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-1",
+          "gid": 372561,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-14-54": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-2",
+          "gid": 372607,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-15-54": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-2",
+          "gid": 372608,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-16-54": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-2",
+          "gid": 372609,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-14-55": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-3",
+          "gid": 372655,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-15-55": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-3",
+          "gid": 372656,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-16-55": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-3",
+          "gid": 372657,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-14-56": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-4",
+          "gid": 372703,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-15-56": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-4",
+          "gid": 372704,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-16-56": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-4",
+          "gid": 372705,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-14-57": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-5",
+          "gid": 372751,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-15-57": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-5",
+          "gid": 372752,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-16-57": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-5",
+          "gid": 372753,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-14-58": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-6",
+          "gid": 372799,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-15-58": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-6",
+          "gid": 372800,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-16-58": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-6",
+          "gid": 372801,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-14-59": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-7",
+          "gid": 372847,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-15-59": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-7",
+          "gid": 372848,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-16-59": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-7",
+          "gid": 372849,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-14-60": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-8",
+          "gid": 372895,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-15-60": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-8",
+          "gid": 372896,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-16-60": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-8",
+          "gid": 372897,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-14-61": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-0-9",
+          "gid": 372943,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 224,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-15-61": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-1-9",
+          "gid": 372944,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 240,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-16-61": {
+          "name": "barracks-barracks-olive-e-h1-fortified-2-2-9",
+          "gid": 372945,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 256,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-olive-w-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, olive-drab clapboard, white trim, concrete footing + stoop, dull tin gable, turbine vent row, block chimney, vent pipes.",
+      "position": {
+        "x": 17,
+        "y": 53
+      },
+      "size": {
+        "x": 3,
+        "y": 10
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 48,
+          "height": 128
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-barracks-17-53": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-0",
+          "gid": 372562,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-18-53": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-0",
+          "gid": 372563,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-19-53": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-0",
+          "gid": 372564,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 848
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-17-54": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-1",
+          "gid": 372610,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-18-54": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-1",
+          "gid": 372611,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-19-54": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-1",
+          "gid": 372612,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 864
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-17-55": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-2",
+          "gid": 372658,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-18-55": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-2",
+          "gid": 372659,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-19-55": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-2",
+          "gid": 372660,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 880
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-17-56": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-3",
+          "gid": 372706,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-18-56": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-3",
+          "gid": 372707,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-19-56": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-3",
+          "gid": 372708,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-17-57": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-4",
+          "gid": 372754,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-18-57": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-4",
+          "gid": 372755,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-19-57": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-4",
+          "gid": 372756,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-17-58": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-5",
+          "gid": 372802,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-18-58": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-5",
+          "gid": 372803,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-19-58": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-5",
+          "gid": 372804,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-17-59": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-6",
+          "gid": 372850,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-18-59": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-6",
+          "gid": 372851,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-19-59": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-6",
+          "gid": 372852,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-17-60": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-7",
+          "gid": 372898,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-18-60": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-7",
+          "gid": 372899,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-19-60": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-7",
+          "gid": 372900,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-17-61": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-8",
+          "gid": 372946,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-18-61": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-8",
+          "gid": 372947,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-19-61": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-8",
+          "gid": 372948,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-17-62": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-0-9",
+          "gid": 372994,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 272,
+            "y": 992
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-18-62": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-1-9",
+          "gid": 372995,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 288,
+            "y": 992
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-19-62": {
+          "name": "barracks-barracks-olive-w-h1-fortified-2-2-9",
+          "gid": 372996,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 304,
+            "y": 992
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-olive-n-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, olive-drab clapboard, white trim, concrete footing + stoop, dull tin gable, turbine vent row, block chimney, vent pipes.",
+      "position": {
+        "x": 6,
+        "y": 56
+      },
+      "size": {
+        "x": 8,
+        "y": 5
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 128,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-barracks-6-56": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-0-0",
+          "gid": 372695,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-7-56": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-1-0",
+          "gid": 372696,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-8-56": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-2-0",
+          "gid": 372697,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-9-56": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-3-0",
+          "gid": 372698,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-10-56": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-4-0",
+          "gid": 372699,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-11-56": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-5-0",
+          "gid": 372700,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-12-56": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-6-0",
+          "gid": 372701,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-13-56": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-7-0",
+          "gid": 372702,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 32,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-6-57": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-0-1",
+          "gid": 372743,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-7-57": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-1-1",
+          "gid": 372744,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-8-57": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-2-1",
+          "gid": 372745,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-9-57": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-3-1",
+          "gid": 372746,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-10-57": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-4-1",
+          "gid": 372747,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-11-57": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-5-1",
+          "gid": 372748,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-12-57": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-6-1",
+          "gid": 372749,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-13-57": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-7-1",
+          "gid": 372750,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-6-58": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-0-2",
+          "gid": 372791,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-7-58": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-1-2",
+          "gid": 372792,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-8-58": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-2-2",
+          "gid": 372793,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-9-58": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-3-2",
+          "gid": 372794,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-10-58": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-4-2",
+          "gid": 372795,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-11-58": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-5-2",
+          "gid": 372796,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-12-58": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-6-2",
+          "gid": 372797,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-13-58": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-7-2",
+          "gid": 372798,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-6-59": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-0-3",
+          "gid": 372839,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-7-59": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-1-3",
+          "gid": 372840,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-8-59": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-2-3",
+          "gid": 372841,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-9-59": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-3-3",
+          "gid": 372842,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-10-59": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-4-3",
+          "gid": 372843,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-11-59": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-5-3",
+          "gid": 372844,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-12-59": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-6-3",
+          "gid": 372845,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-13-59": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-7-3",
+          "gid": 372846,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-6-60": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-0-4",
+          "gid": 372887,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 96,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-7-60": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-1-4",
+          "gid": 372888,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 112,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-8-60": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-2-4",
+          "gid": 372889,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 128,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-9-60": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-3-4",
+          "gid": 372890,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 144,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-10-60": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-4-4",
+          "gid": 372891,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 160,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-11-60": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-5-4",
+          "gid": 372892,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 176,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-12-60": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-6-4",
+          "gid": 372893,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 192,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-13-60": {
+          "name": "barracks-barracks-olive-n-h1-fortified-2-7-4",
+          "gid": 372894,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 208,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-block-s-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, cinder block, flat tar roof, turbine vent row, vent pipes, roof hatch, steel door under a concrete hood.",
+      "position": {
+        "x": 20,
+        "y": 56
+      },
+      "size": {
+        "x": 8,
+        "y": 4
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 128,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          3,
+          3
+        ],
+        "frames": {
+          "closed": "barracks-barracks-block-s-h1-fortified-2-door-closed",
+          "open": "barracks-barracks-block-s-h1-fortified-2-door-open",
+          "highlight": "barracks-barracks-block-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-barracks-20-56": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-0-0",
+          "gid": 372709,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 320,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-21-56": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-1-0",
+          "gid": 372710,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 336,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-22-56": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-2-0",
+          "gid": 372711,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 352,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-23-56": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-3-0",
+          "gid": 372712,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 368,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-24-56": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-4-0",
+          "gid": 372713,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 384,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-25-56": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-5-0",
+          "gid": 372714,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 400,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-26-56": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-6-0",
+          "gid": 372715,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 416,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-27-56": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-7-0",
+          "gid": 372716,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 432,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-20-57": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-0-1",
+          "gid": 372757,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 320,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-21-57": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-1-1",
+          "gid": 372758,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 336,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-22-57": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-2-1",
+          "gid": 372759,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 352,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-23-57": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-3-1",
+          "gid": 372760,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 368,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-24-57": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-4-1",
+          "gid": 372761,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 384,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-25-57": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-5-1",
+          "gid": 372762,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 400,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-26-57": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-6-1",
+          "gid": 372763,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 416,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-27-57": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-7-1",
+          "gid": 372764,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 432,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-20-58": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-0-2",
+          "gid": 372805,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 320,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-21-58": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-1-2",
+          "gid": 372806,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 336,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-22-58": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-2-2",
+          "gid": 372807,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 352,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-23-58": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-3-2",
+          "gid": 372808,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 368,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-24-58": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-4-2",
+          "gid": 372809,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 384,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-25-58": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-5-2",
+          "gid": 372810,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 400,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-26-58": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-6-2",
+          "gid": 372811,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 416,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-27-58": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-7-2",
+          "gid": 372812,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 432,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-20-59": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-0-3",
+          "gid": 372853,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 320,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-21-59": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-1-3",
+          "gid": 372854,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 336,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-22-59": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-2-3",
+          "gid": 372855,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 352,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-23-59": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-3-3",
+          "gid": 372856,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 368,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-24-59": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-4-3",
+          "gid": 372857,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 384,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-25-59": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-5-3",
+          "gid": 372858,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 400,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-26-59": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-6-3",
+          "gid": 372859,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 416,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-27-59": {
+          "name": "barracks-barracks-block-s-h1-fortified-2-7-3",
+          "gid": 372860,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 432,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-block-e-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, cinder block, flat tar roof, turbine vent row, vent pipes, roof hatch, steel door under a concrete hood.",
+      "position": {
+        "x": 28,
+        "y": 56
+      },
+      "size": {
+        "x": 3,
+        "y": 9
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 128
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-barracks-28-56": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-0-0",
+          "gid": 372717,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-29-56": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-1-0",
+          "gid": 372718,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-30-56": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-2-0",
+          "gid": 372719,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 896
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-28-57": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-0-1",
+          "gid": 372765,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-57": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-1-1",
+          "gid": 372766,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-57": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-2-1",
+          "gid": 372767,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-58": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-0-2",
+          "gid": 372813,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-58": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-1-2",
+          "gid": 372814,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-58": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-2-2",
+          "gid": 372815,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-59": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-0-3",
+          "gid": 372861,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-59": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-1-3",
+          "gid": 372862,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-59": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-2-3",
+          "gid": 372863,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-60": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-0-4",
+          "gid": 372909,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-60": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-1-4",
+          "gid": 372910,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-60": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-2-4",
+          "gid": 372911,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-61": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-0-5",
+          "gid": 372957,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-61": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-1-5",
+          "gid": 372958,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-61": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-2-5",
+          "gid": 372959,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-62": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-0-6",
+          "gid": 373005,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 992
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-62": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-1-6",
+          "gid": 373006,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 992
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-62": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-2-6",
+          "gid": 373007,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 992
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-63": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-0-7",
+          "gid": 373053,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 1008
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-63": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-1-7",
+          "gid": 373054,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 1008
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-63": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-2-7",
+          "gid": 373055,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 1008
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-28-64": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-0-8",
+          "gid": 373101,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 448,
+            "y": 1024
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-29-64": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-1-8",
+          "gid": 373102,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 464,
+            "y": 1024
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-30-64": {
+          "name": "barracks-barracks-block-e-h1-fortified-2-2-8",
+          "gid": 373103,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 480,
+            "y": 1024
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-block-w-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, cinder block, flat tar roof, turbine vent row, vent pipes, roof hatch, steel door under a concrete hood.",
+      "position": {
+        "x": 0,
+        "y": 57
+      },
+      "size": {
+        "x": 3,
+        "y": 9
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 128
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-barracks-0-57": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-0-0",
+          "gid": 372737,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 0,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-1-57": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-1-0",
+          "gid": 372738,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 16,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-2-57": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-2-0",
+          "gid": 372739,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 32,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 128
+          }
+        },
+        "buildings-barracks-0-58": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-0-1",
+          "gid": 372785,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 0,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-1-58": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-1-1",
+          "gid": 372786,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 16,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-2-58": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-2-1",
+          "gid": 372787,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 32,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-0-59": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-0-2",
+          "gid": 372833,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 0,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-1-59": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-1-2",
+          "gid": 372834,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 16,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-2-59": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-2-2",
+          "gid": 372835,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 32,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-0-60": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-0-3",
+          "gid": 372881,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-1-60": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-1-3",
+          "gid": 372882,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 16,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-2-60": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-2-3",
+          "gid": 372883,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 32,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-0-61": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-0-4",
+          "gid": 372929,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 0,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-1-61": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-1-4",
+          "gid": 372930,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 16,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-2-61": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-2-4",
+          "gid": 372931,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 32,
+            "y": 976
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-0-62": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-0-5",
+          "gid": 372977,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 0,
+            "y": 992
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-1-62": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-1-5",
+          "gid": 372978,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 16,
+            "y": 992
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-2-62": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-2-5",
+          "gid": 372979,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 32,
+            "y": 992
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-0-63": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-0-6",
+          "gid": 373025,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 0,
+            "y": 1008
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-1-63": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-1-6",
+          "gid": 373026,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 16,
+            "y": 1008
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-2-63": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-2-6",
+          "gid": 373027,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 32,
+            "y": 1008
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-0-64": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-0-7",
+          "gid": 373073,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 0,
+            "y": 1024
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-1-64": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-1-7",
+          "gid": 373074,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 16,
+            "y": 1024
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-2-64": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-2-7",
+          "gid": 373075,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 32,
+            "y": 1024
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-0-65": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-0-8",
+          "gid": 373121,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 0,
+            "y": 1040
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-1-65": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-1-8",
+          "gid": 373122,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 16,
+            "y": 1040
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-2-65": {
+          "name": "barracks-barracks-block-w-h1-fortified-2-2-8",
+          "gid": 373123,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 32,
+            "y": 1040
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "barracks-barracks-block-n-h1-fortified-2": {
+      "description": "Army barracks, 8x3 h1, cinder block, flat tar roof, turbine vent row, vent pipes, roof hatch, steel door under a concrete hood.",
+      "position": {
+        "x": 31,
+        "y": 57
+      },
+      "size": {
+        "x": 8,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 128,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-barracks-31-57": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-0-0",
+          "gid": 372768,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 496,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-32-57": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-1-0",
+          "gid": 372769,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 512,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-33-57": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-2-0",
+          "gid": 372770,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 528,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-34-57": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-3-0",
+          "gid": 372771,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 544,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-35-57": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-4-0",
+          "gid": 372772,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 560,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-36-57": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-5-0",
+          "gid": 372773,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 576,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-37-57": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-6-0",
+          "gid": 372774,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 592,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -96,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-38-57": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-7-0",
+          "gid": 372775,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 608,
+            "y": 912
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -112,
+            "y": 16,
+            "width": 128,
+            "height": 48
+          }
+        },
+        "buildings-barracks-31-58": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-0-1",
+          "gid": 372816,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 496,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-32-58": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-1-1",
+          "gid": 372817,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 512,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-33-58": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-2-1",
+          "gid": 372818,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 528,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-34-58": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-3-1",
+          "gid": 372819,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 544,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-35-58": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-4-1",
+          "gid": 372820,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 560,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-36-58": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-5-1",
+          "gid": 372821,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 576,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-37-58": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-6-1",
+          "gid": 372822,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 592,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-38-58": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-7-1",
+          "gid": 372823,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 608,
+            "y": 928
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-31-59": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-0-2",
+          "gid": 372864,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 496,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-32-59": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-1-2",
+          "gid": 372865,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 512,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-33-59": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-2-2",
+          "gid": 372866,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 528,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-34-59": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-3-2",
+          "gid": 372867,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 544,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-35-59": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-4-2",
+          "gid": 372868,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 560,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-36-59": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-5-2",
+          "gid": 372869,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 576,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-37-59": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-6-2",
+          "gid": 372870,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 592,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-38-59": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-7-2",
+          "gid": 372871,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 608,
+            "y": 944
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-31-60": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-0-3",
+          "gid": 372912,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 496,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-32-60": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-1-3",
+          "gid": 372913,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 512,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-33-60": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-2-3",
+          "gid": 372914,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 528,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-34-60": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-3-3",
+          "gid": 372915,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 544,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-35-60": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-4-3",
+          "gid": 372916,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 560,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-36-60": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-5-3",
+          "gid": 372917,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 576,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-37-60": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-6-3",
+          "gid": 372918,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 592,
+            "y": 960
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-barracks-38-60": {
+          "name": "barracks-barracks-block-n-h1-fortified-2-7-3",
+          "gid": 372919,
+          "minimapColor": "#6a6c62",
+          "position": {
+            "x": 608,
+            "y": 960
           },
           "size": {
             "x": 16,

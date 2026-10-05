@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 48,
-    "y": 35
+    "y": 38
   },
   "firstgid": 290001,
   "objects": {
@@ -25261,6 +25261,2398 @@
           "position": {
             "x": 384,
             "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "boathouses-boathouse-tin-s-h1-mossy-1": {
+      "description": "Abandoned plank boathouse, 4x3, rusted tin gable (ridge y, gable ends to land and water), walk-in door on the land end, open boat bay on the water end.",
+      "position": {
+        "x": 28,
+        "y": 29
+      },
+      "size": {
+        "x": 4,
+        "y": 6
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "mossy-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          5
+        ],
+        "frames": {
+          "closed": "boathouses-boathouse-tin-s-h1-mossy-1-door-closed",
+          "open": "boathouses-boathouse-tin-s-h1-mossy-1-door-open",
+          "highlight": "boathouses-boathouse-tin-s-h1-mossy-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-boathouses-28-29": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-0-0",
+          "gid": 291421,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 448,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-boathouses-29-29": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-1-0",
+          "gid": 291422,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 464,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-30-29": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-2-0",
+          "gid": 291423,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 480,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-31-29": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-3-0",
+          "gid": 291424,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 496,
+            "y": 464
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-boathouses-28-30": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-0-1",
+          "gid": 291469,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 448,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-29-30": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-1-1",
+          "gid": 291470,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 464,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-30-30": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-2-1",
+          "gid": 291471,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 480,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-31-30": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-3-1",
+          "gid": 291472,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 496,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-28-31": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-0-2",
+          "gid": 291517,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 448,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-29-31": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-1-2",
+          "gid": 291518,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 464,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-30-31": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-2-2",
+          "gid": 291519,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 480,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-31-31": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-3-2",
+          "gid": 291520,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 496,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-28-32": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-0-3",
+          "gid": 291565,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 448,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-29-32": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-1-3",
+          "gid": 291566,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 464,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-30-32": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-2-3",
+          "gid": 291567,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 480,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-31-32": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-3-3",
+          "gid": 291568,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 496,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-28-33": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-0-4",
+          "gid": 291613,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 448,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-29-33": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-1-4",
+          "gid": 291614,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 464,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-30-33": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-2-4",
+          "gid": 291615,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 480,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-31-33": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-3-4",
+          "gid": 291616,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 496,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-28-34": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-0-5",
+          "gid": 291661,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 448,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-29-34": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-1-5",
+          "gid": 291662,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 464,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-30-34": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-2-5",
+          "gid": 291663,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 480,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-31-34": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-1-3-5",
+          "gid": 291664,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 496,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "boathouses-boathouse-tin-s-h1-mossy-2": {
+      "description": "Abandoned plank boathouse, 4x3, rusted tin gable (ridge y, gable ends to land and water), walk-in door on the land end, open boat bay on the water end.",
+      "position": {
+        "x": 13,
+        "y": 30
+      },
+      "size": {
+        "x": 4,
+        "y": 6
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "mossy-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          5
+        ],
+        "frames": {
+          "closed": "boathouses-boathouse-tin-s-h1-mossy-2-door-closed",
+          "open": "boathouses-boathouse-tin-s-h1-mossy-2-door-open",
+          "highlight": "boathouses-boathouse-tin-s-h1-mossy-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-boathouses-13-30": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-0-0",
+          "gid": 291454,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 208,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-boathouses-14-30": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-1-0",
+          "gid": 291455,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 224,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-15-30": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-2-0",
+          "gid": 291456,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 240,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-16-30": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-3-0",
+          "gid": 291457,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 256,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-boathouses-13-31": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-0-1",
+          "gid": 291502,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 208,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-14-31": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-1-1",
+          "gid": 291503,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 224,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-15-31": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-2-1",
+          "gid": 291504,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 240,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-16-31": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-3-1",
+          "gid": 291505,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 256,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-13-32": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-0-2",
+          "gid": 291550,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 208,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-14-32": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-1-2",
+          "gid": 291551,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 224,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-15-32": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-2-2",
+          "gid": 291552,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 240,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-16-32": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-3-2",
+          "gid": 291553,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 256,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-13-33": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-0-3",
+          "gid": 291598,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 208,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-14-33": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-1-3",
+          "gid": 291599,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 224,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-15-33": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-2-3",
+          "gid": 291600,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 240,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-16-33": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-3-3",
+          "gid": 291601,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 256,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-13-34": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-0-4",
+          "gid": 291646,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 208,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-14-34": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-1-4",
+          "gid": 291647,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 224,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-15-34": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-2-4",
+          "gid": 291648,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 240,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-16-34": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-3-4",
+          "gid": 291649,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 256,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-13-35": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-0-5",
+          "gid": 291694,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 208,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-14-35": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-1-5",
+          "gid": 291695,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 224,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-15-35": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-2-5",
+          "gid": 291696,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 240,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-16-35": {
+          "name": "boathouses-boathouse-tin-s-h1-mossy-2-3-5",
+          "gid": 291697,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 256,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "boathouses-boathouse-shake-s-h1-mossy-1": {
+      "description": "Abandoned silvered-plank boathouse, 4x3, cedar-shake gable (ridge y), gable vent, stovepipe, walk-in door on the land end, open boat bay on the water end.",
+      "position": {
+        "x": 17,
+        "y": 30
+      },
+      "size": {
+        "x": 4,
+        "y": 6
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "mossy-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          2,
+          5
+        ],
+        "frames": {
+          "closed": "boathouses-boathouse-shake-s-h1-mossy-1-door-closed",
+          "open": "boathouses-boathouse-shake-s-h1-mossy-1-door-open",
+          "highlight": "boathouses-boathouse-shake-s-h1-mossy-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-boathouses-17-30": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-0-0",
+          "gid": 291458,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 272,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-boathouses-18-30": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-1-0",
+          "gid": 291459,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 288,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-19-30": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-2-0",
+          "gid": 291460,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 304,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-20-30": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-3-0",
+          "gid": 291461,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 320,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-boathouses-17-31": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-0-1",
+          "gid": 291506,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 272,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-18-31": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-1-1",
+          "gid": 291507,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 288,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-19-31": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-2-1",
+          "gid": 291508,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 304,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-20-31": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-3-1",
+          "gid": 291509,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 320,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-17-32": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-0-2",
+          "gid": 291554,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 272,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-18-32": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-1-2",
+          "gid": 291555,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 288,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-19-32": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-2-2",
+          "gid": 291556,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 304,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-20-32": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-3-2",
+          "gid": 291557,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 320,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-17-33": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-0-3",
+          "gid": 291602,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 272,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-18-33": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-1-3",
+          "gid": 291603,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 288,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-19-33": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-2-3",
+          "gid": 291604,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 304,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-20-33": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-3-3",
+          "gid": 291605,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 320,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-17-34": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-0-4",
+          "gid": 291650,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 272,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-18-34": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-1-4",
+          "gid": 291651,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 288,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-19-34": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-2-4",
+          "gid": 291652,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 304,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-20-34": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-3-4",
+          "gid": 291653,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 320,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-17-35": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-0-5",
+          "gid": 291698,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 272,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-18-35": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-1-5",
+          "gid": 291699,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 288,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-19-35": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-2-5",
+          "gid": 291700,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 304,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-20-35": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-1-3-5",
+          "gid": 291701,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 320,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "boathouses-boathouse-shake-s-h1-mossy-2": {
+      "description": "Abandoned silvered-plank boathouse, 4x3, cedar-shake gable (ridge y), gable vent, stovepipe, walk-in door on the land end, open boat bay on the water end.",
+      "position": {
+        "x": 32,
+        "y": 30
+      },
+      "size": {
+        "x": 4,
+        "y": 6
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "mossy-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          2,
+          5
+        ],
+        "frames": {
+          "closed": "boathouses-boathouse-shake-s-h1-mossy-2-door-closed",
+          "open": "boathouses-boathouse-shake-s-h1-mossy-2-door-open",
+          "highlight": "boathouses-boathouse-shake-s-h1-mossy-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-boathouses-32-30": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-0-0",
+          "gid": 291473,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 512,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-boathouses-33-30": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-1-0",
+          "gid": 291474,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 528,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-34-30": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-2-0",
+          "gid": 291475,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 544,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 48,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-35-30": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-3-0",
+          "gid": 291476,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 560,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-boathouses-32-31": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-0-1",
+          "gid": 291521,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 512,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-33-31": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-1-1",
+          "gid": 291522,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 528,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-34-31": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-2-1",
+          "gid": 291523,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 544,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-35-31": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-3-1",
+          "gid": 291524,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 560,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-32-32": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-0-2",
+          "gid": 291569,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 512,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-33-32": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-1-2",
+          "gid": 291570,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 528,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-34-32": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-2-2",
+          "gid": 291571,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 544,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-35-32": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-3-2",
+          "gid": 291572,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 560,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-32-33": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-0-3",
+          "gid": 291617,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 512,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-33-33": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-1-3",
+          "gid": 291618,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 528,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-34-33": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-2-3",
+          "gid": 291619,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 544,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-35-33": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-3-3",
+          "gid": 291620,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 560,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-32-34": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-0-4",
+          "gid": 291665,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 512,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-33-34": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-1-4",
+          "gid": 291666,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 528,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-34-34": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-2-4",
+          "gid": 291667,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 544,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-35-34": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-3-4",
+          "gid": 291668,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 560,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-32-35": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-0-5",
+          "gid": 291713,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 512,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-33-35": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-1-5",
+          "gid": 291714,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 528,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-34-35": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-2-5",
+          "gid": 291715,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 544,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-35-35": {
+          "name": "boathouses-boathouse-shake-s-h1-mossy-2-3-5",
+          "gid": 291716,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 560,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "boathouses-boathouse-leanto-s-h1-mossy-1": {
+      "description": "Abandoned plank lean-to boathouse, 4x3, rusted tin shed roof falling to the water, tin patches, walk-in door on the land end, open boat bay on the water end.",
+      "position": {
+        "x": 36,
+        "y": 30
+      },
+      "size": {
+        "x": 4,
+        "y": 5
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "mossy-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          4
+        ],
+        "frames": {
+          "closed": "boathouses-boathouse-leanto-s-h1-mossy-1-door-closed",
+          "open": "boathouses-boathouse-leanto-s-h1-mossy-1-door-open",
+          "highlight": "boathouses-boathouse-leanto-s-h1-mossy-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-boathouses-36-30": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-0-0",
+          "gid": 291477,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 576,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-37-30": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-1-0",
+          "gid": 291478,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 592,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-38-30": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-2-0",
+          "gid": 291479,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 608,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-39-30": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-3-0",
+          "gid": 291480,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 624,
+            "y": 480
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-36-31": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-0-1",
+          "gid": 291525,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 576,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-37-31": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-1-1",
+          "gid": 291526,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 592,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-38-31": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-2-1",
+          "gid": 291527,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 608,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-39-31": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-3-1",
+          "gid": 291528,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 624,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-36-32": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-0-2",
+          "gid": 291573,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 576,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-37-32": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-1-2",
+          "gid": 291574,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 592,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-38-32": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-2-2",
+          "gid": 291575,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 608,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-39-32": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-3-2",
+          "gid": 291576,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 624,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-36-33": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-0-3",
+          "gid": 291621,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 576,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-37-33": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-1-3",
+          "gid": 291622,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 592,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-38-33": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-2-3",
+          "gid": 291623,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 608,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-39-33": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-3-3",
+          "gid": 291624,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 624,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-36-34": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-0-4",
+          "gid": 291669,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 576,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-37-34": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-1-4",
+          "gid": 291670,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 592,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-38-34": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-2-4",
+          "gid": 291671,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 608,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-39-34": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-1-3-4",
+          "gid": 291672,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 624,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "boathouses-boathouse-leanto-s-h1-mossy-2": {
+      "description": "Abandoned plank lean-to boathouse, 4x3, rusted tin shed roof falling to the water, tin patches, walk-in door on the land end, open boat bay on the water end.",
+      "position": {
+        "x": 40,
+        "y": 33
+      },
+      "size": {
+        "x": 4,
+        "y": 5
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "mossy-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 64,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          4
+        ],
+        "frames": {
+          "closed": "boathouses-boathouse-leanto-s-h1-mossy-2-door-closed",
+          "open": "boathouses-boathouse-leanto-s-h1-mossy-2-door-open",
+          "highlight": "boathouses-boathouse-leanto-s-h1-mossy-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-boathouses-40-33": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-0-0",
+          "gid": 291625,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 640,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-41-33": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-1-0",
+          "gid": 291626,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 656,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-42-33": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-2-0",
+          "gid": 291627,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 672,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-43-33": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-3-0",
+          "gid": 291628,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 688,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 32,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-40-34": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-0-1",
+          "gid": 291673,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 640,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-41-34": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-1-1",
+          "gid": 291674,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 656,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-42-34": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-2-1",
+          "gid": 291675,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 672,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-43-34": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-3-1",
+          "gid": 291676,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 688,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 64,
+            "height": 48
+          }
+        },
+        "buildings-boathouses-40-35": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-0-2",
+          "gid": 291721,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 640,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-41-35": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-1-2",
+          "gid": 291722,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 656,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-42-35": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-2-2",
+          "gid": 291723,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 672,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-43-35": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-3-2",
+          "gid": 291724,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 688,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-40-36": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-0-3",
+          "gid": 291769,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 640,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-41-36": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-1-3",
+          "gid": 291770,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 656,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-42-36": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-2-3",
+          "gid": 291771,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 672,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-43-36": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-3-3",
+          "gid": 291772,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 688,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-40-37": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-0-4",
+          "gid": 291817,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 640,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-41-37": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-1-4",
+          "gid": 291818,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 656,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-42-37": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-2-4",
+          "gid": 291819,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 672,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-boathouses-43-37": {
+          "name": "boathouses-boathouse-leanto-s-h1-mossy-2-3-4",
+          "gid": 291820,
+          "minimapColor": "#5c5244",
+          "position": {
+            "x": 688,
+            "y": 592
           },
           "size": {
             "x": 16,

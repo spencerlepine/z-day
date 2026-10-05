@@ -17,6 +17,9 @@
  * above, if below doesn't fit either). Only after picking a side is the cross axis clamped, so a
  * box near a corner slides along the edge rather than being pushed off it.
  *
+ * Two boxes can share one anchor: `show()` returns the side it took, and the second box passes it
+ * as `avoid` (with the opposite side as `prefer`) so the pair flank the anchor instead of stacking.
+ *
  * **It lives outside the surface that owns it**, appended to `#game-container` at its own
  * `UILayer`, for two reasons: the anchoring surface re-renders by rewriting `innerHTML` (which
  * would destroy a child tooltip every frame), and the box is *allowed* to overflow that
@@ -100,7 +103,11 @@ export class AnchoredTooltip {
    * screen. Safe to call every render — the box is measured after the content is written, so
    * a taller tooltip re-flips rather than growing off the bottom.
    */
-  show(anchor: DOMRect, html: string) {
+  show(
+    anchor: DOMRect,
+    html: string,
+    { prefer = TooltipPlacement.RIGHT, avoid }: { prefer?: TooltipPlacement; avoid?: TooltipPlacement } = {},
+  ): TooltipPlacement {
     this.body.innerHTML = html;
     this.el.style.display = 'block';
     // Measured from a known origin: a stale left/top could push the box past the viewport and
@@ -118,18 +125,24 @@ export class AnchoredTooltip {
     const viewW = window.innerWidth;
     const viewH = window.innerHeight;
 
-    let placement = TooltipPlacement.RIGHT;
-    let left = anchor.right + tailDepth;
-    if (left + width > viewW - margin) {
-      placement = TooltipPlacement.LEFT;
-      left = anchor.left - tailDepth - width;
-      if (left < margin) {
-        // Neither flank fits — go vertical, preferring below so the box doesn't cover the
-        // rows the player is about to walk onto.
-        placement = anchor.bottom + tailDepth + height <= viewH - margin
-          ? TooltipPlacement.BELOW
-          : TooltipPlacement.ABOVE;
-      }
+    const rightLeft = anchor.right + tailDepth;
+    const leftLeft = anchor.left - tailDepth - width;
+    const fits = (side: TooltipPlacement) => side !== avoid
+      && (side === TooltipPlacement.RIGHT ? rightLeft + width <= viewW - margin : leftLeft >= margin);
+    const other = prefer === TooltipPlacement.LEFT ? TooltipPlacement.RIGHT : TooltipPlacement.LEFT;
+
+    let placement: TooltipPlacement;
+    let left: number;
+    if (fits(prefer) || fits(other)) {
+      placement = fits(prefer) ? prefer : other;
+      left = placement === TooltipPlacement.RIGHT ? rightLeft : leftLeft;
+    } else {
+      // Neither flank fits (or one is taken) — go vertical, preferring below so the box doesn't
+      // cover the rows the player is about to walk onto.
+      placement = anchor.bottom + tailDepth + height <= viewH - margin
+        ? TooltipPlacement.BELOW
+        : TooltipPlacement.ABOVE;
+      left = 0;
     }
 
     let top: number;
@@ -164,6 +177,7 @@ export class AnchoredTooltip {
       const centre = anchor.left + anchor.width / 2 - left - tailSpan / 2;
       this.tail.style.left = `${Math.round(clamp(centre, tailInset, width - tailSpan - tailInset))}px`;
     }
+    return placement;
   }
 
   /**

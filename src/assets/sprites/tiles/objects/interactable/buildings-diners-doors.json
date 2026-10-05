@@ -312,6 +312,114 @@
       "y": 16,
       "w": 16,
       "h": 16
+    },
+    "diners-diner-flat-s-h1-tagged-1-door-closed": {
+      "x": 304,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-flat-s-h1-tagged-1-door-open": {
+      "x": 320,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-flat-s-h1-tagged-1-door-highlight": {
+      "x": 336,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-flat-s-h1-tagged-2-door-closed": {
+      "x": 352,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-flat-s-h1-tagged-2-door-open": {
+      "x": 368,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-flat-s-h1-tagged-2-door-highlight": {
+      "x": 384,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-vestibule-s-h1-tagged-1-door-closed": {
+      "x": 400,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-vestibule-s-h1-tagged-1-door-open": {
+      "x": 416,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-vestibule-s-h1-tagged-1-door-highlight": {
+      "x": 432,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-vestibule-s-h1-tagged-2-door-closed": {
+      "x": 448,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-vestibule-s-h1-tagged-2-door-open": {
+      "x": 464,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-vestibule-s-h1-tagged-2-door-highlight": {
+      "x": 480,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-railcar-s-h1-tagged-1-door-closed": {
+      "x": 496,
+      "y": 16,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-railcar-s-h1-tagged-1-door-open": {
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-railcar-s-h1-tagged-1-door-highlight": {
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-railcar-s-h1-tagged-2-door-closed": {
+      "x": 32,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-railcar-s-h1-tagged-2-door-open": {
+      "x": 48,
+      "y": 32,
+      "w": 16,
+      "h": 16
+    },
+    "diners-diner-railcar-s-h1-tagged-2-door-highlight": {
+      "x": 64,
+      "y": 32,
+      "w": 16,
+      "h": 16
     }
   }
 }

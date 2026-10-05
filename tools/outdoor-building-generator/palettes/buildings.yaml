@@ -110,12 +110,9 @@ ramps:
   kiosk_yellow:    [[62, 52, 30], [92, 78, 42], [122, 104, 56], [146, 126, 70], [166, 146, 88]]  # kiosk: sun-faded chrome-yellow enamel (key-cutting booth)
   # gas stations ('90s independent roadside station): a cleaner white for the canopy
   gas_white:       [[66, 66, 63], [98, 98, 93], [130, 129, 121], [158, 156, 146], [182, 179, 166]]  # gas station: weathered white-painted canopy sheet and posts
-  # cross-cutting layers (graffiti, painted messages, blood, survivor scrap): spray paint dulled by weather
+  # cross-cutting layers (painted messages, blood, survivor scrap): paint dulled by weather
   layer_paint_white:  [[70, 70, 66], [104, 103, 96], [136, 134, 124], [160, 157, 145], [178, 174, 160]]  # white spray / house paint, grimed
   layer_paint_red:    [[54, 24, 22], [82, 34, 30], [108, 44, 36], [128, 58, 46], [146, 74, 60]]       # red spray paint, sun-faded
-  layer_paint_black:  [[20, 20, 20], [26, 26, 25], [34, 33, 32], [44, 43, 41], [56, 54, 51]]          # black spray paint
-  layer_paint_blue:   [[30, 38, 52], [42, 54, 72], [56, 70, 92], [72, 88, 108], [90, 104, 120]]       # blue spray paint, faded
-  layer_paint_yellow: [[70, 60, 30], [100, 86, 42], [126, 110, 56], [148, 130, 70], [166, 148, 86]]   # yellow spray paint, faded
   layer_blood:        [[32, 14, 14], [46, 18, 17], [60, 24, 21], [74, 31, 26], [88, 38, 32]]          # dried blood, near black-brown
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
@@ -349,9 +346,6 @@ materials:
   # read; `over: true` (the smear) keeps the surface's pattern under it; drips are streak decals under things
   layer_paint_white:  {ramp: layer_paint_white}
   layer_paint_red:    {ramp: layer_paint_red}
-  layer_paint_black:  {ramp: layer_paint_black}
-  layer_paint_blue:   {ramp: layer_paint_blue}
-  layer_paint_yellow: {ramp: layer_paint_yellow}
   layer_blood:        {ramp: layer_blood}                                                 # letters / marks in blood
   layer_paint_white_drip: {ramp: layer_paint_white, coverage: {kind: streak, density: 0.3, length: 4, jitter: 1}}
   layer_paint_red_drip:   {ramp: layer_paint_red, coverage: {kind: streak, density: 0.3, length: 4, jitter: 1}}

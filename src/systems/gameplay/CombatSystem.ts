@@ -127,6 +127,9 @@ const DEBUG_RAY_FADE_DURATION = 0.15;
 /** Pixels per second the bullet tracer head travels along the ray. */
 const TRACER_SPEED = 1200;
 
+/** Each tracer's speed is scaled by a random factor within ±this fraction, so a burst isn't in lockstep. */
+const TRACER_SPEED_JITTER = 0.25;
+
 /** Length of the tracer line in pixels. */
 const TRACER_LENGTH = 8;
 
@@ -155,6 +158,7 @@ interface BulletTracer {
   dirY: number;
   maxDist: number;
   travelDist: number;
+  speed: number;
 }
 
 const EMPTY_SOUND = '/sfx/firearms/dry-fire.ogg';
@@ -1263,13 +1267,13 @@ export class CombatSystem {
   }
 
   private spawnTracer(startX: number, startY: number, dirX: number, dirY: number, maxDist: number) {
-    this.activeTracers.push({ x: startX, y: startY, dirX, dirY, maxDist, travelDist: 0 });
+    const speed = TRACER_SPEED * (1 + (Math.random() * 2 - 1) * TRACER_SPEED_JITTER);
+    this.activeTracers.push({ x: startX, y: startY, dirX, dirY, maxDist, travelDist: 0, speed });
   }
 
   private updateTracers(dt: number) {
-    const advance = TRACER_SPEED * dt;
     for (const t of this.activeTracers) {
-      t.travelDist = Math.min(t.travelDist + advance, t.maxDist);
+      t.travelDist = Math.min(t.travelDist + t.speed * dt, t.maxDist);
     }
     this.activeTracers = this.activeTracers.filter((t) => t.travelDist < t.maxDist);
 

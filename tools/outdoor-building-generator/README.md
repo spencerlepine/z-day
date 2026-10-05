@@ -5,8 +5,8 @@ the game's projection: every facing (S, E, W, N) and wall height (h1-h3), plus m
 Exteriors only. Status: **prerequisite tool, phases 1-6** — box shapes, rotations, heights, flat roofs,
 wall materials; multi-block shapes (L, T, main + side shed / back wing / attached garage); overlays
 (windows, door states, boarding, holes, signs, awnings, chimneys, porches, moss / grime / rust);
-condition variants (abandoned x2, damaged, burnt, collapsed roof, opt-in fortified x2); cross-cutting layers
-(graffiti, painted messages and symbols, blood, barricades, rust / water drips, north-side moss); pitched roofs (gable, hip, shed,
+condition variants (abandoned x2, damaged, burnt, collapsed roof, opt-in fortified x2, mossy x2); cross-cutting layers
+(painted messages and symbols, blood, barricades, rust / water drips, north-side moss); pitched roofs (gable, hip, shed,
 quonset, saltbox, gambrel, mansard, barrel, spire) in shingle, shake, tin, sod and split logs, valley
 joins and dormers; roof equipment and clutter (AC units, fans, vents, hatches, skylights, dishes, tanks,
 solar panels, rocks, puddles, moss, scrap); canopies on posts; shelled concrete ruins; game sheets +
@@ -278,10 +278,17 @@ same in every facing and height:
 | `collapsed` | broken / empty / boarded | broken or boarded | most of the roof down: a ragged hole off-centre, a fallen slab, broken beams, rubble; moss |
 | `fortified-1` (opt-in) | boarded / scrap | barricaded | survivors holed up: `barricade` round every wall, SOS on the roof, HELP on the front wall if it fits, grime |
 | `fortified-2` (opt-in) | boarded / scrap / broken | boarded | the same place overrun: barricades, DEAD INSIDE (or DEAD) on the roof, blood smears and a red X on the front wall, rust runs |
+| `mossy-1` (opt-in) | as `intact` | as `intact` | `intact` plus `north_moss` on every roof block and water streaks under the sills |
+| `mossy-2` (opt-in) | as `abandoned-2` | as `abandoned-2` | `abandoned-2` plus `north_moss` and water streaks |
 
-`fortified` is opt-in: it is not in the default `conditions-3x.png` columns (a family shows it when a
-model lists `mockup_conditions: [fortified-1, fortified-2]`) and no shipped sheet bakes it; append
-entries with `conditions: [fortified-1, fortified-2]` to use it in the game.
+`fortified` and `mossy` are opt-in: not in the default `conditions-3x.png` columns (a family
+shows them when a model lists e.g. `mockup_conditions: [fortified-1, mossy-1]`); sheets bake them in
+appended entries (see "Sheets"). `mossy` is a layered kind (`conditions.LAYERED`): the base
+condition's recipe, planned and seeded as the base, plus layer features. An opt-in condition is also
+LIKE a base for a model's condition-limited features (`conditions.LIKE`: windows authored per condition,
+awnings, roof kit): `fortified-1` takes `abandoned-1`'s, `fortified-2` `damaged`'s, a layered kind its
+base's. Layer features (paint, smear, barricade, drips, north moss) are not borrowed: name the
+condition to opt them in.
 
 New pieces they use, available to any model as features too: `{type: roof_hole, block, x, y, w, d,
 beams, slabs, debris}`, `{type: rim_bite, block, count}`, `{type: char, block}`, and the `soot`
@@ -304,8 +311,6 @@ They are laid after the door, windows, signs and awnings, and know where those a
 
 ```yaml
 features:
-  - {type: graffiti, count: 3, seed: 2}                       # tags on blank wall, random walls (or `wall` / `walls`)
-  - {type: graffiti, style: throwup, wall: south, x: 6, z: 20} # bubble letters, fill + outline; `letters`, `mat`, `outline`
   - {type: paint, text: HELP, wall: south, drips: true}       # painted words: 3x5 px letters A-Z, ! - 1-4, `scale`
   - {type: paint, glyph: arrow_r, x: 20, z: 20}                # symbols: x cross arrow_l arrow_r arrow_u arrow_d circle_x
   - {type: paint, surface: roof, text: SOS, scale: 2}          # on a roof: square to the camera on any roof, any facing
@@ -316,7 +321,7 @@ features:
   - {type: north_moss}                                        # roof moss thick on the world-north side, thinning south
 ```
 
-- **Paint** materials (`layer_paint_white|red|black|blue|yellow`, `layer_blood`) are flat so 1 px letters
+- **Paint** materials (`layer_paint_white|red`, `layer_blood`) are flat so 1 px letters
   read at 1x; `mat` picks one, `drips: true` adds runs (`layer_*_drip`, streak coverage) under white, red
   or blood. Letters are pixel masks (`PAINT_GLYPHS`, `PAINT_SYMBOLS`) laid as 1 px decal runs — no fonts.
   On a wall the mark is in the wall frame; `x`, `z` (bottom) as other wall features, `zs: [..]` the
@@ -324,9 +329,6 @@ features:
   x across, y + z down), so letters stay square on a slope, across a ridge, and when the building is
   turned; on a pitched roof it centres off the ridge on the slope facing the camera (`x`, `y` block-local
   to place it). YAML note: the key is `surface`, not `on` (YAML reads `on` as true).
-- **Graffiti** tags are 3-4 italic letters run together over a swoosh, in black / red / blue / white;
-  throw-ups are scale-2 letters with an outline. Graffiti stays off openings; limit it with `conditions`
-  (e.g. `[abandoned, damaged]`).
 - **Smear** uses `layer_blood_smear`, the one material with `over: true`: a decal that keeps the surface's
   pattern under it (lap lines, mortar) while taking its own ramp (`render.py`).
 - **Barricade**: sheets of `layer_scrap_tin`, `plate_rust`, `layer_scrap_ply`, `layer_scrap_galv`, 1 px
@@ -367,7 +369,9 @@ and `entry: facade` — the game's doors face south. Doors snap to the centre of
 sorted against the tiles by baseline — one just behind each building (must be hidden), one in front.
 
 **Gids are append-only.** Never reorder entries or edit an entry's lists once a map places the sheet;
-add a new entry. Blocks: 10000 gids per sheet from 100001 (clear of the ledges, 8001-45048, and the
+add a new entry. The opt-in layer conditions are such appended entries (under a `# cross-cutting layer
+variants` comment); a sheet with no room left gets a `<sheet>-layers` overflow sheet of its own, which map
+gen reads through the parent's config (`CONFIG.buildings.sheets[<sheet>].layers`). Blocks: 10000 gids per sheet from 100001 (clear of the ledges, 8001-45048, and the
 wall materials, 50001-54160):
 
 | sheet | firstgid | variants | gids used |
@@ -375,35 +379,35 @@ wall materials, 50001-54160):
 | `buildings-box` | 100001 | 216 | 5088 |
 | `buildings-shapes` | 110001 | 240 | 9120 |
 | `buildings-roofs` | 120001 | 240 | 7392 |
-| `buildings-cabins` | 130001 | 96 | 2784 (shipped; placed by `structures.art`) |
+| `buildings-cabins` | 130001 | 156 | 4416 (shipped; placed by `structures.art`; layers: fortified-1/-2 (no W for cabin-shed), mossy-1/-2) |
 | `buildings-homes` | 140001 | 192 | 8736 (shipped; Residential South `rooms[].art`) |
 | `buildings-concrete` | 150001 | 182 | 5760 (shipped; The Dead Zone, Outskirts East, Factory Grounds `rooms[].art`) |
-| `buildings-barns` | 160001 | 72 | 4032 (shipped; Southern Fields `rooms[].art`) |
+| `buildings-barns` | 160001 | 96 | 4992 (shipped; Southern Fields `rooms[].art`; layers: mossy-1/-2) |
 | `buildings-homes-2` | 170001 | 192 | 9840 (shipped; Residential South `rooms[].art`) |
 | `buildings-outhouses` | 180001 | 72 | 240 (shipped; placed beside cabins, `companions`) |
 | `buildings-garages` | 190001 | 144 | 2976 (shipped; Residential South `rooms[].art`) |
-| `buildings-shanties` | 200001 | 48 | 672 (shipped; forest `structures.art`, Residential South `rooms[].art` 0.2) |
+| `buildings-shanties` | 200001 | 64 | 864 (shipped; forest `structures.art`, Residential South `rooms[].art` 0.2; layers: fortified-1/-2) |
 | `buildings-greenhouses` | 210001 | 40 | 864 (shipped; Southern Fields `rooms[].art`) |
-| `buildings-sheds` | 220001 | 168 | 1296 (shipped; Residential South `rooms[].art`, companion of homes, cabins, barns) |
-| `buildings-ranger` | 230001 | 48 | 1296 (shipped; Pinewood Trail's lot beside the clearing, FOREST_PATH `trail.lot`) |
-| `buildings-trailers` | 240001 | 96 | 1728 (shipped; Residential South `rooms[].art`, forest `structures.art`) |
+| `buildings-sheds` | 220001 | 224 | 1824 (shipped; Residential South `rooms[].art`, companion of homes, cabins, barns; layers: mossy-1/-2) |
+| `buildings-ranger` | 230001 | 52 | 1440 (shipped; Pinewood Trail's lot beside the clearing, FOREST_PATH `trail.lot`; layers: mossy-1/-2, S only) |
+| `buildings-trailers` | 240001 | 120 | 2112 (shipped; Residential South `rooms[].art`, forest `structures.art`; layers: fortified-1/-2 (not tipped)) |
 | `buildings-silos` | 250001 | 9 | 240 (shipped; companion of barns, `companions`; S only, round) |
 | `buildings-warehouses` | 260001 | 120 | 4752 (shipped; Industrial Zone, Warehouse District, Factory Grounds `rooms[].art`) |
 | `buildings-bunkers` | 270001 | 64 | 1152 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art`; facades, no doors) |
 | `buildings-churches` | 280001 | 92 | 5664 (shipped; Residential South `rooms[].art`, `perChunk: 1`) |
-| `buildings-boathouses` | 290001 | 72 | 1680 (shipped; Southern Fields, The Dead Zone `rooms[].art`, `anchor: water-north`: on a shore, S only) |
+| `buildings-boathouses` | 290001 | 78 | 1824 (shipped; Southern Fields, The Dead Zone `rooms[].art`, `anchor: water-north`: on a shore, S only; layers: mossy-1/-2, S only) |
 | `buildings-blast-bunkers` | 300001 | 32 | 672 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art`; S blast door enterable) |
 | `buildings-mausoleums` | 310001 | 160 | 2880 (shipped; companion of churches, `companions`; the open one enterable) |
 | `buildings-autoshops` | 320001 | 72 | 1872 (shipped; Industrial Zone, Warehouse District `rooms[].art`; S office door enterable, bays art) |
 | `buildings-quonsets` | 330001 | 60 | 2304 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art`; S end-wall door enterable) |
 | `buildings-shops` | 340001 | 384 | 8496 (shipped; Town Center `rooms[].art`; S front door enterable) |
 | `buildings-pumphouses` | 350001 | 64 | 864 (shipped; Industrial Zone, Factory Grounds, Southern Fields `rooms[].art`, companion of warehouses; S steel door enterable, `pumpHouseInteriors`) |
-| `buildings-barracks` | 370001 | 72 | 2736 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.5; S entry door enterable, `barracksInteriors`) |
-| `buildings-radio` | 380001 | 60 | 768 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.4, `perChunk: 1`; S steel door enterable) |
+| `buildings-barracks` | 370001 | 84 | 3168 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.5; S entry door enterable, `barracksInteriors`; layers: fortified-2) |
+| `buildings-radio` | 380001 | 72 | 960 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.4, `perChunk: 1`; S steel door enterable; layers: fortified-2) |
 | `buildings-diners` | 390001 | 68 | 1776 (shipped; Town Center `rooms[].art` 0.6, `perChunk: 1`; S front door enterable, `dinerInteriors`) |
 | `buildings-motorpools` | 400001 | 60 | 2688 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.5, Factory Grounds 0.3; S person door enterable, bays art, `autoShopInteriors`) |
-| `buildings-gunshops` | 410001 | 72 | 1344 (shipped; Town Center `rooms[].art` 0.5, `perChunk: 1`; S front door enterable, `gunShopInteriors`) |
-| `buildings-police` | 420001 | 72 | 2928 (shipped; Town Center `rooms[].art` 1, `perChunk: 1`; S front door enterable) |
+| `buildings-gunshops` | 410001 | 88 | 1584 (shipped; Town Center `rooms[].art` 0.5, `perChunk: 1`; S front door enterable, `gunShopInteriors`; layers: fortified-1/-2 (not gunshops-fortified)) |
+| `buildings-police` | 420001 | 84 | 3408 (shipped; Town Center `rooms[].art` 1, `perChunk: 1`; S front door enterable; layers: fortified-2) |
 | `buildings-guardshacks` | 430001 | 60 | 432 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art` 0.5, `perChunk: 2`, `anchor: opening`: beside a link's road; facades) |
 | `buildings-lab` | 440001 | 60 | 1440 (shipped; The Dead Zone `rooms[].landmarks`, one per world; S steel double door enterable, TODO(lab) destination) |
 | `buildings-firestations` | 450001 | 72 | 2928 (shipped; Town Center `rooms[].art` 0.5, `perChunk: 1`; S person door enterable, bays art) |
@@ -414,6 +418,9 @@ wall materials, 50001-54160):
 | `buildings-kiosks` | 500001 | 60 | 192 (shipped; companion of `buildings-shops` 0.3, Town Center `rooms[].art` 0.3, `perChunk: 2`, `anchor: opening`; facades) |
 | `buildings-gas` | 510001 | 72 | 1296 (shipped; gas station kiosks, companion of `buildings-gas-canopies` 1; S glass front door enterable, `kioskInteriors`) |
 | `buildings-gas-canopies` | 520001 | 40 | 1632 (shipped; gas pump canopies, Town Center `rooms[].art` 0.5, `perChunk: 1`, `anchor: opening`; facades, solid throughout) |
+| `buildings-homes-layers` | 530001 | 96 | 4560 (shipped; overflow of the full `buildings-homes`: its models' fortified-1/-2; drawn through `CONFIG.buildings.sheets['buildings-homes'].layers`) |
+| `buildings-homes-2-layers` | 540001 | 96 | 5040 (shipped; overflow of the full `buildings-homes-2`: its models' fortified-1/-2; drawn through `CONFIG.buildings.sheets['buildings-homes-2'].layers`) |
+| `buildings-shops-layers` | 550001 | 128 | 3024 (shipped; overflow of the full `buildings-shops`: its models' fortified-1/-2; drawn through `CONFIG.buildings.sheets['buildings-shops'].layers`) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a
@@ -435,7 +442,7 @@ asset nothing references.
 | `<name>/preview.png` | that model's facing x height table and a 6x grid overlay |
 | `mockups/overlays/windows-doors-3x.png` | each window state, each door state |
 | `mockups/overlays/features-3x.png` | holes, sign + awning, moss, grime + rust, chimney, porch, a mixed house in S/E/N |
-| `mockups/overlays/layers-3x.png` | the cross-cutting layers one by one (graffiti, paint, smear, drips, north moss, scrap, barricades) and `fortified-1` / `-2` |
+| `mockups/overlays/layers-3x.png` | the cross-cutting layers one by one (paint, smear, drips, north moss, scrap, barricades) and `fortified-1` / `-2` |
 
 Demo families for the roof work: `models/roof-accessories/` (equipment, clutter, kit),
 `models/roofs2/` (saltbox, gambrel, mansard, barrel, steep / shallow, valley joins, dormers, church,
@@ -448,8 +455,8 @@ spire stub), `models/canopies/` (gas canopy, gas station, carport), `models/ruin
    attached garage (roll-up door). Porch and chimney add-ons come with the overlay phase.
 3. **Overlays** (done): windows, door states, scrappy boarding, holes, signs, awnings, chimneys,
    porches, moss / grime / rust. The box and shapes families now carry auto windows.
-4. **Conditions** (done): abandoned x2, damaged, burnt, collapsed roof. **Layers** (done): fortified x2
-   (opt-in), graffiti, paint, smear, barricade, drips, north moss (README "Layers"; `models/layers/`).
+4. **Conditions** (done): abandoned x2, damaged, burnt, collapsed roof. **Layers** (done): fortified x2,
+   mossy x2 (opt-in, on the shipped sheets), paint, smear, barricade, drips, north moss (README "Layers"; `models/layers/`).
 5. **Roofs** (done): `models/roofs/` — side gable, front gable, hip, lean-to, quonset, log cabin (sod).
    Mossy = `roof_moss` / `abandoned-1`.
    **Roofs 2** (done): saltbox, gambrel, mansard, barrel, spire, valley joins (`extend`), dormers, roof

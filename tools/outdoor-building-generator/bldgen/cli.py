@@ -23,7 +23,7 @@ SETTINGS = {"shadows": True}   # set once from the command line (--shadow-enable
 CONDITIONS = ["intact", "abandoned-1", "abandoned-2", "damaged", "burnt", "collapsed"]
 # opt-in conditions: on `render --condition`, and in a family's conditions-3x.png only when one of its
 # models lists them in `mockup_conditions`
-EXTRA_CONDITIONS = ["fortified-1", "fortified-2", "tagged-1", "tagged-2", "mossy-1", "mossy-2"]
+EXTRA_CONDITIONS = ["fortified-1", "fortified-2", "mossy-1", "mossy-2"]
 
 
 def render_one(model, palette, facing="S", height=None, condition=None):
@@ -220,9 +220,6 @@ def cmd_overlays():
                     materials={**base["materials"], "roof": "roof_shingle", "trim": "trim_wood"})
     sill_house = variant(windows={"walls": ["south"], "spacing": 20})
     layers = [
-        ("graffiti tag x3", variant(features=[{"type": "graffiti", "count": 3, "seed": 2}])),
-        ("graffiti throwup", variant(features=[{"type": "graffiti", "style": "throwup", "wall": "south", "x": 4,
-                                                "z": 3, "seed": 5}])),
         ("paint SOS roof", variant(features=[{"type": "paint", "surface": "roof", "text": "SOS", "scale": 2}])),
         ("paint HELP + arrow", variant(features=[{"type": "paint", "text": "HELP", "x": 3, "z": 20, "drips": True},
                                                  {"type": "paint", "glyph": "arrow_r", "x": 20, "z": 20}])),
@@ -246,7 +243,7 @@ def cmd_overlays():
         ("fortified-1", {**sill_house, "windows": {"spacing": 20}, "condition": "fortified-1"}),
         ("fortified-2", {**sill_house, "windows": {"spacing": 20}, "condition": "fortified-2"}),
     ]
-    rows = [[cell(m, t) for t, m in layers],
+    rows = [[cell(m, t) for t, m in layers] + [None] * (len(layers2) - len(layers)),
             [cell(m, t, "E" if t.endswith(" E") else "S") for t, m in layers2],
             [cell(m, t) for t, m in layers3]]
     mk.save(mk.table(rows, [""] * 5, ["marks", "weather", "fortified"]), dest / "layers-3x.png")

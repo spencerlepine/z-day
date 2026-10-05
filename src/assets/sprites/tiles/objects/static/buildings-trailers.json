@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 48,
-    "y": 36
+    "y": 44
   },
   "firstgid": 240001,
   "objects": {
@@ -27415,6 +27415,7170 @@
           "position": {
             "x": 688,
             "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-cream-s-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a brown band, skirting, low tin barrel roof, door near the west end.",
+      "position": {
+        "x": 16,
+        "y": 31
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          2
+        ],
+        "frames": {
+          "closed": "trailers-trailer-cream-s-h1-fortified-1-door-closed",
+          "open": "trailers-trailer-cream-s-h1-fortified-1-door-open",
+          "highlight": "trailers-trailer-cream-s-h1-fortified-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-trailers-16-31": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-0-0",
+          "gid": 241505,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-17-31": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-1-0",
+          "gid": 241506,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-18-31": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-2-0",
+          "gid": 241507,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-19-31": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-3-0",
+          "gid": 241508,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-20-31": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-4-0",
+          "gid": 241509,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-21-31": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-5-0",
+          "gid": 241510,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 496
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-16-32": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-0-1",
+          "gid": 241553,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-17-32": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-1-1",
+          "gid": 241554,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-18-32": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-2-1",
+          "gid": 241555,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-19-32": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-3-1",
+          "gid": 241556,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-20-32": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-4-1",
+          "gid": 241557,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-21-32": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-5-1",
+          "gid": 241558,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-16-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-0-2",
+          "gid": 241601,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-17-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-1-2",
+          "gid": 241602,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-18-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-2-2",
+          "gid": 241603,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-19-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-3-2",
+          "gid": 241604,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-20-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-4-2",
+          "gid": 241605,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-21-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-1-5-2",
+          "gid": 241606,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-cream-e-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a brown band, skirting, low tin barrel roof, door near the west end.",
+      "position": {
+        "x": 6,
+        "y": 32
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-6-32": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-0-0",
+          "gid": 241543,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 96,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-7-32": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-1-0",
+          "gid": 241544,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 112,
+            "y": 512
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-6-33": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-0-1",
+          "gid": 241591,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 96,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-7-33": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-1-1",
+          "gid": 241592,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 112,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-6-34": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-0-2",
+          "gid": 241639,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 96,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-7-34": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-1-2",
+          "gid": 241640,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 112,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-6-35": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-0-3",
+          "gid": 241687,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 96,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-7-35": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-1-3",
+          "gid": 241688,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 112,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-6-36": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-0-4",
+          "gid": 241735,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 96,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-7-36": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-1-4",
+          "gid": 241736,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 112,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-6-37": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-0-5",
+          "gid": 241783,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 96,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-7-37": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-1-5",
+          "gid": 241784,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 112,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-6-38": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-0-6",
+          "gid": 241831,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 96,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-7-38": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-1-6",
+          "gid": 241832,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 112,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-6-39": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-0-7",
+          "gid": 241879,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 96,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-7-39": {
+          "name": "trailers-trailer-cream-e-h1-fortified-1-1-7",
+          "gid": 241880,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 112,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-cream-w-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a brown band, skirting, low tin barrel roof, door near the west end.",
+      "position": {
+        "x": 0,
+        "y": 33
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-0-33": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-0-0",
+          "gid": 241585,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 0,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-1-33": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-1-0",
+          "gid": 241586,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 16,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-0-34": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-0-1",
+          "gid": 241633,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 0,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-1-34": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-1-1",
+          "gid": 241634,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 16,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-0-35": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-0-2",
+          "gid": 241681,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 0,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-1-35": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-1-2",
+          "gid": 241682,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 16,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-0-36": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-0-3",
+          "gid": 241729,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 0,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-1-36": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-1-3",
+          "gid": 241730,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 16,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-0-37": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-0-4",
+          "gid": 241777,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 0,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-1-37": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-1-4",
+          "gid": 241778,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 16,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-0-38": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-0-5",
+          "gid": 241825,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 0,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-1-38": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-1-5",
+          "gid": 241826,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 16,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-0-39": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-0-6",
+          "gid": 241873,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 0,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-1-39": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-1-6",
+          "gid": 241874,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 16,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-0-40": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-0-7",
+          "gid": 241921,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 0,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-1-40": {
+          "name": "trailers-trailer-cream-w-h1-fortified-1-1-7",
+          "gid": 241922,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 16,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-cream-n-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a brown band, skirting, low tin barrel roof, door near the west end.",
+      "position": {
+        "x": 8,
+        "y": 33
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-8-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-0-0",
+          "gid": 241593,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 128,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-9-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-1-0",
+          "gid": 241594,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 144,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-10-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-2-0",
+          "gid": 241595,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 160,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-11-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-3-0",
+          "gid": 241596,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 176,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-12-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-4-0",
+          "gid": 241597,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 192,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-13-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-5-0",
+          "gid": 241598,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 208,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-8-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-0-1",
+          "gid": 241641,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 128,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-9-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-1-1",
+          "gid": 241642,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 144,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-10-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-2-1",
+          "gid": 241643,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 160,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-11-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-3-1",
+          "gid": 241644,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 176,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-12-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-4-1",
+          "gid": 241645,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 192,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-13-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-5-1",
+          "gid": 241646,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 208,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-8-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-0-2",
+          "gid": 241689,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 128,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-9-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-1-2",
+          "gid": 241690,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 144,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-10-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-2-2",
+          "gid": 241691,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 160,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-11-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-3-2",
+          "gid": 241692,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 176,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-12-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-4-2",
+          "gid": 241693,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 192,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-13-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-1-5-2",
+          "gid": 241694,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 208,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-cream-s-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a brown band, skirting, low tin barrel roof, door near the west end.",
+      "position": {
+        "x": 26,
+        "y": 33
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          2
+        ],
+        "frames": {
+          "closed": "trailers-trailer-cream-s-h1-fortified-2-door-closed",
+          "open": "trailers-trailer-cream-s-h1-fortified-2-door-open",
+          "highlight": "trailers-trailer-cream-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-trailers-26-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-0-0",
+          "gid": 241611,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-27-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-1-0",
+          "gid": 241612,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-28-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-2-0",
+          "gid": 241613,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-29-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-3-0",
+          "gid": 241614,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-30-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-4-0",
+          "gid": 241615,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-31-33": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-5-0",
+          "gid": 241616,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-26-34": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-0-1",
+          "gid": 241659,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-27-34": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-1-1",
+          "gid": 241660,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-28-34": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-2-1",
+          "gid": 241661,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-29-34": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-3-1",
+          "gid": 241662,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-30-34": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-4-1",
+          "gid": 241663,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-31-34": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-5-1",
+          "gid": 241664,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-26-35": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-0-2",
+          "gid": 241707,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-27-35": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-1-2",
+          "gid": 241708,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-28-35": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-2-2",
+          "gid": 241709,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-29-35": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-3-2",
+          "gid": 241710,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-30-35": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-4-2",
+          "gid": 241711,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-31-35": {
+          "name": "trailers-trailer-cream-s-h1-fortified-2-5-2",
+          "gid": 241712,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-cream-e-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a brown band, skirting, low tin barrel roof, door near the west end.",
+      "position": {
+        "x": 2,
+        "y": 33
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-2-33": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-0-0",
+          "gid": 241587,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 32,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-3-33": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-1-0",
+          "gid": 241588,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 48,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-2-34": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-0-1",
+          "gid": 241635,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 32,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-3-34": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-1-1",
+          "gid": 241636,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 48,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-2-35": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-0-2",
+          "gid": 241683,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 32,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-3-35": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-1-2",
+          "gid": 241684,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 48,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-2-36": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-0-3",
+          "gid": 241731,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 32,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-3-36": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-1-3",
+          "gid": 241732,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 48,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-2-37": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-0-4",
+          "gid": 241779,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 32,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-3-37": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-1-4",
+          "gid": 241780,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 48,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-2-38": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-0-5",
+          "gid": 241827,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 32,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-3-38": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-1-5",
+          "gid": 241828,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 48,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-2-39": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-0-6",
+          "gid": 241875,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 32,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-3-39": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-1-6",
+          "gid": 241876,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 48,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-2-40": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-0-7",
+          "gid": 241923,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 32,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-3-40": {
+          "name": "trailers-trailer-cream-e-h1-fortified-2-1-7",
+          "gid": 241924,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 48,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-cream-w-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a brown band, skirting, low tin barrel roof, door near the west end.",
+      "position": {
+        "x": 4,
+        "y": 33
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-4-33": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-0-0",
+          "gid": 241589,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 64,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-5-33": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-1-0",
+          "gid": 241590,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 80,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-4-34": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-0-1",
+          "gid": 241637,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 64,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-5-34": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-1-1",
+          "gid": 241638,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 80,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-4-35": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-0-2",
+          "gid": 241685,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 64,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-5-35": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-1-2",
+          "gid": 241686,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 80,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-4-36": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-0-3",
+          "gid": 241733,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 64,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-5-36": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-1-3",
+          "gid": 241734,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 80,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-4-37": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-0-4",
+          "gid": 241781,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 64,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-5-37": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-1-4",
+          "gid": 241782,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 80,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-4-38": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-0-5",
+          "gid": 241829,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 64,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-5-38": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-1-5",
+          "gid": 241830,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 80,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-4-39": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-0-6",
+          "gid": 241877,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 64,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-5-39": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-1-6",
+          "gid": 241878,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 80,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-4-40": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-0-7",
+          "gid": 241925,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 64,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-5-40": {
+          "name": "trailers-trailer-cream-w-h1-fortified-2-1-7",
+          "gid": 241926,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 80,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-cream-n-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a brown band, skirting, low tin barrel roof, door near the west end.",
+      "position": {
+        "x": 32,
+        "y": 33
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-32-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-0-0",
+          "gid": 241617,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 512,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-33-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-1-0",
+          "gid": 241618,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 528,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-34-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-2-0",
+          "gid": 241619,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 544,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-35-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-3-0",
+          "gid": 241620,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 560,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-36-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-4-0",
+          "gid": 241621,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 576,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-37-33": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-5-0",
+          "gid": 241622,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 592,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-32-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-0-1",
+          "gid": 241665,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 512,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-33-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-1-1",
+          "gid": 241666,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 528,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-34-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-2-1",
+          "gid": 241667,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 544,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-35-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-3-1",
+          "gid": 241668,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 560,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-36-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-4-1",
+          "gid": 241669,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 576,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-37-34": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-5-1",
+          "gid": 241670,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 592,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-32-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-0-2",
+          "gid": 241713,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 512,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-33-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-1-2",
+          "gid": 241714,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 528,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-34-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-2-2",
+          "gid": 241715,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 544,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-35-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-3-2",
+          "gid": 241716,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 560,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-36-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-4-2",
+          "gid": 241717,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 576,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-37-35": {
+          "name": "trailers-trailer-cream-n-h1-fortified-2-5-2",
+          "gid": 241718,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 592,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-white-s-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a faded blue band, skirting, low tin barrel roof, door near the east end.",
+      "position": {
+        "x": 38,
+        "y": 33
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          4,
+          2
+        ],
+        "frames": {
+          "closed": "trailers-trailer-white-s-h1-fortified-1-door-closed",
+          "open": "trailers-trailer-white-s-h1-fortified-1-door-open",
+          "highlight": "trailers-trailer-white-s-h1-fortified-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-trailers-38-33": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-0-0",
+          "gid": 241623,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-39-33": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-1-0",
+          "gid": 241624,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-40-33": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-2-0",
+          "gid": 241625,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-41-33": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-3-0",
+          "gid": 241626,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-42-33": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-4-0",
+          "gid": 241627,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-43-33": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-5-0",
+          "gid": 241628,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-38-34": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-0-1",
+          "gid": 241671,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-39-34": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-1-1",
+          "gid": 241672,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-40-34": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-2-1",
+          "gid": 241673,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-41-34": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-3-1",
+          "gid": 241674,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-42-34": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-4-1",
+          "gid": 241675,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-43-34": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-5-1",
+          "gid": 241676,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-38-35": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-0-2",
+          "gid": 241719,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-39-35": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-1-2",
+          "gid": 241720,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-40-35": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-2-2",
+          "gid": 241721,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-41-35": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-3-2",
+          "gid": 241722,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-42-35": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-4-2",
+          "gid": 241723,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-43-35": {
+          "name": "trailers-trailer-white-s-h1-fortified-1-5-2",
+          "gid": 241724,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-white-e-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a faded blue band, skirting, low tin barrel roof, door near the east end.",
+      "position": {
+        "x": 46,
+        "y": 33
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-46-33": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-0-0",
+          "gid": 241631,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 736,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-47-33": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-1-0",
+          "gid": 241632,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 752,
+            "y": 528
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-46-34": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-0-1",
+          "gid": 241679,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 736,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-47-34": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-1-1",
+          "gid": 241680,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 752,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-46-35": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-0-2",
+          "gid": 241727,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 736,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-47-35": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-1-2",
+          "gid": 241728,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 752,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-46-36": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-0-3",
+          "gid": 241775,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 736,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-47-36": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-1-3",
+          "gid": 241776,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 752,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-46-37": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-0-4",
+          "gid": 241823,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 736,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-47-37": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-1-4",
+          "gid": 241824,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 752,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-46-38": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-0-5",
+          "gid": 241871,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 736,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-47-38": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-1-5",
+          "gid": 241872,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 752,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-46-39": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-0-6",
+          "gid": 241919,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 736,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-47-39": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-1-6",
+          "gid": 241920,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 752,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-46-40": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-0-7",
+          "gid": 241967,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 736,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-47-40": {
+          "name": "trailers-trailer-white-e-h1-fortified-1-1-7",
+          "gid": 241968,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 752,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-white-w-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a faded blue band, skirting, low tin barrel roof, door near the east end.",
+      "position": {
+        "x": 14,
+        "y": 34
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-14-34": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-0-0",
+          "gid": 241647,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 224,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-15-34": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-1-0",
+          "gid": 241648,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 240,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-14-35": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-0-1",
+          "gid": 241695,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 224,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-15-35": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-1-1",
+          "gid": 241696,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 240,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-14-36": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-0-2",
+          "gid": 241743,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 224,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-15-36": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-1-2",
+          "gid": 241744,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 240,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-14-37": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-0-3",
+          "gid": 241791,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 224,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-15-37": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-1-3",
+          "gid": 241792,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 240,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-14-38": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-0-4",
+          "gid": 241839,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 224,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-15-38": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-1-4",
+          "gid": 241840,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 240,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-14-39": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-0-5",
+          "gid": 241887,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 224,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-15-39": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-1-5",
+          "gid": 241888,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 240,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-14-40": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-0-6",
+          "gid": 241935,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 224,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-15-40": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-1-6",
+          "gid": 241936,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 240,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-14-41": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-0-7",
+          "gid": 241983,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 224,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-15-41": {
+          "name": "trailers-trailer-white-w-h1-fortified-1-1-7",
+          "gid": 241984,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 240,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-white-n-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a faded blue band, skirting, low tin barrel roof, door near the east end.",
+      "position": {
+        "x": 16,
+        "y": 34
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-16-34": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-0-0",
+          "gid": 241649,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-17-34": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-1-0",
+          "gid": 241650,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-18-34": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-2-0",
+          "gid": 241651,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-19-34": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-3-0",
+          "gid": 241652,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-20-34": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-4-0",
+          "gid": 241653,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-21-34": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-5-0",
+          "gid": 241654,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 544
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-16-35": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-0-1",
+          "gid": 241697,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-17-35": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-1-1",
+          "gid": 241698,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-18-35": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-2-1",
+          "gid": 241699,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-19-35": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-3-1",
+          "gid": 241700,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-20-35": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-4-1",
+          "gid": 241701,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-21-35": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-5-1",
+          "gid": 241702,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 560
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-16-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-0-2",
+          "gid": 241745,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-17-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-1-2",
+          "gid": 241746,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-18-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-2-2",
+          "gid": 241747,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-19-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-3-2",
+          "gid": 241748,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-20-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-4-2",
+          "gid": 241749,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-21-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-1-5-2",
+          "gid": 241750,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-white-s-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a faded blue band, skirting, low tin barrel roof, door near the east end.",
+      "position": {
+        "x": 8,
+        "y": 36
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          4,
+          2
+        ],
+        "frames": {
+          "closed": "trailers-trailer-white-s-h1-fortified-2-door-closed",
+          "open": "trailers-trailer-white-s-h1-fortified-2-door-open",
+          "highlight": "trailers-trailer-white-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-trailers-8-36": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-0-0",
+          "gid": 241737,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 128,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-9-36": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-1-0",
+          "gid": 241738,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 144,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-10-36": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-2-0",
+          "gid": 241739,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 160,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-11-36": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-3-0",
+          "gid": 241740,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 176,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-12-36": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-4-0",
+          "gid": 241741,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 192,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-13-36": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-5-0",
+          "gid": 241742,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 208,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-8-37": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-0-1",
+          "gid": 241785,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 128,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-9-37": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-1-1",
+          "gid": 241786,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 144,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-10-37": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-2-1",
+          "gid": 241787,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 160,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-11-37": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-3-1",
+          "gid": 241788,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 176,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-12-37": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-4-1",
+          "gid": 241789,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 192,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-13-37": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-5-1",
+          "gid": 241790,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 208,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-8-38": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-0-2",
+          "gid": 241833,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 128,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-9-38": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-1-2",
+          "gid": 241834,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 144,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-10-38": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-2-2",
+          "gid": 241835,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 160,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-11-38": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-3-2",
+          "gid": 241836,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 176,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-12-38": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-4-2",
+          "gid": 241837,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 192,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-13-38": {
+          "name": "trailers-trailer-white-s-h1-fortified-2-5-2",
+          "gid": 241838,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 208,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-white-e-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a faded blue band, skirting, low tin barrel roof, door near the east end.",
+      "position": {
+        "x": 22,
+        "y": 36
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-22-36": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-0-0",
+          "gid": 241751,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 352,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-23-36": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-1-0",
+          "gid": 241752,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 368,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-22-37": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-0-1",
+          "gid": 241799,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 352,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-23-37": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-1-1",
+          "gid": 241800,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 368,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-22-38": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-0-2",
+          "gid": 241847,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 352,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-23-38": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-1-2",
+          "gid": 241848,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 368,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-22-39": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-0-3",
+          "gid": 241895,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 352,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-23-39": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-1-3",
+          "gid": 241896,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 368,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-22-40": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-0-4",
+          "gid": 241943,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 352,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-23-40": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-1-4",
+          "gid": 241944,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 368,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-22-41": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-0-5",
+          "gid": 241991,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 352,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-23-41": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-1-5",
+          "gid": 241992,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 368,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-22-42": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-0-6",
+          "gid": 242039,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 352,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-23-42": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-1-6",
+          "gid": 242040,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 368,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-22-43": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-0-7",
+          "gid": 242087,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 352,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-23-43": {
+          "name": "trailers-trailer-white-e-h1-fortified-2-1-7",
+          "gid": 242088,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 368,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-white-w-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a faded blue band, skirting, low tin barrel roof, door near the east end.",
+      "position": {
+        "x": 24,
+        "y": 36
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-24-36": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-0-0",
+          "gid": 241753,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 384,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-25-36": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-1-0",
+          "gid": 241754,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 400,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-24-37": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-0-1",
+          "gid": 241801,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 384,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-25-37": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-1-1",
+          "gid": 241802,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 400,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-24-38": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-0-2",
+          "gid": 241849,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 384,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-25-38": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-1-2",
+          "gid": 241850,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 400,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-24-39": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-0-3",
+          "gid": 241897,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 384,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-25-39": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-1-3",
+          "gid": 241898,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 400,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-24-40": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-0-4",
+          "gid": 241945,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 384,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-25-40": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-1-4",
+          "gid": 241946,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 400,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-24-41": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-0-5",
+          "gid": 241993,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 384,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-25-41": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-1-5",
+          "gid": 241994,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 400,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-24-42": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-0-6",
+          "gid": 242041,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 384,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-25-42": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-1-6",
+          "gid": 242042,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 400,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-24-43": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-0-7",
+          "gid": 242089,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 384,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-25-43": {
+          "name": "trailers-trailer-white-w-h1-fortified-2-1-7",
+          "gid": 242090,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 400,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-white-n-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, off-white ribbed siding with a faded blue band, skirting, low tin barrel roof, door near the east end.",
+      "position": {
+        "x": 26,
+        "y": 36
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-26-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-0-0",
+          "gid": 241755,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-27-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-1-0",
+          "gid": 241756,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-28-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-2-0",
+          "gid": 241757,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-29-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-3-0",
+          "gid": 241758,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-30-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-4-0",
+          "gid": 241759,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-31-36": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-5-0",
+          "gid": 241760,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-26-37": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-0-1",
+          "gid": 241803,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-27-37": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-1-1",
+          "gid": 241804,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-28-37": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-2-1",
+          "gid": 241805,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-29-37": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-3-1",
+          "gid": 241806,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-30-37": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-4-1",
+          "gid": 241807,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-31-37": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-5-1",
+          "gid": 241808,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-26-38": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-0-2",
+          "gid": 241851,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-27-38": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-1-2",
+          "gid": 241852,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-28-38": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-2-2",
+          "gid": 241853,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-29-38": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-3-2",
+          "gid": 241854,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-30-38": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-4-2",
+          "gid": 241855,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-31-38": {
+          "name": "trailers-trailer-white-n-h1-fortified-2-5-2",
+          "gid": 241856,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-rusted-s-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, faded tan ribbed siding with a brown band, rust runs, rusted tin barrel roof with stains, door near the west end.",
+      "position": {
+        "x": 32,
+        "y": 36
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          2
+        ],
+        "frames": {
+          "closed": "trailers-trailer-rusted-s-h1-fortified-1-door-closed",
+          "open": "trailers-trailer-rusted-s-h1-fortified-1-door-open",
+          "highlight": "trailers-trailer-rusted-s-h1-fortified-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-trailers-32-36": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-0-0",
+          "gid": 241761,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 512,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-33-36": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-1-0",
+          "gid": 241762,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 528,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-34-36": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-2-0",
+          "gid": 241763,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 544,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-35-36": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-3-0",
+          "gid": 241764,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 560,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-36-36": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-4-0",
+          "gid": 241765,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 576,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-37-36": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-5-0",
+          "gid": 241766,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 592,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-32-37": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-0-1",
+          "gid": 241809,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 512,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-33-37": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-1-1",
+          "gid": 241810,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 528,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-34-37": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-2-1",
+          "gid": 241811,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 544,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-35-37": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-3-1",
+          "gid": 241812,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 560,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-36-37": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-4-1",
+          "gid": 241813,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 576,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-37-37": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-5-1",
+          "gid": 241814,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 592,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-32-38": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-0-2",
+          "gid": 241857,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 512,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-33-38": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-1-2",
+          "gid": 241858,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 528,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-34-38": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-2-2",
+          "gid": 241859,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 544,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-35-38": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-3-2",
+          "gid": 241860,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 560,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-36-38": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-4-2",
+          "gid": 241861,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 576,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-37-38": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-1-5-2",
+          "gid": 241862,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 592,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-rusted-e-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, faded tan ribbed siding with a brown band, rust runs, rusted tin barrel roof with stains, door near the west end.",
+      "position": {
+        "x": 38,
+        "y": 36
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-38-36": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-0-0",
+          "gid": 241767,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-39-36": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-1-0",
+          "gid": 241768,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-38-37": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-0-1",
+          "gid": 241815,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-39-37": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-1-1",
+          "gid": 241816,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-38-38": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-0-2",
+          "gid": 241863,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-39-38": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-1-2",
+          "gid": 241864,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-38-39": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-0-3",
+          "gid": 241911,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-39-39": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-1-3",
+          "gid": 241912,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-38-40": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-0-4",
+          "gid": 241959,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-39-40": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-1-4",
+          "gid": 241960,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-38-41": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-0-5",
+          "gid": 242007,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-39-41": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-1-5",
+          "gid": 242008,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-38-42": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-0-6",
+          "gid": 242055,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-39-42": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-1-6",
+          "gid": 242056,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-38-43": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-0-7",
+          "gid": 242103,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 608,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-39-43": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-1-1-7",
+          "gid": 242104,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 624,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-rusted-w-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, faded tan ribbed siding with a brown band, rust runs, rusted tin barrel roof with stains, door near the west end.",
+      "position": {
+        "x": 40,
+        "y": 36
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-40-36": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-0-0",
+          "gid": 241769,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-41-36": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-1-0",
+          "gid": 241770,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-40-37": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-0-1",
+          "gid": 241817,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-41-37": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-1-1",
+          "gid": 241818,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-40-38": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-0-2",
+          "gid": 241865,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-41-38": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-1-2",
+          "gid": 241866,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-40-39": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-0-3",
+          "gid": 241913,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-41-39": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-1-3",
+          "gid": 241914,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-40-40": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-0-4",
+          "gid": 241961,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-41-40": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-1-4",
+          "gid": 241962,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-40-41": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-0-5",
+          "gid": 242009,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-41-41": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-1-5",
+          "gid": 242010,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-40-42": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-0-6",
+          "gid": 242057,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-41-42": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-1-6",
+          "gid": 242058,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-40-43": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-0-7",
+          "gid": 242105,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 640,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-41-43": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-1-1-7",
+          "gid": 242106,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 656,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-rusted-n-h1-fortified-1": {
+      "description": "Single-wide mobile home, 6x2, faded tan ribbed siding with a brown band, rust runs, rusted tin barrel roof with stains, door near the west end.",
+      "position": {
+        "x": 16,
+        "y": 37
+      },
+      "size": {
+        "x": 6,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-16-37": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-0-0",
+          "gid": 241793,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-17-37": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-1-0",
+          "gid": 241794,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-18-37": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-2-0",
+          "gid": 241795,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-19-37": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-3-0",
+          "gid": 241796,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-20-37": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-4-0",
+          "gid": 241797,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-21-37": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-5-0",
+          "gid": 241798,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-16-38": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-0-1",
+          "gid": 241841,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-17-38": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-1-1",
+          "gid": 241842,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-18-38": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-2-1",
+          "gid": 241843,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-19-38": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-3-1",
+          "gid": 241844,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-20-38": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-4-1",
+          "gid": 241845,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-21-38": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-5-1",
+          "gid": 241846,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-16-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-0-2",
+          "gid": 241889,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-17-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-1-2",
+          "gid": 241890,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-18-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-2-2",
+          "gid": 241891,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-19-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-3-2",
+          "gid": 241892,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-20-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-4-2",
+          "gid": 241893,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-21-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-5-2",
+          "gid": 241894,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-16-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-0-3",
+          "gid": 241937,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 256,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-17-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-1-3",
+          "gid": 241938,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 272,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-18-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-2-3",
+          "gid": 241939,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 288,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-19-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-3-3",
+          "gid": 241940,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 304,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-20-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-4-3",
+          "gid": 241941,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 320,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-21-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-1-5-3",
+          "gid": 241942,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 336,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-rusted-s-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, faded tan ribbed siding with a brown band, rust runs, rusted tin barrel roof with stains, door near the west end.",
+      "position": {
+        "x": 8,
+        "y": 39
+      },
+      "size": {
+        "x": 6,
+        "y": 3
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          2
+        ],
+        "frames": {
+          "closed": "trailers-trailer-rusted-s-h1-fortified-2-door-closed",
+          "open": "trailers-trailer-rusted-s-h1-fortified-2-door-open",
+          "highlight": "trailers-trailer-rusted-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-trailers-8-39": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-0-0",
+          "gid": 241881,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 128,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-9-39": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-1-0",
+          "gid": 241882,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 144,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-10-39": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-2-0",
+          "gid": 241883,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 160,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-11-39": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-3-0",
+          "gid": 241884,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 176,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-12-39": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-4-0",
+          "gid": 241885,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 192,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-13-39": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-5-0",
+          "gid": 241886,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 208,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-8-40": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-0-1",
+          "gid": 241929,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 128,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-9-40": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-1-1",
+          "gid": 241930,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 144,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-10-40": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-2-1",
+          "gid": 241931,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 160,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-11-40": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-3-1",
+          "gid": 241932,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 176,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-12-40": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-4-1",
+          "gid": 241933,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 192,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-13-40": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-5-1",
+          "gid": 241934,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 208,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-8-41": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-0-2",
+          "gid": 241977,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 128,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-9-41": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-1-2",
+          "gid": 241978,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 144,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-10-41": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-2-2",
+          "gid": 241979,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 160,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-11-41": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-3-2",
+          "gid": 241980,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 176,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-12-41": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-4-2",
+          "gid": 241981,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 192,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-13-41": {
+          "name": "trailers-trailer-rusted-s-h1-fortified-2-5-2",
+          "gid": 241982,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 208,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-rusted-e-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, faded tan ribbed siding with a brown band, rust runs, rusted tin barrel roof with stains, door near the west end.",
+      "position": {
+        "x": 42,
+        "y": 36
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-42-36": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-0-0",
+          "gid": 241771,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-43-36": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-1-0",
+          "gid": 241772,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-42-37": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-0-1",
+          "gid": 241819,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-43-37": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-1-1",
+          "gid": 241820,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-42-38": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-0-2",
+          "gid": 241867,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-43-38": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-1-2",
+          "gid": 241868,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-42-39": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-0-3",
+          "gid": 241915,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-43-39": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-1-3",
+          "gid": 241916,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-42-40": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-0-4",
+          "gid": 241963,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-43-40": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-1-4",
+          "gid": 241964,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-42-41": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-0-5",
+          "gid": 242011,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-43-41": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-1-5",
+          "gid": 242012,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-42-42": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-0-6",
+          "gid": 242059,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-43-42": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-1-6",
+          "gid": 242060,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-42-43": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-0-7",
+          "gid": 242107,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 672,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-43-43": {
+          "name": "trailers-trailer-rusted-e-h1-fortified-2-1-7",
+          "gid": 242108,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 688,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-rusted-w-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, faded tan ribbed siding with a brown band, rust runs, rusted tin barrel roof with stains, door near the west end.",
+      "position": {
+        "x": 44,
+        "y": 36
+      },
+      "size": {
+        "x": 2,
+        "y": 8
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 96
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-44-36": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-0-0",
+          "gid": 241773,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 704,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-45-36": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-1-0",
+          "gid": 241774,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 720,
+            "y": 576
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-44-37": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-0-1",
+          "gid": 241821,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 704,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-45-37": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-1-1",
+          "gid": 241822,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 720,
+            "y": 592
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 96
+          }
+        },
+        "buildings-trailers-44-38": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-0-2",
+          "gid": 241869,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 704,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-45-38": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-1-2",
+          "gid": 241870,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 720,
+            "y": 608
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-44-39": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-0-3",
+          "gid": 241917,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 704,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-45-39": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-1-3",
+          "gid": 241918,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 720,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-44-40": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-0-4",
+          "gid": 241965,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 704,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-45-40": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-1-4",
+          "gid": 241966,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 720,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-44-41": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-0-5",
+          "gid": 242013,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 704,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-45-41": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-1-5",
+          "gid": 242014,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 720,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-44-42": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-0-6",
+          "gid": 242061,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 704,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-45-42": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-1-6",
+          "gid": 242062,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 720,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-44-43": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-0-7",
+          "gid": 242109,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 704,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-45-43": {
+          "name": "trailers-trailer-rusted-w-h1-fortified-2-1-7",
+          "gid": 242110,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 720,
+            "y": 688
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "trailers-trailer-rusted-n-h1-fortified-2": {
+      "description": "Single-wide mobile home, 6x2, faded tan ribbed siding with a brown band, rust runs, rusted tin barrel roof with stains, door near the west end.",
+      "position": {
+        "x": 26,
+        "y": 39
+      },
+      "size": {
+        "x": 6,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 96,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-trailers-26-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-0-0",
+          "gid": 241899,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-27-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-1-0",
+          "gid": 241900,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-28-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-2-0",
+          "gid": 241901,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-29-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-3-0",
+          "gid": 241902,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-30-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-4-0",
+          "gid": 241903,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-31-39": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-5-0",
+          "gid": 241904,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 624
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          }
+        },
+        "buildings-trailers-26-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-0-1",
+          "gid": 241947,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-27-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-1-1",
+          "gid": 241948,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-28-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-2-1",
+          "gid": 241949,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-29-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-3-1",
+          "gid": 241950,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -48,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-30-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-4-1",
+          "gid": 241951,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -64,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-31-40": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-5-1",
+          "gid": 241952,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 640
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -80,
+            "y": 16,
+            "width": 96,
+            "height": 32
+          }
+        },
+        "buildings-trailers-26-41": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-0-2",
+          "gid": 241995,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-27-41": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-1-2",
+          "gid": 241996,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-28-41": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-2-2",
+          "gid": 241997,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-29-41": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-3-2",
+          "gid": 241998,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-30-41": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-4-2",
+          "gid": 241999,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-31-41": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-5-2",
+          "gid": 242000,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 656
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-26-42": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-0-3",
+          "gid": 242043,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 416,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-27-42": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-1-3",
+          "gid": 242044,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 432,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-28-42": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-2-3",
+          "gid": 242045,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 448,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-29-42": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-3-3",
+          "gid": 242046,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 464,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-30-42": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-4-3",
+          "gid": 242047,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 480,
+            "y": 672
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-trailers-31-42": {
+          "name": "trailers-trailer-rusted-n-h1-fortified-2-5-3",
+          "gid": 242048,
+          "minimapColor": "#7a7870",
+          "position": {
+            "x": 496,
+            "y": 672
           },
           "size": {
             "x": 16,

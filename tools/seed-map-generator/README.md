@@ -54,6 +54,7 @@ scripts); everything else is in `lib/`, one module per phase, imported in a one-
 | `lib/ground-overlay.mjs` | layer 2: overlay materials, blob shaping, tile resolve, fords |
 | `lib/ground-underlay.mjs` | sand/forest-floor underlay, water occupancy |
 | `lib/structures.mjs` | decor, mounted weapons, compounds, buildings, fences, doors — each leaving a structure record |
+| `lib/districts.mjs` | districts (`CONFIG.districts`): a planned block inside a chunk — walled or open, rows of buildings on lanes or a cluster round an anchor — laid before the chunk's own structures |
 | `lib/props.mjs` | man-made tile props (`CONFIG.props`: shipping containers, …) against those structures and by paths |
 | `lib/containers.mjs` | crates and barrels against the walls of those structures, and in indoor rooms |
 | `lib/world-effects.mjs` | ambient effects (`CONFIG.worldEffects`: smoulders, steam over grate), the sparse `effects` array; own seeded stream, occupies nothing |
@@ -448,6 +449,21 @@ A sheet with `anchor: 'opening'` (`buildings-guardshacks`, a checkpoint booth) s
 (`openingSpots`): its sprite and `spacing` ring free, the ring clear of every road cell (each opening's trail
 inside the playable edge and its arrival, the two cells below a wall door) and the sprite at most two cells past
 it. No such spot: a random spot, as any sheet's.
+**Street lots.** A chunk's `rooms[].lots` (or its area type's `structures.lots`) — `'street'` for every sheet its
+`art` rolls, or a list of sheets — stands those sheets on a street lot (`streetSpots`): the footprint's south edge,
+where the door is, faces a road cell `spacing` + 1 to `spacing` + `buildings.streetReach` rows off (under the door, or
+anywhere along a doorless front), the sprite's `spacing` ring free and off every road cell. Roads are the chunk's
+painted paths — drawn before the buildings rather than with Layer 2 (`planPaths`, `plan.pathSpecs`), every brushed
+cell nothing has claimed — plus the openings' trails and the cells below a wall door. One draw picks among the lots;
+none fits: the random spot, as before. Every other building of the chunk keeps its ring off the roads too. A
+street-lot door that opens gets a 3-wide walk down to the road in the road's material (`planDoorWalk`) instead of
+the door apron, whose grass band would cut the road. Opted in: Town Center (`'street'`), Residential South (homes,
+garages, trailers, churches), Industrial Zone and Warehouse District (auto shops).
+Opting in re-rolls that chunk alone: `generateRoom` builds a street-lot chunk once without its lots, silently, to
+learn where that leaves the shared `rng()` stream (`rng.state()`) and the interior budget, then for real from the same
+start, and puts both back where the plain chunk left them — so the chunks after it are byte-identical. (Its
+interiors can run `interiors.maxTotal` over by the few more doors it opened; should the street pass throw, the
+plain chunk is kept.)
 A sheet's `companions` (sheet -> chance) stand a small building beside or behind it (an outhouse by a cabin, a
 mausoleum by a church); an enterable companion's door joins the door cells after its anchor's own.
 
@@ -537,6 +553,14 @@ colliders are untouched.
   ring and rolls one for all of it. A wall that changed material mid-run would read as two walls.
 - **Damage per cell**, as a block of the same piece: weathered, partly or heavily damaged, overgrown
   (`CONFIG.wallMaterials.levels`). A damaged piece keeps its connecting edges, so it joins any neighbour.
+- **Paired with the building inside.** A compound whose courtyard holds a sheet building whose sheet has a
+  `CONFIG.buildings.yardWalls` entry (cabins stone/hedge, homes hedge/brick, shops brick/concrete, police and clinics
+  concrete/brick, war-torn concrete and industrial concrete/brick heavy, military concrete only, churches and
+  mausoleums stone, farm stone/hedge, trailers hedge/concrete — the Walls table in
+  .dev/features/FEATURE-OUTDOOR-BUILDINGS.md) rolls its wall from it (`pairCompoundWalls`; absent `damage` /
+  `overgrown` are the chunk's), the first such building placed winning. `rooms[].yardWalls` is one entry for every
+  sheet building in that chunk (Town Center: sandstone 3, concrete 1, heavy). Same stream, same one roll per wall,
+  so a chunk with no paired compound is unchanged. A lone building's own yard wall is not generated yet.
 - **Data, not code.** An area type's `structures.walls` gives the material weights, the damage level
   and the overgrowth chance; `rooms[].walls` overrides it (the industrial chunks are concrete).
 - Its own seeded stream (`createRng` off the map id), so adding it moved no other roll.
@@ -564,6 +588,52 @@ Still commented out in `lib/structures.mjs`, not deleted:
 
 - **Vehicles / military props** — `placeVehicles`, retained and uncalled, because no V2 art
   exists for them yet. There is a note at the definition explaining what to restore.
+
+## Districts
+
+A district (`CONFIG.districts`, `lib/districts.mjs`) is a planned block INSIDE an existing chunk — the plot areas
+with no chunk of their own — rather than a chunk or an area type. `generateRoom` lays a room's districts (those
+whose `rooms` name it) at step 4b, after the openings, trails, connection doors and the planned-water reservation
+and before the plateaus, compounds and buildings, which then fill in round it; its records merge into the chunk's
+(compounds, building rects and doors, pens), so containers, props, interiors, wall skins and mounted guns treat
+them like the chunk's own.
+
+| District | Host | Block | Layout |
+|---|---|---|---|
+| `farmstead` | Southern Fields | 18-24 x 16-20, stone / hedge wall, gates S + E, grass yard | barn across the back (silo / shed / outhouse companions), greenhouse, farmhouse (`interiorKinds`), silo, shed, 1-2 pens; dirt-road track in from the S gate |
+| `trailer-park` | Residential South (edge) | 24-30 x 13-21, hedge / cinder wall, grass yard | 1-2 rows of trailers (sheds, a shanty) facing a gravel lane each, the lanes out through W + E gates |
+| `cemetery` | Residential South (edge) | 16-20 x 18-20, fieldstone / brick wall, gate S, grass yard | the church across the back, a gravel path up to its door, mausoleums round it |
+| `military-base` | Outskirts East, The Dead Zone | 22-30 x 16-26, concrete wall (heavy damage), gate S, the compound's floored yard | guard shack inside the gate, then yard rows of motor pool, barracks, Quonsets, radio shack, bunkers |
+| `downtown` | Warehouse District | 38-46 x 17, open | a 3-wide paved main street: police, fire station, clinic, gun shop, diner and storefronts facing it from the north, storefront facades (N facing) across it |
+
+- **The rectangle** is rolled from `size` and shrunk 2 at a time (height first) to its minimum until one fits:
+  it and a 1-tile ring round it all free interior (unoccupied, no structure) in the region the chunk's ways in
+  reach. That ring is a walkway round the block, so laying it can never cut off anything outside; `place: 'edge'`
+  takes one of those nearest the playable edge. None fitting skips the district with a log line (The Dead Zone's
+  river usually leaves no room for the base).
+- **Walls**: a district with `walls` is a wall compound on the rectangle (`stampWallCompound` with fixed `gates`
+  instead of rolled ones and no corner cut), skinned in its own material (`compound.walls`, which
+  `pairCompoundWalls` leaves alone). `yard: 'grass'` clears the courtyard floor the compound plans.
+- **Lanes** (`lane: { material, width }`) are reserved before any building and floored on the plan (`plan.path`
+  too, so path props line them); a gate's approach, inside and out, is reserved likewise.
+- **Buildings** are `CONFIG.buildings.sheets` sheets placed with `placeSheetBuilding` against a sub-interior (the
+  courtyard, or the rectangle and its ring) that names a tighter `spacing` (1). `rows`: bottom-aligned on each
+  lane, a spacing row between door and lane bridged by the street-lot `walk` once the door opens, S facings only
+  (`back` entries: N facings across the lane); a yard with no lane opens its next row below the tallest building of
+  the last. `cluster`: the `anchor` across the back of the yard (the lane is then laid up to its door), the rest
+  anywhere in the yard. A `gate` entry (the guard shack) stands by the gate's approach first (`anchor: 'opening'`).
+  Sheets a district fills to `perChunk` are dropped from the room's `art` (`remainingArt`), so there is one church.
+- **After**: the block is occupied (all but the strip inside its wall, which the containers line) and its unfloored
+  ground blocked, so none of the chunk's structures, patches or painted paths (street lots' roads) run into it.
+- **Interiors**: each district's `interiors` is added to the room's `maxInteriors` (`interiors.maxPerMap`, 5), and
+  its doors queue after the chunk's own, so a landmark keeps first call.
+- **The rng**: a district chunk is generated twice, like a street-lot chunk (`generateRoom`): once without its
+  districts, silently, then for real from the same `rng()` state, the stream and the interior budget put back where
+  the plain run left them. So adding or retuning a district re-rolls its own chunk only; a room with none draws
+  nothing in `placeDistricts`. Like street lots, a district chunk's extra interiors run over `interiors.maxTotal`.
+- **Limits.** The playable areas are 40-70 tiles across, so blocks are small and drop what does not fit: on seed
+  1337 the farmstead loses its greenhouse and pens, the cemetery keeps only the church's own mausoleum, the trailer
+  park gets one row, and The Dead Zone fits no base. TODO: grave props for the cemetery, a wrought-iron wall sheet.
 
 ## Containers
 

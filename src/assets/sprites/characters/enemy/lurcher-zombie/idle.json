@@ -1,0 +1,46 @@
+{
+  "frames": {
+    "idle_down_0": { "frame": { "x": 0, "y": 0, "w": 24, "h": 24 } },
+    "idle_down_1": { "frame": { "x": 24, "y": 0, "w": 24, "h": 24 } },
+    "idle_down_2": { "frame": { "x": 48, "y": 0, "w": 24, "h": 24 } },
+    "idle_down_3": { "frame": { "x": 72, "y": 0, "w": 24, "h": 24 } },
+    "idle_right_0": { "frame": { "x": 0, "y": 24, "w": 24, "h": 24 } },
+    "idle_right_1": { "frame": { "x": 24, "y": 24, "w": 24, "h": 24 } },
+    "idle_right_2": { "frame": { "x": 48, "y": 24, "w": 24, "h": 24 } },
+    "idle_right_3": { "frame": { "x": 72, "y": 24, "w": 24, "h": 24 } },
+    "idle_right_4": { "frame": { "x": 0, "y": 48, "w": 24, "h": 24 } },
+    "idle_right_5": { "frame": { "x": 24, "y": 48, "w": 24, "h": 24 } },
+    "idle_right_6": { "frame": { "x": 48, "y": 48, "w": 24, "h": 24 } },
+    "idle_right_7": { "frame": { "x": 72, "y": 48, "w": 24, "h": 24 } },
+    "idle_right_8": { "frame": { "x": 0, "y": 72, "w": 24, "h": 24 } },
+    "idle_right_9": { "frame": { "x": 24, "y": 72, "w": 24, "h": 24 } },
+    "idle_right_10": { "frame": { "x": 48, "y": 72, "w": 24, "h": 24 } },
+    "idle_right_11": { "frame": { "x": 72, "y": 72, "w": 24, "h": 24 } },
+    "idle_up_0": { "frame": { "x": 0, "y": 96, "w": 24, "h": 24 } },
+    "idle_up_1": { "frame": { "x": 24, "y": 96, "w": 24, "h": 24 } },
+    "idle_up_2": { "frame": { "x": 48, "y": 96, "w": 24, "h": 24 } },
+    "idle_up_3": { "frame": { "x": 72, "y": 96, "w": 24, "h": 24 } },
+    "idle_down_right_0": { "frame": { "x": 0, "y": 120, "w": 24, "h": 24 } },
+    "idle_down_right_1": { "frame": { "x": 24, "y": 120, "w": 24, "h": 24 } },
+    "idle_down_right_2": { "frame": { "x": 48, "y": 120, "w": 24, "h": 24 } },
+    "idle_down_right_3": { "frame": { "x": 72, "y": 120, "w": 24, "h": 24 } },
+    "idle_up_right_0": { "frame": { "x": 0, "y": 144, "w": 24, "h": 24 } },
+    "idle_up_right_1": { "frame": { "x": 24, "y": 144, "w": 24, "h": 24 } },
+    "idle_up_right_2": { "frame": { "x": 48, "y": 144, "w": 24, "h": 24 } },
+    "idle_up_right_3": { "frame": { "x": 72, "y": 144, "w": 24, "h": 24 } }
+  },
+  "animations": {
+    "idle_down": ["idle_down_0", "idle_down_1", "idle_down_2", "idle_down_3"],
+    "idle_right": ["idle_right_0", "idle_right_1", "idle_right_2", "idle_right_3", "idle_right_4", "idle_right_5", "idle_right_6", "idle_right_7", "idle_right_8", "idle_right_9", "idle_right_10", "idle_right_11"],
+    "idle_up": ["idle_up_0", "idle_up_1", "idle_up_2", "idle_up_3"],
+    "idle_down_right": ["idle_down_right_0", "idle_down_right_1", "idle_down_right_2", "idle_down_right_3"],
+    "idle_up_right": ["idle_up_right_0", "idle_up_right_1", "idle_up_right_2", "idle_up_right_3"]
+  },
+  "meta": {
+    "image": "16x16-idle-sheet.png",
+    "size": { "w": 96, "h": 168 },
+    "scale": 1,
+    "fps": 6,
+    "loop": true
+  }
+}

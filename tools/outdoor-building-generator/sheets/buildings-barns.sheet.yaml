@@ -20,3 +20,7 @@ entries:
   - {model: ../models/barns/barn-small.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/barns/barn-medium.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/barns/barn-arched.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
+  # cross-cutting layer variants (opt-in conditions, README "Conditions" / "Layers")
+  - {model: ../models/barns/barn-small.building.yaml, conditions: [mossy-1, mossy-2]}
+  - {model: ../models/barns/barn-medium.building.yaml, conditions: [mossy-1, mossy-2]}
+  - {model: ../models/barns/barn-arched.building.yaml, conditions: [mossy-1, mossy-2]}

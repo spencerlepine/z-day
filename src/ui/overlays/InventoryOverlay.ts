@@ -33,22 +33,22 @@
  *
  * ### The item tooltip
  *
- * There is no fixed side detail panel. The highlighted item's details float in an
- * `AnchoredTooltip` (`../components/ItemTooltip`) pinned to the highlighted cell — a grid cell or
- * a slot, whichever the cursor is on — flipping side to stay inside the viewport and allowed to
- * overflow the frame. An empty cell shows nothing. The same component, styled tighter, is the
- * item-action key popup, so the keys appear exactly where the text they replace was.
+ * There is no fixed side detail panel, and nothing floats while the cursor just walks. Pressing `D`
+ * on an item (ITEM_ACTION) shows two `AnchoredTooltip`s (`../components/ItemTooltip`) pinned to
+ * that cell — a grid cell or a slot, whichever the cursor is on: the item's details on one flank and
+ * the key popup (styled tighter) on the other. Each side is picked to fit the viewport, and the
+ * boxes may overflow the frame.
  *
  * ### The three modes
  *
  * `InventoryMode` replaced a boolean `selectMode`, because confirming an item is now two steps
  * rather than one, and every action key used to be live on the grid at once:
  *
- *  - **DEFAULT** — the cursor walks the three regions and the tooltip follows it. `W` raises the
+ *  - **DEFAULT** — the cursor walks the three regions, with no tooltip. `W` raises the
  *    sort confirmation (the shared `ConfirmModal`, which owns the keyboard while it is up).
  *    `D` on an empty cell does nothing at all.
  *  - **ITEM_ACTION** — entered by `D` on a cell holding something. The cell is force-selected
- *    (arrows are inert), everything else greys out, and the tooltip is replaced by a key popup
+ *    (arrows are inert), everything else greys out, and the item tooltip appears beside a key popup
  *    offering only what applies: Consume/Equip/Drop for an inventory item, and **Unequip** alone
  *    for a slot in the player section. Consume/Drop decrement the stack and stay here while it
  *    still has items.
@@ -93,7 +93,7 @@ import {
   VISIBLE_ROWS,
   voidCellHtml,
 } from '../components/ItemGrid';
-import { AnchoredTooltip } from '../components/ItemTooltip';
+import { AnchoredTooltip, TooltipPlacement } from '../components/ItemTooltip';
 import {
   equippedSlotCount,
   slotIconHtml,
@@ -335,13 +335,6 @@ const INVENTORY_TAB_HEIGHT_U =
 const SHORT_FRAME_HEIGHT_U = Math.round((FRAME_WIDTH_U * 33) / 100) * 2;
 
 /**
- * How long the item tooltip stays up on one cell before fading out (ms). It is a reminder, not a
- * panel — so it shows itself unprompted and then gets out of the way, and moving the cursor onto
- * another item is what brings it back.
- */
-const TOOLTIP_LIFETIME_MS = 1800;
-
-/**
  * How far a scrollable pane — the Monsterdex — moves per arrow press
  * (UI units; converted to real px on use).
  */
@@ -426,14 +419,8 @@ export class InventoryOverlay {
    */
   private onDrop: ((drops: InventorySlot[]) => void) | null = null;
   private isOpen = false;
-  /** The highlighted item's details, and — in the two action modes — the key popup replacing them. */
+  /** The selected item's details — shown only in ITEM_ACTION, beside the key popup. */
   private itemTooltip = new AnchoredTooltip();
-  /**
-   * Which cell the tooltip is currently timing, and when that timing started — see `syncFloaters`.
-   * `null` means nothing has been highlighted yet, so the next frame starts a fresh countdown.
-   */
-  private tooltipKey: string | null = null;
-  private tooltipShownAt = 0;
   private actionPopup = new AnchoredTooltip('inv-action-popup');
   /** The "Sort inventory?" prompt. Owns the keyboard for as long as it is up — see `update`. */
   private confirmModal = new ConfirmModal();
@@ -1682,41 +1669,30 @@ export class InventoryOverlay {
     const anchor = cell.getBoundingClientRect();
 
     if (this.mode === InventoryMode.DEFAULT) {
+      this.hideItemTooltip();
       this.actionPopup.hide();
-      const itemId = this.highlightedItemId(state);
-      const def = itemId ? ITEM_REGISTRY[itemId] : undefined;
-      if (def) {
-        /*
-         * The countdown is keyed on *what* is highlighted, not on the fact that a key was pressed:
-         * walking onto a different cell restarts it, while re-rendering in place (a stack shrinking,
-         * a window resize) does not, so the fade can't be held off by anything but a real move.
-         */
-        const key = `${this.region}:${this.cursorRow}:${this.regionCol()}:${itemId}`;
-        if (key !== this.tooltipKey) {
-          this.tooltipKey = key;
-          this.tooltipShownAt = performance.now();
-        }
-        this.itemTooltip.setFaded(performance.now() - this.tooltipShownAt > TOOLTIP_LIFETIME_MS);
-        this.itemTooltip.show(anchor, itemDetailHtml(def));
-      } else {
-        // An empty cell isn't "the same item still highlighted", so it releases the key too.
-        this.hideItemTooltip();
-      }
       return;
     }
 
-    this.hideItemTooltip();
-    this.actionPopup.show(anchor, this.actionPopupHtml(state));
+    /*
+     * ITEM_ACTION shows the item's details beside its key popup, on opposite flanks of the cell. The
+     * details are placed first since they are the bigger box; the popup then takes the other side,
+     * or drops above/below when that side doesn't fit. SLOT_SELECT anchors on the destination slot,
+     * not the item, so it shows the key popup alone.
+     */
+    const itemId = this.mode === InventoryMode.ITEM_ACTION ? this.highlightedItemId(state) : null;
+    const def = itemId ? ITEM_REGISTRY[itemId] : undefined;
+    if (def) {
+      const infoSide = this.itemTooltip.show(anchor, itemDetailHtml(def));
+      const popupSide = infoSide === TooltipPlacement.LEFT ? TooltipPlacement.RIGHT : TooltipPlacement.LEFT;
+      this.actionPopup.show(anchor, this.actionPopupHtml(state), { prefer: popupSide, avoid: infoSide });
+    } else {
+      this.hideItemTooltip();
+      this.actionPopup.show(anchor, this.actionPopupHtml(state));
+    }
   }
 
-  /**
-   * The only way the item tooltip goes away, so every path that drops it also forgets which cell it
-   * was timing. That's what makes it come back at full opacity — closing the menu, stepping into an
-   * item action, or passing over an empty cell all restart the countdown on the next item shown.
-   */
   private hideItemTooltip() {
-    this.tooltipKey = null;
-    this.itemTooltip.setFaded(false);
     this.itemTooltip.hide();
   }
 

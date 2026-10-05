@@ -1746,6 +1746,8 @@ export const CONFIG = {
     // area type's `structures.art` rolls the sheet (`placeSheetBuilding`). Per sheet, weights of the
     // variant's model, facing, height and condition (`<model>-<facing>-h<height>-<condition>` in the sheet
     // JSON). Only a south facing has a door; the turned ones are facades.
+    // Opt-in layer conditions (`fortified-1/-2` survivors / overrun, `mossy-1/-2` north-side
+    // roof moss) are rolled like any other; a sheet too full for them names its overflow sheet in `layers`.
     sheets: {
       'buildings-cabins': {
         models: { 'cabins-cabin': 3, 'cabins-cabin-shed': 2 },
@@ -1753,7 +1755,7 @@ export const CONFIG = {
         interiorKinds: { 'cabins-cabin-shed': 'cabin-shed' },
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 3, 2: 1 },
-        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'fortified-1': 0.5, 'fortified-2': 0.3, 'mossy-1': 1, 'mossy-2': 0.5 },
         // An outhouse beside the cabin (`companions`: sheet -> chance, placed `spacing` off its side or back).
         companions: { 'buildings-outhouses': 0.6, 'buildings-sheds': 0.3 },
       },
@@ -1765,18 +1767,18 @@ export const CONFIG = {
         interiorKind: 'shanty',
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1 },
-        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'fortified-1': 0.5, 'fortified-2': 0.3 },
       },
       // '90s single-wide trailers (6x2 h1, enterable from the south): off-white brown band, off-white blue band,
       // faded tan with a rusted roof; and one tipped over onto its front (6x1 h2 facade, door: null). Residential
       // South and forest edges (`art`). Standing ones are h1 only, the tipped one h2 only: a missing combination
-      // re-rolls, so it turns up ~1 in 7. TODO(trailer park): no area yet.
+      // re-rolls, so it turns up ~1 in 7. And Residential South's `trailer-park` district (`CONFIG.districts`).
       'buildings-trailers': {
         models: { 'trailers-trailer-cream': 2, 'trailers-trailer-white': 2, 'trailers-trailer-rusted': 2, 'trailers-trailer-tipped': 2 },
         interiorKind: 'trailer',
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 2, 2: 1 },
-        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'fortified-1': 0.5, 'fortified-2': 0.3 },
       },
       // Ranger station (tan boards, tin gable) and hunting cabin (brown boards, shake gable), 4x3 h2: Pinewood
       // Trail's lot beside the clearing (FOREST_PATH `trail.lot`), so south facing only (the lot fits a 4x6 sprite).
@@ -1786,9 +1788,9 @@ export const CONFIG = {
         interiorKind: 'ranger-station',
         facings: { S: 1 },
         heights: { 2: 1 },
-        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'mossy-1': 1, 'mossy-2': 0.5 },
       },
-      // Outhouses (1x1 facades): only ever a companion of a cabin. TODO(farm): a barn's companion too.
+      // Outhouses (1x1 facades): only ever a companion of a cabin or a barn.
       'buildings-outhouses': {
         models: { 'outhouses-outhouse-tin': 2, 'outhouses-outhouse-rust': 2, 'outhouses-outhouse-tar': 1 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
@@ -1800,11 +1802,11 @@ export const CONFIG = {
         models: { 'barns-barn-small': 3, 'barns-barn-medium': 2, 'barns-barn-arched': 2 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 2: 1, 3: 1 },   // small is h2 only, medium / arched h3 only: placeSheetBuilding re-rolls a missing variant
-        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'mossy-1': 1, 'mossy-2': 0.5 },
         companions: { 'buildings-outhouses': 0.4, 'buildings-sheds': 0.5, 'buildings-silos': 0.5 },
       },
       // Farm silos (2x2 h3 facades, round: S only): galvanized grain bin, concrete-stave silo, wooden water tank
-      // on a pump house. Only ever a companion of a barn. TODO(farm): no farm area yet.
+      // on a pump house. A companion of a barn, and the `farmstead` district (`CONFIG.districts`).
       'buildings-silos': {
         models: { 'silos-silo-bin': 2, 'silos-silo-stave': 1, 'silos-water-tank': 1 },
         facings: { S: 1 },
@@ -1822,7 +1824,7 @@ export const CONFIG = {
         anchor: 'water-north',
         facings: { S: 1 },
         heights: { 1: 1 },
-        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'mossy-1': 1, 'mossy-2': 0.5 },
       },
       // Farm greenhouses (4x3 h1, enterable from the south): white-framed glass gable, polycarbonate hoop house
       // (Southern Fields). No burnt variant: `damaged` is the shattered-glass one.
@@ -1839,14 +1841,18 @@ export const CONFIG = {
         models: { 'homes-box-cream': 2, 'homes-box-grey': 2, 'homes-box-green': 2, 'homes-l-cream': 1, 'homes-l-grey': 1, 'homes-l-green': 1 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1, 2: 1 },
-        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1, 'fortified-1': 0.5, 'fortified-2': 0.3 },
+        // The layer variants (fortified) are packed into an overflow sheet, `layers` (placeSheetBuilding).
+        layers: 'buildings-homes-layers',
         companions: { 'buildings-sheds': 0.3 },   // a backyard shed beside or behind the house
       },
       'buildings-homes-2': {
         models: { 'homes-t-cream': 1, 'homes-t-grey': 1, 'homes-t-green': 1, 'homes-garage-cream': 1, 'homes-garage-grey': 1, 'homes-garage-green': 1 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1, 2: 1 },
-        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, burnt: 1, 'fortified-1': 0.5, 'fortified-2': 0.3 },
+        // The layer variants (fortified) are packed into an overflow sheet, `layers` (placeSheetBuilding).
+        layers: 'buildings-homes-2-layers',
         companions: { 'buildings-sheds': 0.3 },   // a backyard shed beside or behind the house
       },
       // Detached garages, 1-car 3x3 and 2-car 5x3 (Residential South, rarer than homes). Roll-up door down =
@@ -1872,7 +1878,7 @@ export const CONFIG = {
         },
         facings: { S: 2, E: 1, W: 1, N: 1 },
         heights: { 1: 1 },
-        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 1, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'mossy-1': 1, 'mossy-2': 0.5 },
       },
       // War-torn concrete (The Dead Zone, Outskirts East, Factory Grounds): standing blocks (h2-h3, all six
       // conditions, enterable from the south), shelled ruins (h2-h3, intact / burnt, facades) and leftover
@@ -1918,7 +1924,7 @@ export const CONFIG = {
       },
       // Gothic family mausoleums (3x3 h1-h2): granite front gable, fieldstone hip, flat limestone (sealed facades) and the
       // granite one with its bronze door standing open (enterable from the south). Only ever a companion of a church.
-      // TODO(cemetery): no area yet. The open door leads into the one-room crypt (`CONFIG.mausoleumInteriors`).
+      // And the `cemetery` district (`CONFIG.districts`). The open door leads into the one-room crypt (`CONFIG.mausoleumInteriors`).
       'buildings-mausoleums': {
         models: { 'mausoleums-granite': 3, 'mausoleums-fieldstone': 2, 'mausoleums-flat': 2, 'mausoleums-open': 2 },
         interiorKind: 'mausoleum',
@@ -1929,7 +1935,7 @@ export const CONFIG = {
       // Cold War concrete pillboxes (3x3) and bunkers (5x3), h1 facades with firing slits, no doors: standing
       // (intact / abandoned / damaged / burnt) and blasted by `ruin_edge` (intact / abandoned-1 / burnt; missing
       // combinations re-roll). The checkpoint chunks (Outskirts East, Factory Grounds, The Dead Zone) via
-      // `rooms[].art`. TODO(military base): no area yet.
+      // `rooms[].art`, and the `military-base` district (`CONFIG.districts`).
       'buildings-bunkers': {
         models: { 'bunkers-pillbox-small': 3, 'bunkers-bunker-medium': 3, 'bunkers-pillbox-small-blasted': 2, 'bunkers-bunker-medium-blasted': 2 },
         facings: { S: 3, E: 1, W: 1, N: 1 },
@@ -1962,7 +1968,7 @@ export const CONFIG = {
       // WWII / Cold War corrugated steel Quonset huts (4x6 h2, the door in the south end wall): galvanized with a
       // plywood end wall, olive-drab with an entry vestibule, rusted with a patched galvanized end (no collapsed:
       // its fallen beams are timber). The checkpoint chunks (Outskirts East, Factory Grounds, The Dead Zone) via
-      // `rooms[].art`; doors lead into `quonsetInteriors`. TODO(military base): no area yet.
+      // `rooms[].art`; doors lead into `quonsetInteriors`; and the `military-base` district.
       'buildings-quonsets': {
         models: { 'quonsets-quonset-galv': 2, 'quonsets-quonset-olive': 2, 'quonsets-quonset-rust': 1 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
@@ -1972,12 +1978,12 @@ export const CONFIG = {
       },
       // Cold War single-storey Army barracks (8x3 h1, one south entry door over a concrete stoop): white clapboard and
       // olive-drab clapboard under shallow tin gables with a turbine vent row, grey cinder block under a flat tar roof.
-      // Outskirts East and The Dead Zone `rooms[].art` 0.5; doors lead into `barracksInteriors`. TODO(military base).
+      // Outskirts East and The Dead Zone `rooms[].art` 0.5; doors lead into `barracksInteriors`; and the `military-base` district.
       'buildings-barracks': {
         models: { 'barracks-barracks-white': 2, 'barracks-barracks-olive': 2, 'barracks-barracks-block': 1 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1 },
-        conditions: { intact: 2, 'abandoned-1': 1, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 2, 'abandoned-1': 1, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'fortified-2': 0.3 },
         interiorKind: 'barracks',
         // The flat-roofed cinder-block model stands in for the mess hall (no mess hall building yet).
         interiorKinds: { 'barracks-barracks-block': 'mess-hall' },
@@ -1986,13 +1992,13 @@ export const CONFIG = {
       // steel, bare grey block; cables down the front into a junction box, flat tar roof with an antenna mast, a
       // satellite dish, solar panels and a steel water tank (no collapsed: re-rolls). The checkpoint chunks
       // (Outskirts East, The Dead Zone) via `rooms[].art` 0.4, `perChunk: 1`; doors lead into `radioShackInteriors`.
-      // TODO(military base): no area yet.
+      // And the `military-base` district (`CONFIG.districts`).
       'buildings-radio': {
         models: { 'radio-radio-block': 2, 'radio-radio-steel': 2, 'radio-radio-grey': 1 },
         perChunk: 1,
         facings: { S: 4, E: 1, W: 1, N: 1 },
         heights: { 1: 1 },
-        conditions: { intact: 2, 'abandoned-1': 1, 'abandoned-2': 2, damaged: 1, burnt: 1 },
+        conditions: { intact: 2, 'abandoned-1': 1, 'abandoned-2': 2, damaged: 1, burnt: 1, 'fortified-2': 0.3 },
         interiorKind: 'radio-shack',
       },
       // Checkpoint guard shacks (2x2 h1 facades: olive steel booth, cinder-block booth, white plywood booth, each
@@ -2010,7 +2016,7 @@ export const CONFIG = {
       // steel person door south): olive-drab under a galvanized gable (3 bays), galvanized under a low barrel (2 wide
       // bays), olive-drab under a rusted gable (2 open bays) (no collapsed: re-rolls). Outskirts East and The Dead
       // Zone `rooms[].art` 0.5, Factory Grounds 0.3; doors lead into the motor pool garage (`motorPoolInteriors`).
-      // TODO(military base): no area yet.
+      // And the `military-base` district (`CONFIG.districts`).
       'buildings-motorpools': {
         models: { 'motorpools-olive-gable': 2, 'motorpools-galv-barrel': 2, 'motorpools-olive-rust': 1 },
         facings: { S: 4, E: 1, W: 1, N: 1 },
@@ -2066,7 +2072,9 @@ export const CONFIG = {
         interiorKind: 'storefront',
         facings: { S: 8, E: 1, W: 1, N: 1 },
         heights: { 1: 1, 2: 1 },
-        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'fortified-1': 0.5, 'fortified-2': 0.3 },
+        // The layer variants (fortified) are packed into an overflow sheet, `layers` (placeSheetBuilding).
+        layers: 'buildings-shops-layers',
         // A newsstand / food stand / booth beside the storefront (`buildings-kiosks`).
         companions: { 'buildings-kiosks': 0.3 },
       },
@@ -2106,7 +2114,7 @@ export const CONFIG = {
         interiorKind: 'gun-shop',
         facings: { S: 8, E: 1, W: 1, N: 1 },
         heights: { 1: 1 },
-        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'fortified-1': 0.5, 'fortified-2': 0.3 },
       },
       // '90s small-town police stations (6x4 h2, enterable by the front door): red brick with a recessed glass entry
       // under a concrete hood and a rooftop flagpole, tan-painted block with an east entry under a canopy on posts, and
@@ -2142,7 +2150,7 @@ export const CONFIG = {
         interiorKind: 'police',
         facings: { S: 8, E: 1, W: 1, N: 1 },
         heights: { 2: 1 },
-        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1 },
+        conditions: { intact: 2, 'abandoned-1': 2, 'abandoned-2': 2, damaged: 1, burnt: 1, collapsed: 1, 'fortified-2': 0.3 },
       },
       // '90s small-town fire stations (6x4 h2, enterable by the steel person door; the two roll-up apparatus bays are
       // art): flat-roofed red brick (west bay run up), a gabled two-bay hall with a flat office wing, and brown brick
@@ -2257,6 +2265,126 @@ export const CONFIG = {
     // Free tiles kept around a compound, so two never share a wall — the gap between a
     // pair of them is what makes an alley.
     spacing: 2,
+  },
+
+  // Districts (`lib/districts.mjs`): a planned block inside an existing chunk, laid before its compounds and
+  // buildings, which fill in round it. Per district: `rooms` (chunk names) that host one; `size` (`w` / `h`
+  // ranges, shrunk 2 at a time to the minimum where none fits); `place` ('edge': nearest the playable edge, else
+  // anywhere); `walls` (as in `areaTypes[area].structures.walls`, null for an open block): a wall compound on the
+  // rectangle in that material, its `gates` on those sides ('W' / 'E' of a `rows` block: where its lanes run
+  // out; any other side: one gate at a random spot), `yard: 'grass'` keeping its courtyard unfloored; `lane`
+  // (`{ material, width }`, or none): the road the buildings face; `layout` — 'rows' (rows of buildings facing
+  // S onto a lane below each, `back` ones as N-facing facades across it, at most `rows.max` rows) or 'cluster'
+  // (the `anchor` across the back of the yard, its lane up from the first gate, the rest anywhere in it);
+  // `spacing`, the free tiles round each building (`buildings.spacing` where absent);
+  // `buildings` (`{ sheet, count }`, placed in order; `gate`: beside a gate first, by its `anchor: 'opening'`);
+  // `pens` (fence pens in the yard); `interiors`, added to the room's `maxInteriors` for its doors.
+  districts: {
+    // A walled farmstead: the barn across the back (its silo / shed / outhouse companions), a greenhouse, a
+    // farmhouse (Southern Fields' `interiorKinds`), pens, and the dirt farm track in from the field gate.
+    farmstead: {
+      rooms: ['Southern Fields'],
+      size: { w: { min: 18, max: 24 }, h: { min: 16, max: 20 } },
+      place: 'any',
+      spacing: 1,
+      walls: { materials: { stone: 2, hedge: 1 }, damage: 'partial', overgrown: 0.35 },
+      gates: ['S', 'E'],
+      yard: 'grass',
+      lane: { material: Material.DIRT_ROAD, width: 2 },
+      layout: 'cluster',
+      buildings: [
+        { sheet: 'buildings-barns', count: { min: 1, max: 1 }, anchor: true },
+        { sheet: 'buildings-greenhouses', count: { min: 1, max: 1 } },
+        { sheet: 'buildings-homes', count: { min: 0, max: 1 } },
+        { sheet: 'buildings-silos', count: { min: 0, max: 1 } },
+        { sheet: 'buildings-sheds', count: { min: 0, max: 1 } },
+      ],
+      pens: { min: 1, max: 2 },
+      interiors: 2,
+    },
+    // A trailer park on the edge of town: two rows of single-wides facing a gravel lane each, the lanes out
+    // through gates in a hedge (now and then cinder) lot wall, sheds and a shanty in the gaps.
+    'trailer-park': {
+      rooms: ['Residential South'],
+      size: { w: { min: 24, max: 30 }, h: { min: 13, max: 21 } },
+      place: 'edge',
+      spacing: 1,
+      walls: { materials: { hedge: 2, concrete: 1 }, damage: 'partial', overgrown: 0.25 },
+      gates: ['W', 'E'],
+      yard: 'grass',
+      lane: { material: Material.GRAVEL, width: 2 },
+      layout: 'rows',
+      rows: { max: 2 },
+      buildings: [
+        { sheet: 'buildings-trailers', count: { min: 4, max: 6 } },
+        { sheet: 'buildings-sheds', count: { min: 1, max: 2 } },
+        { sheet: 'buildings-shanties', count: { min: 0, max: 1 } },
+      ],
+      interiors: 4,
+    },
+    // The churchyard at the edge of town: the church across the back, a gravel path up to it from the gate, family
+    // mausoleums round it, inside a fieldstone wall (no wrought-iron wall sheet). TODO(cemetery): headstones /
+    // graves (no grave props yet).
+    cemetery: {
+      rooms: ['Residential South'],
+      size: { w: { min: 16, max: 20 }, h: { min: 18, max: 20 } },
+      place: 'edge',
+      spacing: 1,
+      walls: { materials: { stone: 3, brick: 1 }, damage: 'partial', overgrown: 0.4 },
+      gates: ['S'],
+      yard: 'grass',
+      lane: { material: Material.GRAVEL_PATH, width: 2 },
+      layout: 'cluster',
+      buildings: [
+        { sheet: 'buildings-churches', count: { min: 1, max: 1 }, anchor: true },
+        { sheet: 'buildings-mausoleums', count: { min: 2, max: 4 } },
+      ],
+      interiors: 2,
+    },
+    // A walled base in the checkpoint chunks: a concrete-walled compound, a guard shack inside its one gate, and
+    // rows of the motor pool, barracks, Quonsets, the radio shack and bunkers facing the floored yard. The Dead
+    // Zone's river leaves it no room on most seeds (the lab's head-house stands there alone).
+    'military-base': {
+      rooms: ['Outskirts East', 'The Dead Zone'],
+      size: { w: { min: 22, max: 30 }, h: { min: 16, max: 26 } },
+      place: 'any',
+      spacing: 1,
+      walls: { materials: { concrete: 1 }, damage: 'heavy', overgrown: 0.1 },
+      gates: ['S'],
+      layout: 'rows',
+      rows: { max: 2 },
+      buildings: [
+        { sheet: 'buildings-guardshacks', count: { min: 1, max: 1 }, gate: true },
+        { sheet: 'buildings-motorpools', count: { min: 1, max: 1 } },
+        { sheet: 'buildings-barracks', count: { min: 1, max: 2 } },
+        { sheet: 'buildings-quonsets', count: { min: 1, max: 2 } },
+        { sheet: 'buildings-radio', count: { min: 1, max: 1 } },
+        { sheet: 'buildings-blast-bunkers', count: { min: 0, max: 1 } },
+        { sheet: 'buildings-bunkers', count: { min: 1, max: 2 } },
+      ],
+      interiors: 6,
+    },
+    // Main street: a paved road with the civic buildings and storefronts facing it from the north, and more
+    // storefronts' backs across it (N-facing facades) — the town-type downtown block (Town Center is desert).
+    downtown: {
+      rooms: ['Warehouse District'],
+      size: { w: { min: 38, max: 46 }, h: { min: 17, max: 17 } },
+      place: 'any',
+      spacing: 1,
+      lane: { material: Material.PAVED_ROAD, width: 3 },
+      layout: 'rows',
+      rows: { max: 1 },
+      buildings: [
+        { sheet: 'buildings-police', count: { min: 1, max: 1 } },
+        { sheet: 'buildings-firestations', count: { min: 1, max: 1 } },
+        { sheet: 'buildings-clinics', count: { min: 1, max: 1 } },
+        { sheet: 'buildings-gunshops', count: { min: 1, max: 1 } },
+        { sheet: 'buildings-diners', count: { min: 1, max: 1 } },
+        { sheet: 'buildings-shops', count: { min: 2, max: 3 } },
+        { sheet: 'buildings-shops', count: { min: 4, max: 5 }, back: true },
+      ],
+      interiors: 6,
+    },
   },
 
   // Mounted guns (`MountedWeaponSystem` in the game), written to a map's `mountedWeapons`. Meant for

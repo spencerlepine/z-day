@@ -23,3 +23,6 @@ entries:
   - {model: ../models/gunshops/gunshop-brick.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/gunshops/sporting-block.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
   - {model: ../models/gunshops/gunshop-fortified.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt, collapsed]}
+  # cross-cutting layer variants (opt-in conditions, README "Conditions" / "Layers")
+  - {model: ../models/gunshops/gunshop-brick.building.yaml, conditions: [fortified-1, fortified-2]}
+  - {model: ../models/gunshops/sporting-block.building.yaml, conditions: [fortified-1, fortified-2]}

@@ -1,7 +1,7 @@
 # Cross-cutting layers demo: the fortified conditions on a pitched roof (the roof message is painted
-# square to the camera on the slope) and graffiti once the street has gone.
+# square to the camera on the slope).
 name: layers-house-gable-fortified
-description: Shingle gable house, 5x4, two storeys; fortified conditions, graffiti when abandoned.
+description: Shingle gable house, 5x4, two storeys; fortified conditions.
 footprint: [5, 4]
 heights: [2, 1]
 entry: enter
@@ -11,5 +11,3 @@ roof: {type: gable, ridge: x, pitch: 0.6, overhang: 2}
 door: {x: 34, w: 9, h: 13}
 windows: {spacing: 24}
 mockup_conditions: [fortified-1, fortified-2]
-features:
-  - {type: graffiti, count: 3, seed: 4, conditions: [abandoned, damaged, burnt, collapsed]}

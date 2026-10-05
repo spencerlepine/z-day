@@ -852,12 +852,12 @@ def roof_scatter(f, block_px, inset, seed):
     return out
 
 
-# --- cross-cutting layers (opt-in): survivor fortification, painted symbols, graffiti, drips, north moss.
+# --- cross-cutting layers (opt-in): survivor fortification, painted symbols, drips, north moss.
 # Painted marks are pixel masks (rows top -> bottom) laid as 1 px decal runs: on a wall in the wall
 # frame (1:1 with the screen when the wall faces the camera), on a roof as screen-aligned prisms so the
 # letters stay square on any roof shape and in any facing.
 
-LAYER_FEATURES = ("graffiti", "paint", "smear", "barricade", "drips")   # laid in model.py after the windows
+LAYER_FEATURES = ("paint", "smear", "barricade", "drips")   # laid in model.py after the windows
 SCRAP_MATS = ("layer_scrap_tin", "plate_rust", "layer_scrap_ply", "layer_scrap_galv")
 
 
@@ -922,47 +922,6 @@ def text_mask(text=None, glyph=None, scale=1):
                 cols.append(PAINT_GLYPHS[ch])
         m = np.concatenate(cols, 1) if cols else np.zeros((5, 1), bool)
     return np.kron(m, np.ones((scale, scale), bool)).astype(bool)
-
-
-TAG_LETTERS = "AEKNRSTXZ"
-
-
-def tag_mask(seed, letters=None):
-    """A spray tag: 3-4 letters, italic, each bobbing a pixel, run together over a swoosh underline."""
-    r = lambda k: hash01(k, seed, 63)
-    if letters is None:
-        n = 3 + int(r(0) * 2)
-        letters = "".join(TAG_LETTERS[int(r(1 + k) * len(TAG_LETTERS))] for k in range(n))
-    gl = [PAINT_GLYPHS[c] for c in letters]
-    W = sum(g.shape[1] for g in gl) + len(gl) + 5
-    m = np.zeros((8, W), bool)
-    x = 1
-    for k, g in enumerate(gl):
-        dy = int(r(10 + k) * 2)
-        for row in range(5):
-            sh = (4 - row) // 2                                  # italic: the top leans right
-            m[row + dy, x + sh:x + sh + g.shape[1]] |= g[row]
-        x += g.shape[1] + (1 if r(20 + k) < 0.7 else 0)
-    m[7, 0:x] = True                                             # the swoosh under it, flicked up at the end
-    m[6, x:x + 1] = True
-    m[5, x + 1:x + 2] = True
-    return m[:, :max(x + 2, 1)]
-
-
-def throwup_mask(seed, letters=None):
-    """A throw-up: 2-3 bubble letters (scale 2), filled, with a 1 px outline round them. -> (fill, outline)."""
-    r = lambda k: hash01(k, seed, 64)
-    if letters is None:
-        n = 2 + int(r(0) * 2)
-        letters = "".join("AEKNORSZ"[int(r(1 + k) * 8)] for k in range(n))
-    fill = text_mask(letters, scale=2)
-    fill = np.pad(fill, 1)
-    near = fill.copy()
-    near[1:] |= fill[:-1]
-    near[:-1] |= fill[1:]
-    near[:, 1:] |= fill[:, :-1]
-    near[:, :-1] |= fill[:, 1:]
-    return fill, near & ~fill
 
 
 def _runs(row):
@@ -1062,20 +1021,6 @@ def barricade(wl, f, L, top, blocked, walls_free, seed):
         if b - a >= 10 and r(k + 400) < 0.7:        # a plank across the lot
             za = 3 + r(k + 500) * 2
             _plank(wl, a, za, b, za + (r(k + 600) - 0.5) * 2, "barricade-plank", BOARD_MATS[int(r(k + 700) * 3)], v0=-2)
-
-
-def graffiti_marks(f, seed):
-    """The masks for one graffiti feature: [(mask, mat)] in paint order, and its (w, h)."""
-    style = f.get("style", "tag")
-    s = int(f.get("seed", 0)) * 7919 + seed
-    paints = ["layer_paint_black", "layer_paint_red", "layer_paint_blue", "layer_paint_white"]
-    if style == "throwup":
-        fill, line = throwup_mask(s, f.get("letters"))
-        fm = f.get("mat", ("layer_paint_white", "layer_paint_yellow", "layer_paint_blue")[int(hash01(1, s, 65) * 3)])
-        lm = f.get("outline", "layer_paint_black" if fm != "layer_paint_blue" else "layer_paint_white")
-        return [(line, lm), (fill, fm)], fill.shape[::-1]
-    m = tag_mask(s, f.get("letters"))
-    return [(m, f.get("mat", paints[int(hash01(2, s, 65) * len(paints))]))], m.shape[::-1]
 
 
 def smear(wl, u, z, f, seed):

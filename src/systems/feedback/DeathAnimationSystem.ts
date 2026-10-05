@@ -24,7 +24,9 @@ import {
   DeathAnimationSet,
   resolveDeathAnimation,
 } from '../../entities/DeathAnimation';
-import { Direction, animationRow, isLeftFacing } from '../../entities/Direction';
+import {
+  Direction, animationRow, facingFromVelocity, isLeftFacing, vectorFromDirection,
+} from '../../entities/Direction';
 import { DEER_TYPES } from '../../entities/actors/DeerTypes';
 import { ENEMY_TYPES } from '../../entities/actors/EnemyTypes';
 import { PLAYER_DEATH_ANIMATIONS } from '../../entities/actors/PlayerConfig';
@@ -106,8 +108,15 @@ export class DeathAnimationSystem {
     const frames = this.frameCounts.get(def.atlas);
     if (frames === undefined) return;
 
-    const animation = `${def.animation}_${animationRow(entity.direction)}`;
-    const textures = this.animationSystem.getSet(def.atlas)?.textures;
+    const atlas = this.animationSystem.getSet(def.atlas);
+    // An eight-way type dying on a diagonal against a four-way death sheet (the placeholder) falls
+    // back to the four-way facing it would have had, rather than an invisible corpse.
+    const heading = vectorFromDirection(entity.direction);
+    const facing = atlas?.frameCounts[`${def.animation}_${animationRow(entity.direction)}`]
+      ? entity.direction
+      : facingFromVelocity(heading.x, heading.y);
+    const animation = `${def.animation}_${animationRow(facing)}`;
+    const textures = atlas?.textures;
     const sprite = new Sprite(textures?.[`${animation}_0`] ?? Texture.EMPTY);
 
     // Anchored bottom-centre (or on its declared ground row), so a death sheet whose cells are a different size from the
@@ -117,7 +126,7 @@ export class DeathAnimationSystem {
     sprite.anchor.set(0.5, def.groundRowPx === undefined ? 1 : def.groundRowPx / sprite.texture.height);
     sprite.x = entity.centerX;
     sprite.y = entity.y + entity.hitboxH;
-    sprite.scale.x = isLeftFacing(entity.direction) ? -1 : 1;
+    sprite.scale.x = isLeftFacing(facing) ? -1 : 1;
     // Computed rather than copied from `entity.sprite.zIndex`: the player's sprite is positioned
     // in screen space and never gets a depth key, and this is the same feet-based quantity
     // `Entity.syncSpriteToPosition` uses. +1 so the corpse draws over the blood under it.

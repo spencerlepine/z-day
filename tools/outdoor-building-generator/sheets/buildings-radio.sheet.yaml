@@ -23,3 +23,7 @@ entries:
   - {model: ../models/radio/radio-block.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt]}
   - {model: ../models/radio/radio-steel.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt]}
   - {model: ../models/radio/radio-grey.building.yaml, conditions: [intact, abandoned-1, abandoned-2, damaged, burnt]}
+  # cross-cutting layer variants (opt-in conditions, README "Conditions" / "Layers")
+  - {model: ../models/radio/radio-block.building.yaml, conditions: [fortified-2]}
+  - {model: ../models/radio/radio-steel.building.yaml, conditions: [fortified-2]}
+  - {model: ../models/radio/radio-grey.building.yaml, conditions: [fortified-2]}

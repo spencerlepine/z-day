@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 48,
-    "y": 16
+    "y": 20
   },
   "firstgid": 380001,
   "objects": {
@@ -12691,6 +12691,2544 @@
           "position": {
             "x": 560,
             "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-block-s-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, olive-painted cinder block, steel door, small window, cable runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 36,
+        "y": 12
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          3
+        ],
+        "frames": {
+          "closed": "radio-radio-block-s-h1-fortified-2-door-closed",
+          "open": "radio-radio-block-s-h1-fortified-2-door-open",
+          "highlight": "radio-radio-block-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-radio-36-12": {
+          "name": "radio-radio-block-s-h1-fortified-2-0-0",
+          "gid": 380613,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 576,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-37-12": {
+          "name": "radio-radio-block-s-h1-fortified-2-1-0",
+          "gid": 380614,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 592,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-38-12": {
+          "name": "radio-radio-block-s-h1-fortified-2-2-0",
+          "gid": 380615,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 608,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-36-13": {
+          "name": "radio-radio-block-s-h1-fortified-2-0-1",
+          "gid": 380661,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 576,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-37-13": {
+          "name": "radio-radio-block-s-h1-fortified-2-1-1",
+          "gid": 380662,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 592,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-38-13": {
+          "name": "radio-radio-block-s-h1-fortified-2-2-1",
+          "gid": 380663,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 608,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-36-14": {
+          "name": "radio-radio-block-s-h1-fortified-2-0-2",
+          "gid": 380709,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 576,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-37-14": {
+          "name": "radio-radio-block-s-h1-fortified-2-1-2",
+          "gid": 380710,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 592,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-38-14": {
+          "name": "radio-radio-block-s-h1-fortified-2-2-2",
+          "gid": 380711,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 608,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-36-15": {
+          "name": "radio-radio-block-s-h1-fortified-2-0-3",
+          "gid": 380757,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 576,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-37-15": {
+          "name": "radio-radio-block-s-h1-fortified-2-1-3",
+          "gid": 380758,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 592,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-38-15": {
+          "name": "radio-radio-block-s-h1-fortified-2-2-3",
+          "gid": 380759,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 608,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-block-e-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, olive-painted cinder block, steel door, small window, cable runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 39,
+        "y": 12
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-radio-39-12": {
+          "name": "radio-radio-block-e-h1-fortified-2-0-0",
+          "gid": 380616,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 624,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-40-12": {
+          "name": "radio-radio-block-e-h1-fortified-2-1-0",
+          "gid": 380617,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 640,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-41-12": {
+          "name": "radio-radio-block-e-h1-fortified-2-2-0",
+          "gid": 380618,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 656,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-39-13": {
+          "name": "radio-radio-block-e-h1-fortified-2-0-1",
+          "gid": 380664,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 624,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-40-13": {
+          "name": "radio-radio-block-e-h1-fortified-2-1-1",
+          "gid": 380665,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 640,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-41-13": {
+          "name": "radio-radio-block-e-h1-fortified-2-2-1",
+          "gid": 380666,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 656,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-39-14": {
+          "name": "radio-radio-block-e-h1-fortified-2-0-2",
+          "gid": 380712,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 624,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-40-14": {
+          "name": "radio-radio-block-e-h1-fortified-2-1-2",
+          "gid": 380713,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 640,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-41-14": {
+          "name": "radio-radio-block-e-h1-fortified-2-2-2",
+          "gid": 380714,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 656,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-39-15": {
+          "name": "radio-radio-block-e-h1-fortified-2-0-3",
+          "gid": 380760,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 624,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-40-15": {
+          "name": "radio-radio-block-e-h1-fortified-2-1-3",
+          "gid": 380761,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 640,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-41-15": {
+          "name": "radio-radio-block-e-h1-fortified-2-2-3",
+          "gid": 380762,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 656,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-block-w-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, olive-painted cinder block, steel door, small window, cable runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 42,
+        "y": 12
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-radio-42-12": {
+          "name": "radio-radio-block-w-h1-fortified-2-0-0",
+          "gid": 380619,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 672,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-43-12": {
+          "name": "radio-radio-block-w-h1-fortified-2-1-0",
+          "gid": 380620,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 688,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-44-12": {
+          "name": "radio-radio-block-w-h1-fortified-2-2-0",
+          "gid": 380621,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 704,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-42-13": {
+          "name": "radio-radio-block-w-h1-fortified-2-0-1",
+          "gid": 380667,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 672,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-43-13": {
+          "name": "radio-radio-block-w-h1-fortified-2-1-1",
+          "gid": 380668,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 688,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-44-13": {
+          "name": "radio-radio-block-w-h1-fortified-2-2-1",
+          "gid": 380669,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 704,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-42-14": {
+          "name": "radio-radio-block-w-h1-fortified-2-0-2",
+          "gid": 380715,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 672,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-43-14": {
+          "name": "radio-radio-block-w-h1-fortified-2-1-2",
+          "gid": 380716,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 688,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-44-14": {
+          "name": "radio-radio-block-w-h1-fortified-2-2-2",
+          "gid": 380717,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 704,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-42-15": {
+          "name": "radio-radio-block-w-h1-fortified-2-0-3",
+          "gid": 380763,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 672,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-43-15": {
+          "name": "radio-radio-block-w-h1-fortified-2-1-3",
+          "gid": 380764,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 688,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-44-15": {
+          "name": "radio-radio-block-w-h1-fortified-2-2-3",
+          "gid": 380765,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 704,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-block-n-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, olive-painted cinder block, steel door, small window, cable runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 45,
+        "y": 12
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-radio-45-12": {
+          "name": "radio-radio-block-n-h1-fortified-2-0-0",
+          "gid": 380622,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 720,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-46-12": {
+          "name": "radio-radio-block-n-h1-fortified-2-1-0",
+          "gid": 380623,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 736,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-47-12": {
+          "name": "radio-radio-block-n-h1-fortified-2-2-0",
+          "gid": 380624,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 752,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-45-13": {
+          "name": "radio-radio-block-n-h1-fortified-2-0-1",
+          "gid": 380670,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 720,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-46-13": {
+          "name": "radio-radio-block-n-h1-fortified-2-1-1",
+          "gid": 380671,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 736,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-47-13": {
+          "name": "radio-radio-block-n-h1-fortified-2-2-1",
+          "gid": 380672,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 752,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-45-14": {
+          "name": "radio-radio-block-n-h1-fortified-2-0-2",
+          "gid": 380718,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 720,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-46-14": {
+          "name": "radio-radio-block-n-h1-fortified-2-1-2",
+          "gid": 380719,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 736,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-47-14": {
+          "name": "radio-radio-block-n-h1-fortified-2-2-2",
+          "gid": 380720,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 752,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-45-15": {
+          "name": "radio-radio-block-n-h1-fortified-2-0-3",
+          "gid": 380766,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 720,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-46-15": {
+          "name": "radio-radio-block-n-h1-fortified-2-1-3",
+          "gid": 380767,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 736,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-47-15": {
+          "name": "radio-radio-block-n-h1-fortified-2-2-3",
+          "gid": 380768,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 752,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-steel-s-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, olive corrugated steel, steel door, small window, cable runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 0,
+        "y": 16
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          3
+        ],
+        "frames": {
+          "closed": "radio-radio-steel-s-h1-fortified-2-door-closed",
+          "open": "radio-radio-steel-s-h1-fortified-2-door-open",
+          "highlight": "radio-radio-steel-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-radio-0-16": {
+          "name": "radio-radio-steel-s-h1-fortified-2-0-0",
+          "gid": 380769,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 0,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-1-16": {
+          "name": "radio-radio-steel-s-h1-fortified-2-1-0",
+          "gid": 380770,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 16,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-2-16": {
+          "name": "radio-radio-steel-s-h1-fortified-2-2-0",
+          "gid": 380771,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 32,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-0-17": {
+          "name": "radio-radio-steel-s-h1-fortified-2-0-1",
+          "gid": 380817,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 0,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-1-17": {
+          "name": "radio-radio-steel-s-h1-fortified-2-1-1",
+          "gid": 380818,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 16,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-2-17": {
+          "name": "radio-radio-steel-s-h1-fortified-2-2-1",
+          "gid": 380819,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 32,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-0-18": {
+          "name": "radio-radio-steel-s-h1-fortified-2-0-2",
+          "gid": 380865,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 0,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-1-18": {
+          "name": "radio-radio-steel-s-h1-fortified-2-1-2",
+          "gid": 380866,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 16,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-2-18": {
+          "name": "radio-radio-steel-s-h1-fortified-2-2-2",
+          "gid": 380867,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 32,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-0-19": {
+          "name": "radio-radio-steel-s-h1-fortified-2-0-3",
+          "gid": 380913,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 0,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-1-19": {
+          "name": "radio-radio-steel-s-h1-fortified-2-1-3",
+          "gid": 380914,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 16,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-2-19": {
+          "name": "radio-radio-steel-s-h1-fortified-2-2-3",
+          "gid": 380915,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 32,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-steel-e-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, olive corrugated steel, steel door, small window, cable runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 3,
+        "y": 16
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-radio-3-16": {
+          "name": "radio-radio-steel-e-h1-fortified-2-0-0",
+          "gid": 380772,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 48,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-4-16": {
+          "name": "radio-radio-steel-e-h1-fortified-2-1-0",
+          "gid": 380773,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 64,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-5-16": {
+          "name": "radio-radio-steel-e-h1-fortified-2-2-0",
+          "gid": 380774,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 80,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-3-17": {
+          "name": "radio-radio-steel-e-h1-fortified-2-0-1",
+          "gid": 380820,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 48,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-4-17": {
+          "name": "radio-radio-steel-e-h1-fortified-2-1-1",
+          "gid": 380821,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 64,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-5-17": {
+          "name": "radio-radio-steel-e-h1-fortified-2-2-1",
+          "gid": 380822,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 80,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-3-18": {
+          "name": "radio-radio-steel-e-h1-fortified-2-0-2",
+          "gid": 380868,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 48,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-4-18": {
+          "name": "radio-radio-steel-e-h1-fortified-2-1-2",
+          "gid": 380869,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 64,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-5-18": {
+          "name": "radio-radio-steel-e-h1-fortified-2-2-2",
+          "gid": 380870,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 80,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-3-19": {
+          "name": "radio-radio-steel-e-h1-fortified-2-0-3",
+          "gid": 380916,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 48,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-4-19": {
+          "name": "radio-radio-steel-e-h1-fortified-2-1-3",
+          "gid": 380917,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 64,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-5-19": {
+          "name": "radio-radio-steel-e-h1-fortified-2-2-3",
+          "gid": 380918,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 80,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-steel-w-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, olive corrugated steel, steel door, small window, cable runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 6,
+        "y": 16
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-radio-6-16": {
+          "name": "radio-radio-steel-w-h1-fortified-2-0-0",
+          "gid": 380775,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 96,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-7-16": {
+          "name": "radio-radio-steel-w-h1-fortified-2-1-0",
+          "gid": 380776,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 112,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-8-16": {
+          "name": "radio-radio-steel-w-h1-fortified-2-2-0",
+          "gid": 380777,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 128,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-6-17": {
+          "name": "radio-radio-steel-w-h1-fortified-2-0-1",
+          "gid": 380823,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 96,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-7-17": {
+          "name": "radio-radio-steel-w-h1-fortified-2-1-1",
+          "gid": 380824,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 112,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-8-17": {
+          "name": "radio-radio-steel-w-h1-fortified-2-2-1",
+          "gid": 380825,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 128,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-6-18": {
+          "name": "radio-radio-steel-w-h1-fortified-2-0-2",
+          "gid": 380871,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 96,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-7-18": {
+          "name": "radio-radio-steel-w-h1-fortified-2-1-2",
+          "gid": 380872,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 112,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-8-18": {
+          "name": "radio-radio-steel-w-h1-fortified-2-2-2",
+          "gid": 380873,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 128,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-6-19": {
+          "name": "radio-radio-steel-w-h1-fortified-2-0-3",
+          "gid": 380919,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 96,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-7-19": {
+          "name": "radio-radio-steel-w-h1-fortified-2-1-3",
+          "gid": 380920,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 112,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-8-19": {
+          "name": "radio-radio-steel-w-h1-fortified-2-2-3",
+          "gid": 380921,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 128,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-steel-n-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, olive corrugated steel, steel door, small window, cable runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 9,
+        "y": 16
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-radio-9-16": {
+          "name": "radio-radio-steel-n-h1-fortified-2-0-0",
+          "gid": 380778,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 144,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-10-16": {
+          "name": "radio-radio-steel-n-h1-fortified-2-1-0",
+          "gid": 380779,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 160,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-11-16": {
+          "name": "radio-radio-steel-n-h1-fortified-2-2-0",
+          "gid": 380780,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 176,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-9-17": {
+          "name": "radio-radio-steel-n-h1-fortified-2-0-1",
+          "gid": 380826,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 144,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-10-17": {
+          "name": "radio-radio-steel-n-h1-fortified-2-1-1",
+          "gid": 380827,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 160,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-11-17": {
+          "name": "radio-radio-steel-n-h1-fortified-2-2-1",
+          "gid": 380828,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 176,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-9-18": {
+          "name": "radio-radio-steel-n-h1-fortified-2-0-2",
+          "gid": 380874,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 144,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-10-18": {
+          "name": "radio-radio-steel-n-h1-fortified-2-1-2",
+          "gid": 380875,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 160,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-11-18": {
+          "name": "radio-radio-steel-n-h1-fortified-2-2-2",
+          "gid": 380876,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 176,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-9-19": {
+          "name": "radio-radio-steel-n-h1-fortified-2-0-3",
+          "gid": 380922,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 144,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-10-19": {
+          "name": "radio-radio-steel-n-h1-fortified-2-1-3",
+          "gid": 380923,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 160,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-11-19": {
+          "name": "radio-radio-steel-n-h1-fortified-2-2-3",
+          "gid": 380924,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 176,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-grey-s-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, bare grey cinder block, olive steel door, small window, conduit runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 12,
+        "y": 16
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          3
+        ],
+        "frames": {
+          "closed": "radio-radio-grey-s-h1-fortified-2-door-closed",
+          "open": "radio-radio-grey-s-h1-fortified-2-door-open",
+          "highlight": "radio-radio-grey-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-radio-12-16": {
+          "name": "radio-radio-grey-s-h1-fortified-2-0-0",
+          "gid": 380781,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 192,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-13-16": {
+          "name": "radio-radio-grey-s-h1-fortified-2-1-0",
+          "gid": 380782,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 208,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-14-16": {
+          "name": "radio-radio-grey-s-h1-fortified-2-2-0",
+          "gid": 380783,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 224,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-12-17": {
+          "name": "radio-radio-grey-s-h1-fortified-2-0-1",
+          "gid": 380829,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 192,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-13-17": {
+          "name": "radio-radio-grey-s-h1-fortified-2-1-1",
+          "gid": 380830,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 208,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-14-17": {
+          "name": "radio-radio-grey-s-h1-fortified-2-2-1",
+          "gid": 380831,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 224,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-12-18": {
+          "name": "radio-radio-grey-s-h1-fortified-2-0-2",
+          "gid": 380877,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 192,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-13-18": {
+          "name": "radio-radio-grey-s-h1-fortified-2-1-2",
+          "gid": 380878,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 208,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-14-18": {
+          "name": "radio-radio-grey-s-h1-fortified-2-2-2",
+          "gid": 380879,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 224,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-12-19": {
+          "name": "radio-radio-grey-s-h1-fortified-2-0-3",
+          "gid": 380925,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 192,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-13-19": {
+          "name": "radio-radio-grey-s-h1-fortified-2-1-3",
+          "gid": 380926,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 208,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-14-19": {
+          "name": "radio-radio-grey-s-h1-fortified-2-2-3",
+          "gid": 380927,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 224,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-grey-e-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, bare grey cinder block, olive steel door, small window, conduit runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 15,
+        "y": 16
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-radio-15-16": {
+          "name": "radio-radio-grey-e-h1-fortified-2-0-0",
+          "gid": 380784,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 240,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-16-16": {
+          "name": "radio-radio-grey-e-h1-fortified-2-1-0",
+          "gid": 380785,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 256,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-17-16": {
+          "name": "radio-radio-grey-e-h1-fortified-2-2-0",
+          "gid": 380786,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 272,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-15-17": {
+          "name": "radio-radio-grey-e-h1-fortified-2-0-1",
+          "gid": 380832,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 240,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-16-17": {
+          "name": "radio-radio-grey-e-h1-fortified-2-1-1",
+          "gid": 380833,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 256,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-17-17": {
+          "name": "radio-radio-grey-e-h1-fortified-2-2-1",
+          "gid": 380834,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 272,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-15-18": {
+          "name": "radio-radio-grey-e-h1-fortified-2-0-2",
+          "gid": 380880,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 240,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-16-18": {
+          "name": "radio-radio-grey-e-h1-fortified-2-1-2",
+          "gid": 380881,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 256,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-17-18": {
+          "name": "radio-radio-grey-e-h1-fortified-2-2-2",
+          "gid": 380882,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 272,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-15-19": {
+          "name": "radio-radio-grey-e-h1-fortified-2-0-3",
+          "gid": 380928,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 240,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-16-19": {
+          "name": "radio-radio-grey-e-h1-fortified-2-1-3",
+          "gid": 380929,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 256,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-17-19": {
+          "name": "radio-radio-grey-e-h1-fortified-2-2-3",
+          "gid": 380930,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 272,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-grey-w-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, bare grey cinder block, olive steel door, small window, conduit runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 18,
+        "y": 16
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-radio-18-16": {
+          "name": "radio-radio-grey-w-h1-fortified-2-0-0",
+          "gid": 380787,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 288,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-19-16": {
+          "name": "radio-radio-grey-w-h1-fortified-2-1-0",
+          "gid": 380788,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 304,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-20-16": {
+          "name": "radio-radio-grey-w-h1-fortified-2-2-0",
+          "gid": 380789,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 320,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-18-17": {
+          "name": "radio-radio-grey-w-h1-fortified-2-0-1",
+          "gid": 380835,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 288,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-19-17": {
+          "name": "radio-radio-grey-w-h1-fortified-2-1-1",
+          "gid": 380836,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 304,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-20-17": {
+          "name": "radio-radio-grey-w-h1-fortified-2-2-1",
+          "gid": 380837,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 320,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-18-18": {
+          "name": "radio-radio-grey-w-h1-fortified-2-0-2",
+          "gid": 380883,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 288,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-19-18": {
+          "name": "radio-radio-grey-w-h1-fortified-2-1-2",
+          "gid": 380884,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 304,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-20-18": {
+          "name": "radio-radio-grey-w-h1-fortified-2-2-2",
+          "gid": 380885,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 320,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-18-19": {
+          "name": "radio-radio-grey-w-h1-fortified-2-0-3",
+          "gid": 380931,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 288,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-19-19": {
+          "name": "radio-radio-grey-w-h1-fortified-2-1-3",
+          "gid": 380932,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 304,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-20-19": {
+          "name": "radio-radio-grey-w-h1-fortified-2-2-3",
+          "gid": 380933,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 320,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "radio-radio-grey-n-h1-fortified-2": {
+      "description": "Comms hut, 3x3 h1, bare grey cinder block, olive steel door, small window, conduit runs, flat tar roof with antenna, dish, solar panels, water tank.",
+      "position": {
+        "x": 21,
+        "y": 16
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 16,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-radio-21-16": {
+          "name": "radio-radio-grey-n-h1-fortified-2-0-0",
+          "gid": 380790,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 336,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-22-16": {
+          "name": "radio-radio-grey-n-h1-fortified-2-1-0",
+          "gid": 380791,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 352,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-23-16": {
+          "name": "radio-radio-grey-n-h1-fortified-2-2-0",
+          "gid": 380792,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 368,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 48
+          }
+        },
+        "buildings-radio-21-17": {
+          "name": "radio-radio-grey-n-h1-fortified-2-0-1",
+          "gid": 380838,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 336,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-22-17": {
+          "name": "radio-radio-grey-n-h1-fortified-2-1-1",
+          "gid": 380839,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 352,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-23-17": {
+          "name": "radio-radio-grey-n-h1-fortified-2-2-1",
+          "gid": 380840,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 368,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-21-18": {
+          "name": "radio-radio-grey-n-h1-fortified-2-0-2",
+          "gid": 380886,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 336,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-22-18": {
+          "name": "radio-radio-grey-n-h1-fortified-2-1-2",
+          "gid": 380887,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 352,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-23-18": {
+          "name": "radio-radio-grey-n-h1-fortified-2-2-2",
+          "gid": 380888,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 368,
+            "y": 288
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-21-19": {
+          "name": "radio-radio-grey-n-h1-fortified-2-0-3",
+          "gid": 380934,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 336,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-22-19": {
+          "name": "radio-radio-grey-n-h1-fortified-2-1-3",
+          "gid": 380935,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 352,
+            "y": 304
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-radio-23-19": {
+          "name": "radio-radio-grey-n-h1-fortified-2-2-3",
+          "gid": 380936,
+          "minimapColor": "#5c6048",
+          "position": {
+            "x": 368,
+            "y": 304
           },
           "size": {
             "x": 16,

@@ -1,7 +1,7 @@
 """Condition variants: one recipe per state, applied to any building.
 
 `condition: <kind>[-<n>]` (abandoned-1, abandoned-2, damaged, burnt, collapsed, intact; opt-in fortified-1/-2,
-tagged-1/-2, mossy-1/-2) turns into
+mossy-1/-2) turns into
 plain features — window/door states, holes, weathering, roof holes, parapet bites — picked by a
 generator seeded from the model's seed, the kind and the variant number, so a variant is stable
 across facings and heights and the same building in two conditions shares its windows.
@@ -10,7 +10,7 @@ import numpy as np
 
 from .features import WALLS, wall_length
 
-KINDS = ("intact", "abandoned", "damaged", "burnt", "collapsed", "fortified", "tagged", "mossy")
+KINDS = ("intact", "abandoned", "damaged", "burnt", "collapsed", "fortified", "mossy")
 
 RECIPES = {
     # window state weights, door states to pick from, holes per block, parapet bites, roof holes,
@@ -37,28 +37,17 @@ RECIPES = {
 }
 
 # layered variants (opt-in): a base condition with cross-cutting layers on top, planned and seeded as the base,
-# so tagged-1 is abandoned-2 with the tags on. `roof` adds per-block roof decals, `layers` plain features.
-_RUST = {"type": "drips", "kind": "rust", "under": ["sign", "awning"], "length": 10}
+# so mossy-1 is intact with the moss on. `roof` adds per-block roof decals, `layers` plain features.
 _WATER = {"type": "drips", "kind": "water", "under": ["window"]}
-_ZS = [3, 5, 2, 13, 18, 22]      # low on the wall first, then up an upper storey
-
-
-def _tags(seed, count=1, **kw):
-    """`count` tags on each wall (so every facing shows some), across windows and boards too."""
-    return [{"type": "graffiti", "wall": w, "count": count, "seed": seed + k, "zs": _ZS,
-             "over_openings": True, **kw} for k, w in enumerate(WALLS)]
 
 
 LAYERED = {
-    # graffiti on the abandoned / broken-into building, rust run off its sign and awning frames
-    "tagged": [dict(base="abandoned-2", layers=_tags(5, 2) + [_RUST]),
-               dict(base="damaged", layers=_tags(20, 1, style="throwup") + _tags(30) + [_RUST])],
     # damp: moss on the world-north side of the roof, rain streaks under the sills
     "mossy": [dict(base="intact", roof=["north_moss"], layers=[_WATER]),
               dict(base="abandoned-2", roof=["north_moss"], layers=[_WATER])],
 }
 # the condition an opt-in one takes its model's condition-limited features from (windows authored per
-# condition, awnings, roof kit; not graffiti and the other layers, which are opted into by name):
+# condition, awnings, roof kit; not the layers, which are opted into by name):
 # fortified-1 holed up in an abandoned-1 building, fortified-2 broken into like damaged, a layered kind its base
 LIKE = {"fortified-1": "abandoned-1", "fortified-2": "damaged",
         **{f"{k}-{n + 1}": v["base"] for k, vs in LAYERED.items() for n, v in enumerate(vs)}}

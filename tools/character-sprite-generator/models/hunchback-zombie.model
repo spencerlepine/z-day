@@ -1,0 +1,358 @@
+# Zombie, derived from player.model (same scale and anchor, 24x24 frame). Slow lurching animations.
+
+name: hunchback-zombie
+description: Hunched janitor, deep forward stoop, head sunk low, arms dragging.
+palette: apocalypse
+frame: [24, 24]
+output:
+  eight_directions: true
+
+camera:
+  elevation: 35
+  scale: 10.2
+  anchor: auto
+  fit: [idle, walk, run, attack, death]
+x-band: &id002
+- {where: (z > 1.40) & (z < 1.50), mat: band}
+x-fringe: &id001
+- {where: z < 1.56, mat: band}
+materials:
+  skin: {ramp: zombie_skin}
+  hair: {ramp: hair_black}
+  vest: {ramp: fatigue_green}
+  webbing: {ramp: olive_webbing}
+  tank: {ramp: zombie_pale}
+  pants: {ramp: fatigue_green}
+  gear: {ramp: worn_black, priority: 2.0}
+  eye: {color: eye_amber, priority: 6}
+  mouth: {ramp: blood, priority: 4}
+  sleeve: {ramp: fatigue_green}
+  band: {ramp: zombie_skin}
+groups:
+  body: {k: 0.04}
+  head: {k: 0.03, join: 0.02}
+  face: {k: 0.0, join: 0.0}
+  limb: {k: 0.0, join: 0.018}
+bones:
+- name: root
+  pivot: [0, 0, 0]
+- name: pelvis
+  parent: root
+  pivot: [0, 0, 0.34]
+- name: chest
+  parent: pelvis
+  pivot: [0.0, 0.0, 0.484]
+- name: head
+  parent: chest
+  pivot: [0.2897, 0.0, 0.8858]
+  scale: 1.0
+- name: arm
+  parent: chest
+  pivot: [0.168, 0.43, 0.775]
+  mirror: true
+- name: forearm
+  parent: arm
+  pivot: [0.0588, 0.43, 0.5858]
+  mirror: true
+- name: leg
+  parent: pelvis
+  pivot: [0, 0.19, 0.34]
+  mirror: true
+- name: shin
+  parent: leg
+  pivot: [0, 0.19, 0.1666]
+  mirror: true
+parts:
+- name: chest
+  bone: chest
+  group: body
+  mat: vest
+  regions:
+  - {where: (x > 0) & (z > 0.77) & (abs(y) < 0.07), mat: tank}
+  - {where: (abs(y) > 0.2088) & (abs(x) < 0.1395), mat: tank}
+  - {where: (x > 0.05) & (z < 0.62) & (z > 0.57), mat: webbing}
+  ellipsoid:
+    c: [0.078, 0.0, 0.6191]
+    r: [0.31, 0.29, 0.25]
+  rot: [-30, 0, 0]
+- name: yoke
+  bone: chest
+  group: body
+  mat: vest
+  regions:
+  - {where: (x > 0) & (z > 0.77) & (abs(y) < 0.07), mat: tank}
+  box:
+    c: [0.163, 0.0, 0.7663]
+    half: [0.17, 0.32, 0.055]
+    radius: 0.03
+  rot: [-30, 0, 0]
+- name: hips
+  bone: pelvis
+  group: body
+  mat: pants
+  ellipsoid:
+    c: [0, 0, 0.4]
+    r: [0.33, 0.29, 0.15]
+- name: neck
+  bone: head
+  group: body
+  mat: skin
+  cone:
+    a: [0.2814, 0.0, 0.8569]
+    b: [0.3118, 0.0, 0.9627]
+    r1: 0.12
+    r2: 0.12
+- name: skull
+  bone: head
+  group: head
+  mat: skin
+  regions:
+  - {where: (z > 1.4918) | (x < -0.016), mat: hair}
+  - {where: (z > 1.40) & (z < 1.50), mat: band}
+  ellipsoid:
+    c: [0.3595, 0.0, 1.1292]
+    r: [0.32, 0.39, 0.31]
+  rot: [-16, 0, 0]
+- name: hair0
+  bone: head
+  group: head
+  mat: hair
+  regions:
+  - {where: (z > 1.40) & (z < 1.50) & (x < -0.06), mat: band}
+  ellipsoid:
+    c: [0.258, 0.0, 1.2831]
+    r: [0.36, 0.41, 0.23]
+  rot: [-16, 0, 0]
+- name: hair1
+  bone: head
+  group: head
+  mat: hair
+  regions: *id001
+  ellipsoid:
+    c: [0.633, 0.17, 1.3212]
+    r: [0.11, 0.13, 0.09]
+  rot: [-16, 0, 0]
+- name: hair2
+  bone: head
+  group: head
+  mat: hair
+  regions: *id001
+  ellipsoid:
+    c: [0.618, -0.11, 1.3775]
+    r: [0.12, 0.15, 0.08]
+  rot: [-16, 0, 0]
+- name: hair3
+  bone: head
+  group: head
+  mat: hair
+  regions: *id002
+  ellipsoid:
+    c: [0.2526, -0.22, 1.4095]
+    r: [0.12, 0.13, 0.11]
+  rot: [-16, 0, 0]
+- name: hair4
+  bone: head
+  group: head
+  mat: hair
+  regions: *id002
+  ellipsoid:
+    c: [0.2113, 0.24, 1.3381]
+    r: [0.12, 0.12, 0.1]
+  rot: [-16, 0, 0]
+- name: eye
+  bone: head
+  group: face
+  mat: eye
+  mirror: true
+  ellipsoid:
+    c: [0.6451, 0.1471, 1.0731]
+    r: [0.045, 0.063, 0.045]
+- name: mouth
+  bone: head
+  group: face
+  mat: mouth
+  ellipsoid:
+    c: [0.6065, 0.0, 0.9023]
+    r: [0.04, 0.1, 0.03]
+- name: upper_arm
+  bone: arm
+  mirror: true
+  group: limb
+  mat: sleeve
+  far_shade: true
+  cone:
+    a: [0.168, 0.43, 0.775]
+    b: [0.0588, 0.43, 0.5858]
+    r1: 0.14
+    r2: 0.11
+- name: lower_arm
+  bone: forearm
+  mirror: true
+  group: limb
+  mat: skin
+  cone:
+    a: [-0.0762, 0.43, 0.352]
+    b: [-0.1747, 0.43, 0.1414]
+    r1: 0.11
+    r2: 0.099
+- name: hand
+  bone: forearm
+  mirror: true
+  group: limb
+  mat: skin
+  ellipsoid:
+    c: [-0.218, 0.43, 0.0464]
+    r: [0.1495, 0.1495, 0.1495]
+- name: thigh
+  bone: leg
+  mirror: true
+  group: limb
+  mat: pants
+  cone:
+    a: [0, 0.19, 0.34]
+    b: [0, 0.19, 0.1666]
+    r1: 0.12
+    r2: 0.1155
+  squash:
+    center: [0, 0.19, 0.2533]
+    scale: [1.3, 1, 1]
+- name: calf
+  bone: shin
+  mirror: true
+  group: limb
+  mat: pants
+  cone:
+    a: [0, 0.19, 0.1666]
+    b: [0, 0.19, 0.16]
+    r1: 0.1155
+    r2: 0.099
+  squash:
+    center: [0, 0.19, 0.1633]
+    scale: [1.3, 1, 1]
+- name: boot
+  bone: shin
+  mirror: true
+  group: limb
+  mat: gear
+  box:
+    c: [0.06, 0.19, 0.08]
+    half: [0.2, 0.12, 0.08]
+    radius: 0.025
+animations:
+  idle:
+    # Slow sway, head lolling, arms hanging half-raised. 4/12/4 frames as the game's spec fixes.
+    fps: 6
+    loop: true
+    frames: {down: 4, right: 12, up: 4}
+    vars:
+      ph: "tau*f/n"
+      breath: "0.5 - 0.5*cos(ph)"
+    channels:
+      chest.swell: "1 + 0.03*breath"
+      chest.pitch: "-6 - 2*breath"
+      chest.yaw: "3*sin(ph)"
+      head.roll: "5*sin(ph)"
+      head.pitch: "4 + 3*breath"
+      arm.pitch: "24 + 5*breath"
+      arm.roll: "-4"
+      forearm.pitch: "32 + 6*breath"
+
+  walk:
+    # Slow lurch: one leg drags, arms held out in front.
+    fps: 8
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+      amp: "1.0 if dir == 'right' else 0.7"
+    channels:
+      root.tz: "0.02*abs(sin(ph))"
+      chest.pitch: -9
+      chest.yaw: "6*sin(ph)"
+      head.roll: "7*sin(ph)"
+      head.pitch: 4
+      leg_l.pitch: "22*amp*sin(ph)"
+      leg_r.pitch: "-15*amp*sin(ph)"
+      shin_l.pitch: "-30*max(0, -cos(ph))"
+      shin_r.pitch: "-10*max(0, cos(ph))"
+      arm_l.pitch: "56 + 7*sin(ph)"
+      arm_r.pitch: "62 - 7*sin(ph)"
+      forearm.pitch: "12 + 6*abs(sin(ph))"
+      arm.yaw: -5
+
+  run:
+    # A faster lurch, not a sprint: heavy lean, arms reaching, stride lopsided.
+    fps: 12
+    loop: true
+    frames: 8
+    vars:
+      ph: "tau*f/8"
+      amp: "1.0 if dir == 'right' else 0.7"
+    channels:
+      root.tz: "0.05*abs(sin(ph))"
+      chest.pitch: -16
+      chest.yaw: "9*sin(ph)"
+      head.pitch: 10
+      head.roll: "9*sin(ph)"
+      leg_l.pitch: "36*amp*sin(ph)"
+      leg_r.pitch: "-28*amp*sin(ph)"
+      shin_l.pitch: "-60*max(0, -cos(ph))"
+      shin_r.pitch: "-36*max(0, cos(ph))"
+      arm_l.pitch: "64 + 10*sin(ph)"
+      arm_r.pitch: "70 - 10*sin(ph)"
+      forearm.pitch: "10 + 8*abs(sin(ph))"
+      arm.yaw: -6
+
+  attack:
+    # Lunge and grab: 0 rear back | 1 lunge | 2 CONTACT (arms clamp, head drives in) | 3 hold | 4 recover | 5 settle
+    fps: 12
+    loop: false
+    frames: 6
+    vars:
+      amp: "1.0 if dir == 'right' else 0.5"
+    channels:
+      arm.pitch:     "seq(f, [30, 80, 96, 88, 56, 40])"
+      forearm.pitch: "seq(f, [60, 14, 6, 16, 40, 40])"
+      arm.yaw:       "seq(f, [-4, -12, -18, -16, -8, -4])"
+      chest.pitch:   "seq(f, [6, -20, -28, -22, -10, -6])"
+      head.pitch:    "seq(f, [-6, 10, 18, 12, 2, 4])"
+      head.roll:     "seq(f, [8, 0, -4, 0, 4, 6])"
+      leg.pitch:     "amp*seq(f, [-6, 10, 14, 10, 2, 0])"
+      root.tx:       "amp*seq(f, [-0.03, 0.06, 0.09, 0.07, 0.02, 0.0])"
+
+  spawn:
+    # Claws up out of the ground: the game plays 10 frames of spawn_down (SPAWN_ANIM_FRAMES).
+    fps: 10
+    loop: false
+    frames: 10
+    vars:
+      rise: "smooth(f/8)"
+      reach: "seq(f, [1, 1, 1, 1, 0.9, 0.7, 0.5, 0.3, 0.1, 0])"
+    channels:
+      root.tz: "-1.25*(1 - rise)"
+      chest.pitch: "10*(1 - rise)"
+      head.pitch: "10*(1 - rise)"
+      arm.pitch: "60*reach + 20*(1 - reach)"   # the stoop already points the arms forward
+      arm.roll: "-8*reach"
+      forearm.pitch: "20*reach"
+
+  death:                               # knees buckle, slump forward, then sink out of sight
+    fps: 10
+    loop: false
+    frames: 8
+    vars:
+      hit: "between(f, 0, 1)"
+      kneel: "seq(f, [0, 0.5, 1, 1, 1, 1, 1, 1])"
+      slump: "seq(f, [0, 0, 0.4, 0.8, 1, 1, 1, 1])"
+      sink: "seq(f, [0, 0, 0, 0, 0, 0.2, 0.45, 1.0])"
+    channels:
+      root.tz: "-0.1597*kneel - sink"
+      root.tx: {right: "-0.32*slump", down: "-0.45*slump", up: "0.2*slump"}
+      leg.pitch: "14*kneel"
+      shin.pitch: "-92*kneel"
+      pelvis.pitch: "-18*slump"
+      chest.pitch: "8*hit - 62*slump"
+      head.pitch: "14*hit - 28*slump"
+      arm.pitch: "30*slump"
+      arm.roll: "-9 - 10*slump"
+      forearm.pitch: "26*slump"

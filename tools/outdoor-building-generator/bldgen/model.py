@@ -127,8 +127,8 @@ DRIP_KINDS = {"water": "layer_water_streaks", "rust": "layer_rust_drips"}
 
 
 def _layer(f, k, model, shell, flat, hidden, blocks, wall_rects, wall_tops, decks, tops, surfaces, roof_env,
-           blocked, drip_lines, walls_free, rot, doors=None, painted=None):
-    """One cross-cutting layer feature (graffiti, paint, smear, barricade, drips) -> (solids, decals)."""
+           blocked, drip_lines, walls_free, rot):
+    """One cross-cutting layer feature (paint, smear, barricade, drips) -> (solids, decals)."""
     t, seed = f["type"], int(model["seed"])
     S, Dc = [], []
     if t == "drips":
@@ -171,15 +171,12 @@ def _layer(f, k, model, shell, flat, hidden, blocks, wall_rects, wall_tops, deck
                              seed * 131 + int(f.get("seed", 0)) * 17 + i * 4 + ft.WALLS.index(wall))
                 S += wl.solids
         return S, Dc
-    # marks: one each, or `count` graffiti scattered over the walls (picked the same in every facing)
+    # marks: one each, or `count` scattered over the wall (picked the same in every facing)
     for j in range(f.get("count", 1)):
         rng = np.random.default_rng([seed, 71, k, j, int(f.get("seed", 0))])
-        walls = f.get("walls", ft.WALLS)
-        wall = f.get("wall", walls[rng.integers(len(walls))] if t == "graffiti" else "south")
-        i = f.get("block", shell[rng.integers(len(shell))] if t == "graffiti" else 0)
-        if t == "graffiti":
-            marks, (w, h) = ft.graffiti_marks({**f, "seed": int(f.get("seed", 0)) * 31 + j}, seed)
-        elif t == "paint":
+        wall = f.get("wall", "south")
+        i = f.get("block", 0)
+        if t == "paint":
             m = ft.text_mask(f.get("text"), f.get("glyph"), f.get("scale", 1))
             marks, (w, h) = [(m, f.get("mat", "layer_paint_white"))], m.shape[::-1]
         else:
@@ -189,23 +186,19 @@ def _layer(f, k, model, shell, flat, hidden, blocks, wall_rects, wall_tops, deck
         rect = wall_rects[i]
         L, top = ft.wall_length(rect, wall), wall_tops[i]
         lst = blocked.setdefault((i, wall), [])
-        # `over_openings` graffiti may run across windows, boards, signs (painted 3 px proud); never a door
-        over = t == "graffiti" and f.get("over_openings")
-        mine = painted.setdefault((i, wall), []) if painted is not None else []
         if "x" in f and f.get("count", 1) == 1:
             u, z = ft.resolve_u(f, L, w), f.get("z", 3)
         else:
-            spot = ft.free_spot(L, top, w, h, (doors or {}).get((i, wall), []) + mine if over else lst, rng, f.get("zs"))
+            spot = ft.free_spot(L, top, w, h, lst, rng, f.get("zs"))
             if spot is None:
                 continue
             u, z = spot
         lst.append((u, z, u + w, z + h))
-        mine.append((u, z, u + w, z + h))
         wl = ft.Wall(rect, wall)
         if t == "smear":
             ft.smear(wl, u, z, f, seed)
         for m, mat in marks:
-            ft.mask_on_wall(wl, m, u, z, mat, t, v0=-3 if over else -1)
+            ft.mask_on_wall(wl, m, u, z, mat, t)
             if f.get("drips") and mat in ft.PAINT_DRIPS:
                 wl.decal(ft.drip_box(u, u + w, z, f.get("drip_len", 4)), ft.PAINT_DRIPS[mat], "paint-drip")
         Dc += wl.decals
@@ -292,14 +285,13 @@ def local_solids(model, height, facing="S", condition=None):
     wall_feats = []
     door_spans = {}
     # what is on each wall (block, wall) -> [(u0, z0, u1, z1)], and the drip lines under sills, signs and
-    # awnings -> [(kind, u0, u1, z)]: the cross-cutting layers (graffiti, paint, barricades, drips) use them
-    blocked, drip_lines, doors_on, painted = {}, {}, {}, {}
+    # awnings -> [(kind, u0, u1, z)]: the cross-cutting layers (paint, barricades, drips) use them
+    blocked, drip_lines = {}, {}
 
     def on_wall(i, wall, kind, u, z, w, h, fr=1):
         b = blocked.setdefault((i, wall), [])
         if kind == "door":
             b.append((u - 3, 0, u + w + 3, h + 2))
-            doors_on.setdefault((i, wall), []).append((u - 3, 0, u + w + 3, h + 2))
         elif kind == "window":
             b.append((u - 4, z - fr - 2, u + w + 4, z + h + fr + 1))
             drip_lines.setdefault((i, wall), []).append(("window", u - fr - 1, u + w + fr + 1, z - fr - 1))
@@ -373,7 +365,7 @@ def local_solids(model, height, facing="S", condition=None):
     for k, f in enumerate(all_feats):
         if f["type"] in ft.LAYER_FEATURES:
             ls, ld = _layer(f, k, model, shell, flat, hidden, blocks, wall_rects, wall_tops, decks, tops, surfaces,
-                            roof_env, blocked, drip_lines, walls_free, rot, doors_on, painted)
+                            roof_env, blocked, drip_lines, walls_free, rot)
             solids += ls
             decals += ld
 

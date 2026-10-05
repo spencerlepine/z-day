@@ -1,32 +1,34 @@
-# Zombie draft, derived from player.model (same chibi proportions, scale and anchor; 24x24 frame).
-# Animations are still the player's: rest pose only, for picking a look.
+# Zombie, derived from player.model (same scale and anchor, 24x24 frame). Slow lurching animations.
 
-name: zombie-4
-description: Zombie draft 4, hospital patient in scrubs, bandaged head, bare feet.
+name: scientist-zombie
+description: scientist in a bloodied lab coat, bald, glowing eyes.
 palette: apocalypse
 frame: [24, 24]
+
+output:
+  eight_directions: true
 
 camera:
   elevation: 35         # shared by every character
   scale: 10.2           # pinned; this is the one knob that sets the sprite height (header)
-  anchor: [12, 20.5]
+  anchor: auto
   fit: [idle, walk, run, attack, death]
 
 x-band: &band [{where: "(z > 1.40) & (z < 1.50)", mat: band}]   # headband where the tufts overlie it
 x-fringe: &fringe [{where: "z < 1.56", mat: band}]   # the fringe locks tuck under the band: only their tips stay hair
 
 materials:
-  skin:    {ramp: zombie_pale}      # face, neck, bare arms: the light value against the vest
-  hair:    {ramp: hair_black}
-  vest:    {ramp: scrubs}    # plate carrier
+  skin:    {ramp: zombie_skin}      # face, neck, bare arms: the light value against the vest
+  hair:    {ramp: zombie_skin}
+  vest:    {ramp: lab_coat}    # plate carrier
   webbing: {ramp: blood}  # pouch seams, straps: a step off the vest
   tank:    {ramp: scrubs}     # what shows between the plates (tank top, or bare skin)
-  pants:   {ramp: scrubs}   # cargo trousers
+  pants:   {ramp: denim}   # cargo trousers
   gear:    {ramp: worn_black, priority: 2.0}   # boots, gloves, belt, knee pads: the darkest value
   eye:     {color: eye_glow, priority: 6}   # one pixel each; priority so it wins it
   mouth:   {ramp: blood, priority: 4}
-  sleeve:  {ramp: scrubs}
-  band:    {ramp: lab_coat}   # headband
+  sleeve:  {ramp: lab_coat}
+  band:    {ramp: zombie_skin}   # headband
 
 groups:
   body:  {k: 0.04}
@@ -104,6 +106,13 @@ parts:
   # the chest (forearm, hand, leg) would drop a shade in every view, near side included.
   # The upper arm sits at trunk height, so it alone darkens only when it really is behind.
   - {name: mouth, bone: head, group: face, mat: mouth, ellipsoid: {c: [0.3, 0, 1.1], r: [0.04, 0.1, 0.03]}}
+  - name: coat_tail
+    bone: pelvis
+    group: body
+    mat: vest
+    regions:
+      - {where: "(y > 0.05) & (z < 0.4)", mat: webbing}
+    box: {c: [0, 0, 0.36], half: [0.3, 0.3, 0.14], radius: 0.05}
   # --- arms, bare to the glove. Each joint sits further inboard than the one above it, so the
   # shoulders stay the widest point and the outline is a V.
   - {name: upper_arm, bone: arm, mirror: true, group: limb, mat: sleeve, far_shade: true,
@@ -128,97 +137,106 @@ parts:
     mat: pants
     cone: {a: [0, 0.19, 0.1666], b: [0, 0.19, 0.16], r1: 0.1155, r2: 0.099}
     squash: {center: [0, 0.19, 0.1633], scale: [1.3, 1, 1]}
-  - {name: boot, bone: shin, mirror: true, group: limb, mat: skin,
+  - {name: boot, bone: shin, mirror: true, group: limb, mat: gear,
      box: {c: [0.06, 0.19, 0.08], half: [0.2, 0.12, 0.08], radius: 0.025}}
 
 animations:
   idle:
-    # 8 frames because idle plays at the game's fixed 0.1 s/frame (FRAME_DURATION), not at
-    # `fps`: 4 frames was a 0.4 s pant. Arms hang straight - the run is where they come up.
-    fps: 10
+    # Slow sway, head lolling, arms hanging half-raised. 4/12/4 frames as the game's spec fixes.
+    fps: 6
     loop: true
-    frames: 8
+    frames: {down: 4, right: 12, up: 4}
     vars:
-      breath: "0.5 - 0.5*cos(tau*f/8)"
+      ph: "tau*f/n"
+      breath: "0.5 - 0.5*cos(ph)"
     channels:
       chest.swell: "1 + 0.03*breath"
-      head.tz: "0.05*breath"              # half a pixel of bob, the head rides the breath
-      chest.pitch: "-2 - 2*breath"
-      arm.pitch: "3 + 2*breath"
-      arm.roll: "-3*breath"               # mirrored: the arms ease out a touch on the inhale
-      forearm.pitch: "6 + 3*breath"
+      chest.pitch: "-6 - 2*breath"
+      chest.yaw: "3*sin(ph)"
+      head.roll: "5*sin(ph)"
+      head.pitch: "4 + 3*breath"
+      arm.pitch: "24 + 5*breath"
+      arm.roll: "-4"
+      forearm.pitch: "32 + 6*breath"
 
   walk:
-    # 8 frames at 16 fps = one stride in 0.5 s, the same cycle the 4-frame/8 fps sheet had, so
-    # PLAYER_WALK_GAIT's ground speed still matches. Short legs need big angles to move a pixel.
-    fps: 16
+    # Slow lurch: one leg drags, arms held out in front.
+    fps: 8
     loop: true
     frames: 8
     vars:
       ph: "tau*f/8"
+      amp: "1.0 if dir == 'right' else 0.7"
     channels:
-      root.tz: "0.035*abs(sin(ph))"
-      chest.pitch: -3
-      chest.yaw: "4*sin(ph)"               # shoulders counter the hips
-      leg_l.pitch: "32*sin(ph)"
-      leg_r.pitch: "-32*sin(ph)"
-      shin_l.pitch: "-48*max(0, -cos(ph))"  # the knee lifts only on that leg's swing through
-      shin_r.pitch: "-48*max(0, cos(ph))"
-      arm_l.pitch: "-26*sin(ph)"
-      arm_r.pitch: "26*sin(ph)"
-      forearm.pitch: "14 + 10*abs(sin(ph))"
+      root.tz: "0.02*abs(sin(ph))"
+      chest.pitch: -9
+      chest.yaw: "6*sin(ph)"
+      head.roll: "7*sin(ph)"
+      head.pitch: 4
+      leg_l.pitch: "22*amp*sin(ph)"
+      leg_r.pitch: "-15*amp*sin(ph)"
+      shin_l.pitch: "-30*max(0, -cos(ph))"
+      shin_r.pitch: "-10*max(0, cos(ph))"
+      arm_l.pitch: "56 + 7*sin(ph)"
+      arm_r.pitch: "62 - 7*sin(ph)"
+      forearm.pitch: "12 + 6*abs(sin(ph))"
+      arm.yaw: -5
 
   run:
-    # 8 frames at 16 fps = 0.5 s, the old 6/12 cycle - PLAYER_RUN_GAIT moves to 1/16 with it.
-    # Arms PUMP: elbows bent near 90 and swung high, so the fists rise to the chest each beat.
-    fps: 16
+    # A faster lurch, not a sprint: heavy lean, arms reaching, stride lopsided.
+    fps: 12
     loop: true
     frames: 8
     vars:
       ph: "tau*f/8"
+      amp: "1.0 if dir == 'right' else 0.7"
     channels:
-      chest.pitch: -14                     # lean into it
-      head.pitch: 9                         # face up, or the lean reads as a bow
-      chest.yaw: "7*sin(ph)"
-      root.tz: "0.08*abs(sin(ph))"
-      leg_l.pitch: "50*sin(ph)"
-      leg_r.pitch: "-50*sin(ph)"
-      shin_l.pitch: "-80*max(0, -cos(ph))"
-      shin_r.pitch: "-80*max(0, cos(ph))"
-      arm_l.pitch: "10 - 55*sin(ph)"
-      arm_r.pitch: "10 + 55*sin(ph)"
-      forearm_l.pitch: "85 - 20*sin(ph)"   # tighter on the forward swing
-      forearm_r.pitch: "85 + 20*sin(ph)"
-      arm.roll: -6                          # elbows out a hair, so the arms stay visible head-on
+      root.tz: "0.05*abs(sin(ph))"
+      chest.pitch: -16
+      chest.yaw: "9*sin(ph)"
+      head.pitch: 10
+      head.roll: "9*sin(ph)"
+      leg_l.pitch: "36*amp*sin(ph)"
+      leg_r.pitch: "-28*amp*sin(ph)"
+      shin_l.pitch: "-60*max(0, -cos(ph))"
+      shin_r.pitch: "-36*max(0, cos(ph))"
+      arm_l.pitch: "64 + 10*sin(ph)"
+      arm_r.pitch: "70 - 10*sin(ph)"
+      forearm.pitch: "10 + 8*abs(sin(ph))"
+      arm.yaw: -6
 
   attack:
-    # Right-hand straight punch. The game holds a stationary attack only 0.36 s at 0.1 s/frame
-    # (PLAYER_ATTACK_ANIM_DURATION), so frames 0-3 are what's seen: CONTACT is frame 1.
-    # Positive yaw turns the front toward +y and so brings the RIGHT shoulder forward - the coil
-    # is negative, the drive positive.
-    fps: 10
+    # Lunge and grab: 0 rear back | 1 lunge | 2 CONTACT (arms clamp, head drives in) | 3 hold | 4 recover | 5 settle
+    fps: 12
     loop: false
     frames: 6
     vars:
-      # Down and up see the twist face-on: at full strength the whole body turns and the punch
-      # reads as thrown sideways. Half the yaw keeps it aimed at the camera.
-      # Diagonals sit between: side_on is 0.5 there.
-      tw: "0.45 + 0.55*side_on"
+      amp: "1.0 if dir == 'right' else 0.5"
     channels:
-      # 0 coil | 1 CONTACT | 2 full extension | 3 hold | 4 retract | 5 guard
-      arm_r.pitch:     "seq(f, [-10, 78, 90, 88, 50, 24])"
-      forearm_r.pitch: "seq(f, [115, 18, 0, 4, 70, 100])"
-      arm_l.pitch:     "seq(f, [30, 22, 18, 18, 24, 30])"     # the guard hand stays up
-      forearm_l.pitch: "seq(f, [100, 108, 112, 112, 106, 100])"
-      arm.yaw:         "seq(f, [-6, -12, -14, -14, -9, -6])"  # mirrored: fists toward the centre line
-      chest.yaw:       "tw*seq(f, [-20, 16, 24, 22, 6, -4])"
-      pelvis.yaw:      "tw*seq(f, [-9, 8, 11, 10, 3, -2])"
-      chest.pitch:     "seq(f, [0, -10, -13, -12, -6, -2])"
-      head.pitch:      "seq(f, [0, 10, 13, 12, 6, 2])"       # undo the lean: keep the face, not the crown, to camera
-      head.yaw:        "tw*seq(f, [9, -6, -9, -8, -3, 0])"      # eyes stay on the target
-      leg_r.pitch:     "seq(f, [-10, 10, 13, 12, 4, 0])"     # step through
-      leg_l.pitch:     "seq(f, [6, -5, -7, -6, -2, 0])"
-      root.tx:         "seq(f, [-0.03, 0.06, 0.08, 0.08, 0.03, 0.0])"
+      arm.pitch:     "seq(f, [30, 80, 96, 88, 56, 40])"
+      forearm.pitch: "seq(f, [60, 14, 6, 16, 40, 40])"
+      arm.yaw:       "seq(f, [-4, -12, -18, -16, -8, -4])"
+      chest.pitch:   "seq(f, [6, -20, -28, -22, -10, -6])"
+      head.pitch:    "seq(f, [-6, 10, 18, 12, 2, 4])"
+      head.roll:     "seq(f, [8, 0, -4, 0, 4, 6])"
+      leg.pitch:     "amp*seq(f, [-6, 10, 14, 10, 2, 0])"
+      root.tx:       "amp*seq(f, [-0.03, 0.06, 0.09, 0.07, 0.02, 0.0])"
+
+  spawn:
+    # Claws up out of the ground: the game plays 10 frames of spawn_down (SPAWN_ANIM_FRAMES).
+    fps: 10
+    loop: false
+    frames: 10
+    vars:
+      rise: "smooth(f/8)"
+      reach: "seq(f, [1, 1, 1, 1, 0.9, 0.7, 0.5, 0.3, 0.1, 0])"
+    channels:
+      root.tz: "-1.25*(1 - rise)"
+      chest.pitch: "-14*(1 - rise)"
+      head.pitch: "10*(1 - rise)"
+      arm.pitch: "150*reach + 20*(1 - reach)"
+      arm.roll: "-8*reach"
+      forearm.pitch: "20*reach"
 
   death:                               # knees buckle, slump forward, then sink out of sight
     fps: 10
@@ -231,9 +249,9 @@ animations:
       sink: "seq(f, [0, 0, 0, 0, 0, 0.2, 0.45, 1.0])"
     channels:
       root.tz: "-0.1597*kneel - sink"
-      root.tx: {right: "-0.1811*slump", down: "-0.40*slump", up: "0.1811*slump"}   # down/up longer: off row 31 (outline)
+      root.tx: {right: "-0.32*slump", down: "-0.45*slump", up: "0.2*slump"}
       leg.pitch: "14*kneel"
-      shin.pitch: "-92*kneel"          # shins fold flat under the body
+      shin.pitch: "-92*kneel"
       pelvis.pitch: "-18*slump"
       chest.pitch: "8*hit - 62*slump"
       head.pitch: "14*hit - 28*slump"

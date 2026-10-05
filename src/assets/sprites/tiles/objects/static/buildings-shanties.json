@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 48,
-    "y": 14
+    "y": 18
   },
   "firstgid": 200001,
   "objects": {
@@ -10105,6 +10105,3374 @@
           "position": {
             "x": 512,
             "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-ply-s-h1-fortified-1": {
+      "description": "Survivor scrap shanty, 3x2, plywood walls patched with corrugated metal, rusted tin shed roof (rising to the back), scrap sheets and rocks on it, stovepipe.",
+      "position": {
+        "x": 41,
+        "y": 9
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 48,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          3
+        ],
+        "frames": {
+          "closed": "shanties-shanty-ply-s-h1-fortified-1-door-closed",
+          "open": "shanties-shanty-ply-s-h1-fortified-1-door-open",
+          "highlight": "shanties-shanty-ply-s-h1-fortified-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-shanties-41-9": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-0-0",
+          "gid": 200474,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 656,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-42-9": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-1-0",
+          "gid": 200475,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 672,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-43-9": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-2-0",
+          "gid": 200476,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 688,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-41-10": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-0-1",
+          "gid": 200522,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 656,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-42-10": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-1-1",
+          "gid": 200523,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 672,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-43-10": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-2-1",
+          "gid": 200524,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 688,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-41-11": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-0-2",
+          "gid": 200570,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 656,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-42-11": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-1-2",
+          "gid": 200571,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 672,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-43-11": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-2-2",
+          "gid": 200572,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 688,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-41-12": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-0-3",
+          "gid": 200618,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 656,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-42-12": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-1-3",
+          "gid": 200619,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 672,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-43-12": {
+          "name": "shanties-shanty-ply-s-h1-fortified-1-2-3",
+          "gid": 200620,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 688,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-ply-e-h1-fortified-1": {
+      "description": "Survivor scrap shanty, 3x2, plywood walls patched with corrugated metal, rusted tin shed roof (rising to the back), scrap sheets and rocks on it, stovepipe.",
+      "position": {
+        "x": 33,
+        "y": 9
+      },
+      "size": {
+        "x": 2,
+        "y": 5
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-33-9": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-0-0",
+          "gid": 200466,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 528,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-34-9": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-1-0",
+          "gid": 200467,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 544,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-33-10": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-0-1",
+          "gid": 200514,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 528,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-34-10": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-1-1",
+          "gid": 200515,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 544,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-33-11": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-0-2",
+          "gid": 200562,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 528,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-34-11": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-1-2",
+          "gid": 200563,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 544,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-33-12": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-0-3",
+          "gid": 200610,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 528,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-34-12": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-1-3",
+          "gid": 200611,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 544,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-33-13": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-0-4",
+          "gid": 200658,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 528,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-34-13": {
+          "name": "shanties-shanty-ply-e-h1-fortified-1-1-4",
+          "gid": 200659,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 544,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-ply-w-h1-fortified-1": {
+      "description": "Survivor scrap shanty, 3x2, plywood walls patched with corrugated metal, rusted tin shed roof (rising to the back), scrap sheets and rocks on it, stovepipe.",
+      "position": {
+        "x": 37,
+        "y": 9
+      },
+      "size": {
+        "x": 2,
+        "y": 5
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-37-9": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-0-0",
+          "gid": 200470,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 592,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-38-9": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-1-0",
+          "gid": 200471,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 608,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-37-10": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-0-1",
+          "gid": 200518,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 592,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-38-10": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-1-1",
+          "gid": 200519,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 608,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-37-11": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-0-2",
+          "gid": 200566,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 592,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-38-11": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-1-2",
+          "gid": 200567,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 608,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-37-12": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-0-3",
+          "gid": 200614,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 592,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-38-12": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-1-3",
+          "gid": 200615,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 608,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-37-13": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-0-4",
+          "gid": 200662,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 592,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-38-13": {
+          "name": "shanties-shanty-ply-w-h1-fortified-1-1-4",
+          "gid": 200663,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 608,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-ply-n-h1-fortified-1": {
+      "description": "Survivor scrap shanty, 3x2, plywood walls patched with corrugated metal, rusted tin shed roof (rising to the back), scrap sheets and rocks on it, stovepipe.",
+      "position": {
+        "x": 44,
+        "y": 9
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 48,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-44-9": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-0-0",
+          "gid": 200477,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 704,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-45-9": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-1-0",
+          "gid": 200478,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 720,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-46-9": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-2-0",
+          "gid": 200479,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 736,
+            "y": 144
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-44-10": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-0-1",
+          "gid": 200525,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 704,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-45-10": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-1-1",
+          "gid": 200526,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 720,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-46-10": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-2-1",
+          "gid": 200527,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 736,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-44-11": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-0-2",
+          "gid": 200573,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 704,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-45-11": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-1-2",
+          "gid": 200574,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 720,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-46-11": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-2-2",
+          "gid": 200575,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 736,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-44-12": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-0-3",
+          "gid": 200621,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 704,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-45-12": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-1-3",
+          "gid": 200622,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 720,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-46-12": {
+          "name": "shanties-shanty-ply-n-h1-fortified-1-2-3",
+          "gid": 200623,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 736,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-ply-s-h1-fortified-2": {
+      "description": "Survivor scrap shanty, 3x2, plywood walls patched with corrugated metal, rusted tin shed roof (rising to the back), scrap sheets and rocks on it, stovepipe.",
+      "position": {
+        "x": 12,
+        "y": 10
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 48,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          3
+        ],
+        "frames": {
+          "closed": "shanties-shanty-ply-s-h1-fortified-2-door-closed",
+          "open": "shanties-shanty-ply-s-h1-fortified-2-door-open",
+          "highlight": "shanties-shanty-ply-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-shanties-12-10": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-0-0",
+          "gid": 200493,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 192,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-13-10": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-1-0",
+          "gid": 200494,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 208,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-14-10": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-2-0",
+          "gid": 200495,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 224,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-12-11": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-0-1",
+          "gid": 200541,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 192,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-13-11": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-1-1",
+          "gid": 200542,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 208,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-14-11": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-2-1",
+          "gid": 200543,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 224,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-12-12": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-0-2",
+          "gid": 200589,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 192,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-13-12": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-1-2",
+          "gid": 200590,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 208,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-14-12": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-2-2",
+          "gid": 200591,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 224,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-12-13": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-0-3",
+          "gid": 200637,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 192,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-13-13": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-1-3",
+          "gid": 200638,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 208,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-14-13": {
+          "name": "shanties-shanty-ply-s-h1-fortified-2-2-3",
+          "gid": 200639,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 224,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-ply-e-h1-fortified-2": {
+      "description": "Survivor scrap shanty, 3x2, plywood walls patched with corrugated metal, rusted tin shed roof (rising to the back), scrap sheets and rocks on it, stovepipe.",
+      "position": {
+        "x": 24,
+        "y": 10
+      },
+      "size": {
+        "x": 2,
+        "y": 5
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-24-10": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-0-0",
+          "gid": 200505,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 384,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-25-10": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-1-0",
+          "gid": 200506,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 400,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-24-11": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-0-1",
+          "gid": 200553,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 384,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-25-11": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-1-1",
+          "gid": 200554,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 400,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-24-12": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-0-2",
+          "gid": 200601,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 384,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-25-12": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-1-2",
+          "gid": 200602,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 400,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-24-13": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-0-3",
+          "gid": 200649,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 384,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-25-13": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-1-3",
+          "gid": 200650,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 400,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-24-14": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-0-4",
+          "gid": 200697,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 384,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-25-14": {
+          "name": "shanties-shanty-ply-e-h1-fortified-2-1-4",
+          "gid": 200698,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 400,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-ply-w-h1-fortified-2": {
+      "description": "Survivor scrap shanty, 3x2, plywood walls patched with corrugated metal, rusted tin shed roof (rising to the back), scrap sheets and rocks on it, stovepipe.",
+      "position": {
+        "x": 35,
+        "y": 10
+      },
+      "size": {
+        "x": 2,
+        "y": 5
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 48
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-35-10": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-0-0",
+          "gid": 200516,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 560,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-36-10": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-1-0",
+          "gid": 200517,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 576,
+            "y": 160
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-35-11": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-0-1",
+          "gid": 200564,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 560,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-36-11": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-1-1",
+          "gid": 200565,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 576,
+            "y": 176
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 48
+          }
+        },
+        "buildings-shanties-35-12": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-0-2",
+          "gid": 200612,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 560,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-36-12": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-1-2",
+          "gid": 200613,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 576,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-35-13": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-0-3",
+          "gid": 200660,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 560,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-36-13": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-1-3",
+          "gid": 200661,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 576,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-35-14": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-0-4",
+          "gid": 200708,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 560,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-36-14": {
+          "name": "shanties-shanty-ply-w-h1-fortified-2-1-4",
+          "gid": 200709,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 576,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-ply-n-h1-fortified-2": {
+      "description": "Survivor scrap shanty, 3x2, plywood walls patched with corrugated metal, rusted tin shed roof (rising to the back), scrap sheets and rocks on it, stovepipe.",
+      "position": {
+        "x": 19,
+        "y": 12
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 48,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-19-12": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-0-0",
+          "gid": 200596,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 304,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-20-12": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-1-0",
+          "gid": 200597,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 320,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-21-12": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-2-0",
+          "gid": 200598,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 336,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 32,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-19-13": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-0-1",
+          "gid": 200644,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 304,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-20-13": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-1-1",
+          "gid": 200645,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 320,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-21-13": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-2-1",
+          "gid": 200646,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 336,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -32,
+            "y": 16,
+            "width": 48,
+            "height": 32
+          }
+        },
+        "buildings-shanties-19-14": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-0-2",
+          "gid": 200692,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 304,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-20-14": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-1-2",
+          "gid": 200693,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 320,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-21-14": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-2-2",
+          "gid": 200694,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 336,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-19-15": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-0-3",
+          "gid": 200740,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 304,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-20-15": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-1-3",
+          "gid": 200741,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 320,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-21-15": {
+          "name": "shanties-shanty-ply-n-h1-fortified-2-2-3",
+          "gid": 200742,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 336,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-tarp-s-h1-fortified-1": {
+      "description": "Survivor scrap shanty, 3x2, 2x2 corrugated metal shack (plywood patch, rusted tin shed roof rising to the back) plus a 1x2 tarp lean-to on the east held down by rocks, scrap ply sheet, turbine vent.",
+      "position": {
+        "x": 26,
+        "y": 12
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 32,
+          "y": 32,
+          "width": 16,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          3
+        ],
+        "frames": {
+          "closed": "shanties-shanty-tarp-s-h1-fortified-1-door-closed",
+          "open": "shanties-shanty-tarp-s-h1-fortified-1-door-open",
+          "highlight": "shanties-shanty-tarp-s-h1-fortified-1-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-shanties-26-12": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-0-0",
+          "gid": 200603,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 416,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-27-12": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-1-0",
+          "gid": 200604,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 432,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-28-12": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-2-0",
+          "gid": 200605,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 448,
+            "y": 192
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 16,
+            "height": 32
+          }
+        },
+        "buildings-shanties-26-13": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-0-1",
+          "gid": 200651,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 416,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-27-13": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-1-1",
+          "gid": 200652,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 432,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-28-13": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-2-1",
+          "gid": 200653,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 448,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 16,
+            "height": 32
+          }
+        },
+        "buildings-shanties-26-14": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-0-2",
+          "gid": 200699,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 416,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-27-14": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-1-2",
+          "gid": 200700,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 432,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-28-14": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-2-2",
+          "gid": 200701,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 448,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-26-15": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-0-3",
+          "gid": 200747,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 416,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-27-15": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-1-3",
+          "gid": 200748,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 432,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-28-15": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-1-2-3",
+          "gid": 200749,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 448,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-tarp-e-h1-fortified-1": {
+      "description": "Survivor scrap shanty, 3x2, 2x2 corrugated metal shack (plywood patch, rusted tin shed roof rising to the back) plus a 1x2 tarp lean-to on the east held down by rocks, scrap ply sheet, turbine vent.",
+      "position": {
+        "x": 0,
+        "y": 13
+      },
+      "size": {
+        "x": 2,
+        "y": 5
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 16
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-0-13": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-0-0",
+          "gid": 200625,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 0,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 16
+          }
+        },
+        "buildings-shanties-1-13": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-1-0",
+          "gid": 200626,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 16,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 16
+          }
+        },
+        "buildings-shanties-0-14": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-0-1",
+          "gid": 200673,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 0,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 16
+          }
+        },
+        "buildings-shanties-1-14": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-1-1",
+          "gid": 200674,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 16,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 16
+          }
+        },
+        "buildings-shanties-0-15": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-0-2",
+          "gid": 200721,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-1-15": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-1-2",
+          "gid": 200722,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 16,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-0-16": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-0-3",
+          "gid": 200769,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 0,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-1-16": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-1-3",
+          "gid": 200770,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 16,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-0-17": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-0-4",
+          "gid": 200817,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 0,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-1-17": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-1-1-4",
+          "gid": 200818,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 16,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-tarp-w-h1-fortified-1": {
+      "description": "Survivor scrap shanty, 3x2, 2x2 corrugated metal shack (plywood patch, rusted tin shed roof rising to the back) plus a 1x2 tarp lean-to on the east held down by rocks, scrap ply sheet, turbine vent.",
+      "position": {
+        "x": 2,
+        "y": 13
+      },
+      "size": {
+        "x": 2,
+        "y": 5
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 0,
+          "y": 64,
+          "width": 32,
+          "height": 16
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-2-13": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-0-0",
+          "gid": 200627,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 32,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-3-13": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-1-0",
+          "gid": 200628,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 48,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-2-14": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-0-1",
+          "gid": 200675,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 32,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-3-14": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-1-1",
+          "gid": 200676,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 48,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-2-15": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-0-2",
+          "gid": 200723,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 32,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-3-15": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-1-2",
+          "gid": 200724,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 48,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-2-16": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-0-3",
+          "gid": 200771,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 32,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-3-16": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-1-3",
+          "gid": 200772,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 48,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-2-17": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-0-4",
+          "gid": 200819,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 32,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-3-17": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-1-1-4",
+          "gid": 200820,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 48,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-tarp-n-h1-fortified-1": {
+      "description": "Survivor scrap shanty, 3x2, 2x2 corrugated metal shack (plywood patch, rusted tin shed roof rising to the back) plus a 1x2 tarp lean-to on the east held down by rocks, scrap ply sheet, turbine vent.",
+      "position": {
+        "x": 4,
+        "y": 13
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-1",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 16,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 0,
+          "y": 32,
+          "width": 16,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-4-13": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-0-0",
+          "gid": 200629,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 64,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 16,
+            "height": 32
+          }
+        },
+        "buildings-shanties-5-13": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-1-0",
+          "gid": 200630,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 80,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-6-13": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-2-0",
+          "gid": 200631,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 96,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-4-14": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-0-1",
+          "gid": 200677,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 64,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 16,
+            "height": 32
+          }
+        },
+        "buildings-shanties-5-14": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-1-1",
+          "gid": 200678,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 80,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-6-14": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-2-1",
+          "gid": 200679,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 96,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-4-15": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-0-2",
+          "gid": 200725,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 64,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-5-15": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-1-2",
+          "gid": 200726,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 80,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-6-15": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-2-2",
+          "gid": 200727,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 96,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-4-16": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-0-3",
+          "gid": 200773,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 64,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-5-16": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-1-3",
+          "gid": 200774,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 80,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-6-16": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-1-2-3",
+          "gid": 200775,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 96,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-tarp-s-h1-fortified-2": {
+      "description": "Survivor scrap shanty, 3x2, 2x2 corrugated metal shack (plywood patch, rusted tin shed roof rising to the back) plus a 1x2 tarp lean-to on the east held down by rocks, scrap ply sheet, turbine vent.",
+      "position": {
+        "x": 7,
+        "y": 13
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "S",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "enter",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 32,
+          "y": 32,
+          "width": 16,
+          "height": 32
+        }
+      ],
+      "door": {
+        "cell": [
+          1,
+          3
+        ],
+        "frames": {
+          "closed": "shanties-shanty-tarp-s-h1-fortified-2-door-closed",
+          "open": "shanties-shanty-tarp-s-h1-fortified-2-door-open",
+          "highlight": "shanties-shanty-tarp-s-h1-fortified-2-door-highlight"
+        }
+      },
+      "tiles": {
+        "buildings-shanties-7-13": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-0-0",
+          "gid": 200632,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 112,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-8-13": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-1-0",
+          "gid": 200633,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 128,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-9-13": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-2-0",
+          "gid": 200634,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 144,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 16,
+            "height": 32
+          }
+        },
+        "buildings-shanties-7-14": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-0-1",
+          "gid": 200680,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 112,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-8-14": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-1-1",
+          "gid": 200681,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 128,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-9-14": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-2-1",
+          "gid": 200682,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 144,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 16,
+            "height": 32
+          }
+        },
+        "buildings-shanties-7-15": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-0-2",
+          "gid": 200728,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 112,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-8-15": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-1-2",
+          "gid": 200729,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 128,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-9-15": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-2-2",
+          "gid": 200730,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 144,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-7-16": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-0-3",
+          "gid": 200776,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 112,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-8-16": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-1-3",
+          "gid": 200777,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 128,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-9-16": {
+          "name": "shanties-shanty-tarp-s-h1-fortified-2-2-3",
+          "gid": 200778,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 144,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-tarp-e-h1-fortified-2": {
+      "description": "Survivor scrap shanty, 3x2, 2x2 corrugated metal shack (plywood patch, rusted tin shed roof rising to the back) plus a 1x2 tarp lean-to on the east held down by rocks, scrap ply sheet, turbine vent.",
+      "position": {
+        "x": 15,
+        "y": 13
+      },
+      "size": {
+        "x": 2,
+        "y": 5
+      },
+      "facing": "E",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 48,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 16
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-15-13": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-0-0",
+          "gid": 200640,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 240,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 16
+          }
+        },
+        "buildings-shanties-16-13": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-1-0",
+          "gid": 200641,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 256,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 16
+          }
+        },
+        "buildings-shanties-15-14": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-0-1",
+          "gid": 200688,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 240,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 16
+          }
+        },
+        "buildings-shanties-16-14": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-1-1",
+          "gid": 200689,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 256,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 16
+          }
+        },
+        "buildings-shanties-15-15": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-0-2",
+          "gid": 200736,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 240,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-16-15": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-1-2",
+          "gid": 200737,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 256,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-15-16": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-0-3",
+          "gid": 200784,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 240,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-16-16": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-1-3",
+          "gid": 200785,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 256,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-15-17": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-0-4",
+          "gid": 200832,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 240,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-16-17": {
+          "name": "shanties-shanty-tarp-e-h1-fortified-2-1-4",
+          "gid": 200833,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 256,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-tarp-w-h1-fortified-2": {
+      "description": "Survivor scrap shanty, 3x2, 2x2 corrugated metal shack (plywood patch, rusted tin shed roof rising to the back) plus a 1x2 tarp lean-to on the east held down by rocks, scrap ply sheet, turbine vent.",
+      "position": {
+        "x": 17,
+        "y": 13
+      },
+      "size": {
+        "x": 2,
+        "y": 5
+      },
+      "facing": "W",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 0,
+          "y": 64,
+          "width": 32,
+          "height": 16
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-17-13": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-0-0",
+          "gid": 200642,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 272,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-18-13": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-1-0",
+          "gid": 200643,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 288,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-17-14": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-0-1",
+          "gid": 200690,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 272,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-18-14": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-1-1",
+          "gid": 200691,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 288,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-17-15": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-0-2",
+          "gid": 200738,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 272,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-18-15": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-1-2",
+          "gid": 200739,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 288,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-17-16": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-0-3",
+          "gid": 200786,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 272,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-18-16": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-1-3",
+          "gid": 200787,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 288,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-17-17": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-0-4",
+          "gid": 200834,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 272,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-18-17": {
+          "name": "shanties-shanty-tarp-w-h1-fortified-2-1-4",
+          "gid": 200835,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 288,
+            "y": 272
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        }
+      }
+    },
+    "shanties-shanty-tarp-n-h1-fortified-2": {
+      "description": "Survivor scrap shanty, 3x2, 2x2 corrugated metal shack (plywood patch, rusted tin shed roof rising to the back) plus a 1x2 tarp lean-to on the east held down by rocks, scrap ply sheet, turbine vent.",
+      "position": {
+        "x": 29,
+        "y": 13
+      },
+      "size": {
+        "x": 3,
+        "y": 4
+      },
+      "facing": "N",
+      "height": 1,
+      "condition": "fortified-2",
+      "entry": "facade",
+      "footprint": [
+        {
+          "x": 16,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 0,
+          "y": 32,
+          "width": 16,
+          "height": 32
+        }
+      ],
+      "door": null,
+      "tiles": {
+        "buildings-shanties-29-13": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-0-0",
+          "gid": 200654,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 464,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 16,
+            "height": 32
+          }
+        },
+        "buildings-shanties-30-13": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-1-0",
+          "gid": 200655,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 480,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-31-13": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-2-0",
+          "gid": 200656,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 496,
+            "y": 208
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 32,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-29-14": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-0-1",
+          "gid": 200702,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 464,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 16,
+            "height": 32
+          }
+        },
+        "buildings-shanties-30-14": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-1-1",
+          "gid": 200703,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 480,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 0,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-31-14": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-2-1",
+          "gid": 200704,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 496,
+            "y": 224
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -16,
+            "y": 16,
+            "width": 32,
+            "height": 32
+          }
+        },
+        "buildings-shanties-29-15": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-0-2",
+          "gid": 200750,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 464,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-30-15": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-1-2",
+          "gid": 200751,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 480,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-31-15": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-2-2",
+          "gid": 200752,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 496,
+            "y": 240
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-29-16": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-0-3",
+          "gid": 200798,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 464,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-30-16": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-1-3",
+          "gid": 200799,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 480,
+            "y": 256
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": true
+        },
+        "buildings-shanties-31-16": {
+          "name": "shanties-shanty-tarp-n-h1-fortified-2-2-3",
+          "gid": 200800,
+          "minimapColor": "#5a4e40",
+          "position": {
+            "x": 496,
+            "y": 256
           },
           "size": {
             "x": 16,

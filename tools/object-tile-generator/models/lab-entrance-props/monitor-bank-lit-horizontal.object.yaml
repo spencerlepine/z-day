@@ -1,0 +1,72 @@
+# The CCTV monitor bank still running (2x2), for the lockdown skin: monitor-bank-horizontal on the
+# emergency power, three screens a dim green phosphor of empty corridors (static art), one gone to
+# black, a red alarm lamp lit on top of the frame and a green status lamp on the deck. Same footprint
+# and collider.
+name: monitor-bank-lit-horizontal
+description: The steel security console still running on emergency power, three CRTs glowing green, a red alarm lamp lit.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 8]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  panel:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  knob:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 4}
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  screen: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  glow:   {ramp: lab-crt-glow, bands: [-0.5, 0.0], priority: 3}
+  scan:   {ramp: lab-crt-glow, bands: [0.9, 1.2], priority: 4}
+  red:    {ramp: comms-led-red, bands: [-0.5, 0.0], priority: 5}
+  green:  {ramp: comms-led-green, bands: [-0.5, 0.0], priority: 5}
+
+groups:
+  body: {k: 0.0}
+  mon: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the console: a steel base with a black control deck, kick seam at the bottom
+  - group: body
+    mat: steel
+    box: {c: [0, 0.32, 0.33], half: [0.92, 0.24, 0.33], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & ((z < 0.05) | (abs(x) < 0.012))", mat: seam}
+  - {group: body, mat: panel, box: {c: [0, 0.3, 0.67], half: [0.88, 0.2, 0.02]}}
+  - {group: bits, mat: knob, box: {c: [-0.6, 0.22, 0.7], half: [0.04, 0.03, 0.02]}}
+  - {group: bits, mat: knob, box: {c: [-0.4, 0.22, 0.7], half: [0.04, 0.03, 0.02]}}
+  - {group: bits, mat: knob, box: {c: [-0.2, 0.22, 0.7], half: [0.04, 0.03, 0.02]}}
+  - {group: bits, mat: knob, box: {c: [0.3, 0.3, 0.7], half: [0.12, 0.05, 0.015]}}
+  - {group: bits, mat: knob, cone: {a: [0.65, 0.24, 0.69], b: [0.65, 0.24, 0.73], r1: 0.035, r2: 0.035}}
+  # the steel frame behind
+  - {group: body, mat: steel, box: {c: [0, 0.54, 1.12], half: [0.94, 0.06, 0.46]}}
+  # four CRT monitors, 2x2
+  - group: mon
+    mat: case
+    box: {c: [-0.46, 0.42, 0.92], half: [0.42, 0.12, 0.2], radius: 0.03}
+    regions:
+      - {where: "(y < 0.32) & (abs(x + 0.46) < 0.32) & (abs(z - 0.92) < 0.14)", mat: glow}
+      - {where: "(np.floor(z * 30) % 3 == 0) & (y < 0.32) & (abs(x + 0.46) < 0.32) & (abs(z - 0.92) < 0.14)", mat: scan}
+  - group: mon
+    mat: case
+    box: {c: [0.46, 0.42, 0.92], half: [0.42, 0.12, 0.2], radius: 0.03}
+    regions:
+      - {where: "(y < 0.32) & (abs(x - 0.46) < 0.32) & (abs(z - 0.92) < 0.14)", mat: glow}
+      - {where: "(np.floor(z * 30) % 3 == 0) & (y < 0.32) & (abs(x - 0.46) < 0.32) & (abs(z - 0.92) < 0.14)", mat: scan}
+  - group: mon
+    mat: case
+    box: {c: [-0.46, 0.44, 1.35], half: [0.42, 0.12, 0.2], radius: 0.03}
+    regions:
+      - {where: "(y < 0.34) & (abs(x + 0.46) < 0.32) & (abs(z - 1.35) < 0.14)", mat: screen}
+  - group: mon
+    mat: case
+    box: {c: [0.46, 0.44, 1.35], half: [0.42, 0.12, 0.2], radius: 0.03}
+    regions:
+      - {where: "(y < 0.34) & (abs(x - 0.46) < 0.32) & (abs(z - 1.35) < 0.14)", mat: glow}
+      - {where: "(np.floor(z * 30) % 3 == 0) & (y < 0.34) & (abs(x - 0.46) < 0.32) & (abs(z - 1.35) < 0.14)", mat: scan}
+  # the red alarm lamp on the frame, a green status lamp on the deck
+  - {group: bits, mat: red, cone: {a: [0.0, 0.52, 1.58], b: [0.0, 0.52, 1.66], r1: 0.06, r2: 0.05}}
+  - {group: bits, mat: green, box: {c: [0.0, 0.22, 0.7], half: [0.03, 0.03, 0.02]}}

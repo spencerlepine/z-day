@@ -1,0 +1,10 @@
+# Abandoned fire engine, east-west (8x4 cells), nose east: firehouse-props' fire-truck-vertical (the
+# 3x6 pumper parked nose south in the station bay) spun `turn: 90` about `pivot: [1.15, 2.25]`, so the
+# truck spans x -3.4..3.4 m and y 0..2.2 m north of the foot (its south flank at mid-length). The
+# collider is its projected ground footprint. Base for fire-truck-wrecked-horizontal.
+name: fire-truck-horizontal
+description: An abandoned faded red pumper fire engine, east-west, ladder racked on top, hose in the rear bed.
+cells: [8, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: ../firehouse-props/fire-truck-vertical.object.yaml, foot: [64, 59], seed: 1, turn: 90, pivot: [1.15, 2.25], box: [108, 16], shadow: {rx: 54, ry: 9, dy: -8}}

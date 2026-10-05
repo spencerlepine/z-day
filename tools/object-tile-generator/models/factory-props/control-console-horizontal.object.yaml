@@ -1,0 +1,65 @@
+# The control console (3x1): a grey-green steel control-desk bank for a control room — a sloped
+# switch panel of toggle rows, push buttons and dim red / green lamps over a kick-plate cabinet, two
+# beige CRT monitors on the back riser, a gauge strip between them, a clipboard log on the desk.
+# Generic: factory control room, later power plant / bunker control rooms. Collides on its
+# footprint. Base for control-console-smashed-horizontal.
+name: control-console-horizontal
+description: A grey-green steel control console, a sloped panel of switches and lamps, two beige CRT monitors on its riser and a clipboard log.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 7]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.5, 0.0, 0.5]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  panel:  {ramp: radio-panel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  switch: {ramp: payphone-steel, bands: [-0.6, -0.1, 0.4], priority: 3}
+  red:    {ramp: comms-led-red, bands: [-0.3, 0.3], priority: 4}
+  green:  {ramp: comms-led-green, bands: [-0.3, 0.3], priority: 4}
+  amber:  {ramp: dial-glow, bands: [-0.3, 0.3], priority: 4}
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  screen: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  desk: {k: 0.0}
+  set: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: desk
+    mat: steel
+    box: {c: [0, 0.3, 0.2], half: [1.4, 0.22, 0.2], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & ((abs(x + 0.47) < 0.012) | (abs(x - 0.47) < 0.012))", mat: seam}
+  # the sloped switch panel
+  - group: desk
+    mat: panel
+    rot: [0, 0, -30]
+    box: {c: [0, 0.24, 0.43], half: [1.36, 0.15, 0.03]}
+    regions:
+      - {where: "(z > 0.43) & (np.floor(x * 9) % 2 == 0) & (np.floor(y * 18) % 2 == 0)", mat: switch}
+      - {where: "(z > 0.43) & (np.floor(x * 5 + 0.3) % 5 == 0) & (y > 0.3)", mat: red}
+      - {where: "(z > 0.43) & (np.floor(x * 5 + 0.3) % 5 == 2) & (y > 0.3)", mat: green}
+  # the riser, two CRTs and the gauge strip
+  - {group: desk, mat: steel, box: {c: [0, 0.46, 0.44], half: [1.4, 0.06, 0.06]}}
+  - group: set
+    mat: case
+    box: {c: [-0.75, 0.4, 0.6], half: [0.22, 0.09, 0.1], radius: 0.03}
+    regions:
+      - {where: "(y < 0.32) & (abs(x + 0.75) < 0.17) & (abs(z - 0.61) < 0.06)", mat: screen}
+  - group: set
+    mat: case
+    box: {c: [0.75, 0.4, 0.6], half: [0.22, 0.09, 0.1], radius: 0.03}
+    regions:
+      - {where: "(y < 0.32) & (abs(x - 0.75) < 0.17) & (abs(z - 0.61) < 0.06)", mat: screen}
+  - group: set
+    mat: panel
+    box: {c: [0, 0.44, 0.55], half: [0.36, 0.04, 0.06]}
+    regions:
+      - {where: "(y < 0.41) & (np.floor(x * 7 + 0.5) % 2 == 0) & (abs(z - 0.56) < 0.03)", mat: amber}
+  # the clipboard log on the east end
+  - {group: bits, mat: paper, rot: [0, 12, -30], box: {c: [1.15, 0.2, 0.47], half: [0.1, 0.07, 0.01]}}

@@ -1,0 +1,36 @@
+# The waiting-room chair row toppled (3x1), for the ransacked skin: waiting-chairs-horizontal knocked
+# over onto its backs (`tilt`), seats facing up and the T-legs sticking out south, one seat slashed to the
+# foam, magazines and a lost shoe strewn on the floor in front. Same cells and collider.
+name: waiting-chairs-toppled-horizontal
+description: The row of linked waiting-room chairs knocked over onto its backs, a seat slashed, magazines strewn on the floor.
+cells: [3, 1]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  mag:    {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+  cover:  {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7], priority: 4}
+  foam:   {ramp: diner-stuffing, bands: [-0.3, 0.3], priority: 3}
+  shoe:   {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  - include: waiting-chairs-horizontal.object.yaml
+    foot: [24, 21]
+    box: null
+    tilt: [0, 80]
+    pivot: [0, 0.42]
+    seed: 2
+  - foot: [24, 15]
+    box: [44, 5]
+    shadow: null
+    groups:
+      bits: {k: 0.0}
+    parts:
+      - {group: bits, mat: foam, ellipsoid: {c: [-0.7, 0.62, 0.04], r: [0.1, 0.06, 0.03]}}
+      - group: bits
+        mat: mag
+        rot: [0, -20, 0]
+        box: {c: [-1.1, 0.06, 0.01], half: [0.1, 0.06, 0.008]}
+        regions:
+          - {where: "x < -1.1", mat: cover}
+      - {group: bits, mat: mag, rot: [0, 30, 0], box: {c: [0.6, 0.07, 0.01], half: [0.09, 0.06, 0.008]}}
+      - {group: bits, mat: shoe, ellipsoid: {c: [1.2, 0.07, 0.04], r: [0.1, 0.045, 0.04]}}

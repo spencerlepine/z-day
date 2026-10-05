@@ -1,0 +1,48 @@
+# Evacuation crates pried open (2x1), for the ransacked skin: evac-crates-horizontal crowbarred — both
+# lids off and the crates emptied to their dark boards, a little packing straw left in the east one,
+# the small crate and the jug gone, a lid dropped askew on the floor in front, the manifest torn
+# away. Same footprint and collider.
+name: evac-crates-pried-horizontal
+description: Two olive evacuation crates pried open and emptied, a lid dropped on the floor in front.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 7]
+shadow: {rx: 14, ry: 2.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ply:     {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  batten:  {ramp: shipping-container-olive, bands: [0.2, 0.6, 0.95], priority: 2}
+  band:    {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 3}
+  hollow:  {ramp: telephone-pole-creosote, bands: [0.4, 0.8, 0.95], priority: 4}
+  straw:   {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7], priority: 4}
+  paper:   {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 5}
+
+groups:
+  c0: {k: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: c0
+    mat: ply
+    box: {c: [-0.46, 0.28, 0.21], half: [0.42, 0.24, 0.21], radius: 0.015}
+    regions:
+      - {where: "(abs(x + 0.46) > 0.37) | (z < 0.04)", mat: batten}
+      - {where: "(z > 0.25) & (abs(x + 0.46) < 0.385) & (abs(y - 0.28) < 0.205)", mat: hollow}
+      - {where: "abs(z - 0.21) < 0.04", mat: band}
+  - {group: c0, mat: hollow, op: subtract, box: {c: [-0.46, 0.28, 0.42], half: [0.38, 0.2, 0.17]}}
+  - {group: bits, mat: hollow, box: {c: [-0.46, 0.28, 0.26], half: [0.37, 0.19, 0.012]}}
+  - {group: bits, mat: paper, rot: [0, 0, 20], box: {c: [-0.6, 0.03, 0.27], half: [0.04, 0.008, 0.05]}}
+  - group: c1
+    mat: ply
+    box: {c: [0.44, 0.3, 0.19], half: [0.4, 0.22, 0.19], radius: 0.015}
+    regions:
+      - {where: "(abs(x - 0.44) > 0.35) | (z < 0.04)", mat: batten}
+      - {where: "(z > 0.25) & (abs(x - 0.44) < 0.365) & (abs(y - 0.3) < 0.185)", mat: hollow}
+      - {where: "abs(z - 0.19) < 0.035", mat: band}
+  - {group: c1, mat: hollow, op: subtract, box: {c: [0.44, 0.3, 0.38], half: [0.36, 0.18, 0.13]}}
+  - {group: bits, mat: hollow, box: {c: [0.44, 0.3, 0.26], half: [0.35, 0.17, 0.012]}}
+  - {group: bits, mat: straw, box: {c: [0.5, 0.32, 0.28], half: [0.2, 0.1, 0.012], radius: 0.01}}
+  - {group: bits, mat: ply, rot: [0, 0, 8], box: {c: [0.0, 0.05, 0.02], half: [0.36, 0.06, 0.02], radius: 0.01}}

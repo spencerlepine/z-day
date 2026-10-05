@@ -1,0 +1,9 @@
+# Colour variant of newspaper-box-blue: same cabinet, window and coin box, painted sun-faded, grimy red.
+name: newspaper-box-red
+description: A coin-op newspaper vending box in sun-faded, grimy red paint, the last edition yellowing behind its grimy window.
+cells: [1, 1]
+materials:
+  nb-paint: {ramp: fire-hydrant-red, bands: [-0.7, -0.2, 0.4]}
+instances:
+  - include: newspaper-box-blue.object.yaml
+    foot: [8, 14]

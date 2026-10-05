@@ -1,0 +1,39 @@
+# Evacuees' duffel bags rifled (1x1), for the ransacked skin: duffel-bags slashed open down their length
+# and gutted, the olive one gone flat with its dark lining showing, the kit bag turned out, clothes and
+# a canteen dumped in front. Same footprint and collider.
+name: duffel-bags-rifled
+description: An olive duffel and a kit bag slashed open and gutted, clothes and a canteen dumped beside them.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.2, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  olive:  {ramp: shanty-duffel, bands: [-0.3, 0.15, 0.6]}
+  navy:   {ramp: house-bedding, bands: [-0.4, 0.05, 0.5]}
+  hole:   {ramp: house-grime, bands: [0.2, 0.6, 0.95], priority: 3}
+  cloth:  {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 3}
+  can:    {ramp: army-tent-canvas, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  a: {k: 0.03}
+  b: {k: 0.03, join: 0.0}
+  bits: {k: 0.02, join: 0.0}
+
+parts:
+  - group: a
+    mat: olive
+    squash: [1, 1, 0.5]
+    cone: {a: [-0.28, 0.34, 0.08], b: [0.28, 0.34, 0.08], r1: 0.15, r2: 0.15}
+    regions:
+      - {where: "(abs(y - 0.3 - x * 0.1) < 0.025) & (abs(x) < 0.22) & (z > 0.1)", mat: hole}
+  - group: b
+    mat: navy
+    rot: [0, -30, 0]
+    squash: [1, 1, 0.6]
+    cone: {a: [0.0, 0.14, 0.07], b: [0.32, 0.0, 0.07], r1: 0.1, r2: 0.09}
+  - {group: bits, mat: cloth, rot: [0, 20, 0], box: {c: [-0.22, 0.1, 0.03], half: [0.14, 0.08, 0.03], radius: 0.02}}
+  - {group: bits, mat: navy, box: {c: [0.1, 0.42, 0.03], half: [0.1, 0.06, 0.025], radius: 0.02}}
+  - {group: bits, mat: can, cone: {a: [-0.36, -0.02, 0.05], b: [-0.36, -0.02, 0.09], r1: 0.06, r2: 0.06}}

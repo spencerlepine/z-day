@@ -65,12 +65,16 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  *   the dock's lip over the boathouse slip. Rugs, lines and stamps keep off it.
  * - **Doormat** (`ground-overlay`): given `start` (the floor cell inside the front door), a set with
  *   `doormat` rolls the skin's `chance` for one multi-tile mat of the skin's `kinds` (`<kind>_<col>_<row>`
- *   on `doormat.sheet`) on `start`'s row, its middle on `start.x` (else shifted a cell), on open floor.
+ *   on `doormat.sheet`) on `start`'s row (`offsetY` rows further in), its middle on `start.x` (else shifted a cell), on open floor.
  *   Rugs and stamps keep off it.
  * - **Thresholds** (`ground-overlay`): given `doorways` (each partition doorway's cells along its row,
  *   west to east), a set with `thresholds` rolls the skin's `chance` per doorway for a strip across it from
  *   the 3x1 `<kind>_<col>_0` cells of `thresholds.sheet` (west end, middle, east end), a cell `worn` of
  *   the time from `wornKind` — the armory cage door's hazard threshold. Rugs and stamps keep off it.
+ * - **Sills** (`ground-overlay`): a set with `sills` rolls the skin's `chance` for a strip of the skin's
+ *   `kinds` (3x1 `<kind>_<col>_0` cells on `sills.sheet`: west end, middle, east end) on the first floor row
+ *   under each run of `lore` pins whose decor starts with `sills.decor` (the lab's blast door); with no such
+ *   pin, `width` cells centred on `sills.zone`'s top row. Its cells join the passages; rugs and stamps keep off it.
  * - **Rugs** (`ground-overlay`): a zone in `rugs.zones` rolls its chance for one straight-edged rug
  *   (`rugs.sheets`, the RECTS sheets), the largest that fits on open floor inside the zone rect, off
  *   every passage, nearest the zone's middle. Corner, edge and centre pieces from the 15-tile layout.
@@ -81,7 +85,8 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  *   `axis: 'ew'` runs them east-west from 3x1 `<kind>_<col>_0` cells instead; `center` lays just one,
  *   through the middle of the zone rect, over passages (it marks the walkway — a barracks hall).
  *   `first` lays only the first of the stall lines — the zone's north row east-west (a warehouse's dock-door stripe).
- *   A list of such passes draws from several sheets, a later line capped at an earlier one.
+ *   A list of such passes draws from several sheets, a later line capped at an earlier one. `wornSheet` takes
+ *   `wornKind` from another sheet (the clinic's worn north-south stripe beside the infirmary's plain one).
  * - **Runner** (`ground-overlay`): a zone in the skin's `runner.zones` rolls its chance for one carpet
  *   runner down `start`'s column (the front door's — a church aisle), the zone's top row to its bottom:
  *   the 1x3 `<kind>_0_<row>` cells of `runner.sheet` (end, middle, end), a cell `worn` of the time from
@@ -89,6 +94,7 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  * - **Stamps** (`ground-overlay`): a zone in the skin's `stamps.zones` rolls its chance for one
  *   multi-tile decal of `stamps.kinds` (a bear-skin rug) — the `<kind>_<col>_<row>` cells of
  *   `stamps.sheet`, laid whole on open floor inside the zone rect, off every passage and every rug.
+ *   `keepClear` adds its cells to the passages (the lab's freight-lift deck: no furniture on it).
  *   A list of such passes draws from several sheets, a later stamp off an earlier one.
  * - **Decals** (`ground-decor`): each open floor cell rolls the skin's `decals.chance` for one decal
  *   of the sheet's named `decals` (tilesets.json), by the skin's `kinds` weights times the zone's
@@ -98,7 +104,7 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  * `zoneOf(i)` names the zone of cell i (or null); `zones` are the rects rugs go in. Rolled from the
  * room's own stream, so the shared `rng` draws nothing here. Returns the sheet names drawn from.
  */
-export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, zoneOf, zones, start, doorways = [] }) {
+export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer, overlayLayer, decorLayer, structureLayer, passages, zoneOf, zones, start, doorways = [], lore = [] }) {
   const set = CONFIG.floorSets[setName];
   if (!set) throw new Error(`${mapId}: no floor set "${setName}" in CONFIG.floorSets`);
   const roll = createRng(rngSeed ^ hashString(mapId) ^ set.seedSalt);
@@ -151,14 +157,16 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     if (!grid.length) throw new Error(`${mapId}: doormat "${kind}" has no cells on ${sheet.name}`);
     const h = grid.length;
     const w = grid[0].length;
+    // `offsetY` rows further in (under a tall north wall the cell inside the door is the wall's face row).
+    const y0 = start.y + (doormat.offsetY ?? 0);
     const mid = start.x - Math.floor((w - 1) / 2);
-    const fits = (x0) => x0 >= 0 && x0 + w <= width && start.y + h <= height
-      && grid.every((row, dy) => row.every((_, dx) => open((start.y + dy) * width + x0 + dx)));
+    const fits = (x0) => x0 >= 0 && x0 + w <= width && y0 + h <= height
+      && grid.every((row, dy) => row.every((_, dx) => open((y0 + dy) * width + x0 + dx)));
     const x0 = [mid, mid + 1, mid - 1].find(fits);
     if (x0 !== undefined) {
       for (let dy = 0; dy < h; dy++) {
         for (let dx = 0; dx < w; dx++) {
-          const i = (start.y + dy) * width + x0 + dx;
+          const i = (y0 + dy) * width + x0 + dx;
           overlayLayer[i] = sheet.firstgid + grid[dy][dx];
           blocked.add(i);
         }
@@ -183,6 +191,39 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
       blocked.add(i);
     });
     sheets.add(sheet.name);
+  }
+
+  const { sills } = set;
+  if (sills && roll() < bySkin(sills.chance, skin)) {
+    const sheet = groundSheet(sills.sheet);
+    const kinds = bySkin(sills.kinds, skin);
+    const [cells] = stampCells(sheet, weightedKey(kinds, Object.keys(kinds), roll()));
+    if (cells?.length !== 3) throw new Error(`${mapId}: sill needs 3 cells on ${sheet.name}`);
+    const xs = [...new Set(lore.filter((p) => p.decor.startsWith(sills.decor)).map((p) => p.x))].sort((a, b) => a - b);
+    const rect = zones?.[sills.zone];
+    if (!xs.length && rect) {
+      const w = Math.min(sills.width ?? 3, rect.w);
+      xs.push(...Array.from({ length: w }, (_, k) => rect.x + Math.floor((rect.w - w) / 2) + k));
+    }
+    // The first open floor cell down each pinned column, in runs of adjacent columns.
+    const runs = [];
+    for (const x of xs) {
+      let y = 0;
+      while (y < height && !open(y * width + x)) y++;
+      const last = runs.at(-1)?.at(-1);
+      const i = y * width + x;
+      if (y >= height || overlayLayer[i] !== 0) continue;
+      if (last !== undefined && last === i - 1) runs.at(-1).push(i);
+      else runs.push([i]);
+    }
+    for (const run of runs.filter((r) => r.length >= 2)) {
+      run.forEach((i, k) => {
+        overlayLayer[i] = sheet.firstgid + cells[k === 0 ? 0 : k === run.length - 1 ? 2 : 1];
+        blocked.add(i);
+        passages.push(i);
+      });
+      sheets.add(sheet.name);
+    }
   }
 
   const { rugs } = set;
@@ -229,12 +270,13 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     const sheet = groundSheet(lines.sheet);
     const ew = lines.axis === 'ew';
     // A north-south line's cells are [row][0]; an east-west one's [0][col].
-    const cells = (kind) => {
-      const grid = stampCells(sheet, kind);
+    const cells = (kind, from = sheet) => {
+      const grid = stampCells(from, kind);
       return ew ? grid[0] ?? [] : grid.map((row) => row[0]);
     };
+    const wornSheet = lines.wornSheet ? groundSheet(lines.wornSheet) : sheet;
     const plain = cells(lines.kind);
-    const scuffed = lines.wornKind ? cells(lines.wornKind) : plain;
+    const scuffed = lines.wornKind ? cells(lines.wornKind, wornSheet) : plain;
     if (plain.length !== 3 || scuffed.length !== 3) throw new Error(`${mapId}: line "${lines.kind}" needs 3 cells on ${sheet.name}`);
     const worn = bySkin(lines.worn ?? {}, skin) ?? 0;
     // `a` runs across the lines (x for north-south ones), `t` along them.
@@ -251,8 +293,10 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
       for (let t = t0; t < t0 + along; t++) {
         if (!run.has(t) || (!run.has(t - 1) && !run.has(t + 1))) continue;
         const piece = !run.has(t - 1) ? 0 : !run.has(t + 1) ? 2 : 1;
-        overlayLayer[cellAt(a, t)] = sheet.firstgid + (roll() < worn ? scuffed : plain)[piece];
-        sheets.add(sheet.name);
+        const scuff = roll() < worn;
+        const from = scuff ? wornSheet : sheet;
+        overlayLayer[cellAt(a, t)] = from.firstgid + (scuff ? scuffed : plain)[piece];
+        sheets.add(from.name);
       }
     }
   }
@@ -309,7 +353,11 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
       if (!spots.length) continue;
       const { x0, y0 } = spots[Math.floor(roll() * spots.length)];
       for (let dy = 0; dy < h; dy++) {
-        for (let dx = 0; dx < w; dx++) overlayLayer[(y0 + dy) * width + x0 + dx] = sheet.firstgid + grid[dy][dx];
+        for (let dx = 0; dx < w; dx++) {
+          const i = (y0 + dy) * width + x0 + dx;
+          overlayLayer[i] = sheet.firstgid + grid[dy][dx];
+          if (stamps.keepClear) { blocked.add(i); passages.push(i); }
+        }
       }
       sheets.add(sheet.name);
     }

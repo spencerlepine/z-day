@@ -1,0 +1,13 @@
+# Back-to-back waiting-room chairs (3x2): two of waiting-chairs-horizontal joined back to back down the
+# middle of a waiting room, the north row turned to face north (`turn` 180), for a free-standing island
+# with an aisle either side. One collider round both rows (`collider: bbox`). Base for
+# waiting-chairs-double-scattered-horizontal.
+name: waiting-chairs-double-horizontal
+description: Two rows of linked burnt-orange vinyl waiting-room chairs set back to back, facing north and south.
+cells: [3, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+instances:
+  - {include: waiting-chairs-horizontal.object.yaml, foot: [24, 24], turn: 180, pivot: [0, 0.42], seed: 2}
+  - {include: waiting-chairs-horizontal.object.yaml, foot: [24, 30], seed: 1}

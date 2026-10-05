@@ -1,0 +1,31 @@
+# Above-ground pipe run lying east-west (3x1), gone to rust and leaking: pipe-run-horizontal with
+# its steel rusted through, a split seam weeping toxic green sludge down the pipe into a puddle on
+# the ground. The sludge pipeline to the boss lair. Same footprint and collider as the plain run.
+name: pipe-run-sludge-horizontal
+description: A rusted-through above-ground pipe run lying east-west, a split seam dripping green sludge into a puddle.
+cells: [3, 1]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pipe:   {ramp: trash-can-steel, bands: [-0.1, 0.45, 0.95]}
+  rust:   {ramp: shipping-container-rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  sludge: {ramp: pipe-sludge, bands: [-0.5, -0.1, 0.3], priority: 4}
+
+instances:
+  # the puddle, drawn first so the run sits over it; walked through
+  - foot: [24, 14]
+    box: null
+    groups: {floor: {k: 0.0}}
+    parts:
+      - {group: floor, mat: sludge, ellipsoid: {c: [0.42, 0.12, 0.0], r: [0.48, 0.12, 0.01]}, noise: {amp: 0.03, freq: 8}}
+      - {group: floor, mat: sludge, ellipsoid: {c: [-0.62, 0.1, 0.0], r: [0.16, 0.07, 0.012]}, noise: {amp: 0.02, freq: 9}}
+  - include: pipe-run-horizontal.object.yaml
+    foot: [24, 14]
+  # the split seam and the sludge running down the pipe's face to the puddle
+  - foot: [24, 14]
+    box: null
+    groups: {leak: {k: 0.03}}
+    parts:
+      - {group: leak, mat: sludge, ellipsoid: {c: [0.42, 0.09, 0.37], r: [0.13, 0.03, 0.035]}}
+      - {group: leak, mat: sludge, cone: {a: [0.42, 0.075, 0.36], b: [0.44, 0.06, 0.04], r1: 0.035, r2: 0.03}}
+      - {group: leak, mat: sludge, cone: {a: [0.33, 0.075, 0.36], b: [0.31, 0.06, 0.2], r1: 0.03, r2: 0.028}}

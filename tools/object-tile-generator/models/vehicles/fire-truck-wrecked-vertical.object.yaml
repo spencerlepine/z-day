@@ -1,0 +1,9 @@
+# The fire engine wrecked, north-south (3x6 cells), nose south, for street placement: firehouse-props'
+# fire-truck-wrecked-vertical as is, so the outdoor wrecks all live on this sheet. Same origin and
+# collider.
+name: fire-truck-wrecked-vertical
+description: A wrecked fire engine, north-south, tires flat, windshield smashed, scorched, ladder and hose stripped.
+cells: [3, 6]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: ../firehouse-props/fire-truck-wrecked-vertical.object.yaml, foot: [24, 93], seed: 1, box: [38, 56], shadow: {rx: 20, ry: 28, dy: -28}}

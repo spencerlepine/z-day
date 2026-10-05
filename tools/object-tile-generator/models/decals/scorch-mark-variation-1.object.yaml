@@ -1,0 +1,23 @@
+# Outdoor scorch mark, 1x1: a blackened burn on the ground, a ragged ring of grey ash round a
+# charred soot centre. Walk-through: no collider.
+name: scorch-mark-variation-1
+description: A blackened scorch mark ringed with grey ash.
+cells: [1, 1]
+foot: [8, 8]
+box: null
+shadow: null    # lies flat on the ground
+seed: 4
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+
+materials:
+  ash: {ramp: campfire-ash, bands: [0.05, 0.5, 2.0]}
+  char: {ramp: campfire-char, bands: [0.05, 0.5, 2.0]}
+
+groups:
+  ash: {k: 0.04}
+  char: {k: 0.04, join: 0.0}
+
+parts:
+  - {group: ash, mat: ash, ellipsoid: {c: [0, 0, 0.0], r: [0.33, 0.27, 0.012]}, noise: {amp: 0.015, freq: 9}}
+  - {group: char, mat: char, ellipsoid: {c: [0, 0, 0.004], r: [0.25, 0.2, 0.014]}, noise: {amp: 0.015, freq: 10}}
+  - {group: char, mat: char, ellipsoid: {c: [0.22, 0.15, 0.004], r: [0.08, 0.06, 0.014]}, noise: {amp: 0.01, freq: 12}}

@@ -1,0 +1,14 @@
+# Abandoned black-and-white police cruiser, east-west (3x2 cells), nose east: sedan-horizontal
+# with worn-black hood / trunk, off-white doors and roof, and the roof light bar. Origin and
+# collider as the base sedan's.
+name: police-cruiser-horizontal
+description: An abandoned black-and-white police cruiser, east-west, roof light bar dark.
+cells: [3, 2]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint: {ramp: trash-can-bag, bands: [-0.3, 0.1, 0.6]}
+  door:  {ramp: picket-fence-paint, bands: [-0.3, 0.1, 0.6]}
+  roof:  {ramp: picket-fence-paint, bands: [-0.3, 0.1, 0.6]}
+instances:
+  - {include: sedan-horizontal.object.yaml, foot: [24, 29], seed: 1}
+  - {include: police-lightbar.object.yaml, foot: [24, 29], box: null}

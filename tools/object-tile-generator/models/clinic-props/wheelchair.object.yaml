@@ -1,0 +1,45 @@
+# A hospital wheelchair (1x1): a folding chrome frame on two big spoked rear wheels with push rims and
+# two small front casters, a sagging black vinyl sling seat and back (back to the north, facing south),
+# push handles and swing-away footrests. Generic: clinic corridor / waiting room, hospital, nursing home.
+# Collides on its footprint. Base for wheelchair-tipped.
+name: wheelchair
+description: A folding chrome hospital wheelchair, big rear wheels, a black vinyl sling seat and footrests.
+cells: [1, 1]
+foot: [8, 15]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  tyre:   {ramp: house-plastic, bands: [-0.6, -0.3, 0.1]}
+  sling:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  wheels: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  seat: {k: 0.0, join: 0.0}
+
+parts:
+  # the rear wheels (tyre, push rim) and the front casters
+  - {group: wheels, mat: tyre, ellipsoid: {c: [-0.3, 0.32, 0.2], r: [0.025, 0.2, 0.2]}}
+  - {group: wheels, mat: tyre, ellipsoid: {c: [0.3, 0.32, 0.2], r: [0.025, 0.2, 0.2]}}
+  - {group: wheels, mat: chrome, ellipsoid: {c: [-0.27, 0.32, 0.2], r: [0.012, 0.15, 0.15]}}
+  - {group: wheels, mat: chrome, ellipsoid: {c: [0.27, 0.32, 0.2], r: [0.012, 0.15, 0.15]}}
+  - {group: wheels, mat: tyre, ellipsoid: {c: [-0.2, 0.08, 0.04], r: [0.02, 0.04, 0.04]}}
+  - {group: wheels, mat: tyre, ellipsoid: {c: [0.2, 0.08, 0.04], r: [0.02, 0.04, 0.04]}}
+  # the frame: side rails, cross brace, push handles, footrests
+  - {group: frame, mat: chrome, cone: {a: [-0.21, 0.08, 0.08], b: [-0.21, 0.44, 0.38], r1: 0.018, r2: 0.018}}
+  - {group: frame, mat: chrome, cone: {a: [0.21, 0.08, 0.08], b: [0.21, 0.44, 0.38], r1: 0.018, r2: 0.018}}
+  - {group: frame, mat: chrome, cone: {a: [-0.21, 0.44, 0.2], b: [-0.21, 0.46, 0.66], r1: 0.018, r2: 0.018}}
+  - {group: frame, mat: chrome, cone: {a: [0.21, 0.44, 0.2], b: [0.21, 0.46, 0.66], r1: 0.018, r2: 0.018}}
+  - {group: frame, mat: chrome, cone: {a: [-0.21, 0.46, 0.66], b: [-0.21, 0.54, 0.66], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: chrome, cone: {a: [0.21, 0.46, 0.66], b: [0.21, 0.54, 0.66], r1: 0.02, r2: 0.02}}
+  - {group: frame, mat: chrome, cone: {a: [-0.21, 0.14, 0.36], b: [-0.17, 0.02, 0.12], r1: 0.016, r2: 0.016}}
+  - {group: frame, mat: chrome, cone: {a: [0.21, 0.14, 0.36], b: [0.17, 0.02, 0.12], r1: 0.016, r2: 0.016}}
+  - {group: frame, mat: sling, box: {c: [-0.14, 0.02, 0.12], half: [0.06, 0.05, 0.01]}}
+  - {group: frame, mat: sling, box: {c: [0.14, 0.02, 0.12], half: [0.06, 0.05, 0.01]}}
+  # the sling seat and back
+  - {group: seat, mat: sling, box: {c: [0, 0.27, 0.4], half: [0.2, 0.17, 0.02]}}
+  - {group: seat, mat: sling, box: {c: [0, 0.45, 0.54], half: [0.2, 0.015, 0.12]}}

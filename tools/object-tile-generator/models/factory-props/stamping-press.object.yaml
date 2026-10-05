@@ -1,0 +1,90 @@
+# The stamping press (3x3): a straight-side mechanical punch press in chalky steel-blue — two box
+# columns on a heavy bed, the bolster plate and a die set in the dark die window between them, the
+# slide (ram) hung above with a yellow-and-black hazard edge, the crown across the top with the big
+# flywheel standing behind it, a yellow light-curtain post either side of the die window and a red
+# two-hand control box on the east column. Generic: factory floor. Collides on its footprint (the
+# bottom rows). Base for stamping-press-broken.
+name: stamping-press
+description: A big steel-blue straight-side stamping press, the die set between its columns, the ram hung above and the flywheel behind the crown.
+cells: [3, 3]
+foot: [24, 45]
+box: [42, 14]
+shadow: {rx: 21, ry: 4, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: dumpster-blue, bands: [-0.6, -0.1, 0.35]}
+  seam:   {ramp: dumpster-blue, bands: [0.9, 1.2, 1.5], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.7, -0.2, 0.3]}
+  dark:   {ramp: cabin-iron, bands: [0.9, 1.2, 1.5]}
+  hazard: {ramp: fire-hydrant-yellow, bands: [-0.5, 0.0, 0.5], priority: 3}
+  stripe: {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+  red:    {ramp: fire-hydrant-red, bands: [-0.4, 0.1, 0.6], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  plinth: {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  base: {k: 0.0}
+  back: {k: 0.0, join: 0.0}
+  hub: {k: 0.0, join: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  die: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: plinth, box: {c: [0, 0.5, 0.04], half: [1.32, 0.46, 0.04], radius: 0.01}}
+  # the flywheel standing behind the crown, the dark back plate of the die window
+  - {group: back, mat: iron, ellipsoid: {c: [0.35, 0.86, 2.05], r: [0.44, 0.05, 0.44]}}
+  - {group: back, mat: iron, op: subtract, ellipsoid: {c: [0.35, 0.86, 2.05], r: [0.33, 0.2, 0.33]}}
+  - {group: hub, mat: steel, box: {c: [0.35, 0.86, 2.05], half: [0.36, 0.025, 0.03]}}
+  - {group: hub, mat: steel, box: {c: [0.35, 0.86, 2.05], half: [0.03, 0.025, 0.36]}}
+  - {group: hub, mat: steel, ellipsoid: {c: [0.35, 0.86, 2.05], r: [0.09, 0.06, 0.09]}}
+  - {group: back, mat: dark, box: {c: [0, 0.8, 1.0], half: [0.7, 0.04, 0.5]}}
+  # the bed
+  - group: frame
+    mat: frame
+    box: {c: [0, 0.5, 0.34], half: [1.15, 0.4, 0.26], radius: 0.02}
+    regions:
+      - {where: "z < 0.15 + 0.03 * np.sin(x * 9.0)", mat: rust}
+      - {where: "(y < 0.14) & (abs(z - 0.34) < 0.02)", mat: seam}
+  # the two columns
+  - group: frame
+    mat: frame
+    box: {c: [-0.92, 0.5, 1.15], half: [0.23, 0.32, 0.58], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (abs(x + 0.92) < 0.03)", mat: seam}
+  - group: frame
+    mat: frame
+    box: {c: [0.92, 0.5, 1.15], half: [0.23, 0.32, 0.58], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (abs(x - 0.92) < 0.03)", mat: seam}
+  # the crown
+  - group: frame
+    mat: frame
+    box: {c: [0, 0.5, 1.9], half: [1.18, 0.36, 0.18], radius: 0.03}
+    regions:
+      - {where: "(y < 0.16) & (abs(z - 1.86) < 0.02)", mat: seam}
+  # the bolster and the die set
+  - {group: die, mat: steel, box: {c: [0, 0.46, 0.65], half: [0.68, 0.32, 0.05]}}
+  - {group: die, mat: iron, box: {c: [0, 0.46, 0.76], half: [0.48, 0.24, 0.06]}}
+  - {group: die, mat: steel, box: {c: [0, 0.46, 0.86], half: [0.36, 0.18, 0.04]}}
+  - {group: die, mat: steel, cone: {a: [-0.4, 0.3, 0.82], b: [-0.4, 0.3, 1.2], r1: 0.035, r2: 0.035}}
+  - {group: die, mat: steel, cone: {a: [0.4, 0.3, 0.82], b: [0.4, 0.3, 1.2], r1: 0.035, r2: 0.035}}
+  - {group: die, mat: iron, box: {c: [0, 0.46, 1.18], half: [0.48, 0.24, 0.05]}}
+  # the slide (ram), a hazard-striped front edge
+  - group: die
+    mat: frame
+    box: {c: [0, 0.46, 1.44], half: [0.68, 0.28, 0.2], radius: 0.02}
+    regions:
+      - {where: "(y < 0.2) & (z < 1.34)", mat: hazard}
+      - {where: "(y < 0.2) & (z < 1.34) & (np.floor((x + z) * 7) % 2 == 0)", mat: stripe}
+  # light-curtain posts either side of the die window, the two-hand control box on the east column
+  - {group: bits, mat: hazard, box: {c: [-0.64, 0.12, 0.98], half: [0.035, 0.035, 0.3]}}
+  - {group: bits, mat: hazard, box: {c: [0.64, 0.12, 0.98], half: [0.035, 0.035, 0.3]}}
+  - group: bits
+    mat: hazard
+    box: {c: [0.92, 0.14, 1.05], half: [0.16, 0.05, 0.1], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & (abs(abs(x - 0.92) - 0.08) < 0.035) & (abs(z - 1.06) < 0.035)", mat: red}

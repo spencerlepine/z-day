@@ -1,0 +1,17 @@
+# Field water trough (2x1): barn-props' water-trough-vertical out in the pasture by the barn, turned
+# east-west. Collides on its footprint. Base for field-water-trough-rusted-horizontal.
+name: field-water-trough-horizontal
+description: An oval galvanized stock tank left out by the barn, ribbed sides, a skin of murky rainwater.
+cells: [2, 1]
+foot: [16, 15]
+box: [30, 8]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - include: ../barn-props/water-trough-vertical.object.yaml
+    foot: [16, 15]
+    seed: 5
+    scale: 0.82
+    turn: 90
+    pivot: [0.335, 0.735]
+    box: [30, 8]
+    shadow: {rx: 14, ry: 3, dy: -3}

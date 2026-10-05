@@ -615,6 +615,8 @@ function buildRoom(roomConfig, allRooms, roomIdx, connections, interiorBudget, b
       Material.METAL_GRATE,
       // The path sheets this chunk drew.
       ...Object.keys(PATH_SHEETS).filter((m) => overlayLayer.some((gid) => isMaterialGid(gid, m))),
+      // The crop-row fields, where it ploughed one.
+      ...[Material.CROP_ROWS, Material.CROP_ROWS_DEAD].filter((m) => overlayLayer.some((gid) => isMaterialGid(gid, m))),
       'rocks',
       // Nine-slice structure sheets. `walls` is the autotile a wall chunk's ring and the compounds are pieced from, and
       // `walls-<material>` the sheets `skinWalls` redrew them in; `building-and-door` draws the buildings. All are object

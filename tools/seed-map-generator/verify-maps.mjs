@@ -49,7 +49,7 @@ const OBJECTS_DIR = join(ASSETS_DIR, 'sprites', 'tiles', 'objects');
 const MATERIAL_FIRSTGID = {
   grass: 1001, dirt: 1021, gravel: 1041, water: 1061, sidewalk: 1121, 'dirt-road': 1141, 'dead-grass': 1161, bog: 1181,
   'swamp-water': 1201, 'concrete-floor': 1221, 'metal-grate': 1241, rock: 1261, snow: 1281, ash: 1301,
-  'dirt-path': 2001, 'gravel-path': 2101, 'paved-road': 2201, 'rail-road': 2301,
+  'dirt-path': 2001, 'gravel-path': 2101, 'paved-road': 2201, 'rail-road': 2301, 'crop-rows': 2681, 'crop-rows-dead': 2861,
 };
 /** Sheets that draw water in another look (`WATER_SKINS` in lib/tiles.mjs): checked as water. */
 const WATER_SKINS = new Set(['swamp-water']);

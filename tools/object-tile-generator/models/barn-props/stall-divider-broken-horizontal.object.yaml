@@ -1,0 +1,36 @@
+# Horse-stall divider (4x1), ransacked: the middle board kicked out of the west bay, the low board of
+# the east bay split and hanging askew, the cap rail snapped and sagging, splinters on the floor.
+# Collides on its footprint.
+name: stall-divider-broken-horizontal
+description: A plank horse-stall divider kicked in, a board gone, another split and hanging, the cap rail snapped.
+cells: [4, 1]
+foot: [32, 15]
+box: [60, 5]
+shadow: {rx: 30, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  board: {ramp: farm-fence-plank, bands: [-0.4, 0.1, 0.55]}
+  post:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  cap:   {ramp: sign-wood-plank, bands: [-0.3, 0.2, 0.7]}
+  split: {ramp: cut_wood, bands: [-0.3, 0.4], priority: 2}
+
+groups:
+  posts: {k: 0.0}
+  boards: {k: 0.0, join: 0.0}
+  debris: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: posts, mat: post, box: {c: [-1.86, 0.3, 0.4], half: [0.08, 0.08, 0.4]}}
+  - {group: posts, mat: post, box: {c: [0, 0.3, 0.4], half: [0.07, 0.07, 0.4]}}
+  - {group: posts, mat: post, box: {c: [1.86, 0.3, 0.4], half: [0.08, 0.08, 0.4]}}
+  - {group: boards, mat: board, box: {c: [0, 0.3, 0.16], half: [1.8, 0.04, 0.075]}, regions: [{where: "x > 0.9", mat: split}]}
+  - {group: boards, mat: board, op: subtract, box: {c: [1.2, 0.3, 0.16], half: [0.5, 0.2, 0.12]}}
+  - {group: boards, mat: board, box: {c: [0.9, 0.3, 0.39], half: [0.9, 0.04, 0.075]}}
+  - {group: boards, mat: board, box: {c: [0, 0.3, 0.62], half: [1.8, 0.04, 0.075]}}
+  - {group: boards, mat: cap, box: {c: [-0.95, 0.3, 0.79], half: [0.97, 0.07, 0.03]}}
+  - {group: boards, mat: cap, rot: [0, 0, -14], box: {c: [0.85, 0.3, 0.7], half: [0.86, 0.07, 0.03]}, regions: [{where: "x < 0.08", mat: split}]}
+  - {group: debris, mat: board, rot: [0, 0, 18], box: {c: [1.2, 0.26, 0.15], half: [0.5, 0.04, 0.09]}, regions: [{where: "x > 1.6", mat: split}]}
+  - {group: debris, mat: board, rot: [0, 8, 0], box: {c: [-0.9, 0.16, 0.03], half: [0.6, 0.1, 0.03]}}
+  - {group: debris, mat: split, box: {c: [-0.2, 0.14, 0.02], half: [0.16, 0.04, 0.02]}}

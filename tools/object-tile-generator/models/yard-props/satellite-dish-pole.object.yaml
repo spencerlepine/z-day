@@ -1,0 +1,42 @@
+# Satellite dish on a ground pole (1x2, 1x1 footprint): a '90s backyard dish on a galvanized steel
+# pole set in a concrete footing, the bowl tipped up toward the south-east sky (its face toward
+# the camera), a feed boom with the LNB at the focus. Stands beside a mobile home or house.
+# Collides on the pole's foot only; the bowl hangs over the footprint.
+name: satellite-dish-pole
+description: A '90s backyard satellite dish on a galvanized ground pole in a concrete footing, the bowl tipped up to the southern sky, a feed boom and LNB at its focus.
+cells: [1, 2]
+foot: [8, 29]
+box: [4, 3]
+shadow: {rx: 6, ry: 2.5, dy: -1}
+seed: 1
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  footing: {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+  pole:    {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7]}
+  dish:    {ramp: payphone-steel, bands: [-0.3, 0.15, 0.6]}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  feed:    {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  pole: {k: 0.02, join: 0.0}
+  dish: {k: 0.0, join: 0.0}
+  feed: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: footing, cone: {a: [0, 0, 0], b: [0, 0, 0.05], r1: 0.12, r2: 0.12}}
+  - {group: pole, mat: pole, cone: {a: [0, 0, 0.05], b: [0, 0, 1.0], r1: 0.05, r2: 0.05}}
+  - {group: pole, mat: pole, cone: {a: [0, 0, 1.0], b: [-0.016, -0.105, 1.074], r1: 0.05, r2: 0.05}}
+  # the bowl, tipped 40 deg back and turned 25 deg toward the south-east sky (axis n = [0.27, -0.58,
+  # 0.77]); a shallow ellipsoid hollowed by another pushed out along n. Rain rust along its low rim
+  - group: dish
+    mat: dish
+    rot: [0, 25, -40]
+    ellipsoid: {c: [0, -0.14, 1.12], r: [0.42, 0.42, 0.09]}
+    regions:
+      - {where: "z < 0.9 + 0.02 * np.sin(x * 30.0)", mat: rust}
+  - {group: dish, mat: dish, op: subtract, rot: [0, 25, -40], ellipsoid: {c: [0.027, -0.198, 1.197], r: [0.37, 0.37, 0.1]}}
+  # feed boom from the bowl's centre out along n to the LNB at the focus
+  - {group: feed, mat: pole, cone: {a: [0.008, -0.157, 1.143], b: [0.082, -0.315, 1.35], r1: 0.035, r2: 0.035}}
+  - {group: feed, mat: feed, rot: [0, 25, -40], box: {c: [0.09, -0.332, 1.373], half: [0.06, 0.06, 0.07], radius: 0.015}}

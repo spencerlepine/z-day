@@ -1,0 +1,14 @@
+# Satellite dish on a ground pole, rusted (1x2, 1x1 footprint): satellite-dish-pole long abandoned,
+# the bowl's paint gone to rust, the pole rust-streaked. Collides on the pole's foot only.
+name: satellite-dish-pole-rusted
+description: An abandoned '90s backyard satellite dish on a ground pole, the bowl rusted through, the pole rust-streaked.
+cells: [1, 2]
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  dish: {ramp: lamp_post_rust, bands: [-0.3, 0.15, 0.6]}
+  rust: {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  pole: {ramp: lamp_post_iron, bands: [-0.3, 0.2, 0.7]}
+instances:
+  - include: satellite-dish-pole.object.yaml
+    foot: [8, 29]
+    seed: 2

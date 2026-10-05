@@ -1,0 +1,35 @@
+# The parts bin spilled (1x1): parts-bin tipped onto its back, the hopper mouth facing up-north and
+# empty, its load of bright machined parts scattered across the floor in front. Same footprint and
+# collider.
+name: parts-bin-spilled
+description: The yellow parts hopper tipped over, its bolts and brackets scattered across the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: fire-hydrant-yellow, bands: [-0.5, 0.0, 0.5]}
+  skid:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  parts:  {ramp: factory-chips, bands: [-0.2, 0.4], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+
+groups:
+  floor: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+
+parts:
+  - scatter: {count: 16, within: {c: [0, 0.14, 0.02], r: [0.38, 0.13, 0.03]}, shell: 0.0, size: [0.04, 0.06], squash: [1.4, 1, 0.5], seed: 5}
+    group: floor
+    mat: parts
+  - group: body
+    mat: shell
+    rot: [0, 0, 8]
+    box: {c: [0.02, 0.46, 0.18], half: [0.3, 0.12, 0.18], radius: 0.02}
+    regions:
+      - {where: "(y < 0.36) & (abs(x - 0.02) < 0.24) & (abs(z - 0.18) < 0.13)", mat: hole}
+      - {where: "x > 0.24", mat: rust}
+  - {group: body, mat: skid, rot: [0, 0, 8], box: {c: [0.02, 0.6, 0.18], half: [0.32, 0.02, 0.2]}}

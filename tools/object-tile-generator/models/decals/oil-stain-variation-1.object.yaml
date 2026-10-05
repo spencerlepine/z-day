@@ -1,0 +1,22 @@
+# Outdoor oil stain, 1x1: an old dried motor-oil blot soaked into the asphalt or dirt, no wet
+# sheen (the wet spills are ground-cover's oil puddles). Walk-through: no collider.
+name: oil-stain-variation-1
+description: An old dried oil stain soaked into the ground.
+cells: [1, 1]
+foot: [8, 8]
+box: null
+shadow: null    # lies flat on the ground
+seed: 3
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+
+materials:
+  stain: {ramp: oil_rim, bands: [0.05, 0.5]}
+  core: {ramp: oil_slick, bands: [0.05, 0.5, 2.0]}
+
+groups:
+  stain: {k: 0.05}
+  core: {k: 0.03, join: 0.0}
+
+parts:
+  - {group: stain, mat: stain, ellipsoid: {c: [0, 0, 0.0], r: [0.3, 0.22, 0.015]}, noise: {amp: 0.025, freq: 8}}
+  - {group: core, mat: core, ellipsoid: {c: [-0.04, 0.02, 0.005], r: [0.14, 0.1, 0.015]}, noise: {amp: 0.015, freq: 10}}

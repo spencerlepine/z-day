@@ -1,0 +1,45 @@
+# A collapsed ceiling beam (3x1): a long reinforced-concrete beam come down east-west, its west end on
+# the floor and its east end snapped off, the rebar cage bared and bent; chunks of the ceiling round its
+# foot. Blocks its row. Generic: collapsed ruins. Twin of ceiling-beam-collapsed-vertical.
+name: ceiling-beam-collapsed-horizontal
+description: A fallen reinforced-concrete ceiling beam, its snapped end bristling with bent rebar, chunks round it.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 6]
+shadow: {rx: 22, ry: 2, dy: -2}
+seed: 9
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  conc:  {ramp: jersey_barrier_concrete, bands: [-0.2, 0.25, 0.7]}
+  stain: {ramp: jersey_barrier_grime, bands: [-0.2, 0.3, 0.8], priority: 2}
+  brk:   {ramp: ruin-break, bands: [0.0, 0.5], priority: 2}
+  dust:  {ramp: jersey_barrier_grime, bands: [-0.1, 0.35, 0.8]}
+  rebar: {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  heap: {k: 0.05}
+  beam: {k: 0.0, join: 0.0}
+  c1: {k: 0.0, join: 0.0}
+  c2: {k: 0.0, join: 0.0}
+  bars: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: heap, mat: dust, ellipsoid: {c: [0.9, 0.25, 0.0], r: [0.5, 0.26, 0.14]}, noise: {amp: 0.04, freq: 9, seed: 1}}
+  - group: beam
+    mat: conc
+    rot: [0, -4, 0]
+    box: {c: [-0.2, 0.26, 0.22], half: [1.1, 0.17, 0.17], radius: 0.015}
+    noise: {amp: 0.01, freq: 10, seed: 2}
+    regions:
+      - {where: "(z > 0.36) & (np.sin(x * 7) > 0.6)", mat: stain}
+      - {where: "x > 0.82", mat: brk}
+  # the bared rebar cage out of the snapped end, bent every way
+  - {group: bars, mat: rebar, cone: {a: [0.85, 0.14, 0.12], b: [1.2, 0.08, 0.2], r1: 0.032, r2: 0.032}}
+  - {group: bars, mat: rebar, cone: {a: [0.85, 0.38, 0.12], b: [1.15, 0.45, 0.06], r1: 0.032, r2: 0.032}}
+  - {group: bars, mat: rebar, cone: {a: [0.85, 0.14, 0.34], b: [1.18, 0.12, 0.58], r1: 0.032, r2: 0.032}}
+  - {group: bars, mat: rebar, cone: {a: [0.85, 0.38, 0.34], b: [1.08, 0.42, 0.7], r1: 0.032, r2: 0.032}}
+  - {group: bars, mat: rebar, cone: {a: [1.08, 0.42, 0.7], b: [1.25, 0.36, 0.62], r1: 0.032, r2: 0.032}}
+  # ceiling chunks round its foot
+  - {group: c1, mat: conc, rot: [10, 25, -20], box: {c: [-1.25, 0.15, 0.07], half: [0.12, 0.1, 0.07], radius: 0.02}, regions: [{where: "z > 0.1", mat: brk}]}
+  - {group: c2, mat: conc, rot: [-15, -20, 35], box: {c: [0.55, 0.06, 0.07], half: [0.13, 0.08, 0.07], radius: 0.02}, regions: [{where: "z > 0.1", mat: brk}]}

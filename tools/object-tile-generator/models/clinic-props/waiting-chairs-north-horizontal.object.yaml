@@ -1,0 +1,10 @@
+# The waiting-room chair row facing north (3x1): waiting-chairs-horizontal turned round (`turn` 180),
+# backs to the south wall, for the row along a waiting room's far wall facing the reception desk.
+# Collides on its footprint.
+name: waiting-chairs-north-horizontal
+description: A row of four linked burnt-orange vinyl waiting-room chairs, backs to the south wall, facing north.
+cells: [3, 1]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+instances:
+  - {include: waiting-chairs-horizontal.object.yaml, foot: [24, 15], turn: 180, pivot: [0, 0.225], seed: 2}

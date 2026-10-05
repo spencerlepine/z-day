@@ -1,0 +1,33 @@
+# Checkpoint boom gate, lowered across a north-south run: boom-gate-lowered-horizontal's housing at
+# the south end, the striped arm reaching north onto its rest post. Only the housing collides.
+name: boom-gate-lowered-vertical
+description: A checkpoint boom gate, lowered north-south, its arm striped faded red and off-white.
+cells: [1, 3]
+foot: [8, 44]
+box: [8, 5]
+shadow: {rx: 4, ry: 12, dy: -12}
+seed: 1
+render: {depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pad: {ramp: jersey_barrier_concrete}
+  housing: {ramp: station-steel}
+  post: {ramp: chain-link-steel}
+  red: {ramp: fire-hydrant-red}
+  white: {ramp: traffic-cone-band, priority: 1.5}
+
+groups:
+  base: {k: 0.0}
+  arm: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: pad, group: base, mat: pad, box: {c: [0, 0, 0.04], half: [0.24, 0.2, 0.04], radius: 0.01}}
+  - {name: housing, group: base, mat: housing, box: {c: [0, 0, 0.38], half: [0.16, 0.14, 0.3], radius: 0.02}}
+  - {name: cap, group: base, mat: housing, box: {c: [0, 0, 0.71], half: [0.18, 0.16, 0.03], radius: 0.01}}
+  - {name: rest, group: base, mat: post, cone: {a: [0, 2.3, 0.0], b: [0, 2.3, 0.5], r1: 0.05, r2: 0.045}}
+  - name: arm
+    group: arm
+    mat: red
+    cone: {a: [0, 0.1, 0.6], b: [0, 2.45, 0.6], r1: 0.07, r2: 0.06}
+    regions:
+      - {where: "(y + 10.06) % 0.5 < 0.25", mat: white}

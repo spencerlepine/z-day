@@ -57,10 +57,13 @@ const bySkin = (table, skin) => table[skin] ?? table.default;
  *   Liquid floor is never open floor for any other spot.
  *
  * `wall`, `side`, `open` and `aisle` scan rows north to south, or south to north for a piece with `southFirst`
- * (a car parked clear of the door). `doorColumn: 'off'` keeps a piece off the front door's column
+ * (a car parked clear of the door); a piece with `scatter` tries its spots in random order instead (a factory's
+ * machines spread over the floor). `doorColumn: 'off'` keeps a piece off the front door's column
  * (`start.x`: the church's pews either side of the aisle), `doorColumn: 'on'` only takes spots centred
  * on it (the altar at the aisle's end). A set with `clearDoorways` also keeps every piece off the cells
- * round the room's passages at the start (a doorway, the front door's approach: the armory's cage door).
+ * round the room's passages at the start (a doorway, the front door's approach: the armory's cage door);
+ * a piece with `clearDoorways: false` may still take those cells (the lab's stairwell, in a vault narrowed by
+ * the blast door's sill and the freight-lift deck).
  *
  * A piece goes down whole or not at all: every cell inside its zone's rect, open floor, off every
  * passage and every lane. A wall piece also needs its LANE — the row in front of it — open, and keeps
@@ -77,8 +80,10 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
   const roll = createRng(rngSeed ^ hashString(mapId) ^ set.seedSalt);
   const drawn = new Set();
   const blocked = new Set(passages);
+  const ringed = new Set();
   if (set.clearDoorways) {
-    for (const i of passages) for (const j of [i - width, i + width, i - 1, i + 1]) if (structureLayer[j] === 0) blocked.add(j);
+    for (const i of passages) for (const j of [i - width, i + width, i - 1, i + 1]) if (structureLayer[j] === 0 && !blocked.has(j)) ringed.add(j);
+    for (const j of ringed) blocked.add(j);
   }
   const inMap = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1;
   const open = (x, y) => inMap(x, y) && baseLayer[y * width + x] !== 0 && structureLayer[y * width + x] === 0
@@ -110,7 +115,7 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
         for (let dy = 0; dy < h; dy++) {
           for (let dx = 0; dx < w; dx++) {
             const i = (y + dy) * width + x + dx;
-            if (water ? !inZone(x + dx, y + dy) || !afloat(x + dx, y + dy) : !inZone(x + dx, y + dy) || !open(x + dx, y + dy) || (blocked.has(i) && !under?.has(i))) return false;
+            if (water ? !inZone(x + dx, y + dy) || !afloat(x + dx, y + dy) : !inZone(x + dx, y + dy) || !open(x + dx, y + dy) || (blocked.has(i) && !under?.has(i) && !(piece.clearDoorways === false && ringed.has(i)))) return false;
           }
         }
         for (let dx = 0; dx < w; dx++) {
@@ -163,6 +168,12 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
         }
       }
 
+      if (piece.scatter) {
+        for (let k = spots.length - 1; k > 0; k--) {
+          const r = Math.floor(roll() * (k + 1));
+          [spots[k], spots[r]] = [spots[r], spots[k]];
+        }
+      }
       for (const { x, y, against, ring, side, aisle, water, south, foot, under } of spots) {
         if (piece.doorColumn === 'off' && x <= start.x && start.x < x + w) continue;
         if (piece.doorColumn === 'on' && x !== start.x - Math.floor(w / 2)) continue;
@@ -178,7 +189,7 @@ export function placeZoneFurniture({ setName, skin, mapId, width, height, baseLa
           : foot > 0 ? Array.from({ length: w }, (_, dx) => (y + h) * width + x + dx)
           : side ? Array.from({ length: h }, (_, dy) => (y + dy) * width + (side < 0 ? x + w : x - 1))
             : aisle ? Array.from({ length: w }, (_, dx) => [(y - 1) * width + x + dx, (y + h) * width + x + dx]).flat() : [];
-        for (const i of [...at, ...lane]) { blocked.add(i); passages.push(i); }
+        for (const i of [...at, ...lane]) { blocked.add(i); ringed.delete(i); passages.push(i); }
         if (piece.id) placed[piece.id] = { x, y, w, h, south, lane: against || south ? new Set(lane) : undefined };
         drawn.add(furnitureSheet(sheetName).name);
         count++;

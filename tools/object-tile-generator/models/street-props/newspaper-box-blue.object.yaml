@@ -1,0 +1,47 @@
+# Coin-op newspaper vending box (1x1) as it stood outside a diner, newsstand or storefront: a
+# painted sheet-steel cabinet on a short pedestal, a sloped lid, a grimy window on the front (south)
+# showing the last edition's yellowed front page, a steel coin box and pull handle. Base model:
+# colour variants include it and override `nb-paint`. Only the pedestal foot collides.
+name: newspaper-box-blue
+description: A coin-op newspaper vending box in chalky, rust-streaked blue paint, the last edition yellowing behind its grimy window.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 3
+render: {depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  nb-paint: {ramp: dumpster-blue, bands: [-0.7, -0.2, 0.4]}
+  nb-glass: {ramp: bench-bus-stop-glass, bands: [-0.4, 0.0, 0.5], priority: 2}
+  nb-paper: {ramp: sign-trailhead-paper, bands: [-0.6, -0.2, 0.3], priority: 3}
+  nb-ink:   {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 4}
+  nb-steel: {ramp: payphone-steel, bands: [-0.8, -0.4, 0.1], priority: 3}
+  nb-iron:  {ramp: lamp_post_iron, bands: [-0.6, -0.2, 0.4]}
+  nb-rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.05, 0.6], priority: 2}
+
+groups:
+  stand: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  gear: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: pedestal, group: stand, mat: nb-iron, box: {c: [0, 0.2, 0.08], half: [0.18, 0.13, 0.08], radius: 0.01}}
+  - name: cabinet
+    group: body
+    mat: nb-paint
+    box: {c: [0, 0.2, 0.42], half: [0.26, 0.18, 0.27], radius: 0.02}
+    regions:
+      # the window with the yellowed front page behind it, a dark headline band and a line of print
+      - {where: "(y < 0.05) & (abs(x) < 0.2) & (z > 0.4) & (z < 0.64)", mat: nb-glass}
+      - {where: "(y < 0.05) & (abs(x) < 0.16) & (z > 0.42) & (z < 0.6)", mat: nb-paper}
+      - {where: "(y < 0.05) & (abs(x) < 0.14) & (z > 0.54) & (z < 0.58)", mat: nb-ink}
+      - {where: "(y < 0.05) & (x > -0.14) & (x < 0.08) & (abs(z - 0.47) < 0.018)", mat: nb-ink}
+      # pull handle under the window, rust round the base seam
+      - {where: "(y < 0.05) & (abs(x) < 0.1) & (abs(z - 0.36) < 0.025)", mat: nb-steel}
+      - {where: "z < 0.2 + 0.03 * np.sin(x * 13.0 + 0.7)", mat: nb-rust}
+  - name: lid
+    group: body
+    mat: nb-paint
+    box: {c: [0, 0.22, 0.71], half: [0.27, 0.19, 0.03], radius: 0.015}
+  - {name: coin-box, group: gear, mat: nb-steel, box: {c: [0.17, 0.0, 0.29], half: [0.06, 0.03, 0.06], radius: 0.01}}

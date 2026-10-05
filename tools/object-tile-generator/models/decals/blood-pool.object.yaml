@@ -1,0 +1,20 @@
+# Outdoor blood pool, 1x1: a wide dried pool of dark blood with a smeared drag tail to the south.
+# Walk-through: no collider.
+name: blood-pool
+description: A wide dried pool of dark blood, smeared to one side.
+cells: [1, 1]
+foot: [8, 8]
+box: null
+shadow: null    # lies flat on the ground
+seed: 2
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+
+materials:
+  blood: {ramp: church-blood, bands: [0.05, 0.5]}
+
+groups:
+  pool: {k: 0.05}
+
+parts:
+  - {group: pool, mat: blood, ellipsoid: {c: [0, 0.04, 0.0], r: [0.27, 0.2, 0.02]}, noise: {amp: 0.02, freq: 9}}
+  - {group: pool, mat: blood, box: {c: [0.1, -0.2, 0.0], half: [0.06, 0.12, 0.01], radius: 0.03}, rot: [0, 0, 0], noise: {amp: 0.01, freq: 12}}

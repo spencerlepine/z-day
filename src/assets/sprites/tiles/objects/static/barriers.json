@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 16,
-    "y": 2
+    "y": 4
   },
   "firstgid": 10101,
   "objects": {
@@ -468,6 +468,396 @@
               "height": 13
             }
           ]
+        }
+      }
+    },
+    "boom-gate-lowered-horizontal": {
+      "description": "A checkpoint boom gate, lowered east-west, its arm striped faded red and off-white.",
+      "position": {
+        "x": 11,
+        "y": 0
+      },
+      "size": {
+        "x": 3,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 8,
+          "width": 8,
+          "height": 5
+        }
+      ],
+      "tiles": {
+        "barriers-11-0": {
+          "name": "boom-gate-lowered-horizontal-0-0",
+          "gid": 10112,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 176,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 8,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-12-0": {
+          "name": "boom-gate-lowered-horizontal-1-0",
+          "gid": 10113,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 192,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -14,
+            "y": 8,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-13-0": {
+          "name": "boom-gate-lowered-horizontal-2-0",
+          "gid": 10114,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 208,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -30,
+            "y": 8,
+            "width": 8,
+            "height": 5
+          }
+        }
+      }
+    },
+    "boom-gate-snapped-horizontal": {
+      "description": "A checkpoint boom gate east-west with its striped arm snapped, the broken end on the ground.",
+      "position": {
+        "x": 3,
+        "y": 1
+      },
+      "size": {
+        "x": 3,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 8,
+          "width": 8,
+          "height": 5
+        }
+      ],
+      "tiles": {
+        "barriers-3-1": {
+          "name": "boom-gate-snapped-horizontal-0-0",
+          "gid": 10120,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 48,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 8,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-4-1": {
+          "name": "boom-gate-snapped-horizontal-1-0",
+          "gid": 10121,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 64,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -14,
+            "y": 8,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-5-1": {
+          "name": "boom-gate-snapped-horizontal-2-0",
+          "gid": 10122,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 80,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -30,
+            "y": 8,
+            "width": 8,
+            "height": 5
+          }
+        }
+      }
+    },
+    "boom-gate-lowered-vertical": {
+      "description": "A checkpoint boom gate, lowered north-south, its arm striped faded red and off-white.",
+      "position": {
+        "x": 14,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 3
+      },
+      "footprint": [
+        {
+          "x": 4,
+          "y": 39,
+          "width": 8,
+          "height": 5
+        }
+      ],
+      "tiles": {
+        "barriers-14-0": {
+          "name": "boom-gate-lowered-vertical-0-0",
+          "gid": 10115,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 224,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 39,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-14-1": {
+          "name": "boom-gate-lowered-vertical-0-1",
+          "gid": 10131,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 224,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 23,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-14-2": {
+          "name": "boom-gate-lowered-vertical-0-2",
+          "gid": 10147,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 224,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 7,
+            "width": 8,
+            "height": 5
+          }
+        }
+      }
+    },
+    "boom-gate-snapped-vertical": {
+      "description": "A checkpoint boom gate north-south with its striped arm snapped, the broken end on the ground.",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 3
+      },
+      "footprint": [
+        {
+          "x": 4,
+          "y": 39,
+          "width": 8,
+          "height": 5
+        }
+      ],
+      "tiles": {
+        "barriers-15-0": {
+          "name": "boom-gate-snapped-vertical-0-0",
+          "gid": 10116,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 240,
+            "y": 0
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 39,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-15-1": {
+          "name": "boom-gate-snapped-vertical-0-1",
+          "gid": 10132,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 240,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 23,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-15-2": {
+          "name": "boom-gate-snapped-vertical-0-2",
+          "gid": 10148,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 240,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 7,
+            "width": 8,
+            "height": 5
+          }
+        }
+      }
+    },
+    "boom-gate-raised": {
+      "description": "A checkpoint boom gate with its striped faded red and off-white arm raised.",
+      "position": {
+        "x": 0,
+        "y": 1
+      },
+      "size": {
+        "x": 1,
+        "y": 3
+      },
+      "footprint": [
+        {
+          "x": 3,
+          "y": 39,
+          "width": 8,
+          "height": 5
+        }
+      ],
+      "tiles": {
+        "barriers-0-1": {
+          "name": "boom-gate-raised-0-0",
+          "gid": 10117,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 0,
+            "y": 16
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 39,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-0-2": {
+          "name": "boom-gate-raised-0-1",
+          "gid": 10133,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 0,
+            "y": 32
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 23,
+            "width": 8,
+            "height": 5
+          }
+        },
+        "barriers-0-3": {
+          "name": "boom-gate-raised-0-2",
+          "gid": 10149,
+          "minimapColor": "#6e4a32",
+          "position": {
+            "x": 0,
+            "y": 48
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 7,
+            "width": 8,
+            "height": 5
+          }
         }
       }
     }

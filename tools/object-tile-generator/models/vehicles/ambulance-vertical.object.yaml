@@ -1,0 +1,9 @@
+# Abandoned boxy '90s ambulance, north-south (2x5 cells), nose south: ambulance-horizontal spun
+# `turn: -90` about `pivot: [0.75, 1.6]`, so the van spans y 0..4.7 m north of the foot (the front
+# bumper). The collider is its projected footprint.
+name: ambulance-vertical
+description: An abandoned boxy '90s ambulance, north-south, faded off-white with a rust-red stripe, beacons dark.
+cells: [2, 5]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: ambulance-horizontal.object.yaml, foot: [16, 77], seed: 1, turn: -90, pivot: [0.75, 1.6], box: [28, 43], shadow: {rx: 15, ry: 22, dy: -21}}

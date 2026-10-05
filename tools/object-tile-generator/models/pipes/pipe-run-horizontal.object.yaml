@@ -1,0 +1,44 @@
+# Above-ground pipe run lying east-west (3x1): a rusty steel pipe surfacing out of the ground at
+# each end through a concrete collar, carried on two concrete saddles, a bolted flange joint at
+# mid-length. Base model for pipe-run-valve-horizontal and pipe-run-sludge-horizontal. Origin = the
+# south edge of the pipe's footprint at mid-length; the collider is the run's ground footprint.
+name: pipe-run-horizontal
+description: A rusty above-ground steel pipe run lying east-west, rising out of the ground at each end.
+cells: [3, 1]
+foot: [24, 14]
+box: [42, 5]
+shadow: {rx: 21, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pipe:     {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  rust:     {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  flange:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  concrete: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  base: {k: 0.0}
+  pipe: {k: 0.02, join: 0.0}
+  joint: {k: 0.0, join: 0.0}
+
+parts:
+  # concrete collars where the pipe surfaces, and the two saddles it rests on
+  - {group: base, mat: concrete, box: {c: [-1.16, 0.22, 0.04], half: [0.2, 0.16, 0.04], radius: 0.02}}
+  - {group: base, mat: concrete, box: {c: [1.16, 0.22, 0.04], half: [0.2, 0.16, 0.04], radius: 0.02}}
+  - {group: base, mat: concrete, box: {c: [-0.5, 0.22, 0.09], half: [0.09, 0.15, 0.09], radius: 0.02}}
+  - {group: base, mat: concrete, box: {c: [0.5, 0.22, 0.09], half: [0.09, 0.15, 0.09], radius: 0.02}}
+  # the pipe: a riser out of each collar, an elbow, and the long run between
+  - &run
+    group: pipe
+    mat: pipe
+    cone: {a: [-1.12, 0.22, 0.3], b: [1.12, 0.22, 0.3], r1: 0.14, r2: 0.14}
+    regions:
+      - {where: "np.sin(x * 9.1 + 1.1) * np.sin(z * 29.0 + x * 5.3) + 0.4 * np.sin(x * 2.3) > 0.55", mat: rust}
+      - {where: "z < 0.2 + 0.03 * np.sin(x * 23.0)", mat: rust}
+  - {<<: *run, cone: {a: [-1.12, 0.22, 0.0], b: [-1.12, 0.22, 0.3], r1: 0.14, r2: 0.14}}
+  - {<<: *run, cone: {a: [1.12, 0.22, 0.0], b: [1.12, 0.22, 0.3], r1: 0.14, r2: 0.14}}
+  # bolted flange joints: mid-length and on each riser
+  - {group: joint, mat: flange, ellipsoid: {c: [0, 0.22, 0.3], r: [0.04, 0.19, 0.19]}}
+  - {group: joint, mat: flange, ellipsoid: {c: [-1.12, 0.22, 0.12], r: [0.19, 0.19, 0.035]}}
+  - {group: joint, mat: flange, ellipsoid: {c: [1.12, 0.22, 0.12], r: [0.19, 0.19, 0.035]}}

@@ -1,0 +1,15 @@
+# The wheelchair tipped (1x1), for the ransacked skin: wheelchair knocked over onto its side (`tilt`),
+# one big wheel flat on the floor and the other in the air. Same cell and collider.
+name: wheelchair-tipped
+description: The chrome hospital wheelchair knocked over onto its side, one big wheel in the air.
+cells: [1, 1]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+instances:
+  - include: wheelchair.object.yaml
+    foot: [7, 14]
+    box: [10, 5]
+    tilt: [-75, 0]
+    pivot: [-0.3, 0.3]
+    sink: -0.03
+    seed: 2

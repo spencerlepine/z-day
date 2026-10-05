@@ -1,0 +1,44 @@
+# A burnt bed frame (1x2): bed-frame-dusty-vertical after the fire — the bedding burnt away to the
+# soot-black steel frame and a sagging grid of rusted springs, ash heaped beneath. For the burnt skin.
+# Collides on its footprint.
+name: bed-frame-burnt-vertical
+description: A bed burnt to its soot-black steel frame and a sagging grid of rusted springs over ash.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 16
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  spring: {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7]}
+  ash:    {ramp: campfire-ash, bands: [-0.2, 0.3, 0.8]}
+  char:   {ramp: campfire-char, bands: [-0.2, 0.3, 0.8], priority: 2}
+
+groups:
+  ash: {k: 0.04}
+  frame: {k: 0.0, join: 0.0}
+  springs: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: ash, mat: ash, ellipsoid: {c: [0, 0.92, 0.0], r: [0.3, 0.75, 0.08]}, noise: {amp: 0.03, freq: 9, seed: 1},
+     regions: [{where: "np.sin(x * 17 + y * 23) > 0.5", mat: char}]}
+  - {group: frame, mat: frame, cone: {a: [-0.3, 0.12, 0.0], b: [-0.3, 0.12, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [0.3, 0.12, 0.0], b: [0.3, 0.12, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [-0.32, 0.1, 0.3], b: [-0.32, 1.74, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [0.32, 0.1, 0.3], b: [0.32, 1.74, 0.3], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [-0.32, 1.74, 0.0], b: [-0.32, 1.74, 0.7], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [0.32, 1.74, 0.0], b: [0.32, 1.74, 0.7], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [-0.32, 1.74, 0.7], b: [0.32, 1.74, 0.7], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [-0.32, 1.74, 0.5], b: [0.32, 1.74, 0.5], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: frame, cone: {a: [-0.32, 0.1, 0.3], b: [-0.32, 0.1, 0.5], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [0.32, 0.1, 0.3], b: [0.32, 0.1, 0.5], r1: 0.03, r2: 0.03}}
+  - {group: frame, mat: frame, cone: {a: [-0.32, 0.1, 0.5], b: [0.32, 0.1, 0.5], r1: 0.03, r2: 0.03}}
+  # the sagging spring grid
+  - {group: springs, mat: spring, cone: {a: [-0.3, 0.3, 0.28], b: [0.3, 0.3, 0.28], r1: 0.022, r2: 0.022}}
+  - {group: springs, mat: spring, cone: {a: [-0.3, 0.65, 0.26], b: [0.3, 0.65, 0.22], r1: 0.022, r2: 0.022}}
+  - {group: springs, mat: spring, cone: {a: [-0.3, 1.0, 0.25], b: [0.3, 1.0, 0.2], r1: 0.022, r2: 0.022}}
+  - {group: springs, mat: spring, cone: {a: [-0.3, 1.35, 0.26], b: [0.3, 1.35, 0.24], r1: 0.022, r2: 0.022}}
+  - {group: springs, mat: spring, cone: {a: [-0.12, 0.12, 0.3], b: [-0.12, 1.7, 0.28], r1: 0.022, r2: 0.022}}
+  - {group: springs, mat: spring, cone: {a: [0.12, 0.12, 0.3], b: [0.12, 1.7, 0.27], r1: 0.022, r2: 0.022}}

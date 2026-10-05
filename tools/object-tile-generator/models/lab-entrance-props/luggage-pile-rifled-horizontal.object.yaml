@@ -1,0 +1,13 @@
+# The evacuees' luggage pile rifled (2x1), for the ransacked skin: luggage-pile-horizontal gone
+# through — the trunk's lid thrown back and emptied, the suitcases knocked down and flung open, the
+# duffel slashed and gutted, clothes everywhere. Same cells and collider.
+name: luggage-pile-rifled-horizontal
+description: A steamer trunk, suitcases and a duffel rifled and flung open, clothes strewn round them.
+cells: [2, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+instances:
+  - {include: steamer-trunk-rifled.object.yaml, foot: [9, 13], seed: 1}
+  - {include: suitcase-stack-rifled.object.yaml, foot: [23, 13], mirror: true, seed: 2}
+  - {include: duffel-bags-rifled.object.yaml, foot: [16, 14], scale: 0.8, seed: 3}

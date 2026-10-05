@@ -1,0 +1,37 @@
+# Outdoor flagpole (1x3, the lamp-post footprint): a galvanized pole on a small poured-concrete pad
+# with a brass ball finial, a sun-faded, rain-grimed US flag still hoisted at the top, its fly end
+# torn into ragged stripes. Out front of police stations, fire stations and barracks. Only the pole's
+# pad collides. The pole stands left of centre (foot x 5) so the flag fits inside the one cell.
+# Base for flagpole-tattered-half-mast.
+name: flagpole-tattered
+description: A galvanized flagpole on a concrete pad, a faded, tattered US flag still hoisted at the top.
+cells: [1, 3]
+foot: [5, 45]
+box: [6, 4]
+shadow: {rx: 4, ry: 2, dx: 1}
+seed: 3
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  pad:   {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+  pole:  {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7]}
+  brass: {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  red:   {ramp: mailbox-flag, bands: [-0.3, 0.15, 0.6]}
+  white: {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  navy:  {ramp: military-flag-navy, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  base: {k: 0.0}
+  flag: {k: 0.015, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: pad, box: {c: [0, 0, 0.06], half: [0.13, 0.12, 0.06], radius: 0.02}}
+  - {group: base, mat: pole, cone: {a: [0, 0, 0.1], b: [0, 0, 2.72], r1: 0.035, r2: 0.03}}
+  - {group: top, mat: brass, ellipsoid: {c: [0, 0, 2.78], r: [0.05, 0.05, 0.05]}}
+  # the flag, five ragged stripes torn to different lengths at the fly, the canton at the hoist
+  - {group: flag, mat: red,   box: {c: [0.29, 0, 2.61], half: [0.25, 0.02, 0.04], radius: 0.01}, noise: {amp: 0.02, freq: 10, seed: 1}, regions: [{where: "x < 0.24", mat: navy}]}
+  - {group: flag, mat: white, box: {c: [0.23, 0, 2.53], half: [0.19, 0.02, 0.04], radius: 0.01}, noise: {amp: 0.02, freq: 10, seed: 2}, regions: [{where: "x < 0.24", mat: navy}]}
+  - {group: flag, mat: red,   box: {c: [0.27, 0, 2.45], half: [0.23, 0.02, 0.04], radius: 0.01}, noise: {amp: 0.02, freq: 10, seed: 3}, regions: [{where: "x < 0.24", mat: navy}]}
+  - {group: flag, mat: white, box: {c: [0.19, 0, 2.37], half: [0.15, 0.02, 0.04], radius: 0.01}, noise: {amp: 0.02, freq: 10, seed: 4}}
+  - {group: flag, mat: red,   box: {c: [0.25, 0, 2.29], half: [0.21, 0.02, 0.04], radius: 0.01}, noise: {amp: 0.02, freq: 10, seed: 5}}

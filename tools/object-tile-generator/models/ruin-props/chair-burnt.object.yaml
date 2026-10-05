@@ -1,0 +1,33 @@
+# A burnt chair (1x1): a wooden chair charred to a black skeleton, its seat burnt through and the back
+# down to two stumps, one leg gone so it leans, ash round its feet. For the burnt skin. Collides on its footprint.
+name: chair-burnt
+description: A wooden chair charred to a black skeleton, seat burnt through, leaning on three legs in ash.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 20
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  char:  {ramp: campfire-char, bands: [-0.2, 0.3, 0.8]}
+  ember: {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  ash:   {ramp: campfire-ash, bands: [-0.2, 0.3, 0.8]}
+
+groups:
+  ash: {k: 0.04}
+  frame: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: ash, mat: ash, ellipsoid: {c: [0, 0.0, 0.0], r: [0.3, 0.2, 0.05]}, noise: {amp: 0.02, freq: 10, seed: 1}}
+  - group: frame
+    mat: char
+    rot: [8, 0, 0]
+    box: {c: [0, 0, 0.36], half: [0.17, 0.17, 0.025], radius: 0.01}
+    regions: [{where: "np.sin(x * 37) > 0.5", mat: ember}]
+  - {group: frame, mat: char, op: subtract, rot: [8, 0, 0], box: {c: [0.03, -0.02, 0.36], half: [0.09, 0.09, 0.1]}}
+  - {group: frame, mat: char, cone: {a: [-0.14, -0.14, 0.0], b: [-0.14, -0.14, 0.36], r1: 0.026, r2: 0.026}}
+  - {group: frame, mat: char, cone: {a: [-0.14, 0.14, 0.0], b: [-0.14, 0.14, 0.36], r1: 0.026, r2: 0.026}}
+  - {group: frame, mat: char, cone: {a: [0.14, 0.14, 0.04], b: [0.14, 0.14, 0.33], r1: 0.026, r2: 0.026}}
+  - {group: frame, mat: char, cone: {a: [-0.14, 0.14, 0.36], b: [-0.14, 0.14, 0.6], r1: 0.026, r2: 0.022}}
+  - {group: frame, mat: char, cone: {a: [0.14, 0.14, 0.33], b: [0.14, 0.14, 0.48], r1: 0.026, r2: 0.022}}

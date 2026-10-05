@@ -1,0 +1,14 @@
+# An evacuees' luggage pile (2x1): what a family could carry, left heaped where the line stopped — the
+# green steamer trunk to the west, the stack of three hardshell suitcases to the east, a stuffed olive
+# duffel thrown down in front across both, evacuation tags on the handles. One collider round the pile
+# (`collider: bbox`). Base for luggage-pile-rifled-horizontal.
+name: luggage-pile-horizontal
+description: A steamer trunk, a stack of suitcases and a duffel bag left heaped on the floor, evacuation tags on them.
+cells: [2, 1]
+collider: bbox
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+instances:
+  - {include: steamer-trunk.object.yaml, foot: [9, 13], seed: 1}
+  - {include: suitcase-stack.object.yaml, foot: [23, 13], mirror: true, seed: 2}
+  - {include: duffel-bags.object.yaml, foot: [16, 15], scale: 0.8, seed: 3}

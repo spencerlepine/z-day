@@ -17,7 +17,9 @@ const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabi
   farmhouse: 'farmhouseInteriors', 'ranger-station': 'rangerInteriors', shanty: 'shantyInteriors', diner: 'dinerInteriors',
   greenhouse: 'greenhouseInteriors', boathouse: 'boathouseInteriors', 'stilt-shack': 'stiltShackInteriors', church: 'churchInteriors', mausoleum: 'mausoleumInteriors', barracks: 'barracksInteriors', 'mess-hall': 'messHallInteriors', 'radio-shack': 'radioShackInteriors', 'pump-house': 'pumpHouseInteriors', quonset: 'quonsetInteriors',
   'gun-shop': 'gunShopInteriors', 'auto-shop': 'autoShopInteriors', 'motor-pool': 'motorPoolInteriors', police: 'policeInteriors', command: 'commandInteriors',
-  'fire-station': 'fireStationInteriors', warehouse: 'warehouseInteriors', infirmary: 'infirmaryInteriors', armory: 'armoryInteriors' };
+  barn: 'barnInteriors', 'fire-station': 'fireStationInteriors', warehouse: 'warehouseInteriors', factory: 'factoryInteriors', infirmary: 'infirmaryInteriors', clinic: 'clinicInteriors', armory: 'armoryInteriors',
+  'lab-entrance': 'labEntranceInteriors',
+  ruin: 'ruinInteriors' };
 
 /** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
 export function houseConfig(house) {
@@ -93,8 +95,10 @@ export function rollHouse(mapId, kind = 'house') {
     to: fx(p.to),
     ...(p.material ? { material: p.material } : {}),
   }));
+  // `wallsBySkin[skin][zone]` overrides a zone's `walls` weights for that skin (the burnt ruin's scorched concrete).
+  const wallsOf = (z) => cfg.wallsBySkin?.[skin]?.[z] ?? cfg.walls[z];
   const wallMaterials = Object.fromEntries(Object.keys(zones)
-    .map((z) => [z, weightedKey(cfg.walls[z], Object.keys(cfg.walls[z]), roll())]));
+    .map((z) => [z, weightedKey(wallsOf(z), Object.keys(wallsOf(z)), roll())]));
   const exitX = fx(plan.exitX);
   // `cfg.lore` zone pins -> north-run pins (`resolveLorePins`): a column of the zone clear of the front door.
   // A plan's own `lore` may pin `{ decor, x }` at a column (a closed roll-up door's three pieces), its
@@ -266,7 +270,7 @@ export function paintHouseFloors({ spec, house, width, height, baseLayer, overla
     setName: houseConfig(house).floorSet, skin: house.skin, mapId: spec.id, width, height,
     baseLayer, overlayLayer, decorLayer, structureLayer, passages,
     zoneOf: (i) => house.zoneGrid[i] ?? null, zones: house.zones, start: { x: house.exitX, y: 1 },
-    doorways: partitionDoorways(structureLayer, width, house),
+    doorways: partitionDoorways(structureLayer, width, house), lore: house.lore,
   });
 }
 

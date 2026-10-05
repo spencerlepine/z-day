@@ -1,0 +1,18 @@
+# Basketball hoop on a pole, rusted (1x2, 1x1 footprint): basketball-hoop-pole long abandoned, the pole
+# and rim rusted, the backboard yellowed and grimed over, the net rotted grey. Collides on the pole's foot only.
+name: basketball-hoop-pole-rusted
+description: An abandoned '90s driveway basketball hoop, the pole and rim rusted, the backboard yellowed and grimy, the net rotted grey.
+cells: [1, 2]
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  pole:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7]}
+  board: {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  mark:  {ramp: loot-cardboard-kraft, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  rust:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  rim:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7]}
+  net:   {ramp: house-grime, bands: [-0.3, 0.2, 0.7]}
+  grime: {ramp: barn-rot, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+instances:
+  - include: basketball-hoop-pole.object.yaml
+    foot: [8, 29]
+    seed: 2

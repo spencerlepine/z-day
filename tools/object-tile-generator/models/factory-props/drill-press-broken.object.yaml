@@ -1,0 +1,48 @@
+# The drill press broken (1x2): drill-press wrecked — the head knocked askew on the column, its belt
+# hood torn off and dropped on the base plate, the work table slid down to the floor, the vise gone,
+# the feed handle snapped to one spoke, rust on the column. Same footprint and collider.
+name: drill-press-broken
+description: The drill press wrecked, its head knocked askew, the belt hood dropped on the base and the table slid down the column.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 8]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: factory-machine, bands: [-0.75, -0.3, 0.2]}
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.1, 0.4], priority: 2}
+  iron:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  knob:   {ramp: fire-hydrant-red, bands: [-0.4, 0.1, 0.6], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: paint, box: {c: [0, 0.32, 0.04], half: [0.28, 0.22, 0.04], radius: 0.02}}
+  - group: body
+    mat: steel
+    cone: {a: [0, 0.44, 0.08], b: [0, 0.44, 1.4], r1: 0.05, r2: 0.05}
+    regions:
+      - {where: "np.sin(z * 17.0) > 0.5", mat: rust}
+  # the work table slid down to the base, the belt hood dropped beside it
+  - {group: body, mat: paint, rot: [8, 0, 0], ellipsoid: {c: [0, 0.3, 0.2], r: [0.24, 0.2, 0.03]}}
+  - {group: bits, mat: paint, rot: [0, 25, 0], box: {c: [0.04, 0.16, 0.14], half: [0.18, 0.12, 0.05], radius: 0.03}}
+  # the head knocked askew, the hood gone (the pulleys bare), the motor hanging
+  - group: body
+    mat: paint
+    rot: [-18, 0, 0]
+    box: {c: [0, 0.34, 1.28], half: [0.18, 0.2, 0.14], radius: 0.04}
+    regions:
+      - {where: "z > 1.38", mat: hole}
+  - {group: bits, mat: steel, ellipsoid: {c: [-0.04, 0.34, 1.44], r: [0.1, 0.1, 0.025]}}
+  - {group: body, mat: paint, rot: [-18, 0, 0], cone: {a: [-0.1, 0.6, 1.24], b: [-0.12, 0.6, 1.48], r1: 0.1, r2: 0.1}}
+  # the quill, the snapped feed handle
+  - {group: bits, mat: steel, cone: {a: [0.04, 0.22, 1.14], b: [0.08, 0.22, 0.98], r1: 0.04, r2: 0.03}}
+  - {group: bits, mat: steel, cone: {a: [0.16, 0.3, 1.24], b: [0.3, 0.18, 1.32], r1: 0.015, r2: 0.015}}
+  - {group: bits, mat: knob, ellipsoid: {c: [0.31, 0.18, 1.33], r: [0.03, 0.03, 0.03]}}

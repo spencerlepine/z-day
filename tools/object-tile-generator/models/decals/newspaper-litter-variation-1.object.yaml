@@ -1,0 +1,26 @@
+# Outdoor litter, 1x1: a sheet of damp newspaper lying flat and askew, dark print columns.
+# Also the base variation-2's pair includes.
+# Walk-through: no collider.
+name: newspaper-litter-variation-1
+description: A damp sheet of old newspaper lying in the street.
+cells: [1, 1]
+foot: [8, 8]
+box: null
+shadow: null    # lies flat on the ground
+seed: 5
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+
+materials:
+  paper: {ramp: sign-trailhead-paper}
+  print: {ramp: trash-can-bag, bands: [-9, 9, 9]}
+
+groups:
+  sheet: {k: 0.0}
+
+parts:
+  - group: sheet
+    mat: paper
+    box: {c: [0, 0, 0.02], half: [0.26, 0.2, 0.02], radius: 0.0}
+    rot: [0, 8, 0]
+    regions:
+      - {where: "(abs(x) < 0.2) & (abs(y) < 0.13) & ((x + 1.03) % 0.14 < 0.065)", mat: print}

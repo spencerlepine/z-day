@@ -1,0 +1,40 @@
+# A forced turnstile (1x2), for the abandoned evacuation: turnstile thrown into emergency free-exit —
+# its drop-arm let go, hanging straight down off the hub so the lane stands open, the other two arms
+# turned up, the reader face's lamp dead. Same footprint and collider.
+name: turnstile-forced
+description: A steel tripod turnstile thrown into emergency free-exit, its drop-arm hanging straight down.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: trash-can-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  cap:    {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  black:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lamp:   {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 4}
+  arm:    {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  body: {k: 0.0}
+  rotor: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the cabinet, north-south, a plinth at its foot
+  - group: body
+    mat: steel
+    box: {c: [-0.2, 0.7, 0.45], half: [0.13, 0.6, 0.45], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 0.45) < 0.3) & (abs(x + 0.2) < 0.09)", mat: seam}
+  - {group: body, mat: cap, box: {c: [-0.2, 0.7, 0.92], half: [0.15, 0.62, 0.03], radius: 0.01}}
+  - {group: bits, mat: black, box: {c: [-0.2, 0.22, 0.955], half: [0.1, 0.1, 0.01]}}
+  - {group: bits, mat: lamp, box: {c: [-0.2, 0.4, 0.96], half: [0.04, 0.03, 0.01]}}
+  # the hub, the drop-arm hanging straight down, the other two arms turned up
+  - {group: rotor, mat: cap, cone: {a: [-0.06, 0.5, 0.78], b: [0.02, 0.5, 0.74], r1: 0.07, r2: 0.06}}
+  - {group: rotor, mat: arm, cone: {a: [0.03, 0.5, 0.74], b: [0.05, 0.5, 0.3], r1: 0.035, r2: 0.035}}
+  - {group: rotor, mat: arm, cone: {a: [0.0, 0.5, 0.76], b: [0.24, 0.34, 1.0], r1: 0.035, r2: 0.035}}
+  - {group: rotor, mat: arm, cone: {a: [0.0, 0.5, 0.76], b: [0.24, 0.66, 1.0], r1: 0.035, r2: 0.035}}

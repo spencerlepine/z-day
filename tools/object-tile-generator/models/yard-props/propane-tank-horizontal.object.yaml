@@ -1,0 +1,37 @@
+# Propane tank (2x1), lying east-west: a 500-gallon residential tank, its grimy off-white paint
+# streaked and blistered with rust along the belly, on two concrete-block saddles, the steel valve
+# dome on top. Sits beside a mobile home, cabin or barn. Collides on its footprint.
+name: propane-tank-horizontal
+description: A grimy off-white residential propane tank on two block saddles, rust streaking its belly, the valve dome on top.
+cells: [2, 1]
+foot: [16, 13]
+box: [28, 6]
+shadow: {rx: 14, ry: 2.5, dy: -2}
+seed: 1
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: picket-fence-paint, bands: [-0.3, 0.15, 0.6]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  saddle: {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+  dome:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  valve:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  saddles: {k: 0.0}
+  tank: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: saddles, mat: saddle, box: {c: [-0.42, -0.02, 0.09], half: [0.1, 0.2, 0.09], radius: 0.01}}
+  - {group: saddles, mat: saddle, box: {c: [0.42, -0.02, 0.09], half: [0.1, 0.2, 0.09], radius: 0.01}}
+  - group: tank
+    mat: paint
+    cone: {a: [-0.6, 0, 0.4], b: [0.6, 0, 0.4], r1: 0.28, r2: 0.28}
+    regions:
+      - {where: "z < 0.3 + 0.04 * np.sin(x * 11.0) + 0.03 * np.sin(x * 23.0)", mat: rust}
+      - {where: "(abs(x + 0.2) < 0.03) & (z < 0.5) & (y < 0)", mat: rust}
+      - {where: "(abs(x - 0.47) < 0.025) & (z < 0.46) & (y < 0)", mat: rust}
+  # the valve dome and its lid
+  - {group: bits, mat: dome, cone: {a: [0.05, 0, 0.62], b: [0.05, 0, 0.74], r1: 0.11, r2: 0.11}}
+  - {group: bits, mat: valve, cone: {a: [0.05, 0, 0.74], b: [0.05, 0, 0.77], r1: 0.08, r2: 0.08}}

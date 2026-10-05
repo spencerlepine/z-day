@@ -31,9 +31,10 @@ def _stain(img, x, y, tint, t):
     img[y, x] = (*shade(tuple(int(round(a * (1 - t) + b * t)) for a, b in zip(c, tint)), 0.92), 255)
 
 
-def weather(base, cell, seed, tint=None):
+def weather(base, cell, seed, tint=None, spall=None):
     """The weathered twin of a painted piece. `tint` (a material's `weather_tint`): face blotches and
-    the streak stain toward it — rust on sheet metal — instead of only darkening."""
+    the streak stain toward it — rust on sheet metal — instead of only darkening. `spall` (a material's
+    `weather_spall`, the rebar's rust): on half the faces a chunk spalled off, a rebar bared in its pit."""
     img = np.array(base, copy=True)
     if cell.blank:
         return img
@@ -63,6 +64,17 @@ def weather(base, cell, seed, tint=None):
                 _stain(img, x, y, tint, 0.6 - 0.06 * n)
             else:
                 _darken(img, x, y, 0.8 + 0.03 * n)
+
+    # A spalled chunk off a reinforced face: a dark pit, a lit broken rim over it, the rebar bared across it.
+    face = [(x, y) for y in range(MARGIN + 1, T - MARGIN - 1) for x in range(MARGIN, T - MARGIN - 4)
+            if all(c[y + dy, x + dx] == FACE for dx in range(5) for dy in (-1, 0, 1))]
+    if spall and face and ihash('spall', seed) % 2 == 0:
+        x0, y0 = face[ihash('sp', seed) % len(face)]
+        w = 3 + ihash('spw', seed) % 3
+        for dx in range(w):
+            _darken(img, x0 + dx, y0 - 1, 1.12)
+            _darken(img, x0 + dx, y0 + 1, 0.62)
+            img[y0, x0 + dx] = (*(spall if dx % 3 != 2 else shade(spall, 0.78)), 255)
 
     # A chip off the cap: one or two darker pixels.
     caps = [(x, y) for y in range(T) for x in range(T) if c[y, x] == CAP and _inside(x, y)]

@@ -1,0 +1,48 @@
+# Broken roadside diner sign, 2x3 cells: diner-sign-faded's pole and board knocked a little west and forward,
+# the upper-east corner smashed out and most neon strokes gone. The foot sits east of the seam so the lean
+# stays in the cells; only the pole blocks.
+name: diner-sign-broken
+description: A roadside diner sign leaning on its bent pole, the dark board smashed at one corner, the dead neon EAT letters mostly broken out.
+cells: [2, 3]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:   {ramp: trash-can-steel}
+  frame:  {ramp: trash-can-steel, bands: [-0.95, -0.8, 0.2]}
+  board:  {ramp: tank-wreck-char, bands: [-0.95, -0.8, 0.2]}
+  stripe: {ramp: trash-can-steel, bands: [-0.95, -0.8, 0.2], priority: 2}
+  tube:   {ramp: roadside-neon-dead-pink, bands: [-0.95, -0.8, 0.2], priority: 3}
+  sboard: {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.2]}
+  stube:  {ramp: roadside-neon-dead-pink, bands: [-0.95, -0.8, 0.2], priority: 3}
+
+# one instance, so the whole sign can `tilt` about its foot (top-level `tilt` is not read)
+instances:
+  - foot: [18, 45]
+    box: [4, 3]
+    shadow: {rx: 4, ry: 1.5}
+    seed: 14
+    tilt: [2, -2.5]
+    groups:
+      post: {k: 0.0}
+      sign: {k: 0.0, join: 0.0}
+
+    parts:
+    - {name: post, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0, 1.85], r1: 0.07, r2: 0.065}}
+    - {name: strip, group: sign, mat: sboard, box: {c: [0, -0.04, 1.52], half: [0.56, 0.035, 0.13], radius: 0.015}, regions: [
+        {where: "(x > -0.41) & (x < -0.31) & (z > 1.45) & (z < 1.6)", mat: stube},
+      ]}
+    - {name: frame, group: sign, mat: frame, box: {c: [0, -0.02, 2.34], half: [0.83, 0.045, 0.61], radius: 0.02}}
+    - name: face
+      group: sign
+      mat: board
+      box: {c: [0, -0.06, 2.34], half: [0.78, 0.02, 0.56]}
+      regions:
+        # dead neon letters; the gaps are tube segments that broke out
+        - {where: "(x > -0.675) & (x < -0.585) & (z > 1.98) & (z < 2.64)", mat: tube}
+        - {where: "(x > -0.675) & (x < -0.305) & (z > 2.55) & (z < 2.64)", mat: tube}
+        - {where: "(x > -0.185) & (x < -0.095) & (z > 1.98) & (z < 2.64)", mat: tube}
+        - {where: "(x > -0.185) & (x < 0.185) & (z > 2.55) & (z < 2.64)", mat: tube}
+        - {where: "(x > -0.185) & (x < 0.185) & (z > 2.265) & (z < 2.355)", mat: tube}
+        - {where: "(x > 0.445) & (x < 0.535) & (z > 1.98) & (z < 2.64)", mat: tube}
+      # the smashed upper-east corner: frame and face knocked out
+    - {name: smash, group: sign, mat: frame, op: subtract, rot: [0, 30, 0], box: {c: [0.83, -0.02, 2.95], half: [0.24, 0.2, 0.28]}}

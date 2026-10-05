@@ -1,0 +1,23 @@
+# Burnt-out variant of police-cruiser-horizontal.object.yaml (same geometry): livery burnt off to
+# ashy char, the roof heat-rusted, glass blown out, light bar melted dark, tyres burnt away so it
+# settles on its rims (`sink`). Origin and collider as the base sedan's.
+name: police-cruiser-burnt-horizontal
+description: A burnt-out police cruiser, east-west, blackened and rusting, sitting on its rims.
+cells: [3, 2]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint:   {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  door:    {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  roof:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+  glass:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  chrome:  {ramp: tank-wreck-char, bands: [0.3, 0.95, 0.99], priority: 3}
+  lamp:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tail:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tire:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+  hub:     {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 2}
+  barbase: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+  red:     {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:    {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+instances:
+  - {include: sedan-horizontal.object.yaml, foot: [24, 29], seed: 1, sink: 0.1}
+  - {include: police-lightbar.object.yaml, foot: [24, 29], box: null, sink: 0.1}

@@ -1,0 +1,52 @@
+# Broken roadside motel sign, 2x3 cells: motel-sign-faded's pole and board knocked a little west and forward,
+# the upper-east corner smashed out and most neon strokes gone. The foot sits east of the seam so the lean
+# stays in the cells; only the pole blocks.
+name: motel-sign-broken
+description: A roadside motel sign leaning on its bent pole, the cream board smashed at one corner, most of the dead red neon MOTEL letters gone.
+cells: [2, 3]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:   {ramp: trash-can-steel}
+  frame:  {ramp: medical-vinyl, bands: [-0.95, -0.8, 0.2]}
+  board:  {ramp: picket-fence-paint, bands: [-0.95, -0.8, 0.2]}
+  stripe: {ramp: medical-vinyl, bands: [-0.95, -0.8, 0.2], priority: 2}
+  tube:   {ramp: roadside-neon-dead-red, bands: [-0.95, -0.8, 0.2], priority: 3}
+  sboard: {ramp: tank-wreck-char, bands: [-0.95, -0.8, 0.2]}
+  stube:  {ramp: roadside-neon-dead-pink, bands: [-0.95, -0.8, 0.2], priority: 3}
+
+# one instance, so the whole sign can `tilt` about its foot (top-level `tilt` is not read)
+instances:
+  - foot: [18, 45]
+    box: [4, 3]
+    shadow: {rx: 4, ry: 1.5}
+    seed: 12
+    tilt: [2, -2.5]
+    groups:
+      post: {k: 0.0}
+      sign: {k: 0.0, join: 0.0}
+
+    parts:
+    - {name: post, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0, 1.85], r1: 0.07, r2: 0.065}}
+    - {name: strip, group: sign, mat: sboard, box: {c: [0, -0.04, 1.52], half: [0.56, 0.035, 0.13], radius: 0.015}, regions: [
+        {where: "(x > -0.47) & (x < -0.37) & (z > 1.45) & (z < 1.6)", mat: stube},
+        {where: "(x > 0.09) & (x < 0.19) & (z > 1.45) & (z < 1.6)", mat: stube},
+      ]}
+    - {name: frame, group: sign, mat: frame, box: {c: [0, -0.02, 2.34], half: [0.83, 0.045, 0.61], radius: 0.02}}
+    - name: face
+      group: sign
+      mat: board
+      box: {c: [0, -0.06, 2.34], half: [0.78, 0.02, 0.56]}
+      regions:
+        - {where: "z > 2.72", mat: stripe}
+        # dead neon letters; the gaps are tube segments that broke out
+        - {where: "(x > -0.688) & (x < -0.625) & (z > 1.98) & (z < 2.56)", mat: tube}
+        - {where: "(x > -0.688) & (x < -0.375) & (z > 2.498) & (z < 2.56)", mat: tube}
+        - {where: "(x > -0.312) & (x < -0.25) & (z > 1.98) & (z < 2.56)", mat: tube}
+        - {where: "(x > -0.125) & (x < -0.062) & (z > 1.98) & (z < 2.56)", mat: tube}
+        - {where: "(x > 0) & (x < 0.188) & (z > 2.498) & (z < 2.56)", mat: tube}
+        - {where: "(x > 0.25) & (x < 0.312) & (z > 1.98) & (z < 2.56)", mat: tube}
+        - {where: "(x > 0.25) & (x < 0.438) & (z > 2.498) & (z < 2.56)", mat: tube}
+        - {where: "(x > 0.5) & (x < 0.562) & (z > 1.98) & (z < 2.56)", mat: tube}
+      # the smashed upper-east corner: frame and face knocked out
+    - {name: smash, group: sign, mat: frame, op: subtract, rot: [0, 30, 0], box: {c: [0.83, -0.02, 2.95], half: [0.24, 0.2, 0.28]}}

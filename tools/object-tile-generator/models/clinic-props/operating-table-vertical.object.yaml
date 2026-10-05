@@ -1,0 +1,42 @@
+# An operating table (1x2): a narrow surgical table on a chrome pedestal column and a T floor base,
+# a thin black pad with a headrest at the north end, a blue-green surgical drape laid over it and
+# hanging down both sides, arm boards swung out either side and a hand control on its coiled cord.
+# Generic: clinic operating room, hospital theatre, lab. Collides on its footprint. Pairs with
+# surgical-lamp beside it. Base for operating-table-bloodied-vertical.
+name: operating-table-vertical
+description: A narrow chrome surgical table on a pedestal, black pad and headrest under a blue-green drape, arm boards out.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  base:   {ramp: payphone-steel, bands: [-0.6, -0.2, 0.3]}
+  pad:    {ramp: house-plastic, bands: [-0.5, 0.0, 0.5]}
+  drape:  {ramp: clinic-drape, bands: [-0.5, -0.1, 0.4], priority: 2}
+  cord:   {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: base, box: {c: [0, 0.9, 0.03], half: [0.2, 0.36, 0.03], radius: 0.015}}
+  - {group: base, mat: base, box: {c: [0, 0.9, 0.3], half: [0.09, 0.12, 0.27], radius: 0.02}}
+  - {group: base, mat: chrome, box: {c: [0, 0.9, 0.6], half: [0.27, 0.76, 0.03], radius: 0.01}}
+  - {group: top, mat: pad, box: {c: [0, 0.86, 0.66], half: [0.24, 0.68, 0.035], radius: 0.025}}
+  - {group: top, mat: pad, box: {c: [0, 1.6, 0.67], half: [0.13, 0.08, 0.04], radius: 0.03}}
+  # the drape over the pad, hanging down both sides
+  - {group: bits, mat: drape, box: {c: [0, 0.78, 0.705], half: [0.26, 0.3, 0.01]}}
+  - {group: bits, mat: drape, box: {c: [-0.265, 0.78, 0.62], half: [0.01, 0.3, 0.09]}}
+  - {group: bits, mat: drape, box: {c: [0.265, 0.78, 0.62], half: [0.01, 0.3, 0.09]}}
+  # arm boards swung out
+  - {group: bits, mat: pad, box: {c: [-0.36, 1.22, 0.64], half: [0.07, 0.06, 0.02], radius: 0.01}}
+  - {group: bits, mat: pad, box: {c: [0.36, 1.22, 0.64], half: [0.07, 0.06, 0.02], radius: 0.01}}
+  # the hand control on its cord
+  - {group: bits, mat: cord, cone: {a: [0.27, 0.35, 0.6], b: [0.33, 0.3, 0.32], r1: 0.012, r2: 0.012}}
+  - {group: bits, mat: cord, box: {c: [0.33, 0.3, 0.27], half: [0.03, 0.02, 0.06], radius: 0.01}}

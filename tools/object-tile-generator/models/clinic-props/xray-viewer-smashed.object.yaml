@@ -1,0 +1,54 @@
+# The X-ray viewer smashed (1x2), for the ransacked skin: xray-viewer with its panel dead and its
+# diffuser smashed in (cracks across the dark tube bay), the chest film torn off its clip and lying
+# on the floor by the base, glass glinting round it. Same cells and collider.
+name: xray-viewer-smashed
+description: The wheeled X-ray lightbox gone dark, its panel smashed in, the chest film lying on the floor.
+cells: [1, 2]
+foot: [8, 28]
+box: [8, 4]
+shadow: {rx: 5, ry: 1.5, dy: 0}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6]}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  frame:  {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+  light:  {ramp: house-screen, bands: [-0.3, 0.2, 0.7], priority: 2}
+  crack:  {ramp: clinic-lightbox, bands: [-0.4, 0.2], priority: 3}
+  glass:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.1, 0.5], priority: 4}
+  film:   {ramp: clinic-film, bands: [-0.4, 0.2], priority: 3}
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  pole: {k: 0.0, join: 0.0}
+  box: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0.22, 0.0, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [-0.22, 0.0, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0.1, 0.2, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [-0.1, 0.2, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0, -0.18, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: wheel, ellipsoid: {c: [0.22, 0.0, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: base, mat: wheel, ellipsoid: {c: [-0.22, 0.0, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: base, mat: wheel, ellipsoid: {c: [0, -0.18, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: pole, mat: chrome, cone: {a: [0, 0.04, 0.05], b: [0, 0.04, 0.9], r1: 0.03, r2: 0.028}}
+  # the lightbox, its panel and the clipped chest film
+  - {group: box, mat: frame, box: {c: [0, 0.06, 1.18], half: [0.38, 0.05, 0.3], radius: 0.02}}
+  - group: box
+    mat: light
+    box: {c: [0, 0.008, 1.18], half: [0.34, 0.006, 0.26]}
+    regions:
+      - {where: "(np.abs(x + 0.05 - 0.7 * (z - 1.18)) < 0.018) | (np.abs(z - 1.22 - 0.35 * (x + 0.05)) < 0.016) | (np.abs(x - 0.18 + 0.4 * (z - 1.1)) < 0.016)", mat: crack}
+  - {group: box, mat: chrome, box: {c: [0.02, -0.004, 1.4], half: [0.06, 0.006, 0.015]}}
+  # the film on the floor, glass round the base
+  - group: box
+    mat: film
+    rot: [0, 25, 0]
+    box: {c: [0.16, 0.42, 0.006], half: [0.2, 0.17, 0.004]}
+    regions:
+      - {where: "np.abs(x - 0.16) < 0.018", mat: bone}
+  - {group: box, mat: glass, box: {c: [-0.24, 0.3, 0.01], half: [0.03, 0.02, 0.01]}}
+  - {group: box, mat: glass, box: {c: [0.3, -0.12, 0.01], half: [0.03, 0.02, 0.01]}}

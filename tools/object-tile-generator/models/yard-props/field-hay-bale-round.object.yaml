@@ -1,0 +1,11 @@
+# Field round hay bale (2x2): barn-props' hay-bale-round lying out in a field. Collides on its footprint.
+name: field-hay-bale-round
+description: A big round straw bale lying on its side in the field, wrapped in faded orange twine.
+cells: [2, 2]
+foot: [16, 31]
+box: [26, 12]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - include: ../barn-props/hay-bale-round.object.yaml
+    foot: [16, 31]
+    seed: 5

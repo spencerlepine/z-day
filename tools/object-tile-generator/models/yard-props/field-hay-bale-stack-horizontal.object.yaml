@@ -1,0 +1,11 @@
+# Field hay bale stack (2x1): barn-props' hay-bale-stack-horizontal out in a field. Collides on its footprint.
+name: field-hay-bale-stack-horizontal
+description: Three square straw bales stacked two and one in the field, tied with faded orange twine.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - include: ../barn-props/hay-bale-stack-horizontal.object.yaml
+    foot: [16, 15]
+    seed: 5

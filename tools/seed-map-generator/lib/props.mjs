@@ -79,6 +79,8 @@ const BLOCKING_OBJECT_GIDS = new Set([...OBJECT_CATALOGUE, ...PROP_CATALOGUE].fl
 const OPEN_NORMAL = { dx: 0, dy: 0 };
 // Rows below a building's south wall `PropAnchor.BUILDING_PATH` / `BUILDING_FRONT` look in.
 const PROP_FRONT_DEPTH = 5;
+// Tiles (Chebyshev) off a building's footprint a `buildings` family's `PropAnchor.WATER_EDGE` candidate may lie.
+const PROP_SHORE_REACH = 4;
 // A run cell's piece by which of its four neighbours are run cells (bits N=1, E=2, S=4, W=8).
 const WALL_PIECE_BY_JOIN = {
   10: WallPiece.HORIZONTAL, 5: WallPiece.VERTICAL,
@@ -97,6 +99,7 @@ const PROPS_BY_FAMILY = Object.fromEntries(CONFIG.props.families.map((f) => [f.n
   for (const f of CONFIG.props.families) {
     if (PROPS_BY_FAMILY[f.name].length === 0) throw new Error(`props.families.${f.name}: no object of ${f.sheet} matches ${f.match}`);
     for (const room of f.where.rooms ?? []) if (!roomNames.has(room)) throw new Error(`props.families.${f.name}: no room named "${room}"`);
+    for (const sheet of f.buildings ?? []) if (!CONFIG.buildings.sheets[sheet]) throw new Error(`props.families.${f.name}: no building sheet "${sheet}"`);
     for (const a of Object.keys(f.anchors)) if (!anchors.has(a)) throw new Error(`props.families.${f.name}: "${a}" is not a PropAnchor`);
     for (const ft of f.footings) if (!footings.has(ft)) throw new Error(`props.families.${f.name}: "${ft}" is not a Footing`);
     if (f.footings.includes(Footing.WATER) && (f.footings.length !== 1 || Object.keys(f.anchors).some((a) => a !== PropAnchor.WATER_EDGE) || f.emplacement)) {
@@ -247,8 +250,10 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
     }
     return out;
   };
-  // In the strip `PROP_FRONT_DEPTH` rows deep south of some building, a tile wider each side.
-  const inFront = (c) => buildings.some((b) => c.x >= b.x - 1 && c.x <= b.x + b.side && c.y >= b.y + b.depth && c.y < b.y + b.depth + PROP_FRONT_DEPTH);
+  // The buildings a family's building anchors stand by: only those of its `buildings` sheets, if it names any.
+  const buildingsOf = (family) => (family.buildings ? buildings.filter((b) => family.buildings.includes(b.sheet)) : buildings);
+  // In the strip `PROP_FRONT_DEPTH` rows deep south of one of those buildings, a tile wider each side.
+  const inFront = (family) => (c) => buildingsOf(family).some((b) => c.x >= b.x - 1 && c.x <= b.x + b.side && c.y >= b.y + b.depth && c.y < b.y + b.depth + PROP_FRONT_DEPTH);
   const inRect = (b) => (x, y) => x >= b.x && x < b.x + b.side && y >= b.y && y < b.y + b.depth;
   const anchorCandidates = {
     // Two tiles (Chebyshev) from a kin prop's cell: the free tile between keeps both rings walkable.
@@ -269,7 +274,7 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
       }
       return out;
     },
-    [PropAnchor.BUILDING_SIDE]: () => buildings.flatMap((b) => {
+    [PropAnchor.BUILDING_SIDE]: (family) => buildingsOf(family).flatMap((b) => {
       const out = [];
       // From the second row down: beside the roof's north edge would read as round the back.
       for (let y = b.y + 1; y < b.y + b.depth; y++) {
@@ -277,7 +282,7 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
       }
       return out;
     }),
-    [PropAnchor.BUILDING_SOUTH]: () => buildings.flatMap((b) => {
+    [PropAnchor.BUILDING_SOUTH]: (family) => buildingsOf(family).flatMap((b) => {
       const out = [];
       for (let x = b.x; x < b.x + b.side; x++) out.push({ x, y: b.y + b.depth, normal: { dx: 0, dy: 1 }, isWall: inRect(b) });
       return out;
@@ -297,16 +302,19 @@ export function placeChunkProps({ mapId, roomIdx, room, width, height, interior,
       }
       return out;
     },
-    [PropAnchor.BUILDING_PATH]: () => anchorCandidates[PropAnchor.PATH]().filter(inFront),
-    [PropAnchor.BUILDING_FRONT]: () => anchorCandidates[PropAnchor.OPEN]().filter(inFront),
+    [PropAnchor.BUILDING_PATH]: (family) => anchorCandidates[PropAnchor.PATH]().filter(inFront(family)),
+    [PropAnchor.BUILDING_FRONT]: (family) => anchorCandidates[PropAnchor.OPEN]().filter(inFront(family)),
     // The shore: a dry family's cells beside open water, or an afloat family's beside reached dry land.
     // Its candidates may stand in `waterReserve` (the band kept for water before it was finished).
+    // A family naming `buildings` keeps to the shore within `PROP_SHORE_REACH` of one (a pier by a boathouse).
     [PropAnchor.WATER_EDGE]: (family) => {
       const afloat = afloatOf(family);
       const cells = [];
       for (let i = 0; i < n; i++) if (afloat ? wetFree(i) : walk[i]) cells.push(i);
       const other = afloat ? (i) => walk[i] === 1 && reach[i] === 1 : openWater;
-      return againstWall(cells, (x, y) => inBounds(x, y, width, height) && other(idx(x, y, width))).map((c) => ({ ...c, shore: true }));
+      const r = PROP_SHORE_REACH;
+      const near = (c) => !family.buildings || buildingsOf(family).some((b) => c.x >= b.x - r && c.x < b.x + b.side + r && c.y >= b.y - r && c.y < b.y + b.depth + r);
+      return againstWall(cells, (x, y) => inBounds(x, y, width, height) && other(idx(x, y, width))).filter(near).map((c) => ({ ...c, shore: true }));
     },
     [PropAnchor.OPEN]: () => {
       const out = [];

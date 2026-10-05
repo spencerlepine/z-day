@@ -1,0 +1,28 @@
+# Water trough (1x2), rotted / ransacked: the galvanized stock tank rusted through, dry, a dent kicked
+# into its side, a rust-holed floor with a crust of dead leaves. Collides on its footprint.
+name: water-trough-rusted-vertical
+description: An oval stock tank rusted through and dry, dented, its floor holed and crusted with dead leaves.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 26]
+shadow: {rx: 6, ry: 3, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  steel: {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  leaf:  {ramp: bush_dead_leaf}
+
+groups:
+  tank: {k: 0.0}
+
+parts:
+  - group: tank
+    mat: rust
+    box: {c: [0, 1.3, 0.22], half: [0.36, 1.12, 0.22], radius: 0.06}
+    regions:
+      - {where: "(np.sin(y * 9.0) * np.sin(z * 14.0 + x * 5.0) > 0.35)", mat: steel}
+      - {where: "(z < 0.4) & (abs(x) < 0.295) & (abs(y - 1.3) < 1.055) & (np.sin(y * 11.0 + x * 7.0) * np.sin(x * 13.0 - y * 3.0) > 0.1)", mat: leaf}
+  - {group: tank, mat: rust, op: subtract, box: {c: [0, 1.3, 0.6], half: [0.3, 1.06, 0.22], radius: 0.05}}
+  - {group: tank, mat: rust, op: subtract, ellipsoid: {c: [0.42, 0.85, 0.24], r: [0.1, 0.24, 0.12]}}

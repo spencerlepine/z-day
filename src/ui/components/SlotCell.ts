@@ -163,7 +163,7 @@ ${bunkerBevelCss('.slot-cell', { chamfer: 2, frame: 1, frameLayers: [BUNKER_TEXT
       bottom: ${artPx(2)};
       right: ${artPx(3)};
       z-index: 4;
-      font-size: var(--ui-font-body);
+      font-size: ${uiPx(14)};
       line-height: 1;
       font-family: var(--font-game);
       color: var(--ui-text);

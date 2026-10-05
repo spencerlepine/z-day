@@ -1,0 +1,65 @@
+# Tall field hay bale stack (3x2): six square bales stacked three, two, one in a pyramid out in a
+# field, orange twine round each, the top bale skewed. Collides on its footprint.
+name: field-hay-bale-stack-tall
+description: Six square straw bales stacked three, two and one in a pyramid in the field, tied with faded orange twine.
+cells: [3, 2]
+foot: [24, 31]
+box: [44, 6]
+shadow: {rx: 22, ry: 2.5, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  hay:   {ramp: barn-hay, bands: [-0.3, 0.25, 0.75]}
+  cut:   {ramp: barn-hay, bands: [-0.6, -0.1, 0.5]}
+  twine: {ramp: barn-twine, bands: [-0.3, 0.3], priority: 3}
+
+groups:
+  low: {k: 0.0}
+  mid: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: low
+    mat: hay
+    box: {c: [-0.86, 0.3, 0.2], half: [0.4, 0.2, 0.19], radius: 0.05}
+    noise: {amp: 0.012, freq: 22}
+    regions:
+      - {where: "abs(x + 0.86) > 0.38", mat: cut}
+      - {where: "abs(abs(x + 0.86) - 0.18) < 0.028", mat: twine}
+  - group: low
+    mat: hay
+    box: {c: [0.0, 0.31, 0.2], half: [0.4, 0.2, 0.19], radius: 0.05}
+    noise: {amp: 0.012, freq: 22, seed: 2}
+    regions:
+      - {where: "abs(x) > 0.38", mat: cut}
+      - {where: "abs(abs(x) - 0.18) < 0.028", mat: twine}
+  - group: low
+    mat: hay
+    box: {c: [0.86, 0.29, 0.2], half: [0.4, 0.2, 0.19], radius: 0.05}
+    noise: {amp: 0.012, freq: 22, seed: 3}
+    regions:
+      - {where: "abs(x - 0.86) > 0.38", mat: cut}
+      - {where: "abs(abs(x - 0.86) - 0.18) < 0.028", mat: twine}
+  - group: mid
+    mat: hay
+    box: {c: [-0.43, 0.32, 0.57], half: [0.4, 0.19, 0.18], radius: 0.05}
+    noise: {amp: 0.012, freq: 22, seed: 4}
+    regions:
+      - {where: "abs(x + 0.43) > 0.38", mat: cut}
+      - {where: "abs(abs(x + 0.43) - 0.18) < 0.028", mat: twine}
+  - group: mid
+    mat: hay
+    box: {c: [0.45, 0.31, 0.57], half: [0.4, 0.19, 0.18], radius: 0.05}
+    noise: {amp: 0.012, freq: 22, seed: 5}
+    regions:
+      - {where: "abs(x - 0.45) > 0.38", mat: cut}
+      - {where: "abs(abs(x - 0.45) - 0.18) < 0.028", mat: twine}
+  - group: top
+    mat: hay
+    box: {c: [0.03, 0.33, 0.92], half: [0.4, 0.18, 0.16], radius: 0.05}
+    rot: [0, 0, 6]
+    noise: {amp: 0.012, freq: 22, seed: 6}
+    regions:
+      - {where: "abs(x - 0.03) > 0.38", mat: cut}
+      - {where: "abs(abs(x - 0.03) - 0.18) < 0.028", mat: twine}

@@ -1,0 +1,33 @@
+# A run of queue stanchions (2x1): three chrome posts on black weighted bases, maroon retractable
+# belts stretched between them — the evacuation line's barrier, running east-west. One collider along
+# the run. Base for stanchions-knocked-horizontal.
+name: stanchions-horizontal
+description: Three chrome queue stanchions on weighted bases with maroon belts stretched between them, east-west.
+cells: [2, 1]
+foot: [16, 14]
+box: [30, 4]
+shadow: {rx: 14, ry: 1.5, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6]}
+  base:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  belt:   {ramp: lab-belt, bands: [-0.3, 0.3], priority: 3}
+
+groups:
+  posts: {k: 0.0}
+  belts: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: posts, mat: base, cone: {a: [-0.78, 0.14, 0.0], b: [-0.78, 0.14, 0.03], r1: 0.12, r2: 0.11}}
+  - {group: posts, mat: chrome, cone: {a: [-0.78, 0.14, 0.03], b: [-0.78, 0.14, 0.8], r1: 0.045, r2: 0.045}}
+  - {group: posts, mat: chrome, ellipsoid: {c: [-0.78, 0.14, 0.8200000000000001], r: [0.065, 0.065, 0.045]}}
+  - {group: posts, mat: base, cone: {a: [0, 0.14, 0.0], b: [0, 0.14, 0.03], r1: 0.12, r2: 0.11}}
+  - {group: posts, mat: chrome, cone: {a: [0, 0.14, 0.03], b: [0, 0.14, 0.8], r1: 0.045, r2: 0.045}}
+  - {group: posts, mat: chrome, ellipsoid: {c: [0, 0.14, 0.8200000000000001], r: [0.065, 0.065, 0.045]}}
+  - {group: posts, mat: base, cone: {a: [0.78, 0.14, 0.0], b: [0.78, 0.14, 0.03], r1: 0.12, r2: 0.11}}
+  - {group: posts, mat: chrome, cone: {a: [0.78, 0.14, 0.03], b: [0.78, 0.14, 0.8], r1: 0.045, r2: 0.045}}
+  - {group: posts, mat: chrome, ellipsoid: {c: [0.78, 0.14, 0.8200000000000001], r: [0.065, 0.065, 0.045]}}
+  - {group: belts, mat: belt, box: {c: [-0.39, 0.14, 0.74], half: [0.35, 0.012, 0.035]}}
+  - {group: belts, mat: belt, box: {c: [0.39, 0.14, 0.74], half: [0.35, 0.012, 0.035]}}

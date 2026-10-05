@@ -1,0 +1,9 @@
+# The fire engine wrecked, east-west (8x4 cells), nose east: firehouse-props' fire-truck-wrecked-vertical
+# (tires flat, windshield smashed, scorched, ladder and hose stripped, compartment doors hanging open,
+# a turnout coat and helmet dropped beside it) spun like fire-truck-horizontal. Same origin and collider.
+name: fire-truck-wrecked-horizontal
+description: A wrecked fire engine, east-west, tires flat, windshield smashed, scorched, ladder and hose stripped.
+cells: [8, 4]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: ../firehouse-props/fire-truck-wrecked-vertical.object.yaml, foot: [64, 59], seed: 1, turn: 90, pivot: [1.15, 2.25], box: [108, 16], shadow: {rx: 54, ry: 9, dy: -8}}

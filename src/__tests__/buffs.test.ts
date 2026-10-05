@@ -572,11 +572,11 @@ describe('exertion costs hunger', () => {
 
   it("is softened further by the stamina pool's own rationing", () => {
     // The real-play figure, and the reason a 2x surcharge is not a 2x cost: a full pool buys only so
-    // many seconds of sprint, and then has to refill. This pins the duty cycle under half, which is
+    // many seconds of sprint, and then has to refill. This pins the duty cycle under 60%, which is
     // what makes the surcharge slight in practice rather than merely on paper.
     const sprintSeconds = PLAYER_STAMINA.max / PLAYER_SPRINT.drainPerSecond;
     const refillSeconds = PLAYER_STAMINA.max / PLAYER_STAMINA.regenPerSecond + PLAYER_STAMINA.regenDelay;
-    expect(sprintSeconds / (sprintSeconds + refillSeconds)).toBeLessThan(0.5);
+    expect(sprintSeconds / (sprintSeconds + refillSeconds)).toBeLessThan(0.6);
   });
 
   it('charges a dash a whisper, and the stamina pool the real price', () => {

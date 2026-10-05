@@ -1,0 +1,71 @@
+# The CCTV monitor bank smashed (2x2), for the ransacked skin: monitor-bank-horizontal with three
+# screens caved in to black holes ringed with glass, the top east monitor torn off its shelf and
+# dumped face-down on the control deck, its cables hanging off the frame, a knob row ripped out and
+# glass on the floor in front. Same footprint and collider.
+name: monitor-bank-smashed-horizontal
+description: The steel security console smashed, three CRT screens caved in, one monitor torn down onto the deck.
+cells: [2, 2]
+foot: [16, 30]
+box: [28, 8]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  panel:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  knob:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 4}
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  screen: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 4}
+  glass:  {ramp: house-screen, bands: [-0.9, -0.6, 0.2], priority: 5}
+  wire:   {ramp: comms-wire, bands: [-0.3, 0.3], priority: 4}
+  blood:  {ramp: church-blood, bands: [-0.3, 0.3], priority: 5}
+
+groups:
+  body: {k: 0.0}
+  mon: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the console: a steel base with a black control deck, kick seam at the bottom
+  - group: body
+    mat: steel
+    box: {c: [0, 0.32, 0.33], half: [0.92, 0.24, 0.33], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & ((z < 0.05) | (abs(x) < 0.012))", mat: seam}
+  - {group: body, mat: panel, box: {c: [0, 0.3, 0.67], half: [0.88, 0.2, 0.02]}}
+  - {group: bits, mat: knob, box: {c: [-0.6, 0.22, 0.7], half: [0.04, 0.03, 0.02]}}
+  - {group: bits, mat: knob, box: {c: [-0.4, 0.22, 0.7], half: [0.04, 0.03, 0.02]}}
+  - {group: bits, mat: knob, box: {c: [-0.2, 0.22, 0.7], half: [0.04, 0.03, 0.02]}}
+  - {group: bits, mat: knob, box: {c: [0.3, 0.3, 0.7], half: [0.12, 0.05, 0.015]}}
+  - {group: bits, mat: knob, cone: {a: [0.65, 0.24, 0.69], b: [0.65, 0.24, 0.73], r1: 0.035, r2: 0.035}}
+  # the steel frame behind
+  - {group: body, mat: steel, box: {c: [0, 0.54, 1.12], half: [0.94, 0.06, 0.46]}}
+  # four CRT monitors, 2x2
+  - group: mon
+    mat: case
+    box: {c: [-0.46, 0.42, 0.92], half: [0.42, 0.12, 0.2], radius: 0.03}
+    regions:
+      - {where: "(y < 0.32) & (abs(x + 0.46) < 0.32) & (abs(z - 0.92) < 0.14)", mat: screen}
+      - {where: "(y < 0.32) & (((x - -0.46) * 1.6) ** 2 + ((z - 0.92) * 2.6) ** 2 < 0.16 - 0.05 * np.sin(x * 37 + z * 23))", mat: hole}
+  - group: mon
+    mat: case
+    box: {c: [0.46, 0.42, 0.92], half: [0.42, 0.12, 0.2], radius: 0.03}
+    regions:
+      - {where: "(y < 0.32) & (abs(x - 0.46) < 0.32) & (abs(z - 0.92) < 0.14)", mat: screen}
+      - {where: "(y < 0.32) & (((x - 0.46) * 1.6) ** 2 + ((z - 0.92) * 2.6) ** 2 < 0.16 - 0.05 * np.sin(x * 37 + z * 23))", mat: hole}
+  - group: mon
+    mat: case
+    box: {c: [-0.46, 0.44, 1.35], half: [0.42, 0.12, 0.2], radius: 0.03}
+    regions:
+      - {where: "(y < 0.34) & (abs(x + 0.46) < 0.32) & (abs(z - 1.35) < 0.14)", mat: screen}
+      - {where: "(y < 0.34) & (((x - -0.46) * 1.6) ** 2 + ((z - 1.35) * 2.6) ** 2 < 0.16 - 0.05 * np.sin(x * 37 + z * 23))", mat: hole}
+  # the top east monitor torn down, face-down on the deck, its cables off the frame
+  - {group: mon, mat: case, rot: [0, 12, 0], box: {c: [0.48, 0.16, 0.8], half: [0.36, 0.1, 0.11], radius: 0.03}}
+  - {group: bits, mat: wire, cone: {a: [0.6, 0.48, 1.4], b: [0.62, 0.36, 0.86], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: wire, cone: {a: [0.34, 0.48, 1.36], b: [0.3, 0.42, 1.1], r1: 0.018, r2: 0.018}}
+  # glass and a smear of blood down the console front
+  - {group: bits, mat: glass, box: {c: [-0.3, -0.04, 0.01], half: [0.3, 0.05, 0.008]}}
+  - {group: bits, mat: blood, box: {c: [-0.55, 0.07, 0.42], half: [0.07, 0.01, 0.16]}}

@@ -1002,6 +1002,18 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
     trims.set(INDOOR_PIERS.FACE_START, `pier_face_start_${trimSpec.pier}`);
     trims.set(INDOOR_PIERS.FACE_END, `pier_face_end_${trimSpec.pier}`);
   }
+  // `doorTrim.zones` ({ <zone>: { pier?, partition? } }): one zone's own inner-door trims — a pier end beside
+  // that zone's floor, a partition's cut end over it (the clinic's OR doors and pharmacy shutter).
+  const zoneTrim = (i, gid) => {
+    const z = house && trimSpec?.zones;
+    if (!z) return null;
+    if (gid === INDOOR_PIERS.FACE_START || gid === INDOOR_PIERS.FACE_END) {
+      const k = [house.zoneGrid[i - 1], house.zoneGrid[i + 1]].map((n) => z[n]?.pier).find(Boolean);
+      return k ? `${gid === INDOOR_PIERS.FACE_START ? 'pier_face_start' : 'pier_face_end'}_${k}` : null;
+    }
+    const k = trims.has(gid) && z[house.zoneGrid[i + width]]?.partition;
+    return k ? trimMap(k).get(gid) ?? null : null;
+  };
   // A house's `decor.zones[zone]` ({ chance, kinds: multipliers }) retunes the runs facing that zone.
   const zoneDecor = new Map();
   const decorFor = (i) => {
@@ -1023,6 +1035,7 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
   const runSpecs = house ? houseCfg.decor.runs ?? [] : [];
   const runOf = (k) => runSpecs.find((r) => r.kinds.some((n) => k === `wall_run_north_${n}`));
   const runCells = new Map();
+  const faceEnds = new Map();
   let cells = 0;
   let decor = 0;
   let weathered = 0;
@@ -1036,10 +1049,12 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
       const target = own ?? sheet;
       let to = target.firstgid + gid - base.firstgid;
       let kind = null;
+      if (onStructures && gid === INDOOR_FACES.END && !cellSheet.has(i)) faceEnds.set(i, target);
       if (onStructures && !cellSheet.has(i)) {
         const x = i % width;
         const y = Math.floor(i / width);
         if (pinned.has(i)) kind = pinned.get(i);
+        else if (y > tallRows && zoneTrim(i, gid)) kind = zoneTrim(i, gid);
         else if ((y <= tallRows ? frontTrims : trims).has(gid)) kind = (y <= tallRows ? frontTrims : trims).get(gid);
         else if (gid === runN && runCells.has(i - 1) && roll() < runCells.get(i - 1).spec.extend) kind = decorAt.get(i - 1);
         else if (gid === runN && !quiet && decorFor(i).kinds.length && roll() < decorFor(i).chance) {
@@ -1085,6 +1100,12 @@ function skinInteriorWalls(baseLayer, structureLayer, width, height, material, m
     if (name && target.gidByName.has(name)) {
       structureLayer[i] = target.gidByName.get(name);
       decorAt.set(i, name);
+      // A run end on a tall wall carries on down the face row under it (`decor.continueDown`: the pipe run's drop).
+      const down = end && faceEnds.get(i + width) === target && !pinned.has(i + width) && cfg.decor.continueDown.includes(end) && `face_end_${end}`;
+      if (down && target.gidByName.has(down)) {
+        structureLayer[i + width] = target.gidByName.get(down);
+        decorAt.set(i + width, down);
+      }
     }
   }
   return { sheets: [...sheets], cells, decor, weathered, partitions };

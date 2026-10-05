@@ -1,0 +1,46 @@
+# Broken plank pier east-west (4x2): pier-planks-horizontal with boards rotted out, one knocked
+# askew, one piling snapped short.
+name: pier-planks-broken-horizontal
+description: A rotting plank pier on creosote pilings, boards missing and one knocked askew, out over the water.
+cells: [4, 2]
+foot: [32, 29]
+box: null
+shadow: null
+seed: 1
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  plank: {ramp: dead_wood, bands: [-0.5, -0.1, 0.4]}
+  plank_dark: {ramp: swamp_dead_trees_wood, bands: [-0.5, -0.1, 0.4]}
+  plank_pale: {ramp: farm-fence-plank, bands: [-0.5, -0.1, 0.4]}
+  seam: {ramp: swamp_dead_trees_wood, bands: [0.3, 0.8, 0.97], priority: 2}
+  beam: {ramp: swamp_dead_trees_wood, bands: [-0.1, 0.6, 0.95]}
+  piling: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+groups:
+  deck: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  post0: {k: 0.0, join: 0.0}
+  post1: {k: 0.0, join: 0.0}
+  post2: {k: 0.0, join: 0.0}
+  post3: {k: 0.0, join: 0.0}
+  post4: {k: 0.0, join: 0.0}
+  post5: {k: 0.0, join: 0.0}
+parts:
+  - {group: frame, mat: beam, box: {c: [0, 0.35, 0.1], half: [1.855, 0.06, 0.06], radius: 0.01}}
+  - {group: frame, mat: beam, box: {c: [0, 1.2, 0.1], half: [1.855, 0.06, 0.06], radius: 0.01}}
+  - {group: deck, mat: plank_pale, box: {c: [-1.75, 0.7969, 0.19], half: [0.113, 0.7693, 0.03], radius: 0.008}, regions: [{where: "x > -1.697", mat: seam}]}
+  - {group: deck, mat: plank_pale, box: {c: [-1.5, 0.7721, 0.19], half: [0.113, 0.7692, 0.03], radius: 0.008}, regions: [{where: "x > -1.447", mat: seam}]}
+  - {group: deck, mat: plank, box: {c: [-1.25, 0.7561, 0.19], half: [0.113, 0.7555, 0.03], radius: 0.008}, regions: [{where: "x > -1.197", mat: seam}]}
+  - {group: deck, mat: plank, box: {c: [-0.75, 0.7506, 0.19], half: [0.113, 0.7471, 0.03], radius: 0.008}, regions: [{where: "x > -0.697", mat: seam}]}
+  - {group: deck, mat: plank, box: {c: [-0.5, 0.7773, 0.19], half: [0.113, 0.7706, 0.03], radius: 0.008}, regions: [{where: "x > -0.447", mat: seam}]}
+  - {group: deck, mat: plank, box: {c: [0.25, 0.7807, 0.19], half: [0.113, 0.7508, 0.03], radius: 0.008}, regions: [{where: "x > 0.303", mat: seam}]}
+  - {group: deck, mat: plank_pale, box: {c: [0.5, 0.7842, 0.19], half: [0.113, 0.7596, 0.03], radius: 0.008}, regions: [{where: "x > 0.553", mat: seam}]}
+  - {group: deck, mat: plank, rot: [0, 9, 4], box: {c: [0.75, 0.7824, 0.16], half: [0.113, 0.7683, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [1, 0.7486, 0.19], half: [0.113, 0.7426, 0.03], radius: 0.008}, regions: [{where: "x > 1.053", mat: seam}]}
+  - {group: deck, mat: plank, box: {c: [1.5, 0.781, 0.19], half: [0.113, 0.7661, 0.03], radius: 0.008}, regions: [{where: "x > 1.553", mat: seam}]}
+  - {group: deck, mat: plank_dark, box: {c: [1.75, 0.7714, 0.19], half: [0.113, 0.7687, 0.03], radius: 0.008}, regions: [{where: "x > 1.803", mat: seam}]}
+  - {group: post0, mat: piling, cone: {a: [-1.775, 0.04, 0], b: [-1.775, 0.04, 0.4215], r1: 0.075, r2: 0.068}}
+  - {group: post1, mat: piling, cone: {a: [-1.775, 1.51, 0], b: [-1.775, 1.51, 0.4312], r1: 0.075, r2: 0.068}}
+  - {group: post2, mat: piling, cone: {a: [0, 0.04, 0], b: [0, 0.04, 0.42], r1: 0.075, r2: 0.068}}
+  - {group: post3, mat: piling, cone: {a: [0, 1.51, 0], b: [0, 1.51, 0.433], r1: 0.075, r2: 0.068}}
+  - {group: post4, mat: piling, cone: {a: [1.775, 0.04, 0], b: [1.775, 0.04, 0.4166], r1: 0.075, r2: 0.068}}
+  - {group: post5, mat: piling, cone: {a: [1.775, 1.51, 0], b: [1.775, 1.51, 0.24], r1: 0.075, r2: 0.068}}

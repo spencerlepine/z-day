@@ -1,0 +1,69 @@
+# The control console smashed (3x1): control-console-horizontal wrecked — both CRT screens caved in
+# (one monitor knocked onto its back across the panel), the lamps dead and switches torn out, a
+# panel pried up with red wire looms hanging out, the log's pages scattered on the floor in front.
+# Same footprint and collider.
+name: control-console-smashed-horizontal
+description: The control console smashed, its CRT screens caved in, one monitor knocked over, wires torn out of the panel and log pages on the floor.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 7]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: station-steel, bands: [-0.5, 0.0, 0.5]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  panel:  {ramp: radio-panel, bands: [-0.6, -0.2, 0.3], priority: 2}
+  switch: {ramp: payphone-steel, bands: [-0.6, -0.1, 0.4], priority: 3}
+  red:    {ramp: comms-led-red, bands: [-0.3, 0.3], priority: 4}
+  green:  {ramp: comms-led-green, bands: [-0.3, 0.3], priority: 4}
+  amber:  {ramp: dial-glow, bands: [-0.3, 0.3], priority: 4}
+  case:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6], priority: 2}
+  screen: {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 3}
+  paper:  {ramp: sign-trailhead-paper, bands: [-0.4, 0.1, 0.6], priority: 3}
+  wire:   {ramp: comms-wire, bands: [-0.3, 0.3], priority: 4}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 4}
+
+groups:
+  desk: {k: 0.0}
+  set: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: desk
+    mat: steel
+    box: {c: [0, 0.3, 0.2], half: [1.4, 0.22, 0.2], radius: 0.01}
+    regions:
+      - {where: "(y < 0.1) & ((abs(x + 0.47) < 0.012) | (abs(x - 0.47) < 0.012))", mat: seam}
+  # the sloped switch panel
+  - group: desk
+    mat: panel
+    rot: [0, 0, -30]
+    box: {c: [0, 0.24, 0.43], half: [1.36, 0.15, 0.03]}
+    regions:
+      - {where: "(z > 0.43) & (np.floor(x * 9) % 2 == 0) & (np.floor(y * 18) % 2 == 0) & (np.sin(x * 13.0) > -0.3)", mat: switch}
+      - {where: "(abs(x + 0.15) < 0.3)", mat: hole}
+  # the riser, two CRTs and the gauge strip
+  - {group: desk, mat: steel, box: {c: [0, 0.46, 0.44], half: [1.4, 0.06, 0.06]}}
+  - group: set
+    mat: case
+    box: {c: [-0.75, 0.4, 0.6], half: [0.22, 0.09, 0.1], radius: 0.03}
+    regions:
+      - {where: "(y < 0.32) & (abs(x + 0.75) < 0.17) & (abs(z - 0.61) < 0.06)", mat: hole}
+      - {where: "(y < 0.32) & (abs(x + 0.75) < 0.17) & (abs(z - 0.61) < 0.06) & (abs(x + 0.75 - (z - 0.61) * 1.5) < 0.03)", mat: screen}
+  - group: set
+    mat: case
+    rot: [0, 15, -80]
+    box: {c: [0.75, 0.3, 0.55], half: [0.24, 0.1, 0.12], radius: 0.03}
+    regions:
+      - {where: "(z > 0.62) & (abs(x - 0.75) < 0.15)", mat: hole}
+  - group: set
+    mat: panel
+    box: {c: [0, 0.44, 0.55], half: [0.36, 0.04, 0.06]}
+    regions:
+      - {where: "(y < 0.41) & (np.floor(x * 7 + 0.5) % 2 == 0) & (abs(z - 0.56) < 0.03)", mat: hole}
+  # wire looms hanging out of the pried panel
+  - {group: bits, mat: wire, cone: {a: [-0.3, 0.2, 0.42], b: [-0.36, 0.06, 0.24], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: wire, cone: {a: [-0.05, 0.2, 0.42], b: [0.02, 0.06, 0.28], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: wire, cone: {a: [-0.18, 0.22, 0.44], b: [-0.16, 0.06, 0.18], r1: 0.015, r2: 0.015}}

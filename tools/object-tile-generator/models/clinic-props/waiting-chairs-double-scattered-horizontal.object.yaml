@@ -1,0 +1,12 @@
+# Back-to-back waiting-room chairs scattered (3x2), for the ransacked skin: waiting-chairs-double-
+# horizontal torn apart, the north row shoved askew and the south row tipped over forward onto its seat
+# fronts (`tilt`), the T-legs in the air. Same cells and a `bbox` collider round both rows.
+name: waiting-chairs-double-scattered-horizontal
+description: The back-to-back waiting-room chairs wrenched apart, one row shoved askew, the other tipped over forward.
+cells: [3, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+instances:
+  - {include: waiting-chairs-horizontal.object.yaml, foot: [24, 19], turn: 183, pivot: [0, 0.42], seed: 2}
+  - {include: waiting-chairs-horizontal.object.yaml, foot: [24, 22], tilt: [0, -80], pivot: [0, 0.04], seed: 3}

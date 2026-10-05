@@ -68,6 +68,9 @@ import { ITEM_REGISTRY, StatMultiplier } from '../../entities/items/ItemRegistry
 import { PLAYER_SOUNDS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
+import { EntityCategory } from '../../contract/Categories';
+import { ContractEventType, emit } from '../../contract/Events';
+import { enemyContractCategoryOf } from '../../entities/ContractContent';
 import {
   buildIsSolid,
   canSteerDirect,
@@ -237,7 +240,15 @@ export interface DamageOptions {
    * still draws aggro. Melee doesn't need it; the enemy is already aware at that range.
    */
   alert?: boolean;
+  /**
+   * What landed the hit — a weapon or item id, an affliction, a hazard — reported as the AI
+   * contract's `enemy_killed` source. Omitted reads `unknown`.
+   */
+  source?: string;
 }
+
+/** What `damagePlayer` reports when a caller names no source. */
+const UNKNOWN_DAMAGE_SOURCE = 'unknown';
 
 /** Outcome of a `damageEnemy` call. `enemy` stays valid even when it was killed. */
 export interface DamageResult {
@@ -247,6 +258,8 @@ export interface DamageResult {
 
 export class EnemySystem {
   private enemies: Enemy[] = [];
+  /** The source of the last damage that reached the player — `player_died`'s cause. Runtime only. */
+  lastPlayerDamageSource = UNKNOWN_DAMAGE_SOURCE;
   private animationSystem: AnimationSystem;
   private mapSystem: MapSystem;
   private collisionWorld: CollisionWorld;
@@ -879,7 +892,7 @@ export class EnemySystem {
     for (const tick of enemy.debuffs.update(dt)) {
       // `alert` so something set alight from across the room comes looking, the same rule gunfire
       // and explosions follow.
-      const result = this.damageEnemy(index, tick.damage, { damageType: tick.damageType, alert: true });
+      const result = this.damageEnemy(index, tick.damage, { damageType: tick.damageType, alert: true, source: tick.type });
       if (result.killed) return true;
     }
     return false;
@@ -1266,7 +1279,7 @@ export class EnemySystem {
         // Re-checked at impact: the player may have stepped behind cover during the windup,
         // and that is a whiff — performed, but nothing lands.
         if (!this.hasReach(enemy, playerCX, playerCY)) return true;
-        this.damagePlayer(this.abilityDamage(enemy, ability.damage), playerCX, playerCY, { damageType: ability.damageType });
+        this.damagePlayer(this.abilityDamage(enemy, ability.damage), playerCX, playerCY, { damageType: ability.damageType, source: enemy.typeName });
         this.rollBleed(enemy);
         return true;
 
@@ -1288,7 +1301,7 @@ export class EnemySystem {
         // The shockwave travels along the ground, so a wall between them shelters the player.
         if (dist > radiusPx || !this.hasReach(enemy, playerCX, playerCY)) return true;
         const damage = Math.round(this.abilityDamage(enemy, ability.damage) * (1 - dist / radiusPx));
-        if (damage > 0) this.damagePlayer(damage, playerCX, playerCY, { damageType: ability.damageType });
+        if (damage > 0) this.damagePlayer(damage, playerCX, playerCY, { damageType: ability.damageType, source: enemy.typeName });
         return true;
       }
     }
@@ -1368,7 +1381,8 @@ export class EnemySystem {
    *
    * **Resistances are resolved here**, against `opts.damageType`, because this is the one choke
    * point every source of player damage passes through — an ability, a blast, a burn tick,
-   * barbwire. A buff that resists the incoming type scales the number down before anything reads
+   * barbwire. For the same reason it reports the AI contract's `damage_taken`, and remembers the
+   * source as `lastPlayerDamageSource` for `player_died`'s cause. A buff that resists the incoming type scales the number down before anything reads
    * it, so the floating damage number shows what actually landed.
    *
    * Armor's own `damageReduction` (declared, still unimplemented) belongs here too, multiplied in
@@ -1380,12 +1394,18 @@ export class EnemySystem {
     amount: number,
     playerCX: number,
     playerCY: number,
-    opts: { sound?: string | null; damageType?: DamageType } = {},
+    opts: { sound?: string | null; damageType?: DamageType; source?: string } = {},
   ) {
     // The player's own resistances, resolved exactly as the enemy's are above — a poison tube
     // works the same whoever drank it.
-    amount = Math.round(amount * playerBuffs.damageTaken(opts.damageType ?? DEFAULT_DAMAGE_TYPE));
+    const damageType = opts.damageType ?? DEFAULT_DAMAGE_TYPE;
+    amount = Math.round(amount * playerBuffs.damageTaken(damageType));
     player.takeDamage(amount);
+    if (amount > 0) {
+      const source = opts.source ?? UNKNOWN_DAMAGE_SOURCE;
+      this.lastPlayerDamageSource = source;
+      emit(ContractEventType.DAMAGE_TAKEN, { amount, source, damage_type: damageType });
+    }
     const sound = opts.sound === undefined ? PLAYER_SOUNDS.hurtSound : opts.sound;
     if (sound) this.soundSystem.play(sound);
     if (this.bloodSystem && Math.random() < BLOOD_CHANCE) {
@@ -1681,6 +1701,13 @@ export class EnemySystem {
       // The Monsterdex entry, here for the same reason — bosses included. Idempotent, so only a
       // type's first kill ever writes the store.
       gameStore.getState().recordEnemyKill(enemy.typeName);
+      // The contract's kill event, here for the same reason: every hostile type and every boss
+      // dies through this branch, so a new enemy counts with no further change.
+      emit(ContractEventType.ENEMY_KILLED, {
+        enemy_type: enemy.typeName,
+        is_boss: enemyContractCategoryOf(enemy.typeName) === EntityCategory.BOSS,
+        source: opts.source ?? UNKNOWN_DAMAGE_SOURCE,
+      });
       this.killEnemy(index);
       if (debugRuntime.overlayEnabled) {
         const tileX = Math.floor(enemy.centerX / TILE_SIZE);

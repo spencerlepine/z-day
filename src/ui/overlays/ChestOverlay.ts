@@ -41,6 +41,7 @@
  * chest's contents are never held in memory here: every render re-reads the store, and closing
  * keeps nothing.
  */
+import { MenuCursorRegion } from '../../contract/Categories';
 import { Action, Input } from '../../components/Input';
 import { debugRuntime } from '../../constants';
 import type { InteractableDef } from '../../entities/world/InteractableRegistry';
@@ -256,6 +257,13 @@ export class ChestOverlay implements Screen {
    * frame-time driven, like every other countdown in the game — a wall-clock deadline would keep
    * running while the tab is in the background.
    */
+  /** Where the cursor is, for the AI contract's observation. Read-only. */
+  getObservedCursor(): { region: MenuCursorRegion; row: number; col: number } {
+    if (!this.chest) return { region: MenuCursorRegion.NONE, row: -1, col: -1 };
+    const region = this.grid === ChestGrid.CHEST ? MenuCursorRegion.CHEST_GRID : MenuCursorRegion.CHEST_INVENTORY;
+    return { region, row: this.cursorRow, col: this.cursorCol };
+  }
+
   update(dt: number) {
     if (!this.chest) return;
 

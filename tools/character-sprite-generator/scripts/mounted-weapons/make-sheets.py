@@ -5,8 +5,9 @@
 For each model (default: every models/mounted-*.model except the 50cal, whose sheets came from
 its own one-off) writes output/<name>/game/:
   56x56-idle-sheet.png + idle.json   7 rows in one strip: idle_<row>_0
-  56x56-fire-sheet.png + fire.json   the same 7 frames as fire_<row>_0 - no muzzle flash yet,
-                                     the guns are stationary art only
+  56x56-fire-sheet.png + fire.json   the model's `fire` animation (muzzle flash, smoke puff, ...):
+                                     one row per facing, one column per frame, fire_<row>_<n>.
+                                     A model without `fire` gets the idle frame as fire_<row>_0
   floor.png                          the `floor` group (the deck the gunner stands on), drawn by
                                      the game on the ground layer, under the gunner
 The gun sheets leave the floor group out, so the deck never paints over the gunner's boots.
@@ -39,31 +40,36 @@ _LAYERS = {}
 
 
 def _render(task):
-    which, yaw = task
-    return render(_LAYERS[which], yaw)
+    which, yaw, anim, f = task
+    return render(_LAYERS[which], yaw, anim, f)
 
 
-def render(model, yaw):
+def render(model, yaw, anim="idle", f=0):
     from spritegen.render import fit_camera, render_frame, to_rgba
     scale, anchor = fit_camera(model)
-    posed = model.posed("idle", "down", 0) if "idle" in model.anims else model.part_matrices(model.rest_pose())
+    if anim in model.anims:
+        posed = model.posed(anim, "right", f)
+    else:
+        posed = model.posed("idle", "down", 0) if "idle" in model.anims else model.part_matrices(model.rest_pose())
     ind, over = render_frame(model, posed, yaw, scale, anchor)
     return to_rgba(model, ind), over
 
 
-def sheet_json(anim, size, fw, fh, columns, fps, loop):
+def sheet_json(anim, size, fw, fh, columns, fps, loop, frames=1):
+    """`frames` == 1: the rows laid out `columns` per line. Otherwise one row per facing."""
     lines = ["{", '  "frames": {']
     names = []
+    cells = []
     for i, (row, _) in enumerate(ROWS):
-        n = f"{anim}_{row}_0"
-        names.append((row, n))
-        x, y = (i % columns) * fw, (i // columns) * fh
-        sep = "," if i < len(ROWS) - 1 else ""
-        lines.append(f'    "{n}": {{ "frame": {{ "x": {x}, "y": {y}, "w": {fw}, "h": {fh} }} }}{sep}')
+        names.append((row, [f"{anim}_{row}_{k}" for k in range(frames)]))
+        for k in range(frames):
+            x, y = ((i % columns) * fw, (i // columns) * fh) if frames == 1 else (k * fw, i * fh)
+            cells.append(f'    "{anim}_{row}_{k}": {{ "frame": {{ "x": {x}, "y": {y}, "w": {fw}, "h": {fh} }} }}')
+    lines.append(",\n".join(cells))
     lines += ["  },", '  "animations": {']
-    for i, (row, n) in enumerate(names):
+    for i, (row, ns) in enumerate(names):
         sep = "," if i < len(names) - 1 else ""
-        lines.append(f'    "{anim}_{row}": ["{n}"]{sep}')
+        lines.append(f'    "{anim}_{row}": [{", ".join(json.dumps(n) for n in ns)}]{sep}')
     lines += ["  },", '  "meta": {',
               f'    "image": "56x56-{anim}-sheet.png",',
               f'    "size": {{ "w": {size[0]}, "h": {size[1]} }},',
@@ -74,26 +80,35 @@ def sheet_json(anim, size, fw, fh, columns, fps, loop):
 def make(path):
     floor, top = mp.split(path)
     _LAYERS.update(top=top, floor=floor)
-    tasks = [("top", yaw) for _, yaw in ROWS] + ([("floor", -90)] if floor is not None else [])
-    with get_context("fork").Pool(len(tasks)) as pool:
+    nfire = top.anims["fire"].frames["right"] if "fire" in top.anims else 0
+    tasks = [("top", yaw, "idle", 0) for _, yaw in ROWS] + \
+            [("top", yaw, "fire", k) for _, yaw in ROWS for k in range(nfire)] + \
+            ([("floor", -90, "idle", 0)] if floor is not None else [])
+    with get_context("fork").Pool(os.cpu_count()) as pool:
         res = pool.map(_render, tasks, chunksize=1)
     frames = [im for im, _ in res[:len(ROWS)]]
+    fire_frames = [im for im, _ in res[len(ROWS):len(ROWS) * (1 + nfire)]]
     edge = [row for (row, _), (_, over) in zip(ROWS, res) if over]
+    edge += sorted({f"fire_{ROWS[i // nfire][0]}" for i, (_, over) in enumerate(res[len(ROWS):len(ROWS) * (1 + nfire)]) if over})
     fw, fh = frames[0].size
     out = os.path.join(mp.ROOT, "output", top.name, "game")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     idle = Image.new("RGBA", (fw * len(ROWS), fh), (0, 0, 0, 0))
-    fire = Image.new("RGBA", (fw, fh * len(ROWS)), (0, 0, 0, 0))
+    fire = Image.new("RGBA", (fw * max(nfire, 1), fh * len(ROWS)), (0, 0, 0, 0))
     for i, im in enumerate(frames):
         idle.paste(im, (i * fw, 0))
-        fire.paste(im, (0, i * fh))
+        if not nfire:
+            fire.paste(im, (0, i * fh))
+    for j, im in enumerate(fire_frames):
+        fire.paste(im, ((j % nfire) * fw, (j // nfire) * fh))
     idle.save(os.path.join(out, "56x56-idle-sheet.png"))
     fire.save(os.path.join(out, "56x56-fire-sheet.png"))
     with open(os.path.join(out, "idle.json"), "w") as fh_:
         fh_.write(sheet_json("idle", idle.size, fw, fh, len(ROWS), 1, True))
     with open(os.path.join(out, "fire.json"), "w") as fh_:
-        fh_.write(sheet_json("fire", fire.size, fw, fh, 1, 30, False))
+        fps = top.anims["fire"].fps if nfire else 30
+        fh_.write(sheet_json("fire", fire.size, fw, fh, 1, fps, False, max(nfire, 1)))
     if floor is not None:
         im, over = res[-1]
         im.save(os.path.join(out, "floor.png"))

@@ -64,6 +64,11 @@ export class ConfirmModal {
     return this.modal.style.display !== 'none';
   }
 
+  /** The focused button: 0 Confirm, 1 Cancel. */
+  getCursor(): number {
+    return this.nav.getCursor();
+  }
+
   /** Opens the modal, handing the keyboard to its own cursor with Cancel pre-selected. */
   open(prompt: string, onConfirm: () => void, onClose?: () => void) {
     this.onConfirm = onConfirm;

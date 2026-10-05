@@ -264,6 +264,8 @@ export function debuffRemaining(record: DebuffRecord): number {
 export interface DebuffTick {
   damage: number;
   damageType: DamageType;
+  /** Which affliction is owed — reported as the damage's source. */
+  type: DebuffType;
 }
 
 /** Shared empty result, so the common "nothing is afflicted" frame allocates nothing. */
@@ -367,7 +369,7 @@ export class DebuffSet {
       while (record.tickTimer <= 0) {
         record.tickTimer += def.tickInterval;
         // A status-only affliction (the slow) bills nothing, so no zero-damage hit is reported.
-        if (def.damagePerTick > 0) (ticks ??= []).push({ damage: def.damagePerTick, damageType: def.damageType });
+        if (def.damagePerTick > 0) (ticks ??= []).push({ damage: def.damagePerTick, damageType: def.damageType, type: def.type });
       }
       if (record.elapsed >= record.duration) expired = true;
     }

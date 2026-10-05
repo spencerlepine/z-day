@@ -13,7 +13,8 @@ export const GAME_VERSION = 'v0.3.14';
 export const TILE_SIZE = 16;
 
 /**
- * Longest single frame step the simulation will accept, in seconds (20 fps).
+ * Longest wall-clock gap one animation frame may feed the fixed-step accumulator, in seconds
+ * (20 fps, so at most 3 ticks of `SIM_DT`).
  *
  * `requestAnimationFrame` hands back whatever wall-clock gap actually elapsed, and that gap
  * is unbounded: a 100 ms hitch, a tab left in the background for a minute, a laptop lid
@@ -27,6 +28,12 @@ export const TILE_SIZE = 16;
  * sizes its sub-steps for the worst case this permits — the two have to agree.
  */
 export const MAX_FRAME_DT = 1 / 20;
+/**
+ * The simulation step, in seconds. Game logic only ever advances in whole ticks of this, in
+ * `runTick` (`index.ts`), however fast the display refreshes or a recorder captures — so every
+ * per-second rate is the same in game time everywhere. See `FixedStep.ts`.
+ */
+export const SIM_DT = 1 / 60;
 /**
  * The world zoom is no longer a constant — it's derived from the canvas size so the
  * visible tile count stays playable on both phones and large monitors. Read

@@ -149,7 +149,13 @@ interface RayOptions {
    * its path just stops it, like any collider.
    */
   bullet?: boolean;
+  /** What fired it, for `damageEnemy`'s kill report — the weapon id, or the mounted gun. */
+  source?: string;
 }
+
+/** The kill source of a swing with nothing in hand, and of a mounted gun's round. */
+const UNARMED_SOURCE = 'unarmed';
+const MOUNTED_WEAPON_SOURCE = 'mounted_weapon';
 
 interface BulletTracer {
   x: number;
@@ -550,7 +556,7 @@ export class CombatSystem {
           console.log(`[DEBUG] CRIT! ${damage} damage (base:${baseDamage} x${def!.metadata!._critMultiplier})`);
         }
         // A melee swing lands inside the enemy's own awareness radius, so no `alert`.
-        this.enemySystem.damageEnemy(i, damage, { crit: isCrit });
+        this.enemySystem.damageEnemy(i, damage, { crit: isCrit, source: def?.id ?? UNARMED_SOURCE });
       }
     }
     const deer = this.deerSystem?.getDeer() ?? [];
@@ -600,7 +606,7 @@ export class CombatSystem {
     const piercing = weaponId === ItemId.SHOTGUN;
     const strong = ITEM_REGISTRY[ammoType]?.metadata?._strongBullet === true;
 
-    this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, { piercing, strong });
+    this.castRay(playerCX, playerCY, dir.x, dir.y, maxRangePx, impactRadiusPx, damage, { piercing, strong, source: weaponId });
     return true;
   }
 
@@ -640,7 +646,7 @@ export class CombatSystem {
     const length = this.castRay(
       playerCX, playerCY, Math.cos(angle), Math.sin(angle),
       rangePx, impactRadiusPx, meta.attackStat ?? 0,
-      { piercing: true, bullet: false, debuff: meta._debuff ?? null },
+      { piercing: true, bullet: false, debuff: meta._debuff ?? null, source: def.id },
     );
 
     if (meta._sprayParticle) {
@@ -694,7 +700,7 @@ export class CombatSystem {
     breakCamouflage();
     this.soundSystem.play(sound, GUNSHOT_PITCH_VARIATION);
     const maxRangePx = maxRangeTiles === Infinity ? UNLIMITED_RANGE_PX : maxRangeTiles * TILE_SIZE;
-    this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, { strong, tracerSkip });
+    this.castRay(startX, startY, dirX, dirY, maxRangePx, impactRadiusTiles * TILE_SIZE, damage, { strong, tracerSkip, source: MOUNTED_WEAPON_SOURCE });
   }
 
   /**
@@ -1185,7 +1191,7 @@ export class CombatSystem {
     dirX: number, dirY: number,
     maxRange: number, impactRadius: number,
     damage: number,
-    { piercing = false, strong = false, tracerSkip = 0, bullet = true, debuff = null }: RayOptions = {},
+    { piercing = false, strong = false, tracerSkip = 0, bullet = true, debuff = null, source }: RayOptions = {},
   ): number {
     const state = gameStore.getState();
     const chunk = this.mapSystem.getChunk(state.currentMap);
@@ -1246,7 +1252,7 @@ export class CombatSystem {
       const enemy = enemies[i];
       // Gunfire can land from well beyond the enemy's awareness radius, so it alerts. So does a
       // spray: a sleeping zombie set alight should come for whoever lit it.
-      this.enemySystem.damageEnemy(i, damage, { alert: true });
+      this.enemySystem.damageEnemy(i, damage, { alert: true, source });
       // After the hit, on survivors only — as the blasts do. A held spray re-applies it every
       // tick, which refreshes the affliction rather than stacking it.
       if (debuff && !enemy.isDead) applyDebuff(enemy, debuff);

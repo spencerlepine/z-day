@@ -1,119 +1,190 @@
-# RPG Agent: Headless Training & Replay Design
+# RPG Agent: Headless Training & Video Replays
 
 Oct 4, 2026 · @spencer
 
 ## Summary
 
-Feasible on a laptop, with Python for training. The game keeps running in JavaScript (Node.js, headless); Python drives it through a small step/reset API and evolves a small neural network over generations, about 20 games in parallel.
+Feasible on a laptop, with Python for training. The game keeps running in JavaScript; Python drives it through a small reset/step API (the **agent bridge**, built and frozen as contract v1) and evolves a small neural network over generations, about 20 games in parallel. Today the bridge runs in headless Chromium; a faster headless Node sim can replace it later behind the same API.
 
-The one hard requirement is **determinism**: same seed + same inputs = same game, every time. With that, a replay is just a seed plus a list of controller inputs (kilobytes, not gigabytes), and the browser build can re-run it with graphics on to produce video.
+The one hard requirement is a **fixed timestep**: the game advances in constant 1/60 s ticks, never by wall-clock time. That makes training fast (run ticks as fast as the CPU allows) and makes video recording work at any capture speed.
 
-The hardest part will not be the plumbing. It will be keeping the fitness honest: survival time alone rewards hiding, so unique rooms visited pushes the agent to explore, and food, health and combat matter only because they keep it alive.
+**Replays are videos, not input logs.** Replay files (seed + inputs) break whenever code, maps or tile art change, and they need the old build to play. Instead, each generation records 5 members playing a fresh game in the real browser build, as MP4. Every effect, animation and menu is in the video, and it plays forever no matter how the game changes.
 
-**Goal:** an agent that survives longest while visiting the most rooms, starting every run from a fresh game. Training resumes at the last generation after any stop, and each generation leaves 25 replays for a 5×5 collage video.
+The hardest part will not be the plumbing. It will be keeping the fitness honest: survival time alone rewards hiding, so rooms discovered, enemy kills and items collected push the agent to explore, fight and loot.
+
+The biggest long-term risk is the **contract**. Once the controller input, observation and event formats exist and an agent is trained against them, they cannot break or be reverted. The contract covers only the core mechanics (below), is content-agnostic so new enemies, rooms and loot don't change it, and is locked in by unit tests that must never be edited to pass.
+
+**Goal:** an agent that survives longest while discovering the most rooms, killing enemies and collecting items, starting every run from a fresh game. Training resumes at the last generation after any stop, and each generation leaves 5 gameplay videos (the best member + 4 random). A **play mode** loads the latest committed model and plays the game live in a visible browser at normal speed.
+
+The AI lives in `tools/ai-player/`, a standalone Python project inside the game repo. It never becomes part of the game itself: it plays only through the frozen contract, like an external controller. That keeps it portable, including toward a future where an AI and a human share a multiplayer world.
+
+## Game overview
+
+**Core mechanics (in the contract, never change):**
+
+- One life, no respawn.
+- Hunger bar; food must be eaten regularly.
+- Health bar; damage and bleeding debuffs; recover with medicine/bandages or by sleeping.
+- Day/night cycle; sleeping only at night, in beds or a placed sleeping bag.
+- Spawn in the forest; collect food, bandages, hand-held weapons, then firearms (stronger).
+- Tools (crowbar, hatchet, …) unlock doors/fences; keys from chests unlock doors/areas.
+- Tame dogs to build a small army.
+- Building mode: place barbed wire, sleeping bag, chest to make a base to return to.
+- Rooms have limited resources, so the player must keep moving; idling in one area eventually starves.
+
+**Not targeted by the AI (may exist, not in the contract):** farms, traps, larger bases, repairing machines (generator, motor) to unlock areas, XP and skill tree, secret areas and 1×1 crawl tunnels, boss fights and special items, the lab final-boss progression. Niche mechanics like mounted weapons are also out of scope. The agent may stumble into these through the normal controller, but no observation field or event is designed around them.
+
+**Content changes freely.** Mobs, map layout, loot tables and story will change over time. A trained agent must keep surviving when enemies or rooms are added or removed, which drives the contract rules below.
 
 ## Architecture
 
 &#91;embedded content: system architecture · training loop and replay pipeline\]
 
-The top row trains: Python sends controller inputs, Node returns observations and events, thousands of times per second. The bottom row only ever reads replay files, so recording and video never slow training down.
+The top row trains: Python sends controller inputs, the game (headless Chromium today, headless Node later) returns observations and events, as fast as the backend allows. The bottom row is a separate recorder process: it loads saved member weights, plays them in headless Chromium and writes MP4s. Training never waits for it.
 
-## Game API contract (frozen v1)
+## Game contract v1 (built, frozen)
 
-The game exposes a pure simulation core, separate from rendering and DOM input. Everything the agent and the replayer touch goes through these five calls:
+The game side is done. Everything Python touches goes through the contract in `src/contract/`, pinned by the tests in `src/__tests__/contract/`. **The code is the source of truth**; this section is the overview. When they disagree, the code and its tests win, and this doc gets updated.
 
-| Call | Input | Returns |
+### API: the agent bridge
+
+`window.__zdayAgent`, present in dev builds and in `npm run build:record` builds only (never in the normal release build).
+
+| Call | Returns | Notes |
 | --- | --- | --- |
-| `reset(seed)` | integer seed; always a new game at the map start, empty inventory | first observation |
-| `step(input)` | one controller frame (below) | observation, events this tick, `done` |
-| `getState()` | none | full serializable game state (for checkpoints and desync checks) |
-| `hash()` | none | short checksum of the state |
-| `meta()` | none | game version, tick rate, button list, schema version |
+| `meta()` | `schema_version`, `game_version`, `tick_rate` (60), every enum list, observation sizes | size the network from this, never hardcode |
+| `ready()` | promise | resolves when assets are loaded and the first tick can run |
+| `attach()` / `detach()` | none | while attached, bridge frames **replace** keyboard and gamepad input |
+| `setFrame(frame)` | none | held for every following tick until changed; invalid frames throw |
+| `tick(n, { render? })` | `{ observation, events, done }` | runs exactly `n` ticks of 1/60 s, renders once (or not at all with `render: false`, for training); `events` covers all `n` ticks |
+| `observe()` | observation | no time passes |
+| `drainEvents()` | events since last drain | |
 
-**Controller frame** (the only thing that can change the game):
+**Episode start.** Load the page with `?record=1`: it skips the title screens, starts a fresh new game (the real new-game state, empty inventory), stops the game's own loop, fixes the viewport at 1280×720, mutes audio, and uses an in-memory save, so it never touches the player's IndexedDB save. A new game is a page reload. In record mode, time advances only through `tick(n)`. That serves both training and video recording.
+
+`getState()` / `hash()` (state snapshots and checksums) were dropped: videos replace replay files, so nothing re-simulates a past game.
+
+### Controller frame (the only input)
 
 ```json
 { "dpad": "none|up|down|left|right|up_left|up_right|down_left|down_right",
   "pressed": ["A", "B", "X", "Y", "L", "R", "ZL", "ZR", "PLUS", "MINUS"] }
 ```
 
-**Observation** is structured data, not pixels: player position/HP/facing, a local tile grid around the player (e.g. 15×15 tile IDs), nearby entities, open menu and cursor position, inventory slots, equipped items. No rendering needed, so it runs fast.
+`pressed` is the **held** set; "just pressed" is derived by the game from the previous tick. To tap a button, hold it for one decision and release it the next. Diagonals set both axes. Unknown buttons, duplicates, extra keys or bad types throw.
 
-**Events** are things the game already knows happened this tick (`item_picked_up`, `chest_opened`, `damage_taken`, `enemy_killed`, `area_entered`). The reward function in Python is built from these, so tuning rewards never requires changing the game.
+| Button | Gameplay | Menus |
+| --- | --- | --- |
+| A | attack | confirm |
+| B | roll (equip when standing still) | back / close |
+| X | use, interact, pick up, tame, consume | item action |
+| Y | open inventory | |
+| L / ZL, R / ZR | cycle weapon slot left / right | tab / cursor step |
+| MINUS | open map | zoom out (map) |
+| PLUS | pause | zoom in (map) |
+| d-pad | move (aim while mounted) | cursor |
 
-Because the contract is frozen, add a `schema_version` and design the observation and event lists generously now; extra fields cost nothing, missing ones cost a contract change.
+The same mapping drives keyboard and gamepad for humans (`src/components/Input.ts` is the only place raw key codes live). Input is modal (`input_mode` in the observation): the same button means different things in gameplay, inventory, map, dialog, pause and mounted modes.
 
-## Fitting it into the PixiJS game
+### Observation (fixed shape, categories only)
 
-The rule: game state lives in plain JavaScript objects, and PixiJS only draws them. Then the same simulation runs in Node with no canvas, and in the browser with Pixi drawing each tick.
+| Group | Fields |
+| --- | --- |
+| `player` | `x, y` (tiles), `facing`, `hp`, `hp_max`, `hp_frac`, `hunger`, `hunger_max`, `hunger_frac`, `stamina_frac`, `debuffs` (16 flags by `DebuffCategory`), `is_rolling`, `is_mounted`, `is_sleeping` |
+| `world` | `time_of_day` (0..1), `is_night`, `can_sleep_here`, `room_id`, `rooms_discovered`, `world_tick`, `frame_index` |
+| `tiles` | 15×15 `TileCategory` grid centred on the player |
+| `entities` | 16 nearest slots: `category`, `dx`, `dy`, `dist`, `vx`, `vy`, `hp_frac`, `hostile`, `alerted`, `threat`, `toughness`, `reach`, `speed_ratio`, `type_id`; sorted by distance with a stable tiebreak, padded with `none` |
+| `inventory` | 128 slots in grid order: `category`, `count`, `item_id`; plus `inventory_capacity` (the current backpack's size) |
+| `equipped` | `active_slot`, 5 `weapons`, `headgear`, `armor`, `shoes`, `backpack` (each `category`, `item_id`) |
+| `menu` | `surface`, `input_mode`, `cursor {row, col}` (-1 when none), `sub_mode`, `tab`, `building`, `build_cursor {dx, dy}`, `build_valid` |
+| `dogs` | `tamed`, `cap` |
+| `done` | true once dead |
 
-**Three seams to cut in the current code:**
+**Categories (v1, append-only):**
 
-1. **Loop.** Game logic advances only through `sim.step(input)` at a fixed 1/60 s. In the browser, `app.ticker` accumulates real time, calls `step()` the right number of times, then renders. Ticker `deltaTime` never reaches game logic.
-2. **State vs sprites.** Positions, HP, hitboxes and inventory live on plain objects (`state.player.x`), not on `sprite.x` or `getBounds()`. A render function copies state to sprites each frame. Collisions use plain rectangles or the tile grid.
-3. **Input.** Keyboard and gamepad handlers stop acting on the game directly. They fill one controller frame per tick (the `{ dpad, pressed }` object above), and game logic reads only that. Headless runs and replays set the frame directly; one key map turns key presses and arrows into buttons.
+- Tile: `floor, wall, water, door_open, door_locked, fence_locked, bed, chest, hazard, placed_object, unknown`
+- Entity: `none, enemy, boss, animal, dog_wild, dog_tamed, ground_item, interactable, placed_object`
+- Item: `none, food, medicine, bandage, melee, firearm, ammo, throwable, tool, key, buildable, armor, other`
+- Debuff: `bleeding, starving, burning, poisoned, shocked, other`
+- Menu surface: `none, inventory, chest, map, pause, dialog, build, mounted, dead`
+- Input mode: `gameplay, inventory, pause, dialog, map, mounted`
+- Inventory sub-mode: `none, default, item_action, slot_select`
 
-```js
-// browser: real keys/gamepad -> frame -> sim -> draw
-const frame = readInput(keyboard, gamepad, KEYMAP); // { dpad, pressed }
-const events = sim.step(frame);
-renderer.sync(sim.state);
+**Strength signals (fight or flee).** Each entity carries generic, relative numbers computed from its stats, so the agent can judge any opponent it has never seen:
 
-// headless (Node): Python -> frame -> sim, no renderer
-const events = sim.step(JSON.parse(line));
-```
+- `threat`: its damage per hit ÷ player `hp_max`, clamped 0..1. How much one hit hurts.
+- `toughness`: hits needed to kill it with the player's current weapon, scaled 0..1 (e.g. `hits / 20`, clamped). How long the fight lasts.
+- `reach`: its attack range in tiles, scaled 0..1 (`tiles / TILE_GRID`). Melee is near 0, grenades and guns are high.
+- `speed_ratio`: its speed ÷ player speed, scaled 0..1 (`ratio / 2`). Above 0.5 means it outruns the player.
+- `vx`, `vy`: its velocity in tiles per second, which shows whether it's approaching.
 
-**DOM menus** are fine if their state (which menu is open, cursor, slots) lives in the sim and the DOM only displays it. Menu navigation happens through the controller frame, never click handlers.
+Without these, a weak zombie and a boss at full health look alike (`hp_frac = 1`).
 
-**Feedback loop (event bus).** The sim gets one function, `emit(type, data)`, called wherever something happens. Events collect in a per-tick queue that `step()` returns and then clears.
+**The policy reads categories, never ids.** `type_id`, `item_id` and `room_id` exist for stats, video labels and room counting only. A new zombie is just another `enemy` and a new food is just `food`, so content changes don't change what the network sees.
+
+### Events (what happened)
+
+Each event is `{ type, tick, data }`. `tick` is the world tick, which doesn't advance while a menu, pause or dialog freezes the world.
 
 | Event | Data | Used for |
 | --- | --- | --- |
-| `room_entered` | room id | fitness (unique rooms) |
-| `player_died` | cause | ends the episode |
-| `damage_taken` | amount, source | stats, video overlay |
-| `enemy_killed` | enemy type | stats, video overlay |
-| `item_picked_up`, `chest_opened` | item id | stats |
-| `item_used`, `item_equipped` | item id | stats |
+| `room_entered` | `room_id`, `first_visit` | fitness: rooms discovered |
+| `enemy_killed` | `enemy_type`, `is_boss`, `source` | fitness: every hostile counts 1, bosses included |
+| `item_picked_up` | `item_id`, `count`, `item_category`, `source` (`ground`/`chest`/`placed`), `first_collection` | fitness: sum `count` where `first_collection` |
+| `player_died` | `cause` | ends the episode (fires once) |
+| `animal_killed` | `animal_type` | stats; deer, rodents, crows, wild dogs, kept apart from enemies |
+| `damage_taken` | `amount`, `source`, `damage_type` | stats, video overlay |
+| `healed` | `amount`, `source` | stats |
+| `debuff_added`, `debuff_removed` | `debuff` (category), `debuff_type` | stats (bleeding) |
+| `item_used` | `item_id`, `item_category` | stats (food eaten, bandages used) |
+| `item_equipped` | `item_id`, `slot`, `slot_index`, `equipped` | stats |
+| `item_dropped` | `item_id`, `count` | stats |
+| `chest_opened` | `chest_id` | stats |
+| `door_unlocked` | `door_id`, `item_id` | stats |
+| `sleep_started`, `sleep_ended` | `bed_id` / `hp_restored` | stats |
+| `sleep_refused` | `reason` (`daytime`/`combat`) | stats |
+| `dog_tamed`, `dog_died` | `dog_id` | stats |
+| `object_placed` | `item_id`, `x`, `y` | stats |
+| `menu_opened`, `menu_closed` | `surface` | stats, debugging |
 
-Fitness needs only `room_entered` and `player_died`. The rest is free per-generation stats (kills per run, food eaten) and on-screen labels in replay videos. Because the map layout is fixed, room ids are stable across every game.
+`first_collection` is false for anything the player dropped and picked back up (and for picking a placed object back up), so items collected can't be farmed. Events are emitted at the game's existing choke points (one damage path, one consume path), so new content emits them automatically.
 
-**If the refactor is too big:** run the unchanged game in headless Chromium (Playwright), drive input and read events through a `window.__sim` hook. It needs almost no game changes, but each game is a full browser (hundreds of MB of RAM), so 20 in parallel is heavy and slow. Good for a proof of concept, not weeks of training.
+### Timing
 
-## Determinism and replay format
+Game logic advances only in fixed 1/60 s ticks (`runTick()` in `src/index.ts`, `TICK_RATE` in `src/contract/meta.ts`). For humans, the browser loop accumulates real time and runs whole ticks, so the game feels the same at any refresh rate. Door transitions, ground-item lifetimes and in-game pop-ups count world time, not wall time. `src/__tests__/timing.test.ts` fails the build on any new `Date.now`, `performance.now`, `setTimeout`, `setInterval` or `requestAnimationFrame` outside its allowlist.
 
-Record inputs, not frames. If the simulation is deterministic, replaying the input log reproduces the run exactly, at about 50–300 KB per 1-hour run instead of hundreds of MB of state.
+**Randomness is not seeded** (`Math.random`). Every game differs, and the same inputs don't replay the same game. That's fine because replays are videos. Seed it later only if re-scoring on a fixed seed is needed.
 
-What the game code must guarantee:
+### Stability rules
 
-- **Fixed timestep.** The loop advances by a constant tick (e.g. 1/60 s), never by `requestAnimationFrame` delta or `Date.now()`. The browser just calls `step()` on a timer; headless calls it as fast as possible.
-- **Seeded RNG.** Replace every `Math.random()` with one seeded generator (e.g. mulberry32) owned by the game state. Zombie spawns and loot stay random across games (a new seed per run), but replaying a seed reproduces them exactly.
-- **No hidden inputs.** No wall-clock time, no DOM state, no unordered iteration that can differ between runs.
-- **Same code path.** Headless and browser builds share the exact same simulation modules; only rendering and input differ.
+- **Additive only.** New fields, events and category values may be appended. Nothing is renamed, reordered, removed, retyped or given a new meaning. A breaking change is a new `schema_version` and a new training run.
+- **Fixed sizes.** Grid, slot counts and flag lengths never change; unused slots are padded.
+- **Controller is closed.** Buttons and d-pad values never change; new mechanics map onto existing buttons.
+- **Core mechanics only.** Nothing outside the core mechanics list gets an observation field the policy depends on.
+- **New content must map to a category.** `categories.test.ts` fails if a new item, enemy or interactable has no contract category.
 
-Replay file (one per recorded run):
+### Contract tests
 
-```json
-{
-  "schema_version": 1,
-  "game_version": "git:3f2a9c1",
-  "run_id": "gen_0040_m07",
-  "generation": 40,
-  "member": 7,
-  "seed": 918273,
-  "tick_rate": 60,
-  "action_repeat": 4,
-  "inputs": "<run-length encoded controller frames>",
-  "checksums": { "0": "a91f", "600": "3c07", "1200": "e4b2" },
-  "trace": [[0, 12, 40], [4, 12, 41]],
-  "summary": { "ticks_survived": 5400, "rooms_visited": 9, "fitness": 12.6, "done_reason": "death" }
-}
-```
+`src/__tests__/contract/`. If one fails after a game change, the game change is wrong. They cover:
 
-- **inputs** is run-length encoded (`[[frame, count], …]`), since agents repeat the same input for many ticks.
-- **checksums** are `hash()` every N ticks. The replayer compares them and stops with a clear error on desync, instead of silently showing the wrong game.
-- **trace** is an optional cheap position log `[tick, x, y]`; it lets you draw all 25 runs as ghosts on one map without re-simulating.
-- **game\_version** pins the replay to the build that made it. Keep that build (git tag) so old replays stay playable.
+- the frozen `meta()` lists, written out literally, with appends allowed;
+- controller frame validation;
+- the input mapping in every mode, just-pressed edges and bridge override;
+- each fitness event firing exactly once, including the drop and re-pick case and `player_died` once;
+- observation shape, ranges and stable ordering;
+- every content item mapping to a category, plus a brand-new dummy enemy/item mapping with no code change;
+- the core mechanics (hunger, bleeding/bandage, medicine, sleep day/night, locked doors, taming);
+- the fixed step under 30/60/144 Hz and uneven frame timings.
+
+They use small synthetic fixtures, never the real maps or loot tables, so content changes never touch them.
+
+### Video recording support
+
+`tools/record-demo/record.mjs` (Node + Playwright + ffmpeg, own `package.json`) is the reference recorder: `npm run build:record && npx vite preview`, then `node tools/record-demo/record.mjs --seconds 60 --policy walk`. It is the template for the Python recorder in `tools/ai-player/` (see Video replays), which supersedes it once built.
+
+### Future backend: headless Node sim
+
+Not built. For speed, the simulation would be split from Pixi rendering so `node headless/server.js` runs ticks with no browser (newline-delimited JSON over stdin/stdout), exposing the same `meta / reset / step` shape. Python's env class hides which backend it uses, so switching changes nothing else. Build it only if measured Chromium games/hour is too slow.
 
 ## Training approach
 
@@ -125,27 +196,37 @@ Use neuroevolution: a population of small neural networks, where each generation
 2. Make 25 members: the parent unchanged, plus 24 mutated copies (small random noise added to every weight).
 3. Play all 25 in fresh games (map start, empty inventory), about 20 at a time in parallel.
 4. Score each with the fitness below.
-5. The best member (or the average of the top 5) becomes the new parent. Save it, save all 25 replays, start the next generation.
+5. The best member (or the average of the top 5) becomes the new parent. Save it, save all 25 members' weights for this generation (tens of KB each) for the recorder, start the next generation.
 
 **Fitness** (the only reward):
 
 ```latex
-\text{fitness} = \text{minutes survived (world time)} + w \cdot \text{unique rooms visited}
+\text{fitness} = \text{minutes alive (world time)} + w_r \cdot \text{rooms discovered} + w_k \cdot \text{enemy kills} + w_i \cdot \text{items collected}
 ```
+
+| Term | Counted from | Rule |
+| --- | --- | --- |
+| Time alive | world ticks until `player_died` or cap | absolute minutes, paused ticks excluded |
+| Rooms discovered | `room_entered` | unique room ids per game |
+| Enemy kills | `enemy_killed` | every enemy counts 1, bosses included, no per-type weighting |
+| Items collected | `item_picked_up` | cumulative over the whole game, not the final inventory; each world item instance counts once, so drop and re-pick earns nothing |
+
+Start with weights where survival dominates: 1 room ≈ 1 minute, 1 kill ≈ 0.25 min, 1 item ≈ 0.1 min. All weights live in `config.yaml` and change without touching the game.
 
 **World ticks only.** The world pauses while the inventory is open, so paused ticks earn no survival. They still count toward the episode cap, so an agent that sits in the menu just runs out of time. Equipping and eating stay free in world time, which is how the game already works for humans.
 
 - **Episode cap.** Every game ends at death or `max_ticks` (1 hour of game time: \`max\_ticks\` = 216,000 at 60 ticks/s), or a strong agent never finishes and a generation never ends.
 - **Rooms stop hiding.** Survival alone teaches "stand still somewhere safe". The weight `w` sets the trade-off; start where 1 new room is worth about 1 minute survived.
 - **Unique rooms only.** Count each room once per game, so walking back and forth through a door earns nothing.
-- **Lucky winners.** One member can win by chance (a kind enemy spawn). Using a new seed each generation and re-scoring the carried-over parent keeps luck from sticking.
+- **No farming.** Kills and items reward progress only because rooms have limited resources. If enemies respawn endlessly somewhere, the kill weight must stay small enough that farming loses to starving; watch kills per minute in the stats.
+- **Lucky winners.** One member can win by chance (a kind enemy spawn). Every game is already different (unseeded randomness), and re-scoring the carried-over parent in a fresh game keeps luck from sticking.
 - **Copy-the-best vs top-k.** Copying only the single best works but is greedy and noisy. Averaging the top 5 (or OpenAI-ES / CMA-ES) usually climbs steadier. Make it a config switch and start with copy-the-best.
 
 **Raising the cap later (1 h → 3 h).** It is one number in `config.yaml`, safe to change between generations, if three things hold:
 
 - **Score in absolute minutes, not a fraction of the cap.** Then a 50-minute run scores the same under a 1 h or 3 h cap, and fitness history stays comparable across the change.
 - **The network never sees the cap.** Don't feed it "time remaining" or time scaled by the cap; give it in-game signals (hunger, HP) instead. Then raising the cap changes nothing it was trained on.
-- **Log the cap per generation** in `state.json` and each replay, so charts and videos show where it changed.
+- **Log the cap per generation** in `state.json` and each video's sidecar JSON, so charts and videos show where it changed.
 
 It can also raise itself: when, say, 80% of a generation hits the cap, multiply it by 1.5. With 100+ rooms, the room term keeps separating strong agents long before the cap does, so expect to need this late, not early.
 
@@ -153,14 +234,14 @@ It can also raise itself: when, say, 80% of a generation hits the cap, multiply 
 
 | Piece | Choice | Why |
 | --- | --- | --- |
-| Bridge | one Node process per game, newline-delimited JSON over stdin/stdout | simplest; each process is one fresh game |
+| Backend | one headless Chromium page per game via the agent bridge (Playwright); headless Node sim later | built today; same API either way |
 | Parallelism | worker pool, `workers` = CPU cores (20 configurable) | more workers than cores just queues; same total time |
 | Policy | small network: tile grid + player stats in, d-pad × button out; \~10–50k weights | evolution works best with small networks |
 | Actions | d-pad (9) × one button or none (11) | finite controller, as designed |
 | Action repeat | hold each choice for 4 ticks | 4× fewer network calls |
-| Episode | `reset(seed)`: new game, map start, empty inventory; ends at death or cap | nothing carries between runs |
+| Episode | reset = reload `?record=1`: new game, map start, empty inventory; ends at death or cap | nothing carries between runs |
 
-**Compute.** A generation takes as long as its longest-surviving game, so game speed (ticks/second headless) sets everything. Measure it first: a 1-hour game is 216,000 ticks, about 22 s at 10,000 ticks/s headless or 3.6 min at 1,000 ticks/s. No GPU needed; a CPU-heavy EC2 instance with more cores is the upgrade path.
+**Compute.** A generation takes as long as its longest-surviving game, so game speed (ticks/second per backend) sets everything. Measure it first: a 1-hour game is 216,000 ticks, about 22 s at 10,000 ticks/s or 3.6 min at 1,000 ticks/s. Batch decisions with `tick(4)` to cut Python↔browser round trips; pass `render: false` during training. No GPU needed; a CPU-heavy EC2 instance with more cores is the upgrade path.
 
 ## Stop and resume
 
@@ -169,68 +250,151 @@ Training saves at the end of every generation, so you can close the laptop at an
 - **Saved each generation:** `state/latest.npz` (parent weights) and `state/state.json` (generation number, random-generator state, fitness history). Written to a temp file, then renamed, so a crash never leaves a half-written save.
 - **On start:** `python evolve.py` reads `state.json` and continues at the next generation. A generation interrupted mid-way is discarded and replayed from the start.
 - **Stopping:** Ctrl+C finishes nothing and loses nothing beyond the current generation. Laptop sleep just pauses the processes.
-- **Kept forever:** the replays. Weights are overwritten each generation; keeping a copy of the best-ever parent (tens of KB) is cheap insurance.
+- **Kept forever:** the videos and the weights of every recorded generation (so any video can be re-recorded later, as a new game on the current build). These stay local (git-ignored).
+- **Committed to git:** only promoted models in `tools/ai-player/models/` (see Model files).
 
-## Replay rendering and collage video
+## Video replays
 
-The browser build gets a replay mode: load a replay JSON, call `reset(seed)`, then feed the recorded inputs into `step()` instead of the real controller, with rendering on. Checksums are verified as it plays.
+**What gets recorded.** Each generation picks 5 members: the best (new parent) plus 4 random others, so videos show both the winner and the typical agent. The recorder plays each one's weights in a **fresh game** in the real browser build. It is the same brain, not the exact scored episode, so the video's result can differ from the training score. Each MP4 gets a sidecar JSON with generation, member, training fitness, the video run's own stats (time alive, rooms, kills, items), the episode cap and the game's git commit.
 
-1. **Watch one run:** open `index.html?replay=ckpt0040_run07.json` with play/pause/speed controls.
-2. **Export video:** a Playwright script (Python) opens replay mode in headless Chromium and captures the canvas, stepping the game one tick per captured frame so output is smooth regardless of machine speed. Frames go to ffmpeg → MP4.
-3. **Collage (two styles):**
-   - *Grid:* render the 25 runs to separate clips, then `ffmpeg -filter_complex xstack` into a 5×5 grid. Each cell shows that agent's own camera.
-   - *Ghosts:* one shared map with 25 coloured player sprites, drawn from the `trace` positions. Best for seeing how paths diverge. It needs only the map renderer, not 25 simulations.
-4. **Progress video:** concatenate collages from generation 1, 10, 40, … to show learning over time.
+**Real-time speed is not needed.** The recorder owns the clock. Per video frame it advances the game exactly 2 ticks (1/30 s of game time), takes a screenshot and pipes it to ffmpeg at a fixed 30 fps. Capturing can run slower or faster than real time; the MP4 always plays at normal speed, with no dropped frames or stutter. Same idea as stepping one tick per captured frame, just at 30 fps.
+
+**How (record mode):**
+
+1. Playwright opens the game in headless Chromium with `?record=1`. The game skips the title screens, starts a fresh game, and stops its own `requestAnimationFrame` loop.
+2. The page exposes the dev bridge (`window.__zdayAgent`: `observe()`, `setFrame()`, `drainEvents()`) plus `tick(n)`, which runs the game loop `n` times at the fixed 1/60 s and renders once.
+3. Python loop per decision (action repeat 4): `observe()` → policy → `setFrame(frame)` → `tick(2)`, screenshot → `tick(2)`, screenshot.
+4. Screenshot the **whole page**, not just the canvas: the HUD, inventory and menus are DOM. Start with Playwright `page.screenshot`; switch to CDP `HeadlessExperimental.beginFrame` if capture is too slow.
+5. Frames stream to `ffmpeg -f image2pipe -framerate 30 … -c:v libx264 -crf 23` → `gen_0040_m07.mp4`. Pixel art compresses well.
+6. On `player_died` or the cap, the recorder stops, writes the sidecar JSON and moves to the next video.
+
+**Never blocks training.** The recorder is its own process (1–2 browsers, 1–2 cores) reading `runs/<run>/members/gen_XXXX/`. If it falls behind, it skips to the newest generation. `config.yaml` knobs:
+
+| Knob | Default | Why |
+| --- | --- | --- |
+| `record_every` | 1 | record every Nth generation; raise it if the recorder can't keep up |
+| `videos_per_generation` | 5 | best + 4 random |
+| `video_max_minutes` | 10 | strong agents live an hour; long videos are slow to record and to watch |
+| `ticks_per_frame` | 2 | 2 = normal speed at 30 fps; 4 = 2× timelapse at the same cost |
+| `video_resolution` | 1280×720 | fixed viewport so every video matches |
+
+**No audio.** Headless capture has no usable sound output, so videos are silent. Adding audio would mean real-time screen recording; defer.
+
+**Watching.** Open the MP4s directly. Optional ffmpeg extras: `xstack` the 5 videos into one collage (best large, 4 small), and concatenate the best member's clip from generation 1, 10, 40, … into a progress video.
+
+**Same runner as training.** Training also drives headless Chromium through the bridge, so the recorder is the training runner with screenshots switched on.
+
+## Play mode
+
+Load a committed model and let it play, for fun and for judging it by eye. No reward, no training.
+
+- **Command:** `python -m ai_player play [--model models/latest] [--record out.mp4] [--restart]`.
+- **Visible browser.** Playwright launches **headed** Chromium (`headless=False`) on `?record=1&live=1`. That is the real game window with the full UI, and sound is on (`live=1` keeps audio and lets the viewport follow the window).
+- **Normal speed, same timing as training.** Python stays in lockstep: every 1/60 s of wall time it calls `tick(1)`, and every 4 ticks it observes and picks a new frame. Behavior matches training exactly (each action held 4 ticks), and rendering is smooth because the game draws every tick. A tick that takes longer than 1/60 s just slows the game slightly; it never skips.
+- **On death, pause.** At `done`, Python stops ticking. The page stays on the death screen, the terminal prints the run's stats (time alive, rooms, kills, items), and the window stays open until Ctrl+C. `--restart` starts a fresh game instead.
+- **Human takeover (optional, later).** `detach()` hands control back to the keyboard mid-run.
+- **Fallback: record it.** `--record` captures the same session to MP4 with the video pipeline (whole-page screenshots each frame). If the headed window doesn't work on a machine, it runs headless and only records.
+- **Strict model check.** Play refuses a model whose `schema_version` or `meta()` lists don't match the running game, with a clear message, instead of playing badly.
+
+## Model files
+
+Each promoted model is two small files in `tools/ai-player/models/`, committed to git:
+
+- `<name>.npz`: weights. About 10–50k float32 values is 40–200 KB; even 1M would be 4 MB.
+- `<name>.json`: `schema_version`, the `meta()` lists it was trained on, network shape, observation encoder version, generation, fitness, episode cap, training date, game commit.
+
+`latest` is the newest promotion and `best` is the best-ever fitness. Promote by hand (`python -m ai_player promote`) or every N generations, **not every generation**: every committed version of a binary stays in git history forever. Small files committed now and then stay cheap (200 KB × 100 promotions ≈ 20 MB). Switch to Git LFS only if models pass a few MB. Training runs (`runs/`), videos and per-member weights are git-ignored.
+
+**One encoder, shared.** The code that turns an observation into network inputs (one-hot categories, fractions) lives in one module used by both training and play, and its version is stored in the model JSON. If the encoder changes, old models are refused rather than misread.
+
+**Short memory, in the encoder.** The network only sees the current frame, so with nothing else it would walk back through the door it came from and loop between two rooms. The encoder keeps a little state for each episode, resets it at episode start, and adds a few inputs:
+
+| Input | Computed from | Why |
+| --- | --- | --- |
+| `entry_dx, entry_dy` | player position when the current room was entered, minus the position now (scaled, clamped) | knows which way it came in, so it can pick a different door |
+| `room_seen_before` | `first_visit` of the latest `room_entered` | "been here, keep moving" |
+| `ticks_since_new_room` | ticks since `rooms_discovered` last rose, `min(t / 3600, 1)` | pressure to leave builds the longer it goes without finding a new room |
+| `prev_action` | last controller frame (a few one-hot bits) | steadier movement, less jitter |
+
+All four come from fields that already exist, so there's no contract change. Nothing about rooms is saved with the model or across episodes: `room_id` is compared only within the current game, never fed to the network, so renaming rooms or changing the map doesn't matter. Rooms with limited resources already force the agent to keep moving, so it doesn't need a map of visited rooms or route planning.
+
+## Future: multiplayer
+
+Long-term idea: an AI player and humans in the same world, permadeath, players free to fight each other for loot. Nothing is built for it, and the AI is **not** trained against other players. Instead:
+
+- **Other players look like enemies.** A hostile player is observed as `enemy`, with the same strength signals (`threat` from their weapon, `toughness` from their HP and armor, `reach` from their weapon range, `speed_ratio`, velocity). A friendly one is `hostile: false`. PvP reuses the combat system, so to the AI it's just another mob, and fight-or-flee learned against zombies carries over.
+- **The fitness already fits.** Killing a player is a kill, their dropped loot is items collected, and dying ends the run.
+- **The AI stays an external client.** It only sends controller frames and reads observations, so in multiplayer it becomes a bot client controlling its own player. Later and additive: an optional `player_id` on `setFrame` / `observe` / events, defaulting to the local player.
+
+**Gaps to cover through content, not contract:**
+
+- **Gun-wielding opponents.** Today's enemies are melee plus two thrown abilities (`throwGrenade`, `fireball`); none shoots like a player with a firearm. Before multiplayer, add a ranged "armed survivor" style enemy so training includes fast, long-reach attackers.
+- **Fleeing opponents and opponents that loot.** Players run and heal; zombies don't. Expect some fine-tuning once real players exist.
 
 ## Repo layout and storage
 
-Two repos, as planned. The game repo gains a headless entry point and a replay mode; everything else lives in the AI repo.
+One repo. The game holds the contract and bridge (built); the AI is a standalone Python project under `tools/`, like the other generators.
 
 ```
-my-project/
-  src/*.js              # existing game
-  src/sim/              # pure simulation core (no DOM, no canvas)
-  headless/server.js    # reads JSON lines on stdin, calls reset/step, writes results
-  replay/               # browser replay mode + controls
+z-day/
+  src/contract/                 # contract v1: frame, events, observation, categories, meta
+  src/__tests__/contract/       # contract tests, never edited to pass
+  tools/record-demo/            # reference recorder (Node + Playwright + ffmpeg)
+  npm run build:record          # build with the agent bridge; serve with `npx vite preview`
+  headless/server.js            # future: headless Node sim, same API
 
-ai-training-repo/
-  env/game_process.py   # spawns headless/server.js, one fresh game per run
-  env/fitness.py        # survival time + unique rooms
-  evolve.py             # generation loop: mutate, evaluate, select, save, resume
-  workers.py            # pool of N Node processes running games in parallel
-  render/video.py       # Playwright + ffmpeg export, grid and ghost collages
-  config.yaml           # population, workers, mutation size, room weight, max ticks
-  runs/<run_name>/
-    state/latest.npz    # parent weights, overwritten each generation
-    state/state.json    # generation number, RNG state, fitness history
-    replays/gen_0040/m00.json … m24.json   # kept forever
-    logs/fitness.csv    # best / mean fitness per generation
+  tools/ai-player/              # standalone Python project (own pyproject.toml, README)
+    ai_player/env/game_env.py   # reset/step/meta over one backend (Chromium bridge now, Node later)
+    ai_player/env/encoder.py    # observation -> network inputs; shared by train and play
+    ai_player/env/fitness.py    # time alive + rooms + kills + items
+    ai_player/train/evolve.py   # generation loop: mutate, evaluate, select, save, resume
+    ai_player/train/workers.py  # pool of N game backends running in parallel
+    ai_player/record/recorder.py  # background: Playwright + ffmpeg, 5 videos per generation
+    ai_player/play/play.py      # play mode: headed browser, lockstep at normal speed
+    config.yaml                 # population, workers, mutation, reward weights, max ticks, video knobs
+    models/latest.npz + .json   # committed: promoted models only
+    models/best.npz + .json
+    runs/<run_name>/            # git-ignored
+      state/latest.npz          # parent weights, overwritten each generation
+      state/state.json          # generation number, RNG state, fitness history
+      members/gen_0040/m00.npz … m24.npz   # weights for the recorder; pruned to recorded gens
+      videos/gen_0040/m03.mp4 + m03.json   # 5 per recorded generation
+      logs/fitness.csv          # best / mean fitness per generation
 ```
 
-**Size estimate:** a 1-hour run is about 54,000 decisions (action repeat 4), roughly 50–300 KB run-length encoded. 25 replays ≈ 2–8 MB per generation, so 1,000 generations ≈ 2–8 GB; gzipping the JSON cuts that 5–10×. Weights are tens of KB and overwritten. Record the game repo's commit in each run so old replays can be played on the build that made them.
+**Size estimate:** 720p pixel-art H.264 is roughly 1–3 MB per minute. Early generations die in seconds, so their videos are tiny. At the 10-minute cap, 5 videos ≈ 50–150 MB per generation; recording every 10th of 1,000 generations ≈ 5–15 GB. Measure the real rate on the first runs and tune `record_every` and `video_max_minutes`. Weights are tens of KB each.
 
 ## Milestones
 
-1. **Headless core.** Split simulation from rendering; `node headless/server.js` runs random inputs. Measure ticks/second.
-2. **Determinism test.** Run the same seed + random inputs twice; every checksum must match. Then replay it in the browser and confirm it looks right. Do this before any ML.
-3. **Worker pool.** Python runs 20 random-input games in parallel, each a fresh game; measure games per hour.
+1. ~~**Contract + tests.**~~ Done: controller frame, events, observation, categories, `meta()`, contract tests.
+2. ~~**Fixed timestep + record mode.**~~ Done: 1/60 s ticks, `?record=1`, `tick(n)`, reference recorder.
+3. **Python env + worker pool.** `game_env.py` over the Chromium bridge; run 20 random-input games in parallel; measure ticks/s and games per hour. If too slow, build the headless Node sim.
 4. **Evolution loop.** One generation end to end: mutate, score, select, save. Kill it mid-generation and confirm it resumes at the right generation.
-5. **Recording + video.** 25 replays per generation, grid and ghost collages.
-6. **Long runs.** Tune room weight, mutation size and episode cap over many laptop sessions.
+5. **Recording.** `recorder.py` (port of `tools/record-demo/record.mjs`): 5 MP4s per generation in the background. Measure capture speed and MB per minute.
+6. **Play mode.** `python -m ai_player play` on the latest committed model: headed browser, normal speed, pause on death, optional `--record`.
+7. **Long runs.** Tune room/kill/item weights, mutation size and episode cap over many laptop sessions; promote models into `models/` along the way.
 
 ## Risks
 
-- **Hidden nondeterminism** (a stray `Math.random`, timing-based physics) breaks replays. Mitigated by checksums and milestone 2.
-- **Slow generations.** A generation lasts as long as its longest survivor. Cap the episode and keep the headless game fast.
+- **Timing leaks.** A system reading wall-clock time or frame delta makes the browser/recorder behave differently from training. Mitigated by the fixed-step contract test and `timing.test.ts`.
+- **Chromium is slow and heavy.** Each game is a full browser (hundreds of MB, software WebGL). Measure first; the headless Node sim is the fix.
+- **Recorder falls behind.** Long-lived agents make long videos. Mitigated by `video_max_minutes`, `record_every` and skip-to-newest.
+- **Slow generations.** A generation lasts as long as its longest survivor. Cap the episode and keep the game backend fast.
 - **Pause exploit.** Opening the inventory pauses the world, so an agent could "survive" forever inside a menu. Handled: fitness counts world ticks only, while the episode cap counts every tick.
 - **Fitness exploits.** Hiding in a safe spot, or flipping through one door. Unique rooms per game and the episode cap cover both.
-- **Lucky winners.** A weak member can win once by chance. New seed each generation, re-score the parent, consider top-k parents.
-- **Frozen contract.** Changing the game later invalidates old replays unless their build is kept. Tag every build used for training.
+- **No memory.** The network sees one frame at a time and would backtrack between rooms. Handled by the short-memory inputs in the encoder (entry direction, room seen before, ticks since new room, previous action).
+- **Lucky winners.** A weak member can win once by chance. Fresh games every generation, re-score the parent, consider top-k parents, or average 2–3 games per member.
+- **Video ≠ scored run.** The recorded game is a new episode, so a member that scored well may die early on video. Expected; the sidecar shows both numbers.
+- **Contract drift.** A refactor quietly changes an observation field or event, and trained agents degrade with no error. Mitigated by the contract tests, category-only policy inputs, and additive-only schema changes.
 
 ## Open questions
 
-- [ ] How much game logic reads Pixi objects today (`sprite.x`, `getBounds()`, the Pixi ticker)? This sizes the refactor.
-- [ ] Does movement use the ticker's `deltaTime`, and where are `Math.random` or `Date.now` used?
-- [ ] Are the inventory and menus DOM elements or Pixi?
-- [ ] Roughly how many minutes does a good player spend per new room? This sets the room weight w.
+- [x] Logic now runs in fixed 1/60 s ticks; `Math.random` stays unseeded (not needed for video replays).
+- [x] Inventory, HUD and menus are DOM, so the recorder screenshots the whole page, not just the canvas.
+- [ ] Chromium bridge speed: ticks/s per game and games/hour on the laptop? This decides whether to build the headless Node sim.
+- [ ] How much game logic reads Pixi objects (`sprite.x`, `getBounds()`)? This sizes the headless Node refactor, if needed.
+- [ ] **Can the agent survive without menus?** Evolution rarely discovers multi-step menu sequences (open inventory → move cursor → select → use). Check that eating, bandaging and equipping work from the slot bar in gameplay (L/R to pick a slot, X to use). If they don't, early agents will starve no matter what. This is the biggest learning risk.
+- [ ] **Encoder size.** Raw one-hot of every field is ~5k+ inputs (128 inventory slots alone is ~1.7k). Summarize in `encoder.py` (e.g. counts per item category, nearest food/medicine) so the network stays at 10–50k weights. Include the short-memory inputs from day one. Adding them later bumps the encoder version and makes existing models get refused. Encoder only, not a contract change.
+- [ ] **Story pauses.** Cutscenes and dialogs (new-game intro, room entry) freeze the world until the agent pages them with A. Random early agents may lose episodes there. Watch the first videos; if it's a problem, add a record-mode flag to auto-skip them.
+- [ ] Roughly how many minutes does a good player spend per new room? This sets the room weight w_r.
 - [ ] Laptop specs: CPU cores and RAM? This decides how many of the 20 games truly run at once.

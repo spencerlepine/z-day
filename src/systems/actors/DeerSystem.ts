@@ -74,6 +74,7 @@ import type { DamageNumberSystem } from '../feedback/DamageNumberSystem';
 import type { DeathAnimationSystem } from '../feedback/DeathAnimationSystem';
 import { MapChunk, MapSystem } from '../world/MapSystem';
 import { SoundSystem } from '../audio/SoundSystem';
+import { ContractEventType, emit } from '../../contract/Events';
 
 /** AnimationSystem set-name prefix for one deer type's sets. */
 function animPrefix(typeName: DeerType): string {
@@ -355,6 +356,7 @@ export class DeerSystem {
     if (index >= 0) this.deer.splice(index, 1);
     this.destroyDisplay(deer);
     this.lootDropper?.dropLoot(resolveLootTable(deer.typeDef.lootTable, deer.typeDef.maxDrops), deer.centerX, deer.centerY);
+    emit(ContractEventType.ANIMAL_KILLED, { animal_type: deer.typeName });
     debugRuntime.log(`[DEBUG] deer killed: ${deer.id} (${deer.typeName})`);
   }
 

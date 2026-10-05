@@ -32,6 +32,8 @@ materials:
   shield: {ramp: desert_tan}
   can:    {ramp: olive_drab}
   brass:  {ramp: brass, priority: 2}
+  smoke:  {ramp: dummy_grey, priority: 2}
+  flash:  {color: flash_white, priority: 3}
 
 groups:
   floor:  {k: 0.0}
@@ -39,9 +41,14 @@ groups:
   gun:    {k: 0.0,  join: 0.0}
   shield: {k: 0.0,  join: 0.0}
   belt:   {k: 0.0,  join: 0.0}
+  puff:   {k: 0.03, join: 0.0}
+  ring:   {k: 0.0,  join: 0.0}
 
 bones:
   - {name: root, pivot: [0, 0, 0]}
+  # fire effect: smoke puff + tiny white ring at muzzle, hidden at rest
+  - {name: puff, parent: root, pivot: [1.08, 0, 0.66], scale: 0.001}
+  - {name: mring, parent: root, pivot: [1.08, 0, 0.66], scale: 0.001}
 
 parts:
   - {name: deck, bone: root, group: floor, mat: deck,
@@ -106,9 +113,28 @@ parts:
       - {where: "np.sin(x * 70) > 0.55", mat: hole}
     cone: {a: [0.46, 0.24, 0.62], b: [0.48, 0.1, 0.7], r1: 0.055, r2: 0.055}
 
+  # --- fire: small smoke puffs at barrel and a tiny white ring
+  - {name: puff_a, bone: puff, group: puff, mat: smoke,
+     ellipsoid: {c: [1.12, 0.02, 0.69], r: [0.07, 0.06, 0.06]}}
+  - {name: puff_b, bone: puff, group: puff, mat: smoke,
+     ellipsoid: {c: [1.16, -0.02, 0.63], r: [0.06, 0.05, 0.05]}}
+  - {name: mring_outer, bone: mring, group: ring, mat: flash,
+     ellipsoid: {c: [1.12, 0, 0.66], r: [0.05, 0.14, 0.14]}}
+  - {name: mring_inner, bone: mring, group: ring, mat: flash, op: subtract,
+     ellipsoid: {c: [1.12, 0, 0.66], r: [0.1, 0.07, 0.07]}}
+
 animations:
   idle:
     fps: 1
     loop: true
     frames: 1
     channels: {}
+  fire:
+    fps: 12
+    loop: false
+    frames: 4
+    channels:
+      puff.scale:  "seq(f, [600, 1000, 500, 1])"
+      puff.tx:     "seq(f, [0.0, 0.03, 0.06, 0])"
+      mring.scale: "seq(f, [700, 1000, 400, 1])"
+      mring.tx:    "seq(f, [0.0, 0.05, 0.1, 0])"

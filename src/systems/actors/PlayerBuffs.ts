@@ -18,7 +18,9 @@
  * IndexedDB; persisting a countdown every frame would be a save write per frame for no benefit,
  * since each record carries its own `elapsed` and can resume from it.
  */
-import { playerBuffs, updateEntityBuffs, type BuffApplication } from '../../entities/traits/Buffs';
+import { debuffContractCategory } from '../../contract/Categories';
+import { ContractEventType, emit } from '../../contract/Events';
+import { BuffType, playerBuffs, updateEntityBuffs, type BuffApplication } from '../../entities/traits/Buffs';
 import { DEBUFF_DEFS, DebuffType, playerDebuffs, type DebuffTick } from '../../entities/traits/Debuffs';
 import { player } from '../../entities/actors/Player';
 import { gameStore } from '../../state/gameStore';
@@ -28,8 +30,27 @@ import { showHealPopup } from '../../ui/components/Popups';
 let persistedBuffRevision = -1;
 let persistedDebuffRevision = -1;
 
+/**
+ * The afflictions in force at the last `persist`, for the AI contract's `debuff_added` /
+ * `debuff_removed`. `persist` is reached by every change to the set — an apply, a cure, an expiry, a
+ * reset — so diffing there reports them all, at most a frame late for one applied by an enemy.
+ */
+let reportedDebuffs = new Set<DebuffType>();
+
+function reportDebuffChanges() {
+  const now = new Set(playerDebuffs.active.map((d) => d.type));
+  for (const type of now) {
+    if (!reportedDebuffs.has(type)) emit(ContractEventType.DEBUFF_ADDED, { debuff: debuffContractCategory(type), debuff_type: type });
+  }
+  for (const type of reportedDebuffs) {
+    if (!now.has(type)) emit(ContractEventType.DEBUFF_REMOVED, { debuff: debuffContractCategory(type), debuff_type: type });
+  }
+  reportedDebuffs = now;
+}
+
 /** Copies the live sets into the store and remembers that we did. */
 function persist() {
+  reportDebuffChanges();
   persistedBuffRevision = playerBuffs.revision;
   persistedDebuffRevision = playerDebuffs.revision;
   gameStore.getState().setActiveBuffs(playerBuffs.snapshot());
@@ -51,6 +72,8 @@ export function hydratePlayerBuffs() {
   // The afflictions matter *more* here than the buffs do: the cure for one is an item you have to
   // spend, so a reload must not be a free substitute. Resuming from the saved progress closes that.
   playerDebuffs.replaceAll(state.activeDebuffs ?? []);
+  // A save resumed mid-affliction didn't just acquire it.
+  reportedDebuffs = new Set(playerDebuffs.active.map((d) => d.type));
   persist();
 }
 
@@ -117,7 +140,10 @@ function applyRegeneration(dt: number) {
   const after = gameStore.getState().health;
   // Silent at full health, matching the consume path's flat heal: an increment that healed nothing
   // is not worth a number, but the buff keeps running in case damage arrives before it ends.
-  if (after > before) showHealPopup(after - before);
+  if (after > before) {
+    showHealPopup(after - before);
+    emit(ContractEventType.HEALED, { amount: after - before, source: BuffType.REGENERATION });
+  }
 }
 
 /**

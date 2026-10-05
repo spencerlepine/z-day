@@ -26,6 +26,7 @@ function itemName(itemId: string): string {
 import { PLAYER_STATS } from '../../entities/actors/PlayerConfig';
 import { player } from '../../entities/actors/Player';
 import { gameStore, type InventorySlot, MapObjectState } from '../../state/gameStore';
+import { ContractEventType, emit } from '../../contract/Events';
 import { showWarningPopup } from '../../ui/components/Popups';
 import { type AnchorProvider, tileObjectAnchor, type TooltipPrompt } from '../feedback/WorldTooltipSystem';
 import { isNearPlayer, reportObjectCounts } from '../world/ObjectCulling';
@@ -345,6 +346,19 @@ export class InteractableSystem {
     }
   }
 
+  /**
+   * Every interactable on the map with its current state — the invisible area exits included, as
+   * INTACT — for the AI contract's observation. Read-only.
+   */
+  *observed(): Generator<{ instance: MapInteractable; def: InteractableDef; state: MapObjectState }> {
+    for (const entry of this.active) {
+      yield { instance: entry.instance, def: INTERACTABLE_DEFS[entry.instance.type], state: entry.state };
+    }
+    for (const instance of this.invisible) {
+      yield { instance, def: INTERACTABLE_DEFS[instance.type], state: MapObjectState.INTACT };
+    }
+  }
+
   clearAll() {
     for (const entry of this.active) {
       // The sprite's parent is worldContainer OR the sorted layer, depending on whether it
@@ -572,6 +586,7 @@ export class InteractableSystem {
       store.initChestContents(entry.mapId, entry.instance.id, this.rollChestContents(def));
     }
     debugRuntime.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → chest opened`);
+    emit(ContractEventType.CHEST_OPENED, { chest_id: entry.instance.id });
     this.onOpenChest?.(entry.mapId, entry.instance.id, def);
   }
 
@@ -607,6 +622,12 @@ export class InteractableSystem {
     const newState = store.damageMapObject(entry.mapId, entry.instance.id, damage, def.durability);
     // Doors/gates open (collider removed); everything else is smashed apart.
     debugRuntime.log(`[DEBUG] interact: ${entry.instance.type} (id:${entry.instance.id}) → ${def.removesColliderOnDamage ? 'opened' : 'smashed'}`);
+    // A lock opened by what it asks for. Every interaction that passed its key or tool check
+    // arrives here, so this is where the contract hears of it.
+    const unlockedBy = entry.instance.requiresKey ?? def.requiresKey ?? def.requiresInventory;
+    if (def.removesColliderOnDamage && unlockedBy) {
+      emit(ContractEventType.DOOR_UNLOCKED, { door_id: entry.instance.id, item_id: unlockedBy });
+    }
     this.soundSystem.play(def.interactSound);
     this.applyStateChange(entry, def, newState);
   }

@@ -11,7 +11,7 @@ logger.warn = (msg, options) => {
   originalWarn(msg, options);
 };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   root: '.',
   // Relative base so the built app loads over file:// in the NW.js desktop build.
   base: './',
@@ -21,4 +21,7 @@ export default defineConfig({
     outDir: 'dist',
     assetsDir: 'assets',
   },
-});
+  // `npm run build:record`: a production build that keeps the agent bridge, so the recorder can
+  // drive `?record=1` on a fast build (see src/RunMode.ts). A normal build never has it.
+  define: mode === 'record' ? { 'import.meta.env.VITE_AGENT_BRIDGE': JSON.stringify('1') } : {},
+}));

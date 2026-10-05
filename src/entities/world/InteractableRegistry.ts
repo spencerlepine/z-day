@@ -9,7 +9,7 @@
  *  - Explosives ignore `minState` and can fully destroy anything with durability.
  *  - Only objects whose state has changed from INTACT are stored in gameStore.
  */
-import { MapObjectState } from '../../state/gameStore';
+import { MapObjectState } from './MapObjectState';
 import { ItemId } from '../items/ItemRegistry';
 import type { Direction } from '../Direction';
 

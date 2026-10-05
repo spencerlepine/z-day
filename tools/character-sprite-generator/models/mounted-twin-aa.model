@@ -32,15 +32,21 @@ materials:
   hole:  {color: nose, priority: 2}
   paint: {ramp: woodland_green}
   box:   {ramp: olive_drab}
+  flash_w: {color: flash_white, priority: 6}
+  flash_o: {color: flash_orange, priority: 5}
 
 groups:
   floor: {k: 0.0}
   mount: {k: 0.02, join: 0.0}
   gun:   {k: 0.0,  join: 0.0}
   sight: {k: 0.0,  join: 0.0}
+  flash_l: {k: 0.0, join: 0.0}
+  flash_r: {k: 0.0, join: 0.0}
 
 bones:
   - {name: root, pivot: [0, 0, 0]}
+  - {name: flash_l, parent: root, pivot: [1.53, 0.12, 0.72], scale: 0.001}   # left barrel flash
+  - {name: flash_r, parent: root, pivot: [1.53, -0.12, 0.72], scale: 0.001}  # right barrel flash
 
 parts:
   - {name: deck, bone: root, group: floor, mat: deck,
@@ -97,9 +103,42 @@ parts:
   - {name: crosshair, bone: root, group: sight, mat: black,
      box: {c: [0.66, 0, 1.06], half: [0.01, 0.12, 0.02]}}
 
+  # --- muzzle flash LEFT barrel (fire only): large star, white core, orange rim
+  - {name: fl_core, bone: flash_l, group: flash_l, mat: flash_o,
+     regions: [{where: "((x - 1.58)**2 / 0.012 + ((y - 0.12)**2 + (z - 0.72)**2) / 0.008) < 1", mat: flash_w}],
+     ellipsoid: {c: [1.58, 0.12, 0.72], r: [0.14, 0.12, 0.12]}}
+  - {name: fl_tip, bone: flash_l, group: flash_l, mat: flash_o,
+     cone: {a: [1.58, 0.12, 0.72], b: [1.78, 0.12, 0.72], r1: 0.09, r2: 0.04}}
+  - {name: fl_up, bone: flash_l, group: flash_l, mat: flash_o,
+     cone: {a: [1.56, 0.12, 0.72], b: [1.6, 0.12, 0.95], r1: 0.07, r2: 0.04}}
+  - {name: fl_dn, bone: flash_l, group: flash_l, mat: flash_o,
+     cone: {a: [1.56, 0.12, 0.72], b: [1.6, 0.12, 0.49], r1: 0.07, r2: 0.04}}
+  - {name: fl_side, bone: flash_l, group: flash_l, mat: flash_o,
+     cone: {a: [1.56, 0.12, 0.72], b: [1.6, 0.32, 0.72], r1: 0.07, r2: 0.04}}
+
+  # --- muzzle flash RIGHT barrel (fire only): same star, on the right barrel
+  - {name: fr_core, bone: flash_r, group: flash_r, mat: flash_o,
+     regions: [{where: "((x - 1.58)**2 / 0.012 + ((y + 0.12)**2 + (z - 0.72)**2) / 0.008) < 1", mat: flash_w}],
+     ellipsoid: {c: [1.58, -0.12, 0.72], r: [0.14, 0.12, 0.12]}}
+  - {name: fr_tip, bone: flash_r, group: flash_r, mat: flash_o,
+     cone: {a: [1.58, -0.12, 0.72], b: [1.78, -0.12, 0.72], r1: 0.09, r2: 0.04}}
+  - {name: fr_up, bone: flash_r, group: flash_r, mat: flash_o,
+     cone: {a: [1.56, -0.12, 0.72], b: [1.6, -0.12, 0.95], r1: 0.07, r2: 0.04}}
+  - {name: fr_dn, bone: flash_r, group: flash_r, mat: flash_o,
+     cone: {a: [1.56, -0.12, 0.72], b: [1.6, -0.12, 0.49], r1: 0.07, r2: 0.04}}
+  - {name: fr_side, bone: flash_r, group: flash_r, mat: flash_o,
+     cone: {a: [1.56, -0.12, 0.72], b: [1.6, -0.32, 0.72], r1: 0.07, r2: 0.04}}
+
 animations:
   idle:
     fps: 1
     loop: true
     frames: 1
     channels: {}
+  fire:
+    fps: 16
+    loop: false
+    frames: 4
+    channels:
+      flash_l.scale: "seq(f, [1000, 50, 1100, 1])"
+      flash_r.scale: "seq(f, [50, 1000, 50, 1])"

@@ -112,15 +112,16 @@ Frames are 24×24 even though the files say `16x16` (the game's naming). Both th
 #### The player is different
 
 `models/player.model` is the player character, and it departs from the table above in four ways.
-`PlayerSystem` loads six animation sets, not four:
+`PlayerSystem` loads seven animation sets, not four:
 
 | extra sheet | down | right | up | fps | loop | notes |
 |---|---|---|---|---|---|---|
 | `32x32-interact-sheet` | 4 | 4 | 4 | 10 | no | both hands out to a door, a crate, a dog. Reach, press, settle |
 | `32x32-roll-sheet` | 7 | 7 | 7 | 12 | no | the dive-roll; see the `roll` animation's comments for how the tumble is built |
+| `32x32-mounted-sheet` | 8 | 8 | 8 | 10 | yes | idle while manning a mounted gun: fists up and forward on the grips, idle's breathing. Generic, so it suits every gun |
 
 Its counts are set by game code rather than this table: walk and run are 8 frames at 16 fps
-(`PLAYER_WALK_GAIT` / `PLAYER_RUN_GAIT` carry that `frameDuration`), idle 8, attack 6 and
+(`PLAYER_WALK_GAIT` / `PLAYER_RUN_GAIT` carry that `frameDuration`), idle 8, mounted 8, attack 6 and
 interact 4 play at the game's fixed 0.1 s/frame, and the roll's 7 frames are pinned by
 `PLAYER_ROLL_DURATION`. The model's header lists which constant goes with which sheet.
 

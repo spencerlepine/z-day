@@ -96,6 +96,7 @@ import { MapChunk, MapSystem } from '../world/MapSystem';
 // Type-only, to stay clear of an import cycle through the systems that own the player.
 import type { PlayerSystem } from './PlayerSystem';
 import { SoundSystem } from '../audio/SoundSystem';
+import { ContractEventType, emit } from '../../contract/Events';
 
 /**
  * Which of a breed's two sprite sets a dog is drawn with. Derived from `dog.tamed`, never
@@ -156,6 +157,9 @@ const TAME_OUTLINE_COLOR = 0xffffff;
 
 /** zIndex fraction that sorts the tame outline just behind its own dog's sprite. */
 const TAME_OUTLINE_DEPTH_BIAS = -0.25;
+
+/** The kill source a dog's bite reports to the AI contract. */
+const DOG_BITE_SOURCE = 'dog';
 
 export class DogSystem {
   private dogs: Dog[] = [];
@@ -505,6 +509,7 @@ export class DogSystem {
 
     dog.tamed = true;
     dog.saveId = saveId;
+    emit(ContractEventType.DOG_TAMED, { dog_id: saveId });
     // play() skips a request for the animation already running even when its set changed, so
     // without this the plain coat would hold until the dog next switched animation.
     this.animationSystem.reset(dog.id);
@@ -880,7 +885,7 @@ export class DogSystem {
 
     // A bite lands at contact range, so it doesn't need to alert. Damage feedback, the
     // kill, and the loot drop all belong to EnemySystem.damageEnemy.
-    const { killed } = this.enemySystem.damageEnemy(index, damage, { crit: isCrit });
+    const { killed } = this.enemySystem.damageEnemy(index, damage, { crit: isCrit, source: DOG_BITE_SOURCE });
     if (killed) this.releaseTarget(dog);
   }
 
@@ -1008,6 +1013,8 @@ export class DogSystem {
     if (index >= 0) this.dogs.splice(index, 1);
     destroyAgentDisplay(dog, this.worldContainer, this.animationSystem, [dog.healthBar]);
     if (dog.tamed && dog.saveId) gameStore.getState().removeDog(dog.saveId);
+    if (dog.tamed) emit(ContractEventType.DOG_DIED, { dog_id: dog.saveId ?? dog.id });
+    else emit(ContractEventType.ANIMAL_KILLED, { animal_type: dog.typeName });
     debugRuntime.log(`[DEBUG] dog died: ${dog.id}${dog.saveId ? ` (save:${dog.saveId} removed)` : ''}`);
   }
 

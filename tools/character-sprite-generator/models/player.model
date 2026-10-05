@@ -49,7 +49,7 @@
 # FRAME COUNTS are tied to game code - change them together:
 #  - walk and run: 8 frames at 16 fps = one stride per 0.5 s. PLAYER_WALK_GAIT / PLAYER_RUN_GAIT
 #    in src/entities/actors/PlayerConfig.ts carry frameDuration 1/16 to match.
-#  - idle, attack, interact play at the game's fixed 0.1 s/frame, not their fps; a stationary
+#  - idle, mounted, attack, interact play at the game's fixed 0.1 s/frame, not their fps; a stationary
 #    attack is cut at PLAYER_ATTACK_ANIM_DURATION (0.36 s), which is why contact is frame 1.
 #  - roll: 7 frames at 12 fps, PLAYER_ROLL_DURATION = 7/12.
 
@@ -291,6 +291,23 @@ animations:
       leg.pitch:     "seq(f, [0, 6, 10, 4])"
       shin.pitch:    "seq(f, [0, -10, -16, -6])"    # a knee bend to sell the reach
       root.tx:       "seq(f, [0, 0.02, 0.04, 0.015])"
+
+  mounted:
+    # Idle behind a mounted gun: both fists up and forward on the grips, breathing like idle.
+    # Generic on purpose - every gun in MountedWeaponRegistry pastes this same pose, so the
+    # hands stop at a waist-high grip, not a fitted stock. Plays at 0.1 s/frame, like idle.
+    fps: 10
+    loop: true
+    frames: 8
+    vars:
+      breath: "0.5 - 0.5*cos(tau*f/8)"
+    channels:
+      chest.swell: "1 + 0.03*breath"
+      head.tz: "0.05*breath"
+      chest.pitch: "-4 - 2*breath"
+      arm.pitch: "40 + 2*breath"
+      forearm.pitch: "50 + 3*breath"
+      arm.yaw: -10                          # mirrored: both hands inward, onto the grips
 
   roll:
     # A dive-roll, not a spin in place: crouch, launch a body-length forward, plant the hands,

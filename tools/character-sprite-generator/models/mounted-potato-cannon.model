@@ -35,6 +35,7 @@ materials:
   can:    {ramp: engine_red}
   black:  {ramp: tactical_black}
   hole:   {color: nose, priority: 2}
+  smoke:  {ramp: dummy_pale, priority: 2}
 
 groups:
   floor:  {k: 0.0}
@@ -43,9 +44,12 @@ groups:
   spuds:  {k: 0.01, join: 0.0}
   gun:    {k: 0.02, join: 0.0}
   extras: {k: 0.0,  join: 0.0}
+  puff:   {k: 0.04, join: 0.0}
 
 bones:
   - {name: root, pivot: [0, 0, 0]}
+  # fire effect: pale smoke puff at the muzzle, hidden at rest
+  - {name: puff, parent: root, pivot: [1.55, 0, 0.66], scale: 0.001}
 
 parts:
   - {name: deck, bone: root, group: floor, mat: plank, regions: [{where: "abs(np.sin(y * 22)) < 0.25", mat: wood}],
@@ -100,9 +104,22 @@ parts:
   - {name: spud2, bone: root, group: spuds, mat: spud, ellipsoid: {c: [0.42, 0.45, 0.27], r: [0.06, 0.05, 0.045]}}
   - {name: spud3, bone: root, group: spuds, mat: spud, ellipsoid: {c: [0.38, 0.37, 0.31], r: [0.06, 0.05, 0.045]}}
 
+  # --- fire: a small pale smoke puff at the muzzle
+  - {name: puff_a, bone: puff, group: puff, mat: smoke,
+     ellipsoid: {c: [1.6, 0.03, 0.7], r: [0.12, 0.1, 0.1]}}
+  - {name: puff_b, bone: puff, group: puff, mat: smoke,
+     ellipsoid: {c: [1.68, -0.04, 0.63], r: [0.09, 0.08, 0.08]}}
+
 animations:
   idle:
     fps: 1
     loop: true
     frames: 1
     channels: {}
+  fire:
+    fps: 10
+    loop: false
+    frames: 4
+    channels:
+      puff.scale: "seq(f, [600, 1000, 800, 1])"
+      puff.tx:    "seq(f, [0.0, 0.06, 0.12, 0])"

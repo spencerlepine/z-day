@@ -18,3 +18,20 @@ export const indexedDBStorage: StateStorage = {
     await del(name);
   },
 };
+
+/**
+ * A fresh in-memory adapter: same interface, nothing survives the page. A script-driven run
+ * (`RunMode.ts`) persists here so it can never read or overwrite the player's IndexedDB save.
+ */
+export function memoryStorage(): StateStorage {
+  const items = new Map<string, string>();
+  return {
+    getItem: (name) => items.get(name) ?? null,
+    setItem: (name, value) => {
+      items.set(name, value);
+    },
+    removeItem: (name) => {
+      items.delete(name);
+    },
+  };
+}

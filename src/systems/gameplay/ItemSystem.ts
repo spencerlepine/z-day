@@ -24,11 +24,14 @@ import { Container, Sprite, Texture } from 'pixi.js';
 import { CollisionWorld } from '../../components/CollisionWorld';
 import { Action, Input, InputMode } from '../../components/Input';
 import { debugRuntime, TILE_SIZE } from '../../constants';
+import { PickupSource } from '../../contract/Categories';
+import { ContractEventType, emit } from '../../contract/Events';
+import { itemContractCategoryOf } from '../../entities/ContractContent';
 import { Enemy } from '../../entities/actors/Enemy';
 import { GROUND_ITEM_LIFETIME, GroundItem } from '../../entities/items/GroundItem';
 import { isCollectible, ITEM_REGISTRY, type LootDrop, resolveLoot } from '../../entities/items/ItemRegistry';
 import { player } from '../../entities/actors/Player';
-import { gameStore, type GroundItemSave } from '../../state/gameStore';
+import { gameStore, getWorldClock, type GroundItemSave } from '../../state/gameStore';
 import { showWarningPopup } from '../../ui/components/Popups';
 import { UI_THEME } from '../../ui/styles/SharedStyles';
 import { MapSystem } from '../world/MapSystem';
@@ -144,6 +147,13 @@ export class ItemSystem {
    */
   private pendingPersist: Array<{ mapId: string; record: GroundItemSave }> = [];
   private playerSystem: PlayerSystem | null = null;
+  /**
+   * Ids of ground items the player put down this session, so re-picking one is never a first
+   * collection (`GroundItem.playerDropped`). Kept across `clearAll`, since walking out of the room
+   * and back must not launder a drop. Runtime only and never persisted: a reload forgets it, which
+   * an AI episode — one run, no reloads — never does.
+   */
+  private playerDroppedIds = new Set<string>();
 
   constructor(worldContainer: Container, mapSystem: MapSystem, collisionWorld: CollisionWorld, input: Input, soundSystem: SoundSystem) {
     this.worldContainer = worldContainer;
@@ -158,6 +168,8 @@ export class ItemSystem {
   /** Called with each successful pickup, for the HUD's pickup log. */
   setOnPickup(cb: (itemId: string, quantity: number) => void) { this.onPickup = cb; }
   get didPickupThisFrame() { return this._didPickupThisFrame; }
+  /** The live ground items, for the AI contract's observation. Read-only. */
+  getGroundItems(): readonly GroundItem[] { return this.groundItems; }
 
   /**
    * True while the use key is held and loot is still being collected. Other use-key
@@ -302,7 +314,8 @@ export class ItemSystem {
 
       const pos = this.findValidDropPosition(cx, cy, dropped, placed);
       placed.push(pos);
-      this.spawnGroundItem(slot.itemId, slot.quantity, pos.x, pos.y);
+      this.spawnGroundItem(slot.itemId, slot.quantity, pos.x, pos.y, undefined, true);
+      emit(ContractEventType.ITEM_DROPPED, { item_id: slot.itemId, count: slot.quantity });
       debugRuntime.log(`[DEBUG] item drop: ${slot.itemId}`);
       dropped++;
     }
@@ -326,6 +339,9 @@ export class ItemSystem {
    * closest to (x, y). Pickup always grabs the nearest item, so the caller puts the
    * item the player most likely wants back — the backpack whose removal evicted the
    * rest — at the end of the list rather than behind the pile it displaced.
+   *
+   * The inventory's drop path (a drop, or a backpack's evictions), so every item here is the
+   * player's own: marked `playerDropped`, and reported as `item_dropped`.
    */
   spawnDropBatch(drops: Array<{ itemId: string; quantity: number }>, x: number, y: number) {
     const placed: Array<{ x: number; y: number }> = [];
@@ -334,7 +350,8 @@ export class ItemSystem {
       const ring = drops.length - 1 - i;
       const pos = this.findValidDropPosition(x, y, i, placed, ring * GROUND_ITEM_SIZE);
       placed.push(pos);
-      this.spawnGroundItem(drops[i].itemId, drops[i].quantity, pos.x, pos.y);
+      this.spawnGroundItem(drops[i].itemId, drops[i].quantity, pos.x, pos.y, undefined, true);
+      emit(ContractEventType.ITEM_DROPPED, { item_id: drops[i].itemId, count: drops[i].quantity });
       debugRuntime.log(`[DEBUG] item drop: ${drops[i].itemId}`);
     }
     if (drops.length > 0) this.soundSystem.play(DROP_SOUND);
@@ -394,6 +411,13 @@ export class ItemSystem {
       this.soundSystem.play(PICKUP_SOUND);
       this.playerSystem?.playInteractAnimation();
       gameStore.getState().autoEquipToSlot(closest.itemId);
+      emit(ContractEventType.ITEM_PICKED_UP, {
+        item_id: closest.itemId,
+        count: closest.quantity,
+        item_category: itemContractCategoryOf(closest.itemId),
+        source: PickupSource.GROUND,
+        first_collection: !closest.playerDropped,
+      });
       this.onPickup?.(closest.itemId, closest.quantity);
       return PickupResult.PICKED_UP;
     }
@@ -482,16 +506,17 @@ export class ItemSystem {
    * `clearAll` — the store keeps the records, so re-entering a map re-renders its floor.
    *
    * Restored items are not re-recorded (their record is already there), and an entry whose 30s
-   * has run out while the game was closed is simply skipped and swept by the next store write.
+   * of world time has run out is simply skipped and swept by the next store write. A stamp ahead
+   * of the clock (see `GroundItemSave`) counts as spawned now.
    */
   spawnForChunk(mapId: string) {
-    const now = Date.now();
+    const now = getWorldClock();
     for (const rec of gameStore.getState().getGroundItemsForMap(mapId)) {
       // A collectible never expires (see `groundLifetime`), so its record is restored however
       // long ago it was dropped rather than being read as a stale entry.
       const remaining = isCollectible(rec.itemId)
         ? Infinity
-        : GROUND_ITEM_LIFETIME - (now - rec.spawnedAt) / 1000;
+        : GROUND_ITEM_LIFETIME - Math.max(0, now - rec.spawnedAt);
       if (remaining <= 0) continue;
       this.spawnGroundItem(rec.itemId, rec.quantity, rec.x, rec.y, { id: rec.id, lifetime: remaining });
     }
@@ -520,7 +545,10 @@ export class ItemSystem {
    * `restored` is set only by `spawnForChunk`, which supplies the persisted id and the lifetime
    * left on it and must not write a second record for an item the store already knows about.
    */
-  private spawnGroundItem(itemId: string, quantity: number, x: number, y: number, restored?: { id: string; lifetime: number }) {
+  private spawnGroundItem(
+    itemId: string, quantity: number, x: number, y: number,
+    restored?: { id: string; lifetime: number }, playerDropped = false,
+  ) {
     const texture = this.getOrCreateTexture(itemId);
     const sprite = new Sprite(texture);
     sprite.width = GROUND_ITEM_SIZE;
@@ -545,15 +573,18 @@ export class ItemSystem {
     }
     this.worldContainer.addChild(outline, sprite);
 
-    const spawnedAt = Date.now();
-    // The session counter alone isn't unique against a save: it restarts at 0 every load, so the
-    // spawn timestamp is what keeps a fresh drop's id clear of a restored one's.
-    const id = restored?.id ?? `ground_item_${spawnedAt}_${this.nextId++}`;
+    const spawnedAt = getWorldClock();
+    // The session counter alone isn't unique against a save: it restarts at 0 every load, so a
+    // wall-clock salt is what keeps a fresh drop's id clear of a restored one's. Not a timer: the
+    // world clock can resume behind a save's stamps, so it can't be the salt.
+    const id = restored?.id ?? `ground_item_${Date.now()}_${this.nextId++}`;
     // `Infinity` for a collectible, so the exemption is expressed once as a lifetime rather than
     // as a condition inside the per-frame expiry — `GroundItem.update` then never reaches its
     // fade-out branch (`Infinity - dt` is still `Infinity`) and the item simply bobs forever.
     const lifetime = isCollectible(itemId) ? Infinity : restored?.lifetime;
     const groundItem = new GroundItem(id, itemId, quantity, x, y, sprite, outline, lifetime, rays);
+    if (playerDropped) this.playerDroppedIds.add(id);
+    groundItem.playerDropped = this.playerDroppedIds.has(id);
     this.groundItems.push(groundItem);
     if (!restored) {
       this.pendingPersist.push({

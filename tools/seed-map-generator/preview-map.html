@@ -1,0 +1,614 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>z-day map preview</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #18161e; color: #ddd; font: 12px monospace; }
+  canvas { display: block; cursor: grab; }
+  canvas.drag { cursor: grabbing; }
+  #hud { position: fixed; top: 8px; left: 8px; background: rgba(0,0,0,.7); padding: 6px 8px; border-radius: 4px; white-space: pre; pointer-events: none; }
+  #bar { position: fixed; bottom: 8px; right: 8px; background: rgba(0,0,0,.7); padding: 6px 8px; border-radius: 4px; display: flex; gap: 8px; align-items: center; }
+  #warn { position: fixed; bottom: 8px; left: 8px; max-width: 60%; max-height: 30%; overflow: auto; background: rgba(80,20,20,.85); padding: 6px 8px; border-radius: 4px; white-space: pre-wrap; display: none; }
+  select, button { font: inherit; }
+  #jump { max-width: 220px; }
+  label { white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">loading…</div>
+<div id="warn"></div>
+<div id="bar">
+  <select id="mode"><option value="overworld">overworld</option><option value="indoor">indoor</option></select>
+  <select id="layer"></select>
+  <select id="jump"><option value="">jump to map…</option></select>
+  <button id="fit">fit (0)</button>
+  <label><input type="checkbox" id="biome" checked> biome (b)</label>
+  <label><input type="checkbox" id="under" checked> overworld under (u)</label>
+  <label><input type="checkbox" id="outlines" checked> outlines (g)</label>
+  <label><input type="checkbox" id="marks"> interactables (i)</label>
+</div>
+<script type="module">
+const PAGE_PX = 256;                                  // every detail page is this many pixels square
+const LEVELS = [1, 1 / 2, 1 / 4, 1 / 8, 1 / 16, 1 / 32]; // page resolutions, as a fraction of 16 px a tile
+const COLOR_LEVEL = 3;                                // from this level down a tile is one averaged colour
+const CACHE_BYTES = 96 * 1024 * 1024;                 // page cache cap, in canvas pixels × 4
+const FRAME_BUDGET_MS = 12;                           // page drawing allowed per frame
+const TERRAIN_POLL_MS = 3000;
+const BACKDROP_DIM = 0.7;                             // how dark the overworld is under an indoor layer
+const MARKS = {
+  fence: '#9696a0', container: '#eb8c28', sign: '#f0dc3c', door: '#dc3232',
+  exit: '#e63cdc', spawn: '#3ce6f0', boss: '#e61e1e', gun: '#466ef0',
+};
+
+const canvas = document.getElementById('view');
+const ctx = canvas.getContext('2d');
+const hud = document.getElementById('hud');
+const warn = document.getElementById('warn');
+const ui = {
+  mode: document.getElementById('mode'), layer: document.getElementById('layer'),
+  jump: document.getElementById('jump'), fit: document.getElementById('fit'), under: document.getElementById('under'),
+  biome: document.getElementById('biome'),
+  outlines: document.getElementById('outlines'), marks: document.getElementById('marks'),
+};
+
+const problems = [];
+function report(msg) {
+  problems.push(String(msg));
+  warn.textContent = problems.slice(-20).join('\n');
+  warn.style.display = 'block';
+}
+addEventListener('error', (e) => report(e.message));
+addEventListener('unhandledrejection', (e) => report(e.reason?.stack ?? e.reason));
+
+const world = await (await fetch('/world.json')).json();
+for (const w of world.warnings ?? []) report(w);
+const T = world.tileSize;
+const maps = world.maps;
+
+// gid → tileset, by binary search over firstgid, as TilesetSystem's range test.
+const tilesets = world.tilesets.slice().sort((a, b) => a.firstgid - b.firstgid);
+const owner = (gid) => {
+  let lo = 0, hi = tilesets.length - 1, found = null;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (tilesets[mid].firstgid <= gid) { found = tilesets[mid]; lo = mid + 1; } else hi = mid - 1;
+  }
+  return found && gid < found.firstgid + found.columns * found.rows ? found : null;
+};
+
+// Sheets load per view, only the ones its maps use: every sheet at once is a few hundred MB decoded.
+let status = '';
+async function ensureSheets(list) {
+  const used = new Set();
+  for (const m of list) for (const l of m.layers) for (const gid of l.data) if (gid) used.add(gid);
+  const need = new Set([...used].map(owner).filter(Boolean));
+  let loaded = 0;
+  await Promise.all([...need].map((ts) => ts.loading ??= new Promise((done) => {
+    const img = new Image();
+    img.onload = () => { ts.img = img; status = `loading sheets ${++loaded}/${need.size}`; updateHud(); done(); };
+    img.onerror = () => { report(`missing sheet ${ts.image} (${ts.name})`); done(); };
+    img.src = ts.image;
+  })));
+  status = '';
+}
+
+// gid → [img, sx, sy, sw, sh], or null for an empty or unknown id (the game draws nothing for those).
+const sources = new Map();
+const sourceOf = (gid) => {
+  let s = sources.get(gid);
+  if (s !== undefined) return s;
+  const ts = owner(gid);
+  s = null;
+  if (ts?.img) {
+    const local = gid - ts.firstgid;
+    const sw = ts.img.width / ts.columns, sh = ts.img.height / ts.rows;
+    s = [ts.img, (local % ts.columns) * sw, Math.floor(local / ts.columns) * sh, sw, sh];
+  }
+  sources.set(gid, s);
+  return s;
+};
+
+// gid → its tile's average colour, premultiplied [r, g, b, a] in 0..1, for the zoomed-out levels where a
+// tile is a pixel or less: one sheet read back once, rather than a sub-pixel drawImage per tile.
+function sheetColors(ts) {
+  const w = ts.img.width, h = ts.img.height;
+  const c = new OffscreenCanvas(w, h);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(ts.img, 0, 0);
+  const px = g.getImageData(0, 0, w, h).data;
+  const tw = Math.floor(w / ts.columns), th = Math.floor(h / ts.rows), n = tw * th;
+  const out = new Float32Array(ts.columns * ts.rows * 4);
+  for (let t = 0; t < ts.columns * ts.rows; t++) {
+    const x0 = (t % ts.columns) * tw, y0 = Math.floor(t / ts.columns) * th;
+    let r = 0, gr = 0, b = 0, a = 0;
+    for (let y = y0; y < y0 + th; y++) {
+      for (let i = (y * w + x0) * 4, end = i + tw * 4; i < end; i += 4) {
+        const al = px[i + 3];
+        r += px[i] * al; gr += px[i + 1] * al; b += px[i + 2] * al; a += al;
+      }
+    }
+    out.set([r / (65025 * n), gr / (65025 * n), b / (65025 * n), a / (255 * n)], t * 4);
+  }
+  return out;
+}
+const colors = new Map();
+const colorOf = (gid) => {
+  let c = colors.get(gid);
+  if (c !== undefined) return c;
+  const ts = owner(gid);
+  c = null;
+  if (ts?.img) {
+    ts.colors ??= sheetColors(ts);
+    const local = (gid - ts.firstgid) * 4;
+    if (ts.colors[local + 3] > 0) c = ts.colors.subarray(local, local + 4);
+  }
+  colors.set(gid, c);
+  return c;
+};
+
+// Views: the overworld, and one per indoor depth. Each draws its maps in order, later over earlier.
+const maxDepth = Math.max(0, ...maps.filter((m) => m.indoor).map((m) => m.depth));
+const views = new Map();
+function makeView(key, list) {
+  const bounds = list.length ? list.reduce((b, m) => ({
+    x0: Math.min(b.x0, m.x), y0: Math.min(b.y0, m.y), x1: Math.max(b.x1, m.x + m.width), y1: Math.max(b.y1, m.y + m.height),
+  }), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }) : { x0: 0, y0: 0, x1: 1, y1: 1 };
+  const view = { key, maps: list, bounds, ready: false };
+  view.loading = ensureSheets(list).then(() => { view.ready = true; requestDraw(); });
+  return view;
+}
+const overworldMaps = maps.filter((m) => !m.indoor);
+views.set('overworld', makeView('overworld', overworldMaps));
+// With the biome on, the overworld is the terrain replay under the chunks once it has arrived.
+const overworldView = () => {
+  const biome = views.get('overworld+biome');
+  return ui.biome.checked && biome?.ready ? biome : views.get('overworld');
+};
+const viewOf = (mode, layer) => {
+  if (mode !== 'indoor') return overworldView();
+  const key = `indoor:${layer}`;
+  if (!views.has(key)) views.set(key, makeView(key, maps.filter((m) => m.indoor && m.depth === layer)));
+  return views.get(key);
+};
+
+const state = { mode: 'overworld', layer: 1 };
+const activeView = () => viewOf(state.mode, state.layer);
+
+for (let d = 1; d <= maxDepth; d++) ui.layer.append(new Option(`layer ${d} (${maps.filter((m) => m.indoor && m.depth === d).length})`, d));
+{
+  const groups = [['overworld', overworldMaps]];
+  for (let d = 1; d <= maxDepth; d++) groups.push([`indoor layer ${d}`, maps.filter((m) => m.indoor && m.depth === d)]);
+  for (const [label, list] of groups) {
+    const g = document.createElement('optgroup');
+    g.label = label;
+    for (const m of list) g.append(new Option(`${m.id} — ${m.name}`, m.id));
+    ui.jump.append(g);
+  }
+}
+
+// The biome terrain fills the overworld's gaps out to the world's edge. The server replays it in the
+// background, so it arrives after the chunks; until then the minimap's terrain raster (one colour a
+// tile, already on disk) stands in for it.
+let raster = null;
+(async () => {
+  const mm = await (await fetch('/maps/world-minimap.json')).json();
+  const { rect, palette, runs } = mm.terrain;
+  const rgb = palette.map((hex) => [0, 2, 4].map((o) => parseInt(hex.slice(o, o + 2), 16)));
+  const img = new ImageData(rect.w, rect.h);
+  for (let r = 0, i = 0; r < runs.length; r += 2) {
+    const [cr, cg, cb] = rgb[runs[r]] ?? [0, 0, 0];
+    for (let n = 0; n < runs[r + 1] && i < img.data.length; n++, i += 4) img.data.set([cr, cg, cb, 255], i);
+  }
+  const c = new OffscreenCanvas(rect.w, rect.h);
+  c.getContext('2d').putImageData(img, 0, 0);
+  const tpp = mm.tilesPerPixel ?? 1;
+  raster = { canvas: c, x: mm.worldOrigin.x + rect.x * tpp, y: mm.worldOrigin.y + rect.y * tpp, tpp };
+  requestDraw();
+})().catch((err) => report(`minimap terrain: ${err.message}`));
+
+function blitRaster() {
+  if (!raster) return;
+  const s = cam.zoom * dpr(), c = raster.canvas;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(c, (raster.x * T - cam.x) * s, (raster.y * T - cam.y) * s, c.width * raster.tpp * T * s, c.height * raster.tpp * T * s);
+}
+
+let terrainStatus = 'terrain: waiting for replay…';
+async function pollTerrain() {
+  try {
+    const res = await fetch('/terrain.json');
+    if (res.status === 202) { setTimeout(pollTerrain, TERRAIN_POLL_MS); return; }
+    if (!res.ok) { terrainStatus = 'terrain: unavailable'; report(`terrain replay failed: ${await res.text()}`); updateHud(); return; }
+    const t = await res.json();
+    const terrain = { id: 'terrain', name: 'biome terrain', terrain: true, x: t.x, y: t.y, width: t.width, height: t.height,
+      layers: t.layers, interactables: [], mountedWeapons: [] };
+    terrainStatus = 'terrain: loading sheets…';
+    const view = makeView('overworld+biome', [terrain, ...overworldMaps]);
+    views.set('overworld+biome', view);
+    await view.loading;
+    terrainStatus = '';
+    requestDraw();
+    updateHud();
+  } catch (err) {
+    terrainStatus = 'terrain: unavailable';
+    report(`terrain: ${err.message}`);
+  }
+}
+pollTerrain();
+
+// Camera: world pixel (at 16 px a tile) under the screen's top-left corner, and screen px per world px.
+const cam = { x: 0, y: 0, zoom: 1 };
+const dpr = () => window.devicePixelRatio || 1;
+
+function resize() {
+  canvas.width = innerWidth * dpr();
+  canvas.height = innerHeight * dpr();
+  canvas.style.width = innerWidth + 'px';
+  canvas.style.height = innerHeight + 'px';
+  requestDraw();
+}
+
+function fitRect(x0, y0, x1, y1) {
+  const w = Math.max(1, x1 - x0) * T, h = Math.max(1, y1 - y0) * T;
+  cam.zoom = Math.min(16, Math.min(innerWidth / w, innerHeight / h) * 0.95);
+  cam.x = x0 * T - (innerWidth / cam.zoom - w) / 2;
+  cam.y = y0 * T - (innerHeight / cam.zoom - h) / 2;
+  requestDraw();
+}
+function fitView() {
+  let { x0, y0, x1, y1 } = activeView().bounds;
+  if (state.mode !== 'indoor' && ui.biome.checked && raster) {
+    x0 = Math.min(x0, raster.x); y0 = Math.min(y0, raster.y);
+    x1 = Math.max(x1, raster.x + raster.canvas.width * raster.tpp); y1 = Math.max(y1, raster.y + raster.canvas.height * raster.tpp);
+  }
+  fitRect(x0, y0, x1, y1);
+}
+
+// Pages: a level-L page covers PAGE_PX / (16 * L) tiles a side. A page is drawn a few rows at a time
+// inside the frame budget, so a far zoom-out never blocks a frame; it is shown as it fills. The cache
+// is an LRU capped by canvas bytes.
+const pages = new Map();
+let cacheBytes = 0;
+function dropPage(key) {
+  cacheBytes -= pages.get(key)?.bytes ?? 0;
+  pages.delete(key);
+}
+function page(view, level, px, py) {
+  const key = `${view.key}:${level}:${px}:${py}`;
+  let p = pages.get(key);
+  if (p) {
+    pages.delete(key);
+    pages.set(key, p); // LRU: most recent last
+    return p;
+  }
+  const span = PAGE_PX / (T * LEVELS[level]);
+  const x0 = px * span, y0 = py * span;
+  const hits = view.maps.filter((m) => m.x < x0 + span && m.x + m.width > x0 && m.y < y0 + span && m.y + m.height > y0);
+  p = { level, span, x0, y0, hits, row: 0, done: hits.length === 0, canvas: null, bytes: 0 };
+  pages.set(key, p);
+  return p;
+}
+function trimCache(keep) {
+  for (const [key, p] of pages) {
+    if (cacheBytes <= CACHE_BYTES) break;
+    if (!keep.has(p)) dropPage(key);
+  }
+}
+
+function drawRow(p) {
+  if (p.level >= COLOR_LEVEL) return colorRow(p);
+  if (!p.canvas) {
+    p.canvas = new OffscreenCanvas(PAGE_PX, PAGE_PX);
+    p.ctx = p.canvas.getContext('2d');
+    p.ctx.imageSmoothingEnabled = LEVELS[p.level] < 1;
+    p.ctx.imageSmoothingQuality = 'high';
+    cacheBytes += p.bytes = PAGE_PX * PAGE_PX * 4;
+  }
+  const size = T * LEVELS[p.level];
+  const wy = p.y0 + p.row;
+  for (const m of p.hits) {
+    const ly = wy - m.y;
+    if (ly < 0 || ly >= m.height) continue;
+    const c0 = Math.max(0, p.x0 - m.x), c1 = Math.min(m.width, p.x0 + p.span - m.x);
+    for (const layer of m.layers) {
+      const base = ly * m.width;
+      for (let c = c0; c < c1; c++) {
+        const gid = layer.data[base + c];
+        if (!gid) continue;
+        const s = sourceOf(gid);
+        if (!s) continue;
+        p.ctx.drawImage(s[0], s[1], s[2], s[3], s[4], (m.x + c - p.x0) * size, p.row * size, size, size);
+      }
+    }
+  }
+  if (++p.row >= p.span) p.done = true;
+}
+
+// A colour page is one pixel a tile, layers composited src-over (premultiplied), then shown whole.
+function colorRow(p) {
+  const span = p.span;
+  p.buf ??= new Float32Array(span * span * 4);
+  const wy = p.y0 + p.row, buf = p.buf;
+  for (const m of p.hits) {
+    const ly = wy - m.y;
+    if (ly < 0 || ly >= m.height) continue;
+    const c0 = Math.max(0, p.x0 - m.x), c1 = Math.min(m.width, p.x0 + span - m.x);
+    for (const layer of m.layers) {
+      const base = ly * m.width;
+      for (let c = c0; c < c1; c++) {
+        const gid = layer.data[base + c];
+        if (!gid) continue;
+        const col = colorOf(gid);
+        if (!col) continue;
+        const i = (p.row * span + m.x + c - p.x0) * 4, k = 1 - col[3];
+        buf[i] = col[0] + buf[i] * k; buf[i + 1] = col[1] + buf[i + 1] * k;
+        buf[i + 2] = col[2] + buf[i + 2] * k; buf[i + 3] = col[3] + buf[i + 3] * k;
+      }
+    }
+  }
+  if (++p.row < span) return;
+  const img = new ImageData(span, span);
+  for (let i = 0; i < buf.length; i += 4) {
+    const a = buf[i + 3];
+    if (!a) continue;
+    img.data[i] = buf[i] / a * 255; img.data[i + 1] = buf[i + 1] / a * 255;
+    img.data[i + 2] = buf[i + 2] / a * 255; img.data[i + 3] = a * 255;
+  }
+  p.canvas = new OffscreenCanvas(span, span);
+  p.canvas.getContext('2d').putImageData(img, 0, 0);
+  cacheBytes += p.bytes = span * span * 4;
+  p.buf = null;
+  p.done = true;
+}
+
+function levelFor(zoom) {
+  const want = zoom * dpr();
+  let level = 0;
+  while (level + 1 < LEVELS.length && LEVELS[level + 1] >= want) level++;
+  return level;
+}
+
+// Visible page indices of a level: the basic cull, nothing off screen is drawn or built.
+function visiblePages(view, level) {
+  const spanPx = PAGE_PX / LEVELS[level], b = view.bounds;
+  const vx1 = cam.x + innerWidth / cam.zoom, vy1 = cam.y + innerHeight / cam.zoom;
+  const px0 = Math.floor(Math.max(cam.x, b.x0 * T) / spanPx), py0 = Math.floor(Math.max(cam.y, b.y0 * T) / spanPx);
+  const px1 = Math.floor((Math.min(vx1, b.x1 * T) - 1) / spanPx), py1 = Math.floor((Math.min(vy1, b.y1 * T) - 1) / spanPx);
+  const out = [];
+  for (let py = py0; py <= py1; py++) for (let px = px0; px <= px1; px++) out.push([px, py]);
+  return out;
+}
+
+function blitPage(p) {
+  if (!p.canvas) return;
+  const s = cam.zoom * dpr();
+  const size = Math.ceil(p.span * T * s);
+  ctx.imageSmoothingEnabled = size < p.canvas.width;
+  ctx.drawImage(p.canvas, Math.round((p.x0 * T - cam.x) * s), Math.round((p.y0 * T - cam.y) * s), size, size);
+}
+
+let pending = false;
+function requestDraw() {
+  if (!pending) { pending = true; requestAnimationFrame(draw); }
+}
+
+// Fills a view's visible pages, nearest the screen centre first, inside what is left of the frame budget.
+function fill(targets, t0) {
+  const cx = cam.x / T + innerWidth / cam.zoom / T / 2, cy = cam.y / T + innerHeight / cam.zoom / T / 2;
+  const dist = (p) => Math.hypot(p.x0 + p.span / 2 - cx, p.y0 + p.span / 2 - cy);
+  for (const p of targets.filter((p) => !p.done).sort((a, b) => dist(a) - dist(b))) {
+    while (!p.done && performance.now() - t0 < FRAME_BUDGET_MS) drawRow(p);
+    if (performance.now() - t0 >= FRAME_BUDGET_MS) break;
+  }
+}
+
+// Anything still filling shows the coarser cached levels beneath it until it is done.
+function paint(view, level, targets) {
+  if (targets.some((p) => !p.done)) {
+    for (let l = LEVELS.length - 1; l > level; l--) {
+      for (const [px, py] of visiblePages(view, l)) {
+        const p = pages.get(`${view.key}:${l}:${px}:${py}`);
+        if (p) blitPage(p);
+      }
+    }
+  }
+  for (const p of targets) blitPage(p);
+}
+
+function draw() {
+  pending = false;
+  const s = cam.zoom * dpr();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#18161e';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const level = levelFor(cam.zoom);
+  const view = activeView();
+  const backdrop = state.mode === 'indoor' && ui.under.checked ? overworldView() : null;
+  const overworld = state.mode === 'indoor' ? backdrop : view;
+  const drawn = [view, backdrop].filter((v) => v?.ready);
+  const targets = new Map(drawn.map((v) => [v, visiblePages(v, level).map(([px, py]) => page(v, level, px, py))]));
+  const t0 = performance.now();
+  for (const v of drawn) fill(targets.get(v), t0);
+  trimCache(new Set([...targets.values()].flat()));
+
+  if (overworld && ui.biome.checked && overworld.key === 'overworld') blitRaster();
+  if (backdrop?.ready) {
+    paint(backdrop, level, targets.get(backdrop));
+    ctx.fillStyle = `rgba(10,8,14,${BACKDROP_DIM})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  if (view.ready) paint(view, level, targets.get(view));
+
+  const toScreen = (tx, ty) => [(tx * T - cam.x) * s, (ty * T - cam.y) * s];
+  const vx1 = cam.x / T + innerWidth / cam.zoom / T, vy1 = cam.y / T + innerHeight / cam.zoom / T;
+  const onScreen = view.maps.filter((m) => !m.terrain && m.x < vx1 && m.x + m.width > cam.x / T && m.y < vy1 && m.y + m.height > cam.y / T);
+
+  if (ui.marks.checked) {
+    const box = (m, x, y, w, h, color, fill) => {
+      const [sx, sy] = toScreen(m.x + x, m.y + y);
+      if (fill) { ctx.fillStyle = color; ctx.fillRect(sx, sy, Math.max(2, w * T * s), Math.max(2, h * T * s)); }
+      else { ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.strokeRect(sx, sy, w * T * s, h * T * s); }
+    };
+    for (const m of onScreen) {
+      for (const it of m.interactables) {
+        const type = String(it.type ?? '');
+        if (type === 'area_exit') box(m, it.x, it.y, it.width ?? 1, it.height ?? 1, MARKS.exit, false);
+        else if (type.startsWith('metal_fence')) box(m, it.x + 0.25, it.y + 0.25, 0.5, 0.5, MARKS.fence, true);
+        else if (/crate|barrel|box/.test(type)) box(m, it.x + 0.2, it.y + 0.2, 0.6, 0.6, MARKS.container, true);
+        else if (type === 'wooden_sign') box(m, it.x + 0.25, it.y + 0.25, 0.5, 0.5, MARKS.sign, true);
+        else if (it.destination) box(m, it.x, it.y, 1, 1, MARKS.door, false);
+      }
+      for (const g of m.mountedWeapons) box(m, g.x + 0.1, g.y + 0.1, 0.8, 0.8, MARKS.gun, true);
+      if (m.boss) box(m, m.boss.x, m.boss.y, 2, 2, MARKS.boss, false);
+      if (typeof m.spawnX === 'number') box(m, m.spawnX, m.spawnY, 1, 1, MARKS.spawn, true);
+    }
+  }
+
+  if (ui.outlines.checked) {
+    ctx.font = `${12 * dpr()}px monospace`;
+    for (const m of onScreen) {
+      const [sx, sy] = toScreen(m.x, m.y);
+      const w = m.width * T * s, h = m.height * T * s;
+      ctx.strokeStyle = 'rgba(255,255,255,.35)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(sx, sy, w, h);
+      if (w < 60 * dpr()) continue; // a label wider than its room only buries its neighbours
+      const label = m.indoor ? m.id : `${m.id} ${m.name} (${m.difficulty ?? 'safe'})`;
+      ctx.fillStyle = 'rgba(0,0,0,.6)';
+      ctx.fillRect(sx, sy, ctx.measureText(label).width + 8 * dpr(), 16 * dpr());
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, sx + 4 * dpr(), sy + 12 * dpr());
+    }
+  }
+
+  const filling = [...targets.values()].flat().filter((p) => !p.done).length;
+  updateHud(filling);
+  saveHash();
+  if (filling) requestDraw();
+}
+
+let mouse = null;
+function updateHud(filling = 0) {
+  const view = activeView();
+  const where = state.mode === 'indoor' ? `indoor layer ${state.layer}/${maxDepth}` : 'overworld';
+  const lines = [`${where}  zoom ${cam.zoom.toFixed(3)}  level 1/${1 / LEVELS[levelFor(cam.zoom)]}  pages ${pages.size} (${(cacheBytes / 1048576).toFixed(0)} MB)${filling ? `  filling ${filling}` : ''}`];
+  if (status) lines.push(status);
+  if (terrainStatus) lines.push(terrainStatus);
+  if (mouse) {
+    const tx = Math.floor((cam.x + mouse.x / cam.zoom) / T), ty = Math.floor((cam.y + mouse.y / cam.zoom) / T);
+    lines.push(`world tile ${tx}, ${ty}`);
+    const m = view.maps.findLast((m) => tx >= m.x && tx < m.x + m.width && ty >= m.y && ty < m.y + m.height);
+    if (m) {
+      const lx = tx - m.x, ly = ty - m.y;
+      lines.push(`${m.id} ${m.name}  local ${lx}, ${ly}${m.parent ? `  under ${m.parent}` : ''}`);
+      for (const l of m.layers) {
+        const gid = l.data[ly * m.width + lx];
+        if (gid) lines.push(`  ${l.name.padEnd(15)} ${String(gid).padStart(7)}  ${owner(gid)?.name ?? '?'}`);
+      }
+    }
+  }
+  lines.push('drag / arrows / wasd: pan   wheel / + -: zoom   0: fit   m: mode   [ ]: layer   b: biome');
+  hud.textContent = lines.join('\n');
+}
+
+function setView(mode, layer = state.layer) {
+  state.mode = mode === 'indoor' && maxDepth ? 'indoor' : 'overworld';
+  state.layer = Math.min(maxDepth, Math.max(1, layer));
+  ui.mode.value = state.mode;
+  ui.layer.value = state.layer;
+  ui.layer.disabled = state.mode !== 'indoor';
+  activeView();
+  requestDraw();
+}
+
+function zoomAt(factor, sx, sy) {
+  const wx = cam.x + sx / cam.zoom, wy = cam.y + sy / cam.zoom;
+  cam.zoom = Math.min(16, Math.max(0.01, cam.zoom * factor));
+  cam.x = wx - sx / cam.zoom;
+  cam.y = wy - sy / cam.zoom;
+  requestDraw();
+}
+
+let drag = null;
+canvas.addEventListener('mousedown', (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.classList.add('drag'); });
+addEventListener('mouseup', () => { drag = null; canvas.classList.remove('drag'); });
+addEventListener('mousemove', (e) => {
+  mouse = { x: e.clientX, y: e.clientY };
+  if (drag) {
+    cam.x -= (e.clientX - drag.x) / cam.zoom;
+    cam.y -= (e.clientY - drag.y) / cam.zoom;
+    drag = { x: e.clientX, y: e.clientY };
+    requestDraw();
+  } else updateHud();
+});
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, { passive: false });
+
+// Held keys pan smoothly, a fixed screen speed whatever the zoom.
+const held = new Set();
+const PAN = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1] };
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT') return;
+  if (PAN[e.key]) { e.preventDefault(); if (!held.size) requestAnimationFrame(panLoop); held.add(e.key); }
+  else if (e.key === '+' || e.key === '=') zoomAt(1.25, innerWidth / 2, innerHeight / 2);
+  else if (e.key === '-') zoomAt(0.8, innerWidth / 2, innerHeight / 2);
+  else if (e.key === '0') fitView();
+  else if (e.key === 'm') setView(state.mode === 'indoor' ? 'overworld' : 'indoor');
+  else if (e.key === ']') setView('indoor', state.mode === 'indoor' ? state.layer + 1 : 1);
+  else if (e.key === '[') setView(state.layer > 1 ? 'indoor' : 'overworld', state.layer - 1);
+  else if (e.key === 'b') { ui.biome.checked = !ui.biome.checked; requestDraw(); }
+  else if (e.key === 'u') { ui.under.checked = !ui.under.checked; requestDraw(); }
+  else if (e.key === 'g') { ui.outlines.checked = !ui.outlines.checked; requestDraw(); }
+  else if (e.key === 'i') { ui.marks.checked = !ui.marks.checked; requestDraw(); }
+});
+addEventListener('keyup', (e) => held.delete(e.key));
+addEventListener('blur', () => held.clear());
+let last = 0;
+function panLoop(t) {
+  if (!held.size) { last = 0; return; }
+  const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+  last = t;
+  const step = 900 * dt / cam.zoom;
+  for (const k of held) { cam.x += PAN[k][0] * step; cam.y += PAN[k][1] * step; }
+  requestDraw();
+  requestAnimationFrame(panLoop);
+}
+
+ui.fit.onclick = fitView;
+ui.biome.onchange = ui.under.onchange = ui.outlines.onchange = ui.marks.onchange = requestDraw;
+ui.mode.onchange = () => { setView(ui.mode.value); ui.mode.blur(); };
+ui.layer.onchange = () => { setView('indoor', Number(ui.layer.value)); ui.layer.blur(); };
+ui.jump.onchange = () => {
+  const m = maps.find((m) => m.id === ui.jump.value);
+  if (m) {
+    setView(m.indoor ? 'indoor' : 'overworld', m.depth);
+    fitRect(m.x, m.y, m.x + m.width, m.y + m.height);
+  }
+  ui.jump.value = '';
+  ui.jump.blur();
+};
+
+// `#tileX,tileY,zoom,mode,layer` is the screen centre and view, kept current so a reload after a regen stays put.
+let hashTimer = 0;
+function saveHash() {
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => {
+    const tx = (cam.x + innerWidth / cam.zoom / 2) / T, ty = (cam.y + innerHeight / cam.zoom / 2) / T;
+    history.replaceState(null, '', `#${tx.toFixed(1)},${ty.toFixed(1)},${cam.zoom.toFixed(3)},${state.mode},${state.layer}`);
+  }, 200);
+}
+
+addEventListener('resize', resize);
+resize();
+const [hx, hy, hz, hmode, hlayer] = location.hash.slice(1).split(',');
+setView(hmode === 'indoor' ? 'indoor' : 'overworld', Number(hlayer) || 1);
+if (Number(hz) > 0) {
+  cam.zoom = Number(hz);
+  cam.x = Number(hx) * T - innerWidth / cam.zoom / 2;
+  cam.y = Number(hy) * T - innerHeight / cam.zoom / 2;
+} else fitView();
+</script>
+</body>
+</html>

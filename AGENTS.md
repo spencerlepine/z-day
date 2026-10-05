@@ -117,6 +117,16 @@ for values genuinely shared across domains.
 - The W-press priority chain lives in `SlotBarHUD.ts` (loot → tame → build → consume). New
   W behaviours slot into that chain and return whether they claimed the press; only show a hint
   when the action would succeed.
+- In game, the only input is one `ControllerFrame` per loop (`Input.setFrame`). Never add a
+  `window` key listener to an in-game surface; read `Input` (DOM menus: `pumpMenuNavigation`).
+
+**AI contract (`src/contract/`) is frozen** — trained agents depend on it.
+- Its enums and payload fields are append-only: never rename, reorder, remove or re-mean one.
+- `src/__tests__/contract/` must never be edited to make a game change pass; an edit there is a
+  `schema_version` bump. If one fails, the game change is wrong.
+- New content must map to a contract category (`entities/ContractContent.ts`, `contract/Categories.ts`);
+  `categories.test.ts` fails the build on an item without one.
+- Contract events are emitted only at the choke points above; emitting never affects gameplay.
 
 ---
 

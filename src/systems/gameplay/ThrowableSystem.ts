@@ -911,7 +911,7 @@ export class ThrowableSystem {
     if (this.camera) this.camera.shakeAt(e.x, e.y);
 
     // Deal blast damage to enemies
-    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage, e.damageType, e.debuff);
+    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage, e.damageType, e.debuff, e.throwType);
 
     // Blast damages the player too — through damagePlayer, so it carries the full
     // feedback set (this path used to write the store directly and skip sound/blood).
@@ -920,7 +920,7 @@ export class ThrowableSystem {
     const pdx = playerCX - e.x;
     const pdy = playerCY - e.y;
     if (Math.sqrt(pdx * pdx + pdy * pdy) <= e.blastRadius) {
-      this.enemySystem.damagePlayer(e.damage, playerCX, playerCY, { damageType: e.damageType });
+      this.enemySystem.damagePlayer(e.damage, playerCX, playerCY, { damageType: e.damageType, source: e.throwType });
       if (e.debuff) applyDebuff(player, e.debuff);
     }
 
@@ -983,7 +983,7 @@ export class ThrowableSystem {
    * the player, interactables, or fuel containers.
    */
   private applyImpactDamage(e: ThrowableEntity) {
-    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage);
+    this.damageEnemiesInRadius(e.x, e.y, e.blastRadius, e.damage, DEFAULT_DAMAGE_TYPE, null, e.throwType);
   }
 
   /**
@@ -998,6 +998,7 @@ export class ThrowableSystem {
     damage: number,
     damageType = DEFAULT_DAMAGE_TYPE,
     debuff: DebuffApplication | null = null,
+    source?: string,
   ) {
     const enemies = this.enemySystem.getEnemies();
     for (let i = enemies.length - 1; i >= 0; i--) {
@@ -1006,7 +1007,7 @@ export class ThrowableSystem {
       const dx = enemy.centerX - x;
       const dy = enemy.centerY - y;
       if (Math.sqrt(dx * dx + dy * dy) <= radius) {
-        this.enemySystem.damageEnemy(i, damage, { alert: true, damageType });
+        this.enemySystem.damageEnemy(i, damage, { alert: true, damageType, source });
         // Applied after the hit, and only to something still standing — `applyDebuff` refuses if
         // the target resists the affliction's damage type. For a burn zone this fires on every
         // tick, which is exactly what refreshes the timer while the victim stays in the fire.
@@ -1020,7 +1021,7 @@ export class ThrowableSystem {
   /** One damage tick of a molotov fire zone, hitting enemies and the player alike. */
   private applyBurnDamage(e: ThrowableEntity) {
     // Damage enemies in burn radius
-    this.damageEnemiesInRadius(e.x, e.y, e.burnRadius, e.damage, e.damageType, e.debuff);
+    this.damageEnemiesInRadius(e.x, e.y, e.burnRadius, e.damage, e.damageType, e.debuff, e.throwType);
 
     // Damage player if in radius (molotov friendly fire). Sound is silenced: a burn
     // ticks every interval, and a hurt cry per tick would be spam.
@@ -1029,7 +1030,7 @@ export class ThrowableSystem {
     const bdx = playerCX - e.x;
     const bdy = playerCY - e.y;
     if (Math.sqrt(bdx * bdx + bdy * bdy) <= e.burnRadius) {
-      this.enemySystem.damagePlayer(e.damage, playerCX, playerCY, { sound: null, damageType: e.damageType });
+      this.enemySystem.damagePlayer(e.damage, playerCX, playerCY, { sound: null, damageType: e.damageType, source: e.throwType });
       // Re-applied every tick the player stands in the fire, so the burn's own clock only starts
       // once they step out of the radius.
       if (e.debuff) applyDebuff(player, e.debuff);

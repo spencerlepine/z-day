@@ -1,0 +1,152 @@
+# SENTRY M1919: a Browning M1919A4 .30 cal on a tall standing tripod, the first of the SENTRY
+# class: stationary guns placed facing one way (east / west / north / south) that only traverse
+# inside a cone. No turntable: the tripod stays put and only the gun swivels on its head, so the
+# gunner can stand in one fixed spot behind the grips and the art never has to spin under him.
+#
+# THE SHEETS ARE FOUR-DIRECTIONAL (down / right / up, the game mirrors left) - the placement
+# facing. `traverse` is the cone: the gun (bone `top`) swung -45 to +45 degrees in 15 degree
+# steps, 7 frames per facing, frame 3 = straight ahead. `idle` is frame 3 alone. A game that
+# wants a 60 degree cone uses frames 1..5.
+#
+# THE GUNNER is NOT on the turret axis (unlike the mounted guns): he stands at `sentry.gunner`
+# (model metres, before `stylize`) behind the tripod, facing the gun's yaw. The preview script
+# (scripts/sentry-weapons/make-previews.py) prints his pixel offset per facing. Draw order: gun
+# over gunner for down and right (he is behind it), gunner over gun for up.
+#
+# READS AS "A .30 CAL ON A TRIPOD" because of the three splayed olive legs and the long
+# perforated barrel jacket against a short boxy receiver; the ammo can rides on the gun's left.
+#
+# Scale and outline match the player (10.2 px/m, `stylize` 1.3, like the mounted guns).
+# Authoring space: +x = where the barrel points at rest, +y = the gun's left, origin = the
+# tripod's pivot on the ground (the sentry's world position and the sprite's anchor).
+
+name: sentry-m1919
+description: A Browning .30 cal on a tall standing tripod - a sentry gun placed facing one way, traversing a 90 degree cone; the gunner stands behind it.
+palette: apocalypse
+frame: [56, 56]
+stylize: [1.3, 1.3, 1.3]
+
+sentry:
+  gunner: [-0.46, 0]      # where the player stands, model metres
+  cone: 45                # half-angle the art covers, degrees
+  step: 15
+
+camera:
+  elevation: 35
+  scale: 10.2
+  anchor: [28, 36.5]
+  fit: [idle, traverse]
+
+output:
+  sheet_name: "56x56-{anim}-sheet"
+  columns: 7
+  required: [idle, traverse]
+
+materials:
+  gun:    {ramp: gunmetal}
+  black:  {ramp: tactical_black}
+  legs:   {ramp: olive_drab}
+  feet:   {ramp: olive_webbing}
+  can:    {ramp: olive_light}
+  brass:  {ramp: brass, priority: 2}
+  hole:   {color: nose, priority: 2}
+  fwhite: {color: flash_white, priority: 6}
+  forange: {color: flash_orange, priority: 5}
+
+groups:
+  tripod: {k: 0.02}
+  head:   {k: 0.0, join: 0.0}
+  gun:    {k: 0.0, join: 0.0}
+  belt:   {k: 0.0, join: 0.0}
+  flash:  {k: 0.0, join: 0.0}
+
+bones:
+  - {name: root, pivot: [0, 0, 0]}
+  - {name: top,  parent: root, pivot: [0, 0, 0.62]}    # the gun; turns on the tripod head
+  - {name: flash, parent: top, pivot: [0.87, 0, 0.77], scale: 0.001}   # muzzle flash; `fire` grows it
+
+parts:
+  # --- tripod: one leg forward, two splayed back-and-out so the gunner stands between them
+  - {name: leg_front, bone: root, group: tripod, mat: legs,
+     cone: {a: [0, 0, 0.6], b: [0.5, 0, 0.02], r1: 0.05, r2: 0.04}}
+  - {name: leg_back, bone: root, group: tripod, mat: legs, mirror: true,
+     cone: {a: [0, 0, 0.6], b: [-0.26, 0.42, 0.02], r1: 0.05, r2: 0.04}}
+  - {name: foot_front, bone: root, group: tripod, mat: feet,
+     box: {c: [0.5, 0, 0.025], half: [0.06, 0.04, 0.025], radius: 0.01}}
+  - {name: foot_back, bone: root, group: tripod, mat: feet, mirror: true,
+     box: {c: [-0.26, 0.42, 0.025], half: [0.05, 0.05, 0.025], radius: 0.01}}
+  - {name: hub, bone: root, group: tripod, mat: gun,
+     cone: {a: [0, 0, 0.54], b: [0, 0, 0.64], r1: 0.07, r2: 0.07}}
+
+  # --- turning head: cradle and the gun, all on `top`
+  - {name: cradle, bone: top, group: head, mat: gun,
+     box: {c: [0.02, 0, 0.68], half: [0.08, 0.06, 0.04], radius: 0.015}}
+  - name: receiver
+    bone: top
+    group: gun
+    mat: black
+    regions: [{where: "z > 0.84", mat: gun}]                 # top cover
+    box: {c: [0.0, 0, 0.77], half: [0.21, 0.08, 0.085], radius: 0.015}
+  - {name: grip, bone: top, group: gun, mat: black,
+     cone: {a: [-0.18, 0, 0.72], b: [-0.22, 0, 0.6], r1: 0.045, r2: 0.04}}
+  - {name: buffer, bone: top, group: gun, mat: gun,
+     cone: {a: [-0.2, 0, 0.78], b: [-0.26, 0, 0.78], r1: 0.045, r2: 0.045}}
+  - name: jacket
+    bone: top
+    group: gun
+    mat: gun
+    regions:
+      - {where: "(np.sin(x * 46) > 0.3) & (np.cos(4 * np.arctan2(y, z - 0.77)) > 0.2)", mat: hole}
+    cone: {a: [0.2, 0, 0.77], b: [0.66, 0, 0.77], r1: 0.078, r2: 0.078}
+  - {name: barrel, bone: top, group: gun, mat: black,
+     cone: {a: [0.66, 0, 0.77], b: [0.82, 0, 0.77], r1: 0.045, r2: 0.045}}
+  - {name: front_sight, bone: top, group: gun, mat: black,
+     box: {c: [0.6, 0, 0.87], half: [0.025, 0.02, 0.03]}}
+  - {name: muzzle, bone: top, group: gun, mat: gun,
+     cone: {a: [0.8, 0, 0.77], b: [0.86, 0, 0.77], r1: 0.055, r2: 0.055}}
+
+  # --- ammo: an olive can on the gun's left, the belt rising into the feed tray
+  - {name: ammo_can, bone: top, group: gun, mat: can,
+     box: {c: [0.04, 0.19, 0.66], half: [0.09, 0.07, 0.08], radius: 0.01}}
+  - name: belt
+    bone: top
+    group: belt
+    mat: brass
+    regions:
+      - {where: "np.sin(y * 80) > 0.6", mat: hole}
+    cone: {a: [0.04, 0.16, 0.74], b: [0.04, 0.06, 0.79], r1: 0.04, r2: 0.04}
+
+  # --- muzzle flash on `top` (hidden at rest: bone `flash` is scale 0.001): white core, orange star
+  - {name: flash_core, bone: flash, group: flash, mat: fwhite,
+     ellipsoid: {c: [0.92, 0, 0.77], r: [0.07, 0.055, 0.055]}}
+  - {name: flash_tongue, bone: flash, group: flash, mat: fwhite,
+     regions: [{where: "x > 1.03", mat: forange}],
+     cone: {a: [0.92, 0, 0.77], b: [1.12, 0, 0.77], r1: 0.05, r2: 0.028}}
+  - {name: flash_spike_up, bone: flash, group: flash, mat: forange,
+     cone: {a: [0.91, 0, 0.77], b: [1.01, 0, 0.89], r1: 0.042, r2: 0.024}}
+  - {name: flash_spike_down, bone: flash, group: flash, mat: forange,
+     cone: {a: [0.91, 0, 0.77], b: [1.01, 0, 0.65], r1: 0.042, r2: 0.024}}
+  - {name: flash_spike, bone: flash, group: flash, mat: forange, mirror: true,
+     cone: {a: [0.91, 0, 0.77], b: [1.01, 0.12, 0.77], r1: 0.042, r2: 0.024}}
+
+animations:
+  idle:
+    fps: 1
+    loop: true
+    frames: 1
+    channels: {}
+  traverse:
+    fps: 8
+    loop: false
+    frames: 7
+    channels:
+      top.yaw: "-45 + 15*f"
+  fire:                      # 3 flash frames at each of the 7 cone steps: frame = flash*7 + step
+    fps: 24
+    loop: false
+    frames: 21
+    channels:
+      top.yaw: "-45 + 15*(f % 7)"
+      flash.scale: "seq(f // 7, [850, 1150, 500])"
+      flash.roll: "seq(f // 7, [0, 45, 0])"
+

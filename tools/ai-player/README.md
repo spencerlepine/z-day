@@ -73,7 +73,7 @@ models/                     committed: promoted models only (<name>.npz + <name>
 runs/<run>/                 git-ignored
   state/latest.npz, best.npz, state.json
   members/gen_XXXX/mNN.npz + members.json    only for recorded generations (record_every)
-  videos/gen_XXXX/mNN.mp4 + mNN.json
+  videos/gen_XXXX/mNN_p01.mp4, mNN_p02.mp4, … + mNN.json   parts of video_chunk_minutes
   logs/fitness.csv
 ```
 

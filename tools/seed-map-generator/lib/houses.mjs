@@ -1,6 +1,6 @@
 // House interiors: the FLAT-suite floorplans behind a residential building's door (`CONFIG.houseInteriors`).
 
-import { INDOOR_PIERS, INDOOR_WALLS } from './tiles.mjs';
+import { INDOOR_FACES, INDOOR_PIERS, INDOOR_WALLS } from './tiles.mjs';
 import { CONFIG } from './config.mjs';
 import { createRng, rngSeed } from './rng.mjs';
 import { hashString } from './containers.mjs';
@@ -14,7 +14,9 @@ export const HOUSE_ZONES = ['living', 'kitchen', 'bedroom', 'bathroom'];
 /** The config block each house kind is rolled from: a trailer is a house with its own floorplans and sets. */
 const HOUSE_KINDS = { house: 'houseInteriors', trailer: 'trailerInteriors', cabin: 'cabinInteriors', garage: 'garageInteriors', storefront: 'storefrontInteriors',
   motel: 'motelInteriors', 'motel-office': 'motelOfficeInteriors', 'cabin-shed': 'cabinInteriors', kiosk: 'kioskInteriors',
-  farmhouse: 'farmhouseInteriors', 'ranger-station': 'rangerInteriors', shanty: 'shantyInteriors', diner: 'dinerInteriors' };
+  farmhouse: 'farmhouseInteriors', 'ranger-station': 'rangerInteriors', shanty: 'shantyInteriors', diner: 'dinerInteriors',
+  greenhouse: 'greenhouseInteriors', boathouse: 'boathouseInteriors', 'stilt-shack': 'stiltShackInteriors', church: 'churchInteriors', mausoleum: 'mausoleumInteriors', barracks: 'barracksInteriors', 'mess-hall': 'messHallInteriors', 'radio-shack': 'radioShackInteriors', quonset: 'quonsetInteriors',
+  'gun-shop': 'gunShopInteriors', 'auto-shop': 'autoShopInteriors', police: 'policeInteriors' };
 
 /** A rolled house's config block (`CONFIG.houseInteriors`, `CONFIG.trailerInteriors`, `CONFIG.cabinInteriors`). */
 export function houseConfig(house) {
@@ -43,6 +45,8 @@ export function rollHouseKind(mapId, chunkName) {
   if (kiosk.rooms.includes(chunkName) && createRng(rngSeed ^ hashString(mapId) ^ kiosk.seedSalt ^ 0x6A5)() < kiosk.chance) return 'kiosk';
   const diner = CONFIG.dinerInteriors;
   if (diner.rooms.includes(chunkName) && createRng(rngSeed ^ hashString(mapId) ^ diner.seedSalt ^ 0xD1E)() < diner.chance) return 'diner';
+  const gunShop = CONFIG.gunShopInteriors;
+  if (gunShop.rooms.includes(chunkName) && createRng(rngSeed ^ hashString(mapId) ^ gunShop.seedSalt ^ 0x6A7)() < gunShop.chance) return 'gun-shop';
   if (CONFIG.storefrontInteriors.rooms.includes(chunkName)) return 'storefront';
   const cfg = CONFIG.trailerInteriors;
   if (!cfg.rooms.includes(chunkName)) return 'house';
@@ -78,11 +82,12 @@ export function rollHouse(mapId, kind = 'house') {
 
   const zones = Object.fromEntries(Object.entries(plan.zones)
     .map(([name, r]) => [name, { x: mirrored ? width - r.x - r.w : r.x, y: r.y, w: r.w, h: r.h }]));
-  const piers = plan.piers.map((p) => ({ x: fx(p.x), gap: p.gap }));
+  const piers = plan.piers.map((p) => ({ x: fx(p.x), gap: p.gap, ...(p.material ? { material: p.material } : {}) }));
   const partitions = plan.partitions.map((p) => ({
     row: p.row,
     from: mirrored ? (p.from === 'west' ? 'east' : 'west') : p.from,
     to: fx(p.to),
+    ...(p.material ? { material: p.material } : {}),
   }));
   const wallMaterials = Object.fromEntries(Object.keys(zones)
     .map((z) => [z, weightedKey(cfg.walls[z], Object.keys(cfg.walls[z]), roll())]));
@@ -108,6 +113,15 @@ export function rollHouse(mapId, kind = 'house') {
         .filter((x) => x >= r.x && x < r.x + r.w);
       return xs.length ? [{ decor, x: xs[Math.floor(roll() * xs.length)], y: r.y, ...(keepClear ? { keepClear } : {}) }] : [];
     }
+    // `wall: 'pier'`: the zone's north-run column right beside one of its piers (the mess hall's serving window).
+    if (wall === 'pier') {
+      const xs = !r || r.y !== 1 ? [] : piers.flatMap((p) => [p.x - 1, p.x + 1])
+        .filter((x) => x >= r.x && x < r.x + r.w && Math.abs(x - exitX) > 1 && !pinned.has(x));
+      if (!xs.length) return [];
+      const px = xs[Math.floor(roll() * xs.length)];
+      pinned.add(px);
+      return [{ decor, x: px }];
+    }
     const xs = r ? Array.from({ length: r.w }, (_, k) => r.x + k).filter((x) => Math.abs(x - exitX) > 1 && !pinned.has(x)) : [];
     if (!xs.length) return [];
     const px = xs[Math.floor(roll() * xs.length)];
@@ -116,7 +130,7 @@ export function rollHouse(mapId, kind = 'house') {
   });
 
   return {
-    kind, floorplan: plan.name, mirrored, skin, width, height, exitX,
+    kind, floorplan: plan.name, mirrored, skin, width, height, exitX, northDepth: cfg.northDepth ?? 0,
     zones, zoneGrid: zoneGridOf(zones, width, height), wallMaterials, piers, partitions, lore,
     ...(plan.containerTypes ? { containerTypes: plan.containerTypes } : {}),
   };
@@ -147,7 +161,9 @@ export function zoneAt(house, x, y) {
  * north band and rising from the south wall, the gap between them a doorway) and horizontal walls
  * run off the west or east wall that stop short (`INDOOR_WALLS.RUN_N`, closed by `RUN_N_END_E` /
  * `RUN_N_END_W`), the shortfall the doorway — the same pieces, and the same rules, as
- * `paintRoomInterior` / `paintSideRoom`. Returns the passage cells (every doorway between zones).
+ * `paintRoomInterior` / `paintSideRoom`. Under a tall north wall (`northDepth` 1: a church) a partition
+ * is tall too, an `INDOOR_FACES` END row under its run, and its doorway two rows deep.
+ * Returns the passage cells (every doorway between zones).
  */
 export function paintHouseLayout(structureLayer, width, height, house) {
   const wall = (x, y, gid) => { structureLayer[y * width + x] = gid; };
@@ -165,17 +181,21 @@ export function paintHouseLayout(structureLayer, width, height, house) {
     for (let y = g0; y <= g1; y++) passages.push(y * width + x);
   }
 
+  const tall = house.northDepth > 0 ? 1 : 0;
   for (const { row, from, to } of house.partitions) {
     const west = from === 'west';
     const [x0, x1] = west ? [1, to] : [to, width - 2];
     for (let x = x0; x <= x1; x++) {
       const end = west ? x === x1 : x === x0;
       wall(x, row, end ? (west ? INDOOR_WALLS.RUN_N_END_E : INDOOR_WALLS.RUN_N_END_W) : INDOOR_WALLS.RUN_N);
+      if (tall) wall(x, row + 1, end ? (west ? INDOOR_FACES.END_E : INDOOR_FACES.END_W) : INDOOR_FACES.END);
     }
     // The doorway: open floor from the wall's cut end to the next wall along the row.
     const step = west ? 1 : -1;
-    for (let x = (west ? x1 : x0) + step; x > 0 && x < width - 1 && structureLayer[row * width + x] === 0; x += step) {
-      passages.push(row * width + x);
+    for (let y = row; y <= row + tall; y++) {
+      for (let x = (west ? x1 : x0) + step; x > 0 && x < width - 1 && structureLayer[y * width + x] === 0; x += step) {
+        passages.push(y * width + x);
+      }
     }
   }
   return passages;
@@ -192,7 +212,9 @@ export function houseWallMaterials(structureLayer, width, height, house) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
       if (structureLayer[i] === 0) continue;
-      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+      // A tall wall's run (`northDepth`) faces the floor under its face row, not what is behind it.
+      const faced = house.northDepth > 0 && [INDOOR_FACES.END, INDOOR_FACES.END_E, INDOOR_FACES.END_W].includes(structureLayer[i + width]);
+      for (const [dx, dy] of [...(faced ? [[0, 2]] : []), [0, 1], [1, 0], [-1, 0], [0, -1]]) {
         const nx = x + dx;
         const ny = y + dy;
         if (nx < 1 || ny < 1 || nx > width - 2 || ny > height - 2 || structureLayer[ny * width + nx] !== 0) continue;
@@ -200,6 +222,20 @@ export function houseWallMaterials(structureLayer, width, height, house) {
         if (zone) { out.set(i, house.wallMaterials[zone]); break; }
       }
     }
+  }
+  // `partitionMaterial`: the partitions' and piers' bodies in their own material (the gun shop's cage);
+  // where they meet the ring stays the zone's. A plan's pier / partition may name its own `material`
+  // (the police station's cell bars on one pier only).
+  const partitionMaterial = houseConfig(house).partitionMaterial;
+  const rows = house.northDepth > 0 ? 1 : 0;
+  for (const { row, from, to, material = partitionMaterial } of house.partitions) {
+    if (!material) continue;
+    const [x0, x1] = from === 'west' ? [1, to] : [to, width - 2];
+    for (let y = row; y <= row + rows; y++) for (let x = x0; x <= x1; x++) if (structureLayer[y * width + x]) out.set(y * width + x, material);
+  }
+  for (const { x, material = partitionMaterial } of house.piers) {
+    if (!material) continue;
+    for (let y = 1; y < height - 1; y++) if (structureLayer[y * width + x]) out.set(y * width + x, material);
   }
   return out;
 }

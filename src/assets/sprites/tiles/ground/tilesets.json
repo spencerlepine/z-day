@@ -1,6 +1,109 @@
 {
   "tilesets": [
     {
+      "name": "concrete-military",
+      "image": "/sprites/tiles/ground/16x16-concrete-military.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 2401
+    },
+    {
+      "name": "linoleum-olive",
+      "image": "/sprites/tiles/ground/16x16-linoleum-olive.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 2421
+    },
+    {
+      "name": "military-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-military-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 6,
+      "firstgid": 2441,
+      "decals": [
+        "center_line_0_0",
+        "center_line_0_1",
+        "center_line_0_2",
+        "center_line_worn_0_0",
+        "center_line_worn_0_1",
+        "center_line_worn_0_2",
+        "center_line_ew_0_0",
+        "center_line_ew_1_0",
+        "center_line_ew_2_0",
+        "center_line_ew_worn_0_0",
+        "center_line_ew_worn_1_0",
+        "center_line_ew_worn_2_0",
+        "boot_prints",
+        "scuff_marks",
+        "mud",
+        "grime",
+        "shell_casings",
+        "dog_tags",
+        "cigarette_butts",
+        "paperwork",
+        "mre_wrapper",
+        "playing_cards",
+        "blood",
+        "blood_drag",
+        "glass",
+        "dust"
+      ]
+    },
+    {
+      "name": "floor-garage-pit",
+      "firstgid": 2481,
+      "image": "/sprites/tiles/ground/16x16-floor-garage-pit.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 3,
+      "rows": 2,
+      "decals": [
+        "service_pit_0_0",
+        "service_pit_0_1",
+        "service_pit_0_2",
+        "service_pit_open_0_0",
+        "service_pit_open_0_1",
+        "service_pit_open_0_2"
+      ]
+    },
+    {
+      "name": "crypt-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-crypt-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 2501,
+      "decals": [
+        "cobweb_nw",
+        "cobweb_ne",
+        "cobweb",
+        "cobweb_torn",
+        "bones",
+        "skull",
+        "ribs",
+        "bone_fragments",
+        "stone_chips",
+        "rubble",
+        "dust_drift",
+        "dust_footprints",
+        "rat_droppings",
+        "dried_flowers",
+        "wilted_wreath",
+        "coffin_splinters",
+        "bone_pile_0_0",
+        "bone_pile_1_0",
+        "bone_pile_0_1",
+        "bone_pile_1_1"
+      ]
+    },
+    {
       "name": "rocks",
       "image": "/sprites/tiles/ground/64x64-rocks.png",
       "tileWidth": 64,
@@ -424,7 +527,7 @@
       "tileWidth": 16,
       "tileHeight": 16,
       "columns": 5,
-      "rows": 5,
+      "rows": 7,
       "firstgid": 1561,
       "decals": [
         "doormat_0_0",
@@ -448,7 +551,17 @@
         "water_stain",
         "boot_prints",
         "grit",
-        "wrappers"
+        "wrappers",
+        "counter_mat_0_0",
+        "counter_mat_1_0",
+        "counter_mat_2_0",
+        "counter_mat_worn_0_0",
+        "counter_mat_worn_1_0",
+        "counter_mat_worn_2_0",
+        "shell_casings",
+        "loose_ammo",
+        "shotgun_shells",
+        "ammo_box"
       ]
     },
     {
@@ -474,7 +587,11 @@
         "splinters",
         "batteries",
         "wrappers",
-        "grit"
+        "grit",
+        "tin_cans",
+        "burnt_paper",
+        "cigarette_butts",
+        "blanket_scrap"
       ]
     },
     {
@@ -862,6 +979,182 @@
         "oil_slick_1_0",
         "oil_slick_0_1",
         "oil_slick_1_1"
+      ]
+    },
+    {
+      "name": "diner-checker",
+      "image": "/sprites/tiles/ground/16x16-diner-checker.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1461
+    },
+    {
+      "name": "kitchen-tile-greasy",
+      "image": "/sprites/tiles/ground/16x16-kitchen-tile-greasy.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1481
+    },
+    {
+      "name": "freezer-floor",
+      "image": "/sprites/tiles/ground/16x16-freezer-floor.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1501
+    },
+    {
+      "name": "diner-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-diner-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1921,
+      "decals": [
+        "grease_spill",
+        "coffee_spill",
+        "broken_plates",
+        "ketchup",
+        "food_scraps",
+        "frost_patch",
+        "ice_puddle",
+        "blood",
+        "blood_drag",
+        "napkins",
+        "cutlery",
+        "glass",
+        "grime",
+        "boot_prints",
+        "water_stain",
+        "sugar_spill"
+      ]
+    },
+    {
+      "name": "rug-plywood",
+      "image": "/sprites/tiles/ground/16x16-rug-plywood.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1881
+    },
+    {
+      "name": "gravel-floor",
+      "image": "/sprites/tiles/ground/16x16-gravel-floor.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1961
+    },
+    {
+      "name": "greenhouse-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-greenhouse-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1981,
+      "decals": [
+        "glass_shards_large",
+        "glass_shards",
+        "glass_glints",
+        "weeds_tuft",
+        "weeds_patch",
+        "dandelions",
+        "potting_soil",
+        "dead_leaves",
+        "pot_shards",
+        "moss",
+        "rain_puddle",
+        "fallen_pane_0_0",
+        "fallen_pane_1_0",
+        "fallen_pane_0_1",
+        "fallen_pane_1_1",
+        "weed_overgrowth_0_0",
+        "weed_overgrowth_1_0",
+        "weed_overgrowth_0_1",
+        "weed_overgrowth_1_1"
+      ]
+    },
+    {
+      "name": "dock-plank",
+      "image": "/sprites/tiles/ground/16x16-dock-plank.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1761
+    },
+    {
+      "name": "dock-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-dock-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 3,
+      "firstgid": 1781,
+      "decals": [
+        "rot_hole",
+        "rot_hole_large",
+        "missing_plank",
+        "damp_rot",
+        "wet_prints",
+        "fish_scales",
+        "fish_guts",
+        "rope_scrap",
+        "bait_spill",
+        "water_puddle",
+        "algae_slime",
+        "grime",
+        "dock_edge_0_0",
+        "dock_edge_1_0"
+      ]
+    },
+    {
+      "name": "stone-flag",
+      "image": "/sprites/tiles/ground/16x16-stone-flag.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1941
+    },
+    {
+      "name": "church-floor-decals",
+      "image": "/sprites/tiles/ground/16x16-church-floor-decals.png",
+      "tileWidth": 16,
+      "tileHeight": 16,
+      "columns": 5,
+      "rows": 4,
+      "firstgid": 1861,
+      "decals": [
+        "runner_0_0",
+        "runner_0_1",
+        "runner_0_2",
+        "runner_worn_0_0",
+        "runner_worn_0_1",
+        "runner_worn_0_2",
+        "runner_torn_0_0",
+        "runner_torn_0_1",
+        "runner_torn_0_2",
+        "candle_wax",
+        "hymnal_pages",
+        "dust",
+        "stained_glass",
+        "splinters",
+        "blood",
+        "blood_drag",
+        "blood_circle_0_0",
+        "blood_circle_1_0",
+        "blood_circle_0_1",
+        "blood_circle_1_1"
       ]
     }
   ]

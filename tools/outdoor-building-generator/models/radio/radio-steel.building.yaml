@@ -1,0 +1,40 @@
+# Radio shacks family (military): a prefab comms hut in olive-drab corrugated steel on a steel frame, galvanized
+# flashing, steel door, a small window west of it, cables run in from the east end into an entry box, flat tar
+# roof with the comms kit: an antenna mast, a satellite dish, three solar panels, a steel water tank.
+name: radio-radio-steel
+description: Comms hut, 3x3 h1, olive corrugated steel, steel door, small window, cable runs, flat tar roof with antenna, dish, solar panels, water tank.
+footprint: [3, 3]
+heights: [1]
+entry: enter
+seed: 383
+materials: {wall: olive_ribbed, roof: roof_tar, trim: trim_galv, door: door_metal}
+roof: {type: flat, fascia: 2, parapet: 1, rim: 2}
+door: {x: 21, w: 10, h: 12}
+parts:
+  - {box: [20, -1, 0, 32, 0.5, 13], mat: trim_galv, decal: true, tag: door-frame}
+  # corner posts of the steel frame
+  - {box: [0, -1, 0, 2, 0.5, 14], mat: trim_galv, decal: true, tag: corner-post}
+  - {box: [46, -1, 0, 48, 0.5, 14], mat: trim_galv, decal: true, tag: corner-post}
+  # cable entry box at the east end, cables up into it and along under the eave
+  - {box: [37, -1, 4, 43, 0, 9], mat: junction_box, tag: junction-box}
+  - {box: [40, -1, 9, 41, 0.5, 14], mat: cable_black, decal: true, tag: cable}
+  - {box: [38, -1, 1, 39, 0.5, 4], mat: cable_black, decal: true, tag: cable}
+  - {box: [33, -1, 12, 40, 0.5, 13], mat: cable_black, decal: true, tag: cable}
+  # up over the edge and across the deck to the mast and the dish
+  - {box: [40, 0, 12, 41, 32, 17], mat: cable_black, decal: true, tag: cable-roof}
+  - {box: [29, 31, 12, 41, 32, 17], mat: cable_black, decal: true, tag: cable-roof}
+features:
+  - {type: window, x: 6, z: 5, w: 8, h: 5, state: intact, conditions: [intact]}
+  - {type: window, x: 6, z: 5, w: 8, h: 5, state: boarded, conditions: [abandoned-1, abandoned-2]}
+  - {type: window, x: 6, z: 5, w: 8, h: 5, state: broken, conditions: [damaged]}
+  - {type: window, x: 6, z: 5, w: 8, h: 5, state: empty, conditions: [burnt]}
+  - {type: window, wall: west, x: 20, z: 5, w: 6, h: 5, state: intact, conditions: [intact, abandoned-1]}
+  - {type: window, wall: west, x: 20, z: 5, w: 6, h: 5, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: west, x: 20, z: 5, w: 6, h: 5, state: broken, conditions: [damaged, burnt]}
+  - {type: solar_panel, x: 14, y: 5, count: 3, w: 7, conditions: [intact, abandoned]}
+  - {type: solar_panel, x: 14, y: 5, count: 3, w: 7, broken: true, seed: 4, conditions: [damaged, burnt]}
+  - {type: antenna, x: 28, y: 30, h: 14, bars: 2, w: 9}
+  - {type: satellite_dish, x: 34, y: 18, r: 4.5}
+  - {type: water_tank, x: 12, y: 26, r: 5, legs: 3, h: 6, cap: 2, mat: tank_olive, cap_mat: quonset_olive}
+  - {type: vent_pipe, x: 36, y: 36, h: 4}
+  - {type: roof_scatter, kinds: [roof_rocks, puddle, stain], count: 2, seed: 7, conditions: [abandoned, damaged, burnt]}

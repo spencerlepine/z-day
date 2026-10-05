@@ -164,6 +164,7 @@ roof: {type: gable, ridge: x, pitch: 0.6, overhang: 2, fascia: 2}   # ridge x: a
 roof: {type: hip, pitch: 0.6}
 roof: {type: shed, low: north, pitch: 0.35}       # lean-to: tall front, falling away (low: south = rising)
 roof: {type: quonset, ridge: y}                   # half cylinder, block height tall; ends are walls
+                                                  # (roof features can't stand on it: see models/quonsets/ for a flat spine block under the crown)
 blocks:
   - {rect: [0, 0, 4, 3], roof: {type: gable}}     # per block: a gable house with a flat-roofed garage
 ```
@@ -333,7 +334,22 @@ wall materials, 50001-54160):
 | `buildings-warehouses` | 260001 | 120 | 4752 (shipped; Industrial Zone, Warehouse District, Factory Grounds `rooms[].art`) |
 | `buildings-bunkers` | 270001 | 64 | 1152 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art`; facades, no doors) |
 | `buildings-churches` | 280001 | 92 | 5664 (shipped; Residential South `rooms[].art`, `perChunk: 1`) |
+| `buildings-boathouses` | 290001 | 72 | 1680 (shipped; Southern Fields, The Dead Zone `rooms[].art`, `anchor: water-north`: on a shore, S only) |
 | `buildings-blast-bunkers` | 300001 | 32 | 672 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art`; S blast door enterable) |
+| `buildings-mausoleums` | 310001 | 160 | 2880 (shipped; companion of churches, `companions`; the open one enterable) |
+| `buildings-autoshops` | 320001 | 72 | 1872 (shipped; Industrial Zone, Warehouse District `rooms[].art`; S office door enterable, bays art) |
+| `buildings-quonsets` | 330001 | 60 | 2304 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art`; S end-wall door enterable) |
+| `buildings-shops` | 340001 | 384 | 8496 (shipped; Town Center `rooms[].art`; S front door enterable) |
+| `buildings-pumphouses` | 350001 | 64 | 864 (shipped; Industrial Zone, Factory Grounds, Southern Fields `rooms[].art`, companion of warehouses; facades) |
+| `buildings-barracks` | 370001 | 72 | 2736 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.5; S entry door enterable, `barracksInteriors`) |
+| `buildings-radio` | 380001 | 60 | 768 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.4, `perChunk: 1`; S steel door enterable) |
+| `buildings-diners` | 390001 | 68 | 1776 (shipped; Town Center `rooms[].art` 0.6, `perChunk: 1`; S front door enterable, `dinerInteriors`) |
+| `buildings-motorpools` | 400001 | 60 | 2688 (shipped; Outskirts East, The Dead Zone `rooms[].art` 0.5, Factory Grounds 0.3; S person door enterable, bays art, `autoShopInteriors`) |
+| `buildings-gunshops` | 410001 | 72 | 1344 (shipped; Town Center `rooms[].art` 0.5, `perChunk: 1`; S front door enterable, `gunShopInteriors`) |
+| `buildings-police` | 420001 | 72 | 2928 (shipped; Town Center `rooms[].art` 1, `perChunk: 1`; S front door enterable) |
+| `buildings-guardshacks` | 430001 | 60 | 432 (shipped; Outskirts East, Factory Grounds, The Dead Zone `rooms[].art` 0.5, `perChunk: 2`, `anchor: opening`: beside a link's road; facades) |
+| `buildings-lab` | 440001 | 60 | 1440 (shipped; The Dead Zone `rooms[].landmarks`, one per world; S steel double door enterable, TODO(lab) destination) |
+| `buildings-firestations` | 450001 | 72 | 2928 (shipped; Town Center `rooms[].art` 0.5, `perChunk: 1`; S person door enterable, bays art) |
 
 Shipping: `--ship` writes `16x16-<sheet>.png` + `<sheet>.json` into
 `src/assets/sprites/tiles/objects/static/` and the door atlas into `.../interactable/`. Don't ship a

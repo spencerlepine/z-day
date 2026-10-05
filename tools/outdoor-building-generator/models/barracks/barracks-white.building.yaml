@@ -1,0 +1,24 @@
+# Barracks family (military checkpoints): a Cold War US Army single-storey barracks. White-painted wood
+# clapboard on a concrete footing, olive-drab trim, a long row of windows, one entry door over a concrete
+# stoop (inside the footprint, under the eave), shallow galvanized tin gable with a turbine vent row on the ridge.
+name: barracks-barracks-white
+description: Army barracks, 8x3 h1, white clapboard, olive trim, concrete footing + stoop, shallow tin gable, turbine vent row, vent pipes.
+footprint: [8, 3]
+heights: [1]
+entry: enter
+seed: 371
+materials: {wall: clapboard_white, roof: roof_tin, trim: trim_olive, door: door_wood}
+roof: {type: gable, ridge: x, pitch: 0.3, overhang: 2}
+door: {x: 51, w: 10, h: 13, sill: 2}
+windows: {spacing: 14, w: 7, h: 7, z: 5, walls: [south, north, east, west]}
+parts:
+  - {box: [-1, -1, 0, 129, 49, 2], mat: block_base, decal: true, tag: footing}
+  - {box: [47, 0, 0, 65, 2, 2], mat: trim_concrete, tag: stoop}
+features:
+  - {type: turbine_vent, x: 13, y: 19}
+  - {type: turbine_vent, x: 45, y: 19}
+  - {type: turbine_vent, x: 77, y: 19}
+  - {type: turbine_vent, x: 109, y: 19}
+  - {type: vent_pipe, x: 30, y: 32, h: 4}
+  - {type: vent_pipe, x: 94, y: 32, h: 4}
+  - {type: roof_scatter, kinds: [stain, moss_patch], count: 3, seed: 5, conditions: [abandoned]}

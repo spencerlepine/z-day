@@ -1,0 +1,43 @@
+# bunker-props' sleeping-bag-vertical slashed open (1x2), for the ransacked shanty: the olive bag
+# knifed down its length, yellowed stuffing tufting out of the cuts, the top flap torn back and the
+# rolled-blanket pillow kicked off to the side. Lies flat: walked over, no collider.
+name: sleeping-bag-torn-vertical
+description: An olive sleeping bag slashed open down its length, stuffing tufting out, the pillow kicked aside.
+cells: [1, 2]
+foot: [8, 30]
+box: null
+shadow: null
+seed: 3
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  bag:      {ramp: army-tent-canvas, bands: [-0.3, 0.15, 0.6]}
+  lining:   {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.6], priority: 2}
+  slash:    {ramp: campfire-char, bands: [0.7, 0.95, 0.99], priority: 3}
+  stuffing: {ramp: diner-stuffing, bands: [-0.3, 0.3], priority: 4}
+  pillow:   {ramp: dead_wood, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  bag:   {k: 0.03}
+  top:   {k: 0.0, join: 0.0}
+  stuff: {k: 0.02, join: 0.0}
+
+parts:
+  - group: bag
+    mat: bag
+    box: {c: [0, 1.0, 0.05], half: [0.3, 0.85, 0.05], radius: 0.045}
+    noise: {amp: 0.012, freq: 8, seed: 2}
+    regions:
+      - {where: "abs(y - 0.45) < 0.025", mat: lining}
+      - {where: "abs(y - 1.15) < 0.025", mat: lining}
+      # two long knife cuts
+      - {where: "(abs(x - 0.06 - 0.05 * np.sin(y * 4)) < 0.03) & (y > 0.35) & (y < 1.45)", mat: slash}
+      - {where: "(abs(x + 0.16 + 0.03 * np.sin(y * 6)) < 0.025) & (y > 0.6) & (y < 1.2)", mat: slash}
+  # the top flap torn back off the corner, lining up
+  - {group: top, mat: lining, box: {c: [-0.1, 1.6, 0.11], half: [0.18, 0.2, 0.02], radius: 0.02}}
+  # stuffing tufting out of the cuts
+  - scatter: {count: 7, within: {c: [0.04, 0.95, 0.1], r: [0.08, 0.45, 0.03]}, shell: 0.2, size: [0.045, 0.06], squash: [1, 1, 0.6], seed: 11}
+    group: stuff
+    mat: stuffing
+  # the pillow kicked off to the side, across the foot of the bag
+  - {group: top, mat: pillow, cone: {a: [-0.2, 0.2, 0.15], b: [0.22, 0.32, 0.15], r1: 0.075, r2: 0.075}}

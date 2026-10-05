@@ -1,0 +1,27 @@
+# Rowboat moored (4x2): the woods' rowboat-beached-horizontal afloat in a boathouse slip, sunk
+# 0.14 m (`sink`) so the ground clip cuts the hull at the waterline and the slip's water tiles show
+# round it; no ground shadow. A second instance on the same foot lays the two oars shipped across
+# the thwarts and the slack bow line. Collides like the outdoor rowboats
+# (the water already does), so the box is theirs.
+name: rowboat-moored-horizontal
+description: A blue-grey wooden rowboat moored afloat in the slip, oars shipped, its bow line tied off to the dock.
+cells: [4, 2]
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  oar:  {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6], priority: 2}
+  rope: {ramp: cabin-burlap, bands: [-0.3, 0.2, 0.7], priority: 2}
+instances:
+  - {include: ../woods-props/rowboat-beached-horizontal.object.yaml, foot: [32, 27], seed: 4, sink: 0.14, shadow: null}
+  - foot: [32, 27]
+    seed: 4
+    sink: 0.14
+    box: null
+    groups: {gear: {k: 0.0}}
+    parts:
+      # oars shipped, blades to the stern, looms crossing the thwarts
+      - {group: gear, mat: oar, cone: {a: [0.85, 0.42, 0.42], b: [-0.95, 0.8, 0.42], r1: 0.03, r2: 0.03}}
+      - {group: gear, mat: oar, rot: [0, 12, 0], box: {c: [-1.12, 0.84, 0.42], half: [0.2, 0.07, 0.015], radius: 0.01}}
+      - {group: gear, mat: oar, cone: {a: [0.85, 0.9, 0.44], b: [-0.95, 0.5, 0.44], r1: 0.03, r2: 0.03}}
+      - {group: gear, mat: oar, rot: [0, -12, 0], box: {c: [-1.12, 0.46, 0.44], half: [0.2, 0.07, 0.015], radius: 0.01}}
+      # bow line off the stem head, slack down into the water
+      - {group: gear, mat: rope, cone: {a: [1.62, 0.66, 0.5], b: [1.86, 0.78, 0.22], r1: 0.035, r2: 0.035}}

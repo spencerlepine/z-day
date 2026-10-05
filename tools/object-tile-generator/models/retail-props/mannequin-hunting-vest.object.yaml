@@ -1,0 +1,59 @@
+# The hunting mannequin (1x2): a faceless pale display mannequin on a steel stand in the sporting goods
+# showroom, dressed in a blaze-orange hunting vest over a brown shirt, olive camo trousers and a
+# blaze-orange cap. Collides on its stand. Base for mannequin-toppled-horizontal.
+name: mannequin-hunting-vest
+description: A faceless shop mannequin in a blaze-orange hunting vest, camo trousers and an orange cap.
+cells: [1, 2]
+foot: [8, 29]
+box: [8, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stand:  {ramp: payphone-steel, bands: [0.0, 0.5, 1.0]}
+  skin:   {ramp: house-enamel, bands: [-0.3, 0.2, 0.7]}
+  camo:   {ramp: army-tent-canvas, bands: [-0.3, 0.2, 0.7]}
+  blot:   {ramp: army-tent-flap, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tan:    {ramp: humvee-tan, bands: [-0.3, 0.2, 0.7], priority: 2}
+  shirt:  {ramp: house-upholstery, bands: [-0.3, 0.2, 0.7]}
+  vest:   {ramp: traffic-cone-orange, bands: [-0.5, 0.0, 0.5], priority: 2}
+  strap:  {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  stand: {k: 0.0}
+  legs: {k: 0.02, join: 0.0}
+  body: {k: 0.03, join: 0.0}
+  head: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: stand, mat: stand, cone: {a: [0, 0.12, 0.0], b: [0, 0.12, 0.03], r1: 0.15, r2: 0.15}}
+  - {group: stand, mat: stand, cone: {a: [0, 0.12, 0.03], b: [0, 0.12, 0.2], r1: 0.025, r2: 0.025}}
+  - group: legs
+    mat: camo
+    cone: {a: [-0.08, 0.12, 0.2], b: [-0.08, 0.12, 0.82], r1: 0.065, r2: 0.08}
+    regions:
+      - {where: "np.sin(z * 31 + x * 11) > 0.55", mat: blot}
+      - {where: "np.sin(z * 23 - x * 17 + 1.5) > 0.75", mat: tan}
+  - group: legs
+    mat: camo
+    cone: {a: [0.08, 0.12, 0.2], b: [0.08, 0.12, 0.82], r1: 0.065, r2: 0.08}
+    regions:
+      - {where: "np.sin(z * 31 + x * 11) > 0.55", mat: blot}
+      - {where: "np.sin(z * 23 - x * 17 + 1.5) > 0.75", mat: tan}
+  # torso in the vest, shirt sleeves, pale hands
+  - group: body
+    mat: vest
+    box: {c: [0, 0.12, 1.08], half: [0.17, 0.1, 0.24], radius: 0.06}
+    regions:
+      - {where: "(abs(x) < 0.025) & (y < 0.05)", mat: strap}
+      - {where: "abs(z - 0.92) < 0.02", mat: strap}
+  - {group: body, mat: shirt, cone: {a: [-0.21, 0.12, 1.26], b: [-0.25, 0.14, 0.92], r1: 0.05, r2: 0.045}}
+  - {group: body, mat: shirt, cone: {a: [0.21, 0.12, 1.26], b: [0.25, 0.14, 0.92], r1: 0.05, r2: 0.045}}
+  - {group: body, mat: skin, ellipsoid: {c: [-0.26, 0.14, 0.86], r: [0.04, 0.04, 0.05]}}
+  - {group: body, mat: skin, ellipsoid: {c: [0.26, 0.14, 0.86], r: [0.04, 0.04, 0.05]}}
+  - {group: body, mat: skin, cone: {a: [0, 0.12, 1.3], b: [0, 0.12, 1.38], r1: 0.04, r2: 0.04}}
+  # faceless head and the blaze-orange cap with its bill to the south
+  - {group: head, mat: skin, ellipsoid: {c: [0, 0.12, 1.48], r: [0.09, 0.1, 0.12]}}
+  - {group: head, mat: vest, ellipsoid: {c: [0, 0.12, 1.56], r: [0.095, 0.105, 0.06]}}
+  - {group: head, mat: vest, box: {c: [0, 0.0, 1.55], half: [0.07, 0.06, 0.01]}}

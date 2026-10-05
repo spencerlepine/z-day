@@ -1,0 +1,29 @@
+# Rowboat swamped (4x2): the moored rowboat holed and settled level to its rubbing strake, sunk
+# 0.3 m, the hollow full of murky bilge water to 2 cm under the cut waterline (the woods'
+# half-sunk boat's bilge film, level here), one oar floating loose across the thwarts. Afloat in
+# the slip, so no shadow; collides like the moored boat.
+name: rowboat-swamped-horizontal
+description: A holed rowboat swamped to the gunwales in the slip, full of murky bilge water, one oar adrift in it.
+cells: [4, 2]
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  water: {ramp: puddle_water, bands: [-5, 0.9, 5]}
+  oar:   {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6], priority: 2}
+instances:
+  - foot: [32, 27]
+    seed: 4
+    sink: 0.3
+    box: null
+    groups: {film: {k: 0.0}}
+    parts:
+      - {name: bilge-water, group: film, mat: water, ellipsoid: {c: [0, 0.65, 0.5], r: [1.645, 0.565, 0.425]}}
+      - {name: water-surface, group: film, mat: water, op: subtract, box: {c: [0, 0.65, 1.38], half: [3.0, 2.0, 1.0]}}
+  - {include: ../woods-props/rowboat-beached-horizontal.object.yaml, foot: [32, 27], seed: 4, sink: 0.3, shadow: null}
+  - foot: [32, 27]
+    seed: 4
+    sink: 0.3
+    box: null
+    groups: {gear: {k: 0.0}}
+    parts:
+      - {group: gear, mat: oar, rot: [0, 0, 0], cone: {a: [0.75, 0.25, 0.4], b: [-0.9, 0.95, 0.4], r1: 0.03, r2: 0.03}}
+      - {group: gear, mat: oar, rot: [0, -23, 0], box: {c: [-1.05, 1.02, 0.4], half: [0.2, 0.07, 0.015], radius: 0.01}}

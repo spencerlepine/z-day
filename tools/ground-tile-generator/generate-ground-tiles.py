@@ -44,6 +44,7 @@ untouched. Importing = register the sheet in tilesets.json, move the strips into
 """
 
 import json
+import math
 import random
 import sys
 from pathlib import Path
@@ -100,6 +101,8 @@ REPLACEMENTS = {
     # Earthen indoor floors — cellars, sheds, barns (`CONFIG.floorSets.cellar`).
     "packed-dirt": "#5a4a38",
     "floor-litter": "#4a3c2c",
+    # A weathered plywood sheet laid over a dirt floor — the scrap shanty (`CONFIG.floorSets.shanty`).
+    "rug-plywood": "#8e7c5a",
     # Trailer floors — cheap mobile-home finishes (`CONFIG.floorSets.trailer`).
     "linoleum-faux-wood": "#9a7752",
     "carpet-thin": "#7c7262",
@@ -110,6 +113,7 @@ REPLACEMENTS = {
     "cabin-floor-decals": "#4a3c2c",
     # Garage / shop floor decals — oil, tire marks, drains, painted lines (`CONFIG.floorSets.garage`).
     "floor-garage": "#6e6a64",
+    "floor-garage-pit": "#6e6a64",
     # Commercial vinyl tile — storefronts, kiosk, gun shop, diner, pharmacy (`CONFIG.floorSets.storefront`).
     "vinyl-checker": "#c4bca6",
     "vinyl-plain": "#aeaa9c",
@@ -119,6 +123,33 @@ REPLACEMENTS = {
     "carpet-motel-brown": "#4e3424",
     # Government-green sheet linoleum — ranger station office, institutional rooms (`CONFIG.floorSets['ranger-station']`).
     "linoleum-green": "#7e8c6c",
+    # Diner floors (`CONFIG.floorSets.diner`): the classic black-and-white checker, greasy quarry tile
+    # (shared: diner kitchen, military mess hall), the walk-in freezer's frosted diamond plate.
+    "diner-checker": "#d4d0c2",
+    "kitchen-tile-greasy": "#8a4c38",
+    "freezer-floor": "#8a9298",
+    "diner-floor-decals": "#4a3c2c",
+    # Greenhouse floors (`CONFIG.floorSets.greenhouse`): a loose pea-gravel walkway (shared: potting
+    # sheds, garden centres, nurseries) and the planting-house debris — glass, weeds, soil, pot shards.
+    "gravel-floor": "#7a7468",
+    "greenhouse-floor-decals": "#4a3c2c",
+    # Warped, gappy dock planks, dark water between the boards (`CONFIG.floorSets.boathouse`; shared: stilt
+    # shack, fishing shack, piers) and the wet-dock decals — rot holes, fish, bait, the slip's `dock_edge` lip.
+    "dock-plank": "#6a5e4a",
+    "dock-floor-decals": "#4a3c2c",
+    # Irregular grey flagstones (`CONFIG.floorSets.church`; shared: mausoleum / crypt, castle-ish cellars)
+    # and the church's floor decals — the aisle's red carpet runner, wax, hymnal pages, stained-glass shards.
+    "stone-flag": "#86817a",
+    "church-floor-decals": "#4a3c2c",
+    # THE shared military floors (`CONFIG.floorSets.barracks`; shared: mess hall, radio shack, command
+    # building, armory, motor pool office, bunker level 1): cool grey sealed slab, olive-drab VCT linoleum,
+    # and the military decals — the painted center line (N-S and E-W), boots, brass, dog tags, paperwork.
+    "concrete-military": "#6a6e72",
+    "linoleum-olive": "#5e6340",
+    "military-floor-decals": "#4a3c2c",
+    # The mausoleum / crypt's own decals (`CONFIG.floorSets.mausoleum`, over the church's `stone-flag`):
+    # cobwebs, dust, dried flowers and a wreath; bones, a skull, lid chips and coffin splinters once robbed.
+    "crypt-floor-decals": "#4a3c2c",
 }
 # Grayscale (fully desaturated) equivalents using luminance (0.299r+0.587g+0.114b):
 # REPLACEMENTS = {
@@ -178,8 +209,131 @@ TALL_BLADE = [(0, 0), (0, -1), (0, -2)]
 TUFT = [(0, 0), (-1, -1), (1, -1)]
 SPRIG = [(0, 0), (0, -1), (1, -2)]
 CROSS = [(0, 0), (1, 0), (0, 1)]
+SHARD = [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (0, 2)]
+SHARD_FLIP = [(0, 0), (1, 0), (1, 1), (2, 1), (2, 2)]
+SLIVER = [(0, 0), (1, 1), (2, 2), (3, 3)]
+WIDE_TUFT = [(0, 0), (-1, -1), (1, -1), (-2, -2), (0, -2), (2, -2)]
+ROSETTE = [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (-2, 1), (2, -1)]
+LEAF = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 1)]
+LEAF_FLIP = [(1, 0), (2, 0), (0, 1), (1, 1), (2, 2)]
+# Crypt decals: knobbed long bones (east-west, north-south, diagonal) and curved ribs.
+BONE_H = [(0, 0), (5, 0)] + [(x, 1) for x in range(6)] + [(0, 2), (5, 2)]
+BONE_V = [(y, x) for x, y in BONE_H]
+BONE_DIAG = [(0, 0), (1, 0), (0, 1), (2, 2), (3, 3), (4, 4), (5, 4), (4, 5)]
+RIB = [(0, 2), (1, 1), (2, 0), (3, 0), (4, 1)]
+RIB_FLIP = [(x, 2 - y) for x, y in RIB]
+
+
+def web_stamp(angles, length, rings, wrap=False):
+    """A spider web's pixels round (0, 0): straight strands out at `angles` (degrees), `length` px,
+    and a sagging thread between each pair of neighbouring strands at each `rings` radius."""
+    pts = set()
+    for a in angles:
+        r = math.radians(a)
+        for i in range(length * 2 + 1):
+            pts.add((round(i / 2 * math.cos(r)), round(i / 2 * math.sin(r))))
+    pairs = list(zip(angles, angles[1:] + ([angles[0] + 360] if wrap else [])))
+    for ring in rings:
+        for a0, a1 in pairs:
+            for i in range(17):
+                s = i / 16
+                r = math.radians(a0 + (a1 - a0) * s)
+                rr = ring * (1 - 0.16 * math.sin(math.pi * s))
+                pts.add((round(rr * math.cos(r)), round(rr * math.sin(r))))
+    return sorted(pts)
+
+
+def glyph(rows, chars):
+    """The (x, y) of every character in `chars` across a small pixel-art picture, a string per row."""
+    return [(x, y) for y, row in enumerate(rows) for x, c in enumerate(row) if c in chars]
+
+
+WEB_CORNER = web_stamp([0, 30, 60, 90], 12, [4.5, 9])
+WEB_CORNER_NE = [(12 - x, y) for x, y in WEB_CORNER]
+WEB_CENTRE = web_stamp([15, 75, 135, 195, 255, 315], 6, [3, 5.5], wrap=True)
+WEB_TORN = [(x, y) for x, y in web_stamp([0, 30, 55, 90], 11, [5, 9]) if (x * 5 + y * 3) % 6]
+SKULL = ("..XXX..", ".XLLXX.", "XLXXXXX", "XooXooX", "XXXnXXX", ".XXXXX.", "..X.X..")
+WREATH = [(x, y) for y in range(-5, 6) for x in range(-5, 6) if 3.0 <= math.hypot(x, y) <= 4.6]
+WREATH_BLOOMS = [(x, y) for x, y in WREATH if (x * 3 + y * 7) % 9 == 0]
+WREATH_LEAVES = [p for p in WREATH if p not in WREATH_BLOOMS]
+
+
+def cable_parts(body, lit_test):
+    """A 14x14 cable glyph (drawn at offset (1, 1)) split into (body, lit, shadow): `lit_test(x, y)`
+    picks the highlight pixels, the shadow is the pixel under each with none below it."""
+    body = {(x, y) for x, y in body if 0 <= x < 14 and 0 <= y < 14}
+    lit = {p for p in body if lit_test(*p)}
+    shade = {(x, y + 1) for x, y in body if (x, y + 1) not in body and y + 1 < 14}
+    return sorted(body - lit), sorted(lit), sorted(shade)
+
+
+def cable_ops(parts, body, lit, shadow="#0e0e0c"):
+    """Lattice ops drawing one cable_parts glyph."""
+    flat, hi, shade = parts
+    at = {"spacing": (16, 16), "offset": (1, 1)}
+    return [
+        {"op": "lattice", "color": shadow, "alpha": 0.35, "stamp": shade, **at},
+        {"op": "lattice", "color": body, "stamp": flat, **at},
+        {"op": "lattice", "color": lit, "stamp": hi, **at},
+    ]
+
+
+def cable_ring(cx, cy, r0, r1):
+    return [(x, y) for y in range(14) for x in range(14) if r0 <= math.hypot(x - cx, y - cy) <= r1]
+
+
+def cable_row(y0, x_range, sway=0.0, width=2):
+    return [(x, y0 + round(sway * math.sin(x / 2.2)) + k) for x in x_range for k in range(width)]
+
+
+CABLE_COIL = cable_parts(cable_ring(6.5, 6.5, 4.1, 5.3) + cable_ring(6.5, 6.5, 1.7, 2.8)
+                         + [(11, 10), (12, 10), (12, 11), (13, 11), (13, 12), (12, 13), (13, 13)],
+                         lambda x, y: x + y < 10 and math.hypot(x - 6.5, y - 6.5) > 3.6 or x + y < 12 and math.hypot(x - 6.5, y - 6.5) < 3)
+CABLE_BEND_BLACK = cable_parts(
+    [p for p in cable_ring(0, 13, 7.6, 9.2) if p[1] < 13 and p[0] > 0], lambda x, y: math.hypot(x, y - 13) < 8.3)
+CABLE_BEND_GREY = cable_parts(
+    [p for p in cable_ring(0, 13, 10.2, 11.4) if p[1] < 13 and p[0] > 0], lambda x, y: math.hypot(x, y - 13) < 10.8)
+CABLE_TAPE = [(x, y) for x in range(5, 9) for y in range(3, 12) if not (x == 8 and y in (4, 9))]
+CABLE_TAPED_BLACK = cable_parts([p for p in cable_row(5, range(14), 0.6) if p not in CABLE_TAPE], lambda x, y: (x, y - 1) not in cable_row(5, range(14), 0.6))
+CABLE_TAPED_GREY = cable_parts([p for p in cable_row(10, range(14), 0.6, width=1) if p not in CABLE_TAPE], lambda x, y: False)
+CABLE_JUNCTION_PLATE = [(x, y) for x in range(4, 12) for y in range(3, 10)]
+CABLE_JUNCTION_BLACK = cable_parts(cable_row(5, range(0, 4)), lambda x, y: y == 5)
+CABLE_JUNCTION_GREY = cable_parts(cable_row(8, range(0, 4), width=1), lambda x, y: False)
+CABLE_CUT_BLACK = cable_parts(cable_row(6, list(range(0, 5)) + list(range(9, 14)), 0.5),
+                              lambda x, y: (x, y - 1) not in cable_row(6, range(14), 0.5))
+CABLE_CUT_GREY = cable_parts(cable_row(10, range(14), 0.5, width=1), lambda x, y: False)
 
 VARIANTS = {
+    # Dock planks: board rows 0-2 / 4-6 / 8-10 / 12-14, the water-dark gaps on rows 3, 7, 11, 15 (PATTERNS).
+    "dock-plank": [
+        # 1 — a missing board, the dark water under the dock showing, ragged board ends left at the edges
+        [
+            {"op": "lattice", "color": "#16201b", "spacing": (16, 16), "offset": (1, 4),
+             "stamp": [(x, y) for y, (a, b) in enumerate([(1, 12), (0, 13), (2, 11)]) for x in range(a, b + 1)
+                       if (x, y) not in ((4, 1), (9, 0), (10, 2))]},
+            {"op": "lattice", "color": "#3a4c40", "spacing": (16, 16), "offset": (1, 4), "stamp": [(4, 1), (9, 0), (10, 2)]},
+        ],
+        # 2 — a rotten soft board: dark punky wood, a split, moss in it
+        [
+            {"op": "blotch", "color": "#1e1a10", "alpha": 0.36, "count": 1, "radius": (3, 4)},
+            {"op": "crack", "color": "#141008", "alpha": 0.8, "count": 1, "length": (5, 8), "branches": (0, 1), "branch_length": (2, 3)},
+            {"op": "specks", "color": "#4a5a30", "alpha": 0.8, "count": 3, "stamps": [DOT, DASH_H]},
+        ],
+        # 3 — a wet patch splashed up from the slip, a glint on it
+        [
+            {"op": "blotch", "color": "#141c18", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#141c18", "alpha": 0.18, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#8a9a90", "alpha": 0.6, "count": 2, "stamps": [DOT, DASH_H]},
+        ],
+        # 4 — a warped board cupped up off its joist, the nails popped proud
+        [
+            {"op": "lattice", "color": ("shade", 1.22), "spacing": (16, 16), "offset": (3, 8), "stamp": [(x, 0) for x in range(10)]},
+            {"op": "lattice", "color": ("shade", 0.62), "spacing": (16, 16), "offset": (3, 10), "stamp": [(x, 0) for x in range(10)]},
+            {"op": "lattice", "color": "#b0aca0", "spacing": (16, 16), "offset": (2, 9), "stamp": [(0, 0)]},
+            {"op": "lattice", "color": "#b0aca0", "spacing": (16, 16), "offset": (13, 9), "stamp": [(0, 0)]},
+            {"op": "specks", "color": "#5a3a1e", "alpha": 0.6, "count": 2, "stamps": [DOT]},
+        ],
+    ],
     # The plain centre is the flat bar/plate colour; the grate's holes live in the variants. The
     # holes are a 4-px lattice (2x2 hole, 2-px bar), which divides 16, so neighbouring grate
     # variants line up into one continuous grid.
@@ -650,6 +804,49 @@ VARIANTS = {
             {"op": "specks", "color": "#3a3020", "alpha": 0.40, "count": 3, "stamps": [DOT]},
         ],
     ],
+    "concrete-military": [
+        # 1 — the sealer worn dull and pale where the traffic runs
+        [
+            {"op": "blotch", "color": ("shade", 1.12), "alpha": 0.45, "count": 2, "radius": (3, 5)},
+            {"op": "specks", "color": ("shade", 0.9), "count": 3, "stamps": [DOT]},
+        ],
+        # 2 — a saw-cut expansion joint, a hairline crack running off it
+        [
+            {"op": "seam", "axis": "v", "at": (6, 9), "color": ("shade", 0.6), "light": ("shade", 1.1)},
+            {"op": "crack", "color": ("shade", 0.72), "count": 1, "length": (5, 8), "branches": (0, 1), "branch_length": (2, 3)},
+        ],
+        # 3 — an old dark stain soaked under the sealer
+        [
+            {"op": "blotch", "color": "#26282a", "alpha": 0.26, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#1a1c1e", "alpha": 0.2, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": ("shade", 0.86), "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — black boot-heel scuffs
+        [
+            {"op": "specks", "color": "#1c1c1a", "alpha": 0.5, "count": 4,
+             "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)], ANTI, [(0, 0), (1, 0), (2, 1), (3, 1)]]},
+        ],
+    ],
+    "linoleum-olive": [
+        # 1 — black heel scuffs
+        [
+            {"op": "specks", "color": "#1e1e18", "alpha": 0.55, "count": 3, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)], ANTI]},
+        ],
+        # 2 — a chipped tile corner showing the black mastic
+        [
+            {"op": "pebbles", "fill": "#2a2a22", "light": "#3a3a2e", "shadow": ("shade", 0.78), "count": 1, "size": [(2, 1), (3, 2)]},
+            {"op": "specks", "color": ("shade", 0.84), "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — a split tile
+        [
+            {"op": "crack", "color": ("shade", 0.62), "count": 1, "length": (6, 9), "branches": (0, 1), "branch_length": (2, 3)},
+        ],
+        # 4 — floor-wax grime gone yellow-brown
+        [
+            {"op": "blotch", "color": "#5a4a20", "alpha": 0.22, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#2e2a1a", "alpha": 0.4, "count": 3, "stamps": [DOT]},
+        ],
+    ],
     "bath-tile": [
         # 1 — a cracked tile
         [
@@ -820,6 +1017,30 @@ VARIANTS = {
             {"op": "specks", "color": "#1e1a16", "alpha": 0.6, "count": 2, "stamps": [DOT]},
         ],
     ],
+    "rug-plywood": [
+        # 1 — rain-soaked and rotting, the veneer gone dark and soft
+        [
+            {"op": "blotch", "color": "#2a2014", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#1a140c", "alpha": 0.22, "count": 1, "radius": (1, 2)},
+        ],
+        # 2 — warped and split along the grain
+        [
+            {"op": "crack", "color": "#2a2218", "alpha": 0.8, "count": 1, "length": (6, 9), "branches": (0, 1), "branch_length": (2, 3)},
+            {"op": "specks", "color": ("shade", 1.18), "count": 2, "stamps": [DASH_H]},
+        ],
+        # 3 — scorched by embers from the burn barrel
+        [
+            {"op": "blotch", "color": "#141008", "alpha": 0.38, "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": "#0e0a06", "alpha": 0.8, "count": 2, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": "#7a7670", "alpha": 0.6, "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — the top veneer peeled away, the paler ply and a chip of dirt showing
+        [
+            {"op": "blotch", "color": "#c8b48a", "alpha": 0.22, "count": 1, "radius": (2, 4)},
+            {"op": "pebbles", "fill": "#5a4a38", "light": "#6a5844", "shadow": "#2a2018", "count": 1, "size": [(2, 1), (3, 1)]},
+            {"op": "specks", "color": ("shade", 1.22), "count": 2, "stamps": [DASH_H, DOT]},
+        ],
+    ],
     "vinyl-checker": [
         # 1 — black heel and cart-wheel scuffs
         [
@@ -903,6 +1124,119 @@ VARIANTS = {
             {"op": "blotch", "color": "#4a3a1a", "alpha": 0.18, "count": 1, "radius": (2, 3)},
         ],
     ],
+    "diner-checker": [
+        # 1 — black heel scuffs and stool-leg drag marks
+        [
+            {"op": "specks", "color": "#1a1a1c", "alpha": 0.5, "count": 3, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)], ANTI]},
+            {"op": "specks", "color": "#9a968a", "alpha": 0.6, "count": 2, "stamps": [DIAG, DASH_H]},
+        ],
+        # 2 — worn: a yellowed, wax-dulled traffic patch and a chipped corner
+        [
+            {"op": "blotch", "color": "#8a7a4a", "alpha": 0.2, "count": 1, "radius": (3, 5)},
+            {"op": "pebbles", "fill": "#3a342c", "light": "#5a5448", "shadow": "#1a1816", "count": 1, "size": [(2, 1), (2, 2)]},
+        ],
+        # 3 — a cracked tile, grime worked into the crack
+        [
+            {"op": "crack", "color": "#6a665e", "count": 1, "length": (7, 10), "branches": (1, 1), "branch_length": (2, 3)},
+            {"op": "specks", "color": "#2a2622", "alpha": 0.4, "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — stained: a dried coffee / grease ring
+        [
+            {"op": "blotch", "color": "#4a3014", "alpha": 0.3, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#2a1a08", "alpha": 0.22, "count": 1, "radius": (1, 2)},
+        ],
+    ],
+    "kitchen-tile-greasy": [
+        # 1 — a grease sheen, a dull amber film with wet glints
+        [
+            {"op": "blotch", "color": "#b89048", "alpha": 0.22, "count": 1, "radius": (4, 6)},
+            {"op": "specks", "color": "#e8d098", "alpha": 0.55, "count": 3, "stamps": [DASH_H, DOT]},
+        ],
+        # 2 — a cracked tile, black grime packed into the split
+        [
+            {"op": "crack", "color": ("shade", 0.45), "count": 1, "length": (7, 10), "branches": (0, 1), "branch_length": (2, 3)},
+            {"op": "specks", "color": ("shade", 0.7), "count": 2, "stamps": [DOT]},
+        ],
+        # 3 — a floor drain, slotted grate in a steel collar, the tile darkened round it (keep its weight low)
+        [
+            {"op": "blotch", "color": "#1a120c", "alpha": 0.2, "count": 1, "radius": (5, 6)},
+            {"op": "grate", "size": 8, "rim": "#4a4a48", "rim_light": "#8a8a84", "slot": "#0e0c0a"},
+        ],
+        # 4 — stained: a black char-and-fat patch by the fryer, food bits stuck in it
+        [
+            {"op": "blotch", "color": "#140c06", "alpha": 0.36, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#c8a050", "alpha": 0.7, "count": 2, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": "#2a1a0e", "count": 2, "stamps": [DOT]},
+        ],
+    ],
+    "freezer-floor": [
+        # 1 — frost rime feathered across the plate
+        [
+            {"op": "blotch", "color": "#e8f0f4", "alpha": 0.3, "count": 2, "radius": (2, 4)},
+            {"op": "specks", "color": "#f4f8fa", "alpha": 0.7, "count": 4, "stamps": [DOT, DIAG, ANTI]},
+        ],
+        # 2 — an ice patch: a glassy pale-blue sheet with glints
+        [
+            {"op": "blotch", "color": "#b8d4e4", "alpha": 0.45, "count": 1, "radius": (4, 5)},
+            {"op": "specks", "color": "#ffffff", "alpha": 0.85, "count": 3, "stamps": [DOT, DASH_H]},
+        ],
+        # 3 — cracked ice over a frosted patch
+        [
+            {"op": "blotch", "color": "#dce8ee", "alpha": 0.28, "count": 1, "radius": (4, 6)},
+            {"op": "crack", "color": "#f4f8fa", "alpha": 0.8, "count": 1, "length": (6, 9), "branches": (1, 2), "branch_length": (2, 3)},
+        ],
+        # 4 — stained: a dark thawed-and-refrozen puddle of something
+        [
+            {"op": "blotch", "color": "#3a1a16", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#e8f0f4", "alpha": 0.6, "count": 3, "stamps": [DOT]},
+        ],
+    ],
+    "gravel-floor": [
+        # 1 — bigger stones kicked up out of the bed
+        [
+            {"op": "pebbles", "fill": ("shade", 1.18), "light": ("shade", 1.34), "shadow": ("shade", 0.64),
+             "count": 4, "size": [(2, 1), (2, 2), (1, 1)]},
+        ],
+        # 2 — walked thin: the earth showing through
+        [
+            {"op": "blotch", "color": "#4a3c2c", "alpha": 0.42, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": ("shade", 1.12), "count": 3, "stamps": [DOT]},
+        ],
+        # 3 — damp under the drip line
+        [
+            {"op": "blotch", "color": "#1e1c18", "alpha": 0.26, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#9aa4a4", "alpha": 0.5, "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — a weed sprig coming up through the stones
+        [
+            {"op": "specks", "color": "#5a7a3a", "count": 2, "stamps": [TUFT, SPRIG]},
+            {"op": "specks", "color": "#3e5a2a", "count": 1, "stamps": [BLADE]},
+        ],
+    ],
+    "stone-flag": [
+        # 1 — worn: a slab polished pale and smooth by generations of feet
+        [
+            {"op": "blotch", "color": "#e8e2d4", "alpha": 0.16, "count": 1, "radius": (4, 6)},
+            {"op": "specks", "color": ("shade", 1.14), "count": 2, "stamps": [DASH_H, DOT]},
+        ],
+        # 2 — cracked: a hairline split across the slab, a chip knocked out of it
+        [
+            {"op": "crack", "color": ("shade", 0.5), "count": 1, "length": (8, 11), "branches": (1, 1), "branch_length": (2, 4)},
+            {"op": "pebbles", "fill": ("shade", 0.66), "light": ("shade", 0.8), "shadow": ("shade", 0.5), "count": 1, "size": [(2, 1), (2, 2)]},
+        ],
+        # 3 — mossy: damp green creeping out of the joints
+        [
+            {"op": "blotch", "color": "#3e5a2a", "alpha": 0.22, "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": "#4e6a32", "alpha": 0.85, "count": 4, "stamps": [DOT, DASH_H, DASH_V, CROSS]},
+            {"op": "specks", "color": "#6a8440", "alpha": 0.8, "count": 2, "stamps": [DOT]},
+        ],
+        # 4 — stained: a dark seep soaked into the stone
+        [
+            {"op": "blotch", "color": "#1a1610", "alpha": 0.3, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#1a1610", "alpha": 0.2, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": ("shade", 0.66), "count": 2, "stamps": [DOT]},
+        ],
+    ],
 }
 
 # Indoor floors are not flat: a PATTERN is laid over every pixel of the terrain colour on the whole
@@ -916,7 +1250,18 @@ VARIANTS = {
 #   grid    — `size`-px tiles: grout `color` on each tile's last row and column, `light` on its first (None: none)
 #   weave   — a hashed speckle: `color` wherever a hash of the tile pixel falls under `chance`
 #   motif   — `stamp` in `color` every `spacing` px from `offset` (a rug's field pattern)
+#   flags   — irregular flagstones: each pixel belongs to its nearest `seeds` point (wrapping round the
+#             tile, so slabs run on across its edges), slab k shaded `tones[k]`; a `mortar` joint on each
+#             slab's south / east edge and a `light` pixel just inside its north / west one
 PATTERNS = {
+    # Silvered dock boards with open gaps: each seam row is the dark water under the dock, a glint in it.
+    "dock-plank": [
+        {"op": "boards", "height": 4, "seam": "#18221c", "joint": ("shade", 0.6), "light": ("shade", 1.12),
+         "joints": [4, None, 13, 9], "tones": [1.0, 0.88, 1.08, 0.93]},
+        {"op": "weave", "color": ("shade", 0.82), "chance": 0.09, "salt": 171},
+        {"op": "weave", "color": ("mix", "#a8a498", 0.25), "chance": 0.06, "salt": 172},
+        {"op": "motif", "color": "#34463c", "stamp": DOT, "spacing": (8, 4), "offset": (3, 3)},
+    ],
     "wood-plank": [
         {"op": "boards", "height": 4, "seam": ("shade", 0.66), "joint": ("shade", 0.78), "light": ("shade", 1.06),
          "joints": [5, None, 12, None], "tones": [1.0, 0.93, 1.05, 0.96]},
@@ -933,6 +1278,19 @@ PATTERNS = {
     "linoleum-green": [
         {"op": "checker", "size": 8, "color": ("mix", "#5c6a50", 0.45)},
         {"op": "weave", "color": ("shade", 0.94), "chance": 0.05, "salt": 33},
+    ],
+    # Sealed military slab: smooth and low-contrast, a fine aggregate speckle under a faint sheen.
+    "concrete-military": [
+        {"op": "weave", "color": ("shade", 0.93), "chance": 0.10, "salt": 191},
+        {"op": "weave", "color": ("shade", 1.06), "chance": 0.06, "salt": 192},
+        {"op": "weave", "color": ("mix", "#a8acb0", 0.2), "chance": 0.03, "salt": 193},
+    ],
+    # Olive-drab institutional VCT: 8px tiles laid in two near tones, dark seams with a lit edge, chips.
+    "linoleum-olive": [
+        {"op": "checker", "size": 8, "color": ("shade", 0.92)},
+        {"op": "weave", "color": ("shade", 0.88), "chance": 0.08, "salt": 201},
+        {"op": "weave", "color": ("mix", "#8a8a5a", 0.35), "chance": 0.04, "salt": 202},
+        {"op": "grid", "size": 8, "color": ("shade", 0.76), "light": ("shade", 1.05)},
     ],
     "bath-tile": [
         {"op": "grid", "size": 4, "color": ("shade", 0.84), "light": ("shade", 1.03)},
@@ -978,6 +1336,14 @@ PATTERNS = {
         {"op": "motif", "color": "#9c8448", "stamp": DOT, "spacing": (1, 4), "offset": (0, 2)},
         {"op": "weave", "color": ("shade", 0.80), "chance": 0.12, "salt": 93},
     ],
+    # A plywood sheet's field: long broken grain streaks and a nail head every 8px down each joist line.
+    "rug-plywood": [
+        {"op": "weave", "color": ("shade", 0.88), "chance": 0.06, "salt": 141},
+        {"op": "motif", "color": ("shade", 0.86), "stamp": [(k, 0) for k in range(6)], "spacing": (16, 4), "offset": (1, 0)},
+        {"op": "motif", "color": ("shade", 0.86), "stamp": [(k, 0) for k in range(4)], "spacing": (16, 4), "offset": (10, 2)},
+        {"op": "motif", "color": ("shade", 1.08), "stamp": [(k, 0) for k in range(3)], "spacing": (8, 4), "offset": (4, 1)},
+        {"op": "motif", "color": "#3a3228", "stamp": DOT, "spacing": (16, 8), "offset": (7, 3)},
+    ],
     # 90s commercial checker: 8px cream / grey-blue tiles, a faint grout line, speckled chips.
     "vinyl-checker": [
         {"op": "checker", "size": 8, "color": ("mix", "#5e7288", 0.62)},
@@ -1016,6 +1382,41 @@ PATTERNS = {
         {"op": "motif", "color": ("shade", 0.7), "stamp": DOT, "spacing": (8, 8), "offset": (0, 4)},
         {"op": "weave", "color": ("shade", 1.1), "chance": 0.05, "salt": 132},
     ],
+    # Classic diner checker: 8px off-white / black tiles, a mid-grey grout line, faint wear speckle.
+    "diner-checker": [
+        {"op": "checker", "size": 8, "color": "#222226"},
+        {"op": "weave", "color": ("shade", 0.92), "chance": 0.06, "salt": 141},
+        {"op": "grid", "size": 8, "color": "#8a8880", "light": None},
+    ],
+    # Red-brown quarry tile: 8px tiles in dark grout with a lit edge, clay speckle, grease worked in.
+    "kitchen-tile-greasy": [
+        {"op": "weave", "color": ("shade", 0.88), "chance": 0.12, "salt": 151},
+        {"op": "weave", "color": ("mix", "#6a5420", 0.4), "chance": 0.06, "salt": 152},
+        {"op": "grid", "size": 8, "color": ("mix", "#2a2018", 0.7), "light": ("shade", 1.08)},
+    ],
+    # Aluminium diamond tread plate: raised lugs, alternate ones turned the other way (period 8).
+    "freezer-floor": [
+        {"op": "weave", "color": ("shade", 0.94), "chance": 0.08, "salt": 161},
+        {"op": "motif", "color": ("shade", 0.7), "spacing": (8, 8), "offset": (1, 1),
+         "stamp": [(1, 2), (2, 1), (5, 6), (6, 5), (4, 1), (5, 2), (0, 5), (1, 6)]},
+        {"op": "motif", "color": ("shade", 1.2), "spacing": (8, 8), "offset": (1, 1),
+         "stamp": [(0, 2), (1, 1), (2, 0), (4, 6), (5, 5), (6, 4), (4, 0), (5, 1), (6, 2), (0, 4), (1, 5), (2, 6)]},
+    ],
+    # Loose pea gravel: a dense hashed mix of dark, pale and tan stones over every pixel.
+    "gravel-floor": [
+        {"op": "weave", "color": ("shade", 0.80), "chance": 0.22, "salt": 171},
+        {"op": "weave", "color": ("shade", 1.16), "chance": 0.16, "salt": 172},
+        {"op": "weave", "color": ("mix", "#9a8a68", 0.45), "chance": 0.10, "salt": 173},
+        {"op": "weave", "color": ("shade", 0.64), "chance": 0.05, "salt": 174},
+    ],
+    # Irregular flagstones: five slabs per tile (`flags`), each its own tone, sunk mortar joints, a
+    # lit upper-left lip; a fine hashed grain over the stone.
+    "stone-flag": [
+        {"op": "flags", "seeds": [(2, 3), (10, 2), (6, 10), (13, 11), (1, 14)],
+         "tones": [1.0, 0.9, 1.06, 0.94, 1.02], "mortar": ("shade", 0.56), "light": ("shade", 1.1)},
+        {"op": "weave", "color": ("shade", 0.9), "chance": 0.1, "salt": 181},
+        {"op": "weave", "color": ("shade", 1.08), "chance": 0.05, "salt": 182},
+    ],
 }
 
 # Terrains drawn with STRAIGHT edges rather than the template's ragged outdoor ones: a rug laid
@@ -1030,6 +1431,8 @@ RECTS = {
     # each ring twisted by a `braid` shade every other pixel, and outer corners `round`ed to an oval-ish rim.
     "rug-braided": {"inset": 1, "outline": ("shade", 0.42), "round": 7, "braid": 0.78,
                     "bands": ["#9c8448", "#9c8448", "#5e6a52", "#5e6a52", "#a89a7a", "#8a4a36", "#8a4a36"]},
+    # A scrap plywood sheet thrown over dirt: square-cut, the pale cut edge, then a ring of grime washed onto it.
+    "rug-plywood": {"inset": 1, "outline": ("shade", 0.40), "bands": ["#a6946c", "#7a6848"]},
 }
 
 # Decal sheets: transparent, not terrain. Every cell is one stand-alone overlay, a (name, ops) pair,
@@ -1038,6 +1441,84 @@ RECTS = {
 # names, in cell order, are written to the sheet's tilesets.json entry as `decals` — what the map
 # generator picks them by. Append-only: a map stores the gid.
 DECALS = {
+    # Wet-dock decals (boathouse; shared: stilt shack, fishing shack, piers). Holes are visual only. The
+    # 2x1 `dock_edge` span is the worn plank end and timber fascia the map generator lays along every
+    # floor cell north of indoor water (`liquidEdge` in CONFIG.floorSets), alternating its two cells.
+    "dock-floor-decals": {"columns": 5, "cells": [
+        # 0 — a rotted-through hole, the dark water below
+        ("rot_hole", [
+            {"op": "hole", "radius": (2, 3), "void": "#121c18", "below": "#2e4036", "rim": "#2e2416",
+             "rim_light": "#5a4a34", "flake": "#241c10"},
+        ]),
+        # 1 — a big rotted hole, a stringer across the water below
+        ("rot_hole_large", [
+            {"op": "hole", "radius": (4, 5), "void": "#121c18", "below": "#2e4036", "rim": "#2e2416",
+             "rim_light": "#5a4a34", "flake": "#241c10", "joist": "#3a2e20"},
+        ]),
+        # 2 — a missing board, water showing, splintered ends
+        ("missing_plank", [
+            {"op": "lattice", "color": "#16201b", "spacing": (16, 16), "offset": (1, 8),
+             "stamp": [(x, y) for y, (a, b) in enumerate([(2, 13), (0, 12), (1, 13)]) for x in range(a, b + 1)
+                       if (x, y) not in ((6, 1), (11, 0), (3, 2))]},
+            {"op": "lattice", "color": "#3a4c40", "spacing": (16, 16), "offset": (1, 8), "stamp": [(6, 1), (11, 0), (3, 2)]},
+            {"op": "lattice", "color": "#8a7a60", "spacing": (16, 16), "offset": (1, 7), "stamp": [(1, 0), (13, 4)]},
+        ]),
+        # 3 — a damp-rot stain, moss coming up through it
+        ("damp_rot", [
+            {"op": "blotch", "color": "#1e2214", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#2a3018", "alpha": 0.2, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#4e6034", "alpha": 0.85, "count": 3, "stamps": [DOT, DASH_H]},
+        ]),
+        # 4 — wet boot prints walked up out of the slip
+        ("wet_prints", [
+            {"op": "specks", "color": "#141c18", "alpha": 0.45, "count": 2,
+             "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2), (0, 4), (1, 4)]]},
+            {"op": "specks", "color": "#141c18", "alpha": 0.3, "count": 2, "stamps": [DOT]},
+        ]),
+        # 5 — fish scales flicked off the cleaning board
+        ("fish_scales", [
+            {"op": "specks", "color": "#c8d0cc", "alpha": 0.85, "count": 6, "stamps": [DOT]},
+            {"op": "specks", "color": "#8a9a9a", "count": 3, "stamps": [DOT]},
+        ]),
+        # 6 — fish guts, a slick of blood and a few scales
+        ("fish_guts", [
+            {"op": "blotch", "color": "#5a1a18", "alpha": 0.5, "count": 1, "radius": (1, 2)},
+            {"op": "pebbles", "fill": "#a85a50", "light": "#d08878", "shadow": "#2a0c0a", "count": 2, "size": [(2, 1), (3, 1)]},
+            {"op": "specks", "color": "#c8d0cc", "alpha": 0.85, "count": 2, "stamps": [DOT]},
+        ]),
+        # 7 — a coil of frayed rope, its loose end trailing
+        ("rope_scrap", [
+            {"op": "lattice", "color": "#9a8458", "spacing": (16, 16), "offset": (8, 8),
+             "stamp": [(x, y) for y in range(-4, 5) for x in range(-4, 5) if 2.8 <= (x * x + y * y) ** 0.5 < 3.8]},
+            {"op": "lattice", "color": "#6e5c3a", "spacing": (16, 16), "offset": (8, 8),
+             "stamp": [(x, y) for y in range(-3, 4) for x in range(-3, 4) if 1.4 <= (x * x + y * y) ** 0.5 < 2.4]},
+            {"op": "specks", "color": "#9a8458", "count": 1, "stamps": [[(0, 0), (1, 1), (2, 1), (3, 2)]]},
+        ]),
+        # 8 — spilled bait: a dark smear, worms, the tipped tin
+        ("bait_spill", [
+            {"op": "blotch", "color": "#2a1e10", "alpha": 0.35, "count": 1, "radius": (2, 3)},
+            {"op": "pebbles", "fill": "#7a7e80", "light": "#b4b8b8", "shadow": "#1e1e1c", "count": 1, "size": [(3, 2)]},
+            {"op": "specks", "color": "#b8686a", "count": 3, "stamps": [[(0, 0), (1, 0), (2, 1)], [(0, 0), (1, 1), (2, 1)]]},
+        ]),
+        # 9 — a puddle of slip water on the boards
+        ("water_puddle", [
+            {"op": "blotch", "color": "#141e1a", "alpha": 0.38, "count": 1, "radius": (3, 4)},
+            {"op": "blotch", "color": "#141e1a", "alpha": 0.2, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#9aaaa4", "alpha": 0.6, "count": 2, "stamps": [DOT, DASH_H]},
+        ]),
+        # 10 — green algae slime
+        ("algae_slime", [
+            {"op": "blotch", "color": "#3a4a22", "alpha": 0.35, "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": "#5a6e32", "alpha": 0.7, "count": 4, "stamps": [DOT, DASH_H]},
+        ]),
+        # 11 — a grime smear
+        ("grime", [
+            {"op": "blotch", "color": "#1e1a14", "alpha": 0.24, "count": 2, "radius": (2, 3)},
+            {"op": "specks", "color": "#1e1a14", "alpha": 0.40, "count": 4, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)]]},
+        ]),
+        # 12-13 — the dock's south edge over the slip: worn plank ends, the timber fascia, its shadow (2x1)
+        ("dock_edge", {"span": (2, 1), "draw": "dock_edge"}),
+    ]},
     "floor-stains": {"columns": 5, "cells": [
         # 0 — a big dried water stain: a pale centre inside a darker tide ring
         ("water_stain_large", [
@@ -1122,6 +1603,28 @@ DECALS = {
         ("grit", [
             {"op": "pebbles", "fill": "#6e6a62", "light": "#8e8a80", "shadow": "#2a2620", "count": 4, "size": [(1, 1), (2, 1)]},
             {"op": "specks", "color": "#4e4a44", "count": 4, "stamps": [DOT]},
+        ]),
+        # 6 — crushed tin cans (someone lived on these)
+        ("tin_cans", [
+            {"op": "pebbles", "fill": "#8a8e90", "light": "#c4c8c8", "shadow": "#2a2a28", "count": 2, "size": [(3, 2), (2, 2)]},
+            {"op": "specks", "color": "#9a4a2a", "count": 1, "stamps": [DASH_H]},
+        ]),
+        # 7 — burnt paper scraps, curled black edges
+        ("burnt_paper", [
+            {"op": "specks", "color": "#c8c0a8", "count": 2, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)], [(0, 0), (1, 0), (2, 0), (1, 1)]]},
+            {"op": "specks", "color": "#1a1612", "count": 3, "stamps": [DOT, DASH_H, DIAG]},
+            {"op": "specks", "color": "#6a6660", "alpha": 0.7, "count": 2, "stamps": [DOT]},
+        ]),
+        # 8 — cigarette butts ground out in the dirt
+        ("cigarette_butts", [
+            {"op": "specks", "color": "#d8d0bc", "count": 3, "stamps": [DASH_H, DASH_V]},
+            {"op": "specks", "color": "#b8783a", "count": 2, "stamps": [DOT]},
+            {"op": "specks", "color": "#2a2420", "alpha": 0.6, "count": 2, "stamps": [DOT]},
+        ]),
+        # 9 — a torn scrap of wool blanket
+        ("blanket_scrap", [
+            {"op": "pebbles", "fill": "#5a5e48", "light": "#7a7e62", "shadow": "#22241a", "count": 1, "size": [(4, 3), (3, 3)]},
+            {"op": "specks", "color": "#6a6e56", "count": 3, "stamps": [DIAG, ANTI, [(0, 0), (1, 1), (2, 1)]]},
         ]),
     ]},
     # Trailer floor damage: rusted-through holes (visual only — no fall), rust, and the stains the
@@ -1282,6 +1785,14 @@ DECALS = {
         # 16-19 — a wide oil slick dripped from an engine (2x2)
         ("oil_slick", {"span": (2, 2), "draw": "oil_slick"}),
     ]},
+    # Auto repair shop service pit (floor-garage is full): a covered 1x3 north-south pit laid whole by
+    # `stamps` — visual only, no fall or collision (no MULTI-LEVEL yet).
+    "floor-garage-pit": {"columns": 3, "cells": [
+        # 0-2 — steel grate panels over the pit, a hazard-striped lip round it
+        ("service_pit", {"span": (1, 3), "draw": "service_pit"}),
+        # 3-5 — the top panel slid off onto the middle one: the dark pit and the ladder's top rungs
+        ("service_pit_open", {"span": (1, 3), "draw": "service_pit_open"}),
+    ]},
     # Storefront floor decals (retail floors, stock rooms; reused by kiosk, gun shop, diner): the
     # entry doormats (3x1 spans laid inside the front door by `doormat` in CONFIG.floorSets), shop
     # debris, and copies of the stains / grit the stock room shares names with on other sheets.
@@ -1360,6 +1871,454 @@ DECALS = {
             {"op": "specks", "color": "#a8a090", "count": 2, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)], [(0, 0), (1, 0), (2, 0), (1, 1)]]},
             {"op": "specks", "color": "#8a3a30", "count": 1, "stamps": [[(0, 0), (1, 0), (1, 1)]]},
             {"op": "specks", "color": "#c8b878", "count": 2, "stamps": [DOT, DASH_H]},
+        ]),
+        # 22-24 — gun shop: a black perforated rubber anti-fatigue mat along the counter (3x1: west end,
+        # a middle that repeats, east end), laid in front of the counter by `fronting` in CONFIG.floorSets
+        ("counter_mat", {"span": (3, 1), "draw": "counter_mat"}),
+        # 25-27 — the same mat, scuffed grey, cracked, a chunk torn out of it
+        ("counter_mat_worn", {"span": (3, 1), "draw": "counter_mat_worn"}),
+        # 28 — spent brass casings (a copy of the cabin's)
+        ("shell_casings", [
+            {"op": "specks", "color": "#b8903a", "count": 3, "stamps": [DASH_H, DASH_V, DIAG]},
+            {"op": "specks", "color": "#6a4a1a", "count": 2, "stamps": [DOT]},
+        ]),
+        # 29 — loose live rounds spilled off the counter, brass cases with copper and lead tips
+        ("loose_ammo", [
+            {"op": "specks", "color": "#c8a040", "count": 4, "stamps": [[(0, 0), (1, 0), (2, 0)], [(0, 0), (0, 1), (0, 2)], [(0, 0), (1, 1), (2, 2)]]},
+            {"op": "specks", "color": "#b0683a", "count": 2, "stamps": [DOT]},
+            {"op": "specks", "color": "#6a6c70", "count": 2, "stamps": [DOT]},
+        ]),
+        # 30 — red plastic shotgun shells, brass heads
+        ("shotgun_shells", [
+            {"op": "specks", "color": "#a8282a", "count": 3, "stamps": [[(0, 0), (1, 0), (2, 0)], [(0, 0), (0, 1), (0, 2)]]},
+            {"op": "specks", "color": "#c8a040", "count": 3, "stamps": [DOT]},
+        ]),
+        # 31 — a torn ammo box, its cardboard flap ripped open and a few rounds spilled out
+        ("ammo_box", [
+            {"op": "pebbles", "fill": "#3a5a3a", "light": "#5a7a52", "shadow": "#141c12", "count": 1, "size": [(6, 4), (5, 4)]},
+            {"op": "specks", "color": "#9a8a62", "count": 1, "stamps": [[(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)]]},
+            {"op": "specks", "color": "#c8a040", "count": 3, "stamps": [DASH_H, DASH_V, DOT]},
+        ]),
+    ]},
+    # Diner floor decals (dining room, kitchen line, walk-in freezer; reused by the mess hall): spills,
+    # smashed crockery, rotting food, frost and ice, the freezer's blood, and the shared grime / prints.
+    "diner-floor-decals": {"columns": 5, "cells": [
+        # 0 — a slick of spilled fryer grease, an amber sheen on it
+        ("grease_spill", [
+            {"op": "blotch", "color": "#8a6420", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#3a2808", "alpha": 0.2, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#e8d098", "alpha": 0.6, "count": 2, "stamps": [DASH_H, DOT]},
+        ]),
+        # 1 — spilled coffee dried to a brown tide ring
+        ("coffee_spill", [
+            {"op": "blotch", "color": "#3a2010", "alpha": 0.34, "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": "#2a1608", "alpha": 0.5, "count": 3, "stamps": [DOT, DASH_H]},
+        ]),
+        # 2 — a smashed plate: white crockery shards, a blue rim stripe on some
+        ("broken_plates", [
+            {"op": "pebbles", "fill": "#e4e2da", "light": "#f8f8f4", "shadow": "#3a3834", "count": 3, "size": [(2, 1), (3, 2), (2, 2)]},
+            {"op": "specks", "color": "#5a7aa0", "count": 2, "stamps": [DASH_H, DOT]},
+            {"op": "specks", "color": "#d8d6ce", "count": 3, "stamps": [DOT]},
+        ]),
+        # 3 — a ketchup smear from a stomped squeeze bottle
+        ("ketchup", [
+            {"op": "blotch", "color": "#a01c14", "alpha": 0.6, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#b8241a", "alpha": 0.8, "count": 3, "stamps": [DASH_H, DOT, DIAG]},
+            {"op": "pebbles", "fill": "#c03a2a", "light": "#e86048", "shadow": "#2a0c08", "count": 1, "size": [(3, 1)]},
+        ]),
+        # 4 — rotting food scraps, a green-grey mould bloom
+        ("food_scraps", [
+            {"op": "blotch", "color": "#3a4a28", "alpha": 0.28, "count": 1, "radius": (2, 3)},
+            {"op": "pebbles", "fill": "#8a6a3a", "light": "#a8885a", "shadow": "#1e1610", "count": 2, "size": [(2, 1), (1, 1)]},
+            {"op": "specks", "color": "#6a7a48", "count": 3, "stamps": [DOT, DASH_H]},
+        ]),
+        # 5 — frost rime crept out under the freezer door
+        ("frost_patch", [
+            {"op": "blotch", "color": "#e8f0f4", "alpha": 0.36, "count": 2, "radius": (2, 4)},
+            {"op": "specks", "color": "#f8fbfc", "alpha": 0.8, "count": 5, "stamps": [DOT, DIAG, ANTI]},
+        ]),
+        # 6 — a meltwater puddle frozen to glassy ice
+        ("ice_puddle", [
+            {"op": "blotch", "color": "#a8c8dc", "alpha": 0.45, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#d8ecf4", "alpha": 0.3, "count": 1, "radius": (1, 2)},
+            {"op": "specks", "color": "#ffffff", "alpha": 0.9, "count": 2, "stamps": [DOT, DASH_H]},
+        ]),
+        # 7 — a dried blood pool
+        ("blood", [
+            {"op": "blotch", "color": "#4a0c0a", "alpha": 0.55, "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": "#3a0806", "alpha": 0.7, "count": 3, "stamps": [DOT, DASH_V]},
+        ]),
+        # 8 — a blood drag smear, something hauled across the floor
+        ("blood_drag", [
+            {"op": "specks", "color": "#4a0c0a", "alpha": 0.6, "count": 1,
+             "stamps": [[(x, 0) for x in range(2, 8)] + [(x, 1) for x in range(10)] + [(x, 2) for x in range(1, 6)]]},
+            {"op": "specks", "color": "#4a0c0a", "alpha": 0.35, "count": 2, "stamps": [[(0, 0), (1, 0), (2, 0), (3, 0)], DASH_H]},
+            {"op": "specks", "color": "#3a0806", "alpha": 0.7, "count": 2, "stamps": [DOT]},
+        ]),
+        # 9 — crumpled paper napkins
+        ("napkins", [
+            {"op": "specks", "color": "#e8e6dc", "count": 2, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1), (2, 1)], [(0, 0), (1, 0), (1, 1)]]},
+            {"op": "specks", "color": "#a8a498", "count": 2, "stamps": [DOT]},
+        ]),
+        # 10 — dropped cutlery, a fork and a knife
+        ("cutlery", [
+            {"op": "specks", "color": "#a8acae", "count": 2,
+             "stamps": [[(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0)], [(0, 0), (1, 1), (2, 2), (3, 3), (4, 4)]]},
+            {"op": "specks", "color": "#e0e4e6", "count": 2, "stamps": [DOT]},
+        ]),
+        # 11 — broken glass: a tumbler's pale shards and glints
+        ("glass", [
+            {"op": "specks", "color": "#b8c8cc", "alpha": 0.75, "count": 4, "stamps": [DIAG, ANTI, DOT]},
+            {"op": "specks", "color": "#eef4f4", "count": 2, "stamps": [DOT]},
+        ]),
+        # 12 — a grime smear
+        ("grime", [
+            {"op": "blotch", "color": "#1e1a14", "alpha": 0.24, "count": 2, "radius": (2, 3)},
+            {"op": "specks", "color": "#1e1a14", "alpha": 0.40, "count": 4, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)]]},
+        ]),
+        # 13 — muddy boot prints
+        ("boot_prints", [
+            {"op": "specks", "color": "#3a2e20", "alpha": 0.55, "count": 2,
+             "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2), (0, 4), (1, 4)]]},
+        ]),
+        # 14 — a small water stain from the roof
+        ("water_stain", [
+            {"op": "blotch", "color": "#3a2c1c", "alpha": 0.22, "count": 1, "radius": (2, 3)},
+        ]),
+        # 15 — spilled sugar and salt, a torn sugar packet
+        ("sugar_spill", [
+            {"op": "specks", "color": "#f0eee6", "alpha": 0.85, "count": 7, "stamps": [DOT, DOT, DASH_H]},
+            {"op": "specks", "color": "#e0b8c0", "count": 1, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1)]]},
+        ]),
+    ]},
+    # Greenhouse floor debris: pane glass from the roof (shattered), weeds gone wild (overgrown), and
+    # the planting-house litter — spilled soil, dead leaves, clay-pot shards, rain pooled under the gaps.
+    "greenhouse-floor-decals": {"columns": 5, "cells": [
+        # 0 — a heavy scatter of pane glass: big shards, slivers and glints
+        ("glass_shards_large", [
+            {"op": "specks", "color": "#6a7a7e", "alpha": 0.55, "count": 2, "stamps": [SHARD, SHARD_FLIP]},
+            {"op": "specks", "color": "#b8c8cc", "alpha": 0.75, "count": 4, "stamps": [SHARD, SHARD_FLIP, SLIVER, DIAG, ANTI]},
+            {"op": "specks", "color": "#eef4f4", "count": 4, "stamps": [DOT]},
+        ]),
+        # 1 — a few shards
+        ("glass_shards", [
+            {"op": "specks", "color": "#b8c8cc", "alpha": 0.75, "count": 3, "stamps": [SHARD, SLIVER, ANTI]},
+            {"op": "specks", "color": "#eef4f4", "count": 2, "stamps": [DOT]},
+        ]),
+        # 2 — glass grit ground into the floor, glinting
+        ("glass_glints", [
+            {"op": "specks", "color": "#b8c8cc", "alpha": 0.6, "count": 6, "stamps": [DOT, DIAG]},
+            {"op": "specks", "color": "#f4f8f8", "count": 3, "stamps": [DOT]},
+        ]),
+        # 3 — a weed tuft
+        ("weeds_tuft", [
+            {"op": "specks", "color": "#5a7a3a", "count": 2, "stamps": [TUFT, TALL_BLADE, SPRIG]},
+            {"op": "specks", "color": "#7a9a4a", "count": 2, "stamps": [BLADE, DOT]},
+        ]),
+        # 4 — a thick clump of weeds over a dark root mat
+        ("weeds_patch", [
+            {"op": "blotch", "color": "#26341a", "alpha": 0.35, "count": 1, "radius": (3, 5)},
+            {"op": "specks", "color": "#3e5a2a", "count": 3, "stamps": [WIDE_TUFT, TUFT, TALL_BLADE]},
+            {"op": "specks", "color": "#5a7a3a", "count": 3, "stamps": [TUFT, SPRIG, BLADE]},
+            {"op": "specks", "color": "#8aaa52", "count": 2, "stamps": [DOT]},
+        ]),
+        # 5 — dandelions gone to flower in the cracks
+        ("dandelions", [
+            {"op": "specks", "color": "#4a6a30", "count": 2, "stamps": [ROSETTE, TUFT]},
+            {"op": "specks", "color": "#d8b830", "count": 2, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": "#e8e4d8", "count": 1, "stamps": [DOT]},
+        ]),
+        # 6 — spilled potting soil, perlite flecks through it
+        ("potting_soil", [
+            {"op": "blotch", "color": "#1e160e", "alpha": 0.55, "count": 1, "radius": (3, 4)},
+            {"op": "specks", "color": "#2a2016", "count": 4, "stamps": [DOT, DASH_H]},
+            {"op": "specks", "color": "#d8d4c8", "count": 3, "stamps": [DOT]},
+        ]),
+        # 7 — dead leaves blown in and curled
+        ("dead_leaves", [
+            {"op": "specks", "color": "#8a6a2a", "count": 3, "stamps": [LEAF, LEAF_FLIP]},
+            {"op": "specks", "color": "#6a4a22", "count": 2, "stamps": [LEAF, DASH_H]},
+            {"op": "specks", "color": "#a8843a", "count": 1, "stamps": [LEAF_FLIP]},
+        ]),
+        # 8 — a smashed clay pot: terracotta shards and its soil
+        ("pot_shards", [
+            {"op": "blotch", "color": "#2a1e14", "alpha": 0.35, "count": 1, "radius": (2, 3)},
+            {"op": "pebbles", "fill": "#a8583a", "light": "#c87a52", "shadow": "#3a1e12", "count": 3, "size": [(2, 1), (3, 2), (2, 2)]},
+        ]),
+        # 9 — moss creeping over the damp floor
+        ("moss", [
+            {"op": "blotch", "color": "#3e5a2a", "alpha": 0.4, "count": 2, "radius": (2, 4)},
+            {"op": "specks", "color": "#6a8a3a", "alpha": 0.7, "count": 4, "stamps": [DOT]},
+        ]),
+        # 10 — rain pooled under a broken pane
+        ("rain_puddle", [
+            {"op": "blotch", "color": "#1a1e20", "alpha": 0.35, "count": 1, "radius": (3, 5)},
+            {"op": "blotch", "color": "#5a6a70", "alpha": 0.25, "count": 1, "radius": (2, 3)},
+            {"op": "specks", "color": "#c8d4d8", "alpha": 0.7, "count": 2, "stamps": [DASH_H, DOT]},
+        ]),
+        # 11-14 — 2x2: a whole pane fallen flat out of the roof, starred and holed where it hit
+        ("fallen_pane", {"span": (2, 2), "draw": "fallen_pane"}),
+        # 15-18 — 2x2: a ragged mat of weeds grown up through the floor
+        ("weed_overgrowth", {"span": (2, 2), "draw": "weed_overgrowth"}),
+    ]},
+    # Church floor decals (nave, side chapel, vestry; mausoleum reuse): the aisle's red carpet runner as
+    # 1x3 SPANs (top end, a middle that repeats, bottom end) laid by `runner` in CONFIG.floorSets — plain,
+    # worn threadbare, torn up — then wax, hymnal pages, dust, stained-glass shards, pew splinters,
+    # blood, and the desecrated skin's 2x2 blood circle.
+    "church-floor-decals": {"columns": 5, "cells": [
+        # 0-2 / 3-5 / 6-8 — the red runner, worn, torn
+        ("runner", {"span": (1, 3), "draw": "runner"}),
+        ("runner_worn", {"span": (1, 3), "draw": "runner_worn"}),
+        ("runner_torn", {"span": (1, 3), "draw": "runner_torn"}),
+        # 9 — candle wax dripped and spattered
+        ("candle_wax", [
+            {"op": "pebbles", "fill": "#d8ccb0", "light": "#ece4d0", "shadow": "#5a5040", "count": 3, "size": [(1, 1), (2, 1), (2, 2)]},
+            {"op": "specks", "color": "#c8bca0", "alpha": 0.8, "count": 3, "stamps": [DOT]},
+        ]),
+        # 10 — loose hymnal pages, a line of print on each
+        ("hymnal_pages", [
+            {"op": "pebbles", "fill": "#d8d0b8", "light": "#ece6d4", "shadow": "#3a342a", "count": 2, "size": [(3, 4), (4, 3)]},
+            {"op": "specks", "color": "#6a6050", "count": 3, "stamps": [DASH_H]},
+        ]),
+        # 11 — grey dust drifted thick
+        ("dust", [
+            {"op": "blotch", "color": "#b4aea2", "alpha": 0.2, "count": 2, "radius": (3, 5)},
+            {"op": "specks", "color": "#c4beb2", "alpha": 0.5, "count": 4, "stamps": [DOT, DASH_H]},
+        ]),
+        # 12 — stained-glass shards fallen from the windows: ruby, cobalt, amber, green
+        ("stained_glass", [
+            {"op": "specks", "color": "#a8242a", "alpha": 0.85, "count": 2, "stamps": [DIAG, [(0, 0), (1, 0), (0, 1)]]},
+            {"op": "specks", "color": "#2a4a9a", "alpha": 0.85, "count": 2, "stamps": [ANTI, DASH_H]},
+            {"op": "specks", "color": "#d8a030", "alpha": 0.85, "count": 1, "stamps": [CROSS]},
+            {"op": "specks", "color": "#3a8a4a", "alpha": 0.85, "count": 1, "stamps": [DASH_V]},
+            {"op": "specks", "color": "#f4f0e0", "count": 2, "stamps": [DOT]},
+        ]),
+        # 13 — splinters hacked off a pew
+        ("splinters", [
+            {"op": "specks", "color": "#8a6a44", "count": 3, "stamps": [[(0, 0), (1, 0), (2, 0)], DIAG, ANTI]},
+            {"op": "specks", "color": "#5a4028", "count": 2, "stamps": [DASH_H, DOT]},
+        ]),
+        # 14 — a dried blood pool
+        ("blood", [
+            {"op": "blotch", "color": "#4a0c0a", "alpha": 0.55, "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": "#3a0806", "alpha": 0.7, "count": 3, "stamps": [DOT, DASH_V]},
+        ]),
+        # 15 — a blood drag smear, something hauled down the nave
+        ("blood_drag", [
+            {"op": "specks", "color": "#4a0c0a", "alpha": 0.6, "count": 1,
+             "stamps": [[(0, y) for y in range(2, 8)] + [(1, y) for y in range(10)] + [(2, y) for y in range(1, 6)]]},
+            {"op": "specks", "color": "#3a0806", "alpha": 0.7, "count": 2, "stamps": [DOT]},
+        ]),
+        # 16-19 — 2x2: a crude ring daubed in blood on the flags (desecrated)
+        ("blood_circle", {"span": (2, 2), "draw": "blood_circle"}),
+    ]},
+    # Crypt floor decals (mausoleum, over `stone-flag`; the church sheet adds dust, wax and blood):
+    # cobwebs, dust drifts, rat droppings, dried flowers and a wilted wreath left on a tomb; the robbed
+    # skin's loose bones, skull, ribs, chips off a prised lid and coffin splinters, the 2x2 `bone_pile`.
+    "crypt-floor-decals": {"columns": 5, "cells": [
+        # 0 — a corner web, strands fanned out of the north-west corner
+        ("cobweb_nw", [
+            {"op": "lattice", "color": "#eceae4", "alpha": 0.72, "spacing": (16, 16), "offset": (1, 1), "stamp": WEB_CORNER},
+        ]),
+        # 1 — the same out of the north-east corner
+        ("cobweb_ne", [
+            {"op": "lattice", "color": "#eceae4", "alpha": 0.72, "spacing": (16, 16), "offset": (1, 1), "stamp": WEB_CORNER_NE},
+        ]),
+        # 2 — a whole round web strung low across the flags
+        ("cobweb", [
+            {"op": "lattice", "color": "#eceae4", "alpha": 0.7, "spacing": (16, 16), "offset": (7, 7), "stamp": WEB_CENTRE},
+            {"op": "lattice", "color": "#e4e0d8", "alpha": 0.7, "spacing": (16, 16), "offset": (7, 7), "stamp": [(0, 0)]},
+        ]),
+        # 3 — a torn web hanging in broken strands, dust caught in it
+        ("cobweb_torn", [
+            {"op": "lattice", "color": "#e4e2dc", "alpha": 0.68, "spacing": (16, 16), "offset": (2, 2), "stamp": WEB_TORN},
+            {"op": "specks", "color": "#b4aea2", "alpha": 0.4, "count": 3, "stamps": [DOT, DASH_H]},
+        ]),
+        # 4 — loose long bones out of a broken coffin
+        ("bones", [
+            {"op": "specks", "color": "#d4ccb4", "count": 2, "stamps": [BONE_H, BONE_V, BONE_DIAG]},
+            {"op": "specks", "color": "#b8b098", "count": 2, "stamps": [DASH_H, DIAG, DOT]},
+        ]),
+        # 5 — a skull face up, its jaw gone
+        ("skull", [
+            {"op": "lattice", "color": "#d4ccb4", "spacing": (16, 16), "offset": (4, 4), "stamp": glyph(SKULL, "X")},
+            {"op": "lattice", "color": "#ece6d2", "spacing": (16, 16), "offset": (4, 4), "stamp": glyph(SKULL, "L")},
+            {"op": "lattice", "color": "#2a2620", "spacing": (16, 16), "offset": (4, 4), "stamp": glyph(SKULL, "on")},
+            {"op": "lattice", "color": "#1e1c18", "alpha": 0.45, "spacing": (16, 16), "offset": (4, 11), "stamp": [(1, 0), (3, 0), (5, 0)]},
+            {"op": "specks", "color": "#c4bca4", "count": 2, "stamps": [DOT, DASH_V]},
+        ]),
+        # 6 — a spill of ribs and a length of spine
+        ("ribs", [
+            {"op": "specks", "color": "#d4ccb4", "count": 4, "stamps": [RIB, RIB_FLIP]},
+            {"op": "specks", "color": "#b8b098", "count": 2, "stamps": [[(0, 0), (0, 2), (0, 4)], DASH_V]},
+        ]),
+        # 7 — bone fragments and loose teeth
+        ("bone_fragments", [
+            {"op": "specks", "color": "#d4ccb4", "count": 5, "stamps": [DOT, DASH_H, DASH_V, DIAG]},
+            {"op": "specks", "color": "#ece6d2", "count": 3, "stamps": [DOT]},
+        ]),
+        # 8 — granite chips knocked off a prised lid
+        ("stone_chips", [
+            {"op": "pebbles", "fill": "#bab4a8", "light": "#d8d2c6", "shadow": "#3a3834", "count": 5, "size": [(1, 1), (2, 1), (2, 2)]},
+            {"op": "specks", "color": "#b4aea2", "alpha": 0.5, "count": 3, "stamps": [DOT]},
+        ]),
+        # 9 — a heap of rubble where a lid came down, grit round it
+        ("rubble", [
+            {"op": "blotch", "color": "#c4beb2", "alpha": 0.32, "count": 1, "radius": (3, 5)},
+            {"op": "pebbles", "fill": "#a8a296", "light": "#cac4b8", "shadow": "#2e2c28", "count": 3, "size": [(3, 2), (2, 2), (3, 3)]},
+            {"op": "pebbles", "fill": "#bab4a8", "light": "#d8d2c6", "shadow": "#3a3834", "count": 3, "size": [(1, 1), (2, 1)]},
+        ]),
+        # 10 — dust drifted deep, undisturbed for years
+        ("dust_drift", [
+            {"op": "blotch", "color": "#c8c2b6", "alpha": 0.34, "count": 3, "radius": (4, 6)},
+            {"op": "specks", "color": "#c4beb2", "alpha": 0.5, "count": 5, "stamps": [DOT, DASH_H]},
+        ]),
+        # 11 — footprints scuffed through the dust
+        ("dust_footprints", [
+            {"op": "blotch", "color": "#c8c2b6", "alpha": 0.32, "count": 2, "radius": (5, 6)},
+            {"op": "specks", "color": "#4a4640", "alpha": 0.4, "count": 3,
+             "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2), (0, 4), (1, 4)]]},
+        ]),
+        # 12 — rat droppings
+        ("rat_droppings", [
+            {"op": "specks", "color": "#1e1a16", "alpha": 0.85, "count": 9, "stamps": [DOT, DOT, DASH_H, DASH_V]},
+        ]),
+        # 13 — a bunch of dried flowers, the petals gone brown
+        ("dried_flowers", [
+            {"op": "specks", "color": "#5a5432", "count": 3, "stamps": [SLIVER, TALL_BLADE, SPRIG]},
+            {"op": "specks", "color": "#7a3a34", "count": 2, "stamps": [CROSS, DOT]},
+            {"op": "specks", "color": "#a87a4a", "count": 2, "stamps": [DOT, DASH_H]},
+        ]),
+        # 14 — a wilted funeral wreath, faded ribbon trailing
+        ("wilted_wreath", [
+            {"op": "lattice", "color": "#4a4a2a", "spacing": (16, 16), "offset": (8, 7), "stamp": WREATH_LEAVES},
+            {"op": "lattice", "color": "#7a3a34", "spacing": (16, 16), "offset": (8, 7), "stamp": WREATH_BLOOMS},
+            {"op": "lattice", "color": "#6a5a7a", "spacing": (16, 16), "offset": (8, 7), "stamp": [(-1, 5), (-2, 6), (1, 5), (2, 6)]},
+        ]),
+        # 15 — coffin splinters, dark varnished wood and bent nails
+        ("coffin_splinters", [
+            {"op": "specks", "color": "#4a2e1c", "count": 3, "stamps": [[(0, 0), (1, 0), (2, 0)], SLIVER, ANTI]},
+            {"op": "specks", "color": "#6e5038", "count": 1, "stamps": [DIAG, DASH_H]},
+            {"op": "specks", "color": "#6a6a66", "count": 2, "stamps": [[(0, 0), (1, 0), (1, 1)], DASH_V]},
+        ]),
+        # 16-19 — 2x2: a pile of bones heaped out of a robbed coffin, a skull on top
+        ("bone_pile", {"span": (2, 2), "draw": "bone_pile"}),
+    ]},
+    # Military floor decals (barracks; shared: mess hall, radio shack, command building, armory,
+    # bunker level 1). The painted center line comes both ways — 1x3 north-south and 3x1 east-west
+    # SPANs (end, repeating middle, end) laid by `lines` (`axis: 'ew'`, `center` in CONFIG.floorSets).
+    "military-floor-decals": {"columns": 5, "cells": [
+        # 0-2 — a yellow painted center line, north end / middle / south end
+        ("center_line", {"span": (1, 3), "draw": "center_line"}),
+        # 3-5 — the same, scuffed by boots
+        ("center_line_worn", {"span": (1, 3), "draw": "center_line_worn"}),
+        # 6-8 — the line east-west, west end / middle / east end
+        ("center_line_ew", {"span": (3, 1), "draw": "center_line_ew"}),
+        # 9-11 — east-west, scuffed
+        ("center_line_ew_worn", {"span": (3, 1), "draw": "center_line_ew_worn"}),
+        # 12 — muddy boot prints, a lug sole
+        ("boot_prints", [
+            {"op": "specks", "color": "#2e2a20", "alpha": 0.55, "count": 2,
+             "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2), (0, 4), (1, 4)]]},
+            {"op": "specks", "color": "#2e2a20", "alpha": 0.3, "count": 2, "stamps": [DOT]},
+        ]),
+        # 13 — black heel scuffs
+        ("scuff_marks", [
+            {"op": "specks", "color": "#1c1c1a", "alpha": 0.45, "count": 4,
+             "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)], [(0, 0), (1, 0), (2, 1), (3, 1)], ANTI]},
+        ]),
+        # 14 — dried mud knocked off a boot
+        ("mud", [
+            {"op": "blotch", "color": "#3a2e1e", "alpha": 0.45, "count": 1, "radius": (2, 3)},
+            {"op": "pebbles", "fill": "#4a3c28", "light": "#5e4e36", "shadow": "#1e1810", "count": 2, "size": [(1, 1), (2, 1)]},
+        ]),
+        # 15 — a grime smear
+        ("grime", [
+            {"op": "blotch", "color": "#1e1c16", "alpha": 0.24, "count": 2, "radius": (2, 3)},
+            {"op": "specks", "color": "#1e1c16", "alpha": 0.4, "count": 4, "stamps": [DASH_H, [(0, 0), (1, 0), (2, 0)]]},
+        ]),
+        # 16 — spent brass casings
+        ("shell_casings", [
+            {"op": "specks", "color": "#b8903a", "count": 4, "stamps": [DASH_H, DASH_V, DIAG]},
+            {"op": "specks", "color": "#6a4a1a", "count": 2, "stamps": [DOT]},
+        ]),
+        # 17 — dog tags on a bead chain
+        ("dog_tags", [
+            {"op": "pebbles", "fill": "#a8aca8", "light": "#dcdeda", "shadow": "#2a2a28", "count": 2, "size": [(2, 3), (3, 2)]},
+            {"op": "specks", "color": "#8a8c88", "count": 3, "stamps": [DIAG, ANTI, DOT]},
+        ]),
+        # 18 — cigarette butts stubbed out on the slab
+        ("cigarette_butts", [
+            {"op": "specks", "color": "#d8d0bc", "count": 3, "stamps": [DASH_H, DASH_V]},
+            {"op": "specks", "color": "#b8783a", "count": 2, "stamps": [DOT]},
+            {"op": "specks", "color": "#1e1c1a", "alpha": 0.5, "count": 2, "stamps": [DOT]},
+        ]),
+        # 19 — scattered duty rosters and forms, a line of type on each
+        ("paperwork", [
+            {"op": "pebbles", "fill": "#d4d0c0", "light": "#e8e6da", "shadow": "#3a382e", "count": 2, "size": [(3, 4), (4, 3)]},
+            {"op": "specks", "color": "#5a5a50", "count": 3, "stamps": [DASH_H]},
+        ]),
+        # 20 — torn MRE pouches, olive and tan
+        ("mre_wrapper", [
+            {"op": "pebbles", "fill": "#6a6440", "light": "#86805a", "shadow": "#22201a", "count": 1, "size": [(3, 2), (4, 2)]},
+            {"op": "specks", "color": "#a89a6e", "count": 2, "stamps": [[(0, 0), (1, 0), (1, 1)], DASH_H]},
+        ]),
+        # 21 — a spilled deck of playing cards
+        ("playing_cards", [
+            {"op": "specks", "color": "#e4e0d4", "count": 4, "stamps": [[(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)], [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1)]]},
+            {"op": "specks", "color": "#9a2a24", "count": 2, "stamps": [DOT]},
+            {"op": "specks", "color": "#1e1c1a", "count": 1, "stamps": [DOT]},
+        ]),
+        # 22 — a dried blood pool
+        ("blood", [
+            {"op": "blotch", "color": "#4a0c0a", "alpha": 0.55, "count": 1, "radius": (2, 4)},
+            {"op": "specks", "color": "#3a0806", "alpha": 0.7, "count": 3, "stamps": [DOT, DASH_V]},
+        ]),
+        # 23 — a blood drag smear down the hall
+        ("blood_drag", [
+            {"op": "specks", "color": "#4a0c0a", "alpha": 0.6, "count": 1,
+             "stamps": [[(x, 2) for x in range(2, 8)] + [(x, 3) for x in range(10)] + [(x, 4) for x in range(1, 6)]]},
+            {"op": "specks", "color": "#3a0806", "alpha": 0.7, "count": 2, "stamps": [DOT]},
+        ]),
+        # 24 — broken window glass
+        ("glass", [
+            {"op": "specks", "color": "#b8c8cc", "alpha": 0.75, "count": 4, "stamps": [DIAG, ANTI, DOT]},
+            {"op": "specks", "color": "#eef4f4", "count": 2, "stamps": [DOT]},
+        ]),
+        # 25 — grey dust drifted in a corner
+        ("dust", [
+            {"op": "blotch", "color": "#a8aaa6", "alpha": 0.2, "count": 2, "radius": (3, 5)},
+            {"op": "specks", "color": "#b8bab4", "alpha": 0.5, "count": 4, "stamps": [DOT, DASH_H]},
+        ]),
+        # 26-28 — cable run (radio shack): bundled cables snaking north-south, plugged at each end
+        ("cable_run", {"span": (1, 3), "draw": "cable_run"}),
+        # 29-31 — the cable run east-west, west end / middle / east end
+        ("cable_run_ew", {"span": (3, 1), "draw": "cable_run_ew"}),
+        # 32-34 — east-west, silver-taped down to the floor
+        ("cable_run_ew_taped", {"span": (3, 1), "draw": "cable_run_ew_taped"}),
+        # 35 — a coiled black lead, its tail trailing off
+        ("cable_coil", cable_ops(CABLE_COIL, "#1c1c1e", "#3c3c42")),
+        # 36 — a black and a grey cable bending round a corner
+        ("cable_bend", cable_ops(CABLE_BEND_GREY, "#4c4e50", "#70726f") + cable_ops(CABLE_BEND_BLACK, "#1c1c1e", "#3c3c42")),
+        # 37 — a short run taped down with a strip of silver tape
+        ("cable_taped", cable_ops(CABLE_TAPED_BLACK, "#1c1c1e", "#3c3c42") + cable_ops(CABLE_TAPED_GREY, "#4c4e50", "#70726f") + [
+            {"op": "lattice", "color": "#9a9c96", "spacing": (16, 16), "offset": (1, 1), "stamp": [(x, y) for x, y in CABLE_TAPE if y not in (3, 11)]},
+            {"op": "lattice", "color": "#c2c4be", "spacing": (16, 16), "offset": (1, 1), "stamp": [(x, y) for x, y in CABLE_TAPE if y == 3]},
+            {"op": "lattice", "color": "#5c5e5a", "spacing": (16, 16), "offset": (1, 1), "stamp": [(x, y) for x, y in CABLE_TAPE if y == 11]},
+        ]),
+        # 38 — a steel floor junction box, its leads running off west
+        ("cable_junction", cable_ops(CABLE_JUNCTION_BLACK, "#1c1c1e", "#3c3c42") + cable_ops(CABLE_JUNCTION_GREY, "#4c4e50", "#70726f") + [
+            {"op": "lattice", "color": "#0e0e0c", "alpha": 0.35, "spacing": (16, 16), "offset": (1, 1), "stamp": [(x, 10) for x in range(5, 13)]},
+            {"op": "lattice", "color": "#6e706c", "spacing": (16, 16), "offset": (1, 1),
+             "stamp": [(x, y) for x, y in CABLE_JUNCTION_PLATE if 4 < x < 11 and 3 < y < 9 and (x, y) not in ((5, 4), (10, 4), (5, 8), (10, 8), (7, 6), (8, 6))]},
+            {"op": "lattice", "color": "#9a9c96", "spacing": (16, 16), "offset": (1, 1), "stamp": [(x, y) for x, y in CABLE_JUNCTION_PLATE if (x == 4 or y == 3) and x < 11 and y < 9]},
+            {"op": "lattice", "color": "#3a3c3a", "spacing": (16, 16), "offset": (1, 1), "stamp": [(x, y) for x, y in CABLE_JUNCTION_PLATE if x == 11 or y == 9]},
+            {"op": "lattice", "color": "#2a2a28", "spacing": (16, 16), "offset": (1, 1), "stamp": [(5, 4), (10, 4), (5, 8), (10, 8), (7, 6), (8, 6)]},
+        ]),
+        # 39 — a severed lead, copper frayed out of both ends
+        ("cable_cut", cable_ops(CABLE_CUT_BLACK, "#1c1c1e", "#3c3c42") + cable_ops(CABLE_CUT_GREY, "#4c4e50", "#70726f") + [
+            {"op": "lattice", "color": "#c07a3a", "spacing": (16, 16), "offset": (1, 1), "stamp": [(5, 6), (6, 5), (5, 7), (8, 6), (7, 8), (8, 7)]},
+            {"op": "lattice", "color": "#e0a060", "spacing": (16, 16), "offset": (1, 1), "stamp": [(6, 7), (7, 5)]},
         ]),
     ]},
 }
@@ -1577,7 +2536,7 @@ def op_lattice(canvas: Canvas, rnd: random.Random, op) -> None:
                 continue
             cells = [(x + dx, y + dy) for dx, dy in op["stamp"]]
             if canvas.free(cells):
-                canvas.paint(cells, color)
+                canvas.paint(cells, color, alpha=op.get("alpha", 1.0))
 
 
 def op_hole(canvas: Canvas, rnd: random.Random, op) -> None:
@@ -1710,6 +2669,12 @@ def pattern_tile(name: str, base: tuple[int, int, int]) -> list[list[tuple[int, 
     tile = [[base] * TILE for _ in range(TILE)]  # tile[y][x]
     for op in PATTERNS[name]:
         kind = op["op"]
+        if kind == "flags":
+            def slab(x, y, seeds=op["seeds"]):
+                wrap = lambda d: min(d % TILE, -d % TILE)
+                return min(range(len(seeds)), key=lambda k: wrap(x - seeds[k][0]) ** 2 + wrap(y - seeds[k][1]) ** 2)
+            slabs = [[slab(x, y) for x in range(TILE)] for y in range(TILE)]
+            at = lambda x, y: slabs[y % TILE][x % TILE]
         for y in range(TILE):
             for x in range(TILE):
                 here = tile[y][x]
@@ -1741,6 +2706,15 @@ def pattern_tile(name: str, base: tuple[int, int, int]) -> list[list[tuple[int, 
                     (sx, sy), (ox, oy) = op["spacing"], op["offset"]
                     if any((x - dx - ox) % sx == 0 and (y - dy - oy) % sy == 0 for dx, dy in op["stamp"]):
                         here = resolve_color(op["color"], base)
+                elif kind == "flags":
+                    k = at(x, y)
+                    stone = darken(base, op["tones"][k % len(op["tones"])])
+                    if at(x + 1, y) != k or at(x, y + 1) != k:
+                        here = resolve_color(op["mortar"], base)
+                    elif at(x - 1, y) != k or at(x, y - 1) != k:
+                        here = resolve_color(op["light"], stone)
+                    else:
+                        here = stone
                 tile[y][x] = here
     return tile
 
@@ -1846,17 +2820,18 @@ def draw_bear_skin(w: int, h: int) -> Image.Image:
     return img
 
 
-def draw_paint_line(w: int, h: int, worn: bool = False) -> Image.Image:
+def draw_paint_line(w: int, h: int, worn: bool = False, colors=("#c8a43a", "#dcbc54", "#3a3428"),
+                    salt: int = 110) -> Image.Image:
     """A 2px painted floor line running north-south down the middle column: square ends 3px inside
     the first and last cell, the middle cell edge to edge so it repeats. `worn` scuffs it — gaps,
-    faded patches, tyre grime ground in."""
-    paint, lit, grime = hex_to_rgb("#c8a43a"), hex_to_rgb("#dcbc54"), hex_to_rgb("#3a3428")
+    faded patches, tyre grime ground in. `colors` is (paint, lit edge, grime)."""
+    paint, lit, grime = (hex_to_rgb(c) for c in colors)
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     px = img.load()
     x0 = w // 2 - 1
     for y in range(3, h - 3):
         for x in (x0, x0 + 1):
-            n = pixel_hash(x, y % TILE, 111 if worn else 110)
+            n = pixel_hash(x, y % TILE, salt + 1 if worn else salt)
             if worn and n < 0.22:
                 continue
             color = lit if x == x0 and n > 0.7 else paint
@@ -1898,6 +2873,78 @@ def draw_oil_slick(w: int, h: int) -> Image.Image:
     return img
 
 
+def draw_service_pit(w: int, h: int, open_: bool = False) -> Image.Image:
+    """A covered service pit seen from above, long side north-south: a dark rim, a 2px yellow-and-black
+    hazard-striped lip, a steel angle frame (lit north / west, shaded south / east) and one steel-bar
+    grate panel per cell, the pit's dark showing between the bars. `open_` slides the top panel off
+    onto the middle one — the pit and the ladder's top rungs beneath — wears the stripes and rusts
+    the grates. 1px clear margin."""
+    rim, yellow, yellow_lit, black = (hex_to_rgb(c) for c in ("#1a1816", "#c8a43a", "#dcbc54", "#1c1a18"))
+    frame, frame_lit, frame_shade = (hex_to_rgb(c) for c in ("#5a5a56", "#8a8a84", "#3a3a38"))
+    bar, gap, oil = (hex_to_rgb(c) for c in ("#55554f", "#0a0908", "#1c1a16"))
+    pit, pit_wall, ladder, scuff = (hex_to_rgb(c) for c in ("#050404", "#26231e", "#9a9a92", "#57534c"))
+    rust, rust_lit = hex_to_rgb("#6a3a1e"), hex_to_rgb("#8a4e28")
+    x0, x1, y0, y1 = 1, w - 2, 1, h - 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+
+    def grate(x, y, salt):
+        n = pixel_hash(x, y % TILE, salt)
+        if y % 2:
+            return darken(gap, 2.2) if n < 0.1 else gap
+        color = bar
+        if open_ and n < (0.4 if y >= 2 * TILE else 0.16):
+            color = rust_lit if n < 0.08 else rust
+        elif n > 0.92:
+            color = oil
+        return color
+
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            d = min(x - x0, x1 - x, y - y0, y1 - y)
+            n = pixel_hash(x, y, 260 + open_)
+            if d == 0:
+                color = rim
+            elif d <= 2:
+                color = (yellow_lit if d == 1 and n > 0.8 else yellow) if (x + y) // 2 % 2 else black
+                if open_ and n < 0.24:
+                    color = scuff
+            elif d == 3:
+                color = frame_lit if (y - y0 == 3 or x - x0 == 3) and x1 - x > 3 and y1 - y > 3 else frame_shade
+            elif y % TILE == TILE - 1:
+                color = frame_shade
+            elif y % TILE == 0:
+                color = frame_lit
+            elif open_ and y < TILE:
+                # The open pit: the inner wall under the north lip, then black; a steel ladder down
+                # the north wall, its rungs dimming with depth.
+                depth = y - (y0 + 4)
+                color = pit_wall if depth < 2 or x == x0 + 4 else pit
+                if x in (x0 + 5, x1 - 5) or (depth in (1, 4, 7) and x0 + 5 <= x <= x1 - 5):
+                    color = darken(ladder, max(0.25, 1 - depth * 0.1))
+            else:
+                color = grate(x, y, 261)
+            px[x, y] = (*color, 255)
+
+    if open_:
+        # The slid-off top panel lying skewed east over the middle grate and the east lip, shadow west and south.
+        ax0, ax1, ay0, ay1 = x0 + 6, x1 - 2, TILE + 1, TILE + 11
+        for y in range(ay0, ay1 + 2):
+            px[ax0 - 1, y] = (*darken(px[ax0 - 1, y][:3], 0.4), 255)
+        for x in range(ax0, ax1 + 2):
+            px[x, ay1 + 1] = (*darken(px[x, ay1 + 1][:3], 0.4), 255)
+        for y in range(ay0, ay1 + 1):
+            for x in range(ax0, ax1 + 1):
+                if x == ax0 or y == ay0:
+                    color = frame_lit
+                elif x == ax1 or y == ay1:
+                    color = frame_shade
+                else:
+                    color = grate(x - 2, y, 262)
+                px[x, y] = (*color, 255)
+    return img
+
+
 def draw_doormat(w: int, h: int, field: str = "#34373a", border: str = "#24262a", rib: float = 0.82,
                  worn: bool = False) -> Image.Image:
     """A store-entry mat seen from above, long side east-west: a dark rubber rim round a ribbed
@@ -1930,15 +2977,392 @@ def draw_doormat(w: int, h: int, field: str = "#34373a", border: str = "#24262a"
     return img
 
 
+def draw_counter_mat(w: int, h: int, worn: bool = False) -> Image.Image:
+    """A gun-shop counter's black anti-fatigue rubber mat seen from above, long side east-west: a black
+    rim, a lit top / west bevel and a shaded bottom / east one, a dark rubber field perforated with two
+    staggered rows of drain holes. The ends are 2px inside the first and last cell, the middle cell edge
+    to edge so it repeats (texture hashed on the column within its cell). `worn` scuffs it grey, grinds
+    dirt in, cracks it and tears a chunk out of the east end's front edge. 3px clear margin top and bottom."""
+    rim, lit, shade = hex_to_rgb("#101112"), hex_to_rgb("#3a3c3f"), hex_to_rgb("#18191b")
+    field, hole, hole_lip = hex_to_rgb("#242629"), hex_to_rgb("#08090a"), hex_to_rgb("#303236")
+    scuff, dirt = hex_to_rgb("#4a4844"), hex_to_rgb("#5a4c38")
+    x0, x1, y0, y1 = 2, w - 3, 3, h - 4
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            tx = x % TILE
+            n = pixel_hash(tx, y, 190 + worn)
+            if x in (x0, x1) or y in (y0, y1):
+                color = rim
+            elif x == x0 + 1 or y == y0 + 1:
+                color = lit
+            elif x == x1 - 1 or y == y1 - 1:
+                color = shade
+            elif (y - y0) % 3 == 0 and (tx + (2 if (y - y0) % 6 else 0)) % 4 == 1:
+                color = hole
+            elif (y - y0) % 3 == 1 and (tx + (2 if (y - y0 - 1) % 6 else 0)) % 4 == 1:
+                color = hole_lip
+            else:
+                color = darken(field, 0.9) if n < 0.12 else field
+            if worn:
+                m = pixel_hash(tx, y, 196)
+                inner = x0 + 1 < x < x1 - 1 and y0 + 1 < y < y1 - 1
+                if inner and color != hole and m < 0.22:
+                    color = tuple(round(c + (s - c) * 0.4) for c, s in zip(color, scuff))
+                elif inner and m > 0.95:
+                    color = dirt
+            px[x, y] = (*color, 255)
+    if worn:
+        # A crack across the middle cell, and a ragged chunk torn out of the east end's front edge
+        # (each inside one cell, so worn and plain pieces still mix cell by cell).
+        for k, y in enumerate(range(y0 + 1, y1)):
+            x = TILE + 7 + (k % 3 == 2) - (k > 3)
+            px[x, y] = (*hole, 255)
+        cx, cy = w - TILE + 7, y1
+        for y in range(y0, y1 + 1):
+            for x in range(w - TILE + 2, w - 3):
+                d = ((x - cx) / 3.2) ** 2 + ((y - cy) / 2.6) ** 2
+                if d <= 0.8 or (d <= 1.0 and pixel_hash(x, y, 197) < 0.6):
+                    px[x, y] = (0, 0, 0, 0)
+                elif d <= 1.7 and px[x, y][3]:
+                    px[x, y] = (*rim, 255)
+    return img
+
+
+def draw_fallen_pane(w: int, h: int) -> Image.Image:
+    """A greenhouse pane fallen flat from the roof, seen from above: a white-painted glazing-bar frame
+    (a muntin across the middle) round thin pale glass, starred by cracks from where it hit, a hole
+    knocked through there (floor showing), shards flung round it. 2px clear margin."""
+    frame, frame_dark = hex_to_rgb("#c8ccc4"), hex_to_rgb("#6a6e68")
+    glass, crack, glint, shard = hex_to_rgb("#9cc4c8"), hex_to_rgb("#eef4f4"), hex_to_rgb("#ffffff"), hex_to_rgb("#b8c8cc")
+    x0, x1, y0, y1 = 3, w - 5, 4, h - 5
+    hx, hy = x0 + (x1 - x0) * 0.62, y0 + (y1 - y0) * 0.4
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    mid = (y0 + y1) // 2
+    rnd = random.Random("fallen_pane")
+    # Crack rays out from the impact, a ring of short cross-cracks a few px out.
+    cracks = set()
+    for k in range(8):
+        ang = k * 0.785 + rnd.uniform(-0.25, 0.25)
+        x, y = hx, hy
+        for _ in range(rnd.randint(7, 14)):
+            ang += rnd.uniform(-0.3, 0.3)
+            x, y = x + math.cos(ang), y + math.sin(ang)
+            cracks.add((round(x), round(y)))
+    for k in range(14):
+        ang = k * 0.449
+        r = 6.5 + pixel_hash(k, 0, 141) * 1.5
+        cracks.add((round(hx + r * math.cos(ang)), round(hy + r * math.sin(ang))))
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            d = ((x - hx) / 4.4) ** 2 + ((y - hy) / 3.4) ** 2
+            n = pixel_hash(x, y, 140)
+            edge = x in (x0, x1) or y in (y0, y1)
+            if edge or y == mid:
+                lit = y == y0 or x == x0 or y == mid
+                px[x, y] = (*(frame if lit or n > 0.2 else frame_dark), 255)
+                if not lit and y == y1:
+                    px[x, y] = (*frame_dark, 255)
+            elif d <= 1.0 or (d <= 1.5 and n < 0.5):
+                continue  # knocked through
+            elif (x, y) in cracks:
+                px[x, y] = (*crack, round(255 * 0.85))
+            else:
+                px[x, y] = (*(glint if n < 0.02 else glass), round(255 * (0.9 if n < 0.02 else 0.24)))
+    # Shadow under the frame's south and east bars, and shards thrown off the impact.
+    for x in range(x0 + 1, x1 + 2):
+        if px[x, y1 + 1][3] == 0:
+            px[x, y1 + 1] = (20, 18, 16, 90)
+    for y in range(y0 + 1, y1 + 2):
+        if px[x1 + 1, y][3] == 0:
+            px[x1 + 1, y] = (20, 18, 16, 90)
+    for k in range(9):
+        sx = round(hx + (pixel_hash(k, 1, 142) - 0.5) * w * 0.9)
+        sy = round(hy + (pixel_hash(k, 2, 142) - 0.5) * h * 0.9)
+        for dx, dy in (SHARD if k % 3 == 0 else DIAG if k % 3 == 1 else DOT):
+            x, y = sx + dx, sy + dy
+            if 1 <= x < w - 1 and 1 <= y < h - 1 and px[x, y][3] == 0:
+                px[x, y] = (*(glint if k % 3 == 2 else shard), round(255 * 0.8))
+    return img
+
+
+def draw_weed_overgrowth(w: int, h: int) -> Image.Image:
+    """A ragged mat of weeds grown up through the floor, seen from above: a dark root-and-soil
+    underlay of overlapping lobes, dense blades in three greens with lit tips, a few yellow and
+    white flowers. 1px clear margin."""
+    under = hex_to_rgb("#1e2814")
+    greens = [hex_to_rgb("#3e5a2a"), hex_to_rgb("#5a7a3a"), hex_to_rgb("#4a6a30")]
+    tip, flower, bloom = hex_to_rgb("#8aaa52"), hex_to_rgb("#d8b830"), hex_to_rgb("#e8e4d8")
+    lobes = [(w * 0.5, h * 0.52, w * 0.36, h * 0.3), (w * 0.32, h * 0.36, w * 0.2, h * 0.22),
+             (w * 0.66, h * 0.68, w * 0.22, h * 0.2), (w * 0.7, h * 0.34, w * 0.16, h * 0.16)]
+
+    def depth(x, y):
+        return min(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 for cx, cy, rx, ry in lobes)
+
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            d = depth(x, y)
+            if d <= 0.8 or (d <= 1.0 and pixel_hash(x, y, 150) < 0.5):
+                px[x, y] = (*under, round(255 * 0.4))
+    # Blades: short upright strokes rooted inside the mat, a lit tip on most.
+    for k in range(70):
+        bx = 2 + round(pixel_hash(k, 0, 151) * (w - 5))
+        by = 4 + round(pixel_hash(k, 1, 151) * (h - 6))
+        if depth(bx, by) > 1.0:
+            continue
+        length = 2 + round(pixel_hash(k, 2, 151) * 2)
+        lean = (-1, 0, 0, 1)[k % 4]
+        color = greens[k % 3]
+        for s in range(length):
+            x, y = bx + (lean if s == length - 1 else 0), by - s
+            if 1 <= x < w - 1 and 1 <= y < h - 1:
+                px[x, y] = (*(tip if s == length - 1 and k % 5 else color), 255)
+    for k in range(5):
+        fx = round(w * 0.25 + pixel_hash(k, 3, 152) * w * 0.5)
+        fy = round(h * 0.25 + pixel_hash(k, 4, 152) * h * 0.5)
+        if depth(fx, fy) <= 0.8:
+            px[fx, fy] = (*(flower if k % 2 else bloom), 255)
+    return img
+
+
+def draw_dock_edge(w: int, h: int) -> Image.Image:
+    """The dock's south-facing edge over the water, edge to edge so it runs on along a row: the boards
+    darkened wet toward the end, the worn pale plank ends (chipped), a 3px dark timber fascia with a
+    nail every 8px and algae at the waterline, then the dock's shadow on the bottom row."""
+    lip, face, grain = hex_to_rgb("#a89878"), hex_to_rgb("#3e3224"), hex_to_rgb("#2e2418")
+    wet, shadow, nail = hex_to_rgb("#101814"), hex_to_rgb("#080c0a"), hex_to_rgb("#9a968a")
+    chip, algae = hex_to_rgb("#4a3c2a"), hex_to_rgb("#4a6a34")
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(w):
+        n = [pixel_hash(x, y, 181) for y in range(h)]
+        px[x, h - 7] = (*wet, round(255 * 0.14))
+        px[x, h - 6] = (*wet, round(255 * 0.24))
+        px[x, h - 5] = (*(chip if n[0] < 0.1 else darken(lip, 0.88) if n[0] > 0.75 else lip), 255)
+        for y in (h - 4, h - 3, h - 2):
+            color = (nail if y == h - 4 and x % 8 == 3 else algae if y == h - 2 and n[y] < 0.25
+                     else grain if n[y] < 0.3 else face)
+            px[x, y] = (*color, 255)
+        px[x, h - 1] = (*shadow, round(255 * 0.8))
+    return img
+
+
+def draw_runner(w: int, h: int, wear: int = 0) -> Image.Image:
+    """A church aisle's red carpet runner running north-south, 12px wide down the middle: a dark
+    selvedge, a gold border stripe, a red pile field with a faint gold diamond every 8px; a cream
+    fringe and gold cross-band at each end, 2px inside the first and last cell, the middle cell edge to
+    edge so it repeats (texture hashed on the row within its cell). `wear` 1 fades and soils it
+    threadbare; 2 also rips it — holes down to the floor, frayed edges, a flap torn back."""
+    edge, gold, gold_dark = hex_to_rgb("#2a0e0c"), hex_to_rgb("#b8903a"), hex_to_rgb("#7a5a24")
+    red, red_dark, fringe = hex_to_rgb("#8a2420"), hex_to_rgb("#5e1614"), hex_to_rgb("#d8ccb0")
+    faded, dirt = hex_to_rgb("#a86a5e"), hex_to_rgb("#3a2c20")
+    motif = tuple(round(r + (g - r) * 0.45) for r, g in zip(red, gold))
+    x0, x1 = 2, w - 3
+    top, bottom = 3, h - 4
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(top - 1, bottom + 2):
+        ty = y % TILE
+        for x in range(x0, x1 + 1):
+            n = pixel_hash(x, ty, 160 + wear)
+            if y in (top - 1, bottom + 1):
+                if x % 2 == 0 and x0 < x < x1 and not (wear and n < 0.3):
+                    px[x, y] = (*fringe, 255)
+                continue
+            d = min(x - x0, x1 - x)
+            if wear == 2 and d == 0 and n < 0.35:
+                continue  # frayed selvedge
+            if d == 0 or y in (top, bottom):
+                color = edge
+            elif d == 1 or y in (top + 1, bottom - 1):
+                color = gold_dark if wear and n < 0.4 else gold
+            elif d == 2:
+                color = red_dark
+            else:
+                # Pile, and a faint gold diamond outline every 8px down the middle.
+                cx = (x0 + x1) / 2
+                diamond = abs(x - cx) + abs(ty % 8 - 3.5) in (2.0, 3.0) and abs(x - cx) <= 3
+                color = motif if diamond else darken(red, 0.86) if n < 0.16 else darken(red, 1.08) if n > 0.94 else red
+            if wear:
+                m = pixel_hash(x, ty, 170 + wear)
+                if d > 2 and abs(x - (x0 + x1) / 2) < 3.5 and m < 0.55:
+                    color = tuple(round(c + (f - c) * 0.35) for c, f in zip(color, faded))
+                if m > 0.9:
+                    color = dirt
+            px[x, y] = (*color, 255)
+    if wear == 2:
+        # Rips down to the floor beneath, each inside one cell (pieces mix cell by cell): ragged holes
+        # rimmed with loose threads, a torn-back flap of pale jute backing beside the first.
+        rips = [(w * 0.55, TILE * 1.5, 2.6, 3.6), (w * 0.4, h - TILE * 0.6, 2.0, 2.4)]
+        for y in range(h):
+            for x in range(w):
+                for cx, cy, rx, ry in rips:
+                    d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                    if d <= 0.7 or (d <= 1.0 and pixel_hash(x, y, 175) < 0.6):
+                        px[x, y] = (0, 0, 0, 0)
+                    elif d <= 1.6 and px[x, y][3] and pixel_hash(x, y, 176) < 0.35:
+                        px[x, y] = (*darken(fringe, 0.8), 255)
+        cx, cy, rx, _ = rips[0]
+        for dy in range(-2, 3):
+            for dx in (-round(rx) - 2, -round(rx) - 1):
+                px[round(cx) + dx, round(cy) + dy] = (*hex_to_rgb("#7a6a4a" if dy in (-2, 2) else "#9a8a64"), 255)
+    return img
+
+
+def draw_blood_circle(w: int, h: int) -> Image.Image:
+    """A crude ring daubed in blood on the floor, seen from above: an uneven thick stroke round the
+    middle, a gap where the daub ran dry, drips and spatter flung off it, a dark pool at its centre.
+    2px clear margin."""
+    blood, dark, wet = hex_to_rgb("#5a0e0c"), hex_to_rgb("#3a0806"), hex_to_rgb("#7a1a14")
+    cx, cy, r = (w - 1) / 2, (h - 1) / 2, min(w, h) * 0.34
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(2, h - 2):
+        for x in range(2, w - 2):
+            dx, dy = x - cx, y - cy
+            d = (dx * dx + dy * dy) ** 0.5
+            ang = math.atan2(dy, dx)
+            thick = 1.1 + 0.7 * math.sin(ang * 3 + 0.6) + 0.4 * math.sin(ang * 7)
+            n = pixel_hash(x, y, 180)
+            if abs(d - r) <= thick and not (0.6 < ang < 0.95 and n < 0.7):
+                px[x, y] = (*(wet if n < 0.15 else blood), round(255 * (0.9 if n > 0.2 else 0.7)))
+            elif d <= 2.6 or (d <= 3.4 and n < 0.4):
+                px[x, y] = (*dark, round(255 * 0.6))
+            elif abs(d - r) <= thick + 3 and n < 0.035:
+                px[x, y] = (*dark, round(255 * 0.75))
+    for k in range(5):
+        ang = k * 1.256 + pixel_hash(k, 0, 181)
+        for s in range(2 + k % 3):
+            x, y = round(cx + (r + 2 + s) * math.cos(ang)), round(cy + (r + 2 + s) * math.sin(ang))
+            if 2 <= x < w - 2 and 2 <= y < h - 2:
+                px[x, y] = (*blood, round(255 * 0.75))
+    return img
+
+
+def draw_bone_pile(w: int, h: int) -> Image.Image:
+    """Bones heaped out of a robbed coffin, seen from above: grave dust under the heap, knobbed long
+    bones crossed every way, a spill of ribs, a skull face up on top, each piece lit on its upper edge
+    and shadowed below. 2px clear margin."""
+    bone, light, rib = hex_to_rgb("#d4ccb4"), hex_to_rgb("#ece6d2"), hex_to_rgb("#c4bca4")
+    dark, shadow, dust = hex_to_rgb("#2a2620"), hex_to_rgb("#1e1c18"), hex_to_rgb("#a8a296")
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(2, h - 2):
+        for x in range(2, w - 2):
+            d = ((x - cx) / (w * 0.4)) ** 2 + ((y - cy) / (h * 0.34)) ** 2
+            if d <= 1 and pixel_hash(x, y, 230) < 0.9 - 0.5 * d:
+                px[x, y] = (*dust, round(255 * (0.28 - 0.12 * d)))
+    pix = {}
+
+    def long_bone(x0, y0, x1, y1):
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(n + 1):
+            pix[(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n))] = bone
+        nx, ny = -(y1 - y0) / n, (x1 - x0) / n
+        for ex, ey in ((x0, y0), (x1, y1)):
+            for s in (-1, 1):
+                pix[(round(ex + nx * s), round(ey + ny * s))] = bone
+
+    for seg in ((5, 9, 20, 14), (9, 23, 24, 18), (12, 6, 10, 21), (18, 25, 27, 25), (5, 18, 9, 24), (23, 6, 26, 15)):
+        long_bone(*seg)
+    for k in range(3):
+        for a in range(200, 341, 10):
+            r = math.radians(a)
+            pix[(round(22 + 4 * math.cos(r)), round(12 + 3 * k + 4 * math.sin(r)))] = rib
+    for (x, y) in glyph(SKULL, "XL"):
+        pix[(13 + x, 11 + y)] = light if SKULL[y][x] == "L" else bone
+    for (x, y) in glyph(SKULL, "on"):
+        pix[(13 + x, 11 + y)] = dark
+    pix = {(x, y): c for (x, y), c in pix.items() if 2 <= x < w - 2 and 2 <= y < h - 2}
+    for (x, y) in pix:
+        if (x, y + 1) not in pix and y + 1 < h - 2:
+            px[x, y + 1] = (*shadow, round(255 * 0.55))
+    for (x, y), c in pix.items():
+        if c == bone and (x, y - 1) not in pix and pixel_hash(x, y, 231) < 0.5:
+            c = light
+        px[x, y] = (*c, 255)
+    return img
+
+
+def draw_cable_run(w: int, h: int, taped: bool = False) -> Image.Image:
+    """Bundled cables snaking north-south down the middle column — a thin olive field wire, a grey
+    signal line and a thick black power lead, each swaying on a 16-px period so the middle cell
+    repeats; steel plugs 3px inside the first and last cell. `taped` binds the bundle with a strip of
+    silver tape in every cell."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    cx = w // 2
+    cables = [  # (x offset, sway px, phase, width, body, lit)
+        (1, 1.0, 2.6, 1, "#3c4024", "#5a5e38"),
+        (1, 1.2, 1.3, 2, "#4c4e50", "#70726f"),
+        (-2, 1.2, 0.0, 2, "#1c1c1e", "#3c3c42"),
+    ]
+    painted = {}
+    for off, sway, phase, width, body, lit in cables:
+        for y in range(3, h - 3):
+            x0 = cx + off + round(sway * math.sin(2 * math.pi * (y % TILE) / TILE + phase))
+            for k in range(width):
+                end = y in (3, h - 4)
+                color = ("#b0b2ae" if k == 0 else "#8a8c88") if end else (lit if k == 0 and width > 1 else body)
+                painted[(x0 + k, y)] = hex_to_rgb(color)
+    shadow = hex_to_rgb("#0e0e0c")
+    for x, y in painted:
+        if (x + 1, y) not in painted:
+            px[x + 1, y] = (*shadow, 90)
+    for (x, y), c in painted.items():
+        px[x, y] = (*c, 255)
+    if taped:
+        xs = [x for x, _ in painted]
+        lo, hi = min(xs) - 1, max(xs) + 1
+        for y in range(4, h - 4):
+            r = y % TILE
+            if not 6 <= r <= 8:
+                continue
+            for x in range(lo, hi + 1):
+                if x == hi and pixel_hash(x, y, 251) < 0.5:
+                    continue
+                color = "#c2c4be" if r == 6 else "#5c5e5a" if r == 8 else "#9a9c96"
+                px[x, y] = (*hex_to_rgb(color), 255)
+    return img
+
+
+# The military center line's (paint, lit edge, grime): a deeper safety yellow than the garage's.
+MILITARY_LINE = ("#d0a028", "#e4bc44", "#2e2c24")
+
 # Multi-tile decal pictures by `draw` name (a DECALS cell's {"span": (w, h), "draw": ...}).
 SPAN_ART = {
+    "runner": draw_runner,
+    "runner_worn": lambda w, h: draw_runner(w, h, wear=1),
+    "runner_torn": lambda w, h: draw_runner(w, h, wear=2),
+    "blood_circle": draw_blood_circle,
+    "bone_pile": draw_bone_pile,
+    "dock_edge": draw_dock_edge,
+    "fallen_pane": draw_fallen_pane,
+    "weed_overgrowth": draw_weed_overgrowth,
     "bear_skin": draw_bear_skin,
     "paint_line": draw_paint_line,
     "paint_line_worn": lambda w, h: draw_paint_line(w, h, worn=True),
     "oil_slick": draw_oil_slick,
+    "service_pit": draw_service_pit,
+    "service_pit_open": lambda w, h: draw_service_pit(w, h, open_=True),
+    "center_line": lambda w, h: draw_paint_line(w, h, colors=MILITARY_LINE, salt=210),
+    "center_line_worn": lambda w, h: draw_paint_line(w, h, worn=True, colors=MILITARY_LINE, salt=210),
+    # East-west: the north-south line drawn on the transposed span, turned back.
+    "center_line_ew": lambda w, h: draw_paint_line(h, w, colors=MILITARY_LINE, salt=210).transpose(Image.Transpose.TRANSPOSE),
+    "center_line_ew_worn": lambda w, h: draw_paint_line(h, w, worn=True, colors=MILITARY_LINE, salt=210).transpose(Image.Transpose.TRANSPOSE),
+    "cable_run": draw_cable_run,
+    "cable_run_ew": lambda w, h: draw_cable_run(h, w).transpose(Image.Transpose.TRANSPOSE),
+    "cable_run_ew_taped": lambda w, h: draw_cable_run(h, w, taped=True).transpose(Image.Transpose.TRANSPOSE),
     "doormat": draw_doormat,
     "doormat_worn": lambda w, h: draw_doormat(w, h, worn=True),
     "doormat_red": lambda w, h: draw_doormat(w, h, field="#6a2c28", border="#2a2626", rib=0.86),
+    "counter_mat": draw_counter_mat,
+    "counter_mat_worn": lambda w, h: draw_counter_mat(w, h, worn=True),
 }
 
 

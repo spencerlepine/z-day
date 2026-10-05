@@ -1,0 +1,30 @@
+# The steel gun locker (1x2): a tall olive-drab double-door rifle locker against the wall, louvred
+# vents up top, a T-handle and a padlocked hasp, shut. Generic: ranger station, later police / gun
+# shop / military. Collides on its foot. Base for gun-locker-open.
+name: gun-locker
+description: A tall olive-drab steel gun locker, double doors shut, vents up top and a padlocked hasp.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: shipping-container-olive, bands: [0.9, 1.2, 1.5], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.5, 0.0, 0.5], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.8], half: [0.3, 0.2, 0.8], radius: 0.02}
+    regions:
+      - {where: "(y < 0.22) & ((abs(x) < 0.035) | (z < 0.04))", mat: seam}
+      - {where: "(y < 0.22) & (abs(x) > 0.07) & (abs(x) < 0.24) & (z > 1.3) & (z < 1.5) & (np.floor(z * 20) % 2 == 0)", mat: seam}
+  - {group: bits, mat: steel, box: {c: [0.07, 0.185, 0.85], half: [0.02, 0.02, 0.1]}}
+  - {group: bits, mat: steel, box: {c: [-0.06, 0.185, 0.82], half: [0.035, 0.025, 0.04], radius: 0.01}}

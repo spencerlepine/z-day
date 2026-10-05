@@ -1,0 +1,71 @@
+# The limestone sarcophagus broken open (2x1), for the robbed / desecrated crypt: sarcophagus-horizontal
+# with its lid prised up and snapped, the east half shoved askew across the foot end, the west half
+# gone to rubble on the floor, the coffin open to its bones (skull, ribs, a long bone). Same cells and
+# collider as the intact one.
+name: sarcophagus-open-horizontal
+description: A limestone sarcophagus with its lid snapped and shoved aside, rubble on the floor, the bones inside laid bare.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 8]
+shadow: {rx: 15, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:  {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  panel:  {ramp: crypt-limestone, bands: [-0.6, -0.1, 0.35], priority: 2}
+  carve:  {ramp: crypt-limestone, bands: [0.8, 1.1, 1.4], priority: 3}
+  hollow: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bone:   {ramp: bone, bands: [-1.2, -0.6, 0.0], priority: 4}
+  dark:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 5}
+
+groups:
+  chest: {k: 0.0}
+  bones: {k: 0.01, join: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  rubble: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: chest, mat: stone, box: {c: [0, 0.34, 0.04], half: [0.95, 0.28, 0.04], radius: 0.01}}
+  # the chest, built as a floor and four walls round the coffin hollow
+  - group: chest
+    mat: stone
+    box: {c: [0, 0.34, 0.16], half: [0.88, 0.25, 0.1]}
+    regions:
+      - {where: "(y < 0.11) & (abs(abs(x) - 0.42) < 0.3) & (z > 0.12) & (z < 0.36)", mat: panel}
+      - {where: "(y < 0.11) & (abs(x + 0.55) < 0.015) & (z > 0.2)", mat: carve}
+      - {where: "(abs(x + 0.05) < 0.765) & (abs(y - 0.34) < 0.205) & (z > 0.255)", mat: hollow}
+  - group: chest
+    mat: stone
+    box: {c: [0, 0.115, 0.34], half: [0.88, 0.025, 0.08]}
+    regions:
+      - {where: "(y < 0.11) & (abs(abs(x) - 0.42) < 0.3) & (z > 0.12) & (z < 0.36)", mat: panel}
+      - {where: "(y < 0.11) & (abs(x + 0.55) < 0.015) & (z > 0.2)", mat: carve}
+      - {where: "(abs(x + 0.05) < 0.765) & (abs(y - 0.34) < 0.205) & (z > 0.255)", mat: hollow}
+  - {group: chest, mat: stone, box: {c: [0, 0.565, 0.34], half: [0.88, 0.025, 0.08]}, regions: [{where: "(abs(x + 0.05) < 0.765) & (abs(y - 0.34) < 0.205) & (z > 0.255)", mat: hollow}]}
+  - {group: chest, mat: stone, box: {c: [-0.845, 0.34, 0.34], half: [0.035, 0.25, 0.08]}, regions: [{where: "(abs(x + 0.05) < 0.765) & (abs(y - 0.34) < 0.205) & (z > 0.255)", mat: hollow}]}
+  - {group: chest, mat: stone, box: {c: [0.795, 0.34, 0.34], half: [0.085, 0.25, 0.08]}, regions: [{where: "(abs(x + 0.05) < 0.765) & (abs(y - 0.34) < 0.205) & (z > 0.255)", mat: hollow}]}
+  # the bones inside: skull at the head (west), ribs, a thigh bone
+  - group: bones
+    mat: bone
+    ellipsoid: {c: [-0.6, 0.36, 0.38], r: [0.1, 0.09, 0.09]}
+    regions:
+      - {where: "(y < 0.3) & (abs(abs(x + 0.6) - 0.04) < 0.022) & (z > 0.38) & (z < 0.43)", mat: dark}
+  - group: bones
+    mat: bone
+    ellipsoid: {c: [-0.3, 0.36, 0.33], r: [0.17, 0.12, 0.06]}
+    regions:
+      - {where: "np.sin(x * 70) > 0.3", mat: dark}
+  - {group: bones, mat: bone, cone: {a: [-0.08, 0.3, 0.33], b: [0.3, 0.42, 0.32], r1: 0.035, r2: 0.03}}
+  - {group: bones, mat: bone, cone: {a: [-0.1, 0.44, 0.33], b: [0.22, 0.28, 0.33], r1: 0.035, r2: 0.03}}
+  # the east half of the lid, shoved askew over the foot end
+  - group: lid
+    mat: stone
+    rot: [0, 9, 0]
+    box: {c: [0.48, 0.36, 0.46], half: [0.42, 0.29, 0.035], radius: 0.01}
+    regions:
+      - {where: "x < 0.08", mat: carve}
+  # the west half, snapped into rubble on the floor
+  - {group: rubble, mat: stone, rot: [10, 20, -14], box: {c: [-0.82, 0.06, 0.05], half: [0.14, 0.05, 0.04], radius: 0.01}}
+  - {group: rubble, mat: stone, rot: [-8, -30, 6], box: {c: [-0.55, 0.04, 0.03], half: [0.08, 0.035, 0.03], radius: 0.01}}
+  - {group: rubble, mat: stone, ellipsoid: {c: [0.05, 0.04, 0.02], r: [0.05, 0.035, 0.025]}}

@@ -1,0 +1,55 @@
+# The ranger's radio desk (2x1): a grey-green government steel desk with a faux-wood top and a
+# drawer pedestal on the east end, a base-station radio set on it (crackle-black case, dim amber
+# dial, a speaker grille), a handset mic on its coiled cord laid in front. Collides on its footprint.
+# Base for ranger-desk-radio-smashed-horizontal.
+name: ranger-desk-radio-horizontal
+description: A steel government desk with a base-station radio set, its dial lit amber, and a handset mic.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 7]
+shadow: {rx: 13, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  top:    {ramp: house-veneer, bands: [-0.3, 0.15, 0.6]}
+  steel:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  pull:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  case:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  grille: {ramp: radio-panel, bands: [0.9, 1.2, 1.5], priority: 3}
+  dial:   {ramp: dial-glow, bands: [-0.3, 0.2], priority: 3}
+  knob:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  desk: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  set: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: desk, mat: top, box: {c: [0, 0.3, 0.45], half: [0.88, 0.23, 0.03], radius: 0.01}}
+  # drawer pedestal, east
+  - group: desk
+    mat: steel
+    box: {c: [0.56, 0.3, 0.21], half: [0.28, 0.2, 0.21], radius: 0.01}
+    regions:
+      - {where: "(y < 0.12) & ((abs(z - 0.28) < 0.012) | (abs(z - 0.14) < 0.012))", mat: seam}
+  - {group: bits, mat: pull, box: {c: [0.56, 0.095, 0.34], half: [0.08, 0.012, 0.012]}}
+  - {group: bits, mat: pull, box: {c: [0.56, 0.095, 0.21], half: [0.08, 0.012, 0.012]}}
+  - {group: bits, mat: pull, box: {c: [0.56, 0.095, 0.07], half: [0.08, 0.012, 0.012]}}
+  # steel legs and modesty panel, west
+  - {group: desk, mat: steel, box: {c: [-0.82, 0.12, 0.21], half: [0.03, 0.03, 0.21]}}
+  - {group: desk, mat: steel, box: {c: [-0.82, 0.48, 0.21], half: [0.03, 0.03, 0.21]}}
+  - {group: desk, mat: steel, box: {c: [-0.1, 0.5, 0.25], half: [0.7, 0.02, 0.17]}}
+  # the base station: speaker grille west, dial and knobs east of it
+  - group: set
+    mat: case
+    box: {c: [-0.3, 0.36, 0.6], half: [0.42, 0.14, 0.12], radius: 0.015}
+    regions:
+      - {where: "(y < 0.24) & (abs(x + 0.56) < 0.12) & (z > 0.53) & (z < 0.68) & (np.floor(x * 16) % 2 == 0)", mat: grille}
+      - {where: "(y < 0.24) & (abs(x + 0.2) < 0.15) & (z > 0.62) & (z < 0.69)", mat: dial}
+  - {group: set, mat: knob, cone: {a: [-0.18, 0.22, 0.55], b: [-0.18, 0.19, 0.55], r1: 0.045, r2: 0.045}}
+  - {group: set, mat: knob, cone: {a: [-0.02, 0.22, 0.55], b: [-0.02, 0.19, 0.55], r1: 0.045, r2: 0.045}}
+  # handset mic laid in front of the set, its cord back to the case
+  - {group: set, mat: case, rot: [0, 20, 0], box: {c: [0.28, 0.2, 0.5], half: [0.07, 0.05, 0.035], radius: 0.02}}
+  - {group: set, mat: case, cone: {a: [0.2, 0.24, 0.49], b: [0.1, 0.3, 0.52], r1: 0.02, r2: 0.02}}

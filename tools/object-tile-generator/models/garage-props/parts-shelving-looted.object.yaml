@@ -1,0 +1,46 @@
+# The parts shelving looted (2x2): parts-shelving picked over, a torn kraft carton and a lone white
+# air-filter box left, one oil-filter box tipped on its side, a single fan belt on its hook, a crushed
+# carton spilled on the floor in front. Origin and collider as the base rack's.
+name: parts-shelving-looted
+description: A grey-green steel parts rack picked nearly bare, a torn carton, a tipped filter box, one belt left hanging.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  orange: {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:   {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  white:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  belt:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+  belts: {k: 0.0, join: 0.0}
+
+parts:
+  # frame: four corner posts and four shelves
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.1, 0.7], half: [0.03, 0.03, 0.7]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.1, 0.7], half: [0.03, 0.03, 0.7]}}
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.48, 0.7], half: [0.03, 0.03, 0.7]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.48, 0.7], half: [0.03, 0.03, 0.7]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 0.06], half: [0.9, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 0.44], half: [0.9, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 0.82], half: [0.9, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.29, 1.2], half: [0.9, 0.22, 0.02]}}
+  # what's left: a torn carton, an air filter, a tipped filter box, one belt
+  - {group: goods, mat: card, box: {c: [-0.55, 0.28, 0.18], half: [0.26, 0.15, 0.1]}, rot: [0, 0, 6]}
+  - {group: goods, mat: white, box: {c: [0.55, 0.28, 0.18], half: [0.2, 0.15, 0.1]}}
+  - {group: goods, mat: orange, box: {c: [0.1, 0.24, 0.52], half: [0.1, 0.09, 0.06]}, rot: [0, 0, 70]}
+  - {group: goods, mat: blue, box: {c: [0.62, 0.26, 0.56], half: [0.1, 0.1, 0.1]}}
+  - {group: goods, mat: card, box: {c: [-0.3, 0.28, 0.88], half: [0.14, 0.11, 0.04]}}
+  - {group: belts, mat: belt, ellipsoid: {c: [0.3, 0.06, 1.06], r: [0.1, 0.02, 0.13]}}
+  - {group: belts, mat: frame, op: subtract, ellipsoid: {c: [0.3, 0.06, 1.06], r: [0.06, 0.05, 0.09]}}
+  # a crushed carton spilled on the floor in front
+  - {group: goods, mat: card, box: {c: [-0.25, -0.05, 0.03], half: [0.18, 0.08, 0.03]}, rot: [0, 0, -15]}
+  - {group: goods, mat: orange, box: {c: [0.0, -0.08, 0.04], half: [0.06, 0.05, 0.04]}}

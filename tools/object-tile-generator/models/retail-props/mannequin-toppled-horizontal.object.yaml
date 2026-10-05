@@ -1,0 +1,20 @@
+# The hunting mannequin toppled (2x1): mannequin-hunting-vest knocked over and lying on its back across
+# the showroom floor, still bolted to its stand at the west end, its orange cap to the east, its price tag
+# fallen beside it (that instance also stretches the bbox collider over the whole body).
+name: mannequin-toppled-horizontal
+description: The hunting-vest mannequin knocked over, lying on the floor still bolted to its stand.
+cells: [2, 1]
+collider: bbox
+instances:
+  - include: mannequin-hunting-vest.object.yaml
+    foot: [4, 12]
+    box: [6, 4]
+    shadow: {rx: 12, ry: 2, dx: 12, dy: 0}
+    tilt: [-90, 0]
+  - foot: [22, 14]
+    box: [8, 4]
+    shadow: null
+    materials:
+      tag: {ramp: sign-trailhead-paper, bands: [-0.9, -0.8, -0.7]}
+    parts:
+      - {mat: tag, box: {c: [0, 0.02, 0.006], half: [0.06, 0.04, 0.006]}, rot: [0, 25, 0]}

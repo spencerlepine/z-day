@@ -1,0 +1,14 @@
+# Crab traps stacked (2x2): two crab traps side by side on the planks and a third set on top across
+# them (raised by a negative `sink`; its foot 1 px south so it draws last), the stack someone left by
+# the slip. The footprint is the bottom row; the top row is the stacked trap. One box round the pair.
+name: crab-traps-stacked
+description: Three wire-mesh crab traps stacked by the slip, two on the planks and one on top.
+cells: [2, 2]
+collider: bbox
+render: {margin: 1, depth_jump: 0.05, inner_lines: none, ao: {strength: 0.4, threshold: 0.3}}
+instances:
+  - {include: crab-trap.object.yaml, instance: 0, foot: [9, 29]}
+  - {include: crab-trap.object.yaml, instance: 1, foot: [9, 29], box: [12, 6], shadow: {rx: 6, ry: 2, dy: -1}}
+  - {include: crab-trap.object.yaml, instance: 0, foot: [23, 29]}
+  - {include: crab-trap.object.yaml, instance: 1, foot: [23, 29], box: [12, 6], shadow: {rx: 6, ry: 2, dy: -1}, mirror: true}
+  - {include: crab-trap.object.yaml, instance: 1, foot: [16, 30], sink: -0.35, box: null, shadow: null, turn: 8}

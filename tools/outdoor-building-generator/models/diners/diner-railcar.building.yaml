@@ -1,0 +1,61 @@
+# Diners family (downtown roadside): a factory-built railcar diner (Worcester / O'Mahony style). Stainless
+# body, fluted skirt, a faded blue enamel band under the windows and a blue letterboard above them, a long
+# window row, a low barrel roof (fascia 0 keeps it at 6x4 cells) with a dark sign board of dead pink neon on
+# its crown. Kitchen exhaust fan, condenser, vent stack on the crown; back door on the north (art).
+name: diners-diner-railcar
+description: Railcar diner, 6x3 h1, stainless steel, blue enamel band + letterboard, window row, dead neon sign, low barrel roof.
+footprint: [6, 3]
+heights: [1]
+entry: enter
+seed: 393
+materials: {wall: diner_steel, roof: roof_diner_barrel, trim: trim_steel, door: door_diner}
+roof: {type: barrel, ridge: x, rise: 6, overhang: 2, fascia: 0}
+door: {x: 35, w: 10, h: 10}
+windows: {spacing: 11, w: 8, h: 4, z: 5, walls: [south, east, west]}
+parts:
+  # the walls stand 2 px in under the barrel's eaves (overhang): south wall y 2, north y 46, west x 2, east x 94
+  - {box: [-1, -1, 0, 34, 2.5, 2], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [46, -1, 0, 97, 2.5, 2], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [-1, 45.5, 0, 75, 49, 2], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [87, 45.5, 0, 97, 49, 2], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [-1, -1, 0, 2.5, 49, 2], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [93.5, -1, 0, 97, 49, 2], mat: diner_fluted, decal: true, tag: skirt}
+  - {box: [-1, -1, 2, 34, 2.5, 3], mat: diner_blue, decal: true, tag: band}
+  - {box: [46, -1, 2, 97, 2.5, 3], mat: diner_blue, decal: true, tag: band}
+  - {box: [-1, 45.5, 2, 75, 49, 3], mat: diner_blue, decal: true, tag: band}
+  - {box: [87, 45.5, 2, 97, 49, 3], mat: diner_blue, decal: true, tag: band}
+  - {box: [-1, -1, 2, 2.5, 49, 3], mat: diner_blue, decal: true, tag: band}
+  - {box: [93.5, -1, 2, 97, 49, 3], mat: diner_blue, decal: true, tag: band}
+  # letterboard round the top of the walls (trimmed in steel)
+  - {box: [-1, -1, 11, 97, 2.5, 16], mat: diner_blue, decal: true, tag: letterboard}
+  - {box: [-1, 45.5, 11, 97, 49, 16], mat: diner_blue, decal: true, tag: letterboard}
+  - {box: [-1, -1, 11, 2.5, 49, 16], mat: diner_blue, decal: true, tag: letterboard}
+  - {box: [93.5, -1, 11, 97, 49, 16], mat: diner_blue, decal: true, tag: letterboard}
+  - {box: [-1, -1, 10, 97, 2.5, 11], mat: trim_steel, decal: true, tag: letterboard-trim}
+  - {box: [-1, 45.5, 10, 97, 49, 11], mat: trim_steel, decal: true, tag: letterboard-trim}
+  - {box: [-1, -1, 10, 2.5, 49, 11], mat: trim_steel, decal: true, tag: letterboard-trim}
+  - {box: [93.5, -1, 10, 97, 49, 11], mat: trim_steel, decal: true, tag: letterboard-trim}
+  # double-sided sign board standing on the crown of the barrel (mid-depth, so no facing grows a row)
+  - {box: [27, 23.25, 21, 69, 24.75, 31], mat: trim_steel, tag: roof-sign-frame}
+  - {box: [28, 22.75, 22, 68, 25.25, 30], mat: sign_neon_pink, tag: roof-sign}
+  - {box: [37, -1, 5, 43, 4.5, 8], mat: glass, decal: true, tag: door-window}
+  # kitchen back door (art)
+  - {box: [75, 45.5, 0, 87, 49, 12], mat: trim_steel, decal: true, tag: back-door-frame}
+  - {box: [76, 44, 1, 86, 49, 11], mat: door_metal, subtract: true, tag: back-door}
+features:
+  - {type: window, wall: north, x: 34, z: 5, w: 8, h: 4, state: intact, conditions: [intact]}
+  - {type: window, wall: north, x: 34, z: 5, w: 8, h: 4, state: broken, conditions: [abandoned-1]}
+  - {type: window, wall: north, x: 34, z: 5, w: 8, h: 4, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 34, z: 5, w: 8, h: 4, state: broken, conditions: [damaged]}
+  - {type: window, wall: north, x: 34, z: 5, w: 8, h: 4, state: empty, conditions: [burnt]}
+  - {type: window, wall: north, x: 34, z: 5, w: 8, h: 4, state: boarded, conditions: [collapsed]}
+  - {type: window, wall: north, x: 58, z: 5, w: 8, h: 4, state: intact, conditions: [intact]}
+  - {type: window, wall: north, x: 58, z: 5, w: 8, h: 4, state: boarded, conditions: [abandoned-1]}
+  - {type: window, wall: north, x: 58, z: 5, w: 8, h: 4, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: north, x: 58, z: 5, w: 8, h: 4, state: empty, conditions: [damaged]}
+  - {type: window, wall: north, x: 58, z: 5, w: 8, h: 4, state: empty, conditions: [burnt]}
+  - {type: window, wall: north, x: 58, z: 5, w: 8, h: 4, state: broken, conditions: [collapsed]}
+  - {type: ac_unit, x: 14, y: 20}
+  - {type: vent_fan, x: 72, y: 22, w: 10, d: 10, h: 4}
+  - {type: vent_pipe, x: 84, y: 12}
+  - {type: roof_scatter, kinds: [stain], count: 2, seed: 5, conditions: [abandoned]}

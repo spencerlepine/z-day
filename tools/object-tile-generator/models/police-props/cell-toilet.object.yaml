@@ -1,0 +1,41 @@
+# The cell toilet (1x1): a brushed-stainless prison toilet-sink combo against the cell's back wall, a
+# tall chase unit with a small sink basin and push-button tap on top, the lidless bowl projecting from
+# its front. Generic: police holding cells, later jail / brig. Collides on its footprint. Base for
+# cell-toilet-filthy.
+name: cell-toilet
+description: A brushed-stainless prison toilet and sink combo, the lidless bowl below a small basin.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 6]
+shadow: {rx: 5, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.2, 0.35]}
+  bowl:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  water:  {ramp: house-screen, bands: [-0.3, 0.2, 0.7], priority: 3}
+  button: {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  unit: {k: 0.0}
+  bowl: {k: 0.03, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the chase unit against the wall, its sink basin recessed into the top
+  - group: unit
+    mat: steel
+    box: {c: [0, 0.42, 0.27], half: [0.26, 0.1, 0.27], radius: 0.02}
+    regions:
+      - {where: "(z > 0.52) & (abs(x) < 0.15) & (abs(y - 0.4) < 0.06)", mat: bowl}
+  - {group: bits, mat: button, box: {c: [0.18, 0.47, 0.55], half: [0.03, 0.03, 0.015]}}
+  - {group: bits, mat: steel, box: {c: [0, 0.48, 0.57], half: [0.025, 0.025, 0.025]}}
+  # the lidless bowl on its pedestal
+  - {group: bowl, mat: steel, cone: {a: [0, 0.2, 0.0], b: [0, 0.2, 0.18], r1: 0.1, r2: 0.12}}
+  - group: bowl
+    mat: steel
+    ellipsoid: {c: [0, 0.2, 0.22], r: [0.18, 0.18, 0.06]}
+    regions:
+      - {where: "(z > 0.24) & (x**2 / 0.013 + (y - 0.18)**2 / 0.015 < 1)", mat: bowl}
+      - {where: "(z > 0.24) & (x**2 / 0.004 + (y - 0.18)**2 / 0.005 < 1)", mat: water}

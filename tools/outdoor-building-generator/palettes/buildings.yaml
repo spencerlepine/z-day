@@ -71,8 +71,39 @@ ramps:
   granite:         [[52, 54, 56], [76, 78, 80], [102, 104, 104], [128, 129, 127], [150, 150, 146]]  # mausoleum: cool grey dressed granite, rain-dulled
   limestone:       [[62, 58, 50], [90, 85, 74], [118, 112, 97], [143, 136, 118], [163, 156, 136]]   # mausoleum: buff Indiana limestone, grimed
   bronze:          [[30, 30, 25], [44, 44, 35], [60, 59, 45], [80, 77, 58], [102, 96, 72]]         # mausoleum: dark weathered bronze door
-  shop_white:      [[60, 59, 55], [88, 86, 79], [114, 112, 102], [138, 135, 122], [158, 154, 139]]  # auto shop: grimy white-painted cinder block
+  shop_white:      [[66, 65, 60], [98, 96, 88], [128, 125, 114], [152, 149, 135], [172, 168, 152]]  # auto shop: grimy white-painted cinder block
   shop_blue:       [[42, 48, 54], [60, 68, 74], [80, 90, 94], [102, 111, 112], [124, 132, 130]]    # auto shop: chalky pale blue-grey painted block
+  warn_yellow:     [[58, 50, 26], [88, 76, 36], [120, 104, 48], [150, 130, 62], [172, 152, 80]]    # pump house: sun-faded safety-yellow warning plate
+  # storefronts (downtown small businesses): stucco and brick fronts, awnings, sign boards (top tone = the faded lettering)
+  stucco_tan:      [[60, 54, 44], [88, 80, 66], [114, 104, 86], [136, 125, 104], [156, 144, 120]]  # storefront: sun-faded tan stucco
+  stucco_salmon:   [[62, 46, 42], [90, 68, 60], [116, 90, 78], [138, 110, 96], [156, 130, 114]]   # storefront: faded '80s salmon-pink stucco
+  stucco_cream:    [[64, 61, 54], [94, 90, 79], [122, 117, 102], [146, 140, 122], [166, 159, 139]] # storefront: grimy off-white stucco
+  brick_buff:      [[58, 50, 38], [84, 72, 54], [110, 95, 70], [132, 116, 88], [150, 134, 104]]   # storefront: yellow-buff brick
+  brick_brown:     [[42, 32, 28], [60, 46, 38], [80, 62, 50], [100, 80, 64], [118, 98, 80]]       # storefront: dark brown brick
+  awning_green:    [[30, 42, 36], [40, 58, 48], [52, 74, 60], [68, 92, 74], [88, 110, 90]]        # storefront: faded forest-green canvas
+  awning_blue:     [[30, 36, 48], [40, 50, 66], [52, 66, 84], [70, 84, 100], [92, 104, 116]]      # storefront: faded navy canvas
+  sign_red:        [[48, 28, 26], [70, 38, 34], [92, 50, 42], [110, 62, 52], [152, 140, 116]]     # sign board: faded red, cream lettering
+  sign_blue:       [[26, 32, 44], [36, 46, 62], [48, 60, 80], [62, 76, 96], [150, 136, 92]]       # sign board: faded blue, mustard lettering
+  sign_green:      [[28, 40, 34], [38, 56, 46], [50, 72, 58], [64, 88, 72], [150, 148, 126]]     # sign board: faded green, cream lettering
+  sign_dark:       [[26, 26, 26], [36, 35, 34], [48, 46, 44], [60, 58, 55], [146, 130, 104]]     # sign board: black, faded cream lettering
+  sign_plum:       [[36, 28, 38], [50, 38, 54], [66, 50, 70], [82, 64, 86], [150, 116, 128]]     # sign board: dark plum, faded pink lettering (arcade)
+  sign_mustard:    [[62, 50, 28], [88, 72, 40], [112, 92, 52], [132, 110, 64], [52, 34, 30]]     # sign board: faded mustard yellow, dark red lettering (pawn)
+  # diners ('50s chrome diners seen in the '90s): stainless, faded porcelain-enamel stripes, dead neon
+  diner_steel:     [[50, 54, 57], [76, 81, 84], [104, 109, 110], [132, 136, 135], [158, 160, 155]]  # diner: dulled stainless steel panels, cool grey
+  diner_red:       [[52, 30, 29], [78, 42, 39], [102, 56, 49], [122, 72, 61], [142, 92, 78]]      # diner: faded red porcelain-enamel stripe
+  diner_teal:      [[30, 46, 46], [42, 63, 61], [56, 82, 78], [74, 101, 95], [96, 120, 110]]      # diner: faded turquoise enamel stripe
+  diner_blue:      [[30, 36, 48], [40, 50, 66], [54, 66, 84], [72, 84, 100], [94, 104, 116]]      # diner: faded blue enamel band (railcar)
+  neon_pink:       [[28, 28, 30], [38, 38, 40], [50, 49, 50], [62, 60, 60], [146, 108, 110]]     # diner sign: dark board, dead pink neon tubes (unlit, dusty)
+  neon_teal:       [[30, 30, 28], [42, 41, 38], [54, 52, 48], [66, 64, 58], [104, 136, 128]]     # diner sign: dark board, dead teal neon tubes
+  glass_block:     [[58, 66, 68], [84, 94, 94], [110, 120, 118], [134, 142, 136], [156, 162, 152]] # diner vestibule: grimy glass block
+  # gun shops (downtown sporting goods): survivor sandbags
+  sandbag:         [[52, 48, 36], [74, 68, 50], [96, 89, 66], [118, 110, 84], [136, 128, 100]]     # gun shop: dusty khaki burlap sandbags (fortified roof)
+  # guard shacks (military checkpoint booth): black / safety-yellow barrier paint
+  gs_hazard:       [[26, 25, 22], [36, 34, 29], [140, 120, 54], [158, 137, 64], [174, 153, 80]]    # guard shack: faded yellow-and-black hazard stripes (tones 0-1 black, 2-4 yellow)
+  # labs (the underground lab's surface head-house): tan precast concrete panels
+  lab_precast_tan: [[58, 54, 46], [84, 79, 68], [110, 104, 90], [134, 127, 110], [154, 146, 127]]  # lab: sand-tan exposed-aggregate precast panels, grimed
+  # motels ('60s roadside motor court seen in the '90s): pastel stucco
+  motel_mint:      [[44, 52, 48], [64, 76, 70], [86, 100, 92], [106, 120, 110], [126, 138, 126]]   # motel: faded '60s mint-green painted stucco
 
 # Materials: a ramp plus how it is textured. `pattern` is a wall-face pattern in (u, w) = (px along
 # the face, px up from the ground); `top_pattern` the same on top faces in (x, y). Patterns live in
@@ -183,6 +214,17 @@ materials:
   door_blast:    {ramp: blast_olive, pattern: door_panel, shadow: 1, prop: true}   # olive-drab painted steel blast door
   door_blast_rust: {ramp: rust, pattern: door_panel, shadow: 1, prop: true}        # the same, paint gone, rusted
   blast_steel:   {ramp: door_metal, offset: 1, bevel: 1, prop: true}               # the blast door's steel frame, hinges, locking dogs
+  # quonsets (military): olive-drab painted corrugated steel shell and end wall
+  quonset_olive: {ramp: blast_olive, roof_pattern: tin, crease: 1, prop: true}     # olive-drab painted corrugated arch (the shell)
+  olive_ribbed:  {ramp: blast_olive, pattern: corrugated, offset: -1, prop: true}  # olive-drab corrugated steel end wall / vestibule
+  # barracks (military): painted wood siding and trim
+  siding_olive:  {ramp: blast_olive, pattern: clapboard, prop: true}              # olive-drab painted clapboard (barracks walls)
+  trim_olive:    {ramp: blast_olive, offset: -1, bevel: 1, prop: true}            # olive-drab painted trim, eave and barge boards
+  # radio shacks (military comms hut): olive-painted block, cable runs, a steel water tank
+  block_olive:   {ramp: blast_olive, pattern: cinder, prop: true}             # olive-drab painted cinder block (radio shack walls)
+  cable_black:   {ramp: grille_dark, prop: true}                              # rubber-jacketed coax / power cable and its conduit, clamped to a wall (decal runs)
+  junction_box:  {ramp: door_metal, offset: 1, bevel: 1, prop: true}          # a grey steel junction / cable entry box on a wall
+  tank_olive:    {ramp: blast_olive, pattern: rollup, offset: -1, prop: true}  # an olive-painted welded steel water tank (water_tank `mat`)
   # boathouses (swamp)
   planks_silver: {ramp: plank_silver, pattern: planks, prop: true}   # silvered vertical boards (boathouse walls)
   # mausoleums (beside the church)
@@ -198,8 +240,70 @@ materials:
   block_white:   {ramp: shop_white, pattern: cinder, prop: true}        # painted cinder block (auto shop walls)
   block_blue:    {ramp: shop_blue, pattern: cinder, prop: true}
   stripe_red:    {ramp: awning, offset: 1, prop: true}                 # a painted shop stripe along the wall (decal band)
+  sign_blue_dark: {ramp: tarp_blue, pattern: lettering, offset: -1, prop: true}   # a dark blue shop sign board, faded light lettering
+  sign_red_dark: {ramp: awning, pattern: lettering, offset: -1, prop: true}      # a dark red shop sign board
   oil_stain:     {ramp: grime, darken: 2, coverage: {kind: pool, rough: 1.1, grain: 0.5}, prop: true}   # motor oil soaked into a bay floor or apron
   bay_floor:     {ramp: concrete, top_pattern: gravel, offset: -2, prop: true}   # the concrete floor seen inside an open bay
+  # shops (downtown storefronts): walls, awnings, sign boards, the glass shop door, window bars
+  stucco_tan:    {ramp: stucco_tan, pattern: gravel, prop: true}       # stucco front: a fine speckle
+  stucco_salmon: {ramp: stucco_salmon, pattern: gravel, prop: true}
+  stucco_cream:  {ramp: stucco_cream, pattern: gravel, prop: true}
+  brick_buff:    {ramp: brick_buff, pattern: brick, prop: true}
+  brick_brown:   {ramp: brick_brown, pattern: brick, prop: true}
+  awning_green:  {ramp: awning_green, pattern: stripes, top_pattern: stripes, prop: true}   # striped canvas awning
+  awning_green_plain: {ramp: awning_green, prop: true}                  # plain canvas awning
+  awning_blue_plain:  {ramp: awning_blue, prop: true}
+  sign_red:      {ramp: sign_red, pattern: lettering, prop: true}       # painted sign boards, faded lettering
+  sign_blue:     {ramp: sign_blue, pattern: lettering, prop: true}
+  sign_green:    {ramp: sign_green, pattern: lettering, prop: true}
+  sign_dark:     {ramp: sign_dark, pattern: lettering, prop: true}
+  sign_plum:     {ramp: sign_plum, pattern: lettering, prop: true}
+  sign_mustard:  {ramp: sign_mustard, pattern: lettering, prop: true}
+  door_glass:    {ramp: glass, pattern: glass, shadow: 1, prop: true}   # an aluminium-framed glass shop door
+  bars_iron:     {ramp: grille_dark, prop: true}                        # security bars over a shop window (a decal on the glass)
+  firestation_door_white: {ramp: siding_cream, pattern: rollup, shadow: 1, prop: true}   # fire station: grimy white-painted sectional apparatus-bay door
+  # diners
+  diner_steel:   {ramp: diner_steel, pattern: seams, prop: true}         # stainless wall panels: a joint every 32 px, grit flecks
+  diner_fluted:  {ramp: diner_steel, pattern: door_planks, prop: true}   # fluted stainless skirt under the windows (a wall decal band)
+  trim_steel:    {ramp: diner_steel, offset: 1, bevel: 1, prop: true}    # chrome / stainless trim: fascia, window frames, sills, door frame
+  door_diner:    {ramp: diner_steel, pattern: door_panel, offset: -1, shadow: 1, prop: true}   # a stainless diner door (glass decal in the model)
+  diner_red:     {ramp: diner_red, prop: true}                          # porcelain-enamel stripes (wall decal bands)
+  diner_teal:    {ramp: diner_teal, prop: true}
+  diner_blue:    {ramp: diner_blue, prop: true}
+  sign_neon_pink: {ramp: neon_pink, pattern: lettering, prop: true}     # a dark sign board, dead neon tube lettering (no glow)
+  sign_neon_teal: {ramp: neon_teal, pattern: lettering, prop: true}
+  glass_block:   {ramp: glass_block, pattern: cells, prop: true}         # glass-block panels (3 px blocks, the odd one catching light)
+  roof_diner_barrel: {ramp: roof_tar, roof_pattern: clapboard, crease: 1, offset: 1, prop: true}   # a railcar diner's canvas-covered board roof, painted: lap lines along the arch
+  # pump houses (industrial / swamp edge)
+  sign_warning:  {ramp: warn_yellow, pattern: lettering, prop: true}   # a small faded yellow warning plate (a `sign` feature's mat)
+  pipe_iron:     {ramp: door_metal, bevel: 1, prop: true}              # a painted iron sludge main, flange, out of the wall
+  pipe_rust:     {ramp: rust, bevel: 1, prop: true}                    # the same, paint gone, rusted
+  # gun shops (downtown sporting goods): the security grille door, survivor scrap plating and sandbags
+  door_grille:   {ramp: grille_dark, pattern: door_planks, offset: 1, shadow: 1, prop: true}   # a black steel security grille door (vertical bars)
+  plate_rust:    {ramp: tin_rust, pattern: rollup, prop: true}            # rusted corrugated scrap nailed over a window (a wall decal)
+  plate_steel:   {ramp: door_metal, pattern: seams, offset: -1, prop: true}   # a scavenged steel plate bolted over a window (a wall decal)
+  sandbag:       {ramp: sandbag, pattern: brick, top_pattern: brick, bevel: 1, prop: true}   # stacked sandbags (brick bond = bag courses)
+  # police stations (downtown): tan-painted concrete block
+  police_block_tan: {ramp: stucco_tan, pattern: cinder, prop: true}     # tan-painted concrete block (police station walls)
+  # guard shacks (military checkpoint booth): booth walls, hazard-striped fascia
+  gs_panel_olive: {ramp: blast_olive, pattern: seams, prop: true}            # olive-drab painted flat steel wall panels (prefab booth)
+  gs_ply_white:  {ramp: chapel_white, pattern: seams, offset: -1, prop: true}   # white-painted exterior plywood sheets, grimed
+  gs_stripe_hazard: {ramp: gs_hazard, pattern: stripes, prop: true}               # black / yellow barrier stripes, 3 px (a canopy fascia)
+  # labs (the underground lab's surface head-house): precast panel walls, a concrete slab roof
+  lab_panel_tan: {ramp: lab_precast_tan, pattern: seams, prop: true}            # tan precast concrete wall panels (a joint every 32 px, courses every 16)
+  lab_trim_tan:  {ramp: lab_precast_tan, offset: 1, bevel: 1, prop: true}       # the precast coping, sills and door hood
+  lab_roof_concrete: {ramp: concrete, top_pattern: seams, prop: true}           # a flat poured-concrete roof slab: saw-cut joints, grit
+  # clinics (downtown small medical clinic): white wall panels, plain sign boards (faded colour only, no lettering)
+  clinic_panel_white: {ramp: chapel_white, pattern: seams, prop: true}          # white-painted metal wall panels, grimed
+  clinic_sign_white: {ramp: canopy_white, offset: 1, prop: true}                # a plain white sign board (the cross / H on it are decals)
+  clinic_sign_blue: {ramp: sign_blue, prop: true}                               # a plain faded blue sign board
+  clinic_cross_red: {ramp: sign_red, prop: true}                                # the faded red cross on a sign board
+  # motels (downtown roadside motor court): painted flush room doors, a painted walkway fascia, mint stucco
+  motel_stucco_mint: {ramp: motel_mint, pattern: gravel, prop: true}             # faded mint-green stucco (room row walls)
+  motel_door_teal: {ramp: diner_teal, pattern: door_panel, shadow: 1, prop: true}   # a faded turquoise-painted steel room door
+  motel_door_red:  {ramp: diner_red, pattern: door_panel, shadow: 1, prop: true}    # a faded red-painted steel room door
+  motel_door_brown: {ramp: fs_brown, pattern: door_panel, shadow: 1, prop: true}    # a brown-painted steel room door
+  motel_trim_teal: {ramp: diner_teal, bevel: 1, prop: true}                      # turquoise-painted fascia and trim
   # canopies (block kind: canopy)
   canopy_top:    {ramp: canopy_white, top_pattern: seams}
   canopy_fascia: {ramp: canopy_white, bevel: 1}

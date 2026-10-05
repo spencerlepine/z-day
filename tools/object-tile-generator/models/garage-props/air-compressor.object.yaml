@@ -1,0 +1,46 @@
+# The air compressor (1x2): an upright shop compressor, a tall chalky-blue tank on three feet, the
+# black motor and belt-guarded pump on a bracket up its side, a pressure gauge, a yellow air hose
+# coiled on the floor in front. Collides on its footprint (bottom row).
+name: air-compressor
+description: An upright blue tank air compressor, motor and pump up its side, a gauge, a yellow air hose coiled at its foot.
+cells: [1, 2]
+foot: [8, 29]
+box: [12, 8]
+shadow: {rx: 6, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  tank:   {ramp: dumpster-blue, bands: [-0.3, 0.2, 0.7]}
+  motor:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  gauge:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hose:   {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+
+groups:
+  feet: {k: 0.0}
+  tank: {k: 0.02, join: 0.0}
+  gear: {k: 0.0, join: 0.0}
+  hose: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: feet, mat: steel, box: {c: [-0.2, 0.36, 0.04], half: [0.05, 0.05, 0.04]}}
+  - {group: feet, mat: steel, box: {c: [0.2, 0.36, 0.04], half: [0.05, 0.05, 0.04]}}
+  - {group: feet, mat: steel, box: {c: [0, 0.58, 0.04], half: [0.05, 0.05, 0.04]}}
+  - name: tank
+    group: tank
+    mat: tank
+    cone: {a: [0, 0.45, 0.2], b: [0, 0.45, 0.98], r1: 0.24, r2: 0.24}
+    regions:
+      - {where: "(z < 0.3) & (np.sin(x * 31.0) > 0.2)", mat: rust}
+  # motor and belt guard on a bracket up the tank's east side, the pump head, the gauge and valve
+  - {group: gear, mat: motor, box: {c: [0.24, 0.42, 1.05], half: [0.1, 0.14, 0.12], radius: 0.03}}
+  - {group: gear, mat: steel, box: {c: [0.1, 0.32, 1.22], half: [0.14, 0.04, 0.06], radius: 0.02}}
+  - {group: gear, mat: motor, box: {c: [-0.1, 0.45, 1.22], half: [0.1, 0.1, 0.06], radius: 0.02}}
+  - {group: gear, mat: gauge, cone: {a: [-0.14, 0.22, 0.86], b: [-0.14, 0.19, 0.86], r1: 0.05, r2: 0.05}}
+  - {group: gear, mat: steel, cone: {a: [0.0, 0.22, 0.74], b: [0.0, 0.16, 0.74], r1: 0.025, r2: 0.025}}
+  # the hose dropping off the valve and coiled on the floor in front
+  - {group: hose, mat: hose, cone: {a: [0.0, 0.16, 0.72], b: [0.05, 0.1, 0.06], r1: 0.018, r2: 0.018}}
+  - {group: hose, mat: hose, ellipsoid: {c: [0.05, 0.1, 0.03], r: [0.22, 0.1, 0.03]}}
+  - {group: hose, mat: motor, op: subtract, ellipsoid: {c: [0.05, 0.1, 0.03], r: [0.13, 0.05, 0.06]}}

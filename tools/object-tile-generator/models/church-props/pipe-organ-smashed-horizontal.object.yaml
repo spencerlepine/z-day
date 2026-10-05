@@ -1,0 +1,88 @@
+# The pipe organ smashed (3x2), for the ransacked / desecrated skins: pipe-organ-horizontal with
+# half its pipes torn out, two bent over askew and two lying across the floor in front, the keyboard
+# stove in to a gap-toothed row, the music desk gone, the bench kicked over on its side. Same cells,
+# foot and collider.
+name: pipe-organ-smashed-horizontal
+description: The pipe organ smashed, pipes torn out and bent or flung to the floor, the keyboard stove in, the bench kicked over.
+cells: [3, 2]
+foot: [24, 30]
+box: [44, 16]
+shadow: {rx: 22, ry: 3, dy: -6}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  dark:   {ramp: church-oak, bands: [0.4, 0.9, 1.3], priority: 2}
+  pipe:   {ramp: church-pipe, bands: [-0.3, 0.15, 0.6], priority: 2}
+  mouth:  {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  keys:   {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 3}
+  raw:    {ramp: cut_wood, bands: [-0.1, 0.5], priority: 3}
+  knob:   {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  case: {k: 0.0}
+  pipes: {k: 0.0, join: 0.0}
+  console: {k: 0.0, join: 0.0}
+  bench: {k: 0.0, join: 0.0}
+
+parts:
+  # the organ case against the wall
+  - group: case
+    mat: oak
+    box: {c: [0, 1.15, 0.36], half: [1.35, 0.3, 0.36], radius: 0.01}
+    regions:
+      - {where: "(y < 0.9) & (abs(abs(x) - 0.9) < 0.02)", mat: dark}
+  - {group: case, mat: oak, box: {c: [0, 1.15, 0.73], half: [1.4, 0.32, 0.03], radius: 0.01}}
+  # the stepped rank of pipes above it, tallest in the middle
+  - group: pipes
+    mat: pipe
+    cone: {a: [-1.15, 1.2, 0.74], b: [-1.15, 1.2, 0.95], r1: 0.07, r2: 0.07}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (-1.15)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    rot: [25, 0, 0]
+    cone: {a: [-0.65, 1.2, 0.74], b: [-0.65, 1.2, 1.08], r1: 0.08, r2: 0.08}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (-0.65)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [-0.4, 1.2, 0.74], b: [-0.4, 1.2, 1.14], r1: 0.085, r2: 0.085}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (-0.4)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [0.4, 1.2, 0.74], b: [0.4, 1.2, 1.14], r1: 0.085, r2: 0.085}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (0.4)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    rot: [-30, 0, 0]
+    cone: {a: [0.65, 1.2, 0.74], b: [0.65, 1.2, 1.08], r1: 0.08, r2: 0.08}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (0.65)) < 0.04)", mat: mouth}
+  - group: pipes
+    mat: pipe
+    cone: {a: [1.15, 1.2, 0.74], b: [1.15, 1.2, 0.95], r1: 0.07, r2: 0.07}
+    regions:
+      - {where: "(y < 1.17) & (abs(z - 0.86) < 0.03) & (abs(x - (1.15)) < 0.04)", mat: mouth}
+  # the console: keyboard shelf, music desk, stop knobs
+  - {group: console, mat: oak, box: {c: [0, 0.72, 0.38], half: [0.8, 0.14, 0.38], radius: 0.01}}
+  - group: console
+    mat: keys
+    box: {c: [0, 0.6, 0.6], half: [0.62, 0.07, 0.025]}
+    regions:
+      - {where: "(z > 0.62) & ((np.sin(x * 70) > 0.6) | (abs(x + 0.15) < 0.12) | (abs(x - 0.35) < 0.07))", mat: mouth}
+  - {group: console, mat: knob, ellipsoid: {c: [-0.7, 0.6, 0.72], r: [0.03, 0.03, 0.03]}}
+  - {group: console, mat: knob, ellipsoid: {c: [-0.7, 0.6, 0.82], r: [0.03, 0.03, 0.03]}}
+  - {group: console, mat: knob, ellipsoid: {c: [0.7, 0.6, 0.72], r: [0.03, 0.03, 0.03]}}
+  - {group: console, mat: knob, ellipsoid: {c: [0.7, 0.6, 0.82], r: [0.03, 0.03, 0.03]}}
+  # the bench kicked over on its side
+  - {group: bench, mat: oak, rot: [0, 0, 90], box: {c: [0.25, 0.25, 0.12], half: [0.6, 0.12, 0.025], radius: 0.01}}
+  - {group: bench, mat: oak, box: {c: [-0.3, 0.3, 0.025], half: [0.03, 0.1, 0.025]}}
+  - {group: bench, mat: oak, box: {c: [0.8, 0.3, 0.025], half: [0.03, 0.1, 0.025]}}
+  # two torn-out pipes lying across the floor in front, splinters of the music desk
+  - {group: bench, mat: pipe, rot: [0, 8, 0], cone: {a: [-1.25, 0.12, 0.07], b: [-0.45, 0.2, 0.07], r1: 0.07, r2: 0.07}}
+  - {group: bench, mat: pipe, rot: [0, -12, 0], cone: {a: [0.6, 0.06, 0.06], b: [1.28, 0.14, 0.06], r1: 0.06, r2: 0.06}}
+  - {group: bench, mat: raw, rot: [0, 30, 0], box: {c: [-0.2, 0.08, 0.02], half: [0.14, 0.02, 0.015]}}

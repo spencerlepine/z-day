@@ -1,0 +1,50 @@
+# The altar desecrated (3x2), for the ransacked / desecrated skins: altar-horizontal with the linen
+# dragged half off and smeared with dried blood, the velvet frontal torn away to a ragged strip, the
+# brass cross thrown down flat on the top upside down, one candlestick knocked over on the top, the other
+# gone. Same cells, foot and collider.
+name: altar-desecrated-horizontal
+description: The altar desecrated, its linen dragged askew and smeared with dried blood, the frontal torn, the brass cross thrown down upside down.
+cells: [3, 2]
+foot: [24, 30]
+box: [42, 12]
+shadow: {rx: 21, ry: 3, dy: -4}
+seed: 2
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  linen:  {ramp: church-linen, bands: [-0.3, 0.15, 0.6]}
+  blood:  {ramp: church-blood, bands: [-0.2, 0.5], priority: 4}
+  velvet: {ramp: church-velvet, bands: [-0.3, 0.15, 0.6], priority: 2}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 2}
+  wax:    {ramp: church-wax, bands: [-0.2, 0.5], priority: 3}
+
+groups:
+  altar: {k: 0.0}
+  cloth: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: altar, mat: oak, box: {c: [0, 0.5, 0.05], half: [1.38, 0.42, 0.05], radius: 0.01}}
+  - group: altar
+    mat: oak
+    box: {c: [0, 0.5, 0.35], half: [1.28, 0.34, 0.3], radius: 0.01}
+    regions:
+      - {where: "(y < 0.2) & (((x - 0.3)**2 / 0.04 + (z - 0.45)**2 / 0.01) < 1)", mat: blood}
+  # the linen dragged east and hanging off that end, blood-smeared
+  - group: cloth
+    mat: linen
+    rot: [0, 4, 0]
+    box: {c: [0.25, 0.52, 0.63], half: [1.12, 0.36, 0.03], radius: 0.01}
+    regions:
+      - {where: "((x + 0.1)**2 / 0.09 + (y - 0.5)**2 / 0.03) < 1", mat: blood}
+      - {where: "((x - 0.75)**2 / 0.02 + (y - 0.35)**2 / 0.01) < 1", mat: blood}
+  - {group: cloth, mat: linen, box: {c: [1.36, 0.5, 0.38], half: [0.03, 0.34, 0.26]}, noise: {amp: 0.02, freq: 9}}
+  # a ragged strip of the frontal left hanging
+  - {group: cloth, mat: velvet, box: {c: [-0.55, 0.13, 0.44], half: [0.22, 0.025, 0.2]}, noise: {amp: 0.04, freq: 10}}
+  # a candlestick knocked over on the top, its candle rolled off
+  - {group: top, mat: brass, cone: {a: [-0.95, 0.55, 0.7], b: [-0.7, 0.62, 0.7], r1: 0.05, r2: 0.03}}
+  - {group: top, mat: wax, cone: {a: [-0.45, 0.42, 0.69], b: [-0.35, 0.36, 0.69], r1: 0.03, r2: 0.03}}
+  # the brass cross thrown down flat on the top, upside down
+  - {group: top, mat: brass, rot: [0, 70, 0], box: {c: [0.15, 0.5, 0.69], half: [0.03, 0.3, 0.025]}}
+  - {group: top, mat: brass, rot: [0, 70, 0], box: {c: [0.28, 0.47, 0.69], half: [0.16, 0.03, 0.025]}}

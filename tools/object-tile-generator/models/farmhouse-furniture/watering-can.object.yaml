@@ -1,0 +1,29 @@
+# A galvanized watering can (1x1) standing on the floor: a round dented body with a rust
+# ring at its foot, an arched handle, a long spout with its rose. Collides on its footprint.
+name: watering-can
+description: A dented galvanized watering can with a long spout and rose, rust round its foot.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  can:   {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  rose:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  water: {ramp: puddle_water, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  puddle: {k: 0.0}
+  can: {k: 0.02, join: 0.0}
+  fit: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: can, mat: can, cone: {a: [-0.06, 0.25, 0], b: [-0.06, 0.25, 0.26], r1: 0.15, r2: 0.14}, regions: [{where: "z < 0.045", mat: rust}]}
+  - {group: fit, mat: can, cone: {a: [-0.18, 0.25, 0.27], b: [-0.18, 0.25, 0.42], r1: 0.03, r2: 0.03}}
+  - {group: fit, mat: can, cone: {a: [-0.18, 0.25, 0.42], b: [0.04, 0.25, 0.4], r1: 0.03, r2: 0.03}}
+  - {group: fit, mat: can, cone: {a: [0.04, 0.25, 0.4], b: [0.06, 0.25, 0.26], r1: 0.03, r2: 0.03}}
+  - {group: fit, mat: can, cone: {a: [0.06, 0.22, 0.08], b: [0.33, 0.12, 0.34], r1: 0.04, r2: 0.03}}
+  - {group: fit, mat: rose, cone: {a: [0.32, 0.12, 0.33], b: [0.37, 0.1, 0.38], r1: 0.05, r2: 0.065}}

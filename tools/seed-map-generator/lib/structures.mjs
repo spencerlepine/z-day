@@ -442,10 +442,14 @@ function straightWallRuns(wall, isWall, width) {
  * `lots` (optional, sprite corners `{ x, y }`, a forest path's `planAreaTrail` lot) pin the b-th sheet
  * building to that spot instead of a random one. `shore` (`{ wet, reserve }`: the planned water and the
  * margin `markPlannedWaterOccupied` reserved round it) is what a water-edge sheet (`anchor`) stands by.
+ * `landmarks` (sheet names, `rooms[].landmarks`) are placed first, one each, before `art` rolls the rest
+ * (the count is raised to fit them), so a one-off building (the lab's head-house) is always tried and its
+ * door has first call on the chunk's interiors. `roads` (cells `{ x, y }`: the chunk's links' trails inside the
+ * playable edge, below a wall door) is what an `anchor: 'opening'` sheet (a checkpoint booth) stands beside.
  */
-export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys, art, lots = [], shore = null }, placedRects = [], sheets = new Set()) {
+export function placeBuildings(structureLayer, width, height, occupancy, interior, plan, { perRoom, storeys, art, lots = [], shore = null, landmarks = [], roads = [] }, placedRects = [], sheets = new Set()) {
   const { size, spacing, doorChance } = CONFIG.buildings;
-  const count = randInt(perRoom.min, perRoom.max);
+  const count = Math.max(randInt(perRoom.min, perRoom.max), landmarks.length);
   const doorCells = [];
   const storeyCounts = Object.keys(storeys).map(Number);
   const storeyWeights = storeyCounts.map((n) => storeys[n]);
@@ -455,13 +459,16 @@ export function placeBuildings(structureLayer, width, height, occupancy, interio
 
   for (let b = 0; b < count; b++) {
     // A sheet building where the area type's `art` rolls one. No `art`, no roll: the template only.
-    let sheet = art ? weightedKey(art, Object.keys(art), rng()) : TEMPLATE_ART;
+    let sheet = b < landmarks.length ? landmarks[b] : art ? weightedKey(art, Object.keys(art), rng()) : TEMPLATE_ART;
     // A capped sheet already placed re-rolls among the rest (no extra rng until a cap is reached).
-    if (sheet !== TEMPLATE_ART && capped(sheet)) sheet = weightedKey(art, Object.keys(art).filter((k) => !capped(k)), rng()) ?? TEMPLATE_ART;
+    if (b >= landmarks.length && sheet !== TEMPLATE_ART && capped(sheet)) sheet = weightedKey(art, Object.keys(art).filter((k) => !capped(k)), rng()) ?? TEMPLATE_ART;
     if (sheet !== TEMPLATE_ART) {
-      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore);
+      const companionDoors = [];
+      const door = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheet, placedRects, sheets, null, lots[b], shore, companionDoors, roads);
       if (door !== undefined) { sheets.add(sheet); placedPerSheet[sheet] = (placedPerSheet[sheet] ?? 0) + 1; }
       if (door) doorCells.push(door);
+      // An enterable companion's door after its anchor's, so the anchor keeps first call on the chunk's interiors.
+      doorCells.push(...companionDoors);
       continue;
     }
     const side = randInt(size.min, size.max);
@@ -575,14 +582,18 @@ function buildingSheet(name) {
  * A `facade` variant keeps its door tile: no door cell, no interactable. A sheet's `companions`
  * (sheet -> chance) roll a small building beside this one (an outhouse by a cabin), `spacing` off its
  * sprite: placed before this one's spacing ring is reserved, so the two may stand that close. `near`
- * is that anchor's sprite rect; each sheet placed is added to `sheets`. `at` (`{ x, y }`) is the only spot
- * tried, for a reserved lot.
+ * is that anchor's sprite rect; each sheet placed is added to `sheets`. An enterable companion's door cell
+ * (an open mausoleum by a church) is pushed onto `doors`, which `placeBuildings` adds to its door cells after
+ * the anchor's own. `at` (`{ x, y }`) is the only spot tried, for a reserved lot.
  *
  * A sheet with `anchor: 'water-north'` (a boathouse) stands on the shore instead: one of every spot
  * `shoreSpots` finds (`shore`, from `placeBuildings`), or nowhere when there is none — never a random
  * spot. Its ground plan keeps the water under it (`planShoreGround`). Other sheets draw no extra rng.
+ *
+ * A sheet with `anchor: 'opening'` (a guard shack) stands beside the way in: one of the spots
+ * `openingSpots` finds by `roads`, or a random spot as any sheet's when there is none.
  */
-function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null, shore = null) {
+function placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, sheetName, placedRects, sheets, near = null, at = null, shore = null, doors = null, roads = null) {
   const { spacing } = CONFIG.buildings;
   const { models, facings, heights, conditions, companions, anchor } = CONFIG.buildings.sheets[sheetName];
   const sheet = buildingSheet(sheetName);
@@ -610,12 +621,15 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
     y1: Math.max(...object.footprint.map((r) => r.y + r.height)) / th,
   };
 
-  const spots = anchor === WATER_NORTH && !at && !near
+  let spots = anchor === WATER_NORTH && !at && !near
     ? shoreSpots(structureLayer, width, height, occupancy, interior, plan, shore, w, h, foot, spacing) : null;
   if (spots && spots.length === 0) return undefined;
+  const roadside = anchor === OPENING && !at && !near
+    ? openingSpots(structureLayer, width, height, occupancy, interior, roads, w, h, spacing) : null;
+  if (roadside?.length) spots = roadside;
 
   for (let attempt = 0; attempt < (at || spots ? 1 : 60); attempt++) {
-    const { bx, by } = at ? { bx: at.x, by: at.y } : spots ? spots[randInt(0, spots.length - 1)] : near ? besideSpot(near, w, h, spacing) : {
+    const { bx, by, core } = at ? { bx: at.x, by: at.y } : spots ? spots[randInt(0, spots.length - 1)] : near ? besideSpot(near, w, h, spacing) : {
       bx: randInt(interior.minX, Math.max(interior.minX, interior.maxX - w)),
       by: randInt(interior.minY, Math.max(interior.minY, interior.maxY - h)),
     };
@@ -647,8 +661,9 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
     for (const [companion, chance] of Object.entries(companions ?? {})) {
       if (rng() >= chance) continue;
       const placed = placeSheetBuilding(structureLayer, width, height, occupancy, interior, plan, companion, placedRects,
-        sheets, { x: bx, y: by, w, h });
+        sheets, { x: bx, y: by, w, h }, null, null, doors);
       if (placed !== undefined) sheets.add(companion);
+      if (placed) doors?.push(placed);
     }
 
     for (let x = bx - spacing; x < bx + w + spacing; x++) {
@@ -657,7 +672,7 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
       }
     }
 
-    if (spots) planShoreGround(plan, width, height, shore.wet, bx, by, w, h, foot);
+    if (core) planShoreGround(plan, width, height, shore.wet, bx, by, w, h, foot, core);
     else {
       planStructureGround(plan, width, height, { minX: bx, minY: by, maxX: bx + w - 1, maxY: by + h - 1 },
         CONFIG.structureGround.apron, () => false, null);
@@ -675,14 +690,46 @@ function placeSheetBuilding(structureLayer, width, height, occupancy, interior, 
 
 /** `CONFIG.buildings.sheets[*].anchor`: the footprint on the shore, water directly north of it (under the roof rows). */
 const WATER_NORTH = 'water-north';
+/** `CONFIG.buildings.sheets[*].anchor`: the sprite just off a link's road, inside the playable edge (a checkpoint). */
+const OPENING = 'opening';
+
+/**
+ * Every sprite corner `{ bx, by }` an `opening` sheet's w x h sprite may stand at: the sprite and its
+ * `spacing` ring free interior floor, the ring clear of every `roads` cell (so the way in stays open) and
+ * the sprite no more than two cells past it (beside the road, not somewhere in the chunk).
+ */
+function openingSpots(structureLayer, width, height, occupancy, interior, roads, w, h, spacing) {
+  if (!roads?.length) return [];
+  const spots = [];
+  for (let by = interior.minY; by <= interior.maxY - h + 1; by++) {
+    for (let bx = interior.minX; bx <= interior.maxX - w + 1; bx++) {
+      let gap = Infinity;
+      for (const r of roads) {
+        gap = Math.min(gap, Math.max(bx - r.x, r.x - (bx + w - 1), by - r.y, r.y - (by + h - 1)));
+      }
+      if (gap <= spacing || gap > spacing + 2) continue;
+      if (!footprintInside(interior, width, height, bx - spacing, by - spacing, w + spacing * 2, h + spacing * 2)) continue;
+      let ok = true;
+      for (let x = bx - spacing; x < bx + w + spacing && ok; x++) {
+        for (let y = by - spacing; y < by + h + spacing && ok; y++) {
+          const i = idx(x, y, width);
+          if (structureLayer[i] !== 0 || occupancy[i]) ok = false;
+        }
+      }
+      if (ok) spots.push({ bx, by });
+    }
+  }
+  return spots;
+}
 
 /**
  * Every sprite corner `{ bx, by }` a `water-north` sheet's w x h sprite (footprint `foot`, sprite cells)
  * may stand at, in scan order. The building stands out over the water, on pilings: planned water
- * (`shore.wet`) right across the row north of the footprint, under the roof; the footprint's back rows
- * may stand in it too, but its door row, and `spacing` rows south of it, are dry, the way in. The
- * sprite and its side / south ring are free interior floor (the planned-water margin, `shore.reserve`,
- * counts as free), off any `plan.keepDry` cell (a river's ford, a door's approach).
+ * (`shore.wet`) right across the row north of the footprint, under the roof, inside a full
+ * `waterMinCore`² square of it (`core`, its corner) — the size of pond the clean-up keeps; the
+ * footprint's back rows may stand in it too, but its door row, and `spacing` rows south of it, are dry,
+ * the way in. The sprite and its side / south ring are free interior floor (the planned-water margin,
+ * `shore.reserve`, counts as free), off any `plan.keepDry` cell (a river's ford, a door's approach).
  */
 function shoreSpots(structureLayer, width, height, occupancy, interior, plan, shore, w, h, foot, spacing) {
   if (!shore) return [];
@@ -693,6 +740,14 @@ function shoreSpots(structureLayer, width, height, occupancy, interior, plan, sh
     return interior.mask[i] === 1 && structureLayer[i] === 0 && (!occupancy[i] || reserve[i]) && !plan.keepDry[i];
   };
   const water = (x, y) => inBounds(x, y, width, height) && wet[idx(x, y, width)] === 1;
+  const core = CONFIG.groundOverlay.waterMinCore;
+  // A core square, corner (x0, y0), all planned water and clear of structures.
+  const coreAt = (x0, y0) => {
+    for (let y = y0; y < y0 + core; y++) {
+      for (let x = x0; x < x0 + core; x++) if (!water(x, y) || structureLayer[idx(x, y, width)] !== 0) return false;
+    }
+    return true;
+  };
   const spots = [];
   for (let by = interior.minY; by <= interior.maxY - h + 1; by++) {
     for (let bx = interior.minX; bx <= interior.maxX - w + 1; bx++) {
@@ -709,7 +764,13 @@ function shoreSpots(structureLayer, width, height, occupancy, interior, plan, sh
           else if (y >= fy1 - 1 && water(x, y)) ok = false;
         }
       }
-      if (ok) spots.push({ bx, by });
+      if (!ok) continue;
+      // The core: it takes in the whole row north of the footprint and stops above the door row.
+      let found = null;
+      for (let y0 = fy0 - core; y0 <= fy1 - 1 - core && !found; y0++) {
+        for (let x0 = fx1 - core; x0 <= fx0 && !found; x0++) if (coreAt(x0, y0)) found = { x: x0, y: y0 };
+      }
+      if (found) spots.push({ bx, by, core: found });
     }
   }
   return spots;
@@ -717,19 +778,21 @@ function shoreSpots(structureLayer, width, height, occupancy, interior, plan, sh
 
 /**
  * A `water-north` building's ground: the footprint and its apron kept clean as `planStructureGround`
- * keeps any building's, except that planned water is never blocked, and the water under the sprite is
- * laid as the cells' floor, so the clean-up cannot pull the shore back from under the roof.
+ * keeps any building's, except that planned water is never blocked, and the water under the sprite and
+ * the spot's `core` square are laid as the cells' floor, so the clean-up cannot pull the shore back
+ * from under the roof or erase the pond.
  */
-function planShoreGround(plan, width, height, wet, bx, by, w, h, foot) {
+function planShoreGround(plan, width, height, wet, bx, by, w, h, foot, core) {
   const { apron } = CONFIG.structureGround;
-  for (let y = by; y < by + h; y++) {
-    for (let x = bx; x < bx + w; x++) {
-      const i = idx(x, y, width);
-      if (!wet[i]) continue;
-      if (plan.floor[i] === null) plan.floor[i] = Material.WATER;
-      plan.blocked[i] = 0;
-    }
-  }
+  const n = CONFIG.groundOverlay.waterMinCore;
+  const pin = (x, y) => {
+    const i = idx(x, y, width);
+    if (!wet[i]) return;
+    if (plan.floor[i] === null) plan.floor[i] = Material.WATER;
+    plan.blocked[i] = 0;
+  };
+  for (let y = by; y < by + h; y++) for (let x = bx; x < bx + w; x++) pin(x, y);
+  for (let y = core.y; y < core.y + n; y++) for (let x = core.x; x < core.x + n; x++) pin(x, y);
   const bounds = { minX: bx + foot.x0, minY: by + foot.y0, maxX: bx + foot.x1 - 1, maxY: by + foot.y1 - 1 };
   const kept = [];
   for (let y = bounds.minY - apron; y <= bounds.maxY + apron; y++) {

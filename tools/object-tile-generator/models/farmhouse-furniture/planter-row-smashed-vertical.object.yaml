@@ -1,0 +1,65 @@
+# The raised planter bed (1x3) under a caved-in roof: the east board stove in and lying askew, the
+# dead stalks flattened, shards of fallen pane glass across the soil. Collides on its footprint.
+name: planter-row-smashed-vertical
+description: A raised planter bed smashed by falling glass, a board stove in, dead stalks and pane shards in the soil.
+cells: [1, 3]
+foot: [8, 46]
+box: [14, 40]
+shadow: {rx: 7, ry: 3, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6]}
+  post:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  stalk: {ramp: tall_grass_dry, bands: [-0.3, 0.2, 0.7]}
+  dead:  {ramp: bush_dead_leaf}
+  glass: {ramp: bench-bus-stop-glass, bands: [-0.9, -0.4, 0.2], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  soil: {k: 0.0, join: 0.0}
+  plants: {k: 0.03, join: 0.0}
+  glass: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: wood, box: {c: [-0.36, 1.9, 0.15], half: [0.04, 1.8, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0.36, 0.55, 0.15], half: [0.04, 0.38, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0.36, 3.1, 0.15], half: [0.04, 0.52, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0.28, 1.95, 0.27], half: [0.04, 0.5, 0.04]}, rot: [0, 12, 30]}
+  - {group: soil, mat: soil, ellipsoid: {c: [0.34, 1.9, 0.06], r: [0.07, 0.36, 0.08]}, noise: {amp: 0.015, freq: 10}}
+  - {group: frame, mat: wood, box: {c: [0, 0.14, 0.15], half: [0.4, 0.04, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0, 3.66, 0.15], half: [0.4, 0.04, 0.15]}}
+  - {group: frame, mat: post, box: {c: [-0.35, 0.15, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: frame, mat: post, box: {c: [-0.35, 3.65, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: frame, mat: post, box: {c: [0.35, 0.15, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: frame, mat: post, box: {c: [0.35, 3.65, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: soil, mat: soil, box: {c: [0, 1.9, 0.12], half: [0.33, 1.73, 0.12]}, noise: {amp: 0.012, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [-0.066, 0.48, 0.22], b: [-0.221, 0.463, 0.459], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.221, 0.463, 0.459], b: [-0.28, 0.403, 0.339], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.011, 0.48, 0.22], b: [0.084, 0.464, 0.55], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.084, 0.464, 0.55], b: [0.168, 0.404, 0.43], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [-0.032, 0.43, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [-0.164, 0.94, 0.26], b: [0.256, 1.06, 0.27], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.001, 1.86, 0.22], b: [-0.147, 1.866, 0.473], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.147, 1.866, 0.473], b: [-0.276, 1.806, 0.353], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.055, 1.86, 0.22], b: [0.157, 1.797, 0.466], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.157, 1.797, 0.466], b: [0.248, 1.737, 0.346], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [0.032, 1.81, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}
+  - {group: plants, mat: stalk, cone: {a: [-0.149, 2.32, 0.26], b: [0.271, 2.44, 0.27], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.161, 2.78, 0.26], b: [0.259, 2.9, 0.27], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.014, 3.24, 0.22], b: [-0.091, 3.191, 0.477], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [-0.091, 3.191, 0.477], b: [-0.184, 3.131, 0.357], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.067, 3.24, 0.22], b: [0.202, 3.277, 0.543], r1: 0.05, r2: 0.045}}
+  - {group: plants, mat: stalk, cone: {a: [0.202, 3.277, 0.543], b: [0.28, 3.217, 0.423], r1: 0.045, r2: 0.045}}
+  - {group: plants, mat: dead, ellipsoid: {c: [0.037, 3.19, 0.27], r: [0.15, 0.1, 0.035]}, noise: {amp: 0.015, freq: 12}}
+  - {group: glass, mat: glass, box: {c: [-0.182, 0.482, 0.28], half: [0.104, 0.07, 0.015]}, rot: [-25, 22, -5]}
+  - {group: glass, mat: glass, box: {c: [-0.181, 0.742, 0.28], half: [0.117, 0.076, 0.015]}, rot: [25, 0, -2]}
+  - {group: glass, mat: glass, box: {c: [0.168, 1.107, 0.28], half: [0.114, 0.065, 0.015]}, rot: [35, 54, 18]}
+  - {group: glass, mat: glass, box: {c: [-0.021, 1.393, 0.28], half: [0.089, 0.058, 0.015]}, rot: [-35, 10, -18]}
+  - {group: glass, mat: glass, box: {c: [0.219, 1.773, 0.28], half: [0.101, 0.069, 0.015]}, rot: [25, 18, -8]}
+  - {group: glass, mat: glass, box: {c: [0.182, 2.036, 0.28], half: [0.105, 0.063, 0.015]}, rot: [-25, 45, 7]}
+  - {group: glass, mat: glass, box: {c: [-0.079, 2.521, 0.28], half: [0.102, 0.077, 0.015]}, rot: [-35, 7, -6]}
+  - {group: glass, mat: glass, box: {c: [0.036, 2.768, 0.28], half: [0.114, 0.054, 0.015]}, rot: [-25, 37, 9]}
+  - {group: glass, mat: glass, box: {c: [-0.063, 3.061, 0.28], half: [0.083, 0.079, 0.015]}, rot: [25, 41, -19]}

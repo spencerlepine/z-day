@@ -82,14 +82,24 @@ export const Tile = {
 //   rug-red 1401-1420    rug-blue 1421-1440    floor-stains 1441-1460 (decals, 10 used)
 //   linoleum-faux-wood 1601-1620    carpet-thin 1621-1640    floor-rust 1641-1660 (decals, 10 used)
 //   packed-dirt 1701-1720    floor-litter 1721-1740 (decals, 6 used)
+//   dock-plank 1761-1780    dock-floor-decals 1781-1800 (decals, 14 used)
 //   rustic-plank 1801-1820    rug-braided 1821-1840    cabin-floor-decals 1841-1860 (decals, 12 used)
-//   floor-garage 1901-1920 (decals, 20 used)
+//   church-floor-decals 1861-1880 (decals, 20 used)
+//   floor-garage 1901-1920 (decals, 20 used)    stone-flag 1941-1960
+//   gravel-floor 1961-1980    greenhouse-floor-decals 1981-2000 (decals, 19 used)
 //
 // PATH sheets (tools/path-tile-generator) past the 15 + 4 grow extra rows — 45° chamfers, alternate
 // edges, track and lane-marking pieces — so each takes a 100-gid block from 2001, leaving 1321-2000
 // to 20-gid sheets. Their layout is the sheet's `pieces` list in tilesets.json (`PATH_SHEETS`).
 //
 //   dirt-path 2001-    gravel-path 2101-    paved-road 2201-    rail-road 2301-
+//
+// 20-gid sheets resume after the path blocks, from 2401 up to 3000:
+//
+//   concrete-military 2401-2420    linoleum-olive 2421-2440
+//   military-floor-decals 2441-2480 (decals, 30-tile sheet, 26 used)
+//   floor-garage-pit 2481-2500 (decals, 6 used)    crypt-floor-decals 2501-2520 (decals, 20 used)
+//
 //   rocks  3205  (V1 sheet, retained for ground-decor)
 // ─────────────────────────────────────────────────────────────────────────────
 export const Material = {

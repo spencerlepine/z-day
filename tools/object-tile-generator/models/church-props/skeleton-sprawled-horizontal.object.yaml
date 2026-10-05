@@ -1,0 +1,47 @@
+# A skeleton sprawled on the floor (2x1), the corpse set's floor pose (bunker-props has the slumped and
+# the cot ones): face down along the floor, skull to the west, one arm flung out ahead, the other
+# under the ribs, legs splayed, rags of a dark coat over the back. The grave robber who never left the
+# crypt; generic for vents and cellars too. Lies flat: walked over, no collider.
+name: skeleton-sprawled-horizontal
+description: A skeleton sprawled face down on the floor in the rags of a dark coat, one arm flung out ahead.
+cells: [2, 1]
+foot: [16, 15]
+box: null
+shadow: null
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 3}
+  hollow: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 4}
+  rag:    {ramp: campfire-char, bands: [-0.6, -0.2, 0.3], priority: 2}
+
+groups:
+  body: {k: 0.02}
+  head: {k: 0.0, join: 0.0}
+
+parts:
+  # ribcage under coat rags, pelvis
+  - group: body
+    mat: rag
+    ellipsoid: {c: [-0.25, 0.45, 0.07], r: [0.24, 0.16, 0.07]}
+    noise: {amp: 0.015, freq: 10}
+    regions:
+      - {where: "(np.sin(x * 55) > 0.2) & (y < 0.42)", mat: bone}
+  - {group: body, mat: bone, ellipsoid: {c: [0.12, 0.46, 0.05], r: [0.11, 0.12, 0.05]}}
+  # legs splayed east
+  - {group: body, mat: bone, cone: {a: [0.18, 0.4, 0.04], b: [0.48, 0.24, 0.035], r1: 0.045, r2: 0.045}}
+  - {group: body, mat: bone, cone: {a: [0.48, 0.24, 0.035], b: [0.78, 0.18, 0.03], r1: 0.045, r2: 0.04}}
+  - {group: body, mat: bone, cone: {a: [0.18, 0.52, 0.04], b: [0.5, 0.62, 0.035], r1: 0.045, r2: 0.045}}
+  - {group: body, mat: bone, cone: {a: [0.5, 0.62, 0.035], b: [0.8, 0.58, 0.03], r1: 0.045, r2: 0.04}}
+  # one arm flung out ahead past the skull, the other bent back under the ribs
+  - {group: body, mat: bone, cone: {a: [-0.4, 0.58, 0.06], b: [-0.62, 0.66, 0.035], r1: 0.045, r2: 0.045}}
+  - {group: body, mat: bone, cone: {a: [-0.62, 0.66, 0.035], b: [-0.88, 0.62, 0.03], r1: 0.045, r2: 0.04}}
+  - {group: body, mat: bone, cone: {a: [-0.4, 0.32, 0.05], b: [-0.3, 0.2, 0.035], r1: 0.045, r2: 0.045}}
+  - {group: body, mat: bone, cone: {a: [-0.3, 0.2, 0.035], b: [-0.08, 0.24, 0.03], r1: 0.045, r2: 0.04}}
+  # skull face down, turned toward the camera
+  - group: head
+    mat: bone
+    ellipsoid: {c: [-0.62, 0.4, 0.08], r: [0.1, 0.09, 0.08]}
+    regions:
+      - {where: "(y < 0.34) & (abs(abs(x + 0.62) - 0.04) < 0.022) & (z > 0.07) & (z < 0.11)", mat: hollow}

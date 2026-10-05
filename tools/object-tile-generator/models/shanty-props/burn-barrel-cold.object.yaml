@@ -1,0 +1,51 @@
+# burn-barrel-lit gone cold (1x1), for the ransacked shanty: the same squat drum, choked to the rim
+# with grey ash and a couple of black charred lumps, a burnt stick lying across it, no glow. Same
+# cell, foot and box.
+name: burn-barrel-cold
+description: A rusted burn barrel long gone cold, choked with grey ash and charred lumps.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 47
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  rust:     {ramp: shipping-container-rust}
+  corroded: {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75]}
+  hoop:     {ramp: lamp_post_rust, bands: [0.3, 0.8, 0.98], priority: 2}
+  soot:     {ramp: campfire-char, bands: [-0.3, 0.3, 0.8]}
+  rim:      {ramp: campfire-char, bands: [-0.6, 0.0, 0.5], priority: 3}
+  streak:   {ramp: shipping-container-rust}
+  ash:      {ramp: campfire-ash, bands: [-0.6, 0.0, 0.6], priority: 4}
+  coal:     {ramp: campfire-char, bands: [-0.6, 0.0, 0.6], priority: 4}
+  stick:    {ramp: campfire-char, priority: 4}
+
+groups:
+  drum:  {k: 0.0}
+  fire:  {k: 0.03, join: 0.0}
+  stick: {k: 0.0, join: 0.0}
+
+parts:
+  - name: body
+    group: drum
+    mat: rust
+    cone: {a: [0, 0, -0.3], b: [0, 0, 0.78], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(np.sin(x * 29 + z * 9) + np.sin(y * 23 - x * 11 + z * 31)) > 1.1", mat: corroded}
+      - {where: "((z > 0.16) & (z < 0.21)) | ((z > 0.36) & (z < 0.41))", mat: hoop}
+      - {where: "(z > 0.42 + 0.05 * np.sin(x * 23)) & (z < 0.52)", mat: soot}
+      - {where: "(z > 0.2 + 0.1 * np.sin(x * 61)) & (z < 0.48) & (np.sin(x * 41) > 0.82)", mat: streak}
+      - {where: "z > 0.5", mat: rim}
+      # the ash bed sits inside the uncut drum's volume, so it takes the drum's material
+      - {where: "(x * x + y * y < 0.035) & (z < 0.6)", mat: ash}
+      - {where: "(x * x + y * y < 0.035) & (z < 0.6) & (np.sin(x * 47 + 1) * np.sin(y * 53) > 0.55)", mat: coal}
+  - {name: body-top, group: drum, mat: rust, op: subtract, box: {c: [0, 0, 1.0], half: [0.5, 0.5, 0.48]}}
+  - {name: hollow, group: drum, mat: soot, op: subtract, cone: {a: [0, 0, 0.55], b: [0, 0, 1.2], r1: 0.2, r2: 0.2}}
+  # ash heaped to the rim, lumpy
+  - {group: fire, mat: ash, ellipsoid: {c: [0, 0, 0.5], r: [0.2, 0.2, 0.06]}, noise: {amp: 0.02, freq: 12, seed: 7}}
+  - scatter: {count: 5, within: {c: [0, 0.02, 0.54], r: [0.13, 0.13, 0.02]}, shell: 0.3, size: [0.04, 0.05], squash: [1, 1, 0.6], seed: 9}
+    group: fire
+    mat: ash
+  # a burnt stick lying across the ash
+  - {group: stick, mat: stick, cone: {a: [-0.12, -0.02, 0.56], b: [0.1, 0.08, 0.57], r1: 0.035, r2: 0.03}}

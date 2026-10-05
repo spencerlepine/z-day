@@ -1,0 +1,36 @@
+# The pulpit (1x2): a panelled dark-oak preaching box on a stepped plinth beside the altar, a
+# slanted lectern top with a fat open Bible and a red ribbon marker, a little brass trim. Collides on
+# its foot. Base for pulpit-smashed.
+name: pulpit
+description: A panelled dark-oak pulpit on a stepped plinth, a fat open Bible on its slanted lectern.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 10]
+shadow: {rx: 7, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  panel:  {ramp: church-oak, bands: [-0.6, -0.1, 0.35], priority: 2}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 3}
+  page:   {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 3}
+  ribbon: {ramp: church-velvet, bands: [-0.3, 0.15, 0.6], priority: 4}
+
+groups:
+  box: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: box, mat: oak, box: {c: [0, 0.35, 0.05], half: [0.44, 0.3, 0.05], radius: 0.01}}
+  - group: box
+    mat: oak
+    box: {c: [0, 0.37, 0.55], half: [0.38, 0.24, 0.45], radius: 0.015}
+    regions:
+      - {where: "(y < 0.16) & (abs(x) < 0.28) & (z > 0.25) & (z < 0.85) & (abs(x) > 0.035)", mat: panel}
+      - {where: "(y < 0.16) & (abs(z - 0.92) < 0.025)", mat: brass}
+  # the slanted lectern and the open Bible
+  - {group: top, mat: oak, rot: [0, 0, -20], box: {c: [0, 0.3, 1.03], half: [0.3, 0.17, 0.025]}}
+  - {group: top, mat: page, rot: [0, 0, -20], box: {c: [-0.12, 0.29, 1.065], half: [0.11, 0.13, 0.02]}}
+  - {group: top, mat: page, rot: [0, 0, -20], box: {c: [0.12, 0.29, 1.065], half: [0.11, 0.13, 0.02]}}
+  - {group: top, mat: ribbon, box: {c: [0.02, 0.16, 0.98], half: [0.02, 0.01, 0.07]}}

@@ -1,0 +1,62 @@
+# The shanty's burn barrel, stoked (1x1): junk's burn-barrel-variation-1 drum, a little squatter so
+# its fire fits the cell — a bed of bright coals and a low flame licking over the rim,
+# the soot-black rim lit orange from inside, the room's one light. Same foot and round foot box as
+# the oil drum. Base for burn-barrel-cold.
+name: burn-barrel-lit
+description: A rusted burn barrel stoked bright, low flames licking over its soot-blackened rim.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 41
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.8, threshold: 0.3}}
+
+materials:
+  rust:     {ramp: shipping-container-rust}
+  corroded: {ramp: lamp_post_rust, bands: [-0.1, 0.35, 0.75]}
+  hoop:     {ramp: lamp_post_rust, bands: [0.3, 0.8, 0.98], priority: 2}
+  soot:     {ramp: campfire-char, bands: [-0.3, 0.3, 0.8]}
+  rim:      {ramp: campfire-char, bands: [-0.6, 0.0, 0.5], priority: 3}
+  glow:     {ramp: campfire-ember, bands: [-0.9, -0.4, 0.2], priority: 3}
+  streak:   {ramp: shipping-container-rust}
+  ember:    {ramp: shanty-flame, bands: [-1.2, -0.6, -0.2, 0.2, 0.6], priority: 4}
+  coal:     {ramp: campfire-ember, bands: [-0.6, 0.0, 0.6], priority: 4}
+  flame:    {ramp: shanty-flame, bands: [-0.7, -0.3, 0.1, 0.45, 0.75], priority: 5}
+  stick:    {ramp: campfire-char, priority: 4}
+
+groups:
+  drum:  {k: 0.0}
+  fire:  {k: 0.03, join: 0.0}
+  flame: {k: 0.04, join: 0.0}
+  stick: {k: 0.0, join: 0.0}
+
+parts:
+  - name: body
+    group: drum
+    mat: rust
+    cone: {a: [0, 0, -0.3], b: [0, 0, 0.78], r1: 0.25, r2: 0.25}
+    regions:
+      - {where: "(np.sin(x * 29 + z * 9) + np.sin(y * 23 - x * 11 + z * 31)) > 1.1", mat: corroded}
+      - {where: "((z > 0.16) & (z < 0.21)) | ((z > 0.36) & (z < 0.41))", mat: hoop}
+      - {where: "(z > 0.42 + 0.05 * np.sin(x * 23)) & (z < 0.52)", mat: soot}
+      - {where: "(z > 0.2 + 0.1 * np.sin(x * 61)) & (z < 0.48) & (np.sin(x * 41) > 0.82)", mat: streak}
+      - {where: "z > 0.5", mat: rim}
+      # the rim's inner lip, lit by the fire below it
+      - {where: "(z > 0.5) & (x * x + y * y < 0.05)", mat: glow}
+      - {where: "(x * x + y * y < 0.033) & (z < 0.53)", mat: ember}
+      - {where: "(x * x + y * y < 0.033) & (z < 0.53) & (np.sin(x * 47 + 1) * np.sin(y * 53) > 0.45)", mat: coal}
+      # the flames stand inside the uncut drum's volume, so they take its material too
+      - {where: "(z > 0.53) & (x * x + y * y < 0.035)", mat: flame}
+  - {name: body-top, group: drum, mat: rust, op: subtract, box: {c: [0, 0, 1.0], half: [0.5, 0.5, 0.48]}}
+  - {name: hollow, group: drum, mat: soot, op: subtract, cone: {a: [0, 0, 0.55], b: [0, 0, 1.2], r1: 0.2, r2: 0.2}}
+  # coals heaped up near the rim
+  - {group: fire, mat: ember, ellipsoid: {c: [0, 0, 0.48], r: [0.2, 0.2, 0.06]}, noise: {amp: 0.02, freq: 14, seed: 3}}
+  - scatter: {count: 6, within: {c: [0, 0.02, 0.52], r: [0.14, 0.14, 0.02]}, shell: 0.3, size: [0.04, 0.06], squash: [1, 1, 0.7], seed: 5}
+    group: fire
+    mat: ember
+  # one charred stick poking out of the fire
+  - {group: stick, mat: stick, cone: {a: [0.05, 0.08, 0.48], b: [0.15, 0.15, 0.62], r1: 0.04, r2: 0.035}}
+  # a low flame tongue in the middle, two small licks beside it
+  - {group: flame, mat: flame, cone: {a: [-0.01, 0.0, 0.5], b: [-0.03, 0.02, 0.76], r1: 0.09, r2: 0.02}}
+  - {group: flame, mat: flame, cone: {a: [-0.11, 0.02, 0.5], b: [-0.13, 0.03, 0.62], r1: 0.05, r2: 0.02}}
+  - {group: flame, mat: flame, cone: {a: [0.1, -0.02, 0.5], b: [0.12, -0.02, 0.6], r1: 0.05, r2: 0.02}}

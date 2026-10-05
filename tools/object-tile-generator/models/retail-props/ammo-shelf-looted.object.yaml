@@ -1,0 +1,73 @@
+# The ammo wall shelf (2x2), looted: the shelving of ammo-shelf stripped, two cartridge boxes left
+# on the top shelf, one knocked on its side, an emptied ammo can on the bottom shelf, loose brass
+# and a torn carton on the floor in front. Collides on its footprint (bottom row).
+name: ammo-shelf-looted
+description: A looted ammo wall shelf, a few boxes left, an ammo can tipped open, brass spilled on the floor.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  frame:  {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  back:   {ramp: garage-plywood, bands: [-0.8, -0.72, -0.5]}
+  peg:    {ramp: garage-plywood, bands: [0.9, 1.2, 1.5], priority: 2}
+  red:    {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2}
+  green:  {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+  yellow: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:   {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  label:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 3}
+  can:    {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6], priority: 2}
+  stencil: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 3}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - group: shelf
+    mat: back
+    box: {c: [0, 0.50, 0.71], half: [0.86, 0.02, 0.71]}
+    regions:
+      - {where: "((x + 10) % 0.2 < 0.06) & ((z + 10) % 0.2 < 0.06)", mat: peg}
+  - {group: shelf, mat: frame, box: {c: [-0.88, 0.30, 0.71], half: [0.035, 0.22, 0.71]}}
+  - {group: shelf, mat: frame, box: {c: [0.88, 0.30, 0.71], half: [0.035, 0.22, 0.71]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 1.42], half: [0.92, 0.24, 0.025]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 0.08], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 0.48], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 0.82], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: frame, box: {c: [0, 0.30, 1.14], half: [0.86, 0.22, 0.02]}}
+  - group: goods
+    mat: can
+    box: {c: [0.450, 0.260, 0.230], half: [0.16, 0.12, 0.13], radius: 0.02}
+    regions:
+      - {where: "(y < 0.160) & (abs(z - 0.250) < 0.025) & (abs(x - 0.450) < 0.1)", mat: stencil}
+  - {group: goods, mat: can, box: {c: [0.450, 0.260, 0.370], half: [0.06, 0.03, 0.015]}}
+  - group: goods
+    mat: red
+    box: {c: [-0.600, 0.220, 1.220], half: [0.090, 0.120, 0.060]}
+    regions:
+      - {where: "(y < 0.130) & (abs(x - -0.600) < 0.054) & (abs(z - 1.220) < 0.027)", mat: label}
+  - group: goods
+    mat: yellow
+    box: {c: [0.300, 0.220, 0.900], half: [0.090, 0.120, 0.060]}
+    rot: [0, 0, 70]
+    regions:
+      - {where: "(y < 0.130) & (abs(x - 0.300) < 0.054) & (abs(z - 0.900) < 0.027)", mat: label}
+  - group: goods
+    mat: card
+    box: {c: [-0.400, 0.220, 0.540], half: [0.120, 0.100, 0.040]}
+    rot: [0, 25, 0]
+    regions:
+      - {where: "(y < 0.150) & (abs(x - -0.400) < 0.072) & (abs(z - 0.540) < 0.018)", mat: label}
+  - {group: goods, mat: brass, cone: {a: [-0.600, 0.040, 0.02], b: [-0.540, 0.020, 0.02], r1: 0.02, r2: 0.02}}
+  - {group: goods, mat: brass, cone: {a: [-0.350, 0.060, 0.02], b: [-0.290, 0.060, 0.02], r1: 0.02, r2: 0.02}}
+  - {group: goods, mat: brass, cone: {a: [-0.100, 0.030, 0.02], b: [-0.040, 0.050, 0.02], r1: 0.02, r2: 0.02}}
+  - {group: goods, mat: brass, cone: {a: [0.200, 0.050, 0.02], b: [0.260, 0.030, 0.02], r1: 0.02, r2: 0.02}}
+  - {group: goods, mat: brass, cone: {a: [0.550, 0.030, 0.02], b: [0.610, 0.030, 0.02], r1: 0.02, r2: 0.02}}
+  - {group: goods, mat: brass, cone: {a: [-0.200, 0.080, 0.02], b: [-0.140, 0.100, 0.02], r1: 0.02, r2: 0.02}}
+  - {group: goods, mat: brass, cone: {a: [0.050, 0.070, 0.02], b: [0.110, 0.050, 0.02], r1: 0.02, r2: 0.02}}

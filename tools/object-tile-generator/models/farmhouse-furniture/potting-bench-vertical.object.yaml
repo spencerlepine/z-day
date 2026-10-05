@@ -1,0 +1,15 @@
+# The potting bench (1x2) turned to run north-south along a side wall. Collides on its footprint.
+name: potting-bench-vertical
+description: A slatted potting bench along the side wall, clay pots of live seedlings on it.
+cells: [1, 2]
+foot: [8, 30]
+box: [10, 26]
+instances:
+  - include: potting-bench-horizontal.object.yaml
+    foot: [8, 30]
+    box: [10, 26]
+    shadow: {rx: 5, ry: 2, dy: -1}
+    turn: 90
+    pivot: [-0.285, 0.565]
+    scale: 0.9
+    seed: 1

@@ -1,0 +1,33 @@
+# A milk-crate seat (1x1): a sun-faded blue plastic dairy crate turned upside down by the fire, its
+# sides a grid of dark slots, a folded red wool blanket on top for a cushion. Collides on its footprint.
+name: milk-crate-seat
+description: An upturned blue plastic milk crate used as a stool, a folded wool blanket on top.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  crate:   {ramp: shanty-crate, bands: [-0.3, 0.2, 0.7]}
+  slot:    {ramp: campfire-char, bands: [0.5, 0.9, 0.97], priority: 2}
+  blanket: {ramp: cabin-plaid, bands: [-0.3, 0.15, 0.6]}
+  stripe:  {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  crate:   {k: 0.0}
+  blanket: {k: 0.02, join: 0.0}
+
+parts:
+  - group: crate
+    mat: crate
+    rot: [0, 4, 0]
+    box: {c: [0, 0.2, 0.18], half: [0.22, 0.2, 0.18], radius: 0.03}
+    regions:
+      # a grid of hand-hold slots on each side, a solid band at top and bottom
+      - {where: "(z > 0.05) & (z < 0.31) & (np.sin(z * 48) > 0.3) & ((np.sin(x * 46) > 0.2) | (abs(x) > 0.2)) & ((np.sin(y * 46) > 0.2) | (y < 0.02) | (y > 0.38))", mat: slot}
+  # the folded blanket, a little skewed, its edge hanging over the front
+  - {group: blanket, mat: blanket, rot: [0, -8, 0], box: {c: [0.01, 0.2, 0.385], half: [0.17, 0.16, 0.035], radius: 0.025},
+     regions: [{where: "abs(x + 0.06) < 0.018", mat: stripe}]}
+  - {group: blanket, mat: blanket, rot: [0, -8, 0], box: {c: [0.03, 0.03, 0.33], half: [0.15, 0.02, 0.06], radius: 0.015}}

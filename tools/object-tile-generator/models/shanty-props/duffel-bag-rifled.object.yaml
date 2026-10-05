@@ -1,0 +1,37 @@
+# A rifled duffel bag (1x1), for the ransacked shanty: duffel-bag unzipped and gone slack, its mouth
+# gaping dark along the top, clothes pulled out and dropped beside it. Same footprint and collider.
+name: duffel-bag-rifled
+description: An olive canvas duffel bag unzipped and gone slack, clothes pulled out beside it.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 2
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  canvas: {ramp: shanty-duffel, bands: [-0.3, 0.15, 0.6]}
+  end:    {ramp: army-tent-flap, bands: [-0.3, 0.15, 0.6], priority: 2}
+  mouth:  {ramp: campfire-char, bands: [0.7, 0.95, 0.99], priority: 3}
+  cloth:  {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 3}
+  cloth2: {ramp: trailer-blanket, bands: [-0.3, 0.15, 0.6], priority: 3}
+
+groups:
+  bag:     {k: 0.03}
+  clothes: {k: 0.03, join: 0.0}
+
+parts:
+  # the bag gone slack, flatter and lumpier, its top split open
+  - group: bag
+    mat: canvas
+    rot: [0, 8, 0]
+    cone: {a: [-0.22, 0.26, 0.12], b: [0.2, 0.26, 0.12], r1: 0.16, r2: 0.16}
+    squash: [1, 1, 0.65]
+    noise: {amp: 0.02, freq: 8, seed: 3}
+    regions:
+      - {where: "abs(x) > 0.28", mat: end}
+      - {where: "(abs(y - 0.25) < 0.06) & (z > 0.13) & (abs(x) < 0.26)", mat: mouth}
+  # a sweater and a shirt pulled out over the front, a sock beside them
+  - {group: clothes, mat: cloth, rot: [0, 18, 0], box: {c: [-0.1, 0.04, 0.03], half: [0.17, 0.09, 0.03], radius: 0.025}}
+  - {group: clothes, mat: cloth2, rot: [0, -25, 0], box: {c: [0.2, 0.02, 0.025], half: [0.13, 0.07, 0.025], radius: 0.02}}
+  - {group: clothes, mat: cloth2, box: {c: [-0.06, 0.18, 0.2], half: [0.1, 0.05, 0.03], radius: 0.02}}

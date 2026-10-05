@@ -13,6 +13,15 @@ const groundSheets = new Map(JSON.parse(readFileSync(
   join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'ground', 'tilesets.json'), 'utf-8',
 )).tilesets.map((entry) => [entry.name, entry]));
 
+/** Every gid of a `liquid` ground sheet (water, swamp water): floor no one stands on (its tiles carry colliders). */
+const LIQUID_GIDS = new Set([...groundSheets.values()].filter((t) => t.liquid)
+  .flatMap((t) => Object.keys(t.colliders ?? {}).map(Number)));
+
+/** Whether `gid` is liquid floor (the boathouse's wet slip): nothing is placed, and no one spawns, on it. */
+export function isLiquidGid(gid) {
+  return LIQUID_GIDS.has(gid);
+}
+
 function groundSheet(name) {
   const sheet = groundSheets.get(name);
   if (!sheet) throw new Error(`floor sheet "${name}" is not in tilesets.json`);
@@ -51,6 +60,9 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  *   rolled once per zone from `zones[zone]` (the skin's `skinZones[skin][zone]` first; else `fallback`), and per cell a centre variant by the
  *   skin's `variants` weights. A cell outside every zone — the front door's slot in the north wall —
  *   takes the zone of the cell below it.
+ * - **Liquid edge** (`ground-overlay`): given `liquidEdge`, every open non-liquid floor cell whose south
+ *   neighbour is liquid takes the `<kind>_<col>_0` cells of `liquidEdge.sheet` in turn along the row —
+ *   the dock's lip over the boathouse slip. Rugs, lines and stamps keep off it.
  * - **Doormat** (`ground-overlay`): given `start` (the floor cell inside the front door), a set with
  *   `doormat` rolls the skin's `chance` for one multi-tile mat of the skin's `kinds` (`<kind>_<col>_<row>`
  *   on `doormat.sheet`) on `start`'s row, its middle on `start.x` (else shifted a cell), on open floor.
@@ -62,9 +74,16 @@ const centreGid = (sheet, variant) => sheet.firstgid + (variant ? CENTER_VARIANT
  *   north-south lines (parking stalls) — one down each side of the zone rect and between stalls about
  *   `lines.stall` cells wide, from the 1x3 `<kind>_0_<row>` cells of `lines.sheet` (end, middle, end),
  *   a cell `worn` of the time from `wornKind`; capped wherever a passage, wall or rug cuts the run.
+ *   `axis: 'ew'` runs them east-west from 3x1 `<kind>_<col>_0` cells instead; `center` lays just one,
+ *   through the middle of the zone rect, over passages (it marks the walkway — a barracks hall).
+ * - **Runner** (`ground-overlay`): a zone in the skin's `runner.zones` rolls its chance for one carpet
+ *   runner down `start`'s column (the front door's — a church aisle), the zone's top row to its bottom:
+ *   the 1x3 `<kind>_0_<row>` cells of `runner.sheet` (end, middle, end), a cell `worn` of the time from
+ *   `wornKind` (either may be per skin); over passages (it is the walkway), capped at walls and rugs.
  * - **Stamps** (`ground-overlay`): a zone in the skin's `stamps.zones` rolls its chance for one
  *   multi-tile decal of `stamps.kinds` (a bear-skin rug) — the `<kind>_<col>_<row>` cells of
  *   `stamps.sheet`, laid whole on open floor inside the zone rect, off every passage and every rug.
+ *   A list of such passes draws from several sheets, a later stamp off an earlier one.
  * - **Decals** (`ground-decor`): each open floor cell rolls the skin's `decals.chance` for one decal
  *   of the sheet's named `decals` (tilesets.json), by the skin's `kinds` weights times the zone's
  *   `byZone` multipliers — a ransacked house's stains, glass and paper.
@@ -95,8 +114,26 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     if (baseLayer[i] === 0) continue;
     const zone = zoneOf(i) ?? (i + width < baseLayer.length ? zoneOf(i + width) : null);
     const sheet = groundSheet(materialOf(zone));
-    baseLayer[i] = centreGid(sheet, open(i) ? pickVariant(variants, roll()) : 0);
+    // A zone of a `liquid` sheet (indoor water) takes its full centre tiles by `liquidVariants`, and its
+    // cells join the passages: no rug, decal, furniture or container lands on the water.
+    const liquid = sheet.liquid && open(i);
+    baseLayer[i] = centreGid(sheet, liquid ? pickVariant(set.liquidVariants ?? [1, 0, 0, 0, 0], roll())
+      : open(i) ? pickVariant(variants, roll()) : 0);
+    if (liquid) { blocked.add(i); passages.push(i); }
     sheets.add(sheet.name);
+  }
+
+  const { liquidEdge } = set;
+  if (liquidEdge) {
+    const sheet = groundSheet(liquidEdge.sheet);
+    const [row] = stampCells(sheet, liquidEdge.kind);
+    if (!row) throw new Error(`${mapId}: liquid edge "${liquidEdge.kind}" has no cells on ${sheet.name}`);
+    for (let i = 0; i + width < baseLayer.length; i++) {
+      if (!open(i) || isLiquidGid(baseLayer[i]) || !isLiquidGid(baseLayer[i + width])) continue;
+      overlayLayer[i] = sheet.firstgid + row[(i % width) % row.length];
+      blocked.add(i);
+      sheets.add(sheet.name);
+    }
   }
 
   const { doormat } = set;
@@ -166,56 +203,92 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
   for (const [zone, rect] of Object.entries(zones ?? {})) {
     if (!lines || roll() >= (bySkin(lines.zones, skin)[zone] ?? 0)) continue;
     const sheet = groundSheet(lines.sheet);
-    const plain = stampCells(sheet, lines.kind);
-    const scuffed = lines.wornKind ? stampCells(sheet, lines.wornKind) : plain;
+    const ew = lines.axis === 'ew';
+    // A north-south line's cells are [row][0]; an east-west one's [0][col].
+    const cells = (kind) => {
+      const grid = stampCells(sheet, kind);
+      return ew ? grid[0] ?? [] : grid.map((row) => row[0]);
+    };
+    const plain = cells(lines.kind);
+    const scuffed = lines.wornKind ? cells(lines.wornKind) : plain;
     if (plain.length !== 3 || scuffed.length !== 3) throw new Error(`${mapId}: line "${lines.kind}" needs 3 cells on ${sheet.name}`);
     const worn = bySkin(lines.worn ?? {}, skin) ?? 0;
-    const stalls = Math.max(1, Math.round((rect.w - 1) / lines.stall));
+    // `a` runs across the lines (x for north-south ones), `t` along them.
+    const [a0, t0, across, along] = ew ? [rect.y, rect.x, rect.h, rect.w] : [rect.x, rect.y, rect.w, rect.h];
+    const cellAt = (a, t) => (ew ? a * width + t : t * width + a);
+    const stalls = lines.center ? 0 : Math.max(1, Math.round((across - 1) / lines.stall));
     for (let k = 0; k <= stalls; k++) {
-      const x = rect.x + Math.round((k * (rect.w - 1)) / stalls);
+      const a = lines.center ? a0 + Math.floor((across - 1) / 2) : a0 + Math.round((k * (across - 1)) / stalls);
       const run = new Set();
-      for (let y = rect.y; y < rect.y + rect.h; y++) {
-        const i = y * width + x;
-        if (open(i) && !blocked.has(i) && overlayLayer[i] === 0) run.add(y);
+      for (let t = t0; t < t0 + along; t++) {
+        const i = cellAt(a, t);
+        if (open(i) && (lines.center || !blocked.has(i)) && overlayLayer[i] === 0) run.add(t);
       }
-      for (let y = rect.y; y < rect.y + rect.h; y++) {
-        if (!run.has(y) || (!run.has(y - 1) && !run.has(y + 1))) continue;
-        const piece = !run.has(y - 1) ? 0 : !run.has(y + 1) ? 2 : 1;
-        overlayLayer[y * width + x] = sheet.firstgid + (roll() < worn ? scuffed : plain)[piece][0];
+      for (let t = t0; t < t0 + along; t++) {
+        if (!run.has(t) || (!run.has(t - 1) && !run.has(t + 1))) continue;
+        const piece = !run.has(t - 1) ? 0 : !run.has(t + 1) ? 2 : 1;
+        overlayLayer[cellAt(a, t)] = sheet.firstgid + (roll() < worn ? scuffed : plain)[piece];
         sheets.add(sheet.name);
       }
     }
   }
 
-  const { stamps } = set;
+  const { runner } = set;
   for (const [zone, rect] of Object.entries(zones ?? {})) {
-    if (!stamps || roll() >= (bySkin(stamps.zones, skin)[zone] ?? 0)) continue;
-    const sheet = groundSheet(stamps.sheet);
-    const kinds = bySkin(stamps.kinds, skin);
-    const kind = weightedKey(kinds, Object.keys(kinds), roll());
-    const grid = stampCells(sheet, kind);
-    if (!grid.length) throw new Error(`${mapId}: stamp "${kind}" has no cells on ${sheet.name}`);
-    const h = grid.length;
-    const w = grid[0].length;
-    const spots = [];
-    for (let y0 = rect.y; y0 + h <= rect.y + rect.h; y0++) {
-      for (let x0 = rect.x; x0 + w <= rect.x + rect.w; x0++) {
-        let ok = true;
-        for (let dy = 0; dy < h && ok; dy++) {
-          for (let dx = 0; dx < w && ok; dx++) {
-            const i = (y0 + dy) * width + x0 + dx;
-            ok = open(i) && !blocked.has(i) && overlayLayer[i] === 0;
+    if (!runner || !start || roll() >= (bySkin(runner.zones, skin)?.[zone] ?? 0)) continue;
+    const x = start.x;
+    if (x < rect.x || x >= rect.x + rect.w) continue;
+    const sheet = groundSheet(runner.sheet);
+    const kindOf = (v) => (typeof v === 'string' ? v : bySkin(v, skin));
+    const plain = stampCells(sheet, kindOf(runner.kind));
+    const scuffed = runner.wornKind ? stampCells(sheet, kindOf(runner.wornKind)) : plain;
+    if (plain.length !== 3 || scuffed.length !== 3) throw new Error(`${mapId}: runner "${kindOf(runner.kind)}" needs 3 cells on ${sheet.name}`);
+    const worn = bySkin(runner.worn ?? {}, skin) ?? 0;
+    const run = new Set();
+    for (let y = rect.y; y < rect.y + rect.h; y++) {
+      const i = y * width + x;
+      if (open(i) && zoneOf(i) === zone && overlayLayer[i] === 0) run.add(y);
+    }
+    for (let y = rect.y; y < rect.y + rect.h; y++) {
+      if (!run.has(y) || (!run.has(y - 1) && !run.has(y + 1))) continue;
+      const piece = !run.has(y - 1) ? 0 : !run.has(y + 1) ? 2 : 1;
+      overlayLayer[y * width + x] = sheet.firstgid + (roll() < worn ? scuffed : plain)[piece][0];
+      blocked.add(y * width + x);
+      sheets.add(sheet.name);
+    }
+  }
+
+  // `stamps` may be a list of passes, each its own sheet (the auto shop's service pit, then its oil slick).
+  for (const stamps of [set.stamps ?? []].flat()) {
+    for (const [zone, rect] of Object.entries(zones ?? {})) {
+      if (roll() >= (bySkin(stamps.zones, skin)[zone] ?? 0)) continue;
+      const sheet = groundSheet(stamps.sheet);
+      const kinds = bySkin(stamps.kinds, skin);
+      const kind = weightedKey(kinds, Object.keys(kinds), roll());
+      const grid = stampCells(sheet, kind);
+      if (!grid.length) throw new Error(`${mapId}: stamp "${kind}" has no cells on ${sheet.name}`);
+      const h = grid.length;
+      const w = grid[0].length;
+      const spots = [];
+      for (let y0 = rect.y; y0 + h <= rect.y + rect.h; y0++) {
+        for (let x0 = rect.x; x0 + w <= rect.x + rect.w; x0++) {
+          let ok = true;
+          for (let dy = 0; dy < h && ok; dy++) {
+            for (let dx = 0; dx < w && ok; dx++) {
+              const i = (y0 + dy) * width + x0 + dx;
+              ok = open(i) && !blocked.has(i) && overlayLayer[i] === 0;
+            }
           }
+          if (ok) spots.push({ x0, y0 });
         }
-        if (ok) spots.push({ x0, y0 });
       }
+      if (!spots.length) continue;
+      const { x0, y0 } = spots[Math.floor(roll() * spots.length)];
+      for (let dy = 0; dy < h; dy++) {
+        for (let dx = 0; dx < w; dx++) overlayLayer[(y0 + dy) * width + x0 + dx] = sheet.firstgid + grid[dy][dx];
+      }
+      sheets.add(sheet.name);
     }
-    if (!spots.length) continue;
-    const { x0, y0 } = spots[Math.floor(roll() * spots.length)];
-    for (let dy = 0; dy < h; dy++) {
-      for (let dx = 0; dx < w; dx++) overlayLayer[(y0 + dy) * width + x0 + dx] = sheet.firstgid + grid[dy][dx];
-    }
-    sheets.add(sheet.name);
   }
 
   // `decals` may be a list of passes, each its own sheet (the farmhouse's stains, then its mud).
@@ -224,7 +297,7 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     const chance = bySkin(decals.chance, skin);
     const kinds = bySkin(decals.kinds, skin);
     for (let i = 0; i < baseLayer.length; i++) {
-      if (!open(i) || roll() >= chance) continue;
+      if (!open(i) || isLiquidGid(baseLayer[i]) || roll() >= chance) continue;
       const boost = decals.byZone?.[zoneOf(i)] ?? {};
       const weights = Object.fromEntries(Object.entries(kinds).map(([k, w]) => [k, w * (boost[k] ?? 1)]));
       const kind = weightedKey(weights, Object.keys(weights), roll());
@@ -235,4 +308,54 @@ export function paintZoneFloors({ setName, skin, mapId, width, height, baseLayer
     }
   }
   return [...sheets];
+}
+
+/** The gids of the named objects on static object sheets, `{ sheet: [object, ...] }`. */
+function objectGids(objects) {
+  const gids = new Set();
+  for (const [sheetName, names] of Object.entries(objects)) {
+    const sheet = JSON.parse(readFileSync(join(GAME_ROOT, 'src', 'assets', 'sprites', 'tiles', 'objects', 'static', `${sheetName}.json`), 'utf-8'));
+    for (const name of names) for (const tile of Object.values(sheet.objects[name]?.tiles ?? {})) gids.add(tile.gid);
+  }
+  return gids;
+}
+
+/**
+ * Lays a floor set's `fronting` mats once the furniture is in (`objectLayer`): with the skin's `chance`,
+ * the open row in front of (south of) every piece of `fronting.objects` (`{ sheet: [object, ...] }` — a
+ * gun shop's counter against the wall) takes a 1-high strip of the 3x1 `<kind>_<col>_0` cells of
+ * `fronting.sheet` (west end, middle, east end), a cell `worn` of the time from `wornKind`. Runs of
+ * one cell, and cells already overlaid (the doormat), are skipped. Its own stream. Returns the sheet names drawn from.
+ */
+export function paintFrontingMats({ setName, skin, mapId, width, baseLayer, overlayLayer, structureLayer, objectLayer }) {
+  const set = CONFIG.floorSets[setName];
+  const fronting = set?.fronting;
+  if (!fronting) return [];
+  const roll = createRng(rngSeed ^ hashString(mapId) ^ set.seedSalt ^ 0x3A7);
+  if (roll() >= bySkin(fronting.chance, skin)) return [];
+  const sheet = groundSheet(fronting.sheet);
+  const [plain] = stampCells(sheet, fronting.kind);
+  const [scuffed] = fronting.wornKind ? stampCells(sheet, fronting.wornKind) : [plain];
+  if (plain?.length !== 3 || scuffed?.length !== 3) throw new Error(`${mapId}: mat "${fronting.kind}" needs 3 cells on ${sheet.name}`);
+  const worn = bySkin(fronting.worn ?? {}, skin) ?? 0;
+  const gids = objectGids(fronting.objects);
+  // South of the counter, else (a counter flush with a wall below it) north of it.
+  let drawn = false;
+  for (const d of [width, -width]) {
+    const lays = (i) => i >= 0 && i < baseLayer.length && gids.has(objectLayer[i - d]) && !gids.has(objectLayer[i])
+      && baseLayer[i] !== 0 && !isLiquidGid(baseLayer[i]) && structureLayer[i] === 0 && objectLayer[i] === 0 && overlayLayer[i] === 0;
+    for (let i = 0; i < baseLayer.length; i++) {
+      if (!lays(i) || (i % width && lays(i - 1))) continue;
+      let end = i;
+      while ((end + 1) % width && lays(end + 1)) end++;
+      if (end === i) continue;
+      for (let j = i; j <= end; j++) {
+        const piece = j === i ? 0 : j === end ? 2 : 1;
+        overlayLayer[j] = sheet.firstgid + (roll() < worn ? scuffed : plain)[piece];
+      }
+      drawn = true;
+    }
+    if (drawn) break;
+  }
+  return drawn ? [sheet.name] : [];
 }

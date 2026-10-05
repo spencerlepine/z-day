@@ -1,0 +1,25 @@
+# Barracks family (military checkpoints): a later Cold War barracks in grey cinder block, a flat tar roof
+# behind a low parapet carrying a turbine vent row and vent stacks, a ribbon of windows, a steel door under a
+# small concrete hood.
+name: barracks-barracks-block
+description: Army barracks, 8x3 h1, cinder block, flat tar roof, turbine vent row, vent pipes, roof hatch, steel door under a concrete hood.
+footprint: [8, 3]
+heights: [1]
+entry: enter
+seed: 373
+materials: {wall: cinder_block, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 51, w: 10, h: 12}
+windows: {spacing: 14, w: 7, h: 6, z: 4, walls: [south, north, east, west]}
+features:
+  - {type: awning, x: 49, z: 12.5, w: 14, h: 1.5, depth: 2, mat: trim_concrete}
+  - {type: turbine_vent, x: 14, y: 22}
+  - {type: turbine_vent, x: 46, y: 22}
+  - {type: turbine_vent, x: 78, y: 22}
+  - {type: turbine_vent, x: 110, y: 22}
+  - {type: vent_pipe, x: 30, y: 34, h: 4}
+  - {type: vent_pipe, x: 94, y: 34, h: 4}
+  - {type: roof_hatch, x: 60, y: 30, conditions: [intact, damaged, burnt, collapsed]}
+  - {type: roof_hatch, x: 60, y: 30, open: true, conditions: [abandoned]}
+  - {type: puddle, x: 22, y: 8, w: 12, d: 6, conditions: [abandoned]}
+  - {type: roof_scatter, kinds: [stain, moss_patch], count: 3, seed: 9, conditions: [abandoned]}

@@ -1,0 +1,40 @@
+# The kitchen prep table (2x1): a stainless work table on four legs with an undershelf of stacked
+# plates, a scarred cutting board and a cleaver on top, a dented stock pot at the east end. Stands
+# against the kitchen wall or free in the aisle. Collides on its footprint.
+# Base for prep-table-ransacked-horizontal.
+name: prep-table-horizontal
+description: A stainless kitchen prep table, a cutting board and cleaver, a stock pot and plates stacked underneath.
+cells: [2, 1]
+foot: [16, 15]
+box: [30, 5]
+shadow: {rx: 15, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  board:  {ramp: farmhouse-pine, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blade:  {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  handle: {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  plate:  {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 2}
+  pot:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  dark:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  table: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: table, mat: steel, box: {c: [0, 0.25, 0.48], half: [0.9, 0.22, 0.02]}}
+  - {group: table, mat: steel, box: {c: [-0.86, 0.06, 0.24], half: [0.025, 0.025, 0.24]}}
+  - {group: table, mat: steel, box: {c: [0.86, 0.06, 0.24], half: [0.025, 0.025, 0.24]}}
+  - {group: table, mat: steel, box: {c: [-0.86, 0.44, 0.24], half: [0.025, 0.025, 0.24]}}
+  - {group: table, mat: steel, box: {c: [0.86, 0.44, 0.24], half: [0.025, 0.025, 0.24]}}
+  - {group: table, mat: steel, box: {c: [0, 0.25, 0.1], half: [0.86, 0.2, 0.012]}}
+  - {group: bits, mat: plate, cone: {a: [-0.4, 0.25, 0.11], b: [-0.4, 0.25, 0.22], r1: 0.14, r2: 0.14}}
+  - {group: bits, mat: plate, cone: {a: [0.1, 0.25, 0.11], b: [0.1, 0.25, 0.18], r1: 0.14, r2: 0.14}}
+  - {group: bits, mat: board, box: {c: [-0.3, 0.26, 0.52], half: [0.3, 0.17, 0.02], radius: 0.01}}
+  - {group: bits, mat: blade, box: {c: [-0.28, 0.24, 0.545], half: [0.11, 0.05, 0.006]}}
+  - {group: bits, mat: handle, box: {c: [-0.1, 0.22, 0.55], half: [0.07, 0.018, 0.012]}}
+  - {group: bits, mat: pot, box: {c: [0.5, 0.26, 0.64], half: [0.18, 0.17, 0.14], radius: 0.16}}
+  - {group: bits, mat: dark, ellipsoid: {c: [0.5, 0.26, 0.78], r: [0.13, 0.12, 0.012]}}

@@ -26,8 +26,14 @@ def _inside(x, y):
     return MARGIN <= x < T - MARGIN and MARGIN <= y < T - MARGIN
 
 
-def weather(base, cell, seed):
-    """The weathered twin of a painted piece."""
+def _stain(img, x, y, tint, t):
+    c = tuple(int(v) for v in img[y, x][:3])
+    img[y, x] = (*shade(tuple(int(round(a * (1 - t) + b * t)) for a, b in zip(c, tint)), 0.92), 255)
+
+
+def weather(base, cell, seed, tint=None):
+    """The weathered twin of a painted piece. `tint` (a material's `weather_tint`): face blotches and
+    the streak stain toward it — rust on sheet metal — instead of only darkening."""
     img = np.array(base, copy=True)
     if cell.blank:
         return img
@@ -43,14 +49,20 @@ def weather(base, cell, seed):
                 if not _inside(x, y) or c[y, x] not in (FACE, FLOOR):
                     continue
                 if (x - cx) ** 2 + (y - cy) ** 2 <= r * r + (ihash('edge', seed, x, y) % 2):
-                    _darken(img, x, y, 0.86 if c[y, x] == FACE else 0.9)
+                    if tint and c[y, x] == FACE:
+                        _stain(img, x, y, tint, 0.5)
+                    else:
+                        _darken(img, x, y, 0.86 if c[y, x] == FACE else 0.9)
 
     # A water streak down a face, from the first face row in its column.
     if (c == FACE).any():
         x = MARGIN + 1 + ihash('sx', seed) % (T - 2 * MARGIN - 2)
         ys = [y for y in range(T) if c[y, x] == FACE and _inside(x, y)]
         for n, y in enumerate(ys[:4 + ihash('sl', seed) % 5]):
-            _darken(img, x, y, 0.8 + 0.03 * n)
+            if tint:
+                _stain(img, x, y, tint, 0.6 - 0.06 * n)
+            else:
+                _darken(img, x, y, 0.8 + 0.03 * n)
 
     # A chip off the cap: one or two darker pixels.
     caps = [(x, y) for y in range(T) for x in range(T) if c[y, x] == CAP and _inside(x, y)]

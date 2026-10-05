@@ -1,0 +1,101 @@
+# diner-counter-horizontal ransacked (3x2): the same counter picked over, the register shoved to the
+# edge with its cash drawer hanging open and empty, the cake dome smashed, glass and plate shards on
+# the floor; the west stool knocked flat, the middle one's seat torn off its post. Same cells and
+# instances; the fallen stool collides where it lies.
+name: diner-counter-ransacked-horizontal
+description: A picked-over diner lunch counter, the register drawer hanging open, the cake dome smashed and two stools wrecked.
+cells: [3, 2]
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  band:   {ramp: diner-vinyl, bands: [-0.3, 0.2, 0.7], priority: 2}
+  top:    {ramp: diner-formica, bands: [-0.3, 0.2, 0.7]}
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  vinyl:  {ramp: diner-vinyl, bands: [-0.3, 0.2, 0.7]}
+  reg:    {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+  keys:   {ramp: house-enamel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glass:  {ramp: garage-glass, bands: [-0.5, 0.0, 0.5], priority: 2}
+  dome:   {ramp: diner-frost, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cake:   {ramp: diner-crust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  kick:   {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+instances:
+  # the counter
+  - foot: [24, 19]
+    box: [44, 5]
+    shadow: {rx: 22, ry: 2, dy: -1}
+    seed: 1
+    groups:
+      body: {k: 0.0}
+      top: {k: 0.0, join: 0.0}
+    parts:
+      - group: body
+        mat: steel
+        box: {c: [0, 0.24, 0.25], half: [1.4, 0.2, 0.25], radius: 0.015}
+        regions:
+          - {where: "(y < 0.07) & (abs(z - 0.3) < 0.06)", mat: band}
+          - {where: "z < 0.04", mat: kick}
+      - group: top
+        mat: top
+        box: {c: [0, 0.22, 0.52], half: [1.44, 0.25, 0.025]}
+        regions:
+          - {where: "z < 0.53", mat: chrome}
+  # what stands on the counter (one px south of its foot, so drawn over it)
+  - foot: [24, 20]
+    box: null
+    seed: 1
+    groups:
+      things: {k: 0.0}
+    parts:
+      - {group: things, mat: chrome, box: {c: [-0.95, 0.3, 0.62], half: [0.08, 0.05, 0.07], radius: 0.01}}
+      - {group: things, mat: glass, cone: {a: [-0.72, 0.3, 0.56], b: [-0.72, 0.3, 0.68], r1: 0.045, r2: 0.04}}
+      - {group: things, mat: chrome, cone: {a: [-0.72, 0.3, 0.68], b: [-0.72, 0.3, 0.72], r1: 0.04, r2: 0.02}}
+      - {group: things, mat: chrome, cone: {a: [-0.2, 0.3, 0.55], b: [-0.2, 0.3, 0.6], r1: 0.03, r2: 0.03}}
+      - {group: things, mat: dome, ellipsoid: {c: [-0.3, 0.32, 0.57], r: [0.06, 0.04, 0.015]}}
+      - {group: things, mat: dome, ellipsoid: {c: [-0.08, 0.26, 0.57], r: [0.05, 0.03, 0.015]}}
+      - group: things
+        mat: reg
+        box: {c: [1.05, 0.3, 0.64], half: [0.22, 0.17, 0.1], radius: 0.02}
+        rot: [0, -14, 0]
+        regions:
+          - {where: "(y < 0.2) & (z > 0.66)", mat: keys}
+      - {group: things, mat: reg, box: {c: [1.05, 0.4, 0.78], half: [0.12, 0.05, 0.06], radius: 0.01}, rot: [0, -14, 0]}
+      - {group: things, mat: kick, box: {c: [0.98, 0.06, 0.58], half: [0.16, 0.08, 0.03]}}
+  # the west stool knocked flat, the middle one's seat torn off, the east one standing
+  - foot: [9, 29]
+    box: [12, 3]
+    seed: 1
+    turn: 20
+    tilt: [0, 90]
+    pivot: [0, 0.12]
+    sink: -0.19
+    groups:
+      leg: {k: 0.02}
+      seat: {k: 0.0, join: 0.0}
+    parts: &stool
+      - {group: leg, mat: chrome, ellipsoid: {c: [0, 0.12, 0.015], r: [0.14, 0.11, 0.02]}}
+      - {group: leg, mat: chrome, cone: {a: [0, 0.12, 0], b: [0, 0.12, 0.3], r1: 0.035, r2: 0.035}}
+      - group: seat
+        mat: vinyl
+        ellipsoid: {c: [0, 0.12, 0.34], r: [0.19, 0.19, 0.04]}
+        regions:
+          - {where: "z < 0.32", mat: chrome}
+  - foot: [24, 29]
+    box: [6, 3]
+    shadow: {rx: 4, ry: 1, dy: -1}
+    seed: 1
+    groups:
+      leg: {k: 0.02}
+    parts:
+      - {group: leg, mat: chrome, ellipsoid: {c: [0, 0.12, 0.015], r: [0.14, 0.11, 0.02]}}
+      - {group: leg, mat: chrome, cone: {a: [0, 0.12, 0], b: [0, 0.12, 0.3], r1: 0.035, r2: 0.035}}
+      - {group: leg, mat: chrome, ellipsoid: {c: [0, 0.12, 0.31], r: [0.07, 0.07, 0.015]}}
+  - foot: [40, 29]
+    box: [6, 3]
+    shadow: {rx: 4, ry: 1, dy: -1}
+    seed: 1
+    groups:
+      leg: {k: 0.02}
+      seat: {k: 0.0, join: 0.0}
+    parts: *stool

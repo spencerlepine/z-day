@@ -1,0 +1,44 @@
+# The holding-cell bunk (1x2), running north-south along a cell's side wall: a grey-green steel slab
+# bunk on two welded end brackets, a thin blue-and-buff ticking-striped mattress on it, a grey wool
+# blanket folded square at the south end. Generic: police holding cells, later jail / brig. Collides
+# on its footprint. Base for cell-bunk-stripped-vertical.
+name: cell-bunk-vertical
+description: A steel slab cell bunk with a thin striped mattress and a folded wool blanket.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 24]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  steel:    {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:     {ramp: station-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  mattress: {ramp: station-mattress, bands: [-0.3, 0.15, 0.6]}
+  stripe:   {ramp: house-bedding, bands: [-0.3, 0.15, 0.6], priority: 2}
+  blanket:  {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6], priority: 3}
+
+groups:
+  frame: {k: 0.0}
+  bed: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the slab and its two end brackets, a lip along the front edge
+  - group: frame
+    mat: steel
+    box: {c: [0, 0.89, 0.36], half: [0.3, 0.74, 0.03], radius: 0.01}
+  - group: frame
+    mat: steel
+    box: {c: [0, 0.22, 0.17], half: [0.27, 0.05, 0.17]}
+    regions:
+      - {where: "(y < 0.18) & (abs(x) < 0.2) & (abs(z - 0.17) < 0.1)", mat: seam}
+  - {group: frame, mat: steel, box: {c: [0, 1.56, 0.17], half: [0.27, 0.05, 0.17]}}
+  # thin ticking-striped mattress
+  - group: bed
+    mat: mattress
+    box: {c: [0, 0.89, 0.42], half: [0.26, 0.7, 0.035], radius: 0.02}
+    regions:
+      - {where: "np.floor((x + 0.3) * 10) % 2 == 0", mat: stripe}
+  # grey wool blanket folded at the foot
+  - {group: bits, mat: blanket, box: {c: [0, 0.4, 0.49], half: [0.22, 0.14, 0.04], radius: 0.02}}

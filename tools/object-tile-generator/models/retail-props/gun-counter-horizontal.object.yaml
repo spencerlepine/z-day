@@ -1,0 +1,68 @@
+# The gun shop display counter (3x1): a low, deep dark-walnut counter with a glass case on top in three
+# steel-framed bays, wine-red felt inside with handguns laid out under the glass in two bays and
+# hunting knives fanned in the third, a glint across the panes. The gun shop's sales counter, run end
+# to end along a wall. Collides on its footprint. Base for gun-counter-smashed-horizontal.
+name: gun-counter-horizontal
+description: A glass gun shop display counter, handguns and hunting knives laid out on red felt under the glass.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 5]
+shadow: {rx: 21, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: motel-walnut, bands: [-0.3, 0.15, 0.6]}
+  kick:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:   {ramp: garage-glass, bands: [-0.3, 0.2, 0.7]}
+  felt:    {ramp: diner-vinyl, bands: [-0.9, -0.6, -0.3]}
+  frame:   {ramp: payphone-steel, bands: [-0.3, 0.3, 0.9], priority: 2}
+  gun:     {ramp: trash-can-bag, bands: [0.9, 1.2, 1.5], priority: 3}
+  grip:    {ramp: house-veneer, bands: [0.0, 0.5, 1.2], priority: 3}
+  blade:   {ramp: payphone-steel, bands: [-0.9, -0.6, -0.3], priority: 3}
+  glint:   {ramp: bench-bus-stop-glass, bands: [-0.9, -0.8, -0.7], priority: 4}
+  tag:     {ramp: sign-trailhead-paper, bands: [-0.9, -0.8, -0.7], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  case: {k: 0.0, join: 0.0}
+  things: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: wood
+    box: {c: [0, 0.44, 0.1], half: [1.38, 0.38, 0.1]}
+    regions:
+      - {where: "z < 0.035", mat: kick}
+  # the glass case: dark glass front, felt bed, steel rim and bay dividers
+  - {group: case, mat: glass, box: {c: [0, 0.44, 0.28], half: [1.38, 0.38, 0.09]}}
+  - {group: case, mat: felt, box: {c: [0, 0.45, 0.375], half: [1.35, 0.35, 0.006]}}
+  - {group: case, mat: frame, box: {c: [0, 0.07, 0.375], half: [1.39, 0.012, 0.012]}}
+  - {group: case, mat: frame, box: {c: [0, 0.81, 0.375], half: [1.39, 0.012, 0.012]}}
+  - {group: case, mat: frame, box: {c: [-1.375, 0.44, 0.375], half: [0.012, 0.38, 0.012]}}
+  - {group: case, mat: frame, box: {c: [1.375, 0.44, 0.375], half: [0.012, 0.38, 0.012]}}
+  - {group: case, mat: frame, box: {c: [-0.46, 0.44, 0.375], half: [0.012, 0.38, 0.012]}}
+  - {group: case, mat: frame, box: {c: [0.46, 0.44, 0.375], half: [0.012, 0.38, 0.012]}}
+  # west bay: two pistols, grips south
+  - {group: things, mat: gun, box: {c: [-1.08, 0.6, 0.385], half: [0.17, 0.05, 0.006]}}
+  - {group: things, mat: gun, box: {c: [-0.96, 0.48, 0.385], half: [0.05, 0.09, 0.006]}}
+  - {group: things, mat: gun, box: {c: [-0.78, 0.32, 0.385], half: [0.17, 0.05, 0.006]}}
+  - {group: things, mat: grip, box: {c: [-0.66, 0.2, 0.385], half: [0.05, 0.09, 0.006]}}
+  - {group: things, mat: tag, box: {c: [-1.2, 0.2, 0.385], half: [0.06, 0.04, 0.006]}}
+  # middle bay: a revolver and a pistol
+  - {group: things, mat: blade, box: {c: [-0.22, 0.6, 0.385], half: [0.17, 0.04, 0.006]}}
+  - {group: things, mat: gun, box: {c: [-0.04, 0.58, 0.385], half: [0.07, 0.07, 0.006]}}
+  - {group: things, mat: grip, box: {c: [0.04, 0.45, 0.385], half: [0.05, 0.09, 0.006]}}
+  - {group: things, mat: gun, box: {c: [0.1, 0.28, 0.385], half: [0.17, 0.05, 0.006]}}
+  - {group: things, mat: gun, box: {c: [0.22, 0.16, 0.385], half: [0.05, 0.09, 0.006]}}
+  - {group: things, mat: tag, box: {c: [-0.28, 0.25, 0.385], half: [0.06, 0.04, 0.006]}}
+  # east bay: three hunting knives fanned out
+  - {group: things, mat: blade, box: {c: [0.8, 0.62, 0.385], half: [0.17, 0.04, 0.006]}, rot: [0, 12, 0]}
+  - {group: things, mat: grip, box: {c: [1.06, 0.67, 0.385], half: [0.09, 0.045, 0.006]}, rot: [0, 12, 0]}
+  - {group: things, mat: blade, box: {c: [0.82, 0.44, 0.385], half: [0.17, 0.04, 0.006]}}
+  - {group: things, mat: grip, box: {c: [1.09, 0.44, 0.385], half: [0.09, 0.045, 0.006]}}
+  - {group: things, mat: blade, box: {c: [0.8, 0.26, 0.385], half: [0.17, 0.04, 0.006]}, rot: [0, -12, 0]}
+  - {group: things, mat: grip, box: {c: [1.06, 0.21, 0.385], half: [0.09, 0.045, 0.006]}, rot: [0, -12, 0]}
+  # a glint on the glass
+  - {group: things, mat: glint, box: {c: [-0.32, 0.72, 0.39], half: [0.1, 0.012, 0.003]}, rot: [0, 55, 0]}
+  - {group: things, mat: glint, box: {c: [1.22, 0.72, 0.39], half: [0.1, 0.012, 0.003]}, rot: [0, 55, 0]}

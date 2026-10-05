@@ -1,0 +1,42 @@
+# Scavenged cans (1x1): a heap of tin cans in a corner, most of them opened and licked clean (dark
+# mouths, lids bent back), a few still sealed with their faded labels on, some knocked on their side.
+# Collides on its footprint.
+name: cans-pile
+description: A heap of scavenged tin cans, mostly opened empties, a few still sealed with faded labels.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 5]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  tin:    {ramp: cabin-tin, bands: [-0.3, 0.2, 0.7]}
+  mouth:  {ramp: campfire-char, bands: [0.7, 0.95, 0.99], priority: 2}
+  label1: {ramp: cabin-plaid, bands: [-0.3, 0.15, 0.6], priority: 2}
+  label2: {ramp: retail-goods-teal, bands: [-0.3, 0.15, 0.6], priority: 2}
+  label3: {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 2}
+
+groups:
+  cans: {k: 0.0}
+  top:  {k: 0.0, join: 0.0}
+
+parts:
+  # back row, upright: two opened empties (dark mouths inside a tin rim) and a sealed one
+  - {group: cans, mat: tin, box: {c: [-0.2, 0.32, 0.1], half: [0.08, 0.08, 0.1], radius: 0.035},
+     regions: [{where: "(z > 0.17) & (abs(x + 0.2) < 0.06) & (abs(y - 0.32) < 0.06)", mat: mouth}]}
+  - {group: cans, mat: tin, box: {c: [-0.02, 0.36, 0.11], half: [0.08, 0.08, 0.11], radius: 0.035},
+     regions: [{where: "abs(z - 0.1) < 0.045", mat: label1}]}
+  - {group: cans, mat: tin, box: {c: [0.17, 0.33, 0.09], half: [0.08, 0.08, 0.09], radius: 0.035},
+     regions: [{where: "(z > 0.15) & (abs(x - 0.17) < 0.06) & (abs(y - 0.33) < 0.06)", mat: mouth}]}
+  # one stacked on the back pair, open
+  - {group: top, mat: tin, rot: [0, 20, 0], box: {c: [-0.11, 0.34, 0.29], half: [0.075, 0.075, 0.08], radius: 0.035},
+     regions: [{where: "(z > 0.34) & (abs(x + 0.11) < 0.055) & (abs(y - 0.34) < 0.055)", mat: mouth}]}
+  # front: an empty knocked on its side, mouth to the west, and a sealed one upright
+  - {group: cans, mat: tin, rot: [0, 15, 0], box: {c: [-0.16, 0.08, 0.075], half: [0.1, 0.075, 0.075], radius: 0.035},
+     regions: [{where: "(x < -0.24) & (abs(z - 0.075) < 0.05)", mat: mouth}]}
+  - {group: cans, mat: tin, box: {c: [0.1, 0.1, 0.1], half: [0.08, 0.08, 0.1], radius: 0.035},
+     regions: [{where: "abs(z - 0.09) < 0.045", mat: label2}]}
+  # a sealed one rolled loose to the east
+  - {group: cans, mat: tin, rot: [0, 70, 0], box: {c: [0.3, 0.16, 0.07], half: [0.09, 0.07, 0.07], radius: 0.035},
+     regions: [{where: "abs(x - 0.3) < 0.04", mat: label3}]}

@@ -1,0 +1,35 @@
+# The steel wall locker ransacked (1x2): wall-locker with one door wrenched wide and the other hanging
+# off its top hinge, the dark compartments inside emptied but for a coat hook shelf and an olive
+# shirt dropped at its foot. Same footprint and collider.
+name: wall-locker-open
+description: The grey-green wall locker ransacked, one door wide, one hanging off a hinge, emptied.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: station-steel, bands: [-0.3, 0.15, 0.6]}
+  door:   {ramp: station-steel, bands: [-0.6, -0.1, 0.4], priority: 2}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 2}
+  shelf:  {ramp: station-steel, bands: [0.0, 0.5, 0.9], priority: 3}
+  shirt:  {ramp: army-tent-flap, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+  door: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: shell
+    box: {c: [0, 0.4, 0.82], half: [0.32, 0.2, 0.82], radius: 0.015}
+    regions:
+      - {where: "(y < 0.22) & (abs(x) < 0.28) & (abs(x) > 0.02) & (z > 0.05) & (z < 1.58)", mat: hole}
+  - {group: bits, mat: shelf, box: {c: [0, 0.24, 1.3], half: [0.28, 0.05, 0.015]}}
+  # the west door swung wide, the east one hanging askew off its top hinge
+  - {group: door, mat: door, rot: [0, -75, 0], box: {c: [-0.29, 0.11, 0.82], half: [0.13, 0.015, 0.74]}}
+  - {group: door, mat: door, rot: [8, 40, 0], box: {c: [0.2, 0.12, 0.76], half: [0.13, 0.015, 0.7]}}
+  - {group: bits, mat: shirt, rot: [0, 15, 0], box: {c: [-0.05, 0.06, 0.03], half: [0.17, 0.07, 0.03], radius: 0.02}}

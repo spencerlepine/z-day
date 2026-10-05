@@ -1,0 +1,37 @@
+# A bait bucket (1x1): a dented galvanized pail with a wire bail, murky water and a dead minnow in it,
+# a tin can of worms beside it. Collides on its footprint.
+name: bait-bucket
+description: A dented galvanized bait pail of murky water and a dead minnow, a can of worms beside it.
+cells: [1, 1]
+foot: [8, 14]
+box: [10, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pail:  {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  water: {ramp: puddle_water, bands: [-5, 0.9, 5], priority: 2}
+  fish:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  can:   {ramp: cabin-tin, bands: [-0.3, 0.2, 0.7]}
+  dirt:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  pail: {k: 0.0}
+  gear: {k: 0.0, join: 0.0}
+
+parts:
+  - group: pail
+    mat: pail
+    cone: {a: [-0.06, 0.32, 0.0], b: [-0.06, 0.32, 0.24], r1: 0.15, r2: 0.2}
+    noise: {amp: 0.01, freq: 8}
+  - {group: pail, mat: water, op: subtract, cone: {a: [-0.06, 0.32, 0.18], b: [-0.06, 0.32, 0.5], r1: 0.17, r2: 0.17}}
+  - {group: gear, mat: water, cone: {a: [-0.06, 0.32, 0.16], b: [-0.06, 0.32, 0.18], r1: 0.16, r2: 0.16}}
+  - {group: gear, mat: fish, rot: [0, 25, 0], ellipsoid: {c: [-0.04, 0.3, 0.19], r: [0.08, 0.025, 0.015]}}
+  - {group: gear, mat: pail, cone: {a: [-0.25, 0.32, 0.23], b: [-0.06, 0.32, 0.4], r1: 0.012, r2: 0.012}}
+  - {group: gear, mat: pail, cone: {a: [-0.06, 0.32, 0.4], b: [0.13, 0.32, 0.23], r1: 0.012, r2: 0.012}}
+  - group: gear
+    mat: can
+    cone: {a: [0.27, 0.08, 0.0], b: [0.27, 0.08, 0.13], r1: 0.07, r2: 0.07}
+    regions:
+      - {where: "z > 0.12", mat: dirt}

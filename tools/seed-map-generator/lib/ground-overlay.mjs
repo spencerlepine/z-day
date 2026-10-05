@@ -541,9 +541,11 @@ function chamferSquareShoreCorners(materials, width, height, minWidth, beyond) {
  *
  * Off-map and `beyond` cells (no `ground-base`) count as water: the only water reaching the edge
  * of the ground is a world lake or river running on past this chunk, and a slice of one must not
- * vanish for being a slice.
+ * vanish for being a slice. So does a body the plan lays water in (`plan.floor`: the pond a
+ * water-edge building stands over, `placeSheetBuilding`), which the shore passes may have nibbled
+ * below a full core.
  */
-function eraseWaterWithoutCore(materials, width, height, core, beyond) {
+function eraseWaterWithoutCore(materials, width, height, core, beyond, plan) {
   const isWater = (x, y) => {
     if (!inBounds(x, y, width, height)) return true;
     const i = idx(x, y, width);
@@ -551,6 +553,9 @@ function eraseWaterWithoutCore(materials, width, height, core, beyond) {
   };
   const { label } = labelMaterialBlobs(materials, width, height);
   const keep = new Set();
+  for (let i = 0; i < materials.length; i++) {
+    if (plan.floor[i] === Material.WATER && materials[i] === Material.WATER) keep.add(label[i]);
+  }
   forEachFullWindow(width, height, core, isWater, (wx, wy) => {
     // Every body of water the window touches — it may straddle the edge of the ground.
     for (let dy = 0; dy < core; dy++) {
@@ -838,7 +843,7 @@ export function generateGroundOverlay(overlayLayer, width, height, interior, bio
   thinned += enforceMinThickness(materials, width, height, CONFIG.groundOverlay.minThickness);
   thinned += enforceWaterMinWidth(materials, width, height, CONFIG.groundOverlay.waterMinWidth, beyond);
   thinned += chamferSquareShoreCorners(materials, width, height, CONFIG.groundOverlay.waterMinWidth, beyond);
-  erased += eraseWaterWithoutCore(materials, width, height, CONFIG.groundOverlay.waterMinCore, beyond);
+  erased += eraseWaterWithoutCore(materials, width, height, CONFIG.groundOverlay.waterMinCore, beyond, plan);
 
   const stats = resolveOverlayGids(materials, overlayLayer, width, height, beyond);
   return { ...stats, erased, separated, thinned, fords, floored, clipped, worn };

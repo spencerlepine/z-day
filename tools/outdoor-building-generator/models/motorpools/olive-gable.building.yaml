@@ -1,0 +1,69 @@
+# Motor pools family (military): a US Army motor pool maintenance shed, 6x4 h2, olive-drab corrugated steel on a
+# concrete-block knee wall, shallow galvanized tin gable. Three vehicle bays face south (west + middle run up: a dark
+# bay with an oil-stained floor; east shut); the steel person door at the west end is the real door. Drive-through:
+# three shut roll-ups on the north wall. Windows are authored once per condition; bays are frame + cut pairs.
+name: motorpools-olive-gable
+description: Motor pool garage, 6x4 h2, olive-drab ribbed steel, block base, shallow tin gable, 3 south bays (2 open), person door, turbine vents, skylights.
+footprint: [6, 4]
+heights: [2]
+entry: enter
+seed: 401
+materials: {wall: olive_ribbed, roof: roof_tin, trim: trim_galv, door: door_metal}
+roof: {type: gable, ridge: x, pitch: 0.3, overhang: 2, storey_band: 0}
+door: {x: 3, w: 9, h: 14}
+parts:
+  - {box: [0, 1.5, 0, 96, 2.5, 6], mat: block_base, decal: true, tag: block-base}
+  - {box: [0, 61.5, 0, 96, 62.5, 6], mat: block_base, decal: true, tag: block-base}
+  - {box: [95.5, 0, 0, 96, 64, 6], mat: block_base, decal: true, tag: block-base}
+  - {box: [0, 0, 0, 0.5, 64, 6], mat: block_base, decal: true, tag: block-base}
+  - {box: [1, -1, 0, 14, 3, 16], mat: trim_galv, decal: true, tag: door-frame}
+  # bay 1 (west), open
+  - {box: [16, -1, 0, 40, 3, 25], mat: trim_galv, decal: true, tag: bay-frame-open}
+  - {box: [18, -1, 1, 38, 14, 20], mat: void, subtract: true, tag: bay-open}
+  - {box: [18, -1, 20, 38, 2.5, 23], mat: door_rollup, decal: true, tag: bay-door-up}
+  - {box: [21, 3, 0, 29, 8, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {box: [31, 6, 0, 36, 11, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {box: [18, 0, 0, 38, 14, 1.5], mat: bay_floor, decal: true, tag: bay-floor}
+  # bay 2 (middle), open
+  - {box: [43, -1, 0, 67, 3, 25], mat: trim_galv, decal: true, tag: bay-frame-open}
+  - {box: [45, -1, 1, 65, 14, 20], mat: void, subtract: true, tag: bay-open}
+  - {box: [45, -1, 20, 65, 2.5, 23], mat: door_rollup, decal: true, tag: bay-door-up}
+  - {box: [47, 4, 0, 54, 9, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {box: [57, 2.5, 0, 63, 6, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {box: [45, 0, 0, 65, 14, 1.5], mat: bay_floor, decal: true, tag: bay-floor}
+  # bay 3 (east), shut
+  - {box: [70, -1, 0, 94, 3, 25], mat: trim_galv, decal: true, tag: bay-frame-shut}
+  - {box: [72, -1, 1, 92, 3, 23], mat: door_rollup, subtract: true, tag: bay-door-shut}
+  # north wall: drive-through bays, shut
+  - {box: [16, 61, 0, 40, 65, 25], mat: trim_galv, decal: true, tag: bay-frame-north}
+  - {box: [18, 61, 1, 38, 65, 23], mat: door_rollup, subtract: true, tag: bay-door-north}
+  - {box: [43, 61, 0, 67, 65, 25], mat: trim_galv, decal: true, tag: bay-frame-north}
+  - {box: [45, 61, 1, 65, 65, 23], mat: door_rollup, subtract: true, tag: bay-door-north}
+  - {box: [70, 61, 0, 94, 65, 25], mat: trim_galv, decal: true, tag: bay-frame-north}
+  - {box: [72, 61, 1, 92, 65, 23], mat: door_rollup, subtract: true, tag: bay-door-north}
+features:
+  - {type: window, wall: east, x: 12, z: 20, w: 8, h: 5, state: intact, conditions: [intact]}
+  - {type: window, wall: east, x: 12, z: 20, w: 8, h: 5, state: broken, conditions: [abandoned-1, damaged]}
+  - {type: window, wall: east, x: 12, z: 20, w: 8, h: 5, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: east, x: 12, z: 20, w: 8, h: 5, state: empty, conditions: [burnt]}
+  - {type: window, wall: east, x: 44, z: 20, w: 8, h: 5, state: intact, conditions: [intact]}
+  - {type: window, wall: east, x: 44, z: 20, w: 8, h: 5, state: boarded, conditions: [abandoned-1, abandoned-2]}
+  - {type: window, wall: east, x: 44, z: 20, w: 8, h: 5, state: empty, conditions: [damaged]}
+  - {type: window, wall: east, x: 44, z: 20, w: 8, h: 5, state: broken, conditions: [burnt]}
+  - {type: window, wall: west, x: 12, z: 20, w: 8, h: 5, state: intact, conditions: [intact, abandoned-1, damaged]}
+  - {type: window, wall: west, x: 12, z: 20, w: 8, h: 5, state: broken, conditions: [abandoned-2]}
+  - {type: window, wall: west, x: 12, z: 20, w: 8, h: 5, state: empty, conditions: [burnt]}
+  - {type: window, wall: west, x: 44, z: 20, w: 8, h: 5, state: intact, conditions: [intact]}
+  - {type: window, wall: west, x: 44, z: 20, w: 8, h: 5, state: broken, conditions: [abandoned-1, damaged]}
+  - {type: window, wall: west, x: 44, z: 20, w: 8, h: 5, state: boarded, conditions: [abandoned-2]}
+  - {type: window, wall: west, x: 44, z: 20, w: 8, h: 5, state: empty, conditions: [burnt]}
+  - {type: turbine_vent, x: 18, y: 27}
+  - {type: turbine_vent, x: 46, y: 27}
+  - {type: turbine_vent, x: 74, y: 27}
+  - {type: skylight, x: 30, y: 8, w: 12, d: 8, conditions: [intact]}
+  - {type: skylight, x: 30, y: 8, w: 12, d: 8, broken: true, conditions: [abandoned, damaged, burnt]}
+  - {type: skylight, x: 60, y: 8, w: 12, d: 8, conditions: [intact]}
+  - {type: skylight, x: 60, y: 8, w: 12, d: 8, broken: true, conditions: [abandoned, damaged, burnt]}
+  - {type: vent_pipe, x: 8, y: 14}
+  - {type: stain, x: 12, y: 40, w: 14, d: 7, conditions: [abandoned]}
+  - {type: stain, x: 64, y: 4, w: 12, d: 6, conditions: [abandoned]}

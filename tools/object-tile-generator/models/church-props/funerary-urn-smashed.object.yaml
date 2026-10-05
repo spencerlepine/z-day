@@ -1,0 +1,43 @@
+# The funerary urn knocked down (1x1), for the robbed / desecrated crypt: funerary-urn thrown off its
+# pedestal, lying dented on its side on the floor, the lid rolled away, a fan of grey ashes spilt out
+# of its mouth. The bare pedestal stands behind. Same cell and collider as the standing urn.
+name: funerary-urn-smashed
+description: A bronze funerary urn knocked off its pedestal, lying on its side with its ashes spilt across the floor.
+cells: [1, 1]
+foot: [8, 14]
+box: [8, 4]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stone:  {ramp: crypt-limestone, bands: [-0.3, 0.15, 0.6]}
+  bronze: {ramp: crypt-verdigris, bands: [-0.3, 0.15, 0.6]}
+  trim:   {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 2}
+  ash:    {ramp: crypt-ash, bands: [-0.2, 0.5]}
+  mouth:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  base: {k: 0.0}
+  ash: {k: 0.02, join: 0.0}
+  urn: {k: 0.03, join: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: stone, box: {c: [0, 0.38, 0.1], half: [0.2, 0.14, 0.1], radius: 0.01}}
+  - {group: ash, mat: ash, ellipsoid: {c: [0.16, 0.14, 0.0], r: [0.2, 0.12, 0.025]}, noise: {amp: 0.02, freq: 14}}
+  - {group: ash, mat: ash, ellipsoid: {c: [0.3, 0.06, 0.0], r: [0.08, 0.05, 0.02]}, noise: {amp: 0.02, freq: 14}}
+  # the urn on its side, mouth to the east
+  - group: urn
+    mat: bronze
+    ellipsoid: {c: [-0.1, 0.14, 0.12], r: [0.13, 0.12, 0.12]}
+    regions:
+      - {where: "abs(x + 0.06) < 0.015", mat: trim}
+  - {group: urn, mat: bronze, cone: {a: [-0.24, 0.14, 0.11], b: [-0.3, 0.14, 0.1], r1: 0.05, r2: 0.08}}
+  - group: urn
+    mat: bronze
+    cone: {a: [0.02, 0.14, 0.11], b: [0.1, 0.14, 0.1], r1: 0.07, r2: 0.09}
+    regions:
+      - {where: "x > 0.085", mat: mouth}
+  # the lid rolled away
+  - {group: lid, mat: bronze, ellipsoid: {c: [-0.3, 0.42 , 0.03], r: [0.08, 0.07, 0.035]}}

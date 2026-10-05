@@ -1,0 +1,52 @@
+# The church altar (3x2): a heavy dark-oak altar table at the head of the aisle, draped in yellowed
+# linen with a wine-red velvet frontal hanging down its face, a tarnished brass cross standing in
+# the middle, a brass candlestick with a stub of tallow candle to either side, an open missal.
+# Stands at the far south end of the nave. Collides on its body. Base for altar-desecrated-horizontal.
+name: altar-horizontal
+description: A heavy oak altar draped in yellowed linen and a wine-red frontal, a brass cross and two candlesticks on top.
+cells: [3, 2]
+foot: [24, 30]
+box: [42, 12]
+shadow: {rx: 21, ry: 3, dy: -4}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  linen:  {ramp: church-linen, bands: [-0.3, 0.15, 0.6]}
+  velvet: {ramp: church-velvet, bands: [-0.3, 0.15, 0.6], priority: 2}
+  trim:   {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 3}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 2}
+  wax:    {ramp: church-wax, bands: [-0.2, 0.5], priority: 3}
+  page:   {ramp: church-linen, bands: [-0.6, -0.1, 0.4], priority: 3}
+
+groups:
+  altar: {k: 0.0}
+  cloth: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  # the oak body on a plinth
+  - {group: altar, mat: oak, box: {c: [0, 0.5, 0.05], half: [1.38, 0.42, 0.05], radius: 0.01}}
+  - {group: altar, mat: oak, box: {c: [0, 0.5, 0.35], half: [1.28, 0.34, 0.3], radius: 0.01}}
+  # the linen over the top, hanging a hand down the sides
+  - {group: cloth, mat: linen, box: {c: [0, 0.5, 0.63], half: [1.33, 0.38, 0.03], radius: 0.01}}
+  - {group: cloth, mat: linen, box: {c: [-1.31, 0.5, 0.52], half: [0.025, 0.37, 0.12]}}
+  - {group: cloth, mat: linen, box: {c: [1.31, 0.5, 0.52], half: [0.025, 0.37, 0.12]}}
+  # the velvet frontal down the face, gold-fringed
+  - group: cloth
+    mat: velvet
+    box: {c: [0, 0.13, 0.4], half: [0.85, 0.025, 0.24]}
+    regions:
+      - {where: "(z < 0.2) | (abs(x) < 0.05) & (z > 0.3) | (abs(z - 0.45) < 0.035) & (abs(x) < 0.2)", mat: trim}
+  # the brass cross
+  - {group: top, mat: brass, box: {c: [0, 0.6, 0.69], half: [0.12, 0.08, 0.03]}}
+  - {group: top, mat: brass, box: {c: [0, 0.6, 0.98], half: [0.035, 0.03, 0.28]}}
+  - {group: top, mat: brass, box: {c: [0, 0.6, 1.08], half: [0.16, 0.03, 0.035]}}
+  # candlesticks with tallow stubs
+  - {group: top, mat: brass, cone: {a: [-0.8, 0.55, 0.66], b: [-0.8, 0.55, 0.88], r1: 0.06, r2: 0.03}}
+  - {group: top, mat: wax, cone: {a: [-0.8, 0.55, 0.88], b: [-0.8, 0.55, 1.0], r1: 0.03, r2: 0.03}}
+  - {group: top, mat: brass, cone: {a: [0.8, 0.55, 0.66], b: [0.8, 0.55, 0.88], r1: 0.06, r2: 0.03}}
+  - {group: top, mat: wax, cone: {a: [0.8, 0.55, 0.88], b: [0.8, 0.55, 1.0], r1: 0.03, r2: 0.03}}
+  # the open missal
+  - {group: top, mat: page, rot: [0, -6, 0], box: {c: [0.38, 0.4, 0.67], half: [0.2, 0.12, 0.015]}}

@@ -1,0 +1,42 @@
+# Auto shops family: a one-bay corner garage in pale blue-grey painted cinder block, flat tar. A wide
+# roll-up bay at the west end run up (dark bay, oil on the floor), the office east of it (window, steel
+# door = the real door, second window), a red sign board along the fascia.
+name: autoshops-block-blue
+description: Auto repair shop, 6x3 h1, blue-grey painted cinder block, flat tar, one wide open bay (west) + office with door and 2 windows.
+footprint: [6, 3]
+heights: [1]
+entry: enter
+seed: 323
+materials: {wall: block_blue, roof: roof_tar, trim: trim_concrete, door: door_metal}
+roof: {type: flat, fascia: 3, parapet: 2, rim: 2}
+door: {x: 67, w: 9, h: 11}
+windows: {spacing: 22, w: 8, h: 5, z: 4, walls: [east, west, north]}
+parts:
+  - {box: [4, -1, 0, 40, 3, 12], mat: trim_galv, decal: true, tag: bay-frame-open}
+  - {box: [6, -1, 1, 38, 16, 8], mat: void, subtract: true, tag: bay-open}
+  - {box: [6, -1, 8, 38, 0.5, 11], mat: door_rollup, decal: true, tag: bay-door-up}
+  - {box: [10, 0.5, 0, 20, 5, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {box: [26, 2, 0, 33, 6, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {box: [6, 0, 0, 38, 16, 1.5], mat: bay_floor, decal: true, tag: bay-floor}
+  - {box: [6, -1, 12.5, 90, 1, 15.9], mat: sign_red_dark, decal: true, tag: sign-fascia}
+features:
+  - {type: window, x: 46, z: 3, w: 14, h: 6, state: intact, conditions: [intact]}
+  - {type: window, x: 46, z: 3, w: 14, h: 6, state: broken, conditions: [abandoned-1]}
+  - {type: window, x: 46, z: 3, w: 14, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, x: 46, z: 3, w: 14, h: 6, state: empty, conditions: [damaged]}
+  - {type: window, x: 46, z: 3, w: 14, h: 6, state: empty, conditions: [burnt]}
+  - {type: window, x: 46, z: 3, w: 14, h: 6, state: boarded, conditions: [collapsed]}
+  - {type: window, x: 80, z: 3, w: 12, h: 6, state: intact, conditions: [intact]}
+  - {type: window, x: 80, z: 3, w: 12, h: 6, state: boarded, conditions: [abandoned-1]}
+  - {type: window, x: 80, z: 3, w: 12, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, x: 80, z: 3, w: 12, h: 6, state: broken, conditions: [damaged]}
+  - {type: window, x: 80, z: 3, w: 12, h: 6, state: broken, conditions: [burnt]}
+  - {type: window, x: 80, z: 3, w: 12, h: 6, state: broken, conditions: [collapsed]}
+  - {type: vent_fan, x: 14, y: 30}
+  - {type: turbine_vent, x: 30, y: 14}
+  - {type: turbine_vent, x: 44, y: 32}
+  - {type: ac_unit, x: 70, y: 28}
+  - {type: vent_pipe, x: 84, y: 12}
+  - {type: roof_hatch, x: 56, y: 10, conditions: [intact, damaged, burnt, collapsed]}
+  - {type: roof_hatch, x: 56, y: 10, open: true, conditions: [abandoned]}
+  - {type: puddle, x: 8, y: 8, w: 12, d: 6, conditions: [abandoned]}

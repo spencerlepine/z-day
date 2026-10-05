@@ -1,0 +1,38 @@
+# Auto shops family: red brick repair garage, a 4x3 two-bay shop under a galvanized tin lean-to (low at
+# the back) with a 2x3 flat-roofed office on its east end (steel door = the real door, window); a blue sign board over the bays.
+# West bay run up (dark bay, oil on the floor), east bay down.
+name: autoshops-brick-shed
+description: Auto repair shop, 6x3 h1, red brick, 4x3 two-bay shop under a tin shed roof + 2x3 flat tar office (east), west bay open.
+blocks:
+  - {rect: [0, 0, 4, 3], roof: {type: shed, low: north, pitch: 0.15, overhang: 2}, materials: {roof: roof_tin, trim: trim_galv}}
+  - {rect: [4, 0, 6, 3], roof: {type: flat, fascia: 3, parapet: 2, rim: 2}}
+heights: [1]
+entry: enter
+seed: 322
+materials: {wall: brick, roof: roof_tar, trim: trim_concrete, door: door_metal}
+door: {block: 1, x: 3, w: 9, h: 11}
+windows: {spacing: 22, w: 8, h: 5, z: 4, walls: [east, west, north]}
+parts:
+  - {block: 0, box: [4, -1, 0, 34, 3, 12], mat: trim_galv, decal: true, tag: bay-frame-open}
+  - {block: 0, box: [6, -1, 1, 32, 16, 8], mat: void, subtract: true, tag: bay-open}
+  - {block: 0, box: [6, -1, 8, 32, 0.5, 11], mat: door_rollup, decal: true, tag: bay-door-up}
+  - {block: 0, box: [9, 0.5, 0, 18, 5, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {block: 0, box: [22, 1, 0, 29, 6, 1.5], mat: oil_stain, decal: true, tag: oil}
+  - {block: 0, box: [6, 0, 0, 32, 16, 1.5], mat: bay_floor, decal: true, tag: bay-floor}
+  - {block: 0, box: [36, -1, 0, 62, 3, 12], mat: trim_galv, decal: true, tag: bay-frame-shut}
+  - {block: 0, box: [38, -1, 1, 60, 3, 11], mat: door_rollup, subtract: true, tag: bay-door-shut}
+  - {block: 0, box: [6, -1, 13, 60, 3, 22], mat: sign_blue_dark, decal: true, tag: sign-board}
+features:
+  - {type: window, block: 1, x: 16, z: 3, w: 12, h: 6, state: intact, conditions: [intact]}
+  - {type: window, block: 1, x: 16, z: 3, w: 12, h: 6, state: broken, conditions: [abandoned-1]}
+  - {type: window, block: 1, x: 16, z: 3, w: 12, h: 6, state: boarded, conditions: [abandoned-2]}
+  - {type: window, block: 1, x: 16, z: 3, w: 12, h: 6, state: broken, conditions: [damaged]}
+  - {type: window, block: 1, x: 16, z: 3, w: 12, h: 6, state: empty, conditions: [burnt]}
+  - {type: window, block: 1, x: 16, z: 3, w: 12, h: 6, state: boarded, conditions: [collapsed]}
+  - {type: turbine_vent, block: 0, x: 14, y: 26}
+  - {type: turbine_vent, block: 0, x: 44, y: 26}
+  - {type: vent_pipe, block: 0, x: 30, y: 34, h: 4}
+  - {type: ac_unit, block: 1, x: 10, y: 28}
+  - {type: vent_fan, block: 1, x: 12, y: 8}
+  - {type: moss_patch, block: 0, x: 40, y: 8, w: 14, d: 8, conditions: [abandoned-1]}
+  - {type: stain, block: 1, x: 6, y: 18, w: 12, d: 6, conditions: [abandoned]}

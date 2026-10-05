@@ -1,0 +1,10 @@
+# The short pew overturned (3x1), for the ransacked / desecrated skins: pew-short-horizontal knocked
+# over onto its back (`tilt`), the seat's underside and the bench ends' feet turned to the room.
+# Same footprint and collider as the upright pew.
+name: pew-short-overturned-horizontal
+description: The short oak pew knocked over onto its back, its underside and the bench ends' feet to the room.
+cells: [3, 1]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+instances:
+  - {include: pew-short-horizontal.object.yaml, foot: [24, 15], box: [44, 5], seed: 4, tilt: [0, 90], pivot: [0, 0.03], sink: -0.47}

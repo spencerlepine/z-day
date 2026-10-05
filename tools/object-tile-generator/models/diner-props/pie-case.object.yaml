@@ -1,0 +1,55 @@
+# The diner pie case (1x2): a rotating dessert tower on a chrome base, three round shelves of pies
+# (cherry, lemon meringue, a golden apple lattice) behind a tall glass drum with a chrome cap; the
+# glass is a `cutout` of pale streaks so the pies show through it. Instances: the pies and shelves
+# (drawn first), the drum. Collides on the drum's foot. Base for pie-case-smashed.
+name: pie-case
+description: A rotating diner pie case, three shelves of cherry, lemon meringue and apple pies behind a glass drum.
+cells: [1, 2]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  crust:  {ramp: diner-crust, bands: [-0.3, 0.2, 0.7]}
+  cherry: {ramp: cellar-jar-beet, bands: [-0.3, 0.2, 0.7], priority: 2}
+  lemon:  {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7], priority: 2}
+  cream:  {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:  {ramp: diner-frost, bands: [-0.3, 0.2, 0.7], cutout: "(px % 5 != 1) & (py % 7 != 3)"}
+
+instances:
+  # shelves and pies
+  - foot: [8, 28]
+    box: null
+    seed: 1
+    groups:
+      shelf: {k: 0.0}
+      pies: {k: 0.0, join: 0.0}
+    parts:
+      - {group: shelf, mat: chrome, cone: {a: [0, 0.4, 0.34], b: [0, 0.4, 1.24], r1: 0.025, r2: 0.025}}
+      - {group: shelf, mat: chrome, ellipsoid: {c: [0, 0.4, 0.45], r: [0.28, 0.28, 0.01]}}
+      - {group: shelf, mat: chrome, ellipsoid: {c: [0, 0.4, 0.75], r: [0.28, 0.28, 0.01]}}
+      - {group: shelf, mat: chrome, ellipsoid: {c: [0, 0.4, 1.05], r: [0.28, 0.28, 0.01]}}
+      - group: pies
+        mat: crust
+        ellipsoid: {c: [0, 0.4, 0.5], r: [0.25, 0.25, 0.045]}
+        regions: [{where: "(z > 0.52) & (x * x + (y - 0.4) ** 2 < 0.04)", mat: cherry}]
+      - group: pies
+        mat: crust
+        ellipsoid: {c: [0, 0.4, 0.8], r: [0.25, 0.25, 0.045]}
+        regions: [{where: "(z > 0.82) & (x * x + (y - 0.4) ** 2 < 0.04)", mat: lemon}]
+      - {group: pies, mat: cream, ellipsoid: {c: [0.04, 0.42, 0.85], r: [0.12, 0.1, 0.04]}}
+      - group: pies
+        mat: crust
+        ellipsoid: {c: [0, 0.4, 1.1], r: [0.25, 0.25, 0.05]}
+        regions: [{where: "(z > 1.12) & ((abs((x + 10) % 0.12 - 0.06) < 0.02) | (abs((y + 10) % 0.12 - 0.06) < 0.02))", mat: cherry}]
+  # the base and glass drum
+  - foot: [8, 29]
+    box: [12, 5]
+    shadow: {rx: 6, ry: 2, dy: -1}
+    seed: 1
+    groups:
+      base: {k: 0.0}
+      drum: {k: 0.0, join: 0.0}
+    parts:
+      - {group: base, mat: chrome, box: {c: [0, 0.4, 0.17], half: [0.38, 0.36, 0.17], radius: 0.03}}
+      - {group: drum, mat: glass, box: {c: [0, 0.4, 0.79], half: [0.34, 0.34, 0.45], radius: 0.3}}
+      - {group: drum, mat: chrome, box: {c: [0, 0.4, 1.27], half: [0.35, 0.35, 0.03], radius: 0.25}}

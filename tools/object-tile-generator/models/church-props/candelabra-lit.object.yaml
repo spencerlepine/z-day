@@ -1,0 +1,45 @@
+# The floor candelabra, lit (1x2): a tall tarnished-brass standing candelabra on a three-footed
+# base, a turned stem, a cross-arm with three yellowed tallow candles, their small flames the only
+# warm light in the room, wax runs down the stems. Generic: the church's altar and chapel, the
+# mausoleum's crypt. Collides on its foot. Base for candelabra-toppled-vertical.
+name: candelabra-lit
+description: A tall tarnished-brass floor candelabra, three tallow candles burning low on its arms.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  brass:  {ramp: church-brass, bands: [-0.3, 0.15, 0.6]}
+  wax:    {ramp: church-wax, bands: [-0.2, 0.5], priority: 2}
+  flame:  {ramp: church-flame, bands: [-0.6, 0.2], priority: 4}
+
+groups:
+  stand: {k: 0.02}
+  candles: {k: 0.0, join: 0.0}
+  flames: {k: 0.0, join: 0.0}
+
+parts:
+  # three splayed feet and a domed base
+  - {group: stand, mat: brass, cone: {a: [0, 0, 0.08], b: [-0.2, -0.1, 0.02], r1: 0.035, r2: 0.03}}
+  - {group: stand, mat: brass, cone: {a: [0, 0, 0.08], b: [0.2, -0.1, 0.02], r1: 0.035, r2: 0.03}}
+  - {group: stand, mat: brass, cone: {a: [0, 0, 0.08], b: [0, 0.2, 0.02], r1: 0.035, r2: 0.03}}
+  - {group: stand, mat: brass, ellipsoid: {c: [0, 0, 0.12], r: [0.09, 0.09, 0.07]}}
+  # the turned stem and its knop
+  - {group: stand, mat: brass, cone: {a: [0, 0, 0.15], b: [0, 0, 1.12], r1: 0.035, r2: 0.03}}
+  - {group: stand, mat: brass, ellipsoid: {c: [0, 0, 0.62], r: [0.06, 0.06, 0.05]}}
+  # the cross-arm curving up to three drip pans
+  - {group: stand, mat: brass, cone: {a: [-0.3, 0, 1.2], b: [0, 0, 1.1], r1: 0.03, r2: 0.03}}
+  - {group: stand, mat: brass, cone: {a: [0.3, 0, 1.2], b: [0, 0, 1.1], r1: 0.03, r2: 0.03}}
+  - {group: stand, mat: brass, ellipsoid: {c: [-0.3, 0, 1.22], r: [0.07, 0.07, 0.025]}}
+  - {group: stand, mat: brass, ellipsoid: {c: [0.3, 0, 1.22], r: [0.07, 0.07, 0.025]}}
+  - {group: stand, mat: brass, ellipsoid: {c: [0, 0, 1.15], r: [0.07, 0.07, 0.025]}}
+  # tallow candles, burnt to different heights
+  - {group: candles, mat: wax, cone: {a: [-0.3, 0, 1.23], b: [-0.3, 0, 1.38], r1: 0.035, r2: 0.035}}
+  - {group: candles, mat: wax, cone: {a: [0.3, 0, 1.23], b: [0.3, 0, 1.33], r1: 0.035, r2: 0.035}}
+  - {group: candles, mat: wax, cone: {a: [0, 0, 1.16], b: [0, 0, 1.42], r1: 0.035, r2: 0.035}}
+  - {group: flames, mat: flame, ellipsoid: {c: [-0.3, 0, 1.45], r: [0.03, 0.03, 0.06]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0.3, 0, 1.4], r: [0.03, 0.03, 0.06]}}
+  - {group: flames, mat: flame, ellipsoid: {c: [0, 0, 1.49], r: [0.03, 0.03, 0.06]}}

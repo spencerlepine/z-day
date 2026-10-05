@@ -1,0 +1,33 @@
+# The vestry wardrobe (1x2): a tall dark-oak vestment wardrobe against the wall, two long panelled
+# doors with brass keyhole escutcheons, a carved cornice on top and a plinth below. Collides on its
+# foot (the bottom cell and the back of the top). Base for vestry-wardrobe-ransacked.
+name: vestry-wardrobe
+description: A tall dark-oak vestment wardrobe with two panelled doors, brass keyholes and a carved cornice, shut.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 11]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  oak:    {ramp: church-oak, bands: [-0.3, 0.15, 0.6]}
+  panel:  {ramp: church-oak, bands: [-0.6, -0.1, 0.35], priority: 2}
+  seam:   {ramp: church-oak, bands: [0.8, 1.1, 1.4], priority: 3}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.15, 0.6], priority: 4}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: body
+    mat: oak
+    box: {c: [0, 0.4, 0.74], half: [0.42, 0.3, 0.68], radius: 0.015}
+    regions:
+      - {where: "(y < 0.13) & (abs(x) < 0.012)", mat: seam}
+      - {where: "(y < 0.13) & (abs(abs(x) - 0.2) < 0.13) & (((z > 0.2) & (z < 0.62)) | ((z > 0.75) & (z < 1.3)))", mat: panel}
+  - {group: body, mat: oak, box: {c: [0, 0.4, 0.04], half: [0.44, 0.32, 0.04], radius: 0.01}}
+  - {group: body, mat: oak, box: {c: [0, 0.4, 1.44], half: [0.45, 0.33, 0.035], radius: 0.01}}
+  - {group: bits, mat: brass, box: {c: [-0.05, 0.095, 0.7], half: [0.02, 0.01, 0.03]}}
+  - {group: bits, mat: brass, box: {c: [0.05, 0.095, 0.7], half: [0.02, 0.01, 0.03]}}

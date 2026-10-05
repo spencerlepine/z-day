@@ -1,0 +1,54 @@
+# The camping gear shelf (2x2), looted: the shelving of camping-shelf stripped, one sleeping bag left
+# half unrolled and trailing to the floor, a crushed tent box, one lantern on its side, a canteen
+# dropped in front. Collides on its footprint (bottom row).
+name: camping-shelf-looted
+description: A looted camping gear shelf, a sleeping bag half unrolled to the floor, a crushed box, a fallen lantern.
+cells: [2, 2]
+foot: [16, 29]
+box: [30, 8]
+shadow: {rx: 14, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:    {ramp: cabin-pine, bands: [-0.3, 0.15, 0.6]}
+  back:    {ramp: cabin-pine, bands: [-0.8, -0.72, -0.5]}
+  bag:     {ramp: cabin-plaid, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bag2:    {ramp: army-tent-canvas, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bag3:    {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7], priority: 2}
+  strap:   {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tent:    {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 2}
+  card:    {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  lantern: {ramp: cellar-lantern, bands: [-0.3, 0.2, 0.7], priority: 2}
+  globe:   {ramp: dial-glow, bands: [-0.3, 0.3], priority: 3}
+  canteen: {ramp: shipping-container-olive, bands: [-0.3, 0.15, 0.6], priority: 2}
+  cap:     {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  orange:  {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  shelf: {k: 0.0}
+  goods: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: shelf, mat: back, box: {c: [0, 0.50, 0.71], half: [0.86, 0.02, 0.71]}}
+  - {group: shelf, mat: wood, box: {c: [-0.88, 0.30, 0.71], half: [0.035, 0.22, 0.71]}}
+  - {group: shelf, mat: wood, box: {c: [0.88, 0.30, 0.71], half: [0.035, 0.22, 0.71]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.30, 1.42], half: [0.92, 0.24, 0.025]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.30, 0.06], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.30, 0.52], half: [0.86, 0.22, 0.02]}}
+  - {group: shelf, mat: wood, box: {c: [0, 0.30, 0.98], half: [0.86, 0.22, 0.02]}}
+  - group: goods
+    mat: bag2
+    cone: {a: [-0.720, 0.280, 0.210], b: [-0.380, 0.280, 0.210], r1: 0.130, r2: 0.130}
+    regions:
+      - {where: "abs(abs(x - -0.550) - 0.094) < 0.025", mat: strap}
+  - {group: goods, mat: bag2, box: {c: [-0.2, 0.12, 0.03], half: [0.22, 0.12, 0.025], radius: 0.02}}
+  - group: goods
+    mat: card
+    box: {c: [0.35, 0.28, 0.6], half: [0.24, 0.16, 0.06]}
+    rot: [0, 0, 8]
+  - {group: goods, mat: lantern, cone: {a: [0.2, 0.26, 1.07], b: [0.42, 0.24, 1.07], r1: 0.07, r2: 0.06}}
+  - {group: goods, mat: globe, cone: {a: [0.27, 0.26, 1.07], b: [0.36, 0.25, 1.07], r1: 0.075, r2: 0.075}}
+  - {group: goods, mat: canteen, ellipsoid: {c: [-0.600, 0.240, 1.100], r: [0.08, 0.04, 0.1]}}
+  - {group: goods, mat: cap, cone: {a: [-0.600, 0.240, 1.190], b: [-0.600, 0.240, 1.240], r1: 0.025, r2: 0.025}}
+  - {group: goods, mat: canteen, ellipsoid: {c: [0.55, 0.06, 0.05], r: [0.1, 0.08, 0.04]}}

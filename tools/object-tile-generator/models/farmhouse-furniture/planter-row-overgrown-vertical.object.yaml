@@ -1,0 +1,74 @@
+# The raised planter bed (1x3), run wild: the crop choked by a mat of weeds spilling over both side
+# boards, tall grass blades sticking up. Collides on its footprint.
+name: planter-row-overgrown-vertical
+description: A raised plank planter bed gone wild, weeds and grass spilling over its boards.
+cells: [1, 3]
+foot: [8, 46]
+box: [14, 40]
+shadow: {rx: 7, ry: 3, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood:  {ramp: farm-fence-plank, bands: [-0.3, 0.15, 0.6]}
+  post:  {ramp: farm-fence-stake, bands: [-0.3, 0.15, 0.6]}
+  soil:  {ramp: greenhouse-soil, bands: [-0.3, 0.2, 0.7]}
+  leaf:  {ramp: bush_leaf}
+  weed:  {ramp: bramble_leaf, bands: [-0.2, 0.25, 0.7]}
+  blade: {ramp: tall_grass_blade, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  frame: {k: 0.0}
+  soil: {k: 0.0, join: 0.0}
+  plants: {k: 0.03, join: 0.0}
+  spill: {k: 0.02, join: 0.0}
+
+parts:
+  - {group: frame, mat: wood, box: {c: [-0.36, 1.9, 0.15], half: [0.04, 1.8, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0.36, 1.9, 0.15], half: [0.04, 1.8, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0, 0.14, 0.15], half: [0.4, 0.04, 0.15]}}
+  - {group: frame, mat: wood, box: {c: [0, 3.66, 0.15], half: [0.4, 0.04, 0.15]}}
+  - {group: frame, mat: post, box: {c: [-0.35, 0.15, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: frame, mat: post, box: {c: [-0.35, 3.65, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: frame, mat: post, box: {c: [0.35, 0.15, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: frame, mat: post, box: {c: [0.35, 3.65, 0.18], half: [0.05, 0.05, 0.18]}}
+  - {group: soil, mat: soil, box: {c: [0, 1.9, 0.12], half: [0.33, 1.73, 0.12]}, noise: {amp: 0.012, freq: 12}}
+  - {group: plants, mat: weed, ellipsoid: {c: [-0.026, 0.48, 0.33], r: [0.24, 0.24, 0.12]}, noise: {amp: 0.03, freq: 9}}
+  - scatter: {seed: 11, count: 7, within: {c: [-0.026, 0.48, 0.36], r: [0.34, 0.26, 0.16]}, shell: 0.8, size: [0.07, 0.11], zmin: -0.4}
+    group: plants
+    mat: leaf
+  - {group: plants, mat: weed, ellipsoid: {c: [0.004, 0.94, 0.33], r: [0.24, 0.24, 0.12]}, noise: {amp: 0.03, freq: 9}}
+  - scatter: {seed: 12, count: 7, within: {c: [0.004, 0.94, 0.36], r: [0.34, 0.26, 0.16]}, shell: 0.8, size: [0.07, 0.11], zmin: -0.4}
+    group: plants
+    mat: weed
+  - {group: plants, mat: weed, ellipsoid: {c: [-0.013, 1.4, 0.33], r: [0.24, 0.24, 0.12]}, noise: {amp: 0.03, freq: 9}}
+  - scatter: {seed: 13, count: 7, within: {c: [-0.013, 1.4, 0.36], r: [0.34, 0.26, 0.16]}, shell: 0.8, size: [0.07, 0.11], zmin: -0.4}
+    group: plants
+    mat: leaf
+  - {group: plants, mat: weed, ellipsoid: {c: [0.01, 1.86, 0.33], r: [0.24, 0.24, 0.12]}, noise: {amp: 0.03, freq: 9}}
+  - scatter: {seed: 14, count: 7, within: {c: [0.01, 1.86, 0.36], r: [0.34, 0.26, 0.16]}, shell: 0.8, size: [0.07, 0.11], zmin: -0.4}
+    group: plants
+    mat: weed
+  - {group: plants, mat: weed, ellipsoid: {c: [0.013, 2.32, 0.33], r: [0.24, 0.24, 0.12]}, noise: {amp: 0.03, freq: 9}}
+  - scatter: {seed: 15, count: 7, within: {c: [0.013, 2.32, 0.36], r: [0.34, 0.26, 0.16]}, shell: 0.8, size: [0.07, 0.11], zmin: -0.4}
+    group: plants
+    mat: leaf
+  - {group: plants, mat: weed, ellipsoid: {c: [-0.043, 2.78, 0.33], r: [0.24, 0.24, 0.12]}, noise: {amp: 0.03, freq: 9}}
+  - scatter: {seed: 16, count: 7, within: {c: [-0.043, 2.78, 0.36], r: [0.34, 0.26, 0.16]}, shell: 0.8, size: [0.07, 0.11], zmin: -0.4}
+    group: plants
+    mat: weed
+  - {group: plants, mat: weed, ellipsoid: {c: [-0.049, 3.24, 0.33], r: [0.24, 0.24, 0.12]}, noise: {amp: 0.03, freq: 9}}
+  - scatter: {seed: 17, count: 7, within: {c: [-0.049, 3.24, 0.36], r: [0.34, 0.26, 0.16]}, shell: 0.8, size: [0.07, 0.11], zmin: -0.4}
+    group: plants
+    mat: leaf
+  - {group: spill, mat: weed, ellipsoid: {c: [-0.33, 0.9, 0.2], r: [0.08, 0.16, 0.11]}, noise: {amp: 0.025, freq: 10}}
+  - {group: spill, mat: weed, ellipsoid: {c: [0.33, 1.7, 0.2], r: [0.08, 0.16, 0.11]}, noise: {amp: 0.025, freq: 10}}
+  - {group: spill, mat: weed, ellipsoid: {c: [-0.33, 2.5, 0.2], r: [0.08, 0.16, 0.11]}, noise: {amp: 0.025, freq: 10}}
+  - {group: spill, mat: weed, ellipsoid: {c: [0.33, 3.2, 0.2], r: [0.08, 0.16, 0.11]}, noise: {amp: 0.025, freq: 10}}
+  - {group: spill, mat: weed, ellipsoid: {c: [0.33, 0.4, 0.2], r: [0.08, 0.16, 0.11]}, noise: {amp: 0.025, freq: 10}}
+  - {group: spill, mat: blade, cone: {a: [0.101, 0.6, 0.3], b: [0.043, 0.65, 0.62], r1: 0.05, r2: 0.045}}
+  - {group: spill, mat: blade, cone: {a: [-0.08, 1.12, 0.3], b: [0.039, 1.17, 0.62], r1: 0.05, r2: 0.045}}
+  - {group: spill, mat: blade, cone: {a: [-0.009, 1.64, 0.3], b: [0.072, 1.69, 0.62], r1: 0.05, r2: 0.045}}
+  - {group: spill, mat: blade, cone: {a: [-0.007, 2.16, 0.3], b: [0.026, 2.21, 0.62], r1: 0.05, r2: 0.045}}
+  - {group: spill, mat: blade, cone: {a: [-0.105, 2.68, 0.3], b: [-0.072, 2.73, 0.62], r1: 0.05, r2: 0.045}}
+  - {group: spill, mat: blade, cone: {a: [0.11, 3.2, 0.3], b: [0.116, 3.25, 0.62], r1: 0.05, r2: 0.045}}

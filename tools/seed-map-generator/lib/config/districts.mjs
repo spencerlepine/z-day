@@ -178,13 +178,23 @@ export const districts = {
 // Mounted guns (`MountedWeaponSystem` in the game), written to a map's `mountedWeapons`. Meant for
 // military bases; until the generator has those, a walled compound's courtyard stands in — the
 // closest thing to a fortified yard. Rare on purpose: each compound rolls `chancePerCompound`, and
-// a chunk holds at most `maxPerRoom`. `type` is a `MountedWeaponId`. The gun needs a clear
+// a chunk holds at most `maxPerRoom`. `types` weights each `MountedWeaponId`, rolled per gun placed:
+// the common machine guns most, the heavy guns (recoilless, twin AA) least. The gun needs a clear
 // (2 * `clearance` + 1)-square of open ground (its base, the gunner, room to step off) and keeps
 // `keepClearRadius` from the spawn, the boss, doors and crates; trees then keep clear of it.
 // Rolled from its own seeded stream (`seedSalt`), so turning this on or retuning it re-rolls
 // nothing else on the map.
 export const mountedWeapons = {
-  type: 'mounted_50cal',
+  types: {
+    mounted_50cal: 3,
+    mounted_m60_nest: 3,
+    mounted_minigun: 2,
+    mounted_mk19: 2,
+    mounted_potato_cannon: 2,
+    mounted_scrap_ballista: 2,
+    mounted_twin_aa: 1,
+    mounted_recoilless: 1,
+  },
   chancePerCompound: 0.06,
   maxPerRoom: 1,
   clearance: 1,

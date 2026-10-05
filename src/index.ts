@@ -510,7 +510,7 @@ async function bootGame() {
 
   // Heavy guns fixed in the world. Spawned per chunk like the actors (boot here; resume and door
   // transitions below), after the collision world knows the chunk.
-  const mountedWeaponSystem = new MountedWeaponSystem(entityLayer, aimLayer, input, animationSystem, soundSystem, collisionWorld);
+  const mountedWeaponSystem = new MountedWeaponSystem(entityLayer, decorationsLayer, aimLayer, input, animationSystem, soundSystem, collisionWorld);
   mountedWeaponSystem.setCombatSystem(combatSystem);
   mountedWeaponSystem.setCamera(camera);
   mountedWeaponSystem.setPlayerSystem(playerSystem);

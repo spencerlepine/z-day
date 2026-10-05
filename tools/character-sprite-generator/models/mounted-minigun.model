@@ -1,0 +1,112 @@
+# MOUNTED MINIGUN: an M134 six-barrel minigun on a pedestal yoke, door-gunner style: no shield,
+# a fat ammo box on its left feeding it through a flexible chute, a battery box on its right.
+# Reads as "minigun" by the barrel bundle (fat, with a clamp ring at each end) against a short
+# boxy motor housing. A prop: one still pose (`idle`, 1 frame) per direction.
+#
+# Shared mounted-weapon conventions (scale, frame, anchor, the gunner standing on the `floor`
+# deck, nothing behind the axis): see models/mounted-m60-nest.model.
+
+name: mounted-minigun
+description: An M134 minigun on a pedestal yoke, ammo box and feed chute on its left, battery on its right; standing gunner.
+palette: apocalypse
+frame: [56, 56]
+stylize: [1.3, 1.3, 1.3]
+
+camera:
+  elevation: 35
+  scale: 10.2
+  anchor: [28, 38.5]
+  fit: [idle]
+
+output:
+  sheet_name: "56x56-{anim}-sheet"
+  columns: 5
+  eight_directions: true
+  required: [idle]
+
+materials:
+  gun:   {ramp: gunmetal}
+  deck:  {ramp: steel}
+  black: {ramp: tactical_black}
+  hole:  {color: nose, priority: 2}
+  box:   {ramp: olive_drab}
+  brass: {ramp: brass, priority: 2}
+
+groups:
+  floor: {k: 0.0}
+  mount: {k: 0.02, join: 0.0}
+  gun:   {k: 0.0,  join: 0.0}
+  ammo:  {k: 0.02, join: 0.0}
+
+bones:
+  - {name: root, pivot: [0, 0, 0]}
+
+parts:
+  - {name: deck, bone: root, group: floor, mat: deck,
+     ellipsoid: {c: [0, 0, 0], r: [0.26, 0.26, 0.025]}}
+
+  # --- pedestal and yoke
+  - {name: foot, bone: root, group: mount, mat: black,
+     ellipsoid: {c: [0.42, 0, 0.03], r: [0.11, 0.11, 0.05]}}
+  - {name: stub_front, bone: root, group: mount, mat: gun,
+     cone: {a: [0.42, 0, 0.1], b: [0.64, 0, 0.03], r1: 0.04, r2: 0.035}}
+  - {name: stub_side, bone: root, group: mount, mat: gun, mirror: true,
+     cone: {a: [0.42, 0, 0.1], b: [0.31, 0.19, 0.03], r1: 0.04, r2: 0.035}}
+  - {name: pad_front, bone: root, group: mount, mat: black,
+     ellipsoid: {c: [0.65, 0, 0.015], r: [0.05, 0.05, 0.02]}}
+  - {name: pad_side, bone: root, group: mount, mat: black, mirror: true,
+     ellipsoid: {c: [0.31, 0.2, 0.015], r: [0.05, 0.05, 0.02]}}
+  - {name: pedestal, bone: root, group: mount, mat: black,
+     cone: {a: [0.42, 0, 0.06], b: [0.42, 0, 0.48], r1: 0.08, r2: 0.065}}
+  - {name: yoke, bone: root, group: mount, mat: gun,
+     box: {c: [0.42, 0, 0.5], half: [0.05, 0.12, 0.025], radius: 0.01}}
+  - {name: yoke_arm, bone: root, group: mount, mat: gun, mirror: true,
+     box: {c: [0.42, 0.11, 0.58], half: [0.04, 0.025, 0.08], radius: 0.01}}
+
+  # --- the gun: boxy housing, motor on top, spade grips back to the gunner
+  - name: housing
+    bone: root
+    group: gun
+    mat: black
+    box: {c: [0.42, 0, 0.64], half: [0.15, 0.08, 0.08], radius: 0.015}
+  - {name: motor, bone: root, group: gun, mat: gun,
+     cone: {a: [0.32, 0, 0.74], b: [0.5, 0, 0.74], r1: 0.05, r2: 0.05}}
+  - {name: grip, bone: root, group: gun, mat: black, mirror: true,
+     cone: {a: [0.22, 0.09, 0.56], b: [0.22, 0.09, 0.7], r1: 0.045, r2: 0.045}}
+  - {name: grip_bar, bone: root, group: gun, mat: gun,
+     cone: {a: [0.26, 0, 0.62], b: [0.22, 0, 0.62], r1: 0.035, r2: 0.035}}
+  - name: barrels                                    # the six-barrel bundle
+    bone: root
+    group: gun
+    mat: gun
+    regions:
+      - {where: "np.cos(6 * np.arctan2(y, z - 0.64)) > 0.4", mat: black}
+      - {where: "x > 1.27", mat: hole}
+    cone: {a: [0.57, 0, 0.64], b: [1.3, 0, 0.64], r1: 0.095, r2: 0.095}
+  - {name: clamp_rear, bone: root, group: gun, mat: black,
+     ellipsoid: {c: [0.64, 0, 0.64], r: [0.04, 0.12, 0.12]}}
+  - {name: clamp_front, bone: root, group: gun, mat: black,
+     ellipsoid: {c: [1.19, 0, 0.64], r: [0.035, 0.115, 0.115]}}
+
+  # --- ammo box and chute on the left, battery on the right
+  - {name: ammo_box, bone: root, group: ammo, mat: box,
+     regions: [{where: "z > 0.55", mat: gun}],
+     box: {c: [0.46, 0.33, 0.42], half: [0.13, 0.09, 0.14], radius: 0.015}}
+  - name: chute
+    bone: root
+    group: ammo
+    mat: gun
+    regions:
+      - {where: "np.sin((x + z) * 70) > 0.5", mat: brass}
+    cone: {a: [0.48, 0.3, 0.58], b: [0.44, 0.08, 0.7], r1: 0.05, r2: 0.045}
+  - {name: battery, bone: root, group: ammo, mat: box,
+     box: {c: [0.48, -0.3, 0.32], half: [0.09, 0.07, 0.09], radius: 0.015}}
+  - {name: cable, bone: root, group: ammo, mat: black,
+     cone: {a: [0.48, -0.28, 0.42], b: [0.42, -0.09, 0.66], r1: 0.035, r2: 0.035}}
+
+animations:
+  idle:
+    fps: 1
+    loop: true
+    frames: 1
+    channels: {}

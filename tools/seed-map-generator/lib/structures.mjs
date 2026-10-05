@@ -117,8 +117,9 @@ export function markUnreachableOccupied(structureLayer, overlayLayer, occupancy,
 /**
  * Mounted guns for one chunk — see `CONFIG.mountedWeapons`. Each walled compound rolls once; one
  * that wins gets a gun on a random courtyard tile whose whole clearance square passes the spawn
- * predicate (open, dry, unoccupied) and that is clear of every `keepClear` entry. A compound with
- * no such tile is skipped rather than retried elsewhere, which only makes guns rarer.
+ * predicate (open, dry, unoccupied) and that is clear of every `keepClear` entry, its kind rolled
+ * by `types`. A compound with no such tile is skipped rather than retried elsewhere, which only
+ * makes guns rarer.
  */
 export function placeMountedWeapons(mapId, roomIdx, compoundRects, keepClear, isOpen) {
   const cfg = CONFIG.mountedWeapons;
@@ -146,7 +147,8 @@ export function placeMountedWeapons(mapId, roomIdx, compoundRects, keepClear, is
       return keepClear.every((k) => Math.max(Math.abs(k.x - x), Math.abs(k.y - y)) > k.r + cfg.keepClearRadius - 1);
     });
     if (!spot) continue;
-    placed.push({ id: `${mapId}_mounted_${String(placed.length + 1).padStart(2, '0')}`, type: cfg.type, x: spot.x, y: spot.y });
+    const type = weightedKey(cfg.types, Object.keys(cfg.types), roll());
+    placed.push({ id: `${mapId}_mounted_${String(placed.length + 1).padStart(2, '0')}`, type, x: spot.x, y: spot.y });
   }
   return placed;
 }

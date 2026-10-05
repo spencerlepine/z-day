@@ -58,6 +58,8 @@ ramps:
   rust:           [[92, 44, 28],   [128, 64, 38],   [158, 92, 56]]
   concrete:       [[70, 72, 72],   [98, 100, 98],   [126, 128, 124]]
   brass:          [[84, 64, 32],   [124, 96, 46],   [162, 130, 66]]     # cartridge brass: tarnished, the one warm metal (ammo belts)
+  pvc:            [[118, 116, 106],[154, 152, 140], [184, 182, 168]]    # grimy white plastic pipe
+  engine_red:     [[86, 30, 26],   [124, 44, 34],   [156, 66, 48]]      # faded fire-engine paint, brighter than blood
 
   # --- horror
   blood:          [[64, 16, 18],   [100, 26, 26],   [132, 42, 38]]

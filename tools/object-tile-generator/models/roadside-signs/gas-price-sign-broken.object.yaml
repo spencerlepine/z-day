@@ -1,0 +1,42 @@
+# Broken gas station price sign, 1x3 cells: gas-price-sign-faded's pole and panel, the pole knocked
+# a little west and forward (south), the panel's lower-east corner smashed out, the red header peeled
+# half away and most digits gone. The foot sits east of centre so the leaning panel stays in its cell; only the pole blocks.
+name: gas-price-sign-broken
+description: A gas station price sign leaning on its bent pole, the panel smashed at one corner and nearly all its price digits gone.
+cells: [1, 3]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:   {ramp: trash-can-steel}
+  frame:  {ramp: lamp_post_iron}
+  panel:  {ramp: traffic-cone-band, bands: [-0.95, -0.8, 0.2]}
+  header: {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.2], priority: 2}
+  digit:  {ramp: tank-wreck-char, bands: [-0.95, -0.8, 0.2], priority: 3}
+
+# one instance, so the whole sign can `tilt` about its foot (top-level `tilt` is not read)
+instances:
+  - foot: [11, 45]
+    box: [4, 3]
+    shadow: {rx: 4, ry: 1.5}
+    seed: 2
+    tilt: [2.5, -3]
+    groups:
+      post: {k: 0.0}
+      sign: {k: 0.0, join: 0.0}
+
+    parts:
+      - {name: post, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0, 1.8], r1: 0.065, r2: 0.06}}
+      - {name: frame, group: sign, mat: frame, box: {c: [0, -0.02, 2.4], half: [0.37, 0.04, 0.72], radius: 0.02}}
+      - name: face
+        group: sign
+        mat: panel
+        box: {c: [0, -0.05, 2.38], half: [0.33, 0.02, 0.65]}
+        regions:
+          - {where: "(z > 2.8) & ((x < 0.05) | (z > 2.96))", mat: header}
+          # what is left of the price rows
+          - {where: "(abs(z - 2.6) < 0.08) & (x > -0.27) & (x < -0.15)", mat: digit}
+          - {where: "(abs(z - 2.04) < 0.08) & (x > -0.27) & (x < -0.15)", mat: digit}
+          - {where: "(abs(z - 2.04) < 0.08) & (x > -0.08) & (x < 0.04)", mat: digit}
+          - {where: "(abs(z - 2.08) < 0.04) & (x > 0.2) & (x < 0.27)", mat: digit}
+      # the smashed lower-east corner: frame and face knocked out, a jagged hole through to the sky
+      - {name: smash, group: sign, mat: frame, op: subtract, rot: [35, 0, 0], box: {c: [0.34, -0.02, 1.86], half: [0.2, 0.2, 0.26]}}

@@ -1,0 +1,83 @@
+# A big rubble heap (2x2): a mound of plaster dust and broken concrete with slab chunks tipped every
+# way, their snapped faces pale, bent rebar sticking out of the biggest, a few loose bricks. Blocks
+# both rows. Generic: shelled concrete ruins, later collapsed houses / bombed streets.
+name: rubble-pile-large
+description: A big heap of broken concrete chunks and plaster dust, bent rebar poking out, a few loose bricks.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 18]
+shadow: {rx: 14, ry: 4, dy: -6}
+seed: 3
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  dust:  {ramp: ruin-dust, bands: [0.15, 0.55, 0.9]}
+  conc:  {ramp: jersey_barrier_concrete, bands: [-0.2, 0.25, 0.7]}
+  brk:   {ramp: ruin-break, bands: [0.0, 0.5], priority: 2}
+  grime: {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  brick: {ramp: ruin-brick, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rebar: {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  mound: {k: 0.08}
+  a: {k: 0.0, join: 0.0}
+  b: {k: 0.0, join: 0.0}
+  c: {k: 0.0, join: 0.0}
+  d: {k: 0.0, join: 0.0}
+  e: {k: 0.0, join: 0.0}
+  f: {k: 0.0, join: 0.0}
+  g: {k: 0.0, join: 0.0}
+  h: {k: 0.0, join: 0.0}
+  bricks: {k: 0.0, join: 0.0}
+  bars: {k: 0.0, join: 0.0}
+
+parts:
+  # the dust-and-grit mound under it all
+  - {group: mound, mat: dust, ellipsoid: {c: [0, 0.75, 0.0], r: [0.88, 0.7, 0.3]}, noise: {amp: 0.07, freq: 7, seed: 1},
+     regions: [{where: "np.sin(x*11 + y*7) * np.sin(y*9 - x*5) > 0.3", mat: grime}]}
+  - {group: mound, mat: dust, ellipsoid: {c: [0.3, 1.05, 0.1], r: [0.45, 0.4, 0.32]}, noise: {amp: 0.07, freq: 7, seed: 2},
+     regions: [{where: "np.sin(x*11 + y*7) * np.sin(y*9 - x*5) > 0.3", mat: grime}]}
+  # big slab chunk at the back, tipped up, rebar out of its snapped top
+  - group: a
+    mat: conc
+    rot: [28, 10, -12]
+    box: {c: [-0.2, 1.1, 0.5], half: [0.42, 0.09, 0.3], radius: 0.02}
+    noise: {amp: 0.02, freq: 9, seed: 3}
+    regions: [{where: "z > 0.68", mat: brk}]
+  - {group: bars, mat: rebar, cone: {a: [-0.45, 1.1, 0.6], b: [-0.62, 1.25, 1.0], r1: 0.035, r2: 0.035}}
+  - {group: bars, mat: rebar, cone: {a: [-0.15, 1.05, 0.72], b: [0.05, 1.2, 1.05], r1: 0.035, r2: 0.035}}
+  - {group: bars, mat: rebar, cone: {a: [0.05, 1.2, 1.05], b: [0.22, 1.12, 1.0], r1: 0.035, r2: 0.035}}
+  # chunk lying on the east flank
+  - group: b
+    mat: conc
+    rot: [-8, 25, 18]
+    box: {c: [0.55, 0.65, 0.3], half: [0.28, 0.24, 0.12], radius: 0.02}
+    noise: {amp: 0.02, freq: 9, seed: 4}
+    regions: [{where: "x > 0.72", mat: brk}]
+  # chunk at the front west, the broken face up
+  - group: c
+    mat: conc
+    rot: [12, -20, -25]
+    box: {c: [-0.5, 0.35, 0.18], half: [0.26, 0.2, 0.1], radius: 0.02}
+    noise: {amp: 0.02, freq: 9, seed: 5}
+    regions: [{where: "z > 0.24", mat: brk}]
+  # small chunks at the front
+  - {group: d, mat: conc, rot: [0, 40, 10], box: {c: [0.15, 0.18, 0.08], half: [0.14, 0.1, 0.08], radius: 0.02}, regions: [{where: "x > 0.22", mat: brk}]}
+  - {group: e, mat: conc, rot: [20, -10, 30], box: {c: [0.7, 0.2, 0.08], half: [0.12, 0.1, 0.07], radius: 0.02}, regions: [{where: "z > 0.12", mat: brk}]}
+  - group: f
+    mat: conc
+    rot: [-20, -15, 40]
+    box: {c: [0.1, 0.62, 0.32], half: [0.24, 0.16, 0.1], radius: 0.02}
+    noise: {amp: 0.02, freq: 9, seed: 6}
+    regions: [{where: "z > 0.38", mat: brk}]
+  - group: g
+    mat: conc
+    rot: [15, 30, -35]
+    box: {c: [0.55, 1.15, 0.45], half: [0.22, 0.15, 0.12], radius: 0.02}
+    noise: {amp: 0.02, freq: 9, seed: 7}
+    regions: [{where: "y < 1.05", mat: brk}]
+  - {group: h, mat: conc, rot: [30, 0, 15], box: {c: [-0.7, 0.95, 0.15], half: [0.16, 0.14, 0.1], radius: 0.02}, regions: [{where: "z > 0.2", mat: brk}]}
+  # loose bricks
+  - {group: bricks, mat: brick, rot: [0, 0, 30], box: {c: [-0.15, 0.55, 0.38], half: [0.11, 0.06, 0.04], radius: 0.01}}
+  - {group: bricks, mat: brick, rot: [10, 0, -15], box: {c: [0.25, 0.85, 0.5], half: [0.11, 0.06, 0.04], radius: 0.01}}
+  - {group: bricks, mat: brick, rot: [0, 30, 70], box: {c: [-0.75, 0.6, 0.1], half: [0.11, 0.06, 0.04], radius: 0.01}}

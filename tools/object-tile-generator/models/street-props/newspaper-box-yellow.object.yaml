@@ -1,0 +1,9 @@
+# Colour variant of newspaper-box-blue: same cabinet, window and coin box, painted faded mustard-yellow.
+name: newspaper-box-yellow
+description: A coin-op newspaper vending box in faded mustard-yellow paint, the last edition yellowing behind its grimy window.
+cells: [1, 1]
+materials:
+  nb-paint: {ramp: fire-hydrant-yellow, bands: [-0.7, -0.2, 0.4]}
+instances:
+  - include: newspaper-box-blue.object.yaml
+    foot: [8, 14]

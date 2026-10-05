@@ -1,0 +1,34 @@
+# Tractor tire (2x2): a big rear tractor tire lying flat on the floor, deep chevron lugs worn smooth
+# in places, the rusted rim still bolted in its middle. Collides on its footprint.
+name: tractor-tire
+description: A big rear tractor tire lying flat, deep chevron lugs, a rusted rim still bolted in the middle.
+cells: [2, 2]
+foot: [16, 31]
+box: [28, 14]
+shadow: {rx: 14, ry: 4, dy: -5}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rubber: {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7]}
+  lug:    {ramp: tire-single-rubber-worn, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  rim:    {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  tire: {k: 0.03}
+  rim: {k: 0.0, join: 0.0}
+
+parts:
+  - group: tire
+    mat: rubber
+    cone: {a: [0, 0.92, 0.18], b: [0, 0.92, 0.2], r1: 0.82, r2: 0.82}
+    squash: [1, 1, 0.42]
+    regions:
+      - {where: "(sqrt(x**2 + (y - 0.92)**2) > 0.78) & (np.sin(np.arctan2(y - 0.92, x) * 22.0 + z * 18.0) > 0.25)", mat: lug}
+  - {group: tire, mat: rubber, op: subtract, cone: {a: [0, 0.92, -0.2], b: [0, 0.92, 0.6], r1: 0.42, r2: 0.42}}
+  - group: rim
+    mat: rim
+    cone: {a: [0, 0.92, 0.1], b: [0, 0.92, 0.12], r1: 0.42, r2: 0.42}
+    squash: [1, 1, 0.3]
+    regions:
+      - {where: "abs(sqrt(x**2 + (y - 0.92)**2) - 0.26) < 0.03", mat: rubber}

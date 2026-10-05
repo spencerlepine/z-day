@@ -1,0 +1,21 @@
+# Burnt-out variant of ambulance-horizontal.object.yaml (same geometry): the off-white burnt off to
+# ashy char, the stripe, cross and roof heat-rusted, glass blown out, beacons melted dark, tyres burnt
+# away so it settles on its rims (`sink`). Origin and collider as the base ambulance's.
+name: ambulance-burnt-horizontal
+description: A burnt-out ambulance, east-west, blackened and rusting, sitting on its rims.
+cells: [5, 3]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint:  {ramp: tank-wreck-char, bands: [-0.3, 0.05, 0.6]}
+  roof:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6]}
+  stripe: {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 2}
+  cross:  {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 2.5}
+  glass:  {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  chrome: {ramp: tank-wreck-char, bands: [0.3, 0.95, 0.99], priority: 3}
+  lamp:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  beacon: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tail:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tire:   {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+  hub:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 2}
+instances:
+  - {include: ambulance-horizontal.object.yaml, foot: [40, 46], seed: 1, sink: 0.1}

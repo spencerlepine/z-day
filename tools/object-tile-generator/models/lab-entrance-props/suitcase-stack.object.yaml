@@ -1,0 +1,49 @@
+# An evacuee's suitcase stack (1x1): three hardshell cases left stacked on the floor, largest at the
+# bottom — a scuffed oxblood case, a tan vinyl one turned askew on it, a small navy train case on top —
+# handles to the south, paper evacuation tags hanging off them. Collides on its footprint. Base for
+# suitcase-stack-rifled.
+name: suitcase-stack
+description: Three hardshell suitcases left stacked on the floor, paper evacuation tags on their handles.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  red:    {ramp: motel-luggage, bands: [-0.3, 0.15, 0.6]}
+  tan:    {ramp: lab-suitcase-tan, bands: [-0.3, 0.15, 0.6]}
+  navy:   {ramp: house-bedding, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: radio-panel, bands: [0.8, 1.1, 1.4], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tag:    {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 4}
+
+groups:
+  a: {k: 0.0}
+  b: {k: 0.0, join: 0.0}
+  c: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: a
+    mat: red
+    box: {c: [0, 0.26, 0.09], half: [0.4, 0.24, 0.09], radius: 0.03}
+    regions:
+      - {where: "abs(z - 0.1) < 0.012", mat: seam}
+  - {group: bits, mat: steel, cone: {a: [-0.08, 0.0, 0.1], b: [0.08, 0.0, 0.1], r1: 0.022, r2: 0.022}}
+  - group: b
+    mat: tan
+    rot: [0, -8, 0]
+    box: {c: [0.02, 0.28, 0.26], half: [0.33, 0.2, 0.08], radius: 0.03}
+    regions:
+      - {where: "abs(z - 0.27) < 0.012", mat: seam}
+  - {group: bits, mat: steel, cone: {a: [-0.06, 0.06, 0.27], b: [0.1, 0.08, 0.27], r1: 0.022, r2: 0.022}}
+  - group: c
+    mat: navy
+    rot: [0, 12, 0]
+    box: {c: [-0.04, 0.3, 0.42], half: [0.2, 0.14, 0.08], radius: 0.03}
+    regions:
+      - {where: "abs(z - 0.43) < 0.012", mat: seam}
+  - {group: bits, mat: tag, box: {c: [0.14, -0.04, 0.05], half: [0.05, 0.02, 0.03]}}
+  - {group: bits, mat: tag, rot: [0, 20, 0], box: {c: [-0.14, 0.06, 0.2], half: [0.045, 0.02, 0.03]}}

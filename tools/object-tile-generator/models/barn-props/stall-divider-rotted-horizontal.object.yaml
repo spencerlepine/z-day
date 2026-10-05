@@ -1,0 +1,32 @@
+# Horse-stall divider (4x1), rotted: the boards gone soft and black-grey, the low board rotted
+# through in the west bay, the middle post leaning, moss along the bottom, the cap rail sagging.
+# Collides on its footprint.
+name: stall-divider-rotted-horizontal
+description: A rotted plank horse-stall divider, boards soft and black with damp, one rotted through, the cap rail sagging.
+cells: [4, 1]
+foot: [32, 15]
+box: [60, 5]
+shadow: {rx: 30, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  board: {ramp: barn-rot, bands: [-0.4, 0.1, 0.55]}
+  post:  {ramp: swamp_dead_trees_wood, bands: [-0.3, 0.15, 0.6]}
+  cap:   {ramp: dead_wood, bands: [-0.3, 0.2, 0.7]}
+  moss:  {ramp: mossy_rocks_moss_swamp, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  posts: {k: 0.0}
+  boards: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: posts, mat: post, box: {c: [-1.86, 0.3, 0.4], half: [0.08, 0.08, 0.4]}}
+  - {group: posts, mat: post, rot: [0, 0, 6], box: {c: [0.04, 0.3, 0.38], half: [0.07, 0.07, 0.38]}}
+  - {group: posts, mat: post, box: {c: [1.86, 0.3, 0.4], half: [0.08, 0.08, 0.4]}}
+  - {group: boards, mat: board, box: {c: [0.95, 0.3, 0.16], half: [0.85, 0.04, 0.1]}, noise: {amp: 0.01, freq: 14}, regions: [{where: "z < 0.12", mat: moss}]}
+  - {group: boards, mat: board, box: {c: [-1.5, 0.3, 0.14], half: [0.3, 0.04, 0.08]}, noise: {amp: 0.012, freq: 14}, regions: [{where: "z < 0.1", mat: moss}]}
+  - {group: boards, mat: board, box: {c: [0, 0.3, 0.39], half: [1.8, 0.04, 0.1]}, noise: {amp: 0.01, freq: 14, seed: 2}}
+  - {group: boards, mat: board, rot: [0, 0, 3], box: {c: [0, 0.3, 0.6], half: [1.8, 0.04, 0.09]}, noise: {amp: 0.01, freq: 14, seed: 3}}
+  - {group: boards, mat: cap, rot: [0, 0, 2], box: {c: [-0.95, 0.3, 0.76], half: [0.95, 0.07, 0.03]}}
+  - {group: boards, mat: cap, rot: [0, 0, -3], box: {c: [0.95, 0.3, 0.75], half: [0.95, 0.07, 0.03]}}

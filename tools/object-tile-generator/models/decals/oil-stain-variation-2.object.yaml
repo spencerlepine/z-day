@@ -1,0 +1,17 @@
+# Outdoor oil stain, variation 2: a pair of drip blots where a car stood, from variation-1.
+# Walk-through: no collider.
+name: oil-stain-variation-2
+description: Two dried oil drip stains where a car once stood.
+cells: [1, 1]
+collider: instances
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+instances:
+  - include: oil-stain-variation-1.object.yaml
+    foot: [6, 6]
+    seed: 5
+    scale: 0.6
+  - include: oil-stain-variation-1.object.yaml
+    foot: [10, 11]
+    seed: 6
+    scale: 0.5
+    mirror: true

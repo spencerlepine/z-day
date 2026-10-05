@@ -1,0 +1,42 @@
+# An evacuee's steamer trunk rifled (1x1), for the ransacked skin: steamer-trunk with its straps cut and
+# its lid thrown back on its hinges, standing open to the north on an emptied dark lining, a shirt hung
+# over the front edge. Same footprint and collider.
+name: steamer-trunk-rifled
+description: The green canvas steamer trunk with its straps cut and lid thrown back, emptied, a shirt over its edge.
+cells: [1, 1]
+foot: [8, 14]
+box: [14, 6]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:   {ramp: lab-trunk, bands: [-0.3, 0.15, 0.6]}
+  slat:   {ramp: bench-bus-stop-wood, bands: [-0.3, 0.15, 0.6], priority: 2}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lining: {ramp: house-grime, bands: [-0.2, 0.3, 0.8], priority: 3}
+  strap:  {ramp: barn-leather, bands: [-0.3, 0.2, 0.7], priority: 3}
+  cloth:  {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 4}
+
+groups:
+  trunk: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+  bits: {k: 0.02, join: 0.0}
+
+parts:
+  - group: trunk
+    mat: body
+    box: {c: [0, 0.22, 0.15], half: [0.43, 0.2, 0.15], radius: 0.02}
+    regions:
+      - {where: "(abs(x + 0.22) < 0.025) | (abs(x - 0.22) < 0.025)", mat: slat}
+      - {where: "(abs(x) > 0.36) & (z < 0.06)", mat: brass}
+  - {group: trunk, mat: lining, op: subtract, box: {c: [0, 0.22, 0.24], half: [0.38, 0.15, 0.1]}}
+  # the lid thrown back, standing open along the north edge, its lining to the camera
+  - group: lid
+    mat: body
+    box: {c: [0, 0.45, 0.32], half: [0.43, 0.04, 0.15], radius: 0.02}
+    regions:
+      - {where: "(y < 0.43) & (abs(x) < 0.38) & (abs(z - 0.32) < 0.11)", mat: lining}
+  - {group: bits, mat: strap, box: {c: [-0.11, 0.02, 0.12], half: [0.025, 0.012, 0.1]}}
+  - {group: bits, mat: strap, rot: [0, 25, 0], box: {c: [0.2, -0.02, 0.012], half: [0.1, 0.025, 0.012]}}
+  - {group: bits, mat: cloth, box: {c: [0.14, 0.06, 0.24], half: [0.12, 0.05, 0.06], radius: 0.02}}

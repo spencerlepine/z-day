@@ -1,0 +1,32 @@
+# The pump island wrecked (2x2): gas-pump-island-horizontal's curb, the west pump shoved over into a
+# lean on its plinth, and the east pump torn off its plinth and tipped
+# over north off the curb, lying on its back behind the island, display to the sky; its stub plinth
+# and the cut hose are left on the curb. Same cells and collider as the intact island (the tipped
+# pump has no box: it lies in the crown row).
+name: gas-pump-island-smashed-horizontal
+description: A wrecked gas pump island, one pump shoved into a lean and the other torn off and tipped over behind the curb.
+cells: [2, 2]
+collider: bbox
+collider_pad: [0, 3]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  stub:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  cut:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  # the east pump, tipped over north off the curb (drawn first, behind it)
+  - {include: gas-pump-island-horizontal.object.yaml, instance: 2, foot: [21, 21], box: null, seed: 3, turn: -14, tilt: [0, 90], sink: -0.13}
+  - {include: gas-pump-island-horizontal.object.yaml, instance: 0, foot: [16, 23], box: null}
+  # the west pump, shoved into a lean
+  - {include: gas-pump-island-horizontal.object.yaml, instance: 1, foot: [9, 26], box: [12, 6], seed: 2, tilt: [-9, 0]}
+  # the east pump's stub plinth and its cut hose, left on the curb
+  - foot: [23, 26]
+    box: [12, 6]
+    seed: 4
+    groups:
+      stub: {k: 0.0}
+      hose: {k: 0.02, join: 0.0}
+    parts:
+      - {group: stub, mat: stub, box: {c: [0, 0, 0.21], half: [0.2, 0.14, 0.05], radius: 0.01}, regions: [{where: "z > 0.24", mat: cut}]}
+      - {group: hose, mat: cut, cone: {a: [-0.12, -0.08, 0.2], b: [0.2, -0.16, 0.2], r1: 0.05, r2: 0.05}}

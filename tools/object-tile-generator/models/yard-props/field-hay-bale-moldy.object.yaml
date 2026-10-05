@@ -1,0 +1,17 @@
+# Field hay bale (1x1), rotted: field-hay-bale gone soft and grey-olive after seasons of rain.
+# Collides on its footprint.
+name: field-hay-bale-moldy
+description: A square straw bale rotted grey-olive in the field, its twine rotted dark.
+cells: [1, 1]
+foot: [8, 15]
+box: [13, 5]
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+materials:
+  hay:   {ramp: barn-hay-moldy, bands: [-0.3, 0.25, 0.75]}
+  cut:   {ramp: barn-hay-moldy, bands: [-0.6, -0.1, 0.5]}
+  twine: {ramp: farm-fence-stake, bands: [-0.3, 0.2, 0.7], priority: 3}
+instances:
+  - include: ../barn-props/hay-bale.object.yaml
+    foot: [8, 15]
+    seed: 6
+    stretch: [1, 1, 0.9]

@@ -1,0 +1,71 @@
+# '90s gas station pump island (2x2), long side east-west: a raised concrete curb island with a
+# mustard steel bollard at each end and two boxy fuel dispensers standing on it, grimy off-white
+# enamel with a faded red brand band and cap, a dark price display on the south face and a black
+# hose looping down the outer side to the nozzle in its holster. Instances, each with its origin at its own foot:
+# 0 the curb (origin on its north edge, so it is drawn first and the pumps over its top), 1 the west
+# pump, 2 the east pump. The pumps carry the boxes; `collider: bbox` padded down to the curb's south
+# edge makes the island's ground footprint the collider. Base for gas-pump-island-smashed-horizontal
+# (`include` + `instance`).
+name: gas-pump-island-horizontal
+description: A gas station pump island, two grimy off-white fuel pumps with faded red bands on a concrete curb, hoses hanging.
+cells: [2, 2]
+collider: bbox
+collider_pad: [0, 3]
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  curb:    {ramp: jersey_barrier_concrete, bands: [-0.3, 0.1, 0.6]}
+  grime:   {ramp: jersey_barrier_grime, priority: 1}
+  bollard: {ramp: fire-hydrant-yellow, bands: [-0.3, 0.15, 0.6]}
+  enamel:  {ramp: picket-fence-paint, bands: [-0.6, -0.2, 0.4]}
+  brand:   {ramp: fire-hydrant-red, bands: [-0.6, -0.2, 0.4], priority: 2}
+  display: {ramp: garage-glass, bands: [0.2, 0.7, 0.98], priority: 3}
+  plinth:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  hose:    {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7]}
+  nozzle:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:    {ramp: lamp_post_rust, priority: 1.5}
+
+instances:
+  # 0: the curb island and its end bollards
+  - foot: [16, 23]
+    box: null
+    shadow: {rx: 15, ry: 4, dy: 3}
+    seed: 1
+    groups:
+      curb: {k: 0.0}
+      post: {k: 0.0, join: 0.0}
+    parts:
+      - name: curb
+        group: curb
+        mat: curb
+        box: {c: [0, -0.31, 0.08], half: [0.88, 0.3, 0.08], radius: 0.03}
+        regions:
+          - {where: "(z < 0.05) | (np.sin(x * 11.3 + 0.4) * np.sin(y * 9.7) > 0.55)", mat: grime}
+      - {name: bollard-w, group: post, mat: bollard, cone: {a: [-0.78, -0.31, 0.1], b: [-0.78, -0.31, 0.62], r1: 0.065, r2: 0.065}}
+      - {name: bollard-e, group: post, mat: bollard, cone: {a: [0.78, -0.31, 0.1], b: [0.78, -0.31, 0.62], r1: 0.065, r2: 0.065}}
+  # 1: west pump, standing on the curb's top
+  - &pump
+    foot: [9, 26]
+    box: [12, 6]
+    seed: 2
+    groups:
+      body: {k: 0.0}
+      cap: {k: 0.0, join: 0.0}
+      hose: {k: 0.02, join: 0.0}
+    parts:
+      - {name: plinth, group: body, mat: plinth, box: {c: [0, 0, 0.21], half: [0.2, 0.14, 0.05], radius: 0.01}}
+      - name: cabinet
+        group: body
+        mat: enamel
+        box: {c: [0, 0, 0.72], half: [0.17, 0.11, 0.48], radius: 0.015}
+        regions:
+          - {where: "(z > 0.5) & (z < 0.57)", mat: brand}
+          - {where: "(y < -0.07) & (abs(x) < 0.11) & (z > 0.8) & (z < 1.0)", mat: display}
+          - {where: "(z < 0.3) & (np.sin(x * 23.0 + 1.1) > 0.7)", mat: rust}
+      - {name: cap, group: cap, mat: brand, box: {c: [0, 0, 1.25], half: [0.19, 0.13, 0.06], radius: 0.01}}
+      # the nozzle in its holster on the west side, the hose looping down beside the cabinet
+      - {name: holster, group: cap, mat: nozzle, box: {c: [-0.2, -0.02, 0.74], half: [0.03, 0.06, 0.06]}}
+      - {name: hose-down, group: hose, mat: hose, cone: {a: [-0.19, -0.04, 1.0], b: [-0.27, -0.08, 0.45], r1: 0.05, r2: 0.05}}
+      - {name: hose-up, group: hose, mat: hose, cone: {a: [-0.27, -0.08, 0.45], b: [-0.23, -0.05, 0.72], r1: 0.05, r2: 0.05}}
+  # 2: east pump, mirrored so its hose hangs on the outer (east) side
+  - {<<: *pump, foot: [23, 26], seed: 3, mirror: true}

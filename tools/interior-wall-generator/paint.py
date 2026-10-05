@@ -91,6 +91,85 @@ def quonset(face, base, x, d, tone):
     return shade(mix(base, face['rust'], a), k)
 
 
+def shelled(face, base, x, d, tone):
+    """Shelled concrete: a raw board-formed pour (a faint form line every 4 rows, a tie hole every 8px,
+    aggregate speckle) under a plaster coat knocked off in patches, a lit chipped lip round each, and the
+    odd bullet pock (a dark pit, its lit upper rim). `soot` blackens it toward the wall top, blotchy (a
+    burnt-out room), the plaster blistered under it. 16-periodic in x; the soot follows true depth."""
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.92
+    n = periodic_noise('shelled-plaster', x, dd, 4)
+    if n < 0.46:
+        c = shade(face['plaster'], dim * (0.95 if ihash('blister', x, dd) % 5 == 0 else 1.0))
+    elif n < 0.52:
+        c = shade(face['plaster'], 1.1 * dim)  # the chipped lip
+    else:
+        c = base
+        if dd % 4 == 0:
+            c = shade(c, 0.93)
+        h = ihash('agg', x, dd) % 12
+        c = shade(c, 0.86) if h == 0 else shade(c, 1.08) if h == 1 else c
+        if x % 8 == 3 and dd % 8 == 6:
+            c = face['tie']
+    if ihash('pock', x // 4, dd // 4) % 11 == 0 and (x % 4, dd % 4) == (1, 2):
+        c = face['pock']
+    elif ihash('pock', x // 4, dd // 4) % 11 == 0 and (x % 4, dd % 4) == (1, 1):
+        c = shade(c, 1.2)
+    soot = face.get('soot')
+    if soot:
+        t = face['soot_amount'] * max(0.0, 1 - d / 16) * (0.55 + 0.9 * periodic_noise('soot', x, dd, 2))
+        c = mix(c, soot, min(0.9, t))
+    return c
+
+
+def bunker_steel(face, base, x, d, tone):
+    """Heavy bunker plate: 16px plates butt-welded edge to edge — a dark seam down the cell's east edge, a
+    beaded weld beside it, a plate seam and its bead every 16px of depth (dd 12/13) — a rivet line down
+    each side of the vertical seam and along under the horizontal one, the paint chipped to bare steel; a
+    riveted kick plate, its lit lip, along a tall wall's foot (d >= 20). 16-periodic."""
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.92
+    if d >= 20:
+        if d == 20:
+            return shade(face['plinth'], 1.22 * dim)
+        if d == 22 and x % 8 == 4:
+            return face['rivet']
+        return shade(face['plinth'], (0.9 if x == 15 else 1.0) * dim)
+    if x == 15 or dd == 12:
+        return shade(face['seam'], dim)
+    if x == 0 or dd == 13:
+        return shade(face['weld'], (1.06 if (dd if x == 0 else x) % 2 else 0.9) * dim)
+    if x in (2, 13) and dd % 4 == 1 and dd < 12 or dd == 15 and x % 4 == 2:
+        return face['rivet']
+    if x in (2, 13) and dd % 4 == 2 and dd < 12:
+        return shade(base, 0.8)
+    if ihash('chip', x, dd) % 31 == 0 or ihash('chip', x - 1, dd) % 31 == 0 and ihash('chip2', x, dd) % 2:
+        return shade(face['bare'], dim)
+    return base
+
+
+def bunker_concrete(face, base, x, d, tone):
+    """Bunker concrete: smooth reinforced pour in 16px formwork panels (a faint joint down the east edge
+    and across at dd 7), a tie hole in each panel quarter with its lit lower lip, aggregate speckle; from
+    the band's depth down (a tall wall's lower face) a 2px yellow-and-black hazard stripe over a painted
+    grey-green wainscot. 16-periodic."""
+    dd = d % T
+    dim = 1.0 if tone == 0 else 0.92
+    band = face['band']
+    if band['at'] <= d < band['at'] + 2:
+        return shade(face['hazard'][(x + d) // 2 % 2], dim)
+    if d >= band['at'] + 2:
+        return band['ramp'][tone] if x != 15 else shade(band['ramp'][tone], 0.9)
+    if x == 15 or dd == 7:
+        return face['joint']
+    if (x % 8, dd % 8) == (3, 3):
+        return face['tie']
+    if (x % 8, dd % 8) == (3, 4):
+        return shade(base, 1.1)
+    h = ihash('agg', x, dd) % 13
+    return shade(base, 0.9) if h == 0 else shade(base, 1.06) if h == 1 else base
+
+
 def face_colour(mat, cell, x, y, shadows):
     face = mat['face']
     ramp = face['ramp']
@@ -224,6 +303,38 @@ def face_colour(mat, cell, x, y, shadows):
             moss = face['moss']
             if foot == 0 or foot == 1 and ihash('moss', px) % 3 or foot == 2 and ihash('moss', px, 2) % 4 == 0:
                 base = shade(moss[ihash('tuft', px, foot) % len(moss)], dim)
+    elif kind == 'barnboard':
+        # Barn boards: 4px vertical boards in faded barn-red, the paint flaking to grey wood; the gap
+        # between boards dark, or bright where daylight leaks through it (a soft glow either side); a
+        # raw timber girt nailed across every 16px of depth; dirt and loose straw at the foot.
+        px = x % T
+        dd = d % T
+        dim = 1.0 if tone == 0 else 0.9
+        board, r = px // 4, px % 4
+        lit = ihash('daylight', board, dd // 5) % 3 == 0
+        lit_west = r == 0 and ihash('daylight', (board - 1) % 4, dd // 5) % 3 == 0
+        if dd in (3, 4, 5):
+            base = shade(face['girt'], (1.12 if dd == 3 else 0.8 if dd == 5 else 1.0) * dim)
+            if dd == 4 and r == 1:
+                base = face['nail']
+        elif r == 3:
+            base = face['light'] if lit else shade(face['seam'], dim)
+        else:
+            if ihash('flake', board, r, dd // 2) % 9 == 0 or periodic_noise(('bare', mat['name']), x, dd, 4) > 0.8:
+                base = shade(face['wood'], dim)
+            elif r == 0:
+                base = shade(base, 1.08)
+            elif ihash('grain', board, r, dd // 3) % 4 == 0:
+                base = shade(base, 0.9)
+            if (r == 2 and lit) or lit_west:
+                base = mix(base, face['light'], 0.18)
+            if dd == 6:
+                base = shade(base, 0.82)  # the girt's shadow on the boards under it
+        foot = next((k for k in range(3) if y + k < T and cell.is_face_base(x, y + k)), None)
+        if foot is not None:
+            straw = face['straw']
+            if foot == 0 or ihash('straw', px, foot) % 3 == 0:
+                base = shade(straw[ihash('stalk', px, foot) % len(straw)] if ihash('tuft', px) % 2 else face['dirt'], dim)
     elif kind == 'bars':
         # A cage: 1px bars every 3px with a crossbar every 8 rows, over the shadowed space beyond.
         # The 'beyond' is a fixed dim tone rather than any floor, so a cage reads right whatever room
@@ -292,6 +403,12 @@ def face_colour(mat, cell, x, y, shadows):
         base = patchwork(face, base, x, d, tone)
     elif kind == 'quonset':
         base = quonset(face, base, x, d, tone)
+    elif kind == 'bunker_steel':
+        base = bunker_steel(face, base, x, d, tone)
+    elif kind == 'bunker_concrete':
+        base = bunker_concrete(face, base, x, d, tone)
+    elif kind == 'shelled':
+        base = shelled(face, base, x, d, tone)
     elif kind in ('panel', 'steel'):
         if x % face['seam_every'] == face['seam_every'] - 1:
             base = face['seam'] if tone == 0 else shade(face['seam'], 0.92)
@@ -369,6 +486,16 @@ def cap_colour(mat, cell, x, y, shadows):
             along, across = (x, y) if o == 0 else (y, x)
             if across % 2 == 1 and ihash('capgrain', across, along // 3) % 3 == 0:
                 base = cap['grain']
+    broken = cap.get('broken')
+    if broken:
+        # A shelled wall's broken-down top: exposed aggregate, fractured pockets where it crumbled away,
+        # rusted rebar ends poking up through it.
+        h = ihash('capagg', x, y) % 8
+        base = broken['rubble'][0] if h == 0 else broken['rubble'][1] if h == 1 else base
+        if periodic_noise(('capbreak', mat['name']), x, y, 4) > 0.7:
+            base = shade(base, 0.7)
+        if ihash('rebar', x // 4, y // 4) % 4 == 0 and (x % 4, y % 4) in ((1, 1), (2, 1)):
+            base = broken['rebar'] if x % 4 == 1 else shade(broken['rebar'], 1.25)
     n = periodic_noise(('cap', mat['name']), x, y, 4)
     base = shade(base, 1 + (n - 0.5) * 0.08)
     if shadows and cell.at(x, y + 1) == OUTLINE and cell.at(x, y + 2) == FACE:

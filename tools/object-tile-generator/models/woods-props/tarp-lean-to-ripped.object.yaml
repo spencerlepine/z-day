@@ -1,0 +1,54 @@
+# Tarp lean-to, ripped (2x2): `tarp-lean-to` left to the weather. The same poles, ridge and pegged
+# tarp, but the tarp is holed and slashed through (`cutout` on the tarp material, so the ground shows
+# through), a torn strip hangs off the ridge by the south pole, one lashing has snapped and the
+# bedroll is gone. Same footprint and collider as the intact one.
+name: tarp-lean-to-ripped
+description: An abandoned survivor's lean-to, its faded blue tarp ripped through and a torn strip hanging off the ridge, nothing left under it.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 14, ry: 4, dy: -4}
+seed: 5
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  tarp:   {ramp: woods-tarp-blue, bands: [-0.4, 0.1, 0.55], cutout: "((px - 11)**2 / 10 + (py - 21)**2 / 2.2 + 0.5 * np.sin(px * 2.3) < 1) | ((px - 18)**2 / 5 + (py - 15)**2 / 2.5 + 0.5 * np.sin(px * 3.1 + 1) < 1) | ((px == 24) & (py > 11) & (py < 17)) | ((px == 25) & (py > 13) & (py < 19))"}
+  crease: {ramp: woods-tarp-blue, bands: [-5, 0.99, 0.995], priority: 1.5}
+  rag:    {ramp: woods-tarp-blue, bands: [0.99, 0.995, 0.999]}
+  pole:   {ramp: dead_wood, bands: [-0.2, 0.3, 0.8], priority: 2}
+  line:   {ramp: traffic-cone-band, priority: 2.5}
+  stone:  {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  back: {k: 0.0}
+  inside: {k: 0.0, join: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  tarp: {k: 0.0, join: 0.0}
+  stones: {k: 0.0, join: 0.0}
+
+parts:
+  # a dark scrap of tarp spread on the ground under it
+  - {name: groundsheet, group: back, mat: rag, box: {c: [0.02, 0.5, 0.012], half: [0.7, 0.44, 0.012], radius: 0.005}}
+  # a torn strip of tarp hanging off the ridge by the south pole
+  - {name: strip, group: inside, mat: crease, rot: [0, 0, 8], box: {c: [0.64, 0.0, 0.6], half: [0.08, 0.015, 0.3], radius: 0.01}}
+  # forked poles (south and north) and the ridge pole
+  - {name: pole-s, group: frame, mat: pole, cone: {a: [0.78, 0.08, 0], b: [0.78, 0.08, 1.0], r1: 0.05, r2: 0.045}}
+  - {name: fork-s, group: frame, mat: pole, cone: {a: [0.78, 0.08, 0.86], b: [0.86, 0.02, 1.04], r1: 0.04, r2: 0.035}}
+  - {name: pole-n, group: frame, mat: pole, cone: {a: [0.78, 0.96, 0], b: [0.78, 0.96, 0.98], r1: 0.05, r2: 0.045}}
+  - {name: fork-n, group: frame, mat: pole, cone: {a: [0.78, 0.96, 0.84], b: [0.86, 1.02, 1.02], r1: 0.04, r2: 0.035}}
+  - {name: ridge, group: frame, mat: pole, cone: {a: [0.76, -0.04, 0.93], b: [0.76, 1.08, 0.91], r1: 0.045, r2: 0.045}}
+  - {name: guy-s, group: frame, mat: line, cone: {a: [0.8, 0.08, 0.95], b: [0.9, -0.1, 0.02], r1: 0.025, r2: 0.025}}
+  # the tarp, from the ridge down to the ground at x -0.85
+  - name: tarp
+    group: tarp
+    mat: tarp
+    box: {c: [-0.02, 0.5, 0.49], half: [0.88, 0.52, 0.02], radius: 0.01}
+    rot: [30, 0, 0]
+    noise: {amp: 0.03, freq: 3, seed: 6}
+    regions:
+      - {where: "abs(np.sin(y * 5.0 + 0.6)) > 0.975", mat: crease}
+  - {name: lash-1, group: tarp, mat: line, cone: {a: [0.8, 0.3, 0.95], b: [-0.55, 0.3, 0.16], r1: 0.022, r2: 0.022}}
+  # stones weighing the west edge
+  - {group: stones, mat: stone, ellipsoid: {c: [-0.8, 0.12, 0.05], r: [0.08, 0.1, 0.065]}}
+  - {group: stones, mat: stone, ellipsoid: {c: [-0.82, 0.55, 0.05], r: [0.07, 0.09, 0.06]}}
+  - {group: stones, mat: stone, ellipsoid: {c: [-0.8, 0.92, 0.05], r: [0.08, 0.1, 0.065]}}

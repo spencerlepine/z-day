@@ -1,0 +1,32 @@
+# An evacuation crate (1x1): one olive-painted plywood shipping crate of the evacuation stores, battened
+# corners, a white stencil band, a kraft carton of rations and a folded grey blanket on top. Collides
+# on its footprint. Base for evac-crate-pried.
+name: evac-crate
+description: An olive plywood evacuation crate with a white stencil band, a ration carton and a blanket on top.
+cells: [1, 1]
+foot: [8, 14]
+box: [14, 7]
+shadow: {rx: 7, ry: 2.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ply:     {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  batten:  {ramp: shipping-container-olive, bands: [0.2, 0.6, 0.95], priority: 2}
+  band:    {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 3}
+  carton:  {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 2}
+  blanket: {ramp: stone_dark, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  c0: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: c0
+    mat: ply
+    box: {c: [0, 0.27, 0.21], half: [0.42, 0.24, 0.21], radius: 0.015}
+    regions:
+      - {where: "(abs(x) > 0.37) | (z < 0.04) | (z > 0.38)", mat: batten}
+      - {where: "abs(z - 0.21) < 0.04", mat: band}
+  - {group: top, mat: carton, rot: [0, -8, 0], box: {c: [-0.14, 0.3, 0.5], half: [0.2, 0.15, 0.08], radius: 0.01}}
+  - {group: top, mat: blanket, box: {c: [0.22, 0.28, 0.46], half: [0.16, 0.14, 0.04], radius: 0.02}}

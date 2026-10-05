@@ -1,0 +1,36 @@
+# Propane tank, rusted (2x1), lying east-west: the same 500-gallon residential tank long abandoned,
+# its off-white paint flaked away to patchy rust over most of the shell, a dent in the south flank,
+# the valve dome lid gone. On two concrete-block saddles. Collides on its footprint.
+name: propane-tank-rusted-horizontal
+description: An abandoned residential propane tank on two block saddles, its white paint flaked to patchy rust, dented, the dome lid gone.
+cells: [2, 1]
+foot: [16, 13]
+box: [28, 6]
+shadow: {rx: 14, ry: 2.5, dy: -2}
+seed: 1
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: picket-fence-paint, bands: [-0.3, 0.15, 0.6]}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  saddle: {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+  dome:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  valve:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  saddles: {k: 0.0}
+  tank: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: saddles, mat: saddle, box: {c: [-0.42, -0.02, 0.09], half: [0.1, 0.2, 0.09], radius: 0.01}}
+  - {group: saddles, mat: saddle, box: {c: [0.42, -0.02, 0.09], half: [0.1, 0.2, 0.09], radius: 0.01}}
+  - group: tank
+    mat: rust
+    cone: {a: [-0.6, 0, 0.4], b: [0.6, 0, 0.4], r1: 0.28, r2: 0.28}
+    regions:
+      - {where: "(z > 0.4 + 0.08 * np.sin(x * 9.0 + 0.7) + 0.04 * np.sin(x * 21.0)) & ~((abs(x - 0.35) < 0.12) & (z < 0.56)) & ~((abs(x + 0.55) < 0.08) & (z < 0.6))", mat: paint}
+  - {group: tank, mat: rust, op: subtract, ellipsoid: {c: [-0.3, -0.33, 0.38], r: [0.16, 0.08, 0.1]}}
+  # the dome with its lid gone, the valve stub inside
+  - {group: bits, mat: dome, cone: {a: [0.05, 0, 0.62], b: [0.05, 0, 0.73], r1: 0.11, r2: 0.11}}
+  - {group: bits, mat: valve, cone: {a: [0.05, 0, 0.73], b: [0.05, 0, 0.76], r1: 0.04, r2: 0.04}}

@@ -1,0 +1,14 @@
+# Abandoned black-and-white police cruiser, north-south (2x3 cells), nose south: the horizontal
+# cruiser's sedan-horizontal + light bar spun `turn: -90` about `pivot: [0.35, 1.1]`, so the car
+# spans y 0..2.84 m north of the foot (the front bumper). The collider is its projected footprint.
+name: police-cruiser-vertical
+description: An abandoned black-and-white police cruiser, north-south, roof light bar dark.
+cells: [2, 3]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  paint: {ramp: trash-can-bag, bands: [-0.3, 0.1, 0.6]}
+  door:  {ramp: picket-fence-paint, bands: [-0.3, 0.1, 0.6]}
+  roof:  {ramp: picket-fence-paint, bands: [-0.3, 0.1, 0.6]}
+instances:
+  - {include: sedan-horizontal.object.yaml, foot: [16, 46], seed: 1, turn: -90, pivot: [0.35, 1.1], box: [20, 26], shadow: {rx: 11, ry: 14, dy: -13}}
+  - {include: police-lightbar.object.yaml, foot: [16, 46], turn: -90, pivot: [0.35, 1.1], box: null}

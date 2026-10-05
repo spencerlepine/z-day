@@ -1,0 +1,41 @@
+# Clothesline with hanging rags (2x1), running east-west: two rusted steel T-posts with a sagging
+# grey line between them and four faded rags pegged on it (a dusty-blue quilt scrap, a red wool
+# rag, a mustard towel, a grey-buff sheet), hanging still in the rain. The rags are thin boxes in
+# the x-z plane facing the camera. The collider is a thin strip along the line (`collider: bbox`
+# would need instances; one box spanning post to post does the same), so nobody walks through it.
+name: clothesline-rags-horizontal
+description: A sagging backyard clothesline between two rusted T-posts, faded rags pegged on it.
+cells: [2, 1]
+foot: [16, 13]
+box: [28, 3]
+shadow: {rx: 14, ry: 1.5}
+seed: 1
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:  {ramp: lamp_post_rust}
+  line:  {ramp: traffic-cone-band, priority: 2}
+  rag_a: {ramp: house-bedding, bands: [-0.95, -0.6, 0.2]}
+  rag_b: {ramp: cabin-plaid, bands: [-0.95, -0.6, 0.2]}
+  rag_c: {ramp: trailer-blanket, bands: [-0.95, -0.6, 0.2]}
+  rag_d: {ramp: station-mattress, bands: [-0.95, -0.6, 0.2]}
+
+groups:
+  posts: {k: 0.0}
+  line: {k: 0.02, join: 0.0}
+  rags: {k: 0.0, join: 0.0}
+
+parts:
+  - {name: post-w, group: posts, mat: post, cone: {a: [-0.88, 0, 0], b: [-0.88, 0, 0.78], r1: 0.05, r2: 0.045}}
+  - {name: bar-w, group: posts, mat: post, cone: {a: [-0.88, -0.14, 0.76], b: [-0.88, 0.14, 0.76], r1: 0.04, r2: 0.04}}
+  - {name: post-e, group: posts, mat: post, cone: {a: [0.88, 0, 0], b: [0.88, 0, 0.78], r1: 0.05, r2: 0.045}}
+  - {name: bar-e, group: posts, mat: post, cone: {a: [0.88, -0.14, 0.76], b: [0.88, 0.14, 0.76], r1: 0.04, r2: 0.04}}
+  # the line sags to the middle in three straight runs
+  - {name: line-w, group: line, mat: line, cone: {a: [-0.88, -0.1, 0.75], b: [-0.3, -0.1, 0.69], r1: 0.028, r2: 0.028}}
+  - {name: line-m, group: line, mat: line, cone: {a: [-0.3, -0.1, 0.69], b: [0.3, -0.1, 0.69], r1: 0.028, r2: 0.028}}
+  - {name: line-e, group: line, mat: line, cone: {a: [0.3, -0.1, 0.69], b: [0.88, -0.1, 0.75], r1: 0.028, r2: 0.028}}
+  # rags hang just south of the line
+  - {name: rag-1, group: rags, mat: rag_a, rot: [0, 0, 4], box: {c: [-0.6, -0.13, 0.5], half: [0.15, 0.015, 0.2], radius: 0.01}}
+  - {name: rag-2, group: rags, mat: rag_b, rot: [0, 0, -6], box: {c: [-0.22, -0.13, 0.53], half: [0.11, 0.015, 0.15], radius: 0.01}}
+  - {name: rag-3, group: rags, mat: rag_c, box: {c: [0.16, -0.13, 0.47], half: [0.17, 0.015, 0.21], radius: 0.01}}
+  - {name: rag-4, group: rags, mat: rag_d, rot: [0, 0, 5], box: {c: [0.56, -0.13, 0.55], half: [0.12, 0.015, 0.15], radius: 0.01}}

@@ -1,0 +1,53 @@
+# Plank pier north-south (2x4): a weathered boardwalk on pilings, its boards laid east-west at a
+# 3 px screen pitch, two stringers under them, creosote pilings at both ends and mid-length
+# (orientation-neutral, so it reads from either bank). Stands on water tiles: no collider (the
+# water blocks), no ground shadow. Board tones vary plank to plank.
+name: pier-planks-vertical
+description: A weathered grey plank pier on creosote pilings, standing out over the water.
+cells: [2, 4]
+foot: [16, 61]
+box: null
+shadow: null
+seed: 1
+render: {depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  plank: {ramp: dead_wood, bands: [-0.5, -0.1, 0.4]}
+  plank_dark: {ramp: swamp_dead_trees_wood, bands: [-0.5, -0.1, 0.4]}
+  plank_pale: {ramp: farm-fence-plank, bands: [-0.5, -0.1, 0.4]}
+  seam: {ramp: swamp_dead_trees_wood, bands: [0.3, 0.8, 0.97], priority: 2}
+  beam: {ramp: swamp_dead_trees_wood, bands: [-0.1, 0.6, 0.95]}
+  piling: {ramp: campfire-char, bands: [-0.3, 0.2, 0.7]}
+groups:
+  deck: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  post0: {k: 0.0, join: 0.0}
+  post1: {k: 0.0, join: 0.0}
+  post2: {k: 0.0, join: 0.0}
+  post3: {k: 0.0, join: 0.0}
+  post4: {k: 0.0, join: 0.0}
+  post5: {k: 0.0, join: 0.0}
+parts:
+  - {group: frame, mat: beam, box: {c: [-0.5, 2.6151, 0.1], half: [0.06, 2.5951, 0.06], radius: 0.01}}
+  - {group: frame, mat: beam, box: {c: [0.5, 2.6151, 0.1], half: [0.06, 2.5951, 0.06], radius: 0.01}}
+  - {group: deck, mat: plank_dark, box: {c: [0.0269, 0.1634, 0.19], half: [0.7697, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [-0.0257, 0.4903, 0.19], half: [0.7768, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank_dark, box: {c: [0.005, 0.8172, 0.19], half: [0.7955, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [-0.0278, 1.1441, 0.19], half: [0.7717, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [-0.0156, 1.471, 0.19], half: [0.7776, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [0.0196, 1.7979, 0.19], half: [0.7562, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [0.0078, 2.1247, 0.19], half: [0.7791, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [0.0046, 2.4516, 0.19], half: [0.7698, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [-0.0272, 2.7785, 0.19], half: [0.7929, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank_dark, box: {c: [-0.0049, 3.1054, 0.19], half: [0.777, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank_dark, box: {c: [0.0036, 3.4323, 0.19], half: [0.7841, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [0.0049, 3.7592, 0.19], half: [0.7819, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank_dark, box: {c: [-0.0242, 4.086, 0.19], half: [0.7856, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank, box: {c: [0.0071, 4.4129, 0.19], half: [0.7748, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank_pale, box: {c: [0.0166, 4.7398, 0.19], half: [0.7733, 0.1054, 0.03], radius: 0.008}}
+  - {group: deck, mat: plank_pale, box: {c: [-0.0083, 5.0667, 0.19], half: [0.7624, 0.1054, 0.03], radius: 0.008}}
+  - {group: post0, mat: piling, cone: {a: [-0.84, 0.12, 0], b: [-0.84, 0.12, 0.3944], r1: 0.075, r2: 0.068}}
+  - {group: post1, mat: piling, cone: {a: [-0.84, 2.6151, 0], b: [-0.84, 2.6151, 0.4424], r1: 0.075, r2: 0.068}}
+  - {group: post2, mat: piling, cone: {a: [-0.84, 5.1101, 0], b: [-0.84, 5.1101, 0.3865], r1: 0.075, r2: 0.068}}
+  - {group: post3, mat: piling, cone: {a: [0.84, 0.12, 0], b: [0.84, 0.12, 0.404], r1: 0.075, r2: 0.068}}
+  - {group: post4, mat: piling, cone: {a: [0.84, 2.6151, 0], b: [0.84, 2.6151, 0.4196], r1: 0.075, r2: 0.068}}
+  - {group: post5, mat: piling, cone: {a: [0.84, 5.1101, 0], b: [0.84, 5.1101, 0.4075], r1: 0.075, r2: 0.068}}

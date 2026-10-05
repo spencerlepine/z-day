@@ -1,0 +1,36 @@
+# A short sandbag firing position (2x1): sandbag-nest-horizontal's breastwork two bags long, a firing
+# notch in the top course, spent brass on the bags. Blocks its row. Generic: war-torn ruins.
+name: sandbag-nest-short-horizontal
+description: A short two-bag-long sandbag breastwork with a firing notch, spent brass on top.
+cells: [2, 1]
+foot: [16, 14]
+box: [28, 6]
+shadow: {rx: 14, ry: 2.2, dy: -2}
+seed: 21
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  burlap: {ramp: tall_grass_dry}
+  olive:  {ramp: shipping-container-olive}
+  dust:   {ramp: ruin-dust, bands: [-0.1, 0.35, 0.8], priority: 2}
+  brass:  {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  can:    {ramp: shipping-container-olive, bands: [-0.5, -0.1, 0.45]}
+
+groups:
+  bags: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: bags, mat: burlap, rot: [0, 0, -3.0], box: {c: [-0.630, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -1.0], box: {c: [-0.130, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [0.370, 0.200, 0.090], half: [0.230, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [0.750, 0.200, 0.090], half: [0.110, 0.200, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -1.0], box: {c: [-0.755, 0.200, 0.230], half: [0.105, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [-0.380, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 1.0], box: {c: [0.120, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -3.0], box: {c: [0.620, 0.200, 0.230], half: [0.230, 0.190, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, 3.0], box: {c: [-0.630, 0.210, 0.370], half: [0.230, 0.170, 0.085], radius: 0.084}}
+  - {group: bags, mat: olive, rot: [0, 0, -3.0], box: {c: [0.370, 0.210, 0.370], half: [0.230, 0.170, 0.085], radius: 0.084}}
+  - {group: bags, mat: burlap, rot: [0, 0, -1.0], box: {c: [0.750, 0.210, 0.370], half: [0.110, 0.170, 0.085], radius: 0.084}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [-0.5, 0.15, 0.47], b: [-0.42, 0.17, 0.47], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: brass, rot: [0, 0, 80], cone: {a: [0.42, 0.12, 0.47], b: [0.5, 0.1, 0.47], r1: 0.018, r2: 0.018}}

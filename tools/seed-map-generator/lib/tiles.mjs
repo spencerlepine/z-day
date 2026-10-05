@@ -102,7 +102,13 @@ export const Tile = {
 //   triage-floor-decals 2521-2540 (decals, 20 used)    warehouse-floor-decals 2541-2560 (decals, 20 used)
 //   medical-tile 2581-2600    medical-tile-olive 2601-2620    medical-floor-decals 2621-2640 (decals, 20 used)
 //   utility-floor-decals 2561-2580 (decals, 20 used)
-//   armory-floor-decals 2641-2660 (decals, 20 used)
+//   armory-floor-decals 2641-2660 (decals, 20 used)    clinic-floor-decals 2661-2680 (decals, 20 used)
+//   crop-rows 2681-2700 (outdoor overlay; its dead twin crop-rows-dead is 2861-2880)
+//   concrete-shelled 2701-2720    ruin-floor-decals 2721-2740 (decals, 20 used)
+//   factory-floor-decals 2741-2760 (decals, 20 used)
+//   rug-straw 2781-2800    barn-floor-decals 2801-2820 (decals, 20 used)
+//   bunker-plate 2821-2840    bunker-floor-decals 2841-2860 (decals, 20 used)
+//   crop-rows-dead 2861-2880 (outdoor overlay)
 //
 //   rocks  3205  (V1 sheet, retained for ground-decor)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -127,6 +133,8 @@ export const Material = {
   GRAVEL_PATH: 'gravel-path',
   PAVED_ROAD: 'paved-road',
   RAIL_ROAD: 'rail-road',
+  CROP_ROWS: 'crop-rows',
+  CROP_ROWS_DEAD: 'crop-rows-dead',
 };
 
 const MATERIAL_FIRSTGID = {
@@ -150,6 +158,8 @@ const MATERIAL_FIRSTGID = {
   [Material.GRAVEL_PATH]: 2101,
   [Material.PAVED_ROAD]: 2201,
   [Material.RAIL_ROAD]: 2301,
+  [Material.CROP_ROWS]: 2681,
+  [Material.CROP_ROWS_DEAD]: 2861,
 };
 
 /**
@@ -241,7 +251,7 @@ export function applyWaterSkin(layer, skin) {
 // never an overlay — it is the base layer, so it never needs an edge tile. Sand is
 // not one either: it has a layer of its own beneath the overlay (`generateGroundUnderlay`).
 export const OVERLAY_MATERIALS = [Material.DIRT, Material.GRAVEL, Material.WATER, Material.SIDEWALK, Material.DIRT_ROAD, Material.DEAD_GRASS, Material.BOG, Material.SWAMP_WATER, Material.CONCRETE_FLOOR, Material.METAL_GRATE, Material.ROCK, Material.SNOW, Material.ASH,
-  Material.DIRT_PATH, Material.GRAVEL_PATH, Material.PAVED_ROAD, Material.RAIL_ROAD];
+  Material.DIRT_PATH, Material.GRAVEL_PATH, Material.PAVED_ROAD, Material.RAIL_ROAD, Material.CROP_ROWS, Material.CROP_ROWS_DEAD];
 
 /** The hard, man-made floors whose full CENTER tile is `Footing.PAVED` — what man-made props stand on. */
 export const PAVED_MATERIALS = [Material.GRAVEL, Material.SIDEWALK, Material.DIRT_ROAD, Material.CONCRETE_FLOOR, Material.METAL_GRATE, Material.GRAVEL_PATH, Material.PAVED_ROAD];

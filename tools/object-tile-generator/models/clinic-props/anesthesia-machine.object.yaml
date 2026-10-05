@@ -1,0 +1,63 @@
+# An anaesthesia machine (1x2): a beige enamel cart on casters with a three-drawer base, a work shelf
+# with a flowmeter bank and a breathing-bag bellows in a clear canister, a dead grey monitor on top,
+# corrugated hoses looped off the side and an oxygen-green and a blue gas cylinder strapped up the
+# back. Generic: clinic operating room, hospital theatre, lab. Collides on its footprint. Base for
+# anesthesia-machine-wrecked.
+name: anesthesia-machine
+description: A beige anaesthesia cart, flowmeters and a bellows canister on its shelf, a dead monitor on top, gas cylinders up the back.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 8]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  seam:   {ramp: house-enamel, bands: [0.9, 1.2, 1.5], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  case:   {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  screen: {ramp: house-screen, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.1, 0.5], priority: 3}
+  bag:    {ramp: house-plastic, bands: [-0.6, -0.3, 0.1], priority: 4}
+  hose:   {ramp: clinic-drape, bands: [-0.3, 0.2, 0.7], priority: 3}
+  o2:     {ramp: clinic-cylinder, bands: [-0.3, 0.2, 0.7]}
+  n2o:    {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  cyl: {k: 0.0}
+  cart: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the gas cylinders strapped up the back
+  - {group: cyl, mat: o2, cone: {a: [-0.27, 0.5, 0.05], b: [-0.27, 0.5, 1.5], r1: 0.09, r2: 0.09}}
+  - {group: cyl, mat: steel, cone: {a: [-0.27, 0.5, 1.5], b: [-0.27, 0.5, 1.58], r1: 0.05, r2: 0.03}}
+  - {group: cyl, mat: n2o, cone: {a: [0.27, 0.5, 0.05], b: [0.27, 0.5, 1.4], r1: 0.08, r2: 0.08}}
+  - {group: cyl, mat: steel, cone: {a: [0.27, 0.5, 1.4], b: [0.27, 0.5, 1.48], r1: 0.045, r2: 0.03}}
+  # the cart and its drawers, on casters
+  - {group: cart, mat: wheel, ellipsoid: {c: [-0.3, 0.12, 0.035], r: [0.03, 0.035, 0.035]}}
+  - {group: cart, mat: wheel, ellipsoid: {c: [0.3, 0.12, 0.035], r: [0.03, 0.035, 0.035]}}
+  - group: cart
+    mat: body
+    box: {c: [0, 0.25, 0.37], half: [0.36, 0.17, 0.3], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & ((abs(z - 0.27) < 0.012) | (abs(z - 0.47) < 0.012))", mat: seam}
+  - {group: cart, mat: steel, box: {c: [0, 0.07, 0.37], half: [0.08, 0.012, 0.012]}}
+  - {group: cart, mat: steel, box: {c: [0, 0.07, 0.57], half: [0.08, 0.012, 0.012]}}
+  - {group: cart, mat: body, box: {c: [0, 0.26, 0.69], half: [0.38, 0.2, 0.02], radius: 0.01}}
+  # the upright: flowmeter bank, bellows canister, monitor on top
+  - {group: top, mat: body, box: {c: [0, 0.36, 1.0], half: [0.34, 0.08, 0.3], radius: 0.02}}
+  - {group: top, mat: glass, box: {c: [-0.14, 0.27, 0.95], half: [0.12, 0.01, 0.14]}}
+  - {group: top, mat: steel, box: {c: [-0.2, 0.265, 0.95], half: [0.01, 0.005, 0.12]}}
+  - {group: top, mat: steel, box: {c: [-0.12, 0.265, 0.95], half: [0.01, 0.005, 0.12]}}
+  - {group: top, mat: steel, box: {c: [-0.04, 0.265, 0.95], half: [0.01, 0.005, 0.12]}}
+  - {group: top, mat: glass, cone: {a: [0.2, 0.18, 0.72], b: [0.2, 0.18, 0.95], r1: 0.08, r2: 0.08}}
+  - {group: top, mat: bag, ellipsoid: {c: [0.2, 0.18, 0.84], r: [0.055, 0.055, 0.09]}}
+  - {group: top, mat: case, box: {c: [0, 0.34, 1.42], half: [0.24, 0.13, 0.13], radius: 0.03}}
+  - {group: top, mat: screen, box: {c: [0, 0.205, 1.42], half: [0.18, 0.006, 0.09], radius: 0.01}}
+  # the corrugated breathing hoses looped off the side
+  - {group: bits, mat: hose, cone: {a: [0.3, 0.2, 0.78], b: [0.4, 0.12, 0.5], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: hose, cone: {a: [0.4, 0.12, 0.5], b: [0.33, 0.04, 0.3], r1: 0.03, r2: 0.03}}

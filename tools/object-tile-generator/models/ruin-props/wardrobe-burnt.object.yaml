@@ -1,0 +1,36 @@
+# A burnt wardrobe (1x2): wardrobe-dusty after the fire — a charred carcass, the doors burnt off, the
+# top fallen in, a blackened clothes rail with a scrap of cloth, cinders heaped in its foot. For the
+# burnt skin. Collides on its footprint.
+name: wardrobe-burnt
+description: A charred wardrobe carcass, its doors burnt off and top fallen in, a bare clothes rail inside.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 8]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 18
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  char:   {ramp: campfire-char, bands: [-0.2, 0.3, 0.8]}
+  ember:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7], priority: 2}
+  inside: {ramp: campfire-char, bands: [0.4, 0.8, 0.95], priority: 1.5}
+  ash:    {ramp: campfire-ash, bands: [-0.2, 0.3, 0.8], priority: 3}
+  rail:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+  scrap:  {ramp: house-bedding, bands: [-0.6, -0.2, 0.3], priority: 3}
+
+groups:
+  body: {k: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: body, mat: inside, box: {c: [0, 0.55, 0.7], half: [0.37, 0.03, 0.58]}, noise: {amp: 0.015, freq: 12, seed: 1}}
+  - {group: body, mat: char, box: {c: [-0.38, 0.36, 0.68], half: [0.03, 0.2, 0.68], radius: 0.01}, noise: {amp: 0.015, freq: 14, seed: 2},
+     regions: [{where: "np.sin(z * 31) > 0.6", mat: ember}]}
+  - {group: body, mat: char, box: {c: [0.38, 0.36, 0.55], half: [0.03, 0.2, 0.55], radius: 0.01}, noise: {amp: 0.015, freq: 14, seed: 3},
+     regions: [{where: "np.sin(z * 29) > 0.6", mat: ember}]}
+  - {group: body, mat: char, box: {c: [0, 0.36, 0.08], half: [0.4, 0.2, 0.08], radius: 0.01}}
+  # the top fallen in, slanting down onto the east side
+  - {group: body, mat: char, rot: [-22, 0, 0], box: {c: [0.0, 0.38, 1.2], half: [0.4, 0.19, 0.03], radius: 0.01}, noise: {amp: 0.012, freq: 14, seed: 4}}
+  - {group: bits, mat: rail, cone: {a: [-0.35, 0.4, 1.0], b: [0.35, 0.4, 0.98], r1: 0.022, r2: 0.022}}
+  - {group: bits, mat: scrap, box: {c: [-0.18, 0.4, 0.86], half: [0.05, 0.06, 0.12], radius: 0.02}}
+  - {group: bits, mat: ash, ellipsoid: {c: [0, 0.3, 0.17], r: [0.34, 0.18, 0.08]}, noise: {amp: 0.03, freq: 9, seed: 5}}

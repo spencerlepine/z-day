@@ -17,3 +17,8 @@ objects:
   - {model: ../models/barriers/jersey-barrier-vertical.object.yaml}
   - {model: ../models/barriers/jersey-barrier-horizontal-cracked.object.yaml}
   - {model: ../models/barriers/jersey-barrier-vertical-cracked.object.yaml}
+  - {model: ../models/barriers/boom-gate-lowered-horizontal.object.yaml}
+  - {model: ../models/barriers/boom-gate-snapped-horizontal.object.yaml}
+  - {model: ../models/barriers/boom-gate-lowered-vertical.object.yaml}
+  - {model: ../models/barriers/boom-gate-snapped-vertical.object.yaml}
+  - {model: ../models/barriers/boom-gate-raised.object.yaml}

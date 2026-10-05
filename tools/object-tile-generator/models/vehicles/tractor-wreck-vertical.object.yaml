@@ -1,0 +1,9 @@
+# Rusted '60s farm tractor wreck, north-south (2x3 cells), nose south: tractor-wreck-horizontal
+# spun `turn: -90` about `pivot: [0.275, 1.075]`, so the tractor spans y 0..2.75 m north of the foot
+# (its front wheels) and x -0.8..0.8 m. The collider is its projected ground footprint.
+name: tractor-wreck-vertical
+description: A rusted-out '60s farm tractor wreck, north-south, faded red paint, big lugged rear tires, a front tire flat.
+cells: [2, 3]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: tractor-wreck-horizontal.object.yaml, foot: [16, 46], seed: 1, turn: -90, pivot: [0.275, 1.075], box: [24, 24], shadow: {rx: 12, ry: 13, dy: -12}}

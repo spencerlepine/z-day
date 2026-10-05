@@ -83,7 +83,7 @@ function injectStyles(fadeMs: number) {
     }
 ${plateCss('.ui-location-card__name')}
     .ui-location-card__name {
-      font-size: var(--ui-font-title);
+      font-size: var(--ui-font-heading);
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--ui-text-accent-light);

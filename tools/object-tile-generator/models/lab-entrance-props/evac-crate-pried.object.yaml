@@ -1,0 +1,38 @@
+# An evacuation crate pried open (1x1), for the ransacked skin: evac-crate with its lid crowbarred off
+# and leant against its front, emptied to the dark boards, the carton and blanket gone. Same footprint
+# and collider.
+name: evac-crate-pried
+description: An olive plywood evacuation crate pried open and emptied, its lid leant against the front.
+cells: [1, 1]
+foot: [8, 14]
+box: [14, 7]
+shadow: {rx: 7, ry: 2.5, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  ply:     {ramp: shipping-container-olive, bands: [-0.3, 0.05, 0.6]}
+  batten:  {ramp: shipping-container-olive, bands: [0.2, 0.6, 0.95], priority: 2}
+  band:    {ramp: church-linen, bands: [-0.3, 0.15, 0.6], priority: 3}
+  hollow:  {ramp: telephone-pole-creosote, bands: [0.4, 0.8, 0.95], priority: 4}
+
+groups:
+  c0: {k: 0.0}
+  lid: {k: 0.0, join: 0.0}
+
+parts:
+  - group: c0
+    mat: ply
+    box: {c: [0, 0.29, 0.21], half: [0.42, 0.22, 0.21], radius: 0.015}
+    regions:
+      - {where: "(abs(x) > 0.37) | (z < 0.04)", mat: batten}
+      - {where: "(z > 0.25) & (abs(x) < 0.385) & (abs(y - 0.29) < 0.185)", mat: hollow}
+      - {where: "abs(z - 0.21) < 0.04", mat: band}
+  - {group: c0, mat: hollow, op: subtract, box: {c: [0, 0.29, 0.42], half: [0.38, 0.18, 0.17]}}
+  - {group: lid, mat: hollow, box: {c: [0, 0.29, 0.26], half: [0.37, 0.17, 0.012]}}
+  - group: lid
+    mat: ply
+    rot: [-70, 0, 4]
+    box: {c: [0.04, 0.03, 0.14], half: [0.36, 0.015, 0.14], radius: 0.01}
+    regions:
+      - {where: "(abs(x - 0.04) > 0.3)", mat: batten}

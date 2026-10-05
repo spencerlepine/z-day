@@ -1,0 +1,43 @@
+# Stacked hay bales (2x1): two square bales side by side on the floor, a third laid across the seam
+# on top, orange twine round each. Collides on its footprint. Base for hay-bale-stack-moldy-horizontal.
+name: hay-bale-stack-horizontal
+description: Three square straw bales stacked two and one, tied with faded orange twine.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  hay:   {ramp: barn-hay, bands: [-0.3, 0.25, 0.75]}
+  cut:   {ramp: barn-hay, bands: [-0.6, -0.1, 0.5]}
+  twine: {ramp: barn-twine, bands: [-0.3, 0.3], priority: 3}
+
+groups:
+  low: {k: 0.0}
+  top: {k: 0.0, join: 0.0}
+
+parts:
+  - group: low
+    mat: hay
+    box: {c: [-0.45, 0.3, 0.2], half: [0.4, 0.2, 0.19], radius: 0.05}
+    noise: {amp: 0.012, freq: 22}
+    regions:
+      - {where: "abs(x + 0.45) > 0.38", mat: cut}
+      - {where: "abs(abs(x + 0.45) - 0.18) < 0.028", mat: twine}
+  - group: low
+    mat: hay
+    box: {c: [0.44, 0.31, 0.2], half: [0.4, 0.2, 0.19], radius: 0.05}
+    noise: {amp: 0.012, freq: 22, seed: 2}
+    regions:
+      - {where: "abs(x - 0.44) > 0.38", mat: cut}
+      - {where: "abs(abs(x - 0.44) - 0.18) < 0.028", mat: twine}
+  - group: top
+    mat: hay
+    box: {c: [0.04, 0.33, 0.55], half: [0.4, 0.19, 0.16], radius: 0.05}
+    rot: [0, 0, 4]
+    noise: {amp: 0.012, freq: 22, seed: 3}
+    regions:
+      - {where: "abs(x - 0.04) > 0.38", mat: cut}
+      - {where: "abs(abs(x - 0.04) - 0.18) < 0.028", mat: twine}

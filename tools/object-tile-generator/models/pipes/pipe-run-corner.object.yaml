@@ -1,0 +1,60 @@
+# Above-ground pipe run turning a corner (2x2): the pipe surfaces at the north end of the west arm,
+# runs south, turns east through a flanged elbow and dives back into the ground at the east end.
+# The same pipe, collars and saddles as pipe-run-horizontal / -vertical. Two instances so each arm
+# has its own footprint collider (the inside of the L stays walkable): the north-south arm, then
+# the east-west arm with the elbow, drawn over it.
+name: pipe-run-corner
+description: A rusty above-ground steel pipe run turning a corner, from north-south to east-west.
+cells: [2, 2]
+seed: 1
+render: {margin: 1, depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pipe:     {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  rust:     {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  flange:   {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  concrete: {ramp: jersey_barrier_concrete, bands: [-0.3, 0.2, 0.7]}
+
+instances:
+  # the north-south arm: from the elbow north to its riser
+  - foot: [7, 26.7]
+    box: [6, 17]
+    shadow: {rx: 4, ry: 8, dy: -8}
+    groups:
+      base: {k: 0.0}
+      pipe: {k: 0.02, join: 0.0}
+      joint: {k: 0.0, join: 0.0}
+    parts:
+      - {group: base, mat: concrete, box: {c: [0, 1.66, 0.04], half: [0.16, 0.14, 0.04], radius: 0.02}}
+      - {group: base, mat: concrete, box: {c: [0, 0.8, 0.09], half: [0.15, 0.09, 0.09], radius: 0.02}}
+      - &arm
+        group: pipe
+        mat: pipe
+        cone: {a: [0, -0.14, 0.3], b: [0, 1.66, 0.3], r1: 0.14, r2: 0.14}
+        regions:
+          - {where: "np.sin(y * 9.1 + 1.1) * np.sin(z * 29.0 + y * 5.3) + 0.4 * np.sin(y * 2.3) > 0.55", mat: rust}
+          - {where: "z < 0.2 + 0.03 * np.sin(y * 23.0)", mat: rust}
+      - {<<: *arm, cone: {a: [0, 1.66, 0.0], b: [0, 1.66, 0.3], r1: 0.14, r2: 0.14}}
+      - {group: joint, mat: flange, ellipsoid: {c: [0, 1.66, 0.12], r: [0.17, 0.17, 0.035]}}
+  # the east-west arm: the elbow at the west end, east to its riser
+  - foot: [18, 30]
+    box: [24, 5]
+    shadow: {rx: 12, ry: 2, dy: -2}
+    groups:
+      base: {k: 0.0}
+      pipe: {k: 0.02, join: 0.0}
+      joint: {k: 0.0, join: 0.0}
+    parts:
+      - {group: base, mat: concrete, box: {c: [0.6, 0.22, 0.04], half: [0.14, 0.16, 0.04], radius: 0.02}}
+      - {group: base, mat: concrete, box: {c: [-0.1, 0.22, 0.09], half: [0.09, 0.15, 0.09], radius: 0.02}}
+      - &run
+        group: pipe
+        mat: pipe
+        cone: {a: [-0.6875, 0.22, 0.3], b: [0.6, 0.22, 0.3], r1: 0.14, r2: 0.14}
+        regions:
+          - {where: "np.sin(x * 9.1 + 1.1) * np.sin(z * 29.0 + x * 5.3) + 0.4 * np.sin(x * 2.3) > 0.55", mat: rust}
+          - {where: "z < 0.2 + 0.03 * np.sin(x * 23.0)", mat: rust}
+      - {group: pipe, mat: pipe, ellipsoid: {c: [-0.6875, 0.22, 0.3], r: [0.15, 0.15, 0.15]}}
+      - {<<: *run, cone: {a: [0.6, 0.22, 0.0], b: [0.6, 0.22, 0.3], r1: 0.14, r2: 0.14}}
+      - {group: joint, mat: flange, ellipsoid: {c: [-0.5, 0.22, 0.3], r: [0.04, 0.19, 0.19]}}
+      - {group: joint, mat: flange, ellipsoid: {c: [0.6, 0.22, 0.12], r: [0.17, 0.17, 0.035]}}

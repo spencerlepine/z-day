@@ -1,0 +1,62 @@
+# Basketball hoop on a pole (1x2, 1x1 footprint): a '90s driveway hoop on a galvanized steel pole set
+# in a concrete footing, a gooseneck reaching forward to a grimy white backboard (faded orange shooter's
+# square) facing south toward the camera, an orange rim with a frayed off-white net. Stands at the
+# edge of a detached garage's driveway. Collides on the pole's foot only; the board and rim overhang.
+name: basketball-hoop-pole
+description: A '90s driveway basketball hoop on a galvanized pole in a concrete footing, a grimy white backboard with a faded orange square, an orange rim and a frayed net.
+cells: [1, 2]
+foot: [8, 29]
+box: [4, 3]
+shadow: {rx: 6, ry: 2.5, dy: -1}
+seed: 1
+render: {depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  footing: {ramp: stone, bands: [-0.3, 0.2, 0.7]}
+  pole:    {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7]}
+  board:   {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+  mark:    {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  rim:     {ramp: traffic-cone-orange, bands: [-0.3, 0.2, 0.7]}
+  net:     {ramp: traffic-cone-band, bands: [-0.3, 0.2, 0.7]}
+  grime:   {ramp: house-grime, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+
+groups:
+  base:  {k: 0.0}
+  pole:  {k: 0.02, join: 0.0}
+  board: {k: 0.0, join: 0.0}
+  rim:   {k: 0.0, join: 0.0}
+  net:   {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: footing, cone: {a: [0, 0, 0], b: [0, 0, 0.05], r1: 0.12, r2: 0.12}}
+  - {group: pole, mat: pole, cone: {a: [0, 0, 0.05], b: [0, 0, 1.55], r1: 0.05, r2: 0.05}}
+  # gooseneck: the pole bends forward (south) to the back of the board
+  - {group: pole, mat: pole, cone: {a: [0, 0, 1.55], b: [0, -0.12, 1.68], r1: 0.045, r2: 0.045}}
+  # backboard facing south, a rain-run rust stain along its bottom edge, the shooter's square on its face
+  - group: board
+    mat: board
+    box: {c: [0, -0.15, 1.76], half: [0.37, 0.03, 0.29], radius: 0.01}
+    regions:
+      - {where: "z < 1.5 + 0.025 * np.sin(x * 25.0)", mat: rust}
+      - {where: "(np.abs(x) < 0.17) & (np.abs(z - 1.68) < 0.13) & ~((np.abs(x) < 0.11) & (np.abs(z - 1.68) < 0.075))", mat: mark}
+  # rim bracket and rim (a ring of short tubes), the net a hollowed frustum hanging from it
+  - {group: rim, mat: rim, box: {c: [0, -0.21, 1.5], half: [0.05, 0.04, 0.03]}}
+  - {group: rim, mat: rim, cone: {a: [0.15, -0.4, 1.5], b: [0.13, -0.325, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [0.13, -0.325, 1.5], b: [0.075, -0.27, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [0.075, -0.27, 1.5], b: [0.0, -0.25, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [0.0, -0.25, 1.5], b: [-0.075, -0.27, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [-0.075, -0.27, 1.5], b: [-0.13, -0.325, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [-0.13, -0.325, 1.5], b: [-0.15, -0.4, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [-0.15, -0.4, 1.5], b: [-0.13, -0.475, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [-0.13, -0.475, 1.5], b: [-0.075, -0.53, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [-0.075, -0.53, 1.5], b: [-0.0, -0.55, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [-0.0, -0.55, 1.5], b: [0.075, -0.53, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [0.075, -0.53, 1.5], b: [0.13, -0.475, 1.5], r1: 0.025, r2: 0.025}}
+  - {group: rim, mat: rim, cone: {a: [0.13, -0.475, 1.5], b: [0.15, -0.4, 1.5], r1: 0.025, r2: 0.025}}
+  - group: net
+    mat: net
+    cone: {a: [0, -0.4, 1.49], b: [0, -0.4, 1.3], r1: 0.14, r2: 0.09}
+    regions:
+      - {where: "np.sin(np.arctan2(y + 0.4, x) * 6.0 + z * 20.0) > 0.4", mat: grime}
+  - {group: net, mat: net, op: subtract, cone: {a: [0, -0.4, 1.52], b: [0, -0.4, 1.28], r1: 0.115, r2: 0.065}}

@@ -1,0 +1,62 @@
+# A row of linked waiting-room chairs (3x1): four moulded burnt-orange vinyl seats with backs on one
+# chrome beam and three T-legs, black armrests between them, set back to the north wall (facing south),
+# an old magazine left on a seat. Generic: clinic / hospital waiting room, bus depot, DMV office, school
+# office. Collides on its footprint. Base for waiting-chairs-toppled-horizontal and the back-to-back
+# waiting-chairs-double-horizontal.
+name: waiting-chairs-horizontal
+description: A row of four linked burnt-orange vinyl waiting-room chairs on a chrome beam, a magazine left on a seat.
+cells: [3, 1]
+foot: [24, 15]
+box: [44, 5]
+shadow: {rx: 22, ry: 2, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.5, threshold: 0.3}}
+
+materials:
+  vinyl:  {ramp: clinic-seat, bands: [-0.3, 0.15, 0.6]}
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7]}
+  arm:    {ramp: house-plastic, bands: [-0.3, 0.2, 0.7], priority: 2}
+  mag:    {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 3}
+  cover:  {ramp: retail-goods-teal, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  frame: {k: 0.0}
+  seat: {k: 0.0, join: 0.0}
+  arms: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the shared chrome beam on three T-legs
+  - {group: frame, mat: chrome, box: {c: [0, 0.22, 0.26], half: [1.38, 0.03, 0.025], radius: 0.01}}
+  - {group: frame, mat: chrome, cone: {a: [-1.25, 0.22, 0.26], b: [-1.25, 0.22, 0.03], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, cone: {a: [-1.25, 0.06, 0.02], b: [-1.25, 0.38, 0.02], r1: 0.022, r2: 0.022}}
+  - {group: frame, mat: chrome, cone: {a: [0, 0.22, 0.26], b: [0, 0.22, 0.03], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, cone: {a: [0, 0.06, 0.02], b: [0, 0.38, 0.02], r1: 0.022, r2: 0.022}}
+  - {group: frame, mat: chrome, cone: {a: [1.25, 0.22, 0.26], b: [1.25, 0.22, 0.03], r1: 0.025, r2: 0.025}}
+  - {group: frame, mat: chrome, cone: {a: [1.25, 0.06, 0.02], b: [1.25, 0.38, 0.02], r1: 0.022, r2: 0.022}}
+  # four moulded vinyl seats and backs
+  - {group: seat, mat: vinyl, box: {c: [-1.05, 0.2, 0.42], half: [0.29, 0.19, 0.045], radius: 0.035}}
+  - {group: seat, mat: vinyl, rot: [0, 0, 10], box: {c: [-1.05, 0.4, 0.6], half: [0.29, 0.04, 0.15], radius: 0.035}}
+  - {group: seat, mat: vinyl, box: {c: [-0.35, 0.2, 0.42], half: [0.29, 0.19, 0.045], radius: 0.035}}
+  - {group: seat, mat: vinyl, rot: [0, 0, 10], box: {c: [-0.35, 0.4, 0.6], half: [0.29, 0.04, 0.15], radius: 0.035}}
+  - {group: seat, mat: vinyl, box: {c: [0.35, 0.2, 0.42], half: [0.29, 0.19, 0.045], radius: 0.035}}
+  - {group: seat, mat: vinyl, rot: [0, 0, 10], box: {c: [0.35, 0.4, 0.6], half: [0.29, 0.04, 0.15], radius: 0.035}}
+  - {group: seat, mat: vinyl, box: {c: [1.05, 0.2, 0.42], half: [0.29, 0.19, 0.045], radius: 0.035}}
+  - {group: seat, mat: vinyl, rot: [0, 0, 10], box: {c: [1.05, 0.4, 0.6], half: [0.29, 0.04, 0.15], radius: 0.035}}
+  # black armrests between the seats and at the ends
+  - {group: arms, mat: arm, box: {c: [-1.4, 0.22, 0.56], half: [0.025, 0.16, 0.02], radius: 0.01}}
+  - {group: arms, mat: chrome, cone: {a: [-1.4, 0.12, 0.55], b: [-1.4, 0.12, 0.44], r1: 0.015, r2: 0.015}}
+  - {group: arms, mat: arm, box: {c: [-0.7, 0.22, 0.56], half: [0.025, 0.16, 0.02], radius: 0.01}}
+  - {group: arms, mat: chrome, cone: {a: [-0.7, 0.12, 0.55], b: [-0.7, 0.12, 0.44], r1: 0.015, r2: 0.015}}
+  - {group: arms, mat: arm, box: {c: [0, 0.22, 0.56], half: [0.025, 0.16, 0.02], radius: 0.01}}
+  - {group: arms, mat: chrome, cone: {a: [0, 0.12, 0.55], b: [0, 0.12, 0.44], r1: 0.015, r2: 0.015}}
+  - {group: arms, mat: arm, box: {c: [0.7, 0.22, 0.56], half: [0.025, 0.16, 0.02], radius: 0.01}}
+  - {group: arms, mat: chrome, cone: {a: [0.7, 0.12, 0.55], b: [0.7, 0.12, 0.44], r1: 0.015, r2: 0.015}}
+  - {group: arms, mat: arm, box: {c: [1.4, 0.22, 0.56], half: [0.025, 0.16, 0.02], radius: 0.01}}
+  - {group: arms, mat: chrome, cone: {a: [1.4, 0.12, 0.55], b: [1.4, 0.12, 0.44], r1: 0.015, r2: 0.015}}
+  - group: bits
+    mat: mag
+    rot: [0, 14, 0]
+    box: {c: [0.38, 0.18, 0.475], half: [0.1, 0.13, 0.008]}
+    regions:
+      - {where: "y > 0.2", mat: cover}

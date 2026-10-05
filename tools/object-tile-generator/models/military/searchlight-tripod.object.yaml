@@ -1,0 +1,50 @@
+# Searchlight on a tripod (1x2, 1x1 footprint): an army carbon-arc searchlight, a squat olive-drab
+# drum on a steel yoke atop a splayed steel tripod, its big grimy lens tipped up toward the southern
+# sky (the camera), a cable trailing off. Base model for every searchlight: the toppled variant
+# includes this file. Collides on the tripod's foot only; the drum overhangs the footprint.
+name: searchlight-tripod
+description: An abandoned army searchlight, an olive-drab drum on a steel tripod, its dead lens tipped up to the southern sky.
+cells: [1, 2]
+foot: [8, 29]
+box: [6, 4]
+shadow: {rx: 6, ry: 2.5, dy: -1}
+seed: 1
+render: {depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  leg:   {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  drum:  {ramp: shipping-container-olive, bands: [-0.3, 0.1, 0.6]}
+  rim:   {ramp: station-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  rust:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  lens:  {ramp: bench-bus-stop-glass, bands: [-0.4, 0.1, 0.5], priority: 2}
+  cable: {ramp: tire-single-rubber, bands: [-0.2, 0.3, 0.8]}
+
+groups:
+  legs: {k: 0.0}
+  yoke: {k: 0.02, join: 0.0}
+  drum: {k: 0.0, join: 0.0}
+  lens: {k: 0.0, join: 0.0}
+
+parts:
+  # splayed tripod: three legs from the hub down to the ground, and a short column up to the yoke
+  - {group: legs, mat: leg, cone: {a: [0, 0.02, 0.5], b: [-0.31, 0.16, 0.0], r1: 0.05, r2: 0.045}}
+  - {group: legs, mat: leg, cone: {a: [0, 0.02, 0.5], b: [0.31, 0.16, 0.0], r1: 0.05, r2: 0.045}}
+  - {group: legs, mat: leg, cone: {a: [0, 0.02, 0.5], b: [0, -0.16, 0.0], r1: 0.05, r2: 0.045}}
+  - {group: legs, mat: leg, cone: {a: [0, 0.02, 0.45], b: [0, 0.02, 0.8], r1: 0.06, r2: 0.06}}
+  # yoke: a turntable plate and two arms holding the drum's trunnions
+  - {group: yoke, mat: leg, cone: {a: [0, 0.02, 0.78], b: [0, 0.02, 0.84], r1: 0.14, r2: 0.14}}
+  - {group: yoke, mat: leg, cone: {a: [-0.19, 0.13, 0.82], b: [-0.21, 0.13, 1.06], r1: 0.045, r2: 0.045}}
+  - {group: yoke, mat: leg, cone: {a: [0.19, -0.09, 0.82], b: [0.21, -0.09, 1.1], r1: 0.045, r2: 0.045}}
+  # the drum, turned 20 deg toward the south-east, its lens end tipped up; rain rust along its low back
+  - group: drum
+    mat: drum
+    rot: [0, 20, 12]
+    box: {c: [0, 0.02, 1.08], half: [0.18, 0.3, 0.18], radius: 0.1}
+    regions:
+      - {where: "(z < 0.98 + 0.02 * np.sin(x * 30.0)) & (y > 0.08)", mat: rust}
+  # rim band round the lens end
+  - {group: drum, mat: rim, rot: [0, 20, 12], box: {c: [0.087, -0.219, 1.134], half: [0.2, 0.05, 0.2], radius: 0.1}}
+  # the big grimy lens on the front face
+  - {group: lens, mat: lens, rot: [0, 20, 12], ellipsoid: {c: [0.1, -0.256, 1.142], r: [0.155, 0.04, 0.155]}}
+  # cable trailing off the drum's back down to the ground
+  - {group: legs, mat: cable, cone: {a: [-0.1, 0.2, 0.9], b: [-0.2, 0.36, 0.0], r1: 0.032, r2: 0.032}}

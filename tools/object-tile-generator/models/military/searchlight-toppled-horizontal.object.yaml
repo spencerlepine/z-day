@@ -1,0 +1,20 @@
+# Searchlight toppled (2x1): searchlight-tripod knocked over onto its side, lying east-west with the
+# drum to the east, its lens smashed dark and the tripod legs in the air. Collides on the fallen
+# body's footprint. The tilt pivots west of the foot (raised back to the ground by a negative
+# `sink`) so the foot, and the box centred on it, sit mid-body.
+name: searchlight-toppled-horizontal
+description: An army searchlight knocked over on its tripod, lying in the mud with its lens smashed.
+cells: [2, 1]
+collider: bbox
+render: {depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+materials:
+  lens: {ramp: garage-glass, bands: [-0.4, 0.1, 0.5], priority: 2}
+instances:
+  - include: searchlight-tripod.object.yaml
+    foot: [16, 11]
+    box: [24, 6]
+    shadow: {rx: 13, ry: 3, dx: 0, dy: -1}
+    pivot: [-0.61, 0]
+    tilt: [-82, 0]
+    sink: -0.604
+    seed: 2

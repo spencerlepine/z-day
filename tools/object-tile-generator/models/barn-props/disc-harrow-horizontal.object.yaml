@@ -1,0 +1,33 @@
+# Disc harrow (2x1): an old tractor-drawn disc gang parked on the floor, a row of rusted concave
+# discs on an axle under a faded tractor-red frame, the hitch tongue folded back along it.
+# Collides on its footprint.
+name: disc-harrow-horizontal
+description: An old disc harrow gang, a row of rusted concave discs under a faded tractor-red frame.
+cells: [2, 1]
+foot: [16, 15]
+box: [28, 5]
+shadow: {rx: 14, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  disc:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7]}
+  frame: {ramp: barn-tractor, bands: [-0.3, 0.2, 0.7]}
+  axle:  {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  discs: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: discs, mat: disc, ellipsoid: {c: [-0.75, 0.3, 0.24], r: [0.05, 0.22, 0.24]}, rot: [0, 0, 12]}
+  - {group: discs, mat: disc, ellipsoid: {c: [-0.45, 0.3, 0.24], r: [0.05, 0.22, 0.24]}, rot: [0, 0, 12]}
+  - {group: discs, mat: disc, ellipsoid: {c: [-0.15, 0.3, 0.24], r: [0.05, 0.22, 0.24]}, rot: [0, 0, 12]}
+  - {group: discs, mat: disc, ellipsoid: {c: [0.15, 0.3, 0.24], r: [0.05, 0.22, 0.24]}, rot: [0, 0, 12]}
+  - {group: discs, mat: disc, ellipsoid: {c: [0.45, 0.3, 0.24], r: [0.05, 0.22, 0.24]}, rot: [0, 0, 12]}
+  - {group: discs, mat: disc, ellipsoid: {c: [0.75, 0.3, 0.24], r: [0.05, 0.22, 0.24]}, rot: [0, 0, 12]}
+  - {group: frame, mat: axle, cone: {a: [-0.86, 0.3, 0.24], b: [0.86, 0.3, 0.24], r1: 0.035, r2: 0.035}}
+  - {group: frame, mat: frame, box: {c: [0, 0.3, 0.5], half: [0.88, 0.05, 0.035]}}
+  - {group: frame, mat: frame, box: {c: [-0.6, 0.3, 0.38], half: [0.035, 0.035, 0.12]}}
+  - {group: frame, mat: frame, box: {c: [0.6, 0.3, 0.38], half: [0.035, 0.035, 0.12]}}
+  - {group: frame, mat: frame, rot: [0, 0, 6], box: {c: [0.1, 0.14, 0.06], half: [0.7, 0.04, 0.035]}}

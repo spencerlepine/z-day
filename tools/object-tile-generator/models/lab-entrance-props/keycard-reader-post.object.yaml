@@ -1,0 +1,38 @@
+# A keycard reader post (1x1): a squat yellow-and-black hazard-banded steel bollard on a bolted base
+# plate, a grey reader box on top angled to the lane, its card slot and a dead status lamp. A prop —
+# no key gating. Collides on its foot. Base for keycard-reader-post-locked and -smashed.
+name: keycard-reader-post
+description: A hazard-banded steel post with a keycard reader box on top, its status lamp dead.
+cells: [1, 1]
+foot: [8, 14]
+box: [6, 4]
+shadow: {rx: 4, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  base:   {ramp: cabin-iron, bands: [-0.3, 0.2, 0.7]}
+  post:   {ramp: fire-hydrant-yellow, bands: [-0.3, 0.2, 0.7]}
+  band:   {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  box:    {ramp: station-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  slot:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 4}
+  lamp:   {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 5}
+
+groups:
+  post: {k: 0.0}
+  head: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: post, mat: base, box: {c: [0, 0.2, 0.015], half: [0.16, 0.14, 0.015]}}
+  - group: post
+    mat: post
+    cone: {a: [0, 0.2, 0.0], b: [0, 0.2, 0.52], r1: 0.08, r2: 0.08}
+    regions:
+      - {where: "np.floor((z + x * 0.5) * 9) % 2 == 0", mat: band}
+  - group: head
+    mat: box
+    rot: [20, 0, 0]
+    box: {c: [0, 0.18, 0.61], half: [0.13, 0.07, 0.1], radius: 0.015}
+    regions:
+      - {where: "(y < 0.15) & (abs(x) < 0.06) & (abs(z - 0.575) < 0.012)", mat: slot}
+      - {where: "(y < 0.15) & (abs(x) < 0.03) & (abs(z - 0.66) < 0.025)", mat: lamp}

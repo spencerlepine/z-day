@@ -1,0 +1,50 @@
+# Roadside diner sign, 2x3 cells: a tall galvanized pole at the cell seam carrying a soot-dark board in a
+# dull stainless frame, EAT spelled big in dead pink-white neon tube (a stroke or two broken out), and a
+# small faded-red strip lower on the pole. Generated letter strokes are face `regions`. Only the pole blocks.
+name: diner-sign-faded
+description: A roadside diner sign on a tall steel pole, a soot-dark board in a dull steel frame, EAT in dead pink-white neon with a tube broken out, a small strip below.
+cells: [2, 3]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:   {ramp: trash-can-steel}
+  frame:  {ramp: trash-can-steel, bands: [-0.95, -0.8, 0.2]}
+  board:  {ramp: tank-wreck-char, bands: [-0.95, -0.8, 0.2]}
+  stripe: {ramp: trash-can-steel, bands: [-0.95, -0.8, 0.2], priority: 2}
+  tube:   {ramp: roadside-neon-dead-pink, bands: [-0.95, -0.8, 0.2], priority: 3}
+  sboard: {ramp: fire-hydrant-red, bands: [-0.95, -0.8, 0.2]}
+  stube:  {ramp: roadside-neon-dead-pink, bands: [-0.95, -0.8, 0.2], priority: 3}
+
+foot: [16, 45]
+box: [4, 3]
+shadow: {rx: 4, ry: 1.5}
+seed: 13
+
+groups:
+  post: {k: 0.0}
+  sign: {k: 0.0, join: 0.0}
+
+parts:
+- {name: post, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0, 1.85], r1: 0.07, r2: 0.065}}
+- {name: strip, group: sign, mat: sboard, box: {c: [0, -0.04, 1.52], half: [0.56, 0.035, 0.13], radius: 0.015}, regions: [
+    {where: "(x > -0.41) & (x < -0.31) & (z > 1.45) & (z < 1.6)", mat: stube},
+    {where: "(x > -0.23) & (x < -0.13) & (z > 1.45) & (z < 1.6)", mat: stube},
+    {where: "(x > 0.13) & (x < 0.23) & (z > 1.45) & (z < 1.6)", mat: stube},
+    {where: "(x > 0.31) & (x < 0.41) & (z > 1.45) & (z < 1.6)", mat: stube},
+  ]}
+- {name: frame, group: sign, mat: frame, box: {c: [0, -0.02, 2.34], half: [0.89, 0.045, 0.61], radius: 0.02}}
+- name: face
+  group: sign
+  mat: board
+  box: {c: [0, -0.06, 2.34], half: [0.84, 0.02, 0.56]}
+  regions:
+    # dead neon letters; the gaps are tube segments that broke out
+    - {where: "(x > -0.73) & (x < -0.64) & (z > 1.98) & (z < 2.66)", mat: tube}
+    - {where: "(x > -0.73) & (x < -0.33) & (z > 2.57) & (z < 2.66)", mat: tube}
+    - {where: "(x > -0.73) & (x < -0.45) & (z > 2.275) & (z < 2.365)", mat: tube}
+    - {where: "(x > -0.73) & (x < -0.33) & (z > 1.98) & (z < 2.07)", mat: tube}
+    - {where: "(x > -0.2) & (x < -0.11) & (z > 1.98) & (z < 2.66)", mat: tube}
+    - {where: "(x > 0.11) & (x < 0.2) & (z > 1.98) & (z < 2.66)", mat: tube}
+    - {where: "(x > -0.2) & (x < 0.2) & (z > 2.57) & (z < 2.66)", mat: tube}
+    - {where: "(x > -0.2) & (x < 0.2) & (z > 2.275) & (z < 2.365)", mat: tube}
+    - {where: "(x > 0.33) & (x < 0.73) & (z > 2.57) & (z < 2.66)", mat: tube}

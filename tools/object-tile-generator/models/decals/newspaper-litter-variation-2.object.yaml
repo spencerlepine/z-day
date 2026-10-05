@@ -1,0 +1,10 @@
+# Outdoor litter, variation 2: variation-1's newspaper sheet mirrored (print columns on the east).
+# Walk-through: no collider.
+name: newspaper-litter-variation-2
+description: A damp sheet of old newspaper lying in the street.
+cells: [1, 1]
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+instances:
+  - include: newspaper-litter-variation-1.object.yaml
+    foot: [8, 9]
+    mirror: true

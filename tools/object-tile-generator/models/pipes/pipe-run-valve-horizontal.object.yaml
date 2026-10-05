@@ -1,0 +1,29 @@
+# Above-ground pipe run lying east-west (3x1) with a gate valve at mid-length: pipe-run-horizontal
+# plus a cast-iron valve body on the run, its stem and a big red hand wheel flat on top. Same
+# footprint and collider as the plain run.
+name: pipe-run-valve-horizontal
+description: A rusty above-ground steel pipe run lying east-west, a gate valve with a red hand wheel at mid-length.
+cells: [3, 1]
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  iron:  {ramp: cabin-iron, bands: [-0.7, -0.2, 0.3]}
+  wheel: {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+instances:
+  - include: pipe-run-horizontal.object.yaml
+    foot: [24, 14]
+  # the valve, drawn over the run; no collider of its own
+  - foot: [24, 14]
+    box: null
+    groups:
+      valve: {k: 0.0}
+      wheel: {k: 0.0, join: 0.0}
+    parts:
+      - {group: valve, mat: iron, box: {c: [0, 0.22, 0.3], half: [0.11, 0.12, 0.17], radius: 0.03}}
+      - {group: valve, mat: iron, box: {c: [0, 0.22, 0.5], half: [0.07, 0.07, 0.05], radius: 0.02}}
+      - {group: valve, mat: flange, cone: {a: [0, 0.22, 0.54], b: [0, 0.22, 0.64], r1: 0.025, r2: 0.025}}
+      - {group: wheel, mat: wheel, ellipsoid: {c: [0, 0.22, 0.62], r: [0.3, 0.26, 0.03]}}
+      - {group: wheel, mat: wheel, op: subtract, ellipsoid: {c: [0, 0.22, 0.62], r: [0.2, 0.17, 0.1]}}
+      - {group: wheel, mat: wheel, box: {c: [0, 0.22, 0.62], half: [0.24, 0.025, 0.02]}}
+      - {group: wheel, mat: wheel, box: {c: [0, 0.22, 0.62], half: [0.025, 0.21, 0.02]}}

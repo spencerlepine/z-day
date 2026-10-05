@@ -1,0 +1,91 @@
+# Abandoned '90s boxy modular ambulance, east-west (5x3 cells), nose east: a van cab and short hood
+# in front of a tall square patient box, faded off-white with a muted rust-red stripe round the box
+# and cab, red beacons on the box's top corners, a red cross panel on the box flank, rear doors with
+# small windows. Base for every ambulance on the vehicles sheet: the burnt one overrides materials;
+# the vertical facings include it with `turn: -90, pivot: [0.75, 1.6]`, which spins it nose-south
+# onto y 0..4.7 m. Material slots: paint, stripe, cross, roof, glass, chrome, lamp, beacon, tail,
+# tire, hub, under, rust. Origin = the south side at mid-length on the ground; the collider is the
+# van's projected ground footprint north of it.
+name: ambulance-horizontal
+description: An abandoned boxy '90s ambulance, east-west, faded off-white with a rust-red stripe, beacons dark.
+cells: [5, 3]
+foot: [40, 46]
+box: [74, 16]
+shadow: {rx: 37, ry: 8, dy: -8}
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  paint:  {ramp: ambulance-paint, bands: [-0.3, 0.1, 0.6]}
+  roof:   {ramp: ambulance-paint, bands: [-0.3, 0.1, 0.6]}
+  stripe: {ramp: ambulance-stripe, bands: [-0.3, 0.1, 0.6], priority: 2}
+  cross:  {ramp: ambulance-stripe, bands: [-0.3, 0.1, 0.6], priority: 2.5}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  chrome: {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lamp:   {ramp: picket-fence-paint, bands: [-0.3, 0.2, 0.7], priority: 3}
+  beacon: {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tail:   {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  tire:   {ramp: tire-single-rubber, bands: [-0.2, 0.3, 0.8]}
+  hub:    {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  under:  {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  wheels: {k: 0.0}
+  body: {k: 0.03, join: 0.0}
+  cab: {k: 0.03, join: 0.0}
+  box: {k: 0.02, join: 0.0}
+  trim: {k: 0.0, join: 0.0}
+
+parts:
+  # wheels: front under the cab, rear under the box; hub caps on the south faces, the chassis between
+  - {group: wheels, mat: tire, cone: {a: [1.62, 0.35, 0.3], b: [1.62, 1.35, 0.3], r1: 0.29, r2: 0.29}}
+  - {group: wheels, mat: tire, cone: {a: [-1.35, 0.35, 0.3], b: [-1.35, 1.35, 0.3], r1: 0.29, r2: 0.29}}
+  - {group: wheels, mat: hub, cone: {a: [1.62, 0.07, 0.3], b: [1.62, 0.1, 0.3], r1: 0.13, r2: 0.13}}
+  - {group: wheels, mat: hub, cone: {a: [-1.35, 0.07, 0.3], b: [-1.35, 0.1, 0.3], r1: 0.13, r2: 0.13}}
+  - {group: wheels, mat: under, box: {c: [0, 0.85, 0.32], half: [2.1, 0.62, 0.08]}}
+  # van front: the short hood and fenders, the cab with its windshield and door glass
+  - name: hood
+    group: body
+    mat: paint
+    box: {c: [1.72, 0.85, 0.6], half: [0.6, 0.8, 0.26], radius: 0.06}
+    regions:
+      - {where: "abs(z - 0.76) < 0.06", mat: stripe}
+      - {where: "(z < 0.42) & ((y < 0.1) | (y > 1.6))", mat: rust}
+  - {group: body, op: subtract, mat: paint, cone: {a: [1.62, -0.2, 0.3], b: [1.62, 1.9, 0.3], r1: 0.32, r2: 0.32}}
+  - name: cab
+    group: cab
+    mat: paint
+    box: {c: [1.1, 0.85, 1.12], half: [0.36, 0.8, 0.66], radius: 0.06}
+    regions:
+      - {where: "abs(z - 0.92) < 0.06", mat: stripe}
+      - {where: "(z > 1.12) & (z < 1.62) & (x > 0.88)", mat: glass}
+      - {where: "z > 1.7", mat: roof}
+  # windshield: a raked wedge cut off the cab's front top edge
+  - {group: cab, op: subtract, mat: paint, box: {c: [1.66, 0.85, 1.9], half: [0.3, 0.9, 0.4]}, rot: [-30, 0, 0]}
+  # the patient box: tall, square, a touch wider than the cab; stripe band, red cross panel, rear door
+  # windows and seam; rust along the bottom edge
+  - name: box
+    group: box
+    mat: paint
+    box: {c: [-0.75, 0.85, 1.2], half: [1.55, 0.84, 0.82], radius: 0.04}
+    regions:
+      - {where: "abs(z - 0.92) < 0.07", mat: stripe}
+      - {where: "(abs(x + 0.55) < 0.17) & (abs(z - 1.5) < 0.06) & (y < 0.2)", mat: cross}
+      - {where: "(abs(x + 0.55) < 0.06) & (abs(z - 1.5) < 0.17) & (y < 0.2)", mat: cross}
+      - {where: "(x < -2.26) & (z > 1.28) & (z < 1.62) & (abs(y - 0.85) > 0.08) & (abs(y - 0.85) < 0.6)", mat: glass}
+      - {where: "(x < -2.26) & (abs(y - 0.85) < 0.03)", mat: under}
+      - {where: "(z < 0.48) & ((y < 0.07) | (y > 1.63))", mat: rust}
+  - {group: box, op: subtract, mat: paint, cone: {a: [-1.35, -0.2, 0.3], b: [-1.35, 1.9, 0.3], r1: 0.32, r2: 0.32}}
+  # trim: bumpers, grille, headlights, tail lights, the box-top beacons and the cab roof light
+  - {group: trim, mat: chrome, box: {c: [2.32, 0.85, 0.46], half: [0.04, 0.8, 0.07], radius: 0.02}}
+  - {group: trim, mat: chrome, box: {c: [-2.32, 0.85, 0.46], half: [0.04, 0.8, 0.07], radius: 0.02}}
+  - {group: trim, mat: under, box: {c: [2.32, 0.85, 0.66], half: [0.03, 0.36, 0.1]}, regions: [{where: "np.floor(z * 32) % 2 == 0", mat: chrome}]}
+  - {group: trim, mat: lamp, box: {c: [2.32, 0.24, 0.66], half: [0.03, 0.16, 0.07]}}
+  - {group: trim, mat: lamp, box: {c: [2.32, 1.46, 0.66], half: [0.03, 0.16, 0.07]}}
+  - {group: trim, mat: tail, box: {c: [-2.32, 0.12, 0.72], half: [0.03, 0.08, 0.14]}}
+  - {group: trim, mat: tail, box: {c: [-2.32, 1.58, 0.72], half: [0.03, 0.08, 0.14]}}
+  - {group: trim, mat: beacon, box: {c: [0.66, 0.16, 2.06], half: [0.1, 0.12, 0.05], radius: 0.02}}
+  - {group: trim, mat: beacon, box: {c: [0.66, 1.54, 2.06], half: [0.1, 0.12, 0.05], radius: 0.02}}
+  - {group: trim, mat: beacon, box: {c: [-2.16, 0.16, 2.06], half: [0.1, 0.12, 0.05], radius: 0.02}}
+  - {group: trim, mat: beacon, box: {c: [-2.16, 1.54, 2.06], half: [0.1, 0.12, 0.05], radius: 0.02}}

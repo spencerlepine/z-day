@@ -1,0 +1,61 @@
+# Base crushed car stack: three cars flattened by the junkyard baler into ~0.3 m slabs, stacked
+# east-west and slightly skewed, rust bleeding through the faded paint, a dark crease where the
+# windows folded in. Junkyard filler beside scrap piles / tires.
+# Origin = the south side at mid-length on the ground; the collider is the stack's ground footprint.
+# Each slab is its own group (join: 0) so the outline separates the cars. Variants include this
+# file and override the paint_* materials (+ mirror).
+name: crushed-car-stack-variation-1
+description: Three rusted cars crushed flat and stacked, junkyard scrap.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 12]
+shadow: {rx: 22, ry: 6, dy: -6}
+seed: 31
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  paint_a: {ramp: shipping-container-bluegrey, bands: [-0.3, 0.1, 0.6]}
+  paint_b: {ramp: humvee-tan, bands: [-0.3, 0.1, 0.6]}
+  paint_c: {ramp: barn-tractor, bands: [-0.3, 0.1, 0.6]}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  crease:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  under:   {ramp: tank-wreck-char, bands: [-0.3, 0.2, 0.7]}
+  tire:    {ramp: tire-single-rubber, bands: [-0.2, 0.3, 0.8]}
+  hub:     {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  car_a: {k: 0.02}
+  car_b: {k: 0.02, join: 0.0}
+  car_c: {k: 0.02, join: 0.0}
+  wheel: {k: 0.0, join: 0.0}
+
+parts:
+  # bottom car: blue-grey, longest, its sill rusted through, one flattened wheel still on
+  - group: car_a
+    mat: paint_a
+    box: {c: [0.16, 0.64, 0.16], half: [1.18, 0.6, 0.15], radius: 0.04}
+    noise: {amp: 0.02, freq: 7, seed: 1}
+    regions:
+      - {where: "(abs(z - 0.19) < 0.035) & (abs(x - 0.1) < 0.7)", mat: crease}
+      - {where: "(z < 0.06) | (np.sin(x*5 + y*3) * np.sin(z*14 + x*3) > 0.72)", mat: rust}
+  - {group: wheel, mat: tire, cone: {a: [0.9, 0.0, 0.13], b: [0.9, 0.06, 0.13], r1: 0.13, r2: 0.13}}
+  - {group: wheel, mat: hub, cone: {a: [0.9, -0.02, 0.13], b: [0.9, 0.0, 0.13], r1: 0.06, r2: 0.06}}
+  # middle car: faded tan, shoved a little west and turned off square
+  - group: car_b
+    mat: paint_b
+    rot: [0, 4, 0]
+    box: {c: [-0.2, 0.68, 0.47], half: [1.12, 0.56, 0.15], radius: 0.04}
+    noise: {amp: 0.02, freq: 7, seed: 2}
+    regions:
+      - {where: "(abs(z - 0.5) < 0.035) & (abs(x + 0.25) < 0.65)", mat: crease}
+      - {where: "(z < 0.36) | (np.sin(x*5 - y*4) * np.sin(z*14 - x*4) > 0.72)", mat: rust}
+  # top car: chalky red, east, tipped a few degrees; its folded roof shows dark glass on top
+  - group: car_c
+    mat: paint_c
+    rot: [-2, -5, 2]
+    box: {c: [0.1, 0.62, 0.77], half: [1.0, 0.5, 0.14], radius: 0.04}
+    noise: {amp: 0.025, freq: 7, seed: 3}
+    regions:
+      - {where: "(z > 0.87) & (abs(x - 0.05) < 0.42) & (abs(y - 0.62) < 0.3)", mat: crease}
+      - {where: "(abs(z - 0.79) < 0.035) & (abs(x - 0.1) < 0.6)", mat: crease}
+      - {where: "(z < 0.67) | (np.sin(x*6 + y*5) * np.sin(z*12 + y*6) > 0.72)", mat: rust}

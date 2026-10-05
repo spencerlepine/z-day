@@ -1,0 +1,11 @@
+# Field hay bale (1x1): barn-props' hay-bale left out in a field, weathered. Collides on its footprint.
+name: field-hay-bale
+description: A square straw bale left out in the field, tied with two strands of faded orange twine.
+cells: [1, 1]
+foot: [8, 15]
+box: [13, 5]
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - include: ../barn-props/hay-bale.object.yaml
+    foot: [8, 15]
+    seed: 5

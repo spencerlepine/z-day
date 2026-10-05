@@ -1,0 +1,35 @@
+# A shelled kitchen chair (1x1): a veneered wooden spindle-back chair still standing, its seat grey with
+# fallen plaster, a chunk of ceiling on it. For the shelled skin; twin of chair-burnt. Collides on its footprint.
+name: chair-dusty
+description: A wooden spindle-back kitchen chair grey with fallen plaster, a chunk of ceiling on the seat.
+cells: [1, 1]
+foot: [8, 13]
+box: [8, 5]
+shadow: {rx: 5, ry: 2, dy: -1}
+seed: 19
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  wood: {ramp: house-veneer, bands: [-0.3, 0.2, 0.7]}
+  leg:  {ramp: house-veneer, bands: [-0.6, -0.2, 0.3]}
+  dust: {ramp: ruin-dust, bands: [-0.1, 0.35, 0.8], priority: 2}
+  conc: {ramp: jersey_barrier_concrete, bands: [-0.2, 0.25, 0.7]}
+
+groups:
+  frame: {k: 0.0}
+  seat: {k: 0.0, join: 0.0}
+  chunk: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: frame, mat: leg, box: {c: [-0.14, -0.14, 0.19], half: [0.025, 0.025, 0.19]}}
+  - {group: frame, mat: leg, box: {c: [0.14, -0.14, 0.19], half: [0.025, 0.025, 0.19]}}
+  - {group: frame, mat: wood, box: {c: [-0.14, 0.14, 0.36], half: [0.025, 0.025, 0.36]}, regions: [{where: "z > 0.68", mat: dust}]}
+  - {group: frame, mat: wood, box: {c: [0.14, 0.14, 0.36], half: [0.025, 0.025, 0.36]}, regions: [{where: "z > 0.68", mat: dust}]}
+  - {group: frame, mat: wood, box: {c: [0, 0.14, 0.66], half: [0.14, 0.02, 0.04]}, regions: [{where: "z > 0.68", mat: dust}]}
+  - {group: frame, mat: wood, box: {c: [-0.05, 0.14, 0.52], half: [0.018, 0.015, 0.12]}}
+  - {group: frame, mat: wood, box: {c: [0.05, 0.14, 0.52], half: [0.018, 0.015, 0.12]}}
+  - group: seat
+    mat: wood
+    box: {c: [0, 0, 0.39], half: [0.17, 0.17, 0.025], radius: 0.01}
+    regions: [{where: "(z > 0.4) & (np.sin(x * 29 + y * 17) > -0.3)", mat: dust}]
+  - {group: chunk, mat: conc, rot: [10, 25, -15], box: {c: [0.04, -0.03, 0.45], half: [0.08, 0.07, 0.04], radius: 0.015}}

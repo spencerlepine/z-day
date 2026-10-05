@@ -1,0 +1,47 @@
+# The surgical lamp toppled (1x2), for the ransacked skin: surgical-lamp knocked over flat on the floor,
+# the pole lying north from its star base, one dome on its back and the other on its rim with the lens
+# cracked dark, glass glinting round it. Same cells and collider.
+name: surgical-lamp-toppled
+description: The twin-head surgical lamp knocked flat, its pole on the floor, one dome on its rim with the lens smashed.
+cells: [1, 2]
+foot: [8, 28]
+box: [8, 4]
+shadow: {rx: 5, ry: 1.5, dy: 0}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6]}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  dome:   {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+  lens:   {ramp: clinic-lightbox, bands: [-0.4, 0.2], priority: 2}
+  broken: {ramp: house-screen, bands: [-0.3, 0.2, 0.7], priority: 3}
+  glass:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.1, 0.5], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  pole: {k: 0.0, join: 0.0}
+  heads: {k: 0.0, join: 0.0}
+
+parts:
+  # the star base tipped up on two casters at the south
+  - {group: base, mat: chrome, cone: {a: [-0.12, 0.08, 0.12], b: [0.1, 0.0, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [-0.12, 0.08, 0.12], b: [-0.32, 0.02, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [-0.12, 0.08, 0.12], b: [-0.16, -0.08, 0.26], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: wheel, ellipsoid: {c: [0.1, 0.0, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: base, mat: wheel, ellipsoid: {c: [-0.32, 0.02, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: base, mat: wheel, ellipsoid: {c: [-0.16, -0.08, 0.28], r: [0.03, 0.03, 0.025]}}
+  # the pole flat on the floor, running off north-east, the yoke across its end
+  - {group: pole, mat: chrome, cone: {a: [-0.1, 0.12, 0.08], b: [0.12, 1.12, 0.035], r1: 0.035, r2: 0.03}}
+  - {group: pole, mat: chrome, cone: {a: [-0.08, 1.2, 0.035], b: [0.3, 1.1, 0.035], r1: 0.028, r2: 0.028}}
+  # one dome on its back, lens up; the other on its rim, lens smashed dark
+  - group: heads
+    mat: dome
+    cone: {a: [-0.2, 1.4, 0.04], b: [-0.2, 1.4, 0.13], r1: 0.09, r2: 0.18}
+    regions:
+      - {where: "z > 0.12", mat: lens}
+  - {group: heads, mat: dome, ellipsoid: {c: [0.28, 1.3, 0.17], r: [0.16, 0.07, 0.16]}}
+  - {group: heads, mat: broken, ellipsoid: {c: [0.28, 1.24, 0.17], r: [0.12, 0.02, 0.12]}}
+  - {group: heads, mat: glass, box: {c: [0.1, 0.85, 0.01], half: [0.04, 0.02, 0.01]}}
+  - {group: heads, mat: glass, box: {c: [0.32, 0.95, 0.01], half: [0.03, 0.03, 0.01]}}
+  - {group: heads, mat: glass, box: {c: [-0.25, 1.0, 0.01], half: [0.03, 0.02, 0.01]}}

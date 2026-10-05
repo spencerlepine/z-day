@@ -1,0 +1,28 @@
+# Square hay bale (1x1): one small rectangular straw bale lying on its side, two strands of orange
+# baling twine round it, loose wisps at the cut ends. Collides on its footprint.
+# Base for hay-bale-moldy and hay-bale-pitchfork.
+name: hay-bale
+description: A square straw bale tied with two strands of faded orange baling twine.
+cells: [1, 1]
+foot: [8, 15]
+box: [13, 5]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.08, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  hay:   {ramp: barn-hay, bands: [-0.3, 0.25, 0.75]}
+  cut:   {ramp: barn-hay, bands: [-0.6, -0.1, 0.5]}
+  twine: {ramp: barn-twine, bands: [-0.3, 0.3], priority: 3}
+
+groups:
+  bale: {k: 0.0}
+
+parts:
+  - group: bale
+    mat: hay
+    box: {c: [0, 0.3, 0.2], half: [0.38, 0.2, 0.19], radius: 0.05}
+    noise: {amp: 0.012, freq: 22}
+    regions:
+      - {where: "abs(x) > 0.36", mat: cut}
+      - {where: "abs(abs(x) - 0.17) < 0.028", mat: twine}

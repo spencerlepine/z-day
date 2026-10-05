@@ -1,0 +1,14 @@
+# Crushed car stack, variant: the base three-car stack mirrored east-west, repainted oxide-red /
+# olive / blue-grey.
+name: crushed-car-stack-variation-2
+description: Three rusted cars crushed flat and stacked, junkyard scrap (oxide-red / olive / blue-grey).
+cells: [3, 2]
+instances:
+  - include: crushed-car-stack-variation-1.object.yaml
+    foot: [24, 29]
+    seed: 32
+    mirror: true
+materials:
+  paint_a: {ramp: shipping-container-rust, bands: [-0.3, 0.1, 0.6]}
+  paint_b: {ramp: shipping-container-olive, bands: [-0.3, 0.1, 0.6]}
+  paint_c: {ramp: shipping-container-bluegrey, bands: [-0.3, 0.1, 0.6]}

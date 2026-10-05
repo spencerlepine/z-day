@@ -1,0 +1,27 @@
+# The police cruiser's roof light bar, red lens west / south, blue east / north, on a dark base:
+# not a sheet object, only the second instance of the police-cruiser-* models (sits on
+# sedan-horizontal's roof at z 1.02; same foot, turn and pivot as the car instance, `box: null`).
+name: police-lightbar
+description: A police roof light bar, a red and a blue lens on a dark base.
+cells: [3, 2]
+foot: [24, 29]
+box: null
+seed: 1
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  barbase: {ramp: trash-can-bag, bands: [-0.3, 0.2, 0.7]}
+  red:     {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 2}
+  blue:    {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7], priority: 2}
+
+groups:
+  bar: {k: 0.02}
+
+parts:
+  - name: lightbar
+    group: bar
+    mat: barbase
+    box: {c: [-0.12, 0.65, 1.08], half: [0.11, 0.5, 0.06], radius: 0.03}
+    regions:
+      - {where: "(z > 1.06) & (y < 0.6)", mat: red}
+      - {where: "(z > 1.06) & (y > 0.7)", mat: blue}

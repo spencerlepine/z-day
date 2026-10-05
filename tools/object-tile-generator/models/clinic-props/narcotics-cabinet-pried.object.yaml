@@ -1,0 +1,50 @@
+# The narcotics cabinet pried (1x2), for the ransacked skin: narcotics-cabinet crowbarred open, the hasp
+# snapped and the padlock on the floor, one door wrenched half off its hinges and swung out, the other
+# buckled, the shelves stripped but for a tipped bottle and spilt pills on the floor. Same footprint
+# and collider.
+name: narcotics-cabinet-pried
+description: The narcotics cabinet crowbarred open, a door wrenched off its hinges, shelves stripped, pills spilt on the floor.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 8]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.25, 0.25]}
+  inside: {ramp: house-plastic, bands: [0.4, 0.8, 0.95], priority: 2}
+  shelf:  {ramp: payphone-steel, bands: [-0.9, -0.6, -0.2], priority: 3}
+  band:   {ramp: fire-hydrant-red, bands: [-0.3, 0.2, 0.7], priority: 3}
+  amber:  {ramp: cellar-jar-peach, bands: [-0.3, 0.2, 0.7], priority: 4}
+  pill:   {ramp: house-porcelain, bands: [-0.3, 0.2, 0.7], priority: 4}
+  lock:   {ramp: church-brass, bands: [-0.3, 0.2, 0.7], priority: 5}
+
+groups:
+  body: {k: 0.0}
+  stock: {k: 0.0, join: 0.0}
+  front: {k: 0.0, join: 0.0}
+
+parts:
+  # the cabinet built from panels, its stripped inside showing
+  - {group: body, mat: inside, box: {c: [0, 0.55, 0.72], half: [0.37, 0.03, 0.68]}}
+  - {group: body, mat: steel, box: {c: [-0.38, 0.36, 0.72], half: [0.025, 0.22, 0.72], radius: 0.01}}
+  - {group: body, mat: steel, box: {c: [0.38, 0.36, 0.72], half: [0.025, 0.22, 0.72], radius: 0.01}}
+  - {group: body, mat: steel, box: {c: [0, 0.36, 0.03], half: [0.4, 0.22, 0.03], radius: 0.01}}
+  - group: body
+    mat: steel
+    box: {c: [0, 0.36, 1.38], half: [0.4, 0.22, 0.06], radius: 0.01}
+    regions:
+      - {where: "(y < 0.15) & (abs(z - 1.38) < 0.04)", mat: band}
+  - {group: stock, mat: shelf, box: {c: [0, 0.4, 0.45], half: [0.35, 0.16, 0.015]}}
+  - {group: stock, mat: shelf, box: {c: [0, 0.4, 0.8], half: [0.35, 0.16, 0.015]}}
+  - {group: stock, mat: shelf, box: {c: [0, 0.4, 1.12], half: [0.35, 0.16, 0.015]}}
+  - {group: stock, mat: amber, rot: [0, 0, 0], cone: {a: [0.12, 0.36, 0.83], b: [0.26, 0.3, 0.83], r1: 0.04, r2: 0.04}}
+  # the doors: one buckled and ajar, one wrenched out and hanging
+  - {group: front, mat: steel, box: {c: [0.22, 0.12, 0.72], half: [0.16, 0.015, 0.64], radius: 0.01}}
+  - {group: front, mat: steel, rot: [0, 50, 0], box: {c: [-0.34, 0.02, 0.66], half: [0.012, 0.15, 0.6], radius: 0.01}}
+  # the snapped padlock and spilt pills on the floor
+  - {group: front, mat: lock, box: {c: [-0.1, 0.0, 0.03], half: [0.04, 0.03, 0.03], radius: 0.012}}
+  - {group: front, mat: pill, ellipsoid: {c: [0.05, 0.03, 0.012], r: [0.025, 0.02, 0.012]}}
+  - {group: front, mat: amber, ellipsoid: {c: [0.14, 0.0, 0.012], r: [0.02, 0.02, 0.012]}}
+  - {group: front, mat: pill, ellipsoid: {c: [0.24, 0.04, 0.012], r: [0.02, 0.02, 0.012]}}

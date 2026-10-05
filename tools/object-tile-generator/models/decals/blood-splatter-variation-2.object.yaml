@@ -1,0 +1,12 @@
+# Outdoor blood splatter, variation 2: variation-1's splash mirrored and reseeded.
+# Walk-through: no collider.
+name: blood-splatter-variation-2
+description: A dried splash of dark blood with flung droplets.
+cells: [1, 1]
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+instances:
+  - include: blood-splatter-variation-1.object.yaml
+    foot: [8, 8]
+    seed: 7
+    mirror: true
+    stretch: [0.95, 1.1, 1.0]

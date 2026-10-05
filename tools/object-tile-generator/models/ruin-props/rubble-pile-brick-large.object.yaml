@@ -1,0 +1,54 @@
+# A big brick-rubble heap (2x2): a collapsed brick wall — a slumped mound of loose red bricks and
+# mortar dust, a still-bonded chunk of wall lying tipped across the back, a concrete lintel stub with
+# rebar. Blocks both rows. Twin of rubble-pile-large (brick instead of concrete). Generic.
+name: rubble-pile-brick-large
+description: A slumped heap of loose bricks and mortar dust, a bonded chunk of wall tipped across the back.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 18]
+shadow: {rx: 14, ry: 4, dy: -6}
+seed: 4
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.9, threshold: 0.3}}
+
+materials:
+  dust:   {ramp: ruin-dust, bands: [0.15, 0.55, 0.9]}
+  grime:  {ramp: jersey_barrier_grime, bands: [-0.3, 0.2, 0.7]}
+  brick:  {ramp: ruin-brick, bands: [-0.2, 0.25, 0.7]}
+  mortar: {ramp: ruin-dust, bands: [-0.3, 0.2, 0.7], priority: 2}
+  conc:   {ramp: jersey_barrier_concrete, bands: [-0.2, 0.25, 0.7]}
+  brk:    {ramp: ruin-break, bands: [0.0, 0.5], priority: 2}
+  rebar:  {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 3}
+
+groups:
+  mound: {k: 0.08}
+  wall: {k: 0.0, join: 0.0}
+  lintel: {k: 0.0, join: 0.0}
+  bricks: {k: 0.0, join: 0.0}
+  bars: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: mound, mat: brick, ellipsoid: {c: [0, 0.75, 0.0], r: [0.88, 0.7, 0.32]}, noise: {amp: 0.08, freq: 9, seed: 1},
+     regions: [{where: "np.sin(x*23 + z*9) * np.sin(y*19 - z*7) > 0.35", mat: dust}, {where: "np.sin(x*7 - y*11) > 0.8", mat: grime}]}
+  - {group: mound, mat: brick, ellipsoid: {c: [-0.3, 1.05, 0.12], r: [0.48, 0.4, 0.3]}, noise: {amp: 0.08, freq: 9, seed: 2},
+     regions: [{where: "np.sin(x*23 + z*9) * np.sin(y*19 - z*7) > 0.35", mat: dust}]}
+  # a bonded chunk of wall lying tipped across the back
+  - group: wall
+    mat: brick
+    rot: [55, 0, 8]
+    box: {c: [0.05, 1.12, 0.42], half: [0.62, 0.11, 0.3], radius: 0.01}
+    noise: {amp: 0.015, freq: 10, seed: 3}
+    regions:
+      - {where: "abs(np.mod(y * 0.57 + z * 0.82 + 0.02, 0.1) - 0.05) < 0.012", mat: mortar}
+      - {where: "abs(np.mod(x + 0.5 * np.floor((y * 0.57 + z * 0.82 + 0.02) / 0.1) * 0.12, 0.24) - 0.12) < 0.012", mat: mortar}
+  # a concrete lintel stub with its rebar
+  - group: lintel
+    mat: conc
+    rot: [0, -10, -30]
+    box: {c: [0.55, 0.45, 0.2], half: [0.3, 0.1, 0.1], radius: 0.01}
+    regions: [{where: "x > 0.75", mat: brk}]
+  - {group: bars, mat: rebar, cone: {a: [0.8, 0.32, 0.22], b: [0.9, 0.2, 0.6], r1: 0.035, r2: 0.035}}
+  # loose bricks tumbled to the front
+  - {group: bricks, mat: brick, rot: [0, 0, 30], box: {c: [-0.45, 0.25, 0.05], half: [0.11, 0.06, 0.04], radius: 0.01}}
+  - {group: bricks, mat: brick, rot: [0, 0, -50], box: {c: [-0.15, 0.12, 0.05], half: [0.11, 0.06, 0.04], radius: 0.01}}
+  - {group: bricks, mat: brick, rot: [20, 0, 10], box: {c: [0.1, 0.4, 0.25], half: [0.11, 0.06, 0.04], radius: 0.01}}
+  - {group: bricks, mat: brick, rot: [0, 25, 80], box: {c: [-0.7, 0.55, 0.1], half: [0.11, 0.06, 0.04], radius: 0.01}}

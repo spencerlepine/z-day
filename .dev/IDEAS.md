@@ -11,6 +11,7 @@
   -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
 
 **P1 (nice-to-have)**
+-> Outdoor wall thats 1.2 full height, with footing bevel -> military concrete barriers (with broken variations, rebar..)
 -> Graffiti decals
 -> Remove the "D" to cut fence feature? Need to create cut sprites maybe..
 -> Fix fence sprite to have partially damage variations, when grenade impacts them

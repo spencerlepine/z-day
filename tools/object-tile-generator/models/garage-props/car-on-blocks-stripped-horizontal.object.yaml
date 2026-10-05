@@ -1,0 +1,9 @@
+# The car on blocks stripped east-west (3x2), nose to the east: car-on-blocks-stripped-vertical spun
+# `turn: 90` about `pivot: [0.345, 1.075]`, which lays it across the foot (the middle of the south
+# sill on the ground), scaled 0.86 to fit three cells. The collider is its projected ground footprint.
+name: car-on-blocks-stripped-horizontal
+description: A rusting sea-green sedan on cinder blocks, east-west, stripped, hood gone off a gutted engine bay, windshield caved in.
+cells: [3, 2]
+render: {margin: 1, depth_jump: 0.12, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+instances:
+  - {include: car-on-blocks-stripped-vertical.object.yaml, foot: [24, 29], seed: 1, scale: 0.86, turn: 90, pivot: [0.345, 1.075], box: [46, 12], shadow: {rx: 20, ry: 7, dy: -6}}

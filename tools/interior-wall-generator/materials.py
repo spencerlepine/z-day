@@ -20,6 +20,8 @@ Face `kind`: 'flat' (paint + mottle), 'panel' (vertical seams), 'blocks' (4px ru
 'corrugated' (ribbed sheet metal: `seam`, `screw`, `rust`, `rust_amount`), 'patchwork' (scrap sheets,
 and plywood over the corrugated ribs: + `rust_sheet`, `ply`, `grain`, `nail`), 'greenhouse' (glazing:
 `bar` (lit, shaded), `glint`, `algae`, `kick` (kickboard, its bar seam, its top rail)).
+'shelled' (raw concrete under chipped plaster, bullet pocks: `plaster`, `tie`, `pock`; optional `soot` +
+`soot_amount` blackening it toward the top). Optional cap `broken` (`rubble`, `rebar`): a crumbled, rebar-studded top.
 Optional `dado` on 'blocks' (two-tone paint): from face depth `at` down the blocks take its `ramp` /
 `joint`, a `stripe` line along the top of it.
 Optional `weather_tint`: the weathered twins' face blotches stain toward it (rust) instead of darkening.
@@ -322,6 +324,52 @@ MATERIALS = [
         floor=[(118, 110, 96), (128, 120, 106)],
         weather_tint=(80, 96, 62),
     ),
+    # Barn boards (barns, stables, farm outbuildings): faded barn-red vertical boards, the paint flaking
+    # to grey wood, daylight leaking through some of the gaps between them, a raw timber girt nailed
+    # across; dirt and loose straw at the foot, a packed-earth floor. Weathered twins strip toward the
+    # bare wood (`weather_tint`).
+    dict(
+        name='barn-board',
+        label='Barn board',
+        summary='faded barn-red vertical boards flaking to grey wood, daylight through the gaps, a raw timber girt, straw at the foot, on packed earth',
+        outline=[(36, 28, 26)],
+        cap=dict(ramp=[(132, 118, 100), (140, 126, 108)], joints=[5, 11], joint=(96, 84, 70)),
+        face=dict(kind='barnboard', ramp=[(128, 52, 42), (110, 44, 36), (119, 48, 39)],
+                  seam=(40, 28, 24), light=(236, 214, 156), wood=(130, 122, 108), girt=(124, 104, 80),
+                  nail=(70, 62, 56), straw=[(198, 170, 96), (170, 142, 78), (214, 190, 120)], dirt=(96, 78, 58),
+                  mottle=0.4),
+        floor=[(112, 92, 68), (120, 99, 74)],
+        weather_tint=(130, 122, 108),
+    ),
+    # Shelled concrete (war-torn concrete ruins): raw board-formed concrete under plaster knocked off in
+    # patches, bullet pocks, a broken-down cap of crumbled aggregate with rusted rebar ends poking up (a
+    # remnant's top, not a finished wall); dusty slab floor. Face kind `shelled`; `concrete-scorched` is the
+    # burnt-out twin, soot blackening it toward the top. Weathered twins grime toward the soot.
+    dict(
+        name='concrete-shelled',
+        label='Shelled concrete',
+        summary='raw board-formed concrete under chipped plaster, bullet pocks, a crumbled cap with rusted rebar poking up, on a dusty slab',
+        outline=[(34, 34, 38)],
+        cap=dict(ramp=[(138, 136, 130), (146, 144, 138)], joints=[], joint=(108, 106, 102),
+                 broken=dict(rubble=[(100, 98, 94), (168, 164, 156)], rebar=(124, 76, 48))),
+        face=dict(kind='shelled', ramp=[(126, 124, 118), (110, 108, 104), (118, 116, 111)],
+                  plaster=(172, 166, 154), tie=(72, 72, 74), pock=(56, 54, 54), mottle=0.35),
+        floor=[(118, 116, 110), (130, 128, 122)],
+        weather_tint=(70, 66, 62),
+    ),
+    dict(
+        name='concrete-scorched',
+        label='Scorched concrete',
+        summary='fire-gutted concrete, soot-blackened plaster blistered and flaking off the raw pour, darkest toward the top, bullet pocks, a crumbled cap, on an ashy slab',
+        outline=[(26, 24, 24)],
+        cap=dict(ramp=[(98, 94, 90), (106, 102, 98)], joints=[], joint=(76, 72, 70),
+                 broken=dict(rubble=[(66, 62, 60), (136, 130, 122)], rebar=(112, 68, 44))),
+        face=dict(kind='shelled', ramp=[(108, 104, 100), (92, 88, 84), (100, 96, 92)],
+                  plaster=(138, 130, 120), tie=(52, 50, 50), pock=(40, 38, 38),
+                  soot=(30, 27, 27), soot_amount=1.0, mottle=0.35),
+        floor=[(94, 90, 86), (104, 100, 96)],
+        weather_tint=(36, 32, 30),
+    ),
     # THE shared military wall (barracks, mess hall, armory, radio shack, command building, bunker
     # level 1): painted cinder block, light grey upper over an olive-drab lower band (`dado`, from face
     # depth `at` down, a dark painted line on top), black rubber base; sealed grey concrete floor.
@@ -364,6 +412,36 @@ MATERIALS = [
                   rust_amount=0.2, baseboard=(96, 76, 54), mottle=0.35),
         floor=[(124, 126, 122), (136, 138, 134)],
         weather_tint=(128, 80, 48),
+    ),
+    # THE shared bunker wall set (lab surface entrance, every bunker level): `bunker-steel`, heavy riveted plate
+    # butt-welded edge to edge under olive-grey military paint, chipped to bare steel, a riveted kick plate at a
+    # tall wall's foot; and `bunker-concrete`, smooth reinforced concrete in formwork panels with tie holes, a
+    # yellow-and-black hazard stripe over a painted grey-green wainscot on a tall wall's lower face; its weathered
+    # twins spall to bare rebar (`weather_spall`). Face kinds `bunker_steel` / `bunker_concrete`.
+    dict(
+        name='bunker-steel',
+        label='Bunker steel',
+        summary='heavy riveted steel plate, weld-beaded seams, olive-grey military paint chipped to bare steel, a riveted kick plate, on a steel deck',
+        outline=[(28, 30, 26)],
+        cap=dict(ramp=[(120, 124, 110), (128, 132, 118)], joints=[7], joint=(92, 96, 84)),
+        face=dict(kind='bunker_steel', ramp=[(104, 108, 92), (90, 94, 80), (97, 101, 86)],
+                  seam=(54, 58, 50), weld=(128, 130, 118), rivet=(140, 144, 126), bare=(132, 136, 140),
+                  plinth=(76, 80, 68), baseboard=(50, 52, 46), mottle=0.35),
+        floor=[(102, 104, 98), (114, 116, 110)],
+        weather_tint=(118, 78, 50),
+    ),
+    dict(
+        name='bunker-concrete',
+        label='Bunker concrete',
+        summary='smooth reinforced concrete in formwork panels with tie holes, a yellow-and-black hazard stripe over a grey-green painted wainscot, on sealed concrete',
+        outline=[(34, 34, 36)],
+        cap=dict(ramp=[(150, 148, 142), (158, 156, 150)], joints=[7, 15], joint=(124, 122, 116)),
+        face=dict(kind='bunker_concrete', ramp=[(140, 138, 130), (124, 122, 116), (132, 130, 123)],
+                  joint=(118, 116, 110), tie=(70, 70, 70), hazard=[(206, 172, 50), (34, 32, 30)],
+                  band=dict(at=15, ramp=[(100, 112, 102), (88, 98, 90), (94, 105, 96)]),
+                  baseboard=(46, 48, 46), mottle=0.4),
+        floor=[(124, 124, 118), (136, 136, 130)],
+        weather_spall=(126, 76, 48),
     ),
 ]
 

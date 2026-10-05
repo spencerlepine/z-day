@@ -1,0 +1,34 @@
+# The parts bin (1x1): a squat steel tote hopper on skids, sloped front, painted safety-yellow,
+# heaped with bright machined parts (bolts, brackets, stampings). Generic: factory floor, machine
+# shops. A prop, not a container. Collides on its footprint. Base for parts-bin-spilled.
+name: parts-bin
+description: A squat yellow steel tote hopper on skids, heaped with bright machined parts.
+cells: [1, 1]
+foot: [8, 14]
+box: [12, 6]
+shadow: {rx: 6, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  shell:  {ramp: fire-hydrant-yellow, bands: [-0.5, 0.0, 0.5]}
+  skid:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  parts:  {ramp: factory-chips, bands: [-0.2, 0.4], priority: 2}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+
+groups:
+  base: {k: 0.0}
+  body: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: skid, box: {c: [0, 0.3, 0.03], half: [0.34, 0.24, 0.03]}}
+  - group: body
+    mat: shell
+    box: {c: [0, 0.32, 0.25], half: [0.32, 0.2, 0.2], radius: 0.02}
+    regions:
+      - {where: "z < 0.1 + 0.03 * np.sin(x * 20.0)", mat: rust}
+  - {group: body, mat: shell, op: subtract, box: {c: [0, 0.32, 0.4], half: [0.28, 0.16, 0.12]}}
+  - scatter: {count: 14, within: {c: [0, 0.32, 0.38], r: [0.26, 0.15, 0.06]}, shell: 0.2, size: [0.045, 0.065], squash: [1.4, 1, 0.6], seed: 3}
+    group: bits
+    mat: parts

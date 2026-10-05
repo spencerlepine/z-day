@@ -1,0 +1,28 @@
+# Water trough (1x2) run north-south along a stall's back wall: an oval galvanized stock tank with a
+# rolled rim, ribbed sides, a skin of murky rainwater. Collides on its footprint.
+# Base for water-trough-rusted-vertical.
+name: water-trough-vertical
+description: An oval galvanized stock tank along the stall wall, ribbed sides, a skin of murky rainwater.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 26]
+shadow: {rx: 6, ry: 3, dy: -2}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel: {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  rib:   {ramp: chain-link-steel, bands: [-0.6, -0.1, 0.4], priority: 1.5}
+  water: {ramp: puddle_water, bands: [-5, -0.3, 0.6], priority: 2}
+
+groups:
+  tank: {k: 0.0}
+
+parts:
+  - group: tank
+    mat: steel
+    box: {c: [0, 1.3, 0.22], half: [0.36, 1.12, 0.22], radius: 0.06}
+    regions:
+      - {where: "(abs(((y - 0.2) % 0.45) - 0.225) < 0.03) & (z < 0.34)", mat: rib}
+      - {where: "(z < 0.4) & (abs(x) < 0.295) & (abs(y - 1.3) < 1.055)", mat: water}
+  - {group: tank, mat: steel, op: subtract, box: {c: [0, 1.3, 0.6], half: [0.3, 1.06, 0.22], radius: 0.05}}

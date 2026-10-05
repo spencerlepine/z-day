@@ -1,0 +1,9 @@
+# Colour variant of newspaper-box-blue: same cabinet, window and coin box, painted faded forest-green.
+name: newspaper-box-green
+description: A coin-op newspaper vending box in faded forest-green paint, the last edition yellowing behind its grimy window.
+cells: [1, 1]
+materials:
+  nb-paint: {ramp: dumpster-green, bands: [-0.7, -0.2, 0.4]}
+instances:
+  - include: newspaper-box-blue.object.yaml
+    foot: [8, 14]

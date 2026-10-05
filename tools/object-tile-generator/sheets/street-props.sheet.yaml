@@ -45,3 +45,13 @@ objects:
   - {model: ../models/street-props/shopping-cart-tipped.object.yaml}
   - {model: ../models/street-props/ac-condenser-rusty-variation-1.object.yaml}
   - {model: ../models/street-props/ac-condenser-rusty-variation-2.object.yaml}
+  - {model: ../models/street-props/gas-pump-island-horizontal.object.yaml}
+  - {model: ../models/street-props/gas-pump-island-smashed-horizontal.object.yaml}
+  - {model: ../models/street-props/ice-machine.object.yaml}
+  - {model: ../models/street-props/ice-machine-smashed.object.yaml}
+  - {model: ../models/street-props/newspaper-box-blue.object.yaml}
+  - {model: ../models/street-props/newspaper-box-red.object.yaml}
+  - {model: ../models/street-props/newspaper-box-yellow.object.yaml}
+  - {model: ../models/street-props/newspaper-box-green.object.yaml}
+  - {model: ../models/street-props/flagpole-tattered.object.yaml}
+  - {model: ../models/street-props/flagpole-tattered-half-mast.object.yaml}

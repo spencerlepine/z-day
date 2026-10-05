@@ -1,0 +1,69 @@
+# The injection molder (2x2): a compact plastic injection moulding machine on an off-white enamel
+# base — the clamp unit on the west half behind a yellow sliding guard door with a dark wired-glass
+# window, steel tie bars through the platens, the injection barrel running east wrapped in black
+# heater bands, the steel feed hopper standing on top of it, a control pendant with a dial and
+# lamps on the south-east corner. Generic: factory floor. Collides on its footprint (bottom row).
+# Base for injection-molder-wrecked.
+name: injection-molder
+description: A plastic injection moulding machine, its clamp behind a yellow guard door, the barrel with heater bands and a feed hopper on top, a control pendant on the corner.
+cells: [2, 2]
+foot: [16, 29]
+box: [28, 10]
+shadow: {rx: 14, ry: 3, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  enamel: {ramp: retail-gondola, bands: [-0.6, -0.1, 0.35]}
+  seam:   {ramp: retail-gondola, bands: [0.9, 1.2, 1.5], priority: 2}
+  guard:  {ramp: fire-hydrant-yellow, bands: [-0.5, 0.0, 0.5], priority: 2}
+  glass:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 3}
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.1, 0.4], priority: 2}
+  band:   {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5], priority: 3}
+  panel:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  dial:   {ramp: dial-glow, bands: [-0.3, 0.3], priority: 4}
+  red:    {ramp: fire-hydrant-red, bands: [-0.4, 0.1, 0.6], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  unit: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - group: base
+    mat: enamel
+    box: {c: [0, 0.32, 0.26], half: [0.9, 0.28, 0.26], radius: 0.02}
+    regions:
+      - {where: "(y < 0.06) & ((abs(x + 0.3) < 0.012) | (abs(x - 0.4) < 0.012))", mat: seam}
+  # the clamp unit: fixed and moving platens, tie bars, the guard door with its window
+  - {group: unit, mat: steel, box: {c: [-0.82, 0.34, 0.78], half: [0.06, 0.24, 0.26]}}
+  - {group: unit, mat: steel, box: {c: [-0.05, 0.34, 0.78], half: [0.06, 0.24, 0.26]}}
+  - {group: unit, mat: steel, cone: {a: [-0.82, 0.5, 1.0], b: [-0.05, 0.5, 1.0], r1: 0.03, r2: 0.03}}
+  - {group: unit, mat: steel, cone: {a: [-0.82, 0.5, 0.58], b: [-0.05, 0.5, 0.58], r1: 0.03, r2: 0.03}}
+  - group: unit
+    mat: guard
+    box: {c: [-0.44, 0.12, 0.8], half: [0.38, 0.03, 0.28], radius: 0.01}
+    regions:
+      - {where: "(abs(x + 0.44) < 0.28) & (abs(z - 0.82) < 0.18)", mat: glass}
+  - {group: unit, mat: guard, box: {c: [-0.44, 0.34, 1.1], half: [0.38, 0.24, 0.03]}}
+  # the injection barrel, its heater bands, the motor housing and hopper
+  - group: unit
+    mat: steel
+    cone: {a: [0.02, 0.36, 0.78], b: [0.62, 0.36, 0.78], r1: 0.1, r2: 0.1}
+    regions:
+      - {where: "np.floor(x * 14) % 2 == 0", mat: band}
+  - {group: unit, mat: enamel, box: {c: [0.76, 0.36, 0.76], half: [0.13, 0.2, 0.2], radius: 0.03}}
+  - {group: unit, mat: steel, cone: {a: [0.3, 0.36, 0.86], b: [0.3, 0.36, 1.0], r1: 0.05, r2: 0.05}}
+  - {group: unit, mat: steel, box: {c: [0.3, 0.36, 1.1], half: [0.1, 0.1, 0.1], radius: 0.01}}
+  - group: unit
+    mat: steel
+    box: {c: [0.3, 0.36, 1.27], half: [0.16, 0.16, 0.08], radius: 0.01}
+    regions:
+      - {where: "z > 1.33", mat: band}
+  # the control pendant on the south-east corner
+  - group: bits
+    mat: panel
+    box: {c: [0.66, 0.08, 0.72], half: [0.18, 0.04, 0.16], radius: 0.01}
+    regions:
+      - {where: "(y < 0.06) & ((x - 0.6) ** 2 + (z - 0.76) ** 2 < 0.004)", mat: dial}
+      - {where: "(y < 0.06) & ((x - 0.76) ** 2 + (z - 0.66) ** 2 < 0.0015)", mat: red}

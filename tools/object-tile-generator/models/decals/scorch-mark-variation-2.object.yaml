@@ -1,0 +1,12 @@
+# Outdoor scorch mark, variation 2: variation-1 reseeded, mirrored and stretched east-west.
+# Walk-through: no collider.
+name: scorch-mark-variation-2
+description: A blackened scorch mark ringed with grey ash.
+cells: [1, 1]
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+instances:
+  - include: scorch-mark-variation-1.object.yaml
+    foot: [8, 8]
+    seed: 9
+    mirror: true
+    stretch: [1.0, 0.85, 1.0]

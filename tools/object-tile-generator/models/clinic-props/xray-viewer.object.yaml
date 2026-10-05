@@ -1,0 +1,47 @@
+# A mobile X-ray viewer (1x2): a chrome pole on a wheeled star base carrying an enamel-framed lightbox
+# turned to the room (south), its cold panel still faintly lit behind a clipped chest film — ribs,
+# spine and collarbones in pale bone on blue-black. Generic: clinic exam / operating room, hospital,
+# lab. Only the base collides. Base for xray-viewer-smashed.
+name: xray-viewer
+description: A wheeled X-ray lightbox on a chrome stand, a chest film clipped over its cold pale panel.
+cells: [1, 2]
+foot: [8, 28]
+box: [8, 4]
+shadow: {rx: 5, ry: 1.5, dy: 0}
+seed: 1
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.4, threshold: 0.3}}
+
+materials:
+  chrome: {ramp: payphone-steel, bands: [-0.4, 0.1, 0.6]}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  frame:  {ramp: house-porcelain, bands: [-0.3, 0.15, 0.6]}
+  light:  {ramp: clinic-lightbox, bands: [-0.4, 0.2], priority: 2}
+  film:   {ramp: clinic-film, bands: [-0.4, 0.2], priority: 3}
+  bone:   {ramp: bone, bands: [-0.3, 0.2, 0.7], priority: 4}
+
+groups:
+  base: {k: 0.0}
+  pole: {k: 0.0, join: 0.0}
+  box: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0.22, 0.0, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [-0.22, 0.0, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0.1, 0.2, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [-0.1, 0.2, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: chrome, cone: {a: [0, 0, 0.06], b: [0, -0.18, 0.03], r1: 0.028, r2: 0.022}}
+  - {group: base, mat: wheel, ellipsoid: {c: [0.22, 0.0, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: base, mat: wheel, ellipsoid: {c: [-0.22, 0.0, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: base, mat: wheel, ellipsoid: {c: [0, -0.18, 0.025], r: [0.03, 0.03, 0.025]}}
+  - {group: pole, mat: chrome, cone: {a: [0, 0.04, 0.05], b: [0, 0.04, 0.9], r1: 0.03, r2: 0.028}}
+  # the lightbox, its panel and the clipped chest film
+  - {group: box, mat: frame, box: {c: [0, 0.06, 1.18], half: [0.38, 0.05, 0.3], radius: 0.02}}
+  - {group: box, mat: light, box: {c: [0, 0.008, 1.18], half: [0.34, 0.006, 0.26]}}
+  - group: box
+    mat: film
+    box: {c: [0.02, 0.0, 1.17], half: [0.22, 0.004, 0.22]}
+    regions:
+      - {where: "(np.abs(x - 0.02) < 0.02) & (z < 1.36)", mat: bone}
+      - {where: "(np.abs(x - 0.02) > 0.04) & (np.abs(x - 0.02) < 0.18) & ((np.abs(z - 1.22 + 0.25 * np.abs(x - 0.02)) < 0.022) | (np.abs(z - 1.1 + 0.25 * np.abs(x - 0.02)) < 0.022) | (np.abs(z - 0.98 + 0.25 * np.abs(x - 0.02)) < 0.022))", mat: bone}
+      - {where: "(np.abs(z - 1.34 + 0.2 * np.abs(x - 0.02)) < 0.014) & (np.abs(x - 0.02) > 0.03) & (np.abs(x - 0.02) < 0.19)", mat: bone}
+  - {group: box, mat: chrome, box: {c: [0.02, -0.004, 1.4], half: [0.06, 0.006, 0.015]}}

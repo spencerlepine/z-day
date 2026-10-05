@@ -1,0 +1,62 @@
+# The anaesthesia machine wrecked (1x2), for the ransacked skin: anesthesia-machine with its monitor
+# smashed, the bellows canister cracked open, the drawers yanked out onto the floor, the hoses cut and
+# the oxygen cylinder fallen off its strap and lying across the floor beside the cart. Same footprint
+# and collider.
+name: anesthesia-machine-wrecked
+description: The anaesthesia cart wrecked, monitor smashed, drawers yanked out, hoses cut and a gas cylinder fallen to the floor.
+cells: [1, 2]
+foot: [8, 30]
+box: [14, 8]
+shadow: {rx: 7, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.06, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  body:   {ramp: house-enamel, bands: [-0.3, 0.15, 0.6]}
+  dark:   {ramp: house-plastic, bands: [0.5, 0.8, 0.95], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  wheel:  {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  case:   {ramp: house-plastic, bands: [-0.3, 0.2, 0.7]}
+  crack:  {ramp: house-screen, bands: [0.6, 0.9, 1.2], priority: 3}
+  screen: {ramp: house-screen, bands: [-0.3, 0.2, 0.7], priority: 2}
+  glass:  {ramp: bench-bus-stop-glass, bands: [-0.3, 0.1, 0.5], priority: 3}
+  hose:   {ramp: clinic-drape, bands: [-0.3, 0.2, 0.7], priority: 3}
+  o2:     {ramp: clinic-cylinder, bands: [-0.3, 0.2, 0.7]}
+  n2o:    {ramp: payphone-sign, bands: [-0.3, 0.2, 0.7]}
+
+groups:
+  cyl: {k: 0.0}
+  cart: {k: 0.0, join: 0.0}
+  top: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: cyl, mat: n2o, cone: {a: [0.27, 0.5, 0.05], b: [0.27, 0.5, 1.4], r1: 0.08, r2: 0.08}}
+  - {group: cyl, mat: steel, cone: {a: [0.27, 0.5, 1.4], b: [0.27, 0.5, 1.48], r1: 0.045, r2: 0.03}}
+  # the oxygen cylinder fallen and lying north-south along the floor on the west side
+  - {group: cyl, mat: o2, cone: {a: [-0.36, 0.06, 0.09], b: [-0.36, 0.9, 0.09], r1: 0.085, r2: 0.085}}
+  - {group: cyl, mat: steel, cone: {a: [-0.36, 0.9, 0.09], b: [-0.36, 0.98, 0.09], r1: 0.05, r2: 0.03}}
+  - {group: cart, mat: wheel, ellipsoid: {c: [-0.2, 0.12, 0.035], r: [0.03, 0.035, 0.035]}}
+  - {group: cart, mat: wheel, ellipsoid: {c: [0.3, 0.12, 0.035], r: [0.03, 0.035, 0.035]}}
+  - group: cart
+    mat: body
+    box: {c: [0.06, 0.25, 0.37], half: [0.3, 0.17, 0.3], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 0.37) < 0.18) & (abs(x - 0.06) < 0.24)", mat: dark}
+  - {group: cart, mat: body, box: {c: [0.06, 0.26, 0.69], half: [0.32, 0.2, 0.02], radius: 0.01}}
+  - {group: top, mat: body, box: {c: [0.06, 0.36, 1.0], half: [0.28, 0.08, 0.3], radius: 0.02}}
+  - {group: top, mat: steel, box: {c: [-0.06, 0.265, 0.95], half: [0.01, 0.005, 0.12]}}
+  - {group: top, mat: glass, cone: {a: [0.22, 0.18, 0.72], b: [0.22, 0.18, 0.8], r1: 0.08, r2: 0.07}}
+  # the monitor knocked askew, screen smashed
+  - group: top
+    mat: case
+    box: {c: [0.06, 0.34, 1.38], half: [0.22, 0.13, 0.13], radius: 0.03}
+  - group: top
+    mat: screen
+    box: {c: [0.02, 0.21, 1.38], half: [0.16, 0.006, 0.09], radius: 0.01}
+    regions:
+      - {where: "(abs(x - 0.02 + 0.6 * (z - 1.38)) < 0.015) | (abs(z - 1.36 - 0.3 * (x - 0.02)) < 0.012)", mat: crack}
+  # a drawer on the floor, the cut hose
+  - {group: bits, mat: body, rot: [0, -15, 0], box: {c: [0.14, 0.06, 0.05], half: [0.2, 0.08, 0.05], radius: 0.01}}
+  - {group: bits, mat: hose, cone: {a: [0.36, 0.2, 0.7], b: [0.4, 0.1, 0.45], r1: 0.03, r2: 0.03}}
+  - {group: bits, mat: glass, box: {c: [0.38, 0.6, 0.01], half: [0.03, 0.02, 0.01]}}

@@ -1,0 +1,24 @@
+# Outdoor blood splatter, 1x1, flat on the ground: a dried black-red splash with a few
+# flung droplets. Walk-through: no collider. Base the other blood decals include.
+name: blood-splatter-variation-1
+description: A dried splash of dark blood with flung droplets.
+cells: [1, 1]
+foot: [8, 9]
+box: null
+shadow: null    # lies flat on the ground
+seed: 1
+render: {depth_jump: 0.2, inner_lines: none, ao: {strength: 0.3, threshold: 0.35}}
+
+materials:
+  blood: {ramp: church-blood, bands: [0.05, 0.5]}
+
+groups:
+  splash: {k: 0.03}
+  drops: {k: 0.0, join: 0.0}
+
+parts:
+  - {group: splash, mat: blood, ellipsoid: {c: [-0.03, 0.02, 0.0], r: [0.17, 0.12, 0.015]}, noise: {amp: 0.02, freq: 11}}
+  - {group: splash, mat: blood, ellipsoid: {c: [0.1, -0.05, 0.0], r: [0.09, 0.06, 0.015]}, noise: {amp: 0.015, freq: 12}}
+  - {group: drops, mat: blood, ellipsoid: {c: [0.3, 0.12, 0.0], r: [0.05, 0.045, 0.012]}}
+  - {group: drops, mat: blood, ellipsoid: {c: [-0.3, -0.12, 0.0], r: [0.05, 0.045, 0.012]}}
+  - {group: drops, mat: blood, ellipsoid: {c: [0.22, -0.22, 0.0], r: [0.045, 0.045, 0.012]}}

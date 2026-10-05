@@ -6,7 +6,7 @@
   "tileHeight": 16,
   "size": {
     "x": 16,
-    "y": 7
+    "y": 8
   },
   "firstgid": 7401,
   "objects": {
@@ -2340,6 +2340,634 @@
             "x": 3,
             "y": 10,
             "width": 10,
+            "height": 4
+          }
+        }
+      }
+    },
+    "gas-pump-island-horizontal": {
+      "description": "A gas station pump island, two grimy off-white fuel pumps with faded red bands on a concrete curb, hoses hanging.",
+      "position": {
+        "x": 10,
+        "y": 4
+      },
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 3,
+          "y": 20,
+          "width": 26,
+          "height": 9
+        }
+      ],
+      "tiles": {
+        "street-props-10-4": {
+          "name": "gas-pump-island-horizontal-0-0",
+          "gid": 7475,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 160,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 20,
+            "width": 26,
+            "height": 9
+          }
+        },
+        "street-props-11-4": {
+          "name": "gas-pump-island-horizontal-1-0",
+          "gid": 7476,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 176,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -13,
+            "y": 20,
+            "width": 26,
+            "height": 9
+          }
+        },
+        "street-props-10-5": {
+          "name": "gas-pump-island-horizontal-0-1",
+          "gid": 7491,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 160,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 4,
+            "width": 26,
+            "height": 9
+          }
+        },
+        "street-props-11-5": {
+          "name": "gas-pump-island-horizontal-1-1",
+          "gid": 7492,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 176,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -13,
+            "y": 4,
+            "width": 26,
+            "height": 9
+          }
+        }
+      }
+    },
+    "gas-pump-island-smashed-horizontal": {
+      "description": "A wrecked gas pump island, one pump shoved into a lean and the other torn off and tipped over behind the curb.",
+      "position": {
+        "x": 12,
+        "y": 4
+      },
+      "size": {
+        "x": 2,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 3,
+          "y": 20,
+          "width": 26,
+          "height": 9
+        }
+      ],
+      "tiles": {
+        "street-props-12-4": {
+          "name": "gas-pump-island-smashed-horizontal-0-0",
+          "gid": 7477,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 192,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 20,
+            "width": 26,
+            "height": 9
+          }
+        },
+        "street-props-13-4": {
+          "name": "gas-pump-island-smashed-horizontal-1-0",
+          "gid": 7478,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 208,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -13,
+            "y": 20,
+            "width": 26,
+            "height": 9
+          }
+        },
+        "street-props-12-5": {
+          "name": "gas-pump-island-smashed-horizontal-0-1",
+          "gid": 7493,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 192,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 3,
+            "y": 4,
+            "width": 26,
+            "height": 9
+          }
+        },
+        "street-props-13-5": {
+          "name": "gas-pump-island-smashed-horizontal-1-1",
+          "gid": 7494,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 208,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": -13,
+            "y": 4,
+            "width": 26,
+            "height": 9
+          }
+        }
+      }
+    },
+    "ice-machine": {
+      "description": "A grimy off-white outdoor ice merchandiser, faded blue ICE header, rime on its door seams.",
+      "position": {
+        "x": 14,
+        "y": 4
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 1,
+          "y": 20,
+          "width": 14,
+          "height": 10
+        }
+      ],
+      "tiles": {
+        "street-props-14-4": {
+          "name": "ice-machine-0-0",
+          "gid": 7479,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 224,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 20,
+            "width": 14,
+            "height": 10
+          }
+        },
+        "street-props-14-5": {
+          "name": "ice-machine-0-1",
+          "gid": 7495,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 224,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 4,
+            "width": 14,
+            "height": 10
+          }
+        }
+      }
+    },
+    "ice-machine-smashed": {
+      "description": "The outdoor ice merchandiser pried open, its west door torn off on a dark, empty freezer, rust spreading, meltwater stain in front.",
+      "position": {
+        "x": 15,
+        "y": 4
+      },
+      "size": {
+        "x": 1,
+        "y": 2
+      },
+      "footprint": [
+        {
+          "x": 1,
+          "y": 20,
+          "width": 14,
+          "height": 10
+        }
+      ],
+      "tiles": {
+        "street-props-15-4": {
+          "name": "ice-machine-smashed-0-0",
+          "gid": 7480,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 240,
+            "y": 64
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 20,
+            "width": 14,
+            "height": 10
+          }
+        },
+        "street-props-15-5": {
+          "name": "ice-machine-smashed-0-1",
+          "gid": 7496,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 240,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 1,
+            "y": 4,
+            "width": 14,
+            "height": 10
+          }
+        }
+      }
+    },
+    "newspaper-box-blue": {
+      "description": "A coin-op newspaper vending box in chalky, rust-streaked blue paint, the last edition yellowing behind its grimy window.",
+      "position": {
+        "x": 0,
+        "y": 5
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 4,
+          "y": 10,
+          "width": 8,
+          "height": 4
+        }
+      ],
+      "tiles": {
+        "street-props-0-5": {
+          "name": "newspaper-box-blue-0-0",
+          "gid": 7481,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 0,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 10,
+            "width": 8,
+            "height": 4
+          }
+        }
+      }
+    },
+    "newspaper-box-red": {
+      "description": "A coin-op newspaper vending box in sun-faded, grimy red paint, the last edition yellowing behind its grimy window.",
+      "position": {
+        "x": 1,
+        "y": 5
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 4,
+          "y": 10,
+          "width": 8,
+          "height": 4
+        }
+      ],
+      "tiles": {
+        "street-props-1-5": {
+          "name": "newspaper-box-red-0-0",
+          "gid": 7482,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 16,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 10,
+            "width": 8,
+            "height": 4
+          }
+        }
+      }
+    },
+    "newspaper-box-yellow": {
+      "description": "A coin-op newspaper vending box in faded mustard-yellow paint, the last edition yellowing behind its grimy window.",
+      "position": {
+        "x": 2,
+        "y": 5
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 4,
+          "y": 10,
+          "width": 8,
+          "height": 4
+        }
+      ],
+      "tiles": {
+        "street-props-2-5": {
+          "name": "newspaper-box-yellow-0-0",
+          "gid": 7483,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 32,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 10,
+            "width": 8,
+            "height": 4
+          }
+        }
+      }
+    },
+    "newspaper-box-green": {
+      "description": "A coin-op newspaper vending box in faded forest-green paint, the last edition yellowing behind its grimy window.",
+      "position": {
+        "x": 3,
+        "y": 5
+      },
+      "size": {
+        "x": 1,
+        "y": 1
+      },
+      "footprint": [
+        {
+          "x": 4,
+          "y": 10,
+          "width": 8,
+          "height": 4
+        }
+      ],
+      "tiles": {
+        "street-props-3-5": {
+          "name": "newspaper-box-green-0-0",
+          "gid": 7484,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 48,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 4,
+            "y": 10,
+            "width": 8,
+            "height": 4
+          }
+        }
+      }
+    },
+    "flagpole-tattered": {
+      "description": "A galvanized flagpole on a concrete pad, a faded, tattered US flag still hoisted at the top.",
+      "position": {
+        "x": 4,
+        "y": 5
+      },
+      "size": {
+        "x": 1,
+        "y": 3
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 41,
+          "width": 6,
+          "height": 4
+        }
+      ],
+      "tiles": {
+        "street-props-4-5": {
+          "name": "flagpole-tattered-0-0",
+          "gid": 7485,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 64,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 41,
+            "width": 6,
+            "height": 4
+          }
+        },
+        "street-props-4-6": {
+          "name": "flagpole-tattered-0-1",
+          "gid": 7501,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 64,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 25,
+            "width": 6,
+            "height": 4
+          }
+        },
+        "street-props-4-7": {
+          "name": "flagpole-tattered-0-2",
+          "gid": 7517,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 64,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 9,
+            "width": 6,
+            "height": 4
+          }
+        }
+      }
+    },
+    "flagpole-tattered-half-mast": {
+      "description": "A galvanized flagpole on a concrete pad, its faded, shredded US flag slipped to half-mast.",
+      "position": {
+        "x": 5,
+        "y": 5
+      },
+      "size": {
+        "x": 1,
+        "y": 3
+      },
+      "footprint": [
+        {
+          "x": 2,
+          "y": 41,
+          "width": 6,
+          "height": 4
+        }
+      ],
+      "tiles": {
+        "street-props-5-5": {
+          "name": "flagpole-tattered-half-mast-0-0",
+          "gid": 7486,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 80,
+            "y": 80
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 41,
+            "width": 6,
+            "height": 4
+          }
+        },
+        "street-props-5-6": {
+          "name": "flagpole-tattered-half-mast-0-1",
+          "gid": 7502,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 80,
+            "y": 96
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 25,
+            "width": 6,
+            "height": 4
+          }
+        },
+        "street-props-5-7": {
+          "name": "flagpole-tattered-half-mast-0-2",
+          "gid": 7518,
+          "minimapColor": "#4a4d4c",
+          "position": {
+            "x": 80,
+            "y": 112
+          },
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "solid": {
+            "x": 2,
+            "y": 9,
+            "width": 6,
             "height": 4
           }
         }

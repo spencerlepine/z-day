@@ -1,0 +1,27 @@
+# Above-ground pipe run lying north-south (1x2), leaking: pipe-run-vertical with its steel rusted
+# through and a split seam on top weeping toxic green sludge down its east side into a puddle. The
+# sludge pipeline to the boss lair. Same footprint and collider as the plain run.
+name: pipe-run-sludge-vertical
+description: A rusted-through above-ground pipe run lying north-south, a split seam dripping green sludge into a puddle.
+cells: [1, 2]
+render: {margin: 1, depth_jump: 0.25, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  pipe:   {ramp: trash-can-steel, bands: [-0.1, 0.45, 0.95]}
+  rust:   {ramp: shipping-container-rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  sludge: {ramp: pipe-sludge, bands: [-0.5, -0.1, 0.3], priority: 4}
+
+instances:
+  - foot: [8, 30]
+    box: null
+    groups: {floor: {k: 0.0}}
+    parts:
+      - {group: floor, mat: sludge, ellipsoid: {c: [0.16, 1.0, 0.0], r: [0.24, 0.42, 0.01]}, noise: {amp: 0.03, freq: 8}}
+  - include: pipe-run-vertical.object.yaml
+    foot: [8, 30]
+  - foot: [8, 30]
+    box: null
+    groups: {leak: {k: 0.03}}
+    parts:
+      - {group: leak, mat: sludge, ellipsoid: {c: [0.04, 1.0, 0.43], r: [0.04, 0.14, 0.025]}}
+      - {group: leak, mat: sludge, cone: {a: [0.09, 1.02, 0.4], b: [0.15, 1.04, 0.04], r1: 0.035, r2: 0.03}}

@@ -1,0 +1,58 @@
+# Roadside motel sign, 2x3 cells: a tall galvanized pole at the cell seam carrying a grimy cream board in a
+# faded teal frame, MOTEL spelled in dead red neon tube (some strokes broken out), and a small dark VACANCY
+# strip lower on the pole with half its letters gone. Generated letter strokes are face `regions`. Only the pole blocks.
+name: motel-sign-faded
+description: A roadside motel sign on a tall steel pole, a grimy cream board in a faded teal frame, dead red neon MOTEL letters with tubes broken out, a VACANCY strip below half dark.
+cells: [2, 3]
+render: {depth_jump: 0.3, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  post:   {ramp: trash-can-steel}
+  frame:  {ramp: medical-vinyl, bands: [-0.95, -0.8, 0.2]}
+  board:  {ramp: picket-fence-paint, bands: [-0.95, -0.8, 0.2]}
+  stripe: {ramp: medical-vinyl, bands: [-0.95, -0.8, 0.2], priority: 2}
+  tube:   {ramp: roadside-neon-dead-red, bands: [-0.95, -0.8, 0.2], priority: 3}
+  sboard: {ramp: tank-wreck-char, bands: [-0.95, -0.8, 0.2]}
+  stube:  {ramp: roadside-neon-dead-pink, bands: [-0.95, -0.8, 0.2], priority: 3}
+
+foot: [16, 45]
+box: [4, 3]
+shadow: {rx: 4, ry: 1.5}
+seed: 11
+
+groups:
+  post: {k: 0.0}
+  sign: {k: 0.0, join: 0.0}
+
+parts:
+- {name: post, group: post, mat: post, cone: {a: [0, 0, 0], b: [0, 0, 1.85], r1: 0.07, r2: 0.065}}
+- {name: strip, group: sign, mat: sboard, box: {c: [0, -0.04, 1.52], half: [0.56, 0.035, 0.13], radius: 0.015}, regions: [
+    {where: "(x > -0.47) & (x < -0.37) & (z > 1.45) & (z < 1.6)", mat: stube},
+    {where: "(x > -0.33) & (x < -0.23) & (z > 1.45) & (z < 1.6)", mat: stube},
+    {where: "(x > -0.05) & (x < 0.05) & (z > 1.45) & (z < 1.6)", mat: stube},
+    {where: "(x > 0.23) & (x < 0.33) & (z > 1.45) & (z < 1.6)", mat: stube},
+    {where: "(x > 0.37) & (x < 0.47) & (z > 1.45) & (z < 1.6)", mat: stube},
+  ]}
+- {name: frame, group: sign, mat: frame, box: {c: [0, -0.02, 2.34], half: [0.89, 0.045, 0.61], radius: 0.02}}
+- name: face
+  group: sign
+  mat: board
+  box: {c: [0, -0.06, 2.34], half: [0.84, 0.02, 0.56]}
+  regions:
+    - {where: "z > 2.72", mat: stripe}
+    # dead neon letters; the gaps are tube segments that broke out
+    - {where: "(x > -0.688) & (x < -0.625) & (z > 1.98) & (z < 2.58)", mat: tube}
+    - {where: "(x > -0.438) & (x < -0.375) & (z > 1.98) & (z < 2.58)", mat: tube}
+    - {where: "(x > -0.562) & (x < -0.5) & (z > 2.28) & (z < 2.58)", mat: tube}
+    - {where: "(x > -0.688) & (x < -0.375) & (z > 2.518) & (z < 2.58)", mat: tube}
+    - {where: "(x > -0.312) & (x < -0.25) & (z > 1.98) & (z < 2.58)", mat: tube}
+    - {where: "(x > -0.125) & (x < -0.062) & (z > 1.98) & (z < 2.58)", mat: tube}
+    - {where: "(x > -0.312) & (x < -0.062) & (z > 2.518) & (z < 2.58)", mat: tube}
+    - {where: "(x > -0.312) & (x < -0.062) & (z > 1.98) & (z < 2.042)", mat: tube}
+    - {where: "(x > 0) & (x < 0.188) & (z > 2.518) & (z < 2.58)", mat: tube}
+    - {where: "(x > 0.062) & (x < 0.125) & (z > 1.98) & (z < 2.58)", mat: tube}
+    - {where: "(x > 0.25) & (x < 0.312) & (z > 1.98) & (z < 2.58)", mat: tube}
+    - {where: "(x > 0.25) & (x < 0.438) & (z > 2.518) & (z < 2.58)", mat: tube}
+    - {where: "(x > 0.25) & (x < 0.381) & (z > 2.249) & (z < 2.311)", mat: tube}
+    - {where: "(x > 0.25) & (x < 0.438) & (z > 1.98) & (z < 2.042)", mat: tube}
+    - {where: "(x > 0.5) & (x < 0.562) & (z > 1.98) & (z < 2.58)", mat: tube}

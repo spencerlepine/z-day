@@ -1,0 +1,49 @@
+# A broken turnstile (1x2), for the ransacked skin: turnstile with its rotor wrenched apart — the
+# barring arm snapped off and lying on the floor of the lane, the hub bent down, the cabinet's side
+# panel pried off and hanging open on a dark bay of cut red wires, the reader face smashed. Same
+# footprint and collider.
+name: turnstile-broken
+description: A waist-high steel tripod turnstile wrenched apart, its arm snapped off on the floor, a side panel hanging open.
+cells: [1, 2]
+foot: [8, 30]
+box: [12, 9]
+shadow: {rx: 6, ry: 2, dy: -3}
+seed: 1
+render: {margin: 1, depth_jump: 0.15, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  steel:  {ramp: trash-can-steel, bands: [-0.3, 0.2, 0.7]}
+  seam:   {ramp: trash-can-steel, bands: [0.9, 1.2, 1.5], priority: 2}
+  cap:    {ramp: station-steel, bands: [-0.3, 0.2, 0.7]}
+  black:  {ramp: radio-panel, bands: [-0.3, 0.2, 0.7], priority: 3}
+  lamp:   {ramp: house-screen, bands: [-0.5, 0.0, 0.5], priority: 4}
+  arm:    {ramp: chain-link-steel, bands: [-0.3, 0.2, 0.7], priority: 2}
+  bay:    {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  wire:   {ramp: comms-wire, bands: [-0.3, 0.3], priority: 4}
+  glass:  {ramp: house-screen, bands: [-0.9, -0.6, 0.2], priority: 5}
+
+groups:
+  body: {k: 0.0}
+  rotor: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # the cabinet, north-south, a plinth at its foot
+  - group: body
+    mat: steel
+    box: {c: [-0.2, 0.7, 0.45], half: [0.13, 0.6, 0.45], radius: 0.02}
+    regions:
+      - {where: "(y < 0.1) & (abs(z - 0.45) < 0.3) & (abs(x + 0.2) < 0.09)", mat: seam}
+      - {where: "(x > -0.09) & (abs(y - 0.6) < 0.3) & (z > 0.2) & (z < 0.8)", mat: bay}
+  - {group: body, mat: cap, box: {c: [-0.2, 0.7, 0.92], half: [0.15, 0.62, 0.03], radius: 0.01}}
+  - {group: bits, mat: black, box: {c: [-0.2, 0.22, 0.955], half: [0.1, 0.1, 0.01]}}
+  - {group: bits, mat: lamp, box: {c: [-0.2, 0.4, 0.96], half: [0.04, 0.03, 0.01]}}
+  - {group: bits, mat: glass, box: {c: [-0.2, 0.22, 0.97], half: [0.05, 0.05, 0.008]}}
+  # the side panel hanging open off the east flank, wires out of the bay
+  - {group: rotor, mat: steel, rot: [0, 0, -40], box: {c: [0.05, 0.6, 0.32], half: [0.015, 0.3, 0.28]}}
+  - {group: bits, mat: wire, cone: {a: [-0.08, 0.5, 0.6], b: [0.02, 0.42, 0.2], r1: 0.018, r2: 0.018}}
+  - {group: bits, mat: wire, cone: {a: [-0.08, 0.72, 0.55], b: [0.06, 0.82, 0.25], r1: 0.018, r2: 0.018}}
+  # the hub bent down, one arm left drooping, the snapped arm on the lane floor
+  - {group: rotor, mat: cap, cone: {a: [-0.06, 0.3, 0.74], b: [0.02, 0.28, 0.66], r1: 0.06, r2: 0.05}}
+  - {group: rotor, mat: arm, cone: {a: [0.0, 0.28, 0.66], b: [0.16, 0.18, 0.36], r1: 0.035, r2: 0.035}}
+  - {group: rotor, mat: arm, rot: [0, 30, 0], cone: {a: [0.12, 0.1, 0.04], b: [0.5, 0.4, 0.04], r1: 0.035, r2: 0.035}}

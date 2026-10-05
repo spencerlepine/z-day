@@ -1,0 +1,63 @@
+# The conveyor run jammed (4x1): conveyor-horizontal wrecked — the belt torn through and hanging
+# slack through the frame, a leg buckled, rust along the rails, cartons tumbled askew on the belt and
+# one burst open on the floor in front. Same footprint and collider; butts end to end with the
+# other runs.
+name: conveyor-jammed-horizontal
+description: A belt conveyor section jammed and wrecked, the belt torn and hanging, cartons tumbled and one burst on the floor.
+cells: [4, 1]
+foot: [32, 15]
+box: [62, 6]
+shadow: {rx: 30, ry: 2, dy: -1}
+seed: 1
+render: {margin: 1, depth_jump: 0.05, inner_lines: selout, ao: {strength: 0.6, threshold: 0.3}}
+
+materials:
+  rail:   {ramp: factory-machine, bands: [-0.75, -0.3, 0.2]}
+  belt:   {ramp: tire-single-rubber-worn, bands: [-0.6, -0.1, 0.4]}
+  seam:   {ramp: tire-single-rubber, bands: [-0.3, 0.2, 0.7], priority: 2}
+  steel:  {ramp: payphone-steel, bands: [-0.6, -0.1, 0.4], priority: 2}
+  leg:    {ramp: cabin-iron, bands: [-0.5, 0.0, 0.5]}
+  hole:   {ramp: oil_slick, bands: [0.9, 0.95, 0.99], priority: 3}
+  rust:   {ramp: lamp_post_rust, bands: [-0.3, 0.2, 0.7], priority: 1.5}
+  card:   {ramp: loot-cardboard-kraft, bands: [-0.3, 0.15, 0.6], priority: 3}
+  tape:   {ramp: sign-trailhead-paper, bands: [-0.3, 0.15, 0.6], priority: 4}
+
+groups:
+  legs: {k: 0.0}
+  frame: {k: 0.0, join: 0.0}
+  bits: {k: 0.0, join: 0.0}
+
+parts:
+  # angle-iron legs and cross braces
+  - {group: legs, mat: leg, box: {c: [-1.7, 0.12, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [-1.7, 0.42, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, rot: [18, 0, 0], box: {c: [0.04, 0.12, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [0.0, 0.42, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [1.7, 0.12, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [1.7, 0.42, 0.2], half: [0.03, 0.03, 0.2]}}
+  - {group: legs, mat: leg, box: {c: [0, 0.12, 0.1], half: [1.7, 0.02, 0.02]}}
+  # the side rails and the belt, the end drums
+  - group: frame
+    mat: rail
+    box: {c: [0, 0.1, 0.38], half: [1.92, 0.025, 0.05]}
+    regions:
+      - {where: "np.sin(x * 5.0 + 1.0) > 0.6", mat: rust}
+  - {group: frame, mat: rail, box: {c: [0, 0.44, 0.42], half: [1.92, 0.025, 0.06]}}
+  - group: frame
+    mat: belt
+    box: {c: [0, 0.27, 0.45], half: [1.86, 0.16, 0.025]}
+    regions:
+      - {where: "np.floor(x * 4.0) % 3 == 0", mat: seam}
+      - {where: "abs(x - 0.4) < 0.45", mat: hole}
+  - {group: bits, mat: steel, cone: {a: [-1.88, 0.12, 0.42], b: [-1.88, 0.42, 0.42], r1: 0.05, r2: 0.05}}
+  - {group: bits, mat: steel, cone: {a: [1.88, 0.12, 0.42], b: [1.88, 0.42, 0.42], r1: 0.05, r2: 0.05}}
+  # the torn belt hanging slack through the frame, cartons tumbled, one on the floor
+  - {group: bits, mat: belt, rot: [25, 0, 0], box: {c: [0.6, 0.2, 0.25], half: [0.25, 0.12, 0.015]}}
+  - {group: bits, mat: card, rot: [0, 30, 15], box: {c: [-1.1, 0.27, 0.58], half: [0.2, 0.13, 0.12], radius: 0.01}}
+  - {group: bits, mat: card, rot: [0, -20, 0], box: {c: [-0.5, 0.25, 0.56], half: [0.16, 0.12, 0.1], radius: 0.01}}
+  - group: legs
+    mat: card
+    rot: [0, 0, 20]
+    box: {c: [1.3, 0.06, 0.1], half: [0.2, 0.06, 0.1], radius: 0.01}
+    regions:
+      - {where: "z > 0.18", mat: hole}

@@ -1,0 +1,45 @@
+# Crushed car stack, two-high: a long flattened blue sedan with a shorter tan one dropped on it
+# off-square, a bald tire leaning on the west end. Same cells / foot / box as the three-high stack.
+name: crushed-car-stack-variation-3
+description: Two rusted cars crushed flat and stacked, a tire leaning on the end, junkyard scrap.
+cells: [3, 2]
+foot: [24, 29]
+box: [44, 12]
+shadow: {rx: 22, ry: 6, dy: -6}
+seed: 33
+render: {margin: 1, depth_jump: 0.1, inner_lines: selout, ao: {strength: 0.7, threshold: 0.3}}
+
+materials:
+  paint_a: {ramp: dumpster-blue, bands: [-0.3, 0.1, 0.6]}
+  paint_b: {ramp: humvee-tan, bands: [-0.3, 0.1, 0.6]}
+  rust:    {ramp: lamp_post_rust, bands: [-0.3, 0.1, 0.6], priority: 1.5}
+  crease:  {ramp: garage-glass, bands: [-0.3, 0.2, 0.7], priority: 2}
+  tire:    {ramp: tire-single-rubber, bands: [-0.2, 0.3, 0.8]}
+
+groups:
+  car_a: {k: 0.02}
+  car_b: {k: 0.02, join: 0.0}
+  tire:  {k: 0.0, join: 0.0}
+
+parts:
+  # bottom car: chalky blue, long, rusted along the sill
+  - group: car_a
+    mat: paint_a
+    box: {c: [0.16, 0.64, 0.16], half: [1.16, 0.6, 0.15], radius: 0.04}
+    noise: {amp: 0.02, freq: 7, seed: 4}
+    regions:
+      - {where: "(abs(z - 0.19) < 0.035) & (abs(x - 0.12) < 0.7)", mat: crease}
+      - {where: "(z < 0.06) | (np.sin(x*5 + y*2) * np.sin(z*14 - x*3) > 0.72)", mat: rust}
+  # top car: faded tan, shorter, shoved west and turned off square; folded roof glass on top
+  - group: car_b
+    mat: paint_b
+    rot: [-2, 7, -2]
+    box: {c: [-0.08, 0.66, 0.47], half: [0.86, 0.5, 0.15], radius: 0.04}
+    noise: {amp: 0.025, freq: 7, seed: 5}
+    regions:
+      - {where: "(z > 0.57) & (abs(x + 0.12) < 0.36) & (abs(y - 0.64) < 0.3)", mat: crease}
+      - {where: "(abs(z - 0.5) < 0.035) & (abs(x + 0.08) < 0.5)", mat: crease}
+      - {where: "(z < 0.37) | (np.sin(x*6 - y*5) * np.sin(z*12 + y*4) > 0.72)", mat: rust}
+  # bald tire leaning on the west end
+  - {group: tire, mat: tire, rot: [0, 0, 70], ellipsoid: {c: [-1.1, 0.24, 0.24], r: [0.22, 0.22, 0.08]}}
+  - {group: tire, mat: tire, op: subtract, rot: [0, 0, 70], cone: {a: [-1.1, 0.24, 0.0], b: [-1.1, 0.24, 0.45], r1: 0.1, r2: 0.1}}

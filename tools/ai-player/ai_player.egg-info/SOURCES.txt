@@ -1,0 +1,6 @@
+pyproject.toml
+ai_player.egg-info/PKG-INFO
+ai_player.egg-info/SOURCES.txt
+ai_player.egg-info/dependency_links.txt
+ai_player.egg-info/requires.txt
+ai_player.egg-info/top_level.txt

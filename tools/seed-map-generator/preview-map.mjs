@@ -245,11 +245,11 @@ createServer((req, res) => {
       res.writeHead(200, { 'content-type': MIME['.html'] }).end(readFileSync(PAGE));
       return;
     }
-    if (url === '/world.json') {
+    if (url === '/_debugging-world.json') {
       res.writeHead(200, { 'content-type': MIME['.json'] }).end(JSON.stringify(world()));
       return;
     }
-    if (url === '/terrain.json') {
+    if (url === '/_debugging-terrain.json') {
       const body = currentTerrain();
       if (body) res.writeHead(200, { 'content-type': MIME['.json'] }).end(body);
       else if (terrain.job) res.writeHead(202).end('replaying');

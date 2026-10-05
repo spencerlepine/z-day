@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && npm run test && vite build",
+    "build:maps": "tsc && npm run test && vite build",
     "build:record": "vite build --mode record",
     "preview": "vite preview",
     "test": "vitest run",
-    "deploy": "rm -rf dist && npm install && npm run build && cd cdk && npm run deploy"
+    "deploy": "rm -rf dist && npm install && npm run build:maps && npm run build && cd cdk && npm run deploy"
   },
   "dependencies": {
     "howler": "^2.2.4",

@@ -1,0 +1,15 @@
+{
+  "image": "/sprites/items/projectile-weapons/twin-tracer.png",
+  "size": {
+    "w": 11,
+    "h": 5
+  },
+  "frames": {
+    "twin-tracer": {
+      "x": 0,
+      "y": 0,
+      "w": 11,
+      "h": 5
+    }
+  }
+}

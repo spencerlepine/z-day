@@ -7,7 +7,6 @@ onto maps by `tools/seed-map-generator` (`CONFIG.mountedWeapons.types`).
 
 | model | what it is |
 |---|---|
-| `mounted-m60-nest` | M60 GPMG on a pintle with a diamond base plate, bipod on a crescent of sandbags |
 | `mounted-minigun` | M134 six-barrel on a pedestal with stub legs, ammo box + feed chute, battery box |
 | `mounted-mk19` | Mk19 40 mm grenade launcher on a footed tripod-post, desert-tan shield |
 | `mounted-twin-aa` | Soviet-style twin heavy AA gun on outrigger legs, ring sight |
@@ -27,6 +26,11 @@ onto maps by `tools/seed-map-generator` (`CONFIG.mountedWeapons.types`).
 strip, `idle_<row>_0`), `56x56-fire-sheet.png` + `fire.json` (the same frames as `fire_<row>_0`,
 no flash yet) and `floor.png`. Copy `output/<name>/game/*` to
 `src/assets/sprites/mounted-weapons/<name>/`.
+
+`make-projectiles.py` draws the in-flight sprites (`ballista-bolt`, `sonic-wave`, `twin-tracer`)
+straight into `src/assets/sprites/items/projectile-weapons/` (`MountedWeaponDef.tracerSprite`).
+The mk19, potato cannon, recoilless and rocket pods fire the player's grenade, potato and
+`rocket-tiny` rounds instead (`MountedWeaponDef.round`).
 
 `make-previews.py` writes `output/<name>/preview/turntable-with-player.gif` and
 `rest-with-player.png`, and `output/mounted-weapons/lineup.png` + `lineup-with-player.gif`.

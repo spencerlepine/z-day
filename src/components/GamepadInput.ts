@@ -131,6 +131,7 @@ export class GamepadInput {
       // Synthetic keys still down are released for the DOM menus' sake before frames take over.
       if (live) this.applySynthetic(new Set());
       for (const control of wasHeld) this.suppressed.add(control);
+      this.latched.clear();
     });
   }
 
@@ -164,6 +165,7 @@ export class GamepadInput {
 
   /** Notes the pads' held controls between ticks, so a press shorter than a tick isn't lost. */
   latch() {
+    if (!isFrameInputLive()) return;
     for (const control of this.poll()) this.latched.add(control);
   }
 

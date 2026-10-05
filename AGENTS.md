@@ -97,6 +97,8 @@ for values genuinely shared across domains.
   `BuffType`. Effects are resolved on read — never mutate `PLAYER_STATS`.
 - Damage types: `PHYSICAL` is the default; resistance lives on buffs.
 - Gameplay timers are `dt`-driven, never wall-clock, so pausing freezes them for free.
+- Logic advances only in `runTick` (`index.ts`), one `SIM_DT` tick at a time; `timing.test.ts`
+  fails on any wall-clock call (`Date.now`, `setTimeout`, rAF…) not allowlisted with a reason.
 
 **Choke points — don't bypass them or add a second path**
 - Enemy damage: `EnemySystem.damageEnemy` (feedback, resistance, kill, loot, boss defeat record).

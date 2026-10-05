@@ -2,6 +2,8 @@
 
 Oct 4, 2026 · @spencer
 
+> **Status (Oct 5, 2026): the game side is done** (milestones 1–2): the frozen contract, the fixed timestep, record/live mode, `tick(n)` and the reference recorder all work and are tested. **All remaining work is the AI tool in `tools/ai-player/`** (milestones 3–7). Treat the game as a black box behind `window.__zdayAgent`; don't change game code for the AI except a contract-safe addition (append-only, with a `schema_version` bump if a contract test must change).
+
 ## Summary
 
 Feasible on a laptop, with Python for training. The game keeps running in JavaScript; Python drives it through a small reset/step API (the **agent bridge**, built and frozen as contract v1) and evolves a small neural network over generations, about 20 games in parallel. Today the bridge runs in headless Chromium; a faster headless Node sim can replace it later behind the same API.
@@ -61,6 +63,8 @@ The game side is done. Everything Python touches goes through the contract in `s
 | `drainEvents()` | events since last drain | |
 
 **Episode start.** Load the page with `?record=1`: it skips the title screens, starts a fresh new game (the real new-game state, empty inventory), stops the game's own loop, fixes the viewport at 1280×720, mutes audio, and uses an in-memory save, so it never touches the player's IndexedDB save. A new game is a page reload. In record mode, time advances only through `tick(n)`. That serves both training and video recording.
+
+> Note: "fresh new game" is `freshEpisodeState()` in `gameStore.ts`: the human new game (map, spawn, health, hunger, hour) minus its DEV TESTING kit, so no items, weapons, gear or collectibles. The human new game still ships that kit; agents never see it. `tick(n)` validates `n` (a positive integer) and returns `{ observation, events, done }`; `tick(n, { render: false })` skips drawing. `?record=1` without the bridge in the build is ignored.
 
 `getState()` / `hash()` (state snapshots and checksums) were dropped: videos replace replay files, so nothing re-simulates a past game.
 
@@ -362,6 +366,8 @@ z-day/
       logs/fitness.csv          # best / mean fitness per generation
 ```
 
+> Measured (Oct 5, reference recorder, 60 s walk demo, headless SwiftShader, no Chromium flags needed): **7.3 MB per game minute** at CRF 23 (the painted intro cutscene costs more than gameplay), **7.2 capture fps** (CDP `Page.captureScreenshot` PNG with `optimizeForSpeed`; `page.screenshot()` was 5.5 fps). So 1 minute of video takes about 4 minutes to capture. Budget from these, not the estimate below.
+
 **Size estimate:** 720p pixel-art H.264 is roughly 1–3 MB per minute. Early generations die in seconds, so their videos are tiny. At the 10-minute cap, 5 videos ≈ 50–150 MB per generation; recording every 10th of 1,000 generations ≈ 5–15 GB. Measure the real rate on the first runs and tune `record_every` and `video_max_minutes`. Weights are tens of KB each.
 
 ## Milestones
@@ -392,9 +398,13 @@ z-day/
 - [x] Logic now runs in fixed 1/60 s ticks; `Math.random` stays unseeded (not needed for video replays).
 - [x] Inventory, HUD and menus are DOM, so the recorder screenshots the whole page, not just the canvas.
 - [ ] Chromium bridge speed: ticks/s per game and games/hour on the laptop? This decides whether to build the headless Node sim.
+  - First numbers (one headless browser, cloud desktop, no GPU): `tick(4, { render: false })` ≈ **1,500–1,700 ticks/s** (~25× real time); rendering each call drops to ≈ 37 ticks/s. Train with `render: false`. Still to measure: 20 in parallel on the laptop.
 - [ ] How much game logic reads Pixi objects (`sprite.x`, `getBounds()`)? This sizes the headless Node refactor, if needed.
 - [ ] **Can the agent survive without menus?** Evolution rarely discovers multi-step menu sequences (open inventory → move cursor → select → use). Check that eating, bandaging and equipping work from the slot bar in gameplay (L/R to pick a slot, X to use). If they don't, early agents will starve no matter what. This is the biggest learning risk.
 - [ ] **Encoder size.** Raw one-hot of every field is ~5k+ inputs (128 inventory slots alone is ~1.7k). Summarize in `encoder.py` (e.g. counts per item category, nearest food/medicine) so the network stays at 10–50k weights. Include the short-memory inputs from day one. Adding them later bumps the encoder version and makes existing models get refused. Encoder only, not a contract change.
 - [ ] **Story pauses.** Cutscenes and dialogs (new-game intro, room entry) freeze the world until the agent pages them with A. Random early agents may lose episodes there. Watch the first videos; if it's a problem, add a record-mode flag to auto-skip them.
+  - Note: B skips a whole cutscene (the hint reads "D Next / X Skip" on keyboard = A / B). The reference recorder's walk policy pages with A.
+- [x] **Quit to title.** Pause is disabled in record and live mode (PLUS does nothing in gameplay or the inventory; it still zooms the map), so an agent can't reach Quit. Main Menu on the death screen still exists, but death already ends the episode (`done`).
+- [ ] **Play mode on a real GPU.** Live mode renders every tick; in headless SwiftShader that's only ~24 ticks/s, so verify the headed window holds 60 on the laptop. The headed `--live` path of `record.mjs` was not run (no display on the build machine).
 - [ ] Roughly how many minutes does a good player spend per new room? This sets the room weight w_r.
 - [ ] Laptop specs: CPU cores and RAM? This decides how many of the 20 games truly run at once.

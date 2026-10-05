@@ -7,7 +7,7 @@
 # A prop: one still pose (`idle`, 1 frame) per direction.
 #
 # Shared mounted-weapon conventions (scale, frame, anchor, the gunner standing on the `floor`
-# deck): see models/mounted-m60-nest.model.
+# deck): see models/mounted-minigun.model.
 
 name: mounted-recoilless
 description: An M40 106 mm recoilless rifle on a pedestal, offset tube with venturi breech and spotting rifle, a crate of rounds; standing gunner.

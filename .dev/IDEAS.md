@@ -1,15 +1,10 @@
 ## Ideas
   
 -> [IN PROG] Pre-AI tool: /home/spenlep/workplace/z-day/.dev/features/ai-training/2-IMPLEMENT-FIXED-TIMESTEP-AND-RECORD-MODE.md
-
+-> [TODO] Projectiles for each mountable weapon
 
 **P0 (must-have)** 
--> [TODO] New class of mountable weapons (HIDING the player)
-  -> a tank head that rotates, but doesn't show the player..
-  -> Tank
--> [TODO] Projectiles for each mountable weapon
-  -> import sprites into game
-  -> add unique ability/projectile
+-> [TODO] Tank: /home/spenlep/workplace/z-day/.dev/features/TANK-FEATURE.md
 -> [TODO] Bug: Draw a better item sprite for sleeping bag
 -> [TODO] Bug: Pavement is buggy, not like real roads
 - [TODO] Build more boss sprites
@@ -19,6 +14,7 @@
   -> Array of attack animations, different types (slam, dodge, lunge.., slam sledge hammer..)
 
 **P1 (nice-to-have)**
+-> UI Improvement: on mounted gun, show AMMO count, and show temperature thermometer, on left bottom corner of UI!! Little ammo bullet icon (bullet type?!), with number OR infinity symbol
 -> Improved buildings, not always HARD edge corners..
 -> Open Garage doors should act as interactable doors too, (it's weird to have a small door next to a big opening in a building). This only applies to buildings that have a garage AND existing door. Not EVERY garage needs to be a door. So basically, existing front entrances have 2 doors now
 - Missing gameplay mechanics: radiation damage, the chem-suit item, keys or crowbars for grate gates, cave-ins blocking the way, usable turrets, traps, moving platforms and closing boss doors are all art only. The checklist's darkness and locked-door items cover part of this and are still [TODO].
